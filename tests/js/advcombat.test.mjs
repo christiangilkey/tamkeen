@@ -142,34 +142,60 @@ test("the finishing card put away: no blow, nothing paid, the foe still worn dow
   assert.deepEqual(a.run.beaten, {});
 });
 
-test("worn-down foes close by go down with it on the same card; one farther off, or one that asks more, does not", () => {
+test("worn-down foes close by go down with it on the same card; one farther off does not", () => {
   const a = area();
   const { m, f, all } = face(a, "thornhog", 4, 30);
   all[3].x += 300;
   for (const o of all) wear(a, o);
-  all[2].elite = "ember"; // (a Haze-crowned one asks its own two cards)
+  all[2].elite = "ember"; // (a Haze-crowned one asks one card like any other)
   press(a, strikes(m)[0]);
   AB.cardAnswer(a, { remembered: true, ms: 2000 });
   const ev = run(a, 1.2);
-  assert.equal(ev.filter((e) => e.kind === "foe-down").length, 2);
-  assert.equal(ev.find((e) => e.kind === "finish").n, 2);
+  assert.equal(ev.filter((e) => e.kind === "foe-down").length, 3);
+  const blows = ev.filter((e) => e.kind === "finish");
+  assert.deepEqual(blows.map((e) => [e.k, e.n, e.last]), [[0, 3, false], [1, 3, false], [2, 3, true]], "one after another, the last told apart");
   assert.ok(f.leave > 0 || !a.foes.includes(f));
-  assert.ok(all[2].worn && all[3].worn);
+  assert.ok(!all[2].worn && all[3].worn);
   assert.equal(a.inst.answers.cards, 1);
 });
 
-test("a big foe asks two cards, one after the other", () => {
-  const a = area();
-  const { m, f } = face(a, "storm_ram");
-  assert.ok(CB.isBig(f.row));
-  wear(a, f);
-  press(a, strikes(m)[0]);
-  AB.cardAnswer(a, { ms: 2000 });
-  assert.ok(a.inst.quiz && a.inst.quiz.card, "the next card is open at once");
-  assert.equal(AB.view(a).adv.foes.find((x) => x.id === f.id).fin.got, 1);
-  AB.cardAnswer(a, { ms: 2000 });
-  assert.equal(a.inst.quiz, null);
-  assert.ok(run(a, 1.2).some((e) => e.kind === "foe-down"));
+test("one card finishes every ordinary foe, a big one and a Haze-crowned one too; a mini boss asks two", () => {
+  assert.deepEqual([FIN.closeCards, FIN.bigCards, FIN.crownCards], [1, 1, 1]);
+  for (const elite of [null, "ember"]) {
+    const a = area(), { m, f } = face(a, "storm_ram");
+    f.elite = elite;
+    assert.ok(CB.isBig(f.row));
+    wear(a, f);
+    press(a, strikes(m)[0]);
+    AB.cardAnswer(a, { ms: 2000 });
+    assert.equal(a.inst.quiz, null);
+    assert.ok(run(a, 1.2).some((e) => e.kind === "foe-down"));
+    assert.equal(a.inst.answers.cards, 1);
+  }
+  assert.equal(CB.cardsOf({}, { mini: true }), FIN.miniCards);
+  assert.equal(CB.cardsOf({ guardian: true }, {}), FIN.breakCards);
+});
+
+test("the blow: a wind-up, the move, contact, the throw; over in under 0.9 s, the same however the card was marked", () => {
+  const go = (remembered) => {
+    const a = area(), { m, f } = face(a);
+    wear(a, f);
+    press(a, strikes(m)[0]);
+    AB.cardAnswer(a, { remembered, ms: 2000 });
+    const at = {}, t0 = a.inst.time, seen = [];
+    for (let i = 0; i < 60 && a.foes.includes(f); i++) {
+      f.nextAt = 1e9;
+      for (const e of AB.step(a, 1 / 60)) { at[e.kind] ??= a.inst.time - t0; if (/^(finish|attack|foe-down)/.test(e.kind)) seen.push([e.kind, e.guardian, e.last, e.dir && +e.dir.x.toFixed(3)]); }
+      if (f.leave > 0) assert.ok(f.fell && Math.abs(Math.hypot(f.fell.dir.x, f.fell.dir.y) - 1) < 0.01, "thrown away from the creature");
+    }
+    assert.ok(at["finish-wind"] < 0.05);
+    assert.ok(at.finish >= FIN.windS && at.finish <= FIN.hitS + 0.03, `contact at ${at.finish}`);
+    const all = a.inst.time - t0;
+    assert.ok(all <= 0.9, `over after ${all} s`);
+    return { seen, all };
+  };
+  assert.deepEqual(go(true), go(false));
+  assert.ok(FIN.hitS + FIN.allS + FIN.leaveS <= 1.05, "a whole group too, or nearly");
 });
 
 test("a guardian is worn down four times, three cards each, and only the last beats it", () => {

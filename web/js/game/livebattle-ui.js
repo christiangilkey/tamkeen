@@ -4,6 +4,7 @@
 // the HUD and the end of the battle. The rules are livebattle.js's and rules.js's; this only shows them.
 
 import { iconOf, itemById } from "./advitems.js";
+import { blowSize } from "./advfinish-draw.js";
 import { CHAINS, COATS } from "./advcombo.js"; // (Adventure's chain effects)
 import { h, state as appState, toast } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
@@ -506,6 +507,9 @@ export function runLiveBattle(setup, vocab) {
   const numbers = [];  // {text, x, y, t, color}
   const trails = [];   // {x, y, t, element}
   let shake = 0;
+  // (Adventure's finishing blow, prototype adv_finishers: the picture holds for a moment on contact, then the whole view is
+  // knocked the way the blow went and settles; `wind`: the creature gathering itself before it)
+  let holdS = 0, kick = null, wind = null, blowT = 0; // (`blowT`: the blows' own clock; it runs on when the last of them ends the fight, and stands still in a hold or a pause)
   let target = null;   // where a click or a finger sent the creature (a small ring there)
   /** Play an effect once at a spot in the world (its anchor goes there); `range` plays only some of its frames. */
   const play = (kind, element, x, y, opts = {}) => { const f = fx(kind, element); if (f) effects.push({ ...f, kind, x, y, t: 0, flip: !!opts.flip, range: opts.range || null, dir: opts.dir || null }); };
@@ -757,11 +761,17 @@ export function runLiveBattle(setup, vocab) {
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
+    let kx = 0, ky = 0;
+    if (kick) { kick.t += dt; const e = Math.exp(-kick.t / 0.09) * Math.cos(kick.t * 42); kx = Math.round(kick.x * e); ky = Math.round(kick.y * e); if (kick.t > 0.4 || calm()) kick = null; }
     const sx = shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
     const sy = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0;
     shake = Math.max(0, shake - dt);
     drawn = { x: Math.round(cam.x), y: Math.round(cam.y) };
-    const ox = drawn.x + sx, oy = drawn.y + sy;
+    if (kx || ky) { // (never past the map's own edge)
+      kx = Math.round(drawn.x - inArena(drawn.x - kx, viewport.w, 0, W));
+      ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
+    }
+    const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -804,6 +814,7 @@ export function runLiveBattle(setup, vocab) {
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
     drawStanding();
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
+    if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     drawEffects(now, dt);
     if (RAID) paintFog();
   }
@@ -982,6 +993,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = waves.length - 1; i >= 0; i--) {
       const w = waves[i];
       w.t += dt;
+      if (w.t < 0) continue; // (waiting its turn)
       const k = w.t / w.dur;
       const f = fx("wave", w.element);
       if (k >= 1 || !f) { waves.splice(i, 1); continue; }
@@ -2228,16 +2240,14 @@ export function runLiveBattle(setup, vocab) {
       const cooling = s.why === "cooldown" || s.left > 0;
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
       const fin = s.finish && v.adv && v.adv.finish ? v.adv.finish : null; // (Adventure, prototype adv_finishers: the foe aimed at is worn down, every attack is the finishing move)
-      const strong = !fin && v.adv && v.adv.chosen && v.adv.chosen.charges > 0 && moveById(m.id).kind === "attack" ? v.adv.chosen.mult : 0; // (Adventure, prototype adv_card_moments: a rest's strong attacks waiting)
       const vs = v.raid && v.raid.elements && m.element ? raidMatchup(m.element, v.raid.element) : 1; // (raid_elements: this move against this boss)
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}${strong ? `|x${strong}` : ""}`;
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}`;
       if (key === m.last) continue;
       m.last = key;
       if (ADV) {
         m.btn.classList.toggle("finish", !!fin);
         const pill = m.btn.querySelector(".lb-pill"), own = pill.dataset.own || (pill.dataset.own = pill.textContent);
-        m.btn.classList.toggle("strong", !!strong);
-        const says = fin ? t("Finish") : strong ? t("Strong") : own;
+        const says = fin ? t("Finish") : own;
         if (pill.textContent !== says) pill.textContent = says;
         const ups = (s.ups || []).join(); // (prototype adv_move_ups: the items that sit on this attack, small, in its corner)
         if ((m.ups || "") !== ups) {
@@ -2258,7 +2268,7 @@ export function runLiveBattle(setup, vocab) {
       const mv = moveById(m.id);
       if (fin) cd.textContent = fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card");
       else if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
-      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(Math.round((s.power ?? mv.power) * (strong || 1))); // (its power: the number alone)
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
@@ -2516,9 +2526,10 @@ export function runLiveBattle(setup, vocab) {
 
   // ----- events: what the engine says happened, shown -----
   const floats = []; // {el, x, y, until}: words over the arena, kept on their spot in the world as the camera moves
-  function float(text, x, y, cls) {
+  function float(text, x, y, cls, stay = false) {
     const span = h(`<span class="lb-float ${cls}"></span>`);
     span.textContent = text;
+    if (stay && calm()) span.style.animation = "none"; // (less movement: it stands still for its 1.3 s; run in no time, the rise would end it unseen)
     $(".lb-floats").append(span);
     floats.push({ el: span, x, y, until: performance.now() + 1300 });
     placeFloats();
@@ -2610,23 +2621,36 @@ export function runLiveBattle(setup, vocab) {
           sfx(ev.chain === "splash" ? "tick" : "lucky");
           break;
         }
-        case "card-moment": // (Adventure's card moments, prototype adv_card_moments; advcardmoments.js)
-          play("heal", null, x, y); float(t("Strong attacks: {0}", ev.charges), x, y - 56, "strong"); sfx("lucky");
-          break;
         case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
         case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
-        case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 50, "strong"); play("dust", null, x, y); sfx("lucky"); break;
+        case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 74, "strong", true); play("dust", null, x, y); sfx("lucky"); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
-        case "finish": {
-          const el3 = elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain";
-          play("strike", el3, x, y, { range: [2, 5] }); play("burst", el3, x, y);
-          ring(el3, x, y, ev.n > 1 ? 80 : 36, 0.35);
-          for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 16, y + Math.sin((j * Math.PI) / 2) * 8);
-          float(ev.more ? t("It staggers!") : ev.n > 1 ? t("Finished {0} at once!", ev.n) : t("Finished!"), x, y - 62, "strong");
-          shake = Math.max(shake, 0.24);
-          sfx("lucky");
+        case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)
+          if (calm()) break;
+          wind = { at: v.time, s: ev.s };
+          addWaves(elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - 14, 6, { from: ev.guardian ? 44 : 32, dur: ev.s });
+          break;
+        }
+        case "finish": { // (each foe of a group a little bigger than the last; a guardian's fall the biggest)
+          const el3 = elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", big = blowSize(ev), fall = ev.guardian && !ev.more;
+          if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.hit(ev, el3, blowT);
+          if (!calm()) {
+            holdS = Math.max(holdS, fall ? 0.14 : ev.k ? 0.03 : 0.08);
+            kick = { t: 0, x: (ev.dir ? ev.dir.x : 1) * 5 * big, y: (ev.dir ? ev.dir.y : 0) * 5 * big + 2 };
+            const n0 = effects.length, w0 = waves.length;
+            play("burst", el3, x, y);
+            if (ev.last) { play("strike", el3, x, y, { range: [2, 5] }); ring(el3, x, y, 34 * big, 0.3); } // (one ring for a group, round the last of them: theirs would hide one another)
+            for (const e of [...effects.slice(n0), ...waves.slice(w0)]) e.t = -0.04; // (after the hold: what it shows is the foe, struck white)
+            for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 16, y + Math.sin((j * Math.PI) / 2) * 8);
+            if (fall) for (const [dx, dy, wait] of [[-26, -30, 0.1], [24, -44, 0.2], [0, -20, 0.32]]) { play("burst", el3, x + dx, y + dy); const e = effects[effects.length - 1]; if (e) e.t = -wait; }
+            if (fall) ring(el3, x, y, 130, 0.5);
+            shake = Math.max(shake, 0.2 + 0.08 * big);
+          }
+          if (ev.last) float(ev.more ? t("It staggers!") : ev.k > 0 ? t("Finished {0} at once!", ev.k + 1) : t("Finished!"), x, y - 62, "strong", true);
+          sfx("break_stone"); // (low, a crunch and a thud: nothing like an ordinary hit's)
+          if (fall) sfx("jackpot"); else if (ev.last && ev.k > 0) sfx("lucky");
           break;
         }
         case "failed": play("miss", null, x, y - BODY_UP); float(t("Failed"), x, y - 66, "failed"); if (ev.side === "me") sfx("surprise"); break;
@@ -2949,7 +2973,7 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   /** How far the player's creature has charged a held move, 0..1, for its glow (the screen's own hold, or the engine's). */
-  const heldShare = (side) => (side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000)) : v[side].hold ? v[side].hold.t : 0);
+  const heldShare = (side) => (side === "me" && wind && v.time < wind.at + wind.s ? Math.max(0.2, (v.time - wind.at) / wind.s) : side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000)) : v[side].hold ? v[side].hold.t : 0);
 
   /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. `heavy`: it was
    * held (HOLDING), its heavy version. */
@@ -3296,7 +3320,9 @@ export function runLiveBattle(setup, vocab) {
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
-    if (!paused() && (arenaIn || NET) && (now >= holdUntil || WALK || (NET && NET.guest))) {
+    const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
+    if (held1) holdS -= dt;
+    else if (!paused() && (arenaIn || NET) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();
@@ -3325,7 +3351,7 @@ export function runLiveBattle(setup, vocab) {
     if (gated) { gate.begin("arena", now); if (!arenaIn) gate.miss(); }
     const t0 = performance.now();
     let whole = !gated;
-    try { draw(now, paused() ? 0 : dt); } finally { if (gated) whole = gate.end(now); }
+    try { draw(now, paused() || held1 ? 0 : dt); } finally { if (gated) whole = gate.end(now); }
     // (the lighting: a steady slow spell, drawing busily, steps it down; room to spare steps it back up; not judged while
     // the arena loads or the battle is paused)
     if (!whole || paused() || !arenaIn) lightWatch.rest();

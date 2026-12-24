@@ -194,8 +194,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.moveUps = !!moveUps; // (prototype adv_move_ups: items that sit on one attack; advmoveup.js)
   a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
-  a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: cards the player chooses, only with the finishing moves; advcardmoments.js)
-  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && CM.MOM.on.held);
+  a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: a held attack asks a card and hits harder, only with the finishing moves; advcardmoments.js)
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
@@ -1929,8 +1929,7 @@ export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
-  if (a.inst.quiz.moment) return momentAnswer(a, ans); // (prototype adv_card_moments)
-  const held = a.chosen && CM.MOM.on.held && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
+  const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
   const ev = LB.cardAnswer(a.inst, ans);
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -1951,7 +1950,7 @@ function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
   if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
-  a.fired.push(...CB.answered(a, statsOf, { show: (move, version) => showMove(a, move, version) })); // (told with the next step, which the arena draws, a card still open or not)
+  a.fired.push(...CB.answered(a, statsOf)); // (told with the next step, which the arena draws, a card still open or not)
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
   return ev;
 }
@@ -1968,29 +1967,13 @@ function showMove(a, move, version) {
   a.inst.ctl.me.aim = aim;
   return ev;
 }
-/** (prototype adv_card_moments) The card moment on offer, and the player taking it. */
-export const cardMoment = (a) => CM.offer(a);
-export function takeMoment(a) { const ev = []; CM.take(a, ev); return ev; }
-function momentAnswer(a, { remembered = false, ms = Infinity } = {}) {
-  const m = me(a);
-  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", x: m.x, y: m.y }];
-  a.inst.answers.cards++;
-  const ev = [{ kind: "card-answer", side: "me", remembered: !!remembered, x: m.x, y: m.y, moment: a.inst.quiz.moment }];
-  CM.answered(a, a.fired); // (told with the next step, which the arena draws)
-  ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
-  return ev;
-}
 /** The open card put away unanswered (the dock closed): no move, nothing else happens. */
 export function cardCancel(a) {
   const qz = a.inst.quiz;
-  if (a.chosen && qz && qz.card && qz.finish == null) {
-    if (!qz.moment && CM.MOM.on.held && qz.version && moveById(qz.move).kind === "attack") { // (it goes off as an ordinary held attack)
-      const ev = LB.cardCancel(a.inst);
-      a.fired.push(...LB.useNow(a.inst, "me", qz.move, 1, qz.version)); // (told with the next step, which the arena draws)
-      return ev;
-    }
-  }
-  return LB.cardCancel(a.inst);
+  const ev = LB.cardCancel(a.inst);
+  if (a.chosen && qz && qz.card && qz.finish == null && qz.version && moveById(qz.move).kind === "attack")
+    a.fired.push(...LB.useNow(a.inst, "me", qz.move, 1, qz.version)); // (prototype adv_card_moments: skipped, it goes off as an ordinary held attack; told with the next step, which the arena draws)
+  return ev;
 }
 
 // ---------- satchels, the Waystone, and the real cards ----------
@@ -2215,7 +2198,7 @@ export function step(a, dt) {
   const h = clamp(Number(dt) || 0, 0, 0.25);
   const events = a.fired.splice(0);
   const inst = a.inst;
-  if (a.over) { LB.step(inst, h); return events; }
+  if (a.over) { for (const f of a.foes) if (f.fell && f.leave) f.leave += h; LB.step(inst, h); return events; } // (what a finishing blow threw falls to its end)
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   a.time += h;
@@ -2266,11 +2249,10 @@ export function step(a, dt) {
     if (e.kind === "end") continue;
     if (e.kind === "hit" && e.target === "foe") {
       if (!foe) continue;
-      if (foe.worn) { if (a.finishing && a.finishing.foe === foe.id) a.finishing.hitAt = inst.time; continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
+      if (foe.worn) { CB.strike(a, foe.id); continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
       const m1 = me(a);
       const r = IT.onHit(a.ist, a.run.items, { dmg: e.dmg, heavy: !!e.heavy, atk: m1 ? m1.atk : 10, time: inst.time, rand: a.rand });
       const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1) * (a.chosen ? CM.hitMult(a, e, foe) : 1);
-      if (a.chosen) CM.fought(a);
       extra += dmg - e.dmg;
       events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y });
       events.push(...doFx(a, r.fx, foe));
@@ -2287,7 +2269,7 @@ export function step(a, dt) {
     events.push(e);
   }
   if (foe && taken + extra > 0) hurtFoe(a, foe, Math.max(0, taken + extra), events);
-  if (a.finishing) CB.finishTick(a, statsOf, { beaten: (f, evs) => beaten(a, f, evs) }, events); // (prototype adv_finishers)
+  if (a.finishing) CB.finishTick(a, statsOf, { beaten: (f, evs) => beaten(a, f, evs), show: (move, version) => showMove(a, move, version) }, events); // (prototype adv_finishers)
   const m = me(a);
   // items that work every moment (onTick: Root boots standing still), and moves ready sooner (the Cooling leaf)
   if (m && !m.fainted) {
@@ -2319,7 +2301,6 @@ export function step(a, dt) {
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   if (a.combos) CO.tick(a, h, events); // (prototype adv_combos)
-  if (a.chosen) CM.tick(a, h); // (prototype adv_card_moments)
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
@@ -2334,7 +2315,7 @@ export function step(a, dt) {
   a.clouds = a.clouds.filter((c) => inst.time < c.until);
   a.fires = a.fires.filter((c) => inst.time < c.until);
   pickUp(a, h, events);
-  a.foes = a.foes.filter((f) => !(f.leave && f.leave > LEAVE_S));
+  a.foes = a.foes.filter((f) => !(f.leave && f.leave > CB.leaveS(f, LEAVE_S)));
   director(a, h);
   if (inst.over && !inst.won && !a.over) end(a, false, events);
   return events;
@@ -2449,7 +2430,7 @@ function foeView(a, f) {
   return { ...(w ? { fin: w } : {}), ...(coat ? { coat } : {}), id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
-           leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
+           leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, ...(f.fell && f.leave ? { fell: f.fell } : {}), making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            ...(f.show ? { show: f.show, tall: info.tall || 0 } : {}), // (one built from parts: what its joints are doing, advboss-draw.js)
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }
@@ -2484,7 +2465,7 @@ export function view(a) {
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
-  if (a.chosen) v.adv.chosen = CM.view(a); // (prototype adv_card_moments)
+  if (a.chosen) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = a.finishing ? null : CB.target(a);

@@ -27,6 +27,7 @@ import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
 import { crewDrawer } from "./advcrew-draw.js";
+import { finishDrawer } from "./advfinish-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -47,6 +48,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   // prototype adv_collector_art. Until then players keep his stand-in, even when some of his files are in.
   const ART_WAITS = !feature("adv_collector_art");
   const artWaits = (boss) => ART_WAITS && boss === "word_collector";
+  const FIN = finishDrawer({ ctx, want, colours: ELEMENT, still: stillOn }); // (prototype adv_finishers: the skull over a foe on its last hit, and the finishing blow)
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
@@ -453,9 +455,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
+    if (f.leaving && f.fell && !RIG.has(f)) { // (prototype adv_finishers: struck down by a finishing blow, it is thrown)
+      shadow(x, y, size * 0.32 * (1 - f.leaveT));
+      const art = strip(`adventure/foes/${f.kind}/hurt.png`) || strip(`adventure/foes/${f.kind}/idle.png`);
+      if (art) FIN.thrown(f, art, x, y - lift);
+      else FIN.around(f, x, y - lift, () => { ctx.globalAlpha = 1 - f.leaveT; ctx.translate(x, y - lift); placeholder(f, info, size, now); });
+      return;
+    }
     if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, Math.max(16, Math.round(size * 0.55)));
-    if (RIG.has(f)) { rigFoe(f, x, y, now, v); return; }
+    if (RIG.has(f)) { if (f.leaving && f.fell) FIN.around(f, x, y, () => rigFoe(f, x, y, now, v)); else rigFoe(f, x, y, now, v); return; }
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
@@ -486,11 +495,12 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
     if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - size - lift - 1, f.coat); } // (prototype adv_combos)
-    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
+    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - size - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
+    const put = over ? FIN.late : (draw) => draw();
+    if (f.elite && !f.leaving) put(() => crown(x, y - size - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - size - lift - 2, f, now);
-    else if ((f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.fin && f.fin.worn != null ? 28 : f.elite ? 20 : 10));
+    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
   }
   /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
   function rigFoe(f, x, y, now, v) {
@@ -501,10 +511,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.coat) { drips(x, y, size, f, now); coatMark(x - 19, top - 3, f.coat); }
     if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
-    if (f.elite) crown(x, top - (f.engaged ? 8 : 2), now, f.tint);
-    if (worn) wornMark(x, top - 4, f, now, size > 40 ? 32 : 24); // (prototype adv_finishers)
-    else if (f.engaged || (f.fin && f.hp < f.max)) bar(x, top - 4, f, R64.mossHi);
-    if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (worn ? 30 : f.elite ? 22 : 12));
+    const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
+    const put = over ? FIN.late : (draw) => draw();
+    if (f.elite) put(() => crown(x, top - (over || (f.engaged ? 8 : 2)), now, f.tint));
+    if (!worn && (f.engaged || (f.fin && f.hp < f.max))) bar(x, top - 4, f, R64.mossHi);
+    if (f.engaged && v && v.adv && v.adv.target) put(() => aimArrow(x, top - (over ? over + (f.elite ? 10 : 3) : f.elite ? 22 : 12)));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -565,12 +576,12 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(Math.round(f.x), Math.round(f.y), 44);
       const x = Math.round(f.x), y = Math.round(f.y), worn = !!f.fin && f.fin.worn != null;
       if (f.coat && !f.leaving) pool(x, y, 40, f.coat); // (prototype adv_combos)
-      const top = y - RIG.foe(f, now, v);
+      const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
       if (f.leaving) return;
-      if (worn) wornMark(x, top - 6, f, now, 40); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
+      if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
       if (f.coat) { drips(x, y, 96, f, now); coatMark(x - 28, top - 5, f.coat); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
-      if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (worn ? 32 : 14));
+      if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
       return;
     }
     const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
@@ -582,15 +593,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
       if (f.face > 0) ctx.scale(-1, 1);
       if (f.leaving) ctx.globalAlpha = 1 - f.leaveT * 0.6;
-      ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+      const struck = f.leaving && f.fell && f.leaveT < 0.07 && !stillOn() ? FIN.white(f, fr) : null; // (the finishing blow)
+      if (struck) ctx.drawImage(struck, -Math.round(fr.size / 2), -fr.size + 6);
+      else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
-    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - tall + 2, f, now, 40);
+    if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(x, y - tall + 2, f, now, { w: 40 });
     else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - (f.fin && f.fin.worn != null ? 24 : 6));
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(x, y - tall - 22)); else aimArrow(x, y - tall - 6); }
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
@@ -725,20 +738,6 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function slump(now, id) {
     const sway = stillOn() ? 0 : Math.sin(now / 420 + id);
     ctx.transform(1.08, 0, sway * 0.1, 0.8, 0, 0);
-  }
-  /** (prototype adv_finishers) ...and over it a small flashcard (as many as its finishing move asks, the answered ones
-   * gone) above a gold bar that runs down till it gets its breath back. Stand-ins drawn by code. */
-  function wornMark(x, y, f, now, w = 24) {
-    const n = Math.max(1, f.fin.need - f.fin.got), still = stillOn(), bob = still ? 0 : Math.round(Math.sin(now / 240 + f.id) * 1.5), low = f.fin.worn < 0.3 && !still;
-    ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
-    ctx.fillStyle = low && Math.floor(now / 160) % 2 ? "#ffffff" : R64.gold; ctx.fillRect(x - w / 2, y, Math.round(w * f.fin.worn), 2);
-    for (let i = 0; i < n; i++) {
-      const cx = Math.round(x + (i - (n - 1) / 2) * 15), cy = y - 11 + bob;
-      ctx.fillStyle = R64.ink; ctx.fillRect(cx - 7, cy - 9, 14, 17);
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 6, cy - 8, 12, 15);
-      ctx.fillStyle = R64.gold; ctx.fillRect(cx - 6, cy - 8, 12, 3);
-      ctx.fillStyle = R64.plum; ctx.fillRect(cx - 3, cy - 2, 6, 1); ctx.fillRect(cx - 3, cy + 1, 6, 1); ctx.fillRect(cx - 3, cy + 4, 4, 1);
-    }
   }
   /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
@@ -931,5 +930,5 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
     ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
 
-  return { ground, things, drawThing, fx, over, mapDots, at };
+  return { ground, things, drawThing, fx, over, mapDots, at, finish: FIN };
 }

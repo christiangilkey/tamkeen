@@ -1,5 +1,5 @@
-// Adventure's card moments (prototype "adv_card_moments"): the cards a player chooses, which bring back the studying that
-// free attacks take out of a run: a rest after a fight, and a held attack (web/js/game/advcardmoments.js).
+// Adventure's held attacks (prototype "adv_card_moments"): holding an attack asks one card and it hits twice as hard; the
+// card can be skipped (web/js/game/advcardmoments.js). A rest after a fight was built and turned down by the owner.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -26,14 +26,6 @@ function face(a) {
   a.foes.push(f); a.engaged = f.id;
   return { m, f };
 }
-/** A fight just over: a foe hit, then gone. */
-function calm(a) {
-  const { m, f } = face(a);
-  a.chosen.owed = true;
-  a.foes.length = 0; a.engaged = null;
-  run(a, MOM.rest.after + 0.2);
-  return { m, f };
-}
 const answer = (a, remembered, ms = 3000) => AB.cardAnswer(a, { remembered, ms });
 
 test("off for everyone, and never live without the finishing moves", () => {
@@ -48,77 +40,6 @@ test("off for everyone, and never live without the finishing moves", () => {
   const { m } = face(a);
   AB.input(a, { attack: strikes(m)[0], heavy: true });
   assert.ok(!AB.step(a, 1 / 60).some((e) => e.kind === "card-open"), "off, a held attack is free");
-});
-
-test("a rest is offered after a fight once no foe is near, and not before one or beside one", () => {
-  const a = area(), { m, f } = face(a);
-  assert.equal(AB.cardMoment(a), null);
-  AB.input(a, { attack: strikes(m).find((id) => moveById(id).range !== "far") || strikes(m)[0] });
-  for (let i = 0; i < 20 && !a.chosen.owed; i++) { AB.input(a, { attack: strikes(m)[i % strikes(m).length] }); run(a, 0.5); Object.assign(f, { x: m.x + 40, y: m.y }); }
-  assert.ok(a.chosen.owed, "the foe was hit");
-  run(a, 3);
-  assert.equal(AB.cardMoment(a), null, "the foe is still there");
-  a.foes.length = 0; a.engaged = null;
-  run(a, MOM.rest.after + 0.2);
-  assert.deepEqual(AB.cardMoment(a), { kind: "rest", left: MOM.rest.most });
-  assert.deepEqual(AB.view(a).adv.chosen.offer, AB.cardMoment(a));
-});
-
-test("a rest: each card heals the team and readies one strong attack, marked right or wrong the same", () => {
-  const go = (remembered) => {
-    const a = area();
-    calm(a);
-    for (const x of a.inst.mine) x.hp = x.max * 0.5;
-    assert.ok(AB.takeMoment(a).some((e) => e.kind === "card-open" && e.moment === "rest"));
-    const t0 = a.inst.time, out = [];
-    AB.step(a, 1);
-    assert.equal(a.inst.time, t0, "the world holds still");
-    for (let i = 0; i < MOM.rest.most; i++) {
-      assert.ok(a.inst.quiz && a.inst.quiz.card, `card ${i + 1} is open`);
-      assert.ok(answer(a, remembered, 200).every((e) => e.kind === "card-fast"), "a glance doesn't count");
-      answer(a, remembered);
-      out.push([a.chosen.charges, ...a.inst.mine.map((x) => +(x.hp / x.max).toFixed(4))]);
-    }
-    assert.equal(a.inst.quiz, null, "and it ends by itself");
-    assert.equal(AB.cardMoment(a), null, "one rest a fight");
-    return { out, answers: a.inst.answers.cards, letters: a.run.letters, items: { ...a.run.items } };
-  };
-  const right = go(true), wrong = go(false);
-  assert.deepEqual(right, wrong);
-  assert.equal(right.answers, MOM.rest.most);
-  assert.deepEqual(right.out.map((x) => x[0]), Array.from({ length: MOM.rest.most }, (_, i) => i + 1));
-  assert.ok(right.out[0][1] > 0.5);
-});
-
-test("a rest can be stopped at any card, or left alone, and nothing is lost", () => {
-  const a = area(), { m } = calm(a), hp = a.inst.mine.map((x) => x.hp);
-  AB.takeMoment(a);
-  AB.cardCancel(a);
-  assert.equal(a.inst.quiz, null);
-  assert.ok(AB.cardMoment(a), "closed before its first card, it is still there");
-  AB.takeMoment(a); answer(a, false); AB.cardCancel(a);
-  assert.equal(a.chosen.charges, 1, "the card answered counts");
-  assert.equal(AB.cardMoment(a), null);
-  a.chosen.owed = true; a.chosen.charges = 0;
-  run(a, 20);
-  assert.ok(AB.cardMoment(a), "left alone, it waits");
-  assert.ok(a.inst.mine.every((x, i) => x.hp >= hp[i]));
-  assert.ok(!m.fainted);
-});
-
-test("a strong attack waits until one lands, then is spent; a worn-down foe never uses one up", () => {
-  const dealt = (charges, worn = false) => {
-    const a = area(), { m, f } = face(a);
-    a.chosen.charges = charges;
-    const id = strikes(m)[0];
-    let ev = [];
-    for (let i = 0; i < 12 && !ev.some((e) => e.kind === "hit" && e.target === "foe"); i++) { Object.assign(f, { x: m.x + 40, y: m.y, hp: 1e6 }); AB.input(a, { attack: id }); ev = run(a, 1); }
-    return { lost: 1e6 - f.hp, left: a.chosen.charges };
-  };
-  const plain = dealt(0), strong = dealt(2);
-  assert.ok(plain.lost > 0);
-  assert.equal(strong.left, 1);
-  assert.ok(Math.abs(strong.lost / plain.lost - MOM.rest.charge) < 0.1, `${strong.lost} against ${plain.lost}`);
 });
 
 test("a held attack opens a card and hits harder; closed, it goes off as a held attack always did", () => {
@@ -137,7 +58,7 @@ test("a held attack opens a card and hits harder; closed, it goes off as a held 
   const right = go("right"), wrong = go("wrong"), closed = go("close");
   assert.equal(right, wrong);
   assert.ok(closed > 0, "closed, it still lands");
-  assert.ok(Math.abs(right / closed - MOM.held.mult) < 0.1, `${right} against ${closed}`);
+  assert.ok(Math.abs(right / closed - MOM.mult) < 0.1, `${right} against ${closed}`);
 });
 
 test("an ordinary attack stays free, and nothing here gives letters, items or strength that lasts", () => {
@@ -145,10 +66,18 @@ test("an ordinary attack stays free, and nothing here gives letters, items or st
   AB.input(a, { attack: strikes(m)[0] });
   assert.ok(!AB.step(a, 1 / 60).some((e) => e.kind === "card-open"));
   const b = area(), res = (x) => { const r = AB.result(x); return { items: r.items, letters: r.letters }; };
-  calm(b);
-  const before = res(b);
-  AB.takeMoment(b);
-  while (b.inst.quiz) answer(b, true);
+  const { m: n } = face(b), before = res(b);
+  AB.input(b, { attack: strikes(n)[0], heavy: true });
+  AB.step(b, 1 / 60);
+  answer(b, true);
+  run(b, 2);
   assert.deepEqual(res(b), before);
-  assert.equal("charges" in AB.result(b), false);
+});
+
+test("resting is gone: nothing offers a card outside a fight", () => {
+  assert.equal(AB.cardMoment, undefined);
+  assert.equal(AB.takeMoment, undefined);
+  const a = area();
+  assert.deepEqual(AB.view(a).adv.chosen, { held: MOM.mult });
+  assert.ok(!/rest\b/i.test(PROTOTYPES.adv_card_moments.name));
 });

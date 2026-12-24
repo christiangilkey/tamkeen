@@ -23,13 +23,17 @@ export const FIN = {
   breath: 0.5,        // ...and the health it has then
   group: 80,          // px: other worn-down foes this near the one finished go with it (0: each foe its own card)
   heavyCard: false,   // (a held attack asks a card too: one of the options measured)
-  closeCards: 1,      // a finishing move's cards for an ordinary foe that comes up close...
-  bigCards: 2,        // ...and for a big one (it takes one attack more than its band's others)
-  crownCards: 2,      // a Fog-crowned foe's finishing move, in cards
+  // A finishing move's cards. One for every ordinary foe (the owner, 2026-12-24: "they are on their last hit, and that
+  // will take a card"); before that a big one and a Fog-crowned one asked 2: bigCards: 2, crownCards: 2 puts it back.
+  closeCards: 1, bigCards: 1, crownCards: 1,
+  miniCards: 2,       // a mini boss
   breaks: [0.75, 0.5, 0.25, 0], // a guardian is worn down at these shares of its health
   breakCards: 3,      // ...and each asks this many cards
   bossBreath: 0.08,   // a guardian left alone gets this share of its health back (never past the break before)
-  hitS: 0.55,         // s: the finishing blow lands at the latest this long after the card (sooner when the move itself hits)
+  // The blow, in seconds: the creature gathers itself, its move goes off, and the blow lands when the move hits, or at the
+  // latest `hitS` after the card; the others of a group follow one by one, `beat` apart (never more than `allS` for them all).
+  // With the fall itself (`leaveS`) and the screen's short freeze it is over in about 0.9 s.
+  windS: 0.14, hitS: 0.42, beat: 0.1, allS: 0.2, leaveS: 0.4,
   mercy: 0.7,         // s after a finishing card closes in which no foe begins an attack: the player was reading
   spawn: 1.6,         // foes come in this many times as fast (advbattle.js director): each one is a card
   hp: 1, atk: 1.2, guardHp: 1, guardAtk: 1, // foes' health and blows on top of the card fights' (advbattle.js CARD_TUNE)
@@ -50,7 +54,7 @@ export function lineOf(f, row) {
 /** The cards its finishing move asks. */
 export const isBig = (row) => !!row && (row.hits || 0) >= (row.band === "far" ? 2 : 4);
 export const cardsOf = (f, row) => Math.max(1, Math.round(f.guardian ? (row && row.breakCards) || FIN.breakCards
-  : Math.max(f.elite ? FIN.crownCards : 1, isBig(row) ? FIN.bigCards : 1, row && row.band === "close" && row.hits > 1 ? FIN.closeCards : 1)));
+  : row && row.mini ? row.breakCards || FIN.miniCards : Math.max(f.elite ? FIN.crownCards : 1, isBig(row) ? FIN.bigCards : 1, row && row.band === "close" && row.hits > 1 ? FIN.closeCards : 1)));
 /** The foe the player's attacks would finish now: the one aimed at, worn down. */
 export const target = (a) => (a.finish ? a.foes.find((f) => f.id === a.engaged && f.worn && !f.leave) || null : null);
 
@@ -104,7 +108,7 @@ export function open(a, move, version, events) {
 }
 /** One real card answered for a finishing move (advbattle.js cardAnswer has checked it was looked at long enough and
  * counted it). More cards to go: a blow lands and the next card is open at once; the last: the finishing blow sets off. */
-export function answered(a, rowOf, kit) {
+export function answered(a, rowOf) {
   const qz = a.inst.quiz, f = a.foes.find((x) => x.id === qz.finish);
   a.inst.quiz = null;
   if (!f || !f.worn || f.leave) return [];
@@ -120,36 +124,44 @@ export function answered(a, rowOf, kit) {
   }
   const m = a.inst.mine[a.inst.me];
   const near = f.guardian || !(FIN.group > 0) ? [] : a.foes.filter((o) => o !== f && o.worn && !o.guardian && !o.leave && !o.hidden && dist(o, f) <= FIN.group && cardsOf(o, rowOf(o)) <= need); // (never one that asks more cards by itself)
-  a.finishing = { foe: f.id, foes: [f.id, ...near.map((o) => o.id)], move: qz.move, at: a.inst.time, hitAt: a.inst.time + FIN.hitS };
+  near.sort((p, q) => dist(p, f) - dist(q, f)); // (from the one hit outwards)
+  a.finishing = { foe: f.id, foes: [f.id, ...near.map((o) => o.id)], move: qz.move, version: qz.version, k: 0, at: a.inst.time, showAt: a.inst.time + FIN.windS, hitAt: a.inst.time + FIN.hitS };
   for (const o of a.foes) if (!o.leave) o.nextAt = Math.max(o.nextAt, a.inst.time + FIN.mercy);
-  if (m && !m.fainted) events.push(...kit.show(qz.move, qz.version)); // (the move itself, as it always looks: it can't miss)
+  if (m && !m.fainted) events.push({ kind: "finish-wind", move: qz.move, s: FIN.windS, guardian: !!f.guardian, x: m.x, y: m.y });
   return events;
 }
-/** Each step: the finishing blow lands, when the move hits or its time is up. */
+/** The finishing move's hit has reached the foe: the blow lands now. */
+export const strike = (a, foeId) => { const s = a.finishing; if (s && !s.k && s.showAt == null && s.foe === foeId) s.hitAt = a.inst.time; };
+/** Each step: the wind-up over, the move goes off (as it always looks: it can't miss); then the finishing blow lands, and
+ * after it the others of the group, one by one. */
 export function finishTick(a, rowOf, kit, events) {
   const s = a.finishing;
-  if (!s || a.inst.time < s.hitAt) return;
-  a.finishing = null;
-  const all = s.foes.map((id) => a.foes.find((f) => f.id === id)).filter((f) => f && !f.leave && f.worn);
-  if (!all.length) return;
-  const f0 = all[0];
-  events.push({ kind: "finish", foe: f0.id, move: s.move, n: all.length, x: f0.x, y: f0.y, guardian: !!f0.guardian,
-    ...(f0.guardian && (f0.brk || 0) < breaksOf(rowOf(f0)).length - 1 ? { more: true } : {}) }); // (`more`: one of its openings, it isn't beaten yet)
-  for (const f of all) {
-    const row = rowOf(f);
-    f.worn = null;
-    f.kept = 0;
-    if (f.guardian && (f.brk || 0) < breaksOf(row).length - 1) { // (a guardian's opening, not its last: it fights on)
-      f.brk = (f.brk || 0) + 1;
-      f.nextAt = Math.max(f.nextAt, a.inst.time + 1.2);
-      f.hurt = 0.3;
-      continue;
-    }
-    if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
-    f.hp = 0;
-    kit.beaten(f, events);
+  if (!s) return;
+  if (s.showAt != null && a.inst.time >= s.showAt) { s.showAt = null; events.push(...kit.show(s.move, s.version)); }
+  if (a.inst.time < s.hitAt) return;
+  let f = null; // (the next of them still standing there worn down)
+  while (!f && s.k < s.foes.length) { const id = s.foes[s.k++]; f = a.foes.find((o) => o.id === id && !o.leave && o.worn) || null; }
+  if (s.k >= s.foes.length) a.finishing = null; else s.hitAt = a.inst.time + Math.min(FIN.beat, FIN.allS / (s.foes.length - 1));
+  if (!f) return;
+  const row = rowOf(f), m = a.inst.mine[a.inst.me], more = f.guardian && (f.brk || 0) < breaksOf(row).length - 1; // (`more`: one of a guardian's openings, it isn't beaten yet)
+  const d = m ? Math.max(1, dist(m, f)) : 1, dir = m ? { x: (f.x - m.x) / d, y: (f.y - m.y) / d } : { x: 1, y: 0 }; // (away from the creature)
+  s.done = (s.done || 0) + 1;
+  events.push({ kind: "finish", foe: f.id, move: s.move, k: s.done - 1, n: s.foes.length, last: !a.finishing, dir, x: f.x, y: f.y, guardian: !!f.guardian, ...(row && row.mini ? { mini: true } : {}), ...(more ? { more: true } : {}) });
+  f.worn = null;
+  f.kept = 0;
+  if (more) { // (it fights on)
+    f.brk = (f.brk || 0) + 1;
+    f.nextAt = Math.max(f.nextAt, a.inst.time + 1.2);
+    f.hurt = 0.3;
+    return;
   }
+  if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
+  f.hp = 0;
+  f.fell = { dir }; // (the screen throws it: adventure-draw.js)
+  kit.beaten(f, events);
 }
+/** How long a beaten foe is still on the map: one finished is gone sooner (a guardian keeps its own ending). */
+export const leaveS = (f, usual) => (f.fell && !f.guardian ? FIN.leaveS : usual);
 /** What the screen needs of a foe: its worn line on the health bar, and while worn how much of its time is left. */
 export function wornView(a, f, row) {
   if (!a.finish || isThing(row)) return null;

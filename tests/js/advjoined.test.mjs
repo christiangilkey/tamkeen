@@ -58,11 +58,11 @@ function beatMini(a, id) {
 test("the pieces are all off for players, and chain effects never go live without the finishing moves", () => {
   for (const id of new Set(NEW.map((k) => AREA_SWITCHES[k]))) assert.equal(PROTOTYPES[id].released, false, id);
   assert.ok(!PROTOTYPES.adv_combos.released || PROTOTYPES.adv_finishers.released); // (without them a Blaze could beat a foe nobody answered a card for)
-  assert.ok(!PROTOTYPES.adv_card_moments.released || PROTOTYPES.adv_finishers.released); // (they bring back the cards the free attacks take away)
+  assert.ok(!PROTOTYPES.adv_card_moments.released || PROTOTYPES.adv_finishers.released); // (a held attack that asks a card has no place where every attack already does)
   assert.equal(AREA_SWITCHES.keys, AREA_SWITCHES.minibosses);
 });
 
-test("every mini boss: beaten by a finishing move of two cards, it leaves its key, and the key opens a place in that same area", () => {
+test("every mini boss: beaten by a finishing move of its own two cards, it leaves its key, and the key opens a place in that same area", () => {
   for (const m of Object.values(MB.MINIBOSSES)) for (const id of [m.area, ...(m.also || []).filter((x) => x !== "canyon")]) {
     let a = null;
     for (const seed of [3, 4, 5, 6]) { a = area(id, seed); if (a.foes.some((f) => f.kind === m.id)) break; }
@@ -73,7 +73,7 @@ test("every mini boss: beaten by a finishing move of two cards, it leaves its ke
     assert.ok(!MB.hasKey(a.run, m.drops));
     const got = beatMini(a, m.id);
     assert.equal(got.cards, cardsOf(got.f, FOES[m.id]), m.id);
-    assert.equal(got.cards, 2, `${m.id}: a big foe's two cards`);
+    assert.equal(got.cards, 2, `${m.id}: a mini boss's two cards`);
     assert.deepEqual(got.ev.filter((e) => e.kind === "key").map((e) => e.key), [m.drops]);
     assert.ok(MB.hasKey(a.run, m.drops));
     alone(a);

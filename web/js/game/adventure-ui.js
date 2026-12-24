@@ -76,7 +76,6 @@ const STYLE = `
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act.cant { background: #625565; color: #c7dcd0; }
-.adv-act.rest { background: var(--gold); color: var(--gold-ink); } /* (prototype adv_card_moments) */
 /* (prototype adv_jump) with the jump button up, the use button ends before it: centred in the room to its left (8 px
    from the edge, 8 px from the jump button), on one line, its words made smaller until they fit, never cut off; on
    two lines only when even small words don't fit */
@@ -134,7 +133,7 @@ const STYLE = `
 .live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
 /* prototype adv_finishers: the foe aimed at is worn down, so every attack button is the finishing move and says its cards */
 .live-wrap.adv-cards .lb-move.finish::before { filter: brightness(1.2) saturate(1.15); }
-.live-wrap.adv-cards .lb-move.strong .lb-pill, .live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
+.live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
 @media (min-width: 900px) {
   .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
@@ -519,9 +518,9 @@ function makeHud(a, pictures = () => null) {
   // door's are up and not all answered: the cards close, the ones answered are kept as that prototype keeps them, the
   // shield is down at once and the foes act again (advbattle.js stepAway). Not in a fight's card. Escape on a keyboard,
   // the B button on a controller.
-  // (prototype adv_card_moments) under a card the player chose, a rest's or a held attack's: the way out of it, always there.
-  // What was answered counts, and a held attack still goes off (advcardmoments.js).
+  // (prototype adv_card_moments) under a held attack's card: the way out of it, always there; the attack still goes off (advcardmoments.js).
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
+  leave.textContent = t("Skip the card");
   leave.onclick = () => { const d = dock; leave.hidden = true; if (d) d.close(); };
   if (a.chosen) arena.append(leave);
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
@@ -623,9 +622,8 @@ function makeHud(a, pictures = () => null) {
   /** (prototype adv_card_moments) The way out of a card the player chose, at the picture's foot. */
   function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
-    leave.hidden = !qz || !(qz.moment || (qz.version && qz.finish == null));
+    leave.hidden = !qz || !qz.version || qz.finish != null;
     if (!leave.hidden) {
-      leave.textContent = qz.moment ? t("Stop resting") : t("Skip the card");
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
   }
@@ -642,7 +640,6 @@ function makeHud(a, pictures = () => null) {
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
-  let rest = null; // (prototype adv_card_moments: the rest on offer, advcardmoments.js)
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
    * pick, it stays on the attack used last. Two found at once are asked one after the other. */
@@ -676,6 +673,7 @@ function makeHud(a, pictures = () => null) {
     seen.observe(sheetEl.parentNode, { childList: true });
   }
 
+  let blowEnds = 0; // (prototype adv_finishers: what a finished foe drops shows its card once the blow has been seen, not over it)
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
@@ -688,7 +686,6 @@ function makeHud(a, pictures = () => null) {
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
   async function use(ware = null) {
-    if (!near && rest && !dock && !opening && !a.over) { events(AB.takeMoment(a)); return; } // (its card opens as a fight's does: fightCard)
     if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
@@ -751,8 +748,7 @@ function makeHud(a, pictures = () => null) {
       return { text: "" };
     };
     const q = a.inst.quiz; // (prototype adv_card_moments: what this card is worth, said over the arena as it opens)
-    if (q && q.moment === "rest") speak(t("Each card heals your team and makes one attack twice as strong. Stop when you like."), 4200);
-    else if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
+    if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
     let d = null;
     try {
       const { dockReview } = await import("./reviewplay.js");
@@ -788,7 +784,8 @@ function makeHud(a, pictures = () => null) {
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
-        case "item": { const it = A.itemById(e.item); if (it && !e.place) showCard(e.item); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
+        case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
+        case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
@@ -852,7 +849,7 @@ function makeHud(a, pictures = () => null) {
     const wait = Math.ceil(adv.relicWait || 0);
     const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
     const hunt = !!(adv.world && !adv.world.shown);
-    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}${adv.chosen && adv.chosen.offer ? `|${adv.chosen.offer.kind}` : ""}`;
+    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
@@ -884,10 +881,7 @@ function makeHud(a, pictures = () => null) {
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
     }
     near = adv.near;
-    rest = !near && adv.chosen && adv.chosen.offer && adv.chosen.offer.kind === "rest" ? adv.chosen.offer : null; // (prototype adv_card_moments: a calm moment after a fight)
-    btn.hidden = (!near && !rest) || !!dock;
-    btn.classList.toggle("rest", !!rest);
-    if (rest) { btn.classList.remove("cant"); btn.textContent = t("Rest · up to {0} cards", rest.left); }
+    btn.hidden = !near || !!dock;
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near, adv.letters);
