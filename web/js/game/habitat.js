@@ -87,7 +87,7 @@ import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLe
 import { appAway, drew } from "./away.js";
 import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
-import { SNOWMAN, paneLights, paneScene, snowFlakes, snowScene, snowSprite } from "./theme-ui.js";
+import { SNOWMAN, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
@@ -1038,7 +1038,7 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
-    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)

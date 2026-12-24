@@ -3,7 +3,10 @@
 // (snowmap.js). Every picture is hand-drawn in Aseprite (game/art-src/festival/); the code only places them.
 
 import { calm } from "./daylight-ui.js";
+import { POSE } from "./muffles.js";
 import { snowOf } from "./snowmap.js";
+import { fightAt } from "./snowfight.js";
+import { PIECES } from "./theme.js";
 
 const hashOf = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -90,6 +93,42 @@ export const paneLights = () => PANES.map((p) => [p.x + 3, p.y + 3, 14, 0.5, PAN
 /** The snowman by the cottage's front wall (game-art/festival/snowman.png, 16 x 24): the middle of its foot. */
 export const SNOWMAN = { id: "snowman", x: 35, y: 78 };
 /** What the snow brings that stands in the yard (`out`: habitat.js's standing things, sorted by their feet). */
+/** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
+ * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;
+ * `view`: the scene's left and right edge (nothing is drawn while the fight is out of sight). */
+const BALL = "festival/snowball.png";
+export function fightScene(out, { ctx, img, now, k, shadow, view }) {
+  if (!PIECES.has(BALL) || view[1] < 500 || view[0] > 680) return;
+  const pic = img(BALL);
+  if (!pic) return;
+  const s = pic.height, bursts = Math.max(1, Math.floor(pic.width / s) - 1), still = calm();
+  const { folk, ball, burst } = fightAt(now, still);
+  for (const f of folk) {
+    const strip = img(`muffle/${f.id}.png`);
+    if (!strip) continue;
+    const step = Math.floor(now / 170) % 2;
+    const frame = f.pose === "walk" ? POSE.sideWalk[step] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
+    out.push({ y: f.y, draw: () => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.scale(k * f.dir, k);
+      if (shadow) ctx.drawImage(shadow, -Math.round(shadow.width / 2), -Math.floor(shadow.height / 2));
+      // (ducking: its feet stay, the rest sinks behind them)
+      const low = f.squash ? 9 : 0, breath = f.pose === "stand" && !still ? Math.floor(now / 520 + f.x) % 2 : 0;
+      if (low) ctx.drawImage(strip, frame * 40, 0, 40, 36 - low, -20, -37 + low, 40, 36 - low);
+      else ctx.drawImage(strip, frame * 40, 0, 40, 40, -20, -37 - breath - f.dy, 40, 40);
+      ctx.restore();
+      if (f.hand) ctx.drawImage(pic, 0, 0, s, s, f.x - f.dir * 5 - Math.round(s / 2), f.y - 19 - Math.round(s / 2), s, s);
+    } });
+  }
+  if (ball) out.push({ y: ball.y + 1, draw: () => {
+    ctx.fillStyle = "rgba(60, 74, 120, 0.3)"; ctx.fillRect(ball.x - 1, ball.y, 3, 1); // (its shadow on the snow)
+    ctx.drawImage(pic, 0, 0, s, s, ball.x - Math.round(s / 2), ball.y - ball.up - Math.round(s / 2), s, s);
+  } });
+  if (burst) out.push({ y: burst.y + 1, draw: () => ctx.drawImage(pic, (1 + Math.min(bursts - 1, Math.floor(burst.k * bursts))) * s, 0, s, s, burst.x - Math.round(s / 2), burst.y - burst.up - Math.round(s / 2), s, s) });
+}
+
+/** The snowman by the cottage's gate (`out`: habitat.js's list of standing things, drawn by their feet). */
 export function snowScene(out, { ctx, img }) {
   const man = img("festival/snowman.png");
   if (man) out.push({ y: SNOWMAN.y, draw: () => ctx.drawImage(man, SNOWMAN.x - Math.round(man.width / 2), SNOWMAN.y - man.height + 1) });

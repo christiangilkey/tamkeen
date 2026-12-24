@@ -32,11 +32,18 @@ export function themeOn(d = new Date()) {
 
 /** The Settings switch "Winter decorations": on unless switched off, kept on this device (as the lighting's is). */
 export const DECOR_KEY = "tamkeen.themeOff";
+export const DECOR_EVENT = "tamkeen:theme";
 export function decorationsOn() { try { return localStorage.getItem(DECOR_KEY) !== "1"; } catch { return true; } }
 export function setDecorations(on) {
   try { if (on) localStorage.removeItem(DECOR_KEY); else localStorage.setItem(DECOR_KEY, "1"); } catch { /* private window */ }
   asked = -1e9; // (seen at once)
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(DECOR_EVENT)); // (the top bar's logo: components/brandhat.js)
 }
+
+/** The theme's own pictures that are drawn (paths under web/game-art/). What isn't listed isn't asked for and doesn't show:
+ * the snowball fight, the tree and the hats each wait for theirs (tests/js/theme.test.mjs checks the files). */
+export const PIECES = new Set([
+]);
 
 /** Whether there is a theme these days at all, switched on or not (and so whether Settings shows its switch). */
 export const themeDue = (d = new Date()) => feature("winter_theme") && !!themeOn(d);

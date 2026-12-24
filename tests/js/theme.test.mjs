@@ -3,7 +3,7 @@
 // the Settings switch off or outside its dates, everything is as it was.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -127,9 +127,16 @@ test("snow on things: every piece listed has its picture, the sprite's size, and
   assert.deepEqual(files.sort(), wanted.sort());
 });
 
+test("a piece shows only once its picture is there: every one listed has its file", () => {
+  for (const f of theme.PIECES) assert.ok(existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
+  const ui = read("web/js/game/theme-ui.js") + read("web/js/components/brandhat.js");
+  assert.match(ui, /if \(!PIECES\.has\(BALL\)/, "no ball drawn: no snowball fight");
+  assert.match(ui, /theme\.christmas && PIECES\.has\(HAT\(64\)\)/, "the logo's hat: in the Christmas days, once drawn");
+});
+
 test("no rule leans on it: only drawing asks which theme is on, and the farm keeps its weekly seasons", () => {
   const rules = ["farm.js", "farmuses.js", "festival.js", "rules.js", "yard.js", "fishing.js", "loot.js", "daylight.js", "game.js", "quests.js"];
-  for (const f of rules) assert.doesNotMatch(read(`web/js/game/${f}`), /from "\.\/(theme(-ui)?|snowmap)\.js"/, f);
+  for (const f of rules) assert.doesNotMatch(read(`web/js/game/${f}`), /from "\.\/(theme(-ui)?|snowmap|snowfight)\.js"/, f);
   assert.notEqual(seasonOf(day(2026, 12, 2)), seasonOf(day(2026, 12, 9)), "a week's season goes on turning in December");
   assert.doesNotMatch(read("web/js/game/theme.js"), /battlemap|yard\.js/, "Settings and the top bar ask it: no maps with it");
   const h = read("web/js/game/habitat.js");
@@ -149,4 +156,37 @@ test("with reduce motion nothing falls; the flakes are few enough for a slow pho
   snowFlakes(ctx, 0, 0, 320, 144, 1000);
   assert.ok(drawn > 50 && drawn < 600, String(drawn));
   delete globalThis.matchMedia;
+});
+
+test("the snowball fight: on and off, both sides throw, some hit and some are ducked, nobody leaves the open snow", async () => {
+  const { FIGHTERS, PLAY, REST, THROW, fightAt, throwOf } = await import("../../web/js/game/snowfight.js");
+  const { FOLK } = await import("../../web/js/game/muffles.js");
+  assert.ok(FIGHTERS.length >= 2 && FIGHTERS.length <= 4);
+  for (const f of FIGHTERS) assert.ok(!FOLK.some((x) => x.id === f.id && !x.scene), `${f.id} isn't one of the village's own: never seen twice there`);
+  const map = theme.snowMap(yardMap(true, true, true, true)), seen = { hit: 0, miss: 0, rest: 0 }, by = new Set();
+  for (let n = 0; n < (PLAY + REST) * 8; n++) {
+    const t = throwOf(n);
+    if (!t) { seen.rest++; continue; }
+    seen[t.hit ? "hit" : "miss"]++; by.add(t.by);
+    assert.notEqual(FIGHTERS[t.by].side, FIGHTERS[t.at].side, "never at its own side");
+  }
+  assert.ok(seen.hit > 20 && seen.miss > 15 && seen.rest === REST * 8, JSON.stringify(seen));
+  assert.equal(by.size, FIGHTERS.length, "everyone throws");
+  const poses = new Set();
+  let last = null;
+  for (let ms = 0; ms < THROW.round * (PLAY + REST) * 2; ms += 16) {
+    const s = fightAt(ms);
+    s.folk.forEach((f, i) => {
+      poses.add(f.squash ? "duck" : f.pose);
+      const at = map.tiles[Math.floor(f.y / 16) * map.cols + Math.floor(f.x / 16)];
+      assert.equal(at, "snow", `${f.id} on ${at} at ${f.x},${f.y}`);
+      if (last) assert.ok(Math.abs(f.x - last[i].x) <= 3 && Math.abs(f.y - last[i].y) <= 2, `${f.id} never jumps: ${last[i].x} to ${f.x}`);
+    });
+    if (s.ball) assert.ok(s.ball.up >= 0 && s.ball.up < 40);
+    last = s.folk;
+  }
+  assert.deepEqual([...poses].sort(), ["duck", "laugh", "side", "stand", "walk", "windup"]);
+  const a = fightAt(5000, true), b = fightAt(99000, true);
+  assert.deepEqual(a, b, "reduce motion: they stand still");
+  assert.ok(!a.ball && !a.burst);
 });
