@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- The logo's Santa hat for the winter festival: laid over web/icons/icon-*.png (same square), sitting on the hood
+       above the face, its tail flopping to the right. Smooth flat shapes with soft shading, like the logo. -->
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#e8475a"/>
+      <stop offset="0.6" stop-color="#d4304a"/>
+      <stop offset="1" stop-color="#a81e3c"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#f6eef0"/>
+      <stop offset="1" stop-color="#ddd0d8"/>
+    </linearGradient>
+    <radialGradient id="pom" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.7" stop-color="#f3ebee"/>
+      <stop offset="1" stop-color="#d8cad4"/>
+    </radialGradient>
+  </defs>
+  <!-- the cap: up from the band, over the crown, the tail drooping right -->
+  <path fill="url(#red)" d="M 56 72 C 62 34, 104 12, 148 12 C 186 13, 214 30, 226 60 C 214 52, 200 48, 190 53
+           C 195 57, 199 61, 203 66 Q 130 34, 56 72 Z"/>
+  <!-- shade under the fold of the tail -->
+  <path fill="#8e1734" opacity="0.55" d="M 226 60 C 214 52, 200 48, 190 53 C 195 57, 199 61, 203 66
+           C 204 58, 214 54, 226 60 Z"/>
+  <!-- highlight on the lit side, like the stroke on the hood -->
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="7" stroke-linecap="round"
+        d="M 78 52 C 90 34, 112 24, 134 22"/>
+  <!-- the fur band, following the hood -->
+  <path fill="url(#fur)" d="M 50 76 Q 130 30, 207 68 C 217 72, 219 85, 210 91 Q 130 56, 49 101
+           C 38 97, 37 82, 50 76 Z"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"
+        d="M 60 79 Q 130 42, 196 72"/>
+  <!-- the pom-pom at the tail's tip -->
+  <circle cx="223" cy="63" r="17" fill="url(#pom)"/>
+  <circle cx="217" cy="57" r="5" fill="#ffffff" opacity="0.9"/>
+</svg>
