@@ -8,7 +8,7 @@
 // rest of it, whoever faints. A run holds it when it has beaten the mini boss (`run.beaten`, saved already), so nothing
 // new is saved. No run ever needs one. The places the keys open are the world builder's.
 //
-// Built: the ALICANTO, in Cíbola. The bird of the Atacama miners' tales (Chile): it eats gold and shines with it, throws
+// Built: the Dokkaebi (advmini2.js), and here the ALICANTO, in Cíbola. The bird of the Atacama miners' tales (Chile): it eats gold and shines with it, throws
 // no shadow, puts its light out when it is followed, and "when it is full it can barely drag itself along"
 // (abookofcreatures.com/2015/06/24/alicanto, after Vicuña Cifuentes, Mitos y supersticiones, and Aguirre, Mitos de Chile).
 //   The trick: LET IT EAT. Hungry it is dark, quick and hard to hurt. It has three lumps of gold about its nest and goes
@@ -17,7 +17,9 @@
 //   along the ground and every hit counts for more, until it has coughed the ore up at you and is hungry again.
 //   In our world: the gold of Cíbola's stories went somewhere. This is where.
 
-export const NAMES_MINI = { alicanto: "Alicanto" };
+import { KEYS2, MINI2_AFTER, MINI2_FOES, MINI2_HURT, MINI2_MOVES, MINI2_ROLES, MINI2_TICK, MINIBOSSES2, NAMES_MINI2 } from "./advmini2.js";
+
+export const NAMES_MINI = { alicanto: "Alicanto", ...NAMES_MINI2 };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at the damage it takes when neither hungry nor full. */
 export const ALICANTO = {
   hits: 6, hungry: 0.5, full: 2,       // what a hit on it counts for
@@ -30,11 +32,12 @@ export const MINI_FOES = {
   alicanto: { name: NAMES_MINI.alicanto, family: "local", area: "wells", element: "gale", size: 64, hp: Math.round(((ALICANTO.hits - 0.45) * HIT) / 17), atk: 21, def: 17, spd: 30, speed: 0.92,
     role: "alicanto", reach: 150, keep: 0, every: 2.1, letters: 26, moves: ["alicanto_dash", "alicanto_beat", "alicanto_spit"], tick: "alicanto", hurt: "alicanto", beaten: "alicanto", tall: 72,
     band: "medium", hits: ALICANTO.hits, fresh: true, mini: true, rig: "alicanto", traits: {}, left: null, ground: null, tier: 1, look: { fill: "#f79617", hi: "#fbff86" } },
+  ...MINI2_FOES, // (the Dokkaebi, advmini2.js)
 };
 /** What each is, for the world builder (the contracts' shape). Only built ones are here. */
-export const MINIBOSSES = { alicanto: { id: "alicanto", area: "wells", also: ["canyon"], drops: "gold_feather" } };
+export const MINIBOSSES = { alicanto: { id: "alicanto", area: "wells", also: ["canyon"], drops: "gold_feather", sign: { kind: "gold_fleck", step: 34, looks: 3 } }, ...MINIBOSSES2 };
 /** The key items: what the player reads when one is won. */
-export const KEYS = { gold_feather: { name: "Gold feather", from: "alicanto", got: "A gold feather! It shines brighter near something hidden in the rock.", look: "#f9c22b" } };
+export const KEYS = { gold_feather: { name: "Gold feather", from: "alicanto", got: "A gold feather! It shines brighter near something hidden in the rock.", look: "#f9c22b" }, ...KEYS2 };
 
 export const miniOf = (area) => Object.values(MINIBOSSES).find((m) => m.area === area || (m.also || []).includes(area)) || null;
 export const keysOf = (run) => Object.values(MINIBOSSES).filter((m) => run && run.beaten && run.beaten[m.id] > 0).map((m) => m.drops);
@@ -45,6 +48,7 @@ export const MINI_MOVES = [
   row("alicanto_dash", "Gold Dash", "gale", 32, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
   row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 0.8, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
   row("alicanto_spit", "Ore Spit", "ember", 28, { kind: "circles", n: 5, r: 17 }, { warn: 1.1, text: "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself." }),
+  ...MINI2_MOVES,
 ];
 
 const mem = (f) => f.adv || (f.adv = {});
@@ -78,6 +82,7 @@ export const MINI_ROLES = {
       else api.follow({ x: me.x, y: me.y }, 1.2);
     },
   },
+  ...MINI2_ROLES,
 };
 export const MINI_AFTER = {
   /** It ran the line: it is at the far end now. */
@@ -86,6 +91,7 @@ export const MINI_AFTER = {
     for (let k = z.len; k > 20; k -= 10) { const x = z.x + z.dx * k, y = z.y + z.dy * k; if (api.canStand(x, y) && !api.blocked(z.x, z.y, x, y)) { api.moveTo(x, y); break; } }
     mem(f).turn = -(mem(f).turn || 1);
   } },
+  ...MINI2_AFTER,
 };
 export const MINI_TICK = {
   alicanto(ctx) {
@@ -137,6 +143,7 @@ export const MINI_TICK = {
     }
     return false;
   },
+  ...MINI2_TICK,
 };
 export const MINI_HURT = {
   /** Hungry it is all bone and speed. Hit on its way to its gold, or at it, it starts up and goes without. */
@@ -149,16 +156,18 @@ export const MINI_HURT = {
     s.mode = "hungry"; s.at = api.time; f.nextAt = Math.max(Math.min(f.nextAt, api.time + 0.8), api.time + 0.5);
     if (!s.told) { s.told = true; api.event({ kind: "say", text: "You startled it off its gold. Let it eat!" }); }
   },
+  ...MINI2_HURT,
 };
 export const MINI_BEATEN = {
   /** It goes off, lighter and none the worse, and one feather stays. */
   alicanto(ctx) { const { a, f } = ctx; keyWon(ctx, "alicanto"); a.things = a.things.filter((t) => t.of !== f.id); },
+  dokkaebi(ctx) { keyWon(ctx, "dokkaebi"); },
 };
 /** The key at the first win of a run (advbattle.js `beaten` has counted this one already). */
 function keyWon({ a, f, api }, id) { if (a.run.beaten[id] === 1) api.event({ kind: "key", key: MINIBOSSES[id].drops, from: id, x: f.x, y: f.y }); }
 
-/** Put this area's mini boss in, once a run: far from the start and the Waystone, its gold about it and a trail of flecks
- * leading from it part of the way back. `h`: { stand(x, y), spot() -> a random place someone can walk to, or null,
+/** Put this area's mini boss in, once a run: far from the start and the Waystone, a trail of its sign leading from it part
+ * of the way back (and the Alicanto's gold about it). `h`: { stand(x, y), spot() -> a random place someone can walk to, or null,
  * spawn(kind, at) -> foe }. Returns the foe, or null when it has been beaten in this run or there is no room. */
 export function placeMini(a, me, h) {
   const m = miniOf(a.area);
@@ -176,9 +185,9 @@ export function placeMini(a, me, h) {
   if (!f) return null;
   const put = (kind, q, more = {}) => a.things.push({ id: ++a.seq, kind, of: f.id, x: Math.round(q.x), y: Math.round(q.y), secret: true, open: false, told: false, ...more }); // (`secret`: nothing to press)
   const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && !a.things.some((t) => away(t, q) < 26));
-  for (let i = 0; i < 3 && spots.length; i++) { const q = spots.splice(Math.floor((i * spots.length) / 3) % spots.length, 1)[0]; put("gold_lump", q, { eaten: false }); }
+  for (let i = 0; m.id === "alicanto" && i < 3 && spots.length; i++) { const q = spots.splice(Math.floor((i * spots.length) / 3) % spots.length, 1)[0]; put("gold_lump", q, { eaten: false }); }
   const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy) || 1;
-  for (let r = 96, i = 0; r < Math.min(d - 40, 330); r += 34, i++) { const w = Math.sin(i * 1.7) * 14, q = { x: f.x + (dx / d) * r - (dy / d) * w, y: f.y + (dy / d) * r + (dx / d) * w }; if (h.stand(q.x, q.y)) put("gold_fleck", q, { look: i % 3 }); }
+  for (let r = 96, i = 0; r < Math.min(d - 40, 330); r += m.sign.step, i++) { const w = Math.sin(i * 1.7) * 14, q = { x: f.x + (dx / d) * r - (dy / d) * w, y: f.y + (dy / d) * r + (dx / d) * w }; if (h.stand(q.x, q.y)) put(m.sign.kind, q, { look: i % m.sign.looks }); }
   return f;
 }
 const ring = (p, r, n) => Array.from({ length: n }, (_, i) => ({ x: p.x + Math.cos((i / n) * Math.PI * 2) * r, y: p.y + Math.sin((i / n) * Math.PI * 2) * r * 0.8 }));

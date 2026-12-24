@@ -21,8 +21,10 @@ const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 127
 export function picture(w, h, px = 0, py = 0) { return { w, h, px, py, data: new Uint8ClampedArray(w * h * 4) }; }
 export const put = (p, x, y, hex, a = 255) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= p.w || y >= p.h) return; const i = (y * p.w + x) * 4, c = col(hex); p.data[i] = c[0]; p.data[i + 1] = c[1]; p.data[i + 2] = c[2]; p.data[i + 3] = a; };
 /** A finished picture's red rock turned to temple stone (in place). */
-export function temple(p) {
-  const to = new Map(ROCK.map((h, i) => [col(h).join(), col(TEMPLE[i])])), d = p.data;
+export const temple = (p) => recolour(p, TEMPLE);
+/** The same with any six colours, darkest first: hide, cloth, wood. */
+export function recolour(p, ramp) {
+  const to = new Map(ROCK.map((h, i) => [col(h).join(), col(ramp[i])])), d = p.data;
   for (let i = 0; i < d.length; i += 4) { const c = d[i + 3] && to.get(`${d[i]},${d[i + 1]},${d[i + 2]}`); if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } }
   return p;
 }

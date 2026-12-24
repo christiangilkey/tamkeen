@@ -49,7 +49,7 @@ const SPECS = {
 };
 /** A lump of rock from its outline: rows of [left, width], top first; lit from the top left, flecked, a flat shelf on
  * top and one long crack where the cut was made. */
-function lump(rows, { seed = 0, joint, cracks = [], after = null }) {
+export function lump(rows, { seed = 0, joint, cracks = [], after = null }) {
   const h = rows.length + 2, w = Math.max(...rows.map(([l, n]) => l + n)) + 2, p = picture(w, h, joint, h - 2), at = (x, y) => { const r = rows[y - 1]; return !!r && x - 1 >= r[0] && x - 1 < r[0] + r[1]; };
   const n = (x, y) => { let k = (Math.imul(x * 73856093 ^ y * 19349663 ^ seed * 83492791, 1274126177) >>> 0) / 4294967296; return k; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y)) {

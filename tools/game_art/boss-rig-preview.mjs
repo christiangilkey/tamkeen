@@ -1,6 +1,6 @@
 // Draws a jointed boss (web/js/game/bossrig.js) moving, without a browser: raw frames for a clip or a sheet.
 //
-//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|angles]
+//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|dokkaebi|angles]
 //
 // Writes frames.rgba (every frame one after another) and frames.json { w, h, n, fps }; tools/game_art/boss_rig_gif.py
 // lays them on a ground tile and saves the GIF or PNG. Same rig, same poses, same stand-in parts as the game.
@@ -10,6 +10,7 @@ import { WITNESS, limbFor } from "../../web/js/game/advboss-witness.js";
 import { partPicture, disc, SPECS } from "../../web/js/game/advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "../../web/js/game/advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "../../web/js/game/advmini-alicanto.js";
+import { DOKKAEBI_RIG, dokkaebiPicture } from "../../web/js/game/advmini-dokkaebi.js";
 import { picture, stamp } from "../../web/js/game/advboss-paint.js";
 
 const [out = ".", mode = "clip"] = process.argv.slice(2);
@@ -130,6 +131,19 @@ if (mode === "alicanto") { // eating, hungry, running, dragging, each attack dra
   };
   still("eat", 3); still("stand", 0, { vx: 40 }); still("run", 0, { vx: 80 }); still("drag", 3); still("drag", 1, { vx: -14, turn: 0 });
   still("dash", 0, { t: 0.5, dir: 1 }); still("dash", 0, { t: 0.9, dir: 1 }, 0.35); still("beat", 0, { t: 0.5 }); still("beat", 0, { t: 0.95 }, 0.4); still("spit", 2, { t: 0.95 }, 0.5);
+  save(frames, W, H);
+}
+const MINI = { // the other mini bosses: each pose once, attacks drawn back and let go
+  dokkaebi: [DOKKAEBI_RIG, dokkaebiPicture, [["rest"], ["stand", {}, { turn: 1 }], ["stand", { side: 1 }], ["slam", { t: 0.6 }], ["slam", { t: 0.95 }], ["stones", { t: 0.7 }], ["rush", { t: 0.95 }], ["grab", { t: 0.4 }], ["down"], ["fall", {}, { laugh: true }]]],
+}[mode];
+if (MINI) {
+  const [def, pic, list] = MINI, W = 110, H = 110, frames = [];
+  for (const [pose, inp = {}, o = {}] of list) {
+    const rig = newRig(def, { x: 55, y: 90, seed: 3 }), fr = picture(W, H), up = inp.air >= 0 ? 24 : 0;
+    for (let s = 0; s < 0.9; s += DT) stepRig(rig, { x: 55, y: 90, pose, at: 0.8, side: -1, dir: 1, target: { x: 78, y: 104 }, ...inp }, DT);
+    if (up) { shade(fr, 55, 92, 10, 3); rig.y -= up; for (const l of Object.values(rig.limbs)) l.y -= up; }
+    paintRig(rig, fr, { pic, small: true, noShade: !!up, side: inp.side || -1, ...o }); frames.push(fr);
+  }
   save(frames, W, H);
 }
 void limbFor; void disc;

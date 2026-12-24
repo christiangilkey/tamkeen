@@ -37,7 +37,7 @@ test("rows: a real area, a key the player can read about, moves with a warning",
     assert.match(id, /^[a-z_]{2,24}$/); // (what a saved run keeps in `beaten`)
   }
   assert.equal(new Set(FOE_MOVES.map((m) => m.id)).size, FOE_MOVES.length);
-  for (const m of MINI_MOVES) assert.ok(m.warn >= 0.5 && m.text, m.id);
+  for (const m of MINI_MOVES) assert.ok(m.text && (m.warn >= 0.5 || (m.warn >= 0.3 && MINI_MOVES.find((q) => q.id === m.led).warn >= 0.5)), m.id); // (`led`: it only ever follows another, whose own warning comes first)
   assert.ok(!attackHigh(MINI_MOVES[0]) && !attackHigh(MINI_MOVES[1]) && attackHigh(MINI_MOVES[2]));
   assert.equal(miniOf("shore"), null);
 });
@@ -155,7 +155,7 @@ test("each of its attacks draws a landing of its own, and never the old dusk bur
   for (const m of MINI_MOVES) {
     assert.ok(drawsOwn(m.id));
     let n = 0; const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => { if (k === "fillRect") { n++; assert.ok(a.every(Number.isFinite), m.id); } }), set: (o, k, v) => { o[k] = v; return true; } });
-    const z = { id: 1, move: m.id, kind: m.zone.kind, x: 50, y: 50, dx: 1, dy: 0, len: 130, r: 40, half: 1, warn: 1, t: 1.2, landed: true };
+    const z = { id: 1, move: m.id, kind: m.zone.kind, x: 50, y: 50, dx: 1, dy: 0, len: 130, r: 40, r0: 14, r1: 140, gap: 0, gapAt: 0, half: 1, warn: 1, t: 1.2, landed: true };
     D.rigDrawer({ ctx, want: () => null }).fx({ zones: [z] }, 1000);
     assert.ok(n > 5, m.id);
   }
