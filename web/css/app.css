@@ -1977,6 +1977,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-cd:empty { display: none; }
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
+/* (raid_elements: this move against this boss, an arrow after its power) */
+.lb-move.vs-strong .lb-cd::after { content: "\25B2"; color: var(--game-heal); font-size: var(--fs-12); }
+.lb-move.vs-weak .lb-cd::after { content: "\25BC"; color: var(--game-hurt-soft); font-size: var(--fs-12); }
 .lb-move.far .lb-pill { display: none; } /* (out of range: the words get the line, nothing cut) */
 .lb-key { flex: none; display: inline-flex; }
 .lb-key:empty { display: none; }
@@ -4541,6 +4544,8 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .fr-boss { display: flex; align-items: center; gap: var(--s-12); }
 .fr-boss-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .fr-boss-text strong { font-size: var(--fs-16); }
+.rd-element { display: flex; flex-direction: column; gap: var(--s-4); }
+.rd-el { display: inline-flex; align-items: center; gap: var(--s-4); }
 .fr-hp .cr-bar i { background: var(--alert); }
 .fr-parts { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-8) var(--s-12); font-size: var(--fs-14); }
 .fr-part-place { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; display: inline-flex; justify-content: center; }

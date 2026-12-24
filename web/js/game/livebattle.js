@@ -916,7 +916,7 @@ function launch(b, f, lm, aim, shot, events, charged) {
 function hit(b, shot, d, dir, events) {
   if (d.fainted || d.grace > 0 || away(d) || d.thrown) return false;
   const m = moveById(shot.move);
-  const mult = matchup(shot.element, d.type);
+  const mult = (b.matchup || matchup)(shot.element, d.type); // (a raid may have its own, gentler: raid_elements)
   const same = shot.element && shot.element === shot.atype ? 1.1 : 1;
   const g = groundAt(b, d);
   let dmg = shot.mpower * DAMAGE * (b.v2 ? V2_DAMAGE : 1) * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
@@ -974,7 +974,7 @@ function faint(b, d, events) {
  * Damage from outside this battle (a raid boss's move, crowdbattle.js) to `side`'s creature now out: `dmg` health, then
  * a stagger, and `then` ("slow" | "stun") if given; it faints at 0 as from any hit. Returns the events.
  */
-export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null } = {}) {
+export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null, mult = 1 } = {}) {
   const events = [];
   const d = current(b, side);
   if (b.over || !d || d.fainted) return events;
@@ -984,7 +984,7 @@ export function hurtFrom(b, side, dmg, { then = null, move = null, element = nul
   if (dir) { d.vx += dir.x * KNOCK; d.vy += dir.y * KNOCK; }
   if (then === "slow") d.slow = Math.max(d.slow, SLOW_S);
   if (then === "stun") d.stun = Math.max(d.stun, STUN_S);
-  events.push({ kind: "hit", side: other(side), target: side, move, element: element || "plain", mult: 1, dmg: amount, hp: d.hp, x: d.x, y: d.y, boss: true });
+  events.push({ kind: "hit", side: other(side), target: side, move, element: element || "plain", mult, dmg: amount, hp: d.hp, x: d.x, y: d.y, boss: true });
   if (d.hp <= 0) faint(b, d, events);
   return events;
 }

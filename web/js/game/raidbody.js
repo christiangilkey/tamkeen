@@ -48,13 +48,13 @@ function forgetting(rig, inp) {
   const hands = (l, r) => { by.handL = l; by.handR = r; };
   if (inp.down) { // beaten: its hands go first, then the cloak falls empty, and the hood settles on the heap
     hands([-22, 14, -HOMES.L[2] + 2], [20, 16, -HOMES.R[2] + 2]); ang.handL = -30; ang.handR = 75;
-    by.cloak = [0, 0, -17]; by.hood = [4, 2, -20]; ang.hood = 15; by.eyes = [4, 2, -30]; smoke = 0; rate = 4; orbit = 0; eyes = 1;
+    by.cloak = [0, 0, -11]; by.hood = [4, 2, -20]; ang.hood = 15; by.eyes = [4, 2, -30]; smoke = 0; rate = 4; orbit = 0; eyes = 1;
   } else if (inp.stunned) { // its hood drops shut, both hands fall palm up
     hands([-10, 14, -HOMES.L[2] + 3], [8, 16, -HOMES.R[2] + 3]); ang.handL = -45; ang.handR = 90; by.cloak = [0, 0, -5]; by.hood = [2, 1, -9]; by.eyes = [2, 1, -12]; ang.hood = 15; smoke = 0.25; orbit = 22; eyes = 1;
   } else if (a) {
     const k = clamp(1 + a.s / a.warn, 0, 1), up = smooth(k * 1.4), hit = a.s >= 0, z = a.z, blow = 26;
     // a hand sent to a spot in the world
-    const send = (id, x, y, h, turn = 0) => { to[id] = [x, y, Math.max(0, h)]; ang[id] = turn; };
+    const send = (id, x, y, h, turn = 0) => { to[id] = [inp.flip ? 2 * rig.x - x : x, y, Math.max(0, h)]; ang[id] = turn; }; // (looking the other way, the whole of it is drawn mirrored)
     if (hit) handRate = blow;
     smoke = 1;
     switch (a.move) {
@@ -75,7 +75,7 @@ function forgetting(rig, inp) {
       case "lost_word": { // one finger writes it out; the other hand holds the ground still
         const [px, py] = penAt(z, hit ? 1 : k), press = hit ? 0 : 6;
         send("handR", px + 6, py + 4, press + (calm ? 0 : Math.abs(Math.sin(t * 9)) * 3), 150);
-        by.handL = [-6, 26, -26]; ang.handL = -60; by.hood = [clamp((px - rig.x) * 0.05, -5, 5), 0, -3]; handRate = 11; break;
+        by.handL = [-6, 26, -26]; ang.handL = -60; by.hood = [clamp((px - rig.x) * (inp.flip ? -0.05 : 0.05), -5, 5), 0, -3]; handRate = 11; break;
       }
       case "word_lattice": { // two palms on the block: lifted, pressed flat; the second time from further out
         const far = (z.step || 1) > 1 ? 18 : 0;
@@ -149,7 +149,7 @@ export function bodyOf(boss, { seed = 0, calm = () => false } = {}) {
       const list = [...zones.values()];
       const where = (t) => { let i = path.length - 1; while (i > 0 && path[i - 1][0] >= t) i--; const b = path[i], a = path[i - 1]; if (!a || t >= b[0]) return b; const k = (t - a[0]) / (b[0] - a[0] || 1); return [t, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
       const down = bv.fainted || (bv.act && bv.act.kind === "faint"), still = calm();
-      const input = (t) => { const [, x, y] = where(t); return { x, y, pose: "stand", t, act: down || bv.stunned ? null : actAt(list, t), stunned: bv.stunned, down, hurt: bv.hurt, calm: still }; };
+      const input = (t) => { const [, x, y] = where(t); return { x, y, pose: "stand", t, act: down || bv.stunned ? null : actAt(list, t), stunned: bv.stunned, down, hurt: bv.hurt, flip: bv.face > 0, calm: still }; };
       if (!rig) rig = newRig(def, { x: bv.x, y: bv.y, pose: "stand", seed, input: input(time) });
       stepTo(rig, time, input);
       return rig;

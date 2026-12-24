@@ -26,6 +26,7 @@ import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
+import { bossMatchup, elementOfVersion, raidMatchup } from "./raidelements.js";
 import { MOODS, RAID_EXTRA, TRICK, TRICKS, isMood, isTrick, isVersion, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
@@ -55,7 +56,7 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
   ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false,
-  look: given = null, focus = false } = {}) {
+  look: given = null, focus = false, elements = false } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -77,8 +78,17 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     extra: variants ? RAID_EXTRA[master.id] || [] : [], // its raid-only attacks (raid_variants)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
+  setElements(b, elements);
   return b;
 }
+/** The boss is the element of the version it comes in, and strong and weak hits are a raid's gentler ones (prototype
+ * raid_elements, raidelements.js); without it its first element, and the ordinary battles' numbers. */
+function setElements(b, on) {
+  b.elements = !!on;
+  b.boss.type = on ? elementOfVersion(b.boss.id, b.look) : (RAID_BOSSES[b.boss.id] || b.boss).element || b.boss.type;
+  for (const p of b.players) { p.inst.matchup = on ? raidMatchup : null; for (const f of p.inst.theirs) f.type = b.boss.type; }
+}
+const versus = (b, attack, defend) => (b.elements ? bossMatchup : matchup)(attack, defend);
 
 function addFighter(b, p, i) {
   const own = p.id === b.me;
@@ -493,8 +503,8 @@ function zonesTick(b, h, events) {
 function caught(b, p, z) {
   const m = bossMove(z.move);
   const f = LB.current(p.inst, "me");
-  const el = z.element || m.element; // (a mood's chasers come in the boss's own element)
-  const dmg = bossDamage(m, b.boss, f, matchup(el, f.type)) * (b.dodges ? 1 : b.zoneHit) * (live(b).length > 2 ? moodOf(b).hit || 1 : 1); // (in full: ZONE_HIT; a Frostbound boss's harder hits only for 3 or more)
+  const el = b.elements ? b.boss.type : z.element || m.element; // (a mood's chasers come in the boss's own element; with raid_elements all of it does)
+  const dmg = bossDamage(m, b.boss, f, versus(b, el, f.type)) * (b.dodges ? 1 : b.zoneHit) * (live(b).length > 2 ? moodOf(b).hit || 1 : 1); // (in full: ZONE_HIT; a Frostbound boss's harder hits only for 3 or more)
   const own = p.id === b.me;
   const busy = p.dodge || p.inst.quiz;
   const q = !busy && b.dodges ? (own ? (b.ask ? b.ask(m.id, p.inst) : null) : farQuestion()) : null;
@@ -503,7 +513,7 @@ function caught(b, p, z) {
     b.quizzes[p.id] = { id: p.dodge.id, move: m.id, role: "dodge" };
     return [{ kind: "quiz", player: p.id, role: "dodge", move: m.id, x: f.x, y: f.y }];
   }
-  return tag(LB.hurtFrom(p.inst, "me", dmg, { then: m.then || null, move: m.id, element: el, dir: unit(f.x - z.x, f.y - z.y) }), p.id);
+  return tag(LB.hurtFrom(p.inst, "me", dmg, { then: m.then || null, move: m.id, element: el, dir: unit(f.x - z.x, f.y - z.y), ...(b.elements ? { mult: bossMatchup(el, f.type) } : {}) }), p.id);
 }
 function settleDodge(b, p, correct, choice) {
   const d = p.dodge;
@@ -581,7 +591,7 @@ function meaningTick(b, h, events) {
     if (correct) p.dodged.right++; else p.dodged.wrong++;
     events.push({ kind: "meaning-done", player: p.id, correct, on, right: m.right, uid: m.q ? m.q.uid : null, x: f.x, y: f.y });
     if (!correct) {
-      const dmg = bossDamage(FOG_HIT, b.boss, f, matchup(b.boss.type, f.type));
+      const dmg = bossDamage(FOG_HIT, b.boss, f, versus(b, b.boss.type, f.type));
       events.push(...tag(LB.hurtFrom(p.inst, "me", dmg, { move: FOG_HIT.id, element: b.boss.type }), p.id));
     }
   }
@@ -825,7 +835,7 @@ export function view(b, id = b.me) {
     prompt: p.meaning.q ? p.meaning.q.prompt : "", sentence: p.meaning.q ? p.meaning.q.sentence : "", reverse: p.meaning.q ? p.meaning.q.reverse : false,
     uid: p.meaning.q ? p.meaning.q.uid : null, timeLeft: Math.max(0, p.meaning.warn - p.meaning.t), total: p.meaning.warn } : null;
   v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
-             shield: !!b.shield, stunned: stunned(b), mood: b.mood || null, look: b.look || "base",
+             shield: !!b.shield, stunned: stunned(b), mood: b.mood || null, look: b.look || "base", elements: !!b.elements, element: b.boss.type,
              trick: b.shield ? b.shield.kind || "stones" : b.trick || "stones", // (raid_variants: the half-health trick)
              bottle: b.shield && b.shield.kind === "bottle" ? { n: b.shield.n, need: b.shield.need, left: b.shield.n ? Math.max(0, b.shield.until - b.time) : 0 } : null,
              players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p, look: LB.current(x.inst, "me").look,
@@ -872,7 +882,7 @@ export function snapshot(b) {
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove, sincePattern: b.sincePattern,
-           nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0), mood: b.mood || null, look: b.look || "base",
+           nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0), mood: b.mood || null, look: b.look || "base", ...(b.elements ? { elements: true } : {}),
            shield: b.shield ? { kind: b.shield.kind || "stones", n: b.shield.n || 0, need: b.shield.need || 0, until: round(b.shield.until || 0),
              stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit, until: round(x.until || 0) })) } : null, // (never which shadow is real)
            boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
@@ -895,6 +905,7 @@ export function applySnapshot(b, s, myId = b.me) {
   b.shieldDone = s.shieldDone === true;
   if ("mood" in s) b.mood = isMood(s.mood) ? s.mood : null; // (the host's: raid_variants)
   if (isVersion(b.boss.id, s.look)) b.look = s.look; // (a host on an older app may send "base": ours stays)
+  if ((s.elements === true) !== !!b.elements) setElements(b, s.elements === true); else if (b.elements) setElements(b, true); // (the host's: raid_elements)
   if (isObj(s.shield) && Array.isArray(s.shield.stones)) {
     const kind = isTrick(s.shield.kind) ? s.shield.kind : "stones";
     const stones = s.shield.stones.slice(0, STONES).filter((x) => isObj(x) && finite(x.x) && finite(x.y))

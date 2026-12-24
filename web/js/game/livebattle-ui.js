@@ -17,7 +17,11 @@ import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { gapArrows, gapHalf, ringPath, waveAlpha } from "./ringshape.js";
 import { WAVE_S } from "./crowdbattle.js";
 import { raidFxDrawer } from "./raidfx-draw.js";
-import { elementOfVersion } from "./raidelements.js";
+import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
+import { bodyOf, clockOf } from "./raidbody.js";
+import { solveRig } from "./bossrig.js";
+import { bodyDrawer } from "./raidbody-draw.js";
+import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -739,6 +743,9 @@ export function runLiveBattle(setup, vocab) {
   // (a raid's attacks, prototype "raid_fx": never Adventure's, whose foes have their own)
   const raidElement = () => (v && v.raid ? elementOfVersion(v.raid.boss, v.raid.look) : "dusk");
   const RFX = RAID && !ADV && RAID_FX ? raidFxDrawer({ ctx, calm, version: () => (v && v.raid ? `${v.raid.boss}/${v.raid.look}` : ""), element: raidElement }) : null;
+  // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
+  const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
+  let rbody = null;
   let fxAt = 0;
   function draw(now, dt) {
     if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
@@ -790,6 +797,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
+    drawStanding();
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
     if (RAID) paintFog();
@@ -1301,6 +1309,10 @@ export function runLiveBattle(setup, vocab) {
     }
     const lunge = bv.act && bv.act.kind === "attack" && !(RAID && !ADV) && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
+    if (RBODY && !rbody) rbody = { body: bodyOf(bv.id, { seed: map.seed || 0, calm }) };
+    if (rbody && rbody.body && RBODY.ready(bv.id, v.raid.look)) {
+      RBODY.draw(bv.id, v.raid.look, solveRig(rbody.body.update(v)), { x, flip: bv.face > 0, time: clockOf(v), alpha: bv.fainted && !(bv.act && bv.act.kind === "faint") ? 0.7 : 1 });
+    } else {
     ctx.save();
     ctx.translate(x, y - lunge + bob);
     if (pose) { ctx.translate(pose.dx, pose.dy); ctx.scale(pose.sx, pose.sy); }
@@ -1308,6 +1320,7 @@ export function runLiveBattle(setup, vocab) {
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
     ctx.restore();
+    }
     if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit (or its own trick's colour: raid_variants)
       const r = Math.round(fr.size / 2) + 4, cy = y - Math.round(fr.size / 2) + 6;
       const [rgb, edge] = SHIELD_RGB[(v.raid && v.raid.trick) || "stones"] || SHIELD_RGB.stones;
@@ -1669,6 +1682,23 @@ export function runLiveBattle(setup, vocab) {
       }
       ctx.restore();
     }
+  }
+  /** Before a hit lands (raid_elements): while an attack warns, over my creature the boss's element with an arrow, up
+   * and red when it hits my creature's element hard, down and blue when it doesn't hurt it much. Neither: nothing. */
+  function drawStanding() {
+    const me = v.me, r = v.raid;
+    if (!r || !r.elements || !me || me.fainted || !(v.zones || []).some((z) => !z.landed && !z.waiting)) return;
+    const how = standing(me.type, r.element).takes, img = how && want(`icon/type_${r.element}.png`);
+    if (!img) return;
+    const x = Math.round(me.x), y = Math.round(me.y) - 62, up = how === "strong";
+    ctx.save();
+    ctx.fillStyle = "rgba(27, 20, 32, .85)";
+    ctx.fillRect(x - 14, y - 7, 28, 14); ctx.fillRect(x - 15, y - 6, 30, 12);
+    ctx.drawImage(img, x - 13, y - 6, 12, 12);
+    ctx.fillStyle = up ? "#f68181" : "#8fd3ff";
+    for (let i = 0; i < 5; i++) ctx.fillRect(x + 7 - i, y + (up ? i - 4 : 3 - i), i * 2 + 1, 1);
+    ctx.fillRect(x + 6, y + (up ? 1 : -5), 3, 4);
+    ctx.restore();
   }
   /** The outlines of what is about to land, drawn once more over everything an attack has just thrown up, so a warning
    * is never hidden (raid_fx). */
@@ -2139,7 +2169,7 @@ export function runLiveBattle(setup, vocab) {
         use(place.slot);
       });
       box.append(btn);
-      return { btn, id, place, last: "" };
+      return { btn, id, place, element, last: "" };
     });
     paintKeys();
     if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
@@ -2154,7 +2184,8 @@ export function runLiveBattle(setup, vocab) {
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}`;
+      const vs = v.raid && v.raid.elements && m.element ? raidMatchup(m.element, v.raid.element) : 1; // (raid_elements: this move against this boss)
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}`;
       if (key === m.last) continue;
       m.last = key;
       m.btn.style.setProperty("--cd", String(share));
@@ -2167,6 +2198,8 @@ export function runLiveBattle(setup, vocab) {
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
+      m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
+      m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
     }
   }
 
