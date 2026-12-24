@@ -38,6 +38,9 @@ export function setDecorations(on) {
   asked = -1e9; // (seen at once)
 }
 
+/** Whether there is a theme these days at all, switched on or not (and so whether Settings shows its switch). */
+export const themeDue = (d = new Date()) => feature("winter_theme") && !!themeOn(d);
+
 let asked = -1e9, answer = null;
 /** The theme to show now, or null: the calendar's, with the prototype and the Settings switch on. Asked on every frame:
  * looked up again once a second. */

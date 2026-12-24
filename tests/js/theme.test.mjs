@@ -47,6 +47,22 @@ test("shown only with the feature on, in its dates, and the Settings switch on",
   PROTOTYPES.winter_theme.released = was;
 });
 
+test("Settings shows the switch only while there is a theme, and it writes only this device's own key", () => {
+  const was = PROTOTYPES.winter_theme.released;
+  PROTOTYPES.winter_theme.released = false;
+  assert.equal(theme.themeDue(day(2026, 12, 24)), false, "the feature off: no new switch");
+  PROTOTYPES.winter_theme.released = true;
+  theme.setDecorations(false);
+  assert.equal(theme.themeDue(day(2026, 12, 24)), true, "switched off: still there to switch back on");
+  assert.equal(theme.themeDue(day(2026, 7, 1)), false);
+  theme.setDecorations(true);
+  PROTOTYPES.winter_theme.released = was;
+  const s = read("web/js/components/gameswitch.js"), at = s.indexOf("if (themeDue())");
+  assert.ok(at > 0);
+  assert.doesNotMatch(s.slice(at, s.indexOf("const sound = box", at)), /saveSettings/, "never an account setting: nothing synced");
+  assert.match(read("web/js/components/settingsui.js"), /id: "winterdecor".*when: \(\) => themeDue\(\)/);
+});
+
 test("the snow: never none, some hours light and some heavy, gliding, the same for everyone", () => {
   let lo = 1, hi = 0, last = null, step = 0;
   for (let m = 0; m < 90 * 1440; m += 10) {

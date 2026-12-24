@@ -5,6 +5,7 @@
 import { h, saveSettings, state } from "../app.js";
 import { feature } from "../prototype.js";
 import { CHOICES, chosenSetting, lightingLevel, setLightingLevel } from "../game/lighting.js";
+import { decorationsOn, setDecorations, themeDue } from "../game/theme.js";
 import { t } from "../i18n.js";
 
 /** Whether the game is on (the setting `game_enabled`; on unless switched off). */
@@ -81,6 +82,17 @@ export function gameSwitch(box) {
     }));
     light.querySelector(".hd-lighting-auto").textContent = usingLine();
     box.firstElementChild.append(light);
+  }
+  // The time of year's theme (game/theme.js; a prototype until the owner releases it): snow, the tree, the hats. Shown
+  // while there is one; kept on this device.
+  if (themeDue()) {
+    const winter = h(`<div class="stack" data-find="winterdecor">
+      <label class="check"><input type="checkbox" class="winter-decor" ${decorationsOn() ? "checked" : ""}>
+        <span>Winter decorations</span></label>
+      <div class="small muted">Snow and Christmas things for the season. Off: everything looks as it does the rest of the year.</div>
+    </div>`);
+    winter.querySelector(".winter-decor").onchange = (e) => setDecorations(e.target.checked);
+    box.firstElementChild.append(winter);
   }
   const sound = box.querySelector(".game-sound");
   sound.disabled = !gameOn();
