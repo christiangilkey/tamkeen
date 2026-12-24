@@ -1,18 +1,19 @@
-# finish_skull frame 1 (hand-typed): a bold round skull, crossed bones behind it, the ends showing
-O=#2e222f w=#ffffff z=#c7dcd0 p=#9babb2 S=#3e3546
-00 ....OOOOOOOO....
-01 ..OOwwwwwwzzOO..
-02 .OwwwwwwwwwwzpO.
-03 .OwwwwwwwwwwzpO.
-04 .OwOOOwwwwOOOpO.
-05 .OwOSOwwwwOSOpO.
-06 .OwOOOwwwwOOOpO.
-07 .OOwwwwOOwwwzOO.
-08 OzOOwwwwwwwzOOzO
-09 OzzOOwOwwOwOOzzO
-10 .OzzOOOOOOOOzzO.
-11 ......OzzO......
-12 .....OzOOzO.....
-13 ....OzO..OzO....
-14 ...OzO....OzO...
-15 ..OzzO....OzzO..
+# finish_skull frame 1: a clear X of thick bones behind a small skull, a two-knob end at each corner
+# (expanded from finish_skull_plan.py; draw with grid2png.py)
+O=#2e222f w=#ffffff z=#c7dcd0 p=#9babb2 S=#3e3546 r=#e83b3b
+00 ..OO........OO..
+01 .OpzO......OzzO.
+02 OzOzOOOOOOOOzOzO
+03 OppzOwwwwzzOzpzO
+04 .OOOwwwwwwwzOOO.
+05 ...OwOOwwOOzO...
+06 ...OwOSwwSOpO...
+07 ...OwwwwwwwzpO..
+08 ...OwwwOOwwzpO..
+09 ....OwwwwwwzO...
+10 ...OOwOwwOwOO...
+11 .OOzzOwwwwzOzOO.
+12 OzpzpOOOOOOpzpzO
+13 OzOzO......OzOzO
+14 .OppO......OppO.
+15 ..OO........OO..
