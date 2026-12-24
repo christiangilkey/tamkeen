@@ -1,8 +1,9 @@
 // Drawing the time of year's theme (theme.js: which one is on, and what it brings) over the game's outdoor places, for
 // habitat.js: the falling snow, and the snowman by the cottage. The snow lying on the ground is the map itself
-// (theme.js snowMap). Every picture is hand-drawn in Aseprite (game/art-src/festival/); the code only places them.
+// (snowmap.js). Every picture is hand-drawn in Aseprite (game/art-src/festival/); the code only places them.
 
 import { calm } from "./daylight-ui.js";
+import { snowOf } from "./snowmap.js";
 
 const hashOf = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -10,10 +11,10 @@ const hashOf = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.545
  * and how much more the quickest do, `sway` how far they drift, `par` how the depth slides as the camera pans. */
 export const SNOW_DEPTHS = {
   back: { n: 90, vy: [9, 6], sway: 4, par: 0.85, a: 0.75, big: 0 },     // (behind the buildings and everyone: small, slow)
-  front: { n: 96, vy: [15, 12], sway: 7, par: 1.12, a: 0.95, big: 0.34 }, // (over it all: some of them larger)
+  front: { n: 96, vy: [15, 12], sway: 7, par: 1.12, a: 0.95, big: 0.62 }, // (over it all: most of them larger)
 };
 const DAY_FLAKE = [255, 255, 255], NIGHT_FLAKE = [176, 190, 232], LAMP_FLAKE = [255, 226, 176];
-const DAY_SHADE = "rgba(92, 120, 180, 0.7)"; // (the edge under a flake, lower right: without it white snow falling over white snow isn't seen)
+const DAY_SHADE = "rgba(74, 100, 164, 0.75)"; // (the edge under a flake, lower right: without it white snow falling over white snow isn't seen)
 /** The snow falling at one depth over a rectangle of the scene (`x` is also how far the view has panned). `amount`:
  * theme.js snowfall; `dark` (0..1) dims the flakes with the night; those near one of `lights` ([x, y, r, strength]) catch
  * its warm light. Nothing falls with "reduce motion". */
@@ -46,8 +47,48 @@ export function snowFlakes(ctx, x, y, w, h, now, { depth = "front", amount = 1, 
   ctx.restore();
 }
 
+/** A sprite with its snow laid on it (snowmap.js SNOW_ART), put together once and kept. `get(file)`: a picture by its path,
+ * or null while it loads. With no snow drawn for it, or until that has come, the sprite as it is. */
+const snowy = new Map(); // file -> {base, pic}
+export function snowSprite(file, base, get) {
+  const over = snowOf(file);
+  if (!over || !base) return base;
+  const got = snowy.get(file);
+  if (got && got.base === base) return got.pic;
+  const snow = get(over);
+  if (!snow) return base;
+  const pic = document.createElement("canvas");
+  pic.width = base.width; pic.height = base.height;
+  const g = pic.getContext("2d");
+  g.drawImage(base, 0, 0);
+  for (let x = 0; x < base.width; x += snow.width) g.drawImage(snow, x, 0);
+  snowy.set(file, { base, pic });
+  return pic;
+}
+
+/** The windows of the cottage and the tavern in winter: lit from inside after dark (the pale panes of their house walls,
+ * battle/terrain/house_wall.png: 6 x 6 px each, by their top left), behind whoever stands in front. */
+export const PANES = [19, 67, 83, 531, 579, 595].map((x) => ({ x, y: 58 }));
+const PANE_FOOT = 64; // (the row their walls stand on)
+/** The panes' warm light (`out`: as snowScene's), as far up as the night is (`share`, 0 to 1). */
+export function paneScene(out, { ctx, share }) {
+  if (!(share > 0)) return;
+  out.push({ y: PANE_FOOT - 0.5, draw: () => {
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, share * 1.5);
+    for (const p of PANES) {
+      ctx.fillStyle = "#ffcf74"; ctx.fillRect(p.x, p.y, 6, 6);
+      ctx.fillStyle = "#fff0b8"; ctx.fillRect(p.x + 1, p.y + 1, 3, 3);
+      ctx.fillStyle = "#e8963c"; ctx.fillRect(p.x, p.y + 5, 6, 1);
+    }
+    ctx.restore();
+  } });
+}
+/** The same windows as lights for the night (habitat.js nightLights): [x, y, radius, strength, the snow they shine on]. */
+export const paneLights = () => PANES.map((p) => [p.x + 3, p.y + 3, 14, 0.5, PANE_FOOT + 3]);
+
 /** The snowman by the cottage's front wall (game-art/festival/snowman.png, 16 x 24): the middle of its foot. */
-export const SNOWMAN = { id: "snowman", x: 28, y: 78 };
+export const SNOWMAN = { id: "snowman", x: 35, y: 78 };
 /** What the snow brings that stands in the yard (`out`: habitat.js's standing things, sorted by their feet). */
 export function snowScene(out, { ctx, img }) {
   const man = img("festival/snowman.png");

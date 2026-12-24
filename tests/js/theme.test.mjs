@@ -3,12 +3,12 @@
 // the Settings switch off or outside its dates, everything is as it was.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const { PROTOTYPES, setPrototype } = await import("../../web/js/prototype.js");
-const theme = await import("../../web/js/game/theme.js");
+const theme = { ...(await import("../../web/js/game/theme.js")), ...(await import("../../web/js/game/snowmap.js")) };
 const { DECALS, PROPS, SHEETS, TERRAIN, drawCorners } = await import("../../web/js/game/battlemap.js");
 const { WATER, YARD_WALK, yardBlocked, yardMap } = await import("../../web/js/game/yard.js");
 const { cellKey } = await import("../../web/js/game/room.js");
@@ -89,10 +89,33 @@ test("the pond by the cottage freezes, the sea doesn't, and nobody walks on eith
   assert.ok(ice > 8 && sea > 8);
 });
 
+test("snow on things: every piece listed has its picture, the sprite's size, and every picture is listed", () => {
+  const art = new URL("../../web/game-art/", import.meta.url);
+  const size = (f) => { const b = readFileSync(new URL(f, art)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const files = readdirSync(art, { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).filter((f) => f.endsWith("_snow.png"));
+  const roofs = [...yardMap().roofs, ...farmMap(4, 3).roofs];
+  const wanted = [];
+  for (const f of theme.SNOW_ART) {
+    const m = f.match(/roof_(\w+)_(\d+)x(\d+)_snow\.png$/);
+    if (m) {
+      assert.ok(roofs.some((r) => theme.roofSnow(r) === f), `${f}: a roof that stands somewhere`);
+      assert.deepEqual(size(f), [m[2] * 16 + 6, m[3] * 16 + theme.ROOF_SNOW.top + theme.ROOF_SNOW.under], f);
+      wanted.push(f);
+      continue;
+    }
+    const [w, h] = size(f), [sw, sh] = size(theme.snowOf(f));
+    assert.equal(sh, h, `${f}: as tall`);
+    assert.equal(w % sw, 0, `${f}: as wide as the strip, or one frame of it`);
+    wanted.push(theme.snowOf(f));
+  }
+  assert.deepEqual(files.sort(), wanted.sort());
+});
+
 test("no rule leans on it: only drawing asks which theme is on, and the farm keeps its weekly seasons", () => {
   const rules = ["farm.js", "farmuses.js", "festival.js", "rules.js", "yard.js", "fishing.js", "loot.js", "daylight.js", "game.js", "quests.js"];
-  for (const f of rules) assert.doesNotMatch(read(`web/js/game/${f}`), /from "\.\/theme(-ui)?\.js"/, f);
+  for (const f of rules) assert.doesNotMatch(read(`web/js/game/${f}`), /from "\.\/(theme(-ui)?|snowmap)\.js"/, f);
   assert.notEqual(seasonOf(day(2026, 12, 2)), seasonOf(day(2026, 12, 9)), "a week's season goes on turning in December");
+  assert.doesNotMatch(read("web/js/game/theme.js"), /battlemap|yard\.js/, "Settings and the top bar ask it: no maps with it");
   const h = read("web/js/game/habitat.js");
   assert.match(h, /const rainy = \(\) => !snowy\(\) && rainyOn\(\);/, "snow in place of the rain");
   assert.match(h, /yardBlocked\(\(p\) => cellKey\(p, YARD_WALK_NOW\(\)\)/, "walking is worked out from the plain map");

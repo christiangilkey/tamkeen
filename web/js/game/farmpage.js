@@ -38,7 +38,8 @@ import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
-import { cleanSnow, snowfall, themeNow } from "./theme.js";
+import { cleanSnow } from "./snowmap.js";
+import { snowfall, themeNow } from "./theme.js";
 import { snowFlakes } from "./theme-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { drew } from "./away.js";
@@ -353,7 +354,7 @@ export function openFarm({ changed = () => {} } = {}) {
     if (lv !== "off") {
       const share = nightShare(hour);
       lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
-        share, rain, now, calm: calm(), lv });
+        share, rain, now, calm: calm(), lv, leafMode: snowy ? "none" : "strip" });
       if (rain) rainShade(ctx, 0, 0, SW, SH);
       // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
       lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: PX, lens: false });

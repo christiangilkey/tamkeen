@@ -85,8 +85,9 @@ import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { appAway, drew } from "./away.js";
-import { cleanSnow, snowMap, snowfall, themeNow } from "./theme.js";
-import { SNOWMAN, snowFlakes, snowScene } from "./theme-ui.js";
+import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
+import { snowfall, themeNow } from "./theme.js";
+import { SNOWMAN, paneLights, paneScene, snowFlakes, snowScene, snowSprite } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
@@ -510,6 +511,7 @@ export function habitat() {
   const rainy = () => !snowy() && rainyOn();
   // (prototype "winter_theme", theme.js: from December to February it snows outside instead, and snow lies)
   const snowy = () => { const th = themeNow(); return !!th && th.snow; };
+  const snowOut = () => snowy() && outside() && !inHall() && !inCave();
   const decorArt = {}; // decoration id -> image
   // The room (prototype "habitat_room", room.js): the habitat window is the creature's room, and its door leads out to
   // the outdoor scene (the village to come). `view` is which side of the door it is on (this device only).
@@ -631,7 +633,7 @@ export function habitat() {
   const YARD_WALK_NOW = () => yardWalk(boatOn());
   const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : inCove() ? COVE_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (outside() && !inHall() && !inCave() && snowy() ? snowMap(plainMap()) : plainMap()); // (under snow in winter: theme.js)
+  const sceneMap = () => (snowOut() ? snowMap(plainMap()) : plainMap()); // (under snow in winter: snowmap.js)
   const plainMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap(gateOn()) : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
@@ -818,6 +820,7 @@ export function habitat() {
   const yimg = (p) => {
     noteArt(view, p); // (what this place draws: fetched ahead next time, artahead.js)
     yardImgs[p] = yget(p);
+    if (snowOut()) return snowSprite(p, yardImgs[p], yget); // (with the snow lying on it: snowmap.js SNOW_ART)
     return yardImgs[p];
   };
   let yardMoving = []; // [{x, y, layers}]: the cells with moving ground (water), from that layer up, drawn every frame
@@ -929,6 +932,7 @@ export function habitat() {
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
+    if (inYard() && snowy()) lights.push(...paneLights()); // (winter: the cottage's and the tavern's windows)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
@@ -965,6 +969,8 @@ export function habitat() {
       if (!pic) return;
       const top = r.y0 * TILE - 10;
       ctx.drawImage(pic, r.x0 * TILE - 3, top);
+      const lying = snowOut() && roofSnow(r), white = lying && yimg(lying); // (the snow on it, under the chimney and its smoke)
+      if (white) ctx.drawImage(white, r.x0 * TILE - 3, top - ROOF_SNOW.top);
       const ridge = top + (1 + roofRows(r.h).back) * TILE;
       for (const e of r.extras) {
         const info = ROOF_EXTRAS[e.id];
@@ -1032,7 +1038,7 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
-    if (inYard() && snowy()) snowScene(out, { ctx, img: yimg }); // (the snowman by the cottage)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); } // (the snowman by the cottage; the windows lit)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
@@ -1086,7 +1092,8 @@ export function habitat() {
     }
     // the mailbox: its flag up when a friend's gift has come (tap it: the creature fetches it)
     const mail = things.some((it) => it.kind === "gift");
-    const box = mail ? art.mailboxFlag : art.mailbox;
+    const boxFile = mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
+    const box = snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
     if (box && inYard()) out.push({ y: MAILBOX.y, draw: () => {
       ctx.drawImage(box, MAILBOX.x - Math.floor(box.width / 2), MAILBOX.y - box.height + 2);
       if (mail && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, MAILBOX.x + 6, MAILBOX.y - 22);
@@ -1603,7 +1610,7 @@ export function habitat() {
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
     for (const d of pieces) if (d.y <= feet) drawPiece(d);
-    const snowing = outside() && !inHall() && !inCave() && snowy() ? snowfall() : 0;
+    const snowing = snowOut() ? snowfall() : 0;
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
     for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
