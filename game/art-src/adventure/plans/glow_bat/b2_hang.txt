@@ -1,0 +1,19 @@
+# glow bat B hanging upside down, wings wrapped round it like a lantern (leave strip), hand-typed left half.
+04 .............O..
+05 ............OzO.
+06 ............OFFO
+07 ...........OvvvF
+08 ..........OvSSvv
+09 ..........OvScSv
+10 .........OvSScSv
+11 .........OvSCSSv
+12 .........OvSCSSv
+13 .........OvSCSSv
+14 .........OvScSSv
+15 ..........OvScSv
+16 ..........OvSSvf
+17 ...........OvvFF
+18 ...........OFlFF
+19 ...........OFFgF
+20 ............OVOg
+21 ............OOOO

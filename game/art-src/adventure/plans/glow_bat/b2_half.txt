@@ -1,0 +1,26 @@
+# glow bat B v2 (Rat Penat), hand-typed left half x0-15; the right half is its mirror.
+# Arm from shoulder to a high wrist, thumb claw, three fingers fanning to points (the outer two glow cyan),
+# dark plum skin scooped between them; small furry body, big ears, short muzzle, two small fangs.
+00 ................
+01 ...O............
+02 ..OzO.......O...
+03 ...OOO......OO..
+04 ....OvO.....OVO.
+05 ...OvvvO....OVFO
+06 ..OvSvVvO...OFOg
+07 .OvSSvcVvO..OFlF
+08 OvSSSvScVvO.OFFg
+09 .OSSSSvScVvOOFgO
+10 ..OOSSvSScVVVOzP
+11 ....OSvSSCSVVVOF
+12 .....OvSSCSSVfFg
+13 .....OvSSCSSSfFg
+14 ....OvSSSCSSSfFg
+15 ..OOOOSSSCSSSfFg
+16 .O....OSSCSSSffF
+17 .......OSCSOOfFg
+18 .......OCOO..OfF
+19 .......OO....OfO
+20 .......O.....OO.
+21 .............O..
+22 ............O...

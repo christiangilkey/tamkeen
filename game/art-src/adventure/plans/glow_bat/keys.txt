@@ -1,0 +1,2 @@
+O=#2e222f P=#45293f V=#6b3e75 v=#905ea9 l=#a884f3 L=#eaaded S=#3e3546 c=#0eaf9b C=#30e1b9 m=#8ff8e2
+f=#753c54 F=#a24b6f g=#cf657f h=#ed8099 Y=#f9c22b U=#f79617 y=#fbff86 r=#fb6b1d z=#c7dcd0 w=#ffffff D=#323353 b=#484a77

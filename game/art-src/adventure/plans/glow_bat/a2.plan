@@ -1,0 +1,138 @@
+SIZE 32 32
+O=#2e222f P=#45293f V=#6b3e75 v=#905ea9 l=#a884f3 L=#eaaded S=#3e3546 c=#0eaf9b C=#30e1b9 m=#8ff8e2
+f=#753c54 F=#a24b6f g=#cf657f h=#ed8099 Y=#f9c22b U=#f79617 y=#fbff86 r=#fb6b1d z=#c7dcd0 w=#ffffff D=#323353 b=#484a77
+# glow bat A v2 (Nobusuma): base = the hand-typed silhouette from a2_spec.py, all plum skin
+R V 2 11 25
+R V 3 1 6 10-11 25
+R V 4 1-2 5-6 11-12 23-24
+R V 5 1-3 5-7 10-13 21-24
+R V 6 1-3 5-7 10-14 16 19-23
+R V 7 2-6 9-22
+R V 8 1-7 9-22
+R V 9 0-22
+R V 10 0-22
+R V 11 0-22
+R V 12 0-27
+R V 13 0-30
+R V 14 1-31
+R V 15 2-31
+R V 16 3-31
+R V 17 5-30
+R V 18 6-28
+R V 19 6-24
+R V 20 5-24
+R V 21 5-24
+R V 22 4-25
+R V 23 3-6 9 13 17-25
+R V 24 3-4 20 22-25
+R V 25 24-26
+R V 26 26-27
+R V 27 26-27
+# --- hand-typed regions ---
+# darker skin on the near side, under the body
+R P 18 7-24
+R P 19 7-23
+R P 20 6-24
+R P 21 6-24
+R P 17 6-9
+# far skin: lit along the arm-to-ankle edge (scallops)
+R v 5 11-12 22-23
+R v 6 11 21-22
+# the head: round, furry, lit top-left, two tall pointed ears
+R F 5 1-3 5-7
+R F 6 1-3 5-7
+R F 7 2-6
+R F 8 1-7
+R F 9 0-8
+R F 10 0-8
+R F 11 0-8
+R F 12 0-8
+R F 13 0-8
+R F 14 1-8
+R F 15 2-7
+R F 16 3-6
+R g 7 3-5
+R g 8 2-4
+R g 9 1-3
+R g 10 1
+R f 14 2-7
+R f 15 3-6
+# the body under the skin: an oval of fur
+R F 11 10-19
+R F 12 9-21
+R F 13 9-22
+R F 14 9-22
+R F 15 9-22
+R F 16 9-21
+R F 17 10-20
+R f 17 10-20
+R f 16 19-21
+# the swallowed flame glowing through the belly, its light spilling onto the skin round it
+R g 12 12-17
+R g 13 11-18
+R g 14 11-18
+R g 15 11-18
+R g 16 12-17
+R h 13 13-16
+R U 13 14-15
+R U 14 12-17
+R U 15 12-17
+R Y 14 13-16
+R Y 15 13-16
+R y 14 14-15
+R U 16 14-15
+R F 10 13-16
+R F 18 12-17
+R g 11 14-15
+R g 17 14-15
+# flat bushy tail behind
+R F 12 23-27
+R F 13 23-30
+R F 14 23-31
+R F 15 23-31
+R F 16 23-31
+R F 17 24-30
+R g 13 24-28
+R g 14 25-30
+R f 16 24-30
+R f 17 25-29
+OUTLINE
+# head details: big ears with inner skin, a heavy brow over big violet eyes, a small mouth and fang, no snout
+5 @2,6 V
+6 @2,6 V
+9 @2,3 O
+9 @5,6 O
+10 @2,3 l
+10 @5,6 l
+11 @2 l
+11 @3 P
+11 @5 l
+11 @6 P
+13 @2,3,4 O
+13 @5 O
+14 @4 z
+12 @8 O
+13 @8 O
+14 @8 O
+# a line where the head meets the skin
+10 @8 O
+11 @8 O
+15 @8 O
+# fur texture on the skin: short strokes, lit side up
+8 @12,15,19 V
+9 @11,14,17,20 v
+10 @10,12,15,18 v
+19 @10,14,18,21 V
+20 @8,12,16,20 V
+21 @9,13,17,22 V
+# tail fur stripes
+15 @26,29 f
+# claws at the paw tips
+2 @11,25 z
+24 @3 z
+27 @26 z
+# a wisp of fog off its back
+1 @16 l
+2 @17 L
+3 @16 l
+4 @17 l
