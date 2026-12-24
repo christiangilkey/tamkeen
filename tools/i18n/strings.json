@@ -8940,6 +8940,16 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
+  "id": "a7d38e8e",
+  "k": "Winter decorations",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "16eecc21",
+  "k": "Snow and Christmas things for the season. Off: everything looks as it does the rest of the year.",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
   "id": "79bce962",
   "k": "No captions on YouTube",
   "f": "web/js/components/geminicaptions.js"
@@ -35937,6 +35947,11 @@
  {
   "id": "d6c4d68f",
   "k": "Sharp! Your next harvest is luckier.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "19d3a90b",
+  "k": "Sharp! It counts toward your luck at the pond and the farm.",
   "f": "web/js/game/reviewplay.js"
  },
  {
