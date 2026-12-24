@@ -52,7 +52,7 @@ export const hasKey = (run, keyId) => keysOf(run).includes(keyId);
 const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const MINI_MOVES = [
   row("alicanto_dash", "Gold Dash", "gale", 32, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
-  row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 1.05, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
+  row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 0.8, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
   row("alicanto_spit", "Ore Spit", "ember", 28, { kind: "circles", n: 5, r: 17 }, { warn: 1.1, text: "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself." }),
   ...MINI2_MOVES,
   ...MORE.flatMap((m) => m.moves),
