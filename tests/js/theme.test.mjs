@@ -302,3 +302,26 @@ test("the window's view under snow: no green but the pine's needles, the path an
   assert.deepEqual(snowPixel("view_village", 216, 202, 168, 5), [216, 202, 168], "walls");
   assert.match(read("web/js/game/habitat.js"), /drawView\(ctx, art, snowy\(\)\)/);
 });
+
+test("the fence's snow: its middle tile is the last of its sheet, so under snow it is drawn from there, with the snow", async () => {
+  const { inflateSync } = await import("node:zlib");
+  const pixels = (f) => { // (8-bit RGBA or palette, no interlace: compared as rows of raw samples)
+    const b = readFileSync(new URL(`../../web/game-art/battle/terrain/${f}.png`, import.meta.url));
+    const w = b.readUInt32BE(16), h = b.readUInt32BE(20), type = b[25], parts = [];
+    let plte = null, trns = null;
+    for (let p = 8; p < b.length;) { const n = b.readUInt32BE(p), id = b.toString("latin1", p + 4, p + 8), d = b.subarray(p + 8, p + 8 + n); if (id === "IDAT") parts.push(d); if (id === "PLTE") plte = d; if (id === "tRNS") trns = d; p += n + 12; }
+    const bpp = { 6: 4, 2: 3, 3: 1 }[type], raw = inflateSync(Buffer.concat(parts)), line = w * bpp, out = Buffer.alloc(line * h);
+    assert.ok(bpp && b[24] === 8, f);
+    for (let y = 0; y < h; y++) for (let x = 0; x < line; x++) {
+      const kind = raw[y * (line + 1)], v = raw[y * (line + 1) + 1 + x], a = x >= bpp ? out[y * line + x - bpp] : 0, u = y ? out[(y - 1) * line + x] : 0, c = x >= bpp && y ? out[(y - 1) * line + x - bpp] : 0;
+      const g = a + u - c, pa = Math.abs(g - a), pb = Math.abs(g - u), pc = Math.abs(g - c);
+      out[y * line + x] = v + [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][kind];
+    }
+    return (x, y) => { const i = y * line + x * bpp; if (type !== 3) return out[i + 3] === 0 ? "clear" : [...out.subarray(i, i + bpp)].join(); const k = out[i]; return trns && k < trns.length && trns[k] === 0 ? "clear" : [...plte.subarray(k * 3, k * 3 + 3), trns && k < trns.length ? trns[k] : 255].join(); };
+  };
+  const sheet = pixels("fence"), fill = pixels("fence_fill"), snow = pixels("fence_snow");
+  let lying = 0;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 64; x++) { assert.equal(fill(x, y), sheet(48 + (x % 16), 48 + y)); if (snow(48 + (x % 16), 48 + y) !== "clear") lying++; }
+  assert.ok(lying > 60, "and there is snow on it");
+  assert.match(read("web/js/game/habitat.js"), /const full = l\.mask === 15 && !\(l\.terrain === "fence" && snowOut\(\)\);/);
+});
