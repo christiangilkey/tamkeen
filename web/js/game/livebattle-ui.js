@@ -1690,7 +1690,7 @@ export function runLiveBattle(setup, vocab) {
     if (!r || !r.elements || !me || me.fainted || !(v.zones || []).some((z) => !z.landed && !z.waiting)) return;
     const how = standing(me.type, r.element).takes, img = how && want(`icon/type_${r.element}.png`);
     if (!img) return;
-    const x = Math.round(me.x), y = Math.round(me.y) - 62, up = how === "strong";
+    const x = Math.round(me.x), y = Math.round(me.y) - 74, up = how === "strong";
     ctx.save();
     ctx.fillStyle = "rgba(27, 20, 32, .85)";
     ctx.fillRect(x - 14, y - 7, 28, 14); ctx.fillRect(x - 15, y - 6, 30, 12);
