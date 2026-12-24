@@ -119,7 +119,7 @@ export const SNOWMAN = { id: "snowman", x: 35, y: 78 };
 /** The Christmas tree at the market square's right edge, between the baker's stall and the tavern (festival/xmas_tree.png:
  * three frames of 48 x 80: plain, then each set of bulbs lit): the middle of its foot. `clear`: how far right a villager's
  * walk past the tavern starts while it stands (habitat.js folkTick). */
-export const XMAS_TREE = { id: "xmas_tree", x: 510, y: 86, w: 48, h: 80, stand: 46, clear: 546 };
+export const XMAS_TREE = { id: "xmas_tree", x: 515, y: 86, w: 48, h: 80, stand: 46, clear: 550 };
 const TREE = "festival/xmas_tree.png", TWINKLE_MS = 1200;
 /** Does the tree stand these days (`theme`: theme.js themeNow)? */
 export const treeUp = (theme) => !!theme && theme.christmas && PIECES.has(TREE);
@@ -131,7 +131,7 @@ export function treeScene(out, { ctx, img, now }) {
   if (pic) out.push({ y: T.y, draw: () => ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h + 1, T.w, T.h) });
 }
 /** Its lights for the night (habitat.js nightLights): the star, and the bulbs' glow over the snow round it. */
-export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 14, 0.5], [XMAS_TREE.x, XMAS_TREE.y - 34, 34, 0.5, XMAS_TREE.y]];
+export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 12, 0.45], [XMAS_TREE.x, XMAS_TREE.y - 36, 32, 0.36, XMAS_TREE.y]];
 
 /** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
  * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;

@@ -44,6 +44,7 @@ export function setDecorations(on) {
  * the snowball fight, the tree and the hats each wait for theirs (tests/js/theme.test.mjs checks the files). */
 export const PIECES = new Set([
   "festival/xmas_tree.png",
+  "festival/santa_hat_icon_64.png", "festival/santa_hat_icon_128.png", "festival/santa_hat_icon_256.png",
 ]);
 
 /** Whether there is a theme these days at all, switched on or not (and so whether Settings shows its switch). */
