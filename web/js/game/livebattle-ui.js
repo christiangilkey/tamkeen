@@ -2611,8 +2611,7 @@ export function runLiveBattle(setup, vocab) {
           break;
         }
         case "card-moment": // (Adventure's card moments, prototype adv_card_moments; advcardmoments.js)
-          if (ev.what === "rest") { play("heal", null, x, y); float(t("Strong attacks: {0}", ev.charges), x, y - 56, "strong"); sfx("lucky"); }
-          else ring(COATS[ev.coat].element, x, y, ev.r, 0.45);
+          play("heal", null, x, y); float(t("Strong attacks: {0}", ev.charges), x, y - 56, "strong"); sfx("lucky");
           break;
         case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
         case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;

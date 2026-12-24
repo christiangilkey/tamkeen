@@ -58,7 +58,7 @@
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
-//        [--moments rest+held+chain] [--take 0.5] [--mom rest.heal=0.05]  (prototype adv_card_moments: the cards the player chooses, and
+//        [--moments rest+held] [--take 0.5] [--mom rest.heal=0.05]  (prototype adv_card_moments: the cards the player chooses, and
 //                    how often this player says yes: 1 always, 0 never. A rest is several cards: it is asked again before each)
 //        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
 //                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the
@@ -289,7 +289,7 @@ function playArea(team, run, clock, stats) {
       const o = AB.cardMoment(a);
       if (o && !offered && t - askedAt > 10) { yes = dice() < TAKE; askedAt = t; }
       offered = !!o;
-      if (o && yes && !(toStone && o.kind === "chain")) { AB.takeMoment(a); offered = false; askedAt = -99; }
+      if (o && yes) { AB.takeMoment(a); offered = false; askedAt = -99; }
     }
     if (a.chosen && a.inst.quiz && a.inst.quiz.card && ((a.inst.quiz.moment === "rest" && a.chosen.got > 0) || (a.inst.quiz.moment == null && a.inst.quiz.finish == null && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack")) && dice() >= TAKE) for (const e of AB.cardCancel(a)) note(e, stats);
     const qm = a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null;
@@ -428,7 +428,7 @@ if (STUDY) {
     "fight cards: an attack / a finish / a guardian / a guard, heal or power-up": [one("attack"), one("finish"), one("boss"), one("support")].join(" / "),
     "minutes a run with the reading": mins.toFixed(1), "cards a minute": ((fight + chest) / mins).toFixed(2), "fight cards a minute of fighting (chests' reading left out)": (fight / (played + (fight * THINK) / 60)).toFixed(2),
     "foes beaten a run": avg((r) => r.downs || 0).toFixed(0), "played minutes": played.toFixed(1), ...(FINISH ? { "worn down": avg((r) => r.worn || 0).toFixed(0), "got its breath back": avg((r) => r.breath || 0).toFixed(1) } : {}),
-    ...(MOMENTS != null ? { "card moments a run": Object.fromEntries(["rest", "held", "chain"].filter((k) => MOM.on[k]).map((k) => [k, +avg((r) => r.moments[k] || 0).toFixed(0)])) } : {}),
+    ...(MOMENTS != null ? { "card moments a run": Object.fromEntries(["rest", "held"].filter((k) => MOM.on[k]).map((k) => [k, +avg((r) => r.moments[k] || 0).toFixed(0)])) } : {}),
     ...(COMBOS ? { "chain effects a run": Object.fromEntries(["splash", "blaze", "shock", "steam"].map((k) => [k, avg((r) => r.chains[k] || 0).toFixed(1)])) } : {}) }));
 }
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));

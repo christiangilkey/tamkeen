@@ -1976,7 +1976,7 @@ function momentAnswer(a, { remembered = false, ms = Infinity } = {}) {
   if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", remembered: !!remembered, x: m.x, y: m.y, moment: a.inst.quiz.moment }];
-  CM.answered(a, { hurt: (f, dmg, evs) => hurtFoe(a, f, dmg, evs), blow: (f, k) => CO.blow(a, f, k) }, a.fired); // (told with the next step, which the arena draws)
+  CM.answered(a, a.fired); // (told with the next step, which the arena draws)
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
   return ev;
 }

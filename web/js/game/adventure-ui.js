@@ -620,14 +620,17 @@ function makeHud(a, pictures = () => null) {
     shrinkLine(btn, 10);
     if (btn.scrollWidth > btn.clientWidth + 1) { btn.classList.add("two"); btn.style.fontSize = "11px"; } // (the longest languages: whole, on two lines)
   }
-  /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
-  function place() {
+  /** (prototype adv_card_moments) The way out of a card the player chose, at the picture's foot. */
+  function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
     leave.hidden = !qz || !(qz.moment || (qz.version && qz.finish == null));
     if (!leave.hidden) {
       leave.textContent = qz.moment ? t("Stop resting") : t("Skip the card");
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
+  }
+  /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
+  function place() {
     if (JUMPS) fitUse(); // (before the buttons are placed: two lines make the use button taller)
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
     const top = Math.max(0, bottom - (CARDS ? 0 : line.offsetHeight) - 6);
@@ -834,6 +837,7 @@ function makeHud(a, pictures = () => null) {
     if (stopped || !v.adv) return;
     progress(v);
     place();
+    placeLeave();
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
