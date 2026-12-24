@@ -23,9 +23,9 @@ export default {
   bosses: { berberoka: { id: "berberoka", area: "mistmere", drops: "reed_plug", sign: { kind: "dry_pool", step: 72, looks: 2 }, props: { kind: "pool_bed", n: 1, r: 0, more: { level: 0.5 } } } },
   keys: { reed_plug: { name: "Reed plug", from: "berberoka", got: "A stopper of woven reeds, still dripping! It would fit a round hole.", look: "#91db69" } },
   moves: [
-    row("berberoka_slap", "Mud Slap", "stone", 28, { kind: "circle", r: 26, at: "front" }, { warn: 0.9, push: 24, text: "A long wet arm comes down beside it. Step back, or hop." }),
+    row("berberoka_slap", "Mud Slap", "stone", 28, { kind: "circle", r: 26, at: "front" }, { warn: 1, push: 24, text: "A long wet arm comes down beside it. Step back, or hop." }),
     row("berberoka_mud", "Mud Throw", "stone", 24, { kind: "circles", n: 3, r: 17 }, { warn: 1, then: "slow", text: "It slings mud. Move off the marks." }),
-    row("berberoka_flood", "The Flood", "tide", 38, { kind: "circle", r: BERBEROKA.flood, at: "self" }, { warn: 1.7, push: 40, text: "All the water it drank comes out over the pool's bed. Get off the bed; hop it if you are late." }),
+    row("berberoka_flood", "The Flood", "tide", 38, { kind: "circle", r: BERBEROKA.flood, at: "self" }, { warn: 2.4, push: 40, text: "All the water it drank comes out over the pool's bed. Get off the bed; hop it if you are late." }),
   ],
   roles: { berberoka: { think(ctx) {
     const { f, me, d, api } = ctx, s = mem(f);
