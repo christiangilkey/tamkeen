@@ -1,17 +1,18 @@
-// The Dokkaebi (prototype adv_minibosses, advmini2.js): each one's own trick, with a jump in the game and
+// The Dokkaebi and the Kui (prototype adv_minibosses, advmini2.js): each one's own trick, with a jump in the game and
 // without one. What all mini bosses share (off means none, one to an area, the key) is in advminiboss.test.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
-import { DOKKAEBI } from "../../web/js/game/advmini2.js";
+import { DOKKAEBI, KUI } from "../../web/js/game/advmini2.js";
 import { DOKKAEBI_RIG, dokkaebiPicture } from "../../web/js/game/advmini-dokkaebi.js";
+import { KUI_RIG, kuiPicture } from "../../web/js/game/advmini-kui.js";
 import { newRig, solveRig, stepRig } from "../../web/js/game/bossrig.js";
 import { hasKey } from "../../web/js/game/advminiboss.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { answerCard, realRules } from "../../tools/game_sim/real-rules.mjs";
 
-const DT = 1 / 30, HOME = { dokkaebi: "willow" };
+const DT = 1 / 30, HOME = { dokkaebi: "willow", kui: "storm" };
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
 function meet(kind, { jump = false, seed = 5, run = null } = {}) { // an area with it alone, and nothing attacking it by itself
@@ -35,7 +36,7 @@ const blow = (a, f, dx) => { at(a, f, dx); const h = f.hp; AB.hurtFoe(a, f, 10, 
 const until = (a, f, want, secs, each) => { for (let i = 0; i < secs / DT; i++) { if (want()) return true; run(a, f, DT, each); } return want(); };
 
 test("both rest at their own place till someone comes near, with their sign on the way", () => {
-  for (const [kind, sign] of [["dokkaebi", "jelly_bowl"]]) {
+  for (const [kind, sign] of [["dokkaebi", "jelly_bowl"], ["kui", "one_print"]]) {
     const { a, f } = meet(kind);
     assert.ok(a.things.filter((t) => t.kind === sign).length >= 2, sign);
     assert.ok(!a.things.some((t) => /^gold_/.test(t.kind)), "the Alicanto's gold is the Alicanto's");
@@ -100,8 +101,40 @@ test("the Dokkaebi: stand and be caught, and it does not fall", () => {
   assert.equal(f.adv.mode, "match"); assert.ok(!f.hidden);
 });
 
+test("the Kui: three leaps to a bar, a ring from each landing, then it wobbles, wide open", () => {
+  const { a, f } = meet("kui");
+  run(a, f, 0.2, () => at(a, f, 80));
+  const closed = blow(a, f, 40), ev = [];
+  for (let i = 0; i < 14 / DT && f.adv.mode !== "wobble"; i++) ev.push(...run(a, f, DT, () => at(a, f, 70)));
+  const count = (id) => ev.filter((e) => e.kind === "foe-move" && e.move === id).length;
+  assert.deepEqual([count("kui_hop"), count("kui_ring")], [KUI.beats, KUI.beats]);
+  assert.ok(blow(a, f, 40) > closed * 3, "off balance it gives");
+  assert.equal(f.show.pose, "wobble");
+});
+
+test("the Kui: every beat kept makes the wobble longer; jumped, the ring is whole; without a jump it has a gap within reach", () => {
+  const wobble = (jump, keep) => {
+    const { a, f } = meet("kui", { jump }), rings = new Set();
+    run(a, f, 0.2, () => at(a, f, 80));
+    let hopped = null;
+    until(a, f, () => f.adv.mode === "wobble", 16, () => {
+      const z = a.zones.find((q) => q.move === "kui_ring"); let ang = 0;
+      if (z) { rings.add(z); if (jump) assert.equal(z.gap, 0); else { const off = Math.abs(Math.atan2(Math.sin(z.gapAt - (z.was ??= Math.atan2(me(a).y - f.y, me(a).x - f.x))), Math.cos(z.gapAt - z.was))); assert.ok(off * 60 < 60, "a few steps"); if (keep) ang = z.gapAt; } }
+      if (!f.adv.up) at(a, f, Math.cos(ang) * 60, Math.sin(ang) * 60);
+      if (jump && keep && z && hopped !== z && z.t > z.warn + 0.8 * (60 - z.r0) / (z.r1 - z.r0) - 0.2) { hopped = z; AB.input(a, { jump: true }); }
+    });
+    assert.equal(rings.size, KUI.beats);
+    return { kept: f.adv.kept, secs: f.adv.until - a.inst.time };
+  };
+  for (const jump of [true, false]) {
+    const good = wobble(jump, true), bad = wobble(jump, false);
+    assert.equal(good.kept, KUI.beats, `jump ${jump}: ${JSON.stringify(good)}`); assert.equal(bad.kept, 0, `jump ${jump}`);
+    assert.ok(good.secs > bad.secs + KUI.keptS * 2);
+  }
+});
+
 test("each gives its key, once", () => {
-  for (const [kind, key] of [["dokkaebi", "odd_hat"]]) {
+  for (const [kind, key] of [["dokkaebi", "odd_hat"], ["kui", "hide_drum"]]) {
     const { a, f } = meet(kind);
     f.adv = null; AB.hurtFoe(a, f, 99999, []);
     const ev = []; for (let i = 0; i < 90; i++) { answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); if (!f.leave) AB.hurtFoe(a, f, 99999, ev); ev.push(...AB.step(a, DT)); }
@@ -110,7 +143,7 @@ test("each gives its key, once", () => {
 });
 
 test("their bodies: every pose solves, every part has a picture, the bandaged leg is on its right", () => {
-  for (const [def, pic] of [[DOKKAEBI_RIG, dokkaebiPicture]]) for (const pose of Object.keys(def.poses)) for (const side of [-1, 1]) {
+  for (const [def, pic] of [[DOKKAEBI_RIG, dokkaebiPicture], [KUI_RIG, kuiPicture]]) for (const pose of Object.keys(def.poses)) for (const side of [-1, 1]) {
     const rig = newRig(def, { x: 0, y: 0, seed: 2 });
     for (let i = 0; i < 40; i++) stepRig(rig, { x: i * 0.5, y: 0, pose, t: i / 40, at: 0.5, side, dir: side, target: { x: 30, y: 20 }, air: pose === "hop" ? i / 40 : -1 }, DT);
     for (const it of solveRig(rig)) { assert.ok(Number.isFinite(it.x) && Number.isFinite(it.y), `${pose} ${it.part}`); const p = pic(it, { side }); assert.ok(p.w > 2 && p.h > 2 && p.data.some((v) => v), `${pose} ${it.part}`); }

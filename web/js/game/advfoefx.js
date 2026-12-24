@@ -24,7 +24,7 @@ export const FAMILIES = {
   claw: { look: "three quick slash streaks, pale, fading fast", where: "just in front of the foe, or on you (a blink-slash)",
     moves: ["tail_whip", "stone_claw", "shovel_swipe", "straw_swat", "wing_clip", "double_slash"] },
   thud: { look: "a heavy landing: a ring of dust and a few pebbles kicked up", where: "in front of the foe, or where it lands on you",
-    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab"] },
+    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab", "kui_hop"] },
   clang: { look: "metal on metal: a white-gold star and sparks flying off", where: "in front of the foe, and along a crossbow bolt's line",
     moves: ["helm_bash", "shield_bash", "chain_sweep", "bolt"] },
   ink: { look: "a splash of black-blue ink with drops and a glossy rim", where: "where it lands on you, and all along ink lines and waves",
@@ -39,7 +39,7 @@ export const FAMILIES = {
     moves: ["jar_light", "jar_toss", "set_jars", "the_collection"] },
   splash: { look: "a splash of sea water: a crown of drops and foam", where: "where it lands, along water jets, round water rings",
     moves: ["jelly_sting", "tide_pulse", "tongue_flick", "lily_leap", "barnacle_lob", "tidal_slam", "undertow", "spray_volley",
-      "whirlpool", "drown_out"] },
+      "whirlpool", "drown_out", "kui_bellow"] },
   spores: { look: "a soft green puff of spores, little motes floating up", where: "where you stand, and round a Puffcap's moss ring",
     moves: ["spore_puff", "moss_ring"] },
   thorns: { look: "thorny brambles stabbing up out of the ground, a few leaves", where: "along a thorn roll and the Si'lat's lashes",
@@ -51,7 +51,7 @@ export const FAMILIES = {
   static: { look: "yellow electric zigzags crackling over the ground", where: "on the ground where it strikes, along feedback lines",
     moves: ["static_zap", "spark_ball", "spark_chain", "static_burst", "feedback_line", "white_noise", "spilled_words", "bottled_storm"] },
   lightning: { look: "a bolt striking down from the sky, a bright flash at its foot", where: "where each lightning mark lands",
-    moves: ["bell_strike", "thunder_ring", "crackle", "stopper_slam"] },
+    moves: ["bell_strike", "thunder_ring", "crackle", "stopper_slam", "kui_ring", "kui_rain"] },
   gust: { look: "white wind streaks and a couple of feathers", where: "along a dive's line and in front of beating wings",
     moves: ["gull_dive", "wing_buffet"] },
   sound: { look: "curved sound waves rippling out, a little shake to them", where: "over a shriek's or an alarm's cone, and where an echo lands",
@@ -74,7 +74,7 @@ for (const [fam, f] of Object.entries(FAMILIES)) for (const m of f.moves) OF[m] 
 /** A move's family, or null (a creature's move, or one not sorted yet). */
 export const familyOf = (move) => OF[move] || null;
 /** Moves whose landing is drawn by advboss-draw.js itself (the parts-built foes): never the old dusk burst on top. */
-export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi)_/.test(move || "");
+export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi|kui)_/.test(move || "");
 /** A family strip's file (part: "land", "hit" or "fly"). */
 export const fxFile = (family, part) => `adventure/foefx/${family}_${part}.png`;
 /** How each part plays (the screen's FX_INFO rows): ms per frame and the anchor, a share of the frame's size. */

@@ -11,6 +11,7 @@ import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "./advmini-alicanto.js";
 import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, jellyBowl } from "./advmini-dokkaebi.js";
+import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint } from "./advmini-kui.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
@@ -21,7 +22,7 @@ const RIGS = {
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
   alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 },
-  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, // (`glows`: it throws light, never a shadow)
+  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, tall: 66 }, // (`glows`: it throws light, never a shadow)
 };
 export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
@@ -87,10 +88,11 @@ export function rigDrawer({ ctx, want }) {
     return { x: z.x, y: z.y + 4, warn: z.warn };
   }
   const WITNESS_POSE = { witness_stamp: "stamp", witness_sweep: "sweep", witness_disc: "bowl", witness_rocks: "rear" };
-  const GOLEM_POSE = { golem_fist: "fist", golem_throw: "throw", golem_drop: "drop", chip_hop: "fist", alicanto_dash: "dash", alicanto_beat: "beat", alicanto_spit: "spit", ...DOKKAEBI_POSE };
+  const GOLEM_POSE = { golem_fist: "fist", golem_throw: "throw", golem_drop: "drop", chip_hop: "fist", alicanto_dash: "dash", alicanto_beat: "beat", alicanto_spit: "spit", ...DOKKAEBI_POSE, ...KUI_POSE };
 
   /** A foe with a rig, where it is now. Returns how tall it stands (for its health bar). */
   function foe(f, now, v) {
+    if (f.show.air >= 0) f = { ...f, hop: Math.round(Math.sin(Math.PI * f.show.air) * 34) }; // (the Kui's own leap: far higher than a foe's hop)
     const S = f.show, R = RIGS[S.rig], calm = wantsCalm();
     let e = live.get(f.id);
     if (!e) {
@@ -157,6 +159,7 @@ export function rigDrawer({ ctx, want }) {
     gold_lump: { layer: "things", draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
     gold_fleck: { layer: "under", draw(g, t, now) { const on = wantsCalm() || Math.floor(now / 170 + t.id * 3) % 12 < 2; ctx.fillStyle = "#9e4539"; ctx.fillRect(t.x - 1, t.y + 1, 4, 1); ctx.fillStyle = on ? "#fbff86" : "#f9c22b"; ctx.fillRect(t.x, t.y - 1, 2, 2); if (t.look !== 1) ctx.fillRect(t.x + 4, t.y + 2, 1, 1); if (t.look === 2) ctx.fillRect(t.x - 4, t.y, 2, 1); if (on) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x, t.y - 3, 1, 5); ctx.fillRect(t.x - 2, t.y - 1, 5, 1); } } }, // (the sign it is about: what it dropped on its way)
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
+    one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     limb: { layer: "things", draw(g, t, now) {
       shade(t.x, t.y, 24, 6);
@@ -206,7 +209,7 @@ export function rigDrawer({ ctx, want }) {
       }
     }
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
-    for (const z of v.zones || []) if (!z.waiting) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : null; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
+    for (const z of v.zones || []) if (!z.waiting) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : null; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
   }

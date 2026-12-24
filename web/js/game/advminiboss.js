@@ -8,7 +8,7 @@
 // rest of it, whoever faints. A run holds it when it has beaten the mini boss (`run.beaten`, saved already), so nothing
 // new is saved. No run ever needs one. The places the keys open are the world builder's.
 //
-// Built: the Dokkaebi (advmini2.js), and here the ALICANTO, in Cíbola. The bird of the Atacama miners' tales (Chile): it eats gold and shines with it, throws
+// Built: the Dokkaebi and the Kui (advmini2.js), and here the ALICANTO, in Cíbola. The bird of the Atacama miners' tales (Chile): it eats gold and shines with it, throws
 // no shadow, puts its light out when it is followed, and "when it is full it can barely drag itself along"
 // (abookofcreatures.com/2015/06/24/alicanto, after Vicuña Cifuentes, Mitos y supersticiones, and Aguirre, Mitos de Chile).
 //   The trick: LET IT EAT. Hungry it is dark, quick and hard to hurt. It has three lumps of gold about its nest and goes
@@ -32,7 +32,7 @@ export const MINI_FOES = {
   alicanto: { name: NAMES_MINI.alicanto, family: "local", area: "wells", element: "gale", size: 64, hp: Math.round(((ALICANTO.hits - 0.45) * HIT) / 17), atk: 21, def: 17, spd: 30, speed: 0.92,
     role: "alicanto", reach: 150, keep: 0, every: 2.1, letters: 26, moves: ["alicanto_dash", "alicanto_beat", "alicanto_spit"], tick: "alicanto", hurt: "alicanto", beaten: "alicanto", tall: 72,
     band: "medium", hits: ALICANTO.hits, fresh: true, mini: true, rig: "alicanto", traits: {}, left: null, ground: null, tier: 1, look: { fill: "#f79617", hi: "#fbff86" } },
-  ...MINI2_FOES, // (the Dokkaebi, advmini2.js)
+  ...MINI2_FOES, // (the Dokkaebi and the Kui, advmini2.js)
 };
 /** What each is, for the world builder (the contracts' shape). Only built ones are here. */
 export const MINIBOSSES = { alicanto: { id: "alicanto", area: "wells", also: ["canyon"], drops: "gold_feather", sign: { kind: "gold_fleck", step: 34, looks: 3 } }, ...MINIBOSSES2 };
@@ -161,7 +161,7 @@ export const MINI_HURT = {
 export const MINI_BEATEN = {
   /** It goes off, lighter and none the worse, and one feather stays. */
   alicanto(ctx) { const { a, f } = ctx; keyWon(ctx, "alicanto"); a.things = a.things.filter((t) => t.of !== f.id); },
-  dokkaebi(ctx) { keyWon(ctx, "dokkaebi"); },
+  dokkaebi(ctx) { keyWon(ctx, "dokkaebi"); }, kui(ctx) { keyWon(ctx, "kui"); },
 };
 /** The key at the first win of a run (advbattle.js `beaten` has counted this one already). */
 function keyWon({ a, f, api }, id) { if (a.run.beaten[id] === 1) api.event({ kind: "key", key: MINIBOSSES[id].drops, from: id, x: f.x, y: f.y }); }
