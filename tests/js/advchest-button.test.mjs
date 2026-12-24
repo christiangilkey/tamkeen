@@ -25,7 +25,7 @@ test("the grey chest button names how many more letters are needed, for every le
 });
 
 test("tapping a chest you can't afford yet: the line by the button says how many more, and the button shakes", () => {
-  const use = UI.slice(UI.indexOf("async function use()"), UI.indexOf("async function use()") + 1400);
+  const use = UI.slice(UI.indexOf("async function use("), UI.indexOf("async function use(") + 1400);
   const short = use.slice(use.indexOf("if (!near.can)"), use.indexOf("return;", use.indexOf("if (!near.can)")));
   assert.ok(short, "use() handles a chest that can't be opened yet");
   assert.match(short, /t\("\{0\} more loose letters needed: beat foes to find more\.", Math\.max\(1, near\.letters - a\.run\.letters\)\), 3000\)/);

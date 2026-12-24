@@ -21,6 +21,7 @@ import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
+import * as WDRAW from "./advworld-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -60,7 +61,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const FRAME = 120; // ms: the fx strips' pace
   let hazards = null; // (the areas team's: each area's hazard, its warnings first. Made at its first use, so its pictures
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
-  const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
+  const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
+  if (WORLD) for (const f of WDRAW.FILES) want(f);
+  const secretDraw = (t) => (t && !t.hidden && (SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
   // STAND-INS, drawn by code until the art chat draws the cliff tiles (the notes' art brief has the list): plain stone
@@ -177,6 +180,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (adv.high) hills(adv);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
     for (const p of adv.trails || []) {
@@ -301,6 +305,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function fx(v, now, calm = false) {
     const adv = v.adv;
     if (!adv) return;
+    if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -362,6 +367,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
+    if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -632,7 +638,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
     const sd = secretDraw(t);
-    if (sd) { sd.draw(ctx, t, now, want); return; }
+    if (sd) { sd.draw(ctx, t, now, want, { d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone_slab") {
@@ -770,9 +776,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!adv) return [];
     const out = [];
     for (const t of adv.things) {
+      if (t.kind === "waystone" && adv.world && !adv.world.shown) continue; // (prototype adv_big_areas: not on the map until it has been seen)
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
     }
+    if (WORLD) out.push(...WDRAW.dots(adv, v.me));
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
       if (l.kind === "stairs") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#ffffff" });

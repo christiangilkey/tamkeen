@@ -51,7 +51,7 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   // (the Muffle script: every line they say, and their names and stories; web/js/game/muffle-script.js)
   /web\/js\/game\/muffle-script\.js$/,
   // (Adventure's door words: each road's name in every language being learned, advwords.js)
-  /web\/js\/game\/advwords\.js$/];
+  /web\/js\/game\/advwords\.js$/, /web\/js\/game\/advworldwords\.js$/];
 
 function files(p) {
   const full = join(root, p);

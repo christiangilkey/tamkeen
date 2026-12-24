@@ -67,6 +67,7 @@ export function titleOf(task) {
     case "capsule": return t("Opening the letter capsule");
     case "altar": return t("Answering at the Fog altar");
     case "cracked_jar": return t("Opening the cracked jar");
+    case "stall": return t("Paying at the stall");
     default: return t("Opening the satchel");
   }
 }
@@ -88,6 +89,7 @@ export function doneOf(task) {
     case "stone": return t("The word stone lights up.");
     case "lantern": return t("The lantern is lit.");
     case "capsule": return t("The capsule pops open.");
+    case "stall": return t("Sold!");
     case "altar": return t("The Fog altar answers.");
     case "cracked_jar": return t("The cracked jar opens.");
     default: return t("The satchel opens.");

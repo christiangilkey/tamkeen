@@ -40,6 +40,10 @@ import * as ST from "./advstatus.js";
 import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
 import * as FL from "./advfloors.js";
+import * as WD from "./advworld.js";
+import * as S2 from "./advsecrets2.js";
+import * as SHOP from "./advshop.js";
+import * as LK from "./advlocks.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -126,11 +130,11 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, big = false, secrets2 = false, shops = false, minis = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
-    arena = ground.generateMap(seed >>> 0, { theme: info.theme, cols: info.cols, rows: info.rows });
+    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || arena;
   }
   let floorPlan = null;
@@ -171,6 +175,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.high = hills; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
   a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
+  a.world = big && !map && !a.floors ? WD.newWorld(a, { seed, fits: (p) => p.x >= 72 && p.y >= 30 && p.x <= a.width - 72 && p.y <= a.height - 30 && slabFits(a, p) }) : null; // (prototype adv_big_areas: a Waystone to find, and what points to it)
+  a.secretRows = secrets2 && !map ? S2.secretsFor(area, secretsOf(area), seed) : null; // (prototype adv_secrets_new)
+  if (minis && !map && LK.rowsFor(area).length) a.secretRows = [...LK.rowsFor(area), ...(a.secretRows || secretsOf(area))]; // (prototype adv_minibosses: what a mini boss's key opens)
   placeThings(a);
   placeCrossings(a);
   placeMarks(a);
@@ -178,6 +185,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
   placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
+  a.shop = null;
+  if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
   if (a.floors) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
@@ -458,9 +467,9 @@ function slabNear(a, p) {
 
 /** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
+  const way = a.world ? a.world.way : slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
-  for (let i = 0; i < SATCHELS; i++) {
+  for (let i = 0; i < (a.world ? WD.BIG_AREAS[a.area].satchels : SATCHELS); i++) {
     let s = null;
     for (let k = 0; k < 12 && !s; k++) {
       const p = spotAt(a, null, { min: 180 });
@@ -639,13 +648,13 @@ function steadyAt(a, x, y) {
 
 /** The area's secrets (its `secrets` row), each placed by its kind (advsecrets.js SECRET_KINDS). */
 function placeSecrets(a) {
-  for (const s of secretsOf(a.area)) {
-    const K = SX.SECRET_KINDS[s.kind];
+  for (const s of a.secretRows || secretsOf(a.area)) {
+    const K = kindOf(s);
     if (K && K.place) K.place(secretCtx(a, s, null));
   }
 }
-const kindOf = (t) => SX.SECRET_KINDS[t.kind] || null;
-const rowOf = (a, t) => secretsOf(a.area).find((s) => s.kind === t.kind) || {};
+const kindOf = (t) => SX.SECRET_KINDS[t.kind] || S2.SECRET2_KINDS[t.kind] || LK.LOCK_KINDS[t.kind] || null;
+const rowOf = (a, t) => (a.secretRows || secretsOf(a.area)).find((s) => s.kind === t.kind) || {};
 /** A secret opens: what it hides shows, its kind's open() runs, the player is told. */
 function openSecret(a, t, events) {
   if (t.open) return;
@@ -1330,6 +1339,8 @@ export function takeRoad(a, thingId) {
   a.endAt = a.inst.time + ROAD_ENTER_S;
   return [{ kind: "road-taken", area: t.door.area, thing: t.id, x: t.x, y: t.y }];
 }
+/** "Find the Waystone" tapped: the guiding light comes at once (prototype adv_big_areas). */
+export const callLight = (a) => WD.callLight(a.world);
 /** Past the sealed door: on to the doors, as when a guardian falls with no door due. */
 export function walkOn(a) {
   if (a.over || a.phase !== "cleared" || !a.sealedShown || a.endAt) return [];
@@ -1799,6 +1810,7 @@ export function nearThing(a) {
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
     && !(t.kind === "waystone" && t.awake)
+    && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
   const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
@@ -1818,6 +1830,7 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
+  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
@@ -1836,12 +1849,23 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   if (near.kept) { a.seal.need = near.of; a.seal.got = near.kept; } // (the cards answered on an earlier visit are in it already)
   return { ok: true };
+}
+/** The stall's ware `wareId` chosen: its real cards open, as a chest's do (prototype adv_shops, advshop.js). */
+export function openWare(a, thingId, wareId) {
+  const near = nearThing(a);
+  if (!near || near.thing !== thingId || near.kind !== "stall") return { ok: false, why: "far" };
+  const w = near.wares.find((x) => x.id === wareId && !x.sold);
+  if (!w) return { ok: false, why: "sold" };
+  if (a.run.letters < w.letters) return { ok: false, why: "letters" };
+  if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" };
+  a.seal = { thing: thingId, kind: "stall", ware: w.id, letters: w.letters, ...A.newSeal(w.cards) };
+  return { ok: true, cards: w.cards };
 }
 /** One real card answered (review.js's onAnswer payload): returns the events (the satchel opened, the Waystone awake). */
 export function sealAnswer(a, ans, now = Date.now()) {
@@ -1859,6 +1883,15 @@ export function sealAnswer(a, ans, now = Date.now()) {
     a.sealedTaken = t.road;
     a.endAt = a.inst.time + SEALED_OPEN_S;
     events.push({ kind: "sealed-open", area: t.road, thing: t.id, x: t.x, y: t.y });
+    return events;
+  }
+  if (t.kind === "stall") { // (prototype adv_shops: the ware is paid for)
+    if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
+    a.run.letters -= s.letters;
+    events.push(...SHOP.sold(a, t, s.ware, {
+      heal: (k) => { for (const m of a.inst.mine) m.hp = m.fainted ? m.hp : Math.min(m.max, m.hp + m.max * k); },
+      item: (id) => { const ev = []; addItem(a, id, ev); return ev; },
+    }));
     return events;
   }
   if (CH.isChest(t)) {
@@ -2067,6 +2100,8 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  if (a.world) WD.tick(a, h, events, shielded(a) || a.phase !== "explore");
+  if (a.shop) SHOP.tick(a, events);
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
@@ -2133,7 +2168,7 @@ function pickUp(a, h, events) {
 function director(a, h) {
   if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const mf = a.floors ? floorOf(a, me(a)) : 0;
-  const awake = a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
+  const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
   if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
@@ -2225,6 +2260,7 @@ export function view(a) {
     relic: a.ist.relic || null, relicWait: IT.relicWait(a.ist, a.inst.time), glyphs: IT.glyphs(a.ist, a.run.items), shellHp: a.shell && a.inst.time < a.shell.until ? a.shell.hp : 0,
     patches: a.patches.map((p) => ({ ...p })), slowTime: a.inst.time < a.until.slow, unseen: a.inst.time < a.until.unseen,
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
+    ...(a.world ? { world: WD.view(a, a.inst.time < a.until.reveal ? 3 : IT.mapLevel(a.run.items)) } : {}), // (prototype adv_big_areas)
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)

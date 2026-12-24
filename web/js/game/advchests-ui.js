@@ -32,6 +32,7 @@ export function buttonText(near, have = null) {
     case "altar": return t("Answer at the Fog altar · 1 card"); // (prototype adv_finds: a Fog-touched item)
     case "cracked_jar": return t("Open the cracked jar · 1 card"); // (prototype adv_finds: an Echo)
     case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
+    case "stall": return t("Look at the stall"); // (prototype adv_shops, advworld-ui.js)
     case "walkon": return t("Walk on to the doors");
     case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
       : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
@@ -52,6 +53,7 @@ export function shieldLine(near) {
     case "altar": return t("The shield is up: answer a card at the Fog altar.");
     case "cracked_jar": return t("The shield is up: answer a card to open the cracked jar.");
     case "sealed": return t("The shield is up: answer {0} cards to break the seals.", near.cards);
+    case "stall": return t("Answer {0} cards, and it is yours.", near.cards);
     default: return near.cards === 1 ? t("The shield is up: answer a card to open the satchel.") : t("The shield is up: answer {0} cards to open the satchel.", near.cards);
   }
 }
@@ -70,6 +72,7 @@ export function progress(kind, got, need) {
       case "altar": return t("Fog altar: answer a card");
       case "cracked_jar": return t("Cracked jar: answer a card");
       case "sealed": return t("Answer {0} cards to break the seals.", need);
+      case "stall": return t("The stall: answer {0} cards", need);
       default: return need === 1 ? t("Satchel: answer a card") : t("Satchel: answer {0} cards", need);
     }
   }
@@ -85,6 +88,7 @@ export function progress(kind, got, need) {
     case "altar": return t("Fog altar: {0} of {1}", got, need);
     case "cracked_jar": return t("Cracked jar: {0} of {1}", got, need);
     case "sealed": return t("Seals: {0} of {1}", got, need); // (as on the door screen)
+    case "stall": return t("The stall: {0} of {1}", got, need);
     default: return t("Satchel: {0} of {1}", got, need);
   }
 }
