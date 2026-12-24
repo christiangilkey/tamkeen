@@ -94,6 +94,8 @@ test("the valley's six grounds are drawn as themselves: paler patches over the e
   assert.equal(AR.GROUND.red_earth_pale.of, "red_earth");
   assert.deepEqual(DRAWN.map((id) => TR[id].fills), [3, 1, 3, 2, 3, 1], "the fills' texture groups, as the pictures hold them");
   for (const id of DRAWN) assert.ok(AR.GROUND[id].drawn && battlemap.TERRAIN[TR[id].stands], `${id}: drawn, and a colour for the mini-map (${TR[id].stands})`);
+  // (and the mini-map paints an area's own ground in that colour, not grey: the stream and the river bed show on it)
+  assert.match(readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"), /PLACEHOLDER\[id\] \|\| PLACEHOLDER\[TERRAIN\[id\] && TERRAIN\[id\]\.stands\] \|\| "#777"/);
   // without the pictures' terrain (a ground module that knows none of them) the stand-ins show and no pale is laid
   const bare = CN.makeCanyon(3, { TERRAIN: Object.fromEntries(Object.entries(TR).filter(([id]) => !AR.GROUND[id])) });
   assert.ok(bare.tiles.includes("dirt") && bare.tiles.includes("cobbles") && !DRAWN.some((id) => bare.tiles.includes(id)));
