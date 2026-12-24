@@ -196,7 +196,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.finishing = null;
   a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: a held attack asks a card and hits harder, only with the finishing moves; advcardmoments.js)
   if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
-  if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events);
+  if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
@@ -2013,12 +2013,12 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
-  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
+  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CW.isCrew(best)) return CW.offer(best);
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
-    const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
+    const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null), letters = price.letters;
     // (prototype adv_progress, the owner 2026-12-23: a thing left before its last card keeps the cards answered, closeSeal;
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;

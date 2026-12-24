@@ -58,7 +58,7 @@
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
-//        [--fin spawn=2.4]   (this run only: a number of advcombat.js FIN)
+//        [--fin spawn=2.4,chestCards=10]   (this run only: numbers of advcombat.js FIN)
 //        [--held] [--take 0.5]   (prototype adv_card_moments: a held attack asks a card; how often this player answers it: 1 always, 0 always skips)
 //        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
 //                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the

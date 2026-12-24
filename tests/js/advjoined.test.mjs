@@ -9,7 +9,7 @@ import * as CW from "../../web/js/game/advcrew.js";
 import * as LB from "../../web/js/game/livebattle.js";
 import * as LK from "../../web/js/game/advlocks.js";
 import * as MB from "../../web/js/game/advminiboss.js";
-import { cardsOf } from "../../web/js/game/advcombat.js";
+import { FIN, cardsOf } from "../../web/js/game/advcombat.js";
 import { FOES } from "../../web/js/game/advfoes.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { warnsOwn } from "../../web/js/game/advfoefx.js";
@@ -137,7 +137,7 @@ test("El Testigo: asleep in the court from the start, worn down four times; each
     step(a, 0.4, () => { g.nextAt = 1e9; });
     if (k < 3) assert.equal(g.show.gone.length, k + 1, `a limb is off after opening ${k + 1}`);
   }
-  assert.equal(all, 12);
+  assert.equal(all, FIN.breaks.length * FIN.breakCards); // (four openings of four cards)
   assert.equal(a.phase, "cleared");
 });
 

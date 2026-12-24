@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Saltar la tarjeta
+23c8832d	El doble de fuerte, respondas como respondas.
+24af9a80	Agotado
+57249e2e	Agotado: ¡remátalo!
+d49792c5	¡Rematado!
+b0e63b0a	¡{0} rematados a la vez!
+e61d3805	¡Se tambalea!
+a878bea2	Ha recuperado el aliento

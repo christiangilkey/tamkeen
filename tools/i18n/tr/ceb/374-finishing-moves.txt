@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Laktawi ang card
+23c8832d	Doble ang kusog, bisan unsa ang imong tubag.
+24af9a80	Gikapoy na
+57249e2e	Gikapoy na: tapusa na!
+d49792c5	Natapos!
+b0e63b0a	{0} ang natapos sa usa ka higayon!
+e61d3805	Nagsuroy-suroy kini!
+a878bea2	Nakabawi kini sa iyang ginhawa

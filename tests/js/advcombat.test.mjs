@@ -198,7 +198,7 @@ test("the blow: a wind-up, the move, contact, the throw; over in under 0.9 s, th
   assert.ok(FIN.hitS + FIN.allS + FIN.leaveS <= 1.05, "a whole group too, or nearly");
 });
 
-test("a guardian is worn down four times, three cards each, and only the last beats it", () => {
+test("a guardian is worn down four times, four cards each, and only the last beats it", () => {
   const a = area();
   const m = meOf(a);
   a.foes.length = 0; a.points = -1e9;

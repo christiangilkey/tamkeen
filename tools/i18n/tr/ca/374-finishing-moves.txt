@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Omet la targeta
+23c8832d	El doble de fort, responguis com responguis.
+24af9a80	Esgotat
+57249e2e	Esgotat: remata'l!
+d49792c5	Rematat!
+b0e63b0a	{0} rematats de cop!
+e61d3805	Trontolla!
+a878bea2	Ha recuperat l'alè

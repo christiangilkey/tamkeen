@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Laktawan ang card
+23c8832d	Doble ang lakas, anuman ang sagot mo.
+24af9a80	Hapong-hapo
+57249e2e	Hapong-hapo: tapusin na!
+d49792c5	Tapos na!
+b0e63b0a	{0} ang sabay na natapos!
+e61d3805	Sumusuray ito!
+a878bea2	Nakahinga na ulit ito

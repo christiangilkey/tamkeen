@@ -28,7 +28,12 @@ export const FIN = {
   closeCards: 1, bigCards: 1, crownCards: 1,
   miniCards: 2,       // a mini boss
   breaks: [0.75, 0.5, 0.25, 0], // a guardian is worn down at these shares of its health
-  breakCards: 3,      // ...and each asks this many cards
+  // The cards that free attacks take out of a run, asked for here instead (the owner, 2026-12-24: "Chests and bosses, ask a
+  // few more, sure"). Without the finishing moves a chest asks 10 and a vault 15 (advchests.js CHEST_KINDS), as ever;
+  // breakCards: 3, chestCards: 10, vaultCards: 15 puts it back.
+  breakCards: 4,      // ...and each asks this many cards
+  chestCards: 13,     // a chest that costs letters (satchel, cloaked, big, cart), and the stall's shown item, priced as one
+  vaultCards: 20,     // a sealed vault, still the dearest
   bossBreath: 0.08,   // a guardian left alone gets this share of its health back (never past the break before)
   // The blow, in seconds: the creature gathers itself, its move goes off, and the blow lands when the move hits, or at the
   // latest `hitS` after the card; the others of a group follow one by one, `beat` apart (never more than `allS` for them all).
@@ -98,11 +103,11 @@ export function costOf(a, moveKind, heavy, heldCard = false) {
   return heavy && (FIN.heavyCard || heldCard) ? "card" : "free";
 }
 /** The finishing move's card opens (`version` "heavy" when the button was held: the same finish, the move's heavy look). */
-export function open(a, move, version, events) {
+export function open(a, move, version, events, rowOf) {
   const f = target(a), m = a.inst.mine[a.inst.me];
   if (!f || a.inst.quiz || a.inst.aiming || !m || m.fainted) return false;
   m.hold = null;
-  a.inst.quiz = { side: "me", move, card: true, finish: f.id, timeLeft: Infinity, total: Infinity, version };
+  a.inst.quiz = { side: "me", move, card: true, finish: f.id, timeLeft: Infinity, total: Infinity, version, got: Math.max(f.worn.got, f.kept || 0), need: cardsOf(f, rowOf(f)) }; // (`got` of `need`: the progress pop-up, advprogress.js)
   events.push({ kind: "card-open", side: "me", move, x: m.x, y: m.y, heavy: !!version, finish: true });
   return true;
 }
@@ -119,7 +124,7 @@ export function answered(a, rowOf) {
   if (got < need) {
     f.hurt = 0.3;
     events.push({ kind: "finish-blow", foe: f.id, move: qz.move, got, need, x: f.x, y: f.y });
-    a.inst.quiz = { ...qz };
+    a.inst.quiz = { ...qz, got, need };
     return events;
   }
   const m = a.inst.mine[a.inst.me];
