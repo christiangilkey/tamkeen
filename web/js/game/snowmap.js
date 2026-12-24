@@ -34,6 +34,7 @@ const DRIFT_EVERY = 0.16; // (the share of the open snow's squares with a drift 
 export const SNOW_ART = new Set([
   "battle/terrain/roof_thatch_6x3_snow.png", "battle/terrain/roof_shingle_6x3_snow.png", "battle/terrain/roof_slate_8x4_snow.png", "battle/terrain/roof_shingle_4x3_snow.png", // (the cottage, the tavern, the hall, the barn)
   "battle/terrain/roof_chimney.png",
+  "battle/terrain/prop_stall.png", "battle/terrain/prop_stall_cloth.png", "battle/terrain/prop_stall_bread.png",
 ]);
 /** The snow picture of sprite `file` (game-art path), or null when there is none (a whole roof's snow has none of its own). */
 export const snowOf = (file) => (SNOW_ART.has(file) && !file.endsWith("_snow.png") ? file.replace(/\.png$/, "_snow.png") : null);
