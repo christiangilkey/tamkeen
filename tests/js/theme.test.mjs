@@ -269,3 +269,23 @@ test("Santa hats on some of the village's Muffles, up to 6 January, frame for fr
   }
   for (const id of ["baker", "grocer", "child1", "child2", "basket"]) assert.equal(villagerHat(id, xmas, img), null, id);
 });
+
+test("the fishing spots in winter: the green ones under snow, the water open, the cave and the hot spring as ever", async () => {
+  const { SPOTS, spotMap } = await import("../../web/js/game/pondscenes.js");
+  const { snowFalls, snowLies, snowSpot, snowSpotMap } = await import("../../web/js/game/pondsnow.js");
+  assert.deepEqual(Object.keys(SPOTS).filter((id) => snowLies(SPOTS[id])).sort(), ["dusk", "grove", "spark", "tide"]);
+  assert.deepEqual(Object.keys(SPOTS).filter((id) => !snowFalls(SPOTS[id])), ["stone"]);
+  const wet = (m) => m.tiles.map((t) => (WATER.has(t) ? t : 0));
+  for (const id of ["dusk", "grove", "spark", "tide"]) {
+    const before = JSON.stringify(SPOTS[id]), map = spotMap(id), tiles = [...map.tiles], s = snowSpot(SPOTS[id]), white = snowSpotMap(id);
+    assert.deepEqual(wet(white), wet(map), `${id}: not a square of its water changes`);
+    assert.ok(!white.tiles.some((t) => ["grass", "flowers", "tall_grass", "forest_floor"].includes(t)), `${id}: nothing green on the ground`);
+    assert.equal(s.props.length, SPOTS[id].props.length);
+    s.props.forEach((q, i) => { assert.deepEqual([q.x, q.y], [SPOTS[id].props[i].x, SPOTS[id].props[i].y]); assert.ok(existsSync(new URL(`../../web/game-art/${q.art}`, import.meta.url)), q.art); });
+    assert.ok(!s.flat.some((q) => /lily/.test(q.art)));
+    assert.equal(JSON.stringify(SPOTS[id]), before, "the spot itself is untouched"); assert.deepEqual(map.tiles, tiles);
+  }
+  const ui = read("web/js/game/fishing-ui.js");
+  assert.match(ui, /snowing = snowy\(\) && \(!scene \|\| snowFalls\(scene\.spot\)\), rain = !snowing && \(wx \? wx\.rain : rainyOn\(\)\)/, "snow in place of the rain, and only then");
+  assert.doesNotMatch(read("web/js/game/fishing.js"), /theme|pondsnow/, "what bites doesn't know");
+});

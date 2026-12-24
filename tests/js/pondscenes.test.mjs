@@ -160,7 +160,7 @@ test("Mistmere: seven new kinds of mushroom, and only the blue caps glow (the ow
 
 test("the pond draws a built spot with the lighting and its weather; the old backdrops lit too", () => {
   const pond = read("web/js/game/fishing-ui.js");
-  assert.match(pond, /const spot = spotOf\(pondId\), at = pondId;\n {4}scene = spot \? makeScene\(at, spot, \(\) => closed \|\| pondId !== at\) : null;\n {4}if \(scene\) return;/);
+  assert.match(pond, /const spot = spotOf\(pondId\), at = pondId;\n {4}scene = spot \? makeScene\(at, spot, \(\) => closed \|\| pondId !== at, snowy\(\) && snowLies\(spot\)\) : null;\n {4}if \(scene\) return;/);
   assert.match(pond, /const lv = lightLevelNow\(now\), lit = lv !== "off";/, "the old backdrops lit too (the owner, 2026-11-30: \"all the lighting effects should be present during the mini games\")");
   assert.match(pond, /const old = scene \? null : gradeAt\(hour\)\.amb\.map/, "an old backdrop's night, painted dark already, not darkened twice");
   assert.match(pond, /if \(!lit && gloom > 0\) nightShade\(ctx, 0, 0, W, H, gloom\);/, "lighting off on this device: the village's flat night");

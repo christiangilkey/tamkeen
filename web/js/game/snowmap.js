@@ -7,7 +7,7 @@ import { PROPS, addProp } from "./battlemap.js";
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 /** What each ground becomes under snow. Paths, cobbles and sand stay swept clear, so the way round is as plain as ever. */
-export const SNOWED = { grass: "snow", flowers: "snow", tall_grass: "snow" };
+export const SNOWED = { grass: "snow", flowers: "snow", tall_grass: "snow", forest_floor: "snow" };
 /** The still water that freezes over: the pond by the cottage (tiles, both ends counted), by its map's seed. The sea and
  * the trail's stream keep moving. */
 export const FROZEN = { yard: { x0: 13, y0: 0, x1: 19, y1: 4 } };
