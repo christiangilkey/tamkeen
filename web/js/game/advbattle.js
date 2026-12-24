@@ -143,7 +143,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
-  big = false, secrets2 = false, shops = false, minis = false,
+  big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false,
   foesNew = false, bossesNew = false, minibosses = false, crew = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
@@ -205,7 +205,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.pits = laid && shared.canyon.pits.length ? PT.newPits(shared.canyon.pits) : null; // (Cíbola's sand pits, advpits.js; before anything is placed: nothing goes in a pit's reach)
   a.world = big && !map && !a.floors ? WD.newWorld(a, { seed, fits: (p) => p.x >= 72 && p.y >= 30 && p.x <= a.width - 72 && p.y <= a.height - 30 && slabFits(a, p) }) : null; // (prototype adv_big_areas: a Waystone to find, and what points to it)
   a.secretRows = secrets2 && !map ? S2.secretsFor(area, secretsOf(area), seed) : null; // (prototype adv_secrets_new)
-  if (minis && !map && LK.rowsFor(area).length) a.secretRows = [...LK.rowsFor(area), ...(a.secretRows || secretsOf(area))]; // (prototype adv_minibosses: what a mini boss's key opens)
+  if (minibosses && !map && LK.rowsFor(area).length) a.secretRows = [...LK.rowsFor(area), ...(a.secretRows || secretsOf(area))]; // (prototype adv_minibosses: what a mini boss's key opens)
   placeThings(a);
   placeCrossings(a);
   placeMarks(a);
@@ -339,12 +339,12 @@ export function stairsFrom(a, p) {
 }
 /** The creature is on another floor now: at `to`. The attacks that were on their way are left behind, whatever it was
  * aiming at is let go, and the screen fades in. By the stairs, the foes that were after it close by come too, a moment
- * later, one after another (never a guardian, never one that is rooted). */
+ * later, one after another (never a guardian, a mini boss, nor one that is rooted). */
 function changeFloor(a, to, by, events, from = null) {
   const fl = a.floors, m = me(a);
   if (by === "stairs" && from) {
     let k = 0;
-    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y };
+    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !(FOES[f.kind] || {}).mini && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y };
   }
   Object.assign(m, { x: to.x, y: to.y, vx: 0, vy: 0 });
   if (m.air && m.air.jump) m.air = null;
@@ -987,8 +987,11 @@ function foeThink(a, f, h, events) {
   }
   if (f.worn && CB.wornTick(a, f, statsOf(f), events)) { // (prototype adv_finishers: worn down, it does nothing)
     if ((statsOf(f) || {}).wornTick) FM.TICK[statsOf(f).tick](foeCtx(a, f), h); // (but El Testigo goes down on the limb that gave way: advboss-moves.js)
+    else if (f.show) MB.sag(f, true); // (one built from parts: down on the ground, never frozen half way through a leap)
+    f.sagged = !!f.show;
     return;
   }
+  if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -1713,8 +1716,8 @@ function areaApi(a) {
       return out;
     },
     props: (id) => (a.map.props || []).filter((p) => p.id === id),
-    // (a mini boss's key, notes: adventure-contracts.md: the run holds it once that mini boss is beaten; the foes session's own `hasKey` when the screen hands it in)
-    hasKey: (keyId, from) => (a.hasKey ? !!a.hasKey(keyId) : !!(a.run.beaten && a.run.beaten[from] > 0)),
+    // (a mini boss's key: advminiboss.js. Asked of the run as it is in this area, not of the screen's saved copy, which changes only at a Waystone: a key won here opens its door here)
+    hasKey: (keyId) => (a.hasKey ? !!a.hasKey(keyId) : MB.hasKey(a.run, keyId)),
     setProp(p, patch) { if (p && patch && typeof patch === "object") Object.assign(p, patch); },
     heal(frac) { const m = me(a); if (m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * Math.max(0, frac)); },
     hurtMe(frac, { from = null } = {}) {

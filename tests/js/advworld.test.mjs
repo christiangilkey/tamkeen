@@ -41,7 +41,7 @@ test("four switches, all hidden; the game hands each to the engine", () => {
 test("with the switches off an area is the one it was: same map, same things, same fight, step for step", () => {
   for (const id of ["shore", "willow", "storm"]) {
     const play = (opts) => { const a = area(id, 77, { auto: true, ...opts }); const ev = []; for (let i = 0; i < 1500; i++) for (const e of AB.step(a, 1 / 30)) ev.push(e.kind); return { ev, a }; };
-    const off = play({ big: false, secrets2: false, shops: false, minis: false }), base = play({});
+    const off = play({ big: false, secrets2: false, shops: false, minibosses: false }), base = play({});
     assert.deepEqual(off.ev, base.ev);
     const { a } = off;
     assert.equal(a.world, null); assert.equal(a.shop, null); assert.equal(a.secretRows, null);
@@ -321,7 +321,7 @@ test("Jamshid's cup is sold at the stall and rolled nowhere else, and adds nothi
 test("the lamp door: seen early and shut; with the Bluecap's lantern it opens, and a word shrine stands there", () => {
   let far = 0;
   for (const seed of SEEDS) {
-    const a = calm(area("grotto", seed, { minis: true })), t = a.things.find((x) => x.kind === "lamp_door"), shrine = t && a.things.find((x) => x.in === t.id);
+    const a = calm(area("grotto", seed, { minibosses: true })), t = a.things.find((x) => x.kind === "lamp_door"), shrine = t && a.things.find((x) => x.in === t.id);
     assert.ok(t, `${seed}`); far = Math.max(far, D(t, me(a)));
     put(a, { x: t.x, y: t.y + 22 });
     assert.equal(run(a, 1).filter((e) => e.kind === "secret-near" && e.what === "lamp_door").length, 1);
@@ -343,7 +343,7 @@ test("a key goes on with the run and through a save, by what the run already kee
 
 /** The lock of `key` in its own area, the player standing at it; `opts` for newArea. */
 const lockAt = (key, seed, opts = {}) => {
-  const l = LK.LOCKS[key], a = calm(area(l.area, seed, { minis: true, ...opts })), t = a.things.find((x) => x.kind === l.kind);
+  const l = LK.LOCKS[key], a = calm(area(l.area, seed, { minibosses: true, ...opts })), t = a.things.find((x) => x.kind === l.kind);
   return { a, t, l };
 };
 const stepUp = ({ a, t, l }) => { a.run.beaten[l.boss] = 1; put(a, { x: t.x, y: t.y + 14 }); return run(a, 0.3); };

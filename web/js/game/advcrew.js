@@ -19,6 +19,7 @@
 //     can part them from it, and no path is ever worked out for them.
 import { inside, HIT_UP } from "./crowdbattle.js";
 import { AREA_FOES } from "./advfoes.js";
+import { onlyThere } from "./advboss-moves.js";
 
 /** The numbers (tuned by tools/game_sim/adventure-run-sim.mjs --real --crew; the notes file has the results). */
 export const CREW = {
@@ -350,7 +351,7 @@ function glints(a) {
   const c = a.crew.find((x) => KINDS[x.kind].sees);
   if (!c) return [];
   const r = KINDS[c.kind].sees;
-  return a.things.filter((t) => ((t.kind === "crew_buried" && !t.ready) || (t.kind === "cloaked" && !t.found && !t.open) || (t.secret && !t.open && !t.hidden)) && dist(t, c) < r).map((t) => ({ x: t.x, y: t.y }));
+  return a.things.filter((t) => ((t.kind === "crew_buried" && !t.ready) || (t.kind === "cloaked" && !t.found && !t.open) || (t.secret && !t.open && !t.hidden && !onlyThere(t))) && dist(t, c) < r).map((t) => ({ x: t.x, y: t.y }));
 }
 /** For advcrew-draw.js. `dim`: it stands in a danger mark, so it is drawn faint and never hides one. */
 export function view(a) {

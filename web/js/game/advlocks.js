@@ -17,26 +17,27 @@ import * as IT from "./advitems.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
 import { behindCrown } from "./advworld.js";
 import { hangLantern } from "./advhazards.js";
+import { hasKey } from "./advminiboss.js";
 
-/** keyId -> its place: `kind` (LOCK_KINDS), `area` (where the lock stands), `boss` (the mini boss that carries the key).
+/** keyId -> its place: `kind` (LOCK_KINDS), `area` (where the lock stands; `also`: the other area its mini boss lives in,
+ * so that no key is won where nothing opens), `boss` (the mini boss that carries the key).
  * The eighth, the gold feather's, is in Cibola's temple and the area helper's. No two hold the same thing. */
 export const LOCKS = {
-  blue_lantern: { kind: "lamp_door", area: "grotto", boss: "bluecap" },        // a word shrine: one of three Uncommons
+  blue_lantern: { kind: "lamp_door", area: "grotto", also: ["mines"], boss: "bluecap" },        // a word shrine: one of three Uncommons
   ledge_bell: { kind: "bell_post", area: "pass", boss: "dahu" },               // a snowed-in shelter: a relic
   odd_hat: { kind: "bowl_mat", area: "willow", boss: "dokkaebi" },             // a swap: an Uncommon of yours for a Legendary
   broken_horn: { kind: "foul_spring", area: "ember", boss: "karkadann" },      // clean water: the team healed, the fainted up again
   hide_drum: { kind: "drum_frame", area: "storm", boss: "kui" },               // a fight in a ring: two big chests
   reed_plug: { kind: "filling_pool", area: "mistmere", boss: "berberoka" },    // heaps of loose letters, a card for each
-  double_key: { kind: "two_lock_door", area: "dungeon", boss: "amphisbaena" }, // a road to a hidden place
+  double_key: { kind: "two_lock_door", area: "dungeon", also: ["fort"], boss: "amphisbaena" }, // a road to a hidden place
 };
 /** GUESSES, in one place: a swap's cards, how many swaps are shown, the letter heaps, the ring's foes, and how much of its
  * health a fainted creature stands up with. */
 export const INSIDE = { swapCards: 5, swaps: 3, heaps: 5, ring: 4, standUp: 0.5 };
-/** Whether the run holds a key: its mini boss has been beaten in this run (that count is saved with a run already).
- * ONE PLACE TO CHANGE WHEN THE BRANCHES MEET: this is advminiboss.js hasKey(run, keyId), not in this branch yet. */
-export const holdsKey = (run, keyId) => { const l = LOCKS[keyId]; return !!(l && run && run.beaten && run.beaten[l.boss] > 0); };
+/** Whether the run holds a key: its mini boss has been beaten in this run (advminiboss.js; saved with a run already). */
+export const holdsKey = (run, keyId) => hasKey(run, keyId);
 /** The secrets' rows an area adds for its locks. */
-export const rowsFor = (area) => Object.entries(LOCKS).filter(([, l]) => l.area === area).map(([key, l]) => ({ kind: l.kind, key }));
+export const rowsFor = (area) => Object.entries(LOCKS).filter(([, l]) => l.area === area || (l.also || []).includes(area)).map(([key, l]) => ({ kind: l.kind, key }));
 
 export const LOCK_LINES = {
   lamp_door: { near: "A stone door between two posts. A blue lamp burns on one. The other has lost its lamp.", open: "Both lamps burn blue again, and the stone door swings open." },

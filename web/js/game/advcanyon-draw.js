@@ -229,9 +229,9 @@ export function canyonDrawer({ ctx }) {
     if (seen(a.x - 70, a.y - 60, a.x + 70, a.y + 8)) { Object.assign(arch, { x: a.x, y: a.y }); put(a.y + 6, 11, arch); }
     // the carved monument in the court. It stands only until the guardian wakes: the guardian is the monument come
     // alive (the foes session's), so once woken, or beaten, the court's middle is bare. Only a picture: the boss's
-    // spot stays open ground, as that session asked.
+    // spot stays open ground, as that session asked. With El Testigo in the game (adv_bosses_new) he is the monument.
     const b = plan.boss;
-    if (adv.phase === "explore" && seen(b.x - 32, b.y - 76, b.x + 32, b.y + 10)) { Object.assign(monument, { x: b.x, y: b.y }); put(b.y, 11, monument); }
+    if (adv.phase === "explore" && seen(b.x - 32, b.y - 76, b.x + 32, b.y + 10) && !adv.things.some((o) => o.kind === "sleeping_boss")) { Object.assign(monument, { x: b.x, y: b.y }); put(b.y, 11, monument); }
   }
   function thing(t, now, calm = false) {
     const x = Math.round(t.x), y = Math.round(t.y);

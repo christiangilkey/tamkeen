@@ -168,6 +168,10 @@ export const BOSS_HURT = {
   },
 };
 
+/** A thing marked `secret` only so that nobody can press it: a boss's statue or plinth, what lies about a mini boss's
+ * nest, a moment (advmoments.js) whose time hasn't come. Nothing that shows hidden things points at these. */
+export const onlyThere = (t) => t.of != null || t.kind === "sleeping_boss" || t.kind === "boss_plinth" || (!!t.moment && !t.on);
+
 // ---------- asleep by the Waystone, and waking (called by advbattle.js) ----------
 /** The statue, set down with the area's things: at the map's own `bossSpot` (in front of the canyon's temple), or
  * beside the Waystone, where every guardian comes. Nothing without a boss that sleeps. */

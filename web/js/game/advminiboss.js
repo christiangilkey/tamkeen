@@ -52,6 +52,15 @@ export const miniOf = (area) => Object.values(MINIBOSSES).find((m) => m.area ===
 export const keysOf = (run) => Object.values(MINIBOSSES).filter((m) => run && run.beaten && run.beaten[m.id] > 0).map((m) => m.drops);
 export const hasKey = (run, keyId) => keysOf(run).includes(keyId);
 
+/** How each foe built from parts looks while it is worn down (prototype adv_finishers), by its own poses. Its fight's own
+ * clock stands still then, so what it was in the middle of (a leap, a drink) must not go on showing. */
+const SAG = { alicanto: "drag", dokkaebi: "down", kui: "wobble", dahu: "down", karkadann: "rest", bluecap: "caught", berberoka: "empty", amphisbaena: "dizzy", cliff_golem: "fall", golem_chip: "fall" };
+export function sag(f, on) {
+  const v = f.show;
+  if (!v || !SAG[f.kind]) return;
+  Object.assign(v, on ? { pose: SAG[f.kind], air: -1, dizzy: true, drink: false, soft: false, laugh: false } : { pose: null, dizzy: false });
+}
+
 const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const MINI_MOVES = [
   row("alicanto_dash", "Gold Dash", "gale", 32, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
@@ -147,8 +156,10 @@ export const MINI_TICK = {
       s.at = T - ALICANTO.hungryS + 1;
     }
     if (s.mode === "hungry" && f.hp < f.max * 0.5 && T - s.darkAt > ALICANTO.darkEvery && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
-      const back = { x: me.x * 2 - f.x, y: me.y * 2 - f.y }, dd = Math.max(1, away(back, me)), to = { x: me.x + ((back.x - me.x) / dd) * 84, y: me.y + ((back.y - me.y) / dd) * 84 };
-      if (api.canStand(to.x, to.y)) { s.gone = { at: T, x: f.x, y: f.y, to }; v.eyes = { x: f.x, y: f.y }; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y }); return true; }
+      const past = Math.atan2(me.y - f.y, me.x - f.x);
+      let to = null; // (behind you; in its cave, whose walls are close, as nearly behind you as there is room)
+      for (const [r, turn] of [[84, 0], [60, 0], [84, 0.7], [84, -0.7], [60, 1.1], [60, -1.1], [70, 1.7], [70, -1.7]]) { const p = { x: me.x + Math.cos(past + turn) * r, y: me.y + Math.sin(past + turn) * r }; if (api.canStand(p.x, p.y) && !api.blocked(me.x, me.y, p.x, p.y)) { to = p; break; } }
+      if (to) { s.gone = { at: T, x: f.x, y: f.y, to }; v.eyes = { x: f.x, y: f.y }; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y }); return true; }
       s.darkAt = T - ALICANTO.darkEvery + 2;
     }
     return false;
@@ -186,8 +197,9 @@ export function placeMini(a, me, h) {
   const m = miniOf(a.area);
   if (!m || (a.run.beaten || {})[m.id]) return null;
   const way = a.things.find((t) => t.kind === "waystone"), sleeper = a.things.find((t) => t.kind === "sleeping_boss");
-  let best = null, score = -1;
-  for (let k = 0; k < 90; k++) {
+  const nest = a.map.minibossSpot, mouth = nest && ((a.map.links || []).find((l) => l.name === "roost") || {}).up; // (a laid-out area's own cave for it, advcanyon.js)
+  let best = nest && h.stand(nest.x, nest.y) ? { x: nest.x, y: nest.y } : null, score = -1;
+  for (let k = 0; k < 90 && !(nest && best); k++) {
     const p = h.spot();
     if (!p || away(p, me) < 260 || (way && away(p, way) < 200) || (sleeper && away(p, sleeper) < 200) || p.y < 72) continue;
     const near = a.things.filter((t) => away(t, p) < 60).length, room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
@@ -203,8 +215,8 @@ export function placeMini(a, me, h) {
     const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) }));
     for (let i = 0; i < m.props.n; i++) for (const o of [0, 1, -1, 2, -2]) { const q = at[(i * 6 + o + at.length) % at.length]; if (q.ok) { put(m.props.kind, q, { ...m.props.more, n: i }); break; } }
   }
-  const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy) || 1;
-  for (let r = 96, i = 0; r < Math.min(d - 40, 330); r += m.sign.step, i++) { const w = Math.sin(i * 1.7) * 14, q = { x: f.x + (dx / d) * r - (dy / d) * w, y: f.y + (dy / d) * r + (dx / d) * w }; if (h.stand(q.x, q.y)) put(m.sign.kind, q, { look: i % m.sign.looks }); }
+  const from = mouth || f, dx = me.x - from.x, dy = me.y - from.y, d = Math.hypot(dx, dy) || 1;
+  for (let r = mouth ? 34 : 96, i = 0; r < Math.min(d - 40, 330); r += m.sign.step, i++) { const w = Math.sin(i * 1.7) * 14, q = { x: from.x + (dx / d) * r - (dy / d) * w, y: from.y + (dy / d) * r + (dx / d) * w }; if (h.stand(q.x, q.y)) put(m.sign.kind, q, { look: i % m.sign.looks }); }
   return f;
 }
 const ring = (p, r, n) => Array.from({ length: n }, (_, i) => ({ x: p.x + Math.cos((i / n) * Math.PI * 2) * r, y: p.y + Math.sin((i / n) * Math.PI * 2) * r * 0.8 }));

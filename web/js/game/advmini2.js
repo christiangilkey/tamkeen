@@ -142,7 +142,6 @@ export const MINI2_TICK = {
       if (k < 1) { v.air = k; return true; }
       s.up = 0; f.act = null; f.nextAt = T; api.attack("kui_ring");
       const z = a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop();
-      if (z) z.soft = true; // (three a bar: a warning over the whole screen each time would hide the fight, so its own drawer marks its edge)
       if (z) Object.assign(z, a.jumpOn ? { gap: 0 } : { warn: KUI.walkWarn, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
       s.roll = KUI.roll + (a.jumpOn ? 0 : KUI.walkWarn - 0.3);
       s.n++; s.rung = T; f.nextAt = T; s.hold = T + s.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);

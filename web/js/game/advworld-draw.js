@@ -8,6 +8,7 @@
 // thing has one still look.
 import { drawTell, drawTells, wobbleOf, FAR } from "./advworldtells.js";
 import { NEED } from "./advsecrets2.js";
+import { onlyThere } from "./advboss-moves.js";
 import { HUM } from "./advworld.js";
 import { farSight } from "./advitems.js";
 import { worldWord } from "./advworldwords.js";
@@ -319,7 +320,7 @@ export function dots(adv, me) {
   const out = [];
   for (const t of adv.things) {
     if (t.kind === "stall" && t.up && t.wares.some((w) => !w.sold)) out.push({ x: t.x, y: t.y, c: C.glow });
-    else if (t.secret && t.kind !== "rock_door" && !t.open && !t.hidden && me && farSight(adv.items) && Math.hypot(t.x - me.x, t.y - me.y) < 340) out.push({ x: t.x, y: t.y, c: C.tealPale });
+    else if (t.secret && t.kind !== "rock_door" && !t.open && !t.hidden && !onlyThere(t) && me && farSight(adv.items) && Math.hypot(t.x - me.x, t.y - me.y) < 340) out.push({ x: t.x, y: t.y, c: C.tealPale });
   }
   return out;
 }

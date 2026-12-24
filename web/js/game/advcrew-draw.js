@@ -3,6 +3,7 @@
 // Muffle's strip (game-art/muffle/<art>.png, 40 x 40 frames) with its tool drawn here by code, and the cage, the mound
 // and the tapping are code too. When a kind has its own strip, its row in advcrew.js KINDS names it and its tool goes.
 import { isCrew, KINDS } from "./advcrew.js";
+import { drawTell, wobbleOf, FAR } from "./advworldtells.js";
 
 const INK = "#2e222f", GOLD = "#f9c22b", PALE = "#fbff86", TEAL = "#30e1b9", WOOD = "#9e4539", BLADE = "#e6904e", BLADE_HI = "#fbb954",
   CORD = "#e4d2aa", IRON = "#3e3546", IRON_HI = "#9babb2", SOIL = "#6e2727", SOIL_HI = "#9e4539", FOG = "#a884f3";
@@ -66,7 +67,10 @@ export function crewDrawer({ ctx, want }) {
       for (const [k, a] of [[1, 0.1], [0.6, 0.12]]) { ctx.fillStyle = gold(a); ctx.beginPath(); ctx.ellipse(o.x, o.y, r * k, r * k * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
     }
     for (const t of adv.things) {
-      if (t.kind !== "crew_buried" || t.ready || !me || Math.hypot(t.x - me.x, t.y - me.y) > c.hear) continue;
+      if (t.kind !== "crew_buried" || t.ready || !me) continue;
+      const d = Math.hypot(t.x - me.x, t.y - me.y);
+      if (d <= FAR) { drawTell(ctx, "dust", t.x, t.y - 3, now, { id: t.id, d, still: calm }); continue; } // (the tell of everything under the ground, advworldtells.js)
+      if (d > c.hear) continue;
       const k = calm ? 0.35 : tapAt(t, now);
       for (const d of [0, 0.16]) { const q = (k - d) / 0.5; if (q <= 0 || q >= 1) continue; ctx.strokeStyle = gold(0.7 * (1 - q)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(t.x, t.y, 9 + q * 15, 4 + q * 7, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
@@ -76,11 +80,11 @@ export function crewDrawer({ ctx, want }) {
     if (adv.crew) for (const o of adv.crew.list) if (seen(o.x - 28, o.y - 56, o.x + 28, o.y + 8)) put(o.y - 0.5, 11, o); // (half a pixel behind the creature, where they meet)
   }
   /** One of them, if `o` is ours; true when it was. */
-  function draw(o, now, v) {
+  function draw(o, now, v, calm = () => false) {
     if (o.way && KINDS[o.kind]) { member(o, now); return true; }
     if (!isCrew(o)) return false;
     const c = v.adv.crew;
-    if (o.kind === "crew_cage") cage(o, now); else buried(o, now, c);
+    if (o.kind === "crew_cage") cage(o, now, v.me, calm()); else buried(o, now, c);
     if (o.ready && !o.done && c && (c.seal === o.id || (v.adv.near && v.adv.near.thing === o.id))) words(o);
     return true;
   }
@@ -103,8 +107,9 @@ export function crewDrawer({ ctx, want }) {
   function dizzy(x, y, now) {
     for (let j = 0; j < 3; j++) { const a = now / 260 + (j * Math.PI * 2) / 3; ctx.fillStyle = j ? GOLD : PALE; ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2); }
   }
-  function cage(t, now) {
-    const x = Math.round(t.x), y = Math.round(t.y), w = 34, h = 42, x0 = x - w / 2, y0 = y - h + 4;
+  function cage(t, now, me, calm) {
+    const sh = t.done || !me ? 0 : wobbleOf(now, { id: t.id, d: Math.hypot(t.x - me.x, t.y - me.y), still: calm }); // (it shivers, as everything shut with something in it does)
+    const x = Math.round(t.x) + sh, y = Math.round(t.y), w = 34, h = 42, x0 = x - w / 2, y0 = y - h + 4;
     shadow(x, y + 2, 19);
     ctx.fillStyle = INK; ctx.fillRect(x0 - 1, y0 - 3, w + 2, 6); ctx.fillStyle = IRON; ctx.fillRect(x0, y0 - 2, w, 4); // (its roof, behind the hood)
     if (!t.done) { ctx.fillStyle = "rgba(251, 185, 84, .28)"; ctx.fillRect(x0 + 1, y0 + 3, w - 2, h - 8); frame(t.who, FRONT, x, y); } // (a little light behind, so a dark hood shows between the bars)

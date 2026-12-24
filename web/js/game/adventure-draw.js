@@ -494,13 +494,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   }
   /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
   function rigFoe(f, x, y, now, v) {
+    const worn = !!f.fin && f.fin.worn != null, size = f.size || 48;
+    if (f.coat && !f.leaving) pool(x, y, size * 0.4, f.coat); // (prototype adv_combos)
     const top = y - RIG.foe(f, now, v);
     if (f.leaving) return;
-    if (f.dizzy || f.confused) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
+    if (f.coat) { drips(x, y, size, f, now); coatMark(x - 19, top - 3, f.coat); }
+    if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
     if (f.elite) crown(x, top - (f.engaged ? 8 : 2), now, f.tint);
-    if (f.engaged) bar(x, top - 4, f, R64.mossHi);
-    if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (f.elite ? 22 : 12));
+    if (worn) wornMark(x, top - 4, f, now, size > 40 ? 32 : 24); // (prototype adv_finishers)
+    else if (f.engaged || (f.fin && f.hp < f.max)) bar(x, top - 4, f, R64.mossHi);
+    if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (worn ? 30 : f.elite ? 22 : 12));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -559,8 +563,14 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function guardian(f, now, v) {
     if (RIG.has(f)) {
       if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(Math.round(f.x), Math.round(f.y), 44);
-      const top = Math.round(f.y) - RIG.foe(f, now, v);
-      if (!f.leaving) { bar(Math.round(f.x), top - 6, f, R64.red, 40); if (f.dizzy || f.confused) stars(Math.round(f.x), top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2); if (f.engaged && v && v.adv && v.adv.target) aimArrow(Math.round(f.x), top - 14); }
+      const x = Math.round(f.x), y = Math.round(f.y), worn = !!f.fin && f.fin.worn != null;
+      if (f.coat && !f.leaving) pool(x, y, 40, f.coat); // (prototype adv_combos)
+      const top = y - RIG.foe(f, now, v);
+      if (f.leaving) return;
+      if (worn) wornMark(x, top - 6, f, now, 40); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
+      if (f.coat) { drips(x, y, 96, f, now); coatMark(x - 28, top - 5, f.coat); }
+      if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
+      if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (worn ? 32 : 14));
       return;
     }
     const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
@@ -761,7 +771,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
-    if (crew && crew.draw(t, now, v)) return;
+    if (crew && crew.draw(t, now, v, calmNow)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);

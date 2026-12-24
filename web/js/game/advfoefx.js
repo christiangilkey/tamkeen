@@ -75,6 +75,9 @@ for (const [fam, f] of Object.entries(FAMILIES)) for (const m of f.moves) OF[m] 
 export const familyOf = (move) => OF[move] || null;
 /** Moves whose landing is drawn by advboss-draw.js itself (the parts-built foes): never the old dusk burst on top. */
 export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka|amphisbaena)_/.test(move || "");
+/** Moves whose warning is drawn there too, the usual one left out: the Kui's ring comes three times a bar, and a warning
+ * over the whole screen each time would hide the fight. */
+export const warnsOwn = (move) => move === "kui_ring";
 /** A family strip's file (part: "land", "hit" or "fly"). */
 export const fxFile = (family, part) => `adventure/foefx/${family}_${part}.png`;
 /** How each part plays (the screen's FX_INFO rows): ms per frame and the anchor, a share of the frame's size. */
