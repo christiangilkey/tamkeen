@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Mas maraming niyebe: nasa mga bakod, balon ng nayon, parola at bahay na nakatayo sa mga haligi na rin ito.

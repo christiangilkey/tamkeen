@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Más nieve: ahora cubre las cercas, el pozo del pueblo, el faro y la casa sobre pilotes.

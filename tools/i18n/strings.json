@@ -48245,6 +48245,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "ef527933",
+  "k": "More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "88778e2e",
   "k": "Winter has come to Tamkeen. Snow falls on the village, Lantern Cove, the trail and the fishing spots. There's a snowman outside your home, and the Muffles are having a snowball fight.",
   "f": "web/js/whatsnew.js"
