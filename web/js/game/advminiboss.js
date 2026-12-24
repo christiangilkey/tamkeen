@@ -177,6 +177,8 @@ export const MINI_BEATEN = {
 /** The key at the first win of a run (advbattle.js `beaten` has counted this one already). */
 function keyWon({ a, f, api }, id) { if (a.run.beaten[id] === 1) api.event({ kind: "key", key: MINIBOSSES[id].drops, from: id, x: f.x, y: f.y }); }
 
+/** This far in from the map's edges, wherever there is room: the picture stops at the edge, and a fight there is half off a phone's screen. */
+const INSET = 170;
 /** Put this area's mini boss in, once a run: far from the start and the Waystone, a trail of its sign leading from it part
  * of the way back (and round it what its fight needs: the Alicanto's gold, standing stones). `h`: { stand(x, y), spot() -> a random place someone can walk to, or null,
  * spawn(kind, at) -> foe }. Returns the foe, or null when it has been beaten in this run or there is no room. */
@@ -185,11 +187,11 @@ export function placeMini(a, me, h) {
   if (!m || (a.run.beaten || {})[m.id]) return null;
   const way = a.things.find((t) => t.kind === "waystone"), sleeper = a.things.find((t) => t.kind === "sleeping_boss");
   let best = null, score = -1;
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 90; k++) {
     const p = h.spot();
     if (!p || away(p, me) < 260 || (way && away(p, way) < 200) || (sleeper && away(p, sleeper) < 200) || p.y < 72) continue;
     const near = a.things.filter((t) => away(t, p) < 60).length, room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
-    const v = room * 10 - near * 25 + Math.min(260, away(p, me)) / 26;
+    const v = room * 10 - near * 25 + Math.min(260, away(p, me)) / 26 - Math.max(0, INSET - Math.min(p.x, a.width - p.x, p.y, a.height - p.y)) * 0.8;
     if (room >= 5 && v > score) { best = p; score = v; }
   }
   const f = best && h.spawn(m.id, best);

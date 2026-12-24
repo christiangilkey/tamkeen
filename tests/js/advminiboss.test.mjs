@@ -161,3 +161,10 @@ test("each of its attacks draws a landing of its own, and never the old dusk bur
   }
   assert.ok(!drawsOwn("ink_nip") && !drawsOwn(null));
 });
+
+test("each stands well in from the map's edges: the picture stops there, and a fight at one is half off a phone's screen", () => {
+  for (const m of Object.values(MINIBOSSES)) for (const id of [m.area, ...(m.also || [])]) for (let s = 1; s <= 4; s++) {
+    const a = area({ minibosses: true }, s * 7, id), f = a.foes.find((x) => x.kind === m.id); if (!f) continue;
+    assert.ok(Math.min(f.x, a.width - f.x, f.y, a.height - f.y) >= 130, `${m.id} in ${id}, seed ${s * 7}: ${Math.round(f.x)}, ${Math.round(f.y)}`);
+  }
+});
