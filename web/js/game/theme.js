@@ -44,6 +44,7 @@ export function setDecorations(on) {
  * the snowball fight, the tree and the hats each wait for theirs (tests/js/theme.test.mjs checks the files). */
 export const PIECES = new Set([
   "festival/xmas_tree.png",
+  "festival/snowball.png",
   "festival/santa_hat_icon_64.png", "festival/santa_hat_icon_128.png", "festival/santa_hat_icon_256.png",
 ]);
 
