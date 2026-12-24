@@ -37,7 +37,7 @@ const local = (id, area, o) => ({ name: NAMES_MINI2[id], family: "local", area, 
 export const MINI2_FOES = {
   dokkaebi: local("dokkaebi", "willow", { element: "grove", size: 64, hp: hpOf(DOKKAEBI.hits, 18), atk: 22, def: 18, spd: 18, speed: 0.62, reach: 60, every: 1.7, band: "close", hits: DOKKAEBI.hits, tall: 64,
     moves: ["dokkaebi_slam", "dokkaebi_rush", "dokkaebi_stones", "dokkaebi_grab"], look: { fill: "#239063", hi: "#ae2334" } }),
-  kui: local("kui", "storm", { element: "spark", size: 72, hp: hpOf(KUI.hits, 18), atk: 22, def: 18, spd: 20, speed: 0.6, reach: 150, every: 1, band: "medium", hits: KUI.hits, tall: 66,
+  kui: local("kui", "storm", { element: "spark", size: 64, hp: hpOf(KUI.hits, 18), atk: 22, def: 18, spd: 20, speed: 0.6, reach: 150, every: 1, band: "medium", hits: KUI.hits, tall: 66,
     moves: ["kui_hop", "kui_ring", "kui_bellow", "kui_rain"], look: { fill: "#4d65b4", hi: "#8fd3ff" } }),
 };
 /** `sign`: what lies on the way to it, every `step` px, `looks` pictures. */
@@ -57,7 +57,7 @@ export const MINI2_MOVES = [
   row("dokkaebi_stones", "Stone Call", "stone", 26, { kind: "circles", n: 5, r: 16 }, { warn: 1.05, text: "It knocks on the ground, and stones jump up. Move off the marks." }),
   row("dokkaebi_grab", "Unseen Throw", "grove", 36, { kind: "circle", r: 27, at: "self" }, { warn: 0.7, push: 60, after: "dokkaebi_grab", text: "Its prints reach you and it grabs. Get out of the ring, or hop, and it falls over." }),
   row("kui_hop", "Thunder Leap", "spark", 28, { kind: "circle", r: 25, at: "target" }, { warn: 0.85, after: "kui_hop", text: "It leaps at the mark. Leave it, and be ready to jump as it lands." }),
-  row("kui_ring", "Drum Ring", "spark", 20, { kind: "ring", r0: 14, r1: 140, gap: 0 }, { warn: 0.3, led: "kui_hop", text: "Each landing sends thunder out along the ground. Don't let it touch you." }),
+  row("kui_ring", "Drum Ring", "spark", 20, { kind: "ring", r0: 14, r1: 140, gap: KUI.gapPx }, { warn: 0.3, led: "kui_hop", text: "Each landing sends thunder out along the ground. Don't let it touch you." }),
   row("kui_bellow", "Rain Bellow", "tide", 26, { kind: "cone", deg: 84, r: 84 }, { warn: 0.95, push: 40, text: "It fills its chest and bellows rain. Jump it, or get to its side." }),
   row("kui_rain", "Rain Call", "spark", 28, { kind: "circles", n: 5, r: 18 }, { warn: 1.1, text: "It calls the storm down. Move off the marks." }),
 ];
@@ -164,7 +164,7 @@ export const MINI2_TICK = {
       s.up = 0; f.act = null; f.nextAt = T; api.attack("kui_ring");
       const z = a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop();
       if (z) z.soft = true; // (three a bar: a warning over the whole screen each time would hide the fight, so its own drawer marks its edge)
-      if (z && !a.jumpOn) Object.assign(z, { gap: KUI.gapPx, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
+      if (z) Object.assign(z, a.jumpOn ? { gap: 0 } : { gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
       s.n++; s.rung = T; f.nextAt = T; s.hold = T + KUI.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);
     }
     v.glow = Math.min(3, s.n);
