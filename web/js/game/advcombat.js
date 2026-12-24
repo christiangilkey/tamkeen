@@ -133,7 +133,8 @@ export function finishTick(a, rowOf, kit, events) {
   const all = s.foes.map((id) => a.foes.find((f) => f.id === id)).filter((f) => f && !f.leave && f.worn);
   if (!all.length) return;
   const f0 = all[0];
-  events.push({ kind: "finish", foe: f0.id, move: s.move, n: all.length, x: f0.x, y: f0.y, guardian: !!f0.guardian });
+  events.push({ kind: "finish", foe: f0.id, move: s.move, n: all.length, x: f0.x, y: f0.y, guardian: !!f0.guardian,
+    ...(f0.guardian && (f0.brk || 0) < breaksOf(rowOf(f0)).length - 1 ? { more: true } : {}) }); // (`more`: one of its openings, it isn't beaten yet)
   for (const f of all) {
     const row = rowOf(f);
     f.worn = null;

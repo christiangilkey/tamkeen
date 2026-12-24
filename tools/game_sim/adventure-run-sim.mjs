@@ -44,6 +44,7 @@
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
+//        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
 //        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
 //                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the
@@ -97,6 +98,9 @@ for (const kv of String(flag("--tune", "")).split(",").filter(Boolean)) { // (th
 const FLOORS = bool("--floors"); // (prototype "adv_floors": Echo mines has a second floor; the player takes the stairs for what lies on the other floor)
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
+const UPS = bool("--ups"); // (prototype "adv_move_ups": the four upgrades in the pools, on the attack used last)
+IT.forceProto("adv_move_ups", UPS); IT.forceProto("adv_combos", bool("--combos"));
+const COMBOS = bool("--combos"); // (prototype "adv_combos")
 const FINISH = bool("--finishers"), STUDY = bool("--study"), READ = Number(flag("--read", THINK)) || THINK; // (prototype "adv_finishers")
 for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (this run only)
   const [k, val] = kv.split("=");
@@ -137,7 +141,7 @@ function answerSeal(a, clock, events) {
 }
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, finish: FINISH }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, finish: FINISH, combos: COMBOS, moveUps: UPS }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
@@ -252,6 +256,7 @@ function note(e, stats) {
   if (e.kind === "relic") stats.relics++;
   if (e.kind === "card") stats.cards++;
   if (e.kind === "foe-down") stats.downs = (stats.downs || 0) + 1;
+  if (e.kind === "chain") stats.chains[e.chain] = (stats.chains[e.chain] || 0) + 1;
   if (e.kind === "foe-worn") stats.worn = (stats.worn || 0) + 1;
   if (e.kind === "foe-breath") stats.breath = (stats.breath || 0) + 1;
   if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
@@ -268,7 +273,7 @@ function playRun(k) {
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   const clock = { ms: 1e12 };
-  const stats = { by: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
+  const stats = { by: {}, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? (DEEP && n === TIERS - 1 ? DEEP : pick(n + 1)) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
@@ -327,7 +332,8 @@ if (STUDY) {
   console.log("study:", JSON.stringify({ "cards a run": (fight + chest).toFixed(0), "in fights": fight.toFixed(0), "at chests and Waystones": chest.toFixed(0),
     "fight cards: an attack / a finish / a guardian / a guard, heal or power-up": [one("attack"), one("finish"), one("boss"), one("support")].join(" / "),
     "minutes a run with the reading": mins.toFixed(1), "cards a minute": ((fight + chest) / mins).toFixed(2), "fight cards a minute of fighting (chests' reading left out)": (fight / (played + (fight * THINK) / 60)).toFixed(2),
-    "foes beaten a run": avg((r) => r.downs || 0).toFixed(0), "played minutes": played.toFixed(1), ...(FINISH ? { "worn down": avg((r) => r.worn || 0).toFixed(0), "got its breath back": avg((r) => r.breath || 0).toFixed(1) } : {}) }));
+    "foes beaten a run": avg((r) => r.downs || 0).toFixed(0), "played minutes": played.toFixed(1), ...(FINISH ? { "worn down": avg((r) => r.worn || 0).toFixed(0), "got its breath back": avg((r) => r.breath || 0).toFixed(1) } : {}),
+    ...(COMBOS ? { "chain effects a run": Object.fromEntries(["splash", "blaze", "shock", "steam"].map((k) => [k, avg((r) => r.chains[k] || 0).toFixed(1)])) } : {}) }));
 }
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));
 if (!QUIET) {

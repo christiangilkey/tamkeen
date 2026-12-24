@@ -3,6 +3,8 @@
 // face button or a key for each move), the question that freezes the action when a move is used,
 // the HUD and the end of the battle. The rules are livebattle.js's and rules.js's; this only shows them.
 
+import { iconOf, itemById } from "./advitems.js";
+import { CHAINS, COATS } from "./advcombo.js"; // (Adventure's chain effects)
 import { h, state as appState, toast } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
 import { openModal } from "../components/modal.js";
@@ -2121,7 +2123,7 @@ export function runLiveBattle(setup, vocab) {
       const cooling = s.why === "cooldown" || s.left > 0;
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
       const fin = s.finish && v.adv && v.adv.finish ? v.adv.finish : null; // (Adventure, prototype adv_finishers: the foe aimed at is worn down, every attack is the finishing move)
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}${fin ? `|fin${fin.need - fin.got}` : ""}`;
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}`;
       if (key === m.last) continue;
       m.last = key;
       if (ADV) {
@@ -2129,6 +2131,16 @@ export function runLiveBattle(setup, vocab) {
         const pill = m.btn.querySelector(".lb-pill"), own = pill.dataset.own || (pill.dataset.own = pill.textContent);
         const says = fin ? t("Finish") : own;
         if (pill.textContent !== says) pill.textContent = says;
+        const ups = (s.ups || []).join(); // (prototype adv_move_ups: the items that sit on this attack, small, in its corner)
+        if ((m.ups || "") !== ups) {
+          m.ups = ups;
+          m.btn.querySelector(".lb-ups")?.remove();
+          if (ups) {
+            const row = h(`<span class="lb-ups"></span>`);
+            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/adventure/items/${iconOf(id)}.png`; im.alt = im.title = t(itemById(id).name); row.append(im); }
+            m.btn.append(row);
+          }
+        }
       }
       m.btn.style.setProperty("--cd", String(share));
       m.btn.classList.toggle("waiting", !s.ready);
@@ -2479,6 +2491,17 @@ export function runLiveBattle(setup, vocab) {
           sfx(ev.mult > 1 ? "lucky" : "common");
           break;
         }
+        // (Adventure's chain effects, prototype adv_combos; advcombo.js)
+        case "chain": {
+          const el4 = { blaze: "ember", shock: "spark", steam: "tide" }[ev.chain] || (COATS[ev.coat] ? COATS[ev.coat].element : "plain");
+          if (ev.chain !== "splash") { play("burst", el4, x, y); shake = Math.max(shake, 0.12); }
+          ring(el4, x, y, ev.r, 0.35);
+          if (!ev.more) float(t(CHAINS[ev.chain].name) + (ev.chain === "splash" ? "" : "!"), x, y - 66, ev.chain === "splash" ? "" : "strong");
+          sfx(ev.chain === "splash" ? "tick" : "lucky");
+          break;
+        }
+        case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
+        case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
         case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 50, "strong"); play("dust", null, x, y); sfx("lucky"); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
@@ -2488,7 +2511,7 @@ export function runLiveBattle(setup, vocab) {
           play("strike", el3, x, y, { range: [2, 5] }); play("burst", el3, x, y);
           ring(el3, x, y, ev.n > 1 ? 80 : 36, 0.35);
           for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 16, y + Math.sin((j * Math.PI) / 2) * 8);
-          float(ev.n > 1 ? t("Finished {0} at once!", ev.n) : t("Finished!"), x, y - 62, "strong");
+          float(ev.more ? t("It staggers!") : ev.n > 1 ? t("Finished {0} at once!", ev.n) : t("Finished!"), x, y - 62, "strong");
           shake = Math.max(shake, 0.24);
           sfx("lucky");
           break;

@@ -41,6 +41,8 @@ import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
 import * as FL from "./advfloors.js";
 import * as CB from "./advcombat.js";
+import * as CO from "./advcombo.js";
+import * as MU from "./advmoveup.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -127,7 +129,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, finish = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, finish = false, combos = false, moveUps = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -167,6 +169,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
   a.farAt = -99;
   a.finish = !!finish && !!cardMode; // (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
+  a.moveUps = !!moveUps; // (prototype adv_move_ups: items that sit on one attack; advmoveup.js)
+  a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
   if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events);
@@ -1399,9 +1403,11 @@ export function addItem(a, id, events = []) {
   if (!IT.itemById(id)) return events;
   const took = IT.addItem(a.run.items, id) || id;
   applyItems(a);
-  events.push({ kind: "item", item: took, copies: a.run.items[took] || 0 });
+  events.push({ kind: "item", item: took, copies: a.run.items[took] || 0, ...(MU.found(a, me(a), took) ? { place: true } : {}) }); // (`place`: the screen asks which attack it goes on)
   return events;
 }
+/** (prototype adv_move_ups) The player's pick: upgrade `id` onto this attack of the creature out. */
+export const putUp = (a, id, move) => MU.put(a, me(a), id, move);
 /** The relic's button: its fx when ready. */
 export function useRelic(a) {
   const m = me(a);
@@ -1425,9 +1431,9 @@ function doFx(a, list, foe) {
     if (!x || typeof x !== "object") continue;
     const ev = { kind: "item-proc", do: x.do, x: (foe || m || {}).x, y: (foe || m || {}).y };
     switch (x.do) {
-      case "burn": if (foe && !foe.leave) foe.burn = { until: now + (x.s || 3), dps: x.dps || 1 }; break;
+      case "burn": if (foe && !foe.leave) foe.burn = { until: now + (x.s || 3), dps: x.dps || 1 }; CO.coatFoe(a, foe, "fire", events); break;
       case "ring": case "copy": if (foe) a.later.push({ at: now + (x.after || 0.3), foe: foe.id, dmg: x.dmg || 0, what: x.do }); break;
-      case "bolt": { const t = x.nearest || !foe || foe.leave ? m && nearestFoe(a, m, 320) : foe; if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; } break; }
+      case "bolt": { const t = x.nearest || !foe || foe.leave ? m && nearestFoe(a, m, 320) : foe; if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; CO.coatFoe(a, t, "charge", events); } break; }
       case "arc": { const t = foe && nearestFoe(a, foe, x.r || 110, foe); if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; ev.from = { x: foe.x, y: foe.y }; } break; }
       case "root": if (foe && !foe.leave) foe.rootUntil = Math.max(foe.rootUntil || 0, now + (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
       case "stun": if (foe && !foe.leave) foe.dizzy = Math.max(foe.dizzy || 0, (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
@@ -2067,13 +2073,18 @@ export function step(a, dt) {
       if (foe.worn) { if (a.finishing && a.finishing.foe === foe.id) a.finishing.hitAt = inst.time; continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
       const m1 = me(a);
       const r = IT.onHit(a.ist, a.run.items, { dmg: e.dmg, heavy: !!e.heavy, atk: m1 ? m1.atk : 10, time: inst.time, rand: a.rand });
-      const dmg = Math.max(0, r.dmg);
+      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1);
       extra += dmg - e.dmg;
       events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y });
       events.push(...doFx(a, r.fx, foe));
+      const coat = a.moveUps ? MU.coatFor(a, m1, e.move) : null; // (the Lamp oil: oil instead of the creature's own)
+      if (coat) CO.coatFoe(a, foe, coat, events);
+      else if (a.combos) CO.onHit(a, foe, e.element, events);
+      if (a.moveUps) MU.afterHit(a, m1, e.move, foe, { stand: (o, x, y) => a.ground.canStand(a.map, x, y, walker(o.type)) }, events);
       continue;
     }
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
+    if (a.combos && e.kind === "prop-break") CO.onBreak(a, e, events);
     if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
     events.push(e);
@@ -2094,6 +2105,7 @@ export function step(a, dt) {
     if (a.hazard && HZ.hazardAt) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
+    if (a.moveUps && cdBefore) for (const id of Object.keys(m.cd)) { const k = MU.waitMult(a, m, id); if (k < 1 && m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / k - 1)); } // (the Coiled spring)
     const up = !!a.jump; // (prototype adv_jump: over what lies on the ground, an ink puddle or a patch of fire)
     for (const p of a.puddles) if (!up && inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
@@ -2106,6 +2118,7 @@ export function step(a, dt) {
   secretsTick(a, h, events);
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
+  if (a.combos) CO.tick(a, h, events); // (prototype adv_combos)
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
@@ -2230,7 +2243,8 @@ function foeView(a, f) {
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   const w = CB.wornView(a, f, statsOf(f)); // (prototype adv_finishers)
-  return { ...(w ? { fin: w } : {}), id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
+  const coat = a.combos ? CO.coatNow(a, f) : null; // (prototype adv_combos)
+  return { ...(w ? { fin: w } : {}), ...(coat ? { coat } : {}), id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
@@ -2265,6 +2279,8 @@ export function view(a) {
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
+  if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
+  if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = a.finishing ? null : CB.target(a);
     v.adv.finish = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null;
@@ -2289,6 +2305,7 @@ export function result(a) {
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
            letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, fightCards: ans.cards || 0, // (fightCards: the card fights' own)
            minutes: a.run.minutes, areas: a.won ? 1 : 0,
+           ...(a.moveUps && a.run.ups ? { ups: { ...a.run.ups } } : {}), // (prototype adv_move_ups)
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
