@@ -46,13 +46,24 @@ export function canyonDrawer({ ctx }) {
         const g0 = gAt(tx, ty);
         if (g0 && WASH[g0] && !(known && known(g0))) { // (not once the ground has its own picture)
           c.fillStyle = WASH[g0]; c.fillRect(x, y, T, T);
-          if (g0 === "red_earth") { // wide patches, paler where sand has blown in, darker where the earth is packed: no one brown field
-            const v = patch(tx, ty);
-            if (v > 0.6) { c.fillStyle = `rgba(253, 203, 176, ${Math.min(0.34, (v - 0.6) * 1.5).toFixed(3)})`; c.fillRect(x, y, T, T); }
-            else if (v < 0.4) { c.fillStyle = `rgba(110, 39, 39, ${Math.min(0.3, (0.4 - v) * 1.4).toFixed(3)})`; c.fillRect(x, y, T, T); }
-          } else if (g0 === "slickrock") { // bare rock in the floor: a little paler than the earth, with a seam here and there
-            c.fillStyle = "rgba(251, 185, 84, 0.2)"; c.fillRect(x, y, T, T);
-            if (r < 0.3) { c.fillStyle = "rgba(110, 39, 39, 0.25)"; c.fillRect(x + 2 + Math.floor(r * 30), y + 5 + Math.floor(hash(tx, ty, 9) * 6), 5, 1); }
+          if (g0 === "red_earth" || g0 === "slickrock") {
+            // wide patches, paler where sand has blown in, darker where the earth is packed: no one brown field. Drawn
+            // in 4 px bits, each asking for itself with a little chance thrown in, so a patch's edge is ragged and
+            // never follows the tiles; bare rock is a paler tone that frays the same way where it meets the earth.
+            const rock = g0 === "slickrock";
+            for (let by = 0; by < T; by += 4) for (let bx = 0; bx < T; bx += 4) {
+              const px = tx * 4 + bx / 4, py = ty * 4 + by / 4, j = hash(px, py, 33);
+              const v = patch(tx + bx / T, ty + by / T) + (j - 0.5) * 0.16;
+              if (v > 0.6) { c.fillStyle = `rgba(253, 203, 176, ${Math.min(0.34, (v - 0.6) * 1.5).toFixed(3)})`; c.fillRect(x + bx, y + by, 4, 4); }
+              else if (v < 0.4) { c.fillStyle = `rgba(110, 39, 39, ${Math.min(0.3, (0.4 - v) * 1.4).toFixed(3)})`; c.fillRect(x + bx, y + by, 4, 4); }
+              if (rock) {
+                // (how deep this bit lies in the rock: at its rim only some bits are rock, so the rim is ragged)
+                const ex = bx < 4 ? gAt(tx - 1, ty) !== g0 : bx >= 12 ? gAt(tx + 1, ty) !== g0 : false;
+                const ey = by < 4 ? gAt(tx, ty - 1) !== g0 : by >= 12 ? gAt(tx, ty + 1) !== g0 : false;
+                if (!((ex || ey) && j < (ex && ey ? 0.75 : 0.45))) { c.fillStyle = "rgba(251, 185, 84, 0.2)"; c.fillRect(x + bx, y + by, 4, 4); }
+              }
+            }
+            if (rock && r < 0.3) { c.fillStyle = "rgba(110, 39, 39, 0.25)"; c.fillRect(x + 2 + Math.floor(r * 30), y + 5 + Math.floor(hash(tx, ty, 9) * 6), 5, 1); }
           } else if (g0 === "court_flags" && plan.court && plan.boss) {
             // the court's paving, laid out: a darker band round its edge, a paler way from the arch to the stair, wide
             // flags marked by their joints, and red earth blown in where the paving ends
