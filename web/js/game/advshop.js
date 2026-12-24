@@ -15,6 +15,7 @@
 //   - what is sold only here (Jamshid's cup) helps to find things, not to fight.
 import * as IT from "./advitems.js";
 import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
+import { behindCrown } from "./advworld.js";
 import { AREAS, seeded } from "./advareas.js";
 
 /** The stall's name (a working name until names-cultural.md settles it; kept here and nowhere else). A "dokkaebi market"
@@ -44,7 +45,7 @@ export function shopFor(a, seed, spotAt) {
   try {
     for (let k = 0; k < 70; k++) {
       const p = spotAt(a, null, { min: 110, max: k < 40 ? 260 : 420 });
-      if (!p || p.y < 72 || a.things.some((t) => !t.hidden && Math.hypot(t.x - p.x, t.y - p.y) < (k < 40 ? 100 : 64))) continue;
+      if (!p || p.y < 72 || (k < 60 && behindCrown(a.map, p.x, p.y)) || a.things.some((t) => !t.hidden && Math.hypot(t.x - p.x, t.y - p.y) < (k < 40 ? 100 : 64))) continue;
       if (![[-18, 0], [18, 0], [0, 14], [-12, 14], [12, 14]].every(([dx, dy]) => a.ground.canStand(a.map, p.x + dx, p.y + dy, { type: "grove", species: null }))) continue;
       const shown = IT.rollItem(rand, "uncommon", Object.keys(a.run.items || {}));
       return { kind: "stall", x: Math.round(p.x), y: Math.round(p.y), up: false, seen: false, wares: SHOP_WARES.filter((w) => !w.item || !(a.run.items || {})[w.item]).map((w) => ({ ...w, ...(w.tier ? { item: shown } : {}), sold: false })), far: Math.round(Math.hypot(p.x - from.x, p.y - from.y)) };

@@ -364,6 +364,14 @@ test("all seven locked places: placed near the way in on every map, one an area,
     assert.ok(near >= SEEDS.length - 1, `${key}: seen early (${near} of ${SEEDS.length})`);
   }
 });
+test("nothing new stands hidden behind a tree's crown, and the lamp door gives light in the grotto's dark", () => {
+  let hidden = 0, all = 0;
+  for (const key of ["odd_hat", "ledge_bell", "hide_drum"]) for (const seed of SEEDS) { const { a, t } = lockAt(key, seed); all++; if (WD.behindCrown(a.map, t.x, t.y, 56, 40)) hidden++; }
+  for (const seed of SEEDS) for (const t of area("shore", seed, { secrets2: true, shops: true, big: true }).things) if (["dig_sign", "gazer", "worn_ring", "bud", "stall"].includes(t.kind)) { const a = area("shore", seed, { secrets2: true, shops: true, big: true }); all++; if (WD.behindCrown(a.map, t.x, t.y)) hidden++; }
+  assert.ok(hidden <= 1, `${hidden} of ${all}`);
+  const L = lockAt("blue_lantern", 8), n = L.a.hazard.lights.length; run(L.a, 0.1); assert.equal(L.a.hazard.lights.length, n + 1);
+  stepUp(L); assert.equal(L.a.hazard.lights.length, n + 2);
+});
 test("the bell: a relic, for a card", () => {
   const L = lockAt("ledge_bell", 8), ev = stepUp(L), c = L.a.things.find((x) => x.in === L.t.id);
   assert.ok(ev.some((e) => e.kind === "secret" && e.what === "bell_post") && !c.hidden);

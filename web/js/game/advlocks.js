@@ -15,6 +15,8 @@
 
 import * as IT from "./advitems.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
+import { behindCrown } from "./advworld.js";
+import { hangLantern } from "./advhazards.js";
 
 /** keyId -> its place: `kind` (LOCK_KINDS), `area` (where the lock stands), `boss` (the mini boss that carries the key).
  * The eighth, the gold feather's, is in Cibola's temple and the area helper's. No two hold the same thing. */
@@ -48,19 +50,20 @@ export const LOCK_LINES = {
   two_lock_store: { open: "Both ends turn at once. Behind the door: an old store room!" },
 };
 /** A place near the way in, clear of other things, with room: every one of `feet` ([dx, dy] from it) can be stood on. */
-function nearIn(api, feet, above) {
+function nearIn(a, api, feet, above) {
   for (let k = 0; k < 90; k++) {
     const p = api.spotAt({ min: 130, max: k < 40 ? 300 : k < 65 ? 460 : 700, quiet: true, apart: k < 30 ? 90 : 60 });
-    if (p && p.y > above && feet.every(([dx, dy]) => api.canStand(p.x + dx, p.y + dy))) return { x: Math.round(p.x), y: Math.round(p.y) };
+    if (p && p.y > above && (k > 80 || !behindCrown(a.map, p.x, p.y, 56, 40)) && feet.every(([dx, dy]) => api.canStand(p.x + dx, p.y + dy))) return { x: Math.round(p.x), y: Math.round(p.y) };
   }
   return null;
 }
 const FLOOR = [[-20, 0], [20, 0], [0, 14], [-14, 14], [14, 14]];
 /** One lock's row: `feet` it needs, `inside(ctx, t)` adds what is hidden in it as it is placed, `open(ctx)` as it opens,
  * `ready(ctx)` whether it may open now (the key is asked for all). */
-const lock = (kind, { feet = FLOOR, above = 40, inside = null, open = null, ready = null }) => ({
+const lock = (kind, { feet = FLOOR, above = 40, inside = null, open = null, ready = null, tick = null }) => ({
+  tick,
   place(ctx) {
-    const p = nearIn(ctx.api, feet, above);
+    const p = nearIn(ctx.a, ctx.api, feet, above);
     if (!p) return null;
     const t = ctx.api.addThing({ kind, key: ctx.s.key, ...p });
     if (inside) inside(ctx, t);
@@ -83,6 +86,10 @@ export function swapsOf(items) {
 export const LOCK_KINDS = {
   /** A stone door, a post either side: a blue lamp burns on the left one, the right one is bare. */
   lamp_door: lock("lamp_door", { feet: [[-24, 0], [24, 0], [-24, 16], [0, 18], [24, 16], [0, 34]], above: 76,
+    tick({ a, t }) { // (its lamps are lights in the grotto's dark, as the bats' lanterns are: that is how it is seen from afar)
+      if (!t.lamp) t.lamp = !!hangLantern(a.hazard, t.x - 20, t.y - 22) || "none";
+      if (t.open && !t.lamp2) t.lamp2 = !!hangLantern(a.hazard, t.x + 24, t.y - 22) || "none";
+    },
     inside: ({ api }, t) => api.addThing({ kind: "shrine", x: t.x, y: t.y + 20, in: t.id, ...HIDDEN }) }),
   /** A post with an empty bell hook, and beside it a door under snow, seen once the bell has rung. A relic, one card. */
   bell_post: lock("bell_post", { feet: [[-24, 0], [24, 0], [24, 14], [0, 16]], above: 60,

@@ -20,7 +20,7 @@
 // The engine (advbattle.js) calls: sizeOf, newWorld (as the things are placed), tick (every step), view, crowd (which
 // foes count as awake), callLight. Making a new area big is one row in BIG_AREAS.
 import { seeded } from "./advareas.js";
-import { WATERY } from "./battlemap.js";
+import { WATERY, PROPS } from "./battlemap.js";
 import { wayWord } from "./advworldwords.js";
 
 /** The areas that are big: their size in tiles, and how many satchels lie about (4 in an ordinary one). */
@@ -290,4 +290,16 @@ export function view(a, map = 0) {
     stones: w.stones, folk: w.folk, light: w.light ? { x: w.light.x, y: w.light.y, k: w.light.gone ? Math.max(0, 1 - w.light.gone / 1.2) : Math.min(1, (now - w.light.born) / 0.6) } : null,
     birds: w.birds,
   };
+}
+
+/** Whether something `w` px wide and `h` tall with its feet at (x, y) would stand behind a tree's crown or another tall
+ * thing (drawn over it, as its own feet are further down): a secret must be there to be seen. */
+export function behindCrown(map, x, y, w = 40, h = 30) {
+  for (const p of map.props || []) {
+    const size = (PROPS[p.id] || {}).size;
+    if (!size || size[1] < 40) continue;
+    const foot = (p.y + 1) * T, mid = (p.x + (p.w || 1) / 2) * T;
+    if (foot > y && foot - size[1] < y - 4 && Math.abs(mid - x) < (size[0] + w) / 2 - 4) return true;
+  }
+  return false;
 }

@@ -162,10 +162,12 @@ export const DRAW2 = {
   rock_door: { layer: "under", draw(g, t, now) { // shut: a hair-thin line in the rock; open: the stone slid to one side, a dark room behind
     const x = Math.round(t.x), y = Math.round(t.y), W = 26, H = 27, k = t.open ? t.slide || 0 : 0;
     if (!t.open) {
-      g.fillStyle = C.ink; g.globalAlpha = 0.34;
-      g.fillRect(x - W / 2, y - H + 4, 1, H - 4); g.fillRect(x + W / 2 - 1, y - H + 4, 1, H - 4); g.fillRect(x - W / 2 + 4, y - H, W - 8, 1);
-      for (const s of [-1, 1]) { g.fillRect(x + (s < 0 ? -W / 2 + 1 : W / 2 - 2), y - H + 2, 1, 2); g.fillRect(x + (s < 0 ? -W / 2 + 2 : W / 2 - 4), y - H + 1, 2, 1); }
-      g.fillStyle = C.white; g.globalAlpha = 0.13; g.fillRect(x - W / 2 + 1, y - H + 5, 1, H - 5); g.fillRect(x - W / 2 + 4, y - H + 1, W - 8, 1);
+      // (a line a careful eye finds: darker than pale rock, paler than the dungeon's near-black stone, worn through in places)
+      const line = (dx, dy, c, k) => { g.fillStyle = c; g.globalAlpha = k;
+        g.fillRect(x - W / 2 + dx, y - H + 4 + dy, 1, 9); g.fillRect(x - W / 2 + dx, y - H + 15 + dy, 1, H - 15); g.fillRect(x + W / 2 - 1 + dx, y - H + 4 + dy, 1, 14); g.fillRect(x + W / 2 - 1 + dx, y - H + 20 + dy, 1, H - 20);
+        g.fillRect(x - W / 2 + 4 + dx, y - H + dy, 8, 1); g.fillRect(x - W / 2 + 14 + dx, y - H + dy, W - 18, 1);
+        for (const s of [-1, 1]) { g.fillRect(x + (s < 0 ? -W / 2 + 1 : W / 2 - 2) + dx, y - H + 2 + dy, 1, 2); g.fillRect(x + (s < 0 ? -W / 2 + 2 : W / 2 - 4) + dx, y - H + 1 + dy, 2, 1); } };
+      if (t.dark) line(0, 0, C.stone, 0.42); else { line(1, 1, C.white, 0.14); line(0, 0, C.ink, 0.4); }
       g.globalAlpha = 1;
       return;
     }

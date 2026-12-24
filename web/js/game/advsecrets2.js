@@ -20,7 +20,7 @@
 // take the place of some of the area's own secrets, so an area holds as many prizes as before.
 import { seeded } from "./advareas.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
-import { walkField } from "./advworld.js";
+import { walkField, behindCrown } from "./advworld.js";
 import { WORLD_WORDS } from "./advworldwords.js";
 
 /** Areas with the new secrets. `keep`: how many of the area's own stay beside them, taken in the area's own order from
@@ -59,7 +59,14 @@ export function secretsFor(area, rows, seed) {
 
 const feet = (api) => { const m = api.me; return m && !m.fainted ? { x: m.x, y: m.y - (api.hitUp || 0) } : null; };
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const quiet = (api) => api.spotAt({ min: 300, quiet: true, apart: 190 }) || api.spotAt({ min: 160, quiet: true, apart: 120 }) || api.spotAt({ quiet: true });
+const quiet = ({ a, api }) => {
+  let p = null;
+  for (let k = 0; k < 10; k++) { // (never where a tree's crown would hide it)
+    p = api.spotAt({ min: 300, quiet: true, apart: 190 }) || api.spotAt({ min: 160, quiet: true, apart: 120 }) || api.spotAt({ quiet: true });
+    if (p && !behindCrown(a.map, p.x, p.y)) break;
+  }
+  return p;
+};
 const prize = (api, t, at = t, dy = 10) => api.addThing({ kind: "satchel", x: Math.round(at.x), y: Math.round(at.y + dy), open: false, hidden: true, in: t.id, secret: false, free: true });
 /** A spot about `r` px from `at`, `ang` round it, that a creature can stand on and that really is about there. */
 function round(api, at, ang, r) {
@@ -97,7 +104,7 @@ export const SECRET2_KINDS = {
         const p = faces.splice(Math.floor(api.rand() * faces.length), 1)[0];
         if (dist(p, me) < ROCK.min || a.things.some((o) => dist(o, p) < ROCK.apart)) continue;
         const roll = api.rand(), what = roll < ROCK.hoard ? "hoard" : roll < ROCK.hoard + ROCK.writing ? "writing" : "chest";
-        const t = api.addThing({ kind: "rock_door", x: p.x, y: p.y, what, word: Object.keys(WORLD_WORDS)[Math.floor(api.rand() * Object.keys(WORLD_WORDS).length)], slide: 0, shown: false });
+        const t = api.addThing({ kind: "rock_door", x: p.x, y: p.y, dark: a.map.tiles[(Math.floor(p.y / T) - 1) * cols + Math.floor(p.x / T)] === "dungeon_wall", what, word: Object.keys(WORLD_WORDS)[Math.floor(api.rand() * Object.keys(WORLD_WORDS).length)], slide: 0, shown: false });
         t.chest = api.addThing({ kind: api.rand() < ROCK.big ? "big" : "satchel", x: p.x, y: p.y - 2, open: false, hidden: true, secret: false }).id; // (at an ordinary chest's price; it shows once the stone is aside)
         return t;
       }
@@ -118,9 +125,10 @@ export const SECRET2_KINDS = {
     },
   },
   dig_sign: {
-    place({ api }) {
+    place(ctx) {
+      const { api } = ctx;
       for (let k = 0; k < 14; k++) {
-        const at = quiet(api);
+        const at = quiet(ctx);
         if (!at) return null;
         const turn = api.rand() * Math.PI * 2, spots = [];
         for (let i = 0; i < 3; i++) for (let n = 0; n < 6 && spots.length === i; n++) {
@@ -157,9 +165,10 @@ export const SECRET2_KINDS = {
     touch: ({ t }) => !!t.found,
   },
   gazer: {
-    place({ api }) {
+    place(ctx) {
+      const { api } = ctx;
       for (let k = 0; k < 14; k++) {
-        const at = quiet(api);
+        const at = quiet(ctx);
         if (!at) return null;
         for (let n = 0; n < 8; n++) {
           const p = round(api, at, api.rand() * Math.PI * 2, NEED.gaze[0] + api.rand() * (NEED.gaze[1] - NEED.gaze[0]));
@@ -176,9 +185,10 @@ export const SECRET2_KINDS = {
     touch({ t, api }) { const f = feet(api); return !!f && dist(f, t.spot) < NEED.findR; },
   },
   worn_ring: {
-    place({ api }) {
+    place(ctx) {
+      const { api } = ctx;
       for (let k = 0; k < 24; k++) {
-        const at = quiet(api);
+        const at = quiet(ctx);
         if (!at) return null;
         if (!openRound(api, at, 34) || !openRound(api, at, 24)) continue;
         const t = api.addThing({ kind: "worn_ring", x: Math.round(at.x), y: Math.round(at.y), walked: 0, half: 0 });
@@ -204,8 +214,9 @@ export const SECRET2_KINDS = {
     touch: ({ t }) => Math.abs(t.walked) >= NEED.laps * Math.PI * 2 - 0.02,
   },
   bud: {
-    place({ a, api }) {
-      const at = quiet(api);
+    place(ctx) {
+      const { a, api } = ctx;
+      const at = quiet(ctx);
       if (!at) return null;
       const t = api.addThing({ kind: "bud", x: Math.round(at.x), y: Math.round(at.y), from: null, got: 0, stage: 0 });
       prize(api, t, t, 8);
