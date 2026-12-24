@@ -4204,6 +4204,36 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-tile-pic .cr-egg { align-self: center; }
 .cr-tile strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
 .cr-here { position: absolute; top: 6px; inset-inline-end: 6px; color: var(--coin); line-height: 0; }
+/* The list alive (prototype "creatures_lively", creatures-lively.js): each creature's card is a window onto its
+   element's land with its name under it; the one in the habitat spans the page and is taller. The window's canvas is
+   half as many art dots as screen dots each way, so the pixels stay square. */
+.cl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
+.cl-card { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-s);
+  background: var(--surface); overflow: hidden; white-space: normal; text-align: center; font-weight: 400; }
+.cl-card:hover:not(:disabled) { background: var(--surface); filter: brightness(1.04); }
+.cl-home { grid-column: 1 / -1; }
+.cl-win { position: relative; display: block; flex: 1 0 160px; background: color-mix(in srgb, var(--el) 34%, var(--game-night-2)); }
+.cl-home .cl-win { flex-basis: 200px; }
+.cl-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* what it wants to eat: a thought of it, by its head (the hunger prototype's mark, made round with two small dots) */
+.cl-win .hungry-sign { top: var(--s-8); inset-inline-start: var(--s-8); width: 28px; height: 28px; border-radius: var(--r-pill); corner-shape: round; }
+.cl-win .hungry-sign::before, .cl-win .hungry-sign::after { content: ""; position: absolute; border-radius: var(--r-pill); corner-shape: round; background: var(--game-on); }
+.cl-win .hungry-sign::before { width: 8px; height: 8px; top: 100%; inset-inline-start: 100%; margin: calc(var(--s-4) * -1); }
+.cl-win .hungry-sign::after { width: 4px; height: 4px; top: 100%; inset-inline-start: 100%; margin: var(--s-4); }
+.cl-text { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding: var(--s-8) var(--s-8) var(--s-12); min-width: 0; }
+.cl-text strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
+.cl-home .cl-text { padding: var(--s-12) var(--s-16) var(--s-16); }
+.cl-home .cl-text strong { font-size: var(--fs-20); }
+.cl-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
+.cl-where { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--ink-2); font-size: var(--fs-14); }
+.cl-where svg { color: var(--coin); }
+.cl-grow { font-weight: 400; }
+/* The Badges tab beside it: each badge on its round patch alone, without a box round it (its name under it) */
+.cl-badges .badge-slot, .cl-badges .badge-slot:hover:not(:disabled) { background: transparent; }
+.cl-badges .badge-pic { width: 64px; height: 64px; background: var(--surface); }
+.cl-badges .badge-slot.got .badge-pic { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
+.cl-card:not(.cl-home) .cl-grow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8); }
+.cl-card:not(.cl-home) .cl-grow > .muted { display: none; }
 .cr-egg { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* One creature's entry. */
 .cr-back { align-self: flex-start; gap: var(--s-4); margin: calc(-1 * var(--s-4)) 0 var(--s-8); padding: var(--s-8) var(--s-12) var(--s-8) var(--s-4); font-weight: 600; }

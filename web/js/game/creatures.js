@@ -22,6 +22,7 @@ import { elementBadge, movesBlocks } from "./movesui.js";
 import { isHungry } from "./idle.js";
 import { hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } from "./talents-ui.js";
+import { livelyList } from "./creatures-lively.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -58,6 +59,8 @@ export function creaturesPanel(body, game, changed, seed = null) {
 
 /** Every creature as a tile: its picture, name and element. A tap opens its entry. */
 function list(body, game, changed) {
+  // (prototype "creatures_lively": each creature in a window onto its own land, the one at home big: creatures-lively.js)
+  if (feature("creatures_lively")) { body.append(livelyList(game, { title: titleOf, stage: (g) => STAGE_NAME[stageOf(g.growth).id], open: (g) => { creaturesPanel(body, game, changed, g.seed); body.scrollTop = 0; } })); return; }
   const block = h(`<div class="gs-block"><div class="gs-label">Your creatures</div><div class="cr-grid"></div></div>`);
   game.roster.forEach((g, i) => {
     const tile = h(`<button type="button" class="cr-tile${i === game.active ? " on" : ""}"><span class="cr-tile-pic"></span><strong></strong></button>`);
@@ -274,6 +277,7 @@ export function badgesPanel(body, game) {
   const shown = BADGES.filter((b) => !b.proto || feature(b.proto) || game.badges.includes(b.id));
   const got = shown.filter((b) => game.badges.includes(b.id)).length;
   const block = h(`<div class="gs-block"><div class="gs-label"></div><div class="badge-case"></div></div>`);
+  if (feature("creatures_lively")) block.classList.add("cl-badges"); // (the same plain look as the Creatures page beside it: no box round each badge)
   block.querySelector(".gs-label").textContent = t("{0} of {1} earned", String(got), String(shown.length));
   for (const b of shown) {
     const have = game.badges.includes(b.id);

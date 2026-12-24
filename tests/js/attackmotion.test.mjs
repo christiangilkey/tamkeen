@@ -304,8 +304,9 @@ test("a held (heavy) move jumps a little higher, never past the limit", () => {
 test("only the drawing moves: the battle's rules and numbers never see it, and the screen asks the switch first", () => {
   const dir = new URL("../../web/js/game/", import.meta.url);
   const users = readdirSync(dir).filter((f) => f.endsWith(".js") && /attackmotion|battle_motion/.test(readFileSync(new URL(f, dir), "utf8")));
-  // (movegift-ui.js and movepreview.js: the free pick's small moving pictures, prototype "move_meet", which show an attack as the battle would)
-  assert.deepEqual(users.sort(), ["attackmotion.js", "livebattle-ui.js", "motiondraw.js", "movegift-ui.js", "movepreview.js"], "the battle screen, its drawing helper and the small previews alone use it");
+  // (movegift-ui.js and movepreview.js: the free pick's small moving pictures, prototype "move_meet", which show an attack as the battle would;
+  // creatures-lively.js: the Creatures page, prototype "creatures_lively", where a creature now and then shows off with its element's own flourish)
+  assert.deepEqual(users.sort(), ["attackmotion.js", "creatures-lively.js", "livebattle-ui.js", "motiondraw.js", "movegift-ui.js", "movepreview.js"], "the battle screen, its drawing helper, the small previews and the Creatures page alone use it");
   for (const file of ["livebattle.js", "data.js", "advbattle.js", "crowdbattle.js", "rankedlive.js", "partylive.js", "pathmoves.js"]) assert.ok(!/attackmotion|battle_motion/.test(src(file)), file);
   assert.ok(!/^import /m.test(src("attackmotion.js")), "it needs nothing: no rules, no screen");
   const ui = src("livebattle-ui.js"), md = src("motiondraw.js");
