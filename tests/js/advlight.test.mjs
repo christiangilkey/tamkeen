@@ -100,8 +100,17 @@ test("the air that is weather shows only in a look with that weather; other air 
   assert.ok(on("pass", "snowfall", "snow") && !on("pass", "snowfall", "none"), "High pass: snow only in its snowing looks");
   assert.ok(on("steps", "snowfall", "snow") && !on("steps", "snowfall", "none"));
   assert.ok(on("wells", "dust", "dust") && !on("wells", "dust", "none"), "Cíbola: blown dust only in its dusty look");
-  assert.ok(on("wells", "heat_shimmer", "none"), "not weather: always");
+  assert.ok(on("wells", "heat_shimmer", "none"), "not weather: in any weather");
   assert.ok(on("storm", "slanting_rain", "storm") && !on("storm", "slanting_rain", "fog") && on("storm", "mist", "fog") && !on("storm", "mist", "storm"));
+  assert.ok(on("storm", "flash", "storm") && !on("storm", "flash", "fog"), "lightning only in a storm, not in the mist look");
+  // what belongs to daylight is not drawn at night, and fireflies not by day (the looks' names against what is drawn)
+  const at = (area, id, light) => LT.airOn(area, id, { light, weather: "none" });
+  for (const [area, id] of [["willow", "rainbow"], ["wells", "heat_shimmer"], ["ember", "heat_shimmer"], ["shore", "gull_shadow"]]) {
+    assert.ok(!at(area, id, "night"), `${area}: no ${id} at night`);
+    for (const light of ["day", "warm", "dusk"]) assert.ok(at(area, id, light), `${area}: ${id} by ${light}`);
+  }
+  assert.ok(!at("willow", "firefly", "day") && at("willow", "firefly", "dusk") && at("willow", "firefly", "night"), "fireflies come out at dusk");
+  assert.ok(at("shore", "lamp_glow", "night") && at("shore", "spray", "night") && at("mistmere", "moon_glow", "night"), "the rest: at any hour");
   assert.ok(on("fort", "ash", "ash") && !on("fort", "ash", "wind") && on("fort", "flags", "wind"));
   assert.ok(on("ember", "steam_column", "steam") && !on("ember", "steam_column", "ash"));
   assert.ok(on("dungeon", "dust", "drips") && on("dungeon", "dust", "none"), "the dungeon's dust is its own air: no look there is dusty");

@@ -10,7 +10,8 @@
 // differ), a dusk look at dusk, a night look at night (night looks come on later loops, as the plan says), a warm
 // look by day under its warm glow, and a dark, dim or purple look indoors, lit by its own lamps. It rains only where
 // the look says rain or storm. The air that is weather (snowfall, blown dust, slanting rain, mist, steam, ash) is drawn
-// only in a look with that weather. The first area of a player's first run is always by day.
+// only in a look with that weather, and the air that belongs to daylight (a rainbow, the shimmer of heat, birds'
+// shadows on the ground) or to the dark (fireflies) only then. The first area of a player's first run is always by day.
 //
 // Only the drawing: the battle is the same at any setting. Pure rules, no page code (the tests run it without a browser).
 import { AREAS, pickVariant } from "./advareas.js";
@@ -44,12 +45,19 @@ export function lookSky(map, look) {
 }
 
 /** The air that is weather, and the weather each one is. */
-export const WEATHER_AIR = { snowfall: ["snow"], slanting_rain: ["rain", "storm"], mist: ["fog"], steam_column: ["steam"], ash: ["ash"], dust: ["dust"] };
+export const WEATHER_AIR = { snowfall: ["snow"], slanting_rain: ["rain", "storm"], mist: ["fog"], steam_column: ["steam"], ash: ["ash"], dust: ["dust"], flash: ["storm"] };
+/** The air that is seen only by daylight (not in a night look), and the air of the dark (not in a day or warm look). */
+export const DAY_AIR = { rainbow: 1, heat_shimmer: 1, gull_shadow: 1 };
+export const DARK_AIR = { firefly: 1 };
 /** Whether an area's air `id` is drawn in `look`. An air is weather in an area only if one of the area's looks has
- * that weather (the dungeon's dust is its own air, in every look); then it shows only in such a look. */
+ * that weather (the dungeon's dust is its own air, in every look); then it shows only in such a look. Daylight's air
+ * is left out at night, the dark's by day. */
 export function airOn(area, id, look) {
   const row = AREAS[area], is = WEATHER_AIR[id];
-  if (!row || !is || !look) return true;
+  if (!row || !look) return true;
+  if (DAY_AIR[id] && look.light === "night") return false;
+  if (DARK_AIR[id] && (look.light === "day" || look.light === "warm")) return false;
+  if (!is) return true;
   if (!row.variants.some((v) => is.includes(v.weather))) return true;
   return is.includes(look.weather);
 }
