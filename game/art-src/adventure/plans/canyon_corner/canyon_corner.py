@@ -8,6 +8,7 @@ import sys
 from PIL import Image
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # run from podcast-studio
 from floor import floor
+import cliff
 T = 'web/game-art/battle/terrain/'
 def hx(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 # red rock ramp, dark to light
@@ -66,17 +67,17 @@ def face_block():
     return im
 def side_strip(h, light=False):
     """A wall's east side, 5 px: the bands seen on edge, in shade, the outer column darker."""
-    blk = face_block(); im = Image.new('RGBA', (5, h))
+    blk = cliff.face(); im = Image.new('RGBA', (5, h))
     for t in range(h):
         for k in range(5):
-            src = blk.getpixel((k + 40, min(t, FH - 1)))[:3]
+            src = blk.getpixel((k + 60, min(t, FH - 1)))[:3]
             i = RAMP.index('#%02x%02x%02x' % src)
             i = max(1, i - (2 if k < 4 else 3)) if t < h - 1 else 0
             if k == 0 and 0 < t < h - 1: i = max(1, i - 1)
             im.putpixel((k, t), hx(RAMP[i]) + (255,))
     return im
-TOPMAP = {'#342a3c': '#9e4539', '#463a4e': '#b33831', '#5a4c60': '#cd683d', '#706070': '#e6904e', '#8a7a86': '#fbb954',
-          '#a8989e': '#fca790', '#33602e': '#676633', '#4a7c34': '#a2a947', '#24442a': '#9e4539', '#3a8443': '#a2a947', '#7db756': '#a2a947'}
+TOPMAP = {'#342a3c': '#9e4539', '#463a4e': '#9e4539', '#5a4c60': '#b33831', '#706070': '#cd683d', '#8a7a86': '#e6904e',
+          '#a8989e': '#e6904e', '#33602e': '#9e4539', '#4a7c34': '#676633', '#24442a': '#9e4539', '#3a8443': '#b33831', '#7db756': '#a2a947'}
 def recolour(im, m):
     out = im.copy(); px = out.load()
     for y in range(out.height):
@@ -93,16 +94,21 @@ def top_area(w, h):
         for x in range(0, w, 16): im.paste(f.crop((((x // 16 * 5 + y // 16 * 3) % 12) * 16, 0, ((x // 16 * 5 + y // 16 * 3) % 12) * 16 + 16, 16)), (x, y))
     return im
 def wall(canvas, x0, y0, w, top_h, east_end=True, rim_from=0, phase=0):
-    """A wall: its top (seen from above) from y0, the face under it, a lit rim along the top's south edge."""
-    canvas.alpha_composite(top_area(w, top_h), (x0, y0))
-    blk = face_block(); strip = Image.new('RGBA', (w + 64, FH))
-    for x in range(0, w + 64, 64): strip.paste(blk, (x, 0))
-    canvas.alpha_composite(strip.crop((phase, 0, phase + w, FH)), (x0, y0 + top_h))
-    for x in range(x0, x0 + w):   # the lit rim where the top meets the face, as the original (x % 5 a step darker)
-        canvas.putpixel((x, y0 + top_h - 1), hx(RAMP[10] if (x - x0) % 5 else RAMP[9]) + (255,))
+    """A wall: its top (seen from above) from y0, the face under it (cliff.face, from column phase), a thin lit rim
+    along the top's south edge that drops into each chunk broken out of it."""
+    canvas.alpha_composite(top_area(w, top_h + 4), (x0, y0))
+    blk = cliff.face()
+    strip = Image.new('RGBA', (w, FH))
+    for x in range(w): strip.paste(blk.crop(((phase + x) % cliff.W, 0, (phase + x) % cliff.W + 1, FH)), (x, 0))
+    canvas.alpha_composite(strip, (x0, y0 + top_h))
+    for x in range(w):
+        r = y0 + top_h + cliff.rim_row((phase + x) % cliff.W)
+        canvas.putpixel((x0 + x, r), hx(RAMP[8] if (x * 7) % 5 else RAMP[7]) + (255,))
+        if cliff.rim_row((phase + x) % cliff.W) > -1: canvas.putpixel((x0 + x, y0 + top_h - 1), hx(RAMP[6]) + (255,))
     if east_end:
         for y in range(y0 + rim_from, y0 + top_h - 1):   # the top's east edge in shade, as the original (dE 1 and 2)
-            canvas.putpixel((x0 + w - 1, y), hx(RAMP[6]) + (255,)); canvas.putpixel((x0 + w - 2, y), hx(RAMP[7]) + (255,))
+            canvas.putpixel((x0 + w - 1, y), hx(RAMP[4]) + (255,)); canvas.putpixel((x0 + w - 2, y), hx(RAMP[5]) + (255,))
+        canvas.putpixel((x0 + w - 1, y0 + top_h - 1), hx(RAMP[4]) + (255,))   # a rounded corner, not a square one
 def shadow(canvas, x0, y0, w, h, alpha=(110, 90, 70, 55, 40, 28, 18, 10)):
     sh = Image.new('RGBA', canvas.size)
     for y in range(h):
@@ -164,17 +170,18 @@ def boulder():
     im = prop('prop_boulder', RED)
     return put(im, [(5, 8, '#9e4539'), (6, 8, '#9e4539'), (7, 9, '#9e4539'), (8, 9, '#9e4539'), (5, 7, '#fbb954'), (6, 7, '#fbb954')])
 # scree at the foot of the walls: hand-typed small stones (x, y, look) laid over the face's last rows and the floor
-SCREE = [(4, 108, 0), (13, 110, 1), (27, 107, 2), (38, 111, 0), (52, 109, 1), (66, 106, 2), (79, 110, 0), (93, 108, 1),
-         (104, 111, 2), (131, 109, 0), (146, 107, 1), (158, 110, 2), (171, 108, 0), (183, 110, 1), (199, 107, 2),
-         (205, 76, 0), (218, 78, 1), (231, 75, 2), (244, 77, 0), (257, 76, 1), (266, 78, 2), (276, 77, 0), (284, 66, 1)]
-STONES = [[".ab", "abc", ".cc"], ["ab.", "bbc", "cc."], [".aab", "abbc", ".ccs"]]
+SCREE = [(6, 108, 1), (41, 109, 0), (87, 107, 2), (139, 109, 1), (176, 108, 0), (214, 76, 2), (251, 77, 0), (283, 70, 1)]
+STONES = [["..aaab..", ".aabbbbc", "aabbbbcc", "abbbbccs", ".bbcccs.", "..ccss.."], [".aab...", "aabbbc.", "abbbccs", ".bccss.", "..cs..."],
+          ["...aab...", ".aaabbbc.", "aabbbbbcc", "abbbbbccs", "bbbbcccss", ".cccccss."]]
 SK = {'a': '#fbb954', 'b': '#cd683d', 'c': '#9e4539', 's': '#6e2727'}
-def scree(c):
-    for x, y, k in SCREE:
+def scree(c, stones=None):
+    for x, y, k in (stones or SCREE):
         for j, r in enumerate(STONES[k]):
             for i, ch in enumerate(r):
                 if ch != '.': c.putpixel((x + i, y + j), hx(SK[ch]) + (255,))
-        c.putpixel((x + len(STONES[k][0]), y + len(STONES[k]) - 1), hx('#45293f') + (255,))   # its shadow, lower right
+        for i, ch in enumerate(STONES[k][-1]):                    # its outline under, and a shadow to the lower right
+            if ch != '.': c.putpixel((x + i, y + len(STONES[k])), hx('#2e222f') + (255,))
+        c.putpixel((x + len(STONES[k][0]), y + len(STONES[k]) - 1), hx('#45293f') + (255,))
 def decal(c, name, m, i, x, y):
     d = recolour(Image.open(T + name + '.png').convert('RGBA'), m).crop((i * 16, 0, i * 16 + 16, 16)); c.alpha_composite(d, (x, y))
 
@@ -192,10 +199,12 @@ def build():
     for i, (x, y) in enumerate([(20, 112), (84, 114), (150, 113), (212, 82), (250, 80)]): decal(c, 'decal_rubble', RUBBLE, i % 4, x, y)
     for i, (x, y) in enumerate([(120, 180), (190, 150), (60, 150), (270, 190), (300, 120)]): decal(c, 'decal_pebbles', RUBBLE, i % 4, x, y)
     scree(c)
-    things = [(canyon_tree(), 22, 214), (twisted_tree(), 226, 204), (hoodoo(), 294, 150), (boulder_big(), 118, 150),
+    scree_after = [(270, 157, 0), (300, 156, 2), (311, 155, 1)]
+    things = [(canyon_tree(), 22, 214), (twisted_tree(), 226, 204), (cliff.spire(cliff.TALL, 32), 282, 157), (cliff.spire(cliff.SHORT, 24), 262, 161), (boulder_big(), 118, 150),
               (boulder(), 206, 126), (prop('prop_bush_dry', STRAW), 168, 172), (prop('prop_bush_dry', STRAW), 60, 44),
               (prop('prop_bush_dry', STRAW).transpose(Image.FLIP_LEFT_RIGHT), 282, 200)]
     for im, x, bottom in sorted(things, key=lambda t: t[2]): c.alpha_composite(im, (x, bottom - im.height))
+    scree(c, scree_after)      # rubble at the spires' feet, in front of them
     return c
 if __name__ == '__main__':
     c = build(); c.save(sys.argv[1]); c.resize((c.width * 3, c.height * 3), 0).save(sys.argv[1].replace('.png', '_x3.png'))
