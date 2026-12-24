@@ -29,6 +29,7 @@ export const AREA_SWITCHES = {
   v2: "battle_moves_v2", breakProps: "breakable_props", target: "adventure_target", finds: "adv_finds", focus: "pve_focus",
   cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors",
   keep: "adv_progress", moments: "adv_starts",
+  big: "adv_big_areas", secrets2: "adv_secrets_new", shops: "adv_shops", minis: "adv_minibosses",
 };
 /** The published branch: what the players' app is built from. */
 export const PUBLISHED = "origin/main";

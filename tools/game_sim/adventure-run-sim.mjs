@@ -35,6 +35,11 @@
 //                    attack lands and some come too late (jumper.mjs). The default player does none of this.)
 //        [--side-pools] (the jump's and the hills' items in the ordinary item pools, none beside a satchel: the way
 //                    they were first tried) [--side 0.15] (the chance of one beside a satchel: advitems.js SIDE)
+//        [--big]     (prototype adv_big_areas: a bigger first area. The player doesn't know where the Waystone is: once it
+//                    is time, it walks from spot to spot until the stone is in the picture, going by what a player sees:
+//                    the road stones, the Muffle's word, the hum, the light. "seconds to find the Waystone")
+//        [--secrets2] (prototype adv_secrets_new, placed; the player walks past them, as it does past every secret)
+//        [--shops]   (prototype adv_shops: after a guardian the player goes back to the stall and buys what it can pay for)
 //        [--unstick] (a player who, no nearer the Waystone after 4 s of heading for it, jumps: toward it first, then
 //                    each way round in turn. The default player never jumps to get anywhere, so one that a jump has carried
 //                    to a spot no walk leaves, an islet or a fenced corner, stands there until the area's time is
@@ -55,6 +60,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { JUMP as JUMP_RULE } from "../../web/js/game/advjump.js";
 import { jumper } from "./jumper.mjs";
+import { seeker } from "./seeker.mjs";
 import { startRules, rulesLine, oldRulesNote, answerCard } from "./real-rules.mjs";
 
 const args = process.argv.slice(2);
@@ -86,6 +92,8 @@ for (const kv of String(flag("--tune", "")).split(",").filter(Boolean)) { // (th
   row[k] = Number(val);
 }
 const FLOORS = bool("--floors"); // (prototype "adv_floors": Echo mines has a second floor; the player takes the stairs for what lies on the other floor)
+const BIG = bool("--big"), SECRETS2 = bool("--secrets2"), SHOPS = bool("--shops"); // (prototypes "adv_big_areas", "adv_secrets_new", "adv_shops")
+IT.forceProto("adv_shops", SHOPS);
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
@@ -122,20 +130,21 @@ function answerSeal(a, clock, events) {
 }
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), ...RULES });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), ...RULES, ...(SHOPS ? { roads: () => [{ area: "ember" }] } : {}) }); // (--shops: roads rise as in the game, so the area stays open after the guardian)
   const r = rng(seed * 7 + 1);
   const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5), { mash: MASH, clumsy: CLUMSY });
   const cl = CLUMSY ? rng(seed * 13 + 3) : null; // (--clumsy: its own dice, so the default player's are untouched)
   const v = VITALS ? vitalsOf(stats, run.area) : null, lows = new Set();
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null;
   const steps = Math.round(MAX_AREA_S / DT);
+  const hunt = a.world ? seeker(a, rng(seed * 17 + 9)) : null; // (--big)
   for (let i = 0; i < steps && !a.over; i++) {
     t += DT;
     const m = me(a);
@@ -160,9 +169,19 @@ function playArea(team, run, clock, stats) {
         const open = (x) => CH.choosing(x) || (!x.open && wanted(x.kind) && CH.seen(x) && a.run.letters >= CH.priceOf(x, fog, mult).letters);
         const chest = things.filter(open).sort((p, q) => dist(p, m) - dist(q, m))[0];
         const away = a.floors ? allThings.filter((x) => !here(x) && open(x))[0] : null; // (a chest it can pay for on the other floor)
-        if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || (a.floors && myFloor !== 0 ? AB.stairsFrom(a, m) : null);
+        if (t >= explore && hunt && !a.world.seen) goal = hunt.next(m);
+        else if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || (a.floors && myFloor !== 0 ? AB.stairsFrom(a, m) : null);
         else if (!chest && away) goal = AB.stairsFrom(a, m);
         else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || picking(AB.nearThing(a)) : true)) goal = chest;
+      }
+      if (SHOPS && !a.shop && a.phase === "cleared" && !a.over) { AB.quit(a); break; }
+      if (SHOPS && a.shop && a.phase === "cleared" && !a.endAt) { // (back to the stall, then on by the nearest door)
+        const buy = (near && near.kind === "stall" ? near.wares : []).find((w) => !w.sold && w.letters <= a.run.letters && (w.id !== "soup" || a.inst.mine.some((x) => x.hp < x.max * 0.7)));
+        if (buy && !a.seal && AB.openWare(a, near.thing, buy.id).ok) { const ev = []; answerSeal(a, clock, ev); for (const e of ev) { note(e, stats); if (e.kind === "shop-sold") { stats.bought = (stats.bought || 0) + 1; stats.soldIds = [...(stats.soldIds || []), e.ware]; } } }
+        const atStall = near && near.kind === "stall";
+        if (atStall && !buy) a.leftShop = true;
+        goal = a.leftShop || !a.shop.up || t > MAX_AREA_S - 60 ? null : a.shop;
+        if (a.leftShop || !goal) AB.quit(a); // (a door is taken: the area ends won)
       }
       // the nearest foe, but not one hovering where the creature can't stand (a flier over a wall: nothing reaches it) while
       // another can be fought
@@ -190,7 +209,8 @@ function playArea(team, run, clock, stats) {
     // Heading for the Waystone, the player walks there: the computer's own play for the player's creature (auto, livebattle
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
     // for the guardian.
-    const toStone = (a.phase === "explore" && t >= explore) || astray > 0; // (and on a wrong turn the feet are the player's own)
+    if (hunt && t < explore && a.world.seen && !stats.metEarly) stats.metEarly = 1;
+    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
@@ -209,6 +229,7 @@ function playArea(team, run, clock, stats) {
     if (!was && !m.fainted && !a.jump && wedged(a, m)) stats.wedged = (stats.wedged || 0) + 1;
   }
   if (v) { v.s += a.inst.time; v.n++; }
+  if (hunt) { (stats.found = stats.found || []).push(hunt.s()); (stats.helps = stats.helps || []).push(a.world.stage); }
   A.areaDone(run, AB.result(a)); // (items, letters, relic, cards, foes, the clock; health: each gets back a quarter)
   return { won: !!a.won, timedOut: !a.over, a };
 }
@@ -283,6 +304,9 @@ console.log(JSON.stringify({
   "letters from capsules a run": avg((r) => r.capLetters).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
   ...(REAL ? { "minutes with the cards' reading time": avg((r) => r.minutes + (r.readS || 0) / 60).toFixed(1) } : {}), // (the card fights: the area stands still while a card is read)
+  ...(BIG ? (() => { const f = runs.flatMap((x) => x.found || []).sort((p, q) => p - q), h = runs.flatMap((x) => x.helps || []); return f.length ? { "seconds to find the Waystone (middle, 3 in 4, 9 in 10, longest)": [0.5, 0.75, 0.9, 1].map((q) => Math.round(f[Math.min(f.length - 1, Math.floor(f.length * q))])).join(" / "),
+    "no help / louder hum / light / map": [0, 1, 2, 3].map((k) => h.filter((x) => x === k).length).join(" / "), "seen before it was looked for": runs.filter((x) => x.metEarly).length } : {}; })() : {}),
+  ...(SHOPS ? { "bought at the stall a run": avg((r) => r.bought || 0).toFixed(2), "sold": ["soup", "cup", "shown"].map((id) => `${id} ${runs.flatMap((x) => x.soldIds || []).filter((x) => x === id).length}`).join(", ") } : {}),
   ...(FLOORS ? { "changes of floor a run": avg((r) => r.floorChanges || 0).toFixed(1) } : {}),
   ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
     "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),

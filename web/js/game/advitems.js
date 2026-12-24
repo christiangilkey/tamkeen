@@ -151,6 +151,10 @@ export const ITEMS = [
   it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; a foe standing in it misses its next attack", "+1 s a copy",
     "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
 
+  // (prototype adv_shops: `shop`, sold at the shuttered stall and found nowhere else, advshop.js. It finds, it never fights.)
+  it("jamshids_cup", "uncommon", "Jamshid's cup", "add", 1, "Things you can use give themselves away from twice as far, and secrets nearby show on the small map", "",
+    "The old king of the Persian tales looked into his cup and saw the whole world. This one manages about a mile.", { proto: "adv_shops", shop: true, icon: "glass_lantern" }),
+
   // Legendary (8)
   // (prototype adv_high_ground: the two that come with the hills. Found beside a satchel's own item, as the jump's.)
   it("ivy_mitts", "uncommon", "Ivy mitts", "add", 1, "Jump at a cliff and scramble up it: one level higher", "",
@@ -287,6 +291,8 @@ export function addItem(items, id) {
   items[take] = copiesOf(items, take) + 1;
   return take;
 }
+/** Jamshid's cup held: things show their tells from twice as far (advworldtells.js; prototype adv_shops). */
+export const farSight = (items) => has(items, "jamshids_cup");
 /** Every copy in `items`, counted. */
 export const itemCount = (items) => Object.values(items || {}).reduce((s, n) => s + (Math.floor(Number(n)) || 0), 0);
 
@@ -305,7 +311,7 @@ export const CHESTS = {
  * button 0.5); `skip` ids are left out when it can. With every weight 1 it picks as it always has (the same item for the
  * same draw). */
 export function rollItem(rand = Math.random, tier = "common", skip = []) {
-  const own = itemsOfTier(tier).filter((i) => !i.side); // (a `side` item is found beside a chest's own, never as it: rollSide)
+  const own = itemsOfTier(tier).filter((i) => !i.side && !i.shop); // (a `side` item is found beside a chest's own, never as it: rollSide)
   let pool = own.filter((i) => !skip.includes(i.id));
   if (!pool.length) pool = own;
   const w = (i) => (i.weight == null ? 1 : i.weight);
