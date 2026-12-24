@@ -30,7 +30,7 @@ export const AREA_SWITCHES = {
   cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors",
   keep: "adv_progress", moments: "adv_starts",
   big: "adv_big_areas", secrets2: "adv_secrets_new", shops: "adv_shops",
-  finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups",
+  finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups", cardMoments: "adv_card_moments",
   foesNew: "adv_foes_new", bossesNew: "adv_bosses_new", minibosses: "adv_minibosses", keys: "adv_minibosses", crew: "adv_crew", looks: "adv_looks",
 };
 /** The published branch: what the players' app is built from. */

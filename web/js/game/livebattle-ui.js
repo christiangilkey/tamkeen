@@ -2228,14 +2228,16 @@ export function runLiveBattle(setup, vocab) {
       const cooling = s.why === "cooldown" || s.left > 0;
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
       const fin = s.finish && v.adv && v.adv.finish ? v.adv.finish : null; // (Adventure, prototype adv_finishers: the foe aimed at is worn down, every attack is the finishing move)
+      const strong = !fin && v.adv && v.adv.chosen && v.adv.chosen.charges > 0 && moveById(m.id).kind === "attack" ? v.adv.chosen.mult : 0; // (Adventure, prototype adv_card_moments: a rest's strong attacks waiting)
       const vs = v.raid && v.raid.elements && m.element ? raidMatchup(m.element, v.raid.element) : 1; // (raid_elements: this move against this boss)
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}`;
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}${strong ? `|x${strong}` : ""}`;
       if (key === m.last) continue;
       m.last = key;
       if (ADV) {
         m.btn.classList.toggle("finish", !!fin);
         const pill = m.btn.querySelector(".lb-pill"), own = pill.dataset.own || (pill.dataset.own = pill.textContent);
-        const says = fin ? t("Finish") : own;
+        m.btn.classList.toggle("strong", !!strong);
+        const says = fin ? t("Finish") : strong ? t("Strong") : own;
         if (pill.textContent !== says) pill.textContent = says;
         const ups = (s.ups || []).join(); // (prototype adv_move_ups: the items that sit on this attack, small, in its corner)
         if ((m.ups || "") !== ups) {
@@ -2256,7 +2258,7 @@ export function runLiveBattle(setup, vocab) {
       const mv = moveById(m.id);
       if (fin) cd.textContent = fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card");
       else if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
-      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(Math.round((s.power ?? mv.power) * (strong || 1))); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
@@ -2608,6 +2610,10 @@ export function runLiveBattle(setup, vocab) {
           sfx(ev.chain === "splash" ? "tick" : "lucky");
           break;
         }
+        case "card-moment": // (Adventure's card moments, prototype adv_card_moments; advcardmoments.js)
+          if (ev.what === "rest") { play("heal", null, x, y); float(t("Strong attacks: {0}", ev.charges), x, y - 56, "strong"); sfx("lucky"); }
+          else ring(COATS[ev.coat].element, x, y, ev.r, 0.45);
+          break;
         case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
         case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
@@ -2937,7 +2943,9 @@ export function runLiveBattle(setup, vocab) {
     if (!m.btn.classList.contains("holding")) {
       m.btn.classList.add("holding");
       const s = v.moves.find((x) => x.id === pressing.id);
-      numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy : "");
+      const paid = v.adv && v.adv.chosen && !(s && s.finish) ? v.adv.chosen.held : 0; // (Adventure, prototype adv_card_moments: a held attack asks a card and hits this many times as hard)
+      if (paid) m.btn.querySelector(".lb-pill").textContent = t("1 card");
+      numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy * (paid || 1) : "");
       m.last = "holding";
     }
   }

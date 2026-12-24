@@ -50,6 +50,7 @@ import * as LK from "./advlocks.js";
 import * as CB from "./advcombat.js";
 import * as CO from "./advcombo.js";
 import * as MU from "./advmoveup.js";
+import * as CM from "./advcardmoments.js";
 import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
@@ -144,7 +145,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
-  finish = false, combos = false, moveUps = false,
+  finish = false, combos = false, moveUps = false, cardMoments = false,
   foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
@@ -193,7 +194,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.moveUps = !!moveUps; // (prototype adv_move_ups: items that sit on one attack; advmoveup.js)
   a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
-  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy);
+  a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: cards the player chooses, only with the finishing moves; advcardmoments.js)
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && CM.MOM.on.held);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
@@ -1927,9 +1929,12 @@ export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
+  if (a.inst.quiz.moment) return momentAnswer(a, ans); // (prototype adv_card_moments)
+  const held = a.chosen && CM.MOM.on.held && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
   const ev = LB.cardAnswer(a.inst, ans);
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
+  if (held) { CM.power(a, held); return ev; } // (a held attack the player paid for: no foe answers it)
   const f = a.foes.find((x) => x.id === a.engaged && !x.leave && x.hp > 0);
   if (f && !a.over) {
     if (COUNTER.mode === "sure") {
@@ -1963,8 +1968,30 @@ function showMove(a, move, version) {
   a.inst.ctl.me.aim = aim;
   return ev;
 }
+/** (prototype adv_card_moments) The card moment on offer, and the player taking it. */
+export const cardMoment = (a) => CM.offer(a);
+export function takeMoment(a) { const ev = []; CM.take(a, ev); return ev; }
+function momentAnswer(a, { remembered = false, ms = Infinity } = {}) {
+  const m = me(a);
+  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", x: m.x, y: m.y }];
+  a.inst.answers.cards++;
+  const ev = [{ kind: "card-answer", side: "me", remembered: !!remembered, x: m.x, y: m.y, moment: a.inst.quiz.moment }];
+  CM.answered(a, { hurt: (f, dmg, evs) => hurtFoe(a, f, dmg, evs), blow: (f, k) => CO.blow(a, f, k) }, a.fired); // (told with the next step, which the arena draws)
+  ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
+  return ev;
+}
 /** The open card put away unanswered (the dock closed): no move, nothing else happens. */
-export const cardCancel = (a) => LB.cardCancel(a.inst);
+export function cardCancel(a) {
+  const qz = a.inst.quiz;
+  if (a.chosen && qz && qz.card && qz.finish == null) {
+    if (!qz.moment && CM.MOM.on.held && qz.version && moveById(qz.move).kind === "attack") { // (it goes off as an ordinary held attack)
+      const ev = LB.cardCancel(a.inst);
+      a.fired.push(...LB.useNow(a.inst, "me", qz.move, 1, qz.version)); // (told with the next step, which the arena draws)
+      return ev;
+    }
+  }
+  return LB.cardCancel(a.inst);
+}
 
 // ---------- satchels, the Waystone, and the real cards ----------
 /** The satchel or Waystone the player's creature stands at, with what it costs now: {thing, letters, cards, can, why}. */
@@ -2242,7 +2269,8 @@ export function step(a, dt) {
       if (foe.worn) { if (a.finishing && a.finishing.foe === foe.id) a.finishing.hitAt = inst.time; continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
       const m1 = me(a);
       const r = IT.onHit(a.ist, a.run.items, { dmg: e.dmg, heavy: !!e.heavy, atk: m1 ? m1.atk : 10, time: inst.time, rand: a.rand });
-      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1);
+      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1) * (a.chosen ? CM.hitMult(a, e, foe) : 1);
+      if (a.chosen) CM.fought(a);
       extra += dmg - e.dmg;
       events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y });
       events.push(...doFx(a, r.fx, foe));
@@ -2291,6 +2319,7 @@ export function step(a, dt) {
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   if (a.combos) CO.tick(a, h, events); // (prototype adv_combos)
+  if (a.chosen) CM.tick(a, h); // (prototype adv_card_moments)
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
@@ -2455,6 +2484,7 @@ export function view(a) {
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
+  if (a.chosen) v.adv.chosen = CM.view(a); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = a.finishing ? null : CB.target(a);

@@ -58,6 +58,8 @@
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
+//        [--moments rest+held+chain] [--take 0.5] [--mom rest.heal=0.05]  (prototype adv_card_moments: the cards the player chooses, and
+//                    how often this player says yes: 1 always, 0 never. A rest is several cards: it is asked again before each)
 //        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
 //                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the
 //                    same, unless given); the area stands still for both. The first thing to look at after any change
@@ -71,6 +73,7 @@ import * as IT from "../../web/js/game/advitems.js";
 import * as CH from "../../web/js/game/advchests.js";
 import * as A from "../../web/js/game/adventure.js";
 import { FIN } from "../../web/js/game/advcombat.js";
+import { MOM } from "../../web/js/game/advcardmoments.js";
 import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -95,6 +98,13 @@ const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
 const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be found)
+const MOMENTS = flag("--moments", null), TAKE = Math.max(0, Math.min(1, Number(flag("--take", "1")))); // (prototype "adv_card_moments")
+if (MOMENTS != null) for (const k of Object.keys(MOM.on)) MOM.on[k] = MOMENTS.split("+").includes(k);
+for (const kv of String(flag("--mom", "")).split(",").filter(Boolean)) { // (this run only)
+  const [key, val] = kv.split("="), [what, k] = key.split(".");
+  if (!MOM[what] || !(k in MOM[what]) || !Number.isFinite(Number(val))) throw new Error(`--mom: no such number: ${kv}`);
+  MOM[what][k] = Number(val);
+}
 const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
 const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
@@ -169,7 +179,7 @@ function answerSeal(a, clock, events) {
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
 const NEW_FOES = bool("--foes2"), NEW_BOSSES = bool("--bosses2"), MINIS = bool("--minis"), KEYS = bool("--keys"); // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses)
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, cardMoments: MOMENTS != null, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** --keys: where to go for the area's mini boss, then for the place its key opens; null when there is neither (or two
@@ -193,6 +203,8 @@ function playArea(team, run, clock, stats) {
   const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5), { mash: MASH, clumsy: CLUMSY });
   const cl = CLUMSY ? rng(seed * 13 + 3) : null; // (--clumsy: its own dice, so the default player's are untouched)
   const v = VITALS ? vitalsOf(stats, run.area) : null, lows = new Set();
+  const dice = rng(seed * 19 + 21); // (--take: its own, so nothing else about a run changes)
+  let offered = false, askedAt = -99, yes = false;
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null;
   const steps = Math.round(MAX_AREA_S / DT);
   const hunt = a.world ? seeker(a, rng(seed * 17 + 9)) : null; // (--big)
@@ -273,9 +285,19 @@ function playArea(team, run, clock, stats) {
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const qz = STUDY && a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null, boss = a.phase === "guardian";
+    if (a.chosen && !a.inst.quiz) { // (--moments: asked once an offer; one that went and came back is a new one after 10 s)
+      const o = AB.cardMoment(a);
+      if (o && !offered && t - askedAt > 10) { yes = dice() < TAKE; askedAt = t; }
+      offered = !!o;
+      if (o && yes && !(toStone && o.kind === "chain")) { AB.takeMoment(a); offered = false; askedAt = -99; }
+    }
+    if (a.chosen && a.inst.quiz && a.inst.quiz.card && ((a.inst.quiz.moment === "rest" && a.chosen.got > 0) || (a.inst.quiz.moment == null && a.inst.quiz.finish == null && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack")) && dice() >= TAKE) for (const e of AB.cardCancel(a)) note(e, stats);
+    const qm = a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null;
     const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
     if (read) { stats.readS = (stats.readS || 0) + read; stats.fightCards = (stats.fightCards || 0) + 1; }
-    if (read && qz) { const k = boss ? "boss" : qz.finish != null ? "finish" : moveById(qz.move).kind === "attack" ? "attack" : "support"; stats.by[k] = (stats.by[k] || 0) + 1; }
+    if (read && qm && a.chosen) { const k = qm.moment || (qm.finish == null && qm.version && moveById(qm.move).kind === "attack" ? "held" : null); if (k) stats.moments[k] = (stats.moments[k] || 0) + 1; }
+    if (read && qm && qm.moment) stats.by.moment = (stats.by.moment || 0) + 1;
+    else if (read && qz) { const k = boss ? "boss" : qz.finish != null ? "finish" : moveById(qz.move).kind === "attack" ? "attack" : "support"; stats.by[k] = (stats.by[k] || 0) + 1; }
     else if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
@@ -339,7 +361,7 @@ function playRun(k) {
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   if (CREW_GIVE.length) run.crew = CREW_GIVE.slice();
   const clock = { ms: 1e12 };
-  const stats = { by: {}, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
+  const stats = { by: {}, moments: {}, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? (DEEP && n === TIERS - 1 ? DEEP : pick(n + 1)) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
@@ -406,6 +428,7 @@ if (STUDY) {
     "fight cards: an attack / a finish / a guardian / a guard, heal or power-up": [one("attack"), one("finish"), one("boss"), one("support")].join(" / "),
     "minutes a run with the reading": mins.toFixed(1), "cards a minute": ((fight + chest) / mins).toFixed(2), "fight cards a minute of fighting (chests' reading left out)": (fight / (played + (fight * THINK) / 60)).toFixed(2),
     "foes beaten a run": avg((r) => r.downs || 0).toFixed(0), "played minutes": played.toFixed(1), ...(FINISH ? { "worn down": avg((r) => r.worn || 0).toFixed(0), "got its breath back": avg((r) => r.breath || 0).toFixed(1) } : {}),
+    ...(MOMENTS != null ? { "card moments a run": Object.fromEntries(["rest", "held", "chain"].filter((k) => MOM.on[k]).map((k) => [k, +avg((r) => r.moments[k] || 0).toFixed(0)])) } : {}),
     ...(COMBOS ? { "chain effects a run": Object.fromEntries(["splash", "blaze", "shock", "steam"].map((k) => [k, avg((r) => r.chains[k] || 0).toFixed(1)])) } : {}) }));
 }
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));

@@ -86,12 +86,12 @@ export function wornTick(a, f, row, events) {
 }
 
 /** livebattle.js asks this as a move is pressed: "finish" (a card, whatever the move's cooldown), "free", or "card". */
-export function costOf(a, moveKind, heavy) {
+export function costOf(a, moveKind, heavy, heldCard = false) {
   if (!a.finish) return "card";
   if (moveKind !== "attack") return "card";
   if (a.finishing) return "wait";
   if (target(a)) return "finish";
-  return heavy && FIN.heavyCard ? "card" : "free";
+  return heavy && (FIN.heavyCard || heldCard) ? "card" : "free";
 }
 /** The finishing move's card opens (`version` "heavy" when the button was held: the same finish, the move's heavy look). */
 export function open(a, move, version, events) {

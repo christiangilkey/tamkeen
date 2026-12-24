@@ -67,7 +67,7 @@ export const newCombos = (hurt) => ({ patches: [], mists: [], found: {}, hurt, d
 const open = (a, f) => !!f && !f.leave && !f.hidden && !f.worn && a.inst.time >= (f.coatRest || 0);
 export const coatNow = (a, f) => (f && f.coat && a.inst.time < f.coat.until ? f.coat.id : null);
 /** An ordinary attack of the creature out, against this foe, in health (advfoes.js ROLE_HIT's sum: a plain line move). */
-function blow(a, f, k) {
+export function blow(a, f, k) {
   const m = a.inst.mine[a.inst.me];
   return Math.max(1, (39 * 0.36 * k * (m ? m.atk : 20)) / Math.max(1, f.def));
 }

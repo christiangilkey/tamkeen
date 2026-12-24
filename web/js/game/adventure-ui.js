@@ -76,6 +76,7 @@ const STYLE = `
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act.cant { background: #625565; color: #c7dcd0; }
+.adv-act.rest { background: var(--gold); color: var(--gold-ink); } /* (prototype adv_card_moments) */
 /* (prototype adv_jump) with the jump button up, the use button ends before it: centred in the room to its left (8 px
    from the edge, 8 px from the jump button), on one line, its words made smaller until they fit, never cut off; on
    two lines only when even small words don't fit */
@@ -133,7 +134,7 @@ const STYLE = `
 .live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
 /* prototype adv_finishers: the foe aimed at is worn down, so every attack button is the finishing move and says its cards */
 .live-wrap.adv-cards .lb-move.finish::before { filter: brightness(1.2) saturate(1.15); }
-.live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
+.live-wrap.adv-cards .lb-move.strong .lb-pill, .live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
 @media (min-width: 900px) {
   .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
@@ -332,7 +333,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
-        finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"),
+        finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
@@ -472,7 +473,11 @@ function makeHud(a, pictures = () => null) {
   wrap.classList.toggle("adv-cards", CARDS);
   // While a fight's card is open the battle's own keys (window) don't hear the keyboard: the card's keys and typing
   // reach the card first, then stop here (the hint key would look for a question that isn't there; WASD would be eaten).
-  const keepKeys = (e) => { if (wrap.classList.contains("adv-fight")) e.stopPropagation(); };
+  const keepKeys = (e) => {
+    if (!wrap.classList.contains("adv-fight")) return;
+    if (e.key === "Escape" && !e.defaultPrevented && !leave.hidden) leave.click();
+    e.stopPropagation();
+  };
   if (CARDS) document.addEventListener("keydown", keepKeys);
   const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
@@ -514,6 +519,11 @@ function makeHud(a, pictures = () => null) {
   // door's are up and not all answered: the cards close, the ones answered are kept as that prototype keeps them, the
   // shield is down at once and the foes act again (advbattle.js stepAway). Not in a fight's card. Escape on a keyboard,
   // the B button on a controller.
+  // (prototype adv_card_moments) under a card the player chose, a rest's or a held attack's: the way out of it, always there.
+  // What was answered counts, and a held attack still goes off (advcardmoments.js).
+  const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
+  leave.onclick = () => { const d = dock; leave.hidden = true; if (d) d.close(); };
+  if (a.chosen) arena.append(leave);
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
   away.textContent = t("Step away");
   let sealDock = false, padAwayDown = false;
@@ -612,6 +622,12 @@ function makeHud(a, pictures = () => null) {
   }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
+    const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
+    leave.hidden = !qz || !(qz.moment || (qz.version && qz.finish == null));
+    if (!leave.hidden) {
+      leave.textContent = qz.moment ? t("Stop resting") : t("Skip the card");
+      leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
+    }
     if (JUMPS) fitUse(); // (before the buttons are placed: two lines make the use button taller)
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
     const top = Math.max(0, bottom - (CARDS ? 0 : line.offsetHeight) - 6);
@@ -623,6 +639,7 @@ function makeHud(a, pictures = () => null) {
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
+  let rest = null; // (prototype adv_card_moments: the rest on offer, advcardmoments.js)
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
    * pick, it stays on the attack used last. Two found at once are asked one after the other. */
@@ -668,6 +685,7 @@ function makeHud(a, pictures = () => null) {
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
   async function use(ware = null) {
+    if (!near && rest && !dock && !opening && !a.over) { events(AB.takeMoment(a)); return; } // (its card opens as a fight's does: fightCard)
     if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
@@ -729,6 +747,9 @@ function makeHud(a, pictures = () => null) {
       if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
     };
+    const q = a.inst.quiz; // (prototype adv_card_moments: what this card is worth, said over the arena as it opens)
+    if (q && q.moment === "rest") speak(t("Each card heals your team and makes one attack twice as strong. Stop when you like."), 4200);
+    else if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
     let d = null;
     try {
       const { dockReview } = await import("./reviewplay.js");
@@ -827,7 +848,7 @@ function makeHud(a, pictures = () => null) {
     const wait = Math.ceil(adv.relicWait || 0);
     const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
     const hunt = !!(adv.world && !adv.world.shown);
-    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}${adv.chosen && adv.chosen.offer ? `|${adv.chosen.offer.kind}` : ""}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
@@ -859,7 +880,10 @@ function makeHud(a, pictures = () => null) {
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
     }
     near = adv.near;
-    btn.hidden = !near || !!dock;
+    rest = !near && adv.chosen && adv.chosen.offer && adv.chosen.offer.kind === "rest" ? adv.chosen.offer : null; // (prototype adv_card_moments: a calm moment after a fight)
+    btn.hidden = (!near && !rest) || !!dock;
+    btn.classList.toggle("rest", !!rest);
+    if (rest) { btn.classList.remove("cant"); btn.textContent = t("Rest · up to {0} cards", rest.left); }
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near, adv.letters);
@@ -870,6 +894,6 @@ function makeHud(a, pictures = () => null) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

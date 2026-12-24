@@ -22,7 +22,7 @@ import { rng } from "../../web/js/game/genome.js";
 import { AREA_SWITCHES, realRules } from "../../tools/game_sim/real-rules.mjs";
 
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
-const NEW = ["finish", "combos", "moveUps", "foesNew", "bossesNew", "minibosses", "keys", "crew", "big", "secrets2", "shops"];
+const NEW = ["finish", "combos", "moveUps", "cardMoments", "foesNew", "bossesNew", "minibosses", "keys", "crew", "big", "secrets2", "shops"];
 const ALL = Object.fromEntries(NEW.map((k) => [k, true]));
 const area = (id, seed, opts = {}, run = null) => { const rand = rng(seed); return AB.newArea({ area: id, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: false, run, ...realRules({ ...ALL, ...opts }) }); };
 const me = (a) => a.inst.mine[a.inst.me];
@@ -58,6 +58,7 @@ function beatMini(a, id) {
 test("the pieces are all off for players, and chain effects never go live without the finishing moves", () => {
   for (const id of new Set(NEW.map((k) => AREA_SWITCHES[k]))) assert.equal(PROTOTYPES[id].released, false, id);
   assert.ok(!PROTOTYPES.adv_combos.released || PROTOTYPES.adv_finishers.released); // (without them a Blaze could beat a foe nobody answered a card for)
+  assert.ok(!PROTOTYPES.adv_card_moments.released || PROTOTYPES.adv_finishers.released); // (they bring back the cards the free attacks take away)
   assert.equal(AREA_SWITCHES.keys, AREA_SWITCHES.minibosses);
 });
 
