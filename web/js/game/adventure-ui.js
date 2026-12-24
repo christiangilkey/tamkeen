@@ -310,7 +310,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   let a = null;
   let hud = null, recorded = false;
   // (the first area of a player's first run is always by day)
-  const look = feature("adv_light") ? LT.lookOf(area, seed, (run && run.loop) || 0, { first: !(cleanBook(getGame().adventure).runs > 0) && !((run && run.cleared) > 0) }) : null;
+  const look = feature("adv_light") ? LT.lookOf(area, seed, (run && run.loop) || 0, { first: !(cleanBook(getGame().adventure).runs > 0) && !((run && run.cleared) > 0), mixed: feature("adv_looks") }) : null;
   let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
@@ -333,7 +333,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;

@@ -26,11 +26,11 @@ const AMBIENT = { cave: [92, 104, 150], purple: [104, 88, 140], other: [96, 84, 
 const seedHash = (n, k) => { const x = Math.sin((Number(n) || 0) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 
 /** The look an area wears this visit: { id, light, weather }. `first`: the first area of a player's first run, always
- * by day (its weather kept). */
-export function lookOf(area, seed = 0, loop = 0, { first = false } = {}) {
+ * by day (its weather kept). `mixed`: prototype adv_looks, as the map was dressed (advareas.js pickVariant). */
+export function lookOf(area, seed = 0, loop = 0, { first = false, mixed = false } = {}) {
   const row = AREAS[area];
   if (!row) return null;
-  const v = pickVariant(area, seed, loop) || {};
+  const v = pickVariant(area, seed, loop, mixed) || {};
   const light = v.light || row.light || "day", weather = v.weather || row.weather || "none";
   return { id: v.id || null, light: first && !INDOOR[light] ? "day" : light, weather };
 }
