@@ -212,7 +212,7 @@ test("the snowball fight: on and off, both sides throw, some hit and some are du
 });
 
 const { blockedCells } = await import("../../web/js/game/room.js");
-const { XMAS_TREE, treeFrame, treeUp } = await import("../../web/js/game/theme-ui.js");
+const { HATTED, XMAS_TREE, treeFrame, treeUp, villagerHat } = await import("../../web/js/game/theme-ui.js");
 const { FOLK } = await import("../../web/js/game/muffles.js");
 const { STATIONS } = await import("../../web/js/game/yard.js");
 
@@ -253,4 +253,19 @@ test("nobody stands in the Christmas tree or hidden behind it, and every place i
   assert.ok(tree.size > 4 && before.size > 500);
   for (const k of before) assert.ok(after.has(k) || tree.has(k), `${k} is cut off by the tree`);
   for (const s of STATIONS) assert.ok(!tree.has(key(s)), `the way to ${s.id}`);
+});
+
+test("Santa hats on some of the village's Muffles, up to 6 January, frame for frame over their own", () => {
+  const img = (f) => f, xmas = theme.themeOn(day(2026, 12, 25)), late = theme.themeOn(day(2027, 1, 7));
+  const wide = (f) => { const b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const village = FOLK.filter((f) => !f.scene).map((f) => f.id);
+  assert.ok(HATTED.size >= 4 && HATTED.size < village.length / 2, "some, not all");
+  for (const id of HATTED) {
+    assert.ok(village.includes(id), id);
+    assert.equal(villagerHat(id, xmas, img), "festival/muffle_santa_hat.png");
+    assert.equal(villagerHat(id, late, img), null, "off after 6 January");
+    assert.equal(villagerHat(id, null, img), null);
+    assert.deepEqual(wide(`muffle/${id}.png`), wide("festival/muffle_santa_hat.png"), `${id}: a hat for every frame`);
+  }
+  for (const id of ["baker", "grocer", "child1", "child2", "basket"]) assert.equal(villagerHat(id, xmas, img), null, id);
 });

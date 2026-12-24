@@ -87,7 +87,7 @@ import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLe
 import { appAway, drew } from "./away.js";
 import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
-import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp } from "./theme-ui.js";
+import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp, villagerHat } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
@@ -999,7 +999,7 @@ export function habitat() {
       if (!img) continue;
       const pose = poseOf(f, now, f.mv);
       const frame = img.width >= 80 ? pose.frame : 0;
-      const sit = f.act === "eat";
+      const sit = f.act === "eat", hat = villagerHat(f.id, themeNow(), yimg); // (a Santa hat on some, at Christmas)
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
@@ -1008,6 +1008,7 @@ export function habitat() {
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
         const bob = f.act || f.mv ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
         ctx.drawImage(img, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
+        if (hat) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
       const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)

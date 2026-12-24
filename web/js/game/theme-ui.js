@@ -133,6 +133,14 @@ export function treeScene(out, { ctx, img, now }) {
 /** Its lights for the night (habitat.js nightLights): the star, and the bulbs' glow over the snow round it. */
 export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 12, 0.45], [XMAS_TREE.x, XMAS_TREE.y - 36, 32, 0.36, XMAS_TREE.y]];
 
+/** The villagers in a Santa hat on the Christmas days (festival/muffle_santa_hat.png: a hat for each of the 17 frames of a
+ * villager's strip, muffles.js POSE, laid over that frame). Some, not all: the bare-hooded, full-size ones. Never over a
+ * hat, a hair ribbon or the baker's cap, nor on the children, whose heads are smaller. */
+export const HATTED = new Set(["tailor", "barkeep", "villager1", "diner2", "cook"]);
+const VILLAGER_HAT = "festival/muffle_santa_hat.png";
+/** The picture of the hats if the villager `id` wears one these days, or null (`theme`: theme.js themeNow). */
+export const villagerHat = (id, theme, img) => (theme && theme.christmas && HATTED.has(id) && PIECES.has(VILLAGER_HAT) ? img(VILLAGER_HAT) : null);
+
 /** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
  * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;
  * `view`: the scene's left and right edge (nothing is drawn while the fight is out of sight). */

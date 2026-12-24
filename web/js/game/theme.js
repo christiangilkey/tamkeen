@@ -45,6 +45,7 @@ export function setDecorations(on) {
 export const PIECES = new Set([
   "festival/xmas_tree.png",
   "festival/snowball.png",
+  "festival/muffle_santa_hat.png",
   "festival/santa_hat_icon_64.png", "festival/santa_hat_icon_128.png", "festival/santa_hat_icon_256.png",
 ]);
 
