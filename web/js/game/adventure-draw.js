@@ -21,6 +21,7 @@ import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
+import { crewDrawer } from "./advcrew-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -60,6 +61,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const FRAME = 120; // ms: the fx strips' pace
   let hazards = null; // (the areas team's: each area's hazard, its warnings first. Made at its first use, so its pictures
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
+  const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
+  const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
@@ -177,6 +180,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (adv.high) hills(adv);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
     for (const p of adv.trails || []) {
@@ -340,6 +344,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
       if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
     }
+    if (crew) crew.fx(adv, now, calm);
     const f = adv.falls;
     if (!f) return;
     const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");
@@ -362,6 +367,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
+    if (crew) crew.things(adv, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -631,6 +637,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
+    if (crew && crew.draw(t, now, v)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);

@@ -41,6 +41,7 @@ import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
 import * as FL from "./advfloors.js";
 import * as A from "./adventure.js";
+import * as CW from "./advcrew.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -126,7 +127,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, crew = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -178,6 +179,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
   placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
+  a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
+  if (a.crewOn) CW.begin(a, seed, crewApi(a));
   if (a.floors) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
@@ -658,6 +661,7 @@ function openSecret(a, t, events) {
 /** Beating a secret's last guard opens it. */
 function guardDown(a, f, events) {
   const t = a.things.find((x) => x.id === f.guard);
+  if (CW.guardsGone(a, t, f, events)) return; // (prototype adv_crew: a caged Muffle's)
   if (!t || t.open || a.foes.some((o) => o.guard === t.id && o !== f && !o.leave)) return;
   openSecret(a, t, events);
 }
@@ -1594,6 +1598,16 @@ function areaApi(a) {
   };
   return a.areaApi;
 }
+/** What advcrew.js needs of the engine (prototype adv_crew). A Muffle's blow goes through hurtFoe like any other. */
+function crewApi(a) {
+  return (a.crewApi ||= {
+    area: areaApi(a), me: () => me(a), shielded: () => shielded(a), focused: () => focused(a),
+    hurt: (f, dmg, events, extra) => hurtFoe(a, f, dmg, events, extra),
+    stand: (x, y) => feetOk(a, x, y), level: (p, q) => levelWith(a, p, q), rooted: (f) => !!(statsOf(f) || {}).rooted,
+    blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i < n; i++) if (a.ground.blocksShot(a.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return true; return false; },
+    letters: (n) => A.lettersFor(n, fog(a)),
+  });
+}
 const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 
 // ---------- the player's controls ----------
@@ -1799,6 +1813,7 @@ export function nearThing(a) {
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
     && !(t.kind === "waystone" && t.awake)
+    && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
   const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
@@ -1819,6 +1834,7 @@ export function nearThing(a) {
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CW.isCrew(best)) return CW.offer(best);
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
@@ -1853,6 +1869,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
+  if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
     t.open = true;
@@ -2067,6 +2084,7 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  if (a.crewOn) CW.tick(a, h, events, crewApi(a)); // (prototype adv_crew)
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
@@ -2236,6 +2254,7 @@ export function view(a) {
     v.adv.lights = a.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, r: l.r, k: clamp((l.until - a.inst.time) / 0.6, 0, 1) * clamp((a.inst.time - l.at) / 0.2, 0, 1) })); // (the wick's lights: fading in, fading out)
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
+  if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;
   return v;
@@ -2249,5 +2268,6 @@ export function result(a) {
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
+           ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), // (prototype adv_crew)
            hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }

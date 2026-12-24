@@ -25,6 +25,7 @@ import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
 import * as CHUI from "./advchests-ui.js";
+import * as CWUI from "./advcrew-ui.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { openBag } from "./advbag-ui.js";
@@ -304,7 +305,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
-        keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+        crew: feature("adv_crew"), keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
@@ -685,6 +686,7 @@ function makeHud(a, pictures = () => null) {
         case "secret-wrong": if (SECRET_LINES[e.what] && SECRET_LINES[e.what].wrong) speak(t(SECRET_LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
+        case "crew-near": case "crew-ready": case "crew-joined": case "crew-home": speak(...CWUI.eventLine(e)); sfx(e.kind === "crew-joined" ? "lucky" : "surprise"); break; // (prototype adv_crew)
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
         case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id, true)); sfx("lucky"); break; }
