@@ -1,8 +1,8 @@
 // The Stone witness's parts as STAND-IN pictures (prototype "adv_bosses_new"), painted by code in advboss-paint.js's
-// red rock until the art chat's own drawings are in (adventure-big-art-brief.md, "Foes and bosses", part by part). The
+// red rock turned to the temple's pale stone, until the art chat's own drawings are in (adventure-big-art-brief.md, "Foes and bosses", part by part). The
 // carving is our own: rows of notches, the canyon's tally of bargains, and a listening face: great
 // ears, and no mouth (it hears; it was never made to speak). No screen code.
-import { stone, block, carve, put, box, picture, outline, ROCK, LINE, FOG } from "./advboss-paint.js";
+import { stone, block, carve, put, box, picture, outline, temple, ROCK, LINE, FOG } from "./advboss-paint.js";
 
 /** The turning pieces, each pointing right from its joint. */
 export const SPECS = {
@@ -60,7 +60,7 @@ export function disc(turn = 0) {
     put(p, i + R + 1, j + R + 1, ROCK[Math.max(0, Math.min(5, k + (i + j < -7 ? 1 : i + j > 8 ? -1 : 0)))]);
   }
   outline(p);
-  return p;
+  return temple(p);
 }
 
 const MADE = new Map();
@@ -73,6 +73,7 @@ export function partPicture(it, o = {}) {
     if (it.part === "limb_foot") p = foot(it.ang, it.state);
     else if (S) p = stone(S, it.ang, it.state === "gone" ? "whole" : it.state, { flip: it.flip, tone: it.back ? -1 : 0 });
     else p = block(blocks[it.part], it.state, o);
+    temple(p);
     MADE.set(key, p);
   }
   return p;

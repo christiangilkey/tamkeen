@@ -9,6 +9,8 @@
 
 /** Red canyon rock on Resurrect 64, darkest first; the outline; the fog's violet in the seams and eyes. */
 export const ROCK = ["#6e2727", "#7a3045", "#9e4539", "#cd683d", "#e6904e", "#fbb954"];
+/** The temple's paler, yellower stone, step for step (adventure-canyon-art-brief.md): it stands out from the red ground. */
+export const TEMPLE = ["#45293f", "#966c6c", "#ab947a", "#fdcbb0", "#fdcbb0", "#ffffff"];
 export const LINE = "#2e222f";
 export const FOG = ["#6b3e75", "#905ea9", "#a884f3", "#eaaded"];
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
@@ -18,6 +20,12 @@ const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 127
 
 export function picture(w, h, px = 0, py = 0) { return { w, h, px, py, data: new Uint8ClampedArray(w * h * 4) }; }
 export const put = (p, x, y, hex, a = 255) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= p.w || y >= p.h) return; const i = (y * p.w + x) * 4, c = col(hex); p.data[i] = c[0]; p.data[i + 1] = c[1]; p.data[i + 2] = c[2]; p.data[i + 3] = a; };
+/** A finished picture's red rock turned to temple stone (in place). */
+export function temple(p) {
+  const to = new Map(ROCK.map((h, i) => [col(h).join(), col(TEMPLE[i])])), d = p.data;
+  for (let i = 0; i < d.length; i += 4) { const c = d[i + 3] && to.get(`${d[i]},${d[i + 1]},${d[i + 2]}`); if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } }
+  return p;
+}
 const solid = (p, x, y) => x >= 0 && y >= 0 && x < p.w && y < p.h && p.data[(y * p.w + x) * 4 + 3] > 0;
 
 /** Paint a mask with rock: lit on its upper-left rim, dark on its lower-right, flecked, then one outline outside. */

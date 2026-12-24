@@ -136,3 +136,16 @@ test("every part has a stand-in at every pose", () => {
     for (let i = 0; i < 40; i++) { stepRig(rig, { x: i * 0.5, y: 0, pose, t: i / 40, at: 0.6, dir: -1 }, DT); for (const it of solveRig(rig)) { const p = alicantoPicture(it, { turn: i % 3 - 1, glow: i % 4 }); assert.ok(p.w > 0 && p.data.length === p.w * p.h * 4, `${pose} ${it.part}`); } }
   }
 });
+
+test("the battle screen draws it: a rig of its own, its eyes when dark, its gold and its sign", async () => {
+  const D = await import("../../web/js/game/advboss-draw.js"), { readFileSync } = await import("node:fs");
+  const calls = [], ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => calls.push([k, a])), set: (o, k, v) => { o[k] = v; return true; } });
+  const RIG = D.rigDrawer({ ctx, want: () => null });
+  for (const m of new Set([...readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8").matchAll(/\bRIG\.(\w+)/g)].map((x) => x[1]))) assert.equal(typeof RIG[m], "function", `adventure-draw.js calls RIG.${m}`);
+  const { f } = bird();
+  assert.ok(RIG.has({ show: { rig: "alicanto" } }), "a body, not the plain stand-in ball");
+  for (const kind of ["gold_lump", "gold_fleck"]) assert.ok(RIG.thing({ kind }), kind);
+  assert.equal(RIG.eyesOnly({ id: 1 }), false); // (every other hidden foe: its mound, as ever)
+  assert.equal(RIG.eyesOnly({ id: f.id, show: { rig: "alicanto", eyes: { x: 5, y: 5 } } }), true);
+  assert.ok(calls.some(([k]) => k === "fillRect"));
+});
