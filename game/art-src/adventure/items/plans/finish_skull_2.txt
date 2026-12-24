@@ -1,0 +1,18 @@
+# finish_skull frame 2 (the pulse): every bone tone one step lighter, and a red glint in each eye
+O=#2e222f w=#ffffff z=#c7dcd0 p=#9babb2 S=#3e3546 r=#e83b3b
+00 ....OOOOOOOO....
+01 ..OOwwwwwwwwOO..
+02 .OwwwwwwwwwwwzO.
+03 .OwwwwwwwwwwwzO.
+04 .OwOOOwwwwOOOzO.
+05 .OwOrOwwwwOrOzO.
+06 .OwOOOwwwwOOOzO.
+07 .OOwwwwOOwwwwOO.
+08 OwOOwwwwwwwwOOwO
+09 OwwOOwOwwOwOOwwO
+10 .OwwOOOOOOOOwwO.
+11 ......OwwO......
+12 .....OwOOwO.....
+13 ....OwO..OwO....
+14 ...OwO....OwO...
+15 ..OwwO....OwwO..

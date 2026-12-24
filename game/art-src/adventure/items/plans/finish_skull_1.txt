@@ -1,0 +1,18 @@
+# finish_skull frame 1 (hand-typed): a bold round skull, crossed bones behind it, the ends showing
+O=#2e222f w=#ffffff z=#c7dcd0 p=#9babb2 S=#3e3546
+00 ....OOOOOOOO....
+01 ..OOwwwwwwzzOO..
+02 .OwwwwwwwwwwzpO.
+03 .OwwwwwwwwwwzpO.
+04 .OwOOOwwwwOOOpO.
+05 .OwOSOwwwwOSOpO.
+06 .OwOOOwwwwOOOpO.
+07 .OOwwwwOOwwwzOO.
+08 OzOOwwwwwwwzOOzO
+09 OzzOOwOwwOwOOzzO
+10 .OzzOOOOOOOOzzO.
+11 ......OzzO......
+12 .....OzOOzO.....
+13 ....OzO..OzO....
+14 ...OzO....OzO...
+15 ..OzzO....OzzO..
