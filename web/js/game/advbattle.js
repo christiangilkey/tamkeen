@@ -662,7 +662,7 @@ function openSecret(a, t, events) {
   for (const s of a.things) if (s.in === t.id) s.hidden = false;
   const K = kindOf(t);
   if (K && K.open) K.open(secretCtx(a, rowOf(a, t), t));
-  events.push({ kind: "secret", what: t.kind, thing: t.id, x: t.x, y: t.y });
+  events.push({ kind: "secret", what: LK.openLine(t) || t.kind, thing: t.id, x: t.x, y: t.y });
 }
 /** Beating a secret's last guard opens it. */
 function guardDown(a, f, events) {
@@ -1830,7 +1830,7 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
-  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
+  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
@@ -1891,6 +1891,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     events.push(...SHOP.sold(a, t, s.ware, {
       heal: (k) => { for (const m of a.inst.mine) m.hp = m.fainted ? m.hp : Math.min(m.max, m.hp + m.max * k); },
       item: (id) => { const ev = []; addItem(a, id, ev); return ev; },
+      take: (id) => { const n = (a.run.items[id] || 0) - 1; if (n > 0) a.run.items[id] = n; else delete a.run.items[id]; }, // (given in a swap; the item that comes puts the numbers on)
     }));
     return events;
   }

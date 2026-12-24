@@ -596,8 +596,9 @@ function makeHud(a, pictures = () => null) {
     if (near.kind === "stall" && !ware) { WUI.shopSheet(near, a.run.letters, (id) => use(id)); return; } // (prototype adv_shops: what is on the counter)
     const opened = ware ? AB.openWare(a, near.thing, ware) : AB.openSeal(a, near.thing);
     if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
+    if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
-    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(opened.cards ? { ...near, cards: opened.cards } : near), 2600);
+    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
       const ev = AB.sealAnswer(a, ans);

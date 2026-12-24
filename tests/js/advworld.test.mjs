@@ -341,6 +341,81 @@ test("a key goes on with the run and through a save, by what the run already kee
   for (const [k, l] of Object.entries(LK.LOCKS)) { assert.ok(AR.AREAS[l.area] && LK.LOCK_KINDS[l.kind] && LK.LOCK_LINES[l.kind], k); }
 });
 
+/** The lock of `key` in its own area, the player standing at it; `opts` for newArea. */
+const lockAt = (key, seed, opts = {}) => {
+  const l = LK.LOCKS[key], a = calm(area(l.area, seed, { minis: true, ...opts })), t = a.things.find((x) => x.kind === l.kind);
+  return { a, t, l };
+};
+const stepUp = ({ a, t, l }) => { a.run.beaten[l.boss] = 1; put(a, { x: t.x, y: t.y + 14 }); return run(a, 0.3); };
+test("all seven locked places: placed near the way in on every map, one an area, shut without the key, each with its own inside", () => {
+  assert.equal(Object.keys(LK.LOCKS).length, 7);
+  assert.equal(new Set(Object.values(LK.LOCKS).map((l) => l.area)).size, 7); assert.equal(new Set(Object.values(LK.LOCKS).map((l) => l.kind)).size, 7);
+  for (const key of Object.keys(LK.LOCKS)) {
+    let near = 0;
+    for (const seed of SEEDS) {
+      const { a, t, l } = lockAt(key, seed);
+      assert.ok(t, `${key} ${seed}: not placed`);
+      if (D(t, a.inst.starts.me) <= 480) near++;
+      put(a, { x: t.x, y: t.y + 14 });
+      const ev = run(a, 0.6);
+      assert.ok(!t.open && !ev.some((e) => e.kind === "secret"), `${key}: shut without its key`);
+      assert.equal(ev.filter((e) => e.kind === "secret-near" && e.what === l.kind).length, 1);
+    }
+    assert.ok(near >= SEEDS.length - 1, `${key}: seen early (${near} of ${SEEDS.length})`);
+  }
+});
+test("the bell: a relic, for a card", () => {
+  const L = lockAt("ledge_bell", 8), ev = stepUp(L), c = L.a.things.find((x) => x.in === L.t.id);
+  assert.ok(ev.some((e) => e.kind === "secret" && e.what === "bell_post") && !c.hidden);
+  assert.deepEqual(CH.priceOf(c, 3), { letters: 0, cards: 1 }); assert.ok(IT.relicById(c.holds[0]));
+});
+test("the hat: they swap an Uncommon of yours for a Legendary, once; with nothing to give they wait", () => {
+  const unc = IT.itemsOfTier("uncommon").slice(0, 2).map((i) => i.id), empty = lockAt("odd_hat", 8);
+  stepUp(empty); assert.ok(!empty.t.open);
+  const L = lockAt("odd_hat", 8, { run: { items: { [unc[0]]: 2, [unc[1]]: 1 }, letters: 0 } }), { a, t } = L;
+  stepUp(L); assert.ok(t.open);
+  const mat = a.things.find((x) => x.mat); assert.equal(mat.wares.length, 2);
+  put(a, { x: mat.x, y: mat.y + 8 }); AB.step(a, 1 / 30);
+  const near = AB.nearThing(a); assert.equal(near.kind, "stall"); assert.equal(near.mat, true);
+  const w = near.wares[0]; assert.ok(unc.includes(w.takes) && IT.itemById(w.item).tier === "legendary" && w.letters === 0 && w.cards === LK.INSIDE.swapCards);
+  const had = a.run.items[w.takes]; assert.ok(AB.openWare(a, mat.id, w.id).ok);
+  assert.equal(a.run.items[w.takes], had, "nothing goes before the last card");
+  for (let k = 0; k < w.cards; k++) card(a);
+  assert.equal(a.run.items[w.takes] || 0, had - 1); assert.equal(a.run.items[w.item], 1);
+  assert.ok(!mat.wares.some((x) => !x.sold), "one swap, then they are gone");
+});
+test("the horn: everyone is healed, and whoever fainted stands up", () => {
+  const L = lockAt("broken_horn", 8), { a } = L;
+  a.inst.mine.forEach((m, k) => { m.hp = m.max * 0.2; if (k === 2) Object.assign(m, { fainted: true, hp: 0 }); });
+  stepUp(L);
+  assert.deepEqual(a.inst.mine.map((m) => [m.fainted, Math.round((m.hp / m.max) * 100)]), [[false, 100], [false, 100], [false, 50]]);
+});
+test("the drum: foes come down in the ring; the last one beaten, two big chests at a card each", () => {
+  for (const seed of SEEDS) {
+    const L = lockAt("hide_drum", seed), { a, t } = L; stepUp(L);
+    const ring = a.things.find((x) => x.id === t.ring), chests = a.things.filter((x) => x.in === ring.id), foes = a.foes.filter((f) => f.guard === ring.id);
+    assert.equal(chests.length, 2);
+    assert.ok(foes.length >= 1 && !ring.open && chests.every((c) => c.hidden), `${seed}: ${foes.length} foes`);
+    const out = []; for (const f of foes) { f.hp = 1; AB.hurtFoe(a, f, 999, out); }
+    run(a, 0.2);
+    assert.ok(ring.open && chests.every((c) => !c.hidden && CH.priceOf(c, 4).cards === 1 && CH.priceOf(c, 4).letters === 0), `${seed}`);
+  }
+});
+test("the plug: heaps of letters, a card each", () => {
+  const L = lockAt("reed_plug", 8), { a } = L; assert.ok(!a.things.some((x) => x.heap)); stepUp(L);
+  const heaps = a.things.filter((x) => x.heap); assert.equal(heaps.length, LK.INSIDE.heaps);
+  assert.ok(heaps.every((h) => CH.givesLetters(h) && CH.priceOf(h, 1).cards === 1));
+});
+test("the two-ended key: a road to a hidden place after the Waystone, or a store room where none is open yet", () => {
+  const roads = (open) => ({ portal = null } = {}) => [{ area: "fort" }, ...(portal && open.includes(portal) ? [{ area: portal, portal: true }] : [])];
+  const L = lockAt("double_key", 8, { roads: roads(["steps"]) }); const ev = stepUp(L);
+  assert.equal(L.a.run.portal, "steps"); assert.equal(AB.result(L.a).portal, "steps"); assert.ok(ev.some((e) => e.what === "two_lock_door"));
+  const S = lockAt("double_key", 8, { roads: roads([]) }), ev2 = stepUp(S);
+  assert.equal(S.a.run.portal, null); assert.ok(ev2.some((e) => e.what === "two_lock_store"));
+  assert.ok(S.a.things.some((x) => x.kind === "big" && x.free && D(x, S.t) < 30));
+  for (const k of ["two_lock_store", "drum_ring", ...Object.values(LK.LOCKS).map((l) => l.kind)]) assert.ok(LK.LOCK_LINES[k].open, k);
+});
+
 // ---------- the tells and the words ----------
 test("the tells: nothing from afar, quiet, short, never two things in step, and one still mark with reduced motion", () => {
   const share = (o) => { let n = 0; for (let ms = 0; ms < 60000; ms += 20) if (TL.tellAt(ms, o) >= 0) n++; return n / 3000; };

@@ -211,7 +211,71 @@ export const DRAW2 = {
       else { g.fillStyle = C.wood; g.fillRect(lx - 1, ly - 18, 3, 18); if (burning) { g.fillStyle = C.blue; g.fillRect(lx - 4, ly - 30, 8, 12); } }
     }
   } },
+  bell_post: { layer: "things", draw(g, t, now) { // a post and its empty hook; the bell hung, the snow is off a little door in the bank beside it
+    const x = Math.round(t.x) - 10, y = Math.round(t.y), dx = x + 32;
+    shadow(g, x, y, 6); shadow(g, dx, y + 2, 17, 4);
+    g.fillStyle = C.ink; g.fillRect(x - 2, y - 38, 5, 38); g.fillRect(x - 2, y - 38, 15, 4); g.fillStyle = C.wood; g.fillRect(x - 1, y - 37, 3, 36); g.fillRect(x + 2, y - 37, 10, 2);
+    g.fillStyle = C.stone; g.fillRect(x + 10, y - 34, 1, 3); if (!t.open) g.fillRect(x + 9, y - 31, 3, 1);
+    if (t.open) { const s = still() ? 0 : Math.round(Math.sin(now / 220)); g.fillStyle = C.ink; g.fillRect(x + 6 + s, y - 31, 9, 9); g.fillStyle = C.gold; g.fillRect(x + 7 + s, y - 30, 7, 6); g.fillRect(x + 6 + s, y - 25, 9, 2); g.fillStyle = C.white; g.fillRect(x + 8 + s, y - 29, 1, 3); }
+    g.fillStyle = C.stoneLo; g.beginPath(); g.ellipse(dx, y, 17, 25, 0, Math.PI, 0); g.fill(); // (the bank)
+    if (t.open) { g.fillStyle = C.ink; g.fillRect(dx - 8, y - 17, 16, 17); g.fillRect(dx - 6, y - 19, 12, 2); g.fillStyle = C.glow; g.globalAlpha = 0.5; g.fillRect(dx - 5, y - 13, 10, 13); g.globalAlpha = 1; }
+    g.fillStyle = C.white; g.beginPath(); g.ellipse(dx, y - (t.open ? 15 : 7), t.open ? 13 : 17, t.open ? 10 : 18, 0, Math.PI, 0); g.fill();
+    if (t.open) { g.fillStyle = C.white; g.fillRect(dx - 17, y - 3, 8, 3); g.fillRect(dx + 9, y - 3, 8, 3); }
+    else { g.fillStyle = C.stone; for (const [a, b] of [[-9, -5], [-4, -10], [2, -14], [7, -19]]) { g.fillRect(dx + a, y + b, 1, 2); g.fillRect(dx + a + 2, y + b, 1, 2); } } // (hoof marks, going up one way)
+  } },
+  bowl_mat: { layer: "under", draw(g, t, now, want) { // bowls in a ring and nobody there; with the hat, who is sitting round them
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.fillStyle = C.soilDark; g.fillRect(x - 19, y - 9, 38, 20); g.fillStyle = "#ab947a"; g.fillRect(x - 18, y - 8, 36, 18);
+    g.fillStyle = C.soil; for (let k = 0; k < 6; k++) g.fillRect(x - 15 + k * 6, y - 8, 1, 18);
+    for (const [a, b] of [[-11, -3], [0, -6], [11, -3], [7, 5], [-7, 5]]) {
+      g.fillStyle = C.ink; g.fillRect(x + a - 3, y + b - 1, 7, 4); g.fillStyle = C.white; g.fillRect(x + a - 2, y + b - 1, 5, 1); g.fillStyle = C.stone; g.fillRect(x + a - 2, y + b + 1, 5, 1);
+      if (!still()) { g.fillStyle = C.white; g.globalAlpha = 0.35; const r = ((now / 900 + a * 0.13) % 1); g.fillRect(x + a + Math.round(Math.sin(r * 6)), y + b - 3 - Math.round(r * 7), 1, 2); g.globalAlpha = 1; }
+    }
+    if (!t.open) return;
+    muffle(g, want, "tailor", 0, x - 26, y + 4); muffle(g, want, "shorefisher", 0, x + 26, y + 4, true);
+    for (const s of [-26, 26]) { g.fillStyle = C.ink; g.fillRect(x + s - 8, y - 27, 16, 3); g.fillRect(x + s - 5, y - 34, 10, 7); g.fillStyle = C.violet; g.fillRect(x + s - 4, y - 28, 8, 1); }
+  } },
+  foul_spring: { layer: "under", draw(g, t, now) { // a stone basin: dark water and a curved hole in its rim; the horn in it, clear water that glitters
+    const x = Math.round(t.x), y = Math.round(t.y);
+    const oval = (rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+    oval(25, 14, C.ink); oval(24, 13, C.stone); oval(20, 10, C.stoneDark); oval(19, 9, t.open ? "#0b8a8f" : "#313638");
+    if (t.open) { oval(16, 7, C.teal); g.fillStyle = C.white; for (let k = 0; k < 4; k++) { if (!still() && Math.floor(now / 300 + k) % 3 === 0) continue; g.fillRect(x - 10 + k * 6, y - 2 + (k % 2) * 4, 3, 1); } }
+    else { g.fillStyle = "#4c3e24"; g.fillRect(x - 9, y - 2, 8, 1); g.fillRect(x + 2, y + 3, 7, 1); }
+    g.fillStyle = C.ink; g.beginPath(); g.arc(x + 17, y - 9, 4, 0, Math.PI * 2); g.fill();
+    if (t.open) { g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.arc(x + 8, y - 11, 11, -1.7, 0.2); g.stroke(); g.strokeStyle = C.chalk; g.lineWidth = 3; g.beginPath(); g.arc(x + 8, y - 11, 11, -1.7, 0.2); g.stroke(); }
+  } },
+  drum_frame: { layer: "things", draw(g, t, now) { // scorched stones in a ring and a great drum on its stand: its front empty, then covered
+    const x = Math.round(t.x), y = Math.round(t.y);
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2, sx = x + Math.round(Math.cos(a) * 46), sy = y + 20 + Math.round(Math.sin(a) * 24); g.fillStyle = C.ink; g.fillRect(sx - 4, sy - 5, 9, 7); g.fillStyle = C.stoneDark; g.fillRect(sx - 3, sy - 4, 7, 4); g.fillStyle = C.stoneLo; g.fillRect(sx - 3, sy - 4, 4, 1); }
+    shadow(g, x, y, 18, 4);
+    g.fillStyle = C.ink; g.fillRect(x - 17, y - 6, 5, 7); g.fillRect(x + 12, y - 6, 5, 7);
+    const ring = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y - 21, r, 0, Math.PI * 2); g.fill(); };
+    ring(19, C.ink); ring(18, C.wood); ring(15, C.ink);
+    if (t.open) { ring(14, C.chalk); g.fillStyle = C.tan; g.fillRect(x - 5, y - 22, 10, 1); g.fillRect(x - 1, y - 27, 2, 11); }
+    else { ring(14, "#1b1420"); g.fillStyle = C.stoneDark; g.fillRect(x - 14, y - 22, 28, 1); }
+    g.fillStyle = C.gold; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.fillRect(x + Math.round(Math.cos(a) * 16.5) - 1, y - 21 + Math.round(Math.sin(a) * 16.5) - 1, 2, 2); }
+  } },
+  filling_pool: { layer: "under", draw(g, t, now) { // a round pool, water pouring in at its side; stopped, low water and a wet floor
+    const x = Math.round(t.x), y = Math.round(t.y) + 4;
+    const oval = (rx, ry, c, dy = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y + dy, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+    oval(37, 22, C.ink); oval(36, 21, C.stoneDark); oval(33, 18, t.open ? C.soilDark : "#0b5e65");
+    if (t.open) { oval(28, 14, C.soil, 1); oval(9, 4, "#0b8a8f", 2); }
+    else { oval(29, 14, "#0b8a8f"); g.strokeStyle = C.tealPale; g.lineWidth = 1; for (let k = 0; k < 2; k++) { const r = still() ? 0.35 + k * 0.4 : (now / 1400 + k / 2) % 1; g.globalAlpha = 0.6 * (1 - r); g.beginPath(); g.ellipse(x - 14 + r * 14, y - 4 + r * 4, 5 + r * 20, 2 + r * 9, 0, 0, Math.PI * 2); g.stroke(); } g.globalAlpha = 1; }
+    g.fillStyle = C.ink; g.beginPath(); g.arc(x - 25, y - 14, 5, 0, Math.PI * 2); g.fill();
+    if (t.open) { g.fillStyle = C.tan; g.beginPath(); g.arc(x - 25, y - 14, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = C.soil; g.fillRect(x - 28, y - 15, 7, 1); g.fillRect(x - 28, y - 13, 7, 1); }
+    else { g.fillStyle = C.tealPale; g.fillRect(x - 25, y - 13, 3, 8); g.fillStyle = C.white; g.fillRect(x - 24, y - 12, 1, 6); }
+  } },
+  two_lock_door: { layer: "things", draw(g, t, now) { // a low iron door, a keyhole at each end; open, a road's light or a dark store behind it
+    const x = Math.round(t.x), y = Math.round(t.y);
+    shadow(g, x, y, 26, 4);
+    g.fillStyle = C.ink; g.fillRect(x - 26, y - 34, 52, 35); g.fillStyle = C.stoneDark; g.fillRect(x - 25, y - 33, 50, 33); g.fillStyle = C.stoneLo; g.fillRect(x - 25, y - 33, 50, 2);
+    g.fillStyle = C.ink; g.fillRect(x - 21, y - 28, 42, 28);
+    if (t.open) { g.fillStyle = t.road ? C.violet : "#1b1420"; g.globalAlpha = t.road ? 0.8 : 1; g.fillRect(x - 19, y - 26, 38, 26); g.globalAlpha = 1; if (t.road) { g.fillStyle = C.white; g.globalAlpha = 0.5; g.fillRect(x - 7, y - 20, 14, 20); g.globalAlpha = 1; } g.fillStyle = "#4c3e24"; g.fillRect(x - 21, y - 28, 42, 3); return; }
+    g.fillStyle = C.stoneDark; g.fillRect(x - 20, y - 27, 40, 27); g.fillStyle = C.stoneLo; g.fillRect(x - 20, y - 20, 40, 1); g.fillRect(x - 20, y - 8, 40, 1);
+    for (const s of [-13, 13]) { g.fillStyle = C.gold; g.fillRect(x + s - 4, y - 18, 8, 9); g.fillStyle = C.ink; g.fillRect(x + s - 1, y - 16, 2, 2); g.fillRect(x + s - 1, y - 14, 1, 3); }
+  } },
   stall: { layer: "things", draw(g, t, now, want, o = {}) {
+    if (t.mat) return; // (the bowls are drawn already, bowl_mat)
     const x = Math.round(t.x), y = Math.round(t.y), up = t.up, left = t.wares.filter((w) => !w.sold).length;
     if (up) muffle(g, want, "tailor", still() || Math.floor(now / 900) % 4 ? 0 : 1, x, y - 7); // (the shopkeeper, behind the counter: drawn first, the stall over it)
     const img = want("battle/terrain/prop_stall_cloth.png"), sh = up ? 0 : wobbleOf(now, { id: t.id, d: o.d == null ? 1e9 : o.d, still: still() });
@@ -229,7 +293,7 @@ export const DRAW2 = {
 
 // ---------- over the world ----------
 /** What the new things' own tells are: a dig patch and a buried prize puff dust, the statue's eyes come on... */
-const TELL2 = { rock_door: ["dust", 8], lamp_door: ["lamp", 60], dig_sign: ["wobble", 36], gazer: ["eyes", 31], worn_ring: ["eyes", 18], bud: ["leaf", 16], stall: ["lamp", 26] };
+const TELL2 = { rock_door: ["dust", 8], lamp_door: ["lamp", 60], bell_post: ["glint", 40], bowl_mat: ["glint", 12], foul_spring: ["glint", 12], drum_frame: ["glint", 40], filling_pool: ["glint", 22], two_lock_door: ["glint", 26], dig_sign: ["wobble", 36], gazer: ["eyes", 31], worn_ring: ["eyes", 18], bud: ["leaf", 16], stall: ["lamp", 26] };
 export function over(g, adv, me, now) {
   const calm = still(), w = adv.world, k = farSight(adv.items) ? 2 : 1;
   if (w && w.light) { // the guiding light: a small warm flame with a soft round of light, bobbing

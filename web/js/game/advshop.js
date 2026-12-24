@@ -69,7 +69,8 @@ export function sold(a, t, wareId, give) {
   const w = t.wares.find((x) => x.id === wareId);
   if (!w || w.sold) return [];
   w.sold = true;
-  const out = [{ kind: "shop-sold", ware: w.id, item: w.item || null, x: t.x, y: t.y }];
+  const out = [{ kind: "shop-sold", ware: w.id, item: w.item || null, ...(w.takes ? { takes: w.takes } : {}), x: t.x, y: t.y }];
+  if (w.takes) { give.take(w.takes); for (const o of t.wares) o.sold = true; } // (a swap, advlocks.js bowl_mat: one is all they make)
   if (w.heal) give.heal(w.heal);
   if (w.item) out.push(...give.item(w.item));
   return out;

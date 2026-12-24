@@ -32,7 +32,7 @@ export function buttonText(near, have = null) {
     case "altar": return t("Answer at the Fog altar · 1 card"); // (prototype adv_finds: a Fog-touched item)
     case "cracked_jar": return t("Open the cracked jar · 1 card"); // (prototype adv_finds: an Echo)
     case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
-    case "stall": return t("Look at the stall"); // (prototype adv_shops, advworld-ui.js)
+    case "stall": return near.mat ? t("Sit down at the bowls") : t("Look at the stall"); // (prototype adv_shops, advworld-ui.js)
     case "walkon": return t("Walk on to the doors");
     case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
       : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
