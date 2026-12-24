@@ -19,7 +19,7 @@ import { MEANS2, NAMES2 } from "./advfoes2.js";
 
 /** Every number of the fight that may still move (tools/game_sim/adventure-newfoes-sim.mjs measures them). */
 export const WITNESS_TUNE = {
-  hp: 620, atk: 27, def: 18, every: 2.2,
+  hp: 620, atk: 33, def: 18, every: 2.2,
   speed: { 0: 0.36, 1: 0.34, 2: 0 },  // a share of a creature's walk, by how far the fight is on
   breaks: [0.75, 0.5, 0.25],          // a limb goes as its health passes each (the contracts' guardian breaks)
   wakeS: 3.4, downS: 1.8,             // how long it takes to wake; how long it stays down when nothing finishes it
