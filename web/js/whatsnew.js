@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.6",
+  "The voice call screen now shows you how to get a Gemini key.");
 notes("0.99.5",
   "More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.");
 notes("0.99.4",

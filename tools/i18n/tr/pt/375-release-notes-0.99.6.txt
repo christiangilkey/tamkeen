@@ -1,0 +1,2 @@
+# v0.99.6 release notes (What's new).
+91bb9676	A tela de chamada de voz agora mostra como conseguir uma chave do Gemini.

@@ -1,0 +1,2 @@
+# v0.99.6 release notes (What's new).
+91bb9676	La schermata della chiamata vocale ora ti mostra come ottenere una chiave Gemini.

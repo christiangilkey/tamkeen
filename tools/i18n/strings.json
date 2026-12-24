@@ -48255,6 +48255,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "91bb9676",
+  "k": "The voice call screen now shows you how to get a Gemini key.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "ef527933",
   "k": "More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.",
   "f": "web/js/whatsnew.js"
