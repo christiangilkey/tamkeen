@@ -357,7 +357,7 @@ test("Stormwatch's lightning: marks near you, iron rods draw strikes off you; a 
   assert.ok(HZ.chargeRod(h, r.id));
 });
 
-test("Crystal grotto's dark: a circle round you; hit crystals light and some light stays; a Glow bat's lantern stays", () => {
+test("Crystal grotto's dark: a circle round you; hit crystals light and some light stays; a Rat Penat's lantern stays", () => {
   const h = HZ.newHazard("grotto", dressed("grotto", 4), AR.seeded(2));
   const me = { x: 300, y: 300 };
   assert.equal(HZ.lightAt(h, 300, 300, me), 1);

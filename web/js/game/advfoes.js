@@ -24,7 +24,7 @@
 //   blink    {r, every} hit, it blinks `r` px away (no more often than `every` s; the Static sprite)
 //   burrow   {s}        after its signature it hides underground `s` s and comes up elsewhere (the Lampshell)
 //   pack     [lo, hi]   it comes in a group of lo-hi (Grate rats, Index mites)
-//   flit                it flits about at random as it goes (the Glow bat)
+//   flit                it flits about at random as it goes (the Rat Penat, once "Glow bat")
 //   hitrun   {s}        after each bite it runs off for `s` s (Index mites)
 //   last     move        beaten, it does this move once where it fell (the Cave grub's roof fall)
 //   banner   {r, cut}   (the banner itself) foes in its ring take `cut` less damage
@@ -113,7 +113,7 @@ export const FOES = {
   // ---- Crystal grotto ----
   geode_beetle: foe("Geode beetle", "local", "grotto", "stone", 48, { hp: 92, atk: 17, def: 24, spd: 16, speed: 0.6 },
     { reach: 170, moves: ["mandible", "geode_roll"], every: 3.4, letters: 12, look: { fill: R64.blue, hi: R64.pink }, traits: { front: { cut: 0.85, deg: 70, curl: true } }, left: "shell_letters" }),
-  glow_bat: foe("Glow bat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
+  glow_bat: foe("Rat Penat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
     { fly: true, reach: 90, moves: ["bat_bite", "shriek"], every: 2.4, letters: 6, look: { fill: R64.plum, hi: R64.cyan }, traits: { flit: true }, ground: "dark", left: "lantern_hangs" }),
   crystal_lurker: foe("Crystal lurker", "local", "grotto", "stone", 48, { hp: 80, atk: 17, def: 22, spd: 10, speed: 0 },
     { role: "plant", reach: 240, moves: ["crystal_spike", "crystal_shard"], every: 3.4, letters: 10, look: { fill: R64.cyan, hi: R64.pale }, traits: { turret: true, wall: true }, left: "cluster_still" }),
