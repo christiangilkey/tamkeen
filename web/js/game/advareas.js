@@ -64,7 +64,7 @@ export const GROUND = {
   // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). Each walks
   // as the ground it is drawn as until its own tile lands.
   red_earth: { name: "Red earth", like: "dirt", stand: "dirt", area: "wells", story: "thornhog" },
-  slickrock: { name: "Slickrock", like: "cave_floor", stand: "cave_floor", area: "wells" },
+  slickrock: { name: "Slickrock", like: "cave_floor", stand: "dirt", area: "wells" }, // (stands as the red earth round it until drawn: the dark cave floor read as holes in the ground)
   river_bed: { name: "Dry river bed", like: "cobbles", stand: "cobbles", area: "wells", story: "lampshell" }, // (the quick way along the bottom)
   thin_stream: { name: "Thin stream", like: "shallows", stand: "shallows", area: "wells", watery: true },
   red_sand: { name: "Red sand", like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)

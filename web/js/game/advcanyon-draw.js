@@ -14,6 +14,10 @@ const CHUNK = 256, KEEP = 12;
 // Resurrect 64, as the art brief lists them: red rock dark to light, the temple's sandstone, the insides' dark
 const RED = { deep: "#45293f", d2: "#6e2727", d1: "#7a3045", mid: "#9e4539", hi: "#b33831", rim: "#cd683d", glow: "#e6904e", pale: "#fdcbb0", sand: "#fbb954" };
 const STONE = { shade: "#625565", dark: "#3e3546", base: "#ab947a", mid: "#966c6c", hi: "#fdcbb0", gold: "#f9c22b", ink: "#2e222f" };
+// A wash of colour over a ground's stand-in tile, until the canyon's own grounds are drawn: the grey paving reads as
+// sandstone, the caves' dark floor as red rock, the dirt a little redder.
+const WASH = { court_flags: "rgba(240, 190, 120, 0.38)", temple_floor: "rgba(240, 190, 120, 0.34)",
+  red_cave_floor: "rgba(158, 69, 57, 0.42)", red_earth: "rgba(179, 56, 49, 0.16)", slickrock: "rgba(179, 56, 49, 0.16)", river_bed: "rgba(230, 144, 78, 0.2)" };
 const hash = (x, y, k = 0) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 export function canyonDrawer({ ctx }) {
@@ -21,7 +25,7 @@ export function canyonDrawer({ ctx }) {
   const chunks = new Map();
 
   /** One square of rock, drawn once. */
-  function chunkPic(plan, cols, rows, cx, cy) {
+  function chunkPic(plan, cols, rows, cx, cy, tiles = null, known = null) {
     const pic = document.createElement("canvas");
     pic.width = CHUNK; pic.height = CHUNK;
     const c = pic.getContext("2d"), K = plan.kind;
@@ -30,6 +34,8 @@ export function canyonDrawer({ ctx }) {
     for (let ty = y0 - 1; ty < y0 + n; ty++) for (let tx = x0; tx < x0 + n; tx++) {
       const k = kAt(tx, ty), x = (tx - x0) * T, y = (ty - y0) * T, r = hash(tx, ty);
       if (k === KIND.open) {
+        const g0 = tiles && tx >= 0 && ty >= 0 && tx < cols && ty < rows ? tiles[ty * cols + tx] : null;
+        if (g0 && WASH[g0] && !(known && known(g0))) { c.fillStyle = WASH[g0]; c.fillRect(x, y, T, T); } // (not once the ground has its own picture)
         // the shadow a face throws on the ground at its foot
         if (kAt(tx, ty - 1) === KIND.face) { const g = c.createLinearGradient(0, y, 0, y + 9); g.addColorStop(0, "rgba(46, 34, 47, 0.5)"); g.addColorStop(1, "rgba(46, 34, 47, 0)"); c.fillStyle = g; c.fillRect(x, y, T, 9); }
         continue;
@@ -91,7 +97,7 @@ export function canyonDrawer({ ctx }) {
     const key = cx + "," + cy;
     let pic = chunks.get(key);
     if (pic) { chunks.delete(key); chunks.set(key, pic); return pic; } // (used again: the last to go)
-    pic = chunkPic(adv.canyon.plan, adv.canyon.cols, adv.canyon.rows, cx, cy);
+    pic = chunkPic(adv.canyon.plan, adv.canyon.cols, adv.canyon.rows, cx, cy, adv.canyon.tiles, adv.canyon.drawn);
     chunks.set(key, pic);
     if (chunks.size > KEEP) chunks.delete(chunks.keys().next().value);
     return pic;
