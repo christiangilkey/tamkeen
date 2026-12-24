@@ -116,6 +116,7 @@ test("snow on things: every piece listed has its picture, the sprite's size, and
     if (m) {
       assert.ok(roofs.some((r) => theme.roofSnow(r) === f), `${f}: a roof that stands somewhere`);
       assert.deepEqual(size(f), [m[2] * 16 + 6, m[3] * 16 + theme.ROOF_SNOW.top + theme.ROOF_SNOW.under], f);
+      assert.equal(theme.snowOf(f), null, "a roof's snow never asks for snow of its own");
       wanted.push(f);
       continue;
     }
@@ -147,14 +148,16 @@ test("no rule leans on it: only drawing asks which theme is on, and the farm kee
 test("with reduce motion nothing falls; the flakes are few enough for a slow phone", async () => {
   const { SNOW_DEPTHS, snowFlakes } = await import("../../web/js/game/theme-ui.js");
   assert.ok(SNOW_DEPTHS.back.n + SNOW_DEPTHS.front.n <= 200);
-  let drawn = 0;
-  const ctx = { save() {}, restore() {}, fillRect() { drawn++; }, globalAlpha: 1, fillStyle: "" };
+  let drawn = 0, fills = 0;
+  globalThis.Path2D = class { rect() { drawn++; } };
+  const ctx = { save() {}, restore() {}, fill() { fills++; }, globalAlpha: 1, fillStyle: "" };
   globalThis.matchMedia = () => ({ matches: true });
   snowFlakes(ctx, 0, 0, 320, 144, 1000);
   assert.equal(drawn, 0);
   globalThis.matchMedia = () => ({ matches: false });
   snowFlakes(ctx, 0, 0, 320, 144, 1000);
-  assert.ok(drawn > 50 && drawn < 600, String(drawn));
+  assert.ok(drawn > 50 && drawn < 700, String(drawn));
+  assert.ok(fills <= 2, "one fill for each colour, not one for each flake");
   delete globalThis.matchMedia;
 });
 

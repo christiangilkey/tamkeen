@@ -1610,7 +1610,7 @@ export function habitat() {
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
     for (const d of pieces) if (d.y <= feet) drawPiece(d);
-    const snowing = snowOut() ? snowfall() : 0;
+    const snowing = snowOut() ? snowfall() * ({ simple: 0.75, off: 0.5 }[lightLevel(now)] || 1) : 0; // (thinner on a device too slow for the full lighting)
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
     for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)

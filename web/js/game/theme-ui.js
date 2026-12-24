@@ -23,31 +23,55 @@ const DAY_SHADE = "rgba(74, 100, 164, 0.75)"; // (the edge under a flake, lower 
  * its warm light. Nothing falls with "reduce motion". */
 export function snowFlakes(ctx, x, y, w, h, now, { depth = "front", amount = 1, dark = 0, lights = [] } = {}) {
   if (calm()) return;
-  const L = SNOW_DEPTHS[depth], seed = depth === "back" ? 20 : 40, t = now / 1000;
-  const n = Math.round(L.n * amount * (w * h) / (320 * 144)), spanX = w + 16, spanY = h + 8;
-  const base = DAY_FLAKE.map((c, k) => Math.round(c + (NIGHT_FLAKE[k] - c) * dark)), plain = `rgb(${base.join(",")})`;
+  const L = SNOW_DEPTHS[depth], t = now / 1000, all = flakesOf(depth);
+  const n = Math.min(all.length, Math.round(L.n * amount * (w * h) / (320 * 144))), spanX = w + 16, spanY = h + 8;
+  const base = DAY_FLAKE.map((c, k) => Math.round(c + (NIGHT_FLAKE[k] - c) * dark)), warmed = [];
+  const near = lights.filter(([lx, , r]) => lx + r * 1.3 > x && lx - r * 1.3 < x + w); // (only the lamps in view)
+  // Every flake of one colour is one shape, filled once: many small fills, each with its colour, are what a slow phone
+  // feels. The shades first, then the flakes over them, then those a lamp warms, each in its own warmth.
+  const shade = new Path2D(), plain = new Path2D(), shaded = dark < 0.6;
+  for (let i = 0; i < n; i++) {
+    const f = all[i];
+    const fx = f.x * spanX - x * L.par + t * 3 + Math.sin(t * f.rate + i * 1.7) * L.sway;
+    const px = Math.round((x - 8 + ((fx % spanX) + spanX) % spanX) * 3) / 3; // (a third of a pixel at a time: the finest step the scene shows)
+    const py = Math.round((y - 6 + (f.y * spanY + t * f.vy) % spanY) * 3) / 3;
+    let warm = 0;
+    for (const [lx, ly, r, s] of near) {
+      const R = r * 1.3, dx = px - lx, dy = py - ly, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) warm = Math.max(warm, Math.min(1, s * 1.8) * (1 - Math.sqrt(d2) / R));
+    }
+    if (warm > 0.02) { warmed.push(warm, f.kind, px, py); continue; }
+    if (shaded) {
+      if (f.kind === 2) { shade.rect(px, py + 1, 2, 1); shade.rect(px, py + 2, 1, 1); } else if (f.kind) shade.rect(px + 1, py + 1, 2, 2); else shade.rect(px, py + 1, 1, 1);
+    }
+    flake(plain, f.kind, px, py);
+  }
   ctx.save();
   ctx.globalAlpha *= L.a;
-  for (let i = 0; i < n; i++) {
-    const vy = L.vy[0] + hashOf(i, seed + 1) * L.vy[1];
-    const fx = hashOf(i, seed + 2) * spanX - x * L.par + t * 3 + Math.sin(t * (0.5 + hashOf(i, seed + 3) * 0.5) + i * 1.7) * L.sway;
-    const px = Math.round((x - 8 + ((fx % spanX) + spanX) % spanX) * 3) / 3; // (a third of a pixel at a time: the finest step the scene shows)
-    const py = Math.round((y - 6 + (hashOf(i, seed + 4) * spanY + t * vy) % spanY) * 3) / 3;
-    let warm = 0;
-    for (const [lx, ly, r, s] of lights) { const d = Math.hypot(px - lx, py - ly); if (d < r * 1.3) warm = Math.max(warm, Math.min(1, s * 1.8) * (1 - d / (r * 1.3))); }
-    ctx.fillStyle = warm > 0.02 ? `rgb(${base.map((c, k) => Math.round(c + (LAMP_FLAKE[k] - c) * warm)).join(",")})` : plain;
-    const kind = hashOf(i, seed + 5);
-    if (dark < 0.6 && !(warm > 0.02)) {
-      const own = ctx.fillStyle;
-      ctx.fillStyle = DAY_SHADE;
-      if (kind < L.big * 0.35) { ctx.fillRect(px, py + 1, 2, 1); ctx.fillRect(px, py + 2, 1, 1); } else if (kind < L.big) { ctx.fillRect(px + 1, py + 1, 2, 2); } else ctx.fillRect(px, py + 1, 1, 1);
-      ctx.fillStyle = own;
-    }
-    if (kind < L.big * 0.35) { ctx.fillRect(px - 1, py, 3, 1); ctx.fillRect(px, py - 1, 1, 3); } // (a little star of a flake)
-    else if (kind < L.big) ctx.fillRect(px, py, 2, 2);
-    else ctx.fillRect(px, py, 1, 1);
+  if (shaded) { ctx.fillStyle = DAY_SHADE; ctx.fill(shade); }
+  ctx.fillStyle = `rgb(${base.join(",")})`;
+  ctx.fill(plain);
+  for (let i = 0; i < warmed.length; i += 4) {
+    const one = new Path2D();
+    flake(one, warmed[i + 1], warmed[i + 2], warmed[i + 3]);
+    ctx.fillStyle = `rgb(${base.map((c, k) => Math.round(c + (LAMP_FLAKE[k] - c) * warmed[i])).join(",")})`;
+    ctx.fill(one);
   }
   ctx.restore();
+}
+/** A flake's shape into `path`: a little star (2), a square of four (1) or one pixel (0). */
+function flake(path, kind, px, py) {
+  if (kind === 2) { path.rect(px - 1, py, 3, 1); path.rect(px, py - 1, 1, 1); path.rect(px, py + 1, 1, 1); } else if (kind) path.rect(px, py, 2, 2); else path.rect(px, py, 1, 1);
+}
+/** What never changes about each flake of a depth (where it starts, its speed, its sway, its shape), worked out once. */
+const flakes = {};
+function flakesOf(depth) {
+  if (flakes[depth]) return flakes[depth];
+  const L = SNOW_DEPTHS[depth], seed = depth === "back" ? 20 : 40;
+  return (flakes[depth] = Array.from({ length: L.n * 2 }, (_, i) => {
+    const k = hashOf(i, seed + 5);
+    return { x: hashOf(i, seed + 2), y: hashOf(i, seed + 4), vy: L.vy[0] + hashOf(i, seed + 1) * L.vy[1], rate: 0.5 + hashOf(i, seed + 3) * 0.5, kind: k < L.big * 0.35 ? 2 : k < L.big ? 1 : 0 };
+  }));
 }
 
 /** A sprite with its snow laid on it (snowmap.js SNOW_ART), put together once and kept. `get(file)`: a picture by its path,

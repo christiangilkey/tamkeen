@@ -32,9 +32,10 @@ const DRIFT_EVERY = 0.16; // (the share of the open snow's squares with a drift 
 // piece still to be drawn isn't listed, and its sprite shows as it is. tests/js/theme.test.mjs checks the list against the
 // files, both ways. Add a piece: put its file in place and its sprite here.
 export const SNOW_ART = new Set([
+  "battle/terrain/roof_thatch_6x3_snow.png", "battle/terrain/roof_chimney.png", // (the cottage's roof; every chimney)
 ]);
-/** The snow picture of sprite `file` (game-art path), or null when there is none. */
-export const snowOf = (file) => (SNOW_ART.has(file) ? file.replace(/\.png$/, "_snow.png") : null);
+/** The snow picture of sprite `file` (game-art path), or null when there is none (a whole roof's snow has none of its own). */
+export const snowOf = (file) => (SNOW_ART.has(file) && !file.endsWith("_snow.png") ? file.replace(/\.png$/, "_snow.png") : null);
 /** The snow for a whole roof (a map's `roofs` entry), or null: battle/terrain/roof_<style>_<w>x<h>_snow.png, the roof's
  * picture (w * 16 + 6 by h * 16) with ROOF_SNOW.top rows more above it for the snow's height and ROOF_SNOW.under below its
  * eaves for the icicles over the wall. */

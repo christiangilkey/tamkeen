@@ -10,8 +10,8 @@ const glide = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 /** The players (art: muffle/<id>.png) and the middle of the ground each keeps to (its feet, world px); `side` 1 throws to
  * the right, -1 to the left. ROAM: how far from there they shuffle. */
 export const FIGHTERS = [
-  { id: "child1", x: 546, y: 124, side: 1 }, { id: "child2", x: 566, y: 136, side: 1 },
-  { id: "basket", x: 636, y: 130, side: -1 },
+  { id: "child1", x: 574, y: 123, side: 1 }, { id: "child2", x: 590, y: 136, side: 1 },
+  { id: "basket", x: 652, y: 130, side: -1 }, // (clear of the festival's guest at x 548: festival-ui.js GUESTS)
 ];
 const ROAM = { x: 7, y: 4 };
 /** One throw, in ms from its start: the arm goes back, the ball leaves the hand, lands; a duck lasts from `duck` to
