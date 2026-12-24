@@ -16,7 +16,7 @@ test("the switch is hidden, and with it off the screen asks its old rule and dra
   assert.equal(PROTOTYPES.adv_light.released, false);
   const ui = src("game/adventure-ui.js"), lb = src("game/livebattle-ui.js"), air = src("game/advair-draw.js");
   assert.match(ui, /const look = feature\("adv_light"\) \? LT\.lookOf\(/, "no look unless the switch is on");
-  assert.match(ui, /sky: \(\) => \(look && a \? LT\.lookSky\(a\.map, look\) : null\)/);
+  assert.match(ui, /sky: \(\) => \(look && a \? LT\.lookSky\(a\.map, look, \{ inside: [^\n]+ \}\) : null\)/);
   assert.match(lb, /const LOOK = ADV && NET\.look \? NET\.look\(\) : null;/);
   assert.match(lb, /const sky = \(LOOK && NET\.sky && NET\.sky\(\)\) \|\| battleSky\(map, \{ shared: !!NET, hour: hourOf\(\), rain: rainyOn\(\) \}\);/, "off: the battle screen's own sky, as before");
   assert.match(lb, /else if \(LOOK \? UNLIT\[LOOK\.light\] : LIGHT\[map\.light\]\)/);
@@ -64,6 +64,9 @@ test("it rains only where the look says rain or storm", () => {
     assert.equal(sky.rain, wet, `${id}/${v.id}`);
   }
   for (const id of ["wells", "pass", "ember", "fort"]) for (const v of AR.AREAS[id].variants) assert.equal(LT.lookSky(map(id), v).rain, false, `${id}/${v.id}: dry`);
+  // inside Cíbola's temple and caves: no sun (so no sunbeams) and no rain, its lamps lit, whatever the look outside
+  for (const v of AR.AREAS.wells.variants) assert.deepEqual(LT.lookSky(map("wells"), v, { inside: true }), { indoor: true, hour: 22.5, rain: false, ambient: [184, 162, 146] }, v.id);
+  assert.match(src("game/adventure-ui.js"), /LT\.lookSky\(a\.map, look, \{ inside: !!\(a\.map\.canyon && a\.floors && a\.floors\.at > 0\) \}\)/);
 });
 
 test("the look is the one the map was dressed in, for every area and loop; a built area gets its look too", () => {

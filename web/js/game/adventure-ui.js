@@ -328,7 +328,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     view: () => { const v = AB.view(a); if (hud) hud.paint(v); return v; },
     // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
     look: () => look,
-    sky: () => (look && a ? LT.lookSky(a.map, look) : null),
+    sky: () => (look && a ? LT.lookSky(a.map, look, { inside: !!(a.map.canyon && a.floors && a.floors.at > 0) }) : null),
     result: () => AB.result(a),
     players: () => [],
     attach: () => {},
