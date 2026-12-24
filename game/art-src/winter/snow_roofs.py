@@ -196,28 +196,31 @@ SH_EDGE_DARK = [(10, 3), (27, 4), (52, 3), (70, 4), (85, 3)]
 SH_BELOW = [(6, 5), (19, 8), (35, 4), (46, 7), (63, 5), (77, 9), (92, 4)]        # two rows below it
 
 
-def shingle_6x3():
-    W, H = 102, 60
+def shingle(W, t):
+    """A shingle roof's snow (the tavern's 6x3, the barn's 4x3): one blanket over back slope, ridge board and front
+    slope, the board only as soft greys; creases over the shingle courses, glints, icicles. `t` holds the hand-typed
+    tables; the roof's columns run back x0..W-4, cap 1..W-2, front x0-1..W-3."""
+    H = 60
     g = [[None] * W for _ in range(H)]
-    back_top, back_bot = runs(SH_BACK_TOP, 3), runs(SH_BACK_BOT, 3)
-    cap_top, cap_bot, front_bot = runs(SH_CAP_TOP, 1), runs(SH_CAP_BOT, 1), runs(SH_FRONT_BOT, 2)
-    assert sorted(back_top) == sorted(back_bot) == list(range(3, 99)), (len(back_top), len(back_bot))
-    assert sorted(cap_top) == sorted(cap_bot) == list(range(1, 101)), (len(cap_top), len(cap_bot))
-    assert sorted(front_bot) == list(range(2, 100)), len(front_bot)
+    back_top, back_bot = runs(t["back_top"], 3), runs(t["back_bot"], 3)
+    cap_top, cap_bot, front_bot = runs(t["cap_top"], 1), runs(t["cap_bot"], 1), runs(t["front_bot"], 2)
+    assert sorted(back_top) == sorted(back_bot) == list(range(3, W - 3)), (len(back_top), len(back_bot))
+    assert sorted(cap_top) == sorted(cap_bot) == list(range(1, W - 1)), (len(cap_top), len(cap_bot))
+    assert sorted(front_bot) == list(range(2, W - 2)), len(front_bot)
     top, bot = blanket((back_top, back_bot), (cap_top, cap_bot), ({x: SH_FRONT_TOP for x in front_bot}, front_bot))
-    bank(g, top, bot, under=4, right_shade=97)
-    for x, y, n in SH_CREASES:
+    bank(g, top, bot, under=4, right_shade=W - 5)
+    for x, y, n in t["creases"]:
         for k in range(n):
             assert g[y][x + k] == LIT, (x + k, y)
             g[y][x + k] = MID
-    for x, y, c in SH_SPECKS:
+    for x, y, c in t["specks"]:
         assert g[y][x] == LIT, (x, y)
         g[y][x] = c
-    soft(g, cap_top, SH_CREST, MID, dy=-1)
-    soft(g, cap_bot, SH_EDGE, MID, dy=1)
-    soft(g, cap_bot, SH_EDGE_DARK, SHADE, dy=1)
-    soft(g, cap_bot, SH_BELOW, MID, dy=2)
-    for x, n, wide in SH_ICICLES:
+    soft(g, cap_top, t["crest"], MID, dy=-1)
+    soft(g, cap_bot, t["edge"], MID, dy=1)
+    soft(g, cap_bot, t["edge_dark"], SHADE, dy=1)
+    soft(g, cap_bot, t["below"], MID, dy=2)
+    for x, n, wide in t["icicles"]:
         lip = front_bot[x] >= EAVE - 1
         y0 = front_bot[x] + 1 if lip else EAVE
         assert lip or front_bot[x] <= EAVE - 4, x
@@ -230,6 +233,41 @@ def shingle_6x3():
                 g[y0 + k][x + 1] = GLINT if k == 0 else ICE
     outline(g, W, H)
     return g
+
+
+def shingle_6x3():
+    return shingle(102, dict(back_top=SH_BACK_TOP, back_bot=SH_BACK_BOT, cap_top=SH_CAP_TOP, cap_bot=SH_CAP_BOT,
+                             front_bot=SH_FRONT_BOT, icicles=SH_ICICLES, creases=SH_CREASES, specks=SH_SPECKS,
+                             crest=SH_CREST, edge=SH_EDGE, edge_dark=SH_EDGE_DARK, below=SH_BELOW))
+
+
+# ================================================================ roof_shingle_4x3_snow: 70 x 60, the barn on the farm.
+# The tavern's roof made narrow (the same shingle sheet, 4 wide): one blanket, the ridge board as soft greys, three lips
+# over the eave, icicles from the lips and the bare eave. Hand-typed for its own width, not cut from the tavern's.
+BARN = dict(
+    back_top=[(2, 6), (3, 4), (4, 3), (7, 2), (5, 1), (6, 2), (8, 3), (5, 2), (7, 1), (4, 2), (6, 3), (3, 4), (4, 6)],
+    back_bot=[(3, 14), (5, 17), (7, 19), (6, 21), (8, 20), (5, 21), (6, 20), (7, 18), (5, 20), (7, 19), (2, 17), (3, 14)],
+    cap_top=[(3, 23), (8, 22), (6, 21), (9, 22), (5, 23), (7, 22), (10, 21), (6, 22), (8, 22), (6, 23)],
+    cap_bot=[(4, 26), (3, 27), (9, 26), (2, 27), (12, 26), (3, 27), (10, 26), (2, 27), (14, 26), (3, 27), (6, 26)],
+    front_bot=[(3, 40), (5, 43), (4, 45), (5, 52), (3, 48), (7, 44), (6, 46), (4, 47), (6, 53), (3, 48), (6, 44), (3, 47),
+               (5, 52), (3, 47), (3, 41)],                                                # x 2..67, lips at 14, 39, 57
+    icicles=[(6, 3, False), (11, 2, False), (15, 4, True), (18, 2, False), (23, 3, False), (27, 2, False), (31, 5, True),
+             (36, 2, False), (41, 5, True), (45, 2, False), (49, 3, False), (53, 2, False), (58, 4, True),
+             (62, 2, False), (65, 3, False)],
+    creases=[(8, 9, 4), (24, 9, 5), (40, 9, 4), (55, 9, 4), (15, 14, 4), (31, 14, 5), (48, 14, 4),
+             (6, 35, 4), (19, 35, 5), (33, 35, 3), (47, 35, 5), (59, 35, 4),
+             (8, 39, 4), (22, 39, 5), (37, 39, 3), (50, 39, 5), (60, 39, 3),
+             (15, 43, 3), (40, 43, 4), (58, 43, 3)],
+    specks=[(20, 6, GLINT), (44, 11, GLINT), (10, 37, GLINT), (38, 37, GLINT), (56, 41, GLINT)],
+    crest=[(4, 6), (15, 8), (30, 5), (42, 7), (55, 6)],
+    edge=[(2, 66)],
+    edge_dark=[(10, 3), (27, 4), (45, 3), (58, 3)],
+    below=[(6, 5), (19, 8), (35, 4), (48, 6), (60, 4)],
+)
+
+
+def shingle_4x3():
+    return shingle(70, BARN)
 
 
 # ================================================================ roof_slate_8x4_snow: 134 x 76, the championship hall.
@@ -349,7 +387,8 @@ def chimney():
 PIECES = [("roof_thatch_6x3_snow", "Snow on the cottage's thatch roof", thatch_6x3),
           ("roof_chimney_snow", "Snow on the chimney's rim", chimney),
           ("roof_shingle_6x3_snow", "Snow on the tavern's shingle roof", shingle_6x3),
-          ("roof_slate_8x4_snow", "Snow on the hall's slate roof", slate_8x4)]
+          ("roof_slate_8x4_snow", "Snow on the hall's slate roof", slate_8x4),
+          ("roof_shingle_4x3_snow", "Snow on the barn's shingle roof", shingle_4x3)]
 
 if __name__ == "__main__":
     for name, title, make in PIECES:
