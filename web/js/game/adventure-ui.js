@@ -304,7 +304,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
-        keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
@@ -679,7 +679,9 @@ function makeHud(a, pictures = () => null) {
         case "nest": sfx("surprise"); break;
         case "secret-near": if (SECRET_LINES[e.what]) { speak(t(SECRET_LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (SECRET_LINES[e.what]) { speak(t(SECRET_LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
-        case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area)]; speak(g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; }
+        case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; } // (`means`: a name that stays as it is, with its meaning)
+        case "boss-break": speak(t("A limb broke off. There is old writing on it: read it out."), 2600); sfx("surprise"); break; // (prototype adv_bosses_new)
+        case "boss-listen": speak(t("It stops to listen. Its chest is open!"), 2200); sfx("lucky"); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (SECRET_LINES[e.what] && SECRET_LINES[e.what].step) speak(t(SECRET_LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (SECRET_LINES[e.what] && SECRET_LINES[e.what].wrong) speak(t(SECRET_LINES[e.what].wrong), 1600); sfx("surprise"); break;

@@ -26,6 +26,8 @@
 //          {id, power, element, at, time}) hazard (the area's, advhazards.js) hz (advhazards.js itself)
 // The engine keeps the rules: every attack warns first, nothing lands through the shield, at most 8 foes awake.
 // No screen code, and nothing imported from advbattle.js.
+// The second set of foes (advfoes2.js) and the new bosses (advboss-moves.js) keep their own moves and behaviours, added
+// to these tables at the bottom.
 //
 // Every move here belongs to a foe, a guardian or the Word Collector, never to a creature: they live in this table,
 // never in data.js MOVES, so no creature can learn, buy, be gifted, merge into or arrive holding one (raid.js keeps
@@ -34,6 +36,9 @@
 // and there is always a way out. A move: `power` (as a raid boss move's), `zone`, `warn` (s), `then` (slow, stun,
 // burn), `after`, and a line saying how to dodge it (`text`).
 
+
+import { FOES2_AFTER, FOES2_BEATEN, FOES2_HURT, FOES2_MOVES, FOES2_ROLES, FOES2_TICK } from "./advfoes2.js";
+import { BOSS_AFTER, BOSS_FOE_MOVES, BOSS_HURT, BOSS_ROLES, BOSS_TICK } from "./advboss-moves.js";
 
 const fm = (id, name, element, power, zone, opts = {}) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 
@@ -167,6 +172,8 @@ export const FOE_MOVES = [
   fm("call_makings", "Call the Makings", "dusk", 0, { kind: "circle", r: 60, at: "self" }, { warn: 1.2, after: "summon", summon: ["inkling", "page_wisp", "wax_seal"], n: 2, text: "He scatters letters, and two of his makings stand up out of them." }),
   fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 90, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
   fm("the_collection", "The Collection", "dusk", 80, { kind: "safe", r: 46 }, { warn: 2.6, text: "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot." }),
+
+  ...FOES2_MOVES, ...BOSS_FOE_MOVES, // (prototypes adv_foes_new, adv_bosses_new)
 ];
 
 
@@ -568,3 +575,10 @@ export const ELITES = {
     hurt(ctx) { if (ctx.f.mark === "faded") ctx.dmg *= 0.5; } },
 };
 export const ELITE_IDS = Object.keys(ELITES);
+
+// ---------- the second set of foes and the new bosses (prototypes adv_foes_new, adv_bosses_new) ----------
+Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES);
+Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER);
+Object.assign(TICK, FOES2_TICK, BOSS_TICK);
+Object.assign(HURT, FOES2_HURT, BOSS_HURT);
+Object.assign(BEATEN, FOES2_BEATEN);

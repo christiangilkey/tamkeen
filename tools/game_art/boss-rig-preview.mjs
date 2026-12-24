@@ -1,23 +1,24 @@
-// Draws a jointed boss (web/js/game/advboss.js) moving, without a browser: raw frames for a clip or a sheet.
+// Draws a jointed boss (web/js/game/bossrig.js) moving, without a browser: raw frames for a clip or a sheet.
 //
-//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|turning|angles]
+//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|angles]
 //
 // Writes frames.rgba (every frame one after another) and frames.json { w, h, n, fps }; tools/game_art/boss_rig_gif.py
 // lays them on a ground tile and saves the GIF or PNG. Same rig, same poses, same stand-in parts as the game.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { newRig, stepRig, solveRig, setLimb, noteAngles } from "../../web/js/game/advboss.js";
+import { newRig, stepRig, solveRig, setPart, noteAngles } from "../../web/js/game/bossrig.js";
 import { WITNESS, limbFor } from "../../web/js/game/advboss-witness.js";
 import { partPicture, disc, SPECS } from "../../web/js/game/advboss-parts.js";
+import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "../../web/js/game/advfoes2-golem.js";
 import { picture, stamp } from "../../web/js/game/advboss-paint.js";
 
 const [out = ".", mode = "clip"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const FPS = 25, DT = 1 / 100;
 export function paintRig(rig, frame, o = {}) {
-  for (const f of Object.entries(rig.limbs)) if (f[1].state !== "gone") shade(frame, f[1].x, f[1].y + 2, Math.max(5, 12 - f[1].z * 0.12), 4);
-  shade(frame, rig.x, rig.y + 2, 26, 9);
+  for (const f of Object.entries(rig.limbs)) if (f[1].state !== "gone") shade(frame, f[1].x, f[1].y + 2, Math.max(4, (o.small ? 8 : 12) - f[1].z * 0.12), o.small ? 3 : 4);
+  shade(frame, rig.x, rig.y + 2, o.small ? 15 : 26, o.small ? 5 : 9);
   const items = solveRig(rig);
-  for (const it of items) stamp(frame, partPicture(it, o), it.x, it.y);
+  for (const it of items) stamp(frame, (o.pic || partPicture)(it, o), it.x, it.y);
   return items;
 }
 export function shade(frame, x, y, rx, ry) {
@@ -41,9 +42,9 @@ if (mode === "clip" || mode === "angles") {
   ];
   let clock = 0, next = 0;
   for (const [secs, pose, o = {}, to] of script) {
-    if (o.crack) setLimb(rig, o.crack, "loose");
-    if (o.off) setLimb(rig, o.off, "gone");
-    if (o.drop) rig.gone.add("base");
+    if (o.crack) setPart(rig, o.crack, "loose");
+    if (o.off) setPart(rig, o.off, "gone");
+    if (o.drop) setPart(rig, "base", "gone");
     const x0 = x, y0 = y;
     for (let s = 0; s < secs; s += DT) {
       const k = Math.min(1, s / secs);
@@ -78,8 +79,8 @@ if (mode === "sheet") { // single stills: the pillar, waking, walking, each atta
   still("statue"); still("wake", { t: 0.5 }, 0.9); still("stand", { vx: 45, turn: 1 }, 1.13);
   still("stamp", { t: 0.6, target: { x: 150, y: 140 }, limb: "fr", turn: 1 }); still("sweep", { t: 0.5, target: { x: 60, y: 160 }, limb: "fl", dir: -1, turn: -1 });
   still("rear", { t: 0.7 }); still("bowl", { t: 0.6, target: { x: 150, y: 140 }, limb: "fr", turn: 1, disc: false });
-  still("down", { limb: "br" }, 0.9, (r) => setLimb(r, "br", "loose"));
-  still("haul", { vx: 40, turn: 1 }, 1.02, (r) => { setLimb(r, "br", "gone"); setLimb(r, "bl", "gone"); r.gone.add("base"); });
+  still("down", { limb: "br" }, 0.9, (r) => setPart(r, "br", "loose"));
+  still("haul", { vx: 40, turn: 1 }, 1.02, (r) => { setPart(r, "br", "gone"); setPart(r, "bl", "gone"); setPart(r, "base", "gone"); });
   save(frames, W, H);
 }
 if (mode === "shapes") { // the three bodies thought about (the owner picks): each asleep, then awake, made with the same parts system
@@ -103,6 +104,19 @@ if (mode === "shapes") { // the three bodies thought about (the owner picks): ea
     lift: 20, stride: 14, swing: 0.2, step: 10,
     poses: { statue: (r) => ({ lift: 0, blocks: { head: [-26, -18] }, feet: { bl: [r.x - 34, r.y - 10, 0], br: [r.x + 34, r.y - 10, 0], fl: [r.x - 38, r.y + 16, 0], fr: [r.x + 30, r.y + 16, 0] } }), stand: () => ({ blocks: { head: [-34, -14] } }) } };
   show(giant, "statue", {}, false); show(giant, "stand", {}); show(WITNESS, "statue", {}, false); show(WITNESS, "stand", { vx: 45, turn: 1 }); show(beast, "statue", {}, false); show(beast, "stand", { vx: -40, turn: -1 });
+  save(frames, W, H);
+}
+if (mode === "golem") { // the Cliff golem: asleep, waking, walking, its fist, its throw, armless, dropping, beaten; a Chip; its arm on the ground
+  const W = 90, H = 90, frames = [], T = { x: 80, y: 72 };
+  const still = (def, pose, o = {}, secs = 0.8, gone = []) => {
+    const rig = newRig(def, { x: 45, y: 70, pose: pose === "boulder" || pose === "wake" ? "boulder" : null });
+    for (const g of gone) setPart(rig, g, "gone");
+    for (let s = 0; s < secs; s += DT) stepRig(rig, { x: 45 + (o.vx ? (s - secs) * o.vx : 0), y: 70, pose, t: o.t ?? Math.min(1, s / secs), ...o }, DT);
+    const fr = picture(W, H); paintRig(rig, fr, { pic: golemPicture, small: true, lit: pose !== "boulder", turn: o.turn || 0 }); frames.push(fr);
+  };
+  still(GOLEM_RIG, "boulder"); still(GOLEM_RIG, "wake", { t: 0.5 }); still(GOLEM_RIG, "stand", { vx: 30, turn: 1 }, 1.05); still(GOLEM_RIG, "fist", { t: 0.6, target: T, turn: 1 }); still(GOLEM_RIG, "fist", { t: 0.95, target: T, turn: 1 }, 0.5);
+  still(GOLEM_RIG, "throw", { t: 0.6, target: T, turn: 1 }); still(GOLEM_RIG, "stand", { vx: 40, turn: 1 }, 0.9, ["r"]); still(GOLEM_RIG, "drop", { t: 0.7 }, 0.8, ["l", "r"]); still(GOLEM_RIG, "fall"); still(CHIP_RIG, "stand", { vx: 40, turn: 1 }, 0.9);
+  stamp(frames[6], armOnGround(), 30, 84);
   save(frames, W, H);
 }
 void limbFor; void disc;

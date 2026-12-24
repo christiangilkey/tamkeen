@@ -20,6 +20,16 @@ frames = [Image.frombytes("RGBA", (w, h), raw[i * size:(i + 1) * size]) for i in
 root = Path(__file__).resolve().parents[2]
 fill = Image.open(root / f"web/game-art/battle/terrain/{ground}_fill.png").convert("RGBA")
 rnd = random.Random(4)
+if ground == "sand":  # the canyon's red rock dust, until its own ground is drawn: the sand tile in red rock's colours
+    ramp = ["#6e2727", "#7a3045", "#9e4539", "#9e4539", "#cd683d", "#e6904e"]
+    lum = fill.convert("L")
+    lo, hi = lum.getextrema()
+    red = Image.new("RGBA", fill.size)
+    for y in range(fill.height):
+        for x in range(fill.width):
+            k = (lum.getpixel((x, y)) - lo) / max(1, hi - lo)
+            red.putpixel((x, y), Image.new("RGBA", (1, 1), ramp[min(5, int(k * 5.99))]).getpixel((0, 0)))
+    fill = red
 back = Image.new("RGBA", (w, h))
 for y in range(0, h, 16):
     for x in range(0, w, 16):

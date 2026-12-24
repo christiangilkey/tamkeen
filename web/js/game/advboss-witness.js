@@ -1,6 +1,6 @@
 // The Stone witness: the red canyon's boss (prototype "adv_bosses_new"; the owner, 2026-12-23: "some like ancient
 // civilization type of monument thing that like comes to life and tries to attack you"). Its body and its poses, for
-// the parts system in advboss.js. No screen code. What it does in a fight is in advboss-moves.js.
+// the parts system in bossrig.js. No screen code. What it does in a fight is in advboss-moves.js.
 //
 // Who it is (our world: game/WORLD-BIBLE.md 2.2, "a thing remembers what it is for while someone still says its name").
 // Before the Muffles, the canyon's stonecutters made every bargain of the road before a carved figure at the door of
@@ -17,7 +17,16 @@
 export const LIMB_ORDER = ["br", "bl", "fr"];
 
 const PARTS = { upper: "limb_upper", lower: "limb_lower", foot: "limb_foot", stump: "limb_stump" };
-const limb = (side, back, pair, hip, home) => ({ side, back, pair, block: "chest", hip, home, ...PARTS, l1: 38, l2: 43, ankle: 8 });
+/** How far its joints turn, in the art's own angles (0 out to its side, 90 down): the drawn frames, no more. */
+const LIMITS = { upper: [-105, 105], lower: [15, 165] };
+const limb = (side, back, pair, hip, home) => ({ side, back, pair, block: "chest", hip, home, ...PARTS, l1: 38, l2: 43, ankle: 8, limits: LIMITS });
+
+/** The drawn strips, as the art brief lists them (web/game-art/boss/stone_witness/parts/<name>.png): the square cell, the
+ * joint's pixel in it, and for a limb the angle of its first frame and how many there are, ANGLE_STEP degrees apart. */
+export const STRIPS = {
+  limb_upper: { cell: 96, at: [48, 48], from: -105, n: 15 }, limb_lower: { cell: 104, at: [52, 52], from: 15, n: 11 }, limb_stump: { cell: 48, at: [24, 24], from: -105, n: 15 },
+  limb_foot: { cell: 32, at: [16, 8] }, block_base: { cell: 64, at: [32, 60] }, block_chest: { cell: 64, at: [32, 60] }, block_head: { cell: 64, at: [32, 60] }, block_cap: { cell: 64, at: [32, 60] },
+};
 
 const FOLD = { fl: 1, fr: 1, bl: 1, br: 1 };
 const swing01 = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));

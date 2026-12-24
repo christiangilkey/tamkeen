@@ -34,6 +34,8 @@
 
 /** The foe-only moves: re-exported, so old importers keep working. */
 import { ELITE_IDS, ELITE_RULES, ELITES } from "./advfoemoves.js";
+import { FOES2 } from "./advfoes2.js";
+import { WITNESS_ROW } from "./advboss-moves.js";
 export { FOE_MOVES, foeMove, isFoeMove, FOE_MOVE_IDS } from "./advfoemoves.js";
 
 const R64 = { // a few Resurrect 64 colours for the stand-in shapes and the zones
@@ -154,10 +156,12 @@ export const FOES = {
     { reach: 40, moves: ["mite_nibble", "mite_nibble"], every: 1.6, letters: 4, look: { fill: R64.parchment, hi: R64.ink }, traits: { pack: [3, 4], hitrun: { s: 1.2 } }, left: "letters_left" }),
   shelf_golem: foe("Shelf golem", "local", "archive", "stone", 64, { hp: 160, atk: 20, def: 24, spd: 12, speed: 0.45 },
     { reach: 220, moves: ["shelf_slam", "ink_wave"], every: 4.4, letters: 22, look: { fill: R64.brown, hi: R64.violet }, left: "shelf_sits" }),
+
+  ...FOES2, // (prototype adv_foes_new, advfoes2.js: each `fresh`, in no area's pool below; advbattle.js asks nativesOf)
 };
 export const FOE_IDS = Object.keys(FOES);
-/** The 35 kinds the plan lists (not the split halves nor the banner). */
-export const COMMON_FOES = FOE_IDS.filter((k) => !FOES[k].part);
+/** The 35 kinds the plan lists (not the split halves nor the banner, nor the second set: `fresh`). */
+export const COMMON_FOES = FOE_IDS.filter((k) => !FOES[k].part && !FOES[k].fresh);
 export const MAKINGS = COMMON_FOES.filter((k) => FOES[k].family === "making");
 
 // ---------- the areas ----------
@@ -235,6 +239,7 @@ export const GUARDIANS = {
       { at: 0.33, moves: ["quill_storm", "ink_tide", "call_makings", "the_collection"], open: "set_jars", say: "Stay, then. Be one more word on my shelves." },
     ],
   }),
+  witness: WITNESS_ROW, // (El Testigo; prototype adv_bosses_new, advboss-moves.js BOSS_OF: the red canyon's; off, no area has it)
 };
 /** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);
  * at the last blow he flees, saying `flee`, and the run is won. */

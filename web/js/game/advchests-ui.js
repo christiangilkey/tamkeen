@@ -26,7 +26,7 @@ export function buttonText(near, have = null) {
     case "pick": return near.chest === "shrine" ? t("Choose at the word shrine") : near.chest === "satchel" ? t("Choose your relic") : t("Choose from the Muffle cart");
     case "shrine": return near.cards === 1 ? t("Answer at the word shrine · 1 card") : t("Answer at the word shrine · {0} cards", near.cards);
     case "cloaked": return near.cards === 1 ? t("Open the cloaked chest · {0} letters + 1 card", n) : t("Open the cloaked chest · {0} letters + {1} cards", n, near.cards);
-    case "stone": return t("Light the word stone · 1 card");
+    case "stone": return near.look === "limb" ? t("Read the old writing · 1 card") : t("Light the word stone · 1 card"); // (`look`: El Testigo's broken limb, prototype adv_bosses_new)
     case "lantern": return t("Light the lantern · 1 card");
     case "capsule": return t("Open the letter capsule · 1 card"); // (advcapsule.js: letters, no item)
     case "altar": return t("Answer at the Fog altar · 1 card"); // (prototype adv_finds: a Fog-touched item)

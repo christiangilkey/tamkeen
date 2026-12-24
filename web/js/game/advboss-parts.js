@@ -64,7 +64,7 @@ export function disc(turn = 0) {
 }
 
 const MADE = new Map();
-/** The picture for one item of solveRig (advboss.js), made once. `o`: { turn: -1|0|1 (the head), lit (its eyes), disc } */
+/** The picture for one item of solveRig (bossrig.js), made once. `o`: { turn: -1|0|1 (the head), lit (its eyes), disc } */
 export function partPicture(it, o = {}) {
   const S = SPECS[it.part];
   const key = S ? `${it.part}|${it.ang}|${it.state}|${it.back ? 1 : 0}|${it.flip ? 1 : 0}` : `${it.part}|${o.turn || 0}|${o.lit ? 1 : 0}|${o.disc === false ? 0 : 1}`;

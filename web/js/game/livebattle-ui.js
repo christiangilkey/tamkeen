@@ -1126,7 +1126,9 @@ export function runLiveBattle(setup, vocab) {
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
     const fog = RAID && v.meaning ? fogFrame(v.meaning, inArena) : null;
     const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, floorTop() - TOP, floorFoot());
+    let up = me.y - 24 + lead.y - viewport.h / 2;
+    for (const b of (v.adv && v.adv.foes) || []) if (b.tall && !b.leaving && Math.abs(b.x - me.x) < 130 && me.y - b.y > -20 && me.y - b.y < 130) up = Math.min(up, Math.max(b.y - b.tall - 6, me.y + 34 - viewport.h)); // (a boss taller than the view, prototype adv_bosses_new: its face stays on the screen, and so does the creature)
+    const ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
