@@ -166,8 +166,9 @@ export const AREA_PROPS = {
   pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
   // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big").
   // The six small ones are drawn (the art chat, 97f0de963; the winter village uses the same pictures, so they stay as
-  // they are). The double-size ones High pass stands will come under the same names ending in _big (notes:
-  // adventure-canyon-art-brief.md (a)); until each lands it is drawn as its small one.
+  // they are). The double-size ones High pass stands carry the same names ending in _big (notes:
+  // adventure-canyon-art-brief.md (a)): five are drawn (008181b41); the bare tree's comes later, and until then it
+  // is drawn as its small one.
   // `fade`: twice a creature's height and more, so one thins while the player's creature or a foe is behind its
   // crown (livebattle-ui.js drawProp). `apart`: tiles kept between two of these, so the big crowns stand alone.
   frost_pine: P("Frosted pine", 32, 64, 2, "pine_snowy", { breaks: "wood", drawn: true }),
@@ -176,12 +177,12 @@ export const AREA_PROPS = {
   hoarfrost_tree: P("Hoarfrost tree", 48, 64, 2, "tree_bare_snowy", { breaks: "wood", drawn: true }),
   frost_sapling: P("Frosted sapling", 16, 32, 1, "pine_dead", { breaks: "wood", drawn: true }),
   frost_log: P("Frosted log", 48, 32, 3, "log_fallen", { breaks: "wood", drawn: true }),
-  frost_pine_big: P("Frosted pine", 64, 128, 2, "frost_pine", { breaks: "wood", fade: true, apart: 4 }),
-  frost_spruce_big: P("Frosted spruce", 64, 160, 2, "frost_spruce", { breaks: "wood", fade: true, apart: 4 }),
-  snow_ghost_big: P("Buried fir", 64, 96, 3, "snow_ghost", { breaks: "wood", fade: true, apart: 4 }),
+  frost_pine_big: P("Frosted pine", 64, 128, 2, "frost_pine", { breaks: "wood", fade: true, apart: 4, drawn: true }),
+  frost_spruce_big: P("Frosted spruce", 64, 160, 2, "frost_spruce", { breaks: "wood", fade: true, apart: 4, drawn: true }),
+  snow_ghost_big: P("Buried fir", 64, 96, 3, "snow_ghost", { breaks: "wood", fade: true, apart: 4, drawn: true }),
   hoarfrost_tree_big: P("Hoarfrost tree", 96, 128, 2, "hoarfrost_tree", { breaks: "wood", fade: true, apart: 5 }),
-  frost_sapling_big: P("Frosted sapling", 32, 64, 1, "frost_sapling", { breaks: "wood" }),
-  frost_log_big: P("Frosted log", 96, 64, 4, "frost_log", { breaks: "wood" }),
+  frost_sapling_big: P("Frosted sapling", 32, 64, 1, "frost_sapling", { breaks: "wood", drawn: true }),
+  frost_log_big: P("Frosted log", 96, 64, 4, "frost_log", { breaks: "wood", drawn: true }),
   // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),

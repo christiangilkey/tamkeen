@@ -116,10 +116,10 @@ test("each new starting area is an existing map, dressed only in tiles and props
       for (const g of new Set(m.tiles)) assert.ok(battlemap.TERRAIN[g], `${id}: ground ${g}`);
       for (const p of m.props) assert.ok(battlemap.PROPS[p.id], `${id}: prop ${p.id}`);
       assert.ok(m.advProps.length >= 8, `${id}: ${m.advProps.length} of its own props`);
-      for (const p of m.advProps) assert.equal(AR.AREA_PROPS[p.adv].stand, p.id, `${id}: ${p.adv} is drawn as an existing prop until it has art`);
+      for (const p of m.advProps) assert.equal(p.id, AR.AREA_PROPS[p.adv].drawn ? p.adv : AR.AREA_PROPS[p.adv].stand, `${id}: ${p.adv} is drawn as an existing prop until it has art, and as itself once it has`);
       if (id === "pass") assert.ok(m.advProps.some((p) => p.id === "frost_pine_big" || p.id === "frost_pine"), "High pass: frosted trees, not the summer map's pines");
     }
-    for (const [pid] of a.props) assert.equal(AR.AREA_PROPS[pid].drawn, false, `${id}: ${pid} claims no art of its own`);
+    for (const [pid] of a.props) assert.equal(!!AR.AREA_PROPS[pid].drawn, existsSync(new URL(`../../web/game-art/battle/terrain/prop_${pid}.png`, import.meta.url)), `${id}: ${pid} claims art of its own exactly when its picture is there`);
     // a landmark and a ground of its own, both drawn as existing pieces for now
     assert.ok(AR.AREA_PROPS[a.landmark].landmark && battlemap.PROPS[AR.AREA_PROPS[a.landmark].stand], `${id}: its landmark`);
     const own = Object.values(AR.GROUND).filter((g) => g.area === id);
@@ -137,7 +137,7 @@ test("High pass: the snow map's small trees go, and fewer frosted ones twice the
     assert.deepEqual([...p.size, p.foot], [w, h, foot], `${id}: the size the art chat draws it at`);
     assert.equal(!!p.fade, !!BIG[id], `${id}: a big tree thins when something is behind it; a small piece never needs to`);
     assert.ok(AR.AREAS.pass.props.some(([q]) => q === id), `${id} stands in High pass`);
-    // until its own picture lands it is drawn as the small frosted tree of the same name, which is drawn (the winter village's too)
+    // until its own picture lands (five have; the bare tree's comes later) it is drawn as the small frosted tree of the same name, which is drawn (the winter village's too)
     const small = AR.AREA_PROPS[id.replace(/_big$/, "")];
     assert.equal(p.stand, id.replace(/_big$/, ""), id);
     assert.ok(small.drawn && !small.fade && small.size[0] * 2 === w && small.size[1] * 2 === h, `${id}: twice its small one`);
