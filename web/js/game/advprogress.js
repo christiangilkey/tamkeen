@@ -68,6 +68,7 @@ export function titleOf(task) {
     case "altar": return t("Answering at the Fog altar");
     case "cracked_jar": return t("Opening the cracked jar");
     case "stall": return t("Paying at the stall");
+    case "crew_cage": case "crew_buried": return t("Giving a Muffle its words back"); // (prototype adv_crew)
     default: return t("Opening the satchel");
   }
 }
@@ -92,6 +93,7 @@ export function doneOf(task) {
     case "stall": return t("Sold!");
     case "altar": return t("The Fog altar answers.");
     case "cracked_jar": return t("The cracked jar opens.");
+    case "crew_cage": case "crew_buried": return t("The words are back.");
     default: return t("The satchel opens.");
   }
 }

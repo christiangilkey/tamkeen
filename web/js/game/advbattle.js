@@ -54,6 +54,7 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import * as MB from "./advminiboss.js";
+import * as CW from "./advcrew.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -144,7 +145,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false, minis = false,
   finish = false, combos = false, moveUps = false,
-  foesNew = false, bossesNew = false, minibosses = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
@@ -216,6 +217,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (laid) layCanyon(a, seed); // (its secrets, at the spots its layout gives them)
   a.shop = null;
   if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
+  a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
+  if (a.crewOn) CW.begin(a, seed, crewApi(a));
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
@@ -782,6 +785,7 @@ function openSecret(a, t, events) {
 /** Beating a secret's last guard opens it. */
 function guardDown(a, f, events) {
   const t = a.things.find((x) => x.id === f.guard);
+  if (CW.guardsGone(a, t, f, events)) return; // (prototype adv_crew: a caged Muffle's)
   if (!t || t.open || a.foes.some((o) => o.guard === t.id && o !== f && !o.leave)) return;
   openSecret(a, t, events);
 }
@@ -1734,6 +1738,16 @@ function areaApi(a) {
   };
   return a.areaApi;
 }
+/** What advcrew.js needs of the engine (prototype adv_crew). A Muffle's blow goes through hurtFoe like any other. */
+function crewApi(a) {
+  return (a.crewApi ||= {
+    area: areaApi(a), me: () => me(a), shielded: () => shielded(a), focused: () => focused(a),
+    hurt: (f, dmg, events, extra) => hurtFoe(a, f, dmg, events, extra),
+    stand: (x, y) => feetOk(a, x, y), level: (p, q) => levelWith(a, p, q), rooted: (f) => !!(statsOf(f) || {}).rooted,
+    blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i < n; i++) if (a.ground.blocksShot(a.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return true; return false; },
+    letters: (n) => A.lettersFor(n, fog(a)),
+  });
+}
 const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 
 // ---------- the player's controls ----------
@@ -1965,6 +1979,7 @@ export function nearThing(a) {
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
     && !(t.kind === "waystone" && t.awake)
     && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
+    && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
   const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
@@ -1986,6 +2001,7 @@ export function nearThing(a) {
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CW.isCrew(best)) return CW.offer(best);
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
@@ -2031,6 +2047,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
+  if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
     t.open = true;
@@ -2267,6 +2284,7 @@ export function step(a, dt) {
   secretsTick(a, h, events);
   if (a.world) WD.tick(a, h, events, shielded(a) || a.phase !== "explore");
   if (a.shop) SHOP.tick(a, events);
+  if (a.crewOn) CW.tick(a, h, events, crewApi(a)); // (prototype adv_crew)
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   if (a.combos) CO.tick(a, h, events); // (prototype adv_combos)
@@ -2456,6 +2474,7 @@ export function view(a) {
     v.adv.canyon = { plan: a.map.canyon, cols: a.map.cols, rows: a.map.rows, pits: PT.pitsView(a.pits), keyDoor: a.map.keyDoor, rockDoors: a.map.rockDoors,
       tiles: a.map.advTiles, drawn: (g) => !!(a.ground.TERRAIN && a.ground.TERRAIN[g]) }; // (its own grounds, and which of them have their picture: the stand-ins get a wash of colour)
   }
+  if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;
   return v;
@@ -2470,5 +2489,6 @@ export function result(a) {
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
+           ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), // (prototype adv_crew)
            hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }

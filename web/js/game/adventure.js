@@ -38,6 +38,7 @@ export const lettersFor = (base, fog) => Math.max(1, Math.round(base * Math.max(
 export { TIERS, ITEMS, itemById, ITEM_IDS, stacked, amount, rollItem } from "./advitems.js";
 import { ITEM_IDS, RELIC_IDS } from "./advitems.js";
 import { AREAS, AREA_IDS } from "./advareas.js";
+import { cleanCrew } from "./advcrew.js";
 
 // ---------- real flashcards ----------
 /**
@@ -86,6 +87,7 @@ export const areaSeed = (run) => (Math.imul((run.seed >>> 0) ^ 0x9e3779b9, run.c
 export function areaDone(run, r, now = Date.now()) {
   Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
                        minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, ...(r.ups ? { ups: { ...r.ups } } : {}), portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
+  if (r.crew) { run.crew = cleanCrew(r.crew); run.crewHome = cleanCrew(r.crewHome, 20); } // (prototype adv_crew: the Muffles walking with it, and those gone home)
   if (!r.won) { run.stage = "over"; run.won = false; return run; }
   run.cleared++;
   run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
@@ -115,6 +117,7 @@ export function cleanRun(v) {
   if (v.items && typeof v.items === "object") for (const [k, n] of Object.entries(v.items)) if (ITEM_IDS.includes(k) && count(n) > 0) items[k] = Math.min(99, count(n));
   const beaten = {};
   if (v.beaten && typeof v.beaten === "object") for (const [k, n] of Object.entries(v.beaten)) if (/^[a-z_]{2,24}$/.test(k)) beaten[k] = count(n);
+  const crew = cleanCrew(v.crew), crewHome = cleanCrew(v.crewHome, 20);
   const seen = Array.isArray(v.seen) ? v.seen.filter((x) => AREA_IDS.includes(x)).slice(0, 20) : [];
   const ups = cleanUps(v.ups); // (prototype adv_move_ups: which attack each upgrade sits on; no field until there is one)
   return {
@@ -125,6 +128,7 @@ export function cleanRun(v) {
     hp: Array.isArray(v.hp) ? v.hp.slice(0, 6).map((x) => Math.max(0, Math.min(1, Number(x) || 0))) : [],
     loop: Math.min(9, count(v.loop)), sealedShown: !!v.sealedShown, stage: ["area", "doors", "over"].includes(v.stage) ? v.stage : "doors",
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
+    ...(crew.length ? { crew } : {}), ...(crewHome.length ? { crewHome } : {}), // (prototype adv_crew)
     portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
   };
 }

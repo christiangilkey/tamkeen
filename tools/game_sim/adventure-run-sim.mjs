@@ -46,6 +46,9 @@
 //                    to a spot no walk leaves, an islet or a fenced corner, stands there until the area's time is
 //                    up: "ran out of time". With this a run tells a spot only the sim's player is stuck in from one
 //                    nothing leaves.)
+//        [--crew] [--crew-give till,biel] [--crew-most 2] (prototype adv_crew: Muffles to find and free, 5 cards each, who help
+//                    in the fights; --crew-give: they walk with the run from its start; --crew-most: how many at once;
+//                    --crew-set floor=0.4,biel.share=0.05: its numbers for this run only)
 //        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
@@ -70,6 +73,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { moveById } from "../../web/js/game/data.js";
 import { JUMP as JUMP_RULE } from "../../web/js/game/advjump.js";
+import * as CW from "../../web/js/game/advcrew.js";
 import { jumper } from "./jumper.mjs";
 import { seeker } from "./seeker.mjs";
 import { startRules, rulesLine, oldRulesNote, answerCard } from "./real-rules.mjs";
@@ -106,6 +110,13 @@ const FLOORS = bool("--floors"); // (prototype "adv_floors": Echo mines has a se
 const BIG = bool("--big"), SECRETS2 = bool("--secrets2"), SHOPS = bool("--shops"); // (prototypes "adv_big_areas", "adv_secrets_new", "adv_shops")
 IT.forceProto("adv_shops", SHOPS);
 const THINK = Number(flag("--think", "0")) || 0;
+const CREW_GIVE = CW.cleanCrew(String(flag("--crew-give", "")).split(","), 9), CREW_ON = bool("--crew") || CREW_GIVE.length > 0; // (prototype "adv_crew")
+CW.CREW.most = Number(flag("--crew-most", CW.CREW.most));
+for (const kv of String(flag("--crew-set", "")).split(",").filter(Boolean)) { // (this run only)
+  const [key, val] = kv.split("="), [who, k] = key.includes(".") ? key.split(".") : [null, key], row = who ? CW.KINDS[who] : CW.CREW;
+  if (!row || !(k in row) || !Number.isFinite(Number(val))) throw new Error(`--crew-set: no such number: ${kv}`);
+  row[k] = Number(val);
+}
 IT.forceProto("adv_status", STATUS);
 const UPS = bool("--ups"); // (prototype "adv_move_ups": the four upgrades in the pools, on the attack used last)
 IT.forceProto("adv_move_ups", UPS); IT.forceProto("adv_combos", bool("--combos"));
@@ -151,7 +162,7 @@ function answerSeal(a, clock, events) {
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
 const NEW_FOES = bool("--foes2"), NEW_BOSSES = bool("--bosses2"), MINIS = bool("--minis"); // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses)
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, minis: MINIS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, minis: MINIS, crew: CREW_ON, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
@@ -175,7 +186,7 @@ function playArea(team, run, clock, stats) {
       // nearest foe; a cart opened shows three and the player takes the first (they're of one tier)
       const near = AB.nearThing(a);
       if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
-      else if (near && near.can && !a.seal && (wanted(near.kind) || (near.kind === "waystone" && t >= explore))) {
+      else if (near && near.can && !a.seal && (wanted(near.kind) || near.kind === "crew" || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) {
           const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);
           const cart = ev.find((e) => e.kind === "cart" || e.kind === "offer"); // ("offer" in the areas team's next advbattle)
@@ -193,7 +204,12 @@ function playArea(team, run, clock, stats) {
         if (t >= explore && hunt && !a.world.seen) goal = hunt.next(m);
         else if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || (a.floors && myFloor !== 0 ? AB.stairsFrom(a, m) : null);
         else if (!chest && away) goal = AB.stairsFrom(a, m);
-        else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || picking(AB.nearThing(a)) : true)) goal = chest;
+        else if (CREW_ON && things.some((x) => CW.isCrew(x) && !x.done && !(x.sought > 60) && a.crew.length < CW.CREW.most)) { // (--crew: a Muffle to free: its guards first, else stand by it)
+          const x = things.filter((q) => CW.isCrew(q) && !q.done && !(q.sought > 60)).sort((p, q) => dist(p, m) - dist(q, m))[0];
+          goal = a.foes.find((f) => f.guard === x.id && !f.leave) || x;
+          stats.seekS = (stats.seekS || 0) + 0.5; // (looked at every half second)
+          x.sought = (x.sought || 0) + 0.5; // (a minute of trying, and the player lets it be)
+        } else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || picking(AB.nearThing(a)) : true)) goal = chest;
       }
       if (SHOPS && !a.shop && a.phase === "cleared" && !a.over) { AB.quit(a); break; }
       if (SHOPS && a.shop && a.phase === "cleared" && !a.endAt) { // (back to the stall, then on by the nearest door)
@@ -231,12 +247,13 @@ function playArea(team, run, clock, stats) {
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
     // for the guardian.
     if (hunt && t < explore && a.world.seen && !stats.metEarly) stats.metEarly = 1;
-    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0; // (and on a wrong turn the feet are the player's own)
+    const digging = CREW_ON && goal && goal.kind === "crew_buried" && !goal.ready && dist(goal, m) < 60; // (it stands still on a buried one)
+    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0 || digging; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const qz = STUDY && a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null, boss = a.phase === "guardian";
     const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
-    if (read) stats.readS = (stats.readS || 0) + read;
+    if (read) { stats.readS = (stats.readS || 0) + read; stats.fightCards = (stats.fightCards || 0) + 1; }
     if (read && qz) { const k = boss ? "boss" : qz.finish != null ? "finish" : moveById(qz.move).kind === "attack" ? "attack" : "support"; stats.by[k] = (stats.by[k] || 0) + 1; }
     else if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
@@ -282,6 +299,8 @@ function note(e, stats) {
   if (e.kind === "chain") stats.chains[e.chain] = (stats.chains[e.chain] || 0) + 1;
   if (e.kind === "foe-worn") stats.worn = (stats.worn || 0) + 1;
   if (e.kind === "foe-breath") stats.breath = (stats.breath || 0) + 1;
+  if (e.kind === "crew-joined") stats.joined = (stats.joined || 0) + 1;
+  if (e.kind === "crew-winded") stats.winded = (stats.winded || 0) + 1;
   if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
   if (e.kind === "floor") { stats.floorChanges = (stats.floorChanges || 0) + 1; if (e.by === "drop") stats.drops = (stats.drops || 0) + 1; } // (prototype adv_floors)
 }
@@ -295,6 +314,7 @@ function playRun(k) {
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
+  if (CREW_GIVE.length) run.crew = CREW_GIVE.slice();
   const clock = { ms: 1e12 };
   const stats = { by: {}, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
@@ -334,6 +354,9 @@ console.log(JSON.stringify({
   ...(BIG ? (() => { const f = runs.flatMap((x) => x.found || []).sort((p, q) => p - q), h = runs.flatMap((x) => x.helps || []); return f.length ? { "seconds to find the Waystone (middle, 3 in 4, 9 in 10, longest)": [0.5, 0.75, 0.9, 1].map((q) => Math.round(f[Math.min(f.length - 1, Math.floor(f.length * q))])).join(" / "),
     "no help / louder hum / light / map": [0, 1, 2, 3].map((k) => h.filter((x) => x === k).length).join(" / "), "seen before it was looked for": runs.filter((x) => x.metEarly).length } : {}; })() : {}),
   ...(SHOPS ? { "bought at the stall a run": avg((r) => r.bought || 0).toFixed(2), "sold": ["soup", "cup", "shown"].map((id) => `${id} ${runs.flatMap((x) => x.soldIds || []).filter((x) => x === id).length}`).join(", ") } : {}),
+  ...(REAL ? { "fight cards a run": avg((r) => r.fightCards || 0).toFixed(0), "fight cards a foe": (runs.reduce((s, r) => s + (r.fightCards || 0), 0) / Math.max(1, runs.reduce((s, r) => s + (r.downs || 0), 0))).toFixed(2),
+    "all cards a minute (play and reading)": (runs.reduce((s, r) => s + r.cards + (r.fightCards || 0), 0) / runs.reduce((s, r) => s + r.minutes + (r.readS || 0) / 60 + (r.cards * 7) / 60, 0)).toFixed(2) } : {}), // (a chest's card: 7 s, as answerSeal counts it)
+  ...(CREW_ON ? { "Muffles freed a run": avg((r) => r.joined || 0).toFixed(2), "times winded a run": avg((r) => r.winded || 0).toFixed(1), "seconds a run going to them": avg((r) => r.seekS || 0).toFixed(0) } : {}),
   ...(FLOORS ? { "changes of floor a run": avg((r) => r.floorChanges || 0).toFixed(1) } : {}),
   ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
     "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),

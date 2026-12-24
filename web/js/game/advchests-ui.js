@@ -5,10 +5,12 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { sheet } from "./info.js";
 import { itemCard } from "./advbook-ui.js";
+import * as CWUI from "./advcrew-ui.js";
 
 /** The button at chest `near` (advbattle nearThing). `have`: the run's loose letters; when short of the price, the
  * button says how many more are needed rather than the price (the owner's "tapping does nothing", 2026-12-12). */
 export function buttonText(near, have = null) {
+  if (near.kind === "crew") return CWUI.buttonText(near); // (prototype adv_crew: a Muffle to help)
   const n = near.letters;
   const short = !near.can && near.why === "letters" && have !== null && n > have ? n - have : 0;
   if (short) {
@@ -41,6 +43,7 @@ export function buttonText(near, have = null) {
 }
 /** What the creature says as the shield goes up. */
 export function shieldLine(near) {
+  if (near.kind === "crew") return CWUI.shieldLine(near);
   switch (near.kind) {
     case "big": return near.cards === 1 ? t("The shield is up: answer a card to open the big chest.") : t("The shield is up: answer {0} cards to open the big chest.", near.cards);
     case "vault": return near.cards === 1 ? t("The shield is up: answer a card to break the vault's word seal.") : t("The shield is up: answer {0} cards to break the vault's word seal.", near.cards);
@@ -59,6 +62,7 @@ export function shieldLine(near) {
 }
 /** The cards' count line while they are open (`got` of `need`); before the first: got null. */
 export function progress(kind, got, need) {
+  if (kind === "crew") return CWUI.progress(kind, got, need);
   if (got === null) {
     switch (kind) {
       case "big": return t("Big chest: answer {0} cards", need);
