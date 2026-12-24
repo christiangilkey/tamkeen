@@ -37,7 +37,7 @@ export const SNOW_ART = new Set([
   "battle/terrain/prop_stall.png", "battle/terrain/prop_stall_cloth.png", "battle/terrain/prop_stall_bread.png",
   "battle/terrain/prop_lamp_post.png", "battle/terrain/prop_vendor_cart_flowers.png", "battle/terrain/prop_bush.png", "battle/terrain/prop_boulder.png",
   "battle/terrain/roof_bell.png", "room/mailbox.png", "room/mailbox_flag.png",
-  "cove/boathouse.png", "cove/cottage.png", "cove/hill_house.png", "cove/long_house.png", "cove/tall_house.png",
+  "cove/boathouse.png", "cove/cottage.png", "cove/hill_house.png", "cove/long_house.png", "cove/round_house.png", "cove/tall_house.png", "cove/tiny_hut.png",
 ]);
 /** The snow picture of sprite `file` (game-art path), or null when there is none (a whole roof's snow has none of its own). */
 export const snowOf = (file) => (SNOW_ART.has(file) && !file.endsWith("_snow.png") ? file.replace(/\.png$/, "_snow.png") : null);
