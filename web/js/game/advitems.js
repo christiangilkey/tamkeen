@@ -89,6 +89,10 @@ export const ITEMS = [
     "The Collector's own ink. It marks whatever it touches as owned."),
   it("trail_map", "common", "Trail map", "add", 1, "The map shows satchels and the Waystone", "and the foes, from 2 copies",
     "Drawn by Lou, long ago, before he stopped walking."),
+  it("lead_sinker", "common", "Lead sinker", "add", 0.25, "One attack hits 25% harder", "+25% a copy",
+    "Off a net at the pier. Whatever it's tied to, lands.", { proto: "adv_move_ups", up: { dmg: true }, icon: "pebble_charm" }),
+  it("coiled_spring", "common", "Coiled spring", "mult", 0.75, "One attack is ready again 25% sooner", "its wait × 0.75 a copy",
+    "Out of the fort's old clock. It can't wait either.", { proto: "adv_move_ups", up: { cd: true }, icon: "cooling_leaf" }),
   it("kettle", "common", "Kettle", "add", 0.08, "Heal 8% after each foe you beat", "+8% a copy",
     "Tuck's old travel kettle. It still whistles the first notes of a song."),
 
@@ -125,6 +129,12 @@ export const ITEMS = [
   // powerful item"; no tier between, so an Uncommon rolled half as often as the others, `weight` 0.5, rollItem)
   it("bright_button", "uncommon", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", LESS,
     "Off Bo's herald coat. Magpies follow it anywhere.", { weight: 0.5 }),
+  // (prototype adv_move_ups, the owner 2026-12-23: "certain items can affect moves". Each sits on one attack, the player's
+  // pick: advmoveup.js reads `up`, and lists the ones designed but not made)
+  it("lamp_oil", "uncommon", "Lamp oil", "add", 1, "One attack leaves oil on the foe. Fire sets it off", "",
+    "The last of the lamplighter's can. It has waited a long time for a flame.", { proto: "adv_move_ups", also: "adv_combos", up: { coat: "oil" }, icon: "tinder_pouch" }),
+  it("fish_hook", "uncommon", "Fish hook", "add", 40, "One attack pulls the foes close by in towards the one it hits", "reaches farther each copy",
+    "Bent from a letter J. It was never much good for fish.", { proto: "adv_move_ups", up: { pull: true, r: 100 }, icon: "thorn_vest" }),
   it("static_coil", "uncommon", "Static coil", "add", 0.35, "Your hits jump to a second foe close by for 35%", "+35% a copy",
     "A spring from the fort's signal horn. It still crackles."),
   // (prototype adv_status, the owner 2026-12-13: "also add stun effect", and Confused "Both". The stun is the engine's
@@ -150,6 +160,10 @@ export const ITEMS = [
     "One wooden shoe from the storm tower's stairs. Nobody ever found the other.", { proto: "adv_jump", side: true, more: 10, icon: "root_boots" }),
   it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; a foe standing in it misses its next attack", "+1 s a copy",
     "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
+
+  // (prototype adv_shops: `shop`, sold at the shuttered stall and found nowhere else, advshop.js. It finds, it never fights.)
+  it("jamshids_cup", "uncommon", "Jamshid's cup", "add", 1, "Things you can use give themselves away from twice as far, and secrets nearby show on the small map", "",
+    "The old king of the Persian tales looked into his cup and saw the whole world. This one manages about a mile.", { proto: "adv_shops", shop: true, icon: "glass_lantern" }),
 
   // Legendary (8)
   // (prototype adv_high_ground: the two that come with the hills. Found beside a satchel's own item, as the jump's.)
@@ -223,7 +237,8 @@ export const ITEM_IDS = ITEMS.map((i) => i.id);
 const FORCED = new Map();
 export const forceProto = (id, on) => { if (on == null) FORCED.delete(id); else FORCED.set(id, !!on); };
 /** Whether item `i` is in play: an item behind a prototype (`proto`) only while it is on. */
-export const inPlay = (i) => !!i && (!i.proto || (FORCED.has(i.proto) ? FORCED.get(i.proto) : feature(i.proto)));
+const on = (p) => !p || (FORCED.has(p) ? FORCED.get(p) : feature(p));
+export const inPlay = (i) => !!i && on(i.proto) && on(i.also); // (`also`: a second prototype it needs, the Lamp oil's chain effects)
 /** The items of a tier now in play (the pools, the Item book's pages). */
 export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier && inPlay(i));
 /** The Echo that replaces `id`, if any. */
@@ -287,6 +302,8 @@ export function addItem(items, id) {
   items[take] = copiesOf(items, take) + 1;
   return take;
 }
+/** Jamshid's cup held: things show their tells from twice as far (advworldtells.js; prototype adv_shops). */
+export const farSight = (items) => has(items, "jamshids_cup");
 /** Every copy in `items`, counted. */
 export const itemCount = (items) => Object.values(items || {}).reduce((s, n) => s + (Math.floor(Number(n)) || 0), 0);
 
@@ -305,7 +322,7 @@ export const CHESTS = {
  * button 0.5); `skip` ids are left out when it can. With every weight 1 it picks as it always has (the same item for the
  * same draw). */
 export function rollItem(rand = Math.random, tier = "common", skip = []) {
-  const own = itemsOfTier(tier).filter((i) => !i.side); // (a `side` item is found beside a chest's own, never as it: rollSide)
+  const own = itemsOfTier(tier).filter((i) => !i.side && !i.shop); // (a `side` item is found beside a chest's own, never as it: rollSide)
   let pool = own.filter((i) => !skip.includes(i.id));
   if (!pool.length) pool = own;
   const w = (i) => (i.weight == null ? 1 : i.weight);

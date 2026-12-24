@@ -562,13 +562,16 @@ export function seeded(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** The area's look this time: one of its variants by the seed; loop 2 and on ("Go deeper") brings the night ones. */
-export function pickVariant(id, seed = 0, loop = 0) {
+/** The area's look this time: one of its variants by the seed; loop 2 and on ("Go deeper") brings the night ones.
+ * `mixed` (prototype adv_looks): a run's area seeds are always a multiple of 8 (adventure.js areaSeed), so by the seed's
+ * own remainder an area with two looks only ever wore the first: no high tide at Lantern bay, no dusk at Willow falls.
+ * With it the seed is stirred first and every look has its turn. The map's own seed, and so its ground, stays the same. */
+export function pickVariant(id, seed = 0, loop = 0, mixed = false) {
   const a = AREAS[id];
   if (!a || !a.variants.length) return null;
   const pool = loop > 0 ? a.variants.filter((v) => v.loop || v.light === "night") : a.variants.filter((v) => !v.loop);
   const list = pool.length ? pool : a.variants;
-  return list[(seed >>> 0) % list.length];
+  return list[(mixed ? Math.floor(seeded(seed ^ 0x10075)() * list.length) : seed >>> 0) % list.length];
 }
 
 // ---------- dressing a map ----------

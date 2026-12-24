@@ -24,7 +24,7 @@
 
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
-import { matchup } from "./data.js";
+import { matchup, moveById } from "./data.js";
 import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
 import { bossMove } from "./raid.js";
 import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
@@ -43,7 +43,18 @@ import * as FL from "./advfloors.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
+import * as WD from "./advworld.js";
+import * as S2 from "./advsecrets2.js";
+import * as SHOP from "./advshop.js";
+import * as LK from "./advlocks.js";
+import * as CB from "./advcombat.js";
+import * as CO from "./advcombo.js";
+import * as MU from "./advmoveup.js";
 import * as A from "./adventure.js";
+import * as F2 from "./advfoes2.js";
+import * as BM from "./advboss-moves.js";
+import * as MB from "./advminiboss.js";
+import * as CW from "./advcrew.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -104,8 +115,10 @@ export const BIG = 1e6;            // the stand-in's health: it never faints; th
 const MAX_ZONES = 40;
 export const AREA_IDS = Object.keys(AREAS);
 export const areaName = (id) => (AREAS[id] || AREAS.willow).name;
-/** The guardian's GUARDIANS row for an area: by the area's id, or by the boss its advareas row names. */
-export function guardianKey(id) {
+/** The guardian's GUARDIANS row for an area: by the area's id, or by the boss its advareas row names. `fresh`: with the
+ * new bosses (prototype adv_bosses_new), an area's own new one first. */
+export function guardianKey(id, fresh = false) {
+  if (fresh && BM.BOSS_OF[id]) return BM.BOSS_OF[id];
   if (GUARDIANS[id]) return id;
   const want = AREAS[id] && AREAS[id].guardian;
   if (want && GUARDIANS[want]) return want;
@@ -129,22 +142,25 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
+  big = false, secrets2 = false, shops = false,
+  finish = false, combos = false, moveUps = false,
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
   // `keys`: the mini bosses' keys exist, prototype adv_minibosses; `hasKey(keyId)`: whether this run holds one)
-  if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null, { keys: !!keys });
+  if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, { keys: !!keys });
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
-    arena = ground.generateMap(seed >>> 0, { theme: info.theme, cols: info.cols, rows: info.rows });
-    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || arena;
+    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
+    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null) || arena;
   }
   let floorPlan = null;
   if (floors && !map && FL.FLOOR_AREAS[area]) { // (prototype adv_floors: a second floor on the same sheet, under a band of wall; advfloors.js)
     const plan = FL.FLOOR_AREAS[area];
     let lower = ground.generateMap((seed ^ 0xf100d5) >>> 0, { theme: info.theme, cols: info.cols, rows: plan.rows });
-    if (!info.built && dressMap) lower = dressMap(lower, area, rng32(seed ^ 0x10e7f), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || lower;
+    if (!info.built && dressMap) lower = dressMap(lower, area, rng32(seed ^ 0x10e7f), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null) || lower;
     const sheet = FL.stack(arena, lower, plan);
     if (sheet) { arena = sheet; floorPlan = plan; }
   }
@@ -170,8 +186,15 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
   a.farAt = -99;
+  a.finish = !!finish && !!cardMode; // (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
+  a.moveUps = !!moveUps; // (prototype adv_move_ups: items that sit on one attack; advmoveup.js)
+  a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
+  a.finishing = null;
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy);
+  if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
@@ -180,6 +203,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
   a.pits = laid && shared.canyon.pits.length ? PT.newPits(shared.canyon.pits) : null; // (Cíbola's sand pits, advpits.js; before anything is placed: nothing goes in a pit's reach)
+  a.world = big && !map && !a.floors ? WD.newWorld(a, { seed, fits: (p) => p.x >= 72 && p.y >= 30 && p.x <= a.width - 72 && p.y <= a.height - 30 && slabFits(a, p) }) : null; // (prototype adv_big_areas: a Waystone to find, and what points to it)
+  a.secretRows = secrets2 && !map ? S2.secretsFor(area, secretsOf(area), seed) : null; // (prototype adv_secrets_new)
+  if (minibosses && !map && LK.rowsFor(area).length) a.secretRows = [...LK.rowsFor(area), ...(a.secretRows || secretsOf(area))]; // (prototype adv_minibosses: what a mini boss's key opens)
   placeThings(a);
   placeCrossings(a);
   placeMarks(a);
@@ -189,14 +215,20 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
   a.hasKey = typeof hasKey === "function" ? hasKey : null;
   if (laid) layCanyon(a, seed); // (its secrets, at the spots its layout gives them)
+  a.shop = null;
+  if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
+  a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
+  if (a.crewOn) CW.begin(a, seed, crewApi(a));
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
+  if (a.bossesNew) BM.placeSleeper(a, GUARDIANS[guardianKey(area, true)], (x, y) => ground.canStand(shared, x, y, walker("stone"))); // (a boss that sleeps is there from the start)
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
-  a.pace = info.pace > 0 ? info.pace : 1; // (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
+  a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
+  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -308,12 +340,12 @@ export function stairsFrom(a, p) {
 }
 /** The creature is on another floor now: at `to`. The attacks that were on their way are left behind, whatever it was
  * aiming at is let go, and the screen fades in. By the stairs, the foes that were after it close by come too, a moment
- * later, one after another (never a guardian, never one that is rooted). */
+ * later, one after another (never a guardian, a mini boss, nor one that is rooted). */
 function changeFloor(a, to, by, events, from = null) {
   const fl = a.floors, m = me(a);
   if (by === "stairs" && from) {
     let k = 0;
-    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y };
+    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !(FOES[f.kind] || {}).mini && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y };
   }
   Object.assign(m, { x: to.x, y: to.y, vx: 0, vy: 0 });
   if (m.air && m.air.jump) m.air = null;
@@ -553,9 +585,9 @@ function slabNear(a, p) {
 
 /** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
+  const way = a.world ? a.world.way : slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
-  for (let i = 0; i < SATCHELS; i++) {
+  for (let i = 0; i < (a.world ? WD.BIG_AREAS[a.area].satchels : SATCHELS); i++) {
     let s = null;
     for (let k = 0; k < 12 && !s; k++) {
       const p = spotAt(a, null, { min: 180 });
@@ -734,13 +766,13 @@ function steadyAt(a, x, y) {
 
 /** The area's secrets (its `secrets` row), each placed by its kind (advsecrets.js SECRET_KINDS). */
 function placeSecrets(a) {
-  for (const s of secretsOf(a.area)) {
-    const K = SX.SECRET_KINDS[s.kind];
+  for (const s of a.secretRows || secretsOf(a.area)) {
+    const K = kindOf(s);
     if (K && K.place) K.place(secretCtx(a, s, null));
   }
 }
-const kindOf = (t) => SX.SECRET_KINDS[t.kind] || null;
-const rowOf = (a, t) => secretsOf(a.area).find((s) => s.kind === t.kind) || {};
+const kindOf = (t) => SX.SECRET_KINDS[t.kind] || S2.SECRET2_KINDS[t.kind] || LK.LOCK_KINDS[t.kind] || null;
+const rowOf = (a, t) => (a.secretRows || secretsOf(a.area)).find((s) => s.kind === t.kind) || {};
 /** A secret opens: what it hides shows, its kind's open() runs, the player is told. */
 function openSecret(a, t, events) {
   if (t.open) return;
@@ -749,11 +781,12 @@ function openSecret(a, t, events) {
   const K = kindOf(t);
   if (K && K.open) K.open(secretCtx(a, rowOf(a, t), t));
   if (t.door) openDoor(a, t.door, events); // (Cíbola: the seal stones' vault, the feather door's room)
-  events.push({ kind: "secret", what: t.kind, thing: t.id, x: t.x, y: t.y });
+  events.push({ kind: "secret", what: LK.openLine(t) || t.kind, thing: t.id, x: t.x, y: t.y });
 }
 /** Beating a secret's last guard opens it. */
 function guardDown(a, f, events) {
   const t = a.things.find((x) => x.id === f.guard);
+  if (CW.guardsGone(a, t, f, events)) return; // (prototype adv_crew: a caged Muffle's)
   if (!t || t.open || a.foes.some((o) => o.guard === t.id && o !== f && !o.leave)) return;
   openSecret(a, t, events);
 }
@@ -797,7 +830,8 @@ function hazardTick(a, h, events) {
 /** The foe director's next pick: the area's locals, and the Collector's makings more often as the fog thickens. */
 function pickFoe(a, first = false) {
   if (a.foePool) return a.foePool[Math.floor(a.rand() * a.foePool.length)];
-  const pool = AREA_FOES[a.area] || AREA_FOES.willow;
+  const pool = AREA_FOES[a.area] || AREA_FOES.willow, own = a.foesNew ? F2.nativesOf(a.area) : null; // (prototype adv_foes_new: the area's own new foes)
+  if (own && a.rand() < own.share) return own.kinds[Math.floor(a.rand() * own.kinds.length)];
   const list = a.rand() < (first ? 0.2 : makingShare(fog(a))) ? pool.makings : pool.locals;
   return list[Math.floor(a.rand() * list.length)];
 }
@@ -806,6 +840,7 @@ function spawn(a, kind, start = false, place = null, elite = null) {
   if (!info) return null;
   let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
+  if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
   if (a.high && !place && !info.rooted && farKind(kind) && a.rand() < LEDGE_SHARE) { // (prototype adv_high_ground: a far attacker likes a hill's edge to stand on)
     const m = me(a);
@@ -814,7 +849,8 @@ function spawn(a, kind, start = false, place = null, elite = null) {
   }
   const el = elite && FM.ELITES[elite] ? FM.ELITES[elite] : null;
   const k = A.foeScale(fog(a)) * (el ? el.hp || 1 : 1);
-  const tune = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { hp: 1, atk: 1 }; // (prototype adv_cards)
+  const base = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { hp: 1, atk: 1 }; // (prototype adv_cards)
+  const tune = a.finish && !CB.isThing(info) ? { hp: base.hp * CB.hpK(), atk: base.atk * CB.FIN.atk } : base; // (prototype adv_finishers: its `hits` bring it to its worn line)
   const f = {
     id: ++a.seq, kind, x: at.x, y: at.y, home: { x: at.x, y: at.y }, max: Math.round(info.hp * k * tune.hp), hp: Math.round(info.hp * k * tune.hp), atk: info.atk * k * tune.atk, def: info.def,
     type: info.element, state: "wander", path: null, replan: 0, wanderTo: null, wanderAt: 0, nextAt: 0.8 + a.rand() * 1.5, act: null, face: -1, hurt: 0,
@@ -950,6 +986,13 @@ function foeThink(a, f, h, events) {
     if (!FOES[f.kind] || FOES[f.kind].family !== "making") walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
     return;
   }
+  if (f.worn && CB.wornTick(a, f, statsOf(f), events)) { // (prototype adv_finishers: worn down, it does nothing)
+    if ((statsOf(f) || {}).wornTick) FM.TICK[statsOf(f).tick](foeCtx(a, f), h); // (but El Testigo goes down on the limb that gave way: advboss-moves.js)
+    else if (f.show) MB.sag(f, true); // (one built from parts: down on the ground, never frozen half way through a leap)
+    f.sagged = !!f.show;
+    return;
+  }
+  if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -1324,7 +1367,7 @@ function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
 // ---------- the foes being hit ----------
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
-  if (f.leave || dmg <= 0 || (f.hidden && !extra.self)) return;
+  if (f.leave || dmg <= 0 || (f.hidden && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
   const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
   if (hook) {
     const m = me(a);
@@ -1333,6 +1376,7 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     dmg = Math.max(0, Number(ctx.dmg) || 0);
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
+  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S })) return; // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);
@@ -1341,25 +1385,27 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
 function beaten(a, f, events) {
   f.leave = 1e-6;
   f.act = null;
+  if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
   const info = statsOf(f);
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
   const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
-  const bits = Math.min(6, Math.max(2, Math.round(n / 4)));
+  const free = a.finish && CB.isThing(info); // (prototype adv_finishers: a thing broken by free attacks pays nothing)
+  const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
     const ang = a.rand() * Math.PI * 2, r = 6 + a.rand() * 18;
     a.drops.push({ id: ++a.seq, kind: "letters", n: Math.round(n / bits), x: f.x + Math.cos(ang) * r, y: f.y + Math.sin(ang) * r, t: 0, shape: Math.floor(a.rand() * 6) });
   }
-  if (!f.guardian && a.rand() < IT.dropChance(a.run.items)) dropAt(a, "item", IT.rollChest("drop", a.rand, a.run.items)[0], { x: f.x, y: f.y + 4 });
-  events.push(...doFx(a, IT.onWin(a.ist, a.run.items, { time: a.inst.time, left: a.foes.filter((o) => !o.leave).length }), null));
+  if (!free && !f.guardian && a.rand() < IT.dropChance(a.run.items)) dropAt(a, "item", IT.rollChest("drop", a.rand, a.run.items)[0], { x: f.x, y: f.y + 4 });
+  if (!free) events.push(...doFx(a, IT.onWin(a.ist, a.run.items, { time: a.inst.time, left: a.foes.filter((o) => !o.leave).length }), null));
   // when beaten, each one leaves something in its place (the plan, 6.6 "When beaten"; advfoemoves.js BEATEN)
   const left = FOES[f.kind] && FM.BEATEN[FOES[f.kind].beaten || f.kind]; // (a row's `beaten`, else the entry named after the foe)
   if (left) left(foeCtx(a, f));
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
-  events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: n, guardian: !!f.guardian });
+  events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: free ? 0 : n, guardian: !!f.guardian });
   if (f.guardian && a.finds) { // (prototype adv_finds: its own Guardian item now and then, else an Uncommon, straight into the bag)
     const g = GUARDIANS[f.guardian];
     if (g && !g.collector) {
@@ -1426,6 +1472,8 @@ export function takeRoad(a, thingId) {
   a.endAt = a.inst.time + ROAD_ENTER_S;
   return [{ kind: "road-taken", area: t.door.area, thing: t.id, x: t.x, y: t.y }];
 }
+/** "Find the Waystone" tapped: the guiding light comes at once (prototype adv_big_areas). */
+export const callLight = (a) => WD.callLight(a.world);
 /** Past the sealed door: on to the doors, as when a guardian falls with no door due. */
 export function walkOn(a) {
   if (a.over || a.phase !== "cleared" || !a.sealedShown || a.endAt) return [];
@@ -1438,7 +1486,7 @@ export function walkOn(a) {
  * player hasn't walked off; else the one already engaged while it stays near, else the nearest within ENGAGE. */
 function engage(a) {
   const m = me(a);
-  const alive = a.foes.filter((f) => !f.leave && !f.hidden);
+  const alive = a.foes.filter((f) => !f.leave && !f.hidden && !f.rising); // (`rising`: a boss still getting up, advboss-moves.js: no card is spent on it yet)
   const mine = a.picked != null ? alive.find((f) => f.id === a.picked) : null;
   if (mine && m && dist(mine, m) < PICK_KEEP) { a.engaged = mine.id; return mine; }
   a.picked = null;
@@ -1486,9 +1534,11 @@ export function addItem(a, id, events = []) {
   if (!IT.itemById(id)) return events;
   const took = IT.addItem(a.run.items, id) || id;
   applyItems(a);
-  events.push({ kind: "item", item: took, copies: a.run.items[took] || 0 });
+  events.push({ kind: "item", item: took, copies: a.run.items[took] || 0, ...(MU.found(a, me(a), took) ? { place: true } : {}) }); // (`place`: the screen asks which attack it goes on)
   return events;
 }
+/** (prototype adv_move_ups) The player's pick: upgrade `id` onto this attack of the creature out. */
+export const putUp = (a, id, move) => MU.put(a, me(a), id, move);
 /** The relic's button: its fx when ready. */
 export function useRelic(a) {
   const m = me(a);
@@ -1512,9 +1562,9 @@ function doFx(a, list, foe) {
     if (!x || typeof x !== "object") continue;
     const ev = { kind: "item-proc", do: x.do, x: (foe || m || {}).x, y: (foe || m || {}).y };
     switch (x.do) {
-      case "burn": if (foe && !foe.leave) foe.burn = { until: now + (x.s || 3), dps: x.dps || 1 }; break;
+      case "burn": if (foe && !foe.leave) foe.burn = { until: now + (x.s || 3), dps: x.dps || 1 }; CO.coatFoe(a, foe, "fire", events); break;
       case "ring": case "copy": if (foe) a.later.push({ at: now + (x.after || 0.3), foe: foe.id, dmg: x.dmg || 0, what: x.do }); break;
-      case "bolt": { const t = x.nearest || !foe || foe.leave ? m && nearestFoe(a, m, 320) : foe; if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; } break; }
+      case "bolt": { const t = x.nearest || !foe || foe.leave ? m && nearestFoe(a, m, 320) : foe; if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; CO.coatFoe(a, t, "charge", events); } break; }
       case "arc": { const t = foe && nearestFoe(a, foe, x.r || 110, foe); if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; ev.from = { x: foe.x, y: foe.y }; } break; }
       case "root": if (foe && !foe.leave) foe.rootUntil = Math.max(foe.rootUntil || 0, now + (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
       case "stun": if (foe && !foe.leave) foe.dizzy = Math.max(foe.dizzy || 0, (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
@@ -1629,7 +1679,7 @@ function foeCtx(a, f, extra = {}) {
     get hazard() { return a.hazard; },
     hz: HZ,
   };
-  return { a, f, info: statsOf(f), me: m, d: m ? dist(f, m) : 1e9, api, ...extra };
+  return { a, f, info: statsOf(f), fog: fog(a), me: m, d: m ? dist(f, m) : 1e9, api, ...extra };
 }
 /** The safe helpers for advsecrets.js (secrets and hazards). */
 function areaApi(a) {
@@ -1667,8 +1717,8 @@ function areaApi(a) {
       return out;
     },
     props: (id) => (a.map.props || []).filter((p) => p.id === id),
-    // (a mini boss's key, notes: adventure-contracts.md: the run holds it once that mini boss is beaten; the foes session's own `hasKey` when the screen hands it in)
-    hasKey: (keyId, from) => (a.hasKey ? !!a.hasKey(keyId) : !!(a.run.beaten && a.run.beaten[from] > 0)),
+    // (a mini boss's key: advminiboss.js. Asked of the run as it is in this area, not of the screen's saved copy, which changes only at a Waystone: a key won here opens its door here)
+    hasKey: (keyId) => (a.hasKey ? !!a.hasKey(keyId) : MB.hasKey(a.run, keyId)),
     setProp(p, patch) { if (p && patch && typeof patch === "object") Object.assign(p, patch); },
     heal(frac) { const m = me(a); if (m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * Math.max(0, frac)); },
     hurtMe(frac, { from = null } = {}) {
@@ -1691,6 +1741,16 @@ function areaApi(a) {
     word: () => (a.inst.ask ? a.inst.ask("adv_puzzle", a.inst) : null), // (a game word for a puzzle: q.prompt, q.options, q.answer)
   };
   return a.areaApi;
+}
+/** What advcrew.js needs of the engine (prototype adv_crew). A Muffle's blow goes through hurtFoe like any other. */
+function crewApi(a) {
+  return (a.crewApi ||= {
+    area: areaApi(a), me: () => me(a), shielded: () => shielded(a), focused: () => focused(a),
+    hurt: (f, dmg, events, extra) => hurtFoe(a, f, dmg, events, extra),
+    stand: (x, y) => feetOk(a, x, y), level: (p, q) => levelWith(a, p, q), rooted: (f) => !!(statsOf(f) || {}).rooted,
+    blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i < n; i++) if (a.ground.blocksShot(a.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return true; return false; },
+    letters: (n) => A.lettersFor(n, fog(a)),
+  });
 }
 const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 
@@ -1867,6 +1927,7 @@ export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk
  * Under a second the answer doesn't count and the move waits for the next card. */
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
+  if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const ev = LB.cardAnswer(a.inst, ans);
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -1879,6 +1940,30 @@ export function cardAnswer(a, ans = {}) {
   }
   return ev;
 }
+/** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
+ * the same; the last one asked sets the blow off. */
+function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
+  const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
+  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
+  a.inst.answers.cards++;
+  const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
+  a.fired.push(...CB.answered(a, statsOf, { show: (move, version) => showMove(a, move, version) })); // (told with the next step, which the arena draws, a card still open or not)
+  ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
+  return ev;
+}
+/** The finishing move seen: the creature's own move goes off at the foe as it always does, off its cooldowns (it is
+ * always ready, and it costs none). In the air it only lands. */
+function showMove(a, move, version) {
+  const m = me(a);
+  if (a.jump || !m || m.fainted) return [];
+  const keep = { cd: { ...m.cd }, cdOf: { ...m.cdOf }, boost: m.boost, boostLeft: m.boostLeft }, aim = a.inst.ctl.me.aim;
+  Object.assign(m, { recover: 0, stun: 0, cd: {} });
+  a.inst.ctl.me.aim = null;
+  const ev = LB.useNow(a.inst, "me", move, 1, version).filter((e) => e.kind !== "refused");
+  Object.assign(m, keep);
+  a.inst.ctl.me.aim = aim;
+  return ev;
+}
 /** The open card put away unanswered (the dock closed): no move, nothing else happens. */
 export const cardCancel = (a) => LB.cardCancel(a.inst);
 
@@ -1888,7 +1973,7 @@ export const cardCancel = (a) => LB.cardCancel(a.inst);
  * pictures before the arena shows (adventure-draw.js). */
 export function foeKinds(a) {
   const pool = a.foePool || [...(AREA_FOES[a.area] || AREA_FOES.willow).makings, ...(AREA_FOES[a.area] || AREA_FOES.willow).locals];
-  return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k]);
+  return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k] && !FOES[k].rig); // (one built from parts has no strips to ask for)
 }
 export function nearThing(a) {
   const m = me(a);
@@ -1897,6 +1982,8 @@ export function nearThing(a) {
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
     && !(t.kind === "waystone" && t.awake)
+    && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
+    && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
   const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
@@ -1916,7 +2003,9 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
+  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CW.isCrew(best)) return CW.offer(best);
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
@@ -1924,7 +2013,7 @@ export function nearThing(a) {
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1934,12 +2023,23 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   if (near.kept) { a.seal.need = near.of; a.seal.got = near.kept; } // (the cards answered on an earlier visit are in it already)
   return { ok: true };
+}
+/** The stall's ware `wareId` chosen: its real cards open, as a chest's do (prototype adv_shops, advshop.js). */
+export function openWare(a, thingId, wareId) {
+  const near = nearThing(a);
+  if (!near || near.thing !== thingId || near.kind !== "stall") return { ok: false, why: "far" };
+  const w = near.wares.find((x) => x.id === wareId && !x.sold);
+  if (!w) return { ok: false, why: "sold" };
+  if (a.run.letters < w.letters) return { ok: false, why: "letters" };
+  if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" };
+  a.seal = { thing: thingId, kind: "stall", ware: w.id, letters: w.letters, ...A.newSeal(w.cards) };
+  return { ok: true, cards: w.cards };
 }
 /** One real card answered (review.js's onAnswer payload): returns the events (the satchel opened, the Waystone awake). */
 export function sealAnswer(a, ans, now = Date.now()) {
@@ -1951,12 +2051,23 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
+  if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
     t.open = true;
     a.sealedTaken = t.road;
     a.endAt = a.inst.time + SEALED_OPEN_S;
     events.push({ kind: "sealed-open", area: t.road, thing: t.id, x: t.x, y: t.y });
+    return events;
+  }
+  if (t.kind === "stall") { // (prototype adv_shops: the ware is paid for)
+    if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
+    a.run.letters -= s.letters;
+    events.push(...SHOP.sold(a, t, s.ware, {
+      heal: (k) => { for (const m of a.inst.mine) m.hp = m.fainted ? m.hp : Math.min(m.max, m.hp + m.max * k); },
+      item: (id) => { const ev = []; addItem(a, id, ev); return ev; },
+      take: (id) => { const n = (a.run.items[id] || 0) - 1; if (n > 0) a.run.items[id] = n; else delete a.run.items[id]; }, // (given in a swap; the item that comes puts the numbers on)
+    }));
     return events;
   }
   if (CH.isChest(t)) {
@@ -2057,11 +2168,12 @@ export function closeOffer(a) {
 export const GUARD_HP_FOG = 0.5;
 function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
-  const gid = guardianKey(a.area);
-  const g = GUARDIANS[gid];
-  const tune = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { guardHp: 1, guardAtk: 1 }; // (prototype adv_cards)
+  const gid = guardianKey(a.area, a.bossesNew);
+  const g = GUARDIANS[gid], up = g.asleep ? BM.wakeSleeper(a) : null; // (its statue gets up where it stands)
+  const base = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { guardHp: 1, guardAtk: 1 }; // (prototype adv_cards)
+  const tune = a.finish ? { guardHp: base.guardHp * CB.FIN.guardHp, guardAtk: base.guardAtk * CB.FIN.guardAtk } : base;
   const k = A.foeScale(fog(a)) * tune.guardAtk, kHp = (1 + (A.foeScale(fog(a)) - 1) * GUARD_HP_FOG) * tune.guardHp; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
-  const at = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null;
+  const at = up || (a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null);
   const f = {
     id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * kHp), hp: Math.round(g.hp * kHp),
     atk: g.atk * k, def: g.def, type: g.element, state: "chase", path: null, replan: 0, nextAt: a.inst.time + 2.5, act: null, face: -1, hurt: 0, dizzy: 0, leave: 0, burn: null,
@@ -2128,20 +2240,27 @@ export function step(a, dt) {
     if (e.kind === "end") continue;
     if (e.kind === "hit" && e.target === "foe") {
       if (!foe) continue;
+      if (foe.worn) { if (a.finishing && a.finishing.foe === foe.id) a.finishing.hitAt = inst.time; continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
       const m1 = me(a);
       const r = IT.onHit(a.ist, a.run.items, { dmg: e.dmg, heavy: !!e.heavy, atk: m1 ? m1.atk : 10, time: inst.time, rand: a.rand });
-      const dmg = Math.max(0, r.dmg);
+      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1);
       extra += dmg - e.dmg;
       events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y });
       events.push(...doFx(a, r.fx, foe));
+      const coat = a.moveUps ? MU.coatFor(a, m1, e.move) : null; // (the Lamp oil: oil instead of the creature's own)
+      if (coat) CO.coatFoe(a, foe, coat, events);
+      else if (a.combos) CO.onHit(a, foe, e.element, events);
+      if (a.moveUps) MU.afterHit(a, m1, e.move, foe, { stand: (o, x, y) => a.ground.canStand(a.map, x, y, walker(o.type)) }, events);
       continue;
     }
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
+    if (a.combos && e.kind === "prop-break") CO.onBreak(a, e, events);
     if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
     events.push(e);
   }
   if (foe && taken + extra > 0) hurtFoe(a, foe, Math.max(0, taken + extra), events);
+  if (a.finishing) CB.finishTick(a, statsOf, { beaten: (f, evs) => beaten(a, f, evs) }, events); // (prototype adv_finishers)
   const m = me(a);
   // items that work every moment (onTick: Root boots standing still), and moves ready sooner (the Cooling leaf)
   if (m && !m.fainted) {
@@ -2156,6 +2275,7 @@ export function step(a, dt) {
     if (a.hazard && HZ.hazardAt) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
+    if (a.moveUps && cdBefore) for (const id of Object.keys(m.cd)) { const k = MU.waitMult(a, m, id); if (k < 1 && m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / k - 1)); } // (the Coiled spring)
     const up = !!a.jump; // (prototype adv_jump: over what lies on the ground, an ink puddle or a patch of fire)
     for (const p of a.puddles) if (!up && inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
@@ -2166,15 +2286,19 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  if (a.world) WD.tick(a, h, events, shielded(a) || a.phase !== "explore");
+  if (a.shop) SHOP.tick(a, events);
+  if (a.crewOn) CW.tick(a, h, events, crewApi(a)); // (prototype adv_crew)
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
+  if (a.combos) CO.tick(a, h, events); // (prototype adv_combos)
   CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
     if (r.mine || inst.time >= r.until) continue;
     // (never a guardian: a Puffcap's ring beside the Si'lat put back 8% of its health a second, the owner, 2026-12-13:
     // "the boss's health was barely moving at all")
-    for (const f of a.foes) if (!f.leave && !f.guardian && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
+    for (const f of a.foes) if (!f.leave && !f.guardian && !f.worn && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
   }
   a.rings = a.rings.filter((r) => inst.time < r.until);
   a.puddles = a.puddles.filter((p) => inst.time < p.until);
@@ -2233,8 +2357,8 @@ function director(a, h) {
   if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const mf = a.floors ? floorOf(a, me(a)) : 0;
   if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
-  const awake = a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
-  a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js)
+  const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
+  a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js, and the finishing moves')
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
   if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
   const kind = a.nextKind, elite = a.nextElite || null;
@@ -2292,10 +2416,13 @@ function foeView(a, f) {
   const info = g || FOES[f.kind];
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
-  return { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
+  const w = CB.wornView(a, f, statsOf(f)); // (prototype adv_finishers)
+  const coat = a.combos ? CO.coatNow(a, f) : null; // (prototype adv_combos)
+  return { ...(w ? { fin: w } : {}), ...(coat ? { coat } : {}), id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
+           ...(f.show ? { show: f.show, tall: info.tall || 0 } : {}), // (one built from parts: what its joints are doing, advboss-draw.js)
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }
 export function view(a) {
@@ -2325,8 +2452,16 @@ export function view(a) {
     relic: a.ist.relic || null, relicWait: IT.relicWait(a.ist, a.inst.time), glyphs: IT.glyphs(a.ist, a.run.items), shellHp: a.shell && a.inst.time < a.shell.until ? a.shell.hp : 0,
     patches: a.patches.map((p) => ({ ...p })), slowTime: a.inst.time < a.until.slow, unseen: a.inst.time < a.until.unseen,
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
+    ...(a.world ? { world: WD.view(a, a.inst.time < a.until.reveal ? 3 : IT.mapLevel(a.run.items)) } : {}), // (prototype adv_big_areas)
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
+  if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
+  if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
+  if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
+    const w = a.finishing ? null : CB.target(a);
+    v.adv.finish = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null;
+    if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
+  }
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)
     const of = jumpsOf(a);
     v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })),
@@ -2344,6 +2479,7 @@ export function view(a) {
       tiles: a.map.advTiles, drawn: (g) => !!(a.ground.TERRAIN && a.ground.TERRAIN[g]) }; // (its own grounds, and which of them have their picture: the stand-ins get a wash of colour)
   }
   if (a.redGround && v.adv) v.adv.redGround = { rims: a.map.light !== "night" }; // (`rims`: by day and at dusk; at night each has its own small light)
+  if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;
   return v;
@@ -2354,8 +2490,10 @@ export function result(a) {
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
            letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, fightCards: ans.cards || 0, // (fightCards: the card fights' own)
            minutes: a.run.minutes, areas: a.won ? 1 : 0,
+           ...(a.moveUps && a.run.ups ? { ups: { ...a.run.ups } } : {}), // (prototype adv_move_ups)
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
+           ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), // (prototype adv_crew)
            hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }
