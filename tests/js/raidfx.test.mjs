@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACTS, MAX_CUES, bossPose, cueLife, cuesFor, chainCues, gestureOf, GESTURE_IDS, hintsFor, onShape, unsorted } from "../../web/js/game/raidfx.js";
 import { ELEMENTS, PIECES, RAMPS, STARTS, VARIANTS, VERSION_RAMPS, colour, paint, rampOf, sizeFor } from "../../web/js/game/raidfxart.js";
-import { raidFxDrawer } from "../../web/js/game/raidfx-draw.js";
+import { DRAWN_IN, OWN, raidFxDrawer, recolour } from "../../web/js/game/raidfx-draw.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
 import { LOOKS } from "../../web/js/game/raidvariants.js";
 import { elementOfVersion } from "../../web/js/game/raidelements.js";
@@ -140,4 +140,16 @@ test("a new attack without a row still lands as something; the switch starts off
   assert.equal(gestureOf({ move: "not_there", kind: "cone" }), "breath");
   assert.equal(PROTOTYPES.raid_fx.released, false);
   void cueLife; void VARIANTS;
+});
+
+test("an attack's own drawing takes its place as soon as there is one, in the version's colours", () => {
+  const ctx = paper(), mine = { width: 768, height: 96 }, seen = [];
+  ctx.drawImage = (img) => seen.push(img);
+  const fx = raidFxDrawer({ ctx, element: () => "ember", version: () => "ifrit/base", make, art: (move, part) => (move === "garble_rain" && part === "land" ? { img: mine, frames: 8 } : null) });
+  const zones = zonesOf("garble_rain");
+  for (let t = 0; t < zones[0].warn + 0.3; t += 1 / 60) { fx.update({ zones: zones.map((z) => ({ ...z, t, landed: t >= z.warn, warnT: 0 })), me: null, allies: [] }, 1 / 60, 16); seen.length = 0; fx.ground(VIEW); fx.over(VIEW); }
+  assert.equal(seen.filter((i) => i === mine).length, zones.length); assert.ok(seen.length > zones.length, "the element's pieces stay round it");
+  const d = recolour(new Uint8ClampedArray([0x90, 0x5e, 0xa9, 255, 255, 255, 255, 255, 0x90, 0x5e, 0xa9, 0]), RAMPS.ember);
+  assert.deepEqual([...d], [0xfb, 0x6b, 0x1d, 255, 255, 255, 255, 255, 0x90, 0x5e, 0xa9, 0]);
+  assert.deepEqual(DRAWN_IN, RAMPS.dusk.slice(0, 6)); assert.equal(OWN.sprout.map.length, PIECES.sprout.frames);
 });

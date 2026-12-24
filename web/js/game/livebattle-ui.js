@@ -16,7 +16,7 @@ import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STON
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { gapArrows, gapHalf, ringPath, waveAlpha } from "./ringshape.js";
 import { WAVE_S } from "./crowdbattle.js";
-import { raidFxDrawer } from "./raidfx-draw.js";
+import { raidFxDrawer, recolour } from "./raidfx-draw.js";
 import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
@@ -742,7 +742,7 @@ export function runLiveBattle(setup, vocab) {
   let v = viewNow();
   // (a raid's attacks, prototype "raid_fx": never Adventure's, whose foes have their own)
   const raidElement = () => (v && v.raid ? elementOfVersion(v.raid.boss, v.raid.look) : "dusk");
-  const RFX = RAID && !ADV && RAID_FX ? raidFxDrawer({ ctx, calm, version: () => (v && v.raid ? `${v.raid.boss}/${v.raid.look}` : ""), element: raidElement }) : null;
+  const RFX = RAID && !ADV && RAID_FX ? raidFxDrawer({ ctx, calm, art: (move, part) => ownArt(move, part), version: () => (v && v.raid ? `${v.raid.boss}/${v.raid.look}` : ""), element: raidElement }) : null;
   // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   let rbody = null;
@@ -1739,6 +1739,23 @@ export function runLiveBattle(setup, vocab) {
    * yet must not hold the arena's first picture back). */
   const foeArt = (move, part) => { const fam = ADV && FOE_FX ? familyOf(move) : null; const img = fam && want(fxFile(fam, part)); return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null; };
   const bossArt = (move, part) => { const n = BOSS_FX[move] && BOSS_FX[move][part]; if (!n) return null; const img = want(`boss/fx/${move}_${part}.png`); return img ? { img, frames: n } : null; };
+  /** An attack's own drawing with raid_fx: in the colours of the version the boss comes in when it was drawn for that
+   * (BOSS_FX `ramp`); the Marid's older ones, in lightning's own colours, only while he is lightning. */
+  const inVersion = new Map();
+  const ownArt = (move, part) => {
+    const row = BOSS_FX[move];
+    if (!row || !row[part] || !(row.ramp || raidElement() === "spark")) return null;
+    const a = bossArt(move, part);
+    if (!a || !row.ramp) return a;
+    const ramp = rampOf(raidElement(), `${v.raid.boss}/${v.raid.look}`), key = `${move}|${part}|${ramp.join()}`;
+    if (!inVersion.has(key)) {
+      const c = document.createElement("canvas"); c.width = a.img.width; c.height = a.img.height;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(a.img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height); recolour(d.data, ramp); g.putImageData(d, 0, 0);
+      inVersion.set(key, { img: c, frames: a.frames });
+    }
+    return inVersion.get(key);
+  };
   /** The part of the ground a zone can cover, cut to what is on screen. */
   function zoneBox(z, view) {
     const r = z.kind === "circle" ? z.r : z.kind === "petals" ? z.r + z.pr * 1.5 : z.kind === "spiral" ? SPIRAL_MAX + z.w : z.kind === "cross" || z.kind === "line" ? z.len
@@ -2523,7 +2540,7 @@ export function runLiveBattle(setup, vocab) {
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
           if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t(trickText().guard), x, y - 60, "weak"); break; }
-          const own = isBossMove(ev.move) && !RFX ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
+          const own = !isBossMove(ev.move) ? null : RFX ? ownArt(ev.move, "hit") : bossArt(ev.move, "hit"); // a boss move's own hit (decision 84 A)
           const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
           else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });

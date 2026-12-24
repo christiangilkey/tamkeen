@@ -10,15 +10,33 @@
 import { PIECES, STARTS, VARIANTS, colour, paint, rampOf, sizeFor } from "./raidfxart.js";
 import { ACTS, bossPose, chainCues, cueLife, cuesFor, gestureOf, hintsFor } from "./raidfx.js";
 
+/** Which of an attack's own drawings (raid.js BOSS_FX; the art brief's pieces) takes the place of which code piece: its
+ * name, its point in the frame, and which of its frames stands for each of the code piece's. */
+export const OWN = {
+  fall: { part: "fly", at: [0.5, 0.5], each: 0.07 },
+  sprout: { part: "front", at: [0.5, 0.875], map: [0, 0, 1, 2, 3, 2, 4, 5, 5] },
+  burst: { part: "land", at: [0.5, 0.75] },
+  scar: { part: "stay", at: [0.5, 0.5] },
+  hint: { part: "mark", at: [0.5, 0.5], each: 0.12 },
+};
+/** The six colours an attack's own drawing is made in (the art brief), swapped for the version's; white stays. */
+export const DRAWN_IN = ["#2e222f", "#45293f", "#6b3e75", "#905ea9", "#a884f3", "#eaaded"];
+export function recolour(data, ramp) {
+  const num = (c) => parseInt(c.slice(1), 16), to = new Map(DRAWN_IN.map((c, i) => [num(c), num(ramp[i])]));
+  for (let i = 0; i < data.length; i += 4) { if (!data[i + 3]) continue; const c = to.get((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]); if (c != null) { data[i] = c >> 16; data[i + 1] = (c >> 8) & 255; data[i + 2] = c & 255; } }
+  return data;
+}
+
 const PAINT_MS = 2.5;       // at most this long a frame painting pictures ahead of time
 const SLOW_MS = 22, FINE_MS = 18.5, JUDGE = 45; // frames slower than this for JUDGE frames: lighter; faster again: back
 
 /**
  *   ctx      the arena's canvas, in world px
  *   calm()   the device's "less movement"
+ *   art(move, part) the attack's own drawing, if there is one: {img, frames}, already in the version's colours
  *   version() the boss and its version ("ifrit/whitehot"), for its colours; element(zone) an attack's element
  */
-export function raidFxDrawer({ ctx, calm = () => false, version = () => "", element = () => "dusk", make = () => document.createElement("canvas") }) {
+export function raidFxDrawer({ ctx, calm = () => false, version = () => "", element = () => "dusk", art = () => null, make = () => document.createElement("canvas") }) {
   const strips = new Map(); // "element|version|piece|size|shape" → {img, g, w, h, ax, ay, done: Set}
   const wanted = [];        // pictures to paint ahead: [strip, frame]
   const zones = new Map();  // an attack's number → {z, cues, hints, s: seconds since it landed, gone}
@@ -46,6 +64,16 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
     if (flip) { ctx.save(); ctx.translate(Math.round(x), 0); ctx.scale(-1, 1); ctx.drawImage(s.img, i * s.w, 0, s.w, s.h, -s.ax, Math.round(y) - s.ay, s.w, s.h); ctx.restore(); }
     else ctx.drawImage(s.img, i * s.w, 0, s.w, s.h, Math.round(x) - s.ax, Math.round(y) - s.ay, s.w, s.h);
   };
+  /** The same place, in the attack's own drawing. False: it has none (yet), or this one of a row stays the element's. */
+  function putOwn(move, c, i, age, x, y, flip) {
+    const o = OWN[c.piece], a = o && !(c.piece === "sprout" && c.v === 0) && art(move, o.part); // (a row: two of three its own, the third the element's)
+    if (!a) return false;
+    const w = a.img.width / a.frames, h = a.img.height, n = PIECES[c.piece].frames;
+    const f = o.map ? Math.min(a.frames - 1, o.map[i]) : o.each ? Math.floor(Math.max(0, age) / o.each) % a.frames : Math.min(a.frames - 1, Math.floor((i * a.frames) / n));
+    const ax = Math.round(w * o.at[0]), ay = Math.round(h * o.at[1]);
+    if (flip) { ctx.save(); ctx.translate(Math.round(x), 0); ctx.scale(-1, 1); ctx.drawImage(a.img, f * w, 0, w, h, -ax, Math.round(y) - ay, w, h); ctx.restore(); } else ctx.drawImage(a.img, f * w, 0, w, h, Math.round(x) - ax, Math.round(y) - ay, w, h);
+    return true;
+  }
   /** Which frame of a cue shows `age` s after it began (a held one goes round in its middle frames). */
   function frameOf(c, age) {
     const p = PIECES[c.piece], at = STARTS[c.piece];
@@ -111,7 +139,8 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
       if (age < 0 || age >= cueLife(c) || !seen(view, c.x, c.y, c.R)) continue;
       if (lighter > 1 && Math.floor(c.x + c.y) % 2) continue;
       ctx.globalAlpha = (0.85 - (c.hold ? 0 : 0.45 * clearing)) * Math.min(1, (cueLife(c) - age) / 0.5);
-      put(q.el, "scar", c.R, c.v, calm() ? 1 : frameOf(c, age), c.x, c.y, c.flip);
+      const i = calm() ? 1 : frameOf(c, age);
+      if (!putOwn(q.z.move, c, i, age, c.x, c.y, c.flip)) put(q.el, "scar", c.R, c.v, i, c.x, c.y, c.flip);
     }
     ctx.restore();
   }
@@ -121,7 +150,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
     const still = calm(), list = z.kind === "circle" ? q.hints.map((h, i) => (i || q.hints.length > 1 ? h : { ...h, x: z.x, y: z.y })) : q.hints;
     ctx.save();
     ctx.globalAlpha = 0.35 + 0.55 * z.warnT;
-    list.forEach((h, i) => { if (seen(view, h.x, h.y, 10)) put(q.el, "hint", 10, h.v, still ? 1 : Math.floor(z.t / 0.13 + i * 2) % 6, h.x, h.y, false); });
+    list.forEach((h, i) => { if (seen(view, h.x, h.y, 10) && !putOwn(z.move, { piece: "hint" }, 0, still ? 0 : z.t + i * 0.2, h.x, h.y, false)) put(q.el, "hint", 10, h.v, still ? 1 : Math.floor(z.t / 0.13 + i * 2) % 6, h.x, h.y, false); });
     ctx.restore();
   }
 
@@ -143,7 +172,8 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
     for (const { q, c, age, life, x, y } of list) {
       const p = PIECES[c.piece];
       ctx.globalAlpha = still ? 0.75 * Math.min(1, (life - age) / (life * 0.6)) : !c.hold && c.piece !== "fall" && age > 0.3 ? 1 - 0.5 * clearing : 1;
-      put(q.el, c.piece, c.R, c.v, still ? Math.floor(p.frames * 0.36) : frameOf(c, age), x, y, c.flip);
+      const i = still ? Math.floor(p.frames * 0.36) : frameOf(c, age);
+      if (!putOwn(q.z.move, c, i, still ? 0 : age, x, y, c.flip)) put(q.el, c.piece, c.R, c.v, i, x, y, c.flip);
     }
     ctx.restore();
   }
