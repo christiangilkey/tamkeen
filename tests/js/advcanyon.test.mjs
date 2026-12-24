@@ -60,6 +60,51 @@ test("the row: Cíbola, laid out by hand, hidden behind the starting areas' swit
   }
 });
 
+test("the valley's six grounds are drawn as themselves: paler patches over the earth for the eye only, rock in whole slabs, nothing washed over them", () => {
+  // (the owner's pick, 2026-12-24: deep rust with paler patches; the art chat's pictures, c857ea18e and e3bd85d8a)
+  const TR = battlemap.TERRAIN;
+  const DRAWN = ["red_earth", "red_earth_pale", "slickrock", "river_bed", "red_sand", "thin_stream"];
+  for (const seed of [1, 2, 4, 8, 16]) {
+    const m = canyon(seed), g = (x, y) => m.tiles[y * CN.COLS + x];
+    assert.equal(m.base, "red_earth");
+    let red = 0, pale = 0, rock = 0, heldPale = 0, heldRock = 0;
+    for (let y = 1; y < CN.ROWS - 1; y++) for (let x = 1; x < CN.COLS - 1; x++) {
+      const i = y * CN.COLS + x, t = m.tiles[i], sides = (id) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g(x + dx, y + dy) === id).length;
+      // every tile shows the ground it is (a ramp's tile is drawn as the ground beside it, advheight: the one place a
+      // picture and its ground may differ); the paler earth is red earth to the game
+      if (DRAWN.includes(t) && !m.high.ramp[i]) assert.ok(t === m.advTiles[i] || (t === "red_earth_pale" && m.advTiles[i] === "red_earth"), `seed ${seed}: ${m.advTiles[i]} shows as ${t}`);
+      if (t === "red_earth") red++;
+      if (t === "red_earth_pale") { pale++; if (sides(t) >= 2) heldPale++; if (!m.high.ramp[i]) assert.equal(m.advTiles[i], "red_earth", `seed ${seed}: the paler earth is red earth to the game`); }
+      if (t === "slickrock") { rock++; if (sides(t) >= 2) heldRock++; }
+    }
+    assert.ok(!m.advTiles.includes("red_earth_pale"), "never a ground of its own");
+    for (const id of ["dirt", "cobbles", "sand", "shallows"]) assert.ok(!m.tiles.slice(0, CN.COLS * CN.ROWS).includes(id), `seed ${seed}: no stand-in ${id} left in the valley`);
+    assert.ok(pale / (pale + red) > 0.12 && pale / (pale + red) < 0.45, `seed ${seed}: the rust leads, the pale lies in patches (${pale} of ${pale + red})`);
+    assert.ok(heldPale / pale > 0.7, `seed ${seed}: ${heldPale} of ${pale} pale tiles lie inside a patch`);
+    assert.ok(rock / (rock + pale + red) > 0.04 && rock / (rock + pale + red) < 0.36, `seed ${seed}: some bare rock, never most of the floor (${rock})`);
+    assert.ok(heldRock / rock > 0.9, `seed ${seed}: the rock lies in slabs, ${heldRock} of ${rock} tiles with rock on two sides or more`);
+  }
+  // walked as the brief's table says (b1): the earth and the river bed plain, bare rock a little faster as cobbles, the
+  // sand a little slower, the stream as shallow water, and water to every check that asks
+  const same = (id, as) => { for (const k of ["walk", "speed", "grip", "atk", "def", "heal", "burn", "status", "shots", "favours", "bonus"]) assert.deepEqual(TR[id][k], TR[as][k], `${id}: ${k} as ${as}`); };
+  for (const [id, as] of [["red_earth", "dirt"], ["red_earth_pale", "dirt"], ["river_bed", "dirt"], ["slickrock", "cobbles"], ["red_sand", "sand"], ["thin_stream", "shallows"]]) same(id, as);
+  assert.ok(TR.slickrock.speed > 1 && TR.red_sand.speed < 1 && TR.thin_stream.speed < TR.red_sand.speed);
+  assert.ok(battlemap.WATERY.has("thin_stream") && TR.thin_stream.anim === true);
+  for (const id of ["red_earth", "red_earth_pale"]) assert.equal(AR.GROUND[id].name, "Red earth");
+  assert.equal(AR.GROUND.red_earth_pale.of, "red_earth");
+  assert.deepEqual(DRAWN.map((id) => TR[id].fills), [3, 1, 3, 2, 3, 1], "the fills' texture groups, as the pictures hold them");
+  for (const id of DRAWN) assert.ok(AR.GROUND[id].drawn && battlemap.TERRAIN[TR[id].stands], `${id}: drawn, and a colour for the mini-map (${TR[id].stands})`);
+  // without the pictures' terrain (a ground module that knows none of them) the stand-ins show and no pale is laid
+  const bare = CN.makeCanyon(3, { TERRAIN: Object.fromEntries(Object.entries(TR).filter(([id]) => !AR.GROUND[id])) });
+  assert.ok(bare.tiles.includes("dirt") && bare.tiles.includes("cobbles") && !DRAWN.some((id) => bare.tiles.includes(id)));
+  // the drawer lays nothing over the six: a wash only on the three grounds still waiting for their picture
+  const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
+  const wash = draw.slice(draw.indexOf("const WASH"), draw.indexOf("const hash"));
+  for (const id of DRAWN) assert.doesNotMatch(wash, new RegExp(`${id}:`), `no wash over ${id}`);
+  for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) { assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash until it is drawn`); assert.ok(!AR.GROUND[id].drawn); }
+  assert.doesNotMatch(draw, /function patch\(|g0 === "slickrock"|g0 === "red_earth"/, "no code-drawn patches on the earth or the rock");
+});
+
 test("red rock and valleys: more than a field with props, mirrored on some runs, never the same scenery twice", () => {
   let flips = 0;
   for (const seed of SEEDS) {

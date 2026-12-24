@@ -14,24 +14,15 @@ const CHUNK = 256, KEEP = 12;
 // Resurrect 64, as the art brief lists them: red rock dark to light, the temple's sandstone, the insides' dark
 const RED = { deep: "#45293f", d2: "#6e2727", d1: "#7a3045", mid: "#9e4539", hi: "#b33831", rim: "#cd683d", glow: "#e6904e", pale: "#fdcbb0", sand: "#fbb954" };
 const STONE = { shade: "#625565", dark: "#3e3546", base: "#ab947a", mid: "#966c6c", hi: "#fdcbb0", gold: "#f9c22b", ink: "#2e222f" };
-// A wash of colour over a ground's stand-in tile, until the canyon's own grounds are drawn: the grey paving reads as
-// sandstone, the caves' dark floor as red rock, the dirt a little redder.
-const WASH = { court_flags: "rgba(240, 190, 120, 0.38)", temple_floor: "rgba(240, 190, 120, 0.34)",
-  red_cave_floor: "rgba(158, 69, 57, 0.42)", red_earth: "rgba(179, 56, 49, 0.16)", slickrock: "rgba(179, 56, 49, 0.16)", river_bed: "rgba(230, 144, 78, 0.2)" };
-const PATCH = 6; // (tiles between the points the earth's wide patches are drawn from)
+// A wash of colour over a ground's stand-in tile, for the three grounds still waiting for their picture: the grey paving
+// reads as sandstone, the caves' dark floor as red rock. (The valley's six grounds are drawn: nothing is laid over them.)
+const WASH = { court_flags: "rgba(240, 190, 120, 0.38)", temple_floor: "rgba(240, 190, 120, 0.34)", red_cave_floor: "rgba(158, 69, 57, 0.42)" };
 const hash = (x, y, k = 0) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 export function canyonDrawer({ ctx }) {
   let of = null; // (the plan the kept pictures are of)
   const chunks = new Map();
 
-  /** 0..1, changing smoothly over a few tiles: where the earth is paler or darker. */
-  function patch(tx, ty) {
-    const gx = tx / PATCH, gy = ty / PATCH, x0 = Math.floor(gx), y0 = Math.floor(gy);
-    const fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const a = hash(x0, y0, 31), b = hash(x0 + 1, y0, 31), c2 = hash(x0, y0 + 1, 31), d = hash(x0 + 1, y0 + 1, 31);
-    return (a + (b - a) * sx) * (1 - sy) + (c2 + (d - c2) * sx) * sy;
-  }
   /** One square of rock, drawn once. */
   function chunkPic(plan, cols, rows, cx, cy, tiles = null, known = null) {
     const pic = document.createElement("canvas");
@@ -46,25 +37,7 @@ export function canyonDrawer({ ctx }) {
         const g0 = gAt(tx, ty);
         if (g0 && WASH[g0] && !(known && known(g0))) { // (not once the ground has its own picture)
           c.fillStyle = WASH[g0]; c.fillRect(x, y, T, T);
-          if (g0 === "red_earth" || g0 === "slickrock") {
-            // wide patches, paler where sand has blown in, darker where the earth is packed: no one brown field. Drawn
-            // in 4 px bits, each asking for itself with a little chance thrown in, so a patch's edge is ragged and
-            // never follows the tiles; bare rock is a paler tone that frays the same way where it meets the earth.
-            const rock = g0 === "slickrock";
-            for (let by = 0; by < T; by += 4) for (let bx = 0; bx < T; bx += 4) {
-              const px = tx * 4 + bx / 4, py = ty * 4 + by / 4, j = hash(px, py, 33);
-              const v = patch(tx + bx / T, ty + by / T) + (j - 0.5) * 0.16;
-              if (v > 0.6) { c.fillStyle = `rgba(253, 203, 176, ${Math.min(0.34, (v - 0.6) * 1.5).toFixed(3)})`; c.fillRect(x + bx, y + by, 4, 4); }
-              else if (v < 0.4) { c.fillStyle = `rgba(110, 39, 39, ${Math.min(0.3, (0.4 - v) * 1.4).toFixed(3)})`; c.fillRect(x + bx, y + by, 4, 4); }
-              if (rock) {
-                // (how deep this bit lies in the rock: at its rim only some bits are rock, so the rim is ragged)
-                const ex = bx < 4 ? gAt(tx - 1, ty) !== g0 : bx >= 12 ? gAt(tx + 1, ty) !== g0 : false;
-                const ey = by < 4 ? gAt(tx, ty - 1) !== g0 : by >= 12 ? gAt(tx, ty + 1) !== g0 : false;
-                if (!((ex || ey) && j < (ex && ey ? 0.75 : 0.45))) { c.fillStyle = "rgba(251, 185, 84, 0.2)"; c.fillRect(x + bx, y + by, 4, 4); }
-              }
-            }
-            if (rock && r < 0.3) { c.fillStyle = "rgba(110, 39, 39, 0.25)"; c.fillRect(x + 2 + Math.floor(r * 30), y + 5 + Math.floor(hash(tx, ty, 9) * 6), 5, 1); }
-          } else if (g0 === "court_flags" && plan.court && plan.boss) {
+          if (g0 === "court_flags" && plan.court && plan.boss) {
             // the court's paving, laid out: a darker band round its edge, a paler way from the arch to the stair, wide
             // flags marked by their joints, and red earth blown in where the paving ends
             const ct = plan.court, ex = Math.min(tx - ct.x0, ct.x0 + ct.w - 1 - tx), ey = Math.min(ty - ct.y0, ct.y0 + ct.h - 1 - ty);
