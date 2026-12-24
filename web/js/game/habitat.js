@@ -87,7 +87,7 @@ import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLe
 import { appAway, drew } from "./away.js";
 import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
-import { SNOWMAN, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite } from "./theme-ui.js";
+import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
@@ -646,12 +646,13 @@ export function habitat() {
     ...yardDecor(),
     ...(inYard() && shrineTier(game) ? [{ id: "shrine", x: SHRINE.x, y: SHRINE.y }] : []),
     ...(inYard() && snowy() ? [SNOWMAN] : []),
+    ...(inYard() && treeUp(themeNow()) ? [XMAS_TREE] : []),
   ];
   /** The outdoor decorations on the yard's field, each at its spot (not one being carried). */
   function yardDecor() {
     return outdoorDecor().map((d, k) => ({ id: d.id, ...decorSpot(d.x, k, spotOf(game, d.id)) })).filter((d) => !(carry && carry.held && carry.id === d.id));
   }
-  const standWidth = (id) => (decorArt[id] && decorArt[id].width) || (String(id).startsWith("plot") ? 30 : 24);
+  const standWidth = (id) => (id === XMAS_TREE.id ? XMAS_TREE.stand : 0) || (decorArt[id] && decorArt[id].width) || (String(id).startsWith("plot") ? 30 : 24);
   /** Where a thing outside stands: on the field in the yard, on the ground line in the side-on scene. */
   const baseY = (kind, x) => (!outside() ? HABITAT.ground : kind === "thing" ? thingSpot(x).y : kind === "tank" ? tankSpot(x).y : plotSpot(x).y);
   let doorT = 0; // how long the door stays open (it opens as the creature goes through)
@@ -933,6 +934,7 @@ export function habitat() {
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
     if (inYard() && snowy()) lights.push(...paneLights()); // (winter: the cottage's and the tavern's windows)
+    if (inYard() && treeUp(themeNow())) lights.push(...treeLights()); // (the Christmas tree's bulbs and star)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
@@ -1039,6 +1041,7 @@ export function habitat() {
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
     if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && treeUp(themeNow())) treeScene(out, { ctx, img: yimg, now }); // (the square's Christmas tree)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
@@ -1292,7 +1295,9 @@ export function habitat() {
       if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.mv = null; f.dir = 1; continue; }
       if (!f.walk && f.home && (f.x !== f.home.x || f.y !== f.home.y)) { f.x = f.home.x; f.y = f.home.y; } // (the day after, back home)
       if (!f.walk) continue;
-      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [x0, y0, x1, y1] = f.walk; f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
+      const left = f.id === "villager2" && treeUp(themeNow()) ? XMAS_TREE.clear : 0; // (not through the Christmas tree)
+      if (f.to && f.to.x < left) f.to = null;
+      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [bx, y0, x1, y1] = f.walk, x0 = Math.max(bx, left); f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
       if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
       f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)

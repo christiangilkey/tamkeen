@@ -116,7 +116,23 @@ export const paneLights = () => PANES.map((p) => [p.x + 3, p.y + 3, 14, 0.5, PAN
 
 /** The snowman by the cottage's front wall (game-art/festival/snowman.png, 16 x 24): the middle of its foot. */
 export const SNOWMAN = { id: "snowman", x: 35, y: 78 };
-/** What the snow brings that stands in the yard (`out`: habitat.js's standing things, sorted by their feet). */
+/** The Christmas tree at the market square's right edge, between the baker's stall and the tavern (festival/xmas_tree.png:
+ * three frames of 48 x 80: plain, then each set of bulbs lit): the middle of its foot. `clear`: how far right a villager's
+ * walk past the tavern starts while it stands (habitat.js folkTick). */
+export const XMAS_TREE = { id: "xmas_tree", x: 510, y: 86, w: 48, h: 80, stand: 46, clear: 546 };
+const TREE = "festival/xmas_tree.png", TWINKLE_MS = 1200;
+/** Does the tree stand these days (`theme`: theme.js themeNow)? */
+export const treeUp = (theme) => !!theme && theme.christmas && PIECES.has(TREE);
+/** Which of its frames shows: the two sets of bulbs take turns; with "reduce motion" the first set stays lit. */
+export const treeFrame = (now, still) => (still ? 1 : 1 + (Math.floor(now / TWINKLE_MS) % 2));
+/** The tree (`out`: as snowScene's). */
+export function treeScene(out, { ctx, img, now }) {
+  const pic = img(TREE), T = XMAS_TREE;
+  if (pic) out.push({ y: T.y, draw: () => ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h + 1, T.w, T.h) });
+}
+/** Its lights for the night (habitat.js nightLights): the star, and the bulbs' glow over the snow round it. */
+export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 14, 0.5], [XMAS_TREE.x, XMAS_TREE.y - 34, 34, 0.5, XMAS_TREE.y]];
+
 /** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
  * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;
  * `view`: the scene's left and right edge (nothing is drawn while the fight is out of sight). */
@@ -153,6 +169,7 @@ export function fightScene(out, { ctx, img, now, k, shadow, view }) {
 }
 
 /** The snowman by the cottage's gate (`out`: habitat.js's list of standing things, drawn by their feet). */
+/** What the snow brings that stands in the yard (`out`: habitat.js's standing things, sorted by their feet). */
 export function snowScene(out, { ctx, img }) {
   const man = img("festival/snowman.png");
   if (man) out.push({ y: SNOWMAN.y, draw: () => ctx.drawImage(man, SNOWMAN.x - Math.round(man.width / 2), SNOWMAN.y - man.height + 1) });

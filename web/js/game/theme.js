@@ -43,6 +43,7 @@ export function setDecorations(on) {
 /** The theme's own pictures that are drawn (paths under web/game-art/). What isn't listed isn't asked for and doesn't show:
  * the snowball fight, the tree and the hats each wait for theirs (tests/js/theme.test.mjs checks the files). */
 export const PIECES = new Set([
+  "festival/xmas_tree.png",
 ]);
 
 /** Whether there is a theme these days at all, switched on or not (and so whether Settings shows its switch). */

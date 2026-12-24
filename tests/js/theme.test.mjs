@@ -210,3 +210,47 @@ test("the snowball fight: on and off, both sides throw, some hit and some are du
   assert.deepEqual(a, b, "reduce motion: they stand still");
   assert.ok(!a.ball && !a.burst);
 });
+
+const { blockedCells } = await import("../../web/js/game/room.js");
+const { XMAS_TREE, treeFrame, treeUp } = await import("../../web/js/game/theme-ui.js");
+const { FOLK } = await import("../../web/js/game/muffles.js");
+const { STATIONS } = await import("../../web/js/game/yard.js");
+
+test("the Christmas tree: up to 6 January only, its bulbs taking turns, one set lit and still with reduced motion", () => {
+  assert.equal(treeUp(theme.themeOn(day(2026, 12, 1))), true);
+  assert.equal(treeUp(theme.themeOn(day(2027, 1, 6))), true);
+  assert.equal(treeUp(theme.themeOn(day(2027, 1, 7))), false, "gone, though it is still winter");
+  assert.equal(treeUp(theme.themeOn(day(2026, 7, 4))), false);
+  assert.deepEqual([...new Set(Array.from({ length: 40 }, (_, i) => treeFrame(i * 300, false)))], [1, 2]);
+  assert.equal(new Set(Array.from({ length: 40 }, (_, i) => treeFrame(i * 300, true))).size, 1);
+  assert.ok(Array.from({ length: 200 }, (_, i) => treeFrame(i * 50, false)).join("").match(/^(1{20,}|2{20,})/), "calm: a second or more each");
+  const png = readFileSync(new URL("../../web/game-art/festival/xmas_tree.png", import.meta.url));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [XMAS_TREE.w * 3, XMAS_TREE.h]);
+});
+
+test("nobody stands in the Christmas tree or hidden behind it, and every place in the village is still reached", () => {
+  const T = XMAS_TREE, half = T.stand / 2;
+  const hits = (x, y) => Math.abs(x - T.x) < half + 6 && y > T.y - 18 && y <= T.y + 2;
+  for (const f of FOLK.filter((x) => !x.scene)) {
+    if (f.walk) { const x0 = f.id === "villager2" ? T.clear : f.walk[0]; assert.ok(f.walk[2] < T.x - half || x0 > T.x + half + 8 || f.walk[1] > T.y + 4 || f.walk[3] < T.y - 18, f.id); continue; }
+    assert.ok(!hits(f.x, f.y), `${f.id} stands in it`);
+    if (f.y <= T.y && f.y > T.y - T.h) assert.ok(Math.abs(f.x - T.x) >= 26, `${f.id} is hidden behind it`);
+  }
+  const key = (p) => cellKey(p, YARD_WALK), reach = (extra) => {
+    const shut = yardBlocked(key, extra), cols = Math.floor((YARD_WALK.x1 - YARD_WALK.x0) / 6) + 1, rows = Math.floor((YARD_WALK.y1 - YARD_WALK.y0) / 6) + 1;
+    const start = key({ x: 160, y: 104 }), seen = new Set([start]), next = [start];
+    while (next.length) {
+      const [c, r] = next.pop().split(",").map(Number);
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${c + a},${r + b}`;
+        if (c + a < 0 || r + b < 0 || c + a >= cols || r + b >= rows || shut.has(k) || seen.has(k)) continue;
+        seen.add(k); next.push(k);
+      }
+    }
+    return seen;
+  };
+  const tree = blockedCells([T], () => T.stand, YARD_WALK), before = reach(new Set()), after = reach(tree);
+  assert.ok(tree.size > 4 && before.size > 500);
+  for (const k of before) assert.ok(after.has(k) || tree.has(k), `${k} is cut off by the tree`);
+  for (const s of STATIONS) assert.ok(!tree.has(key(s)), `the way to ${s.id}`);
+});
