@@ -105,6 +105,23 @@ test("the pond by the cottage freezes, the sea doesn't, and nobody walks on eith
   assert.ok(ice > 8 && sea > 8);
 });
 
+test("the snow creeps over the square's edges and into it, and leaves the way through clear", () => {
+  const m = yardMap(true, true, true, true), s = theme.snowMap(m), square = [];
+  for (let y = 2; y <= 7; y++) for (let x = 22; x <= 31; x++) if (m.tiles[y * m.cols + x] === "cobbles") square.push([x, y, s.tiles[y * s.cols + x]]);
+  const under = square.filter((q) => q[2] === "snow"), heaps = s.decals.filter((d) => d.id === "snowdrift" && s.tiles[(d.y / 16) * s.cols + d.x / 16] === "cobbles");
+  assert.ok(under.length >= 5 && under.length <= square.length * 0.4, `${under.length} of ${square.length} under snow`);
+  assert.ok(under.some(([x, y]) => x > 22 && x < 31 && y > 2 && y < 7), "some of it in among the stones");
+  assert.ok(heaps.length >= 4, `${heaps.length} heaps`);
+  // the road's own rows, and every doorstep and lane beside a dirt path, stay swept
+  m.tiles.forEach((t, i) => {
+    if (t !== "cobbles") return;
+    const x = i % m.cols, y = Math.floor(i / m.cols);
+    if ([-1, 1].some((d) => m.tiles[i + d] === "dirt") || m.tiles[i + m.cols] === "dirt" || m.tiles[i - m.cols] === "dirt") assert.equal(s.tiles[i], "cobbles", `${x},${y} by the path`);
+    if (x > 32) assert.equal(s.tiles[i], "cobbles", `${x},${y}: a doorstep`);
+  });
+  assert.ok(!under.some(([, y]) => y === 6), "the road's row through the square");
+});
+
 test("snow on things: every piece listed has its picture, the sprite's size, and every picture is listed", () => {
   const art = new URL("../../web/game-art/", import.meta.url);
   const size = (f) => { const b = readFileSync(new URL(f, art)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

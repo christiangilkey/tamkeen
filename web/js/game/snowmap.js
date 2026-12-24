@@ -32,7 +32,7 @@ const DRIFT_EVERY = 0.16; // (the share of the open snow's squares with a drift 
 // piece still to be drawn isn't listed, and its sprite shows as it is. tests/js/theme.test.mjs checks the list against the
 // files, both ways. Add a piece: put its file in place and its sprite here.
 export const SNOW_ART = new Set([
-  "battle/terrain/roof_thatch_6x3_snow.png", "battle/terrain/roof_shingle_6x3_snow.png", "battle/terrain/roof_slate_8x4_snow.png", // (the cottage, the tavern, the hall)
+  "battle/terrain/roof_thatch_6x3_snow.png", "battle/terrain/roof_shingle_6x3_snow.png", "battle/terrain/roof_slate_8x4_snow.png", "battle/terrain/roof_shingle_4x3_snow.png", // (the cottage, the tavern, the hall, the barn)
   "battle/terrain/roof_chimney.png",
 ]);
 /** The snow picture of sprite `file` (game-art path), or null when there is none (a whole roof's snow has none of its own). */
@@ -42,6 +42,35 @@ export const snowOf = (file) => (SNOW_ART.has(file) && !file.endsWith("_snow.png
  * eaves for the icicles over the wall. */
 export const ROOF_SNOW = { top: 4, under: 8 };
 export const roofSnow = (r) => { const f = `battle/terrain/roof_${r.style}_${r.w}x${r.h}_snow.png`; return SNOW_ART.has(f) ? f : null; };
+
+// The snow creeps over a wide stretch of stones (the market square, the cove's, the ruins'): some of the squares along its
+// edge are under it, a few further in, and small heaps lie between the stones. Kept clear: the stones of a doorstep or a
+// lane (too narrow to be a square), every row a dirt path runs into, and those beside the path.
+const CREEP = { edge: 0.5, inside: 0.12, heap: 0.3 };
+/** Which squares of `tiles` (cobbles) the snow covers (`snow`) and which have a small heap (`heap`), by their number. */
+export function creep(map, tiles) {
+  const { cols, rows } = map, at = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows ? null : tiles[y * cols + x]);
+  const stone = (x, y) => { const t = at(x, y); return t === "cobbles" || t === "fountain"; };
+  const snow = new Set(), heap = new Set();
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x;
+    if (tiles[i] !== "cobbles") continue;
+    let wide = 0, byDirt = false, edge = false;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (stone(x + dx, y + dy)) wide++;
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) { const t = at(x + dx, y + dy); if (t === "dirt") byDirt = true; if (t === "snow" && !(dx && dy)) edge = true; }
+    }
+    if (wide < 9 || byDirt) continue;
+    let l = x, r = x;
+    while (stone(l - 1, y)) l--;
+    while (stone(r + 1, y)) r++;
+    if (at(l - 1, y) === "dirt" || at(r + 1, y) === "dirt") continue; // (the way through)
+    const k = hash(x + 3, y + 90);
+    if (!(map.propTiles && map.propTiles[i]) && k < (edge ? CREEP.edge : CREEP.inside)) snow.add(i);
+    else if (hash(x + 11, y + 50) < CREEP.heap) heap.add(i);
+  }
+  return { snow, heap };
+}
 
 const snowed = new WeakMap(); // map -> it under snow
 /** A place's map (yard.js yardMap) as it is drawn under snow: its grass is snow, its trees snowy, drifts here and there.
@@ -55,7 +84,9 @@ export function snowMap(map) {
     const x = i % map.cols, y = Math.floor(i / map.cols);
     return pond && WET.has(id) && x >= pond.x0 && x <= pond.x1 && y >= pond.y0 && y <= pond.y1 ? "ice" : ground(id);
   });
-  const drifts = [];
+  const drifts = [], over = creep(map, tiles);
+  for (const i of over.snow) tiles[i] = "snow";
+  for (const i of over.heap) drifts.push({ id: "snowdrift", v: Math.floor(hash(i, 7) * 4), x: (i % map.cols) * 16, y: Math.floor(i / map.cols) * 16 });
   for (let y = 0; y < map.rows; y++) for (let x = 0; x < map.cols; x++) {
     const i = y * map.cols + x;
     if (tiles[i] !== "snow" || (map.propTiles && map.propTiles[i]) || hash(x + 1, y + 40) >= DRIFT_EVERY) continue;
@@ -64,7 +95,7 @@ export function snowMap(map) {
   const at = (d) => tiles[Math.floor((d.y + 8) / 16) * map.cols + Math.floor((d.x + 8) / 16)];
   out = {
     ...map, base: ground(map.base), tiles,
-    under: map.under && map.under.map((u) => u && u.map(ground)),
+    under: map.under && map.under.map((u, i) => (over.snow.has(i) ? null : u && u.map(ground))),
     props: map.props.map((p) => (SNOWY[p.id] ? { ...p, id: SNOWY[p.id] } : p)),
     decals: [...map.decals.filter((d) => at(d) !== "snow" && !GREEN_DECALS.has(d.id)), ...drifts], // (what grew in the grass is under the snow)
   };
