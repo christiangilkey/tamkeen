@@ -25,6 +25,7 @@ import { sendNudge, setNudgeKey, startNudges } from "./syncnudge.js";
 import { refreshButton } from "./components/refreshbutton.js";
 import { mountHelpButton } from "./components/helpbutton.js";
 import { fitTopBar } from "./game/xpbadge.js";
+import { startBrandHat } from "./components/brandhat.js";
 import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { startGamepad } from "./gamepad.js";
@@ -879,6 +880,7 @@ async function boot() {
     ask: async () => { if (!window.pywebview) requestNotifications(); },
   })).catch(() => {});
   mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
+  startBrandHat(document.querySelector(".topbar .brand")); // (a Santa hat on the logo at Christmas)
   mountHelpButton(document.querySelector(".topbar")); // "?": how to use the screen that is open
   fitTopBar(document.querySelector(".topbar")); // (no level circle in the top bar: the owner, 2026-11-27; game/xpbadge.js)
   startBadge();
