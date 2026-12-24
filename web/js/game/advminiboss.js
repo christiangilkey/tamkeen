@@ -19,9 +19,10 @@
 
 import { KEYS2, MINI2_AFTER, MINI2_FOES, MINI2_HURT, MINI2_MOVES, MINI2_ROLES, MINI2_TICK, MINIBOSSES2, NAMES_MINI2 } from "./advmini2.js";
 import DAHU from "./advmini-dahu-fight.js";
+import KARKADANN from "./advmini-karkadann-fight.js";
 
 /** The others, each in a file of its own: { id, names, foes, bosses, keys, moves, roles, after, tick, hurt }. */
-const MORE = [DAHU];
+const MORE = [DAHU, KARKADANN];
 const all = (k) => Object.assign({}, ...MORE.map((m) => m[k]));
 export const NAMES_MINI = { alicanto: "Alicanto", ...NAMES_MINI2, ...all("names") };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at the damage it takes when neither hungry nor full. */
@@ -51,7 +52,7 @@ export const hasKey = (run, keyId) => keysOf(run).includes(keyId);
 const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const MINI_MOVES = [
   row("alicanto_dash", "Gold Dash", "gale", 32, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
-  row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 0.8, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
+  row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 1.05, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
   row("alicanto_spit", "Ore Spit", "ember", 28, { kind: "circles", n: 5, r: 17 }, { warn: 1.1, text: "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself." }),
   ...MINI2_MOVES,
   ...MORE.flatMap((m) => m.moves),
@@ -174,7 +175,7 @@ export const MINI_BEATEN = {
 function keyWon({ a, f, api }, id) { if (a.run.beaten[id] === 1) api.event({ kind: "key", key: MINIBOSSES[id].drops, from: id, x: f.x, y: f.y }); }
 
 /** Put this area's mini boss in, once a run: far from the start and the Waystone, a trail of its sign leading from it part
- * of the way back (and the Alicanto's gold about it). `h`: { stand(x, y), spot() -> a random place someone can walk to, or null,
+ * of the way back (and round it what its fight needs: the Alicanto's gold, standing stones). `h`: { stand(x, y), spot() -> a random place someone can walk to, or null,
  * spawn(kind, at) -> foe }. Returns the foe, or null when it has been beaten in this run or there is no room. */
 export function placeMini(a, me, h) {
   const m = miniOf(a.area);
@@ -193,6 +194,10 @@ export function placeMini(a, me, h) {
   const put = (kind, q, more = {}) => a.things.push({ id: ++a.seq, kind, of: f.id, x: Math.round(q.x), y: Math.round(q.y), secret: true, open: false, told: false, ...more }); // (`secret`: nothing to press)
   const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && !a.things.some((t) => away(t, q) < 26));
   for (let i = 0; m.id === "alicanto" && i < 3 && spots.length; i++) { const q = spots.splice(Math.floor((i * spots.length) / 3) % spots.length, 1)[0]; put("gold_lump", q, { eaten: false }); }
+  if (m.props) { // (what its fight is fought round: `n` of them in a ring, evenly)
+    const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) }));
+    for (let i = 0; i < m.props.n; i++) for (const o of [0, 1, -1, 2, -2]) { const q = at[(i * 6 + o + at.length) % at.length]; if (q.ok) { put(m.props.kind, q, { ...m.props.more, n: i }); break; } }
+  }
   const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy) || 1;
   for (let r = 96, i = 0; r < Math.min(d - 40, 330); r += m.sign.step, i++) { const w = Math.sin(i * 1.7) * 14, q = { x: f.x + (dx / d) * r - (dy / d) * w, y: f.y + (dy / d) * r + (dx / d) * w }; if (h.stand(q.x, q.y)) put(m.sign.kind, q, { look: i % m.sign.looks }); }
   return f;

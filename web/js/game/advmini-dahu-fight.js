@@ -10,7 +10,7 @@ import { away, hpOf, incoming, local, once, rest, row, say, runTo } from "./advm
 export const DAHU = {
   hits: 6, strong: 0.55, open: 1.35,      // ordinary attacks to fall; what one counts for on its feet, and toppled
   r: 72, w: 1.35, quick: 1.7, squash: 0.8, // its ring: how wide (px), radians a second, below half its health; seen from above at a slant
-  drift: 40, out: 14, downS: 4.4, // how fast the ring follows you (px a second: you walk at about twice that); how far past it counts as out; toppled
+  drift: 26, out: 14, downS: 4.4, // how fast the ring follows you (px a second: a slow creature on snow still walks at twice that); how far past it counts as out; toppled
   legs: 3, legS: 1.05, stopS: 1.25,         // a ring is run in legs, with a stop after each to kick stones: that is when it can be hit at all. (Faster, every swing missed, and a swing costs a card)
   wake: 100, leash: 420,
 };

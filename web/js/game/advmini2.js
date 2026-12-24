@@ -30,7 +30,7 @@ export const KUI = {
   hits: 6, drum: 0.5, open: 2,                          // what a hit counts for: on its beat; off balance
   beats: 3, gap: 0.34, quick: 0.12, wobbleS: 1.6, keptS: 0.75, // leaps to a bar; the rest between them (`quick` below half its health); how long it wobbles, and more for each beat kept
   slide: 0.25, wake: 104, leash: 430,
-  gapPx: 44, gapOff: 0.8,                             // with no jump in the game: the gap in its ring, and how far round from you it opens
+  gapPx: 48, gapOff: 0.6, walkWarn: 0.65,                            // with no jump in the game: the gap in its ring, how far round from you it opens, and its longer warning
   roll: 1.1,                                            // a ring's own time, its warning and its wave together
 };
 export const MINI2_FOES = {
@@ -56,7 +56,7 @@ export const MINI2_MOVES = [
   row("dokkaebi_grab", "Unseen Throw", "grove", 36, { kind: "circle", r: 27, at: "self" }, { warn: 0.7, push: 60, after: "dokkaebi_grab", text: "Its prints reach you and it grabs. Get out of the ring, or hop, and it falls over." }),
   row("kui_hop", "Thunder Leap", "spark", 28, { kind: "circle", r: 25, at: "target" }, { warn: 0.85, after: "kui_hop", text: "It leaps at the mark. Leave it, and be ready to jump as it lands." }),
   row("kui_ring", "Drum Ring", "spark", 20, { kind: "ring", r0: 14, r1: 140, gap: KUI.gapPx }, { warn: 0.3, led: "kui_hop", text: "Each landing sends thunder out along the ground. Don't let it touch you." }),
-  row("kui_bellow", "Rain Bellow", "tide", 26, { kind: "cone", deg: 84, r: 84 }, { warn: 0.95, push: 40, text: "It fills its chest and bellows rain. Jump it, or get to its side." }),
+  row("kui_bellow", "Rain Bellow", "tide", 26, { kind: "cone", deg: 84, r: 84 }, { warn: 1.05, push: 40, text: "It fills its chest and bellows rain. Jump it, or get to its side." }),
   row("kui_rain", "Rain Call", "spark", 28, { kind: "circles", n: 5, r: 18 }, { warn: 1.1, text: "It calls the storm down. Move off the marks." }),
 ];
 
@@ -135,7 +135,7 @@ export const MINI2_TICK = {
     if (rest(ctx, s, v, T, KUI, () => { s.mode = "beat"; s.n = 0; s.kept = 0; s.bars = 0; say(api, a.jumpOn ? "Its step is thunder. Be in the air as it lands!" : "Its step is thunder. Slip through the gap in each ring!"); })) { v.glow = 1; v.air = -1; return true; }
     const ring = a.zones.find((z) => z.foe === f.id && z.move === "kui_ring"); // (a beat is kept when its ring goes by and never strikes: under your feet, or through its gap; not by standing beneath the ox)
     if (ring) { s.ring = ring; if (ring.landed && d < ring.r1 && d > 26) s.near = true; else if (ring.landed && d <= 26) s.under = true; }
-    if (s.ring && (ring !== s.ring || s.ring.t > KUI.roll)) { if (s.near && !s.under && !s.ring.hit && s.counted !== s.ring.id) s.kept++; s.counted = s.ring.id; s.ring = null; s.near = s.under = false; }
+    if (s.ring && (ring !== s.ring || s.ring.t > (s.roll || KUI.roll))) { if (s.near && !s.under && !s.ring.hit && s.counted !== s.ring.id) s.kept++; s.counted = s.ring.id; s.ring = null; s.near = s.under = false; }
     v.air = -1; v.dizzy = false;
     if (s.up) { // on its way over; as it comes down, the ring
       const k = (T - s.up) / KUI.slide;
@@ -143,11 +143,12 @@ export const MINI2_TICK = {
       s.up = 0; f.act = null; f.nextAt = T; api.attack("kui_ring");
       const z = a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop();
       if (z) z.soft = true; // (three a bar: a warning over the whole screen each time would hide the fight, so its own drawer marks its edge)
-      if (z) Object.assign(z, a.jumpOn ? { gap: 0 } : { gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
-      s.n++; s.rung = T; f.nextAt = T; s.hold = T + KUI.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);
+      if (z) Object.assign(z, a.jumpOn ? { gap: 0 } : { warn: KUI.walkWarn, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
+      s.roll = KUI.roll + (a.jumpOn ? 0 : KUI.walkWarn - 0.3);
+      s.n++; s.rung = T; f.nextAt = T; s.hold = T + s.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);
     }
     v.glow = Math.min(3, s.n);
-    if (s.mode === "beat" && s.n >= KUI.beats && T > s.rung + KUI.roll) {
+    if (s.mode === "beat" && s.n >= KUI.beats && T > s.rung + s.roll) {
       s.mode = "wobble"; s.until = T + KUI.wobbleS + KUI.keptS * s.kept; f.act = null; s.bars++;
       if (s.kept >= KUI.beats) say(api, "You kept its beat, and it lost its own!"); else once(s, "told", () => say(api, "It has to find its balance. Now!"));
     }

@@ -4,15 +4,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
-import { hasKey } from "../../web/js/game/advminiboss.js";
+import { MINI_MOVES, hasKey } from "../../web/js/game/advminiboss.js";
+import { KUI } from "../../web/js/game/advmini2.js";
 import { newRig, solveRig, stepRig } from "../../web/js/game/bossrig.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { answerCard, realRules } from "../../tools/game_sim/real-rules.mjs";
 import DAHU, { DAHU as DAHU_TUNE } from "../../web/js/game/advmini-dahu-fight.js";
 import DAHU_BODY from "../../web/js/game/advmini-dahu.js";
+import KARKADANN, { KARKADANN as KARKADANN_TUNE } from "../../web/js/game/advmini-karkadann-fight.js";
+import KARKADANN_BODY from "../../web/js/game/advmini-karkadann.js";
 
-const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY]];
+const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY]];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
 /** An area with this mini boss alone in it; nothing attacks by itself. */
@@ -86,4 +89,37 @@ test("the Dahu: run out of its ring, on your own feet, and it topples, wide open
   run(a, f, DT);
   assert.equal(f.show.pose, "down");
   assert.ok(until(a, f, () => f.adv.mode !== "down", DAHU_TUNE.downS + 0.5));
+});
+
+// Measured over 60 creatures in five areas: in the first second of walking the slowest tenth cover 57 px, the middle one 72.
+const PACE = 70, REACT = 0.3;
+test("every mini boss's every attack can be walked out of, with no jump in the game", () => {
+  for (const m of MINI_MOVES) {
+    if (m.id === "kui_ring") continue; // (its way out is its gap: the next test)
+    const z = m.zone, need = z.kind === "line" ? z.w / 2 + 9 : z.kind === "cone" ? 55 * Math.sin((z.deg * Math.PI) / 360) + 9 : z.at === "self" ? z.r + 9 - 12 : z.r + 9; // (9: a creature's half width. Aimed at your feet; beside it when it is round itself)
+    assert.ok(PACE * (m.warn - REACT) >= need, `${m.id}: ${Math.round(need)} px to go, ${Math.round(PACE * (m.warn - REACT))} px of walking`);
+  }
+  assert.ok(PACE * (KUI.walkWarn - REACT + 0.8 * (60 - 14) / (140 - 14)) >= KUI.gapOff * 60 - KUI.gapPx / 2 + 9, "the Kui's gap, from 60 px off");
+  assert.ok(DAHU_TUNE.drift < 57 / 2, "out of the Dahu's ring, on snow");
+});
+
+test("the Karkadann: its charge ends in a standing stone: the horn sticks and its back is soft; twice, and the stone breaks", () => {
+  const { a, f } = meet(KARKADANN); wake(a, f);
+  const stones = a.things.filter((t) => t.kind === "horn_stone"); assert.ok(stones.length >= 3);
+  const closed = blow(a, f), T = stones[0]; let n = 0;
+  for (let k = 0; k < 2; k++) {
+    f.adv.mode = "up"; f.act = null; a.zones = []; f.adv.n = 2; f.nextAt = 0; f.dizzy = 0;
+    const u = Math.hypot(f.home.x - T.x, f.home.y - T.y), out = { x: (f.home.x - T.x) / u, y: (f.home.y - T.y) / u };
+    Object.assign(f, { x: T.x + out.x * 110, y: T.y + out.y * 110, slide: null });
+    const stuck = until(a, f, () => f.adv.mode === "stuck", 4, () => { const z = a.zones.find((q) => q.move === "karkadann_charge" && !q.landed); if (z) Object.assign(me(a), { x: T.x + out.x * 28 + out.y * 40, y: T.y + out.y * 28 - out.x * 40 }); else Object.assign(me(a), { x: T.x + out.x * 28, y: T.y + out.y * 28 }); });
+    if (stuck && f.adv.stone === T.id) { n++; assert.equal(T.hits, n); run(a, f, DT); assert.equal(f.show.pose, "stuck"); assert.ok(blow(a, f) > closed * 2); }
+  }
+  assert.ok(n >= 1, "it stuck in the stone behind the player");
+});
+
+test("the Karkadann: with nothing in its way it runs through, and is as hard as ever", () => {
+  const { a, f } = meet(KARKADANN); wake(a, f);
+  a.things = a.things.filter((t) => t.kind !== "horn_stone");
+  const ev = run(a, f, 8, () => { if (!a.zones.some((z) => !z.landed)) at(a, f, 90); });
+  assert.ok(ev.some((e) => e.kind === "foe-move" && e.move === "karkadann_charge")); assert.ok(!f.adv.stone);
 });
