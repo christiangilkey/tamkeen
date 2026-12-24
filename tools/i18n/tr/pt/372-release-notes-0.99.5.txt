@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Mais neve: agora ela cobre as cercas, o poço da vila, o farol e a casa sobre palafitas.

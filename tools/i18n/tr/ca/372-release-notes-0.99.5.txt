@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Més neu: ara cobreix les tanques, el pou del poble, el far i la casa sobre pilots.
