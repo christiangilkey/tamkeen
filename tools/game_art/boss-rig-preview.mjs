@@ -1,6 +1,6 @@
 // Draws a jointed boss (web/js/game/bossrig.js) moving, without a browser: raw frames for a clip or a sheet.
 //
-//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka|angles]
+//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka|amphisbaena|angles]
 //
 // Writes frames.rgba (every frame one after another) and frames.json { w, h, n, fps }; tools/game_art/boss_rig_gif.py
 // lays them on a ground tile and saves the GIF or PNG. Same rig, same poses, same stand-in parts as the game.
@@ -16,6 +16,7 @@ import DAHU from "../../web/js/game/advmini-dahu.js";
 import KARKADANN from "../../web/js/game/advmini-karkadann.js";
 import BLUECAP from "../../web/js/game/advmini-bluecap.js";
 import BERBEROKA from "../../web/js/game/advmini-berberoka.js";
+import AMPHISBAENA from "../../web/js/game/advmini-amphisbaena.js";
 import { picture, stamp } from "../../web/js/game/advboss-paint.js";
 
 const [out = ".", mode = "clip"] = process.argv.slice(2);
@@ -145,6 +146,7 @@ const MINI = { // the other mini bosses: each pose once, attacks drawn back and 
   karkadann: [KARKADANN.def, KARKADANN.pic, [["rest"], ["stand"], ["charge", { t: 0.6 }], ["charge", { t: 0.95 }], ["stamp", { t: 0.6 }], ["stamp", { t: 0.95 }], ["rake", { t: 0.5 }], ["rake", { t: 0.95 }], ["stuck", {}, { show: { soft: true } }], ["fall"]]],
   bluecap: [BLUECAP.def, BLUECAP.pic, [["rest"], ["stand"], ["push", { t: 0.6 }], ["push", { t: 0.95 }], ["throw", { t: 0.6 }], ["throw", { t: 0.95 }], ["knock", { t: 0.5 }], ["caught", {}, { dizzy: true }], ["fall"]]],
   berberoka: [BERBEROKA.def, BERBEROKA.pic, [["rest", {}, { show: { full: 0 } }], ["stand", {}, { show: { full: 1 } }], ["slap", { t: 0.6 }, { show: { full: 1 } }], ["slap", { t: 0.95 }, { show: { full: 1 } }], ["sling", { t: 0.95 }, { show: { full: 1 } }], ["drink", {}, { show: { full: 1, drink: true } }], ["drink", {}, { show: { full: 3, drink: true } }], ["pour", { t: 0.5 }, { show: { full: 4 } }], ["pour", { t: 0.95 }, { show: { full: 1 } }], ["empty", {}, { show: { full: 0 } }]]],
+  amphisbaena: [AMPHISBAENA.def, AMPHISBAENA.pic, ["rest", "stand", "lunge", "lunge2", "coil", "spit", "hoop", "swap", "dizzy", "stand2"].map((n) => { const p = n.replace("2", ""), show = { ang: n === "stand2" ? 130 : 20, end: n === "stand2" ? -1 : 1, awake: p !== "rest" && p !== "swap", dizzy: p === "dizzy" }; return [p, { t: n === "lunge2" ? 0.95 : 0.6, show }, { show, dizzy: p === "dizzy" }]; })],
 }[mode];
 if (MINI) {
   const [def, pic, list] = MINI, W = 110, H = 110, frames = [];

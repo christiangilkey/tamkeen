@@ -18,8 +18,10 @@ import BLUECAP, { BLUECAP as BLUECAP_TUNE } from "../../web/js/game/advmini-blue
 import BLUECAP_BODY from "../../web/js/game/advmini-bluecap.js";
 import BERBEROKA, { BERBEROKA as BERBEROKA_TUNE } from "../../web/js/game/advmini-berberoka-fight.js";
 import BERBEROKA_BODY from "../../web/js/game/advmini-berberoka.js";
+import AMPHISBAENA, { AMPHISBAENA as AMPHISBAENA_TUNE } from "../../web/js/game/advmini-amphisbaena-fight.js";
+import AMPHISBAENA_BODY from "../../web/js/game/advmini-amphisbaena.js";
 
-const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY], [BERBEROKA, BERBEROKA_BODY]];
+const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY], [BERBEROKA, BERBEROKA_BODY], [AMPHISBAENA, AMPHISBAENA_BODY]];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
 /** An area with this mini boss alone in it; nothing attacks by itself. */
@@ -163,4 +165,24 @@ test("the Berberoka: it draws you in as it drinks (slower than you walk), and is
   };
   const all = flood(0), less = flood(2);
   assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less);
+});
+
+test("the Amphisbaena: aimed at by its sleeping head; hit, that one wakes and the other sleeps, at the far end", () => {
+  const { a, f } = meet(AMPHISBAENA); wake(a, f);
+  assert.ok(until(a, f, () => f.adv.mode === "up", 2));
+  for (let k = 0; k < 3; k++) {
+    const s = f.adv, c = { ...s.c }, end = s.end, was = { x: f.x, y: f.y };
+    assert.ok((f.x - c.x) * Math.cos(s.ang) + (f.y - c.y) * Math.sin(s.ang) < 0, "the game has it at the sleeping end");
+    const by = (way) => { Object.assign(me(a), { x: c.x + Math.cos(s.ang) * 80 * way, y: c.y + Math.sin(s.ang) * 80 * way }); return blow(a, f); };
+    const front = by(1); assert.ok(!s.struck, "from the waking side it glances off"); assert.ok(by(-1) > front * 2);
+    assert.ok(until(a, f, () => f.adv.mode === "swap", 1)); assert.ok(until(a, f, () => f.adv.mode === "up", 2));
+    assert.equal(f.adv.end, -end); assert.ok(Math.hypot(f.x - was.x, f.y - was.y) > 40, "the other end");
+  }
+});
+
+test("the Amphisbaena: slower to turn than you are to run round it, and dizzy when it has rolled", () => {
+  assert.ok((57 / 72) > AMPHISBAENA_TUNE.quick, "the slowest creature on snow still gets round it");
+  const { a, f } = meet(AMPHISBAENA); wake(a, f); f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.rollAt = 0;
+  assert.ok(until(a, f, () => f.adv.mode === "dizzy", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); }), "it rolled");
+  run(a, f, DT); assert.equal(f.show.pose, "dizzy"); assert.ok(until(a, f, () => f.adv.mode === "up", AMPHISBAENA_TUNE.dizzyS + 1));
 });

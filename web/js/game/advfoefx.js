@@ -24,7 +24,7 @@ export const FAMILIES = {
   claw: { look: "three quick slash streaks, pale, fading fast", where: "just in front of the foe, or on you (a blink-slash)",
     moves: ["tail_whip", "stone_claw", "shovel_swipe", "straw_swat", "wing_clip", "double_slash"] },
   thud: { look: "a heavy landing: a ring of dust and a few pebbles kicked up", where: "in front of the foe, or where it lands on you",
-    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab", "kui_hop", "dahu_charge", "berberoka_slap", "berberoka_flood", "bluecap_tub", "karkadann_charge", "karkadann_stamp"] },
+    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab", "kui_hop", "dahu_charge", "amphisbaena_lunge", "amphisbaena_coil", "amphisbaena_hoop", "berberoka_slap", "berberoka_flood", "bluecap_tub", "karkadann_charge", "karkadann_stamp"] },
   clang: { look: "metal on metal: a white-gold star and sparks flying off", where: "in front of the foe, and along a crossbow bolt's line",
     moves: ["helm_bash", "shield_bash", "chain_sweep", "bolt"] },
   ink: { look: "a splash of black-blue ink with drops and a glossy rim", where: "where it lands on you, and all along ink lines and waves",
@@ -59,7 +59,7 @@ export const FAMILIES = {
   crystal: { look: "violet-blue crystal shards bursting, a sparkle on each", where: "where crystals fall or burst, round crystal rings",
     moves: ["crystal_spike", "crystal_shard", "geode_roll", "crystal_rain", "geode_slam", "shard_spray", "crystal_ring"] },
   rocks: { look: "rocks crashing down and breaking into rubble and dust", where: "where each rock or bomb lands, round a falling roof",
-    moves: ["rock_bombs", "roof_fall", "ore_drop", "witness_rocks", "witness_crack", "golem_throw", "alicanto_spit", "dokkaebi_stones", "dahu_stones", "berberoka_mud", "bluecap_picks", "bluecap_fall", "karkadann_rake"] },
+    moves: ["rock_bombs", "roof_fall", "ore_drop", "witness_rocks", "witness_crack", "golem_throw", "alicanto_spit", "dokkaebi_stones", "dahu_stones", "amphisbaena_spit", "berberoka_mud", "bluecap_picks", "bluecap_fall", "karkadann_rake"] },
   moon: { look: "a pale silver-lilac glow bursting, moth-wing scales drifting", where: "at each of the moth's orbs, and the wisp's touch",
     moves: ["twin_orbs", "wisp_touch"] },
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
@@ -74,7 +74,7 @@ for (const [fam, f] of Object.entries(FAMILIES)) for (const m of f.moves) OF[m] 
 /** A move's family, or null (a creature's move, or one not sorted yet). */
 export const familyOf = (move) => OF[move] || null;
 /** Moves whose landing is drawn by advboss-draw.js itself (the parts-built foes): never the old dusk burst on top. */
-export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka)_/.test(move || "");
+export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka|amphisbaena)_/.test(move || "");
 /** A family strip's file (part: "land", "hit" or "fly"). */
 export const fxFile = (family, part) => `adventure/foefx/${family}_${part}.png`;
 /** How each part plays (the screen's FX_INFO rows): ms per frame and the anchor, a share of the frame's size. */

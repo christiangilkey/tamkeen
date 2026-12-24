@@ -16,12 +16,13 @@ import DAHU from "./advmini-dahu.js";
 import KARKADANN from "./advmini-karkadann.js";
 import BLUECAP from "./advmini-bluecap.js";
 import BERBEROKA from "./advmini-berberoka.js";
+import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
-const BODIES = [DAHU, KARKADANN, BLUECAP, BERBEROKA];
+const BODIES = [DAHU, KARKADANN, BLUECAP, BERBEROKA, AMPHISBAENA];
 /** Rigs whose drawn strips are in web/game-art (the art brief's names and cells): none yet. */
 const DRAWN = { witness: false };
 const RIGS = {
@@ -102,6 +103,7 @@ export function rigDrawer({ ctx, want }) {
   /** A foe with a rig, where it is now. Returns how tall it stands (for its health bar). */
   function foe(f, now, v) {
     if (f.show.air >= 0) f = { ...f, hop: Math.round(Math.sin(Math.PI * f.show.air) * 34) }; // (the Kui's own leap: far higher than a foe's hop)
+    if (f.show.mid) f = { ...f, x: f.show.mid.x, y: f.show.mid.y }; // (the Amphisbaena: aimed at by its sleeping head, drawn about its middle)
     const S = f.show, R = RIGS[S.rig], calm = wantsCalm();
     let e = live.get(f.id);
     if (!e) {
@@ -115,7 +117,7 @@ export function rigDrawer({ ctx, want }) {
     for (const id of Object.keys(R.def.limbs)) { const st = gone.includes(id) ? "gone" : S.pose === "down" && S.limb === id ? "loose" : (S.cracked || []).includes(id) ? "cracked" : "whole"; if (rig.limbs[id].state !== st) setPart(rig, id, st); }
     if (S.rig === "witness") { setPart(rig, "base", gone.length >= 2 ? "gone" : "whole"); }
     // the pose: what it is doing now
-    const inp = { x: f.x, y: f.y, calm, t: S.t || 0, side: S.side, air: S.air ?? -1 };
+    const inp = { x: f.x, y: f.y, calm, t: S.t || 0, side: S.side, air: S.air ?? -1, show: S };
     let fly = null;
     if (f.leaving) inp.pose = S.rig === "witness" ? "rest" : "fall";
     else if (S.pose) { inp.pose = S.pose; if (S.limb) inp.limb = S.limb; if (S.pose === "listen" && v.me) inp.target = { x: v.me.x, y: v.me.y }; }
