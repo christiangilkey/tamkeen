@@ -1,89 +1,91 @@
 """worn_steps (The Lost Steps): old pilgrim stairs climbing north, laid as ground (64 x 64 corner sheet, 64 x 16 fill,
-square edges as stone_floor). Two steps a tile, each 8 px deep: snow caught at the
-back of the tread, the pale worn tread, its lit lip, a dark riser below it.
-Every edge is one of the steps' own ends, dark or lit, with snow blown against it, so where the stair stops is plain.
+square edges as stone_floor). One step a tile: a broad pale tread, a thin bright front edge, a short dark front and a
+small shadow under it. The middle tiles differ so no line runs long: a stone joint, a chipped edge with the chip lying
+below, a sunken stone, and a plain step with snow blown into its corner. Every edge of the stairs is a step's own end,
+dark or lit, with snow blown against it, so where the stair stops is plain.
 
 Typed by hand, one letter a pixel: four middle tiles, and each kind of edge. A corner tile is the middle tile's
-quarters that are stairs, each with the edges it needs. Tile number = the corners that are stairs: north-west 1,
+quarters that are stairs, each with the edges it needs. A tile here lies half a tile off the map's, so a step's front
+is in its upper half and the next tread in its lower. Tile number = the corners that are stairs: north-west 1,
 north-east 2, south-west 4, south-east 8."""
 from kit import Layer
 
 FILL = ["""
-GGGGGGGGGGGGGGGG
-BLLBBLLLBBBLLBLL
-LLLLLLLBLLLLLLLL
-LBLLLWLLLLLLLBLL
-WWWXWWWWLWWWXWWW
-BBLBBBBBGBBBBBBL
-GGGGDGGGDGGGGGGG
-DDDDKDDDKDDDDDDD
-GGXXWGGGGGGGGGGG
-WXXXXWBLLBBLLLBB
-LWWWWBLLLLLLLLLL
-LLLLLLLBLLWLLLLL
-WXWWWLWWWWWWXWWW
-BBBBBBBGBBLBBBBB
-GGDGGGGGGGGGGDGG
-DDKDDDDDDDDDDKDD
-""", """
-GGGGGGGGGGGGGGGG
-LLBBLLLBBLLLBBLL
-LLLLLLLLLLLLLLBL
+LLLLLLGLLLLLLLLL
+LLLLLLGLLLLLWLLL
+LLLWLLGLLLLLLLLL
+WXXXWWGWXXWWWXXW
+GGGGGGDGGGGGGGGG
+GGGGGGDGGGGPGGGG
+DDDDDDKDDDDDDDDD
+BBGBBBBBBGBBBBBB
+LLBLLLLLLLLLLBLL
+LLLLLLLLLLLLLLLL
 LLLWLLLLLLLLLLLL
-WWWWLLLLLLLWWWXW
-BBBLWWWLWWWLBBBB
-GGGGBBBGBBGGGGDG
-DDDDDGGDGDDDDDKD
-GGGGGGGGGGGGGGGG
-BBLLLBBBLLLBBLLL
 LLLLLLLLLLLLLLLL
-LLLBLLLLLWLLLLBL
-WWWWWXWWWWWLWWWW
-BGBBBBBBBBBGBBBB
-GDGGGGGGGGGDGGGG
-DKDDDDDDDDDKDDDD
-""", """
-GGGGGGGGGGGGGGGG
-BBLLLBBLBBLLLBBL
-LLLLLLLBLLDLLLLL
-LLLLLLLLLDLLLWLL
-WWWWXWWWDLWWWWWW
-BBBBBBBDGBBBBLBB
-GGGDGGGDDGGGGGGG
-DDDKDDDKDDDDDDDD
-GGGGGGWXXXXXWGGG
-LLBBWXXXXXXXXXWB
-LLLLLWWXXXXWWBLL
-LBLLLLLLWWLLLLLL
-WWWWWWXWWWWWWWLW
-BBBBGBBBBBBBBBBB
-GGGGDGGGGGGGDGGG
-DDDDKDDDDDDDKDDD
-""", """
-GGGGGGGGGGGGGGGG
-LBBLLLLBBBLLLLBB
+LLLLLLLLLBLLLLLL
 LLLLLLLLLLLLLLLL
-LLLLLBLLLLLWLLLL
-WWLLLWWWXWWWWWWW
-BBDGLBBBBBBLBBBB
-GGGDGGGGGDGGGGGG
-DDDDDDDDDKDDDDDD
-GGGGGGGGGGWXWGGG
-BLLLLBBLLWXXXWLB
-LLLLLLLLLLLWWLLL
-LLWLLLLLLLLBLWWL
-WWWWWXWWWWLWWWWW
-BBBBBBBGBBBBBBBB
-GGGGGGGDGGGGGGDG
-DDDDDDDKDDDDDDKD
+LLLLLLLLLLLLLWLL
+LLLLLLLLLLLLLLLL
+""", """
+LLLLLLLLLLLLLLLL
+LLWLLLLLLLLLLLLL
+LLLLLLLLBGLLLLLL
+WWXXXWWBGGGBWXXW
+GGGGGGGGGPGGGGGG
+GGPGGGGGGGGGGGGG
+DDDDDDDDDDDDDDDD
+BBBBBGBBWLGBBBBG
+LLLLLLLLBGLLLLLL
+LLLLLLLLLLLLLBLL
+LLLLLLLLLLLLLLLL
+LLBLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLWLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+""", """
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLWLL
+XWWGLLLLLLLBWXXW
+GGGDWXXWWWWGGGGG
+GGGDGGGGGGGGGGPG
+DDDKDDDDDDDDDDDD
+BBBBGGGGGGBBBBBB
+LLLLLBBBBLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLWLL
+LLLLLLLLLLLLLLLL
+LLLLBLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+""", """
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLWLLLLLL
+WWXXWWXXXWWWXXXW
+GGGGGGGGGGGGGGGG
+GGGGPGGGGGGGGGGG
+DDDDDDDDDDDDDDDD
+BBBBBBXXXXWBBBBB
+LLLLWXXXXXXXWLLL
+LLLLLLWWXWWLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LBLLLLLLLLLLLLLL
+LLLLLLLLLLLLBLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
 """]
 # the edges: (x, y, letters) in the tile, for the quarter named
-EAST = {"nw": (5, 0, "GDDh.\nLBDhh\nLBDh.\nLBDhW\nWLBDX\nBGDXX\nGDDXW\nDDKWh"),
-        "sw": (5, 8, "GDDhh\nLBDh.\nLBDhh\nBGDhW\nWLBDX\nBGDXW\nGDDXX\nDDKXW")}
-WEST = {"ne": (6, 0, "..WG\n..WL\n.XWL\nWXWL\nXXXW\nXXXB\nWXXG\n.WWD"),
-        "se": (6, 8, "..WG\n.WWL\n.XXL\n..WL\n.XXW\nWXXB\nXXWG\nWXWD")}
-SOUTH = {"nw": (0, 8, "hXXhhhWh\nWXXXWhXX\n.WXW..W."), "ne": (8, 8, "hhhhWXXh\n.hWXXXXW\n...WXXW.")}
-NORTH = {"sw": (0, 6, "..WXX...\nXXXXXWXX\nWXLLWLLX"), "se": (8, 6, "...XXW..\nXXWXXXXX\nXLLWLLXW")}
+EAST = {"nw": (5, 0, "LBDhW\nLBDhX\nLBDXX\nXWDXW\nGGDWh\nGDDh.\nDDKhh\nGGDh."),
+        "sw": (5, 8, "LBDh.\nLBDhh\nLBDh.\nLBDhW\nLBDWX\nLBDXX\nLBDXW\nLBDhh")}
+WEST = {"ne": (6, 0, "..WL\n..WL\n.XWL\nWXXW\nXXWG\nXXBG\nWXGD\n.hGG"),
+        "se": (6, 8, "..WL\n.WWL\n.XWL\nWXXL\n.XWL\n..WL\n..WL\n.WWL")}
+SOUTH = {"nw": (0, 7, "hhhhhhhh\nWXXhhhWX\nXXXWhWXX\n.WW...W."), "ne": (8, 7, "hhhhhhhh\nhhhWXXhh\n.hWXXXXW\n...WXXW.")}
+NORTH = {"sw": (0, 6, "..WXX...\nXXXXXWXX\nWXLWWLLX"), "se": (8, 6, "...XXW..\nXXWXXXXX\nXLLWLLXW")}
 AT = dict(nw=(0, 0), ne=(8, 0), sw=(0, 8), se=(8, 8))
 ACROSS = dict(nw="ne", ne="nw", sw="se", se="sw")
 ALONG = dict(nw="sw", sw="nw", ne="se", se="ne")

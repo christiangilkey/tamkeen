@@ -10,126 +10,187 @@ def grid(text):
     return text
 
 
-# ---- where the fog came from: an old lookout. Beyond its wall two horned peaks, and the fog pouring out of the cleft
-# between them and banking up behind the stones. The fog stops dead at the wall: nothing of it lies on the ground.
-W, H = 96, 64
-peaks = Layer(W, H).rows(3, """
-37 XX
-36 XXW
-35 XXXWi
-34 XXXWcn
-34 XXWXccnn................XX
-33 XXXWWcnnN...............XWi
-32 XXWXWccnnN.............XXXWn
-31 XXXXWccnnnNN...........XXWWcnn
-31 XXWWcccnnnNN..........XXXWccnnN
-30 XXXWWccnnnnNNN.........XXWWccnnNN
-29 XXWXXWccnnnnNNN........XXXWccnnnNN
-28 XXXWWWcccnnnnNNN......XXWXWccnnnNNN
-28 XWXWWccccnnnnnNNN.....XXXWWccnnnnNNN
-27 XXXWWccXccnnnnnNNN....XXWXWccnnnnnNNN
-26 XXWXWcccXWcnnnnnNNN..XXXXWWcccnnnnnNNN
-25 XXXWWcccXXcnnnnnnNNN.XXXWXWccXcnnnnnNNNN
-25 XWXWccccXWccnnnnnNNNpAXXWWccXXccnnnnnNNNN
-24 XXXWWcccXXcccnnnnnNNNpAXWWcccXWcnnnnnnNNNN
-23 XXWXWccccXWcccnnnnnNNNpAEWWccXXccnnnnnnNNNNN
-22 XXXWWccccXXccnnnnnnnNNNpAAEWccXWccnnnnnnnNNNNN
-22 XWXWccccXXWccnnnnnnnNNNpAEEAccXXccnnnnnnnnNNNNN
-21 XXWWccccXXWcccnnnnnnnNNNpAEEAAcXWccnnnnnnnnnNNNNN
-20 XXWWcccnXWccccnnnnnnnNNNjpAEEAAccccnnnnnnnnnnNNNNNN
-19 XWXWcccnnccccnnnnnnnnnNNjpAEXEAAcccccnnnnnnnnnnNNNNNN
-18 XXWWcccnnncccnnnnnnnnnNNNjpAEXEEAAccccnnnnnnnnnnnnNNNNNN
-17 XWXWccnnnnccnnnnnnnnnnNNNjpAAEXXEAApccnnnnnnnnnnnnnnNNNNNN
-16 XXWWccnnnnnnnnnnnnnnnnNNNjppAEEXXEEAApnnnnnnnnnnnnnnnnNNNNNNN
-15 XWXWcnnnnnnnnnnnnnnnnnnNNjpAAEEXXEEAAppnnnnnnnnnnnnnnnnnNNNNNNN
-15 nnnnnnnnnnnnnnnnnnnnnnNNjpAAEEXXXEEAAApnnnnnnnnnnnnnnnnnnNNNNNNN
-15 nnnnnnnnnnnnnnnnnnnnnNNjppAAEEXXEEAAAppnnnnnnnnnnnnnnnnnnNNNNNNN
-15 jnnnnnnnnnnnnnnnnnnnnNNjppAAEEEXEEAAAppjnnnnnnnnnnnnnnnnnNNNNNNNN
-15 jjjnnnnnnnnnnnnnnnnnNNjjpppAAEEEEAAApppjjnnnnnnnnnnnnnnnnNNNNNNNj
-15 jjjjjjnnnnnnnnnnnnnNNjjjpppAAAEEEAAAppppjjnnnnnnnnnnnnnnNNNNNNNjj
-15 jjjjjjjjnnnnnnnnnnNjjjjppppAAAAEAAAAppppjjjjnnnnnnnnnnnNNNNNNNjjj
-15 jjjjjjjjjjjjjjjjjjjjjjpppppAAAAAAAAppppppjjjjjjjjjjjjjjjjjjjjjjjj
-15 jjjjjjjjjjjjjjjjjjjjjjppppppAAAAAAppppppppjjjjjjjjjjjjjjjjjjjjjjj
-15 jjjjjjjjjjjjjjjjjjjjjjppppppppAAppppppppppjjjjjjjjjjjjjjjjjjjjjjj
-15 jjjjjjjjjjjjjjjjjjjjjjjppppppppppppppppppjjjjjjjjjjjjjjjjjjjjjjjj
-15 jjjjjjjjjjjjjjjjjjjjjjjjppppppppppppppppjjjjjjjjjjjjjjjjjjjjjjjjj
-15 jjjjjjjjjjjjjjjjjjjjjjjjjjppppppppppppjjjjjjjjjjjjjjjjjjjjjjjjjjj
+# ---- where the fog came from: an old lookout, a stone arch over a low wall. Only through its opening are there sky,
+# two far horned peaks and the fog pouring from between them. Far things are pale and have no outline; the frame that
+# cuts them off is dark and has one. Nothing of the view or the fog lies outside the stone.
+W, H = 96, 96
+
+def runs(text, wide):
+    """A row typed as runs ("18i X *i" is 18 of i, one X, then i to the end), spelled out."""
+    out = []
+    for line in text.strip().split("\n"):
+        row = ""
+        for run in line.split():
+            row += run[-1] * (wide - len(row) if run[0] == "*" else int(run[:-1] or 1))
+        assert len(row) == wide, line
+        out.append(row)
+    return "\n".join(out)
+
+
+view = Layer(W, H).stamp(21, 17, runs("""
+*i
+*i
+34i 5W *i
+31i 3W 6X 3W *i
+35i 8W *i
+8i 4W *i
+5i 3W 5X 3W *i
+9i 6W *i
+18i X *i
+17i X W *i
+17i X W L *i
+16i 2X W L *i
+15i 2X 2W 2L 12i X *i
+15i X 3W 2L 11i X W *i
+14i 2X 3W 3L 10i X W L *i
+13i 2X 4W 3L 9i 2X W 2L *i
+4W 8i 2X 5W 4L 8i X 2W 2L 12i *W
+8W 4i X 6W 4L 7i 2X 3W 2L 8i *W
+11W 2X 6W 5L 6W 2X 4W 3L *W
+10W 2X 7W 6L 5W X 5W 4L *W
+4E 6W X 9W 6L 3W 2X 6W 4L 6W *E
+7E 2W 2X 6W L 2W 7L 2W X 5W L 2W 4L 4W *E
+8E 2X 6W 2L 2W 7L 2E X 4W 2L 2W 6L *E
+7E 2X 6W 3L 2W 8L E X 4W 3L 2W 6L *E
+6E 2X 7W 2L 3W 8L E X 6W 2L 2W 6L *E
+5E 2X 13W 8L E 2X 10W 6L *E
+4E 2X 14W 9L 2X 10W 7L *E
+3E 2X 15W 9L X 11W 8L *E
+2E 2X 16W 9L 12W 8L *E
+E 2X 17W 8L 2E 11W 9L *E
+2X 18W 7L 4E 11W 9L *E
+X 19W 6L 6E 11W 10L *E
+19W 6L 3E 2X 3E 11W *L
+18W 6L 3E 3X 4E 11W *L
+17W 5L 13E 11W *L
+5E 11W 4L 17E 9W *L
+9E 5W 3L 10E 4X 9E 6W 4L *E
+4E 6X 15E 7X *E
+2E 11X 31E 6X *E
+*E
+*E
+9E 14A 16E 10A *E
+5E 24A 8E *A
+20A 6E *A
+*A
+12A 9E 18A 8E *A
+8A 5E 6X 6E 10A 5E 5X 5E *A
+4A 26E 4A *E
+30E 3A *E
+10E 9A 22E 6A *E
+5E 22A 11E *A
+*A
+*A
+14A 9p 17A 8p *A
+8A 22p 8A *p
+*p
+*p
+*p
+""", 54))
+# the arch, stone by stone: the left half whole, the right half with a bite out of its shoulder
+frame = Layer(W, H).rows(5, """
+38 LLLLLLLLLB
+33 LLLWLLLLLLLLBLL
+29 LLWLLLLLDLLLLLLLLLB
+26 LLLLLLBLLLDLLWLLLLLBLL
+24 LLWLLLLLLLLDLLLLLLLLLLLB
+22 LLLLLLBLLLLLDLLLBLLLLLBLBB
+20 LLLWLDLLLLLLBLDLLLLLLBLLBLBB
+18 LLLLLLLDLLLLLLLBDBLLLBLLLBBBBG
+17 LLWLLLLBDLLBLLLLBGDBLLLBBLBBBGB
+16 LLLLLLBLLBDLLLLBLBBDBBBBBGBBBBGG
+15 LLLLLWLLLLLDBLLBBBBGDGGGGGGGGGGGG
+14 LLDLLLLLBLLBBDBBBGBGGDDDDDDDDDDDDD
+13 LLLLDLLLLLLBLBGDGGGGDDDDDDDD
+12 LWLLLLDLBLLLBBBGDDDDDDDDD
+11 LLLLLBLLDLLLBBBBGGDDDDD
+10 LLLWLLLLBLDLBBBBBGGDDD
+10 LLLLLLLLLLBDBGBBGGDD
+9 LLLLLBLLLLLBBDBBGGDD
+8 LWLLLLLLLBLLBBBDGGDD
+8 DDLLLLLLLLLBLBBBDGD
+7 LLLDDLLLBLLLLBBGBDD
+7 LLLLLDDLLLLBBBBGDD
+6 LLLWLLLDDLLLBBBBGDD
+6 LLLLLBLLLDDBBGBGDD
+5 LLBLLLLLLLLDDBBBGDD
+5 LLLLLLLBLLLBBDDGDD
+4 LWLLLLLLLLBLBBBDDDD
+4 DLLLLBLLLLLLBBBBGDD
+4 LDDDLLLLLBLBBGBBGDD
+3 LLLLDDDLLLLBBBBBGDD
+3 LLWLLLLDDDLLBBGBGDD
+3 LLLLLBLLLLDDDBBBGDD
+3 LLLLLLLLLBLLBDDDDDD
+2 DDDDDDDDDDDDDDDDDDD
+""").rows(5, """
+48 LLBLLLLB
+48 LLLLLBLLDLLBB
+48 LLLWLLLLDLLLBBG
+48 LLLLLLBLDLLBBGBG
+48 LBLLLLLLBDLLBBBGD
+48 LLLLLBLLBDLBBGBGD
+48 LLLBLLLBBBDLBBBGGDD
+48 BLLLLBLBBBDBBGBBDLLLBBG
+48 LLBLLLBBGBBDBBBGDLLLBBBBGGD
+48 BLBLBBBBBBBDBBGGGDLLLBBBGBBGGD
+48 GGGGGGGGGGGGDGGGGDBLLBBBBBBGBGGD
+48 DDDDDDDDDDDDDDGGGGDBLLBBGBBBBBGGD
+55 DDDDDDDDGGDBLLBBBBBBGBBBGGDD
+59 DDDDDDGDBLBBBBBBBGBBDGGDD
+62 DDDDDBLLBBBBBGBBDBBGGDD
+64 DDGBBLBBBBBBDDBBBBGGDD
+66 DDGBBBBBBDDBLBBGBBGDD
+67 DGBBBGDDBLLBBBBBBGGDD
+68 DGBDDDLLLBBBBGBBBGDD
+69 DDDBLLLBBBBBBBBGBGDD
+70 DGBLLBBBBGBBBBBDDDD
+71 DGBLBBBBBBBBDDDBGDD
+71 DGBBBBGBDDDDBBBBGDD
+72 DGBBDDDDLLBBBBBGGDD
+72 DDDDLLLBBBBGBBBBGDD
+73 DGLLLBBBBBBBBBBGGDD
+73 DGLBLBBBGBBBBBBBGDD
+73 DGLLBBBBBBBBBGBBGDD
+73 DGLBBBGBBBBBBDDDDDD
+74 DGLBBBBDDDDDDLBBBGD
+74 DDDDDDDLLLBBBBBGBGD
+74 DGLLLBBBBBBBGBBBGDD
+74 DGLLBBBBGBBBBBBBGDD
+75 DDDDDDDDDDDDDDDDDDD
 """)
-# spurs and gullies down the far faces
-peaks.stamp(37, 12, """
-...N....
-..cN....
-..cnN...
-.cn.N...
-.c..nN..
-cn...N..
-c....nN.
-n.....N.
-""", True).stamp(30, 23, """
-.....cN...
-....ccNN..
-...cc.nN..
-..cc...NN.
-..c.....N.
-.cc.....NN
-""", True).stamp(62, 17, """
-..N.....
-.cnN....
-.c.N....
-cc.nN...
-c...N...
-n...nN..
-.....N..
-.....nN.
-""", True).stamp(57, 26, """
-....cN....
-...cc.N...
-..cc..NN..
-.cc....N..
-.c.....NN.
-""", True)
-peaks.outline()
-fog = Layer(W, H)
-FOG_A = """
-......EAAA........
-....EEAAAApp......
-...EAAAAAAAppp....
-..EAAEEAAAApppj...
-.EAAEAAAAApppppj..
-.AAAAAAAAppAppppj.
-AAAAAAAppppppppjj.
-AAAAAppppApppjpjjj
-pAApppppppppjjpjjV
-pppppppjpppjjjjjVV
-pjpppjjppjjjjVjVVV
-"""
-FOG_B = """
-........EEAA..........
-......EEAAAAApp.......
-....EEAAAEAAAAppp.....
-...EAAAEEAAAAAApppj...
-..EAAAAAAAAAAApppppj..
-.EAAAAAAAAAppAApppppj.
-.AAAAEAAApppppppppjjj.
-AAAAAAAppppppAppppjjjj
-AAAAppppppApppppjjjjjV
-pApppppppppppjjppjjVVV
-pppppjpppppjjjjjjjVVVV
-pjppjjppjjpjjVjjVVVVVV
-"""
-FOG_C = """
-.....EAA......
-...EAAAApp....
-..EAAAAApppj..
-.EAAEAApppppj.
-.AAAAAppApppjj
-AAAApppppppjjj
-pAppppppjpjjVV
-ppppjpppjjjjVV
-"""
-for x, y, text in [(27, 32, FOG_A), (62, 31, FOG_B), (13, 35, FOG_C), (39, 33, FOG_B), (55, 36, FOG_C), (20, 37, FOG_C),
-                   (74, 37, FOG_C), (30, 38, FOG_C), (66, 39, FOG_C), (47, 39, FOG_C)]:
-    fog.stamp(x, y, grid(text))
+# the piers: four courses, stacked in a different order each side
+COURSE = ["""
+LLLLLLBLLLLBBBBBGDD
+LWLLLLLLLBBBBGBBGDD
+LLLLBLLLLLBBBBBBGGD
+LLBLLLLLBBBBGBBGGDD
+GBGGBGGGGBGGGGGGGDD
+DDDDDDDDDDDDDDDDDDD
+""", """
+LLLLBLLGLLLBBBBBGDD
+LWLLLBBGLLBBBBGBGGD
+LLLBLLBGLBBBBBBBGDD
+LLLLLBBGLLBBGBBGGDD
+GGBGGGGDGGGBGGGGGDD
+DDDDDDDDDDDDDDDDDDD
+""", """
+LLLLLLLLLBLGLBBBGDD
+LLWLLBLLLLBGLBBBGDD
+LLLLLLLLBBBGBBGBGGD
+LBLLLLBLBBBGBBBGGDD
+GGGBGGGGGGGDGGBGGDD
+DDDDDDDDDDDDDDDDDDD
+""", """
+LLLLDLLLLLBBBBGBGDD
+LLWLLDLLBLBBBBBBGDD
+LLLLLDLLLLBBGBBBGGD
+LBLLDLLBLBBBBBBGGDD
+GGGBDGGGGGBGGGGGGDD
+DDDDKDDDDDDDDDDDDDD
+"""]
+for n, (west, east) in enumerate([(0, 1), (2, 3), (3, 0), (1, 2), (2, 1), (0, 3)]):
+    frame.stamp(2, 39 + 6 * n, grid(COURSE[west])).stamp(75, 39 + 6 * n, grid(COURSE[east]))
 WALL = ["""
 ......XXXXXX....XXXXXXXXX.....
 ..XXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -188,76 +249,38 @@ BBBGGDBBBBBBGGDBBBBBBBGGDBGGDD
 XXXXXXXGGGXXXXXXXXXGGGXXXXXGXX
 XXXXXXXXXXXXWXXXXXXXXXXXXXXXWL
 """]
-wall = Layer(W, H)
-for k, text in enumerate(WALL):
-    wall.stamp(3 + 30 * k, 43, grid(text))
-PILLAR_W = """
-....XXXXX....
-..XXXXXXXXXX.
-.XXXXXXXXXXXX
-.XWXXXXWWXXXX
-.LLWXWLLLWXWG
-LLLLLLLLBLBBG
-LBLLBLLLBBBGD
-GBBGBBGBBGGDD
-.DDDDDDDDDDD.
-.LLLBLBBBBGD.
-.LWLLBBGBBGD.
-.LLBLBBBBGGD.
-.GGBGGGBGGDD.
-.DDDDDDDDDDD.
-.LLLLBBBBBGD.
-.LLBLLBBGBGD.
-.LWLBBBBBGGD.
-.LLLBGBBBBGD.
-.GBGGGGBGGDD.
-.DDDDDDDDDDD.
-.LLBLBBBBGGD.
-.LLLLBBBBBGD.
-.WLLBBGBBGGD.
-.LLLLBBBBBGD.
-.GGGBGGGBGDD.
-.DDDDDDDDDDD.
-.LLLLBBGBBGD.
-.LBLLBBBBGGD.
-.LLWLBBBBBGD.
-.LLLBBGBBGGD.
-.GBGGGGGBGDD.
-.DDDDDDDDDDD.
-LLLLLBBBBBBGD
-LLWLLLBBGBBGD
-LLLLBBBBBBGGD
-XLLXXBXXBBXXX
-"""
-PILLAR_E = """
-XXX..........
-XXXXX........
-WXXXXX.......
-LWXXXXX......
-LLWWXXXX.....
-LLLBWXXXXX...
-LWLBBBWXXXX..
-LLLLBBBGWXXX.
-LLBLBGBBGGDX.
-GGBGGGGBGGDD.
-DDDDDDDDDDDD.
-LLLBLBBBBGGD.
-LLLLBBGBBBGD.
-LWLBBBBBBGGD.
-LLLLBBBBGBGD.
-GBGGGGGBGGDD.
-DDDDDDDDDDDD.
-LLLLBBBBBBGD.
-LBLLBBGBBGGD.
-LLLBBBBBBBGD.
-LLWLBBBGBGGD.
-GGBGGGBGGGDD.
-DDDDDDDDDDDD.
-XLLXXXBBXXXX.
-"""
-wall.stamp(4, 8, grid(PILLAR_W)).stamp(79, 20, grid(PILLAR_E)).outline()
-shade = Layer(W, H).rows(61, "94 hh\n94 hh\n20 " + "h" * 74)
-fog_view = dict(shadow=shade, peaks=peaks, fog=fog, wall=wall)
+for x, n in ((40, 0), (1, 0), (31, 1), (65, 2)):
+    frame.stamp(x, 75, grid(WALL[n]))
+frame.outline([view])
+# snow along the back of the arch and in the bite; the stone that fell from it, in the drift
+snow = Layer(W, H).rows(2, """
+40 XXXXXXXXXXXX
+35 XXXXXXXXXXXXXXXXXXXXXXX
+31 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+28 XXXXXXXXXXWXXXXXWWXXXXXXXXWXXXXXXXX
+26 XXXXXXXWW.WXXXW..WXXXWWXW.WXXXWXXXXXX
+24 XXXXXWW....WWW....WWW..W...WWW..WXXW
+22 XXXXWW
+20 XXXXW
+18 XXXW
+17 XXW....................................................XXXX
+16 XW.....................................................XXXXXXXXX
+70 XXWXXXXX
+74 WXXXX
+77 WXXX
+80 WXX
+""").outline([frame, view])
+fallen = Layer(W, H).stamp(74, 82, """
+...XXXXXX....
+.XXXXXXXXXX..
+LWXXWWXXXXWG.
+LLWWLLLWWBGGD
+LBLLLBBBBGGDD
+GLLBBBGBBGGDD
+XGGBGGGGGDDDX
+""").outline()
+shade = Layer(W, H).rows(94, "18 " + "h" * 74 + "\n30 " + "h" * 58)
+fog_view = dict(shadow=shade, view=view, frame=frame, snow=snow, fallen=fallen)
 
 RAILING = """
 ..XXXX..................XXXX..
