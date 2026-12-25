@@ -1,0 +1,113 @@
+// Three guardians with one idea each (prototype adv_boss_ideas): the Tide leviathan left stranded, Blank Page written on,
+// the Ifrit put out at the steam vents.
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as AB from "../../web/js/game/advbattle.js";
+import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
+import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
+import { TIDE, wetAt } from "../../web/js/game/advboss-tide.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+import { realRules } from "../../tools/game_sim/real-rules.mjs";
+import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
+import { DT, guardian, tried } from "../../tools/game_sim/walkout.mjs";
+
+const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+const areaOf = (area, s, o = {}) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, ...realRules({ jump: false, bossIdeas: true, ...o }), met: o.met || [] }); };
+const me = (a) => a.inst.mine[a.inst.me];
+const put = (a, x, y) => { AB.input(a, { move: null }); Object.assign(me(a), { x, y, vx: 0, vy: 0 }); if (a.inst.ctl.me) Object.assign(a.inst.ctl.me, { dest: null, path: null }); };
+const run = (a, secs, each = () => {}) => { const ev = []; for (let i = 0; i < secs / DT; i++) { for (const c of a.inst.mine) { c.hp = c.max; c.slow = 0; c.stun = 0; } ev.push(...AB.step(a, DT)); if (each(i * DT) === true) break; } return ev; };
+const strike = (a, f, dmg = 10) => { const hp = f.hp; AB.hurtFoe(a, f, dmg, []); return hp - f.hp; };
+const near = (x, y) => Math.abs(x - y) < 1e-6;
+const open = (area, seed, o) => { const a = areaOf(area, seed, o), f = guardian(a); a.foes = [f]; return { a, f }; };
+
+test("each takes its area's place only while the switch is on; health within the owner's twelve hits", () => {
+  for (const [area, row] of Object.entries(IDEA_ROWS)) {
+    assert.ok(GUARDIANS[area] && GUARDIANS[row], area); assert.equal(GUARDIANS[row].boss, GUARDIANS[area].boss); assert.ok(GUARDIANS[row].fair && GUARDIANS[row].hp <= 650);
+    const off = areaOf(area, 3, { bossIdeas: false }); assert.equal(guardian(off).guardian, area); assert.equal(open(area, 3).f.guardian, row);
+  }
+});
+
+test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
+  for (const area of ["shore"]) {
+    const out = {};
+    for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
+    if (process.env.SHOW) console.log(area, out);
+    for (const [id, t] of Object.entries(out)) { assert.ok(FOE_MOVES.concat([]).some((m) => m.id === id) || t.n, id); assert.ok(t.shut <= Math.max(1, t.n * 0.1), `${area} ${id}: no way out, ${t.shut} of ${t.n}`); assert.ok(t.hit <= Math.max(2, t.n * 0.2), `${area} ${id}: struck ${t.hit} of ${t.n}`); }
+  }
+});
+
+// ---------- the Tide leviathan ----------
+/** Run till it has leapt at a spot that is dry (or wet), the player standing there and stepping off in time. */
+function leapt(a, f, dry) {
+  let from = null;
+  run(a, 60, () => {
+    const s = f.adv; if (!s || !s.set) return false;
+    if (["dry", "back"].includes(s.mode) && dry) return true;
+    const z = a.zones.find((q) => q.move === "lev_leap" && !q.landed);
+    if (z) { from = z; if (z.t > 1) put(a, f.x + 6, f.y + 60); if (z.t < 0.1 && wetAt(a, s, z.x, z.y + 4) === dry) z.t = 0; return false; }
+    if (from && !dry && s.mode === "swim") return true;
+    from = null;
+    for (let r = 30; r < 170; r += 8) for (let q = 0; q < 24; q++) { const x = f.x + Math.cos(q * 0.2618) * r, y = f.y + Math.sin(q * 0.2618) * r; if (wetAt(a, s, x, y) !== dry && wetAt(a, s, x, y + 4) !== dry && a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species })) { put(a, x, y); return false; } }
+    return false;
+  });
+}
+test("the leviathan comes with the tide, foam first, and swims only where there is water", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const { a, f } = open("shore", seed); let foam = false, off = 0, n = 0;
+    run(a, 2.5, () => { foam ||= a.hazard.cues.some((c) => c.part === "tide" && !c.acted && c.shape.set.size > 40); assert.ok(!f.adv.set || !f.adv.set.size, "no water yet"); });
+    assert.ok(foam && f.hidden, "warned, and not here yet");
+    run(a, 25, () => { if (f.adv.mode !== "swim") return; n++; if (!wetAt(a, f.adv, f.x, f.y)) off++; });
+    assert.ok(n > 100 && off <= n * 0.02, `seed ${seed}: out of the water ${off} of ${n}`); assert.equal(a.hazard.parts.tide.state, "flood");
+  }
+});
+test("on sand it strands itself and every hit counts for more; in the water a hit still does some damage", () => {
+  const { a, f } = open("shore", 2); run(a, 4);
+  assert.ok(near(strike(a, f), 10 * TIDE.wet));
+  leapt(a, f, true); assert.equal(f.adv.mode, "dry"); assert.ok(!wetAt(a, f.adv, f.x, f.y));
+  const got = [strike(a, f), strike(a, f), strike(a, f)]; assert.ok(near(got[0], 10 * TIDE.dry) && got[1] > got[0] && got[2] > got[1], got.join());
+  let on = 0; run(a, 9, () => { if (f.adv.mode === "dry") on += DT; else if (f.adv.mode === "swim") return true; }); assert.ok(on > TIDE.strandS - 0.4 && on <= TIDE.strandS + 0.1, `${on}`); assert.equal(f.adv.mode, "swim"); assert.ok(wetAt(a, f.adv, f.x, f.y), "back in the water");
+});
+test("half beaten the water is all round but for sandbars, and the sand it crashes on is washed away for a while", () => {
+  let bars = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const { a, f } = open("shore", seed); run(a, 4); const before = f.adv.set.size; f.hp = f.max * 0.45;
+    run(a, TIDE.comes + 4, () => f.adv.act2 && !f.adv.next && f.adv.set.size > before); assert.ok(f.adv.set.size > before * 1.4, `seed ${seed}`);
+    for (const b of f.adv.bars) { assert.ok(!wetAt(a, f.adv, b.x, b.y), "a bar is dry"); assert.ok(a.ground.canStand(a.map, b.x, b.y, { type: "tide", species: null })); } bars += f.adv.bars.length;
+    if (seed > 3) continue;
+    leapt(a, f, true); const at = { x: f.x, y: f.y }; run(a, TIDE.strandS + TIDE.backS + 1.4); assert.ok(wetAt(a, f.adv, at.x, at.y), "that sand is under water"); run(a, TIDE.washS + 2, () => !f.adv.set.has(Math.floor(at.y / 16) * a.map.cols + Math.floor(at.x / 16))); assert.ok(!wetAt(a, f.adv, at.x, at.y), "and comes back");
+  }
+  assert.ok(bars / 8 >= 2.5, `${bars / 8} bars a fight`);
+});
+test("beaten, its water goes out and the bay's own tide goes on", () => {
+  const { a, f } = open("shore", 1), low = a.hazard.parts.tide.low; run(a, 4); assert.notEqual(a.hazard.parts.tide.low, low);
+  strike(a, f, 1e6); assert.ok(f.leave || f.worn || f.hp <= 0); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
+});
+
+test("each says one short line, the first time a player ever sees its trick, and never again", () => {
+  for (const [area, boss] of [["shore", "tide_leviathan"]]) for (const met of [[], [boss]]) {
+    const { a, f } = open(area, 2, { met }); const says = [];
+    says.push(...run(a, 40, () => { if (area === "shore" && f.adv && f.adv.mode === "swim") leapt(a, f, true); }));
+    const said = says.filter((e) => e.kind === "say"); assert.ok(said.length <= (met.length ? 0 : 1), `${area}: ${said.map((e) => e.text)}`); if (area !== "shore" && !met.length) assert.equal(said.length, 1, area); for (const e of said) assert.ok(e.text.length <= 48);
+  }
+});
+test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
+  for (const area of ["shore"]) {
+    const { a, f } = open(area, 2, { finish: true }); run(a, 5); let n = 0;
+    for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); }
+    assert.ok(n > 0, `${area}: worn ${n} times`);
+  }
+});
+test("every moment of each can be drawn", () => {
+  const g = new Proxy({ canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  const D = bossDress({ ctx: g, strip: () => ({ img: {}, n: 6, size: 96 }) }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
+  for (const [area, key] of [["shore", "tide"]]) {
+    const { a, f } = open(area, 2);
+    run(a, 45, (t) => {
+      if (t > 20) f.hp = Math.min(f.hp, f.max * 0.45);
+      const v = AB.view(a), q = v.adv.foes.find((o) => o.id === f.id); if (!q || !q.show) return; assert.equal(dressOf(q), key);
+      D.ground(v, t * 1000); D.frame(q, t * 1000); if (!q.hidden) D.picture(q, t * 1000, fr, Math.round(q.x), Math.round(q.y)); D.fx(v, t * 1000); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`);
+    });
+  }
+  for (const k of ["tide gone", "tide swim"]) assert.ok(seen.has(k), k);
+});

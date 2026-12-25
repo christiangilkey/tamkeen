@@ -39,6 +39,7 @@
 
 import { FOES2_AFTER, FOES2_BEATEN, FOES2_HURT, FOES2_MOVES, FOES2_ROLES, FOES2_TICK } from "./advfoes2.js";
 import { MINI_AFTER, MINI_BEATEN, MINI_HURT, MINI_MOVES, MINI_ROLES, MINI_TICK } from "./advminiboss.js";
+import { TIDE_AFTER, TIDE_HURT, TIDE_MOVES, TIDE_ROLES, TIDE_TICK } from "./advboss-tide.js";
 import { SILAT_AFTER, SILAT_HURT, SILAT_MOVES, SILAT_ROLES, SILAT_TICK } from "./advboss-silat.js";
 import { BOSS_AFTER, BOSS_FOE_MOVES, BOSS_HURT, BOSS_ROLES, BOSS_TICK } from "./advboss-moves.js";
 
@@ -175,7 +176,7 @@ export const FOE_MOVES = [
   fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 90, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
   fm("the_collection", "The Collection", "dusk", 80, { kind: "safe", r: 46 }, { warn: 2.6, text: "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot." }),
 
-  ...FOES2_MOVES, ...BOSS_FOE_MOVES, ...MINI_MOVES, ...SILAT_MOVES, // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses, adv_boss_ideas)
+  ...FOES2_MOVES, ...BOSS_FOE_MOVES, ...MINI_MOVES, ...SILAT_MOVES, ...TIDE_MOVES, // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses, adv_boss_ideas)
 ];
 
 
@@ -580,8 +581,8 @@ export const ELITES = {
 export const ELITE_IDS = Object.keys(ELITES);
 
 // ---------- the second set of foes and the new bosses (prototypes adv_foes_new, adv_bosses_new) ----------
-Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES, MINI_ROLES, SILAT_ROLES);
-Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER, MINI_AFTER, SILAT_AFTER);
-Object.assign(TICK, FOES2_TICK, BOSS_TICK, MINI_TICK, SILAT_TICK);
-Object.assign(HURT, FOES2_HURT, BOSS_HURT, MINI_HURT, SILAT_HURT);
+Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES, MINI_ROLES, SILAT_ROLES, TIDE_ROLES);
+Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER, MINI_AFTER, SILAT_AFTER, TIDE_AFTER);
+Object.assign(TICK, FOES2_TICK, BOSS_TICK, MINI_TICK, SILAT_TICK, TIDE_TICK);
+Object.assign(HURT, FOES2_HURT, BOSS_HURT, MINI_HURT, SILAT_HURT, TIDE_HURT);
 Object.assign(BEATEN, FOES2_BEATEN, MINI_BEATEN);

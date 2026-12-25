@@ -39,7 +39,7 @@ export const FAMILIES = {
     moves: ["jar_light", "jar_toss", "set_jars", "the_collection"] },
   splash: { look: "a splash of sea water: a crown of drops and foam", where: "where it lands, along water jets, round water rings",
     moves: ["jelly_sting", "tide_pulse", "tongue_flick", "lily_leap", "barnacle_lob", "tidal_slam", "undertow", "spray_volley",
-      "whirlpool", "drown_out", "kui_bellow"] },
+      "whirlpool", "lev_leap", "drown_out", "kui_bellow"] },
   spores: { look: "a soft green puff of spores, little motes floating up", where: "where you stand, and round a Puffcap's moss ring",
     moves: ["spore_puff", "moss_ring"] },
   thorns: { look: "thorny brambles stabbing up out of the ground, a few leaves", where: "along a thorn roll and the Si'lat's lashes",

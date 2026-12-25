@@ -27,6 +27,7 @@ import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
 import { drawnAs, silatDrawer } from "./advboss-silat-draw.js";
+import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 
@@ -53,6 +54,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
+  const DRESS = bossDress({ ctx, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
@@ -202,7 +204,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     STONE = GREY;
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
-    SILAT.ground(v);
+    SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
@@ -332,7 +334,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
     for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
-    RIG.fx(v, now); SILAT.fx(v);
+    RIG.fx(v, now); SILAT.fx(v); DRESS.fx(v, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -487,6 +489,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const x = Math.round(f.x), y = Math.round(f.y);
     if (drawnAs(f)) { silat(f, now, v); return; }
     if (f.hidden && RIG.eyesOnly(f)) return;
+    if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now, v); return; }
     const info = FOES[f.kind] || {};
@@ -637,11 +640,13 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
       return;
     }
-    const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
+    if (f.leaving && DRESS.stays(f)) return;
+    const fr = (!f.leaving && DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
-    shadow(x, y, 30, 8);
-    if (fr) {
+    if (!DRESS.noShadow(f) || f.leaving) shadow(x, y, 30, 8);
+    const own = fr && !f.leaving ? DRESS.picture(f, now, fr, x, y) : null; // (drawn its own way; how tall it stands)
+    if (fr && own == null) {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
       if (f.face > 0) ctx.scale(-1, 1);
@@ -651,9 +656,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
-    const tall = fr ? fr.size : standInGuardian(f, now);
+    const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now);
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(x, y - tall + 2, f, now, { w: 40 });
-    else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    else if (!f.leaving && DRESS.bar(f)) bar(x, y - tall + 2, f, R64.red, 40);
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(x, y - tall - 22)); else aimArrow(x, y - tall - 6); }
@@ -830,7 +835,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone_slab") {
       const slab = want("adventure/things/waystone_base.png");
-      if (slab) ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      const lay = () => ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      if (slab && !DRESS.slab(v, t.of, lay)) lay(); // (the Tide leviathan's water stands over part of it)
       return;
     }
     if (t.kind === "waystone") {

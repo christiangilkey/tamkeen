@@ -1,0 +1,69 @@
+// The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
+// real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
+//   node tools/game_sim/ideas-sim.mjs shore [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+// (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
+//   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
+//   guesses   walks up and hits, wherever that leaves it
+//   one       as `guesses`, always with one and the same attack;  "one, uses it": the same attack, with the idea
+import * as AB from "../../web/js/game/advbattle.js";
+import * as LB from "../../web/js/game/livebattle.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { moveById } from "../../web/js/game/data.js";
+import { rng } from "../../web/js/game/genome.js";
+import { wetAt } from "../../web/js/game/advboss-tide.js";
+import { oldRulesNote, startRules } from "./real-rules.mjs";
+import { DT, guardian, wayOut } from "./walkout.mjs";
+
+const args = process.argv.slice(2), AREA = args[0], N = args[1] && !args[1].startsWith("--") ? +args[1] : 16, REAL = args.includes("--real"), RIGHT = args.includes("--right") ? +args[args.indexOf("--right") + 1] : 0.8;
+const rules = (o) => startRules(REAL, { jump: false, ...o });
+if (!REAL) console.log(oldRulesNote(REAL));
+const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+/** Where someone who knows the idea stands: {x, y} or null (walk up and hit), and whether they hold their hits. */
+export const PLAN = {
+  shore(a, f, m) { // on dry sand, close enough to be leapt at; all in while it lies there
+    const s = f.adv || {};
+    if (s.mode === "dry" || s.mode === "back" || !s.set) return null;
+    let best = null;
+    for (let r = 30; r <= 160 && !best; r += 10) for (let q = 0; q < 24; q++) {
+      const x = f.x + Math.cos(q * 0.2618) * r, y = f.y + Math.sin(q * 0.2618) * r;
+      if (wetAt(a, s, x, y) || wetAt(a, s, x, y - 8) || !a.ground.canStand(a.map, x, y, { type: m.type, species: m.species })) continue;
+      const d = Math.hypot(x - m.x, y - m.y); if (!best || d < best.d) best = { x, y, d };
+    }
+    return best;
+  },
+};
+function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
+  const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
+  const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
+  let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
+  for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {
+    const m = me(), q = a.inst.quiz, mode = (f.adv || {}).mode;
+    a.foes = a.foes.filter((o) => o === f || o.of === f.id);
+    for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
+    modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
+    if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000 }); AB.step(a, DT); continue; }
+    if (q) { if ((at += DT) > 2.5) { at = 0; cards++; AB.answer(a, rand() < RIGHT ? q.q.answer : (q.q.answer + 1) % 4); } AB.step(a, DT); continue; }
+    if (a.inst.aiming) AB.fire(a);
+    if (m.fainted) { const k = a.inst.mine.findIndex((c) => !c.fainted); if (k < 0) break; AB.input(a, { swap: k }); AB.step(a, DT); continue; }
+    const zs = a.zones.filter((z) => z.foe === f.id && !z.landed), fresh = zs.filter((z) => !seen.has(z.id) && z.t >= 0.3);
+    if (fresh.length) { for (const z of fresh) seen.add(z.id); move = rand() < dodge ? wayOut({ m, zones: zs, stand: (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species }), speedAt: () => LB.speedOf(m.spd) }) : null; if (move) move.until = t + Math.max(...zs.map((z) => z.warn - z.t)) + 0.1; }
+    if (move && move.r && t < move.until) AB.input(a, { goTo: { x: move.x, y: move.y } });
+    else {
+      move = null;
+      const d = Math.hypot(f.x - m.x, f.y - m.y), spot = uses && PLAN[AREA] ? PLAN[AREA](a, f, m) : null;
+      const can = m.moves.filter((id) => moveById(id).kind === "attack" && !LB.whyNot(a.inst, "me", id));
+      const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
+      if (spot) { if (Math.hypot(spot.x - m.x, spot.y - m.y) > 5) AB.input(a, { goTo: { x: spot.x, y: spot.y } }); }
+      else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
+      if (!f.hidden && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode)) onIdea++; }
+    }
+    AB.step(a, DT);
+  }
+  return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes };
+}
+const OPEN = new Set(["dry"]); // (its opening: the leviathan on the sand)
+const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
+for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
+  const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));
+  console.log(name.padEnd(28), `won ${Math.round((100 * r.filter((x) => x.won).length) / N)}%  time ${mean(r, "t").toFixed(0)} s  attacks ${mean(r, "hits").toFixed(1)}  cards ${mean(r, "cards").toFixed(1)}  health lost ${(100 * mean(r, "lost")).toFixed(0)}%  openings ${mean(r, "opens").toFixed(1)}  hits in them ${(100 * mean(r, "onIdea")).toFixed(0)}%`, args.includes("--modes") ? JSON.stringify(r[0].modes) : "");
+}

@@ -128,8 +128,8 @@ export function hazardDrawer({ ctx, want }) {
   }
 
   // the tide's cells, worked out once for each map's low ground; its foam, made once its two pictures are in
-  let cells = null, cellsOf = null, rim = null;
-  const tideCells = (t) => { if (cellsOf !== t.low) { cells = floodCells(t.map, t.low); cellsOf = t.low; } return cells; };
+  let rim = null; const cellsBy = new WeakMap(); // (by the set itself: the Tide leviathan's foam and its water are two)
+  const tideCells = (t) => { let c = cellsBy.get(t.low); if (!c) cellsBy.set(t.low, (c = floodCells(t.map, t.low))); return c; };
   function foamSheet() {
     if (rim) return rim;
     const edge = want(SHEETS[FLOOD].edges), foam = fx("tide_foam");

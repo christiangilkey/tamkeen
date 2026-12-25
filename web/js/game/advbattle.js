@@ -27,7 +27,7 @@ import * as battlemap from "./battlemap.js";
 import { liveMove, matchup, moveById } from "./data.js";
 import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
 import { bossMove } from "./raid.js";
-import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
+import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, IDEA_ROWS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
 import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
@@ -2207,7 +2207,7 @@ export function closeOffer(a) {
 export const GUARD_HP_FOG = 0.5;
 function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
-  const gid0 = guardianKey(a.area, a.bossesNew), gid = a.bossIdeas && gid0 === "willow" ? "silat_you" : gid0; // (prototype adv_boss_ideas)
+  const gid0 = guardianKey(a.area, a.bossesNew), gid = (a.bossIdeas && IDEA_ROWS[gid0]) || gid0; // (prototype adv_boss_ideas)
   const g = GUARDIANS[gid], up = g.asleep ? BM.wakeSleeper(a) : null; // (its statue gets up where it stands)
   const base = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { guardHp: 1, guardAtk: 1 }; // (prototype adv_cards)
   const tune = a.finish ? { guardHp: base.guardHp * CB.FIN.guardHp, guardAtk: base.guardAtk * CB.FIN.guardAtk } : base;
