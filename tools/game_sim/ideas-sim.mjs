@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -11,6 +11,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { wetAt } from "../../web/js/game/advboss-tide.js";
+import { gapAt, onClean } from "../../web/js/game/advboss-page.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
 
@@ -31,6 +32,12 @@ export const PLAN = {
     }
     return best;
   },
+  mines(a, f, m) { // in a gap, or on the page as it lies there: on the side that isn't folding
+    const s = f.adv || {};
+    if (s.mode === "lies") { const c = s.clean; return !c || onClean(f, s, m.x, m.y) ? { x: m.x, y: m.y } : { x: f.x + c.dx * 30, y: f.y + c.dy * 26 }; }
+    const g = (s.gaps || []).map((q) => ({ ...q, d: Math.hypot(q.x - m.x, q.y - m.y) })).sort((p, q) => p.d - q.d)[0];
+    return g ? (g.d < g.r - 8 ? { x: m.x, y: m.y } : { x: g.x, y: g.y }) : null;
+  },
 };
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
@@ -41,7 +48,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
     a.foes = a.foes.filter((o) => o === f || o.of === f.id);
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
     modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
-    if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000 }); AB.step(a, DT); continue; }
+    if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }
     if (q) { if ((at += DT) > 2.5) { at = 0; cards++; AB.answer(a, rand() < RIGHT ? q.q.answer : (q.q.answer + 1) % 4); } AB.step(a, DT); continue; }
     if (a.inst.aiming) AB.fire(a);
     if (m.fainted) { const k = a.inst.mine.findIndex((c) => !c.fainted); if (k < 0) break; AB.input(a, { swap: k }); AB.step(a, DT); continue; }
@@ -55,7 +62,8 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
       const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (spot) { if (Math.hypot(spot.x - m.x, spot.y - m.y) > 5) AB.input(a, { goTo: { x: spot.x, y: spot.y } }); }
       else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
-      if (!f.hidden && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode)) onIdea++; }
+      const there = !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
+      if (!f.hidden && there && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode) || (AREA === "mines" && (mode === "lies" ? onClean(f, f.adv, m.x, m.y) : gapAt(f.adv || { gaps: [] }, m.x, m.y)))) onIdea++; }
     }
     AB.step(a, DT);
   }

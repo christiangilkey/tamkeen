@@ -1,14 +1,111 @@
-// How the guardians with one idea each are drawn (prototype "adv_boss_ideas"; the fights: advboss-tide.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
+// How the guardians with one idea each are drawn (prototype "adv_boss_ideas"; the fights: advboss-tide.js, advboss-page.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
 // is painted by code here is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
+import { PAGE, rightToLeft } from "./advboss-page.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
+const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.boss && f.show && (f.show.tide ? "tide" : null)) || null;
+export const dressOf = (f) => (f && f.boss && f.show && (f.show.tide ? "tide" : f.show.page ? "page" : null)) || null;
 
 export function bossDress({ ctx, strip }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
+  /** A word in ink, made to fit `w` by `h`: smaller when it is long, never cut off. Right-to-left words from the right. A
+   * hit with no card (no word) is a stroke of the pen. */
+  function ink(word, x, y, w, h, { colour = INK, bold = 700, mid = false } = {}) {
+    if (!word) { ctx.fillStyle = colour; for (let q = 0; q < w - 4; q += 2) ctx.fillRect(R(x + 2 + q), R(y + h / 2 + Math.sin(q * 0.9) * h * 0.22), 2, 1); return; }
+    const rtl = rightToLeft(word), size = h * 0.92;
+    ctx.save();
+    ctx.direction = rtl ? "rtl" : "ltr"; ctx.textBaseline = "middle"; ctx.fillStyle = colour;
+    ctx.font = `${bold} ${size}px ${family()}`;
+    const wide = Math.max(1, ctx.measureText(word).width), k = Math.min(1, (w - 2) / wide);
+    ctx.textAlign = mid ? "center" : rtl ? "right" : "left";
+    ctx.translate(mid ? x + w / 2 : rtl ? x + w - 1 : x + 1, y + h / 2); ctx.scale(k, Math.max(k, Math.min(1, k * 1.35)));
+    ctx.fillText(word, 0, 0);
+    ctx.restore();
+  }
+  let face = null;
+  const family = () => face || (face = (typeof getComputedStyle === "function" && ctx.canvas && ctx.canvas.isConnected && getComputedStyle(ctx.canvas).fontFamily) || "sans-serif");
+  /** The words in their places, two to a line: an echo beside its own word is written once, across both. */
+  function lines(words, x, y, w, row, from = 0, to = PAGE.slots) {
+    for (let i = from; i < Math.min(to, words.length); i++) {
+      const q = words[i], even = (i - from) % 2 === 0, next = words[i + 1], both = even && i + 1 < Math.min(to, words.length) && next.w === q.w && next.echo, ly = y + Math.floor((i - from) / 2) * row, lx = x + (even ? 0 : w / 2);
+      if (q.under) { ctx.globalAlpha = 0.4; ink(q.under, lx + 1, ly - 1, w / 2, row); ctx.globalAlpha = 1; }
+      ink(q.w, lx, ly, both ? w : w / 2, row, { mid: both });
+      if (both) i++;
+    }
+  }
+  /** A gap in the floor: bare paper with a broken pencil line round it and a few crumbs; it closes in at the end. */
+  function gap(g, now, T) {
+    const r = g.r * Math.min(1, (T - g.at) / 0.25, Math.max(0.2, (g.until - T) / 1.2)), calm = wantsCalm();
+    ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r - 4, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = calm ? 0 : -now / 60; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    for (let q = 0; q < g.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(g.x - r * 0.55), R(g.y - 3 + q * 9), R(r * 1.1), 1); } // (a ruled line for each word it still takes)
+  }
   const DRESS = {
+    page: {
+      ground(f, now) {
+        const s = f.show, T = s.now, k = s.page === "lies" ? 1 : s.page === "falls" ? s.t * s.t : 0, x = f.x, y = f.y;
+        for (const q of s.floor) ink(q.w, q.x - 34, q.y - 8, 68, 15, { colour: PAPER, mid: true }); // (the floor is back, the word on it in chalk)
+        for (const g of s.gaps) gap(g, now, T);
+        if (!k) return;
+        const w = PAGE.w * k, h = PAGE.h * k, x0 = R(x - w / 2), y0 = R(y - h / 2);
+        ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.fillRect(x0 + 4, y0 + 5, R(w), R(h));
+        ctx.fillStyle = EDGE; ctx.fillRect(x0 - 2, y0 - 2, R(w) + 4, R(h) + 4);
+        ctx.fillStyle = PAPER; ctx.fillRect(x0, y0, R(w), R(h));
+        if (k < 1) return;
+        ctx.fillStyle = RULE; const row = (PAGE.h - 25) / 8; for (let q = 0; q < 8; q++) ctx.fillRect(x0 + 2, R(y0 + 22 + (q + 1) * row), R(w) - 4, 1);
+        ctx.fillStyle = MARGIN; ctx.fillRect(x0 + 10, y0 + 2, 1, R(h) - 4);
+        ctx.fillStyle = INK; const shut = f.hurt && !wantsCalm(), blink = shut || Math.floor(now / 200) % 17 === 0; // (its face, at the head of the page)
+        for (const dx of [-14, 14]) ctx.fillRect(R(x + dx) - 3, y0 + (blink ? 11 : 6), 6, blink ? 2 : 10);
+        ctx.fillRect(R(x) - 5, y0 + 17, 10, 2);
+        lines(s.words, x0 + 13, y0 + 22, w - 16, row);
+        const c = f.leaving ? null : s.clean, raise = f.act && f.act.move === "page_half" ? Math.min(1, f.act.t / 0.85) : 0;
+        if (c) { // the half it rubbed clean: bare again, a broken line round it, as a gap
+          const cx = c.dx < 0 || c.dy ? x0 : R(x), cy = c.dy < 0 || c.dx ? y0 : R(y), cw = c.dx ? w / 2 : w, ch = c.dy ? h / 2 : h;
+          ctx.save(); ctx.globalAlpha = 0.82; ctx.fillStyle = PALE; ctx.fillRect(cx, cy, cw, ch); ctx.globalAlpha = 1;
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = wantsCalm() ? 0 : -now / 60; ctx.strokeRect(cx + 2, cy + 2, cw - 4, ch - 4); ctx.restore();
+          for (let q = 0; q < c.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(cx + cw * 0.2), R(cy + ch * 0.3 + q * 9), R(cw * 0.6), 1); }
+        }
+        const z = raise && s.half; // the half being lifted: it rises off the floor, its shadow under it
+        if (z) {
+          const cx = z.dx < 0 || z.dy ? x0 : R(x), cy = z.dy < 0 || z.dx ? y0 : R(y), cw = z.dx ? w / 2 : w, ch = z.dy ? h / 2 : h, up = R(9 * raise);
+          ctx.fillStyle = "rgba(20, 10, 38, .45)"; ctx.fillRect(cx, cy, cw, ch);
+          ctx.fillStyle = EDGE; ctx.fillRect(cx - 1, cy - up - 1, cw + 2, ch + 2); ctx.fillStyle = PALE; ctx.fillRect(cx, cy - up, cw, ch);
+        }
+      },
+      picture(f, now, fr, x, y) {
+        const s = f.show;
+        if (s.page === "lies") return 26;
+        const k = s.page === "falls" ? Math.max(0.05, 1 - s.t) : 1, bob = s.page === "stands" && !wantsCalm() ? R(Math.sin(now / 420) * 1.5) : 0;
+        ctx.save(); ctx.translate(x, y + bob); ctx.scale(1, k);
+        if (f.face > 0) { ctx.save(); ctx.scale(-1, 1); }
+        ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+        if (f.face > 0) ctx.restore();
+        lines(s.words, -23, -83, 46, 9, 0, 4); lines(s.words, -23, -31, 46, 9, 4, 8); // (above its eyes, then under its mouth; the rest once it lies down)
+        ctx.restore();
+        return R(fr.size * k) - 6;
+      },
+      over(f, now) {
+        const s = f.show, q = s.fresh;
+        if (s.fold && s.fold.t < 0.25) { // the slap: scraps of paper fly from its edge
+          const t = s.fold.t / 0.25, c = s.fold;
+          for (let i = 0; i < 20; i++) { const u = i / 19 - 0.5, ex = f.x + (c.dx ? (c.dx * PAGE.w) / 2 : u * PAGE.w), ey = f.y + (c.dy ? (c.dy * PAGE.h) / 2 : u * PAGE.h); ctx.fillStyle = i % 2 ? PALE : PAPER; ctx.fillRect(R(ex + c.dx * 26 * t + (i % 3) * 3), R(ey + c.dy * 20 * t - 18 * Math.sin(Math.PI * t)), 4, 3); }
+        }
+        if (!q || !q.w) return;
+        const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t; // the word itself, for a moment, large enough to read
+        ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
+        const w = 118, bx = R(q.x - w / 2), by = R(q.y - up - big - 12);
+        ctx.lineJoin = "round";
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
+        ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? "#f9c22b" : PALE });
+        ctx.restore();
+      },
+      wet: (f) => f.show.page === "lies",
+      stays: (f) => f.show.page === "lies", // (beaten, it rests where it lies, covered in the player's own words)
+      bar: false, // (the page filling up is its health bar)
+    },
     tide: {
       /** Lying on the sand: the last pictures of its fall, its mouth opening and closing (they were drawn for a beaten one). */
       frame(f, now) {

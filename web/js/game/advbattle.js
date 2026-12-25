@@ -55,6 +55,7 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import { FAIR_GAP, warnOf } from "./advfair.js";
+import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
@@ -1934,8 +1935,12 @@ function noted(a, events) {
   if (a.bossIdeas) for (const e of events) if (e.kind === "attack" && e.side === "me" && moveById(e.move).kind === "attack") a.myLast = { id: e.move, n: ((a.myLast && a.myLast.n) || 0) + 1 };
   return events;
 }
+/** The word of the card just answered (prototype adv_boss_ideas: Blank Page is written on), right or wrong the same. */
+const wrote = (a, word) => { a.myWord = { text: inkOf(word), n: ((a.myWord && a.myWord.n) || 0) + 1 }; };
 export function answer(a, choice) {
   if (a.over) return [];
+  const q = a.bossIdeas && a.inst.quiz && a.inst.quiz.q; // (the word asked, for Blank Page: whatever is answered, prototype adv_boss_ideas)
+  if (q) wrote(a, q.word || (q.reverse ? (q.options || [])[q.answer] : q.prompt));
   const ev = noted(a, LB.answer(a.inst, choice));
   const got = ev.find((e) => e.kind === "answer" && e.side === "me" && !e.dodge);
   if (got) ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { right: !!got.correct }), null));
@@ -1960,6 +1965,7 @@ export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
+  if (a.bossIdeas && Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));

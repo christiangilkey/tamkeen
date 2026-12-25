@@ -384,7 +384,7 @@ test("practice (Keep playing, prototype practice_round): learned words, the weak
   const js = src("js/game/reviewplay.js");
   const fnText = js.slice(js.indexOf("function practiceChoose("), js.indexOf("function endPractice("));
   assert.doesNotMatch(fnText, /noteCall|regrade|saveGame|recordAnswer/, "no memory call, no schedule");
-  assert.match(fnText, /const step = practiceAct \? \(\) => practiceAct\(\{ right: ok, late: i === null \}\) : ok \? \(\) => act\(a, 1\) : null;/,
+  assert.match(fnText, /const step = practiceAct \? \(\) => practiceAct\(\{ right: ok, late: i === null, word: p\.q\.word \}\) : ok \? \(\) => act\(a, 1\) : null;/,
     "without the pond's turns (the farm), only a right answer is a game moment");
   assert.match(js, /onPractice: feature\("practice_round"\) \? \(\) => startPractice\(\) : null,/);
   assert.match(src("js/pages/review.js"), /\$\{dock && onPractice \? `<button type="button" class="rv-practice">Review<\/button>` : ""\}/, "on the summary, docked only (the owner, 2026-11-30: \"Keep playing should be called Review\")");

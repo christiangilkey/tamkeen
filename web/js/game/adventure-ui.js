@@ -758,7 +758,7 @@ function makeHud(a, pictures = () => null) {
     opening = true;
     wrap.classList.add("adv-fight");
     const fight = (ans) => {
-      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
+      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt, word: ans.word });
       events(ev);
       if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
@@ -774,7 +774,7 @@ function makeHud(a, pictures = () => null) {
         turn: () => { shownAt = performance.now(); return ""; },
         act: async (ans) => fight(ans),
         again: async (ans) => fight(ans),
-        practiceAct: async (p) => fight({ remembered: !!(p && p.right) }),
+        practiceAct: async (p) => fight({ remembered: !!(p && p.right), word: p && p.word }),
         ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
       });
     } catch { d = null; }

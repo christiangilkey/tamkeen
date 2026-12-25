@@ -6,6 +6,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
 import { TIDE, wetAt } from "../../web/js/game/advboss-tide.js";
+import { PAGE, gapAt, inkOf, onClean, onPage, rightToLeft } from "../../web/js/game/advboss-page.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { realRules } from "../../tools/game_sim/real-rules.mjs";
@@ -20,6 +21,8 @@ const run = (a, secs, each = () => {}) => { const ev = []; for (let i = 0; i < s
 const strike = (a, f, dmg = 10) => { const hp = f.hp; AB.hurtFoe(a, f, dmg, []); return hp - f.hp; };
 const near = (x, y) => Math.abs(x - y) < 1e-6;
 const open = (area, seed, o) => { const a = areaOf(area, seed, o), f = guardian(a); a.foes = [f]; return { a, f }; };
+/** A word written on Blank Page: the card answered, then its attack landing. */
+const write = (a, f, word, move = "tackle", dmg = 10) => { a.myWord = { text: inkOf(word), n: ((a.myWord && a.myWord.n) || 0) + 1 }; a.myLast = { id: move, n: a.myWord.n }; return strike(a, f, dmg); };
 
 test("each takes its area's place only while the switch is on; health within the owner's twelve hits", () => {
   for (const [area, row] of Object.entries(IDEA_ROWS)) {
@@ -29,7 +32,7 @@ test("each takes its area's place only while the switch is on; health within the
 });
 
 test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
-  for (const area of ["shore"]) {
+  for (const area of ["shore", "mines"]) {
     const out = {};
     for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
     if (process.env.SHOW) console.log(area, out);
@@ -84,30 +87,70 @@ test("beaten, its water goes out and the bay's own tide goes on", () => {
   strike(a, f, 1e6); assert.ok(f.leave || f.worn || f.hp <= 0); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
 });
 
+// ---------- Blank Page ----------
+test("words are written however the card was marked, and fill the page exactly as its health goes", () => {
+  for (const remembered of [true, false]) {
+    const { a, f } = open("mines", 2); f.hp = f.max; put(a, f.x + 40, f.y); let asked = 0;
+    a.inst.quiz = { side: "me", card: true, move: me(a).moves[0], uid: "x" }; AB.cardAnswer(a, { remembered, ms: 3000, word: "sea" }); asked++;
+    assert.equal(a.myWord.text, "sea"); assert.equal(a.myWord.n, asked);
+  }
+  const a1 = open("mines", 2), a2 = open("mines", 2); assert.equal(write(a1.a, a1.f, "sea"), write(a2.a, a2.f, "sea"));
+  const { a, f } = a1; run(a, 0.1); const moves = ["tackle", "cinder"]; let i = 0;
+  while (f.hp > f.max * 0.55) { write(a, f, `word${i}`, moves[i++ % 2], 40); assert.equal(f.show.words.length, Math.min(PAGE.slots, Math.ceil((1 - f.hp / f.max) * PAGE.slots - 1e-6))); }
+  assert.ok(f.show.words.every((w) => /^word\d/.test(w.w)));
+});
+test("a card answered too quickly writes nothing", () => {
+  const { a } = open("mines", 2); a.inst.quiz = { side: "me", card: true, move: me(a).moves[0], uid: "x" }; AB.cardAnswer(a, { remembered: true, ms: 300, word: "sea" }); assert.equal(a.myWord, undefined);
+});
+test("long words, right-to-left words, a hit with no card, and the same word again and again", () => {
+  assert.equal(inkOf("  <b>the</b>\n sea "), "the sea"); assert.equal(inkOf(""), null); assert.equal(inkOf(undefined), null); assert.equal(inkOf("   "), null);
+  assert.ok(Array.from(inkOf("Donaudampfschifffahrtsgesellschaftskapitän")).length <= 28); assert.equal(inkOf("مدرسة"), "مدرسة");
+  assert.ok(rightToLeft("مدرسة") && rightToLeft("שלום") && !rightToLeft("sea") && !rightToLeft("海") && !rightToLeft(null));
+  const { a, f } = open("mines", 3); run(a, 0.1); a.myWord = undefined; const none = strike(a, f, 60); assert.ok(near(none, 60 * PAGE.plain)); assert.ok(f.show.words.length >= 1 && f.show.words.every((w) => w.w === null), "a stroke of the pen");
+  const one = write(a, f, "sea", "tackle", 40), two = write(a, f, "sea", "cinder", 40); assert.equal(one, two, "few cards: the same word counts the same");
+});
+test("in a gap the word echoes and is written again; the same attack twice running writes over the last word", () => {
+  const { a, f } = open("mines", 4); run(a, 30, () => f.adv && f.adv.gaps.length > 0); const g = f.adv.gaps[0]; assert.ok(g);
+  put(a, g.x, g.y); assert.equal(gapAt(f.adv, me(a).x, me(a).y), g); const hp = f.hp, one = write(a, f, "sea", "tackle", 40); assert.ok(near(one, 40 * PAGE.plain));
+  a.zones = []; f.nextAt = 1e9; const said = run(a, PAGE.echoAt + 0.2); assert.ok(near(hp - f.hp, 40 * PAGE.plain * (1 + PAGE.echo)), `${hp - f.hp}`); assert.ok(said.some((e) => e.kind === "say" && e.taught === "blank_page"));
+  put(a, g.x, g.y); assert.ok(write(a, f, "fish", "cinder", 40) > 0); assert.equal(f.adv.gaps.includes(g) && g.left > 0, false, "the gap is full"); assert.ok(f.show.floor.some((q) => q.w === "fish"));
+  run(a, 1); put(a, g.x + 90, g.y); const x = write(a, f, "one", "shot", 40), y = write(a, f, "two", "shot", 40); assert.ok(near(y, x * PAGE.over) && y > 0);
+});
+test("half full it lies down; the half it slaps is rubbed clean, and what is written there echoes", () => {
+  for (const seed of [1, 2, 3, 4]) {
+    const { a, f } = open("mines", seed); run(a, 1); f.hp = f.max * 0.49; let z = null;
+    run(a, 30, () => { if (f.adv.mode === "lies") put(a, f.x + 40, f.y + 6); z = a.zones.find((q) => q.move === "page_half") || z; return !!(f.adv.clean); });
+    assert.equal(f.adv.mode, "lies", `seed ${seed}`); assert.ok(z && z.dx === 1 && z.warn >= 1.5, "the half you were on"); assert.ok(onPage(f, f.x + 40, f.y) && onClean(f, f.adv, f.x + 40, f.y) && !onClean(f, f.adv, f.x - 40, f.y));
+    f.nextAt = 1e9; put(a, f.x + 40, f.y); write(a, f, "sea", "tackle", 20); assert.equal(f.adv.echoes.length, 1); run(a, 1.2); put(a, f.x - 40, f.y); write(a, f, "sky", "cinder", 20); assert.equal(f.adv.echoes.length, 0);
+  }
+});
+
 test("each says one short line, the first time a player ever sees its trick, and never again", () => {
-  for (const [area, boss] of [["shore", "tide_leviathan"]]) for (const met of [[], [boss]]) {
+  for (const [area, boss] of [["shore", "tide_leviathan"], ["mines", "blank_page"]]) for (const met of [[], [boss]]) {
     const { a, f } = open(area, 2, { met }); const says = [];
-    says.push(...run(a, 40, () => { if (area === "shore" && f.adv && f.adv.mode === "swim") leapt(a, f, true); }));
+    says.push(...run(a, 40, () => { if (area === "mines" && f.adv && f.adv.gaps.length) { const g = f.adv.gaps[0]; put(a, g.x, g.y); if (!f.adv.echoes.length) write(a, f, "sea", ["tackle", "cinder"][(a.n = (a.n || 0) + 1) % 2], 2); } if (area === "shore" && f.adv && f.adv.mode === "swim") leapt(a, f, true); }));
     const said = says.filter((e) => e.kind === "say"); assert.ok(said.length <= (met.length ? 0 : 1), `${area}: ${said.map((e) => e.text)}`); if (area !== "shore" && !met.length) assert.equal(said.length, 1, area); for (const e of said) assert.ok(e.text.length <= 48);
   }
 });
 test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
-  for (const area of ["shore"]) {
+  for (const area of ["shore", "mines"]) {
     const { a, f } = open(area, 2, { finish: true }); run(a, 5); let n = 0;
-    for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); }
+    for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myWord = { text: "sea", n: i + 1 }; a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); }
     assert.ok(n > 0, `${area}: worn ${n} times`);
   }
 });
-test("every moment of each can be drawn", () => {
-  const g = new Proxy({ canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
-  const D = bossDress({ ctx: g, strip: () => ({ img: {}, n: 6, size: 96 }) }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
-  for (const [area, key] of [["shore", "tide"]]) {
-    const { a, f } = open(area, 2);
+test("every moment of each can be drawn, and a word is made smaller to fit, never cut off", () => {
+  const texts = [], g = new Proxy({ canvas: {}, scaleX: 1 }, { get: (o, k) => (k === "measureText" ? (w) => ({ width: w.length * 6 }) : k === "fillText" ? (w) => texts.push([w, o.direction, o.k]) : k === "scale" ? (x) => { o.k = x; } : k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  const D = bossDress({ ctx: g, strip: () => ({ img: {}, n: 6, size: 96 }) }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set(), long = "Donaudampfschiffahrt";
+  for (const [area, key] of [["shore", "tide"], ["mines", "page"]]) {
+    const { a, f } = open(area, 2); let i = 0;
     run(a, 45, (t) => {
       if (t > 20) f.hp = Math.min(f.hp, f.max * 0.45);
+      if (area === "mines" && Math.floor(t * 30) % 40 === 0) write(a, f, [long, "مدرسة", "sea", null][i++ % 4], ["tackle", "cinder"][i % 2], 6);
       const v = AB.view(a), q = v.adv.foes.find((o) => o.id === f.id); if (!q || !q.show) return; assert.equal(dressOf(q), key);
       D.ground(v, t * 1000); D.frame(q, t * 1000); if (!q.hidden) D.picture(q, t * 1000, fr, Math.round(q.x), Math.round(q.y)); D.fx(v, t * 1000); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`);
     });
   }
-  for (const k of ["tide gone", "tide swim"]) assert.ok(seen.has(k), k);
+  for (const k of ["tide gone", "tide swim", "page stands", "page falls", "page lies"]) assert.ok(seen.has(k), k);
+  assert.ok(texts.some(([w, , k]) => w === long && k < 1), "the long word whole, and smaller"); assert.ok(texts.some(([w, d]) => w === "مدرسة" && d === "rtl")); assert.ok(texts.every(([w, d]) => w !== "sea" || d === "ltr"));
 });

@@ -32,7 +32,7 @@ export const FAMILIES = {
   paper: { look: "torn paper scraps and paper darts fluttering out", where: "along the darts' fan and over a folded-page cone",
     moves: ["paper_cuts", "page_fold", "margin_lines"] },
   blank: { look: "a white flash that wipes the colour out, eraser crumbs drifting", where: "where you stand (Blank Page's erasing)",
-    moves: ["erase", "blank_out"] },
+    moves: ["erase", "blank_out", "page_rub", "page_half"] },
   dust: { look: "a puff of pale grey moth dust with a few glints", where: "where you stand", moves: ["dust_flick", "hush_dust"] },
   wax: { look: "a splat of hot red wax, a seal's ring pressed in it", where: "where you stand", moves: ["stamp", "drip_splat"] },
   glass: { look: "a jar shattering: glass shards and a burst of trapped light", where: "where a jar lands, and along a jar's light beam",
