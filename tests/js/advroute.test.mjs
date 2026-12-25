@@ -335,6 +335,11 @@ test("a tapped foe behind a fence: one jump on the way to it, none once it is ne
   for (let i = 0; i < 900; i++) { hold(Math.floor(i / 45) % 2 ? at(33, 25) : at(58, 25)); ev.push(...AB.step(a, DT)); }
   const hops = ev.filter((e) => e.kind === "jump").length;
   assert.ok(hops <= 7, `${hops} jumps in 30 s`);
+  // it comes up to the fence by itself as the creature is about to jump: no jump
+  const c = meadow({ fill: [FENCE] }), g = c.foes[0];
+  Object.assign(g, at(58, 25));
+  AB.input(c, { goTo: at(58, 25), focus: g.id });
+  for (let i = 0; i < 200; i++) { const p = jumpsAhead(c)[0]; Object.assign(g, p && far(me(c), p) < 24 ? at(43, 25) : g.x < 50 * T ? {} : at(58, 25)); g.nextAt = 1e9; g.hp = g.max; AB.step(c, DT); assert.ok(!c.jump); }
   // close by across the fence: no jump
   const b = meadow({ fill: [FENCE] });
   put(b, at(37, 25));

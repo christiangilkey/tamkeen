@@ -1873,6 +1873,9 @@ function routesFor(a, m) {
   if (!r) a.routes.set(key, (r = RT.newRoutes({ map: a.map, who: { type: m.type, species: m.species }, leap: (from, dir) => landing(a, m, from, dir, 2), fits: (x, y) => feetFit(a, m, x, y) })));
   return r;
 }
+/** The tapped foe it is walking to, if any; and how near to it (px) no jump begins any more: it fights from there. */
+const after = (a) => (a.picked != null ? a.foes.find((f) => f.id === a.picked && !f.leave) || null : null);
+const NEAR_FOE = ENGAGE * 0.5;
 /** The player's own walks (a tapped spot, a foe, a chest) may jump: the battle asks this for each way (livebattle.js
  * setDest). A creature played by the computer walks as before. */
 function routesOn(a) {
@@ -1882,11 +1885,11 @@ function routesOn(a) {
     const walk = (from) => a.ground.findPath(a.map, from, goal, { type: m.type, species: m.species });
     const from = a.jump && a.jump.who === m ? landsAt(a, m) : { x: m.x, y: m.y }; // (in the air: on from where it comes down)
     a.hop = null;
-    const now = a.inst.time, foe = a.picked != null ? a.foes.find((f) => f.id === a.picked) : null;
-    if (a.over || m.fainted || (foe && (now - a.hopAt < HOP_FOE.rest || dist(foe, m) <= ENGAGE * 0.5))) return walk(from);
+    const now = a.inst.time, foe = after(a);
+    if (a.over || m.fainted || (foe && (now - a.hopAt < HOP_FOE.rest || dist(foe, m) <= NEAR_FOE))) return walk(from);
     const save = foe ? HOP_FOE.save : now - a.hopAt < HOP_SOON.s ? HOP_SOON.save : RT.SAVE_S;
     return RT.planRoute(routesFor(a, m), from, goal, { speed: LB.speedOf(m.spd), save, bar: a.hopBar && now < a.hopBar.until ? a.hopBar : null,
-      danger: (x, y, l) => (dist(l, m) < 140 || a.pits || a.hazard) && landingBad(a, x, y) }).path; // (what a foe warns of is over by the time a far take-off is reached; it looks again there)
+      danger: (x, y, l) => (dist(l, m) < 140 ? landingBad(a, x, y) : !!a.pits && PT.inPit(a.pits, x, y - HIT_UP)) }).path; // (what a foe warns of is over by the time a far take-off is reached; it looks again there)
   };
   RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
 }
@@ -1905,6 +1908,8 @@ function wayTick(a, h, events) {
   const d = dist(m, p);
   if (d > TAKE_OFF) { a.hopWait = 0; return; }
   if (handsFull(a, m)) return;
+  const foe = after(a);
+  if (foe && dist(foe, m) <= NEAR_FOE) { LB.wayAgain(a.inst); return; } // (it came near by itself)
   if (canJump(a) && !landingBad(a, p.jump.to.x, p.jump.to.y)) {
     for (const dir of [p.jump, unit(p.jump.to.x - m.x, p.jump.to.y - m.y)]) {
       const to = landing(a, m, m, dir);
