@@ -1,43 +1,70 @@
-"""The Si'lat's crest while she knows your attack: silat_crest_1..4.txt, 48 x 32, loops. Ground row 30; the cane breaks
-out of the ground at x 41 and arches to the left, toward the player (she faces left).
-Run from podcast-studio: python game/art-src/boss/plans/silat_crest_plan.py
-A bramble: one thick bent cane with four hooked thorns of unequal height standing along its back, all hooking the same way, like claws
-ready to snap; the cane's own end is the last claw. In the look of her sprouts: purple body, her teal below the white
-tips. Nothing is mirrored and there is no ring. In the loop the cane sways 1 to 2 px and one hook after another tightens.
-Typed: the cane's six joints and its thickness at each (CANE), how far each joint sways in each picture (SWAY), every
-hook open and tightened (HOOKS), where each sits on the cane and in which picture it tightens, the broken ground."""
+"""The Si'lat's crest while she knows your attack, third version: silat_crest_1..4.txt, **48 x 40**, loops. Ground
+row 38. Run from podcast-studio: python game/art-src/boss/plans/silat_crest_plan.py
+A small thicket that stands in your way: three thin canes (3 px) out of the ground at x 8, 24 and 40, each bent
+differently, crossing one another at two places, at a slant and at unequal heights. The middle one is the tallest
+(34 px). Straight sharp thorns like a rose's stand alternately on both sides of each cane, broad at the foot, pointed
+at the tip. A cane ends in a thorn or in a pair of small leaves. A few small dark green leaves with a purple edge.
+Her teal sits on six thorn tips; they light up white one after another in the loop: that is the "she knows this
+attack" signal. The canes creak 1 px against each other. Not symmetrical; no ring, no arch, no upright cross.
+Typed: each cane's joints (CANES) and how far each joint creaks in each picture (CREAK); every thorn (which cane, how
+far along it, which side, how long, how much it leans toward the tip); the six bright tips and the picture in which
+each lights; every leaf's shape and place; the broken ground."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'silat_fx_plan.py')).read()
 exec(src[src.index('import os'):src.index('# ---------------------------------------------------------------- 1. the whirl')].replace('__file__', repr(os.path.join(HERE, 'x.py'))))
-CANE = [(41, 30), (39, 22), (34, 16), (26, 13), (18, 12), (10, 15), (4, 21)]; THICK = [6, 5, 5, 4, 4, 3, 1]
-SWAY = {1: [(0, 0)] * 7, 2: [(0, 0), (0, 0), (0, 0), (-1, 0), (-1, 0), (-1, 0), (-1, 0)], 3: [(0, 0), (0, 0), (-1, 0), (-1, 0), (-2, 1), (-2, 1), (-2, 1)],
-        4: [(0, 0), (0, 0), (0, 0), (-1, 0), (-1, 1), (-1, 0), (-1, 0)]}
-# Each thorn stands on the cane's back with a broad foot and hooks over to the left at its point (open, tightened).
-BIG = (['.OOO......', 'OWWTO.....', 'OWOTLO....', '.O.OLLO...', '...OLMLO..', '....OLMPO.', '....OLMMPO', '...OLMMPPO', '...OLMMPPO'],
-       ['..OOO.....', '.OTTLO....', 'OWOOLLO...', 'OWO.OLMO..', '.O..OLMPO.', '....OLMMPO', '....OLMMPO', '...OLMMPPO', '...OLMMPPO'])
-MID = (['.OOO....', 'OWWTO...', 'OWOLLO..', '.O.OLMO.', '...OLMPO', '..OLMMPO', '..OLMPPO'], ['..OOO...', '.OTTLO..', 'OWOOLMO.', 'OWO.OMPO', '.O.OLMPO', '..OLMMPO', '..OLMPPO'])
-SMALL = (['.OO...', 'OWTO..', 'OOLLO.', '..OLMO', '.OLMPO'], ['..OO..', '.OTLO.', 'OWOLMO', '.O.OMO', '.OLMPO'])
-HOOKS = [(MID, 2, (39, 16), 1), (BIG, 3, (32, 10), 2), (SMALL, 4, (22, 10), 3), (MID, 4, (15, 10), 4)]        # (shape, the joint it rides on, where its foot's right end is, the picture in which it tightens)
+W, H = 48, 40
+CANES = [[(8, 38), (10, 29), (16, 22), (25, 17), (34, 9)],                      # left: leans to the right, over the others
+         [(24, 38), (22, 30), (17, 23), (12, 14), (14, 4)],                     # middle: bends left, then straightens; the tallest
+         [(40, 38), (39, 29), (34, 21), (29, 15), (30, 8)]]                              # right: leans left
+CREAK = {1: [(0, 0, 0, 0, 0), (0, 0, 0, 0, 0), (0, 0, 0, 0, 0)], 2: [(0, 0, 0, 1, 1), (0, 0, 0, 0, 0), (0, 0, 0, -1, -1)], 3: [(0, 0, 0, 1, 1), (0, 0, -1, -1, -1), (0, 0, 0, 0, 0)],
+         4: [(0, 0, 0, 0, 0), (0, 0, -1, -1, -1), (0, 0, -1, -1, -1)]}                # px sideways for each joint
+# (cane, how far along it 0-1, side +1/-1, length, lean toward the tip, bright tip number or 0)
+THORNS = [(0, 0.12, 1, 4, 1, 0), (0, 0.26, -1, 5, 1, 1), (0, 0.4, 1, 4, 1, 0), (0, 0.55, -1, 4, 1, 0), (0, 0.7, 1, 5, 1, 4), (0, 0.86, -1, 3, 1, 0), (0, 1.0, 0, 4, 0, 0),
+          (1, 0.1, -1, 4, 1, 0), (1, 0.22, 1, 4, 1, 0), (1, 0.36, -1, 5, 1, 2), (1, 0.5, 1, 4, 1, 0), (1, 0.64, -1, 4, 1, 0), (1, 0.78, 1, 5, 1, 5), (1, 0.9, -1, 3, 1, 0),
+          (2, 0.14, 1, 4, 1, 0), (2, 0.3, -1, 4, 1, 0), (2, 0.46, 1, 5, 1, 3), (2, 0.62, -1, 4, 1, 0), (2, 0.8, 1, 4, 1, 6), (2, 1.0, 0, 4, 0, 0)]
+LIGHTS = {1: (1, 5), 2: (2, 6), 3: (3,), 4: (4,)}                                # which bright tips are white in each picture
+LEAFLET = {'a': ['.MM..', 'MbaM.', 'MaaaM', '.MaM.', '..M..'], 'b': ['..MM.', '.MabM', 'MaaaM', '.MaM.', '..M..'], 'c': ['.MMM.', 'MbaaM', '.MMM.']}       # small dark green leaves with a purple edge
+LEAVES = [('a', 9, 0), ('b', 14, 0), ('c', 2, 31), ('a', 36, 24), ('b', 19, 27), ('c', 42, 31)]   # the first two are the pair that ends the middle cane (they ride on its tip)
+def along(pts, f):
+    seg = [max(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5, 1.0) for a, b in zip(pts, pts[1:])]; want = f * sum(seg); k = 0
+    while k < len(seg) - 1 and want > seg[k]: want -= seg[k]; k += 1
+    t = min(1.0, want / seg[k]); (x0, y0), (x1, y1) = pts[k], pts[k + 1]
+    return x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, (x1 - x0) / seg[k], (y1 - y0) / seg[k]
 for n in range(1, 5):
-    G = new(48, 32); pts = [(x + a, y + b) for (x, y), (a, b) in zip(CANE, SWAY[n])]; cells = {}
-    for k, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:])):
-        L = max(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5, 1.0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; nx, ny = -uy, ux
-        if nx + ny > 0: nx, ny = -nx, -ny
-        for i in range(int(L * 2) + 2):
-            t = i / float(int(L * 2) + 1); cx = x0 + (x1 - x0) * t; cy = y0 + (y1 - y0) * t; r = (THICK[k] + (THICK[k + 1] - THICK[k]) * t) / 2.0
-            for y in range(int(cy - r - 1), int(cy + r + 2)):
-                for x in range(int(cx - r - 1), int(cx + r + 2)):
-                    d2 = (x - cx) ** 2 + (y - cy) ** 2
-                    if 0 <= x < 48 and 0 <= y < 31 and d2 <= max(r * r, 0.3) and ((x, y) not in cells or d2 < cells[(x, y)][0]): cells[(x, y)] = (d2, k, t, ((x - cx) * nx + (y - cy) * ny) / max(r, 0.5))
-    for (x, y), (d2, k, t, s) in cells.items():
-        G[y][x] = 'W' if k == 5 and t > 0.72 else 'T' if k == 5 and t > 0.45 else 'L' if s > 0.55 and k in (1, 2, 3, 4) else 'M' if s > 0.1 else 'P'       # the cane's end is the last claw
-    for kx, ky in ((40, 26), (36, 19), (29, 14), (12, 13)):                       # knots
-        if G[ky][kx] != '.': G[ky][kx] = 'L'; G[ky + 1][kx] = 'P'
-    for shape, joint, (x, y), turn in HOOKS:
-        a, b = SWAY[n][joint]; bits = shape[1 if n == turn else 0]
-        stamp(G, x + a - len(bits[0]) + 1, y + b - len(bits) + 1, bits)
-    outline(G)
-    stamp(G, 31, 30, ['.OOOwxOOOOOOOxOOO', '...OO....OO...O..']); stamp(G, 34, 28, ['Ox', '.O']); stamp(G, 45, 28, ['xO', 'O.'])        # the broken ground and two clods
-    write(G, 'silat_crest_%d' % n, "Si'lat bramble crest %d of 4 (48x32, ground row 30, the cane rises at x 41 and arches left)" % n)
+    G = new(W, H); canes = [[(x + d, y) for (x, y), d in zip(c, CREAK[n][i])] for i, c in enumerate(CANES)]
+    for i in (2, 1, 0):                                                          # the right cane is behind, the left one in front
+        cells = {}; pts = canes[i]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            L = max(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5, 1.0); nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+            if nx + ny > 0: nx, ny = -nx, -ny
+            for q in range(int(L * 2) + 2):
+                t = q / float(int(L * 2) + 1); cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                for y in range(int(cy - 2), int(cy + 3)):
+                    for x in range(int(cx - 2), int(cx + 3)):
+                        if 0 <= x < W and 0 <= y < 39 and (x - cx) ** 2 + (y - cy) ** 2 <= 2.0: cells[(x, y)] = (x - cx) * nx + (y - cy) * ny
+        thorn = {}
+        for c, f, side, length, lean, tip in THORNS:
+            if c != i: continue
+            x, y, ux, uy = along(pts, f); dx, dy = (ux, uy) if side == 0 else (-uy * side + ux * lean * 0.5, ux * side + uy * lean * 0.5); m = (dx * dx + dy * dy) ** 0.5; dx, dy = dx / m, dy / m
+            for q in range(length * 2 + 1):
+                t = q / float(length * 2); cx, cy = x + dx * (1.2 + (length + 1) * t), y + dy * (1.2 + (length + 1) * t); r = 1.1 * (1 - t) ** 1.5 + 0.2
+                last = t > 0.72
+                for yy in range(int(cy - 2), int(cy + 3)):
+                    for xx in range(int(cx - 2), int(cx + 3)):
+                        if 0 <= xx < W and 0 <= yy < 39 and (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r and (xx, yy) not in cells:
+                            thorn[(xx, yy)] = ('W' if tip in LIGHTS[n] else 'T') if tip and last else 'T' if tip and tip in LIGHTS[n] and t > 0.45 else 'M' if (xx - cx) + (yy - cy) < 0.5 else 'P'
+        ring = {(x + a, y + b) for (x, y) in list(cells) + list(thorn) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(cells) - set(thorn)
+        for x, y in ring:                                                        # each cane has its own dark line, so where two cross you can see which is in front
+            if 0 <= x < W and 0 <= y < H: G[y][x] = 'O'
+        for (x, y), s in cells.items(): G[y][x] = 'L' if s > 0.9 and (x + y) % 7 == 0 else 'M' if s > 0.3 else 'P'
+        for (x, y), c in thorn.items(): G[y][x] = c
+    tipx = canes[1][-1][0] - CANES[1][-1][0]
+    for k, (kind, x, y) in enumerate(LEAVES):
+        ring = new(W, H); stamp(ring, x + (tipx if k < 2 else 0), y, LEAFLET[kind]); outline(ring)
+        for yy in range(H):
+            for xx in range(W):
+                if ring[yy][xx] != '.' and (ring[yy][xx] != 'O' or G[yy][xx] == '.'): G[yy][xx] = ring[yy][xx]
+    stamp(G, 3, 38, ['.OOOwxOOOO', '...OO.....']); stamp(G, 19, 38, ['.OOxOOOOwO.', '....OO.....']); stamp(G, 35, 38, ['.OOOOwOOxOO', '.....OO....'])      # the broken ground at each foot
+    write(G, 'silat_crest_%d' % n, "Si'lat crest, a thicket of three canes, %d of 4 (48x40, ground row 38, feet at x 8, 24, 40)" % n)
 print('written')

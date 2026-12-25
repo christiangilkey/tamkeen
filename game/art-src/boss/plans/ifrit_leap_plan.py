@@ -12,7 +12,7 @@ muscle, a dark notch inside the bend and a few glowing cracks; the fists, the op
 tongue of every flame (foot, tip, thickness, bend); the sparks.
   1 the crouch: sunk 12 px, head ducked, knees wide, elbows back and up, a small flame on his right fist
   2 the spear: driving up and left, near knee to the belly, far leg stretched behind with a plume, the fist raised
-  3 the high point: leaning back, the fist cocked over his head with a big ball of flame, the other hand open, aiming
+  3 the high point: leaning back, the fist cocked over his head with a big ball of flame, the other arm swept back
   4 down: folded forward, the fist swung over and down with an arc of fire behind it, front foot reaching
   5 the landing: the fist on the ground, the ring of flame bursting from it and running out both ways"""
 import os
@@ -90,7 +90,15 @@ def limb(G, a, b, c, widths, over=False, cap=False, cracks=()):
             for x in range(int(a[0] - r - 1), int(a[0] + r + 2)):
                 d = ((x - a[0]) ** 2 + (y - a[1]) ** 2) ** 0.5
                 if ok(x, y) and d <= r and (over or G[y][x] == '.' or (x, y) in paint):
-                    q = (x - a[0]) + (y - a[1]); paint[(x, y)] = 'L' if q < -r * 0.7 else 'G' if q < r * 0.2 else 'g' if q < r * 0.9 else 'k'
+                    q = (x - a[0]) + (y - a[1]); u, v = (x - a[0]) / r, (y - a[1]) / r
+                    if cap == 'join':                                             # the far shoulder grows out of the chest: the chest's shade runs into it, the light sits only on its crown
+                        paint[(x, y)] = 'k' if u < -0.55 else 'g' if u < -0.1 else 'L' if v < -0.45 and u < 0.6 else 'G' if u + v < 0.9 else 'g'
+                    else: paint[(x, y)] = 'L' if q < -r * 0.7 else 'G' if q < r * 0.2 else 'g' if q < r * 0.9 else 'k'
+        if cap == 'join':                                                        # and the dark line between it and the chest is dropped over its upper half
+            for y in range(int(a[1] - r - 3), int(a[1] + 2)):
+                for x in range(int(a[0] - r - 3), int(a[0] + 1)):
+                    if ok(x, y) and G[y][x] == 'O' and r - 1.5 <= ((x - a[0]) ** 2 + (y - a[1]) ** 2) ** 0.5 <= r + 2.5 and all(ok(x + i, y + j) and (G[y + j][x + i] != '.' or (x + i, y + j) in paint) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        paint[(x, y)] = 'k'
     ix, iy = (a[0] - b[0]) + (c[0] - b[0]), (a[1] - b[1]) + (c[1] - b[1]); m = max((ix * ix + iy * iy) ** 0.5, 1.0)
     for q in (widths[1] / 2.0 - 0.3, widths[1] / 2.0 - 1.3):                     # the dark notch inside the bend
         p = (int(round(b[0] + ix / m * q)), int(round(b[1] + iy / m * q)))
@@ -151,7 +159,7 @@ write(G, 1, 'Ifrit blazing leap 1 of 5: the crouch')
 LEAN2 = [(3, -17), (7, -16), (11, -15), (15, -14), (19, -13), (23, -12), (27, -11), (31, -10), (35, -9), (39, -8), (43, -7), (47, -6), (51, -5), (55, -4), (59, -3), (63, -2), (67, -1)]
 G = new(); body(G, 14, 4, LEAN2, tilt=1)
 limb(G, (68, 76), (79, 89), (89, 101), (9, 8, 6)); stamp(G, 86, 101, FOOT_BACK)                                      # the far leg stretched out behind
-limb(G, (84, 36), (95, 47), (100, 59), (10, 8, 7), cap=True, cracks=CR); stamp(G, 96, 59, FIST)                      # the other arm back
+limb(G, (84, 36), (95, 47), (100, 59), (10, 8, 7), cap='join', cracks=CR); stamp(G, 96, 59, FIST)                      # the other arm back
 limb(G, (27, 35), (20, 25), (15, 15), (10, 8, 7), cracks=CR); stamp(G, 9, 8, FIST)                                   # his right fist raised
 outline(G)
 limb(G, (55, 75), (41, 65), (45, 80), (10, 9, 7), over=True, cracks=CR); stamp(G, 42, 81, FOOT_AIR)                  # the near knee pulled up to the belly
@@ -168,9 +176,9 @@ LEAN3 = [(5, 11), (11, 10), (17, 9), (23, 8), (29, 7), (35, 6), (41, 5), (47, 4)
 G = new(); body(G, 6, 22, LEAN3, tilt=-2)
 limb(G, (66, 96), (80, 103), (93, 97), (9, 8, 6)); stamp(G, 91, 94, FOOT_BACK)                                       # the far leg trailing, bent
 limb(G, (40, 52), (31, 28), (58, 14), (10, 8, 7), cracks=CR)                                                        # the same arm cocked over his head, elbow high
+limb(G, (92, 56), (102, 68), (105, 80), (10, 8, 7), cap='join', cracks=CR); stamp(G, 100, 80, FIST)                 # the other arm swept back, as in 2: his chest stays free under the ball
 outline(G)
 limb(G, (51, 95), (37, 87), (40, 102), (10, 9, 7), over=True, cracks=CR); stamp(G, 37, 103, FOOT_AIR)                # the near knee up
-limb(G, (91, 56), (64, 67), (31, 62), (9, 8, 6), over=True, cap=True, cracks=CR); stamp(G, 14, 51, OPEN)             # the other arm forward, the hand open, aiming
 outline(G)
 F = set(); tongue(F, (60, 16), (74, 12), 26); tongue(F, (64, 14), (70, 18), 24)                                     # the ball of flame, 26 px, and its tongues licking backward
 for foot, tip, w, bend in (((72, 8), (92, 0), 10, 2), ((76, 14), (100, 10), 11, -2), ((74, 22), (98, 26), 9, 2), ((66, 4), (78, 0), 7, 1), ((70, 26), (86, 36), 7, -2), ((80, 18), (108, 20), 6, 2),
@@ -182,7 +190,7 @@ write(G, 3, 'Ifrit blazing leap 3 of 5: the high point, the ball of flame cocked
 LEAN4 = [(y, -int((72 - y) * 0.47)) for y in range(1, 72, 2)]
 G = new(); body(G, 34, 12, LEAN4, drop=5, tilt=3)
 limb(G, (86, 86), (98, 91), (106, 81), (9, 8, 6)); stamp(G, 102, 76, FOOT_BACK)                                      # the back leg still up behind
-limb(G, (89, 46), (100, 55), (106, 68), (10, 8, 7), cap=True, cracks=CR); stamp(G, 101, 68, FIST)                    # the other arm swings back
+limb(G, (89, 46), (100, 55), (106, 68), (10, 8, 7), cap='join', cracks=CR); stamp(G, 101, 68, FIST)                    # the other arm swings back
 limb(G, (72, 86), (60, 95), (52, 104), (10, 9, 7), cracks=CR); stamp(G, 47, 103, FOOT_AIR)                           # the front foot reaching for the ground
 outline(G)
 limb(G, (36, 44), (25, 55), (17, 67), (10, 8, 7), over=True, cracks=CR)                                             # the flaming fist swung over and down in front
@@ -199,14 +207,15 @@ write(G, 4, 'Ifrit blazing leap 4 of 5: down, the fist swung over with an arc of
 # ---------------------------------------------------------------- 5: the landing
 G = new(); body(G, 10, 30, [(12, -5), (24, -4), (34, -3), (46, -2), (58, -1)], drop=3, tilt=2)
 limb(G, (48, 102), (31, 98), (35, 105), (9, 9, 7)); limb(G, (64, 102), (84, 97), (82, 105), (9, 9, 7)); stamp(G, 28, 102, FOOT_L); stamp(G, 77, 102, FOOT_R)
-limb(G, (82, 62), (99, 55), (105, 41), (10, 8, 7), cap=True, cracks=CR); stamp(G, 100, 33, FIST)                     # the other arm thrown back
+limb(G, (82, 62), (99, 55), (105, 41), (10, 8, 7), cap='join', cracks=CR); stamp(G, 100, 33, FIST)                     # the other arm thrown back
 limb(G, (27, 64), (15, 81), (22, 96), (10, 8, 7), cracks=CR)                                                        # the fist on the ground
 outline(G)
 F = set()                                                                                                           # the ring of flame: it bursts from the fist and runs out both ways along the ground
 for foot, tip, w, bend in (((22, 106), (8, 68), 11, 3), ((24, 106), (30, 62), 11, -3), ((18, 107), (0, 82), 10, 2), ((28, 107), (46, 78), 10, -2), ((14, 108), (0, 96), 8, 1), ((34, 108), (54, 90), 9, -1),
                            ((21, 104), (18, 74), 8, 0), ((44, 109), (58, 92), 8, -1), ((54, 109), (66, 95), 7, -1), ((64, 109), (76, 94), 8, -1), ((74, 109), (86, 96), 7, -1), ((84, 109), (96, 95), 8, -1),
                            ((94, 109), (104, 97), 7, -1), ((102, 109), (111, 99), 6, -1), ((8, 109), (0, 103), 5, 0)): tongue(F, foot, tip, w, bend)
-for x in range(0, 112): F.add((x, 109)); F.add((x, 110))
+for x in range(0, 112):                                                                                             # the ring itself: four rows thick by the fist, three a little further out, two at the edges
+    for y in range(107 if 4 <= x <= 44 else 108 if x <= 70 else 109, 111): F.add((x, y))
 fire(G, F, True, True)
 stamp(G, 17, 97, FIST_DOWN); outline(G)
 dots(G, [(8, 78), (30, 70), (44, 82), (2, 84), (60, 92), (96, 94)], '6'); dots(G, [(16, 72), (36, 78), (50, 90), (108, 98)], '4')

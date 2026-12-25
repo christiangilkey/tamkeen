@@ -72,9 +72,15 @@ def flat(*lists): return [p for l in lists for p in l]
 L7 = [('LF', 2, 30, 'n'), ('U', 14, 44, 'n'), ('E', 8, 66, 'f'), ('N', 22, 30, 'f'), ('LF', 30, 48, 'p'), ('E', 26, 68, 'n'), ('LV', 42, 50, 'n'), ('N', 48, 32, 'f'), ('U', 54, 60, 'n'), ('LF', 62, 44, 'n'),
       ('E', 66, 70, 'f'), ('U', 74, 34, 'n'), ('H', 82, 58, 'n'), ('s', 90, 46, 'n'), ('E', 16, 74, 'n'), ('E', 50, 74, 'n'), ('s', 38, 72, 'n'), ('LH', 70, 22, 'n'), ('U', 8, 20, 'f')]
 L8 = [('E', 6, 74, 'n'), ('E', 24, 74, 'f'), ('LH', 40, 70, 'n'), ('E', 62, 74, 'n'), ('H', 78, 71, 'f'), ('s', 14, 62, 'n'), ('s', 56, 60, 'n'), ('s', 34, 66, 'p'), ('U', 86, 56, 'n')]
+DROP = {('H', 18, 72), ('H', 60, 66), ('SL', 52, 68), ('E', 30, 62), ('N', 36, 60)}        # taken out of the lower third of 4 and 5, so single leaves can be read there
+FOOTWIND = {0: [(39, 65), (44, 68), (50, 68), (56, 65), (60, 60)], 8: [(40, 58), (45, 61), (51, 61), (57, 58), (61, 53)]}   # the lower wind stroke in 4 and in 5: one short clean curve, typed where it is
 def funnel(G, shape, up, extra, loose, pale):
-    put(G, BEHIND, 'f', shape, up); put(G, CORE, 'f', shape, up); put(G, flat(*BETWEEN), 'n', shape, up, gap=6); wind(G, (0, 1), -up, shape)
+    keep = lambda places: [q for q in places if q not in DROP]
+    put(G, keep(BEHIND), 'f', shape, up); put(G, keep(CORE), 'f', shape, up); put(G, keep(flat(*BETWEEN)), 'n', shape, up, gap=6); wind(G, (1,), -up, shape)
     put(G, flat(*BANDS) + extra, 'n', shape, up, gap=8); put(G, pale, 'p', shape, up); put(G, loose, 'n')
+    for (x0, y0), (x1, y1) in zip(FOOTWIND[up], FOOTWIND[up][1:]):
+        for i in range(max(abs(x1 - x0), abs(y1 - y0)) + 1):
+            t = i / float(max(abs(x1 - x0), abs(y1 - y0))); x, y = int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)); G[y][x] = 'p'; G[y + 1][x] = 'p'
 for n in range(1, 9):
     G = new(W, H)
     if n == 1:                                                                   # the first band leaves the ground
