@@ -28,7 +28,7 @@ test("only asked under adv_floors, in an area with a second floor; the other lev
   assert.match(lb, /if \(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
   assert.match(src("adventure-draw.js"), /if \(adv\.glows\) floorGlows\(adv\.glows\);/);
   assert.match(hz, /rgba\(C\.ink, dark\.veil \|\| 0\.94\)/, "no veil given: the grotto's dark as it was");
-  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
+  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js", "advboss-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
   const n = net(null), keep = { ...n };
   assert.equal(FT.lightFloors(n, { area: "willow", look: dark, sky: LT.lookSky }), n);
   for (const k of ["view", "look", "sky", "lights"]) assert.equal(n[k], keep[k], `willow: ${k}`);
@@ -97,7 +97,7 @@ test("a foe in these levels has the same pale line, always fainter than the play
   const dr = src("adventure-draw.js"), fl = src("advfloorlight.js"), mine = Number(/RIM_A = ([\d.]+)/.exec(fl)[1]);
   for (const [id, row] of Object.entries(FT.FLOOR_LIGHT)) for (const f of row) assert.ok(f.foe > 0.3 && f.foe <= mine - 0.2, `${id}: ${f.foe} against ${mine}`);
   assert.match(dr, /foeRim = adv\.foeRim \|\| 0;/);
-  assert.equal(dr.match(/if \(foeRim && /g).length, 2, "a drawn foe and a stand-in one");
+  assert.equal(dr.match(/if \(foeRim && /g).length, 4, "a drawn foe and a stand-in one, a guardian drawn and stood in for");
   const a = area("mines");
   assert.equal(AB.view(a).adv.foeRim, undefined);
   assert.equal(lit("mines", a).view().adv.foeRim, FT.FLOOR_LIGHT.mines[0].foe);
@@ -111,4 +111,21 @@ test("arriving near a floor's top edge, the line goes low, off the creature", ()
   for (let seed = 1; seed <= 20; seed++) { const m = area("mines", seed), F = m.map.floors; for (const l of m.floors.links) if (FL.nearTop(m.map, 1, l.down.y)) { near++; assert.ok(l.down.y - F[1].y0 * 16 < 144); } }
   assert.ok(near > 0, "it happens in Echo mines");
   assert.equal(FL.nearTop({}, 0, 5), false);
+});
+
+test("a foe or guardian built from parts gets the line too: round every part, before any part is drawn over it", async () => {
+  const { rigDrawer } = await import("../../web/js/game/advboss-draw.js");
+  const was = globalThis.document, drawn = [];
+  const ctxOf = (log) => new Proxy({ globalAlpha: 1, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), drawImage(img, ...at) { if (log) log.push({ img, a: this.globalAlpha }); } }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, x) => { t[k] = x; return true; } });
+  globalThis.document = { createElement: () => { const c = { width: 0, height: 0 }, g = ctxOf(null); c.getContext = () => g; return c; } };
+  try {
+    for (const rig of ["golem", "witness", "alicanto"]) {
+      const at = (foeRim, leaving = false) => { drawn.length = 0; rigDrawer({ ctx: ctxOf(drawn), want: () => null }).foe({ id: 1, x: 100, y: 100, face: 1, show: { rig }, leaving, leaveT: 0 }, 1000, { me: { x: 60, y: 100 }, zones: [], adv: { foeRim } }); return drawn.slice(); };
+      const plain = at(0), lined = at(0.5);
+      assert.ok(plain.length > 2 && plain.every((d) => d.a === 1), rig);
+      assert.equal(lined.length, plain.length * 2, `${rig}: a line for each part`);
+      assert.ok(lined.slice(0, plain.length).every((d) => d.a === 0.5) && lined.slice(plain.length).every((d) => d.a === 1), `${rig}: the faint lines first`);
+      assert.equal(at(0.5, true).length, at(0, true).length, `${rig}: none as it leaves`);
+    }
+  } finally { globalThis.document = was; }
 });

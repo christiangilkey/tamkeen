@@ -19,6 +19,7 @@ import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
+import { outlineOf } from "./advfloorlight.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
@@ -51,7 +52,7 @@ export function rigDrawer({ ctx, want }) {
 
   const darker = new Map();
   /** A part from its drawn strip, or false while the strip isn't in. */
-  function drawnPart(it, o) {
+  function drawnPart(it, o, line = false) { // (`line`: only the pale line round it)
     const S = STRIPS[it.part];
     if (!S) return false;
     const worn = it.state === "loose" || it.state === "cracked" ? `${it.part}_${it.state}` : it.part;
@@ -68,7 +69,8 @@ export function rigDrawer({ ctx, want }) {
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
     }
     ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1);
-    ctx.drawImage(src, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
+    if (line) ctx.drawImage(outlineOf(img, Math.max(1, Math.round(img.width / S.cell))), i * (S.cell + 2), 0, S.cell + 2, S.cell + 2, -S.at[0] - 1, -S.at[1] - 1, S.cell + 2, S.cell + 2);
+    else ctx.drawImage(src, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
     ctx.restore();
     return true;
   }
@@ -78,7 +80,14 @@ export function rigDrawer({ ctx, want }) {
     else for (const f of Object.values(rig.limbs)) if (f.state !== "gone" && !(f.fold > 0.5)) shade(f.x, f.y + 2, (R.small ? 8 : 12) - f.z * 0.12, R.small ? 3 : 4);
     if (!R.glows) shade(rig.x, rig.y + 2, R.small ? 15 : 27, R.small ? 5 : 9);
     const drawn = R === RIGS.witness && DRAWN.witness;
-    for (const it of solveRig(rig)) if (!(drawn && drawnPart(it, o))) blit(R.pic(it, o), it.x, it.y);
+    const parts = solveRig(rig);
+    if (o.rim) { // (a dark level with a second floor, advfloorlight.js: the line round every part first, so only the whole body's edge is left once the parts lie over it)
+      const a = ctx.globalAlpha;
+      ctx.globalAlpha = a * o.rim;
+      for (const it of parts) if (!(drawn && drawnPart(it, o, true))) { const p = R.pic(it, o); ctx.drawImage(outlineOf(canvasOf(p)), Math.round(it.x) - p.px - 1, Math.round(it.y) - p.py - 1); }
+      ctx.globalAlpha = a;
+    }
+    for (const it of parts) if (!(drawn && drawnPart(it, o))) blit(R.pic(it, o), it.x, it.y);
     return rig.top;
   }
   /** One frame of a loose piece (disc, plinth, fallen limb, falling block) from its drawn strip; false while it isn't in. */
@@ -139,7 +148,7 @@ export function rigDrawer({ ctx, want }) {
     for (const ev of stepTo(rig, now / 1000, inp)) if (!calm && (ev.hard || !R.small)) puff(ev.x, ev.y, ev.hard ? 10 : 3, ev.hard ? 20 : 9, now);
     if (inp.pose === "wake" && !calm && Math.floor(now / 90) !== e.sand) { e.sand = Math.floor(now / 90); if (S.t < 0.7) dust.push({ x: f.x + (((e.sand * 37) % 50) - 25) * (R.small ? 0.6 : 1), y: f.y - (R.small ? 14 : 46) - ((e.sand * 13) % 30), up: -34, at: now, big: e.sand % 2 === 0 }); } // (sand pouring off its ledges)
     const me = v.me, dx = me ? me.x - f.x : 0, still = inp.pose === "statue" || inp.pose === "boulder" || f.leaving;
-    const o = { lit: !still && !(inp.pose === "wake" && S.t < 0.1), turn: still || Math.abs(dx) < 18 ? 0 : Math.sign(dx), disc: S.disc, glow: S.glow, side: S.side || -1, laugh: !!S.laugh || f.leaving, shout: inp.pose === "bellow" || inp.pose === "call", dizzy: !!S.dizzy, show: S };
+    const o = { lit: !still && !(inp.pose === "wake" && S.t < 0.1), turn: still || Math.abs(dx) < 18 ? 0 : Math.sign(dx), disc: S.disc, glow: S.glow, side: S.side || -1, laugh: !!S.laugh || f.leaving, shout: inp.pose === "bellow" || inp.pose === "call", dizzy: !!S.dizzy, show: S, rim: f.leaving ? 0 : (v.adv && v.adv.foeRim) || 0 };
     if (R.under && !f.leaving) R.under(ctx, S, calm);
     for (const b of S.bits || []) { shade(b.x, b.y, 14, 4); blit(armOnGround(), b.x, b.y + 3); }
     ctx.save();

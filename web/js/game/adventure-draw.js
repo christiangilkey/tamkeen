@@ -661,6 +661,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (f.face > 0) ctx.scale(-1, 1);
       if (f.leaving) ctx.globalAlpha = 1 - f.leaveT * 0.6;
       const struck = f.leaving && f.fell && f.leaveT < 0.07 && !stillOn() ? FIN.white(f, fr) : null; // (the finishing blow)
+      const cell = fr.sx / fr.size;
+      if (foeRim && !f.leaving && Number.isInteger(cell)) { ctx.globalAlpha = foeRim; ctx.drawImage(outlineOf(fr.img, Math.max(1, Math.round(fr.img.width / fr.size))), cell * (fr.size + 2), 0, fr.size + 2, fr.size + 2, -Math.round(fr.size / 2) - 1, -fr.size + 5, fr.size + 2, fr.size + 2); ctx.globalAlpha = 1; } // (the same faint line as a foe's)
       if (struck) ctx.drawImage(struck, -Math.round(fr.size / 2), -fr.size + 6);
       else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
@@ -721,6 +723,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.lineTo(w + grow, 0); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(0, -h - grow, Math.round(w * 0.55) + grow, Math.PI, 0); ctx.fill();
     };
+    if (foeRim && !f.leaving) robe(2, `rgba(199, 220, 208, ${foeRim})`);
     robe(1, R64.ink);
     robe(0, R64.plum);
     ctx.fillStyle = fill; // (its element, down the front)
