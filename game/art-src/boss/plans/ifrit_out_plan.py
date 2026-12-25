@@ -1,7 +1,15 @@
-"""Ifrit put out (96x96, frame 1 of the loop): crouched, shoulders burnt black and smoking,
+"""Ifrit put out (96x96, the four looping frames): crouched, shoulders burnt black and smoking,
 both hands cupped round one last spark, cross. Starts from picture 5 of his fall (faint.png),
-recoloured, with the arms, hands, spark and smoke typed here by hand. Writes ifrit_out_1.txt."""
-import os
+recoloured, with the arms, hands, spark and smoke typed here by hand. Writes ifrit_out_1.txt to _4.txt
+(run with a frame number, or with none for all four).
+Since the owner's yes of 2026-12-25: bigger cupped hands with a dark edge, held lower and further forward, and
+fuller smoke. Frames 2 to 4 are the same picture with the spark, the smoke and the embers typed anew for each."""
+import os, sys
+if len(sys.argv) < 2:
+    import subprocess
+    for n in '1234': subprocess.check_call([sys.executable, __file__, n])
+    sys.exit()
+FR = int(sys.argv[1])
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,29 +103,29 @@ for y, x, s in LEFT_FOREARM + RIGHT_FOREARM:
     put(x, y, s)
 
 # 5. The two hands make a bowl, claws up, round the last spark.
-HANDS_X = 36
+HANDS_X = 33
 HANDS = [
-    (73, '  vO            Ov   '),
-    (74, ' OwO            OwO  '),
-    (75, ' OLGO          OGLO  '),
-    (76, 'OLLGGO        OGGgO  '),
-    (77, 'OLGGGGO      OGGgghO '),
-    (78, 'OLGGGGGOOOOOOGGGgghO '),
-    (79, ' OLGGGGGGGGGGGGgghO  '),
-    (80, '  OGGGGGGGGGGgghhO   '),
-    (81, '   OOggggggghhhOO    '),
-    (82, '     OOOOOOOOOO      '),
+    (73, '   vO                  Ov   '),
+    (74, '  OwO   vO       Ov   OwO   '),
+    (75, '  OLGO OwO       OwO OGLO   '),
+    (76, ' OLLGGOOLGO     OGLOOGGgO   '),
+    (77, ' OLLGGGOLGGO   OGGLOGGGghO  '),
+    (78, 'OLLGGGGGGGGOOOOOGGGGGGGgghO '),
+    (79, 'OLGGGGGGGGGGGGGGGGGGGGGgghO '),
+    (80, 'OLGGGGGGGGGGGGGGGGGGGGgghhO '),
+    (81, ' OGGGGGGGGGGGGGGGGGGGgghhO  '),
+    (82, '  OGgggggggggggggggghhhhO   '),
+    (83, '   OOhhhhhhhhhhhhhhhhOO     '),
+    (84, '     OOOOOOOOOOOOOOOO       '),
 ]
 for y, s in HANDS:
     put(HANDS_X, y, s)
-SPARK = [  # its light falls on the insides of the fingers
-    (72, 46, '4'),
-    (73, 45, '454'),
-    (74, 44, '46764'),
-    (75, 42, '5 46774 5'),
-    (76, 42, '6  565  6'),
-    (77, 43, '6  5  6'),
-]
+SPARK = {  # the last spark, typed for each frame: tall, small, leaning, low
+    1: [(70, 46, '4'), (71, 45, '454'), (72, 45, '464'), (73, 44, '46764'), (74, 43, '4677764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
+    2: [(72, 46, '4'), (73, 45, '464'), (74, 44, '46764'), (75, 44, '56765'), (76, 45, '565'), (77, 46, '5')],
+    3: [(70, 47, '4'), (71, 46, '45'), (72, 45, '464'), (73, 44, '46764'), (74, 43, '4677764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
+    4: [(73, 45, '454'), (74, 44, '46764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
+}[FR]
 for y, x, s in SPARK:
     put(x, y, s)
 
@@ -135,14 +143,22 @@ PUFF = ['..vvv...',
         '..vH....',
         '..H.....']
 SMALL = ['.vv.', 'vwwv', 'vwvH', '.vH.', '.vv.', '..H.']
-for x, y, shape in ((17, 34, PUFF), (62, 31, PUFF), (28, 40, SMALL), (71, 38, SMALL)):
+BIG = ['...vvvv....', '..vwwwwv...', '.vwwwwwwv..', 'vwwwwwwwvH.', 'vwwwwwwvvH.', '.vwwwwvvHH.', '..vvvvHHH..', '....vvv....', '...vwwvH...',
+       '...vwvH....', '....vH.....']
+SMOKE = {  # where each puff is, frame by frame: it rises 3 px a frame and new wisps start at the shoulders
+    1: ((14, 27, BIG), (63, 23, BIG), (17, 39, PUFF), (62, 36, PUFF), (28, 40, SMALL), (71, 40, SMALL), (25, 22, SMALL)),
+    2: ((13, 24, BIG), (64, 20, BIG), (17, 36, PUFF), (62, 33, PUFF), (29, 37, SMALL), (72, 37, SMALL), (26, 18, SMALL), (20, 42, SMALL)),
+    3: ((14, 21, BIG), (63, 17, BIG), (18, 33, PUFF), (61, 30, PUFF), (28, 34, SMALL), (71, 34, SMALL), (19, 40, SMALL), (67, 41, SMALL)),
+    4: ((15, 18, BIG), (62, 14, BIG), (17, 30, PUFF), (62, 27, PUFF), (29, 31, SMALL), (70, 31, SMALL), (20, 37, SMALL), (66, 38, SMALL), (27, 42, SMALL)),
+}[FR]
+for x, y, shape in SMOKE:
     for i, row in enumerate(shape):
         for j, c in enumerate(row):
             if c != '.' and G[y + i][x + j] == '.':
                 G[y + i][x + j] = c
 
 used = sorted({c for r in G for c in r if c != '.'})
-out = ['# Ifrit put out 1 (96x96, faces the player, feet on row 93): crouched, burnt black, hands cupped round one spark, cross',
+out = ['# Ifrit put out %d (96x96, faces the player, feet on row 93): crouched, burnt black, hands cupped round one spark, cross' % FR,
        'SIZE %d %d' % (W, H)] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G]
-open(os.path.join(HERE, 'ifrit_out_1.txt'), 'w', newline='\n').write('\n'.join(out) + '\n')
-print('ifrit_out_1.txt', sum(c != '.' for r in G for c in r), 'px', len(used), 'colours')
+open(os.path.join(HERE, 'ifrit_out_%d.txt' % FR), 'w', newline='\n').write('\n'.join(out) + '\n')
+print('ifrit_out_%d.txt' % FR, sum(c != '.' for r in G for c in r), 'px', len(used), 'colours')
