@@ -33,8 +33,9 @@ export const PLAN = {
     }
     return best;
   },
-  ember(a, f, m) { // past the nearest ready vent, so that it walks onto it; all in while it is out
+  ember(a, f, m) { // past the nearest ready vent, so that it walks onto it (later on: on one, so that he leaps onto it); all in while it is out
     const s = f.adv || {};
+    if (s.act2 && s.mode === "burns") { const v = readyVents(a, s, m.x, m.y).filter((q) => !q.telling)[0]; return v ? { x: v.x, y: v.y } : null; }
     if (s.mode !== "burns" || !s.vents) return null;
     const cue = ((a.hazard && a.hazard.cues) || []).find((c) => c.part === "vents" && !c.acted && s.vents.includes(c.vent)), v = cue ? cue.shape : readyVents(a, s, f.x, f.y)[0];
     if (!v) return null;

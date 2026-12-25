@@ -147,6 +147,24 @@ test("a vent only boils under it, goes dry once it has burst, and is dry for lon
 test("beaten, its vents close; the springs' own stay", () => {
   const { a, f } = open("ember", 1), n = a.hazard.parts.vents.list.length; run(a, 0.2); assert.ok(a.hazard.parts.vents.list.length >= n + 3); strike(a, f, 1e6); assert.equal(a.hazard.parts.vents.list.length, n);
 });
+test("half beaten he walks round the vents, and leaps: onto a vent he is put out, beside one he isn't", () => {
+  const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species });
+  const readyFar = (a, f, x, y) => a.hazard.parts.vents.list.every((v) => Math.hypot(v.x - x, v.y - y) > FIRE.land + 30);
+  for (const seed of [1, 2, 3]) for (const onVent of [true, false]) {
+    const { a, f } = open("ember", seed); run(a, 9); f.hp = f.max * 0.45; let leaps = 0, out = 0, z0 = null;
+    run(a, 60, () => {
+      const z = a.zones.find((q) => q.move === "fire_leap" && !q.landed);
+      if (z) { if (z !== z0) { z0 = z; leaps++; } if (z.t > 0.5 && !z.moved) { z.moved = true; put(a, z.x + 46, z.y); } return false; }
+      if (f.adv.mode === "out") { if (leaps) { out++; return true; } return false; }
+      if (a.zones.some((q) => !q.landed) || f.adv.mode !== "burns") return false;
+      if (onVent) { const v = readyVents(a, f.adv, me(a).x, me(a).y).filter((q) => !q.telling)[0]; if (v && stand(a, v.x, v.y)) put(a, v.x, v.y); }
+      else for (let q = 0; q < 24; q++) { const x = f.x + Math.cos(q) * (50 + q * 3), y = f.y + Math.sin(q) * (50 + q * 3); if (stand(a, x, y) && readyFar(a, f, x, y)) { put(a, x, y); break; } }
+      return !onVent && leaps >= 3;
+    });
+    assert.ok(leaps > 0, `seed ${seed}: he leaps`); assert.equal(out > 0, onVent, `seed ${seed}, ${onVent ? "onto" : "beside"} a vent`);
+  }
+});
+
 test("each says one short line, the first time a player ever sees its trick, and never again", () => {
   for (const [area, boss] of [["shore", "tide_leviathan"], ["mines", "blank_page"], ["ember", "ifrit"]]) for (const met of [[], [boss]]) {
     const { a, f } = open(area, 2, { met }); const says = [];

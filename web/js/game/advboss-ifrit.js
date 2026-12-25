@@ -6,10 +6,11 @@
 //                 vent, the vent boils, and bursts. It walks after you, so stand past a vent and it walks onto it
 //   put out       it shrinks, smokes and can't attack, and every hit counts for more than the last. Then it flares up
 //                 A vent that has burst is dry for a moment, then ready again
-//   half beaten   they stay dry for much longer, so the next one has to be another: choose the way round
+//   half beaten   he has learned: he walks round the vents now, and a used one stays dry for much longer. But he leaps at
+//                 you, and comes down where you stood: so stand ON a vent, and step off
 // The first burst comes up under its own feet, so it shows this once by itself. The steam hurts the player as it always did,
 // a little, with its usual warning. No card, no jump. No screen code. Drawing: advboss-dress.js. Today's: `ember`.
-import { away, once, pending, row } from "./advmini-kit.js";
+import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const FIRE = {
@@ -19,14 +20,15 @@ export const FIRE = {
   catch: 40, keep: 50,                                    // how near a bursting vent puts it out; how close it walks up to you
   outS: 4.4, out1: 2.2, flareS: 0.9, dry1: 7, dry2: 20,                       // how long it is out (the first time, that only shows the trick, not for long); how long it takes to flare up; how long a used vent is dry, and later in the fight
   burns: 0.95, out: 1.4, more: 0.7, most: 3,               // what a hit counts for while it burns; the first one while it is out, how much more each after it, at most
-  half: 0.5, warn: 1.5,
+  half: 0.5, warn: 1.5, land: 30, boil2: 1.5,                // (land: how near a vent his leap must end; boil2: how long it boils then)
 };
 export const FIRE_MOVES = [
+  row("fire_leap", "Blazing Leap", "ember", 52, { kind: "circle", r: 32, at: "target" }, { warn: 1.5, push: 20, after: "fire_leap", text: "He leaps at the spot where you stand. Step out of the circle: stand on a steam vent first, and he lands on it." }),
   row("fire_cinders", "Falling Cinders", "ember", 40, { kind: "circles", n: 4, r: 21 }, { warn: 1.3, text: "Cinders come down in circles round you. Move off them." }),
 ];
 export const FIRE_ROW = {
   boss: "ifrit", name: "The Ifrit", element: "ember", hp: FIRE.hp, atk: FIRE.atk, def: FIRE.def, spd: 16, speed: 0.7, size: 96, reach: 160, every: FIRE.every, letters: 60,
-  moves: ["smoke_breath", "fire_cinders", "flare"], choose: "guardian", phases: [{ at: 1, moves: ["smoke_breath", "fire_cinders"] }, { at: 0.5, moves: ["smoke_breath", "fire_cinders", "flare"] }],
+  moves: ["smoke_breath", "fire_cinders", "flare", "fire_leap"], choose: "guardian", phases: [{ at: 1, moves: ["smoke_breath", "fire_cinders"] }, { at: 0.5, moves: ["smoke_breath", "fire_leap", "flare"] }],
   role: "fire", tick: "fire", hurt: "fire", fair: true,
 };
 const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, vents: [], seen: new Set(), last: null, hits: 0, dry: {} });
@@ -55,14 +57,27 @@ export const FIRE_ROLES = {
   fire: { think(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f);
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
-    if (d > FIRE.keep) api.follow({ x: me.x, y: me.y }, 1);
+    if (d > FIRE.keep) { // (later on he goes round a vent that is ready, never over it)
+      const v = s.act2 && readyVents(a, s, f.x, f.y)[0], u = v ? Math.atan2(v.y - f.y, v.x - f.x) : 0, w = Math.atan2(me.y - f.y, me.x - f.x), turn = Math.atan2(Math.sin(u - w), Math.cos(u - w));
+      if (v && away(v, f) < 46 && Math.abs(turn) < 1.2) api.walkTo({ x: f.x + Math.cos(u - (turn < 0 ? -1.6 : 1.6)) * 20, y: f.y + Math.sin(u - (turn < 0 ? -1.6 : 1.6)) * 20 }, 1);
+      else api.follow({ x: me.x, y: me.y }, 1);
+    }
     if (d > FIRE_ROW.reach || !api.canAttack() || pending(a, f)) return;
-    const list = (s.act2 ? ["smoke_breath", "fire_cinders", "flare"] : ["smoke_breath", "fire_cinders"]).filter((id) => id !== s.last);
-    s.last = list[Math.floor(api.rand() * list.length)];
+    const list = (s.act2 ? ["smoke_breath", "flare"] : ["smoke_breath", "fire_cinders"]).filter((id) => id !== s.last);
+    s.last = s.act2 && s.last !== "fire_leap" ? "fire_leap" : list[Math.floor(api.rand() * list.length)]; // (the leap every other time)
     api.attack(s.last);
   } },
 };
-export const FIRE_AFTER = {};
+export const FIRE_AFTER = {
+  /** He comes down where you stood; on a ready vent, his feet are in it, and it boils. */
+  fire_leap: { landed(ctx) {
+    const { a, f, z, api } = ctx, s = mem(f), x = z.x, y = z.y + HIT_UP;
+    if (api.canStand(x, y)) api.moveTo(x, y);
+    f.nextAt = Math.max(f.nextAt, api.time + 0.9);
+    const v = readyVents(a, s, f.x, f.y)[0];
+    if (v && !v.telling && away(v, f) <= FIRE.land) { v.next = FIRE.boil2; s.hold = api.time + FIRE.boil2 + 0.2; s.boilAt = s.hold; f.x = v.x; f.y = v.y - 2; }
+  } },
+};
 export const FIRE_TICK = {
   fire(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, all = listOf(a);
@@ -71,7 +86,7 @@ export const FIRE_TICK = {
     // its heat on a vent: the vent boils, and bursts as any vent does, its warning first
     for (const o of all) if (s.vents.includes(o.id)) {
       if (o.quiet && T > (s.dry[o.id] || 0) && away(o, f) > 56) o.quiet = false; // (and never again under it while it stays there)
-      if (!o.quiet && !o.telling && s.mode === "burns" && T >= (s.boilAt || 0) && away(o, f) <= FIRE.step) { o.next = FIRE.warn; s.boilAt = T + FIRE.warn + 0.3; }
+      if (!o.quiet && !o.telling && s.mode === "burns" && !s.act2 && T >= (s.boilAt || 0) && away(o, f) <= FIRE.step) { o.next = FIRE.warn; s.boilAt = T + FIRE.warn + 0.3; }
     }
     v.vents = all.filter((o) => s.vents.includes(o.id)).map((o) => ({ x: o.x, y: o.y, ready: !o.quiet, boils: !!o.telling }));
     // steam, and it stands in it
