@@ -150,7 +150,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, met = [] } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, met = [] } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -199,6 +199,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
+  a.echoes = !!echoes; // (prototype adv_echo_bat: the Echo bat hears the attacks of the card fights too)
   a.fairWarn = !!fairWarn; // (prototype adv_fair_warnings: the guardians' longer warnings and wider ring gaps, advfair.js; the new fights always have them)
   a.met = new Set(met || []); // (the guardians this player has met before, on any run: a first meeting may say a little more)
   a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
@@ -2037,8 +2038,9 @@ function jumpTick(a, h, events) {
 /** A battle question answered (the game's own words): Glyph chalk counts. */
 /** The attacks of the player's as they go out, however that came about (a card answered, the aim let go, the clock): what
  * the Si'lat of prototype adv_boss_ideas goes by. (`lastMove`, the Echo bat's, only sees the clock's: in the card fights
- * an attack goes out as its card is answered, so it stays empty there.) */
+ * an attack goes out as its card is answered, so it stayed empty there and the bat never echoed; prototype adv_echo_bat.) */
 function noted(a, events) {
+  if (a.echoes) for (const e of events) if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: a.inst.time };
   if (a.bossIdeas) for (const e of events) if (e.kind === "attack" && e.side === "me" && moveById(e.move).kind === "attack") a.myLast = { id: e.move, n: ((a.myLast && a.myLast.n) || 0) + 1 };
   return events;
 }

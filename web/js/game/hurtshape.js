@@ -4,9 +4,11 @@
 // shape, so a creature whose feet stood just outside the red was still hit: 5 px outside it for a foe's or a boss's
 // attack, 9 px for a rolling ring, 6 px for an area's own dangers (and the lightning's and the rock's pictures were
 // smaller still). So the outlines here are the shapes grown by the body: feet outside the line are never hurt, feet
-// inside it are. Only the drawing changed; who is struck is as it was. Raids draw their own (livebattle-ui.js zonePath).
+// inside it are. Only the drawing changed; who is struck is as it was. Raids and their patterns (stripes, petals, a word)
+// are drawn from here too since 2026-12-25.
 // No screen code: the screen hands in its canvas. tests/js/hurtshape.test.mjs compares each with its rule, dot by dot.
 import { HIT_R } from "./crowdbattle.js";
+import { HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0 } from "./raid.js";
 import { gapSides, gapHalf } from "./ringshape.js";
 
 /** How far outside (and inside) a ring's own edges it still strikes a creature's feet, px. */
@@ -52,7 +54,7 @@ export function attackPath(ctx, z, view = null) {
       if (inner > 0 && hi < Math.PI) ctx.arc(z.x, z.y, inner, z.gapAt - hi + FULL, z.gapAt + hi, true);
       ctx.closePath(); return true;
     }
-    default: return false;
+    default: return patternPath(ctx, z, view || { x0: z.x - 400, y0: z.y - 400, x1: z.x + 400, y1: z.y + 400 });
   }
 }
 
@@ -62,6 +64,110 @@ export function innerArrows(z, slide = 0) {
   if (z.kind !== "ring" || z.gap > 0 || !(z.r1 > z.r0)) return [];
   const r = Math.max(8, z.r0 - RING_EXTRA) + 8 - 10 * (((slide % 1) + 1) % 1);
   return Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4 + Math.PI / 8; return { x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r, a: a + Math.PI }; });
+}
+
+/** The Lost Word's outline: closed loops round its strokes (in grid cells), each running clockwise on the screen round
+ * a stroke and the other way round a hole, so filling "nonzero" gives the letters with their holes. Made once a word. */
+const wordLoops = (() => {
+  const made = new Map();
+  return (g) => {
+    if (made.has(g)) return made.get(g);
+    const on = (i, j) => j >= 0 && j < g.rows.length && i >= 0 && i < g.rows[0].length && g.rows[j][i] === "#";
+    const from = new Map(); // "x,y" -> edges starting there
+    const add = (x0, y0, x1, y1) => { const k = `${x0},${y0}`; if (!from.has(k)) from.set(k, []); from.get(k).push([x1, y1]); };
+    g.rows.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (ch !== "#") return;
+      if (!on(i, j - 1)) add(i, j, i + 1, j);
+      if (!on(i + 1, j)) add(i + 1, j, i + 1, j + 1);
+      if (!on(i, j + 1)) add(i + 1, j + 1, i, j + 1);
+      if (!on(i - 1, j)) add(i, j + 1, i, j);
+    }));
+    const loops = [];
+    for (const [k, outs] of from) {
+      while (outs.length) {
+        const start = k.split(",").map(Number), pts = [start];
+        let [x, y] = outs.pop();
+        while (`${x},${y}` !== k) { pts.push([x, y]); const next = from.get(`${x},${y}`); if (!next || !next.length) break; [x, y] = next.pop(); }
+        loops.push(pts);
+      }
+    }
+    made.set(g, loops);
+    return loops;
+  };
+})();
+/** A raid boss's pattern as it hurts (crowdbattle.js inPattern): one closed piece per part, all drawn the same way round
+ * and holes the other way ("nonzero"); one that reaches across the whole arena, as far as the screen shows. */
+function patternPath(ctx, z, view) {
+  const E = HIT_R, poly = (pts) => { pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x, y)); ctx.closePath(); };
+  const corners = [[view.x0, view.y0], [view.x1, view.y0], [view.x1, view.y1], [view.x0, view.y1]];
+  const span = (ang) => { // the screen's corners in a frame turned to `ang` round the zone's middle: along (u) and across (w) its lines
+    const c = Math.cos(ang), s = Math.sin(ang), us = corners.map(([x, y]) => (x - z.x) * c + (y - z.y) * s), ws = corners.map(([x, y]) => -(x - z.x) * s + (y - z.y) * c);
+    return { c, s, u0: Math.min(...us), u1: Math.max(...us), w0: Math.min(...ws), w1: Math.max(...ws) };
+  };
+  const at = (f, u, w) => [z.x + u * f.c - w * f.s, z.y + u * f.s + w * f.c];
+  const stripes = (ang) => {
+    const f = span(ang), h = z.w / 2 + E;
+    for (let i = Math.floor((f.w0 - z.off - h) / z.period); z.off + i * z.period <= f.w1 + h; i++) { const m = z.off + i * z.period; poly([at(f, f.u0, m - h), at(f, f.u1, m - h), at(f, f.u1, m + h), at(f, f.u0, m + h)]); }
+  };
+  switch (z.kind) {
+    case "half": { const f = span(z.angle - Math.PI / 2), reach = (z.len || HALF_REACH) + E; poly([at(f, f.u0, -E), at(f, f.u1, -E), at(f, f.u1, reach), at(f, f.u0, reach)]); return true; } // (u along the line, w out from it)
+    case "stripes": stripes(z.angle); return true;
+    case "grid": stripes(z.angle); stripes(z.angle + Math.PI / 2); return true;
+    case "checker": { // (each square with its corners cut, as a round body meets them)
+      const f = span(z.angle), n = z.cell, k = E * Math.SQRT1_2;
+      for (let i = Math.floor(f.u0 / n) - 1; i * n <= f.u1 + E; i++) for (let j = Math.floor(f.w0 / n) - 1; j * n <= f.w1 + E; j++) {
+        if ((((i + j + (z.par || 0)) % 2) + 2) % 2 !== 0) continue;
+        const a = i * n, b = j * n, c = a + n, d = b + n;
+        poly([[a, b - E], [c, b - E], [c + k, b - k], [c + E, b], [c + E, d], [c + k, d + k], [c, d + E], [a, d + E], [a - k, d + k], [a - E, d], [a - E, b], [a - k, b - k]].map(([u, w]) => at(f, u, w)));
+      }
+      return true;
+    }
+    case "petals":
+      if (z.heart) { ctx.moveTo(z.x + z.heart + E, z.y); ctx.arc(z.x, z.y, z.heart + E, 0, FULL); }
+      for (let i = 0; i < z.n; i++) {
+        const ang = z.rot + (i * FULL) / z.n, ca = Math.cos(ang), sa = Math.sin(ang), rx = z.pr * 1.5, ry = z.pr * 0.75, pts = [];
+        for (let q = 0; q < 48; q++) { const t = (q / 48) * FULL, nx = Math.cos(t) / rx, ny = Math.sin(t) / ry, l = Math.hypot(nx, ny), p = z.r + Math.cos(t) * rx + (nx / l) * E, w = Math.sin(t) * ry + (ny / l) * E; pts.push([z.x + ca * p - sa * w, z.y + sa * p + ca * w]); }
+        poly(pts);
+      }
+      return true;
+    case "spiral": {
+      const h = z.w / 2 + E; let way = 0; // which way round the arms run, so the middle's disc joins them
+      for (let arm = 0; arm < z.arms; arm++) {
+        const base = z.rot + (arm * FULL) / z.arms, end = (SPIRAL_MAX + z.w - SPIRAL_R0) / z.pitch, out = [], back = [], n = Math.ceil(end / 0.12);
+        for (let q = 0; q <= n; q++) { const th = (end * q) / n, r = SPIRAL_R0 + z.pitch * th, c = Math.cos(base + th), s = Math.sin(base + th), r0 = Math.max(0, r - h); out.push([z.x + c * (r + h), z.y + s * (r + h)]); back.push([z.x + c * r0, z.y + s * r0]); }
+        const pts = [...out, ...back.reverse()]; poly(pts);
+        for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; way += ax * by - bx * ay; }
+      }
+      ctx.moveTo(z.x + SPIRAL_R0 + h, z.y); ctx.arc(z.x, z.y, SPIRAL_R0 + h, 0, FULL, way < 0); // where the arms meet
+      return true;
+    }
+    case "cross":
+      for (let i = 0; i < z.n; i++) { const a = z.rot + (i * FULL) / z.n; box(ctx, z.x, z.y, Math.cos(a), Math.sin(a), -E, z.len, z.w / 2 + E); }
+      return true;
+    case "bands":
+      for (let i = 0; i < z.n; i++) {
+        const r = z.r0 + i * z.apart, far = r + z.w / 2 + E, near = r - z.w / 2 - E;
+        ctx.moveTo(z.x + far, z.y); ctx.arc(z.x, z.y, far, 0, FULL);
+        if (near > 0) { ctx.moveTo(z.x + near, z.y); ctx.arc(z.x, z.y, near, 0, FULL, true); } // (the first: a disc)
+      }
+      return true;
+    case "word": { // The Lost Word: its letters; step 2, the fog round them with the letters left clear, as wide as a body fits
+      const g = LOST_WORDS[z.glyph]; if (!g) return true;
+      const wide = g.rows[0].length * z.cell, tall = g.rows.length * z.cell, ox = z.x - wide / 2, oy = z.y - tall / 2, by = z.neg ? -E : E, m = z.neg ? z.r + E : 0;
+      if (z.neg) ctx.rect(ox - m, oy - m, wide + 2 * m, tall + 2 * m);
+      for (const loop of wordLoops(g)) { // every edge moved out from its stroke (in, for the clear track)
+        const n = loop.length, out = loop.map(([i, j], q) => {
+          const [pi, pj] = loop[(q + n - 1) % n], [ni, nj] = loop[(q + 1) % n]; let x = ox + i * z.cell, y = oy + j * z.cell;
+          const a = [Math.sign(i - pi), Math.sign(j - pj)], c = [Math.sign(ni - i), Math.sign(nj - j)]; // (clockwise on the screen: outside lies to the left of the way it runs)
+          x += by * (a[1] || c[1]); y -= by * (a[0] || c[0]);
+          return [x, y, a[0] === c[0] && a[1] === c[1]];
+        });
+        poly(z.neg ? out.reverse() : out);
+      }
+      return true;
+    }
+    default: return false;
+  }
 }
 
 /** One of an area's own dangers (advhazards.js) as it hurts: its shape grown by `pad` (HURT_PAD), and for a cart the

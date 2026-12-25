@@ -31,7 +31,7 @@ export const AREA_SWITCHES = {
   keep: "adv_progress", moments: "adv_starts",
   big: "adv_big_areas", secrets2: "adv_secrets_new", shops: "adv_shops",
   finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups", cardMoments: "adv_card_moments",
-  foesNew: "adv_foes_new", bossesNew: "adv_bosses_new", minibosses: "adv_minibosses", keys: "adv_minibosses", crew: "adv_crew", looks: "adv_looks", levelArt: "adv_level_art", bossIdeas: "adv_boss_ideas", fairWarn: "adv_fair_warnings",
+  foesNew: "adv_foes_new", bossesNew: "adv_bosses_new", minibosses: "adv_minibosses", keys: "adv_minibosses", crew: "adv_crew", looks: "adv_looks", levelArt: "adv_level_art", bossIdeas: "adv_boss_ideas", fairWarn: "adv_fair_warnings", echoes: "adv_echo_bat",
 };
 /** The published branch: what the players' app is built from. */
 export const PUBLISHED = "origin/main";

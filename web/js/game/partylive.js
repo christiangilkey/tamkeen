@@ -267,7 +267,9 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     if (host$.events.length > MAX_EVENTS) host$.events.splice(0, host$.events.length - MAX_EVENTS);
     host$.hz = snapHzFor(Math.max(1, inBattle));
     const opened = events.some((e) => e.kind === "quiz" || e.kind === "end");
-    if (opened || b.over || now() - lastSnap >= 1 / host$.hz) snapshot();
+    const told = b.tell === true; // (a battle engine that wants the others to see something now: a boss's warning, prototype raid_fair)
+    if (told) b.tell = false;
+    if (opened || told || b.over || now() - lastSnap >= 1 / host$.hz) snapshot();
     return events;
   }
   function snapshot() {
