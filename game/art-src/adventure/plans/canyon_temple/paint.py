@@ -5,6 +5,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan as P
 import shrine as H
+import props as S
 
 def hx(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 COL = {k: hx(v) for k, v in P.KEY.items()}; COL['.'] = (0, 0, 0, 0); COL['S'] = hx(*P.SHADE)
@@ -49,6 +50,32 @@ def shrine():
     im = Image.new('RGBA', (96, 80))
     for rows, x, y in H.PARTS: im.alpha_composite(pic(rows, len(rows[0]), len(rows)), (x, y))
     return im
+def lay(under, rows, x, y):
+    im = under.copy()                       # an overlay: '.' keeps what is under it
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            if c != '.': im.putpixel((x + i, y + j), COL[c])
+    return im
+def row(ims):
+    out = Image.new('RGBA', (sum(i.width for i in ims), ims[0].height)); x = 0
+    for i in ims: out.paste(i, (x, 0)); x += i.width
+    return out
+def lamp():
+    cold = pic(S.LAMP, 16, 32)
+    return row([cold] + [lay(cold, f, 0, 2) for f in S.FLAMES])
+def plinth():
+    whole = pic([a + b for a, b in zip(S.PLINTH_W, S.PLINTH_E)], 64, 32)
+    return row([whole, lay(whole, S.PLINTH_BROKEN, 0, 0)])
+def fog():
+    out = Image.new('RGBA', (128, 32))
+    for k, drift in enumerate(S.FOG_DRIFT):
+        for y, r in enumerate(S.FOG):
+            for x, c in enumerate(r): out.putpixel((k * 32 + (x + drift[y]) % 32, y), hx(*S.FOG_TONES[c]))
+    return out
+def glint():
+    out = Image.new('RGBA', (192, 32))
+    for k, g in enumerate(S.GLINT): out.paste(pic(g, len(g), len(g)), (k * 32 + 16 - len(g) // 2, 16 - len(g) // 2))
+    return out
 
 C, T = 'adventure/cliffs/temple_', 'battle/terrain/'
 one = lambda rows: (lambda: pic(rows, 16, 16))
@@ -66,7 +93,11 @@ PIECES = {
  C + 'shadow_s': lambda: shadow(P.SHADOW_S, 16, 10, 's', 5), C + 'shadow_e': lambda: shadow(P.SHADOW_E, 6, 16, 'e', 3),
  T + 'court_flags_fill': lambda: strip(P.COURT), T + 'court_flags': court_sheet,
  T + 'prop_temple_shrine': shrine,
- T + 'prop_carved_post': lambda: strip(P.POST, 16, 32),
+ C + 'ramp_w': lambda: pic(S.RAMP_W, 16, 32), C + 'ramp_e': lambda: pic(S.RAMP_E, 16, 32),
+ T + 'prop_carved_post': lambda: strip(P.POST + [S.POST_2, S.POST_3], 16, 32), T + 'prop_lamp_bowl': lamp,
+ T + 'prop_fallen_block': lambda: strip(S.BLOCKS), T + 'prop_broken_column': lambda: strip(S.COLUMN, 32, 32),
+ T + 'decal_court_carving': lambda: strip(S.CARVINGS), 'adventure/things/monument_plinth': plinth,
+ 'adventure/things/temple_door_fog': fog, 'adventure/fx/temple_glint': glint,
 }
 def build(out):
     os.makedirs(out, exist_ok=True)
