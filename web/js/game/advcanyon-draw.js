@@ -93,6 +93,87 @@ export function cliffPieces(kind, cols, rows) {
   return { piece, shadow, side, start };
 }
 
+// ---------- the low ledge's pieces (the art chat's sheets; the rules: game/art-src/adventure/plans/canyon_low/README.md) ----------
+/** The sheets, under game-art/. The ring round a ledge's top is the tall set's `top`; `soft` is the red earth's own
+ * edge sheet (the ground joiner's): where it leaves a corner of the top clear the ring's rock is drawn, so the top's
+ * inner edge is the earth's own ragged, round-cornered one and not a ruled line. */
+export const LEDGE_ART = {
+  face: "adventure/cliffs/canyon_face.png",      // 13 tiles, one tile high (tx % 13)
+  ends: "adventure/cliffs/canyon_face_ends.png", // 5 tiles (END_COL)
+  ramps: "adventure/cliffs/canyon_ramps.png",    // the four ramps (RAMP_AT) and the top's wash (TINT_AT)
+  shadowS: "adventure/cliffs/canyon_shadow_s.png", shadowE: "adventure/cliffs/canyon_shadow_e.png",
+  top: CLIFF_ART.top, under: "battle/terrain/red_earth_fill.png", soft: "battle/terrain/red_earth.png",
+};
+/** Where each ramp is in its sheet: [sx, sy, tiles wide, tiles tall]. A ramp is pasted whole at its first tile. */
+export const RAMP_AT = { S: [0, 0, 2, 1], N: [32, 0, 2, 1], W: [0, 16, 1, 2], E: [16, 16, 1, 2] };
+export const TINT_AT = [32, 16];
+
+/**
+ * Which piece each tile of one of Cíbola's low ledges (its `ledge`, its `rim`, the rim's top) is drawn with, by the
+ * art's own rules. `high` is the hills' grid (advheight.js layFixed), `hill` one of its hills. A tile is, as the art's
+ * reference picker names them: "." lower ground, "G" the walkable top (and whatever stands on it), "F" a face (on the
+ * ring, lower ground to its south), "R" the rock ring, "S" "N" "W" "E" a ramp. Returns
+ *   letter(tx, ty)
+ *   cells    [{ tx, ty, k: "top", under } | { k: "ramp", side, w, h (tiles), sx, sy } (at its first tile) |
+ *             { k: "face", sheet: "face" | "ends", name, col } | { k: "ring", name, tile, over: [tile…] }]
+ *   shadows  [{ tx, ty, s, e }] on the lower ground: under a face or a south ramp, east of the ledge
+ *   joins    [{ cx, cy, mask, on }] the half-offset cells (battlemap.js: the dual grid; corners NW 1 NE 2 SW 4 SE 8)
+ *            where top and ring meet: the earth's edge tile is `mask` (every corner but the ring's), and in the
+ *            top's corners (`on`) the ring's rock shows wherever that tile is clear
+ * Nothing here draws, so it can be asked in a test.
+ */
+export function ledgePieces(high, hill) {
+  const { cols, rows, level, kind, ramp } = high, lv = hill.lv, at = (x, y) => y * cols + x;
+  const rampOf = new Map();
+  for (const r of hill.ramps || []) {
+    const side = r.dx ? (r.dx > 0 ? "E" : "W") : r.dy > 0 ? "S" : "N";
+    (r.dx ? [[r.tx, r.ty], [r.tx, r.ty + 1]] : [[r.tx, r.ty], [r.tx + 1, r.ty]]).forEach(([x, y], k) => rampOf.set(at(x, y), { side, first: k === 0 }));
+  }
+  const letter = (x, y) => {
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return ".";
+    const i = at(x, y);
+    if (level[i] < lv) return ".";
+    if (level[i] > lv) return "G";
+    const r = rampOf.get(i);
+    return r ? r.side : ramp[i] ? "G" : kind[i] === 2 ? "F" : kind[i] === 3 ? "R" : "G";
+  };
+  const cells = [], shadows = [], joins = [];
+  for (let ty = hill.y0 - 1; ty <= hill.y0 + hill.h; ty++) for (let tx = hill.x0 - 1; tx <= hill.x0 + hill.w; tx++) {
+    const k = letter(tx, ty);
+    if (k === ".") {
+      if (tx < 0 || ty < 0 || tx >= cols || ty >= rows || kind[at(tx, ty)] > 1) continue; // (never on another face, a rim or a ramp)
+      const s = "FS".includes(letter(tx, ty - 1)), e = letter(tx - 1, ty) !== ".";
+      if (s || e) shadows.push({ tx, ty, s, e });
+    } else if (k === "G") cells.push({ tx, ty, k: "top", under: level[at(tx, ty)] > lv });
+    else if (RAMP_AT[k]) {
+      if (!rampOf.get(at(tx, ty)).first) continue;
+      const [sx, sy, w, h] = RAMP_AT[k];
+      cells.push({ tx, ty, k: "ramp", side: k, w, h, sx, sy });
+    } else if (k === "F") {
+      const side = (dx) => { const n = letter(tx + dx, ty); return n === "." ? "open" : n === "F" || n === "S" ? "same" : "inner"; };
+      const w = side(-1), e = side(1);
+      const name = w === "open" && e === "open" ? "pillar" : w === "open" ? "end_w" : e === "open" ? "end_e" : w === "inner" ? "inner_w" : e === "inner" ? "inner_e" : "strip";
+      cells.push(name === "strip" ? { tx, ty, k: "face", sheet: "face", name, col: tx % FACE_COLS } : { tx, ty, k: "face", sheet: "ends", name, col: END_COL[name] });
+    } else {
+      const opens = (x, y) => ".F".includes(letter(x, y));
+      const n = letter(tx, ty - 1) === ".", w = opens(tx - 1, ty), e = opens(tx + 1, ty), v = (tx + ty) % 2;
+      const name = n && w && e ? "nwe" : w && e ? "we" : n && e ? "ne" : n && w ? "nw" : e ? (v ? "e_b" : "e_a") : w ? (v ? "w_b" : "w_a") : n ? (v ? "n_b" : "n_a")
+        : ["fill_a", "fill_b", "fill_c", "fill_d"][(tx * 5 + ty * 3) % 4];
+      const over = [];
+      if (!n && !w && letter(tx - 1, ty - 1) === ".") over.push(TOP_TILE.inner_nw);
+      if (!n && !e && letter(tx + 1, ty - 1) === ".") over.push(TOP_TILE.inner_ne);
+      cells.push({ tx, ty, k: "ring", name, tile: TOP_TILE[name], over });
+    }
+  }
+  for (let cy = hill.y0; cy <= hill.y0 + hill.h; cy++) for (let cx = hill.x0; cx <= hill.x0 + hill.w; cx++) {
+    let mask = 0, on = 0;
+    let ring = 0;
+    [[cx - 1, cy - 1, 1], [cx, cy - 1, 2], [cx - 1, cy, 4], [cx, cy, 8]].forEach(([x, y, bit]) => { const k = letter(x, y); if (k === "R") ring |= bit; else { mask |= bit; if (k === "G") on |= bit; } });
+    if (ring && on) joins.push({ cx, cy, mask, on });
+  }
+  return { letter, cells, shadows, joins };
+}
+
 /** The red earth's middle tiles: laid under a piece of cliff that has clear pixels (a rounded corner, the foot's stones). */
 const UNDER = "battle/terrain/red_earth_fill.png";
 
@@ -234,6 +315,44 @@ export function canyonDrawer({ ctx, want = null }) {
     chunks.set(key, pic);
     if (chunks.size > KEEP) chunks.delete(chunks.keys().next().value);
     return pic;
+  }
+  /**
+   * One of the low ledges, into `c` (its hill's own picture: the hill's first tile at 0, 0; adventure-draw.js hillPic).
+   * Returns null once drawn, or the pictures still on their way (then nothing is drawn: the stand-in stays).
+   */
+  let softPic = null;
+  function ledge(c, high, hill) {
+    const im = {}, waits = [];
+    for (const [k, f] of Object.entries(LEDGE_ART)) { im[k] = want && want(f); if (!im[k]) waits.push(f); }
+    if (waits.length) return waits;
+    const P = ledgePieces(high, hill), X = (tx) => (tx - hill.x0) * T, Y = (ty) => (ty - hill.y0) * T;
+    const top = (tile, x, y) => c.drawImage(im.top, (tile % 4) * T, Math.floor(tile / 4) * T, T, T, x, y, T, T);
+    const under = (tx, ty, w = 1, h = 1) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) c.drawImage(im.under, Math.floor(hash(tx + dx, ty + dy, 5) * Math.max(1, Math.floor(im.under.width / T))) * T, 0, T, T, X(tx + dx), Y(ty + dy), T, T); };
+    for (const s of P.shadows) { if (s.s) c.drawImage(im.shadowS, X(s.tx), Y(s.ty)); if (s.e) c.drawImage(im.shadowE, X(s.tx), Y(s.ty)); }
+    for (const p of P.cells) {
+      const x = X(p.tx), y = Y(p.ty);
+      if (p.k === "ramp") { under(p.tx, p.ty, p.w, p.h); c.drawImage(im.ramps, p.sx, p.sy, p.w * T, p.h * T, x, y, p.w * T, p.h * T); }
+      else if (p.k === "face") { under(p.tx, p.ty); c.drawImage(im[p.sheet], p.col * T, 0, T, T, x, y, T, T); }
+      else if (p.k === "ring") { top(p.tile, x, y); for (const o of p.over) top(o, x, y); }
+    }
+    for (const p of P.cells) if (p.k === "top") c.drawImage(im.ramps, TINT_AT[0], TINT_AT[1], T, T, X(p.tx), Y(p.ty), T, T);
+    // the top's inner edge: in each cell where top and ring meet, the ring's rock over the top's corners wherever the
+    // earth's own edge tile is clear there (its rounded corners, its ragged sides)
+    if (!softPic) { softPic = document.createElement("canvas"); softPic.width = T; softPic.height = T; }
+    const sc = softPic.getContext("2d"), H = T / 2;
+    for (const j of P.joins) {
+      sc.globalCompositeOperation = "source-over"; sc.clearRect(0, 0, T, T);
+      [[1, 0, 0, -1, -1], [2, H, 0, 0, -1], [4, 0, H, -1, 0], [8, H, H, 0, 0]].forEach(([bit, qx, qy, dx, dy]) => { // (each corner: that tile's own rock, its far quarter)
+        if (!(j.on & bit)) return;
+        const tile = ((j.cx + dx) * 5 + (j.cy + dy) * 3) % 4;
+        sc.drawImage(im.top, (tile % 4) * T + H - qx, Math.floor(tile / 4) * T + H - qy, H, H, qx, qy, H, H);
+      });
+      sc.globalCompositeOperation = "destination-out";
+      sc.drawImage(im.soft, (j.mask % 4) * T, Math.floor(j.mask / 4) * T, T, T, 0, 0, T, T);
+      c.drawImage(softPic, X(j.cx) - H, Y(j.cy) - H);
+    }
+    sc.globalCompositeOperation = "source-over";
+    return null;
   }
   /** What of the world is on screen (world px), read off the canvas's own transform. */
   function sight() {
@@ -464,5 +583,5 @@ export function canyonDrawer({ ctx, want = null }) {
       if (k > 0.02) { ctx.fillStyle = `rgba(255, 255, 255, ${k.toFixed(2)})`; ctx.fillRect(x - 1, y - 60 - 9 * k - 1, 2, 18 * k + 2); ctx.fillRect(x - 9 * k - 1, y - 61, 18 * k + 2, 2); ctx.fillStyle = `rgba(249, 194, 43, ${(k * 0.5).toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y - 60, 3 + 5 * k, 0, Math.PI * 2); ctx.fill(); }
     }
   }
-  return { ground, things, thing };
+  return { ledge, ground, things, thing };
 }

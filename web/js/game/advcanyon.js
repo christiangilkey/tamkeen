@@ -526,7 +526,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
       if (map.propTiles[j] || (!set && k >= 0 && k < foot && dy === 0 && keep[j]) || (!rockNorth && t && (!t.walk || t.fixed)) || (map.high.level[j] && (map.high.ramp[j] || map.tiles[j] === HG.CLIFF))) return null;
     }
     for (let k = 0; k < foot; k++) map.propTiles[ty * COLS + tx + k] = shown;
-    const prop = { id: shown, x: tx, y: ty, w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks ? { breaks: p.breaks } : {}), ...extra };
+    const prop = { id: shown, x: tx, y: ty, w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks ? { breaks: p.breaks } : {}), ...(p.fade && real ? { fade: true } : {}), ...extra }; // (`fade`: four tiles tall, so it thins while someone is behind it)
     map.props.push(prop); map.advProps.push(prop);
     return prop;
   };

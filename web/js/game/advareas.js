@@ -175,7 +175,7 @@ export const AREA_PROPS = {
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
   // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
-  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { variants: 2, breaks: "wood", drawn: true }),
+  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { variants: 2, breaks: "wood", fade: true, drawn: true }),
   canyon_tree_small: P("Young canyon tree", 32, 48, 1, "tree_birch", { breaks: "wood", drawn: true }),
   twisted_tree: P("Twisted tree", 32, 48, 2, "tree_dead", { variants: 2, breaks: "wood", drawn: true }),
   sage_brush: P("Sage brush", 16, 16, 1, "bush", { variants: 3, story: "thornhog", breaks: "plant", drawn: true }),
@@ -183,9 +183,9 @@ export const AREA_PROPS = {
   spike_plant: P("Spike plant", 16, 32, 1, "cactus_round", { variants: 2, breaks: "plant", drawn: true }),
   reeds_dry: P("Dry reeds", 16, 16, 1, "reeds", { variants: 2, breaks: "plant", drawn: true }),
   hoodoo: P("Rock spire", 16, 48, 1, "stalagmite", { variants: 3, drawn: true }),
-  hoodoo_big: P("Rock spires", 32, 64, 2, "rock_big_sandstone", { variants: 2, drawn: true }),
+  hoodoo_big: P("Rock spires", 32, 64, 2, "rock_big_sandstone", { variants: 2, fade: true, drawn: true }),
   balanced_rock: P("Balanced rock", 32, 48, 2, "rock_big_sandstone", { drawn: true }),
-  rock_arch: P("Rock arch", 64, 64, 4, "rock_big_sandstone", { drawn: true }), // (seen, not walked through: the arch over the neck is advcanyon-draw.js's)
+  rock_arch: P("Rock arch", 64, 64, 4, "rock_big_sandstone", { fade: true, drawn: true }), // (seen, not walked through: the arch over the neck is advcanyon-draw.js's)
   red_boulder: P("Red boulder", 16, 16, 1, "boulder", { variants: 3, breaks: "stone", drawn: true }),
   red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone", { variants: 2, drawn: true }),
   red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat", { variants: 2, drawn: true }),

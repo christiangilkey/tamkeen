@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 import * as CN from "../../web/js/game/advcanyon.js";
+import * as CD from "../../web/js/game/advcanyon-draw.js";
 import * as PT from "../../web/js/game/advpits.js";
 import * as AR from "../../web/js/game/advareas.js";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -750,4 +751,102 @@ test("the canyon wears its own pictures: props at their art's size, its own flat
   for (let y = m.canyon.inside; y < m.rows; y++) for (let x = 0; x < m.cols; x++) if (m.tiles[y * m.cols + x] === "temple_floor") { all++; if (battlemap.fillIndex(m, x, y, "temple_floor") % 4 === 3) ring++; }
   assert.ok(all > 300 && ring >= 1 && ring / all < 0.04, `${ring} of ${all} floor tiles carry the ring`);
   assert.equal(battlemap.TERRAIN.stone_floor.rareFill, undefined, "no other floor is touched");
+});
+
+// ---------- 2026-12-24: the low ledges and their steps (the art chat's canyon_low set) ----------
+const pngSize = (f) => { const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
+const lowHills = (m) => m.high.hills.filter((h) => h.name && !/^temple/.test(h.name));
+
+test("the low set's sheets are in the game at the sizes its pieces are cut at", () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(CD.LEDGE_ART).map(([k, f]) => [k, pngSize(f)])),
+    { face: [13 * T, T], ends: [5 * T, T], ramps: [64, 48], shadowS: [16, 10], shadowE: [6, 16], top: [64, 64], under: [192, 16], soft: [64, 64] });
+  for (const [sx, sy, w, h] of Object.values(CD.RAMP_AT)) assert.ok(sx + w * T <= 64 && sy + h * T <= 48);
+  assert.deepEqual([CD.RAMP_AT.S, CD.RAMP_AT.N, CD.RAMP_AT.W, CD.RAMP_AT.E, CD.TINT_AT], [[0, 0, 2, 1], [32, 0, 2, 1], [0, 16, 1, 2], [16, 16, 1, 2], [32, 16]]);
+});
+
+test("the art's own test ledge (cut corners, a ramp on each side) is picked as its reference picker picks it", () => {
+  const MAP = ["....................", "....................", "...XGGGGNNGGGGGGX...", "...GGGGGGGGGGGGGG...", "...GGGGGGGGGGGGGG...", "...WGGGGGGGGGGGGE...", "...WGGGGGGGGGGGGE...",
+    "...GGGGGGGGGGGGGG...", "...XGGGGGSSGGGGGX...", "....................", "...................."].map((r) => r.replace(/X/g, "."));
+  const cols = MAP[0].length, rows = MAP.length, level = new Uint8Array(cols * rows), kind = new Uint8Array(cols * rows), ramp = new Uint8Array(cols * rows);
+  const up = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && MAP[y][x] !== ".";
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!up(x, y)) continue;
+    const i = y * cols + x; let ring = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!up(x + dx, y + dy)) ring = true;
+    level[i] = 1; ramp[i] = "SNWE".includes(MAP[y][x]) ? 1 : 0;
+    kind[i] = ramp[i] ? 4 : !ring ? 1 : !up(x, y + 1) ? 2 : 3;
+  }
+  const hill = { id: 1, lv: 1, x0: 3, y0: 2, w: 14, h: 7, ramps: [{ tx: 8, ty: 2, dx: 0, dy: -1 }, { tx: 9, ty: 8, dx: 0, dy: 1 }, { tx: 3, ty: 5, dx: -1, dy: 0 }, { tx: 16, ty: 5, dx: 1, dy: 0 }] };
+  const P = CD.ledgePieces({ cols, rows, level, kind, ramp }, hill), at = (x, y) => P.cells.find((c) => c.tx === x && c.ty === y);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) assert.equal(P.letter(x, y), MAP[y][x] === "G" ? ({ 1: "G", 2: "F", 3: "R" })[kind[y * cols + x]] : MAP[y][x], `${x},${y}`);
+  const name = (x, y) => { const c = at(x, y); return c.k === "ramp" ? `ramp_${c.side}` : c.k === "top" ? "top" : c.name + (c.over && c.over.length ? "+" + c.over.join("+") : ""); };
+  const TT = CD.TOP_TILE;
+  assert.deepEqual([name(4, 2), name(15, 2), name(5, 2), name(6, 2), name(3, 3), name(16, 3), name(3, 4), name(16, 4), name(5, 4)], ["nw", "ne", "n_b", "n_a", "nw", "ne", "w_b", "e_a", "top"]);
+  assert.deepEqual([name(4, 3), name(15, 3)], [`fill_b+${TT.inner_nw}`, `fill_a+${TT.inner_ne}`], "a cut corner's inner tile takes the corner overlay");
+  assert.deepEqual([at(8, 2), at(9, 2), at(9, 8), at(10, 8), at(3, 5), at(3, 6), at(16, 5), at(16, 6)].map((c) => c && [c.side, c.w, c.h, c.sx, c.sy]),
+    [["N", 2, 1, 32, 0], undefined, ["S", 2, 1, 0, 0], undefined, ["W", 1, 2, 0, 16], undefined, ["E", 1, 2, 16, 16], undefined], "a ramp is pasted whole at its first tile");
+  assert.deepEqual([name(3, 7), name(16, 7), name(4, 8), name(15, 8), name(4, 7), name(15, 7)], ["end_w", "end_e", "end_w", "end_e", "w_b", "e_a"], "the stepped south corners: a face's end, then the ring turning");
+  assert.deepEqual([at(8, 8), at(11, 8), at(6, 8)].map((c) => [c.sheet, c.col]), [["face", 8], ["face", 11], ["face", 6]], "a face beside the south ramp runs on: column x % 13");
+  const sh = (x, y) => { const s = P.shadows.find((q) => q.tx === x && q.ty === y); return s ? [s.s, s.e] : null; };
+  assert.deepEqual([sh(5, 9), sh(9, 9), sh(17, 4), sh(17, 5), sh(16, 8), sh(5, 1), sh(2, 4)], [[true, false], [true, false], [false, true], [false, true], [true, true], null, null]); // (16,8: in a stepped corner, under one face and east of another)
+  for (const j of P.joins) { assert.ok(j.mask > 0 && j.mask < 15 && j.on && (j.on & ~j.mask) === 0, JSON.stringify(j)); }
+  // the top's inner edge is softened all the way round: every tile of the top that touches the ring is in a join
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (P.letter(x, y) !== "G") continue;
+    let byRing = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P.letter(x + dx, y + dy) === "R") byRing = true;
+    const joined = P.joins.some((j) => [[j.cx - 1, j.cy - 1, 1], [j.cx, j.cy - 1, 2], [j.cx - 1, j.cy, 4], [j.cx, j.cy, 8]].some(([a, b, bit]) => a === x && b === y && (j.on & bit)));
+    assert.equal(joined, byRing, `the top at ${x},${y}`);
+  }
+});
+
+test("Cíbola's ledge and rim: every tile has its piece, and a ramp's picture covers exactly the tiles one can walk", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), g = m.high, tag = `seed ${seed}`;
+    assert.deepEqual(lowHills(m).map((h) => h.name).sort(), ["ledge", "rim", "rim_top"], tag);
+    for (const h of lowHills(m)) {
+      const P = CD.ledgePieces(g, h), drawn = new Map();
+      for (const c of P.cells) for (let dy = 0; dy < (c.h || 1); dy++) for (let dx = 0; dx < (c.w || 1); dx++) { const i = (c.ty + dy) * g.cols + c.tx + dx; assert.ok(!drawn.has(i), `${tag} ${h.name}: one piece a tile`); drawn.set(i, c); }
+      let ramps = 0;
+      for (let ty = h.y0; ty < h.y0 + h.h; ty++) for (let tx = h.x0; tx < h.x0 + h.w; tx++) {
+        const i = ty * g.cols + tx;
+        if (g.level[i] < h.lv) { assert.ok(!drawn.has(i), `${tag} ${h.name}: nothing off the ledge at ${tx},${ty}`); continue; }
+        const c = drawn.get(i), walk = battlemap.TERRAIN[m.tiles[i]].walk;
+        assert.ok(c, `${tag} ${h.name}: a piece at ${tx},${ty}`);
+        if (g.level[i] > h.lv) { assert.equal(c.k, "top"); continue; }
+        assert.equal(c.k === "ramp", g.ramp[i] === 1, `${tag} ${h.name}: a ramp's picture lies on a ramp's tiles and nowhere else (${tx},${ty})`);
+        assert.equal(walk, c.k === "ramp" || c.k === "top", `${tag} ${h.name}: ${c.k} at ${tx},${ty} ${walk ? "can" : "cannot"} be walked`);
+        if (c.k === "ramp") { ramps++; assert.ok(battlemap.canStand(m, (tx + 0.5) * T, (ty + 0.5) * T, W), `${tag} ${h.name}: a creature stands on the ramp at ${tx},${ty}`); }
+        if (c.k === "face") assert.ok(g.level[i + g.cols] < h.lv, "a face has lower ground to its south");
+      }
+      assert.equal(ramps, 2 * h.ramps.length, `${tag} ${h.name}: two tiles a ramp`);
+      assert.equal(P.cells.filter((c) => c.k === "ramp").length, h.ramps.length);
+      // each ramp leads somewhere: the tile inside it is the top, the tile outside it lower ground one can stand on
+      for (const r of h.ramps) for (const [x, y] of r.dx ? [[r.tx, r.ty], [r.tx, r.ty + 1]] : [[r.tx, r.ty], [r.tx + 1, r.ty]]) {
+        assert.ok(battlemap.canStand(m, (x + r.dx + 0.5) * T, (y + r.dy + 0.5) * T, W) && g.level[(y + r.dy) * g.cols + x + r.dx] === h.lv - 1, `${tag} ${h.name}: the ramp's foot`);
+        assert.ok(battlemap.canStand(m, (x - r.dx + 0.5) * T, (y - r.dy + 0.5) * T, W) && g.level[(y - r.dy) * g.cols + x - r.dx] === h.lv, `${tag} ${h.name}: the ramp's head`);
+      }
+      for (const s of P.shadows) assert.ok(g.level[s.ty * g.cols + s.tx] < h.lv && g.kind[s.ty * g.cols + s.tx] <= 1, "a shadow falls on lower open ground");
+    }
+  }
+});
+
+test("a creature on a ramp stays in sight: nothing drawn over it stands in front, but what thins when someone is behind it", () => {
+  for (const id of ["canyon_tree", "hoodoo_big", "rock_arch"]) assert.ok(AR.AREA_PROPS[id].fade && AR.AREA_PROPS[id].size[1] >= 64, `${id} thins`);
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), g = m.high;
+    assert.ok(m.props.filter((p) => AR.AREA_PROPS[p.adv] && AR.AREA_PROPS[p.adv].fade && p.id === p.adv).every((p) => p.fade), `seed ${seed}: a tall prop carries the mark the screen thins it by`);
+    for (const h of lowHills(m)) for (const r of h.ramps) for (const [x, y] of r.dx ? [[r.tx, r.ty], [r.tx, r.ty + 1]] : [[r.tx, r.ty], [r.tx + 1, r.ty]]) {
+      assert.ok(!m.propTiles[y * g.cols + x] && !m.decals.some((d) => d.x === x * T && d.y === y * T), `seed ${seed}: nothing lies on the ramp at ${x},${y}`);
+      const cx = (x + 0.5) * T, cy = (y + 0.5) * T, box = [cx - 14, cy - 30, cx + 14, cy + 6]; // (the creature, anywhere on that tile: 32 px, its feet at the tile's middle)
+      for (const p of m.props) {
+        const info = battlemap.PROPS[p.id]; if (!info || p.fade) continue;
+        const [w, hgt] = info.size, bottom = (p.y + 1) * T, left = (p.x + p.w / 2) * T - w / 2;
+        if (bottom <= cy) continue; // (behind the creature: drawn before it)
+        assert.ok(left >= box[2] || left + w <= box[0] || bottom - hgt >= box[3], `seed ${seed}: ${p.adv} at ${p.x},${p.y} would cover a creature on the ramp at ${x},${y}`);
+      }
+      const leg = m.canyon.archLegs.every((l) => Math.abs(l.x - cx) > 60 || Math.abs(l.y - cy) > 80);
+      assert.ok(leg, `seed ${seed}: the arch is nowhere near a ramp`);
+    }
+  }
 });

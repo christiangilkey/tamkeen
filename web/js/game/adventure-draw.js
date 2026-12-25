@@ -151,6 +151,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const set = HG.cliffSetOf(g, h), has = (set && HG.CLIFF_READY[set]) || null;
     const waits = new Set(); // (pictures asked for that have not come yet)
     const img = (name) => { if (!has || !has.includes(name)) return null; const f = HG.cliffFile(set, name), im = want(f); if (!im) waits.add(f); return im || null; };
+    if (set === "canyon") { // (Cíbola's ledges and rim: the canyon's low set, picked and drawn by its own drawer; the stand-in below until its sheets are in)
+      const still = cn().ledge(c, g, h);
+      if (!still) { pic.waits = null; return pic; }
+      for (const f of still) waits.add(f);
+    }
     const mine = (i) => (g.owner ? g.owner[i] === h.id : g.level[i] === h.lv);
     const cells = [], under = [];
     for (let ty = h.y0; ty < h.y0 + h.h; ty++) for (let tx = h.x0; tx < h.x0 + h.w; tx++) {

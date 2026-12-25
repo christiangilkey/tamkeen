@@ -336,10 +336,10 @@ function pretend(log) {
   });
 }
 /** The hills of an area drawn on a pretend screen: {pics (each hill's own picture, its calls), asked, frame()}. */
-function drawn(a, widths = {}) {
+function drawn(a, widths = {}, also = null) {
   const pics = [], asked = new Set(), state = { ready: false };
   globalThis.document = { createElement: () => { const p = { width: 0, height: 0, log: [] }; p.getContext = () => pretend(p.log); pics.push(p); return p; } };
-  const want = (f) => { asked.add(f); return state.ready && /adventure\/cliffs\//.test(f) ? { name: f, width: widths[f.split("/").pop()] || 64, height: 16 } : null; };
+  const want = (f) => { asked.add(f); return state.ready && (/adventure\/cliffs\//.test(f) || (also && also.test(f))) ? { name: f, width: widths[f.split("/").pop()] || 64, height: 16 } : null; };
   const ctx = pretend([]);
   ctx.canvas = { width: 390, height: 390 };
   const d = DR.advDrawer({ ctx, want });
@@ -382,10 +382,10 @@ test("a hill is drawn from its set's pictures: the stand-in while they are on th
 test("a set not in the game is never asked for; the rampart's eight face variants are all used; Mistmere never asks for a middle row", () => {
   const had = globalThis.document;
   try {
-    const storm = drawn({ high: { ...areaOf("storm", 1).high, set: "canyon" } }); // (Cíbola's own ledges: named, not drawn yet)
+    const storm = drawn({ high: { ...areaOf("storm", 1).high, set: "basalt" } }); // (a set nobody has drawn)
     storm.state.ready = true;
     storm.frame();
-    assert.ok(!HG.CLIFF_READY.canyon, "the canyon set is not in the game yet");
+    assert.ok(!HG.CLIFF_READY.basalt && !HG.CLIFF_READY.canyon, "no such set; and the canyon's low set is its own drawer's (advcanyon-draw.js ledgePieces), not a row here");
     assert.equal(cliffAsked(storm).length, 0, "nothing asked for");
     assert.ok(storm.pics.length && storm.pics.every((p) => p.log.some((c) => c[0] === "fillRect") && !p.log.some((c) => c[0] === "drawImage")), "the stand-in");
     const fort = drawn(areaOf("fort", 4), { "rampart_face_top.png": 128, "rampart_face_foot.png": 128, "rampart_face_mid.png": 128, "rampart_face.png": 128 });
@@ -441,4 +441,34 @@ test("Cíbola's terraces go through the same maker and the same loader: a wall m
   assert.ok(HG.rampAt(h, 18 * 16 + 8, 17 * 16 + 8));
   assert.equal(HG.edgeAhead(h, map, 10 * 16 + 8, 15 * 16 + 8, { x: 0, y: 1 }), 0, "from the terrace's edge: three tiles of wall, then the court");
   assert.ok(HG.faceAhead(h, map, 10 * 16 + 8, 15 * 16 + 8, { x: 0, y: 1 }, 1, 44) >= 56, "a jump off it is made long enough to clear the wall");
+});
+
+test("Cíbola's ledge and rim are drawn from the canyon's low set: the stand-in until its sheets are in, then every tile from them", () => {
+  const had = globalThis.document;
+  try {
+    const a = areaOf("wells", 3), low = a.high.hills.filter((h) => h.name && !/^temple/.test(h.name));
+    assert.equal(low.length, 3, "the ledge, the rim and the rim's top");
+    const s = drawn(a, {}, /red_earth(_fill)?\.png$/);
+    s.frame();
+    const n = a.high.hills.length, mine = (pics) => pics.filter((p, k) => low.includes(a.high.hills[k]));
+    assert.equal(s.pics.length, n);
+    for (const f of ["canyon_face.png", "canyon_face_ends.png", "canyon_ramps.png", "canyon_shadow_s.png", "canyon_shadow_e.png", "canyon_tall_top.png"]) assert.ok(cliffAsked(s).some((q) => q.endsWith("/" + f)), `${f} is asked for`);
+    assert.ok(!cliffAsked(s).some((q) => /cliffs\/canyon_(rim|corner|inner|top)/.test(q)), "no piece the low set does not have");
+    assert.ok(mine(s.pics).every((p) => p.log.some((c) => c[0] === "fillRect") && !p.log.some((c) => c[0] === "drawImage")), "the stand-in while they are on their way");
+    s.state.ready = true;
+    s.frame();
+    const big = () => s.pics.filter((p) => p.width > 16); // (but the one-tile scratch picture the soft inner edge is made on)
+    const fresh = mine(big().slice(n, 2 * n));
+    assert.equal(fresh.length, 3, "each drawn once more");
+    for (const p of fresh) {
+      const from = (re) => p.log.filter((c) => c[0] === "drawImage" && c[1].name && re.test(c[1].name));
+      assert.ok(!p.log.some((c) => c[0] === "fillRect"), "no stand-in left");
+      assert.ok(from(/canyon_face(_ends)?\.png$/).length >= 5 && from(/canyon_tall_top\.png$/).length >= 10, "faces and the ring");
+      const ramps = from(/canyon_ramps\.png$/).filter((c) => !(c[2] === 32 && c[3] === 16)); // (but the wash: the tile at 32, 16)
+      assert.ok(ramps.length >= 1 && ramps.every((c) => (c[4] === 32 && c[5] === 16) || (c[4] === 16 && c[5] === 32)), "a ramp is pasted whole: two tiles");
+      assert.ok(from(/canyon_ramps\.png$/).length - ramps.length >= 9, "the wash on the top");
+    }
+    s.frame();
+    assert.equal(big().length, 2 * n, "and no more");
+  } finally { globalThis.document = had; }
 });
