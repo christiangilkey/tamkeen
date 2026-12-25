@@ -25,7 +25,8 @@ import { hearFailed, keyProblem, passed } from "../hearcheck.js";
 import { canRecord, listen } from "../hearmic.js";
 import { liveCan, liveListen, liveMissing, liveTag, liveTold, liveWay, liveWhere } from "../livehear.js";
 import { hearingTag } from "../voiceask.js";
-import { takeMic, writingUntil } from "../micturn.js";
+import { stopTyping, takeMic, writingUntil } from "../micturn.js";
+import { topBox } from "../gamepad.js";
 import { placeIn, putIn, putLate } from "../notestyping.js";
 import { offerFix } from "./fixit.js";
 
@@ -272,11 +273,14 @@ export function notesMic(host, { study = () => "en", variety = () => "", stopAud
     me = run;
     let finished;
     writingUntil(new Promise((done) => { finished = done; }));
-    run.free = takeMic(run.stop);
+    run.free = takeMic(run.stop, wrap);
     stopAudio();
     undoable(run);
     const typedOver = () => { if (!run.writing) run.stop(); };  // (the keyboard takes over: the words so far stay)
     const away = () => { if (document.visibilityState === "hidden") run.stop(); };
+    // (Escape ends the listening and nothing else; the next one is for the card, its Cancel or the popup it is in)
+    const esc = (e) => { if (e.key === "Escape" && (run.over ? e.repeat : stopTyping(topBox()))) { e.preventDefault(); e.stopImmediatePropagation(); } };
+    window.addEventListener("keydown", esc, true);
     el.addEventListener("input", typedOver);
     document.addEventListener("visibilitychange", away);
     const watch = setInterval(() => { if (!run.el.isConnected) run.stop(); }, 300);  // (the card or the page has gone)
@@ -298,6 +302,7 @@ export function notesMic(host, { study = () => "en", variety = () => "", stopAud
     } finally {
       run.free();
       clearInterval(watch);
+      window.removeEventListener("keydown", esc, true);
       el.removeEventListener("input", typedOver);
       document.removeEventListener("visibilitychange", away);
       if (me === run) me = null;

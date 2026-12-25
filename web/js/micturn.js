@@ -6,14 +6,17 @@
 // every version.
 
 let typing = null;           // voice typing that is listening now: its stop()
+let typingIn = null;         // and where it is on the page (its microphone's box)
 const others = new Set();    // the stop() of every other recording that is on
 const unwritten = new Set(); // voice typing whose words aren't all in their box yet: promises
 
-/** Voice typing starts, and `stop` ends it. Returns what to call once it has let go of the microphone. */
-export function takeMic(stop) {
+/** Voice typing starts, and `stop` ends it; `where`: its place on the page. Returns what to call once it has let go of the
+ * microphone. */
+export function takeMic(stop, where = null) {
   for (const end of [...others]) end();
   if (typing) typing();
   typing = stop;
+  typingIn = where;
   return () => { if (typing === stop) typing = null; };
 }
 
@@ -24,6 +27,17 @@ export function otherSound(stop = null) {
   if (!stop) return () => {};
   others.add(stop);
   return () => { others.delete(stop); };
+}
+
+/** Escape or back was pressed: voice typing that is listening is the topmost thing to end, before the card, the page or the
+ * popup it is in; not while another popup (`box`: the one on top) lies over it. True when that is what ended: the press is
+ * used up. (Counted as over at once, so that the next press is for what is under it, though its last word is still coming.) */
+export function stopTyping(box = null) {
+  if (!typing || (box && typingIn && !box.contains(typingIn))) return false;
+  const stop = typing;
+  typing = null;
+  stop();
+  return true;
 }
 
 /** Is voice typing listening now? */

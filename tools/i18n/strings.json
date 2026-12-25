@@ -3875,6 +3875,66 @@
   "f": "web/js/components/avatar.js"
  },
  {
+  "id": "2485d85d",
+  "k": "What you both say",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "80d60a16",
+  "k": "What you both say appears here. Tap a word to see what it means.",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "d0442824",
+  "k": "Newest",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "1e180449",
+  "k": "Your mistake",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "905cb326",
+  "k": "You",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "b8499d46",
+  "k": "Voice call",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "bbfa773e",
+  "k": "Close",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "44cfef2b",
+  "k": "The whole sentence",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "c518fb06",
+  "k": "Listen",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "1d703209",
+  "k": "Tamkeen may have misheard you.",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "b8a7b7dc",
+  "k": "Word choice",
+  "f": "web/js/components/callscript.js"
+ },
+ {
+  "id": "dd17342c",
+  "k": "Grammar",
+  "f": "web/js/components/callscript.js"
+ },
+ {
   "id": "ca7353e9",
   "k": "This picture can't be opened here. Choose a JPEG or PNG.",
   "f": "web/js/components/cardpic.js"
@@ -5285,11 +5345,6 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
-  "id": "c518fb06",
-  "k": "Listen",
-  "f": "web/js/components/conversepanel.js"
- },
- {
   "id": "b9ed77d5",
   "k": "Say it yourself",
   "f": "web/js/components/conversepanel.js"
@@ -5557,11 +5612,6 @@
  {
   "id": "86bfc103",
   "k": "More help",
-  "f": "web/js/components/conversepanel.js"
- },
- {
-  "id": "bbfa773e",
-  "k": "Close",
   "f": "web/js/components/conversepanel.js"
  },
  {
@@ -8015,11 +8065,6 @@
   "f": "web/js/components/dliteach.js"
  },
  {
-  "id": "905cb326",
-  "k": "You",
-  "f": "web/js/components/dliteach.js"
- },
- {
   "id": "b6b0a9d7",
   "k": "Since {0}",
   "f": "web/js/components/dliteach.js"
@@ -9527,11 +9572,6 @@
  {
   "id": "ebba3665",
   "k": "In {0}",
-  "f": "web/js/components/grammarpanel.js"
- },
- {
-  "id": "dd17342c",
-  "k": "Grammar",
   "f": "web/js/components/grammarpanel.js"
  },
  {
@@ -12535,6 +12575,41 @@
   "f": "web/js/components/myfiles.js"
  },
  {
+  "id": "e134211e",
+  "k": "Stop listening",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "bb2be28b",
+  "k": "Speak to type",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "689e8f98",
+  "k": "Listen in {0} instead",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "6c19a476",
+  "k": "Listening…",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "54c86bf7",
+  "k": "Writing it down…",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "7bea803a",
+  "k": "The microphone couldn't be used just now.",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
+  "id": "889287f2",
+  "k": "I didn't hear anything. Press the microphone and try again.",
+  "f": "web/js/components/notesmic.js"
+ },
+ {
   "id": "82f06f5b",
   "k": "Couldn't change the language.",
   "f": "web/js/components/onboarding.js"
@@ -14460,16 +14535,6 @@
   "f": "web/js/components/voiceask.js"
  },
  {
-  "id": "54c86bf7",
-  "k": "Writing it down…",
-  "f": "web/js/components/voiceask.js"
- },
- {
-  "id": "6c19a476",
-  "k": "Listening…",
-  "f": "web/js/components/voiceask.js"
- },
- {
   "id": "3c2836f4",
   "k": "Type your question instead.",
   "f": "web/js/components/voiceask.js"
@@ -14477,11 +14542,6 @@
  {
   "id": "514f5a4c",
   "k": "This device can't hear questions here. Type it instead: on a phone, your keyboard's microphone works.",
-  "f": "web/js/components/voiceask.js"
- },
- {
-  "id": "889287f2",
-  "k": "I didn't hear anything. Press the microphone and try again.",
   "f": "web/js/components/voiceask.js"
  },
  {
@@ -14635,6 +14695,21 @@
   "f": "web/js/components/voicecall.js"
  },
  {
+  "id": "ccc70f2d",
+  "k": "Corrections",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "20ce589e",
+  "k": "What you say goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "90d791ee",
+  "k": "Corrections are paused for now. The call goes on.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
   "id": "0e8cfac7",
   "k": "Length of the call",
   "f": "web/js/components/voicecall.js"
@@ -14697,11 +14772,6 @@
  {
   "id": "6dabf5af",
   "k": "You're muted",
-  "f": "web/js/components/voicecall.js"
- },
- {
-  "id": "b8499d46",
-  "k": "Voice call",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -15695,6 +15765,11 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
+  "id": "44c0cba7",
+  "k": "Optional: grammar, usage, where you heard it",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
   "id": "0d612c12",
   "k": "auto",
   "f": "web/js/components/wordbuilder.js"
@@ -15702,11 +15777,6 @@
  {
   "id": "70440046",
   "k": "Notes",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "44c0cba7",
-  "k": "Optional: grammar, usage, where you heard it",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -46415,11 +46485,6 @@
   "f": "web/js/review/pronounce.js"
  },
  {
-  "id": "7bea803a",
-  "k": "The microphone couldn't be used just now.",
-  "f": "web/js/review/pronounce.js"
- },
- {
   "id": "8b4bbc65",
   "k": "Reading check",
   "f": "web/js/review/readcheckview.js"
@@ -48253,6 +48318,26 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "67050970",
+  "k": "The voice call now fills the whole screen and writes down what you both say. You can tap any word right away.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "1645ab63",
+  "k": "Your mistakes in a call get a line through them. Tap one to see why, or turn corrections off.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "76e88a19",
+  "k": "There's now a microphone in your notes boxes, so you can speak your notes.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6ee0f6b6",
+  "k": "Popups and card icons in the game now match its pixel look.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "91bb9676",

@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	A chamada de voz agora ocupa a tela inteira e escreve o que vocês dois dizem. Você pode tocar em qualquer palavra na hora.
+1645ab63	Seus erros numa chamada aparecem riscados. Toque num deles para ver o motivo ou desative as correções.
+76e88a19	Agora há um microfone nas caixas de notas, para você ditar suas notas.
+6ee0f6b6	Os pop-ups e os ícones dos cartões no jogo agora têm o visual de pixels dele.

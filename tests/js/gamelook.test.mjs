@@ -41,9 +41,9 @@ function page() {
   return { doc, root, styles, head, open: (el) => { children.push(el); changed(); return el; }, close: (el) => { children.splice(children.indexOf(el), 1); changed(); } };
 }
 
-test("the switch is a prototype, off for everyone else", () => {
-  assert.equal(PROTOTYPES.game_popups.released, false);
-  assert.equal(feature("game_popups"), false);
+test("released: on for everyone, prototypes or not", () => {
+  assert.equal(PROTOTYPES.game_popups.released, true);
+  assert.equal(feature("game_popups"), true);
   setPrototype(true);
   assert.equal(feature("game_popups"), true);
 });
@@ -57,7 +57,7 @@ test("the look is on only with a game on screen and the switch on; popups in pop
   watchGameLook(p.doc, win);
   const on = () => p.root.classList.contains("px-game");
 
-  // an ordinary screen: nothing, with the switch off or on
+  // an ordinary screen: nothing
   const plain = p.open(thing("modal-back", [paragraph("x".repeat(LONG_TEXT + 1))]));
   assert.equal(on(), false);
   setPrototype(true);
@@ -67,14 +67,8 @@ test("the look is on only with a game on screen and the switch on; popups in pop
   assert.equal(plain.words[0].classList.size, 0);
   p.close(second); p.close(plain);
 
-  // the switch off: a game changes nothing
-  setPrototype(false);
+  // the game, a popup over it, and a popup over that one
   const game = p.open(thing("live-wrap"));
-  assert.equal(on(), false);
-  assert.equal(p.head.length, 0);
-
-  // on: the game, a popup over it, and a popup over that one
-  setPrototype(true);
   const words = [paragraph("Leave the run?"), paragraph("a".repeat(LONG_TEXT + 1))];
   const first = p.open(thing("modal-back", words));
   assert.equal(on(), true);
@@ -113,7 +107,6 @@ test("the look is on only with a game on screen and the switch on; popups in pop
 
 test("inGameLook asks for both", () => {
   const doc = (there) => ({ querySelector: (s) => (s === GAME_SCREEN && there ? {} : null) });
-  assert.equal(inGameLook(doc(true)), false);
   setPrototype(true);
   assert.equal(inGameLook(doc(true)), true);
   assert.equal(inGameLook(doc(false)), false);
@@ -204,4 +197,14 @@ test("every version gets it: the shared box starts the watch, both pages have th
     assert.ok(page.indexOf("css/gamelook.css") > page.indexOf("css/review.css"), f);
   }
   for (const f of ["js/gamelook.js", "js/pixelicons.js", "css/gamelook.css"]) assert.ok(read("mobile/scripts/build-www.mjs").includes(`"${f}"`), f);
+});
+
+test("the arena's own buttons, and the notes' microphone in the game, have the stepped corners too", () => {
+  const css = read("web/css/gamelook.css"), adv = read("web/js/game/adventure-ui.js");
+  const rule = css.match(/\n\.px-game \.live-wrap :is\(([^)]*)\) \{ border-radius: 0; clip-path: var\(--px-step\); \}/);
+  assert.ok(rule);
+  for (const cls of ["adv-act", "adv-relic", "adv-jump", "adv-away"]) { assert.ok(rule[1].split(", ").includes(`.${cls}`), cls); }
+  for (const m of adv.matchAll(/h\(`<button type="button" class="(adv-[a-z]+)(?: [a-z-]+)?" hidden>/g)) assert.ok(rule[1].includes(`.${m[1]}`), m[1]);
+  assert.match(css, /\.px-game \.nm-ico, [^{]*\{ border-radius: 0; clip-path: var\(--px-step\); \}/);
+  assert.match(css, /\.px-game \.nm-mic\[data-state="rec"\] \.nm-ico::after \{[^}]*border-radius: 0;/);
 });

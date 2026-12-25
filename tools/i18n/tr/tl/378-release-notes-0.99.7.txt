@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	Sakop na ng voice call ang buong screen at isinusulat ang sinasabi ninyong dalawa. Puwede mong i-tap agad ang kahit anong salita.
+1645ab63	May guhit na ang mga mali mo sa tawag. I-tap ang isa para makita kung bakit, o i-off ang mga pagwawasto.
+76e88a19	May mikropono na sa mga kahon ng tala mo, kaya puwede mong sabihin ang mga tala mo.
+6ee0f6b6	Bagay na sa pixel na itsura ng laro ang mga popup at icon ng card nito.

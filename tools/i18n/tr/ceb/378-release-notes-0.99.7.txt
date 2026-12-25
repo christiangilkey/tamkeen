@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	Ang voice call mopuno na sa tibuok screen ug isulat ang gisulti ninyong duha. Mahimo nimong i-tap dayon ang bisan unsang pulong.
+1645ab63	Badlisan ang imong mga sayop sa tawag. I-tap ang usa aron makita kung ngano, o palonga ang mga koreksyon.
+76e88a19	Naa nay mikropono sa imong mga kahon sa note, aron mahimo nimong isulti ang imong mga note.
+6ee0f6b6	Ang mga popup ug icon sa card sa dula mohaom na sa iyang pixel nga hitsura.

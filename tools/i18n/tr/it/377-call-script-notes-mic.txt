@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	Quello che dite tutti e due
+80d60a16	Qui appare quello che dite tutti e due. Tocca una parola per vedere che cosa significa.
+d0442824	Più recenti
+1e180449	Il tuo errore
+44cfef2b	La frase intera
+1d703209	Forse Tamkeen non ti ha sentito bene.
+b8a7b7dc	Scelta delle parole
+e134211e	Smetti di ascoltare
+bb2be28b	Parla per scrivere
+689e8f98	Ascolta in questa lingua: {0}
+ccc70f2d	Correzioni
+90d791ee	Le correzioni sono in pausa per ora. La chiamata continua.
+20ce589e	Quello che dici viene inviato a Google. Viene scritto su questa schermata durante la chiamata e Tamkeen non lo conserva. A seconda del piano della tua chiave, Google può usarlo per migliorare i suoi prodotti e alcune persone possono esaminarlo.

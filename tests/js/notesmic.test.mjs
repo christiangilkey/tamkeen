@@ -95,12 +95,27 @@ test("Add words waits for the last words, but not for ever", async () => {
   await settleVoiceTyping(30);
 });
 
-test("a hidden prototype, one shared piece of code, and the phone gets it", () => {
-  assert.ok(PROTOTYPES.notes_mic);
+test("released, one shared piece of code, and the phone gets it", () => {
+  assert.equal(PROTOTYPES.notes_mic.released, true);
   assert.match(src("web/js/components/notesmic.js"), /if \(!feature\("notes_mic"\)\) return null;/);
   for (const p of ["web/js/pages/review.js", "web/js/components/wordeditor.js", "web/js/components/wordbuilder.js"]) {
     assert.match(src(p), /notesMic\(/, p);
     assert.doesNotMatch(src(p), /SpeechRecognition|liveListen/, `${p} has no recogniser of its own`);
   }
   for (const f of ["js/components/notesmic.js", "js/notestyping.js", "js/micturn.js"]) assert.ok(src("mobile/scripts/build-www.mjs").includes(`"${f}"`), f);
+});
+
+test("Escape or back ends the listening first, unless a popup lies over the box that listens; and it is spent on that", async () => {
+  const { stopTyping, takeMic: take, voiceTyping: typing } = await import("../../web/js/micturn.js");
+  const mic = {}, within = { contains: (x) => x === mic }, over = { contains: () => false }, log = [];
+  assert.equal(stopTyping(), false, "nobody listens: the press is for something else");
+  const free = take(() => log.push("stopped"), mic);
+  assert.equal(stopTyping(over), false, "a popup over it closes first");
+  assert.equal(typing(), true);
+  assert.equal(stopTyping(within), true, "the popup it is in (Add words) waits its turn");
+  assert.equal(stopTyping(), false, "the next press is for what is under it");
+  assert.deepEqual(log, ["stopped"]);
+  free();
+  const pad = src("web/js/gamepad.js"), top = pad.slice(pad.indexOf("export function closeTopBox"), pad.indexOf("function back()"));
+  assert.ok(top.indexOf("stopTyping(box)") > 0 && top.indexOf("stopTyping(box)") < top.indexOf("closeBox(box)"));
 });

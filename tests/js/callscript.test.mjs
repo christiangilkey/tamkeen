@@ -298,7 +298,7 @@ test("the AI never mentions my mistakes with the new screen; the interview and a
 });
 
 test("a prototype, in every version, and nothing of the script is kept or logged", () => {
-  assert.equal(PROTOTYPES.call_script.released, false);
+  assert.equal(PROTOTYPES.call_script.released, true);
   const ui = read("web/js/components/callscript.js"), logic = read("web/js/callscript.js"), sheet = read("web/js/components/voicecall.js");
   for (const src of [ui, logic]) assert.ok(!/localStorage|sessionStorage|indexedDB|console\.|api\(|call_key/.test(src));
   assert.ok(!/console\./.test(sheet));

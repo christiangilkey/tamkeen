@@ -101,6 +101,16 @@
 .px-game .modal-back:not(.mw-back, .farm-q-back) button.vq-mic:not(.link), .px-game .fix-ico { border-radius: 0; clip-path: var(--px-step); }
 .px-game .vq-mic[data-state="rec"] .vq-level { inset: 6px; border-radius: 0; border-color: currentColor; }
 
+/* ---------- the microphone in a card's notes (app.css .nm-): a stepped button; listening, its edge and the line's dot flash ---------- */
+.px-game .nm-ico, .px-game .nm-mic[data-state="rec"] .nm-ico { border-radius: 0; clip-path: var(--px-step); }
+.px-game .rv-docked .rv-card .nm-mic { clip-path: none; } /* (its press area, bigger than what is seen) */
+.px-game .nm-mic[data-state="rec"] .nm-ico::after { inset: 2px; border-radius: 0; border-color: currentColor; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
+.px-game .nm-line[data-state="rec"] .nm-dot { border-radius: 0; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
+
+/* ---------- the arena's own buttons: Step away, the jump, the relic's, a chest's ---------- */
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away) { border-radius: 0; clip-path: var(--px-step); }
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away):focus-visible { outline-offset: -4px; }
+
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }
 .px-game .rv-docked .rv-settings :is(.rv-check, .rv-note, .rv-keys) { font-size: var(--fs-14); }
@@ -129,4 +139,7 @@
 @media (max-width: 640px) {
   .px-game .modal-back:not(.mw-back, .farm-q-back) :is(.modal-box, .modal-box.wide) { border-radius: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .px-game :is(.confirm-buttons, .tour-buttons, .rv-ask-actions) button { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .px-game :is(.confirm-buttons, .tour-buttons, .rv-ask-actions) button { transition: none; }
+  .px-game .nm-mic[data-state="rec"] .nm-ico::after, .px-game .nm-line[data-state="rec"] .nm-dot { animation: none; }
+}
