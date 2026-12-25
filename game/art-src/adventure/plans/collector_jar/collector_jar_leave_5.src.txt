@@ -1,0 +1,32 @@
+# Collector's jar, leave 5 (32x32; base on row 30)
+SIZE 32 32
+PART lid 1 27
+..RROOR.....
+.ROfORRRMMm.
+RRRRMMMMMmmm
+END
+PART base 8 26
+h.....G.......g
+hGwvvvPvvvvAAAgg
+.HhhhGGGGGggggg.
+..hGGGGggggggg..
+END
+PART shard 25 27
+.Hh
+hG.
+END
+PART shard 29 28
+G
+END
+PART letter 23 16
+.::
+:..
+.::
+..:
+END
+PART letter 12 22
+:.:
+:.:
+.:.
+:..
+END

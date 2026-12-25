@@ -1,0 +1,56 @@
+# Collector's jar, hurt 1 (32x32; base on row 30)
+SIZE 32 32
+PART wax 11 1
+....ROR.....
+..RROOOR....
+.ROfORRRRM..
+ROORRRRRMMM.
+RRRRRMMMMMmm
+.MRMMMMmmmm.
+END
+PART cord 12 7
+YYyYYyYYyy
+END
+PART neck 12 8
+HHhWWwvvGg
+HhWWWwwvGg
+END
+PART shoulder 9 10
+..HHWWeWWwwvGg..
+.HHWWWWWWwwvvGg.
+HHWWWWWWWwwwvvGg
+END
+PART body 9 13
+HhwwwwwwWWwvvvGg
+HhwwwwwwwWWwvvGg
+HhwwwwwWWWWwvvvg
+HhwwwWWWwwvwvvvg
+HhwwWWwwwvvWvvAg
+HhwWWwwvvvWWvvAg
+HhwWWWwvvvvvvvAg
+HhwwWWWWwvvWvvAg
+HhwvwwWWWWwvvvAg
+HhQQQQQQQPwwvAAg
+HhQkkQkkkPpvvAAg
+HhQQQQQQQPpvvAAg
+HhQkkkQkQPpvAAAg
+HhwQQQPQQPpvAAAg
+hGwvvvPvvvvAAAgg
+.HhhhGGGGGggggg.
+..hGGGGggggggg..
+END
+PART drip 21 7
+Mm.
+Rm.
+.M.
+.Mm
+..R
+..M
+END
+PART crack 18 13
+X.
+.X
+.X
+X.
+X.
+END

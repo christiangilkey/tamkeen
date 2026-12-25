@@ -1,6 +1,6 @@
 # Shelf golem, hurt 1 (64x64, faces left; feet on row 62)
 SIZE 64 64
-PART far_upper_arm 39 4
+PART far_upper_arm 42 4
 33C11
 .33C11
 ..33C11
@@ -14,31 +14,31 @@ PART far_upper_arm 39 4
 ..........33C11
 ...........33C11
 END
-PART far_forearm 52 11
+PART far_forearm 54 11
 33C11
 33C11
 33C11
 33C11
 33C11
-.33C11
-.33C11
-.33C11
-.33C11
-.33C11
-..33C11
-..33C11
-..33C11
-..33C11
-..33C11
-..33C11
-...33C11
-...33C11
-...33C11
-...33C11
-...33C11
-...33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
 END
-PART far_hand 54 33
+PART far_hand 53 33
 333CCC11
 3C.CC.11
 3C.CC.11
@@ -96,14 +96,15 @@ PART bottom 25 26
 4444444444444444444C11
 4333333333333333333C11
 END
-PART break 25 20
+PART break 28 20
 ................AAAA
 ............AA3AAAAA
 ........AAAA4AAAA3AA
 ....AA3AAAAAAAA4AAAA
 AAAAAAAA4AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAA
 END
-PART top_tilted 19 3
+PART top_tilted 22 3
 ..................4C11
 ..............44443C11
 ..........44443333A3C11
@@ -127,7 +128,7 @@ PART top_tilted 19 3
 ....443333
 ....43
 END
-PART broken_upright 37 1
+PART broken_upright 40 1
 4
 43
 END
@@ -160,48 +161,24 @@ HG
 hGGGGGg
 .GGggg
 END
-PART near_upper_arm 5 11
-..............5443C
-.............5443C
-............5443C
-...........5443C
-..........5443C
-.........5443C
-........5443C
-.......5443C
-......5443C
-.....5443C
-....5443C
-...5443C
-..5443C
-.5443C
+PART near_upper_arm 13 4
 5443C
+.5443C
+..5443C
+...5443C
+....5443C
+.....5443C
+......5443C
+.......5443C
 END
-PART near_forearm 4 21
-5543C
-4443C
-4443C
-.4H43C
-.4443C
-.4443C
-..4443C
-..4443C
-..4443C
-...4443C
-...4443C
-...4443C
-....4443C
-....4443C
-....4443C
-.....4443C
-.....4443C
-.....4443C
-......4443C
-......4443C
-......4443C
-.......4443C
+PART near_forearm 2 3
+555444444444
+444444444444
+444444444444
+333333333333
+CCCCCCCCCCCC
 END
-PART near_hand 10 43
+PART near_hand 2 8
 4443333C
 44.33.3C
 44.33.3C
@@ -210,12 +187,17 @@ PART near_hand 10 43
 ...33
 ....3
 END
-PART book_red 17 27
-.RM
-RMm
-Mm.
+PART book_red 8 22
+..RRM.
+.RRMMm
+RRMMm.
+QQMm..
+.Q....
 END
-PART book_blue 20 33
-cb.
-.bN
+PART book_blue 16 31
+cbbN
+cbbN
+YYYy
+cbbN
+QQQP
 END

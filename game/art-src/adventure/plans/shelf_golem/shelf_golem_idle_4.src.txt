@@ -1,6 +1,6 @@
 # Shelf golem, idle 4 (64x64, faces left; feet on row 62)
 SIZE 64 64
-PART far_upper_arm 37 5
+PART far_upper_arm 36 5
 33C11
 .33C11
 ..33C11
@@ -14,7 +14,7 @@ PART far_upper_arm 37 5
 ..........33C11
 ...........33C11
 END
-PART far_forearm 50 12
+PART far_forearm 49 12
 33C11
 33C11
 33C11
@@ -38,7 +38,7 @@ PART far_forearm 50 12
 ...33C11
 ...33C11
 END
-PART far_hand 52 34
+PART far_hand 51 34
 333CCC11
 3C.CC.11
 3C.CC.11
@@ -96,14 +96,14 @@ PART bottom 25 26
 4444444444444444444C11
 4333333333333333333C11
 END
-PART break 23 21
+PART break 22 21
 ................AAAA
 ............AA3AAAAA
 ........AAAA4AAAA3AA
 ....AA3AAAAAAAA4AAAA
 AAAAAAAA4AAAAAAAAAAA
 END
-PART top_tilted 17 4
+PART top_tilted 16 4
 ..................4C11
 ..............44443C11
 ..........44443333A3C11
@@ -127,7 +127,7 @@ PART top_tilted 17 4
 ....443333
 ....43
 END
-PART broken_upright 35 2
+PART broken_upright 34 2
 4
 43
 END
@@ -160,7 +160,7 @@ HG
 hGGGGGg
 .GGggg
 END
-PART near_upper_arm 3 12
+PART near_upper_arm 2 12
 ..............5443C
 .............5443C
 ............5443C
@@ -177,31 +177,31 @@ PART near_upper_arm 3 12
 .5443C
 5443C
 END
-PART near_forearm 2 23
+PART near_forearm 1 22
 5543C
 4443C
 4443C
-.4H43C
+4H43C
+4443C
 .4443C
 .4443C
+.4443C
+.4443C
+.4443C
+..4443C
+..4443C
 ..4443C
 ..4443C
 ..4443C
 ...4443C
 ...4443C
 ...4443C
+...4443C
+...4443C
 ....4443C
 ....4443C
-....4443C
-.....4443C
-.....4443C
-.....4443C
-......4443C
-......4443C
-......4443C
-.......4443C
 END
-PART near_hand 8 45
+PART near_hand 4 44
 4443333C
 44.33.3C
 44.33.3C

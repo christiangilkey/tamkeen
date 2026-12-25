@@ -1,0 +1,65 @@
+# Index mites, attack 2 (32x32; the front mite's feet on row 30)
+SIZE 32 32
+PART label_far_legs 8 2
+....o|
+END
+PART label_far_legs 8 3
+.......o|
+END
+PART label_body 8 3
+..NN
+.NXeQQ.......Q
+nNNNQkQQQQ..QP
+.NNNQQkQkQ.QPp
+nNXePQkQQkQPPp
+..NNpPPPQPQPp
+......pPpPPp
+..........p
+END
+PART label_legs 8 10
+....o|
+....o..o|
+.......o..o|
+..........o
+END
+PART card_far_legs 3 18
+....o|.o|.o|
+END
+PART card_body 3 20
+....QQQQQPP
+....QRRRRRPp
+.NeWQQQkQQPPp
+nNNNQkkkQkQPp
+..NNQQkQQkQPp
+nNNNQQQkkQPpp
+.NeWPQPQPPpp
+....PPpPppp
+END
+PART card_legs 3 29
+....|o.|o.|o
+.....o..o..o
+END
+PART corner_far_legs 15 17
+......o|
+END
+PART corner_body 15 18
+........QQ
+....QQQQPPp
+...QQkQQPpK
+.NXeQQQkQPPK
+nNNNQkQQQQPp
+..NNQQQkkQQPp
+nNNNQQQQQQkPP
+.NXePPPPPPPPp
+END
+PART corner_legs 15 27
+....o|.|o.o|
+....o...o.o
+END
+PART corner_snap 14 21
+!
+.
+.
+.
+!
+END

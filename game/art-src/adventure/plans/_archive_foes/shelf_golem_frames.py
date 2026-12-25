@@ -114,8 +114,8 @@ def flat_board(n, near=True):
     return ["3" * n, "3" * n, "C" * n, "1" * n, "1" * n]
 
 
-def ladder(offs, rungs, near=True):
-    rl, rr, rung = ("43", "3C", "5444433C") if near else ("3C", "C1", "33CCCCC1")
+def ladder(offs, rungs, near=True, dark=False):
+    rl, rr, rung = ("43", "3C", "5444433C") if near else ("C1", "11", "CC111111") if dark else ("3C", "C1", "33CCCCC1")
     m = min(offs)
     return m, ["." * (o - m) + (rung if i in rungs else rl + "...." + rr) for i, o in enumerate(offs)]
 
@@ -129,34 +129,73 @@ LEGS = {
     "lift": ([0, -1, -2, -3, -4, -5, -6, -7], {0, 5}, [-7, -6, -5, -4, -3, -2, -1, 0], {2, 7}),
     "fold": ([0, -1, -2, -3, -4], {0}, [-4, -4, -3, -3, -2, -2, -2, -2, -2], {0, 5}),
     "flat": ([0, -1, -2], {0}, [-2, -2, -1, -1, -1], {2}),
+    "crouch": ([0, -1, -2, -3, -4, -5], {0, 4}, [-6, -6, -5, -5, -4, -4, -3, -3], {2, 7}),
+    "crouch_far": ([0, -1, -1, -2, -2, -3], {0, 4}, [-4, -3, -3, -2, -2, -1, -1, 0], {2, 7}),
 }
 
 
-def leg(parts, tag, hip_x, hip_y, pose, near):
+def leg(parts, tag, hip_x, hip_y, pose, near, dark=False):
     up, ur, lo, lr = LEGS[pose]
-    x, rows = ladder([hip_x + o for o in up], ur, near)
+    x, rows = ladder([hip_x + o for o in up], ur, near, dark)
     foot_x, foot_y = hip_x + lo[-1], hip_y + len(up) + len(lo) - 1
-    x2, rows2 = ladder([hip_x + o for o in lo], lr, near)
+    x2, rows2 = ladder([hip_x + o for o in lo], lr, near, dark)
     parts.append((tag + "_leg_upper", x, hip_y, rows))
     parts.append((tag + "_leg_lower", x2, hip_y + len(up), rows2))
     parts.append((tag + "_hook", foot_x - 3, foot_y - 4, NEAR_HOOK if near else FAR_HOOK))
 
 
-def arms_hang(back, front, tx, ty, drop=0):
-    """Both arms as they hang when it stands: two boards crossing at the elbow. tx, ty: the tilted top's corner."""
+NEAR_FOREARM = {   # the near forearm's left edge, row by row, counted from the top half's corner
+    "hang": [-15, -15, -15, -14, -14, -14, -13, -13, -13, -12, -12, -12, -11, -11, -11, -10, -10, -10, -9, -9, -9, -8],
+    "in": [-15, -15, -14, -14, -13, -13, -12, -12, -11, -11, -10, -10, -9, -9, -8, -8, -7, -7, -6, -6, -5, -5],
+    "out": [-15, -15, -15, -15, -15, -14, -14, -14, -14, -14, -13, -13, -13, -13, -13, -12, -12, -12, -12, -12, -11, -11],
+}
+
+
+def arms_hang(back, front, tx, ty, drop=0, swing="hang", tuck=False):
+    """Both arms as they hang when it stands: two boards crossing at the elbow. tx, ty: the tilted top's corner.
+    swing: the near forearm hanging, swung in or swung out; tuck: the far forearm straight down, close in."""
     x, rows = board(list(range(20, 32)), FAR_ARM)
     back.append(("far_upper_arm", tx + x, ty + 1, rows))
-    x, rows = board([33] * 5 + [34] * 5 + [35] * 6 + [36] * 6, FAR_ARM)
+    x, rows = board([32] * 22 if tuck else [33] * 5 + [34] * 5 + [35] * 6 + [36] * 6, FAR_ARM)
     back.append(("far_forearm", tx + x, ty + 8, rows))
-    back.append(("far_hand", tx + 35, ty + 30, FAR_HAND))
+    back.append(("far_hand", tx + (31 if tuck else 35), ty + 30, FAR_HAND))
     x, rows = board(list(range(0, -15, -1)), NEAR_ARM)
     front.append(("near_upper_arm", tx + x, ty + 8, rows))
-    nf = [-15, -15, -15, -14, -14, -14, -13, -13, -13, -12, -12, -12, -11, -11, -11, -10, -10, -10, -9, -9, -9, -8]
+    nf = NEAR_FOREARM[swing]
     x, rows = board(nf, NEAR_FORE)
     rows[0] = "5543C"
-    rows[3] = ".4H43C"
+    rows[3] = "." * (nf[3] - nf[0]) + "4H43C"
     front.append(("near_forearm", tx + x, ty + 18 + drop, rows))
-    front.append(("near_hand", tx - 9, ty + 40 + drop, NEAR_HAND))
+    front.append(("near_hand", tx + nf[-1] - 1, ty + 40 + drop, NEAR_HAND))
+
+
+def arms_trail(back, front, tx, ty):
+    """Arms swept back as the top half slams forward: the near arm straight down, its forearm trailing behind."""
+    x, rows = board(list(range(20, 32)), FAR_ARM)
+    back.append(("far_upper_arm", tx + x, ty + 1, rows))
+    x, rows = board([32] * 22, FAR_ARM)
+    back.append(("far_forearm", tx + x, ty + 8, rows))
+    back.append(("far_hand", tx + 31, ty + 30, FAR_HAND))
+    x, rows = board([1] * 12, NEAR_ARM)
+    front.append(("near_upper_arm", tx + x, ty + 8, rows))
+    x, rows = board([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8], NEAR_FORE)
+    rows[0] = "5543C"
+    rows[2] = ".4H43C"
+    front.append(("near_forearm", tx + x, ty + 17, rows))
+    front.append(("near_hand", tx + 7, ty + 33, NEAR_HAND))
+
+
+def arms_flung(back, front, tx, ty):
+    """Hit: the near arm flung up and out, the far arm pulled in."""
+    x, rows = board(list(range(20, 32)), FAR_ARM)
+    back.append(("far_upper_arm", tx + x, ty + 1, rows))
+    x, rows = board([32] * 22, FAR_ARM)
+    back.append(("far_forearm", tx + x, ty + 8, rows))
+    back.append(("far_hand", tx + 31, ty + 30, FAR_HAND))
+    x, rows = board(list(range(-9, -1)), NEAR_ARM)
+    front.append(("near_upper_arm", tx + x, ty + 1, rows))
+    front.append(("near_forearm", tx - 20, ty, flat_board(12)))
+    front.append(("near_hand", tx - 20, ty + 5, NEAR_HAND))
 
 
 def arms_spread(back, front, ux, uy, shake=0):
@@ -181,14 +220,21 @@ def arms_folded(back, front, ux, uy, n):
 
 
 def golem(tx=18, ty=4, dy=0, eyes="open", lean_book=False, stack=STACK, jars=JARS, near="stand", far="stand_far",
-          drop=0, extra=(), under=()):
-    """A frame with the tilted top half. tx, ty: where the top half sits (18, 4 standing); dy: the whole case lower."""
+          drop=0, swing="hang", tuck=False, arms="hang", gap=0, dark_far=False, extra=(), under=(), over=()):
+    """A frame with the tilted top half. tx, ty: where the top half sits (18, 4 standing); dy: the whole case lower;
+    gap: rows of dark added under the break when the top half is thrown up off the bottom half."""
     back, front = [], []
-    arms_hang(back, front, tx, ty + dy, drop)
+    if arms == "hang":
+        arms_hang(back, front, tx, ty + dy, drop, swing, tuck)
+    elif arms == "trail":
+        arms_trail(back, front, tx, ty + dy)
+    elif arms == "flung":
+        arms_flung(back, front, tx, ty + dy)
     parts = list(under) + back
-    leg(parts, "far", 38, 44 + dy, far, False)
+    leg(parts, "far", 38, 44 + dy, far, False, dark_far)
     parts.append(("bottom", 25, 26 + dy, bottom(jars, stack)))
-    parts.append(("break", tx + 6, ty + 17 + dy, BREAK))
+    parts += list(over)
+    parts.append(("break", tx + 6, ty + 17 + dy, BREAK + ["AAAAAAAAAAAAAAAAAAAA"] * gap))
     parts.append(("top_tilted", tx, ty + dy, tilt(eyes, lean_book)))
     parts.append(("broken_upright", tx + 18, ty - 2 + dy, UPRIGHT))
     leg(parts, "near", 26, 44 + dy, near, True)
@@ -203,6 +249,11 @@ def golem_up(ux, uy, by=26, hood=HOOD, jars=JARS, stack=STACK, near="stand", far
         arms_spread(back, front, ux, uy, shake)
     elif arms == "folded":
         arms_folded(back, front, ux, uy, n)
+    elif arms == "shelves":                                              # the arm boards sliding into the case as shelves
+        front.append(("near_arm_shelf", ux - n, uy + 8, flat_board(14)))
+        front.append(("near_forearm_shelf", ux - n + 2, by + 8, flat_board(13)))
+        front.append(("far_arm_shelf", ux + 22 - 12 + n, uy + 8, flat_board(12, False)))
+        front.append(("far_forearm_shelf", ux + 22 - 13 + n, by + 8, flat_board(12, False)))
     parts = list(under) + back
     if legs:
         leg(parts, "far", 38, by + 18, far, False)
@@ -218,29 +269,35 @@ INK_BEADS = [("ink_bead_a", 29, 4, ["nN", "Nb"]), ("ink_bead_b", 22, 7, [".nN", 
 INK_POOL = ["....nNNn............", ".nNNNbbNNNnnNNNNNn..", ".N..b....N......b...", ".n..N....n......N...", "....n....b..........", ".........N.........."]
 INK_FLOOD = ["...nNNNNn.....nNn...", "nNNNNbbNNNNNNNNbNNNn", "nNbNNNNNNNbNNNNNNNNn", ".N..b..N..N...b..N..", ".N..N..n..b...N..n..", ".n..N.....N...N.....",
              "....b.....n...n.....", "....N.....b.........", "....n..............."]
-INK_BLOB = [".nNNn.", "nNbbNn", "nNbNNn", ".nNNn."]
-INK_BALL = ["nN", "Nb"]
-INK_DRIP = ["N", "n", ".", "b"]
-BOOK_RED = [".RM", "RMm", "Mm."]
-BOOK_BLUE = ["cb.", ".bN"]
-BOOK_TAN = ["QP", "Pp"]
+# the ink as it leaves the top shelf in the attack: joined to the shelf's front, never loose
+INK_SLOSH = ["....nNNn", "..nNNbbNn", ".nNbNNNNn", "nNNNNNn", ".nNNn"]
+INK_WAVE = ["......nNNNn", "...nNNNbbNNn", ".nNNbbNNNNNn", "nNbNNNNNNNn", "nNNNNNNNn", ".nNNNNn", "..nNn"]
+INK_DREGS = ["nN", "N", "b", "n"]
+LOOSE_SHELF = ["4", "54", ".44", ".43", "..43", "..43", "...4C", "...3C"]
+BOOK_RED = ["..RRM.", ".RRMMm", "RRMMm.", "QQMm..", ".Q...."]
+BOOK_BLUE = ["cbbN", "cbbN", "YYYy", "cbbN", "QQQP"]
+BOOK_TEAL = [".Q....", "QTTt..", ".TTTt.", "..TTtt", "...Tt."]
 WISP = [".:", ";.", ".:"]
 LADDER_LEANT = ladder([41 + i // 2 for i in range(28)], {2, 8, 14, 20, 26}, False)
+LX, LY = 41, 34                                                          # where the leant ladder stands
+LADDER_UP = ladder([0] * 12, {0, 5, 10})                                 # a ladder half standing straight, unhooked
+LADDER_UP_FAR = ladder([0] * 12, {0, 5, 10}, False)
 
 FRAMES = {
-    # it creaks: the top half lags a pixel behind and lurches back, a book tips, the stack slides
+    # it creaks: the top half lags 2 px behind, comes back, lurches 2 px forward; the near arm swings; a book tips
     "idle": [
         golem(),
-        golem(tx=19, lean_book=True, drop=1),
+        golem(tx=20, tuck=True, lean_book=True, swing="in"),
         golem(stack=STACK_SLID, lean_book=True),
-        golem(tx=17, stack=STACK_SLID, drop=1),
+        golem(tx=16, stack=STACK_SLID, swing="out"),
     ],
     # a lurching stride: one ladder leg reaches, the case drops onto it, the other folds at the knee and swings through
     "move": [
-        golem(dy=1, tx=19, near="fore", far="back", drop=1),
-        golem(near="stand", far="lift", lean_book=True),
-        golem(dy=1, tx=19, near="back", far="fore", stack=STACK_SLID, lean_book=True, drop=1),
-        golem(near="lift", far="stand_far", stack=STACK_SLID),
+        golem(dy=1, tx=20, tuck=True, near="fore", far="back", swing="in", dark_far=True),
+        golem(near="stand", far="lift", lean_book=True, dark_far=True),
+        golem(dy=1, tx=20, tuck=True, near="back", far="fore", stack=STACK_SLID, lean_book=True, swing="out", dark_far=True,
+              extra=[("join", 28, 56, ["3"]), ("join", 36, 60, ["g"])]),
+        golem(near="lift", far="stand_far", stack=STACK_SLID, dark_far=True),
     ],
     # 3 s of warning: it rocks back, then stands its top half up straight with arms thrown wide, jars flaring,
     # ink welling up over the top and running down the shelves
@@ -249,28 +306,40 @@ FRAMES = {
         golem_up(27, 8, jars=JARS_LIT, hood=HOOD_LIT, extra=[("ink_pool", 28, 6, INK_POOL)]),
         golem_up(28, 8, jars=JARS_LIT, hood=HOOD_LIT, shake=1, extra=[("ink_flood", 29, 6, INK_FLOOD)]),
     ],
-    # it throws itself forward and the ink flies off its top (the line of ink balls is the game's)
+    # the release: the top half slams forward and down, arms swept back; at the lowest point the ink leaves the shelf
+    # (the flying ink is the game's); it rebounds with a shelf hanging loose; it stands
     "attack": [
-        golem(tx=17, eyes="lit", extra=[("ink_blob", 12, 1, INK_BLOB), ("ink_drip", 24, 9, INK_DRIP)]),
-        golem(tx=16, dy=1, eyes="lit", near="fore", far="back", drop=1,
-              extra=[("ink_ball_a", 7, 3, INK_BALL), ("ink_ball_b", 1, 7, INK_BALL), ("ink_ball_c", 11, 8, INK_BALL)]),
-        golem(tx=17, extra=[("ink_ball_d", 2, 12, INK_BALL)], lean_book=True),
+        golem(tx=12, ty=6, dy=4, eyes="lit", arms="trail", near="crouch", far="crouch_far", jars=JARS_LIT, gap=0,
+              extra=[("ink_slosh", 8, 13, INK_SLOSH), ("join", 24, 37, ["3"])]),
+        golem(tx=9, ty=9, dy=4, eyes="lit", arms="trail", near="crouch", far="crouch_far", stack=STACK_SLID,
+              extra=[("ink_wave", 1, 19, INK_WAVE)]),
+        golem(tx=20, ty=3, tuck=True, lean_book=True, stack=STACK_SLID, swing="in",
+              over=[("loose_shelf", 21, 33, LOOSE_SHELF)], extra=[("ink_dregs", 24, 10, INK_DREGS)]),
         golem(),
     ],
-    # knocked back, eyes shut, books fall out
+    # hit: the whole top half is thrown back and up, the near arm flung up, eyes shut, two books in the air
     "hurt": [
-        golem(tx=19, ty=3, eyes="shut", lean_book=True, stack=STACK_SLID,
-              extra=[("book_red", 17, 27, BOOK_RED), ("book_blue", 20, 33, BOOK_BLUE)]),
-        golem(tx=19, eyes="shut", lean_book=True, stack=STACK_SLID,
-              extra=[("book_red", 18, 35, BOOK_RED), ("book_blue", 21, 42, BOOK_BLUE), ("book_tan", 18, 29, BOOK_TAN)]),
+        golem(tx=22, ty=3, gap=1, eyes="shut", arms="flung", lean_book=True, stack=STACK_SLID,
+              extra=[("book_red", 8, 22, BOOK_RED), ("book_blue", 16, 31, BOOK_BLUE)]),
+        golem(tx=21, ty=4, eyes="shut", arms="flung", lean_book=True, stack=STACK_SLID,
+              extra=[("book_red", 6, 31, BOOK_TEAL), ("book_blue", 15, 41, BOOK_BLUE)]),
     ],
-    # beaten: the violet leaves its eyes, it straightens, folds its ladder and its arms, and sits back down as a shelf
+    # beaten: the violet leaves its eyes; it stands straight, its ladder legs unhook and its arm boards slide into
+    # the case as shelves; it sits down; the ladder is leant against an ordinary bookcase
     "leave": [
         golem(eyes="dim", extra=[("wisp", 28, 0, WISP)]),
-        golem_up(25, 12, by=30, hood=HOOD_EMPTY, near="fold", far="fold", arms="folded", n=24),
-        golem_up(25, 18, by=36, hood=HOOD_EMPTY, near="flat", far="flat", arms="folded", n=30),
-        golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="none", legs=False, under=[("ladder", LADDER_LEANT[0], 34, LADDER_LEANT[1])]),
-        golem_up(25, 26, by=44, hood=HOOD_EMPTY, arms="none", legs=False, under=[("ladder", LADDER_LEANT[0], 34, LADDER_LEANT[1])]),
+        golem_up(25, 14, by=32, hood=HOOD_EMPTY, arms="shelves", n=9, legs=False,
+                 under=[("far_ladder", 37, 50, LADDER_UP_FAR[1]), ("far_hook", 34, 57, FAR_HOOK)],
+                 extra=[("near_ladder", 26, 50, LADDER_UP[1]), ("near_hook", 23, 57, NEAR_HOOK)]),
+        golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="shelves", n=3, legs=False,
+                 under=[("ladder", LX, LY + 14, LADDER_LEANT[1][14:]), ("ladder_hook", LX + 10, 57, FAR_HOOK)],
+                 extra=[("join", 48, 50, ["1"])]),
+        golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="none", legs=False,
+                 under=[("ladder", LX, LY, LADDER_LEANT[1]), ("ladder_hook", LX + 10, 57, FAR_HOOK)],
+                 extra=[("join", 48, 50, ["1"]), ("join", 49, 40, ["1"])]),
+        golem_up(25, 26, by=44, hood=HOOD_EMPTY, arms="none", legs=False,
+                 under=[("ladder", LX, LY, LADDER_LEANT[1]), ("ladder_hook", LX + 10, 57, FAR_HOOK)],
+                 extra=[("join", 48, 50, ["1"]), ("join", 48, 38, ["1"])]),
     ],
 }
 

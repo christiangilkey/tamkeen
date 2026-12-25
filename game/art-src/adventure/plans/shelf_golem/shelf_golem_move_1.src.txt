@@ -1,6 +1,6 @@
 # Shelf golem, move 1 (64x64, faces left; feet on row 62)
 SIZE 64 64
-PART far_upper_arm 39 6
+PART far_upper_arm 40 6
 33C11
 .33C11
 ..33C11
@@ -20,25 +20,25 @@ PART far_forearm 52 13
 33C11
 33C11
 33C11
-.33C11
-.33C11
-.33C11
-.33C11
-.33C11
-..33C11
-..33C11
-..33C11
-..33C11
-..33C11
-..33C11
-...33C11
-...33C11
-...33C11
-...33C11
-...33C11
-...33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
+33C11
 END
-PART far_hand 54 35
+PART far_hand 51 35
 333CCC11
 3C.CC.11
 3C.CC.11
@@ -48,25 +48,25 @@ PART far_hand 54 35
 ....C
 END
 PART far_leg_upper 35 45
-...33CCCCC1
-...3C....C1
-..3C....C1
-..3C....C1
-.3C....C1
-.33CCCCC1
-3C....C1
-3C....C1
+...CC111111
+...C1....11
+..C1....11
+..C1....11
+.C1....11
+.CC111111
+C1....11
+C1....11
 END
 PART far_leg_lower 35 53
-3C....C1
-.3C....C1
-.33CCCCC1
-..3C....C1
-..3C....C1
-...3C....C1
-...33CCCCC1
-....3C....C1
-....3C....C1
+C1....11
+.C1....11
+.CC111111
+..C1....11
+..C1....11
+...C1....11
+...CC111111
+....C1....11
+....C1....11
 END
 PART far_hook 36 57
 .h
@@ -95,14 +95,14 @@ PART bottom 25 27
 4444444444444444444C11
 4333333333333333333C11
 END
-PART break 25 22
+PART break 26 22
 ................AAAA
 ............AA3AAAAA
 ........AAAA4AAAA3AA
 ....AA3AAAAAAAA4AAAA
 AAAAAAAA4AAAAAAAAAAA
 END
-PART top_tilted 19 5
+PART top_tilted 20 5
 ..................4C11
 ..............44443C11
 ..........44443333A3C11
@@ -126,7 +126,7 @@ PART top_tilted 19 5
 ....443333
 ....43
 END
-PART broken_upright 37 3
+PART broken_upright 38 3
 4
 43
 END
@@ -158,7 +158,7 @@ HG
 hGGGGGg
 .GGggg
 END
-PART near_upper_arm 5 13
+PART near_upper_arm 6 13
 ..............5443C
 .............5443C
 ............5443C
@@ -175,31 +175,31 @@ PART near_upper_arm 5 13
 .5443C
 5443C
 END
-PART near_forearm 4 24
+PART near_forearm 5 23
 5543C
 4443C
-4443C
+.4443C
 .4H43C
-.4443C
-.4443C
-..4443C
 ..4443C
 ..4443C
 ...4443C
 ...4443C
-...4443C
-....4443C
 ....4443C
 ....4443C
 .....4443C
 .....4443C
-.....4443C
-......4443C
 ......4443C
 ......4443C
 .......4443C
+.......4443C
+........4443C
+........4443C
+.........4443C
+.........4443C
+..........4443C
+..........4443C
 END
-PART near_hand 10 46
+PART near_hand 14 45
 4443333C
 44.33.3C
 44.33.3C
