@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as HG from "../../web/js/game/advheight.js";
+import * as HZ from "../../web/js/game/advhazards.js";
 import { joined, walksFrom } from "../../web/js/game/advreach.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -53,15 +54,20 @@ test("whatever a guardian puts down, one can walk to it, on its own level and fl
 test("the Tide leviathan's water never climbs a hill, at the bay or in High pass, and washes a sandbar away as before", () => {
   for (const [id, seeds] of Object.entries({ shore: [2, 19], pass: [5, 11] })) for (const seed of seeds) {
     const a = area(id, seed), f = guardian(a), top = HG.levelAt(a.high, f.home.x, f.home.y);
-    let wet = 0;
+    let wet = 0, drawn = 0, shown = 0;
     for (let t = 0; t < 14; t += 1 / 30) {
       for (const c of a.inst.mine) c.hp = c.max;
       if (t > 6 && t < 6.05) f.hp = f.max * 0.45;
       AB.step(a, 1 / 30);
-      const s = f.adv || {};
+      const s = f.adv || {}, hv = AB.view(a).adv.hazard;
+      if (s.set && s.set.size && !s.next) { drawn++; assert.ok(hv && hv.tide, `${id}, seed ${seed}: its water is on the screen too`); shown += hv.tide.state === "flood" && hv.tide.low.size === s.set.size ? 1 : 0; }
       for (const i of [...(s.next || []), ...(s.set || []), ...(s.washed || []).flatMap((q) => [...q.tiles])]) { wet++; assert.ok(!(a.high.level[i] > top), `${id}, seed ${seed}: water on the hill at ${i}`); }
     }
-    assert.ok(wet > 0, `${id}, seed ${seed}: there is water`);
+    assert.ok(wet > 0 && drawn > 100 && shown > drawn * 0.98, `${shown} of ${drawn}: ${id}, seed ${seed}: there is water`);
+    if (id === "pass") { // (a tide lent for the fight: gone with it, and no other ever comes)
+      HZ.letTide(a.hazard);
+      for (let t = 0; t < 600; t += 0.5) { HZ.stepHazard(a.hazard, 0.5, []); assert.ok(!a.hazard.cues.length && a.hazard.parts.tide.state !== "flood"); }
+    }
   }
 });
 

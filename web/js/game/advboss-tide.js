@@ -87,6 +87,13 @@ function pour(ctx, s, warn) {
   s.next = set; s.nextAt = api.time + warn;
   if (api.hz.callTide) api.hz.callTide(a.hazard, set, warn);
 }
+/** A level with no tide of its own (High pass borrows this guardian): the tide comes for the fight alone, so that its water
+ * is drawn, foams first and slows whoever wades, as at the bay. It never comes again by itself. */
+function lendTide({ a, api }) {
+  if (a.hazard || !api.hz.newHazard) return;
+  a.hazard = api.hz.newHazard(a.area, a.map, a.rand, { parts: ["tide"], tune: { tide: { ebb: 1e9 } } });
+  if (a.hazard) Object.assign(a.hazard.parts.tide, { low: new Set(), state: "low", next: 1e9 });
+}
 const letGo = ({ a, api }) => { if (api.hz.letTide) api.hz.letTide(a.hazard); };
 /** The nearest water to (x, y), for it to slip back into. */
 function waterNear(ctx, s, x, y, far = 200) {
@@ -138,6 +145,7 @@ export const TIDE_TICK = {
     if (s.next && T >= s.nextAt) { s.set = s.next; s.next = null; }
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
     if (!s.mode) { // the foam runs up the sand; it comes in with the water
+      lendTide(ctx);
       const at = lay(ctx);
       s.mode = "comes"; s.at = T; s.mid = at; s.base = oval(a, f.home, at.cx, at.cy, TIDE.rx, TIDE.ry);
       pour(ctx, s, TIDE.comes);
