@@ -205,3 +205,13 @@ test("every version gets it: the shared box starts the watch, both pages have th
   }
   for (const f of ["js/gamelook.js", "js/pixelicons.js", "css/gamelook.css"]) assert.ok(read("mobile/scripts/build-www.mjs").includes(`"${f}"`), f);
 });
+
+test("the arena's own buttons have the stepped corners too", () => {
+  const rule = read("web/css/gamelook.css").match(/\n\.px-game \.live-wrap :is\(([^)]*)\) \{ border-radius: 0; clip-path: var\(--px-step\); \}/);
+  assert.ok(rule);
+  const adv = read("web/js/game/adventure-ui.js"), live = read("web/js/game/livebattle-ui.js");
+  for (const cls of ["adv-act", "adv-relic", "adv-jump", "adv-away", "card-cancel"]) { assert.ok(rule[1].split(", ").includes(`.${cls}`), cls); assert.ok(adv.includes(cls), cls); }
+  // (every button put in the arena is one of them)
+  for (const m of adv.matchAll(/h\(`<button type="button" class="(adv-[a-z]+)(?: [a-z-]+)?" hidden>/g)) assert.ok(rule[1].includes(`.${m[1]}`), m[1]);
+  assert.match(live, /class="card-cancel lbq-cancel"/, "a battle's question has the same Cancel");
+});

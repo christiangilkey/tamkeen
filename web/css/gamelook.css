@@ -101,6 +101,10 @@
 .px-game .modal-back:not(.mw-back, .farm-q-back) button.vq-mic:not(.link), .px-game .fix-ico { border-radius: 0; clip-path: var(--px-step); }
 .px-game .vq-mic[data-state="rec"] .vq-level { inset: 6px; border-radius: 0; border-color: currentColor; }
 
+/* ---------- the arena's own buttons: Step away, Cancel, Attack anyway, the jump (its square and its bar), the relic's, a chest's ---------- */
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel) { border-radius: 0; clip-path: var(--px-step); }
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel):focus-visible { outline-offset: -4px; }
+
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }
 .px-game .rv-docked .rv-settings :is(.rv-check, .rv-note, .rv-keys) { font-size: var(--fs-14); }
