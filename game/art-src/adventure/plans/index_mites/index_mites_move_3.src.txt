@@ -1,0 +1,52 @@
+# Index mites, move 3 (32x32; the front mite's feet on row 30)
+SIZE 32 32
+PART label_far_legs 8 3
+....o|.o|
+END
+PART label_body 8 4
+.............Q
+..NN........QP
+.NeWQQQQQQ.QPp
+nNNNQkkQkQQPPp
+.NNNQQkQQkQPp
+nNeWPQPPQPPp
+..NNpPpPpPp
+END
+PART label_legs 8 12
+....|o.|o.|o
+.....o..o..o
+END
+PART card_far_legs 1 18
+....o|.|o.o|
+END
+PART card_body 1 20
+....QQQQQPP
+....QRRRRRPp
+.NeWQQQkQQPPp
+nNNNQkkkQkQPp
+..NNQQkQQkQPp
+nNNNQQQkkQPpp
+.NeWPQPQPPpp
+....PPpPppp
+END
+PART card_legs 1 29
+....|o.o|.|o
+.....o.o...o
+END
+PART corner_far_legs 17 17
+......o|
+END
+PART corner_body 17 18
+........QQ
+....QQQQPPp
+...QQkQQPpK
+.NeWQQQkQPPK
+nNNNQkQQQQPp
+..NNQQQkkQQPp
+nNNNQQQQQQkPP
+.NeWPPPPPPPPp
+END
+PART corner_legs 17 27
+....o|.o|.o|
+....o..o..o
+END

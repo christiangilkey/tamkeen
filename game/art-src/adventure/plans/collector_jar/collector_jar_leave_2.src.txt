@@ -1,0 +1,71 @@
+# Collector's jar, leave 2 (32x32; base on row 30)
+SIZE 32 32
+PART lid 9 1
+....ROR.....
+..RROOOR....
+.ROfORRRRM..
+ROORRRRRMMM.
+RRRRRMMMMMmm
+.MRMMMMmmmm.
+YYyYYyYYyy
+END
+PART left 6 14
+HhWWWee
+HhWWeeX
+HXWeeXe
+HXeeXXe
+HXeXXee
+HXeeXe.
+HXeeX..
+HheeX..
+HhQQQQ.
+HhQkkQQ
+HhQQQQQ
+HhQkkkQ
+HhwQQQP
+hGwvvvP
+.HhhhGG
+..hGGGG
+END
+PART right 18 14
+eeWwvvGg
+eeWWwvGg
+XeeWwvvg
+XeeWwvGg
+.eXeWvvg
+..eeWvvg
+.eXWwvAg
+..eWwvAg
+.PwwvAAg
+PPpvvAAg
+QPpvvAAg
+kQPpvAAg
+QQPpvAAg
+vvvvAAgg
+GGGgggg.
+ggggggg.
+END
+PART flash 13 15
+..e..
+.eXe.
+eXXXe
+.eXe.
+..e..
+END
+PART spark 15 20
+.;.
+;;;
+.;.
+END
+PART letter 14 10
+.;;
+;..
+.;;
+..;
+END
+PART letter 15 23
+;.;
+;.;
+.;.
+;..
+END

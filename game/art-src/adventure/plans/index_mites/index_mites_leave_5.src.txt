@@ -1,0 +1,19 @@
+# Index mites, leave 5 (32x32; the front mite's feet on row 30)
+SIZE 32 32
+PART label_glyph 12 12
+QQ.QQP
+QQ.P.P
+END
+PART card_glyph 5 26
+Q...Q
+QQ.QP
+.QPP.
+..P..
+.PP..
+END
+PART corner_glyph 21 25
+QQ.QQ
+..Q..
+.QPP.
+Q...P
+END
