@@ -83,12 +83,13 @@ function slip(ctx, s, secs) {
   s.mode = "slip"; s.until = api.time + secs; f.act = null;
   f.nextAt = Math.max(f.nextAt, s.until + 0.9);
 }
-/** Somewhere open, `r` px or so from the player, with nothing between. */
-function placeBy(ctx, ang, r) {
+/** Somewhere open, `r` px or so from the player, with nothing between, and no more than `up` px above them (what she says
+ * is written across the top of the screen, and would lie over it). */
+function placeBy(ctx, ang, r, up) {
   const { me, api } = ctx;
   for (const k of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const q of [1, 0.8, 1.2]) {
     const x = me.x + Math.cos(ang + k) * r * q, y = me.y + Math.sin(ang + k) * r * q * 0.8;
-    if (api.canStand(x, y) && api.canStand(x + 10, y) && api.canStand(x - 10, y) && !api.blocked(me.x, me.y - HIT_UP, x, y - HIT_UP)) return { x, y };
+    if (y > me.y - up && api.canStand(x, y) && api.canStand(x + 10, y) && api.canStand(x - 10, y) && !api.blocked(me.x, me.y - HIT_UP, x, y - HIT_UP)) return { x, y };
   }
   return null;
 }
@@ -148,7 +149,7 @@ export const SILAT_TICK = {
       if (v.t < 1) return true;
       api.hide(false);
       const base = api.rand() * Math.PI * 2, spots = [];
-      for (let k = 0; k < 12 && !spots.length; k++) { const p = placeBy(ctx, base + k * 0.52, SILAT.apart), q = p && placeBy(ctx, base + k * 0.52 + Math.PI * (0.6 + 0.4 * api.rand()), SILAT.apart); if (p && q && away(p, q) > 58) spots.push(p, q); }
+      for (let k = 0; k < 36 && !spots.length; k++) { const up = k < 24 ? 14 : 99, p = placeBy(ctx, base + k * 0.52, SILAT.apart, up), q = p && placeBy(ctx, base + k * 0.52 + Math.PI * (0.6 + 0.4 * api.rand()), SILAT.apart, up); if (p && q && away(p, q) > 58) spots.push(p, q); }
       const b = spots.length ? api.spawn("silat_bush", spots[1])[0] : null;
       if (!b) { s.mode = "you"; f.nextAt = T + 1; return true; } // (no room for two: she comes back alone)
       if (api.rand() < 0.5) spots.reverse();

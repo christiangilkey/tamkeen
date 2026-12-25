@@ -114,10 +114,12 @@ test("after sending one back her own face slips out, longer when she missed", ()
 });
 
 test("half beaten there are two of you: she steps and leaves thorns, the bush keeps still; nobody waits long", () => {
+  let above = 0;
   for (let seed = 1; seed <= 8; seed++) {
     const { a, f, said } = silat(seed, "two", 0.5), b = a.foes.find((o) => o.kind === "silat_bush");
     assert.ok(b, `seed ${seed}`); assert.ok(said.some((e) => e.kind === "say" && /two of you/.test(e.text)));
     assert.ok(Math.hypot(b.x - f.x, b.y - f.y) > 50); for (const o of [b, f]) assert.ok(Math.hypot(o.x - me(a).x, o.y - me(a).y) < 110, "both in sight");
+    if (Math.min(b.y, f.y) < me(a).y - 20) above++;
     const at = { x: b.x, y: b.y }, from = f.show.steps.length; let walked = 0, x = f.x, secs = 0;
     AB.input(a, { move: null });
     const view = AB.view(a).adv.foes; assert.equal(view.length, 2); assert.equal(view[0].name, view[1].name); assert.equal(Math.round(view[0].hp), Math.round(view[1].hp));
@@ -125,6 +127,7 @@ test("half beaten there are two of you: she steps and leaves thorns, the bush ke
     assert.ok(secs > 0 && secs <= SILAT.twoS + 0.2, `${secs}`); assert.ok(walked > 10, "she steps"); assert.ok(f.show.steps.length > 0 && from >= 0);
     assert.ok(!a.foes.some((o) => o.kind === "silat_bush"));
   }
+  assert.ok(above <= 2, `${above} of 8 had one high up, where her words are written`);
 });
 
 test("finding her is worth far more than the bush, which goes up in a ring you can leave; both do some damage", () => {
