@@ -1,4 +1,5 @@
-// How the guardians with one idea each are drawn (prototype "adv_boss_ideas"; the fights: advboss-tide.js, advboss-page.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
+// How the guardians with one idea each are drawn (prototype "adv_boss_ideas"; the fights: advboss-tide.js, advboss-page.js,
+// advboss-ifrit.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
 // is painted by code here is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { PAGE, rightToLeft } from "./advboss-page.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
@@ -6,7 +7,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.boss && f.show && (f.show.tide ? "tide" : f.show.page ? "page" : null)) || null;
+export const dressOf = (f) => (f && f.boss && f.show && (f.show.tide ? "tide" : f.show.page ? "page" : f.show.fire ? "fire" : null)) || null;
 
 export function bossDress({ ctx, strip }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
@@ -43,7 +44,42 @@ export function bossDress({ ctx, strip }) {
     ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = calm ? 0 : -now / 60; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     for (let q = 0; q < g.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(g.x - r * 0.55), R(g.y - 3 + q * 9), R(r * 1.1), 1); } // (a ruled line for each word it still takes)
   }
+  const puff = (x, y, r, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(R(x), R(y), r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
   const DRESS = {
+    fire: {
+      /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
+      ground(f, now) {
+        const calm = wantsCalm();
+        for (const o of f.show.vents) {
+          ctx.fillStyle = "#2e222f"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 22, 15, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = o.ready ? "#c7dcd0" : "#625565"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 19, 12, 0, 0, Math.PI * 2); ctx.fill(); // (a pale crust; a dry one is grey, and gives no steam)
+          ctx.fillStyle = "#2e222f"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+          if (o.ready) { ctx.fillStyle = "#30e1b9"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+          for (let q = 0; q < 8; q++) { const a = q * 0.785 + 0.3, r = 20 + (q % 3) * 2; ctx.fillStyle = q % 2 ? "#7f708a" : "#9babb2"; ctx.fillRect(R(o.x + Math.cos(a) * r) - 2, R(o.y + 1 + Math.sin(a) * r * 0.64) - 1, 5, 3); }
+        }
+      },
+      frame(f, now) {
+        const s = f.show;
+        if (s.fire === "out") return cut("boss/ifrit/faint.png", s.t < 0.06 ? 2 : s.t < 0.12 ? 3 : wantsCalm() ? 5 : 4 + (Math.floor(now / 500) % 2));
+        if (s.fire === "flares") return cut("boss/ifrit/faint.png", Math.max(0, 4 - Math.floor(s.t * 5)));
+        return null;
+      },
+      /** Put out it is smaller; each time it flares up it burns a little taller. */
+      picture(f, now, fr, x, y) {
+        const s = f.show, tall = 1 + 0.05 * (s.big || 0), k = s.fire === "out" ? 0.82 : s.fire === "flares" ? 0.82 + (tall - 0.82) * s.t : tall;
+        ctx.save(); ctx.translate(x, y + (s.fire === "burns" && !wantsCalm() ? R(Math.sin(now / 420) * 1.5) : 0)); ctx.scale(f.face > 0 ? -k : k, k);
+        ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+        ctx.restore();
+        return R(fr.size * k) - 6 - (s.fire === "out" ? 34 : 0);
+      },
+      over(f, now) {
+        const s = f.show, calm = wantsCalm(), T = s.now || 0;
+        for (const o of s.vents) if (o.ready && !o.boils) for (let q = 0; q < 3; q++) { const t = calm ? 0.3 + q * 0.2 : (T * 0.45 + q / 3 + o.x * 0.01) % 1; puff(o.x + Math.sin(q * 2 + t * 4) * 4, o.y - 4 - t * 30, 3 + t * 5, "#ffffff", 0.85 * (1 - t)); }
+        if (s.fire === "out") for (let q = 0; q < 9; q++) { const t = calm ? (q % 5) / 5 : (T * 0.6 + q / 9) % 1; puff(f.x + Math.sin(q * 2.1 + t * 3) * (16 + t * 8), f.y - 30 - t * 46, 5 + t * 6, q % 3 ? "#9babb2" : "#625565", 0.7 * (1 - t)); }
+        if (s.fire === "out" && s.t < 0.12) for (let q = 0; q < 14; q++) { const a = q * 0.449, t = s.t / 0.12; puff(f.x + Math.cos(a) * 40 * t, f.y - 6 + Math.sin(a) * 16 * t - 10 * t, 9 * (1 - t) + 3, "#ffffff", 0.8 * (1 - t * 0.7)); }
+        if (s.fire === "flares") for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
+      },
+    },
     page: {
       ground(f, now) {
         const s = f.show, T = s.now, k = s.page === "lies" ? 1 : s.page === "falls" ? s.t * s.t : 0, x = f.x, y = f.y;

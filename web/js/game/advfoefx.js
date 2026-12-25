@@ -45,7 +45,7 @@ export const FAMILIES = {
   thorns: { look: "thorny brambles stabbing up out of the ground, a few leaves", where: "along a thorn roll and the Si'lat's lashes",
     moves: ["bramble_jab", "thorn_roll", "thorn_lash", "bramble_snare", "thicket_ring", "silat_line", "silat_rush", "silat_near", "silat_leap", "silat_thorns"] },
   fire: { look: "a burst of orange flame and embers", where: "where a fireball or lava lands, round a ring of fire",
-    moves: ["cinder_spit", "tick_pop", "lava_lob", "vent_burst", "ember_spit", "flare"] },
+    moves: ["cinder_spit", "tick_pop", "lava_lob", "vent_burst", "ember_spit", "flare", "fire_cinders"] },
   smoke: { look: "rolling dark smoke with falling ash flakes", where: "over the Ifrit's smoke cone and ash circles",
     moves: ["smoke_breath", "ash_fall"] },
   static: { look: "yellow electric zigzags crackling over the ground", where: "on the ground where it strikes, along feedback lines",

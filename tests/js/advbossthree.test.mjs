@@ -7,6 +7,7 @@ import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
 import { TIDE, wetAt } from "../../web/js/game/advboss-tide.js";
 import { PAGE, gapAt, inkOf, onClean, onPage, rightToLeft } from "../../web/js/game/advboss-page.js";
+import { FIRE, readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { realRules } from "../../tools/game_sim/real-rules.mjs";
@@ -32,7 +33,7 @@ test("each takes its area's place only while the switch is on; health within the
 });
 
 test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
-  for (const area of ["shore", "mines"]) {
+  for (const area of ["shore", "mines", "ember"]) {
     const out = {};
     for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
     if (process.env.SHOW) console.log(area, out);
@@ -125,15 +126,36 @@ test("half full it lies down; the half it slaps is rubbed clean, and what is wri
   }
 });
 
+// ---------- the Ifrit ----------
+test("vents crack open round the fight, and the first bursts under it: put out, it can't attack and hits count for more", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const { a, f } = open("ember", seed); const said = run(a, 4, () => f.adv && f.adv.mode === "out");
+    assert.ok(f.adv.vents.length >= 3, `seed ${seed}: ${f.adv.vents.length} vents`); assert.equal(f.adv.mode, "out", `seed ${seed}`); assert.ok(said.some((e) => e.kind === "hazard" && e.what === "warn"), "warned as any vent");
+    let zones = 0, on = 0; if (seed > 2) continue;
+    const got = [strike(a, f), strike(a, f), strike(a, f)]; assert.ok(near(got[0], 10 * FIRE.out) && got[1] > got[0] && got[2] > got[1]);
+    run(a, 8, () => { if (f.adv.mode !== "out") return true; on += DT; zones += a.zones.filter((q) => q.foe === f.id && !q.landed).length; }); assert.equal(zones, 0); assert.ok(Math.abs(on - FIRE.out1) < 0.2, `${on}`);
+    run(a, FIRE.flareS + 0.2); assert.equal(f.adv.mode, "burns"); assert.ok(near(strike(a, f), 10 * FIRE.burns));
+  }
+});
+test("a vent only boils under it, goes dry once it has burst, and is dry for longer later on", () => {
+  const { a, f } = open("ember", 1); run(a, 9, () => f.adv.mode === "burns" && f.adv.back > 0); const s = f.adv, first = s.vents[0], v = () => a.hazard.parts.vents.list.find((o) => o.id === first);
+  assert.ok(v().quiet, "used"); f.nextAt = 1e9; a.zones = [];
+  const next = readyVents(a, s, f.x, f.y)[0]; assert.ok(next && next.id !== first);
+  put(a, f.x - 200, f.y); run(a, 1); f.x = next.x; f.y = next.y; put(a, next.x + 60, next.y); run(a, 3, () => s.mode === "out"); assert.equal(s.mode, "out");
+  f.hp = f.max * 0.4; f.adv.act2 = true; assert.ok(FIRE.dry2 > FIRE.dry1 * 2);
+});
+test("beaten, its vents close; the springs' own stay", () => {
+  const { a, f } = open("ember", 1), n = a.hazard.parts.vents.list.length; run(a, 0.2); assert.ok(a.hazard.parts.vents.list.length >= n + 3); strike(a, f, 1e6); assert.equal(a.hazard.parts.vents.list.length, n);
+});
 test("each says one short line, the first time a player ever sees its trick, and never again", () => {
-  for (const [area, boss] of [["shore", "tide_leviathan"], ["mines", "blank_page"]]) for (const met of [[], [boss]]) {
+  for (const [area, boss] of [["shore", "tide_leviathan"], ["mines", "blank_page"], ["ember", "ifrit"]]) for (const met of [[], [boss]]) {
     const { a, f } = open(area, 2, { met }); const says = [];
     says.push(...run(a, 40, () => { if (area === "mines" && f.adv && f.adv.gaps.length) { const g = f.adv.gaps[0]; put(a, g.x, g.y); if (!f.adv.echoes.length) write(a, f, "sea", ["tackle", "cinder"][(a.n = (a.n || 0) + 1) % 2], 2); } if (area === "shore" && f.adv && f.adv.mode === "swim") leapt(a, f, true); }));
     const said = says.filter((e) => e.kind === "say"); assert.ok(said.length <= (met.length ? 0 : 1), `${area}: ${said.map((e) => e.text)}`); if (area !== "shore" && !met.length) assert.equal(said.length, 1, area); for (const e of said) assert.ok(e.text.length <= 48);
   }
 });
 test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
-  for (const area of ["shore", "mines"]) {
+  for (const area of ["shore", "mines", "ember"]) {
     const { a, f } = open(area, 2, { finish: true }); run(a, 5); let n = 0;
     for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myWord = { text: "sea", n: i + 1 }; a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); }
     assert.ok(n > 0, `${area}: worn ${n} times`);
@@ -142,7 +164,7 @@ test("with finishing moves on (adv_finishers) each can be worn down and beaten, 
 test("every moment of each can be drawn, and a word is made smaller to fit, never cut off", () => {
   const texts = [], g = new Proxy({ canvas: {}, scaleX: 1 }, { get: (o, k) => (k === "measureText" ? (w) => ({ width: w.length * 6 }) : k === "fillText" ? (w) => texts.push([w, o.direction, o.k]) : k === "scale" ? (x) => { o.k = x; } : k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
   const D = bossDress({ ctx: g, strip: () => ({ img: {}, n: 6, size: 96 }) }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set(), long = "Donaudampfschiffahrt";
-  for (const [area, key] of [["shore", "tide"], ["mines", "page"]]) {
+  for (const [area, key] of [["shore", "tide"], ["mines", "page"], ["ember", "fire"]]) {
     const { a, f } = open(area, 2); let i = 0;
     run(a, 45, (t) => {
       if (t > 20) f.hp = Math.min(f.hp, f.max * 0.45);
@@ -151,6 +173,6 @@ test("every moment of each can be drawn, and a word is made smaller to fit, neve
       D.ground(v, t * 1000); D.frame(q, t * 1000); if (!q.hidden) D.picture(q, t * 1000, fr, Math.round(q.x), Math.round(q.y)); D.fx(v, t * 1000); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`);
     });
   }
-  for (const k of ["tide gone", "tide swim", "page stands", "page falls", "page lies"]) assert.ok(seen.has(k), k);
+  for (const k of ["tide gone", "tide swim", "page stands", "page falls", "page lies", "fire burns", "fire out", "fire flares"]) assert.ok(seen.has(k), k);
   assert.ok(texts.some(([w, , k]) => w === long && k < 1), "the long word whole, and smaller"); assert.ok(texts.some(([w, d]) => w === "مدرسة" && d === "rtl")); assert.ok(texts.every(([w, d]) => w !== "sea" || d === "ltr"));
 });

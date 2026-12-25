@@ -837,7 +837,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const slab = want("adventure/things/waystone_base.png");
       const lay = () => ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
       if (slab && !DRESS.slab(v, t.of, lay)) lay(); // (the Tide leviathan's water stands over part of it)
-      DRESS.ground(v, now); // (Blank Page's gaps show on the stone too)
+      DRESS.ground(v, now); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
       return;
     }
     if (t.kind === "waystone") {

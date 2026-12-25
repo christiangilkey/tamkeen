@@ -33,6 +33,7 @@
 // hazard it plays with (advhazards.js, the areas team's).
 
 /** The foe-only moves: re-exported, so old importers keep working. */
+import { FIRE_ROW } from "./advboss-ifrit.js";
 import { PAGE_ROW } from "./advboss-page.js";
 import { TIDE_ROW } from "./advboss-tide.js";
 import { SILAT_FOES, SILAT_ROW } from "./advboss-silat.js";
@@ -247,11 +248,11 @@ export const GUARDIANS = {
   }),
   // (prototype adv_boss_ideas: guardians with one idea each, in place of their area's while it is on, IDEA_ROWS; no area
   // is called by these names)
-  silat_you: SILAT_ROW, tide_sand: TIDE_ROW, page_ink: PAGE_ROW,
+  silat_you: SILAT_ROW, tide_sand: TIDE_ROW, page_ink: PAGE_ROW, fire_out: FIRE_ROW,
   witness: WITNESS_ROW, // (El Testigo; prototype adv_bosses_new, advboss-moves.js BOSS_OF: the red canyon's; off, no area has it)
 };
 /** Prototype adv_boss_ideas: the row that takes a guardian's place while it is on, by the area's own row. */
-export const IDEA_ROWS = { willow: "silat_you", shore: "tide_sand", mines: "page_ink" };
+export const IDEA_ROWS = { willow: "silat_you", shore: "tide_sand", mines: "page_ink", ember: "fire_out" };
 /** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);
  * at the last blow he flees, saying `flee`, and the run is won. */
 export const COLLECTOR = { guarded: GUARDIANS.archive.guarded, jar: { r: 90 }, makings: 6, flee: GUARDIANS.archive.flee };

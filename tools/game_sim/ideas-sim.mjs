@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines|ember [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -11,6 +11,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { wetAt } from "../../web/js/game/advboss-tide.js";
+import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { gapAt, onClean } from "../../web/js/game/advboss-page.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
@@ -31,6 +32,15 @@ export const PLAN = {
       const d = Math.hypot(x - m.x, y - m.y); if (!best || d < best.d) best = { x, y, d };
     }
     return best;
+  },
+  ember(a, f, m) { // past the nearest ready vent, so that it walks onto it; all in while it is out
+    const s = f.adv || {};
+    if (s.mode !== "burns" || !s.vents) return null;
+    const cue = ((a.hazard && a.hazard.cues) || []).find((c) => c.part === "vents" && !c.acted && s.vents.includes(c.vent)), v = cue ? cue.shape : readyVents(a, s, f.x, f.y)[0];
+    if (!v) return null;
+    let ux = v.x - f.x, uy = v.y - f.y; const n = Math.hypot(ux, uy); if (n < 14) { ux = m.x - v.x; uy = m.y - v.y; } const k = Math.hypot(ux, uy) || 1;
+    for (const t of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2]) { const c = Math.cos(t), q = Math.sin(t), x = v.x + ((ux * c - uy * q) / k) * 46, y = v.y + ((ux * q + uy * c) / k) * 46; if (a.ground.canStand(a.map, x, y, { type: m.type, species: m.species })) return { x, y }; }
+    return null;
   },
   mines(a, f, m) { // in a gap, or on the page as it lies there: on the side that isn't folding
     const s = f.adv || {};
@@ -69,7 +79,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   }
   return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes };
 }
-const OPEN = new Set(["dry"]); // (its opening: the leviathan on the sand)
+const OPEN = new Set(["dry", "out"]); // (its openings: the leviathan on the sand, the Ifrit put out)
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));
