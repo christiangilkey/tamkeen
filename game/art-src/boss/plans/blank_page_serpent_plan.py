@@ -3,24 +3,24 @@ after the hood, the flat sheet and the rearing sheet were all turned down: one v
 22 px tall, that folds back and forth as it rises, like a snake about to strike. From the floor up: the torn end
 lying free along the floor (the tail); an upright scroll the strip rolls itself into; a long stretch going left; a
 fold; a long stretch going right; a fold; a narrower neck rearing up and back; and the head reaching forward and down over the player, its end torn
-lengthwise into two uneven jaws with ragged paper teeth, wet ink inside, ink running a little way down the neck like
-veins, one drip. Two narrow violet eyes sit on the dark at the root of the tear.
+lengthwise into two uneven jaws with ragged paper teeth, wet ink inside, one drip. THE FACE IS DRAWN ON WITH A PEN (the
+owner, 2026-12-25): a glaring eye under a hard brow, hatching for its shadow, a grin ticked with teeth that runs on past
+the end of the tear, a gum line and a nostril; the only violet is one glint in the pupil.
 Old parchment: pale on the front (p), its shade and its yellowed parts (b), stains, creases and worn edges (t); brown
 on the back at each fold (s, d), a hard shadow inside each fold (c), a few warm glints where the paper turns (f).
 Paper bends in planes, so every part is flat; the edges are torn, with a white fibre line (w) on the lit ones.
 
 ONE SHEET, SEEN FROM ONE SIDE (the owner, 2026-12-25: the old roll was seen end on while the strip faced us, so the
-strip just stopped on it). The strip always shows us its front, its width running up and down. At each turn it is
-folded like a ribbon: a slanted crease, the back of the paper (brown) running straight up for the strip's whole width,
-a second slanted crease. Each edge runs through: the lower edge of a stretch turns the corner and becomes the outer
-edge of the fold. At the bottom the strip curls round an upright scroll as tall as the strip is wide: its top and
+strip just stopped on it). The strip always shows us its front, its width running up and down. At each turn it BENDS
+(the hub: creased folds made envelopes of him): the outer edge is one round arc from one stretch to the next, and where
+the paper turns over we see its back (brown) as a crescent between two curved lines. At the bottom the strip curls round an upright scroll as tall as the strip is wide: its top and
 bottom edges run into the scroll's rims, the wall only gets darker as it turns away, and because we look a little
 down on it the turns show on top as a flat spiral. The loose end comes off the scroll's outside low down at the back
 and lies along the floor, tapering to a torn point.
 
 THE WRITING PLACES (the game writes the player's own words here in dark ink): one 46 x 18 block along each long
 stretch, each one flat tone (asserted below): LOWER word x 56..101, rows 88..105; UPPER word x 40..85, rows 53..70.
-The jaw's tip, for the ink drip: (27,47). The eyes: rows 12..15 at x 45..51, and rows 16..18 at x 54..58.
+The jaw's tip, for the ink drip: (27,47). The eye: its white rows 7..15 at x 44..65, the pupil rows 9..13 at x 49..57.
 
 Typed by hand, far parts first. Straight edges are typed as steps ('from this column on, the top row is ...'), the
 folds as rows y: (left, right), the roll, whip, ink and marks as runs 'y x tokens' (a letter, or letter*count; '_'
@@ -50,44 +50,50 @@ def steps(table, x):
     return [v for x0, v in table if x0 <= x][-1]
 BLOCKS = {'lower': (56, 88), 'upper': (40, 53)}                                   # left column, top row; each 46 x 18
 
-# ---- the lower stretch (the lower word): from the scroll to the fold at the left; the fold's crease cuts its end at a slant ----
+# ---- the two bends (the hub, 2026-12-25: 'paper that rears up bends, it isn't creased'). Each bend's outer edge is one round arc from
+# ---- one stretch to the next; where the paper turns over we see its back as a crescent between two curved lines, never a triangle.
+# the left bend, rows 52..105: its outer edge (first column of each row), the end of the gap between the two stretches, and the two curved lines
+LOUT = R([(52, 52, 41), (53, 53, 37), (54, 54, 35), (55, 55, 34), (56, 56, 33), (57, 57, 32), (58, 58, 31), (59, 60, 30), (61, 62, 29), (63, 64, 28),
+          (65, 67, 27), (68, 71, 26), (72, 85, 25), (86, 89, 26), (90, 92, 27), (93, 94, 28), (95, 96, 29), (97, 98, 30), (99, 99, 31), (100, 100, 32),
+          (101, 101, 33), (102, 102, 34), (103, 103, 35), (104, 104, 37), (105, 105, 41)])
+LGAP = R([(74, 74, 40), (75, 75, 38), (76, 76, 37), (77, 80, 36), (81, 81, 37), (82, 82, 38), (83, 83, 40)])     # the gap starts at this column
+LUP = R([(58, 59, 32), (60, 61, 33), (62, 63, 34), (64, 66, 35), (67, 73, 36)])       # the upper stretch's front begins here; left of it, the back
+LLOW = R([(84, 90, 36), (91, 93, 35), (94, 95, 34), (96, 97, 33), (98, 99, 32)])      # the lower stretch's front begins here: it lies in front of the back
+# the right bend, rows 29..70: its outer edge (last column of each row), the end of the gap under the neck, and the two curved lines
+ROUT = R([(29, 29, 117), (30, 31, 118), (32, 34, 119), (35, 56, 120), (57, 59, 119), (60, 61, 118), (62, 62, 117), (63, 64, 116), (65, 65, 115),
+          (66, 66, 114), (67, 67, 113), (68, 68, 111), (69, 69, 109), (70, 70, 106)])
+RGAP = R([(43, 43, 105), (44, 44, 106), (45, 46, 107), (47, 47, 106), (48, 48, 105)])                             # the gap ends at this column
+RUP = R([(31, 32, 118), (33, 34, 117), (35, 35, 116), (36, 36, 115), (37, 37, 114), (38, 38, 112), (39, 39, 110), (40, 40, 108), (41, 41, 107),
+         (42, 42, 106)])                                                              # the neck's front ends before this column; from it on, the back
+RLOW = R([(49, 49, 107), (50, 54, 108), (55, 57, 109), (58, 59, 110), (60, 61, 111), (62, 63, 112), (64, 65, 113), (66, 66, 114)])   # the upper stretch's front ends before this column
+
+# ---- the lower stretch (the lower word): from the scroll to the left bend, where it comes forward round the bend ----
 TOP1 = [(19, 84), (53, 85), (70, 86), (87, 87)]
-LOWCREASE = lambda x: 105 - ((x - 19) * 21 + 11) // 22                             # from the corner (19,105) up to (41,84)
-UPCREASE = lambda x: 52 + (x - 19)                                                # from the corner (19,52) down to (40,73)
-for x in range(19, 102):
+for x in range(25, 102):
     t = steps(TOP1, x)
     for y in range(t, t + 22):
-        if x <= 41 and y < LOWCREASE(x): continue
-        near = y - LOWCREASE(x) if x <= 41 else 9
-        L[y][x] = LOW['t'] if (y == t + 21 or near <= 1) else LOW['p']             # two shade steps as the paper bends into the crease
-L[105][19] = L[104][19] = L[105][20] = L[105][21] = L[103][19] = '.'                                         # the corner is bent, not cut
+        if x < LOUT.get(y, 0) or (y in LLOW and x < LLOW[y]): continue
+        L[y][x] = 'p' if (y in LLOW and x == LLOW[y]) else LOW['t'] if y == t + 21 else LOW['p']      # its curved end catches the light
 
-# ---- the left fold: the back of the paper, the strip's whole width, between the two slanted creases ----
-for x in range(19, 41):
-    for y in range(UPCREASE(x) + 1, LOWCREASE(x)):
-        a, b = y - UPCREASE(x), LOWCREASE(x) - y
-        L[y][x] = 'c' if b <= 1 else 'd' if (b <= 4 or a <= 2) else 's'             # a hard shadow in the lower crease, a soft one under the upper stretch
-
-# ---- the upper stretch (the upper word), between the two folds; both creases cut its ends at a slant ----
+# ---- the upper stretch (the upper word), between the two bends: it rolls over at the left, and lies in front at the right ----
 TOP2 = [(19, 52), (47, 51), (68, 50), (90, 49)]
-RLOW = lambda x: 49 + ((x - 95) * 21 + 11) // 22                                  # the right fold's lower crease: from (95,49) down to the corner (117,70)
-for x in range(19, 118):
+for x in range(25, 121):
     t = steps(TOP2, x)
     for y in range(t, t + 22):
-        if x <= 40 and y > UPCREASE(x): continue
-        if x >= 96 and y < RLOW(x): continue
-        near = min(UPCREASE(x) - y if x <= 40 else 9, y - RLOW(x) if x >= 96 else 9)
-        L[y][x] = 't' if near == 0 else 'b' if (near <= 2 or y == t + 21) else 'p'
-L[52][19] = L[52][20] = L[53][19] = '.'                                             # the corner is bent, not cut
+        if x < LOUT.get(y, 0) or (y in LUP and x < LUP[y]): continue
+        if x > ROUT.get(y, 999) or (y in RLOW and x >= RLOW[y]): continue
+        roll = x - LUP[y] if y in LUP else x - LOUT[y] + 1 if 52 <= y <= 57 else 9
+        L[y][x] = 't' if roll == 0 else 'b' if (roll <= 2 or y == t + 21) else 'p'
 
-# ---- the right fold: the back of the paper again, running up from the upper stretch's corner to where it turns into the neck ----
-RTOP = lambda x: 39 - ((x - 99) * 10 + 9) // 18                                   # the crease into the neck: from the inner corner (99,39) up to the outer corner (117,29)
-RLEFT = R([(39, 42, 99), (43, 46, 98), (47, 48, 97), (49, 60, 96)])                # the fold's inner edge (the strip narrows a little toward the neck)
-for x in range(96, 118):
-    y0 = (RTOP(x) + 1) if x >= 99 else min(y for y in RLEFT if RLEFT[y] <= x)
-    for y in range(y0, RLOW(x)):
-        a = (y - RTOP(x)) if x >= 99 else 9; b = RLOW(x) - y
-        L[y][x] = 'c' if b <= 1 else 'd' if (b <= 4 or a <= 2) else 's'
+# ---- the back of the paper in each bend: three shades, lighter on the outside of the curve, darkest where it tucks in behind the stretch in front ----
+for y in range(58, 100):
+    x1 = LUP[y] if y in LUP else LGAP[y] if y in LGAP else LLOW[y]
+    for x in range(LOUT[y], x1):
+        L[y][x] = 'c' if (y in LLOW and x1 - x <= 2) else 's' if x - LOUT[y] <= 2 else 'd'
+for y in range(31, 67):
+    x0 = RUP[y] if y in RUP else RGAP[y] + 1 if y in RGAP else RLOW[y]
+    for x in range(x0, ROUT[y] + 1):
+        L[y][x] = 'c' if (y in RLOW and x - x0 <= 1) else 's' if ROUT[y] - x <= 2 else 'd'
 
 # ---- the neck: narrower, rearing up and back, in two planes ----
 NT = dict(R([(54, 62, 3), (63, 74, 4), (75, 77, 5), (78, 80, 6), (81, 83, 7), (84, 86, 8), (87, 89, 9), (90, 90, 10), (91, 91, 11), (92, 93, 12), (94, 94, 13),
@@ -95,11 +101,13 @@ NT = dict(R([(54, 62, 3), (63, 74, 4), (75, 77, 5), (78, 80, 6), (81, 83, 7), (8
 NB = dict(R([(54, 62, 20), (63, 72, 21), (73, 75, 22), (76, 78, 23), (79, 80, 24), (81, 83, 25), (84, 85, 26), (86, 86, 27), (87, 87, 28), (88, 88, 29),
              (89, 90, 30), (91, 91, 31), (92, 92, 32), (93, 93, 33), (94, 94, 34), (95, 96, 35), (97, 97, 36), (98, 98, 37), (99, 99, 38), (100, 100, 39),
              (101, 102, 40), (103, 103, 41), (104, 104, 42), (105, 105, 35), (106, 106, 28)]))
-for x, v in zip(range(107, 118), [23, 23, 24, 25, 25, 26, 27, 27, 28, 28, 29]): NT[x] = v     # the neck's top edge runs on to the fold's outer corner
-for x in range(99, 118): NB[x] = RTOP(x)                                           # and its end is the crease
+for x, v in zip(range(107, 121), [23, 23, 24, 25, 25, 26, 27, 27, 28, 28, 29, 30, 32, 35]): NT[x] = v     # the neck's top edge runs on into the right bend's outer arc
+for x in range(105, 121): NB[x] = 42                                               # and the neck runs on to the curved line where it rolls over
 for x in NT:
     for y in range(NT[x], NB[x] + 1):
-        L[y][x] = 't' if (x == 89 or (x >= 99 and y == NB[x])) else 'b' if (y == NB[x] or (x >= 99 and y >= NB[x] - 2)) else 'p'
+        if y in RUP and x >= RUP[y]: continue                                      # the back of the paper (above)
+        roll = RUP[y] - 1 - x if y in RUP else 9
+        L[y][x] = 't' if (x == 89 or roll == 0) else 'b' if (roll <= 2 or (y == NB[x] and x <= 104)) else 'p'
 
 # ---- the lower jaw: shorter, hanging open, thick at the root and thin at its tip; its upper side wet with ink ----
 JAW_TOP = lambda x: 22 + (3 * (54 - x) + 2) // 4
@@ -131,30 +139,55 @@ for x, n in [(28, 4), (33, 7), (38, 4), (43, 6), (48, 3)]:
         for dx in ((0, 1, 2) if k < n // 2 else (0, 1) if k < n - 1 else (0,)):
             L[JAW_TOP(x) - 1 - k][x + dx] = 'w' if k == n - 1 else 'p'
 
-rows([# the crease bends down over the brow
-      '10 45 t', '11 46 t', '12 46 t',
-      # ink: a long smear that follows the tear back from the mouth, wide at the jaw and thinning out along the neck; the two slit eyes cut into it
-      # (the upper one larger); veins run on from the smear's end along the neck; wet glints
-      '10 46 i*5', '11 44 i*9', '12 43 i*12', '13 42 i*15', '14 42 i*18', '15 42 i*21', '16 43 i*23', '17 44 i*25', '18 45 i*27', '19 47 i*27', '20 50 i*25',
-      '21 50 O*6', '22 50 O*5', '13 45 O*8', '14 44 O*11', '15 45 O*13', '16 46 O*14', '17 48 O*14', '18 50 O*14', '19 51 O*13', '20 51 O*11',
-      '12 50 V V', '13 47 V E V', '14 45 V V V', '15 45 V', '16 57 V V', '17 55 V E', '18 54 V',
-      '19 74 i*4', '20 78 i i', '21 80 i i', '22 82 i i', '23 84 i', '16 72 i i', '15 74 i i', '14 76 i i i', '14 80 i', '18 76 i i', '18 79 i', '19 80 i',
-      '16 49 j', '19 55 j', '18 63 j',
+# ---- THE FACE IS DRAWN ON (the owner, 2026-12-25: 'maybe it should look like it was drawn on... like, sketched. It's still scary'). One pen:
+# ---- 1 px lines, 2 px where it is pressed, in the outline's ink (O) with thin strokes in j. Paper shows between the strokes.
+SIDE = [(54, 10), (57, 12), (60, 14), (63, 16), (66, 18)]                           # the head's shaded side runs out along the neck in steps, not in one straight cut
+for x in range(54, 69):
+    for y in range(steps(SIDE, x), NB[x] + 1): L[y][x] = 'b'
+rows([# the white of the eye is the bare paper, under a hard brow
+      '7 60 p*6', '8 56 p*9', '9 52 p*12', '10 48 p*15', '11 44 p*18', '12 44 p*17', '13 45 p*15', '14 46 p*12', '15 48 p*8',
+      # the brow: one hard stroke pressed in twice, low over the snout and high at the back; both strokes run on past its ends
+      '5 60 O*4', '6 56 O*8', '7 52 O*8', '8 48 O*8', '9 44 O*8', '10 41 O*7', '11 41 O*3', '12 39 j j', '13 38 j', '4 64 O j', '6 64 j j',
+      # the lower lid, one line; it runs past the outer corner
+      '12 43 O', '13 44 O', '14 45 O', '15 46 O O', '16 48 O*8', '15 56 O O', '14 58 O O', '13 60 O', '12 61 O', '11 62 O', '10 63 O', '9 64 O', '8 65 O',
+      '7 66 j', '6 67 j',
+      # the pupil hangs from the brow and glares down: scribbled round and round until it is nearly black, paper still showing in one place; the one
+      # violet glint; two loose strokes of the scribble, one each side
+      '9 52 O*5', '10 49 O O V V O O O O O', '11 49 O*6 p O O', '12 50 O*7', '13 52 O O O',
+      '11 58 j', '12 57 j', '13 56 j', '12 48 j', '13 49 j', '14 50 j',
+      # one small run of ink from the lid
+      '17 51 O', '18 51 O', '19 51 i',
+      # the grin is drawn on past the end of the tear, up the cheek, with teeth ticked across it
+      '20 54 O O', '19 56 O*3', '18 59 O*3', '17 62 O O', '16 64 O O', '15 66 O', '14 67 j',
+      '18 57 j', '20 57 j', '17 60 j', '19 60 j', '16 63 j', '18 63 j', '14 66 j', '16 66 j',
+      # a nostril on the snout
+      '27 10 O O', '28 9 O . . O', '29 10 j j',
+      # the root of the tear stays dark; wet glints inside the mouth
+      '21 50 O*6', '22 50 O*5',
       '24 51 j', '30 43 j', '36 35 j', '41 29 j'])
+# hatching where the shadow would be, each stroke typed: (first column, first row, length), drawn down and to the left
+for x, y, n, ink in [(42, 13, 2, 'j'), (44, 15, 3, 'j'), (46, 17, 3, 'j'), (48, 18, 3, 'j'),
+                     (68, 8, 4, 'O'), (70, 9, 4, 'j'), (72, 10, 4, 'j'), (71, 13, 3, 'j')]:
+    for k in range(n): L[y + k][x - k] = ink
+# the gum line: a pen line following the torn edge of the upper jaw three rows in, lifted off the paper here and there
+for a, b in ((11, 17), (20, 29), (32, 40)):
+    for x in range(a, b + 1): L[UG[x] - 3][x] = 'O' if x in (20, 21, 32, 33) else 'j'
 
 # ---- the scroll: the same strip curling round, upright, seen from the same side as the strip and a little from above ----
 GL = 'p' if AGED else 'w'                                                          # the paper's lit edge
 FRONT = R([(102, 102, 88), (103, 103, 89), (104, 105, 90), (106, 108, 91), (109, 115, 92), (116, 118, 91), (119, 120, 90), (121, 121, 89), (122, 122, 88)])   # the strip's top edge, running on as the near rim
-FAR = R([(102, 103, 87), (104, 105, 86), (106, 108, 85), (109, 115, 84), (116, 118, 85), (119, 120, 86), (121, 122, 87)])                                   # the far rim
+FAR = R([(102, 102, 86), (103, 103, 85), (104, 105, 84), (106, 108, 83), (109, 115, 82), (116, 118, 83), (119, 120, 84), (121, 121, 85), (122, 122, 86)])                                   # the far rim
 WALL = R([(102, 112, LOW['p']), (113, 116, LOW['t']), (117, 121, LOW['s']), (122, 122, 'd')])   # the wall only turns: lit where it faces us, darker as it turns away
 DARKER = {LOW['p']: LOW['t'], GL: LOW['t'], LOW['t']: LOW['s'], LOW['s']: 'd', 'd': 'd'}
 for x in FRONT:
     for y in range(FAR[x], FRONT[x] + 1): L[y][x] = GL
     for y in range(FRONT[x] + 1, FRONT[x] + 22): L[y][x] = DARKER[WALL[x]] if y == FRONT[x] + 21 else WALL[x]      # the strip's lower edge runs on as the lower rim
-# the top: the turns as a flat spiral (the outermost is the strip itself, tucking inside at the left), dark between them, a dark heart
-rows(tr(['85 109 c*7', '86 106 c c c p*7 c c c', '87 104 c c p p p c*7 p p p c c', '88 103 p p p c c c p*5 O O c c c p c c', '89 104 c c p p p c*7 p p p c c',
-         '90 106 c c c p*7 c c c', '91 109 c*7'], {'p': GL}))
-rows(tr(['94 107 p p', '95 107 p p', '96 107 p p', '97 107 p p', '98 107 p', '99 107 p'], {'p': GL}))                # one soft light where the wall faces us
+# the top: two turns drawn as curves (the hub: three read as a grate). The outer turn goes round the far side and the right and comes back along
+# the front; where the strip leaves, at the left, it is open and the inner turn shows as one short curve; a dark heart. Paper between the lines: 2 px.
+rows(tr(['84 109 t*7', '85 106 t t t . . . . . . . t t t', '86 105 t . . . . . . . . . . . . . t', '87 104 t . . c . . . . c c . . . . . . t',
+         '88 107 c . . . . . . . . . . . t', '89 108 c . . . . . . . t t t', '90 109 c t*6'], {'t': LOW['t']}))
+rows(['94 110 t', '95 110 t', '96 110 t', '97 110 t', '99 110 t', '100 110 t', '101 110 t', '106 110 t', '107 110 t', '108 110 t', '109 110 t',     # one worn crease down the wall
+      '82 112 _', '83 117 _'])                                                                                                                     # a ragged rim
 rows(['102 110 t t', '103 109 t t t t', '104 110 t t t', '105 111 t'])              # a stain
 
 # ---- the tail: the loose end lying along the floor in front of the scroll, widest under it, torn to a point ----
@@ -178,9 +211,9 @@ for y, (a, b) in FLAP.items():
 
 rows([
       # the lighter fibre line along the torn edges; bites out of them
-      '85 60 w*6', '86 78 w*3', '87 92 w*5', '84 46 w w', '51 49 w*5', '50 76 w*6', '50 68 w w', '49 92 w*3', '52 37 w w',
+      '85 60 w*6', '86 78 w*3', '87 92 w*5', '84 46 w w', '51 49 w*5', '50 76 w*6', '50 68 w w', '49 92 w*3', '52 43 w w',
       '3 56 w*4', '4 66 w*5', '6 79 w w', '9 88 w', '4 42 w*4', '8 28 w w', '13 20 w',
-      '61 19 _', '62 19 _', '78 19 _', '93 19 _', '94 19 _', '44 117 _', '45 117 _', '58 117 _',
+      '66 27 _', '79 25 _', '80 25 _', '91 27 _', '46 120 _', '47 120 _', '55 120 _',
       '85 58 _', '86 73 _', '87 90 _ _', '106 64 _', '107 83 _', '108 97 _', '51 57 _', '50 70 _', '50 88 _', '72 48 _', '71 66 _ _', '71 79 _', '70 95 _',
       '4 70 _', '7 82 _', '3 59 _', '21 60 _', '22 74 _', '26 85 _',
       # creases, stains, the ghosts of rubbed-out lines (no marks you can read), a hole or two: all outside the word blocks
