@@ -1,4 +1,5 @@
-"""The Marid struck by his own bolt (marid_struck_1..4.txt, once, 0.45 s) and throwing a rod (marid_throw_1..5.txt, once).
+"""The Marid struck by his own bolt (marid_struck_1..4.txt, once, 0.45 s). His throw is in marid_throw_plan.py, which
+borrows this file's helpers; the notes on the throw below describe that file.
 96 x 96, he faces left, the lamp where it always stands. Run from podcast-studio: python game/art-src/boss/plans/marid_struck_throw_plan.py
 Each picture starts from one of his finished pictures (web/game-art/boss/marid/idle.png, attack.png) without the attack's
 own lights, so his face, sash and lamp are his own, pixel for pixel. Typed here by hand:
@@ -233,33 +234,4 @@ for pts, tone in (([(70, 4), (71, 3), (71, 2), (70, 1), (70, 0)], 'w'), ([(76, 1
                   ([(82, 22), (83, 21), (84, 20), (84, 19), (83, 18), (83, 17), (84, 16), (85, 15)], 'w')): dots(G, pts, tone); dots(G, pts[-2:], 'l')
 write(G, 'marid_struck_4', 'Marid struck by his own bolt, 4 of 4: furious (96x96)')
 
-# ---------------------------------------------------------------- the throw
-G, dx, dy = start(('idle', 0))
-no_right_arm(G, dx, dy)
-by = lean(G, [(22, 3), (34, 2), (46, 1)])
-arm(G, [(85, 41), (83, 48), (80, 57), (83, 62), (86, 66)], [12, 13, 9, 10, 8]); outline(G)
-stamp(G, 80, 48, ROD); stamp(G, 82, 63, FIST_UP)
-write(G, 'marid_throw_1', 'Marid throw 1 of 5: grips a rod under its ball (96x96; the rod stands at x 80-95, ground row 95)')
-G, dx, dy = start(('attack', 2), (0, 0, 21, 22))
-no_right_arm(G, dx, dy)
-stamp(G, 81, 0, ROD[2:38]); stamp(G, 81, 36, ROD_END)
-dots(G, [(86, 42), (91, 44), (88, 47), (92, 50), (87, 52), (90, 56)], 'x'); dots(G, [(89, 43), (86, 49)], 'j')        # earth falling from its end
-arm(G, [(82, 46), (88, 42), (92, 36), (92, 30), (90, 25)], [12, 13, 9, 10, 8]); outline(G); stamp(G, 84, 16, FIST_UP)
-write(G, 'marid_throw_2', 'Marid throw 2 of 5: heaves it up (96x96)')
-G, dx, dy = start(('attack', 3), (0, 0, 22, 19))
-no_right_arm(G, dx, dy)
-by = lean(G, [(30, 3), (44, 2), (56, 1)])
-arm(G, [(83, 50), (89, 43), (92, 34), (85, 22), (76, 11)], [12, 13, 9, 10, 8]); outline(G)
-n = rod_level(G, 40, 1, 4); stamp(G, 66, 0, FIST_LEVEL)
-bolts(G, ([(47, 7), (44, 2), (46, 0)], [(49, 7), (53, 3), (52, 0)], [(46, 9), (41, 6), (38, 8)], [(46, 11), (42, 14), (39, 12)], [(50, 11), (54, 14), (57, 13)], [(51, 8), (55, 6)]))
-dots(G, [(47, 8), (48, 8), (48, 9), (47, 9)], 'W'); dots(G, [(36, 4), (58, 2), (37, 13)], 'Y')
-write(G, 'marid_throw_3', 'Marid throw 3 of 5: THE WARNING, wound back (96x96)')
-G, dx, dy = start(('attack', 3), (0, 0, 22, 19))
-no_right_arm(G, dx, dy)
-by = lean(G, [(30, -5), (40, -4), (50, -3), (58, -2), (64, -1)]); outline(G)
-arm(G, [(78, 50), (69, 39), (58, 30), (47, 20), (39, 13)], [12, 13, 9, 10, 8], True); stamp(G, 21, 3, OPEN)
-for pts in ([(92, 26), (88, 16), (80, 8), (68, 3)], [(94, 36), (93, 28)], [(86, 10), (76, 4)]): run(G, pts, 'W')         # the sweep of the arm
-for pts in ([(17, 6), (9, 5)], [(16, 10), (6, 10)], [(18, 14), (11, 15)]): run(G, pts, 'W')                           # where the rod left his hand
-write(G, 'marid_throw_4', 'Marid throw 4 of 5: thrown (96x96; the flying rod starts at about (22, 9))')
-G, dx, dy = start(('attack', 5), (0, 0, 22, 14))
-write(G, 'marid_throw_5', 'Marid throw 5 of 5: settles (96x96)')
+# (his throw is typed in marid_throw_plan.py, in a 128 x 96 frame)
