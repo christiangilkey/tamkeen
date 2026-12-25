@@ -168,11 +168,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     if (sheet) { arena = sheet; floorPlan = lower.lay ? { ...plan, lay: lower.lay } : plan; }
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
-  // (with a second floor on the sheet, what follows builds on floor 1 as on a map of its own: its last row is an edge, not
-  // the middle of a taller map. Without that the fenced plot could stand against it and shut a corner off)
-  const upstairs = (fn) => { if (!floorPlan) return fn(); const rows = shared.rows; shared.rows = shared.floors[0].rows; try { return fn(); } finally { shared.rows = rows; } };
-  const jumpSpots = jump && !laid ? upstairs(() => layJumpSpots(shared, ground)) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
-  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? upstairs(() => layHills(shared, ground, HG.HIGH_AREAS[area])) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
+  const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
+  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
@@ -582,7 +579,8 @@ function layJumpSpots(map, ground) {
     const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
     return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
   };
-  const spots = JP.laySpots(map, st, open, T);
+  // (with a second floor on the sheet, floor 1's last row is an edge, not the middle of a taller map: else the fenced plot could stand against it and shut a corner off)
+  const spots = JP.laySpots(map.floors ? { ...map, rows: map.floors[0].rows } : map, st, open, T);
   const breakIt = ground.breakProp || battlemap.breakProp;
   for (const sp of spots) { const half = (sp.size - 1) / 2 * T; for (let dy = -half; dy <= half; dy += T) for (let dx = -half; dx <= half; dx += T) breakIt(map, sp.x + dx, sp.y + dy); }
   if (spots.length && Array.isArray(map.decals)) map.decals = map.decals.filter((d) => { const i = Math.floor(d.y / T) * map.cols + Math.floor(d.x / T); return before[i] === map.tiles[i]; });
