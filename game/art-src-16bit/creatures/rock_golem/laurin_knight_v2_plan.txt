@@ -488,4 +488,26 @@ K O=#2e222f K=#313638 d=#3e3546 m=#625565 n=#7f708a w=#9babb2 1=#165a4c 2=#23906
 22 17:K
 31 19:n
 33 20:d
+# ---- the owner's three fixes, 2026-12-25 (typed by hand, drawn over what is above) ----
+# 1. the blade's tip stands clear of the face: two rows shorter and a sharper point
+24 55:_
+25 54:__
+26 54:__
+27 53:__W
+28 52:__45
+29 51:__453
+30 50:__4533
+31 49:_45332
+# 2. loose pixels at the feet and the shin plate become solid shapes: one clean claw a foot, a plain plate edge
+45 36:4543___
+46 40:___
+53 42:_
+54 42:34__
+55 42:2345_
+54 25:23
+55 25:123
+# 3. a sharper helmet edge: a pale rim along the brow with a small peak at the front, the crown of the helmet lit
+15 39:wwnnn
+16 38:wnn
+19 44:nwwwwwwwmd
 OUTLINE
