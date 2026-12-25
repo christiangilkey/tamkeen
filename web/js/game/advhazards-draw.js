@@ -323,7 +323,7 @@ export function hazardDrawer({ ctx, want }) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = "source-over";
     g.clearRect(0, 0, cw, ch);
-    g.fillStyle = rgba(C.ink, 0.94);
+    g.fillStyle = rgba(C.ink, dark.veil || 0.94);
     g.fillRect(0, 0, cw, ch);
     g.setTransform(m);
     g.globalCompositeOperation = "destination-out";

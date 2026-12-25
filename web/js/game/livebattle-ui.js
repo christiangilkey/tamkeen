@@ -1947,6 +1947,7 @@ export function runLiveBattle(setup, vocab) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale(body.flip * body.sx, body.sy);
     }
+    if (img && side === "me" && NET && NET.rim && !(body && body.hide)) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
     if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);

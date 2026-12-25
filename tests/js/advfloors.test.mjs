@@ -693,11 +693,11 @@ test("the switch off: the Archive's ink is waded through as today, and none of t
 });
 
 test("each floor lies on its own ground: no square of the other shows at a pool's corner", () => {
-  for (const [id, first, second] of [["dungeon", "stone_floor", "dungeon_lower_floor"], ["archive", "ink_boards", "archive_lower_floor"]]) for (const seed of [1, 2, 3]) {
+  for (const [id, first, second] of [["dungeon", "stone_floor", "dungeon_lower_floor"], ["archive", null, "ink_boards"]]) for (const seed of [1, 2, 3]) {
     const m = area(seed, { id }).map, F = m.floors;
     for (let f = 0; f < 2; f++) for (let cy = F[f].y0; cy <= F[f].y0 + F[f].rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
       const ids = battlemap.drawCorners(m, cx, cy).map((l) => l.terrain);
-      assert.ok(!ids.includes(f ? first : second) && !(id === "archive" && ids.includes("stone_floor")), `${id}, seed ${seed}: ${ids} on floor ${f + 1}`);
+      assert.ok(!(first && ids.includes(f ? first : second)) && !(id === "archive" && ids.includes("stone_floor")), `${id}, seed ${seed}: ${ids} on floor ${f + 1}`);
       assert.ok(!ids.includes("shallows"), "one kind of water");
     }
     assert.ok(m.advTiles.includes(second) && m.tiles.includes(second));

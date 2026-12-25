@@ -62,7 +62,6 @@ export const GROUND = {
   ink_boards: { name: "Ink-stained boards", soon: true, stand: "wood_floor", area: "archive", text: "", opts: {} },
   parchment_floor: { name: "Parchment floor", soon: true, stand: "sand", area: "archive", text: "", opts: {} },
   ink_pool: { name: "Ink pool", soon: true, anim: true, like: "mud", soonLike: "deep_water", soonOpts: { under: null }, stand: "mud", area: "archive", story: "inkling" },
-  archive_lower_floor: { name: "Old boards", soon: true, stand: "wood_floor", area: "archive", text: "", opts: {} }, // (the reading gallery's own ground, advfloors.js)
   shelf_wall: { name: "Shelves", soon: true, like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
   // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw

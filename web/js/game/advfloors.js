@@ -45,7 +45,7 @@ export const FLOOR_AREAS = {
   dungeon: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "big"] }, layout: "hall", own: ["stone_floor", "dungeon_lower_floor"], letters: 18, hazard: "first", art: "dungeon_",
     name: "The drowned hall", there: "Down to the drowned hall.", back: "Back up." },
   // over the stacks, one wide quiet reading floor between low shelves: the ink never reaches it, and one can drop into the hall
-  archive: { rows: 30, off: 10, stairs: 2, drops: 3, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", own: ["ink_boards", "archive_lower_floor"], letters: 18, hazard: "first", art: "archive_", up: true,
+  archive: { rows: 30, off: 10, stairs: 2, drops: 3, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", letters: 18, hazard: "first", art: "archive_", up: true,
     name: "The reading gallery", there: "Up to the reading gallery.", back: "Back down." },
 };
 /** Said after the line above while the Waystone sleeps, so nobody searches the wrong floor for it (English, for t()). */

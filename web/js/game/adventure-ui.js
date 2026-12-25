@@ -25,6 +25,7 @@ import { attacksOf } from "./advmoveup.js";
 import { sheet } from "./info.js";
 import * as ST from "./advstarts.js";
 import * as LT from "./advlight.js";
+import { lightFloors } from "./advfloorlight.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
@@ -400,6 +401,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
+  if (feature("adv_floors") && FLOORS.FLOOR_AREAS[area]) lightFloors(net, { area, sky: LT.lookSky, look: look || LT.lookOf(area, seed, (run && run.loop) || 0, { mixed: feature("adv_looks") }) }); // (the levels with a second floor have a light of their own)
   return net;
 }
 
