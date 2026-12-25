@@ -8,13 +8,19 @@ His head, horns, burning shoulders, chest and loincloth are his own finished pic
 by pushing bands of rows sideways (typed), the head set on it whole, dropped and tilted by typed amounts.
 Typed here: every arm and leg (shoulder or hip, elbow or knee, wrist or ankle, and the thickness at each), built in
 his own tones across the limb (light on the upper left, dark below, a rim on the far edge), with the swell of the
-muscle, a dark notch inside the bend and a few glowing cracks; the fists, the open hand and the feet in the air; every
+muscle, a dark notch inside the bend and a few glowing cracks on the arms; the fists and the feet in the air; every
 tongue of every flame (foot, tip, thickness, bend); the sparks.
-  1 the crouch: sunk 12 px, head ducked, knees wide, elbows back and up, a small flame on his right fist
-  2 the spear: driving up and left, near knee to the belly, far leg stretched behind with a plume, the fist raised
-  3 the high point: leaning back, the fist cocked over his head with a big ball of flame, the other arm swept back
-  4 down: folded forward, the fist swung over and down with an arc of fire behind it, front foot reaching
-  5 the landing: the fist on the ground, the ring of flame bursting from it and running out both ways"""
+HIS SHEET, measured on his standing picture (the owner, 2026-12-25: 'his legs here are all messed up'):
+  leg: hip under the cloth (idle row 54, x 40 and 54), thigh 18 to 20 long and 13 thick, under the cloth; knee; shin 13
+  to 15 long, 9 to 10 thick with the calf; his own heavy grey foot, 12 x 6. No glowing cracks on the legs.
+  arm: upper arm 16 from inside the shoulder (idle 23,31 and 66,31), forearm 18, then the fist. Lengths are printed.
+Every leg here is built from the hip in that order, the cloth lying over the thigh and following it to just above the
+knee; every arm starts inside the shoulder, behind the chest and under the flames, with no cap.
+  1 the crouch: a real squat, thighs outward, shins upright, feet flat; elbows back and up, a small flame on his fist
+  2 going up: near knee up in front with the shin hanging from it, far leg pushed out behind, the fist raised
+  3 the high point: both knees bent, shins folded back and down, the fist cocked by his head with a big ball of flame
+  4 down: folded forward, near thigh forward and shin down, the fist swung over and down with an arc of fire behind it
+  5 the landing: weight on the fist, near foot flat with the knee up, far leg back with its knee by the ground"""
 import os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))
@@ -49,8 +55,8 @@ def body(G, ux, uy, bands=(), drop=0, tilt=0):
             if y <= last: return d
         return 0
     head = lambda x, y: y <= 13 or (y <= 21 and 39 <= x <= 53)
-    arm = lambda x, y: (x <= 29 and y >= 34) or (x >= 66 and 27 <= y <= 40) or (x >= 76 and y <= 40)
-    for y in range(22, 73):
+    arm = lambda x, y: (x <= 29 and y >= 34) or (x >= 66 and 27 <= y <= 40) or (x >= 76 and y <= 40) or (x >= 74 and y <= 21)      # the last: two outline pixels of the raised forearm, which floated beside the horn
+    for y in range(22, 59):                                                      # down to the cloth's waist; each thigh gets its own cloth
         for x in range(96):
             if IDLE[y][x] != '.' and not arm(x, y) and ok(x + ux + by(y), y + uy): G[y + uy][x + ux + by(y)] = IDLE[y][x]
     for y in range(14, 22):                                                      # the burning shoulders, beside the head
@@ -145,78 +151,153 @@ def dots(G, pts, c):
     for x, y in pts:
         if ok(x, y): G[y][x] = c
 
+# ---------------------------------------------------------------- legs, from the hip
+SKIN_N, SKIN_F = 'GLLGggkkg', 'gGGggkkkk'                                       # across a leg, lit side first: the near one, the one in shade
+CLOTH_N, CLOTH_F = '1q11F1fff', '111F1ffff'                                     # across the cloth: q a lighter streak, F a fold line (both broken along the thigh), f the shade
+HANG = ['.....HHkk..', '....HHHHkk.', '...HvHHHkkk', '..HvHHHHkkk', '.HHHHHHkkk.', 'HHHOHHkkk..', 'HHHOHkkk...', 'HHOHkk.....', '.HH........']       # his foot in the air, toes hanging down to the left; the ankle joins at the top right
+POINT = ['.HHkk....', 'HvHHkk...', 'HvHHHkk..', 'HHHHHkk..', '.HHHHHkk.', '.HHHHHkk.', '..HHHOHkk', '..HHHOHkk', '...HHOHkk', '....HHOkk', '.....Hkk.']       # toes pointing down and back; the ankle joins at the top left
+flip = lambda shape: [r[::-1] for r in shape]
+TATTERS = [(4, 4), (0, 2), (-4, 5)]                                             # across the thigh from its middle (px toward the light), how far past the hem
+def tube(pts, ws):
+    cells = {}; run = 0.0
+    for k, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:])):
+        L = max(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5, 1.0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; nx, ny = -uy, ux
+        if nx + ny * 1.3 > 0: nx, ny = -nx, -ny                                 # across, toward the light (up and left)
+        n = int(L * 2) + 1
+        for i in range(n + 1):
+            t = i / float(n); cx = x0 + (x1 - x0) * t; cy = y0 + (y1 - y0) * t; r = (ws[k] + (ws[k + 1] - ws[k]) * t) / 2.0
+            for y in range(int(cy - r - 1), int(cy + r + 2)):
+                for x in range(int(cx - r - 1), int(cx + r + 2)):
+                    d2 = (x - cx) ** 2 + (y - cy) ** 2
+                    if ok(x, y) and d2 <= r * r and ((x, y) not in cells or d2 < cells[(x, y)][0]): cells[(x, y)] = (d2, ((x - cx) * nx + (y - cy) * ny) / r, run + L * t)
+        run += L
+    return cells
+LENGTHS = []
+def leg(G, hip, knee, ankle, foot, at, far=False, over=True, cloth=0.8):
+    """One leg from the hip: thigh (13 thick at the hip, 10 at the knee), knee, shin with the calf (9, 10, 7), then the
+    foot typed or his own, stamped at `at`. The cloth lies over the thigh from the hip to `cloth` of its length."""
+    dist = lambda a, b: ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+    LENGTHS.append((round(dist(hip, knee), 1), round(dist(knee, ankle), 1)))
+    idx = lambda v: max(0, min(8, int((1 - v) * 4.5))); skin = SKIN_F if far else SKIN_N; paint = {}
+    calf = (knee[0] + (ankle[0] - knee[0]) * 0.35, knee[1] + (ankle[1] - knee[1]) * 0.35)
+    for q, (d2, v, run) in tube([hip, knee], [13, 10]).items(): paint[q] = skin[idx(v)]
+    for q, (d2, v, run) in tube([knee, calf, ankle], [9, 10, 7]).items(): paint[q] = skin[idx(v)]
+    ix, iy = (hip[0] - knee[0]) + (ankle[0] - knee[0]), (hip[1] - knee[1]) + (ankle[1] - knee[1]); m = max((ix * ix + iy * iy) ** 0.5, 1.0)
+    for d in (4.2, 3.2, 2.2):                                                    # the dark fold behind the knee
+        q = (int(round(knee[0] + ix / m * d)), int(round(knee[1] + iy / m * d)))
+        if q in paint: paint[q] = 'O' if d > 3 else 'k'
+    end = (hip[0] + (knee[0] - hip[0]) * cloth, hip[1] + (knee[1] - hip[1]) * cloth); cl = tube([hip, end], [15, 13]); total = dist(hip, end); ct = CLOTH_F if far else CLOTH_N
+    for q, (d2, v, run) in cl.items():
+        c = ct[idx(v)]
+        if c == 'q' and int(run) % 7 >= 4: c = '1'
+        if c == 'F': c = 'f' if int(run) % 6 < 4 else '1'
+        paint[q] = c
+    ux, uy = (knee[0] - hip[0]) / max(dist(hip, knee), 1.0), (knee[1] - hip[1]) / max(dist(hip, knee), 1.0)
+    for q in list(cl):                                                           # the hem: a dark edge at the cloth's end, and its shadow on the knee
+        along = (q[0] - hip[0]) * ux + (q[1] - hip[1]) * uy
+        if along > total + 1.5: paint[q] = 'f'
+        nxt = (int(round(q[0] + ux * 1.5)), int(round(q[1] + uy * 1.5)))
+        if nxt not in cl and paint.get(nxt, '.') in skin and along > total: paint[nxt] = 'k'
+    nx, ny = -uy, ux
+    if nx + ny * 1.3 > 0: nx, ny = -nx, -ny
+    for off, n in TATTERS:                                                       # the ragged hem: three tatters hanging past the cloth's end, each its own length
+        for k in range(n):
+            for w in ((0, 1) if k < n - 1 else (0,)):
+                q = (int(round(end[0] + nx * (off + w) + ux * (1 + k))), int(round(end[1] + ny * (off + w) + uy * (1 + k))))
+                if ok(*q) and q in paint: paint[q] = 'f' if (k == n - 1 or far) else '1'
+    for j, row in enumerate(foot):
+        for i, c in enumerate(row):
+            if c != '.' and ok(at[0] + i, at[1] + j): paint[(at[0] + i, at[1] + j)] = c
+    if over:
+        for (x, y), c in paint.items():
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + a, y + b)
+                if ok(*q) and q not in paint and G[q[1]][q[0]] != '.' and not (c in '1qf' and G[q[1]][q[0]] in '1qf'): G[q[1]][q[0]] = 'O'      # cloth runs into cloth without a line
+    for (x, y), c in paint.items():
+        if over or G[y][x] == '.': G[y][x] = c
+def arm(G, a, b, c, over=False):
+    dist = lambda p, q: ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5
+    LENGTHS.append(('arm', round(dist(a, b), 1), round(dist(b, c), 1)))
+    limb(G, a, b, c, (10, 8, 7), over=over, cracks=CR)
+def shifted(tongues, dx, dy): return [((f[0] + dx, f[1] + dy), (t[0] + dx, t[1] + dy), w, bend) for f, t, w, bend in tongues]
+
 # ---------------------------------------------------------------- 1: the crouch
 G = new(); body(G, 8, 28, drop=3)
-limb(G, (46, 100), (30, 97), (33, 104), (9, 9, 7)); limb(G, (62, 100), (80, 97), (77, 104), (9, 9, 7)); stamp(G, 26, 102, FOOT_L); stamp(G, 72, 102, FOOT_R)
-limb(G, (28, 62), (15, 57), (25, 78), (10, 8, 7), cracks=CR); stamp(G, 20, 78, FIST)                                # elbows back and up, fists by the hips
-limb(G, (81, 61), (97, 57), (88, 78), (10, 8, 7), cap=True, cracks=CR); stamp(G, 84, 78, FIST)
+leg(G, (48, 82), (31, 89), (32, 103), FOOT_L, (25, 102)); leg(G, (62, 82), (79, 89), (78, 103), FOOT_R, (72, 102), far=True)      # a real squat: thighs outward, shins upright, feet flat
+arm(G, (31, 59), (16, 54), (24, 71)); stamp(G, 19, 71, FIST)                                                        # elbows back and up, fists by the hips
+arm(G, (74, 59), (89, 54), (83, 71)); stamp(G, 79, 71, FIST)
 outline(G)
-F = set(); tongue(F, (23, 80), (20, 66), 7, 1); tongue(F, (26, 80), (27, 70), 5, -1); tongue(F, (20, 80), (15, 73), 4); fire(G, F, False)   # the small flame on his right fist
-stamp(G, 20, 79, FIST[1:]); outline(G)
+F = set(); tongue(F, (22, 73), (19, 59), 7, 1); tongue(F, (25, 73), (26, 63), 5, -1); tongue(F, (19, 73), (14, 66), 4); fire(G, F, False)   # the small flame on his right fist
+stamp(G, 19, 72, FIST[1:]); outline(G)
 dots(G, [(22, 98), (16, 94), (88, 99), (94, 95), (50, 108), (60, 106)], '6'); dots(G, [(20, 92), (90, 91), (10, 100), (100, 102)], '4')
 write(G, 1, 'Ifrit blazing leap 1 of 5: the crouch')
-# ---------------------------------------------------------------- 2: the spear
+# ---------------------------------------------------------------- 2: going up
 LEAN2 = [(3, -17), (7, -16), (11, -15), (15, -14), (19, -13), (23, -12), (27, -11), (31, -10), (35, -9), (39, -8), (43, -7), (47, -6), (51, -5), (55, -4), (59, -3), (63, -2), (67, -1)]
-G = new(); body(G, 14, 4, LEAN2, tilt=1)
-limb(G, (68, 76), (79, 89), (89, 101), (9, 8, 6)); stamp(G, 86, 101, FOOT_BACK)                                      # the far leg stretched out behind
-limb(G, (84, 36), (95, 47), (100, 59), (10, 8, 7), cap='join', cracks=CR); stamp(G, 96, 59, FIST)                      # the other arm back
-limb(G, (27, 35), (20, 25), (15, 15), (10, 8, 7), cracks=CR); stamp(G, 9, 8, FIST)                                   # his right fist raised
+G = new(); leg(G, (64, 58), (75, 75), (86, 85), POINT, (83, 85), far=True)                                           # the far leg pushed out behind, toes last off the ground
+body(G, 14, 4, LEAN2, tilt=1)
+arm(G, (70, 35), (83, 44), (95, 57)); stamp(G, 91, 57, FIST)                                                        # the other arm back
+arm(G, (27, 35), (11, 32), (15, 15)); stamp(G, 9, 8, FIST)                                                          # his right fist raised, elbow out
 outline(G)
-limb(G, (55, 75), (41, 65), (45, 80), (10, 9, 7), over=True, cracks=CR); stamp(G, 42, 81, FOOT_AIR)                  # the near knee pulled up to the belly
+leg(G, (50, 58), (33, 68), (36, 83), HANG, (27, 83))                                                                # the near knee up in front, the shin hanging from it, the foot under the knee
 outline(G)
-F = set()                                                                                                           # the plume off the stretched leg and foot
-for foot, tip, w, bend in (((74, 82), (92, 90), 8, 2), ((78, 88), (104, 96), 11, -2), ((82, 94), (111, 106), 14, 2), ((86, 99), (108, 111), 13, -2), ((88, 103), (96, 111), 10, 1), ((90, 100), (111, 92), 8, 2),
-                           ((80, 98), (86, 111), 8, -1), ((70, 78), (82, 82), 5, 1), ((84, 92), (100, 84), 6, 2)): tongue(F, foot, tip, w, bend)
+F = set()                                                                                                           # the plume off the pushing leg and foot
+for foot, tip, w, bend in shifted((((74, 82), (92, 90), 8, 2), ((78, 88), (104, 96), 11, -2), ((82, 94), (111, 106), 14, 2), ((86, 99), (108, 111), 13, -2), ((88, 103), (96, 111), 10, 1), ((90, 100), (111, 92), 8, 2),
+                           ((80, 98), (86, 111), 8, -1), ((70, 78), (82, 82), 5, 1), ((84, 92), (100, 84), 6, 2)), -2, -8): tongue(F, foot, tip, w, bend)
 fire(G, F)
 F = set(); tongue(F, (13, 9), (10, 0), 7, 1); tongue(F, (16, 9), (18, 1), 5, -1); tongue(F, (10, 9), (5, 3), 4, 1); fire(G, F, False); stamp(G, 9, 9, FIST[1:])
 outline(G)
-write(G, 2, 'Ifrit blazing leap 2 of 5: up, the spear')
+write(G, 2, 'Ifrit blazing leap 2 of 5: going up')
 # ---------------------------------------------------------------- 3: the high point
 LEAN3 = [(5, 11), (11, 10), (17, 9), (23, 8), (29, 7), (35, 6), (41, 5), (47, 4), (53, 3), (59, 2), (65, 1)]
-G = new(); body(G, 6, 22, LEAN3, tilt=-2)
-limb(G, (66, 96), (80, 103), (93, 97), (9, 8, 6)); stamp(G, 91, 94, FOOT_BACK)                                       # the far leg trailing, bent
-limb(G, (40, 52), (31, 28), (58, 14), (10, 8, 7), cracks=CR)                                                        # the same arm cocked over his head, elbow high
-limb(G, (92, 56), (102, 68), (105, 80), (10, 8, 7), cap='join', cracks=CR); stamp(G, 100, 80, FIST)                 # the other arm swept back, as in 2: his chest stays free under the ball
+G = new(); leg(G, (62, 76), (60, 94), (74, 99), flip(HANG), (71, 98), far=True)                                      # the far leg: knee down, shin folded back
+body(G, 6, 22, LEAN3, tilt=-2)
+arm(G, (35, 53), (24, 41), (33, 25))                                                                               # the same arm cocked beside his head, elbow out, as far as it reaches
+arm(G, (78, 53), (91, 62), (96, 79)); stamp(G, 91, 79, FIST)                                                        # the other arm swept back: his chest stays free under the ball
 outline(G)
-limb(G, (51, 95), (37, 87), (40, 102), (10, 9, 7), over=True, cracks=CR); stamp(G, 37, 103, FOOT_AIR)                # the near knee up
+leg(G, (48, 76), (32, 84), (43, 94), flip(HANG), (40, 93))                                                          # the near knee up and forward, the shin folded back and down
 outline(G)
-F = set(); tongue(F, (60, 16), (74, 12), 26); tongue(F, (64, 14), (70, 18), 24)                                     # the ball of flame, 26 px, and its tongues licking backward
-for foot, tip, w, bend in (((72, 8), (92, 0), 10, 2), ((76, 14), (100, 10), 11, -2), ((74, 22), (98, 26), 9, 2), ((66, 4), (78, 0), 7, 1), ((70, 26), (86, 36), 7, -2), ((80, 18), (108, 20), 6, 2),
-                           ((58, 6), (52, 0), 6, -1), ((54, 22), (46, 26), 5, 1)): tongue(F, foot, tip, w, bend)
+F = set(); tongue(F, (39, 18), (53, 14), 26); tongue(F, (43, 16), (49, 20), 24)                                     # the ball of flame, 26 px, and its tongues licking backward
+for foot, tip, w, bend in shifted((((72, 8), (92, 0), 10, 2), ((76, 14), (100, 10), 11, -2), ((74, 22), (98, 26), 9, 2), ((66, 4), (78, 0), 7, 1), ((70, 26), (86, 36), 7, -2), ((80, 18), (108, 20), 6, 2),
+                           ((58, 6), (52, 0), 6, -1), ((54, 22), (46, 26), 5, 1)), -21, 2): tongue(F, foot, tip, w, bend)
 fire(G, F, True, True); outline(G)
-stamp(G, 54, 9, FIST); outline(G)
-write(G, 3, 'Ifrit blazing leap 3 of 5: the high point, the ball of flame cocked over his head')
+stamp(G, 29, 20, FIST); outline(G)
+write(G, 3, 'Ifrit blazing leap 3 of 5: the high point, the ball of flame cocked by his head')
 # ---------------------------------------------------------------- 4: down
 LEAN4 = [(y, -int((72 - y) * 0.47)) for y in range(1, 72, 2)]
-G = new(); body(G, 34, 12, LEAN4, drop=5, tilt=3)
-limb(G, (86, 86), (98, 91), (106, 81), (9, 8, 6)); stamp(G, 102, 76, FOOT_BACK)                                      # the back leg still up behind
-limb(G, (89, 46), (100, 55), (106, 68), (10, 8, 7), cap='join', cracks=CR); stamp(G, 101, 68, FIST)                    # the other arm swings back
-limb(G, (72, 86), (60, 95), (52, 104), (10, 9, 7), cracks=CR); stamp(G, 47, 103, FOOT_AIR)                           # the front foot reaching for the ground
+G = new(); leg(G, (81, 66), (90, 83), (104, 88), flip(HANG), (100, 88), far=True)                                    # the back leg bent behind: thigh down, shin level, foot hanging
+body(G, 34, 12, LEAN4, drop=5, tilt=3)
+arm(G, (81, 43), (94, 52), (103, 68)); stamp(G, 98, 68, FIST)                                                       # the other arm swings back
 outline(G)
-limb(G, (36, 44), (25, 55), (17, 67), (10, 8, 7), over=True, cracks=CR)                                             # the flaming fist swung over and down in front
+leg(G, (67, 66), (50, 73), (48, 88), HANG, (39, 88))                                                                # the near leg: thigh forward, shin down, the foot reaching for the ground
+outline(G)
+arm(G, (38, 43), (27, 55), (16, 69), over=True)                                                                    # the flaming fist swung over and down in front
 outline(G)
 F = set()                                                                                                           # the arc of fire behind the fist, from over his head down to it
-ARC = [(92, 16), (78, 7), (62, 3), (46, 4), (32, 9), (20, 19), (12, 33), (9, 48), (11, 62)]
+ARC = [(92, 16), (78, 7), (62, 3), (46, 4), (32, 9), (20, 19), (12, 33), (9, 48), (10, 64)]
 for (p, q), w in zip(zip(ARC, ARC[1:]), (5, 9, 13, 16, 18, 17, 14, 11)): tongue(F, p, q, w); tongue(F, q, p, w)
 for foot, tip, w, bend in (((70, 4), (88, 0), 7, 1), ((52, 3), (68, -6), 8, 1), ((36, 6), (50, -6), 9, 2), ((24, 14), (32, -2), 9, 2), ((14, 26), (16, 8), 9, 2), ((9, 40), (2, 22), 8, 2), ((8, 54), (0, 40), 7, 1),
                            ((86, 12), (104, 12), 6, -1), ((96, 18), (110, 26), 5, 1), ((44, 10), (56, 16), 6, -1), ((26, 22), (36, 28), 6, -1), ((16, 38), (24, 44), 5, -1)): tongue(F, foot, tip, w, bend)
 fire(G, F, True, True)
-F = set(); tongue(F, (15, 70), (10, 58), 9, 1); tongue(F, (19, 70), (22, 60), 6, -1); tongue(F, (12, 72), (5, 66), 5, 1); fire(G, F, False, True)
-stamp(G, 12, 68, FIST_DOWN); outline(G)
+F = set(); tongue(F, (14, 72), (9, 60), 9, 1); tongue(F, (18, 72), (21, 62), 6, -1); tongue(F, (11, 74), (4, 68), 5, 1); fire(G, F, False, True)
+stamp(G, 11, 70, FIST_DOWN); outline(G)
 write(G, 4, 'Ifrit blazing leap 4 of 5: down, the fist swung over with an arc of fire')
 # ---------------------------------------------------------------- 5: the landing
-G = new(); body(G, 10, 30, [(12, -5), (24, -4), (34, -3), (46, -2), (58, -1)], drop=3, tilt=2)
-limb(G, (48, 102), (31, 98), (35, 105), (9, 9, 7)); limb(G, (64, 102), (84, 97), (82, 105), (9, 9, 7)); stamp(G, 28, 102, FOOT_L); stamp(G, 77, 102, FOOT_R)
-limb(G, (82, 62), (99, 55), (105, 41), (10, 8, 7), cap='join', cracks=CR); stamp(G, 100, 33, FIST)                     # the other arm thrown back
-limb(G, (27, 64), (15, 81), (22, 96), (10, 8, 7), cracks=CR)                                                        # the fist on the ground
+G = new(); leg(G, (63, 92), (80, 100), (94, 98), POINT, (92, 98), far=True)                                          # the far leg set back, its knee by the ground, toes dug in
+body(G, 10, 38, [(12, -5), (24, -4), (34, -3), (46, -2), (58, -1)], drop=3, tilt=2)
+arm(G, (73, 69), (88, 63), (97, 48)); stamp(G, 92, 40, FIST)                                                        # the other arm thrown back
+outline(G)
+leg(G, (49, 92), (31, 88), (32, 103), FOOT_L, (25, 102))                                                            # the near foot flat, the knee up
+outline(G)
+arm(G, (30, 69), (19, 81), (17, 99), over=True)                                                                    # the weight on the fist
 outline(G)
 F = set()                                                                                                           # the ring of flame: it bursts from the fist and runs out both ways along the ground
-for foot, tip, w, bend in (((22, 106), (8, 68), 11, 3), ((24, 106), (30, 62), 11, -3), ((18, 107), (0, 82), 10, 2), ((28, 107), (46, 78), 10, -2), ((14, 108), (0, 96), 8, 1), ((34, 108), (54, 90), 9, -1),
-                           ((21, 104), (18, 74), 8, 0), ((44, 109), (58, 92), 8, -1), ((54, 109), (66, 95), 7, -1), ((64, 109), (76, 94), 8, -1), ((74, 109), (86, 96), 7, -1), ((84, 109), (96, 95), 8, -1),
-                           ((94, 109), (104, 97), 7, -1), ((102, 109), (111, 99), 6, -1), ((8, 109), (0, 103), 5, 0)): tongue(F, foot, tip, w, bend)
+for foot, tip, w, bend in (((18, 106), (4, 68), 11, 3), ((20, 106), (26, 62), 11, -3), ((14, 107), (0, 82), 10, 2), ((24, 107), (42, 78), 10, -2), ((10, 108), (0, 96), 8, 1), ((34, 108), (54, 90), 9, -1),
+                           ((17, 104), (14, 74), 8, 0), ((44, 109), (58, 92), 8, -1), ((54, 109), (66, 95), 7, -1), ((64, 109), (76, 94), 8, -1), ((74, 109), (86, 96), 7, -1), ((84, 109), (96, 95), 8, -1),
+                           ((94, 109), (104, 97), 7, -1), ((102, 109), (111, 99), 6, -1), ((6, 109), (0, 103), 5, 0)): tongue(F, foot, tip, w, bend)
 for x in range(0, 112):                                                                                             # the ring itself: four rows thick by the fist, three a little further out, two at the edges
     for y in range(107 if 4 <= x <= 44 else 108 if x <= 70 else 109, 111): F.add((x, y))
 fire(G, F, True, True)
-stamp(G, 17, 97, FIST_DOWN); outline(G)
+stamp(G, 12, 100, FIST_DOWN); outline(G)
 dots(G, [(8, 78), (30, 70), (44, 82), (2, 84), (60, 92), (96, 94)], '6'); dots(G, [(16, 72), (36, 78), (50, 90), (108, 98)], '4')
-write(G, 5, 'Ifrit blazing leap 5 of 5: the landing, the fist on the ground and the ring of flame')
+write(G, 5, 'Ifrit blazing leap 5 of 5: the landing, the weight on the fist and the ring of flame')
+print('thigh, shin and upper arm, forearm:', LENGTHS)
