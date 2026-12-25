@@ -41,7 +41,7 @@ test("no picture was forgotten: each ground, prop and decal picture has a row th
   const left = waitingArt().filter((f) => f.startsWith("battle/terrain/")).map((f) => f.slice(15, -4)).filter((n) => {
     if (n.startsWith("prop_")) return !(AR.AREA_PROPS[n.slice(5)] || {}).soon;
     if (n.startsWith("decal_")) return !(AR.AREA_DECALS[n.slice(6)] || {}).soon;
-    const g = n.replace(/(_fill)?(_anim)?$/, "");
+    const g = n.replace(/(_v)?(_fill)?(_anim)?$/, ""); // (boardwalk_v: the boardwalk running north to south)
     return !(AR.GROUND[g] || {}).soon && !battlemap.SHEETS[g];
   });
   assert.deepEqual(left, ["archive_lower_floor", "archive_lower_floor_fill"], "(the Archive's darker boards: the lighter ones were picked)");

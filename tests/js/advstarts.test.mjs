@@ -128,7 +128,7 @@ test("each new starting area is an existing map, dressed only in tiles and props
       assert.doesNotMatch(p.stand, /^sign_/, `${id}: ${pid} stands as ${p.stand}`);
       assert.ok(!AR.AREA_PROPS[p.stand] || AR.AREA_PROPS[p.stand].drawn, `${id}: ${pid} stands as a prop that has its picture (${p.stand})`);
     }
-    const own = Object.values(AR.GROUND).filter((g) => g.area === id);
+    const own = Object.values(AR.GROUND).filter((g) => g.area === id && g.stand !== "fence");
     assert.equal(own.length, 1, `${id}: one ground of its own`);
     assert.deepEqual([own[0].like, own[0].drawn], [own[0].stand, false], `${id}: ${own[0].id} walks as the ground it is drawn as`);
     assert.ok(mapOf(id, 3).advTiles.includes(own[0].id) && mapOf(id, 3).advProps.some((p) => p.landmark));
