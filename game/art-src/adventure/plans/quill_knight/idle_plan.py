@@ -108,10 +108,10 @@ put(28, 19, 'OfddsddO')
 put(28, 20, 'OddsddO')
 put(29, 21, 'OdsdO')
 
-# the gold nib; its breather hole is the eye, glowing violet; the slit runs to the tip; an ink drop falls
-put(16, 43, 'OYYyynNO')
-put(15, 44, 'OYYLVnNO')
-put(15, 45, 'OYyVVnO')
+# the gold nib; its breather hole is the eye, glowing violet (bigger and brighter since the owner's yes, 2026-12-25); the slit runs to the tip; an ink drop falls
+put(16, 43, 'OYVLVnNO')
+put(15, 44, 'OYVLWLNO')
+put(15, 45, 'OYVLVnO')
 put(14, 46, 'OYyOnNO')
 put(14, 47, 'OYyOnO')
 put(13, 48, 'OYyOnO')
