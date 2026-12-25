@@ -37,6 +37,7 @@ import { getGame, saveGame } from "./game.js";
 import { answerSwitch } from "./answersay.js";
 import { runLiveBattle } from "./livebattle-ui.js";
 import { startAdventure, savedRun } from "./adventure-ui.js";
+import { newRunBox, whereOf } from "./advresume-ui.js";
 import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
@@ -551,7 +552,7 @@ function kindsBlock(game, show) {
   };
   if (feature("adventure")) {
     add("adventure", `<span class="bt-kind-art bt-kind-waystone"></span>`, "Adventure",
-      savedRun() ? t("Carry on from the last Waystone") : t("A run through the fog"));
+      feature("adv_resume") && savedRun() ? t("Continue run · {0}", whereOf(savedRun()).area) : savedRun() ? t("Carry on from the last Waystone") : t("A run through the fog"));
   }
   add("quick", portrait(wildTeam(Math.random, 1)[0], 48), "Quick battles", t("A wild encounter or a rental duel"));
   const { beaten } = gymProgress(game);
@@ -747,7 +748,10 @@ function adventureBlock(vocab, close) {
   run.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
   g.append(run);
   const saved = savedRun();
-  if (saved) { // (stopped at a Waystone: carry on from there)
+  if (saved && feature("adv_resume")) { // (the owner, 2026-12-25: "you could have like a continue run here")
+    g.prepend(continueTile(saved, () => startAdventure(vocab, { close, resume: true })));
+    run.onclick = async () => { const go = await newRunBox(); if (go) startAdventure(vocab, { close, resume: go === "go" }); };
+  } else if (saved) { // (stopped at a Waystone: carry on from there)
     const on = tile({ pic: "", name: "Carry on", sub: "From the last Waystone", open: () => startAdventure(vocab, { close, resume: true }) });
     on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
     g.prepend(on);
@@ -769,6 +773,20 @@ function adventureBlock(vocab, close) {
   book.querySelector(".gs-tile-pic").innerHTML = icon("adventure/ui/book", 48); // (the items art brief's book, 16 px drawn 3x)
   g.append(book);
   b.append(g);
+  return b;
+}
+
+/** (prototype adv_resume) "Continue run", across both tiles' width: the creature that was out, the area, the Waystone's
+ * cards and the loose letters. */
+function continueTile(saved, open) {
+  const w = whereOf(saved), game = getGame();
+  const who = game.roster.find((g) => g && g.seed === w.out) || game.roster[teamOf(game)[0]] || null;
+  const b = h(`<button type="button" class="gs-tile bt-continue"><span class="gs-tile-pic"></span><span class="bt-continue-text"><strong></strong><span dir="auto"></span><small dir="auto"></small></span></button>`);
+  if (who) b.querySelector(".gs-tile-pic").append(portrait(who, 64)); else b.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
+  b.querySelector("strong").textContent = t("Continue run");
+  b.querySelector(".bt-continue-text > span").textContent = `${w.area} · ${w.line}`;
+  b.querySelector("small").textContent = t("{0} loose letters", w.letters);
+  b.onclick = open;
   return b;
 }
 

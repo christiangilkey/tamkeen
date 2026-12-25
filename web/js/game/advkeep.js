@@ -1,0 +1,152 @@
+// When a run in the middle of an area is saved, and where (prototype "adv_resume"). No screen code: adventure-ui.js hands
+// over the game and what to say (advresume-ui.js keeper). How an area is written down and put back: advresume.js.
+//
+// Two copies, for two reasons. The game save (`advRun`) travels to the player's other devices, but writing it sends the
+// whole game off to be stored and synced, so it is written at the moments that count: leaving, the app put away, a chest
+// opened, the Waystone woken, a guardian beaten, a creature fainted. In between, every EVERY_S seconds and with every card
+// answered, a copy of the run alone goes into this device's own storage (localStorage: at once, even as the page is
+// closed). Carry on takes the later of the two, and the device's copy only counts for the very run and area the game save
+// says is under way: once a run is over there, no copy brings it back.
+
+import * as A from "./adventure.js";
+import * as AB from "./advbattle.js";
+import * as RS from "./advresume.js";
+import { stageOf } from "./genome.js";
+
+const KEY = "tamkeenAdvRun";
+
+// ---------- this device's own copy ----------
+const readHere = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && typeof v === "object" ? v : null; } catch { return null; } };
+const writeHere = (run) => { try { localStorage.setItem(KEY, JSON.stringify(run)); return true; } catch { return false; } };
+/** The area is behind the run: no copy of it is needed. */
+export const forgetHere = () => { try { localStorage.removeItem(KEY); } catch { /* no storage here */ } };
+/** The run is over (fainted, or ended by the player): said here at once, since the game save is stored a second later, and
+ * an app closed in that second would find its last automatic save again. */
+export const endHere = (run, game) => { writeHere({ v: 1, over: true, seed: run.seed, at: after(game) }); };
+/** Now, in seconds, but never before what the game save's run already says: another device's clock may run ahead, and the
+ * later one wins (merge.js), so a run ended here by a slower clock would come back. */
+export const after = (game) => Math.max(Date.now() / 1000, (Number(game && game.advRun && game.advRun.at) || 0) + 0.001);
+
+/** The run to carry on: the game save's, or this device's later copy of the same run in the same area. */
+export function runToGoOn(game) {
+  const saved = A.cleanRun(game && game.advRun);
+  if (!saved || saved.stage !== "area") return saved;
+  const raw = readHere();
+  if (raw && raw.over && raw.seed === saved.seed && Number(raw.at) >= saved.at) return null; // (over, and the game save not yet told)
+  const here = raw && !raw.over ? A.cleanRun(raw) : null;
+  return here && here.mid && here.seed === saved.seed && here.cleared === saved.cleared && here.area === saved.area && here.stage === "area" && here.at > saved.at ? here : saved;
+}
+
+/** The team the area was left with, as places in the roster, in its order; null when one of them isn't there any more. */
+export function teamLeft(game, mid) {
+  const seeds = mid && Array.isArray(mid.team) ? mid.team : [];
+  const at = seeds.map((s) => game.roster.findIndex((g) => g && g.seed === s && stageOf(g.growth || 0).id !== "egg"));
+  return at.length && at.every((i) => i >= 0) ? at : null;
+}
+
+// ---------- keeping a run while it is played ----------
+/** Moments worth writing the whole game save for (engine events, advbattle.js), and those worth this device's copy. */
+const BIG = new Set(["satchel", "item", "relic", "guardian-item", "capsule", "shop-sold", "waystone", "faint", "sealed-open", "roads", "sealed-door", "key", "crew-joined", "secret"]);
+const SMALL = new Set(["card", "lit", "offer"]);
+
+/**
+ * Keeps one area of a run saved. adventure-ui.js calls: make() in place of AB.newArea (the area put back as it was left, or
+ * begun), heard() with what happens, tick() every step, stop() as the screen goes away.
+ *   run     the run (changed in place to how it stood as the area began: what the area is made from)
+ *   team    the creatures' seeds, in order
+ *   game, saveGame, version  the game save now, the way to store it, and this app's version
+ *   again   called when the area had to start again (say so); gone: called once when the run turns out to have gone on (or ended) on another device or in another tab
+ */
+export function keeper({ run, team = [], game, saveGame, version = () => "", gone = () => {}, again = () => {} }) {
+  let a = null, base = null, start = null, how = [], sealed = null, dice = null, back = null, mine = 0, last = 0, live = false, soon = null, asking = null;
+  const owned = A.cleanRun(run) || { ...run }; // (everything the player owns now: what an area that can't come back starts again with)
+  delete owned.mid;
+  const become = (r) => { for (const k of Object.keys(run)) delete run[k]; Object.assign(run, r); };
+  /** What AB.newArea gets: for a saved area, the switches and the run it was made with, not today's. */
+  function opts(o) {
+    back = run.mid || null;
+    start = (back && RS.startOf(run)) || A.cleanRun(owned) || owned;
+    become(start);
+    const flags = Object.keys(o).filter((k) => typeof o[k] === "boolean");
+    how = back && Array.isArray(back.how) ? back.how : flags.filter((k) => o[k]);
+    sealed = back ? back.sealed || null : o.sealed;
+    dice = RS.seededBuild(o.seed);
+    return { ...o, ...Object.fromEntries(flags.map((k) => [k, how.includes(k)])), run: JSON.parse(JSON.stringify(start)), sealed, rand: dice.rand };
+  }
+  /** The area is made: what was saved goes back onto it. False: it didn't fit, and the area is to be made again, from its
+   * start, with all the player owns. */
+  function begun(area) {
+    a = area;
+    dice.free();
+    base = RS.remember(a);
+    if (back) {
+      const mid = back;
+      try {
+        if (JSON.stringify(mid.team) !== JSON.stringify(team)) throw new Error("another team");
+        RS.restore(a, base, mid);
+      } catch (err) {
+        console.warn("Adventure: the saved area could not be put back:", err && err.message);
+        become(owned);
+        a = null;
+        if (RS.fromLater(mid, version())) asking = { format: Number(mid.f) > RS.FORMAT }; else again();
+        return false;
+      }
+    }
+    if (!asking) begin();
+    return true;
+  }
+  function begin() {
+    live = true;
+    mine = Math.max(Number(run.at) || 0, Number((game().advRun || {}).at) || 0); // (the first save here is later than both copies)
+    if (typeof window !== "undefined") { window.addEventListener("visibilitychange", away, true); window.addEventListener("pagehide", away, true); }
+    K.save();
+  }
+  const K = {
+    make(o) {
+      let area = AB.newArea(opts(o));
+      if (!begun(area)) { area = AB.newArea(opts(o)); begun(area); }
+      return area;
+    },
+    /** The run was saved by a later app and can't be put back by this one: nothing is written until the player has chosen
+     * (settle(true): its area starts again; settle(false): left as it is). { format }: this app can't read it at all. */
+    get asking() { return asking; },
+    settle(anew) { asking = null; if (anew) { begin(); again(); } },
+    /** The run as it stands now, for the save; null when there is nothing to keep (the area is over, or not begun). */
+    now() { return live && a && !a.over ? RS.midRun(a, base, { start, how, sealed, team, app: version() }) : null; },
+    /** Whether the game save holds something later than what this screen wrote: the run went on, or ended, elsewhere. */
+    stale() { const s = game().advRun; return !!(live && s && Number(s.at) > mine + 0.0005); },
+    /** It did: this screen writes nothing more and closes. */
+    leaveIt() { K.drop(); gone(); },
+    /** `here`: only this device's own copy. */
+    save({ here = false } = {}) {
+      if (!live || !a || a.over) return false;
+      last = performance.now();
+      soon = null;
+      if (K.stale()) { K.leaveIt(); return false; }
+      const r = K.now();
+      r.at = Math.max(r.at, mine + 0.001);
+      mine = r.at;
+      const kept = writeHere(r);
+      if (!here || !kept) { game().advRun = r; saveGame(); }
+      return true;
+    },
+    heard(events) {
+      for (const e of events || []) {
+        if (BIG.has(e.kind) || (e.kind === "foe-down" && e.guardian)) soon = "game";
+        else if (SMALL.has(e.kind)) soon ||= "here";
+      }
+    },
+    tick() {
+      if (!live) return;
+      if (soon) K.save({ here: soon === "here" });
+      else if (performance.now() - last >= RS.EVERY_S * 1000) K.save({ here: true });
+    },
+    /** The area is over, or the run was ended: nothing more is written, and this device's copy goes. */
+    drop() { if (live) unhook(); live = false; },
+    /** The screen goes away: kept as it stands, unless it has ended. */
+    stop() { const ok = K.save(); K.drop(); return ok; },
+  };
+  const away = (e) => { if (e.type === "pagehide" || document.hidden) K.save(); };
+  const unhook = () => { if (typeof window !== "undefined") { window.removeEventListener("visibilitychange", away, true); window.removeEventListener("pagehide", away, true); } };
+  return K;
+}

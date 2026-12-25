@@ -2519,14 +2519,14 @@ export function runLiveBattle(setup, vocab) {
     if (rival) { holdUntil = performance.now() + 900; pending = events; setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, 900); return; }
     const r = answerQuestion(game, q.uid, correct);
     if (isChallengeWord(q.uid)) delete game.review[q.uid]; // a challenge's word the player doesn't have: answered, not kept
-    if (r.graduated) { graduated++; toast(t("That word is now well known: +{0} XP", WELL_KNOWN_XP)).prepend(h(icon("star")), " "); }
+    if (r.graduated) { graduated++; if (ADV && NET.wellKnown) NET.wellKnown(graduated); toast(t("That word is now well known: +{0} XP", WELL_KNOWN_XP)).prepend(h(icon("star")), " "); }
     if (r.retentionBonus) toast(t("Accurate all week: +60 XP and 5 coins")).prepend(h(icon("goal")), " ");
     holdUntil = performance.now() + (correct ? 450 : 1300);
     pending = events;
     setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, correct ? 450 : 1300);
   }
   let pending = null; // what happened as the question closed, shown once the world carries on
-  let graduated = 0;
+  let graduated = (ADV && NET.wellKnown && NET.wellKnown()) || 0; // (prototype adv_resume: those of before it was left)
 
   // ----- events: what the engine says happened, shown -----
   const floats = []; // {el, x, y, until}: words over the arena, kept on their spot in the world as the camera moves
@@ -3113,21 +3113,24 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), text); // (not named leave: that is the X's function, called above)
+    const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;
+    if (KEPT) NET.leaving.save();
     saveGame(); // (the answers so far still count)
     close();
   }
   /** The pause box: how to play, "Carry on" (highlighted) or leave. Resolves to true to leave. */
-  function pauseBox(title, text) {
+  function pauseBox(title, text, words = null) {
     return new Promise((resolve) => {
       let leave = false;
       const m = openModal({ title, onClose: () => resolve(leave) });
       const p = h(`<p class="muted confirm-text"></p>`);
       p.textContent = text;
       const row = h(`<div class="confirm-buttons"><button type="button" class="ghost">Leave the battle</button><button type="button" class="primary">Carry on</button></div>`);
+      if (words) { row.firstElementChild.textContent = words.leave; row.lastElementChild.textContent = words.stay; }
       row.firstElementChild.onclick = () => { leave = true; m.close(); };
       row.lastElementChild.onclick = () => m.close();
       m.body.append(p, row);
@@ -3150,6 +3153,16 @@ export function runLiveBattle(setup, vocab) {
     if (holds) pausedBy++;
     held.clear();
     const unhide = holds ? hideQuiz() : () => {};
+    if (ADV && NET.leaving) { // (prototype adv_resume: leave and save, keep playing, or end the run)
+      const way = await NET.leaving.ask();
+      pausedBy--;
+      unhide();
+      if (way === "stay" || closed || b.over) return;
+      if (way === "save") NET.leaving.save(); else NET.leaving.end();
+      saveGame();
+      close();
+      return;
+    }
     const go = ADV ? await pauseBox(t("Leave the run?"), t("The run ends here. The Item book keeps what you found, and the cards you answered still count for your words."))
       : RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
       : NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
@@ -3395,6 +3408,7 @@ export function runLiveBattle(setup, vocab) {
       saveGame();
       close();
     },
+    shut: close, // (without a word: the caller has said why)
   });
   warmUp("me", 0);
   if (!RAID) warmUp("foe", 0);

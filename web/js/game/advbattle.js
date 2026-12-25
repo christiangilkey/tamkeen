@@ -2519,3 +2519,32 @@ export function result(a) {
            ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), // (prototype adv_crew)
            hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }
+
+/** (prototype adv_resume) An area just put back from its save (advresume.js) made ready to play: the team's numbers worked
+ * out from its items again, each one's health at the share it had (`hp`); cards that were open are closed as closeSeal
+ * closes them (the answered ones stay in the chest or the Waystone); a jump under way ends on the ground it left; and for
+ * `quiet` seconds the shield is up, so nothing attacks before the player has looked round. */
+export function settle(a, { hp = [], quiet = 3 } = {}) {
+  const m = me(a), left = m && { x: m.x, y: m.y };
+  applyItems(a);
+  a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = f.fainted ? 0 : Math.max(0.001, Math.min(f.max, Math.round(f.max * hp[i] * 1000) / 1000)); });
+  for (const f of a.foes) { f.path = null; if (a.roles && !f.guardian) f.row = roleRow(f.kind); }
+  if (a.seal) {
+    if (a.seal.got > 0 && !a.keepCards && CH.isChest(a.things.find((t) => t.id === a.seal.thing))) a.keepCards = true;
+    closeSeal(a);
+  }
+  a.picking = null; // (three to choose from: they wait at the chest)
+  a.fired = [];
+  if (a.jump) { Object.assign(m, a.jump.home); a.jump = null; }
+  if (m && !m.fainted) {
+    freeMe(a, m);
+    if (!feetFit(a, m, m.x, m.y) && a.ground.safeSpotNear) { const s = a.ground.safeSpotNear(a.map, left.x, left.y, walker("grove")); if (s) { m.x = s.x; m.y = s.y; freeMe(a, m); } }
+  }
+  a.popUntil = a.inst.time + quiet;
+  a.quietUntil = a.popUntil;
+}
+/** The player strikes first: the quiet after coming back is over (leaving is never a free shield to fight from). */
+export function endQuiet(a) {
+  if (a.quietUntil && a.inst.time < a.quietUntil && !a.seal && a.popUntil === a.quietUntil) a.popUntil = a.inst.time;
+  a.quietUntil = 0;
+}
