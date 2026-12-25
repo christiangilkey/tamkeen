@@ -6,6 +6,7 @@ import { ROUND } from "./roundcanvas.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import { STORM, catcher } from "../../web/js/game/advboss-marid.js";
 import { GEODE, litSpots, toLight } from "../../web/js/game/advboss-geode.js";
+import { TALE, TRICKS } from "../../web/js/game/advboss-collector.js";
 import { HALVES } from "../../web/js/game/advboss-nasnas.js";
 import { HIT_R, inside } from "../../web/js/game/crowdbattle.js";
 import { attackPath } from "../../web/js/game/hurtshape.js";
@@ -38,27 +39,32 @@ test("a rod catches a bolt only between him and you; the first one on the line",
   const rods = [{ id: 1, x: 60, y: 4, state: "up" }, { id: 2, x: 90, y: 4, state: "up" }, { id: 3, x: 30, y: 4, state: "bent" }];
   assert.equal(catcher(rods, 0, 0, 1, 0, 100).rod.id, 1); assert.equal(catcher(rods, 0, 0, 1, 0, 40), null); assert.equal(catcher(rods, 0, 0, 0, 1, 100), null);
 });
-test("his first bolt goes into a rod by itself; behind a rod you are safe and he is struck; a used rod bends and stands up again", () => {
+test("his first bolt goes into a rod by itself; behind a rod you are safe and it takes a big piece of him, with no stun; a used rod bends and stands up again", () => {
   for (const seed of [1, 2, 3, 4, 5]) {
     const { a, f } = open("storm", seed); run(a, 0.2);
-    assert.ok(f.adv.rods.length >= 3, `rods: ${f.adv.rods.length}`); assert.ok(until(a, 8, () => f.adv.mode === "out"), "the first bolt");
-    const [a0, b0] = [strike(a, f), strike(a, f)]; assert.ok(b0 > a0 && a0 > 10); assert.ok(until(a, 6, () => f.adv.mode === "well")); assert.ok(strike(a, f) < 10 && strike(a, f) > 5);
-    let z = null, hits = 0;
+    assert.ok(f.adv.rods.length >= 3, `rods: ${f.adv.rods.length}`); const full = f.hp; assert.ok(until(a, 8, () => f.adv.back === 1), "the first bolt");
+    assert.ok(Math.abs((full - f.hp) / f.max - STORM.back1) < 0.005); assert.ok(!(f.dizzy > 0)); const [a0, b0] = [strike(a, f), strike(a, f)]; assert.ok(a0 === b0 && a0 < 10 && a0 > 5, "a hit counts the same as ever");
+    assert.ok(until(a, 4, () => a.zones.some((q) => q.foe === f.id && !q.landed)), "and he attacks again at once");
+    let z = null, hits = 0, was = 0;
     assert.ok(until(a, 40, () => {
       const r = f.adv.rods.filter((o) => o.state === "up").sort((p, q) => Math.hypot(p.x - f.x, p.y - f.y) - Math.hypot(q.x - f.x, q.y - f.y))[0]; if (!r) return false;
       const n = Math.hypot(r.x - f.x, r.y - f.y), x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24;
       if (!z && stand(a, x, y)) put(a, x, y);
       z = a.zones.find((q) => q.move === "marid_bolt" && !q.landed) || z; if (z && z.hit) hits++;
-      return f.adv.mode === "out";
-    }), `seed ${seed}: struck by his own bolt`);
+      if (f.adv.back === 1) was = f.hp; assert.ok(!(f.dizzy > 0)); return f.adv.back === 2;
+    }), `seed ${seed}: struck by his own bolt`); assert.ok(Math.abs((was - f.hp) / f.max - STORM.back) < 0.005, "one big piece, there and then");
     assert.equal(hits, 0); const bent = f.adv.rods.find((o) => o.state === "bent"); assert.ok(bent); assert.ok(until(a, STORM.bentS + 1, () => bent.state === "up"));
   }
 });
 test("half beaten he tears them all out; each one he throws stands where it stuck, and is good for one bolt", () => {
   const { a, f } = open("storm", 2); run(a, 1); f.hp = f.max * 0.45; assert.ok(until(a, 12, () => f.adv.act2)); assert.equal(f.adv.rods.length, 0);
-  let spot = null; assert.ok(until(a, 20, () => { const z = a.zones.find((q) => q.move === "marid_throw"); if (z) { spot = { x: z.x, y: z.y + 4 }; if (z.t > 0.4 && !z.landed) put(a, spot.x + 40, spot.y); } return f.adv.rods.length > 0; }));
+  const n0 = f.adv.back; let spot = null; assert.ok(until(a, 20, () => { const z = a.zones.find((q) => q.move === "marid_throw"); if (z) { spot = { x: z.x, y: z.y + 4 }; if (z.t > 0.4 && !z.landed) put(a, spot.x + 40, spot.y); } return f.adv.rods.length > 0; }));
   assert.ok(Math.hypot(f.adv.rods[0].x - spot.x, f.adv.rods[0].y - spot.y) < 3); const id = f.adv.rods[0].id;
-  assert.ok(until(a, 40, () => { const r = f.adv.rods.find((o) => o.id === id); if (r && r.state === "up") { const n = Math.hypot(r.x - f.x, r.y - f.y); const x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24; if (stand(a, x, y)) put(a, x, y); } return f.adv.mode === "out"; })); assert.ok(!f.adv.rods.some((o) => o.id === id));
+  assert.ok(until(a, 40, () => { const r = f.adv.rods.find((o) => o.id === id); if (r && r.state === "up") { const n = Math.hypot(r.x - f.x, r.y - f.y); const x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24; if (stand(a, x, y)) put(a, x, y); } return f.adv.back > n0; })); assert.ok(!f.adv.rods.some((o) => o.id === id));
+});
+test("his own bolt never lands the last blow, and the Word Collector's borrowed one pays the same way: a piece of health, no stun", () => {
+  const { a, f } = open("storm", 1); run(a, 0.2); f.hp = 5; assert.ok(until(a, 8, () => f.adv.back === 1)); assert.equal(f.hp, 1); assert.ok(!f.leave);
+  assert.equal(TRICKS.marid.land({}, { caught: {} }), "home"); assert.equal(TRICKS.geode_warden.land({ me: { x: 0, y: 0 } }, { lights: [{ x: 0, y: 0, r: 42 }] }, {}, { hit: false }), "home"); assert.ok(TALE.word > 0 && TALE.first > TALE.word);
 });
 test("while he fights the sky is quiet, and every rod in sight is one of his; beaten, the level has its own back", () => {
   for (let seed = 1; seed <= 6; seed++) {
@@ -155,5 +161,5 @@ test("every moment of each can be drawn", () => {
       for (const q of v.adv.foes) { if (!q.show) continue; assert.equal(dressOf(q), key); D.frame(q, T); D.picture(q, T, fr, Math.round(q.x), Math.round(q.y)); const tall = D.body(q, T, 0, 0); assert.equal(tall != null, key === "geode"); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`); }
     });
   }
-  for (const k of ["storm well", "storm out", "geode stands", "geode spent", "geode curls", "halves flesh", "halves fog", "halves whole", "halves splits"]) assert.ok(seen.has(k), k);
+  for (const k of ["storm well", "storm jolt", "geode stands", "geode spent", "geode curls", "halves flesh", "halves fog", "halves whole", "halves splits"]) assert.ok(seen.has(k), k);
 });

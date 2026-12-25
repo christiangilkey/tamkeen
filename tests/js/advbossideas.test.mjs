@@ -3,8 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
+import * as FM from "../../web/js/game/advfoemoves.js";
 import { CHOOSE, FOE_MOVES } from "../../web/js/game/advfoemoves.js";
-import { GUARDIANS } from "../../web/js/game/advfoes.js";
+import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
 import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
@@ -69,6 +70,12 @@ test("off, nothing of it: today's Si'lat, today's warnings; the raids' rows are 
     assert.equal(warnOf(row), row.warn || 1); assert.ok(warnOf(row, true) > (row.warn || 1), id);
   }
   const warnIn = (id) => BOSS_MOVES.find((m) => m.id === id).warn; assert.equal(warnIn("thicket_ring"), 1.3); assert.equal(warnIn("flare"), 1.3); assert.ok(!(warnIn("borrowed_voice") > 1));
+});
+
+test("off, today's guardians fight as today: none takes a hook of the new fights by having the same name", () => {
+  const news = new Set(Object.values(IDEA_ROWS));
+  for (const [id, row] of Object.entries(GUARDIANS)) if (!news.has(id)) for (const [table, field] of [["ROLES", "role"], ["TICK", "tick"], ["HURT", "hurt"]]) assert.ok(row[field] || !FM[table][id], `${id} would take ${table}.${id}`);
+  for (const area of Object.keys(IDEA_ROWS)) { const a = areaOf(area, 2, { bossIdeas: false }), f = guardian(a); a.foes = [f]; run(a, 6); assert.ok(!f.show, area); }
 });
 
 test("the longer warnings have a switch of their own; the new fights always have them", () => {

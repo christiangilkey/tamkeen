@@ -3,7 +3,8 @@
 // tarn (game/WORLD-BIBLE.md 12.3). The level's iron rods, that draw the lightning, are the whole fight:
 //   his bolt      goes down a line from him to you. A rod standing on that line catches it: the line ends there, for all
 //                 to see, and as it lands the bolt goes back up the line and into him. So put a rod between you and him
-//   struck        he sits in the wreck of his own storm and can't attack, and every hit counts for more than the last
+//   struck        his own bolt takes one big piece of his health, there and then. He is too proud to stop for it: no
+//                 stunned moment, he fights straight on. The rod is the big hit, and you go on dodging
 //   a used rod    lies bent over for a while, then stands up again
 //   half beaten   he tears all the rods out of the ground. From then on he throws them at you, one at a time: step aside,
 //                 and the rod stands where it stuck, good for one bolt. You choose where he puts them
@@ -13,11 +14,11 @@ import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const STORM = {
-  hp: 650, atk: 28, def: 25, every: 1.8,
+  hp: 650, atk: 31, def: 25, every: 1.5,
   rods: 4, ring: 56, apart: 56, catch: 13, past: 14,               // how many stand, how far out, how far apart; how near its line a rod catches a bolt; how far past you it goes
   bentS: 7, rootS: 0.3,                                    // how long a used rod lies bent; how soon a thrown one is ready
-  outS: 4.8, out1: 2.2,                                    // how long he sits there struck (the first time only shows the trick)
-  whole: 0.85, out: 1.5, more: 0.8, most: 3,               // what a hit counts for while he is well; the first while he is struck, how much more each after it, at most
+  back: 0.15, back1: 0.07,                                 // what his own bolt takes from him, a share of his health (the first only shows the trick)
+  whole: 0.75,                                              // what a hit of yours counts for: the bolt is the big one
   half: 0.5, keep: 74, stand: 3,                           // he keeps this far from you later on; so many thrown rods stand at once
 };
 export const STORM_MOVES = [
@@ -28,10 +29,10 @@ export const STORM_MOVES = [
 export const STORM_ROW = {
   boss: "marid", name: "The Marid", element: "spark", hp: STORM.hp, atk: STORM.atk, def: STORM.def, spd: 16, speed: 0.55, size: 96, reach: 200, every: STORM.every, letters: 60,
   moves: ["marid_bolt", "marid_call", "marid_throw"], choose: "guardian", phases: [{ at: 1, moves: ["marid_bolt", "marid_call"] }, { at: 0.5, moves: ["marid_bolt", "marid_call", "marid_throw"] }],
-  role: "storm", tick: "storm", hurt: "storm", fair: true,
+  role: "rods", tick: "rods", hurt: "rods", fair: true, // (not "storm": today's Marid is the row of that name, and would take these hooks for its own)
 };
-const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, rods: [], n: 0, hits: 0 });
-const show = (f) => f.show || (f.show = { storm: "well", t: 0, rods: [], back: null });
+const mem = (f) => f.adv || (f.adv = { mode: null, rods: [], n: 0, back: 0 });
+const show = (f) => f.show || (f.show = { storm: "well", rods: [], back: null });
 
 /** The rod that would catch a bolt from (x, y) along (dx, dy), the first one it meets: {rod, along} or null. */
 export function catcher(rods, x, y, dx, dy, len) {
@@ -83,7 +84,7 @@ function aim(ctx, s, to = null) {
 }
 
 export const STORM_ROLES = {
-  storm: { think(ctx) {
+  rods: { think(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f);
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     if (!s.act2) { if (away(f, f.home) > 6) api.walkTo(f.home, 0.8); } // (he keeps to the middle of his rods, and you go round)
@@ -110,9 +111,9 @@ export const STORM_AFTER = {
     if (!r) return;
     if (s.act2) { s.rods = s.rods.filter((o) => o !== r); v.snap = { x: r.x, y: r.y, at: T }; } else { r.state = "bent"; r.until = T + STORM.bentS; r.at = T; }
     v.back = { x0: r.x, y0: r.y - 34, x1: f.x, y1: f.y - 40, at: T };
-    s.mode = "out"; s.at = T; s.hits = 0; f.act = null;
-    f.nextAt = Math.max(f.nextAt, T + (s.times ? STORM.outS : STORM.out1) + 0.9);
-    once(s, "toldOut", () => { if (!a.met.has("marid")) api.event({ kind: "say", text: "The rod threw his bolt back. Now!", taught: "marid" }); });
+    s.back++;
+    api.pass(f, Math.min(f.max * (s.back > 1 ? STORM.back : STORM.back1), Math.max(0, f.hp - 1))); // (the last blow is yours, never his own)
+    once(s, "toldOut", () => { if (!a.met.has("marid")) api.event({ kind: "say", text: "The rod threw his bolt back! Get behind another.", taught: "marid" }); });
   } },
   /** The rod sticks where it came down. */
   marid_throw: { landed(ctx) {
@@ -122,7 +123,7 @@ export const STORM_AFTER = {
   } },
 };
 export const STORM_TICK = {
-  storm(ctx) {
+  rods(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
     if (!s.mode) { s.mode = "well"; settle(ctx); plant(ctx, s); f.nextAt = T + 1.4; if (a.hazard && api.hz.calmStorm) { s.calm = a.hazard.calmUntil; api.hz.calmStorm(a.hazard, 1e6); a.hazard.cues = a.hazard.cues.filter((c) => c.part !== "lightning" || c.acted); } }
@@ -130,13 +131,7 @@ export const STORM_TICK = {
     v.rods = s.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, state: r.state, at: r.at, until: r.until, thrown: !!r.thrown, called: !!r.called && a.zones.some((z) => z.foe === f.id && !z.landed && z.rod === r.id) }));
     if (v.back && T - v.back.at > 0.45) v.back = null;
     if (v.snap && T - v.snap.at > 0.6) v.snap = null;
-    if (s.mode === "out") {
-      const long = s.times ? STORM.outS : STORM.out1;
-      v.storm = "out"; v.t = Math.min(1, (T - s.at) / long); f.dizzy = Math.max(f.dizzy || 0, 0.12);
-      if (T < s.at + long) return true;
-      s.mode = "well"; f.dizzy = 0; s.times = (s.times || 0) + 1;
-    }
-    v.storm = "well"; v.t = 0;
+    v.storm = v.back ? "jolt" : "well"; // (his hair on end for a moment: he goes on fighting through it)
     if (!s.act2 && f.hp <= f.max * STORM.half && !f.act && !pending(a, f) && !api.shielded()) { // out of the ground with them, every one
       s.act2 = true; v.pull = { at: T, rods: s.rods.map((r) => ({ x: r.x, y: r.y })) }; s.rods = []; s.last = "marid_bolt"; s.threw = false; f.nextAt = Math.max(f.nextAt, T + 1.5);
     }
@@ -146,10 +141,10 @@ export const STORM_TICK = {
   },
 };
 export const STORM_HURT = {
-  storm(ctx) {
+  rods(ctx) {
     const { a, f } = ctx, s = mem(f);
     if (!(ctx.dmg > 0)) return;
-    if (s.mode === "out") { if (ctx.burn) ctx.dmg *= STORM.out; else { ctx.dmg *= Math.min(STORM.most, STORM.out + STORM.more * s.hits); s.hits++; } } else ctx.dmg *= STORM.whole;
+    ctx.dmg *= STORM.whole;
     if (f.hp <= ctx.dmg && a.hazard) { a.hazard.calmUntil = a.hazard.t + 10; const p = a.hazard.parts && a.hazard.parts.lightning; if (p && s.levels) { p.rods.push(...s.levels); s.levels = null; } } // (the sky is its own again, and its rods stand where they stood)
   },
 };

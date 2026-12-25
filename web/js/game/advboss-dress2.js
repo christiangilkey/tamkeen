@@ -89,7 +89,7 @@ export function dressMore({ ctx, cut, want, puff }) {
   return {
     tools: { half, shade, jag, shard }, // (for advboss-dress3.js and advboss-dress4.js)
     storm: {
-      frame(f, now) { const s = f.show; return s.storm === "out" ? cut("boss/marid/faint.png", s.t < 0.05 ? 1 : s.t < 0.1 ? 2 : s.t > 0.93 ? 2 : wantsCalm() ? 3 : 3 + (Math.floor(now / 460) % 2)) : null; },
+      frame(f, now) { const s = f.show; return s.storm === "jolt" ? cut("boss/marid/faint.png", 2) : null; },
       picture(f, now, fr, x, y) { half(fr, x, y + R(Math.sin(now / 420) * 1.5), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
       things(f) { return f.leaving ? [] : f.show.rods.map((r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: f.show.now })); },
       ground(f, now, v) { // the level's own strike mark on his called lightning
@@ -99,11 +99,11 @@ export function dressMore({ ctx, cut, want, puff }) {
       over(f, now) {
         const s = f.show, T = s.now || 0;
         if (s.back) { const b = s.back; jag(b.x0, b.y0, f.x, f.y - 40, now, T - b.at < 0.2 ? 3 : 1); puff(f.x, f.y - 40, 20 * (1 - (T - b.at) / 0.45), PALE, 0.7); }
-        if (s.storm === "out") for (let q = 0; q < 5; q++) { const t = wantsCalm() ? 0.4 : (T * 1.3 + q / 5) % 1, a = q * 1.3 + Math.floor(T * 5); if (t < 0.5) jag(f.x + Math.cos(a) * 14, f.y - 26 + Math.sin(a) * 10, f.x + Math.cos(a) * 32, f.y - 26 + Math.sin(a) * 20, now, 1); }
+        if (s.back) for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, k = clamp((T - s.back.at) / 0.25); jag(f.x + Math.cos(a) * 16, f.y - 40 + Math.sin(a) * 14, f.x + Math.cos(a) * (24 + 30 * k), f.y - 40 + Math.sin(a) * (20 + 22 * k), now, 1); }
         if (s.snap) { const t = clamp((T - s.snap.at) / 0.6); for (let q = 0; q < 6; q++) { ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(R(s.snap.x + (q - 2.5) * 11 * t * 2), R(s.snap.y - 8 - q * 5 - 30 * Math.sin(Math.PI * t))); ctx.rotate(q + t * 5); ctx.fillStyle = INK; ctx.fillRect(-2, -5, 5, 10); ctx.fillStyle = IRON; ctx.fillRect(-1, -4, 3, 8); ctx.restore(); } }
         const hx = f.x + (f.face > 0 ? 34 : -34), hy = f.y - 62;
         if (s.pull) { const t = clamp((T - s.pull.at) / 1.1), e = t * t; for (const r of s.pull.rods) pole(r.x + (hx - r.x) * e, r.y + (hy + 24 - r.y) * e - 34 * Math.sin(Math.PI * t), t * 5, false); }
-        else if (s.holds && s.storm !== "out") pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
+        else if (s.holds) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
       },
     },
     geode: {
