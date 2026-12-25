@@ -58,24 +58,24 @@ WORN = ["3333324333332433",
         "3333314332332333",
         "3323323333332333",
         "3333323333332332"]
-# one small slab gone: bare dust, a pebble, weeds coming up
-MISSING = ["3333324333332433",
+# the small slab between the big ones cracked right across
+CRACKED = ["3333324333332433",
            "3333324333231333",
            "3323313333332433",
            "3333323333332333",
-           "2222122111221222",
-           "44443111mm122444",
-           "333331mmHmzm2433",
-           "333321mcHzHw2333",
-           "333332mwHHmm2333",
-           "3332322mm4m22332",
-           "2222223222232222",
+           "2222122122221222",
+           "4444314431332444",
+           "3333324331332433",
+           "3333213313332333",
+           "3333323133322333",
+           "3332321333332332",
+           "2222212221222222",
            "4443324333332444",
            "3333314333332333",
            "3333323333231433",
            "3332323333332333",
            "3333323333332333"]
-FILLS = [PLAIN, TILTED, WORN, MISSING]
+FILLS = [PLAIN, TILTED, WORN, CRACKED]
 # the paving's worn edges, a quarter of a tile (8 x 8) each. A quarter's open sides face the tile's middle: S/N (the quarter
 # below or above it is other ground), E/W (the one beside it), both. A quarter with neighbours both ways is PLAIN's own.
 QUARTERS = {
