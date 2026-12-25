@@ -149,13 +149,14 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
+  const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
   // `keys`: the mini bosses' keys exist, prototype adv_minibosses; `hasKey(keyId)`: whether this run holds one)
   if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, { keys: !!keys });
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
     arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
-    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, levelArt || !!(floors && FL.FLOOR_AREAS[area])) || arena; // (prototype adv_level_art: the levels' new ground, props and decals)
+    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, newArt) || arena; // (prototype adv_level_art: the levels' new ground, props and decals)
   }
   let floorPlan = null;
   if (floors && !map && FL.FLOOR_AREAS[area]) { // (prototype adv_floors: a second floor on the same sheet, under a band of wall; advfloors.js)
@@ -170,7 +171,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
-  if (levelArt && !laid) ownGrounds(shared.tiles, area, ground); // (the plot's fence and the islet's water, in the area's own)
+  if (newArt && !laid && !map) ownGrounds(shared, area, ground); // (the plot's fence and the islet's water, in the area's own)
   const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({

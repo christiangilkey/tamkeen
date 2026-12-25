@@ -40,7 +40,8 @@ const LEVELS = {
   "adventure/things": `
     arrow_slit drowned_waystone hum_stone iron_rod ledger postern`,
   "battle/terrain": `
-    bare_ground bare_ground_fill black_water black_water_anim black_water_fill black_water_fill_anim boardwalk
+    bare_ground bare_ground_fill black_shallows black_shallows_anim black_shallows_fill black_shallows_fill_anim
+    black_water black_water_anim black_water_fill black_water_fill_anim boardwalk
     boardwalk_fill boardwalk_v boardwalk_v_fill broken_flags broken_flags_fill decal_dropped_shield decal_frost_grass
     decal_heather_ring decal_moon_lily heather heather_fill marsh marsh_fill packed_earth packed_earth_fill peat
     peat_fill prop_bent_pine prop_blue_caps prop_broken_arch prop_broken_gate prop_broken_railing prop_cairn

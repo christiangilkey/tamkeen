@@ -16,11 +16,14 @@
 // released, `soon` becomes `drawn`. (`soonLike`, `soonOpts`: what it does from then on, where that changes too: the ink
 // pool blocks the way, as deep water does.) A picture itself waits at the gate, artgate.js. An area's own `soon...`
 // fields work only then too: soonRecipe (more steps), soonBase, soonWays, soonProps and soonDecals (more of them),
-// soonWater (the shallows that lie under its deep water), soonAfter (grounds the jump's own spots are laid in).
+// soonWater (the shallows that lie under its deep water), soonBed (the ground that runs on under the see-through
+// patches beside it), soonAfter (grounds the jump's own spots are laid in).
 // The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
 //
 //   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
 //   areaOpen(id, {feature, pondOpen, known})    doorsFor(run, rand, {open, ...})    pickVariant(id, seed, loop)
+
+import { KIND } from "./groundjoin.js";
 
 // ---------- the new ground ----------
 // Each: its name, what it does (the effect options are battlemap.js terrain()'s, and the text reuses an existing
@@ -47,9 +50,10 @@ export const GROUND = {
   cave_floor_low: { name: "Wet cave floor", soon: true, like: "cave_floor", stand: "cave_floor", area: "grotto" }, // (the floor under the caves, grotto and mines: advfloors.js)
   // Mistmere
   marsh: { name: "Marsh", soon: true, like: "mud", stand: "mud", area: "mistmere" },
-  boardwalk: { name: "Boardwalk", soon: true, stand: "wood_floor", area: "mistmere", story: "bog_maw", text: "", opts: { fixed: true } },
+  boardwalk: { name: "Boardwalk", soon: true, stand: "wood_floor", area: "mistmere", story: "bog_maw", text: "", opts: { fixed: true }, soonOpts: { under: "black_water" } }, // (its water goes on under it, as under a bridge)
   reed_bed: { name: "Reed bed", soon: true, like: "tall_grass", stand: "tall_grass", area: "mistmere" },
-  black_water: { name: "Black water", soon: true, anim: true, like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true },
+  black_water: { name: "Black water", soon: true, anim: true, like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true, soonOpts: { under: "black_shallows" } },
+  black_shallows: { name: "Dark shallows", soon: true, anim: true, like: "shallows", stand: "shallows", area: "mistmere", watery: true }, // (its banks, with the black water: soonRecipe)
   // Sunken dungeon
   flooded_floor: { name: "Flooded floor", soon: true, anim: true, like: "shallows", stand: "shallows", area: "dungeon", story: "gargoyle", watery: true },
   drain_grate: { name: "Drain grate", soon: true, stand: "cobbles", area: "dungeon", story: "grate_rats", text: "", opts: {} },
@@ -433,7 +437,7 @@ export const AREAS = {
       ["swap", ["deep_water"], "black_water", 1],
       ["swap", ["bridge"], "boardwalk", 1],
     ],
-    soonAfter: { deep_water: "black_water" },
+    soonRecipe: [["swap", ["shallows"], "black_shallows", 1]], soonWater: "black_shallows", soonBed: "marsh", soonAfter: { deep_water: "black_water" },
     props: [["standing_stone", 2.5], ["broken_arch", 1], ["blue_caps", 2.5], ["sunken_statue", 0.8]], propOn: ["grass", "marsh", "shadow", "flowers"], density: 0.012,
     decals: [["moon_lily", 3]], landmark: "stone_ring",
     air: ["fog_bank", "wisps", "moon_glow"], sound: "almost none: muffled steps, the music drops away, a far bell", hazard: "fog",
@@ -785,9 +789,15 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   // the tiles as drawn: the real ground where battlemap knows it, else its stand-in
   for (let i = 0; i < adv.length; i++) if (adv[i] !== map.tiles[i]) map.tiles[i] = show(adv[i]);
   map.advTiles = adv;
+  if (soon && Array.isArray(map.under)) { // (what lies under a patch is swapped as the ground on top was, where all of it was)
+    const whole = {};
+    for (const [op, from, to, share] of recipe) if (op === "swap" && share === 1 && known(to)) for (const f of from) whole[f] = to;
+    map.under = map.under.map((u) => (u && u.some((g) => whole[g]) ? u.map((g) => whole[g] || g) : u));
+  }
+  if (soon && a.soonBed && known(a.soonBed)) bedUnder(map, a.soonBed);
   if (soon && a.soonWater && known(a.soonWater)) { // (one water: the area's own shallows round its deep water too, not the lake's)
     if (!Array.isArray(map.under)) map.under = new Array(cols * rows).fill(null);
-    map.tiles.forEach((g, i) => { if (g === "deep_water") map.under[i] = [a.soonWater]; });
+    map.tiles.forEach((g, i) => { if (g === "deep_water") map.under[i] = [a.soonWater]; else if (g === "bridge" && !map.under[i]) map.under[i] = [a.soonWater, "deep_water"]; else if (map.under[i] && map.under[i].includes("shallows")) map.under[i] = map.under[i].map((u) => (u === "shallows" ? a.soonWater : u)); }); // (under a bridge too)
   }
   // props: the landmark first (far from the starts, toward the map's top), then the signature props
   const free = (i, foot) => {
@@ -880,11 +890,35 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   map.weather = v.weather || a.weather;
   return map;
 }
+/** The see-through patches (reeds, flowers, shade) beside `bed` lie on it, not on the map's base: each takes the ground
+ * nearest to it, the bed first where two are as near. Else the base's bright green shows as a rim round every patch. */
+function bedUnder(map, bed) {
+  if (!Array.isArray(map.under)) map.under = new Array(map.tiles.length).fill(null);
+  const { cols, tiles, under } = map, see = (i) => [...(under[i] || []), tiles[i]].every((g) => KIND[g] === "overlay");
+  const from = new Int8Array(tiles.length); // (1 the bed, 2 any other ground, 0 not reached)
+  let edge = [];
+  for (const [n, is] of [[1, (g) => g === bed], [2, (g) => g === map.base]]) tiles.forEach((g, i) => { if (is(g)) { from[i] = n; edge.push(i); } });
+  while (edge.length) {
+    const next = [];
+    for (const n of [1, 2]) for (const i of edge) if (from[i] === n) {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { // (corners too: the four tiles round a point are drawn together)
+        const x = (i % cols) + dx, j = i + dy * cols + dx;
+        if (x >= 0 && x < cols && j >= 0 && j < tiles.length && !from[j] && see(j)) { from[j] = n; next.push(j); }
+      }
+    }
+    edge = next;
+  }
+  tiles.forEach((g, i) => { if (g !== bed && from[i] === 1) under[i] = [bed, ...(under[i] || [])]; });
+}
 /** The grounds laid into a dressed map afterwards (the jump's fenced plot and islet, advjump.js), as the area's own where
- * its new art is on (`soonAfter`). `tiles` is changed in place. */
-export function ownGrounds(tiles, id, ground) {
-  const own = (AREAS[id] || {}).soonAfter;
-  if (own && ground && ground.TERRAIN) for (let i = 0; i < tiles.length; i++) if (own[tiles[i]] && ground.TERRAIN[own[tiles[i]]]) tiles[i] = own[tiles[i]];
+ * its new art is on (`soonAfter`, `soonWater`). The map's tiles, and what lies under them, are changed in place. */
+export function ownGrounds(map, id, ground) {
+  const { soonAfter: own, soonWater: water } = AREAS[id] || {}, { tiles } = map, known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
+  if (water && known(water) && tiles.includes("deep_water")) {
+    if (!Array.isArray(map.under)) map.under = new Array(tiles.length).fill(null);
+    tiles.forEach((g, i) => { if (g === "deep_water" && !(map.under[i] && map.under[i].includes(water))) map.under[i] = [water]; });
+  }
+  if (own) for (let i = 0; i < tiles.length; i++) if (own[tiles[i]] && known(own[tiles[i]])) tiles[i] = own[tiles[i]];
 }
 /** The smallest body of water reaching the map's edge that counts as open sea (tiles). */
 export const SEA_MIN = 40;

@@ -129,6 +129,25 @@ def black_water():
             marks(f, [(m, k * 16 + x + (SWAY[k] if m is not STUMP else 0), t * 16 + y) for m, x, y in L])
             if t == 2: marks(f, [(RISE[k], k * 16 + 9, t * 16 + 7)])
     return e, f
+# ---------- black shallows: the original shallows again, murky and one step lighter than the black water. Walkable (you wade) ----------
+# Its bank is low and dark, where the black water's is pale: the pale rim is the "stop here" line, between the two.
+MURK = {'#2a8ca2': '#323353', '#1f7290': '#3e3546', '#44a8b4': '#484a77', '#18587a': '#2e222f', '#134060': '#2e222f', '#72c6c6': '#484a77',
+        '#b4e6de': '#7f708a', '#f0fff8': '#9babb2', '#5a4436': '#625565', '#463430': '#45293f', '#34262c': '#2e222f'}
+PEBS = ['.cc.....', 'cbbk.cc.', '.kk..bk.', '...c....', '..cbk.c.', '...k....']           # pebbles on the bottom: you can see it, so you can wade
+WEED = [['..m....', '.hm..m.', '.h..mh.', '..h.h..', '..hhh..', '...h...'], ['...m...', '.hm...m', '.h..mh.', '..h.h..', '..hhh..', '...h...'],
+        ['...m...', '..m...m', '.hh..m.', '..h.h..', '..hhh..', '...h...'], ['..m....', '..m..m.', '.hh.m..', '..h.h..', '..hhh..', '...h...']]     # drowned weed, its tips drifting
+DROP = [['.......', '..qqq..', '.......'], ['..qqq..', '.q...q.', '..qqq..'], ['.qqxqq.', 'q.....q', '.qqqqq.'], ['q.....q', '.......', '.q...q.']]     # a drop's ring opening
+SPROUT = ['l...m..', 'm.l.m.l', 'mhm.mhm', '.h.k.h.', '.qqWqq.']                       # cut reeds standing in it
+SMARKS = [[(PEBS, 4, 5)], [(DROP, 5, 6)], [(WEED, 5, 6)], [(SPROUT, 5, 7)]]                  # for each of the four middle tiles
+def black_shallows():
+    f, e = Image.open(T + 'shallows_fill_anim.png').convert('RGBA'), Image.open(T + 'shallows_anim.png').convert('RGBA')
+    for y in range(64):
+        for x in range(64):
+            if '#%02x%02x%02x' % f.getpixel((x, y))[:3] in PAD: f.putpixel((x, y), f.getpixel((x, y - 16)))
+    f, e = recol(f, MURK), recol(e, MURK)
+    for t, L in enumerate(SMARKS):
+        for k in range(4): marks(f, [(m[k] if isinstance(m[0], list) else m, k * 16 + x, t * 16 + y) for m, x, y in L])
+    return e, f
 # ---------- reed bed: the original tall grass in dry reed colours, with typed cattails ----------
 REED = {'#1a442e': '#4c3e24', '#12302c': '#313638', '#235a32': '#4c3e24', '#307238': '#676633', '#8ec25a': '#a2a947', '#62a447': '#676633',
         '#0b1e22': '#2e222f', '#43893e': '#676633', '#566d42': '#676633', '#2d4e33': '#676633', '#234230': '#4c3e24',
@@ -212,9 +231,11 @@ def write_plan(name, im, title):
         f.write('# %s\nSIZE %d %d\n%s\n%s\n' % (title, im.width, im.height, '\n'.join('%s=%s' % (k[c], hx[c]) for c in cols), '\n'.join(rows)))
 def build():
     m, mf = marsh(); b, bf = boardwalk(); v, vf = boardwalk('boardwalk_v_tiles.txt')
-    we, wf = black_water(); r, rf = reed_bed()
+    we, wf = black_water(); se, sf = black_shallows(); r, rf = reed_bed()
     return {**pieces(), 'ground/black_water_anim': (we, 'black_water: dual-grid sheet'), 'ground/black_water_fill_anim': (wf, 'black_water: 4 middle tiles, a column each frame'),
             'ground/black_water': (we.crop((0, 0, 64, 64)), 'black_water: dual-grid sheet, still'), 'ground/black_water_fill': (wf.crop((0, 0, 64, 16)), 'black_water: the first middle tile, its 4 frames'),
+            'ground/black_shallows_anim': (se, 'black_shallows: dual-grid sheet'), 'ground/black_shallows_fill_anim': (sf, 'black_shallows: 4 middle tiles, a column each frame'),
+            'ground/black_shallows': (se.crop((0, 0, 64, 64)), 'black_shallows: dual-grid sheet, still'), 'ground/black_shallows_fill': (sf.crop((0, 0, 64, 16)), 'black_shallows: the first middle tile, its 4 frames'),
             'ground/reed_bed': (r, 'reed_bed: dual-grid sheet'), 'ground/reed_bed_fill': (rf, 'reed_bed: 4 fill tiles'), 'ground/boardwalk_v': (v, 'boardwalk_v: dual-grid sheet (square, lies over boardwalk)'), 'ground/boardwalk_v_fill': (vf, 'boardwalk_v: 4 fill tiles'),
             'prop_stone_ring': (ring(), 'Mistmere: the ring of standing stones'), 'ground/marsh': (m, 'marsh: dual-grid sheet'),
             'ground/marsh_fill': (mf, 'marsh: 8 fill tiles, 2 groups'), 'ground/boardwalk': (b, 'boardwalk: dual-grid sheet (square)'),

@@ -105,3 +105,22 @@ test("Mistmere's boardwalks run both ways, over its own black water, and the lev
   for (let seed = 1; seed <= 20; seed++) { const m = area("mistmere", seed, { jump: true }).map; assert.ok(!m.tiles.includes("deep_water") && !m.tiles.includes("bridge")); for (let y = 0; y <= m.rows; y++) for (let x = 0; x <= m.cols; x++) for (const l of battlemap.drawCorners(m, x, y)) seen.add(l.terrain); }
   assert.ok(seen.has("boardwalk") && seen.has("black_water"));
 });
+
+test("one water, and one marsh: no rim of the old bright ground round a bank, a bridge or a patch of reeds", () => {
+  for (const [id, water] of [["mistmere", "black_shallows"], ["storm", "tarn_shallows"], ["grotto", "still_pool"]]) for (let seed = 1; seed <= 10; seed++) {
+    const m = area(id, seed, { jump: true }).map;
+    let mine = 0;
+    for (let y = 0; y <= m.rows; y++) for (let x = 0; x <= m.cols; x++) for (const l of battlemap.drawCorners(m, x, y)) { assert.notEqual(l.terrain, "shallows", `${id}, seed ${seed}: today's shallows at ${x}, ${y}`); mine += l.terrain === water; }
+    assert.ok(mine, `${id}: ${water}`);
+    if (id !== "mistmere") continue;
+    // where only reeds and marsh meet, the marsh fills the whole cell
+    let met = 0;
+    for (let y = 1; y < m.rows; y++) for (let x = 1; x < m.cols; x++) {
+      const four = [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]].map(([c, r]) => m.tiles[r * m.cols + c]);
+      if (!four.includes("reed_bed") || !four.includes("marsh") || four.some((g) => g !== "reed_bed" && g !== "marsh")) continue;
+      met++;
+      assert.equal(battlemap.drawCorners(m, x, y).find((l) => l.terrain === "marsh").mask, 15, `seed ${seed}: marsh all through the cell at ${x}, ${y}`);
+    }
+    assert.ok(met > 20);
+  }
+});

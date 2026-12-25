@@ -35,7 +35,7 @@ export const KIND = {
   current_s: "ground", current_e: "ground",
   // the Adventure areas' own grounds (advareas GROUND, added through battlemap.addGround once drawn)
   wet_sand: "ground", shingle: "ground", rock_pool: "ground", kelp_bed: "ground", cooled_crust: "ground", mineral_pool: "ground",
-  peat: "ground", tarn_shallows: "ground", still_pool: "ground", marsh: "ground", black_water: "ground", flooded_floor: "ground",
+  peat: "ground", tarn_shallows: "ground", still_pool: "ground", marsh: "ground", black_water: "ground", black_shallows: "ground", flooded_floor: "ground",
   broken_flags: "ground", rubble: "ground", scorched_floor: "ground", parchment_floor: "ground", ink_pool: "ground",
   packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "overlay", cave_floor_low: "ground",
   // (the starting areas' own grounds, prototype adv_starts: each meets the others as the ground it is drawn as)
@@ -69,7 +69,7 @@ export const SOLID = new Set([...Object.keys(KIND).filter((id) => KIND[id] === "
 export const BACK = [
   "cave_floor", "cave_floor_low", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "bare_ground", "red_earth", "red_earth_pale", "red_cave_floor", "slickrock", "red_sand", "packed_earth", "cooled_crust", "rubble",
   "grass", "moss_grass", "forest_floor", "roots", "mud", "peat", "marsh", "ink_pool",
-  "shallows", "tarn_shallows", "still_pool", "flooded_floor", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
+  "shallows", "tarn_shallows", "still_pool", "flooded_floor", "black_shallows", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
   "deep_water", "black_water", "spring", "mineral_pool", "ice", "river_stones", "shingle", "river_bed", "thin_stream",
   "cobbles", "broken_flags", "worn_steps", "drain_grate", "coals", "lava",
 ];
