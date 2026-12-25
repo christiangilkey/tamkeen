@@ -23,11 +23,12 @@ export const GEODE = {
   see: 112, veil: 0.62, clear: 0.05,                           // how far you see and how thick the dark is as the fight begins; how much thinner for each piece
 };
 export const GEODE_MOVES = [
+  row("geode_sprout", "Sprouting Crystals", "stone", 42, { kind: "line", w: 26, len: 170 }, { warn: 1.4, text: "Crystals sprout along the floor in a line at you. Step off it, or jump over them." }),
   row("geode_dark", "Let the Dark Out", "dusk", 60, { kind: "safe", r: GEODE.r }, { warn: 2.4, after: "geode_dark", text: "It opens its shell and the dark covers the floor, but not round the lights. Get into a light." }),
 ];
 export const GEODE_ROW = {
   boss: "geode_warden", name: "The Geode warden", element: "stone", hp: GEODE.hp, atk: GEODE.atk, def: GEODE.def, spd: 16, speed: 0.5, size: 96, reach: 150, every: GEODE.every, letters: 60,
-  moves: ["geode_slam", "shard_spray", "geode_dark"], choose: "guardian", phases: [{ at: 1, moves: ["geode_slam", "shard_spray", "geode_dark"] }],
+  moves: ["geode_slam", "geode_sprout", "geode_dark"], choose: "guardian", phases: [{ at: 1, moves: ["geode_slam", "geode_sprout", "geode_dark"] }],
   role: "geode", tick: "geode", hurt: "geode", fair: true, art: "new",
 };
 const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, lights: [], off: 0, n: 0, hits: 0 });
@@ -70,7 +71,7 @@ export const GEODE_ROLES = {
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     if (d > 58) api.follow({ x: me.x, y: me.y }, 1);
     if (d > GEODE_ROW.reach || !api.canAttack() || pending(a, f)) return;
-    const dark = s.last !== "geode_dark" && reachable(ctx, s), others = ["geode_slam", "shard_spray"];
+    const dark = s.last !== "geode_dark" && reachable(ctx, s), others = ["geode_slam", "geode_sprout"];
     s.last = dark ? "geode_dark" : others[(s.k = (s.k || 0) + 1) % 2];
     api.attack(s.last);
     if (!dark) return;

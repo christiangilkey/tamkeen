@@ -57,7 +57,7 @@ export const FAMILIES = {
   sound: { look: "curved sound waves rippling out, a little shake to them", where: "over a shriek's or an alarm's cone, and where an echo lands",
     moves: ["shriek", "echo", "alarm_cone"] },
   crystal: { look: "violet-blue crystal shards bursting, a sparkle on each", where: "where crystals fall or burst, round crystal rings",
-    moves: ["crystal_spike", "crystal_shard", "geode_roll", "crystal_rain", "geode_slam", "shard_spray", "crystal_ring"] },
+    moves: ["crystal_spike", "crystal_shard", "geode_roll", "crystal_rain", "geode_slam", "shard_spray", "crystal_ring", "geode_sprout"] },
   rocks: { look: "rocks crashing down and breaking into rubble and dust", where: "where each rock or bomb lands, round a falling roof",
     moves: ["rock_bombs", "roof_fall", "ore_drop", "witness_rocks", "witness_crack", "golem_throw", "alicanto_spit", "dokkaebi_stones", "dahu_stones", "amphisbaena_spit", "berberoka_mud", "bluecap_picks", "bluecap_fall", "karkadann_rake"] },
   moon: { look: "a pale silver-lilac glow bursting, moth-wing scales drifting", where: "at each of the moth's orbs, and the wisp's touch",

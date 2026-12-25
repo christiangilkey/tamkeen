@@ -28,7 +28,7 @@ test("every attack of theirs can be walked out of, with no jump, the area's own 
     const out = {};
     for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true, parts: area === "mistmere" }); }
     for (const [id, t] of Object.entries(out)) { assert.ok(t.shut <= Math.max(1, t.n * 0.1), `${area} ${id}: no way out, ${t.shut} of ${t.n}`); assert.ok(t.hit <= Math.max(2, t.n * 0.2), `${area} ${id}: struck ${t.hit} of ${t.n}`); }
-    for (const id of { storm: ["marid_bolt", "marid_call", "marid_throw"], grotto: ["geode_slam", "shard_spray", "geode_dark"], mistmere: ["nas_leap", "nas_claw", "nas_drops"] }[area]) assert.ok(out[id], `${area}: ${id} was tried`);
+    for (const id of { storm: ["marid_bolt", "marid_call", "marid_throw"], grotto: ["geode_slam", "geode_sprout", "geode_dark"], mistmere: ["nas_leap", "nas_claw", "nas_drops"] }[area]) assert.ok(out[id], `${area}: ${id} was tried`);
   }
 });
 
