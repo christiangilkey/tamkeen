@@ -112,12 +112,14 @@ export async function pastedInto(notes) {
  *              else `lang` and `dir` (the learner's own language)
  *   multiline  notes: Enter makes a new line, and a Done button puts it away
  *   placeholder  what the empty box says (Memorization notes: memoPlaceholder())
+ *   focus      false: opened without the cursor in it (its microphone was tapped: components/notesmic.js)
+ *   keepOpen() true while losing the focus must not put it away (the system is asking for the microphone)
  *   onInput()  something was typed (the card may need measuring again)
  *   onClose(save, value, next)   it was put away: saved or not, its text, and where the focus went
  * Returns {box, close(save, next)}.
  */
 export function textBox(line, { value = "", label = "", study = "", lang = "", dir = "auto", multiline = false, extra = [],
-  placeholder = "", onInput = () => {}, onClose = () => {} } = {}) {
+  placeholder = "", focus = true, keepOpen = () => false, onInput = () => {}, onClose = () => {} } = {}) {
   const box = document.createElement("textarea");
   box.className = "rv-editbox";
   box.rows = 1;
@@ -175,7 +177,7 @@ export function textBox(line, { value = "", label = "", study = "", lang = "", d
     if (e.key === "Enter" && !multiline) { e.preventDefault(); close(true); }
     else if (e.key === "Escape") { e.preventDefault(); close(false); }
   });
-  box.addEventListener("blur", (e) => { if (!busy) close(true, e.relatedTarget); });
+  box.addEventListener("blur", (e) => { if (!busy && !keepOpen()) close(true, e.relatedTarget); });
   // The Copy button keeps the box open: it never takes the focus from it (nor does the old way of
   // copying, where the clipboard can't be written directly: it selects a hidden box for a moment).
   copy.onclick = async () => {
@@ -186,8 +188,8 @@ export function textBox(line, { value = "", label = "", study = "", lang = "", d
     if (!closed) box.focus({ preventScroll: true });
   };
   grow();
-  box.focus({ preventScroll: true });
-  box.setSelectionRange(box.value.length, box.value.length);
+  if (focus) box.focus({ preventScroll: true });
+  if (focus) box.setSelectionRange(box.value.length, box.value.length);
   box.scrollIntoView({ block: "nearest" });
   return { box, close };
 }

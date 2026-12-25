@@ -13,6 +13,7 @@ import { deviceHasVoice, speakDevice, stopDevice } from "./devicevoice.js";
 import { DIALECT_VOICES, dialectOfCard, standardGch } from "./dialectvoice.js";
 import { ARABIC_VARIETIES, VARIETY_KEY } from "./coursedata.js";
 import { detectLanguage } from "./languages.js";
+import { otherSound } from "./micturn.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -157,6 +158,7 @@ const told = new Set(); // a voice that couldn't be made: said once per run, not
  */
 export function cardSayer(playSnippet, { popup = true } = {}) {
   return async (v, part) => {
+    otherSound();  // (voice typing in a notes box stops before a card is read out: micturn.js)
     try {
       return await sayCard(v, part, {
         playSnippet,

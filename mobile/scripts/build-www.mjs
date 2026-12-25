@@ -273,6 +273,10 @@ const SHARED = [
   "vendor/transformers/transformers.min.js",
   "vendor/transformers/ort-wasm-simd-threaded.jsep.mjs",
   "js/hearmic.js",
+  // The microphone in the notes boxes (prototype notes_mic): review card, word editor, Add words
+  "js/components/notesmic.js",
+  "js/notestyping.js",
+  "js/micturn.js",                   // (one microphone at a time)
   "js/livehear.js",                  // (words as you speak in Conversation: the browser's or the phone's recogniser)
   // Vocab → Ask by voice, the microphone beside Add words (how do I say colorful in Spanish?)
   "js/voiceask.js",
