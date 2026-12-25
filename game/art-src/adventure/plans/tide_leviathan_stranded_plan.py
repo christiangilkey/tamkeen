@@ -34,7 +34,7 @@ lift = lambda x: sum(n for a, b, n in ROCK if a <= x <= b)
 # TURN: how far it has rolled towards us: the pale belly reaches that many rows further down the side, the near legs
 # come down across it and the far legs stand up behind.
 TURN = {5: 2, 6: 9, 7: 4}.get(FR, 0)
-LEG_DY = {5: (0, -1, 0, -1), 6: (9, -3, 8, -3), 7: (4, -1, 3, -1)}.get(FR, (0, 0, 0, 0))    # near front, far front, near hind, far hind
+LEG_DY = {5: (0, 1, 0, -1), 6: (9, 2, 8, 2), 7: (4, 1, 3, 1)}.get(FR, (0, 0, 0, 0))    # near front, far front, near hind, far hind
 SPECKS = {1: [(0, 86, 'L'), (1, 84, 'R'), (0, 89, 'L'), (66, 53, 'R'), (70, 55, 'L'), (84, 62, 'R'), (88, 64, 'L'), (112, 58, 'R'), (116, 62, 'L')],
           2: [(0, 88, 'L'), (2, 86, 'R'), (64, 50, 'R'), (72, 57, 'L'), (86, 60, 'R'), (114, 56, 'R'), (118, 64, 'L')],
           3: [(1, 90, 'L'), (62, 48, 'L'), (74, 59, 'R'), (88, 58, 'L'), (116, 54, 'L')],
