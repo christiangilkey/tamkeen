@@ -216,3 +216,17 @@ test("one tap, Escape and the phone's back button; a chest's \"Step away\" is ne
   assert.ok(top.indexOf("overlay()") < top.indexOf(".card-cancel") && top.indexOf(".card-cancel") < top.indexOf(".lb-exit"), "a box over the card first, then the card, then the battle");
   assert.match(read("web/css/app.css"), /\.lbq-cancel \{[^}]*min-height: 44px;/);
 });
+
+test("a thing that asks a single card (a lantern, a stone, a jar) can be stepped away from too: nothing counted, nothing paid", () => {
+  assert.match(ADV, /a\.seal\.need > \(CANCEL \? 0 : 1\) && a\.seal\.got < a\.seal\.need/);
+  const a = area(), m = me(a), t = { id: ++a.seq, kind: "capsule", x: m.x, y: m.y, open: false };
+  a.foes.length = 0; a.points = -1e9; a.dirPoints = -1e9; a.run.letters = 999;
+  for (const o of a.things) if (Math.hypot(o.x - m.x, o.y - m.y) < 200) o.x += 2000;
+  a.things.push(t);
+  assert.ok(AB.openSeal(a, t.id).ok);
+  assert.equal(a.seal.need, 1);
+  const cards = a.run.cards, letters = a.run.letters;
+  assert.deepEqual(AB.stepAway(a).map((e) => e.kind), ["stepped-away"]);
+  assert.deepEqual([a.seal, t.open, a.run.cards, a.run.letters], [null, false, cards, letters]);
+  assert.equal(AB.openSeal(a, t.id).ok, false, "and its cards don't open again at once");
+});

@@ -560,7 +560,7 @@ function makeHud(a, pictures = () => null) {
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
   away.textContent = t("Step away");
   let sealDock = false, padAwayDown = false;
-  const canAway = () => !!(feature("adv_progress") && dock && sealDock && a.seal && a.seal.need > 1 && a.seal.got < a.seal.need && !a.over && !stopped);
+  const canAway = () => !!(feature("adv_progress") && dock && sealDock && a.seal && a.seal.need > (CANCEL ? 0 : 1) && a.seal.got < a.seal.need && !a.over && !stopped); // (cancel_card: a thing of one card can be left too)
   const doAway = () => {
     if (!canAway()) return;
     const d = dock;

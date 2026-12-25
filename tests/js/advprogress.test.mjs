@@ -590,7 +590,7 @@ test("Step away: the Waystone and a sealed door count as they did; without the s
 });
 
 test("Step away on the screen: only with the switch, only under a thing's cards, never in a fight's card; Escape and the B button; clear of the pop-up", () => {
-  assert.match(UI, /const canAway = \(\) => !!\(feature\("adv_progress"\) && dock && sealDock && a\.seal && a\.seal\.need > 1 && a\.seal\.got < a\.seal\.need && !a\.over && !stopped\);/);
+  assert.match(UI, /const canAway = \(\) => !!\(feature\("adv_progress"\) && dock && sealDock && a\.seal && a\.seal\.need > \(CANCEL \? 0 : 1\) && a\.seal\.got < a\.seal\.need && !a\.over && !stopped\);/);
   assert.match(UI, /if \(feature\("adv_progress"\)\) arena\.append\(away\);/);
   assert.match(UI, /away\.textContent = t\("Step away"\);/);
   assert.match(UI, /events\(AB\.stepAway\(a\)\);[^\n]*\n {4}if \(d && dock === d\) d\.close\(\);/, "the engine first, then the cards close");
