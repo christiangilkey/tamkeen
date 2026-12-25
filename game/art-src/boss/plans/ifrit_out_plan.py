@@ -2,7 +2,7 @@
 both hands cupped round one last spark, cross. Starts from picture 5 of his fall (faint.png),
 recoloured, with the arms, hands, spark and smoke typed here by hand. Writes ifrit_out_1.txt to _4.txt
 (run with a frame number, or with none for all four).
-Since 2026-12-25: fuller smoke; one hand carries, the other shelters: a flat open palm held out in front of the belly
+Since 2026-12-25: fuller smoke; one hand carries, the other shelters: a flat open palm held out at the lower chest
 with the spark standing on it, and the other hand upright beside the flame; a dark gap at each wrist; his head tilts
 a pixel toward the flame and he looks down at it. Frames 2 to 4 are the same picture with the spark, the smoke and the embers typed anew for each.
 THE CHANGE, three pictures shown once before the loop (run with c1, c2, c3; writes ifrit_change_1.txt to _3.txt):
@@ -118,9 +118,11 @@ erase(80, 88, 90, 93)                       # the dropped spark: he holds it now
 # One hand carries, the other shelters (the hub, 2026-12-25): uneven on purpose. The two forearms come in at different heights:
 # his right one (left in the picture, lit) low across the belly, the other up toward the chest.
 # Typed as columns: x: (top row, bottom row).
-LEFT_FOREARM = {18: (74, 77), 19: (73, 79), 20: (73, 80), 21: (73, 80), 22: (73, 80), 23: (73, 80), 24: (73, 80), 25: (73, 80), 26: (74, 81), 27: (74, 81),
-                28: (75, 81), 29: (75, 82), 30: (76, 82), 31: (76, 82), 32: (77, 82), 33: (77, 83), 34: (77, 83), 35: (78, 83), 36: (78, 83)}
-RIGHT_FOREARM = {73: (74, 77), 72: (73, 78), 71: (73, 79), 70: (73, 80), 69: (73, 80), 68: (72, 80), 67: (72, 79), 66: (72, 78), 65: (72, 78), 64: (72, 77)}
+# The carrying forearm bends down a little at the elbow and rises to the wrist, so the palm is at the lower chest.
+LEFT_FOREARM = {18: (74, 77), 19: (73, 79), 20: (74, 81), 21: (74, 81), 22: (74, 81), 23: (74, 81), 24: (74, 81), 25: (74, 81), 26: (74, 80), 27: (74, 80),
+                28: (73, 80), 29: (73, 79), 30: (73, 79), 31: (72, 79), 32: (72, 78), 33: (72, 78), 34: (72, 78), 35: (73, 78), 36: (73, 78)}
+RIGHT_FOREARM = {73: (74, 77), 72: (73, 78), 71: (73, 79), 70: (73, 80), 69: (73, 80), 68: (71, 79), 67: (71, 78), 66: (70, 77), 65: (70, 76), 64: (69, 75)}
+RISE, SHEL = 5, 2                                                                # the palm and spark were typed 5 rows lower, the sheltering hand 2
 UP = (3, 5) if CH == 3 else (0, 0)                                               # c3: the sheltering hand is still on its way up: 3 px out, 5 px down
 if CH == 3:
     LOW = lambda x: 0 if x >= 70 else 2 if x >= 67 else 4
@@ -137,7 +139,7 @@ for cols, lit in ((LEFT_FOREARM, True), (RIGHT_FOREARM, False)):
                 G[y + dy][x + dx] = 'O'
 
 # 5. The hands. The body behind them falls into shadow, so they stand off it.
-for y in range(64, 84):
+for y in range(60, 84):
     for x in range(31, 64):
         if G[y][x] in 'LG': G[y][x] = 'g'
         elif G[y][x] == 'g': G[y][x] = 'k'
@@ -146,8 +148,8 @@ if not CH:
     put(43, 55, 'OO'); put(43, 56, '45'); put(49, 55, 'OO'); put(49, 56, '54')
     for y in range(52, 64):
         for x in range(57, 40, -1): G[y][x] = G[y][x - 1]
-for y in range(78, 84): put(37, y, 'OO')                                         # the dark gap at each wrist
-for y in range(72 + UP[1], 79 + UP[1]): put(62 + UP[0], y, 'OO')
+for y in range(73, 79): put(37, y, 'OO')                                         # the dark gap at each wrist
+for y in range(69 + UP[1], 77 + UP[1]): put(62 + UP[0], y, 'OO')
 # The carrying hand: a flat open palm held out in front of the belly, seen from the side, fingers pointing across his body,
 # their ends curling up a little; a thumb's mound. The spark stands on it; the palm under the spark is lit.
 PALM = [(76, '               OO '),
@@ -159,8 +161,8 @@ PALM = [(76, '               OO '),
         (82, '  OOOOOOOOOOOOOO  ')]
 for y, row in PALM:
     assert len(row) == 18, (y, len(row))
-    put(38, y, row)
-put(41, 76, 'OOO'); put(41, 77, 'OLLLO'); put(39, 78, 'LL')
+    put(38, y - RISE, row)
+put(41, 76 - RISE, 'OOO'); put(41, 77 - RISE, 'OLLLO'); put(39, 78 - RISE, 'LL')
 # The sheltering hand: upright beside the flame, like a hand round a candle in the wind: a curved palm, four finger ends at the top
 # (no two the same height), leaning over the flame; its inner edge is lit orange.
 SHELTER = [(63, '   O      '),
@@ -180,7 +182,7 @@ SHELTER = [(63, '   O      '),
            (77, '   OOOOO  ')]
 for y, row in SHELTER:
     assert len(row) == 10, (y, len(row))
-    put(53 + UP[0], y + UP[1], row)
+    put(53 + UP[0], y - SHEL + UP[1], row)
 SPARK = {  # the last spark, typed for each frame: tall, small, leaning, low
     1: [(70, 46, '4'), (71, 45, '454'), (72, 45, '464'), (73, 44, '46764'), (74, 43, '4677764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
     2: [(72, 46, '4'), (73, 45, '464'), (74, 44, '46764'), (75, 44, '56765'), (76, 45, '565'), (77, 46, '5')],
@@ -189,7 +191,7 @@ SPARK = {  # the last spark, typed for each frame: tall, small, leaning, low
 }[FR]
 if CH: SPARK = [(72, 46, '4'), (73, 45, '464'), (74, 44, '46764'), (75, 44, '56765'), (76, 45, '565'), (77, 46, '5')]
 for y, x, row in SPARK:                                                       # it stands on the palm, 4 px off his middle line toward the fingers
-    put(x + 4, y, row)
+    put(x + 4, y - RISE, row)
 
 # 6. Smoke rolling up off the burnt shoulders: soft puffs, light on top, darker underneath.
 BIG = ['...vvvv....', '..vwwwwv...', '.vwwwwwwv..', 'vwwwwwwwvH.', 'vwwwwwwvvH.', '.vwwwwvvHH.', '..vvvvHHH..', '....vvv....', '...vwwvH...',
