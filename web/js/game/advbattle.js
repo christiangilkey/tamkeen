@@ -39,6 +39,7 @@ import * as CAP from "./advcapsule.js";
 import * as ST from "./advstatus.js";
 import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
+import * as RT from "./advroute.js";
 import * as FL from "./advfloors.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
@@ -246,6 +247,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
+  if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
 }
 
@@ -1786,7 +1788,7 @@ export function input(a, cmd = {}) {
 function heading(a, m) {
   const c = a.inst.ctl && a.inst.ctl.me;
   if (c && c.move) return c.move;
-  if (c && c.dest && c.path && c.path.length) { const p = c.path[0]; if (dist(m, p) > 2) return unit(p.x - m.x, p.y - m.y); }
+  if (c && c.dest && c.path && c.path.length) { const p = c.path[0]; if (p.jump && dist(m, p) < TAKE_OFF) return p.jump; if (dist(m, p) > 2) return unit(p.x - m.x, p.y - m.y); }
   return Math.hypot(m.vx || 0, m.vy || 0) > 5 ? unit(m.vx, m.vy) : null;
 }
 /** Its walk × this (the jump's items): the Landing bell for a moment after a landing, the Tailwind ribbon while no foe
@@ -1822,7 +1824,7 @@ export function jump(a, dir = null) {
   const from = j ? JP.at(j) : { x: m.x, y: m.y };
   const want = dir && (dir.x || dir.y) ? dir : heading(a, m);
   const lv = j ? j.lv : lvOf(a, m); // (prototype adv_high_ground: the level it left; a jump never goes up from it, without the Ivy mitts)
-  const next = JP.start(from, want, jumpBlocked(a, lv), j ? j.n + 1 : 1, j ? j.home : from, { len: JP.JUMP.len * IT.jumpLenMult(a.run.items) });
+  const next = jumpFrom(a, from, want, lv, j ? j.n + 1 : 1, j ? j.home : from);
   next.lv = lv;
   if (j && want && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on; standing still, a second hop on the spot is a jump like any other)
   a.jump = { ...next, who: m };
@@ -1830,12 +1832,102 @@ export function jump(a, dir = null) {
   m.air = jumpAir(a.jump);
   return [{ kind: "jump", n: a.jump.n, x: from.x, y: from.y }];
 }
+/** The jump that begins at `from` the way `want` points, on level `lv` (the player's own, and the ones a route tries out). */
+const jumpFrom = (a, from, want, lv, n = 1, home = from) => JP.start(from, want, jumpBlocked(a, lv), n, home, { len: JP.JUMP.len * IT.jumpLenMult(a.run.items) });
 /** What stops a jump: the map's edge, what stops a shot (a wall, a tree, a rock), and (prototype adv_high_ground) a
  * cliff up from the level `lv` it left, unless the Ivy mitts climb it. */
 const jumpBlocked = (a, lv = 0) => {
   const climb = a.high ? IT.climbLevels(a.run.items) : 0;
   return (x, y) => x < 8 || y < 8 || x > a.width - 8 || y > a.height - 8 || a.ground.blocksShot(a.map, x, y) || (!!a.high && HG.jumpStops(a.high, x, y, lv, climb));
 };
+// ---------- a tapped walk that jumps (prototype adv_jump; advroute.js finds the way) ----------
+/** How near its take-off a jump of the way may begin (px: on the run, if it lands right from there); how long it waits
+ * there for a jump that can't begin before it looks for another way (s); how far from the planned landing it may land. */
+const TAKE_OFF = 10, TAKE_OFF_WAIT = 1, LAND_OFF = 14;
+/** After a foe that moves: a jump must save this much (s), and none begins within REST s of the last one. On any other
+ * walk, a new way within SOON s of a jump jumps again only for this much: no hopping back and forth under a finger. */
+const HOP_FOE = { save: 1.2, rest: 4 }, HOP_SOON = { save: 1.5, s: 1.5 };
+/** Where the creature `m` would land, jumping from `from` along `dir`: {x, y}, or null (it would turn back, it hardly
+ * leaves the spot, or it comes down a shaft to the floor below). The engine's own jump, footing and levels, with the
+ * items that make a jump longer, climb or land farther. `slack` px are kept in hand for a take-off a little off. One
+ * jump at a time: the Skipping stone's further ones, the cloak's drift and the bottle's float stay the player's own. */
+function landing(a, m, from, dir, slack = 0) {
+  const j = jumpFrom(a, from, dir, lvOf(a, from));
+  if (j.len < 16 || (a.floors && FL.dropAt(a.floors.links, j.to))) return null;
+  return JP.footing(j.to, (x, y) => feetFit(a, m, x, y), Math.max(JP.FOOT_R, a.high ? IT.ropeReach(a.run.items) : 0) - slack);
+}
+/** Whether (x, y) is no place to land now: on fire, in what a foe or the area warns of, in a sand pit's pull, in a shut gate. */
+function landingBad(a, x, y) {
+  const at = { x, y }, t = a.inst.time;
+  if (a.fires.some((f) => t < f.until && Math.hypot(x - f.x, y - HIT_UP - f.y) < f.r + 8)) return true;
+  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t < z.warn + WAVE_S && dist(z, { x, y: y - HIT_UP }) < z.r1 + 12
+    : z.kind === "sweep" ? z.t < z.warn + WAVE_S && dist(z, { x, y: y - HIT_UP }) < z.len + 12 : z.kind === "orb" ? dist(z, { x, y: y - HIT_UP }) < z.r + 30 : !z.landed && inside(z, at, a)))) return true;
+  if (a.pits && PT.inPit(a.pits, x, y - HIT_UP)) return true;
+  return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
+}
+/** The links of the map for this creature and its items (kept: they change only with the map). */
+function routesFor(a, m) {
+  const items = a.run.items, key = [m.type, m.species, IT.jumpLenMult(items), IT.climbLevels(items), IT.ropeReach(items)].join("|");
+  let r = a.routes.get(key);
+  if (!r) a.routes.set(key, (r = RT.newRoutes({ map: a.map, who: { type: m.type, species: m.species }, leap: (from, dir) => landing(a, m, from, dir, 2), fits: (x, y) => feetFit(a, m, x, y) })));
+  return r;
+}
+/** The player's own walks (a tapped spot, a foe, a chest) may jump: the battle asks this for each way (livebattle.js
+ * setDest). A creature played by the computer walks as before. */
+function routesOn(a) {
+  a.routes = new Map();
+  a.hop = null; a.hopAt = -99; a.hopWait = 0; a.hopBar = null; // (the way's own jump in the air, when it last made one, how long it has waited at a take-off, a take-off that didn't work)
+  a.inst.route = (m, goal) => {
+    const walk = (from) => a.ground.findPath(a.map, from, goal, { type: m.type, species: m.species });
+    const from = a.jump && a.jump.who === m ? landsAt(a, m) : { x: m.x, y: m.y }; // (in the air: on from where it comes down)
+    a.hop = null;
+    const now = a.inst.time, foe = a.picked != null ? a.foes.find((f) => f.id === a.picked) : null;
+    if (a.over || m.fainted || (foe && (now - a.hopAt < HOP_FOE.rest || dist(foe, m) <= ENGAGE * 0.5))) return walk(from);
+    const save = foe ? HOP_FOE.save : now - a.hopAt < HOP_SOON.s ? HOP_SOON.save : RT.SAVE_S;
+    return RT.planRoute(routesFor(a, m), from, goal, { speed: LB.speedOf(m.spd), save, bar: a.hopBar && now < a.hopBar.until ? a.hopBar : null,
+      danger: (x, y, l) => (dist(l, m) < 140 || a.pits || a.hazard) && landingBad(a, x, y) }).path; // (what a foe warns of is over by the time a far take-off is reached; it looks again there)
+  };
+  RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
+}
+/** Where the jump it is on comes down. */
+function landsAt(a, m) {
+  const j = a.jump, foot = j.back ? j.to : JP.footing(j.to, (x, y) => feetFit(a, m, x, y));
+  return foot || { x: j.home.x, y: j.home.y };
+}
+/** No jump of the way begins now: a card or a question is open, a move is being held, aimed, wound up or is just over. */
+const handsFull = (a, m) => !!a.inst.quiz || !!a.inst.aiming || !!m.hold || !!m.charging || m.recover > 0 || m.stun > 0 || !!m.dash || !!a.inst.ctl.me.attack || shielded(a);
+/** The way's own jumps: at a take-off it jumps by itself, the way planned, once a jump may begin and lands well. Can it
+ * not, it waits a moment, then goes another way. */
+function wayTick(a, h, events) {
+  const c = a.inst.ctl.me, m = me(a), p = c && !c.move && c.dest && c.path && c.path[0];
+  if (!p || !p.jump || !m || m.fainted || a.jump) { a.hopWait = 0; return; }
+  const d = dist(m, p);
+  if (d > TAKE_OFF) { a.hopWait = 0; return; }
+  if (handsFull(a, m)) return;
+  if (canJump(a) && !landingBad(a, p.jump.to.x, p.jump.to.y)) {
+    for (const dir of [p.jump, unit(p.jump.to.x - m.x, p.jump.to.y - m.y)]) {
+      const to = landing(a, m, m, dir);
+      if (!to || dist(to, p.jump.to) > LAND_OFF || (dist(to, p.jump.to) > 1 && !LB.walkable(a.inst, m, to.x, to.y, p.jump.to.x, p.jump.to.y))) continue;
+      const ev = jump(a, dir);
+      if (!ev.length) continue;
+      events.push(...ev);
+      c.path.shift();
+      a.hop = c.path; a.hopAt = a.inst.time; a.hopWait = 0;
+      return;
+    }
+  }
+  if ((a.hopWait += h) < TAKE_OFF_WAIT) return;
+  a.hopWait = 0;
+  a.hopBar = { x: p.x, y: p.y, until: a.inst.time + 5 };
+  LB.wayAgain(a.inst);
+}
+/** It has landed, and is on its way somewhere: on along the way when that was the way's own jump and it came down where
+ * planned, else a new way from here. */
+function wayLanded(a, m, back) {
+  const c = a.inst.ctl.me, planned = a.hop && a.hop === c.path && !back && c.path.length && dist(m, c.path[0]) <= LAND_OFF + 2;
+  a.hop = null;
+  if (a.inst.route && c.dest && !planned) LB.wayAgain(a.inst);
+}
 /** Whether the Wayfarer's whistle's dash could begin now: as a jump, but it needs no jump left and no wait on the
  * ground, and it may begin in the air (not on the arc back from a gap). */
 export function canDash(a) {
@@ -1893,6 +1985,7 @@ function jumpTick(a, h, events) {
     a.jump = null;
     a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
+    wayLanded(a, m, !!j.back);
     events.push({ kind: "jump-land", x: m.x, y: m.y, back: !!j.back });
     if (!j.back) { // (the items a landing sets off; the turn back from a gap too wide is no landing)
       const bell = IT.bellSeconds(items), slide = IT.landSlide(items);
@@ -2244,6 +2337,7 @@ export function step(a, dt) {
       if (a.edgeFor >= EDGE_S && canJump(a)) { a.edgeFor = 0; const ev = jump(a, dir); if (ev.length) events.push(...ev, { kind: "hop-down", x: m0.x, y: m0.y }); }
     } else a.edgeFor = 0;
   }
+  if (inst.route) wayTick(a, h, events);
   if (a.jump && m0 && a.jump.who === m0) m0.air = jumpAir(a.jump); // (prototype adv_jump: in the air, over water too; the battle holds it there)
   const ev = LB.step(inst, h).filter((e) => !(a.jump && e.kind === "step" && e.side === "me")); // (its landing is said by jumpTick)
   if (a.jump) jumpTick(a, h, events);
@@ -2487,6 +2581,7 @@ export function view(a) {
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)
     const of = jumpsOf(a);
     v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })),
+                   way: ((a.inst.ctl.me.dest && a.inst.ctl.me.path) || []).filter((p) => p.jump).map((p) => ({ x: p.x, y: p.y, to: { ...p.jump.to } })), // (the jumps ahead on the way it is walking)
                    float: !!(a.jump && a.jump.float), drift: !!(a.jump && a.jump.drifting), dash: !!(a.jump && a.jump.dash), cloak: IT.driftMore(a.run.items) > 0 };
     if (a.high) { const m = me(a); v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 }; } // (prototype adv_high_ground: the hills, and the level the creature stands on)
     if (a.floors) v.adv.floors = { at: a.floors.at, n: a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links }; // (prototype adv_floors)

@@ -147,7 +147,7 @@ function fits(b, f, x, y) {
   return cs(m, x - FEET.rx, y - FEET.ry, c) && cs(m, x + FEET.rx - 0.01, y - FEET.ry, c) && cs(m, x - FEET.rx, y + FEET.ry - 0.01, c) && cs(m, x + FEET.rx - 0.01, y + FEET.ry - 0.01, c);
 }
 /** Whether a creature could walk straight from one point to another. */
-function walkable(b, f, x0, y0, x1, y1) {
+export function walkable(b, f, x0, y0, x1, y1) {
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4);
   for (let i = 1; i <= n; i++) if (!fits(b, f, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
   return true;
@@ -393,11 +393,19 @@ function setDest(b, side, to, retry = false) {
   // the same place again (a finger held on the arena sends it as the camera follows): the same way on, and its stuck
   // count goes on (a new way each time, its count reset, kept a creature pinned in a current: the items team's sim)
   if (!retry && c.dest && c.path && Math.hypot(goal.x - c.dest.x, goal.y - c.dest.y) < 6) return;
-  const path = b.ground.findPath(b.map, { x: f.x, y: f.y }, goal, who(f));
+  const path = b.route && side === "me" ? b.route(f, goal) : b.ground.findPath(b.map, { x: f.x, y: f.y }, goal, who(f)); // (b.route: Adventure's way, with jumps in it, advbattle.js; no other battle has one)
   c.dest = goal;
   c.path = path && path.length ? path : [goal];
   c.stuck = 0;
   c.tries = retry ? (c.tries || 0) + 1 : 0;
+}
+
+/** The way to where the player's creature is going, found anew from where it stands now (Adventure, after a jump). */
+export function wayAgain(b) {
+  const c = b.ctl.me, to = c.dest;
+  if (!to) return;
+  c.dest = null; c.path = null;
+  setDest(b, "me", to);
 }
 
 /** The tiles of the cracked wall at (x, y) world px (or just above it, where its face hangs), all of it (4 ways), or
@@ -1106,10 +1114,10 @@ function wanted(b, f, top) {
   if (!c.dest || !c.path) return { x: 0, y: 0 };
   if (c.path.length > 1 && dist(f, c.path[1]) < 200 && walkable(b, f, f.x, f.y, c.path[1].x, c.path[1].y)) c.path.shift(); // cut straight across when it can
   let p = c.path[0];
-  if (c.path.length > 1 && dist(f, p) < 6) { c.path.shift(); p = c.path[0]; }
+  if (c.path.length > 1 && dist(f, p) < 6 && !p.jump) { c.path.shift(); p = c.path[0]; } // (`jump`: a take-off, Adventure's; it waits there for the jump)
   const d = dist(f, p);
   if (c.path.length === 1 && d < 1.5) { c.dest = null; c.path = null; return { x: 0, y: 0 }; }
-  const speed = c.path.length === 1 ? Math.min(top, d * 6) : top;
+  const speed = c.path.length === 1 || p.jump ? Math.min(top, d * 6) : top;
   const u = unit(p.x - f.x, p.y - f.y);
   return { x: u.x * speed, y: u.y * speed };
 }

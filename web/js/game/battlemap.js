@@ -840,6 +840,9 @@ export function findPath(map, from, to, creature) {
   return out;
 }
 
+// (Adventure's routes with jumps in them, advroute.js, search the same ground with the same parts)
+export { Heap, clearLine, costGrid, nearestTile };
+
 /**
  * A good place to put a creature near a point (world px): the centre of the nearest tile it can stand on that
  * doesn't burn, has no prop, has room round it (its four neighbours are standable too) and, when `from` is given,
