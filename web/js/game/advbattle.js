@@ -2234,9 +2234,9 @@ export function sealAnswer(a, ans, now = Date.now()) {
       return events;
     }
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
-      t.lit = true;
+      t.lit = true; t.said = inkOf(ans && ans.word); // (`said`: El Testigo's stones keep the word read there, prototype adv_bosses_new)
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
-      events.push({ kind: "lit", chest: t.kind, thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
+      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
     let ids = t.holds || CH.roll(t, a.rand, a.run.items);

@@ -131,3 +131,9 @@ export function stamp(to, pic, x, y, { flip = false, alpha = 1 } = {}) {
     to.data[d + 3] = Math.max(to.data[d + 3], Math.round(255 * a));
   }
 }
+/** "Walk into this": a bright broken ring on the ground round (x, y), and an arrow bobbing over it (a boss's hat, a fish to kick). */
+export function goRing(ctx, x, y, now, calm, { r = 16, up = 24 } = {}) {
+  const R = Math.round, turn = calm ? 0 : now / 700, b = calm ? 0 : R(Math.abs(Math.sin(now / 220)) * 4);
+  for (let i = 0; i < 24; i++) if (i % 6 < 4) { const a = (i / 24) * Math.PI * 2 + turn, px = R(x + Math.cos(a) * r), py = R(y + Math.sin(a) * r * 0.62); ctx.fillStyle = LINE; ctx.fillRect(px - 2, py - 2, 6, 5); ctx.fillStyle = i % 6 === 1 ? "#ffffff" : "#fbff86"; ctx.fillRect(px - 1, py - 1, 4, 3); }
+  for (const [c, o] of [[LINE, 1], ["#fbff86", 0]]) for (let j = 0; j < 5; j++) { ctx.fillStyle = c; ctx.fillRect(R(x) - 5 + j - o, R(y) - up - b + j - o, 11 - j * 2 + o * 2, 1 + o * 2); }
+}

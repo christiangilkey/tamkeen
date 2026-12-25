@@ -76,11 +76,18 @@ test("each: every pose solves, every part, attack and thing has a picture", () =
 
 test("the Dahu: it runs its ring one way only, and stops to kick, never moving faster than you walk by much", () => {
   const { a, f } = meet(DAHU); wake(a, f);
-  assert.ok(until(a, f, () => f.adv.mode === "lap", 4));
+  assert.ok(until(a, f, () => f.adv.mode === "lap", 4)); f.adv.slipped = true;
   const spot = { x: me(a).x, y: me(a).y }; let th = f.adv.th, stops = 0, was = false;
   until(a, f, () => f.adv.mode !== "lap", 12, () => { Object.assign(me(a), spot); if (f.adv.mode === "lap") { assert.ok(f.adv.th >= th - 1e-9); th = f.adv.th; if (!!f.adv.stop && !was) stops++; was = !!f.adv.stop; } });
   assert.equal(stops, DAHU_TUNE.legs); assert.equal(f.adv.mode, "charge");
   assert.ok(DAHU_TUNE.w * DAHU_TUNE.r < 115 && DAHU_TUNE.quick * DAHU_TUNE.r < 130);
+});
+
+test("the Dahu: once, by itself, it tries to turn and slips, for a moment", () => {
+  const { a, f } = meet(DAHU); wake(a, f); const spot = { x: me(a).x, y: me(a).y }, stay = () => Object.assign(me(a), spot);
+  assert.ok(until(a, f, () => f.adv.mode === "down", 5, stay), "it slipped"); const t = a.inst.time;
+  assert.ok(until(a, f, () => f.adv.mode !== "down", 3, stay)); assert.ok(a.inst.time - t < DAHU_TUNE.downS / 2, "up again soon");
+  let again = false; run(a, f, 8, () => { stay(); again ||= f.adv.mode === "down"; }); assert.ok(!again, "only once");
 });
 
 test("the Dahu: run out of its ring, on your own feet, and it topples, wide open; stay in and it doesn't", () => {
@@ -109,18 +116,29 @@ test("every mini boss's every attack can be walked out of, with no jump in the g
   assert.ok(DAHU_TUNE.drift < 57 / 2, "out of the Dahu's ring, on snow");
 });
 
-test("the Karkadann: its charge ends in a standing stone: the horn sticks and its back is soft; twice, and the stone breaks", () => {
+/** The Karkadann set 110 px from a stone, and you before it: you step off its line. True: the stone came down on it. */
+function charged(a, f, T, B = KARKADANN_TUNE) {
+  Object.assign(f.adv, { mode: "up", n: 2, again: true, shown: true }); f.act = null; a.zones = []; f.nextAt = 0; f.dizzy = 0; f.keepAt = 1; f.hp = f.max;
+  const u = Math.hypot(f.home.x - T.x, f.home.y - T.y), out = { x: (f.home.x - T.x) / u, y: (f.home.y - T.y) / u };
+  Object.assign(f, { x: T.x + out.x * 110, y: T.y + out.y * 110, slide: null });
+  const ok = until(a, f, () => f.adv.mode === "shake", 4, () => { const z = a.zones.find((q) => q.move === "karkadann_charge" && !q.landed), k = z ? 40 : 0; Object.assign(me(a), { x: T.x + out.x * 28 + out.y * k, y: T.y + out.y * 28 - out.x * k }); });
+  return ok && T.hits === 2 && Math.abs((f.max - f.hp) / f.max - B.stone) < 0.01;
+}
+test("the Karkadann: a stone it charges into breaks and comes down on it; it takes a piece of its health and it is never stunned", () => {
   const { a, f } = meet(KARKADANN); wake(a, f);
-  const stones = a.things.filter((t) => t.kind === "horn_stone"); assert.ok(stones.length >= 3);
-  const closed = blow(a, f), T = stones[0]; let n = 0;
-  for (let k = 0; k < 2; k++) {
-    f.adv.mode = "up"; f.act = null; a.zones = []; f.adv.n = 2; f.nextAt = 0; f.dizzy = 0;
-    const u = Math.hypot(f.home.x - T.x, f.home.y - T.y), out = { x: (f.home.x - T.x) / u, y: (f.home.y - T.y) / u };
-    Object.assign(f, { x: T.x + out.x * 110, y: T.y + out.y * 110, slide: null });
-    const stuck = until(a, f, () => f.adv.mode === "stuck", 4, () => { const z = a.zones.find((q) => q.move === "karkadann_charge" && !q.landed); if (z) Object.assign(me(a), { x: T.x + out.x * 28 + out.y * 40, y: T.y + out.y * 28 - out.x * 40 }); else Object.assign(me(a), { x: T.x + out.x * 28, y: T.y + out.y * 28 }); });
-    if (stuck && f.adv.stone === T.id) { n++; assert.equal(T.hits, n); run(a, f, DT); assert.equal(f.show.pose, "stuck"); assert.ok(blow(a, f) > closed * 2); }
-  }
-  assert.ok(n >= 1, "it stuck in the stone behind the player");
+  const all = a.things.filter((t) => t.kind === "horn_stone"); assert.ok(all.length >= 3);
+  const closed = blow(a, f); let n = 0;
+  for (const T of all) if (charged(a, f, T)) { n++; assert.ok(Math.abs(blow(a, f) - closed) < 1e-6, "no softer for it"); run(a, f, DT); assert.equal(f.show.pose, "shake"); assert.ok(until(a, f, () => f.adv.mode === "up", KARKADANN_TUNE.shakeS + 0.2)); }
+  assert.ok(n >= 2, `${n} stones came down on it`); assert.ok(KARKADANN_TUNE.shakeS < 1.2);
+});
+
+test("the Karkadann: its first charge is at a stone, not at you, and its line shows it", () => {
+  const { a, f } = meet(KARKADANN); wake(a, f); f.keepAt = 1; f.hp = f.max;
+  const spot = { x: me(a).x, y: me(a).y }, stay = () => Object.assign(me(a), spot);
+  assert.ok(until(a, f, () => a.zones.some((q) => q.move === "karkadann_charge"), 5, stay));
+  const z = a.zones.find((q) => q.move === "karkadann_charge"), T = a.things.find((t) => t.id === f.adv.lead); assert.ok(T, "a stone");
+  assert.ok(Math.abs((T.x - z.x) * z.dy - (T.y - 4 - z.y) * z.dx) < 2, "on its line");
+  assert.ok(until(a, f, () => f.adv.mode === "shake", 3, stay)); assert.equal(T.hits, 2); assert.ok(Math.abs((f.max - f.hp) / f.max - KARKADANN_TUNE.first) < 0.01);
 });
 
 test("the Karkadann: with nothing in its way it runs through, and is as hard as ever", () => {
@@ -152,37 +170,51 @@ test("the Bluecap: left alone it moves by itself, and lights a dark lamp again",
   assert.ok(until(a, f, () => dark() === 0, BLUECAP_TUNE.staySlow + 4));
 });
 
-test("the Berberoka: it draws you in as it drinks (slower than you walk), and is wide open; every hit shrinks the flood", () => {
-  const flood = (hits) => {
-    const { a, f } = meet(BERBEROKA); wake(a, f); const closed = blow(a, f);
-    assert.ok(until(a, f, () => f.adv.mode === "drink", 14, () => at(a, f, 80)), "it drinks");
+test("the Berberoka: it drinks at once, draws you in, and always pours; each fish kicked into its mouth hurts it and shrinks the flood", () => {
+  const flood = (n) => {
+    const { a, f } = meet(BERBEROKA), B = BERBEROKA_TUNE, fish = () => a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id); wake(a, f);
+    assert.equal(f.adv.mode, "drink"); assert.ok(fish().length >= 2 && fish().every((t) => t.secret), "on its bed, nothing to press");
+    f.keepAt = 1; f.hp = f.max;
     at(a, f, 100); const x0 = Math.hypot(me(a).x - f.x, me(a).y - f.y); run(a, f, 1); const got = x0 - Math.hypot(me(a).x - f.x, me(a).y - f.y);
-    assert.ok(got <= BERBEROKA_TUNE.pull * 1.1, "never faster than that"); assert.ok(BERBEROKA_TUNE.pull < 57 / 2);
-    for (let i = 0; i < hits; i++) assert.ok(blow(a, f) > closed * 2);
-    assert.ok(until(a, f, () => f.adv.mode === "pour", 6)); const z = a.zones.find((q) => q.move === "berberoka_flood"); assert.ok(z);
-    assert.ok(until(a, f, () => f.adv.mode === "empty", 3)); assert.ok(until(a, f, () => f.adv.mode === "up", 3));
-    return { r: z.r, got };
+    assert.ok(got <= B.pull * 1.1, "never faster than that"); assert.ok(B.pull < 57 / 2);
+    for (let i = 0; i < n; i++) { const t = fish().find((q) => !q.fed); Object.assign(me(a), { x: t.x, y: t.y }); run(a, f, 0.1); Object.assign(me(a), { x: f.x + 130, y: f.y }); }
+    assert.ok(until(a, f, () => f.adv.mode === "pour", 6, () => at(a, f, 130))); const z = a.zones.find((q) => q.move === "berberoka_flood"); assert.ok(z);
+    assert.equal(fish().length, 0, "the flood takes the rest");
+    const lost = (f.max - f.hp) / f.max;
+    assert.ok(until(a, f, () => f.adv.mode === "empty", 3, () => at(a, f, 130))); assert.ok(until(a, f, () => f.adv.mode === "up", 3));
+    return { r: z.r, got, lost };
   };
   const all = flood(0), less = flood(2);
-  assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less);
+  assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(all.lost, 0);
+  assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less); assert.ok(Math.abs(less.lost - 2 * BERBEROKA_TUNE.fish) < 0.01, `${less.lost}`);
 });
 
-test("the Amphisbaena: aimed at by its sleeping head; hit, that one wakes and the other sleeps, at the far end", () => {
-  const { a, f } = meet(AMPHISBAENA); wake(a, f);
-  assert.ok(until(a, f, () => f.adv.mode === "up", 2));
+test("the Berberoka: stand still and the flood washes you away", () => {
+  const { a, f } = meet(BERBEROKA); wake(a, f); let hit = false;
+  at(a, f, 60); const m = me(a);
+  for (let i = 0; i < 9 / DT && !hit; i++) { f.hp = f.max; const h = m.hp; AB.step(a, DT); if (f.adv.mode === "empty" && m.hp < h) hit = true; if (a.zones.some((z) => z.move === "berberoka_flood" && z.hit)) hit = true; }
+  assert.ok(hit);
+});
+
+/** You beside the Amphisbaena's middle: `way` 1 past the waking head, -1 past the sleeping one. */
+const side = (a, f, way) => Object.assign(me(a), { x: f.adv.c.x + Math.cos(f.adv.ang) * 80 * way, y: f.adv.c.y + Math.sin(f.adv.ang) * 80 * way });
+test("the Amphisbaena: hit the sleeper and it wakes and bites the other, which takes a piece of their health; then that one sleeps", () => {
+  const { a, f } = meet(AMPHISBAENA), B = AMPHISBAENA_TUNE; wake(a, f); f.keepAt = 1; f.hp = f.max;
+  assert.ok(until(a, f, () => f.adv.mode === "up", 2)); f.adv.rollAt = 1e9;
   for (let k = 0; k < 3; k++) {
-    const s = f.adv, c = { ...s.c }, end = s.end, was = { x: f.x, y: f.y };
-    assert.ok((f.x - c.x) * Math.cos(s.ang) + (f.y - c.y) * Math.sin(s.ang) < 0, "the game has it at the sleeping end");
-    const by = (way) => { Object.assign(me(a), { x: c.x + Math.cos(s.ang) * 80 * way, y: c.y + Math.sin(s.ang) * 80 * way }); return blow(a, f); };
-    const front = by(1); assert.ok(!s.struck, "from the waking side it glances off"); assert.ok(by(-1) > front * 2);
-    assert.ok(until(a, f, () => f.adv.mode === "swap", 1)); assert.ok(until(a, f, () => f.adv.mode === "up", 2));
-    assert.equal(f.adv.end, -end); assert.ok(Math.hypot(f.x - was.x, f.y - was.y) > 40, "the other end");
+    const s = f.adv, end = s.end;
+    run(a, f, DT * 2, () => { side(a, f, 1); a.zones = []; f.act = null; }); assert.equal(s.on, 1, "aimed at by the head you are at"); const front = blow(a, f); assert.ok(front > 0 && !s.struck, "the waking one: less, and nothing more");
+    run(a, f, DT * 2, () => { side(a, f, -1); a.zones = []; f.act = null; }); assert.equal(s.on, -1); assert.ok(blow(a, f) >= front * 2);
+    f.hp = f.max; assert.ok(until(a, f, () => s.mode === "swap", 1)); assert.ok(until(a, f, () => s.mode === "up", 2)); f.keepAt = 1;
+    assert.ok(Math.abs((f.max - f.hp) / f.max - B.bite) < 0.01, "the bite"); assert.equal(s.end, -end, "and they have changed places");
   }
+  assert.ok(B.swapS < 1);
 });
 
-test("the Amphisbaena: slower to turn than you are to run round it, and dizzy when it has rolled", () => {
+test("the Amphisbaena: slower to turn than you are to run round it; when it has rolled, its sleeping head lies on your side", () => {
   assert.ok((57 / 72) > AMPHISBAENA_TUNE.quick, "the slowest creature on snow still gets round it");
-  const { a, f } = meet(AMPHISBAENA); wake(a, f); f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.rollAt = 0;
-  assert.ok(until(a, f, () => f.adv.mode === "dizzy", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); }), "it rolled");
-  run(a, f, DT); assert.equal(f.show.pose, "dizzy"); assert.ok(until(a, f, () => f.adv.mode === "up", AMPHISBAENA_TUNE.dizzyS + 1));
+  const { a, f } = meet(AMPHISBAENA); wake(a, f); f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.rollAt = 0; let spot = null;
+  assert.ok(until(a, f, () => f.adv.mode === "roll", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); spot = { x: me(a).x, y: me(a).y }; }), "it rolled");
+  assert.ok(until(a, f, () => f.adv.mode === "up", 4, () => Object.assign(me(a), spot))); const s = f.adv; assert.equal(s.on, -1);
+  assert.ok((me(a).x - s.c.x) * Math.cos(s.ang) + (me(a).y - s.c.y) * Math.sin(s.ang) < 0, "the sleeper is nearer you");
 });

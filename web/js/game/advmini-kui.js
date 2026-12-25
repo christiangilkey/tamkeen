@@ -103,6 +103,17 @@ export function kuiFx(ctx, z, k, left, calm) {
   else { ctx.fillStyle = "#8fd3ff"; for (let i = 0; i < 12; i++) { const a = i * 0.524; ctx.fillRect(R(z.x + Math.cos(a) * z.r * (0.5 + 0.6 * k)), R(z.y + 5 + Math.sin(a) * z.r * 0.4 * (0.5 + 0.6 * k) - Math.sin(Math.PI * k) * 14), 2, 3); } }
   ctx.globalAlpha = 1;
 }
+/** A ring that went by you and never touched you: its thunder rolls back in under its foot (arrows pointing home, so it shows without the colour). `HOME_S`: how long it takes, advmini2.js KUI.homeS. */
+const HOME_S = 0.5;
+export function thunderHome(ctx, S, calm) {
+  const b = S.back; if (!b || !S.at) return;
+  const k = (S.now - b.at) / HOME_S, R = Math.round; if (k < 0 || k > 1.8) return;
+  if (k < 1) {
+    const r = Math.max(14, b.r * (1 - k)), n = Math.max(24, R(r * 1.3)), to = Math.atan2(b.y - S.at.y, b.x - S.at.x);
+    for (let i = 0; i < n; i++) { const a = to + ((i / n) * 2 - 1) * Math.PI, x = R(S.at.x + Math.cos(a) * r), y = R(S.at.y + Math.sin(a) * r); const h = 8 + ((i * 5) % 4); ctx.fillStyle = "#f79617"; ctx.fillRect(x - 3, y, 7, 3); ctx.fillStyle = i % 3 ? "#fbff86" : "#ffffff"; ctx.fillRect(x - 2, y - h, 5, h); }
+    for (let i = 0; i < 6; i++) { const a = to + i * 1.047, ux = Math.cos(a), uy = Math.sin(a), q = r + 8; for (const [c, w] of [[LINE, 5], ["#fbff86", 3]]) for (let j = 0; j < 7; j++) for (const s of [-1, 1]) { ctx.fillStyle = c; ctx.fillRect(R(S.at.x + ux * (q + j) - uy * s * j - w / 2), R(S.at.y - 4 + uy * (q + j) + ux * s * j - w / 2), w, w); } }
+  } else if (!calm) { const q = (k - 1) / 0.8; ctx.globalAlpha = 1 - q; for (let i = 0; i < 16; i++) { const a = i * 0.393, d = 26 + 20 * q; ctx.fillStyle = i % 2 ? "#fbff86" : "#ffffff"; ctx.fillRect(R(S.at.x + Math.cos(a) * d), R(S.at.y - 26 + Math.sin(a) * d), 4, 4); } ctx.globalAlpha = 1; }
+}
 /** Its sign: one round, deep print with rain standing in it, and another far off. */
 export function onePrint(ctx, t, ripple) {
   const x = Math.round(t.x), y = Math.round(t.y), oval = (w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2); ctx.fill(); };

@@ -116,7 +116,7 @@ test("Cíbola: the Alicanto keeps to its own cave, its gold flecks lead to the c
   }
 });
 
-test("El Testigo: asleep in the court from the start, worn down four times; each opening breaks a limb, the last one beats him", () => {
+test("El Testigo: asleep in the court from the start, worn down four times; each opening folds a limb, the last one beats him", () => {
   const a = alone(area("wells", 5)), s = a.things.find((t) => t.kind === "sleeping_boss"), w = a.things.find((t) => t.kind === "waystone");
   assert.ok(D(s, a.map.bossSpot) < 2);
   Object.assign(me(a), { x: w.x, y: w.y + 16 });
@@ -135,7 +135,7 @@ test("El Testigo: asleep in the court from the start, worn down four times; each
     assert.ok(!a.zones.some((z) => z.foe === g.id && !z.landed), "and attacks nothing");
     const got = finish(a, g); all += got.cards;
     step(a, 0.4, () => { g.nextAt = 1e9; });
-    if (k < 3) assert.equal(g.show.gone.length, k + 1, `a limb is off after opening ${k + 1}`);
+    if (k < 3) assert.equal(g.show.still.length, k + 1, `a limb has folded after opening ${k + 1}`);
   }
   assert.equal(all, FIN.breaks.length * FIN.breakCards); // (four openings of four cards)
   assert.equal(a.phase, "cleared");

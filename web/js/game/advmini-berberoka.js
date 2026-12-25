@@ -3,7 +3,7 @@
 //
 // A sagging bog body of mud and waterweed, a huge lipless mouth, small patient eyes: thin when empty, round as a jar when
 // full (`show.full` 0 to 4).
-import { stone, box, put, recolour, LINE } from "./advboss-paint.js";
+import { stone, box, put, recolour, goRing, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 
 const MUD = ["#4c3e24", "#4c3e24", "#676633", "#547e64", "#92a984", "#b2ba90"], WET = ["#0b5e65", "#0b5e65", "#547e64", "#0b8a8f", "#30e1b9", "#8ff8e2"], WEED = ["#165a4c", "#165a4c", "#239063", "#1ebc73", "#91db69", "#cddf6c"];
@@ -80,10 +80,18 @@ function bed(ctx, t, now, calm) {
   const x = Math.round(t.x), y = Math.round(t.y) + 4, L = t.level ?? 1, el = (rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
   el(94, 92, "rgba(46, 34, 47, .35)"); el(90, 88, "#4c3e24"); el(82, 80, "#5b5230");
   ctx.fillStyle = "#3e3546"; for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 10 + (i * 1.7) % 66; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 5 + (i % 3) * 2, 1); ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 3 + (i % 3)); }
-  if (L < 0.8) for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.4, r = 38 + (i % 3) * 14, fx = Math.round(x + Math.cos(a) * r), fy = Math.round(y + Math.sin(a) * r) - (calm ? 0 : Math.max(0, Math.round(Math.sin(now / 130 + i * 2) * 3))); ctx.fillStyle = LINE; ctx.fillRect(fx - 5, fy - 2, 10, 4); ctx.fillRect(fx + 5, fy - 3, 3, 6); ctx.fillStyle = "#9babb2"; ctx.fillRect(fx - 4, fy - 1, 9, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(fx - 4, fy - 1, 2, 1); }
+  if (L < 0.8 && t.fish) for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.4, r = 38 + (i % 3) * 14, fx = Math.round(x + Math.cos(a) * r), fy = Math.round(y + Math.sin(a) * r) - (calm ? 0 : Math.max(0, Math.round(Math.sin(now / 130 + i * 2) * 3))); ctx.fillStyle = LINE; ctx.fillRect(fx - 5, fy - 2, 10, 4); ctx.fillRect(fx + 5, fy - 3, 3, 6); ctx.fillStyle = "#9babb2"; ctx.fillRect(fx - 4, fy - 1, 9, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(fx - 4, fy - 1, 2, 1); }
   if (L > 0.03) { ctx.globalAlpha = 0.82; el(82 * Math.sqrt(L), 80 * Math.sqrt(L), "#0b5e65"); el(74 * Math.sqrt(L), 71 * Math.sqrt(L), "#0b8a8f"); ctx.globalAlpha = 0.6; ctx.fillStyle = "#30e1b9"; for (let i = 0; i < 12; i++) { const a = i * 2.1, r = ((i * 13) % 60) * Math.sqrt(L); ctx.fillRect(Math.round(x + Math.cos(a) * r) + (calm ? 0 : Math.round(Math.sin(now / 500 + i) * 2)), Math.round(y + Math.sin(a) * r), 8, 1); } ctx.globalAlpha = 1; }
+}
+/** A fish it left lying as bait (STAND-IN), with a ring round it to run into; kicked, it flies into its mouth. */
+function bait(ctx, t, now, calm, time) {
+  const R = Math.round, k = t.fed ? Math.max(0, Math.min(1, (time - t.fed.at) / 0.35)) : 0, x = R(t.x + (t.fed ? (t.fed.x - t.x) * k : 0)), y = R(t.y + (t.fed ? (t.fed.y - t.y) * k : 0) - Math.sin(Math.PI * k) * 22), flap = calm ? 0 : Math.max(0, R(Math.sin(now / 110 + t.n * 2) * 4));
+  if (!t.fed) goRing(ctx, x, y, now, calm, { r: 15, up: 20 });
+  const Y = y - flap;
+  ctx.fillStyle = LINE; ctx.fillRect(x - 9, Y - 5, 15, 9); ctx.fillRect(x - 10, Y - 3, 17, 5); ctx.fillRect(x + 6, Y - 6, 5, 11);
+  ctx.fillStyle = "#c7dcd0"; ctx.fillRect(x - 9, Y - 3, 15, 5); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 8, Y - 4, 12, 3); ctx.fillStyle = "#f68181"; ctx.fillRect(x + 7, Y - 5, 3, 9); ctx.fillRect(x - 2, Y, 4, 2); ctx.fillStyle = LINE; ctx.fillRect(x - 7, Y - 2, 2, 2);
 }
 /** Its sign: a small pool gone dry, a fish or two in it. */
 function dry(ctx, t) { const x = Math.round(t.x), y = Math.round(t.y); for (const [rx, ry, c] of [[15, 9, "#4c3e24"], [12, 7, "#676633"]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = "#4c3e24"; ctx.fillRect(x - 8, y + 2, 6, 1); ctx.fillRect(x + 2, y - 3, 5, 1); for (const [dx, dy] of t.look ? [[-4, -1], [5, 2]] : [[0, 0]]) { ctx.fillStyle = LINE; ctx.fillRect(x + dx - 4, y + dy - 2, 8, 4); ctx.fillRect(x + dx + 4, y + dy - 2, 2, 4); ctx.fillStyle = "#9babb2"; ctx.fillRect(x + dx - 3, y + dy - 1, 7, 2); } }
 
-export default { id: "berberoka", def: BERBEROKA_RIG, pic: berberokaPicture, tall: 62, pose: { berberoka_slap: "slap", berberoka_mud: "sling", berberoka_flood: "pour" }, fx, under, things: { dry_pool: { layer: "under", draw: dry }, pool_bed: { layer: "under", draw: bed } } };
+export default { id: "berberoka", def: BERBEROKA_RIG, pic: berberokaPicture, tall: 62, pose: { berberoka_slap: "slap", berberoka_mud: "sling", berberoka_flood: "pour" }, fx, under, things: { dry_pool: { layer: "under", draw: dry }, pool_bed: { layer: "under", draw: bed }, bait_fish: { layer: "things", draw: bait } } };
