@@ -38,6 +38,14 @@ src = Image.open(os.path.join(ROOT, 'web/game-art/boss/ifrit/faint.png')).conver
 G = [['.' if src.getpixel((x, y))[3] == 0 else REV['#%02x%02x%02x' % src.getpixel((x, y))[:3]]
       for x in range(W)] for y in range(H)]
 
+# His own legs (the owner, 2026-12-25: in these pictures they had shrunk to stubs with yellow-green blocks for feet).
+sys.path.insert(0, HERE)
+import ifrit_limbs
+_tube, _leg = ifrit_limbs.make(W, H)
+FEET = ifrit_limbs.own_feet()
+LEGS = set()
+if CH in (1, 2): LEGS = ifrit_limbs.crouch(G, _leg, FEET, BASE)
+
 def put(x, y, s):
     """Paint a row: '.' erases, ' ' keeps what is there."""
     for i, c in enumerate(s):
@@ -115,6 +123,8 @@ for i, row in enumerate(['..vv..', '.vwwv.', 'vwwwvH', '.vwvH.', '..vH..',
 erase(12, 74, 30, 90)
 erase(62, 75, 79, 93)
 erase(80, 88, 90, 93)                       # the dropped spark: he holds it now
+LEGS = ifrit_limbs.crouch(G, _leg, FEET, BASE)   # his legs, folded under him: knees up beside the belly, the forearms come to rest on them
+SNAP = [r[:] for r in G]
 # One hand carries, the other shelters (the hub, 2026-12-25): uneven on purpose. The two forearms come in at different heights:
 # his right one (left in the picture, lit) low across the belly, the other up toward the chest.
 # Typed as columns: x: (top row, bottom row).
@@ -141,6 +151,7 @@ for cols, lit in ((LEFT_FOREARM, True), (RIGHT_FOREARM, False)):
 # 5. The hands. The body behind them falls into shadow, so they stand off it.
 for y in range(60, 84):
     for x in range(31, 64):
+        if (x, y) in LEGS and G[y][x] == SNAP[y][x]: continue                    # his knees are in front of that shadow
         if G[y][x] in 'LG': G[y][x] = 'g'
         elif G[y][x] == 'g': G[y][x] = 'k'
 # He looks down at the spark: the lids drop, the glow of each eye sits low. His head tilts a pixel toward the flame.

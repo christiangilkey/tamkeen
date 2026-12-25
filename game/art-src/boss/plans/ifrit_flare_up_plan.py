@@ -53,6 +53,11 @@ def outline(G):
     for x, y in [(x, y) for y in range(H) for x in range(W) if G[y][x] == '.' and any(f(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
         G[y][x] = 'O'
 
+import sys
+sys.path.insert(0, HERE)
+import ifrit_limbs                                                              # his own legs in the pictures that start from his fall
+_tube, _leg = ifrit_limbs.make(96, 96)
+FEET = ifrit_limbs.own_feet()
 CATCH = ['.4.', '454', '464', '353']                                             # a small flame that has just caught
 # The arm that carries the flame (his left, on the right of the picture), bent double: the upper arm of the fall
 # picture stays, the forearm comes back up beside it, the closed fist on top (knuckles up, thumb across).
@@ -77,6 +82,7 @@ for n in range(1, 7):
     if n in (3, 4):                                                             # the spark he dropped when he fell: he is holding it
         for y in range(86, 96):
             for x in range(67, 93): B[y][x] = '.'
+        ifrit_limbs.crouch(B, _leg, FEET, 3 if n == 3 else 1)
     if n == 2:                                                                  # the ash on the shoulders glows; the embers brighten
         for y in range(50, 59):
             for x in list(range(17, 41)) + list(range(56, 80)):

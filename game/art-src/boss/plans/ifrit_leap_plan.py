@@ -151,70 +151,11 @@ def dots(G, pts, c):
     for x, y in pts:
         if ok(x, y): G[y][x] = c
 
-# ---------------------------------------------------------------- legs, from the hip
-SKIN_N, SKIN_F = 'GLLGggkkg', 'gGGggkkkk'                                       # across a leg, lit side first: the near one, the one in shade
-CLOTH_N, CLOTH_F = '1q11F1fff', '111F1ffff'                                     # across the cloth: q a lighter streak, F a fold line (both broken along the thigh), f the shade
-HANG = ['.....HHkk..', '....HHHHkk.', '...HvHHHkkk', '..HvHHHHkkk', '.HHHHHHkkk.', 'HHHOHHkkk..', 'HHHOHkkk...', 'HHOHkk.....', '.HH........']       # his foot in the air, toes hanging down to the left; the ankle joins at the top right
-POINT = ['.HHkk....', 'HvHHkk...', 'HvHHHkk..', 'HHHHHkk..', '.HHHHHkk.', '.HHHHHkk.', '..HHHOHkk', '..HHHOHkk', '...HHOHkk', '....HHOkk', '.....Hkk.']       # toes pointing down and back; the ankle joins at the top left
-flip = lambda shape: [r[::-1] for r in shape]
-TATTERS = [(4, 4), (0, 2), (-4, 5)]                                             # across the thigh from its middle (px toward the light), how far past the hem
-def tube(pts, ws):
-    cells = {}; run = 0.0
-    for k, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:])):
-        L = max(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5, 1.0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; nx, ny = -uy, ux
-        if nx + ny * 1.3 > 0: nx, ny = -nx, -ny                                 # across, toward the light (up and left)
-        n = int(L * 2) + 1
-        for i in range(n + 1):
-            t = i / float(n); cx = x0 + (x1 - x0) * t; cy = y0 + (y1 - y0) * t; r = (ws[k] + (ws[k + 1] - ws[k]) * t) / 2.0
-            for y in range(int(cy - r - 1), int(cy + r + 2)):
-                for x in range(int(cx - r - 1), int(cx + r + 2)):
-                    d2 = (x - cx) ** 2 + (y - cy) ** 2
-                    if ok(x, y) and d2 <= r * r and ((x, y) not in cells or d2 < cells[(x, y)][0]): cells[(x, y)] = (d2, ((x - cx) * nx + (y - cy) * ny) / r, run + L * t)
-        run += L
-    return cells
-LENGTHS = []
-def leg(G, hip, knee, ankle, foot, at, far=False, over=True, cloth=0.8):
-    """One leg from the hip: thigh (13 thick at the hip, 10 at the knee), knee, shin with the calf (9, 10, 7), then the
-    foot typed or his own, stamped at `at`. The cloth lies over the thigh from the hip to `cloth` of its length."""
-    dist = lambda a, b: ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
-    LENGTHS.append((round(dist(hip, knee), 1), round(dist(knee, ankle), 1)))
-    idx = lambda v: max(0, min(8, int((1 - v) * 4.5))); skin = SKIN_F if far else SKIN_N; paint = {}
-    calf = (knee[0] + (ankle[0] - knee[0]) * 0.35, knee[1] + (ankle[1] - knee[1]) * 0.35)
-    for q, (d2, v, run) in tube([hip, knee], [13, 10]).items(): paint[q] = skin[idx(v)]
-    for q, (d2, v, run) in tube([knee, calf, ankle], [9, 10, 7]).items(): paint[q] = skin[idx(v)]
-    ix, iy = (hip[0] - knee[0]) + (ankle[0] - knee[0]), (hip[1] - knee[1]) + (ankle[1] - knee[1]); m = max((ix * ix + iy * iy) ** 0.5, 1.0)
-    for d in (4.2, 3.2, 2.2):                                                    # the dark fold behind the knee
-        q = (int(round(knee[0] + ix / m * d)), int(round(knee[1] + iy / m * d)))
-        if q in paint: paint[q] = 'O' if d > 3 else 'k'
-    end = (hip[0] + (knee[0] - hip[0]) * cloth, hip[1] + (knee[1] - hip[1]) * cloth); cl = tube([hip, end], [15, 13]); total = dist(hip, end); ct = CLOTH_F if far else CLOTH_N
-    for q, (d2, v, run) in cl.items():
-        c = ct[idx(v)]
-        if c == 'q' and int(run) % 7 >= 4: c = '1'
-        if c == 'F': c = 'f' if int(run) % 6 < 4 else '1'
-        paint[q] = c
-    ux, uy = (knee[0] - hip[0]) / max(dist(hip, knee), 1.0), (knee[1] - hip[1]) / max(dist(hip, knee), 1.0)
-    for q in list(cl):                                                           # the hem: a dark edge at the cloth's end, and its shadow on the knee
-        along = (q[0] - hip[0]) * ux + (q[1] - hip[1]) * uy
-        if along > total + 1.5: paint[q] = 'f'
-        nxt = (int(round(q[0] + ux * 1.5)), int(round(q[1] + uy * 1.5)))
-        if nxt not in cl and paint.get(nxt, '.') in skin and along > total: paint[nxt] = 'k'
-    nx, ny = -uy, ux
-    if nx + ny * 1.3 > 0: nx, ny = -nx, -ny
-    for off, n in TATTERS:                                                       # the ragged hem: three tatters hanging past the cloth's end, each its own length
-        for k in range(n):
-            for w in ((0, 1) if k < n - 1 else (0,)):
-                q = (int(round(end[0] + nx * (off + w) + ux * (1 + k))), int(round(end[1] + ny * (off + w) + uy * (1 + k))))
-                if ok(*q) and q in paint: paint[q] = 'f' if (k == n - 1 or far) else '1'
-    for j, row in enumerate(foot):
-        for i, c in enumerate(row):
-            if c != '.' and ok(at[0] + i, at[1] + j): paint[(at[0] + i, at[1] + j)] = c
-    if over:
-        for (x, y), c in paint.items():
-            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                q = (x + a, y + b)
-                if ok(*q) and q not in paint and G[q[1]][q[0]] != '.' and not (c in '1qf' and G[q[1]][q[0]] in '1qf'): G[q[1]][q[0]] = 'O'      # cloth runs into cloth without a line
-    for (x, y), c in paint.items():
-        if over or G[y][x] == '.': G[y][x] = c
+# ---------------------------------------------------------------- legs, from the hip: ifrit_limbs.py, shared with his other strips
+import sys
+sys.path.insert(0, HERE)
+from ifrit_limbs import make, HANG, POINT, flip, LENGTHS
+tube, leg = make(S, S)
 def arm(G, a, b, c, over=False):
     dist = lambda p, q: ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5
     LENGTHS.append(('arm', round(dist(a, b), 1), round(dist(b, c), 1)))
