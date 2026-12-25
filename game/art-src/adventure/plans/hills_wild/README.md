@@ -1,6 +1,6 @@
 # Hill and cliff sets: snow (then volcanic, marsh, rampart)
 
-Art for hills one tile high (verticality brief, section 7). Each set is a file of letters typed by hand, one letter a
+Art for tall hills (verticality brief, section 10) and one-tile terraces (section 7). Each set is a file of letters typed by hand, one letter a
 pixel (`snow.py`). `paint.py` only turns letters into colours; `build.py` saves each piece as an `.aseprite` source and
 exports the game's PNG from it, then checks it against the plan and the palette (Resurrect 64). `preview.py` lays the
 pieces on a test map; `sample_snow.py` makes the sample picture.
@@ -10,7 +10,7 @@ Light from the top left.
 
 ## What is see-through
 - Outside the outline nothing is drawn: the lower ground shows.
-- The hill's own top is **not** drawn opaque. It is a light wash (white, alpha 120) over the map's own ground, so the
+- The hill's own top is **not** drawn opaque. It is a light wash (white, alpha 56) over the map's own ground, so the
   top always matches the level. `top_tint` is the same wash as a full tile, with a few brighter grains: draw it on
   every inside tile (and on ring tiles with no lower ground near them). It replaces the code's 13% white wash.
 - Do not add another wash on top of the ring pieces or `top_tint`.
@@ -31,3 +31,30 @@ Ramps: `ramp_s`, `ramp_n` (left half on the west cell), `ramp_w`, `ramp_e` (top 
 
 Shadows go on the lower ground **before** the pieces: `shadow_s` at the top of the cell below any south-facing cliff,
 `shadow_e` at the left of the cell east of any east-facing cliff. None beside or below a ramp.
+
+# Tall hills (section 10)
+
+Three rows of tiles: `face_top`, `face_mid`, `face_foot`. Two tiles tall is top + foot, three is top + mid + foot.
+Map letters below: `T` the top, `F` the face (it hangs **below** the top's last row), `S` the stairs, `.` lower ground.
+
+- **Row:** no `F`/`S` above it is `top`; none below it is `foot`; otherwise `mid`.
+- **Column:** variant `x % 4` in every row (not a mix: the clefts run on from tile to tile and row to row).
+- **Ends:** a face's side is open when the neighbour is `.`, or a face that starts higher up (it stands further back).
+  Open on the west: `face_<row>_end_w`; on the east: `face_<row>_end_e`. A run of face needs two tiles or more.
+  Next to `T`, or to a face that starts lower (in front), use the plain face.
+- **Stairs:** `ramp_s_<row>`, left half on the west cell. The same rows as the face beside them.
+
+The top's cells (`T`), first match wins:
+
+| Cell | Piece |
+|---|---|
+| north `.` and west not `T` / north `.` and east not `T` | `corner_nw` / `corner_ne` |
+| west neighbour is a `face_top` cell / east neighbour is one | `inner_sw` / `inner_se` (the lip turns here) |
+| north `.` | `rim_n`, half `x % 2` |
+| west not `T` / east not `T` | `rim_w` / `rim_e`, half `y % 2` |
+| only north-west `.` / only north-east `.` | `inner_nw` / `inner_ne` |
+| else | `top_tint` |
+
+`corner_sw`, `corner_se`, `face`, `face_end_*` and `ramp_n/w/e/s` are for one-tile terraces only.
+A second level is laid the same way over the first; its wash adds to the first one's, so it comes out a step lighter.
+Shadows as above; no `shadow_e` on another face. `preview.py` (`tall_piece`, `lay_tall`) is this table as code.

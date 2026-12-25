@@ -35,6 +35,11 @@ def build(name):
     for i, t in enumerate(P.FACE): face.paste(picture(P, f'face {i}', t, (16, 16)), (16 * i, 0))
     out['face'] = face
     for n, size in SIZES.items(): out[n] = picture(P, n, getattr(P, n.upper()), size)
+    for n, w, names in (('FACE_TALL', 64, 'face_%s'), ('END_W_TALL', 16, 'face_%s_end_w'),
+                              ('END_E_TALL', 16, 'face_%s_end_e'), ('RAMP_S_TALL', 32, 'ramp_s_%s')):
+        if not hasattr(P, n): continue
+        im = picture(P, n, getattr(P, n).replace('|', ''), (w, 48))
+        for i, r in enumerate(('top', 'mid', 'foot')): out[names % r] = im.crop((0, 16 * i, w, 16 * i + 16))
     s = Image.new('RGBA', (16, 10)); e = Image.new('RGBA', (6, 16))
     for y, a in enumerate(P.SHADOW_S):
         for x in range(16):

@@ -53,6 +53,50 @@ def lay(c, m, P, ox, oy):
             p = pieces(m, x, y)
             if p: c.alpha_composite(P[p[0]].crop(p[1]), ((ox + x) * 16, (oy + y) * 16))
 
+# ---- tall hills: T the top, F the face (two or three cells down), S the stairs through it, . lower ground
+def tall_piece(m, x, y):
+    """[(name, crop box), ...] for the cell at x, y, bottom to top."""
+    H, W = len(m), len(m[0]); full = (0, 0, 16, 16)
+    k = lambda a, b: m[b][a] if 0 <= a < W and 0 <= b < H else '.'
+    wall = lambda a, b: k(a, b) in 'FS'
+    def start(a, b):
+        while wall(a, b - 1): b -= 1
+        return b
+    t = k(x, y)
+    if t in 'FS':
+        row = 'top' if not wall(x, y - 1) else 'mid' if wall(x, y + 1) else 'foot'
+        if t == 'S': c = 16 if k(x - 1, y) == 'S' else 0; return [('ramp_s_' + row, (c, 0, c + 16, 16))]
+        # a side is open where lower ground is, or a face that stands further back (starts higher up)
+        free = lambda a: k(a, y) == '.' or (wall(a, y) and start(a, y) < start(x, y))
+        if free(x - 1): return [(f'face_{row}_end_w', full)]
+        if free(x + 1): return [(f'face_{row}_end_e', full)]
+        v = x % 4; return [('face_' + row, (v * 16, 0, v * 16 + 16, 16))]
+    n, w, e = k(x, y - 1) == '.', k(x - 1, y) != 'T', k(x + 1, y) != 'T'
+    lip = lambda a: wall(a, y) and start(a, y) == y      # the neighbour is a face's top row: its lip turns the corner here
+    if n and w: return [('corner_nw', full)]
+    if n and e: return [('corner_ne', full)]
+    if lip(x - 1): return [('inner_sw', full)]
+    if lip(x + 1): return [('inner_se', full)]
+    if n: v = x % 2; return [('rim_n', (v * 16, 0, v * 16 + 16, 16))]
+    if w: v = y % 2; return [('rim_w', (0, v * 16, 16, v * 16 + 16))]
+    if e: v = y % 2; return [('rim_e', (0, v * 16, 16, v * 16 + 16))]
+    if k(x - 1, y - 1) == '.': return [('inner_nw', full)]
+    if k(x + 1, y - 1) == '.': return [('inner_ne', full)]
+    return [('top_tint', full)]
+
+def lay_tall(c, m, P, ox, oy):
+    H, W = len(m), len(m[0])
+    k = lambda a, b: m[b][a] if 0 <= a < W and 0 <= b < H else '.'
+    for y in range(H + 1):
+        for x in range(W + 1):
+            if k(x, y) != '.': continue
+            if k(x, y - 1) == 'F': c.alpha_composite(P['shadow_s'], ((ox + x) * 16, (oy + y) * 16))
+            if k(x - 1, y) in 'TF': c.alpha_composite(P['shadow_e'], ((ox + x) * 16, (oy + y) * 16))
+    for y in range(H):
+        for x in range(W):
+            if m[y][x] == '.': continue
+            for n, box in tall_piece(m, x, y): c.alpha_composite(P[n].crop(box), ((ox + x) * 16, (oy + y) * 16))
+
 def ground(name, W, H):
     f = Image.open(TERR + name + '_fill.png').convert('RGBA'); n = f.width // 16; c = Image.new('RGBA', (W * 16, H * 16))
     for y in range(H):
