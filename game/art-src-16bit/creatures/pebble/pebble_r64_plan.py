@@ -1,12 +1,13 @@
 """Pebble, the mossy stone tortoise: standing frame, typed from an empty grid in the 64 colours (64x64, faces right,
-lowest outline on row 60). The same creature as today's: a low boulder of stacked slabs under a dome of moss with a twig
+lowest outline on row 60). The same creature as today's: a low boulder of broken planes under a dome of moss with a twig
 and a bud, a square head with two amber eyes glowing in a dark slit under a heavy brow, two small teeth, three stout
 stone legs. No old pixel underneath: this file reads no other picture.
 
-More in it than before: the slabs in three bands with chipped corners and warm cracks, moss in tufts with strands
-hanging over the stone, a lit muzzle under the brow, toes as separate plates. Light from the top left.
+More in it than before: the body as eight flat facets with three cracks along their edges, moss in tufts with strands
+hanging over the stone, a lit muzzle under the brow, round toe stones with claws. Light from the top left.
 
 Typed by hand, part by part, far parts first. STRS places typed strings ('.' leaves what is there); COL a typed column;
+FACETS holds, for each row of the body, the typed columns where a tone begins (the rows are written out from them);
 a TUFT is one of three typed clumps of moss put at a typed place (the ones in shade one tone darker). An outline pass
 then closes the outer edge. Writes pebble_r64_1.txt."""
 import os
@@ -31,61 +32,48 @@ strs([# the far front leg, under the head, in shade: a shank and two round toe s
       (53, 50, '333'), (54, 49, '33333'), (55, 49, '333dd'), (56, 49, '33ddd'), (57, 49, 'ddddy'),
       (53, 56, '33'), (54, 55, '3333'), (55, 55, '33dd'), (56, 55, '3ddd'), (57, 55, 'dddy')])
 
-strs([# THE BIG FORM FIRST: the whole boulder as one round mass in four steps, each one a large connected area: lit at
-      # the top left under the moss (1), the middle (2), dark toward the belly and the right (3), darkest underneath and
-      # under the head (d). Damp olive only right under the moss (o). The back edge low down gets a rim of light.
-      (26, 10, 'oooooooooooooooooooooooooooooooooooooo'),
-      (27, 9, 'oooooooooooooooooooooooooooooooooooooooo'),
-      (28, 8, '111111111111111111111122222222223333333dd'),
-      (29, 8, '111111111111111111111122222222223333333dd'),
-      (30, 7, '111111111111111111111112222222222333333ddd'),
-      (31, 7, '111111111111111111111122222222222333333ddd'),
-      (32, 7, '111111111111111111111122222222222333333ddd'),
-      (33, 7, '111111111111111111111222222222223333333ddd'),
-      (34, 7, '11111111111111111112222222222222333333dddd'),
-      (35, 7, '11111111111111111222222222222223333333dddd'),
-      (36, 7, '11111111111111122222222222222233333333dddd'),
-      (37, 7, '1111111111112222222222222222233333333ddddd'),
-      (38, 7, '1111111112222222222222222223333333333ddddd'),
-      (39, 7, '111111222222222222222222233333333333dddddd'),
-      (40, 7, '11122222222222222222222333333333333ddddddd'),
-      (41, 7, '1222222222222222222233333333333333dddddddd'),
-      (42, 7, '12222222222222222333333333333333dddddddddd'),
-      (43, 7, '122222222222223333333333333333dddddddddddd'),
-      (44, 7, '122222222233333333333333333ddddddddddddddd'),
-      (45, 8, '1222233333333333333333ddddddddddddddddddd'),
-      (46, 9, '13333333333333333ddddddddddddddddddddddd'),
-      (47, 10, '13333333333ddddddddddddddddddddddddddd'),
-      (48, 12, '33ddddddddddddddddddddddddddddddddd'),
-      (49, 14, 'ddddddddddddddddddddddddddddddd'),
-      (50, 17, 'dddddddddddddddddddddddddd'),
-      # (those rows are typed from four numbers each: where the row starts and where the middle, the dark and the darkest
-      # begin; the three edges curve, bulging to the lower right.)
-      # peach where the top of the rump catches the sun, and along the top edge
-      (28, 9, 'hhhhh'), (29, 8, 'hhhh'), (30, 8, 'hhh'), (31, 8, 'hh'), (28, 21, 'hhh'), (29, 22, 'h'), (28, 26, 'hh'),
-      # worn planes in the lit stone: short strokes of shade with light above them, following the roundness
-      (33, 9, '222'), (32, 9, 'hh'), (36, 17, '222'), (35, 18, 'hh'), (39, 9, '22'), (34, 21, '22'), (33, 22, 'h'),
-      # THEN THE PARTS: only three cracks, uneven, following the roundness. They split the shell into a rump, a flank and
-      # a shoulder plate. Each crack: shade on its left, the dark line, a lit edge on its right.
-      # the rump's crack
-      (27, 18, 'd'), (28, 17, '2dh'), (29, 16, '2dh'), (30, 16, '2dh'), (31, 15, '2dh'), (32, 15, '2d1'), (33, 14, '2dh'), (34, 14, '2d1'),
-      (35, 14, '2d1'), (36, 13, '2d1'), (37, 13, '2d1'), (38, 13, '2d1'), (39, 13, '2d1'), (40, 13, '2d1'), (41, 14, '3d1'), (42, 14, '3d2'),
-      (43, 14, '3d2'), (44, 15, '3d2'), (45, 15, '3d2'), (46, 16, '3d'), (47, 16, '3d'),
-      # the shoulder plate's edge, the long one: it comes down the flank and the front leg comes out from under it
-      (27, 33, 'd'), (28, 32, '2d1'), (29, 31, '2d1'), (30, 31, '2d1'), (31, 30, '2d1'), (32, 30, '2d1'), (33, 29, '2d1'), (34, 28, '2d1'),
-      (35, 27, '2d1'), (36, 27, '2d1'), (37, 26, '3d1'), (38, 26, '3d1'), (39, 25, '3d1'), (40, 25, '3d1'), (41, 25, '3d1'), (42, 24, '3d2'),
-      (43, 24, '3d2'), (44, 24, 'dd2'), (45, 24, 'dd2'), (46, 24, 'dd2'), (47, 25, 'dd2'), (48, 25, 'dd3'), (49, 26, 'dO'),
-      (50, 27, 'OOOOOOOOOOOOOOOO'),
-      # a short chip near the head
-      (27, 41, 'd'), (28, 41, 'd2'), (29, 42, 'd2'), (30, 42, 'd'), (31, 43, 'd'),
+# THE BODY, BIG FORM FIRST, AS STONE: flat planes that meet at hard edges, the way a boulder breaks. Eight facets, each
+# one tone, neighbours a full step apart: the rump's top (lit), the rump's side (middle), its foot (shade); the upper
+# flank (middle), the lower flank under its overhang (shade); the shoulder plate's big face (lit, the brightest thing
+# on the body, a pale lip along its top and its raised left edge), the plate's side toward the head (middle), its
+# underside (shade); darkest under the belly and the head. The three cracks run along the edges between the planes.
+# Typed as numbers: for each row the columns where a tone begins (x, tone), then the column where the row ends.
+FACETS = {
+    26: ([(11, 'o')], 47), 27: ([(11, 'o'), (19, 'd'), (20, 'o'), (33, 'd'), (34, 'o'), (41, 'd'), (42, 'o')], 48),
+    28: ([(10, 'h'), (15, '1'), (18, 'd'), (19, '2'), (33, 'd'), (34, 'h'), (41, 'd'), (42, '2'), (45, 'd')], 48),
+    29: ([(9, '1'), (18, 'd'), (19, '2'), (32, 'd'), (33, 'h'), (34, '1'), (41, 'd'), (42, '2'), (45, 'd')], 48),
+    30: ([(8, '1'), (17, 'd'), (18, '2'), (32, 'd'), (33, 'h'), (34, '1'), (41, 'd'), (42, '2'), (45, 'd')], 48),
+    31: ([(7, '1'), (17, 'd'), (18, '2'), (31, 'd'), (32, 'h'), (33, '1'), (40, 'd'), (41, '2'), (45, 'd')], 48),
+    32: ([(7, '1'), (16, 'd'), (17, '2'), (30, 'd'), (31, 'h'), (32, '1'), (40, 'd'), (41, '2'), (45, 'd')], 48),
+    33: ([(7, '1'), (16, 'd'), (17, '2'), (30, 'd'), (31, 'h'), (32, '1'), (40, 'd'), (41, '2'), (45, 'd')], 48),
+    34: ([(7, '1'), (15, 'd'), (16, '2'), (29, 'd'), (30, 'h'), (31, '1'), (39, '2'), (45, 'd')], 48),
+    35: ([(7, '1'), (15, 'd'), (16, '2'), (28, 'd'), (29, 'h'), (30, '1'), (39, '2'), (45, 'd')], 48),
+    36: ([(7, '2'), (9, '1'), (14, 'd'), (15, '2'), (28, 'd'), (29, 'h'), (30, '1'), (39, '2'), (45, 'd')], 48),
+    37: ([(7, '2'), (11, '1'), (14, 'd'), (15, '2'), (27, 'd'), (28, '1'), (38, '2'), (45, 'd')], 48),
+    38: ([(7, '2'), (13, '1'), (14, 'd'), (15, '2'), (24, '3'), (26, 'd'), (27, '1'), (38, '2'), (45, 'd')], 48),
+    39: ([(7, '1'), (8, '2'), (15, 'd'), (16, '2'), (21, '3'), (26, 'd'), (27, '1'), (38, '2'), (45, 'd')], 48),
+    40: ([(7, '1'), (8, '2'), (15, 'd'), (16, '2'), (18, '3'), (25, 'd'), (26, '1'), (37, '2'), (45, 'd')], 48),
+    41: ([(7, '1'), (8, '2'), (15, 'd'), (16, '3'), (25, 'd'), (26, '1'), (35, '2'), (41, '3'), (45, 'd')], 48),
+    42: ([(7, '1'), (8, '2'), (16, 'd'), (17, '3'), (25, 'd'), (26, '1'), (32, '3'), (45, 'd')], 48),
+    43: ([(8, '1'), (9, '2'), (12, '3'), (16, 'd'), (17, '3'), (25, 'd'), (26, '1'), (29, '3'), (45, 'd')], 48),
+    44: ([(8, '1'), (9, '2'), (10, '3'), (16, 'd'), (17, '3'), (21, 'd'), (26, '3'), (40, 'd')], 48),
+    45: ([(9, '1'), (10, '3'), (17, 'd'), (18, '3'), (19, 'd'), (26, '3'), (34, 'd')], 48),
+    46: ([(10, '1'), (11, '3'), (17, 'd'), (26, '3'), (29, 'd')], 48),
+    47: ([(11, '3'), (17, 'd')], 46), 48: ([(13, 'd')], 46),
+    # the belly line rises in the middle, between the legs
+    49: ([(15, 'd'), (21, '.'), (24, 'd')], 44), 50: ([(18, 'd'), (19, '.'), (26, 'd')], 42)}
+for y, (starts, end) in FACETS.items():
+    for i, (x, tone) in enumerate(starts):
+        stop = starts[i + 1][0] if i + 1 < len(starts) else end + 1
+        if tone != '.': strs([(y, x, tone * (stop - x))])
+
+strs([# the plate's lower edge over the front leg
+      (49, 27, 'O'), (50, 27, 'OOOOOOOOOOOOOOOO'),
       # the shell's rim where the neck comes out of it
-      (28, 43, '21'), (29, 43, '21'), (30, 43, '21'), (31, 44, '1'), (32, 43, '21'), (33, 43, '21'), (34, 43, '21'), (35, 43, '21'), (36, 43, '21'),
+      (28, 43, '31'), (29, 43, '31'), (30, 43, '31'), (31, 43, '31'), (32, 43, '31'), (33, 43, '31'), (34, 43, '31'), (35, 43, '31'), (36, 43, '31'),
       (37, 43, '32'), (38, 43, '32'), (39, 43, '32'), (40, 43, '32'), (41, 43, '32'),
-      # THEN THE DETAIL: pits, and specks of moss that have taken hold
-      (30, 11, '2'), (32, 20, '22'), (34, 10, '2'), (35, 19, '2'), (31, 25, '2'), (37, 9, '22'), (29, 13, '2'), (31, 9, 'h'), (32, 8, 'h'),
-      (36, 30, '1'), (39, 22, '11'), (41, 18, '1'), (34, 35, '1'), (38, 30, '3'), (42, 20, '33'), (36, 33, '3'),
-      (40, 36, 'd'), (44, 28, 'dd'), (46, 20, 'd'), (42, 33, '2'), (45, 22, '2'), (38, 39, 'd'),
-      (30, 22, 'r'), (31, 22, 'm'), (35, 9, 'r'), (33, 37, 'm')])
+      # a speck of moss that has taken hold
+      (30, 22, 'r'), (31, 22, 'm')])
 
 strs([# the head, which is Pebble's face: it comes out of the shell with a fold at the neck; a heavy brow that juts forward
       # and throws a shadow, the dark slit with the two amber eyes and their glow on the cheek, a lit nose and cheek, the
