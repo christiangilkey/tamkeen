@@ -133,6 +133,12 @@ export function bossDress({ ctx, strip }) {
         const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t; // the word itself, for a moment, large enough to read
         ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
         const w = 118, bx = R(q.x - w / 2), by = R(q.y - up - big - 12);
+        if (s.page === "lies") { // on the line where it is being written, on a slip of paper, so that no other word shows through; then it shrinks into its place
+          const i = Math.max(0, s.words.length - 1), row = (PAGE.h - 25) / 8, ly = f.y - PAGE.h / 2 + 22 + (Math.floor(i / 2) + 0.5) * row, k = t < 0.7 ? 1 : 1 - 0.7 * ((t - 0.7) / 0.3);
+          const x = f.x + (t < 0.7 ? 0 : (i % 2 ? 1 : -1) * 34 * ((t - 0.7) / 0.3)), pw = 126 * k, ph = 20 * k;
+          ctx.globalAlpha = 1; ctx.fillStyle = q.echo ? "#f9c22b" : INK; ctx.fillRect(R(x - pw / 2) - 2, R(ly - ph / 2) - 2, R(pw) + 4, R(ph) + 4); ctx.fillStyle = PALE; ctx.fillRect(R(x - pw / 2), R(ly - ph / 2), R(pw), R(ph));
+          ink(q.w, x - pw / 2 + 3, ly - ph / 2, pw - 6, ph, { mid: true }); ctx.restore(); return;
+        }
         ctx.lineJoin = "round";
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
         ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? "#f9c22b" : PALE });
