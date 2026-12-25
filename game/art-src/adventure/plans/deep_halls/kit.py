@@ -11,7 +11,7 @@ PAL = {'0': '#2e222f', '1': '#3e3546', '2': '#625565', '3': '#694f62', '4': '#7f
        'R': '#e83b3b', 'y': '#f9c22b', 'Y': '#fbff86', 't': '#0b5e65', 'T': '#0b8a8f', 'u': '#0eaf9b', 'U': '#30e1b9', 'v': '#8ff8e2',
        'w': '#313638', 'x': '#374e4a', 'X': '#547e64', 'z': '#92a984', 'A': '#323353', 'B': '#484a77', 'C': '#4d65b4', 'D': '#4d9be6',
        'o': '#fb6b1d', 'O': '#f57d4a', 'Q': '#ea4f36', 'V': '#8fd3ff', 'p': '#cf657f', 'J': '#676633', 'K': '#a2a947',
-       's': '#2e222f6e', 'E': '#6b3e75a0', 'F': '#905ea9b4', 'G': '#a884f3c0', 'H': '#eaadedd0', 'L': '#c7dcd020', 'M': '#c7dcd038', 'N': '#c7dcd054'}
+       's': '#2e222f6e', 'W': '#323353a8', 'Z': '#2e222fb0', 'E': '#6b3e75a0', 'F': '#905ea9b4', 'G': '#a884f3c0', 'H': '#eaadedd0', 'L': '#c7dcd020', 'M': '#c7dcd038', 'N': '#c7dcd054'}
 R64 = set('2e222f 3e3546 625565 966c6c ab947a 694f62 7f708a 9babb2 c7dcd0 ffffff 6e2727 b33831 ea4f36 f57d4a ae2334 e83b3b fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb954 4c3e24 676633 a2a947 d5e04b fbff86 165a4c 239063 1ebc73 91db69 cddf6c 313638 374e4a 547e64 92a984 b2ba90 0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2 323353 484a77 4d65b4 4d9be6 8fd3ff 45293f 6b3e75 905ea9 a884f3 eaaded 753c54 a24b6f cf657f ed8099 831c5d c32454 f04f78 f68181 fca790 fdcbb0'.split())
 def hx(h): return tuple(int(h[i:i + 2], 16) for i in range(1, len(h), 2)) + ((255,) if len(h) == 7 else ())
 def grid(P, name):
