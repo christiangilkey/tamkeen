@@ -70,11 +70,11 @@ SHADOW_E = [110, 60]
 
 # ---------- the floor ----------
 # The original dirt's grain in the cave's colours: darker and cooler than red_earth.
-FLOOR_MAP = {'#24161e': '#45293f', '#3a2228': '#45293f', '#52302c': '#6e2727', '#6c4232': '#7a3045', '#88583c': '#9e4539',
-             '#a4724a': '#9e4539', '#bf8f5e': '#9e4539', '#d8ae7a': '#cd683d'}
+FLOOR_MAP = {'#281727': '#45293f', '#351e29': '#45293f', '#24161e': '#45293f', '#3a2228': '#45293f', '#43282c': '#45293f',
+             '#52302c': '#4c3e24', '#6c4232': '#6e2727', '#88583c': '#9e4539', '#a4724a': '#625565', '#bf8f5e': '#966c6c', '#d8ae7a': '#966c6c'}
 DIRT_STONES = ('#605868', '#847a86', '#aaa0a4')              # the dirt's round stones go; flat ones are typed below
 # Flat stones trodden into the dust. l lit edge, s stone, m its darker patches, d the low edge, . floor
-STONE_KEY = {'l': '#966c6c', 's': '#753c54', 'm': '#694f62', 'd': '#45293f', 'h': '#ab947a'}
+STONE_KEY = {'l': '#966c6c', 's': '#625565', 'm': '#694f62', 'd': '#45293f', 'h': '#ab947a'}
 SLAB_A = ['...lll....', '.llhsssl..', 'lsssssmsl.', 'lssmssssd.', '.dsssmssd.', '..dddssd..', '.....dd...']
 SLAB_B = ['..ll..', '.lssl.', 'lsmssd', '.dssd.', '..dd..']
 SLAB_C = ['.ll..', 'lssl.', '.dssd', '..dd.']
@@ -82,8 +82,8 @@ CHIP = ['ll.', 'lsd', '.d.']
 STONES = [(1, 3, 6, SLAB_A), (1, 12, 2, CHIP), (3, 2, 3, SLAB_C), (3, 8, 9, SLAB_B)]   # tile, x, y
 
 # ---------- the stalagmites ----------
-KEY = {'K': '#2e222f', 'a': '#45293f', 'b': '#6e2727', 'n': '#45293f', 'c': '#7a3045', 'd': '#9e4539', 'e': '#cd683d', 'r': '#b33831', 'f': '#e6904e',
-       'g': '#fbb954', 'p': '#fca790', 'q': '#fdcbb0', 'v': '#753c54'}
+KEY = {'K': '#2e222f', 'a': '#45293f', 'n': '#45293f', 'b': '#45293f', 'v': '#45293f', 'c': '#6e2727', 'd': '#7a3045', 'r': '#7a3045',
+       'e': '#9e4539', 'f': '#cd683d', 'g': '#e6904e', 'p': '#e6904e', 'q': '#fca790'}     # one step below the first sample
 STALAG = [[
     '................',
     '.........KK.....',

@@ -1,9 +1,10 @@
-# Turns the typed plan (plan.py) into the sheets. Every shape, tone and mark is typed there.
+# Turns the typed plans (plan.py, things.py) into the sheets. Every shape, tone and mark is typed there.
 # Run from podcast-studio: python game/art-src/adventure/plans/red_cave/paint.py OUTDIR
 import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan as P
+import things as TH
 T = 'web/game-art/battle/terrain/'
 def hx(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 def key(px): return '#%02x%02x%02x' % px[:3]
@@ -99,7 +100,7 @@ def floor():
 def floor_fill():
     src = Image.open(T + 'dirt_fill.png').convert('RGBA'); s = Image.new('RGBA', (64, 16))
     for x in range(64):
-        for y in range(16): s.putpixel((x, y), hx(floor_px(src.getpixel((x, y)), '#7a3045')))
+        for y in range(16): s.putpixel((x, y), hx(floor_px(src.getpixel((x, y)), '#6e2727')))
     for t, x0, y0, rows in P.STONES:
         for j, r in enumerate(rows):
             for i, ch in enumerate(r):
@@ -116,7 +117,28 @@ def stalagmite():
             for x, ch in enumerate(r):
                 if ch != '.': s.putpixel((k * 16 + x, y), hx(P.KEY[ch]))
     return s
-SHEETS = {'red_cave_wall': wall, 'red_cave_wall_fill': wall_fill, 'red_cave_floor': floor, 'red_cave_floor_fill': floor_fill,
+def grid(rows):
+    s = Image.new('RGBA', (len(rows[0]), len(rows)))
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch in TH.SOFT: s.putpixel((x, y), hx(*TH.SOFT[ch]))
+            elif ch != '.': s.putpixel((x, y), hx(TH.KEY[ch]))
+    return s
+def strip(cells):
+    def make():
+        ims = [grid(c) for c in cells]; s = Image.new('RGBA', (sum(i.width for i in ims), ims[0].height)); x = 0
+        for i in ims: s.paste(i, (x, 0)); x += i.width
+        return s
+    return make
+def roof_light():
+    s = Image.new('RGBA', (128, 48))
+    for k, motes in enumerate(TH.MOTES):
+        s.paste(grid(TH.ROOF), (k * 32, 0))
+        for x, y, ch in motes: s.putpixel((k * 32 + x, y), hx(TH.KEY[ch]))
+    return s
+SHEETS = {'cave_exit': strip(TH.CAVE_EXIT), 'roof_light': roof_light, 'prop_cave_rubble': strip(TH.CAVE_RUBBLE), 'prop_old_camp': strip(TH.OLD_CAMP),
+          'wall_marks': strip(TH.WALL_MARKS), 'prop_cave_roots': strip(TH.CAVE_ROOTS), 'decal_cave_stones': strip(TH.CAVE_STONES),
+          'old_map': strip(TH.OLD_MAP), 'red_cave_wall': wall, 'red_cave_wall_fill': wall_fill, 'red_cave_floor': floor, 'red_cave_floor_fill': floor_fill,
           'prop_red_stalagmite': stalagmite}
 def layers(im):                                             # the Aseprite layers: see-through shadow, then the drawing
     sh, art = Image.new('RGBA', im.size), Image.new('RGBA', im.size)
@@ -131,3 +153,9 @@ if __name__ == '__main__':
         im = f(); im.save(os.path.join(sys.argv[1], n + '.png')); sh, art = layers(im)
         art.save(os.path.join(sys.argv[1], 'layers', n + '_art.png'))
         if sh.getbbox(): sh.save(os.path.join(sys.argv[1], 'layers', n + '_shadow.png'))
+    lay = os.path.join(sys.argv[1], 'layers')               # the roof's light: the shaft, and the dust of each frame
+    grid(TH.ROOF).save(os.path.join(lay, 'roof_light_shaft.png'))
+    for k, motes in enumerate(TH.MOTES):
+        s = Image.new('RGBA', (32, 48))
+        for x, y, ch in motes: s.putpixel((x, y), hx(TH.KEY[ch]))
+        s.save(os.path.join(lay, 'roof_light_dust%d.png' % (k + 1)))
