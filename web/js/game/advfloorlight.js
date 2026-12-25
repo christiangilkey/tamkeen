@@ -15,12 +15,13 @@ import { FLOOR_AREAS, linkLook } from "./advfloors.js";
 /** Each level's floors, first and second. `ambient`: the light everywhere (multiplies the picture; 255 is full light);
  * `me`: the creature's own light [reach px, strength]. `veil` (the grotto): how thick its dark is, and `see`: how far the
  * creature sees in it (0.94 and 76 with the switch off). `paint`: how strong the pool of light on the ground under what
- * glows is (adventure-draw.js floorGlows). None for the mines: light enough by its lamps; only the line. */
+ * glows is (adventure-draw.js floorGlows). `foe`: how strong the same
+ * line round a foe is (the player's: RIM_A, always the stronger). */
 export const FLOOR_LIGHT = {
-  mines: null,
-  grotto: [{ ambient: [152, 162, 198], me: [126, 0.42], veil: 0.68, see: 118, paint: 0.62 }, { ambient: [172, 186, 216], me: [130, 0.42], veil: 0.55, see: 130, paint: 0.62 }],
-  dungeon: [{ ambient: [148, 138, 146], me: [130, 0.42], paint: 0.3 }, { ambient: [168, 172, 190], me: [140, 0.42], paint: 0.34 }],
-  archive: [{ ambient: [150, 132, 176], me: [130, 0.4], paint: 0.26 }, { ambient: [168, 148, 188], me: [140, 0.42], paint: 0.26 }],
+  mines: [{ ambient: [150, 156, 186], me: [126, 0.42], paint: 0.4, foe: 0.42 }, { ambient: [160, 168, 200], me: [130, 0.42], paint: 0.44, foe: 0.42 }],
+  grotto: [{ ambient: [152, 162, 198], me: [126, 0.42], veil: 0.68, see: 118, paint: 0.62, foe: 0.55 }, { ambient: [172, 186, 216], me: [130, 0.42], veil: 0.55, see: 130, paint: 0.62, foe: 0.5 }],
+  dungeon: [{ ambient: [148, 138, 146], me: [130, 0.42], paint: 0.3, foe: 0.42 }, { ambient: [168, 172, 190], me: [140, 0.42], paint: 0.34, foe: 0.42 }],
+  archive: [{ ambient: [150, 132, 176], me: [130, 0.4], paint: 0.26, foe: 0.42 }, { ambient: [168, 148, 188], me: [140, 0.42], paint: 0.26, foe: 0.42 }],
 };
 const WARM = [255, 226, 176], PALE = [206, 232, 240], GOLD = [255, 214, 130], FOG = [190, 130, 230], ME = [255, 240, 220];
 /** What glows of itself: [reach, strength, colour] by the thing's kind. (Not a secret: that one is found by its own glint.) */
@@ -50,22 +51,24 @@ export function glowsOf(v) {
   return out;
 }
 
-/** A pale line one pixel wide round a creature's picture (its own colours stay): made once for each picture. */
+/** A pale line one pixel wide round a picture (its own colours stay), made once for each: `n` frames side by side, each
+ * in a cell two pixels wider and taller than the frame. Only the line: the body is drawn over it, see-through ones too. */
 const RIM = "#c7dcd0", RIM_A = 0.8;
 const rims = new WeakMap();
-function rimOf(img) {
+export function outlineOf(img, n = 1) {
   let c = rims.get(img);
   if (c) return c;
-  const w = img.width, h = img.height;
+  const w = Math.floor(img.width / n), h = img.height;
   c = document.createElement("canvas");
-  c.width = w + 2; c.height = h + 2;
+  c.width = (w + 2) * n; c.height = h + 2;
   const g = c.getContext("2d");
-  for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, dx, dy);
+  const lay = (dx, dy) => { for (let i = 0; i < n; i++) g.drawImage(img, i * w, 0, w, h, i * (w + 2) + dx, dy, w, h); };
+  for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) lay(dx, dy);
   g.globalCompositeOperation = "source-in";
   g.fillStyle = RIM;
-  g.fillRect(0, 0, w + 2, h + 2);
-  g.globalCompositeOperation = "destination-out"; // (only the line: the body is drawn over it by the screen, see-through ones too)
-  g.drawImage(img, 1, 1);
+  g.fillRect(0, 0, c.width, h + 2);
+  g.globalCompositeOperation = "destination-out";
+  lay(1, 1);
   rims.set(img, c);
   return c;
 }
@@ -79,10 +82,9 @@ export function lightFloors(net, { area, look, sky }) {
   net.rim = (ctx, img, size) => {
     const a = ctx.globalAlpha;
     ctx.globalAlpha = a * RIM_A;
-    ctx.drawImage(rimOf(img), -size / 2 - 1, -size - 1);
+    ctx.drawImage(outlineOf(img), -size / 2 - 1, -size - 1);
     ctx.globalAlpha = a;
   };
-  if (!row) return net; // (Echo mines keep the light they have: only the line)
   const here = () => { const a = net.battle; return a && a.floors ? row[a.floors.at === 1 ? 1 : 0] : null; };
   net.look = () => look;
   net.sky = () => {
@@ -103,6 +105,7 @@ export function lightFloors(net, { area, look, sky }) {
     const v = was.view(), f = here(), hz = v && v.adv && v.adv.hazard;
     if (!f || !v || !v.adv) return v;
     const glows = glowsOf(v);
+    v.adv.foeRim = f.foe;
     v.adv.glows = glows.map((g) => ({ ...g, paint: f.paint }));
     if (f.veil && hz && hz.dark) hz.dark = { ...hz.dark, see: f.see, veil: f.veil, lights: [...hz.dark.lights, ...glows.map((g) => ({ x: g.x, y: g.y, r: g.r + 6 }))] };
     return v;

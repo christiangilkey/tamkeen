@@ -317,7 +317,7 @@ function layFloors(a, plan, seed) {
       const s = a.ground.safeSpotNear(map, best.x, best.y, W, { from: fl.anchor });
       return s && dist(s, best) < 2 ? best : null; // (walked to from the first stairway)
     };
-    const veiled = (p, f) => p.y < (F[f].y0 + 9) * T; // (so near a floor's top edge that, on a phone, the line said on arriving would cover the creature)
+    const veiled = (p, f) => FL.nearTop(map, f, p.y); // (so near a floor's top edge that, on a phone, the line said on arriving would cover the creature)
     const cutHole = (tx, ty, at) => {
       for (const [hx, hy] of FL.holeTiles(tx, ty)) map.tiles[hy * map.cols + hx] = FL.HOLE;
       const half = (FL.HOLE_TILES * T) / 2 + 6;

@@ -65,6 +65,9 @@ export function linkLook(l, at, up = false) {
 }
 /** Rows of solid wall between two floors: 28 tiles = 448 px, more than LEASH (430 px), AGGRO (170) and any foe's reach. */
 export const BAND = 28;
+/** Whether a spot lies so near its floor's top edge that, on a phone, the line said along the window's top on arriving
+ * would cover the creature there (the window stops at the edge, so the creature stands high in it). */
+export const nearTop = (map, floor, y) => !!(map && map.floors && map.floors[floor]) && y < (map.floors[floor].y0 + 9) * 16;
 /** The band's ground: nobody crosses it, no shot passes it. */
 export const WALL = "dungeon_wall";
 /** A drop's hole in the floor: a ground nobody stands on that a jump and a shot pass over (the map's own fence ground,

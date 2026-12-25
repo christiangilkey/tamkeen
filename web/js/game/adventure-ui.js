@@ -641,6 +641,7 @@ function makeHud(a, pictures = () => null) {
     if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
+    if (say.classList.contains("low") && !say.hidden) say.style.top = `${Math.max(0, over - 56 - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
@@ -684,7 +685,7 @@ function makeHud(a, pictures = () => null) {
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
@@ -785,7 +786,7 @@ function makeHud(a, pictures = () => null) {
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
-        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
+        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)

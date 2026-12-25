@@ -16,6 +16,7 @@
 import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import * as FL from "./advfloors.js";
+import { outlineOf } from "./advfloorlight.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
@@ -420,6 +421,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     }
     if (adv.canyon) cn().things(adv, put, seen);
     rimsOn = !!(adv.redGround && adv.redGround.rims);
+    foeRim = adv.foeRim || 0;
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
@@ -496,6 +498,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     }
     return warmly.get(kind);
   }
+  let foeRim = 0; // (this frame, in a dark level with a second floor: how strong the pale line round a foe is; advfloorlight.js)
   let rimsOn = false; // (this frame: on red ground, not at night; set as the things are sorted in)
   function shadow(x, y, rx, ry = rx * 0.3) {
     ctx.fillStyle = "rgba(20, 10, 38, .4)";
@@ -547,6 +550,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
         : anim === "attack" ? (f.act.t - warnEnd) / Math.max(0.01, 1 - warnEnd) : null;
       const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
       const rim = rimsOn && !f.leaving && warm(f.kind) ? rimmed(art) : null;
+      if (foeRim && !rim && !f.leaving) { const a = ctx.globalAlpha; ctx.globalAlpha = a * foeRim; ctx.drawImage(outlineOf(art.img, art.n), i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2); ctx.globalAlpha = a; }
       if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
       else ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
@@ -623,6 +627,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function placeholder(f, info, size, now) {
     const look = info.look || { fill: "#625565", hi: "#c7dcd0" };
     const w = Math.round(size * 0.42), h = Math.round(size * 0.34) + (f.moving ? Math.round(Math.sin(now / 90)) : 0);
+    if (foeRim && !f.leaving) { ctx.fillStyle = `rgba(199, 220, 208, ${foeRim})`; ctx.beginPath(); ctx.ellipse(0, -h, w + 2, h + 2, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = R64.ink;
     ctx.beginPath(); ctx.ellipse(0, -h, w + 1, h + 1, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = look.fill;

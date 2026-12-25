@@ -28,16 +28,11 @@ test("only asked under adv_floors, in an area with a second floor; the other lev
   assert.match(lb, /if \(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
   assert.match(src("adventure-draw.js"), /if \(adv\.glows\) floorGlows\(adv\.glows\);/);
   assert.match(hz, /rgba\(C\.ink, dark\.veil \|\| 0\.94\)/, "no veil given: the grotto's dark as it was");
-  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
+  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
   const n = net(null), keep = { ...n };
   assert.equal(FT.lightFloors(n, { area: "willow", look: dark, sky: LT.lookSky }), n);
   for (const k of ["view", "look", "sky", "lights"]) assert.equal(n[k], keep[k], `willow: ${k}`);
   assert.equal(n.rim, undefined);
-  // Echo mines: the light they have, only the line round the creature
-  const m = net(area("mines")), was = { ...m };
-  FT.lightFloors(m, { area: "mines", look: dark, sky: LT.lookSky });
-  for (const k of ["view", "look", "sky", "lights"]) assert.equal(m[k], was[k], `mines: ${k}`);
-  assert.equal(typeof m.rim, "function");
 });
 
 test("with the switch off the grotto's dark is what it was: 76 px, no veil of its own", () => {
@@ -49,14 +44,14 @@ test("with the switch off the grotto's dark is what it was: 76 px, no veil of it
 
 test("every floor is lighter than the level is today, the second no darker than the first, the grotto the darkest", () => {
   assert.deepEqual(Object.keys(FT.FLOOR_LIGHT).sort(), Object.keys(FL.FLOOR_AREAS).sort());
-  for (const id of ["grotto", "dungeon", "archive"]) {
+  for (const id of ["mines", "grotto", "dungeon", "archive"]) {
     const a = area(id), n = lit(id, a), today = sum(LT.lookSky(a.map, { light: a.map.light === "purple" ? "purple" : "dark" }).ambient);
     const got = [0, 1].map((at) => { a.floors.at = at; const s = n.sky(); assert.ok(s.indoor && !s.rain); return sum(s.ambient); });
     assert.ok(got[0] > today * 1.2 && got[1] >= got[0], `${id}: ${got} against ${today}`);
     assert.ok(got[1] < 255 * 3 * 0.8, `${id}: still a dim place`);
   }
   const g = FT.FLOOR_LIGHT.grotto, away = (f) => sum(f.ambient) * (1 - (f.veil || 0)); // (away from every light)
-  for (const at of [0, 1]) for (const id of ["dungeon", "archive"]) assert.ok(away(g[at]) < away(FT.FLOOR_LIGHT[id][at]), `floor ${at + 1}: the grotto is darker than the ${id}`);
+  for (const at of [0, 1]) for (const id of ["mines", "dungeon", "archive"]) assert.ok(away(g[at]) < away(FT.FLOOR_LIGHT[id][at]), `floor ${at + 1}: the grotto is darker than the ${id}`);
   for (const f of g) assert.ok(f.veil < 0.94 && f.veil > 0.5 && f.see > HZ.HAZARD.dark.see);
 });
 
@@ -82,7 +77,7 @@ test("the ways between the floors, the holes and the chests glow; an open chest,
 });
 
 test("the creature carries a wide light, and in the grotto the glows make holes in the dark", () => {
-  for (const id of ["grotto", "dungeon", "archive"]) {
+  for (const id of ["mines", "grotto", "dungeon", "archive"]) {
     const a = area(id); go(a, 1);
     const n = lit(id, a), v = n.view(), out = n.lights(v, 1);
     const mine = out.find((l) => l[0] === Math.round(v.me.x) && l[2] >= 120);
@@ -96,4 +91,24 @@ test("the creature carries a wide light, and in the grotto the glows make holes 
     assert.equal(v.adv.hazard.dark.lights.length, raw.lights.length + FT.glowsOf(v).length);
     assert.equal(raw.see, 76, "the battle's own dark, which the foes go by, is as it was");
   }
+});
+
+test("a foe in these levels has the same pale line, always fainter than the player's; none anywhere else", () => {
+  const dr = src("adventure-draw.js"), fl = src("advfloorlight.js"), mine = Number(/RIM_A = ([\d.]+)/.exec(fl)[1]);
+  for (const [id, row] of Object.entries(FT.FLOOR_LIGHT)) for (const f of row) assert.ok(f.foe > 0.3 && f.foe <= mine - 0.2, `${id}: ${f.foe} against ${mine}`);
+  assert.match(dr, /foeRim = adv\.foeRim \|\| 0;/);
+  assert.equal(dr.match(/if \(foeRim && /g).length, 2, "a drawn foe and a stand-in one");
+  const a = area("mines");
+  assert.equal(AB.view(a).adv.foeRim, undefined);
+  assert.equal(lit("mines", a).view().adv.foeRim, FT.FLOOR_LIGHT.mines[0].foe);
+});
+
+test("arriving near a floor's top edge, the line goes low, off the creature", () => {
+  const ui = src("adventure-ui.js");
+  assert.match(ui, /case "floor": speak\(.+ if \(FLOORS\.nearTop\(a\.map, e\.floor, e\.y\)\) \{ say\.classList\.add\("low"\); place\(\); \} break;/);
+  assert.match(ui, /classList\.remove\("has-card", "near", "low"\)/, "the next line is back at the top");
+  let near = 0;
+  for (let seed = 1; seed <= 20; seed++) { const m = area("mines", seed), F = m.map.floors; for (const l of m.floors.links) if (FL.nearTop(m.map, 1, l.down.y)) { near++; assert.ok(l.down.y - F[1].y0 * 16 < 144); } }
+  assert.ok(near > 0, "it happens in Echo mines");
+  assert.equal(FL.nearTop({}, 0, 5), false);
 });
