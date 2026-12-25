@@ -315,6 +315,7 @@ function layFloors(a, plan, seed) {
       const s = a.ground.safeSpotNear(map, best.x, best.y, W, { from: fl.anchor });
       return s && dist(s, best) < 2 ? best : null; // (walked to from the first stairway)
     };
+    const veiled = (p, f) => p.y < (F[f].y0 + 9) * T; // (so near a floor's top edge that, on a phone, the line said on arriving would cover the creature)
     const cutHole = (tx, ty, at) => {
       for (const [hx, hy] of FL.holeTiles(tx, ty)) map.tiles[hy * map.cols + hx] = FL.HOLE;
       const half = (FL.HOLE_TILES * T) / 2 + 6;
@@ -326,7 +327,7 @@ function layFloors(a, plan, seed) {
       const under = FL.below(map, up);
       if (!under) continue;
       const down = lowerEnd(under, k < 60);
-      if (!down || FL.floorAt(map, down.y) !== 1 || dist(down, under) > 96 || !feet(down) || !clearDown(down, 70)) continue;
+      if (!down || FL.floorAt(map, down.y) !== 1 || dist(down, under) > 96 || (lay && k < 45 && veiled(down, 1)) || !feet(down) || !clearDown(down, 70)) continue;
       if (!fl.anchor) { if (!roomy(down)) continue; fl.anchor = down; }
       fl.links.push({ id: fl.links.length + 1, kind: "stairs", up, down });
       break;
@@ -348,7 +349,7 @@ function layFloors(a, plan, seed) {
         const fit = fits(tx, ty);
         if (!fit) continue;
         const hole = { x: tx * T + 8, y: ty * T + 8 }, land = hi ? FL.above(map, hole) : FL.below(map, hole);
-        if (land && feet(land) && stands(Math.floor(land.x / T), Math.floor(land.y / T))) spots.push({ tx, ty, hole, land, wet: (dry(tx, ty) ? 0 : 4) + (fit === 2 ? 0 : 2) + (openAt(land) ? 0 : 1), roll: a.rand() });
+        if (land && feet(land) && stands(Math.floor(land.x / T), Math.floor(land.y / T))) spots.push({ tx, ty, hole, land, wet: (dry(tx, ty) ? 0 : 4) + (fit === 2 ? 0 : 2) + (openAt(land) ? 0 : 1) + (veiled(land, lo) ? 0.5 : 0), roll: a.rand() });
       }
       spots.sort((p, q) => p.wet - q.wet || p.roll - q.roll); // (dry at both ends in open floor first; then a wet landing, then beside a wall, then a hole in shallow water)
       const near = (p, q, far) => dist(p, q) <= far;
