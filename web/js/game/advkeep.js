@@ -102,6 +102,8 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
     K.save();
   }
   const K = {
+    /** Whether this area was put back as it was left (not begun). */
+    get back() { return !!back; },
     make(o) {
       let area = AB.newArea(opts(o));
       if (!begun(area)) { area = AB.newArea(opts(o)); begun(area); }

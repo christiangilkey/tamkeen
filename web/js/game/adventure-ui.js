@@ -398,6 +398,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         if (run.stage !== "over") { run.stage = "over"; run.won = false; endRun(run); } // (its guardian was down, the doors not yet taken: ended all the same)
       },
     } : null,
+    /** (prototype adv_resume) An area put back stands still until its picture is in: its quiet seconds are for looking round. */
+    waits: () => !!(keep && keep.back),
     /** (prototype adv_resume) The words made well known in this area so far: their XP comes at its end, whoever left between. */
     wellKnown: (n) => { if (!keep || !a) return 0; if (n) a.wellKnown = n; return a.wellKnown || 0; },
     quit: async () => { AB.quit(a); record(); if (hud) hud.stop(); },
@@ -803,6 +805,7 @@ function makeHud(a, pictures = () => null) {
     if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
+  let backAt = a.quietUntil ? a.inst.time : null; // (prototype adv_resume: put back where it was left; "Ready?" once the picture is in and time moves on)
   function events(list) {
     if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
     for (const e of list || []) {
@@ -868,6 +871,7 @@ function makeHud(a, pictures = () => null) {
 
   function paint(v) {
     if (stopped || !v.adv) return;
+    if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     progress(v);
     place();
     placeLeave();
@@ -925,8 +929,7 @@ function makeHud(a, pictures = () => null) {
     place(); // (again, with the line's new words and the buttons shown or hidden)
   }
 
-  if (a.quietUntil) speak(t("Ready?"), 2400); // (prototype adv_resume: back where it was left; nothing attacks yet)
-  else if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
+  if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
     stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },

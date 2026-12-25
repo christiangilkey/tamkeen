@@ -3339,7 +3339,7 @@ export function runLiveBattle(setup, vocab) {
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
-    else if (!paused() && (arenaIn || NET) && (now >= holdUntil || WALK || (NET && NET.guest))) {
+    else if (!paused() && (arenaIn || (NET && !(NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();

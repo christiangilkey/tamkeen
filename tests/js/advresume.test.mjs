@@ -120,6 +120,21 @@ test("a guardian already awake keeps its health, and nothing attacks in the firs
   assert.ok(c.popUntil <= c.inst.time, "striking first ends the quiet");
 });
 
+test("saved in the moment a creature faints: it stays fainted, and the next one steps in", () => {
+  const start = newStart("willow", 31), w = make(start, ON), first = w.a.inst.mine[0];
+  first.hp = 1;
+  for (let k = 0; k < 4000 && !first.fainted; k++) { // (a foe beside it until it has had enough)
+    const f = w.a.foes[0]; if (f && k % 30 === 0) { first.x = f.x + 12; first.y = f.y; }
+    AB.step(w.a, 1 / 30);
+  }
+  assert.ok(first.fainted && w.a.inst.me === 0 && !w.a.over, "fainted, the next not in yet");
+  const b = leaveAndBack(w, start, ON).a;
+  assert.ok(b.inst.mine[0].fainted && b.inst.mine[0].hp === 0);
+  for (let k = 0; k < 60; k++) AB.step(b, 1 / 30);
+  assert.equal(b.inst.me, 1, "the next one is in");
+  assert.ok(b.inst.mine[1].hp > 0 && !b.over);
+});
+
 test("left in the middle of a jump: back on the ground it left", () => {
   let jumps = 0;
   for (let seed = 1; seed < 30 && jumps < 5; seed++) {
