@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere|dungeon|fort|archive [fights 16] --real [--right 0.8] [--beaten silat,ifrit,marid|none]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|pass|mines|ember|storm|grotto|mistmere|dungeon|fort|archive [fights 16] --real [--right 0.8] [--beaten silat,ifrit,marid|none] [--levels]     (--real: the rules everyone plays; --levels: the levels as they will be: hills, second floors, the new ground)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -21,8 +21,8 @@ import { TALE, TRICKS } from "../../web/js/game/advboss-collector.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
 
-const args = process.argv.slice(2), AREA = args[0], N = args[1] && !args[1].startsWith("--") ? +args[1] : 16, REAL = args.includes("--real"), RIGHT = args.includes("--right") ? +args[args.indexOf("--right") + 1] : 0.8;
-const rules = (o) => startRules(REAL, { jump: false, ...o });
+const args = process.argv.slice(2), AREA = args[0], N = args[1] && !args[1].startsWith("--") ? +args[1] : 16, REAL = args.includes("--real"), LEVELS = args.includes("--levels"), RIGHT = args.includes("--right") ? +args[args.indexOf("--right") + 1] : 0.8;
+const rules = (o) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, ...o });
 if (!REAL) console.log(oldRulesNote(REAL));
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 /** Where someone who knows the idea stands: {x, y} or null (walk up and hit), and whether they hold their hits. */
@@ -114,6 +114,7 @@ export const PLAN = {
     }
   },
 };
+PLAN.pass = PLAN.shore; // (High pass borrows the leviathan)
 /** Do they hold their hit till the idea is met? Whether it is, where they stand now. */
 const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m), fort: (a, f, m) => !f.adv || f.adv.mode !== "whole" || f.adv.on.some((q) => q.id === sideOf(f, m.x, m.y)) || !PLAN.fort(a, f, m), archive: (a, f, m) => { const t = f.adv && f.adv.trick; return !t || t.id !== "mumbler" || Math.hypot(t.ear.x - m.x, t.ear.y - m.y) > TALE.off; } };
 const BEATEN = args.includes("--beaten") ? args[args.indexOf("--beaten") + 1].split(",") : null, NINE = Object.keys(TRICKS).filter((k) => !k.startsWith("own_"));

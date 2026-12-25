@@ -126,3 +126,20 @@ test("with the prototype off a guardian stands by today's rule alone", () => {
   for (let k = 0; k < 90; k++) AB.step(a, 1 / 30);
   assert.equal(f.walks, undefined, "the walks are never counted");
 });
+
+test("the Amphisbaena never lies across a doorway: it hauls itself to open floor, so one can run round it", () => {
+  for (const [areaId, seed] of [["fort", 15], ["fort", 3], ["dungeon", 12]]) {
+    const a = area(areaId, seed, { minibosses: true }), f = a.foes.find((q) => q.kind === "amphisbaena"), m = a.inst.mine[a.inst.me], can = (x, y) => a.ground.canStand(a.map, x, y, foot);
+    assert.ok(f, `${areaId}, seed ${seed}`);
+    const round = (c) => Array.from({ length: 12 }, (_, i) => can(c.x + Math.cos(i * 0.5236) * 44, c.y + Math.sin(i * 0.5236) * 37)).filter(Boolean).length;
+    const near = Array.from({ length: 48 }, (_, k) => ({ x: f.x + Math.cos(k * 0.785) * (60 + (k >> 3) * 8), y: f.y + Math.sin(k * 0.785) * (60 + (k >> 3) * 8) })).find((q) => can(q.x, q.y));
+    const go = (secs) => { for (let t = 0; t < secs; t += 1 / 30) { a.foes = [f]; for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } AB.step(a, 1 / 30); } };
+    Object.assign(m, near, { vx: 0, vy: 0 }); go(1.5);
+    assert.equal(f.adv.mode, "up", "awake");
+    // the tightest spot near it where its middle fits, the player close by
+    const tight = Array.from({ length: 400 }, (_, k) => ({ x: f.x + ((k % 20) - 10) * 12, y: f.y + (Math.floor(k / 20) - 10) * 12 })).filter((q) => can(q.x, q.y) && joined({ inst: a.inst, map: a.map, high: a.high }, { x: f.x, y: f.y }, q.x, q.y, can)).sort((p, q) => round(p) - round(q))[0];
+    assert.ok(round(tight) <= 7, `${areaId}, seed ${seed}: a tight spot to begin with (${round(tight)} of 12)`);
+    f.adv.c = { ...tight }; go(7);
+    assert.ok(round(f.adv.c) >= 9, `${areaId}, seed ${seed}: open floor round it, ${round(f.adv.c)} of 12 (it began with ${round(tight)})`);
+  }
+});

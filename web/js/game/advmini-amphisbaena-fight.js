@@ -16,12 +16,30 @@ export const AMPHISBAENA = {
   bite: 0.2, biteS: 0.4,                  // what the woken head's bite takes, a share of their health; when in the change it comes
   long: 46, turn: 0.3, quick: 0.42,        // from its middle to a head (px); radians a second it can turn; below half its health
   coils: 24,                               // its middle is solid (px): go round it, or hop over
+  room: 0.85, haul: 56, haulS: 2.5,          // the open floor it wants about it, a share; how fast it hauls itself there (px a second), and for how long at most
   crawl: 26, near: 74, swapS: 0.7, rollEvery: 7, lieS: 1.2, wake: 112, leash: 420, // `lieS`: how long it lies there when it has rolled
 };
 const mem = (f) => f.adv || (f.adv = {});
 /** Where a head is: 1 the waking one, -1 the other; closer in where a wall is in the way. */
 const headAt = (s, way, api) => { for (let r = AMPHISBAENA.long; r > 20; r -= 8) { const x = s.c.x + Math.cos(s.ang) * r * way, y = s.c.y + Math.sin(s.ang) * r * way * 0.85; if (r < 29 || api.canStand(x, y)) return { x, y }; } return { ...s.c }; };
 const armsAt = (c, ang, way) => ({ x: c.x + Math.cos(ang) * AMPHISBAENA.long * way, y: c.y + Math.sin(ang) * AMPHISBAENA.long * way * 0.85 });
+/** The open floor about a spot, 0 to 1: the fight is running round it, so it must not lie across a doorway or against a pillar. */
+const ROUND = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6) * 0.85]);
+const roomAt = (api, x, y) => { let n = 0; for (const [u, w] of ROUND) n += (api.canStand(x + u * 44, y + w * 44) ? 2 : 0) + (api.canStand(x + u * 62, y + w * 62) ? 1 : 0); return n / 36; };
+/** Somewhere near with more of it, that it can crawl to straight, with nothing solid between it and you; or null: here is well enough. */
+function opener(api, s, f, me, T) {
+  const here = roomAt(api, s.c.x, s.c.y), cover = api.blocked(f.x, f.y - 4, me.x, me.y - 4);
+  if (here >= AMPHISBAENA.room && !cover) return null;
+  let best = null, most = here - (cover ? 0.25 : 0) + 0.1;
+  for (const [u, w] of ROUND) for (let k = 8; k <= 96; k += 8) {
+    const x = s.c.x + u * k, y = s.c.y + w * k;
+    if (!api.canStand(x, y)) break;
+    if (k % 16) continue;
+    const v = roomAt(api, x, y) - k / 600; if (v <= most) continue;
+    const n = v - (api.blocked(x, y - 4, me.x, me.y - 4) ? 0.25 : 0); if (n > most) { most = n; best = { x, y, till: T + AMPHISBAENA.haulS }; }
+  }
+  return best;
+}
 
 export default {
   id: "amphisbaena",
@@ -83,10 +101,15 @@ export default {
     if (s.struck && !incoming(a, me)) { s.struck = false; s.mode = "swap"; s.bite = true; s.at = T; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed || z.move === "amphisbaena_spit"); put(); return true; }
     if (!incoming(a, me)) { const p = headAt(s, 1, api), q = headAt(s, -1, api), to = Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y); if (Math.abs(to) > 8) s.on = to < 0 ? 1 : -1; } // (the head you are at is the one you hit)
     if (T < (s.lie || 0)) { put(); return true; }
+    if (!f.act && T > (s.lookAt || 0)) { s.lookAt = T + 0.6; s.goal = opener(api, s, f, me, T) || s.goal; }
+    if (s.goal && !f.act) { // out of the doorway: it hauls itself to open floor before it strikes again
+      const n = Math.hypot(s.goal.x - s.c.x, s.goal.y - s.c.y), k = AMPHISBAENA.haul * h, x = s.c.x + ((s.goal.x - s.c.x) / (n || 1)) * k, y = s.c.y + ((s.goal.y - s.c.y) / (n || 1)) * k;
+      if (n <= k || T > s.goal.till || !api.canStand(x, y)) s.goal = null; else if (!incoming(a, me)) { s.c = { x, y }; f.nextAt = Math.max(f.nextAt, T + 0.3); }
+    }
     if (!f.act) { // it turns its waking head to you, slowly, and crawls after you if you go far
       const want = Math.atan2(me.y - s.c.y, me.x - s.c.x), off = Math.atan2(Math.sin(want - s.ang), Math.cos(want - s.ang)), most = (f.hp < f.max * 0.5 ? AMPHISBAENA.quick : AMPHISBAENA.turn) * h;
       s.ang += Math.max(-most, Math.min(most, off));
-      const d = Math.hypot(me.x - s.c.x, me.y - s.c.y); if (d > AMPHISBAENA.near) { const n = (AMPHISBAENA.crawl * h) / d, x = s.c.x + (me.x - s.c.x) * n, y = s.c.y + (me.y - s.c.y) * n; if (api.canStand(x, y)) s.c = { x, y }; }
+      const d = Math.hypot(me.x - s.c.x, me.y - s.c.y); if (d > AMPHISBAENA.near && !s.goal) { const n = (AMPHISBAENA.crawl * h) / d, x = s.c.x + (me.x - s.c.x) * n, y = s.c.y + (me.y - s.c.y) * n; if (api.canStand(x, y) && roomAt(api, x, y) >= Math.min(AMPHISBAENA.room, roomAt(api, s.c.x, s.c.y))) s.c = { x, y }; } // (never after you into a passage)
     }
     put();
     return false;

@@ -1,8 +1,8 @@
 // The fairness floor of every Adventure boss, measured (the owner, 2026-12-24: the lessons of the skill boss-design
 // for "all of our bosses"). One line an attack: how long it warns, how many players who react in 0.3 s and take the
 // shortest straight way out are struck, how many have no such way at all, how far they must walk, and the rest after it.
-//   node tools/game_sim/boss-floor.mjs [guardians|minis|witness|all] [--only fort,mines] [--seeds 4] [--secs 120] [--cues] [--ideas] [--fair]
-// (--real: the rules everyone plays, as in the other Adventure sims; use it. --cues: with the area's own dangers left on; --ideas: with the prototype adv_boss_ideas, its new fights; --fair: with adv_fair_warnings.) Jumping off.
+//   node tools/game_sim/boss-floor.mjs [guardians|minis|witness|all] [--only fort,mines] [--seeds 4] [--secs 120] [--cues] [--ideas] [--fair] [--levels]
+// (--real: the rules everyone plays, as in the other Adventure sims; use it. --cues: with the area's own dangers left on; --ideas: with the prototype adv_boss_ideas, its new fights; --fair: with adv_fair_warnings; --levels: on the levels as they will be, hills, second floors, the new ground.) Nobody jumps.
 import * as AB from "../../web/js/game/advbattle.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { MINIBOSSES } from "../../web/js/game/advminiboss.js";
@@ -12,8 +12,8 @@ import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { guardian, tried } from "./walkout.mjs";
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const WHAT = args[0] && !args[0].startsWith("--") ? args[0] : "all", ONLY = flag("--only", ""), SEEDS = +flag("--seeds", 4), SECS = +flag("--secs", 120), CUES = args.includes("--cues"), IDEAS = args.includes("--ideas"), FAIR = args.includes("--fair"), REAL = args.includes("--real");
-const rules = (o) => startRules(REAL, { jump: false, bossIdeas: IDEAS, fairWarn: FAIR, ...o });
+const WHAT = args[0] && !args[0].startsWith("--") ? args[0] : "all", ONLY = flag("--only", ""), SEEDS = +flag("--seeds", 4), SECS = +flag("--secs", 120), CUES = args.includes("--cues"), IDEAS = args.includes("--ideas"), FAIR = args.includes("--fair"), REAL = args.includes("--real"), LV = args.includes("--levels");
+const rules = (o) => startRules(REAL, { jump: LV, high: LV, floors: LV, levelArt: LV, bossIdeas: IDEAS, fairWarn: FAIR, ...o });
 if (!REAL) console.log(oldRulesNote(REAL));
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const areaOf = (area, s, o) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, ...rules(o) }); };

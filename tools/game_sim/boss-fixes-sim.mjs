@@ -1,14 +1,20 @@
 // El Testigo and the eight mini bosses (prototypes adv_bosses_new, adv_minibosses), fought by scripts in different ways, in
 // the real engine with the real rules: is using the idea quicker and safer than guessing, does standing still cost clearly
 // more, and does the idea show at all?   (as ideas-sim.mjs for the guardians; no person)
-//   node tools/game_sim/boss-fixes-sim.mjs [witness,alicanto,... | all] [fights 16] --real     (--real: the rules everyone plays)
+//   node tools/game_sim/boss-fixes-sim.mjs [witness,alicanto,... | all] [fights 16] --real [--levels] [--in fort] [--each]
+//   --real: the rules everyone plays;  --levels: with the levels as they will be (hills, second floors, the new ground: the
+//   switches these bosses come with);  --in: another area it lives in. Cíbola is always its own map (area id "wells"; until
+//   2026-12-25 this file said "canyon", which is no area's id, so El Testigo and the Alicanto were measured in a wood)
 //   uses it   knows what the fight is about (PLAN);  guesses: walks up and hits, steps out of 7 warnings in 10
 //   saw it    in how many fights the idea came up at all;  reads: the pieces read out to El Testigo
 const AB = await import("../../web/js/game/advbattle.js"), LB = await import("../../web/js/game/livebattle.js");
 const { fighters, wildTeam } = await import("../../web/js/game/battle.js"), { moveById } = await import("../../web/js/game/data.js"), { rng } = await import("../../web/js/game/genome.js");
 import { oldRulesNote, startRules } from "./real-rules.mjs";
-const REAL = process.argv.includes("--real"), { DT, guardian, wayOut } = await import("./walkout.mjs");
-const AREAS = { witness: "canyon", alicanto: "canyon", dokkaebi: "willow", dahu: "pass", karkadann: "ember", kui: "storm", bluecap: "grotto", berberoka: "mistmere", amphisbaena: "fort" };
+import { AREAS as REAL_AREAS } from "../../web/js/game/advareas.js";
+import { joined } from "../../web/js/game/advreach.js";
+const REAL = process.argv.includes("--real"), LEVELS = process.argv.includes("--levels"), IN = process.argv.includes("--in") ? process.argv[process.argv.indexOf("--in") + 1] : null, { DT, guardian, wayOut } = await import("./walkout.mjs");
+const AREAS = { witness: "wells", alicanto: "wells", dokkaebi: "willow", dahu: "pass", karkadann: "ember", kui: "storm", bluecap: "grotto", berberoka: "mistmere", amphisbaena: "fort" };
+for (const id of [...Object.values(AREAS), ...(IN ? [IN] : [])]) if (!REAL_AREAS[id]) throw new Error(`no such area: ${id}`); // (an unknown id would quietly be Willow falls)
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false }), far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const IDEA = { witness: (f) => f.show && f.show.stuck, alicanto: (f, s) => s.mode === "full", dokkaebi: (f, s) => s.hats > 0, kui: (f, s) => s.kept > 0, dahu: (f, s) => s.mode === "down", karkadann: (f, s) => s.stones > 1, bluecap: (f, s) => s.mode === "caught", berberoka: (f, s) => s.took > 0, amphisbaena: (f, s) => s.mode === "swap" };
 const PLAN = { // {spot, hold}
@@ -22,12 +28,13 @@ const PLAN = { // {spot, hold}
   berberoka: (a, f, m, s) => { const l = a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed).sort((p, q) => far(p, m) - far(q, m)); if (l.length) return { spot: { x: l[0].x, y: l[0].y } }; const z = a.zones.find((q) => q.foe === f.id && q.move === "berberoka_flood" && !q.landed), n = far(m, f) || 1; return z && n < z.r + 14 ? { spot: { x: f.x + ((m.x - f.x) / n) * (z.r + 22), y: f.y + ((m.y - f.y) / n) * (z.r + 22) } } : {}; },
   amphisbaena: (a, f, m, s) => { if (!s.c) return {}; const across = (m.x - s.c.x) * Math.cos(s.ang) + (m.y - s.c.y) * Math.sin(s.ang) > 0; const u = { x: Math.cos(s.ang), y: Math.sin(s.ang) }; if (across) { const side = (m.x - s.c.x) * -u.y + (m.y - s.c.y) * u.x >= 0 ? 1 : -1; return { hold: true, spot: { x: s.c.x - u.y * side * 58 - u.x * 20, y: s.c.y + u.x * side * 58 - u.y * 20 } }; } return { hold: s.on === 1, spot: { x: s.c.x - u.x * 84, y: s.c.y - u.y * 74 } }; },
 };
-const rules = (id) => startRules(REAL, { jump: false, bossesNew: id === "witness", minibosses: id !== "witness" });
+const rules = (id) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, bossesNew: id === "witness", minibosses: id !== "witness" });
 export function fight(id, seed, { one, uses, dodge = 0.7 }) {
-  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREAS[id], team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(id) });
+  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: IN || AREAS[id], team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(id) });
   const f = id === "witness" ? guardian(a) : a.foes.find((q) => q.kind === id); if (!f) return null;
+  if (a.floors) a.floors.links = []; // (the script would back down a staircase and stand there for good; a person comes up again)
   const me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set();
-  if (id !== "witness") { let p = null; for (let r = 88; r < 150 && !p; r += 10) for (let q = 0; q < 16 && !p; q++) { const x = f.x + Math.cos(q * 0.393) * r, y = f.y + Math.sin(q * 0.393) * r; if (a.ground.canStand(a.map, x, y, { type: me().type, species: me().species })) p = { x, y }; } Object.assign(me(), p, { vx: 0, vy: 0 }); }
+  if (id !== "witness") { let p = null; const at = { inst: a.inst, map: a.map, high: a.high }, by = { x: f.x, y: f.y }, can = (x, y) => a.ground.canStand(a.map, x, y, { type: me().type, species: me().species }); for (let r = 88; r < 150 && !p; r += 10) for (let q = 0; q < 16 && !p; q++) { const x = f.x + Math.cos(q * 0.393) * r, y = f.y + Math.sin(q * 0.393) * r; if (can(x, y) && joined(at, by, x, y, can)) p = { x, y }; } if (!p) return null; Object.assign(me(), p, { vx: 0, vy: 0 }); }
   let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, start = null, wait = 0, saw = 0, reads = 0, clock = Date.now() + 1e7;
   for (; t < 180 && !a.over && f.hp > 0 && !f.leave; t += DT) {
     if (IDEA[id](f, f.adv || {})) saw = 1;
@@ -56,7 +63,8 @@ export function fight(id, seed, { one, uses, dodge = 0.7 }) {
 if (!REAL) console.log(oldRulesNote(REAL));
 const ids = process.argv[2] && process.argv[2] !== "all" ? process.argv[2].split(",") : Object.keys(AREAS), N = +process.argv[3] || 16, mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const id of ids) for (const [name, o] of [["varied, uses it", { uses: true }], ["varied, guesses", {}], ["one attack, uses it", { one: true, uses: true }], ["one attack, guesses", { one: true }], ["never dodges", { dodge: 0 }]]) {
-  const r = []; for (let s = 1; s <= N; s++) { const x = fight(id, s, o); if (x) r.push(x); }
+  const r = []; for (let s = 1; s <= N; s++) { const x = fight(id, s, o); if (x) r.push({ ...x, seed: s }); }
   if (!r.length) { console.log(id, "no foe"); break; }
-  console.log(id.padEnd(12), name.padEnd(20), `won ${Math.round(100 * r.filter((x) => x.won).length / r.length)}% of ${r.length}  time ${mean(r, "t").toFixed(0)} s  attacks ${(mean(r, "cards") - mean(r, "reads")).toFixed(1)}  cards ${mean(r, "cards").toFixed(1)}  lost ${(100 * mean(r, "lost")).toFixed(0)}%  waits ${(100 * mean(r, "wait")).toFixed(0)}%  saw it ${(100 * mean(r, "saw")).toFixed(0)}%${id === "witness" ? "  reads " + mean(r, "reads").toFixed(1) : ""}`);
+  if (process.argv.includes("--each")) console.log("   each (seed:s, * not won):", r.map((x) => `${x.seed}:${x.t.toFixed(0)}${x.won ? "" : "*"}`).join(" ")); // (a fight that never ends hides in a mean)
+  console.log(id.padEnd(12), name.padEnd(20), `won ${Math.round(100 * r.filter((x) => x.won).length / r.length)}% of ${r.length}  time ${mean(r, "t").toFixed(0)} s  attacks ${(mean(r, "cards") - mean(r, "reads")).toFixed(1)}  cards ${mean(r, "cards").toFixed(1)}  lost ${(100 * mean(r, "lost")).toFixed(1)}%  waits ${(100 * mean(r, "wait")).toFixed(0)}%  saw it ${(100 * mean(r, "saw")).toFixed(0)}%${id === "witness" ? "  reads " + mean(r, "reads").toFixed(1) : ""}`);
 }
