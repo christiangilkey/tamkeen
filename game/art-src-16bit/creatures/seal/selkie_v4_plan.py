@@ -21,15 +21,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEG = {'O': '#2e222f', 'W': '#ffffff', 'h': '#8ff8e2', '1': '#30e1b9', '2': '#0eaf9b', '3': '#0b8a8f', 'd': '#0b5e65', 'r': '#323353', 'S': '#c7dcd0', 'g': '#8fd3ff', 'e': '#f04f78'}
 V3 = [l.rstrip('\n') for l in open(os.path.join(HERE, 'selkie_v3_1.txt')) if len(l.rstrip('\n')) == 64 and l[1:2] != '=']
 HEAD = {   # his head, measured on today's: one long soft egg, 24 wide, tilted up a little. The forehead is the broad light area; the muzzle is a paler round
-           # patch inside the shape with a small nose at its tip; one thin mouth line along its lower edge, turning up at the cheek; three whisker dots
-           # above it; the eye narrow and pink under a dark lid, the far eye beside it; an ear hole. Rows from column 38 on.
+           # patch inside the shape with a small nose at its tip; one thin mouth line along its lower edge, turning up at the cheek;
+           # the eye narrow and pink under a dark lid, the far eye beside it; an ear hole. Rows from column 38 on.
     15: '........1hhhWWhh11.......', 16: '.....11hhhhhhh11112......', 17: '....11hhOOOO11112222.....', 18: '...11111OeeOO1112eO22....', 19: '..2111111OeeO1122OO222...',
-    20: '.22111111222222222SSSS2..', 21: '.2221111222222222SSSSSOO.', 22: '.22dd22222222222SSSSSSSO.', 23: '.3222222222222d2h2h2h2h..', 24: '.33222222222222d2hhhhhh..',
-    25: '.333222222222222ddddd22..', 26: '..33333333332222222222...', 27: '..3333333333332222222....', 28: '...3333333333333333......'}
+    20: '.22111111222222222SSSS2..', 21: '.2221111222222222SSSSSOO.', 22: '.22dd22222222222SSSSSSSO.', 23: '.3222222222222d2SSSSSS...', 24: '.33222222222222dhhhhh....',
+    25: '.333222222222222dddd2....', 26: '..333333333322222222.....', 27: '..3333333333332222.......', 28: '...3333333333333.........'}
 NECK_A = {   # hood down: his neck is bare. The hood lies on his back as one soft pouch behind the neck, open toward the head (the dark fold where the head
              # would go in); its light edge runs forward round the neck to one small white shell
-    26: [(35, '3333')], 27: [(33, '33dddd3')], 28: [(32, '3ddrrrrd3')], 29: [(31, '3ddrrrrrrdg'), (43, '22222SSSSh')], 30: [(31, '3dddrrrrddg'), (43, '22222SSSSh')],
-    31: [(31, '3ddddddddddg'), (43, 'WW22SSSSSh')], 32: [(31, '3dd2ddddddddg'), (44, 'W22SSSSSh')], 33: [(32, '3dddddddddddg'), (45, '22SSSSh')], 34: [(33, '33ddddd2dddg22SSSSh')]}
+    28: [(36, '3333')], 29: [(34, '33drrrdg'), (43, '22222SSSSh')], 30: [(33, '3ddrrrrdg'), (43, '22222SSSSh')],
+    31: [(33, '3ddddddddg'), (43, 'WW22SSSSSh')], 32: [(33, '3d2dddddddg'), (44, 'W22SSSSSh')], 33: [(33, '3ddddddddddg'), (45, '22SSSSh')], 34: [(33, '33ddddd2dddg22SSSSh')]}
 HOOD_B = {   # hood up: a thin skin over his skull, its light edge above the brow and down in front of the cheek; on top the sealskin's own closed eyes (two
              # short curved lines) and its nose; it narrows with his neck and runs into the cloak
     12: [(46, '3333333333')], 13: [(44, '33dOdOddOdOddd')], 14: [(42, '33ddddOddddOddddd')], 15: [(41, '3dddddddddddddddrr')], 16: [(40, '3dddd'), (45, 'ggggggggggggg')],
