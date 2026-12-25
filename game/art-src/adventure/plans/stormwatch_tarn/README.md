@@ -1,13 +1,13 @@
 # Stormwatch tarn art (areas brief, section 3)
 
-Hand-typed plans, painted into layers and built in Aseprite (Resurrect 64). The Python files only turn a plan into
-pixels; every shape, course, stone tone, slate and heather cushion is typed in the `_plan.py` files.
+Resurrect 64; sources in `game/art-src/adventure/`, game files in `web/game-art/`.
 
-| Piece | Plan | Aseprite source | Game file |
-|---|---|---|---|
-| Great watchtower, 48x112 | `tower_plan.py` | `../../prop_great_watchtower.aseprite` | `battle/terrain/prop_great_watchtower.png` |
-| Heather, corner sheet and 4 fills | `heather_plan.py` | `../../heather.aseprite`, `../../heather_fill.aseprite` | `battle/terrain/heather.png`, `heather_fill.png` |
+| Piece | How it was made | Plan |
+|---|---|---|
+| `prop_watchtower_ruin` (2 looks), `prop_bent_pine`, `prop_cairn`, `prop_tower_bell` (still, ringing), `prop_carved_slate`, `things/iron_rod` (plain, charged), `decal_heather_ring` (4) | typed by hand, pixel by pixel, tones and outline included | `<name>.txt` |
+| `heather_fill` (4 tiles) | typed by hand, pixel by pixel | `heather_fill.txt` |
+| `heather` (corner sheet) | its edges are the original `tall_grass.png` recoloured; its inside is tile 1 of `heather_fill.txt` | `heather_paint.py` |
+| `prop_great_watchtower` | outline, courses, joints, stone tones, bell and moss typed; the script worked out the round shading, stone edges and slates, and took flecks from the original `high_fill.png` | `tower_plan.py`, `tower_paint.py` |
 
-- The tower's stone flecks are the original `high_fill.png`'s, moved one shade (as on the approved canyon wall).
-- The heather's edge is the original `tall_grass.png`'s edge in heather colours; the inside is new.
-- `scene.py` lays the pieces on a test map beside the original grass, dirt, water and trees.
+- `keys.txt`: one letter, one colour. `expand.py` turns a typed plan into a picture, one letter one pixel, and adds nothing.
+- `scene.py` lays the pieces on a test map beside the original grass, dirt, water, tree, well, rock and bush.
