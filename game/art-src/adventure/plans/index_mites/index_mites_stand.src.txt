@@ -1,0 +1,40 @@
+# Index mites, standing (32x32, face left; the front mite's feet on row 30)
+SIZE 32 32
+PART ring_mite 9 6
+....QQQP
+..QQQPPPp
+.QQP...PPp
+.QP.....Pp
+.QP.....Pp
+.QQP...PPp
+NNQQQPPPpp
+eWnQPPppp
+.
+..|..|..|
+.!..!..!
+END
+PART hook_mite 1 19
+.....NNQP
+....NQ..PP
+....n....Pp
+..........Pp
+..........Pp
+.NNQQ.....Pp
+eWnQQQQPPPPp
+nNQQPkPkPPpp
+.NQPPPPppp
+.
+..|..|..|
+.!..!..!
+END
+PART m_mite 17 19
+...........nN
+..........QQP
+..QQP..QQPPPp
+NNQQQPQQQPPPp
+eWQPPPPPPPPpp
+.nQp..QP...Pp
+.QP...QP...Pp
+.Qp...Qp...Pp
+NNP..NNP..NNp
+END

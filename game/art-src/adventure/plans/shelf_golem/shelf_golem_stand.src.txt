@@ -1,0 +1,241 @@
+# Shelf golem, standing (64x64, faces left; feet on row 62)
+SIZE 64 64
+PART far_shoulder 33 10
+.DDC.
+DDCCB
+DCyCB
+CCBBB
+.BBB.
+END
+PART far_upper_arm 37 14
+DDCB
+.DDCCB
+...DDCCB
+.....DDCB
+.......DCCB
+.........DCB
+END
+PART far_elbow 48 18
+.DDC.
+DDCCB
+DCyCB
+CCBBB
+.BBB.
+END
+PART far_forearm_hand 45 23
+....DCB
+....DC.
+....CB.
+...DC..
+...CB..
+...DC..
+..CB...
+..DC...
+..DCB..
+..yyCB.
+.DCCBB.
+.CCCBB.
+.C.C.B.
+.C.C.B.
+C..C..B
+!..C..!
+...!...
+END
+PART far_hip 38 40
+.DDC.
+DDCCB
+DCyCB
+CCBBB
+.BBB.
+END
+PART far_thigh 38 44
+DCCB
+DCCB
+DCCB
+DCBB
+DCCB
+DCCB
+END
+PART far_knee 37 49
+.DDC.
+DDCCB
+DCyCB
+CCBBB
+.BBB.
+END
+PART far_shin 39 53
+DCB
+.CB
+..CB
+...CB
+....CB
+....DCB
+END
+PART far_foot 37 59
+....DCCBB..
+.DCC.CCBBB.
+!C..!CB.BBB
+END
+PART lower_a 24 26
+AAAAFAAAAAADAAAFFE
+EFEEFEFFEFEEFEDCCB
+EAAPPAAAQQAAAADCBB
+FHeehAHUUhAAAADCCB
+EWeXWAuUXuAYYyDCBB
+EWeeWAuUUuAQQPCCBB
+END
+PART lower_b 25 32
+FwWWwATuuTAMMmDCCB
+EGwwgAGTtgAbbNDCBB
+FFEFFEFEFFEFFEDCCB
+DCDDCCDCDCDDCDCCBB
+EAAAAAAQQPAAAADCBB
+EAwAAAAQkPAAAADCCB
+END
+PART lower_c 26 38
+FAWwAAAAQAAtTADCBB
+EAAWwAAAAAAtTMCCBB
+FAAvWwAAAAMtTMDCCB
+EEFEEFEEFEEFEEDCBB
+DCDCDDCDCCDCDCCCBB
+END
+PART top 15 5
+.FFEFFFEFFEFFFEFEDC
+FFFEFFFFEFFEFFFFEDCB
+FEFFFEFFFFEFFEFFEDCB
+EEDEEDEEDEEEDEEDDCBB
+DCCDCCDCDCCDCDCCCBBB
+END
+PART upper_b 17 10
+EAAAAAAAAAAAAADCBB
+FnbAvvvAvvvAMtDCCB
+EnbveeWveeWvRTDCBB
+END
+PART upper_c 18 13
+ENbveWWveWWvMtCCBB
+FNbAvvvAvvvAMtDCCB
+EnNAAAAAAAAAmtDCBB
+END
+PART upper_d 19 16
+FFFEFFEFFEFFEFDCCB
+DCDDCDCDDCDCDCCCBB
+ERMAcbAAAWwOAADCBB
+END
+PART upper_e 20 19
+FRMQcbATtWwORADCCB
+ERMPcbATtWwAOACCBB
+ERMQcbATtWwAORDCBB
+END
+PART upper_f 21 22
+FRMPcbATtWwAAODCCB
+EMmPbNAttwvAARDCBB
+FEFFFEFFEFFEFFDCCB
+DCDCDDCDCDCDDCCCBB
+END
+PART ink 17 4
+......nN
+....nNNbn
+.nNNnNNbNn
+nNnnNNnNn
+nN...nNn
+n.....Nn
+N......n
+n......b
+n......n
+.n
+.N
+.n
+END
+PART pot_tipped 25 2
+....hhGg
+H.hHhGGGg
+nGhhGGGgg
+H.GGGgggg
+....gggg
+END
+PART bottle 17 0
+.P.
+.H.
+hGg
+HGg
+hGg
+hGg
+Ggg
+END
+PART near_hip 27 40
+.FFE.
+FFEED
+FEYED
+EEDDC
+.DCC.
+END
+PART near_thigh 22 44
+....FEDC
+...FEDC.
+..FEDC..
+..FEDC..
+.FEDC...
+FEDC....
+END
+PART near_knee 19 49
+.FFE.
+FFEED
+FEYED
+EEDDC
+.DCC.
+END
+PART near_shin 22 53
+EDC
+.ED
+..ED
+..FD
+...ED
+...EDC
+END
+PART near_foot 18 59
+....FEEDC..
+.FEE.EEDDC.
+!E..!ED.CCB
+END
+PART near_shoulder 14 11
+.FFE.
+FFEED
+FEYED
+EEDDC
+.DCC.
+END
+PART near_upper_arm 7 16
+....FEDC
+....FEDC
+...FEDC.
+..FEDC..
+..FEDC..
+.FEDC...
+FEDC....
+FEDC....
+END
+PART near_elbow 5 24
+.FEE.
+FEEDC
+EEYDC
+EDDCC
+.DCC.
+END
+PART near_forearm_hand 1 29
+.....EDC
+.....ED.
+.....FD.
+.....ED.
+....FD..
+....ED..
+....ED..
+...FED..
+...FYyC.
+..FEEDC.
+..EEDDC.
+..E.E.C.
+..E.E.C.
+.F..D..C
+.!..D..!
+....!...
+END
