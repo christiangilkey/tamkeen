@@ -73,7 +73,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
   if (WORLD) for (const f of WDRAW.FILES) want(f);
-  const SILAT = silatDrawer({ ctx, twin }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
+  const SILAT = silatDrawer({ ctx, twin, want }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

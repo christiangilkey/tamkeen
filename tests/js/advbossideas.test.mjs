@@ -7,6 +7,7 @@ import * as FM from "../../web/js/game/advfoemoves.js";
 import { CHOOSE, FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
 import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
+import { silatDrawer } from "../../web/js/game/advboss-silat-draw.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
 import { readFileSync } from "node:fs";
@@ -76,6 +77,16 @@ test("off, today's guardians fight as today: none takes a hook of the new fights
   const news = new Set(Object.values(IDEA_ROWS));
   for (const [id, row] of Object.entries(GUARDIANS)) if (!news.has(id)) for (const [table, field] of [["ROLES", "role"], ["TICK", "tick"], ["HURT", "hurt"]]) assert.ok(row[field] || !FM[table][id], `${id} would take ${table}.${id}`);
   for (const area of Object.keys(IDEA_ROWS)) { const a = areaOf(area, 2, { bossIdeas: false }), f = guardian(a); a.foes = [f]; run(a, 6); assert.ok(!f.show, area); }
+});
+
+test("the sprouts where she steps are the drawn ones: up, standing, down, never past the picture; painted till it is in", () => {
+  const seen = [], paint = []; let img = { width: 120 };
+  const ctx = new Proxy({}, { get: (t, k) => (k === "drawImage" ? (...q) => seen.push(q) : k === "fillRect" ? (...q) => paint.push(q) : k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+  const S = silatDrawer({ ctx, twin: null, want: (f) => (f === "boss/silat/sprout.png" ? img : null) }), at = (age) => S.ground({ adv: { foes: [{ show: { now: 10, steps: [{ x: 50, y: 60, at: 10 - age }] } }] } });
+  for (const age of [0, 0.1, 1, 4.5, 4.9]) at(age);
+  assert.deepEqual(seen.map((q) => q[1] / 24), [0, 1, 2, 3, 4]); assert.deepEqual(seen[2].slice(5), [38, 46, 24, 16]); assert.equal(paint.length, 0);
+  S.foe({ x: 50, y: 60, face: 1, show: { silat: "you", t: 0 } }, 0, () => {}); assert.deepEqual(seen.splice(5).map((q) => [q[1] / 24, q[5] + 12, q[6] + 14]), [[2, 35, 64], [2, 65, 64]]); assert.equal(paint.length, 0); // and at her own feet, a clump each side
+  img = null; at(1); assert.equal(seen.length, 5); assert.ok(paint.length > 0);
 });
 
 test("the longer warnings have a switch of their own; the new fights always have them", () => {
