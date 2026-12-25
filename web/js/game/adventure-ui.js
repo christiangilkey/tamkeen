@@ -204,8 +204,9 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
     const first = starts ? ST.pickStart(Math.random, ST.startsOpen(openOpts(game)), { last: ST.lastStart(game.advRun), fresh: !(cleanBook(game.adventure).runs > 0) })
       : AR.firstArea(Math.random, openOpts(game));
     run = A.newRun({ first, level: 1 });
-    const now = feature("adv_resume") ? RU.after(game) * 1000 : Date.now();
-    game.advRun = starts ? A.endedRun(now, first) : A.endedRun(now); // (a new run: the old one is over, on every device)
+    const at = feature("adv_resume") ? RU.after(game) : 0;
+    game.advRun = starts ? A.endedRun(Date.now(), first) : A.endedRun(); // (a new run: the old one is over, on every device)
+    if (at) game.advRun.at = at; // (prototype adv_resume: later than the run it ends, whatever the clocks say)
   }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
@@ -264,12 +265,13 @@ export async function wordsNext(vocab, run) { // (exported for the phone checks)
 function endRun(run) {
   const game = getGame();
   const final = run.won && run.area === "archive";
-  const ended = feature("adv_resume") ? RU.after(game) * 1000 : Date.now();
-  if (feature("adv_resume")) RU.endHere(run, game);
+  const at = feature("adv_resume") ? RU.after(game) : 0;
+  if (at) RU.endHere(run, game);
   bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final, areas: run.cleared });
   // (the Collector beaten: his skins, prototype adv_collector_skins; the first is chosen in the colourings list)
   skinNews = final && feature("adv_collector_skins") ? { given: giveSkins(game), choose: !skinsHeld(game).length && skinsOwed(game) > 0 } : null;
-  game.advRun = feature("adv_starts") ? A.endedRun(ended, run.seen[0]) : A.endedRun(ended); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
+  game.advRun = feature("adv_starts") ? A.endedRun(Date.now(), run.seen[0]) : A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
+  if (at) game.advRun.at = at;
   saveGame();
 }
 
