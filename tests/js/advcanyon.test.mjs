@@ -747,10 +747,15 @@ test("the canyon wears its own pictures: props at their art's size, its own flat
   for (const id of ["canyon_tree", "twisted_tree", "hoodoo", "hoodoo_big", "balanced_rock", "rock_arch", "old_bones", "wagon_wreck", "trail_cairn", "pit_stake", "red_stalagmite",
     "decal:pebbles_red", "decal:earth_cracks", "decal:scree", "decal:dry_tuft", "decal:canyon_grass", "decal:stream_pebbles", "decal:old_tracks", "decal:small_bones", "decal:court_weeds", "decal:court_broken_flag",
     "decal:court_carving", "decal:temple_dust", "decal:floor_dust", "decal:cave_stones", "decal:cracked_pan", "decal:sand_ripples", "decal:sand_drift"]) assert.ok(seen.has(id), `${id} is laid somewhere in ten canyons`);
-  // the carved ring in the temple's floor is a find: its fill tile lies on about one tile in fifty
-  const m = canyon(3, true); let ring = 0, all = 0;
-  for (let y = m.canyon.inside; y < m.rows; y++) for (let x = 0; x < m.cols; x++) if (m.tiles[y * m.cols + x] === "temple_floor") { all++; if (battlemap.fillIndex(m, x, y, "temple_floor") % 4 === 3) ring++; }
-  assert.ok(all > 300 && ring >= 1 && ring / all < 0.04, `${ring} of ${all} floor tiles carry the ring`);
+  // the carved ring in the temple's floor is a find: its fill tile lies on about one tile in two hundred (one or two
+  // to a screen of floor, where it lay on every fourth tile)
+  let ring = 0, all = 0;
+  for (const seed of SEEDS.slice(0, 8)) {
+    const m = canyon(seed, true); let here = 0;
+    for (let y = m.canyon.inside; y < m.rows; y++) for (let x = 0; x < m.cols; x++) if (m.tiles[y * m.cols + x] === "temple_floor") { all++; if (battlemap.fillIndex(m, x, y, "temple_floor") % 4 === 3) { ring++; here++; } }
+    assert.ok(here <= 12, `seed ${seed}: ${here} rings in the whole temple`);
+  }
+  assert.ok(all > 3000 && ring >= 8 && ring / all < 0.012, `${ring} of ${all} floor tiles carry the ring`);
   assert.equal(battlemap.TERRAIN.stone_floor.rareFill, undefined, "no other floor is touched");
 });
 

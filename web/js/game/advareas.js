@@ -75,8 +75,8 @@ export const GROUND = {
   thin_stream: { name: "Thin stream", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
   red_sand: { name: "Red sand", drawn: true, like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
   court_flags: { name: "Court flagstones", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells" },
-  // (`rareFill`: its fourth fill tile, the carved ring, lies on one tile in about fifty: a find, battlemap.js fillIndex)
-  temple_floor: { name: "Temple floor", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells", opts: { rareFill: [3, 12] } },
+  // (`rareFill`: its fourth fill tile, the carved ring, lies on one tile in about two hundred: a find, one or two to a screen, battlemap.js fillIndex)
+  temple_floor: { name: "Temple floor", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells", opts: { rareFill: [3, 48] } },
   red_cave_floor: { name: "Red cave floor", drawn: true, like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
   // (a pool where water seeps from the cave's wall: shallow, waded through like the stream)
   seep_pool: { name: "Seep pool", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
