@@ -62,6 +62,13 @@ test("half beaten he tears them all out; each one he throws stands where it stuc
   assert.ok(Math.hypot(f.adv.rods[0].x - spot.x, f.adv.rods[0].y - spot.y) < 3); const id = f.adv.rods[0].id;
   assert.ok(until(a, 40, () => { const r = f.adv.rods.find((o) => o.id === id); if (r && r.state === "up") { const n = Math.hypot(r.x - f.x, r.y - f.y); const x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24; if (stand(a, x, y)) put(a, x, y); } return f.adv.back > n0; })); assert.ok(!f.adv.rods.some((o) => o.id === id));
 });
+test("his first bolt shows the trick even when he has just walked up to a rod: into another, or the next bolt does it", () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const { a, f } = open("storm", seed); run(a, 0.3); const r = f.adv.rods[0]; f.home = { x: r.x + 6, y: r.y - 8 }; let near = 0;
+    assert.ok(until(a, 14, () => { if (f.adv.wild) return f.adv.back >= 1; Object.assign(f, f.home); put(a, f.x - 14, f.y + 30); if (a.zones.some((z) => z.move === "marid_bolt" && z.rod === r.id)) near++; return false; }), `seed ${seed}`);
+    assert.equal(near, 0);
+  }
+});
 test("his own bolt never lands the last blow, and the Word Collector's borrowed one pays the same way: a piece of health, no stun", () => {
   const { a, f } = open("storm", 1); run(a, 0.2); f.hp = 5; assert.ok(until(a, 8, () => f.adv.back === 1)); assert.equal(f.hp, 1); assert.ok(!f.leave);
   assert.equal(TRICKS.marid.land({}, { caught: {} }), "home"); assert.equal(TRICKS.geode_warden.land({ me: { x: 0, y: 0 } }, { lights: [{ x: 0, y: 0, r: 42 }] }, {}, { hit: false }), "home"); assert.ok(TALE.word > 0 && TALE.first > TALE.word);

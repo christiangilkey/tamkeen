@@ -54,7 +54,7 @@ export const PLAN = {
     const g = (s.gaps || []).map((q) => ({ ...q, d: Math.hypot(q.x - m.x, q.y - m.y) })).sort((p, q) => p.d - q.d)[0];
     return g ? (g.d < g.r - 8 ? { x: m.x, y: m.y } : { x: g.x, y: g.y }) : null;
   },
-  storm(a, f, m) { // behind the nearest rod that is up; all in while he sits there struck
+  storm(a, f, m) { // behind the nearest rod that is up; all in when no rod is up
     const s = f.adv || {}, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species });
     if (s.mode !== "well") return null;
     const l = (s.rods || []).filter((q) => q.state !== "bent").map((q) => { const n = Math.hypot(q.x - f.x, q.y - f.y) || 1; return { x: q.x + ((q.x - f.x) / n) * 22, y: q.y + ((q.y - f.y) / n) * 22 }; }).filter((q) => ok(q.x, q.y));

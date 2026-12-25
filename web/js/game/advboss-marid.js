@@ -91,11 +91,10 @@ export const STORM_ROLES = {
     else if (d > STORM.keep + 14) api.follow({ x: me.x, y: me.y }, 1); else if (d < STORM.keep - 22) api.backOff(0.6);
     if (d > STORM_ROW.reach || !api.canAttack() || pending(a, f)) return;
     const up = s.rods.filter((r) => r.state === "up");
-    if (!s.wild) { // his first bolt goes astray, into the nearest rod that isn't over you
-      s.wild = true;
+    if (!s.wild) { // his first bolt goes astray, into the nearest rod that isn't over you (nor right by him, where none could catch it; none like that, his next)
       const off = (r) => { const n = away(r, f) || 1, u = (r.x - f.x) / n, v = (r.y - f.y) / n, k = (me.x - f.x) * u + (me.y - f.y) * v; return k < 0 || k > n + 20 ? 99 : Math.abs((me.x - f.x) * v - (me.y - f.y) * u); };
-      const side = up.filter((r) => off(r) > 30).sort((p, q) => (api.clearAt(q.x, q.y) ? 1 : 0) - (api.clearAt(p.x, p.y) ? 1 : 0) || away(p, me) - away(q, me))[0]; // (one you can see, but not where you stand)
-      if (side) { api.attack("marid_bolt"); aim(ctx, s, side); s.last = "marid_bolt"; return; }
+      const side = up.filter((r) => off(r) > 20 && away(r, f) > 32).sort((p, q) => (api.clearAt(q.x, q.y) ? 1 : 0) - (api.clearAt(p.x, p.y) ? 1 : 0) || away(p, me) - away(q, me))[0]; // (one you can see, but not where you stand)
+      if (side) { s.wild = true; api.attack("marid_bolt"); aim(ctx, s, side); s.last = "marid_bolt"; return; }
     }
     const id = s.act2 && !up.length ? "marid_throw" : s.last === "marid_bolt" ? (s.act2 && s.rods.length < STORM.stand && !s.threw ? "marid_throw" : "marid_call") : "marid_bolt";
     s.threw = id === "marid_throw"; s.last = id;
