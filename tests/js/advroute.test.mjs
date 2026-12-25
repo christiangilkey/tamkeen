@@ -165,8 +165,8 @@ function onHill(seed, items = {}) {
   const who = { type: me(a).type, species: me(a).species };
   const stands = (p) => [[-6, -4], [5.9, -4], [-6, 3.9], [5.9, 3.9]].every(([dx, dy]) => a.ground.canStand(a.map, p.x + dx, p.y + dy, who));
   for (const h of g.hills.filter((x) => x.lv === 1)) for (let tx = h.x0 + 2; tx < h.x0 + h.w - 2; tx++) {
-    const ty = h.y0 + h.h - 1, i = ty * g.cols + tx, top = at(tx, ty - 1), below = at(tx, ty + 2);
-    if (g.kind[i] === 2 && g.kind[i - 1] === 2 && g.kind[i + 1] === 2 && g.kind[i - g.cols] === 1 && stands(top) && stands(below) && stands(at(tx, ty + 1)) && HG.levelAt(g, below.x, below.y) === 0) return { a, top, below };
+    const ty = h.y0 + h.h - 1, tall = h.face || 1, i = ty * g.cols + tx, top = at(tx, ty - tall), below = at(tx, ty + 2);
+    if (g.kind[i] === 2 && g.kind[i - 1] === 2 && g.kind[i + 1] === 2 && g.kind[i - tall * g.cols] === 1 && stands(top) && stands(below) && stands(at(tx, ty + 1)) && HG.levelAt(g, below.x, below.y) === 0) return { a, top, below };
   }
   return null;
 }

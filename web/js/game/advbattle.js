@@ -1852,9 +1852,10 @@ const HOP_FOE = { save: 1.2, rest: 4 }, HOP_SOON = { save: 1.5, s: 1.5 };
  * items that make a jump longer, climb or land farther. `slack` px are kept in hand for a take-off a little off. One
  * jump at a time: the Skipping stone's further ones, the cloak's drift and the bottle's float stay the player's own. */
 function landing(a, m, from, dir, slack = 0) {
-  const j = jumpFrom(a, from, dir, lvOf(a, from));
+  const lv = lvOf(a, from), j = jumpFrom(a, from, dir, lv);
   if (j.len < 16 || (a.floors && FL.dropAt(a.floors.links, j.to, battlemap.TILE, Math.max(0, FL.floorAt(a.map, j.to.y))))) return null;
-  return JP.footing(j.to, (x, y) => feetFit(a, m, x, y), Math.max(JP.FOOT_R, a.high ? IT.ropeReach(a.run.items) : 0) - slack);
+  const to = JP.footing(j.to, (x, y) => feetFit(a, m, x, y), Math.max(JP.FOOT_R, a.high ? IT.ropeReach(a.run.items) : 0) - slack);
+  return to && a.high && lvOf(a, to) > lv + IT.climbLevels(a.run.items) ? null : to; // (nor up a level by the last step to its footing)
 }
 /** Whether (x, y) is no place to land now: on fire, in what a foe or the area warns of, in a sand pit's pull, in a shut gate. */
 function landingBad(a, x, y) {
