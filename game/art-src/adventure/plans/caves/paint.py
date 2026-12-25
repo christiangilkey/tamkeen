@@ -16,7 +16,7 @@ KEY = {  # one letter a colour, Resurrect 64
 def hx(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 # see-through ones: the ground shadow, the fog's four, the pale light's three
 SHADOW = hx('#2e222f', 110)
-SEE = {'9': hx('#f9c22b', 90), '~': SHADOW, '1': hx('#6b3e75', 150), '2': hx('#905ea9', 180), '3': hx('#a884f3', 215), '4': hx('#eaaded', 235),
+SEE = {'0': hx('#ab947a', 70), '!': hx('#2e222f', 225), '@': hx('#e6904e', 62), '9': hx('#f9c22b', 90), '~': SHADOW, '1': hx('#6b3e75', 150), '2': hx('#905ea9', 180), '3': hx('#a884f3', 215), '4': hx('#eaaded', 235),
        '5': hx('#8fd3ff', 30), '6': hx('#8fd3ff', 58), '7': hx('#8fd3ff', 92), '8': hx('#8fd3ff', 132)}
 def ink(ch): return SEE.get(ch) or hx(KEY[ch])
 
