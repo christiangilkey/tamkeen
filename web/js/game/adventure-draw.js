@@ -18,6 +18,7 @@ import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
+import * as HG from "./advheight.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
@@ -75,78 +76,129 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
-  // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
-  // STAND-INS, drawn by code until the art chat draws the cliff tiles (the notes' art brief has the list): plain stone
-  // in the palette's greys over the map's own tiles. A hill's top keeps its ground with a light wash (higher reads
-  // lighter); its rim is a band of stone; a cliff that faces the player (lower ground to its south) shows its face,
-  // with a shadow on the ground under it; a ramp is the ground with steps scored across it. Each hill is drawn once
-  // into its own small picture and that is laid down each frame.
+  // ---------- the hills' pictures (prototype adv_high_ground) ----------
+  // A hill is drawn from its set's cliff pictures (advheight.js CLIFF_SET, CLIFF_READY: adventure/cliffs/<set>_<name>.png;
+  // which piece goes on which tile is advheight.js hillPiece, the artists' own table). A set that is not in the game
+  // yet, a piece its set does not have, and any piece while its picture is still on its way, gets the STAND-IN drawn
+  // by code: plain stone over the map's own tiles, a face two or three tiles tall with a bright lip at its top and a
+  // dark foot, a shadow on the ground under it, steps scored across a ramp between two rails. Each hill is drawn once
+  // into its own small picture (again when its last pictures have come) and that is laid down each frame.
   const GREY = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
   // (Cíbola, advcanyon.js: its temple's terraces are pale dressed sandstone, its ledges and rim the canyon's own red rock)
   const SANDSTONE = { shine: "#ffffff", lip: "#fdcbb0", top: "#ab947a", mid: "#966c6c", face: "#625565", dark: "#3e3546" };
   const REDROCK = { shine: "#e6904e", lip: "#cd683d", top: "#9e4539", mid: "#7a3045", face: "#6e2727", dark: "#45293f" };
   let STONE = GREY;
-  const hillPics = new Map(); // hill id -> canvas
+  const hillPics = new Map(); // hill id -> canvas (`waits`: the pictures it still stands in for)
   let canyon = null; // (Cíbola's own stand-in pictures: made at its first use)
   const cn = () => canyon || (canyon = canyonDrawer({ ctx, want }));
-  let hillsOf = null; // (the area's hills those pictures are of)
+  let hillsOf = null, hillParts = null; // (the area's hills those pictures are of, and which piece each of their tiles is)
+  /** The stand-in for one tile: `p` its piece (advheight.js hillPieces). */
+  function standIn(c, x, y, T, p, tx, ty, lv) {
+    const speck = (tx * 7 + ty * 13) % 5, name = p.name || "";
+    if (name === "top") { c.fillStyle = "rgba(255, 255, 255, 0.13)"; c.fillRect(x, y, T, T); return; } // (a level on a level is washed twice: a step lighter)
+    if (/^ramp|^stair/.test(name)) { // a ramp: steps across the way up, a rail down each side
+      c.fillStyle = rgba(STONE.lip, 0.55); c.fillRect(x, y, T, T);
+      const upDown = !/_[we]$/.test(name);
+      for (let s = 1; s < T; s += 4) {
+        c.fillStyle = rgba(STONE.dark, 0.6); if (upDown) c.fillRect(x, y + s, T, 1); else c.fillRect(x + s, y, 1, T);
+        c.fillStyle = rgba(STONE.shine, 0.7); if (upDown) c.fillRect(x, y + s + 1, T, 1); else c.fillRect(x + s + 1, y, 1, T);
+      }
+      const first = p.wide ? p.wide.part === 0 : p.part === 0, last = p.wide ? p.wide.part === 3 : p.part === 1;
+      c.fillStyle = STONE.dark;
+      if (upDown) { if (first) c.fillRect(x, y, 2, T); if (last) c.fillRect(x + T - 2, y, 2, T); } else { if (first) c.fillRect(x, y, T, 2); if (last) c.fillRect(x, y + T - 2, T, 2); }
+      return;
+    }
+    if (p.row) { // a face: a bright lip where it meets the top, rock streaked down to a dark foot
+      const lip = p.row === 1 || p.row === 4, foot = p.row === 3 || p.row === 4, y0 = lip ? 5 : 0;
+      if (lip) {
+        c.fillStyle = STONE.lip; c.fillRect(x, y, T, 3);
+        c.fillStyle = STONE.shine; c.fillRect(x, y + 1, T, 2);
+        c.fillStyle = STONE.mid; c.fillRect(x, y + 3, T, 2);
+      }
+      c.fillStyle = STONE.face; c.fillRect(x, y + y0, T, T - y0);
+      c.fillStyle = STONE.dark;
+      for (let s = (tx * 5) % 4; s < T; s += 4) c.fillRect(x + s, y + y0 + ((s + tx) % 3), 1, T - y0 - (foot ? 2 : 0) - ((s + tx) % 3));
+      c.fillStyle = rgba(STONE.mid, 0.6);
+      c.fillRect(x + ((tx * 3) % 11), y + y0 + 2 + speck, 3, 1);
+      if (foot) { c.fillStyle = STONE.dark; c.fillRect(x, y + T - 1, T, 1); }
+      if (/_w$/.test(name)) { c.fillStyle = STONE.dark; c.fillRect(x, y, 1, T); c.fillStyle = STONE.mid; c.fillRect(x + 1, y + y0, 1, T - y0); }
+      if (/_e$/.test(name)) { c.fillStyle = STONE.dark; c.fillRect(x + T - 1, y, 1, T); }
+      return;
+    }
+    // a pale rock shelf, speckled (nothing of the map's own shows through), a darker band along the sides that look out
+    c.fillStyle = STONE.lip; c.fillRect(x, y, T, T);
+    c.fillStyle = STONE.shine; c.fillRect(x + 2 + speck, y + 3 + ((speck * 3) % 7), 2, 1); c.fillRect(x + 11 - speck, y + 12 - ((speck * 2) % 5), 2, 1);
+    c.fillStyle = STONE.top; c.fillRect(x + 9 - speck, y + 6 + (speck % 3), 1, 1); c.fillRect(x + 4 + speck, y + 13 - speck, 2, 1);
+    const n = /^(rim_n|corner_n)/.test(name), w = /^(rim_w|corner_nw)$/.test(name), e = /^(rim_e|corner_ne)$/.test(name);
+    c.fillStyle = STONE.mid;
+    if (n) c.fillRect(x, y, T, 3);
+    if (e) c.fillRect(x + T - 3, y, 3, T);
+    if (w) c.fillRect(x, y, 3, T);
+    c.fillStyle = STONE.dark;
+    if (n) c.fillRect(x, y, T, 1);
+    if (e) c.fillRect(x + T - 1, y, 1, T);
+    if (w) c.fillRect(x, y, 1, T);
+    const notch = { inner_nw: [0, 0], inner_ne: [T - 3, 0], inner_sw: [0, T - 3], inner_se: [T - 3, T - 3] }[name];
+    if (notch) { c.fillStyle = STONE.mid; c.fillRect(x + notch[0], y + notch[1], 3, 3); }
+  }
+  /** A temple wall's variant: the plain one nearly everywhere, each carved one once or twice along a wall. */
+  const rareLook = (tx) => ({ 5: 1, 11: 2, 17: 3 }[(tx * 7) % 23] || 0);
   function hillPic(h, g) {
     STONE = /^temple/.test(h.name || "") ? SANDSTONE : h.name ? REDROCK : GREY;
     const T = g.T, pic = document.createElement("canvas");
-    pic.width = h.w * T; pic.height = (h.h + 1) * T; // (a row more: the shadow under its south face)
+    pic.width = (h.w + 1) * T; pic.height = (h.h + 1) * T; // (a row and a column more: the shadows under its south face and beside its east side)
     const c = pic.getContext("2d");
-    const lower = (tx, ty, lv) => g.level[ty * g.cols + tx] < lv;
+    const set = HG.cliffSetOf(g, h), has = (set && HG.CLIFF_READY[set]) || null;
+    const waits = new Set(); // (pictures asked for that have not come yet)
+    const img = (name) => { if (!has || !has.includes(name)) return null; const f = HG.cliffFile(set, name), im = want(f); if (!im) waits.add(f); return im || null; };
+    const mine = (i) => (g.owner ? g.owner[i] === h.id : g.level[i] === h.lv);
+    const cells = [], under = [];
     for (let ty = h.y0; ty < h.y0 + h.h; ty++) for (let tx = h.x0; tx < h.x0 + h.w; tx++) {
-      const i = ty * g.cols + tx, k = g.kind[i], lv = g.level[i];
-      if (!k || lv !== h.lv) continue;
-      const x = (tx - h.x0) * T, y = (ty - h.y0) * T, bits = g.side[i], speck = (tx * 7 + ty * 13) % 5;
-      if (k === 1) { c.fillStyle = `rgba(255, 255, 255, ${lv > 1 ? 0.22 : 0.13})`; c.fillRect(x, y, T, T); continue; }
-      if (k === 4) { // a ramp: steps across the way up
-        c.fillStyle = `rgba(255, 255, 255, ${lv > 1 ? 0.14 : 0.07})`; c.fillRect(x, y, T, T);
-        const upDown = !!(bits & 5) || !(bits & 10); // (it climbs north-south unless lower ground lies east or west of it)
-        for (let s = 1; s < T; s += 5) {
-          c.fillStyle = rgba(STONE.dark, 0.55); if (upDown) c.fillRect(x, y + s, T, 1); else c.fillRect(x + s, y, 1, T);
-          c.fillStyle = rgba(STONE.shine, 0.5); if (upDown) c.fillRect(x, y + s + 1, T, 1); else c.fillRect(x + s + 1, y, 1, T);
-        }
-        continue;
-      }
-      // rock over the tile (nothing of the map's own shows through): a pale rock shelf, speckled
-      c.fillStyle = STONE.lip; c.fillRect(x, y, T, T);
-      c.fillStyle = STONE.shine; c.fillRect(x + 2 + speck, y + 3 + ((speck * 3) % 7), 2, 1); c.fillRect(x + 11 - speck, y + 12 - ((speck * 2) % 5), 2, 1);
-      c.fillStyle = STONE.top; c.fillRect(x + 9 - speck, y + 6 + (speck % 3), 1, 1); c.fillRect(x + 4 + speck, y + 13 - speck, 2, 1);
-      if (k === 2) { // the face: the shelf's bright lip, then the rock down to the ground
-        c.fillStyle = STONE.shine; c.fillRect(x, y + 3, T, 2);
-        c.fillStyle = STONE.mid; c.fillRect(x, y + 5, T, 2);
-        c.fillStyle = STONE.face; c.fillRect(x, y + 7, T, T - 7);
-        c.fillStyle = STONE.dark;
-        for (let s = (tx * 5 + ty * 3) % 4; s < T; s += 4) c.fillRect(x + s, y + 8 + ((s + tx) % 3), 1, T - 10 - ((s + tx) % 3));
-        c.fillRect(x, y + T - 1, T, 1);
-        const sh = c.createLinearGradient(0, y + T, 0, y + T + 10); // its shadow on the ground under it
-        sh.addColorStop(0, "rgba(27, 20, 32, 0.5)"); sh.addColorStop(1, "rgba(27, 20, 32, 0)");
-        c.fillStyle = sh; c.fillRect(x, y + T, T, 10);
-      }
-      // the other sides that look out on lower ground: a darker band at the outer edge, a dark line outside it
-      const down = k === 2 ? 7 : T; // (beside a face the band stops where the face begins)
-      c.fillStyle = STONE.mid;
-      if (bits & 1) c.fillRect(x, y, T, 3);
-      if (bits & 2) c.fillRect(x + T - 3, y, 3, down);
-      if (bits & 8) c.fillRect(x, y, 3, down);
-      c.fillStyle = STONE.dark;
-      if (bits & 1) c.fillRect(x, y, T, 1);
-      if (bits & 2) c.fillRect(x + T - 1, y, 1, T);
-      if (bits & 8) c.fillRect(x, y, 1, T);
-      // a corner tile (lower ground only cornerwise): a dark notch at that corner
-      if (!bits) [[-1, -1, 0, 0], [1, -1, T - 3, 0], [-1, 1, 0, T - 3], [1, 1, T - 3, T - 3]].forEach(([dx, dy, ox, oy]) => { if (lower(tx + dx, ty + dy, lv)) { c.fillStyle = STONE.mid; c.fillRect(x + ox, y + oy, 3, 3); } });
+      const i = ty * g.cols + tx;
+      if (g.kind[i] && mine(i)) cells.push([tx, ty, hillParts.piece(tx, ty)]);
+      else if (g.level[i] > h.lv) under.push([tx, ty]); // (what stands on it: its own top runs on underneath, so an upper level comes out a step lighter)
     }
+    // the shadows on the lower ground first: under a face's foot, and east of a side (never on a ramp or another face)
+    const shS = img("shadow_s"), shE = img("shadow_e");
+    const plain = (tx, ty) => { const k = g.kind[ty * g.cols + tx]; return k !== 2 && k !== 3 && k !== 4; };
+    for (const [tx, ty, p] of cells) {
+      const x = (tx - h.x0) * T, y = (ty - h.y0) * T;
+      if (p.shadowS && plain(tx, ty + 1)) {
+        if (shS) c.drawImage(shS, x, y + T);
+        else { const sh = c.createLinearGradient(0, y + T, 0, y + T + 10); sh.addColorStop(0, "rgba(27, 20, 32, 0.5)"); sh.addColorStop(1, "rgba(27, 20, 32, 0)"); c.fillStyle = sh; c.fillRect(x, y + T, T, 10); }
+      }
+      if (p.shadowE && plain(tx + 1, ty)) {
+        if (shE) c.drawImage(shE, x + T, y);
+        else { c.fillStyle = "rgba(27, 20, 32, 0.28)"; c.fillRect(x + T, y, 4, T); }
+      }
+    }
+    for (const [tx, ty] of under) cells.push([tx, ty, { ...HG.hillPiece(() => false, 1, tx, ty), under: true }]);
+    for (const [tx, ty, p] of cells) {
+      const x = (tx - h.x0) * T, y = (ty - h.y0) * T, lv = g.level[ty * g.cols + tx];
+      const wide = p.wide ? img(p.wide.name) : null; // (a stair four tiles wide, where the set has one)
+      if (wide) { c.drawImage(wide, p.wide.part * T, 0, T, T, x, y, T, T); continue; }
+      let im = p.name ? img(p.name) : null;
+      if (!im && p.name === "top") im = img("top_tint"); // (a set with one top tile only)
+      const src = im && HG.pieceSource(p.name === "top" && im.width < 64 ? { ...p, v: 0 } : p);
+      if (!im || !src) { standIn(c, x, y, T, p, tx, ty, lv); continue; }
+      const n = Math.max(1, Math.floor(im.width / T)); // (how many variants its sheet holds: 4, the rampart's faces 8)
+      const sx = p.row && !/_end_/.test(p.name) && /^face/.test(p.name) ? ((set === "temple" ? rareLook(tx) : p.v) % n) * T : src[0];
+      c.drawImage(im, sx, src[1], T, T, x, y, T, T);
+    }
+    if (set === "temple" && h.name === "temple") { // (the carved spiral in the paving: once, on the lower terrace, east of the stair)
+      const sp = img("top_spiral"), at = cells.filter(([tx, ty, p]) => p.name === "top" && tx > h.x0 + h.w * 0.72 && ty >= h.y0 + h.h - (h.face || 1) - 3).pop();
+      if (sp && at) c.drawImage(sp, (at[0] - h.x0) * T, (at[1] - h.y0) * T);
+    }
+    pic.waits = waits.size ? [...waits] : null;
     return pic;
   }
   function hills(adv) {
     const g = adv.high && adv.high.grid;
     if (!g || typeof document === "undefined") return;
-    if (hillsOf !== g) { hillPics.clear(); hillsOf = g; } // (another area's hills: their pictures go)
+    if (hillsOf !== g) { hillPics.clear(); hillsOf = g; hillParts = HG.hillPieces(g); } // (another area's hills: their pictures go)
     for (const h of g.hills) {
       let pic = hillPics.get(h.id);
-      if (!pic) { pic = hillPic(h, g); hillPics.set(h.id, pic); }
+      if (!pic || (pic.waits && pic.waits.every((f) => want(f)))) { pic = hillPic(h, g); hillPics.set(h.id, pic); } // (drawn with stand-ins while its pictures are on their way: once more when they have come)
       ctx.drawImage(pic, h.x0 * g.T, h.y0 * g.T);
     }
   }
