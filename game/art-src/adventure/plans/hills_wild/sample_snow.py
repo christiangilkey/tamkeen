@@ -5,7 +5,9 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import preview as V
 SP = {}
-def sheet(n): return SP.setdefault(n, Image.open(V.TERR + n + '.png').convert('RGBA'))
+def sheet(n):
+    if n not in SP: SP[n] = Image.open(V.TERR + n + '.png').convert('RGBA')
+    return SP[n]
 def over(c, name, m, ch):
     """The original dual-grid tiles of `name` over c, wherever map m says ch."""
     H, W = len(m), len(m[0]); at = lambda x, y: m[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)] in ch

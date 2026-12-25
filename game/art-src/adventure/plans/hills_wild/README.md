@@ -1,4 +1,4 @@
-# Hill and cliff sets: snow (then volcanic, marsh, rampart)
+# Hill and cliff sets: snow, volcanic, rampart, marsh
 
 Art for tall hills (verticality brief, section 10) and one-tile terraces (section 7). Each set is a file of letters typed by hand, one letter a
 pixel (`snow.py`). `paint.py` only turns letters into colours; `build.py` saves each piece as an `.aseprite` source and
@@ -38,7 +38,7 @@ Three rows of tiles: `face_top`, `face_mid`, `face_foot`. Two tiles tall is top 
 Map letters below: `T` the top, `F` the face (it hangs **below** the top's last row), `S` the stairs, `.` lower ground.
 
 - **Row:** no `F`/`S` above it is `top`; none below it is `foot`; otherwise `mid`.
-- **Column:** variant `x % 4` in every row (not a mix: the clefts run on from tile to tile and row to row).
+- **Column:** variant `x % 4` in every row, **`x % 8` for `rampart`**: take the sheet's width / 16 (not a mix: the clefts run on from tile to tile and row to row).
 - **Ends:** a face's side is open when the neighbour is `.`, or a face that starts higher up (it stands further back).
   Open on the west: `face_<row>_end_w`; on the east: `face_<row>_end_e`. A run of face needs two tiles or more.
   Next to `T`, or to a face that starts lower (in front), use the plain face.
@@ -53,8 +53,21 @@ The top's cells (`T`), first match wins:
 | north `.` | `rim_n`, half `x % 2` |
 | west not `T` / east not `T` | `rim_w` / `rim_e`, half `y % 2` |
 | only north-west `.` / only north-east `.` | `inner_nw` / `inner_ne` |
-| else | `top_tint` |
+| else | `top`, one of its four tiles: `'0130213102310120'[(x * 5 + y * 7) % 16]` |
 
 `corner_sw`, `corner_se`, `face`, `face_end_*` and `ramp_n/w/e/s` are for one-tile terraces only.
 A second level is laid the same way over the first; its wash adds to the first one's, so it comes out a step lighter.
 Shadows as above; no `shadow_e` on another face. `preview.py` (`tall_piece`, `lay_tall`) is this table as code.
+
+# The sets
+
+| Set | Plan | Top | Face sheets | Tall |
+|---|---|---|---|---|
+| `snow` | `snow.py` | see-through wash | 64 wide, 4 variants | 3 tiles |
+| `volcanic` | `volcanic.py` | see-through wash | 64 wide, 4 variants | 2 or 3 |
+| `rampart` | `rampart.py` | **solid paving**, nothing of the map's own shows | **128 wide, 8 variants** (`face`, `face_top/_mid/_foot`) | 2 or 3 |
+| `marsh` | `marsh.py` | see-through wash | 64 wide, 4 variants | 2 at most (`face_mid` is there, but not meant to be used) |
+
+`<set>_top.png` (64 x 16) is the top as four tiles, with typed marks; use it for the inside of a hill. `top_tint` is its first
+tile, kept for code that wants just one. The ring pieces already carry the same top.
+Each plan says in its first lines what is typed. `expand.py` only copies typed rows and typed stamps into place.
