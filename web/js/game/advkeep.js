@@ -58,7 +58,7 @@ const SMALL = new Set(["card", "lit", "offer"]);
  *   again   called when the area had to start again (say so); gone: called once when the run turns out to have gone on (or ended) on another device or in another tab
  */
 export function keeper({ run, team = [], game, saveGame, version = () => "", gone = () => {}, again = () => {} }) {
-  let a = null, base = null, start = null, how = [], sealed = null, dice = null, back = null, mine = 0, last = 0, live = false, soon = null, asking = null;
+  let a = null, base = null, start = null, how = [], sealed = null, dice = null, back = null, mine = 0, wrote = 0, last = 0, live = false, soon = null, asking = null;
   const owned = A.cleanRun(run) || { ...run }; // (everything the player owns now: what an area that can't come back starts again with)
   delete owned.mid;
   const become = (r) => { for (const k of Object.keys(run)) delete run[k]; Object.assign(run, r); };
@@ -97,7 +97,8 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
   }
   function begin() {
     live = true;
-    mine = Math.max(Number(run.at) || 0, Number((game().advRun || {}).at) || 0); // (the first save here is later than both copies)
+    wrote = Number((game().advRun || {}).at) || 0;
+    mine = Math.max(Number(run.at) || 0, wrote); // (the first save here is later than both copies)
     if (typeof window !== "undefined") { window.addEventListener("visibilitychange", away, true); window.addEventListener("pagehide", away, true); }
     K.save();
   }
@@ -115,8 +116,9 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
     settle(anew) { asking = null; if (anew) { begin(); again(); } },
     /** The run as it stands now, for the save; null when there is nothing to keep (the area is over, or not begun). */
     now() { return live && a && !a.over ? RS.midRun(a, base, { start, how, sealed, team, app: version() }) : null; },
-    /** Whether the game save holds something later than what this screen wrote: the run went on, or ended, elsewhere. */
-    stale() { const s = game().advRun; return !!(live && s && Number(s.at) > mine + 0.0005); },
+    /** Whether the game save holds another run than the one this screen last put there: it went on, or ended, elsewhere.
+     * (Not "a later one": this device's own copies are later still, and would hide it.) */
+    stale() { const s = game().advRun; return !!(live && s && Math.abs((Number(s.at) || 0) - wrote) > 0.0005); },
     /** It did: this screen writes nothing more and closes. */
     leaveIt() { K.drop(); gone(); },
     /** `here`: only this device's own copy. */
@@ -129,7 +131,7 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
       r.at = Math.max(r.at, mine + 0.001);
       mine = r.at;
       const kept = writeHere(r);
-      if (!here || !kept) { game().advRun = r; saveGame(); }
+      if (!here || !kept) { wrote = r.at; game().advRun = r; saveGame(); }
       return true;
     },
     heard(events) {

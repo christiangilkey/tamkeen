@@ -245,6 +245,7 @@ test("two devices: the later one wins, and a screen left open on the other write
   const joined = (json(phone.game), json(pc.game));
   assert.equal(joined.advRun.at, pc.game.advRun.at);
   assert.equal(joined.advRun.mid.s, pc.game.advRun.mid.s, "the area travels whole");
+  phone.keep.save({ here: true }); // (the phone, still open, kept its own copy since: that one is later, and must not hide it)
   phone.game.advRun = joined.advRun;
   const saves = phone.saves;
   assert.equal(phone.keep.save(), false);

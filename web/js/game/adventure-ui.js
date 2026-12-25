@@ -871,10 +871,10 @@ function makeHud(a, pictures = () => null) {
 
   function paint(v) {
     if (stopped || !v.adv) return;
-    if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     progress(v);
     place();
     placeLeave();
+    if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
