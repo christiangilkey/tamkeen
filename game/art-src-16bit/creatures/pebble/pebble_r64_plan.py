@@ -156,6 +156,15 @@ strs([# a forked twig with one leaf, and a bud about to open
       (5, 24, 'd.d'), (6, 24, 'd.dA'), (7, 25, 'daa'), (8, 25, 'd'),
       (5, 36, 'W'), (6, 35, 'AWA'), (7, 36, 'm'), (8, 36, 'm')])
 
+# ---- tidy pass (the hub, 2026-12-25: no scattered single pixels, every pixel belongs to a shape you can name). Typed by hand: (x, y, tone) ----
+TIDY = [(48, 25, 'm'),                                    # a speck of rock inside the moss rim over his head
+        (54, 26, 'h'),                                    # the second highlight on top of his head is a 2 px dash now, like the first
+        (60, 33, '1'),                                    # a loose pale pixel at the tip of his snout
+        (21, 29, 'm'), (22, 30, 'm'), (22, 31, 'M')]      # the longest moss strand darkens toward its tip, as the others do
+for x, y, c in TIDY:
+    assert L[y][x] != '.', (x, y)
+    L[y][x] = c
+
 filled = lambda x, y: 0 <= x < W and 0 <= y < H and L[y][x] != '.'
 for x, y in [(x, y) for y in range(H) for x in range(W) if L[y][x] == '.' and any(filled(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
     L[y][x] = 'O'

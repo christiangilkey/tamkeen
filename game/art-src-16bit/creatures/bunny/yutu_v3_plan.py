@@ -121,6 +121,14 @@ rows([# the head: lit on top, the eye of jade light under a dark brow, the pale 
       '56 53 P P P P Q Q Q V u', '57 54 P P Q Q Q V u', '58 54 P Q Q Q V V u', '59 55 Q Q V V u', '60 54 P Q Q Q V V u', '61 53 Q Q Q V V V u u u',
       '42 59 g g G', '43 60 g G', '44 60 g G', '45 59 g G', '46 59 g G', '47 59 g G', '48 58 g G', '49 58 g G', '50 58 g G', '51 57 g G', '52 57 g G'])
 
+# ---- tidy pass (the hub, 2026-12-25: no scattered single pixels, every pixel belongs to a shape you can name). Typed by hand: (x, y, tone) ----
+TIDY = [(37, 6, 'a'), (38, 7, 'a'), (39, 7, 'D'), (39, 8, 'a'), (39, 9, 'a'), (40, 9, 'D'), (41, 10, 'D'),   # the near ear: its fold was a dotted line; now one dark groove with a lit edge beside it
+        (41, 31, '2'),                                                                                  # the shade under the collar joins into one line
+        (35, 59, '2')]                                                                                  # a loose light pixel at the end of the foot
+for x, y, c in TIDY:
+    assert L[y][x] != '.', (x, y)
+    L[y][x] = c
+
 filled = lambda x, y: 0 <= x < W and 0 <= y < H and L[y][x] != '.'
 for x, y in [(x, y) for y in range(H) for x in range(W) if L[y][x] == '.' and any(filled(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
     L[y][x] = 'O'

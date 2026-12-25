@@ -114,6 +114,22 @@ strs([# the near front leg: a forearm, a knee in front, a thin cannon, a fetlock
       (51, 16, 'g12'), (52, 16, 'g1'), (53, 16, 'g1'), (54, 17, 'g1'), (55, 17, 'g1'), (56, 17, 'g1'), (57, 17, 'g1'), (58, 17, 'g1d'),
       (59, 18, 'h1'), (60, 18, '2kkk'), (61, 17, 'kkkkk')])
 
+# ---- tidy pass (the hub, 2026-12-25: no scattered single pixels, every pixel belongs to a shape you can name). Typed by hand: (x, y, tone) ----
+TIDY = [(54, 14, 'g'), (56, 16, 'c'), (43, 19, 'o'), (49, 20, 'c'),                                    # face: four loose shade pixels on the bridge of the nose, beside the nose, under the cheek, on the chin
+        (44, 31, 'w'), (45, 32, 'w'), (45, 33, 'w'), (45, 34, 'w'), (44, 35, 'c'), (45, 35, 'w'),      # chest: the white blaze runs unbroken from the throat into the chest patch
+        (25, 33, 'g'), (38, 33, 'g'), (21, 34, 'g'), (34, 35, 'g'), (18, 37, 'g'),                     # spots: every spot on the back is a pair now; five odd single ones go,
+        (40, 36, 'w'), (21, 37, 'w'),                                                                  # two single ones become pairs
+        (21, 38, 'g'), (30, 38, '1'), (38, 38, 'g'), (24, 39, '1'), (33, 39, '1'),                     # belly: five single pale spots go; the three pairs stay
+        (34, 4, 'C'), (35, 5, 'B'), (37, 7, 'B'), (39, 4, 'A'), (41, 6, 'A'),                          # the near ear leaf: its midrib is one line; the loose dashes beside it go
+        (54, 2, 'A'), (37, 28, 'B'),                                                                   # the far ear leaf's lit edge joins up; the small neck leaf has one shade
+        (8, 36, 'Y'), (6, 37, 'Y'), (15, 36, 'C'),                                                     # the lowest tail leaf: its lit edge is one line, its root one shade
+        (22, 48, '1'), (18, 50, '2'), (41, 51, '2'), (19, 58, '1'), (40, 58, '1'), (18, 60, 'k'), (38, 60, 'k'),   # legs: loose shade pixels at the knees, pasterns and hooves
+        (15, 50, 'h'), (38, 49, 'h'),                                                                  # the lit knee of each near leg is 2 px
+        (25, 57, 'h'), (47, 57, 'h'), (19, 59, 'h'), (39, 59, 'h')]                                    # the pale fetlock above every hoof is 2 px
+for x, y, c in TIDY:
+    assert L[y][x] != '.', (x, y)
+    L[y][x] = c
+
 filled = lambda x, y: 0 <= x < W and 0 <= y < H and L[y][x] != '.'
 for x, y in [(x, y) for y in range(H) for x in range(W) if L[y][x] == '.' and any(filled(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
     L[y][x] = 'O'
