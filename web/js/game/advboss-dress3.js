@@ -6,6 +6,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", STEEL = "#c7dcd0", GREY = "#9babb2", IRON = "#7f708a", CLOTH = "#fdcbb0", PLUM = "#6b3e75", VIOLET = "#a884f3"; // (Resurrect 64)
+const SKIN = "#9d4edd"; // (the Mumbler's own picture's)
 
 /** `cut(file, i)`: one frame of a strip; `want(file)`: a picture, or null till it is in; `puff`: a soft round; `half`: a
  * picture with a line round it; `ink`: a word written to fit (advboss-dress.js, advboss-dress2.js). */
@@ -18,8 +19,26 @@ export function dressLast({ ctx, want, puff, half, jag }) {
     }
   }
   /** An ear, flat on the floor: what is being listened to. */
-  function earMark(x, y) {
-    for (const [c, w] of [[INK, 6], [PALE, 2]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(R(x), R(y) - 2, 8, Math.PI * 0.8, TURN + 0.6); ctx.quadraticCurveTo(R(x) + 4, R(y) + 6, R(x) + 1, R(y) + 9); ctx.quadraticCurveTo(R(x) - 4, R(y) + 11, R(x) - 5, R(y) + 6); ctx.stroke(); ctx.beginPath(); ctx.arc(R(x), R(y) - 1, 3, Math.PI, TURN + 1); ctx.stroke(); }
+  function earMark(x, y, k = 1, col = PALE) {
+    ctx.save(); ctx.translate(R(x), R(y)); ctx.scale(k, k);
+    for (const [c, w] of [[INK, 6], [col, 2.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, -2, 8, Math.PI * 0.8, TURN + 0.6); ctx.quadraticCurveTo(4, 6, 1, 9); ctx.quadraticCurveTo(-4, 11, -5, 6); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -1, 3, Math.PI, TURN + 1); ctx.stroke(); }
+    ctx.restore();
+  }
+  /** STAND-IN: its eyes grown over (its picture was drawn with two eyes open, and with three mouths that looked like more
+   * of them). In the picture's own pixels: skin over all five, two shut lids, and one mouth, open. */
+  function blind(fr, x, y, flip) {
+    const hurt = fr.img === want("boss/mumbler_hurt.png"), dx = hurt ? 4 : 0, dy = fr.sx ? 2 : 0;
+    ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1); ctx.translate(-R(fr.size / 2) + dx, -fr.size + 6 + dy);
+    const spot = (cx, cy, rx, ry, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TURN); ctx.fill(); };
+    spot(30.5, 42, 6, 7, SKIN); spot(46, 40, 6, 7, SKIN); if (hurt) { ctx.fillStyle = SKIN; ctx.fillRect(24, 34, 24, 15); }
+    spot(62, 44, 8, 5, SKIN); spot(58, 66, 9, 5, SKIN);
+    for (const [ex, ey] of [[30, 41], [47, 39]]) { // a shut lid: a fold over it, the line where it closed, three stitches of skin across
+      ctx.strokeStyle = VIOLET; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, ey - 3, 7, 0.25, Math.PI - 0.25); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(ex, ey - 1, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.fillStyle = INK; for (const q of [-4, 0, 4]) ctx.fillRect(ex + q - 1, ey + (q ? 4 : 6), 1, 3);
+    }
+    ctx.fillStyle = "#0d0e20"; ctx.fillRect(31, 57, 5, 4); ctx.fillStyle = CLOTH; for (const q of [30, 34, 38]) ctx.fillRect(q, 57, 2, 2); // (no glint in the mouth: that is what made it an eye)
+    ctx.restore();
   }
   /** STAND-IN: a chain hanging out of the dark, a ring at its end. */
   function chain(c, now, T) {
@@ -106,25 +125,33 @@ export function dressLast({ ctx, want, puff, half, jag }) {
       ground(f, now) {
         const s = f.show, T = s.now || 0;
         if (s.hears === "ears") for (const c of s.chains) if (c.ready) { const on = Math.hypot(c.x - f.x, c.y - f.y) <= s.near; ctx.save(); ctx.strokeStyle = on ? "#f9c22b" : STEEL; ctx.globalAlpha = on ? 1 : 0.5; ctx.lineWidth = on ? 3 : 1; ctx.setLineDash(on ? [] : [4, 6]); ctx.beginPath(); ctx.ellipse(c.x, c.y, s.near, s.near * 0.8, 0, 0, TURN); ctx.stroke(); ctx.restore(); } // (how near those ears must be)
-        if (!s.ear || f.leaving) return;
+        if (f.leaving) { // beaten: its eyes stay shut to the end
+          const img = want("boss/mumbler_hurt.png"), fr = img && { img, sx: 0, size: 96 }; if (!fr) return;
+          ctx.save(); ctx.globalAlpha = 1 - (f.leaveT || 0) * 0.6; half(fr, f.x, f.y, f.face > 0, false, now, STEEL); blind(fr, f.x, f.y, f.face > 0); ctx.restore(); return;
+        }
+        if (!s.ear) return;
         ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(R(s.ear.x), R(s.ear.y), s.off, 0, TURN); ctx.fill(); ctx.restore(); // (inside it you are heard)
         ripples(s.ear.x, s.ear.y, s.off - 4, now, { slow: T - s.ear.at < 1 ? 600 : 1300 });
-        earMark(s.ear.x, s.ear.y);
       },
       things(f) { return f.show.chains.map((c) => ({ kind: "hear_chain", x: c.x, y: c.y, c, now: f.show.now })); },
       keeps: false,
+      stays: () => true, // (drawn above, on the ground)
       picture(f, now, fr, x, y) {
         const s = f.show, wide = s.hears === "ears", grow = s.openAt ? clamp((s.now - s.openAt) / 0.7) : 0, k = wide ? 1 + 0.75 * grow : 0.8, bob = wantsCalm() ? 0 : R(Math.sin(now / 420) * 1.5);
         const to = s.ear ? clamp((s.ear.x - f.x) / 120 + 0.5) - 0.5 : 0, ache = s.ache ? Math.sin(now / 40) * 0.3 : 0;
         ear(x - 17, y - 66 + bob, -0.5 + to * 0.9 + ache, k); ear(x + 19, y - 62 + bob, 0.55 + to * 0.9 - ache, k);
-        half(fr, x, y + bob, f.face > 0, false, now, STEEL);
-        // STAND-IN: a strip of cloth over its eyes (its picture was drawn with them open)
-        const d = f.face > 0 ? -1 : 1, bx = x - d * 12, by = y - 45 + bob;
-        ctx.save(); ctx.translate(R(bx), R(by)); ctx.rotate(-0.08 * d); ctx.fillStyle = INK; ctx.fillRect(-19, -8, 40, 14); ctx.fillStyle = CLOTH; ctx.fillRect(-18, -7, 38, 12); ctx.fillStyle = "#cd683d"; ctx.fillRect(-18, 2, 38, 1); ctx.fillRect(-8, -7, 1, 12); ctx.fillRect(9, -7, 1, 12); ctx.restore();
+        half(fr, x, y + bob, f.face > 0, false, now, STEEL); blind(fr, x, y + bob, f.face > 0);
         return fr.size + (wide ? 20 : 8);
       },
       over(f, now) {
-        const s = f.show, T = s.now || 0, n = s.streak || 0;
+        const s = f.show, T = s.now || 0, n = s.streak || 0, e = s.ear;
+        // the ear on the floor, just under the feet of whoever made the sound, so that nobody stands on it. It jumps up big and gold
+        // when it has heard something new, and the sound goes across to its own ears (its steps, later on: small, no jump)
+        if (e && !f.leaving) {
+          const t = T - e.at, big = e.what !== "step" && t < 1.1, pop = big && !wantsCalm() && !s.warns ? 1 + 0.6 * clamp(1 - t / 0.35) : 1;
+          if (big && t < 0.7) for (let q = 0; q < 4; q++) { const k = wantsCalm() ? 0.2 + q * 0.2 : clamp(t / 0.7 * 1.3 - q * 0.12), hx = f.x, hy = f.y - 58, g = Math.atan2(hy - e.y, hx - e.x); if (k <= 0 || k >= 1) continue; for (const [c, w] of [[INK, 5], ["#f9c22b", 2]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(R(e.x + (hx - e.x) * k), R(e.y + (hy - e.y) * k), 7, g - 0.9, g + 0.9); ctx.stroke(); } }
+          ctx.save(); if (s.warns) ctx.globalAlpha = 0.55; earMark(e.x, e.y + 14, (e.what === "step" || s.warns ? 1 : 1.35) * pop, big ? "#f9c22b" : PALE); ctx.restore(); // (small and faint while a warning is out: nothing hides one, or the way through it)
+        }
         for (let q = 0; q < 4; q++) { const px = R(f.x) - 15 + q * 10, py = R(f.y) + 9; ctx.fillStyle = INK; ctx.fillRect(px - 4, py - 4, 8, 8); ctx.fillStyle = q < n ? "#f9c22b" : IRON; if (q < n) ctx.fillRect(px - 3, py - 3, 6, 6); else ctx.fillRect(px - 2, py - 1, 4, 2); } // (blows it never heard, one after another)
         if (s.last && T - s.last.at < 0.6) { const t = (T - s.last.at) / 0.6; if (s.last.ok) for (let q = 0; q < 8; q++) { const a = q * 0.785, d = 20 + 22 * t; ctx.save(); ctx.globalAlpha = 1 - t; ctx.fillStyle = q % 2 ? PALE : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 36 + Math.sin(a) * d) - 2, 4, 4); ctx.restore(); } }
         if (s.ache) for (let q = 0; q < 5; q++) { const t = clamp((T - s.ache.at) / 0.7); ctx.save(); ctx.globalAlpha = 1 - t; ctx.strokeStyle = q % 2 ? PALE : "#f9c22b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.ache.x, s.ache.y - 14, 12 + q * 12 + 24 * t, Math.atan2(f.y - s.ache.y, f.x - s.ache.x) - 0.7, Math.atan2(f.y - s.ache.y, f.x - s.ache.x) + 0.7); ctx.stroke(); ctx.restore(); }

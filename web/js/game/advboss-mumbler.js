@@ -18,7 +18,7 @@ import { HIT_UP, away, offAxe, once, pending, row } from "./advmini-kit.js";
 export const HEAR = {
   hp: 620, atk: 26, def: 22, every: 1.5,
   off: 40,                                        // this far from the place it listens to, you are unheard
-  heard: 0.65, known: 0.85, unheard: 1, more: 0.2, most: 4,   // what a hit counts for: heard; of a sound it knows, from somewhere else; the first unheard one, how much more each after it, how many add up
+  heard: 0.72, known: 0.85, unheard: 1, more: 0.2, most: 4,   // what a hit counts for: heard; of a sound it knows, from somewhere else; the first unheard one, how much more each after it, how many add up
   reach: 170, stop: 34,                           // how far off it can strike; how near it comes to the place it hears
   chains: 4, ring: 74, apart: 64, touch: 15, rattleS: 3, restS: 5, // the chains: how many, how far out, how far apart; how near you brush one; how long it is all it hears; how long till it can rattle again
   half: 0.55, lagS: 0.95, ears: 64, hurt: 0.075,   // the second half: how far behind your steps it hears; how near a chain hurts it, and how much (a share of its health)
@@ -135,12 +135,14 @@ export const HEAR_TICK = {
     if (!s.two && f.hp <= f.max * HEAR.half && !f.act && !pending(a, f)) { s.two = true; v.openAt = T; f.nextAt = Math.max(f.nextAt, T + 1.2); }
     for (const c of s.chains) if (c.state === "falls" && T > c.at + 0.6) c.state = "down";
     v.hears = s.two ? "ears" : "listens"; v.ear = s.ear && { ...s.ear }; v.streak = s.streak; v.off = HEAR.off; v.near = HEAR.ears; v.loud = !!(s.loud && T < s.loud.until);
-    v.free = !!(me && unheard(s, me)); v.d = d;
+    v.free = !!(me && unheard(s, me)); v.d = d; v.warns = pending(a, f);
     v.chains = s.chains.map((c) => ({ x: c.x, y: c.y, at: c.at, state: c.state, ready: c.state === "hangs" && T > c.at + HEAR.restS }));
     if (v.ache && T - v.ache.at > 0.7) v.ache = null;
     return !!(v.openAt && T - v.openAt < 0.9);
   },
 };
+/** The one line, once ever: after two blows it never heard, or after three it did (for whoever hasn't found it out). */
+const tell = ({ a, api }, s) => once(s, "told", () => { if (!a.met.has("mumbler")) api.event({ kind: "say", text: "It can't see you, only hear you. Strike, then step away!", taught: "mumbler" }); });
 export const HEAR_HURT = {
   hears(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f);
@@ -148,10 +150,10 @@ export const HEAR_HURT = {
     if (ctx.burn) return; // (a fire makes no sound)
     listen(ctx, s);
     const fresh = s.heardN !== s.countedN; s.countedN = s.heardN; // (a second bolt of one attack counts as the first did, and adds nothing)
-    if (s.free === false) { ctx.dmg *= s.far ? HEAR.known : HEAR.heard; if (fresh) s.streak = 0; v.last = { ok: false, known: !!s.known, at: api.time }; return; }
+    if (s.free === false) { ctx.dmg *= s.far ? HEAR.known : HEAR.heard; if (fresh) { s.streak = 0; s.caught = (s.caught || 0) + 1; } v.last = { ok: false, known: !!s.known, at: api.time }; if (s.caught >= 3) tell(ctx, s); return; }
     ctx.dmg *= HEAR.unheard + HEAR.more * Math.min(HEAR.most, fresh ? s.streak : Math.max(0, s.streak - 1));
     if (fresh) s.streak = Math.min(HEAR.most, s.streak + 1);
     v.last = { ok: true, at: api.time };
-    if (s.streak >= 2) once(s, "told", () => { if (!a.met.has("mumbler")) api.event({ kind: "say", text: "It only heard you. Strike, then step away!", taught: "mumbler" }); });
+    if (s.streak >= 2) tell(ctx, s);
   },
 };

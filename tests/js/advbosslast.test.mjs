@@ -49,6 +49,13 @@ test("a blow it never heard counts for more, and more again; one made where it l
   assert.ok(near(blow(a, f, "ember"), 10 * HEAR.heard)); assert.equal(f.adv.streak, 0); // (still standing where the last one was made)
   const p = spot(a, f, 50, f.adv.ear, HEAR.off + 6); put(a, p.x, p.y); assert.ok(near(blow(a, f, "ember"), 10 * HEAR.known), "a sound it has just heard it knows, wherever it comes from");
 });
+test("whoever stands still and hits is told, once, after three blows it heard; never again once met", () => {
+  for (const met of [[], ["mumbler"]]) {
+    const { a, f } = open("dungeon", 2, { met }), said = []; run(a, 1.5);
+    for (let k = 0; k < 6; k++) { put(a, f.adv.ear.x, f.adv.ear.y); blow(a, f, k % 2 ? "tackle" : "ember", 1); for (const e of AB.step(a, DT)) if (e.kind === "say") said.push([k, e.text]); }
+    assert.equal(said.length, met.length ? 0 : 1); if (said.length) { assert.ok(said[0][0] <= 3); assert.match(said[0][1], /can't see you/); }
+  }
+});
 test("it strikes at the place it heard, never at you; found by it, the run of blows is over", () => {
   const { a, f } = open("dungeon", 3); run(a, 1.5); let seen = 0, last = null;
   run(a, 40, () => {
@@ -155,5 +162,9 @@ test("each is drawn at every moment of its fight without a hitch, on a bare canv
     run(a, 24, (t) => { n++; const p = n % 60 === 1 && spot(a, f, 46); if (p) { put(a, p.x, p.y); if (f.hp > f.max * 0.15) blow(a, f, n % 120 === 1 ? "tackle" : "ember", 40); }
       const v = { adv: { foes: a.foes.map((o) => ({ ...o, boss: o.guardian ? "x" : null, hurt: o.hurt > 0 })) }, zones: a.zones }, o = v.adv.foes[0]; assert.ok(dressOf(o), area);
       D.ground(v, t * 1000); D.fx(v, t * 1000); D.things(v, (y, l, th) => { assert.ok(D.thing(th, t * 1000)); }, () => true); const fr = D.frame(o, t * 1000) || { img: {}, sx: 0, size: 96 }; if (D.picture(o, t * 1000, fr, o.x, o.y) == null) D.body(o, t * 1000, o.x, o.y); });
+    if (area === "dungeon") { // beaten, it is drawn with its eyes shut too, not in the old picture
+      let drew = 0; const E = bossDress({ ctx: new Proxy(ctx, { get: (t, k) => (k === "drawImage" ? () => { drew++; } : ctx[k]) }), strip, want: () => ({ width: 96 }) }), o = { ...f, boss: "mumbler", leaving: true, leaveT: 0.5 };
+      E.ground({ adv: { foes: [o] }, zones: [] }, 1000); assert.ok(drew >= 1); assert.ok(E.stays(o));
+    }
   }
 });
