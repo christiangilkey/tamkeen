@@ -1091,6 +1091,8 @@ export function runLiveBattle(setup, vocab) {
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
       }
+      // (and the ways up them: each stair a pale notch through the cliff's dark line, advheight.js stepMarks)
+      if (map.high && ADVDRAW && ADVDRAW.mapSteps) { g.fillStyle = "#fbff86"; for (const m of ADVDRAW.mapSteps(map.high)) g.fillRect(m.x * MINI, (m.y - r0) * MINI, m.w * MINI, m.h * MINI); }
     }
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
     miniCtx.clearRect(0, 0, mini.width, mini.height);

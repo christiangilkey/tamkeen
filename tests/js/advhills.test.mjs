@@ -472,3 +472,21 @@ test("Cíbola's ledge and rim are drawn from the canyon's low set: the stand-in 
     assert.equal(big().length, 2 * n, "and no more");
   } finally { globalThis.document = had; }
 });
+
+test("the mini-map's marks for the ways up: one a stair in every level with hills, over the stair's own tiles and a tile beyond each end; none without hills", () => {
+  assert.deepEqual(HG.stepMarks(null), []);
+  assert.deepEqual(HG.stepMarks({ cols: 10, rows: 10, hills: [] }), []);
+  for (const id of [...Object.keys(HG.HIGH_AREAS), "wells"]) for (const seed of SEEDS.slice(0, 4)) {
+    const a = areaOf(id, seed), g = a.high, marks = HG.stepMarks(g), ramps = g.hills.flatMap((h) => h.ramps);
+    assert.ok(ramps.length >= 1 && marks.length === ramps.length, `${id} ${seed}: ${marks.length} marks for ${ramps.length} stairs`);
+    const marked = new Set();
+    for (const m of marks) { assert.ok(m.w * m.h >= 6 && m.w * m.h <= 10, `${id} ${seed}: a mark of ${m.w} x ${m.h} tiles`); for (let y = m.y; y < m.y + m.h; y++) for (let x = m.x; x < m.x + m.w; x++) marked.add(y * g.cols + x); }
+    for (let i = 0; i < g.kind.length; i++) if (g.kind[i] === 4) assert.ok(marked.has(i), `${id} ${seed}: the stair's tile ${i % g.cols},${Math.floor(i / g.cols)} is marked`);
+    // each mark reaches the lower ground at one end and the hill's top at the other: it crosses the cliff's line
+    for (const m of marks) { const lv = new Set(); for (let y = m.y; y < m.y + m.h; y++) for (let x = m.x; x < m.x + m.w; x++) lv.add(g.level[y * g.cols + x]); assert.ok(lv.size >= 2, `${id} ${seed}: from one level to the next`); }
+  }
+  // the screen draws them only where the map has hills (the switch on): the mini-map's own lines are untouched otherwise
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /if \(map\.high && ADVDRAW && ADVDRAW\.mapSteps\)/);
+  assert.equal(areaOf("shore", 1).high && area(1, { id: "shore", high: false }).high, null, "hills off: the map carries none");
+});

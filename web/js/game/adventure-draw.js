@@ -1026,5 +1026,5 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
     ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
 
-  return { ground, things, drawThing, fx, over, mapDots, at, finish: FIN };
+  return { ground, things, drawThing, fx, over, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }

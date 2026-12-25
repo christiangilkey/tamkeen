@@ -555,6 +555,21 @@ export function pieceSource(p) {
   return [0, 0];
 }
 
+/**
+ * The ways up the hills, for the mini-map (livebattle-ui.js paintMini): one box a stair, in tiles {x, y, w, h}: the
+ * stair's own tiles and a tile more at each end, so it shows as a bright notch through the dark line of the cliff
+ * and is found on a phone, where a tile of the map is under a pixel wide. None without hills.
+ */
+export function stepMarks(high) {
+  const out = [];
+  for (const h of (high && high.hills) || []) for (const r of h.ramps || []) {
+    const len = r.len || 1;
+    if (r.dx) out.push({ x: r.tx - 1, y: r.ty, w: 3, h: 2 });
+    else out.push({ x: r.tx, y: r.ty - 1, w: 2, h: len + 2 });
+  }
+  return out.filter((m) => m.x >= 0 && m.y >= 0 && m.x + m.w <= high.cols && m.y + m.h <= high.rows);
+}
+
 const tile = (high, x, y) => { const tx = Math.floor(x / high.T), ty = Math.floor(y / high.T); return tx < 0 || ty < 0 || tx >= high.cols || ty >= high.rows ? -1 : ty * high.cols + tx; };
 /** The level of the ground at a point: 0 the area's own ground, 1 a hill, 2 a hill's top. */
 export const levelAt = (high, x, y) => { if (!high) return 0; const i = tile(high, x, y); return i < 0 ? 0 : high.level[i]; };
