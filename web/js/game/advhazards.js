@@ -609,7 +609,7 @@ export function hazardView(h) {
     area: h.area, t: h.t, cols: h.cols,
     cues: h.cues.map((c) => ({ ...lean(c), t: c.t, k: clamp(c.t / c.warn, 0, 1), acted: c.acted, run: c.acted ? clamp((c.t - c.warn) / Math.max(0.01, c.lasts), 0, 1) : 0 })),
     tide: P.tide ? { state: P.tide.state, low: P.tide.low, map: h.map, up: P.tide.up } : null,
-    vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet })) : null,
+    vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet, ...(v.boss ? { boss: true } : {}) })) : null,
     rods: P.lightning ? P.lightning.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, charged: r.charge > 0 })) : null,
     calm: h.t < h.calmUntil,
     banks: P.fog ? P.fog.banks.map((b) => [b, b.thin * bankLeft(h, b)]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ x: b.x, y: b.y, w: b.w * k, h: b.h * k })) : null,

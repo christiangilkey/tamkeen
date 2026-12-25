@@ -48,21 +48,35 @@ export function bossDress({ ctx, strip, want = () => null }) {
     for (let q = 0; q < g.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(g.x - r * 0.55), R(g.y - 3 + q * 9), R(r * 1.1), 1); } // (a ruled line for each word it still takes)
   }
   const puff = (x, y, r, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(R(x), R(y), Math.max(0, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
+  /** The Ifrit's effects, each by its stand-in below until its file is there (all wait behind adv_boss_ideas, artgate.js).
+   * His smoke is in his own put-out picture: nothing here adds any. */
+  const FLARE = "boss/ifrit/flare_up.png", VENT = "adventure/things/ifrit_vent.png", STEAM = "adventure/fx/ifrit_steam.png", STEAM_S = 0.72;
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
-      ground(f, now) {
-        const calm = wantsCalm();
-        for (const o of f.show.vents) {
+      ground(f, now, v, slab = null) { // (`slab`: once more on the Waystone's slab, and only there: never over a warning beside it)
+        const calm = wantsCalm(), s = f.show, vent = strip(VENT), steam = strip(STEAM), after = (s.now || 0) - (s.outAt || 0);
+        want(FLARE); // (ready for his first flare-up)
+        ctx.save();
+        if (slab) { ctx.beginPath(); ctx.rect(R(slab.x) - 72, R(slab.y) - 24, 144, 49); ctx.clip(); }
+        if (vent) for (const o of s.vents) { // 48 x 48, the ground on row 44: ready (two, breathing), boiling, dry
+          const i = !o.ready ? 3 : o.boils ? 2 : calm ? 0 : Math.floor(now / 200) % 2;
+          ctx.drawImage(vent.img, i * 48, 0, 48, 48, R(o.x) - 24, R(o.y) - 44, 48, 48);
+        }
+        else for (const o of s.vents) {
           ctx.fillStyle = "#2e222f"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 22, 15, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = o.ready ? "#c7dcd0" : "#625565"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 19, 12, 0, 0, Math.PI * 2); ctx.fill(); // (a pale crust; a dry one is grey, and gives no steam)
           ctx.fillStyle = "#2e222f"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
           if (o.ready) { ctx.fillStyle = "#30e1b9"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); }
           for (let q = 0; q < 8; q++) { const a = q * 0.785 + 0.3, r = 20 + (q % 3) * 2; ctx.fillStyle = q % 2 ? "#7f708a" : "#9babb2"; ctx.fillRect(R(o.x + Math.cos(a) * r) - 2, R(o.y + 1 + Math.sin(a) * r * 0.64) - 1, 5, 3); }
         }
+        // the steam that puts him out, once: 96 x 96, his feet on row 93. A low wide bank, so it lies under every warning and the player
+        if (steam && s.fire === "out" && after >= 0 && after < STEAM_S) ctx.drawImage(steam.img, Math.min(5, Math.floor((after / STEAM_S) * 6)) * 96, 0, 96, 96, R(f.x) - 48, R(f.y) - 93, 96, 96);
+        ctx.restore();
       },
       frame(f, now) {
         const s = f.show, own = want("boss/ifrit/out.png"); // (put out: its fire dying down, 3, then crouched round its last spark, 4)
+        if (s.fire === "flares" && want(FLARE)) return cut(FLARE, Math.min(5, Math.floor(s.t * 6))); // (112 px, his feet on row 106; the last is his usual picture)
         if (own && s.fire !== "burns") want("boss/ifrit/faint.png"); // (ready for when it flares up)
         if (own && s.fire === "out") return cut("boss/ifrit/out.png", s.t < 0.12 ? Math.floor(s.t / 0.04) : 3 + (wantsCalm() ? 0 : Math.floor(now / 200) % 4));
         if (own && s.fire === "flares" && s.t < 0.6) return cut("boss/ifrit/out.png", 2 - Math.floor(s.t / 0.2)); // (and up again the same way)
@@ -77,16 +91,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
         ctx.save(); ctx.translate(x, y + (s.fire === "burns" && !wantsCalm() ? R(Math.sin(now / 420) * 1.5) : 0)); ctx.scale(f.face > 0 ? -k : k, k);
         ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
         ctx.restore();
-        return R(fr.size * k) - 6 - (s.fire !== "out" ? 0 : low === 1 && s.t < 0.08 ? 16 : 34);
+        return R(Math.min(96, fr.size) * k) - 6 - (s.fire !== "out" ? 0 : low === 1 && s.t < 0.08 ? 16 : 34);
       },
       over(f, now) {
         const s = f.show, calm = wantsCalm(), T = s.now || 0;
-        for (const o of s.vents) if (o.ready && !o.boils) for (let q = 0; q < 3; q++) { const t = calm ? 0.3 + q * 0.2 : (T * 0.45 + q / 3 + o.x * 0.01) % 1; puff(o.x + Math.sin(q * 2 + t * 4) * 4, o.y - 4 - t * 30, 3 + t * 5, "#ffffff", 0.85 * (1 - t)); }
-        if (s.fire === "out" && !want("boss/ifrit/out.png")) for (let q = 0; q < 9; q++) { // (its picture has its own smoke)
-          const t = calm ? (q % 5) / 5 : (T * 0.6 + q / 9) % 1; puff(f.x + Math.sin(q * 2.1 + t * 3) * (16 + t * 8), f.y - 30 - t * 46, 5 + t * 6, q % 3 ? "#9babb2" : "#625565", 0.7 * (1 - t));
-        }
-        if (s.fire === "out" && s.t < 0.12) for (let q = 0; q < 14; q++) { const a = q * 0.449, t = s.t / 0.12; puff(f.x + Math.cos(a) * 40 * t, f.y - 6 + Math.sin(a) * 16 * t - 10 * t, 9 * (1 - t) + 3, "#ffffff", 0.8 * (1 - t * 0.7)); }
-        if (s.fire === "flares") for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
+        if (!want(VENT)) for (const o of s.vents) if (o.ready && !o.boils) for (let q = 0; q < 3; q++) { const t = calm ? 0.3 + q * 0.2 : (T * 0.45 + q / 3 + o.x * 0.01) % 1; puff(o.x + Math.sin(q * 2 + t * 4) * 4, o.y - 4 - t * 30, 3 + t * 5, "#ffffff", 0.85 * (1 - t)); }
+        if (s.fire === "out" && s.t < 0.12 && !want(STEAM)) for (let q = 0; q < 14; q++) { const a = q * 0.449, t = s.t / 0.12; puff(f.x + Math.cos(a) * 40 * t, f.y - 6 + Math.sin(a) * 16 * t - 10 * t, 9 * (1 - t) + 3, "#ffffff", 0.8 * (1 - t * 0.7)); }
+        if (s.fire === "flares" && !want(FLARE)) for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
       },
     },
     page: {
@@ -243,7 +254,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
-    ground(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v); } },
+    ground(v, now, slab = null) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }

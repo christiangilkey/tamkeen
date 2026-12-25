@@ -95,7 +95,7 @@ export const FIRE_TICK = {
     if (by && s.was) api.teleport(s.was.x, s.was.y); // (it sinks down in the steam where it is)
     s.was = { x: f.x, y: f.y };
     if (by && s.mode === "burns") {
-      s.mode = "out"; s.at = T; s.hits = 0; f.act = null;
+      s.mode = "out"; s.at = v.outAt = T; s.hits = 0; f.act = null;
       a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); // (what it was about to do goes out with it)
       f.nextAt = Math.max(f.nextAt, T + FIRE.outS + FIRE.flareS + 0.8);
       once(s, "toldOut", () => { if (!a.met.has("ifrit")) api.event({ kind: "say", text: "The steam put his fire out. Now!", taught: "ifrit" }); });

@@ -183,6 +183,7 @@ export function hazardDrawer({ ctx, want }) {
     if (hv.tide && hv.tide.state === "flood") tide(hv.tide, now, 1, true);
     // Ember springs: the vents (quiet for good once their toad is beaten)
     for (const v of hv.vents || []) {
+      if (v.boss && thing("ifrit_vent")) continue; // (the Ifrit's own, drawn whole by advboss-dress.js)
       const telling = hv.cues.some((c) => c.part === "vents" && !c.acted && Math.hypot(c.shape.x - v.x, c.shape.y - v.y) < 1);
       const img = thing("steam_vent");
       const bursting = !telling && hv.cues.some((c) => c.part === "vents" && c.acted && Math.hypot(c.shape.x - v.x, c.shape.y - v.y) < 1);

@@ -41,6 +41,7 @@ test("the switches are real and hidden, and with them off nothing of theirs is s
   assert.equal(artWaits("adventure/foes/inkling/idle.png"), false);
   assert.deepEqual(waitingArt().filter((f) => !artSwitches(f).length), [], "nothing is held back whatever the switches say");
   assert.deepEqual(artSwitches("boss/silat/sprout.png"), ["adv_boss_ideas"]);
+  for (const f of ["boss/ifrit/flare_up.png", "adventure/things/ifrit_vent.png", "adventure/fx/ifrit_steam.png"]) assert.deepEqual(artSwitches(f), ["adv_boss_ideas"], `${f}: listed before it is drawn`);
 });
 
 test("the eleven that would have shown at once are held back", () => {
@@ -86,4 +87,22 @@ test("every level picture is asked for through the gate: no page puts one on scr
   const doors = [...fs.readFileSync(new URL("advdoors-ui.js", dir), "utf8").matchAll(/"([a-z_]+\.png)"/g)].map((m) => `adventure/things/${m[1]}`);
   assert.ok(doors.length >= 5);
   for (const f of doors) assert.equal(artSwitches(f), null, `${f}: the doors ask for theirs by address`);
+});
+
+test("a foe's beaten picture is asked for as the foe appears, with the level art on; with it off, only as one falls, as ever", async () => {
+  const { advDrawer } = await import("../../web/js/game/adventure-draw.js");
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+  const wants = (kinds, more = {}, has = () => true) => {
+    const list = [], D = advDrawer({ ctx, want: (f) => { list.push(f); return has(f) ? { width: 256, height: 64 } : null; }, bossFrame: () => null, foes: [] });
+    list.length = 0;
+    for (const kind of [...kinds, ...kinds]) D.drawThing(10, { id: 1, kind, size: 64, x: 50, y: 50, face: 1, hp: 9, max: 9, act: null, ...more }, 0, { adv: { target: false } });
+    return list.filter((f) => /leave/.test(f));
+  };
+  assert.equal(feature("adv_level_art"), false);
+  assert.deepEqual(wants(["quill_knight", "inkling"]), []);
+  assert.deepEqual([...new Set(wants(["inkling"], { leaving: true, leaveT: 0.2 }))], ["adventure/foes/inkling/leave.png"]);
+  setPrototype(true);
+  assert.deepEqual(wants(["quill_knight", "collector_jar"]), ["adventure/foes/quill_knight/leave.png", "adventure/foes/collector_jar/leave.png"], "once each");
+  assert.deepEqual(wants(["lantern_eel"], {}, () => false), [], "none for a foe with no pictures at all yet");
+  setPrototype(false);
 });

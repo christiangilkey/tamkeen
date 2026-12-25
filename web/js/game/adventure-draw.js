@@ -65,6 +65,11 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
   const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
+  // A foe's beaten picture, asked for the moment such a foe is first drawn: asked for only as it fell, the first one beaten
+  // showed the old burst of letters while its picture was on its way. With the new level art alone (prototype
+  // adv_level_art): everyone else would download it for foes they never beat.
+  const EARLY = feature("adv_level_art"), early = new Set();
+  const askLeave = (f) => { if (!EARLY || early.has(f.kind) || !strip(`adventure/foes/${f.kind}/idle.png`)) return; early.add(f.kind); want(`adventure/foes/${f.kind}/leave.png`); }; // (none for a foe with no pictures at all yet)
   want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
@@ -583,6 +588,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
+    if (!f.leaving) askLeave(f);
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
     if (f.leaving && f.fell && !RIG.has(f)) { // (prototype adv_finishers: struck down by a finishing blow, it is thrown)
       shadow(x, y, size * 0.32 * (1 - f.leaveT));
@@ -930,7 +936,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const slab = want("adventure/things/waystone_base.png");
       const lay = () => ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
       if (slab && !DRESS.slab(v, t.of, lay)) lay(); // (the Tide leviathan's water stands over part of it)
-      DRESS.ground(v, now); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
+      DRESS.ground(v, now, t.of); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
       return;
     }
     if (t.kind === "waystone") {
