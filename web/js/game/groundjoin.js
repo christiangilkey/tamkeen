@@ -37,7 +37,7 @@ export const KIND = {
   wet_sand: "ground", shingle: "ground", rock_pool: "ground", kelp_bed: "ground", cooled_crust: "ground", mineral_pool: "ground",
   peat: "ground", tarn_shallows: "ground", still_pool: "ground", marsh: "ground", black_water: "ground", flooded_floor: "ground",
   broken_flags: "ground", rubble: "ground", scorched_floor: "ground", parchment_floor: "ground", ink_pool: "ground",
-  packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "ground",
+  packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "overlay", cave_floor_low: "ground",
   // (the starting areas' own grounds, prototype adv_starts: each meets the others as the ground it is drawn as)
   bare_ground: "ground",
   // (Cíbola, the canyon: red earth is its background; rock, sand and the river bed lie on it; the flagstones are built)
@@ -45,7 +45,7 @@ export const KIND = {
   court_flags: "built", temple_floor: "built",
   heather: "overlay", crystal_floor: "overlay", glow_moss: "overlay", reed_bed: "overlay",
   dungeon_lower_floor: "built",
-  boardwalk: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
+  boardwalk: "built", boardwalk_v: "built", snow_fence: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
   slate_shelf: "raised", ore_rock: "raised",
   // built
   wall: "built", fort_wall: "built", dungeon_wall: "built", house_wall: "built", hall_wall: "built", cracked_wall: "built",
@@ -67,11 +67,11 @@ export const SOLID = new Set([...Object.keys(KIND).filter((id) => KIND[id] === "
  * later is the patch lying on it: a pool in the sand, a rock in the pool, mud in the grass). Every natural ground has
  * a place here (the test fails on one without). */
 export const BACK = [
-  "cave_floor", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "bare_ground", "red_earth", "red_earth_pale", "red_cave_floor", "slickrock", "red_sand", "packed_earth", "cooled_crust", "rubble",
+  "cave_floor", "cave_floor_low", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "bare_ground", "red_earth", "red_earth_pale", "red_cave_floor", "slickrock", "red_sand", "packed_earth", "cooled_crust", "rubble",
   "grass", "moss_grass", "forest_floor", "roots", "mud", "peat", "marsh", "ink_pool",
   "shallows", "tarn_shallows", "still_pool", "flooded_floor", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
   "deep_water", "black_water", "spring", "mineral_pool", "ice", "river_stones", "shingle", "river_bed", "thin_stream",
-  "cobbles", "broken_flags", "worn_steps", "drain_grate", "rails", "coals", "lava",
+  "cobbles", "broken_flags", "worn_steps", "drain_grate", "coals", "lava",
 ];
 const BACK_AT = Object.fromEntries(BACK.map((id, k) => [id, k]));
 
@@ -81,6 +81,7 @@ export const PAIRS = {
   "deep_water|spring": { under: "deep_water" }, // (a spring in a pool: the pool's water round it, not the grass)
   "shallows|spring": { under: "shallows" },
   "ash|cobbles": { under: "cobbles" }, // (the Old fort's scorched patches lie on its cobbled yard, rounded; not the yard on ash)
+  "broken_flags|scorched_floor": { under: "broken_flags" }, // (and with its own grounds drawn)
 };
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const kindOf = (id, map) => KIND[id] || (map && map.groundKinds && map.groundKinds[id]) || null;

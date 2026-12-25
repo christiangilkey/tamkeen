@@ -39,7 +39,8 @@ const CURRENT = 30; // px a second: how hard a river current pushes (a creature 
 // tiles 0-3, the usual look; group 1 = tiles 4-7...), all sharing the base colour at their edges. Big plain areas
 // then show patches of each texture (fillIndex). Animated terrains keep one group.
 const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3, dirt: 2, wood_floor: 2, stone_floor: 3, farmland: 2, wheat: 2,
-  red_earth: 3, slickrock: 3, red_sand: 3, river_bed: 2 }; // (Cíbola's floor, Adventure grounds added by addGround)
+  red_earth: 3, slickrock: 3, red_sand: 3, river_bed: 2, // (Cíbola's floor, Adventure grounds added by addGround)
+  heather: 2, marsh: 2, cave_floor_low: 3 };
 function terrain(id, name, text, o = {}) {
   const t = {
     id, name, text, walk: true, cross: [], shots: true, speed: 1, grip: 1, atk: 1, def: 1, heal: 0, burn: 0,
@@ -207,13 +208,13 @@ const variety = (id, kind, w, h, foot) => prop(id, named[kind], w, h, foot, kind
 export const PROPS = Object.fromEntries([...BASE_PROPS, ...VARIETIES()].map((p) => [p.id, p]));
 export const PROP_IDS = Object.keys(PROPS);
 /** A prop from outside (the Adventure areas' own props, advareas registerProps): made like the built-in ones (its art
- * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, fixed) and added to PROPS, so
+ * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, looks, fixed) and added to PROPS, so
  * it blocks its foot like any prop and the arena and artahead find its art. Its kind is its own id, so it breaks only
  * when the map's prop says so (`breaks`, propBreaks). Called again with the same id, the first stays. (PROP_IDS, the
  * built-in list, is unchanged.) */
 export function addProp(id, name, w, h, foot, o = {}) {
   if (PROPS[id]) return PROPS[id];
-  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.fixed ? { fixed: true } : {}) };
+  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.looks > 1 ? { looks: o.looks } : {}), ...(o.fixed ? { fixed: true } : {}) };
   return PROPS[id];
 }
 /** How long one frame of a moving prop shows (the wall torches' pace). */
@@ -515,11 +516,11 @@ function chainAt(map, tx, ty) {
 }
 /** Which way a bridge tile runs: "h" (east-west) or "v", from the bridge tiles beside it (a bend or a T: the run it
  * mostly belongs to), else from the water. */
-function bridgeAxis(map, tx, ty) {
+function bridgeAxis(map, tx, ty, deck = "bridge", water = "deep_water") {
   const is = (dx, dy, id) => tileAt(map, tx + dx, ty + dy) === id;
-  const h = is(1, 0, "bridge") + is(-1, 0, "bridge"), v = is(0, 1, "bridge") + is(0, -1, "bridge");
+  const h = is(1, 0, deck) + is(-1, 0, deck), v = is(0, 1, deck) + is(0, -1, deck);
   if (h || v) return v > h ? "v" : "h";
-  return is(1, 0, "deep_water") || is(-1, 0, "deep_water") ? "v" : "h";
+  return is(1, 0, water) || is(-1, 0, water) ? "v" : "h";
 }
 const DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
 /**
@@ -574,7 +575,7 @@ export function drawLayers(map, tx, ty) {
 const DRAW_ORDER = ["cave_floor", "ash", "snow", "sand", "dirt", "grass", "forest_floor", "mud", "ice", "shallows",
   "deep_water", "spring", "coals", "lava", "cobbles", "stone_floor", "wood_floor", "carpet", "farmland", "high", "tall_grass", "wheat",
   "flowers", "shadow", "crystals", "spikes", "fountain",
-  "wall", "house_wall", "hall_wall", "dungeon_wall", "cracked_wall", "fort_wall", "fence", "bridge", "bridge_v"];
+  "wall", "house_wall", "hall_wall", "dungeon_wall", "cracked_wall", "fort_wall", "fence", "bridge", "bridge_v", "boardwalk_v"];
 
 /**
  * The art for each layer drawCorners can name: every terrain, plus `bridge_v` (a bridge whose deck runs north-south;
@@ -583,6 +584,7 @@ const DRAW_ORDER = ["cave_floor", "ash", "snow", "sand", "dirt", "grass", "fores
 export const SHEETS = {
   ...Object.fromEntries(Object.values(TERRAIN).map((t) => [t.id, { edges: t.art.edges, fill: t.art.fill, anim: t.anim }])),
   bridge_v: { edges: "battle/terrain/bridge_v.png", fill: "battle/terrain/bridge_v_fill.png", anim: false },
+  boardwalk_v: { edges: "battle/terrain/boardwalk_v.png", fill: "battle/terrain/boardwalk_v_fill.png", anim: false }, // (Mistmere's, prototype adv_level_art)
 };
 const RANK = Object.fromEntries(DRAW_ORDER.map((id, k) => [id, k]));
 /** A terrain from outside (the Adventure areas' own grounds, advareas registerGround): made like the built-in ones and
@@ -630,6 +632,7 @@ export function cornerChains(map, cx, cy) {
     const chain = chainAt(map, tx, ty);
     // a bridge is drawn by the way its deck runs
     if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
+    if (chain[chain.length - 1] === "boardwalk" && bridgeAxis(map, tx, ty, "boardwalk", "black_water") === "v") chain.push("boardwalk_v");
     return chain;
   });
 }

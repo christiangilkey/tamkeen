@@ -351,6 +351,7 @@ export function runLiveBattle(setup, vocab) {
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
   for (const id of [...ARENA_TERRAIN]) if (TERRAIN[id] && TERRAIN[id].under) ARENA_TERRAIN.add(TERRAIN[id].under);
   if (arena.SHEETS && arena.SHEETS.bridge_v && ARENA_TERRAIN.has("bridge")) ARENA_TERRAIN.add("bridge_v");
+  if (ARENA_TERRAIN.has("boardwalk")) ARENA_TERRAIN.add("boardwalk_v");
   for (const id of ARENA_TERRAIN) {
     const tr = (arena.SHEETS && arena.SHEETS[id] && { anim: arena.SHEETS[id].anim, art: arena.SHEETS[id] }) || TERRAIN[id];
     if (!tr) continue;
@@ -1218,12 +1219,12 @@ export function runLiveBattle(setup, vocab) {
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
     if (img) {
-      const fw = img.width / ((info.frames || 1) * (info.variants || 1)); // (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
+      const own = (info.frames || 1) * (info.variants || 1), fw = img.width / (own * (info.looks || 1)); // (`looks`: a second look after the first, shown when the prop is `alt`) (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
       ctx.save();
       if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, propCell(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }

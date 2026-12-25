@@ -56,7 +56,8 @@ test("the sheet: floor 1 as it was, a band of wall wider than any chase, floor 2
     assert.equal(a.height, m.rows * T);
     assert.equal(a.inst.height, a.height);
     for (const key of ["tiles", "propTiles", "under", "advTiles"]) assert.equal(m[key].length, m.cols * m.rows, key);
-    assert.deepEqual(m.tiles.slice(0, flat.map.tiles.length).filter((t, i) => t !== flat.map.tiles[i] && t !== FL.HOLE).length, 0, "floor 1's ground is the flat area's (but a drop's hole)");
+    const plain = (t) => (AR.GROUND[t] && AR.GROUND[t].soon ? AR.GROUND[t].stand : t); // (the new pictures come with the floors: as the ground each stands in for)
+    assert.deepEqual(m.tiles.slice(0, flat.map.tiles.length).filter((t, i) => plain(t) !== flat.map.tiles[i] && t !== FL.HOLE).length, 0, "floor 1's ground is the flat area's (but a drop's hole)");
     for (let ty = flat.map.rows; ty < f2.y0; ty++) for (let tx = 0; tx < m.cols; tx++) {
       assert.equal(m.tiles[ty * m.cols + tx], FL.WALL);
       assert.equal(m.propTiles[ty * m.cols + tx], null);

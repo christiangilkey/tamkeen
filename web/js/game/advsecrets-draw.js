@@ -77,6 +77,23 @@ const grate = {
     if (!t.pic || !cell(g, want, "loose_grate", 16, t.open ? 2 : t.told && Math.floor(now / 140) % 6 < 2 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
   },
 };
+/** A place on the ground that opens (`states` pictures side by side): found, half way as its guards fall, open. */
+const hole = (file, states) => ({
+  layer: "under",
+  draw(g, t, now, want) {
+    const fallen = t.guards ? (t.guards - (t.left ?? t.guards)) / t.guards : 0;
+    if (!cell(g, want, file, 32, t.open ? states - 1 : states > 2 && fallen > 0 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+});
+/** The fort's postern: a crack in the wall, its outline once you've come near, open (16 x 32, its foot at the thing). */
+const postern = {
+  layer: "things",
+  draw(g, t, now, want) {
+    const img = want("adventure/things/postern.png");
+    if (!img) { glint.draw(g, t, now); return; }
+    g.drawImage(img, (t.open ? 2 : t.told || (t.guards && t.left < t.guards) ? 1 : 0) * 16, 0, 16, 32, Math.round(t.x) - 8, Math.round(t.y) - 28, 16, 32);
+  },
+};
 /** Ember springs' secret entrances (things/, the helper art chat's 672ef8321), drawn upright with their feet at the
  * thing: the jar kiln (shut, its door glowing once you've come near, open) and the bathhouse door (shut, the carving
  * glowing, open); and the lava tube, a hole in the crust: hot, cooling as its guards fall, open. */
@@ -384,7 +401,7 @@ export const DRAW = {
   kiln: upright("jar_kiln", 48, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   bathhouse: upright("bathhouse_door", 32, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   lava_tube: lavaTube,
-  wreck: glint, ink_shaft: glint, half_jar: glint, grate, desk: glint, wash: glint,
-  cairn: glint, postern: glint, shaft: glint,
+  wreck: glint, ink_shaft: hole("ink_shaft", 2), half_jar: glint, grate, desk: glint, wash: glint,
+  cairn: glint, postern, shaft: hole("collapsed_shaft", 3),
   seals, camp: glint, feather_door: featherDoor,
 };

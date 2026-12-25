@@ -260,6 +260,8 @@ export function battleSky(map, { shared = false, hour = 12, rain = false } = {})
   const wet = !NO_RAIN.has(theme) && light !== "warm" && (shared ? seedHash(map && map.seedNum, 2) < 0.06 : !!rain);
   return { indoor: false, hour: h, rain: wet };
 }
+const OWN_GLOW = { hook_lantern: [22, 50, 0.7, [255, 206, 128]], drowned_candles: [10, 34, 0.6, [255, 190, 110]], glow_thread: [18, 34, 0.55, [150, 235, 220]],
+  blue_caps: [8, 24, 0.5, [120, 190, 255]], hollin_wagon: [34, 70, 0.75, [255, 200, 120]], geode: [14, 36, 0.4, [230, 170, 220]] };
 /** What gives light in an arena, in its world pixels: [x, y, r, strength, groundY?, rgb?] (the light map's lights).
  * Braziers, lamp posts and wall torches (lit after dark outside, always inside), crystal pillars (blue), and lava (one
  * warm glow to each patch of up to 3 x 3 tiles of it). `tile`: battlemap.js TILE. */
@@ -272,6 +274,9 @@ export function arenaLights(map, tile = 16) {
     else if (p.id === "lamp_post") out.push([x, foot - 44, 50, 0.7, foot - 2]);
     else if (p.id === "crystal") out.push([x, foot - 18, 40, 0.6, foot - 2, [150, 200, 255]]);
   }
+  // (the Adventure levels' own drawn lamps and glowing things, prototype adv_level_art: [up from its foot, r, strength, colour])
+  for (const p of map.props || []) { const g = OWN_GLOW[p.id]; if (g) { const x = (p.x + (p.w || 1) / 2) * tile, foot = (p.y + 1) * tile; out.push([x, foot - g[0], g[1], g[2], foot - 2, g[3]]); } }
+  for (const d of map.decals || []) if (d.id === "moon_lily") out.push([d.x + tile / 2, d.y + tile / 2, 16, 0.35, undefined, [200, 210, 255]]);
   for (const o of map.ornaments || []) if (o.id === "torch") out.push([o.x + 8, o.y + 10, 44, 0.7, undefined, [255, 176, 96]]);
   const lava = new Map();
   (map.tiles || []).forEach((t, i) => {

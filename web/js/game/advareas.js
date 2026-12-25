@@ -11,9 +11,12 @@
 // Art: until the asset chat draws a piece (game/adventure-art-briefs/), each new ground and prop is drawn as an
 // existing one (`stand`), and `drawn: false` says so. When a picture lands, set `drawn: true` (and `anim: true` for a
 // moving ground with its _anim sheets): registerGround() then hands it to battlemap.js, which draws it as itself.
-// `soon: true`: its art is in, but it shows only in areas made with the prototype adv_floors on (dressMap's `soon`), so
-// the areas everyone plays stay as they are. When that is released, `soon` becomes `drawn`. (`soonLike`, `soonOpts`: what
-// it does from then on, where that changes too: the ink pool blocks the way, as deep water does.)
+// `soon: true`: its art is in, but it shows only in areas made with the prototype adv_level_art on, or adv_floors for the
+// four levels with a second floor (dressMap's `soon`), so the areas everyone plays stay as they are. When that is
+// released, `soon` becomes `drawn`. (`soonLike`, `soonOpts`: what it does from then on, where that changes too: the ink
+// pool blocks the way, as deep water does.) A picture itself waits at the gate, artgate.js. An area's own `soon...`
+// fields work only then too: soonRecipe (more steps), soonBase, soonWays, soonProps and soonDecals (more of them),
+// soonWater (the shallows that lie under its deep water), soonAfter (grounds the jump's own spots are laid in).
 // The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
 //
 //   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
@@ -33,31 +36,32 @@ export const GROUND = {
   cooled_crust: { name: "Cooled crust", drawn: true, stand: "dirt", area: "ember", story: "cinder_newt", text: "A path of cooled lava, safe to walk.", opts: { status: "rock" } },
   mineral_pool: { name: "Mineral spring", drawn: true, anim: true, like: "spring", stand: "spring", area: "ember", watery: true },
   // Stormwatch tarn
-  heather: { name: "Heather", like: "tall_grass", stand: "tall_grass", area: "storm", story: "storm_ram" },
-  peat: { name: "Peat", like: "mud", stand: "mud", area: "storm" },
-  slate_shelf: { name: "Slate shelf", like: "high", stand: "high", area: "storm" },
-  tarn_shallows: { name: "Tarn shallows", like: "shallows", stand: "shallows", area: "storm", watery: true },
+  heather: { name: "Heather", soon: true, like: "tall_grass", stand: "tall_grass", area: "storm", story: "storm_ram" },
+  peat: { name: "Peat", soon: true, like: "mud", stand: "mud", area: "storm" },
+  slate_shelf: { name: "Slate shelf", soon: true, like: "high", stand: "high", area: "storm" },
+  tarn_shallows: { name: "Tarn shallows", soon: true, anim: true, like: "shallows", stand: "shallows", area: "storm", watery: true },
   // Crystal grotto
-  crystal_floor: { name: "Crystal floor", like: "crystals", stand: "crystals", area: "grotto", story: "geode_beetle" },
-  still_pool: { name: "Still pool", like: "shallows", stand: "shallows", area: "grotto", watery: true },
-  glow_moss: { name: "Glow-moss", stand: "tall_grass", area: "grotto", story: "glow_bat", text: "Glows softly in the dark.", opts: { status: "leaf" } },
+  crystal_floor: { name: "Crystal floor", soon: true, like: "crystals", stand: "crystals", area: "grotto", story: "geode_beetle" },
+  still_pool: { name: "Still pool", soon: true, anim: true, like: "shallows", stand: "shallows", area: "grotto", watery: true },
+  glow_moss: { name: "Glow-moss", soon: true, stand: "tall_grass", area: "grotto", story: "glow_bat", text: "Glows softly in the dark.", opts: { status: "leaf" } },
+  cave_floor_low: { name: "Wet cave floor", soon: true, like: "cave_floor", stand: "cave_floor", area: "grotto" }, // (the floor under the caves, grotto and mines: advfloors.js)
   // Mistmere
-  marsh: { name: "Marsh", like: "mud", stand: "mud", area: "mistmere" },
-  boardwalk: { name: "Boardwalk", stand: "wood_floor", area: "mistmere", story: "bog_maw", text: "", opts: { fixed: true } },
-  reed_bed: { name: "Reed bed", like: "tall_grass", stand: "tall_grass", area: "mistmere" },
-  black_water: { name: "Black water", like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true },
+  marsh: { name: "Marsh", soon: true, like: "mud", stand: "mud", area: "mistmere" },
+  boardwalk: { name: "Boardwalk", soon: true, stand: "wood_floor", area: "mistmere", story: "bog_maw", text: "", opts: { fixed: true } },
+  reed_bed: { name: "Reed bed", soon: true, like: "tall_grass", stand: "tall_grass", area: "mistmere" },
+  black_water: { name: "Black water", soon: true, anim: true, like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true },
   // Sunken dungeon
   flooded_floor: { name: "Flooded floor", soon: true, anim: true, like: "shallows", stand: "shallows", area: "dungeon", story: "gargoyle", watery: true },
   drain_grate: { name: "Drain grate", soon: true, stand: "cobbles", area: "dungeon", story: "grate_rats", text: "", opts: {} },
   dungeon_lower_floor: { name: "Wet flagstones", soon: true, like: "stone_floor", stand: "stone_floor", area: "dungeon" }, // (the drowned hall's own ground, advfloors.js)
   // Old fort
-  broken_flags: { name: "Broken flagstones", like: "cobbles", stand: "cobbles", area: "fort" },
-  rubble: { name: "Rubble", stand: "dirt", area: "fort", story: "shield_guard", text: "A little slower.", opts: { speed: 0.85 } },
-  scorched_floor: { name: "Scorched floor", stand: "ash", area: "fort", text: "", opts: {} },
+  broken_flags: { name: "Broken flagstones", soon: true, like: "cobbles", stand: "cobbles", area: "fort" },
+  rubble: { name: "Rubble", soon: true, stand: "dirt", area: "fort", story: "shield_guard", text: "A little slower.", opts: { speed: 0.85 } },
+  scorched_floor: { name: "Scorched floor", soon: true, stand: "ash", area: "fort", text: "", opts: {} },
   // Echo mines (a new theme: tunnels with rails)
-  rails: { name: "Rails", stand: "cobbles", area: "mines", text: "A cart runs along these when the bell rings.", opts: {} },
-  timber_floor: { name: "Timber floor", stand: "wood_floor", area: "mines", text: "", opts: {} },
-  ore_rock: { name: "Ore vein", like: "high", stand: "high", area: "mines", story: "ore_slinger" },
+  rails: { name: "Rails", soon: true, stand: "cobbles", area: "mines", text: "A cart runs along these when the bell rings.", opts: {} },
+  timber_floor: { name: "Timber floor", soon: true, stand: "wood_floor", area: "mines", text: "", opts: {} },
+  ore_rock: { name: "Ore vein", soon: true, like: "high", stand: "high", area: "mines", story: "ore_slinger" },
   // The Archive (a new theme: shelves for walls)
   ink_boards: { name: "Ink-stained boards", soon: true, stand: "wood_floor", area: "archive", text: "", opts: {} },
   parchment_floor: { name: "Parchment floor", soon: true, stand: "sand", area: "archive", text: "", opts: {} },
@@ -81,11 +85,12 @@ export const GROUND = {
   court_flags: { name: "Court flagstones", like: "stone_floor", stand: "stone_floor", area: "wells" },
   temple_floor: { name: "Temple floor", like: "stone_floor", stand: "stone_floor", area: "wells" },
   red_cave_floor: { name: "Red cave floor", like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
-  bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
+  bare_ground: { name: "Bare ground", soon: true, like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
+  snow_fence: { name: "Snowed-in fence", soon: true, like: "fence", stand: "fence", area: "pass" }, // (round the jump plot: soonAfter)
   // (the new ground goes here)
   // the hidden places
-  packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
-  worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
+  packed_earth: { name: "Packed earth", soon: true, stand: "dirt", area: "market", text: "", opts: {} },
+  worn_steps: { name: "Worn steps", soon: true, like: "cobbles", stand: "cobbles", area: "steps" },
 };
 for (const [id, g] of Object.entries(GROUND)) { g.id = id; g.drawn = !!g.drawn; }
 /** Whether a ground, prop or decal shows as itself: its art is in, and what it waits for is on. */
@@ -123,46 +128,50 @@ export const AREA_PROPS = {
   jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone", drawn: true }),
   lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4, drawn: true }),
   // Stormwatch tarn: "wind and lightning"
-  watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { story: "tower_rook", variants: 2 }),
-  bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead", { breaks: "wood" }),
-  cairn: P("Cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { soon: true, story: "tower_rook", variants: 2 }),
+  bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead", { soon: true, breaks: "wood" }),
+  cairn: P("Cairn", 16, 32, 1, "stalagmite", { soon: true, breaks: "stone" }),
   iron_rod: P("Iron rod", 16, 48, 1, "lamp_post", { story: "static_sprite", hazard: "rod" }), // (placed by the hazard)
-  great_watchtower: P("Great watchtower with the great bell", 48, 112, 3, "statue_knight", { landmark: true }),
+  great_watchtower: P("Great watchtower with the great bell", 48, 112, 3, "statue_knight", { soon: true, landmark: true }),
   // the bell puzzle: three towers' bells, rung in the order carved on a slate (alt: ringing)
-  tower_bell: P("Watch bell", 16, 32, 1, "lamp_post", { alt: true, area: "storm", secret: "bells" }),
-  carved_slate: P("Carved slate", 16, 16, 1, "boulder", { area: "storm", secret: "bells" }),
+  tower_bell: P("Watch bell", 16, 32, 1, "lamp_post", { soon: true, alt: true, area: "storm", secret: "bells" }),
+  carved_slate: P("Carved slate", 16, 16, 1, "boulder", { soon: true, area: "storm", secret: "bells" }),
   // Crystal grotto: "dark, glittering, cold"
-  stalactite: P("Stalactite", 16, 32, 1, "stalagmite", { breaks: "stone" }),
-  geode: P("Geode", 32, 32, 2, "rock_big_cluster", { story: "geode_beetle", variants: 2, breaks: "crystal" }),
-  glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { story: "glow_bat", breaks: "plant" }),
-  geode_chamber: P("Geode chamber", 96, 80, 6, "rock_big_cracked", { landmark: true }),
-  singing_crystal: P("Singing crystal", 16, 32, 1, "crystal", { frames: 3, area: "grotto", secret: "echo" }),
+  stalactite: P("Stalactite", 16, 32, 1, "stalagmite", { soon: true, breaks: "stone" }),
+  geode: P("Geode", 32, 32, 2, "rock_big_cluster", { soon: true, story: "geode_beetle", variants: 2, breaks: "crystal" }),
+  glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { soon: true, story: "glow_bat", breaks: "plant" }),
+  geode_chamber: P("Geode chamber", 96, 80, 6, "rock_big_cracked", { soon: true, landmark: true }),
+  singing_crystal: P("Singing crystal", 16, 32, 1, "crystal", { soon: true, frames: 3, alt: true, area: "grotto", secret: "echo" }),
   // Mistmere: "fog, moon, marsh"
-  standing_stone: P("Standing stone", 16, 48, 1, "pillar", { variants: 2 }),
-  broken_arch: P("Broken arch", 48, 48, 3, "pillar_fallen"),
-  blue_caps: P("Blue caps", 16, 16, 1, "mushroom", { breaks: "plant" }),
-  sunken_statue: P("Sunken statue", 16, 32, 1, "statue_gargoyle", { water: true }),
-  stone_ring: P("Ring of standing stones", 96, 64, 6, "pillar", { landmark: true }),
-  half_jar: P("The half jar", 16, 32, 1, "barrel", { area: "mistmere", secret: "half_jar" }),
+  standing_stone: P("Standing stone", 16, 48, 1, "pillar", { soon: true, alt: true }),
+  broken_arch: P("Broken arch", 48, 48, 3, "pillar_fallen", { soon: true }),
+  blue_caps: P("Blue caps", 16, 16, 1, "mushroom", { soon: true, breaks: "plant" }),
+  sunken_statue: P("Sunken statue", 16, 32, 1, "statue_gargoyle", { soon: true, water: true }),
+  stone_ring: P("Ring of standing stones", 96, 64, 6, "pillar", { soon: true, landmark: true }),
+  half_jar: P("The half jar", 16, 32, 1, "barrel", { soon: true, area: "mistmere", secret: "half_jar" }),
   // Sunken dungeon: "stone, chains, torchlight"
   sluice_gate: P("Sluice gate", 16, 32, 1, "cage", { story: "grate_rats", hazard: "gate" }),
   drowned_candles: P("Drowned candles", 16, 16, 1, "brazier", { soon: true }),
   gargoyle_spout: P("Gargoyle spout", 16, 32, 1, "statue_gargoyle", { soon: true, story: "gargoyle" }),
   name_wall: P("The name wall", 96, 64, 6, "statue_knight", { soon: true, landmark: true, alt: true }), // alt: a name come back
   // Old fort: "banners, walls, wind"
-  collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { story: "banner_bearer" }),
-  broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen"),
-  jar_cart: P("Cart of jars", 32, 32, 2, "cart", { story: "jar_keeper", breaks: "wood" }),
-  signal_horn: P("Signal horn", 32, 32, 2, "statue"),
-  straw_target: P("Straw target", 16, 32, 1, "scarecrow", { story: "crossbow_scarecrow", breaks: "plant" }),
-  keep_banner: P("The Collector's keep", 64, 112, 4, "throne", { landmark: true }),
+  collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { soon: true, story: "banner_bearer" }),
+  broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen", { soon: true }),
+  jar_cart: P("Cart of jars", 32, 32, 2, "cart", { soon: true, story: "jar_keeper", breaks: "wood" }),
+  signal_horn: P("Signal horn", 32, 32, 2, "statue", { soon: true }),
+  straw_target: P("Straw target", 16, 32, 1, "scarecrow", { soon: true, story: "crossbow_scarecrow", breaks: "plant" }),
+  keep_banner: P("The Collector's keep", 64, 112, 4, "throne", { soon: true, landmark: true }),
   // Echo mines: "rails and echoes"
-  mine_cart: P("Mine cart", 32, 24, 2, "cart", { breaks: "wood" }),
-  timber_prop: P("Timber prop", 16, 48, 1, "pillar", { story: "echo_bat" }),
-  ore_heap: P("Ore heap", 32, 16, 2, "rock_big_flat", { story: "ore_slinger", breaks: "stone" }),
-  hook_lantern: P("Lantern on a hook", 16, 32, 1, "lamp_post"),
-  winch: P("Winch", 32, 32, 2, "well"),
-  great_shaft: P("The great shaft", 80, 80, 5, "well", { landmark: true }),
+  mine_cart: P("Mine cart", 32, 24, 2, "cart", { soon: true, breaks: "wood" }),
+  timber_prop: P("Timber prop", 16, 48, 1, "pillar", { soon: true, story: "echo_bat" }),
+  ore_heap: P("Ore heap", 32, 16, 2, "rock_big_flat", { soon: true, story: "ore_slinger", breaks: "stone" }),
+  hook_lantern: P("Lantern on a hook", 16, 32, 1, "lamp_post", { soon: true }),
+  winch: P("Winch", 32, 32, 2, "well", { soon: true }),
+  great_shaft: P("The great shaft", 80, 80, 5, "well", { soon: true, landmark: true }),
+  // the marks of two chains, placed by their secrets (advsecrets.js): the fort's numbered pennant (alt: standing) and the
+  // mines' chalk arrow (alt: glowing)
+  flag: P("Numbered pennant", 16, 32, 1, "banner", { soon: true, alt: true, area: "fort", secret: "map_room" }),
+  arrow: P("Chalk arrow", 16, 16, 1, "boulder", { soon: true, alt: true, area: "mines", secret: "chalk" }),
   // The Archive: "ink and jars"
   ladder: P("Ladder", 16, 48, 1, "pillar", { soon: true, breaks: "wood" }),
   book_stack: P("Book stack", 16, 16, 1, "crate", { soon: true, variants: 3, breaks: "wood" }),
@@ -197,10 +206,15 @@ export const AREA_PROPS = {
   broken_column: P("Broken column", 32, 16, 2, "pillar_fallen"),
   old_camp: P("A long-cold camp", 32, 32, 2, "sacks"), // (a traveller's sacks until drawn: a cart could not have come into the cave)
   temple_shrine: P("The shrine on the temple", 96, 80, 6, "rock_big_sandstone", { landmark: true }),
-  pass_post: P("Way post", 16, 32, 1, "lamp_post"), // (a lit post until drawn: a tavern's sign has no place on a mountain)
-  snow_cairn: P("Snow cairn", 16, 32, 1, "rock_big_cluster", { breaks: "stone" }),
-  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "boulder_ice"),
-  pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
+  pass_post: P("Way post", 16, 32, 1, "lamp_post", { soon: true, frames: 2 }), // (a lit post until drawn: a tavern's sign has no place on a mountain)
+  snow_cairn: P("Snow cairn", 16, 32, 1, "rock_big_cluster", { soon: true, breaks: "stone" }),
+  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "boulder_ice", { soon: true }),
+  pass_marker: P("The pass marker", 96, 112, 6, "rock_big_ice", { soon: true, landmark: true }),
+  // (with the new art only: AREAS.pass soonProps)
+  snow_rock: P("Snow-capped rock", 32, 32, 2, "rock_big", { soon: true, variants: 2 }),
+  snow_rock_low: P("Drifted rock shelf", 32, 16, 2, "rock_big_flat", { soon: true, variants: 2 }),
+  snow_boulder: P("Snowy boulder", 16, 16, 1, "boulder", { soon: true, variants: 2, breaks: "stone" }),
+  frost_brush: P("Frozen brush", 16, 16, 1, "bush_dry", { soon: true, variants: 2, breaks: "plant" }),
   // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big").
   // The six small ones are drawn (the art chat, 97f0de963; the winter village uses the same pictures, so they stay as
   // they are). The double-size ones High pass stands carry the same names ending in _big (notes:
@@ -221,29 +235,30 @@ export const AREA_PROPS = {
   frost_log_big: P("Frosted log", 96, 64, 4, "frost_log", { breaks: "wood", drawn: true }),
   // (the new props go here)
   // The Quiet Market
-  caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
-  hollin_wagon: P("Hollin's wagon, hung with lanterns", 64, 64, 4, "vendor_cart", { landmark: true, frames: 4 }),
+  caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart", { soon: true }),
+  hollin_wagon: P("Hollin's wagon, hung with lanterns", 64, 64, 4, "vendor_cart", { soon: true, landmark: true, frames: 4 }),
   // The Lost Steps
-  broken_railing: P("Broken railing", 32, 16, 2, "pillar_fallen"),
-  milestone: P("Carved milestone", 16, 32, 1, "pillar"),
-  fog_view: P("Where the fog came from", 96, 64, 6, "rock_big_ice", { landmark: true }),
-  washing_shrine: P("The washing shrine", 32, 48, 2, "statue", { frames: 4, area: "steps", secret: "wash" }),
+  broken_railing: P("Broken railing", 32, 16, 2, "pillar_fallen", { soon: true }),
+  milestone: P("Carved milestone", 16, 32, 1, "pillar", { soon: true }),
+  fog_view: P("Where the fog came from", 96, 96, 6, "rock_big_ice", { soon: true, landmark: true }),
+  washing_shrine: P("The washing shrine", 32, 48, 2, "statue", { soon: true, frames: 4, area: "steps", secret: "wash" }),
 };
 for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = !!p.drawn; }
 /** Decals (lying flat, blocking nothing): `on` the grounds they may lie on; `stand` the existing decal drawn till then. */
 export const AREA_DECALS = {
-  ink_marks: { on: ["cave_floor", "crystal_floor"], stand: "pebbles", story: "quill_knight" },
+  ink_marks: { on: ["cave_floor", "crystal_floor"], stand: "pebbles", soon: true, story: "quill_knight" },
   sea_glass: { on: ["wet_sand", "sand", "shingle"], stand: "shells", drawn: true, story: "lampshell" },
   broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", drawn: true, story: "lampshell" },
   sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", drawn: true, story: "lampshell" }, // (dig one: advsecrets "mound")
-  heather_ring: { on: ["heather"], stand: "tuft", story: "storm_ram" },
+  heather_ring: { on: ["heather"], stand: "tuft", soon: true, story: "storm_ram" },
   coal_bed: { on: ["ash"], stand: "cinders", drawn: true, story: "ember_tick" },
-  moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", water: true, story: "moon_moth" },
-  dropped_shield: { on: ["broken_flags", "rubble", "dirt", "grass"], stand: "rubble", story: "shield_guard" },
-  chalk_arrow: { on: ["timber_floor", "cave_floor", "rubble"], stand: "crack", story: "echo_bat" },
+  moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", soon: true, water: true, story: "moon_moth" },
+  dropped_shield: { on: ["broken_flags", "rubble", "dirt", "grass"], stand: "rubble", soon: true, story: "shield_guard" },
+  chalk_arrow: { on: ["timber_floor", "cave_floor", "rubble"], stand: "crack", soon: true, story: "echo_bat" },
   ink_crumbs: { on: ["ink_boards", "parchment_floor"], stand: "pebbles", soon: true, story: "index_mites" },
   half_label: { on: ["ink_boards", "parchment_floor"], stand: "straw", soon: true, story: "index_mites" },
   footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", soon: true, story: "empty_helm" },
+  frost_grass: { on: ["snow", "bare_ground"], stand: "tuft", soon: true }, // (AREAS.pass soonDecals)
   rug: { on: ["packed_earth"], stand: "rug" },
 };
 for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.drawn; }
@@ -326,6 +341,7 @@ export const AREAS = {
     word: ["snow", "mountain", "road"], feel: "the road the fog came down", light: "day", weather: "snow",
     ramps: ["c7dcd0", "9babb2", "7f708a", "0b8a8f"],
     recipe: [["noise", ["snow"], "bare_ground", 0.2, 5]],
+    soonProps: [["snow_rock", 1.4], ["snow_rock_low", 1.2], ["snow_boulder", 1.6], ["frost_brush", 1.6]], soonDecals: [["frost_grass", 1]], soonAfter: { fence: "snow_fence" },
     // (fewer, bigger trees: the snow map's own pines and bare trees go, about 130 of them, and about 45 frosted
     // ones twice the size stand in their place, each alone, with saplings and a log or two between)
     clear: ["pine", "pine_snowy", "pine_tall", "pine_dead", "tree_bare_snowy"],
@@ -374,6 +390,7 @@ export const AREAS = {
       ["swap", ["high"], "slate_shelf", 1],
       ["swap", ["shallows"], "tarn_shallows", 1],
     ],
+    soonWater: "tarn_shallows",
     props: [["watchtower_ruin", 1.5], ["bent_pine", 3], ["cairn", 2]], propOn: ["heather", "grass", "slate_shelf", "peat"], density: 0.012,
     decals: [["heather_ring", 2]], landmark: "great_watchtower",
     air: ["slanting_rain", "mist", "flash"], sound: "wind across the heather, a cracked bell, thunder", hazard: "lightning",
@@ -394,6 +411,7 @@ export const AREAS = {
       ["swap", ["shallows"], "still_pool", 1],
       ["noise", ["shadow", "cave_floor"], "glow_moss", 0.08, 5],
     ],
+    soonWater: "still_pool",
     props: [["stalactite", 3], ["geode", 2], ["glow_thread", 2]], propOn: ["cave_floor", "shadow", "crystal_floor", "glow_moss"], density: 0.014,
     decals: [["ink_marks", 1]], landmark: "geode_chamber",
     air: ["drips", "crystal_glint"], sound: "drips, and a hum that changes note past each crystal", hazard: "dark",
@@ -415,6 +433,7 @@ export const AREAS = {
       ["swap", ["deep_water"], "black_water", 1],
       ["swap", ["bridge"], "boardwalk", 1],
     ],
+    soonAfter: { deep_water: "black_water" },
     props: [["standing_stone", 2.5], ["broken_arch", 1], ["blue_caps", 2.5], ["sunken_statue", 0.8]], propOn: ["grass", "marsh", "shadow", "flowers"], density: 0.012,
     decals: [["moon_lily", 3]], landmark: "stone_ring",
     air: ["fog_bank", "wisps", "moon_glow"], sound: "almost none: muffled steps, the music drops away, a far bell", hazard: "fog",
@@ -612,6 +631,7 @@ export function registerGround(ground, soon = false) {
     for (const [k, v] of Object.entries(base)) if (!SKIP.has(k)) o[k] = v && typeof v === "object" ? structuredClone(v) : v;
     Object.assign(o, g.opts || {}, g.soonOpts || {}, { anim: !!g.anim, stands: g.stand }); // (`stands`: the built-in ground whose colour it takes on the mini-map)
     ground.addGround(g.id, g.name, g.text || base.text, o, g.stand);
+    if (g.soon && g.watery && ground.WATERY) ground.WATERY.add(g.id); // (water as the shallows are: no fenced plot in it, no landing on it)
     added.push(g.id);
   }
   return added;
@@ -627,7 +647,7 @@ export function registerProps(ground, soon = false) {
   if (!ground || typeof ground.addProp !== "function" || !ground.PROPS) return added;
   for (const p of Object.values(AREA_PROPS)) {
     if (!shows(p, soon) || ground.PROPS[p.id]) continue;
-    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1 });
+    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1, looks: p.alt ? 2 : 1 });
     added.push(p.id);
   }
   return added;
@@ -691,7 +711,7 @@ export function openWays(map, adv, { over, with: boards }, walks) {
  * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
  * stand-in. Props are only put where they can't cut a way off: every prop stands in a ring of open, prop-free ground.
  * Never on the ground kept round the starts. Returns the map (changed in place), with `map.area` and `map.variant`.
- * `soon`: with the art that waits for the prototype adv_floors (the rows marked `soon`).
+ * `soon`: with the art that waits for a prototype, adv_level_art or adv_floors (the rows marked `soon`).
  */
 export function dressMap(map, id, rand = Math.random, ground = null, variant = null, soon = false) {
   const a = AREAS[id];
@@ -765,6 +785,10 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   // the tiles as drawn: the real ground where battlemap knows it, else its stand-in
   for (let i = 0; i < adv.length; i++) if (adv[i] !== map.tiles[i]) map.tiles[i] = show(adv[i]);
   map.advTiles = adv;
+  if (soon && a.soonWater && known(a.soonWater)) { // (one water: the area's own shallows round its deep water too, not the lake's)
+    if (!Array.isArray(map.under)) map.under = new Array(cols * rows).fill(null);
+    map.tiles.forEach((g, i) => { if (g === "deep_water") map.under[i] = [a.soonWater]; });
+  }
   // props: the landmark first (far from the starts, toward the map's top), then the signature props
   const free = (i, foot) => {
     const x = i % cols, y = Math.floor(i / cols);
@@ -818,29 +842,30 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     const pool = far.length ? far : cand;
     for (let t = 0; t < 80 && pool.length; t++) { const pr = placeOne(pid, pool[Math.floor(rand() * pool.length)], { taken: false }); if (pr) { map.advProps.push(pr); break; } }
   }
-  if (a.props.length) {
-    const total = a.props.reduce((s, [, w]) => s + w, 0);
+  const props = soon && a.soonProps ? [...a.props, ...a.soonProps] : a.props, decals = soon && a.soonDecals ? [...a.decals, ...a.soonDecals] : a.decals;
+  if (props.length) {
+    const total = props.reduce((s, [, w]) => s + w, 0);
     const want = Math.round(cols * rows * (a.density || 0.01));
     // (picked among the tiles a prop may stand on, so a walled place like the dungeon is as dressed as an open one)
     const on = [];
     for (let i = 0; i < adv.length; i++) if (a.propOn.includes(adv[i])) on.push(i);
     for (let k = 0, tries = 0; on.length && k < want && tries < want * 12; tries++) {
       const i = on[Math.floor(rand() * on.length)];
-      let roll = rand() * total, pid = a.props[0][0];
-      for (const [id2, w] of a.props) { roll -= w; if (roll <= 0) { pid = id2; break; } }
+      let roll = rand() * total, pid = props[0][0];
+      for (const [id2, w] of props) { roll -= w; if (roll <= 0) { pid = id2; break; } }
       const pr = placeOne(pid, i);
       if (pr) { map.advProps.push(pr); k++; }
     }
   }
   map.props.sort((p, q) => p.y - q.y || p.x - q.x);
   // decals, flat on the ground
-  if (a.decals.length) {
-    const total = a.decals.reduce((s, [, w]) => s + w, 0);
+  if (decals.length) {
+    const total = decals.reduce((s, [, w]) => s + w, 0);
     const want = Math.round(cols * rows * 0.01);
     for (let k = 0, tries = 0; k < want && tries < want * 10; tries++) {
       const i = Math.floor(rand() * adv.length);
-      let roll = rand() * total, did = a.decals[0][0];
-      for (const [id2, w] of a.decals) { roll -= w; if (roll <= 0) { did = id2; break; } }
+      let roll = rand() * total, did = decals[0][0];
+      for (const [id2, w] of decals) { roll -= w; if (roll <= 0) { did = id2; break; } }
       const d = AREA_DECALS[did];
       if (!d || !d.on.includes(adv[i]) || map.propTiles[i]) continue;
       const real = !!(ground && ground.DECALS && ground.DECALS[did]) && !waits(d);
@@ -854,6 +879,12 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   map.light = v.light || a.light;
   map.weather = v.weather || a.weather;
   return map;
+}
+/** The grounds laid into a dressed map afterwards (the jump's fenced plot and islet, advjump.js), as the area's own where
+ * its new art is on (`soonAfter`). `tiles` is changed in place. */
+export function ownGrounds(tiles, id, ground) {
+  const own = (AREAS[id] || {}).soonAfter;
+  if (own && ground && ground.TERRAIN) for (let i = 0; i < tiles.length; i++) if (own[tiles[i]] && ground.TERRAIN[own[tiles[i]]]) tiles[i] = own[tiles[i]];
 }
 /** The smallest body of water reaching the map's edge that counts as open sea (tiles). */
 export const SEA_MIN = 40;

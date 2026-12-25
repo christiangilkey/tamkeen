@@ -37,9 +37,9 @@
  *   letters: loose letters round the layout's middle place, for whoever comes that far
  *   hazard: "first": the area's hazard is on floor 1 only (no ink rolls upstairs, no gates in the open hall) */
 export const FLOOR_AREAS = {
-  mines: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 4, move: { satchels: 2, chests: ["big", "shrine"] }, name: "The lower gallery" },
+  mines: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 4, move: { satchels: 2, chests: ["big", "shrine"] }, own: ["cave_floor", "cave_floor_low"], name: "The lower gallery" },
   // a cavern that is one glowing lake, an island in it: the only bright place in the dark grotto
-  grotto: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "shrine"] }, layout: "lake", letters: 18,
+  grotto: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "shrine"] }, layout: "lake", own: ["cave_floor", "cave_floor_low"], letters: 18,
     name: "The lake below", there: "Down to the lake below.", back: "Back up." },
   // under the cells and corridors, one long hall under water: dry walkways, or wading straight across
   dungeon: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "big"] }, layout: "hall", own: ["stone_floor", "dungeon_lower_floor"], letters: 18, hazard: "first", art: "dungeon_",
@@ -294,17 +294,18 @@ export function layLower(kind, { cols, rows, seed = 0, rand = Math.random, theme
  * floor 1), and the grounds the layout wants on top are laid (`show(id)`: the tile that ground is drawn as today).
  * `own` [from, to]: the area's plain floor becomes this floor's own, the ground under everything there too. */
 export function finishLower(lower, show = (id) => id, own = null) {
-  if (!lower || !lower.lay) return lower;
+  if (!lower) return lower;
   if (own && lower.advTiles) {
     const [from, to] = own, tile = show(to);
     for (let i = 0; i < lower.advTiles.length; i++) if (lower.advTiles[i] === from) { lower.advTiles[i] = to; lower.tiles[i] = tile; }
     lower.base = tile;
     if (Array.isArray(lower.under) && lower.tiles.includes("flooded_floor")) lower.tiles.forEach((g, i) => { if (g === "deep_water") lower.under[i] = ["flooded_floor"]; }); // (a pit in this water, not in a lake's)
   }
+  if (!lower.lay) return lower;
   const gone = (q) => !!q.landmark || q.taken !== undefined;
   for (const q of lower.props) if (gone(q)) for (let k = 0; k < (q.w || 1); k++) lower.propTiles[q.y * lower.cols + q.x + k] = null;
   lower.props = lower.props.filter((q) => !gone(q));
   if (lower.advProps) lower.advProps = lower.advProps.filter((q) => !gone(q));
-  for (const [i, g] of lower.lay.over) if (/^(cave_floor|shadow|glow_moss|stone_floor)$/.test((lower.advTiles || lower.tiles)[i])) { if (lower.advTiles) lower.advTiles[i] = g; lower.tiles[i] = show(g); }
+  for (const [i, g] of lower.lay.over) if (/^(cave_floor|cave_floor_low|shadow|glow_moss|stone_floor)$/.test((lower.advTiles || lower.tiles)[i])) { if (lower.advTiles) lower.advTiles[i] = g; lower.tiles[i] = show(g); }
   return lower;
 }

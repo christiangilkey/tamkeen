@@ -54,12 +54,16 @@ const LEVELS = {
 };
 const WAITS = new Map();
 const wait = (names, any) => { for (const [dir, list] of Object.entries(names)) for (const n of list.trim().split(/\s+/)) WAITS.set(`${dir}/${n}.png`, any); };
+/** Held back whatever the switches say: these are bigger than the marks today's code cuts them up as. The boss helper's
+ * drawing (branch boss-ideas, advhazards-draw.js FRAMES) reads their size off the picture: once that is joined, empty this list. */
+const HELD = ["strike_mark", "rockfall", "rail_spark"].map((n) => `adventure/fx/${n}.png`);
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
+for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to (the canyon's own are asked for by its own switch, adv_starts). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/;
 
-/** The switches a picture waits for (any one of them is enough), or null: a picture everyone sees. `file`: its name
+/** The switches a picture waits for (any one of them is enough; none: held back for all), or null: a picture everyone sees. `file`: its name
  * under game-art/. */
 export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["adv_high_ground"] : null);
 /** Whether a picture must not show for this player yet. */

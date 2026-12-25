@@ -251,6 +251,12 @@ export function airDrawer({ ctx, want, map, look = null }) {
       });
     },
     snowfall(v, t, f, calm) {
+      const sheet = map.area === "pass" ? fx("pass_snow") : null; // (High pass's own wind-driven snow, prototype adv_level_art: a tiling sheet, slanting one way)
+      if (sheet) {
+        const x0 = Math.floor((v.x + t * 46) / 64) * 64 - t * 46, y0 = Math.floor((v.y - t * 30) / 64) * 64 + t * 30;
+        for (let y = y0; y < v.y + v.h; y += 64) for (let x = x0; x < v.x + v.w; x += 64) cell(sheet, f, 64, 64, x, y, 0.8);
+        return;
+      }
       for (let i = 0; i < (calm ? 20 : 40); i++) { const p = drift(v, i + 160, t, 4, 18, 8); dot(p.x, p.y, C.foam, 0.8, i % 3 ? 1 : 2); }
     },
   };

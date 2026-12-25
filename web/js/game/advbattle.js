@@ -30,7 +30,7 @@ import { bossMove } from "./raid.js";
 import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
-import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
+import { AREAS, GROUND, dressMap, ownGrounds, pickVariant } from "./advareas.js";
 import * as SX from "./advsecrets.js";
 import * as CH from "./advchests.js";
 import * as SD from "./advsealed.js";
@@ -146,7 +146,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
@@ -155,7 +155,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
     arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
-    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, !!(floors && FL.FLOOR_AREAS[area])) || arena;
+    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, levelArt || !!(floors && FL.FLOOR_AREAS[area])) || arena; // (prototype adv_level_art: the levels' new ground, props and decals)
   }
   let floorPlan = null;
   if (floors && !map && FL.FLOOR_AREAS[area]) { // (prototype adv_floors: a second floor on the same sheet, under a band of wall; advfloors.js)
@@ -170,6 +170,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
+  if (levelArt && !laid) ownGrounds(shared.tiles, area, ground); // (the plot's fence and the islet's water, in the area's own)
   const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
