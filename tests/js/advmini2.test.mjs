@@ -100,6 +100,20 @@ test("the Dokkaebi: stand and be caught, and it keeps its hat; leave the hat lyi
   assert.ok(f.adv.hats === 0 && !hatOf(a, f));
 });
 
+test("the Dokkaebi: tread on its newest print and it grabs at once; on the false row's, and that row is gone", () => {
+  const grabs = (tread) => { const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); const spot = { x: me(a).x, y: me(a).y }, T = a.inst.time;
+    assert.ok(until(a, f, () => f.adv.mode === "grab", 6, () => { const p = tread && f.show.prints.find((q) => q.last && q.row === 0); Object.assign(me(a), p ? { x: p.x, y: p.y } : spot); })); return a.inst.time - T; };
+  const led = grabs(true), left = grabs(false); assert.ok(led < 1 && left > led * 1.5, `${led.toFixed(1)} s against ${left.toFixed(1)} s`);
+  const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); f.adv.hats = 2; missed(a, f); f.adv.hats = 2; const spot = { x: me(a).x, y: me(a).y };
+  assert.ok(until(a, f, () => f.adv.mode === "hat" && f.adv.fake && f.show.prints.some((p) => p.last && p.row === 1), 9, () => Object.assign(me(a), spot)));
+  assert.ok(until(a, f, () => !f.adv.fake && f.adv.mode === "hat", 3, () => { const p = f.show.prints.find((q) => q.last && q.row === 1); if (p) Object.assign(me(a), { x: p.x, y: p.y }); }));
+});
+
+test("the Dokkaebi: its hat out of its reach, it still has it back: it never crawls on for ever", () => {
+  const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); missed(a, f); const p = { x: f.x, y: f.y };
+  assert.ok(until(a, f, () => f.adv.mode === "hat", DOKKAEBI.raceS + 0.5, () => { if (f.adv.mode === "race") { Object.assign(f, p); at(a, f, -60); } }));
+});
+
 test("the Dokkaebi: hurt, it sends a second row of prints from your other side, and those never limp", () => {
   const { a, f } = meet("dokkaebi");
   run(a, f, 0.2, () => at(a, f, 70)); f.adv.hats = 2;

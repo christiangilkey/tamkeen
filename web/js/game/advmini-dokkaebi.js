@@ -112,12 +112,19 @@ export function dokkaebiFx(ctx, z, k, left) {
   } else { ctx.fillStyle = "#ffffff"; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) ctx.fillRect(R(z.x + s * (4 + 16 * k)), R(z.y - 8 + i * 3), 1, 2); }
   ctx.globalAlpha = 1;
 }
-/** With its hat on: only its prints, one deep, one light, coming at you. */
-export function hatPrints(ctx, show, time) {
-  for (const p of show.prints || []) { const age = time - p.at; if (age > 1.6) continue; const x = Math.round(p.x), y = Math.round(p.y), w = p.limp ? 5 : 9, h = p.limp ? 3 : 5;
-    ctx.globalAlpha = Math.min(1, 1.7 - age); // (a pale rim and a dark hollow: it has to show on grass, mud and water alike)
-    ctx.fillStyle = "#cddf6c"; ctx.fillRect(x - (w >> 1) - 1, y - (h >> 1), w + 2, h); ctx.fillRect(x - (w >> 1), y - (h >> 1) - 1, w, h + 2); ctx.fillStyle = "#2e222f"; ctx.fillRect(x - (w >> 1), y - (h >> 1), w, h);
-    if (age < 0.4) { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 5; i++) ctx.fillRect(Math.round(x + (i - 2) * (2 + age * 14)), Math.round(y - 3 - age * (14 + (i % 2) * 12)), 2, 2); } // (what it kicks up)
+/** With its hat on: only its prints, one deep, one light, coming at you; dust round the newest of each row, the one to
+ * tread on. (A pale edge two px wide round a dark hollow: it has to show on grass, mud and water, and at night.) */
+export function hatPrints(ctx, show, time, calm = false) {
+  const R = Math.round;
+  for (const p of show.prints || []) {
+    const age = time - p.at; if (age > 1.8 && !p.last) continue;
+    const x = R(p.x), y = R(p.y), w = p.limp ? 8 : 14, h = p.limp ? 5 : 8, l = x - (w >> 1), t = y - (h >> 1);
+    ctx.globalAlpha = p.last ? 1 : Math.max(0.25, Math.min(1, 1.9 - age));
+    ctx.fillStyle = LINE; ctx.fillRect(l - 3, t - 1, w + 6, h + 2); ctx.fillRect(l - 1, t - 3, w + 2, h + 6);
+    ctx.fillStyle = p.last ? "#ffffff" : "#fbff86"; ctx.fillRect(l - 2, t, w + 4, h); ctx.fillRect(l, t - 2, w, h + 4);
+    ctx.fillStyle = "#2e222f"; ctx.fillRect(l, t, w, h);
+    if (!p.last) continue;
+    for (let i = 0; i < 6; i++) { const k = calm ? 0.5 : (time * 1.5 + i / 6) % 1, g = i * 1.047 + 0.4, d = w * 0.7 + 5 + k * 7, s = k < 0.35 ? 4 : k < 0.7 ? 3 : 2; ctx.globalAlpha = 1 - k * 0.8; ctx.fillStyle = "#c7dcd0"; ctx.fillRect(R(x + Math.cos(g) * d - s / 2), R(y + Math.sin(g) * d * 0.55 - k * 8 - s / 2), s, s); } // (a puff)
   }
   ctx.globalAlpha = 1;
 }

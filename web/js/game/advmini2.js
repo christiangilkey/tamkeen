@@ -6,7 +6,7 @@
 // can't be beaten unless "their right side is exploited" (Encyclopedia of Korean Folk Culture, National Folk Museum of
 // Korea, by way of en.wikipedia.org/wiki/Dokkaebi; its hat of hiding and its club from the same museum's Folk Literature).
 //   The trick: TAKE ITS HAT. The hat hides it: only its prints come at you, one deep, one light (its right leg is the bad
-//   one). They stop, and it grabs. Step out of its arms and it falls over that leg and its hat rolls off: run and get it
+//   one). Tread on the newest one and it trips and grabs there and then; else it grabs when it gets to you. Step out of its arms and it falls over that leg and its hat rolls off: run and get it
 //   before it has crawled there. It has another up its sleeve, a smaller one. At the third it can't hide any more.
 //   In our world: its matches used to settle quarrels, and the loser bought the jelly. It has forgotten when one is over.
 //
@@ -25,7 +25,8 @@ export const DOKKAEBI = {
   hits: 12, unseen: 0.5, shown: 1,                     // ordinary attacks to fall; what a hit counts for while only its prints show, and while it can be seen
   hats: 3, hat: 0.22,                                  // how many hats it has; what losing one takes, a share of its health (the last one ends the match)
   wake: 92, leash: 400, hatS: 3.4, hatWalk: 1.35, hatFrom: 104, closeR: 56, // how long it comes at most; its walk under the hat; how far off it starts, so there are prints to watch; how near a blow can find it
-  downS: 0.9, crawl: 0.9, rollR: 46, takeR: 15, gapS: 0.8, // fallen over; its crawl to its hat; how far the hat rolls; how near you take it; how long it feels in its sleeve for the next
+  treadR: 15, treadS: 0.35,                            // tread this near its newest print and it trips and grabs at once; how soon that can be
+  downS: 0.9, crawl: 0.9, rollR: 46, takeR: 15, raceS: 5.5, gapS: 0.8, // fallen over; its crawl to its hat; how far the hat rolls; how near you take it; after this long it has it back, wherever it lies; how long it feels in its sleeve for the next
 };
 export const KUI = {
   hits: 10, drum: 0.5,                                    // ordinary attacks to fall, at full worth; what a hit on its drum of a hide counts for
@@ -93,7 +94,8 @@ function hatOn({ a, f, me, api }, s, v) {
   // hurt, it sends a second row of prints from your other side. They are all deep: the limp gives the real one away
   s.fake = s.hats >= 2 || f.hp < f.max * 0.4 ? { x: 2 * me.x - f.x, y: 2 * me.y - f.y, last: null, n: 0 } : null;
 }
-const print = (v, x, y, limp, at) => { v.prints.push({ x, y, limp, at }); if (v.prints.length > 40) v.prints.shift(); };
+const print = (v, x, y, limp, at, row = 0) => { for (const p of v.prints) if (p.row === row) p.last = false; v.prints.push({ x, y, limp, at, row, last: true }); if (v.prints.length > 40) v.prints.shift(); };
+const newest = (v, row) => (v.prints || []).find((p) => p.row === row && p.last);
 /** Somewhere to one side of it for its hat to land, as far as you are from it, so it is a race. */
 function rollSpot({ f, me, api }) {
   const to = Math.atan2(me.y - f.y, me.x - f.x), sd = api.rand() < 0.5 ? 1 : -1;
@@ -104,7 +106,7 @@ export const MINI2_TICK = {
   dokkaebi(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "dokkaebi", side: -1, gone: [] }), T = api.time;
     v.side = -1; v.now = T;
-    if (rest(ctx, s, v, T, DOKKAEBI, () => { s.hats = 0; hatOn(ctx, s, v); say(api, "Its hat hides it! When it grabs and misses, take the hat."); })) {
+    if (rest(ctx, s, v, T, DOKKAEBI, () => { s.hats = 0; hatOn(ctx, s, v); say(api, "Step on its newest print, dodge, and take its hat!"); })) {
       v.unseen = false; if (s.hats || s.fake) { s.hats = 0; s.fake = null; } a.things = a.things.filter((t) => t.kind !== "magic_hat" || t.of !== f.id);
       return true;
     }
@@ -114,10 +116,13 @@ export const MINI2_TICK = {
       if (away(f, last) > 11) { const n = last.n + 1; print(v, f.x + (n % 2 ? 4 : -4), f.y, n % 2 === 0, T); s.last = { x: f.x, y: f.y, n }; }
       if (f.hidden === near) { f.hidden = !near; if (!near && a.engaged === f.id) a.engaged = null; } // (close by, a blow can find it)
       if (s.hats && !s.stoned && d > 64 && T > s.at + 0.35) { f.nextAt = T; api.attack("dokkaebi_stones"); if (f.act) { f.act = null; s.stoned = T + 0.9; return true; } }
-      if ((d < 20 && T > s.at + 0.8) || T > s.at + DOKKAEBI.hatS + (s.stoned ? 0.9 : 0)) { f.act = null; f.nextAt = T; api.attack("dokkaebi_grab"); if (f.act) { s.mode = "grab"; s.grab = null; } }
+      const on = (row) => { const p = newest(v, row); return !!p && T > s.at + DOKKAEBI.treadS && away(me, p) < DOKKAEBI.treadR; };
+      if (on(0)) { s.trip = T; v.flash = T; } // (you trod on its heel: it trips, shows for a blink, and grabs there and then)
+      if (s.fake && on(1)) { s.fake = null; v.prints = v.prints.filter((p) => p.row !== 1); } // (nobody there: the false row is gone)
+      if (s.trip === T || (d < 20 && T > s.at + 0.8) || T > s.at + DOKKAEBI.hatS + (s.stoned ? 0.9 : 0)) { f.act = null; f.nextAt = T; api.attack("dokkaebi_grab"); if (f.act) { s.mode = "grab"; s.grab = null; } }
       else api.follow({ x: me.x, y: me.y }, DOKKAEBI.hatWalk);
       const k = s.fake, step = Math.hypot(f.x - x0, f.y - y0);
-      if (k && Math.hypot(k.x - me.x, k.y - me.y) > 26) { const n = Math.hypot(me.x - k.x, me.y - k.y); k.x += ((me.x - k.x) / n) * step; k.y += ((me.y - k.y) / n) * step; if (!k.last || away(k, k.last) > 11) { k.n++; print(v, k.x + (k.n % 2 ? 4 : -4), k.y, false, T); k.last = { x: k.x, y: k.y }; } }
+      if (k && Math.hypot(k.x - me.x, k.y - me.y) > 26) { const n = Math.hypot(me.x - k.x, me.y - k.y); k.x += ((me.x - k.x) / n) * step; k.y += ((me.y - k.y) / n) * step; if (!k.last || away(k, k.last) > 11) { k.n++; print(v, k.x + (k.n % 2 ? 4 : -4), k.y, false, T, 1); k.last = { x: k.x, y: k.y }; } }
       return true;
     }
     if (s.mode === "grab") {
@@ -145,7 +150,7 @@ export const MINI2_TICK = {
       if (T < s.at + DOKKAEBI.downS) { v.pose = "down"; return true; }
       v.pose = null;
       if (!s.slammed && d < 48 && !pending(a, f)) { f.nextAt = T; api.attack("dokkaebi_slam"); if (f.act) { s.slammed = true; return false; } }
-      if (away(f, hat) < 12) { hatOn(ctx, s, v); return true; }
+      if (away(f, hat) < 12 || T > s.at + DOKKAEBI.raceS) { hatOn(ctx, s, v); return true; } // (or something was in its way: it has it back all the same)
       api.walkTo({ x: hat.x, y: hat.y }, DOKKAEBI.crawl);
       return true;
     }
