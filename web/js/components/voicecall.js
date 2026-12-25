@@ -2,7 +2,8 @@
 // Conversation. One phone can't run an AI app's call and the live helper at once (Android lets no app hear another
 // app's call), so here Tamkeen makes the call itself: the learner talks, the AI answers out loud (Google's Gemini Live,
 // voicecall.js), what it says appears as it says it, every word tappable, with up to three things to say next. The
-// learner's own words are not written down.
+// learner's own words are not written down. With the prototype "call_script" (the owner, 2026-12-25) the call fills the
+// screen and both sides stand in one script, the learner's mistakes marked at once (callscript.js here and in js/).
 //
 // It runs on the learner's own "Gemini key for calls", a setting of its own: no other key is used for calls, and this
 // one for nothing but calls (the owner). The key is tried before each call. The key field here is the one in Settings.
@@ -26,17 +27,24 @@ import { feature } from "../prototype.js";
 import { micProblem } from "../review/pronounce.js";
 import { kindOf } from "../trouble.js";
 import { CALL_KEY, checkCallKey, clock, makeCall } from "../voicecall.js";
+import { callScriptView } from "./callscript.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { KEY_GUIDES, showKeyHelpOver } from "./keyhelp.js";
 import { openModal } from "./modal.js";
 
 const TOLD = "callPrivacyTold";   // the line about where the voice goes has been read once on this device
+const TOLD_SCRIPT = "callPrivacyToldScript"; // ... and the one that says the learner's words are written down too
+const FIXES = "callCorrections";  // "0": the learner switched the corrections off (call_script)
+const FOLDED = "callIdeasFolded"; // "1": "You could say" is folded away (call_script)
 const LINES = 40;                 // turns of the AI's kept on the screen
 const NO_SPACE = ["ja", "zh", "th"];
 const ICON = { question: "question", focus: "target", help: "words" };
 
 const savedKey = () => cleanKey(((state.status && state.status.settings) || {})[CALL_KEY] || "");
-const told = () => { try { return localStorage.getItem(TOLD) === "1"; } catch { return false; } };
+const kept = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off: asked or chosen again next time */ } };
+const toldKey = () => (feature("call_script") ? TOLD_SCRIPT : TOLD);
+const told = () => kept(toldKey()) === "1";
 
 let goodKey = "";                 // the key that last worked, so the next call starts without trying it again
 
@@ -152,6 +160,25 @@ export async function openVoiceCall(opts) {
   else if (await requireCallAge(opts)) callSheet(opts, false); // (the question came between the tap and here: no sound yet)
 }
 
+/** The parts only the whole-screen call has (prototype "call_script"): its own top row, the fold, the quiet line. */
+function fullScreen(el) {
+  el.classList.add("vc-full");
+  const top = el.querySelector(".vc-top");
+  const now = h(`<div class="vc-now"></div>`);
+  now.append(...top.children);
+  top.append(h(`<h2 class="vc-title">Voice call</h2>`), now,
+    h(`<label class="lvh-key vc-fixes"><span>Corrections</span><input type="checkbox" role="switch"></label>`),
+    h(`<button type="button" class="ghost icon vc-x" data-close title="Close" aria-label="Close">${icon("close", 24)}</button>`));
+  el.querySelector(".vc-privacy").textContent = t("What you say goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.");
+  const head = el.querySelector(".vc-ideas h3");
+  const fold = h(`<button type="button" class="vc-fold">${icon("chevron", 16)}</button>`);
+  fold.prepend(...head.childNodes);
+  head.append(fold);
+  const paused = h(`<p class="vc-paused" role="status" hidden>Corrections are paused for now. The call goes on.</p>`);
+  el.querySelector(".vc-said").after(paused);
+  return { title: top.querySelector(".vc-title"), now, fixes: top.querySelector("input"), fold, paused, folded: false, waiting: false };
+}
+
 function callSheet(opts, fromTap) {
   const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", useOwn = () => {} } = opts;
   const gap = NO_SPACE.includes(lang) ? "" : " ";
@@ -170,6 +197,7 @@ function callSheet(opts, fromTap) {
       <button type="button" class="danger-solid vc-hang">${icon("hangup", 20)}<span>Hang up</span></button>
     </div></div>`);
   const $ = (s) => el.querySelector(s);
+  const full = feature("call_script") ? fullScreen(el) : null; // (the whole screen, one script: callscript.js)
   const [dot, word, time, problem, keyBox, privacy, said, lines, ideas, list, startBtn, ownBtn, muteBtn, hangBtn] =
     [".lvh-dot", ".lvh-state", ".vc-time", ".vc-problem", ".vc-key", ".vc-privacy", ".vc-said", ".vc-lines", ".vc-ideas", ".lvh-idealist", ".vc-start", ".vc-own", ".vc-mute", ".vc-hang"].map($);
   const field = callKeyField({ onSaved: () => { problem.hidden = true; } });
@@ -182,6 +210,29 @@ function callSheet(opts, fromTap) {
   let heard = [], turns = 0;
   let asking = false, again = false, aiOff = false;
   const live = () => view === "call";
+  const script = full && callScriptView({
+    lang, variety, level, explain, hopeless, why: kindOf,
+    ask: (prompt) => { if (!callsOpenNow()) throw new Error("NO_KEY"); return askJson({ provider: "gemini", model: "", key: savedKey(), effort: "low" }, prompt, transport); },
+    onSay: (text) => { if (audio) audio.sayingWord(text); },
+    paused: (yes) => { full.paused.hidden = !yes; },
+  });
+  if (full) {
+    lines.replaceWith(script.el);
+    said.removeAttribute("aria-label"); // (the script inside it has its own)
+    $(".vc-said > .lvh-empty").remove();
+    full.fixes.checked = kept(FIXES) !== "0";
+    script.setMarks(full.fixes.checked);
+    full.fixes.onchange = () => { keep(FIXES, full.fixes.checked ? "1" : "0"); script.setMarks(full.fixes.checked); };
+    fold(kept(FOLDED) === "1");
+    full.fold.onclick = () => { fold(!full.folded); keep(FOLDED, full.folded ? "1" : "0"); if (!full.folded && full.waiting) suggest(); };
+  }
+  /** "You could say" folded away: no ideas are asked for until it is opened again. */
+  function fold(yes) {
+    full.folded = yes;
+    full.fold.setAttribute("aria-expanded", String(!yes));
+    list.hidden = yes;
+  }
+  const nothingSaid = () => (full ? script.empty : !lines.children.length);
 
   function show(next) {
     view = next;
@@ -192,11 +243,12 @@ function callSheet(opts, fromTap) {
     ownBtn.hidden = next !== "ready";
     muteBtn.hidden = hangBtn.hidden = next !== "call";
     time.hidden = next === "ready" || !length && next === "ended";
-    said.hidden = next === "ready" || (next === "ended" && !lines.children.length);
+    said.hidden = next === "ready" || (next === "ended" && nothingSaid());
     if (next !== "call") ideas.hidden = true;
     if (next === "ready") { keyBox.hidden = !!savedKey(); privacy.hidden = told(); }
     else { keyBox.hidden = true; privacy.hidden = true; }
-    $(".vc-top").hidden = next === "ready";
+    $(".vc-top").hidden = next === "ready" && !full;
+    if (full) { full.title.hidden = next !== "ready"; full.now.hidden = next === "ready"; }
     tick();
   }
 
@@ -259,10 +311,13 @@ function callSheet(opts, fromTap) {
       return li;
     }));
     ideas.hidden = false;
+    // (the script above keeps its height when shorter ideas take the place of longer ones)
+    if (full) list.style.minHeight = `${Math.max(parseFloat(list.style.minHeight) || 0, list.offsetHeight)}px`;
     lines.scrollTop = lines.scrollHeight;
   }
   const builtIn = () => showIdeas(offlineIdeas({ lang, variety, topic, heard, focus, turn: turns }).ideas);
   async function suggest() {
+    if (full) { heard = script.aiSaid(KEEP_LINES); full.waiting = full.folded; if (full.folded) return; }
     if (!heard.length || !live() || !callsOpenNow()) return;
     if (aiOff) { builtIn(); return; }
     if (asking) { again = true; return; }
@@ -286,7 +341,7 @@ function callSheet(opts, fromTap) {
     problem.textContent = text;
     problem.hidden = false;
     field.quiet();
-    show(lines.children.length ? "ended" : "ready");
+    show(nothingSaid() ? "ready" : "ended");
   }
   let aged = false; // (sent back to the age question, once)
   function failKind(kind) {
@@ -301,7 +356,7 @@ function callSheet(opts, fromTap) {
     call = null; audio = null;
     if (c) c.hangUp();
     if (a) a.close();
-    settle(true);
+    if (full) script.end(); else settle(true);
     stage = "";
     clearInterval(ticking);
     if (lock) lock.release().catch(() => {});
@@ -336,12 +391,12 @@ function callSheet(opts, fromTap) {
       field.input.focus();
       return;
     }
-    if (!privacy.hidden) { try { localStorage.setItem(TOLD, "1"); } catch { /* asked again next time */ } }
+    if (!privacy.hidden) keep(toldKey(), "1");
     audio = mine;
     problem.hidden = true;
-    lines.replaceChildren();
-    $(".lvh-empty").hidden = false;
-    ideas.hidden = true;
+    if (full) { script.reset(); list.replaceChildren(); list.style.minHeight = ""; full.waiting = false; }
+    else { lines.replaceChildren(); $(".lvh-empty").hidden = false; }
+    ideas.hidden = !full;
     heard = []; turn = null; turns = 0; aiOff = false; began = 0; length = 0;
     setMute(false);
     stage = "checking";
@@ -357,13 +412,14 @@ function callSheet(opts, fromTap) {
     }
     if (audio !== mine) return;
     call = makeCall({
-      key, lang, prompt,
+      key, lang, prompt, mine: !!full,
       on: {
-        state(s) { if (audio !== mine) return; if (s === "ended") { hangUp(); return; } stage = s; if (s === "talking" && !began) began = Date.now(); tick(); },
+        state(s) { if (audio !== mine) return; if (s === "ended") { hangUp(); return; } stage = s; if (s === "talking" && !began) began = Date.now(); if (full && s === "lost") script.end(); tick(); },
         audio: (b) => mine.play(b),
-        said: (s) => { if (audio === mine) addText(s); },
-        interrupted: () => { mine.hush(); if (audio === mine) settle(true); },
-        turn: () => { if (audio !== mine) return; settle(true); turns++; suggest(); },
+        said: (s) => { if (audio !== mine) return; if (full) script.said(s); else addText(s); },
+        heard: (s) => { if (full && audio === mine) script.heard(s); },
+        interrupted: () => { mine.hush(); if (audio !== mine) return; if (full) script.interrupted(); else settle(true); },
+        turn: () => { if (audio !== mine) return; if (full) script.turn(); else settle(true); turns++; suggest(); },
         failed: (k) => { if (audio === mine) failKind(k); },
       },
     });
@@ -401,16 +457,20 @@ function callSheet(opts, fromTap) {
   window.addEventListener("online", back);
   window.addEventListener("pagehide", hangUp);
   // Escape during a call closes a word's popup, never the call (caught before the sheet hears it).
+  let shutAt = 0; // (call_script: when Escape last closed a word or a mistake's card)
   const onEscape = (e) => {
-    if (e.key !== "Escape" || !live()) return;
+    if (e.key !== "Escape" || [...document.querySelectorAll(".modal-back")].pop() !== m.el && full) return;
+    if (full && script.closeTop()) { shutAt = Date.now(); e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (!live()) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     word.click(); // (a tap beside the popup closes it)
   };
   const m = openModal({
-    title: t("Voice call"), wide: true, cls: "vc-modal",
+    title: t("Voice call"), wide: true, cls: full ? "vc-modal vc-whole" : "vc-modal", cross: !full,
     onClose() {
       stop();
+      if (full) script.close();
       view = "ended";
       stopWords();
       document.removeEventListener("visibilitychange", back);
@@ -420,6 +480,12 @@ function callSheet(opts, fromTap) {
     },
   });
   m.body.append(el);
+  if (full) {
+    script.listen(el, () => word.click());
+    // Android's back button and a controller's B send Escape, then press the X if the screen is still there: when that
+    // Escape closed something open over the call, the X waits for the next press.
+    m.el.addEventListener("click", (e) => { if (!e.isTrusted && Date.now() - shutAt < 100 && e.target.closest("[data-close]")) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
   const stopWords = courseWords(el, { dialect: variety, onSay: (text) => { if (audio) audio.sayingWord(text); } });
   window.addEventListener("keydown", onEscape, true);
   // A stray tap beside the sheet must not end a call.

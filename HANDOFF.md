@@ -13161,6 +13161,32 @@ consumer use", and paid use only for people in Europe and the UK. Options and pi
 Main Chat's notes folder. Google's Prohibited Use Policy changes on
 2027-01-05: read it again first.
 
+### The whole-screen call with one script and live corrections (prototype `call_script`, 2026-12-25; not tried with real Gemini)
+
+**What the owner asked for** (2026-12-25): the call covers the whole screen, the X at the top right; words "clickable always",
+not only once a sentence is finished; the AI's words and the learner's in one script; "a very immediate grammar correction in
+the form of a line through what you said", clickable; "don't have the AI mention it while you're talking to it"; corrections
+can be switched off.
+
+**Where.** `web/js/callscript.js` (pure: words as they arrive, who spoke when, the question for the mistakes, which answers can
+be trusted, when to ask), `components/callscript.js` (the script on the screen and the mistake's card), and small branches in
+`components/voicecall.js` (`full`: everything the new screen adds; without the switch the old screen runs as before),
+`voicecall.js` (`mine: true` adds `inputAudioTranscription` to the first message and gives `heard`), `convprompt.js` and
+`grammarladder.js` (`quiet`: the AI never speaks of mistakes; the interview and the copied prompt are untouched).
+
+- **Order.** Google promises no order for the learner's words. Words that arrive while the AI is answering, and hasn't been
+  interrupted, go before that answer; after "interrupted" they are a new line. Late pieces go to the line they belong to.
+- **Words.** A finished word is never drawn again, so nothing shown moves or loses its tap. The last word waits for its next
+  piece; in Japanese, Chinese and Thai the last two, as the next letters can change where they are cut.
+- **Corrections.** One small request (Gemini 3.1 Flash-Lite, the key for calls) for each turn of two words or more, 0.6
+  seconds after the turn is over; again only if a late piece changed the line. Shown only when the wrong stretch stands word
+  for word, and once only, in what was said, and the fix changes more than accents, capitals, punctuation or a repeated word.
+  At a limit or offline: a quiet line, tried again after a minute; a refused key: none for the rest of the call.
+- **"You could say"** folds away (remembered); folded, no ideas are asked for.
+- **Cost** (Google's prices on 2026-12-25): both sides' written words are charged as text output, $4.50 a million tokens.
+- **Tests:** `tests/js/callscript.test.mjs`; `python -u tools/design/callscript.py OUTDIR` plays whole calls with a pretend
+  Google in a hidden browser (checks and pictures). **To do at release:** translate its lines (`tools/i18n`).
+
 ## YouTube's captions by the browser extension: prototype `extension_youtube` (2026-12-19)
 
 YouTube refuses the web app's go-between, so the extension reads captions on the video's own page, in the learner's own
