@@ -20,6 +20,7 @@
 // page about a controller once one of its buttons has been pressed.
 
 import { api, hideMenu, saveSettings, showMenu } from "./app.js";
+import { stopTyping } from "./micturn.js";
 import {
   ACTIONS, actionFor, actionOf, cleanSetting, firstPressed, fullMap, inputName, nearest, newPressState, padKind,
   heldNow, isController, newTrust, pairName, pressesFrom, readInputs, settle, shortOf, standardize, STICK_AS_DPAD, trustNow,
@@ -404,6 +405,7 @@ const BOXES = [".fix-back", ".tour", ".modal-back", "#ctxmenu:not([hidden])", ".
   '[role="dialog"]:not(.rv):not(.word-bubble)', '[role="alertdialog"]', '[aria-modal="true"]:not(.rv)'].join(", ");
 
 /** The box open over the page, if any (the one on top): the controller moves inside it only. */
+export const topBox = () => overlay();
 function overlay() {
   // (a game's page with the reviewer docked in it, the farm or the fishing pond, is the reviewer's screen, not a box
   // over it: its cards take A and the answer buttons as the plain reviewer's do; a choice box opened over it is one)
@@ -772,9 +774,13 @@ export function pressHighlighted() {
  *  of that tab"), instead of going to another page, or leaving the app from Home, with the popup still open. */
 export function closeTopBox() {
   const box = overlay();
+  if (stopTyping(box)) return true; // (a notes box is listening, prototype notes_mic: that first, then what it is in)
   if (box) { closeBox(box); return true; }
-  // (prototype cancel_card: an attack's card or question is up: back is its Cancel, and the battle goes on)
+  // (prototype cancel_card: an attack's card or question is up: back is its Cancel, and the battle goes on; the card's own
+  // settings, open over it, go first)
   const cancel = Array.from(document.querySelectorAll(".live-wrap .card-cancel")).find((el) => visible(el, false));
+  const settings = cancel && document.querySelector(".live-wrap .rv-docked .rv-settings:not([hidden])");
+  if (settings) { settings.hidden = true; return true; }
   if (cancel) { cancel.click(); return true; }
   // a live battle (game/livebattle-ui.js) covers the page: back is its X, which asks "Leave the battle?" first
   // (else the page under the battle would change, unseen, while the fight went on)
@@ -787,6 +793,7 @@ export function closeTopBox() {
 
 function back() {
   const box = overlay();
+  if (stopTyping(box)) return;
   if (box) { closeBox(box); return; }
   const top = topArea();
   const screen = top || screenLayer(SCREEN_TOOLS);

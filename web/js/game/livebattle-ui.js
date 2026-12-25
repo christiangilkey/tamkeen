@@ -3066,6 +3066,7 @@ export function runLiveBattle(setup, vocab) {
     if (k === "h" && b.quiz) { e.preventDefault(); useHint(); return; }
     if (k === "p" && !b.quiz) { e.preventDefault(); drinkPotion(); return; }
     if (b.aiming && (e.key === " " || e.key === "Enter")) { e.preventDefault(); aimNow(); shoot(); return; }
+    if (e.key === "Escape" && e.repeat && feature("cancel_card")) { e.preventDefault(); return; } // (held down after it cancelled a card: it doesn't pause as well)
     if (e.key === "Escape" && !b.over) { e.preventDefault(); if (!cancelQuestion()) pause(); }
   };
   const onKeyUp = (e) => { held.delete(e.code); if (pressing && pressing.key === e.code) letGo(); };

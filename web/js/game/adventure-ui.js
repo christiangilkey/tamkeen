@@ -43,6 +43,7 @@ import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
+import { topBox } from "../gamepad.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -521,11 +522,15 @@ function makeHud(a, pictures = () => null) {
   // reach the card first, then stop here (the hint key would look for a question that isn't there; WASD would be eaten).
   const keepKeys = (e) => {
     if (!wrap.classList.contains("adv-fight")) return;
-    if (e.key === "Escape" && !e.defaultPrevented && !cancel.hidden) { if (!document.querySelector(".modal-back, .game-sheet-wrap, .tour")) cancel.click(); } // (a box over the card has its own Escape)
+    if (e.key === "Escape" && !e.defaultPrevented && !cancel.hidden) { if (!e.repeat && !boxOver && !document.querySelector(".modal-back, .game-sheet-wrap, .tour")) cancel.click(); } // (a box over the card has its own Escape; and one press, held down or not, closes one thing)
     else if (e.key === "Escape" && !e.defaultPrevented && !leave.hidden) leave.click();
     e.stopPropagation();
   };
   if (CARDS) document.addEventListener("keydown", keepKeys);
+  // (a menu is gone again before keepKeys and awayKey hear the key that closed it: seen here, before anything acts on it)
+  let boxOver = false;
+  const seeBox = (e) => { boxOver = e.key === "Escape" && !!topBox(); };
+  if (feature("cancel_card")) window.addEventListener("keydown", seeBox, true);
   const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
@@ -607,7 +612,7 @@ function makeHud(a, pictures = () => null) {
   };
   pressNow(away, doAway);
   const awayKey = (e) => { // (on the document, added as the cards come up: after the cards' own keys, which take Escape while their settings or a typing box are open)
-    if (e.key !== "Escape" || e.defaultPrevented || e.repeat || !canAway() || document.querySelector(".modal-back, .game-sheet-wrap, .tour")) return;
+    if (e.key !== "Escape" || e.defaultPrevented || e.repeat || !canAway() || boxOver || document.querySelector(".modal-back, .game-sheet-wrap, .tour")) return;
     if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault(); e.stopPropagation(); // (not the battle's own Escape as well, which pauses)
     doAway();
@@ -973,6 +978,6 @@ function makeHud(a, pictures = () => null) {
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }
