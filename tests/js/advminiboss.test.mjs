@@ -83,15 +83,24 @@ test("hit at its meal it starts up and stays hungry", () => {
   const { a, f } = bird();
   run(a, 0.4, stay(a, f, 60));
   const l = a.things.find((t) => t.kind === "gold_lump");
-  Object.assign(f.adv, { mode: "eating", lump: l.id, at: a.inst.time });
+  Object.assign(f.adv, { mode: "eating", lump: l.id, at: a.inst.time, first: false }); // (its first lump it finishes whatever you do)
   f.hp = f.max; AB.hurtFoe(a, f, 10, []);
   assert.equal(f.adv.mode, "hungry");
   assert.ok(Math.abs(f.max - f.hp - 10 * ALICANTO.hungry) < 1e-6 && !l.eaten);
 });
 
+test("its first lump lies in plain sight, it goes to it at once, and nothing puts it off that one", () => {
+  const { a, f, lumps } = bird();
+  run(a, 0.4, stay(a, f, 60)); const spot = { x: me(a).x, y: me(a).y }, l = lumps().find((t) => t.first); assert.ok(l);
+  assert.ok(Math.hypot(l.x - spot.x, l.y - spot.y) < 70, "near you");
+  const seen = []; let t = 0; for (; t < 5 && f.adv.mode !== "full"; t += DT) { run(a, DT, () => { Object.assign(me(a), spot); f.hp = f.max; if (seen.length % 9 === 5) AB.hurtFoe(a, f, 10, []); }); seen.push(f.adv.mode); }
+  assert.ok(f.adv.mode === "full" && seen.includes("going") && seen.includes("eating") && l.eaten, `${t.toFixed(1)} s`);
+  assert.ok(ALICANTO.taste < ALICANTO.fullS / 2, "a small one: it is soon hungry again");
+});
+
 test("standing by its gold keeps it off that lump", () => {
   const { a, f, lumps } = bird();
-  run(a, 0.4, stay(a, f, 60));
+  run(a, 0.4, stay(a, f, 60)); f.adv.first = false;
   const keep = lumps()[0];
   for (const t of lumps()) if (t !== keep) t.eaten = true; // (only this one left)
   run(a, 14, () => { f.hp = f.max; Object.assign(me(a), { x: keep.x, y: keep.y + 6 }); });

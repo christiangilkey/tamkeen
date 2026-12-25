@@ -26,6 +26,8 @@ export const AMPHISBAENA_RIG = {
     spit: (rig, inp) => { const go = (inp.t || 0) >= (inp.at || 0.8); return { lift: 1, chains: two(inp, go ? { up: [4, 22], curl: 4, rate: 30 } : { up: [5, 38], curl: -8, rate: 9 }, DOWN) }; },
     /** One head takes the other's neck: a wheel. */
     hoop: (rig, inp) => { const turn = inp.calm ? 0 : rig.clock * 300, go = (inp.t || 0) >= (inp.at || 0.8), base = go ? turn : -90 + (inp.t || 0) * 60; return { lift: 12, rate: 16, chains: { a: { ang: base, curl: 34, wave: 0, up: [14, 14], rate: 22 }, b: { ang: base + 180, curl: 34, wave: 0, up: [14, 14], rate: 22 } }, open: { wings: 0 } }; },
+    /** The sleeper is up and over the coils, at the other's neck. */
+    bite: (rig, inp) => { const over = inp.calm ? 1 : Math.min(1, ((inp.show || {}).biteK || 0)); return { lift: 3, chains: two(inp, { up: [2, 4], wave: 0.2, rate: 14 }, { up: [6 + over * 6, 34], curl: 30 * over, wave: 0.1, rate: 20 }), open: { wings: 1 } }; },
     swap: (rig, inp) => ({ lift: 2, chains: two(inp, { up: [3, 6], wave: 0.3, rate: 7 }, { up: [3, 16], wave: 1, rate: 12 }), open: { wings: 1 } }),
     dizzy: (rig, inp) => { const w = inp.calm ? 0 : Math.sin(rig.clock * 5) * 18; return { lift: 0, chains: two(inp, { up: [2, 7], off: w }, { up: [2, 7], off: -w }), open: { wings: -0.3 } }; },
     fall: (rig, inp) => ({ lift: 0, rate: 6, chains: two(inp, DOWN, DOWN), open: { wings: -0.6 } }),
@@ -72,7 +74,14 @@ function fx(ctx, z, k, left, calm) {
   else for (let i = 0; i < 12; i++) { const a = i * 0.524, d = z.r * (0.3 + 0.7 * k); ctx.fillStyle = i % 2 ? "#a884f3" : "#eaaded"; ctx.fillRect(R(z.x + Math.cos(a) * d), R(z.y + 3 + Math.sin(a) * d * 0.6 - (calm ? 0 : Math.sin(Math.PI * k) * 12)), 3, 3); }
   ctx.globalAlpha = 1;
 }
+/** Over everything (STAND-INS): three Zs going up from the head that sleeps, and a star where one has bitten the other. */
+function marks(ctx, S, now, calm) {
+  const R = Math.round, p = S.sleeper, b = S.bit, k = b ? (S.now - b.at) / 0.6 : 9;
+  if (p) for (let i = 0; i < 3; i++) { const u = calm ? i / 3 + 0.15 : (now / 1800 + i / 3) % 1, w = 6 + R(u * 5), x = R(p.x + 6 + u * 12), y = R(p.y - 26 - u * 26); ctx.globalAlpha = Math.min(1, 2.2 - u * 2); for (const [c, o] of [[LINE, 1], ["#ffffff", 0]]) { ctx.fillStyle = c; ctx.fillRect(x - o, y - o, w + o * 2, 2 + o * 2); ctx.fillRect(x - o, y + w - o, w + o * 2, 2 + o * 2); for (let j = 0; j < w; j++) ctx.fillRect(x + w - 2 - R(j * (w - 2) / w) - o, y + j - o, 2 + o * 2, 1 + o * 2); } }
+  if (k < 1) { ctx.globalAlpha = 1 - k * k; for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.39, d = calm ? 13 : 7 + k * 15, x = R(b.x + Math.cos(a) * d), y = R(b.y - 14 + Math.sin(a) * d), q = i % 2 ? 3 : 5; ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = i % 2 ? "#ffffff" : "#fbff86"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }
+  ctx.globalAlpha = 1;
+}
 /** Its sign: a shed skin with a face at both ends. */
 function skin(ctx, t) { const x = Math.round(t.x), y = Math.round(t.y); for (let i = -20; i <= 20; i++) { const w = Math.abs(i) > 15 ? 7 : 4 + (i & 1), py = y + Math.round(Math.sin(i / 5) * 4); ctx.fillStyle = "#966c6c"; ctx.fillRect(x + i, py - (w >> 1) - 1, 1, w + 2); ctx.fillStyle = i % 4 ? "#c7dcd0" : "#9babb2"; ctx.fillRect(x + i, py - (w >> 1), 1, w); } ctx.fillStyle = LINE; for (const s of [-1, 1]) ctx.fillRect(x + s * 18 - 1, y + Math.round(Math.sin((s * 18) / 5) * 4) - 2, 2, 2); }
 
-export default { id: "amphisbaena", def: AMPHISBAENA_RIG, pic: amphisbaenaPicture, tall: 34, pose: { amphisbaena_lunge: "lunge", amphisbaena_coil: "coil", amphisbaena_spit: "spit", amphisbaena_hoop: "hoop" }, fx, things: { shed_skin: { layer: "under", draw: skin } } };
+export default { id: "amphisbaena", def: AMPHISBAENA_RIG, pic: amphisbaenaPicture, tall: 34, pose: { amphisbaena_lunge: "lunge", amphisbaena_coil: "coil", amphisbaena_spit: "spit", amphisbaena_hoop: "hoop" }, fx, marks, things: { shed_skin: { layer: "under", draw: skin } } };

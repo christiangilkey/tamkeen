@@ -2,18 +2,21 @@
 // Isidore): a serpent with a head at each end, that goes either way or rolls along like a hoop, one head holding the
 // other's neck; its eyes shine like lamps (en.wikipedia.org/wiki/Amphisbaena). No screen code; it plugs in at advminiboss.js MORE.
 //
-//   The trick: ONLY THE SLEEPING HEAD CAN BE HURT. One fights and the other sleeps. Run round the coils to the far end and
-//   hit it: it wakes, the first falls asleep, and you run back. It turns to keep its waking head to you, but slowly.
+//   The trick: SET ITS HEADS ON EACH OTHER. One fights and the other sleeps. Run round the coils and hit the sleeper: it
+//   wakes cross and bites the other, which takes a piece of their health; and now that one sleeps, at the far end, so round
+//   you go again. It turns to keep its waking head to you, but slowly. A blow on the waking head counts for half.
+//   Half beaten it bites its own neck and rolls at you; step off its line and it comes to lie with the sleeper at your side.
 //   In our world: one head watched while the other slept, and they told each other what they saw. They have no word now
 //   for "your turn".
-//   The foe the game knows (what is aimed at and hit) stands where the sleeping head is; its body lies about `mid`.
-import { hpOf, incoming, local, once, rest, row, say } from "./advmini-kit.js";
+//   The foe the game knows (what is aimed at and hit) stands at whichever head is nearer you; its body lies about `mid`.
+import { hpOf, incoming, local, rest, row, say } from "./advmini-kit.js";
 
 export const AMPHISBAENA = {
-  hits: 5.2, asleep: 1, across: 0.4, dizzy: 1.4, // ordinary attacks to fall; what one counts for on the sleeping head, on the same from the waking side of the coils, and on either when it is dizzy
-  long: 54, turn: 0.3, quick: 0.42,        // from its middle to a head (px); radians a second it can turn; below half its health
+  hits: 11, asleep: 1, awake: 0.4,          // ordinary attacks to fall; what one counts for on the sleeping head, and on the waking one
+  bite: 0.2, biteS: 0.4,                  // what the woken head's bite takes, a share of their health; when in the change it comes
+  long: 46, turn: 0.3, quick: 0.42,        // from its middle to a head (px); radians a second it can turn; below half its health
   coils: 24,                               // its middle is solid (px): go round it, or hop over
-  crawl: 26, near: 74, swapS: 0.55, dizzyS: 4, rollEvery: 12, wake: 112, leash: 420,
+  crawl: 26, near: 74, swapS: 0.7, rollEvery: 7, lieS: 1.2, wake: 112, leash: 420, // `lieS`: how long it lies there when it has rolled
 };
 const mem = (f) => f.adv || (f.adv = {});
 /** Where a head is: 1 the waking one, -1 the other; closer in where a wall is in the way. */
@@ -30,7 +33,7 @@ export default {
     row("amphisbaena_lunge", "Lunge", "dusk", 30, { kind: "line", w: 22, len: 104 }, { warn: 0.85, push: 24, text: "The waking head strikes straight out. Step aside, or hop." }),
     row("amphisbaena_coil", "Coil Sweep", "stone", 28, { kind: "circle", r: 38, at: "self" }, { warn: 0.95, push: 30, text: "Its middle thrashes round. Keep off the coils as you go by." }),
     row("amphisbaena_spit", "Cold Venom", "dusk", 24, { kind: "circles", n: 3, r: 17 }, { warn: 1, then: "slow", text: "The waking head spits. Move off the marks." }),
-    row("amphisbaena_hoop", "Hoop Roll", "stone", 34, { kind: "line", w: 30, len: 210 }, { warn: 1.15, push: 44, after: "amphisbaena_hoop", text: "It bites its own neck and rolls. Get off its line; it is dizzy when it stops." }),
+    row("amphisbaena_hoop", "Hoop Roll", "stone", 34, { kind: "line", w: 30, len: 210 }, { warn: 1.15, push: 44, after: "amphisbaena_hoop", text: "It bites its own neck and rolls. Get off its line: it stops with its sleeping head by you." }),
   ],
   roles: { amphisbaena: { think(ctx) {
     const { a, f, me, api } = ctx, s = mem(f), T = api.time;
@@ -47,30 +50,32 @@ export default {
     if (z.kind === "line") { const u = Math.hypot(me.x - z.x, me.y - z.y) || 1; z.dx = (me.x - z.x) / u; z.dy = (me.y - z.y) / u; z.len = AMPHI_LEN[id]; let k = 12; while (k < z.len && !api.blocked(z.x, z.y, z.x + z.dx * k, z.y + z.dy * k)) k += 8; z.len = Math.min(z.len, Math.max(24, k)); }
     if (roll) { s.mode = "roll"; s.at = T; s.rollAt = T + AMPHISBAENA.rollEvery; }
   } } },
-  after: { amphisbaena_hoop: { landed({ f, z, api }) {
+  after: { amphisbaena_hoop: { landed({ f, me, z, api }) {
     const s = mem(f); let to = { ...s.c };
     for (let k = z.len; k > 20; k -= 10) { const x = z.x + z.dx * k, y = z.y + 4 + z.dy * k; if (api.canStand(x, y)) { to = { x, y }; break; } }
-    s.c = to; s.mode = "dizzy"; s.at = api.time; f.act = null;
-    once(s, "told2", () => say(api, "Round and round: both heads are dizzy. Now!"));
+    s.c = to; s.mode = "up"; s.on = -1; f.act = null; f.nextAt = Math.max(f.nextAt, api.time + AMPHISBAENA.lieS); s.lie = api.time + AMPHISBAENA.lieS;
+    s.ang = Math.atan2(s.c.y - me.y, s.c.x - me.x); // (the sleeper is on your side)
   } } },
   tick: { amphisbaena(ctx) {
     const { a, f, me, api } = ctx, h = a.h || 1 / 30, s = mem(f), v = f.show || (f.show = { rig: "amphisbaena", gone: [], end: 1, awake: false }), T = api.time;
     v.now = T;
-    const put = () => { const p = headAt(s, -1, api); api.teleport(p.x, p.y); const m = v.mid || (v.mid = { ...s.c }), k = Math.min(1, h * 9); m.x += (s.c.x - m.x) * k; m.y += (s.c.y - m.y) * k; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; };
+    const put = () => { const p = headAt(s, s.on || -1, api); api.teleport(p.x, p.y); const m = v.mid || (v.mid = { ...s.c }), k = Math.min(1, h * 9); m.x += (s.c.x - m.x) * k; m.y += (s.c.y - m.y) * k; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; };
     if (!s.c || (s.mode && s.mode !== "rest" && Math.hypot(me.x - s.c.x, me.y - s.c.y) > AMPHISBAENA.leash)) { // (its sleeping head lies on its own spot, its body beside it, on the side there is room)
       const way = api.canStand(f.home.x + AMPHISBAENA.long * 0.6, f.home.y) ? 1 : -1; s.c = { x: f.home.x + AMPHISBAENA.long * way, y: f.home.y }; s.ang = way > 0 ? 0 : Math.PI; s.end = 1; v.mid = null; if (s.mode) { s.mode = null; f.hp = f.max; } }
-    if (rest({ ...ctx, d: Math.hypot(me.x - s.c.x, me.y - s.c.y) }, s, v, T, { ...AMPHISBAENA, leash: 1e9 }, () => { s.mode = "up"; s.rollAt = T + 2; say(api, "One head wakes. Only the sleeping one can be hurt: get round to it!"); })) { v.pose = "rest"; v.awake = false; v.mid = { ...s.c }; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; f.x = f.home.x; f.y = f.home.y; return true; }
+    if (rest({ ...ctx, d: Math.hypot(me.x - s.c.x, me.y - s.c.y) }, s, v, T, { ...AMPHISBAENA, leash: 1e9 }, () => { s.mode = "up"; s.rollAt = T + 2; s.on = 1; s.lie = 0; say(api, "Run round and hit the sleeping head: it wakes and bites the other!"); })) { v.pose = "rest"; v.awake = false; v.mid = { ...s.c }; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; f.x = f.home.x; f.y = f.home.y; return true; }
     const mx = me.x - s.c.x, my = me.y - s.c.y, m = Math.hypot(mx, my);
     if (m < AMPHISBAENA.coils && m > 0.5 && s.mode !== "roll" && !me.dash && !me.air && !(a.jump && a.jump.who === me)) { const x = s.c.x + (mx / m) * AMPHISBAENA.coils, y = s.c.y + (my / m) * AMPHISBAENA.coils; if (api.canStand(x, y)) { me.x = x; me.y = y; } }
-    v.awake = true; v.dizzy = s.mode === "dizzy"; v.pose = null;
-    if (s.mode === "roll") { put(); if (!f.act && T > s.at + 2.4) s.mode = "up"; return false; }
-    if (s.mode === "dizzy") { // both its heads hang: whichever is nearer you is the one to hit
-      v.pose = "dizzy"; if (T > s.at + AMPHISBAENA.dizzyS) { s.mode = "up"; v.pose = null; f.nextAt = T + 0.8; }
-      const p = headAt(s, 1, api), q = headAt(s, -1, api); if (Math.hypot(p.x - me.x, p.y - me.y) < Math.hypot(q.x - me.x, q.y - me.y)) { s.ang += Math.PI; s.end = -s.end; }
-      put(); return true;
+    v.awake = true; v.dizzy = false; v.pose = null; v.sleeper = headAt(s, -1, api);
+    if (s.mode === "roll") { v.sleeper = null; put(); if (!f.act && T > s.at + 2.4) s.mode = "up"; return false; }
+    if (s.mode === "swap") { // the woken head snaps at the other, and that one sulks and sleeps
+      v.pose = "bite"; v.biteK = Math.min(1, (T - s.at) / AMPHISBAENA.biteS); v.sleeper = null; put();
+      if (s.bite && T > s.at + AMPHISBAENA.biteS) { s.bite = false; const p = headAt(s, 1, api); v.bit = { at: T, x: p.x, y: p.y }; api.pass(f, f.max * AMPHISBAENA.bite); if (f.leave || f.worn) return true; }
+      if (T < s.at + AMPHISBAENA.swapS) return true;
+      s.ang += Math.PI; s.end = -s.end; s.on = 1; s.mode = "up"; s.struck = false; f.nextAt = Math.max(f.nextAt, T + 0.7); put(); return true;
     }
-    if (s.mode === "swap") { v.pose = "swap"; v.awake = false; put(); if (T < s.at + AMPHISBAENA.swapS) return true; s.ang += Math.PI; s.end = -s.end; s.mode = "up"; s.struck = false; f.nextAt = Math.max(f.nextAt, T + 0.7); put(); return true; }
-    if (s.struck && !incoming(a, me)) { s.struck = false; s.mode = "swap"; s.at = T; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed || z.move === "amphisbaena_spit"); once(s, "told", () => say(api, "It woke, and the other fell asleep. Back round!")); put(); return true; }
+    if (s.struck && !incoming(a, me)) { s.struck = false; s.mode = "swap"; s.bite = true; s.at = T; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed || z.move === "amphisbaena_spit"); put(); return true; }
+    if (!incoming(a, me)) { const p = headAt(s, 1, api), q = headAt(s, -1, api), to = Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y); if (Math.abs(to) > 8) s.on = to < 0 ? 1 : -1; } // (the head you are at is the one you hit)
+    if (T < (s.lie || 0)) { put(); return true; }
     if (!f.act) { // it turns its waking head to you, slowly, and crawls after you if you go far
       const want = Math.atan2(me.y - s.c.y, me.x - s.c.x), off = Math.atan2(Math.sin(want - s.ang), Math.cos(want - s.ang)), most = (f.hp < f.max * 0.5 ? AMPHISBAENA.quick : AMPHISBAENA.turn) * h;
       s.ang += Math.max(-most, Math.min(most, off));
@@ -79,9 +84,6 @@ export default {
     put();
     return false;
   } },
-  hurt: { amphisbaena(ctx) { const s = mem(ctx.f); s.hit = true; if (ctx.burn) return; if (s.mode === "dizzy") { ctx.dmg *= AMPHISBAENA.dizzy; return; }
-    const p = ctx.from, across = !!(p && s.c) && (p.x - s.c.x) * Math.cos(s.ang) + (p.y - s.c.y) * Math.sin(s.ang) > 6; // (thrown from the waking side, over the coils)
-    ctx.dmg *= across ? AMPHISBAENA.across : AMPHISBAENA.asleep;
-    if (across) once(s, "glanced", () => say(ctx.api, "It glanced off the coils. Get round to the sleeping head!")); else if (s.mode === "up") s.struck = true; } },
+  hurt: { amphisbaena(ctx) { const s = mem(ctx.f); s.hit = true; if (ctx.burn) return; const up = s.on === 1; ctx.dmg *= up ? AMPHISBAENA.awake : AMPHISBAENA.asleep; if (!up && s.mode === "up") s.struck = true; } },
 };
 const AMPHI_LEN = { amphisbaena_lunge: 104, amphisbaena_hoop: 210 };
