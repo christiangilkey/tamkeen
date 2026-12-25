@@ -12,7 +12,7 @@ CALLED on answers with lightning; a used rod lies bent until it comes up again; 
   marid_storm_rod_bent_1..4.txt  64 x 48: falls, lies, lies, comes up. The foot stands at the left (its middle x 12,
         ground row 47), the pole kinked above the collar and bent over to the right, the ball dull on the ground, a pale
         upper edge so it shows on dark heather, a thin wisp of smoke from the ball while it lies. No light round it.
-  marid_storm_rod_fly_1..2.txt   16 x 48: the rod in the air, POINTING UP (its point on row 0), pulled out of its stone
+  marid_storm_rod_fly_1..2.txt   16 x 48: the rod in the air, POINTING UP (its point on row 2), pulled out of its stone
         foot, a short crackle behind it at the bottom. The code turns it the way it flies.
 The level's rod (ROD below) is the level artist's own, copied letter for letter from thing_iron_rod.txt, picture 1
 (branch art-storm-tarn), without its soft ground shadow: the code draws that. Everything else is typed here by hand:
@@ -149,11 +149,14 @@ for n, name in ((1, 'falls'), (2, 'lies'), (3, 'lies'), (4, 'comes up')):
 
 # ---------------------------------------------------------------- the rod in the air (16 x 48, pointing up)
 END = ['......0480......', '......0480......', '.......080......', '.......00.......']     # its bare iron end, out of the stone foot
-CRACKLE = {1: ([(5, 38), (4, 39), (4, 40), (5, 41), (4, 43), (10, 37), (11, 38), (11, 39), (10, 41), (11, 42), (11, 44), (7, 41), (8, 42), (7, 43), (7, 44), (8, 46)], [(7, 40), (8, 40), (4, 45), (11, 46)]),
-           2: ([(4, 37), (5, 38), (5, 40), (4, 41), (5, 42), (4, 44), (11, 38), (10, 39), (10, 40), (11, 41), (12, 43), (8, 41), (7, 42), (8, 43), (8, 45), (7, 47)], [(7, 40), (8, 40), (10, 45), (5, 46)])}
+# the crackle behind it: three jagged bolts running back along its end and trailing off, 18 rows (typed corner points)
+CRACKLE = {1: ([[(5, 30), (3, 34), (5, 37), (3, 41), (4, 45)], [(10, 31), (12, 35), (10, 39), (12, 43), (11, 47)], [(7, 40), (8, 43), (6, 45), (8, 47)]], [(7, 40), (8, 41), (4, 36), (11, 37)]),
+           2: ([[(4, 31), (6, 35), (4, 38), (5, 42), (3, 46)], [(11, 30), (10, 34), (12, 38), (10, 42), (12, 46)], [(8, 40), (6, 43), (8, 45), (7, 47)]], [(7, 40), (8, 41), (5, 36), (11, 39)])}
+SPARK = {1: [(8, 0), (6, 1), (10, 2)], 2: [(8, 0), (10, 1), (6, 2)]}                  # a small spark on its point
 for n in (1, 2):
     G = [['.'] * 16 for _ in range(48)]
-    put(G, 0, 0, ROD[2:38]); put(G, 0, 36, END)
-    pale, white = CRACKLE[n]
-    dots(G, pale, 'F'); dots(G, white, '7')
-    write(G, 'marid_storm_rod_fly_%d.txt' % n, 'Marid rod in the air %d of 2 (16x48, points UP: its point on row 0, the crackle behind it at the bottom)' % n)
+    put(G, 0, 2, ROD[2:38]); put(G, 0, 38, END)
+    bolts, white = CRACKLE[n]
+    for b in bolts: run(G, b, 'F')
+    dots(G, white, '7'); dots(G, SPARK[n], 'F'); dots(G, SPARK[n][:1], '7')
+    write(G, 'marid_storm_rod_fly_%d.txt' % n, 'Marid rod in the air %d of 2 (16x48, points UP: its point on row 2, the crackle behind it at the bottom)' % n)
