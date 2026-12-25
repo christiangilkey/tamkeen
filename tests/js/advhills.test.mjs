@@ -144,6 +144,18 @@ test("in the game, ten seeds an area: every tile of a hill has its picture, noth
       hills += g.hills.filter((h) => h.lv === 1).length;
       const P = HG.hillPieces(g), tileOf = (p) => Math.floor(p.y / T) * g.cols + Math.floor(p.x / T);
       const reach = (p) => { const path = battlemap.findPath(a.map, { x: m.x, y: m.y }, p, W); return !!path && path.length > 0 && Math.hypot(path[path.length - 1].x - p.x, path[path.length - 1].y - p.y) < 20; };
+      // a patch of other ground (a trail, ice) stops a tile short of a hill's rock: along its cliffs, the cliffs of what
+      // stands on it and its ramps, and on the ramps, a hill has one ground, so no patch is chopped off square
+      const rock = (x, y) => x >= 0 && y >= 0 && x < g.cols && y < g.rows && g.level[y * g.cols + x] > 0 && (a.map.tiles[y * g.cols + x] === HG.CLIFF || g.ramp[y * g.cols + x]);
+      const edge = new Map();
+      for (let i = 0; i < g.level.length; i++) {
+        if (!g.level[i] || a.map.tiles[i] === HG.CLIFF) continue;
+        const x = i % g.cols, y = Math.floor(i / g.cols);
+        if (!g.ramp[i] && ![[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].some(([dx, dy]) => rock(x + dx, y + dy))) continue;
+        if (!edge.has(g.owner[i])) edge.set(g.owner[i], new Set());
+        edge.get(g.owner[i]).add(a.map.tiles[i]);
+      }
+      for (const [hill, grounds] of edge) assert.equal(grounds.size, 1, `${tag}: hill ${hill} has one ground along its rock, not ${[...grounds]}`);
       for (let i = 0; i < g.level.length; i++) {
         if (!g.level[i]) { assert.notEqual(a.map.tiles[i], g.kind[i] ? "" : "\0"); continue; }
         const p = P.piece(i % g.cols, Math.floor(i / g.cols));
@@ -198,6 +210,37 @@ test("each area its own shape of high ground: High pass climbs three levels, the
   }
   // the shore's hills stand clear of the tide (advhazards.js: it floods sand within 4 tiles of the sea)
   for (const seed of SEEDS) { const a = areaOf("shore", seed), g = a.high; if (a.hazard && a.hazard.parts && a.hazard.parts.tide) for (const i of a.hazard.parts.tide.low) assert.equal(g.level[i], 0, "a hill tile in the tide"); }
+});
+
+test("the Waystone keeps clear of the hills, and its guardian fights on open ground: never on a hilltop, never in a cliff", () => {
+  for (const id of AREAS) for (const seed of SEEDS) {
+    const a = areaOf(id, seed), g = a.high, w = a.things.find((t) => t.kind === "waystone"), tag = `${id} ${seed}`;
+    const tx = Math.floor(w.x / T), ty = Math.floor(w.y / T);
+    for (let y = ty - 5; y <= ty + 5; y++) for (let x = tx - 6; x <= tx + 6; x++) if (x >= 0 && y >= 0 && x < g.cols && y < g.rows) assert.equal(g.level[y * g.cols + x], 0, `${tag}: no hill within the Waystone's room (${x - tx}, ${y - ty})`);
+    assert.ok(Math.hypot(w.x - a.inst.starts.me.x, w.y - a.inst.starts.me.y) >= 300, `${tag}: still far from the start`);
+  }
+  // the fight itself, five seeds a level (a fresh area each: it is played): the guardian wakes on low ground beside
+  // the Waystone, never stands in rock, and gets its attacks in
+  for (const id of AREAS) for (const seed of SEEDS.slice(0, 5)) {
+    const a = area(seed, { id }), g = a.high, w = a.things.find((t) => t.kind === "waystone"), m = me(a), tag = `${id} ${seed}`;
+    a.foes.length = 0; a.points = -1e9;
+    Object.assign(m, { x: w.x, y: w.y + 16 });
+    AB.openSeal(a, w.id);
+    for (let i = 0; i < 40 && a.phase === "explore"; i++) AB.sealAnswer(a, { remembered: i % 2 === 0, ms: 2000, uid: "c" + i }, Date.now() + i * 3000);
+    AB.closeSeal(a);
+    const f = a.foes.find((x) => x.guardian);
+    assert.ok(f, `${tag}: the guardian comes`);
+    assert.equal(HG.levelAt(g, f.x, f.y), 0, `${tag}: it wakes on low ground`);
+    assert.ok(Math.hypot(f.x - w.x, f.y - w.y) < 120, `${tag}: beside its Waystone`);
+    let acts = 0;
+    for (let i = 0; i < 15 / DT && !a.over && f.hp > 0; i++) {
+      for (const c of a.inst.mine) c.hp = c.max;
+      AB.step(a, DT);
+      assert.notEqual(a.map.tiles[Math.floor(f.y / T) * g.cols + Math.floor(f.x / T)], HG.CLIFF, `${tag}: never in a cliff`);
+      if (f.act || a.zones.some((z) => z.foe === f.id)) acts++;
+    }
+    assert.ok(acts > 30, `${tag}: it fights (${acts} frames of attack in 15 s)`);
+  }
 });
 
 test("off, the areas are as they were: no hills, the same map, the same finds", () => {
@@ -339,10 +382,10 @@ test("a hill is drawn from its set's pictures: the stand-in while they are on th
 test("a set not in the game is never asked for; the rampart's eight face variants are all used; Mistmere never asks for a middle row", () => {
   const had = globalThis.document;
   try {
-    const storm = drawn(areaOf("storm", 1));
+    const storm = drawn({ high: { ...areaOf("storm", 1).high, set: "canyon" } }); // (Cíbola's own ledges: named, not drawn yet)
     storm.state.ready = true;
     storm.frame();
-    assert.ok(!HG.CLIFF_READY.meadow, "the meadow set is not in the game yet");
+    assert.ok(!HG.CLIFF_READY.canyon, "the canyon set is not in the game yet");
     assert.equal(cliffAsked(storm).length, 0, "nothing asked for");
     assert.ok(storm.pics.length && storm.pics.every((p) => p.log.some((c) => c[0] === "fillRect") && !p.log.some((c) => c[0] === "drawImage")), "the stand-in");
     const fort = drawn(areaOf("fort", 4), { "rampart_face_top.png": 128, "rampart_face_foot.png": 128, "rampart_face_mid.png": 128, "rampart_face.png": 128 });
@@ -351,6 +394,12 @@ test("a set not in the game is never asked for; the rampart's eight face variant
     const cuts = new Set(fort.pics.flatMap((p) => p.log.filter((c) => c[0] === "drawImage" && /rampart_face_(top|foot)\.png$/.test(c[1].name)).map((c) => c[2])));
     assert.ok([...cuts].some((x) => x >= 64) && [...cuts].every((x) => x < 128 && x % 16 === 0), `the rampart's faces: cut at ${[...cuts].sort((p, q) => p - q).join(", ")}`);
     for (const seed of SEEDS.slice(0, 5)) { const m = drawn(areaOf("mistmere", seed)); m.state.ready = true; m.frame(); assert.ok(cliffAsked(m).length > 10 && !cliffAsked(m).some((f) => /face_mid|ramp_s_mid/.test(f)), "marsh: no middle row"); }
+    // the green sets' middle row was laid out for an older willow only: none of their levels has a face over two tiles
+    for (const id of ["willow", "storm", "shore"]) for (const seed of SEEDS.slice(0, 5)) {
+      const a = areaOf(id, seed), m = drawn(a); m.state.ready = true; m.frame();
+      assert.ok(a.high.hills.every((h) => h.face <= 2), `${id} ${seed}: no face over two tiles`);
+      assert.ok(cliffAsked(m).length > 10 && cliffAsked(m).every((f) => new RegExp(`cliffs/${HG.CLIFF_SET[id]}_`).test(f)) && !cliffAsked(m).some((f) => /face_mid|ramp_s_mid/.test(f)), `${id} ${seed}: its own set, no middle row`);
+    }
   } finally { globalThis.document = had; }
 });
 

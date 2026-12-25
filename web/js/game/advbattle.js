@@ -591,9 +591,35 @@ function slabNear(a, p) {
   return p;
 }
 
+/** The room the Waystone keeps from the hills (tiles each way, west-east and north-south; prototype adv_high_ground):
+ * its guardian wakes beside it and needs open ground to fight on, never a cliff at its back or a hilltop to be stuck on. */
+const WAY_ROOM = [6, 5];
+/** Whether no raised ground lies within the Waystone's room of `p`. */
+function offHills(a, p) {
+  const g = a.high, T = battlemap.TILE, tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
+  for (let y = ty - WAY_ROOM[1]; y <= ty + WAY_ROOM[1]; y++) for (let x = tx - WAY_ROOM[0]; x <= tx + WAY_ROOM[0]; x++) if (x >= 0 && y >= 0 && x < g.cols && y < g.rows && g.level[y * g.cols + x]) return false;
+  return true;
+}
+/** The Waystone's place with hills about: where it would stand anyway if that is clear of them, or the nearest spot
+ * that is (its slab fitting, still far from the start), ring by ring; no random draws. On a map that has none, as it was. */
+function wayOffHills(a, p) {
+  if (!a.high || !a.high.level || offHills(a, p)) return p;
+  const from = a.inst.starts.me;
+  for (let r = 24; r <= 720; r += 24) {
+    const n = Math.max(8, Math.round((Math.PI * 2 * r) / 24));
+    for (let k = 0; k < n; k++) {
+      const q = { x: p.x + Math.cos((k / n) * Math.PI * 2) * r, y: p.y + Math.sin((k / n) * Math.PI * 2) * r };
+      if (q.x < 72 || q.y < 30 || q.x > a.width - 72 || q.y > a.height - 30) continue;
+      const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, q.x, q.y, walker("grove"), { from }) : q;
+      if (s && dist(s, from) >= 300 && offHills(a, s) && slabFits(a, s)) return s;
+    }
+  }
+  return p;
+}
+
 /** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = a.world ? a.world.way : slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
+  const way = a.world ? a.world.way : wayOffHills(a, slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 }));
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
   const up = a.high ? a.high.hills.filter((hl) => hl.prize === "satchel").slice(0, 2) : []; // (prototype adv_high_ground: something worth the climb: one of the area's own satchels, none added)
   for (let i = 0; i < (a.world ? WD.BIG_AREAS[a.area].satchels : SATCHELS); i++) {

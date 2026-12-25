@@ -141,10 +141,14 @@ const FULL = Object.keys(CLIFF_PIECES);
 /** The sets whose pictures are in the game, and which pictures each has. A set not named here is never asked for (a
  * picture that is not there would be asked for again and again), and its hills keep the plain stand-in; a tile whose
  * picture a set lacks keeps it too. To switch a finished set on, add its row; tests/js/advhills.test.mjs checks its
- * files and their sizes. Drawn and waiting on their art branches to be joined (2026-12-24), their rows ready:
- *   willow: [...FULL, "top", "top_tint"],
+ * files and their sizes. The green sets' middle row (face_mid, ramp_s_mid) was laid out for an older willow only: no
+ * level of theirs has a face over two tiles (a test holds it), so it is never asked for; look at it before one does.
+ * Drawn and waiting on its art branch to be joined (2026-12-24), its row ready:
  *   temple: ["face_top", "face_top_end_w", "face_top_end_e", "face_foot", "face_foot_end_w", "face_foot_end_e", "stair_s_top", "stair_s_foot", "top", "top_spiral", "rim_w", "rim_e", "shadow_s", "shadow_e"], */
 export const CLIFF_READY = {
+  willow: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
+  meadow: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
+  shore: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   snow: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   volcanic: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   rampart: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
@@ -441,7 +445,36 @@ export function layHigh(map, start, open, plan, T = 16, opts = null) {
     }
   });
   if (!hills.length) return null;
+  edgeGround(map, level, ramp, owner, hills);
   return { ...kinds(map, level, ramp, T), tall, owner, hills };
+}
+
+/** A patch of other ground on a hill (a dirt trail in the snow, a sheet of ice) never runs into the hill's rock, where
+ * the cliff would chop it off square: the strip of a hill's ground along its own cliffs and ramps, along the cliffs
+ * of a level standing on it, and the ramps themselves take the hill's main ground, so the patch ends a tile short
+ * with the rounded edge it has everywhere else, and a trail ends at the foot of the stairs. */
+function edgeGround(map, level, ramp, owner, hills) {
+  const { cols, rows, tiles } = map, at = (x, y) => y * cols + x;
+  const main = new Map();
+  for (const h of hills) {
+    const count = {};
+    for (let y = h.y0; y < h.y0 + h.h; y++) for (let x = h.x0; x < h.x0 + h.w; x++) {
+      const i = at(x, y);
+      if (owner[i] === h.id && tiles[i] !== CLIFF && !ramp[i]) count[tiles[i]] = (count[tiles[i]] || 0) + 1;
+    }
+    const best = Object.keys(count).sort((p, q) => count[q] - count[p] || (p < q ? -1 : 1))[0];
+    if (best) main.set(h.id, best);
+  }
+  const rock = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && level[at(x, y)] > 0 && (tiles[at(x, y)] === CLIFF || ramp[at(x, y)]);
+  const change = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = at(x, y), to = main.get(owner[i]);
+    if (!level[i] || !to || tiles[i] === CLIFF || tiles[i] === to) continue;
+    let edge = !!ramp[i];
+    for (let dy = -1; dy <= 1 && !edge; dy++) for (let dx = -1; dx <= 1 && !edge; dx++) if ((dx || dy) && rock(x + dx, y + dy)) edge = true;
+    if (edge) change.push([i, to]);
+  }
+  for (const [i, to] of change) tiles[i] = to;
 }
 
 /**
