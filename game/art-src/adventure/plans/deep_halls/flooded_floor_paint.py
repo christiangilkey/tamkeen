@@ -16,7 +16,7 @@ def middle(v, f):
         s = P.SWAY[(f + ph) % 4]
         for i, c in enumerate(crest): im.putpixel(((x + s + i) % 16, y), hx(P.COL[c]))
         for i in range(1, len(crest)): im.putpixel(((x + s + i) % 16, (y + 1) % 16), hx(P.COL['k']))
-    if v == 0:
+    if v == P.DRIP_TILE:
         for j, r in enumerate(P.DRIP[f]):
             for i, c in enumerate(r):
                 if c != '.': im.putpixel((P.DRIP_AT[0] + i, P.DRIP_AT[1] + j), hx(P.COL[c]))
@@ -26,7 +26,7 @@ def sheet(f):
     src = SRC.crop((64 * f, 0, 64 * f + 64, 64))
     for m in range(1, 16):
         ox, oy = m % 4 * 16, m // 4 * 16
-        mid = middle(1, f)
+        mid = middle(0, f)
         for y in range(16):
             for x in range(16):
                 c = src.getpixel((ox + x, oy + y))
