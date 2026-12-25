@@ -15,7 +15,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 64, 64
 LEG = {'O': '#2e222f', 'W': '#ffffff', 'h': '#eaaded', '1': '#ed8099', '2': '#cf657f', '3': '#a24b6f', 'd': '#6b3e75',
-       'a': '#f68181', 'r': '#f04f78', 'k': '#c32454', 'q': '#831c5d',
+       'a': '#f68181', 'p': '#ed8099', 'r': '#f04f78', 'k': '#c32454', 'q': '#831c5d',
        'c': '#ffffff', 'y': '#eaaded', 'o': '#cf657f', 'g': '#a884f3', 'e': '#f9c22b', 'E': '#f79617'}
 L = [['.'] * W for _ in range(H)]
 def strs(lines):
@@ -83,49 +83,52 @@ strs([# THE BODY, BIG FORM FIRST: low and long. The back makes a shallow S lying
       # lavender light up the front of the chest
       (43, 48, 'g'), (44, 48, 'g'), (45, 48, 'g'), (46, 48, 'g'), (47, 48, 'g'), (48, 48, 'g'), (49, 48, 'g'),
       # THEN THE DETAIL: glints of wet skin, a few freckles
-      (41, 21, 'W'), (41, 38, 'W'), (42, 26, '1'), (43, 30, '1'), (41, 24, '1'), (42, 41, '1'), (45, 27, '2'), (46, 38, '2')])
+      (41, 21, 'W'), (41, 38, 'W'), (42, 26, '1'), (41, 24, '1'), (42, 41, '1'), (45, 27, '2'), (46, 38, '2'),
+      # soft dips of pink coming up into the pale band of the back: by the tail's root, above the hip, behind the shoulder
+      (43, 16, '11'), (43, 19, '111111'), (42, 21, '111'), (44, 30, '1111'), (43, 31, '11')])
 
-# The three near gills fan up and back from behind the jaw, each a pale stalk with soft filaments to both sides, every
-# second one shorter, so the edge is a comb; the tips of the lower filaments hang free. Salmon where lit, crimson in
-# shade, darkest at the root. A third larger than the first typing's. First the one that reaches back (columns): its
-# lower filaments, in shade, hang longer than the upper ones,
-col(17, 17, 'a'); col(18, 16, 'ahrr'); col(19, 18, 'hr'); col(20, 16, 'aahrrr'); col(21, 18, 'rhrk'); col(22, 16, 'aaahrrrrk')
-col(23, 19, 'rhrk'); col(24, 16, 'aaaahrrrrk'); col(25, 19, 'rrhrkk'); col(26, 18, 'aaaahrrrrkk'); col(27, 20, 'rrhrkk')
-col(28, 19, 'aaaahrrrkk'); col(29, 21, 'rrhrk'); col(30, 20, 'aaaahrrkk'); col(31, 23, 'rrhkk'); col(32, 22, 'aaahrkkk')
-col(33, 24, 'rrhkk'); col(34, 23, 'aaahkkq'); col(35, 25, 'rrhkq'); col(36, 25, 'aahkq'); col(37, 27, 'rhq'); col(38, 27, 'khq')
+# The three near gills fan up and back from behind the jaw, each a pale stalk with soft filaments to both sides. They
+# are feathers, not combs: the filaments differ in length, two join here and there, a gap is left now and then, and
+# some tips hang free. Pink where lit, hot pink in shade, crimson only in the deep gaps, darkest at the root. A third
+# larger than the first typing's. First the one that reaches back (columns),
+col(17, 17, 'p'); col(18, 16, 'phr'); col(19, 17, 'phrr'); col(20, 15, 'ppphrrr'); col(21, 18, 'rhr'); col(22, 16, 'ppphrrrr')
+col(23, 17, 'p'); col(23, 19, 'rhrr'); col(24, 15, 'ppppphrrrr'); col(24, 26, 'r'); col(25, 19, 'rrhrr'); col(26, 18, 'pppphrrrrr'); col(27, 19, 'ppphrrk')
+col(28, 20, 'ppphrrrr'); col(29, 22, 'rhr'); col(30, 19, 'ppppphrrr'); col(31, 23, 'rrhrk'); col(32, 22, 'ppphrrk')
+col(33, 24, 'rrhrk'); col(34, 23, 'ppphrkq'); col(35, 25, 'rrhkq'); col(36, 25, 'prhkq'); col(37, 27, 'rhq'); col(38, 27, 'khq')
 # then the one that droops over the shoulder (columns),
-col(39, 29, 'khq'); col(38, 29, 'ahk'); col(37, 29, 'aahkk'); col(36, 30, 'rhk'); col(35, 29, 'aaahkkk'); col(34, 31, 'rrhkk')
-col(33, 29, 'aaaahkkkk'); col(32, 32, 'rrhkk'); col(31, 31, 'aaaahkkkk'); col(30, 33, 'rrhkk'); col(29, 32, 'aaaahkkk')
-col(28, 34, 'rrhk'); col(27, 34, 'aaahkkk'); col(26, 36, 'rrhk'); col(25, 36, 'aahk'); col(24, 38, 'ak')
+col(39, 29, 'rhq'); col(38, 29, 'phr'); col(37, 29, 'pphrr'); col(36, 30, 'rhr'); col(35, 29, 'ppphrrr'); col(34, 30, 'pprhrrk')
+col(33, 29, 'pppphrrrr'); col(32, 33, 'rhrk'); col(31, 31, 'pppphrrrr'); col(30, 33, 'rrhrr'); col(29, 33, 'ppphrr'); col(29, 40, 'r')
+col(28, 35, 'rhrk'); col(27, 34, 'ppphrrr'); col(26, 36, 'prhr'); col(25, 36, 'pphr'); col(24, 38, 'pr')
 strs([# and in front of both the tall one (rows), leaning back
-      (7, 35, 'a'), (8, 34, 'ahr'), (9, 35, 'rh'), (10, 33, 'aaahrr'), (11, 34, 'rrhk'), (12, 32, 'aaaaahrrr'), (13, 34, 'rrrhkk'),
-      (14, 31, 'aaaaaahrrrr'), (15, 33, 'rrrrhkk'), (16, 31, 'aaaaaaahrrrr'), (17, 34, 'rrrrhkkk'), (18, 30, 'aaaaaaaahrrrr'),
-      (19, 33, 'rrrrrhkkk'), (20, 32, 'aaaaaaahrrrk'), (21, 35, 'rrrrhkkk'), (22, 33, 'aaaaaahrrkk'), (23, 36, 'rrrhkkq'),
-      (24, 35, 'aaaaahrkk'), (25, 37, 'rrrhkq'), (26, 36, 'aarrhkq'), (27, 38, 'rkhq'), (28, 38, 'kkh'),
-      # tips of its lower filaments hanging free
-      (19, 29, 'a'), (21, 31, 'a'), (23, 32, 'a'), (25, 34, 'a')])
+      (7, 35, 'a'), (8, 34, 'phr'), (9, 34, 'pph'), (10, 33, 'ppphrr'), (11, 35, 'rhr'), (12, 31, 'appppphrr'),
+      (13, 33, 'pprrhrk'), (14, 32, 'ppppphrrrr'), (15, 35, 'rrhr'), (16, 30, 'apppppphrrr'), (17, 31, 'p.pprrrhrrk'),
+      (18, 32, 'pppppphrrrrr'), (19, 34, 'rrrrhrk'), (20, 31, 'appppppphrrr'), (21, 30, 'p...prrrrhrkk'), (22, 34, 'ppppphrrr'),
+      (23, 33, 'p.rrrrhkk'), (24, 36, 'pppphrr'), (25, 35, 'p.rrrhkq'), (26, 36, 'pprrhrq'), (27, 38, 'rrhq'), (28, 38, 'kkh')])
 
-strs([# THE HEAD, BIG FORM FIRST: wide and flat, the widest part of her, carried level; the top of the skull a little
-      # higher than the snout with a soft dip between; a broad rounded shovel snout; pale on top, pink, rose under the
-      # mouth, lavender light under the jaw
-      (25, 43, 'hhhhhhhhhh'),
-      (26, 41, 'hhhhhhhhhhhhhhhhh'),
-      (27, 40, 'hhhhhhhhhhhhhhhhhhhh1'),
-      (28, 39, '1hhhhhhhhhhhhhhhhhhh11'),
-      (29, 39, '11hhhhhhhhhhhhh11111112'),
-      (30, 39, '111111111111111111111222'),
-      (31, 39, '211111111111111111111223'),
-      (32, 39, '221111111111111111122233'),
-      (33, 40, '2211222222222222dddd33'),
-      (34, 40, '32111111112222223333'),
-      (35, 41, '33322222222223333'),
-      (36, 43, '333gggggggg33'),
-      (37, 46, 'ggggggg'),
-      # the long mouth line curls up at the end of the snout
-      (32, 60, 'd'), (31, 61, 'd'),
-      # the small gold eye under its lid, a white glint in it; the far eye's bump; a nostril; freckles
-      (28, 49, 'OOOO'), (29, 49, 'eWeO'), (30, 49, 'EeeO'), (31, 49, '2222'),
-      (27, 57, 'OO'), (28, 57, 'eO'), (29, 59, '3'), (26, 45, 'W'), (27, 44, '1'), (28, 46, '1'), (27, 53, '1')])
+strs([# THE HEAD, BIG FORM FIRST: wide and flat, the widest part of her, carried level. Blunt and round, not pointed:
+      # the skull keeps its height forward and the snout ends in a soft round front about 8 px tall; the lower jaw
+      # comes nearly as far forward as the upper. The lilac cap is deep on the crown, lifts over the eye, comes down
+      # along the top of the snout and thins at the tip. A round full cheek behind the mouth corner, pale on top,
+      # pink turning under it. Lavender light under the jaw.
+      (25, 43, '1hhhhhhhhhhhhh11'),
+      (26, 41, '1hhhhhhhhhhhhhhhh111'),
+      (27, 40, '1hhhhhhhhhh11hhhhh1111'),
+      (28, 39, '2hhhhhhhh111111hhhhh1112'),
+      (29, 39, '211111111111111hhhh11122'),
+      (30, 39, '2111hhhhhh11111111111122'),
+      (31, 39, '211hhhhhhh12222111111222'),
+      (32, 39, '2211hhhh1113111111111222'),
+      (33, 39, '322111111122333333333333'),
+      (34, 40, '3222222222221111112233'),
+      (35, 41, '33222222222222223333'),
+      (36, 43, '333gggggggggg333'),
+      (37, 46, 'gggggggggg'),
+      # the smile: a long soft line that ends under the eye in a small upward hook, one darker pixel in its corner
+      (33, 51, 'd'), (32, 50, '3'),
+      # the small gold eye, a pixel larger, a white glint in it, its dark pupil looking forward; a soft shade under
+      # it and no hard lid above; the far eye; a nostril; freckles
+      (28, 50, 'eWeO'), (29, 50, 'eeOO'), (30, 50, 'Eee3'),
+      (27, 58, '11'), (28, 58, 'eO'), (29, 60, '3'), (26, 45, 'W'), (27, 43, '1'), (26, 49, '1'), (27, 55, '1')])
 
 strs([# the near hind leg: a short thigh, an ankle, three toes
       (48, 15, '1111222'), (49, 15, '11111222'), (50, 15, 'h1112223'), (51, 16, 'h112223'), (52, 16, '1122233'), (53, 16, '112223'),
