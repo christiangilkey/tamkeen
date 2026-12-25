@@ -210,6 +210,17 @@ put(20, 89, 'EMEECCBBBA')
 put(22, 90, 'EECCBBBA')
 put(22, 91, 'BBBAAAAA')
 put(21, 92, 'AAAAFFFFF')
+# The tail's fluke (added 2026-12-25, so he has one tail in every picture: the dive and the leap show it): both lobes,
+# purple with gold ribs, limp on the sand under the tail's end, its outline typed with it. As he kicks, its free end
+# lifts a little: FLUKE_LIFT px at the lobes' tips, half that in the middle, none where it joins the tail.
+FLUKE = ['..................DD', '..........DDDDD.DDQD', '.......DDDQQQQNDNNND', '....DDDQQNNUUNNNNNHD', '..DDTQQNNUUNNNNNNHD', '.DTTQNNDDDDDNNUNNHD', '..DDDDD..DDQQNNUNHD',
+         '.....DDDDQQNNUUNNHD', '...DDTQQQNNUUNNHHD', '....DDDDDDDDDDDDD']
+FLUKE_LIFT = {1: 0, 2: 1, 3: 2, 4: 1, 5: 2, 6: 0, 7: 1}[FR]
+for j, row in enumerate(FLUKE):
+    for i, ch in enumerate(row):
+        if ch != '.':
+            up = FLUKE_LIFT if i <= 8 else FLUKE_LIFT // 2 if i <= 14 else 0
+            if L[85 + j - up][103 + i] == '.' or ch != 'D': L[85 + j - up][103 + i] = ch
 # water flicked off the gasping mouth, and a splash where it hit the sand
 for x, y, c in SPECKS[FR]: put(x, y, c)
 

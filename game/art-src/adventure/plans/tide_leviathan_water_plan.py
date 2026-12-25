@@ -6,7 +6,7 @@ In the water his back is dark (0b8a8f over 0b5e65) with a pale 8ff8e2 rim, so he
 goes over to the stranded picture's lighter teal by its last picture.
 
 How it is made (as the stranded plan): his level head is today's head, carried over unchanged from
-tide_leviathan_idle_1.txt (rows 23-47, columns 0-45). Everything else is typed by hand here:
+tide_leviathan_idle_1.txt (rows 23-47, columns 0-45), without its old frill. Everything else is typed by hand here:
   LOOPS, HOOPS  a piece lying along the water: for every second column its top row and the row of its underside
                 (89 = it stands in the water there; less = water shows under the loop)
   NECKS, TAIL   a piece standing up: for every second row its first and last column
@@ -14,12 +14,14 @@ tide_leviathan_idle_1.txt (rows 23-47, columns 0-45). Everything else is typed b
   FINS, FLUKE, LEGS, CREST, the eye and the marks: typed shapes put at typed places
 The tones inside a piece follow from its typed edges: the pale rim along the back, then 0eaf9b, 0b8a8f, 0b5e65
 inward; on the neck the pale throat with its scute lines along the inner side.
-  swim  1-4: loop 1 sinks while loop 2 rises (4 px), the neck sways 1 px against them, the tail's tip flicks once
+  swim  1-4: he rolls: loop 1 sinks 7 px while loop 2 rises 6 and drifts 2 px sideways, the neck sways 3 px and the
+        head follows it a frame late, the tail's tip flicks once
   dive  1 he looks down, the neck a hook   2 the head goes in, the neck a hoop behind it   3 the hoop rolls
         forward, the gold crest just at the surface   4 the tail stands up in an S, the big fluke spread, water
         running off both tips   5 the fluke's two tips go under, a ring of foam
-  leap  1 out chest first, front legs tucked, the body still bent in the water   2 one long arc, legs tucked back
-        3 coming down head first, legs spread   4 down on the belly with a bounce, the rear still in the air
+  leap  1 out chest first, front legs tucked, the body still bent in the water   2 one long arc, legs tucked back,
+        the fluke folded   3 coming down head first, legs spread, the fluke open   4 down on the belly, the rear
+        still in the air, the fluke flopping down
 Writes tide_leviathan_swim_1..4.txt, _dive_1..5.txt, _leap_1..4.txt."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,13 +37,22 @@ def put(G, x, y, shape, only_empty=False, limit=None):
     for j, row in enumerate(shape):
         for i, c in enumerate(row):
             if c != '.' and 0 <= y + j < limit and 0 <= x + i < W and (not only_empty or G[y + j][x + i] == '.'): G[y + j][x + i] = c
-def level_head(G, dx, dy):
-    """Today's head, unchanged (idle rows 23-47, columns 0-45), moved by dx, dy. The drips under the jaw stay behind."""
+# The frill behind the level head: a fan of four ribbed points sweeping back, bigger than the fins on his back, closed
+# at the bottom into the neck. Typed in the head's own coordinates (its first column is 30, its first row 24).
+FAN = ['...............T', '.............TQQ', '...........TQQN', '.........TQQNN......T', '........QQNNN.....TQQ', '......QQNNNI....TQQN', '.....QNNNII...TQQNN',
+       '...QQNNNIH..TQQNNN....T', '..QNNNNIHHQQQNNNI...TQQ', '.QNNNIIHHQQNNNII..TQQN', '..NNIHHHQNNNNIH.TQQNN', '...IHHHQNNNIIHQQQNNN', '....HHNNNNIHHQQNNNI....T',
+       '.....HNNIIHHQNNNNI...TQQ', '......HIHHHNNNIIH.TQQQN', '.......HHHNNIIHHQQQNNN', '........HHNIHHHQNNNNI', '.........HHHHNNNNII', '..........HHHNNIIH', '...........HHHHH']
+def level_head(G, dx, dy, limit=None):
+    """Today's head, unchanged (idle rows 23-47, columns 0-45), moved by dx, dy, without the old frill behind it and
+    without the drips under the jaw; cut on a slant, the way the neck runs, so no seam shows. Then the new fan."""
+    limit = WATER if limit is None else limit
     for y in range(23, 48):
         for x in range(0, 46):
             c = idle[y][x]
-            if y >= 41 and x >= 44 - (y - 41) * 4: continue                      # cut on a slant, the way the neck runs, so no seam shows
-            if c != '.' and not (c in 'LJ' and y > 44) and 0 <= y + dy < WATER and 0 <= x + dx < W: G[y + dy][x + dx] = c
+            if y >= 41 and x >= 44 - (y - 41) * 4: continue
+            if c == '.' or (c in 'LJ' and y > 44) or (x >= 28 and c in 'NQTHI') or (x >= 30 and y <= 33 and c == 'D'): continue
+            if 0 <= y + dy < limit and 0 <= x + dx < W: G[y + dy][x + dx] = c
+    put(G, 30 + dx, 24 + dy, FAN, True, limit)
 
 # ---------------------------------------------------------------- the tones inside a typed piece
 def tone(do, di, throat):
@@ -158,12 +169,13 @@ NECK = [(34, 30, 44), (36, 26, 45), (38, 22, 45), (40, 20, 45), (42, 20, 45), (4
 NECK_FINS = [(45, 47), (53, 50), (61, 56), (69, 59), (78, 57), (85, 52)]
 
 # ---------------------------------------------------------------- swimming
-SWIM = {1: (0, 0, 0, 0), 2: (2, -2, -1, 0), 3: (4, -4, -1, 1), 4: (2, -2, 0, 0)}      # loop 1 down, loop 2 down (minus = up), neck sideways, tail tip
-for n, (d1, d2, nx, tip) in SWIM.items():
-    G = grid(); level_head(G, nx, -4)
+# loop 1 down, loop 2 down (minus = up), loop 2 sideways, the neck sideways, the head sideways (it follows the neck a frame late), the tail's tip
+SWIM = {1: (0, 2, 0, 0, -1, 0), 2: (3, -1, 1, -2, 0, 0), 3: (7, -4, 2, -3, -2, 1), 4: (3, -1, 1, -1, -3, 0)}
+for n, (d1, d2, x2, nx, hx, tip) in SWIM.items():
+    G = grid(); level_head(G, hx, -4)
     standing(G, NECK, 90, nx); side_fins(G, [(y, x + nx) for y, x in NECK_FINS])
     T = lying(G, LOOP1, 100, 3, d1); marks(G, T); fins(G, T, [(x + 3, b) for x, b in LOOP1_FINS])
-    T = lying(G, LOOP2, 119, 2, d2); marks(G, T, 2); fins(G, T, [(x + 2, b) for x, b in LOOP2_FINS])
+    T = lying(G, LOOP2, 119, 1 + x2, d2); marks(G, T, 2); fins(G, T, [(x + 1 + x2, b) for x, b in LOOP2_FINS])
     put(G, 120, 78 + (d2 // 2), TIP[tip])
     finish(G, 'swim_%d' % n, 'swimming %d of 4' % n)
 
@@ -265,16 +277,23 @@ CHEST = [(26, 50, 58), (28, 46, 59), (30, 42, 60), (32, 38, 61), (34, 34, 62), (
          (54, 29, 69), (56, 30, 70), (58, 32, 72), (60, 33, 73), (62, 35, 75), (64, 37, 76), (66, 39, 78), (68, 41, 79), (70, 43, 81), (72, 45, 82), (74, 47, 84), (76, 49, 85),
          (78, 51, 86), (80, 53, 88), (82, 55, 89), (84, 57, 90), (86, 58, 91), (88, 59, 92)]
 ARC2 = [(30, 34, 56), (33, 32, 57), (36, 30, 58), (39, 28, 58), (42, 26, 58), (45, 24, 58), (48, 23, 57), (51, 21, 56), (54, 20, 55), (57, 19, 54), (60, 18, 53), (63, 17, 51),
-        (66, 17, 50), (69, 17, 49), (72, 17, 48), (75, 17, 47), (78, 18, 46), (81, 19, 45), (84, 20, 45), (87, 21, 45), (90, 23, 45), (93, 25, 45), (96, 27, 46), (99, 29, 47),
-        (102, 32, 48), (105, 34, 49), (108, 37, 50), (110, 39, 51), (112, 42, 52), (114, 44, 53), (116, 46, 54), (118, 48, 54), (120, 50, 55), (122, 51, 55), (124, 53, 56), (126, 54, 56)]
+        (66, 17, 50), (69, 17, 49), (72, 17, 48), (75, 17, 47), (78, 18, 46), (81, 19, 45), (84, 20, 45), (87, 22, 44), (90, 25, 44), (93, 28, 44), (96, 31, 45), (98, 34, 45),
+        (100, 36, 46), (102, 39, 46), (104, 41, 47), (106, 43, 48), (108, 45, 49)]
 ARC3 = [(30, 60, 86), (32, 58, 86), (34, 56, 86), (36, 54, 86), (38, 52, 85), (40, 50, 84), (42, 48, 83), (44, 46, 82), (46, 44, 80), (48, 42, 79), (50, 40, 77), (52, 38, 75),
         (54, 37, 73), (56, 35, 71), (58, 34, 69), (60, 32, 67), (62, 31, 65), (64, 30, 63), (66, 29, 61), (68, 28, 59), (70, 27, 57), (72, 26, 55), (74, 26, 53), (76, 25, 51),
         (78, 25, 50), (80, 24, 48), (82, 24, 47), (84, 24, 45), (86, 24, 44), (88, 24, 42), (90, 24, 41), (92, 24, 40), (94, 25, 39), (96, 25, 38), (98, 26, 38), (100, 27, 38),
-        (102, 28, 38), (104, 29, 38), (106, 30, 39), (108, 31, 39), (110, 33, 40), (112, 34, 41), (114, 36, 42), (116, 38, 43), (118, 40, 44), (120, 42, 45), (122, 44, 47), (124, 46, 48),
-        (126, 48, 49)]
+        (102, 28, 38), (104, 29, 38), (106, 30, 38), (108, 31, 38), (110, 32, 38), (112, 33, 37)]
 FLAT4 = [(30, 67, 92), (33, 66, 92), (36, 65, 93), (40, 64, 93), (44, 63, 93), (48, 62, 93), (52, 62, 93), (56, 62, 93), (60, 63, 93), (64, 64, 93), (68, 65, 93), (72, 66, 93),
-         (76, 68, 93), (80, 69, 92), (84, 70, 92), (87, 71, 91), (90, 71, 90), (93, 71, 88), (96, 70, 87), (99, 69, 85), (102, 68, 83), (105, 66, 80), (108, 65, 78), (111, 63, 75),
-         (114, 62, 73), (117, 61, 70), (119, 60, 68), (121, 59, 66), (123, 59, 64), (125, 59, 63), (126, 59, 62)]
+         (76, 68, 93), (80, 69, 92), (84, 70, 92), (87, 71, 91), (90, 71, 90), (93, 71, 88), (96, 70, 87), (99, 69, 85), (102, 68, 83), (104, 67, 80), (106, 66, 77), (108, 65, 74),
+         (110, 64, 71), (112, 64, 69)]
+ENDS = {2: 110, 3: 114, 4: 114}
+# His tail's fluke as the leap shows it (the dive shows it spread, from behind): both lobes, purple with gold ribs.
+FLUKE_FOLDED = (108, 42, ['....DDDDD', '..DDQQQQQDDDD', '.DNNNUUUNNQQQDDD', 'DNNNNNNNUUUNNQQTD', 'DNNNNNNNNNNUUNQTD', 'DHNNNUUUNNNNNNDD', '.DHHNNNNUUUNNQDD', '..DDHHNNNNNUUQTD',
+                          '....DDDHHNNNNQD', '.......DDDDDDD'])                       # leap 2: trailing, the lobes laid together
+FLUKE_OPEN = (113, 26, ['..........DD', '........DDQTD', '......DDQQNQD', '....DDQNNUNND', '...DQNNUUNNHD', '..DNNNUNNNHD', '.DNNUNNNHHD', 'DNNNNNNHDD', 'DNNNNNND', 'DNNNNUNNDD',
+                        'DNNNNNUUNNDD', '.DHNNNNNUUNQDD', '..DHHNNNNNUNQTD', '...DDHHNNNNNQTD', '.....DDDHHNNQD', '........DDDDD'])   # leap 3: open
+FLUKE_FLOP = (112, 62, ['.DDDD', 'DNNNNDDD', 'DNNUNNQQDD', 'DNNNUUNNQQD', '.DHNNNUUNNQD', '.DHNNNNNUNNQD', '..DHNNDNNUNQTD', '..DHNND.DNNNTD', '...DNQD..DNNQD', '...DNQD...DNQD',
+                        '...DQTD....DTD', '....DD......D'])                                # leap 4: flopping down behind him
 for n in (1, 2, 3, 4):
     G = grid()
     if n == 1:
@@ -291,13 +310,10 @@ for n in (1, 2, 3, 4):
                              [(40, True), (47, True), (54, True), (61, True), (68, True), (75, True), (82, False), (88, False), (94, False), (100, False), (106, False)]),
                          4: (FLAT4, (0, 42), [(14, 88, LEG_SPLAY), (26, 90, LEG_SPLAY), (78, 89, back(LEG_SPLAY))],
                              [(38, True), (45, True), (52, True), (59, True), (66, True), (73, True), (80, False), (86, False), (92, False), (98, False), (104, False), (110, False)])}[n]
-    for y in range(23, 48):                                                     # the level head, whole (no waterline)
-        for x in range(0, 46):
-            c = idle[y][x]
-            if y >= 41 and x >= 44 - (y - 41) * 4: continue
-            if c != '.' and not (c in 'LJ' and y > 44) and 0 <= y + hd[1] < 96: G[y + hd[1]][x + hd[0]] = c
+    level_head(G, hd[0], hd[1], 96)
     for x, y, shape in lg: put(G, x, y, shape, False, 96)
-    T = lying(G, steps, 128, 0, 0, False, 6); fins(G, T, fn, 96)
+    T = lying(G, steps, ENDS[n], 0, 0, False, 6); fins(G, T, [f for f in fn if f[0] + 6 < ENDS[n]], 96)
+    fx, fy, fl = {2: FLUKE_FOLDED, 3: FLUKE_OPEN, 4: FLUKE_FLOP}[n]; put(G, fx, fy, fl, False, 96)
     for k, (i, d, was, new) in enumerate(MARKS):                               # speckles along the flank
         for rep in (0, 34, 68):
             x = 32 + i + rep
