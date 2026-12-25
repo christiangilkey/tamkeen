@@ -29,7 +29,12 @@ def frames(path):
     if bad: sys.exit(path + '\n  ' + '\n  '.join(bad[:40]))
     return out
 def expand(path):
-    fr = frames(path); w, h = len(fr[0][0][2][0]), len(fr[0][0][2]); bad = []
+    fr = frames(path); bad = []
+    size = next(l for l in open(path) if l.startswith('==')).split()[2:]
+    if size:                                              # (a frame may be patches only, on an empty picture)
+        w, h = map(int, size[0].split('x'))
+        for f in fr: f[0][2] = f[0][2] or ['.' * w] * h
+    else: w, h = len(fr[0][0][2][0]), len(fr[0][0][2])
     im = Image.new('RGBA', (w * len(fr), h))
     for n, f in enumerate(fr):
         for k, (x0, y0, rows) in enumerate(f):
