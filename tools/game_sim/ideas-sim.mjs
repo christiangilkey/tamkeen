@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere|dungeon|fort [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere|dungeon|fort|archive [fights 16] --real [--right 0.8] [--beaten silat,ifrit,marid|none]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -17,6 +17,7 @@ import { gapAt, onClean } from "../../web/js/game/advboss-page.js";
 import { litSpots } from "../../web/js/game/advboss-geode.js";
 import { HEAR, unheard } from "../../web/js/game/advboss-mumbler.js";
 import { PIECES, sideOf } from "../../web/js/game/advboss-static.js";
+import { TALE, TRICKS } from "../../web/js/game/advboss-collector.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
 
@@ -93,16 +94,38 @@ export const PLAN = {
     const g = Math.atan2(m.y - f.y, m.x - f.x), to = Math.atan2(l.y - f.y, l.x - f.x), t = Math.atan2(Math.sin(to - g), Math.cos(to - g)); // (round it, not through it)
     return Math.abs(t) > 1 ? { x: f.x + Math.cos(g + Math.sign(t) * 0.8) * 50, y: f.y + Math.sin(g + Math.sign(t) * 0.8) * 48 } : l;
   },
+  archive(a, f, m) { // what beat the guardian whose trick this is
+    const s = f.adv || {}, t = s.trick, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species }), far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+    if (!t) return null;
+    const best = (test, from = m) => { let b = null; for (let r = 0; r <= 90; r += 9) for (let q = 0; q < 20; q++) { const x = from.x + Math.cos(q * 0.314) * r, y = from.y + Math.sin(q * 0.314) * r; if (!ok(x, y) || !test({ x, y })) continue; const d = far(m, { x, y }); if (!b || d < b.d) b = { x, y, d }; } return b; };
+    const past = (p, r) => { const n = far(p, f) || 1, x = p.x + ((p.x - f.x) / n) * r, y = p.y + ((p.y - f.y) / n) * r; return ok(x, y) ? { x, y } : null; };
+    switch (t.id) {
+      case "tide_leviathan": return best((p) => t.pools.every((q) => far(p, q) > q.r + 6));
+      case "ifrit": return t.wells.map((w) => past(w, 40)).filter(Boolean).sort((p, q) => far(p, m) - far(q, m))[0] || null;
+      case "marid": return t.pens.map((w) => past(w, 20)).filter(Boolean).sort((p, q) => far(p, m) - far(q, m))[0] || null;
+      case "geode_warden": return t.lights.slice().sort((p, q) => far(p, m) - far(q, m))[0];
+      case "nasnas": return { x: m.x, y: m.y };
+      case "blank_page": return t.gap || null;
+      case "mumbler": return best((p) => far(p, t.ear) > TALE.off + 8 && far(p, f) < 70 && far(p, f) > 34, f);
+      case "static": return best((p) => { const g = Math.atan2(p.y - f.y, p.x - f.x) - t.side; return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))) < 0.6 && far(p, f) > 36; }, f);
+      case "own_jar": { const j = a.foes.find((o) => o.id === t.jar); if (j) a.engaged = j.id; return j ? { x: j.x, y: j.y + 26 } : null; }
+      case "own_pen": return t.pen || null;
+      default: return null;
+    }
+  },
 };
 /** Do they hold their hit till the idea is met? Whether it is, where they stand now. */
-const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m), fort: (a, f, m) => !f.adv || f.adv.mode !== "whole" || f.adv.on.some((q) => q.id === sideOf(f, m.x, m.y)) || !PLAN.fort(a, f, m) };
+const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m), fort: (a, f, m) => !f.adv || f.adv.mode !== "whole" || f.adv.on.some((q) => q.id === sideOf(f, m.x, m.y)) || !PLAN.fort(a, f, m), archive: (a, f, m) => { const t = f.adv && f.adv.trick; return !t || t.id !== "mumbler" || Math.hypot(t.ear.x - m.x, t.ear.y - m.y) > TALE.off; } };
+const BEATEN = args.includes("--beaten") ? args[args.indexOf("--beaten") + 1].split(",") : null, NINE = Object.keys(TRICKS).filter((k) => !k.startsWith("own_"));
+/** What the run has beaten before the Archive: as asked, else three of the nine, others with each seed. */
+const beatenBy = (seed) => Object.fromEntries((BEATEN || [0, 1, 2].map((k) => NINE[(seed * 4 + k * (1 + (seed % 2))) % NINE.length])).map((k) => [k, 1]));
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
-  const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
+  const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on), ...(AREA === "archive" ? { run: { beaten: beatenBy(seed) } } : {}) });
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
   let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
   for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {
     const m = me(), q = a.inst.quiz, mode = (f.adv || {}).mode;
-    a.foes = a.foes.filter((o) => o === f || o.of === f.id);
+    a.foes = a.foes.filter((o) => o === f || o.of === f.id || o.jarOf === f.id);
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
     modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
     if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }
@@ -116,7 +139,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
       move = null;
       const d = Math.hypot(f.x - m.x, f.y - m.y), spot = uses && PLAN[AREA] ? PLAN[AREA](a, f, m) : null;
       const can = m.moves.filter((id) => moveById(id).kind === "attack" && !LB.whyNot(a.inst, "me", id));
-      const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
+      const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.filter((id) => !(uses && f.adv && f.adv.trick && f.adv.trick.id === "silat" && id === f.adv.wrote && can.length > 1)).sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (spot) { if (Math.hypot(spot.x - m.x, spot.y - m.y) > 5) AB.input(a, { goTo: { x: spot.x, y: spot.y } }); }
       else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
       const there = uses && READY[AREA] ? READY[AREA](a, f, m) : !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
@@ -124,11 +147,12 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
     }
     AB.step(a, DT);
   }
-  return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes };
+  return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes, words: (f.adv && f.adv.won) || 0, log: (f.adv && f.adv.log) || [] };
 }
 const OPEN = new Set(["dry", "out", "spent", "reels", "curls", "whole"]); // (their openings)
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));
-  console.log(name.padEnd(28), `won ${Math.round((100 * r.filter((x) => x.won).length) / N)}%  time ${mean(r, "t").toFixed(0)} s  attacks ${mean(r, "hits").toFixed(1)}  cards ${mean(r, "cards").toFixed(1)}  health lost ${(100 * mean(r, "lost")).toFixed(0)}%  openings ${mean(r, "opens").toFixed(1)}  hits in them ${(100 * mean(r, "onIdea")).toFixed(0)}%`, args.includes("--modes") ? JSON.stringify(r[0].modes) : "");
+  console.log(name.padEnd(28), `won ${Math.round((100 * r.filter((x) => x.won).length) / N)}%  time ${mean(r, "t").toFixed(0)} s  attacks ${mean(r, "hits").toFixed(1)}  cards ${mean(r, "cards").toFixed(1)}  health lost ${(100 * mean(r, "lost")).toFixed(0)}%  openings ${mean(r, "opens").toFixed(1)}  hits in them ${(100 * mean(r, "onIdea")).toFixed(0)}%`, AREA === "archive" ? `words home ${mean(r, "words").toFixed(1)}` : "", args.includes("--modes") ? JSON.stringify(r[0].modes) : "");
+  if (args.includes("--log")) { const c = {}; for (const x of r) for (const k of x.log) c[k] = (c[k] || 0) + 1; console.log("   ", JSON.stringify(c)); }
 }

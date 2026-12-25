@@ -66,6 +66,7 @@ export function dressLast({ ctx, want, puff, half, jag }) {
   }
   const SEAT = { door: [-31, -36, 0.05], barrel: [31, -36, 0], shield: [0, -23, 0], horn: [0, -76, 0] };
   return {
+    tools: { piece, spark, ripples, earMark }, // (for advboss-dress4.js)
     junk: {
       ground(f, now) {
         const s = f.show, T = s.now || 0;

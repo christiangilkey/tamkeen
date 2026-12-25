@@ -1,11 +1,12 @@
-// Two guardians with one idea each (prototype adv_boss_ideas), neither with a stunned moment to wait for: the Mumbler, who
-// hears and can't see; Static, taken apart piece by piece.
+// The last three guardians with one idea each (prototype adv_boss_ideas), none of them with a stunned moment to wait for:
+// the Mumbler, who hears and can't see; Static, taken apart piece by piece; the Word Collector, who borrows from the others.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROUND } from "./roundcanvas.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import { HEAR, unheard } from "../../web/js/game/advboss-mumbler.js";
 import { JUNK, PIECES, sideOf } from "../../web/js/game/advboss-static.js";
+import { OWN, TALE, TRICKS, tricksFor } from "../../web/js/game/advboss-collector.js";
 import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -36,7 +37,7 @@ test("every attack of theirs can be walked out of, with no jump, the area's own 
 });
 
 test("none of them is ever stunned by its own idea: there is no moment to wait for", () => {
-  for (const area of ["dungeon", "fort"]) { const { a, f } = open(area, 4); let i = 0; run(a, 50, (t) => { if (t > i * 1.5) { i++; const p = spot(a, f, 48); if (p) put(a, p.x, p.y); if (f.hp > f.max * 0.2) blow(a, f, i % 2 ? "tackle" : "ember", 10); } assert.ok(!(f.dizzy > 0), `${area} at ${t.toFixed(1)} s`); }); assert.ok(f.hp < f.max * 0.6, area); }
+  for (const area of ["dungeon", "fort", "archive"]) { const { a, f } = open(area, 4); let i = 0; run(a, 50, (t) => { if (t > i * 1.5) { i++; const p = spot(a, f, 48); if (p) put(a, p.x, p.y); if (f.hp > f.max * 0.2) blow(a, f, i % 2 ? "tackle" : "ember", area === "archive" ? 24 : 10); } assert.ok(!(f.dizzy > 0), `${area} at ${t.toFixed(1)} s`); }); assert.ok(f.hp < f.max * 0.6, area); }
 });
 
 // ---------- the Mumbler ----------
@@ -99,10 +100,57 @@ test("small and frightened, its attacks can still be walked out of", () => {
   if (process.env.SHOW) console.log(out); for (const id of ["spark_spits", "spark_pop"]) { assert.ok(out[id], id); assert.ok(out[id].shut <= Math.max(1, out[id].n * 0.1), `${id}: shut ${out[id].shut} of ${out[id].n}`); }
 });
 
+// ---------- the Word Collector ----------
+const NINE = Object.keys(TRICKS).filter((k) => !k.startsWith("own_"));
+/** The Archive with these beaten, his first jar open and its trick begun. */
+const tale = (seed, ids, act = 0) => { const { a, f } = open("archive", seed, { run: { beaten: Object.fromEntries(ids.map((k) => [k, 1])) } }); run(a, 0.1); if (act) f.hp = f.max * (TALE.acts[act] - 0.01); const p = spot(a, f, 60); put(a, p.x, p.y); return { a, f, s: f.adv }; };
+const begun = (a, f, id) => { f.adv.tricks = [id, id, id]; for (const j of f.adv.jars) j.trick = id; run(a, 14, () => { const m = me(a), d = Math.hypot(m.x - f.x, m.y - f.y); if (d > 90 && !f.adv.trick) { const p = spot(a, f, 60); if (p) put(a, p.x, p.y); } return !!(f.adv.trick && f.adv.trick.id === id); }); assert.ok(f.adv.trick, id); return f.adv.trick; };
+test("he borrows from guardians this run has beaten, three different ones; short of three, his own tricks come first", () => {
+  for (let k = 0; k < 40; k++) { const got = tricksFor(Object.fromEntries(NINE.map((b) => [b, 1])), rng(k)); assert.equal(new Set(got).size, 3); assert.ok(got.every((b) => NINE.includes(b))); }
+  assert.deepEqual(tricksFor({}, rng(1)), OWN); assert.deepEqual(tricksFor(undefined, rng(1)), OWN); assert.deepEqual(tricksFor({ inkling: 9, word_collector: 1, silat: 1 }, rng(1)), [OWN[0], OWN[1], "silat"]);
+  const { f } = tale(2, ["ifrit", "nasnas", "static"]); assert.deepEqual(f.adv.tricks.slice().sort(), ["ifrit", "nasnas", "static"]); assert.equal(f.adv.jars.length, 3);
+});
+/** Doing what beat each of them. */
+const KNOWS = {
+  tide_leviathan(a, f, t) { const z = a.zones.find((q) => q.id === t.cast); if (z) { if (z.t > 0.3) put(a, z.x + 60, z.y); return; } for (let r = 34; r < 90; r += 6) for (let k = 0; k < 16; k++) { const p = { x: me(a).x + Math.cos(k * 0.393) * r, y: me(a).y + Math.sin(k * 0.393) * r }; if (stand(a, p.x, p.y) && t.pools.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > q.r + 8) && !t.gone) { t.gone = true; put(a, p.x, p.y); return; } } },
+  silat(a, f, t) { if (!t.hit) { t.hit = true; blow(a, f, t.wrote === "ember" ? "tackle" : "ember", 2); } },
+  ifrit(a, f, t) { const w = t.wells[0], n = Math.hypot(w.x - f.x, w.y - f.y) || 1; put(a, w.x + ((w.x - f.x) / n) * 26, w.y + ((w.y - f.y) / n) * 26); },
+  marid(a, f, t) { if (t.cast) return; const w = t.pens[0], n = Math.hypot(w.x - f.x, w.y - f.y) || 1; put(a, w.x + ((w.x - f.x) / n) * 18, w.y + ((w.y - f.y) / n) * 18); },
+  geode_warden(a, f, t) { put(a, t.lights[0].x, t.lights[0].y); },
+  nasnas(a, f, t) { const z = a.zones.find((q) => q.id === t.cast); if (z && z.t > 0.4 && !t.gone) { t.gone = true; put(a, me(a).x - z.dy * 40, me(a).y + z.dx * 40); } },
+  blank_page(a, f, t) { const z = a.zones.find((q) => q.id === t.cast && !q.landed); if (z && z.t > 0.3 && !t.gone) { t.gone = true; put(a, z.x + 60, z.y); } if (t.gap && !t.hit) { t.hit = true; put(a, t.gap.x, t.gap.y); blow(a, f, "tackle", 2); } },
+  mumbler(a, f, t) { if (t.hit) return; t.hit = true; const p = spot(a, f, 48, t.ear, TALE.off + 8); put(a, p.x, p.y); blow(a, f, "tackle", 2); },
+  static(a, f, t) { if (t.hit) return; t.hit = true; Object.assign(me(a), { x: f.x + Math.cos(t.side) * 44, y: f.y + Math.sin(t.side) * 44 }); blow(a, f, "tackle", 2); },
+  own_jar(a, f, t) { const j = a.foes.find((o) => o.id === t.jar); if (j && !j.leave) AB.hurtFoe(a, j, 50, []); },
+  own_pen(a, f, t) { const z = a.zones.find((q) => q.id === t.cast && !q.landed); if (z && z.t > 0.3 && !t.gone) { t.gone = true; put(a, me(a).x - z.dy * 40, me(a).y + z.dx * 40); } if (t.pen) put(a, t.pen.x, t.pen.y); },
+  own_flood(a, f, t) { if (t.lights) put(a, t.lights[0].x, t.lights[0].y); },
+};
+test("every trick: what beat that guardian beats him, a word goes home, and it is a piece of his health gone for good", () => {
+  for (const id of Object.keys(TRICKS)) {
+    let won = 0; for (const seed of [2, 3, 4]) { const { a, f, s } = tale(seed, NINE), t = begun(a, f, id), hp = f.hp; run(a, 12, () => { if (s.trick !== t) return true; KNOWS[id](a, f, t); return false; }); if (s.won) { won++; assert.ok(hp - f.hp >= f.max * TALE.first - 1, id); assert.ok(f.show.home.length); assert.ok(!f.dizzy); } }
+    assert.ok(won >= 2, `${id}: ${won} of 3`);
+  }
+});
+test("his attacks and the borrowed ones can be walked out of, with no jump", () => {
+  const out = {};
+  for (const [i, id] of Object.keys(TRICKS).entries()) { const { a, f, s } = tale(i + 1, NINE); s.tricks = [id, id, id]; for (const j of s.jars) j.trick = id; tried(a, f, 40, out, { start: i, reach: 128, cues: true }); }
+  if (process.env.SHOW) console.log(out);
+  for (const id of ["jar_toss", "quill_storm", "ink_tide", "coll_leap", "coll_bolt", "coll_dark"]) { const t = out[id]; assert.ok(t, id); assert.ok(t.shut <= Math.max(1, t.n * 0.1), `${id}: no way out, ${t.shut} of ${t.n}`); assert.ok(t.hit <= Math.max(2, t.n * 0.2), `${id}: hit ${t.hit} of ${t.n}`); }
+});
+test("not remembering costs you nothing but time: no word, the trick ends by itself, and blows still count", () => {
+  for (const id of ["silat", "static", "own_jar", "own_pen", "ifrit"]) { const { a, f, s } = tale(3, NINE), t = begun(a, f, id); run(a, 20, () => { const p = spot(a, f, 60); if (id !== "ifrit" && Math.hypot(me(a).x - f.x, me(a).y - f.y) > 110 && p) put(a, p.x, p.y); if (id === "ifrit" && s.trick === t && t.wells.some((w) => Math.hypot(w.x - f.x, w.y - f.y) < 30)) { const q = spot(a, f, 40, t.wells[0], 60); if (q) put(a, q.x, q.y); } return s.trick !== t; }); assert.notEqual(s.trick, t, id); assert.ok(near(blow(a, f, "quickattack"), 10 * TALE.plain, 0.01), id); }
+});
+test("each act opens the next jar; the one before bursts and the words answered in this fight come out; he flees, and no makings come", () => {
+  const { a, f, s } = tale(5, ["marid", "silat", "ifrit"]); const said = []; const words = ["قمر", "moon", "star"]; words.forEach((w, i) => { a.myWord = { text: w, n: i + 1 }; said.push(...run(a, 0.1)); });
+  assert.equal(s.act, 0); f.hp = f.max * 0.6; said.push(...run(a, 6)); assert.equal(s.act, 1); assert.equal(s.jars[0].state, "burst"); assert.equal(s.jars[1].state, "open"); assert.equal(s.jars[2].state, "shut");
+  f.hp = f.max * 0.3; said.push(...run(a, 0.1)); run(a, 5, () => s.act === 2); assert.equal(s.act, 2); assert.ok(f.show.home.some((w) => words.includes(w.w)));
+  run(a, 25); assert.ok(!a.foes.some((o) => ["inkling", "page_wisp", "wax_seal"].includes(o.kind))); assert.ok(said.filter((e) => e.kind === "say").length >= 1);
+});
+
 test("each is drawn at every moment of its fight without a hitch, on a bare canvas", () => {
   const ctx = new Proxy({ ...ROUND }, { get: (t, k) => (k in t ? t[k] : k === "measureText" ? () => ({ width: 10 }) : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
   const strip = () => ({ img: {}, n: 6, size: 96 }), D = bossDress({ ctx, strip, want: () => null });
-  for (const area of ["dungeon", "fort"]) {
+  for (const area of ["dungeon", "fort", "archive"]) {
     const { a, f } = open(area, 6); let n = 0;
     run(a, 24, (t) => { n++; const p = n % 60 === 1 && spot(a, f, 46); if (p) { put(a, p.x, p.y); if (f.hp > f.max * 0.15) blow(a, f, n % 120 === 1 ? "tackle" : "ember", 40); }
       const v = { adv: { foes: a.foes.map((o) => ({ ...o, boss: o.guardian ? "x" : null, hurt: o.hurt > 0 })) }, zones: a.zones }, o = v.adv.foes[0]; assert.ok(dressOf(o), area);

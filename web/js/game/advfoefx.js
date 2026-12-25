@@ -28,7 +28,7 @@ export const FAMILIES = {
   clang: { look: "metal on metal: a white-gold star and sparks flying off", where: "in front of the foe, and along a crossbow bolt's line",
     moves: ["helm_bash", "junk_shove", "shield_bash", "chain_sweep", "bolt"] },
   ink: { look: "a splash of black-blue ink with drops and a glossy rim", where: "where it lands on you, and all along ink lines and waves",
-    moves: ["blot_hop", "nib_jab", "inkline", "ink_wave", "quill_storm", "ink_tide", "maw_spit"] },
+    moves: ["coll_leap", "coll_bolt", "blot_hop", "nib_jab", "inkline", "ink_wave", "quill_storm", "ink_tide", "maw_spit"] },
   paper: { look: "torn paper scraps and paper darts fluttering out", where: "along the darts' fan and over a folded-page cone",
     moves: ["paper_cuts", "page_fold", "margin_lines"] },
   blank: { look: "a white flash that wipes the colour out, eraser crumbs drifting", where: "where you stand (Blank Page's erasing)",
@@ -65,7 +65,7 @@ export const FAMILIES = {
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
     moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "nas_drops", "geode_dark"] },
   letters: { look: "loose letters scattering and spinning out, a little ink", where: "where words drip and round word rings and chains",
-    moves: ["mumble_wave", "mumbler_slam", "mumbler_rush", "mumbler_ring", "chain_of_words", "dripping_words", "call_makings"] },
+    moves: ["mumble_wave", "mumbler_slam", "mumbler_rush", "mumbler_ring", "chain_of_words", "dripping_words", "call_makings", "coll_dark"] },
 };
 /** The families whose shot flies after the creature (an orb), and so also have a <family>_fly.png. */
 export const FLY = new Set(["fire", "static", "crystal", "fog"]);
