@@ -22,7 +22,7 @@ const NEAR = 40;     // pixels from the end that still count as being at the end
  */
 export function callScriptView({ lang, variety = "", level = "2", explain = "English", ask, why, hopeless, onSay = () => {}, paused = () => {} }) {
   const el = h(`<section class="vcs" aria-label="What you both say">
-    <div class="vcs-scroll" tabindex="0"><p class="lvh-empty">What you both say appears here. Tap a word to see what it means.</p><div class="vcs-lines"></div></div>
+    <div class="vcs-scroll"><p class="lvh-empty">What you both say appears here. Tap a word to see what it means.</p><div class="vcs-lines"></div></div>
     <button type="button" class="vcs-newest" hidden>${icon("chevron", 16)}<span>Newest</span></button></section>`);
   const card = h(`<div class="vcs-card" role="dialog" aria-label="Your mistake" tabindex="-1" hidden></div>`);
   const [scroll, empty, box, newest] = [".vcs-scroll", ".lvh-empty", ".vcs-lines", ".vcs-newest"].map((s) => el.querySelector(s));
