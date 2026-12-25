@@ -902,18 +902,22 @@ test("the mouth's fog and its cue: the cue only while the cave can be entered, e
   assert.match(screen, /cn\(\)\.ground\(adv, now, calmNow\(\), v\)/);
 });
 
-test("a shut way out, inside: the drawn fog in the doorway, the door fog cut to the temple's opening, the mouth's wisps across a cave's", () => {
-  assert.deepEqual([pngSize("adventure/things/temple_door_fog.png"), pngSize("adventure/things/temple_exit.png"), pngSize("adventure/things/cave_exit.png")], [[128, 32], [32, 32], [32, 32]]);
-  for (const F of Object.values(CD.OUT_FOG)) {
+test("a shut way out, inside: the drawn fog in the doorway, the door fog cut to the opening, and the mouth's wisps across a cave's", () => {
+  assert.deepEqual([pngSize("adventure/things/temple_door_fog.png"), pngSize("adventure/things/cave_mouth_fog.png"), pngSize("adventure/things/temple_exit.png"), pngSize("adventure/things/cave_exit.png")], [[128, 32], [128, 32], [32, 32], [32, 32]]);
+  for (const F of Object.values(CD.OUT_FOG).flat()) {
+    assert.ok(F.pic === "fog" || F.pic === "mouthFog");
     assert.ok(F.sx >= 0 && F.sy >= 0 && F.sx + F.w <= 32 && F.sy + F.h <= 32, "cut from inside one 32 x 32 frame");
     assert.ok(F.dx >= 0 && F.dy >= 0 && F.dx + F.w <= 32 && F.dy + F.h === 32, "laid inside the way out's picture, down to its foot");
   }
-  const tF = CD.OUT_FOG.temple;
-  assert.ok(tF.dx >= 6 && tF.dx + tF.w <= 26 && tF.dy >= 13, "the temple's: between the jambs, in the opening");
-  assert.deepEqual([0, 179, 180, 360, 540, 720].map((t) => CD.outFogFrame(false, t, false)), [0, 0, 1, 2, 3, 0]);
-  assert.deepEqual([0, 159, 160, 320, 480, 640].map((t) => CD.outFogFrame(true, t, false)), [0, 0, 1, 2, 3, 0]);
-  for (const t of [0, 333, 4000]) assert.deepEqual([CD.outFogFrame(true, t, true), CD.outFogFrame(false, t, true)], [0, 0], "less movement: one frame held");
+  // the fog's body fills the opening and stays between the jambs: 20 wide in the temple's doorway, 17 in a cave's (its light is columns 9 to 25)
+  const [tF] = CD.OUT_FOG.temple, [cF, wisps] = CD.OUT_FOG.cave;
+  assert.deepEqual([CD.OUT_FOG.temple.length, CD.OUT_FOG.cave.length, tF.pic, cF.pic, wisps.pic], [1, 2, "fog", "fog", "mouthFog"]);
+  assert.ok(tF.dx >= 6 && tF.dx + tF.w <= 26 && tF.dy >= 13, "the temple's: in the opening");
+  assert.ok(cF.dx >= 8 && cF.dx + cF.w <= 26 && cF.dy >= 16, "a cave's: in its narrower opening, the wisps over it");
+  assert.deepEqual([0, 179, 180, 360, 540, 720].map((t) => CD.outFogFrame("fog", t, false)), [0, 0, 1, 2, 3, 0]);
+  assert.deepEqual([0, 159, 160, 320, 480, 640].map((t) => CD.outFogFrame("mouthFog", t, false)), [0, 0, 1, 2, 3, 0]);
+  for (const t of [0, 333, 4000]) assert.deepEqual([CD.outFogFrame("mouthFog", t, true), CD.outFogFrame("fog", t, true)], [0, 0], "less movement: one frame held");
   const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
-  assert.match(draw, /want\(cave \? ART\.mouthFog : ART\.fog\)/, "each way out its own fog picture");
+  assert.match(draw, /want\(ART\[F\.pic\]\)/, "each layer its own fog picture");
   assert.match(draw, /wayOut\(l, fl\.shut, now, calm\)/);
 });
