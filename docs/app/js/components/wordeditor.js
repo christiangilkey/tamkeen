@@ -26,7 +26,7 @@ import { askAi, definerConfig } from "../define-service.js";
 import { formatTime } from "../wordlookup.js";
 import { stripMarks } from "../cardtext.js";
 import { canSay } from "../cardvoice.js";
-import { cardLanguage, voiceHere } from "../voiceplay.js";
+import { cardDialect, cardLanguage, voiceHere } from "../voiceplay.js";
 import { editPayload, editValue, holdPayload } from "../review/cardedit.js";
 import { CARD_ICONS, EDIT_LABELS, copyAndSay, drawLitLine, holdWords, learnFromNote, memoPlaceholder, partSeconds, pastedInto,
          textBox } from "../review/cardtools.js";
@@ -37,7 +37,10 @@ import { practise, practiseButton } from "../review/pronounce.js";
 import { cardScoring } from "./pronresult.js";
 import { wordTools } from "./wordtools.js";
 import { cardPicture } from "./cardpic.js";
+import { notesMic } from "./notesmic.js";
+import { otherSound } from "../micturn.js";
 import { offerFix } from "./fixit.js";
+import { stopSaying } from "../saytext.js";
 import { translateCardSentence } from "../review/sentencetranslate.js";
 
 /** The notes, typed over as a whole (several lines). */
@@ -58,12 +61,14 @@ export { vocabIcon } from "./wordtools.js";
  *   send(v, x, y)           sends it to a friend (a menu of friends at x, y)
  *   remove(v)               deletes it (asks first)
  *   changed(v, change)      a change was saved ({field: value})
+ *   stopAudio()             silences the page's player (voice typing is about to listen)
  *   refreshQuick()          check every card's Word and Sentence buttons again
  *   ankiLine                its Anki progress (ankisync.js ankiProgressLine), as HTML
  * Returns {close(), paintQuick()}: close() puts away an open text box (saved), the tools and the editor.
  */
 export function openWordEditor(el, v, deps) {
-  const { say, folders = () => [], setFolder, newFolder, send, remove, changed = () => {}, refreshQuick = () => {}, ankiLine = "" } = deps;
+  const { say, folders = () => [], setFolder, newFolder, send, remove, changed = () => {}, refreshQuick = () => {}, ankiLine = "",
+    stopAudio = () => {} } = deps;
   const main = el.querySelector(".vi-main");
   const studyLang = () => detectLanguage(stripMarks(v.sentence) || v.text);
   const own = () => uiLanguage();
@@ -215,7 +220,10 @@ export function openWordEditor(el, v, deps) {
   }
 
   // ----- a text typed over where it is -----
-  function edit(field) {
+  // `cursor` false: opened by its microphone (components/notesmic.js), with no cursor in it, so no keyboard comes up on a
+  // phone. It is put away, saved, once the listening is over, or when another text is tapped.
+  function edit(field, { cursor = true } = {}) {
+    if (editing && document.activeElement !== editing.ed.box && mics[editing.field]) editing.ed.close(true);
     if (editing || closed || !lines[field]) return;
     const line = lines[field];
     const multiline = NOTES.has(field);
@@ -228,6 +236,9 @@ export function openWordEditor(el, v, deps) {
       value: multiline ? String(v[field] || "") : editValue(v, field),
       label: t(EDIT_LABELS[field]),
       multiline,
+      focus: cursor,
+      // (the system's question about the microphone takes the focus from the whole window for a moment)
+      keepOpen: () => !!mics[field] && mics[field].busy() && !document.hasFocus(),
       ...(STUDY.has(field) ? { study: studyLang() } : { lang: own(), dir: "auto" }),
       extra: field === "memo" ? [{ label: t("Paste"), icon: CARD_ICONS.paste, run: async (box) => {
         const notes = await pastedInto(box.value);
@@ -237,6 +248,7 @@ export function openWordEditor(el, v, deps) {
       onClose: (save, typed, next) => {
         if (editing !== me) return;
         editing = null;
+        if (mics[field]) mics[field][save ? "stop" : "cancel"]();  // (Esc: nothing more is added)
         let change = null;
         if (save && multiline) {
           const value = typed.replace(/\s+$/, "");
@@ -255,6 +267,33 @@ export function openWordEditor(el, v, deps) {
         if (!(next instanceof Element) && !line.hidden) line.focus({ preventScroll: true });
       },
     });
+  }
+
+  // ----- the microphone at the right of both notes (components/notesmic.js, prototype notes_mic) -----
+  const mics = {};
+  for (const field of NOTES) {
+    const mic = notesMic(lines[field], {
+      study: studyLang,
+      variety: () => cardDialect(v),
+      stopAudio: () => { stopAudio(); stopSaying(); audioOverAt = 0; },
+      box: () => (isEditing(field) ? editing.ed.box : null),
+      open: () => {
+        if (editing && !isEditing(field)) editing.ed.close(true);
+        if (!isEditing(field)) edit(field, { cursor: false });
+        return isEditing(field) ? editing.ed.box : null;
+      },
+      // (put away while its last words were still coming: they are added to what was saved)
+      late: (put) => {
+        if (v.deleted) return;
+        if (isEditing(field)) { editing.ed.box.value = put(editing.ed.box.value); editing.ed.box.dispatchEvent(new Event("input")); return; }
+        const value = put(String(v[field] || "")).replace(/\s+$/, "");
+        if (value === String(v[field] || "")) return;
+        saveChange({ [field]: value });
+        if (!closed) paint();
+      },
+      ended: (box) => { if (isEditing(field) && editing.ed.box === box && document.activeElement !== box) editing.ed.close(true, body); },
+    });
+    if (mic) mics[field] = mic;
   }
 
   // ----- the sentence's translation written by the AI ("Generate" beside "+ Sentence translation") -----
@@ -331,6 +370,7 @@ export function openWordEditor(el, v, deps) {
   function close() {
     if (closed) return;
     if (editing) editing.ed.close(true);
+    otherSound();
     tools.close();
     closed = true;
     clearTimeout(savedTimer);

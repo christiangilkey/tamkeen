@@ -203,3 +203,80 @@
 .cp-way ~ .cp-lead { text-align: center; }
 .vc[data-view="ended"] { height: auto; max-height: min(68dvh, 620px); }
 .vc[data-view="ended"] .vc-said { flex: 0 1 auto; }
+
+/* The call on the whole screen, with one script (prototype call_script; components/callscript.js; the owner, 2026-12-25).
+   On a wide screen the text keeps a readable column and the X stays in the window's own corner. */
+.modal-back.vc-whole { display: flex; align-items: stretch; padding: 0; overflow: hidden; background: var(--surface); }
+.vc-whole .modal-box.wide { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.vc-whole .modal-head { display: none; }
+.vc-whole .modal-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; }
+.vc.vc-full { --vc-side: max(var(--s-16), calc((100% - 720px) / 2)); position: relative; gap: 0; height: 100%; max-height: none; }
+.vc-full > * { padding-inline: var(--vc-side); }
+.vc-full > .word-bubble { padding-inline: var(--s-16); }
+.vc-full .vc-top { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: var(--s-8); min-height: 64px; padding-block: var(--s-8);
+  padding-inline-end: var(--s-8); border-bottom: 1px solid var(--line); }
+.vc-title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-20); line-height: var(--lh-head); }
+.vc-now { flex: 1; min-width: 0; }
+.vc-full .lvh-status { display: flex; font-size: var(--fs-16); line-height: var(--lh-head); }
+.vc-full .lvh-dot { width: 16px; height: 16px; }
+.vc-full .lvh-state { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* (one line always: the top row, and the script under it, never change height) */
+.vc-full .vc-time { margin-inline-start: var(--s-32); font-size: var(--fs-14); }
+.vc-full .vc-fixes { flex: none; gap: var(--s-8); margin: 0; color: var(--ink); cursor: pointer; }
+.vc-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+@media (min-width: 880px) { .vc-full .vc-top { padding-inline-end: var(--vc-side); } .vc-x { position: absolute; inset-inline-end: var(--s-16); } }
+@media (max-width: 380px) {
+  .vc-full .lvh-status { font-size: var(--fs-14); }
+  .vc-full .lvh-dot { margin-inline: 0; }
+  .vc-full .vc-time { margin-inline-start: var(--s-24); }
+}
+/* before the call: the key, the privacy line and Start, in the middle */
+.vc-full[data-view="ready"] { gap: var(--s-16); overflow-y: auto; }
+.vc-full[data-view="ready"] .vc-top { margin-bottom: auto; }
+.vc-full[data-view="ready"] .vc-bar { margin: 0 0 auto; }
+.vc-full:not([data-view="ready"]) .vc-problem { padding-block: var(--s-12) 0; max-width: none; }
+.vc-full .vc-said, .vc-full[data-view="ended"] .vc-said { flex: 1 1 0; min-height: 0; padding: 0; }
+.vc-full .vc-ideas { max-height: 40%; padding-top: 0; }
+.vc-full .vc-ideas h3 { padding: 0; }
+.vc-fold { display: flex; align-items: center; gap: var(--s-8); width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: var(--fs-16); font-weight: 600; text-align: start; }
+.vc-fold:hover:not(:disabled) { background: transparent; color: var(--teal); }
+.vc-fold span { flex: 1; }
+.vc-fold > .ic:last-child { transform: rotate(-90deg); color: var(--ink-2); }
+.vc-fold[aria-expanded="true"] > .ic:last-child { transform: rotate(90deg); }
+.vc-full .vc-bar { flex: none; padding-block: var(--s-12) var(--s-16); }
+.vc-full .vc-paused { flex: none; padding-block: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); }
+.vc-full:not([data-view="call"]) .vc-paused { display: none; }
+
+/* The script: a small name over each turn; the learner's turns stand further in. */
+.vcs { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.vcs-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s-16) var(--vcs-side); }
+.vcs { --vcs-side: max(var(--s-16), calc((100% - 720px) / 2)); }
+.vcs-scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.vcs-line + .vcs-line { margin-top: var(--s-24); }
+.vcs-line[data-who="me"] { margin-inline-start: var(--s-48); }
+.vcs-who { color: var(--ink-2); font-size: var(--fs-12); font-weight: 600; }
+.vcs-text { font-family: var(--ar-font); font-size: var(--fs-20); line-height: 1.6; overflow-wrap: anywhere; }
+.vcs-line[data-who="me"] .vcs-text { color: var(--ink-2); }
+.vcs-newest { position: absolute; inset-block-end: var(--s-12); inset-inline: 0; width: max-content; margin-inline: auto; display: inline-flex; align-items: center; gap: var(--s-8);
+  min-height: 44px; padding-inline: var(--s-16); border-radius: var(--r-s); background: var(--surface); box-shadow: var(--shadow-float); font-weight: 600; }
+.vcs-newest .ic { transform: rotate(90deg); }
+/* A mistake: the owner's colours for corrections (2026-11-29), purple struck through for wrong, blue underlined for the fix. */
+.vcs:not(.vcs-plain) .vcs-wrong, .vcs-old { color: var(--plum-600); text-decoration: line-through 2px var(--plum-600); }
+.vcs:not(.vcs-plain) .vcs-wrong { cursor: pointer; }
+.vcs:not(.vcs-plain) .vcs-wrong.on { background: var(--surface-2); }
+.vcs-wrong:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.vcs-new { color: var(--teal); text-decoration: underline 2px var(--teal); text-underline-offset: 4px; }
+.vc-full > .vcs-card { position: absolute; z-index: 19; width: min(420px, calc(100% - 16px)); max-height: 70%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s-16) var(--s-16);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); }
+.vcs-card:focus { outline: none; }
+.vcs-card-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-inline-end: calc(-1 * var(--s-12)); }
+.vcs-card-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.vcs-swap { font-family: var(--ar-font); font-size: var(--fs-26); line-height: 1.5; overflow-wrap: anywhere; }
+.vc .vcs-why { margin-top: var(--s-8); }
+.vcs-whole { margin-top: var(--s-16); padding-top: var(--s-12); border-top: 1px solid var(--line); }
+.vcs-better { font-family: var(--ar-font); font-size: var(--fs-20); line-height: 1.6; }
+.vcs-play { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; margin-top: var(--s-8); }
+.vc .vcs-misheard { margin-top: var(--s-12); color: var(--ink-2); font-size: var(--fs-14); }
+@media (max-width: 640px) {
+  .vc-full > .vcs-card { position: fixed; inset: auto 0 0 0; width: 100%; max-height: 70vh; max-height: 70dvh; border-radius: var(--r-s) var(--r-s) 0 0; padding-bottom: calc(var(--s-16) + env(safe-area-inset-bottom)); }
+}

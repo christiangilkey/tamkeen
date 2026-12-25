@@ -78,12 +78,13 @@ export function courseWords(box, { dialect = "", onSaved = () => {}, onSay = () 
     noFrom: true,
     fetch: (ctx, refresh, opts) => getDefinition(ctx, refresh, opts),
     onPlayWord: () => { if (target) say(target.word, target.lang); },
-    onPlaySentence: () => { if (target) say(target.sentence.replace(/[⟦⟧]/g, ""), target.lang); },
+    onPlaySentence: () => { if (target) say(wholeSentence(target).replace(/[⟦⟧]/g, ""), target.lang); },
     onPlayFrom: () => {},
     onSettings: () => { location.hash = "#/settings?s=words"; },
     onSave: async (def) => {
       const t = target;
       if (!t || saved.has(key(t))) return;
+      t.sentence = wholeSentence(t);
       const card = vocabFromDefinition(def, t.word, t.lang);
       const folder = t.folder ? await folderUid(t.folder, t.lang) : "";
       const row = await api("/vocab", { method: "POST", body: {
@@ -94,6 +95,12 @@ export function courseWords(box, { dialect = "", onSaved = () => {}, onSay = () 
       onSaved(row);
     },
   });
+
+  /** A sentence that was still being said when its word was tapped (a voice call: callscript.js), as it stands now. */
+  function wholeSentence(t) {
+    const root = t.el.closest(".tw-root");
+    return root && root.dataset.twLive ? markAt(root.textContent, Number(t.el.dataset.a), Number(t.el.dataset.b)) : t.sentence;
+  }
 
   /** The folder named `name` in `lang` (made the first time), or "" when it can't be had: the word is saved anyway. */
   async function folderUid(name, lang) {

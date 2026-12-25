@@ -9,6 +9,11 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.7",
+  "The voice call now fills the whole screen and writes down what you both say. You can tap any word right away.",
+  "Your mistakes in a call get a line through them. Tap one to see why, or turn corrections off.",
+  "There's now a microphone in your notes boxes, so you can speak your notes.",
+  "Popups and card icons in the game now match its pixel look.");
 notes("0.99.6",
   "The voice call screen now shows you how to get a Gemini key.");
 notes("0.99.5",
