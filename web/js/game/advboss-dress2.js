@@ -87,6 +87,7 @@ export function dressMore({ ctx, cut, want, puff }) {
   const pose = (f, now) => { const a = f.act; return a ? cut("boss/nasnas/attack.png", Math.min(5, Math.floor(a.t * 6))) : f.hurt ? cut("boss/nasnas/hit.png", 0) : cut("boss/nasnas/idle.png", wantsCalm() ? 0 : Math.floor(now / 220) % 4); };
 
   return {
+    tools: { half, shade, jag, shard }, // (for advboss-dress3.js)
     storm: {
       frame(f, now) { const s = f.show; return s.storm === "out" ? cut("boss/marid/faint.png", s.t < 0.05 ? 1 : s.t < 0.1 ? 2 : s.t > 0.93 ? 2 : wantsCalm() ? 3 : 3 + (Math.floor(now / 460) % 2)) : null; },
       picture(f, now, fr, x, y) { half(fr, x, y + R(Math.sin(now / 420) * 1.5), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)

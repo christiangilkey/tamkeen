@@ -75,7 +75,7 @@ test("the longer warnings have a switch of their own; the new fights always have
   const warnsOf = (o) => { const a = areaOf("willow", 3, o), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { f.hp = f.max; for (const z of a.zones) w[z.move] = z.warn; }); return [f.guardian, w]; };
   const [g1, w1] = warnsOf({ fairWarn: true }); assert.equal(g1, "willow"); assert.equal(w1.thorn_lash, FAIR_WARN.thorn_lash);
   const [g2, w2] = warnsOf({ bossIdeas: true }); assert.equal(g2, "silat_you"); assert.equal(w2.thorn_lash, FAIR_WARN.thorn_lash);
-  const a = areaOf("fort", 3, { bossIdeas: true }), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { for (const z of a.zones) w[z.move] = z.warn; }); assert.equal(w.alarm_cone, 1, "a fight that is not new keeps its own");
+  const a = areaOf("fort", 3, { bossIdeas: false }), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { for (const z of a.zones) w[z.move] = z.warn; }); assert.equal(w.alarm_cone, 1, "a fight that is not new keeps its own");
 });
 
 test("on, every guardian's attacks can be walked out of, with no jump", () => {

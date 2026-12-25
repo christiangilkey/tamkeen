@@ -65,7 +65,7 @@ export const FAMILIES = {
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
     moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "nas_drops", "geode_dark"] },
   letters: { look: "loose letters scattering and spinning out, a little ink", where: "where words drip and round word rings and chains",
-    moves: ["mumble_wave", "chain_of_words", "dripping_words", "call_makings"] },
+    moves: ["mumble_wave", "mumbler_slam", "mumbler_rush", "mumbler_ring", "chain_of_words", "dripping_words", "call_makings"] },
 };
 /** The families whose shot flies after the creature (an orb), and so also have a <family>_fly.png. */
 export const FLY = new Set(["fire", "static", "crystal", "fog"]);

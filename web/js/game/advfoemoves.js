@@ -42,6 +42,7 @@ import { MINI_AFTER, MINI_BEATEN, MINI_HURT, MINI_MOVES, MINI_ROLES, MINI_TICK }
 import { FIRE_AFTER, FIRE_HURT, FIRE_MOVES, FIRE_ROLES, FIRE_TICK } from "./advboss-ifrit.js";
 import { GEODE_AFTER, GEODE_HURT, GEODE_MOVES, GEODE_ROLES, GEODE_TICK } from "./advboss-geode.js";
 import { HALVES_AFTER, HALVES_HURT, HALVES_MOVES, HALVES_ROLES, HALVES_TICK } from "./advboss-nasnas.js";
+import { HEAR_AFTER, HEAR_HURT, HEAR_MOVES, HEAR_ROLES, HEAR_TICK } from "./advboss-mumbler.js";
 import { STORM_AFTER, STORM_HURT, STORM_MOVES, STORM_ROLES, STORM_TICK } from "./advboss-marid.js";
 import { PAGE_AFTER, PAGE_HURT, PAGE_MOVES, PAGE_ROLES, PAGE_TICK } from "./advboss-page.js";
 import { TIDE_AFTER, TIDE_HURT, TIDE_MOVES, TIDE_ROLES, TIDE_TICK } from "./advboss-tide.js";
@@ -181,7 +182,7 @@ export const FOE_MOVES = [
   fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 90, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
   fm("the_collection", "The Collection", "dusk", 80, { kind: "safe", r: 46 }, { warn: 2.6, text: "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot." }),
 
-  ...FOES2_MOVES, ...BOSS_FOE_MOVES, ...MINI_MOVES, ...SILAT_MOVES, ...TIDE_MOVES, ...PAGE_MOVES, ...FIRE_MOVES, ...STORM_MOVES, ...GEODE_MOVES, ...HALVES_MOVES, // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses, adv_boss_ideas)
+  ...FOES2_MOVES, ...BOSS_FOE_MOVES, ...MINI_MOVES, ...SILAT_MOVES, ...TIDE_MOVES, ...PAGE_MOVES, ...FIRE_MOVES, ...STORM_MOVES, ...GEODE_MOVES, ...HALVES_MOVES, ...HEAR_MOVES, // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses, adv_boss_ideas)
 ];
 
 
@@ -586,8 +587,8 @@ export const ELITES = {
 export const ELITE_IDS = Object.keys(ELITES);
 
 // ---------- the second set of foes and the new bosses (prototypes adv_foes_new, adv_bosses_new) ----------
-Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES, MINI_ROLES, SILAT_ROLES, TIDE_ROLES, PAGE_ROLES, FIRE_ROLES, STORM_ROLES, GEODE_ROLES, HALVES_ROLES);
-Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER, MINI_AFTER, SILAT_AFTER, TIDE_AFTER, PAGE_AFTER, FIRE_AFTER, STORM_AFTER, GEODE_AFTER, HALVES_AFTER);
-Object.assign(TICK, FOES2_TICK, BOSS_TICK, MINI_TICK, SILAT_TICK, TIDE_TICK, PAGE_TICK, FIRE_TICK, STORM_TICK, GEODE_TICK, HALVES_TICK);
-Object.assign(HURT, FOES2_HURT, BOSS_HURT, MINI_HURT, SILAT_HURT, TIDE_HURT, PAGE_HURT, FIRE_HURT, STORM_HURT, GEODE_HURT, HALVES_HURT);
+Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES, MINI_ROLES, SILAT_ROLES, TIDE_ROLES, PAGE_ROLES, FIRE_ROLES, STORM_ROLES, GEODE_ROLES, HALVES_ROLES, HEAR_ROLES);
+Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER, MINI_AFTER, SILAT_AFTER, TIDE_AFTER, PAGE_AFTER, FIRE_AFTER, STORM_AFTER, GEODE_AFTER, HALVES_AFTER, HEAR_AFTER);
+Object.assign(TICK, FOES2_TICK, BOSS_TICK, MINI_TICK, SILAT_TICK, TIDE_TICK, PAGE_TICK, FIRE_TICK, STORM_TICK, GEODE_TICK, HALVES_TICK, HEAR_TICK);
+Object.assign(HURT, FOES2_HURT, BOSS_HURT, MINI_HURT, SILAT_HURT, TIDE_HURT, PAGE_HURT, FIRE_HURT, STORM_HURT, GEODE_HURT, HALVES_HURT, HEAR_HURT);
 Object.assign(BEATEN, FOES2_BEATEN, MINI_BEATEN);

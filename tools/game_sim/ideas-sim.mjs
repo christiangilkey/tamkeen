@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere|dungeon [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -15,6 +15,7 @@ import { wetAt } from "../../web/js/game/advboss-tide.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { gapAt, onClean } from "../../web/js/game/advboss-page.js";
 import { litSpots } from "../../web/js/game/advboss-geode.js";
+import { HEAR, unheard } from "../../web/js/game/advboss-mumbler.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
 
@@ -70,7 +71,22 @@ export const PLAN = {
     const n = Math.hypot(f.x - b.x, f.y - b.y) || 1;
     return { x: b.x + ((f.x - b.x) / n) * 42, y: b.y + ((f.y - b.y) / n) * 42 };
   },
+  dungeon(a, f, m) { // close by it, but never where it listens; later on, have it follow to a chain, then brush the chain
+    const s = f.adv || {}, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species });
+    if (!s.ear) return null;
+    if (s.two) {
+      const c = s.chains.filter((q) => q.state === "hangs" && a.inst.time > q.at + HEAR.restS).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
+      if (c) { const n = Math.hypot(f.x - c.x, f.y - c.y) || 1; if (n < HEAR.ears - 6) return { x: c.x, y: c.y }; const w = a.inst.time % 1.6 < 0.8 ? 1 : -1, x = c.x - ((f.x - c.x) / n) * 24 - ((f.y - c.y) / n) * 14 * w, y = c.y - ((f.y - c.y) / n) * 24 + ((f.x - c.x) / n) * 14 * w; return ok(x, y) ? { x, y } : { x: c.x, y: c.y + 20 * w }; }
+      const g = Math.atan2(m.y - f.y, m.x - f.x); for (const t of [0.7, 0.4, 1.1, -0.7]) { const x = f.x + Math.cos(g + t) * 58, y = f.y + Math.sin(g + t) * 58; if (ok(x, y)) return { x, y }; }
+      return null;
+    }
+    let best = null;
+    for (let q = 0; q < 16; q++) for (const r of [48, 62]) { const x = f.x + Math.cos(q * 0.3927) * r, y = f.y + Math.sin(q * 0.3927) * r; if (!ok(x, y) || Math.hypot(x - s.ear.x, y - s.ear.y) < HEAR.off + 10) continue; const d = Math.hypot(x - m.x, y - m.y); if (!best || d < best.d) best = { x, y, d }; }
+    return best;
+  },
 };
+/** Do they hold their hit till the idea is met? Whether it is, where they stand now. */
+const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m) };
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
@@ -94,8 +110,8 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
       const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (spot) { if (Math.hypot(spot.x - m.x, spot.y - m.y) > 5) AB.input(a, { goTo: { x: spot.x, y: spot.y } }); }
       else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
-      const there = !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
-      if (!f.hidden && there && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode) || (AREA === "mines" && (mode === "lies" ? onClean(f, f.adv, m.x, m.y) : gapAt(f.adv || { gaps: [] }, m.x, m.y)))) onIdea++; }
+      const there = uses && READY[AREA] ? READY[AREA](a, f, m) : !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
+      if (!f.hidden && there && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode) || (READY[AREA] && READY[AREA](a, f, m)) || (AREA === "mines" && (mode === "lies" ? onClean(f, f.adv, m.x, m.y) : gapAt(f.adv || { gaps: [] }, m.x, m.y)))) onIdea++; }
     }
     AB.step(a, DT);
   }

@@ -3,12 +3,13 @@
 // is painted by code here is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { PAGE, rightToLeft } from "./advboss-page.js";
 import { dressMore } from "./advboss-dress2.js";
+import { dressLast } from "./advboss-dress3.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tide", "page", "fire", "storm", "geode", "halves"].find((k) => f.show[k])) || null;
+export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tide", "page", "fire", "storm", "geode", "halves", "hears"].find((k) => f.show[k])) || null;
 
 export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
@@ -195,6 +196,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
   };
   const more = dressMore({ ctx, cut, want, puff });
   Object.assign(DRESS, { storm: more.storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
+  const last = dressLast({ ctx, want, puff, ...more.tools });
+  Object.assign(DRESS, { hears: last.hears }); // (advboss-dress3.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
@@ -204,7 +207,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     body: (f, now, x, y) => { const d = DRESS[dressOf(f)]; return d && d.body ? d.body(f, now, x, y) : null; },
     /** What it has standing on the ground, sorted in with the creatures (rods, fallen crystals), and one of them drawn. */
     things(v, put, seen) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.things) for (const t of d.things(f)) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); } },
-    thing: (t, now) => more.thing(t, now),
+    thing: (t, now) => more.thing(t, now) || last.thing(t, now),
     /** Whether it wears the usual health bar. */
     bar: (f) => { const d = DRESS[dressOf(f)]; return !d || d.bar !== false; },
     /** The Waystone's slab at `p` with the leviathan's water over part of it: `draw` once faint all over, then as it is

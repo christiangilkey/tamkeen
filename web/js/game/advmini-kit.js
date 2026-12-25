@@ -34,3 +34,5 @@ export function runTo(z, api, least = 20, far = z.len) {
   for (let k = far; k > least; k -= 10) { const x = z.x + z.dx * k, y = z.y + HIT_UP + z.dy * k; if (api.canStand(x, y) && !api.blocked(z.x, z.y, x, y)) { api.moveTo(x, y); return k; } }
   return 0;
 }
+/** Is (x, y) out of reach of the level's swinging axes? What a fight asks you to walk to must not stand under one. */
+export const offAxe = (a) => (x, y) => !((a.inst && a.inst.traps) || []).some((h) => h.kind === "axe" && Math.abs(h.x - x) < (h.reach || 46) + 16 && Math.abs(h.y - y) < 26);
