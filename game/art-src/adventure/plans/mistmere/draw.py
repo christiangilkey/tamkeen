@@ -23,25 +23,32 @@ class Mcp:
     def tool(self, name, **a):
         r = self.rpc('tools/call', dict(name=name, arguments=a))
         return r.get('structuredContent') or json.loads(r['content'][0]['text'])
-OUT = {'prop_stone_ring': 'prop_stone_ring', 'ground/marsh': 'marsh', 'ground/marsh_fill': 'marsh_fill', 'ground/boardwalk': 'boardwalk', 'ground/boardwalk_fill': 'boardwalk_fill'}
-def main(exe):
+def folder(name):
+    return M.T if name.startswith(('ground/', 'prop_', 'decal_')) else 'web/game-art/adventure/' + ('fx/' if name in ('fog_tile', 'wisps') else 'things/')
+def main(exe, only):
     m = Mcp(exe)
     for n, (im, _) in M.build().items():
+        out = n.split('/')[-1]
+        if only and out not in only: continue
         hx = lambda p: '#%02x%02x%02x' % p[:3] + ('' if p[3] == 255 else '%02x' % p[3])
-        path = m.tool('create_canvas', width=im.width, height=im.height, color_mode='rgb')['file_path']
-        px = [(x, y, im.getpixel((x, y))) for y in range(im.height) for x in range(im.width)]
-        m.tool('set_palette', sprite_path=path, colors=sorted({'#%02x%02x%02x' % p[:3] for _, _, p in px if p[3]}))
-        for layer, want in (('shadow', lambda a: 0 < a < 255), ('art', lambda a: a == 255)):
-            pts = [dict(x=x, y=y, color=hx(p)) for x, y, p in px if want(p[3])]
-            if not pts: continue
+        cs = M.cells(n, im); w, h = cs[0].size
+        path = m.tool('create_canvas', width=w, height=h, color_mode='rgb')['file_path']
+        m.tool('set_palette', sprite_path=path, colors=sorted({'#%02x%02x%02x' % p[:3] for p in im.get_flattened_data() if p[3]}))
+        for _ in cs[1:]: m.tool('add_frame', sprite_path=path, duration_ms=140)
+        for layer, want in (('soft', lambda a: 0 < a < 255), ('art', lambda a: a == 255)):       # soft: the see-through shadows and glows
+            if not any(want(p[3]) for p in im.get_flattened_data()): continue
             m.tool('add_layer', sprite_path=path, layer_name=layer)
-            m.tool('draw_pixels', sprite_path=path, layer_name=layer, frame_number=1, pixels=pts)
+            for f, c in enumerate(cs):
+                pts = [dict(x=x, y=y, color=hx(c.getpixel((x, y)))) for y in range(h) for x in range(w) if want(c.getpixel((x, y))[3])]
+                if pts: m.tool('draw_pixels', sprite_path=path, layer_name=layer, frame_number=f + 1, pixels=pts)
         m.tool('delete_layer', sprite_path=path, layer_name='Layer 1')
-        src, png = os.path.abspath('game/art-src/adventure/%s.aseprite' % OUT[n]), os.path.abspath(M.T + OUT[n] + '.png')
+        src, png = os.path.abspath('game/art-src/adventure/%s.aseprite' % out), os.path.abspath(folder(n) + out + '.png').replace(chr(92), '/')
         shutil.copyfile(path, src); os.remove(path)
-        m.tool('export_sprite', sprite_path=src, output_path=png, format='png', frame_number=1)
+        if len(cs) == 1: m.tool('export_sprite', sprite_path=src, output_path=png, format='png', frame_number=1)
+        else: m.tool('export_spritesheet', sprite_path=src, output_path=png, layout='horizontal', padding=0, include_json=False)
+        if os.path.exists(png[:-4] + '.json'): os.remove(png[:-4] + '.json')      # the sheet export leaves one behind
         got = Image.open(png).convert('RGBA')
-        bad = sum(got.getpixel((x, y)) != p for x, y, p in px if p[3] or got.getpixel((x, y))[3]) if got.size == im.size else -1
-        print(OUT[n], got.size, 'pixels off the plan:', bad)
+        bad = sum(a != b for a, b in zip(got.get_flattened_data(), im.get_flattened_data()) if a[3] or b[3]) if got.size == im.size else -1
+        print(out, got.size, 'pixels off the plan:', bad, flush=True)
     m.p.stdin.close(); m.p.wait(10)
-if __name__ == '__main__': main(sys.argv[1])
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2:])

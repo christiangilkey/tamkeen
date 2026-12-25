@@ -10,7 +10,7 @@ T = 'web/game-art/battle/terrain/'
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in range(1, len(h), 2)) + ((255,) if len(h) == 7 else ())
 
 # ---------- the stone ring ----------
-def parts(path):
+def parts(path, loose=False):
     key, out, cur = {}, {}, None
     for ln in open(path, encoding='utf8').read().split('\n'):
         if ln.startswith('#'):
@@ -19,7 +19,7 @@ def parts(path):
         elif ln.startswith('@'): cur = out[ln[1:]] = []
         elif ln: cur.append(ln)
     for n, rows in out.items():
-        for i, r in enumerate(rows): assert len(r) == len(rows[0]), (n, i, r, len(r), len(rows[0]))
+        for i, r in enumerate(rows): assert len(r) <= max(map(len, rows)) and (loose or len(r) == len(rows[0])), (n, i, r, len(r), len(rows[0]))
     return key, out
 def stamp(im, key, rows, x0, y0):
     for y, r in enumerate(rows):
@@ -27,11 +27,11 @@ def stamp(im, key, rows, x0, y0):
             q = (x0 + x, y0 + y)
             if c != '.' and q[0] < im.width and q[1] < im.height: im.putpixel(q, rgb(key[c]))
 # (part, x, y of its top left), back to front
-RING = [('tooth', 20, 10), ('snapped', 63, 12), ('tall', 41, 1), ('pool', 33, 40), ('leaning', 3, 17), ('shoulder', 77, 20),
-        ('cap', 21, 43), ('capsmall', 17, 47), ('lily', 53, 43), ('fallen', 15, 50), ('chip', 45, 57), ('stub', 59, 44), ('capsmall', 74, 58)]
+RING = [('lawn', 24, 36), ('tooth', 20, 10), ('snapped', 63, 12), ('tall', 41, 1), ('pool', 33, 40), ('leaning', 3, 17), ('shoulder', 77, 20),
+        ('cap', 21, 40), ('capsmall', 18, 46), ('lily', 53, 43), ('fallen', 15, 50), ('chip', 45, 57), ('stub', 59, 44), ('capsmall', 74, 58)]
 # where each typed shadow goes, from its stone's top left
 SHADOW = dict(tooth=(1, 24), snapped=(1, 21), tall=(1, 30), leaning=(1, 30), shoulder=(1, 27), fallen=(1, 9), stub=(1, 15),
-              cap=(1, 5), capsmall=(0, 3), chip=(0, 3))
+              cap=(2, 7), capsmall=(0, 3), chip=(0, 3))
 # the shaded east side of each stone, row by row from the row given (the last column inside the outline): long uneven runs
 SIDE = dict(tall=(6, 'bbbbabbbaabbbbaaabaaaabaaa'), tooth=(7, 'bbbbabbbaabbaaabaa'), snapped=(7, 'bbbabbaabbbaaabaa'),
             leaning=(6, 'bbbbabbaabbbaaabbaaabaaa'), shoulder=(9, 'bbbabbbaabbbaaabaaa'), stub=(6, 'bbbabbbaaba'))
@@ -65,7 +65,7 @@ def worn(n, rows):
         if g[y][x] in 'abcdelmH': g[y][x] = c              # never over a carving or the outline
     return [''.join(r) for r in g]
 def ring():
-    key, P = parts(os.path.join(HERE, 'stone_ring_parts.txt'))
+    key, P = parts(os.path.join(HERE, 'stone_ring_parts.txt'), loose=True)
     im = Image.new('RGBA', (96, 64))
     for n, x, y in RING:
         if n in SHADOW:
@@ -75,17 +75,19 @@ def ring():
     return im
 
 # ---------- marsh: the original mud's grain and edges in peat violet and grey green, with typed marks ----------
-MARSH = {'#382620': '#3e3546', '#2a1c1c': '#313638', '#463026': '#374e4a', '#1e1418': '#2e222f', '#140e12': '#2e222f',
-         '#563c2e': '#625565', '#5a5060': '#484a77', '#7c7484': '#7f708a', '#aaa4b4': '#9babb2'}
-MK = dict(h='#3e3546', i='#313638', k='#2e222f', p='#45293f', W='#323353', q='#484a77', x='#9babb2', g='#374e4a', m='#547e64', l='#92a984', b='#625565', c='#7f708a')
-MOSS1 = ['....mm......', '.mmgmlm..gm.', 'gmlmmgmggmmg', '.gmmg.gmmlmg', '..kg...gmmg.', '........kk..']
-MOSS2 = ['.lm..', 'mmlmg', 'gmggk', '.kkk.']
-MOSS3 = ['.ml.', 'mmgg', '.kk.']
+MARSH = {'#382620': '#374e4a', '#2a1c1c': '#3e3546', '#463026': '#374e4a', '#1e1418': '#313638', '#140e12': '#2e222f',
+         '#563c2e': '#547e64', '#5a5060': '#374e4a', '#7c7484': '#547e64', '#aaa4b4': '#547e64'}
+MK = dict(h='#374e4a', i='#3e3546', k='#2e222f', p='#45293f', W='#323353', q='#484a77', x='#9babb2', g='#374e4a', m='#547e64', l='#92a984', b='#625565', c='#7f708a')
+MOSS1 = ['....ml......', '.lmhmmm..mm.', 'mmllmhmhmlmi', '.immi.mmmmmi', '..ii...mmii.', '........ii..']
+MOSS2 = ['.lm..', 'mmllm', 'imimi', '.iii.']
+MOSS3 = ['.ml.', 'mmmi', '.ii.']
 PUD1 = ['......pppp...', '..pppkkkkkpp.', '.pkkkkkWWkkkb', 'pkkWWWkkkkkb.', 'pkWqqxWkkbb..', '.bkkWWkkb....', '..bbbkkkkpp..', '.....bbkWkkb.', '.......bbbb..']
 QUIET = ['hhiihhhh', 'hihhhhgh', 'hhhghhhh', 'hhhhiihh']      # calm ground over the mud's own small puddles
-STUBS = ['m..l..', 'm.gm.m', 'gkgmkg', '.k.gk.']      # cut reeds
+STUBS = ['m..l..', 'l.im.m', 'mimiml', '.k.ik.']      # cut reeds
 BUB = ['.b.', 'b.c', '.c.']
-FILL = [(QUIET, 49, 0), (QUIET, 49, 12), (BUB, 9, 11), (MOSS3, 3, 4), (MOSS1, 18, 6), (STUBS, 34, 8), (MOSS2, 41, 3), (PUD1, 50, 4)]
+# eight middle tiles: 0-3 the usual, nearly plain; 4-7 the wetter patches (moss, cut reeds, one with a puddle)
+FILL = [(QUIET, 49, 0), (QUIET, 49, 12), (MOSS3, 23, 9), (BUB, 58, 5),
+        (QUIET, 71, 0), (QUIET, 71, 12), (MOSS1, 66, 6), (STUBS, 86, 7), (MOSS3, 104, 4), (PUD1, 114, 4)]
 SHEET = [(MOSS3, 52, 2), (MOSS2, 57, 22), (MOSS3, 56, 58), (MOSS3, 18, 57), (STUBS, 46, 43)]
 def recol(im, m):
     im = im.convert('RGBA')
@@ -101,15 +103,63 @@ def marks(im, L):
                 q = (x0 + x, y0 + y)
                 if c != '.' and im.getpixel(q)[3]: im.putpixel(q, rgb(MK[c]))
     return im
-def marsh(): return marks(recol(Image.open(T + 'mud.png'), MARSH), SHEET), marks(recol(Image.open(T + 'mud_fill.png'), MARSH), FILL)
+def marsh():
+    f = recol(Image.open(T + 'mud_fill.png'), MARSH); fill = Image.new('RGBA', (128, 16))
+    fill.paste(f, (0, 0)); fill.paste(f.transpose(Image.Transpose.ROTATE_180), (64, 0))       # the second group: the same grain turned round
+    return marks(recol(Image.open(T + 'mud.png'), MARSH), SHEET), marks(fill, FILL)
 
 # ---------- boardwalk ----------
-def boardwalk():
-    key, P = parts(os.path.join(HERE, 'boardwalk_tiles.txt'))
+def boardwalk(plan='boardwalk_tiles.txt'):
+    key, P = parts(os.path.join(HERE, plan))
     fill = Image.new('RGBA', (64, 16)); sheet = Image.new('RGBA', (64, 64))
     for m in range(1, 16): stamp(sheet, key, P[str(m)], m % 4 * 16, m // 4 * 16)
     for i, n in enumerate(('15', 'fill1', 'fill2', 'fill3')): stamp(fill, key, P[n], i * 16, 0)
     return sheet, fill
+
+# ---------- props, decal, things and air: typed in props.txt; each frame is a list of (part, x, y), back to front ----------
+QUIET_G, DIM_G, HUM_G, LIT_G = dict([('1', 'u'), ('2', 'e'), ('3', 'd')]), dict([('1', 'V'), ('2', 'P'), ('3', 'd')]), \
+    dict([('1', 'i'), ('2', 'V'), ('3', 'P')]), dict([('1', 'V'), ('2', 'i'), ('3', 'd')])
+FAINT, TEAL1, TEAL2 = dict([('1', 'T'), ('2', 't'), ('3', 'd')]), dict([('1', 'j'), ('2', 'd'), ('3', 'd')]), dict([('1', 't'), ('2', 'J'), ('3', 'd')])
+WATERLINE = 42      # the drowned Waystone shows only above this row
+PIECES = {          # file: (cell w, h, title, frames: (parts, glyph colours, clip row for the part named 'waystone'))
+    'prop_standing_stone': (16, 48, 'Mistmere: standing stone, plain and lit', [([('standing_stone', 0, 7)], QUIET_G), ([('standing_stone', 0, 7)], FAINT)]),
+    'prop_broken_arch': (48, 48, 'Mistmere: broken arch', [([('arch_shade', 0, 44), ('arch_left', 0, 4), ('arch_stub', 34, 28), ('arch_chip', 28, 39), ('arch_block', 15, 36), ('arch_ivy', 5, 14)], QUIET_G)]),
+    'prop_blue_caps': (16, 16, 'Mistmere: blue caps', [([('blue_caps', 0, 1)], QUIET_G)]),
+    'prop_sunken_statue': (16, 32, 'Mistmere: sunken Muffle statue', [([('sunken_statue', 0, 6)], QUIET_G)]),
+    'prop_half_jar': (16, 32, 'Mistmere: the half jar', [([('half_jar', 0, 4)], QUIET_G)]),
+    'decal_moon_lily': (16, 16, 'Mistmere: moon lilies, 4 looks', [([('lily_%d' % i, 0, 0)], QUIET_G) for i in (1, 2, 3, 4)]),
+    'hum_stone': (16, 48, 'Mistmere: the humming stone: quiet, humming, humming, lit', [([('hum_stone', 0, 11)], QUIET_G),
+        ([('hum_stone', 0, 11), ('hum_a', 0, 19)], DIM_G), ([('hum_stone', 0, 11), ('hum_b', 0, 17)], HUM_G), ([('hum_stone', 0, 11)], LIT_G)]),
+    'drowned_waystone': (32, 48, 'Mistmere: the drowned Waystone: sunk, rising, rising, standing', [
+        ([('way_water_1', 0, 37), ('waystone', 4, 26), ('way_front_1', 0, 42)], QUIET_G), ([('way_water_1', 0, 37), ('waystone', 4, 17), ('way_front_2', 0, 42)], QUIET_G),
+        ([('way_water_1', 0, 37), ('waystone', 4, 9), ('way_front_2', 0, 42)], TEAL1), ([('way_water_1', 0, 37), ('waystone', 4, 4), ('way_front_3', 0, 42)], TEAL2)]),
+    'wisps': (16, 16, 'Mistmere: wisp, 4 frames', [([('wisp_%d' % i, 0, 0)], QUIET_G) for i in (1, 2, 3, 4)]),
+}
+def pieces():
+    key, P = parts(os.path.join(HERE, 'props.txt'), loose=True); out = {}
+    for n, (w, h, title, frames) in PIECES.items():
+        im = Image.new('RGBA', (w * len(frames), h))
+        for i, (ps, glyph) in enumerate(frames):
+            cell = Image.new('RGBA', (w, h))
+            for part, x0, y0 in ps:
+                for y, r in enumerate(P[part]):
+                    for x, c in enumerate(r):
+                        X, Y = x0 + x, y0 + y
+                        if c == '.' or (part == 'waystone' and Y >= WATERLINE): continue
+                        assert 0 <= X < w and 0 <= Y < h, (n, part, x, y)
+                        if part == 'arch_ivy' and cell.getpixel((X, Y))[3] < 255: continue
+                        cell.putpixel((X, Y), rgb(key[glyph.get(c, c)]))
+            im.paste(cell, (i * w, 0))
+        out[n] = (im, title)
+    # fog: the typed thickness map (0 none to 6 the heart), each number opened out into its 2 x 2 dither
+    DITHER = {'1': 'V...', '2': 'V..V', '3': 'V..f', '4': 'f..f', '5': 'fV.f', '6': 'ff.f'}
+    fog = Image.new('RGBA', (64, 64))
+    for y, r in enumerate(P['fog']):
+        for x, c in enumerate(r):
+            for i, d in enumerate(DITHER.get(c, '....')):
+                if d != '.': fog.putpixel((x * 2 + i % 2, y * 2 + i // 2), rgb(key[d]))
+    out['fog_tile'] = (fog, 'Mistmere: fog, tileable')
+    return out
 
 # ---------- plan files ----------
 CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
@@ -120,12 +170,20 @@ def write_plan(name, im, title):
     for h in hx.values(): assert h[1:7] in PAL, h
     k = dict(zip(cols, CH))
     rows = [''.join(k.get(im.getpixel((x, y)), '.') for x in range(im.width)) for y in range(im.height)]
-    with open(os.path.join(PLANS, name + ('_1' if name.startswith('prop_') else '') + '.txt'), 'w', encoding='utf8', newline='\n') as f:
+    with open(os.path.join(PLANS, name + '.txt'), 'w', encoding='utf8', newline='\n') as f:
         f.write('# %s\nSIZE %d %d\n%s\n%s\n' % (title, im.width, im.height, '\n'.join('%s=%s' % (k[c], hx[c]) for c in cols), '\n'.join(rows)))
 def build():
-    m, mf = marsh(); b, bf = boardwalk()
-    return {'prop_stone_ring': (ring(), 'Mistmere: the ring of standing stones'), 'ground/marsh': (m, 'marsh: dual-grid sheet'),
-            'ground/marsh_fill': (mf, 'marsh: 4 fill tiles'), 'ground/boardwalk': (b, 'boardwalk: dual-grid sheet (square)'),
+    m, mf = marsh(); b, bf = boardwalk(); v, vf = boardwalk('boardwalk_v_tiles.txt')
+    return {**pieces(), 'ground/boardwalk_v': (v, 'boardwalk_v: dual-grid sheet (square, lies over boardwalk)'), 'ground/boardwalk_v_fill': (vf, 'boardwalk_v: 4 fill tiles'),
+            'prop_stone_ring': (ring(), 'Mistmere: the ring of standing stones'), 'ground/marsh': (m, 'marsh: dual-grid sheet'),
+            'ground/marsh_fill': (mf, 'marsh: 8 fill tiles, 2 groups'), 'ground/boardwalk': (b, 'boardwalk: dual-grid sheet (square)'),
             'ground/boardwalk_fill': (bf, 'boardwalk: 4 fill tiles')}
+def frames_of(name):            # how many cells the strip has (its Aseprite file has that many frames)
+    return len(PIECES[name][3]) if name in PIECES else 1
+def cells(name, im):
+    n = frames_of(name); w = im.width // n
+    return [im.crop((i * w, 0, i * w + w, im.height)) for i in range(n)]
 if __name__ == '__main__':
-    for n, (im, t) in build().items(): write_plan(n, im, t); print(n, im.size, len({p for p in im.get_flattened_data()}))
+    for n, (im, t) in build().items():
+        for i, c in enumerate(cells(n, im)): write_plan(n if n.startswith('ground/') else '%s_%d' % (n, i + 1), c, t)
+        print(n, im.size, frames_of(n), len(set(im.get_flattened_data())))

@@ -92,7 +92,7 @@ trrvurvk........
 ........tkrukrvk
 ........ttrutrrk
 ........ttrutrvk
-.....tt.ttrutrvk
+........ttrutrvk
 ttttuttktrrubbbk
 trrvurvkbbbkkkkk
 trrvurvkrvkkkkkk
@@ -228,7 +228,7 @@ trrvurvkttrutrvk
 ........tkrukrvk
 ........ttrutrvk
 ........ttrutrrk
-.....tt.ttrutrvk
+........ttrutrvk
 tttturvkttrutrvk
 trrvurvkttrutrvk
 trrvurvktrrutrvk
