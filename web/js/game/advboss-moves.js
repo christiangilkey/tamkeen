@@ -20,9 +20,9 @@ import { MEANS2, NAMES2 } from "./advfoes2.js";
 
 /** Every number of the fight that may still move (tools/game_sim/boss-fixes-sim.mjs measures them). */
 export const WITNESS_TUNE = {
-  hp: 650, atk: 33, def: 18, every: 1.9,
+  hp: 500, atk: 33, def: 18, every: 1.9,
   speed: 0.3, roam: 26,               // a share of a creature's walk; how far from the middle of its court it comes
-  read: 0.13,                         // what a piece read out takes, a share of its health
+  read: 0.1,                         // what a piece read out takes, a share of its health
   whole: 0.72, bowed: 1.5, last: 0.05,            // what a hit counts for; once it has bowed its head; what no hit takes it below before that
   folds: [0.7, 0.42, 0.2, 0.08],      // a limb folds by itself when its health has come down to this
   wakeS: 3.4, hearS: 0.9,             // how long it takes to wake; how long it bends to hear you

@@ -592,6 +592,17 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
   // part-way is still asked after the next thing, in this area or the next)
   const owed = prog ? OWED : null;
+  // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
+  // a screen too narrow for both, they stand beside it, at the top.
+  const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
+  function sayBesideMap() {
+    const map = arena.querySelector(".lb-mini:not([hidden])"), st = say.style;
+    st.left = st.maxWidth = "";
+    if (!map || say.hidden || say.classList.contains("near") || say.classList.contains("has-card") || Math.abs(map.offsetLeft + map.offsetWidth / 2 - arena.clientWidth / 2) > (map.offsetWidth + say.offsetWidth) / 2 + 8) return;
+    const right = map.offsetLeft > arena.clientWidth / 2, x0 = right ? 8 : map.offsetLeft + map.offsetWidth + 8, x1 = right ? map.offsetLeft - 8 : arena.clientWidth - 8; // (the map is on the left in a language written from the right)
+    st.left = `${Math.round((x0 + x1) / 2)}px`; st.maxWidth = `${x1 - x0}px`;
+    if (!st.top) st.top = `${map.offsetTop}px`;
+  }
   /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
   function progress(v) {
     if (!prog) return;
@@ -648,6 +659,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
+    if (NEW_BOSSES) sayBesideMap();
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
@@ -690,7 +702,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
@@ -810,9 +822,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (LINES[e.what]) { speak(t(LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; } // (`means`: a name that stays as it is, with its meaning)
-        case "boss-break": speak(t("A limb broke off. There is old writing on it: read it out."), 2600); sfx("surprise"); break; // (prototype adv_bosses_new)
         case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
-        case "boss-listen": speak(t("It stops to listen. Its chest is open!"), 2200); sfx("lucky"); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
