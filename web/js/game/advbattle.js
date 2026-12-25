@@ -1792,6 +1792,7 @@ function foeCtx(a, f, extra = {}) {
     blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; if (a.ground.blocksShot(a.map, x, y) && !breaks(a, x, y)) return true; } return false; }, // (a rock or a tree that breaks is no cover)
     canStand: (f.guardian && (a.bossIdeas || a.bossesNew)) || statsOf(f).mini ? (x, y) => stands(x, y) && joined(a, f, x, y, stands) : stands, // (prototypes adv_boss_ideas, adv_bosses_new, adv_minibosses: nor up on a cliff or behind a wall, advreach.js)
     treads: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")), // (whether any creature can: an Ifrit walks on coals, the player's may not)
+    fromMe: (x, y) => { const m = me(a), any = (px, py) => a.ground.canStand(a.map, px, py, walker("grove")); return any(x, y) && joined(a, Object.assign(a.meAt || (a.meAt = {}), { x: m.x, y: m.y }), x, y, any); }, // (whether the player can walk there from where they stand: for one that leaps over rocks and hills)
     rand: () => a.rand(),
     clearAt: (x, y) => !hiddenAt(a, x, y) && shownAt(a, x, y), // (nothing stands in front of it, and the screen shows it: advsight.js)
     get time() { return a.inst.time; },

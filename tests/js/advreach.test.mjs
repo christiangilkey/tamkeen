@@ -78,8 +78,8 @@ function bout(id, areaId, seed, each, secs = 26) {
 const WANTED = { gold_lump: 1, horn_stone: 1, miner_lamp: 1, magic_hat: 1, bait_fish: 1, stone: 1 }; // (what a fight asks you to use; the trail that leads there is only looked at)
 test("El Testigo and the eight mini bosses, in the levels as they are with every switch on: the gold, stones, lamps, hats, fish and prints can be walked to", () => {
   const found = {};
-  for (const [id, where] of Object.entries({ witness: { wells: [1, 4] }, alicanto: { wells: [1, 5] }, dokkaebi: { willow: [1, 8, 10] }, dahu: { pass: [6, 10] }, karkadann: { ember: [1, 9] }, kui: { storm: [3] }, bluecap: { grotto: [1, 4], mines: [2] }, berberoka: { mistmere: [4, 9] }, amphisbaena: { dungeon: [4, 11], fort: [1, 8] } })) for (const [areaId, seeds] of Object.entries(where)) for (const seed of seeds) {
-    const seen = new Set();
+  for (const [id, where] of Object.entries({ witness: { wells: [1, 4] }, alicanto: { wells: [1, 5] }, dokkaebi: { willow: [1, 8, 10] }, dahu: { pass: [2, 6, 10, 12] }, karkadann: { ember: [1, 9] }, kui: { storm: [3] }, bluecap: { grotto: [1, 4], mines: [2] }, berberoka: { mistmere: [4, 9] }, amphisbaena: { dungeon: [4, 11], fort: [1, 8] } })) for (const [areaId, seeds] of Object.entries(where)) for (const seed of seeds) {
+    const seen = new Set(); let fell = false;
     bout(id, areaId, seed, (a, f, m, can) => {
       const list = [...a.things.filter((t) => t.of === f.id && WANTED[t.kind]), ...(m && id === "dokkaebi" ? ((f.show && f.show.prints) || []).filter((p) => p.last).map((p) => ({ kind: "print", x: p.x, y: p.y })) : [])];
       for (const p of list) {
@@ -90,10 +90,15 @@ test("El Testigo and the eight mini bosses, in the levels as they are with every
         const by = (q) => joined({ inst: a.inst, map: a.map, high: a.high }, { x: q.x, y: q.y }, p.x, p.y, can);
         assert.ok(by(f) || (m && by(m)), `${id}, ${areaId}, seed ${seed}: one can walk to ${key}`);
       }
+      if (m && id === "dahu") { // (it leaps over rocks and hills, but goes down only where the player can walk up to it)
+        const down = f.adv.mode === "down";
+        if (down && !fell) { found.falls = (found.falls || 0) + 1; assert.ok(joined({ inst: a.inst, map: a.map, high: a.high }, { x: m.x, y: m.y }, f.x, f.y, can), `${areaId}, seed ${seed}: it fell where one can walk to it`); }
+        fell = down;
+      }
       if (m && id === "amphisbaena") assert.ok([[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].some(([x, y]) => can(f.x + x, f.y + y)), `${areaId}, seed ${seed}: its head is not in a wall`);
     });
   }
-  for (const k of ["gold_lump", "horn_stone", "miner_lamp", "magic_hat", "bait_fish", "print", "stone"]) assert.ok(found[k] >= 3, `${k}: ${found[k]} seen`);
+  for (const k of ["gold_lump", "horn_stone", "miner_lamp", "magic_hat", "bait_fish", "print", "stone", "falls"]) assert.ok(found[k] >= 3, `${k}: ${found[k]} seen`);
 });
 
 test("the Tide leviathan's water never climbs a hill, at the bay or in High pass, and washes a sandbar away as before", () => {
