@@ -34,7 +34,7 @@ export function leaveAndBack(w, start, how, opts = {}) {
 /** The whole area as text, its links between objects included. `leave`: field names not to compare. */
 export function dump(a, leave = []) {
   const no = new Set(["rand", "ground", "areaApi", "crewApi", "roadsFn", "hasKey", "events", "fired", "fallsAt", "glowAt", "hintRand", "ask", "sight", "ctl", "ai",
-    "theirs", "fx", "quiz", "aiming", "path", "act", "air", "under", "thrown", "dash", "charging", "hold", "vx", "vy", "seal", "picking", "popUntil", "quietUntil", "jump", "h", "stats", "aimMoment", "aimCan", ...leave]);
+    "theirs", "fx", "quiz", "aiming", "path", "act", "air", "under", "thrown", "dash", "charging", "hold", "vx", "vy", "seal", "picking", "popUntil", "quietUntil", "jump", "routes", "hop", "hopWait", "hopBar", "h", "stats", "aimMoment", "aimCan", ...leave]);
   const ids = new Map(), out = [];
   const walk = (v, name) => {
     if (typeof v === "number") { out.push(`${name}=${Number.isFinite(v) ? Number(v.toFixed(3)) : v}`); return; }

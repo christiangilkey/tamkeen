@@ -2643,6 +2643,7 @@ export function settle(a, { hp = [], quiet = 3 } = {}) {
   a.picking = null; // (three to choose from: they wait at the chest)
   a.fired = [];
   if (a.jump) { Object.assign(m, a.jump.home); a.jump = null; }
+  if (a.routes) { a.hop = null; a.hopWait = 0; a.hopBar = null; } // (the walk it was on is over, a planned jump with it)
   if (m && !m.fainted) {
     freeMe(a, m);
     if (!feetFit(a, m, m.x, m.y) && a.ground.safeSpotNear) { const s = a.ground.safeSpotNear(a.map, left.x, left.y, walker("grove")); if (s) { m.x = s.x; m.y = s.y; freeMe(a, m); } }
