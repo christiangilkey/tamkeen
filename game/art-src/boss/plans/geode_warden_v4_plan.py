@@ -1,6 +1,8 @@
-"""The Geode warden, standing frame 1, THIRD VERSION (128x96, faces left, feet on row 90, feet's middle x=64).
-The stag beetle of version two, a third larger so it is a boss beside the Marid: long open sickle jaws, a big head
-with a slanted glowing eye, a neck joint, then four craggy slabs of geode, highest over the shoulders and falling to
+"""The Geode warden, standing frame 1, FOURTH VERSION (128x96, faces left, feet on row 90, feet's middle x=64).
+A stag beetle of stone, a boss beside the Marid. Its jaws are a stag beetle's pincers: thick at the root, bowed, their
+tips curving toward each other, uneven teeth on their inner edges, a round joint where each meets the head; the far
+one is darker and partly behind the near one. A big head with a brow plate over a slanted glowing eye, a cheek seam
+and chips; a neck joint, then four craggy slabs of geode, highest over the shoulders and falling to
 the tail; two have split apart and crystal shows in the gap. It stands high on three thick legs a side, each with a
 thigh, a knee, a shin with a spur and a hooked foot; the front pair braced forward.
 Each slab has a lit face in pale and warm rose-brown and a shadow face in cold blue-violet. Blue light from its
@@ -9,9 +11,9 @@ cracks spills two pixels onto the stone.
 NINE SOCKETS, new places, as (dx, dy) from the feet's middle (64,90) in the order the fight keeps them: SOCKETS below.
 Its crystals are their own picture (geode_crystals_plan.py): five shapes that fan outward, one clearly the largest.
 
-Typed by hand: TOP the top row of every column of the slabs; ROWS everything else as 'y x tokens' (a letter, or
+Typed by hand: TOP the top row of every column of the slabs; JAW for every column of a jaw its top and bottom row; ROWS everything else as 'y x tokens' (a letter, or
 letter*count), far parts first; each LEG's rows typed once (the hind one is the middle one set down mirrored).
-An outline pass closes every edge. Writes geode_warden_v3_1.txt."""
+An outline pass closes every edge. Writes geode_warden_v4_1.txt."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 128, 96
@@ -39,9 +41,18 @@ LEG_MID = ['74 81 x*6 w*2 v', '75 80 4 x*5 w*2 v', '76 79 4 x*5 w*2 v', '77 78 4
            '86 75 4 x*2 w*2 v', '87 75 4 x*2 w*2 v', '88 73 4 x*4 w*2 v', '89 71 4 x*2 w . . x w*2 v', '90 70 x v . . . w v']
 # the far side: the front and hind legs again, dark, a little behind (the middle one is hidden)
 rows(LEG_FRONT, dx=9, dy=-1, dark=True); rows(LEG_MID, dx=8, dy=-1, mirror=96, dark=True)
-# the far jaw (the upper one in the picture), darker
-rows(['50 6 3*2', '51 6 3*3 2', '52 7 3*2 2*3', '53 8 3 2*4 1', '54 9 3 2*4 1', '55 10 3 2*5 1*2', '56 12 3*2 2*6 1*2', '57 14 3*3 2*7 1*2',
-      '58 17 3*3 2*8 1*2', '59 21 3*2 2*8 1*2', '60 25 2*6 1*2', '61 28 2*3 1', '55 14 4', '56 16 4', '54 12 4'])
+# THE JAWS, a stag beetle's: for every column, its top and bottom row. Thick at the root, bowed outward, the tips curving toward each other;
+# teeth stand in from the inner edge (the far jaw's hang down, the near jaw's stand up), no two the same size.
+FAR_JAW = {5: (59, 61), 6: (56, 61), 7: (54, 61), 8: (53, 59), 9: (52, 58), 10: (51, 58), 11: (51, 57), 12: (50, 58), 13: (50, 59), 14: (50, 57), 15: (50, 57),
+           16: (50, 57), 17: (50, 57), 18: (51, 58), 19: (51, 60), 20: (52, 62), 21: (52, 61), 22: (53, 60), 23: (53, 61), 24: (54, 61), 25: (55, 62), 26: (56, 63),
+           27: (56, 64), 28: (57, 65), 29: (58, 66), 30: (59, 66), 31: (59, 67), 32: (60, 67), 33: (60, 67)}
+NEAR_JAW = {2: (68, 70), 3: (66, 72), 4: (65, 73), 5: (66, 74), 6: (67, 75), 7: (68, 76), 8: (69, 77), 9: (70, 78), 10: (68, 78), 11: (70, 79), 12: (72, 79),
+            13: (73, 79), 14: (71, 80), 15: (72, 80), 16: (73, 80), 17: (73, 80), 18: (73, 80), 19: (73, 80), 20: (71, 80), 21: (69, 80), 22: (68, 80),
+            23: (70, 80), 24: (72, 79), 25: (71, 79), 26: (71, 78), 27: (70, 78), 28: (69, 77), 29: (68, 77), 30: (67, 76), 31: (66, 76), 32: (66, 75), 33: (66, 75)}
+for x, (t, b) in FAR_JAW.items():                               # the far one: darker, a dull light along its top
+    for y in range(t, b + 1): L[y][x] = '3' if y == t else '2' if y - t <= 3 else '1'
+rows(['58 31 O*4', '59 30 O 3 3 2 2 O', '60 29 O 3 2 2 2 1 1 O', '61 29 O 2 2 2 1 1 1 O', '62 29 O 2 2 1 1 1 1 O', '63 30 O 1 1 1 1 O', '64 31 O*4',     # its joint
+      '53 13 3', '54 12 3 3', '55 20 2', '56 21 2'])
 
 # ---- the slabs: the top row of every column, x 53..122 ----
 TOPS = [52, 48, 45, 43, 41, 39, 38, 37, 36, 35, 35, 34, 34, 34, 34, 35, 35, 36, 37, 39, 41, 43,          # the front plate, x 53..74
@@ -95,10 +106,17 @@ rows([# the neck joint, the front plate's lit edge
       '75 34 v*14', '76 37 v*10',
       '57 36 4', '56 35 4', '55 34 4', '54 33 5', '53 32 5', '56 40 2', '55 40 2', '54 41 2', '53 42 3', '52 43 3',          # feelers
       '60 44 w', '61 45 w', '62 46 w', '66 44 v', '67 45 v', '69 40 x', '70 41 x',                                           # plates of the head
-      # the near jaw (the lower one): a long thick sickle, lit along its top, hooked up at the tip, a tooth inside
-      '62 3 5 4', '63 3 5 4 3', '64 3 5 4 3*2', '65 4 5 4 3*2', '66 4 5 4 3*3', '67 5 5 4 3*3', '68 5 4*2 3*4', '69 6 4*2 3*4 2', '70 7 4*2 3*5 2',
-      '71 8 4*2 3*6 2*2', '72 9 4*3 3*5 4*4 3*6 2*5', '73 11 4*2 3*10 2*8', '74 13 3*8 2*9', '75 16 2*12', '76 20 2*6',
-      '69 26 5 4*2 3', '70 23 5 4*2 3*3 2', '71 20 5 4*3 3*4 2*2', '68 15 5', '67 15 5', '69 14 4*2'])
+      # the brow plate, a slab over the eye with a pale edge and its shadow under it; a cheek seam; chips
+      '59 34 4*11', '60 31 5 4*13 3', '61 29 5 4 3*13 2', '62 30 v*15', '58 42 _ _', '59 42 v v',
+      '64 41 v', '65 41 v', '66 40 v', '67 40 v', '68 39 v', '69 38 v', '70 37 v', '71 36 v', '72 35 v', '73 34 v', '68 38 4', '70 36 4', '72 34 4',
+      '70 44 v', '71 45 v v', '66 46 w', '74 40 1', '68 31 w', '69 30 w w'])
+# the near jaw, in front: lit along its top, dark underneath
+for x, (t, b) in NEAR_JAW.items():
+    for y in range(t, b + 1): L[y][x] = '5' if y == t else '4' if y - t <= 1 else '1' if y == b else '2' if b - y <= 2 else '3'
+rows(['65 3 5', '66 2 5', '67 2 5', '68 2 4', '75 12 2*10', '76 14 2*6',                                    # the hook's lit edge; the bowed underside
+      # its joint: a round boss where the jaw meets the head
+      '67 31 O*5', '68 30 O 5 4 4 3 3 O', '69 29 O 5 4 4 3 3 3 2 O', '70 29 O 4 4 3 3 3 2 2 O', '71 29 O 4 3 3 3 2 2 2 O', '72 29 O 3 3 3 2 2 2 1 O',
+      '73 29 O 3 3 2 2 2 1 1 O', '74 30 O 2 2 2 1 1 O', '75 31 O*5'])
 # the three near legs, in front
 rows(LEG_FRONT); rows(LEG_MID); rows(LEG_MID, mirror=96)
 
@@ -126,7 +144,7 @@ filled = lambda x, y: 0 <= x < W and 0 <= y < H and L[y][x] != '.'
 for x, y in [(x, y) for y in range(H) for x in range(W) if L[y][x] == '.' and any(filled(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
     L[y][x] = 'O'
 used = sorted({c for r in L for c in r if c != '.'})
-out = ['# The Geode warden, standing 1, third version (128x96, faces left, feet row 90, feet middle x=64): nine bare sockets, no crystals.',
+out = ['# The Geode warden, standing 1, fourth version (128x96, faces left, feet row 90, feet middle x=64): nine bare sockets, no crystals.',
        'SIZE %d %d' % (W, H)] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in L]
-open(os.path.join(HERE, 'geode_warden_v3_1.txt'), 'w', newline='\n').write('\n'.join(out) + '\n')
-print('geode_warden_v3_1.txt', sum(c != '.' for r in L for c in r), 'px', len(used), 'colours')
+open(os.path.join(HERE, 'geode_warden_v4_1.txt'), 'w', newline='\n').write('\n'.join(out) + '\n')
+print('geode_warden_v4_1.txt', sum(c != '.' for r in L for c in r), 'px', len(used), 'colours')
