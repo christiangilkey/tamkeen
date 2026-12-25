@@ -15,8 +15,9 @@ Six pictures, each its own grid, because the game hangs the pieces on the frame 
   static_spark_1.txt   32x32, its middle (16,16): the spark as lightning: crooked, forked, white-hot inside, yellow,
                        a blue edge, two wide eyes. No dark outline: it is light.
 WHERE THE PIECES HANG on the 128x128 frame (each piece's (32,32), the spark's (16,16)): PLACES below.
-Materials apart by colour: warm wood (1 2 3 4), weathered wood (A a n), cold iron (I i j k), brass (B b g G c),
-rope (R A c), a dull red rag (F 4). Light from the top left.
+Materials apart by colour: warm wood (1 2 3 4) for the wheels, the neck and the pole; grey weathered wood (R A a n) for
+the beam, posts and axle; cold iron (I i j k); green-brown brass (B b g G c); rope (R A c); a dull red rag (F 4); the
+door in old flaking grey-green paint (T t u) over grey wood; the barrel in darker brown (2 3 c). Light from the top left.
 
 Typed by hand. Straight bars are typed as steps ('from here on, the edge is at ...') with their colours across;
 round things as half-widths row by row; the rest as runs 'y x tokens'. An outline pass closes every edge."""
@@ -24,8 +25,8 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEG = {'O': '#2e222f', 'A': '#ab947a', 'a': '#966c6c', 'n': '#694f62', '1': '#e6904e', '2': '#cd683d', '3': '#9e4539', '4': '#6e2727',
        'I': '#9babb2', 'i': '#7f708a', 'j': '#625565', 'k': '#3e3546', 'R': '#b2ba90', 'c': '#4c3e24', 'B': '#fbff86', 'b': '#f9c22b', 'g': '#a2a947',
-       'G': '#676633', 'F': '#b33831', 'z': '#8fd3ff', 'W': '#ffffff', 'e': '#4d9be6', 'y': '#fbff86', 'Y': '#f9c22b'}
-PLACES = {'spark': (57, 62), 'horn': (58, 18), 'door': (36, 68), 'barrel': (108, 99), 'shield': (80, 97)}
+       'G': '#676633', 'F': '#b33831', 't': '#374e4a', 'T': '#547e64', 'u': '#313638', 'z': '#8fd3ff', 'W': '#ffffff', 'e': '#4d9be6', 'y': '#fbff86', 'Y': '#f9c22b'}
+PLACES = {'spark': (57, 62), 'horn': (58, 20), 'door': (36, 68), 'barrel': (108, 99), 'shield': (76, 91)}
 class Grid:
     def __init__(s, w, h): s.w, s.h = w, h; s.L = [['.'] * w for _ in range(h)]
     def rows(s, lines):
@@ -76,14 +77,14 @@ for i, h in enumerate(WHEEL_O):
 F.rows(['108 88 a', '109 88 a', '110 88 a', '111 88 a', '112 87 I i j', '113 82 a*5 i j k a*5', '114 87 j k k', '115 88 n', '116 88 n', '117 88 n', '118 88 n'])
 # the left leg: three fence posts, each its own wood and width, lashed with rope; a block for a foot with an iron cap
 F.ybar(82, 117, [(82, 46), (100, 45)], 'Aaan')
-F.ybar(79, 118, [(79, 50), (98, 49)], '122334')
+F.ybar(79, 118, [(79, 50), (98, 49)], 'RAAaan')
 F.ybar(85, 117, [(85, 56), (104, 55)], 'aaann')
-F.rows(['78 51 1 2 3', '77 52 2 3', '81 47 A a', '84 57 a a n',
+F.rows(['78 51 R A a', '77 52 A a', '81 47 A a', '84 57 a a n',
         '91 44 R*17', '92 44 A*4 c A*5 c A*6', '93 45 c*15', '103 44 R*17', '104 43 A*5 c A*6 c A*5', '105 44 c*16', '112 44 R*16', '113 44 A*3 c A*7 c A*4', '114 45 c*14',
         '94 61 R', '95 61 A', '96 62 A', '106 42 R', '107 42 A', '108 41 A',
         '117 40 I*4 A*19', '118 40 I i i j A*19', '119 40 i j j k a*19', '120 40 i j k k a*19', '121 40 j k k k a*19', '122 40 k*4 n*19'])
 # the hips: a cart axle, iron bands on it, its ends sticking out past the legs
-F.xbar(40, 86, [(40, 79), (44, 80), (48, 81), (52, 82), (56, 83), (60, 84), (64, 85), (68, 86), (72, 87), (76, 88), (80, 89), (84, 90)], '12334')
+F.xbar(40, 86, [(40, 79), (44, 80), (48, 81), (52, 82), (56, 83), (60, 84), (64, 85), (68, 86), (72, 87), (76, 88), (80, 89), (84, 90)], 'Aaann')
 F.xbar(46, 47, [(46, 80)], 'IIijkk'); F.xbar(78, 79, [(78, 88)], 'IIijkk')
 F.rows(['80 37 i j j', '81 37 j k k', '91 87 i i j', '92 87 j k k'])
 # the spine: a short iron bar from the wheel to the hips
@@ -134,32 +135,34 @@ F.write('static_frame_1.txt', 'Static, the bare frame, standing 1 (128x128, neve
 
 # ======================================================= the horn =======================================================
 Hn = Grid(64, 64)
-HT = {4: 16, 5: 15, 6: 15, 7: 15, 8: 15, 9: 14, 10: 14, 11: 14, 12: 14, 13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 20, 19: 21, 20: 22, 21: 23, 22: 24, 23: 25, 24: 25, 25: 26,
-      26: 26, 27: 27, 28: 28, 29: 28, 30: 29, 31: 29, 32: 30, 33: 30, 34: 31}
-HB = {4: 19, 5: 23, 6: 27, 7: 32, 8: 38, 19: 49, 20: 48, 21: 46, 22: 45, 23: 44, 24: 43}
-for x in range(35, 63): HT[x] = 31 if x <= 41 else 32 if x <= 47 else 33 if x <= 55 else 32
-for x in range(9, 19): HB[x] = 50
-for x in range(25, 63): HB[x] = 42 if x <= 30 else 41 if x <= 50 else 40 if x <= 53 else 39 if x <= 56 else 38 if x <= 59 else 37
-for x in HT:
-    n = HB[x] - HT[x] + 1
+# the cone and the tube behind the bell, sloping down to the mouthpiece (the horn is tilted up): top and bottom edges as steps
+CT = [(20, 17), (21, 18), (23, 19), (24, 20), (26, 21), (27, 22), (29, 23), (30, 24), (32, 25), (33, 26), (35, 27), (36, 28), (38, 29), (39, 30), (41, 31), (42, 32),
+      (44, 33), (47, 34), (52, 35), (57, 36), (58, 35), (59, 34), (60, 33)]
+CB = [(20, 45), (23, 44), (29, 43), (35, 42), (41, 41), (46, 40), (58, 41), (59, 42), (60, 43)]
+for x in range(20, 63):
+    t = [v for a, v in CT if a <= x][-1]; bb = [v for a, v in CB if a <= x][-1]; n = bb - t + 1
     for k in range(n):
-        f = k / float(n)
-        Hn.L[HT[x] + k][x] = 'b' if k == 0 else 'g' if f < 0.4 else 'G' if f < 0.75 else 'c'
-Hn.rows([# the bright rim of the bell, and the dark of its mouth just inside
-         '16 4 B', '17 4 B b', '18 4 B b', '19 4 B b', '20 5 B b', '21 5 B b', '22 5 B b', '23 5 B b', '24 6 B b', '25 6 B b', '26 6 B b', '27 6 B b', '28 7 B b',
-         '29 7 B b', '30 7 B b', '31 7 B b', '32 7 B b', '33 8 B b', '34 8 B b', '35 8 B b', '36 8 B b', '37 8 B b', '38 8 B b', '39 9 B b', '40 9 B b', '41 9 B b',
-         '42 9 B b', '43 9 B b', '44 9 B b', '45 9 B b', '46 9 B b', '47 9 B b', '48 9 B b', '49 9 B b', '50 9 b b',
-         '15 5 B B B B', '14 9 B B B B B', '15 13 b B', '16 14 b B', '17 15 b', '50 11 b*8',
-         '18 8 c c c', '20 9 c*4', '22 9 c*5', '24 10 c*5 G', '26 10 k*5 c', '28 11 k*5 c', '30 11 k*6 c', '32 11 k*6 c', '34 12 k*5 c', '36 12 k*5 c', '38 12 k*5 c',
-         '40 12 k*4 c', '42 12 k*4 c', '44 12 c*4', '19 8 c c c', '21 9 c*4', '23 10 c*4', '25 10 k*5 c', '27 11 k*5 c', '29 11 k*5 c', '31 11 k*6 c', '33 12 k*5 c',
-         '35 12 k*5 c', '37 12 k*5 c', '39 12 k*5 c', '41 12 k*4 c', '43 12 c*5', '45 12 c*3',
-         # two raised bands round the tube, the mouthpiece, a dent, a scratch of light
-         '26 26 B', '27 26 b', '28 26 b', '29 26 b', '30 26 g', '31 26 g', '32 26 G', '33 26 G', '34 26 G', '35 26 c', '36 26 c', '37 26 c',
-         '26 27 b', '31 40 B', '32 40 b', '33 40 b', '34 40 g', '35 40 g', '36 40 G', '37 40 G', '38 40 c', '39 40 c', '32 41 b',
-         '32 58 B B b b b', '33 57 b b g g g g', '34 57 g g G G G G', '35 57 G G c c c c', '36 58 c c c c c', '37 59 c c c c',
-         '34 46 c c', '35 47 c', '33 30 b b b', '34 33 b b', '35 50 b b b'])
+        f = k / float(n); band = x in (34, 35, 46, 47) or x >= 58
+        Hn.L[t + k][x] = ('B' if k == 0 else 'b' if f < 0.4 else 'g' if f < 0.75 else 'G') if band else ('b' if k == 0 else 'g' if f < 0.4 else 'G' if f < 0.75 else 'c')
+# the bell: a wide oval mouth turned partly towards us: a thick bright rim, a dark throat
+BELL_H = [2, 4, 5, 6, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 9, 9, 8, 8, 7, 6, 5, 4, 2]      # half-widths, rows 13..47
+BELL_C = [(13, 18), (19, 17), (27, 16), (35, 15), (42, 14)]                                                                             # its middle column: it leans
+for i, h in enumerate(BELL_H):
+    y = 13 + i; cx = [v for a, v in BELL_C if a <= y][-1]
+    for x in range(cx - h, cx + h + 1):
+        d = h - abs(x - cx); r = (x - cx) / float(h)
+        if d <= 2 or i < 2 or i > 32: c = ('B' if d == 0 else 'b' if d == 1 else 'g') if (x <= cx or i < 14) else ('b' if d == 0 else 'g' if d == 1 else 'G')
+        else: c = 'G' if r > 0.5 else 'c' if r > 0.15 else 'k'
+        Hn.L[y][x] = c
+Hn.rows([# the deepest dark of the throat
+         '24 11 O*4', '25 10 O*6', '26 10 O*7', '27 9 O*8', '28 9 O*8', '29 9 O*8', '30 9 O*8', '31 9 O*7', '32 9 O*7', '33 9 O*6', '34 10 O*5', '35 10 O*4', '36 11 O*2',
+         # a big dent in the rim, top left, that makes the mouth crooked: the rim is pushed in, with a hard crease
+         '16 12 _ _', '17 10 _ _ _', '18 9 _ _ _ _', '19 8 _ _ _ _', '20 7 _ _ _ _ _', '21 7 _ _ _ _', '22 6 _ _ _ _', '23 6 _ _ _', '24 6 _ _',
+         '16 14 B b', '17 13 B b g', '18 13 B b c', '19 12 B b c c', '20 12 B b c k', '21 11 B b c k', '22 10 B b c k', '23 9 B b c', '24 8 B b g', '25 7 B b',
+         # two raised bands, a dent in the tube, scratches of light
+         '37 38 c c', '38 39 c', '33 50 B B', '30 40 b b', '27 30 B', '28 31 B'])
 Hn.outline()
-Hn.write('static_horn_1.txt', 'Static, the brass horn, whole (64x64; its middle (32,32) hangs at (58,18) on the frame)')
+Hn.write('static_horn_1.txt', 'Static, the brass horn, whole (64x64; its middle (32,32) hangs at (58,20) on the frame)')
 
 # ======================================================= the door =======================================================
 D = Grid(64, 64)
@@ -171,11 +174,14 @@ for y in range(1, 63):
     for x in range(l, r + 1):
         rel = x - l
         D.L[y][x] = ('I' if rel < 6 else 'i' if rel < 16 else 'j') if y in (14, 15, 44, 45) else ('j' if rel < 16 else 'k') if y in (16, 46) else \
-                    '4' if rel in (6, 12, 18) or r - x <= 1 else '2' if rel in (0, 7, 13, 19) else '3'
-D.rows([# studs on the straps, a ring to pull it by, knots and chips in the planks, a broken lower corner
+                    'u' if rel in (6, 12, 18) or r - x <= 1 else 'T' if rel in (0, 7, 13, 19) else 't'
+D.rows([# studs on the straps, a ring to pull it by, a broken lower corner
         '14 19 W', '14 25 I', '14 31 I', '14 37 i', '44 25 W', '44 31 I', '44 37 I', '44 43 i',
         '27 33 I i i', '28 32 I . . i', '29 32 i . . j', '30 32 i . . j', '31 33 j j k', '26 34 j j',
-        '22 22 4', '23 22 4 4', '35 28 4', '36 28 4 4', '50 33 4 4', '8 27 4', '9 27 4', '30 24 2', '38 36 2', '52 28 2', '20 30 2',
+        # the paint has flaked: grey wood shows through, and bare at the broken corner
+        '20 22 a a', '21 21 a A a', '22 22 a a n', '23 23 n', '33 27 a a', '34 27 A a a', '35 28 a n', '24 36 a', '25 35 a a', '26 36 n', '37 38 a a', '38 37 A a a',
+        '39 38 a n', '8 26 a a', '9 27 a', '50 32 a a a', '51 32 a A a a', '52 33 a a n', '53 34 n n', '30 22 a', '31 22 a', '5 30 a a', '6 31 a',
+        '53 44 a A a', '54 44 A a a', '55 43 a a a', '56 42 a A', '57 41 a a', '58 39 a a',
         '55 46 _ _ _', '56 45 _ _ _ _', '54 48 _', '57 43 _ _', '3 21 _', '2 23 _'])
 D.outline()
 D.write('static_door_1.txt', 'Static, the castle door, whole (64x64; its middle (32,32) hangs at (36,68) on the frame)')
@@ -191,32 +197,32 @@ for y in range(13, 52):
         if y in (16, 26, 37, 47): c = 'I' if f < 0.3 else 'i' if f < 0.7 else 'j'
         elif y in (17, 27, 38, 48): c = 'j' if f < 0.7 else 'k'
         elif y <= 14: c = 'k' if 0.12 < f < 0.88 else '3'
-        elif (x - 16) % 6 == 0: c = '3' if f < 0.6 else '4'
-        else: c = '2' if f < 0.12 else '1' if f < 0.3 else '2' if f < 0.6 else '3' if f < 0.85 else '4'
+        elif (x - 16) % 6 == 0: c = 'c' if f < 0.65 else 'k'
+        else: c = '3' if f < 0.1 else '2' if f < 0.32 else '3' if f < 0.65 else 'c'
         Bq.L[y][x] = c
 Bq.rows([# the mallet head out of its bottom: a block of weathered wood with an iron band at each end
          '52 27 a a a n', '53 27 a a a n', '54 20 I A*15 i j', '55 20 I A*15 j k', '56 20 i a*15 j k', '57 20 i a*15 k k', '58 20 j n*15 k k',
-         '55 26 n', '56 30 n n', '57 34 n', '20 25 W', '21 25 1', '30 21 W', '31 21 1', '41 24 1', '33 40 4', '34 40 4', '23 36 4', '43 30 4 4'])
+         '55 26 n', '56 30 n n', '57 34 n', '20 25 1', '21 25 1', '30 21 1', '31 21 1', '41 24 2', '33 34 c', '34 34 c', '23 30 c', '43 28 c c'])
 Bq.outline()
 Bq.write('static_barrel_1.txt', 'Static, the barrel, whole (64x64; its middle (32,32) hangs at (108,99) on the frame)')
 
 # ======================================================= the shield =======================================================
 S = Grid(64, 64)
-SH = [1, 3, 5, 6, 6, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 7, 6, 6, 5, 3, 1]      # half-widths, rows 15..49
-SC = [(15, 35), (18, 34), (25, 33), (31, 32), (38, 31), (44, 30)]                                                             # its middle column, row by row: it tilts
+SH = [1, 3, 4, 5, 6, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 6, 5, 4, 3, 1]                                   # half-widths, rows 17..47
+SC = [(17, 34), (21, 33), (28, 32), (36, 31), (43, 30)]                                                                         # its middle column, row by row: it tilts
 for i, h in enumerate(SH):
-    y = 15 + i; cx = [v for a, v in SC if a <= y][-1]
+    y = 17 + i; cx = [v for a, v in SC if a <= y][-1]
     for x in range(cx - h, cx + h + 1):
-        d = h - abs(x - cx); top = i < 3 or i > 31
-        S.L[y][x] = ('I' if x < cx and i < 22 else 'j' if x > cx and i > 12 else 'i') if d <= 2 or top else ('A' if (x - cx) < -2 and i < 20 else 'n' if (x - cx) > 3 else 'a')
-S.rows([# the boards of its face, an iron boss seen from the side, a dent, a piece missing from the rim, nicks
-        '20 33 n', '22 33 n', '24 32 n', '26 32 n', '36 31 n', '38 30 n', '40 30 n', '42 30 n', '44 29 n',
-        '28 31 I I i', '29 30 I I i j', '30 30 I i i j', '31 30 I i j j', '32 30 i i j k', '33 30 i j j k', '34 31 j j k', '35 31 j k',
-        '38 26 n n', '39 25 n k k', '40 25 k k n', '41 26 n n',
-        '39 39 _ _ _', '40 38 _ _ _ _', '41 38 _ _ _ _', '42 39 _ _ _', '43 39 _ _',
-        '19 28 W', '20 27 W', '27 23 W', '17 33 _', '47 28 _'])
+        d = h - abs(x - cx); top = i < 3 or i > 27
+        S.L[y][x] = ('I' if x < cx and i < 20 else 'j' if x > cx and i > 11 else 'i') if d <= 2 or top else ('A' if (x - cx) < -2 and i < 18 else 'n' if (x - cx) > 3 else 'a')
+S.rows([# the boards of its face, an iron boss seen from the side, a dent, a piece missing from the rim, glints
+        '22 33 n', '24 33 n', '26 32 n', '37 31 n', '39 31 n', '41 30 n',
+        '29 31 I I i', '30 30 I I i j', '31 30 I i i j', '32 30 I i j j', '33 30 i i j k', '34 31 j j k',
+        '37 26 n n', '38 26 k k', '39 27 n',
+        '38 38 _ _', '39 37 _ _ _', '40 37 _ _ _', '41 38 _ _',
+        '21 28 W', '22 27 W', '28 24 W'])
 S.outline()
-S.write('static_shield_1.txt', 'Static, the shield seen turned, whole (64x64; its middle (32,32) hangs at (80,97) on the frame)')
+S.write('static_shield_1.txt', 'Static, the shield seen turned, whole (64x64; its middle (32,32) hangs at (76,91) on the frame)')
 
 # ======================================================= the spark =======================================================
 P = Grid(32, 32)
