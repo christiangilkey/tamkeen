@@ -9,7 +9,7 @@
  * guardian-<id>: beat that guardian once; collector-1/3/10: beat the Word Collector that many times; market, lark,
  * steps: found the Quiet Market, talked to Lark there, found the Lost Steps; the rest are the villagers' arcs (7.3). */
 export const AREA_IDS = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
-export const GUARDIAN_IDS = ["tide_leviathan", "silat", "ifrit", "marid", "geode_warden", "nasnas", "mumbler", "static", "blank_page"]; // (advfoes.js GUARDIANS[area].boss)
+export const GUARDIAN_IDS = ["tide_leviathan", "silat", "ifrit", "marid", "geode_warden", "nasnas", "mumbler", "static", "blank_page", "stone_witness"]; // (advfoes.js GUARDIANS: each one's `boss`)
 export const FLAGS = [
   ...AREA_IDS.map((a) => `seen-${a}`), ...AREA_IDS.map((a) => `clear-${a}`), ...GUARDIAN_IDS.map((g) => `guardian-${g}`),
   "collector-1", "collector-3", "collector-10", "market", "lark", "steps",
@@ -53,6 +53,8 @@ export const AREA_LINES = {
   archive: "Mind the shelves. Everything here is kept.",
   market: "Lanterns in the fog. Someone is singing.",
   steps: "The road beyond the Overlook. Wisps sit on every step.",
+  wells: "The city they came looking for.",
+  pass: "The road the fog came down.",
 };
 export const areaLine = (area) => AREA_LINES[area] || "";
 

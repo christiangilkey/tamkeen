@@ -20760,6 +20760,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "5370a695",
+  "k": "Skip the card",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "23c8832d",
+  "k": "Twice as strong, however you answer.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "609d7298",
   "k": "Mist",
   "f": "web/js/game/adventure.js"
@@ -33802,6 +33812,36 @@
  {
   "id": "149d7ab3",
   "k": "Go!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "24af9a80",
+  "k": "Worn down",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "57249e2e",
+  "k": "Worn down: finish it!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "d49792c5",
+  "k": "Finished!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "b0e63b0a",
+  "k": "Finished {0} at once!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "e61d3805",
+  "k": "It staggers!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "a878bea2",
+  "k": "It got its breath back",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

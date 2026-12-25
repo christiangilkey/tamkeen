@@ -1,0 +1,26 @@
+# glow bat B, wings up: the B half's wing columns carried up (tips 4, root 0), then its gaps closed by hand.
+00 ...O............
+01 ..OzO...........
+02 ...OO...........
+03 ....OO..........
+04 ...OvvO.....O...
+05 .OOvSvvO....OO..
+06 OvvSSvVvO...OVO.
+07 .OSSSvcVO...OVFO
+08 .OSSSvScvO..OFOg
+09 ..OOSSvSVvO.OFlF
+10 ....OSvScVO.OFFg
+11 ....OSvSScvOOFgO
+12 .....OvSSCVVVOzP
+13 ....OOvSSCSVVVOF
+14 .OOOOvSSSCSSVfFg
+15 .....OSSSCSSSfFg
+16 ......OSSCSSSfFg
+17 .......OSCSSSfFg
+18 .......OSCSSSffF
+19 .......OCOSOOfFg
+20 .......OO.O..OfF
+21 .............OfO
+22 .............OO.
+23 .............O..
+24 ............O...

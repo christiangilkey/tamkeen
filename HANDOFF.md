@@ -14,10 +14,30 @@ Paste this into a new Claude session (Claude Code, working directory
 - Ask before outward-facing actions (publishing, creating cloud credentials, pushing tags).
 - **New features go in as prototypes first** (2026-11-18): hidden behind `feature("<id>")` and a row in
   `web/js/prototype.js`, on only in prototype mode (five quick taps on the version in Settings; the About heading
-  in the web app). I try them myself, then tell you to release them for everyone (`released: true`). Waiting now:
-  none (all nine released in v0.63.0, 2026-11-18: dictation, open_weeks, move_variety, guild_tavern, battle_aim,
-  battle_race, key_fallback, word_pool, class_teachers; and sense_choice, drag_drop, lesson_links in v0.64.0,
-  2026-11-19).
+  in the web app). I try them myself, then tell you to release them for everyone (`released: true`). Waiting now
+  (on main and hidden, as of 2026-12-23, after v0.99.3; older hidden ones are the other `released: false` rows in
+  `web/js/prototype.js`):
+  - `battle_motion`: creatures move as they attack (lunges, flips, stomps, Burrow and Sky Dive) instead of standing still.
+  - `battle_moves_new`: six new attacks for the shop, each a way of moving (Blink Strike, Boomerang Dash and four more).
+  - `show_translation`: a blue Show translation button on the back of a review card; a saved translation stays hidden until tapped.
+  - `vocab_fill_missing`: on the Vocab page, Fill in what the ticked cards lack (meaning, sentence, translation, audio, picture).
+  - `adv_jump`: a Jump button in Adventure, its timing over low attacks, and the movement items that go with it.
+  - `adv_high_ground`: cliffs and hills in Willow falls and Stormwatch tarn (needs `adv_jump`).
+  - `adv_floors`: a second floor under Echo mines, joined by stairways.
+  - `adv_progress`: a pop-up that says what your cards are doing in Adventure and how many more it takes; a chest
+    remembers its cards and spot checks wait.
+- **After every release, merge it back into local main, the same day** (2026-12-23). A release is made in a clean
+  worktree and pushed, so its own commits (switches set to released, their flipped tests, changelog, What's new,
+  translations, the built web app) are on `origin/main` only. Until they come back, live features show as hidden on
+  main; that gave one wrong tuning result (the Adventure sims read card fights as off). How: in a new clean worktree
+  on a temporary branch from local main, `git merge --no-ff origin/main`; for a hidden feature that is newer on main
+  keep main's file; in `web/js/prototype.js` keep main's rows and take every live switch from `origin/main`; take
+  `tools/i18n/strings.json` and `web/i18n/*.json` from `origin/main` and do NOT run `tools/i18n/extract.mjs` on main
+  (`tests/js/i18n.test.mjs` fails while a listed string has no translation; hidden features' new strings are found
+  and translated at the next release: 113 were waiting on 2026-12-23); run both test suites; then
+  `git update-ref refs/heads/main <merge> <old main>` and bring the shared checkout's files up to it path by path,
+  keeping other chats' uncommitted edits. Check: `node -e "import('./tools/game_sim/real-rules.mjs').then(R=>console.log(R.behind()))"`
+  prints `[]`, and no switch is live on `origin/main` and hidden on main.
 - **When you finish a piece of work, message "Temkeen Main Chat"** (SendMessage; ListAgents shows it). Give
   what it does in one or two plain sentences, the commit hashes (or the files changed if not committed),
   whether pytest and the JS tests pass, and what's unfinished. That chat commits and releases, and without

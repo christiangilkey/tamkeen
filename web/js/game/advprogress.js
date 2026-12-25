@@ -8,15 +8,16 @@
 // over the arena; adventure-ui.js asks it every frame.
 //
 // Every thing in a run that takes real cards goes through the one seal (advbattle.js openSeal), so this covers them
-// all: a satchel, a cloaked chest, a big chest and a Muffle cart (10 cards each), a sealed vault (15), a word shrine
-// (3), the Waystone (10) and the sealed door (3), and the one-card things (a word stone, a lantern, a letter capsule,
+// all: a satchel, a cloaked chest, a big chest and a Muffle cart, a sealed vault, a word shrine, the Waystone and the
+// sealed door (each its own count: advchests.js priceOf, adventure.js), and the one-card things (a word stone, a lantern, a letter capsule,
 // the Fog altar, a cracked jar, a secret's prize). The count is of cards answered, never of cards remembered: the
-// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18).
+// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18). So does a finishing move
+// of several cards (a guardian's opening, a mini boss; advcombat.js), which has no seal: its count is on its card.
 import { t } from "../i18n.js";
 
 /** How long the pop-up stays after the last card (its "done" line), ms; the cards close 700 ms after it (adventure-ui.js). */
 export const DONE_MS = 1500;
-/** Up to this many cards each one is a pip; more, and one bar fills instead (nothing in a run asks so many today). */
+/** Up to this many cards each one is a pip; more, and one bar fills instead. */
 export const PIPS_MAX = 20;
 /** Up to this many pips are drawn large (the battle screen's own pip, twice its size); more are drawn at its own size. */
 export const PIPS_BIG = 10;
@@ -28,10 +29,14 @@ export const PIPS_BIG = 10;
  *   done   this visit's last card is answered (the thing opens; the cards close a moment later)
  *   group  a puzzle's stones or lanterns: got and need count the ones lit, one card each
  * The Waystone and the sealed door keep the cards answered on an earlier visit (advbattle.js closeSeal), so theirs is
- * the whole count, not this visit's; a chest left early starts again.
+ * the whole count, not this visit's. So does a chest (the owner, 2026-12-23: "Should a chest remember the cards you've
+ * already answered if you walk away from it early? ... Yes"): its seal opens with the cards already in it, so the
+ * pop-up comes up with those pips filled and the rest to go. That memory is the area's: it lasts while this visit to
+ * the area does, and a run carried on later starts its area afresh, chests and all (a run is saved between areas).
  */
 export function taskOf(a) {
-  const s = a && a.seal;
+  const s = a && a.seal, q = a && !s && a.inst ? a.inst.quiz : null;
+  if (q && q.finish != null && q.need > 1) return { id: `finish-${q.finish}`, kind: "finish", got: q.got, need: q.need, left: q.need - q.got, done: false, group: false };
   if (!s) return null;
   const things = a.things || [];
   const th = things.find((x) => x.id === s.thing) || null;
@@ -64,6 +69,9 @@ export function titleOf(task) {
     case "capsule": return t("Opening the letter capsule");
     case "altar": return t("Answering at the Fog altar");
     case "cracked_jar": return t("Opening the cracked jar");
+    case "finish": return t("Worn down: finish it!");
+    case "stall": return t("Paying at the stall");
+    case "crew_cage": case "crew_buried": return t("Giving a Muffle its words back"); // (prototype adv_crew)
     default: return t("Opening the satchel");
   }
 }
@@ -85,8 +93,10 @@ export function doneOf(task) {
     case "stone": return t("The word stone lights up.");
     case "lantern": return t("The lantern is lit.");
     case "capsule": return t("The capsule pops open.");
+    case "stall": return t("Sold!");
     case "altar": return t("The Fog altar answers.");
     case "cracked_jar": return t("The cracked jar opens.");
+    case "crew_cage": case "crew_buried": return t("The words are back.");
     default: return t("The satchel opens.");
   }
 }

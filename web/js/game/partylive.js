@@ -26,7 +26,8 @@
 //   snapshot(b) applySnapshot(b, state, myId) takeOver(b) removePlayer(b, id) addPlayer(b, player) movesOf(b, id)
 //   (b.quizzes: the open questions, by player id: {id, move, role})
 
-import { cleanTeam, clampInt, LIMITS } from "./remote.js";
+import { cleanTeam, clampInt, LIMITS, withoutNew } from "./remote.js";
+import { feature } from "../prototype.js";
 import { fighters, friendTeam } from "./battle.js";
 import { noBossMoves } from "./raid.js";
 
@@ -106,7 +107,7 @@ export function cleanInput(m, b, moves) {
  *   rejoinS   seconds a quiet player keeps their place (raid.REJOIN_S)
  *   report(said)  tell the server: "won" | "lost" | "quit" | "broken"
  */
-export function partyLink({ me, host, members = [], kind = "raid", seed = 1, team = [], cards = 0, v2 = false, transport, engine,
+export function partyLink({ me, host, members = [], kind = "raid", seed = 1, team = [], cards = 0, v2 = false, newMoves = feature("battle_moves_new"), transport, engine,
   makeMap, battleOpts = {}, handover = true, rejoinS = 30, minPlayers = 2, report = async () => {},
   now = () => performance.now() / 1000, rand = Math.random, online = () => (typeof navigator === "undefined" || navigator.onLine !== false) }) {
   const order = members.filter((m) => isObj(m) && isId(m.id)).slice(0, MAX_PLAYERS).map((m) => ({ id: m.id, username: String(m.username || "").slice(0, 40) }));
@@ -114,8 +115,10 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   const fighting = memberIds.has(me);
   let hostId = host;
   const amHost = () => hostId === me;
-  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2 };
-  const hellos = new Map();     // id -> {team, cards, v2} (host: what each member sent)
+  // (nm: this app has the attacks of prototype "battle_moves_new": used only when every player's app says so, else
+  // every device takes them out of every team, as an app that has never heard of them does)
+  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2, nm: !!newMoves };
+  const hellos = new Map();     // id -> {team, cards, v2, nm} (host: what each member sent)
   const heard = new Map();      // id -> when last heard
   let players = null;           // [{id, username, team (raw), cards, v2}] once the host has said who fights
   let b = null, done = false, timer = 0, helloTimer = 0;
@@ -127,14 +130,14 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   let connected = null;
 
   const send = (msg) => { lastSent = now(); transport.send({ v: PROTOCOL, from: me, ...msg }); };
-  const startMsg = () => ({ t: "start", host: hostId, players: players.map((p) => ({ id: p.id, team: p.team, cards: p.cards, v2: p.v2 })) });
+  const startMsg = () => ({ t: "start", host: hostId, players: players.map((p) => ({ id: p.id, team: p.team, cards: p.cards, v2: p.v2, nm: p.nm })) });
 
   transport.onMessage((m) => {
     if (!isObj(m) || done || m.v !== PROTOCOL || !isId(m.from)) return;
     if (!memberIds.has(m.from) && m.from !== hostId) return;        // only the party's own devices
     heard.set(m.from, now());
     if (m.t === "hello") {
-      if (memberIds.has(m.from) && !hellos.has(m.from)) hellos.set(m.from, { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true });
+      if (memberIds.has(m.from) && !hellos.has(m.from)) hellos.set(m.from, { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true, nm: m.nm === true });
       if (amHost() && players) send(startMsg());                     // (a late or repeated hello: tell them again)
       if (connected) connected.check();
       return;
@@ -142,7 +145,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     if (m.t === "start") {
       if (m.from !== hostId || players || !Array.isArray(m.players)) return;
       players = m.players.filter((p) => isObj(p) && memberIds.has(p.id)).slice(0, MAX_PLAYERS)
-        .map((p) => ({ id: p.id, username: (order.find((o) => o.id === p.id) || {}).username || "", team: Array.isArray(p.team) ? p.team.slice(0, 12) : [], cards: cardsFrom(p.cards), v2: p.v2 === true }));
+        .map((p) => ({ id: p.id, username: (order.find((o) => o.id === p.id) || {}).username || "", team: Array.isArray(p.team) ? p.team.slice(0, 12) : [], cards: cardsFrom(p.cards), v2: p.v2 === true, nm: p.nm === true }));
       if (connected) connected.check();
       return;
     }
@@ -175,7 +178,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
           if (connected) connected.fail("timeout");
           return;
         }
-        if (amHost() && players) send(startMsg()); else send({ t: "hello", team: fighting ? mine.team : [], cards: mine.cards, v2: mine.v2 });
+        if (amHost() && players) send(startMsg()); else send({ t: "hello", team: fighting ? mine.team : [], cards: mine.cards, v2: mine.v2, nm: mine.nm });
         if (connected) connected.check();
       };
       hello();
@@ -184,7 +187,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   }
 
   // ---------- the battle ----------
-  const forBattle = (p) => ({ id: p.id, username: p.username, cards: p.cards, v2: p.v2, team: teamFrom(p.team) });
+  const forBattle = (p) => ({ id: p.id, username: p.username, cards: p.cards, v2: p.v2, team: teamFrom(players.every((x) => x.nm) ? p.team : withoutNew(p.team)) });
   function start({ ask = null, ...more } = {}) {
     if (!players) throw new Error("start_before_connect");
     b = engine.newCrowdBattle({ players: players.map(forBattle), map: makeMap(seed >>> 0), seed, mode: kind, ask, rand, remote: true,

@@ -63,7 +63,7 @@ test("switched off, the back is as it always was: a translation the card has sho
 });
 
 test("a translation the card already has is hidden until the button is pressed, and nothing is asked for it", async () => {
-  assert.equal(HIDE_KEPT, true, "the owner's decision 1: until he picks, hidden");
+  assert.equal(HIDE_KEPT, true, "the owner's pick, decision 1 A: \"Yes hide until you tap the button\"");
   const v = card({ translation: KEPT });
   assert.equal(translationPlace(v, { on: true }), "ask");
   const c = button(v);
@@ -79,6 +79,58 @@ test("a translation the card already has is hidden until the button is pressed, 
   assert.equal(c.changes(), 1, "the reviewer draws the translation");
   // The next time the card's back is drawn (it came round again): hidden again.
   assert.equal(button(v).b.place(), "ask");
+});
+
+test("it hides again on the next card, and when the same card comes back later", () => {
+  const v = card({ translation: KEPT });
+  // The same card three times round: shown by a tap each time, hidden again each time its back is drawn anew.
+  for (let round = 0; round < 3; round++) {
+    const c = button(v);
+    assert.equal(c.b.place(), "ask", `round ${round + 1}: hidden`);
+    c.b.press();
+    assert.equal(c.b.place(), "shown");
+  }
+  assert.deepEqual(Object.keys(v).sort(), ["id", "meaning", "sentence", "text", "translation"], "nothing about \"shown\" is put on the card");
+  // Another card after it starts hidden whatever was shown before.
+  const first = button(v);
+  first.b.press();
+  assert.equal(button(card({ id: 8, translation: "another ⟦one⟧" })).b.place(), "ask");
+  // A translation made by the AI this time is hidden too the next time the card comes back.
+  const made = card();
+  return (async () => {
+    const c = button(made);
+    await c.b.press();
+    assert.equal(c.b.place(), "shown");
+    assert.equal(made.translation, "made now");
+    assert.equal(button(made).b.place(), "ask", "hidden again, and now a tap needs no AI");
+    // In the reviewer: every back makes a new button (never one kept from the card before), and the front lets go of it.
+    const review = read("web/js/pages/review.js");
+    assert.equal(review.match(/transAsk = translationAsk\(v\);/g).length, 1, "made in one place only: back(v)");
+    assert.match(review, /function back\(v\) \{[\s\S]*?transAsk = translationAsk\(v\);\n\s+drawAnswer\(v\);/);
+    assert.match(review, /function front\(v\) \{\n\s+if \(editing\) closeEditor\(true\);\n\s+putToolsAway\(\);\n\s+transAsk = null;/);
+    // Nothing remembers "shown" between cards or sessions: no storage, no field on the card, no module-level state.
+    const code = read("web/js/review/showtranslation.js");
+    assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB/);
+    assert.doesNotMatch(code, /\bv\.(shown|revealed|translationShown)\b/);
+    assert.match(code, /export function translationButton\([\s\S]*?\n {2}let shown = false, waiting = false, problem = null;/, "\"shown\" lives in one button, for one back");
+  })();
+});
+
+test("left alone: the front of the card, the reading-check card, the Vocab page and course lists", () => {
+  // Only the reviewer's back of a normal card knows the button.
+  for (const file of ["web/js/review/deck.js", "web/js/review/readcheck.js", "web/js/review/readcheckview.js", "web/js/pages/vocab.js",
+    "web/js/components/wordeditor.js", "web/js/components/wordtools.js", "web/js/components/coursepanel.js", "web/js/components/coursewords.js",
+    "web/js/game/reviewplay.js", "web/js/review/reviewhere.js", "web/js/review/cardtools.js"]) {
+    assert.doesNotMatch(read(file), /showtranslation|show_translation|HIDE_KEPT/, file);
+  }
+  // The front: its question is still the meaning and the translated sentence.
+  assert.match(read("web/js/review/deck.js"), /export function prompt\(v\) \{[\s\S]*?const translation = cardTranslation\(clean\(v\.translation\)\);/);
+  assert.match(read("web/js/pages/review.js"), /\$\{p\.sentence\.length \? `<div class="rv-sentence">/);
+  // The reading check: its translation is the answer, shown on its own back as before.
+  assert.match(read("web/js/review/readcheckview.js"), /tr\.textContent = stripMarks\(check\.translation \|\| ""\)\.trim\(\);/);
+  // The games and "review here" open the same reviewer, so they get the same back, and nothing of their own to change.
+  assert.match(read("web/js/game/reviewplay.js"), /openReview\(/);
+  assert.match(read("web/js/review/reviewhere.js"), /openReview\(/);
 });
 
 test("the other answer to decision 1: a kept translation shows at once, and the button is only on cards with none", () => {

@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Pular o cartão
+23c8832d	Duas vezes mais forte, seja qual for a resposta.
+24af9a80	Esgotado
+57249e2e	Esgotado: acabe com ele!
+d49792c5	Derrotado!
+b0e63b0a	{0} derrotados de uma vez!
+e61d3805	Ele cambaleia!
+a878bea2	Ele recuperou o fôlego

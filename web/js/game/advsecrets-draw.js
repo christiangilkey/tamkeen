@@ -9,6 +9,7 @@
 // except its lit markers; what it held (a satchel) is the engine's own.
 import { AREA_PROPS } from "./advareas.js";
 import { CHEST_DRAW } from "./advchests-draw.js";
+import { MOMENT_IDS, signOf } from "./advmoments.js";
 import { t as tr } from "../i18n.js";
 
 // Resurrect 64
@@ -289,7 +290,83 @@ function doorLabel(g, t, want) {
   }
   g.restore();
 }
+/** Cíbola's seal room (advcanyon.js): the slab on the wall shows the order, one stone's pips after another; the stones
+ * themselves are the chain's markers. Stand-ins until seal_stone.png and order_slab.png land. */
+const seals = {
+  layer: "things",
+  draw(g, t, now, want) {
+    chain.draw(g, t, now, want);
+    const n = (t.marks || []).length, x0 = Math.round(t.x) - n * 8, y = Math.round(t.y) - 22;
+    g.fillStyle = C.ink; g.fillRect(x0 - 3, y - 3, n * 16 + 6, 13);
+    g.fillStyle = "#ab947a"; g.fillRect(x0 - 2, y - 2, n * 16 + 4, 11);
+    for (let k = 0; k < n; k++) { // (the k-th stone to touch: as many pips as that stone shows)
+      const lit = k + 1 < t.next || t.open;
+      for (let i = 0; i <= k; i++) { g.fillStyle = C.ink; g.fillRect(x0 + k * 16 + 1 + i * 3, y + 1, 3, 5); g.fillStyle = lit ? C.gold : C.dark; g.fillRect(x0 + k * 16 + 2 + i * 3, y + 2, 1, 3); }
+    }
+  },
+};
+/** The locked room's door (advcanyon.js keyDoor): on its middle post, a hollow the shape of a feather, edged in dull
+ * gold that brightens as the creature comes near. Stand-in until sealed_door.png lands. */
+const featherDoor = {
+  layer: "things",
+  draw(g, t, now) {
+    if (t.open) return;
+    const x = Math.round(t.x) + (t.side || 0), y = Math.round(t.y) - 12, k = t.told ? 0.9 : 0.55 + 0.2 * Math.sin(now / 700);
+    g.fillStyle = C.ink; g.beginPath(); g.ellipse(x, y, 3, 7, 0.35, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = rgba(C.gold, k); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, 3.5, 7.5, 0.35, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = rgba(C.gold, k); g.fillRect(x - 2, y + 7, 1, 3);
+  },
+};
+
+/** A first area's moment (advmoments.js), at its spot while it is going on: a small moving sign, a stand-in drawn by
+ * code until its art lands (notes: adventure-canyon-art-brief.md, "moments"). Nothing before it begins or once found. */
+const momentSign = {
+  layer: "things",
+  draw(g, t, now) {
+    if (!t.on || t.open) return;
+    const x = Math.round(t.x), y = Math.round(t.y), k = now / 1000, sign = signOf(t.kind);
+    const pool = (c, a, rx = 14, ry = 6) => { g.fillStyle = rgba(c, a); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+    if (sign === "lamp") { // a lit lamp on a short post, and its light on the ground
+      pool(C.gold, 0.2 + 0.05 * Math.sin(k * 3));
+      g.fillStyle = C.ink; g.fillRect(x - 1, y - 22, 2, 22); g.fillRect(x - 4, y - 29, 8, 8);
+      g.fillStyle = C.gold; g.fillRect(x - 3, y - 28, 6, 6);
+      g.fillStyle = C.white; g.fillRect(x - 1, y - 26, 2, 2);
+      g.fillStyle = rgba(C.gold, 0.16 + 0.05 * Math.sin(k * 3)); g.beginPath(); g.arc(x, y - 25, 15, 0, Math.PI * 2); g.fill();
+    } else if (sign === "circling") { // three birds' shadows going round the spot
+      for (let i = 0; i < 3; i++) {
+        const ang = k * 1.3 + (i * Math.PI * 2) / 3, px = Math.round(x + Math.cos(ang) * 22), py = Math.round(y + Math.sin(ang) * 10), flap = Math.sin(k * 7 + i) > 0 ? 1 : 0;
+        g.fillStyle = rgba(C.ink, 0.42); g.fillRect(px - 1, py, 3, 2); g.fillRect(px - 5, py - flap, 4, 1); g.fillRect(px + 2, py - flap, 4, 1);
+      }
+      pool(C.ink, 0.1, 9, 4);
+    } else if (sign === "ring") { // petals coming down in a ring
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4, fall = (k * 0.5 + i * 0.37) % 1, px = Math.round(x + Math.cos(ang) * 16 + Math.sin(k * 2 + i) * 2), py = Math.round(y + Math.sin(ang) * 7 - (1 - fall) * 26);
+        g.fillStyle = rgba(i % 2 ? "#f68181" : "#fdcbb0", fall < 0.85 ? 0.95 : 0.5); g.fillRect(px, py, 2, 2);
+      }
+      g.strokeStyle = rgba("#f68181", 0.35); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, 16, 7, 0, 0, Math.PI * 2); g.stroke();
+    } else if (sign === "ripples") { // rings widening on the ground, as a sound drawn
+      for (let i = 0; i < 3; i++) {
+        const r = ((k * 9 + i * 7) % 21) + 3;
+        g.strokeStyle = rgba(C.teal, 0.6 * (1 - r / 24)); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, r, r * 0.45, 0, 0, Math.PI * 2); g.stroke();
+      }
+      g.fillStyle = "#1ebc73"; g.fillRect(x - 2, y - 3 - (Math.sin(k * 6) > 0.6 ? 2 : 0), 4, 3); // one frog, hopping now and then
+    } else if (sign === "stir") { // a mound of snow that shifts
+      const dx = Math.sin(k * 9) > 0.5 ? 1 : 0;
+      g.fillStyle = rgba(C.ink, 0.2); g.beginPath(); g.ellipse(x, y + 1, 11, 4, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = C.chalk; g.beginPath(); g.ellipse(x + dx, y - 3, 9, 6, 0, Math.PI, 0); g.fill();
+      g.fillStyle = C.white; g.fillRect(x - 4 + dx, y - 8, 6, 2);
+      if (dx) { g.fillStyle = C.white; g.fillRect(x - 9, y - 9, 1, 1); g.fillRect(x + 8, y - 11, 1, 1); g.fillRect(x + 2, y - 13, 1, 1); }
+    } else if (sign === "beam") { // a shaft of gold light from above, and its patch on the ground
+      const a = 0.16 + 0.05 * Math.sin(k * 2.4);
+      g.fillStyle = rgba(C.gold, a); g.beginPath(); g.moveTo(x - 4, y - 70); g.lineTo(x + 4, y - 70); g.lineTo(x + 13, y); g.lineTo(x - 13, y); g.fill();
+      pool(C.gold, a + 0.16);
+      for (let i = 0; i < 3; i++) { const sy = ((k * 14 + i * 23) % 60); g.fillStyle = rgba(C.white, 0.8); g.fillRect(Math.round(x - 6 + i * 6 + Math.sin(k + i) * 2), Math.round(y - 62 + sy), 1, 1); }
+    }
+  },
+};
+
 export const DRAW = {
+  ...Object.fromEntries(MOMENT_IDS.map((id) => [id, momentSign])),
   sealed_door: sealedDoor, road,
   ...CHEST_DRAW,
   word_stones: hollow, lantern_chain: none, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
@@ -302,4 +379,5 @@ export const DRAW = {
   lava_tube: lavaTube,
   wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
   cairn: glint, postern: glint, shaft: glint,
+  seals, camp: glint, feather_door: featherDoor,
 };

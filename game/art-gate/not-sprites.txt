@@ -1,0 +1,14 @@
+# Pictures in web/game-art/ that rightly are not sprites, each with its reason. Written once, on 2026-12-25.
+# Nobody adds a line here: a new picture that is not pixel art in the 64 colours does not belong in the game's art.
+#
+# 1. The Santa hat laid over the logo in the app's top bar on the Christmas days (web/js/components/brandhat.js):
+#    drawn smooth, like the logo it sits on, at the logo's sizes. It is part of the app's badge, not of the
+#    game's world. Pinned by fingerprint.
+49d274be0a2b2be10216  festival/santa_hat_icon_128.png
+1f5800785cdd2514bc2a  festival/santa_hat_icon_256.png
+15818cc9456b089fc192  festival/santa_hat_icon_64.png
+#
+# 2. Shirt masks: not pictures at all but data for the drawing code (web/js/game/render.js shirtedFrames). Each
+#    pixel's red and green say which pixel of the shirt's pattern goes there, and its blue is 255. A player never
+#    sees one. The test checks that a file with this name really is such a mask, so a picture cannot hide here.
+mask  creature/beast/*_shirt.png

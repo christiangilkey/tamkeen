@@ -1,0 +1,27 @@
+# Si'lat thorn sprouts, frame 2 of 5 (coming up: half way). 24 x 16, ground line row 14.
+# Frame 3 moved down into the ground (transport of the hand-typed frame 3), soil rows hand-typed. Resurrect 64.
+SIZE 24 16
+D=#2e222f
+P=#45293f
+M=#6b3e75
+L=#a884f3
+T=#8ff8e2
+W=#ffffff
+S=#694f62
+s=#966c6c
+........................
+........................
+........................
+........................
+..............D.........
+.............DWD........
+............DWPD........
+...........DTPD.......D.
+..........DLMPD......DWD
+..D.......DLMPD.....DWPD
+.DWD......DLMPD....DTPD.
+.DWPD....DLMMPD...DLMPD.
+..DTPD...DLMMPD...DLMPD.
+..DLMPD..DLMMPPD.DLMMPD.
+..DDDDDsSDDDDDDDsDDDDDD.
+.......DD.......D.......

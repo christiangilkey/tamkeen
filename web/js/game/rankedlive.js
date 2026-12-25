@@ -20,7 +20,8 @@
 import { FAST_S, SIDES, answer, current, fire, input, newLiveBattle, other, remoteAnswer, step } from "./livebattle.js";
 import { generateMap } from "./battlemap.js";
 import { fighters, friendTeam } from "./battle.js";
-import { LIMITS, cleanTeam, clampInt } from "./remote.js";
+import { LIMITS, cleanTeam, clampInt, withoutNew } from "./remote.js";
+import { feature } from "../prototype.js";
 
 export const PROTOCOL = 1;      // raised when what is sent changes: an older app is told, rather than misread
 export const SNAP_HZ = 8;       // the host's pictures of the battle, a second
@@ -85,12 +86,14 @@ export async function realtimeLink(client, matchId) {
  * Returns {connect, start, engine, attach, quit, stop, guest, host}: connect() resolves once both sides have each
  * other's team; start(opts) makes the battle the screen shows (opts: ask, aim, as livebattle-ui gives).
  */
-export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {}, v2 = false, mode = "ranked",
+export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport, report = async () => {}, finish = async () => {}, v2 = false, mode = "ranked", newMoves = feature("battle_moves_new"),
   now = () => performance.now() / 1000, rand = Math.random, makeMap = generateMap, online = () => (typeof navigator === "undefined" || navigator.onLine !== false) }) {
   // (v2: this app has the rebalanced moves on, prototype "battle_moves_v2"; the battle uses them only when both have them on,
   // so both devices make the same battle. An app without them sends no v2 in its hello: the battle is as before.)
-  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2 };
-  let theirs = null;            // {team, cards, v2} once their hello came
+  // (nm: this app has the attacks of prototype "battle_moves_new"; as with v2, the battle uses them only when both say
+  // so. Otherwise both devices take them out of both teams, which is what an app that has never heard of them does.)
+  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2, nm: !!newMoves };
+  let theirs = null;            // {team, cards, v2, nm} once their hello came
   let theyHaveMine = false;     // their hello said they have my team
   let lastHeard = now(), lastSent = -1e9, lastSnap = now();
   let b = null, done = false;
@@ -107,9 +110,9 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
     if (m.v !== PROTOCOL) { if (connected) connected.fail("version"); return; }
     if (m.t === "hello") {
       const first = !theirs;
-      if (first) theirs = { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true };
+      if (first) theirs = { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true, nm: m.nm === true };
       if (m.have) theyHaveMine = true;
-      if (first || !m.have) send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: true }); // (at once: I have theirs)
+      if (first || !m.have) send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, nm: mine.nm, have: true }); // (at once: I have theirs)
       if (connected) connected.check();
       return;
     }
@@ -122,12 +125,12 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
       const started = now();
       const stopIt = () => { clearInterval(helloTimer); connected = null; };
       connected = {
-        check() { if (theirs && theyHaveMine) { send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: true }); stopIt(); ok({ cards: theirs.cards }); } },
+        check() { if (theirs && theyHaveMine) { send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, nm: mine.nm, have: true }); stopIt(); ok({ cards: theirs.cards }); } },
         fail(why) { stopIt(); no(new Error(why)); },
       };
       const hello = () => {
         if (now() - started > HELLO_S) { connected && connected.fail("timeout"); return; }
-        send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, have: !!theirs });
+        send({ t: "hello", team: mine.team, cards: mine.cards, v2: mine.v2, nm: mine.nm, have: !!theirs });
       };
       hello();
       helloTimer = setInterval(hello, HELLO_EVERY_S * 1000);
@@ -138,7 +141,8 @@ export function rankedLink({ host, seed, team, cards = 0, rival = {}, transport,
   // ---------- the battle ----------
   function start({ ask = null, aim = false } = {}) {
     if (!theirs) throw new Error("start_before_connect");
-    const me = teamFrom(mine.team), them = teamFrom(theirs.team);
+    const sent = (team) => (mine.nm && theirs.nm ? team : withoutNew(team));
+    const me = teamFrom(sent(mine.team)), them = teamFrom(sent(theirs.team));
     for (const f of them) f.name = f.name || rival.name || "";
     b = newLiveBattle({ mine: me, theirs: them, map: makeMap(seed >>> 0), mode, wordMode: "alltime",
       cards: { me: mine.cards, foe: theirs.cards }, ask, rand, aim, aimMoment: false, race: true, remote: true,

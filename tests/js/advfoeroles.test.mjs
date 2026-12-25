@@ -63,7 +63,7 @@ test("released (the owner, 2026-12-23): a row in PROTOTYPES, quoting the owner a
 
 test("off (as it was before the release): the foes' table is untouched, and an area plays moment for moment as with no switch at all", () => {
   // the table the game reads is the same rows as ever: nothing in it knows of bands
-  for (const k of F.FOE_IDS) { assert.equal(F.FOES[k].band, undefined, k); assert.equal(F.FOES[k].hits, undefined, k); assert.equal(F.FOES[k].zones, undefined, k); }
+  for (const k of F.FOE_IDS) { if (F.FOES[k].fresh) continue; /* (the second set, prototype adv_foes_new: advfoes2.test.mjs) */ assert.equal(F.FOES[k].band, undefined, k); assert.equal(F.FOES[k].hits, undefined, k); assert.equal(F.FOES[k].zones, undefined, k); }
   assert.equal(F.FOES.inkling.hp, 48); assert.equal(F.FOES.thornhog.reach, 170); assert.equal(F.FOES.page_wisp.keep, 110);
   const a = area(21, { bare: true }), b = area(21, { roles: false });
   assert.equal(a.roles, false);

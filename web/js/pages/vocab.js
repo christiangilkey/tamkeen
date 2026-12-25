@@ -251,6 +251,7 @@ export async function render(view) {
         <button type="button" class="vi-tool" id="bulk-send">${icon("send", 20)}<span>Send</span></button>
         <button type="button" class="vi-tool vi-tool-danger" id="bulk-delete">${icon("trash", 20)}<span>Delete</span></button>
       </div>
+      ${feature("vocab_fill_missing") ? `<button type="button" class="vsb-fill" id="bulk-fill" title="Fill in what's missing on the ticked cards">${icon("sparkle", 20)}<span>Fill in what's missing</span></button>` : ""}
     </div>
     <div class="vocab-list" id="list"></div>
     </div>
@@ -594,6 +595,7 @@ export async function render(view) {
     // (pressed when every ticked word is important already: a tap then takes the mark off them all)
     $("#bulk-important").setAttribute("aria-pressed", String(picked.length > 0 && picked.every((v) => v.important)));
     $("#bulk-remove").disabled = !picked.some((v) => v.folders.length);
+    if ($("#bulk-fill")) $("#bulk-fill").disabled = !picked.length;  // (prototype vocab_fill_missing)
   }
 
   // ----- items -----
@@ -1088,6 +1090,15 @@ export async function render(view) {
   $("#bulk-remove").onclick = (e) => folderMenu(...below(e), pickedItems(), "remove");
   $("#bulk-send").onclick = (e) => sendMenu(...below(e), pickedItems());
   $("#bulk-delete").onclick = () => removeWords(pickedItems());
+  // "Fill in what's missing" on the ticked cards (prototype vocab_fill_missing; the owner, 2026-12-23: "there should be a
+  // button in vocab to generate all the missing elements of selected cards that are missing things"): a sheet says what
+  // they lack and what filling it would use, then fills only the empty parts (review/fillmissingview.js).
+  if ($("#bulk-fill")) $("#bulk-fill").onclick = async () => {
+    const words = pickedItems();
+    if (!words.length) return;
+    const { openFillMissing } = await import("../review/fillmissingview.js");
+    openFillMissing(words, { onChange: () => { if (page.isConnected) renderAll(); } });  // (the Vocab page itself: `view` outlives it)
+  };
   // Important for every ticked word (or, when they all are, for none of them): first in reviews and new words.
   $("#bulk-important").onclick = async () => {
     const words = pickedItems();

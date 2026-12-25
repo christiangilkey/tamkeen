@@ -1,0 +1,22 @@
+# glow bat A v2 (Nobusuma) silhouette, hand-typed full rows, facing left, 3/4 view.
+# a wide kite of skin with a paw at each corner, a round head with bat ears at the front, a flat bushy tail
+6: 2 7
+7: 2-3 6-7 9 22
+8: 2-4 5-8 9-10 21-22
+9: 1-9 10 21-23
+10: 0-10 14 17 20-23
+11: 0-23
+12: 0-24
+13: 0-24
+14: 0-29
+15: 0-31
+16: 0-31
+17: 1-31
+18: 2-30
+19: 3-29
+20: 4-25
+21: 4-25
+22: 5-9 11-13 15-16 18-25
+23: 5-8 22-25
+24: 6-7 23-25
+25: 24

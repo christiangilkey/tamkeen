@@ -17,10 +17,17 @@ import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
+import { canyonDrawer } from "./advcanyon-draw.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
+import * as WDRAW from "./advworld-draw.js";
+import { COATS } from "./advcombo.js"; // (prototype adv_combos)
+import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
+import { rigDrawer } from "./advboss-draw.js";
+import { crewDrawer } from "./advcrew-draw.js";
+import { finishDrawer } from "./advfinish-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -41,6 +48,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   // prototype adv_collector_art. Until then players keep his stand-in, even when some of his files are in.
   const ART_WAITS = !feature("adv_collector_art");
   const artWaits = (boss) => ART_WAITS && boss === "word_collector";
+  const FIN = finishDrawer({ ctx, want, colours: ELEMENT, still: stillOn }); // (prototype adv_finishers: the skull over a foe on its last hit, and the finishing blow)
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
@@ -60,7 +68,12 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const FRAME = 120; // ms: the fx strips' pace
   let hazards = null; // (the areas team's: each area's hazard, its warnings first. Made at its first use, so its pictures
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
-  const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
+  const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
+  if (WORLD) for (const f of WDRAW.FILES) want(f);
+  const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
+  const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
+  const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
   // STAND-INS, drawn by code until the art chat draws the cliff tiles (the notes' art brief has the list): plain stone
@@ -68,10 +81,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   // lighter); its rim is a band of stone; a cliff that faces the player (lower ground to its south) shows its face,
   // with a shadow on the ground under it; a ramp is the ground with steps scored across it. Each hill is drawn once
   // into its own small picture and that is laid down each frame.
-  const STONE = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
+  const GREY = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
+  // (Cíbola, advcanyon.js: its temple's terraces are pale dressed sandstone, its ledges and rim the canyon's own red rock)
+  const SANDSTONE = { shine: "#ffffff", lip: "#fdcbb0", top: "#ab947a", mid: "#966c6c", face: "#625565", dark: "#3e3546" };
+  const REDROCK = { shine: "#e6904e", lip: "#cd683d", top: "#9e4539", mid: "#7a3045", face: "#6e2727", dark: "#45293f" };
+  let STONE = GREY;
   const hillPics = new Map(); // hill id -> canvas
+  let canyon = null; // (Cíbola's own stand-in pictures: made at its first use)
+  const cn = () => canyon || (canyon = canyonDrawer({ ctx, want }));
   let hillsOf = null; // (the area's hills those pictures are of)
   function hillPic(h, g) {
+    STONE = /^temple/.test(h.name || "") ? SANDSTONE : h.name ? REDROCK : GREY;
     const T = g.T, pic = document.createElement("canvas");
     pic.width = h.w * T; pic.height = (h.h + 1) * T; // (a row more: the shadow under its south face)
     const c = pic.getContext("2d");
@@ -131,13 +151,57 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     }
   }
 
+  // ---------- the floors' stand-in pictures (prototype adv_floors) ----------
+  // STAND-INS, drawn by code until the art chat draws them (the notes' art brief has the list): a stairway is a dark
+  // well in the floor with stone steps going down into it (on the lower floor: steps coming up into light); a drop is
+  // a round black hole with a pale rim and a glint from below; its landing below is a pool of pale light on the floor.
+  // While the guardian is up the links are shut: a violet haze lies over each.
+  function floorLinks(adv, now) {
+    const fl = adv.floors;
+    for (const l of fl.links) {
+      if (l.look) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
+      const p = fl.at === 0 ? l.up : l.down;
+      if (l.kind === "stairs") {
+        const w = 30, h = 22, x = Math.round(p.x - w / 2), y = Math.round(p.y - h / 2), down = fl.at === 0;
+        ctx.fillStyle = STONE.dark; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+        ctx.fillStyle = STONE.lip; ctx.fillRect(x, y, w, h);
+        for (let s = 0; s < 5; s++) { // five steps, each darker the deeper it lies (going down), or lighter the higher (coming up)
+          const k = down ? s / 4 : 1 - s / 4;
+          ctx.fillStyle = rgba(STONE.dark, 0.25 + 0.7 * k); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 4);
+          ctx.fillStyle = rgba(STONE.shine, down ? 0.55 - 0.45 * k : 0.2 + 0.5 * (1 - k)); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 1);
+        }
+        ctx.fillStyle = STONE.shine; // an arrowhead: which way these go
+        const ax = x + w / 2, ay = down ? y + h - 5 : y + 3, d = down ? 1 : -1;
+        ctx.fillRect(ax - 3, ay - d, 6, 1); ctx.fillRect(ax - 2, ay, 4, 1); ctx.fillRect(ax - 1, ay + d, 2, 1);
+      } else if (fl.at === 0) { // a drop's hole
+        ctx.fillStyle = STONE.lip; ctx.beginPath(); ctx.ellipse(p.x, p.y, 29, 27, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = STONE.mid; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
+        const tw = 0.25 + 0.2 * Math.sin(now / 600 + l.id);
+        ctx.fillStyle = `rgba(199, 220, 208, ${tw.toFixed(2)})`; ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) + 6, 3, 1); ctx.fillRect(Math.round(p.x) + 5, Math.round(p.y) + 2, 2, 1);
+      } else { // where a drop lands: light from the hole above
+        ctx.fillStyle = "rgba(199, 220, 208, 0.13)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(199, 220, 208, 0.12)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (fl.shut && (l.kind === "stairs" || fl.at === 0)) { // the fog holds it shut
+        ctx.fillStyle = `rgba(144, 94, 169, ${(0.5 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, l.kind === "stairs" ? 21 : 27, l.kind === "stairs" ? 15 : 24, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
+    if (adv.canyon) cn().ground(adv, now);
     if (adv.high) hills(adv);
+    STONE = GREY;
+    if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
+    if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
     for (const p of adv.trails || []) {
@@ -243,7 +307,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
         ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
       }
     }
-    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; foes in it walk slower
+    for (const p of (adv.combos && adv.combos.patches) || []) coatPatch(p, now); // (prototype adv_combos)
+    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; a foe standing in it is dazzled
       const k = l.k * (0.9 + 0.1 * Math.sin(now / 160 + l.id));
       ctx.fillStyle = rgba(R64.gold, 0.16 * k);
       ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
@@ -262,6 +327,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function fx(v, now, calm = false) {
     const adv = v.adv;
     if (!adv) return;
+    if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
+    for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
+    RIG.fx(v, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -281,13 +349,14 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       else { ctx.fillStyle = R64.sand; ctx.fillRect(-4, -1, 8, 2); }
       ctx.restore();
     }
+    const arming = adv.redGround ? "rgba(255, 255, 255, 0.9)" : rgba(R64.red, 0.8); // (red is lost on red ground: Cíbola's is white)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
         const k = Math.floor(now / 90) % fly.n;
         ctx.drawImage(fly.img, k * fly.size, 0, fly.size, fly.size, Math.round(z.x - fly.size / 2), Math.round(z.y - fly.size / 2), fly.size, fly.size);
-        if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+        if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
         continue;
       }
       const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
@@ -299,8 +368,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(x, y, z.r * 0.7, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
-      if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+      if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
     }
+    if (crew) crew.fx(adv, now, calm);
     const f = adv.falls;
     if (!f) return;
     const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");
@@ -323,6 +393,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
+    if (adv.canyon) cn().things(adv, put, seen);
+    rimsOn = !!(adv.redGround && adv.redGround.rims);
+    if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
+    if (crew) crew.things(adv, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -365,6 +439,39 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.fillStyle = R64.gold;
     for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, y - 6 + r, 9 - 2 * r, 1);
   }
+  // On red ground (Cíbola, advareas `redGround`) small red, orange and violet things sink into the floor by day and
+  // at dusk, so the loose letters and the red and orange foes wear a thin pale rim there. A strip's rimmed copy is made
+  // once: its shape in white, one pixel out to each side, under the strip itself; each frame is 2 px bigger.
+  const rims = new WeakMap();
+  function rimmed(art) {
+    let r = rims.get(art.img);
+    if (r === undefined) {
+      r = null;
+      try {
+        const s = art.size, w = art.n * (s + 2), mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = s + 2; return c; };
+        const shape = mk(), g = shape.getContext("2d"), out = mk(), o = out.getContext("2d");
+        for (let i = 0; i < art.n; i++) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + 1, 1, s, s);
+        o.drawImage(shape, 0, 0);
+        g.globalCompositeOperation = "source-in"; g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, s + 2);
+        o.globalCompositeOperation = "destination-over"; o.globalAlpha = 0.85;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.drawImage(shape, dx, dy);
+        r = out;
+      } catch { r = null; } // (no canvas to make it on: the strip as it is)
+      rims.set(art.img, r);
+    }
+    return r;
+  }
+  /** Whether a foe's own colour is a red or an orange (its row's `look.fill`): the ones a red floor swallows. */
+  const warmly = new Map();
+  function warm(kind) {
+    if (!warmly.has(kind)) {
+      const hex = ((FOES[kind] || {}).look || {}).fill || "", r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+      const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), hue = !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+      warmly.set(kind, hue >= 0 && (hue <= 30 || hue >= 340) && d / mx >= 0.5 && mx >= 0.5);
+    }
+    return warmly.get(kind);
+  }
+  let rimsOn = false; // (this frame: on red ground, not at night; set as the things are sorted in)
   function shadow(x, y, rx, ry = rx * 0.3) {
     ctx.fillStyle = "rgba(20, 10, 38, .4)";
     ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, rx, Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill();
@@ -374,6 +481,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now, v); return; }
     const info = FOES[f.kind] || {};
@@ -382,11 +490,20 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
+    if (f.leaving && f.fell && !RIG.has(f)) { // (prototype adv_finishers: struck down by a finishing blow, it is thrown)
+      shadow(x, y, size * 0.32 * (1 - f.leaveT));
+      const art = strip(`adventure/foes/${f.kind}/hurt.png`) || strip(`adventure/foes/${f.kind}/idle.png`);
+      if (art) FIN.thrown(f, art, x, y - lift);
+      else FIN.around(f, x, y - lift, () => { ctx.globalAlpha = 1 - f.leaveT; ctx.translate(x, y - lift); placeholder(f, info, size, now); });
+      return;
+    }
     if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, Math.max(16, Math.round(size * 0.55)));
+    if (RIG.has(f)) { if (f.leaving && f.fell) FIN.around(f, x, y, () => rigFoe(f, x, y, now, v)); else rigFoe(f, x, y, now, v); return; }
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
+    if (f.coat && !f.leaving) pool(x, y, size * 0.44, f.coat); // (prototype adv_combos)
     if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
     const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
@@ -397,23 +514,45 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
     if (f.face > 0) ctx.scale(-1, 1);
+    if (f.fin && f.fin.worn != null && !f.leaving) slump(now, f.id);
     if (art) {
       // idle and move loop; the others play once across their own moment: the warning, the strike after it, the
       // flinch, the leaving.
       const once = anim === "leave" ? f.leaveT : anim === "hurt" ? f.hurtT || 0 : anim === "warn" ? f.act.t / warnEnd
         : anim === "attack" ? (f.act.t - warnEnd) / Math.max(0.01, 1 - warnEnd) : null;
       const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
-      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
+      const rim = rimsOn && !f.leaving && warm(f.kind) ? rimmed(art) : null;
+      if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
+      else ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
+    if (f.dazed && !f.leaving) dazzle(x, y - size - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
-    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
+    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - size - lift - 1, f.coat); } // (prototype adv_combos)
+    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - size - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
+    const put = over ? FIN.late : (draw) => draw();
+    if (f.elite && !f.leaving) put(() => crown(x, y - size - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.elite ? 20 : 10));
+    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
+  }
+  /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
+  function rigFoe(f, x, y, now, v) {
+    const worn = !!f.fin && f.fin.worn != null, size = f.size || 48;
+    if (f.coat && !f.leaving) pool(x, y, size * 0.4, f.coat); // (prototype adv_combos)
+    const top = y - RIG.foe(f, now, v);
+    if (f.leaving) return;
+    if (f.coat) { drips(x, y, size, f, now); coatMark(x - 19, top - 3, f.coat); }
+    if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
+    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
+    const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
+    const put = over ? FIN.late : (draw) => draw();
+    if (f.elite) put(() => crown(x, top - (over || (f.engaged ? 8 : 2)), now, f.tint));
+    if (!worn && (f.engaged || (f.fin && f.hp < f.max))) bar(x, top - 4, f, R64.mossHi);
+    if (f.engaged && v && v.adv && v.adv.target) put(() => aimArrow(x, top - (over ? over + (f.elite ? 10 : 3) : f.elite ? 22 : 12)));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -470,6 +609,18 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
+    if (RIG.has(f)) {
+      if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(Math.round(f.x), Math.round(f.y), 44);
+      const x = Math.round(f.x), y = Math.round(f.y), worn = !!f.fin && f.fin.worn != null;
+      if (f.coat && !f.leaving) pool(x, y, 40, f.coat); // (prototype adv_combos)
+      const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
+      if (f.leaving) return;
+      if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
+      if (f.coat) { drips(x, y, 96, f, now); coatMark(x - 28, top - 5, f.coat); }
+      if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
+      if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
+      return;
+    }
     const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
@@ -479,13 +630,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
       if (f.face > 0) ctx.scale(-1, 1);
       if (f.leaving) ctx.globalAlpha = 1 - f.leaveT * 0.6;
-      ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+      const struck = f.leaving && f.fell && f.leaveT < 0.07 && !stillOn() ? FIN.white(f, fr) : null; // (the finishing blow)
+      if (struck) ctx.drawImage(struck, -Math.round(fr.size / 2), -fr.size + 6);
+      else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
-    if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(x, y - tall + 2, f, now, { w: 40 });
+    else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(x, y - tall - 22)); else aimArrow(x, y - tall - 6); }
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
@@ -560,11 +715,79 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
+    if (f.fin && f.fin.line > 0.01) { ctx.fillStyle = R64.gold; ctx.fillRect(Math.round(x - w / 2 + w * f.fin.line) - 1, y - 1, 1, 4); } // (prototype adv_finishers: the gold notch it is worn down at)
+  }
+  // (prototype adv_combos) What a coat looks like: a small mark by the foe's bar (a shape as well as a colour, so it
+  // never rests on colour alone), a few drips of it on the body, the same mark in the middle of a patch on the ground,
+  // and a drifting cloud for the steam. Stand-ins drawn by code: the real strips are the art chat's.
+  const COAT_SHAPE = { // 5 × 5, one row a string
+    fire: ["..#..", ".##..", ".###.", "#####", ".###."], wet: ["..#..", "..#..", ".###.", "#####", ".###."],
+    roots: ["#...#", ".#.#.", "..#..", ".###.", "#.#.#"], charge: ["..##.", ".##..", "####.", "..##.", ".##.."],
+    dust: [".#.#.", "#...#", "..#..", "#...#", ".#.#."], oil: [".###.", "#####", "#####", "#####", ".###."],
+  };
+  function coatMark(x, y, id) {
+    const C = COATS[id], cx = Math.round(x) - 4, cy = Math.round(y) - 4;
+    if (!C) return;
+    ctx.fillStyle = R64.ink; ctx.fillRect(cx, cy, 9, 9);
+    ctx.fillStyle = C.hi; ctx.fillRect(cx, cy, 9, 1); ctx.fillRect(cx, cy + 8, 9, 1); ctx.fillRect(cx, cy, 1, 9); ctx.fillRect(cx + 8, cy, 1, 9);
+    COAT_SHAPE[id].forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === "#") { ctx.fillStyle = id === "oil" || j < 3 ? C.hi : C.colour; ctx.fillRect(cx + 2 + i, cy + 2 + j, 1, 1); } });
+  }
+  /** At its feet, in the coat's colour: what a player sees first, at phone size. */
+  function pool(x, y, r, id) {
+    const C = COATS[id];
+    ctx.save();
+    ctx.fillStyle = rgba(id === "oil" ? R64.ink : C.colour, 0.6); ctx.strokeStyle = C.hi; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function drips(x, y, size, f, now) {
+    const C = COATS[f.coat], up = f.coat === "fire" || f.coat === "charge";
+    if (stillOn()) now = 300;
+    for (let i = 0; i < 7; i++) {
+      const k = (now / 900 + i * 0.37 + f.id * 0.13) % 1, dx = (((i * 53 + f.id * 17) % 100) / 100 - 0.5) * size * 0.6;
+      const h0 = size * (0.25 + ((i * 29) % 40) / 100);
+      ctx.fillStyle = rgba(i % 2 ? C.hi : C.colour, 1 - k);
+      ctx.fillRect(Math.round(x + dx), Math.round(y - h0 + (up ? -k : k) * 9), i % 3 ? 2 : 3, 3);
+    }
+  }
+  function coatPatch(p, now) {
+    const C = COATS[p.id];
+    if (!C) return;
+    if (stillOn()) now = 0;
+    ctx.fillStyle = rgba(p.id === "oil" ? R64.ink : C.colour, 0.42 * p.k);
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = rgba(C.hi, 0.75 * p.k); ctx.lineWidth = 1; ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ang = (i / 5) * Math.PI * 2 + p.n, rr = p.r * (0.4 + ((i * 31) % 10) / 25), tw = Math.floor(now / 240 + i) % 3;
+      ctx.fillStyle = rgba(C.hi, (tw ? 0.7 : 0.3) * p.k);
+      ctx.fillRect(Math.round(p.x + Math.cos(ang) * rr), Math.round(p.y + Math.sin(ang) * rr * 0.6), tw === 2 ? 3 : 2, 1);
+    }
+    if (p.k > 0.6) coatMark(p.x, p.y, p.id);
+  }
+  function steam(m, now, calm) {
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2 + m.n, drift = calm ? 0 : Math.sin(now / 500 + i) * 3;
+      ctx.fillStyle = rgba(i % 2 ? "#ffffff" : R64.sand, 0.3 * m.k);
+      ctx.beginPath(); ctx.arc(Math.round(m.x + Math.cos(ang) * m.r * 0.55 + drift), Math.round(m.y - 12 + Math.sin(ang) * m.r * 0.35), m.r * (0.3 + (i % 3) * 0.06), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /** (prototype adv_finishers) A worn-down foe sags and sways where it stands. A stand-in: its own strip is the art chat's. */
+  function slump(now, id) {
+    const sway = stillOn() ? 0 : Math.sin(now / 420 + id);
+    ctx.transform(1.08, 0, sway * 0.1, 0.8, 0, 0);
   }
   /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
    * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
    * over a guardian, so it isn't lost over a big head). */
+  /** A dazzled foe's mark (the Lamplighter's wick): a small gold glint blinking over its head. A stand-in drawn by code. */
+  function dazzle(x, y, now) {
+    const on = Math.floor(now / 140) % 3, cx = Math.round(x), cy = Math.round(y);
+    ctx.fillStyle = R64.gold;
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
+    if (on !== 2) { ctx.fillRect(cx - 4, cy - 1, 2, 2); ctx.fillRect(cx + 2, cy - 1, 2, 2); ctx.fillRect(cx - 1, cy - 4, 2, 2); ctx.fillRect(cx - 1, cy + 2, 2, 2); }
+    if (on === 1) { ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 1, cy - 1, 2, 2); }
+  }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
     const img = want(`adventure/fx/${muddled ? "confused" : "stun"}.png`);
@@ -583,8 +806,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
+    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
+    if (crew && crew.draw(t, now, v, calmNow)) return;
     const sd = secretDraw(t);
-    if (sd) { sd.draw(ctx, t, now, want); return; }
+    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone_slab") {
@@ -649,7 +874,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       return;
     }
     const art = strip("adventure/letters.png");
-    if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+    const rim = art && rimsOn ? rimmed(art) : null;
+    if (rim) ctx.drawImage(rim, (d.shape % art.n) * (art.size + 2), 0, art.size + 2, art.size + 2, x - art.size / 2 - 1, y - art.size / 2 - 1, art.size + 2, art.size + 2);
+    else if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
     else {
       ctx.fillStyle = R64.ink; ctx.fillRect(x - 3, y - 4, 6, 8);
       ctx.fillStyle = Math.floor(now / 200 + d.id) % 4 ? R64.violet : "#eaaded";
@@ -662,6 +889,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (adv && adv.floors && adv.floors.fade > 0 && v.me) { // (prototype adv_floors: just come to another floor, the picture fades in from the dark)
+      ctx.fillStyle = `rgba(27, 20, 32, ${Math.min(1, adv.floors.fade).toFixed(2)})`;
+      ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
+    }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
@@ -718,10 +949,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!adv) return [];
     const out = [];
     for (const t of adv.things) {
+      if (t.kind === "waystone" && adv.world && !adv.world.shown) continue; // (prototype adv_big_areas: not on the map until it has been seen)
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
+      else if (t.moment && t.on && !t.open) out.push({ x: t.x, y: t.y, c: Math.floor(Date.now() / 400) % 2 ? R64.gold : "#ffffff" }); // (a moment going on, advmoments.js: a blinking dot, so the player knows where)
     }
+    if (WORLD) out.push(...WDRAW.dots(adv, v.me));
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
+    if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
+      if (l.kind === "stairs") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#ffffff" });
+      else if (adv.floors.at === 0) out.push({ ...l.up, c: "#905ea9" });
+    }
     return out;
   }
 
@@ -731,5 +969,5 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
     ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
 
-  return { ground, things, drawThing, fx, over, mapDots, at };
+  return { ground, things, drawThing, fx, over, mapDots, at, finish: FIN };
 }

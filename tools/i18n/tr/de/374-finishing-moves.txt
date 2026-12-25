@@ -1,0 +1,9 @@
+# Adventure's finishing moves and held attacks, 2026-12-24
+5370a695	Karte überspringen
+23c8832d	Doppelt so stark, egal wie du antwortest.
+24af9a80	Erschöpft
+57249e2e	Erschöpft: Gib ihm den Rest!
+d49792c5	Erledigt!
+b0e63b0a	{0} auf einmal erledigt!
+e61d3805	Es taumelt!
+a878bea2	Es ist wieder zu Atem gekommen

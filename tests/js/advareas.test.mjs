@@ -41,9 +41,13 @@ test("every area has its row: a theme that exists, the run order, its look, its 
     assert.ok(a.name && a.feel && a.word.length >= 2, id);
     assert.ok(a.variants.length >= (a.hidden ? 1 : 2), `${id}: 2-3 variants`);
     for (const c of a.ramps) assert.ok(PAL.has(c), `${id}: ${c} is Resurrect 64`);
-    assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive"].includes(a.flag), id);
-    (tiers[a.tier] ||= []).push(id);
+    assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive", "adv_starts"].includes(a.flag), id);
+    // (a starting area made from what is already there, prototype adv_starts: tier 1, a first area's guardian borrowed
+    // until it has its own; its own rules are tests/js/advstarts.test.mjs)
+    const borrowed = a.flag === "adv_starts";
+    if (borrowed) assert.equal(a.tier, 1, id); else (tiers[a.tier] ||= []).push(id);
     if (a.hidden) assert.equal(a.guardian, null, `${id}: no guardian in a hidden place`);
+    else if (borrowed) assert.ok(["shore", "willow"].includes(a.guardian), `${id}: a first area's guardian, borrowed`);
     else assert.equal(a.guardian, id, `${id}: GUARDIANS is keyed by the area`);
     if (!a.built) {
       assert.ok(AR.AREA_PROPS[a.landmark] && AR.AREA_PROPS[a.landmark].landmark, `${id}: its landmark`);
@@ -70,7 +74,8 @@ test("the new ground and props: each drawn as an existing piece until its art la
     if (g.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(g.story), `${id}: ${g.story}`);
   }
   for (const [id, p] of Object.entries(AR.AREA_PROPS)) {
-    assert.ok(battlemap.PROPS[p.stand], `${id}: stand-in ${p.stand}`);
+    // (drawn as an existing prop, or as a drawn piece of the areas' own: the big frosted trees as their small ones)
+    assert.ok(battlemap.PROPS[p.stand] || (AR.AREA_PROPS[p.stand] && AR.AREA_PROPS[p.stand].drawn), `${id}: stand-in ${p.stand}`);
     if (p.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(p.story), `${id}: ${p.story}`);
   }
   for (const [id, d] of Object.entries(AR.AREA_DECALS)) assert.ok(battlemap.DECALS[d.stand], `${id}: stand-in ${d.stand}`);
@@ -352,7 +357,7 @@ test("Stormwatch's lightning: marks near you, iron rods draw strikes off you; a 
   assert.ok(HZ.chargeRod(h, r.id));
 });
 
-test("Crystal grotto's dark: a circle round you; hit crystals light and some light stays; a Glow bat's lantern stays", () => {
+test("Crystal grotto's dark: a circle round you; hit crystals light and some light stays; a Rat Penat's lantern stays", () => {
   const h = HZ.newHazard("grotto", dressed("grotto", 4), AR.seeded(2));
   const me = { x: 300, y: 300 };
   assert.equal(HZ.lightAt(h, 300, 300, me), 1);

@@ -59,6 +59,26 @@ export const GROUND = {
   parchment_floor: { name: "Parchment floor", stand: "sand", area: "archive", text: "", opts: {} },
   ink_pool: { name: "Ink pool", like: "mud", stand: "mud", area: "archive", story: "inkling" },
   shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
+  // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
+  // to walk on as the ground it is drawn as, so the art chat has a tile to draw
+  // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). The valley's
+  // six grounds are drawn; the court's flags, the temple's floor and the caves' floor still stand as existing tiles.
+  red_earth: { name: "Red earth", drawn: true, like: "dirt", stand: "dirt", area: "wells", story: "thornhog" },
+  // (a paler look of the red earth, laid over it in wide loose patches by advcanyon.js: the picture only. `of` says whose
+  // look it is; the map's advTiles go on saying red_earth there, and it is the same to walk on)
+  red_earth_pale: { name: "Red earth", drawn: true, like: "dirt", stand: "dirt", area: "wells", of: "red_earth" },
+  // (walked as the art brief's table says, adventure-canyon-art-brief.md b1: bare rock a little faster, as cobbles; the
+  // river bed as plain earth; the sand a little slower; the stream as shallow water. `stand` is now only where each is
+  // drawn in a cell and its colour on the mini-map)
+  slickrock: { name: "Slickrock", drawn: true, like: "cobbles", stand: "dirt", area: "wells" },
+  river_bed: { name: "Dry river bed", drawn: true, like: "dirt", stand: "cobbles", area: "wells", story: "lampshell" },
+  thin_stream: { name: "Thin stream", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
+  red_sand: { name: "Red sand", drawn: true, like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
+  court_flags: { name: "Court flagstones", like: "stone_floor", stand: "stone_floor", area: "wells" },
+  temple_floor: { name: "Temple floor", like: "stone_floor", stand: "stone_floor", area: "wells" },
+  red_cave_floor: { name: "Red cave floor", like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
+  bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
+  // (the new ground goes here)
   // the hidden places
   packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
   worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
@@ -146,6 +166,54 @@ export const AREA_PROPS = {
   tall_clock: P("Tall clock", 16, 48, 1, "pillar", { frames: 2 }),
   reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { landmark: true }),
   collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
+  // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
+  // drawn as the prop they `stand` as until the art chat draws them
+  // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
+  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { breaks: "wood" }),
+  canyon_tree_small: P("Young canyon tree", 32, 64, 1, "tree_birch", { breaks: "wood" }),
+  twisted_tree: P("Twisted tree", 48, 64, 2, "tree_dead", { breaks: "wood" }), // (bare and dry until drawn: green stays by the water)
+  sage_brush: P("Sage brush", 16, 16, 1, "bush", { story: "thornhog", breaks: "plant" }),
+  dry_brush: P("Dry brush", 16, 16, 1, "bush_dry", { breaks: "plant" }),
+  spike_plant: P("Spike plant", 16, 16, 1, "cactus_round", { breaks: "plant" }),
+  reeds_dry: P("Dry reeds", 16, 32, 1, "reeds", { breaks: "plant" }),
+  hoodoo: P("Rock spire", 16, 32, 1, "stalagmite"),
+  red_boulder: P("Red boulder", 16, 16, 1, "boulder", { breaks: "stone" }),
+  red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone"),
+  red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat"),
+  pit_stake: P("Warning stake", 16, 32, 1, "banner"), // (a red flag on a pole until drawn: a warning one can read)
+  old_bones: P("Old bones", 32, 16, 2, "rock_big_cluster"),
+  wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { breaks: "wood" }),
+  wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { breaks: "wood" }),
+  trail_cairn: P("Trail cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  carved_post: P("Carved post", 16, 48, 1, "pillar"), // (a worn standing stone until drawn: the knight's statue belonged to another world)
+  lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4 }),
+  fallen_block: P("Fallen block", 16, 16, 1, "boulder"),
+  broken_column: P("Broken column", 32, 16, 2, "pillar_fallen"),
+  old_camp: P("A long-cold camp", 32, 32, 2, "sacks"), // (a traveller's sacks until drawn: a cart could not have come into the cave)
+  temple_shrine: P("The shrine on the temple", 96, 80, 6, "rock_big_sandstone", { landmark: true }),
+  pass_post: P("Way post", 16, 32, 1, "lamp_post"), // (a lit post until drawn: a tavern's sign has no place on a mountain)
+  snow_cairn: P("Snow cairn", 16, 32, 1, "rock_big_cluster", { breaks: "stone" }),
+  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "boulder_ice"),
+  pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
+  // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big").
+  // The six small ones are drawn (the art chat, 97f0de963; the winter village uses the same pictures, so they stay as
+  // they are). The double-size ones High pass stands carry the same names ending in _big (notes:
+  // adventure-canyon-art-brief.md (a)): all six are drawn (five in 008181b41, the bare tree in 30887b1e4).
+  // `fade`: twice a creature's height and more, so one thins while the player's creature or a foe is behind its
+  // crown (livebattle-ui.js drawProp). `apart`: tiles kept between two of these, so the big crowns stand alone.
+  frost_pine: P("Frosted pine", 32, 64, 2, "pine_snowy", { breaks: "wood", drawn: true }),
+  frost_spruce: P("Frosted spruce", 32, 80, 2, "pine_tall", { breaks: "wood", drawn: true }),
+  snow_ghost: P("Buried fir", 32, 48, 2, "pine", { breaks: "wood", drawn: true }),
+  hoarfrost_tree: P("Hoarfrost tree", 48, 64, 2, "tree_bare_snowy", { breaks: "wood", drawn: true }),
+  frost_sapling: P("Frosted sapling", 16, 32, 1, "pine_dead", { breaks: "wood", drawn: true }),
+  frost_log: P("Frosted log", 48, 32, 3, "log_fallen", { breaks: "wood", drawn: true }),
+  frost_pine_big: P("Frosted pine", 64, 128, 2, "frost_pine", { breaks: "wood", fade: true, apart: 4, drawn: true }),
+  frost_spruce_big: P("Frosted spruce", 64, 160, 2, "frost_spruce", { breaks: "wood", fade: true, apart: 4, drawn: true }),
+  snow_ghost_big: P("Buried fir", 64, 96, 3, "snow_ghost", { breaks: "wood", fade: true, apart: 4, drawn: true }),
+  hoarfrost_tree_big: P("Hoarfrost tree", 96, 128, 2, "hoarfrost_tree", { breaks: "wood", fade: true, apart: 5, drawn: true }),
+  frost_sapling_big: P("Frosted sapling", 32, 64, 1, "frost_sapling", { breaks: "wood", drawn: true }),
+  frost_log_big: P("Frosted log", 96, 64, 4, "frost_log", { breaks: "wood", drawn: true }),
+  // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
   hollin_wagon: P("Hollin's wagon, hung with lanterns", 64, 64, 4, "vendor_cart", { landmark: true, frames: 4 }),
@@ -224,6 +292,51 @@ export const AREAS = {
     crossings: { bridges: 2, logs: 1, race: 1, pads: 1 },
     marks: { trails: 1, nests: 3, nestLetters: 8, logEvery: [7, 11], logsMax: 3, logHit: 0.04 },
   },
+  // ---- the starting areas made from what is already there (prototype adv_starts; the owner, 2026-12-23: "We should
+  // also have some variety in starting stages too ... we should create more"). Each is an existing map theme with
+  // existing tiles, props (under names of their own, AREA_PROPS) and three borrowed first-area foes (advfoes.js
+  // BORROWED), and borrows a first-area guardian until the art chat draws its own. Where runs may start: advstarts.js.
+  wells: { // (Cíbola, the canyon: laid out by hand, advcanyon.js; the id is Dry wells', which it replaces, so saves and the other builders' rows keep working)
+    name: "Cíbola", // (decided by the owner, 2026-12-23; with the accent, never translated; kept in this one place)
+    tier: 1, flag: "adv_starts", theme: "desert", built: true, layout: "canyon", cols: 100, rows: 64, pond: null, element: "ember",
+    word: ["canyon", "river", "gold"], feel: "the city they came looking for, and never found", light: "day", weather: "none",
+    ramps: ["6e2727", "b33831", "cd683d", "fbb954"],
+    recipe: [], props: [], propOn: [], density: 0, decals: [], landmark: "temple_shrine",
+    air: ["dust", "heat_shimmer"], sound: "wind in the canyon, a thin stream over stones", hazard: null,
+    redGround: true, // (its floor is red and orange: attack marks get a white edge in place of the red one, loose letters and red or orange foes a thin pale rim by day and at dusk; advbattle view().adv.redGround)
+    pace: 0.5, // (the foe director's speed here: a canyon's narrow ways bring every foe to the creature sooner, so at the usual speed it paid and hurt more than a first area may; measured by --real)
+    variants: [
+      { id: "day", light: "day", weather: "none" },
+      { id: "golden", light: "warm", weather: "dust", glow: 0.35 }, // (late in the day: dust in the low light, and the glint of gold on the shrine's roof shows; `glow`: about a third of a warm look's orange glow, as the ground here is orange already and things sank into it)
+      { id: "after_rain", light: "day", weather: "none", look: "flooded" }, // (the whole river bed runs)
+      { id: "night", light: "night", weather: "none", loop: true },
+    ],
+    guardian: "willow", boss: "silat", // (borrowed until the foes session's El Testigo is merged)
+    secrets: [], // (its secrets stand where the layout says: advcanyon.js, placed by advbattle.js layCanyon)
+  },
+  pass: { // (the snow map: snow, ice and frozen pools under dark pines; snow is slow to walk, the bare patches are not)
+    name: "High pass", // (a working name, kept in this one place: every place's name is being chosen again from the cultures of the app's languages)
+    tier: 1, flag: "adv_starts", theme: "snow", cols: 84, rows: 50, pond: null, element: "tide",
+    word: ["snow", "mountain", "road"], feel: "the road the fog came down", light: "day", weather: "snow",
+    ramps: ["c7dcd0", "9babb2", "7f708a", "0b8a8f"],
+    recipe: [["noise", ["snow"], "bare_ground", 0.2, 5]],
+    // (fewer, bigger trees: the snow map's own pines and bare trees go, about 130 of them, and about 45 frosted
+    // ones twice the size stand in their place, each alone, with saplings and a log or two between)
+    clear: ["pine", "pine_snowy", "pine_tall", "pine_dead", "tree_bare_snowy"],
+    props: [["frost_pine_big", 3], ["frost_spruce_big", 2], ["snow_ghost_big", 1.5], ["hoarfrost_tree_big", 1.2], ["frost_sapling_big", 2.5], ["frost_log_big", 0.8], ["pass_post", 0.7], ["snow_cairn", 1.4], ["pass_stone", 1.4]],
+    propOn: ["snow", "bare_ground"], density: 0.02,
+    decals: [], landmark: "pass_marker",
+    air: ["snowfall"], sound: "wind over the pass, snow sliding off a branch", hazard: null,
+    variants: [
+      { id: "snow", light: "day", weather: "snow" },
+      { id: "clear", light: "day", weather: "none" },
+      { id: "thaw", light: "day", weather: "none", look: "flooded" },
+      { id: "night", light: "night", weather: "snow", loop: true },
+    ],
+    guardian: "shore", boss: "tide_leviathan", // (borrowed: the Tide leviathan, by the frozen water)
+    secrets: [{ kind: "cairn", guards: 2 }], // (a cairn kept by two of its foes: a satchel tucked inside)
+  },
+  // (the new rows go here, one area a commit)
   ember: {
     name: "Ember springs", tier: 2, flag: "adventure_spots", theme: "volcanic", cols: 84, rows: 50, pond: "ember", element: "ember",
     word: ["fire", "hot", "stone"], feel: "the fires that lost their rhythm", light: "warm", weather: "steam",
@@ -418,6 +531,9 @@ export const LOCALS = {
   grotto: ["geode_beetle", "glow_bat", "crystal_lurker"], mistmere: ["lure_wisp", "bog_maw", "moon_moth"],
   dungeon: ["empty_helm", "grate_rats", "gargoyle"], fort: ["banner_bearer", "crossbow_scarecrow", "shield_guard"],
   mines: ["echo_bat", "cave_grub", "ore_slinger"], archive: ["index_mites", "shelf_golem"], market: [], steps: [],
+  // (the starting areas, prototype adv_starts: borrowed foes, advfoes.js BORROWED)
+  pass: ["thornhog", "tide_jelly", "lampshell"],
+  wells: ["lampshell", "thornhog", "fog_gull"],
 };
 export const MAKINGS = ["inkling", "page_wisp", "jar_keeper", "hush_moth", "wax_seal", "quill_knight"];
 
@@ -446,13 +562,16 @@ export function seeded(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** The area's look this time: one of its variants by the seed; loop 2 and on ("Go deeper") brings the night ones. */
-export function pickVariant(id, seed = 0, loop = 0) {
+/** The area's look this time: one of its variants by the seed; loop 2 and on ("Go deeper") brings the night ones.
+ * `mixed` (prototype adv_looks): a run's area seeds are always a multiple of 8 (adventure.js areaSeed), so by the seed's
+ * own remainder an area with two looks only ever wore the first: no high tide at Lantern bay, no dusk at Willow falls.
+ * With it the seed is stirred first and every look has its turn. The map's own seed, and so its ground, stays the same. */
+export function pickVariant(id, seed = 0, loop = 0, mixed = false) {
   const a = AREAS[id];
   if (!a || !a.variants.length) return null;
   const pool = loop > 0 ? a.variants.filter((v) => v.loop || v.light === "night") : a.variants.filter((v) => !v.loop);
   const list = pool.length ? pool : a.variants;
-  return list[(seed >>> 0) % list.length];
+  return list[(mixed ? Math.floor(seeded(seed ^ 0x10075)() * list.length) : seed >>> 0) % list.length];
 }
 
 // ---------- dressing a map ----------
@@ -483,7 +602,7 @@ export function registerGround(ground) {
     if (!base) continue;
     const o = {};
     for (const [k, v] of Object.entries(base)) if (!SKIP.has(k)) o[k] = v && typeof v === "object" ? structuredClone(v) : v;
-    Object.assign(o, g.opts || {}, { anim: !!g.anim });
+    Object.assign(o, g.opts || {}, { anim: !!g.anim, stands: g.stand }); // (`stands`: the built-in ground whose colour it takes on the mini-map)
     ground.addGround(g.id, g.name, g.text || base.text, o, g.stand);
     added.push(g.id);
   }
@@ -542,6 +661,14 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   const kept = (i) => st.some((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8)) < 6 * 16);
   const set = (i, g) => { adv[i] = g; };
   const v = variant || pickVariant(id, map.seedNum || 0, 0) || {};
+  if (a.clear && a.clear.length) { // (the map's own props this area has its own pieces for: High pass's small pines, for its big frosted trees)
+    map.propTiles = map.propTiles.slice();
+    map.props = map.props.filter((q) => {
+      if (!a.clear.includes(q.id) || q.landmark || q.taken) return true;
+      for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
+      return false;
+    });
+  }
   const recipe = [...a.recipe, ...(LOOKS[v.look] ? LOOKS[v.look](id) : [])];
   for (const [op, on, to, ...args] of recipe) {
     const isOn = (i) => on.includes(adv[i]);
@@ -609,9 +736,13 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     if (!free(i, foot)) return null;
     // (a tall picture stands far enough down that it never hangs off the map's top edge)
     const tall = (ground && ground.PROPS && ground.PROPS[shown] && ground.PROPS[shown].size[1]) || p.size[1];
-    if (Math.floor(i / cols) < Math.ceil(tall / 16) - 1) return null;
+    if (Math.floor(i / cols) < Math.ceil((p.fade ? Math.max(tall, p.size[1]) : tall) / 16) - 1) return null; // (a big tree: room for the size it will be drawn at, while a smaller picture stands in)
+    if (p.apart) { // (a big crown stands alone: none of its kind within `apart` tiles to either side, or 3 rows up or down)
+      const x = i % cols, y = Math.floor(i / cols);
+      if (map.advProps.some((q) => q.apart && Math.abs(q.x - x) < Math.max(p.apart, q.apart) + foot && Math.abs(q.y - y) < 3)) return null;
+    }
     for (let k = 0; k < foot; k++) map.propTiles[i + k] = shown;
-    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...extra };
+    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...(p.fade ? { fade: true } : {}), ...(p.apart ? { apart: p.apart } : {}), ...extra };
     map.props.push(prop);
     return prop;
   };
@@ -712,6 +843,7 @@ const LOOKS = {
     mistmere: [["swap", ["marsh", "grass"], "black_water", 0.12]],
     dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],
     mines: [["blob", ["cave_floor", "timber_floor"], "shallows", 4, 2]],
+    pass: [["swap", ["ice"], "shallows", 0.45]],
   }[id] || []),
   burnt: (id) => ({
     ember: [["noise", ["ash"], "coals", 0.12, 4]],
@@ -765,8 +897,9 @@ export function doorsFor(run, rand = Math.random, opts = {}) {
     doors = tier === 5 ? [] : areaOpen("archive", opts) ? ["archive"] : [];
   } else {
     let pool = tierAreas(next, opts).filter((id) => !seen.has(id));
-    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts));
-    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area);
+    // (a starting area of prototype adv_starts is where a run begins, never a road on: it has no door word)
+    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts) && AREAS[id].flag !== "adv_starts");
+    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area && AREAS[id].flag !== "adv_starts");
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
     doors = pool.slice(0, 2);
   }

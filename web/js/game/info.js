@@ -5,6 +5,7 @@
 import { esc, h } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
 import { CATALOG, FOODS, GROWN, SHOP_MOVES, STAGES, SUPPLIES, TRAITS, TYPES, VARIANTS, beastById, said } from "./data.js";
+import { kindName, namesNew } from "./beastnames.js";
 import { describe, isGrown, stageOf } from "./genome.js";
 import { AUTO_GOALS, CARDS_GLOW_MIN, FEEDS_PER_DAY, OFFLINE_HOURS, garden, hearts, totalRate } from "./idle.js";
 import { ADULT_XP, BASICS_DAY_CAP, BASICS_XP, BATTLE_XP_FLOOR, BOTH_COINS, BOTH_XP, DAILY_COMPLETE_XP, FULLY_GROWN_COINS, HABIT_XP, MOVE_SHOP_SIZE, REVIEW_CLEAR_CARDS, SHOP_SIZE, WELL_KNOWN_XP, flameOf, levelOf, variantOptions } from "./rules.js";
@@ -298,7 +299,8 @@ export function openEvolution(game, go, opts = {}) {
   const pct = (t) => Math.round((g.traits[t] || 0) * 100);
   const { body, close } = sheet("How your creature grows", "evolve", opts);
 
-  const kind = `${TYPES[look.type].name} ${egg ? "egg" : beastById(look.beast).name.toLowerCase()}`;
+  // (prototype "creature_names_new": a kind's new name is a proper name, so it keeps its capital: beastnames.js)
+  const kind = `${TYPES[look.type].name} ${egg ? "egg" : namesNew() ? kindName(look.beast) : beastById(look.beast).name.toLowerCase()}`;
   body.append(h(`<p class="info-now">${esc(g.name || (egg ? "Your egg" : "Your creature"))} is a ${kind}. Creatures stay young and
     cute: they grow up to juveniles and never become adults.</p>`));
 

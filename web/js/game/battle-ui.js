@@ -17,7 +17,8 @@ import { sortFolders } from "../review/vocabedit.js";
 import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
 import { steady } from "../components/steady.js";
-import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveNow, powerNow, said } from "./data.js";
+import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, liveNow, powerNow, said } from "./data.js";
+import { kindName } from "./beastnames.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
 import {
@@ -42,6 +43,8 @@ import { isHungry } from "./idle.js";
 import { elementBadge } from "./movesui.js";
 import { ROLES, moveTag } from "./movepick.js";
 import { gymsBlock, leaderPortrait } from "./gyms-ui.js";
+import { wildMeet } from "./movemeet.js";
+import { giftWaiting } from "./movegift-ui.js";
 import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
 import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
@@ -554,7 +557,8 @@ function kindsBlock(game, show) {
   const { beaten } = gymProgress(game);
   const next = nextGym(game);
   add("champions", leaderPortrait(LEADERS[next >= 0 ? next : LEADERS.length - 1], 48), "Champions",
-    next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
+    giftWaiting(game) ? t("A free attack is waiting") // (prototype "move_meet": the pick for a first win, movegift-ui.js)
+    : next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
   if (feature("raid_live")) {
     const boss = raidBossOfDay(new Date());
     const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
@@ -635,7 +639,7 @@ function gateBlock(game, gate, ctx) {
 
 // ---------- your team ----------
 
-const nameOf = (g) => g.name || beastById(describe(g).beast).name;
+const nameOf = (g) => g.name || kindName(describe(g).beast); // (prototype "creature_names_new": beastnames.js)
 
 /** The creatures that fight for you, in a row like a party, numbered in the order they come out (the owner: switching
  * them was "really cumbersome and doesn't allow you to choose which order they come out"). Tap one to swap another
@@ -772,7 +776,8 @@ function wildBattle(game, vocab, close) {
   close();
   const rand = Math.random;
   const mine = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const theirs = fighters(null, wildTeam(rand, mine.length));
+  const wild = wildTeam(rand, mine.length);
+  const theirs = fighters(null, feature("move_meet") ? wildMeet(wild, { v2: feature("battle_moves_v2") }) : wild); // (prototype "move_meet": some wild creatures use an attack that moves, movemeet.js)
   runLiveBattle({ ...wildSetup(rand), mode: "wild", mine, theirs, cards: { me: vocab.length } }, vocab);
 }
 
@@ -785,7 +790,7 @@ function rentalBox(game, vocab, close) {
   const cards = pool.map((g, i) => {
     const c = h(`<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong><span class="bt-pick" hidden>${lineIcon("check", 14)}</span></button>`);
     c.querySelector(".cr-tile-pic").append(portrait(g, 64));
-    c.querySelector("strong").textContent = beastById(describe(g).beast).name;
+    c.querySelector("strong").textContent = kindName(describe(g).beast);
     c.append(elementBadge(g.type));
     c.onclick = () => { chosen = toggleRental(chosen, i); d.redraw(); };
     grid.append(c);

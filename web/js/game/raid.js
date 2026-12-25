@@ -307,6 +307,8 @@ export const lookOf = (id) => MOVE_LOOK[id] || BOSS_LOOK[moveBoss(id)] || BOSS_L
  * creature the move hits, `mark` is tiled over its warning, `land` plays where it lands. A part not listed isn't
  * asked for (the colours stand in). raid.test.mjs checks each file is there with this many frames. */
 export const BOSS_FX = {
+  // (new strips, side-session notes raid-attacks-art-brief.md: also fly 4, front 6, stay 6, and `ramp: true` for one
+  // drawn in the brief's six colours, which raid_fx then shows in the boss's element: raidfx-draw.js OWN)
   // the Marid (hand-drawn in Aseprite, game/art-src/boss/fx/)
   crackle: { mark: 4, hit: 8, land: 8 }, spilled_words: { mark: 4, hit: 8 }, stopper_slam: { mark: 4, hit: 8, land: 8 }, bottled_storm: { mark: 4, hit: 8 },
   storm_stripes: { mark: 4, hit: 8 }, spilled_spiral: { mark: 4, hit: 8 }, bottle_grid: { mark: 4, hit: 8 },

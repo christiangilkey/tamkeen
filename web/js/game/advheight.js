@@ -18,6 +18,7 @@
 // art brief has the list.
 //
 //   layHigh(map, start, open, plan) -> high | null     levelAt(high, x, y)     rampAt(high, x, y)
+//   layFixed(map, rects) -> high | null (a map laid out by hand)
 //   reaches(high, lvA, rampA, lvB, rampB)               edgeAhead(high, x, y, dir)
 
 /** Which areas get hills, and how many of what size (tiles, cliff ring and all; `top`: a second level on it when the
@@ -140,6 +141,54 @@ export function layHigh(map, start, open, plan, T = 16) {
   if (!hills.length) return null;
   // what each raised tile is, for the pictures: 1 a hill's top, 2 a cliff's face (lower ground to its south), 3 a
   // cliff's rim (any other side), 4 a ramp; `side`: which of its sides look out on lower ground (N 1, E 2, S 4, W 8)
+  const kind = new Uint8Array(cols * rows), side = new Uint8Array(cols * rows);
+  for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
+    const i = at(x, y), lv = level[i];
+    if (!lv) continue;
+    let bits = 0;
+    [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]].forEach(([dx, dy, b]) => { if (level[at(x + dx, y + dy)] < lv) bits |= b; });
+    side[i] = bits;
+    kind[i] = ramp[i] ? 4 : tiles[i] !== CLIFF ? 1 : bits & 4 ? 2 : 3;
+  }
+  return { cols, rows, T, level, ramp, kind, side, hills };
+}
+
+/**
+ * Hills at places given, for a map that is laid out by hand (the Red canyon, advcanyon.js): each of `rects` is
+ * {x0, y0, w, h, lv (1 or 2), cut (tiles cut off each corner, 0 for a built terrace), ramps: [{side: "n"|"e"|"s"|"w",
+ * at (tiles along the side to the ramp's first tile), wide (2 or 4)}]}. A level 2 one must lie inside a level 1 one,
+ * a tile clear of its ring. Nothing is checked against the ground: the map's maker has left the room. The map's tiles
+ * are changed in place (ring to cliff; a ramp takes the ground just inside it). Returns what layHigh returns.
+ */
+export function layFixed(map, rects, T = 16) {
+  const { cols, rows, tiles } = map;
+  const level = new Uint8Array(cols * rows), ramp = new Uint8Array(cols * rows);
+  const hills = [];
+  const at = (x, y) => y * cols + x;
+  const DIR = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
+  for (const r of [...rects].sort((p, q) => p.lv - q.lv)) {
+    const { x0, y0, w, h, lv } = r, cut = r.cut == null ? Math.min(2, Math.floor((Math.min(w, h) - 5) / 2)) : r.cut;
+    const inside = (x, y) => { const dx = Math.min(x - x0, x0 + w - 1 - x), dy = Math.min(y - y0, y0 + h - 1 - y); return dx >= 0 && dy >= 0 && dx + dy >= cut; };
+    const hill = { id: hills.length + 1, lv, x0, y0, w, h, x: (x0 + w / 2) * T, y: (y0 + h / 2) * T, ramps: [], ...(r.name ? { name: r.name } : {}) };
+    if (lv === 2) { const on = hills.find((p) => p.lv === 1 && x0 > p.x0 && y0 > p.y0 && x0 + w < p.x0 + p.w && y0 + h < p.y0 + p.h); if (on) hill.on = on.id; }
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+      if (!inside(x, y)) continue;
+      level[at(x, y)] = lv;
+      let rim = false;
+      for (let dy = -1; dy <= 1 && !rim; dy++) for (let dx = -1; dx <= 1; dx++) if (!inside(x + dx, y + dy)) { rim = true; break; }
+      if (rim) tiles[at(x, y)] = CLIFF;
+    }
+    for (const rp of r.ramps || []) {
+      const [dx, dy] = DIR[rp.side];
+      for (let k = 0; k < (rp.wide || 2); k += 2) { // (as pairs of tiles: each pair is one ramp to the pictures and to the foes)
+        const cells = [0, 1].map((i) => (dx ? { x: dx > 0 ? x0 + w - 1 : x0, y: y0 + rp.at + k + i } : { x: x0 + rp.at + k + i, y: dy > 0 ? y0 + h - 1 : y0 }));
+        for (const c of cells) { tiles[at(c.x, c.y)] = tiles[at(c.x - dx, c.y - dy)]; ramp[at(c.x, c.y)] = 1; }
+        hill.ramps.push({ x: (cells[0].x + 1) * T, y: (cells[0].y + (dx ? 1 : 0.5)) * T, tx: cells[0].x, ty: cells[0].y, dx, dy });
+      }
+    }
+    hills.push(hill);
+  }
+  if (!hills.length) return null;
   const kind = new Uint8Array(cols * rows), side = new Uint8Array(cols * rows);
   for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
     const i = at(x, y), lv = level[i];

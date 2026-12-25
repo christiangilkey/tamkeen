@@ -7,7 +7,12 @@
 //   - A card with a sentence shows the button under it. A tap puts the sentence's translation, in the learner's own
 //     language, where the back has always shown it (.rv-ans-trans: tapped to edit, a word held to light it up, a long
 //     one cut to the part round the word), and the button goes.
-//   - A translation the card already has is hidden until the tap (HIDE_KEPT), so the sentence is read first.
+//   - A translation the card already has is hidden until the tap (HIDE_KEPT), so the sentence is read first (the
+//     owner's pick, 2026-12-23: "Yes hide until you tap the button"). It hides again on the next card, and when the
+//     same card comes back: every back makes a new button, and nothing about "shown" is kept anywhere.
+//   - Left alone, on purpose: the front of the card (its question is the meaning and the translated sentence,
+//     review/deck.js prompt), the reading-check card (its translation is the answer: review/readcheckview.js), the
+//     Vocab page's card and its editor, course word lists. Only the back of a normal review card changes.
 //   - A card with none asks the learner's own AI for one (sentencetranslate.js: the Vocab card's "Generate" asks the
 //     same way), says "Translating…" meanwhile, shows it and saves it on the word, so the next time needs no asking.
 //   - When nothing can translate (no AI key, AI switched off, no internet, the AI refusing), a short line under the
@@ -24,7 +29,8 @@ import { sentenceOf, translateCardSentence } from "./sentencetranslate.js";
 export const showTranslationOn = () => feature("show_translation");
 
 /** A translation the card already has waits for the tap too (true), or shows at once as it always did, the button then
- * only on cards with none (false). The owner's choice (decision 1, 2026-12-23); until he picks: hidden. */
+ * only on cards with none (false). The owner picked hidden (decision 1 A, 2026-12-23: "Yes hide until you tap the
+ * button"); the other way stays possible here, and is tested. */
 export const HIDE_KEPT = true;
 
 /** The key that presses the button on a computer (the reviewer's other keys: pages/review.js onKey). */

@@ -8,6 +8,7 @@
 // Art (game/adventure-areas-art-brief.md, "Air"): adventure/fx/<id>.png; until a picture exists, a plain shape in the
 // game's palette in the same place.
 import { AREAS, openSea } from "./advareas.js";
+import { airOn } from "./advlight.js";
 
 const TILE = 16;
 const C = { ink: "#2e222f", gold: "#f9c22b", orange: "#fb6b1d", amber: "#e6904e", pale: "#c7dcd0", grey: "#9babb2", stone: "#625565",
@@ -53,9 +54,10 @@ function anchors(map) {
 }
 
 /** The drawing helpers for one battle screen: `ctx` its canvas (in world pixels), `want(file)` its picture loader. */
-export function airDrawer({ ctx, want, map }) {
+export function airDrawer({ ctx, want, map, look = null }) {
   const area = map && AREAS[map.area];
-  const air = area && !area.built ? area.air || [] : []; // (Willow falls: adventure-draw's own)
+  const all = area && !area.built ? area.air || [] : []; // (Willow falls: adventure-draw's own)
+  const air = look ? all.filter((id) => airOn(map.area, id, look)) : all; // (prototype adv_light: the air that is weather, only in a look with that weather)
   const fx = (n) => want(`adventure/fx/${n}.png`);
   const ART = { spray: "spray", gull_shadow: "gull_shadow", lamp_glow: "lamp_glow", lantern_swing: "lamp_glow", embers: "embers",
     heat_shimmer: "heat_shimmer", steam_column: "steam_column", mist: "mist", drips: "drips", crystal_glint: "crystal_glint",

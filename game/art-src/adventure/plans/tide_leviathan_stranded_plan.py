@@ -1,0 +1,182 @@
+"""Tide leviathan, stranded frame 1 (128x96, faces left, ground on row 94). It leapt at the player, missed, and
+landed hard on its back on the sand: the same long sea serpent as the standing picture, rolled over. Pale belly
+up with its scutes following the curve, speckled flank, the purple back fins squashed out on the sand under it,
+two front legs and two hind legs kicking in the air, jaw dropped open, gasping. It lies like this 4 seconds.
+
+Transport only. The head above the mouth is today's head, copied unchanged from tide_leviathan_idle_1.txt
+(rows 24-44, columns 0-36, moved down 42 rows). Everything else is typed by hand below:
+  BODY  every column of the S-shaped body, typed as x: top row, bottom row, depth of the pale belly. The colours
+        inside a column go pale belly (M, then E), then flank (C, B, A) from top to bottom, as in the standing picture.
+  SEAMS the belly scutes: hand-picked columns, and which way each leans to follow the curve.
+  FLANK hand-placed speckles and panel marks (K, A, E), counted down from the belly.
+  FINS, LEGS, the jaw: typed shapes, put() as in the other plans.
+An outline pass then closes the body's edge wherever a step in BODY left a gap.
+Writes tide_leviathan_stranded_1.txt in the same form as the other leviathan plans."""
+W, H = 128, 96
+L = [['.'] * W for _ in range(H)]
+def put(x, y, s):
+    for i, ch in enumerate(s):
+        if ch != ' ' and 0 <= x + i < W: L[y][x + i] = ch
+
+src = open('tide_leviathan_idle_1.txt').read().split('\n')
+legend = [l for l in src[2:] if len(l) > 1 and l[1] == '=']
+idle = [l for l in src if l and not l.startswith('#') and not l.startswith('SIZE') and not (len(l) > 1 and l[1] == '=')]
+
+# legs on the far side, behind the body (only the part above the body shows)
+FAR_LEGS = [
+  # front leg, far side: the paw up, the knee bent back
+  [(46, 66, 'D D D'), (47, 65, 'DRDRDRD'), (48, 65, 'DIRRRID'), (49, 66, 'DIIIHD'), (50, 66, 'DIIHHD'), (51, 67, 'DIIHHD'),
+   (52, 67, 'DIIIHHD'), (53, 66, 'DIIIHHD'), (54, 65, 'DIIIHHD'), (55, 65, 'DIIIHHD'), (56, 66, 'DIIIIHHD'),
+   (57, 67, 'DIIIHHD'), (58, 68, 'DIIHHD')],
+  # hind leg, far side
+  [(50, 106, 'D D D'), (51, 105, 'DRDRDRD'), (52, 105, 'DFRRRFD'), (53, 106, 'DFFHFD'), (54, 106, 'DFHHFD'),
+   (55, 105, 'DHHHFD'), (56, 104, 'DHHHFFD'), (57, 103, 'DHHHFFD'), (58, 103, 'DHHFFFD'), (59, 103, 'DHHFFFD'),
+   (60, 104, 'DHFFFD'), (61, 104, 'DHFFFD')],
+]
+for leg in FAR_LEGS:
+    for y, x, s in leg:
+        put(x, y, s)
+
+# the body, column by column: x: (top row, bottom row, pale belly depth)
+BODY = {
+   30: (78, 93, 6),   31: (77, 93, 6),   32: (76, 93, 6),   33: (75, 92, 6),   34: (74, 92, 7),   35: (73, 92, 7),
+   36: (71, 91, 7),   37: (70, 91, 7),   38: (69, 90, 7),   39: (68, 90, 7),   40: (66, 89, 7),   41: (65, 89, 7),
+   42: (64, 88, 7),   43: (63, 88, 7),   44: (63, 88, 7),   45: (62, 88, 7),   46: (61, 87, 9),   47: (60, 87, 9),
+   48: (60, 86, 9),   49: (59, 86, 9),   50: (59, 85, 9),   51: (58, 85, 9),   52: (58, 84, 9),   53: (57, 84, 9),
+   54: (57, 83, 9),   55: (57, 83, 9),   56: (56, 83, 9),   57: (56, 82, 9),   58: (56, 82, 9),   59: (56, 82, 9),
+   60: (56, 82, 9),   61: (56, 82, 9),   62: (56, 82, 9),   63: (57, 82, 9),   64: (57, 82, 9),   65: (57, 83, 9),
+   66: (58, 83, 9),   67: (58, 83, 9),   68: (59, 84, 9),   69: (59, 84, 9),   70: (60, 85, 9),   71: (61, 85, 9),
+   72: (61, 86, 9),   73: (62, 86, 9),   74: (63, 87, 9),   75: (63, 87, 9),   76: (64, 88, 9),   77: (65, 88, 9),
+   78: (65, 89, 9),   79: (66, 89, 9),   80: (66, 89, 9),   81: (67, 90, 9),   82: (67, 90, 9),   83: (67, 90, 9),
+   84: (68, 90, 9),   85: (68, 90, 8),   86: (68, 90, 8),   87: (68, 90, 8),   88: (68, 89, 8),   89: (67, 89, 8),
+   90: (67, 89, 8),   91: (66, 88, 8),   92: (66, 88, 8),   93: (65, 87, 8),   94: (65, 87, 8),   95: (64, 86, 7),
+   96: (64, 85, 7),   97: (63, 85, 7),   98: (63, 84, 7),   99: (62, 83, 7),  100: (62, 82, 7),  101: (61, 80, 5),
+  102: (61, 79, 5),  103: (61, 78, 5),  104: (60, 77, 5),  105: (61, 76, 4),  106: (61, 75, 4),  107: (61, 74, 4),
+  108: (61, 74, 4),  109: (63, 74, 4),  110: (63, 74, 3),  111: (64, 74, 3),  112: (64, 75, 3),  113: (65, 75, 3),
+  114: (66, 76, 3),  115: (67, 77, 3),  116: (68, 78, 2),  117: (69, 79, 2),  118: (71, 80, 2),  119: (72, 81, 2),
+  120: (74, 82, 2),  121: (76, 83, 2),  122: (78, 85, 1),  123: (80, 86, 1),  124: (82, 88, 1),  125: (84, 90, 1),
+  126: (86, 91, 0),
+}
+SHINE = set(range(50, 63)) | set(range(97, 104))     # columns where the light from the top left catches the belly
+for x, (t, b, p) in BODY.items():
+    n = b - t                                         # rows inside the outline: t+1 .. b-1
+    f = n - 1 - p                                     # flank rows
+    for y in range(t, b + 1):
+        d = y - t
+        if d == 0 or y == b: c = 'D'
+        elif d == 1: c = 'W' if x in SHINE else 'M'
+        elif d <= p: c = 'M' if d == 2 and x in SHINE else 'E'
+        else:
+            k = d - p                                 # 1 .. f, down the flank
+            c = 'C' if k <= 2 else ('A' if k > f - 2 else 'B')
+        L[y][x] = c
+# the tail tip, purple like the standing picture's
+for x, y, c in [(123, 81, 'N'), (123, 82, 'Q'), (123, 83, 'N'), (123, 84, 'N'), (123, 85, 'H'), (124, 83, 'Q'), (124, 84, 'Q'),
+                (124, 85, 'N'), (124, 86, 'N'), (124, 87, 'H'), (125, 85, 'Q'), (125, 86, 'N'), (125, 87, 'N'), (125, 88, 'H'),
+                (125, 89, 'H'), (126, 87, 'Q'), (126, 88, 'N'), (126, 89, 'N'), (126, 90, 'H')]:
+    L[y][x] = c
+
+# belly scutes: (column at the top, lean) - lean +1 shifts right one column every two rows down, -1 left, 0 straight
+SEAMS = [(35, 1), (40, 1), (45, 1), (50, 1), (55, 0), (60, 0), (65, 0), (70, -1), (75, -1), (80, -1), (85, 0),
+         (90, 1), (95, 1), (100, 1), (104, 0), (108, 0), (112, 0), (116, -1)]
+for x0, lean in SEAMS:
+    t, b, p = BODY[x0]
+    for d in range(1, p + 1):
+        x = x0 + (d // 2) * lean
+        if x not in BODY: continue
+        y = BODY[x][0] + d
+        L[y][x] = {'E': 'C', 'M': 'E', 'W': 'M'}.get(L[y][x], L[y][x])
+
+# speckles and panel marks on the flank, like the standing picture: (x, rows below the belly, colour)
+FLANK = [(38, 3, 'K'), (44, 5, 'K'), (47, 2, 'E'), (52, 6, 'K'), (55, 3, 'A'), (58, 9, 'K'), (61, 4, 'E'), (63, 7, 'A'),
+         (64, 11, 'K'), (67, 3, 'K'), (69, 8, 'E'), (72, 5, 'A'), (74, 10, 'K'), (77, 3, 'E'), (79, 7, 'K'), (82, 4, 'A'),
+         (84, 9, 'E'), (87, 3, 'K'), (89, 6, 'A'), (92, 4, 'K'), (94, 8, 'E'), (97, 3, 'A'), (99, 6, 'K'), (102, 2, 'E'),
+         (105, 4, 'K'), (108, 2, 'A'), (111, 3, 'K'), (114, 2, 'E'), (41, 9, 'A'), (49, 10, 'E'), (57, 12, 'A'),
+         (66, 12, 'E'), (76, 12, 'A'), (86, 11, 'K'), (42, 4, 'C'), (59, 5, 'C'), (71, 9, 'C'), (91, 9, 'C'),
+         # two panel seams crossing the flank, as on the standing body
+         (53, 2, 'A'), (53, 3, 'A'), (54, 4, 'A'), (54, 5, 'A'), (78, 5, 'A'), (78, 6, 'A'), (77, 7, 'A'), (77, 8, 'A')]
+for x, k, c in FLANK:
+    t, b, p = BODY[x]
+    y = t + p + k
+    if t < y < b: L[y][x] = c
+
+# outline pass on the body columns only: a body pixel that touches empty space becomes outline, closing the
+# steps between BODY columns (the purple tail tip counts as body here)
+def is_body(x, y):
+    return x in BODY and (L[y][x] in 'WMECBAK' or (x >= 122 and L[y][x] in 'NQH'))
+# (the first column's left side is left open: the head is drawn over it, so the neck runs into the throat unbroken)
+edge = [(x, y) for y in range(H) for x in BODY if is_body(x, y) and any(
+    not (0 <= x + dx < W and 0 <= y + dy < H) or L[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+    if not (x == min(BODY) and dx == -1))]
+for x, y in edge:
+    L[y][x] = 'D'
+
+# the back fins, squashed flat and splayed out on the sand under it along the whole length: one frill of
+# swept-back spines. FRILL is typed per column from x 36: how far the fin reaches below the body's bottom edge
+# (its outline included). Under the fin's root the shadow is I, then the fin's own N, lit Q near the tips.
+FRILL_X0 = 36
+FRILL = ('223422342345'        # x 36-47, the neck: small spines
+         '345678345678'        # x 48-59, the chest: the big sail fins, flattened
+         '345678345678'        # x 60-71
+         '23452345'            # x 72-79, the bend, close to the sand
+         '234423442344'        # x 80-91, the lowest point: squashed short
+         '234567234567'        # x 92-103, the hip
+         '234523452345233')    # x 104-118, the tail
+for i, ch in enumerate(FRILL):
+    x = FRILL_X0 + i; dep = int(ch); b = BODY[x][1]
+    for k in range(1, dep + 1):
+        y = b + k
+        if y > 94: break
+        c = 'I' if k == 1 else 'N'
+        if k == dep - 1 and dep >= 5: c = 'Q'
+        L[y][x] = c
+FIN = set('HINQ')
+fin_px = [(x, y) for x in range(FRILL_X0, FRILL_X0 + len(FRILL)) for y in range(BODY[x][1] + 1, 95) if L[y][x] in FIN]
+fin_edge = [(x, y) for x, y in fin_px if any(L[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                                              if 0 <= y + dy < H)]
+for x, y in fin_edge:
+    L[y][x] = 'D'
+
+# legs on the near side, in front of the body: thick at the hip, bent at the knee, three stubby claws
+NEAR_LEGS = [
+  # front leg, near side, kicking up from the chest
+  [(44, 45, 'D D D'), (45, 44, 'DRDRDRD'), (46, 44, 'DLRRRLD'), (47, 45, 'DJJJID'), (48, 46, 'DJJIID'), (49, 46, 'DLJIID'),
+   (50, 47, 'DLJIIHD'), (51, 47, 'DLJJIHD'), (52, 48, 'DLJJIHD'), (53, 48, 'DLJJIIHD'), (54, 49, 'DLJJJIIHD'),
+   (55, 50, 'DLJJJIIHHD'), (56, 51, 'DLJJJJIIHHD'), (57, 51, 'DJJJJJIIIHHD'), (58, 52, 'DJJJJIIIIHHD'),
+   (59, 53, 'JJJJIIIIHHH'), (60, 54, 'IJJIIIIHH'), (61, 55, 'IIIHHH')],
+  # hind leg, near side, kicking up from the hip: the thigh up and back to the knee, the shin up to the foot
+  [(49, 94, 'D D D'), (50, 93, 'DRDRDRD'), (51, 93, 'DIRRRID'), (52, 93, 'DIIIHD'), (53, 92, 'DIIIHFD'), (54, 91, 'DIIIHFD'),
+   (55, 90, 'DIIIHHFD'), (56, 89, 'DIIIIHHFD'), (57, 89, 'DIIIIHHFFD'), (58, 89, 'DHIIIIHHFFD'), (59, 90, 'DHIIIHHHFFD'),
+   (60, 91, 'DHIIIHHHFFD'), (61, 92, 'DHIIIHHHFFD'), (62, 93, 'DHIIHHHFFD'), (63, 93, 'DHIIHHHFFF'), (64, 94, 'DHHHFFFF')],
+]
+for leg in NEAR_LEGS:
+    for y, x, s in leg:
+        put(x, y, s)
+
+# today's head, unchanged, from the brow to the upper lip
+for y in range(24, 45):
+    for x in range(0, 37):
+        if idle[y][x] != '.': L[y + 42][x] = idle[y][x]
+
+# the dropped jaw: upper lip, open mouth with its tongue, the lower jaw flat on the sand, and the throat into the body
+put(3, 87, 'DDDDDDDDDDDDDDDDDDDD')
+put(5, 88, 'GGGGGGGGGGGGGGGGD')
+put(6, 89, 'GTTTTTGGGGGGGD')
+put(4, 90, 'DMMWMMMMEEEEEEEECD')
+put(4, 91, 'DEMMMMEEEEEEEECCBD')
+put(5, 92, 'DDEEEEECCCCCBBBD')
+put(7, 93, 'DDDDDDDDDDDDDDDDDDDDDDD')
+put(23, 87, 'MEECCBB')
+put(22, 88, 'MEECCBBB')
+put(20, 89, 'EMEECCBBBA')
+put(22, 90, 'EECCBBBA')
+put(22, 91, 'BBBAAAAA')
+put(21, 92, 'AAAAFFFFF')
+# water flicked off the gasping mouth, and a splash where it hit the sand
+put(0, 86, 'L'); put(1, 84, 'R'); put(0, 89, 'L')
+put(66, 53, 'R'); put(70, 55, 'L'); put(84, 62, 'R'); put(88, 64, 'L'); put(112, 58, 'R'); put(116, 62, 'L')
+
+out = ['# Tide leviathan stranded 1 (128x96, faces left, ground on row 94): on its back after a missed leap, legs kicking, jaw open',
+       'SIZE 128 96'] + legend
+out += [''.join(r) for r in L]
+open('tide_leviathan_stranded_1.txt', 'w', newline='\n').write('\n'.join(out) + '\n')

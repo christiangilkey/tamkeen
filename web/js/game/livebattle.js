@@ -29,6 +29,7 @@ import { LIVE_PACE, MOVES, fitMoves, hasHeavy, liveMove, matchup, moveById } fro
 import { rng } from "./genome.js";
 import { battleWords, pickQuestion } from "./rules.js";
 import * as battlemap from "./battlemap.js";
+import { PATH_AIR, PATH_FORMS, PATH_RUSH, airPath, launchPath, pathOn, pathReach } from "./pathmoves.js";
 
 export const TILE = battlemap.TILE;
 export const QUIZ_S = 5;            // seconds to answer a question
@@ -181,7 +182,7 @@ const sightOf = (v) => ({ w: Math.max(160, Number(v && v.w) || SIGHT.w), h: Math
 const inSight = (b, p, o) => Math.abs(p.x - o.x) <= b.sight.w / 2 - 30 && Math.abs(p.y - o.y) <= b.sight.h / 2 - 30;
 /** Out of reach for a moment: up in the air (a sky dive) or underground (a burrow). */
 const away = (f) => !!(f.air || f.under);
-const RUSH = new Set(["dash", "slam", "slash", "throw"]); // forms where the user itself rushes at the rival
+const RUSH = new Set(["dash", "slam", "slash", "throw", ...PATH_RUSH]); // forms where the user itself rushes at the rival (pathmoves.js: along a path of its own)
 const JUMPS = new Set(["leap", "skyorb", "skydive"]); // forms that take the user up out of reach of shots and beams
 /** A move as it works in this battle: the rebalanced move (v2), in its heavy version when `version` is "heavy". */
 const lmOf = (b, f, id, version = null) => liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && version === "heavy" ? "heavy" : null });
@@ -189,6 +190,9 @@ const lmOf = (b, f, id, version = null) => liveMove(moveById(id), { v2: !!b.v2, 
 const versionOf = (b, id, version) => (b.v2 && version === "heavy" && hasHeavy(moveById(id)) ? "heavy" : null);
 export { fitMoves }; // (v2: at most three attacks and one other move, data.js)
 const touching = (a, c, pad = 0) => ((c.x - a.x) / (2 * BODY.rx + pad)) ** 2 + ((c.y - a.y) / (2 * BODY.ry + pad)) ** 2 <= 1;
+/** What pathmoves.js needs of the battle to run its attacks (prototype "battle_moves_new"). */
+const KIT = { slide: (...a) => slide(...a), hit: (...a) => hit(...a), miss: (...a) => miss(...a), nearestFit: (...a) => nearestFit(...a),
+              faceToward: (...a) => faceToward(...a), aimed: (...a) => playerAim(...a), touching, unit, dist, KNOCK };
 
 // ---------- starting ----------
 function liveFighter(f, side, index, scale, v2 = false) {
@@ -501,7 +505,7 @@ export function reachOf(lm, ux, uy) {
     case "ring": return lm.r + 6;
     case "drop": case "skydive": case "leap": case "burrow": return lm.range + lm.r + 6;
     case "dash": case "slam": case "slash": case "throw": return lm.range + across(2 * BODY.rx + 6, 2 * BODY.ry + 6);
-    default: return lm.range || 0;
+    default: return PATH_FORMS.has(lm.form) ? pathReach(lm, across(2 * BODY.rx + 6, 2 * BODY.ry + 6)) : lm.range || 0;
   }
 }
 
@@ -509,9 +513,21 @@ export function reachOf(lm, ux, uy) {
 function pressAttack(b, moveId, events, version = null) {
   const f = current(b, "me");
   f.hold = null;
+  const cost = b.cardMode && b.cardFor ? b.cardFor(moveId, versionOf(b, moveId, version) === "heavy") : "card"; // (Adventure's free attacks, prototype adv_finishers: advcombat.js costOf)
+  if (cost === "wait") return false;
+  if (cost === "finish" && f.moves.includes(moveId)) return b.finishOpen(moveId, versionOf(b, moveId, version), events); // (the finishing move: whatever the cooldown)
   const why = whyNot(b, "me", moveId);
   if (why) { events.push({ kind: "refused", side: "me", move: moveId, why, x: f.x, y: f.y }); return false; }
   version = versionOf(b, moveId, version);
+  if (cost === "free") { // (no card: the move goes, after the aim moment where the player aims by hand)
+    if (b.aimMode && b.aimMoment) {
+      b.aiming = { move: moveId, power: 1, surged: false, timeLeft: b.aimS, total: b.aimS, version };
+      events.push({ kind: "aim", side: "me", move: moveId, x: f.x, y: f.y });
+      return true;
+    }
+    use(b, "me", moveId, 1, events, { version });
+    return false;
+  }
   if (b.cardMode) { // (Adventure's card fights: a real card opens, cardAnswer sets the move off; the world waits)
     b.quiz = { side: "me", move: moveId, card: true, timeLeft: Infinity, total: Infinity, version };
     events.push({ kind: "card-open", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });
@@ -759,7 +775,7 @@ function playerAim(b, f) {
 /** Where a move goes, aimed at the point o: along the line to it; a drop lands on it (as far as the move reaches). */
 function aimTo(b, f, o, lm) {
   const d = unit(o.x - f.x, o.y - f.y);
-  if (lm.form === "drop" || lm.form === "skydive" || lm.form === "leap" || lm.form === "burrow") { // lands on the point, as far as it reaches
+  if (lm.form === "drop" || lm.form === "skydive" || lm.form === "leap" || lm.form === "burrow" || PATH_AIR.includes(lm.form)) { // lands on the point, as far as it reaches
     const reach = Math.min(dist(f, o), lm.range);
     return { x: f.x + d.x * reach, y: f.y + d.y * reach, r: lm.r };
   }
@@ -871,7 +887,8 @@ function terrainTiles(b, f, o, lm) {
 function launch(b, f, lm, aim, shot, events, charged) {
   const id = b.nextId++;
   const base = { id, side: f.side, move: shot.move, form: lm.form, element: shot.element || "plain", shot };
-  if (lm.form === "shot" || lm.form === "homing" || lm.form === "orb") {
+  if (PATH_FORMS.has(lm.form)) launchPath(KIT, b, f, current(b, other(f.side)), lm, aim, shot, events); // (a path of its own: pathmoves.js)
+  else if (lm.form === "shot" || lm.form === "homing" || lm.form === "orb") {
     const p = { ...base, kind: "projectile", x: f.x + aim.dx * 8, y: f.y + aim.dy * 8, dx: aim.dx, dy: aim.dy, speed: lm.speed, r: lm.r, left: lm.range, turn: lm.turn || 0,
                 blast: lm.blast || 0 }; // (an orb bursts where it ends, hitting what is near)
     b.fx.push(p);
@@ -911,7 +928,7 @@ function launch(b, f, lm, aim, shot, events, charged) {
 function hit(b, shot, d, dir, events) {
   if (d.fainted || d.grace > 0 || away(d) || d.thrown) return false;
   const m = moveById(shot.move);
-  const mult = matchup(shot.element, d.type);
+  const mult = (b.matchup || matchup)(shot.element, d.type); // (a raid may have its own, gentler: raid_elements)
   const same = shot.element && shot.element === shot.atype ? 1.1 : 1;
   const g = groundAt(b, d);
   let dmg = shot.mpower * DAMAGE * (b.v2 ? V2_DAMAGE : 1) * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
@@ -969,7 +986,7 @@ function faint(b, d, events) {
  * Damage from outside this battle (a raid boss's move, crowdbattle.js) to `side`'s creature now out: `dmg` health, then
  * a stagger, and `then` ("slow" | "stun") if given; it faints at 0 as from any hit. Returns the events.
  */
-export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null } = {}) {
+export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null, mult = 1 } = {}) {
   const events = [];
   const d = current(b, side);
   if (b.over || !d || d.fainted) return events;
@@ -979,7 +996,7 @@ export function hurtFrom(b, side, dmg, { then = null, move = null, element = nul
   if (dir) { d.vx += dir.x * KNOCK; d.vy += dir.y * KNOCK; }
   if (then === "slow") d.slow = Math.max(d.slow, SLOW_S);
   if (then === "stun") d.stun = Math.max(d.stun, STUN_S);
-  events.push({ kind: "hit", side: other(side), target: side, move, element: element || "plain", mult: 1, dmg: amount, hp: d.hp, x: d.x, y: d.y, boss: true });
+  events.push({ kind: "hit", side: other(side), target: side, move, element: element || "plain", mult, dmg: amount, hp: d.hp, x: d.x, y: d.y, boss: true });
   if (d.hp <= 0) faint(b, d, events);
   return events;
 }
@@ -1171,6 +1188,7 @@ function run(b, f, h, events) {
 
 function dashOn(b, f, o, h, events) {
   const d = f.dash;
+  if (d.path) { pathOn(KIT, b, f, o, h, events); return; } // (a path of its own: pathmoves.js)
   const len = Math.min(d.left, d.speed * h);
   const x0 = f.x, y0 = f.y;
   const whole = slide(b, f, d.dx * len, d.dy * len);
@@ -1226,6 +1244,7 @@ function thrownOn(b, f, h, events) {
 function airOn(b, f, o, h, events) {
   const a = f.air;
   a.t += h;
+  if (a.blink) { airPath(KIT, b, f, o, h, events); return; } // (out of sight, then back in behind the rival: pathmoves.js)
   if (a.hop) { // a sky orb: straight up and down; at the top the orb goes, at the rival (or where the player aims)
     f.vx = 0; f.vy = 0;
     if (!a.thrown && a.t >= a.rise) {
@@ -1246,6 +1265,7 @@ function airOn(b, f, o, h, events) {
   f.y = a.from.y + (a.to.y - a.from.y) * k;
   f.vx = 0; f.vy = 0;
   if (a.t < a.total) return;
+  if (a.hops != null) { airPath(KIT, b, f, o, h, events); return; } // (one of three hops lands: pathmoves.js)
   f.air = null;
   comeDown(b, f, o, a, "crash", events);
 }
@@ -1277,7 +1297,7 @@ function comeDown(b, f, o, trip, kind, events) {
 function separate(b) {
   const a = current(b, "me"), c = current(b, "foe");
   if (a.fainted || c.fainted) return;
-  const passing = (f) => away(f) || f.thrown || (f.dash && f.dash.form === "slash");
+  const passing = (f) => away(f) || f.thrown || (f.dash && (f.dash.form === "slash" || f.dash.pass));
   if (passing(a) || passing(c)) return;
   const nx = (c.x - a.x) / (2 * BODY.rx), ny = (c.y - a.y) / (2 * BODY.ry);
   const d = Math.hypot(nx, ny);
@@ -1668,6 +1688,8 @@ function statusesOf(b, f) {
   return out;
 }
 
+/** A path rush as the screen needs it: which part it is on, and how far through (pathmoves.js). */
+const pathView = (p) => ({ phase: p.phase, ...(p.s != null ? { s: p.s, from: p.from } : {}), ...(p.c ? { c: p.c, r: p.rho, turn: p.turn, swept: p.swept } : {}), ...(p.t != null ? { t: Math.min(1, p.t / p.total) } : {}) });
 function fighterView(b, side) {
   const f = current(b, side);
   const g = groundAt(b, f);
@@ -1677,8 +1699,9 @@ function fighterView(b, side) {
     act: f.act ? { kind: f.act.kind, t: Math.min(1, f.act.t / f.act.dur) } : null,
     statuses: statusesOf(b, f), terrain: g.id, ground: g,
     charging: f.charging ? { move: f.charging.move, form: f.charging.lm.form, t: Math.min(1, f.charging.t / f.charging.total), area: f.charging.aim } : null,
-    dashing: !!f.dash, dash: f.dash ? { form: f.dash.form || "dash", dir: { x: f.dash.dx, y: f.dash.dy } } : null,
-    air: f.air ? { t: Math.min(1, f.air.t / f.air.total), rise: f.air.rise / f.air.total, to: f.air.to, r: f.air.r, from: f.air.from, hop: !!f.air.hop } : null,
+    dashing: !!f.dash, dash: f.dash ? { form: f.dash.form || "dash", dir: { x: f.dash.dx, y: f.dash.dy }, ...(f.dash.path ? { path: pathView(f.dash.path) } : f.dash.blink ? { blink: true } : {}) } : null,
+    air: f.air ? { t: Math.min(1, f.air.t / f.air.total), rise: f.air.rise / f.air.total, to: f.air.to, r: f.air.r, from: f.air.from, hop: !!f.air.hop,
+                   ...(f.air.blink ? { blink: true } : f.air.hops != null ? { h: f.air.h, hops: f.air.hops } : {}) } : null,
     under: f.under ? { to: f.under.to, r: f.under.r } : null, thrown: f.thrown ? { t: Math.min(1, f.thrown.t / f.thrown.total) } : null,
     fainted: f.fainted, grace: f.grace > 0, waiting: b.swap[side] != null,
     hold: f.hold ? { move: f.hold.move, t: Math.min(1, f.hold.t / HOLD_S) } : null,

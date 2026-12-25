@@ -1,0 +1,315 @@
+# Laurin idea 3, floating stones: material map (pass 1). s near stone, f far stone, c crystal, g light between pieces, e eye, r rose
+K c=#1ebc73 s=#625565 f=#3e3546 h=#239063 g=#91db69 e=#f9c22b r=#e83b3b O=#2e222f
+K 1=#165a4c 2=#239063 3=#1ebc73 4=#91db69 5=#cddf6c W=#ffffff k=#313638 d=#3e3546 m=#625565 n=#7f708a w=#9babb2 Y=#f9c22b y=#fbff86 q=#ae2334 R=#e83b3b p=#f68181 P=#fca790 z=#2e222f6e
+# thorn crown sweeping back
+2 25:c
+3 25:cc 33:c
+4 26:cc 33:cc 40:c
+5 26:ccc 33:ccc 39:cc
+6 27:ccc 33:ccc 38:ccc
+7 28:ccccccccccccc
+8 29:cccccccccccc
+# head stone: heavy brow, two eyes, jaw
+9 30:sssssssssss
+10 29:sssssssssssss
+11 29:ssssssssssssss
+12 30:sssssssssssss
+13 30:ssss 34:ee 36:sss 39:ee 41:ss
+14 30:sssssssssssss
+15 31:sssssssssss
+16 31:ssssssssss
+17 32:sssssssss
+18 33:ssssss
+# light between head and chest
+19 34:gg
+20 33:gggg
+# chest: two jagged halves split by the crystal heart with the rose
+21 25:ffff 31:g 34:sssssssss
+22 22:fffffff 30:ccc 34:sssssssssss
+23 21:ffffffff 29:ccccc 35:ssssssssss
+24 20:ffffffff 28:cccccccc 36:sssssssss
+25 20:ffffffff 28:ccrrrrcc 36:sssssssss
+26 20:ffffffff 28:crrrrrrc 36:ssssssss
+27 21:fffffff 28:crrrrrrc 36:ssssssss
+28 21:fffffff 28:ccrrrrcc 36:sssssss
+29 22:ffffff 28:cccrrccc 36:sssssss
+30 22:ffffff 29:cccccc 35:ssssssss
+31 23:fffff 30:cccc 34:sssssss
+32 24:ffff 31:cc 33:ssssss
+33 25:ffff 32:sssss
+34 27:ff 33:sss
+# light, then the pelvis stone
+35 31:g
+36 30:ggg
+37 26:ssssssssssss
+38 25:ssssssssssssss
+39 25:sssssssssssss
+40 26:sssssssssss
+41 28:ssssssss
+# light, then the long tapering crystal tail curving back and round
+42 31:gg
+43 29:cccccc
+44 28:cccccc
+45 27:cccccc
+46 26:ccccc
+47 25:ccccc
+48 24:ccccc
+49 24:cccc
+50 24:cccc
+51 25:cccc
+52 26:cccc
+53 28:cccc
+54 31:ccc
+# far shoulder, elbow light, forearm, hand
+19 15:fff
+20 13:ffffff
+21 12:fffffff
+22 12:fffffff
+23 13:ffffff 19:gg
+24 14:ffff
+25 15:ff
+26 14:g
+27 13:g
+28 11:fff
+29 10:fffff
+30 9:fffff
+31 9:ffffff
+32 8:ffffff
+33 8:ffffff
+34 7:ffffff
+35 7:fffff
+36 7:fffff
+37 7:ffff
+38 8:g
+39 5:fffffff
+40 4:ffffffff
+41 4:fffffff
+42 4:f.f.f.f
+43 4:h.h.h.h
+# near shoulder, elbow light, forearm, hand
+18 48:ssss
+19 47:ssssss
+20 46:ssssssss
+21 46:ssssssss
+22 45:gg 47:sssssss
+23 48:sssss
+24 49:sss
+25 50:g
+26 50:g
+27 48:sssss
+28 47:sssssss
+29 47:sssssss
+30 47:ssssssss
+31 48:sssssss
+32 48:sssssss
+33 49:ssssss
+34 49:ssssss
+35 50:sssss
+36 50:ssss
+37 51:g
+38 49:sssssss
+39 48:ssssssss
+40 48:ssssssss
+41 49:sssssss
+42 49:s.s.s.s
+43 49:c.c.c.c
+# small shards orbiting it
+13 19:c
+14 19:cc
+15 20:c
+10 47:c
+11 46:cc
+12 46:c
+46 17:c
+47 16:cc
+48 16:c
+48 42:c
+49 41:cc
+50 42:c
+# ---- pass 2, hand-typed shading ----
+2 25:4
+3 25:45 33:4
+4 26:45 33:45 40:4
+5 26:453 33:453 39:43
+6 27:453 33:452 38:432
+7 28:4532455332321
+8 29:322333332221
+9 30:wwwwnnnnmmd
+10 29:wnnnnnnnnmmmd
+11 29:nwwwwwnnwwwwnd
+12 30:mkkkkkmmkkkkd
+13 30:mmmk 34:yY 36:kmk 39:yY 41:kd
+14 30:nnmmmmnnmmmdd
+15 31:nmmmmmmmmdd
+16 31:mmk3kk3kdd
+17 32:mmmmmmddk
+18 33:dddddk
+19 34:55
+20 33:4W54
+21 25:mmdd 31:5 34:wwwnnnnmd
+22 22:mmmmddk 30:453 34:nnnnnmmmmmd 45:55
+23 21:mmmmddkk 19:55 29:45533 35:nnnmmmmmdd
+24 20:mmmddddk 28:45W55332 36:nnmmmmmdd
+25 20:mmdddddk 28:45 30:PppR 34:32 36:nmmmmmmdk
+26 20:mdddkddk 28:5 29:pPpRRq 35:2 36:nmmmmmdk
+27 21:mddddkk 28:4 29:pRRqRq 35:2 36:nmmmmddk
+28 21:mdddkkk 28:43 30:RqqR 34:21 36:nmmmmdk
+29 22:mdddkk 28:432 31:qR 33:221 36:mmmmddk
+30 22:ddddkk 29:332211 35:nmmmmddk
+31 23:dddkk 30:3221 34:nmmmddk
+32 24:ddkk 31:21 33:mmmddk
+33 25:dkkk 32:mmddk
+34 27:kk 33:ddk
+35 31:5
+36 30:4W4
+37 26:wwnnnnnnmmmd
+38 25:nnnmmmmmmmmddk
+39 25:mmmmmk3kmmddk
+40 26:dmmmmmmmddk
+41 28:kddddddk
+42 31:5W
+43 29:455332
+44 28:455332
+45 27:455321
+46 26:45532
+47 25:45532
+48 24:45321
+49 24:4532
+50 24:4321
+51 25:4321
+52 26:3321
+53 28:3321
+54 31:325
+19 15:mmd
+20 13:mmmddk
+21 12:nmmmddk
+22 12:mmmdddk
+23 13:mddddk
+24 14:ddkk
+25 15:kk
+26 14:5
+27 13:4
+28 11:mmd
+29 10:mmmdk
+30 9:nmmdk
+31 9:mmmddk
+32 8:mmmddk
+33 8:mmdddk
+34 7:mmmddk
+35 7:mmddk
+36 7:mdddk
+37 7:dddk
+38 8:5
+39 5:mmmmddk
+40 4:mmmmdddk
+41 4:mdddddk
+42 4:d.d.d.d
+43 4:3.3.3.3
+18 48:wwnn
+19 47:wnnnmd
+20 46:nnnmmmdd
+21 46:nmmmmmdk
+22 47:mmmmddk
+23 48:mmddk
+24 49:ddk
+25 50:5
+26 50:4
+27 48:nnmmd
+28 47:nnmmmdk
+29 47:nmmmmdk
+30 47:nmmmmddk
+31 48:nmmmddk
+32 48:mmmmddk
+33 49:nmmddk
+34 49:mmmddk
+35 50:mmddk
+36 50:mddk
+37 51:5
+38 49:wnnnmmd
+39 48:nnmmmmdk
+40 48:nmmmmddk
+41 49:mmmdddk
+42 49:m.m.m.d
+43 49:4.4.4.3
+13 19:4
+14 19:53
+15 20:2
+10 47:4
+11 46:53
+12 46:2
+46 17:4
+47 16:53
+48 16:2
+48 42:4
+49 41:53
+50 42:2
+# green light spilling onto the stone edges beside each link
+18 35:3 36:3
+21 34:4
+22 44:3 47:3
+23 18:3 21:3
+25 15:3
+28 12:3
+24 50:3
+27 50:3
+36 51:3
+38 51:3
+37 8:3
+39 8:3
+37 30:3 31:4 32:3
+41 31:3 32:3
+# jagged chips in the stones
+21 42:_
+24 44:_
+30 42:_
+24 20:_
+9 40:_
+16 40:_
+38 38:_
+37 26:_
+40 55:_
+40 4:_
+# flecks of texture
+14 33:n
+14 38:d
+22 38:n
+23 41:d
+26 39:n
+27 41:d
+29 38:n
+31 36:n
+38 30:n
+39 34:d
+29 49:n
+32 51:d
+39 51:n
+22 15:n
+31 11:k
+33 10:m
+# gaps of three rows so no outline doubles, and more chips
+18 37:__
+34 27:__ 33:___
+20 53:_
+30 54:_
+31 14:_
+21 12:_
+22 22:_
+23 44:_
+39 37:_
+# more crystal: shards on the shoulders, forearms and hips
+15 50:4
+16 49:45 52:4
+17 49:453 52:43
+16 15:4
+17 14:45 17:3
+18 14:453 17:32
+31 7:4
+32 6:45
+33 6:43
+29 54:4
+30 55:43
+38 22:453
+39 23:32
+OUTLINE
+56 26:zzzzzzzzzzzzz
+55 27:zzzz 34:zzzz

@@ -1979,6 +1979,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-cd:empty { display: none; }
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
+/* (raid_elements: this move against this boss, an arrow after its power) */
+.lb-move.vs-strong .lb-cd::after { content: "\25B2"; color: var(--game-heal); font-size: var(--fs-12); }
+.lb-move.vs-weak .lb-cd::after { content: "\25BC"; color: var(--game-hurt-soft); font-size: var(--fs-12); }
 .lb-move.far .lb-pill { display: none; } /* (out of range: the words get the line, nothing cut) */
 .lb-key { flex: none; display: inline-flex; }
 .lb-key:empty { display: none; }
@@ -4012,6 +4015,10 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vsb-count { flex: 1; min-width: 0; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsb-all { flex: none; min-height: 42px; padding: 0 var(--s-12); color: var(--teal); font-weight: 600; }
 .vsb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* "Fill in what's missing" (prototype vocab_fill_missing): its own line under the tiles, in their look: a sixth tile leaves them too narrow for their names on a phone */
+.vsb-fill { display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s);
+  background: var(--surface-2); color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.vsb-fill:hover:not(:disabled) { background: var(--surface-2); filter: brightness(1.04); }
 .vocab-page .vocab-item .pick { display: none; }
 .vocab-page.selecting .vocab-item .pick { display: block; flex: none; width: 20px; height: 20px; margin: var(--s-8) 0 0; accent-color: var(--teal); pointer-events: none; }
 .vocab-page.selecting .vocab-item .vi-chev, .vocab-page.selecting .vocab-item .vi-quick { display: none; }
@@ -4147,6 +4154,42 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .vs-dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
 .vs-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
 .vs-foot button { min-height: 44px; border-radius: var(--r-s); }
+
+/* "Fill in what's missing" for the ticked cards (review/fillmissingview.js, prototype vocab_fill_missing): one sheet,
+   its parts as rows divided by lines (no box in the box), one main button; while it runs, the count is the main thing */
+.fm { display: flex; flex-direction: column; gap: var(--s-16); }
+.fm-lead { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows { display: flex; flex-direction: column; }
+.fm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-12); row-gap: var(--s-4); align-items: center; min-height: 44px; padding: var(--s-12) 0; border-top: 1px solid var(--line); cursor: pointer; }
+.fm-row:first-child { border-top: 0; }
+.fm-tick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--teal); }
+.fm-name { font-weight: 600; }
+.fm-count { color: var(--ink-2); font-size: var(--fs-14); }
+.fm-how { grid-column: 2 / -1; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-how:empty { display: none; }
+.fm-off { cursor: default; }
+.fm-off .fm-name { color: var(--ink-2); }
+.fm-go { color: var(--teal); font-weight: 600; white-space: nowrap; }
+.fm-use { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows + .fm-use { min-height: calc(2 * var(--fs-14) * var(--lh-text)); }  /* (two lines kept: a tick changes its words, and the rows above shouldn't move under the thumb) */
+.fm-foot { display: flex; }
+.fm-foot button { flex: 1; min-height: 44px; border-radius: var(--r-s); font-size: var(--fs-16); font-weight: 600; }
+.fm-run, .fm-done { display: flex; flex-direction: column; gap: var(--s-12); }
+.fm-run { text-align: center; }
+.fm-big { margin: 0; font-size: var(--fs-34); font-weight: 700; line-height: var(--lh-head); font-variation-settings: "FLAR" var(--flair-num); }
+.fm-bar { display: block; width: 100%; }  /* (the app's own thin bar: .progress) */
+.fm-note { margin: 0; min-height: calc(2 * var(--fs-14) * var(--lh-text)); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-head { margin: 0; font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); }
+.fm-got, .fm-failed { list-style: none; margin: 0; padding: 0; }
+.fm-got li { display: flex; justify-content: space-between; gap: var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-got li:first-child { border-top: 0; }
+.fm-got b { font-weight: 600; }
+.fm-h { margin: var(--s-8) 0 0; font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-head); }
+.fm-failed li { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-failed li:first-child { border-top: 0; }
+.fm-why, .fm-words { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); overflow-wrap: anywhere; }
+.fm-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: inherit; font-weight: 600; }
+.fm-link:hover:not(:disabled) { background: none; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .vocab-page .vi-chev { transition: none; } }
 
 /* ---------- creature game: the Creatures page, its moves, and the badge case (creatures.js, movesui.js; 2026-11-06) ---------- */
@@ -4166,6 +4209,44 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-tile-pic .cr-egg { align-self: center; }
 .cr-tile strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
 .cr-here { position: absolute; top: 6px; inset-inline-end: 6px; color: var(--coin); line-height: 0; }
+/* The list alive (prototype "creatures_lively", creatures-lively.js): each creature's card is a window onto its
+   element's land with its name under it; the one in the habitat spans the page and is taller. The window's canvas is
+   half as many art dots as screen dots each way, so the pixels stay square. */
+.cl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
+.cl-card { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-s);
+  background: var(--surface); overflow: hidden; white-space: normal; text-align: center; font-weight: 400; }
+.cl-card:hover:not(:disabled) { background: var(--surface); filter: brightness(1.04); }
+.cl-home { grid-column: 1 / -1; }
+.cl-win { position: relative; display: block; flex: 1 0 160px; background: color-mix(in srgb, var(--el) 34%, var(--game-night-2)); }
+.cl-home .cl-win { flex-basis: 200px; }
+.cl-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* what it wants to eat: a thought of it, by its head (the hunger prototype's mark, made round with two small dots) */
+.cl-win .hungry-sign { top: var(--s-8); inset-inline-start: var(--s-8); width: 28px; height: 28px; border-radius: var(--r-pill); corner-shape: round; }
+.cl-win .hungry-sign::before, .cl-win .hungry-sign::after { content: ""; position: absolute; border-radius: var(--r-pill); corner-shape: round; background: var(--game-on); }
+.cl-win .hungry-sign::before { width: 8px; height: 8px; top: 100%; inset-inline-start: 100%; margin: calc(var(--s-4) * -1); }
+.cl-win .hungry-sign::after { width: 4px; height: 4px; top: 100%; inset-inline-start: 100%; margin: var(--s-4); }
+.cl-text { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding: var(--s-8) var(--s-8) var(--s-12); min-width: 0; }
+.cl-text strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
+.cl-home .cl-text { padding: var(--s-12) var(--s-16) var(--s-16); }
+.cl-home .cl-text strong { font-size: var(--fs-20); }
+.cl-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
+.cl-where { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--ink-2); font-size: var(--fs-14); }
+.cl-where svg { color: var(--coin); }
+.cl-grow { font-weight: 400; }
+/* The Badges tab beside it: each badge on its round patch alone, without a box round it (its name under it) */
+.cl-badges .badge-slot, .cl-badges .badge-slot:hover:not(:disabled) { background: transparent; }
+.cl-badges .badge-pic { width: 64px; height: 64px; background: var(--surface); }
+.cl-badges .badge-slot.got .badge-pic { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
+/* Where a creature kind's name comes from (prototype "creature_names_new"): small and quiet, under the creature's own
+   block on its page. Plain text, no surface of its own. */
+.cr-origin { gap: var(--s-8); }
+.cr-origin p { margin: 0; }
+.cr-origin-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-12); font-size: var(--fs-16); }
+.cr-origin-own { color: var(--ink-2); }
+.cr-origin-say { color: var(--ink); }
+.cr-origin-story { line-height: var(--lh-text); }
+.cl-card:not(.cl-home) .cl-grow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8); }
+.cl-card:not(.cl-home) .cl-grow > .muted { display: none; }
 .cr-egg { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* One creature's entry. */
 .cr-back { align-self: flex-start; gap: var(--s-4); margin: calc(-1 * var(--s-4)) 0 var(--s-8); padding: var(--s-8) var(--s-12) var(--s-8) var(--s-4); font-weight: 600; }
@@ -4470,6 +4551,21 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-gym-mark { position: absolute; top: 4px; inset-inline-end: 3px; line-height: 0; }
 .bt-gym.beaten .bt-gym-mark { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; corner-shape: round; background: var(--teal); color: var(--teal-ink); }
 .bt-fight { gap: var(--s-8); }
+/* The free attack for a first win against a champion (prototype "move_meet", movegift-ui.js): the row on the champions'
+   page, and the sheet: each attack plays in a small picture; a tap chooses one (a quiet fill, no box in the box). */
+.mg-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-12); background: var(--teal-tint); border-color: transparent; }
+.mg-row span { font-weight: 400; font-size: var(--fs-14); }
+.mg-got { margin: var(--s-16) 0 var(--s-4); }
+.mg-lead { margin: 0 0 var(--s-12); text-align: center; }
+.mg-list { display: flex; flex-direction: column; gap: var(--s-8); }
+.mg-choice { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); width: 100%; min-height: 0; padding: var(--s-8); font-weight: 400; background: none; border: 0; border-radius: var(--r-s); }
+.mg-choice.on, .mg-choice.on:hover:not(:disabled) { background: var(--teal-tint); }
+@media (hover: none) { .mg-choice:hover:not(:disabled):not(.on) { background: none; } } /* (a finger leaves no hover behind on the row under it) */
+.mg-play { width: 240px; max-width: 100%; aspect-ratio: 15 / 7; margin-bottom: var(--s-4); border-radius: var(--r-s); image-rendering: pixelated; }
+.mg-name { font-size: var(--fs-16); }
+.mg-what { font-size: var(--fs-14); color: var(--ink-2); }
+.mg-back .modal-body { flex: 1 1 auto; min-height: 0; padding-bottom: var(--s-8); }
+.mg-foot { flex: none; padding: var(--s-12) var(--s-24) var(--s-16); }
 /* A leader's entry: its team on its element's colour, its title on a plate. */
 .bt-stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--s-12) var(--s-8) var(--s-4);
   border-radius: inherit; background: color-mix(in srgb, var(--el) 22%, var(--surface-2)); }
@@ -4491,6 +4587,8 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .fr-boss { display: flex; align-items: center; gap: var(--s-12); }
 .fr-boss-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .fr-boss-text strong { font-size: var(--fs-16); }
+.rd-element { display: flex; flex-direction: column; gap: var(--s-4); }
+.rd-el { display: inline-flex; align-items: center; gap: var(--s-4); }
 .fr-hp .cr-bar i { background: var(--alert); }
 .fr-parts { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-8) var(--s-12); font-size: var(--fs-14); }
 .fr-part-place { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; display: inline-flex; justify-content: center; }
