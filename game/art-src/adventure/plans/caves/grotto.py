@@ -3,15 +3,15 @@
 # for the blue crystals of the geodes.
 import paint as P
 
-# ---- a stalactite broken off the roof and stuck point-down in the floor: its broken top shows the rings it grew by
-FALLEN = ["....GGFGGHH...", "..GGFQNNQGHHI.", ".GFQNuQQuNQHHI", ".GGQQNuuNQNHIJ", ".HGHQNNNQHHIIJ", ".GHHGHHHHHIIJJ", ".GHHHGHHHIHIJJ", ".GGHHHHIHIIIJ.", ".HGHHHHHHIIJJ.", "..GHIHHHIHIJJ.", "..GHHHHHHIIJ..", "..IIHHIIIIJJ..",
-          "..GGHHHHIIJ...", "...GHHHIHIJ...", "...GHHHHIJJ...", "...HGHIHIJ....", "...IIHHIJJ....", "....GHHIIJ....", "....GHHIJ.....", "....HHIIJ.....", ".....GHIJ.....", ".....HHJ......", ".....HIJ......"]
-STUCK = ["..............", ".HI.......HHI.", "HHIJ.KKK.GHIIJ", "IIJJIKKJIHIIJJ", ".JJGHIIGHIJJJ.", "...JJJJJJJJ..."]
-DUST = [(25, 0, ["K...", ".KK."]), (28, 13, ["KK."])]
+# ---- a stalactite snapped in two: the lower half stuck point-down in the floor, the thick end lying beside it, the
+# rings it grew by showing at its broken end
+SPIKE = ["..F.......", ".GFH...G..", ".GHHG.GHI.", "GGHHHGHHIJ", "GHGHHHHIIJ", ".GHHHIHIJJ", ".IIHHHIIJ.", ".GGHHHIIJ.", ".GHHHHIJJ.", "..GHIHIJ..", "..IIHIJJ..", "..GHHIIJ..", "..GHHIJ...", "...GHIJ...", "...HHIJ...", "...GHI....", "....HJ....", "....HJ...."]
+STUCK = ["..............", ".........KKHI.", "....KKK.KKGHIJ", "...KKKKKKHIIJJ", "....JHIIGHIJJ.", ".....JJJJJJJ.."]
+CHUNK = ["..GGFGG...", ".GHHHHHNN.", "GHHIHHNQuN", "HHHIHHNuQN", "HIHHIINQNh", ".IIIIJJNh.", "..JJJJJJ.."]
 def stalactite():
-    sh, d, c = {}, {}, {}
+    sh, d = {}, {}
     P.spans(sh, [(27, 1, 15, '~'), (28, 1, 15, '~'), (29, 3, 14, '~')])
-    P.patch(d, FALLEN, 1, 2); P.patch(d, STUCK, 1, 23); P.patch(d, ["..e", ".de", "ddc", "dcb", "ccb"], 11, 21); P.patch(d, ["yzn.", "yyyx", ".x.x"], 1, 9)
+    P.patch(d, SPIKE, 5, 4); P.patch(d, STUCK, 1, 21); P.patch(d, CHUNK, 1, 20); P.patch(d, ["..e", ".de", "ddc", "dcb"], 12, 21); P.patch(d, ["yn.", "yyx"], 7, 11)
     return [('shadow', sh), ('stone', d)]
 
 # ---- glow-worm threads: a crooked old root out of the floor, threads of lit beads hanging from it
