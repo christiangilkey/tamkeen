@@ -51,10 +51,10 @@ HEAP = ["....LLL...",
         "..dddddddd"]
 # fill tiles: (stone, x, y) inside each 16x16 tile, never across its sides, so any tile joins any other
 FILLS = [
-    [(HEAP, 1, 2), (CHIP, 12, 2), (BIT, 12, 8), (BIT, 3, 13), (BIT, 10, 13)],      # a small heap
-    [(CHIP2, 10, 4), (BIT, 3, 3), (BIT, 5, 11)],                                   # mostly bare dust
-    [(SLAB, 5, 6), (BIT, 2, 3), (CHIP, 2, 12), (BIT, 13, 13)],                     # a flat slab
-    [(BRICK, 3, 8), (BIT, 11, 3), (BIT, 12, 12)],                                  # half a brick
+    [(HEAP, 3, 3), (BIT, 12, 13), (BIT, 1, 13)],               # the only tile with big stones: a small heap
+    [(BIT, 11, 4)],                                            # nearly plain
+    [(CHIP, 2, 3), (CHIP2, 11, 9), (BIT, 6, 12), (BIT, 9, 2)], # a few chips
+    [(BIT, 4, 10), (BIT, 13, 14)],                             # nearly plain
 ]
 # corner tiles: stones on the patch and crumbling over its edge (tile = mask), again never across a side that goes on
 EDGES = {
