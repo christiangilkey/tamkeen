@@ -1,5 +1,7 @@
 # Expands a typed plan into a picture, one letter one pixel, frames side by side. It checks the rows; it adds nothing.
-# '== n' starts a frame; '@ x y' starts a small typed patch laid over that frame ('.' leaves what is under it).
+# '== n' starts a frame ('== n 48x112' gives its size); '@ x y' starts a small typed patch laid over that frame ('.' leaves
+# what is under it). A row may be written start|letters|end: the empty columns before and after are left out, and the end
+# column is checked.
 #   python expand.py plan.txt OUT.png        (keys.txt holds the letters)
 import os, sys
 from PIL import Image
@@ -10,13 +12,21 @@ for l in open(os.path.join(D, 'keys.txt')):
         for w in l.split(): KEY[w[0]] = tuple(int(w[3 + i:5 + i], 16) for i in (0, 2, 4)) + (255,)
 KEY['.'] = (0, 0, 0, 0); KEY[','] = (0x2e, 0x22, 0x2f, 110)
 def frames(path):
-    out = []
+    out = []; bad = []; w = None
     for l in open(path):
         l = l.rstrip()
         if l.startswith('#') or not l: continue
-        if l.startswith('=='): out.append([[0, 0, []]])
+        if l.startswith('=='):
+            size = l.split()[2:]; w = int(size[0].split('x')[0]) if size else None
+            out.append([[0, 0, []]])
         elif l.startswith('@'): out[-1].append([int(l.split()[1]), int(l.split()[2]), []])
-        else: out[-1][-1][2].append(l)
+        else:
+            if '|' in l:
+                a, body, b = l.split('|')
+                if b and int(a) + len(body) - 1 != int(b): bad.append('row %d of frame %d ends at %d, not %s: %s' % (len(out[-1][-1][2]), len(out), int(a) + len(body) - 1, b, l))
+                l = ('.' * int(a) + body).ljust(w, '.')
+            out[-1][-1][2].append(l)
+    if bad: sys.exit(path + '\n  ' + '\n  '.join(bad[:40]))
     return out
 def expand(path):
     fr = frames(path); w, h = len(fr[0][0][2][0]), len(fr[0][0][2]); bad = []
