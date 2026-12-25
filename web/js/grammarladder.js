@@ -344,8 +344,9 @@ export function nextPoint(lang, variety, level = "2", done = {}) {
 /** How many a learner may tick to focus on in one conversation. */
 export const MAX_FOCUS = 3;
 
-/** The lines that turn a conversation prompt into a 5-10 minute drill of one point (convprompt.js, mode "grammar"). */
-export function drillLines(point, L, explain = "English") {
+/** The lines that turn a conversation prompt into a 5-10 minute drill of one point (convprompt.js, mode "grammar").
+ *  `quiet`: a call whose screen marks the mistakes, so the AI never speaks of them (prototype call_script). */
+export function drillLines(point, L, explain = "English", { quiet = false } = {}) {
   if (!point) return [];
   const skill = point.level === "skills";
   return [
@@ -356,17 +357,19 @@ export function drillLines(point, L, explain = "English") {
       : `- First, step out for a moment and explain the point in ${explain}, in two or three spoken sentences at most, with one short example in ${L}. No grammar terms I wouldn't know.`,
     `- Then ask me short questions about my own life whose natural answer needs this ${skill ? "skill" : "point"}, one at a time, from easy to harder, at least eight of them. Make me do the work: never give me the answer to copy.`,
     "- Then, for the last two or three minutes, a short role-play or story where I need it again and again without being told.",
-    `- In this drill, correct every mistake in this ${skill ? "skill" : "point"} straight away (this comes before the rule about letting small slips go): say the right sentence in ${L}, ask me to say it again, then go on. Correct other mistakes only when they get in the way.`,
-    `- After about eight minutes, or when I say "finish", give me the summary, and tell me plainly whether I'm ready to tick this ${skill ? "skill" : "point"} off (I got it right almost every time without help) or should practise it again.`,
+    quiet ? `- When I get this ${skill ? "skill" : "point"} wrong or avoid it, don't say so: just go on, with a question that needs it again.`
+      : `- In this drill, correct every mistake in this ${skill ? "skill" : "point"} straight away (this comes before the rule about letting small slips go): say the right sentence in ${L}, ask me to say it again, then go on. Correct other mistakes only when they get in the way.`,
+    quiet ? `- After about eight minutes, or when I say "finish", give me the summary.`
+      : `- After about eight minutes, or when I say "finish", give me the summary, and tell me plainly whether I'm ready to tick this ${skill ? "skill" : "point"} off (I got it right almost every time without help) or should practise it again.`,
   ];
 }
 
 /** The lines that make any conversation lean on up to three points the learner ticked (free, OPI tasks, the interview). */
-export function focusLines(points, { interview = false } = {}) {
+export function focusLines(points, { interview = false, quiet = false } = {}) {
   const list = (points || []).filter(Boolean).slice(0, MAX_FOCUS);
   if (!list.length) return [];
   const names = list.map((p) => `${p.title} (${p.drill.replace(/\.$/, "")})`).join("; ");
   return interview
     ? [`MY FOCUS THIS TIME, quietly: ${names}. Where the interview leaves you a choice of question, choose ones whose natural answer needs these; keep every test condition. In my result, add one sentence on how I did with each.`]
-    : [`MY FOCUS THIS TIME: ${names}. Steer the conversation so that I need these naturally: ask questions and create moments whose natural answer uses them, without naming them or turning the talk into a lesson. Correct my mistakes in them first. In the summary at the end, say in one sentence each how I did with them.`];
+    : [`MY FOCUS THIS TIME: ${names}. Steer the conversation so that I need these naturally: ask questions and create moments whose natural answer uses them, without naming them or turning the talk into a lesson.${quiet ? "" : " Correct my mistakes in them first. In the summary at the end, say in one sentence each how I did with them."}`];
 }

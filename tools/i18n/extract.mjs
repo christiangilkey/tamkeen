@@ -30,6 +30,8 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   /web\/js\/rails\.js$/, /web\/js\/rails\//, /web\/js\/understand\.js$/,
   // (voice calls: what the AI is told when a call starts or picks up again; the screen is components/voicecall.js)
   /web\/js\/voicecall\.js$/,
+  // (what the AI is asked when it marks the learner's mistakes in a call; the screen is components/callscript.js)
+  /web\/js\/callscript\.js$/,
   // (what the AI is asked when it translates the lines for "Translation under each line": dual subtitles)
   /web\/js\/dualsubs\.js$/,
   // (lesson bundles: what the AI is told when it finds a lesson's questions, and the words the question finder looks for)

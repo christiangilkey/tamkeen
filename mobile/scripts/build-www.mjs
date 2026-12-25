@@ -255,6 +255,7 @@ const SHARED = [
   "js/grammarladder.js",             // (speaking and grammar points per language: prototype grammar_ladder)
   "js/hearcheck.js",                 // (does the transcription key work? asked before the live helper listens)
   "js/callage.js",                   // (voice calls: only for learners who answered 18 or older)
+  "js/callscript.js",                // (what both sides of a call say, and the learner's mistakes: prototype call_script)
   "js/voicecall.js",                 // (a voice call with an AI: prototype voice_call; its sound and its microphone)
   "js/callaudio.js",
   "js/callworklet.js",
@@ -283,6 +284,7 @@ const SHARED = [
   "js/components/conversepanel.js",
   "js/components/conversepanel2.js",
   "js/components/convpromptpanel.js",
+  "js/components/callscript.js",     // (that script on the call's screen: prototype call_script)
   "js/components/voicecall.js",      // (the call's screen and its key field)
   "js/components/livehelper.js",     // (the live conversation helper's screen: prototype live_helper)
   "js/components/selectsheet.js",

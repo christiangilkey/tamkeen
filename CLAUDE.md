@@ -123,6 +123,7 @@ raise `WORDING` in `dliclass.js` if what is shared changes). Applied to the live
 | The calls key box in Settings, and checking a key with Google | yes | no: the same reason and change link | no: a button that asks | yes | as not asked | no |
 | The date of birth itself | never kept: only the month they turn 16 (`online_from`, synced, as before) and, on this device, "ok" or the month calls open (localStorage `tamkeenCallAge`, per account) | the same | none kept | the same | a signed-out answer goes when somebody signs in | cannot see it |
 | Changing the date | in Settings, or by the change link; updates both answers (a date under 16 also closes the online features) | the same | answering is the change | the same | for themselves | no |
+| My own words written down during a call, and the mistakes marked in them (prototype `call_script`) | on my screen only, until it closes: never saved, synced or logged (a word I save as a card keeps its sentence); each turn goes once more to Google with the same key while Corrections is on | no calls | no calls | as 18 or over | no | cannot see them |
 | "Use my own AI app" and the Live helper | yes | yes | yes | yes | yes | no |
 
 Enforced in the app's code at the start of a call, at every connection and before the key is sent; not by a server, as
