@@ -544,7 +544,7 @@ function makeHud(a, pictures = () => null) {
   // (prototype cancel_card: with Cancel beside it, it says what the difference is: this one still attacks)
   const CANCEL = feature("cancel_card");
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
-  leave.textContent = CANCEL ? t("Attack without the card") : t("Skip the card");
+  leave.textContent = CANCEL ? t("Attack anyway") : t("Skip the card");
   if (CANCEL) leave.classList.add("still");
   leave.onclick = () => { const d = dock; leave.hidden = true; a.cancelCards = false; if (d) d.close(); a.cancelCards = CANCEL; };
   if (a.chosen) arena.append(leave);

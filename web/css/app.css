@@ -2196,7 +2196,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 @media (orientation: landscape) and (max-height: 560px) {
   .lb-quiz:not(.dock):has(.lbq-cancel) { justify-items: start; }
   .lbq:has(> .lbq-cancel) { width: min(640px, 100% - 128px); }
-  .lbq-cancel { inset-inline-start: calc(100% + var(--s-8)); bottom: 0; max-width: 120px; }
+  .lbq-cancel { inset-inline-start: calc(100% + var(--s-8)); top: 50%; bottom: auto; max-width: 120px; } /* (halfway down: the box can reach past the foot of a low screen) */
 }
 
 /* ---------- creature game: slimmer move buttons (prototype slim_moves) ---------- */
