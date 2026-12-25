@@ -54,7 +54,7 @@ def lay(c, m, P, ox, oy):
             if p: c.alpha_composite(P[p[0]].crop(p[1]), ((ox + x) * 16, (oy + y) * 16))
 
 # ---- tall hills: T the top, F the face (two or three cells down), S the stairs through it, . lower ground
-def tall_piece(m, x, y):
+def tall_piece(m, x, y, n_face=4):
     """[(name, crop box), ...] for the cell at x, y, bottom to top."""
     H, W = len(m), len(m[0]); full = (0, 0, 16, 16)
     k = lambda a, b: m[b][a] if 0 <= a < W and 0 <= b < H else '.'
@@ -70,7 +70,7 @@ def tall_piece(m, x, y):
         free = lambda a: k(a, y) == '.' or (wall(a, y) and start(a, y) < start(x, y))
         if free(x - 1): return [(f'face_{row}_end_w', full)]
         if free(x + 1): return [(f'face_{row}_end_e', full)]
-        v = x % 4; return [('face_' + row, (v * 16, 0, v * 16 + 16, 16))]
+        v = x % n_face; return [('face_' + row, (v * 16, 0, v * 16 + 16, 16))]
     n, w, e = k(x, y - 1) == '.', k(x - 1, y) != 'T', k(x + 1, y) != 'T'
     lip = lambda a: wall(a, y) and start(a, y) == y      # the neighbour is a face's top row: its lip turns the corner here
     if n and w: return [('corner_nw', full)]
@@ -82,7 +82,7 @@ def tall_piece(m, x, y):
     if e: v = y % 2; return [('rim_e', (0, v * 16, 16, v * 16 + 16))]
     if k(x - 1, y - 1) == '.': return [('inner_nw', full)]
     if k(x + 1, y - 1) == '.': return [('inner_ne', full)]
-    return [('top_tint', full)]
+    v = int('0130213102310120'[(x * 5 + y * 7) % 16]); return [('top', (v * 16, 0, v * 16 + 16, 16))]
 
 def lay_tall(c, m, P, ox, oy):
     H, W = len(m), len(m[0])
@@ -95,7 +95,7 @@ def lay_tall(c, m, P, ox, oy):
     for y in range(H):
         for x in range(W):
             if m[y][x] == '.': continue
-            for n, box in tall_piece(m, x, y): c.alpha_composite(P[n].crop(box), ((ox + x) * 16, (oy + y) * 16))
+            for n, box in tall_piece(m, x, y, P['face_top'].width // 16): c.alpha_composite(P[n].crop(box), ((ox + x) * 16, (oy + y) * 16))
 
 def ground(name, W, H):
     f = Image.open(TERR + name + '_fill.png').convert('RGBA'); n = f.width // 16; c = Image.new('RGBA', (W * 16, H * 16))

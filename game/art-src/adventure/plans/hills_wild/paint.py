@@ -14,8 +14,11 @@ SIZES = dict(face_end_w=(16, 16), face_end_e=(16, 16), corner_sw=(16, 16), corne
              ramp_e=(16, 32), top_tint=(16, 16))
 def hx(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 
-def picture(P, name, text, size):
+def picture(P, name, text, size, variant=0):
+    """The typed text as a picture. A set whose top is solid (WASH is None) has it showing wherever a piece says ~."""
+    top = P.TOP.strip('\n').split('\n') if P.WASH is None else None
     w, h = size; rows = text.strip('\n').split('\n')
+    if name == 'top': rows = [r.rstrip('~').ljust(w, '~') for r in rows]     # (only the marks are typed exactly)
     if name == 'rim_w': rows = [r.ljust(w, '~') for r in rows]
     if name == 'rim_e': rows = [r.rjust(w, '~') for r in rows]
     assert len(rows) == h, f'{name}: {len(rows)} rows, wants {h}'
@@ -24,18 +27,20 @@ def picture(P, name, text, size):
         assert len(r) == w, f'{name} row {y}: {len(r)} wide, wants {w}: {r}'
         for x, c in enumerate(r):
             if c == '.': continue
+            if c == '~' and top: c = top[y % 16][(x + 16 * variant) % 64]
             im.putpixel((x, y), hx(*P.WASH) if c == '~' else hx(P.KEY[c]))
     return im
 
 def build(name):
     P = importlib.import_module(name)
-    for c in list(P.KEY.values()) + [P.SHADOW, P.WASH[0]]: assert c[1:] in PAL, c
+    for c in list(P.KEY.values()) + [P.SHADOW] + ([P.WASH[0]] if P.WASH else []): assert c[1:] in PAL, c
     out = {}
-    face = Image.new('RGBA', (64, 16))
+    face = Image.new('RGBA', (16 * len(P.FACE), 16))
     for i, t in enumerate(P.FACE): face.paste(picture(P, f'face {i}', t, (16, 16)), (16 * i, 0))
     out['face'] = face
-    for n, size in SIZES.items(): out[n] = picture(P, n, getattr(P, n.upper()), size)
-    for n, w, names in (('FACE_TALL', 64, 'face_%s'), ('END_W_TALL', 16, 'face_%s_end_w'),
+    for i, (n, size) in enumerate(SIZES.items()): out[n] = picture(P, n, getattr(P, n.upper()), size, 0 if n == 'top_tint' else i % 4)
+    out['top'] = picture(P, 'top', P.TOP, (64, 16))
+    for n, w, names in (('FACE_TALL', 16 * len(P.FACE), 'face_%s'), ('END_W_TALL', 16, 'face_%s_end_w'),
                               ('END_E_TALL', 16, 'face_%s_end_e'), ('RAMP_S_TALL', 32, 'ramp_s_%s')):
         if not hasattr(P, n): continue
         im = picture(P, n, getattr(P, n).replace('|', ''), (w, 48))
