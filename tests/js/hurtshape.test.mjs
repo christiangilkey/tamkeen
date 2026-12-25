@@ -48,6 +48,28 @@ test("a boss's and a foe's attack: drawn where it strikes", () => {
   assert.ok(new Set([...seen].map((s) => JSON.parse(s).kind)).size >= 5);
 });
 
+test("a raid boss's attacks, patterns and all: drawn where they strike, both parts of each", async () => {
+  const CB = await import("../../web/js/game/crowdbattle.js"), LB = await import("../../web/js/game/livebattle.js");
+  const { fighters, wildTeam } = await import("../../web/js/game/battle.js"), { rng } = await import("../../web/js/game/genome.js");
+  const kinds = new Set();
+  for (const fair of [false, true]) for (const m of BOSS_MOVES) {
+    const rand = rng(9), b = CB.newCrowdBattle({ players: ["me", "pal"].map((id) => ({ id, username: id, team: fighters(null, wildTeam(rand, 3)), cards: 100 })), seed: 5, me: "me", ask: () => null, rand, fair });
+    b.boss.x = 300; b.boss.y = 300; for (const [i, p] of b.players.entries()) Object.assign(LB.current(p.inst, "me"), { x: 340 + i * 30, y: 330 });
+    CB.openZones(b, m.id);
+    for (const z0 of b.zones) {
+      if (z0.kind === "chain") continue; // (a ring round every creature: drawChain)
+      const z = { ...z0, warn: 1 }, view = { x0: z.x - 180, y0: z.y - 180, x1: z.x + 180, y1: z.y + 180 }; kinds.add(z.kind);
+      const c = paper(); c.beginPath(); assert.ok(attackPath(c, z, view), `${m.id}: ${z.kind}`);
+      const times = z.kind === "ring" ? Array.from({ length: 41 }, (_, i) => 1 + (WAVE_S * i) / 40) : [1.01];
+      const rule = (x, y) => times.some((t) => inside({ ...z, t }, { x, y: y + HIT_UP }, b));
+      let wrong = 0, n = 0;
+      for (let x = view.x0 + 1.5; x < view.x1; x += 6) for (let y = view.y0 + 1.5; y < view.y1; y += 6) { if (near(rule, x, y, z.kind === "ring" ? 2.5 : 1.6)) continue; n++; if (rule(x, y) !== c.has(x, y)) wrong++; }
+      assert.ok(wrong <= n * 0.002, `${m.id} (${z.kind}${z.step ? ` part ${z.step}` : ""}): ${wrong} of ${n} dots drawn wrong`);
+    }
+  }
+  assert.ok(kinds.size >= 13, [...kinds].join());
+});
+
 test("an area's own dangers: every one that hurts is outlined where it hurts, and its picture never replaces the outline", () => {
   const line = { x: 80, y: 200, dx: 1, dy: 0, len: 200 }, N = HZ.HAZARD;
   const cues = [

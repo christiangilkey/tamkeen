@@ -15,8 +15,9 @@ const waves = (z) => z.kind === "ring" || z.kind === "sweep";
 const endOf = (z) => z.warn + (waves(z) ? WAVE_S : 0.05) + (z.stay || 0);
 
 /** The straight way out: {r, x, y, to: how long until it is safe} or null. `zones` as they are now; `coils`: a solid
- * middle to go round ({x, y, r}); `cues`: the area's own dangers now warning. */
-export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = null, reach = 200 }) {
+ * middle to go round ({x, y, r}); `cues`: the area's own dangers now warning; `bend`: no straight way? then one with a
+ * single turn in it, as round a rock ({..., then: {r, u, v}}). */
+export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = null, reach = 200, bend = false }) {
   const far = Math.max(...zones.map((z) => endOf(z) - z.t), 0), cue = cues.length ? Math.max(...cues.map((c) => c.warn + (c.lasts || 0) - c.t)) : 0;
   const T = Math.min(5, Math.max(far, cue)) + 0.05;
   const bad = (x, y, t, h) => {
@@ -24,9 +25,10 @@ export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = 
     for (const c of cues) { const at = c.t + t; if (at + h >= c.warn && at <= c.warn + (c.lasts || 0) + h && inShape(c.shape, x, y)) return true; }
     return false;
   };
-  const path = (u, v, r) => { // is walking r px this way and stopping there safe all the way?
+  const path = (u, v, r, next = null) => { // is walking r px this way (then `next`) and stopping there safe all the way?
     let x = m.x, y = m.y, went = 0; const h = 0.05;
     for (let t = 0; t <= T; t += h) {
+      if (went >= r && next) { [u, v, r] = next; went = 0; next = null; }
       if (went < r) { const s = Math.min(r - went, speedAt(x, y) * h * (t < 0.1 ? 0.5 : 1)), nx = x + u * s, ny = y + v * s; if (!stand(nx, ny) || (coils && Math.hypot(nx - coils.x, ny - coils.y) < Math.min(coils.r, Math.hypot(m.x - coils.x, m.y - coils.y) - 1))) return false; x = nx; y = ny; went += s; }
       if (bad(x, y, t, h)) return false;
     }
@@ -34,6 +36,10 @@ export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = 
   };
   if (path(0, 0, 0)) return { r: 0, x: m.x, y: m.y };
   for (let r = 6; r <= reach; r += 6) for (const [u, v] of compass) if (path(u, v, r)) return { r, u, v, x: m.x + u * r, y: m.y + v * r };
+  if (bend) for (let sum = 24; sum <= reach; sum += 12) for (const k of [0.25, 0.5, 0.75]) for (let i = 0; i < 32; i += 2) for (const j of [-10, -8, -6, -4, -2, 2, 4, 6, 8, 10]) {
+    const [u, v] = compass[i], [p, q] = compass[(i + j + 32) % 32], r1 = sum * k, r2 = sum - r1;
+    if (path(u, v, r1, [p, q, r2])) return { r: r1, u, v, x: m.x + u * r1 + p * r2, y: m.y + v * r1 + q * r2, then: { r: r2, u: p, v: q } };
+  }
   return null;
 }
 
