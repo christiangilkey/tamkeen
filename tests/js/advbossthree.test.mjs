@@ -106,6 +106,7 @@ test("a card answered too quickly writes nothing", () => {
 });
 test("long words, right-to-left words, a hit with no card, and the same word again and again", () => {
   assert.equal(inkOf("  <b>the</b>\n sea "), "the sea"); assert.equal(inkOf(""), null); assert.equal(inkOf(undefined), null); assert.equal(inkOf("   "), null);
+  assert.equal(inkOf({ text: "sea", uid: "u1" }), "sea"); assert.equal(inkOf({}), null); // (the real cards hand over the whole word, not its text)
   assert.ok(Array.from(inkOf("Donaudampfschifffahrtsgesellschaftskapitän")).length <= 28); assert.equal(inkOf("مدرسة"), "مدرسة");
   assert.ok(rightToLeft("مدرسة") && rightToLeft("שלום") && !rightToLeft("sea") && !rightToLeft("海") && !rightToLeft(null));
   const { a, f } = open("mines", 3); run(a, 0.1); a.myWord = undefined; const none = strike(a, f, 60); assert.ok(near(none, 60 * PAGE.plain)); assert.ok(f.show.words.length >= 1 && f.show.words.every((w) => w.w === null), "a stroke of the pen");

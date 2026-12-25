@@ -32,9 +32,10 @@ export const PAGE_ROW = {
   role: "page", tick: "page", hurt: "page", fair: true,
 };
 
-/** A word as it can be written on a page: one line, no tags or line breaks, and no longer than a line can hold. */
+/** A word as it can be written on a page: one line, no tags or line breaks, and no longer than a line can hold. `word`: its
+ * text, or the word itself as the cards hand it over (review.js onAnswer: {text, ...}). */
 export function inkOf(word) {
-  const s = String(word ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const s = String((word && typeof word === "object" ? word.text : word) ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   if (!s) return null;
   const chars = Array.from(s);
   return chars.length > 28 ? `${chars.slice(0, 27).join("").trim()}…` : s;
