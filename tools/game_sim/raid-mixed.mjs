@@ -61,7 +61,7 @@ export async function mixed(apps, { boss = "ifrit", seconds = 60, seed = 5, quit
       for (const id of hit) {
         if (had.get(hit).has(id)) continue; had.get(hit).add(id);
         const g = ids.indexOf(id); if (g === h || g < 0 || dead.has(id)) continue;
-        const f = apps[h].app.current(host.byId.get(id).inst, "me"), mine = host.zones.filter((x) => x.hit === hit && x.t >= x.warn);
+        const f = apps[h].app.current(host.byId.get(id).inst, "me"), mine = host.zones.filter((x) => x.hit === hit && x.t >= x.warn && (x.kind === "ring" || x.kind === "sweep" || x.t <= x.warn + 0.09 + (x.stay || 0))); // (only what strikes at this moment)
         const z = mine.find((x) => [0, -4, 4].some((ox) => [0, -4, 4].some((oy) => apps[h].app.inside(x, { x: f.x + ox, y: f.y + oy }, host)))) || mine[0], q = shown[g].get(z.id);
         const near = (s1) => [0, -3, 3].some((ox) => [0, -3, 3].some((oy) => apps[g].app.inside({ ...q.z, t: s1 }, { x: f.x + ox, y: f.y + oy }, nets[g].battle))); // (3 px: a creature moves a step between two pictures)
         strikes.push({ move: z.move, by: h, to: g, seen: q ? clock.t - q.from : 0, still: q ? clock.t - q.since : 0, covered: !!q && [z.t, z.t - 0.04, z.t + 0.04].some(near) });
