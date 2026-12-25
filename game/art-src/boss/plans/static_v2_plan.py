@@ -1,0 +1,226 @@
+"""Static, the giant of junk with a frightened spark inside: standing pictures, NEW design (the hub's yes to the second
+outline, 2026-12-25). Never mirrored: the door is on the left of the screen, the barrel on the right.
+Six pictures, each its own grid, because the game hangs the pieces on the frame and takes them off one by one:
+  static_frame_1.txt   128x128, feet on row 123 at x 50 and 88: the bare frame. It leans on its left leg (a lashed
+                       bundle of fence posts); the right leg is a bent iron bar on a small cannon wheel. Hips: a cart
+                       axle. Chest: a cartwheel rim, dark inside, where the game sets the spark. Shoulders: one split
+                       beam, the door side higher. A forked post for a neck, a broken pike with a rag, a chain.
+                       Left arm: a bent iron bar, an elbow of hub and rope, a wooden pole, a hook. Right arm: a
+                       timber wound with rope, a hub, a slat. Every bar its own material and width, ends sticking
+                       out past the joints; small arcs of static at three joints.
+  static_horn_1.txt    64x64, its own middle (32,32): the brass alarm horn, tilted up and blaring: its face.
+  static_door_1.txt    64x64: a castle door with an arched top, iron straps and studs, held up as a guard.
+  static_barrel_1.txt  64x64: a barrel worn like a heavy fist, a mallet head out of its bottom.
+  static_shield_1.txt  64x64: a round shield seen turned, so an oval: thick iron rim, a dent, a piece missing.
+  static_spark_1.txt   32x32, its middle (16,16): the spark as lightning: crooked, forked, white-hot inside, yellow,
+                       a blue edge, two wide eyes. No dark outline: it is light.
+WHERE THE PIECES HANG on the 128x128 frame (each piece's (32,32), the spark's (16,16)): PLACES below.
+Materials apart by colour: warm wood (1 2 3 4), weathered wood (A a n), cold iron (I i j k), brass (B b g G c),
+rope (R A c), a dull red rag (F 4). Light from the top left.
+
+Typed by hand. Straight bars are typed as steps ('from here on, the edge is at ...') with their colours across;
+round things as half-widths row by row; the rest as runs 'y x tokens'. An outline pass closes every edge."""
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+LEG = {'O': '#2e222f', 'A': '#ab947a', 'a': '#966c6c', 'n': '#694f62', '1': '#e6904e', '2': '#cd683d', '3': '#9e4539', '4': '#6e2727',
+       'I': '#9babb2', 'i': '#7f708a', 'j': '#625565', 'k': '#3e3546', 'R': '#b2ba90', 'c': '#4c3e24', 'B': '#fbff86', 'b': '#f9c22b', 'g': '#a2a947',
+       'G': '#676633', 'F': '#b33831', 'z': '#8fd3ff', 'W': '#ffffff', 'e': '#4d9be6', 'y': '#fbff86', 'Y': '#f9c22b'}
+PLACES = {'spark': (57, 62), 'horn': (58, 18), 'door': (36, 68), 'barrel': (108, 99), 'shield': (80, 97)}
+class Grid:
+    def __init__(s, w, h): s.w, s.h = w, h; s.L = [['.'] * w for _ in range(h)]
+    def rows(s, lines):
+        for line in lines:
+            p = line.split(); y, x = int(p[0]), int(p[1])
+            for tok in p[2:]:
+                ch, n = (tok.split('*') + ['1'])[:2]
+                for _ in range(int(n)):
+                    if ch == '_': s.L[y][x] = '.'
+                    elif ch != '.': s.L[y][x] = ch
+                    x += 1
+    def xbar(s, x0, x1, table, pat):
+        """a bar that runs sideways: for each column its top row from the steps, then `pat` downwards"""
+        for x in range(x0, x1 + 1):
+            t = [v for a, v in table if a <= x][-1]
+            for k, ch in enumerate(pat): s.L[t + k][x] = ch
+    def ybar(s, y0, y1, table, pat):
+        """a bar that runs up and down: for each row its left column from the steps, then `pat` to the right"""
+        for y in range(y0, y1 + 1):
+            l = [v for a, v in table if a <= y][-1]
+            for k, ch in enumerate(pat): s.L[y][l + k] = ch
+    def outline(s):
+        f = lambda x, y: 0 <= x < s.w and 0 <= y < s.h and s.L[y][x] != '.'
+        for x, y in [(x, y) for y in range(s.h) for x in range(s.w) if s.L[y][x] == '.' and any(f(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
+            s.L[y][x] = 'O'
+    def write(s, name, head):
+        used = sorted({c for r in s.L for c in r if c != '.'})
+        out = ['# ' + head, 'SIZE %d %d' % (s.w, s.h)] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in s.L]
+        open(os.path.join(HERE, name), 'w', newline='\n').write('\n'.join(out) + '\n')
+        print(name, sum(c != '.' for r in s.L for c in r), 'px', len(used), 'colours')
+
+# ======================================================= the bare frame =======================================================
+F = Grid(128, 128)
+# the broken pike behind the shoulder, and its rag
+F.ybar(13, 45, [(13, 114), (16, 113), (19, 112), (22, 111), (25, 110), (28, 109), (31, 108), (34, 107), (37, 106), (40, 105), (43, 104)], 'An')
+F.rows(['11 115 I', '12 114 I i', '14 116 F*4', '15 116 F*6', '16 116 F F 4 F*4', '17 116 F 4 F*6', '18 116 4 F*6', '19 116 F*3 4 F F', '20 116 F F 4 F F',
+        '21 117 F 4 F*3', '22 117 4 F F . F', '23 118 F F . . F', '24 118 F 4', '25 119 F'])
+# the right leg: a bent iron bar, on a small cannon wheel
+F.ybar(90, 112, [(90, 76), (92, 77), (94, 78), (96, 79), (98, 80), (100, 82), (103, 83), (106, 84), (109, 85), (112, 86)], 'Iij')
+WHEEL_O = [2, 4, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 8, 8, 7, 7, 6, 4, 2]             # half-widths, rows 104..122, middle (88,113)
+WHEEL_I = [1, 3, 4, 5, 6, 6, 6, 5, 4, 3, 1]                                       # the open inside, rows 108..118
+for i, h in enumerate(WHEEL_O):
+    y = 104 + i
+    for x in range(88 - h, 88 + h + 1):
+        hi = WHEEL_I[y - 108] if 108 <= y <= 118 else -1
+        if abs(x - 88) <= hi: continue
+        F.L[y][x] = 'j' if abs(x - 88) == h or i in (0, 18) else '2' if (x < 88 and y < 113) else '4' if (x > 88 and y > 113) else '3'
+F.rows(['108 88 a', '109 88 a', '110 88 a', '111 88 a', '112 87 I i j', '113 82 a*5 i j k a*5', '114 87 j k k', '115 88 n', '116 88 n', '117 88 n', '118 88 n'])
+# the left leg: three fence posts, each its own wood and width, lashed with rope; a block for a foot with an iron cap
+F.ybar(82, 117, [(82, 46), (100, 45)], 'Aaan')
+F.ybar(79, 118, [(79, 50), (98, 49)], '122334')
+F.ybar(85, 117, [(85, 56), (104, 55)], 'aaann')
+F.rows(['78 51 1 2 3', '77 52 2 3', '81 47 A a', '84 57 a a n',
+        '91 44 R*17', '92 44 A*4 c A*5 c A*6', '93 45 c*15', '103 44 R*17', '104 43 A*5 c A*6 c A*5', '105 44 c*16', '112 44 R*16', '113 44 A*3 c A*7 c A*4', '114 45 c*14',
+        '94 61 R', '95 61 A', '96 62 A', '106 42 R', '107 42 A', '108 41 A',
+        '117 40 I*4 A*19', '118 40 I i i j A*19', '119 40 i j j k a*19', '120 40 i j k k a*19', '121 40 j k k k a*19', '122 40 k*4 n*19'])
+# the hips: a cart axle, iron bands on it, its ends sticking out past the legs
+F.xbar(40, 86, [(40, 79), (44, 80), (48, 81), (52, 82), (56, 83), (60, 84), (64, 85), (68, 86), (72, 87), (76, 88), (80, 89), (84, 90)], '12334')
+F.xbar(46, 47, [(46, 80)], 'IIijkk'); F.xbar(78, 79, [(78, 88)], 'IIijkk')
+F.rows(['80 37 i j j', '81 37 j k k', '91 87 i i j', '92 87 j k k'])
+# the spine: a short iron bar from the wheel to the hips
+F.ybar(79, 86, [(79, 62)], 'Iijk')
+# the chest: a cartwheel rim, dark inside; four broken stubs of spoke
+RIM_O = [3, 6, 8, 10, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 18, 18, 18, 18]   # half-widths for rows 44..62 (middle (64,62)), mirrored below
+RIM_I = [5, 7, 9, 10, 11, 12, 13, 13, 14, 14, 14, 15, 15, 15, 15]                   # the inside, rows 48..62, mirrored below
+for dy in range(-18, 19):
+    y = 62 + dy; ho = RIM_O[18 - abs(dy)]; hi = RIM_I[14 - abs(dy)] if abs(dy) <= 14 else -1
+    for x in range(64 - ho, 64 + ho + 1):
+        d = abs(x - 64)
+        if d <= hi: F.L[y][x] = 'O' if (dy < -8 or (x - 64) < -9) and d >= hi - 1 else 'k'
+        else: F.L[y][x] = ('I' if (dy < 0 and x <= 64) else 'j') if d == ho or abs(dy) == 18 else '2' if (dy <= 0 and x <= 66) else '4' if (dy > 6 and x > 62) else '3'
+F.rows(['50 52 3 a', '51 53 3 a', '52 54 3 a', '53 55 a', '50 75 a 3', '51 74 a 3', '52 73 a n', '74 52 3 a', '73 53 3 a', '72 54 a', '74 75 a n', '73 74 a n', '72 73 n'])
+# the shoulders: one long split beam, weathered, the door side higher; the split opens at its right end
+F.xbar(18, 110, [(18, 31), (24, 32), (30, 33), (36, 34), (42, 35), (48, 36), (54, 37), (60, 38), (66, 39), (72, 40), (78, 41), (84, 42), (90, 43), (96, 44), (102, 45), (108, 46)], 'AAaaann')
+F.rows(['34 19 n', '35 19 n', '36 20 n', '33 18 a', '34 18 a', '35 18 n', '36 18 n',
+        '45 84 O*3', '46 87 O*6', '47 93 O*6', '48 99 O*8', '49 105 O*6', '45 111 A A', '46 111 A a a', '51 109 n n n _', '52 109 _ _', '53 110 _',
+        '35 30 n n', '37 44 n n n', '38 52 n', '41 70 n n', '36 38 A', '39 58 A A', '42 76 A', '33 26 a'])
+# the neck: a forked post that holds the horn
+F.ybar(28, 37, [(28, 59)], '12334')
+F.ybar(18, 27, [(18, 53), (20, 54), (22, 55), (24, 56), (26, 57)], '123')
+F.ybar(20, 27, [(20, 67), (22, 66), (24, 65), (26, 63)], '1234')
+# a chain dangling from the beam's left end
+F.rows(['38 20 I', '39 20 j', '40 21 I', '41 21 j', '42 20 I', '43 20 j', '44 21 I', '45 21 j', '46 21 I', '47 22 j', '48 22 I', '49 22 j', '50 21 I', '51 21 j',
+        '52 22 I', '53 22 j', '54 22 I i', '55 22 j k'])
+# the left arm: a bent iron bar from the shoulder, an elbow of hub and rope, a wooden pole up across the body, an iron hook
+F.ybar(39, 60, [(39, 26), (42, 25), (45, 24), (48, 23), (50, 21), (53, 19), (56, 17), (59, 15)], 'Iijk')
+F.xbar(19, 46, [(19, 58), (21, 57), (24, 56), (27, 55), (29, 54), (32, 53), (35, 52), (38, 51), (41, 50), (44, 49)], '12334')
+F.rows(['57 13 i I I i', '58 12 i I R R i j', '59 11 i I R A c i j', '60 11 i R A c i j k', '61 11 i i R A c j k', '62 11 j i i R c j k', '63 12 j j i j k k', '64 13 j k k k',
+        '44 47 I i', '45 47 I i j', '46 47 . I i j', '47 48 . I i j', '48 46 I . . i j', '49 46 I i i j k', '50 47 i j k', '43 46 I'])
+# the right arm: a timber wound with rope, a hub, a split slat hanging
+F.ybar(47, 69, [(47, 98), (50, 99), (53, 100), (56, 101), (59, 102), (62, 104), (65, 105), (68, 106)], 'AAaann')
+F.rows(['51 99 R*5 c', '52 99 A*4 c c', '57 101 R*5 c', '58 101 A*4 c c', '63 104 R*5 c', '64 104 A*4 c c',
+        '68 106 i I I I i', '69 105 i I R R I i j', '70 105 i R A c i j k', '71 105 i i R A c j k', '72 105 j i i R c j k', '73 106 j j i j k k', '74 107 j k k k'])
+F.ybar(75, 92, [(75, 108), (80, 107), (86, 106)], 'Aaan')
+F.rows(['93 106 a n . n', '94 106 n . . n', '95 109 n', '84 107 O', '85 107 O', '86 107 O', '87 107 O', '88 108 O'])
+# lashings where the arms and the neck meet the beam
+F.rows(['32 24 R R R', '33 23 R A A A R', '34 23 c A R A c', '36 24 R A c', '38 25 c c', '44 97 R R R', '45 96 R A A A R', '46 96 c A R A c', '50 98 c c',
+        '37 57 R*7', '38 57 A c A A c A A', '39 58 c*6'])
+F.outline()
+# small arcs of static between joints, over everything: what holds him together
+F.rows(['55 8 z', '56 9 W z', '57 8 z', '58 9 z', '53 10 z', '54 9 z',
+        '76 67 z', '77 68 W', '78 67 z z', '79 69 z', '77 70 z', '78 71 W z',
+        '64 113 z', '65 114 W z', '66 113 z', '67 115 z', '63 112 z',
+        '39 15 z', '40 16 W', '41 15 z', '42 17 z'])
+F.write('static_frame_1.txt', 'Static, the bare frame, standing 1 (128x128, never mirrored, feet row 123 at x 50 and 88; the spark goes at (57,62))')
+
+# ======================================================= the horn =======================================================
+Hn = Grid(64, 64)
+HT = {4: 16, 5: 15, 6: 15, 7: 15, 8: 15, 9: 14, 10: 14, 11: 14, 12: 14, 13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 20, 19: 21, 20: 22, 21: 23, 22: 24, 23: 25, 24: 25, 25: 26,
+      26: 26, 27: 27, 28: 28, 29: 28, 30: 29, 31: 29, 32: 30, 33: 30, 34: 31}
+HB = {4: 19, 5: 23, 6: 27, 7: 32, 8: 38, 19: 49, 20: 48, 21: 46, 22: 45, 23: 44, 24: 43}
+for x in range(35, 63): HT[x] = 31 if x <= 41 else 32 if x <= 47 else 33 if x <= 55 else 32
+for x in range(9, 19): HB[x] = 50
+for x in range(25, 63): HB[x] = 42 if x <= 30 else 41 if x <= 50 else 40 if x <= 53 else 39 if x <= 56 else 38 if x <= 59 else 37
+for x in HT:
+    n = HB[x] - HT[x] + 1
+    for k in range(n):
+        f = k / float(n)
+        Hn.L[HT[x] + k][x] = 'b' if k == 0 else 'g' if f < 0.4 else 'G' if f < 0.75 else 'c'
+Hn.rows([# the bright rim of the bell, and the dark of its mouth just inside
+         '16 4 B', '17 4 B b', '18 4 B b', '19 4 B b', '20 5 B b', '21 5 B b', '22 5 B b', '23 5 B b', '24 6 B b', '25 6 B b', '26 6 B b', '27 6 B b', '28 7 B b',
+         '29 7 B b', '30 7 B b', '31 7 B b', '32 7 B b', '33 8 B b', '34 8 B b', '35 8 B b', '36 8 B b', '37 8 B b', '38 8 B b', '39 9 B b', '40 9 B b', '41 9 B b',
+         '42 9 B b', '43 9 B b', '44 9 B b', '45 9 B b', '46 9 B b', '47 9 B b', '48 9 B b', '49 9 B b', '50 9 b b',
+         '15 5 B B B B', '14 9 B B B B B', '15 13 b B', '16 14 b B', '17 15 b', '50 11 b*8',
+         '18 8 c c c', '20 9 c*4', '22 9 c*5', '24 10 c*5 G', '26 10 k*5 c', '28 11 k*5 c', '30 11 k*6 c', '32 11 k*6 c', '34 12 k*5 c', '36 12 k*5 c', '38 12 k*5 c',
+         '40 12 k*4 c', '42 12 k*4 c', '44 12 c*4', '19 8 c c c', '21 9 c*4', '23 10 c*4', '25 10 k*5 c', '27 11 k*5 c', '29 11 k*5 c', '31 11 k*6 c', '33 12 k*5 c',
+         '35 12 k*5 c', '37 12 k*5 c', '39 12 k*5 c', '41 12 k*4 c', '43 12 c*5', '45 12 c*3',
+         # two raised bands round the tube, the mouthpiece, a dent, a scratch of light
+         '26 26 B', '27 26 b', '28 26 b', '29 26 b', '30 26 g', '31 26 g', '32 26 G', '33 26 G', '34 26 G', '35 26 c', '36 26 c', '37 26 c',
+         '26 27 b', '31 40 B', '32 40 b', '33 40 b', '34 40 g', '35 40 g', '36 40 G', '37 40 G', '38 40 c', '39 40 c', '32 41 b',
+         '32 58 B B b b b', '33 57 b b g g g g', '34 57 g g G G G G', '35 57 G G c c c c', '36 58 c c c c c', '37 59 c c c c',
+         '34 46 c c', '35 47 c', '33 30 b b b', '34 33 b b', '35 50 b b b'])
+Hn.outline()
+Hn.write('static_horn_1.txt', 'Static, the brass horn, whole (64x64; its middle (32,32) hangs at (58,18) on the frame)')
+
+# ======================================================= the door =======================================================
+D = Grid(64, 64)
+DL = [(1, 26), (2, 23), (3, 21), (4, 20), (5, 19), (6, 18), (8, 17), (10, 16), (13, 17), (18, 18), (23, 19), (28, 20), (34, 21), (39, 22), (44, 23), (49, 24), (54, 25), (60, 26)]
+DR = [(1, 30), (2, 34), (3, 36), (4, 37), (5, 38), (6, 39), (9, 40), (15, 41), (20, 42), (26, 43), (31, 44), (37, 45), (42, 46), (48, 47), (53, 48), (57, 44), (58, 41), (59, 37),
+      (60, 33), (61, 30), (62, 27)]
+for y in range(1, 63):
+    l = [v for a, v in DL if a <= y][-1]; r = [v for a, v in DR if a <= y][-1]
+    for x in range(l, r + 1):
+        rel = x - l
+        D.L[y][x] = ('I' if rel < 6 else 'i' if rel < 16 else 'j') if y in (14, 15, 44, 45) else ('j' if rel < 16 else 'k') if y in (16, 46) else \
+                    '4' if rel in (6, 12, 18) or r - x <= 1 else '2' if rel in (0, 7, 13, 19) else '3'
+D.rows([# studs on the straps, a ring to pull it by, knots and chips in the planks, a broken lower corner
+        '14 19 W', '14 25 I', '14 31 I', '14 37 i', '44 25 W', '44 31 I', '44 37 I', '44 43 i',
+        '27 33 I i i', '28 32 I . . i', '29 32 i . . j', '30 32 i . . j', '31 33 j j k', '26 34 j j',
+        '22 22 4', '23 22 4 4', '35 28 4', '36 28 4 4', '50 33 4 4', '8 27 4', '9 27 4', '30 24 2', '38 36 2', '52 28 2', '20 30 2',
+        '55 46 _ _ _', '56 45 _ _ _ _', '54 48 _', '57 43 _ _', '3 21 _', '2 23 _'])
+D.outline()
+D.write('static_door_1.txt', 'Static, the castle door, whole (64x64; its middle (32,32) hangs at (36,68) on the frame)')
+
+# ======================================================= the barrel =======================================================
+Bq = Grid(64, 64)
+BL = [(13, 20), (15, 19), (18, 18), (21, 17), (28, 16), (39, 17), (44, 18), (46, 19), (48, 20), (50, 21)]
+BR = [(13, 42), (15, 43), (17, 44), (19, 45), (22, 46), (28, 47), (39, 46), (43, 45), (45, 44), (47, 43), (49, 42), (51, 41)]
+for y in range(13, 52):
+    l = [v for a, v in BL if a <= y][-1]; r = [v for a, v in BR if a <= y][-1]
+    for x in range(l, r + 1):
+        f = (x - l) / float(r - l)
+        if y in (16, 26, 37, 47): c = 'I' if f < 0.3 else 'i' if f < 0.7 else 'j'
+        elif y in (17, 27, 38, 48): c = 'j' if f < 0.7 else 'k'
+        elif y <= 14: c = 'k' if 0.12 < f < 0.88 else '3'
+        elif (x - 16) % 6 == 0: c = '3' if f < 0.6 else '4'
+        else: c = '2' if f < 0.12 else '1' if f < 0.3 else '2' if f < 0.6 else '3' if f < 0.85 else '4'
+        Bq.L[y][x] = c
+Bq.rows([# the mallet head out of its bottom: a block of weathered wood with an iron band at each end
+         '52 27 a a a n', '53 27 a a a n', '54 20 I A*15 i j', '55 20 I A*15 j k', '56 20 i a*15 j k', '57 20 i a*15 k k', '58 20 j n*15 k k',
+         '55 26 n', '56 30 n n', '57 34 n', '20 25 W', '21 25 1', '30 21 W', '31 21 1', '41 24 1', '33 40 4', '34 40 4', '23 36 4', '43 30 4 4'])
+Bq.outline()
+Bq.write('static_barrel_1.txt', 'Static, the barrel, whole (64x64; its middle (32,32) hangs at (108,99) on the frame)')
+
+# ======================================================= the shield =======================================================
+S = Grid(64, 64)
+SH = [1, 3, 5, 6, 6, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 7, 6, 6, 5, 3, 1]      # half-widths, rows 15..49
+SC = [(15, 35), (18, 34), (25, 33), (31, 32), (38, 31), (44, 30)]                                                             # its middle column, row by row: it tilts
+for i, h in enumerate(SH):
+    y = 15 + i; cx = [v for a, v in SC if a <= y][-1]
+    for x in range(cx - h, cx + h + 1):
+        d = h - abs(x - cx); top = i < 3 or i > 31
+        S.L[y][x] = ('I' if x < cx and i < 22 else 'j' if x > cx and i > 12 else 'i') if d <= 2 or top else ('A' if (x - cx) < -2 and i < 20 else 'n' if (x - cx) > 3 else 'a')
+S.rows([# the boards of its face, an iron boss seen from the side, a dent, a piece missing from the rim, nicks
+        '20 33 n', '22 33 n', '24 32 n', '26 32 n', '36 31 n', '38 30 n', '40 30 n', '42 30 n', '44 29 n',
+        '28 31 I I i', '29 30 I I i j', '30 30 I i i j', '31 30 I i j j', '32 30 i i j k', '33 30 i j j k', '34 31 j j k', '35 31 j k',
+        '38 26 n n', '39 25 n k k', '40 25 k k n', '41 26 n n',
+        '39 39 _ _ _', '40 38 _ _ _ _', '41 38 _ _ _ _', '42 39 _ _ _', '43 39 _ _',
+        '19 28 W', '20 27 W', '27 23 W', '17 33 _', '47 28 _'])
+S.outline()
+S.write('static_shield_1.txt', 'Static, the shield seen turned, whole (64x64; its middle (32,32) hangs at (80,97) on the frame)')
+
+# ======================================================= the spark =======================================================
+P = Grid(32, 32)
+# a crooked bolt: a short prong up, a longer arm out to the right, a long tail down to the left; the eyes in its thickest part
+P.rows(['9 20 e', '10 19 e y e', '11 17 e e y y e', '12 14 e e e y W y e . e e', '13 13 e y y y W W y e e y e', '14 13 e y W O W W O y y y e',
+        '15 14 e W O W W O W y e e', '16 14 e y W W W y e', '17 13 e y W W y e', '18 12 e y W y e', '19 11 e y y e', '20 11 e y e', '21 10 e y e', '22 10 e e'])
+P.write('static_spark_1.txt', 'Static, the spark, 1 (32x32; its middle (16,16) goes at (57,62) on the frame): lightning with two wide eyes, no dark outline')
