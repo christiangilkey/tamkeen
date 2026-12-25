@@ -1,15 +1,17 @@
 """The microphone in the notes boxes (prototype notes_mic) tried in the real app, with a stand-in for the browser's speech
 recognition, and photographed.
 
-    python -u tools/design/notes_mic.py OUT_FOLDER [--part check|desktop|pictures|all] [--width 390] [--height 844] [--lang en] [--theme light] [--others 1] [--tag NAME]
+    python -u tools/design/notes_mic.py OUT_FOLDER [--part check|desktop|pictures|all] [--width 390] [--height 844] [--lang en] [--theme light] [--others 1] [--www FOLDER] [--tag NAME]
 
 Starts the app on a new, empty data folder (never yours), adds a few cards and drives a headless Edge (nothing is heard or
 sent anywhere). `check` presses the real buttons on a review card, a word opened on the Vocab list and in Add words, as the
 web app does it (words as they are spoken); `desktop` the computer's own way (a recording, then the text); `pictures`
-photographs a card. Exit code 1 when a check fails.
+photographs a card. `--www mobile/www` tries the phone and web app's own build (node mobile/scripts/build-www.mjs) in place of
+the computer's app. Exit code 1 when a check fails.
 """
 import asyncio
 import base64
+import http.server
 import json
 import os
 import shutil
@@ -17,6 +19,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -33,6 +36,7 @@ W, H, LANG = int(ARGS.get("--width", 390)), int(ARGS.get("--height", 844)), ARGS
 PART, TAG = ARGS.get("--part", "all"), ARGS.get("--tag", "notes-mic")
 EDGE = next((b for b in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
                          r"C:\Program Files\Google\Chrome\Application\chrome.exe") if Path(b).exists()), "")
+WWW = ARGS.get("--www", "")
 FAILED = []
 
 # (`WAY`: "live" = the web app's way, "record" = the computer's, "none" = a browser that can't hear and has no key)
@@ -176,6 +180,16 @@ LINE = "const l = [...document.querySelectorAll('.nm-line')].find((x) => !x.hidd
 NEXT = "document.querySelector('.rv .rv-yes').click(); await new Promise((r) => setTimeout(r, 1400)); return 1;"
 
 
+async def recorded_instead(page):
+    """A language this browser can't hear live, with something here that writes a recording down."""
+    await page.tap(M)
+    await asyncio.sleep(1.2)
+    check("where a recording can be written down: that instead, straight away", await page.js(STATE) == "idle rec" and not await page.js("return __sr.on();"), await page.js(STATE))
+    await page.tap(M)
+    await asyncio.sleep(1.5)
+    check("and its text comes", (await page.val(".memo")).endswith("big tree now sitting on a pot"), await page.val(".memo"))
+
+
 async def part_check(page):
     print("Off: everything as before")
     await page.way("live")
@@ -289,19 +303,15 @@ async def part_check(page):
     await asyncio.sleep(0.4)
     check("language not supported: said, and remembered", "can't write down this language" in await page.js(LINE) and "en-US" in (await page.js("return localStorage.getItem('liveWordsMissing') || '';")), await page.js(LINE))
     await page.js("window.MediaRecorder = window.__rec; return 1;")
-    await page.tap(M)
-    await asyncio.sleep(1.2)
-    check("where a recording can be written down: that instead, straight away", await page.js(STATE) == "idle rec" and not await page.js("return __sr.on();"), await page.js(STATE))
+    if not WWW:
+        await recorded_instead(page)
     await page.js("__sr.fail = ''; localStorage.removeItem('liveWordsMissing'); return 1;")
-    await page.tap(M)
-    await asyncio.sleep(1.5)
-    check("and its text comes", (await page.val(".memo")).endswith("big tree now sitting on a pot"), await page.val(".memo"))
     # closed while listening
     await page.tap(M)
     await page.js("__sr.now.tail = 'the end'; __sr.now.slow = 700; __sr.now.say('the'); return 1;")
     await page.js("document.querySelector('.rv-x').click(); await new Promise((r) => setTimeout(r, 1600)); return 1;")
     got = await page.saved("بطة", "memo")
-    check("closed while listening: kept", got.endswith("tree now sitting on a pot the end"), got)
+    check("closed while listening: kept", got.endswith("tree now the end" if WWW else "tree now sitting on a pot the end"), got)
 
     print("A word opened on the Vocab list")
     await page.vocab()
@@ -447,10 +457,21 @@ async def main():
     (own / "data").mkdir()
     os.chdir(REPO)
     sys.path.insert(0, str(REPO))
-    from app.desktop import Server
     port, debug = free_port(), free_port()
-    server = Server(port)
-    server.start()
+    if WWW:
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *a):
+                super().__init__(*a, directory=str(REPO / WWW))
+
+            def log_message(self, *a):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Quiet)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        server.stop = server.shutdown
+    else:
+        from app.desktop import Server
+        server = Server(port)
+        server.start()
     proc = subprocess.Popen([EDGE, "--headless=new", f"--remote-debugging-port={debug}", f"--user-data-dir={own / 'browser'}", f"--window-size={W},{H}", "--hide-scrollbars", "--mute-audio",
                              "--no-first-run", "--disable-extensions", "--autoplay-policy=no-user-gesture-required", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "about:blank"])
     page = None

@@ -4064,7 +4064,8 @@ html[dir="rtl"] .nm-box.nm-box > textarea, html[dir="rtl"] .nm-box.nm-box .rv-ed
 html[dir="rtl"] .nm-box > .vi-note-text:not(.editing) { padding-left: var(--s-48); }
 .nm-mic { position: absolute; top: 0; inset-inline-end: 0; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; min-height: 0;
   padding: 0; border: 0; border-radius: var(--r-s); background: none; color: var(--ink-2); -webkit-tap-highlight-color: transparent; }
-.nm-mic:hover:not(:disabled) { background: none; color: var(--teal); }
+.nm-mic:hover:not(:disabled) { background: none; }
+@media (hover: hover) { .nm-mic:hover:not(:disabled) { color: var(--teal); } }
 .nm-mic:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .nm-ico { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; corner-shape: round; }
 /* Listening: a filled button with a stop square, a ring that breathes, and a line that says so. */
