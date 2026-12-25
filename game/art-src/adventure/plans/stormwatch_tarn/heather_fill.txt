@@ -68,3 +68,73 @@ GGssssvpvdvdGGgG
 GGssdsdvdGGGGGGG
 GGGsssGGGGGGGGGG
 GGGGssGGGGGGGGGG
+# 5 to 8, the second group: thick heather with green holes, each hole somewhere else. The sprigs are ragged and reach the edges,
+# so they run together from tile to tile without lining up. The game lays this group in patches: those are the drifts.
+== 5
+GGqpvGGGGGGGGpvG
+GpqvpvGGGGsGGvdG
+ppvpqpvGGsssGGGG
+vqpvpvdGGGsGGGGp
+pvpdvdGGGGGGGGqp
+vdGGdGGGGGGGGpvp
+dGGsGGGqpGGGGGvd
+GGsssGqpvpGGGGdG
+GGGsGpvqpqvGGGGG
+GqpGGGvpvpvpGGsG
+pvpvGGdvpvdvdGss
+GvdvpGGGdvdGGGsG
+GGGqpvGGGGGGqpGG
+GGqpvpvGGsGqpvpG
+GpvpqvpdsssvpvdG
+GvdvpvdGGsGGdvGG
+== 6
+GGGGsGGGqpvpGGGG
+GqpGGGGqpqvpvGGG
+pvpvGGpvpvpqpvGs
+GvdGGqpvpdvpvdGG
+GGGGGvpvdGGdvGGG
+GsGGGGdvGGGGGGqp
+sssGGGGGGGGGqpvp
+GsGGGqpGGGGpvpqv
+GGGGpqvpGGGGvpvp
+GGGGvpvdGGsGGdvd
+pGGGGdvGGsssGGGG
+vpGGGGGGGGsGGqpG
+pvdGsGGGGqpGpvpv
+vdGsssGGpvqpvqpd
+GGGGsGGGvpvpvpvG
+GGGGGGGGGdvdGvdG
+== 7
+GGsGGGpvGGGGGGsG
+GsssGqpvpGGGGsss
+GGsGpvpqvpGGGGsG
+GGGGvpqpvqpvGGGG
+GqpGGvpvpvpqpGGG
+pvqvGGdvpqpvpvGG
+vpvpGGGpvpvdvdGp
+GvdGGGqpvdGGGGqv
+GGGGGpvqpvGGGGvp
+GGsGGvpvpvdGGGGv
+GsssGGdvdGGGqpGG
+GGsGGGGGGGGpvpvG
+pGGGGGGqpGGvpvdG
+qpGGGGpvpvGGdGGG
+vpvGGGGvdGGGGGGG
+GvdGGGGGGGGGsGGG
+== 8
+GGGGGGGGGGGGpvpG
+GGsGGGGGGGGGvpdG
+GsssGGqpGGGGGdGG
+GGsGGpvpvGGGGGGG
+pGGGGGvdGGGsGGGG
+vpGGGGGGGGsssGqp
+pvGGGGGGGGGsGpvp
+dGGGqpGGGGGGGGvd
+GGGpvpvGGGGGGGGG
+GGGGvdGGGGqpGGGG
+GGGGGGGGGpvqpGGG
+GsGGGGGGGvpvpvGG
+sssGGGGGGGdvdGGG
+GsGGGpGGGGGGGGGG
+GGGGpqvGGGGsGGqp
+GGGGGvdGGGGGGpvp
