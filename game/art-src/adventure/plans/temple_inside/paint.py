@@ -43,7 +43,14 @@ def seals():
     for k in range(4): s.paste(seal(k, False), (16 * k, 0)); s.paste(seal(k, True), (16 * k, 32))
     return s
 def plinths():
-    a = grid(P.PLINTH, 32); b = a.copy(); on(b, grid(P.PLINTH_LIGHT, 32), 0, 0)
+    a = grid(P.PLINTH, 32); b = a.copy()
+    for y, r in enumerate(P.PLINTH_LIGHT):
+        for x, ch in enumerate(r):
+            if ch == '.': continue
+            stone = P.PLINTH[y][x]
+            if stone == '.': b.putpixel((x, y), col(ch)); continue
+            for _ in range(P.PLINTH_STEPS[ch]): stone = P.PLINTH_UP.get(stone, stone)
+            b.putpixel((x, y), col(stone))
     for x, y, ch in P.PLINTH_DUST: b.putpixel((x, y), col(ch))
     return strip([a, b])
 def inside(m, x, y): return bool(m & ((1 if x < 8 else 2) if y < 8 else (4 if x < 8 else 8)))

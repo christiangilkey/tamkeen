@@ -412,6 +412,9 @@ PLINTH_LIGHT = [
     '.......66777777888877777666.....',
     '........666777777777776666......',
     '..........66666666666666........']
+# where the light lies on the stone, the stone goes this many steps up its ramp (never a blended colour)
+PLINTH_STEPS = {'6': 0, '7': 0, '8': 1, '9': 2}
+PLINTH_UP = {'K': 'K', 's': 't', 't': 'u', 'u': 'o', 'o': 'q', 'f': 'g', 'g': 'q', 'q': 'w'}
 PLINTH_DUST = [(13, 3, 'w'), (18, 6, 'q'), (11, 8, 'q'), (20, 10, 'w'), (15, 11, 'q')]
 
 # ---------- plain clay jars: whole, whole with a lid, broken ----------
