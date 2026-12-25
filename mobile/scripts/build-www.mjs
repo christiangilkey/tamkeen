@@ -21,6 +21,7 @@ const SHARED = [
   "css/converse2.css",
   "css/convprompt.css",
   "css/picturereview.css",
+  "css/gamelook.css",
   "fonts",
   "anki-card",
   "icons",
@@ -31,6 +32,7 @@ const SHARED = [
   "js/wordface.js",
   "js/lexicon",
   "js/icons.js",
+  "js/pixelicons.js", "js/gamelook.js", // (the game's look on its popups and cards)
   "js/squircle.js",
   "js/nozoom.js",
   "js/scrollhint.js",

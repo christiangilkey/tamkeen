@@ -157,6 +157,14 @@ Nothing in the page itself has a shadow.
 - An icon only where it helps you recognise something (navigation, an action, a kind of item), not to decorate a
   heading or fill a grid.
 - **Pixel icons only for game things** (currencies, items, creatures), never for study actions.
+- **One exception: inside the game everything is the game's** (the owner, 2026-12-25: "some things in the pop-ups in
+  adventure mode don't get the gamified screen look"; the card's icons "don't have our pixel game style"; prototype
+  `game_popups`). While a game fills the screen (`.live-wrap`), the cards in it and every box, sheet, menu, message and
+  guide that opens over it wear the stepped frame, the pixel font and pixel buttons, and their icons are the pixel twins in
+  `web/js/pixelicons.js` (16 x 16, strokes two pixels thick, one colour: the text's). What is studied or typed, and an
+  explanation longer than two or three lines, keep their normal font. Where a popup opens decides this, never which popup
+  it is (`web/js/gamelook.js`, `web/css/gamelook.css`): don't dress one by hand, and call icons by name as ever. The same
+  popup opened from a study screen stays plain.
 
 ## 8. Components
 
@@ -211,7 +219,7 @@ no "successfully". The owner's rule for every chat applies to the app too: expla
 
 1. **The logo-swap test:** could this screen belong to another app? If yes, redo it.
 2. No box inside a box. Every surface is an object you act on as one thing.
-3. No tinted squares behind icons. Pixel icons only for game things.
+3. No tinted squares behind icons. Pixel icons only for game things, and for everything shown inside a game (section 7).
 4. Only the colour, size, spacing and corner tokens above. Nothing typed in directly.
 5. One main thing per screen, visibly bigger. One main button.
 6. Squircle corners from the token list. Pills only on chips, switches and badges.
