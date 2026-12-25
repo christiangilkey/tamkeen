@@ -16,9 +16,9 @@
 // on it and land on floor 1. A link's `up` is always its end on floor 1 (the sheet's top) and `down` its end on floor 2.
 //
 // LINKS join the floors, in pairs of spots: STAIRS go both ways (stand on them a moment), a DROP goes down only (a
-// shaft in the floor: jump into it and land right below). `from`: the floor a drop starts on (0 unless said). A drop
-// with a `well` is a wide opening, not a round hole: whoever jumps into it lands under the spot they jumped to. The
-// engine moves the creature; this file only says where.
+// shaft in the floor: jump into it and land right below). `from`: the floor a drop starts on (0 unless said). The
+// engine moves the creature; this file only says where. (Tried and left out, 2026-12-24: wide openings in the gallery,
+// with the hall seen through them. On a phone they read as a dark patch of floor, a round hole as a hole.)
 //
 //   FLOOR_AREAS: which areas have floors, and what each holds (the ONE place the choice is made)
 //   layLower(kind, size) -> a second floor laid out by hand (LAYOUTS: lake, hall, gallery), for the area to dress
@@ -44,8 +44,8 @@ export const FLOOR_AREAS = {
   // under the cells and corridors, one long hall under water: dry walkways, or wading straight across
   dungeon: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "big"] }, layout: "hall", letters: 18, hazard: "first", art: "dungeon_",
     name: "The drowned hall", there: "Down to the drowned hall.", back: "Back up." },
-  // over the stacks, a quiet gallery round two wide openings: the ink never reaches it, and one can drop into the hall
-  archive: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", letters: 18, hazard: "first", art: "archive_", up: true,
+  // over the stacks, one wide quiet reading floor between low shelves: the ink never reaches it, and one can drop into the hall
+  archive: { rows: 30, off: 10, stairs: 2, drops: 3, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", letters: 18, hazard: "first", art: "archive_", up: true,
     name: "The reading gallery", there: "Up to the reading gallery.", back: "Back down." },
 };
 /** Said after the line above while the Waystone sleeps, so nobody searches the wrong floor for it (English, for t()). */
@@ -58,10 +58,9 @@ export const LINK_ART = {
 };
 /** The picture's file, for `want`. */
 export const linkArt = (name, art = "") => `adventure/things/${art || ""}${name}.png`;
-/** Which picture a link shows to someone on floor `at` (null: nothing to see there). `up`: floor 2 is over floor 1. */
+/** Which picture a link shows to someone on floor `at`. `up`: floor 2 is over floor 1. */
 export function linkLook(l, at, up = false) {
   if (l.kind === "stairs") return (at === 0) === !up ? "stairs_down" : "stairs_up";
-  if (l.well) return at === (l.from || 0) ? "well" : null;
   return at === (l.from || 0) ? "hole" : "hole_light";
 }
 /** Rows of solid wall between two floors: 28 tiles = 448 px, more than LEASH (430 px), AGGRO (170) and any foe's reach. */
@@ -133,12 +132,11 @@ export function onStairs(links, floor, p, r = STAIR_R) {
   }
   return null;
 }
-/** The drop whose hole (or well) the point `p` on floor `floor` is over, else null. */
+/** The drop whose hole the point `p` on floor `floor` is over, else null. */
 export function dropAt(links, p, T = 16, floor = 0) {
   const half = (HOLE_TILES * T) / 2;
   for (const l of links || []) {
     if (l.kind !== "drop" || (l.from || 0) !== floor) continue;
-    if (l.well) { if (p.x >= l.well.x && p.y >= l.well.y && p.x < l.well.x + l.well.w && p.y < l.well.y + l.well.h) return l; continue; }
     const at = l.from ? l.down : l.up;
     if (Math.abs(p.x - at.x) <= half && Math.abs(p.y - at.y) <= half) return l;
   }
@@ -172,10 +170,10 @@ export function firstFloor(map) {
 // Each has its own shape, unlike its area's first floor: that is half the reason to go there. A layout uses only the
 // theme's own old grounds and props; the area's dressMap then puts the area's grounds, props and decals over it, as it
 // does upstairs. It says where the best find lies (`heart`), where others lie well (`nooks`), which grounds to lay after
-// the dressing (`over`: tile number -> an area ground), and which openings one can fall through (`wells`, in tiles).
+// the dressing (`over`: tile number -> an area ground), and what shines in the dark (`lights`: tiles, r in px).
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function paper(cols, rows, base, rand) {
-  const p = { cols, rows, tiles: new Array(cols * rows).fill(base), propTiles: new Array(cols * rows).fill(null), props: [], ornaments: [], over: new Map(), nooks: [], wells: [], heart: null };
+  const p = { cols, rows, tiles: new Array(cols * rows).fill(base), propTiles: new Array(cols * rows).fill(null), props: [], ornaments: [], over: new Map(), nooks: [], lights: [], heart: null };
   p.has = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
   p.at = (x, y) => (p.has(x, y) ? p.tiles[y * cols + x] : null);
   p.set = (x, y, g) => { if (p.has(x, y)) p.tiles[y * cols + x] = g; };
@@ -219,6 +217,11 @@ export const LAYOUTS = {
     }
     for (let x = 0; x < cols; x++) for (const y of [0, rows - 1]) if (rand() < 0.5) p.put(rand() < 0.75 ? "stalagmite" : "boulder", x, y); // (the cavern's rough edge)
     for (let y = 1; y < rows - 1; y++) for (const x of [0, cols - 1]) if (rand() < 0.5) p.put(rand() < 0.75 ? "stalagmite" : "boulder", x, y);
+    for (let k = 0; k < 16; k++) { // (the moss shines: its light lies all round the water, and the island has its own, so the lake is seen from far off)
+      const th = (k / 16) * Math.PI * 2, wob = 1 + 0.09 * Math.sin(3 * th + a1) + 0.06 * Math.sin(5 * th + a2);
+      p.lights.push({ x: cx + Math.cos(th) * rx * wob * 1.02, y: cy + Math.sin(th) * ry * wob * 1.02, r: 62 });
+    }
+    p.lights.push({ x: cx, y: cy, r: 92 });
     p.heart = { x: cx, y: cy };
     p.nooks = [[7, 5], [cols - 8, 5], [7, rows - 6], [cols - 8, rows - 6]].map(([x, y]) => ({ x: x + p.int(-3, 3), y: y + p.int(-1, 1) }));
     return p;
@@ -254,33 +257,34 @@ export const LAYOUTS = {
     p.heart = { x: west ? x0 + 3 : x0 + 4, y: mid + 1 };
     return p;
   },
-  /** The Archive's gallery: a walk round two wide openings over the hall, a bridge between them, and low rows of shelves
-   * to read among at both ends. */
+  /** The Archive's gallery: one wide reading floor with short shelves standing out into it like the sides of bays, and
+   * low rows of shelves to walk among at both ends. */
   gallery(cols, rows, rand) {
     const p = paper(cols, rows, "stone_floor", rand);
     p.fill(0, 0, cols, 2, "dungeon_wall"); p.fill(0, rows - 1, cols, 1, "dungeon_wall"); p.fill(0, 0, 1, rows, "dungeon_wall"); p.fill(cols - 1, 0, 1, rows, "dungeon_wall");
-    const wx = Math.floor(cols * 0.26), wy = 10, wh = 9, bridge = Math.floor(cols / 2) - 3, w = bridge - wx;
-    for (const x of [wx, cols - wx - w]) { p.fill(x, wy, w, wh, HOLE); p.wells.push({ x, y: wy, w, h: wh }); }
     for (const left of [true, false]) for (let y = 6; y < rows - 4; y += 4) { // the rows of shelves at the ends, three rows of floor between
       const x0 = left ? 3 : cols - 18, gap = p.int(4, 8);
       for (let x = 0; x < 15; x++) if (x < gap || x > gap + 2) p.set(x0 + x, y, "dungeon_wall");
       p.nooks.push({ x: x0 + p.int(2, 12), y: y + 2 });
     }
-    for (let x = wx - 1; x + 5 < cols - wx + 1; x += 9) { // short ones along the north walk
-      if (rand() < 0.75) { p.fill(x, 5, 6, 1, "dungeon_wall"); p.nooks.push({ x: x + 3, y: 3 }); }
+    const x0 = 22, bay = 8, n = Math.floor((cols - 2 * x0) / bay);
+    for (const north of [true, false]) for (let k = 0; k <= n; k++) { // the bays along both long walls, open to the middle
+      const x = x0 + k * bay, deep = p.int(3, 5);
+      p.fill(x, north ? 4 : rows - 3 - deep, 1, deep, "dungeon_wall"); // (a way along the wall stays behind each)
+      if (k < n) p.nooks.push({ x: x + 4, y: north ? 4 : rows - 4 });
     }
-    p.heart = { x: bridge + 3, y: wy + Math.floor(wh / 2) };
+    p.heart = { x: Math.floor(cols / 2), y: Math.floor(rows / 2) };
     return p;
   },
 };
 /** A second floor laid out as `kind`, in the shape battlemap.js makes a map in (so an area can dress it and stack() can
- * lay it on the sheet), with `lay`: {heart, nooks, wells, over}. The ground round its heart is kept clear when dressed. */
+ * lay it on the sheet), with `lay`: {heart, nooks, lights, over}. The ground round its heart is kept clear when dressed. */
 export function layLower(kind, { cols, rows, seed = 0, rand = Math.random, theme = null, base = null, T = 16 } = {}) {
   if (!LAYOUTS[kind]) return null;
   const p = LAYOUTS[kind](cols, rows, rand), px = (q) => ({ x: clampN(q.x, 1, cols - 2) * T + T / 2, y: clampN(q.y, 1, rows - 2) * T + T / 2 });
   return { seed, seedNum: seed >>> 0, theme, base, cols, rows, width: cols * T, height: rows * T, tiles: p.tiles, propTiles: p.propTiles, under: new Array(cols * rows).fill(null),
     props: p.props.sort((a, b) => a.y - b.y || a.x - b.x), decals: [], roofs: [], ornaments: p.ornaments, hazards: [], secrets: [], starts: { me: px(p.heart), foe: px(p.heart) },
-    lay: { heart: px(p.heart), nooks: p.nooks.map(px), wells: p.wells, over: p.over } };
+    lay: { heart: px(p.heart), nooks: p.nooks.map(px), lights: p.lights.map((q) => ({ x: q.x * T + T / 2, y: q.y * T + T / 2, r: q.r })), over: p.over } };
 }
 /** After the area has dressed a laid-out floor: its landmark and its secrets' own things go (there is one of each, on
  * floor 1), and the grounds the layout wants on top are laid (`show(id)`: the tile that ground is drawn as today). */

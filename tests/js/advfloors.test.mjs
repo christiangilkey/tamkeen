@@ -11,6 +11,7 @@ import * as FL from "../../web/js/game/advfloors.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as FO from "../../web/js/game/advfoes.js";
 import * as IT from "../../web/js/game/advitems.js";
+import * as HZ from "../../web/js/game/advhazards.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -466,7 +467,7 @@ for (const id of NEW) test(`${id}: on ${SEEDS.length} maps everything can be rea
   for (const seed of SEEDS) {
     const a = area(seed, { id }), m = a.map, start = a.inst.starts.me, P = plan(id), say = `${id}, seed ${seed}: `, F = m.floors;
     assert.ok(a.floors.anchor, say + "it has its second floor");
-    const st = stairs(a), holes = drops(a).filter((l) => !l.well), low = a.floors.anchor;
+    const st = stairs(a), holes = drops(a), low = a.floors.anchor;
     assert.ok(st.length >= 1 && st.length <= P.stairs, say + "stairs");
     if (st.length === 2) count.stairs2++;
     count.holes += holes.length; if (holes.length) count.withHole++;
@@ -496,6 +497,8 @@ for (const id of NEW) test(`${id}: on ${SEEDS.length} maps everything can be rea
       assert.deepEqual(land, hi ? FL.above(m, hole) : FL.below(m, hole), say + "it lands right below");
       assert.ok(whole(a, land) && onFloor(1 - hi).has(tileNo(a, land)), say + "on open ground");
       for (const [x, y] of FL.holeTiles(tx, ty)) assert.equal(m.tiles[y * m.cols + x], FL.HOLE);
+      const way = a.things.find((t) => t.kind === "waystone");
+      assert.ok(floorOf(a, hole) !== 0 || Math.abs(way.x - hole.x) >= 100 || Math.abs(way.y - hole.y) >= 52, say + "not in the Waystone's slab");
       const ring = FL.ringTiles(tx, ty).map(([x, y]) => stands(a, x * T + 8, y * T + 8));
       assert.ok(ring.filter(Boolean).length >= 8, say + "a rim to jump from");
       assert.equal(ring.filter((on, i) => on && !ring[(i + 1) % ring.length]).length <= 1, true, say + "the floor round it is one stretch: nobody is cut off");
@@ -507,7 +510,7 @@ for (const id of NEW) test(`${id}: on ${SEEDS.length} maps everything can be rea
       assert.notEqual(f, -1);
       if (f === 1) assert.ok((t.kind === "satchel" && !t.in) || P.move.chests.includes(t.kind), `${say}a ${t.kind} on floor 2`);
       if (f === 1 || (!t.hidden && ["satchel", "waystone", "big", "vault", "cart", "shrine", "cloaked"].includes(t.kind))) assert.ok(stands(a, t.x, t.y) && onFloor(f).has(tileNo(a, t)), `${say}the ${t.kind} on floor ${f + 1}`);
-      if (f === 1) for (const l of a.floors.links) assert.ok(l.well || Math.hypot(t.x - l.down.x, t.y - l.down.y) > 40, say + "no find on a link");
+      if (f === 1) for (const l of a.floors.links) assert.ok(Math.hypot(t.x - l.down.x, t.y - l.down.y) > 40, say + "no find on a link");
     }
     assert.equal(floorOf(a, a.things.find((t) => t.kind === "waystone")), 0);
     assert.ok(a.things.filter((t) => floorOf(a, t) === 1).length >= 2, say + "two finds at least to go there for");
@@ -541,7 +544,7 @@ for (const id of NEW) test(`${id}: up and down for real: the stairs both ways, e
       assert.ok(back && back.floor === 0 && back.say === P.back && !back.way);
       assert.deepEqual({ x: me(a).x, y: me(a).y }, st.up);
     }
-    for (const d of drops(a).filter((l) => !l.well)) {
+    for (const d of drops(a)) {
       const hole = hi ? d.down : d.up, land = hi ? d.up : d.down;
       for (const dir of [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]) { // (from each side one can stand on)
         const edge = { x: hole.x - dir.x * 33, y: hole.y - dir.y * 33 };
@@ -555,38 +558,6 @@ for (const id of NEW) test(`${id}: up and down for real: the stairs both ways, e
     }
   }
   assert.ok(fell >= 6, `${fell} falls`);
-});
-
-test("the Archive's openings: a jump anywhere into one lands in the hall under that spot, never in a shelf; walked at, it is an edge", () => {
-  let fell = 0;
-  for (const seed of SEEDS.slice(0, 12)) {
-    const a = quiet(area(seed, { id: "archive" })), up = walkedFrom(a, a.inst.starts.me);
-    const wells = drops(a).filter((l) => l.well);
-    assert.equal(wells.length, 2);
-    for (const l of wells) {
-      const w = l.well;
-      for (let y = w.y + 8; y < w.y + w.h; y += T) for (let x = w.x + 8; x < w.x + w.w; x += T) assert.ok(!stands(a, x, y), "nobody stands on the air");
-      for (const [x, y, dir] of [[w.x + 40, w.y - 12, { x: 0, y: 1 }], [w.x + w.w - 40, w.y + w.h + 12, { x: 0, y: -1 }], [w.x + w.w / 2, w.y - 12, { x: 0, y: 1 }]]) {
-        if (!whole(a, { x, y })) continue;
-        put(a, x, y); a.floors.at = 1; a.floors.cool = null; AB.input(a, { move: dir }); steps(a, 20); AB.input(a, { move: null });
-        assert.equal(floorOf(a, me(a)), 1, "it does not walk over the edge");
-        put(a, x, y); steps(a, 20);
-        const go = leap(a, dir).find((e) => e.kind === "floor");
-        assert.ok(go && go.floor === 0 && go.by === "drop", `seed ${seed}: it fell into the hall`);
-        const m = me(a), under = FL.above(a.map, { x, y: y + dir.y * 40 });
-        assert.ok(whole(a, m) && up.has(tileNo(a, m)), "onto open ground the Waystone can be walked to from");
-        assert.ok(Math.hypot(m.x - under.x, m.y - under.y) < 220, "under the spot, or the nearest floor to it");
-        fell++;
-      }
-    }
-  }
-  assert.ok(fell >= 40, `${fell} falls`);
-  // the guardian up: the fog holds the openings too
-  const b = quiet(area(2, { id: "archive" })), w = drops(b).find((l) => l.well).well;
-  b.phase = "guardian";
-  put(b, w.x + w.w / 2, w.y - 12); b.floors.at = 1; steps(b, 20);
-  const ev = leap(b, { x: 0, y: 1 });
-  assert.ok(!ev.some((e) => e.kind === "floor") && ev.some((e) => e.kind === "jump-back"));
 });
 
 test("each second floor is a place of its own: a lake that glows, a hall under water, a gallery the ink can't reach", () => {
@@ -608,6 +579,10 @@ test("each second floor is a place of its own: a lake that glows, a hall under w
       assert.ok(AB.view(a).adv.hazard);
     }
   }
+  // the lake is lit all round and on its island, whatever else is dark
+  const g = area(5, { id: "grotto" }), h0 = g.floors.plan.lay.heart, isle = { x: h0.x, y: h0.y + g.map.floors[1].y0 * T };
+  assert.ok(HZ.lightAt(g.hazard, isle.x, isle.y) > 0.9);
+  assert.ok(g.hazard.lights.filter((l) => FL.floorAt(g.map, l.y) === 1 && l.r >= 60).length >= 15);
   // an ink wave right across the hall: whoever is in the gallery is neither slowed nor told
   const a = quiet(area(4, { id: "archive" })), st = stairs(a)[0];
   a.calm = true;

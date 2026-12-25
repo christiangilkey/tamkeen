@@ -229,6 +229,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, a.floors && a.floors.plan.hazard === "first" ? FL.firstFloor(shared) : shared, rand) : null; // (prototype adv_floors: some areas' hazard is on floor 1 only)
+  if (a.hazard && a.hazard.parts.dark && floorPlan && floorPlan.lay) for (const l of floorPlan.lay.lights) a.hazard.lights.push({ x: l.x, y: l.y + shared.floors[1].y0 * battlemap.TILE, r: l.r, until: Infinity, moss: true }); // (the lake's own light in the dark)
   if (a.bossesNew) BM.placeSleeper(a, GUARDIANS[guardianKey(area, true)], (x, y) => ground.canStand(shared, x, y, walker("stone"))); // (a boss that sleeps is there from the start)
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
@@ -257,7 +258,7 @@ function lowSpot(a, far = 110, tries = 40) {
   for (let k = 0; k < tries; k++) {
     const p = { x: 24 + a.rand() * (a.width - 48), y: (F.y0 + 1) * T + a.rand() * (F.rows - 2) * T };
     const s = a.ground.safeSpotNear(a.map, p.x, p.y, walker("grove"), { from: fl.anchor });
-    if (s && FL.floorAt(a.map, s.y) === 1 && a.things.every((t) => dist(t, s) > far) && fl.links.every((l) => l.well || dist(l.down, s) > Math.min(far, 70))) return s;
+    if (s && FL.floorAt(a.map, s.y) === 1 && a.things.every((t) => dist(t, s) > far) && fl.links.every((l) => dist(l.down, s) > Math.min(far, 70))) return s;
   }
   return null;
 }
@@ -267,7 +268,7 @@ function findSpot(a, places) {
   const fl = a.floors;
   while (places.length) {
     const p = places.shift(), s = a.ground.safeSpotNear(a.map, p.x, p.y, walker("grove"), { from: fl.anchor });
-    if (s && FL.floorAt(a.map, s.y) === 1 && dist(s, p) < 64 && a.things.every((t) => dist(t, s) > 90) && fl.links.every((l) => l.well || dist(l.down, s) > 60)) return s;
+    if (s && FL.floorAt(a.map, s.y) === 1 && dist(s, p) < 64 && a.things.every((t) => dist(t, s) > 90) && fl.links.every((l) => dist(l.down, s) > 60)) return s;
   }
   return lowSpot(a, 110);
 }
@@ -301,6 +302,7 @@ function layFloors(a, plan, seed) {
       return !!t && t.walk && !t.fixed && !t.burn && !t.flow && !t.spikes && !t.heal && !battlemap.WATERY.has(t.id) && !/rail|bridge/.test(t.id) && a.ground.canStand(map, tx * T + 8, ty * T + 8, W);
     };
     const openAt = (p) => open(Math.floor(p.x / T), Math.floor(p.y / T));
+    const slab = (p, w = 90, h = 48) => !!lay && a.things.some((t) => t.kind === "waystone" && Math.abs(t.x - p.x) < w && Math.abs(t.y - p.y) < h); // (never on the Waystone's slab, 144 x 49)
     const onSheet = (p) => ({ x: p.x, y: p.y + F[1].y0 * T }), lay = plan.lay || null, heart = lay ? onSheet(lay.heart) : null; // (a laid-out floor's own places)
     /** The lower end of a stairway: the nearest plain dry floor under its upper end (the first tries; then any footing). */
     const lowerEnd = (under, dry) => {
@@ -323,7 +325,7 @@ function layFloors(a, plan, seed) {
     };
     for (let n = 0; n < plan.stairs; n++) for (let k = 0; k < (lay ? 300 : 90); k++) { // (the first 60 tries: dry floor at both ends, the stairways well apart; a laid-out floor, under corridors, tries on, closer together)
       const up = spotAt(a, null, n === 0 ? { min: 120, max: 420 } : { min: k < 60 ? 320 : k < 90 ? 220 : 160 });
-      if (!up || !feet(up) || !clearUp(up, 80) || fl.links.some((l) => dist(l.up, up) < (k < 60 ? 360 : k < 90 ? 240 : 170)) || (k < 60 && !openAt(up))) continue;
+      if (!up || !feet(up) || slab(up) || !clearUp(up, 80) || fl.links.some((l) => dist(l.up, up) < (k < 60 ? 360 : k < 90 ? 240 : 170)) || (k < 60 && !openAt(up))) continue;
       const under = FL.below(map, up);
       if (!under) continue;
       const down = lowerEnd(under, k < 60);
@@ -333,10 +335,6 @@ function layFloors(a, plan, seed) {
       break;
     }
     if (!fl.anchor) return; // (no stairway fits: the area stays one floor, and nothing is carried down)
-    if (lay && a.jumpOn) for (const w of lay.wells) { // (the gallery's wide openings: whoever jumps in lands under the spot they jumped to)
-      const well = { x: w.x * T, y: (w.y + F[1].y0) * T, w: w.w * T, h: w.h * T }, down = { x: well.x + well.w / 2, y: well.y + well.h / 2 };
-      fl.links.push({ id: fl.links.length + 1, kind: "drop", from: 1, well, up: FL.above(map, down), down });
-    }
     if (lay) { // (a laid-out floor: its area's rooms and corridors leave few places for a hole, so all of them are looked at, the best kind first)
       const hi = plan.up ? 1 : 0, lo = 1 - hi, end = (l, fl2) => (fl2 ? l.down : l.up); // (the floor the holes are in, and the one they land on)
       const top = hi ? F[1].y0 : F[1].off, start = a.inst.starts.me, fromHi = hi ? fl.anchor : start, fromLo = hi ? start : fl.anchor;
@@ -357,14 +355,14 @@ function layFloors(a, plan, seed) {
       }
       spots.sort((p, q) => p.wet - q.wet || p.roll - q.roll); // (dry at both ends in open floor first; then a wet landing, then beside a wall, then a hole in shallow water)
       const near = (p, q, far) => dist(p, q) <= far;
-      const lays = (s, far) => {
-        if (a.things.some((t) => near(t, s.hole, far) || near(t, s.land, Math.min(70, far))) || near(s.hole, start, 140) || (heart && near(hi ? s.hole : s.land, heart, 90))) return false;
-        if (fl.links.some((l) => !l.well && (near(end(l, hi), s.hole, far) || near(end(l, lo), s.land, Math.min(70, far))))) return false;
+      const lays = (s, far, off = 140) => { // (`far` from finds and other ways, `off` from where the team steps in)
+        if (slab(s.hole, 104, 56) || slab(s.land) || a.things.some((t) => near(t, s.hole, far) || near(t, s.land, Math.min(70, far))) || near(s.hole, start, off) || (heart && near(hi ? s.hole : s.land, heart, 80))) return false;
+        if (fl.links.some((l) => near(end(l, hi), s.hole, far) || near(end(l, lo), s.land, Math.min(70, far)))) return false;
         const r = a.ground.safeSpotNear(map, s.hole.x, s.hole.y, W, { from: fromHi }), g = a.ground.safeSpotNear(map, s.land.x, s.land.y, W, { from: fromLo });
         return !!r && dist(r, s.hole) <= 2 && !!g && dist(g, s.land) <= 2; // (the team can walk to the hole, and from the landing on)
       };
       for (let n = 0; n < plan.drops; n++) {
-        const s = spots.find((q) => lays(q, 110)) || spots.find((q) => lays(q, 64));
+        const s = spots.find((q) => lays(q, 110)) || spots.find((q) => lays(q, 64)) || spots.find((q) => lays(q, 64, 76)) || spots.find((q) => lays(q, 46, 76));
         if (!s) break;
         cutHole(s.tx, s.ty, s.hole);
         fl.links.push({ id: fl.links.length + 1, kind: "drop", ...(hi ? { from: 1 } : {}), up: hi ? s.land : s.hole, down: hi ? s.hole : s.land });
@@ -424,14 +422,6 @@ function changeFloor(a, to, by, events, from = null) {
   const asleep = fl.at > 0 && a.phase === "explore" && a.things.some((t) => t.kind === "waystone" && !t.awake); // (so nobody searches this floor for the Waystone: said the first time, and after a fall)
   events.push({ kind: "floor", by, floor: fl.at, x: m.x, y: m.y, ...(fl.plan.there ? { say: fl.at > 0 ? fl.plan.there : fl.plan.back } : {}), ...(asleep && (by === "drop" || !fl.wayTold) ? { way: fl.plan.up ? "below" : "above" } : {}) });
   if (asleep) fl.wayTold = true;
-}
-/** Where a jump into drop `d` that came down at `p` lands on the floor below: right under it. Under a wide opening, the
- * nearest open ground the team can walk to and from; null when there is none (then it is no way down). */
-function dropLanding(a, d, p) {
-  if (!d.well) return d.from ? d.up : d.down;
-  const under = FL.above(a.map, p);
-  const s = under && a.ground.safeSpotNear(a.map, under.x, under.y, walker("grove"), { from: a.inst.starts.me });
-  return s && FL.floorAt(a.map, s.y) === 0 ? s : null;
 }
 /** Whether a point is on a floor the area's hazard doesn't reach (FLOOR_AREAS `hazard`: "first"). */
 const hazardFree = (a, p) => !!a.floors && a.floors.plan.hazard === "first" && !!p && FL.floorAt(a.map, p.y) !== 0;
@@ -1946,8 +1936,7 @@ function jumpTick(a, h, events) {
   const items = a.run.items, c = a.inst.ctl && a.inst.ctl.me;
   const fits = (x, y) => feetFit(a, m, x, y);
   // (prototype adv_floors) a jump that comes down in a drop's hole falls to the floor below; not while the guardian is up
-  const over = a.floors && a.phase !== "guardian" && !j.back && !j.float ? FL.dropAt(a.floors.links, j.to, battlemap.TILE, FL.floorAt(a.map, j.to.y)) : null;
-  const land = over ? dropLanding(a, over, j.to) : null, drop = land ? over : null;
+  const drop = a.floors && a.phase !== "guardian" && !j.back && !j.float ? FL.dropAt(a.floors.links, j.to, battlemap.TILE, FL.floorAt(a.map, j.to.y)) : null;
   const now = JP.tick(j, h, fits, { // (the jump's items: the cloak's drift while Jump is held, the bottle's float)
     drift: a.jumpHold ? IT.driftMore(items) : 0, float: drop ? 0 : IT.floatSeconds(items), blocked: jumpBlocked(a, j.lv || 0), foot: a.high ? IT.ropeReach(items) : 0,
     move: c && c.move ? c.move : null, speed: LB.speedOf(m.spd) * JP.FLOAT.pace,
@@ -1955,7 +1944,7 @@ function jumpTick(a, h, events) {
   });
   if (drop && (now === "back" || now === "landed")) { // (no footing in the hole, or a floater's feet on it: down it goes)
     a.jumpAt = a.inst.time + JP.JUMP.wait;
-    changeFloor(a, land, "drop", events);
+    changeFloor(a, drop.from ? drop.up : drop.down, "drop", events);
     events.push({ kind: "jump-land", x: m.x, y: m.y, back: false, drop: true });
     return;
   }
@@ -2558,7 +2547,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.floors) v.adv.floors = { at: a.floors.at, n: a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
-    ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name, map: a.map } : {}) };
+    ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
     if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };
