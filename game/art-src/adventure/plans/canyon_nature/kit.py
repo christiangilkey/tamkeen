@@ -16,14 +16,21 @@ class Cell:
         """Typed rows: 'y x0 letters'; '.' leaves what is there."""
         for ln in text.strip().splitlines():
             y, x0, r = ln.split()
+            y, x0 = int(y) + dy, int(x0) + dx
+            if x0 < 0 or x0 + len(r) > s.w: print('row outside the cell:', ln, 'ends at', x0 + len(r) - 1)
             for i, ch in enumerate(r):
-                if ch != '.': s.p[(int(x0) + i + dx, int(y) + dy)] = key[ch]
+                if ch != '.' and 0 <= x0 + i < s.w: s.p[(x0 + i, y)] = key[ch]
+    def stamp(s, text, key, x, y, step=0):
+        """A typed block of digits (tones) at x, y; step moves every tone up or down the ramp."""
+        for j, r in enumerate(text.strip('\n').splitlines()):
+            for i, ch in enumerate(r):
+                if ch != '.': s.p[(x + i, y + j)] = key[str(max(0, min(7, int(ch) + step)))] if ch.isdigit() else key[ch]
     def outline(s):
         body = set(s.p)
         for x, y in body:
             for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 q = (x + d[0], y + d[1])
-                if q not in body: s.p[q] = OUT
+                if q not in body and 0 <= q[0] < s.w and 0 <= q[1] < s.h: s.p[q] = OUT
     def shadow(s, spans):
         for y, x0, x1 in spans:
             for x in range(x0, x1 + 1): s.p.setdefault((x, y), SHADOW)
