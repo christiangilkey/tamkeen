@@ -85,7 +85,7 @@ const HELD = [];
 const BOSSES = {
   boss: "silat/sprout",
   "boss/ifrit": "flare_up out",
-  "boss/tide_leviathan": "dive leap splash stranded swim wake",
+  "boss/tide_leviathan": "dive splash stranded swim wake",
   "boss/marid": "struck throw",
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",

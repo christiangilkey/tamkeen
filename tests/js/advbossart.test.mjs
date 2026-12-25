@@ -7,6 +7,7 @@ import fs from "node:fs";
 import { TIDE } from "../../web/js/game/advboss-tide.js";
 import { artSwitches } from "../../web/js/game/artgate.js";
 import { bossDress } from "../../web/js/game/advboss-dress.js";
+import { SHEETS } from "../../web/js/game/advboss-art.js";
 
 const drew = [];
 const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => { if (k === "drawImage") drew.push(a); }), set: (t, k, v) => { t[k] = v; return true; } });
@@ -98,6 +99,10 @@ test("flaring up: his six pictures once, 112 px, feet on row 106; until they are
   assert.equal(withFx().D.frame(ifrit({ fire: "flares", t: 0.1 }), 0).img, OUT);
 });
 
+const LEAP = "boss/tide_leviathan/leap.png";
+/** `fn` with the leap's strip in, though it waits to be redrawn; `row`: with another strip's row. */
+const withLeap = (fn, row = {}) => { const was = SHEETS[LEAP]; SHEETS[LEAP] = { ...was, waits: false, ...row }; try { return fn(); } finally { SHEETS[LEAP] = was; } };
+
 // The rest of the finished pictures (2026-12-25): the leviathan in the water and in the air, the Marid's rods and his throw.
 const SIZES = { "boss/tide_leviathan/swim.png": [512, 96], "boss/tide_leviathan/dive.png": [640, 96], "boss/tide_leviathan/leap.png": [512, 96], "boss/tide_leviathan/wake.png": [512, 32], "boss/tide_leviathan/splash.png": [576, 64], "boss/tide_leviathan/stranded.png": [896, 96],
   "boss/marid/struck.png": [384, 96], "boss/marid/throw.png": [640, 96], "adventure/things/storm_rod.png": [192, 80], "adventure/things/storm_rod_bent.png": [256, 48], "adventure/fx/storm_rod_fly.png": [32, 48], "adventure/things/iron_rod.png": [32, 48], "boss/ifrit/flare_up.png": [672, 112], "adventure/things/ifrit_vent.png": [192, 48], "adventure/fx/ifrit_steam.png": [576, 96] };
@@ -110,10 +115,14 @@ const all = () => {
 };
 
 test("the strips in the game are the sizes the code cuts them by, each behind the switch", () => {
-  for (const [f, size] of Object.entries(SIZES)) { assert.deepEqual(pngSize(f), size, f); if (!/iron_rod/.test(f)) assert.deepEqual(artSwitches(f), ["adv_boss_ideas"], f); }
+  for (const [f, row] of Object.entries(SHEETS)) { // (its row in advboss-art.js: whole pictures, and as many as its moments name)
+    if (row.waits) { assert.ok(!fs.existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), `${f} is in: take its waits out`); continue; }
+    const [w, h] = pngSize(f); assert.equal(h, row.h, f); assert.equal(w % row.w, 0, f); if (row.parts) assert.equal(w / row.w, row.parts.length, f);
+  }
+  for (const [f, size] of Object.entries(SIZES)) if (!(SHEETS[f] || {}).waits) { assert.deepEqual(pngSize(f), size, f); if (!/iron_rod/.test(f)) assert.deepEqual(artSwitches(f), ["adv_boss_ideas"], f); }
 });
 
-test("the leviathan's dive: its tail standing up is held longest, inside the same warning; then the leap, and flat on the sand", () => {
+test("the leviathan's dive: its tail standing up is held longest, inside the same warning; then the leap, and flat on the sand", () => withLeap(() => {
   const { D } = all(), W = 1.7, up = W - TIDE.flyS, at = (t) => D.frame(lev({ tide: "swim", under: { t, till: up }, fly: t >= up ? 1 - (W - t) / TIDE.flyS : null }), 0), held = {};
   for (let t = 0; t < W; t += 0.01) { const fr = at(t), k = `${fr.name}${fr.i + 1}`; held[k] = (held[k] || 0) + 1; }
   assert.deepEqual(Object.keys(held), ["dive1", "dive2", "dive3", "dive4", "dive5", "leap1", "leap2", "leap3"]);
@@ -122,6 +131,19 @@ test("the leviathan's dive: its tail standing up is held longest, inside the sam
   assert.equal(`${down.name}${down.i}`, "leap3"); assert.match(after.img.file, /stranded/);
   const foot = (fr) => { const q = all(); q.D.picture(lev({ t: 0.1 }), 0, fr, 100, 100); return q.drew[0].slice(5, 7); };
   assert.deepEqual(foot(down), foot(after), "and rolls over where it lies: no jump");
+}));
+
+test("until its leap is redrawn: never asked for, its old picture carried over whole in an arc; and a new strip needs only its row", () => {
+  const f = (fly) => lev({ tide: "swim", fly }), q = all(), asked = new Set();
+  assert.equal(SHEETS[LEAP].waits, true); assert.equal(artSwitches(LEAP), null, "and not named in artgate.js");
+  const D = bossDress({ ctx: {}, want: (file) => { asked.add(file); return null; }, strip: () => null }); D.ground({ adv: { foes: [lev({ tide: "gone" })] } }, 0); D.frame(f(0.5), 0); D.frame(lev({ t: 0.01 }), 0); D.noShadow(lev({ tide: "back" }));
+  assert.ok(asked.has("boss/tide_leviathan/swim.png") && !asked.has(LEAP));
+  const at = (fly) => { q.drew.length = 0; const fr = { img: { file: "old" }, sx: 192, size: 96 }; const tall = q.D.picture(f(fly), 0, fr, 100, 100); return [q.drew.length, q.drew[0].slice(3, 5), tall]; };
+  assert.deepEqual(at(0), [1, [96, 96], 90]); assert.deepEqual(at(0.5), [1, [96, 96], 124], "whole, lifted off the ground");
+  assert.match(q.D.frame(lev({ t: 0.01 }), 0).img.file, /stranded/, "it comes down straight onto its back");
+  // a strip of 6 pictures, 160 x 112, its ground line on row 100: the row says so, and the drawing follows
+  const old = SIZES[LEAP]; SIZES[LEAP] = [960, 112];
+  try { withLeap(() => { const p = all(), show = (fly) => p.D.frame(f(fly), 0); assert.deepEqual([0, 0.25, 0.5, 0.7, 0.9].map((t) => show(t).i), [0, 1, 2, 3, 4]); assert.equal(p.D.frame(lev({ t: 0.01 }), 0).i, 5); p.D.picture(f(0.5), 0, show(0.5), 100, 100); assert.deepEqual(p.drew[0], [LEAP, 320, 0, 160, 112, -80, -100, 160, 112]); }, { w: 160, h: 112, mid: 80, row: 100, air: [0.2, 0.4, 0.6, 0.8] }); } finally { SIZES[LEAP] = old; }
 });
 
 test("in the water its waterline is on its spot, the wake only where it stands in it, and no coil of it over dry sand", () => {
@@ -138,7 +160,7 @@ test("in the water its waterline is on its spot, the wake only where it stands i
 test("beaten in the water it goes under; heaving itself back it lies on its belly", () => {
   const { D } = all(), at = (leaveT) => D.falls(lev({ tide: "swim" }, { leaving: true, leaveT }), 0);
   assert.deepEqual([0, 0.15, 0.25, 0.5, 0.9].map((t) => at(t).i), [0, 1, 2, 3, 4]); assert.ok([0, 0.9].every((t) => at(t).name === "dive"));
-  assert.equal(D.frame(lev({ tide: "back" }), 0).name, "leap"); assert.equal(D.noShadow(lev({ tide: "back" })), true);
+  withLeap(() => { assert.equal(D.frame(lev({ tide: "back" }), 0).name, "leap"); assert.equal(D.noShadow(lev({ tide: "back" })), true); });
 });
 
 const storm = (show = {}, more = {}) => ({ id: 7, boss: "marid", x: 200, y: 100, face: -1, show: { storm: "well", rods: [], back: null, now: 10, ...show }, ...more });

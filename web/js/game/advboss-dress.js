@@ -6,6 +6,7 @@ import { dressMore } from "./advboss-dress2.js";
 import { dressLast } from "./advboss-dress3.js";
 import { dressTale } from "./advboss-dress4.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
+import { SHEETS, sheets } from "./advboss-art.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
@@ -14,6 +15,7 @@ export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tid
 
 export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
+  const { has, pic, paint } = sheets({ ctx, want }); // (every new strip: its size and its pictures, advboss-art.js)
   /** A word in ink, made to fit `w` by `h`: smaller when it is long, never cut off. Right-to-left words from the right. A
    * hit with no card (no word) is a stroke of the pen. */
   function ink(word, x, y, w, h, { colour = INK, bold = 700, mid = false } = {}) {
@@ -50,41 +52,31 @@ export function bossDress({ ctx, strip, want = () => null }) {
   const puff = (x, y, r, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(R(x), R(y), Math.max(0, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
   /** The Ifrit's effects, each by its stand-in below until its file is there (all wait behind adv_boss_ideas, artgate.js).
    * His smoke is in his own put-out picture: nothing here adds any. */
-  const FLARE = "boss/ifrit/flare_up.png", VENT = "adventure/things/ifrit_vent.png", STEAM = "adventure/fx/ifrit_steam.png", STEAM_S = 0.72;
-  /** The leviathan in the water: its strips are 128 x 96 with the waterline on row 90. Each picture's parts: the columns it
-   * takes up, and where it stands in the water. A part over dry sand isn't drawn, so no coil of it ever lies on the beach;
-   * its first (as it dives, its last) always is. */
-  const LEV = "boss/tide_leviathan/", NECK = [[0, 58, [23, 55]], [58, 103, [59, 73], [91, 102]], [103, 128, [104, 127]]];
-  const PARTS = { swim: [NECK, NECK, NECK, NECK], dive: [
-    [[0, 71, [49, 68]], [71, 119, [76, 90], [106, 117]], [119, 128, [121, 127]]], [[0, 73, [5, 33], [50, 68]], [73, 119, [79, 115]], [119, 128, [122, 127]]],
-    [[0, 66, [2, 26], [50, 62]], [66, 99, [71, 94]], [99, 128, [103, 111]]], [[64, 128, [79, 94]], [0, 64, [19, 52]]], [[0, 128, [48, 90]]]] };
-  /** Which picture of its dive: down in three quick ones; its tail standing up, the sign that it is about to leap, longest; gone. */
-  const DIVE = [0.12, 0.24, 0.36], GONE_S = 0.15;
-  const diving = (u) => { const i = DIVE.findIndex((t) => u.t < t); return i >= 0 ? i : u.t < u.till - GONE_S ? 3 : 4; };
-  const lev = (name, i) => { const img = want(`${LEV}${name}.png`); return img && { img, sx: i * 128, size: 96, wide: 128, name, i }; };
+  const FLARE = "boss/ifrit/flare_up.png", VENT = "adventure/things/ifrit_vent.png", STEAM = "adventure/fx/ifrit_steam.png", OUT = "boss/ifrit/out.png", STEAM_S = 0.72;
+  /** The leviathan in the water, part by part (advboss-art.js), so that no coil of it ever lies on the beach. */
+  const LEV = "boss/tide_leviathan/", lev = (name, i) => pic(`${LEV}${name}.png`, i);
+  /** Which picture of its dive: down in quick ones; its tail standing up, the sign that it is about to leap, longest; gone. */
+  const diving = (u) => (n) => { const d = SHEETS[`${LEV}dive.png`], i = d.down.findIndex((t) => u.t < t); return i >= 0 ? i : u.t < u.till - d.gone ? n - 2 : n - 1; };
   function afloat(f, now, fr, x, y) {
-    const s = f.show, wake = want(`${LEV}wake.png`), wet = s.wet, calm = wantsCalm(), k = calm ? 0 : Math.floor(now / 180) % 4;
-    ctx.save(); ctx.translate(x + R(s.nudge || 0) + (f.hurt && !calm ? (Math.floor((f.hurtT || 0) * 8) % 2 ? 2 : -2) : 0), y); if (f.face > 0) ctx.scale(-1, 1);
-    PARTS[fr.name][fr.i].forEach(([c0, c1, ...feet], n) => {
+    const s = f.show, wet = s.wet, calm = wantsCalm(), wake = lev("wake", (n) => (calm ? 0 : Math.floor(now / 180) % n));
+    ctx.save(); if (f.leaving) ctx.globalAlpha = 1 - f.leaveT * 0.6; ctx.translate(x + R(s.nudge || 0) + (f.hurt && !calm ? (Math.floor((f.hurtT || 0) * 8) % 2 ? 2 : -2) : 0), y); if (f.face > 0) ctx.scale(-1, 1);
+    (fr.parts[fr.i] || [[0, fr.w]]).forEach(([c0, c1, ...feet], n) => { // (a picture with no parts written down: whole)
       if (n && wet && feet.some(([p, q]) => !wet[p >> 3] || !wet[Math.min(15, q >> 3)])) return;
-      ctx.drawImage(fr.img, fr.sx + c0, 0, c1 - c0, 96, c0 - 64, -90, c1 - c0, 96);
-      if (wake) for (const [p, q] of feet) { const a = Math.max(0, p - 3), b = Math.min(128, q + 4); ctx.drawImage(wake, k * 128 + a, 0, b - a, 32, a - 64, -14, b - a, 32); }
+      ctx.drawImage(fr.img, fr.sx + c0, 0, c1 - c0, fr.h, c0 - fr.mid, -fr.row, c1 - c0, fr.h);
+      if (wake) for (const [p, q] of feet) { const a = Math.max(0, p - 3), b = Math.min(wake.w, q + 4); ctx.drawImage(wake.img, wake.sx + a, 0, b - a, wake.h, a - wake.mid, -wake.row, b - a, wake.h); }
     });
     ctx.restore();
-    return 71;
+    return fr.tall;
   }
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
       ground(f, now, v, slab = null) { // (`slab`: once more on the Waystone's slab, and only there: never over a warning beside it)
-        const calm = wantsCalm(), s = f.show, vent = strip(VENT), steam = strip(STEAM), after = (s.now || 0) - (s.outAt || 0);
+        const calm = wantsCalm(), s = f.show, vent = want(VENT), after = (s.now || 0) - (s.outAt || 0), steam = pic(STEAM, (n) => (after / STEAM_S) * n);
         want(FLARE); // (ready for his first flare-up)
         ctx.save();
         if (slab) { ctx.beginPath(); ctx.rect(R(slab.x) - 72, R(slab.y) - 24, 144, 49); ctx.clip(); }
-        if (vent) for (const o of s.vents) { // 48 x 48, the ground on row 44: ready (two, breathing), boiling, dry
-          const i = !o.ready ? 3 : o.boils ? 2 : calm ? 0 : Math.floor(now / 200) % 2;
-          ctx.drawImage(vent.img, i * 48, 0, 48, 48, R(o.x) - 24, R(o.y) - 44, 48, 48);
-        }
+        if (vent) for (const o of s.vents) paint(pic(VENT, !o.ready ? 3 : o.boils ? 2 : calm ? 0 : Math.floor(now / 200) % 2), R(o.x), R(o.y)); // ready (two, breathing), boiling, dry
         else for (const o of s.vents) {
           ctx.fillStyle = "#2e222f"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 22, 15, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = o.ready ? "#c7dcd0" : "#625565"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 19, 12, 0, 0, Math.PI * 2); ctx.fill(); // (a pale crust; a dry one is grey, and gives no steam)
@@ -92,16 +84,16 @@ export function bossDress({ ctx, strip, want = () => null }) {
           if (o.ready) { ctx.fillStyle = "#30e1b9"; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); }
           for (let q = 0; q < 8; q++) { const a = q * 0.785 + 0.3, r = 20 + (q % 3) * 2; ctx.fillStyle = q % 2 ? "#7f708a" : "#9babb2"; ctx.fillRect(R(o.x + Math.cos(a) * r) - 2, R(o.y + 1 + Math.sin(a) * r * 0.64) - 1, 5, 3); }
         }
-        // the steam that puts him out, once: 96 x 96, his feet on row 93. A low wide bank, so it lies under every warning and the player
-        if (steam && s.fire === "out" && after >= 0 && after < STEAM_S) ctx.drawImage(steam.img, Math.min(5, Math.floor((after / STEAM_S) * 6)) * 96, 0, 96, 96, R(f.x) - 48, R(f.y) - 93, 96, 96);
+        // the steam that puts him out, once. A low wide bank, so it lies under every warning and the player
+        if (steam && s.fire === "out" && after >= 0 && after < STEAM_S) paint(steam, R(f.x), R(f.y));
         ctx.restore();
       },
       frame(f, now) {
-        const s = f.show, own = want("boss/ifrit/out.png"); // (put out: its fire dying down, 3, then crouched round its last spark, 4)
-        if (s.fire === "flares" && want(FLARE)) return cut(FLARE, Math.min(5, Math.floor(s.t * 6))); // (112 px, his feet on row 106; the last is his usual picture)
+        const s = f.show, own = want(OUT), dies = SHEETS[OUT].change; // (put out: its fire dying down, then crouched round its last spark)
+        if (s.fire === "flares" && want(FLARE)) return pic(FLARE, (n) => s.t * n); // (the last is his usual picture)
         if (own && s.fire !== "burns") want("boss/ifrit/faint.png"); // (ready for when it flares up)
-        if (own && s.fire === "out") return cut("boss/ifrit/out.png", s.t < 0.12 ? Math.floor(s.t / 0.04) : 3 + (wantsCalm() ? 0 : Math.floor(now / 200) % 4));
-        if (own && s.fire === "flares" && s.t < 0.6) return cut("boss/ifrit/out.png", 2 - Math.floor(s.t / 0.2)); // (and up again the same way)
+        if (own && s.fire === "out") return pic(OUT, (n) => (s.t < 0.12 ? Math.floor((s.t / 0.12) * dies) : dies + (wantsCalm() ? 0 : Math.floor(now / 200) % (n - dies))));
+        if (own && s.fire === "flares" && s.t < 0.6) return pic(OUT, dies - 1 - Math.floor((s.t / 0.6) * dies)); // (and up again the same way)
         if (own && s.fire === "flares") return cut("boss/ifrit/faint.png", s.t < 0.8 ? 1 : 0);
         if (s.fire === "out") return cut("boss/ifrit/faint.png", s.t < 0.06 ? 2 : s.t < 0.12 ? 3 : wantsCalm() ? 5 : 4 + (Math.floor(now / 500) % 2));
         if (s.fire === "flares") return cut("boss/ifrit/faint.png", Math.max(0, 4 - Math.floor(s.t * 5)));
@@ -109,11 +101,11 @@ export function bossDress({ ctx, strip, want = () => null }) {
       },
       /** Put out it is smaller; each time it flares up it burns a little taller. */
       picture(f, now, fr, x, y) {
-        const s = f.show, tall = 1 + 0.05 * (s.big || 0), low = want("boss/ifrit/out.png") ? 1 : 0.82, k = s.fire === "out" ? low : s.fire === "flares" ? low + (tall - low) * s.t : tall; // (drawn crouched, it needs no shrinking)
+        const s = f.show, tall = 1 + 0.05 * (s.big || 0), low = want(OUT) ? 1 : 0.82, k = s.fire === "out" ? low : s.fire === "flares" ? low + (tall - low) * s.t : tall; // (drawn crouched, it needs no shrinking)
         ctx.save(); ctx.translate(x, y + (s.fire === "burns" && !wantsCalm() ? R(Math.sin(now / 420) * 1.5) : 0)); ctx.scale(f.face > 0 ? -k : k, k);
-        ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+        if (fr.w) paint(fr, 0, 0); else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
         ctx.restore();
-        return R(Math.min(96, fr.size) * k) - 6 - (s.fire !== "out" ? 0 : low === 1 && s.t < 0.08 ? 16 : 34);
+        return R((fr.tall ? fr.tall + 6 : fr.size) * k) - 6 - (s.fire !== "out" ? 0 : low === 1 && s.t < 0.08 ? 16 : 34);
       },
       over(f, now) {
         const s = f.show, calm = wantsCalm(), T = s.now || 0;
@@ -191,32 +183,41 @@ export function bossDress({ ctx, strip, want = () => null }) {
       bar: false, // (the page filling up is its health bar)
     },
     tide: {
-      ground() { for (const n of ["swim", "dive", "leap", "wake", "splash"]) want(`${LEV}${n}.png`); }, // (asked for while the foam comes in, before it shows itself)
-      /** Lying on the sand, on its back: 4 pictures that go round, and 3 it rolls through as it is hit, each 128 wide. (Until
-       * they have loaded, the last ones of its fall.) */
+      ground() { for (const n of ["swim", "dive", "leap", "wake", "splash"]) has(`${LEV}${n}.png`); }, // (asked for while the foam comes in, before it shows itself)
+      /** Swimming, diving, leaping; then on the sand on its back, going round, and rolled over as it is hit. Until a strip is
+       * there: its old pictures (in the water cut off at the waterline; in the air and heaving itself back, the last of its attack). */
       frame(f, now) {
-        const s = f.show, own = want("boss/tide_leviathan/stranded.png");
-        const flat = lev("leap", 3); // (flat on its belly: as it comes down, and as it heaves itself back)
-        if (f.leaving && s.tide !== "dry") return s.tide === "back" ? flat : s.tide === "swim" ? lev("dive", [0.1, 0.2, 0.3, 0.75].filter((t) => f.leaveT >= t).length) : null; // (beaten in the water it goes under for good)
-        if (s.tide === "swim") { const own = s.fly != null ? lev("leap", s.fly < 0.3 ? 0 : s.fly < 0.65 ? 1 : 2) : s.under ? lev("dive", diving(s.under)) : lev("swim", wantsCalm() ? 0 : Math.floor(now / 180) % 4); if (own) return own; }
+        const s = f.show, calm = wantsCalm();
+        const flat = lev("leap", (n) => n - 1); // (flat on its belly: as it comes down, and as it heaves itself back)
+        if (f.leaving && s.tide !== "dry") return s.tide === "back" ? flat : s.tide === "swim" ? lev("dive", SHEETS[`${LEV}dive.png`].sinks.filter((t) => f.leaveT >= t).length) : null; // (beaten in the water it goes under for good)
+        if (s.tide === "swim") {
+          if (s.fly != null) return lev("leap", SHEETS[`${LEV}leap.png`].air.filter((t) => s.fly >= t).length) || cut(`${LEV}attack.png`, 2);
+          const own = s.under ? lev("dive", diving(s.under)) : lev("swim", (n) => (calm ? 0 : Math.floor(now / 180) % n));
+          if (own) return own;
+        }
         if (flat && (s.tide === "back" || (s.tide === "dry" && s.t < 0.06))) return flat;
-        if (own && s.tide === "dry") return { img: own, sx: 128 * (f.hurt ? 4 + Math.min(2, Math.floor((f.hurtT || 0) * 3)) : wantsCalm() ? 0 : Math.floor(now / 200) % 4), size: 96, wide: 128 };
-        if (s.tide === "dry") return cut("boss/tide_leviathan/faint.png", s.t < 0.04 ? 3 : wantsCalm() ? 4 : 4 + (Math.floor(now / 420) % 2));
-        if (s.tide === "back") return cut("boss/tide_leviathan/attack.png", 2);
+        const loop = SHEETS[`${LEV}stranded.png`].loop, own = s.tide === "dry" && lev("stranded", (n) => (f.hurt ? loop + Math.floor((f.hurtT || 0) * (n - loop)) : calm ? 0 : Math.floor(now / 200) % loop));
+        if (own) return own;
+        if (s.tide === "dry") return cut(`${LEV}faint.png`, s.t < 0.04 ? 3 : calm ? 4 : 4 + (Math.floor(now / 420) % 2));
+        if (s.tide === "back") return cut(`${LEV}attack.png`, 2);
         return null;
       },
       /** In the water its picture is cut off at the waterline, foam round it; diving, it goes down to the tips of its fins. */
       picture(f, now, fr, x, y) {
         const s = f.show;
         if (s.tide === "gone") return 0;
-        if (PARTS[fr.name]) return afloat(f, now, fr, x, y);
-        if (fr.wide) {
-          const up = fr.name === "leap" && fr.i < 3; // (in the air: a smaller shadow under it; none as it breaks the water)
-          if (!up || fr.i) { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, up ? 34 : 54, up ? 5 : 8, 0, 0, Math.PI * 2); ctx.fill(); }
-          ctx.save(); ctx.translate(x, y); if (f.face > 0) ctx.scale(-1, 1);
-          ctx.drawImage(fr.img, fr.sx, 0, fr.wide, fr.size, -fr.wide / 2, -fr.size + 6, fr.wide, fr.size);
-          ctx.restore();
-          return up ? 71 : 50; // (its legs in the air)
+        if (fr.parts) return afloat(f, now, fr, x, y);
+        const under = (rx, ry) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+        if (fr.w) {
+          const up = !!fr.air && fr.i < fr.n - 1; // (in the air: a smaller shadow under it; none as it breaks the water)
+          if (!up || fr.i) under(up ? 34 : 54, up ? 5 : 8);
+          ctx.save(); ctx.translate(x, y); if (f.face > 0) ctx.scale(-1, 1); paint(fr, 0, 0); ctx.restore();
+          return fr.air && !up ? fr.flat : fr.tall;
+        }
+        if (s.fly != null) { // (STAND-IN for the leap: its old picture, whole, carried over in an arc)
+          const lift = R(34 * Math.sin(Math.PI * s.fly)), h = fr.size;
+          under(34, 5); ctx.save(); ctx.translate(x, y - lift); if (f.face > 0) ctx.scale(-1, 1); ctx.drawImage(fr.img, fr.sx, 0, h, h, -R(h / 2), -h + 6, h, h); ctx.restore();
+          return h - 6 + lift;
         }
         if (s.tide !== "swim") return null;
         const calm = wantsCalm(), dip = R(24 + 46 * (s.dive || 0) + (calm ? 0 : Math.sin(now / 420) * 1.5)), h = fr.size - 6 - dip;
@@ -239,16 +240,16 @@ export function bossDress({ ctx, strip, want = () => null }) {
           for (let q = 0; q < 18; q++) { const a = q * 2.4, d = 24 + 30 * t; ctx.fillStyle = q % 2 ? "#e6904e" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * d), R(f.y + Math.sin(a) * d * 0.4 - 14 * Math.sin(Math.PI * t)), 3, 2); }
         }
         if (!b) return;
-        const t = clamp((s.now - b.at) / 0.6), own = want(`${LEV}splash.png`);
+        const t = clamp((s.now - b.at) / 0.6), own = lev("splash", (n) => t * n);
         if (t >= 1) return;
-        if (own) { ctx.drawImage(own, Math.min(5, Math.floor(t * 6)) * 96, 0, 96, 64, R(b.x) - 48, R(b.y) - 60, 96, 64); return; } // (its water line on row 60)
+        if (own) { paint(own, R(b.x), R(b.y)); return; }
         for (let q = 0; q < 24; q++) {
           const a = (q / 24) * Math.PI * 2, d = 18 + 34 * t, up = (26 + (q % 5) * 7) * Math.sin(Math.PI * t);
           ctx.fillStyle = q % 3 ? FOAM : SEA; const w = t > 0.7 ? 2 : 4;
           ctx.fillRect(R(b.x + Math.cos(a) * d), R(b.y + Math.sin(a) * d * 0.35 - up), w, w);
         }
       },
-      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone" || (f.show.tide === "dry" && !!want("boss/tide_leviathan/stranded.png")) || (f.show.tide === "back" && !!want(`${LEV}leap.png`)), // (no round shadow: none in the water, its own long one on the sand)
+      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone" || (f.show.tide === "dry" && !!has(`${LEV}stranded.png`)) || (f.show.tide === "back" && !!has(`${LEV}leap.png`)), // (no round shadow: none in the water, its own long one on the sand)
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
@@ -260,7 +261,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */
-    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want("boss/ifrit/out.png")) || (s.tide === "dry" ? want(`${LEV}stranded.png`) : s.tide && want(`${LEV}dive.png`) && want(`${LEV}leap.png`))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
+    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want(OUT)) || (s.tide === "dry" ? has(`${LEV}stranded.png`) : s.tide && has(`${LEV}dive.png`))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
     /** One with no picture of its own yet, painted; how tall it stands, or null. */

@@ -745,7 +745,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     if (!DRESS.noShadow(f) || (f.leaving && !(fr && fr.name === "dive"))) shadow(x, y, 30, 8); // (none on the water it goes under in)
-    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands)
+    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
     if (fr && own == null) {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
@@ -754,9 +754,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const struck = f.leaving && f.fell && f.leaveT < 0.07 && !stillOn() ? FIN.white(f, fr) : null; // (the finishing blow)
       const cell = fr.sx / fr.size;
       if (foeRim && !f.leaving && Number.isInteger(cell)) { ctx.globalAlpha = foeRim; ctx.drawImage(outlineOf(fr.img, Math.max(1, Math.round(fr.img.width / fr.size))), cell * (fr.size + 2), 0, fr.size + 2, fr.size + 2, -Math.round(fr.size / 2) - 1, -fr.size + 5, fr.size + 2, fr.size + 2); ctx.globalAlpha = 1; } // (the same faint line as a foe's)
-      const wide = fr.wide || fr.size; // (the leviathan on its back is wider than it is tall)
-      if (struck) ctx.drawImage(struck, -Math.round(wide / 2), -fr.size + 6);
-      else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -Math.round(wide / 2), -fr.size + 6, wide, fr.size);
+      const wide = fr.wide || fr.size, mid = fr.mid ?? Math.round(wide / 2), row = fr.row ?? fr.size - 6; // (the leviathan on its back is wider than it is tall; its place on the ground: advboss-art.js)
+      if (struck) ctx.drawImage(struck, -mid, -row);
+      else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -mid, -row, wide, fr.size);
       ctx.restore();
     }
     const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now);
