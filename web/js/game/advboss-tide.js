@@ -97,10 +97,20 @@ function lendTide({ a, api }) {
   if (a.hazard) Object.assign(a.hazard.parts.tide, { low: new Set(), state: "low", next: 1e9 });
 }
 const letGo = ({ a, f, api }) => { if (api.hz.letTide) api.hz.letTide(a.hazard, 1.2, () => !!f.leave); }; // (once it has gone under: it dives into its own water. Only worn down, adv_finishers, it keeps it: it may get its breath back)
-/** The nearest water to (x, y), for it to slip back into. */
+/** How much of its length would be over water at (x, y): 0 to 8, eight places along its 128 px. */
+const length = (a, s, x, y) => { let n = 0; for (let dx = -56; dx <= 56; dx += 16) if (wetAt(a, s, x + dx, y)) n++; return n; };
+const LONG = 6; // (so much of it, and it lies in water: a puddle or a strait two tiles wide is no place for it)
+/** The nearest water to (x, y) with room for it, for it to slip back into; without any, the widest there is. */
 function waterNear(ctx, s, x, y, far = 200) {
-  for (let r = 8; r <= far; r += 8) for (let q = 0; q < 16; q++) { const px = x + Math.cos(q * 0.3927) * r, py = y + Math.sin(q * 0.3927) * r; if (wetAt(ctx.a, s, px, py) && wetAt(ctx.a, s, px, py + 8) && ctx.api.canStand(px, py)) return { x: px, y: py }; }
-  return null;
+  let best = null;
+  for (let r = 8; r <= far; r += 8) for (let q = 0; q < 16; q++) {
+    const px = x + Math.cos(q * 0.3927) * r, py = y + Math.sin(q * 0.3927) * r;
+    if (!wetAt(ctx.a, s, px, py) || !wetAt(ctx.a, s, px, py + 8) || !ctx.api.canStand(px, py)) continue;
+    const n = length(ctx.a, s, px, py);
+    if (n >= LONG) return { x: px, y: py };
+    if (!best || n > best.n) best = { x: px, y: py, n };
+  }
+  return best;
 }
 /** Which of its parts are over water, for the drawing: 16 places along its 128 px picture (faces left), and how far it is
  * drawn back from the sand it is nosing at, so that its neck comes up out of water (px). */
@@ -114,9 +124,10 @@ function parts({ a, f }, s, h) {
 function swim(ctx, s) {
   const { a, f, me, d, api } = ctx, to = Math.atan2(me.y - f.y, me.x - f.x) + (d < TIDE.sprayAt ? Math.PI : 0);
   if (d >= TIDE.sprayAt && d < TIDE.sprayAt + 22) return;
+  const room = Math.min(LONG, length(a, s, f.x, f.y));
   for (const k of [0, 0.6, -0.6, 1.2, -1.2]) {
     const x = f.x + Math.cos(to + k) * 14, y = f.y + Math.sin(to + k) * 14;
-    if (!wetAt(a, s, x, y) || !api.canStand(x, y)) continue;
+    if (!wetAt(a, s, x, y) || !api.canStand(x, y) || length(a, s, x, y) < room) continue;
     const was = { x: f.x, y: f.y };
     api.walkTo({ x, y }, 1);
     if (wetAt(a, s, f.x, f.y)) return;

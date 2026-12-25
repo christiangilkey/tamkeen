@@ -35,6 +35,7 @@ export function dressMore({ ctx, cut, want, puff }) {
     ctx.save(); ctx.translate(R(x), R(y)); ctx.rotate(turn); ctx.scale(k, k); ctx.drawImage(img, (wantsCalm() ? 0 : Math.floor(now / 80) % 2) * 16, 0, 16, 48, -8, -24, 16, 48); ctx.restore();
   }
   function rod(r, now, T) {
+    if (r.fly) { flying(r.fly.x, r.fly.y, r.fly.turn, now, r.fly.k); return; }
     const calm = wantsCalm(), up = r.state === "up", own = want(ROD), bent = want(BENT);
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(r.x), R(r.y) - 1, 11, 4, 0, 0, TURN); ctx.fill();
     if (up && own) { // 48 x 80, the ground on row 79: ready (a ball of sparks round its head), called (a tall bolt up from it)
@@ -108,7 +109,14 @@ export function dressMore({ ctx, cut, want, puff }) {
         return u != null && own ? wide(throwing(u)) : null;
       },
       picture(f, now, fr, x, y) { half(fr, x, y + (fr.wide ? 0 : R(Math.sin(now / 420) * 1.5)), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
-      things(f) { return f.leaving ? [] : f.show.rods.map((r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: f.show.now })); },
+      things(f) {
+        const s = f.show, T = s.now || 0, one = (r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: s.now });
+        if (f.leaving) return [];
+        if (!s.pull) return s.rods.map(one);
+        // torn out, all of them: over they go, end over end, into his lamp (one that stood behind him stays behind him)
+        const t = clamp((T - s.pull.at) / 1.1), e = t * t, lx = f.x + (f.face > 0 ? 22 : -22), ly = f.y - 14;
+        return t < 1 ? s.pull.rods.map((r) => one({ x: r.x, y: r.y, fly: { x: r.x + (lx - r.x) * e, y: r.y - 24 + (ly - r.y + 24) * e - 44 * Math.sin(Math.PI * t), turn: wantsCalm() ? 0 : t * 9, k: 1 - 0.7 * clamp((t - 0.8) / 0.2) } })) : [];
+      },
       ground(f, now, v) { // the level's own strike mark on his called lightning
         for (const file of [ROD, BENT, FLY, THROW, "boss/marid/struck.png"]) want(file); // (ready before the first bolt)
         const mark = want("adventure/fx/strike_mark.png");
@@ -121,10 +129,7 @@ export function dressMore({ ctx, cut, want, puff }) {
         if (s.back && !jolt) for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, k = clamp((T - s.back.at) / 0.25); jag(f.x + Math.cos(a) * 16, f.y - 40 + Math.sin(a) * 14, f.x + Math.cos(a) * (24 + 30 * k), f.y - 40 + Math.sin(a) * (20 + 22 * k), now, 1); }
         if (s.snap) { const t = clamp((T - s.snap.at) / 0.6); for (let q = 0; q < 6; q++) { ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(R(s.snap.x + (q - 2.5) * 11 * t * 2), R(s.snap.y - 8 - q * 5 - 30 * Math.sin(Math.PI * t))); ctx.rotate(q + t * 5); ctx.fillStyle = INK; ctx.fillRect(-2, -5, 5, 10); ctx.fillStyle = IRON; ctx.fillRect(-1, -4, 3, 8); ctx.restore(); } }
         const own = want(THROW), hx = f.x + (f.face > 0 ? 34 : -34), hy = f.y - 62;
-        if (s.pull) { // torn out, all of them: over they go, end over end, into his lamp
-          const t = clamp((T - s.pull.at) / 1.1), e = t * t, lx = f.x - side * 22, ly = f.y - 14;
-          for (const r of s.pull.rods) if (t < 1) flying(r.x + (lx - r.x) * e, r.y - 24 + (ly - r.y + 24) * e - 44 * Math.sin(Math.PI * t), wantsCalm() ? 0 : t * 9, now, 1 - 0.7 * clamp((t - 0.8) / 0.2));
-        } else if (s.holds && !own) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
+        if (s.holds && !own && !s.pull) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
         // hurled: from (22, 45) of the picture to the middle of its circle, point first, as the warning runs out
         const z = own && u != null && u >= HURL && u < 1 ? (v.zones || []).find((q) => q.move === "marid_throw" && !q.landed) : null;
         if (z) {

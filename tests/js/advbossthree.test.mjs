@@ -94,6 +94,20 @@ test("beaten, its water goes out and the bay's own tide goes on", () => {
   run(a, 0.5); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
 });
 
+test("it keeps to water long enough for it, not to puddles and straits", () => {
+  let swims = 0, tight = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const { a, f } = open("shore", seed), rand = rng(seed * 7); let next = 0; f.hp = f.max * (seed % 2 ? 1 : 0.45);
+    run(a, 30, (t) => {
+      if (t >= next) { next = t + 2; const q = rand() * 6.28, r = 40 + rand() * 100, x = f.x + Math.cos(q) * r, y = f.y + Math.sin(q) * r; if (a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species })) put(a, x, y); }
+      if (!f.show || f.show.tide !== "swim" || f.show.fly) return;
+      let n = 0; for (let dx = -56; dx <= 56; dx += 16) if (wetAt(a, f.adv, f.x + dx, f.y)) n++;
+      swims++; if (n < 4) tight++;
+    });
+  }
+  assert.ok(swims > 9000 && tight / swims < 0.04, `${tight} of ${swims}`); // (it was one in five)
+});
+
 test("only worn down (adv_finishers), it keeps its water until the finishing blow", () => {
   const { a, f } = open("shore", 1, { finish: true }), low = a.hazard.parts.tide.low; run(a, 4);
   for (let k = 0; k < 400 && !f.worn; k++) strike(a, f, 1e6);

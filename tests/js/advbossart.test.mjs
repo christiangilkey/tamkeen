@@ -162,5 +162,8 @@ test("struck, his four pictures once; his throw held over his head for most of t
     for (const u of [0.781, 0.999]) { q.drew.length = q.turns.length = 0; q.at = []; q.D.fx({ adv: { foes: [act(u, face)] }, zones: [{ move: "marid_throw", foe: 7, x: c.x, y: c.y, landed: false }] }, 0); assert.match(q.drew[0][0], /rod_fly/); moves.push(q.turns[0]); }
     assert.ok(Math.sign(Math.sin(moves[0])) === face && Math.cos(moves[1]) < 0, `point first, then down: ${moves}`);
   }
+  const torn = []; // (torn out, each keeps its place among the creatures: one behind him never crosses his face)
+  D.things({ adv: { foes: [storm({ rods: [], pull: { at: 9.5, rods: [{ x: 180, y: 60 }, { x: 180, y: 130 }] } })] } }, (y, n, t) => torn.push([y, !!t.r.fly]), () => true);
+  assert.deepEqual(torn, [[60, true], [130, true]]);
   assert.equal(all().D.frame(storm({ pull: { at: 9.9, rods: [] } }), 0).sx, 0); assert.equal(all().D.frame(storm({ pull: { at: 9.5, rods: [] } }), 0).sx, 128);
 });

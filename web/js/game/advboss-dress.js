@@ -274,7 +274,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
      * on the tiles that are still dry. False when there is no such water (the slab is drawn as usual). */
     slab(v, p, draw) {
       const h = v.adv && v.adv.hazard && v.adv.hazard.tide;
-      if (!h || h.state !== "flood" || !h.map || !(v.adv.foes || []).some((f) => dressOf(f) === "tide" && !f.leaving)) return false;
+      if (!h || h.state !== "flood" || !h.map || !(v.adv.foes || []).some((f) => dressOf(f) === "tide")) return false; // (and while it goes under, beaten: advhazards.js letTide)
       ctx.save(); ctx.globalAlpha = 0.4; draw(); ctx.restore();
       ctx.save(); ctx.beginPath();
       for (let ty = Math.floor((p.y - 24) / 16); ty <= Math.floor((p.y + 25) / 16); ty++) for (let tx = Math.floor((p.x - 72) / 16); tx <= Math.floor((p.x + 72) / 16); tx++) if (!h.low.has(ty * h.map.cols + tx)) ctx.rect(tx * 16, ty * 16, 16, 16);
