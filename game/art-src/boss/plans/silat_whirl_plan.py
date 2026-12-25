@@ -1,12 +1,13 @@
-"""The Si'lat's whirl of leaves, second version: silat_leaves_1..8.txt, **96 x 80**, once (0.8 s). Ground row 77, middle
-x 48. In pictures 4 and 5 it is solid over 66 x 64 px (x 15-80, rows 13-76), so a 64 px creature is hidden completely.
-Run from podcast-studio: python game/art-src/boss/plans/silat_whirl_plan.py
-A funnel that turns: a foot, a waist a third of the way up, a wide ragged top that leans left in 4 and right in 5.
-Leaves in three sizes: large ones in front (typed here), the middle ones and the small ones from silat_fx_plan.py, dark
-slivers behind. The front leaves sit on four bands that rise to the right; the slivers and the dark stripes behind fall
-to the right. Two broad pale wind bands wrap the front. Typed: every leaf shape, every leaf's place (BANDS, BETWEEN,
-BEHIND, the loose ones), the funnel's outline row by row for 4 and 5, the wind bands corner to corner and their gaps,
-how far each picture has climbed, and the lean."""
+"""The Si'lat's whirl of leaves, third version: silat_leaves_1..8.txt, **96 x 80**, once (0.8 s). Ground row 77, middle
+x 48. Run from podcast-studio: python game/art-src/boss/plans/silat_whirl_plan.py
+A true funnel with no solid body (the code does not draw the creature during pictures 4 and 5): a foot about 20 px
+wide, a waist of about 32, a ragged top of 80 to 88, bent like a tail of smoke, to the left in 4 and to the right in 5.
+Leaves in three sizes: large ones in front (typed here), the middle and small ones from silat_fx_plan.py, dark slivers
+behind. The front leaves sit on four bands that rise to the right; the slivers fall to the right. Two broad pale wind
+bands wrap the front. Typed: every leaf shape; every leaf's place as it would sit in a straight column (BANDS, BETWEEN,
+BEHIND, CORE, the loose ones); the funnel's half width and its middle line at seven heights for each picture (FUNNEL,
+BENT); the wind bands corner to corner and their gaps; how far each picture has climbed. The script squeezes the typed
+places toward the middle line by the typed width, and leaves out a leaf that would land on the one before it."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'silat_fx_plan.py')).read()
@@ -30,70 +31,74 @@ BETWEEN = [[('H', 18, 72), ('E', 34, 73), ('U', 48, 68), ('H', 60, 66), ('U', 72
            [('H', 10, 28), ('U', 24, 25), ('H', 38, 24), ('U', 52, 17), ('U', 66, 12)]]
 BEHIND = [('SL', 22, 60), ('SL', 46, 52), ('SL', 62, 62), ('SL', 30, 42), ('SL', 56, 44), ('SL', 72, 36), ('SL', 18, 26), ('SL', 40, 28), ('SL', 66, 26), ('SL', 28, 10), ('SL', 50, 8),
           ('N', 36, 60), ('N', 14, 46), ('N', 64, 44), ('N', 46, 36), ('N', 24, 18), ('N', 58, 26), ('N', 74, 58), ('N', 8, 30), ('N', 38, 6), ('N', 70, 6)]
+CORE = [('SL', 28, 66), ('SL', 52, 68), ('SL', 38, 54), ('SL', 64, 52), ('SL', 24, 50), ('SL', 44, 40), ('SL', 60, 34), ('SL', 26, 34), ('SL', 34, 20), ('SL', 56, 16), ('SL', 12, 12), ('SL', 74, 22),
+        ('E', 30, 62), ('E', 50, 58), ('E', 40, 46), ('E', 22, 40), ('E', 62, 40), ('E', 46, 22), ('E', 20, 22), ('E', 70, 14), ('s', 44, 72), ('s', 34, 70), ('s', 54, 74), ('s', 40, 62), ('s', 48, 52)]   # the dense middle
 FOOT5 = [('LH', 18, 70), ('LH', 34, 69), ('LU', 50, 64), ('LU', 64, 58), ('H', 8, 66), ('U', 74, 66)]          # the band that has come up from the ground by picture 5
-TOP4 = [('U', 2, 6), ('LU', 85, 20), ('H', 86, 40), ('G', 0, 44), ('s', 90, 8), ('N', 14, 0), ('LU', 22, 0), ('U', 42, 1), ('LV', 62, 0)]      # loose leaves flung off the top
-FILL4 = [('U', 76, 14), ('H', 73, 24), ('N', 68, 8), ('U', 78, 30), ('E', 68, 18), ('U', 58, 9), ('U', 76, 62), ('H', 70, 70), ('N', 76, 46)]      # where the lean leaves the body bare
-FILL5 = [('U', 12, 14), ('N', 18, 24), ('H', 12, 34), ('U', 14, 46), ('U', 22, 8), ('E', 30, 12), ('H', 13, 58), ('N', 16, 66), ('U', 40, 10)]
-TOP5 = [('LU', 84, 0), ('H', 86, 14), ('U', 88, 30), ('G', 0, 28), ('G', 2, 56), ('s', 6, 10), ('LU', 44, 0), ('U', 62, 0), ('LV', 28, 1)]
-FUNNEL4 = [[(10, 16), (30, 40)], [(6, 22), (26, 48), (60, 66)], [(3, 54), (58, 72)], [(2, 78)], [(1, 81)], [(2, 82)], [(1, 83)], [(3, 84)], [(2, 85)], [(4, 84)], [(5, 85)], [(6, 84)], [(7, 84)],     # rows 4-29
-           [(8, 83)], [(9, 84)], [(10, 83)], [(11, 82)], [(12, 83)], [(12, 82)], [(13, 82)], [(14, 81)], [(13, 82)], [(14, 81)], [(15, 81)], [(14, 80)], [(15, 81)], [(14, 80)], [(15, 81)],   # 30-59
-           [(14, 81)], [(13, 82)], [(14, 82)], [(13, 83)], [(12, 82)], [(13, 83)], [(12, 83)], [(13, 82)], [(14, 81)]]                                                                        # 60-77
-FUNNEL5 = [[(56, 66), (80, 86)], [(30, 36), (48, 70), (74, 90)], [(24, 38), (42, 93)], [(18, 94)], [(14, 95)], [(13, 94)], [(12, 95)], [(11, 93)], [(10, 94)], [(11, 92)], [(10, 91)], [(11, 90)],
-           [(11, 89)], [(12, 88)], [(11, 87)], [(12, 86)], [(13, 85)], [(12, 84)], [(13, 84)], [(13, 83)], [(14, 82)], [(13, 83)], [(14, 82)], [(14, 81)], [(15, 82)], [(14, 81)], [(15, 82)],
-           [(14, 81)], [(14, 82)], [(13, 83)], [(13, 82)], [(12, 83)], [(13, 84)], [(12, 83)], [(12, 84)], [(13, 83)], [(14, 82)]]
+TOP4 = [('LU', 0, 8), ('LH', 4, 26), ('G', 0, 40), ('LU', 82, 10), ('H', 84, 30), ('s', 90, 4), ('N', 10, 0), ('LF', 70, 0), ('U', 86, 46), ('G', 8, 56)]      # loose large leaves flung outward
+TOP5 = [('LU', 84, 2), ('LH', 80, 22), ('H', 86, 40), ('LF', 2, 12), ('G', 0, 30), ('s', 4, 4), ('U', 78, 0), ('LU', 14, 0), ('G', 6, 48), ('U', 84, 56)]
+ROWS = [4, 16, 28, 40, 52, 64, 76]
+FUNNEL = [43, 41, 34, 24, 16, 12, 10]                                            # half width at those rows: top 86, waist 32, foot 20
+GATHER = [43, 43, 40, 34, 28, 24, 22]                                            # picture 3: already drawing in
+BENT = {3: [46, 46, 47, 48, 48, 48, 48], 4: [30, 33, 38, 43, 47, 49, 48], 5: [66, 63, 58, 53, 49, 47, 48]}   # the middle line at those rows
 WIND = [([(6, 64), (20, 67), (36, 66), (52, 62), (68, 54), (84, 44), (90, 38)], [(28, 33), (58, 62)]),             # (corner to corner, the gaps as x ranges)
         ([(1, 32), (14, 35), (30, 34), (46, 30), (62, 23), (78, 14), (88, 6)], [(20, 26), (50, 55), (70, 73)])]
-def body(G, rows, phase):
-    """The funnel's dark body: its spans for every 2 rows from row 4, typed; dark stripes that fall to the right."""
-    for j, spans in enumerate(rows):
-        for q in range(2):
-            y = 4 + j * 2 + q
-            if y > 76: continue
-            for a, b in spans:
-                for x in range(a, b + 1): G[y][x] = 'b' if ((2 * y - x + phase) // 7) % 4 == 0 else 'aak'[((2 * y - x + phase) // 7) % 3]
-def put(G, places, tone, lean=0, up=0, low=99, high=-99):
-    """Typed leaves at their typed places; `up` = how far the whirl has climbed, `lean` = how far the top leans (px at the top)."""
+def at(table, y):
+    y = max(4, min(76, y)); k = min(5, (y - 4) // 12); t = (y - ROWS[k]) / 12.0
+    return table[k] + (table[k + 1] - table[k]) * t
+def squeeze(x, y, shape):
+    """Where a place typed for the straight column lands in the funnel (shape = (widths, middle line) or None)."""
+    if not shape: return x
+    return int(round(at(shape[1], y) + (x - 45) * at(shape[0], y) / 43.0))
+def put(G, places, tone, shape=None, up=0, low=99, high=-99, gap=0):
+    last = {}
     for kind, x, y in places:
         y2 = y - up
         if not (high <= y2 <= low): continue
-        x2 = x + lean * max(0, 44 - y2) // 40
-        if 0 <= x2 and x2 + len(LEAF[kind][0]) <= W and y2 >= 0 and y2 + len(LEAF[kind]) <= 78: stamp(G, x2, y2, LEAF[kind], TONE[tone])
-def wind(G, which, dy, lean=0):
+        w = len(LEAF[kind][0]); x2 = squeeze(x + w // 2, y2 + len(LEAF[kind]) // 2, shape) - w // 2
+        if gap and any(abs(x2 - px) < gap and abs(y2 - py) < 7 for px, py in last): continue     # it would land on the one before
+        last[(x2, y2)] = 1
+        if 0 <= x2 and x2 + w <= W and y2 >= 0 and y2 + len(LEAF[kind]) <= 78: stamp(G, x2, y2, LEAF[kind], TONE[tone])
+def wind(G, which, dy, shape=None):
     for k in which:
         pts, gaps = WIND[k]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
             for x in range(x0, x1):
                 if any(a <= x <= b for a, b in gaps): continue
-                y = int(round(y0 + (y1 - y0) * (x - x0) / float(x1 - x0))) + dy; x2 = x + lean * max(0, 44 - y) // 40
+                y = int(round(y0 + (y1 - y0) * (x - x0) / float(x1 - x0))) + dy; x2 = squeeze(x, y, shape)
                 near = min([abs(x - a) for a, b in gaps] + [abs(x - b) for a, b in gaps] + [x - pts[0][0], pts[-1][0] - x])
-                for q, c in ((-1, 'p'), (0, 'W' if x % 11 < 3 else 'p'), (1, 'e')) if near > 2 else ((0, 'p'),):       # 3 px broad, thinning to 1 px at its ends
+                for q, c in ((-1, 'p'), (0, 'W' if x % 11 < 3 and not shape else 'p'), (1, 'e' if not shape else 'p')) if near > 2 else ((0, 'p'),):       # 3 px broad, thinning to 1 px at its ends
                     if 0 <= x2 < W and 0 <= y + q < 77: G[y + q][x2] = c
 def flat(*lists): return [p for l in lists for p in l]
 L7 = [('LF', 2, 30, 'n'), ('U', 14, 44, 'n'), ('E', 8, 66, 'f'), ('N', 22, 30, 'f'), ('LF', 30, 48, 'p'), ('E', 26, 68, 'n'), ('LV', 42, 50, 'n'), ('N', 48, 32, 'f'), ('U', 54, 60, 'n'), ('LF', 62, 44, 'n'),
       ('E', 66, 70, 'f'), ('U', 74, 34, 'n'), ('H', 82, 58, 'n'), ('s', 90, 46, 'n'), ('E', 16, 74, 'n'), ('E', 50, 74, 'n'), ('s', 38, 72, 'n'), ('LH', 70, 22, 'n'), ('U', 8, 20, 'f')]
 L8 = [('E', 6, 74, 'n'), ('E', 24, 74, 'f'), ('LH', 40, 70, 'n'), ('E', 62, 74, 'n'), ('H', 78, 71, 'f'), ('s', 14, 62, 'n'), ('s', 56, 60, 'n'), ('s', 34, 66, 'p'), ('U', 86, 56, 'n')]
+def funnel(G, shape, up, extra, loose, pale):
+    put(G, BEHIND, 'f', shape, up); put(G, CORE, 'f', shape, up); put(G, flat(*BETWEEN), 'n', shape, up, gap=6); wind(G, (0, 1), -up, shape)
+    put(G, flat(*BANDS) + extra, 'n', shape, up, gap=8); put(G, pale, 'p', shape, up); put(G, loose, 'n')
 for n in range(1, 9):
     G = new(W, H)
     if n == 1:                                                                   # the first band leaves the ground
         put(G, BEHIND, 'f', low=76, high=58); put(G, BETWEEN[0], 'n'); put(G, BANDS[0], 'n', low=76, high=56); sparks(G, [(30, 56), (60, 48)])
     if n == 2:                                                                   # two bands up
         put(G, BEHIND, 'f', high=40); put(G, flat(BETWEEN[0], BETWEEN[1]), 'n'); put(G, flat(BANDS[0], BANDS[1]), 'n'); wind(G, (0,), 0); put(G, [BANDS[0][2], BANDS[1][4]], 'p'); sparks(G, [(20, 36), (70, 20)])
-    if n == 3:                                                                   # three bands and the fourth starting: fast
-        put(G, BEHIND, 'f', high=12); put(G, flat(*BETWEEN), 'n', high=20); put(G, flat(BANDS[0], BANDS[1], BANDS[2]), 'n'); put(G, BANDS[3][:3], 'n'); wind(G, (0, 1), 0)
-        put(G, [BANDS[0][1], BANDS[1][3], BANDS[2][0]], 'p'); sparks(G, [(40, 4), (88, 30)])
-    if n == 4:                                                                   # everything covered; the top leans left
-        body(G, FUNNEL4, 0); put(G, BEHIND, 'f', -8); put(G, FILL4, 'f'); put(G, flat(*BETWEEN), 'n', -8); wind(G, (0, 1), 0, -8); put(G, flat(*BANDS), 'n', -8)
-        put(G, [BANDS[0][2], BANDS[1][0], BANDS[2][3], BANDS[3][1], BANDS[1][4]], 'p', -8); put(G, TOP4, 'n'); sparks(G, [(92, 4), (2, 60), (90, 62)])
-    if n == 5:                                                                   # the bands have climbed 8 px, a new one is up from the ground; the top leans right
-        body(G, FUNNEL5, 5); put(G, BEHIND, 'f', 8, 8); put(G, FILL5, 'f'); put(G, flat(*BETWEEN), 'n', 8, 8); put(G, [('H', 22, 73), ('U', 40, 68), ('H', 56, 70)], 'n'); wind(G, (0, 1), -8, 8)
-        put(G, flat(*BANDS), 'n', 8, 8); put(G, FOOT5, 'n'); put(G, [BANDS[0][4], BANDS[1][1], BANDS[2][2], BANDS[3][4], FOOT5[1]], 'p', 8, 8); put(G, TOP5, 'n'); sparks(G, [(4, 6), (92, 50), (4, 70)])
+    if n == 3:                                                                   # three bands and the fourth starting, already drawing in toward the middle
+        S = (GATHER, BENT[3])
+        put(G, BEHIND, 'f', S, high=12); put(G, CORE, 'f', S, high=30); put(G, flat(*BETWEEN), 'n', S, high=20, gap=6); wind(G, (0, 1), 0, S)
+        put(G, flat(BANDS[0], BANDS[1], BANDS[2], BANDS[3][:3]), 'n', S, gap=8); put(G, [BANDS[0][1], BANDS[1][3], BANDS[2][0]], 'p', S); sparks(G, [(40, 4), (88, 30)])
+    if n == 4: funnel(G, (FUNNEL, BENT[4]), 0, [], TOP4, [BANDS[0][2], BANDS[1][0], BANDS[2][3], BANDS[3][1], BANDS[1][4]]); sparks(G, [(92, 4), (2, 60), (90, 62)])
+    if n == 5: funnel(G, (FUNNEL, BENT[5]), 8, [(k, x, y + 8) for k, x, y in FOOT5], TOP5, [BANDS[0][4], BANDS[1][1], BANDS[2][2], BANDS[3][4]]); sparks(G, [(4, 6), (92, 50), (4, 70)])
     if n == 6:                                                                   # it bursts outward from the top; the foot thins
         burst = lambda places: [(k, x + (x - 44) * (60 - min(y, 60)) // 90, y - 10 - (40 - min(y, 40)) // 6) for i, (k, x, y) in enumerate(places) if i % 4 != 1]
-        put(G, burst(BEHIND), 'f'); put(G, burst(flat(*BETWEEN)), 'n'); wind(G, (1,), -14, 8); put(G, burst(flat(*BANDS)), 'n'); put(G, burst(TOP5), 'p'); sparks(G, [(48, 10), (10, 30), (86, 26)])
+        S = (GATHER, BENT[3])
+        put(G, burst(BEHIND), 'f', S); put(G, burst(flat(*BETWEEN)), 'n', S); wind(G, (1,), -14, S); put(G, burst(flat(*BANDS)), 'n', S); put(G, burst(TOP5), 'p'); sparks(G, [(48, 10), (10, 30), (86, 26)])
     if n == 7: leaves(G, L7)
     if n == 8: leaves(G, L8)
-    wide = [[c for c in r] for r in G]; outline(G)
+    outline(G)
     for y in range(78, 80):
         for x in range(W): G[y][x] = '.'
     write(G, 'silat_leaves_%d' % n, "Si'lat whirl of leaves %d of 8 (96x80, ground row 77, middle x 48)" % n)
-    if n in (4, 5): print('leaves %d: empty pixels inside x 15-80, rows 13-76:' % n, sum(G[y][x] == '.' for y in range(13, 77) for x in range(15, 81)))
+    if n in (3, 4, 5):
+        def width(y):
+            xs = [x for x in range(W) if G[y][x] != '.']
+            return (xs[-1] - xs[0] + 1) if xs else 0
+        print('leaves %d: width at rows 74, 52, 12:' % n, width(74), width(52), width(12))
