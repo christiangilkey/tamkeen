@@ -73,8 +73,9 @@ export function dressMore({ ctx, cut, want, puff }) {
     if (shades.size > 40) shades.clear();
     shades.set(key, { img: fr.img, c }); return c;
   }
-  /** One half: `fog`: the pale one, all mist, so that it shows on the night's dark ground; `line`: a line round it. */
-  function half(fr, x, y, flip, fog, now, line = fog ? "#a884f3" : null) {
+  /** One picture with a line round it, so that a dark body shows on dark ground (`line`: its colour). For the Nasnas's
+   * halves, `fog`: the pale one, all mist, its line violet; the one of flesh has a pale line. */
+  function half(fr, x, y, flip, fog, now, line = fog ? "#a884f3" : PALE) {
     const img = fog && shade(fr, "rgba(225, 214, 245, .8)"), rim = line && shade(fr, line), at = (c, dx, dy) => ctx.drawImage(c, -R(fr.size / 2) + dx, -fr.size + 6 + dy);
     if (fog) for (let q = 0; q < 7; q++) { const t = wantsCalm() ? (q % 4) / 4 : (now / 1500 + q / 7) % 1; puff(x + Math.sin(q * 2.1 + t * 3) * 15, y - 6 - t * 66, 8 * (1 - t) + 4, q % 2 ? "#eaaded" : "#ffffff", 0.45 * (1 - t)); }
     ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
@@ -88,6 +89,7 @@ export function dressMore({ ctx, cut, want, puff }) {
   return {
     storm: {
       frame(f, now) { const s = f.show; return s.storm === "out" ? cut("boss/marid/faint.png", s.t < 0.05 ? 1 : s.t < 0.1 ? 2 : s.t > 0.93 ? 2 : wantsCalm() ? 3 : 3 + (Math.floor(now / 460) % 2)) : null; },
+      picture(f, now, fr, x, y) { half(fr, x, y + R(Math.sin(now / 420) * 1.5), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
       things(f) { return f.leaving ? [] : f.show.rods.map((r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: f.show.now })); },
       ground(f, now, v) { // the level's own strike mark on his called lightning
         const mark = want("adventure/fx/strike_mark.png");

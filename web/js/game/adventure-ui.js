@@ -361,8 +361,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     // violet one on loose letters, so neither is lost at night or in a cave; `share`: how dark it is, 0..1)
     lights: (v, share) => {
       const adv = v && v.adv, me = v && v.me, out = [];
-      if (!look || !adv || !me) return out;
+      if (!adv || !me) return out;
       const close = (p) => Math.abs(p.x - me.x) < 440 && Math.abs(p.y - me.y) < 440;
+      // (a dark guardian on dark ground, the Nasnas's halves and the Marid: a pale light on its body too, not only at its feet)
+      for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);
+      if (!look) return out;
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
       for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
       return out;

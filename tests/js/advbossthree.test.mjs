@@ -2,6 +2,7 @@
 // the Ifrit put out at the steam vents.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ROUND } from "./roundcanvas.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
@@ -180,7 +181,7 @@ test("with finishing moves on (adv_finishers) each can be worn down and beaten, 
   }
 });
 test("every moment of each can be drawn, and a word is made smaller to fit, never cut off", () => {
-  const texts = [], g = new Proxy({ canvas: {}, scaleX: 1 }, { get: (o, k) => (k === "measureText" ? (w) => ({ width: w.length * 6 }) : k === "fillText" ? (w) => texts.push([w, o.direction, o.k]) : k === "scale" ? (x) => { o.k = x; } : k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  const texts = [], g = new Proxy({ ...ROUND, canvas: {}, scaleX: 1 }, { get: (o, k) => (k === "measureText" ? (w) => ({ width: w.length * 6 }) : k === "fillText" ? (w) => texts.push([w, o.direction, o.k]) : k === "scale" ? (x) => { o.k = x; } : k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
   const D = bossDress({ ctx: g, strip: () => ({ img: {}, n: 6, size: 96 }) }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set(), long = "Donaudampfschiffahrt";
   for (const [area, key] of [["shore", "tide"], ["mines", "page"], ["ember", "fire"]]) {
     const { a, f } = open(area, 2); let i = 0;

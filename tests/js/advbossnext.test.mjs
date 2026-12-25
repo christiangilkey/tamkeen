@@ -2,6 +2,7 @@
 // advboss-geode.js, advboss-nasnas.js): what each promises, in the real engine.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ROUND } from "./roundcanvas.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import { STORM, catcher } from "../../web/js/game/advboss-marid.js";
 import { GEODE, litSpots, toLight } from "../../web/js/game/advboss-geode.js";
@@ -141,7 +142,7 @@ test("with finishing moves on (adv_finishers) each can be worn down and beaten, 
   }
 });
 test("every moment of each can be drawn", () => {
-  const g = new Proxy({ canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
+  const g = new Proxy({ ...ROUND, canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
   const D = bossDress({ ctx: g, want: () => null, strip: () => ({ img: {}, n: 6, size: 96 }) });
   for (const [area, key] of [["storm", "storm"], ["grotto", "geode"], ["mistmere", "halves"]]) {
     const { a, f } = open(area, 2);

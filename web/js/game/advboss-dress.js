@@ -39,13 +39,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
   }
   /** A gap in the floor: bare paper with a broken pencil line round it and a few crumbs; it closes in at the end. */
   function gap(g, now, T) {
-    const r = g.r * Math.min(1, (T - g.at) / 0.25, Math.max(0.2, (g.until - T) / 1.2)), calm = wantsCalm();
+    const r = g.r * clamp(Math.min((T - g.at) / 0.25, Math.max(0.2, (g.until - T) / 1.2))), calm = wantsCalm();
     ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r - 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), Math.max(0, r - 4), 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = calm ? 0 : -now / 60; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     for (let q = 0; q < g.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(g.x - r * 0.55), R(g.y - 3 + q * 9), R(r * 1.1), 1); } // (a ruled line for each word it still takes)
   }
-  const puff = (x, y, r, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(R(x), R(y), r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
+  const puff = (x, y, r, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(R(x), R(y), Math.max(0, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
