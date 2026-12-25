@@ -177,7 +177,7 @@ test("every icon the cards, their tools and the popups over a game call has its 
   // (each file's own icon("…") calls: a new one there without a picture stops here, and would show its line icon)
   const files = ["components/wordtools.js", "components/savefolder.js", "components/voiceask.js", "components/cardpic.js", "components/selectsheet.js", "components/voicecall.js",
     "components/wordchoice.js", "components/sensechoice.js", "components/pronresult.js", "components/picturereview.js", "review/pronounce.js", "review/showtranslation.js", "review/calpopup.js",
-    "review/practicepick.js", "review/readcheckview.js", "pages/review.js", "toaster.js", "components/wordbubble.js", "components/wordbuilder.js"];
+    "review/practicepick.js", "components/notesmic.js", "game/advresume-ui.js", "review/readcheckview.js", "pages/review.js", "toaster.js", "components/wordbubble.js", "components/wordbuilder.js"];
   const missing = new Set();
   for (const f of files) for (const m of read(`web/js/${f}`).matchAll(/\b(?:icon|vocabIcon|lineIcon)\(\s*(?:[^"()]*\?\s*)?"([a-zA-Z-]+)"(?:\s*:\s*"([a-zA-Z-]+)")?/g)) for (const n of [m[1], m[2]]) if (n && !PIXEL_NAMES.includes(n)) missing.add(`${f}: ${n}`);
   for (const m of read("web/js/review/vocabedit.js").matchAll(/^ {2}\["\w+", "(\w+)", "/gm)) if (!PIXEL_NAMES.includes(m[1])) missing.add(m[1]);
@@ -214,4 +214,36 @@ test("the arena's own buttons have the stepped corners too", () => {
   // (every button put in the arena is one of them)
   for (const m of adv.matchAll(/h\(`<button type="button" class="(adv-[a-z]+)(?: [a-z-]+)?" hidden>/g)) assert.ok(rule[1].includes(`.${m[1]}`), m[1]);
   assert.match(live, /class="card-cancel lbq-cancel"/, "a battle's question has the same Cancel");
+});
+
+test("a game's question over the Battle sheet (Start a new run?) wears the look alone, and takes it away with it", async () => {
+  const { gameBox } = await import("../../web/js/gamelook.js");
+  const head = [], root = { dataset: { theme: "dark" }, style: { setProperty() {} }, classList: new Classes() };
+  const doc = { documentElement: root, head: { append: (e) => head.push(e) }, getElementById: (id) => head.find((e) => e.id === id) || null,
+    createElement: () => ({ style: {}, dataset: {}, kids: [], append(...e) { this.kids.push(...e); }, remove() { this.gone = true; } }) };
+  let put = null;
+  const box = { parentNode: {}, replaceWith: (el) => { put = el; }, querySelectorAll: () => [] };
+  setPrototype(false);
+  gameBox(box, doc, { devicePixelRatio: 2 })();
+  assert.equal(put, null, "off: the box stays where it was");
+  setPrototype(true);
+  const done = gameBox(box, doc, { devicePixelRatio: 2 });
+  assert.equal(put.className, "px-game");
+  assert.equal(put.dataset.theme, "dark", "the frame of the theme chosen");
+  assert.deepEqual(put.kids, [box]);
+  assert.equal(root.classList.has("px-game"), false, "the sheet behind it keeps its own look");
+  assert.equal(head.length, 1);
+  done();
+  assert.equal(put.gone, true);
+  const ui = read("web/js/game/advresume-ui.js");
+  assert.match(ui, /if \(!document\.querySelector\(GAME_SCREEN\)\) plain = gameBox\(m\.el\);/);
+  assert.match(ui, /onClose: \(\) => \{ plain\(\); resolve\(answer\); \}/);
+});
+
+test("the notes' microphone fits the card in the game: stepped, not round, idle and listening", () => {
+  const css = read("web/css/gamelook.css");
+  assert.match(css, /\.px-game \.nm-ico, [^{]*\{ border-radius: 0; clip-path: var\(--px-step\); \}/);
+  assert.match(css, /\.px-game \.nm-mic\[data-state="rec"\] \.nm-ico::after \{[^}]*border-radius: 0;/);
+  assert.match(css, /\.px-game \.nm-line\[data-state="rec"\] \.nm-dot \{ border-radius: 0;/);
+  assert.match(read("web/css/app.css"), /\.nm-ico \{[^}]*border-radius: 50%;/, "elsewhere it is round, as it was");
 });

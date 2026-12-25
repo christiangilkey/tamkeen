@@ -5,6 +5,7 @@
 import { h, state as app } from "../app.js";
 import { t } from "../i18n.js";
 import { openModal } from "../components/modal.js";
+import { GAME_SCREEN, gameBox } from "../gamelook.js";
 import { FORMAT } from "./advresume.js";
 import * as KEEP from "./advkeep.js";
 import { AREAS } from "./advareas.js";
@@ -36,11 +37,12 @@ export function whereOf(run) {
 
 // ---------- the boxes ----------
 /** A plain box with buttons under each other. `buttons`: [{ word, cls, value }]; resolves to the pressed one's value, or
- * `closed` when it is closed (✕, Escape, the phone's back button, a controller's B). The first button has the focus. */
+ * `closed` when it is closed (✕, Escape, the phone's back button, a controller's B). The first button has the focus.
+ * (Over an area it has the game's look by itself, prototype game_popups; over the Battle sheet gameBox gives it.) */
 function choose(title, text, buttons, closed) {
   return new Promise((resolve) => {
-    let answer = closed;
-    const m = openModal({ title, onClose: () => resolve(answer) });
+    let answer = closed, plain = () => {};
+    const m = openModal({ title, onClose: () => { plain(); resolve(answer); } });
     const p = h(`<p class="muted confirm-text" dir="auto"></p>`);
     p.textContent = text;
     const col = h(`<div class="confirm-buttons adv-choices"></div>`);
@@ -52,6 +54,7 @@ function choose(title, text, buttons, closed) {
       col.append(el);
     }
     m.body.append(p, col);
+    if (!document.querySelector(GAME_SCREEN)) plain = gameBox(m.el);
     col.firstElementChild.focus();
   });
 }
