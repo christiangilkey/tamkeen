@@ -267,6 +267,15 @@ test("a foe's warning over the landing: it waits for it to pass", () => {
   let jumped = null;
   for (let i = 0; i < 90 && jumped === null; i++) { AB.step(a, DT); if (a.jump) jumped = z.landed; }
   assert.equal(jumped, true, "not before it has landed");
+  // a warning that will be over by the time it gets there doesn't send it the long way round; ground that burns on does
+  const b = meadow({ fill: [FENCE] }), warn = { ...z, t: 0, landed: false, foe: b.foes[0].id };
+  b.zones.push(warn);
+  AB.input(b, { goTo: at(50, 25) });
+  assert.ok(Math.abs(jumpsAhead(b)[0].y - to.y) < 12, "straight over all the same");
+  AB.input(b, { goTo: null });
+  b.fires.push({ x: to.x, y: to.y - HIT_UP, r: 30, until: b.inst.time + 60, dps: 0, foe: b.foes[0].id });
+  AB.input(b, { goTo: at(50, 25) });
+  assert.ok(jumpsAhead(b).every((q) => Math.hypot(q.jump.to.x - to.x, q.jump.to.y - to.y) > 30), "never planned into the fire");
 });
 
 test("a new tap, the stick, the keys or the Jump button take over at once, before the jump and in the air", () => {

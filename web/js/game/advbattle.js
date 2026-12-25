@@ -1857,14 +1857,16 @@ function landing(a, m, from, dir, slack = 0) {
   const to = JP.footing(j.to, (x, y) => feetFit(a, m, x, y), Math.max(JP.FOOT_R, a.high ? IT.ropeReach(a.run.items) : 0) - slack);
   return to && a.high && lvOf(a, to) > lv + IT.climbLevels(a.run.items) ? null : to; // (nor up a level by the last step to its footing)
 }
-/** Whether (x, y) is no place to land now: on fire, in what a foe or the area warns of, in a sand pit's pull, in a shut gate. */
-function landingBad(a, x, y) {
-  const at = { x, y }, t = a.inst.time;
+/** Whether (x, y) is no place to land `later` s from now: still on fire, in what a foe or the area still warns of, in a
+ * sand pit's pull, in a shut gate. (What is over by the time a far take-off is reached sends nobody the long way round:
+ * at the take-off it looks again.) */
+function landingBad(a, x, y, later = 0) {
+  const at = { x, y }, t = a.inst.time + later, up = { x, y: y - HIT_UP };
   if (a.fires.some((f) => t < f.until && Math.hypot(x - f.x, y - HIT_UP - f.y) < f.r + 8)) return true;
-  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t < z.warn + WAVE_S && dist(z, { x, y: y - HIT_UP }) < z.r1 + 12
-    : z.kind === "sweep" ? z.t < z.warn + WAVE_S && dist(z, { x, y: y - HIT_UP }) < z.len + 12 : z.kind === "orb" ? dist(z, { x, y: y - HIT_UP }) < z.r + 30 : !z.landed && inside(z, at, a)))) return true;
+  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.r1 + 12
+    : z.kind === "sweep" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.len + 12 : z.kind === "orb" ? later < 1 && dist(z, up) < z.r + 30 : !z.landed && z.t + later < z.warn && inside(z, at, a)))) return true;
   if (a.pits && PT.inPit(a.pits, x, y - HIT_UP)) return true;
-  return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
+  return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t + later < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
 }
 /** The links of the map for this creature and its items (kept: they change only with the map). */
 function routesFor(a, m) {
@@ -1888,8 +1890,9 @@ function routesOn(a) {
     const now = a.inst.time, foe = after(a);
     if (a.over || m.fainted || (foe && (now - a.hopAt < HOP_FOE.rest || dist(foe, m) <= NEAR_FOE))) return walk(from);
     const save = foe ? HOP_FOE.save : now - a.hopAt < HOP_SOON.s ? HOP_SOON.save : RT.SAVE_S;
-    return RT.planRoute(routesFor(a, m), from, goal, { speed: LB.speedOf(m.spd), save, bar: a.hopBar && now < a.hopBar.until ? a.hopBar : null,
-      danger: (x, y, l) => (dist(l, m) < 140 ? landingBad(a, x, y) : !!a.pits && PT.inPit(a.pits, x, y - HIT_UP)) }).path; // (what a foe warns of is over by the time a far take-off is reached; it looks again there)
+    const speed = LB.speedOf(m.spd);
+    return RT.planRoute(routesFor(a, m), from, goal, { speed, save, bar: a.hopBar && now < a.hopBar.until ? a.hopBar : null,
+      danger: (x, y, l) => landingBad(a, x, y, dist(l, from) / speed) }).path;
   };
   RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
 }
