@@ -1853,7 +1853,7 @@ const HOP_FOE = { save: 1.2, rest: 4 }, HOP_SOON = { save: 1.5, s: 1.5 };
  * jump at a time: the Skipping stone's further ones, the cloak's drift and the bottle's float stay the player's own. */
 function landing(a, m, from, dir, slack = 0) {
   const j = jumpFrom(a, from, dir, lvOf(a, from));
-  if (j.len < 16 || (a.floors && FL.dropAt(a.floors.links, j.to))) return null;
+  if (j.len < 16 || (a.floors && FL.dropAt(a.floors.links, j.to, battlemap.TILE, Math.max(0, FL.floorAt(a.map, j.to.y))))) return null;
   return JP.footing(j.to, (x, y) => feetFit(a, m, x, y), Math.max(JP.FOOT_R, a.high ? IT.ropeReach(a.run.items) : 0) - slack);
 }
 /** Whether (x, y) is no place to land now: on fire, in what a foe or the area warns of, in a sand pit's pull, in a shut gate. */
