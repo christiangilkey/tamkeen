@@ -55,6 +55,9 @@ import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, bar
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture, pictureTip } from "../components/cardpic.js";
+import { notesMic } from "../components/notesmic.js";
+import { otherSound, voiceTyping } from "../micturn.js";
+import { cardDialect } from "../voiceplay.js";
 import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
@@ -560,7 +563,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
-      listening: Boolean(listen) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
+      listening: Boolean(listen) || mics.some((m) => m.busy()) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
       toolOpen: Boolean(toolPanel && !toolPanel.hidden),
       scrollTop: face.scrollTop,
       lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
@@ -738,6 +741,33 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     listen = run;
     return true;
   }
+  // ----- the microphone in the notes boxes (components/notesmic.js, prototype notes_mic) -----
+  // Its words are the card's it was tapped on: what comes after that card was answered (the last word of a sentence,
+  // or a recording still being written down) is added to that card's notes, not to the next one's.
+  let mics = [];  // those of the card on the table
+  function notesMicOf(v, field, box) {
+    return notesMic(box, {
+      study: () => studyOf(v),
+      variety: () => cardDialect(v),
+      stopAudio: () => {
+        if (editing) closeEditor(true);
+        cutListen(true);
+        try { stopAudio(); } catch { /* the page's player is gone */ }
+        audioOverAt = 0;
+      },
+      changed: () => { if (!closed && face.contains(box)) { more(); watchSide(); } },
+      late: (put) => {
+        if (v.deleted) return;
+        const value = put(String(v[field] || ""));
+        if (value === String(v[field] || "")) return;
+        edit(v, field, value);
+        flushEdits();
+        const now = !closed && flipped && todo[0] === v ? face.querySelector(`.rv-details .${field}`) : null;  // (it is back: Undo)
+        if (now) { now.value = value; fit(now); more(); }
+      },
+    });
+  }
+
   /** Stop waiting for the word and sentence (`stop`: and silence them: the card answered, gone or closed). */
   function cutListen(stop = false) {
     if (!listen) return;
@@ -1048,8 +1078,11 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     vowelled = "";
     // (the meaning is the line under the word, tapped to type over: the owner, 2026-11-27, dropped the repeated
     // Meaning box here; the card's meaning itself is untouched)
+    mics = [];
     for (const field of ["notes", "memo"]) {
       const box = face.querySelector(`.rv-details .${field}`);
+      const mic = notesMicOf(v, field, box);
+      if (mic) mics.push(mic);
       box.value = v[field] || "";
       box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
       fit(box);
@@ -1081,6 +1114,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** Put todo[0] on the table (its back, when an answer has just been taken back). */
   function show(showBack = false) {
     cutListen(true);  // (the next card never plays over the last one's sentence)
+    otherSound();     // (nor is it listened over: voice typing stops with its card)
+    mics = [];
     panel.hidden = true;
     $(".rv-wrap").hidden = false;
     actions.hidden = false;
@@ -1158,6 +1193,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   async function grade(rating, from = "") {
     if (!flipped || busy || !todo.length || hold()) return;
     cutListen(true);  // (answered: the sentence still to come is not played)
+    otherSound();     // (and voice typing stops, its words kept: notesMicOf)
     if (practising) return practiseAnswer(rating, from);
     here();
     if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
@@ -1479,6 +1515,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function askDelete(v) {
     if (asking || busy || !flipped || todo[0] !== v) return;
+    otherSound();
     flushEdits();
     // The box comes up whole (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
     // response"): whether Anki loses a card too is looked up first. Its warning used to arrive a moment after the
@@ -1948,6 +1985,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       return;
     }
     if (hold()) return;  // (docked: a spot check in the game has the keys)
+    if (e.key === "Escape" && voiceTyping()) { e.preventDefault(); if (dock) e.stopPropagation(); otherSound(); return; }  // (Esc stops the listening first)
+    if ((e.key === " " || e.key === "Enter") && e.target.closest && e.target.closest(".nm-mic, .nm-lang")) return;  // (they press that button)
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("input, textarea, select")) {  // typing: only Esc means anything, and it leaves the box
       if (e.key === "Escape") { e.preventDefault(); if (dock) e.stopPropagation(); e.target.blur(); }
@@ -2083,6 +2122,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function close(byHistory = false) {
     if (closed) return;
     cutListen(true);
+    otherSound();  // (voice typing stops; its last words still reach their card: notesMicOf)
     if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;

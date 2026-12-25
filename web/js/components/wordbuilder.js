@@ -52,10 +52,13 @@ import { feature } from "../prototype.js";
 import { chatList } from "../chatwords.js";
 import { NO_MEANINGS, dictionaryDefine, downloadMeanings, installedMeanings, meaningsStatus } from "../meanings.js";
 import { azureReady, voiceChars, voiceMode } from "../cardvoice.js";
-import { voiceMaker } from "../voiceplay.js";
+import { chosenDialect, voiceMaker } from "../voiceplay.js";
 import { MAX_SECONDS, canRecord, cardAudio, partFrom, previewBlob, seconds, startRecording } from "../cardaudio.js";
 import { scanPanel } from "./wordscan.js";
 import { offerFix } from "./fixit.js";
+import { notesMic } from "./notesmic.js";
+import { otherSound, settleVoiceTyping } from "../micturn.js";
+import { stopSaying } from "../saytext.js";
 import { appSound } from "../appvolume.js";
 import { aiSenses, dictionarySenses, distinctSenses, plainMeaning } from "../senses.js";
 import { chooseSenses } from "./sensechoice.js";
@@ -416,7 +419,9 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
         <label class="cb-field cb-sent" data-f="translation"><span class="cb-label">Sentence translation</span>
           <span class="cb-in"><textarea class="cb-translation" rows="1" dir="auto" maxlength="1000"></textarea><i class="cb-auto" aria-hidden="true">auto</i></span></label>
         <label class="cb-field" data-f="notes"><span class="cb-label">Notes</span>
-          <span class="cb-in"><input type="text" class="cb-notes" dir="auto" autocomplete="off" maxlength="2000" placeholder="Optional: grammar, usage, where you heard it"></span></label>
+          <span class="cb-in">${feature("notes_mic") // (a box that grows, so that what is spoken can be read)
+      ? `<textarea class="cb-notes" rows="1" dir="auto" autocomplete="off" maxlength="2000" placeholder="Optional: grammar, usage, where you heard it"></textarea>`
+      : `<input type="text" class="cb-notes" dir="auto" autocomplete="off" maxlength="2000" placeholder="Optional: grammar, usage, where you heard it">`}</span></label>
         <label class="cb-field" data-f="memo"><span class="cb-label">Memorization notes</span>
           <span class="cb-in"><textarea class="cb-memo" rows="1" dir="auto" maxlength="2000"></textarea><i class="cb-auto" aria-hidden="true">auto</i></span></label>
         <div class="cb-field cb-audio-field"><span class="cb-label">Audio</span><div class="cb-audio"></div></div>
@@ -454,7 +459,15 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       };
     }
     el.querySelector(".cb-notes").value = row.notes;
-    el.querySelector(".cb-notes").oninput = (e) => { row.notes = e.target.value; dirtied(); };
+    el.querySelector(".cb-notes").oninput = (e) => { row.notes = e.target.value; growNotes(row); dirtied(); };
+    // The microphone at the right of both notes boxes (components/notesmic.js, prototype notes_mic).
+    for (const f of ["notes", "memo"]) {
+      notesMic(el.querySelector(`.cb-${f}`), {
+        study: () => lang,
+        variety: () => (lang === "ar" ? chosenDialect() : ""),
+        stopAudio: () => { if (player) player.pause(); stopSaying(); },
+      });
+    }
     // (The word box and the meaning box wrap a long phrase onto more lines, but stay one line of text: Enter
     // moves on, and a line break pasted in becomes a space.)
     el.querySelector(".cb-meaning").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) e.preventDefault(); });
@@ -485,6 +498,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     return el;
   }
 
+  const growNotes = (row) => { const box = row.el && row.el.querySelector(".cb-notes"); if (box && box.tagName === "TEXTAREA") grow(box); };
   const grow = (ta) => { ta.style.height = "auto"; ta.style.height = `${Math.min(220, ta.scrollHeight + 2)}px`; };
 
   // ----- from the meaning (prototype meaning_first, addwords.js fromMeaning) -----
@@ -538,6 +552,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     const toggle = el.querySelector(".cb-open");
     toggle.setAttribute("aria-expanded", String(row.open));
     for (const f of ["meaning", "sentence", "translation", "memo"]) paintField(row, f);
+    growNotes(row);
     grow(el.querySelector(".cb-word"));  // (a phrase on more lines than one)
     for (const s of el.querySelectorAll(".cb-sent")) s.hidden = choices.sentence === "none";
     el.querySelector(".cb-audio-field").hidden = choices.audio === "none";
@@ -561,6 +576,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
 
   function removeRow(row) {
     if (recording && recording.row === row) recording.ctl.stop();
+    otherSound();
     if (rows.length === 1) {  // the only card: emptied rather than taken away
       const fresh = newRow({}, true);
       rows.splice(0, 1, fresh);
@@ -890,6 +906,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
   }
 
   function play(part) {
+    otherSound();  // (voice typing isn't listened over)
     try {
       if (player) { player.pause(); URL.revokeObjectURL(player.src); }
       player = appSound(new Audio(URL.createObjectURL(previewBlob(part))));
@@ -1256,6 +1273,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
             r.notes = d.form;
             const box = r.el && r.el.querySelector(".cb-notes");
             if (box) box.value = d.form;
+            growNotes(r);
           }
           // Typed without its accents ("vacio"): the card takes the dictionary's spelling (meanings.js respellings).
           if (d.spelled && d.spelled !== r.text.trim()) {
@@ -1403,6 +1421,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
         r.notes = [String(r.notes || "").trim(), gloss].filter(Boolean).join(" · ");
         const box = r.el && r.el.querySelector(".cb-notes");
         if (box) box.value = r.notes;
+        growNotes(r);
       }
       if (!meaning || meaning === r.meaning.value.trim()) return;
       // (the same sense, only its short form: the sentence and the rest were made for it, so they stay)
@@ -1488,6 +1507,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     if (busy) return;
     busy = true;
     countUp();
+    await settleVoiceTyping();  // (notes being spoken: their last words first)
     footNote(t("Filling in…"));
     try {
       if ((await fill(addableNow())) === false) { footNote(t("Nothing was filled in. Choose the words, then press Fill in again.")); return; }
@@ -1512,6 +1532,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     if (!list.length) return;
     busy = true;
     countUp();
+    await settleVoiceTyping();  // (notes being spoken: their last words are on the card before it is saved)
     try {
       // 1. Whatever is still the app's to fill and empty (and, prototype meaning_first, the words of cards started
       // from their meaning).
@@ -1646,6 +1667,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
 
   function cleanUp() {
     document.removeEventListener("paste", onPaste);
+    otherSound();
     if (scan) scan.close();  // (the photos and their copies are let go of: nothing is kept)
     if (recording) { try { recording.ctl.stop(); } catch { /* gone */ } recording = null; }
     if (player) { player.pause(); try { URL.revokeObjectURL(player.src); } catch { /* gone */ } }

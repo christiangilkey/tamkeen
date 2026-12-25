@@ -624,6 +624,7 @@ export async function render(view) {
     remove: (w) => removeWords([w]),
     changed: () => renderReview(),  // (a meaning typed in makes the word a card to review)
     refreshQuick,
+    stopAudio: () => { stopSnippet(); stopDevice(); },  // (its notes' microphone is about to listen)
     ankiLine: ankiProgressLine(ankiProgress[v.uid || v.id]),
   });
 
