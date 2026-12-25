@@ -21,6 +21,7 @@ export const TIDE = {
   out: 84, rx: 96, ry: 74,                                     // the first water: how far from the Waystone its middle lies, toward the sea, and its half sizes
   out2: 46, rx2: 168, ry2: 132, bars: 4, bar: 27, half: 0.5,   // the second: all round, but for the sandbars
   reach: 170, dry: 1.2, more: 0.6, most: 3, wet: 0.6, strandS: 4.2, backS: 0.7,   // how far it leaps; what the first hit counts for on sand, how much more each one after it, and at most; in water; how long it lies there; how long it takes to get back
+  ashore: 40, // how far up the sand it may slide as it lands, to lie clear of the water (px)
   washR: 30, washS: 16,                                        // the sand it crashes on goes under, and comes back
   sprayAt: 34,                                                 // it keeps this far from you in the water
 };
@@ -127,6 +128,19 @@ export const TIDE_ROLES = {
     api.attack(id);
   } },
 };
+/** Clear of the water with its whole length (it lies 128 px long), so that it plainly is on the sand: the nearest such spot
+ * within a few steps, or the driest of them. */
+function ashore({ a, api }, s, x, y) {
+  const wet = (px, py) => { let n = 0; for (const dx of [-52, -26, 0, 26, 52]) for (const dy of [-22, -6, 12]) n += wetAt(a, s, px + dx, py + dy) ? 1 : 0; return n; };
+  let best = { x, y }, least = wet(x, y);
+  for (let r = 8; least && r <= TIDE.ashore; r += 8) for (let q = 0; q < 12; q++) {
+    const p = { x: Math.round(x + Math.cos(q * 0.5236) * r), y: Math.round(y + Math.sin(q * 0.5236) * r) };
+    if (!api.canStand(p.x, p.y) || !api.treads(p.x, p.y)) continue;
+    const n = wet(p.x, p.y);
+    if (n < least) { least = n; best = p; }
+  }
+  return best;
+}
 export const TIDE_AFTER = {
   /** It comes down where you stood: on sand it lies there; in the water it is back at home at once. */
   lev_leap: { landed(ctx) {
@@ -134,6 +148,7 @@ export const TIDE_AFTER = {
     if (api.canStand(x, y)) api.moveTo(x, y);
     s.mode = wetAt(a, s, f.x, f.y) ? "swim" : "dry"; s.at = api.time; s.hits = 0; f.act = null;
     if (s.mode === "swim") { show(f).splash = { x: f.x, y: f.y, at: api.time }; f.nextAt = Math.max(f.nextAt, api.time + 0.9); return; }
+    const up = ashore(ctx, s, f.x, f.y); if (up.x !== f.x || up.y !== f.y) api.moveTo(up.x, up.y);
     f.nextAt = Math.max(f.nextAt, api.time + TIDE.strandS + TIDE.backS + 0.6);
     once(s, "toldDry", () => { if (!a.met.has("tide_leviathan")) api.event({ kind: "say", text: "It has stranded itself on the sand. Now!", taught: "tide_leviathan" }); });
   } },
