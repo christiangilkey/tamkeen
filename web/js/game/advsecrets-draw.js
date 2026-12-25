@@ -70,6 +70,13 @@ function cell(g, want, file, size, i, x, y) {
   g.drawImage(img, Math.min(n - 1, i) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
   return true;
 }
+/** The dungeon's loose grate: set, rattling once you've come near, lifted aside (the glint until its picture is in). */
+const grate = {
+  layer: "under",
+  draw(g, t, now, want) {
+    if (!t.pic || !cell(g, want, "loose_grate", 16, t.open ? 2 : t.told && Math.floor(now / 140) % 6 < 2 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+};
 /** Ember springs' secret entrances (things/, the helper art chat's 672ef8321), drawn upright with their feet at the
  * thing: the jar kiln (shut, its door glowing once you've come near, open) and the bathhouse door (shut, the carving
  * glowing, open); and the lava tube, a hole in the crust: hot, cooling as its guards fall, open. */
@@ -377,7 +384,7 @@ export const DRAW = {
   kiln: upright("jar_kiln", 48, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   bathhouse: upright("bathhouse_door", 32, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   lava_tube: lavaTube,
-  wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
+  wreck: glint, ink_shaft: glint, half_jar: glint, grate, desk: glint, wash: glint,
   cairn: glint, postern: glint, shaft: glint,
   seals, camp: glint, feather_door: featherDoor,
 };

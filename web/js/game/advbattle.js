@@ -155,16 +155,17 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
     arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
-    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null) || arena;
+    if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, !!(floors && FL.FLOOR_AREAS[area])) || arena;
   }
   let floorPlan = null;
   if (floors && !map && FL.FLOOR_AREAS[area]) { // (prototype adv_floors: a second floor on the same sheet, under a band of wall; advfloors.js)
     const plan = FL.FLOOR_AREAS[area];
     let lower = plan.layout ? FL.layLower(plan.layout, { cols: arena.cols, rows: plan.rows, seed: (seed ^ 0xf100d5) >>> 0, rand: rng32(Math.imul((seed ^ 0xf1a7) >>> 0, 2654435761) >>> 0), theme: arena.theme, base: arena.base }) // (a floor with a shape of its own: advfloors.js LAYOUTS)
       : ground.generateMap((seed ^ 0xf100d5) >>> 0, { theme: info.theme, cols: info.cols, rows: plan.rows });
-    if (!info.built && dressMap) lower = dressMap(lower, area, rng32(seed ^ 0x10e7f), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null) || lower;
-    FL.finishLower(lower, (g) => (GROUND[g] && !(ground.TERRAIN && ground.TERRAIN[g]) ? GROUND[g].stand : g));
-    const sheet = FL.stack(arena, lower, plan);
+    if (!info.built && dressMap) lower = dressMap(lower, area, rng32(seed ^ 0x10e7f), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, true) || lower;
+    const show = (g) => (GROUND[g] && !(ground.TERRAIN && ground.TERRAIN[g]) ? GROUND[g].stand : g);
+    FL.finishLower(lower, show, plan.own);
+    const sheet = FL.stack(arena, lower, plan, area === "archive" ? { wall: show("shelf_wall") } : {}); // (the wall between is the area's own)
     if (sheet) { arena = sheet; floorPlan = lower.lay ? { ...plan, lay: lower.lay } : plan; }
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
@@ -223,6 +224,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
   a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
   if (a.crewOn) CW.begin(a, seed, crewApi(a));
+  if (a.floors && floorPlan) for (const t of a.things) if (t.kind === "grate") t.pic = true; // (its picture waits for the same switch; advsecrets-draw.js)
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, a.floors && a.floors.plan.hazard === "first" ? FL.firstFloor(shared) : shared, rand) : null; // (prototype adv_floors: some areas' hazard is on floor 1 only)
@@ -296,7 +298,7 @@ function layFloors(a, plan, seed) {
     const TR = (a.ground && a.ground.TERRAIN) || battlemap.TERRAIN;
     const open = (tx, ty) => { // plain open floor: walked on, dry, nothing on it, nothing that burns, flows or carries
       const t = TR[map.tiles[ty * map.cols + tx]];
-      return !!t && t.walk && !t.fixed && !t.burn && !t.flow && !t.spikes && !t.heal && !battlemap.WATERY.has(t.id) && !/rail|bridge/.test(t.id) && a.ground.canStand(map, tx * T + 8, ty * T + 8, W);
+      return !!t && t.walk && !t.fixed && !t.burn && !t.flow && !t.spikes && !t.heal && !battlemap.WATERY.has(t.id) && !(GROUND[t.id] && GROUND[t.id].watery) && !/rail|bridge/.test(t.id) && a.ground.canStand(map, tx * T + 8, ty * T + 8, W);
     };
     const openAt = (p) => open(Math.floor(p.x / T), Math.floor(p.y / T));
     const slab = (p, w = 90, h = 48) => !!lay && a.things.some((t) => t.kind === "waystone" && Math.abs(t.x - p.x) < w && Math.abs(t.y - p.y) < h); // (never on the Waystone's slab, 144 x 49)
@@ -576,7 +578,7 @@ function layJumpSpots(map, ground) {
   const before = map.tiles.slice();
   const open = (tx, ty) => {
     const t = TR[map.tiles[ty * map.cols + tx]];
-    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.id)) return false;
+    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.stands || t.id)) return false;
     const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
     return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
   };

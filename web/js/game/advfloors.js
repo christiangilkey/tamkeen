@@ -42,10 +42,10 @@ export const FLOOR_AREAS = {
   grotto: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "shrine"] }, layout: "lake", letters: 18,
     name: "The lake below", there: "Down to the lake below.", back: "Back up." },
   // under the cells and corridors, one long hall under water: dry walkways, or wading straight across
-  dungeon: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "big"] }, layout: "hall", letters: 18, hazard: "first", art: "dungeon_",
+  dungeon: { rows: 30, off: 10, stairs: 2, drops: 2, foes: 3, move: { satchels: 2, chests: ["vault", "big"] }, layout: "hall", own: ["stone_floor", "dungeon_lower_floor"], letters: 18, hazard: "first", art: "dungeon_",
     name: "The drowned hall", there: "Down to the drowned hall.", back: "Back up." },
   // over the stacks, one wide quiet reading floor between low shelves: the ink never reaches it, and one can drop into the hall
-  archive: { rows: 30, off: 10, stairs: 2, drops: 3, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", letters: 18, hazard: "first", art: "archive_", up: true,
+  archive: { rows: 30, off: 10, stairs: 2, drops: 3, foes: 2, move: { satchels: 2, chests: ["shrine", "cart"] }, layout: "gallery", own: ["ink_boards", "archive_lower_floor"], letters: 18, hazard: "first", art: "archive_", up: true,
     name: "The reading gallery", there: "Up to the reading gallery.", back: "Back down." },
 };
 /** Said after the line above while the Waystone sleeps, so nobody searches the wrong floor for it (English, for t()). */
@@ -91,6 +91,7 @@ export function stack(upper, lower, plan, { band = BAND, wall = WALL, T = 16 } =
     const low = Array.isArray(lower[key]) && lower[key].length === n2 ? lower[key] : ground ? lower.tiles : new Array(n2).fill(null);
     out[key] = [...list, ...new Array(cols * band).fill(ground ? wall : null), ...low];
   }
+  if (lower.base && lower.base !== upper.base) out.lowBase = { y0: y0 - 4, id: lower.base }; // (what lies under everything down there, battlemap.js: from a little up in the wall, so no edge of it shows)
   if (Array.isArray(lower.ornaments) && lower.ornaments.length) out.ornaments = [...(upper.ornaments || []), ...lower.ornaments.map((o) => ({ ...o, y: o.y + y0 * T }))]; // (torches on a laid-out floor's walls; px positions)
   const down = (p) => ({ ...p, y: p.y + y0 }); // (tile positions)
   out.props = [...(upper.props || []), ...(lower.props || []).map(down)];
@@ -287,9 +288,16 @@ export function layLower(kind, { cols, rows, seed = 0, rand = Math.random, theme
     lay: { heart: px(p.heart), nooks: p.nooks.map(px), lights: p.lights.map((q) => ({ x: q.x * T + T / 2, y: q.y * T + T / 2, r: q.r })), over: p.over } };
 }
 /** After the area has dressed a laid-out floor: its landmark and its secrets' own things go (there is one of each, on
- * floor 1), and the grounds the layout wants on top are laid (`show(id)`: the tile that ground is drawn as today). */
-export function finishLower(lower, show = (id) => id) {
+ * floor 1), and the grounds the layout wants on top are laid (`show(id)`: the tile that ground is drawn as today).
+ * `own` [from, to]: the area's plain floor becomes this floor's own, the ground under everything there too. */
+export function finishLower(lower, show = (id) => id, own = null) {
   if (!lower || !lower.lay) return lower;
+  if (own && lower.advTiles) {
+    const [from, to] = own, tile = show(to);
+    for (let i = 0; i < lower.advTiles.length; i++) if (lower.advTiles[i] === from) { lower.advTiles[i] = to; lower.tiles[i] = tile; }
+    lower.base = tile;
+    if (Array.isArray(lower.under) && lower.tiles.includes("flooded_floor")) lower.tiles.forEach((g, i) => { if (g === "deep_water") lower.under[i] = ["flooded_floor"]; }); // (a pit in this water, not in a lake's)
+  }
   const gone = (q) => !!q.landmark || q.taken !== undefined;
   for (const q of lower.props) if (gone(q)) for (let k = 0; k < (q.w || 1); k++) lower.propTiles[q.y * lower.cols + q.x + k] = null;
   lower.props = lower.props.filter((q) => !gone(q));

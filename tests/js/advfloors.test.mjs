@@ -11,6 +11,9 @@ import * as FL from "../../web/js/game/advfloors.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as FO from "../../web/js/game/advfoes.js";
 import * as IT from "../../web/js/game/advitems.js";
+import * as SD from "../../web/js/game/advsealed.js";
+import * as AR from "../../web/js/game/advareas.js";
+import { existsSync } from "node:fs";
 import * as HZ from "../../web/js/game/advhazards.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
@@ -475,10 +478,10 @@ for (const id of NEW) test(`${id}: on ${SEEDS.length} maps everything can be rea
     // nothing leads across the band, and floor 2 is one place: every spot on it that can be stood on is walked to
     for (const i of up) assert.equal(FL.floorAt(m, Math.floor(i / m.cols) * T), 0);
     for (const i of down) assert.equal(FL.floorAt(m, Math.floor(i / m.cols) * T), 1);
-    if (seed <= 12) { // (and the holes cut nobody off upstairs: what could be walked to without them still is, but the hole itself and the jump's fenced plot)
+    if (seed <= 12) { // (and the holes cut nobody off upstairs: what could be walked to without them still is, but the hole itself, the jump's fenced plot, and what the new art stands or lies on)
       const flat = area(seed, { id, floors: false }), was = walkedFrom(flat, flat.inst.starts.me);
       const spot = (i) => a.jumpSpots.some((s) => Math.abs(s.x - (i % m.cols) * T - 8) < 60 && Math.abs(s.y - Math.floor(i / m.cols) * T - 8) < 60);
-      for (const i of was) assert.ok(up.has(i) || m.tiles[i] === FL.HOLE || spot(i), `${say}tile ${i % m.cols}, ${Math.floor(i / m.cols)} was cut off`);
+      for (const i of was) assert.ok(up.has(i) || !stands(a, (i % m.cols) * T + 8, Math.floor(i / m.cols) * T + 8) || spot(i), `${say}tile ${i % m.cols}, ${Math.floor(i / m.cols)} was cut off`);
     }
     let all = 0;
     for (let i = F[1].y0 * m.cols; i < m.tiles.length; i++) if (stands(a, (i % m.cols) * T + 8, Math.floor(i / m.cols) * T + 8)) all++;
@@ -567,7 +570,7 @@ test("each second floor is a place of its own: a lake that glows, a hall under w
     assert.ok(share(g, 1, ["glow_moss"]) > 0.08 && share(g, 1, ["glow_moss"]) > 1.5 * share(g, 0, ["glow_moss"]), "more light below than above");
     assert.ok(share(g, 1, ["deep_water"]) > 0.1);
     const d = area(seed, { id: "dungeon" });
-    assert.ok(share(d, 1, ["shallows", "flooded_floor"]) > 0.3 && share(d, 1, ["dungeon_wall"]) < share(d, 0, ["dungeon_wall"]), "wide and wet, not cells and corridors");
+    assert.ok(share(d, 1, ["flooded_floor"]) > 0.3 && share(d, 1, ["dungeon_wall"]) < share(d, 0, ["dungeon_wall"]), "wide and wet, not cells and corridors");
     for (const id of ["dungeon", "archive"]) { // (their hazard is on floor 1 only: every gate and shelf there, and the ink's sweep no longer than that floor)
       const a = area(seed, { id }), H = a.hazard, foot = a.map.floors[0].rows * T;
       for (const x of [...((H.parts.gates || {}).list || []), ...((H.parts.shelves || {}).faces || [])]) assert.ok(x.y < foot);
@@ -623,4 +626,84 @@ test("a fight in each new second floor: a minute of it, foes all round, and nobo
     }
     assert.ok(hits > 0, `${id}: there was a fight`);
   }
+});
+
+// ---------------------------------------------------------------- part four: the deep halls' own grounds, and ink that blocks the way (2026-12-24)
+const adv = (a, i) => a.map.advTiles[i];
+const at = (a, i) => ({ x: (i % a.map.cols) * T + 8, y: Math.floor(i / a.map.cols) * T + 8 });
+const PLACED = ["satchel", "waystone", "big", "vault", "cart", "shrine", "cloaked", "desk", "portal", "grate", "altar", "crack_jar"];
+
+test("the Archive's ink blocks the way, and on both floors every find, way, door, start and boss spot can still be reached", () => {
+  let pools = 0, boards = 0, maps = 0, noRoom = 0;
+  for (let seed = 1; seed <= 120; seed++) for (const jump of seed % 3 ? [true] : [true, false]) {
+    const a = area(seed, { id: "archive", jump }), m = a.map, say = `seed ${seed}${jump ? "" : ", no jump"}: `;
+    const up = walkedFrom(a, a.inst.starts.me), down = walkedFrom(a, a.floors.anchor), all = [up, down];
+    maps++;
+    let here = 0;
+    for (let i = 0; i < m.tiles.length; i++) {
+      if (adv(a, i) !== "ink_pool") continue;
+      here++;
+      assert.equal(m.tiles[i], "ink_pool", say + "drawn as itself");
+      const p = at(a, i);
+      assert.ok(!stands(a, p.x, p.y, { type: "dusk", species: null }), say + "nobody walks in it, an Inkling neither");
+      if (!m.propTiles[i]) assert.ok(stands(a, p.x, p.y, { type: "tide", species: null }), say + "but whoever crosses deep water");
+    }
+    pools += here ? 1 : 0;
+    for (let i = 0; i < m.floors[0].rows * m.cols; i++) { // floor 1: ink shuts nothing off. Any floor not walked to is shut off by walls, props or the jump's plot, not by ink
+      const p = at(a, i);
+      if (up.has(i) || !stands(a, p.x, p.y) || m.propTiles[i]) continue;
+      for (const d of [1, -1, m.cols, -m.cols]) if (m.tiles[i + d] === "ink_pool") {
+        const plot = a.jumpSpots.some((s) => Math.abs(s.x - p.x) < 60 && Math.abs(s.y - p.y) < 60);
+        assert.ok(plot, `${say}tile ${i % m.cols}, ${Math.floor(i / m.cols)} lies behind ink`);
+      }
+    }
+    for (const t of a.things) {
+      if (t.hidden || !PLACED.includes(t.kind)) continue;
+      const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => all[floorOf(a, t)].has(tileNo(a, { x: t.x + dx * T, y: t.y + dy * T })));
+      assert.ok(near, `${say}the ${t.kind} at ${Math.round(t.x)}, ${Math.round(t.y)}`);
+    }
+    for (const l of a.floors.links) { assert.ok(l.kind === "drop" ? up.has(tileNo(a, l.up)) : up.has(tileNo(a, l.up)) && down.has(tileNo(a, l.down)), say + "the ways between the floors"); }
+    for (const f of a.foes) assert.ok(f.fly || stands(a, f.x, f.y, { type: f.type, species: null }), say + "a foe in the ink");
+    for (const d of a.drops) assert.ok(all[floorOf(a, d)].has(tileNo(a, d)) || a.jumpSpots.some((s) => Math.hypot(s.x - d.x, s.y - d.y) < 60), say + "a find in the ink");
+    // the boss comes beside the Waystone on open floor (advbattle.js wakeGuardian), and the doors to go on by rise near it, all of them walked to
+    const way = a.things.find((t) => t.kind === "waystone"), boss = a.ground.safeSpotNear(m, way.x + 60, way.y - 30, { type: "dusk", species: null }, { from: { x: way.x, y: way.y } });
+    assert.ok(boss && up.has(tileNo(a, boss)), say + "the boss's spot");
+    const doors = SD.doorSpots({ count: 3, cols: m.cols, rows: m.rows, tile: T, stand: (x, y) => stands(a, x, y), starts: [way, boss, way], near: boss, things: a.things, avoid: way });
+    if (!doors) noRoom++; else assert.ok(doors.length === 3 && doors.every((d) => up.has(tileNo(a, d))), say + "the doors");
+    const flat = area(seed, { id: "archive", jump, floors: false }).map; // (where ink was laid once, and boards run through it now)
+    for (let i = 0; i < m.floors[0].rows * m.cols; i++) if (flat.advTiles[i] === "ink_pool" && adv(a, i) === "ink_boards") boards++;
+  }
+  assert.ok(pools > maps * 0.6, `ink on ${pools} of ${maps} maps`);
+  assert.ok(noRoom <= maps * 0.03, `no room for three doors near the boss on ${noRoom} of ${maps}: the door screen shows instead, as on 2 in 120 maps without floors`);
+  assert.ok(boards > 0, "some of it had to be bridged");
+});
+
+test("the switch off: the Archive's ink is waded through as today, and none of the new art shows, whatever was made before", () => {
+  area(1, { id: "archive" }); area(1, { id: "dungeon" }); // (with the switch on: the new grounds are known from here on)
+  for (const id of ["archive", "dungeon"]) for (const seed of [1, 2, 3, 4]) {
+    const m = area(seed, { id, floors: false }).map;
+    for (let i = 0; i < m.tiles.length; i++) {
+      const g = AR.GROUND[m.tiles[i]];
+      assert.ok(!g || !g.soon, `${id}, seed ${seed}: ${m.tiles[i]}`);
+      if (m.advTiles[i] === "ink_pool" && m.tiles[i] !== "fence") assert.ok(m.tiles[i] === "mud" && battlemap.TERRAIN.mud.walk);
+    }
+    assert.ok(m.props.every((p) => !AR.AREA_PROPS[p.id]) && m.decals.every((d) => !AR.AREA_DECALS[d.id]));
+    assert.equal(m.lowBase, undefined);
+  }
+});
+
+test("each floor lies on its own ground: no square of the other shows at a pool's corner", () => {
+  for (const [id, first, second] of [["dungeon", "stone_floor", "dungeon_lower_floor"], ["archive", "ink_boards", "archive_lower_floor"]]) for (const seed of [1, 2, 3]) {
+    const m = area(seed, { id }).map, F = m.floors;
+    for (let f = 0; f < 2; f++) for (let cy = F[f].y0; cy <= F[f].y0 + F[f].rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const ids = battlemap.drawCorners(m, cx, cy).map((l) => l.terrain);
+      assert.ok(!ids.includes(f ? first : second) && !(id === "archive" && ids.includes("stone_floor")), `${id}, seed ${seed}: ${ids} on floor ${f + 1}`);
+      assert.ok(!ids.includes("shallows"), "one kind of water");
+    }
+    assert.ok(m.advTiles.includes(second) && m.tiles.includes(second));
+  }
+  for (const g of Object.values(AR.GROUND)) if (g.soon) for (const f of ["", "_fill", ...(g.anim ? ["_anim", "_fill_anim"] : [])]) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/${g.id}${f}.png`, import.meta.url)), g.id + f);
+  for (const p of Object.values(AR.AREA_PROPS)) if (p.soon) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/prop_${p.id}.png`, import.meta.url)), p.id);
+  for (const d of Object.values(AR.AREA_DECALS)) if (d.soon) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/decal_${d.id}.png`, import.meta.url)), d.id);
+  for (const [name, art] of [["stairs_down", ""], ["hole", ""], ["hole_light", "dungeon_"], ["stairs_shut", "archive_"], ["hole_shut", "archive_"]]) assert.ok(existsSync(new URL("../../web/game-art/" + FL.linkArt(name, art), import.meta.url)));
 });

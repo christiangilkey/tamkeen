@@ -44,6 +44,7 @@ export const KIND = {
   red_earth: "ground", red_earth_pale: "ground", slickrock: "ground", red_sand: "ground", river_bed: "ground", thin_stream: "ground", red_cave_floor: "ground",
   court_flags: "built", temple_floor: "built",
   heather: "overlay", crystal_floor: "overlay", glow_moss: "overlay", reed_bed: "overlay",
+  dungeon_lower_floor: "built", archive_lower_floor: "built",
   boardwalk: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
   slate_shelf: "raised", ore_rock: "raised",
   // built
@@ -60,7 +61,7 @@ export const KIND = {
  * fountain, spikes or a field: what lies round those is seen through them. */
 export const SOLID = new Set([...Object.keys(KIND).filter((id) => KIND[id] === "raised"),
   "wall", "fort_wall", "dungeon_wall", "house_wall", "hall_wall", "cracked_wall", "shelf_wall",
-  "wood_floor", "stone_floor", "carpet", "timber_floor", "ink_boards", "boardwalk", "court_flags", "temple_floor"]);
+  "wood_floor", "stone_floor", "carpet", "timber_floor", "ink_boards", "dungeon_lower_floor", "archive_lower_floor", "boardwalk", "court_flags", "temple_floor"]);
 
 /** Which natural ground is the background, first to last: where two meet, the earlier runs under the later (the
  * later is the patch lying on it: a pool in the sand, a rock in the pool, mud in the grass). Every natural ground has
@@ -89,9 +90,8 @@ const kindOf = (id, map) => KIND[id] || (map && map.groundKinds && map.groundKin
  * `chains` the four corners' stacks (bottom to top, the base first). Returns the layers to draw (a new list, the same
  * order; the same list where nothing changes).
  */
-export function joinCell(map, layers, chains) {
+export function joinCell(map, layers, chains, base = map.base) {
   if (!layers || layers.length < 3) return layers;
-  const base = map.base;
   const natural = (l) => l.terrain !== base && kindOf(l.terrain, map) === "ground" && BACK_AT[l.terrain] != null;
   const solid = (l) => l.terrain !== base && SOLID.has(l.terrain);
   const naturals = layers.filter(natural).length;

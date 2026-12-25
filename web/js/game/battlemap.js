@@ -497,16 +497,20 @@ const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
  * tile, a list or null) gives what a patch was painted over (flowers on grass on sand, crystals on shadow, a bridge
  * on the shallow bank); otherwise the terrain's own `under` (deep water on shallows, a bridge on deep water).
  */
+/** The ground that lies under everything at row `ty`: the map's base; on a sheet with a second floor of its own ground
+ * (advfloors.js stack, `lowBase`), that one from there on. */
+const baseAt = (map, ty) => (map.lowBase && ty >= map.lowBase.y0 ? map.lowBase.id : map.base);
 function chainAt(map, tx, ty) {
+  const base = baseAt(map, ty);
   const id = tileAt(map, tx, ty);
   const own = map.under && map.under[ty * map.cols + tx];
   let chain;
   if (own && own.length) chain = [...own, id];
   else {
     chain = [id];
-    for (let u = TERRAIN[id].under; u && u !== map.base; u = TERRAIN[u].under) chain.unshift(u);
+    for (let u = TERRAIN[id].under; u && u !== base; u = TERRAIN[u].under) chain.unshift(u);
   }
-  if (chain[0] !== map.base) chain.unshift(map.base);
+  if (chain[0] !== base) chain.unshift(base);
   return chain;
 }
 /** Which way a bridge tile runs: "h" (east-west) or "v", from the bridge tiles beside it (a bend or a T: the run it
@@ -554,7 +558,7 @@ export function drawLayers(map, tx, ty) {
   const id = tileAt(map, tx, ty);
   if (!id) return [];
   return chainAt(map, tx, ty).map((t) => ({
-    terrain: t, variant: t === map.base ? 15 : edgeIndex(map, tx, ty, t), fill: fillIndex(map, tx, ty, t),
+    terrain: t, variant: t === baseAt(map, ty) ? 15 : edgeIndex(map, tx, ty, t), fill: fillIndex(map, tx, ty, t),
   }));
 }
 
@@ -597,7 +601,7 @@ export function addGround(id, name, text, o = {}, rankAs = null) {
 /** What to draw in dual-grid cell (cx, cy), bottom to top: [{ terrain, mask (NW 1 NE 2 SW 4 SE 8), fill }]; `terrain`
  * is a terrain id or `bridge_v` (SHEETS has the art for each). */
 export function drawCorners(map, cx, cy) {
-  const stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
+  const base = baseAt(map, cy), stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
   const mask = {};
   for (const { bit, chain } of stacks) for (const t of chain) mask[t] = (mask[t] || 0) | bit;
   // order: each corner's own stack first (what lies on what), then the global order
@@ -608,14 +612,14 @@ export function drawCorners(map, cx, cy) {
   while (todo.length) {
     const ready = todo.filter((t) => ![...(after[t] || [])].some((u) => todo.includes(u)));
     const pool = ready.length ? ready : todo; // (stacks that disagree: the global order decides)
-    pool.sort((a, b) => (a === map.base ? -1 : b === map.base ? 1 : (RANK[a] ?? 99) - (RANK[b] ?? 99)));
+    pool.sort((a, b) => (a === base ? -1 : b === base ? 1 : (RANK[a] ?? 99) - (RANK[b] ?? 99)));
     const t = pool[0];
     todo.splice(todo.indexOf(t), 1);
-    out.push({ terrain: t, mask: t === map.base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
+    out.push({ terrain: t, mask: t === base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
   }
   // where two grounds meet, the background one runs under the other: no line of base ground between them (groundjoin.js,
   // the areas team's; drawing only, the tiles themselves never change)
-  return joinCell(map, out, stacks.map((s) => s.chain));
+  return joinCell(map, out, stacks.map((s) => s.chain), base);
 }
 
 /** The four corner stacks of dual-grid cell (cx, cy), NW NE SW SE, each bottom to top: what drawCorners reads. */

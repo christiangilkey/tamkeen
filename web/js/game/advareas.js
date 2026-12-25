@@ -11,6 +11,9 @@
 // Art: until the asset chat draws a piece (game/adventure-art-briefs/), each new ground and prop is drawn as an
 // existing one (`stand`), and `drawn: false` says so. When a picture lands, set `drawn: true` (and `anim: true` for a
 // moving ground with its _anim sheets): registerGround() then hands it to battlemap.js, which draws it as itself.
+// `soon: true`: its art is in, but it shows only in areas made with the prototype adv_floors on (dressMap's `soon`), so
+// the areas everyone plays stay as they are. When that is released, `soon` becomes `drawn`. (`soonLike`, `soonOpts`: what
+// it does from then on, where that changes too: the ink pool blocks the way, as deep water does.)
 // The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
 //
 //   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
@@ -44,8 +47,9 @@ export const GROUND = {
   reed_bed: { name: "Reed bed", like: "tall_grass", stand: "tall_grass", area: "mistmere" },
   black_water: { name: "Black water", like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true },
   // Sunken dungeon
-  flooded_floor: { name: "Flooded floor", like: "shallows", stand: "shallows", area: "dungeon", story: "gargoyle", watery: true },
-  drain_grate: { name: "Drain grate", stand: "cobbles", area: "dungeon", story: "grate_rats", text: "", opts: {} },
+  flooded_floor: { name: "Flooded floor", soon: true, anim: true, like: "shallows", stand: "shallows", area: "dungeon", story: "gargoyle", watery: true },
+  drain_grate: { name: "Drain grate", soon: true, stand: "cobbles", area: "dungeon", story: "grate_rats", text: "", opts: {} },
+  dungeon_lower_floor: { name: "Wet flagstones", soon: true, like: "stone_floor", stand: "stone_floor", area: "dungeon" }, // (the drowned hall's own ground, advfloors.js)
   // Old fort
   broken_flags: { name: "Broken flagstones", like: "cobbles", stand: "cobbles", area: "fort" },
   rubble: { name: "Rubble", stand: "dirt", area: "fort", story: "shield_guard", text: "A little slower.", opts: { speed: 0.85 } },
@@ -55,10 +59,11 @@ export const GROUND = {
   timber_floor: { name: "Timber floor", stand: "wood_floor", area: "mines", text: "", opts: {} },
   ore_rock: { name: "Ore vein", like: "high", stand: "high", area: "mines", story: "ore_slinger" },
   // The Archive (a new theme: shelves for walls)
-  ink_boards: { name: "Ink-stained boards", stand: "wood_floor", area: "archive", text: "", opts: {} },
-  parchment_floor: { name: "Parchment floor", stand: "sand", area: "archive", text: "", opts: {} },
-  ink_pool: { name: "Ink pool", like: "mud", stand: "mud", area: "archive", story: "inkling" },
-  shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
+  ink_boards: { name: "Ink-stained boards", soon: true, stand: "wood_floor", area: "archive", text: "", opts: {} },
+  parchment_floor: { name: "Parchment floor", soon: true, stand: "sand", area: "archive", text: "", opts: {} },
+  ink_pool: { name: "Ink pool", soon: true, anim: true, like: "mud", soonLike: "deep_water", soonOpts: { under: null }, stand: "mud", area: "archive", story: "inkling" },
+  archive_lower_floor: { name: "Old boards", soon: true, stand: "wood_floor", area: "archive", text: "", opts: {} }, // (the reading gallery's own ground, advfloors.js)
+  shelf_wall: { name: "Shelves", soon: true, like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
   // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw
   // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). The valley's
@@ -84,6 +89,8 @@ export const GROUND = {
   worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
 };
 for (const [id, g] of Object.entries(GROUND)) { g.id = id; g.drawn = !!g.drawn; }
+/** Whether a ground, prop or decal shows as itself: its art is in, and what it waits for is on. */
+const shows = (row, soon) => !!row && (row.drawn || (!!row.soon && !!soon));
 export const GROUND_IDS = Object.keys(GROUND);
 
 // ---------- the new props ----------
@@ -140,9 +147,9 @@ export const AREA_PROPS = {
   half_jar: P("The half jar", 16, 32, 1, "barrel", { area: "mistmere", secret: "half_jar" }),
   // Sunken dungeon: "stone, chains, torchlight"
   sluice_gate: P("Sluice gate", 16, 32, 1, "cage", { story: "grate_rats", hazard: "gate" }),
-  drowned_candles: P("Drowned candles", 16, 16, 1, "brazier"),
-  gargoyle_spout: P("Gargoyle spout", 16, 32, 1, "statue_gargoyle", { story: "gargoyle" }),
-  name_wall: P("The name wall", 96, 64, 6, "statue_knight", { landmark: true, alt: true }), // alt: a name come back
+  drowned_candles: P("Drowned candles", 16, 16, 1, "brazier", { soon: true }),
+  gargoyle_spout: P("Gargoyle spout", 16, 32, 1, "statue_gargoyle", { soon: true, story: "gargoyle" }),
+  name_wall: P("The name wall", 96, 64, 6, "statue_knight", { soon: true, landmark: true, alt: true }), // alt: a name come back
   // Old fort: "banners, walls, wind"
   collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { story: "banner_bearer" }),
   broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen"),
@@ -158,14 +165,14 @@ export const AREA_PROPS = {
   winch: P("Winch", 32, 32, 2, "well"),
   great_shaft: P("The great shaft", 80, 80, 5, "well", { landmark: true }),
   // The Archive: "ink and jars"
-  ladder: P("Ladder", 16, 48, 1, "pillar", { breaks: "wood" }),
-  book_stack: P("Book stack", 16, 16, 1, "crate", { variants: 3, breaks: "wood" }),
-  word_jar: P("Word jar", 16, 32, 1, "barrel", { story: "jar_keeper", frames: 4 }),
+  ladder: P("Ladder", 16, 48, 1, "pillar", { soon: true, breaks: "wood" }),
+  book_stack: P("Book stack", 16, 16, 1, "crate", { soon: true, variants: 3, breaks: "wood" }),
+  word_jar: P("Word jar", 16, 32, 1, "barrel", { soon: true, story: "jar_keeper", frames: 4 }),
   wax_door: P("Wax-sealed door", 32, 48, 2, "statue", { story: "wax_seal" }),
-  giant_quill: P("Giant quill", 16, 64, 1, "banner", { story: "quill_knight" }),
-  tall_clock: P("Tall clock", 16, 48, 1, "pillar", { frames: 2 }),
-  reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { landmark: true }),
-  collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
+  giant_quill: P("Giant quill", 16, 64, 1, "banner", { soon: true, story: "quill_knight" }),
+  tall_clock: P("Tall clock", 16, 48, 1, "pillar", { soon: true, frames: 2 }),
+  reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { soon: true, landmark: true }),
+  collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { soon: true, area: "archive", secret: "desk" }),
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
   // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
@@ -235,9 +242,9 @@ export const AREA_DECALS = {
   moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", water: true, story: "moon_moth" },
   dropped_shield: { on: ["broken_flags", "rubble", "dirt", "grass"], stand: "rubble", story: "shield_guard" },
   chalk_arrow: { on: ["timber_floor", "cave_floor", "rubble"], stand: "crack", story: "echo_bat" },
-  ink_crumbs: { on: ["ink_boards", "parchment_floor"], stand: "pebbles", story: "index_mites" },
-  half_label: { on: ["ink_boards", "parchment_floor"], stand: "straw", story: "index_mites" },
-  footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", story: "empty_helm" },
+  ink_crumbs: { on: ["ink_boards", "parchment_floor"], stand: "pebbles", soon: true, story: "index_mites" },
+  half_label: { on: ["ink_boards", "parchment_floor"], stand: "straw", soon: true, story: "index_mites" },
+  footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", soon: true, story: "empty_helm" },
   rug: { on: ["packed_earth"], stand: "rug" },
 };
 for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.drawn; }
@@ -429,6 +436,7 @@ export const AREAS = {
       ["blob", ["stone_floor"], "flooded_floor", 5, 2.5],
       ["noise", ["stone_floor"], "drain_grate", 0.03, 2],
     ],
+    soonRecipe: [["swap", ["shallows"], "flooded_floor", 1]], // (with the new art: one water, not two)
     props: [["drowned_candles", 2], ["gargoyle_spout", 1.5]], propOn: ["stone_floor", "cobbles"], density: 0.008,
     decals: [["footprints", 1]], landmark: "name_wall",
     air: ["torch_flicker", "drips", "dust"], sound: "a low murmur, almost words; dripping; chains", hazard: "gates",
@@ -492,6 +500,7 @@ export const AREAS = {
       ["swap", ["shallows"], "ink_pool", 1],
       ["swap", ["spikes"], "ink_boards", 1],
     ],
+    soonBase: "ink_boards", soonWays: { over: "ink_pool", with: "ink_boards" }, // (with the new art: the boards lie under everything; and as ink blocks the way then, boards run through it wherever it would cut one)
     props: [["book_stack", 3], ["word_jar", 2], ["ladder", 1.5], ["giant_quill", 0.6], ["tall_clock", 0.4]], propOn: ["ink_boards", "parchment_floor"], density: 0.012,
     decals: [["ink_crumbs", 2], ["half_label", 1.5]], landmark: "reading_hall",
     air: ["floating_letters", "jar_dust"], sound: "silence, a clock ticking, a pen scratching somewhere", hazard: "ink",
@@ -593,16 +602,16 @@ function noise(rand, cols, rows, scale) {
  * Safe to call again: a ground battlemap already knows is left alone. Returns the ids it added.
  */
 const SKIP = new Set(["id", "name", "text", "art", "likes", "hinders", "fills"]);
-export function registerGround(ground) {
+export function registerGround(ground, soon = false) {
   const added = [];
   if (!ground || typeof ground.addGround !== "function" || !ground.TERRAIN) return added;
   for (const g of Object.values(GROUND)) {
-    if (!g.drawn || ground.TERRAIN[g.id]) continue;
-    const base = ground.TERRAIN[g.like || g.stand];
+    if (!shows(g, soon) || ground.TERRAIN[g.id]) continue;
+    const base = ground.TERRAIN[g.soonLike || g.like || g.stand];
     if (!base) continue;
     const o = {};
     for (const [k, v] of Object.entries(base)) if (!SKIP.has(k)) o[k] = v && typeof v === "object" ? structuredClone(v) : v;
-    Object.assign(o, g.opts || {}, { anim: !!g.anim, stands: g.stand }); // (`stands`: the built-in ground whose colour it takes on the mini-map)
+    Object.assign(o, g.opts || {}, g.soonOpts || {}, { anim: !!g.anim, stands: g.stand }); // (`stands`: the built-in ground whose colour it takes on the mini-map)
     ground.addGround(g.id, g.name, g.text || base.text, o, g.stand);
     added.push(g.id);
   }
@@ -614,11 +623,11 @@ export function registerGround(ground) {
  * registerGround does the grounds. Needs battlemap's addProp(id, name, w, h, foot, {frames, variants}); without it the
  * stand-in shows. Safe to call again. Returns the ids it added.
  */
-export function registerProps(ground) {
+export function registerProps(ground, soon = false) {
   const added = [];
   if (!ground || typeof ground.addProp !== "function" || !ground.PROPS) return added;
   for (const p of Object.values(AREA_PROPS)) {
-    if (!p.drawn || ground.PROPS[p.id]) continue;
+    if (!shows(p, soon) || ground.PROPS[p.id]) continue;
     ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1 });
     added.push(p.id);
   }
@@ -629,15 +638,52 @@ export function registerProps(ground) {
  * Hand every drawn new decal (64x16, 4 looks) to battlemap.js, as registerGround does the grounds. Needs battlemap's
  * addDecal(id, on, {water}); without it the stand-in shows. Safe to call again. Returns the ids it added.
  */
-export function registerDecals(ground) {
+export function registerDecals(ground, soon = false) {
   const added = [];
   if (!ground || typeof ground.addDecal !== "function" || !ground.DECALS) return added;
   for (const d of Object.values(AREA_DECALS)) {
-    if (!d.drawn || ground.DECALS[d.id]) continue;
+    if (!shows(d, soon) || ground.DECALS[d.id]) continue;
     ground.addDecal(d.id, d.on.slice(), { water: !!d.water });
     added.push(d.id);
   }
   return added;
+}
+
+/**
+ * A ground that blocks the way (`over`: the ink) never cuts a place off: wherever two stretches of floor meet only
+ * across it, a way of `with` (boards), three tiles wide, is laid through it at its narrowest. `adv`: the map's ground ids,
+ * changed in place; `walks(id)`: whether one walks on it. No random draws.
+ */
+export function openWays(map, adv, { over, with: boards }, walks) {
+  const { cols, rows } = map, n = cols * rows;
+  const near = (i) => { const x = i % cols, out = []; if (x > 0) out.push(i - 1); if (x < cols - 1) out.push(i + 1); if (i >= cols) out.push(i - cols); if (i < n - cols) out.push(i + cols); return out; };
+  const floor = (i) => !(map.propTiles && map.propTiles[i]) && walks(adv[i]);
+  const st = map.starts && map.starts.me, from = st ? Math.floor(st.y / 16) * cols + Math.floor(st.x / 16) : -1;
+  for (let guard = 0; guard < 60; guard++) {
+    // the stretches of floor as they are now; the one the team steps into (else the biggest) is home
+    const of = new Int32Array(n).fill(-1), size = [];
+    for (let i = 0; i < n; i++) {
+      if (of[i] >= 0 || !floor(i)) continue;
+      const k = size.length, todo = [i]; of[i] = k; size.push(0);
+      while (todo.length) { const j = todo.pop(); size[k]++; for (const q of near(j)) if (of[q] < 0 && floor(q)) { of[q] = k; todo.push(q); } }
+    }
+    if (size.length < 2) return;
+    const home = from >= 0 && of[from] >= 0 ? of[from] : size.indexOf(Math.max(...size));
+    // out from home over floor and ink, the fewest ink tiles first, to the nearest other stretch
+    const back = new Int32Array(n).fill(-1), seen = new Uint8Array(n);
+    let ring = []; for (let i = 0; i < n; i++) if (of[i] === home) { ring.push(i); seen[i] = 1; }
+    let end = -1;
+    while (ring.length && end < 0) {
+      const next = [];
+      for (const i of ring) { for (const q of near(i)) { if (seen[q]) continue; if (of[q] >= 0) { back[q] = i; end = q; break; } if (adv[q] === over && !(map.propTiles && map.propTiles[q])) { seen[q] = 1; back[q] = i; next.push(q); } } if (end >= 0) break; }
+      ring = next;
+    }
+    if (end < 0) return; // (whatever is still apart is apart for another reason)
+    for (let i = back[end]; i >= 0 && of[i] !== home; i = back[i]) {
+      const x = i % cols, y = Math.floor(i / cols);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < cols && y + dy >= 0 && y + dy < rows && adv[(y + dy) * cols + x + dx] === over) adv[(y + dy) * cols + x + dx] = boards;
+    }
+  }
 }
 
 /**
@@ -646,15 +692,17 @@ export function registerDecals(ground) {
  * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
  * stand-in. Props are only put where they can't cut a way off: every prop stands in a ring of open, prop-free ground.
  * Never on the ground kept round the starts. Returns the map (changed in place), with `map.area` and `map.variant`.
+ * `soon`: with the art that waits for the prototype adv_floors (the rows marked `soon`).
  */
-export function dressMap(map, id, rand = Math.random, ground = null, variant = null) {
+export function dressMap(map, id, rand = Math.random, ground = null, variant = null, soon = false) {
   const a = AREAS[id];
   if (!map || !a || a.built) return map;
   const { cols, rows } = map;
-  registerGround(ground); // (the grounds whose art has landed: drawn as themselves)
-  registerProps(ground); // (and the props, and the decals)
-  registerDecals(ground);
-  const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
+  registerGround(ground, soon); // (the grounds whose art has landed: drawn as themselves)
+  registerProps(ground, soon); // (and the props, and the decals)
+  registerDecals(ground, soon);
+  const waits = (row) => !!row && !!row.soon && !soon; // (registered by an earlier area made with the switch on: still not shown in this one)
+  const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]) && !waits(GROUND[g]);
   const show = (g) => (GROUND[g] ? (known(g) ? g : GROUND[g].stand) : g);
   const adv = map.tiles.slice();
   const st = map.starts ? [map.starts.me, map.starts.foe].filter(Boolean) : [];
@@ -669,7 +717,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
       return false;
     });
   }
-  const recipe = [...a.recipe, ...(LOOKS[v.look] ? LOOKS[v.look](id) : [])];
+  const recipe = [...a.recipe, ...(LOOKS[v.look] ? LOOKS[v.look](id) : []), ...((soon && a.soonRecipe) || [])];
   for (const [op, on, to, ...args] of recipe) {
     const isOn = (i) => on.includes(adv[i]);
     if (op === "swap") { const [chance] = args; const f = noise(rand, cols, rows, 5); for (let i = 0; i < adv.length; i++) if (isOn(i) && f(i % cols, Math.floor(i / cols)) < chance) set(i, to); }
@@ -713,6 +761,8 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
       }
     }
   }
+  if (soon && a.soonWays && known(a.soonWays.over)) openWays(map, adv, a.soonWays, (g) => { const t = ground.TERRAIN[show(g)]; return !!t && t.walk; });
+  if (soon && a.soonBase && known(a.soonBase)) map.base = a.soonBase;
   // the tiles as drawn: the real ground where battlemap knows it, else its stand-in
   for (let i = 0; i < adv.length; i++) if (adv[i] !== map.tiles[i]) map.tiles[i] = show(adv[i]);
   map.advTiles = adv;
@@ -730,7 +780,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   };
   const placeOne = (pid, i, extra = {}) => {
     const p = AREA_PROPS[pid];
-    const real = !!(ground && ground.PROPS && ground.PROPS[pid]);
+    const real = !!(ground && ground.PROPS && ground.PROPS[pid]) && !waits(p);
     const shown = real ? pid : p.stand;
     const foot = real ? ground.PROPS[pid].foot : ground && ground.PROPS && ground.PROPS[p.stand] ? ground.PROPS[p.stand].foot : p.foot;
     if (!free(i, foot)) return null;
@@ -794,7 +844,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
       for (const [id2, w] of a.decals) { roll -= w; if (roll <= 0) { did = id2; break; } }
       const d = AREA_DECALS[did];
       if (!d || !d.on.includes(adv[i]) || map.propTiles[i]) continue;
-      const real = !!(ground && ground.DECALS && ground.DECALS[did]);
+      const real = !!(ground && ground.DECALS && ground.DECALS[did]) && !waits(d);
       map.decals.push({ id: real ? did : d.stand, v: Math.floor(rand() * 4), x: (i % cols) * 16, y: Math.floor(i / cols) * 16, flip: rand() < 0.5, adv: did });
       k++;
     }

@@ -284,7 +284,12 @@ export function hazardDrawer({ ctx, want }) {
       else { ctx.fillStyle = C.iron; ctx.beginPath(); ctx.arc(s.x, s.y - 24 * (1 - Math.min(1, c.run * 4)), 6, 0, Math.PI * 2); ctx.fill(); }
     } else if (c.part === "ink" && s.kind === "band") {
       const img = fx("ink_wave");
-      if (img && s.axis === "x") for (let y = 0; y < 4000; y += 56) frame(img, Math.floor(now / 120), 16, 56, s.at + (s.dir > 0 ? s.w / 2 - 16 : -s.w / 2), y);
+      if (img && s.axis === "x") {
+        ctx.save();
+        if (s.dir < 0) { ctx.translate(Math.round(s.at) * 2, 0); ctx.scale(-1, 1); } // (rolling left: the picture turned round)
+        for (let y = 0; y < 4000; y += 56) frame(img, Math.floor(now / 120), 16, 56, s.at + s.w / 2 - 16, y);
+        ctx.restore();
+      }
     }
   }
 
