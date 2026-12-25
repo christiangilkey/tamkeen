@@ -165,6 +165,19 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.drawImage(img, i * d.w, 0, d.w, d.h, Math.round(x - d.w / 2), Math.round(y - d.h / 2), d.w, d.h);
     return true;
   }
+  /** The soft light on the ground under what glows in a level with a second floor (advfloorlight.js `glows`). */
+  function floorGlows(list) {
+    for (const g of list) {
+      const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r);
+      gr.addColorStop(0, `rgba(${g.rgb}, ${(g.paint * 0.75).toFixed(3)})`);
+      gr.addColorStop(0.45, `rgba(${g.rgb}, ${(g.paint * 0.42).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${g.rgb}, 0)`);
+      ctx.save();
+      ctx.translate(g.x, g.y + 4); ctx.scale(1, 0.7);
+      ctx.fillStyle = gr; ctx.fillRect(-g.r, -g.r, g.r * 2, g.r * 2);
+      ctx.restore();
+    }
+  }
   function floorLinks(adv, now) {
     const fl = adv.floors, art = fl.art || "";
     for (const l of fl.links) {
@@ -209,6 +222,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (adv.canyon) cn().ground(adv, now);
     if (adv.high) hills(adv);
     STONE = GREY;
+    if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);

@@ -26,6 +26,7 @@ test("only asked under adv_floors, in an area with a second floor; the other lev
   assert.match(ui, /if \(feature\("adv_floors"\) && FLOORS\.FLOOR_AREAS\[area\]\) lightFloors\(net, /);
   assert.equal(ui.match(/lightFloors\(/g).length, 1);
   assert.match(lb, /if \(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
+  assert.match(src("adventure-draw.js"), /if \(adv\.glows\) floorGlows\(adv\.glows\);/);
   assert.match(hz, /rgba\(C\.ink, dark\.veil \|\| 0\.94\)/, "no veil given: the grotto's dark as it was");
   for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
   const n = net(null), keep = { ...n };
@@ -86,6 +87,9 @@ test("the creature carries a wide light, and in the grotto the glows make holes 
     const n = lit(id, a), v = n.view(), out = n.lights(v, 1);
     const mine = out.find((l) => l[0] === Math.round(v.me.x) && l[2] >= 120);
     assert.ok(mine && mine[2] > 34 * 3, `${id}: ${mine}`);
+    assert.deepEqual(v.adv.glows.map((g) => [g.x, g.y]), FT.glowsOf(v).map((g) => [g.x, g.y]), "a pool of light on the ground under each");
+    assert.ok(v.adv.glows.every((g) => g.paint > 0 && g.paint <= FT.FLOOR_LIGHT.grotto[1].paint), "strongest in the grotto");
+    assert.equal(AB.view(a).adv.glows, undefined, "none unless the level is lit this way");
     if (id !== "grotto") continue;
     const raw = AB.view(a).adv.hazard.dark;
     assert.deepEqual([v.adv.hazard.dark.see, v.adv.hazard.dark.veil], [FT.FLOOR_LIGHT.grotto[1].see, FT.FLOOR_LIGHT.grotto[1].veil]);

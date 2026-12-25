@@ -14,12 +14,13 @@ import { FLOOR_AREAS, linkLook } from "./advfloors.js";
 
 /** Each level's floors, first and second. `ambient`: the light everywhere (multiplies the picture; 255 is full light);
  * `me`: the creature's own light [reach px, strength]. `veil` (the grotto): how thick its dark is, and `see`: how far the
- * creature sees in it (0.94 and 76 with the switch off). None for the mines: light enough by its lamps; only the line. */
+ * creature sees in it (0.94 and 76 with the switch off). `paint`: how strong the pool of light on the ground under what
+ * glows is (adventure-draw.js floorGlows). None for the mines: light enough by its lamps; only the line. */
 export const FLOOR_LIGHT = {
   mines: null,
-  grotto: [{ ambient: [152, 162, 198], me: [126, 0.42], veil: 0.68, see: 118 }, { ambient: [172, 186, 216], me: [130, 0.42], veil: 0.55, see: 130 }],
-  dungeon: [{ ambient: [148, 138, 146], me: [130, 0.42] }, { ambient: [168, 172, 190], me: [140, 0.42] }],
-  archive: [{ ambient: [150, 132, 176], me: [130, 0.4] }, { ambient: [168, 148, 188], me: [140, 0.42] }],
+  grotto: [{ ambient: [152, 162, 198], me: [126, 0.42], veil: 0.68, see: 118, paint: 0.62 }, { ambient: [172, 186, 216], me: [130, 0.42], veil: 0.55, see: 130, paint: 0.62 }],
+  dungeon: [{ ambient: [148, 138, 146], me: [130, 0.42], paint: 0.3 }, { ambient: [168, 172, 190], me: [140, 0.42], paint: 0.34 }],
+  archive: [{ ambient: [150, 132, 176], me: [130, 0.4], paint: 0.26 }, { ambient: [168, 148, 188], me: [140, 0.42], paint: 0.26 }],
 };
 const WARM = [255, 226, 176], PALE = [206, 232, 240], GOLD = [255, 214, 130], FOG = [190, 130, 230], ME = [255, 240, 220];
 /** What glows of itself: [reach, strength, colour] by the thing's kind. (Not a secret: that one is found by its own glint.) */
@@ -93,14 +94,17 @@ export function lightFloors(net, { area, look, sky }) {
     if (!f || !adv || !me) return was.lights ? was.lights(v, share) : [];
     const out = [], close = (p) => Math.abs(p.x - me.x) < NEAR && Math.abs(p.y - me.y) < NEAR;
     if (!me.fainted) out.push([Math.round(me.x), Math.round(me.y) - 8, f.me[0], f.me[1] * share, undefined, ME]);
-    for (const e of adv.foes || []) if (!e.hidden && !e.leaving && close(e)) out.push([Math.round(e.x), Math.round(e.y) - 10, 40, 0.5 * share, undefined, ME]);
+    for (const e of adv.foes || []) if (!e.hidden && !e.leaving && close(e)) out.push([Math.round(e.x), Math.round(e.y) - 10, 48, 0.6 * share, undefined, ME]);
     for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 20, 0.45 * share, undefined, [226, 200, 255]]);
     for (const g of glowsOf(v)) out.push([Math.round(g.x), Math.round(g.y), g.r, g.a * share, undefined, g.rgb]);
     return out;
   };
   net.view = () => {
     const v = was.view(), f = here(), hz = v && v.adv && v.adv.hazard;
-    if (f && f.veil && hz && hz.dark) hz.dark = { ...hz.dark, see: f.see, veil: f.veil, lights: [...hz.dark.lights, ...glowsOf(v).map((g) => ({ x: g.x, y: g.y, r: g.r + 6 }))] };
+    if (!f || !v || !v.adv) return v;
+    const glows = glowsOf(v);
+    v.adv.glows = glows.map((g) => ({ ...g, paint: f.paint }));
+    if (f.veil && hz && hz.dark) hz.dark = { ...hz.dark, see: f.see, veil: f.veil, lights: [...hz.dark.lights, ...glows.map((g) => ({ x: g.x, y: g.y, r: g.r + 6 }))] };
     return v;
   };
   return net;
