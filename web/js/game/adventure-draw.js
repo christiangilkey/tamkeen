@@ -729,7 +729,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       return;
     }
     if (f.leaving && DRESS.stays(f)) return;
-    const fr = (!f.leaving && DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
+    const fr = (f.leaving ? DRESS.falls(f, now) : DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     if (!DRESS.noShadow(f) || f.leaving) shadow(x, y, 30, 8);
@@ -742,8 +742,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const struck = f.leaving && f.fell && f.leaveT < 0.07 && !stillOn() ? FIN.white(f, fr) : null; // (the finishing blow)
       const cell = fr.sx / fr.size;
       if (foeRim && !f.leaving && Number.isInteger(cell)) { ctx.globalAlpha = foeRim; ctx.drawImage(outlineOf(fr.img, Math.max(1, Math.round(fr.img.width / fr.size))), cell * (fr.size + 2), 0, fr.size + 2, fr.size + 2, -Math.round(fr.size / 2) - 1, -fr.size + 5, fr.size + 2, fr.size + 2); ctx.globalAlpha = 1; } // (the same faint line as a foe's)
-      if (struck) ctx.drawImage(struck, -Math.round(fr.size / 2), -fr.size + 6);
-      else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+      const wide = fr.wide || fr.size; // (the leviathan on its back is wider than it is tall)
+      if (struck) ctx.drawImage(struck, -Math.round(wide / 2), -fr.size + 6);
+      else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -Math.round(wide / 2), -fr.size + 6, wide, fr.size);
       ctx.restore();
     }
     const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now);

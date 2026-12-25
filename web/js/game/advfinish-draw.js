@@ -85,8 +85,8 @@ export function finishDrawer({ ctx, want, colours, still }) {
   let whole = null; // {id, img}: a guardian's frame in white, made once as it falls
   const white = (f, fr) => {
     if (!whole || whole.id !== f.id) {
-      const c = canvas(fr.size, fr.size);
-      c.getContext("2d").drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, fr.size, fr.size);
+      const w = fr.wide || fr.size, c = canvas(w, fr.size);
+      c.getContext("2d").drawImage(fr.img, fr.sx, 0, w, fr.size, 0, 0, w, fr.size);
       whole = { id: f.id, img: flat(c, BONE) };
     }
     return whole.img;

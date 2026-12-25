@@ -63,6 +63,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
       },
       frame(f, now) {
         const s = f.show, own = want("boss/ifrit/out.png"); // (put out: its fire dying down, 3, then crouched round its last spark, 4)
+        if (own && s.fire !== "burns") want("boss/ifrit/faint.png"); // (ready for when it flares up)
         if (own && s.fire === "out") return cut("boss/ifrit/out.png", s.t < 0.12 ? Math.floor(s.t / 0.04) : 3 + (wantsCalm() ? 0 : Math.floor(now / 200) % 4));
         if (own && s.fire === "flares" && s.t < 0.6) return cut("boss/ifrit/out.png", 2 - Math.floor(s.t / 0.2)); // (and up again the same way)
         if (own && s.fire === "flares") return cut("boss/ifrit/faint.png", s.t < 0.8 ? 1 : 0);
@@ -217,6 +218,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
+    /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */
+    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want("boss/ifrit/out.png")) || (s.tide === "dry" && want("boss/tide_leviathan/stranded.png"))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
     /** One with no picture of its own yet, painted; how tall it stands, or null. */

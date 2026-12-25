@@ -53,7 +53,7 @@ test("whatever a guardian puts down, one can walk to it, on its own level and fl
 
 /** One mini boss's fight, the player going round it, every hit point given back; `each(a, f, m)` at every step. */
 function bout(id, areaId, seed, each, secs = 26) {
-  const a = area(areaId, seed, { minibosses: true, bossesNew: true, foesNew: true }), f = a.foes.find((q) => q.kind === id), can = (x, y) => a.ground.canStand(a.map, x, y, foot);
+  const a = area(areaId, seed, { minibosses: true, bossesNew: true, foesNew: true }), f = id === "witness" ? guardian(a) : a.foes.find((q) => q.kind === id), can = (x, y) => a.ground.canStand(a.map, x, y, foot);
   assert.ok(f, `${id} is in ${areaId}, seed ${seed}`);
   each(a, f, null, can);
   const me = () => a.inst.mine[a.inst.me], at = { inst: a.inst, map: a.map, high: a.high }, spot = Array.from({ length: 64 }, (_, k) => ({ x: f.x + Math.cos(k * 0.785) * (88 + (k >> 3) * 8), y: f.y + Math.sin(k * 0.785) * (88 + (k >> 3) * 8) })).find((q) => can(q.x, q.y) && joined({ ...at }, { x: f.x, y: f.y }, q.x, q.y, can));
@@ -76,9 +76,9 @@ function bout(id, areaId, seed, each, secs = 26) {
   }
 }
 const WANTED = { gold_lump: 1, horn_stone: 1, miner_lamp: 1, magic_hat: 1, bait_fish: 1, stone: 1 }; // (what a fight asks you to use; the trail that leads there is only looked at)
-test("the eight mini bosses, in the levels as they are with every switch on: the gold, stones, lamps, hats, fish and prints can be walked to", () => {
+test("El Testigo and the eight mini bosses, in the levels as they are with every switch on: the gold, stones, lamps, hats, fish and prints can be walked to", () => {
   const found = {};
-  for (const [id, where] of Object.entries({ alicanto: { canyon: [1, 5] }, dokkaebi: { willow: [1, 8, 10] }, dahu: { pass: [6, 10] }, karkadann: { ember: [1, 9] }, kui: { storm: [3] }, bluecap: { grotto: [1, 4], mines: [2] }, berberoka: { mistmere: [4, 9] }, amphisbaena: { dungeon: [4, 11], fort: [1, 8] } })) for (const [areaId, seeds] of Object.entries(where)) for (const seed of seeds) {
+  for (const [id, where] of Object.entries({ witness: { wells: [1, 4] }, alicanto: { wells: [1, 5] }, dokkaebi: { willow: [1, 8, 10] }, dahu: { pass: [6, 10] }, karkadann: { ember: [1, 9] }, kui: { storm: [3] }, bluecap: { grotto: [1, 4], mines: [2] }, berberoka: { mistmere: [4, 9] }, amphisbaena: { dungeon: [4, 11], fort: [1, 8] } })) for (const [areaId, seeds] of Object.entries(where)) for (const seed of seeds) {
     const seen = new Set();
     bout(id, areaId, seed, (a, f, m, can) => {
       const list = [...a.things.filter((t) => t.of === f.id && WANTED[t.kind]), ...(m && id === "dokkaebi" ? ((f.show && f.show.prints) || []).filter((p) => p.last).map((p) => ({ kind: "print", x: p.x, y: p.y })) : [])];
@@ -93,7 +93,7 @@ test("the eight mini bosses, in the levels as they are with every switch on: the
       if (m && id === "amphisbaena") assert.ok([[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].some(([x, y]) => can(f.x + x, f.y + y)), `${areaId}, seed ${seed}: its head is not in a wall`);
     });
   }
-  for (const k of ["gold_lump", "horn_stone", "miner_lamp", "magic_hat", "bait_fish", "print"]) assert.ok(found[k] >= 3, `${k}: ${found[k]} seen`);
+  for (const k of ["gold_lump", "horn_stone", "miner_lamp", "magic_hat", "bait_fish", "print", "stone"]) assert.ok(found[k] >= 3, `${k}: ${found[k]} seen`);
 });
 
 test("the Tide leviathan's water never climbs a hill, at the bay or in High pass, and washes a sandbar away as before", () => {
