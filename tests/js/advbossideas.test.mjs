@@ -8,7 +8,9 @@ import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
-import { hiddenAt, shownAt } from "../../web/js/game/advsight.js";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { hiddenAt, seeingOf, shownAt } from "../../web/js/game/advsight.js";
 import { flagsFor } from "../../web/js/game/advlore.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
@@ -174,4 +176,16 @@ test("she can fall while there are two of her, and with finishing moves on (adv_
 test("while there are two, the aim goes to the one you walk up to, with no tap", () => {
   const { a, f } = silat(4, "two", 0.5), b = a.foes.find((o) => o.kind === "silat_bush"), m = me(a);
   for (const o of [b, f, b]) { a.picked = null; Object.assign(m, { x: o.x + (m.x > o.x ? 20 : -20), y: o.y + 6 }); run(a, 0.1); assert.equal(a.engaged, o.id); }
+});
+
+test("the screen tells what the player can see: its window, less the buttons, the map and the message box; and it can always be asked", () => {
+  const box = (left, top, width, height, hidden = false) => ({ hidden, offsetWidth: width, getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
+  const s = seeingOf({ x: 100, y: 200, w: 250, h: 200 }, box(20, 60, 500, 400), [box(440, 70, 70, 60), box(20, 400, 50, 50, true), null]);
+  assert.deepEqual([s.x0, s.y0, s.x1, s.y1], [100, 200, 350, 400]);
+  assert.deepEqual(s.under, [{ x0: 310, y0: 205, x1: 345, y1: 235 }, { x0: 100, y0: 200, x1: 350, y1: 248 }]);
+  assert.equal(seeingOf(null, box(0, 0, 1, 1)), null); assert.equal(seeingOf({ x: 0, y: 0, w: 1, h: 1 }, null), null);
+  // (it once named the battle's `net`, which the run's display can't reach: every boss that asked froze the game)
+  const src = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8"), from = src.indexOf("function makeHud("), hud = src.slice(from, src.indexOf("\n}\n", from)).replace(/\/\/.*$/gm, "");
+  assert.equal(spawnSync(process.execPath, ["--check", "--input-type=module"], { input: src }).status, 0, "the file can be read by the browser at all");
+  assert.match(hud, /a\.seeing = /); assert.doesNotMatch(hud, /\bnet\b[.\s]/);
 });

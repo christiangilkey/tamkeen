@@ -26,3 +26,16 @@ export function shownAt(a, x, y) {
   if (!s) return true;
   return b.x0 >= s.x0 && b.x1 <= s.x1 && b.y0 >= s.y0 && b.y1 <= s.y1 && !(s.under || []).some((q) => over(q, b));
 }
+/** `a.seeing` for a screen: `w` {x, y, w, h} what the window shows, `canvas` its element, `covers` the buttons and the map
+ * that may lie over it; the top 96 screen px are the message box's two lines. Null while nothing is shown. */
+export function seeingOf(w, canvas, covers = []) {
+  if (!w || !canvas || !canvas.offsetWidth) return null;
+  const c = canvas.getBoundingClientRect(), k = w.w / canvas.offsetWidth, k2 = w.w / c.width, under = [];
+  for (const b of covers) {
+    if (!b || b.hidden || !b.offsetWidth) continue;
+    const r = b.getBoundingClientRect();
+    under.push({ x0: w.x + (r.left - c.left) * k2, y0: w.y + (r.top - c.top) * k2, x1: w.x + (r.right - c.left) * k2, y1: w.y + (r.bottom - c.top) * k2 });
+  }
+  under.push({ x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + 96 * k });
+  return { x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h, under };
+}

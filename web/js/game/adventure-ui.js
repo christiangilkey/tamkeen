@@ -47,6 +47,7 @@ import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
+import { seeingOf } from "./advsight.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -338,7 +339,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
+      setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -463,7 +464,7 @@ export function pressNow(el, fn) {
 
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
-function makeHud(a, pictures = () => null) {
+function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -580,18 +581,7 @@ function makeHud(a, pictures = () => null) {
   // What the player can see, in the arena's own px, for a boss that must be found out by looking (prototype
   // adv_boss_ideas, advsight.js): the window, less what lies over it: two lines of the message box, the map in the
   // corner, the buttons at the foot. Asked for only at that moment.
-  a.seeing = () => {
-    const w = net.window ? net.window() : null;
-    if (!w || !canvas || !canvas.offsetWidth) return null;
-    const k = w.w / canvas.offsetWidth, c = canvas.getBoundingClientRect(), k2 = w.w / c.width, under = [];
-    for (const b of [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]) {
-      if (!b || b.hidden || !b.offsetWidth) continue;
-      const r = b.getBoundingClientRect();
-      under.push({ x0: w.x + (r.left - c.left) * k2, y0: w.y + (r.top - c.top) * k2, x1: w.x + (r.right - c.left) * k2, y1: w.y + (r.bottom - c.top) * k2 });
-    }
-    under.push({ x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + 96 * k });
-    return { x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h, under };
-  };
+  a.seeing = () => seeingOf(windowNow(), canvas, [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]);
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
   const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
