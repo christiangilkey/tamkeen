@@ -4,12 +4,17 @@
 import importlib, os, sys
 import kit
 from PIL import Image
-MODULES = ('rocks', 'trees', 'spires', 'arch_walk', 'plants')
+MODULES = ('rocks', 'trees', 'spires', 'arch_walk', 'plants', 'sand', 'travellers', 'floor')
 # single pixels put right by hand where two outlines met and doubled: piece, look: (x, y, colour)
-TOUCH = {('twisted_tree', 2): [(12, 18, '#3e3546')], ('hoodoo_big', 1): [(19, y, '#45293f') for y in (16, 17, 18)],
-         ('reeds_dry', 1): [(7, 4, '#547e64'), (10, 5, '#547e64')], ('reeds_dry', 2): [(11, 5, '#547e64')]}
+TOUCH = {('twisted_tree', 2): [(12, 18, '#3e3546')],
+         ('reeds_dry', 1): [(7, 4, '#547e64'), (10, 5, '#547e64')], ('reeds_dry', 2): [(11, 5, '#547e64')],
+         ('old_bones', 1): [(25, 8, '#45293f'), (25, 9, '#45293f'), (25, 10, '#45293f'), (25, 11, '#45293f'), (22, 8, '#45293f'), (22, 9, '#45293f'), (22, 10, '#45293f'), (22, 11, '#45293f'), (14, 6, '#45293f'), (14, 7, '#45293f'), (15, 9, '#45293f'), (15, 10, '#45293f')],
+         ('old_bones', 2): [(16, 6, '#45293f'), (16, 7, '#45293f'), (16, 8, '#45293f'), (16, 9, '#45293f')],
+         ('wagon_wreck', 1): [(23, 25, '#45293f')],
+         ('wagon_wreck', 2): [(12, 21, '#45293f'), (8, 20, '#45293f')],
+         ('wagon_wheel', 1): [(10, 13, '#45293f')]}
 def out_path(name):
-    if name == 'arch_span': return 'web/game-art/adventure/things/arch_span.png'
+    if name in ('arch_span', 'sand_pit', 'sand_pit_small', 'sand_pit_pull'): return 'web/game-art/adventure/things/%s.png' % name
     return 'web/game-art/battle/terrain/%s.png' % (name if name.startswith('decal_') else 'prop_' + name)
 def source(name): return 'game/art-src/adventure/' + os.path.basename(out_path(name)).replace('.png', '.aseprite')
 def strips():
