@@ -129,14 +129,15 @@ test("the air that is weather shows only in a look with that weather; other air 
 test("in the dark the other foes and the loose letters carry a small light, only under the switch", () => {
   const lb = src("game/livebattle-ui.js"), ui = src("game/adventure-ui.js");
   // the battle screen asks Adventure for them only when it is dark at all; without a look (adv_light off) Adventure
-  // gives none but the pale light on two dark guardians (adv_boss_ideas: only those fights have f.show.halves or .storm)
+  // gives none but the pale light on two dark guardians and on the Marid's rods (adv_boss_ideas: only those fights have f.show.halves or .storm)
   assert.match(lb, /const more = NET && NET\.lights && share > 0\.05 \? NET\.lights\(v, share\) : \[\];/);
   assert.match(lb, /lights: \[\.\.\.lamps, \.\.\.own, \.\.\.props, \.\.\.more\]/);
   // every foe near the creature but the engaged one (the screen lights that one already), never a hidden or a leaving one; loose letters, violet
   assert.match(ui, /lights: \(v, share\) => \{\n\s+const adv = v && v\.adv, me = v && v\.me, out = \[\];\n\s+if \(!adv \|\| !me\) return out;/);
   const body = ui.slice(ui.indexOf("lights: (v, share) => {")), gate = body.indexOf("if (!look) return out;"), firsts = body.slice(0, gate);
   assert.ok(gate > 0 && gate < body.indexOf("f.id !== adv.engaged") && gate < body.indexOf("adv.drops"), "foes and letters: only with a look");
-  assert.equal(firsts.split("out.push(").length, 2); assert.match(firsts, /f\.show && \(f\.show\.halves \|\| f\.show\.storm\)\) out\.push/);
+  assert.equal(firsts.split("out.push(").length, 3); assert.match(firsts, /f\.show && \(f\.show\.halves \|\| f\.show\.storm\)\) out\.push/);
+  assert.match(firsts, /if \(!f\.leaving && f\.show && f\.show\.storm\) for \(const r of f\.show\.rods \|\| \[\]\) if \(r\.state === "up" && close\(r\)\) out\.push/); // (and his rods' own sparks)
   assert.match(ui, /if \(!f\.hidden && !f\.leaving && f\.id !== adv\.engaged && close\(f\)\) out\.push\(\[Math\.round\(f\.x\), Math\.round\(f\.y\) - 10, 28, 0\.42 \* share,/);
   assert.match(ui, /for \(const d of adv\.drops \|\| \[\]\) if \(!d\.gone && close\(d\)\) out\.push\(\[Math\.round\(d\.x\), Math\.round\(d\.y\) - 4, 16, 0\.38 \* share, undefined, \[226, 200, 255\]\]\);/);
 });

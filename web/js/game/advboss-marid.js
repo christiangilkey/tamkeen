@@ -100,6 +100,8 @@ export const STORM_ROLES = {
     s.threw = id === "marid_throw"; s.last = id;
     api.attack(id);
     if (id === "marid_bolt") aim(ctx, s);
+    const at = id === "marid_throw" && a.zones.find((z) => z.foe === f.id && !z.landed); // (you may be running past him: he looks where the rod will come down)
+    if (at && Math.abs(at.x - f.x) > 2) f.face = at.x < f.x ? -1 : 1;
   } },
 };
 export const STORM_AFTER = {

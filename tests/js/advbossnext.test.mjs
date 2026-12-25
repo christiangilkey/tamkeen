@@ -56,6 +56,20 @@ test("his first bolt goes into a rod by itself; behind a rod you are safe and it
     assert.equal(hits, 0); const bent = f.adv.rods.find((o) => o.state === "bent"); assert.ok(bent); assert.ok(until(a, STORM.bentS + 1, () => bent.state === "up"));
   }
 });
+test("the Marid looks where his thrown rod will come down, even while you run past him", () => {
+  let throws = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const { a, f } = open("storm", seed); run(a, 1); f.hp = f.max * 0.45; let side = 1, k = 0, was = null;
+    until(a, 25, () => {
+      if (++k % 40 === 0) { side = -side; AB.input(a, { goTo: { x: f.x + side * 60, y: f.y + 20 } }); } // (to and fro in front of him)
+      const z = a.zones.find((q) => q.move === "marid_throw" && !q.landed);
+      if (z && z !== was) { was = z; throws++; if (Math.abs(z.x - f.x) > 2) assert.equal(f.face, z.x < f.x ? -1 : 1, `seed ${seed}`); }
+      return false;
+    });
+  }
+  assert.ok(throws >= 10, `${throws} throws`);
+});
+
 test("half beaten he tears them all out; each one he throws stands where it stuck, and is good for one bolt", () => {
   const { a, f } = open("storm", 2); run(a, 1); f.hp = f.max * 0.45; assert.ok(until(a, 12, () => f.adv.act2)); assert.equal(f.adv.rods.length, 0);
   const n0 = f.adv.back; let spot = null; assert.ok(until(a, 20, () => { const z = a.zones.find((q) => q.move === "marid_throw"); if (z) { spot = { x: z.x, y: z.y + 4 }; if (z.t > 0.4 && !z.landed) put(a, spot.x + 40, spot.y); } return f.adv.rods.length > 0; }));
