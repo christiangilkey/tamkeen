@@ -249,11 +249,12 @@ def golem_up(ux, uy, by=26, hood=HOOD, jars=JARS, stack=STACK, near="stand", far
         arms_spread(back, front, ux, uy, shake)
     elif arms == "folded":
         arms_folded(back, front, ux, uy, n)
-    elif arms == "shelves":                                              # the arm boards sliding into the case as shelves
-        front.append(("near_arm_shelf", ux - n, uy + 8, flat_board(14)))
-        front.append(("near_forearm_shelf", ux - n + 2, by + 8, flat_board(13)))
-        front.append(("far_arm_shelf", ux + 22 - 12 + n, uy + 8, flat_board(12, False)))
-        front.append(("far_forearm_shelf", ux + 22 - 13 + n, by + 8, flat_board(12, False)))
+    elif arms == "shelves":                                              # the arm boards stood upright against the
+        h = by + 17 - uy - 2                                             # case's two sides, sliding in behind it: n px show
+        x, rows = board([0] * h, NEAR_ARM)
+        back.append(("near_arm_board", ux - n, uy + 2, rows))
+        x, rows = board([0] * h, FAR_ARM)
+        back.append(("far_arm_board", ux + 22 - 5 + n, uy + 2, rows))
     parts = list(under) + back
     if legs:
         leg(parts, "far", 38, by + 18, far, False)
@@ -328,12 +329,12 @@ FRAMES = {
     # the case as shelves; it sits down; the ladder is leant against an ordinary bookcase
     "leave": [
         golem(eyes="dim", extra=[("wisp", 28, 0, WISP)]),
-        golem_up(25, 14, by=32, hood=HOOD_EMPTY, arms="shelves", n=9, legs=False,
+        golem_up(25, 14, by=32, hood=HOOD_EMPTY, arms="shelves", n=5, legs=False,
                  under=[("far_ladder", 37, 50, LADDER_UP_FAR[1]), ("far_hook", 34, 57, FAR_HOOK)],
                  extra=[("near_ladder", 26, 50, LADDER_UP[1]), ("near_hook", 23, 57, NEAR_HOOK)]),
-        golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="shelves", n=3, legs=False,
+        golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="shelves", n=2, legs=False,
                  under=[("ladder", LX, LY + 14, LADDER_LEANT[1][14:]), ("ladder_hook", LX + 10, 57, FAR_HOOK)],
-                 extra=[("join", 48, 50, ["1"])]),
+                 extra=[("join", 48, 50, ["1"]), ("join", 50, 56, ["1"])]),
         golem_up(26, 25, by=44, hood=HOOD_EMPTY, arms="none", legs=False,
                  under=[("ladder", LX, LY, LADDER_LEANT[1]), ("ladder_hook", LX + 10, 57, FAR_HOOK)],
                  extra=[("join", 48, 50, ["1"]), ("join", 49, 40, ["1"])]),
