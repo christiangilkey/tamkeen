@@ -9,7 +9,8 @@ from PIL import Image
 C = dict(K="#2e222f", V="#45293f", D="#3e3546", G="#625565", P="#694f62", B="#7f708a", L="#9babb2", W="#c7dcd0",
          X="#ffffff", i="#8fd3ff", b="#4d9be6", n="#484a77", N="#323353", e="#4c3e24", r="#966c6c", t="#ab947a",
          o="#cd683d", O="#e6904e", q="#9e4539", Q="#7a3045", y="#f9c22b", Y="#fbb954", T="#0b8a8f", U="#0eaf9b",
-         S="#0b5e65", M="#b33831", m="#6e2727", h="#2e222f6e")
+         S="#0b5e65", M="#b33831", m="#6e2727", h="#2e222f6e",
+         x="#ffffffb4", a="#9babb296")        # see-through: ground shadow (h), driven snow (x, a)
 
 
 class Layer:

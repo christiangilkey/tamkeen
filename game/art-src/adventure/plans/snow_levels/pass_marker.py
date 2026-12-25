@@ -1,14 +1,14 @@
-"""prop_pass_marker, 96 x 64, footprint 6: the great boundary stone at the top of High pass. A tall slab split from the
+"""prop_pass_marker, 96 x 112, footprint 6: the great boundary stone at the top of High pass. A tall slab split from the
 top, the right half slipped and leaning away; old road names carved down it in the Muffle script (its letters as in
 web/game-art/muffle/glyphs.png), the lowest rubbed out; snow on its shoulders; a cairn of flat stones with travellers'
 offerings at its foot, and a piece that broke off long ago lying half buried on the other side.
 Typed by hand, one letter a pixel."""
 from kit import Layer
 
-W, H = 96, 64
+W, H = 96, 112
 new = lambda: Layer(W, H)
 
-shadow = new().rows(60, """
+shadow = new().rows(108, """
 86 hhhhhhh
 10 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 14 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
@@ -45,6 +45,54 @@ slab = new().rows(2, """
 32 LWLLBGBBLDDDLBBGBGGDD
 32 LLLBBBBBBLLLBBGBBBGGD
 32 LLBLBLBBGBBBBBBBLBGD
+32 LLBLLBBBBBBBGBBBLBGD
+31 LWLLBBGBBBLBBBBBGBGD
+31 LLLLBBBBBBBBBBGBGGD
+32 WLLBLBBBGBBBBBBGD
+32 LLLBBBBBBBBGBBGBGD
+33 LWLBBBLBBBBBBBGGD
+33 LLBLBBBBGBBBLBBBGD
+33 LLLBBGBBBBBBBBGBGD
+32 WLLLBBBBBLBBBBBBGGD
+32 LLWLBBBBBBBBGBBGBGD
+32 LLLBBBBGBBBBBBBBGGD
+31 LLWLLBGBBBBBBLBBGBBGD
+31 LLLLBBBBBBGBBBBBBBGGD
+31 LWLLLBBBBBBBBBGBBGBGD
+32 LLLBLBBBBBBBBBBGBGD
+33 WLLBBBBGBBBBLBBGGD
+33 LLBLBBBBBBGBBBBBBGD
+32 LLWLBBBLBBBBBBBGBBGD
+32 LLLLBBBBBBBGBBBBGGD
+31 LWLLBBGBBBBBBBGBBGDD
+31 LLLLLBBBBLBBBBBBGBGGD
+31 LLWLBBBBBBBGBBLBBBGGD
+32 LLLLBBGBBBBBBBBGBGD
+32 WLLBLBBBBBBBGBBBGGD
+32 LLLLBBBBGBBBBBBGBGD
+31 LLWLLBBBBBBLBBBBGGD
+31 LLLLBBGBBBBBBBBGBGD
+30 LWLLLBBBBBGBBBBBBBGGD
+30 LLLWLLBBBBBBBBLBGBBGD
+31 LLLLLBBBBGBBBBBBGBGGD
+31 LLWLBBBLBBBBBBGBBBGBGG
+32 LLLLBBBBBBBGBBBBBGBBG
+32 LWLBLBBGBBBBBBBBGBGG
+32 LLLLBBBBBBBBBBGBBLBG
+31 LLLLLBBBBLBBBBBBGBBG
+31 LWLLBBGBBBBBBGBBBBGG
+31 LLLWLBBBBBBBBBBBGBBBG
+30 LLLLLBBBBGBBBBBLBBGBBG
+30 LWLLLBBBBBBBGBBBBBBGBG
+31 LLLLBLBBBBBBBBBGBBBBGG
+31 LLWLLBBGBBBLBBBBBGBBBG
+31 LLLLBBBBBBBBBGBBBBBGG
+32 LLLLBBBBBGBBBBBGBLBG
+32 WLLBLBGBBBBBBBBBBGBG
+31 LLLLLBBBBBBGBBBGBBBGG
+31 LWLLBBBBGBBBBBBBGBBBG
+31 LLLWLBBBBBBBLBGBBBGBG
+31 LLLLBBGBBBBBBBBBGBBGG
 31 LWLLBBBBBBBGGBBLBBBGG
 31 LLLBBGBBDDDDDDDBBGBG
 31 LLWLBBBBDLLLLLDBBBBG
@@ -77,7 +125,7 @@ slab = new().rows(2, """
 29 LLGGGGGGGGDGGGGGGGDDDDD
 """)
 # the slipped right half: the same break on its inner edge, a little lower; its far side turned from the light
-slab.rows(11, """
+slab.rows(30, """
 54 WLL
 53 WLLLBL
 52 WLLLLLBLL
@@ -96,6 +144,35 @@ slab.rows(11, """
 53 LLBBBLDLDLBBGGDGD
 54 BLLBBLBLBBGGGDDD
 54 LWBBBBBBGGBGGGDD
+53 LLLBBBBGBBBBGGDGD
+53 LWLLBBBBBBBGBGGDDD
+54 LLBBBGBBBBBBGGDDD
+54 WLLBBBBBLBBGGGDD
+53 LLLBLBBBBBBGBGDGD
+53 LLWBBBGBBBBBGGGDDD
+53 LLLLBBBBBBGBGGDDDD
+52 LWLLBBBBGBBBGBGGDGD
+52 LLLBBLBBBBBGBGGDDD
+53 LLBBBBBBGBBGGGDDD
+53 WLLBBGBBBBBGGDDD
+54 LLBBBBBBLBGGGDGD
+54 LWLBBBGBBBGBGDDD
+54 LLLBBBBBBGBGGGDDD
+53 LLWLBBBBBBBGBGDGDD
+53 LLLBBGBBBLBBGGGDDD
+52 LWLLBBBBGBBBGGDGDD
+52 LLLBBBBBBBGBGGGDDD
+53 LLBLBBGBBBBBGGDDGD
+53 LWLBBBBBBGBGBGGDDD
+53 LLLBBLBBBBBBGGGDDDD
+54 LLBBBBBGBBGGBGDDD
+54 WLLBBBBBBBBGGGDGD
+53 LLLBBGBBBBGBGGDDD
+53 LWLLBBBBLBBGGGDDD
+53 LLLBBBBBBBGBGGGDDD
+53 LLWBBGBBBBBGBGDGDD
+53 LLLBLBBBGBBGGGDDD
+53 LLBLBBBBBBGBGGGDD
 54 LLLBBGBBBBBGGDDK
 54 WLBBDDDBBBBGGKK
 53 LLBBDLLLDBBGGDDDD
@@ -129,8 +206,120 @@ slab.rows(11, """
 52 GGGGGGGGGGGDGGGGDDDDDDD
 """).outline()
 
+# the names that run on up the stone: more of the script's letters, each cut's lower lip catching the light
+slab.stamp(39, 31, """
+.DDD...
+DLLLD..
+D.D.D..
+D.L.DDD
+.DDDLLD
+.LLL.D.
+...DDD.
+...LLL.
+""", True).stamp(39, 41, """
+.DDDDD.
+DLLLLLD
+D.DDD.D
+D.DLL.D
+D.DDDDD
+D.LLLLL
+.DDDDD.
+.LLLLL.
+""", True).stamp(39, 51, """
+..D.D..
+.DD.DD.
+DLL.LLD
+LD...DL
+DL...LD
+.DD.DD.
+.LD.DL.
+..L.L..
+""", True).stamp(39, 61, """
+..DDDD.
+.DLLLL.
+D..DD..
+D.DLLD.
+D..DD..
+.D.LL..
+..DDDD.
+..LLLL.
+""", True).stamp(39, 70, """
+..D.D..
+..D.D..
+DDL.LDD
+LL.D.LL
+DD.L.DD
+LLD.DLL
+..D.D..
+..L.L..
+""", True)
+slab.stamp(57, 49, """
+DDDDDDD
+DLLLLLD
+D.DDD.D
+D.D.D.D
+D.DLL.D
+D.DDDDD
+D.LLLLL
+L......
+""", True).stamp(57, 59, """
+..D.D..
+..D.D..
+DDL.LDD
+LL.D.LL
+DD.L.DD
+LLD.DLL
+..D.D..
+..L.L..
+""", True).stamp(57, 69, """
+..DDD..
+.DLLLD.
+DL.D.LD
+D.D.D.D
+D..D..D
+.D...D.
+..DDD..
+..LLL..
+""", True)
+# weather: two long cracks, a flake gone from the windward edge, a corner knocked off the far one
+slab.stamp(31, 48, """
+......D..............
+....DDL..............
+...DLL...............
+...DL................
+DDD..................
+WLL..................
+""", True).stamp(44, 58, """
+......DD
+....DDLL
+...DLL..
+..DL....
+.DL.....
+.D......
+""", True).stamp(31, 63, """
+WWLLLL
+LWWLLG
+DDDLGG
+KDDDGG
+KKDDG.
+.KDD..
+""", True).stamp(64, 51, """
+......DK
+.....DKK
+....GDDK
+...GGDDD
+..LGGGDD
+...LLGGD
+""", True).stamp(64, 63, """
+....D
+...DK
+..DDL
+..DL.
+.DD..
+DDL..
+""", True)
 # the piece that fell: tipped, its flat top catching the light, half a letter still on its face
-fallen = new().rows(45, """
+fallen = new().rows(93, """
 15 WLLL
 12 WWLLLLBLLLL
 10 WWWLLLLLLLBLLLLG
@@ -150,7 +339,7 @@ fallen = new().rows(45, """
 """).outline()
 
 # the cairn of offerings: flat stones leaning on each other, a strip of cloth tied round them
-cairn = new().stamp(73, 40, """
+cairn = new().stamp(73, 88, """
 .....LWLLB......
 ....LBBBBBG.....
 ....BBGBBGGD....
@@ -171,9 +360,9 @@ GBBBGGGDDBBBGGDD
 GGGGGGDDDGGGGDDD
 """).outline()
 # the cloth's ends blowing east, a clay cup on top with a sprig of berries in it, a small brass bell
-cairn.add(new().stamp(86, 47, "TUT....\nTTTUTT.\n.STTTTS\n..SSTT.\n....STS").outline([cairn]))
-cairn.add(new().stamp(76, 35, "YOOOooQ\nOOOooqQ\nYOoooqQ\n.OooqQ.").outline())
-cairn.stamp(76, 29, """
+cairn.add(new().stamp(86, 95, "TUT....\nTTTUTT.\n.STTTTS\n..SSTT.\n....STS").outline([cairn]))
+cairn.add(new().stamp(76, 83, "YOOOooQ\nOOOooqQ\nYOoooqQ\n.OooqQ.").outline())
+cairn.stamp(76, 77, """
 ...M.....
 .M.TS.M..
 .T.T.ST..
@@ -181,7 +370,7 @@ cairn.stamp(76, 29, """
 ...TS....
 ..KTSKK..
 """)
-cairn.stamp(76, 49, """
+cairn.stamp(76, 97, """
 .K.
 KyK
 YyO
@@ -202,7 +391,7 @@ XXXXXXW..WWXXXW.W
 XXWWXX.....WW....
 XW..WX...........
 W....W...........
-""").stamp(50, 9, """
+""").stamp(50, 28, """
 ...XXXXX.........
 ..XXXXXXXX.......
 .XXXXXXXXXXX.....
@@ -214,7 +403,7 @@ XXXW.WW....WWXXXX
 XXW..........WWW.
 WXW..............
 .X...............
-""").stamp(6, 43, """
+""").stamp(6, 91, """
 .......XXXXX............
 .....XXXXXXXXX..........
 ...XXXXXXXXXXXXX........
@@ -223,10 +412,12 @@ WXW..............
 XXXXXXWWXXXW....WWWXX...
 XXXXWW..WWW........WW...
 WWW.....................
-""").stamp(82, 39, "XXX.\nWXXX\n..WX").stamp(83, 43, "XXX.\n.WXW").stamp(73, 48, "XXXX\nXW.W")
+""").stamp(82, 87, "XXX.\nWXXX\n..WX").stamp(83, 91, "XXX.\n.WXW").stamp(73, 96, "XXXX\nXW.W")
+# a ledge on each half that caught some
+snow.stamp(30, 60, "...XX...\n.XXXXXX.\nXXXXWXXW\n.WXW.WW.").stamp(65, 73, "....XX\n..XXXX\n.XXXXXX\nXXWXXWX\nW...WW.")
 snow.outline([slab, fallen, cairn])
 # the drift along the foot, in three stretches side by side
-drift = new().stamp(2, 50, """
+drift = new().stamp(2, 98, """
 ...........................XX.
 .........................XXXXX
 ........................XXXXXX
@@ -239,7 +430,7 @@ drift = new().stamp(2, 50, """
 .XXXXXXWWXXXXXXXXXXXXXWXXXXXWW
 XXXXXWWXWWWXXWXiXXWWWXXXXXWWWL
 ...WWLLLWWWWLLLLWWWLLLLLLWWWLL
-""").stamp(32, 52, """
+""").stamp(32, 100, """
 XX............................
 XXX...........................
 XWXXX.........................
@@ -250,7 +441,7 @@ WXXWLLWWXXXXXXXXWWXXXX..XXXXWX
 XXWXXWWLLWXXXXXXXWWXXXXXXXWXXX
 WWXXXXXWWLWXXWXXXXXWWXXXXXXXWW
 LLWLLLLLWW..........WWLLLLLWLL
-""").stamp(62, 52, """
+""").stamp(62, 100, """
 ...XX.........................
 .XXXXXX.......................
 XXXXXXWX......................
@@ -265,8 +456,9 @@ LLWLLLLWWWWWLLLWWWWLLLLWW.....
 snow.add(drift)
 
 # frost caught in the letters and on the windward edge
-for x, y, k in [(33, 34, "i"), (32, 45, "i"), (54, 30, "i"), (53, 40, "W"), (41, 19, "W"), (44, 28, "W"), (40, 38, "W"),
-                (59, 27, "W"), (31, 40, "W"), (52, 23, "K"), (52, 24, "K")]:
+for x, y, k in [(33, 32, "i"), (32, 50, "W"), (31, 57, "i"), (32, 70, "W"), (32, 93, "i"), (31, 88, "W"), (33, 82, "i"),
+                (54, 49, "i"), (54, 62, "W"), (53, 88, "W"), (41, 19, "W"), (44, 28, "W"), (40, 86, "W"), (59, 46, "W"),
+                (42, 58, "W"), (60, 66, "i"), (41, 48, "W"), (62, 76, "W")]:
     slab.put(x, y, k)
 
 LAYERS = dict(shadow=shadow, slab=slab, fallen=fallen, cairn=cairn, snow=snow)
