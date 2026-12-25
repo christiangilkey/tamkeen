@@ -422,7 +422,7 @@ test("the use button never runs under the jump button: it ends before it, and it
   assert.doesNotMatch(UI, /\.adv-act[^{]*\{[^}]*(text-overflow|overflow: hidden)/, "nothing cuts the words off");
   // only with the jump on, and only while its button shows; fitted again when the words or the room change
   assert.match(UI, /function place\(\) \{\n\s+if \(JUMPS\) fitUse\(\);/);
-  assert.match(UI, /function fitUse\(\) \{\n\s+const by = !jumpBtn\.hidden;\n\s+btn\.classList\.toggle\("by-jump", by\);/);
+  assert.match(UI, /function fitUse\(\) \{\n\s+const by = !jumpBtn\.hidden && !BAR;[^\n]*\n\s+btn\.classList\.toggle\("by-jump", by\);/);
   assert.match(UI, /const key = by && !btn\.hidden \? `\$\{btn\.textContent\}\|\$\{arena\.clientWidth\}` : "";/);
   assert.match(UI, /shrinkLine\(btn, 10\);\n\s+if \(btn\.scrollWidth > btn\.clientWidth \+ 1\) \{ btn\.classList\.add\("two"\);/);
   assert.equal((UI.match(/by-jump/g) || []).length, 3, "the class is the jump's alone: with adv_jump off the button is as before");

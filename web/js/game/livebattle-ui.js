@@ -164,6 +164,11 @@ const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lante
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
+// How a held move's charge is drawn (prototype slim_moves): "fill", the button's own face fills from its round end; or
+// "strip", a strip along its foot that ends inside the curve and the slant. The owner is choosing (2026-12-25): this one
+// word switches, and once he has, the other's rules in app.css (.charge-…) go.
+const CHARGE_LOOK = "fill";
+const FULL_MS = 450; // how long a button that has just filled says so
 const MOTION = feature("battle_motion"); // a creature's body moves as it attacks: flips, jumps, spins, rolls (attackmotion.js)
 const NEWMOVES = feature("battle_moves_new"); // six attacks that travel a path of their own (pathmoves.js): how their bodies are held
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
@@ -262,6 +267,7 @@ export function runLiveBattle(setup, vocab) {
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
   const HOLDING = !!b.v2;
+  const SLIM = feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
   const map = b.map; // the battle's own copy: terrain moves repaint its tiles
@@ -315,6 +321,7 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
   const sayWalk = (keys) => {
@@ -2238,7 +2245,7 @@ export function runLiveBattle(setup, vocab) {
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   function paintMoves() {
     for (const m of moveEls) {
-      if (!m.id || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick)
+      if (!m.id || m.full || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
       const s = v.moves.find((x) => x.id === m.id);
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
@@ -2957,13 +2964,25 @@ export function runLiveBattle(setup, vocab) {
     const p = stopHold();
     if (p && !cancel) use(p.slot);
   }
+  /** (prototype slim_moves) The button is full and the heavy version goes: for a moment it says so, in more than a colour:
+   * its pill reads "Heavy", a light rim runs round its whole outline, and it gives a small bounce (app.css .full). */
+  function showFull(id) {
+    const m = moveEls.find((x) => x.id === id);
+    if (!m) return;
+    const pill = m.btn.querySelector(".lb-pill"), num = m.btn.querySelector(".lb-cd .lb-pn"), own = pill.dataset.own || pill.textContent;
+    pill.textContent = t("Heavy");
+    if (num) m.btn.querySelector(".lb-cd").replaceChildren(num); // (the pill has the word)
+    m.full = true;
+    m.btn.classList.add("full");
+    setTimeout(() => { m.full = false; m.last = ""; m.btn.classList.remove("full"); pill.textContent = own; }, FULL_MS);
+  }
   /** Every frame: fill the held button; full, the heavy version goes; anything that stops the battle stops the hold. */
   function holdTick(now) {
     if (!pressing) return;
     if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
     if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
     const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
-    if (k >= 1) { const p = stopHold(); use(p.slot, true); return; }
+    if (k >= 1) { const p = stopHold(); if (SLIM) showFull(p.id); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;
     m.btn.style.setProperty("--hold", k.toFixed(3));

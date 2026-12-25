@@ -2185,6 +2185,47 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-cd { font-size: var(--fs-12); }
 }
 
+/* ---------- creature game: slimmer move buttons (prototype slim_moves) ---------- */
+/* The owner, 2026-12-25: "the buttons on this are too fat, and also the charging bar doesn't fit inside the icons". The
+   screen's box wears .slim-moves, and .charge-fill or .charge-strip (livebattle-ui.js CHARGE_LOOK). On a phone held
+   upright every live battle's buttons are lower; wider and sideways screens keep their heights, but for Adventure's,
+   which stretched to fill the room (there the Jump bar, adventure-ui.js .adv-jump.bar, takes what they give up). */
+@media (orientation: portrait) and (max-width: 600px) {
+  .slim-moves .lb-moves .lb-move { min-height: 56px; padding-block: var(--s-4); padding-inline-start: var(--s-16); } /* (the words start clear of the round end) */
+  .slim-moves.charge-strip .lb-moves .lb-move { padding-bottom: var(--s-16); }
+}
+.slim-moves.adv-cards .lb-moves { flex: 0 1 auto; min-height: 0; grid-auto-rows: minmax(var(--s-48), 76px); }
+/* the attack's upgrades (adv_move_ups) one under another at the slanted end, the name ending before them */
+.slim-moves .lb-move:has(> .lb-ups) { padding-inline-end: calc(var(--cut) + var(--s-24)); }
+.slim-moves .lb-ups { flex-direction: column; flex-wrap: wrap; top: var(--s-8); bottom: var(--s-8); inset-inline-end: calc(var(--cut) + var(--s-4)); gap: 0; justify-content: center; }
+
+/* A held move's charge, look "fill": the face itself fills from the round end with a lighter tone, a bright line at its
+   front. The box is the face's own shape (as ::before), so the fill follows the curve and the slant at every size. */
+.charge-fill .lb-charge { inset: 3px; z-index: -1; height: auto; border-radius: var(--r-pill) 0 0 var(--r-pill); background: none; outline: 0;
+  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%); }
+.charge-fill .lb-charge > i { box-sizing: border-box; border-inline-end: 3px solid var(--game-on); background: color-mix(in srgb, var(--game-on) 45%, transparent);
+  transform: translateX(calc((var(--hold, 0) - 1) * 100%)); }
+html[dir="rtl"] .charge-fill .lb-charge { border-radius: 0 var(--r-pill) var(--r-pill) 0; clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
+html[dir="rtl"] .charge-fill .lb-charge > i { transform: translateX(calc((1 - var(--hold, 0)) * 100%)); }
+/* (nothing along the foot to make room for: the same height as before, the words in its middle) */
+@media (orientation: landscape) and (min-height: 561px), (orientation: portrait) and (min-width: 601px) { .slim-moves.charge-fill .lb-moves:has(.can-hold) .lb-move { padding-block: var(--s-12); } }
+@media (orientation: landscape) and (max-height: 560px) { .slim-moves.charge-fill .lb-move.can-hold { padding-block: calc(var(--s-4) * 2.5); } }
+
+/* Look "strip": the strip along the foot, ending inside the curve and the slant whatever the button's height. The box is
+   the whole button (cqh: 1% of its height), and the strip starts where the round end's curve, half the button's height in
+   radius, has come far enough in at the strip's foot, and a little more. */
+.charge-strip .lb-charge { inset: 0; height: auto; border-radius: 0; background: none; outline: 0; container-type: size; }
+.charge-strip .lb-charge > i { position: absolute; bottom: var(--s-8); inset-inline: calc(34cqh - var(--s-4)) calc(var(--cut) + var(--s-8)); height: 6px; box-sizing: border-box; overflow: hidden; transform: none;
+  border: 1px solid color-mix(in srgb, var(--game-on) 60%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent); }
+.charge-strip .lb-charge > i::before { content: ""; position: absolute; inset: 0; background: var(--game-on); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+html[dir="rtl"] .charge-strip .lb-charge > i::before { transform-origin: right; }
+
+/* Full, as the heavy version goes: the word in its pill, a light rim round the whole outline, a small bounce */
+.slim-moves .lb-move.full { background: var(--game-on); animation: lb-full .25s ease-out; }
+.slim-moves .lb-move.full .lb-charge > i, .slim-moves .lb-move.full .lb-charge > i::before { --hold: 1; }
+@keyframes lb-full { 40% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .slim-moves .lb-move.full { animation: none; } }
+
 /* ---------- creature game: the raid boss (friends-game.js; the rest of the Friends side is in "the Battle screen") ---------- */
 button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 .boss { width: 96px; height: 96px; flex: none; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: boss-idle .9s steps(2) infinite; }

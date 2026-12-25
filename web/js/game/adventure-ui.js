@@ -90,6 +90,12 @@ const STYLE = `
 .adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
 .adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
 .adv-jump:active { transform: translateY(2px); }
+/* (prototype slim_moves) the jump as one bar over the four moves, as wide as they are, in place of the corner's button */
+.adv-jump.bar { position: static; flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: center; gap: var(--s-8);
+  border-radius: var(--r-s); font-size: var(--fs-16); }
+.adv-jump.bar .adv-jump-n { position: static; }
+.adv-jump.bar .adv-jump-n:empty { display: none; }
+.adv-jump.bar .adv-jump-n:not(:empty)::before { content: "×"; }
 /* (prototype adv_progress) "Step away", while a thing's cards are up: beside the progress pop-up, never on it; a quiet solid face, 44 px to the thumb */
 .adv-away { position: absolute; left: 6px; top: 0; z-index: 3; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 0;
   background: #625565; color: #f4f0e8; font-weight: 700; font-size: var(--fs-14, 14px); touch-action: manipulation; }
@@ -491,6 +497,17 @@ function makeHud(a, pictures = () => null) {
   let fitKey = ""; // (the use button's words and the room it had when they were last fitted beside the jump button)
   const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
   jumpBtn.setAttribute("aria-label", t("Jump"));
+  // (prototype slim_moves: one bar over the four moves instead, with its word; the same button, so the same jump. The moves
+  // and the bar step aside together while cards are up, so the bar itself never hides)
+  const BAR = JUMPS && feature("slim_moves");
+  if (BAR) {
+    const word = document.createElement("span");
+    word.textContent = t("Jump");
+    jumpBtn.querySelector("svg").after(word);
+    jumpBtn.classList.add("bar");
+    jumpBtn.hidden = false;
+    wrap.querySelector(".lb-moves").before(jumpBtn);
+  }
   const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
   // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
   const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
@@ -513,7 +530,7 @@ function makeHud(a, pictures = () => null) {
     if (!down && padDown) letGo();
     padDown = down;
   };
-  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
+  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS && !BAR ? [jumpBtn] : []));
   // (prototype adv_progress; the owner, 2026-12-23: "Step away") while a chest's cards, the Waystone's or a sealed
   // door's are up and not all answered: the cards close, the ones answered are kept as that prototype keeps them, the
   // shield is down at once and the foes act again (advbattle.js stepAway). Not in a fight's card. Escape on a keyboard,
@@ -596,7 +613,7 @@ function makeHud(a, pictures = () => null) {
     // jump's (prototype adv_jump). In the moment before the cards come up and the moment after they close, it lies
     // over them all, never on them; `hold`: that first moment doesn't choose its side, the picture with the cards up does.)
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    const tops = dock ? [] : [btn, relic, jumpBtn].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
+    const tops = dock ? [] : [btn, relic, ...(BAR ? [] : [jumpBtn])].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
     const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
     prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
     // "Step away": beside the pop-up, on its far side from the picture's edge (under it along the top, over it along the foot)
@@ -608,7 +625,7 @@ function makeHud(a, pictures = () => null) {
   /** (prototype adv_jump) The use button never runs under the jump button: it ends before it, and its words shrink
    * to fit, never cut off. Fitted again only when the words or the room change. */
   function fitUse() {
-    const by = !jumpBtn.hidden;
+    const by = !jumpBtn.hidden && !BAR; // (the bar isn't in the arena: the use button has its whole width again)
     btn.classList.toggle("by-jump", by);
     const key = by && !btn.hidden ? `${btn.textContent}|${arena.clientWidth}` : "";
     if (key === fitKey) return;
@@ -635,7 +652,7 @@ function makeHud(a, pictures = () => null) {
     if (!CARDS) line.style.top = `${top}px`;
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
-    if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
+    if (JUMPS && !BAR) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
@@ -838,7 +855,7 @@ function makeHud(a, pictures = () => null) {
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
-      jumpBtn.hidden = !!dock;
+      if (!BAR) jumpBtn.hidden = !!dock;
       jumpBtn.classList.toggle("wait", !adv.jump.can);
       const left = adv.jump.of > 1 ? String(Math.max(0, adv.jump.of - adv.jump.n)) : "";
       const n = jumpBtn.querySelector(".adv-jump-n");
