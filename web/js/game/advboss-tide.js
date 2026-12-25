@@ -12,6 +12,7 @@
 // No screen code. Drawing: advboss-dress.js. Today's fight stays in advfoes.js (`shore`), and is what plays when it is off.
 import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 import { TERRAIN, TILE, WATERY } from "./battlemap.js";
+import { levelAt } from "./advheight.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const TIDE = {
@@ -40,12 +41,13 @@ export function wetAt(a, s, x, y) {
   const i = tileOf(a, x, y), t = (a.map.advTiles || a.map.tiles)[i];
   return !!(s.set && s.set.has(i)) || WATERY.has(t) || /pool$|kelp/.test(t || "");
 }
-/** The tiles of an oval of water, over whatever can be walked on, less `keep` (sandbars: [{x, y, r}]). */
-function oval(a, cx, cy, rx, ry, keep = []) {
-  const out = new Set(), cols = a.map.cols, T = a.map.tiles;
+/** The tiles of an oval of water, over whatever can be walked on, less `keep` (sandbars: [{x, y, r}]). `foot`: where the
+ * fight is; the water never climbs a hill above that (prototype adv_high_ground). */
+function oval(a, foot, cx, cy, rx, ry, keep = []) {
+  const out = new Set(), cols = a.map.cols, T = a.map.tiles, top = a.high ? levelAt(a.high, foot.x, foot.y) : 0;
   for (let ty = Math.max(1, Math.floor((cy - ry) / TILE)); ty <= Math.min(a.map.rows - 2, Math.floor((cy + ry) / TILE)); ty++) for (let tx = Math.max(1, Math.floor((cx - rx) / TILE)); tx <= Math.min(cols - 2, Math.floor((cx + rx) / TILE)); tx++) {
     const x = tx * TILE + 8, y = ty * TILE + 8, i = ty * cols + tx;
-    if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1 || !TERRAIN[T[i]] || !TERRAIN[T[i]].walk) continue;
+    if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1 || !TERRAIN[T[i]] || !TERRAIN[T[i]].walk || (a.high && a.high.level[i] > top)) continue;
     if (!keep.some((b) => Math.hypot(b.x - x, b.y - y) < b.r)) out.add(i);
   }
   return out;
@@ -137,7 +139,7 @@ export const TIDE_TICK = {
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
     if (!s.mode) { // the foam runs up the sand; it comes in with the water
       const at = lay(ctx);
-      s.mode = "comes"; s.at = T; s.mid = at; s.base = oval(a, at.cx, at.cy, TIDE.rx, TIDE.ry);
+      s.mode = "comes"; s.at = T; s.mid = at; s.base = oval(a, f.home, at.cx, at.cy, TIDE.rx, TIDE.ry);
       pour(ctx, s, TIDE.comes);
       api.hide(true);
     }
@@ -155,7 +157,7 @@ export const TIDE_TICK = {
       if (T < s.at + TIDE.strandS) return true;
       f.dizzy = 0;
       if (s.act2) { // the sand it lay on goes with it, for a while
-        s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.x, f.y, TIDE.washR, TIDE.washR) });
+        s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
         pour(ctx, s, 0.6);
       }
       s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y };
@@ -175,8 +177,8 @@ export const TIDE_TICK = {
     if (!s.act2 && f.hp <= f.max * TIDE.half && !pending(a, f) && !f.act && !api.shielded()) {
       const at = s.mid, w = f.home, cx = w.x + Math.cos(at.ang) * TIDE.out2, cy = w.y + Math.sin(at.ang) * TIDE.out2;
       s.act2 = true; s.bars = barsIn(ctx, cx, cy); s.mid = { ...at, cx, cy };
-      s.base = new Set([...s.base, ...oval(a, cx, cy, TIDE.rx2, TIDE.ry2, s.bars)]);
-      for (const b of s.bars) for (const i of oval(a, b.x, b.y, b.r, b.r)) s.base.delete(i); // (a bar may stand where the first water was)
+      s.base = new Set([...s.base, ...oval(a, w, cx, cy, TIDE.rx2, TIDE.ry2, s.bars)]);
+      for (const b of s.bars) for (const i of oval(a, w, b.x, b.y, b.r, b.r)) s.base.delete(i); // (a bar may stand where the first water was)
       pour(ctx, s, TIDE.comes);
       f.nextAt = Math.max(f.nextAt, T + TIDE.comes + 0.8); // (nothing is said: the foam runs up the sand all round, and it keeps still till the water is in)
     }

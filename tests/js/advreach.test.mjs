@@ -50,6 +50,21 @@ test("whatever a guardian puts down, one can walk to it, on its own level and fl
   }
 });
 
+test("the Tide leviathan's water never climbs a hill, at the bay or in High pass, and washes a sandbar away as before", () => {
+  for (const [id, seeds] of Object.entries({ shore: [2, 19], pass: [5, 11] })) for (const seed of seeds) {
+    const a = area(id, seed), f = guardian(a), top = HG.levelAt(a.high, f.home.x, f.home.y);
+    let wet = 0;
+    for (let t = 0; t < 14; t += 1 / 30) {
+      for (const c of a.inst.mine) c.hp = c.max;
+      if (t > 6 && t < 6.05) f.hp = f.max * 0.45;
+      AB.step(a, 1 / 30);
+      const s = f.adv || {};
+      for (const i of [...(s.next || []), ...(s.set || []), ...(s.washed || []).flatMap((q) => [...q.tiles])]) { wet++; assert.ok(!(a.high.level[i] > top), `${id}, seed ${seed}: water on the hill at ${i}`); }
+    }
+    assert.ok(wet > 0, `${id}, seed ${seed}: there is water`);
+  }
+});
+
 test("with the prototype off a guardian stands by today's rule alone", () => {
   const a = area("storm", 17, { bossIdeas: false }), f = guardian(a);
   for (let k = 0; k < 90; k++) AB.step(a, 1 / 30);
