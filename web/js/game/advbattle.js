@@ -106,6 +106,10 @@ export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 8, logEvery: 
 export const NEST_STILL = 0.6;     // s standing under a nest before it shakes...
 export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
+/** Loose letters from a beaten foe fly to the player from anywhere, over walls and water (the owner, 2026-12-25:
+ * "Dropped loose letters from enemies should automatically float to you, even if they're far away"): px a second when
+ * they set off, how much faster each second, and at most. Letters lying in the world (a hill's top, a nest) stay put. */
+export const LETTER_FLY = { from: 120, more: 520, max: 620 };
 export const SEALED_OPEN_S = 1.2;
 export const ROAD_ENTER_S = 0.7;     // s a road's door takes to swallow the player before the area ends through it   // s the sealed door takes to swing open before the area ends through it
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
@@ -1398,7 +1402,7 @@ function beaten(a, f, events) {
   const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
     const ang = a.rand() * Math.PI * 2, r = 6 + a.rand() * 18;
-    a.drops.push({ id: ++a.seq, kind: "letters", n: Math.round(n / bits), x: f.x + Math.cos(ang) * r, y: f.y + Math.sin(ang) * r, t: 0, shape: Math.floor(a.rand() * 6) });
+    a.drops.push({ id: ++a.seq, kind: "letters", n: Math.round(n / bits), x: f.x + Math.cos(ang) * r, y: f.y + Math.sin(ang) * r, t: 0, shape: Math.floor(a.rand() * 6), fly: true });
   }
   if (!free && !f.guardian && a.rand() < IT.dropChance(a.run.items)) dropAt(a, "item", IT.rollChest("drop", a.rand, a.run.items)[0], { x: f.x, y: f.y + 4 });
   if (!free) events.push(...doFx(a, IT.onWin(a.ist, a.run.items, { time: a.inst.time, left: a.foes.filter((o) => !o.leave).length }), null));
@@ -2340,16 +2344,21 @@ export function brambleMarks(a, x0, y0, x1, y1) {
   }
   return out;
 }
-/** Letters and items on the ground: drawn toward the creature when close, picked up on touch. */
+/** Letters and items on the ground: letters drawn toward the creature when close (a beaten foe's from anywhere:
+ * LETTER_FLY), picked up on touch. */
 function pickUp(a, h, events) {
   const m = me(a);
   if (!m || m.fainted) return;
   for (const d of a.drops) {
     d.t += h;
     if (d.t < 0.4) continue; // (they scatter first)
-    if (a.jump) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it)
+    if (a.jump && !d.fly) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it; a beaten foe's come all the same)
     const r = Math.hypot(m.x - d.x, m.y - d.y);
-    if (r < MAGNET_R && d.kind === "letters") { const u = unit(m.x - d.x, m.y - d.y), s = Math.min(r, 160 * h); d.x += u.x * s; d.y += u.y * s; }
+    if (d.kind === "letters" && (d.fly || r < MAGNET_R)) {
+      const pace = d.fly ? Math.max(r < MAGNET_R ? 160 : 0, Math.min(LETTER_FLY.max, LETTER_FLY.from + LETTER_FLY.more * (d.t - 0.4))) : 160;
+      const u = unit(m.x - d.x, m.y - d.y), s = Math.min(r, pace * h);
+      d.x += u.x * s; d.y += u.y * s;
+    }
     if (r < PICKUP_R) {
       d.gone = true;
       if (d.kind === "letters") {
@@ -2381,6 +2390,8 @@ function end(a, won, events) {
   if (a.over) return;
   a.over = true;
   a.won = won;
+  // (letters still on their way from a beaten foe are the player's: the guardian's own, above all, fall as the area ends)
+  if (won) for (const d of a.drops) if (d.fly && !d.gone) { d.gone = true; a.run.letters += d.n; }
   a.seal = null;
   a.picking = null;
   const inst = a.inst;
