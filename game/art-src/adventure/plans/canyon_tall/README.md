@@ -17,6 +17,13 @@ All tiles are 16x16. Light comes from the top left. Resurrect 64 colours only.
 | `canyon_tall_shadow_s.png` | 16x16 | Shadow the wall casts on the floor tile below its foot (transparent, dithered). |
 | `canyon_tall_shadow_e.png` | 8x16 | Shadow on the left edge of a floor tile whose west neighbour is rock. |
 
+The top is quieter and redder than the walkable ground beside it (Chris's pick B, 2026-12-24; trial picture
+`decision-pictures/canyon-rock-top-trial.png`). Base `#b33831`, a soft darker grain (`#9e4539`, `#7a3045`), and rare
+`#cd683d` glints; no bright specks or moss. The bright rim and edge strips are unchanged. The walkable terrace
+(`slickrock`, base `#cd683d` with `#e6904e` specks) and the low floor (`red_earth`, base `#9e4539`) stay as they are,
+so the rock top must not be drawn in either of their mixes. In the face strip's broken top chunks, the top shows in
+the same base (`TOP_SHOWS` in `plan.py`).
+
 Every face row starts and ends with its clefts at the same place, so any row type stacks on any other,
 and any two face columns (or a face column and an end piece) join.
 
