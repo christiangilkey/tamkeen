@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm|grotto|mistmere [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -63,6 +63,13 @@ export const PLAN = {
     const l = litSpots(s).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
     return l && Math.hypot(l.x - f.x, l.y - f.y) < 100 ? { x: l.x, y: l.y } : null;
   },
+  mistmere(a, f, m) { // between the two of them: they come round to you; later on, beside the one that sits
+    const s = f.adv || {}, b = a.foes.find((o) => o.of === f.id);
+    if (s.mode !== "apart" || !b) return null;
+    if (!s.act2) return { x: m.x, y: m.y };
+    const n = Math.hypot(f.x - b.x, f.y - b.y) || 1;
+    return { x: b.x + ((f.x - b.x) / n) * 42, y: b.y + ((f.y - b.y) / n) * 42 };
+  },
 };
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
@@ -94,7 +101,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   }
   return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes };
 }
-const OPEN = new Set(["dry", "out", "spent", "reels", "curls"]); // (their openings)
+const OPEN = new Set(["dry", "out", "spent", "reels", "curls", "whole"]); // (their openings)
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

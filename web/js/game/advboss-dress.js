@@ -8,7 +8,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.show && f.boss && ["tide", "page", "fire", "storm", "geode"].find((k) => f.show[k])) || null;
+export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tide", "page", "fire", "storm", "geode", "halves"].find((k) => f.show[k])) || null;
 
 export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
@@ -194,7 +194,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
-  Object.assign(DRESS, { storm: more.storm, geode: more.geode }); // (advboss-dress2.js)
+  Object.assign(DRESS, { storm: more.storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },

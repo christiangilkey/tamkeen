@@ -450,11 +450,13 @@ export function hazardAt(h, x, y) {
   const tide = h.parts.tide;
   if (tide && tide.state === "flood" && inShape({ kind: "tiles", cols: h.cols, set: tide.low }, x, y)) e.speed = Math.min(e.speed, h.n("tide").speed);
   const fog = h.parts.fog;
-  if (fog) for (const b of fog.banks) if (inBank(b, x, y)) { e.hidden = true; e.aim = h.n("fog").aim; }
+  if (fog) for (const b of fog.banks) if (bankLeft(h, b) > 0.1 && inBank({ ...b, thin: b.thin * bankLeft(h, b) }, x, y)) { e.hidden = true; e.aim = h.n("fog").aim; }
   const gates = h.parts.gates;
   if (gates) for (const g of gates.list) if (!g.open && g.ts.has(Math.floor(x / TILE) + Math.floor(y / TILE) * h.cols)) e.wall = true;
   return e;
 }
+/** How much of a fog bank is left with the Nasnas's clearing in force (partFog): 1 all of it, 0 none of it. */
+const bankLeft = (h, b) => (h && h.clearing ? clamp((Math.hypot(b.x - h.clearing.x, b.y - h.clearing.y) - h.clearing.r) / (Math.max(b.w, b.h) / 2) , 0, 1) : 1);
 const inBank = (b, x, y) => ((x - b.x) / ((b.w / 2) * b.thin)) ** 2 + ((y - b.y) / ((b.h / 2) * b.thin)) ** 2 <= 1;
 /** Whether a creature may stand at (x, y) as far as the hazard goes (a shut water gate is a wall). */
 export const blocks = (h, x, y) => hazardAt(h, x, y).wall;
@@ -481,6 +483,9 @@ export function letTide(h) {
 /** The tide's state, for the sunken stair (advsecrets.js): "low", "coming", "flood" or "ebb". */
 export const tideState = (h) => (h && h.parts.tide ? h.parts.tide.state : null);
 
+/** The Nasnas's fight (prototype adv_boss_ideas, advboss-nasnas.js): the fog keeps `r` px away from (x, y), the nearer
+ * banks shrinking to nothing, so it never lies over a warning; null: it may come back. */
+export const partFog = (h, at) => { if (h && h.parts.fog) h.clearing = at; };
 // ---------- the dark (Crystal grotto) ----------
 /** The Geode warden's fight (prototype adv_boss_ideas, advboss-geode.js): how far the creature sees, and how thick the dark
  * beyond is (0 none to 1), never darker than the area itself has it. */
@@ -607,7 +612,7 @@ export function hazardView(h) {
     vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet })) : null,
     rods: P.lightning ? P.lightning.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, charged: r.charge > 0 })) : null,
     calm: h.t < h.calmUntil,
-    banks: P.fog ? P.fog.banks.map((b) => ({ x: b.x, y: b.y, w: b.w * b.thin, h: b.h * b.thin })) : null,
+    banks: P.fog ? P.fog.banks.map((b) => [b, b.thin * bankLeft(h, b)]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ x: b.x, y: b.y, w: b.w * k, h: b.h * k })) : null,
     gates: P.gates ? P.gates.list.map((g) => ({ id: g.id, x: g.x, y: g.y, len: g.len, tiles: [...g.ts], open: g.open, held: g.held, across: g.across })) : null,
     slits: P.slits ? P.slits.list.map((s) => ({ id: s.id, x: s.x, y: s.y, dx: s.dx, dy: s.dy, quiet: s.quiet })) : null,
     rails: P.carts ? P.carts.lines.map((l) => ({ id: l.id, x: l.x, y: l.y, dx: l.dx, dy: l.dy, len: l.len })) : null,

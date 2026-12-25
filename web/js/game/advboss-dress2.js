@@ -1,6 +1,6 @@
-// How the Marid and the Geode warden are drawn while the prototype "adv_boss_ideas" is on (the fights:
-// advboss-marid.js, advboss-geode.js). They join advboss-dress.js's table, with its hooks. The Marid wears
-// his own finished pictures, the rods and the crystals are the levels' own; the rest is painted by
+// How the Marid, the Geode warden and the Nasnas are drawn while the prototype "adv_boss_ideas" is on (the fights:
+// advboss-marid.js, advboss-geode.js, advboss-nasnas.js). The three join advboss-dress.js's table, with its hooks. The Marid
+// and the Nasnas wear their own finished pictures, the rods and the crystals are the levels' own; the rest is painted by
 // code here, and is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { calm as wantsCalm } from "./daylight-ui.js";
 
@@ -61,6 +61,30 @@ export function dressMore({ ctx, cut, want, puff }) {
     ctx.restore();
     return h + 18;
   }
+  // ---------- the halves ----------
+  /** A picture in one colour, whole or as a glaze over itself (each kept while it is asked for). */
+  const shades = new Map();
+  function shade(fr, colour) {
+    const key = `${fr.sx} ${colour}`, was = shades.get(key);
+    if (was && was.img === fr.img) return was.c;
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas"); c.width = c.height = fr.size; const g = c.getContext("2d");
+    g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, fr.size, fr.size); g.globalCompositeOperation = "source-atop"; g.fillStyle = colour; g.fillRect(0, 0, fr.size, fr.size);
+    if (shades.size > 40) shades.clear();
+    shades.set(key, { img: fr.img, c }); return c;
+  }
+  /** One half: `fog`: the pale one, all mist, so that it shows on the night's dark ground; `line`: a line round it. */
+  function half(fr, x, y, flip, fog, now, line = fog ? "#a884f3" : null) {
+    const img = fog && shade(fr, "rgba(225, 214, 245, .8)"), rim = line && shade(fr, line), at = (c, dx, dy) => ctx.drawImage(c, -R(fr.size / 2) + dx, -fr.size + 6 + dy);
+    if (fog) for (let q = 0; q < 7; q++) { const t = wantsCalm() ? (q % 4) / 4 : (now / 1500 + q / 7) % 1; puff(x + Math.sin(q * 2.1 + t * 3) * 15, y - 6 - t * 66, 8 * (1 - t) + 4, q % 2 ? "#eaaded" : "#ffffff", 0.45 * (1 - t)); }
+    ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
+    if (rim) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) at(rim, dx, dy);
+    if (fog) ctx.globalAlpha *= 0.92;
+    if (img) at(img, 0, 0); else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+    ctx.restore();
+  }
+  const pose = (f, now) => { const a = f.act; return a ? cut("boss/nasnas/attack.png", Math.min(5, Math.floor(a.t * 6))) : f.hurt ? cut("boss/nasnas/hit.png", 0) : cut("boss/nasnas/idle.png", wantsCalm() ? 0 : Math.floor(now / 220) % 4); };
+
   return {
     storm: {
       frame(f, now) { const s = f.show; return s.storm === "out" ? cut("boss/marid/faint.png", s.t < 0.05 ? 1 : s.t < 0.1 ? 2 : s.t > 0.93 ? 2 : wantsCalm() ? 3 : 3 + (Math.floor(now / 460) % 2)) : null; },
@@ -97,6 +121,20 @@ export function dressMore({ ctx, cut, want, puff }) {
         if (z) for (let q = 0; q < 14; q++) { const t = (z.warnT * 1.6 + q / 14) % 1, a = q * 2.4; puff(f.x + Math.cos(a) * 60 * t, f.y - 26 + Math.sin(a) * 34 * t, 5 + 9 * t, "#6b3e75", 0.7 * (1 - t)); } // (the dark curling out of its shell)
         if (s.geode === "curls") { const w = 40; ctx.fillStyle = INK; ctx.fillRect(R(f.x) - w / 2 - 1, R(f.y) + 8, w + 2, 6); ctx.fillStyle = SKY; ctx.fillRect(R(f.x) - w / 2, R(f.y) + 9, R(w * (1 - s.t)), 4); } // (how much of the light is left)
       },
+    },
+    halves: {
+      frame(f, now) { const s = f.show; return s.halves === "whole" || s.halves === "splits" ? cut("boss/nasnas/hit.png", 1) || pose(f, now) : pose(f, now); },
+      picture(f, now, fr, x, y) {
+        const s = f.show, flip = f.face > 0, hop = f.moving && !wantsCalm() ? Math.abs(Math.sin(now / 150 + (s.halves === "fog" ? 1.5 : 0))) * 7 : 0;
+        if (s.halves === "whole" || s.halves === "splits") { // stuck back to back, one body with two of everything
+          const gap = s.halves === "splits" ? 12 * s.t : 0, sway = wantsCalm() ? 0 : R(Math.sin(now / 160) * 2);
+          half(fr, x + 8 + gap + sway, y, true, s.halves === "splits", now, PALE); half(fr, x - 8 - gap + sway, y, false, false, now, PALE); // (a white line round the whole of it: solid)
+          return fr.size - 6;
+        }
+        half(fr, x, y - hop, flip, s.halves === "fog", now);
+        return fr.size - 6;
+      },
+      over(f) { const s = f.show; if (s.met) { const t = clamp((s.now - s.met.at) / 0.5); for (let q = 0; q < 12; q++) { const a = q * 0.524, d = 16 + 34 * t; ctx.fillStyle = q % 2 ? PALE : "#a884f3"; ctx.fillRect(R(s.met.x + Math.cos(a) * d) - 2, R(s.met.y - 40 + Math.sin(a) * d) - 2, 5, 5); } } },
     },
     /** What stands on the ground, sorted in with the creatures: a rod, a fallen crystal. */
     thing(t, now) {

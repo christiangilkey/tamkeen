@@ -1,10 +1,11 @@
-// The Marid and the Geode warden, each with one idea (prototype adv_boss_ideas; web/js/game/advboss-marid.js,
-// advboss-geode.js): what each promises, in the real engine.
+// The Marid, the Geode warden and the Nasnas, each with one idea (prototype adv_boss_ideas; web/js/game/advboss-marid.js,
+// advboss-geode.js, advboss-nasnas.js): what each promises, in the real engine.
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
 import { STORM, catcher } from "../../web/js/game/advboss-marid.js";
 import { GEODE, litSpots, toLight } from "../../web/js/game/advboss-geode.js";
+import { HALVES } from "../../web/js/game/advboss-nasnas.js";
 import { HIT_R, inside } from "../../web/js/game/crowdbattle.js";
 import { attackPath } from "../../web/js/game/hurtshape.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
@@ -23,11 +24,11 @@ const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, sp
 const until = (a, secs, ok) => { let got = false; run(a, secs, () => (got = !!ok())); return got; };
 
 test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
-  for (const area of ["storm", "grotto"]) {
+  for (const area of ["storm", "grotto", "mistmere"]) {
     const out = {};
-    for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
+    for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true, parts: area === "mistmere" }); }
     for (const [id, t] of Object.entries(out)) { assert.ok(t.shut <= Math.max(1, t.n * 0.1), `${area} ${id}: no way out, ${t.shut} of ${t.n}`); assert.ok(t.hit <= Math.max(2, t.n * 0.2), `${area} ${id}: struck ${t.hit} of ${t.n}`); }
-    for (const id of { storm: ["marid_bolt", "marid_call", "marid_throw"], grotto: ["geode_slam", "shard_spray", "geode_dark"] }[area]) assert.ok(out[id], `${area}: ${id} was tried`);
+    for (const id of { storm: ["marid_bolt", "marid_call", "marid_throw"], grotto: ["geode_slam", "shard_spray", "geode_dark"], mistmere: ["nas_leap", "nas_claw", "nas_drops"] }[area]) assert.ok(out[id], `${area}: ${id} was tried`);
   }
 });
 
@@ -91,18 +92,49 @@ test("half beaten it goes for a light: two hits knock it off and it reels; left 
   }
 });
 
+// ---------- the Nasnas ----------
+test("the two halves never attack together, and take turns", () => {
+  for (const [seed, hp] of [[1, 1], [2, 1], [3, 0.4], [4, 0.4]]) {
+    const { a, f } = open("mistmere", seed), who = []; let seen = new Set();
+    run(a, 40, () => { f.hp = f.max * hp; const w = [...new Set(a.zones.filter((z) => !z.landed).map((z) => z.foe))]; assert.ok(w.length <= 1, "one at a time"); for (const z of a.zones) if (!seen.has(z.id)) { seen.add(z.id); if (who.at(-1) !== z.foe) who.push(z.foe); } });
+    assert.ok(new Set(who).size >= 2 && who.length >= 6, `turns: ${who}`);
+  }
+});
+test("step out from between them and they run into each other: whole, and each hit counts for more; alone a hit still does some", () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const { a, f } = open("mistmere", seed); run(a, 1.2); const b = a.foes.find((o) => o.of === f.id); assert.ok(b);
+    const p = strike(a, f), hp = f.hp; AB.hurtFoe(a, b, 10, []); assert.ok(p > 4 && p < 10); assert.ok(Math.abs(hp - f.hp - p) < 1e-6, "a hit on either is felt by both");
+    let z = null; assert.ok(until(a, 60, () => { const q = a.zones.find((o) => o.move === "nas_leap" && !o.landed); if (q && q !== z && q.t > 0.4) { z = q; put(a, me(a).x - q.dy * 34, me(a).y + q.dx * 34); } return f.adv.mode === "whole"; }), `seed ${seed}: they met`);
+    assert.equal(a.foes.filter((o) => o.of === f.id).length, 0); const [m, n] = [strike(a, f), strike(a, f)]; assert.ok(n > m && m > 10); assert.ok(until(a, 8, () => a.foes.some((o) => o.of === f.id)));
+  }
+});
+test("stay between them and it stops at you: they don't meet", () => {
+  const { a, f } = open("mistmere", 2); let hit = 0; run(a, 25, () => { if (a.zones.some((z) => z.move === "nas_leap" && z.hit)) hit++; assert.notEqual(f.adv.mode, "whole"); }); assert.ok(hit > 0);
+});
+test("half beaten the fog half keeps its distance, and the hunter can still be led into it", () => {
+  const { a, f } = open("mistmere", 3); run(a, 1.2); f.hp = f.max * 0.45; run(a, 6); const b = a.foes.find((o) => o.of === f.id); assert.ok(f.adv.act2 && Math.hypot(b.x - me(a).x, b.y - me(a).y) > 55);
+  assert.ok(until(a, 80, () => { const q = a.foes.find((o) => o.of === f.id), z = a.zones.find((o) => o.move === "nas_leap"); if (!q) return f.adv.mode === "whole"; if (z) { if (z.t > 0.4 && !z.moved) { z.moved = true; put(a, me(a).x - z.dy * 34, me(a).y + z.dx * 34); } return false; } const n = Math.hypot(f.x - q.x, f.y - q.y) || 1, x = q.x + ((f.x - q.x) / n) * 42, y = q.y + ((f.y - q.y) / n) * 42; if (stand(a, x, y)) put(a, x, y); return f.adv.mode === "whole"; }));
+});
+test("no fog lies near the player while it fights, and it comes back after", () => {
+  for (let seed = 1; seed <= 5; seed++) {
+    const { a, f } = open("mistmere", seed), h = a.hazard; run(a, 3); for (const b of h.parts.fog.banks) Object.assign(b, { x: me(a).x + 20, y: me(a).y }); run(a, 0.2); assert.equal(AB.view(a).adv.hazard.banks.length, 0);
+    strike(a, f, 1e6); assert.ok(AB.view(a).adv.hazard.banks.length > 0);
+  }
+});
+
 // ---------- all of them ----------
 test("each says one short line, the first time a player ever sees its trick, and never again", () => {
-  for (const [area, boss] of [["storm", "marid"], ["grotto", "geode_warden"]]) for (const met of [[], [boss]]) {
+  for (const [area, boss] of [["storm", "marid"], ["grotto", "geode_warden"], ["mistmere", "nasnas"]]) for (const met of [[], [boss]]) {
     const { a, f } = open(area, 2, { met }), says = [];
     says.push(...run(a, 50, (t) => {
       if (area === "grotto") { if (!f.adv || !f.adv.lights.length) { if (t > 0.2) strike(a, f, 12); } else { const l = litSpots(f.adv)[0]; if (l) put(a, l.x, l.y); } }
+      if (area === "mistmere") { const z = a.zones.find((o) => o.move === "nas_leap" && !o.landed && o.t > 0.4 && !o.moved); if (z) { z.moved = true; put(a, me(a).x - z.dy * 34, me(a).y + z.dx * 34); } }
     }));
     const said = says.filter((e) => e.kind === "say"); assert.equal(said.length, met.length ? 0 : 1, `${area}: ${said.map((e) => e.text)}`); for (const e of said) assert.ok(e.text.length <= 48);
   }
 });
 test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
-  for (const area of ["storm", "grotto"]) {
+  for (const area of ["storm", "grotto", "mistmere"]) {
     const { a, f } = open(area, 2, { finish: true }); run(a, 3); let n = 0;
     for (let i = 0; i < 120 && !f.leave; i++) { if (f.worn) { n++; run(a, 0.2); assert.ok(!a.foes.some((o) => o.of === f.id)); f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } AB.hurtFoe(a, f, f.max * 0.12, []); run(a, 0.6); }
     assert.ok(n > 0, `${area}: worn ${n} times`);
@@ -111,15 +143,16 @@ test("with finishing moves on (adv_finishers) each can be worn down and beaten, 
 test("every moment of each can be drawn", () => {
   const g = new Proxy({ canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
   const D = bossDress({ ctx: g, want: () => null, strip: () => ({ img: {}, n: 6, size: 96 }) });
-  for (const [area, key] of [["storm", "storm"], ["grotto", "geode"]]) {
+  for (const [area, key] of [["storm", "storm"], ["grotto", "geode"], ["mistmere", "halves"]]) {
     const { a, f } = open(area, 2);
     run(a, 60, (t) => {
       if (t > 25) f.hp = Math.min(f.hp, f.max * 0.45);
       if (area === "grotto" && Math.floor(t * 30) % 60 === 0) strike(a, f, 6);
       if (area === "grotto" && f.adv && f.adv.mode === "stands") { const l = litSpots(f.adv)[0]; if (l) put(a, l.x, l.y); }
+      const z = a.zones.find((o) => o.move === "nas_leap" && !o.landed && o.t > 0.4 && !o.moved); if (z && t < 25) { z.moved = true; put(a, me(a).x - z.dy * 34, me(a).y + z.dx * 34); }
       const v = AB.view(a), T = t * 1000; D.ground(v, T); D.fx(v, T); D.things(v, (y, k, o) => assert.ok(D.thing(o, T)), () => true);
       for (const q of v.adv.foes) { if (!q.show) continue; assert.equal(dressOf(q), key); D.frame(q, T); D.picture(q, T, fr, Math.round(q.x), Math.round(q.y)); const tall = D.body(q, T, 0, 0); assert.equal(tall != null, key === "geode"); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`); }
     });
   }
-  for (const k of ["storm well", "storm out", "geode stands", "geode spent", "geode curls"]) assert.ok(seen.has(k), k);
+  for (const k of ["storm well", "storm out", "geode stands", "geode spent", "geode curls", "halves flesh", "halves fog", "halves whole", "halves splits"]) assert.ok(seen.has(k), k);
 });

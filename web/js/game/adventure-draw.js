@@ -492,7 +492,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
-    if (f.boss) { guardian(f, now, v); return; }
+    if (f.boss || dressOf(f)) { guardian(f, now, v); return; } // (the Nasnas's fog half is drawn as the other is)
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);

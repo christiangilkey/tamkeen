@@ -24,7 +24,7 @@ export const FAMILIES = {
   claw: { look: "three quick slash streaks, pale, fading fast", where: "just in front of the foe, or on you (a blink-slash)",
     moves: ["tail_whip", "stone_claw", "shovel_swipe", "straw_swat", "wing_clip", "double_slash"] },
   thud: { look: "a heavy landing: a ring of dust and a few pebbles kicked up", where: "in front of the foe, or where it lands on you",
-    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "marid_throw", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab", "kui_hop", "dahu_charge", "amphisbaena_lunge", "amphisbaena_coil", "amphisbaena_hoop", "berberoka_slap", "berberoka_flood", "bluecap_tub", "karkadann_charge", "karkadann_stamp"] },
+    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "marid_throw", "nas_leap", "nas_claw", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_rush", "dokkaebi_grab", "kui_hop", "dahu_charge", "amphisbaena_lunge", "amphisbaena_coil", "amphisbaena_hoop", "berberoka_slap", "berberoka_flood", "bluecap_tub", "karkadann_charge", "karkadann_stamp"] },
   clang: { look: "metal on metal: a white-gold star and sparks flying off", where: "in front of the foe, and along a crossbow bolt's line",
     moves: ["helm_bash", "shield_bash", "chain_sweep", "bolt"] },
   ink: { look: "a splash of black-blue ink with drops and a glossy rim", where: "where it lands on you, and all along ink lines and waves",
@@ -63,7 +63,7 @@ export const FAMILIES = {
   moon: { look: "a pale silver-lilac glow bursting, moth-wing scales drifting", where: "at each of the moth's orbs, and the wisp's touch",
     moves: ["twin_orbs", "wisp_touch"] },
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
-    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "geode_dark"] },
+    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "nas_drops", "geode_dark"] },
   letters: { look: "loose letters scattering and spinning out, a little ink", where: "where words drip and round word rings and chains",
     moves: ["mumble_wave", "chain_of_words", "dripping_words", "call_makings"] },
 };

@@ -40,8 +40,8 @@ export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = 
 const groundOf = (a) => (x, y) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null; return t && t.speed ? t.speed : 1; };
 /** `secs` with this foe alone, adding to `out` {move: {n, hit, shut, need, warn, gap}}: warnings seen, players struck,
  * those with no straight way out at all, the furthest walk needed, the shortest warning, the rest after it lands.
- * `reach`: how far from it they stand (30 to this). `cues`: with the area's own dangers left on. */
-export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp = null } = {}) {
+ * `parts`: with a foe that is part of it (its `of`) left in. `reach`: how far from it they stand (30 to this). `cues`: with the area's own dangers left on. */
+export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp = null, parts = false } = {}) {
   const me = () => a.inst.mine[a.inst.me], m0 = me();
   a.foes = [f]; a.points = -1e9; if (!cues) a.hazard = null;
   const who = { type: m0.type, species: m0.species }, stand = (x, y) => a.ground.canStand(a.map, x, y, who), g = groundOf(a);
@@ -60,9 +60,9 @@ export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp
     const T = i * DT;
     f.hp = hp ? f.max * hp(T) : i % 1500 < 750 ? f.max : f.max * 0.4; // (well, then hurt: it has its late attacks too)
     for (const c of a.inst.mine) { c.hp = c.max; c.slow = 0; c.stun = 0; }
-    a.meBurn = null; a.foes = a.foes.filter((o) => o === f); // (its helpers are not what is tried here)
+    a.meBurn = null; a.foes = a.foes.filter((o) => o === f || (parts && o.of === f.id)); // (its helpers are not what is tried here; `parts`: but the Nasnas's other half is itself)
     if (!now) {
-      const z = a.zones.filter((q) => q.foe === f.id && !q.landed && !seen.has(q.id) && !SKIP.has(q.kind) && !q.heal);
+      const z = a.zones.filter((q) => (q.foe === f.id || (parts && a.foes.some((o) => o.of === f.id && o.id === q.foe))) && !q.landed && !seen.has(q.id) && !SKIP.has(q.kind) && !q.heal);
       for (const q of a.zones) seen.add(q.id);
       if (z.length) { now = z; t0 = T; went = false; way = null; if (landedAt >= 0) { const o = out[z[0].move]; if (o) o.rest = Math.min(o.rest, T - landedAt); } } else if (i % 45 === 0) place();
     }
