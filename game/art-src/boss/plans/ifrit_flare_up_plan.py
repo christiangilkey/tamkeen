@@ -17,6 +17,8 @@ The little flame is seen the whole way, in the hand that ends raised in his idle
   6  his idle picture 1, so the loop that follows joins without a jump
 Writes ifrit_flare_up_1.txt to _6.txt."""
 import os
+import sys
+if '--old' not in sys.argv: sys.exit('Superseded 2026-12-25 by ifrit_kneel_plan.py (one knee for all his strips): pictures 1 to 4; ifrit_flare_up_5.txt and _6.txt stay as this file wrote them. Not run.')
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))

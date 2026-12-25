@@ -37,6 +37,10 @@ S = 112
 ok = lambda x, y: 0 <= x < S and 0 <= y < S
 new = lambda: [['.'] * S for _ in range(S)]
 def write(G, n, head):
+    for x, y, m, c in LEAP_CLOTH.get(n, ()):                                     # the cloth's typed dashes; they only lie on cloth that still shows
+        for i in range(m):
+            if G[y][x + i] in '1fq': G[y][x + i] = c
+    for x, y, c in LEAP_HEM.get(n, ()): G[y][x] = c                              # the hem's tatters: single typed cells
     used = sorted({c for r in G for c in r if c != '.'})
     open(os.path.join(HERE, 'ifrit_leap_%d.txt' % n), 'w', newline='\n').write('\n'.join(['# ' + head, 'SIZE 112 112'] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G]) + '\n')
     print('ifrit_leap_%d' % n, len(used), 'colours')
@@ -162,7 +166,28 @@ def arm(G, a, b, c, over=False):
     limb(G, a, b, c, (10, 8, 7), over=over, cracks=CR)
 def shifted(tongues, dx, dy): return [((f[0] + dx, f[1] + dy), (t[0] + dx, t[1] + dy), w, bend) for f, t, w, bend in tongues]
 
+import ifrit_limbs                                                              # (after the line above, which the fall's and the kneeling strips' files read up to)
+ifrit_limbs.CLOTH_N = '1111111ff'; ifrit_limbs.CLOTH_F = '111111fff'; ifrit_limbs.TATTERS = []      # the kit lays only the cloth's base tone and shade; the dashes and hems are typed per picture
 # ---------------------------------------------------------------- 1: the crouch
+# The cloth of pictures 1 to 4 (the hub, 2026-12-25: the same cloth as picture 5, dashes and hem only, nothing else moved). Typed per picture and per
+# thigh, in this grid: (x, y, length, tone). q = 9e4539 where the light falls, f = 45293f in the folds, 1 = 6e2727 flecks inside the shade.
+LEAP_CLOTH = {
+    1: [(46, 76, 2, 'q'), (42, 78, 3, 'q'), (49, 78, 2, 'f'), (38, 80, 2, 'q'), (45, 80, 2, 'q'), (51, 81, 2, 'f'), (35, 82, 2, 'q'), (41, 82, 3, 'q'), (47, 83, 2, 'f'), (37, 84, 2, 'f'), (43, 84, 2, 'q'), (50, 84, 2, 'q'),
+        (34, 86, 2, 'q'), (39, 86, 3, 'q'), (45, 87, 2, 'f'), (35, 88, 2, 'q'), (40, 89, 2, 'q'), (35, 90, 2, 'q'), (52, 87, 2, '1'), (46, 90, 2, '1'), (38, 92, 2, '1'),                                              # the near thigh
+        (60, 76, 2, 'q'), (64, 77, 2, 'f'), (58, 78, 2, 'q'), (66, 78, 3, 'q'), (61, 80, 3, 'q'), (70, 80, 2, 'q'), (57, 81, 2, 'f'), (66, 82, 2, 'f'), (72, 82, 3, 'q'), (62, 83, 2, 'q'), (68, 84, 2, 'q'), (74, 84, 2, 'q'),
+        (64, 85, 2, 'f'), (70, 86, 3, 'q'), (75, 87, 2, 'f'), (72, 88, 2, 'q'), (74, 89, 2, 'q'), (62, 88, 2, '1'), (66, 90, 2, '1'), (72, 92, 2, '1')],                                                                # the far thigh
+    2: [(48, 52, 2, 'q'), (44, 54, 3, 'q'), (51, 54, 2, 'f'), (41, 56, 2, 'q'), (47, 56, 2, 'q'), (53, 57, 2, 'f'), (38, 58, 3, 'q'), (45, 58, 2, 'f'), (50, 59, 2, 'q'), (36, 60, 2, 'q'), (42, 60, 3, 'q'), (48, 61, 2, 'f'),
+        (35, 62, 2, 'f'), (40, 62, 2, 'q'), (45, 63, 2, 'q'), (36, 64, 3, 'q'), (42, 65, 2, 'f'), (37, 66, 2, 'q'), (41, 67, 2, 'q'), (37, 68, 2, 'q'), (50, 64, 2, '1'), (45, 67, 2, '1'), (38, 70, 2, '1'),
+        (61, 64, 2, 'q'), (66, 64, 3, 'q'), (63, 66, 2, 'f'), (68, 66, 2, 'q'), (64, 68, 3, 'q'), (70, 68, 2, 'f'), (66, 70, 2, 'q'), (70, 71, 2, 'q'), (67, 72, 2, 'f'), (69, 73, 3, 'q'), (68, 75, 2, 'q'),
+        (74, 66, 1, '1'), (76, 70, 1, '1'), (76, 74, 1, '1')],
+    3: [(46, 70, 2, 'q'), (42, 72, 3, 'q'), (49, 72, 2, 'f'), (38, 74, 2, 'q'), (45, 74, 3, 'q'), (52, 75, 2, 'f'), (35, 76, 2, 'q'), (41, 76, 2, 'f'), (47, 77, 2, 'q'), (33, 78, 3, 'q'), (39, 78, 2, 'q'), (45, 79, 2, 'f'),
+        (35, 80, 2, 'f'), (40, 80, 3, 'q'), (36, 82, 2, 'q'), (41, 83, 2, 'q'), (36, 84, 2, 'q'), (50, 81, 2, '1'), (44, 84, 2, '1'), (38, 87, 2, '1'),
+        (56, 82, 2, 'q'), (60, 83, 3, 'q'), (57, 85, 2, 'f'), (61, 86, 2, 'q'), (56, 87, 3, 'q'), (60, 89, 2, 'f'), (57, 90, 2, 'q'), (62, 91, 1, 'q'), (65, 84, 1, '1'), (66, 88, 1, '1'), (65, 93, 1, '1')],
+    4: [(65, 60, 2, 'q'), (61, 62, 3, 'q'), (68, 62, 2, 'f'), (57, 64, 2, 'q'), (64, 64, 3, 'q'), (71, 65, 2, 'f'), (53, 66, 2, 'q'), (60, 66, 2, 'f'), (66, 67, 2, 'q'), (52, 68, 3, 'q'), (58, 68, 2, 'q'), (64, 69, 2, 'f'),
+        (54, 70, 2, 'f'), (59, 70, 3, 'q'), (54, 72, 2, 'q'), (59, 73, 2, 'q'), (54, 74, 2, 'q'), (68, 72, 2, '1'), (62, 75, 2, '1'), (56, 77, 2, '1'),
+        (78, 72, 2, 'q'), (83, 72, 3, 'q'), (80, 74, 2, 'f'), (85, 74, 2, 'q'), (80, 76, 3, 'q'), (86, 76, 2, 'f'), (82, 78, 2, 'q'), (86, 79, 2, 'q'), (83, 80, 2, 'f'), (85, 81, 2, 'q'), (90, 74, 1, '1'), (92, 78, 1, '1'), (92, 82, 1, '1')]}
+LEAP_HEM = {1: [(28, 86, 'f'), (28, 89, 'f'), (29, 92, 'f'), (82, 86, 'f'), (82, 89, 'f'), (81, 92, 'f')], 2: [(30, 64, 'f'), (30, 68, 'f'), (31, 70, 'f'), (71, 78, 'f'), (74, 78, 'f'), (78, 76, 'f')],
+            3: [(29, 80, 'f'), (29, 85, 'f'), (30, 87, 'f'), (59, 97, 'f'), (60, 97, 'f'), (63, 97, 'f'), (56, 96, 'f')], 4: [(47, 70, 'f'), (47, 73, 'f'), (48, 76, 'f'), (86, 86, 'f'), (90, 86, 'f'), (93, 84, 'f')]}
 G = new(); body(G, 8, 28, drop=3)
 leg(G, (48, 82), (31, 89), (32, 103), FOOT_L, (25, 102)); leg(G, (62, 82), (79, 89), (78, 103), FOOT_R, (72, 102), far=True)      # a real squat: thighs outward, shins upright, feet flat
 arm(G, (31, 59), (16, 54), (24, 71)); stamp(G, 19, 71, FIST)                                                        # elbows back and up, fists by the hips
@@ -225,8 +250,6 @@ write(G, 4, 'Ifrit blazing leap 4 of 5: down, the fist swung over with an arc of
 # ---------------------------------------------------------------- 5: the landing
 # The cloth here is the one typed for his fall on one knee (the hub, 2026-12-25: the same cloth on leap 5's thigh): the kit lays only the base tone
 # and the shade; the short level dashes (q in the light, f in the folds, 1 flecks in the shade) and the folds at the hip are these, in this grid.
-import ifrit_limbs
-ifrit_limbs.CLOTH_N = '1111111ff'; ifrit_limbs.CLOTH_F = '111111fff'; ifrit_limbs.TATTERS = []
 LEAP5_CLOTH = [(46, 86, 2, 'q'), (43, 87, 2, 'f'), (49, 87, 2, 'q'), (45, 88, 3, 'q'), (51, 89, 2, 'f'), (47, 90, 2, 'q'), (54, 90, 2, 'q'), (44, 91, 2, 'f'), (50, 91, 3, 'q'), (46, 92, 2, 'q'), (53, 92, 1, 'f'), (48, 93, 2, 'f'), (43, 93, 2, 'q'), (52, 94, 2, 'q'), (46, 94, 2, 'f'), (49, 95, 3, 'q'), (55, 95, 1, 'f'), (47, 96, 2, 'f'), (52, 96, 2, 'q'), (50, 97, 2, 'q'), (42, 96, 2, '1'), (46, 98, 2, '1'), (40, 97, 1, '1'), (38, 88, 2, 'q'), (40, 90, 2, 'q'), (37, 92, 2, 'f'), (39, 94, 2, 'q'), (36, 89, 1, 'f'), (58, 88, 1, 'f'), (59, 89, 1, 'f'), (60, 90, 1, 'f'), (57, 92, 1, 'f'), (58, 93, 1, 'f'), (59, 94, 1, 'f'), (73, 97, 2, 'q'), (74, 99, 1, 'q'), (72, 100, 2, '1'), (75, 101, 1, '1')]
 LEAP5_HEM = [(28, 87, 'f'), (27, 87, 'k'), (28, 90, 'f'), (27, 90, 'k'), (28, 91, 'f'), (27, 91, 'k'), (29, 89, 'k')]                                                                  # the hem's tatters over the raised knee: single typed cells
 G = new(); leg(G, (63, 92), (80, 100), (94, 98), POINT, (92, 98), far=True)                                          # the far leg set back, its knee by the ground, toes dug in

@@ -11,6 +11,8 @@ THE CHANGE, three pictures shown once before the loop (run with c1, c2, c3; writ
   c3  the crouch of the loop: shoulders ash with more embers still red; the palm already out flat with a small spark
       on it, the other hand still on its way up; eyes still up"""
 import os, sys
+import sys
+if '--old' not in sys.argv: sys.exit('Superseded 2026-12-25 by ifrit_kneel_plan.py (one knee for all his strips): all of it. Not run.')
 if len(sys.argv) < 2:
     import subprocess
     for n in ('1', '2', '3', '4', 'c1', 'c2', 'c3'): subprocess.check_call([sys.executable, __file__, n])
