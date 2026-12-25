@@ -37,12 +37,34 @@ def put(G, x, y, shape, only_empty=False, limit=None):
     for j, row in enumerate(shape):
         for i, c in enumerate(row):
             if c != '.' and 0 <= y + j < limit and 0 <= x + i < W and (not only_empty or G[y + j][x + i] == '.'): G[y + j][x + i] = c
-# The frill behind the level head: a fan of four ribbed points sweeping back, bigger than the fins on his back, closed
-# at the bottom into the neck. Typed in the head's own coordinates (its first column is 30, its first row 24).
-FAN = ['...............T', '.............TQQ', '...........TQQN', '.........TQQNN......T', '........QQNNN.....TQQ', '......QQNNNI....TQQN', '.....QNNNII...TQQNN',
-       '...QQNNNIH..TQQNNN....T', '..QNNNNIHHQQQNNNI...TQQ', '.QNNNIIHHQQNNNII..TQQN', '..NNIHHHQNNNNIH.TQQNN', '...IHHHQNNNIIHQQQNNN', '....HHNNNNIHHQQNNNI....T',
-       '.....HNNIIHHQNNNNI...TQQ', '......HIHHHNNNIIH.TQQQN', '.......HHHNNIIHHQQQNNN', '........HHNIHHHQNNNNI', '.........HHHHNNNNII', '..........HHHNNIIH', '...........HHHHH']
-def level_head(G, dx, dy, limit=None):
+# The frill behind the level head: ONE webbed sail from the cheek to the nape (2026-12-25; four separate points read
+# as a hand). Darker purple, its back edge scalloped in three shallow dips, three thin gold ribs running through it,
+# no gaps down to the body. Typed in the head's own coordinates (its first column is 30, its first row 24):
+# for every row the sail's first and last column, then each rib's pixels (column, row).
+SAIL = {'rows': {0: (12, 13), 1: (9, 14), 2: (6, 14), 3: (4, 15), 4: (2, 16), 5: (1, 18), 6: (1, 20), 7: (2, 20), 8: (3, 19), 9: (4, 18), 10: (5, 19), 11: (6, 20),
+                 12: (7, 21), 13: (8, 21), 14: (9, 19), 15: (10, 17), 16: (11, 16)},
+        'ribs': [[(5, 5), (6, 5), (7, 4), (8, 3), (9, 3), (10, 2), (11, 1), (12, 1), (13, 0)],
+                 [(6, 9), (7, 9), (8, 8), (9, 8), (10, 8), (11, 8), (12, 7), (13, 7), (14, 7), (15, 7), (16, 7), (17, 6), (18, 6), (19, 6), (20, 6)],
+                 [(7, 11), (8, 11), (9, 11), (10, 11), (11, 12), (12, 12), (13, 12), (14, 12), (15, 12), (16, 12), (17, 12), (18, 13), (19, 13), (20, 13), (21, 13)]]}
+# The same sail in the leap: it lies flatter along his back and ends at the shoulder.
+SAIL_FLAT = {'rows': {2: (11, 14), 3: (7, 15), 4: (4, 16), 5: (2, 17), 6: (1, 19), 7: (2, 21), 8: (3, 22), 9: (4, 21), 10: (5, 19), 11: (6, 19), 12: (7, 20), 13: (8, 20),
+                      14: (9, 17), 15: (10, 14)},
+             'ribs': [[(5, 6), (6, 6), (7, 5), (8, 5), (9, 4), (10, 4), (11, 3), (12, 3), (13, 2), (14, 2)],
+                      [(6, 9), (7, 9), (8, 9), (9, 9), (10, 9), (11, 9), (12, 9), (13, 8), (14, 8), (15, 8), (16, 8), (17, 8), (18, 8), (19, 8), (20, 8), (21, 8), (22, 8)],
+                      [(7, 11), (8, 11), (9, 11), (10, 11), (11, 12), (12, 12), (13, 12), (14, 12), (15, 12), (16, 12), (17, 13), (18, 13), (19, 13), (20, 13)]]}
+def sail(G, x, y, shape, limit):
+    for j, (c0, c1) in shape['rows'].items():
+        for i in range(c0, c1 + 1):
+            if 0 <= y + j < limit and 0 <= x + i < W and G[y + j][x + i] == '.':
+                top = j == min(r for r, (a, b) in shape['rows'].items() if a <= i <= b)
+                low = j >= 13 or (j >= 10 and i <= c0 + 4)
+                G[y + j][x + i] = 'Q' if top else 'H' if low else 'N'
+    for rib in shape['ribs']:
+        for i, j in rib:
+            if 0 <= y + j < limit and 0 <= x + i < W and G[y + j][x + i] in 'NHQ':
+                G[y + j][x + i] = 'U'
+                if 0 <= y + j + 1 < limit and G[y + j + 1][x + i] == 'N': G[y + j + 1][x + i] = 'H'      # the web's shadow under a rib
+def level_head(G, dx, dy, limit=None, flat=False):
     """Today's head, unchanged (idle rows 23-47, columns 0-45), moved by dx, dy, without the old frill behind it and
     without the drips under the jaw; cut on a slant, the way the neck runs, so no seam shows. Then the new fan."""
     limit = WATER if limit is None else limit
@@ -52,7 +74,7 @@ def level_head(G, dx, dy, limit=None):
             if y >= 41 and x >= 44 - (y - 41) * 4: continue
             if c == '.' or (c in 'LJ' and y > 44) or (x >= 28 and c in 'NQTHI') or (x >= 30 and y <= 33 and c == 'D'): continue
             if 0 <= y + dy < limit and 0 <= x + dx < W: G[y + dy][x + dx] = c
-    put(G, 30 + dx, 24 + dy, FAN, True, limit)
+    sail(G, 30 + dx, 24 + dy, SAIL_FLAT if flat else SAIL, limit)
 
 # ---------------------------------------------------------------- the tones inside a typed piece
 def tone(do, di, throat):
@@ -310,7 +332,7 @@ for n in (1, 2, 3, 4):
                              [(40, True), (47, True), (54, True), (61, True), (68, True), (75, True), (82, False), (88, False), (94, False), (100, False), (106, False)]),
                          4: (FLAT4, (0, 42), [(14, 88, LEG_SPLAY), (26, 90, LEG_SPLAY), (78, 89, back(LEG_SPLAY))],
                              [(38, True), (45, True), (52, True), (59, True), (66, True), (73, True), (80, False), (86, False), (92, False), (98, False), (104, False), (110, False)])}[n]
-    level_head(G, hd[0], hd[1], 96)
+    level_head(G, hd[0], hd[1], 96, True)
     for x, y, shape in lg: put(G, x, y, shape, False, 96)
     T = lying(G, steps, ENDS[n], 0, 0, False, 6); fins(G, T, [f for f in fn if f[0] + 6 < ENDS[n]], 96)
     fx, fy, fl = {2: FLUKE_FOLDED, 3: FLUKE_OPEN, 4: FLUKE_FLOP}[n]; put(G, fx, fy, fl, False, 96)

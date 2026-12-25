@@ -5,12 +5,14 @@ cotton balls, nothing solid: the water and his body show through everywhere.
           it, shorter lines under it get sparser to row 24, and a few drops hang above. From one picture to the next
           each line slides a typed distance left or right (he travels left, so most slide right) and wraps round.
   splash  the water he throws up when he bursts out or lands; the water's surface is row 60, the middle x 48.
-          Thin jets (typed as three points each, drawn as one-pixel broken lines) fan up and out, break into drops
-          at their tips and fall; a broken ring of foam opens on the surface under them.
+          1 a low mound with three short jets   2, 3 a low, uneven crown of water (8ff8e2 and 30e1b9, white along
+          its top, holes in it) with five to seven jets growing out of it: bent outward, unequal, thick at the foot,
+          breaking into drops only near the top   4 the crown collapses into a ring on the surface and the drops
+          fall   5, 6 the last drops and a widening broken line of foam.
 Typed by hand. Writes tide_leviathan_wake_1..4.txt and tide_leviathan_splash_1..6.txt."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEG = {'W': '#ffffff', 'R': '#c7dcd0', 'M': '#8ff8e2', 'L': '#8fd3ff'}
+LEG = {'W': '#ffffff', 'R': '#c7dcd0', 'M': '#8ff8e2', 'L': '#8fd3ff', 'E': '#30e1b9'}
 def write(G, name, head):
     used = sorted({c for r in G for c in r if c != '.'})
     out = ['# ' + head, 'SIZE %d %d' % (len(G[0]), len(G))] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G]
@@ -44,52 +46,79 @@ for n in (1, 2, 3, 4):
     write(G, 'tide_leviathan_wake_%d.txt' % n, 'Tide leviathan wake %d of 4 (128x32, loops; row 14 is his waterline, row 90 of his pictures)' % n)
 
 # ---------------------------------------------------------------- the splash
-def line(G, pts, tone, pattern):
-    """A thin line through typed points; `pattern` says which of its pixels are drawn (1) or left out (0). Its lower
-    half is two pixels wide (a pale-teal pixel beside it), so a jet is thicker at the root and thins to its tip."""
-    total = sum(max(abs(x1 - x0), abs(y1 - y0)) for (x0, y0), (x1, y1) in zip(pts, pts[1:])); k = 0
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n + (1 if (x1, y1) == pts[-1] else 0)):
-            x = int(round(x0 + (x1 - x0) * i / float(n))); y = int(round(y0 + (y1 - y0) * i / float(n)))
-            if pattern[k % len(pattern)] == '1' and 0 <= x < 96 and 0 <= y < 64:
-                G[y][x] = tone
-                if k * 2 < total and x + 1 < 96 and G[y][x + 1] == '.': G[y][x + 1] = 'M' if tone == 'W' else 'L'
-            k += 1
-# Each picture: jets (three points from the surface up, tone, pattern), drops (row, column, tone), the ring's dashes (row, column, typed line).
+def jet(G, pts, broken=0.72):
+    """A jet of water through three typed points (foot, bend, tip), bent outward. Three pixels thick at the foot, two in
+    the middle, one at the top; past `broken` of its length it breaks into drops."""
+    (x0, y0), (x1, y1), (x2, y2) = pts
+    n = 3 * max(abs(x2 - x0), abs(y2 - y0)); seen = []
+    for k in range(n + 1):
+        t = k / float(n)
+        x = int(round((1 - t) ** 2 * x0 + 2 * t * (1 - t) * x1 + t * t * x2)); y = int(round((1 - t) ** 2 * y0 + 2 * t * (1 - t) * y1 + t * t * y2))
+        if (x, y) not in seen: seen.append((x, y))
+    side = (0, 1) if abs(x2 - x0) > abs(y2 - y0) else (1, 0)                    # thicker downward if it flies sideways, else to the right
+    for k, (x, y) in enumerate(seen):
+        t = k / float(len(seen))
+        if t > broken and k % 3 == 1: continue
+        if t > 0.9 and k % 2 == 0: continue
+        for w, c in enumerate('WME'[:3 if t < 0.3 else 2 if t < 0.62 else 1]):
+            xx, yy = x + side[0] * w, y + side[1] * w
+            if 0 <= xx < 96 and 0 <= yy < 60: G[yy][xx] = c
+def crown(G, tops, holes):
+    """The body of water at the foot: for every second column its top row (it stands on the surface, row 60).
+    White along the top, 8ff8e2 under it, 30e1b9 inside; `holes` are typed gaps."""
+    xs = sorted(tops)
+    for x0 in xs:
+        for x in (x0, x0 + 1):
+            t = tops[x0] + (1 if x > x0 and tops.get(x0 + 2, 60) > tops[x0] else 0)
+            for y in range(t, 60):
+                G[y][x] = 'W' if y == t else 'M' if y <= t + 2 or y == 59 else 'E'
+    for x, y in holes: G[y][x] = '.'
+# Each picture: the crown's tops, its holes, the jets (foot, bend, tip), single drops (row, column, tone), the foam ring (row, column, typed line).
 SPLASH = {
-    1: ([([(44, 60), (43, 55), (42, 51)], 'W', '11110'), ([(48, 60), (48, 53), (48, 47)], 'W', '11101'), ([(52, 60), (53, 55), (55, 51)], 'R', '11110'), ([(40, 60), (38, 57), (36, 55)], 'R', '1110'),
-         ([(56, 60), (58, 57), (60, 55)], 'R', '1101')],
-        [(45, 48, 'M'), (49, 41, 'W'), (52, 34, 'L')],
-        [(60, 40, 'WWW.WW'), (60, 50, 'WWWW'), (61, 44, 'MMM.MM'), (62, 47, 'RR')]),
-    2: ([([(42, 60), (39, 48), (35, 38)], 'W', '111101'), ([(46, 60), (45, 45), (43, 32)], 'W', '111011'), ([(50, 60), (51, 44), (53, 30)], 'W', '111101'), ([(54, 60), (57, 48), (61, 38)], 'R', '11101'),
-         ([(38, 60), (33, 52), (27, 46)], 'R', '11101'), ([(58, 60), (63, 52), (69, 46)], 'R', '11011'), ([(34, 60), (29, 56), (24, 54)], 'M', '1110')],
-        [(34, 33, 'W'), (28, 42, 'M'), (26, 54, 'W'), (35, 63, 'L'), (43, 24, 'M'), (44, 71, 'R'), (40, 25, 'L'), (23, 47, 'W')],
-        [(60, 30, 'WW.WWW'), (60, 40, 'WWWW.W'), (60, 50, 'WWW'), (60, 56, 'WW.WW'), (61, 34, 'MMMM'), (61, 46, 'MM.MMM'), (61, 58, 'MM'), (62, 38, 'RR'), (62, 52, 'RRR')]),
-    3: ([([(40, 60), (35, 42), (29, 27)], 'W', '1110110'), ([(45, 60), (43, 38), (40, 18)], 'W', '1111011'), ([(50, 60), (52, 36), (55, 14)], 'W', '1110111'), ([(55, 60), (60, 42), (66, 26)], 'R', '1110110'),
-         ([(35, 60), (27, 48), (19, 38)], 'R', '111010'), ([(60, 60), (68, 48), (77, 38)], 'R', '110110'), ([(30, 60), (22, 54), (14, 50)], 'M', '11100'), ([(65, 60), (73, 54), (82, 50)], 'M', '11010')],
-        [(22, 27, 'W'), (12, 39, 'W'), (9, 56, 'M'), (20, 68, 'W'), (32, 17, 'L'), (33, 79, 'R'), (15, 47, 'L'), (45, 12, 'M'), (46, 84, 'M'), (26, 60, 'L'), (18, 33, 'R'), (28, 22, 'M')],
-        [(60, 20, 'WWW.WW'), (60, 30, 'WW'), (60, 36, 'WWWW.WW'), (60, 48, 'WW.W'), (60, 56, 'WWWW'), (60, 64, 'WW.WWW'), (60, 73, 'WW'), (61, 24, 'MMM'), (61, 40, 'MM.MM'),
-         (61, 52, 'MMMM'), (61, 68, 'MMM'), (62, 28, 'RR.R'), (62, 44, 'RRR'), (62, 60, 'RR'), (63, 34, 'M'), (63, 55, 'MM')]),
-    4: ([([(36, 44), (32, 33), (28, 24)], 'W', '11100'), ([(42, 40), (41, 27), (39, 16)], 'W', '110100'), ([(52, 38), (54, 24), (56, 13)], 'R', '110010'), ([(60, 44), (64, 34), (68, 26)], 'R', '11100'),
-         ([(26, 50), (21, 44), (16, 40)], 'R', '1100'), ([(70, 50), (76, 44), (82, 40)], 'M', '1100'), ([(18, 57), (13, 54), (9, 53)], 'M', '110')],
-        [(26, 23, 'W'), (14, 36, 'W'), (10, 57, 'M'), (22, 72, 'W'), (36, 13, 'L'), (38, 84, 'R'), (47, 8, 'M'), (48, 89, 'M'), (30, 62, 'L'), (20, 30, 'R'), (44, 46, 'W'), (50, 54, 'L'),
-         (33, 26, 'M'), (41, 70, 'W'), (53, 30, 'R'), (55, 66, 'M')],
-        [(60, 12, 'WW.W'), (60, 20, 'WWW'), (60, 28, 'WW'), (60, 40, 'W.WW'), (60, 52, 'WW'), (60, 64, 'WWW'), (60, 72, 'W.WW'), (60, 80, 'WW'), (61, 16, 'MM'), (61, 34, 'MMM'),
-         (61, 46, 'MM'), (61, 58, 'M.MM'), (61, 76, 'MMM'), (62, 24, 'RR'), (62, 68, 'RR'), (62, 44, 'R')]),
-    5: ([], [(40, 20, 'W'), (34, 30, 'M'), (50, 12, 'L'), (53, 6, 'M'), (44, 40, 'W'), (48, 58, 'L'), (38, 68, 'W'), (52, 78, 'R'), (55, 88, 'M'), (46, 74, 'M'), (56, 24, 'R'), (57, 62, 'W'),
-             (42, 50, 'R'), (58, 36, 'L')],
+    1: ({40: 58, 42: 56, 44: 54, 46: 53, 48: 52, 50: 53, 52: 54, 54: 56, 56: 58}, [(47, 56), (48, 57), (52, 57)],
+        [[(45, 54), (44, 50), (42, 46)], [(48, 52), (48, 46), (49, 41)], [(52, 54), (54, 50), (57, 47)]],
+        [(43, 41, 'M'), (38, 50, 'W'), (44, 59, 'L')],
+        [(60, 36, 'WWW.WW'), (60, 54, 'WW.WWW'), (61, 40, 'MMM.MM'), (61, 52, 'MMM'), (62, 46, 'RR.R')]),
+    2: ({30: 58, 32: 55, 34: 52, 36: 54, 38: 49, 40: 47, 42: 51, 44: 49, 46: 52, 48: 50, 50: 53, 52: 48, 54: 50, 56: 47, 58: 51, 60: 54, 62: 53, 64: 57, 66: 58},
+        [(36, 56), (36, 57), (36, 58), (42, 53), (42, 54), (42, 55), (43, 55), (47, 54), (47, 55), (47, 56), (47, 57), (50, 55), (50, 56), (51, 56), (55, 52), (55, 53), (55, 54),
+         (59, 55), (59, 56), (59, 57), (39, 52), (40, 57), (53, 57), (33, 57), (63, 57)],
+        [[(39, 49), (37, 38), (28, 34)], [(44, 49), (43, 34), (38, 26)], [(52, 48), (53, 32), (58, 22)], [(56, 47), (61, 36), (70, 34)], [(33, 53), (28, 44), (19, 47)],
+         [(62, 53), (68, 45), (77, 49)]],
+        [(30, 26, 'W'), (22, 36, 'M'), (21, 60, 'W'), (30, 72, 'L'), (50, 16, 'M'), (52, 80, 'L'), (17, 56, 'L'), (38, 20, 'W')],
+        [(60, 22, 'WW.WWW'), (60, 68, 'WWW.WW'), (61, 26, 'MMMM'), (61, 44, 'MM.MMM'), (61, 60, 'MMM'), (62, 34, 'RR'), (62, 52, 'RRR'), (62, 72, 'R')]),
+    3: ({28: 58, 30: 54, 32: 50, 34: 52, 36: 46, 38: 44, 40: 49, 42: 47, 44: 51, 46: 48, 48: 53, 50: 49, 52: 52, 54: 46, 56: 48, 58: 44, 60: 47, 62: 52, 64: 50, 66: 55, 68: 58},
+        [(34, 55), (34, 56), (34, 57), (34, 58), (40, 51), (40, 52), (40, 53), (40, 54), (41, 54), (45, 53), (45, 54), (45, 55), (45, 56), (45, 57), (51, 51), (51, 52), (51, 53),
+         (52, 54), (52, 55), (57, 50), (57, 51), (57, 52), (57, 53), (57, 54), (63, 54), (63, 55), (63, 56), (63, 57), (37, 49), (37, 50), (48, 56), (48, 57), (60, 57), (31, 57),
+         (54, 49), (43, 49), (66, 58), (38, 57), (55, 57)],
+        [[(37, 46), (34, 26), (18, 22)], [(42, 47), (41, 22), (33, 10)], [(50, 49), (50, 34), (48, 22)], [(55, 46), (57, 20), (66, 5)], [(59, 44), (64, 28), (78, 24)],
+         [(31, 52), (26, 40), (10, 42)], [(65, 52), (72, 40), (87, 44)]],
+        [(18, 12, 'W'), (8, 30, 'W'), (2, 60, 'M'), (20, 82, 'W'), (36, 4, 'L'), (40, 90, 'L'), (47, 6, 'M'), (48, 92, 'M'), (14, 22, 'L'), (30, 86, 'M'), (5, 44, 'R')],
+        [(60, 14, 'WWW.WW'), (60, 22, 'WW'), (60, 70, 'WW.W'), (60, 76, 'WWWW'), (61, 18, 'MMM'), (61, 36, 'MM.MM'), (61, 50, 'MMMM'), (61, 66, 'MMM'), (62, 26, 'RR.R'),
+         (62, 44, 'RRR'), (62, 58, 'RR'), (62, 74, 'R'), (63, 34, 'M'), (63, 55, 'MM')]),
+    4: ({}, [], [],
+        [(22, 22, 'W'), (10, 34, 'W'), (8, 55, 'M'), (20, 70, 'W'), (34, 12, 'L'), (36, 84, 'R'), (46, 7, 'M'), (48, 90, 'M'), (30, 62, 'L'), (18, 28, 'R'), (40, 44, 'W'), (46, 53, 'L'),
+         (31, 24, 'M'), (38, 72, 'W'), (50, 30, 'R'), (51, 66, 'M'), (26, 40, 'W'), (15, 48, 'L'), (28, 52, 'M'), (43, 18, 'W'), (44, 78, 'W')],
+        # the crown has collapsed into a ring on the surface: its far side a thin broken line, its near side thicker, lumps of the crown still sinking
+        [(53, 34, 'WW.WWW..WW.WWWW..WWW.WW.WW'), (54, 28, 'WWWW'), (54, 62, 'WWW'), (55, 22, 'WMMW'), (55, 67, 'WMMW'), (56, 18, 'WMEM'), (56, 71, 'MEMW'), (57, 16, 'WME'), (57, 75, 'EMW'),
+         (58, 17, 'WMEEM.MMW'), (58, 68, 'WMM.MEEMW'), (59, 20, 'WWMEEEMMW.WWMMEMMWW.WMMEEEMMWW.WWMEEMMW.WMMEEEMWW'), (54, 40, 'WW'), (55, 39, 'WMMW.W'), (56, 38, 'WMEEMW'),
+         (54, 51, 'W.WW'), (55, 50, 'WMMMW'), (56, 49, 'WMEEMMW'), (60, 14, 'WWW.WW'), (60, 26, 'MMMEEMM.MMEEEMMM.MMEEMMM.MEEEMMM.MMEEMM'), (60, 76, 'WW.WWW'), (61, 20, 'MMM'),
+         (61, 34, 'MM.MMM.MMMM.MM.MMM'), (61, 66, 'MMM.MM'), (62, 28, 'RR.R'), (62, 44, 'RRR'), (62, 58, 'RR'), (62, 72, 'R.R')]),
+    5: ({}, [], [],
+        [(40, 20, 'W'), (34, 30, 'M'), (50, 12, 'L'), (53, 6, 'M'), (44, 40, 'W'), (48, 58, 'L'), (38, 68, 'W'), (52, 78, 'R'), (55, 88, 'M'), (46, 74, 'M'), (56, 24, 'R'), (57, 62, 'W'),
+         (42, 50, 'R'), (58, 36, 'L')],
         [(60, 6, 'WW'), (60, 14, 'W.W'), (60, 24, 'WW'), (60, 44, 'W'), (60, 58, 'WW'), (60, 70, 'W.W'), (60, 80, 'WW'), (60, 88, 'W'), (61, 10, 'M'), (61, 30, 'MM'), (61, 52, 'M'),
          (61, 64, 'MM'), (61, 84, 'M'), (62, 18, 'R'), (62, 76, 'R')]),
-    6: ([], [(52, 22, 'M'), (56, 10, 'L'), (55, 52, 'R'), (57, 72, 'M'), (58, 86, 'L'), (54, 38, 'W')],
+    6: ({}, [], [], [(52, 22, 'M'), (56, 10, 'L'), (55, 52, 'R'), (57, 72, 'M'), (58, 86, 'L'), (54, 38, 'W')],
         [(60, 3, 'W'), (60, 16, 'WW'), (60, 34, 'W'), (60, 60, 'W'), (60, 78, 'WW'), (60, 91, 'W'), (61, 8, 'M'), (61, 46, 'M'), (61, 70, 'M'), (61, 86, 'M'), (62, 26, 'R'), (62, 66, 'R')])}
-for n, (jets, drops, ring) in SPLASH.items():
+for n, (tops, holes, jets, drops, ring) in SPLASH.items():
     G = [['.'] * 96 for _ in range(64)]
+    crown(G, tops, holes)
+    for pts in jets: jet(G, pts)
     for y, x, s in ring:
         for i, c in enumerate(s):
             if c != '.' and 0 <= x + i < 96: G[y][x + i] = c
-    for pts, tone, pattern in jets: line(G, pts, tone, pattern)
     for y, x, c in drops:                                                       # a drop: one bright pixel with a paler one under it
+        if G[y][x] != '.': continue
         G[y][x] = c
         if y + 1 < 60 and G[y + 1][x] == '.': G[y + 1][x] = 'M' if c == 'W' else 'L' if c == 'M' else 'R'
     write(G, 'tide_leviathan_splash_%d.txt' % n, 'Tide leviathan splash %d of 6 (96x64, once; the surface is row 60, the middle x 48)' % n)
