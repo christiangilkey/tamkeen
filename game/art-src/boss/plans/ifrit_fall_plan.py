@@ -76,24 +76,32 @@ def fire_dies(G, n):
         for x, y in [(x, y) for y in range(S) for x in range(S) if G[y][x] == 'O' and not any(ok(x + a, y + b) and G[y + b][x + a] not in '.O' for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]: G[y][x] = '.'      # the old fire's outline goes with it
     F = set()
     for foot, tip, w, bend in TONGUES.get(n, ()): tongue(F, (foot[0] + 8, foot[1] + 16), (tip[0] + 8, tip[1] + 16), w, bend)
-    for (x, y) in F:
-        if G[y][x] == '.': G[y][x] = '4' if any((x + a, y + b) not in F for a, b in ((1, 0), (-1, 0), (0, -1))) else '6'
     for x, y in EMBERS.get(n, ()):
         if G[y + 16][x + 8] not in '.O': G[y + 16][x + 8] = '7'
     for y in range(S):
         for x in range(S):
             if G[y][x] in DIM[n]: G[y][x] = DIM[n][G[y][x]]
-# ---- his head bowed, typed new for 5 and 6: we look onto the forehead; both horns swing out toward us; the brow hides the eyes to two dim slits (E); the muzzle rests on the chest ----
-HORN = ['.OO.............', 'OBbOO...........', 'OBkbBOO.........', '.OBbkbBOO.......', '..OObkbbBOO.....', '....OOakbBeOO...', '......OObkbBaOO.', '........OOakbbaO', '..........OOOOOO']       # the left horn, tip first
-SKULL = ['', '', '...OOOOOOOOO...', '.OOGGLLGGGgkOO.', 'OGGLLLGGGggkkkO', 'OGLLLGGGGggkkkO', 'GGLLGGGGgggkkkk', 'GGLGGGGgggkkkkk', 'OGGGkkGGgkkkkkO', 'OGkEEkgLkEEkkkO', '.OGgkGLGgkkkkO.', '..OGGgkgkkkOO..',
-         '...OOwgkwkO....', '.....OOOOO.....']      # the skull from above and in front: a long lit forehead, the brow's shadow, the eyes (E) low under it, the nose's ridge, two fangs at the lip
-SHADE = {'B': 'b', 'b': 'a', 'e': 'B'}                                           # the right horn is the left one turned round, one tone down: it lies in shade
-BOWED = [(HORN[j] if j < len(HORN) else '.' * 16) + (SKULL[j] or '.' * 15) + ''.join(SHADE.get(c, c) for c in (HORN[j] if j < len(HORN) else '.' * 16)[::-1]) for j in range(len(SKULL))]
-assert all(len(r) == 47 for r in BOWED), [len(r) for r in BOWED]
-def bowed(G, cx, top, eye):
+    F = {p for p in F if G[p[1]][p[0]] == '.'}                                   # the last tongues: red at the edge, orange inside, and a glowing root (gold over yellow) where each one stands
+    for (x, y) in F: G[y][x] = '3' if any((x + a, y + b) not in F for a, b in ((1, 0), (-1, 0), (0, -1))) else '4'
+    for foot, tip, w, bend in TONGUES.get(n, ()):
+        fx, fy = foot[0] + 8, foot[1] + 16
+        for x, y, c in ((fx, fy, '6'), (fx, fy - 1, '5'), (fx - 1, fy, '5'), (fx + 1, fy, '5')):
+            if (x, y) in F: G[y][x] = c
+# ---- his head bowed, for 5 and 6 (the hub, 2026-12-25: as wide as in 4, his own thick, curved, ringed horns, the face from a little above).
+# ---- The horns are his sheet's, cell for cell. The face is typed new, 17 x 14 like his sheet's head: we look onto a longer forehead, the brow
+# ---- is one heavy ridge, the ember eyes (E) sit low under it, the nose's ridge, and the mouth (M) with its four fangs is pushed down to the chin. ----
+BOWED = ['....OOOOOOOOO....', '..OOGGLLLGGgkOO..', '.OGGLLLLGGGggkkO.', 'OGGLLLLGGGGggkkkO', 'OGLLLGGGGGgggkkkO', 'OGLLGGGGGggggkkkO', 'OGGGGGGggggkkkkkO', 'OkkkkkkGgkkkkkkkO', 'OGkEEkkGgkEEkkkkO',
+         '.OGGgkGLGgkkkkkO.', '..OGggGGggkkkkO..', '..OwwkMMMkwwgO...', '...OkwkkkwkgO....', '....OOOOOOOO.....']
+assert all(len(r) == 17 for r in BOWED), [len(r) for r in BOWED]
+def bowed(G, cx, top, eye, mouth='1'):
+    x0 = cx - 8
+    for y in range(11):                                                          # his horns: rows 0 to 10 of his sheet, left of column 40 and right of column 53
+        for x in range(20, 69):                                                  # (further right is his raised hand)
+            c = IDLE[y][x]
+            if c != '.' and ((x <= 40 or x >= 53) if y <= 8 else (x <= 39 or x >= 54)) and ok(x0 + x - 38, top + 1 + y - 9): G[top + 1 + y - 9][x0 + x - 38] = c
     for j, row in enumerate(BOWED):
         for i, c in enumerate(row):
-            if c != '.' and ok(cx - 23 + i, top + j): G[top + j][cx - 23 + i] = eye if c == 'E' else c
+            if c != '.' and ok(x0 + i, top + j): G[top + j][x0 + i] = eye if c == 'E' else mouth if c == 'M' else c
 def save(G, n, note):
     outline(G)
     assert all(G[y][x] == '.' for y in range(S) for x in range(S) if not (8 <= x < 104 and 16 <= y < 112)), 'picture %d leaves his 96 px frame' % n
@@ -122,7 +130,7 @@ CLOTH = {2: [(36, 54, 2, 'q'), (41, 55, 3, 'q'), (38, 57, 2, 'f'), (34, 58, 2, '
          5: KNEEL, 6: KNEEL}
 # ---- the raised knee, bare under the cloth: its cap catches the light; the hem ends raggedly on it, a little further along in one row than the next, with its shadow (k) on the skin ----
 KNEE = [(68, 27, 'LGGgk'), (69, 26, 'LLGGgkk'), (70, 26, 'GLLGgk'), (71, 26, 'GLGgk'), (72, 26, 'GGGggkk'), (73, 26, 'GGggkk'), (74, 26, 'GGgkk'), (75, 26, 'Gggkkkk'), (76, 26, 'Ggkkkk')]
-HEM = {2: [(38, 77, 'G'), (39, 78, 'f'), (39, 79, 'f'), (41, 78, 'k'), (43, 79, 'f'), (44, 79, 'f'), (44, 80, 'f'), (45, 77, 'k'), (50, 78, 'k'), (51, 79, 'f'), (51, 80, 'f'), (54, 78, 'k'), (56, 79, 'f'), (57, 79, 'f'), (57, 80, 'f')],
+HEM = {2: [(37, 78, 'f'), (40, 79, 'f'), (41, 79, 'f'), (43, 78, 'f'), (53, 78, 'f'), (56, 79, 'f'), (57, 79, 'f'), (60, 78, 'f')],      # the hem's tatters over each knee
        3: [(25, 69, 'f'), (24, 70, 'f'), (25, 72, 'f'), (24, 73, 'f'), (26, 76, 'f'), (27, 77, 'f')]}
 for n in (4, 5, 6): HEM[n] = [(x0 + i, y, c) for y, x0, row in KNEE for i, c in enumerate(row)]
 HEM = {}
@@ -139,9 +147,9 @@ for y in range(59, 94):                                                         
 arm(G, (74, 47), (81, 61), (78, 79)); hand(G, (78, 79), far=True); outline(G)
 arm(G, (31, 47), (25, 62), (28, 79), over=True); hand(G, (28, 79)); save(G, 1, 'stands, open claws, the fire full')
 # ---------------------------------------------------------------- 2: the knees soften, he staggers
-G = new(); leg(G, (63, 76), (61, 92), (67, 103), FOOT_R, (61, 102), far=True); body2(G, 9, 21, [(20, 2), (40, 1)], [(28, -1), (62, 0), (95, 2)], head=(1, -2)); fire_dies(G, 2)
+G = new(); leg(G, (64, 76), (64, 91), (68, 103), FOOT_R, (62, 102), far=True); body2(G, 9, 21, [(20, 2), (40, 1)], [(28, -1), (62, 0), (95, 2)], head=(1, -2)); fire_dies(G, 2)
 arm(G, (76, 54), (83, 68), (81, 86)); hand(G, (81, 86), far=True); outline(G)
-leg(G, (49, 75), (50, 91), (45, 103), FOOT_L, (38, 102)); outline(G); cloth(G, 2)
+leg(G, (48, 75), (47, 91), (44, 103), FOOT_L, (37, 102)); outline(G); cloth(G, 2)
 arm(G, (33, 51), (22, 62), (17, 80), over=True); hand(G, (17, 80)); save(G, 2, 'the knees soften and turn inward, half a step, one shoulder lower')
 # ---------------------------------------------------------------- 3: the far knee gives way
 G = new(); leg(G, (66, 84), (78, 95), (93, 98), POINT, (91, 98), far=True); body2(G, 12, 28, [(20, 3), (40, 2), (52, 1)], [(28, -2), (46, -1), (62, 0), (78, 2), (95, 3)], head=(2, -3)); fire_dies(G, 3)
@@ -155,13 +163,13 @@ leg(G, (55, 90), (38, 88), (39, 103), FOOT_L, (32, 102)); outline(G); cloth(G, 4
 arm(G, (82, 69), (88, 84), (74, 96), over=True); hand(G, (74, 96), far=True); outline(G)
 arm(G, (39, 66), (26, 75), (24, 93), over=True); hand(G, (24, 93)); save(G, 4, 'the knee meets the ground, the far hand catches him')
 # ---------------------------------------------------------------- 5: kneeling, the head sinks
-G = new(); leg(G, (69, 93), (81, 101), (93, 98), POINT, (91, 98), far=True); body2(G, 15, 39, [(12, -3), (30, -2), (46, -1)]); fire_dies(G, 5); bowed(G, 59, 50, '4')
+G = new(); leg(G, (69, 93), (81, 101), (93, 98), POINT, (91, 98), far=True); body2(G, 15, 39, [(12, -3), (30, -2), (46, -1)]); fire_dies(G, 5); bowed(G, 59, 50, '4', '1')
 outline(G)
 leg(G, (55, 93), (38, 88), (39, 103), FOOT_L, (32, 102)); outline(G); cloth(G, 5)
 arm(G, (79, 70), (87, 84), (73, 96), over=True); hand(G, (73, 96), far=True); outline(G)
 arm(G, (36, 70), (28, 82), (45, 85), over=True); hand(G, (46, 86)); save(G, 5, 'kneeling, the forearm across the raised knee, the head sinks')
 # ---------------------------------------------------------------- 6: slumped, embers
-G = new(); leg(G, (69, 93), (81, 101), (93, 98), POINT, (91, 98), far=True); body2(G, 15, 39, [(12, -5), (30, -3), (46, -1)]); fire_dies(G, 6); bowed(G, 58, 53, 'q')
+G = new(); leg(G, (69, 93), (81, 101), (93, 98), POINT, (91, 98), far=True); body2(G, 15, 39, [(12, -5), (30, -3), (46, -1)]); fire_dies(G, 6); bowed(G, 58, 53, 'q', 'f')
 outline(G)
 leg(G, (55, 93), (38, 88), (39, 103), FOOT_L, (32, 102)); outline(G); cloth(G, 6)
 arm(G, (78, 71), (87, 84), (73, 96), over=True); hand(G, (73, 96), far=True); outline(G)

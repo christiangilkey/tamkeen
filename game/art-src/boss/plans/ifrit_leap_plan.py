@@ -223,12 +223,22 @@ F = set(); tongue(F, (14, 72), (9, 60), 9, 1); tongue(F, (18, 72), (21, 62), 6, 
 stamp(G, 11, 70, FIST_DOWN); outline(G)
 write(G, 4, 'Ifrit blazing leap 4 of 5: down, the fist swung over with an arc of fire')
 # ---------------------------------------------------------------- 5: the landing
+# The cloth here is the one typed for his fall on one knee (the hub, 2026-12-25: the same cloth on leap 5's thigh): the kit lays only the base tone
+# and the shade; the short level dashes (q in the light, f in the folds, 1 flecks in the shade) and the folds at the hip are these, in this grid.
+import ifrit_limbs
+ifrit_limbs.CLOTH_N = '1111111ff'; ifrit_limbs.CLOTH_F = '111111fff'; ifrit_limbs.TATTERS = []
+LEAP5_CLOTH = [(46, 86, 2, 'q'), (43, 87, 2, 'f'), (49, 87, 2, 'q'), (45, 88, 3, 'q'), (51, 89, 2, 'f'), (47, 90, 2, 'q'), (54, 90, 2, 'q'), (44, 91, 2, 'f'), (50, 91, 3, 'q'), (46, 92, 2, 'q'), (53, 92, 1, 'f'), (48, 93, 2, 'f'), (43, 93, 2, 'q'), (52, 94, 2, 'q'), (46, 94, 2, 'f'), (49, 95, 3, 'q'), (55, 95, 1, 'f'), (47, 96, 2, 'f'), (52, 96, 2, 'q'), (50, 97, 2, 'q'), (42, 96, 2, '1'), (46, 98, 2, '1'), (40, 97, 1, '1'), (38, 88, 2, 'q'), (40, 90, 2, 'q'), (37, 92, 2, 'f'), (39, 94, 2, 'q'), (36, 89, 1, 'f'), (58, 88, 1, 'f'), (59, 89, 1, 'f'), (60, 90, 1, 'f'), (57, 92, 1, 'f'), (58, 93, 1, 'f'), (59, 94, 1, 'f'), (73, 97, 2, 'q'), (74, 99, 1, 'q'), (72, 100, 2, '1'), (75, 101, 1, '1')]
+LEAP5_HEM = [(28, 87, 'f'), (27, 87, 'k'), (28, 90, 'f'), (27, 90, 'k'), (28, 91, 'f'), (27, 91, 'k'), (29, 89, 'k')]                                                                  # the hem's tatters over the raised knee: single typed cells
 G = new(); leg(G, (63, 92), (80, 100), (94, 98), POINT, (92, 98), far=True)                                          # the far leg set back, its knee by the ground, toes dug in
 body(G, 10, 38, [(12, -5), (24, -4), (34, -3), (46, -2), (58, -1)], drop=3, tilt=2)
 arm(G, (73, 69), (88, 63), (97, 48)); stamp(G, 92, 40, FIST)                                                        # the other arm thrown back
 outline(G)
 leg(G, (49, 92), (31, 88), (32, 103), FOOT_L, (25, 102))                                                            # the near foot flat, the knee up
 outline(G)
+for x, y, m, c in LEAP5_CLOTH:
+    for i in range(m):
+        if G[y][x + i] in '1fq': G[y][x + i] = c
+for x, y, c in LEAP5_HEM: G[y][x] = c
 arm(G, (30, 69), (19, 81), (17, 99), over=True)                                                                    # the weight on the fist
 outline(G)
 F = set()                                                                                                           # the ring of flame: it bursts from the fist and runs out both ways along the ground
@@ -239,6 +249,6 @@ for x in range(0, 112):                                                         
     for y in range(107 if 4 <= x <= 44 else 108 if x <= 70 else 109, 111): F.add((x, y))
 fire(G, F, True, True)
 stamp(G, 12, 100, FIST_DOWN); outline(G)
-dots(G, [(8, 78), (30, 70), (44, 82), (2, 84), (60, 92), (96, 94)], '6'); dots(G, [(16, 72), (36, 78), (50, 90), (108, 98)], '4')
+dots(G, [(8, 78), (30, 70), (44, 82), (2, 84), (96, 94)], '6'); dots(G, [(16, 72), (36, 78), (108, 98)], '4')      # no sparks on the cloth
 write(G, 5, 'Ifrit blazing leap 5 of 5: the landing, the weight on the fist and the ring of flame')
 print('thigh, shin and upper arm, forearm:', LENGTHS)
