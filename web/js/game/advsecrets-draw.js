@@ -62,6 +62,20 @@ const glint = {
   },
 };
 
+/** The searcher's cold camp (Cíbola's west cave): the old map lying there (old_map.png, two looks of 32 x 32: rolled,
+ * then read once the camp is searched) under a shaft of daylight from a crack in the roof (fx/roof_light.png, four
+ * looks of 32 x 48, its foot on the spot). The glint until both pictures are in. */
+const camp = {
+  layer: "things",
+  draw(g, t, now, want) {
+    const map = want("adventure/things/old_map.png"), light = want("adventure/fx/roof_light.png");
+    if (!map) { glint.draw(g, t, now); return; }
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.drawImage(map, t.open ? 32 : 0, 0, 32, 32, x - 16, y - 22, 32, 32);
+    if (light) g.drawImage(light, (Math.floor(now / 220) % 4) * 32, 0, 32, 48, x - 16, y - 44, 32, 48);
+    if (!t.open) glint.draw(g, t, now);
+  },
+};
 /** A picture from adventure/things/ in square cells side by side, its feet at (x, y); or null if it hasn't loaded. */
 function cell(g, want, file, size, i, x, y) {
   const img = want(`adventure/things/${file}.png`);
@@ -396,5 +410,5 @@ export const DRAW = {
   lava_tube: lavaTube,
   wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
   cairn: glint, postern: glint, shaft: glint,
-  seals, camp: glint, feather_door: featherDoor,
+  seals, camp, feather_door: featherDoor,
 };

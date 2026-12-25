@@ -75,7 +75,8 @@ export const GROUND = {
   thin_stream: { name: "Thin stream", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
   red_sand: { name: "Red sand", drawn: true, like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
   court_flags: { name: "Court flagstones", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells" },
-  temple_floor: { name: "Temple floor", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells" },
+  // (`rareFill`: its fourth fill tile, the carved ring, lies on one tile in about fifty: a find, battlemap.js fillIndex)
+  temple_floor: { name: "Temple floor", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells", opts: { rareFill: [3, 12] } },
   red_cave_floor: { name: "Red cave floor", drawn: true, like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
   // (a pool where water seeps from the cave's wall: shallow, waded through like the stream)
   seep_pool: { name: "Seep pool", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
@@ -174,22 +175,29 @@ export const AREA_PROPS = {
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
   // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
-  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { breaks: "wood" }),
-  canyon_tree_small: P("Young canyon tree", 32, 64, 1, "tree_birch", { breaks: "wood" }),
-  twisted_tree: P("Twisted tree", 48, 64, 2, "tree_dead", { breaks: "wood" }), // (bare and dry until drawn: green stays by the water)
-  sage_brush: P("Sage brush", 16, 16, 1, "bush", { story: "thornhog", breaks: "plant" }),
-  dry_brush: P("Dry brush", 16, 16, 1, "bush_dry", { breaks: "plant" }),
-  spike_plant: P("Spike plant", 16, 16, 1, "cactus_round", { breaks: "plant" }),
-  reeds_dry: P("Dry reeds", 16, 32, 1, "reeds", { breaks: "plant" }),
-  hoodoo: P("Rock spire", 16, 32, 1, "stalagmite"),
-  red_boulder: P("Red boulder", 16, 16, 1, "boulder", { breaks: "stone" }),
-  red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone"),
-  red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat"),
-  pit_stake: P("Warning stake", 16, 32, 1, "banner"), // (a red flag on a pole until drawn: a warning one can read)
-  old_bones: P("Old bones", 32, 16, 2, "rock_big_cluster"),
-  wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { breaks: "wood" }),
-  wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { breaks: "wood" }),
-  trail_cairn: P("Trail cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { variants: 2, breaks: "wood", drawn: true }),
+  canyon_tree_small: P("Young canyon tree", 32, 48, 1, "tree_birch", { breaks: "wood", drawn: true }),
+  twisted_tree: P("Twisted tree", 32, 48, 2, "tree_dead", { variants: 2, breaks: "wood", drawn: true }),
+  sage_brush: P("Sage brush", 16, 16, 1, "bush", { variants: 3, story: "thornhog", breaks: "plant", drawn: true }),
+  dry_brush: P("Dry brush", 16, 16, 1, "bush_dry", { variants: 2, breaks: "plant", drawn: true }),
+  spike_plant: P("Spike plant", 16, 32, 1, "cactus_round", { variants: 2, breaks: "plant", drawn: true }),
+  reeds_dry: P("Dry reeds", 16, 16, 1, "reeds", { variants: 2, breaks: "plant", drawn: true }),
+  hoodoo: P("Rock spire", 16, 48, 1, "stalagmite", { variants: 3, drawn: true }),
+  hoodoo_big: P("Rock spires", 32, 64, 2, "rock_big_sandstone", { variants: 2, drawn: true }),
+  balanced_rock: P("Balanced rock", 32, 48, 2, "rock_big_sandstone", { drawn: true }),
+  rock_arch: P("Rock arch", 64, 64, 4, "rock_big_sandstone", { drawn: true }), // (seen, not walked through: the arch over the neck is advcanyon-draw.js's)
+  red_boulder: P("Red boulder", 16, 16, 1, "boulder", { variants: 3, breaks: "stone", drawn: true }),
+  red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone", { variants: 2, drawn: true }),
+  red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat", { variants: 2, drawn: true }),
+  pit_stake: P("Warning stake", 16, 32, 1, "banner", { variants: 2, drawn: true }),
+  old_bones: P("Old bones", 32, 16, 2, "rock_big_cluster", { variants: 2, drawn: true }),
+  wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { variants: 2, breaks: "wood", drawn: true }),
+  wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { variants: 2, breaks: "wood", drawn: true }),
+  trail_cairn: P("Trail cairn", 16, 16, 1, "boulder", { variants: 2, breaks: "stone", drawn: true }),
+  // (in the caves)
+  red_stalagmite: P("Red stalagmite", 16, 32, 1, "stalagmite", { variants: 3, drawn: true }),
+  cave_rubble: P("Fallen roof slabs", 32, 16, 2, "rock_big_flat", { variants: 2, breaks: "stone", drawn: true }),
+  cave_roots: P("Dry roots", 16, 32, 1, "stalagmite", { variants: 2, drawn: true }),
   carved_post: P("Carved post", 16, 32, 1, "pillar", { variants: 3, drawn: true }),
   lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4, drawn: true }),
   fallen_block: P("Fallen block", 16, 16, 1, "boulder", { variants: 2, drawn: true }),
@@ -248,6 +256,24 @@ export const AREA_DECALS = {
   half_label: { on: ["ink_boards", "parchment_floor"], stand: "straw", story: "index_mites" },
   footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", story: "empty_helm" },
   rug: { on: ["packed_earth"], stand: "rug" },
+  // Cíbola (advcanyon.js lays them where its layout says; each stands in for the built-in decal named)
+  pebbles_red: { on: ["red_earth", "red_earth_pale", "river_bed"], stand: "pebbles", drawn: true },
+  earth_cracks: { on: ["red_earth", "red_earth_pale"], stand: "crack", drawn: true },
+  scree: { on: ["red_earth", "red_earth_pale", "slickrock"], stand: "rubble", drawn: true }, // (directly below a wall)
+  sand_drift: { on: ["red_earth", "red_earth_pale", "court_flags"], stand: "pebbles", drawn: true },
+  dry_tuft: { on: ["red_earth", "red_earth_pale"], stand: "tuft", drawn: true },
+  canyon_grass: { on: ["red_earth", "red_earth_pale"], stand: "tuft", drawn: true },
+  stream_pebbles: { on: ["river_bed"], stand: "pebbles", drawn: true },
+  old_tracks: { on: ["red_earth", "red_earth_pale"], stand: "twigs", drawn: true },
+  small_bones: { on: ["red_earth", "red_earth_pale", "red_cave_floor"], stand: "bones", drawn: true },
+  court_weeds: { on: ["court_flags"], stand: "tuft", drawn: true },
+  court_broken_flag: { on: ["court_flags"], stand: "crack", drawn: true },
+  court_carving: { on: ["court_flags"], stand: "crack", drawn: true },
+  temple_dust: { on: ["temple_floor"], stand: "rubble", drawn: true }, // (directly below a wall)
+  floor_dust: { on: ["temple_floor"], stand: "crack", drawn: true },
+  cave_stones: { on: ["red_cave_floor"], stand: "pebbles", drawn: true },
+  cracked_pan: { on: ["red_earth", "red_earth_pale"], stand: "crack", size: [32, 32], drawn: true }, // (two tiles each way)
+  sand_ripples: { on: ["red_sand", "red_earth"], stand: "pebbles", size: [32, 32], drawn: true },
 };
 for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.drawn; }
 
@@ -643,7 +669,7 @@ export function registerDecals(ground) {
   if (!ground || typeof ground.addDecal !== "function" || !ground.DECALS) return added;
   for (const d of Object.values(AREA_DECALS)) {
     if (!d.drawn || ground.DECALS[d.id]) continue;
-    ground.addDecal(d.id, d.on.slice(), { water: !!d.water });
+    ground.addDecal(d.id, d.on.slice(), { water: !!d.water, ...(d.size ? { size: d.size.slice() } : {}) });
     added.push(d.id);
   }
   return added;

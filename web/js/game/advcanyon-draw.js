@@ -12,11 +12,17 @@
 //   const cn = canyonDrawer({ ctx, want });   cn.ground(adv, now, calm)   cn.things(adv, put, seen)   cn.thing(t, now, calm)
 //   (`want(file)`: the battle screen's picture loader, null until the picture is in; without it, the stand-in stays)
 import { KIND, T } from "./advcanyon.js";
+import { pulledBy } from "./advpits.js";
 
 const CHUNK = 256, KEEP = 12;
 /** The temple's own pictures, under game-art/. */
 const ART = { shrine: "battle/terrain/prop_temple_shrine.png", fog: "adventure/things/temple_door_fog.png", glint: "adventure/fx/temple_glint.png", door: "adventure/things/sealed_door.png",
-  templeExit: "adventure/things/temple_exit.png", caveExit: "adventure/things/cave_exit.png" };
+  templeExit: "adventure/things/temple_exit.png", caveExit: "adventure/things/cave_exit.png",
+  pit: "adventure/things/sand_pit.png", pitSmall: "adventure/things/sand_pit_small.png", pull: "adventure/things/sand_pit_pull.png",
+  span: "adventure/things/arch_span.png", leg: "battle/terrain/prop_arch_leg.png", marks: "adventure/things/wall_marks.png",
+  plinth: "adventure/things/monument_plinth.png", vaultPlinth: "adventure/things/temple_plinth.png" };
+/** How see-through the arch's span goes while someone stands behind it (as a big tree's crown does, livebattle-ui.js). */
+const SPAN_THIN = 0.36;
 /** The look of things/sealed_door.png that shows the door open (0 to 4: that many sockets lit). */
 export const DOOR_OPEN = 5;
 // Resurrect 64, as the art brief lists them: red rock dark to light, the temple's sandstone, the insides' dark
@@ -238,6 +244,13 @@ export function canyonDrawer({ ctx, want = null }) {
   /** A sand pit: a funnel of rings turning toward its middle; the nearer someone is to being swallowed, the darker. */
   function pit(p, now, calm) {
     const x = Math.round(p.x), y = Math.round(p.y), turn = calm ? 0 : now / 2600;
+    const img = want && want(p.big ? ART.pit : ART.pitSmall);
+    if (img) { // (things/sand_pit.png 64 x 64, sand_pit_small.png 48 x 48: six looks, the grooves turning one step each)
+      const size = p.big ? 64 : 48;
+      ctx.drawImage(img, (calm ? 0 : Math.floor(now / 170) % 6) * size, 0, size, size, x - size / 2, y - size / 2, size, size);
+      if (p.sink > 0) { ctx.fillStyle = `rgba(27, 20, 32, ${(0.55 * p.sink).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(x, y, 4 + p.sink * size * 0.16, 3 + p.sink * size * 0.13, 0, 0, Math.PI * 2); ctx.fill(); } // (someone is sinking: its eye widens)
+      return;
+    }
     ctx.fillStyle = "rgba(205, 104, 61, 0.28)"; ctx.beginPath(); ctx.ellipse(x, y, p.reach, p.reach * 0.86, 0, 0, Math.PI * 2); ctx.fill(); // (its reach: a faint stain on the sand)
     const rings = [[1, RED.sand], [0.78, "#e6904e"], [0.55, RED.rim], [0.34, RED.mid], [0.16, RED.d2]];
     for (const [k, col] of rings) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + (1 - k) * 2, p.r * k, p.r * k * 0.86, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -275,7 +288,7 @@ export function canyonDrawer({ ctx, want = null }) {
   }
 
   /** Under everything that stands: the rock, the court's ring, the pits, the caves' mouths and the ways out. */
-  function ground(adv, now, calm = false) {
+  function ground(adv, now, calm = false, v = null) {
     const cv = adv.canyon;
     if (!cv || typeof document === "undefined") return;
     const plan = cv.plan;
@@ -285,7 +298,7 @@ export function canyonDrawer({ ctx, want = null }) {
     for (let cy = Math.max(0, Math.floor(s.y / CHUNK)); cy * CHUNK < s.y + s.h && cy * CHUNK < cv.rows * T; cy++)
       for (let cx = Math.max(0, Math.floor(s.x / CHUNK)); cx * CHUNK < s.x + s.w && cx * CHUNK < cv.cols * T; cx++) ctx.drawImage(chunk(adv, cx, cy), cx * CHUNK, cy * CHUNK);
     const near = (p, r) => p.x > s.x - r && p.x < s.x + s.w + r && p.y > s.y - r && p.y < s.y + s.h + r;
-    if (near(plan.boss, 60)) { // where the guardian stands: a ring set in the court's paving
+    if (near(plan.boss, 60) && !(want && want(ART.plinth) && !(adv.things || []).some((o) => o.kind === "sleeping_boss" || o.kind === "boss_plinth"))) { // where the guardian stands: a ring set in the court's paving (not round the plinth's own picture)
       const x = Math.round(plan.boss.x), y = Math.round(plan.boss.y);
       ctx.strokeStyle = "rgba(62, 53, 70, 0.55)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(x, y, 46, 30, 0, 0, Math.PI * 2); ctx.stroke();
@@ -294,6 +307,25 @@ export function canyonDrawer({ ctx, want = null }) {
       for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; ctx.fillStyle = "rgba(62, 53, 70, 0.55)"; ctx.fillRect(Math.round(x + Math.cos(a) * 44) - 1, Math.round(y + Math.sin(a) * 28.5) - 1, 3, 3); }
     }
     for (const p of cv.pits) if (near(p, p.reach + 4)) pit(p, now, calm);
+    { // under whoever a pit is drawing in: a streak of sand sliding toward its eye (things/sand_pit_pull.png, 16 x 16, four looks), turned that way
+      const pull = want && want(ART.pull);
+      if (pull) for (const q of [v && v.me, ...((adv.foes || []).filter((f) => !f.fly && !f.guardian && !f.leaving))]) {
+        const p = q && near(q, 20) ? pulledBy(cv.pits, q.x, q.y) : null;
+        if (!p) continue;
+        ctx.save(); ctx.translate(Math.round(q.x), Math.round(q.y)); ctx.rotate(Math.round(Math.atan2(p.y - q.y, p.x - q.x) / (Math.PI / 4)) * (Math.PI / 4));
+        ctx.drawImage(pull, (calm ? 0 : Math.floor(now / 110) % 4) * 16, 0, 16, 16, -8, -8, 16, 16); ctx.restore();
+      }
+    }
+    // the plinths: the monument's in the court while no boss of its own stands there (whole, then cracked and empty
+    // once it has stepped off: things/monument_plinth.png, two looks of 64 x 32), the vault's where its find lies
+    // (things/temple_plinth.png, two looks of 32 x 32: plain, and lit once the door is open)
+    const own = (adv.things || []).some((o) => o.kind === "sleeping_boss" || o.kind === "boss_plinth"), mp = !own && want && want(ART.plinth);
+    if (mp && near(plan.boss, 60)) ctx.drawImage(mp, adv.phase === "explore" ? 0 : 64, 0, 64, 32, Math.round(plan.boss.x) - 32, Math.round(plan.boss.y) - 20, 64, 32);
+    const vp = plan.rooms && plan.rooms.plinth, vimg = vp && near(vp, 40) && want && want(ART.vaultPlinth);
+    if (vimg) ctx.drawImage(vimg, plan.doors && plan.doors.vault && plan.doors.vault.open ? 32 : 0, 0, 32, 32, Math.round(vp.x) - 16, Math.round(vp.y) - 20, 32, 32);
+    // old marks on the caves' walls (things/wall_marks.png, three looks of 32 x 16): across the foot of a north wall
+    const wm = (plan.wallMarks || []).length && want && want(ART.marks);
+    if (wm) for (const k of plan.wallMarks) if (near(k, 40)) ctx.drawImage(wm, k.v * 32, 0, 32, 16, k.x - 16, k.y - 8, 32, 16);
     const fl = adv.floors;
     if (fl) for (const l of fl.links) {
       if (fl.at === 0 && l.look === "cave" && near(l.up, 40)) mouth(l, fl.shut, now);
@@ -304,6 +336,8 @@ export function canyonDrawer({ ctx, want = null }) {
   /** What stands and is sorted among the creatures: the shrine house, the rock arch over the neck, the temple's doors. */
   const shrine = { kind: "canyon_shrine" }, arch = { kind: "canyon_arch" }, monument = { kind: "canyon_monument" };
   const doors = { vault: { kind: "canyon_door" }, key: { kind: "canyon_door" } };
+  const legs = [{ kind: "canyon_leg" }, { kind: "canyon_leg" }];
+  let spanA = 1; // (the span's see-through, eased)
   function things(adv, put, seen) {
     const plan = adv.canyon && adv.canyon.plan;
     if (!plan) return;
@@ -320,15 +354,40 @@ export function canyonDrawer({ ctx, want = null }) {
       put(d.at.y - 1, 11, doors[id]);
     }
     const a = plan.arch;
-    if (seen(a.x - 70, a.y - 60, a.x + 70, a.y + 8)) { Object.assign(arch, { x: a.x, y: a.y }); put(a.y + 6, 11, arch); }
+    // the arch over the neck: two feet (prop_arch_leg.png, 16 x 48: the west one, the east one) and the span across
+    // them (things/arch_span.png, 80 x 32, its top 16 px above the feet's tops). Each foot is sorted by its own
+    // bottom; the span with them, so whoever walks under it is drawn first and shows in the gap beneath.
+    const feet = plan.archLegs || [];
+    if (feet.length === 2 && seen(a.x - 50, a.y - 70, a.x + 50, a.y + 12)) {
+      const foot = feet[0].y, mid = (feet[0].x + feet[1].x) / 2;
+      feet.forEach((f, k) => { Object.assign(legs[k], { x: f.x, y: f.y, east: f.east }); put(f.y - 1, 11, legs[k]); });
+      Object.assign(arch, { x: mid, y: foot, built: true }); put(foot, 11, arch);
+    } else if (seen(a.x - 70, a.y - 60, a.x + 70, a.y + 8)) { Object.assign(arch, { x: a.x, y: a.y, built: false }); put(a.y + 6, 11, arch); }
     // the carved monument in the court. It stands only until the guardian wakes: the guardian is the monument come
     // alive (the foes session's), so once woken, or beaten, the court's middle is bare. Only a picture: the boss's
     // spot stays open ground, as that session asked. With El Testigo in the game (adv_bosses_new) he is the monument.
     const b = plan.boss;
     if (adv.phase === "explore" && seen(b.x - 32, b.y - 76, b.x + 32, b.y + 10) && !adv.things.some((o) => o.kind === "sleeping_boss")) { Object.assign(monument, { x: b.x, y: b.y }); put(b.y, 11, monument); }
   }
-  function thing(t, now, calm = false) {
+  function thing(t, now, calm = false, v = null) {
     const x = Math.round(t.x), y = Math.round(t.y);
+    if (t.kind === "canyon_leg") {
+      const img = want && want(ART.leg);
+      if (img) ctx.drawImage(img, t.east ? 16 : 0, 0, 16, 48, x - 8, y - 48, 16, 48);
+      else { ctx.fillStyle = RED.deep; ctx.fillRect(x - 7, y - 46, 14, 46); ctx.fillStyle = RED.hi; ctx.fillRect(x - 6, y - 45, 10, 44); } // (the stand-in: a plain pillar of rock)
+      return;
+    }
+    if (t.kind === "canyon_arch" && t.built) {
+      const img = want && want(ART.span);
+      if (img) {
+        // (someone behind the span, north of the feet's line: it thins, as a big tree's crown does, so they stay in sight)
+        const behind = (q) => !!q && q.x > x - 44 && q.x < x + 44 && q.y < y - 14 && q.y > y - 74;
+        const thin = !!v && (behind(v.me) || ((v.adv && v.adv.foes) || []).some((f) => !f.leaving && behind(f)) || (v.zones || []).some(behind));
+        const to = thin ? SPAN_THIN : 1; spanA = calm || Math.abs(to - spanA) < 0.02 ? to : spanA + (to - spanA) * 0.18;
+        ctx.save(); ctx.globalAlpha *= spanA; ctx.drawImage(img, x - 40, y - 64); ctx.restore();
+        return;
+      }
+    }
     if (t.kind === "canyon_monument") { // a stand-in: a tall carved pillar on a stepped foot, its own world's marks cut in it
       // (broad and squat, a watcher's shape: a stepped foot, a wide body with shoulders, a head block with two hollows)
       ctx.fillStyle = "rgba(46, 34, 47, 0.28)"; ctx.beginPath(); ctx.ellipse(x, y + 1, 30, 8, 0, 0, Math.PI * 2); ctx.fill();

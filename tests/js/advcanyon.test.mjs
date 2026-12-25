@@ -301,7 +301,10 @@ test("the floor is broken up: scenery along the walls and the stream, and a few 
       assert.ok(battlemap.DECALS[d.id], `seed ${seed}: ${d.id} is a picture the game has`);
       const i = (d.y / T) * cols + d.x / T;
       assert.ok(!m.propTiles[i], `seed ${seed}: nothing flat under a prop`);
-      assert.ok(!["thin_stream", "red_sand"].includes(m.advTiles[i]), `seed ${seed}: none in the stream or on a pit's sand`);
+      // (none in the stream; on a pit's sand only the wind's ripples, two tiles each way and clear of the funnel)
+      if (d.id === "sand_ripples") { assert.deepEqual(battlemap.DECALS[d.id].size, [32, 32]); assert.ok(C.pits.every((p) => Math.hypot(p.x - d.x - 16, p.y - d.y - 16) > p.r + 16), `seed ${seed}: ripples in a funnel`); }
+      else assert.ok(!["thin_stream", "red_sand"].includes(m.advTiles[i]), `seed ${seed}: ${d.id} in the stream or on a pit's sand`);
+      if (d.id === "scree") assert.equal(m.advTiles[i - cols], CN.WALL, `seed ${seed}: scree lies directly below a wall`);
       assert.ok(battlemap.canStand(m, d.x + 8, d.y + 8, W), `seed ${seed}: on ground one can walk`);
     }
     // the court: not an empty yard (its paving is cracked and littered, its sides lined), its middle still clear
@@ -592,16 +595,18 @@ test("the court keeps its rock: 17 rows with the boss's 13 x 13 open, a worn rim
     for (let x = c.x0; x < c.x0 + c.w; x++) assert.ok(!shut[(c.y0 + 5) * m.cols + x] && !shut[bottom * m.cols + x], `${tag}: into the court past the neck at column ${x}`);
     // and rock stands under its bottom row everywhere else: at least three rows of it
     for (let x = c.x0; x < c.x0 + c.w; x++) { if (Math.abs(x - bx) <= 5) continue; for (let k = 1; k <= 3; k++) assert.ok(!open(x, bottom + k), `${tag}: no rock ${k} under the court at column ${x}`); }
-    // its rim is worn: the listed flags are red earth (open ground still), the rest of it paving or the pits' sand
+    // its rim is worn: the listed flags carry a broken flag or weeds, flat on whole paving (nothing is cut out of the
+    // court, so its edge is a clean line); the rest of it paving or the pits' sand
     let gone = 0;
+    const flat = new Map(m.decals.map((d) => [(d.y / T) * m.cols + d.x / T, d.id]));
     for (let y = c.y0; y <= bottom; y++) for (let x = c.x0; x < c.x0 + c.w; x++) {
       const g = m.advTiles[y * m.cols + x], dx = C.flip ? c.x0 + c.w - 1 - x : x - c.x0, lost = CN.COURT_LOST.has(dx + "," + (y - c.y0));
       assert.ok(battlemap.TERRAIN[m.tiles[y * m.cols + x]].walk, `${tag}: the court is open ground at ${x},${y}`);
       if (g === "red_sand") continue;
-      assert.equal(g, lost ? "red_earth" : "court_flags", `${tag}: ${x},${y}`);
-      if (lost) gone++;
+      assert.equal(g, "court_flags", `${tag}: ${x},${y}`);
+      if (lost && !m.propTiles[y * m.cols + x]) { assert.ok(["court_broken_flag", "court_weeds"].includes(flat.get(y * m.cols + x)), `${tag}: a worn flag at ${x},${y}`); gone++; }
     }
-    assert.ok(gone >= 12, `${tag}: ${gone} flags lost from the rim`);
+    assert.ok(gone >= 12, `${tag}: ${gone} worn flags on the rim`);
   }
 });
 
@@ -696,4 +701,53 @@ test("the temple's pictures are drawn where they were made to stand: the slab's 
   assert.deepEqual([AR.AREA_PROPS.carved_post.size, AR.AREA_PROPS.carved_post.variants, size("battle/terrain/prop_carved_post.png")], [[16, 32], 3, [48, 32]]);
   // every piece of the temple's cliff set that the game asks for is in the folder
   for (const n of HG.CLIFF_READY.temple) assert.ok(readFileSync(new URL(`../../web/game-art/${HG.cliffFile("temple", n)}`, import.meta.url)).length > 0, n);
+});
+
+// ---------- 2026-12-24: the canyon's own scenery (art-canyon-nature) ----------
+test("the arch over the neck: two feet in the first and last of five tiles, three to walk between, the wall at each foot's back", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, tag = `seed ${seed}`;
+    assert.equal(C.archLegs.length, 2, `${tag}: two feet`);
+    const [w, e] = [...C.archLegs].sort((p, q) => p.x - q.x), ty = Math.floor(C.arch.y / T), tx = Math.floor(C.arch.x / T);
+    assert.deepEqual([w.east, e.east, e.x - w.x, w.y, Math.floor(w.x / T), Math.floor(e.x / T)], [false, true, 4 * T, (ty + 1) * T, tx - 2, tx + 2]);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) assert.ok(battlemap.canStand(m, (tx + dx + 0.5) * T, (ty + dy + 0.5) * T, W), `${tag}: the way under the arch at ${dx},${dy}`);
+      for (const dx of [-3, 3]) assert.equal(m.advTiles[(ty + dy) * m.cols + tx + dx], CN.WALL, `${tag}: the canyon's wall beside the arch`);
+    }
+    for (const leg of C.archLegs) assert.ok(!battlemap.canStand(m, leg.x, leg.y - 8, W), `${tag}: a foot is rock to walk round`);
+    assert.ok(got(m, reach(m, m.starts.me), m.bossSpot), `${tag}: the court is still reached, under the arch`);
+  }
+});
+
+test("the canyon wears its own pictures: props at their art's size, its own flat details, pits the size of theirs, nothing left unnamed", () => {
+  const size = (f) => { const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
+  for (const id of ["canyon_tree", "canyon_tree_small", "twisted_tree", "sage_brush", "dry_brush", "spike_plant", "reeds_dry", "hoodoo", "hoodoo_big", "balanced_rock", "rock_arch", "red_boulder", "red_rock_big",
+    "red_rock_low", "pit_stake", "old_bones", "wagon_wreck", "wagon_wheel", "trail_cairn", "red_stalagmite", "cave_rubble", "cave_roots"]) {
+    const p = AR.AREA_PROPS[id];
+    assert.ok(p.drawn, id);
+    assert.deepEqual(size(`battle/terrain/prop_${id}.png`), [p.size[0] * p.variants * p.frames, p.size[1]], `${id}: ${p.variants} looks of ${p.size}`);
+  }
+  assert.deepEqual([AR.AREA_PROPS.trail_cairn.size, AR.AREA_PROPS.hoodoo.size, AR.AREA_PROPS.canyon_tree_small.size], [[16, 16], [16, 48], [32, 48]]);
+  for (const [id, d] of Object.entries(AR.AREA_DECALS)) { if (!d.drawn || !d.on.some((g) => AR.GROUND[g] && AR.GROUND[g].area === "wells")) continue; const [w, h] = d.size || [16, 16]; assert.deepEqual(size(`battle/terrain/decal_${id}.png`), [w * 4, h], `decal ${id}`); }
+  assert.deepEqual([size("adventure/things/sand_pit.png"), size("adventure/things/sand_pit_small.png"), size("adventure/things/sand_pit_pull.png"), size("adventure/things/arch_span.png"), size("battle/terrain/prop_arch_leg.png")],
+    [[384, 64], [288, 48], [64, 16], [80, 32], [32, 48]]);
+  let seen = new Set();
+  for (const seed of SEEDS.slice(0, 10)) {
+    const m = canyon(seed, true), C = m.canyon;
+    assert.deepEqual(C.pits.map((p) => p.r), [32, 24, 24, 24], "a pit's funnel is its picture's");
+    for (const p of m.props) seen.add(p.adv || p.id);
+    for (const d of m.decals) seen.add("decal:" + d.id);
+    assert.ok(C.wallMarks.length >= 1 && C.wallMarks.every((k) => k.y > C.inside * T), `seed ${seed}: old marks on a cave's wall`);
+    assert.ok(m.ornaments.filter((o) => o.id === "temple_torch").length >= 6, `seed ${seed}: torches on the temple's walls`);
+    for (const o of m.ornaments) { const tx = o.x / T, ty = o.y / T; assert.equal(m.advTiles[ty * m.cols + tx], CN.WALL); assert.equal(m.advTiles[(ty + 1) * m.cols + tx], "temple_floor", "a torch hangs on a wall over floor"); }
+    for (const d of m.decals) if (d.id === "temple_dust") assert.equal(m.advTiles[(d.y / T - 1) * m.cols + d.x / T], CN.WALL, "dust lies directly below a wall");
+  }
+  for (const id of ["canyon_tree", "twisted_tree", "hoodoo", "hoodoo_big", "balanced_rock", "rock_arch", "old_bones", "wagon_wreck", "trail_cairn", "pit_stake", "red_stalagmite",
+    "decal:pebbles_red", "decal:earth_cracks", "decal:scree", "decal:dry_tuft", "decal:canyon_grass", "decal:stream_pebbles", "decal:old_tracks", "decal:small_bones", "decal:court_weeds", "decal:court_broken_flag",
+    "decal:court_carving", "decal:temple_dust", "decal:floor_dust", "decal:cave_stones", "decal:cracked_pan", "decal:sand_ripples", "decal:sand_drift"]) assert.ok(seen.has(id), `${id} is laid somewhere in ten canyons`);
+  // the carved ring in the temple's floor is a find: its fill tile lies on about one tile in fifty
+  const m = canyon(3, true); let ring = 0, all = 0;
+  for (let y = m.canyon.inside; y < m.rows; y++) for (let x = 0; x < m.cols; x++) if (m.tiles[y * m.cols + x] === "temple_floor") { all++; if (battlemap.fillIndex(m, x, y, "temple_floor") % 4 === 3) ring++; }
+  assert.ok(all > 300 && ring >= 1 && ring / all < 0.04, `${ring} of ${all} floor tiles carry the ring`);
+  assert.equal(battlemap.TERRAIN.stone_floor.rareFill, undefined, "no other floor is touched");
 });
