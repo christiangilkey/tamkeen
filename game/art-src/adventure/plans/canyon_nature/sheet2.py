@@ -1,5 +1,5 @@
 # Preview only: contact sheet 2 (spires and their black shapes, sand pits, travellers' things, floor pieces). Run from podcast-studio's folder:
-#   python game/art-src/adventure/plans/canyon_nature/sheet2.py COURT_FLAGS_FILL.png OUT.png
+#   python game/art-src/adventure/plans/canyon_nature/sheet2.py COURT_FLAGS_FILL.png OUT.png RED_SAND_FILL.png
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
@@ -33,12 +33,13 @@ def strip(names, h, bg=None, sil=False, s=S, label=True):
 head('Canyon sheet 2: spires, sand pits, what travellers left, floor marks', 40)
 SP = ['hoodoo', 'hoodoo_big', 'balanced_rock']
 head('Spires, now broken layers of rock'); strip(SP, 80); strip(SP, 72, sil=True)
-head('Sand pit, six frames of the turn'); strip(['sand_pit'], 78); strip(['sand_pit_small', 'sand_pit_pull', 'pit_stake'], 62)
+head('Sand pit, six frames of the turn'); strip(['sand_pit'], 78, sys.argv[3]); strip(['sand_pit_small', 'sand_pit_pull', 'pit_stake'], 62, sys.argv[3])
 head('What travellers left'); strip(['old_bones', 'wagon_wreck', 'wagon_wheel', 'trail_cairn', 'decal_small_bones'], 48)
 head('Floor marks'); strip(['decal_earth_cracks', 'decal_scree', 'decal_sand_drift', 'decal_dry_tuft', 'decal_old_tracks'], 32)
 strip(['decal_court_weeds', 'decal_court_broken_flag', 'decal_temple_dust'], 32, sys.argv[1]); strip(['decal_stream_pebbles'], 32, T + 'river_bed_fill.png')
 strip(['decal_cracked_pan', 'decal_sand_ripples'], 48)
 head('The same at 1x, about as small as on a phone', 28)
-strip(SP + ['sand_pit', 'sand_pit_small', 'pit_stake', 'old_bones', 'wagon_wreck'], 72, s=1, label=False)
+strip(['sand_pit', 'sand_pit_small', 'sand_pit_pull', 'pit_stake'], 72, sys.argv[3], s=1, label=False)
+strip(SP + ['old_bones', 'wagon_wreck'], 72, s=1, label=False)
 strip(['wagon_wheel', 'trail_cairn', 'decal_small_bones', 'decal_earth_cracks', 'decal_scree', 'decal_sand_drift', 'decal_dry_tuft', 'decal_old_tracks', 'decal_cracked_pan', 'decal_sand_ripples'], 40, s=1, label=False)
 c = c.crop((0, 0, c.width, Y + 20)); c.save(sys.argv[2]); print(c.size)
