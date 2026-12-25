@@ -10,13 +10,14 @@ hand that carries the spark, the hand that shelters it, the spark and its light,
   change 1  the fall's picture 3: the far knee gives way, the fire a step cooler, the first smoke
   change 2  the fall's picture 4: the knee on the ground, the far hand catches him, dark red fire, more smoke
   change 3  kneeling: the palm already out with a spark of 3 px, the far hand still low
-  put out   kneeling over the spark, charred and dark: the near forearm lies on the raised knee and carries the spark
-            on the open palm, the far hand stands beside it, four fingers leaning over it, 3 px of dark between that
-            hand and his body. The spark (5 x 9 or more, one fbff86 pixel at its heart) lights the palm's edge, the
-            inside of the sheltering hand, the chin and the belly. Four pictures: the spark breathes, one thread of
-            smoke rises from each shoulder (its wave climbs 3 px a picture, so the loop closes), two or three embers.
-  flare 1   the same, and the spark stands up into a tall flame that lights him
-  flare 2   the sheltering hand closes under the flame and takes it; the near hand goes back to the knee; the head
+  put out   kneeling over the spark, charred and dark: the near forearm lies on the raised knee, the far hand comes
+            under the near one, and the two palms together make a bowl that carries the spark (the hub, 2026-12-25:
+            no hand standing beside the flame, nothing on his chest). The spark (5 x 9 or more, one fbff86 pixel at
+            its heart) lights the bowl's edge under it, one soft patch on the belly and the snout's underside.
+            Four pictures: the spark breathes, one thread of smoke rises from each shoulder (its wave climbs 3 px a
+            picture, so the loop closes), two or three embers.
+  flare 1   the same, and the spark stands up into a tall flame; its light reaches about 10 px, the rest stays dark
+  flare 2   the far hand closes under the flame and takes it; the near hand goes back to the knee; the head
             comes up; flames catch on the shoulders
   flare 3   he pushes up with the near hand on the raised knee, the hips 3 px higher; the far fist holds the flame
   flare 4   knees bent, the body 4 px lower than standing, a dark gap between the thighs, his feet where they stand
@@ -29,18 +30,31 @@ exec(src[src.index('import os, sys'):src.index('# ------------------------------
 OUT = sys.argv[1] if len(sys.argv) > 1 else HERE
 # ---- the hand that carries the spark: the palm up, the heel at the left, the fingertips curling up at the right with their claws ----
 CARRY = ['...........OO.', '..........OwvO', '.OOOOOOOOOGGO.', 'OGLLLGGGGGGgO.', 'OGGLGGggggkO..', '.OgggkkkkkO...', '..OOOOOOOO....']
-CARRY_LIT = CARRY[:3] + ['OGL4455544GgO.'] + CARRY[4:]                           # the spark's light: one orange edge along the palm under it
-# ---- the hand that shelters it: four fingers, two px each, leaning over toward the spark, their claws at the tips; the side toward the spark is lit ----
-SHELTER = ['.w..w..w..w...', '.4L.GG.GG.Gg..', '.4L.LG.GG.Gg..', '..4L.LG.GG.Gg.', '..4L.LG.GG.Gg.', '...4L.LG.GG.Gg', '...4LGLGGGGgGg', '....4LGGGGgggk', '....4LGGGgggkk', '.....4LGGggkk.', '.....4GGggkk..',
-           '......Gggkk...']
-assert all(len(r) == 14 for r in CARRY + SHELTER)
+# ---- put out: both hands together as a bowl. The near hand lies on top from the left, the far hand under it from the right (the seam between them is
+# ---- the slanted dark line); the fingertips curl up at both ends with their claws; the edge under the spark is lit orange. ----
+BOWL = ['.OO.............OO.', 'OwvO...........OvwO', '.OGGOOOOOOOOOOOGgO.', '.OGLL4455544LGGgkO.', '.OGGLGGGGkGggggkkO.', '..OggggkkkkkkkkkO..', '...OOOOOOOOOOOOO...']
+assert all(len(r) == 14 for r in CARRY) and all(len(r) == 19 for r in BOWL)
 SPARKS = {0: ['.4.', '464', '454'],                                               # change 3: three px
           1: ['..4..', '.454.', '.464.', '.464.', '45654', '46764', '46664', '45654', '.454.'],
           2: ['.4...', '.44..', '.454.', '.464.', '.464.', '45654', '46764', '46664', '45654', '.454.'],
           3: ['...4.', '..45.', '.464.', '.464.', '45654', '46764', '46664', '45654', '.454.'],
           4: ['..4..', '..4..', '.454.', '.464.', '.464.', '45654', '46764', '46664', '45654', '.454.']}
-HALO = ['....+++++....', '..+++++++++..', '.+++++++++++.', '.+++++++++++.', '+++++++++++++', '+++++++++++++', '+++++++++++++', '+++++++++++++', '.+++++++++++.', '.+++++++++++.']      # the belly behind the spark, lit
-HALO_BIG = ['.....+++++++.....', '...+++++++++++...', '..+++++++++++++..', '.+++++++++++++++.'] + ['+++++++++++++++++'] * 16 + ['.+++++++++++++++.', '..+++++++++++++..']               # behind the tall flame
+# ---- the spark's light on his body, soft: 2 = close to it (his mid tones go to the light one, his dark lines one tone up), 1 = the ring around that (one tone up) ----
+HALO = ['....11111....', '..111111111..', '.11122222111.', '.11222222211.', '1122222222211', '1122222222211', '1122222222211', '1122222222211', '.11222222211.', '.11122222111.', '..111111111..', '....11111....']
+# behind the tall flame of flare up 1: an oval, typed as two widths a row (the close light, then the ring around it), centred on the flame
+BIG_IN = [0, 0, 0, 3, 7, 9, 11, 11, 13, 13, 15, 15, 15, 15, 15, 15, 15, 15, 15, 13, 13, 11, 11, 9, 7, 3, 0, 0, 0]
+BIG_OUT = [7, 13, 17, 19, 21, 23, 23] + [25] * 15 + [23, 23, 21, 19, 17, 13, 7]
+HALO_BIG = [('1' * o if not n else '1' * ((o - n) // 2) + '2' * n + '1' * ((o - n) // 2)).center(25, '.') for n, o in zip(BIG_IN, BIG_OUT)]
+assert all(len(r) == 13 for r in HALO) and all(len(r) == 25 for r in HALO_BIG)
+def soft(G, x, y, rows):
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            t = G[y + j][x + i]
+            if c == '2' and t in 'GgL': G[y + j][x + i] = '+'                      # (+ is his light tone; it is written in after the charring)
+            elif c == '2' and t == 'k': G[y + j][x + i] = 'G'
+            elif c == '1' and t in 'gk': G[y + j][x + i] = 'G' if t == 'g' else 'g'
+def snout(G):                                                                    # the snout's underside, one tone lighter: lit from below
+    for x in range(54, 60): G[63][x] = {'k': 'g', 'g': 'G', 'G': 'L'}.get(G[63][x], G[63][x])
 WAVE = [0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0, 0]                                   # a thread of smoke: how far each row stands to the side; the wave climbs 3 rows a picture
 def thread(G, x, y, f, tall=16):
     for r in range(tall):
@@ -56,12 +70,6 @@ def charred(G):                                                                 
         for x in range(S):
             if G[y][x] == 'L': G[y][x] = 'G'
             elif G[y][x] in DIM[6]: G[y][x] = DIM[6][G[y][x]]                    # and the cracks in his arms go as dark as those in his chest
-def band(G, x, y, shape, px=3):                                                  # dark between the sheltering hand and his body: every lit body cell within 3 px of the hand goes to his darkest tone
-    cells = [(x + i, y + j) for j, r in enumerate(shape) for i, c in enumerate(r) if c != '.']
-    for cx, cy in cells:
-        for b in range(-px, px + 1):
-            for a in range(-px, px + 1):
-                if ok(cx + a, cy + b) and G[cy + b][cx + a] in 'GLg+': G[cy + b][cx + a] = 'k'
 def dashes(G, cells):                                                            # the cloth's typed dashes, in the grid; they only lie on cloth
     for x, y, m, c in cells:
         for i in range(m):
@@ -108,24 +116,21 @@ EMB = {1: [(42, 62), (72, 62)], 2: [(46, 61), (76, 63), (38, 63)], 3: [(42, 62),
 for n in (1, 2, 3, 4):
     EMBERS[6] = []
     G = new(); kneel(G, 6, BENT, 'q', 53, 'f')
-    put(G, 52, 73, HALO, 'Gg'); band(G, 61, 72, SHELTER)
-    arm(G, (77, 71), (87, 83), (71, 85), over=True); outline(G)
+    soft(G, 52, 75, HALO)
+    arm(G, (77, 71), (87, 83), (70, 88), over=True); outline(G)                  # the far hand comes under the near one
     arm(G, (34, 71), (36, 84), (54, 87), over=True); charred(G)
-    stamp(G, 52, 84, CARRY_LIT); stamp(G, 61, 72, SHELTER); sp = SPARKS[n]; put(G, 56, 87 - len(sp), sp)
-    for x in (55, 56, 57, 58, 59): G[66][x] = '4'                                 # an orange rim under the chin, and the snout's underside, lit from below
-    for x in (55, 56, 57, 58): G[63][x] = 'L'
+    stamp(G, 50, 84, BOWL); sp = SPARKS[n]; put(G, 56, 87 - len(sp), sp); snout(G)
     for x, y in EMB[n]:
         if G[y][x] not in '.O' and G[y][x + 1] not in '.O': G[y][x] = '5'; G[y][x + 1] = '3'
     keep(G, 'ifrit_out_%d' % n, 'put out %d of 4: kneeling over the spark, charred and dark' % n, smoke=[(31, 62, n, 16), (84, 61, n + 2, 16)])
 # ---------------------------------------------------------------- flare up 1: the spark stands up into a tall flame
 EMBERS[6] = [(24, 49), (30, 48), (36, 48), (63, 48), (70, 48), (77, 49)]
 G = new(); kneel(G, 6, BENT, '6', 53, '3')
-put(G, 50, 62, HALO_BIG, 'Gg'); band(G, 61, 72, SHELTER, 2)
-arm(G, (77, 71), (87, 83), (71, 85), over=True); outline(G)
-arm(G, (34, 71), (36, 84), (54, 87), over=True)
-stamp(G, 52, 84, CARRY_LIT); stamp(G, 61, 72, SHELTER); flame(G, (58, 86), (57, 70), 7)
-for x in (55, 56, 57, 58, 59): G[66][x] = '4'
-for x in (54, 55, 56, 57, 58, 59): G[63][x] = 'L'
+soft(G, 46, 64, HALO_BIG)
+arm(G, (77, 71), (87, 83), (70, 88), over=True); outline(G)
+arm(G, (34, 71), (36, 84), (54, 87), over=True); charred(G)
+stamp(G, 50, 84, BOWL); flame(G, (58, 86), (57, 70), 7); snout(G)
+for x in (53, 54, 61, 62): G[61][x] = '4'                                         # his eyes wake: dark orange again
 keep(G, 'ifrit_flare_up_1', 'flare up 1 of 6: the spark stands up into a tall flame', big=True, smoke=[(31, 62, 1, 10), (84, 61, 3, 10)])
 # ---------------------------------------------------------------- flare up 2: the sheltering hand takes the flame, the head comes up, flames catch
 G = new(); kneel(G, 4, [(12, -3), (30, -2), (46, -1)], '6', 49, '3')
