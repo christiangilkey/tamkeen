@@ -313,12 +313,15 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   // (the court's rim is worn: a few flags at its corners and edges are broken or have weeds coming through, laid as flat
   // pictures over whole paving; nothing is cut out of the court, so its edge stays a clean line)
   const lost = (x, y) => { const c = PLAN.court, dx = flip ? X0(c.x0, c.w) + c.w - 1 - x : x - c.x0; return COURT_LOST.has(dx + "," + (y - c.y0)); };
+  // (a ledge's top and the ground a tile round it are earth, never a slab of bare rock: a slab has a rim and a face
+  // of its own, and on a ledge it reads as more of the ledge's ring)
+  const pad1 = (r) => ({ x0: r.x0 - 1, y0: r.y0 - 1, w: r.w + 2, h: r.h + 2 }), onLedge = (x, y) => inRect(pad1(PLAN.rim), x, y) || inRect(pad1(PLAN.ledge), x, y);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const i = at(x, y);
     if (!open[i]) continue;
     adv[i] = sand[i] ? "red_sand" : inRect(PLAN.court, x, y) || inRect(PLAN.temple, x, y) ? "court_flags"
       : water[i] ? "thin_stream" : bed[i] ? "river_bed"
-      : soft(47, x, y, SLAB.size) * 0.75 + soft(49, x, y, SLAB.fray) * 0.25 > SLAB.over ? "slickrock" : "red_earth";
+      : !onLedge(x, y) && soft(47, x, y, SLAB.size) * 0.75 + soft(49, x, y, SLAB.fray) * 0.25 > SLAB.over ? "slickrock" : "red_earth";
   }
   // bare rock lies in whole slabs (its picture has a rim and a face: a lone tile of it reads as a stump): a tile of it
   // with rock on fewer than two sides goes back to earth, and earth shut in by rock on all four becomes rock
