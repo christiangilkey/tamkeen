@@ -10,7 +10,12 @@ pink, rose below, the deepest shade cool and violet), then the parts, then the d
 lavender light off the water under the belly, the jaw and up the chest. Salmon and red only in the gills.
 
 Typed by hand, part by part, far parts first. STRS places typed strings ('.' leaves what is there); COL a typed column.
-An outline pass then closes the outer edge. Writes axolotl_r64_1.txt."""
+An outline pass then closes the outer edge. Writes axolotl_r64_1.txt.
+
+Room on the canvas: she fills it from the tail's outline in column 0 to the snout's outline in column 62, exactly as
+today's does (0 to 62), so one free column stays at the right. The tail leaves no room to move her left. Frames that
+push the head forward (walk, attack) have that one column; anything more must come from the body leaning, not from
+the head sliding, or the frame needs a wider canvas."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 64, 64
@@ -27,19 +32,20 @@ def col(x, y, letters):
     for i, ch in enumerate(letters): L[y + i][x] = ch
 
 strs([# the tail: one long curve sweeping up behind, thin at the tip, thick at the root, lit on its outer side, a thin
-      # pale fin along the outer edge and under the root, a lavender stripe where fin meets skin
+      # pale fin along the outer edge and under the root, a lavender stripe where fin meets skin; the white edge is
+      # broken in places, mostly low down, so it is a wet glint and not a stripe
       (20, 5, 'cc'), (21, 4, 'chh'), (22, 4, 'ch1'), (23, 3, 'chh1'), (24, 3, 'chh12'), (25, 2, 'chh12'), (26, 2, 'chh112'),
-      (27, 2, 'chh112'), (28, 1, 'chhh12'), (29, 1, 'chh1123'), (30, 1, 'chh1123'), (31, 1, 'chh1123'), (32, 1, 'chhh123'),
-      (33, 1, 'chhh1123'), (34, 1, 'cyhh1123'), (35, 1, 'cyhh1123'), (36, 1, 'cyhhh1123'), (37, 1, 'cyhhh1123'),
-      (38, 2, 'cyhhh11223'), (39, 2, 'cyyhhh11223'), (40, 2, 'ccyhhhh111223'), (41, 3, 'cyyhhhhhh1111'), (42, 3, 'ccyyhhhhhhhhh'),
-      (43, 4, 'cyyyghhhhhhhh'), (44, 4, 'ccyyg11111111'), (45, 5, 'ccyyg1111111'), (46, 6, 'ccyyyg111111'), (47, 7, 'cccyyg2222222'),
+      (27, 2, 'chh112'), (28, 1, 'chhh12'), (29, 1, 'yhh1123'), (30, 1, 'yhh1123'), (31, 1, 'chh1123'), (32, 1, 'chhh123'),
+      (33, 1, 'chhh1123'), (34, 1, 'cyhh1123'), (35, 1, 'yyhh1123'), (36, 1, 'yyhhh1123'), (37, 1, 'cyhhh1123'),
+      (38, 2, 'cyhhh11223'), (39, 2, 'yyyhhh11223'), (40, 2, 'ccyhhhh111223'), (41, 3, 'cyyhhhhhh1111'), (42, 3, 'ccyyhhhhhhhhh'),
+      (43, 4, 'yyyyghhhhhhhh'), (44, 4, 'ccyyg11111111'), (45, 5, 'ccyyg1111111'), (46, 6, 'cyyyyg111111'), (47, 7, 'cccyyg2222222'),
       (48, 8, 'yccyyyg22222'), (49, 10, 'yyccyyg2222'), (50, 12, 'yyyccyy333'), (51, 14, 'yyyyy')])
 
-strs([# the two far gills, behind the head, in shade
-      (17, 46, 'r'), (18, 45, 'rk'), (19, 44, 'r.kk'), (20, 45, 'rkkk'), (21, 45, 'rkkq.k'), (22, 44, 'r.kkqq'), (23, 45, 'rkkqq'),
-      (24, 46, 'kkqq'), (25, 46, 'kqqq'),
-      (18, 56, 'rr'), (19, 55, 'rkk'), (20, 54, 'r.kk'), (21, 55, 'rkkq'), (22, 54, 'rkkqq'), (23, 55, 'kkqq'), (24, 55, 'kqq'), (25, 54, 'kqq'),
-      (26, 54, 'qqq')])
+strs([# the two far gills, behind the head, in shade: each a stalk with a few short filaments, in the dark tones
+      (15, 46, 'k'), (16, 45, 'krk'), (17, 46, 'rk'), (18, 44, 'kkrkk'), (19, 46, 'rq'), (20, 44, 'kkkrkk'), (21, 46, 'qrq'),
+      (22, 44, 'kkkrkkk'), (23, 46, 'qrqq'), (24, 45, 'kkrkq'), (25, 46, 'qrqq'),
+      (16, 57, 'k'), (17, 56, 'krk'), (18, 57, 'rq'), (19, 54, 'kkkrkk'), (20, 55, 'qrq'), (21, 53, 'kkkrkkk'), (22, 55, 'qrq'),
+      (23, 53, 'kkrkk'), (24, 54, 'qrqq'), (25, 53, 'kqrqq'), (26, 53, 'qqq')])
 
 strs([# the pale frill on the back: small tufts leaning back, of different heights
       (33, 21, 'c'), (34, 20, 'cc'), (35, 15, 'c....ccy'), (36, 14, 'cc...cyy.c'), (37, 14, 'ccy.ccyyo.cc'), (38, 15, 'cyyccyyoo.cyy'),
@@ -110,25 +116,25 @@ strs([# THE HEAD, BIG FORM FIRST: wide and flat, the widest part of her, carried
       # comes nearly as far forward as the upper. The lilac cap is deep on the crown, lifts over the eye, comes down
       # along the top of the snout and thins at the tip. A round full cheek behind the mouth corner, pale on top,
       # pink turning under it. Lavender light under the jaw.
-      (25, 43, '1hhhhhhhhhhhhh11'),
-      (26, 41, '1hhhhhhhhhhhhhhhh111'),
-      (27, 40, '1hhhhhhhhhh11hhhhh1111'),
-      (28, 39, '2hhhhhhhh111111hhhhh1112'),
-      (29, 39, '211111111111111hhhh11122'),
-      (30, 39, '2111hhhhhh11111111111122'),
-      (31, 39, '211hhhhhhh12222111111222'),
-      (32, 39, '2211hhhh1113111111111222'),
-      (33, 39, '322111111122333333333333'),
-      (34, 40, '3222222222221111112233'),
-      (35, 41, '33222222222222223333'),
-      (36, 43, '333gggggggggg333'),
-      (37, 46, 'gggggggggg'),
+      (25, 42, '1hhhhhhhhhhhhh11'),
+      (26, 40, '1hhhhhhhhhhhhhhhh111'),
+      (27, 39, '1hhhhhhhhhh11hhhhh1111'),
+      (28, 38, '2hhhhhhhh111111hhhhh1112'),
+      (29, 38, '211111111111111hhhh11122'),
+      (30, 38, '2111hhhhhh11111111111122'),
+      (31, 38, '211hhhhhhh12222111111222'),
+      (32, 38, '2211hhhh1113111111111222'),
+      (33, 38, '322111111122333333333333'),
+      (34, 39, '3222222222221111112233'),
+      (35, 40, '33222222222222223333'),
+      (36, 42, '333gggggggggg333'),
+      (37, 45, 'gggggggggg'),
       # the smile: a long soft line that ends under the eye in a small upward hook, one darker pixel in its corner
-      (33, 51, 'd'), (32, 50, '3'),
+      (33, 50, 'd'), (32, 49, '3'),
       # the small gold eye, a pixel larger, a white glint in it, its dark pupil looking forward; a soft shade under
       # it and no hard lid above; the far eye; a nostril; freckles
-      (28, 50, 'eWeO'), (29, 50, 'eeOO'), (30, 50, 'Eee3'),
-      (27, 58, '11'), (28, 58, 'eO'), (29, 60, '3'), (26, 45, 'W'), (27, 43, '1'), (26, 49, '1'), (27, 55, '1')])
+      (28, 49, 'eWeO'), (29, 49, 'eeOO'), (30, 49, 'Eee3'),
+      (27, 57, '11'), (28, 57, 'eO'), (29, 59, '3'), (26, 44, 'W'), (27, 42, '1'), (26, 48, '1'), (27, 54, '1')])
 
 strs([# the near hind leg: a short thigh, an ankle, three toes
       (48, 15, '1111222'), (49, 15, '11111222'), (50, 15, 'h1112223'), (51, 16, 'h112223'), (52, 16, '1122233'), (53, 16, '112223'),
