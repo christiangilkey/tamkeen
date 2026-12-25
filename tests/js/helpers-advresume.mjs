@@ -6,11 +6,11 @@ import * as A from "../../web/js/game/adventure.js";
 import * as AR from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { AREA_SWITCHES } from "../../tools/game_sim/real-rules.mjs";
 
 export const TEAM = fighters(null, wildTeam(rng(5), 3));
-const SWITCHES = ["target", "jump", "high", "floors", "moments", "big", "secrets2", "shops", "finish", "combos", "moveUps", "cardMoments",
-  "foesNew", "bossesNew", "minibosses", "keys", "crew", "looks", "keep"];
-export const OFF = { breakProps: true, finds: true, focus: true, cardMode: true, roles: true, v2: true, ...Object.fromEntries(SWITCHES.map((k) => [k, false])), target: true };
+const SWITCHES = Object.keys(AREA_SWITCHES); // (the game's own list, so a new switch is tried here the day it is added)
+export const OFF = { ...Object.fromEntries(SWITCHES.map((k) => [k, false])), v2: true, cardMode: true }; // (cards, not questions: as everyone plays)
 export const ON = { ...OFF, ...Object.fromEntries(SWITCHES.map((k) => [k, true])) };
 export const AREAS = AR.AREA_IDS;
 
@@ -39,6 +39,7 @@ export function dump(a, leave = []) {
   const walk = (v, name) => {
     if (typeof v === "number") { out.push(`${name}=${Number.isFinite(v) ? Number(v.toFixed(3)) : v}`); return; }
     if (v === null || typeof v !== "object") { if (v !== undefined && typeof v !== "function") out.push(`${name}=${v}`); return; }
+    if (!Array.isArray(v) && name !== "a" && Object.values(v).some((x) => typeof x === "function")) return; // (a cache with its own way to ask it: worked out again)
     if (ids.has(v)) { out.push(`${name}->${ids.get(v)}`); return; }
     ids.set(v, ids.size);
     if (ArrayBuffer.isView(v)) { out.push(`${name}=${Array.from(v).join()}`); return; }
