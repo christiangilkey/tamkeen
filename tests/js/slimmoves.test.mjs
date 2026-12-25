@@ -30,8 +30,12 @@ test("off, the stylesheet is as before: each new rule needs a class only the swi
 
 test("a finger's size at least, and lower than before", () => {
   assert.match(part, /@media \(orientation: portrait\) and \(max-width: 600px\) \{\s*\.slim-moves \.lb-moves \.lb-move \{ min-height: 56px;/);
-  const rows = [...part.matchAll(/grid-auto-rows: minmax\(var\(--s-48\), (\d+)px\)/g)].map((m) => Number(m[1]));
-  assert.ok(rows.length && rows[0] >= 70 && rows[0] <= 80, `Adventure on a phone: ${rows}`);
+  const rows = part.match(/\.live-wrap\.slim-moves\.adv-cards \.lb-moves \{ --row: min\((\d+(?:\.\d+)?)vh, (\d+)px\);[^}]*grid-auto-rows: minmax\(var\(--s-48\), var\(--row\)\);/);
+  assert.ok(rows, "Adventure: never under 48 px");
+  const high = (h) => Math.min((Number(rows[1]) / 100) * h, Number(rows[2]));
+  // (measured before, in Edge: 95 px on a 360 x 640 screen, 135 on 360 x 800, 150 on 390 x 844)
+  for (const [h, was] of [[800, 135], [844, 150]]) assert.ok(high(h) <= was * 0.7 && high(h) >= 70, `${h}: ${high(h)}`);
+  assert.match(part, /\.slim-moves \.adv-jump\.bar \{ height: clamp\(48px,/, "and the bar never under a finger's size");
 });
 
 test("one jump, in one place: the bar over the moves, or the corner's button, never both", () => {

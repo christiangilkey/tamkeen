@@ -2208,7 +2208,16 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .slim-moves .lb-moves .lb-move { min-height: 56px; padding-block: var(--s-4); padding-inline-start: var(--s-16); } /* (the words start clear of the round end) */
   .slim-moves.charge-strip .lb-moves .lb-move { padding-bottom: var(--s-16); }
 }
-.slim-moves.adv-cards .lb-moves { flex: 0 1 auto; min-height: 0; grid-auto-rows: minmax(var(--s-48), 76px); }
+/* Adventure: about two thirds of the height they had, by the screen's own height, no longer stretched over all the room; on
+   a phone held upright what is left over stands round the ground's line, so the bar and the moves sit low, by the thumbs.
+   (Not on a phone held sideways: there they still fill the little there is.) */
+@media (orientation: portrait), (min-height: 561px) {
+  .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 84px); flex: 0 1 auto; min-height: 0; max-height: none; grid-auto-rows: minmax(var(--s-48), var(--row)); }
+  .slim-moves .adv-jump.bar { height: clamp(48px, 7vh, 56px); }
+}
+@media (orientation: landscape) and (max-height: 560px) { .slim-moves.adv-cards .lb-mi { display: none; } } /* (two narrow columns: the name gets the room, as on a phone held upright) */
+@media (min-width: 601px) and (min-height: 561px) { .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 112px); } }
+@media (orientation: portrait) and (max-width: 899px) { .slim-moves.adv-cards .lb-groundrow { margin-block: auto; } }
 /* the attack's upgrades (adv_move_ups) one under another at the slanted end, the name ending before them */
 .slim-moves .lb-move:has(> .lb-ups) { padding-inline-end: calc(var(--cut) + var(--s-24)); }
 .slim-moves .lb-ups { flex-direction: column; flex-wrap: wrap; top: var(--s-8); bottom: var(--s-8); inset-inline-end: calc(var(--cut) + var(--s-4)); gap: 0; justify-content: center; }
@@ -2233,9 +2242,12 @@ html[dir="rtl"] .charge-fill .lb-charge > i { transform: translateX(calc((1 - va
   border: 1px solid color-mix(in srgb, var(--game-on) 60%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent); }
 .charge-strip .lb-charge > i::before { content: ""; position: absolute; inset: 0; background: var(--game-on); transform-origin: left; transform: scaleX(var(--hold, 0)); }
 html[dir="rtl"] .charge-strip .lb-charge > i::before { transform-origin: right; }
+/* (where corners are squircles, app.css "corner-shape", the round end is fuller: the strip starts nearer to it) */
+@supports (corner-shape: squircle) { .charge-strip .lb-charge > i { inset-inline-start: calc(19cqh + 1px); } }
 
 /* Full, as the heavy version goes: the word in its pill, a light rim round the whole outline, a small bounce */
 .slim-moves .lb-move.full { background: var(--game-on); animation: lb-full .25s ease-out; }
+.slim-moves .lb-move.full .lb-pill { display: block; } /* (out of range hides the pill; full, its word is what counts) */
 .slim-moves .lb-move.full .lb-charge > i, .slim-moves .lb-move.full .lb-charge > i::before { --hold: 1; }
 @keyframes lb-full { 40% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .slim-moves .lb-move.full { animation: none; } }
