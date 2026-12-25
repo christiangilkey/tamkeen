@@ -83,3 +83,10 @@ test("full is said in a word and a shape, not only a lighter colour", () => {
   assert.match(part, /\.slim-moves \.lb-move\.full \{ background: var\(--game-on\);/, "the rim round its outline");
   for (const lang of ["ar", "ru", "es", "fa"]) { const cat = JSON.parse(read(`web/i18n/${lang}.json`)); assert.ok(cat.Heavy && cat.Jump, lang); }
 });
+
+test("the height the buttons gave up goes to the arena's picture, not to an empty band round the ground's line", () => {
+  // (the picture's box takes the room left: flex 1 1 0 in adventure-ui.js; the side under it is only as tall as what is in it)
+  assert.match(part, /\.live-wrap\.slim-moves\.adv-cards:not\(\.rp-on\) > \.lb > \.lb-side \{ flex: 0 1 auto; \}/);
+  assert.doesNotMatch(part, /\.lb-groundrow/, "nothing pushes the ground's line away from the picture and the bar");
+  assert.match(ADV, /\.live-wrap\.adv-cards:not\(\.rp-on\) > \.lb > \.lb-stage \{ flex: 1 1 0; min-height: 0; \}/);
+});

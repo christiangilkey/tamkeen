@@ -2209,7 +2209,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .slim-moves.charge-strip .lb-moves .lb-move { padding-bottom: var(--s-16); }
 }
 /* Adventure: about two thirds of the height they had, by the screen's own height, no longer stretched over all the room; on
-   a phone held upright what is left over stands round the ground's line, so the bar and the moves sit low, by the thumbs.
+   a phone held upright what they gave up goes to the arena's picture, and the bar and the moves sit low, by the thumbs.
    (Not on a phone held sideways: there they still fill the little there is.) */
 @media (orientation: portrait), (min-height: 561px) {
   .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 84px); flex: 0 1 auto; min-height: 0; max-height: none; grid-auto-rows: minmax(var(--s-48), var(--row)); }
@@ -2217,7 +2217,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 }
 @media (orientation: landscape) and (max-height: 560px) { .slim-moves.adv-cards .lb-mi { display: none; } } /* (two narrow columns: the name gets the room, as on a phone held upright) */
 @media (min-width: 601px) and (min-height: 561px) { .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 112px); } }
-@media (orientation: portrait) and (max-width: 899px) { .slim-moves.adv-cards .lb-groundrow { margin-block: auto; } }
+@media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.slim-moves.adv-cards:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } } /* (only as tall as it is: the picture above it takes the rest. On a lower screen nothing is left over, and they keep half each) */
 /* the attack's upgrades (adv_move_ups) one under another at the slanted end, the name ending before them */
 .slim-moves .lb-move:has(> .lb-ups) { padding-inline-end: calc(var(--cut) + var(--s-24)); }
 .slim-moves .lb-ups { flex-direction: column; flex-wrap: wrap; top: var(--s-8); bottom: var(--s-8); inset-inline-end: calc(var(--cut) + var(--s-4)); gap: 0; justify-content: center; }
