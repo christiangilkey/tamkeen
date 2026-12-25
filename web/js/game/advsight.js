@@ -2,7 +2,7 @@
 // 2026-12-24: "never place either of the two where a tree or a tall prop hides it, or where the message box or the
 // mini-map covers it"). No screen code: the screen tells where its window is and what lies over it (`a.seeing`, set by
 // adventure-ui.js); without a screen (the sims, the tests) only what stands on the ground is looked at.
-import { PROPS, TILE } from "./battlemap.js";
+import { ORNAMENTS, PROPS, TILE } from "./battlemap.js";
 
 /** Do two boxes {x0, y0, x1, y1} overlap? */
 export const over = (p, q) => p.x0 < q.x1 && p.x1 > q.x0 && p.y0 < q.y1 && p.y1 > q.y0;
@@ -19,6 +19,19 @@ export function hiddenAt(a, x, y) {
   for (const p of a.map.props || []) { const q = propBox(p); if (q.y1 >= y - 2 && over(q, b)) return true; }
   for (const t of a.things || []) if (t.kind === "waystone" && t.y >= y - 2 && over({ x0: t.x - 18, y0: t.y - 60, x1: t.x + 18, y1: t.y }, b)) return true;
   return false;
+}
+/** Whether a thing as wide and tall as `pic` (px each side of its middle, up, and down from its foot) would stand clear at
+ * (x, y): no prop, no standing ornament and none of the level's things over it or against it. The Waystone's slab counts
+ * against what lies on the ground only (`flat`: how far up that is), and not at all with `slab`. */
+export function clearFor(a, x, y, { side, up, down, flat, slab = false }) {
+  const b = { x0: x - side, y0: y - up, x1: x + side, y1: y + down }, base = { ...b, y0: y - flat };
+  if ((a.map.props || []).some((p) => over(propBox(p), b))) return false;
+  for (const o of a.map.ornaments || []) { const i = ORNAMENTS[o.id]; if (i && i.stand && over({ x0: o.x, y0: o.y, x1: o.x + i.size[0], y1: o.y + i.size[1] }, b)) return false; }
+  for (const t of a.things || []) {
+    if (!slab && t.kind === "waystone" && over({ x0: t.x - 72, y0: t.y - 24, x1: t.x + 72, y1: t.y + 25 }, base)) return false;
+    if (over({ x0: t.x - 16, y0: t.y - (t.kind === "waystone" ? 150 : 32), x1: t.x + 16, y1: t.y + 4 }, b)) return false; // (the Waystone: its beam too)
+  }
+  return true;
 }
 /** Whether the screen shows a creature there: inside the window, with nothing of the screen's own over it. */
 export function shownAt(a, x, y) {

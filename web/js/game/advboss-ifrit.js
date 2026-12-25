@@ -10,12 +10,14 @@
 //                 you, and comes down where you stood: so stand ON a vent, and step off
 // The first burst comes up under its own feet, so it shows this once by itself. The steam hurts the player as it always did,
 // a little, with its usual warning. No card, no jump. No screen code. Drawing: advboss-dress.js. Today's: `ember`.
+import { clearFor } from "./advsight.js";
 import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const FIRE = {
   hp: 650, atk: 23, def: 22, every: 2.2,
   vents: 4, ring: 74, apart: 74, first: 0.6,              // how many open, how far out, how far apart; the first boils this soon
+  clearX: 36, clearY: 24, least: 3, far: 2.8,                      // the open ground a vent needs round it (px each way), how many there must be, and how far out one may lie (x ring)
   step: 20,                                               // how near its feet a vent boils
   catch: 40, keep: 50,                                    // how near a bursting vent puts it out; how close it walks up to you
   outS: 4.4, out1: 2.2, flareS: 0.9, dry1: 7, dry2: 20,                       // how long it is out (the first time, that only shows the trick, not for long); how long it takes to flare up; how long a used vent is dry, and later in the fight
@@ -36,16 +38,30 @@ const show = (f) => f.show || (f.show = { fire: "burns", t: 0, vents: [] });
 const partOf = (a) => (a.hazard && a.hazard.parts && a.hazard.parts.vents) || null;
 const listOf = (a) => (partOf(a) ? partOf(a).list : []);
 
+/** Room for a vent at (x, y): its picture (48 x 48, its ground 4 px above the bottom) with nothing over it or against it,
+ * and a tile of open ground all round its rocks that anyone can walk on (`less`: px less of that). */
+function room({ a, api }, x, y, slab, less = 0) {
+  for (let v = less - FIRE.clearY; v <= FIRE.clearY - less; v += 8) for (let u = less - FIRE.clearX; u <= FIRE.clearX - less; u += 8) if (!api.canStand(x + u, y + v) || !api.treads(x + u, y + v)) return false;
+  return clearFor(a, x, y, { side: 26, up: 46, down: 14, flat: 22, slab }) && listOf(a).every((o) => away(o, { x, y }) > 52) && api.fromMe(x, y);
+}
 /** Four vents crack open in a ring, the first where it stands. */
 function crack(ctx, s) {
   const { a, f, api } = ctx, p = partOf(a), w = f.home, from = Math.atan2(f.y - w.y, f.x - w.x), spots = [];
   if (!p) return;
   const open = (x, y) => api.canStand(x, y) && api.treads(x, y) && [0, 1, 2, 3, 4, 5].filter((q) => api.canStand(x + Math.cos(q * 1.047) * 26, y + Math.sin(q * 1.047) * 22)).length >= 5 && !(Math.abs(x - w.x) < 30 && Math.abs(y - w.y) < 24);
-  for (let k = 0; k < FIRE.vents; k++) {
-    for (let q = 0; q < 30; q++) {
-      const g = from + (k * Math.PI * 2) / FIRE.vents + ((q % 5) - 2) * 0.16, r = FIRE.ring * (1 + ((q / 5) | 0) * 0.12), x = w.x + Math.cos(g) * r * 1.15, y = w.y + Math.sin(g) * r;
-      if (open(x, y) && !spots.some((o) => away(o, { x, y }) < FIRE.apart)) { spots.push({ x, y }); break; }
+  // clear places only: the nearest one in each quarter of the ring, and where a quarter has none, the nearest of all the rest
+  const free = (x, y) => !spots.some((o) => away(o, { x, y }) < FIRE.apart), seek = (mid, wide, far = FIRE.far, less = 0) => {
+    for (const [least, most, slab] of [[1, 1.5, false], [1, 1.5, true], [1.5, far, true]]) for (let r = least; r <= most; r += 0.06) for (let q = 0; q * 0.05 <= wide; q++) { // (on the Waystone's bare slab sooner than far off)
+      const g = mid + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 0.1, x = Math.round(w.x + Math.cos(g) * FIRE.ring * r * 1.15), y = Math.round(w.y + Math.sin(g) * FIRE.ring * r);
+      if (free(x, y) && room(ctx, x, y, slab, less)) return { x, y };
     }
+    return null;
+  };
+  for (let k = 0; k < FIRE.vents; k++) { const at = seek(from + (k * Math.PI * 2) / FIRE.vents, 0.8); if (at) spots.push(at); }
+  while (spots.length < FIRE.vents) { const at = seek(from, Math.PI) || (spots.length < FIRE.least && (seek(from, Math.PI, FIRE.far * 1.5) || seek(from, Math.PI, FIRE.far, 10))); if (!at) break; spots.push(at); }
+  for (let k = 0; k < 90 && spots.length < FIRE.least; k++) { // (a level with hardly any clear ground: any open place will do, so that there is a fight)
+    const g = from + k * 2.4, r = FIRE.ring * (1 + k * 0.012), x = Math.round(w.x + Math.cos(g) * r * 1.15), y = Math.round(w.y + Math.sin(g) * r);
+    if (open(x, y) && free(x, y)) spots.push({ x, y });
   }
   const top = Math.max(0, ...p.list.map((v) => v.id));
   spots.forEach((o, k) => { const v = { id: top + 1 + k, x: Math.round(o.x), y: Math.round(o.y), beat: 1e6, next: 1e6, quiet: false, boss: true }; p.list.push(v); s.vents.push(v.id); });
