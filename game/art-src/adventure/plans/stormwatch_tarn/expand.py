@@ -11,13 +11,14 @@ for l in open(os.path.join(D, 'keys.txt')):
     if not l.startswith('#'):
         for w in l.split(): KEY[w[0]] = tuple(int(w[3 + i:5 + i], 16) for i in (0, 2, 4)) + (255,)
 KEY['.'] = (0, 0, 0, 0); KEY[','] = (0x2e, 0x22, 0x2f, 110)
+size_of = lambda head: [t for t in head.split()[2:3] if t.replace('x', '').isdigit()]      # '== 1 56x56' (else words, no size)
 def frames(path):
     out = []; bad = []; w = None
     for l in open(path):
         l = l.rstrip()
         if l.startswith('#') or not l: continue
         if l.startswith('=='):
-            size = l.split()[2:]; w = int(size[0].split('x')[0]) if size else None
+            size = size_of(l); w = int(size[0].split('x')[0]) if size else None
             out.append([[0, 0, []]])
         elif l.startswith('@'): out[-1].append([int(l.split()[1]), int(l.split()[2]), []])
         else:
@@ -30,7 +31,7 @@ def frames(path):
     return out
 def expand(path):
     fr = frames(path); bad = []
-    size = next(l for l in open(path) if l.startswith('==')).split()[2:]
+    size = size_of(next(l for l in open(path) if l.startswith('==')))
     if size:                                              # (a frame may be patches only, on an empty picture)
         w, h = map(int, size[0].split('x'))
         for f in fr: f[0][2] = f[0][2] or ['.' * w] * h
