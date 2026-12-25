@@ -31,6 +31,8 @@ ea4f36 f57d4a ae2334 e83b3b fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb
 f04f78 f68181 fca790 fdcbb0
 ```
 
+**A test enforces this** (`tests/test_art_palette.py`, tool `tools/game_art/palette_gate.py`): a picture in `web/game-art/` with an opaque pixel off these 64 colours fails. Old art (listed in `game/art-gate/old-art.txt`, a list that only gets shorter) is never reused, copied, edited or matched: it is remade (Chris, 2026-12-25); the original ground tiles stay; and nobody may grant an exception.
+
 Its ramps, darkest first (mix across them for hue-shifted shading: dark ends lean violet, light ends warm):
 
 | Ramp | Colours |
