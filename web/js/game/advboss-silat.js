@@ -24,7 +24,7 @@ export const SILAT = {
   slipS: 1.4, slipMissS: 2.4,                        // how long it shows: she hit you; she missed
   two: 0.6, twoEvery: 9, twoS: 5,                   // the bush trick: from this share of her health; how often; how long before she gives herself away
   hideS: 0.6, apart: 62,                             // gone among the leaves; how far from you each of the two stands
-  found: 2.5, foundS: 3, bush: 0.4,                  // the blow that finds her; how long she reels; what a hit on the bush does to her
+  found: 3, foundS: 3, bush: 0.4,                  // the blow that finds her; how long she reels; what a hit on the bush does to her
   stepPx: 11, stepS: 5, paceEvery: 1.1, pace: 16,    // a sprout this often as she walks, how long it stays; her small steps beside the bush
   reach: 140,
 };
