@@ -143,7 +143,7 @@ test("a jump never goes up a cliff and always goes down one; the Ivy mitts climb
   assert.equal(IT.climbLevels({ ivy_mitts: 3 }), 1, "one level, however many");
 });
 
-test("pushed against a hill's edge with the stick for a moment, it hops down by itself; a tapped walk never does", () => {
+test("pushed against a hill's edge with the stick for a moment, it hops down by itself; so does a tapped walk where that is quicker than the ramp", () => {
   const s = onHill(12);
   put(s.a, s.top.x, s.top.y);
   AB.input(s.a, { move: { x: 0, y: 1 } });
@@ -156,9 +156,16 @@ test("pushed against a hill's edge with the stick for a moment, it hops down by 
   put(t.a, t.top.x, t.top.y);
   assert.ok(!steps(t.a, 40).some((e) => e.kind === "hop-down" || e.kind === "jump"));
   assert.equal(lv(t.a, me(t.a)), 1);
-  // a tapped walk to the ground below goes round by the ramp, on its feet all the way
+  // a tapped walk to the ground below hops off the edge once, no farther round (the owner, 2026-12-25; advroute.js), and
+  // on its feet, as it was, it goes round by the ramp
   AB.input(t.a, { goTo: { x: t.below.x, y: t.below.y } });
   let hopped = false, arrived = false;
+  for (let i = 0; i < 1500 && !arrived; i++) { for (const e of AB.step(t.a, DT)) if (e.kind === "hop-down" || e.kind === "jump") hopped = true; arrived = Math.hypot(me(t.a).x - t.below.x, me(t.a).y - t.below.y) < 10; }
+  assert.ok(arrived && hopped, "hopped down");
+  put(t.a, t.top.x, t.top.y);
+  t.a.inst.route = null;
+  AB.input(t.a, { goTo: { x: t.below.x, y: t.below.y } });
+  hopped = arrived = false;
   for (let i = 0; i < 1500 && !arrived; i++) { for (const e of AB.step(t.a, DT)) if (e.kind === "hop-down" || e.kind === "jump") hopped = true; arrived = Math.hypot(me(t.a).x - t.below.x, me(t.a).y - t.below.y) < 10; }
   assert.ok(arrived && !hopped, "walked down the ramp");
   assert.equal(HG.edgeAhead(null, t.a.map, 10, 10, { x: 1, y: 0 }), -1);

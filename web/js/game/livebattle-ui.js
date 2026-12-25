@@ -854,6 +854,18 @@ export function runLiveBattle(setup, vocab) {
       ctx.beginPath();
       ctx.ellipse(target.x, target.y, 5 + Math.sin(now / 120), 3, 0, 0, Math.PI * 2);
       ctx.stroke();
+      for (const p of (v.adv && v.adv.jump && v.adv.jump.way) || []) { // (Adventure, prototype adv_jump: where the way there jumps, a dotted arc from the take-off to a small ring where it lands)
+        const up = Math.min(p.y, p.to.y) - 26;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.quadraticCurveTo((p.x + p.to.x) / 2, up, p.to.x, p.to.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.ellipse(p.to.x, p.to.y, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
   }
 
