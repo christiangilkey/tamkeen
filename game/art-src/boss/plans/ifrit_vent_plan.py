@@ -1,12 +1,16 @@
 """The Ifrit's cracked vent (48x48, 4 pictures: ready, ready, boiling, dry; ground line row 44, middle x 24).
 It is what the player has to find and use on a phone in the middle of a fight, so the three states differ in OUTLINE:
   ready    a ring of broken stone round a dark hole with a rim of teal light, and a clear column of steam 30 px
-           above the rim, typed twice so it wavers
-  boiling  a tall lumpy surge of glowing water standing out of the hole, spilling over the front lip in two
-           streams to a puddle, drops flying
-  dry      no ring: the stones have fallen inward into a low broken heap, and cracks run out over the ground
-The rock is the springs' own dark stone (3e3546, 625565, lit edges 7f708a), not the dusty mauve of the first pass.
-Typed by hand in the 64 colours; this is the SHAPE pass: big tones only, no detail yet."""
+           above the rim (a thin jet, two soft puffs, broken bits), typed twice so it wavers
+  boiling  water's outline: a thick spout standing out of the hole that breaks at the top and falls over to both
+           sides in broken arcs, with gaps between spout and falling water where the stone and the ground show;
+           foam at the crown and where it lands, darker water down the shaded side; it spills in one sheet over
+           the front lip into a puddle
+  dry      no ring: the stones have fallen inward into a low broken heap with a few lit top edges (so it is not
+           taken for a hole), and cracks run out over the ground. Quiet on purpose: the game never asks the
+           player to find a dry vent (the hub, 2026-12-25)
+The rock is the springs' own dark stone (3e3546, 625565, lit edges 7f708a), the colours of the cooled crust tiles.
+Typed by hand in the 64 colours."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEG = {'O': '#2e222f', 'k': '#3e3546', 'a': '#625565', 'l': '#7f708a',
@@ -30,7 +34,7 @@ def run(spec):
     """'c1 W5 T2' -> 'cWWWWWTT': a row typed as tone and length."""
     return ''.join(p[0] * int(p[1:]) for p in spec.split())
 
-RING = [  # rows 21 to 43: two tall broken slabs and two short ones behind the hole, a slab each side, four stones as the front lip
+RING = [  # rows 21 to 45: two tall broken slabs and two short ones behind the hole, a slab each side, a broken front lip of four uneven stones, a chip fallen in front
     '.............l',
     '............lla',
     '............llaa..............l',
@@ -46,14 +50,22 @@ RING = [  # rows 21 to 43: two tall broken slabs and two short ones behind the h
     '...llaaaakkkOOOOOOOOOOOOOOOOOOOOOOOOklaaaakkk',
     '...laaaakkkOOOOOOOOOOOOOOOOOOOOOOOOOOkaaaakkkk',
     '...laaakkkkOOOOOOOOOOOOOOOOOOOOOOOOOOkaaakkkkk',
-    '...laaakkkllllOOOOOOOOOllllllllOOOOOOOaakkkkkk',
-    '...laaaaaaaaaaOlllllllOlaaaaaaaOllllllllllakk',
-    '...aaaaaaaaakkOlaaaaaaOaaaaaakkOlaaaaaaaaakkk',
-    '....aaaaaakkkkOaaaaaakOaaaakkkkOaaaaaaaakkkk',
-    '....aaaakkkkkkOaaaakkkOaakkkkkkOaaaaaakkkkk',
-    '.....aakkkkkkk.aakkkkk.kkkkkkkk.aaaakkkkkk',
-    '......kkkkkkk...kkkkk..kkkkkkk...kkkkkkk',
-    '........kkkk.....kkk....kkkkk.....kkkkk']
+    '...laaakklllOOOOOOOOOOOOOllllllOOOOOOOOaakkkkk',
+    '...laaaallaaallOOOOlllOOlaaaaaalllOOOllllakkkk',
+    '...aaaaalaaaaaaOlllaaaaOlaaaaaakkkOlllaaaaakkk',
+    '....aaaaOaaaakkOlaaaaakkOaaaakkkkOlaaaaaaakkk',
+    '....aaakkOaakkkkOaaaakkkOaakkkkkOaaaaaakkkkk',
+    '.....akkkOkkkkk.Oaakkkkk.Okkkkk.Oaaaakkkkk',
+    '......kkk.kkkk...kkkkkk...kkkk...kkkkkkk',
+    '..................kkkk.............kkkk',
+    '..........................la',
+    '..........................akk']
+# cracks, chips and pale grains on the stone (ready and boiling)
+STONE = [(25, 13, 'O'), (26, 14, 'O'), (27, 14, 'O'), (28, 15, 'O'), (29, 15, 'O'), (27, 30, 'O'), (28, 30, 'O'), (29, 31, 'O'), (30, 31, 'O'),
+         (33, 6, 'O'), (34, 7, 'O'), (35, 7, 'O'), (34, 41, 'O'), (35, 42, 'O'), (36, 42, 'O'), (39, 11, 'O'), (40, 12, 'O'), (38, 28, 'O'), (39, 29, 'O'),
+         (40, 29, 'O'), (39, 38, 'O'), (40, 39, 'O'), (30, 8, 'l'), (38, 6, 'l'), (39, 19, 'l'), (39, 37, 'l'), (29, 22, 'k'), (30, 37, 'k'), (33, 40, 'l'),
+         (24, 31, 'a'), (23, 13, 'a'), (38, 12, 'k'), (38, 20, 'k')]
+UNDERLIGHT = [(31, 15, 'DD'), (31, 18, 'D'), (31, 22, 'DDD'), (31, 29, 'DD'), (31, 32, 'D'), (30, 23, 'D')]   # teal light from the hole on the slabs behind it
 GLOW = [(34, 14, 'DDddddddddddddddddDD'), (35, 12, 'DdttTTTTTTccTTTTTTTttdD')]
 # the steam, from the hole up: a thin jet, then two soft puffs one above the other, then broken bits. Typed twice: in the
 # second picture the puffs are 2 px higher and lean the other way, so the column wavers.
@@ -66,24 +78,41 @@ STEAM = {1: [(34, 22, 'wwv'), (33, 22, 'wWv'), (32, 22, 'wWwv'), (31, 23, 'wWv')
              (23, 21, 'wwWWwwv'), (22, 20, 'wWWWWwwvv'), (21, 20, 'wWWWWWwwwv'), (20, 20, 'wWWWWwwwwvv'), (19, 21, 'wwWWwwwwv'), (18, 22, 'wwwwwvvv'), (17, 23, 'vwwvv'),
              (16, 19, 'wwWwv'), (15, 18, 'wWWWWwwv'), (14, 17, 'wWWWWWwwvv'), (13, 17, 'wWWWWwwwwv'), (12, 18, 'wwWwwwwvv'), (11, 19, 'vwwwvv'),
              (9, 23, 'www'), (8, 23, 'wWWwv'), (7, 24, 'wWwv'), (6, 25, 'wv'), (4, 22, 'ww'), (3, 22, 'wv'), (1, 24, 'w'), (5, 19, 'v')]}
-# boiling: a lumpy mound of glowing water standing out of the hole (a tall middle surge, a lower swell each side, foam
-# on top of each), typed as tone and length a row; it spills in one sheet over the front lip into a puddle.
-BOIL = [(12, 21, 'W3 c1'), (13, 19, 'c1 W5 c1 T1'), (14, 18, 'c1 W6 c2 T1'), (15, 17, 'c1 W6 c3 T1 D1'), (16, 17, 'c1 W5 c4 T1 t1 D1'), (17, 16, 'c1 W4 c6 T1 t1 D1'),
-        (18, 16, 'c1 W3 c6 T2 t1 D1'), (19, 16, 'T1 c1 W1 c7 T3 t1'), (19, 31, 'W2 c1'), (20, 15, 'T1 c10 T3 t1 c1 W4 c1 T1'), (21, 11, 'W3 c1'),
-        (21, 15, 'T1 c9 T4 c1 W4 c2 T1 D1'), (22, 10, 'c1 W4 c1 T1 c8 T4 c1 W3 c3 T1 t1 D1'), (23, 9, 'c1 W5 c2 T1 c6 T5 c6 T2 t1 D1'),
-        (24, 9, 'c1 W4 c4 T2 c2 T7 c5 T2 t2 D1'), (25, 8, 'T1 c1 W2 c5 T13 c3 T3 t2 D1'), (26, 8, 'T1 c8 T19 t2 D1'), (27, 8, 'T1 c7 T19 t3 D1'),
-        (28, 8, 't1 T1 c4 T20 t4 D1'), (29, 9, 't1 T23 t5 D1'), (30, 9, 't1 T21 t7 D1'), (31, 10, 't2 T19 t7 D1'), (32, 10, 't3 T17 t8 D1'),
-        (33, 10, 't4 T16 t8'), (34, 11, 't5 T14 t8'), (35, 11, 't6 T12 t8'),
-        (36, 10, 't2 T22 t3'), (37, 13, 't1 T5 c2 T6 c2 T3 t2'), (38, 14, 't1 T4 c2 T6 c2 T3 t1'), (39, 14, 't2 T3 c2 T5 c2 T3 t2'), (40, 13, 't2 T4 c1 T6 c1 T4 t2'),
-        (41, 12, 'D1 t2 T5 c1 T5 c1 T4 t2 D1'), (42, 10, 'D1 t3 T16 t4 D1'), (43, 8, 'D1 t3 T6 c4 T8 t5 D1'), (44, 7, 'D1 t4 T18 t6 D1'), (45, 9, 'D2 t8 T6 t8 D2'),
-        (46, 13, 'D4 t10 D4'), (45, 5, 'D1 t1 D1'), (44, 38, 't1 D1')]
-DROPS = [(9, 16, 'c'), (7, 27, 'c'), (9, 30, 'cW'), (10, 30, 'Tc'), (5, 21, 'W'), (8, 12, 'T'), (12, 34, 'c'), (15, 9, 'cW'), (16, 9, 'Tc'), (16, 38, 'c'), (3, 25, 'c'),
-         (19, 41, 'T'), (18, 6, 'c'), (10, 23, 'W')]
+# boiling: a thick spout standing out of the hole; it breaks at the top and falls over to both sides in broken arcs.
+# Typed as pieces a row: the left arc, the spout, the right arc. The lit (left) side is pale, the right side dark teal.
+BOIL = [(7, 22, 'W..c'), (8, 19, 'c.WW'), (9, 18, 'WW.cWWc..W'), (10, 17, 'cWWWcWWWccWW'), (11, 15, 'ccWWWWWWWWWWWWcc'), (12, 13, 'ccTcWWWWWWWWWWWcTTtt'),
+        (13, 11, 'ccTTTcccWWWWWWcccTTtttdd'),
+        (14, 9, 'ccTTTT'), (14, 16, 'TcccccWccccTTt'), (14, 31, 'tttddd'),
+        (15, 8, 'cTTTT'), (15, 16, 'TTccccccccTTtd'), (15, 33, 'tttdd'),
+        (16, 7, 'cTTT'), (16, 16, 'TTcccccccTTTtd'), (16, 35, 'ttdd'),
+        (17, 6, 'cTTT'), (17, 17, 'TTccccccTTTttd'), (17, 36, 'ttdd'),
+        (18, 6, 'cTT'), (18, 17, 'TTccccccTTTttd'), (18, 37, 'ttd'),
+        (19, 5, 'cTTt'), (19, 17, 'TTcccccTTTTttd'), (19, 37, 'ttdd'),
+        (20, 5, 'cTT'), (20, 17, 'TTcccccTTTtttd'), (20, 38, 'ttd'),
+        (21, 5, 'cT'), (21, 16, 'TTTccccTTTTtttd'), (21, 39, 't'),
+        (22, 6, 'c'), (22, 16, 'TTTccccTTTTttdd'),
+        (23, 16, 'TTTcccTTTTTttdd'), (23, 39, 'td'),
+        (24, 4, 'cTt'), (24, 16, 'TTcccTTTTTtttdd'), (24, 39, 'tdd'),
+        (25, 4, 'cTT'), (25, 17, 'TTccTTTTTtttdd'), (25, 40, 'd'),
+        (26, 5, 'Tt'), (26, 17, 'TTccTTTTTtttdD'),
+        (27, 5, 'c'), (27, 17, 'TTccTTTTTttddD'), (27, 38, 'tt'),
+        (28, 16, 'TTTccTTTTtttddD'), (28, 38, 'ttd'),
+        (29, 4, 'cT'), (29, 16, 'TTTccTTTTtttddD'), (29, 39, 'd'),
+        (30, 3, 'WcTW'), (30, 16, 'TTcccTTTTtttddD'), (30, 37, 'WtdW'),
+        (31, 3, 'WWWWcWW'), (31, 15, 'TTTcccTTTTTtttddD'), (31, 36, 'WWtWWW'),
+        (32, 4, 'cWc'), (32, 14, 'tTTWWccWTTTTTtWWtdtd'), (32, 38, 'cWc'),
+        (33, 12, 'ttTWWWWcccWTTTTWWWtttddd'), (34, 11, 'tttTTcWWWccTTTTTcWWtttttdd'), (35, 11, 'ttttTTTTccTTTTTTTTTtttttdd')]
+# the sheet over the front lip and the puddle, as tone and length a row
+SHEET = [(36, 10, 't2 T22 t3'), (37, 13, 't1 T5 c2 T6 c2 T2 t1 d2'), (38, 14, 't1 T4 c2 T6 c2 T2 t1 d1'), (39, 14, 't2 T3 c2 T5 c2 T2 t1 d2'),
+         (40, 13, 't2 T4 c1 T6 c1 T3 t1 d2'), (41, 12, 'D1 t2 T5 c1 T5 c1 T3 t1 d2 D1'), (42, 10, 'D1 t3 T4 W3 c2 T4 W2 c1 t2 d2 D1'),
+         (43, 8, 'D1 t3 T4 c2 W4 c2 T6 t3 d2 D1'), (44, 7, 'D1 t4 T18 t3 d3 D1'), (45, 9, 'D2 t8 T6 t5 d3 D2'), (46, 13, 'D4 t10 D4'), (45, 5, 'D1 t1 D1'), (44, 38, 't1 D1')]
+DROPS = [(5, 19, 'c'), (4, 26, 'W'), (6, 30, 'c'), (8, 33, 'cW'), (9, 33, 'Tc'), (10, 10, 'c'), (9, 13, 'W'), (12, 6, 'T'), (11, 39, 't'), (14, 42, 't'), (16, 2, 'c'),
+         (20, 2, 'T'), (22, 43, 't'), (23, 9, 'c'), (28, 43, 'd'), (2, 23, 'c'), (26, 2, 'c'), (33, 1, 'W'), (34, 46, 'W'), (23, 36, 't')]
 HEAP = [  # rows 33 to 43: the ring fallen inward: tilted stones with lit tops, dark gaps where the hole was
-    '..................ll',
-    '..........ll.....llla.......ll',
-    '.........llla...lllaak.....llla.....l',
-    '........lllaak..llaaakk...lllaak...lll',
+    '..................lll',
+    '..........lll....lllla......lll',
+    '.........lllla..lllllak....lllla....l',
+    '........llllak..lllaakk...llllak...lll',
     '.......lllaaakk.llaaakkOOlllaaakk.lllak',
     '......lllaaakkOOlaaakkOOOllaaakkOOllaakk',
     '.....lllaakkllOOOkkkOlllOOkkkOOllllaaakkk',
@@ -104,9 +133,9 @@ for n in (1, 2, 3, 4):
         strs(G, [(y, x, 'O') for y, x in CRACKS])
         strs(G, [(y + 1, x, 'l' if (x + y) % 3 else 'a') for y, x in CRACKS if y + 1 < H and G[y + 1][x] == '.'])
     else:
-        rows(G, 21, RING)
-        if n == 3: strs(G, [(y, x, run(r)) for y, x, r in BOIL])
-        else: strs(G, GLOW)
+        rows(G, 21, RING); strs(G, STONE)
+        if n == 3: strs(G, BOIL); strs(G, [(y, x, run(r)) for y, x, r in SHEET])
+        else: strs(G, GLOW); strs(G, UNDERLIGHT)
         outline(G)
         if n == 3: strs(G, DROPS)
         else: strs(G, STEAM[n])
