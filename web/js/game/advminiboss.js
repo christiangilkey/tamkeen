@@ -208,17 +208,21 @@ export function placeMini(a, me, h) {
   for (let k = 0; k < 90 && !(nest && best); k++) {
     const p = h.spot();
     if (!p || away(p, me) < 260 || (way && away(p, way) < 200) || (sleeper && away(p, sleeper) < 200) || p.y < 72) continue;
-    const near = a.things.filter((t) => away(t, p) < 60).length, room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
+    const near = a.things.filter((t) => away(t, p) < 60).length;
+    const room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
     const v = room * 10 - near * 25 + Math.min(260, away(p, me)) / 26 - Math.max(0, INSET - Math.min(p.x, a.width - p.x, p.y, a.height - p.y)) * 0.8;
-    if (room >= 5 && v > score) { best = p; score = v; }
+    if (room < 5 || v <= score) continue;
+    const at = { ...p }, cut = [...ring(p, 58, 8), ...(m.props ? ring(p, m.props.r, m.props.n * 2) : [])].filter((q) => h.stand(q.x, q.y) && !h.joined(at, q)).length; // (not at a cliff's foot or a wall: what lies on the other side is no room for the fight)
+    if (cut * 10 >= v - score || room - cut < 5) continue;
+    best = p; score = v - cut * 10;
   }
   const f = best && h.spawn(m.id, best);
   if (!f) return null;
   const put = (kind, q, more = {}) => a.things.push({ id: ++a.seq, kind, of: f.id, x: Math.round(q.x), y: Math.round(q.y), secret: true, open: false, told: false, ...more }); // (`secret`: nothing to press)
-  const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && !a.things.some((t) => away(t, q) < 26));
+  const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && h.joined(f, q) && !a.things.some((t) => away(t, q) < 26));
   for (let i = 0; m.id === "alicanto" && i < 3 && spots.length; i++) { const q = spots.splice(Math.floor((i * spots.length) / 3) % spots.length, 1)[0]; put("gold_lump", q, { eaten: false }); }
   if (m.props) { // (what its fight is fought round: `n` of them in a ring, evenly)
-    const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) }));
+    const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) && h.joined(f, q) }));
     for (let i = 0; i < m.props.n; i++) for (const o of [0, 1, -1, 2, -2]) { const q = at[(i * 6 + o + at.length) % at.length]; if (q.ok) { put(m.props.kind, q, { ...m.props.more, n: i }); break; } }
   }
   const from = mouth || f, dx = me.x - from.x, dy = me.y - from.y, d = Math.hypot(dx, dy) || 1;

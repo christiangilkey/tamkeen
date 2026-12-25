@@ -122,7 +122,7 @@ export const MINI2_TICK = {
       if (s.trip === T || (d < 20 && T > s.at + 0.8) || T > s.at + DOKKAEBI.hatS + (s.stoned ? 0.9 : 0)) { f.act = null; f.nextAt = T; api.attack("dokkaebi_grab"); if (f.act) { s.mode = "grab"; s.grab = null; } }
       else api.follow({ x: me.x, y: me.y }, DOKKAEBI.hatWalk);
       const k = s.fake, step = Math.hypot(f.x - x0, f.y - y0);
-      if (k && Math.hypot(k.x - me.x, k.y - me.y) > 26) { const n = Math.hypot(me.x - k.x, me.y - k.y); k.x += ((me.x - k.x) / n) * step; k.y += ((me.y - k.y) / n) * step; if (!k.last || away(k, k.last) > 11) { k.n++; print(v, k.x + (k.n % 2 ? 4 : -4), k.y, false, T, 1); k.last = { x: k.x, y: k.y }; } }
+      if (k && Math.hypot(k.x - me.x, k.y - me.y) > 26) { const n = Math.hypot(me.x - k.x, me.y - k.y); k.x += ((me.x - k.x) / n) * step; k.y += ((me.y - k.y) / n) * step; if ((!k.last || away(k, k.last) > 11) && api.canStand(k.x, k.y)) { k.n++; print(v, k.x + (k.n % 2 ? 4 : -4), k.y, false, T, 1); k.last = { x: k.x, y: k.y }; } }
       return true;
     }
     if (s.mode === "grab") {

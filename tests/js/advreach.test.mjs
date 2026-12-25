@@ -51,6 +51,51 @@ test("whatever a guardian puts down, one can walk to it, on its own level and fl
   }
 });
 
+/** One mini boss's fight, the player going round it, every hit point given back; `each(a, f, m)` at every step. */
+function bout(id, areaId, seed, each, secs = 26) {
+  const a = area(areaId, seed, { minibosses: true, bossesNew: true, foesNew: true }), f = a.foes.find((q) => q.kind === id), can = (x, y) => a.ground.canStand(a.map, x, y, foot);
+  assert.ok(f, `${id} is in ${areaId}, seed ${seed}`);
+  each(a, f, null, can);
+  const me = () => a.inst.mine[a.inst.me], at = { inst: a.inst, map: a.map, high: a.high }, spot = Array.from({ length: 64 }, (_, k) => ({ x: f.x + Math.cos(k * 0.785) * (88 + (k >> 3) * 8), y: f.y + Math.sin(k * 0.785) * (88 + (k >> 3) * 8) })).find((q) => can(q.x, q.y) && joined({ ...at }, { x: f.x, y: f.y }, q.x, q.y, can));
+  assert.ok(spot, `${id}, seed ${seed}: room to stand by it`);
+  Object.assign(me(), spot, { vx: 0, vy: 0 });
+  let hit = 0, n = 0;
+  for (let t = 0; t < secs && !a.over && f.hp > 0; t += 1 / 30) {
+    a.foes = a.foes.filter((o) => o === f || o.of === f.id);
+    for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; }
+    if (t > secs * 0.5 && t < secs * 0.5 + 0.05) f.hp = Math.min(f.hp, f.max * 0.45);
+    if (a.inst.quiz && a.inst.quiz.card) AB.cardAnswer(a, { remembered: true, ms: 2000, word: "word" });
+    else if (a.inst.aiming) AB.fire(a);
+    else {
+      const m = me(), z = a.zones.find((q) => q.foe === f.id && !q.landed && q.r && Math.hypot(q.x - m.x, q.y - m.y) < q.r + 12), away = z ? Math.atan2(m.y - z.y, m.x - z.x) : t * 0.9, r = z ? z.r + 30 : 40, c = z || f;
+      AB.input(a, { goTo: { x: c.x + Math.cos(away) * r, y: c.y + Math.sin(away) * r } });
+      if (t - hit > 2.2 && !f.hidden) { hit = t; AB.input(a, { attack: m.moves[n++ % m.moves.length] }); }
+    }
+    AB.step(a, 1 / 30);
+    each(a, f, me(), can);
+  }
+}
+const WANTED = { gold_lump: 1, horn_stone: 1, miner_lamp: 1, magic_hat: 1, bait_fish: 1, stone: 1 }; // (what a fight asks you to use; the trail that leads there is only looked at)
+test("the eight mini bosses, in the levels as they are with every switch on: the gold, stones, lamps, hats, fish and prints can be walked to", () => {
+  const found = {};
+  for (const [id, where] of Object.entries({ alicanto: { canyon: [1, 5] }, dokkaebi: { willow: [1, 8, 10] }, dahu: { pass: [6, 10] }, karkadann: { ember: [1, 9] }, kui: { storm: [3] }, bluecap: { grotto: [1, 4], mines: [2] }, berberoka: { mistmere: [4, 9] }, amphisbaena: { dungeon: [4, 11], fort: [1, 8] } })) for (const [areaId, seeds] of Object.entries(where)) for (const seed of seeds) {
+    const seen = new Set();
+    bout(id, areaId, seed, (a, f, m, can) => {
+      const list = [...a.things.filter((t) => t.of === f.id && WANTED[t.kind]), ...(m && id === "dokkaebi" ? ((f.show && f.show.prints) || []).filter((p) => p.last).map((p) => ({ kind: "print", x: p.x, y: p.y })) : [])];
+      for (const p of list) {
+        const key = `${p.kind} ${Math.round(p.x)},${Math.round(p.y)}`;
+        if (seen.has(key)) continue;
+        seen.add(key); found[p.kind] = (found[p.kind] || 0) + 1;
+        assert.equal(AB.floorOf(a, p), AB.floorOf(a, f), `${id}, ${areaId}, seed ${seed}: ${key} on its floor`);
+        const by = (q) => joined({ inst: a.inst, map: a.map, high: a.high }, { x: q.x, y: q.y }, p.x, p.y, can);
+        assert.ok(by(f) || (m && by(m)), `${id}, ${areaId}, seed ${seed}: one can walk to ${key}`);
+      }
+      if (m && id === "amphisbaena") assert.ok([[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].some(([x, y]) => can(f.x + x, f.y + y)), `${areaId}, seed ${seed}: its head is not in a wall`);
+    });
+  }
+  for (const k of ["gold_lump", "horn_stone", "miner_lamp", "magic_hat", "bait_fish", "print"]) assert.ok(found[k] >= 3, `${k}: ${found[k]} seen`);
+});
+
 test("the Tide leviathan's water never climbs a hill, at the bay or in High pass, and washes a sandbar away as before", () => {
   for (const [id, seeds] of Object.entries({ shore: [2, 19], pass: [5, 11] })) for (const seed of seeds) {
     const a = area(id, seed), f = guardian(a), top = HG.levelAt(a.high, f.home.x, f.home.y);

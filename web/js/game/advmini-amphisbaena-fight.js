@@ -21,6 +21,7 @@ export const AMPHISBAENA = {
 const mem = (f) => f.adv || (f.adv = {});
 /** Where a head is: 1 the waking one, -1 the other; closer in where a wall is in the way. */
 const headAt = (s, way, api) => { for (let r = AMPHISBAENA.long; r > 20; r -= 8) { const x = s.c.x + Math.cos(s.ang) * r * way, y = s.c.y + Math.sin(s.ang) * r * way * 0.85; if (r < 29 || api.canStand(x, y)) return { x, y }; } return { ...s.c }; };
+const armsAt = (c, ang, way) => ({ x: c.x + Math.cos(ang) * AMPHISBAENA.long * way, y: c.y + Math.sin(ang) * AMPHISBAENA.long * way * 0.85 });
 
 export default {
   id: "amphisbaena",
@@ -59,9 +60,15 @@ export default {
   tick: { amphisbaena(ctx) {
     const { a, f, me, api } = ctx, h = a.h || 1 / 30, s = mem(f), v = f.show || (f.show = { rig: "amphisbaena", gone: [], end: 1, awake: false }), T = api.time;
     v.now = T;
-    const put = () => { const p = headAt(s, s.on || -1, api); api.teleport(p.x, p.y); const m = v.mid || (v.mid = { ...s.c }), k = Math.min(1, h * 9); m.x += (s.c.x - m.x) * k; m.y += (s.c.y - m.y) * k; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; };
+    const slide = () => { // (a head against a wall: it slides off it, so neither head is ever in one)
+      const wall = [1, -1].filter((w) => { const p = armsAt(s.c, s.ang, w); return !api.canStand(p.x, p.y); });
+      if (wall.length !== 1) return;
+      const n = Math.min(4, AMPHISBAENA.long * 2.5 * h), x = s.c.x - Math.cos(s.ang) * wall[0] * n, y = s.c.y - Math.sin(s.ang) * wall[0] * n; if (api.canStand(x, y)) s.c = { x, y };
+    };
+    const put = () => { slide(); const p = headAt(s, s.on || -1, api); api.teleport(p.x, p.y); const m = v.mid || (v.mid = { ...s.c }), k = Math.min(1, h * 9); m.x += (s.c.x - m.x) * k; m.y += (s.c.y - m.y) * k; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; };
     if (!s.c || (s.mode && s.mode !== "rest" && Math.hypot(me.x - s.c.x, me.y - s.c.y) > AMPHISBAENA.leash)) { // (its sleeping head lies on its own spot, its body beside it, on the side there is room)
-      const way = api.canStand(f.home.x + AMPHISBAENA.long * 0.6, f.home.y) ? 1 : -1; s.c = { x: f.home.x + AMPHISBAENA.long * way, y: f.home.y }; s.ang = way > 0 ? 0 : Math.PI; s.end = 1; v.mid = null; if (s.mode) { s.mode = null; f.hp = f.max; } }
+      const lies = [0, Math.PI, 0.6, -0.6, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2].map((ang) => { const c = armsAt(f.home, ang, 1), h2 = armsAt(c, ang, 1); return { ang, c, room: (api.canStand(c.x, c.y) ? 2 : 0) + (api.canStand(h2.x, h2.y) ? 1 : 0) }; });
+      const best = lies.find((q) => q.room === 3) || lies.find((q) => q.room === 2) || lies[0]; s.c = best.c; s.ang = best.ang; s.end = 1; v.mid = null; if (s.mode) { s.mode = null; f.hp = f.max; } }
     if (rest({ ...ctx, d: Math.hypot(me.x - s.c.x, me.y - s.c.y) }, s, v, T, { ...AMPHISBAENA, leash: 1e9 }, () => { s.mode = "up"; s.rollAt = T + 2; s.on = 1; s.lie = 0; say(api, "Run round and hit the sleeping head: it wakes and bites the other!"); })) { v.pose = "rest"; v.awake = false; v.mid = { ...s.c }; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; f.x = f.home.x; f.y = f.home.y; return true; }
     const mx = me.x - s.c.x, my = me.y - s.c.y, m = Math.hypot(mx, my);
     if (m < AMPHISBAENA.coils && m > 0.5 && s.mode !== "roll" && !me.dash && !me.air && !(a.jump && a.jump.who === me)) { const x = s.c.x + (mx / m) * AMPHISBAENA.coils, y = s.c.y + (my / m) * AMPHISBAENA.coils; if (api.canStand(x, y)) { me.x = x; me.y = y; } }

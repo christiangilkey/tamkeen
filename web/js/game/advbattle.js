@@ -245,7 +245,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
-  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
+  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -1790,7 +1790,7 @@ function foeCtx(a, f, extra = {}) {
     clear: (kind) => { if (Array.isArray(a[kind])) a[kind] = a[kind].filter((o) => o.foe !== f.id); },
     shielded: () => shielded(a),
     blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; if (a.ground.blocksShot(a.map, x, y) && !breaks(a, x, y)) return true; } return false; }, // (a rock or a tree that breaks is no cover)
-    canStand: a.bossIdeas && f.guardian ? (x, y) => stands(x, y) && joined(a, f, x, y, stands) : stands, // (prototype adv_boss_ideas: nor up on a cliff or behind a wall, advreach.js)
+    canStand: (f.guardian && (a.bossIdeas || a.bossesNew)) || statsOf(f).mini ? (x, y) => stands(x, y) && joined(a, f, x, y, stands) : stands, // (prototypes adv_boss_ideas, adv_bosses_new, adv_minibosses: nor up on a cliff or behind a wall, advreach.js)
     treads: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")), // (whether any creature can: an Ifrit walks on coals, the player's may not)
     rand: () => a.rand(),
     clearAt: (x, y) => !hiddenAt(a, x, y) && shownAt(a, x, y), // (nothing stands in front of it, and the screen shows it: advsight.js)
