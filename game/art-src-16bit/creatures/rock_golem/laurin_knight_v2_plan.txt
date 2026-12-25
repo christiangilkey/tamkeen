@@ -1,0 +1,491 @@
+# Laurin, crystal knight v2 (2026-12-24): a hunched build, a big low head, a dark face with glowing eyes, ~45% crystal.
+# Render: python laurin_seg2png.py laurin_knight_v2_plan.txt out.png (pass 1 materials, pass 2 hand-typed shading).
+# Pass 1, material map: c crystal, h far crystal, s stone, f far stone, k dark face, e eye, r rose
+SIZE 57 57
+K a=#9babb2 c=#1ebc73 h=#239063 s=#625565 f=#3e3546 k=#313638 e=#f9c22b r=#e83b3b O=#2e222f
+# far arm: chunky forearm hanging down and back, claws; crystal plates and a blade curving down behind
+24 13:fffff
+25 12:ffffff
+26 11:ffffff
+27 10:fffffff
+28 9:fffffff
+29 9:ffffffff
+30 8:fffffffff
+31 7:ffffffffff
+32 7:ffffffffff
+33 7:ffffffffff
+34 7:fffffffff
+35 8:ffffffff
+36 8:fffffff
+37 8:f.f.f.f
+38 9:f.f.f
+29 7:hh
+30 6:hhh
+31 5:hhh
+32 3:hhhh
+33 2:hhhhh
+34 2:hhhhh
+35 1:hhhhh
+36 1:hhhh
+37 1:hhhh
+38 1:hhh
+39 1:hhh
+40 1:hhh
+41 1:hhh
+42 1:hh
+43 1:hh
+44 2:hh
+45 2:hh
+46 3:h
+47 3:h
+# far leg: thigh, crystal knee plate and spike, calf spur, clawed foot
+38 19:ffffffff
+39 18:fffffffff
+40 17:ffffffffff
+41 16:ffffffffff
+42 16:fffffffff
+43 15:hhhhhhhhh
+44 15:hhhhhhhh
+42 25:hh
+43 24:hhh
+45 16:fffffff
+46 16:fffffff
+47 16:fffffff
+48 16:fffffff
+49 16:fffffff
+46 14:hh
+47 14:hh
+48 15:h
+50 16:ffffffff
+51 15:fffffffff
+52 14:ffffffffff
+53 13:ffffffffffff
+54 13:fffffffffffff 26:h
+55 13:ffffffffffff 25:h.h
+# back crystals: four big shards growing up out of the hump
+01 16:c
+02 16:cc
+03 16:ccc
+04 17:ccc
+05 17:cccc
+06 17:ccccc
+07 18:ccccc
+08 18:cccccc
+09 19:cccccc
+10 19:ccccccc
+11 20:ccccccc
+12 20:cccccccc
+13 21:cccccccc
+14 21:ccccccccc
+15 22:ccccccccc
+16 22:ccccccccc
+17 23:cccccc
+03 31:c
+04 31:cc
+05 30:ccc
+06 30:ccc
+07 30:cccc
+08 29:ccccc
+09 29:ccccc
+10 29:cccccc
+11 28:cccccc
+12 28:ccccccc
+13 28:ccccccc
+14 28:cccccccc
+15 28:cccccccc
+16 29:ccccccc
+05 25:c
+06 25:cc
+07 25:cc
+08 24:ccc
+09 24:ccc
+10 24:cccc
+11 25:ccc
+12 25:ccc
+10 3:c
+11 4:cc
+12 5:ccc
+13 6:cccc
+14 7:cccccc
+15 8:ccccccc
+16 10:cccccccc
+17 11:cccccccc
+18 12:cccccccc
+19 13:ccccccc
+20 14:ccccc
+21 15:ccc
+# hunched body
+16 24:ssssssssssss
+17 21:ssssssssssssssss
+18 19:ssssssssssssssssss
+19 18:sssssssssssssssssss
+20 17:ssssssssssssssssssss
+21 16:sssssssssssssssssssss
+22 15:ssssssssssssssssssssss
+23 15:sssssssssssssssssssssss
+24 15:sssssssssssssssssssssss
+25 15:sssssssssssssssssssssss
+26 15:ssssssssssssssssssssssss
+27 16:sssssssssssssssssssssss
+28 16:ssssssssssssssssssssssss
+29 16:sssssssssssssssssssssssss
+30 17:sssssssssssssssssssssssss
+31 17:sssssssssssssssssssssssss
+32 17:sssssssssssssssssssssssss
+33 18:ssssssssssssssssssssssss
+34 18:sssssssssssssssssssssss
+35 18:sssssssssssssssssssssss
+36 19:sssssssssssssssssssss
+37 19:ssssssssssssssssssss
+38 20:sssssssssssssssssss
+39 21:sssssssssssssssss
+40 23:ssssssssssssss
+# chest crystal with the rose, under the chin
+28 35:cccc
+29 34:ccrrcc
+30 33:ccrrrrcc
+31 33:ccrrrrcc
+32 34:ccrrcc
+33 35:cccc
+# near leg: thick, bent; crystal knee spike and shin plate; clawed foot
+39 29:sssssssss
+40 29:ssssssssss
+41 30:ssssssssss
+42 31:ssssssssss
+43 32:ssssssss
+44 32:ssssss
+45 32:sssss
+46 32:ssssss
+47 32:ssssss
+48 32:ssssss
+49 32:sssssss
+50 31:ssssssss
+51 31:sssssssss
+52 30:sssssssssss
+53 30:ssssssssssss
+54 29:ssssssssssssss
+55 29:sssssssssssss
+46 38:cc
+47 38:cc
+48 38:c
+53 42:c
+54 43:c.c
+55 42:c.c.c
+# big head, low and forward; thorn crown; dark face with eyes only
+15 39:sssssssssss
+16 38:sssssssssssss
+17 37:sssssssssssssss
+18 37:ssssssssssssssss
+19 37:ssssssssssssssss
+20 37:sssssss 44:kkkkkkkkk
+21 37:ssssss 43:kkkkkkkkkk
+22 37:ssssss 43:kkkeekkeek
+23 37:ssssss 43:kkkkkkkkkk
+24 37:ssssss 43:kkkkkkkkk
+25 38:ssssss 44:kkkkkkk
+26 38:sssssssssssss
+27 39:sssssssssss
+28 40:sssssssss
+29 41:ssssss
+09 47:c
+10 35:c 46:cc
+11 36:c 42:c 46:cc
+12 37:c 41:cc 45:ccc 50:c
+13 38:ccccccccccccc
+14 39:cccccccccc
+# near shoulder: crystal pauldron
+17 23:c
+18 23:cc 29:c
+19 24:ccc 29:cc
+20 24:cccc 29:ccc 34:c
+21 22:cccccccccccccc
+22 21:ccccccccccccccc
+23 21:ccccccccccccccc
+24 22:ccccccccccccc
+25 23:ccccccccccc
+26 25:ccccccc
+# near arm: thick upper arm hanging at the side, chunky forearm angled forward, fist and claws
+27 23:aaaaaaaa
+28 23:aaaaaaaa
+29 23:aaaaaaaaa
+30 23:aaaaaaaaa
+31 24:aaaaaaaaa
+32 24:aaaaaaaaa
+33 24:aaaaaaaaaa
+34 24:aaaaaaaaaaa
+35 25:aaaaaaaaaaaa
+36 26:aaaaaaaaaaaa
+37 27:aaaaaaaaaaaa
+38 29:aaaaaaaaaaa
+39 31:aaaaaaaaaa
+40 33:aaaaaaaaaa
+41 34:aaaaaaaaaa
+42 35:aaaaaaaaaa
+43 35:aaaaaaaaaa
+44 36:aaaaaaaa
+45 36:c.c.c.c
+46 37:c.c.c
+33 21:ccc
+34 20:ccc
+35 21:cc
+# gauntlet ridge along the forearm, running into the blade that grows forward and up from the wrist
+34 33:cc
+35 34:ccc
+36 35:cccc
+37 36:cccc
+38 37:cccc
+39 38:cccc
+40 40:ccc
+24 55:c
+25 54:cc
+26 54:cc
+27 53:ccc
+28 52:cccc
+29 51:ccccc
+30 50:cccccc
+31 49:cccccc
+32 48:ccccccc
+33 47:ccccccc
+34 46:ccccccc
+35 45:ccccccc
+36 44:ccccccc
+37 43:ccccccc
+38 42:ccccccc
+39 41:cccccc
+40 41:cccc
+# more crystal: wider blades, forearm gauntlets, far shin plate, spikes on the back edge
+36 1:hhhhh
+37 1:hhhhh
+38 1:hhhh
+39 1:hhhh
+40 1:hhhh
+41 1:hhh
+42 1:hhh
+43 1:hhh
+44 2:hhh
+30 10:hhhh
+31 9:hhhhh
+46 21:hh
+47 21:hh
+48 21:hh
+49 21:h
+22 12:ccc
+23 11:cccc
+24 12:cccc
+26 12:cccc
+27 11:ccccc
+28 12:cccc
+# still more crystal: crown thorns taller, a fuller gauntlet, a hip cluster, knee and shin plates, fatter back shards
+07 48:c
+08 47:c
+09 41:c
+10 42:c
+10 51:c
+11 50:c
+08 33:c
+09 34:c
+35 33:cccc
+36 34:ccccc
+37 35:ccccc
+38 36:ccccc
+39 37:ccccc
+33 17:cc
+34 16:cccc
+35 16:ccccc
+36 17:ccccc
+37 18:cccc
+38 19:ccc
+41 16:hhh
+42 16:hhhh
+45 37:cc
+49 38:cc
+50 39:c
+05 21:c
+06 22:c
+07 23:c
+08 24:c
+09 25:c
+12 28:c
+13 29:c
+14 8:c
+15 9:c
+16 9:c
+17 10:c
+18 11:c
+06 33:c
+07 34:c
+08 34:c
+09 34:c
+10 35:c
+11 34:c
+12 35:c
+13 35:c
+14 36:c
+15 36:c
+13 10:c
+14 13:c
+15 15:c
+16 18:c
+17 19:c
+36 6:h
+37 6:h
+38 5:hh
+39 5:hh
+40 5:h
+39 20:cc
+52 28:cc
+53 28:c
+27 7:hh
+26 8:h
+# ---- pass 2, hand-typed shading: charcoal rock lit from the top left, crystal facets in five tones, dark face ----
+K O=#2e222f K=#313638 d=#3e3546 m=#625565 n=#7f708a w=#9babb2 1=#165a4c 2=#239063 3=#1ebc73 4=#91db69 5=#cddf6c W=#ffffff Y=#f9c22b y=#fbff86 q=#ae2334 R=#e83b3b p=#f68181 P=#fca790
+# back shards
+01 16:4
+02 16:43
+03 16:453 31:4
+04 17:452 31:43
+05 17:45332 25:4 30:453
+06 17:453322 25:43 30:4532
+07 18:453322 25:43 30:45322 48:4
+08 18:453322143 29:453322 47:4
+09 19:45332143 29:453322 41:4 47:3
+10 3:4 19:453321432 29:4533222 42:3 46:43 51:4
+11 4:34 20:453321421453322 36:_ 42:3 46:43 50:3
+12 5:345 20:4533221145333221 37:_ 41:43 45:453 50:2
+13 6:23454 21:453322114333221 38:4543433453221
+14 7:2234543 21:3432221133222111 39:2333322211
+15 8:22234543 22:222111122221111
+16 9:1223445321 22:11
+17 10:1122344321
+18 11:11223321
+19 13:11222
+20 14:112
+21 15:1
+# hump, back and the pauldron
+16 24:mmnnmmmmmmdd
+17 21:mn4mmmmmmmmmdddK
+18 19:nmmm45mmdd4mmddddK
+19 18:nmmddd453dd43mddddK
+20 17:nmmdddd4532d453dd4dK
+21 16:nmmddd45544354433221K
+22 12:432nmmddd345433445433221
+23 11:4321mmmddd234332334322211
+24 12:4322nmmddd1233223322111
+25 12:dKKnmmddddd11222322111
+26 8:3 11:d4322nmmmddddd1122111
+27 7:32 10:d43221nmmdddK
+28 9:dKK3221mmmdddK
+29 7:23ddKKKKKmmddddK
+30 6:321d3432KKOmmdddK
+31 5:321d34321KKOmmddddK
+32 3:3321ddKKKKKKKOmdddddK
+33 2:34321dKKKKKKKKO43dK432
+34 2:34221dKKKKKKKO4532432K
+35 1:34321..dKKKKKOO3432221dK
+36 1:342211.dKdKdKO..23321dddK
+37 1:332211.d.d.d.d...1221ddddK
+38 1:232111..K.K.K.....121ddddddK
+39 1:232111...........dK11ddddddddK
+40 1:23211...........ddKKKKKdmmmmmmdd
+41 1:221
+42 1:221
+43 1:221
+44 2:221
+45 2:21
+46 3:2
+47 3:1
+22 36:K
+23 36:K
+24 35:dK
+# head
+15 39:mnnnnmmmmdd
+16 38:mnnnnnmmmmmdd
+17 37:Kmmnnmmmmmmmmdd
+18 37:Kdmmmmmmmmmmmddd
+19 37:Kddmmmmmnnnnnmmd
+20 37:KmmmdddOOOOOOOOO
+21 37:KmmmddKKKOOKKOOK
+22 37:KmmdddKKOyYOKyYO
+23 37:KmmdddKKKOOKKOOK
+24 37:KmddddKKKKKKKKK
+25 34:dddKKmddddKKKKKKK
+26 32:ddddKKdmmmmmmmmmddd
+27 31:dddddddKKddddddddKK
+28 31:dddd3453KKdddddddK
+29 32:dd23pR32dKKKKKK
+30 32:K34pRpR21d
+31 33:33RqRq21d
+32 33:d23qq21dK
+33 34:d1221ddK
+34 35:ddddKK
+35 37:dddK
+36 39:K
+# near arm: lit on its left, dark on its right; fist and claws
+27 23:dmmmmddK
+28 23:nmmmmmdK
+29 23:nnmmmmmdK
+30 23:nnmmmmmdK
+31 24:nmmmmmmdK
+32 24:nmmmmmmdK
+33 24:nnmmmmmmdK
+34 24:nmmmmmmdd45
+35 25:nmmmmmmd4543
+36 26:Kdmmmmmm45433
+37 27:Kdmmmmmm45433
+38 29:Kdmmmmm34432
+39 31:Kddmmm2344332221
+40 33:Kdmmmmm12221
+41 34:Kmnnnmmmdd
+42 35:dmmmmmmddK
+43 35:KdmKdmKdmK
+44 36:dKdKdKdK
+45 36:414.4.4
+46 37:232.2
+# blade growing out of the wrist, forward and up
+24 55:W
+25 54:53
+26 54:43
+27 53:453
+28 52:4532
+29 51:45332
+30 50:453322
+31 49:453322
+32 48:4533221
+33 47:4533221
+34 46:4533221
+35 45:4533221
+36 44:4533221
+37 43:4533221
+38 42:4533221
+# legs
+41 16:343dKKKKKO 30:Kmmd
+42 16:3432KKKKO32 31:Kmmd
+43 15:344332222232 32:Kmm
+44 15:23322111 32:Kmmd
+45 16:dKKKKKO 32:nmmd
+46 14:32dKKKO32 32:nmmdd232.2
+47 14:21dKKKO32 32:nmmmdd43
+48 15:1dKKKO21 32:nmmmdd3
+49 16:dKKKK2O 32:nmmmdK32
+50 16:ddKKKKKO 31:nmmmmddK2
+51 15:dddKKKKKO 31:nmmmmmddK
+52 14:ddddKKKKKO 28:43nnmmmmmmddK
+53 13:dKKKKKKKKKKO 28:2.dmmmmmmmmddK4
+54 13:KKKKKKKKKKKKO2 29:dddddddddddddd3.4
+55 13:KKKKKKKKKKKK1.2 29:KKKKKKKKKKKKK2.3.3
+# cracks with green light, flecks of texture
+16 42:K
+17 42:3
+18 43:K
+26 19:K
+27 19:3
+28 20:3
+29 20:K
+39 26:K
+40 26:3
+48 34:K
+49 34:3
+22 17:K
+31 19:n
+33 20:d
+OUTLINE
