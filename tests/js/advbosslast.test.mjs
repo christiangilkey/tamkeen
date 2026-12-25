@@ -1,9 +1,11 @@
-// The Mumbler, with one idea (prototype adv_boss_ideas): it hears and can't see. It has no stunned moment to wait for.
+// Two guardians with one idea each (prototype adv_boss_ideas), neither with a stunned moment to wait for: the Mumbler, who
+// hears and can't see; Static, taken apart piece by piece.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROUND } from "./roundcanvas.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import { HEAR, unheard } from "../../web/js/game/advboss-mumbler.js";
+import { JUNK, PIECES, sideOf } from "../../web/js/game/advboss-static.js";
 import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -24,7 +26,7 @@ function spot(a, p, r, q = null, off = 0) { for (const d of [r, r + 8, r - 8, r 
 const near = (x, y, e = 1e-6) => Math.abs(x - y) < e;
 
 test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
-  for (const [area, ids] of Object.entries({ dungeon: ["mumbler_slam", "mumbler_rush", "mumbler_ring"]})) {
+  for (const [area, ids] of Object.entries({ dungeon: ["mumbler_slam", "mumbler_rush", "mumbler_ring"], fort: ["junk_door", "junk_barrel", "junk_horn", "junk_shove"]})) {
     const out = {};
     for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
     if (process.env.SHOW) console.log(area, out);
@@ -33,8 +35,8 @@ test("every attack of theirs can be walked out of, with no jump, the area's own 
   }
 });
 
-test("it is never stunned by its own idea: there is no moment to wait for", () => {
-  for (const area of ["dungeon"]) { const { a, f } = open(area, 4); let i = 0; run(a, 50, (t) => { if (t > i * 1.5) { i++; const p = spot(a, f, 48); if (p) put(a, p.x, p.y); if (f.hp > f.max * 0.2) blow(a, f, i % 2 ? "tackle" : "ember", 10); } assert.ok(!(f.dizzy > 0), `${area} at ${t.toFixed(1)} s`); }); assert.ok(f.hp < f.max * 0.6, area); }
+test("none of them is ever stunned by its own idea: there is no moment to wait for", () => {
+  for (const area of ["dungeon", "fort"]) { const { a, f } = open(area, 4); let i = 0; run(a, 50, (t) => { if (t > i * 1.5) { i++; const p = spot(a, f, 48); if (p) put(a, p.x, p.y); if (f.hp > f.max * 0.2) blow(a, f, i % 2 ? "tackle" : "ember", 10); } assert.ok(!(f.dizzy > 0), `${area} at ${t.toFixed(1)} s`); }); assert.ok(f.hp < f.max * 0.6, area); }
 });
 
 // ---------- the Mumbler ----------
@@ -71,10 +73,36 @@ test("a chain rattles over every other sound; later on it hears steps, and a cha
   assert.ok(near(hp - f.hp, f.max * HEAR.hurt, 0.01), `${hp - f.hp}`); assert.notEqual(d.state, "hangs"); assert.ok(!f.dizzy);
 });
 
+// ---------- Static ----------
+const beside = (a, f, id, r = 40) => { const p = PIECES.find((q) => q.id === id); Object.assign(me(a), { x: f.x + Math.cos(p.at) * r, y: f.y + Math.sin(p.at) * r }); };
+const off = (a, f, id) => { let n = 0; while (f.adv.on.some((p) => p.id === id) && n++ < 60) { beside(a, f, id); blow(a, f, n % 2 ? "tackle" : "ember", 20); } };
+test("a blow lands on the piece on your side; a bare side only shakes it, and the same blow twice does less", () => {
+  const { a, f } = open("fort", 2); run(a, 0.2); const s = f.adv; assert.equal(s.on.length, 4); assert.equal(sideOf(f, f.x - 40, f.y + 3), "door"); assert.equal(sideOf(f, f.x + 2, f.y - 40), "horn");
+  beside(a, f, "barrel"); assert.ok(near(blow(a, f, "tackle"), 10 * JUNK.on)); assert.ok(s.on.find((p) => p.id === "barrel").left < f.max * JUNK.piece); assert.ok(near(s.on.find((p) => p.id === "door").left, f.max * JUNK.piece));
+  assert.ok(near(blow(a, f, "tackle"), 10 * JUNK.on * JUNK.same)); off(a, f, "barrel"); beside(a, f, "barrel"); assert.ok(near(blow(a, f, "shot"), 10 * JUNK.bare)); assert.ok(near(blow(a, f, "shot"), 10 * JUNK.least));
+  assert.ok(near(f.hp, f.max * (1 - JUNK.piece * 4) + s.on.reduce((n, p) => n + p.left, 0), 0.01), "its health is its pieces and the spark");
+});
+test("a piece off stays off, takes its attack with it, and leaves it quicker", () => {
+  const { a, f } = open("fort", 3); run(a, 0.2); off(a, f, "horn"); off(a, f, "door"); const s = f.adv; assert.deepEqual(s.on.map((p) => p.id).sort(), ["barrel", "shield"]); assert.equal(s.lying.length, 2);
+  const used = new Set(); run(a, 40, () => { for (const z of a.zones) if (z.foe === f.id) used.add(z.move); }); assert.ok(!used.has("junk_horn") && !used.has("junk_door"), [...used].join()); assert.ok(used.has("junk_barrel") && used.has("spark_spits")); assert.equal(s.on.length, 2);
+});
+test("the last piece off, the spark runs from junk to junk; found in one, that one is smashed, until there is nowhere left", () => {
+  const { a, f } = open("fort", 4); run(a, 0.2); for (const p of PIECES) off(a, f, p.id); const s = f.adv; assert.ok(near(f.hp, f.max * (1 - JUNK.piece * 4), 0.5), `${f.hp / f.max}`);
+  run(a, JUNK.fallS + 0.3); assert.equal(s.mode, "spark"); assert.equal(s.lying.length, 4); let smashed = 0;
+  for (let k = 4; k > 0; k--) { assert.equal(s.lying.length, k); run(a, 12, () => !!s.hid); assert.ok(s.hid, `it hides (${k} left)`); const e = blow(a, f, k % 2 ? "tackle" : "ember", 4); assert.ok(near(e, 4 * JUNK.found)); smashed++; AB.step(a, DT); assert.ok(!s.hid); }
+  assert.equal(s.lying.length, 0); assert.equal(smashed, 4); let went = 0, still = 0, was = { x: f.x, y: f.y }; run(a, 6, () => { const d = Math.hypot(f.x - was.x, f.y - was.y); if (d > 0.5) went++; else still++; was = { x: f.x, y: f.y }; }); assert.ok(went > 20 && still > 20, `${went} ${still}`); // (dashes, and stops for breath)
+  for (const at of [1, 2]) assert.ok(stand(a, f.x, f.y), String(at));
+});
+
+test("small and frightened, its attacks can still be walked out of", () => {
+  const out = {}; for (const seed of [1, 2]) { const { a, f } = open("fort", seed); run(a, 0.2); for (const p of PIECES) off(a, f, p.id); run(a, JUNK.fallS + 0.5); tried(a, f, 50, out, { start: seed, reach: 100, cues: true }); tried(a, f, 40, out, { start: seed, reach: 42, cues: true }); }
+  if (process.env.SHOW) console.log(out); for (const id of ["spark_spits", "spark_pop"]) { assert.ok(out[id], id); assert.ok(out[id].shut <= Math.max(1, out[id].n * 0.1), `${id}: shut ${out[id].shut} of ${out[id].n}`); }
+});
+
 test("each is drawn at every moment of its fight without a hitch, on a bare canvas", () => {
   const ctx = new Proxy({ ...ROUND }, { get: (t, k) => (k in t ? t[k] : k === "measureText" ? () => ({ width: 10 }) : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
   const strip = () => ({ img: {}, n: 6, size: 96 }), D = bossDress({ ctx, strip, want: () => null });
-  for (const area of ["dungeon"]) {
+  for (const area of ["dungeon", "fort"]) {
     const { a, f } = open(area, 6); let n = 0;
     run(a, 24, (t) => { n++; const p = n % 60 === 1 && spot(a, f, 46); if (p) { put(a, p.x, p.y); if (f.hp > f.max * 0.15) blow(a, f, n % 120 === 1 ? "tackle" : "ember", 40); }
       const v = { adv: { foes: a.foes.map((o) => ({ ...o, boss: o.guardian ? "x" : null, hurt: o.hurt > 0 })) }, zones: a.zones }, o = v.adv.foes[0]; assert.ok(dressOf(o), area);

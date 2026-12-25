@@ -37,6 +37,7 @@ import { FIRE_ROW } from "./advboss-ifrit.js";
 import { GEODE_ROW } from "./advboss-geode.js";
 import { HALVES_FOES, HALVES_ROW } from "./advboss-nasnas.js";
 import { HEAR_ROW } from "./advboss-mumbler.js";
+import { JUNK_ROW } from "./advboss-static.js";
 import { STORM_ROW } from "./advboss-marid.js";
 import { PAGE_ROW } from "./advboss-page.js";
 import { TIDE_ROW } from "./advboss-tide.js";
@@ -253,11 +254,11 @@ export const GUARDIANS = {
   }),
   // (prototype adv_boss_ideas: guardians with one idea each, in place of their area's while it is on, IDEA_ROWS; no area
   // is called by these names)
-  silat_you: SILAT_ROW, tide_sand: TIDE_ROW, page_ink: PAGE_ROW, fire_out: FIRE_ROW, storm_rods: STORM_ROW, geode_lights: GEODE_ROW, nasnas_halves: HALVES_ROW, mumbler_hears: HEAR_ROW,
+  silat_you: SILAT_ROW, tide_sand: TIDE_ROW, page_ink: PAGE_ROW, fire_out: FIRE_ROW, storm_rods: STORM_ROW, geode_lights: GEODE_ROW, nasnas_halves: HALVES_ROW, mumbler_hears: HEAR_ROW, static_junk: JUNK_ROW,
   witness: WITNESS_ROW, // (El Testigo; prototype adv_bosses_new, advboss-moves.js BOSS_OF: the red canyon's; off, no area has it)
 };
 /** Prototype adv_boss_ideas: the row that takes a guardian's place while it is on, by the area's own row. */
-export const IDEA_ROWS = { willow: "silat_you", shore: "tide_sand", mines: "page_ink", ember: "fire_out", storm: "storm_rods", grotto: "geode_lights", mistmere: "nasnas_halves", dungeon: "mumbler_hears" };
+export const IDEA_ROWS = { willow: "silat_you", shore: "tide_sand", mines: "page_ink", ember: "fire_out", storm: "storm_rods", grotto: "geode_lights", mistmere: "nasnas_halves", dungeon: "mumbler_hears", fort: "static_junk" };
 /** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);
  * at the last blow he flees, saying `flee`, and the run is won. */
 export const COLLECTOR = { guarded: GUARDIANS.archive.guarded, jar: { r: 90 }, makings: 6, flee: GUARDIANS.archive.flee };

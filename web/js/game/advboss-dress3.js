@@ -1,5 +1,5 @@
-// How the Mumbler is drawn while the prototype "adv_boss_ideas" is on (the fight: advboss-mumbler.js).
-// It joins advboss-dress.js's table, with its hooks.
+// How the Mumbler and Static are drawn while the prototype "adv_boss_ideas" is on (the fights: advboss-mumbler.js,
+// advboss-static.js). The two join advboss-dress.js's table, with its hooks.
 // Finished pictures are used where there are any; the rest is painted by code here, and is a STAND-IN for the art chat
 // (side-session-notes boss-art-needed.md lists every one).
 import { calm as wantsCalm } from "./daylight-ui.js";
@@ -9,7 +9,7 @@ const INK = "#2e222f", PALE = "#ffffff", STEEL = "#c7dcd0", GREY = "#9babb2", IR
 
 /** `cut(file, i)`: one frame of a strip; `want(file)`: a picture, or null till it is in; `puff`: a soft round; `half`: a
  * picture with a line round it; `ink`: a word written to fit (advboss-dress.js, advboss-dress2.js). */
-export function dressLast({ ctx, want, puff, half }) {
+export function dressLast({ ctx, want, puff, half, jag }) {
   /** Rings that open out from a point on the ground, broken, dark under pale: a sound. */
   function ripples(x, y, r, now, { slow = 1100, n = 3, col = PALE } = {}) {
     for (let q = 0; q < n; q++) {
@@ -45,7 +45,62 @@ export function dressLast({ ctx, want, puff, half }) {
     for (const [g, col] of [[2, INK], [0, "#905ea9"], [-4, PLUM]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-7 * k - g, 2); ctx.quadraticCurveTo(-13 * k - g, -20 * k, 0, -28 * k - g); ctx.quadraticCurveTo(13 * k + g, -20 * k, 7 * k + g, 2); ctx.closePath(); ctx.fill(); }
     ctx.restore();
   }
+  // ---------- Static's junk ----------
+  const box = (x, y, w, h, col, edge = INK) => { ctx.fillStyle = edge; ctx.fillRect(R(x) - 1, R(y) - 1, R(w) + 2, R(h) + 2); ctx.fillStyle = col; ctx.fillRect(R(x), R(y), R(w), R(h)); };
+  /** STAND-IN: one piece of the fort's junk, about its middle. `k`: how whole it is (cracks as it wears down). */
+  function piece(id, x, y, turn = 0, size = 1, k = 1) {
+    ctx.save(); ctx.translate(R(x), R(y)); if (turn) ctx.rotate(turn); if (size !== 1) ctx.scale(size, size);
+    if (id === "door") { box(-11, -25, 22, 50, "#9e4539"); ctx.fillStyle = "#cd683d"; for (const q of [-9, -2, 5]) ctx.fillRect(q, -24, 5, 48); ctx.fillStyle = INK; ctx.fillRect(-11, -16, 22, 5); ctx.fillRect(-11, 11, 22, 5); ctx.fillStyle = GREY; ctx.fillRect(-10, -15, 20, 3); ctx.fillRect(-10, 12, 20, 3); ctx.fillStyle = "#f9c22b"; ctx.fillRect(4, -2, 4, 5); }
+    else if (id === "barrel") { const img = want("battle/terrain/prop_barrel.png"); if (img) ctx.drawImage(img, 0, 0, 16, 32, -14, -36, 28, 56); else { box(-12, -17, 24, 34, "#cd683d"); ctx.fillStyle = INK; ctx.fillRect(-12, -9, 24, 3); ctx.fillRect(-12, 7, 24, 3); } }
+    else if (id === "shield") { for (const [r, col] of [[19, INK], [17, STEEL], [14, "#ae2334"], [6, INK], [5, "#f9c22b"]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, TURN); ctx.fill(); } ctx.fillStyle = "#e83b3b"; ctx.fillRect(-9, -9, 5, 5); }
+    else { for (const [w, col] of [[4, INK], [0, "#f9c22b"], [-5, "#fbb954"]]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, 9 + w); ctx.beginPath(); ctx.moveTo(-17, 9); ctx.quadraticCurveTo(2, 14, 11, -7); ctx.stroke(); } box(5, -17, 17, 9, "#f9c22b"); ctx.fillStyle = INK; ctx.fillRect(8, -15, 11, 5); }
+    if (k < 0.67) { ctx.fillStyle = INK; for (const [dx, dy] of k < 0.34 ? [[-6, -8], [-4, -5], [-5, -2], [-2, 1], [4, 5], [6, 8], [3, 10], [6, -10], [4, -7]] : [[-6, -8], [-4, -5], [-5, -2]]) ctx.fillRect(dx, dy, 3, 3); }
+    ctx.restore();
+  }
+  /** The spark itself: STAND-IN, a small ragged star with the pink eyes of its old picture. */
+  function spark(x, y, now, r = 9, scared = false) {
+    const calm = wantsCalm(), turn = calm ? 0 : now / 260;
+    puff(x, y, r * 2.4, "#8fd3ff", 0.35); puff(x, y, r * 1.6, PALE, 0.35);
+    for (const [g, col] of [[3, INK], [0, "#8fd3ff"], [-3, PALE]]) { ctx.fillStyle = col; ctx.beginPath(); for (let q = 0; q < 16; q++) { const a = (q / 16) * TURN + turn, d = (q % 2 ? r * 0.62 : r * (1.15 + (calm ? 0 : 0.22 * Math.sin(now / 50 + q * 2)))) + g; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = INK; ctx.fillRect(R(x) - 5, R(y) - 4, 4, scared ? 6 : 5); ctx.fillRect(R(x) + 1, R(y) - 4, 4, scared ? 6 : 5); ctx.fillStyle = "#f04f78"; ctx.fillRect(R(x) - 4, R(y) - 3, 2, 3); ctx.fillRect(R(x) + 2, R(y) - 3, 2, 3); ctx.fillStyle = INK; ctx.fillRect(R(x) - 2, R(y) + 4, 4, scared ? 3 : 1);
+  }
+  const SEAT = { door: [-31, -36, 0.05], barrel: [31, -36, 0], shield: [0, -23, 0], horn: [0, -76, 0] };
   return {
+    junk: {
+      ground(f, now) {
+        const s = f.show, T = s.now || 0;
+        if (f.leaving) { const t = f.leaveT || 0; for (const q of s.lying) piece(q.id, q.x, q.y - 10, 1.4); spark(f.x + Math.sin(t * 14) * 10, f.y - 10 - t * 120, now, 8 * (1 - t * 0.5)); return; } // (beaten, it flies off up and away)
+        if (s.junk !== "whole") return;
+        const live = s.on.map((p) => p.id); // (which sides still have something on them: a bracket on the floor at each)
+        for (const [id, dx, dy, w, h] of [["door", -46, 0, 4, 22], ["barrel", 46, 0, 4, 22], ["shield", 0, 30, 26, 4], ["horn", 0, -34, 26, 4]]) if (live.includes(id)) { ctx.fillStyle = INK; ctx.fillRect(R(f.x + dx - w / 2) - 1, R(f.y - 4 + dy - h / 2) - 1, w + 2, h + 2); ctx.fillStyle = "#f9c22b"; ctx.fillRect(R(f.x + dx - w / 2), R(f.y - 4 + dy - h / 2), w, h); }
+        void T;
+      },
+      things(f) { return f.leaving ? [] : f.show.lying.map((q) => ({ kind: "junk_piece", x: q.x, y: q.y, q, now: f.show.now })); },
+      stays: () => true, // (its old picture, a box with a screen, is never shown)
+      picture(f, now, fr, x, y) {
+        const s = f.show, T = s.now || 0, calm = wantsCalm();
+        if (s.junk === "spark") { const hop = s.runs && !calm ? Math.abs(Math.sin(now / 70)) * 6 : 0; if (s.hid) { spark(x + (calm ? 0 : R(Math.sin(now / 45))), y - 26, now, 5, true); return 46; } spark(x, y - 11 - hop, now, 9, true); return 26; }
+        const fall = s.junk === "falls" ? s.t : 0, k = (1 - 0.08 * s.off) * (1 - fall * 0.45), step = calm ? 0 : Math.sin(now / 170) * (f.moving ? 0.045 : 0.012), swing = f.act && !calm ? Math.sin(Math.min(1, f.act.t / 0.8) * Math.PI) : 0;
+        ctx.save(); ctx.translate(x, y); ctx.scale(k, k * (1 - fall * 0.6)); ctx.rotate(step + fall * 0.5);
+        for (const q of [-1, 1]) { const up = f.moving && !calm ? Math.max(0, Math.sin(now / 130 + (q > 0 ? 3.1 : 0))) * 4 : 0; box(q * 13 - 8, -15 - up, 16, 15, "#cd683d"); ctx.fillStyle = "#9e4539"; ctx.fillRect(q * 13 - 6, -13 - up, 12, 2); ctx.fillRect(q * 13 - 6, -5 - up, 12, 2); } // (two crates for feet)
+        for (const [x0, y0, x1, y1] of [[-14, -14, -18, -60], [14, -14, 18, -60], [-18, -60, 18, -60], [-16, -36, 16, -36], [-18, -60, 14, -14], [0, -60, 0, -72]]) for (const [w, col] of [[7, INK], [4, IRON]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } // (bent iron bars, and the spark inside)
+        spark(0, -46, now, 8 + s.off, s.off > 2);
+        for (const p of ["horn", "door", "barrel", "shield"]) {
+          const q = s.on.find((o) => o.id === p); if (!q) continue;
+          const [sx, sy, r] = SEAT[p], jolt = T - q.at < 0.3 && !calm ? Math.sin(T * 70) * 3 : 0, loose = q.k < 0.34 && !calm ? Math.sin(now / 90) * 0.09 : 0, use = f.act && f.act.move === { door: "junk_door", barrel: "junk_barrel", shield: "junk_shove", horn: "junk_horn" }[p] ? swing : 0;
+          piece(p, sx + jolt, sy - use * 14, r + loose + (1 - q.k) * 0.22 * (sx < 0 ? -1 : 1) + use * 0.35 * (sx < 0 ? -1 : 1), 1 + use * 0.12, q.k);
+        }
+        ctx.restore();
+        return R(94 * k * (1 - fall * 0.5));
+      },
+      over(f, now) {
+        const s = f.show, T = s.now || 0;
+        if (s.smash) { const t = clamp((T - s.smash.at) / 0.7); for (let q = 0; q < 12; q++) { const a = q * 0.524; ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(R(s.smash.x + Math.cos(a) * 34 * t), R(s.smash.y - 8 + Math.sin(a) * 20 * t - 24 * Math.sin(Math.PI * t))); ctx.rotate(q + t * 6); ctx.fillStyle = INK; ctx.fillRect(-4, -2, 8, 5); ctx.fillStyle = q % 2 ? "#cd683d" : GREY; ctx.fillRect(-3, -1, 6, 3); ctx.restore(); } }
+        if (s.junk === "whole" && !wantsCalm() && Math.floor(now / 300) % 4 === 0) jag(f.x - 14, f.y - 52, f.x + 12, f.y - 34, now, 1);
+        if (s.junk === "falls") for (let q = 0; q < 8; q++) { const t = clamp(s.t * 1.3 - q * 0.04), a = q * 0.785; puff(f.x + Math.cos(a) * 44 * t, f.y - 4 + Math.sin(a) * 18 * t, 8 * (1 - t) + 2, GREY, 0.7 * (1 - t)); }
+      },
+      wet: (f) => f.show.junk === "spark",
+    },
     hears: {
       ground(f, now) {
         const s = f.show, T = s.now || 0;
@@ -79,6 +134,13 @@ export function dressLast({ ctx, want, puff, half }) {
     },
     thing(t, now) {
       if (t.kind === "hear_chain") { chain(t.c, now, t.now); return true; }
+      if (t.kind === "junk_piece") { // where it fell; it shakes while the spark is in it
+        const q = t.q, k = clamp((t.now - q.at) / 0.4), x = q.from.x + (q.x - q.from.x) * k, y = q.from.y + (q.y - 12 - q.from.y) * k - 16 * Math.sin(Math.PI * k), shake = q.hid && !wantsCalm() ? Math.sin(now / 40) * 2 : 0;
+        ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(q.x), R(q.y), 24, 7, 0, 0, TURN); ctx.fill();
+        piece(q.id, x + shake, y + (q.id === "barrel" ? 4 : 0), k * (q.id === "door" ? 1.35 : q.id === "barrel" ? 1.5 : 0.25), 1);
+        if (q.hid) { for (const dx of [-6, 3]) { ctx.fillStyle = INK; ctx.fillRect(R(q.x + dx) - 1, R(q.y) - 14, 6, 6); ctx.fillStyle = "#f04f78"; ctx.fillRect(R(q.x + dx), R(q.y) - 13, 3, 4); } }
+        return true;
+      }
       return false;
     },
   };
