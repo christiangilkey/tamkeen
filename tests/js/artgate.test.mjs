@@ -17,7 +17,9 @@ const render = await import("../../web/js/game/render.js");
 const ART = new URL("../../web/game-art/", import.meta.url);
 const live = new Set(fs.readFileSync(new URL("fixtures/live-level-art.txt", import.meta.url), "utf8").trim().split(/\r?\n/));
 const DIRS = ["battle/terrain", "adventure/fx", "adventure/things", "adventure/cliffs"]; // (where a level's pictures live)
-const files = DIRS.flatMap((d) => (fs.existsSync(new URL(d, ART)) ? fs.readdirSync(new URL(d, ART)).filter((f) => f.endsWith(".png")).map((f) => `${d}/${f}`) : []));
+const DEEP = ["adventure/foes", "boss"]; // (and the foes' and bosses', a folder each)
+const pngs = (d, all = false) => (fs.existsSync(new URL(d, ART)) ? fs.readdirSync(new URL(d, ART), { recursive: all }).map((f) => String(f).replace(/\\/g, "/")).filter((f) => f.endsWith(".png")).map((f) => `${d}/${f}`) : []);
+const files = [...DIRS.flatMap((d) => pngs(d)), ...DEEP.flatMap((d) => pngs(d, true))];
 
 /** The new pictures with no gate: neither one of today's, nor waiting for a switch. */
 const ungated = (list) => list.filter((f) => !live.has(f) && !artSwitches(f));
@@ -45,10 +47,26 @@ test("the eleven that would have shown at once are held back", () => {
   for (const f of ["things/water_gate", "things/water_gate_v", "things/runaway_cart", "fx/ink_wave", "fx/falling_books", "fx/rockfall", "fx/rail_spark", "fx/drips", "fx/crystal_glint", "fx/dust", "fx/jar_dust"]) assert.equal(artWaits(`adventure/${f}.png`), true, f);
 });
 
+test("the pictures of 2026-12-25 are in, in frames of the right size, and wait: four foes, the leviathan stranded, the Ifrit put out", () => {
+  const size = (f) => { const b = fs.readFileSync(new URL(f, ART)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const six = { idle: 4, move: 4, warn: 3, attack: 4, hurt: 2, leave: 5 }, jar = { idle: 4, hurt: 2, leave: 5 };
+  for (const [id, px, strips] of [["quill_knight", 64, six], ["shelf_golem", 64, six], ["index_mites", 32, six], ["collector_jar", 32, jar]]) {
+    assert.deepEqual(files.filter((f) => f.startsWith(`adventure/foes/${id}/`)).sort(), Object.keys(strips).map((a) => `adventure/foes/${id}/${a}.png`).sort(), "the strips and nothing else (no standing sample)");
+    for (const [anim, n] of Object.entries(strips)) {
+      const f = `adventure/foes/${id}/${anim}.png`;
+      assert.deepEqual(size(f), [n * px, px], f);
+      assert.deepEqual(artSwitches(f), ["adv_level_art"]);
+      assert.equal(artWaits(f), true, f);
+    }
+  }
+  for (const [f, w] of [["boss/tide_leviathan/stranded.png", 7 * 128], ["boss/ifrit/out.png", 7 * 96]]) { assert.deepEqual(size(f), [w, 96]); assert.deepEqual(artSwitches(f), ["adv_boss_ideas"]); assert.equal(artWaits(f), true); }
+});
+
 test("a picture that waits is never asked of the server, and is as good as missing; switched on, it loads", async () => {
   assert.equal(await render.loadImage("adventure/fx/ink_wave.png"), null);
   assert.equal(render.artState("adventure/fx/ink_wave.png"), "missing", "no scene waits for it");
   assert.equal(render.artReady(["adventure/fx/ink_wave.png"]), true);
+  for (const f of ["adventure/foes/quill_knight/idle.png", "adventure/foes/shelf_golem/warn.png", "adventure/foes/collector_jar/leave.png", "boss/ifrit/out.png", "boss/tide_leviathan/stranded.png"]) assert.equal(await render.loadImage(f), null);
   assert.deepEqual(asked, []);
   assert.ok(await render.loadImage("adventure/things/waystone.png"));
   assert.deepEqual(asked, ["adventure/things/waystone.png"]);
@@ -61,6 +79,8 @@ test("a picture that waits is never asked of the server, and is as good as missi
 test("every level picture is asked for through the gate: no page puts one on screen by its address", () => {
   const dir = new URL("../../web/js/game/", import.meta.url);
   for (const f of fs.readdirSync(dir)) if (f.endsWith(".js")) for (const m of fs.readFileSync(new URL(f, dir), "utf8").matchAll(/(?:src = |url\("?)`?(?:\$\{ART\}|game-art\/)((?:battle\/terrain|adventure\/(?:fx|things|cliffs))\/[^`"?]*)/g)) assert.ok(live.has(m[1]), `${f}: ${m[1]}`);
+  const own = /(?:src = |url\("?)`?(?:\$\{ART\}|game-art\/)((?:adventure\/foes|boss)\/[^`"?]*)/g;
+  for (const f of fs.readdirSync(dir)) if (f.endsWith(".js")) for (const m of fs.readFileSync(new URL(f, dir), "utf8").matchAll(own)) assert.ok(live.has(m[1]), `${f}: ${m[1]}`);
   const css = fs.readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
   for (const m of css.matchAll(/game-art\/((?:battle\/terrain|adventure\/(?:fx|things|cliffs))\/[^)"']*)/g)) assert.ok(live.has(m[1]), m[1]);
   const doors = [...fs.readFileSync(new URL("advdoors-ui.js", dir), "utf8").matchAll(/"([a-z_]+\.png)"/g)].map((m) => `adventure/things/${m[1]}`);

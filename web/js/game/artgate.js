@@ -84,9 +84,19 @@ const HELD = [];
 /** The guardians with one idea each: what only they ask for. */
 const BOSSES = {
   boss: "silat/sprout",
+  "boss/ifrit": "out",
+  "boss/tide_leviathan": "stranded",
+};
+/** The foes that were drawn by code until now, their first pictures (2026-12-25): with the level art. */
+const FOES = {
+  "adventure/foes/collector_jar": "hurt idle leave",
+  "adventure/foes/index_mites": "attack hurt idle leave move warn",
+  "adventure/foes/quill_knight": "attack hurt idle leave move warn",
+  "adventure/foes/shelf_golem": "attack hurt idle leave move warn",
 };
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
+wait(FOES, ["adv_level_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 for (const f of HELD) WAITS.set(f, []);

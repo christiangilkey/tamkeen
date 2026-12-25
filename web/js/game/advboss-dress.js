@@ -62,23 +62,28 @@ export function bossDress({ ctx, strip, want = () => null }) {
         }
       },
       frame(f, now) {
-        const s = f.show;
+        const s = f.show, own = want("boss/ifrit/out.png"); // (put out: its fire dying down, 3, then crouched round its last spark, 4)
+        if (own && s.fire === "out") return cut("boss/ifrit/out.png", s.t < 0.12 ? Math.floor(s.t / 0.04) : 3 + (wantsCalm() ? 0 : Math.floor(now / 200) % 4));
+        if (own && s.fire === "flares" && s.t < 0.6) return cut("boss/ifrit/out.png", 2 - Math.floor(s.t / 0.2)); // (and up again the same way)
+        if (own && s.fire === "flares") return cut("boss/ifrit/faint.png", s.t < 0.8 ? 1 : 0);
         if (s.fire === "out") return cut("boss/ifrit/faint.png", s.t < 0.06 ? 2 : s.t < 0.12 ? 3 : wantsCalm() ? 5 : 4 + (Math.floor(now / 500) % 2));
         if (s.fire === "flares") return cut("boss/ifrit/faint.png", Math.max(0, 4 - Math.floor(s.t * 5)));
         return null;
       },
       /** Put out it is smaller; each time it flares up it burns a little taller. */
       picture(f, now, fr, x, y) {
-        const s = f.show, tall = 1 + 0.05 * (s.big || 0), k = s.fire === "out" ? 0.82 : s.fire === "flares" ? 0.82 + (tall - 0.82) * s.t : tall;
+        const s = f.show, tall = 1 + 0.05 * (s.big || 0), low = want("boss/ifrit/out.png") ? 1 : 0.82, k = s.fire === "out" ? low : s.fire === "flares" ? low + (tall - low) * s.t : tall; // (drawn crouched, it needs no shrinking)
         ctx.save(); ctx.translate(x, y + (s.fire === "burns" && !wantsCalm() ? R(Math.sin(now / 420) * 1.5) : 0)); ctx.scale(f.face > 0 ? -k : k, k);
         ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
         ctx.restore();
-        return R(fr.size * k) - 6 - (s.fire === "out" ? 34 : 0);
+        return R(fr.size * k) - 6 - (s.fire !== "out" ? 0 : low === 1 && s.t < 0.08 ? 16 : 34);
       },
       over(f, now) {
         const s = f.show, calm = wantsCalm(), T = s.now || 0;
         for (const o of s.vents) if (o.ready && !o.boils) for (let q = 0; q < 3; q++) { const t = calm ? 0.3 + q * 0.2 : (T * 0.45 + q / 3 + o.x * 0.01) % 1; puff(o.x + Math.sin(q * 2 + t * 4) * 4, o.y - 4 - t * 30, 3 + t * 5, "#ffffff", 0.85 * (1 - t)); }
-        if (s.fire === "out") for (let q = 0; q < 9; q++) { const t = calm ? (q % 5) / 5 : (T * 0.6 + q / 9) % 1; puff(f.x + Math.sin(q * 2.1 + t * 3) * (16 + t * 8), f.y - 30 - t * 46, 5 + t * 6, q % 3 ? "#9babb2" : "#625565", 0.7 * (1 - t)); }
+        if (s.fire === "out" && !want("boss/ifrit/out.png")) for (let q = 0; q < 9; q++) { // (its picture has its own smoke)
+          const t = calm ? (q % 5) / 5 : (T * 0.6 + q / 9) % 1; puff(f.x + Math.sin(q * 2.1 + t * 3) * (16 + t * 8), f.y - 30 - t * 46, 5 + t * 6, q % 3 ? "#9babb2" : "#625565", 0.7 * (1 - t));
+        }
         if (s.fire === "out" && s.t < 0.12) for (let q = 0; q < 14; q++) { const a = q * 0.449, t = s.t / 0.12; puff(f.x + Math.cos(a) * 40 * t, f.y - 6 + Math.sin(a) * 16 * t - 10 * t, 9 * (1 - t) + 3, "#ffffff", 0.8 * (1 - t * 0.7)); }
         if (s.fire === "flares") for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
       },
@@ -152,9 +157,11 @@ export function bossDress({ ctx, strip, want = () => null }) {
       bar: false, // (the page filling up is its health bar)
     },
     tide: {
-      /** Lying on the sand: the last pictures of its fall, its mouth opening and closing (they were drawn for a beaten one). */
+      /** Lying on the sand, on its back: 4 pictures that go round, and 3 it rolls through as it is hit, each 128 wide. (Until
+       * they have loaded, the last ones of its fall.) */
       frame(f, now) {
-        const s = f.show;
+        const s = f.show, own = want("boss/tide_leviathan/stranded.png");
+        if (own && s.tide === "dry") return { img: own, sx: 128 * (f.hurt ? 4 + Math.min(2, Math.floor((f.hurtT || 0) * 3)) : wantsCalm() ? 0 : Math.floor(now / 200) % 4), size: 96, wide: 128 };
         if (s.tide === "dry") return cut("boss/tide_leviathan/faint.png", s.t < 0.04 ? 3 : wantsCalm() ? 4 : 4 + (Math.floor(now / 420) % 2));
         if (s.tide === "back") return cut("boss/tide_leviathan/attack.png", 2);
         return null;
@@ -163,6 +170,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
       picture(f, now, fr, x, y) {
         const s = f.show;
         if (s.tide === "gone") return 0;
+        if (fr.wide) {
+          ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 54, 8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.save(); ctx.translate(x, y); if (f.face > 0) ctx.scale(-1, 1);
+          ctx.drawImage(fr.img, fr.sx, 0, fr.wide, fr.size, -fr.wide / 2, -fr.size + 6, fr.wide, fr.size);
+          ctx.restore();
+          return 50; // (its legs in the air)
+        }
         if (s.tide !== "swim") return null;
         const calm = wantsCalm(), dip = R(24 + 46 * (s.dive || 0) + (calm ? 0 : Math.sin(now / 420) * 1.5)), h = fr.size - 6 - dip;
         ctx.save(); ctx.translate(x, y); if (f.face > 0) ctx.scale(-1, 1);
@@ -192,7 +206,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
           ctx.fillRect(R(b.x + Math.cos(a) * d), R(b.y + Math.sin(a) * d * 0.35 - up), w, w);
         }
       },
-      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone",
+      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone" || (f.show.tide === "dry" && !!want("boss/tide_leviathan/stranded.png")), // (no round shadow: none in the water, its own long one on the sand)
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
