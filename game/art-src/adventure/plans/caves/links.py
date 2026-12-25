@@ -31,28 +31,29 @@ DOWN = [  # from (1, 1): steps going down and away, each one narrower and darker
 WARM = [(9, 13, ["N"]), (8, 15, ["QQQ", "NQ"]), (7, 18, ["wwwQQ", "QwQQ", "NNN"]), (6, 21, ["uwwwuwQQ", "QwQQQQ"]),
         (22, 13, ["N"]), (21, 15, ["QQQ", ".NQ"]), (20, 18, ["QQwww", ".QQwQ", "..NNN"]), (18, 21, ["QQwuwwwu", ".QQQwQQ"])]   # the lamps' light on the steps
 
-UP = [  # from (1, 1): steps climbing away into lamplight
-    "....GGHHH.GGGHHHHI.GHHII......",
-    "..FGHHHHIGHHHHHHHHIGHIIIHHI...",
-    ".FGHHHIIJIIIIIIIIIJIIIIIIHIIJ.",
-    ".GHHIIJJSRwwLLLLLLLLwwRSJJIIJ.",
-    "GHHIJKSRwLLMMMWMMMMMLLwRSKIIIJ",
-    "GHHIJKRwLLMMMMMMMMMMMLLwRKHIJJ",
-    "HHIIJKRwwwuwwwwwwwwuwwwwRKHIJJ",
-    "HHIJJKNRRRRRRRNRRRRRRRRRNKHIJ.",
-    ".HIJJKNNNNNNNNNNNNNNNNNNNKHIIJ",
-    ".IJJJKQQQQwQQQQQQQQQwQQQQKGIIJ",
-    ".GHIJKNQNNNNQNNNNNNNNNNNNKHIIJ",
-    "GHHIJKIIIIIINIIIIIIIIIIIIKHIIJ",
-    "GHIIJHNNNQNNNNNNNNNNQNNNNIHIJJ",
-    "HHIIJKIINIIIIIIIIIIIIIIIIKHIIJ",
-    "HIIJJKJJJIJJJJJJJJJJIJJJJKHIIJ",
-    ".IIJJHHHHHGHHHHHIHHHHHHHHIHIIJ",
-    ".GHIJIIHIIIIIIIIIIIIIHIIIJHHIJ",
-    ".HHIJKJJJJJJJIJJJJJJJJJJJKGHIJ",
-    ".HIJJIIIHIIIIIIIIIIHIIIIIJHIIJ",
-    ".IIJJIJIIIIIIJIIIIIIIIJIIJHIJ.",
-    "..JJ.JJJJJJJJJJJJJJJJJJJJ.IJJ.",
+UP = [  # from (1, 1): steps climbing away to an opening full of light: each narrower, brighter, with a lit top and a dark front
+    ".........GGHHHHHHHHII.........",
+    "........GHHLMMMMMMLIIJ........",
+    "........GHLMMWWWWMMLIJ........",
+    "........HHLMWWWWWWMLIJ........",
+    "........HILMMWWWWMMLIJ........",
+    ".......GHIuuuuWWuuuuIIJ.......",
+    ".......HHJSSRSSSSRSSJIJ.......",
+    "......GHIwwwuwwwwuwwwIIJ......",
+    "......HHJTNNTNNNNNTNTJIJ......",
+    ".....GHIwRwwwwwwRwwwRwIIJ.....",
+    ".....HHJZNZZZZNZZZZZZZJIJ.....",
+    "....GHIQQQQwQQQQQQQwQQQIIJ....",
+    "....HHIQNQQQQQQNQQQQQNQIIJ....",
+    "....HIJhJhhhhhhhhhJhhhhJIJ....",
+    "...GHIGGHGGGGGGGGGGHGGGGIIJ...",
+    "...HHIHHHHHHIHHHHHHHHHIHIIJ...",
+    "...HIJKKKJKKKKKKKKKJKKKKJIJ...",
+    "..GHIHHHHIHHHHHHHHHHHIHHHIIJ..",
+    "..HHIIIHIIIIIIIIIHIIIIIIIIIJ..",
+    "..HIJKKKKKJKKKKKKKKKKKJKKJIJ..",
+    ".GHIIIIIIIIJIIIIIIIIIIIJIIIIJ.",
+    ".IIJJJJJJJJJJJJJJJJJJJJJJJJJJ.",
 ]
 
 # ---- the drop: 48 x 48
@@ -118,7 +119,7 @@ def stairs_down():
     for x, y, r in WARM: P.patch(d, r, x, y)
     P.patch(l, LAMP, 1, 12); P.patch(l, LAMP, 26, 12); return [('stairs', d), ('lamp', l)]
 def stairs_up():
-    d, l = {}, {}; P.patch(d, UP, 1, 1); P.patch(l, LAMP, 1, 12); return [('stairs', d), ('lamp', l)]
+    d, l = {}, {}; P.patch(d, UP, 1, 1); P.patch(l, LAMP, 1, 8); return [('stairs', d), ('lamp', l)]
 def hole(f):
     r, p, g = {}, {}, {}
     P.spans(r, [(3 + k, a, b, 'I' if k < 20 else 'J') for k, (a, b) in enumerate(RIM)]); rim = set(r)
