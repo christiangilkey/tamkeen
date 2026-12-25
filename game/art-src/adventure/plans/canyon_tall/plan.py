@@ -138,9 +138,12 @@ CORNER_NE = ["0 0 0 . . .", "1 1 2 0 . .", "2 2 3 2 0 .", "* 4 3 3 2 0", "* 4 3 
 INNER_NW = ["0 7 8 7 6 *", "1 2 7 8 6 *", "2 3 6 7 6 *", "* * 4 6 * *"]
 INNER_NE = ["* 4 3 3 2 0", "* * 4 3 2 1", "* * * 4 3 2"]
 FILLS = [0, 4, 7, 10]            # which 16 px tiles of the original high fill
-TOPMAP = {'#342a3c': '#9e4539', '#463a4e': '#9e4539', '#5a4c60': '#b33831', '#706070': '#cd683d', '#8a7a86': '#e6904e',
-          '#a8989e': '#e6904e', '#33602e': '#9e4539', '#4a7c34': '#676633', '#24442a': '#9e4539', '#3a8443': '#b33831',
-          '#7db756': '#a2a947'}
+# Chris's pick B (2026-12-24): a quieter, redder top than the walkable terrace (slickrock): base #b33831, a soft
+# darker grain, rare #cd683d glints; no bright specks or moss. (A was base #cd683d with #e6904e specks.)
+TOPMAP = {'#342a3c': '#7a3045', '#463a4e': '#7a3045', '#5a4c60': '#9e4539', '#706070': '#b33831', '#8a7a86': '#b33831',
+          '#a8989e': '#cd683d', '#33602e': '#9e4539', '#4a7c34': '#9e4539', '#24442a': '#7a3045', '#3a8443': '#9e4539',
+          '#7db756': '#b33831'}
+TOP_SHOWS = 5                    # the top's base tone (RAMP), where it shows in the face's broken top chunks
 
 # ---- shadows on the floor: #45293f, alpha per row (south) or column (east); dithered past the first rows
 SHADOW_S = [150, 130, 110, 92, 76, 62, 50, 40, 31, 23, 16, 10, 0, 0, 0, 0]

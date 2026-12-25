@@ -120,7 +120,7 @@ def face_strip(rt):
             for x in range(x0, x1 + 1):
                 d = dep - (1 if x in (x0, x1) else 0)
                 if d <= 0: continue
-                for t in range(d): out[(x, t)] = 6
+                for t in range(d): out[(x, t)] = P.TOP_SHOWS
                 out[(x, d)] = 8; out[(x, d + 1)] = max(out[(x, d + 1)], 6)
                 if d + 2 < 16: out[(x, d + 2)] = 2
         for x0, x1 in P.EDGE_THIN:
