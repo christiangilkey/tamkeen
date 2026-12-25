@@ -140,7 +140,7 @@ if (mode === "alicanto") { // eating, hungry, running, dragging, each attack dra
   save(frames, W, H);
 }
 const MINI = { // the other mini bosses: each pose once, attacks drawn back and let go
-  dokkaebi: [DOKKAEBI_RIG, dokkaebiPicture, [["rest"], ["stand", {}, { turn: 1 }], ["stand", { side: 1 }], ["slam", { t: 0.6 }], ["slam", { t: 0.95 }], ["stones", { t: 0.7 }], ["rush", { t: 0.95 }], ["grab", { t: 0.4 }], ["down"], ["fall", {}, { laugh: true }]]],
+  dokkaebi: [DOKKAEBI_RIG, dokkaebiPicture, [["rest"], ["stand", {}, { turn: 1 }], ["stand", { side: 1 }], ["slam", { t: 0.6 }], ["slam", { t: 0.95 }], ["stones", { t: 0.7 }], ["grab", { t: 0.4 }], ["down"], ["fall", {}, { laugh: true }]]],
   kui: [KUI_RIG, kuiPicture, [["rest", {}, { glow: 1 }], ["stand", {}, { glow: 0 }], ["hop", { t: 0.7 }, { glow: 1 }], ["hop", { air: 0.5 }, { glow: 1 }], ["land", {}, { glow: 2 }], ["bellow", { t: 0.5 }, { shout: true, glow: 2 }], ["bellow", { t: 0.95 }, { shout: true, glow: 2 }], ["call", { t: 0.6 }, { shout: true, glow: 3 }], ["wobble", {}, { dizzy: true }], ["fall"]]],
   dahu: [DAHU.def, DAHU.pic, [["rest"], ["stand"], ["run", {}, { turn: 1 }], ["charge", { t: 0.6 }], ["charge", { t: 0.95 }], ["kick", { t: 0.5 }], ["down", {}, { dizzy: true }], ["fall"]]],
   karkadann: [KARKADANN.def, KARKADANN.pic, [["rest"], ["stand"], ["charge", { t: 0.6 }], ["charge", { t: 0.95 }], ["stamp", { t: 0.6 }], ["stamp", { t: 0.95 }], ["rake", { t: 0.5 }], ["rake", { t: 0.95 }], ["stuck", {}, { show: { soft: true } }], ["fall"]]],

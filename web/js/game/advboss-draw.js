@@ -10,8 +10,8 @@ import { STRIPS, WITNESS, limbFor } from "./advboss-witness.js";
 import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "./advmini-alicanto.js";
-import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, jellyBowl } from "./advmini-dokkaebi.js";
-import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint } from "./advmini-kui.js";
+import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, hatShape, jellyBowl, magicHat } from "./advmini-dokkaebi.js";
+import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint, thunderHome } from "./advmini-kui.js";
 import DAHU from "./advmini-dahu.js";
 import KARKADANN from "./advmini-karkadann.js";
 import BLUECAP from "./advmini-bluecap.js";
@@ -30,7 +30,7 @@ const RIGS = {
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
   alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 },
-  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, light: "143, 211, 255", tall: 66 }, // (`glows`: it throws light, never a shadow)
+  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, light: "143, 211, 255", tall: 66, under: thunderHome }, // (`glows`: it throws light, never a shadow)
   ...Object.fromEntries(BODIES.map((b) => [b.id, { small: true, ...b }])),
 };
 export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
@@ -105,6 +105,7 @@ export function rigDrawer({ ctx, want }) {
     if (f.show.air >= 0) f = { ...f, hop: Math.round(Math.sin(Math.PI * f.show.air) * 34) }; // (the Kui's own leap: far higher than a foe's hop)
     if (f.show.mid) f = { ...f, x: f.show.mid.x, y: f.show.mid.y }; // (the Amphisbaena: aimed at by its sleeping head, drawn about its middle)
     const S = f.show, R = RIGS[S.rig], calm = wantsCalm();
+    if (S.unseen && !f.leaving) { hatPrints(ctx, S, S.now); if (!(S.now - S.flash < 0.22)) { live.delete(f.id); return 34; } } // (the Dokkaebi under its hat, near enough to be hit: its prints, and itself for a blink when a blow finds it)
     let e = live.get(f.id);
     if (!e) {
       const first = S.rig === "witness" ? "statue" : S.pose === "boulder" || S.pose === "wake" ? "boulder" : R.tall ? S.pose : null;
@@ -147,6 +148,7 @@ export function rigDrawer({ ctx, want }) {
     if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
     const top = paint(rig, R, o);
     ctx.restore();
+    if (S.took && v.me && S.now - S.took.at < 0.9) hatShape(ctx, Math.round(v.me.x), Math.round(v.me.y) - 34 - (calm ? 0 : Math.round(Math.sin(Math.min(1, (S.now - S.took.at) * 2.4) * Math.PI) * 14)), S.took.n); // (its hat, on you)
     if (S.rig === "witness") cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
@@ -171,8 +173,9 @@ export function rigDrawer({ ctx, want }) {
     } },
     gold_lump: { layer: "things", draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
     gold_fleck: { layer: "under", draw(g, t, now) { const on = wantsCalm() || Math.floor(now / 170 + t.id * 3) % 12 < 2; ctx.fillStyle = "#9e4539"; ctx.fillRect(t.x - 1, t.y + 1, 4, 1); ctx.fillStyle = on ? "#fbff86" : "#f9c22b"; ctx.fillRect(t.x, t.y - 1, 2, 2); if (t.look !== 1) ctx.fillRect(t.x + 4, t.y + 2, 1, 1); if (t.look === 2) ctx.fillRect(t.x - 4, t.y, 2, 1); if (on) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x, t.y - 3, 1, 5); ctx.fillRect(t.x - 2, t.y - 1, 5, 1); } } }, // (the sign it is about: what it dropped on its way)
-    ...Object.assign({}, ...BODIES.map((b) => b.things)),
+    ...Object.fromEntries(BODIES.flatMap((b) => Object.entries(b.things)).map(([k, d]) => [k, { ...d, draw: (g, t, now, w, v) => d.draw(g, t, now, wantsCalm(), v && v.adv ? v.adv.time : 0) }])),
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
+    magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */

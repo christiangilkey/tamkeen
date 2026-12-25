@@ -4,7 +4,7 @@
 //
 // A broad, bandy-legged wrestler. It has a front and a back: `side` is where its RIGHT side is on the screen (-1 left,
 // as it faces you; 1 right, its back turned). That side's leg is thin and bandaged; the club is in the other hand.
-import { stone, picture, put, box, recolour, ROCK, LINE } from "./advboss-paint.js";
+import { stone, picture, put, box, recolour, goRing, ROCK, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 
 /** Its skin is the grey of an old roof tile, where its face comes from; its clothes a farmer's plain white ones. */
@@ -37,7 +37,6 @@ export const DOKKAEBI_RIG = {
     },
     /** The club's foot knocked on the ground: the stones jump. */
     stones: (rig, inp) => { const S = strongOf(inp), { t = 0, at = 1 } = inp, up = t < at, b = up ? Math.abs(Math.sin(t * 9)) * 9 : 0; return hold(rig, S, [S * 17, 8, 21 + b + (up ? 14 * sw(t, at * 0.6, at * 0.95) : 0)], [-S * 22, 0, up ? 40 : 18], 90, { lift: up ? 15 : 8, rate: up ? 12 : 30 }); },
-    rush: (rig, inp) => { const S = strongOf(inp), { t = 0, at = 0.8, dir = 1 } = inp, up = t < at; return hold(rig, S, up ? [S * 24, 0, 14] : [dir * 27 + S * 5, 4, 20], up ? [-S * 24, 0, 14] : [dir * 25 - S * 5, 6, 17], S > 0 ? -150 : -30, { lift: up ? 7 : 11, lean: up ? [-dir * 6, 0] : [dir * 10, 1], blocks: { head: [up ? -dir : dir * 5, -4] }, rate: up ? 9 : 28 }); },
     /** Both arms closing on where you were. */
     grab: (rig, inp) => { const S = strongOf(inp), shut = (inp.t || 0) >= (inp.at || 0.8); return hold(rig, S, shut ? [S * 6, 14, 14] : [S * 30, 6, 26], shut ? [-S * 6, 14, 12] : [-S * 30, 6, 26], S > 0 ? -30 : -150, { lift: shut ? 7 : 12, rate: shut ? 32 : 12 }); },
     /** Tumbled over its own bad leg. */
@@ -46,7 +45,7 @@ export const DOKKAEBI_RIG = {
     fall: (rig, inp) => { const S = strongOf(inp), k = Math.abs(Math.sin(rig.clock * 8)); return hold(rig, S, [S * 24, 3, 34], [-S * (8 + 9 * k), 9, 17], -90, { lift: 13, blocks: { head: [0, 1.5 * k] }, rate: 12 }); },
   },
 };
-export const DOKKAEBI_POSE = { dokkaebi_slam: "slam", dokkaebi_stones: "stones", dokkaebi_rush: "rush", dokkaebi_grab: "grab" };
+export const DOKKAEBI_POSE = { dokkaebi_slam: "slam", dokkaebi_stones: "stones", dokkaebi_grab: "grab" };
 
 const LIMB = {
   arm: { len: 12, seed: 31, shape: [[-5, 4], [-1, 6], [5, 6], [12, 5], [15, 3]], bands: [9], marks: [] },
@@ -110,8 +109,7 @@ export function dokkaebiFx(ctx, z, k, left) {
     ctx.fillStyle = LINE;
     for (let i = 0; i < 9; i++) { const a = i * 0.7 + z.id; let x = z.x, y = z.y + 4; for (let s = 0; s < z.r; s += 3) { const w = a + Math.sin(s * 0.8 + i) * 0.6; x += Math.cos(w) * 3; y += Math.sin(w) * 2; ctx.fillRect(R(x), R(y), 2, 1); } }
     ctx.fillStyle = "#91db69"; for (let i = 0; i < 8; i++) ctx.fillRect(R(z.x + Math.cos(i * 0.8) * z.r * (0.4 + k)), R(z.y + Math.sin(i * 0.8) * z.r * 0.5 - Math.sin(Math.PI * k) * 20), 2, 2); // (leaves thrown up)
-  } else if (z.move === "dokkaebi_rush") { ctx.fillStyle = "#ab947a"; for (let i = 0; i < 14; i++) { const d = (i / 13) * z.len; ctx.fillRect(R(z.x + z.dx * d + ((i * 5) % 7) - 3), R(z.y + 6 + z.dy * d - k * (6 + (i % 4) * 3)), i % 3 ? 2 : 3, 2); } }
-  else { ctx.fillStyle = "#ffffff"; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) ctx.fillRect(R(z.x + s * (4 + 16 * k)), R(z.y - 8 + i * 3), 1, 2); }
+  } else { ctx.fillStyle = "#ffffff"; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) ctx.fillRect(R(z.x + s * (4 + 16 * k)), R(z.y - 8 + i * 3), 1, 2); }
   ctx.globalAlpha = 1;
 }
 /** With its hat on: only its prints, one deep, one light, coming at you. */
@@ -122,6 +120,17 @@ export function hatPrints(ctx, show, time) {
     if (age < 0.4) { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 5; i++) ctx.fillRect(Math.round(x + (i - 2) * (2 + age * 14)), Math.round(y - 3 - age * (14 + (i % 2) * 12)), 2, 2); } // (what it kicks up)
   }
   ctx.globalAlpha = 1;
+}
+/** One of its hats (STAND-IN: a plain dark cap; its picture is the art chat's), `n` 0 the biggest: rolling off it, then lying there with a ring round it to walk into. */
+export function magicHat(ctx, t, time, now, calm) {
+  const R = Math.round, k = t.from ? Math.max(0, Math.min(1, (time - t.from.at) / 0.4)) : 1, x = R(t.from ? t.from.x + (t.x - t.from.x) * k : t.x), y = R(t.from ? t.from.y + (t.y - t.from.y) * k : t.y), up = R(Math.sin(Math.PI * k) * 24);
+  if (k >= 1) goRing(ctx, x, y, now, calm);
+  hatShape(ctx, x, y - up - (k >= 1 && !calm ? R(Math.abs(Math.sin(now / 240)) * 3) : 0), t.n);
+}
+export function hatShape(ctx, x, y, n = 0) {
+  const w = [18, 14, 10][Math.min(2, n | 0)], h = [11, 9, 7][Math.min(2, n | 0)], l = x - (w >> 1);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(l - 1, y - h - 1, w + 2, h + 2); ctx.fillStyle = LINE; ctx.fillRect(l, y - h, w, h);
+  ctx.fillStyle = "#694f62"; ctx.fillRect(l + 1, y - h + 1, w - 2, 2); ctx.fillStyle = "#ae2334"; ctx.fillRect(l + 1, y - 3, w - 2, 2);
 }
 /** Its sign: a bowl of buckwheat jelly set down on the grass. `look` 0: full, 1: a bite gone, 2: licked clean. */
 export function jellyBowl(ctx, t, steam) {

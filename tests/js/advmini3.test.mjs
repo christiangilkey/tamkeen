@@ -152,19 +152,30 @@ test("the Bluecap: left alone it moves by itself, and lights a dark lamp again",
   assert.ok(until(a, f, () => dark() === 0, BLUECAP_TUNE.staySlow + 4));
 });
 
-test("the Berberoka: it draws you in as it drinks (slower than you walk), and is wide open; every hit shrinks the flood", () => {
-  const flood = (hits) => {
-    const { a, f } = meet(BERBEROKA); wake(a, f); const closed = blow(a, f);
-    assert.ok(until(a, f, () => f.adv.mode === "drink", 14, () => at(a, f, 80)), "it drinks");
+test("the Berberoka: it drinks at once, draws you in, and always pours; each fish kicked into its mouth hurts it and shrinks the flood", () => {
+  const flood = (n) => {
+    const { a, f } = meet(BERBEROKA), B = BERBEROKA_TUNE, fish = () => a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id); wake(a, f);
+    assert.equal(f.adv.mode, "drink"); assert.ok(fish().length >= 2 && fish().every((t) => t.secret), "on its bed, nothing to press");
+    f.keepAt = 1; f.hp = f.max;
     at(a, f, 100); const x0 = Math.hypot(me(a).x - f.x, me(a).y - f.y); run(a, f, 1); const got = x0 - Math.hypot(me(a).x - f.x, me(a).y - f.y);
-    assert.ok(got <= BERBEROKA_TUNE.pull * 1.1, "never faster than that"); assert.ok(BERBEROKA_TUNE.pull < 57 / 2);
-    for (let i = 0; i < hits; i++) assert.ok(blow(a, f) > closed * 2);
-    assert.ok(until(a, f, () => f.adv.mode === "pour", 6)); const z = a.zones.find((q) => q.move === "berberoka_flood"); assert.ok(z);
-    assert.ok(until(a, f, () => f.adv.mode === "empty", 3)); assert.ok(until(a, f, () => f.adv.mode === "up", 3));
-    return { r: z.r, got };
+    assert.ok(got <= B.pull * 1.1, "never faster than that"); assert.ok(B.pull < 57 / 2);
+    for (let i = 0; i < n; i++) { const t = fish().find((q) => !q.fed); Object.assign(me(a), { x: t.x, y: t.y }); run(a, f, 0.1); Object.assign(me(a), { x: f.x + 130, y: f.y }); }
+    assert.ok(until(a, f, () => f.adv.mode === "pour", 6, () => at(a, f, 130))); const z = a.zones.find((q) => q.move === "berberoka_flood"); assert.ok(z);
+    assert.equal(fish().length, 0, "the flood takes the rest");
+    const lost = (f.max - f.hp) / f.max;
+    assert.ok(until(a, f, () => f.adv.mode === "empty", 3, () => at(a, f, 130))); assert.ok(until(a, f, () => f.adv.mode === "up", 3));
+    return { r: z.r, got, lost };
   };
   const all = flood(0), less = flood(2);
-  assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less);
+  assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(all.lost, 0);
+  assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less); assert.ok(Math.abs(less.lost - 2 * BERBEROKA_TUNE.fish) < 0.01, `${less.lost}`);
+});
+
+test("the Berberoka: stand still and the flood washes you away", () => {
+  const { a, f } = meet(BERBEROKA); wake(a, f); let hit = false;
+  at(a, f, 60); const m = me(a);
+  for (let i = 0; i < 9 / DT && !hit; i++) { f.hp = f.max; const h = m.hp; AB.step(a, DT); if (f.adv.mode === "empty" && m.hp < h) hit = true; if (a.zones.some((z) => z.move === "berberoka_flood" && z.hit)) hit = true; }
+  assert.ok(hit);
 });
 
 test("the Amphisbaena: aimed at by its sleeping head; hit, that one wakes and the other sleeps, at the far end", () => {
