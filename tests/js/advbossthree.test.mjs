@@ -14,6 +14,8 @@ import { rng } from "../../web/js/game/genome.js";
 import { realRules } from "../../tools/game_sim/real-rules.mjs";
 import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
 import { DT, guardian, tried } from "../../tools/game_sim/walkout.mjs";
+import { joined } from "../../web/js/game/advreach.js";
+import { over, propBox } from "../../web/js/game/advsight.js";
 
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const areaOf = (area, s, o = {}) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, ...realRules({ jump: false, bossIdeas: true, ...o }), met: o.met || [] }); };
@@ -86,7 +88,17 @@ test("half beaten the water is all round but for sandbars, and the sand it crash
 });
 test("beaten, its water goes out and the bay's own tide goes on", () => {
   const { a, f } = open("shore", 1), low = a.hazard.parts.tide.low; run(a, 4); assert.notEqual(a.hazard.parts.tide.low, low);
-  strike(a, f, 1e6); assert.ok(f.leave || f.worn || f.hp <= 0); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
+  strike(a, f, 1e6); assert.ok(f.leave || f.worn || f.hp <= 0);
+  a.over = false; // (as in a journey, where the roads on rise and the level goes on)
+  run(a, 0.9); assert.equal(a.hazard.parts.tide.state, "flood", "it goes under in its own water first");
+  run(a, 0.5); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
+});
+
+test("only worn down (adv_finishers), it keeps its water until the finishing blow", () => {
+  const { a, f } = open("shore", 1, { finish: true }), low = a.hazard.parts.tide.low; run(a, 4);
+  for (let k = 0; k < 400 && !f.worn; k++) strike(a, f, 1e6);
+  assert.ok(f.worn && !f.leave); run(a, 3); assert.equal(a.hazard.parts.tide.state, "flood"); assert.notEqual(a.hazard.parts.tide.low, low);
+  f.worn = null; f.leave = 1e-6; run(a, 1.5); assert.equal(a.hazard.parts.tide.low, low);
 });
 
 // ---------- Blank Page ----------
@@ -195,4 +207,34 @@ test("every moment of each can be drawn, and a word is made smaller to fit, neve
   }
   for (const k of ["tide gone", "tide swim", "page stands", "page falls", "page lies", "fire burns", "fire out", "fire flares"]) assert.ok(seen.has(k), k);
   assert.ok(texts.some(([w, , k]) => w === long && k < 1), "the long word whole, and smaller"); assert.ok(texts.some(([w, d]) => w === "مدرسة" && d === "rtl")); assert.ok(texts.every(([w, d]) => w !== "sea" || d === "ltr"));
+});
+
+test("the Ifrit's vents on clear ground, 24 maps with the levels plain and new: nothing over or against one, open ground round it, reachable", () => {
+  for (const lv of [false, true]) for (let seed = 1; seed <= 24; seed++) {
+    const { a, f } = open("ember", seed, { jump: lv, high: lv, floors: lv, levelArt: lv }), from = { ...me(a) }; run(a, 0.2);
+    const l = a.hazard.parts.vents.list.filter((v) => v.boss), at = `seed ${seed}${lv ? ", new levels" : ""}`;
+    assert.ok(l.length >= FIRE.least && l.length <= FIRE.vents, `${at}: ${l.length} vents`);
+    for (const v of l) {
+      const pic = { x0: v.x - 24, y0: v.y - 44, x1: v.x + 24, y1: v.y + 4 }, on = a.map.props.filter((p) => over(propBox(p), pic));
+      assert.deepEqual(on.map((p) => p.id), [], `${at}: something stands over a vent`);
+      assert.ok(!a.things.some((t) => over({ x0: t.x - 12, y0: t.y - 24, x1: t.x + 12, y1: t.y + 2 }, pic)), `${at}: one of the level's things on a vent`);
+      for (let y = -14; y <= 14; y += 7) for (let x = -26; x <= 26; x += 13) assert.ok(a.ground.canStand(a.map, v.x + x, v.y + y, { type: "grove" }), `${at}: no open ground beside a vent`);
+      assert.ok(a.hazard.parts.vents.list.every((o) => o === v || Math.hypot(o.x - v.x, o.y - v.y) > 50), `${at}: two vents in one place`);
+      assert.ok(joined(a, { x: from.x, y: from.y }, v.x, v.y, (x, y) => a.ground.canStand(a.map, x, y, { type: "grove" })) || joined(a, f.home, v.x, v.y, (x, y) => a.ground.canStand(a.map, x, y, { type: "grove" })), `${at}: a vent out of reach`);
+    }
+  }
+});
+
+test("the leviathan's leap: it is really on its way in the last third of a second, and lands where its circle was", () => {
+  let dry = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const { a, f } = open("shore", seed); let z0 = null, was = null, far = 0;
+    run(a, 25, () => {
+      const z = a.zones.find((q) => q.move === "lev_leap" && !q.landed), s = f.show || {};
+      if (z) { if (z0 !== z) { z0 = z; was = { x: f.x, y: f.y }; } if (z.warn - z.t > TIDE.flyS + DT * 2) { assert.equal(s.fly == null, true); if (z.t > DT * 2) assert.ok(s.under); } else if (s.fly != null) far = Math.max(far, s.fly); }
+      else if (z0 && f.adv.mode === "dry") { assert.ok(Math.hypot(f.x - z0.x, f.y - z0.y - 4) <= TIDE.ashore + 2, "in its circle, or slid clear of the water"); assert.equal(s.fly, null); dry++; z0 = null; }
+    });
+    assert.ok(far > 0.8, `seed ${seed}: it flew ${far}`);
+  }
+  assert.ok(dry >= 4, `${dry} landings on sand`);
 });

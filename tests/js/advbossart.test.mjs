@@ -3,6 +3,9 @@
 // is there (its switch off, or still loading) the old stand-in shows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { TIDE } from "../../web/js/game/advboss-tide.js";
+import { artSwitches } from "../../web/js/game/artgate.js";
 import { bossDress } from "../../web/js/game/advboss-dress.js";
 
 const drew = [];
@@ -95,21 +98,69 @@ test("flaring up: his six pictures once, 112 px, feet on row 106; until they are
   assert.equal(withFx().D.frame(ifrit({ fire: "flares", t: 0.1 }), 0).img, OUT);
 });
 
-test("the Marid's rods: seven short bolts round the head when ready, one tall one when called, nothing on one that is bent or stuck", () => {
-  const paths = []; let p = null;
-  const g = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => { if (k === "beginPath") paths.push((p = [])); if (p && (k === "moveTo" || k === "lineTo")) p.push([k, ...a]); }), set: (t, k, v) => { t[k] = v; return true; } });
-  const D = bossDress({ ctx: g, want: () => null, strip: () => null });
-  const lit = (more, now = 0, foe = {}) => { paths.length = 0; const r = { id: 1, x: 100, y: 100, state: "up", called: false, ...more }; D.aglow({ adv: { foes: [{ boss: "marid", x: 0, y: 0, show: { storm: "well", rods: [r] }, ...foe }] } }, now); return paths[0] || []; };
-  for (const now of [0, 140, 280, 420]) {
-    const ready = lit({}, now), xs = ready.map((q) => q[1] - 100), ys = ready.map((q) => q[2] - 60);
-    assert.equal(ready.filter((q) => q[0] === "moveTo").length, 7);
-    const wide = Math.max(...xs) - Math.min(...xs); assert.ok(wide >= 22 && wide <= 32, `about 28 across: ${wide}`);
-    const ends = ready.filter((q, i) => !ready[i + 1] || ready[i + 1][0] === "moveTo").map((q) => [q[1] - 100, q[2] - 60]);
-    assert.ok(ends.some(([x, y]) => !ends.some(([u, w]) => Math.hypot(u + x, w - y) < 3)), "not the same left and right");
-    assert.ok(Math.max(...ys) < 14, "never down the pole");
-    const called = lit({ called: true }, now); assert.equal(called.filter((q) => q[0] === "moveTo").length, 1);
-    assert.equal(Math.min(...called.map((q) => q[2])), 20, "40 px straight up from the head");
+// The rest of the finished pictures (2026-12-25): the leviathan in the water and in the air, the Marid's rods and his throw.
+const SIZES = { "boss/tide_leviathan/swim.png": [512, 96], "boss/tide_leviathan/dive.png": [640, 96], "boss/tide_leviathan/leap.png": [512, 96], "boss/tide_leviathan/wake.png": [512, 32], "boss/tide_leviathan/splash.png": [576, 64], "boss/tide_leviathan/stranded.png": [896, 96],
+  "boss/marid/struck.png": [384, 96], "boss/marid/throw.png": [640, 96], "adventure/things/storm_rod.png": [192, 80], "adventure/things/storm_rod_bent.png": [256, 48], "adventure/fx/storm_rod_fly.png": [32, 48], "adventure/things/iron_rod.png": [32, 48], "boss/ifrit/flare_up.png": [672, 112], "adventure/things/ifrit_vent.png": [192, 48], "adventure/fx/ifrit_steam.png": [576, 96] };
+const pngSize = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+/** The drawer with every picture in: what it draws, each as [file, its frame's left edge, ...where], and the turns it makes. */
+const all = () => {
+  const drew = [], turns = [], c = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => { if (k === "drawImage") drew.push([a[0].file, ...a.slice(1)]); if (k === "rotate") turns.push(a[0]); if (k === "scale") turns.push(`x${a[0]}`); }), set: (t, k, v) => { t[k] = v; return true; } });
+  const want = (f) => (SIZES[f] ? { file: f, width: SIZES[f][0], height: SIZES[f][1] } : null);
+  return { D: bossDress({ ctx: c, want, strip: (f) => { const img = want(f); return img && { img, n: img.width / img.height, size: img.height }; } }), drew, turns };
+};
+
+test("the strips in the game are the sizes the code cuts them by, each behind the switch", () => {
+  for (const [f, size] of Object.entries(SIZES)) { assert.deepEqual(pngSize(f), size, f); if (!/iron_rod/.test(f)) assert.deepEqual(artSwitches(f), ["adv_boss_ideas"], f); }
+});
+
+test("the leviathan's dive: its tail standing up is held longest, inside the same warning; then the leap, and flat on the sand", () => {
+  const { D } = all(), W = 1.7, up = W - TIDE.flyS, at = (t) => D.frame(lev({ tide: "swim", under: { t, till: up }, fly: t >= up ? 1 - (W - t) / TIDE.flyS : null }), 0), held = {};
+  for (let t = 0; t < W; t += 0.01) { const fr = at(t), k = `${fr.name}${fr.i + 1}`; held[k] = (held[k] || 0) + 1; }
+  assert.deepEqual(Object.keys(held), ["dive1", "dive2", "dive3", "dive4", "dive5", "leap1", "leap2", "leap3"]);
+  assert.ok(held.dive4 >= 80 && Object.entries(held).every(([k, n]) => k === "dive4" || n < 20), JSON.stringify(held));
+  const down = D.frame(lev({ t: 0.01 }), 0), after = D.frame(lev({ t: 0.1 }), 0);
+  assert.equal(`${down.name}${down.i}`, "leap3"); assert.match(after.img.file, /stranded/);
+  const foot = (fr) => { const q = all(); q.D.picture(lev({ t: 0.1 }), 0, fr, 100, 100); return q.drew[0].slice(5, 7); };
+  assert.deepEqual(foot(down), foot(after), "and rolls over where it lies: no jump");
+});
+
+test("in the water its waterline is on its spot, the wake only where it stands in it, and no coil of it over dry sand", () => {
+  const swim = (wet, more = {}) => { const q = all(), f = lev({ tide: "swim", wet, nudge: 0 }, more); q.D.picture(f, 0, q.D.frame(f, 0), 100, 100); return q; };
+  const q = swim(Array(16).fill(true)), body = q.drew.filter((d) => /swim/.test(d[0])), wake = q.drew.filter((d) => /wake/.test(d[0]));
+  assert.equal(body.length, 3); assert.ok(body.every((d) => d[6] === -90), "row 90 on the water"); assert.ok(wake.every((d) => d[6] === -14 && d[4] === 32), "row 14 there too");
+  assert.ok(wake.reduce((n, d) => n + d[3], 0) < 115, "not a stripe from end to end");
+  const dry = Array.from({ length: 16 }, (_, i) => i < 12), part = swim(dry); // (the last quarter of it over sand)
+  assert.equal(part.drew.filter((d) => /swim/.test(d[0])).length, 1, "the coils there stay under"); assert.equal(part.drew[0][1], 0, "its neck always shows");
+  assert.ok(swim(null, { face: 1 }).turns.includes("x-1"), "the other way round, mirrored");
+  const s = all(); s.D.fx({ adv: { foes: [lev({ tide: "swim", now: 5.15, splash: { x: 40, y: 80, at: 5 } })] } }, 0); assert.deepEqual(s.drew[0], ["boss/tide_leviathan/splash.png", 96, 0, 96, 64, -8, 20, 96, 64]);
+});
+
+test("beaten in the water it goes under; heaving itself back it lies on its belly", () => {
+  const { D } = all(), at = (leaveT) => D.falls(lev({ tide: "swim" }, { leaving: true, leaveT }), 0);
+  assert.deepEqual([0, 0.15, 0.25, 0.5, 0.9].map((t) => at(t).i), [0, 1, 2, 3, 4]); assert.ok([0, 0.9].every((t) => at(t).name === "dive"));
+  assert.equal(D.frame(lev({ tide: "back" }), 0).name, "leap"); assert.equal(D.noShadow(lev({ tide: "back" })), true);
+});
+
+const storm = (show = {}, more = {}) => ({ id: 7, boss: "marid", x: 200, y: 100, face: -1, show: { storm: "well", rods: [], back: null, now: 10, ...show }, ...more });
+test("the Marid's rods stand in their places among the creatures, the ground on row 79: ready, called, falling, lying, coming up", () => {
+  const { D, drew } = all(), rod = (r, now = 0) => { drew.length = 0; const f = storm({ rods: [{ id: 1, x: 60, y: 80, state: "up", at: 0, until: 0, called: false, ...r }] }); const put = []; D.things({ adv: { foes: [f] } }, (y, k, o) => put.push([y, o]), () => true); assert.equal(put[0][0], 80, "sorted by its foot"); D.thing(put[0][1], now); return drew[0]; };
+  assert.deepEqual(rod({}), ["adventure/things/storm_rod.png", 0, 0, 48, 80, 36, 1, 48, 80]); assert.equal(rod({}, 160)[1], 48);
+  assert.equal(rod({ called: true })[1], 96); assert.equal(rod({ called: true }, 160)[1], 144);
+  const bent = (at, until, now) => rod({ state: "bent", at, until }, now);
+  assert.deepEqual(bent(9.9, 17), ["adventure/things/storm_rod_bent.png", 0, 0, 64, 48, 48, 33, 64, 48], "its foot at x 12, the ground on row 47");
+  assert.deepEqual([bent(8, 17)[1], bent(8, 17, 300)[1], bent(3, 10.2)[1], rod({ state: "stuck", at: 10, until: 10.3 })[1]], [64, 128, 192, 192]);
+});
+
+test("struck, his four pictures once; his throw held over his head for most of the warning, and the rod flies from his hand to its circle, either way round", () => {
+  const { D } = all();
+  assert.deepEqual([0, 0.12, 0.24, 0.4].map((t) => D.frame(storm({ storm: "jolt", back: { x0: 0, y0: 0, at: 10 - t } }), 0).sx / 96), [0, 1, 2, 3]);
+  const act = (u, face = -1) => storm({}, { face, act: { move: "marid_throw", t: u * 0.8, warnEnd: 0.8 } }), n = [0, 0, 0, 0, 0];
+  for (let u = 0; u < 1.2; u += 0.01) n[D.frame(act(u), 0).sx / 128]++;
+  assert.ok(n.every((k) => k > 5) && n[2] > 50, n.join());
+  for (const face of [-1, 1]) {
+    const q = all(), moves = [], c = { x: 200 + face * 90, y: 96 };
+    for (const u of [0.781, 0.999]) { q.drew.length = q.turns.length = 0; q.at = []; q.D.fx({ adv: { foes: [act(u, face)] }, zones: [{ move: "marid_throw", foe: 7, x: c.x, y: c.y, landed: false }] }, 0); assert.match(q.drew[0][0], /rod_fly/); moves.push(q.turns[0]); }
+    assert.ok(Math.sign(Math.sin(moves[0])) === face && Math.cos(moves[1]) < 0, `point first, then down: ${moves}`);
   }
-  assert.equal(lit({ state: "bent" }).length, 0); assert.equal(lit({ state: "stuck" }).length, 0); assert.equal(lit({}, 0, { leaving: true }).length, 0);
-  paths.length = 0; D.aglow({ adv: { foes: [{ boss: "marid", x: 0, y: 0 }] } }, 0); D.aglow({}, 0); assert.equal(paths.length, 0, "today's Marid has none");
+  assert.equal(all().D.frame(storm({ pull: { at: 9.9, rods: [] } }), 0).sx, 0); assert.equal(all().D.frame(storm({ pull: { at: 9.5, rods: [] } }), 0).sx, 128);
 });

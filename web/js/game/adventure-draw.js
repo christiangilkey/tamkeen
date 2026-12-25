@@ -744,7 +744,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const fr = (f.leaving ? DRESS.falls(f, now) : DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
-    if (!DRESS.noShadow(f) || f.leaving) shadow(x, y, 30, 8);
+    if (!DRESS.noShadow(f) || (f.leaving && !(fr && fr.name === "dive"))) shadow(x, y, 30, 8); // (none on the water it goes under in)
     const own = !fr ? DRESS.body(f, now, x, y) : f.leaving ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands)
     if (fr && own == null) {
       ctx.save();
@@ -1093,5 +1093,5 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, slabs, things, drawThing, fx, over, aglow: DRESS.aglow, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
+  return { ground, slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }

@@ -462,7 +462,8 @@ const inBank = (b, x, y) => ((x - b.x) / ((b.w / 2) * b.thin)) ** 2 + ((y - b.y)
 export const blocks = (h, x, y) => hazardAt(h, x, y).wall;
 /** The Tide leviathan's water (prototype adv_boss_ideas, advboss-tide.js): the area's own tide, over the tiles it is
  * given and for as long as it is wanted, foam first as always (`warn` s, never under WARN_MIN). Called again, the water
- * changes shape: what was dry foams first. letTide: it ebbs away, and the area's own tide goes on. */
+ * changes shape: what was dry foams first. letTide: it ebbs away (`after` so many seconds, counted once `when` says so), and
+ * the area's own tide goes on. */
 export function callTide(h, set, warn = 3) {
   const p = h && h.parts.tide;
   if (!p) return false;
@@ -473,13 +474,17 @@ export function callTide(h, set, warn = 3) {
   cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: fresh, map: h.map, x: 0, y: 0 }, warn, { onAct: () => { p.low = set; p.state = "flood"; } });
   return true;
 }
-export function letTide(h) {
+export function letTide(h, after = 0, when = null) {
   const p = h && h.parts.tide;
   if (!p || !p.own) return false;
+  p.letting = after; p.when = when;
+  if (p.letting) return true;
   h.cues = h.cues.filter((c) => c.part !== "tide");
   p.low = p.own; p.own = null; p.state = "ebb"; p.until = h.n("tide").ebb;
   return true;
 }
+/** The wait before it ebbs, counted even when the level is won and its dangers stand still. */
+export function letting(h, dt) { const p = h && h.parts.tide; if (p && p.letting && (!p.when || p.when()) && (p.letting -= dt) <= 0) letTide(h); }
 /** The tide's state, for the sunken stair (advsecrets.js): "low", "coming", "flood" or "ebb". */
 export const tideState = (h) => (h && h.parts.tide ? h.parts.tide.state : null);
 

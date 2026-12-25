@@ -920,6 +920,7 @@ function secretsTick(a, h, events) {
 }
 /** The area's hazard (advhazards.js): it warns, then acts; what it does to the team's creature and the foes. */
 function hazardTick(a, h, events) {
+  if (a.hazard) HZ.letting(a.hazard, h); // (prototype adv_boss_ideas: the leviathan's water goes out after it)
   if (!a.hazard || a.phase === "cleared") return; // (the guardian down: nothing hurts on the way to the doors)
   const m = me(a);
   const who = [], away = hazardFree(a, m);

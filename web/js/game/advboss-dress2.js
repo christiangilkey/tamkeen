@@ -18,39 +18,38 @@ export function dressMore({ ctx, cut, want, puff }) {
     }
   }
   // ---------- the rods ----------
-  function pole(x, y, lean, lit) { // the level's own iron rod, once its picture is in; else a pole with a ball
+  /** The storm's own rods, each standing in its place among the creatures. Only their light is lifted out of the night
+   * (adventure-ui.js lights), so a rod behind him, or behind you, stays behind. Till its picture is in: the level's rod. */
+  const ROD = "adventure/things/storm_rod.png", BENT = "adventure/things/storm_rod_bent.png", FLY = "adventure/fx/storm_rod_fly.png", THROW = "boss/marid/throw.png";
+  function pole(x, y, lean, lit) {
     const img = want("adventure/things/iron_rod.png");
     ctx.save(); ctx.translate(R(x), R(y)); if (lean) ctx.rotate(lean);
     if (img) ctx.drawImage(img, lit ? 16 : 0, 0, 16, 48, -8, -44, 16, 48);
-    else { ctx.fillStyle = INK; ctx.fillRect(-3, -38, 6, 38); ctx.fillStyle = IRON; ctx.fillRect(-1, -37, 3, 37); ctx.fillStyle = INK; ctx.fillRect(-5, -44, 10, 9); ctx.fillStyle = STEEL; ctx.fillRect(-4, -43, 8, 7); }
+    else { ctx.fillStyle = INK; ctx.fillRect(-3, -38, 6, 38); ctx.fillStyle = IRON; ctx.fillRect(-1, -37, 3, 37); ctx.fillStyle = INK; ctx.fillRect(-5, -44, 10, 9); ctx.fillStyle = lit ? GOLD : STEEL; ctx.fillRect(-4, -43, 8, 7); }
     ctx.restore();
+  }
+  /** One in the air, its point toward `turn` (0: straight up), its middle at (x, y). */
+  function flying(x, y, turn, now, k = 1) {
+    const img = want(FLY);
+    if (!img) { pole(x, y + 22, turn, false); return; }
+    ctx.save(); ctx.translate(R(x), R(y)); ctx.rotate(turn); ctx.scale(k, k); ctx.drawImage(img, (wantsCalm() ? 0 : Math.floor(now / 80) % 2) * 16, 0, 16, 48, -8, -24, 16, 48); ctx.restore();
   }
   function rod(r, now, T) {
-    if (r.state === "bent") { // used: bent right over, nothing round it; it creeps up again at the end
-      const up = clamp(1 - (r.until - T) / 0.7);
-      ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(r.x) + 12 * (1 - up), R(r.y), 18, 4, 0, 0, TURN); ctx.fill();
-      pole(r.x, r.y, 1.25 * (1 - up), false); return;
+    const calm = wantsCalm(), up = r.state === "up", own = want(ROD), bent = want(BENT);
+    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(r.x), R(r.y) - 1, 11, 4, 0, 0, TURN); ctx.fill();
+    if (up && own) { // 48 x 80, the ground on row 79: ready (a ball of sparks round its head), called (a tall bolt up from it)
+      ctx.drawImage(own, ((r.called ? 2 : 0) + (calm ? 0 : Math.floor(now / 160) % 2)) * 48, 0, 48, 80, R(r.x) - 24, R(r.y) - 79, 48, 80); return;
     }
-    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(r.x), R(r.y), 9, 4, 0, 0, TURN); ctx.fill();
-    pole(r.x, r.y, r.state === "stuck" ? 0.3 : 0, r.state === "up");
-  }
-  /** The lightning on a rod that is up, STAND-IN: drawn over the night's tint (advboss-dress.js aglow). Ready: a crackling burr of
-   * seven short bolts round its head, 28 px across, every one its own length and way, so that on its pole it is never a cross.
-   * Called, his bolt on its way to it: one tall zigzag straight up, 40 px, gold. */
-  const BURR = [[-1.95, 13, 2], [-1.1, 9, -2], [-0.35, 14, 2], [0.45, 10, -2], [2.3, 11, 2], [3, 14, -2], [3.7, 8, 2]]; // (which way, how far from the head, its kink; none down the pole)
-  const TALL = [[0, 0], [6, -10], [-2, -15], [6, -27], [-1, -31], [2, -40]];
-  function crackle(r, now) {
-    const x = R(r.x), y = R(r.y) - 40, k = wantsCalm() ? 0 : Math.floor(now / 140) + r.id;
-    const paths = r.called ? [TALL.map(([u, w], q) => [x + (q && k % 2 ? 1 - u : u), y + w])]
-      : BURR.map(([a, far, bend], q) => { const long = far - ((q + k) % 3), turn = a + (k % 2 ? 0.14 : 0), c = Math.cos(turn), s = Math.sin(turn), at = (d, o) => [x + c * d - s * o, y + s * d + c * o]; return [at(4, 0), at(long * 0.55, bend), at(long * 0.7, -bend * 0.6), at(long, 0)]; });
-    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "butt";
-    for (const [col, w] of r.called ? [[INK, 7], [GOLD, 4.5], [PALE, 1.5]] : [[INK, 4], [SKY, 2.5], [PALE, 1]]) {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
-      for (const p of paths) p.forEach(([u, t], q) => ctx[q ? "lineTo" : "moveTo"](u, t));
-      ctx.stroke();
+    if (!up && bent) { // 64 x 48, its foot at x 12, the ground on row 47: falling, lying (two), coming up; one he has just thrown leans so too
+      const i = r.state === "stuck" || r.until - T < 0.4 ? 3 : T - r.at < 0.15 ? 0 : 1 + (calm ? 0 : Math.floor(now / 300) % 2);
+      ctx.drawImage(bent, i * 64, 0, 64, 48, R(r.x) - 12, R(r.y) - 47, 64, 48); return;
     }
-    ctx.restore();
+    pole(r.x, r.y, up ? 0 : r.state === "stuck" ? 0.3 : 1.25 * (1 - clamp(1 - (r.until - T) / 0.7)), up);
   }
+  /** His throw, 128 x 96 and his spot in the middle: he takes hold, tears it up, holds it over his head for most of the
+   * warning, hurls it, and is himself again. `u`: how much of the warning is over. */
+  const HURL = 0.78, throwing = (u) => (u < 0.1 ? 0 : u < 0.2 ? 1 : u < HURL ? 2 : u < 1 ? 3 : 4);
+  const hurled = (f) => (f.act && f.act.move === "marid_throw" ? f.act.t / f.act.warnEnd : null);
   // ---------- the crystals ----------
   const SPOTS = [[0, -44, 0], [-15, -38, 1], [16, -37, 0], [-27, -26, 0], [28, -25, 1], [-8, -28, 1], [10, -26, 0], [-19, -17, 0], [21, -15, 1]];
   function shard(x, y, pink, k = 1, lean = 0) {
@@ -81,20 +80,20 @@ export function dressMore({ ctx, cut, want, puff }) {
     const key = `${fr.sx} ${colour}`, was = shades.get(key);
     if (was && was.img === fr.img) return was.c;
     if (typeof document === "undefined") return null;
-    const c = document.createElement("canvas"); c.width = c.height = fr.size; const g = c.getContext("2d");
-    g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, fr.size, fr.size); g.globalCompositeOperation = "source-atop"; g.fillStyle = colour; g.fillRect(0, 0, fr.size, fr.size);
+    const c = document.createElement("canvas"); const w = fr.wide || fr.size; c.width = w; c.height = fr.size; const g = c.getContext("2d");
+    g.drawImage(fr.img, fr.sx, 0, w, fr.size, 0, 0, w, fr.size); g.globalCompositeOperation = "source-atop"; g.fillStyle = colour; g.fillRect(0, 0, w, fr.size);
     if (shades.size > 40) shades.clear();
     shades.set(key, { img: fr.img, c }); return c;
   }
   /** One picture with a line round it, so that a dark body shows on dark ground (`line`: its colour). For the Nasnas's
    * halves, `fog`: the pale one, all mist, its line violet; the one of flesh has a pale line. */
   function half(fr, x, y, flip, fog, now, line = fog ? "#a884f3" : PALE) {
-    const img = fog && shade(fr, "rgba(225, 214, 245, .8)"), rim = line && shade(fr, line), at = (c, dx, dy) => ctx.drawImage(c, -R(fr.size / 2) + dx, -fr.size + 6 + dy);
+    const img = fog && shade(fr, "rgba(225, 214, 245, .8)"), rim = line && shade(fr, line), w = fr.wide || fr.size, at = (c, dx, dy) => ctx.drawImage(c, -R(w / 2) + dx, -fr.size + 6 + dy);
     if (fog) for (let q = 0; q < 7; q++) { const t = wantsCalm() ? (q % 4) / 4 : (now / 1500 + q / 7) % 1; puff(x + Math.sin(q * 2.1 + t * 3) * 15, y - 6 - t * 66, 8 * (1 - t) + 4, q % 2 ? "#eaaded" : "#ffffff", 0.45 * (1 - t)); }
     ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
     if (rim) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) at(rim, dx, dy);
     if (fog) ctx.globalAlpha *= 0.92;
-    if (img) at(img, 0, 0); else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+    if (img) at(img, 0, 0); else ctx.drawImage(fr.img, fr.sx, 0, w, fr.size, -R(w / 2), -fr.size + 6, w, fr.size);
     ctx.restore();
   }
   const pose = (f, now) => { const a = f.act; return a ? cut("boss/nasnas/attack.png", Math.min(5, Math.floor(a.t * 6))) : f.hurt ? cut("boss/nasnas/hit.png", 0) : cut("boss/nasnas/idle.png", wantsCalm() ? 0 : Math.floor(now / 220) % 4); };
@@ -102,22 +101,36 @@ export function dressMore({ ctx, cut, want, puff }) {
   return {
     tools: { half, shade, jag, shard }, // (for advboss-dress3.js and advboss-dress4.js)
     storm: {
-      frame(f, now) { const s = f.show; return s.storm === "jolt" ? cut("boss/marid/faint.png", 2) : null; },
-      picture(f, now, fr, x, y) { half(fr, x, y + R(Math.sin(now / 420) * 1.5), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
+      frame(f, now) {
+        const s = f.show, own = want(THROW), T = s.now || 0, u = hurled(f), wide = (i) => own && { img: own, sx: i * 128, size: 96, wide: 128 };
+        if (s.pull && own) return wide(T - s.pull.at < 0.25 ? 0 : T - s.pull.at < 1.1 ? 1 : 4); // (half beaten: he tears one out by hand, and the rest come with it)
+        if (s.storm === "jolt") return want("boss/marid/struck.png") && s.back ? cut("boss/marid/struck.png", Math.floor(clamp((T - s.back.at) / 0.45) * 3.99)) : cut("boss/marid/faint.png", 2);
+        return u != null && own ? wide(throwing(u)) : null;
+      },
+      picture(f, now, fr, x, y) { half(fr, x, y + (fr.wide ? 0 : R(Math.sin(now / 420) * 1.5)), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
       things(f) { return f.leaving ? [] : f.show.rods.map((r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: f.show.now })); },
       ground(f, now, v) { // the level's own strike mark on his called lightning
+        for (const file of [ROD, BENT, FLY, THROW, "boss/marid/struck.png"]) want(file); // (ready before the first bolt)
         const mark = want("adventure/fx/strike_mark.png");
         for (const z of v.zones || []) if (mark && mark.width === 224 && z.move === "marid_call" && !z.landed) ctx.drawImage(mark, Math.min(3, Math.floor(z.warnT * 4)) * 56, 0, 56, 56, R(z.x) - 28, R(z.y) - 28, 56, 56);
       },
-      aglow(f, now) { for (const r of f.show.rods) if (r.state === "up") crackle(r, now); },
-      over(f, now) {
-        const s = f.show, T = s.now || 0;
-        if (s.back) { const b = s.back; jag(b.x0, b.y0, f.x, f.y - 40, now, T - b.at < 0.2 ? 3 : 1); puff(f.x, f.y - 40, 20 * (1 - (T - b.at) / 0.45), PALE, 0.7); }
-        if (s.back) for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, k = clamp((T - s.back.at) / 0.25); jag(f.x + Math.cos(a) * 16, f.y - 40 + Math.sin(a) * 14, f.x + Math.cos(a) * (24 + 30 * k), f.y - 40 + Math.sin(a) * (20 + 22 * k), now, 1); }
+      over(f, now, v) {
+        const s = f.show, T = s.now || 0, side = f.face > 0 ? -1 : 1, u = hurled(f);
+        const jolt = want("boss/marid/struck.png"); // (his own picture has its sparks)
+        if (s.back) { const b = s.back; jag(b.x0, b.y0, f.x, f.y - 40, now, T - b.at < 0.2 ? 3 : 1); if (!jolt) puff(f.x, f.y - 40, 20 * (1 - (T - b.at) / 0.45), PALE, 0.7); }
+        if (s.back && !jolt) for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, k = clamp((T - s.back.at) / 0.25); jag(f.x + Math.cos(a) * 16, f.y - 40 + Math.sin(a) * 14, f.x + Math.cos(a) * (24 + 30 * k), f.y - 40 + Math.sin(a) * (20 + 22 * k), now, 1); }
         if (s.snap) { const t = clamp((T - s.snap.at) / 0.6); for (let q = 0; q < 6; q++) { ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(R(s.snap.x + (q - 2.5) * 11 * t * 2), R(s.snap.y - 8 - q * 5 - 30 * Math.sin(Math.PI * t))); ctx.rotate(q + t * 5); ctx.fillStyle = INK; ctx.fillRect(-2, -5, 5, 10); ctx.fillStyle = IRON; ctx.fillRect(-1, -4, 3, 8); ctx.restore(); } }
-        const hx = f.x + (f.face > 0 ? 34 : -34), hy = f.y - 62;
-        if (s.pull) { const t = clamp((T - s.pull.at) / 1.1), e = t * t; for (const r of s.pull.rods) pole(r.x + (hx - r.x) * e, r.y + (hy + 24 - r.y) * e - 34 * Math.sin(Math.PI * t), t * 5, false); }
-        else if (s.holds) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
+        const own = want(THROW), hx = f.x + (f.face > 0 ? 34 : -34), hy = f.y - 62;
+        if (s.pull) { // torn out, all of them: over they go, end over end, into his lamp
+          const t = clamp((T - s.pull.at) / 1.1), e = t * t, lx = f.x - side * 22, ly = f.y - 14;
+          for (const r of s.pull.rods) if (t < 1) flying(r.x + (lx - r.x) * e, r.y - 24 + (ly - r.y + 24) * e - 44 * Math.sin(Math.PI * t), wantsCalm() ? 0 : t * 9, now, 1 - 0.7 * clamp((t - 0.8) / 0.2));
+        } else if (s.holds && !own) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
+        // hurled: from (22, 45) of the picture to the middle of its circle, point first, as the warning runs out
+        const z = own && u != null && u >= HURL && u < 1 ? (v.zones || []).find((q) => q.move === "marid_throw" && !q.landed) : null;
+        if (z) {
+          const t = (u - HURL) / (1 - HURL), x0 = f.x - side * 42, y0 = f.y - 45, x1 = z.x, y1 = z.y + 4 - 20, dx = x1 - x0, dy = y1 - y0, up = 26;
+          flying(x0 + dx * t, y0 + dy * t - up * Math.sin(Math.PI * t), Math.atan2(dx, -(dy - up * Math.PI * Math.cos(Math.PI * t))), now);
+        }
       },
     },
     geode: {

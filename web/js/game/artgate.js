@@ -85,9 +85,10 @@ const HELD = [];
 const BOSSES = {
   boss: "silat/sprout",
   "boss/ifrit": "flare_up out",
-  "boss/tide_leviathan": "stranded",
-  "adventure/fx": "ifrit_steam",
-  "adventure/things": "ifrit_vent", // (these two and his flare-up: on their way; until they are here, drawn by code)
+  "boss/tide_leviathan": "dive leap splash stranded swim wake",
+  "boss/marid": "struck throw",
+  "adventure/fx": "ifrit_steam storm_rod_fly",
+  "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
 /** The foes that were drawn by code until now, their first pictures (2026-12-25): with the level art. */
 const FOES = {

@@ -23,6 +23,7 @@ export const TIDE = {
   reach: 170, dry: 1.2, more: 0.6, most: 3, wet: 0.6, strandS: 4.2, backS: 0.7,   // how far it leaps; what the first hit counts for on sand, how much more each one after it, and at most; in water; how long it lies there; how long it takes to get back
   ashore: 40, // how far up the sand it may slide as it lands, to lie clear of the water (px)
   washR: 30, washS: 16,                                        // the sand it crashes on goes under, and comes back
+  flyS: 0.35,                                                  // the end of its warning, spent in the air: out of the water and over to where it comes down
   sprayAt: 34,                                                 // it keeps this far from you in the water
 };
 export const TIDE_MOVES = [
@@ -95,11 +96,19 @@ function lendTide({ a, api }) {
   a.hazard = api.hz.newHazard(a.area, a.map, a.rand, { parts: ["tide"], tune: { tide: { ebb: 1e9 } } });
   if (a.hazard) Object.assign(a.hazard.parts.tide, { low: new Set(), state: "low", next: 1e9 });
 }
-const letGo = ({ a, api }) => { if (api.hz.letTide) api.hz.letTide(a.hazard); };
+const letGo = ({ a, f, api }) => { if (api.hz.letTide) api.hz.letTide(a.hazard, 1.2, () => !!f.leave); }; // (once it has gone under: it dives into its own water. Only worn down, adv_finishers, it keeps it: it may get its breath back)
 /** The nearest water to (x, y), for it to slip back into. */
 function waterNear(ctx, s, x, y, far = 200) {
   for (let r = 8; r <= far; r += 8) for (let q = 0; q < 16; q++) { const px = x + Math.cos(q * 0.3927) * r, py = y + Math.sin(q * 0.3927) * r; if (wetAt(ctx.a, s, px, py) && wetAt(ctx.a, s, px, py + 8) && ctx.api.canStand(px, py)) return { x: px, y: py }; }
   return null;
+}
+/** Which of its parts are over water, for the drawing: 16 places along its 128 px picture (faces left), and how far it is
+ * drawn back from the sand it is nosing at, so that its neck comes up out of water (px). */
+function parts({ a, f }, s, h) {
+  const ahead = f.face > 0 ? 1 : -1; let to = 0;
+  while (to < 28 && !wetAt(a, s, f.x + ahead * (24 - to), f.y)) to += 4;
+  const was = s.nudge || 0; s.nudge = was + Math.max(-60 * h, Math.min(60 * h, to - was));
+  return { nudge: -ahead * s.nudge, wet: Array.from({ length: 16 }, (_, i) => wetAt(a, s, f.x - ahead * (s.nudge + i * 8 + 4 - 64), f.y)) };
 }
 /** One stroke toward (or, too near, away from) the player, never out of the water. */
 function swim(ctx, s) {
@@ -145,7 +154,8 @@ export const TIDE_AFTER = {
   /** It comes down where you stood: on sand it lies there; in the water it is back at home at once. */
   lev_leap: { landed(ctx) {
     const { a, f, z, api } = ctx, s = mem(f), x = z.x, y = z.y + HIT_UP;
-    if (api.canStand(x, y)) api.moveTo(x, y);
+    if (s.fly ? s.fly.go : api.canStand(x, y)) api.moveTo(x, y, { slide: !s.fly });
+    s.fly = show(f).fly = null;
     s.mode = wetAt(a, s, f.x, f.y) ? "swim" : "dry"; s.at = api.time; s.hits = 0; f.act = null;
     if (s.mode === "swim") { show(f).splash = { x: f.x, y: f.y, at: api.time }; f.nextAt = Math.max(f.nextAt, api.time + 0.9); return; }
     const up = ashore(ctx, s, f.x, f.y); if (up.x !== f.x || up.y !== f.y) api.moveTo(up.x, up.y);
@@ -154,7 +164,7 @@ export const TIDE_AFTER = {
   } },
 };
 export const TIDE_TICK = {
-  lev(ctx) {
+  lev(ctx, h = 0) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
     if (s.next && T >= s.nextAt) { s.set = s.next; s.next = null; }
@@ -196,6 +206,20 @@ export const TIDE_TICK = {
     }
     v.tide = "swim";
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
+    const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null;
+    v.under = z ? { t: z.t, till: z.warn - TIDE.flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
+    if (z && left <= TIDE.flyS) { // out of the water, and over: its body is where it is drawn
+      if (!s.fly) { s.mode = "leaps"; const x = z.x, y = z.y + HIT_UP; s.fly = { x0: f.x, y0: f.y, x, y, go: api.canStand(x, y) }; v.splash = { x: f.x, y: f.y, at: T }; if (s.fly.go) f.face = x < f.x ? -1 : 1; }
+      v.fly = Math.max(0, Math.min(1, 1 - left / TIDE.flyS));
+      const p = s.fly, k = p.go ? Math.max(0, (v.fly - 0.3) / 0.7) : 0;
+      api.teleport(p.x0 + (p.x - p.x0) * k, p.y0 + (p.y - p.y0) * k);
+      return true;
+    }
+    if (s.fly) { // (stopped in the air: back into the nearest water)
+      const w = wetAt(a, s, f.x, f.y) ? f : waterNear(ctx, s, f.x, f.y) || { x: s.fly.x0, y: s.fly.y0 };
+      s.mode = "swim"; s.fly = v.fly = null; api.teleport(w.x, w.y); v.splash = { x: f.x, y: f.y, at: T };
+    }
+    Object.assign(v, parts(ctx, s, h));
     if (s.washed.some((q) => T > q.until) && !s.next) { s.washed = s.washed.filter((q) => T <= q.until); pour(ctx, s, 0.8); }
     if (!s.act2 && f.hp <= f.max * TIDE.half && !pending(a, f) && !f.act && !api.shielded()) {
       const at = s.mid, w = f.home, cx = w.x + Math.cos(at.ang) * TIDE.out2, cy = w.y + Math.sin(at.ang) * TIDE.out2;

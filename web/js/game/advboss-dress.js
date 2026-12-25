@@ -51,6 +51,28 @@ export function bossDress({ ctx, strip, want = () => null }) {
   /** The Ifrit's effects, each by its stand-in below until its file is there (all wait behind adv_boss_ideas, artgate.js).
    * His smoke is in his own put-out picture: nothing here adds any. */
   const FLARE = "boss/ifrit/flare_up.png", VENT = "adventure/things/ifrit_vent.png", STEAM = "adventure/fx/ifrit_steam.png", STEAM_S = 0.72;
+  /** The leviathan in the water: its strips are 128 x 96 with the waterline on row 90. Each picture's parts: the columns it
+   * takes up, and where it stands in the water. A part over dry sand isn't drawn, so no coil of it ever lies on the beach;
+   * its first (as it dives, its last) always is. */
+  const LEV = "boss/tide_leviathan/", NECK = [[0, 58, [23, 55]], [58, 103, [59, 73], [91, 102]], [103, 128, [104, 127]]];
+  const PARTS = { swim: [NECK, NECK, NECK, NECK], dive: [
+    [[0, 71, [49, 68]], [71, 119, [76, 90], [106, 117]], [119, 128, [121, 127]]], [[0, 73, [5, 33], [50, 68]], [73, 119, [79, 115]], [119, 128, [122, 127]]],
+    [[0, 66, [2, 26], [50, 62]], [66, 99, [71, 94]], [99, 128, [103, 111]]], [[64, 128, [79, 94]], [0, 64, [19, 52]]], [[0, 128, [48, 90]]]] };
+  /** Which picture of its dive: down in three quick ones; its tail standing up, the sign that it is about to leap, longest; gone. */
+  const DIVE = [0.12, 0.24, 0.36], GONE_S = 0.15;
+  const diving = (u) => { const i = DIVE.findIndex((t) => u.t < t); return i >= 0 ? i : u.t < u.till - GONE_S ? 3 : 4; };
+  const lev = (name, i) => { const img = want(`${LEV}${name}.png`); return img && { img, sx: i * 128, size: 96, wide: 128, name, i }; };
+  function afloat(f, now, fr, x, y) {
+    const s = f.show, wake = want(`${LEV}wake.png`), wet = s.wet, calm = wantsCalm(), k = calm ? 0 : Math.floor(now / 180) % 4;
+    ctx.save(); ctx.translate(x + R(s.nudge || 0) + (f.hurt && !calm ? (Math.floor((f.hurtT || 0) * 8) % 2 ? 2 : -2) : 0), y); if (f.face > 0) ctx.scale(-1, 1);
+    PARTS[fr.name][fr.i].forEach(([c0, c1, ...feet], n) => {
+      if (n && wet && feet.some(([p, q]) => !wet[p >> 3] || !wet[Math.min(15, q >> 3)])) return;
+      ctx.drawImage(fr.img, fr.sx + c0, 0, c1 - c0, 96, c0 - 64, -90, c1 - c0, 96);
+      if (wake) for (const [p, q] of feet) { const a = Math.max(0, p - 3), b = Math.min(128, q + 4); ctx.drawImage(wake, k * 128 + a, 0, b - a, 32, a - 64, -14, b - a, 32); }
+    });
+    ctx.restore();
+    return 71;
+  }
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
@@ -169,10 +191,15 @@ export function bossDress({ ctx, strip, want = () => null }) {
       bar: false, // (the page filling up is its health bar)
     },
     tide: {
+      ground() { for (const n of ["swim", "dive", "leap", "wake", "splash"]) want(`${LEV}${n}.png`); }, // (asked for while the foam comes in, before it shows itself)
       /** Lying on the sand, on its back: 4 pictures that go round, and 3 it rolls through as it is hit, each 128 wide. (Until
        * they have loaded, the last ones of its fall.) */
       frame(f, now) {
         const s = f.show, own = want("boss/tide_leviathan/stranded.png");
+        const flat = lev("leap", 3); // (flat on its belly: as it comes down, and as it heaves itself back)
+        if (f.leaving && s.tide !== "dry") return s.tide === "back" ? flat : s.tide === "swim" ? lev("dive", [0.1, 0.2, 0.3, 0.75].filter((t) => f.leaveT >= t).length) : null; // (beaten in the water it goes under for good)
+        if (s.tide === "swim") { const own = s.fly != null ? lev("leap", s.fly < 0.3 ? 0 : s.fly < 0.65 ? 1 : 2) : s.under ? lev("dive", diving(s.under)) : lev("swim", wantsCalm() ? 0 : Math.floor(now / 180) % 4); if (own) return own; }
+        if (flat && (s.tide === "back" || (s.tide === "dry" && s.t < 0.06))) return flat;
         if (own && s.tide === "dry") return { img: own, sx: 128 * (f.hurt ? 4 + Math.min(2, Math.floor((f.hurtT || 0) * 3)) : wantsCalm() ? 0 : Math.floor(now / 200) % 4), size: 96, wide: 128 };
         if (s.tide === "dry") return cut("boss/tide_leviathan/faint.png", s.t < 0.04 ? 3 : wantsCalm() ? 4 : 4 + (Math.floor(now / 420) % 2));
         if (s.tide === "back") return cut("boss/tide_leviathan/attack.png", 2);
@@ -182,12 +209,14 @@ export function bossDress({ ctx, strip, want = () => null }) {
       picture(f, now, fr, x, y) {
         const s = f.show;
         if (s.tide === "gone") return 0;
+        if (PARTS[fr.name]) return afloat(f, now, fr, x, y);
         if (fr.wide) {
-          ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 54, 8, 0, 0, Math.PI * 2); ctx.fill();
+          const up = fr.name === "leap" && fr.i < 3; // (in the air: a smaller shadow under it; none as it breaks the water)
+          if (!up || fr.i) { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, up ? 34 : 54, up ? 5 : 8, 0, 0, Math.PI * 2); ctx.fill(); }
           ctx.save(); ctx.translate(x, y); if (f.face > 0) ctx.scale(-1, 1);
           ctx.drawImage(fr.img, fr.sx, 0, fr.wide, fr.size, -fr.wide / 2, -fr.size + 6, fr.wide, fr.size);
           ctx.restore();
-          return 50; // (its legs in the air)
+          return up ? 71 : 50; // (its legs in the air)
         }
         if (s.tide !== "swim") return null;
         const calm = wantsCalm(), dip = R(24 + 46 * (s.dive || 0) + (calm ? 0 : Math.sin(now / 420) * 1.5)), h = fr.size - 6 - dip;
@@ -210,15 +239,16 @@ export function bossDress({ ctx, strip, want = () => null }) {
           for (let q = 0; q < 18; q++) { const a = q * 2.4, d = 24 + 30 * t; ctx.fillStyle = q % 2 ? "#e6904e" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * d), R(f.y + Math.sin(a) * d * 0.4 - 14 * Math.sin(Math.PI * t)), 3, 2); }
         }
         if (!b) return;
-        const t = clamp((s.now - b.at) / 0.6);
+        const t = clamp((s.now - b.at) / 0.6), own = want(`${LEV}splash.png`);
         if (t >= 1) return;
+        if (own) { ctx.drawImage(own, Math.min(5, Math.floor(t * 6)) * 96, 0, 96, 64, R(b.x) - 48, R(b.y) - 60, 96, 64); return; } // (its water line on row 60)
         for (let q = 0; q < 24; q++) {
           const a = (q / 24) * Math.PI * 2, d = 18 + 34 * t, up = (26 + (q % 5) * 7) * Math.sin(Math.PI * t);
           ctx.fillStyle = q % 3 ? FOAM : SEA; const w = t > 0.7 ? 2 : 4;
           ctx.fillRect(R(b.x + Math.cos(a) * d), R(b.y + Math.sin(a) * d * 0.35 - up), w, w);
         }
       },
-      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone" || (f.show.tide === "dry" && !!want("boss/tide_leviathan/stranded.png")), // (no round shadow: none in the water, its own long one on the sand)
+      wet: (f) => f.show.tide === "swim" || f.show.tide === "gone" || (f.show.tide === "dry" && !!want("boss/tide_leviathan/stranded.png")) || (f.show.tide === "back" && !!want(`${LEV}leap.png`)), // (no round shadow: none in the water, its own long one on the sand)
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
@@ -230,13 +260,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */
-    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want("boss/ifrit/out.png")) || (s.tide === "dry" && want("boss/tide_leviathan/stranded.png"))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
+    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want("boss/ifrit/out.png")) || (s.tide === "dry" ? want(`${LEV}stranded.png`) : s.tide && want(`${LEV}dive.png`) && want(`${LEV}leap.png`))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
     /** One with no picture of its own yet, painted; how tall it stands, or null. */
     body: (f, now, x, y) => { const d = DRESS[dressOf(f)]; return d && d.body ? d.body(f, now, x, y) : null; },
     /** What it has standing on the ground, sorted in with the creatures (rods, fallen crystals), and one of them drawn. */
-    things(v, put, seen) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.things) for (const t of d.things(f)) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); } },
+    things(v, put, seen) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.things) for (const t of d.things(f)) if (seen(t.x - 52, t.y - 80, t.x + 52, t.y + 8)) put(t.y, 11, t); } },
     thing: (t, now) => more.thing(t, now) || last.thing(t, now) || tale.thing(t, now),
     /** Whether it wears the usual health bar. */
     bar: (f) => { const d = DRESS[dressOf(f)]; return !d || d.bar !== false; },
@@ -255,8 +285,6 @@ export function bossDress({ ctx, strip, want = () => null }) {
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
     ground(v, now, slab = null) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
-    /** What shines by itself: over the night's tint, under the warnings (the Marid's rods). */
-    aglow(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.aglow && !f.leaving) d.aglow(f, now); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }
