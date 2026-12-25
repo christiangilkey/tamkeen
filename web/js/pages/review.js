@@ -560,10 +560,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       // (a box that is on screen: one left in the page but not shown must not hold the countdown for good.
       // .cue-box: a game's choice box, game/cue-ui.js)
       overlay: !settings.hidden || Boolean(asking) || hold() || [...document.querySelectorAll(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")].some((box) => box.getClientRects().length > 0),
-      editing: Boolean(editing),
+      editing: Boolean(editing) || mics.some((m) => m.busy()),  // (notes being spoken wait as notes being typed do)
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
-      listening: Boolean(listen) || mics.some((m) => m.busy()) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
+      listening: Boolean(listen) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
       toolOpen: Boolean(toolPanel && !toolPanel.hidden),
       scrollTop: face.scrollTop,
       lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
@@ -1078,11 +1078,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     vowelled = "";
     // (the meaning is the line under the word, tapped to type over: the owner, 2026-11-27, dropped the repeated
     // Meaning box here; the card's meaning itself is untouched)
-    mics = [];
+    // (their microphones first: a box is measured with its text clear of them)
+    mics = ["notes", "memo"].map((field) => notesMicOf(v, field, face.querySelector(`.rv-details .${field}`))).filter(Boolean);
     for (const field of ["notes", "memo"]) {
       const box = face.querySelector(`.rv-details .${field}`);
-      const mic = notesMicOf(v, field, box);
-      if (mic) mics.push(mic);
       box.value = v[field] || "";
       box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
       fit(box);
