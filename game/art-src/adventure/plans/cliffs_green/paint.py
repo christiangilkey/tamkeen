@@ -1,78 +1,64 @@
-# Turns the hand-typed plan in plan.py into the hill tile pictures (letters to colours, nothing else). Run from podcast-studio:
+# Turns the hand-typed plans (<set>.txt, edges.txt) into the hill tile pictures: letters to colours, nothing else.
+# Run from podcast-studio:
 #   python game/art-src/adventure/plans/cliffs_green/paint.py OUTDIR [set ...]
 import os, sys
 from PIL import Image
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import plan as P
 
 TERRAIN = 'web/game-art/battle/terrain/'
-CLEAR = (0, 0, 0, 0)
-SHADOW = (0x2e, 0x22, 0x2f, 102)                     # #2e222f at 40%
+CLEAR, SHADOW = (0, 0, 0, 0), (0x2e, 0x22, 0x2f, 102)
+SIZE = dict(top=(64, 16), grain=(64, 16), face=(64, 16), face_top=(64, 16), face_mid=(64, 16), face_foot=(64, 16), rim_n=(32, 16), rim_w=(16, 32),
+            rim_e=(16, 32), ramp_s=(32, 16), ramp_n=(32, 16), ramp_w=(16, 32), ramp_e=(16, 32), ramp_s_top=(32, 16),
+            ramp_s_mid=(32, 16), ramp_s_foot=(32, 16), shadow_s=(16, 10), shadow_e=(6, 16))     # all others 16 x 16
 def hx(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
-def key(p): return '#%02x%02x%02x' % p[:3]
+
+def typed(name):
+    """{piece: rows} of a plan file, checked against the pieces' sizes."""
+    out, at = {}, None
+    for n, line in enumerate(open(os.path.join(HERE, name + '.txt'), encoding='utf8'), 1):
+        line = line.strip()
+        if not line or line[0] == '#': continue
+        if line[0] == '[': at = line[1:-1]; out[at] = []; continue
+        row = line.replace(' ', ''); w = SIZE.get(at, (16, 16))[0]
+        assert len(row) == w, '%s.txt line %d (%s): %d letters, not %d' % (name, n, at, len(row), w)
+        out[at].append(row)
+    for k, rows in out.items(): assert len(rows) == SIZE.get(k, (16, 16))[1], (name, k, len(rows))
+    return out
 
 class Set:
     def __init__(self, name):
-        self.name, self.s = name, P.SETS[name]
-        self.ramp = [hx(c) for c in self.s['ramp']]
-        self.col = {str(i): c for i, c in enumerate(self.ramp)}
-        for part in ('grass', 'root', 'path'): self.col.update({k: hx(c) for k, c in self.s.get(part, {}).items()})
-        self.stone = {k: hx(c) for k, c in self.s['stone'].items()}
-        src = Image.open(TERRAIN + self.s['fill']).convert('RGBA')
+        s = P.SETS[name]
+        self.name = name
+        self.col = {str(i): hx(c) for i, c in enumerate(s['ramp'])}
+        for part in ('grass', 'root', 'stone', 'path'): self.col.update({k: hx(c) for k, c in s[part].items()})
+        self.col.update({'.': CLEAR, 's': SHADOW})
+        self.rows = {**typed('edges'), **typed(name)}
+        self.grain = self.rows.pop('grain') if s.get('grain') else self.rows.pop('grain') and None
         self.top = Image.new('RGBA', (64, 16))
+        if 'top' in s:                                           # a top typed by hand
+            for y, r in enumerate(self.rows.pop('top')):
+                for x, ch in enumerate(r): self.top.putpixel((x, y), hx(s['top'][ch]))
+            return
+        src = Image.open(TERRAIN + s['fill']).convert('RGBA')    # or the level's own ground, recoloured by `topmap`
         for y in range(16):
             for x in range(64):
-                k = key(src.getpixel((x, y)))
-                self.top.putpixel((x, y), hx(self.s['topmap'].get(k, k)))
-    def ground(self, w, h, v=0):
-        im = Image.new('RGBA', (w, h))
-        for y in range(0, h, 16):
-            for x in range(0, w, 16):
-                k = (v + x // 16 + y // 16) % 4
-                im.paste(self.top.crop((k * 16, 0, k * 16 + 16, 16)), (x, y))
-        return im
-
-    def typed(self, rows, v=0):
+                k = '#%02x%02x%02x' % src.getpixel((x, y))[:3]
+                self.top.putpixel((x, y), hx(s['topmap'].get(k, k)))
+    def draw(self, rows, v, still):
         w, h = len(rows[0]), len(rows)
-        im = self.ground(w, h, v)
+        im = Image.new('RGBA', (w, h))
         for y, r in enumerate(rows):
-            assert len(r) == w, (self.name, y, len(r), w)
             for x, ch in enumerate(r):
-                if ch == '*': continue
-                im.putpixel((x, y), CLEAR if ch == '.' else SHADOW if ch == 's' else self.col[ch] if ch in self.col
-                            else self.stone[ch.lower() if ch != 'S' else ch])
+                if ch == '4' and self.grain and not still:       # the typed flecks, on the rock's body tone only
+                    ch = {'-': '3', '+': '5'}.get(self.grain[y % 16][x], ch)
+                k = (v + x // 16 + y // 16) % 4                  # the top's own ground, variant by variant
+                im.putpixel((x, y), self.top.getpixel((k * 16 + x % 16, y % 16)) if ch == '*' else self.col[ch])
         return im
-
-    def strip(self, tiles, v):
-        """Tiles typed one by one, laid side by side; rows not typed are the top's ground."""
-        im = Image.new('RGBA', (16 * len(tiles), 16))
-        for k, rows in enumerate(tiles):
-            im.paste(self.typed(rows + ['*' * 16] * (16 - len(rows)), v + k), (16 * k, 0))
-        return im
-    def shadows(self):
-        s, e = Image.new('RGBA', (16, 10)), Image.new('RGBA', (6, 16))
-        for y, r in enumerate(P.SHADOW_S):
-            for x, ch in enumerate(r):
-                if ch == 's': s.putpixel((x, y), SHADOW)
-        for y, r in enumerate(P.SHADOW_E):
-            for x, ch in enumerate(r):
-                if ch == 's': e.putpixel((x, y), SHADOW)
-        return s, e
-
     def all(self):
-        out = dict(face=self.strip(P.FACE, 0), rim_n=self.strip(P.RIM_N, 2),
-                   rim_w=self.typed([r.ljust(16, '*') for r in P.RIM_W], 1),
-                   rim_e=self.typed([r.rjust(16, '*') for r in P.RIM_E], 3))
-        for v, (n, rows) in enumerate(P.CORNERS.items()): out[n] = self.typed(rows, v)
-        for n in ('ramp_s', 'ramp_n', 'ramp_w', 'ramp_e'):
-            if hasattr(P, n.upper()): out[n] = self.typed(getattr(P, n.upper()), 1)
-        run = lambda rows: [r.replace(' ', '') for r in rows]             # (the runs of a row, joined)
-        for n in ('top', 'mid', 'foot'):
-            out['face_' + n] = self.typed(run(getattr(P, 'TALL_' + n.upper())))
-            out['ramp_s_' + n] = self.typed(run(getattr(P, 'RAMP_' + n.upper())), 1)
-        for n, rows in P.TALL_ENDS.items(): out[n] = self.typed(rows.split(), 2)
-        out['shadow_s'], out['shadow_e'] = self.shadows()
-        out['top_tint'] = self.top.crop((0, 0, 16, 16)); out['top'] = self.top
+        out = {n: self.draw(r, i % 4, 'ramp' in n or 'rim' in n) for i, (n, r) in enumerate(sorted(self.rows.items()))}
+        out['top'], out['top_tint'] = self.top, self.top.crop((0, 0, 16, 16))
         return out
 
 if __name__ == '__main__':

@@ -1,19 +1,23 @@
-# Hill and cliff tiles: `willow` (then `meadow`, `shore`)
+# Hill and cliff tiles: `willow`, `meadow`, `shore`
 
-Brief: `adventure-verticality-art-brief.md`, sections 7 and 10. Every tile is 16 x 16, Resurrect 64 only, light from the
-top left. Game files: `web/game-art/adventure/cliffs/<set>_<name>.png`, each with its `.aseprite` in
-`game/art-src/adventure/cliffs/`.
+Willow falls (earth and roots), Stormwatch tarn (split slate) and Lantern bay shore (sea-worn rock). Brief:
+`adventure-verticality-art-brief.md`, sections 7 and 10. Every tile is 16 x 16, light from the top left. Game files:
+`web/game-art/adventure/cliffs/<set>_<name>.png`, each with its `.aseprite` in `game/art-src/adventure/cliffs/`.
 
-- `plan.py`: the drawing. Every piece is typed by hand, one letter a pixel. `paint.py` only turns letters into colours.
-- The one thing not typed: the hill's top ground (`*` in the plan, and `top`, `top_tint`) is the original
-  `moss_grass_fill.png` recoloured a step lighter by the typed colour list `topmap`.
-- `preview.py` lays the tiles on test maps by the rules below; `sample.py` makes the picture for Chris.
+- `willow.txt`, `meadow.txt`, `shore.txt`: the drawings, typed by hand, one letter a pixel. `edges.txt`: the rims, back and
+  inner corners, side ramps and shadows all three share, and the flecks (`grain`) in the two rocks.
+- `plan.py`: what each letter means and each set's colours. `paint.py` only turns letters into colours.
+- Tops: meadow's and shore's are typed. Willow's (`*` in the plan) is the original `moss_grass_fill.png` recoloured a step
+  lighter by the typed list `topmap`.
+- Colours: Resurrect 64, but for willow's earth (the original dirt tile's browns) and shore's sand (the original sand
+  tile's shades), which that palette lacks. `*_r64` in `plan.py` holds the version inside the palette.
+- `preview.py` lays the tiles on test maps by the rules below; `sample.py` makes the pictures for Chris.
 
 | pieces | what |
 |---|---|
 | `face_top`, `face_mid`, `face_foot` (64 x 16, 4 variants) and `_end_w`, `_end_e` of each | the tall south face. Two tiles = top + foot, three = top + mid + foot |
 | `ramp_s_top`, `ramp_s_mid`, `ramp_s_foot` (32 x 16) | the way up through it |
-| `face`, `face_end_w`, `face_end_e`, `corner_sw`, `corner_se`, `ramp_s` | the one-tile face: low terraces only |
+| `face`, `face_end_w`, `face_end_e`, `corner_sw`, `corner_se`, `ramp_s`, `ramp_w`, `ramp_e` (side ramps 16 x 32, two tiles tall) | the one-tile face: low terraces only |
 | `rim_n`, `rim_w`, `rim_e`, `corner_nw`, `corner_ne`, `inner_nw/ne/sw/se`, `ramp_n` | the edges, for both heights |
 | `shadow_s`, `shadow_e` | on the lower ground, below a foot and east of a wall |
 | `top` (64 x 16, 4 variants), `top_tint` (its first tile alone) | the ground on the hill. `top` repeats less |

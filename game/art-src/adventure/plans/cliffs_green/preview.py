@@ -5,12 +5,12 @@ from PIL import Image
 TERR = 'web/game-art/battle/terrain/'
 o = lambda p: Image.open(p).convert('RGBA')
 
-# '.' lower ground, '#' hill, 'R' ramp, in map tiles
+# '.' lower ground, '#' hill, 'R' ramp (north or south), 'W' 'E' side ramps, in map tiles
 HILL = ['.............',
         '...#######...',
         '..#########..',
-        '..#########..',
-        '..#########..',
+        '..W#######E..',
+        '..W#######E..',
         '..#########..',
         '..#########..',
         '...##RR###...',
@@ -53,12 +53,13 @@ def hill(c, sheets, name, m):
         for x in range(len(m[0])):
             if at(x, y): continue
             if at(x, y - 1) and m[y - 1][x] != 'R': c.alpha_composite(ss, (x * 16, y * 16))
-            elif at(x - 1, y) : c.alpha_composite(se, (x * 16, y * 16))
+            elif at(x - 1, y) and m[y][x - 1] != 'E': c.alpha_composite(se, (x * 16, y * 16))
     for x, y, k, v in pieces(m):
         s = p(k); w, h = s.size
         c.alpha_composite(s.crop((0, v * 16, 16, v * 16 + 16)) if w == 16 else s.crop((v * 16, 0, v * 16 + 16, 16)), (x * 16, y * 16))
     for y, row in enumerate(m):
         for x, ch in enumerate(row):
+            if ch in 'WE' and m[y - 1][x] != ch: c.alpha_composite(p('ramp_w' if ch == 'W' else 'ramp_e'), (x * 16, y * 16))
             if ch == 'R' and row[x - 1] != 'R': c.alpha_composite(p('ramp_s' if not at(x, y + 1) else 'ramp_n'), (x * 16, y * 16))
 
 # a tall hill (the south face two tiles high) with a stepped outline
