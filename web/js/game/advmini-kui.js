@@ -3,6 +3,7 @@
 //
 // A round ox without horns, balanced on one thick leg. Its hide has a slow light under it, brighter as the beat goes on
 // (`glow` 0 to 3).
+import { RING_EXTRA } from "./hurtshape.js";
 import { stone, box, recolour, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 import { gapHalf } from "./ringshape.js";
@@ -83,9 +84,9 @@ export function kuiFx(ctx, z, k, left, calm) {
     return;
   }
   if (z.move === "kui_ring" && left > 0) { // its warning: how far it will roll, in dots, and the ground jumping at its foot
-    for (const [r, n, c] of [[z.r1, 60, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
+    for (const [r, n, c] of [[z.r1 + RING_EXTRA, 64, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2; if (z.gap && Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))) < gapHalf(z.gap, r)) continue;
-      ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r === z.r1 ? 0 : i % 3), 3, 2);
+      ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r > z.r1 ? 0 : i % 3), 3, 2);
     }
     return;
   }

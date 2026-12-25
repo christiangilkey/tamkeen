@@ -43,7 +43,7 @@ export const FAMILIES = {
   spores: { look: "a soft green puff of spores, little motes floating up", where: "where you stand, and round a Puffcap's moss ring",
     moves: ["spore_puff", "moss_ring"] },
   thorns: { look: "thorny brambles stabbing up out of the ground, a few leaves", where: "along a thorn roll and the Si'lat's lashes",
-    moves: ["bramble_jab", "thorn_roll", "thorn_lash", "bramble_snare", "thicket_ring"] },
+    moves: ["bramble_jab", "thorn_roll", "thorn_lash", "bramble_snare", "thicket_ring", "silat_line", "silat_rush", "silat_near", "silat_leap", "silat_thorns"] },
   fire: { look: "a burst of orange flame and embers", where: "where a fireball or lava lands, round a ring of fire",
     moves: ["cinder_spit", "tick_pop", "lava_lob", "vent_burst", "ember_spit", "flare"] },
   smoke: { look: "rolling dark smoke with falling ash flakes", where: "over the Ifrit's smoke cone and ash circles",

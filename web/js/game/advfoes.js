@@ -33,6 +33,7 @@
 // hazard it plays with (advhazards.js, the areas team's).
 
 /** The foe-only moves: re-exported, so old importers keep working. */
+import { SILAT_FOES, SILAT_ROW } from "./advboss-silat.js";
 import { ELITE_IDS, ELITE_RULES, ELITES } from "./advfoemoves.js";
 import { FOES2 } from "./advfoes2.js";
 import { MINI_FOES } from "./advminiboss.js";
@@ -159,6 +160,7 @@ export const FOES = {
     { reach: 220, moves: ["shelf_slam", "ink_wave"], every: 4.4, letters: 22, look: { fill: R64.brown, hi: R64.violet }, left: "shelf_sits" }),
 
   ...MINI_FOES, // (prototype adv_minibosses, advminiboss.js: `fresh` too, one to an area, put in by placeMini)
+  ...SILAT_FOES, // (prototype adv_boss_ideas: the bush in your shape, only ever put there by the Si'lat)
   ...FOES2, // (prototype adv_foes_new, advfoes2.js: each `fresh`, in no area's pool below; advbattle.js asks nativesOf)
 };
 export const FOE_IDS = Object.keys(FOES);
@@ -241,6 +243,7 @@ export const GUARDIANS = {
       { at: 0.33, moves: ["quill_storm", "ink_tide", "call_makings", "the_collection"], open: "set_jars", say: "Stay, then. Be one more word on my shelves." },
     ],
   }),
+  silat_you: SILAT_ROW, // (prototype adv_boss_ideas, advboss-silat.js: in place of `willow` while it is on; no area is called this)
   witness: WITNESS_ROW, // (El Testigo; prototype adv_bosses_new, advboss-moves.js BOSS_OF: the red canyon's; off, no area has it)
 };
 /** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);

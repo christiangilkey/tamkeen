@@ -39,6 +39,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { attackPath, innerArrows } from "./hurtshape.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
@@ -370,7 +371,7 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame, twin }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
@@ -494,6 +495,11 @@ export function runLiveBattle(setup, vocab) {
     const prefix = `${side}|${i}|`;
     for (const [k, v] of frames) if (v && k.startsWith(prefix)) return v; // the nearest ready one, until this one is
     return null;
+  }
+  /** The player's own creature as it is drawn now, for a foe that takes its shape (Adventure's Si'lat): walking, breathing or `still`. */
+  function twin(now, moving, still) {
+    const i = v.index.me, f = b.mine[i], pose = still ? { anim: "idle", frame: 0, eyes: "open" } : animAt(f.look, moving ? "walk" : "idle", now, 1);
+    return { img: creatureFrame("me", f, i, pose), look: f.look, k: BODY(), tall: BODY_UP * 2 };
   }
   const team = (side) => (side === "me" ? b.mine : b.theirs);
   function warmUp(side, i) { // every frame of its walk, wing beat and idle (and the blink) ready before they are needed
@@ -814,6 +820,7 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
+    if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
     drawStanding();
@@ -828,7 +835,7 @@ export function runLiveBattle(setup, vocab) {
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
     if (MD) MD.ground(v); // (prototype "battle_motion": the crack a burrowing creature leaves in the ground)
-    if (RAID) { drawFog(now); drawZones(now); drawStoneRings(now); }
+    if (RAID) { drawFog(now); if (ADVDRAW) ADVDRAW.warnings(v, now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -1675,7 +1682,7 @@ export function runLiveBattle(setup, vocab) {
         continue;
       }
       ctx.beginPath();
-      zonePath(z, warn, k, view);
+      if (!ADV || !attackPath(ctx, z, view)) zonePath(z, warn, k, view); // (Adventure: drawn as large as it really hurts, hurtshape.js)
       if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
@@ -1714,7 +1721,7 @@ export function runLiveBattle(setup, vocab) {
         ctx.lineCap = "round"; ctx.lineJoin = "round";
         for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath();
-          for (const p of gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
+          for (const p of ADV && !(z.gap > 0) ? innerArrows(z, calm() ? 0 : z.t * 1.2) : gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
           ctx.stroke();
         }
       }

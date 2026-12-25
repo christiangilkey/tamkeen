@@ -26,6 +26,7 @@ import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
+import { drawnAs, silatDrawer } from "./advboss-silat-draw.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 
@@ -38,7 +39,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
+export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false }) {
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
@@ -70,6 +71,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
   if (WORLD) for (const f of WDRAW.FILES) want(f);
+  const SILAT = silatDrawer({ ctx, twin }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -200,6 +202,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     STONE = GREY;
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    SILAT.ground(v);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
@@ -329,7 +332,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
     for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
-    RIG.fx(v, now);
+    RIG.fx(v, now); SILAT.fx(v);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -352,6 +355,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const arming = adv.redGround ? "rgba(255, 255, 255, 0.9)" : rgba(R64.red, 0.8); // (red is lost on red ground: Cíbola's is white)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); ctx.stroke(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
         const k = Math.floor(now / 90) % fly.n;
@@ -481,6 +485,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (drawnAs(f)) { silat(f, now, v); return; }
     if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now, v); return; }
@@ -538,6 +543,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
+  }
+  /** The Si'lat in your shape, and her bush: the same marks over both, so only looking closely tells them apart. */
+  function silat(f, now, v) {
+    const x = Math.round(f.x), y = Math.round(f.y), aimed = f.engaged && !f.leaving && v && v.adv && v.adv.target, worn = !!f.fin && f.fin.worn != null;
+    if (f.leaving) ctx.globalAlpha = Math.max(0, 1 - f.leaveT);
+    if (aimed) aimRing(x, y, 20);
+    const top = y - SILAT.foe(f, now, shadow);
+    ctx.globalAlpha = 1;
+    if (f.leaving || f.hidden) return;
+    if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40);
+    if (aimed) aimArrow(x, top - 14);
   }
   /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
   function rigFoe(f, x, y, now, v) {
@@ -969,5 +985,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
     ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
 
-  return { ground, things, drawThing, fx, over, mapDots, at, finish: FIN };
+  /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
+  const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); };
+  const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
+  return { ground, things, drawThing, fx, over, warnings, covered, mapDots, at, finish: FIN };
 }

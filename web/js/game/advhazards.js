@@ -102,8 +102,11 @@ function spread(map, rand, n, ok, gap = 6, away = 7) {
   }
   return out;
 }
+/** A creature's own size as the dangers count it: px round its feet. The screen draws each warning this much larger than
+ * its shape (hurtshape.js dangerPath), so feet outside the line are never hurt. */
+export const HURT_PAD = 6;
 /** Whether (x, y) is inside a cue's shape (a creature's hit size `pad` round it). */
-export function inShape(s, x, y, pad = 6) {
+export function inShape(s, x, y, pad = HURT_PAD) {
   if (!s) return false;
   const dx = x - s.x, dy = y - s.y;
   switch (s.kind) {
