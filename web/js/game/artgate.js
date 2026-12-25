@@ -53,6 +53,29 @@ const LEVELS = {
     scorched_floor_fill slate_shelf slate_shelf_fill snow_fence snow_fence_fill tarn_shallows tarn_shallows_anim
     tarn_shallows_fill tarn_shallows_fill_anim worn_steps worn_steps_fill`,
 };
+/** Cíbola's own (branch levels-hills, notes "cibola-gate-list.md"): its grounds, props and marks are `drawn` rows, which
+ * any Adventure level hands to the map, so without a gate they were fetched ahead for everyone; the rest is asked for
+ * only inside it. (`adventure/things/cave_mouth.png` is not `cave/cave_mouth.png`, a live picture.) */
+const CIBOLA = {
+  "adventure/fx": `
+    roof_light temple_glint`,
+  "adventure/things": `
+    arch_span cave_exit cave_mouth cave_mouth_cue cave_mouth_fog floor_plate monument_plinth old_map order_slab
+    push_block sand_pit sand_pit_pull sand_pit_small seal_stone sealed_door temple_door_fog temple_exit
+    temple_plinth wall_marks`,
+  "battle/terrain": `
+    court_flags court_flags_fill decal_canyon_grass decal_cave_stones decal_court_broken_flag decal_court_carving
+    decal_court_weeds decal_cracked_pan decal_dry_tuft decal_earth_cracks decal_floor_dust decal_old_tracks
+    decal_pebbles_red decal_sand_drift decal_sand_ripples decal_scree decal_small_bones decal_stream_pebbles
+    decal_temple_dust ornament_temple_torch prop_arch_leg prop_balanced_rock prop_broken_column prop_canyon_tree
+    prop_canyon_tree_small prop_carved_post prop_cave_roots prop_cave_rubble prop_dry_brush prop_fallen_block
+    prop_hoodoo prop_hoodoo_big prop_lamp_bowl prop_old_bones prop_old_camp prop_pit_stake prop_red_boulder
+    prop_red_rock_big prop_red_rock_low prop_red_stalagmite prop_reeds_dry prop_rock_arch prop_sage_brush
+    prop_spike_plant prop_temple_bench prop_temple_brazier prop_temple_jar prop_temple_shrine prop_trail_cairn
+    prop_twisted_tree prop_wagon_wheel prop_wagon_wreck red_cave_floor red_cave_floor_fill red_cave_wall
+    red_cave_wall_fill seep_pool seep_pool_anim seep_pool_fill seep_pool_fill_anim temple_floor temple_floor_fill
+    temple_wall temple_wall_fill`,
+};
 const WAITS = new Map();
 const wait = (names, any) => { for (const [dir, list] of Object.entries(names)) for (const n of list.trim().split(/\s+/)) WAITS.set(`${dir}/${n}.png`, any); };
 /** Held back whatever the switches say: these are bigger than the marks today's code cuts them up as. The boss helper's
@@ -60,13 +83,14 @@ const wait = (names, any) => { for (const [dir, list] of Object.entries(names)) 
 const HELD = ["strike_mark", "rockfall", "rail_spark"].map((n) => `adventure/fx/${n}.png`);
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
+wait(CIBOLA, ["adv_starts"]);
 for (const f of HELD) WAITS.set(f, []);
-/** The hills' and cliffs' sets, by the look they belong to (the canyon's own are asked for by its own switch, adv_starts). */
-const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/;
+/** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
+const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;
 
 /** The switches a picture waits for (any one of them is enough; none: held back for all), or null: a picture everyone sees. `file`: its name
  * under game-art/. */
-export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["adv_high_ground"] : null);
+export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["adv_high_ground"] : CANYON.test(file) ? ["adv_starts"] : null);
 /** Whether a picture must not show for this player yet. */
 export const artWaits = (file) => { const any = artSwitches(file); return !!any && !any.some((id) => feature(id)); };
 /** Every picture listed by name (for the tests). */

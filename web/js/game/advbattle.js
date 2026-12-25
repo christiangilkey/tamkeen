@@ -172,7 +172,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
   if (newArt && !laid && !map) ownGrounds(shared, area, ground); // (the plot's fence and the islet's water, in the area's own)
-  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
+  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area], HG.CLIFF_SET[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
@@ -241,7 +241,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
-  if (a.high) for (const hl of a.high.hills) if (hl.lv === 2 && feetOk(a, hl.x, hl.y)) a.drops.push({ id: ++a.seq, kind: "letters", n: HILL_LETTERS, x: hl.x, y: hl.y, t: 1, shape: 0 }); // (loose letters on a hill's very top)
+  if (a.high) for (const hl of a.high.hills) if (hl.prize === "letters" && feetOk(a, hl.x, hl.y)) a.drops.push({ id: ++a.seq, kind: "letters", n: HILL_LETTERS, x: hl.x, y: hl.y, t: 1, shape: 0 }); // (loose letters on a hill worth the climb: a very top, a far end)
   for (const sp of a.jumpSpots) { // (what the test spots hold: the run's first Skipping stone in the plot, loose letters on the islet)
     if (sp.holds === "item" && !a.run.items.skipping_stone) a.drops.push({ id: ++a.seq, kind: "item", item: "skipping_stone", x: sp.x, y: sp.y, t: 1 });
     if (sp.holds === "letters") a.drops.push({ id: ++a.seq, kind: "letters", n: JP.ISLET_LETTERS, x: sp.x, y: sp.y, t: 1, shape: 0 });
@@ -471,7 +471,7 @@ function layCanyon(a, seed) {
   const seals = api.addThing({ kind: "seals", x: R.slab.x, y: R.slab.y + 10, marks, next: 1, ordered: true, mark: "seal", done: false, door: "vault" });
   prize(seals, R.plinth);
   // the plate room: push the block along its lane onto the plate
-  const plate = api.addThing({ kind: "plates", x: R.plate.x, y: R.plate.y, crate: { x: R.block.x, y: R.block.y, x0: R.block.x, y0: R.block.y }, stuck: 0, done: false });
+  const plate = api.addThing({ kind: "plates", look: "temple", x: R.plate.x, y: R.plate.y, crate: { x: R.block.x, y: R.block.y, x0: R.block.x, y0: R.block.y }, stuck: 0, done: false });
   prize(plate, { x: R.plate.x, y: R.plate.y - 22 });
   // the searcher's cold camp, in the west cave
   const camp = api.addThing({ kind: "camp", x: R.camp.x, y: R.camp.y, r: 18 });
@@ -541,25 +541,31 @@ export const HILL_LETTERS = 18;
 const feetOk = (a, x, y) => a.ground.canStand(a.map, x, y, walker("grove"));
 /** Ground a hill or a test spot may be built on: plain, dry, walkable, nothing special on it; a bush, a rock or a tree
  * there may go (what a shot would break, never a landmark or a secret's prop). */
-function buildable(map, ground) {
+function buildable(map, ground, soft = false) {
   const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
   return (tx, ty) => {
     const t = TR[map.tiles[ty * map.cols + tx]];
-    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.id)) return false;
+    if (!t || !t.walk || t.fixed || (!soft && t.speed < 0.75) || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.stands || t.id)) return false; // (by what it stands in for: the fort's scorched floor is burnt earth)
     const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
     return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
   };
 }
 /** The hills (prototype adv_high_ground; advheight.js layHigh) on the area's own copy of its map. What stood on a
  * tile that became cliff or ramp goes (and the ground just outside a ramp is cleared, to walk up to it); what stands
- * on a hill's top stays, so a hill keeps its trees. */
-function layHills(map, ground, plan) {
+ * on a hill's top stays, so a hill keeps its trees. `set`: the cliff pictures its hills are drawn with. */
+function layHills(map, ground, plan, set = null) {
   const st = map.starts && map.starts.me;
   if (!st || !map.cols || !map.tiles) return null;
-  const T = battlemap.TILE;
+  const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
   const before = map.tiles.slice();
-  const high = HG.layHigh(map, st, buildable(map, ground), plan, T);
+  const feet = walker("grove");
+  const high = HG.layHigh(map, st, buildable(map, ground), plan, T, {
+    soft: buildable(map, ground, true), // (a knoll in the marsh stands in the mud)
+    wet: (tx, ty) => { const t = TR[map.tiles[ty * map.cols + tx]]; return !!t && battlemap.WATERY.has(t.id); },
+    walk: (tx, ty) => ground.canStand(map, (tx + 0.5) * T, (ty + 0.5) * T, feet), // (a hill never cuts off what could be walked to)
+  });
   if (!high) return null;
+  if (set) high.set = set;
   const breakIt = ground.breakProp || battlemap.breakProp;
   for (let i = 0; i < high.level.length; i++) {
     if (!high.level[i] || !(map.tiles[i] === HG.CLIFF || high.ramp[i])) continue;
@@ -653,12 +659,40 @@ function slabNear(a, p) {
   return p;
 }
 
+/** The room the Waystone keeps from the hills (tiles each way, west-east and north-south; prototype adv_high_ground):
+ * its guardian wakes beside it and needs open ground to fight on, never a cliff at its back or a hilltop to be stuck on. */
+const WAY_ROOM = [6, 5];
+/** Whether no raised ground lies within the Waystone's room of `p`. */
+function offHills(a, p) {
+  const g = a.high, T = battlemap.TILE, tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
+  for (let y = ty - WAY_ROOM[1]; y <= ty + WAY_ROOM[1]; y++) for (let x = tx - WAY_ROOM[0]; x <= tx + WAY_ROOM[0]; x++) if (x >= 0 && y >= 0 && x < g.cols && y < g.rows && g.level[y * g.cols + x]) return false;
+  return true;
+}
+/** The Waystone's place with hills about: where it would stand anyway if that is clear of them, or the nearest spot
+ * that is (its slab fitting, still far from the start), ring by ring; no random draws. On a map that has none, as it was. */
+function wayOffHills(a, p) {
+  if (!a.high || !a.high.level || offHills(a, p)) return p;
+  const from = a.inst.starts.me;
+  for (let r = 24; r <= 720; r += 24) {
+    const n = Math.max(8, Math.round((Math.PI * 2 * r) / 24));
+    for (let k = 0; k < n; k++) {
+      const q = { x: p.x + Math.cos((k / n) * Math.PI * 2) * r, y: p.y + Math.sin((k / n) * Math.PI * 2) * r };
+      if (q.x < 72 || q.y < 30 || q.x > a.width - 72 || q.y > a.height - 30) continue;
+      const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, q.x, q.y, walker("grove"), { from }) : q;
+      if (s && dist(s, from) >= 300 && offHills(a, s) && slabFits(a, s)) return s;
+    }
+  }
+  return p;
+}
+
 /** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = a.world ? a.world.way : slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
+  const way = a.world ? a.world.way : wayOffHills(a, slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 }));
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
+  const up = a.high ? a.high.hills.filter((hl) => hl.prize === "satchel").slice(0, 2) : []; // (prototype adv_high_ground: something worth the climb: one of the area's own satchels, none added)
   for (let i = 0; i < (a.world ? WD.BIG_AREAS[a.area].satchels : SATCHELS); i++) {
     let s = null;
+    if (i < up.length && feetOk(a, up[i].x, up[i].y) && a.things.every((t) => dist(t, up[i]) > 60)) s = { x: up[i].x, y: up[i].y };
     for (let k = 0; k < 12 && !s; k++) {
       const p = spotAt(a, null, { min: 180 });
       if (p && a.things.every((t) => dist(t, p) > 220)) s = p;
@@ -957,7 +991,7 @@ function dropDown(a, f, m, d) {
   if (f.fly || f.perch || f.guardian || statsOf(f).rooted || d > 150 || a.inst.time < (f.dropAt || 0) || lvOf(a, f) <= lvOf(a, m)) return false;
   const u = unit(m.x - f.x, m.y - f.y);
   if (HG.edgeAhead(a.high, a.map, f.x, f.y, u, 14) < 0) return false;
-  for (const far of [40, 48, 56]) {
+  for (const far of [40, 48, 56, 64, 72, 80, 88]) { // (a tall face is up to three tiles of cliff to clear)
     const x = f.x + u.x * far, y = f.y + u.y * far;
     if (lvOf(a, { x, y }) < lvOf(a, f) && a.ground.canStand(a.map, x, y, walker(f.type))) {
       f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = x; f.y = y; f.path = null; f.dropAt = a.inst.time + 1.5; f.nextAt = Math.max(f.nextAt, a.inst.time + 0.5);
@@ -1886,7 +1920,9 @@ export function jump(a, dir = null) {
   const from = j ? JP.at(j) : { x: m.x, y: m.y };
   const want = dir && (dir.x || dir.y) ? dir : heading(a, m);
   const lv = j ? j.lv : lvOf(a, m); // (prototype adv_high_ground: the level it left; a jump never goes up from it, without the Ivy mitts)
-  const next = JP.start(from, want, jumpBlocked(a, lv), j ? j.n + 1 : 1, j ? j.home : from, { len: JP.JUMP.len * IT.jumpLenMult(a.run.items) });
+  const reach = JP.JUMP.len * IT.jumpLenMult(a.run.items);
+  const over = a.high && want ? HG.faceAhead(a.high, a.map, from.x, from.y, want, lv, reach, IT.climbLevels(a.run.items)) : 0; // (prototype adv_high_ground: off a hill's tall face it comes down at the foot, never on the rock; the Ivy mitts take it up one the same way)
+  const next = JP.start(from, want, jumpBlocked(a, lv), j ? j.n + 1 : 1, j ? j.home : from, { len: Math.max(reach, over) });
   next.lv = lv;
   if (j && want && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on; standing still, a second hop on the spot is a jump like any other)
   a.jump = { ...next, who: m };

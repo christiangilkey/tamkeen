@@ -309,6 +309,7 @@ const ornament = (id, size, { variants = 1, frames = 1, wall = false, stand = fa
 export const ORNAMENTS = Object.fromEntries([
   ornament("chains", [16, 32], { variants: 3, wall: true }),
   ornament("torch", [16, 32], { frames: 4, wall: true }),
+  ornament("temple_torch", [16, 32], { frames: 4, wall: true }), // (Cíbola's temple rooms, advcanyon.js)
   ornament("weapons", [16, 32], { variants: 3, wall: true }),
   ornament("fountain", [32, 48], { frames: 4, stand: true }),
 ].map((o) => [o.id, o]));
@@ -541,7 +542,9 @@ export function edgeIndex(map, tx, ty, layer = tileAt(map, tx, ty)) {
 /** Which of the 4 fill tiles to use for a tile (a stable hash, so big areas don't repeat). */
 export function fillIndex(map, tx, ty, layer = "") {
   const key = strKey(layer);
-  const tile = hashN(map.seedNum, tx, ty, key) & 3;
+  let tile = hashN(map.seedNum, tx, ty, key) & 3;
+  const rare = TERRAIN[layer] && TERRAIN[layer].rareFill; // ([tile, n]: that fill tile only on one in n of the places it would lie; elsewhere another)
+  if (rare && tile === rare[0] && hashN(map.seedNum, tx, ty, key + 7) % rare[1]) tile = (tile + 1 + (hashN(map.seedNum, tx, ty, key + 11) % 3)) & 3;
   const groups = (TERRAIN[layer] && TERRAIN[layer].fills) || 1;
   if (groups < 2) return tile;
   // a slow noise picks the texture, so it comes in patches (the usual one, group 0, about half the ground)

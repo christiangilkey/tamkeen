@@ -13,6 +13,8 @@ import { arenaLights } from "../../web/js/game/lighting.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { FLOOR_AREAS } from "../../web/js/game/advfloors.js";
+import { HIGH_AREAS } from "../../web/js/game/advheight.js";
 
 const T = battlemap.TILE, LEVELS = ["storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive", "market", "pass", "steps"];
 const src = (f) => fs.readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
@@ -38,11 +40,12 @@ test("every `soon` row's pictures are in, in the size the game cuts them up as",
 });
 
 test("no picture was forgotten: each ground, prop and decal picture has a row that shows it", () => {
+  const shown = (row) => !!row && (row.soon || row.drawn); // (Cíbola's are `drawn`: its own switch, adv_starts, is the gate's)
   const left = waitingArt().filter((f) => f.startsWith("battle/terrain/")).map((f) => f.slice(15, -4)).filter((n) => {
-    if (n.startsWith("prop_")) return !(AR.AREA_PROPS[n.slice(5)] || {}).soon;
-    if (n.startsWith("decal_")) return !(AR.AREA_DECALS[n.slice(6)] || {}).soon;
+    if (n.startsWith("prop_")) return !shown(AR.AREA_PROPS[n.slice(5)]) && !["prop_arch_leg", "prop_temple_shrine"].includes(n); // (advcanyon-draw.js draws those two)
+    if (n.startsWith("decal_")) return !shown(AR.AREA_DECALS[n.slice(6)]);
     const g = n.replace(/(_v)?(_fill)?(_anim)?$/, ""); // (boardwalk_v: the boardwalk running north to south)
-    return !(AR.GROUND[g] || {}).soon && !battlemap.SHEETS[g];
+    return !shown(AR.GROUND[g]) && !n.startsWith("ornament_") && !battlemap.SHEETS[g];
   });
   assert.deepEqual(left, ["archive_lower_floor", "archive_lower_floor_fill"], "(the Archive's darker boards: the lighter ones were picked)");
 });
@@ -122,5 +125,22 @@ test("one water, and one marsh: no rim of the old bright ground round a bank, a 
       assert.equal(battlemap.drawCorners(m, x, y).find((l) => l.terrain === "marsh").mask, 15, `seed ${seed}: marsh all through the cell at ${x}, ${y}`);
     }
     assert.ok(met > 20);
+  }
+});
+
+test("hills and second floors with the new art on, every switch at once: no level has both, and hills keep the area's own water and fence", () => {
+  assert.deepEqual(Object.keys(FLOOR_AREAS).filter((id) => HIGH_AREAS[id]), []);
+  assert.deepEqual([Object.keys(FLOOR_AREAS).length, Object.keys(HIGH_AREAS).length], [4, 7]);
+  const every = { jump: true, high: true, floors: true, looks: true, foesNew: true, bossesNew: true, secrets2: true, shops: true, big: false };
+  for (const id of new Set([...LEVELS, ...Object.keys(HIGH_AREAS)])) for (let seed = 1; seed <= 4; seed++) {
+    const a = area(id, seed, every), m = a.map;
+    assert.equal(!!m.floors, !!FLOOR_AREAS[id], `${id}, seed ${seed}: floors`);
+    assert.ok(!(m.high && m.floors), `${id}: one or the other`);
+    if (HIGH_AREAS[id]) assert.ok(m.high && m.high.hills.length, `${id}, seed ${seed}: its hills`);
+    if (id === "mistmere") assert.ok(!m.tiles.includes("shallows") && !m.tiles.includes("deep_water"));
+    // every hill tile that is cliff is the ground the path finder reads as cliff, not the snow levels' own fence
+    if (m.high) m.high.kind.forEach((k, i) => { if (k === 2 || k === 3) assert.equal(m.tiles[i], "fence", `${id}, seed ${seed}: cliff at ${i}`); });
+    const way = a.things.find((t) => t.kind === "waystone");
+    if (way) assert.ok(a.ground.canStand(m, way.x, way.y, { type: "grove", species: null }), `${id}: its Waystone on open ground`);
   }
 });
