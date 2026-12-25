@@ -9,7 +9,8 @@ Six pictures, each its own grid, because the game hangs the pieces on the frame 
                        timber wound with rope, a hub, a slat. Every bar its own material and width, ends sticking
                        out past the joints; small arcs of static at three joints.
   static_horn_1.txt    64x64, its own middle (32,32): the brass alarm horn, tilted up and blaring: its face.
-  static_door_1.txt    64x64: a castle door with an arched top, iron straps and studs, held up as a guard.
+  static_door_1.txt    64x64: a castle door: five straight planks, a crooked square top with one corner broken off, two long
+                       hinge straps from the left, a big iron ring on its plate; held up as a guard.
   static_barrel_1.txt  64x64: a barrel worn like a heavy fist, a mallet head out of its bottom.
   static_shield_1.txt  64x64: a round shield seen turned, so an oval: thick iron rim, a dent, a piece missing.
   static_spark_1.txt   32x32, its middle (16,16): the spark as lightning: crooked, forked, white-hot inside, yellow,
@@ -17,7 +18,7 @@ Six pictures, each its own grid, because the game hangs the pieces on the frame 
 WHERE THE PIECES HANG on the 128x128 frame (each piece's (32,32), the spark's (16,16)): PLACES below.
 Materials apart by colour: warm wood (1 2 3 4) for the wheels, the neck and the pole; grey weathered wood (R A a n) for
 the beam, posts and axle; cold iron (I i j k); green-brown brass (B b g G c); rope (R A c); a dull red rag (F 4); the
-door in old flaking grey-green paint (T t u) over grey wood; the barrel in darker brown (2 3 c). Light from the top left.
+door in old flaking blue-green paint (q T t u) over grey wood; the barrel in darker brown (2 3 c). Light from the top left.
 
 Typed by hand. Straight bars are typed as steps ('from here on, the edge is at ...') with their colours across;
 round things as half-widths row by row; the rest as runs 'y x tokens'. An outline pass closes every edge."""
@@ -25,7 +26,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEG = {'O': '#2e222f', 'A': '#ab947a', 'a': '#966c6c', 'n': '#694f62', '1': '#e6904e', '2': '#cd683d', '3': '#9e4539', '4': '#6e2727',
        'I': '#9babb2', 'i': '#7f708a', 'j': '#625565', 'k': '#3e3546', 'R': '#b2ba90', 'c': '#4c3e24', 'B': '#fbff86', 'b': '#f9c22b', 'g': '#a2a947',
-       'G': '#676633', 'F': '#b33831', 't': '#374e4a', 'T': '#547e64', 'u': '#313638', 'z': '#8fd3ff', 'W': '#ffffff', 'e': '#4d9be6', 'y': '#fbff86', 'Y': '#f9c22b'}
+       'G': '#676633', 'F': '#b33831', 't': '#374e4a', 'T': '#547e64', 'u': '#313638', 'q': '#0b5e65', 'z': '#8fd3ff', 'W': '#ffffff', 'e': '#4d9be6', 'y': '#fbff86', 'Y': '#f9c22b'}
 PLACES = {'spark': (57, 62), 'horn': (58, 20), 'door': (36, 68), 'barrel': (108, 99), 'shield': (76, 91)}
 class Grid:
     def __init__(s, w, h): s.w, s.h = w, h; s.L = [['.'] * w for _ in range(h)]
@@ -166,23 +167,38 @@ Hn.write('static_horn_1.txt', 'Static, the brass horn, whole (64x64; its middle 
 
 # ======================================================= the door =======================================================
 D = Grid(64, 64)
-DL = [(1, 26), (2, 23), (3, 21), (4, 20), (5, 19), (6, 18), (8, 17), (10, 16), (13, 17), (18, 18), (23, 19), (28, 20), (34, 21), (39, 22), (44, 23), (49, 24), (54, 25), (60, 26)]
-DR = [(1, 30), (2, 34), (3, 36), (4, 37), (5, 38), (6, 39), (9, 40), (15, 41), (20, 42), (26, 43), (31, 44), (37, 45), (42, 46), (48, 47), (53, 48), (57, 44), (58, 41), (59, 37),
-      (60, 33), (61, 30), (62, 27)]
-for y in range(1, 63):
-    l = [v for a, v in DL if a <= y][-1]; r = [v for a, v in DR if a <= y][-1]
-    for x in range(l, r + 1):
-        rel = x - l
-        D.L[y][x] = ('I' if rel < 6 else 'i' if rel < 16 else 'j') if y in (14, 15, 44, 45) else ('j' if rel < 16 else 'k') if y in (16, 46) else \
-                    'u' if rel in (6, 12, 18) or r - x <= 1 else 'T' if rel in (0, 7, 13, 19) else 't'
-D.rows([# studs on the straps, a ring to pull it by, a broken lower corner
-        '14 19 W', '14 25 I', '14 31 I', '14 37 i', '44 25 W', '44 31 I', '44 37 I', '44 43 i',
-        '27 33 I i i', '28 32 I . . i', '29 32 i . . j', '30 32 i . . j', '31 33 j j k', '26 34 j j',
-        # the paint has flaked: grey wood shows through, and bare at the broken corner
-        '20 22 a a', '21 21 a A a', '22 22 a a n', '23 23 n', '33 27 a a', '34 27 A a a', '35 28 a n', '24 36 a', '25 35 a a', '26 36 n', '37 38 a a', '38 37 A a a',
-        '39 38 a n', '8 26 a a', '9 27 a', '50 32 a a a', '51 32 a A a a', '52 33 a a n', '53 34 n n', '30 22 a', '31 22 a', '5 30 a a', '6 31 a',
-        '53 44 a A a', '54 44 A a a', '55 43 a a a', '56 42 a A', '57 41 a a', '58 39 a a',
-        '55 46 _ _ _', '56 45 _ _ _ _', '54 48 _', '57 43 _ _', '3 21 _', '2 23 _'])
+DLEAN = lambda y: 15 + (y * 10) // 59                       # the door leans: its left edge, row by row. Everything on it is typed from that edge ('rel')
+# five straight planks, 4 px each, with a thin dark gap between; the top is square but crooked, and its right corner is broken off
+TOPO = {0: 0, 1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 1, 17: 2, 18: 3, 19: 5, 20: 6, 21: 7, 22: 9, 23: 10}
+BOTO = {0: 0, 1: 0, 2: 0, 3: 0, 4: -1, 5: -1, 6: -1, 7: -1, 8: -1, 9: -1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2}
+for y in range(64):
+    for rel in range(24):
+        top = 5 - rel // 6 + TOPO[rel]; bot = 61 - rel // 6 + BOTO[rel]
+        if top <= y <= bot:
+            D.L[y][DLEAN(y) + rel] = 'u' if rel in (4, 9, 14, 19) else ('A' if y == top else 'a') if rel >= 16 and y - top < 2 else 'T' if y == top else 'q'
+def drel(lines):
+    D.rows(['%s %d %s' % (l.split()[0], DLEAN(int(l.split()[0])) + int(l.split()[1]), ' '.join(l.split()[2:])) for l in lines])
+# two long hinge straps from the left side only, ending in a point; the hinge's knuckle sticks out past the edge; a shadow under each
+for sy in (14, 46):
+    for rel in range(-2, 17):
+        ys = sy - max(rel, 0) // 6; x = DLEAN(ys) + rel
+        if rel < 0: D.L[ys - 1][x], D.L[ys][x], D.L[ys + 1][x] = ('I', 'i', 'j') if rel == -2 else ('i', 'j', 'k')
+        elif rel <= 12: D.L[ys - 1][x], D.L[ys][x], D.L[ys + 1][x], D.L[ys + 2][x] = 'I', 'i', 'j', 't'
+        else: D.L[ys][x], D.L[ys + 1][x] = 'i', 't'
+drel(['13 2 W', '12 8 W', '45 2 W', '44 8 W',
+      # a big iron ring hanging from its plate
+      '25 16 I I i', '26 16 I i j', '27 16 i j j', '28 16 j j k', '29 17 j',
+      '30 16 I i i j', '31 15 I . . . . j', '32 15 i . . . . j', '33 15 i . . . . k', '34 15 j . . . . k', '35 16 j k k k', '36 17 t t t',
+      # the paint has come off in large flakes: bare grey wood, each flake on one plank
+      '22 1 a a', '23 0 a A a', '24 0 A A a a', '25 0 a A A n', '26 1 a A n', '27 1 a n', '28 2 n',
+      '33 11 a a', '34 10 a A a', '35 10 A A a n', '36 10 a A A n', '37 10 a A a n', '38 11 a a n', '39 11 a n',
+      '7 5 a a a', '8 5 A A a a', '9 5 a A a n', '10 6 a a n', '11 7 n',
+      '50 16 a a', '51 15 a A a', '52 15 A A a n', '53 15 a A a n', '54 15 a a n n', '55 16 n n',
+      '18 21 a a', '19 20 a A a', '20 20 a A a n', '21 21 a n',
+      '57 1 a a', '58 0 a A a', '59 0 A a a n', '60 0 a a n n', '61 0 a n n n',
+      # paler worn paint beside the flakes, and a little grain
+      '21 1 T T', '32 11 T T', '49 16 T T', '17 21 T T', '29 6 t', '30 6 t', '31 6 t', '32 6 t', '20 12 t', '21 12 t', '22 12 t', '23 12 t', '42 7 t', '43 7 t', '44 7 t',
+      '40 21 t', '41 21 t', '42 21 t', '43 21 t', '52 2 t', '53 2 t', '54 2 t', '37 1 T', '38 1 T', '39 1 T', '24 22 T', '25 22 T', '55 11 T', '56 11 T'])
 D.outline()
 D.write('static_door_1.txt', 'Static, the castle door, whole (64x64; its middle (32,32) hangs at (36,68) on the frame)')
 
