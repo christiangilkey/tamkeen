@@ -5,16 +5,16 @@ torn like flesh.
   the mask   half a plank of weathered grey driftwood (a made-up shape: slanted top, one corner), grain, a crack from
              the brow down, a raised brow, one cold teal eye hole, half a carved mouth with its corner up, moss below
   the hair   five reed plumes of unequal length, one snapped and hanging
-  the body   reeds bundled lengthwise, separate stalks, tied with root at the neck, the waist and the knee; broken
-             ends at the stooped shoulder; a dim marsh light caught inside the chest, glowing through the gaps
+  the body   one long, slightly bent bundle of reeds, separate stalks from shoulder to hip, tied with root at the
+             neck and the waist; broken ends at the stooped shoulder, unequal cut ends at the hip; a dim marsh light caught inside the chest, glowing through the gaps
   the limbs  one long arm of two roots wound round each other, knotted at the elbow and wrist, three root fingers,
-             water dripping from them; one thin knotted leg like a heron's on a broad three-toed foot
+             water dripping from them; one knotted leg like a heron's, its knee bent backward, on three spread toes
   the open side  frays: wood splinters and reeds end at different lengths, their tips turning to mist
-  the mist half  one soft pale shape in two tones: its mask turned a little away, a second eye barely glowing, its
-             arm raised where the solid one hangs; broken up with gaps, brighter at its edge, fading before the ground
+  the mist half  one soft shape of drifting streaks, mostly the darker mist tone: his own mask turned round, a second
+             eye barely glowing, an arm reaching forward and down to grab; it fades before the ground
 Typed: every stalk's line, tone and length; the ties; the mask's two edges row by row and every carved line; each
 plume, knot and foot as a small picture; both roots of the arm and where each passes in front; the mist's edge row by
-row, its slits, the frayed tips. The script sets them in place, draws the dark line round the solid half and leaves
+row, its rows of dashes, the loose streaks, the frayed tips. The script sets them in place, draws the dark line round the solid half and leaves
 the open side without one."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,50 +62,56 @@ for pts in ([(45, 16), (44, 12), (44, 9)],                                     #
 put(36, 9, 'L'); put(37, 10, 'L')                                              # the snap
 stamp(42, 0, TALL); stamp(49, 7, SHORT); stamp(22, 10, SIDE); stamp(28, 15, HANG)
 
+# --------------------------------------------------------------------------- the leg and the foot (behind the reeds)
+THIGH = [(45, 62), (45, 71), (50, 80)]                                         # down and back to the heron's backward knee
+for y in range(62, 81):
+    x = int(round(at(THIGH, y))); tones = 'rrtkk' if y < 77 else 'rttk'
+    for i, c in enumerate(tones): put(x - 2 + i, y, 'k' if i == (y % 5) and i < 3 else c)          # a groove winds round it
+stamp(48, 80, ['..rrt.', '.rrttk', 'rrtqtk', '.ttkkk', '..kk..'])                 # the knee, a knot
+SHIN = [(50, 84), (47, 88)]
+for y in range(84, 89):
+    x = int(round(at(SHIN, y)))
+    put(x - 1, y, 'r'); put(x, y, 't' if y % 3 else 'k'); put(x + 1, y, 'k')
+FOOT = ['.........rtk......',
+        '..qrrrrrrrtk......',
+        '....ttttttttk.....',
+        '.......rrtkkrr....',
+        '.....rrtk....trr..',
+        '...rrtk........trr',
+        '..qtk...........tq']                                                    # three spread toes
+stamp(37, 88, FOOT)
+
 # ------------------------------------------------------------------------------------- the body: reeds, lengthwise
 GREEN, DRY, YELLOW, DEEP = 'lbs', 'Llb', 'yYw', 'bsi'
-STALKS = [([(33, 41), (37, 51), (43, 60), (41, 66), (44, 73), (44, 76)], GREEN),      # 1: starts at the shoulder with a broken end
-          ([(37, 39), (40, 51), (45, 60), (43, 66), (45, 73), (45, 75)], DRY),        # 2: the same
-          ([(44, 44), (43, 51), (46, 60), (46, 66), (46, 73), (46, 77)], GREEN),
-          ([(47, 44), (46, 51), (48, 60), (48, 66), (47, 73), (47, 75)], YELLOW),
-          ([(49, 44), (49, 51), (50, 60), (50, 66), (48, 73), (49, 76)], GREEN),
-          ([(51, 44), (52, 51), (52, 60), (52, 66), (51, 69)], DEEP),                 # 6: ends early on the open side
-          ([(54, 46), (55, 51), (54, 57)], DEEP)]                                     # 7: a short broken one
+STALKS = [([(34, 42), (36, 50), (38, 60), (39, 67)], GREEN),               # 1 and 2 start at the shoulder with a broken end
+          ([(37, 40), (39, 50), (40, 60), (41, 66), (41, 70)], DRY),
+          ([(41, 44), (41, 50), (43, 60), (43, 66), (44, 72)], GREEN),
+          ([(44, 44), (44, 50), (45, 60), (46, 68)], YELLOW),
+          ([(46, 44), (46, 50), (48, 60), (48, 66), (48, 70)], GREEN),
+          ([(49, 44), (49, 50), (50, 60), (51, 64)], DEEP),                           # 6, 7 and 8 end early on the open side, each at its own height
+          ([(51, 44), (52, 50), (53, 57)], DEEP),
+          ([(54, 46), (55, 52)], DEEP)]
 for y in range(39, 78):
     here = sorted((at(p, y), tones) for p, tones in STALKS if at(p, y) is not None)
     for k, (x, tones) in enumerate(here):
         x = int(round(x)); nxt = int(round(here[k + 1][0])) if k + 1 < len(here) else x + 3
         for q in range(x, max(nxt, x + 1)):
             put(q, y, tones[0] if q == x else tones[2] if q == nxt - 1 and nxt - x > 1 else tones[1])
-for x, y, c in ((33, 40, 'L'), (34, 40, 'L'), (32, 41, 'L'), (37, 38, 'L'), (38, 38, 'L'), (36, 39, 'L')): put(x, y, c)        # the broken ends at the shoulder, pale where they snapped
-NODES = [(38, 48), (36, 55), (42, 52), (44, 64), (47, 49), (49, 63), (50, 56), (45, 69), (52, 62), (41, 63)]                   # joints on the stalks
+for x, y, c in ((34, 41, 'L'), (35, 41, 'L'), (33, 42, 'L'), (37, 39, 'L'), (38, 39, 'L'), (36, 40, 'L'),                    # the broken ends at the shoulder, pale where they snapped
+                (39, 67, 'L'), (40, 67, 'L'), (41, 70, 'L'), (42, 70, 'L'), (44, 72, 'L'), (45, 72, 'L'), (46, 68, 'L'), (47, 68, 'L'), (48, 70, 'L'), (49, 70, 'L')): put(x, y, c)   # and the cut ends at the hip
+NODES = [(38, 49), (37, 55), (42, 52), (44, 64), (47, 48), (49, 63), (50, 56), (45, 65), (41, 64)]                   # joints on the stalks
 for x, y in NODES: put(x, y, 'L'); put(x, y + 1, 'i')
 TIE = ['rtk', 'tkr', 'krt']
 def tie(y, x0, x1, tail):
     for x in range(x0, x1 + 1):
         for j in range(3): put(x, y + j, TIE[j][x % 3])
-    put(x0 - 1, y + 1, 't'); put(x1 + 1, y + 1, 'k')
     for x, yy, c in tail: put(x, yy, c)
 tie(43, 42, 53, [])
-tie(59, 42, 53, [(41, 61, 't'), (40, 62, 't'), (40, 63, 'k'), (39, 64, 't'), (39, 65, 'k')])        # a loose end hangs from the waist
-tie(71, 43, 50, [(42, 73, 't'), (41, 74, 'k')])
+tie(59, 39, 51, [(38, 61, 't'), (37, 62, 't'), (37, 63, 'k'), (36, 64, 't'), (36, 65, 'k')])        # a loose end hangs from the waist
 # the marsh light caught in the chest: it shows through the gaps between the stalks
 for x, y, c in ((45, 50, '1'), (45, 51, '2'), (45, 52, '3'), (45, 53, '3'), (45, 54, '2'), (45, 55, '1'), (48, 49, '1'), (48, 50, '2'), (48, 51, '3'), (48, 52, 'W'), (48, 53, '3'), (48, 54, '2'), (48, 55, '1'),
                 (51, 51, '1'), (51, 52, '2'), (51, 53, '2'), (51, 54, '1'), (46, 51, '4'), (46, 52, '4'), (46, 53, '4'), (47, 52, '2'), (47, 53, '2'), (49, 51, '4'), (49, 52, '4'), (49, 53, '4'), (44, 52, '4'), (44, 53, '4')):
     put(x, y, c)
-
-# --------------------------------------------------------------------------------------------- the leg and the foot
-LEGLINE = [(47, 76), (47, 79), (49, 83), (48, 87), (46, 90)]
-for y in range(76, 91):
-    x = int(round(at(LEGLINE, y)))
-    put(x - 1, y, 'r'); put(x, y, 't' if y % 3 else 'k'); put(x + 1, y, 'k')
-stamp(47, 81, ['.rr.', 'rrtk', 'rtqk', '.tk.'])                                 # the knot of the heel
-FOOT = ['...............rrtk.k....',
-        '.........rrrrrrrttk..tk..',
-        'qrrrrrrrrtttttkttk....tkq',
-        '.kkkk....krrrrtkrtk......',
-        '.......qrrtttk..ktkq.....']
-stamp(27, 90, FOOT)
 
 # ------------------------------------------------------------------------------------------------------ the arm
 A = [(36, 46), (33, 50), (32, 54), (29, 58), (30, 62), (27, 66), (28, 70), (26, 74)]           # the lighter root
@@ -160,14 +166,25 @@ solid = {(x, y) for y in range(S) for x in range(S) if G[y][x] != '.'}
 right = {y: max(x for x, yy in solid if yy == y) for y in {y for x, y in solid}}
 for x, y in {(x + a, y + b) for x, y in solid for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - solid:
     if not ok(x, y): continue
-    open_side = 13 <= y <= 70 and x >= 51 and x > max(right.get(yy, 0) for yy in (y - 1, y, y + 1)) - 1 and any(right.get(yy, 0) >= 51 for yy in (y - 1, y, y + 1))
+    open_side = 13 <= y <= 70 and x >= 49 and x > max(right.get(yy, 0) for yy in (y - 1, y, y + 1)) - 1 and any(right.get(yy, 0) >= 49 for yy in (y - 1, y, y + 1))
     if not open_side: G[y][x] = 'O'
 
 # -------------------------------------------------------------------------------------------------- the mist half
-MIST = {12: (57, 60), 14: (56, 62), 16: (56, 66), 18: (57, 70), 20: (56, 72), 22: (57, 73), 24: (57, 74), 26: (56, 74), 28: (57, 73), 30: (56, 73), 32: (57, 74), 34: (56, 73), 36: (56, 71), 38: (57, 68), 40: (56, 64),
-        42: (57, 62), 44: (56, 66), 46: (57, 70), 48: (56, 69), 50: (58, 68), 52: (57, 67), 54: (56, 66), 56: (57, 65), 58: (58, 64), 60: (56, 63), 62: (56, 64), 64: (56, 65), 66: (56, 64), 68: (55, 63), 70: (54, 62),
-        72: (53, 61), 74: (53, 60), 76: (54, 60), 78: (55, 59), 80: (56, 59), 82: (57, 58)}
-mist = {(x, y + j) for y, (a, b) in MIST.items() for j in (0, 1) for x in range(right[y + j] + 1 if right.get(y + j, 0) >= 50 else a, b + 1)}
+# One soft shape made of streaks: his own mask turned round (brow, corner, a dim second eye), the bundle, and an arm
+# that reaches forward and down with its fingers spread. Streaks are typed below as rows of dashes, counted outward
+# from the solid half: long and close beside it, short and far apart further out. They drift right and a little up.
+DASH = ['nnnnnnn..nnnnn...nnnn....nnn.....nm.....',
+        '..nnn.....nn........n...................',
+        'nnnnn.nnnnnn...nnnn.....nnn......n......',
+        '.........nnn......nn....................',
+        'nnnnnnnn...nnnnnn....nnn.....nnm........',
+        '.nn......nnnn.........n.................',
+        'nnnnnn..nnnnnnn....nnnn......nn.....n...',
+        '....nnn.......nnn.......................']
+CORNER = [(40, 18), (39, 17), (38, 17), (38, 16), (37, 16), (37, 15), (36, 15), (36, 14), (35, 13), (36, 13), (38, 18), (37, 17), (37, 18), (38, 19), (36, 16)]
+ghost = {(x, y) for y in MASK_L for x in range(MASK_R[y] + 1, 109 - MASK_L[y] + 1)} | {(109 - x, y) for x, y in CORNER}      # the same slanted plank, turned round
+BODY_R = {44: 64, 46: 67, 48: 68, 50: 68, 52: 68, 54: 67, 56: 67, 58: 66, 60: 66, 62: 66, 64: 65, 66: 65, 68: 64, 70: 63, 72: 62, 74: 61, 76: 60, 78: 59, 80: 58}
+ghost |= {(x, y + j) for y, b in BODY_R.items() for j in (0, 1) for x in range(right.get(y + j, 50) + 1 if right.get(y + j, 0) >= 46 else 52, b + 1)}
 def sweep(pts, widths):
     cells = set()
     for ((x0, y0), (x1, y1)), (w0, w1) in zip(zip(pts, pts[1:]), zip(widths, widths[1:])):
@@ -178,21 +195,32 @@ def sweep(pts, widths):
                 for x in range(int(cx - r - 1), int(cx + r + 2)):
                     if ok(x, y) and (x - cx) ** 2 + (y - cy) ** 2 <= max(r * r, 0.3): cells.add((x, y))
     return cells
-mist |= sweep([(67, 48), (77, 43), (83, 31)], [6, 5, 4]) | sweep([(83, 31), (84, 27)], [5, 5])                       # its arm, raised where the solid one hangs
-mist |= sweep([(83, 27), (80, 20)], [2, 1]) | sweep([(84, 26), (85, 18)], [2, 1]) | sweep([(86, 27), (89, 22)], [2, 1])   # three fingers
-mist |= sweep([(60, 12), (62, 5)], [2, 1]) | sweep([(65, 16), (70, 8)], [2, 1]) | sweep([(69, 18), (76, 14)], [2, 1])     # plumes of mist
-SLITS = [(22, 62, 70), (31, 66, 74), (36, 58, 66), (47, 60, 68), (53, 58, 64), (59, 60, 64), (65, 57, 63), (40, 73, 78), (18, 60, 64)]    # gaps where the marsh shows through
-whole = set(mist)
-for y, a, b in SLITS: mist -= {(x, y) for x in range(a, b + 1)}
-for x, y in sorted(mist):
-    if G[y][x] != '.': continue
-    edge = any((x + a, y + b) not in whole and (x + a, y + b) not in solid for a, b in ((1, 0), (0, 1), (0, -1))) or ((x - 1, y) not in whole and x > 62)
-    thin = (x + y) % 2 == 0 if y < 70 else (x + 2 * y) % 4 == 0 if y < 78 else (x + 3 * y) % 7 == 0
-    if edge and (y < 74 or thin) and (x + 2 * y) % 9 != 0: G[y][x] = 'm'
-    elif thin: G[y][x] = 'n'
-for x, y, c in ((63, 27, 'v'), (64, 27, 'V'), (65, 27, 'U'), (66, 27, 'V'), (64, 28, 'v'), (65, 28, 'V'), (66, 28, 'v')): put(x, y, c)      # the second eye, barely glowing
-FRAY = [(16, 55, 'dn'), (18, 56, 'nn'), (23, 56, 'n'), (25, 55, 'dn'), (28, 56, 'nn'), (33, 56, 'nn'), (38, 55, 'n'), (45, 54, 'ln'), (58, 54, 'ln'), (70, 51, 'bn'),
-        (48, 57, 'blnn'), (63, 54, 'bln'), (7, 54, '.n.'), (6, 55, 'nmn'), (5, 55, '.mn'), (4, 55, 'nm.'), (3, 56, 'n')]                                           # splinters and reed tips turning to mist
+reach = sweep([(64, 49), (73, 54), (79, 63)], [6, 5, 4]) | sweep([(79, 63), (80, 66)], [6, 6])                      # the arm that reaches forward and down
+for y in range(S):
+    row = sorted(x for x, yy in ghost | reach if yy == y); start = None
+    for x in row:
+        if start is None or x - 1 not in row: start = x
+        near = start <= right.get(y, 0) + 2
+        i = (x - start) + (0 if near else 3) + (8 if y >= 70 else 0) + (10 if y >= 76 else 0)
+        c = DASH[(y + (0 if near else 3)) % 8][i] if i < 40 else '.'
+        yy = y - (x - start) // 8                                               # the drift: a little up as it goes right
+        if c != '.' and ok(x, yy) and G[yy][x] == '.': G[yy][x] = c
+for pts in ([(77, 67), (75, 71), (73, 75)], [(79, 68), (79, 73), (78, 77)], [(81, 67), (83, 72), (84, 76)], [(82, 64), (85, 66), (88, 67)]):     # four spread fingers
+    cells = dots(pts)
+    for k, (x, y) in enumerate(cells):
+        if G[y][x] == '.' and k % 4 != 2: G[y][x] = 'm' if k == len(cells) - 1 else 'n'
+for x, y in dots([(72, 24), (67, 22), (61, 21)]):                               # its raised brow: a streak, and a gap under it
+    G[y][x] = 'n'
+    if G[y + 1][x] in 'nm': G[y + 1][x] = '.'
+for y, a, b in ((26, 64, 68), (27, 63, 69), (28, 63, 68), (29, 64, 66)):          # the second eye hole, barely glowing
+    for x in range(a, b + 1): G[y][x] = '.'
+for x, y, c in ((65, 27, 'U'), (66, 27, 'V'), (64, 27, 'V'), (67, 27, 'v'), (65, 28, 'V'), (66, 28, 'v'), (64, 28, 'v'), (63, 25, 'm'), (64, 25, 'm'), (66, 25, 'm'), (67, 25, 'm'), (62, 27, 'm'), (70, 27, 'm'), (69, 29, 'm'), (63, 29, 'm'),
+                (65, 30, 'm'), (66, 30, 'm'), (68, 30, 'm')): put(x, y, c)
+STREAKS = [(58, 11, 4), (61, 9, 3), (60, 6, 3), (66, 12, 5), (70, 9, 3), (74, 12, 3), (76, 19, 4), (78, 30, 5), (77, 37, 3), (72, 44, 6), (71, 58, 4), (70, 70, 5), (66, 77, 3), (62, 83, 3), (84, 58, 4), (88, 72, 3)]   # loose streaks drifting off
+for x, y, n in STREAKS:
+    for i in range(n):
+        if G[y - i // 4][x + i] == '.': G[y - i // 4][x + i] = 'n'
+FRAY = [(16, 55, 'dn'), (25, 55, 'dn'), (45, 54, 'ln'), (58, 54, 'ln'), (52, 56, 'bn'), (66, 52, 'bn'), (48, 57, 'bln'), (63, 51, 'bln'), (7, 54, '.n.'), (6, 55, 'nnn'), (5, 55, '.nn'), (4, 55, 'nn.'), (3, 56, 'n')]   # splinters and reed tips turning to mist
 for y, x, row in FRAY:
     for i, c in enumerate(row): put(x + i, y, {'d': 'n', 'e': 'm'}.get(c, c))
 
