@@ -179,6 +179,33 @@ PIECES = {
  'w3': ["...FFF......", ".FGGHGGF....", "FGHGFFGGF...", "FGGF...FGF..", ".FGF....FGF.", "..FF...FGGF.", ".......FF..."],
  'w4': ["....FFGGGGFF..............", ".FFGGHHHHHGGGFFF......FFF.", "FGGHGFF..FFGGHHGGFFFFGGHGF", ".FF.........FFGGHHHHHGGFF.", "...............FFGGGFF...."],
 }
+# ---- the Archive's drop: the gallery's boards broken through. Row by row: where the rim starts, the board's end on the left,
+# its end on the right, where the rim stops; all between is the dark. Splintered tips are the pale letters (f, j).
+SPLINTERS = [
+ (15, "000000000", "0000000", 33), (11, "0000edeeedeedee", "eedee0000", 38), (8, "000eededdeeddeeedd", "deddeeded000", 41), (6, "00dcddcddccddcddcddcdd", "cddcddccdd00", 42),
+ (5, "0aaaaabaaabaaaabaaa", "aabaaaabaaaaa0", 43), (4, "0eeefeeeefeeejeeefeeejf", "eefeeeefeeejeee0", 45), (3, "0eddeddeeddeddfeddeddf", "fdedeeddeddeedd0", 45), (3, "0dcddccddcdcdfbcddcf", "bfcddcdccddccdc0", 46),
+ (2, "0aaaabaaaabaaab0baab", "0bbaab0baabaaaba0", 46), (2, "0eefeeeefeeejfb00bb", "00b0ffeeeefeeeed0", 47), (1, "0eddeedddeedf000a", "000a0fddeedddedd0", 47), (1, "0dccddcddccf00", "0000fcddccddcdc0", 47),
+ (1, "0aaaabaaab00", "00baaabaaaa0", 47), (1, "0eefeeeejf0", "00fjefeeeed0", 47), (0, "0eeddedeedejf0", "0fdeeddeddc0", 47), (0, "0dcddccddcf00", "00fcdcddccb0", 47),
+ (0, "0abaaaab00", "00baaabaa0", 47), (0, "0feeefeejf0", "0ffeeeefeed0", 48), (0, "0eddeeddf00", "00jddeeddedc0", 48), (0, "0dcdccdf0", "000fcdccdcb0", 48),
+ (0, "0aabaab0", "00abaaaba0", 48), (0, "0eefeeejff0", "0fjeefeeed0", 48), (0, "0edddeeddejf0", "00fdeeddec0", 48), (0, "0dccddcdf00", "0fcddccdb0", 48),
+ (0, "0aaabaab0", "0baabaaa0", 48), (0, "0eeefeef0", "0jfeefeeeed0", 48), (0, "0eddeedf0", "00ffdeeddedc0", 48), (0, "0dcddccf00", "00fcddcdcb0", 48),
+ (0, "0abaaabb0", "0abaabaa0", 48), (0, "0feefeejff0", "0feeefeed0", 48), (0, "0eeddeeddejf0", "0jdeeddeec0", 48), (1, "0dcdccddf00", "00fcdccddcb0", 47),
+ (1, "0aabaaab0", "00baaaba0", 47), (1, "0eefeeeejf0", "0ffeefeeeed0", 47), (1, "0eddeeddedf0", "0jfdeeddeddc0", 47), (2, "0dccddccdjf0", "00fcddccddcb0", 47),
+ (2, "0aabaaabaa0", "0abaaabaaa0", 46), (3, "0eeefeeeefj0", "0ffeeefeeeed0", 46), (3, "0eddeeddeddejf0", "0fdeeddeeddc0", 46), (4, "0dcddccddccdf00", "0jfcddcddccb0", 45),
+ (4, "0aabaaabaaab00", "00baabaaabaa0", 45), (5, "0eefeeeefeeejff000", "0ffeeefeeefeeed0", 44), (6, "0eddeedddeeddefjf0f", "jfdeeddeedddec00", 43), (7, "00dcddccddccddcddfd", "ddcddccddccdb00", 42),
+ (9, "00aabaaabaaaabaaab", "aabaaabaaba00", 40), (11, "000eeefeeefeeee", "feeefeeed000", 38), (14, "0000dcddccd", "ddccb0000ss", 38), (17, "sss000000", "00000ssss", 36)]
+# only the last few px of each board are fresh, pale wood; the rest is the old floor's walnut, a step lighter than the floor
+OLD = str.maketrans({'f': 'i', 'j': 'i', 'e': 'h', 'd': 'h', 'c': '3', 'b': 'a'})
+FRESH = 5
+def _left(t):
+    n = len(t.rstrip('0')); return t[:max(0, n - FRESH)].translate(OLD) + t[max(0, n - FRESH):]
+def _right(t): return _left(t[::-1])[::-1]
+PIECES['a_hole'] = ['.' * a + _left(l) + '0' * (e - a - len(l) - len(r)) + _right(r) for a, l, r, e in SPLINTERS]
+PIECES.update({
+ # a snapped joist under the boards, and the hall's lamps a long way down, warm, one after another
+ 'joist': ["bbabbbab0....", "abbabbabba0..", "aabaabaaba00.", "0a0aa0a00...."],
+ 'l1': ["..q..", ".cdc.", "qdfdq", ".cdc.", "..q.."], 'l2': ["..a..", ".qcq.", "aceca", ".qcq.", "..a.."], 'l3': [".....", "..c..", ".cfc.", "..c..", "....."],
+})
 FULL = ('a_up', 'a_down', 'd_down', 'd_up')
 SHUT = [[('w1', 1, 3), ('w3', 20, 7), ('w2', 5, 15)], [('w1', 3, 3), ('w3', 20, 6), ('w2', 3, 15)],
         [('w1', 5, 4), ('w3', 19, 6), ('w2', 2, 14)], [('w1', 3, 4), ('w3', 19, 7), ('w2', 4, 14)]]
@@ -196,6 +223,10 @@ PICTURES = {
  'archive_stairs_up': one(S, 'a_up'), 'archive_stairs_down': one(S, 'a_down'), 'dungeon_stairs_down': one(S, 'd_down'), 'dungeon_stairs_up': one(S, 'd_up'),
  'archive_stairs_shut': (S, [[('veil', 0, 0)] + f for f in SHUT]), 'dungeon_stairs_shut': (S, [[('veil', 0, 0)] + f for f in SHUT]),
  'dungeon_hole': (H, [[('d_hole', 0, 0), ('g%d' % k, x, y)] for k, x, y in ((1, 17, 27), (2, 17, 27), (3, 17, 27), (4, 18, 28))]),
+ 'archive_hole': (H, [[('a_hole', 0, 0), ('joist', 10, 15)] + f for f in ([('l1', 26, 30)], [('l2', 26, 30), ('l3', 20, 34)],
+                     [('l1', 26, 30), ('l3', 20, 34)], [('l2', 26, 30)])]),
+ 'archive_hole_shut': (H, [[('veil_big', 0, 2)] + f for f in SHUT_BIG]),
+ 'archive_hole_light': (POOL, [[('light', 0, 1)] + f for f in MOTES]),
  'dungeon_hole_shut': (H, [[('veil_big', 0, 2)] + f for f in SHUT_BIG]),
  'dungeon_hole_light': (POOL, [[('light', 0, 1)] + f for f in MOTES]),
 }
