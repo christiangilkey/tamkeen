@@ -49,6 +49,7 @@ import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
+import { seeingOf } from "./advsight.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -319,6 +320,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   const onEvents = (events) => {
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
+      if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
     }
     if (hud) hud.events(events);
@@ -335,11 +337,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
+      setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -361,8 +363,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     // violet one on loose letters, so neither is lost at night or in a cave; `share`: how dark it is, 0..1)
     lights: (v, share) => {
       const adv = v && v.adv, me = v && v.me, out = [];
-      if (!look || !adv || !me) return out;
+      if (!adv || !me) return out;
       const close = (p) => Math.abs(p.x - me.x) < 440 && Math.abs(p.y - me.y) < 440;
+      // (a dark guardian on dark ground, the Nasnas's halves and the Marid: a pale light on its body too, not only at its feet)
+      for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);
+      if (!look) return out;
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
       for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
       return out;
@@ -465,7 +470,7 @@ export function pressNow(el, fn) {
 
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
-function makeHud(a, pictures = () => null) {
+function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -579,6 +584,10 @@ function makeHud(a, pictures = () => null) {
     foot.append(line);
   }
   const canvas = arena.querySelector("canvas");
+  // What the player can see, in the arena's own px, for a boss that must be found out by looking (prototype
+  // adv_boss_ideas, advsight.js): the window, less what lies over it: two lines of the message box, the map in the
+  // corner, the buttons at the foot. Asked for only at that moment.
+  a.seeing = () => seeingOf(windowNow(), canvas, [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]);
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
   const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
@@ -746,7 +755,7 @@ function makeHud(a, pictures = () => null) {
     opening = true;
     wrap.classList.add("adv-fight");
     const fight = (ans) => {
-      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
+      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt, word: ans.word });
       events(ev);
       if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
@@ -762,7 +771,7 @@ function makeHud(a, pictures = () => null) {
         turn: () => { shownAt = performance.now(); return ""; },
         act: async (ans) => fight(ans),
         again: async (ans) => fight(ans),
-        practiceAct: async (p) => fight({ remembered: !!(p && p.right) }),
+        practiceAct: async (p) => fight({ remembered: !!(p && p.right), word: p && p.word }),
         ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
       });
     } catch { d = null; }

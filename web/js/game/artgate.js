@@ -78,12 +78,17 @@ const CIBOLA = {
 };
 const WAITS = new Map();
 const wait = (names, any) => { for (const [dir, list] of Object.entries(names)) for (const n of list.trim().split(/\s+/)) WAITS.set(`${dir}/${n}.png`, any); };
-/** Held back whatever the switches say: these are bigger than the marks today's code cuts them up as. The boss helper's
- * drawing (branch boss-ideas, advhazards-draw.js FRAMES) reads their size off the picture: once that is joined, empty this list. */
-const HELD = ["strike_mark", "rockfall", "rail_spark"].map((n) => `adventure/fx/${n}.png`);
+/** Held back whatever the switches say: a picture its code can't draw yet goes here. (Empty: the three marks that waited
+ * here, strike_mark, rockfall and rail_spark, are drawn at their own size since advhazards-draw.js FRAMES.) */
+const HELD = [];
+/** The guardians with one idea each: what only they ask for. */
+const BOSSES = {
+  boss: "silat/sprout",
+};
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
 wait(CIBOLA, ["adv_starts"]);
+wait(BOSSES, ["adv_boss_ideas"]);
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;

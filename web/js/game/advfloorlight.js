@@ -107,7 +107,7 @@ export function lightFloors(net, { area, look, sky }) {
     const glows = glowsOf(v);
     v.adv.foeRim = f.foe;
     v.adv.glows = glows.map((g) => ({ ...g, paint: f.paint }));
-    if (f.veil && hz && hz.dark) hz.dark = { ...hz.dark, see: f.see, veil: f.veil, lights: [...hz.dark.lights, ...glows.map((g) => ({ x: g.x, y: g.y, r: g.r + 6 }))] };
+    if (f.veil && hz && hz.dark) hz.dark = { ...hz.dark, see: Math.max(f.see, hz.dark.see), veil: Math.min(f.veil, hz.dark.veil ?? 1), lights: [...hz.dark.lights, ...glows.map((g) => ({ x: g.x, y: g.y, r: g.r + 6 }))] };
     return v;
   };
   return net;

@@ -37,8 +37,8 @@ test("the switches are real and hidden, and with them off nothing of theirs is s
   }
   for (const f of live) assert.equal(artWaits(f), false, f);
   assert.equal(artWaits("adventure/foes/inkling/idle.png"), false);
-  // held back even with the switches on: the marks today's drawing would cut up wrongly (empty once boss-ideas is joined)
-  assert.deepEqual(waitingArt().filter((f) => !artSwitches(f).length).sort(), ["adventure/fx/rail_spark.png", "adventure/fx/rockfall.png", "adventure/fx/strike_mark.png"]);
+  assert.deepEqual(waitingArt().filter((f) => !artSwitches(f).length), [], "nothing is held back whatever the switches say");
+  assert.deepEqual(artSwitches("boss/silat/sprout.png"), ["adv_boss_ideas"]);
 });
 
 test("the eleven that would have shown at once are held back", () => {

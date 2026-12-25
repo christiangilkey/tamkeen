@@ -2,8 +2,12 @@
 // file; adventure-draw.js calls it at two moments, as it does its own layers:
 //   const hz = hazardDrawer({ ctx, want });
 //   hz.ground(view.hazard, now)            with the ground, before anything that stands: floods, vents, gates, slits,
-//                                          rods, cracks, and every warning (the owner's rule: a hazard always shows
-//                                          what it will do at least a second before; the mark fills as the moment nears)
+//                                          rods, cracks, and the tide's foam before it comes in
+//   hz.warnings(view.hazard, now)          every other warning (the owner's rule: a hazard always shows what it will do
+//                                          at least a second before; the mark fills as the moment nears), and a rolling
+//                                          cart's lane. Called with the foes' own marks, after the area's light, and
+//                                          again over the dark and the fog, so nothing ever hides a warning
+//   hz.covers(view.hazard)                 whether this area has a dark or a fog that would lie over the marks
 //   hz.over(view.hazard, now, { me })      over the world: the dark round the player in the Crystal grotto, the fog
 //                                          banks in Mistmere, the lightning bolt, the steam, the ink wave's crest
 // Art (game/adventure-areas-art-brief.md): fx/tide_foam, steam_column, strike_mark, bolt, rail_spark, rockfall,
@@ -11,12 +15,17 @@
 // Until a picture exists, a plain stand-in shape in the same place, so every hazard can be played and seen.
 
 import { drawCorners, SHEETS } from "./battlemap.js";
+import { HURT_PAD } from "./advhazards.js";
+import { dangerPath } from "./hurtshape.js";
 
 const TILE = 16;
 // Resurrect 64 (the stand-ins keep to the game's palette)
 const C = { ink: "#2e222f", night: "#45293f", violet: "#a884f3", red: "#e83b3b", orange: "#fb6b1d", gold: "#f9c22b", foam: "#ffffff",
   steam: "#c7dcd0", grey: "#9babb2", iron: "#625565", wood: "#9e4539", inkPool: "#6b3e75", fog: "#c7dcd0", sky: "#8fd3ff" };
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+/** How many frames each of these pictures holds, side by side. A frame's size is read off the picture itself, so the old
+ * ones (32 x 32) and the redrawn, larger ones (the strike mark 56 x 56, the rockfall 48 x 48) both draw whole. */
+const FRAMES = { strike_mark: 4, rockfall: 4, rail_spark: 3 };
 const HURTS = new Set(["burst", "strike", "bolts", "cart", "rock", "topple", "gate-shut"]);
 
 // ---------- the tide's water (Lantern bay) ----------
@@ -75,9 +84,12 @@ export function hazardDrawer({ ctx, want }) {
   const fx = (n) => want(`adventure/fx/${n}.png`);
   const thing = (n) => want(`adventure/things/${n}.png`);
   const frame = (img, i, w, h, x, y) => { const n = Math.max(1, Math.round(img.width / w)); ctx.drawImage(img, (i % n) * w, 0, w, h, Math.round(x), Math.round(y), w, h); };
+  /** Frame `i` of one of FRAMES' pictures, its middle on (x, y); false when the picture isn't in. */
+  const centred = (name, i, x, y) => { const img = fx(name); if (!img) return false; const w = Math.floor(img.width / FRAMES[name]), h = img.height; frame(img, i, w, h, x - w / 2, y - h / 2); return true; };
   for (const n of ["tide_foam", "steam_column", "strike_mark", "bolt", "rail_spark", "rockfall", "ink_wave", "falling_books", "crossbow_bolt", "fog_tile"]) fx(n);
 
-  /** A warning: the shape outlined, filling with `k` (0 to 1) as the moment nears; red when it will hurt. */
+  /** A warning: the ground that will hurt (hurtshape.js: the shape and a creature's own size round it), outlined and
+   * filling as the moment nears (`k`, 0 to 1); red when it will hurt. A picture lies on it, never instead of it. */
   function warning(c, now) {
     const s = c.shape, k = c.k, hurt = HURTS.has(c.what);
     const col = hurt ? C.red : C.violet;
@@ -87,31 +99,22 @@ export function hazardDrawer({ ctx, want }) {
     ctx.strokeStyle = rgba(col, 0.9 * blink);
     ctx.fillStyle = rgba(col, 0.18 + 0.3 * k);
     if (s.kind === "circle") {
-      const art = c.part === "lightning" ? fx("strike_mark") : c.part === "rock" ? fx("rockfall") : null;
-      if (art) frame(art, Math.min(3, Math.floor(k * 4)), 32, 32, s.x - 16, s.y - 16);
-      else {
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(1, s.r * k), 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); ctx.fill(); ctx.stroke();
+      const mark = c.part === "lightning" ? "strike_mark" : c.part === "rock" ? "rockfall" : null;
+      if (mark === "rockfall") centred(mark, Math.min(1, Math.floor(k * 2)), s.x, s.y); // (its shadow grows; the stone itself is the landing's: acting)
+      else if (mark) centred(mark, Math.min(3, Math.floor(k * 4)), s.x, s.y);
       if (c.part === "carts" && s.line) { // the rails shake along the whole line
-        const spark = fx("rail_spark");
-        for (let d = 0; d <= s.line.len; d += TILE) {
+        const upright = Math.abs(s.line.dy) > Math.abs(s.line.dx);
+        for (let d = -TILE; d <= s.line.len + TILE; d += TILE) { // (a tile past each end: a cart there still reaches 20 px on)
           const x = s.line.x + s.line.dx * d, y = s.line.y + s.line.dy * d;
-          if (spark) frame(spark, Math.floor(now / 90) + d, 16, 16, x - 8, y - 8);
-          else if ((Math.floor(now / 120) + d / TILE) % 2 === 0) ctx.fillRect(x - 3, y - 3, 6, 6);
+          const f = Math.floor(now / 90) + d / TILE + 1;
+          if (upright && fx("rail_spark")) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(Math.PI / 2); centred("rail_spark", f, 0, 0); ctx.restore(); }
+          else if (!centred("rail_spark", f, x, y) && (Math.floor(now / 120) + d / TILE) % 2 === 0) ctx.fillRect(x - 3, y - 3, 6, 6);
         }
       }
     } else if (s.kind === "line") {
-      const nx = -s.dy, ny = s.dx, hw = s.w / 2;
-      ctx.beginPath();
-      ctx.moveTo(s.x + nx * hw, s.y + ny * hw); ctx.lineTo(s.x + s.dx * s.len + nx * hw, s.y + s.dy * s.len + ny * hw);
-      ctx.lineTo(s.x + s.dx * s.len - nx * hw, s.y + s.dy * s.len - ny * hw); ctx.lineTo(s.x - nx * hw, s.y - ny * hw); ctx.closePath();
-      ctx.stroke();
-      const l = s.len * k;
-      ctx.beginPath();
-      ctx.moveTo(s.x + nx * hw, s.y + ny * hw); ctx.lineTo(s.x + s.dx * l + nx * hw, s.y + s.dy * l + ny * hw);
-      ctx.lineTo(s.x + s.dx * l - nx * hw, s.y + s.dy * l - ny * hw); ctx.lineTo(s.x - nx * hw, s.y - ny * hw); ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); ctx.stroke();
+      ctx.beginPath(); dangerPath(ctx, { ...s, len: s.len * k }, HURT_PAD); ctx.fill();
     } else if (s.kind === "band") {
       // the ink tide: the floor darkens along the band's starting edge
       const W = 4000;
@@ -125,8 +128,8 @@ export function hazardDrawer({ ctx, want }) {
   }
 
   // the tide's cells, worked out once for each map's low ground; its foam, made once its two pictures are in
-  let cells = null, cellsOf = null, rim = null;
-  const tideCells = (t) => { if (cellsOf !== t.low) { cells = floodCells(t.map, t.low); cellsOf = t.low; } return cells; };
+  let rim = null; const cellsBy = new WeakMap(); // (by the set itself: the Tide leviathan's foam and its water are two)
+  const tideCells = (t) => { let c = cellsBy.get(t.low); if (!c) cellsBy.set(t.low, (c = floodCells(t.map, t.low))); return c; };
   function foamSheet() {
     if (rim) return rim;
     const edge = want(SHEETS[FLOOD].edges), foam = fx("tide_foam");
@@ -212,10 +215,21 @@ export function hazardDrawer({ ctx, want }) {
       if (!k.settled) continue;
       ctx.fillStyle = C.wood; ctx.fillRect(k.x - 6, k.y - 1, 12, 2); ctx.fillRect(k.x - 1, k.y - 6, 2, 7);
     }
-    // the warnings, then what is acting on the ground (a cart rolling, the ink washing, books spilling)
-    for (const c of hv.cues) if (!c.acted && c.k < 1 && c.what !== "gate-open") warning(c, now);
+    // the tide's foam before it comes in, then what is acting on the ground (a cart rolling, the ink washing, books spilling)
+    for (const c of hv.cues) if (c.part === "tide" && !c.acted && c.k < 1) warning(c, now);
     for (const c of hv.cues) if (c.acted && c.run < 1) acting(c, now, "ground");
   }
+
+  /** Every other warning, and the lane of a cart that is rolling (it stays marked till it has gone by). */
+  function warnings(hv, now) {
+    if (!hv) return;
+    for (const c of hv.cues) {
+      if (c.part === "tide" || c.what === "gate-open") continue;
+      if (!c.acted && c.k < 1) warning(c, now);
+      else if (c.acted && c.run < 1 && c.shape.line) { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.red, 0.8); ctx.beginPath(); dangerPath(ctx, c.shape, HURT_PAD); ctx.stroke(); ctx.restore(); }
+    }
+  }
+  const covers = (hv) => !!hv && !!(hv.dark || (hv.banks && hv.banks.length));
 
   /** One water gate: its tiles (open: raised; shut: bars; held: rusted up). */
   function gate(g, hv) {
@@ -242,8 +256,9 @@ export function hazardDrawer({ ctx, want }) {
     const s = c.shape;
     if (layer === "ground") {
       if (c.part === "carts") {
-        const img = thing("runaway_cart");
-        if (img) frame(img, Math.floor(now / 80), 32, 24, s.x - 16, s.y - 18);
+        const upright = !!s.line && Math.abs(s.line.dy) > Math.abs(s.line.dx), img = (upright && thing("runaway_cart_v")) || thing("runaway_cart"); // (seen end on along a north-south line, once that picture is in)
+        if (img && !upright && s.line && s.line.dx < 0) { ctx.save(); ctx.translate(Math.round(s.x), Math.round(s.y)); ctx.scale(-1, 1); frame(img, Math.floor(now / 80), 32, 24, -16, -18); ctx.restore(); } // (drawn rolling right: turned over when it rolls left)
+        else if (img) frame(img, Math.floor(now / 80), 32, 24, s.x - 16, s.y - 18);
         else { ctx.fillStyle = C.wood; ctx.fillRect(s.x - 10, s.y - 9, 20, 12); ctx.fillStyle = C.ink; ctx.fillRect(s.x - 8, s.y + 3, 4, 3); ctx.fillRect(s.x + 4, s.y + 3, 4, 3); }
       } else if (c.part === "ink" && s.kind === "band") {
         ctx.fillStyle = rgba(C.inkPool, 0.55);
@@ -279,9 +294,7 @@ export function hazardDrawer({ ctx, want }) {
         ctx.stroke();
       }
     } else if (c.part === "rock") {
-      const img = fx("rockfall");
-      if (img) frame(img, 2 + Math.min(1, Math.floor(c.run * 2)), 32, 32, s.x - 16, s.y - 16);
-      else { ctx.fillStyle = C.iron; ctx.beginPath(); ctx.arc(s.x, s.y - 24 * (1 - Math.min(1, c.run * 4)), 6, 0, Math.PI * 2); ctx.fill(); }
+      if (!centred("rockfall", 2 + Math.min(1, Math.floor(c.run * 2)), s.x, s.y)) { ctx.fillStyle = C.iron; ctx.beginPath(); ctx.arc(s.x, s.y - 24 * (1 - Math.min(1, c.run * 4)), 6, 0, Math.PI * 2); ctx.fill(); }
     } else if (c.part === "ink" && s.kind === "band") {
       const img = fx("ink_wave");
       if (img && s.axis === "x") {
@@ -336,5 +349,5 @@ export function hazardDrawer({ ctx, want }) {
     ctx.restore();
   }
 
-  return { ground, over };
+  return { ground, warnings, covers, over };
 }

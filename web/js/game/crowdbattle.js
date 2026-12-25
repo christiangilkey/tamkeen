@@ -416,7 +416,7 @@ export function inside(z, f, b) {
   if (PATTERN_KINDS.has(z.kind)) return inPattern(z, x, y);
   switch (z.kind) {
     case "circle": return Math.hypot(dx, dy) <= z.r + HIT_R;
-    case "safe": return Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot)
+    case "safe": return z.spots ? z.spots.every((q) => Math.hypot(x - q.x, y - q.y) > q.r - HIT_R) : Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot; `spots`: in any one of several, the Geode warden's lights in Adventure)
     case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R; }
     case "cone": { // the wedge as drawn, grown by the hitbox: inside its angle, or within HIT_R of either edge
       const d = Math.hypot(dx, dy); if (d > z.r + HIT_R) return false; if (d <= HIT_R) return true;

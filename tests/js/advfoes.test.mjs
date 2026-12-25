@@ -36,7 +36,7 @@ test("all 35 foes: 6 makings and 29 locals, each with its plain hit, its signatu
   assert.equal(F.COMMON_FOES.filter((k) => F.FOES[k].family === "local").length, 29);
   for (const k of F.FOE_IDS) {
     const f = F.FOES[k];
-    assert.ok([32, 48, 64].includes(f.size), `${k} size`);
+    assert.ok([32, 48, 64].includes(f.size) || (f.part && f.nameless && f.size === 96), `${k} size`); // (the Nasnas's other half is as large as the guardian it is half of)
     assert.ok(f.hp > 0 && f.def > 0 && (f.speed > 0 || (f.speed === 0 && f.rooted)), `${k} stats (only a rooted foe has speed 0: it never walks)`);
     if (f.part && f.moves.length === 0) continue; // (a banner, a jar: things to break)
     assert.ok(f.moves.length >= 2, `${k} has a plain hit and a signature`);

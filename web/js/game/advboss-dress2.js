@@ -1,0 +1,154 @@
+// How the Marid, the Geode warden and the Nasnas are drawn while the prototype "adv_boss_ideas" is on (the fights:
+// advboss-marid.js, advboss-geode.js, advboss-nasnas.js). The three join advboss-dress.js's table, with its hooks. The Marid
+// and the Nasnas wear their own finished pictures, the rods and the crystals are the levels' own; the rest is painted by
+// code here, and is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
+import { calm as wantsCalm } from "./daylight-ui.js";
+
+const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
+const INK = "#2e222f", PALE = "#ffffff", SKY = "#8fd3ff", IRON = "#7f708a", STEEL = "#c7dcd0", GOLD = "#f9c22b"; // (Resurrect 64)
+
+/** `cut(file, i)`: one frame of a strip; `want(file)`: a picture, or null till it is in; `puff`: a soft round. */
+export function dressMore({ ctx, cut, want, puff }) {
+  function jag(x0, y0, x1, y1, now, wide = 2) { // a bolt between two points: a dark edge, a pale one, a white middle
+    const n = 7, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, k = wantsCalm() ? 0 : Math.floor(now / 60);
+    for (const [col, w] of wide > 1 ? [[INK, wide + 4], [SKY, wide + 2], [PALE, wide]] : [[SKY, 3], [PALE, 1]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0);
+      for (let q = 1; q < n; q++) { const o = (((q * 7 + k * 3) % 5) - 2) * (wide > 1 ? 4 : 1.5); ctx.lineTo(x0 + (dx * q) / n - (dy / len) * o, y0 + (dy * q) / n + (dx / len) * o); }
+      ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  }
+  // ---------- the rods ----------
+  function pole(x, y, lean, lit) { // the level's own iron rod, once its picture is in; else a pole with a ball
+    const img = want("adventure/things/iron_rod.png");
+    ctx.save(); ctx.translate(R(x), R(y)); if (lean) ctx.rotate(lean);
+    if (img) ctx.drawImage(img, lit ? 16 : 0, 0, 16, 48, -8, -44, 16, 48);
+    else { ctx.fillStyle = INK; ctx.fillRect(-3, -38, 6, 38); ctx.fillStyle = IRON; ctx.fillRect(-1, -37, 3, 37); ctx.fillStyle = INK; ctx.fillRect(-5, -44, 10, 9); ctx.fillStyle = STEEL; ctx.fillRect(-4, -43, 8, 7); }
+    ctx.restore();
+  }
+  function rod(r, now, T) {
+    if (r.state === "bent") { // used: bent right over, nothing round it; it creeps up again at the end
+      const up = clamp(1 - (r.until - T) / 0.7);
+      ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(r.x) + 12 * (1 - up), R(r.y), 18, 4, 0, 0, TURN); ctx.fill();
+      pole(r.x, r.y, 1.25 * (1 - up), false); return;
+    }
+    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(r.x), R(r.y), 9, 4, 0, 0, TURN); ctx.fill();
+    pole(r.x, r.y, r.state === "stuck" ? 0.3 : 0, r.state === "up");
+    if (r.state !== "up") return;
+    // ready: it stands up straight and wears a crown of three spikes; they shoot out, gold, when his bolt is on its way to it
+    const flick = wantsCalm() ? 0 : Math.floor(now / 160) % 2, y = R(r.y) - 40, long = r.called ? 15 : 8 + flick;
+    for (const [col, w] of [[INK, 5], [r.called ? GOLD : PALE, 2]]) for (const a of [-2.5, -Math.PI / 2, -0.64]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(r.x + Math.cos(a) * 6, y + Math.sin(a) * 6); ctx.lineTo(r.x + Math.cos(a) * (6 + long), y + Math.sin(a) * (6 + long)); ctx.stroke(); }
+  }
+  // ---------- the crystals ----------
+  const SPOTS = [[0, -44, 0], [-15, -38, 1], [16, -37, 0], [-27, -26, 0], [28, -25, 1], [-8, -28, 1], [10, -26, 0], [-19, -17, 0], [21, -15, 1]];
+  function shard(x, y, pink, k = 1, lean = 0) {
+    const img = want(`battle/terrain/prop_crystal${pink ? "_pink" : ""}.png`);
+    ctx.save(); ctx.translate(R(x), R(y)); if (lean) ctx.rotate(lean); ctx.scale(k, k);
+    if (img) ctx.drawImage(img, 0, 0, 16, 32, -8, -30, 16, 32); else { ctx.fillStyle = INK; ctx.fillRect(-5, -22, 10, 22); ctx.fillStyle = pink ? "#eaaded" : SKY; ctx.fillRect(-4, -21, 8, 20); }
+    ctx.restore();
+  }
+  /** STAND-IN for the warden: a stone dome on short legs, with one crystal on its back for each piece it still has. */
+  function dome(f, now, x, y) {
+    const s = f.show, calm = wantsCalm(), curl = s.geode === "curls", since = s.crack ? (s.now || 0) - s.crack.at : 9, open = !!s.opens || since < 0.3, reel = since < 0.6, w = 38, h = curl ? 40 : open ? 24 : 34;
+    ctx.save(); ctx.translate(x, y); if (f.leaving) ctx.globalAlpha = 1 - f.leaveT; if (reel && !calm) ctx.rotate(Math.sin(now / 90) * 0.12); else if (!calm && s.geode === "stands") ctx.translate(0, R(Math.sin(now / 420)));
+    const step = calm ? 0 : Math.floor(now / 160) % 2;
+    if (!curl) for (let q = 0; q < 6; q++) { const lx = -30 + q * 12; ctx.fillStyle = INK; ctx.fillRect(lx - 1, -8, 6, 10 + ((q + step) % 2)); ctx.fillStyle = "#625565"; ctx.fillRect(lx, -8, 4, 8 + ((q + step) % 2)); }
+    const half = (grow, col, top = h) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -5, w + grow, top + grow, 0, Math.PI, TURN); ctx.lineTo(w + grow, -2 + grow); ctx.lineTo(-w - grow, -2 + grow); ctx.closePath(); ctx.fill(); };
+    half(2, INK); half(0, "#625565"); ctx.save(); ctx.translate(-4, -2); half(-6, "#7f708a", h - 2); ctx.restore(); ctx.save(); ctx.translate(-10, -6); half(-18, "#9babb2", h - 2); ctx.restore();
+    if (open) { ctx.fillStyle = INK; ctx.fillRect(-4, -h - 6, 8, h - 2); ctx.fillStyle = "#6b3e75"; ctx.fillRect(-2, -h - 4, 4, h - 6); } // (its shell stands open, dark and empty inside)
+    SPOTS.slice(0, Math.max(0, s.left)).forEach(([dx, dy, pink]) => shard(dx * (open ? 1.15 : 1), dy * (h / 34) + 8, pink, 0.9, dx * 0.016 * (open ? 1.8 : 1)));
+    if (!curl) { const d = f.face || -1; ctx.fillStyle = INK; ctx.fillRect(d * 38 - 9, -19, 18, 17); ctx.fillStyle = "#7f708a"; ctx.fillRect(d * 38 - 7, -17, 14, 13); ctx.fillStyle = open || reel ? INK : "#a884f3"; ctx.fillRect(d * 38 - 5, -12, 4, open || reel ? 1 : 4); ctx.fillRect(d * 38 + 1, -12, 4, open || reel ? 1 : 4); }
+    if (f.hurt) { ctx.globalAlpha *= 0.45; half(0, PALE); }
+    ctx.restore();
+    return h + 18;
+  }
+  // ---------- the halves ----------
+  /** A picture in one colour, whole or as a glaze over itself (each kept while it is asked for). */
+  const shades = new Map();
+  function shade(fr, colour) {
+    const key = `${fr.sx} ${colour}`, was = shades.get(key);
+    if (was && was.img === fr.img) return was.c;
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas"); c.width = c.height = fr.size; const g = c.getContext("2d");
+    g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, fr.size, fr.size); g.globalCompositeOperation = "source-atop"; g.fillStyle = colour; g.fillRect(0, 0, fr.size, fr.size);
+    if (shades.size > 40) shades.clear();
+    shades.set(key, { img: fr.img, c }); return c;
+  }
+  /** One picture with a line round it, so that a dark body shows on dark ground (`line`: its colour). For the Nasnas's
+   * halves, `fog`: the pale one, all mist, its line violet; the one of flesh has a pale line. */
+  function half(fr, x, y, flip, fog, now, line = fog ? "#a884f3" : PALE) {
+    const img = fog && shade(fr, "rgba(225, 214, 245, .8)"), rim = line && shade(fr, line), at = (c, dx, dy) => ctx.drawImage(c, -R(fr.size / 2) + dx, -fr.size + 6 + dy);
+    if (fog) for (let q = 0; q < 7; q++) { const t = wantsCalm() ? (q % 4) / 4 : (now / 1500 + q / 7) % 1; puff(x + Math.sin(q * 2.1 + t * 3) * 15, y - 6 - t * 66, 8 * (1 - t) + 4, q % 2 ? "#eaaded" : "#ffffff", 0.45 * (1 - t)); }
+    ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
+    if (rim) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) at(rim, dx, dy);
+    if (fog) ctx.globalAlpha *= 0.92;
+    if (img) at(img, 0, 0); else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+    ctx.restore();
+  }
+  const pose = (f, now) => { const a = f.act; return a ? cut("boss/nasnas/attack.png", Math.min(5, Math.floor(a.t * 6))) : f.hurt ? cut("boss/nasnas/hit.png", 0) : cut("boss/nasnas/idle.png", wantsCalm() ? 0 : Math.floor(now / 220) % 4); };
+
+  return {
+    tools: { half, shade, jag, shard }, // (for advboss-dress3.js and advboss-dress4.js)
+    storm: {
+      frame(f, now) { const s = f.show; return s.storm === "jolt" ? cut("boss/marid/faint.png", 2) : null; },
+      picture(f, now, fr, x, y) { half(fr, x, y + R(Math.sin(now / 420) * 1.5), f.face > 0, false, now, STEEL); return fr.size - 6; }, // (his dark blue on the night's tarn: a pale line)
+      things(f) { return f.leaving ? [] : f.show.rods.map((r) => ({ kind: "storm_rod", x: r.x, y: r.y, r, now: f.show.now })); },
+      ground(f, now, v) { // the level's own strike mark on his called lightning
+        const mark = want("adventure/fx/strike_mark.png");
+        for (const z of v.zones || []) if (mark && mark.width === 224 && z.move === "marid_call" && !z.landed) ctx.drawImage(mark, Math.min(3, Math.floor(z.warnT * 4)) * 56, 0, 56, 56, R(z.x) - 28, R(z.y) - 28, 56, 56);
+      },
+      over(f, now) {
+        const s = f.show, T = s.now || 0;
+        if (s.back) { const b = s.back; jag(b.x0, b.y0, f.x, f.y - 40, now, T - b.at < 0.2 ? 3 : 1); puff(f.x, f.y - 40, 20 * (1 - (T - b.at) / 0.45), PALE, 0.7); }
+        if (s.back) for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, k = clamp((T - s.back.at) / 0.25); jag(f.x + Math.cos(a) * 16, f.y - 40 + Math.sin(a) * 14, f.x + Math.cos(a) * (24 + 30 * k), f.y - 40 + Math.sin(a) * (20 + 22 * k), now, 1); }
+        if (s.snap) { const t = clamp((T - s.snap.at) / 0.6); for (let q = 0; q < 6; q++) { ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(R(s.snap.x + (q - 2.5) * 11 * t * 2), R(s.snap.y - 8 - q * 5 - 30 * Math.sin(Math.PI * t))); ctx.rotate(q + t * 5); ctx.fillStyle = INK; ctx.fillRect(-2, -5, 5, 10); ctx.fillStyle = IRON; ctx.fillRect(-1, -4, 3, 8); ctx.restore(); } }
+        const hx = f.x + (f.face > 0 ? 34 : -34), hy = f.y - 62;
+        if (s.pull) { const t = clamp((T - s.pull.at) / 1.1), e = t * t; for (const r of s.pull.rods) pole(r.x + (hx - r.x) * e, r.y + (hy + 24 - r.y) * e - 34 * Math.sin(Math.PI * t), t * 5, false); }
+        else if (s.holds) pole(hx, hy + 22, f.face > 0 ? 0.5 : -0.5, false);
+      },
+    },
+    geode: {
+      body: (f, now, x, y) => dome(f, now, x, y),
+      ground(f, now, v) {
+        const s = f.show, dark = (v.zones || []).some((z) => z.move === "geode_dark" && !z.landed);
+        for (const l of s.lights) { // the ground a light keeps clear: a ring of ticks, bold while the dark is coming
+          const r = (s.r - 5) * l.k, on = dark && !l.going;
+          ctx.save(); ctx.globalAlpha = on ? 1 : 0.55; ctx.strokeStyle = INK; ctx.lineWidth = on ? 4 : 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.arc(R(l.x), R(l.y) - 4, r, 0, TURN); ctx.stroke(); ctx.strokeStyle = PALE; ctx.lineWidth = on ? 2 : 1; ctx.stroke(); ctx.restore();
+          puff(l.x, l.y - 4, r * 0.8, SKY, on ? 0.3 : 0.16);
+        }
+      },
+      things(f) { return f.show.lights.map((l) => ({ kind: "fallen_light", x: l.x, y: l.y, l, now: f.show.now })); },
+      stays: () => false,
+      keeps: true, // (its lights stay on the ground when it goes)
+      over(f, now, v) {
+        const s = f.show, z = (v.zones || []).find((q) => q.move === "geode_dark" && !q.landed), c = s.crack && clamp(((s.now || 0) - s.crack.at) / 0.6);
+        if (c != null && c !== false) for (let q = 0; q < 10; q++) { const a = q * 0.628, d = 24 + 34 * c; ctx.save(); ctx.globalAlpha = 1 - c; ctx.fillStyle = INK; ctx.fillRect(R(f.x + Math.cos(a) * d) - 3, R(f.y - 26 + Math.sin(a) * d * 0.7) - 3, 7, 7); ctx.fillStyle = q % 2 ? SKY : PALE; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 26 + Math.sin(a) * d * 0.7) - 2, 5, 5); ctx.restore(); } // (splinters: something has come off for good)
+        if (z) for (let q = 0; q < 14; q++) { const t = (z.warnT * 1.6 + q / 14) % 1, a = q * 2.4; puff(f.x + Math.cos(a) * 60 * t, f.y - 26 + Math.sin(a) * 34 * t, 5 + 9 * t, "#6b3e75", 0.7 * (1 - t)); } // (the dark curling out of its shell)
+        if (s.geode === "curls") { const w = 40; ctx.fillStyle = INK; ctx.fillRect(R(f.x) - w / 2 - 1, R(f.y) + 8, w + 2, 6); ctx.fillStyle = SKY; ctx.fillRect(R(f.x) - w / 2, R(f.y) + 9, R(w * (1 - s.t)), 4); } // (how much of the light is left)
+      },
+    },
+    halves: {
+      frame(f, now) { const s = f.show; return s.halves === "whole" || s.halves === "splits" ? cut("boss/nasnas/hit.png", 1) || pose(f, now) : pose(f, now); },
+      picture(f, now, fr, x, y) {
+        const s = f.show, flip = f.face > 0, hop = f.moving && !wantsCalm() ? Math.abs(Math.sin(now / 150 + (s.halves === "fog" ? 1.5 : 0))) * 7 : 0;
+        if (s.halves === "whole" || s.halves === "splits") { // stuck back to back, one body with two of everything
+          const gap = s.halves === "splits" ? 12 * s.t : 0, sway = wantsCalm() ? 0 : R(Math.sin(now / 160) * 2);
+          half(fr, x + 8 + gap + sway, y, true, s.halves === "splits", now, PALE); half(fr, x - 8 - gap + sway, y, false, false, now, PALE); // (a white line round the whole of it: solid)
+          return fr.size - 6;
+        }
+        half(fr, x, y - hop, flip, s.halves === "fog", now);
+        return fr.size - 6;
+      },
+      over(f) { const s = f.show; if (s.met) { const t = clamp((s.now - s.met.at) / 0.5); for (let q = 0; q < 12; q++) { const a = q * 0.524, d = 16 + 34 * t; ctx.fillStyle = q % 2 ? PALE : "#a884f3"; ctx.fillRect(R(s.met.x + Math.cos(a) * d) - 2, R(s.met.y - 40 + Math.sin(a) * d) - 2, 5, 5); } } },
+    },
+    /** What stands on the ground, sorted in with the creatures: a rod, a fallen crystal. */
+    thing(t, now) {
+      if (t.kind === "storm_rod") { rod(t.r, now, t.now); return true; }
+      if (t.kind !== "fallen_light") return false;
+      const l = t.l, k = clamp((t.now - l.at) / 0.4), x = l.from.x + (l.x - l.from.x) * k, y = l.from.y + (l.y - l.from.y) * k - 22 * Math.sin(Math.PI * k);
+      ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(l.x), R(l.y), 10, 4, 0, 0, TURN); ctx.fill();
+      shard(x, y, l.id % 2, (0.5 + 0.3 * l.k), k < 1 ? k * 6 : 0.12);
+      if (k === 1 && !wantsCalm() && Math.floor(now / 400 + l.id) % 3 === 0) { ctx.fillStyle = PALE; ctx.fillRect(R(l.x) + 3, R(l.y) - 26, 3, 1); ctx.fillRect(R(l.x) + 4, R(l.y) - 27, 1, 3); }
+      return true;
+    },
+  };
+}

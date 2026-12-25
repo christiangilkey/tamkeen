@@ -29,6 +29,8 @@ import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
+import { drawnAs, silatDrawer } from "./advboss-silat-draw.js";
+import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 
@@ -41,7 +43,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
+export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false }) {
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
@@ -55,6 +57,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
+  const DRESS = bossDress({ ctx, want, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
@@ -73,6 +76,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
   if (WORLD) for (const f of WDRAW.FILES) want(f);
+  const SILAT = silatDrawer({ ctx, twin, want }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -283,6 +287,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
@@ -412,7 +417,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
     for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
-    RIG.fx(v, now);
+    RIG.fx(v, now); SILAT.fx(v); DRESS.fx(v, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -435,6 +440,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const arming = adv.redGround ? "rgba(255, 255, 255, 0.9)" : rgba(R64.red, 0.8); // (red is lost on red ground: Cíbola's is white)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); ctx.stroke(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
         const k = Math.floor(now / 90) % fly.n;
@@ -481,6 +487,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     foeRim = adv.foeRim || 0;
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
+    DRESS.things(v, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -566,9 +573,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (drawnAs(f)) { silat(f, now, v); return; }
     if (f.hidden && RIG.eyesOnly(f)) return;
+    if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
-    if (f.boss) { guardian(f, now, v); return; }
+    if (f.boss || dressOf(f)) { guardian(f, now, v); return; } // (the Nasnas's fog half is drawn as the other is)
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
@@ -624,6 +633,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
+  }
+  /** The Si'lat in your shape, and her bush: the same marks over both, so only looking closely tells them apart. */
+  function silat(f, now, v) {
+    const x = Math.round(f.x), y = Math.round(f.y), aimed = f.engaged && !f.leaving && v && v.adv && v.adv.target, worn = !!f.fin && f.fin.worn != null;
+    if (f.leaving) ctx.globalAlpha = Math.max(0, 1 - f.leaveT);
+    if (aimed) aimRing(x, y, 20);
+    const top = y - SILAT.foe(f, now, shadow);
+    ctx.globalAlpha = 1;
+    if (f.leaving || f.hidden) return;
+    if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40);
+    if (aimed) aimArrow(x, top - 14);
   }
   /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
   function rigFoe(f, x, y, now, v) {
@@ -708,11 +728,13 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
       return;
     }
-    const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
+    if (f.leaving && DRESS.stays(f)) return;
+    const fr = (!f.leaving && DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
-    shadow(x, y, 30, 8);
-    if (fr) {
+    if (!DRESS.noShadow(f) || f.leaving) shadow(x, y, 30, 8);
+    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands)
+    if (fr && own == null) {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
       if (f.face > 0) ctx.scale(-1, 1);
@@ -724,9 +746,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       else ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
-    const tall = fr ? fr.size : standInGuardian(f, now);
+    const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now);
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(x, y - tall + 2, f, now, { w: 40 });
-    else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    else if (!f.leaving && DRESS.bar(f)) bar(x, y - tall + 2, f, R64.red, 40);
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(x, y - tall - 22)); else aimArrow(x, y - tall - 6); }
@@ -898,13 +920,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function thing(t, now, v) {
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument" || t.kind === "canyon_door" || t.kind === "canyon_leg") { cn().thing(t, now, calmNow(), v); return; }
     if (crew && crew.draw(t, now, v, calmNow)) return;
+    if (DRESS.thing(t, now)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone_slab") {
       const slab = want("adventure/things/waystone_base.png");
-      if (slab) ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      const lay = () => ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      if (slab && !DRESS.slab(v, t.of, lay)) lay(); // (the Tide leviathan's water stands over part of it)
+      DRESS.ground(v, now); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
       return;
     }
     if (t.kind === "waystone") {
@@ -1059,5 +1084,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
     ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
 
-  return { ground, things, drawThing, fx, over, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
+  /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
+  const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); };
+  const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
+  return { ground, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }

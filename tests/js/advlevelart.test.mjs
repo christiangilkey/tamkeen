@@ -25,7 +25,7 @@ const area = (id, seed, o = {}) => AB.newArea({ area: id, team: fighters(null, w
 test("a hidden switch, handed to the area it starts", () => {
   assert.equal(PROTOTYPES.adv_level_art.released, false);
   assert.match(src("adventure-ui.js"), /levelArt: feature\("adv_level_art"\)/);
-  assert.match(src("advbattle.js"), /levelArt = false \} = \{\}\)/);
+  assert.match(src("advbattle.js"), /levelArt = false\b[^{}]*?\} = \{\}\)/);
 });
 
 test("every `soon` row's pictures are in, in the size the game cuts them up as", () => {
