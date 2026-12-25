@@ -20,7 +20,22 @@ const ART = { shrine: "battle/terrain/prop_temple_shrine.png", fog: "adventure/t
   templeExit: "adventure/things/temple_exit.png", caveExit: "adventure/things/cave_exit.png",
   pit: "adventure/things/sand_pit.png", pitSmall: "adventure/things/sand_pit_small.png", pull: "adventure/things/sand_pit_pull.png",
   span: "adventure/things/arch_span.png", leg: "battle/terrain/prop_arch_leg.png", marks: "adventure/things/wall_marks.png",
-  plinth: "adventure/things/monument_plinth.png", vaultPlinth: "adventure/things/temple_plinth.png" };
+  plinth: "adventure/things/monument_plinth.png", vaultPlinth: "adventure/things/temple_plinth.png",
+  // (the canyon's cave mouths: the full paths, for the caves' own cave/cave_mouth.png is another picture)
+  mouth: "adventure/things/cave_mouth.png", mouthFog: "adventure/things/cave_mouth_fog.png", mouthCue: "adventure/things/cave_mouth_cue.png" };
+/** things/cave_mouth.png's three looks (32 x 32 each), and how long a frame of its fog and of its cue shows (ms). */
+export const MOUTH_LOOK = { plain: 0, door: 1, low: 2 };
+export const FOG_MS = 160, CUE_MS = 140;
+/**
+ * What shows at a cave's mouth: `fog` the frame of the purple fog over it (null: none), `cue` the frame of the small
+ * "a way in" sign at its sill (null: none). The cue shows only while the cave can be entered: never while the way is
+ * `shut` (the guardian is up), nor while the fog is still thinning (`fogA`, 1 full to 0 gone). With `calm` (less
+ * movement asked for) each holds one frame: the fog its first, the cue its bright glint.
+ */
+export const mouthShows = (shut, fogA, now, calm) => ({
+  fog: fogA > 0.02 ? (calm ? 0 : Math.floor(now / FOG_MS) % 4) : null,
+  cue: !shut && fogA <= 0.02 ? (calm ? 1 : Math.floor(now / CUE_MS) % 4) : null,
+});
 /** How see-through the arch's span goes while someone stands behind it (as a big tree's crown does, livebattle-ui.js). */
 const SPAN_THIN = 0.36;
 /** The look of things/sealed_door.png that shows the door open (0 to 4: that many sockets lit). */
@@ -383,8 +398,20 @@ export function canyonDrawer({ ctx, want = null }) {
     ctx.strokeStyle = RED.deep; ctx.beginPath(); ctx.ellipse(x, y, p.r, p.r * 0.86, 0, 0, Math.PI * 2); ctx.stroke();
   }
   /** A cave's mouth in the cliff face: a dark arch two tiles wide and nearly two high, its foot on the ground. */
-  function mouth(l, shut, now) {
-    const x = Math.round(l.up.x), foot = Math.round(l.up.y - T / 2);
+  const fogOf = new Map(); // (each mouth's fog, 1 full to 0 gone: it thins away when the guardian falls)
+  function mouth(l, shut, now, calm, at) {
+    const x = Math.round(l.up.x), foot = at ? at.ty * T : Math.floor(l.up.y / T) * T;
+    const img = want && want(ART.mouth), fog = want && want(ART.mouthFog), cue = want && want(ART.mouthCue);
+    if (img && fog && cue) { // (two columns of the tall face, its bottom row on the face's bottom row; the fog over it; the cue on its threshold)
+      const was = fogOf.has(l.id) ? fogOf.get(l.id) : shut ? 1 : 0, to = shut ? 1 : 0;
+      const a = calm || Math.abs(to - was) < 0.02 ? to : was + (to - was) * (to ? 0.25 : 0.06);
+      fogOf.set(l.id, a);
+      const show = mouthShows(shut, a, now, calm), look = MOUTH_LOOK[at && at.look] || 0;
+      ctx.drawImage(img, look * 32, 0, 32, 32, x - 16, foot - 32, 32, 32);
+      if (show.fog != null) { ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(fog, show.fog * 32, 0, 32, 32, x - 16, foot - 32, 32, 32); ctx.restore(); }
+      if (show.cue != null) ctx.drawImage(cue, show.cue * 16, 0, 16, 16, x - 8, foot - 16, 16, 16);
+      return;
+    }
     ctx.fillStyle = RED.deep; ctx.beginPath(); ctx.moveTo(x - 17, foot); ctx.lineTo(x - 17, foot - 15); ctx.quadraticCurveTo(x - 15, foot - 30, x, foot - 31); ctx.quadraticCurveTo(x + 15, foot - 30, x + 17, foot - 15); ctx.lineTo(x + 17, foot); ctx.fill();
     ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.moveTo(x - 14, foot); ctx.lineTo(x - 14, foot - 14); ctx.quadraticCurveTo(x - 12, foot - 27, x, foot - 28); ctx.quadraticCurveTo(x + 12, foot - 27, x + 14, foot - 14); ctx.lineTo(x + 14, foot); ctx.fill();
     ctx.fillStyle = RED.glow; ctx.fillRect(x - 14, foot - 1, 28, 1); // the sill, lit
@@ -447,7 +474,7 @@ export function canyonDrawer({ ctx, want = null }) {
     if (wm) for (const k of plan.wallMarks) if (near(k, 40)) ctx.drawImage(wm, k.v * 32, 0, 32, 16, k.x - 16, k.y - 8, 32, 16);
     const fl = adv.floors;
     if (fl) for (const l of fl.links) {
-      if (fl.at === 0 && l.look === "cave" && near(l.up, 40)) mouth(l, fl.shut, now);
+      if (fl.at === 0 && l.look === "cave" && near(l.up, 40)) mouth(l, fl.shut, now, calm, (plan.mouths || []).find((q) => q.id === l.name));
       if (fl.at !== 0 && near(l.down, 40)) wayOut(l, fl.shut, now);
     }
   }

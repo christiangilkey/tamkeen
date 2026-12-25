@@ -60,6 +60,8 @@ export const KEY = { keyId: "gold_feather", from: "alicanto" };
 export const DOOR_PROP = "pillar";
 
 const rng32 = (seed) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
+/** A cave's way in: px below the foot of the cliff face (the mouth's sill) where the creature's feet are taken in. */
+export const MOUTH_IN = 5;
 const hash = (a, b, c) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 /** The plan, as if the way in were at the bottom left (mirrored on half the seeds). Tiles. */
@@ -93,7 +95,9 @@ export const PLAN = {
   // Places in the cliff face, each the left tile of a foot two tiles wide at the bottom of a south-facing wall. The
   // wall is cut there on purpose (`notch` below): the rock above stands solid, the ground before it is open and joins
   // the valley, on every seed.
-  mouths: [{ id: "west", x: 14, y: 20 }, { id: "roost", x: 77, y: 42 }],
+  // (`look`: which of things/cave_mouth.png's three a mouth wears. The west cave holds the seep, so its way in is the
+  // low wide hole with the dry stain under it; the roost's is the tall arch a great bird flies through)
+  mouths: [{ id: "west", x: 14, y: 20, look: "low" }, { id: "roost", x: 77, y: 42, look: "plain" }],
   // (where a rock door may sit, with deep rock behind for a chamber: the bottom valley's wall twice, the bowl's far
   // wall behind its pit, the middle valley's wall, the head of the east valley)
   doors: [[22, 55], [41, 55], [31, 39], [68, 41], [88, 39]],
@@ -392,7 +396,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     return best;
   };
   const mouths = [], taken = [];
-  for (const mo of PLAN.mouths) { const f = faceAt(X0(mo.x, 2), mo.y, 2, 4, taken); if (f) { mouths.push({ id: mo.id, tx: f.x, ty: f.y }); taken.push(f); } }
+  for (const mo of PLAN.mouths) { const f = faceAt(X0(mo.x, 2), mo.y, 2, 4, taken); if (f) { mouths.push({ id: mo.id, tx: f.x, ty: f.y, look: mo.look }); taken.push(f); } }
   const rockDoors = [];
   for (const [dx, dy] of PLAN.doors) {
     // (a chamber behind it: rock six rows deep and a tile wider each side than the door's own two)
@@ -479,7 +483,9 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   const links = [];
   const link = (id, look, upTx, upTy) => {
     const e = exitOf[id], down = { x: (X(e.x) + (flip ? 0 : 1)) * T, y: (Y2 + e.y + 0.5) * T };
-    links.push({ id: links.length + 1, kind: "stairs", look, name: id, up: { x: (upTx + 1) * T, y: (upTy + 0.5) * T }, down });
+    // (a cave's way in is at its mouth's very sill, the dark opening's middle: a creature is taken in as it steps
+    // into the opening, not a tile short of it. `MOUTH_IN`: how far below the face's foot its feet stand)
+    links.push({ id: links.length + 1, kind: "stairs", look, name: id, up: { x: (upTx + 1) * T, y: look === "cave" ? upTy * T + MOUTH_IN : (upTy + 0.5) * T }, down });
   };
   link("temple", "door", doorway.tx, doorway.ty);
   for (const m of mouths) link(m.id, "cave", m.tx, m.ty);

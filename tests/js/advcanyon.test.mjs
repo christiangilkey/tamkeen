@@ -14,6 +14,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import * as HG from "../../web/js/game/advheight.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import * as LT from "../../web/js/game/advlight.js";
+import * as FL from "../../web/js/game/advfloors.js";
 import * as FO from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -849,4 +850,49 @@ test("a creature on a ramp stays in sight: nothing drawn over it stands in front
       assert.ok(leg, `seed ${seed}: the arch is nowhere near a ramp`);
     }
   }
+});
+
+// ---------- 2026-12-24: the cave mouths (the art chat's cave_mouth set) ----------
+test("a cave's mouth: its own look, two columns of the tall face with its foot on the face's foot, the way in at its dark opening", () => {
+  assert.deepEqual([pngSize("adventure/things/cave_mouth.png"), pngSize("adventure/things/cave_mouth_fog.png"), pngSize("adventure/things/cave_mouth_cue.png")], [[96, 32], [128, 32], [64, 16]]);
+  assert.deepEqual(CD.MOUTH_LOOK, { plain: 0, door: 1, low: 2 });
+  const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
+  for (const f of ["adventure/things/cave_mouth.png", "adventure/things/cave_mouth_fog.png", "adventure/things/cave_mouth_cue.png"]) assert.ok(draw.includes(`"${f}"`), `${f} by its full path (cave/cave_mouth.png is another picture)`);
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, tag = `seed ${seed}`;
+    assert.deepEqual(C.mouths.map((q) => [q.id, q.look]), [["west", "low"], ["roost", "plain"]], `${tag}: each cave its own look`);
+    for (const mo of C.mouths) {
+      const l = C.links.find((q) => q.name === mo.id);
+      for (const dx of [0, 1]) {
+        for (const dy of [1, 2, 3]) assert.equal(C.kind[(mo.ty - dy) * m.cols + mo.tx + dx], CN.KIND.face, `${tag} ${mo.id}: the tall face stands over the sill`);
+        assert.equal(C.kind[mo.ty * m.cols + mo.tx + dx], CN.KIND.open, `${tag} ${mo.id}: open ground at its foot`);
+      }
+      // the way in: at the middle of the picture, on its sill; a creature is taken in only from the opening's own foot
+      assert.deepEqual([l.up.x, l.up.y], [(mo.tx + 1) * T, mo.ty * T + CN.MOUTH_IN], `${tag} ${mo.id}`);
+      assert.ok(battlemap.canStand(m, l.up.x, l.up.y, W), `${tag} ${mo.id}: one can stand there`);
+      for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) {
+        const x = l.up.x + dx, y = l.up.y + dy;
+        if (Math.hypot(dx, dy) > FL.STAIR_R || !battlemap.canStand(m, x, y, W)) continue;
+        assert.ok(Math.abs(x - (mo.tx + 1) * T) <= 12 && y - mo.ty * T <= T, `${tag} ${mo.id}: taken in at ${dx},${dy}: under the opening, its feet within a tile of the sill`);
+      }
+      assert.ok(got(m, reach(m, m.starts.me), l.up), `${tag} ${mo.id}: reached from the start`);
+    }
+  }
+});
+
+test("the mouth's fog and its cue: the cue only while the cave can be entered, each held on one frame when less movement is asked for", () => {
+  const S = CD.mouthShows;
+  assert.deepEqual(S(false, 0, 0, false), { fog: null, cue: 0 }, "open: the cue, no fog");
+  assert.deepEqual([0, 139, 140, 280, 420, 560].map((t) => S(false, 0, t, false).cue), [0, 0, 1, 2, 3, 0], "the cue: four frames, about 140 ms each");
+  assert.deepEqual([0, 159, 160, 320, 480, 640].map((t) => S(true, 1, t, false).fog), [0, 0, 1, 2, 3, 0], "the fog: four frames, about 160 ms each");
+  for (const t of [0, 200, 777, 5000]) {
+    assert.equal(S(true, 1, t, false).cue, null, "the guardian is up: no cue under the fog");
+    assert.equal(S(false, 0.5, t, false).cue, null, "nor while the fog is still thinning");
+    assert.notEqual(S(false, 0.5, t, false).fog, null);
+    assert.deepEqual(S(true, 1, t, true), { fog: 0, cue: null }, "less movement: the fog holds its first frame");
+    assert.deepEqual(S(false, 0, t, true), { fog: null, cue: 1 }, "less movement: the cue holds its bright frame");
+  }
+  // the screen's drawer hands the device's own wish for less movement to the canyon's
+  const screen = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8");
+  assert.match(screen, /cn\(\)\.ground\(adv, now, calmNow\(\), v\)/);
 });
