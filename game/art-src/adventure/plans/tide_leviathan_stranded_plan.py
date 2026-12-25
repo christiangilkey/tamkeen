@@ -12,23 +12,36 @@ Transport only. The head above the mouth is today's head, copied unchanged from 
   FINS, LEGS, the jaw: typed shapes, put() as in the other plans.
 An outline pass then closes the body's edge wherever a step in BODY left a gap.
 Writes tide_leviathan_stranded_1.txt to _4.txt in the same form as the other leviathan plans (run with the frame
-number, or with none for all four). Frame 1 is the approved picture with the owner's two changes of 2026-12-25: a
-lighter frill, a smoother far knee. Frames 2 to 4 are the same typed picture with three typed changes each:
+number, or with none for all seven). Frame 1 is the approved picture with the owner's two changes of 2026-12-25: a
+lighter frill, a smoother far knee. Frames 2 to 7 are the same typed picture with typed changes each (ROCK, TURN and LEG_DY are explained where they are typed):
   PADDLE  how far each leg's paw has swung (px), falling to nothing at the hip: the leg's rows are set down shifted;
   JAW     how far the mouth has closed (rows): the head comes down that much and the mouth's rows under it go;
   SPECKS  the drops of water, typed per frame."""
 import sys
 if len(sys.argv) < 2:
     import subprocess
-    for n in '1234': subprocess.check_call([sys.executable, __file__, n])
+    for n in '1234567': subprocess.check_call([sys.executable, __file__, n])
     sys.exit()
 FR = int(sys.argv[1])
-PADDLE = {1: (0, 0, 0, 0), 2: (2, -2, -2, 2), 3: (3, -3, -2, 3), 4: (1, -1, -1, 1)}      # near front, far front, near hind, far hind
-JAW = {1: 0, 2: 1, 3: 2, 4: 1}
+# Frames 1-4 loop; 5-7 are the three it rolls through when it is hit lying there (jolted, rolled towards us, rolling back).
+PADDLE = {1: (0, 0, 0, 0), 2: (5, -4, -4, 4), 3: (1, -1, -1, 1), 4: (-4, 4, 3, -3),         # near front, far front, near hind, far hind
+          5: (-6, 5, 6, -5), 6: (3, -2, -3, 2), 7: (4, -3, -3, 3)}
+JAW = {1: 0, 2: 1, 3: 2, 4: 1, 5: 2, 6: 0, 7: 1}
+# ROCK: the belly (the top edge: it lies on its back) heaves: (first column, last column, rows up), and the legs ride on it.
+ROCK = {1: [], 2: [(46, 74, 1)], 3: [(40, 45, 1), (46, 74, 2), (75, 82, 1), (93, 104, 1)], 4: [(46, 74, 1)],
+        5: [(40, 45, 1), (46, 74, 3), (75, 82, 2), (83, 92, 1), (93, 104, 2)], 6: [], 7: [(46, 74, 1), (93, 104, 1)]}[FR]
+lift = lambda x: sum(n for a, b, n in ROCK if a <= x <= b)
+# TURN: how far it has rolled towards us: the pale belly reaches that many rows further down the side, the near legs
+# come down across it and the far legs stand up behind.
+TURN = {5: 2, 6: 9, 7: 4}.get(FR, 0)
+LEG_DY = {5: (0, -1, 0, -1), 6: (9, -3, 8, -3), 7: (4, -1, 3, -1)}.get(FR, (0, 0, 0, 0))    # near front, far front, near hind, far hind
 SPECKS = {1: [(0, 86, 'L'), (1, 84, 'R'), (0, 89, 'L'), (66, 53, 'R'), (70, 55, 'L'), (84, 62, 'R'), (88, 64, 'L'), (112, 58, 'R'), (116, 62, 'L')],
           2: [(0, 88, 'L'), (2, 86, 'R'), (64, 50, 'R'), (72, 57, 'L'), (86, 60, 'R'), (114, 56, 'R'), (118, 64, 'L')],
           3: [(1, 90, 'L'), (62, 48, 'L'), (74, 59, 'R'), (88, 58, 'L'), (116, 54, 'L')],
-          4: [(0, 87, 'R'), (1, 85, 'L'), (65, 51, 'L'), (71, 54, 'R'), (85, 63, 'L'), (113, 60, 'L'), (117, 60, 'R')]}
+          4: [(0, 87, 'R'), (1, 85, 'L'), (65, 51, 'L'), (71, 54, 'R'), (85, 63, 'L'), (113, 60, 'L'), (117, 60, 'R')],
+          5: [(0, 84, 'L'), (2, 82, 'R'), (1, 88, 'R'), (40, 56, 'L'), (44, 52, 'R'), (76, 50, 'L'), (80, 54, 'R'), (86, 56, 'L'), (110, 52, 'R'), (114, 55, 'L'), (120, 62, 'R')],
+          6: [(0, 87, 'L'), (38, 60, 'R'), (82, 58, 'L'), (112, 58, 'R'), (118, 66, 'L')],
+          7: [(1, 89, 'L'), (78, 56, 'R'), (116, 60, 'L')]}
 def swing(leg, amp):
     """The leg's typed rows, each shifted: `amp` px at the paw (its top row), falling to none at the hip (its last row)."""
     r0, r1 = leg[0][0], leg[-1][0]
@@ -56,7 +69,7 @@ FAR_LEGS = [
 ]
 for i, leg in enumerate(FAR_LEGS):
     for y, x, s in swing(leg, PADDLE[FR][1 if i == 0 else 3]):
-        put(x, y, s)
+        put(x, y - lift(68 if i == 0 else 98) + LEG_DY[1 if i == 0 else 3], s)
 
 # the body, column by column: x: (top row, bottom row, pale belly depth)
 BODY = {
@@ -78,6 +91,10 @@ BODY = {
   120: (74, 82, 2),  121: (76, 83, 2),  122: (78, 85, 1),  123: (80, 86, 1),  124: (82, 88, 1),  125: (84, 90, 1),
   126: (86, 91, 0),
 }
+for a, b, n in ROCK:
+    for x in range(a, b + 1): BODY[x] = (BODY[x][0] - n, BODY[x][1], BODY[x][2] + n)
+if TURN:
+    for x in BODY: BODY[x] = (BODY[x][0], BODY[x][1], min(BODY[x][2] + (TURN if 40 <= x <= 104 else TURN // 2), BODY[x][1] - BODY[x][0] - 4))
 SHINE = set(range(50, 63)) | set(range(97, 104))     # columns where the light from the top left catches the belly
 for x, (t, b, p) in BODY.items():
     n = b - t                                         # rows inside the outline: t+1 .. b-1
@@ -172,7 +189,7 @@ NEAR_LEGS = [
 ]
 for i, leg in enumerate(NEAR_LEGS):
     for y, x, s in swing(leg, PADDLE[FR][0 if i == 0 else 2]):
-        put(x, y, s)
+        put(x, y - lift(56 if i == 0 else 96) + LEG_DY[0 if i == 0 else 2], s)
 
 # today's head, unchanged, from the brow to the upper lip
 for y in range(24, 45):
