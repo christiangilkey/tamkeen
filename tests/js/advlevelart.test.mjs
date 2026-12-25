@@ -90,6 +90,10 @@ test("the lamps and glowing things that are now drawn as themselves still give l
   }
 });
 
+test("the snow levels fence the jump's plot in their own snowed-in rails", () => {
+  for (const id of ["pass", "steps"]) { let n = 0; for (let seed = 1; seed <= 6; seed++) { const m = area(id, seed, { jump: true }).map; assert.ok(!m.tiles.includes("fence"), id); n += m.tiles.includes("snow_fence"); } assert.ok(n, id); }
+});
+
 test("Mistmere's boardwalks run both ways, over its own black water, and the level keeps none of the old water", () => {
   const seen = new Set();
   // (its stream runs north to south today, so its walks run east to west; a walk the other way is laid by hand)

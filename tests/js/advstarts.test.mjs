@@ -120,7 +120,7 @@ test("each new starting area is an existing map, dressed only in tiles and props
       for (const p of m.advProps) assert.equal(p.id, AR.AREA_PROPS[p.adv].drawn ? p.adv : AR.AREA_PROPS[p.adv].stand, `${id}: ${p.adv} is drawn as an existing prop until it has art, and as itself once it has`);
       if (id === "pass") assert.ok(m.advProps.some((p) => p.id === "frost_pine_big" || p.id === "frost_pine"), "High pass: frosted trees, not the summer map's pines");
     }
-    for (const [pid] of a.props) assert.equal(!!AR.AREA_PROPS[pid].drawn, existsSync(new URL(`../../web/game-art/battle/terrain/prop_${pid}.png`, import.meta.url)), `${id}: ${pid} claims art of its own exactly when its picture is there`);
+    for (const [pid] of a.props) assert.equal(!!(AR.AREA_PROPS[pid].drawn || AR.AREA_PROPS[pid].soon), existsSync(new URL(`../../web/game-art/battle/terrain/prop_${pid}.png`, import.meta.url)), `${id}: ${pid} claims art of its own exactly when its picture is there`);
     // a landmark and a ground of its own, both drawn as existing pieces for now
     assert.ok(AR.AREA_PROPS[a.landmark].landmark && battlemap.PROPS[AR.AREA_PROPS[a.landmark].stand], `${id}: its landmark`);
     // (nothing stands in as a village shop's sign: a tavern's mug in the snow or at a sand pit reads as a mistake)

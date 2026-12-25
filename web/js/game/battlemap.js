@@ -584,7 +584,6 @@ const DRAW_ORDER = ["cave_floor", "ash", "snow", "sand", "dirt", "grass", "fores
 export const SHEETS = {
   ...Object.fromEntries(Object.values(TERRAIN).map((t) => [t.id, { edges: t.art.edges, fill: t.art.fill, anim: t.anim }])),
   bridge_v: { edges: "battle/terrain/bridge_v.png", fill: "battle/terrain/bridge_v_fill.png", anim: false },
-  boardwalk_v: { edges: "battle/terrain/boardwalk_v.png", fill: "battle/terrain/boardwalk_v_fill.png", anim: false }, // (Mistmere's, prototype adv_level_art)
 };
 const RANK = Object.fromEntries(DRAW_ORDER.map((id, k) => [id, k]));
 /** A terrain from outside (the Adventure areas' own grounds, advareas registerGround): made like the built-in ones and
@@ -596,6 +595,7 @@ export function addGround(id, name, text, o = {}, rankAs = null) {
   const t = terrain(id, name, text, o);
   TERRAIN[id] = t;
   SHEETS[id] = { edges: t.art.edges, fill: t.art.fill, anim: t.anim };
+  if (id === "boardwalk") SHEETS.boardwalk_v = { edges: "battle/terrain/boardwalk_v.png", fill: "battle/terrain/boardwalk_v_fill.png", anim: false }; // (Mistmere's walks have a north-south sheet too, as the bridge has)
   RANK[id] = rankAs != null && RANK[rankAs] != null ? RANK[rankAs] + 0.5 : RANK.wall - 0.5;
   return t;
 }

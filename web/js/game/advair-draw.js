@@ -27,7 +27,8 @@ function anchors(map) {
   const tiles = map.advTiles || map.tiles || [];
   for (const p of map.props || []) {
     const x = (p.x + (p.w || 1) / 2) * TILE, y = (p.y + 1) * TILE;
-    if (p.id === "lamp_post" || p.adv === "hook_lantern") out.lamps.push({ x, y: y - 40 });
+    if (p.id === "hook_lantern") out.lamps.push({ x: x + (p.flip ? -4 : 4), y: y - 19 }); // (its own picture: the lantern hangs low, to one side)
+    else if (p.id === "lamp_post" || p.adv === "hook_lantern") out.lamps.push({ x, y: y - 40 });
     else if (/crystal/.test(p.id) || p.adv === "singing_crystal" || p.adv === "geode" || p.adv === "glow_thread") out.crystals.push({ x, y: y - 20 });
     else if (p.adv === "word_jar" || p.adv === "jar_stack") out.jars.push({ x, y: y - 24 });
   }

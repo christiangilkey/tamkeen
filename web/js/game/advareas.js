@@ -542,7 +542,7 @@ export const AREAS = {
     word: ["stairs", "road", "snow"], feel: "the road beyond the Overlook", light: "dusk", weather: "snow",
     ramps: ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "a884f3"],
     recipe: [["swap", ["high", "ice"], "worn_steps", 0.8]],
-    props: [["broken_railing", 2], ["milestone", 1.5]], propOn: ["snow", "worn_steps"], density: 0.01, decals: [], landmark: "fog_view",
+    props: [["broken_railing", 2], ["milestone", 1.5]], propOn: ["snow", "worn_steps"], density: 0.01, decals: [], landmark: "fog_view", soonAfter: { fence: "snow_fence" },
     air: ["snowfall", "wisps"], sound: "wind over snow, small wisp chimes", hazard: null, clockStops: true, variants: [{ id: "snowfall", light: "dusk", weather: "snow" }, { id: "clear", light: "night", weather: "none" }],
     guardian: null,
     secrets: [{ kind: "wash" }],
