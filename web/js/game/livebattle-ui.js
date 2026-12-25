@@ -41,7 +41,7 @@ import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
-import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { answerPart } from "./answersay.js";
 import { isChallengeWord } from "./challenge.js";
@@ -164,6 +164,11 @@ const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lante
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
+// How a held move's charge is drawn (prototype slim_moves): "fill", the button's own face fills from its round end; or
+// "strip", a strip along its foot that ends inside the curve and the slant. The owner is choosing (2026-12-25): this one
+// word switches, and once he has, the other's rules in app.css (.charge-…) go.
+const CHARGE_LOOK = "fill";
+const FULL_MS = 450; // how long a button that has just filled says so
 const MOTION = feature("battle_motion"); // a creature's body moves as it attacks: flips, jumps, spins, rolls (attackmotion.js)
 const NEWMOVES = feature("battle_moves_new"); // six attacks that travel a path of their own (pathmoves.js): how their bodies are held
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
@@ -262,6 +267,8 @@ export function runLiveBattle(setup, vocab) {
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
   const HOLDING = !!b.v2;
+  const CANCEL = feature("cancel_card") && !NET && ["wild", "gym", "rental"].includes(setup.mode); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
+  const SLIM = feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
   const map = b.map; // the battle's own copy: terrain moves repaint its tiles
@@ -315,6 +322,7 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
   const sayWalk = (keys) => {
@@ -2250,7 +2258,7 @@ export function runLiveBattle(setup, vocab) {
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   function paintMoves() {
     for (const m of moveEls) {
-      if (!m.id || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick)
+      if (!m.id || m.full || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
       const s = v.moves.find((x) => x.id === m.id);
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
@@ -2436,7 +2444,8 @@ export function runLiveBattle(setup, vocab) {
         ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : []),
       ...(quiz.stone ? [["ok", t(trickText().ok)], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
     const hint = panel.querySelector(".lbq-hint");
-    if (b.hints > 0) { // the hint cards picked up on the arena this battle
+    if (quiz.hinted && q.out) for (const i of q.out) { quizButtons[i].disabled = true; quizButtons[i].classList.add("out"); }
+    else if (b.hints > 0) { // the hint cards picked up on the arena this battle
       hint.hidden = false;
       hint.innerHTML = `${icon("hint")} `;
       hint.append(t("Hint ({0})", b.hints));
@@ -2450,6 +2459,13 @@ export function runLiveBattle(setup, vocab) {
       idk.textContent = t("I don't know");
       const fresh = freshPress(idk);
       idk.addEventListener("click", (e) => { if (fresh(e) && b.quiz && quizShown && !paused()) settle(E.answer(b, IDK), IDK); });
+    }
+    if (CANCEL && quiz.side === "me") {
+      const cancel = h(`<button type="button" class="card-cancel lbq-cancel"></button>`);
+      cancel.textContent = t("Cancel");
+      const fresh = freshPress(cancel);
+      cancel.addEventListener("click", (e) => { if (fresh(e)) cancelQuestion(); });
+      panel.append(cancel);
     }
     box.append(panel);
     box.hidden = false;
@@ -2481,11 +2497,25 @@ export function runLiveBattle(setup, vocab) {
     const left = `${Math.ceil(quiz.timeLeft)}`;
     if (quizBar.left !== left) { quizBar.left = left; $(".lbq-left").textContent = left; }
   }
+  /** (prototype cancel_card, against the computer) My own attack's question put away unanswered: the attack doesn't go
+   * off and isn't used up, nothing is marked, and the battle goes on; the next attack brings the same question back
+   * (livebattle.js quizCancel). Returns whether there was one to cancel. */
+  function cancelQuestion() {
+    if (!CANCEL || !b.quiz || !quizShown || paused() || !quizCancel(b).length) return false;
+    quizShown = null;
+    quizButtons = [];
+    const box = $(".lb-quiz");
+    box.hidden = true;
+    box.innerHTML = "";
+    sfx("tick");
+    return true;
+  }
   function useHint() {
     if (!spendHint(b)) return;
     $(".lbq-hint").hidden = true;
     const q = b.quiz.q;
     const wrong = quizButtons.map((_, i) => i).filter((i) => i !== q.answer && !quizButtons[i].disabled).sort(() => Math.random() - 0.5).slice(0, 2);
+    q.out = wrong; // (kept with the question: cancelled and back again, they are still out)
     for (const i of wrong) { quizButtons[i].disabled = true; quizButtons[i].classList.add("out"); }
   }
   function choose(i) {
@@ -2969,13 +2999,25 @@ export function runLiveBattle(setup, vocab) {
     const p = stopHold();
     if (p && !cancel) use(p.slot);
   }
+  /** (prototype slim_moves) The button is full and the heavy version goes: for a moment it says so, in more than a colour:
+   * its pill reads "Heavy", a light rim runs round its whole outline, and it gives a small bounce (app.css .full). */
+  function showFull(id) {
+    const m = moveEls.find((x) => x.id === id);
+    if (!m) return;
+    const pill = m.btn.querySelector(".lb-pill"), num = m.btn.querySelector(".lb-cd .lb-pn"), own = pill.dataset.own || pill.textContent;
+    pill.textContent = t("Heavy");
+    if (num) m.btn.querySelector(".lb-cd").replaceChildren(num); // (the pill has the word)
+    m.full = true;
+    m.btn.classList.add("full");
+    setTimeout(() => { m.full = false; m.last = ""; m.btn.classList.remove("full"); pill.textContent = own; }, FULL_MS);
+  }
   /** Every frame: fill the held button; full, the heavy version goes; anything that stops the battle stops the hold. */
   function holdTick(now) {
     if (!pressing) return;
     if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
     if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
     const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
-    if (k >= 1) { const p = stopHold(); use(p.slot, true); return; }
+    if (k >= 1) { const p = stopHold(); if (SLIM) showFull(p.id); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;
     m.btn.style.setProperty("--hold", k.toFixed(3));
@@ -3019,7 +3061,7 @@ export function runLiveBattle(setup, vocab) {
     if (k === "h" && b.quiz) { e.preventDefault(); useHint(); return; }
     if (k === "p" && !b.quiz) { e.preventDefault(); drinkPotion(); return; }
     if (b.aiming && (e.key === " " || e.key === "Enter")) { e.preventDefault(); aimNow(); shoot(); return; }
-    if (e.key === "Escape" && !b.over) { e.preventDefault(); pause(); }
+    if (e.key === "Escape" && !b.over) { e.preventDefault(); if (!cancelQuestion()) pause(); }
   };
   const onKeyUp = (e) => { held.delete(e.code); if (pressing && pressing.key === e.code) letGo(); };
   const onBlur = () => { held.clear(); if (pressing) stopHold(); };
@@ -3040,7 +3082,8 @@ export function runLiveBattle(setup, vocab) {
     move1: padAction("move1"), move2: padAction("move2"), move3: padAction("move3"), move4: padAction("move4"),
     walkUp: walking, walkDown: walking, walkLeft: walking, walkRight: walking,
     hint: { run: useHint, can: () => !!b.quiz && b.hints > 0 && !b.quiz.hinted },
-    potion: { run: drinkPotion, can: () => canDrink() },
+    // (a question's four answers are the face buttons, B among them: its Cancel is the potion's button, idle then)
+    potion: { run: () => { if (!cancelQuestion()) drinkPotion(); }, can: () => canDrink() || !!(CANCEL && b.quiz && b.quiz.side === "me"), ...(CANCEL ? { hint: () => (b.quiz ? t("Cancel") : t("Potion")) } : {}) },
     help: { run: () => pause(true), hint: () => t("How to play") },
     pause: { run: () => pause(), hint: () => t("Pause") },
   });

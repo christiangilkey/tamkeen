@@ -90,12 +90,20 @@ const STYLE = `
 .adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
 .adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
 .adv-jump:active { transform: translateY(2px); }
+/* (prototype slim_moves) the jump as one bar over the four moves, as wide as they are, in place of the corner's button */
+.adv-jump.bar { position: static; flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: center; gap: var(--s-8);
+  border-radius: var(--r-s); font-size: var(--fs-16); }
+.adv-jump.bar .adv-jump-n { position: static; }
+.adv-jump.bar .adv-jump-n:empty { display: none; }
+.adv-jump.bar .adv-jump-n:not(:empty)::before { content: "×"; }
 /* (prototype adv_progress) "Step away", while a thing's cards are up: beside the progress pop-up, never on it; a quiet solid face, 44 px to the thumb */
 .adv-away { position: absolute; left: 6px; top: 0; z-index: 3; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 0;
   background: #625565; color: #f4f0e8; font-weight: 700; font-size: var(--fs-14, 14px); touch-action: manipulation; }
 .adv-away:hover:not(:disabled) { background: #625565; }
 .adv-away:active { transform: translateY(2px); }
 .adv-away[hidden] { display: none; }
+/* (prototype cancel_card) beside Cancel, at the other end and in the colour of the things you do: the attack still goes off */
+.adv-leave.still, .adv-leave.still:hover:not(:disabled) { left: auto; right: 6px; max-width: calc(100% - 120px); background: #0eaf9b; color: #2e222f; }
 .adv-jump-n { position: absolute; right: 5px; bottom: 3px; line-height: 1; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
@@ -460,6 +468,8 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
+/** The card of an attack that was cancelled (prototype cancel_card): the next attack brings it back until it is marked. */
+const SAME_CARD = { uid: "" };
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
 function makeHud(a, pictures = () => null) {
@@ -474,7 +484,8 @@ function makeHud(a, pictures = () => null) {
   // reach the card first, then stop here (the hint key would look for a question that isn't there; WASD would be eaten).
   const keepKeys = (e) => {
     if (!wrap.classList.contains("adv-fight")) return;
-    if (e.key === "Escape" && !e.defaultPrevented && !leave.hidden) leave.click();
+    if (e.key === "Escape" && !e.defaultPrevented && !cancel.hidden) { if (!document.querySelector(".modal-back, .game-sheet-wrap, .tour")) cancel.click(); } // (a box over the card has its own Escape)
+    else if (e.key === "Escape" && !e.defaultPrevented && !leave.hidden) leave.click();
     e.stopPropagation();
   };
   if (CARDS) document.addEventListener("keydown", keepKeys);
@@ -491,6 +502,17 @@ function makeHud(a, pictures = () => null) {
   let fitKey = ""; // (the use button's words and the room it had when they were last fitted beside the jump button)
   const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
   jumpBtn.setAttribute("aria-label", t("Jump"));
+  // (prototype slim_moves: one bar over the four moves instead, with its word; the same button, so the same jump. The moves
+  // and the bar step aside together while cards are up, so the bar itself never hides)
+  const BAR = JUMPS && feature("slim_moves");
+  if (BAR) {
+    const word = document.createElement("span");
+    word.textContent = t("Jump");
+    jumpBtn.querySelector("svg").after(word);
+    jumpBtn.classList.add("bar");
+    jumpBtn.hidden = false;
+    wrap.querySelector(".lb-moves").before(jumpBtn);
+  }
   const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
   // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
   const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
@@ -513,20 +535,32 @@ function makeHud(a, pictures = () => null) {
     if (!down && padDown) letGo();
     padDown = down;
   };
-  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
+  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS && !BAR ? [jumpBtn] : []));
   // (prototype adv_progress; the owner, 2026-12-23: "Step away") while a chest's cards, the Waystone's or a sealed
   // door's are up and not all answered: the cards close, the ones answered are kept as that prototype keeps them, the
   // shield is down at once and the foes act again (advbattle.js stepAway). Not in a fight's card. Escape on a keyboard,
   // the B button on a controller.
   // (prototype adv_card_moments) under a held attack's card: the way out of it, always there; the attack still goes off (advcardmoments.js).
+  // (prototype cancel_card: with Cancel beside it, it says what the difference is: this one still attacks)
+  const CANCEL = feature("cancel_card");
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
-  leave.textContent = t("Skip the card");
-  leave.onclick = () => { const d = dock; leave.hidden = true; if (d) d.close(); };
+  leave.textContent = CANCEL ? t("Attack anyway") : t("Skip the card");
+  if (CANCEL) leave.classList.add("still");
+  leave.onclick = () => { const d = dock; leave.hidden = true; a.cancelCards = false; if (d) d.close(); a.cancelCards = CANCEL; };
   if (a.chosen) arena.append(leave);
+  // (prototype cancel_card; the owner, 2026-12-25: "leave the card viewer and go back to moving around") while an attack's
+  // card is up and not marked: the card closes, the attack doesn't go off and isn't used up, and the fight goes on from
+  // where it stood. The dock closing is what cancels (its `ended`, fightCard), so B on a controller does the same.
+  const cancel = h(`<button type="button" class="adv-away card-cancel" hidden></button>`);
+  cancel.textContent = t("Cancel");
+  a.cancelCards = CANCEL;
+  const canCancel = () => !!(CANCEL && dock && !sealDock && a.inst.quiz && a.inst.quiz.card && !a.over && !stopped);
+  pressNow(cancel, () => { if (!canCancel()) return; cancel.hidden = true; sfx("tick"); dock.close(); });
+  if (CANCEL) arena.append(cancel);
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
   away.textContent = t("Step away");
   let sealDock = false, padAwayDown = false;
-  const canAway = () => !!(feature("adv_progress") && dock && sealDock && a.seal && a.seal.need > 1 && a.seal.got < a.seal.need && !a.over && !stopped);
+  const canAway = () => !!(feature("adv_progress") && dock && sealDock && a.seal && a.seal.need > (CANCEL ? 0 : 1) && a.seal.got < a.seal.need && !a.over && !stopped); // (cancel_card: a thing of one card can be left too)
   const doAway = () => {
     if (!canAway()) return;
     const d = dock;
@@ -596,7 +630,7 @@ function makeHud(a, pictures = () => null) {
     // jump's (prototype adv_jump). In the moment before the cards come up and the moment after they close, it lies
     // over them all, never on them; `hold`: that first moment doesn't choose its side, the picture with the cards up does.)
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    const tops = dock ? [] : [btn, relic, jumpBtn].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
+    const tops = dock ? [] : [btn, relic, ...(BAR ? [] : [jumpBtn])].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
     const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
     prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
     // "Step away": beside the pop-up, on its far side from the picture's edge (under it along the top, over it along the foot)
@@ -608,7 +642,7 @@ function makeHud(a, pictures = () => null) {
   /** (prototype adv_jump) The use button never runs under the jump button: it ends before it, and its words shrink
    * to fit, never cut off. Fitted again only when the words or the room change. */
   function fitUse() {
-    const by = !jumpBtn.hidden;
+    const by = !jumpBtn.hidden && !BAR; // (the bar isn't in the arena: the use button has its whole width again)
     btn.classList.toggle("by-jump", by);
     const key = by && !btn.hidden ? `${btn.textContent}|${arena.clientWidth}` : "";
     if (key === fitKey) return;
@@ -626,6 +660,12 @@ function makeHud(a, pictures = () => null) {
     if (!leave.hidden) {
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
+    cancel.hidden = !canCancel();
+    if (!cancel.hidden) { // (where "Step away" stands for a chest: at the picture's foot, or over the progress pop-up when that lies there)
+      const box = prog && prog.side() && prog.side() !== "top" ? prog.box() : null;
+      const foot = box ? box.top : canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
+      cancel.style.top = `${Math.max(0, foot - cancel.offsetHeight - 6)}px`;
+    }
   }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
@@ -635,7 +675,7 @@ function makeHud(a, pictures = () => null) {
     if (!CARDS) line.style.top = `${top}px`;
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
-    if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
+    if (JUMPS && !BAR) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
@@ -754,6 +794,7 @@ function makeHud(a, pictures = () => null) {
       const { dockReview } = await import("./reviewplay.js");
       d = await dockReview({
         wrap, foot, kind: "adventure",
+        same: CANCEL ? SAME_CARD : null,
         evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
         turn: () => { shownAt = performance.now(); return ""; },
         act: async (ans) => fight(ans),
@@ -765,7 +806,7 @@ function makeHud(a, pictures = () => null) {
     opening = false;
     if (stopped) { if (d) d.close(); return; }
     dock = d;
-    if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
+    if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a, { drop: false })); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
   function events(list) {
@@ -838,7 +879,7 @@ function makeHud(a, pictures = () => null) {
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
-      jumpBtn.hidden = !!dock;
+      if (!BAR) jumpBtn.hidden = !!dock;
       jumpBtn.classList.toggle("wait", !adv.jump.can);
       const left = adv.jump.of > 1 ? String(Math.max(0, adv.jump.of - adv.jump.n)) : "";
       const n = jumpBtn.querySelector(".adv-jump-n");
@@ -892,6 +933,6 @@ function makeHud(a, pictures = () => null) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

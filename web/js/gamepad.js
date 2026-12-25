@@ -773,6 +773,9 @@ export function pressHighlighted() {
 export function closeTopBox() {
   const box = overlay();
   if (box) { closeBox(box); return true; }
+  // (prototype cancel_card: an attack's card or question is up: back is its Cancel, and the battle goes on)
+  const cancel = Array.from(document.querySelectorAll(".live-wrap .card-cancel")).find((el) => visible(el, false));
+  if (cancel) { cancel.click(); return true; }
   // a live battle (game/livebattle-ui.js) covers the page: back is its X, which asks "Leave the battle?" first
   // (else the page under the battle would change, unseen, while the fight went on)
   const exit = document.querySelector(".live-wrap .lb-exit");

@@ -343,7 +343,7 @@ test("on the run's screen: asked every frame, kept clear of the creature, the th
   assert.match(POP, /const mini = arena\.querySelector\("\.lb-mini:not\(\[hidden\]\)"\);/);
   // the run's own buttons at the picture's foot (the use button, the relic's, the jump's of prototype adv_jump) show
   // in the moment before the cards come up and after they close: it lies over them, never on them
-  assert.match(UI, /const tops = dock \? \[\] : \[btn, relic, jumpBtn\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
+  assert.match(UI, /const tops = dock \? \[\] : \[btn, relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
   assert.match(UI, /const foot = Math\.max\(CARDS \? 0 : line\.offsetHeight \+ 6, tops\.length \? bottom - Math\.min\(\.\.\.tops\) \+ 2 : 0\);/);
   assert.match(UI, /hold: tops\.length > 0 && !!a\.seal \}\);/);
   assert.match(POP, /if \(!hold\) side = P\.sideFor\(/);
@@ -518,7 +518,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
   const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
   assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
-  assert.match(RP, /evenLuck = false, hold = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
+  assert.match(RP, /evenLuck = false, hold = null, same = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
   // the run's screen: the list lives for the visit to the area, only with the switch; the thing's cards hold, the
   // fight's single card does not; done, the cards close after the check that waited
   assert.match(UI, /\nconst OWED = \[\];\nfunction makeHud\(/, "one list for the whole visit, not one for each area");
@@ -590,7 +590,7 @@ test("Step away: the Waystone and a sealed door count as they did; without the s
 });
 
 test("Step away on the screen: only with the switch, only under a thing's cards, never in a fight's card; Escape and the B button; clear of the pop-up", () => {
-  assert.match(UI, /const canAway = \(\) => !!\(feature\("adv_progress"\) && dock && sealDock && a\.seal && a\.seal\.need > 1 && a\.seal\.got < a\.seal\.need && !a\.over && !stopped\);/);
+  assert.match(UI, /const canAway = \(\) => !!\(feature\("adv_progress"\) && dock && sealDock && a\.seal && a\.seal\.need > \(CANCEL \? 0 : 1\) && a\.seal\.got < a\.seal\.need && !a\.over && !stopped\);/);
   assert.match(UI, /if \(feature\("adv_progress"\)\) arena\.append\(away\);/);
   assert.match(UI, /away\.textContent = t\("Step away"\);/);
   assert.match(UI, /events\(AB\.stepAway\(a\)\);[^\n]*\n {4}if \(d && dock === d\) d\.close\(\);/, "the engine first, then the cards close");
