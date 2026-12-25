@@ -47,7 +47,8 @@ strs([# the tail: three separate broad leaves, each with a lit edge and a midrib
       (35, 9, 'YYAAAA'), (36, 7, 'YAAAAAAAB'), (37, 5, 'YAACCCCCCCB'), (38, 6, 'ABBBBBBBBC'), (39, 8, 'BBBBBCC'), (40, 10, 'CCCC')])
 
 strs([# THE BODY, BIG FORM FIRST: a round rump, a soft dip behind the shoulder, the belly tucked up toward the hind
-      # legs. The gold follows the round forms down over haunch and shoulder, with a narrow orange turn into the tan;
+      # legs. The gold follows the round forms and runs down haunch and shoulder in two soft tongues into the near legs,
+      # with a narrow orange turn into the tan;
       # under the belly a thin dusty turn, then dark brown along the lowest edge.
       (31, 20, 'hhhhhh'), (31, 37, 'hgggggccc'),
       (32, 19, 'hgggggggh'), (32, 35, 'hhgggggggccc'),
@@ -56,12 +57,12 @@ strs([# THE BODY, BIG FORM FIRST: a round rump, a soft dip behind the shoulder, 
       (35, 16, 'hgggggggggggooooogggggggggccwcc'),
       (36, 16, 'ggggggggggoo11111ooogggggggcwwc'),
       (37, 15, 'ggggggggooo1111111111ooogggggcwc'),
-      (38, 15, 'gggggooo1111111111111111ooogccc'),
-      (39, 15, 'ggooo1111111111111111111111oo1cc'),
-      (40, 16, 'o11111111222222222111111111122'),
-      (41, 16, '111111222ddddddddd2222221112'),
-      (42, 17, '1111222dd'), (42, 30, 'ddddddddd22222'),
-      (43, 18, '11122dd'), (43, 34, 'ddddddd22'),
+      (38, 15, 'ggggggggoo11111111111oogggggccc'),
+      (39, 15, 'gggggggoo11111111111111oogggo1cc'),
+      (40, 16, 'gggggoo112222222221111ogggo122'),
+      (41, 16, 'gggoo1222ddddddddd22222ogg12'),
+      (42, 17, 'ggo1122dd'), (42, 30, 'ddddddddogg122'),
+      (43, 18, 'go122dd'), (43, 34, 'ddddddd22'),
       (44, 37, 'ddddd'),
       # tufts breaking the bib's edge on the chest
       (33, 42, 'c'), (35, 41, 'c'), (37, 43, 'c'),
@@ -92,9 +93,9 @@ strs([# the head: a round forehead, a short fine muzzle of soft cream, gold chee
       (19, 43, '1oooooccccc11'),
       # a small mouth, a nostril's shade
       (18, 54, '222'), (16, 56, '1'),
-      # the eye is the heart of her: large and dark, set low, a lash line over it, a white glint, a little of her green,
+      # the eye is the heart of her: large, set low, a dark lash line over it, a white glint, its lower half her green,
       # a pale ring under it
-      (13, 46, 'OOOO'), (14, 46, 'OwOO'), (15, 46, 'OeOO'), (16, 46, 'hhhh'), (12, 45, 'O')])
+      (13, 46, 'OOOO'), (14, 46, 'OwOO'), (15, 46, 'OeeC'), (16, 46, 'hhhh'), (12, 45, 'O')])
 
 strs([# the leaf mane: small pointed leaves of different sizes, overlapping, down the back of the neck; the last and
       # largest lies back on the withers
@@ -109,7 +110,7 @@ strs([# the near front leg: a forearm, a knee in front, a thin cannon, a fetlock
       (50, 38, 'hg12'), (51, 38, 'g12d'), (52, 38, 'g12'), (53, 38, 'g1'), (54, 38, 'g1'), (55, 38, 'g1'), (56, 38, 'g1'), (57, 38, 'g1'),
       (58, 38, 'g1d'), (59, 38, 'h1'), (60, 38, '2kkk'), (61, 37, 'kkkkk'),
       # the near hind leg: a thigh, a hock that points back, a thin cannon, a small hoof
-      (44, 18, 'g1122d'), (45, 18, 'g1122'), (46, 18, 'g112'), (47, 17, 'g112'), (48, 16, 'g112'), (49, 15, 'hg12'), (50, 15, 'g12d'),
+      (44, 18, 'ggo12d'), (45, 18, 'gg112'), (46, 18, 'gg12'), (47, 17, 'gg12'), (48, 16, 'gg12'), (49, 15, 'hg12'), (50, 15, 'g12d'),
       (51, 16, 'g12'), (52, 16, 'g1'), (53, 16, 'g1'), (54, 17, 'g1'), (55, 17, 'g1'), (56, 17, 'g1'), (57, 17, 'g1'), (58, 17, 'g1d'),
       (59, 18, 'h1'), (60, 18, '2kkk'), (61, 17, 'kkkkk')])
 
