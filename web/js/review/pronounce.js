@@ -16,6 +16,7 @@
 
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
+import { otherSound } from "../micturn.js";
 
 const QUIET_MS = 650;     // this long without speech, after some, ends the listening
 const NOTHING_MS = 4000;  // nothing said at all: give up
@@ -236,6 +237,7 @@ export function practise(button, { sayModel, modelSeconds, audioBusy = () => 0, 
       return;
     }
     const me = run = { stop: null, cancelled: false, heardAt: 0 };
+    const over = otherSound(() => { me.cancelled = true; if (me.stop) me.stop(); });  // (one microphone at a time: micturn.js)
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === "suspended") await ctx.resume();
@@ -243,6 +245,7 @@ export function practise(button, { sayModel, modelSeconds, audioBusy = () => 0, 
     } catch {
       if (!gone(me)) onError("The microphone couldn't be used just now.");
     } finally {
+      over();
       run = null;
       if (button.isConnected) set("idle");
     }

@@ -17,6 +17,7 @@
 
 import { boost, listener, micProblem, speechBounds } from "./review/pronounce.js";
 import { oggOpusFile, opusHead } from "./oggjoin.js";
+import { otherSound } from "./micturn.js";
 
 /** The longest part kept, in seconds (a longer recording or file is cut there). */
 export const MAX_SECONDS = { word: 10, sentence: 25 };
@@ -216,6 +217,7 @@ export async function cardAudio({ word, sentence = null }) {
  * on through any silence until stop() or `maxSeconds`, at a speech bitrate, gathered a second at a time.
  */
 export async function startRecording({ which = "word", onLevel = () => {}, untilStopped = false, maxSeconds = 0 } = {}) {
+  otherSound();  // (voice typing in a notes box lets go of the microphone first: micturn.js)
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
@@ -266,5 +268,6 @@ export async function startRecording({ which = "word", onLevel = () => {}, until
     if (enough(level, Date.now() - began)) stop();
   }, 50);
   recorder.start(untilStopped ? 1000 : undefined);
+  if (!untilStopped) done.then(otherSound(stop));  // (voice typing ends a short recording; never a long one in My audio)
   return { stop, cancel, done, type: recorder.mimeType || type || "" };
 }
