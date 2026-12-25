@@ -21,14 +21,14 @@ PART shoulder 8 10
 HHWWWWWWWwwwvvGg
 END
 PART body 8 13
-HhWWWWWWWWwwvvGg
-HhWWWeeeeWWwwvGg
-HXWWeeWWeeeWwvvg
-HXWeeWwwWWeeWvvg
-HXWeWwXXewWeWvAg
-HXWeWwXeeWWewvAg
-HXWeeWWWWWeewvAg
-HhWWeeeWWeeWvvAg
+HhWWWWWWeeWwvvGg
+HhWWWWWWWeeWwvGg
+HXWWWWWeeeeWwvvg
+HXWWWeeeWWwWwvvg
+HXWWeeWWWwwXwvAg
+HXWeeWWwwwXXwvAg
+HXWeeeWwwwwwwvAg
+HhWWeeeeWwwevvAg
 HhWwWWeeeeWwvvAg
 HhQQQQQQQPwwvAAg
 HhQkkQkkkPpvvAAg
