@@ -515,6 +515,7 @@ function pressAttack(b, moveId, events, version = null) {
   f.hold = null;
   const cost = b.cardMode && b.cardFor ? b.cardFor(moveId, versionOf(b, moveId, version) === "heavy") : "card"; // (Adventure's free attacks, prototype adv_finishers: advcombat.js costOf)
   if (cost === "wait") return false;
+  if (cost !== "free" && b.time < (b.cardWait || 0)) { events.push({ kind: "refused", side: "me", move: moveId, why: "busy", x: f.x, y: f.y }); return false; } // (a card was cancelled a moment ago: cancelWait)
   if (cost === "finish" && f.moves.includes(moveId)) return b.finishOpen(moveId, versionOf(b, moveId, version), events); // (the finishing move: whatever the cooldown)
   const why = whyNot(b, "me", moveId);
   if (why) { events.push({ kind: "refused", side: "me", move: moveId, why, x: f.x, y: f.y }); return false; }
@@ -533,11 +534,14 @@ function pressAttack(b, moveId, events, version = null) {
     events.push({ kind: "card-open", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });
     return true;
   }
-  const q = b.ask ? b.ask(moveId, b) : null;
+  const kept = b.putBack || null; // (a question cancelled: the same one comes back, with the time it had left)
+  b.putBack = null;
+  const q = kept ? kept.q : b.ask ? b.ask(moveId, b) : null;
   if (q && Array.isArray(q.options) && q.options.length) {
     // The answer race: the rival tries to answer too (only an attack has anything to dodge).
     const rivalAt = b.race && moveById(moveId).kind === "attack" && b.rand() < b.foeForm ? rivalTime(b, "foe", b.rand() < b.brain.foe.fast) : null;
     b.quiz = { side: "me", move: moveId, q, timeLeft: b.quizS, total: b.quizS, rivalAt, version };
+    if (kept) takeUp(b.quiz, kept);
     events.push({ kind: "quiz", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });
     return true;
   }
@@ -618,6 +622,38 @@ export function cardCancel(b) {
   const f = current(b, "me");
   f.hold = null;
   return [{ kind: "card-cancel", side: "me", move: qz.move, x: f.x, y: f.y }];
+}
+
+/** (prototype cancel_card) After a card or a question is cancelled, how long before an attack can open one again (the
+ * battle's own seconds, which stand still while one is open), and the least a cancelled question comes back with. */
+export const CANCEL_WAIT_S = 1;
+export const CANCEL_LEFT_S = 2;
+export const cancelWait = (b) => { b.cardWait = b.time + CANCEL_WAIT_S; };
+/**
+ * The player's own question put away unanswered (against the computer only: never a dodge, never a person's battle).
+ * The move doesn't go off and isn't used up, the chain of right answers stays, nothing is marked. So that opening and
+ * cancelling is no way to look for an easier word, to stop the clock or to shake off a quick rival, the next attack
+ * brings the same question back with the time it had left, the rival's own answer as close as it was, a hint as spent.
+ */
+export function quizCancel(b) {
+  const qz = b.quiz;
+  if (!qz || qz.card || qz.side !== "me" || qz.done || b.remote || b.over) return [];
+  b.quiz = null;
+  b.putBack = { q: qz.q, timeLeft: Math.max(CANCEL_LEFT_S, qz.timeLeft), total: qz.total, hinted: !!qz.hinted,
+                race: qz.race || (b.race && moveById(qz.move).kind === "attack" ? { at: qz.rivalAt } : null) };
+  cancelWait(b);
+  const f = current(b, "me");
+  f.hold = null;
+  return [{ kind: "card-cancel", side: "me", move: qz.move, x: f.x, y: f.y }];
+}
+/** A cancelled question taken up again by the next attack, `qz` just opened (whichever move it is for). */
+function takeUp(qz, kept) {
+  const gone = kept.total - kept.timeLeft;
+  qz.timeLeft = kept.timeLeft;
+  qz.total = kept.total;
+  if (kept.hinted) qz.hinted = true;
+  if (kept.race) { qz.race = kept.race; if (moveById(qz.move).kind === "attack") qz.rivalAt = kept.race.at; } // (what the rival rolled stays rolled)
+  else if (qz.rivalAt != null) qz.rivalAt += gone;
 }
 
 /** The focus shield (option `focus`): up while the player's own card is open, for its first FOCUS_S at most. */

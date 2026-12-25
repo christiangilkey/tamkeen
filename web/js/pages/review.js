@@ -217,13 +217,16 @@ async function play(el, frames, options) {
  *                no keys, and the time bar holds
  *   evenLuck     true: a missed card rolls for luck as a remembered one, with no streak (game/loot.js LUCK; Adventure's
  *                fights, prototype adv_cards)
- * Returns {close, regrade (word) => boolean, el}, or null when a reviewer is open already.
+ *   first        a word's uid: its card comes first, if it is one of the session's (a card cancelled in a battle:
+ *                game/reviewplay.js `same`)
+ * Returns {close, regrade (word) => boolean, current () => the uid of the card on the table until it is marked, or "", el},
+ * or null when a reviewer is open already.
  * (The card lights the word in its sentence with the same renderer as the Vocab page: cardtext.js litTextHtml.)
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
-  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "" }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -319,6 +322,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // ----- the session -----
   let todo = [];            // words still to answer, in order; todo[0] is the card on the table
   let flipped = false;      // the back is showing
+  let onTable = "";         // the uid of the card on the table, until it is marked
   let busy = false;         // an animation is running: answers wait
   let flippedAt = 0;
   const session = { answered: 0, firstTry: 0, started: 0, finished: 0, streak: 0, best: 0, xp: 0 };
@@ -438,18 +442,21 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     for (const v of fresh) if (!within.has(uidOf(v))) extras.add(uidOf(v));
   }
 
+  /** The cards in their order, `first`'s before them all. */
+  const firstOf = (list) => { const i = first ? list.findIndex((w) => uidOf(w) === first) : -1; return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list; };
+
   function begin() {
     sessionWatch.go();
     tick();
     el.classList.toggle("rv-again", Boolean(practising));
     if (practising) {  // a practice round: its cards shuffled, each once (missed ones come back within it)
-      todo = practiceDeck(practising.words);
+      todo = firstOf(practiceDeck(practising.words));
       if (todo.length) show(); else finish();
       return;
     }
     const p = plan(words, cards, dayNumber(), perDay + bonus);
     markExtras(p.fresh);
-    todo = queue(p.due, p.fresh);
+    todo = firstOf(queue(p.due, p.fresh));
     if (todo.length) show(); else finish();
   }
 
@@ -1090,6 +1097,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (!showBack) carryMs = 0;
     card.classList.toggle("rv-bossed", bossWord(todo[0]));
     (showBack ? back : front)(todo[0]);
+    onTable = uidOf(todo[0]);
     const state = cards.get(uidOf(todo[0]));
     cardKind = !state ? "new" : state.learning && state.day === dayNumber() ? "again" : "review";
     cardWatch.start();
@@ -1165,6 +1173,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     flushEdits();
     memoDone(todo[0]);  // (notes typed and answered without leaving the box: their capitals still count)
     const word = todo[0], uid = uidOf(word);
+    onTable = "";
     cardWatch.stop();  // the time the card was looked at, without any time the app was hidden
     tableWatch.stop();
     // The card is answered: its countdown stops here, where it is. It used to run on while the card flew off and
@@ -1295,6 +1304,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     flushEdits();
     memoDone(todo[0]);
     const word = todo[0], uid = uidOf(word);
+    onTable = "";
     cardWatch.stop();
     tableWatch.stop();
     sideWatch.stop();
@@ -2150,5 +2160,5 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   el.tabIndex = -1;
   el.focus({ preventScroll: true });  // so keys go to the reviewer, not to the button that opened it
   begin();
-  return { close: () => close(), regrade, el };
+  return { close: () => close(), regrade, current: () => onTable, el };
 }

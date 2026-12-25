@@ -95,6 +95,9 @@ export async function cardsWaiting() {
  *   again(answer)       optional: a practice round's answer (prototype "practice_again"): a moment that changes nothing
  *                       in the game (a cast reeled back in, a look over the plots); resolves like act. Without it,
  *                       nothing happens in the game for those answers
+ *   same                optional {uid}: the card on the table is kept there when the reviewer goes with it unmarked, and the
+ *                       next one docked with it opens on that card (prototype cancel_card: cancelling is no way to look for
+ *                       an easier one)
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
 /** A game's step for an answer went wrong: the cards go on as before, and the console says why (the owner's farm,
@@ -114,7 +117,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -382,6 +385,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     const only = practice.only;
     let v = only ? nextPractice(vocab.filter((w) => only.has(String(w.uid || w.id))), states(log), practice.asked, practice.last) : null;
     if (!v) v = nextPractice(vocab, states(log), practice.asked, practice.last);
+    const back = same && same.uid ? vocab.find((w) => String(w.uid || w.id) === same.uid) : null; // (the question cancelled last time)
+    if (same) same.uid = "";
+    if (back && checkFor(back, vocab)) v = back;
     const q = v ? checkFor(v, vocab) : null;
     if (!q) { endPractice(); toast(t("Nothing to practise yet: learn a few words first.")); return; }
     practice.v = v;
@@ -511,6 +517,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       } catch (e) { toast(e.message, { error: true }); return null; }
     },
     onClose: () => end(),
+    first: same ? same.uid : "",
     onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0,
@@ -533,6 +540,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   function end(quiet = false) {
     if (closed) return;
     closed = true;
+    if (same && !quiet) same.uid = practice ? (practice.done ? "" : String(practice.last)) : (handle && handle.current()) || "";
     if (checking) clearInterval(checking.timer);
     checking = null;
     document.removeEventListener("keydown", onKey, true);

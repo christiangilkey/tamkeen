@@ -61,7 +61,7 @@ test("the X asks first (Carry on highlighted), and leaving pays nothing and cost
 });
 
 test("the keyboard and the controller still reach the same way out: Esc and Menu open the pause box with its Leave", () => {
-  assert.match(ui, /if \(e\.key === "Escape" && !b\.over\) \{ e\.preventDefault\(\); pause\(\); \}/);
+  assert.match(ui, /if \(e\.key === "Escape" && !b\.over\) \{ e\.preventDefault\(\); if \(!cancelQuestion\(\)\) pause\(\); \}/);
   assert.match(ui, /pause: \{ run: \(\) => pause\(\), hint: \(\) => t\("Pause"\) \}/);
   assert.match(read("web/js/padmap.js"), /\{ id: "pause", label: "Pause: carry on, or leave the battle", short: "Pause", def: "b9" \}/);
 });

@@ -1968,10 +1968,13 @@ function showMove(a, move, version) {
   a.inst.ctl.me.aim = aim;
   return ev;
 }
-/** The open card put away unanswered (the dock closed): no move, nothing else happens. */
-export function cardCancel(a) {
+/** The open card put away unanswered (the dock closed): no move, nothing else happens. `drop` (prototype cancel_card, on
+ * while `a.cancelCards`): the player cancelled the attack, so a held one doesn't go off either, and no attack opens a card
+ * for a moment (LB.CANCEL_WAIT_S). */
+export function cardCancel(a, { drop = !!a.cancelCards } = {}) {
   const qz = a.inst.quiz;
   const ev = LB.cardCancel(a.inst);
+  if (drop) { if (ev.length) LB.cancelWait(a.inst); return ev; }
   if (a.chosen && qz && qz.card && qz.finish == null && qz.version && moveById(qz.move).kind === "attack")
     a.fired.push(...LB.useNow(a.inst, "me", qz.move, 1, qz.version)); // (prototype adv_card_moments: skipped, it goes off as an ordinary held attack; told with the next step, which the arena draws)
   return ev;

@@ -2185,6 +2185,20 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-cd { font-size: var(--fs-12); }
 }
 
+/* ---------- creature game: cancelling my own attack's question (prototype cancel_card) ---------- */
+/* (livebattle-ui.js cancelQuestion: battles against the computer.) Over the box's corner, on the arena, never on the
+   question; on a phone held sideways, where the box is as tall as the screen, beside it. */
+.lbq:has(> .lbq-cancel) { position: relative; }
+.lbq-cancel { position: absolute; inset-inline-start: 0; bottom: calc(100% + var(--s-8)); min-height: 44px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-s);
+  background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; touch-action: manipulation; }
+.lbq-cancel:hover:not(:disabled) { background: var(--game-night-3); }
+.lbq-cancel:active { transform: translateY(2px); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .lb-quiz:not(.dock):has(.lbq-cancel) { justify-items: start; }
+  .lbq:has(> .lbq-cancel) { width: min(640px, 100% - 128px); }
+  .lbq-cancel { inset-inline-start: calc(100% + var(--s-8)); bottom: 0; max-width: 120px; }
+}
+
 /* ---------- creature game: slimmer move buttons (prototype slim_moves) ---------- */
 /* The owner, 2026-12-25: "the buttons on this are too fat, and also the charging bar doesn't fit inside the icons". The
    screen's box wears .slim-moves, and .charge-fill or .charge-strip (livebattle-ui.js CHARGE_LOOK). On a phone held

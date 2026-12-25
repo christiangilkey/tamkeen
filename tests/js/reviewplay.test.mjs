@@ -217,7 +217,7 @@ test("stacked on a phone, side by side on a computer; beside the game the cards 
   const r = src("js/pages/review.js");
   assert.match(r, /\(dock \|\| document\.body\)\.append\(el\);/);
   assert.match(r, /if \(!dock\) try \{ history\.pushState/, "the back button closes the game's page, as before");
-  assert.match(r, /return \{ close: \(\) => close\(\), regrade, el \};/);
+  assert.match(r, /return \{ close: \(\) => close\(\), regrade, current: \(\) => onTable, el \};/);
 });
 
 test("a spot check covers the whole of the cards, not the game: a plain solid cover, nothing of the cards round it", () => {
@@ -503,7 +503,7 @@ test("Keep playing on a phone is one height for every question: long text steps 
 
 test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
-  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)? \}\)/);
+  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)?(?:, same = null)? \}\)/);
   assert.equal(js.match(/if \(relaid\) requestAnimationFrame\(\(\) => \{ if \(!closed\) relaid\(\); \}\);/g).length, 2, "when practice starts and when it ends");
   assert.match(src("js/game/farmpage.js"), /relaid: \(\) => \{ if \(alive\) fit\(\); \},/);
   const css = src("css/review.css");
