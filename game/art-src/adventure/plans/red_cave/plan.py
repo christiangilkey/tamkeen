@@ -72,6 +72,9 @@ SHADOW_E = [110, 60]
 # The original dirt's grain in the cave's colours: darker and cooler than red_earth.
 FLOOR_MAP = {'#281727': '#45293f', '#351e29': '#45293f', '#24161e': '#45293f', '#3a2228': '#45293f', '#43282c': '#45293f',
              '#52302c': '#4c3e24', '#6c4232': '#6e2727', '#88583c': '#9e4539', '#a4724a': '#625565', '#bf8f5e': '#966c6c', '#d8ae7a': '#966c6c'}
+# Which flecks stay, by colour: clumps of (least, most) pixels. The rest go back to the base, so small things read.
+FLOOR_BASE = '#6e2727'
+FLOOR_CLUMP = {'#4c3e24': (2, 5), '#625565': (3, 99), '#966c6c': (2, 99)}
 DIRT_STONES = ('#605868', '#847a86', '#aaa0a4')              # the dirt's round stones go; flat ones are typed below
 # Flat stones trodden into the dust. l lit edge, s stone, m its darker patches, d the low edge, . floor
 STONE_KEY = {'l': '#966c6c', 's': '#625565', 'm': '#694f62', 'd': '#45293f', 'h': '#ab947a'}
@@ -79,7 +82,7 @@ SLAB_A = ['...lll....', '.llhsssl..', 'lsssssmsl.', 'lssmssssd.', '.dsssmssd.', 
 SLAB_B = ['..ll..', '.lssl.', 'lsmssd', '.dssd.', '..dd..']
 SLAB_C = ['.ll..', 'lssl.', '.dssd', '..dd.']
 CHIP = ['ll.', 'lsd', '.d.']
-STONES = [(1, 3, 6, SLAB_A), (1, 12, 2, CHIP), (3, 2, 3, SLAB_C), (3, 8, 9, SLAB_B)]   # tile, x, y
+STONES = [(1, 3, 6, SLAB_A), (1, 12, 2, CHIP), (3, 8, 9, SLAB_B)]   # tile, x, y
 
 # ---------- the stalagmites ----------
 KEY = {'K': '#2e222f', 'a': '#45293f', 'n': '#45293f', 'b': '#45293f', 'v': '#45293f', 'c': '#6e2727', 'd': '#7a3045', 'r': '#7a3045',

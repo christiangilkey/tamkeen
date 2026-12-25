@@ -89,6 +89,21 @@ def wall_fill():
     return s
 
 def floor_px(px, near): return P.FLOOR_MAP.get(key(px)) or near
+def calm(im):                                               # the plan's unwanted clumps of olive and grey sink back into the base, tile by tile
+    want = {hx(h)[:3]: n for h, n in P.FLOOR_CLUMP.items()}; seen = set()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = im.getpixel((x, y))
+            if (x, y) in seen or not c[3] or c[:3] not in want: continue
+            clump, todo = [], [(x, y)]; seen.add((x, y))
+            while todo:
+                a, b = todo.pop(); clump.append((a, b))
+                for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                    if q not in seen and 0 <= q[0] < im.width and 0 <= q[1] < im.height and q[0] // 16 == x // 16 and q[1] // 16 == y // 16 and im.getpixel(q) == c:
+                        seen.add(q); todo.append(q)
+            if not want[c[:3]][0] <= len(clump) <= want[c[:3]][1]:
+                for q in clump: im.putpixel(q, hx(P.FLOOR_BASE))
+    return im
 def floor():
     src = Image.open(T + 'dirt.png').convert('RGBA'); s = Image.new('RGBA', (64, 64))
     for x in range(64):
@@ -101,6 +116,7 @@ def floor_fill():
     src = Image.open(T + 'dirt_fill.png').convert('RGBA'); s = Image.new('RGBA', (64, 16))
     for x in range(64):
         for y in range(16): s.putpixel((x, y), hx(floor_px(src.getpixel((x, y)), '#6e2727')))
+    s = calm(s)
     for t, x0, y0, rows in P.STONES:
         for j, r in enumerate(rows):
             for i, ch in enumerate(r):
