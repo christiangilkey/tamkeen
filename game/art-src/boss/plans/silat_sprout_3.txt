@@ -1,0 +1,27 @@
+# Si'lat thorn sprouts, frame 3 of 5 (fully up, standing). 24 x 16, ground line row 14.
+# Her tell: three thorns out of the ground at her feet. Dark outline for pale ground, pale teal tip
+# (her crystal's colour) for dark grass. Light from the top left. Hand-typed, Resurrect 64.
+SIZE 24 16
+D=#2e222f
+P=#45293f
+M=#6b3e75
+L=#905ea9
+T=#8ff8e2
+S=#694f62
+s=#966c6c
+..............D.........
+.............DTD........
+............DTPD........
+...........DLPD.......D.
+..........DLMPD......DTD
+..D.......DLMPD.....DTPD
+.DTD......DLMPD....DLPD.
+.DTPD....DLMMPD...DLMPD.
+..DLPD...DLMMPD...DLMPD.
+..DLMPD..DLMMPPD.DLMMPD.
+..DLMPD..DLMMPPD.DLMMPD.
+..DLMMPDDLMMMPPD.DLMMPD.
+.DLMMMPDDLMMMPPDDLMMMPD.
+DLMMMMPDDLMMMMPPDLMMMPPD
+.DDDDDDsSDDDDDDDsDDDDDD.
+.......DD.......D.......
