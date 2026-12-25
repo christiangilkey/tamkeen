@@ -23,6 +23,15 @@ const ART = { shrine: "battle/terrain/prop_temple_shrine.png", fog: "adventure/t
   plinth: "adventure/things/monument_plinth.png", vaultPlinth: "adventure/things/temple_plinth.png",
   // (the canyon's cave mouths: the full paths, for the caves' own cave/cave_mouth.png is another picture)
   mouth: "adventure/things/cave_mouth.png", mouthFog: "adventure/things/cave_mouth_fog.png", mouthCue: "adventure/things/cave_mouth_cue.png" };
+/**
+ * The fog over a shut way out, inside (things/temple_exit.png and cave_exit.png, 32 x 32: the opening is its lower
+ * part, between the jambs): which part of a fog frame is laid where in that picture. The temple's doorway takes the
+ * middle of temple_door_fog.png, cut to its opening; a cave's takes cave_mouth_fog.png's wisps whole, six pixels
+ * down, so two of its three bands lie across the opening and one on the light above it.
+ */
+export const OUT_FOG = { temple: { sx: 6, sy: 10, w: 20, h: 18, dx: 6, dy: 14 }, cave: { sx: 0, sy: 0, w: 32, h: 26, dx: 0, dy: 6 } };
+/** Its frame: the temple's fog steps every 180 ms as at the shrine's door, the cave's every FOG_MS; one frame held when less movement is asked for. */
+export const outFogFrame = (cave, now, calm) => (calm ? 0 : Math.floor(now / (cave ? 160 : 180)) % 4);
 /** things/cave_mouth.png's three looks (32 x 32 each), and how long a frame of its fog and of its cue shows (ms). */
 export const MOUTH_LOOK = { plain: 0, door: 1, low: 2 };
 export const FOG_MS = 160, CUE_MS = 140;
@@ -418,13 +427,25 @@ export function canyonDrawer({ ctx, want = null }) {
     if (shut) { ctx.fillStyle = `rgba(144, 94, 169, ${(0.5 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(x, foot - 12, 13, 13, 0, 0, Math.PI * 2); ctx.fill(); }
   }
   /** The way back out, from inside: daylight lying on the floor at the foot of the south wall. */
-  function wayOut(l, shut, now) {
+  function wayOut(l, shut, now, calm) {
     const x = Math.round(l.down.x), y = Math.round(l.down.y);
-    const img = want && want(l.look === "cave" ? ART.caveExit : ART.templeExit);
+    const cave = l.look === "cave", img = want && want(cave ? ART.caveExit : ART.templeExit);
     if (img) { // (32 x 32: the doorway's row and the wall under it, six pixels up into the floor)
       const top = (Math.floor(l.down.y / T) + 1) * T - 6;
       ctx.drawImage(img, x - 16, top);
-      if (shut) { ctx.fillStyle = `rgba(144, 94, 169, ${(0.55 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`; ctx.fillRect(x - 11, top + 14, 22, 18); }
+      // shut while the guardian is up: the drawn fog in the doorway, thinning away when the guardian falls. A cave's
+      // way out wears the cave mouth's wisps across it; the temple's built doorway is filled by the door fog, cut
+      // to its opening (OUT_FOG). The purple block until the fog's picture is in.
+      const key = "out" + l.id, was = fogOf.has(key) ? fogOf.get(key) : shut ? 1 : 0, to = shut ? 1 : 0;
+      const a = calm || Math.abs(to - was) < 0.02 ? to : was + (to - was) * (to ? 0.25 : 0.06);
+      fogOf.set(key, a);
+      if (a > 0.02) {
+        const fog = want && want(cave ? ART.mouthFog : ART.fog), F = cave ? OUT_FOG.cave : OUT_FOG.temple;
+        ctx.save(); ctx.globalAlpha *= a;
+        if (fog) ctx.drawImage(fog, outFogFrame(cave, now, calm) * 32 + F.sx, F.sy, F.w, F.h, x - 16 + F.dx, top + F.dy, F.w, F.h);
+        else { ctx.fillStyle = `rgba(144, 94, 169, ${(0.55 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`; ctx.fillRect(x - 11, top + 14, 22, 18); }
+        ctx.restore();
+      }
       return;
     }
     ctx.fillStyle = "rgba(143, 211, 255, 0.16)"; ctx.beginPath(); ctx.ellipse(x, y + 2, 26, 12, 0, 0, Math.PI * 2); ctx.fill();
@@ -475,7 +496,7 @@ export function canyonDrawer({ ctx, want = null }) {
     const fl = adv.floors;
     if (fl) for (const l of fl.links) {
       if (fl.at === 0 && l.look === "cave" && near(l.up, 40)) mouth(l, fl.shut, now, calm, (plan.mouths || []).find((q) => q.id === l.name));
-      if (fl.at !== 0 && near(l.down, 40)) wayOut(l, fl.shut, now);
+      if (fl.at !== 0 && near(l.down, 40)) wayOut(l, fl.shut, now, calm);
     }
   }
 
