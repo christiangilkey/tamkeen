@@ -130,7 +130,7 @@ soft(G, 46, 64, HALO_BIG)
 arm(G, (77, 71), (87, 83), (70, 88), over=True); outline(G)
 arm(G, (34, 71), (36, 84), (54, 87), over=True); charred(G)
 stamp(G, 50, 84, BOWL); flame(G, (58, 86), (57, 70), 7); snout(G)
-for x in (53, 54, 61, 62): G[61][x] = '4'                                         # his eyes wake: dark orange again
+for x in (53, 54, 60, 61): G[61][x] = '4'                                         # his eyes wake: dark orange again
 keep(G, 'ifrit_flare_up_1', 'flare up 1 of 6: the spark stands up into a tall flame', big=True, smoke=[(31, 62, 1, 10), (84, 61, 3, 10)])
 # ---------------------------------------------------------------- flare up 2: the sheltering hand takes the flame, the head comes up, flames catch
 G = new(); kneel(G, 4, [(12, -3), (30, -2), (46, -1)], '6', 49, '3')
