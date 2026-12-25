@@ -646,7 +646,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     if (!DRESS.noShadow(f) || f.leaving) shadow(x, y, 30, 8);
-    const own = fr && !f.leaving ? DRESS.picture(f, now, fr, x, y) : null; // (drawn its own way; how tall it stands)
+    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands)
     if (fr && own == null) {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));

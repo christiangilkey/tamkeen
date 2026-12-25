@@ -482,6 +482,9 @@ export function letTide(h) {
 export const tideState = (h) => (h && h.parts.tide ? h.parts.tide.state : null);
 
 // ---------- the dark (Crystal grotto) ----------
+/** The Geode warden's fight (prototype adv_boss_ideas, advboss-geode.js): how far the creature sees, and how thick the dark
+ * beyond is (0 none to 1), never darker than the area itself has it. */
+export const brighten = (h, { see = 0, veil = 1 }) => { if (h && h.parts.dark) h.bright = { see, veil }; };
 /** The pools of light: the creature's own circle is the screen's (HAZARD.dark.see); these are the lit crystals, the
  * glow-moss and the Glow bats' lanterns. */
 export const lights = (h) => (h ? h.lights.map((l) => ({ x: l.x, y: l.y, r: l.r * (l.until === Infinity ? 1 : clamp((l.until - h.t) / 3, 0.45, 1)) })) : []);
@@ -609,6 +612,6 @@ export function hazardView(h) {
     slits: P.slits ? P.slits.list.map((s) => ({ id: s.id, x: s.x, y: s.y, dx: s.dx, dy: s.dy, quiet: s.quiet })) : null,
     rails: P.carts ? P.carts.lines.map((l) => ({ id: l.id, x: l.x, y: l.y, dx: l.dx, dy: l.dy, len: l.len })) : null,
     cracks: P.rock ? P.rock.spots.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.r, settled: s.settled })) : null,
-    dark: P.dark ? { see: h.n("dark").see, lights: lights(h) } : null,
+    dark: P.dark ? { see: Math.max(h.n("dark").see, h.bright ? h.bright.see : 0), ...(h.bright ? { veil: h.bright.veil } : {}), lights: lights(h) } : null,
   };
 }

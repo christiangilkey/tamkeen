@@ -63,7 +63,7 @@ export const FAMILIES = {
   moon: { look: "a pale silver-lilac glow bursting, moth-wing scales drifting", where: "at each of the moth's orbs, and the wisp's touch",
     moves: ["twin_orbs", "wisp_touch"] },
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
-    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice"] },
+    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "geode_dark"] },
   letters: { look: "loose letters scattering and spinning out, a little ink", where: "where words drip and round word rings and chains",
     moves: ["mumble_wave", "chain_of_words", "dripping_words", "call_makings"] },
 };

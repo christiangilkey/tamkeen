@@ -33,9 +33,10 @@ export function attackPath(ctx, z, view = null) {
       ctx.closePath(); return true;
     }
     case "safe": {
-      const v = view || { x0: z.x - 400, y0: z.y - 400, x1: z.x + 400, y1: z.y + 400 }, r = Math.max(4, z.r - HIT_R);
+      const v = view || { x0: z.x - 400, y0: z.y - 400, x1: z.x + 400, y1: z.y + 400 };
       ctx.moveTo(v.x0 - 32, v.y0 - 32); ctx.lineTo(v.x1 + 32, v.y0 - 32); ctx.lineTo(v.x1 + 32, v.y1 + 32); ctx.lineTo(v.x0 - 32, v.y1 + 32); ctx.closePath();
-      ctx.moveTo(z.x + r, z.y); ctx.arc(z.x, z.y, r, 0, FULL, true); return true;
+      for (const q of z.spots || [z]) { const r = Math.max(4, q.r - HIT_R); ctx.moveTo(q.x + r, q.y); ctx.arc(q.x, q.y, r, 0, FULL, true); } // (`spots`: several, never over each other)
+      return true;
     }
     case "ring": {
       const inner = Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA), outer = Math.max(z.r0, z.r1) + RING_EXTRA;

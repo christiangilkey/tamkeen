@@ -8,7 +8,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.show && f.boss && ["tide", "page", "fire", "storm"].find((k) => f.show[k])) || null;
+export const dressOf = (f) => (f && f.show && f.boss && ["tide", "page", "fire", "storm", "geode"].find((k) => f.show[k])) || null;
 
 export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
@@ -194,13 +194,15 @@ export function bossDress({ ctx, strip, want = () => null }) {
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
-  Object.assign(DRESS, { storm: more.storm }); // (advboss-dress2.js)
+  Object.assign(DRESS, { storm: more.storm, geode: more.geode }); // (advboss-dress2.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
-    /** What it has standing on the ground, sorted in with the creatures (rods), and one of them drawn. */
+    /** One with no picture of its own yet, painted; how tall it stands, or null. */
+    body: (f, now, x, y) => { const d = DRESS[dressOf(f)]; return d && d.body ? d.body(f, now, x, y) : null; },
+    /** What it has standing on the ground, sorted in with the creatures (rods, fallen crystals), and one of them drawn. */
     things(v, put, seen) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.things) for (const t of d.things(f)) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); } },
     thing: (t, now) => more.thing(t, now),
     /** Whether it wears the usual health bar. */
@@ -219,7 +221,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
-    ground(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || (d.stays && d.stays(f)))) d.ground(f, now, v); } },
+    ground(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }
