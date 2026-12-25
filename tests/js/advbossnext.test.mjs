@@ -79,11 +79,12 @@ test("the first hit breaks a piece off, it lights the cave, and the cave only gr
   strike(a, f, 12); run(a, 0.2); assert.equal(f.adv.lights.length, 1); const v1 = AB.view(a).adv.hazard.dark; assert.ok(v1.veil < v0.veil && v1.lights.length === before + 1);
   for (let i = 0; i < 40 && f.adv.lights.length < 4; i++) { strike(a, f, 12); run(a, 0.1); } assert.ok(f.adv.lights.length >= 3); for (const l of f.adv.lights) for (const o of f.adv.lights) assert.ok(l === o || Math.hypot(l.x - o.x, l.y - o.y) >= GEODE.r * 2, "the clear grounds never overlap");
 });
-test("its dark comes only when a light is near enough; in the light you are safe and it lies open; outside you are struck", () => {
+test("its dark comes only when a light is near enough; in the light you are safe and two crystals crack off for good, with no stun; outside you are struck", () => {
   for (const seed of [1, 2, 3, 4]) for (const inLight of [true, false]) {
-    const { a, f } = open("grotto", seed); run(a, 0.3); strike(a, f, 12); let z = null;
+    const { a, f } = open("grotto", seed); run(a, 0.3); strike(a, f, 12); let z = null; run(a, 0.1);
     assert.ok(until(a, 60, () => { const q = a.zones.find((o) => o.move === "geode_dark" && !o.landed); if (q && !z) { z = q; assert.ok(toLight(f.adv, me(a).x, me(a).y) <= GEODE.near); const l = litSpots(f.adv)[0]; if (inLight) put(a, l.x, l.y); else { let k = 0; while (k < 32 && !(stand(a, l.x + Math.cos(k) * 60, l.y + Math.sin(k) * 60))) k++; put(a, l.x + Math.cos(k) * 60, l.y + Math.sin(k) * 60); } } return z && z.landed; }), `seed ${seed}: the dark`);
-    run(a, 0.3); assert.equal(!!z.hit, !inLight); assert.equal(f.adv.mode === "spent", inLight); if (inLight) { const [p, q] = [strike(a, f), strike(a, f)]; assert.ok(q > p && p > 10); }
+    const off = f.adv.off, hp = f.hp, each = strike(a, f, 1); f.hp = hp; run(a, 0.3); assert.equal(!!z.hit, !inLight); assert.equal(f.adv.off - off, inLight ? GEODE.cracks : 0); assert.ok(!(f.dizzy > 0));
+    if (inLight) { assert.ok(Math.abs((hp - f.hp) / f.max - GEODE.crack * GEODE.cracks) < 0.005); assert.ok(strike(a, f, 1) > each + 0.15, "barer, so every hit counts for more"); run(a, 20, () => { assert.ok(f.adv.off >= off + GEODE.cracks, "for good"); }); }
   }
 });
 test("several clear spots: the rule and the drawing agree", () => {
@@ -91,11 +92,11 @@ test("several clear spots: the rule and the drawing agree", () => {
   for (const [x, safe] of [[0, true], [24, true], [27, false], [50, false], [76, true], [100, true], [140, false]]) assert.equal(!inside(z, { x, y: 4 }, null), safe, `x ${x}`);
   const arcs = []; assert.ok(attackPath({ moveTo() {}, lineTo() {}, closePath() {}, arc: (x, y, r) => arcs.push([x, r]) }, z)); assert.deepEqual(arcs, [[0, 30 - HIT_R], [100, 30 - HIT_R]]);
 });
-test("half beaten it goes for a light: two hits knock it off and it reels; left alone, the light goes out", () => {
+test("half beaten it goes for a light: two hits knock it off, one more crystal cracks, and it fights on; left alone, the light goes out", () => {
   for (const leave of [false, true]) {
     const { a, f } = open("grotto", 1); run(a, 0.3); for (let i = 0; i < 60 && f.adv.lights.length < 3; i++) { strike(a, f, 12); run(a, 0.1); } f.hp = f.max * 0.495; run(a, 0.2);
     assert.ok(until(a, 40, () => f.adv.mode === "curls")); const l = f.adv.after; assert.ok(l && !litSpots(f.adv).includes(l));
-    if (!leave) { const d = strike(a, f); assert.ok(d > 10); strike(a, f); run(a, 0.1); assert.equal(f.adv.mode, "reels"); assert.ok(litSpots(f.adv).includes(l)); } else { run(a, GEODE.curlS + 0.3); assert.ok(!f.adv.lights.includes(l)); }
+    if (!leave) { const off = f.adv.off; strike(a, f, 1); strike(a, f, 1); run(a, 0.1); assert.equal(f.adv.mode, "stands"); assert.equal(f.adv.off, off + 1); assert.ok(!(f.dizzy > 0)); assert.ok(litSpots(f.adv).includes(l)); } else { run(a, GEODE.curlS + 0.3); assert.ok(!f.adv.lights.includes(l)); }
   }
 });
 
@@ -161,5 +162,5 @@ test("every moment of each can be drawn", () => {
       for (const q of v.adv.foes) { if (!q.show) continue; assert.equal(dressOf(q), key); D.frame(q, T); D.picture(q, T, fr, Math.round(q.x), Math.round(q.y)); const tall = D.body(q, T, 0, 0); assert.equal(tall != null, key === "geode"); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`); }
     });
   }
-  for (const k of ["storm well", "storm jolt", "geode stands", "geode spent", "geode curls", "halves flesh", "halves fog", "halves whole", "halves splits"]) assert.ok(seen.has(k), k);
+  for (const k of ["storm well", "storm jolt", "geode stands", "geode curls", "halves flesh", "halves fog", "halves whole", "halves splits"]) assert.ok(seen.has(k), k);
 });

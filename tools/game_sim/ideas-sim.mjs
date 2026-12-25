@@ -60,7 +60,7 @@ export const PLAN = {
     const l = (s.rods || []).filter((q) => q.state !== "bent").map((q) => { const n = Math.hypot(q.x - f.x, q.y - f.y) || 1; return { x: q.x + ((q.x - f.x) / n) * 22, y: q.y + ((q.y - f.y) / n) * 22 }; }).filter((q) => ok(q.x, q.y));
     return l.sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0] || null;
   },
-  grotto(a, f, m) { // in a light, the nearest; all in while it lies open, reels, or is curled round one
+  grotto(a, f, m) { // in a light, the nearest; at it while it is curled round one
     const s = f.adv || {};
     if (s.mode !== "stands") return null;
     const l = litSpots(s).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
@@ -149,7 +149,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   }
   return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes, words: (f.adv && f.adv.won) || 0, log: (f.adv && f.adv.log) || [] };
 }
-const OPEN = new Set(["dry", "out", "spent", "reels", "curls", "whole"]); // (their openings)
+const OPEN = new Set(["dry", "out", "curls", "whole"]); // (their openings)
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

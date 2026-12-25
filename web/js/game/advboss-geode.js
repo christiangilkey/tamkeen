@@ -4,8 +4,10 @@
 //   its crystals   break off as you hit it. Each falls near it and lies there shining, and the cave grows lighter
 //   its darkness   it opens its shell and lets the dark out over the whole floor, and only the lights keep it off. The
 //                  ground round each light stays clear, and is marked. So get into a light you made
-//   spent          the dark found nobody: it lies there with its shell open, and every hit counts for more than the last
-//   half beaten    it goes for your lights: it curls round one to put it out. Knock it off, it reels, and the light stays
+//   cracked        the dark found nobody, and comes back on it: two crystals crack off its back for good, two more lights.
+//                  It never stops for it. But the barer its shell, the more every hit of yours counts, to the end
+//   half beaten    it goes for your lights: it curls round one to put it out. Knock it off: one more crystal cracks off,
+//                  and the light stays
 // It never sends the dark out unless a light lies near enough to walk to. It is dim here at first, never blind: the fight
 // brings a light of its own, the warden glows, and every warning is drawn over the dark (advhazards.js brighten).
 // No card, no jump. No screen code. Drawing: advboss-dress2.js. Today's: `grotto`.
@@ -13,13 +15,13 @@ import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const GEODE = {
-  hp: 650, atk: 27, def: 23, every: 2.2,
-  at: [0.99, 0.88, 0.77, 0.66, 0.55, 0.44, 0.33, 0.22, 0.11], most: 5, // a piece comes off as its health passes each of these; so many lie there at once (the oldest burns out)
+  hp: 650, atk: 28, def: 23, every: 1.9,
+  at: [0.99, 0.88, 0.77, 0.66, 0.55, 0.44, 0.33, 0.22, 0.11], most: 5, // a piece comes off as its health passes each of these; so many lie there at once (the one farthest from you burns out)
   r: 37, glow: 66, apart: 78,                                  // the ground a light keeps clear; how far it shines; how far apart they fall
   near: 58,                                                    // no darkness unless a light's clear ground is this close to you
-  spentS: 4.2, spent1: 3,                                      // how long it lies open (the first time)
-  whole: 0.92, open: 1.4, more: 0.7, top: 3,                   // what a hit counts for; the first while it lies open, how much more each after it, at most
-  half: 0.5, curlS: 5, curlEvery: 9, curl: 1.4, knock: 2, reelS: 2.2, // how long it takes to put a light out; how often it tries; what a hit counts for then; how many knock it off; how long it reels
+  cracks: 2, crack: 0.03,                                      // how many crack off when its dark finds nobody; what each takes from it, a share of its health
+  whole: 0.5, bare: 0.1,                                       // what a hit counts for with its whole shell on; how much more for each crystal that is off
+  half: 0.5, curlS: 5, curlEvery: 9, knock: 2,                       // how long it takes to put a light out; how often it tries; how many hits knock it off
   see: 112, veil: 0.62, clear: 0.05,                           // how far you see and how thick the dark is as the fight begins; how much thinner for each piece
 };
 export const GEODE_MOVES = [
@@ -31,7 +33,7 @@ export const GEODE_ROW = {
   moves: ["geode_slam", "geode_sprout", "geode_dark"], choose: "guardian", phases: [{ at: 1, moves: ["geode_slam", "geode_sprout", "geode_dark"] }],
   role: "geode", tick: "geode", hurt: "geode", fair: true, art: "new",
 };
-const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, lights: [], off: 0, n: 0, hits: 0 });
+const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, lights: [], off: 0, cracked: 0, n: 0, hits: 0 });
 const show = (f) => f.show || (f.show = { geode: "stands", t: 0, lights: [], left: GEODE.at.length });
 
 /** The lights that keep the dark off now. */
@@ -58,10 +60,17 @@ function shed(ctx, s) {
     const l = { id: ++s.n, x: Math.round(x), y: Math.round(y), at: api.time, from: { x: f.x, y: f.y - 30 }, lamp: null };
     if (a.hazard) { l.lamp = { x: l.x, y: l.y - 4, r: GEODE.glow, until: Infinity }; a.hazard.lights.push(l.lamp); }
     s.lights.push(l);
-    if (s.lights.length > GEODE.most) quench(ctx, s, s.lights.find((q) => !q.going) || s.lights[0]);
+    if (s.lights.length > GEODE.most) quench(ctx, s, s.lights.filter((q) => q !== l && q !== s.after && !q.going).sort((p, q) => away(q, me) - away(p, me))[0] || s.lights[0]); // (never the one you stand in, or have just saved)
     return true;
   }
   return false;
+}
+/** `n` crystals crack off its back, for good, wherever there is room for their light (nowhere: they go to dust). */
+function crack(ctx, s, n) {
+  const { f, api } = ctx, v = show(f), k = Math.min(n, GEODE.at.length - s.off);
+  for (let i = 0; i < k; i++) { shed(ctx, s); s.off++; s.cracked++; }
+  v.crack = { at: api.time, n: k };
+  api.pass(f, Math.min(f.max * GEODE.crack * n, Math.max(0, f.hp - 1))); // (the last blow is yours)
 }
 function quench({ a }, s, l) { s.lights = s.lights.filter((q) => q !== l); if (a.hazard && l.lamp) a.hazard.lights = a.hazard.lights.filter((q) => q !== l.lamp); }
 
@@ -87,7 +96,8 @@ export const GEODE_TICK = {
     if (!s.mode) { s.mode = "stands"; f.nextAt = T + 1.8; if (a.hazard) { s.lamp = { x: f.x, y: f.y, r: 84, until: Infinity }; a.hazard.lights.push(s.lamp); } }
     if (s.lamp) { s.lamp.x = f.x; s.lamp.y = f.y - 14; }
     if (a.hazard && api.hz.brighten) api.hz.brighten(a.hazard, { see: GEODE.see, veil: Math.max(0.2, GEODE.veil - GEODE.clear * s.off) });
-    while (s.off < GEODE.at.filter((k) => f.hp / f.max <= k).length && shed(ctx, s)) s.off++;
+    while (s.off < Math.min(GEODE.at.length, GEODE.at.filter((k) => f.hp / f.max <= k).length + s.cracked) && shed(ctx, s)) s.off++;
+    if (v.crack && T - v.crack.at > 0.6) v.crack = null;
     v.left = GEODE.at.length - s.off;
     v.lights = s.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, at: l.at, from: l.from, k: l.k == null ? 1 : l.k, going: !!l.going }));
     v.r = GEODE.r;
@@ -95,19 +105,9 @@ export const GEODE_TICK = {
     if (s.sent && T > s.sentAt + 0.1) { // did the dark find you?
       const hit = s.sent.hit; s.sent = null;
       if (!hit) {
-        s.mode = "spent"; s.at = T; s.hits = 0; s.long = s.told ? GEODE.spentS : GEODE.spent1; s.told = true; f.act = null; f.nextAt = Math.max(f.nextAt, T + s.long + 0.9);
-        once(s, "toldLight", () => { if (!a.met.has("geode_warden")) api.event({ kind: "say", text: "In the light its dark can't touch you. Now!", taught: "geode_warden" }); });
+        crack(ctx, s, GEODE.cracks);
+        once(s, "toldLight", () => { if (!a.met.has("geode_warden")) api.event({ kind: "say", text: "Safe in the light, and its shell cracks!", taught: "geode_warden" }); });
       }
-    }
-    if (s.mode === "spent") {
-      v.geode = "spent"; v.t = Math.min(1, (T - s.at) / s.long); f.dizzy = Math.max(f.dizzy || 0, 0.12);
-      if (T < s.at + s.long) return true;
-      s.mode = "stands"; f.dizzy = 0;
-    }
-    if (s.mode === "reels") {
-      v.geode = "reels"; v.t = Math.min(1, (T - s.at) / GEODE.reelS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
-      if (T < s.at + GEODE.reelS) return true;
-      s.mode = "stands"; f.dizzy = 0;
     }
     if (s.mode === "goes") { // to the light it is after
       const l = s.after, gone = !s.lights.includes(l);
@@ -119,11 +119,12 @@ export const GEODE_TICK = {
     if (s.mode === "curls") {
       const l = s.after, k = Math.min(1, (T - s.at) / GEODE.curlS);
       v.geode = "curls"; v.t = k; l.k = 1 - 0.7 * k; glowOf(s, a);
-      if (s.hits >= GEODE.knock) { l.k = 1; l.going = false; glowOf(s, a); s.mode = "reels"; s.at = T; s.curlAt = T + GEODE.curlEvery; api.moveTo(...off(ctx, l)); f.nextAt = Math.max(f.nextAt, T + GEODE.reelS + 0.8); return true; }
+      if (s.hits >= GEODE.knock) { l.k = 1; l.going = false; glowOf(s, a); s.mode = "stands"; s.curlAt = T + GEODE.curlEvery; api.moveTo(...off(ctx, l)); f.nextAt = Math.max(f.nextAt, T + 0.8); crack(ctx, s, 1); return false; }
       if (k < 1) return true;
       quench(ctx, s, l); s.mode = "stands"; s.curlAt = T + GEODE.curlEvery; f.nextAt = Math.max(f.nextAt, T + 1);
     }
     v.geode = "stands"; v.t = 0;
+    v.opens = a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed); // (its shell stands open while the dark comes out)
     if (s.act2 && T > (s.curlAt || 0) && !f.act && !pending(a, f) && !api.shielded()) {
       const l = litSpots(s).sort((p, q) => away(p, f) - away(q, f))[0];
       if (l && away(l, f) < 130 && !api.blocked(f.x, f.y - HIT_UP, l.x, l.y - HIT_UP)) { l.going = true; s.after = l; s.mode = "goes"; s.at = T; return true; }
@@ -142,8 +143,8 @@ export const GEODE_HURT = {
   geode(ctx) {
     const { a, f } = ctx, s = mem(f);
     if (!(ctx.dmg > 0)) return;
-    if (s.mode === "spent" || s.mode === "reels") { if (ctx.burn) ctx.dmg *= GEODE.open; else { ctx.dmg *= Math.min(GEODE.top, GEODE.open + GEODE.more * s.hits); s.hits++; } }
-    else if (s.mode === "curls") { ctx.dmg *= GEODE.curl; if (!ctx.burn) s.hits++; } else ctx.dmg *= GEODE.whole;
+    ctx.dmg *= GEODE.whole + GEODE.bare * s.off;
+    if (s.mode === "curls" && !ctx.burn) s.hits++;
     if (f.hp <= ctx.dmg && a.hazard && s.lamp) s.lamp.r = 60; // (the cave stays as light as you left it)
   },
 };

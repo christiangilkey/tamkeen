@@ -48,7 +48,7 @@ export function dressMore({ ctx, cut, want, puff }) {
   }
   /** STAND-IN for the warden: a stone dome on short legs, with one crystal on its back for each piece it still has. */
   function dome(f, now, x, y) {
-    const s = f.show, calm = wantsCalm(), open = s.geode === "spent", curl = s.geode === "curls", reel = s.geode === "reels", w = 38, h = curl ? 40 : open ? 24 : 34;
+    const s = f.show, calm = wantsCalm(), curl = s.geode === "curls", since = s.crack ? (s.now || 0) - s.crack.at : 9, open = !!s.opens || since < 0.3, reel = since < 0.6, w = 38, h = curl ? 40 : open ? 24 : 34;
     ctx.save(); ctx.translate(x, y); if (f.leaving) ctx.globalAlpha = 1 - f.leaveT; if (reel && !calm) ctx.rotate(Math.sin(now / 90) * 0.12); else if (!calm && s.geode === "stands") ctx.translate(0, R(Math.sin(now / 420)));
     const step = calm ? 0 : Math.floor(now / 160) % 2;
     if (!curl) for (let q = 0; q < 6; q++) { const lx = -30 + q * 12; ctx.fillStyle = INK; ctx.fillRect(lx - 1, -8, 6, 10 + ((q + step) % 2)); ctx.fillStyle = "#625565"; ctx.fillRect(lx, -8, 4, 8 + ((q + step) % 2)); }
@@ -120,7 +120,8 @@ export function dressMore({ ctx, cut, want, puff }) {
       stays: () => false,
       keeps: true, // (its lights stay on the ground when it goes)
       over(f, now, v) {
-        const s = f.show, z = (v.zones || []).find((q) => q.move === "geode_dark" && !q.landed);
+        const s = f.show, z = (v.zones || []).find((q) => q.move === "geode_dark" && !q.landed), c = s.crack && clamp(((s.now || 0) - s.crack.at) / 0.6);
+        if (c != null && c !== false) for (let q = 0; q < 10; q++) { const a = q * 0.628, d = 24 + 34 * c; ctx.save(); ctx.globalAlpha = 1 - c; ctx.fillStyle = INK; ctx.fillRect(R(f.x + Math.cos(a) * d) - 3, R(f.y - 26 + Math.sin(a) * d * 0.7) - 3, 7, 7); ctx.fillStyle = q % 2 ? SKY : PALE; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 26 + Math.sin(a) * d * 0.7) - 2, 5, 5); ctx.restore(); } // (splinters: something has come off for good)
         if (z) for (let q = 0; q < 14; q++) { const t = (z.warnT * 1.6 + q / 14) % 1, a = q * 2.4; puff(f.x + Math.cos(a) * 60 * t, f.y - 26 + Math.sin(a) * 34 * t, 5 + 9 * t, "#6b3e75", 0.7 * (1 - t)); } // (the dark curling out of its shell)
         if (s.geode === "curls") { const w = 40; ctx.fillStyle = INK; ctx.fillRect(R(f.x) - w / 2 - 1, R(f.y) + 8, w + 2, 6); ctx.fillStyle = SKY; ctx.fillRect(R(f.x) - w / 2, R(f.y) + 9, R(w * (1 - s.t)), 4); } // (how much of the light is left)
       },
