@@ -124,6 +124,8 @@
 .px-keys .modal-back { inset: auto 0; top: var(--px-top); height: var(--px-room); }
 .px-keys .modal-back .modal-box { max-height: 100%; padding-bottom: 0; }
 
+/* (a small phone: the row of tools reaches nearly to the card's frame, or "Important" breaks in two) */
+@media (max-width: 380px) { .px-game .rv-docked .vi-tools { margin-inline: calc(-1 * var(--s-16)); } }
 @media (max-width: 640px) {
   .px-game .modal-back:not(.mw-back, .farm-q-back) :is(.modal-box, .modal-box.wide) { border-radius: 0; }
 }
