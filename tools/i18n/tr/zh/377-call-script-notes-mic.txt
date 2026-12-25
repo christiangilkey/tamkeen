@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	你们俩说的话
+80d60a16	你们俩说的话会显示在这里。点一个词就能看到它的意思。
+d0442824	最新
+1e180449	你的错误
+44cfef2b	整句话
+1d703209	Tamkeen 可能听错了。
+b8a7b7dc	用词
+e134211e	停止听写
+bb2be28b	说话输入
+689e8f98	用这种语言听写：{0}
+ccc70f2d	纠正
+90d791ee	纠正功能暂时停了，通话会继续。
+20ce589e	你说的话会发送给 Google。通话期间会以文字显示在这个屏幕上，Tamkeen 不会保存。根据你的密钥所属的方案，Google 可能会用它来改进产品，也可能有人工审核。

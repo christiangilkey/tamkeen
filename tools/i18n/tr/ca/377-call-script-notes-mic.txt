@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	El que dieu tots dos
+80d60a16	Aquí apareix el que dieu tots dos. Toca una paraula per veure què vol dir.
+d0442824	El més recent
+1e180449	El teu error
+44cfef2b	La frase sencera
+1d703209	Pot ser que Tamkeen no t'hagi sentit bé.
+b8a7b7dc	Tria de paraules
+e134211e	Deixa d'escoltar
+bb2be28b	Parla per escriure
+689e8f98	Escolta en aquesta llengua: {0}
+ccc70f2d	Correccions
+90d791ee	Les correccions estan en pausa ara mateix. La trucada continua.
+20ce589e	El que dius s'envia a Google. S'escriu en aquesta pantalla durant la trucada, i Tamkeen no ho desa. Segons el pla de la teva clau, Google pot fer-ho servir per millorar els seus productes i pot ser que hi hagi persones que ho revisin.

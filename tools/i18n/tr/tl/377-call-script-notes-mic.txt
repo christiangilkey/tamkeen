@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	Ang sinasabi ninyong dalawa
+80d60a16	Lalabas dito ang sinasabi ninyong dalawa. I-tap ang isang salita para makita ang ibig sabihin nito.
+d0442824	Pinakabago
+1e180449	Ang mali mo
+44cfef2b	Ang buong pangungusap
+1d703209	Baka mali ang dinig sa iyo ng Tamkeen.
+b8a7b7dc	Pagpili ng salita
+e134211e	Itigil ang pakikinig
+bb2be28b	Magsalita para mag-type
+689e8f98	Makinig sa wikang ito: {0}
+ccc70f2d	Mga pagwawasto
+90d791ee	Naka-pause muna ang mga pagwawasto. Tuloy ang tawag.
+20ce589e	Napupunta sa Google ang sinasabi mo. Nakasulat ito sa screen na ito habang nasa tawag, at hindi ito itinatago ng Tamkeen. Depende sa plan ng key mo, puwede itong gamitin ng Google para pagandahin ang mga produkto nito, at puwede itong suriin ng mga tao roon.

@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	Der Sprachanruf füllt jetzt den ganzen Bildschirm und schreibt mit, was ihr beide sagt. Du kannst jedes Wort sofort antippen.
+1645ab63	Deine Fehler im Anruf werden durchgestrichen. Tippe auf einen, um zu sehen, warum, oder schalte die Korrekturen aus.
+76e88a19	In deinen Notizfeldern gibt es jetzt ein Mikrofon, damit du deine Notizen sprechen kannst.
+6ee0f6b6	Pop-ups und Kartensymbole im Spiel passen jetzt zu seinem Pixel-Look.

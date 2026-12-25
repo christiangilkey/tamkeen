@@ -1,4 +1,4 @@
-"""The microphone in the notes boxes (prototype notes_mic) tried in the real app, with a stand-in for the browser's speech
+"""The microphone in the notes boxes (notes_mic, released in v0.99.7) tried in the real app, with a stand-in for the browser's speech
 recognition, and photographed.
 
     python -u tools/design/notes_mic.py OUT_FOLDER [--part check|desktop|pictures|all] [--width 390] [--height 844] [--lang en] [--theme light] [--others 1] [--www FOLDER] [--tag NAME]
@@ -193,16 +193,7 @@ async def recorded_instead(page):
 
 
 async def part_check(page):
-    print("Off: everything as before")
     await page.way("live")
-    await page.vocab(proto=False)
-    await page.cards()
-    await page.vocab(proto=False)
-    await page.review("بطة")
-    check("review card: no microphone, the boxes not wrapped", await page.js("return !document.querySelector('.nm-mic, .nm-box, .nm-line') && document.querySelector('.memo').parentElement.className === 'rv-field';"))
-    off = await page.js("const s = getComputedStyle(document.querySelector('.memo')); return [s.padding, s.minHeight].join();")
-    check("the box's own spacing", off == "10px 13px,42px", off)
-
     print("Review card")
     await page.cards()
     await page.vocab()

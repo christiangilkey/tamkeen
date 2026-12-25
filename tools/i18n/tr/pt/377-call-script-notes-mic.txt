@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	O que vocês dois dizem
+80d60a16	O que vocês dois dizem aparece aqui. Toque numa palavra para ver o que significa.
+d0442824	Mais recentes
+1e180449	Seu erro
+44cfef2b	A frase inteira
+1d703209	O Tamkeen pode ter ouvido errado.
+b8a7b7dc	Escolha de palavras
+e134211e	Parar de ouvir
+bb2be28b	Fale para escrever
+689e8f98	Ouvir neste idioma: {0}
+ccc70f2d	Correções
+90d791ee	As correções estão pausadas por enquanto. A chamada continua.
+20ce589e	O que você diz vai para o Google. Isso é escrito nesta tela durante a chamada, e o Tamkeen não guarda nada. Dependendo do plano da sua chave, o Google pode usar isso para melhorar os produtos dele, e pessoas podem analisar o conteúdo.

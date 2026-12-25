@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	L'appel vocal occupe maintenant tout l'écran et écrit ce que vous dites tous les deux. Vous pouvez toucher n'importe quel mot tout de suite.
+1645ab63	Vos erreurs pendant un appel sont barrées. Touchez-en une pour voir pourquoi, ou désactivez les corrections.
+76e88a19	Il y a maintenant un micro dans vos zones de notes, pour dicter vos notes.
+6ee0f6b6	Les fenêtres et les icônes des cartes dans le jeu ont maintenant son style pixel.

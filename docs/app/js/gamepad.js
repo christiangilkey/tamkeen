@@ -27,6 +27,7 @@ import {
 import { screenLayer } from "./padscreens.js";
 import { icon } from "./icons.js";
 import { openSelectSheet } from "./components/selectsheet.js";
+import { stopTyping } from "./micturn.js";
 
 const SCROLL_SPEED = 1400;  // pixels a second, a stick pushed all the way
 const CAPTURE_MS = 8000;
@@ -404,6 +405,7 @@ const BOXES = [".fix-back", ".tour", ".modal-back", "#ctxmenu:not([hidden])", ".
   '[role="dialog"]:not(.rv):not(.word-bubble)', '[role="alertdialog"]', '[aria-modal="true"]:not(.rv)'].join(", ");
 
 /** The box open over the page, if any (the one on top): the controller moves inside it only. */
+export const topBox = () => overlay();
 function overlay() {
   // (a game's page with the reviewer docked in it, the farm or the fishing pond, is the reviewer's screen, not a box
   // over it: its cards take A and the answer buttons as the plain reviewer's do; a choice box opened over it is one)
@@ -772,6 +774,7 @@ export function pressHighlighted() {
  *  of that tab"), instead of going to another page, or leaving the app from Home, with the popup still open. */
 export function closeTopBox() {
   const box = overlay();
+  if (stopTyping(box)) return true; // (a notes box is listening, notes_mic: that first, then what it is in)
   if (box) { closeBox(box); return true; }
   // a live battle (game/livebattle-ui.js) covers the page: back is its X, which asks "Leave the battle?" first
   // (else the page under the battle would change, unseen, while the fight went on)
@@ -784,6 +787,7 @@ export function closeTopBox() {
 
 function back() {
   const box = overlay();
+  if (stopTyping(box)) return;
   if (box) { closeBox(box); return; }
   const top = topArea();
   const screen = top || screenLayer(SCREEN_TOOLS);

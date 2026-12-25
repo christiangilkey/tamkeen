@@ -1,4 +1,4 @@
-"""The voice call's whole-screen script (prototype call_script), played with a pretend Google in a hidden browser: checks
+"""The voice call's whole-screen script (call_script, released in v0.99.7), played with a pretend Google in a hidden browser: checks
 and pictures. Nothing is sent anywhere: the page's WebSocket, the key check and every AI request are replaced before the
 call starts, the key is made up, and the microphone is the browser's own test sound.
 
@@ -347,19 +347,6 @@ async def play(page):
     await page.shot("17-corrected-light")
     await shut(page)
     await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
-
-    # ---- everyone else: the call as it was
-    await page.js("localStorage.removeItem('tamkeenPrototype'); localStorage.setItem('callPrivacyTold', '1'); return 1;")
-    await start(page)
-    await page.js(f"Object.assign(window.__g, {json.dumps(ES, ensure_ascii=False)}); return 1;")
-    check("switch off: the old screen", await page.js(OPEN % '"es"') == "call" and await page.js("return !document.querySelector('.vcs, .vc-whole, .vc-fixes');"))
-    setup = await page.js("return JSON.stringify(__g.sent[0].setup);")
-    check("switch off: Google gets what it got before", "inputAudioTranscription" not in setup and "CORRECTIONS, SPOKEN" in setup)
-    await page.js("await __g.ai('¡Hola! ¿Qué tal? Me gusta'); await __g.me('Mi hermana es alto.'); __g.turn(); return 1;")
-    await asyncio.sleep(1)
-    check("switch off: no corrections are asked for, my words don't show", await page.js("return __g.asked.length === 0 && !document.querySelector('.vc').textContent.includes('hermana');"))
-    await page.shot("18-old-screen-unchanged")
-    await shut(page)
 
 
 async def start(page):

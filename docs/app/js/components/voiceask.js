@@ -31,6 +31,7 @@ import { isPhrase, wordKey } from "../addwords.js";
 import { askExamples, askPrompt, cleanAsk, hearingTag, hearingWays, readQuestion, toEnglish, translationsFor } from "../voiceask.js";
 import { hasNative, quoteMarks } from "../voiceask-native.js";
 import { feature } from "../prototype.js";
+import { otherSound } from "../micturn.js";
 import { pickDictionaryMeaning } from "./dictpick.js";
 
 const browserRecognition = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -185,6 +186,7 @@ export function openVoiceAsk({ existing = () => [], addCards = () => {} } = {}) 
   async function listenOnce() {
     if (busy) { if (active) active.stop(false); return; }
     busy = true;
+    otherSound();  // (voice typing in a notes box lets go of the microphone: micturn.js)
     stopSaying();
     let heard = null, problem = "", micBlocked = false;
     try {

@@ -95,8 +95,8 @@ test("Add words waits for the last words, but not for ever", async () => {
   await settleVoiceTyping(30);
 });
 
-test("a hidden prototype, one shared piece of code, and the phone gets it", () => {
-  assert.ok(PROTOTYPES.notes_mic);
+test("released, one shared piece of code, and the phone gets it", () => {
+  assert.equal(PROTOTYPES.notes_mic.released, true);
   assert.match(src("web/js/components/notesmic.js"), /if \(!feature\("notes_mic"\)\) return null;/);
   for (const p of ["web/js/pages/review.js", "web/js/components/wordeditor.js", "web/js/components/wordbuilder.js"]) {
     assert.match(src(p), /notesMic\(/, p);

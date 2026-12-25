@@ -774,7 +774,7 @@ export function pressHighlighted() {
  *  of that tab"), instead of going to another page, or leaving the app from Home, with the popup still open. */
 export function closeTopBox() {
   const box = overlay();
-  if (stopTyping(box)) return true; // (a notes box is listening, prototype notes_mic: that first, then what it is in)
+  if (stopTyping(box)) return true; // (a notes box is listening, notes_mic: that first, then what it is in)
   if (box) { closeBox(box); return true; }
   // (prototype cancel_card: an attack's card or question is up: back is its Cancel, and the battle goes on; the card's own
   // settings, open over it, go first)

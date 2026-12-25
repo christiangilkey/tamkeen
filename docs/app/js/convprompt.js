@@ -121,45 +121,50 @@ const DEBATE = () => [
  * feedback (converse2.js promptV3 and converse.js mockPastePrompt take it as `spoken`). `notes.interview`: the mock
  * OPI, where nothing is corrected before the end and `notes.rule` works out the level. `notes.call`: a call inside
  * Tamkeen (voicecall.js), where the words on screen are tapped to be kept: no "save", no saved words, no export.
+ * `notes.quiet` (prototype call_script): the call's screen marks the mistakes, so the AI never speaks of them (the owner,
+ * 2026-12-25: "don't have the AI mention it while you're talking to it"). The interview keeps its own rule.
  */
 export function voiceRules(L, explain, notes = {}) {
   const out = [
     `WE ARE TALKING, NOT TYPING. ${notes.call ? "This is a voice call, so everything you say is heard." : "I use your voice mode, so everything you say is read aloud."} Speak in plain spoken sentences only: no lists, numbering, headings, symbols, emoji or formatting, and never read any out. Keep each turn short, one to three sentences, ask one thing at a time, then stop and let me talk. My words reach you through speech recognition: if something sounds odd, take the most likely meaning or ask me to say it again, and never comment on spelling or punctuation.`,
   ];
   if (!notes.interview) {
-    out.push("", `CORRECTIONS, SPOKEN. When I make a real mistake (grammar, a wrong word, or something a native speaker wouldn't say), answer me first, then add one short correction the way a friend would, for example "By the way, you'd say: …" with the right sentence in ${L}, and at most a few words in ${explain} on why. At most one correction a turn; let small slips go${notes.dialect ? `, and never "correct" the normal forms of ${L} into Standard Arabic` : ""}; then carry on. When I said it well, say nothing about it.`,
+    out.push("", notes.quiet ? `NO CORRECTIONS. Never correct me or comment on my mistakes, my level or how I speak, not even kindly or in passing, and never ask me to say something again because it was wrong; just answer naturally. The app shows me my mistakes on the screen. This comes before anything else in these instructions.`
+      : `CORRECTIONS, SPOKEN. When I make a real mistake (grammar, a wrong word, or something a native speaker wouldn't say), answer me first, then add one short correction the way a friend would, for example "By the way, you'd say: …" with the right sentence in ${L}, and at most a few words in ${explain} on why. At most one correction a turn; let small slips go${notes.dialect ? `, and never "correct" the normal forms of ${L} into Standard Arabic` : ""}; then carry on. When I said it well, say nothing about it.`,
       "", `HELP. If I say "help", step out for a moment: one idea in ${explain} of what I could say, then one short example sentence in ${L}, and carry on.`);
   }
   if (!notes.call) out.push("", `SAVING WORDS. If I say "save" and a word or phrase, say only "Saved:" and the word, then carry on where we were${notes.interview ? " (this is allowed during the interview)" : ""}. If I just say "save", save the new words from your last turn and say them back the same way.`);
   out.push("", notes.interview
     ? `THE END. After the wind-down, or as soon as I say "stop", "finish" or "done", step out of the interview and give me my result, spoken in ${explain}, in about a minute: the level you estimate, worked out by this rule and not by impression: ${notes.rule} Say plainly that it is a practice estimate from one interview, not an official rating. Then what held up and what broke down, my two or three most important corrections (what I said, then the better way, in ${L}), ${notes.call ? "and " : ""}one or two things to practise next${notes.call ? ". Then say goodbye." : `, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`}`
-    : `THE END. When I say "stop", "finish" or "done", or the conversation reaches its natural end, step out and give me a short spoken summary in ${explain}, under a minute: one or two things I did well${notes.goals ? ", which of my goals I reached" : ""}, my two or three most useful corrections (what I said, then the better way, in ${L})${notes.secrets ? `, ${notes.call ? "and " : ""}what you had decided in secret` : ""}${notes.call ? ". Then say goodbye." : `, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`}`);
+    : `THE END. When I say "stop", "finish" or "done", or the conversation reaches its natural end, step out and give me a short spoken summary in ${explain}, under a minute: one or two things I did well${notes.goals ? ", which of my goals I reached" : ""}${notes.quiet ? ", and nothing about my mistakes" : `, my two or three most useful corrections (what I said, then the better way, in ${L})`}${notes.secrets ? `, ${notes.call ? "and " : ""}what you had decided in secret` : ""}${notes.call ? ". Then say goodbye." : `, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`}`);
   if (!notes.call) out.push("", ...exportRules(L, explain));
   return out;
 }
 
 /**
  * The prompt for these choices. `c`: settle()'s choices plus `picked` (the ticked words' texts, or null for the whole
- * folder); `lang`: the language being learned; `call`: for a call inside Tamkeen (voicecall.js), not to be pasted; `explain`: the learner's own language, for help and the summary;
+ * folder); `lang`: the language being learned; `call`: for a call inside Tamkeen (voicecall.js), not to be pasted; `quiet`
+ * (a call only): the AI never speaks of the learner's mistakes, as the screen marks them; `explain`: the learner's own language, for help and the summary;
  * `words`: the folder's words (free conversation only). "" if nothing fits.
  */
-export function buildPrompt(c, { lang, explain = "English", words = [], done = {}, rand = Math.random, call = false } = {}) {
-  const spoken = call ? (L, ex, notes) => voiceRules(L, ex, { ...notes, call: true }) : voiceRules;
+export function buildPrompt(c, { lang, explain = "English", words = [], done = {}, rand = Math.random, call = false, quiet = false } = {}) {
+  quiet = quiet && call;
+  const spoken = call ? (L, ex, notes) => voiceRules(L, ex, { ...notes, call: true, quiet }) : voiceRules;
   const ch = settle(c, lang);
   if (!lang) return "";
   const topic = ch.topic === "Just chat" ? "" : ch.topic;
   const focus = ch.focus.map((id) => pointOf(lang, ch.variety, id));
-  if (ch.mode === "grammar") return drillPrompt(ch, { lang, explain, done, spoken });
+  if (ch.mode === "grammar") return drillPrompt(ch, { lang, explain, done, spoken, quiet });
   if (ch.mode === "opi") {
     if (ch.item === INTERVIEW) {
       return beforeBegin(mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand, spoken }),
         focusLines(focus, { interview: true }));
     }
-    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, extra: focusLines(focus), spoken });
+    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, extra: focusLines(focus, { quiet }), spoken });
   }
   const picked = Array.isArray(c && c.picked) ? c.picked : null;
   return promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand, picked), level: ch.level,
-    extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus)], spoken });
+    extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus, { quiet })], spoken });
 }
 
 /** Lines put in just before a prompt's last paragraph ("Begin now ..."). */
@@ -174,12 +179,12 @@ function beforeBegin(text, lines) {
  * the summary, export) turned into a 5-10 minute drill of one ladder point: its opening line and topic replaced, the
  * drill's steps added, and a first turn that explains the point before the first question.
  */
-function drillPrompt(ch, { lang, explain, done, spoken }) {
+function drillPrompt(ch, { lang, explain, done, spoken, quiet = false }) {
   const point = drillPoint(ch, lang, done);
   if (!point) return "";
   const L = languageName(lang, ch.variety);
   const text = promptV3({ lang, variety: ch.variety, explain, topic: `my own life and everyday situations, chosen so that I must use ${point.title}`,
-    level: ch.level, extra: drillLines(point, L, explain), spoken });
+    level: ch.level, extra: drillLines(point, L, explain, { quiet }), spoken });
   if (!text) return "";
   const at = text.lastIndexOf("\n\nBegin now");
   const open = `Begin now: in ${explain}, tell me in one or two sentences what we will practise, with one short example in ${L}; then ask me your first easy question, in ${L}, and nothing else.`;

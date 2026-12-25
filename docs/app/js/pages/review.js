@@ -55,6 +55,9 @@ import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, bar
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture, pictureTip } from "../components/cardpic.js";
+import { notesMic } from "../components/notesmic.js";
+import { otherSound, voiceTyping } from "../micturn.js";
+import { cardDialect } from "../voiceplay.js";
 import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
@@ -152,19 +155,19 @@ const SOUND = {
 };
 
 const ICON = {
-  close: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
-  undo: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg>`,
-  gear: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
-  yes: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
-  no: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  close: `<svg data-ic="close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  undo: `<svg data-ic="undo" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg>`,
+  gear: `<svg data-ic="settings" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
+  yes: `<svg data-ic="check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  no: `<svg data-ic="close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
   paste: CARD_ICONS.paste,
   copy: CARD_ICONS.copy,
   check: CARD_ICONS.check,
   bulb: CARD_ICONS.bulb,
   down: CARD_ICONS.down,
-  trash: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 11.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 10.8v5.2M14 10.8v5.2"/></svg>`,
-  sound: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
-  clock: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/></svg>`,
+  trash: `<svg data-ic="trash" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 11.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 10.8v5.2M14 10.8v5.2"/></svg>`,
+  sound: `<svg data-ic="sound" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
+  clock: `<svg data-ic="clock" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/></svg>`,
 };
 /** The banner's icon: two cards, one behind the other. */
 export const CARDS_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="7.5" y="3.5" width="12" height="15" rx="2.5" transform="rotate(8 13.5 11)"/><rect x="4.5" y="5.5" width="12" height="15" rx="2.5" fill="currentColor" fill-opacity=".22"/></svg>`;
@@ -557,7 +560,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       // (a box that is on screen: one left in the page but not shown must not hold the countdown for good.
       // .cue-box: a game's choice box, game/cue-ui.js)
       overlay: !settings.hidden || Boolean(asking) || hold() || [...document.querySelectorAll(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")].some((box) => box.getClientRects().length > 0),
-      editing: Boolean(editing),
+      editing: Boolean(editing) || mics.some((m) => m.busy()),  // (notes being spoken wait as notes being typed do)
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
       listening: Boolean(listen) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
@@ -738,6 +741,33 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     listen = run;
     return true;
   }
+  // ----- the microphone in the notes boxes (components/notesmic.js, prototype notes_mic) -----
+  // Its words are the card's it was tapped on: what comes after that card was answered (the last word of a sentence,
+  // or a recording still being written down) is added to that card's notes, not to the next one's.
+  let mics = [];  // those of the card on the table
+  function notesMicOf(v, field, box) {
+    return notesMic(box, {
+      study: () => studyOf(v),
+      variety: () => cardDialect(v),
+      stopAudio: () => {
+        if (editing) closeEditor(true);
+        cutListen(true);
+        try { stopAudio(); } catch { /* the page's player is gone */ }
+        audioOverAt = 0;
+      },
+      changed: () => { if (!closed && face.contains(box)) { more(); watchSide(); } },
+      late: (put) => {
+        if (v.deleted) return;
+        const value = put(String(v[field] || ""));
+        if (value === String(v[field] || "")) return;
+        edit(v, field, value);
+        flushEdits();
+        const now = !closed && flipped && todo[0] === v ? face.querySelector(`.rv-details .${field}`) : null;  // (it is back: Undo)
+        if (now) { now.value = value; fit(now); more(); }
+      },
+    });
+  }
+
   /** Stop waiting for the word and sentence (`stop`: and silence them: the card answered, gone or closed). */
   function cutListen(stop = false) {
     if (!listen) return;
@@ -1048,6 +1078,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     vowelled = "";
     // (the meaning is the line under the word, tapped to type over: the owner, 2026-11-27, dropped the repeated
     // Meaning box here; the card's meaning itself is untouched)
+    // (their microphones first: a box is measured with its text clear of them)
+    mics = ["notes", "memo"].map((field) => notesMicOf(v, field, face.querySelector(`.rv-details .${field}`))).filter(Boolean);
     for (const field of ["notes", "memo"]) {
       const box = face.querySelector(`.rv-details .${field}`);
       box.value = v[field] || "";
@@ -1081,6 +1113,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** Put todo[0] on the table (its back, when an answer has just been taken back). */
   function show(showBack = false) {
     cutListen(true);  // (the next card never plays over the last one's sentence)
+    otherSound();     // (nor is it listened over: voice typing stops with its card)
+    mics = [];
     panel.hidden = true;
     $(".rv-wrap").hidden = false;
     actions.hidden = false;
@@ -1158,6 +1192,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   async function grade(rating, from = "") {
     if (!flipped || busy || !todo.length || hold()) return;
     cutListen(true);  // (answered: the sentence still to come is not played)
+    otherSound();     // (and voice typing stops, its words kept: notesMicOf)
     if (practising) return practiseAnswer(rating, from);
     here();
     if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
@@ -1479,6 +1514,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function askDelete(v) {
     if (asking || busy || !flipped || todo[0] !== v) return;
+    otherSound();
     flushEdits();
     // The box comes up whole (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
     // response"): whether Anki loses a card too is looked up first. Its warning used to arrive a moment after the
@@ -1948,6 +1984,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       return;
     }
     if (hold()) return;  // (docked: a spot check in the game has the keys)
+    if (e.key === "Escape" && voiceTyping()) { e.preventDefault(); if (dock) e.stopPropagation(); otherSound(); return; }  // (Esc stops the listening first)
+    if ((e.key === " " || e.key === "Enter") && e.target.closest && e.target.closest(".nm-mic, .nm-lang")) return;  // (they press that button)
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("input, textarea, select")) {  // typing: only Esc means anything, and it leaves the box
       if (e.key === "Escape") { e.preventDefault(); if (dock) e.stopPropagation(); e.target.blur(); }
@@ -2083,6 +2121,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function close(byHistory = false) {
     if (closed) return;
     cutListen(true);
+    otherSound();  // (voice typing stops; its last words still reach their card: notesMicOf)
     if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;

@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	La chiamata vocale ora occupa tutto lo schermo e scrive quello che dite tutti e due. Puoi toccare subito qualsiasi parola.
+1645ab63	I tuoi errori in una chiamata vengono barrati. Toccane uno per vedere perché, oppure disattiva le correzioni.
+76e88a19	Ora c'è un microfono nei riquadri delle note, così puoi dettare le tue note.
+6ee0f6b6	Le finestre e le icone delle carte nel gioco ora hanno il suo stile pixel.

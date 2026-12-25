@@ -1,0 +1,145 @@
+/* The game's look for what opens over a game screen, and for the cards in it (prototype game_popups; DESIGN.md sections
+   6 to 8; the owner, 2026-12-25: "some things in the pop-ups in adventure mode don't get the gamified screen look").
+   `.px-game` is on the page only while a game fills the screen and the switch is on (js/gamelook.js), so nothing here can
+   touch a study screen. The frame is the game panels' own (game-art/ui/panel_step.png), the corners the ones the game's
+   buttons already have, the raised button the spot check's (review.css .rp-opt). The icons: js/pixelicons.js. */
+.px-game {
+  /* a filled thing's corner, stepped twice; and an outlined one's: the one pixel at its corner left out */
+  --px-step: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+  --px-notch: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px-frame: url("../game-art/ui/panel_step.png");
+}
+@media (prefers-color-scheme: dark) { .px-game:not([data-theme="light"]) { --px-frame: url("../game-art/ui/panel_step_dark.png"); } }
+.px-game[data-theme="dark"] { --px-frame: url("../game-art/ui/panel_step_dark.png"); }
+
+/* ---------- the popup itself ----------
+   (Get more words and the farm's question card came with a game look of their own: they keep it.) */
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .sel-sheet-back, .ctxmenu, .toasts, .tour, .rv-settings, .rv-ask) {
+  --r-s: 0px; --r-l: 0px; --r-pill: 0px; --surface: var(--game-panel);
+  font-family: var(--fun-font); font-variant-ligatures: none;
+}
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back) .modal-box, .sel-sheet, .tour-card, .rv-settings, .rv-ask-box) {
+  background: transparent; box-shadow: none; border: 12px solid transparent; border-radius: 0;
+  border-image: var(--px-frame) 3 fill / 12px stretch; image-rendering: pixelated;
+}
+/* (a menu is under a game on the plain layer: over it here) */
+.px-game .ctxmenu { z-index: 90; background: transparent; box-shadow: none; border: 8px solid transparent; border-image: var(--px-frame) 3 fill / 8px stretch; image-rendering: pixelated; }
+/* (the frame takes some of the room the padding had) */
+.px-game .modal-back:not(.mw-back, .farm-q-back, .gm-back, .cb-back) :is(.modal-head, .modal-body) { padding-inline: var(--s-12); }
+.px-game .modal-back:not(.mw-back, .farm-q-back, .gm-back, .cb-back) .modal-head { padding-top: var(--s-4); }
+.px-game .modal-back:not(.mw-back, .farm-q-back, .gm-back, .cb-back) .modal-body { padding-bottom: var(--s-12); }
+.px-game .sel-sheet { padding: var(--s-8) 0; }
+.px-game .sel-sheet::before { display: none; } /* (the little bar to pull at: the frame says "a sheet" already) */
+.px-game .tour-card { padding: var(--s-8); }
+.px-game .tour-hole { border-radius: 0; }
+
+/* ---------- its words ----------
+   Its own words in the pixel font; what is studied or typed, and a long explanation, in the font they always have. (An
+   alphabet the pixel font lacks falls to the app's fonts for it: --fun-font ends in --ui-font.) */
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .sel-sheet-back, .tour, .rv-ask) :is(h1, h2, h3, h4, .display-font) {
+  font-family: var(--fun-font); font-variant-ligatures: none; font-variation-settings: normal; }
+.px-game .modal-back:not(.mw-back, .farm-q-back, .gm-back) .modal-head h2 { font-size: var(--fs-26); font-weight: 600; text-align: center; text-wrap: balance; }
+.px-game .modal-back:not(.mw-back, .farm-q-back, .gm-back) .modal-head:has(> [data-close]) h2 { padding-inline-start: var(--s-48); }
+.px-game :is(.modal-back:not(.mw-back), .rv-settings, .rv-ask) :is(input, textarea, select, [contenteditable="true"]),
+.px-game .px-long { font-family: var(--ui-font); font-variant-ligatures: normal; }
+.px-game :is(.modal-back, .sel-sheet-back) [lang]:not(.ar) { font-family: var(--ui-font); font-variant-ligatures: normal; }
+.px-game :is(.modal-back, .sel-sheet-back) :is([lang="ar"], [lang="fa"], [lang="ur"], .ar) { font-family: var(--ar-font); }
+.px-game .modal-body .confirm-text { font-size: var(--fs-16); text-align: center; }
+.px-game .modal-body .confirm-text.px-long { text-align: start; }
+
+/* ---------- its buttons ---------- */
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .sel-sheet-back, .ctxmenu, .tour, .rv-settings, .rv-ask) :is(button, .btn):not(.link) { border-radius: 0; clip-path: var(--px-notch); }
+.px-game :is(.modal-back, .tour, .rv-settings, .rv-ask) :is(button, .btn, input, textarea, select):focus-visible { outline-offset: -2px; }
+.px-game .modal-back:not(.mw-back, .farm-q-back) .modal-body :is(button, .btn):not(.link, .icon) { min-height: 44px; }
+/* The ones that do something stand up, with a darker edge under them, and sink when pressed. */
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back, .gm-back), .tour, .rv-ask) :is(.confirm-buttons button, button.primary, .btn.primary, button.danger-solid, .btn.danger-solid, .tour-buttons button, .rv-ask-actions button) {
+  --px-face: color-mix(in srgb, var(--ink) 14%, var(--game-panel)); --px-sink: 3px;
+  background: var(--px-face); clip-path: var(--px-step); border: 0; border-bottom: 5px solid color-mix(in srgb, var(--game-black) 32%, var(--px-face)); transition: transform .06s, border-bottom-width .06s;
+}
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back, .gm-back), .tour) :is(button.primary, .btn.primary) { --px-face: var(--teal); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back, .gm-back), .rv-ask) :is(button.danger-solid, .btn.danger-solid, .rv-delete) { --px-face: var(--danger); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back, .gm-back), .tour, .rv-ask) :is(.confirm-buttons button, button.primary, .btn.primary, button.danger-solid, .btn.danger-solid, .tour-buttons button, .rv-ask-actions button):hover:not(:disabled) {
+  background: var(--px-face); filter: brightness(1.12); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back, .gm-back), .tour, .rv-ask) :is(.confirm-buttons button, button.primary, .btn.primary, button.danger-solid, .btn.danger-solid, .tour-buttons button, .rv-ask-actions button):active:not(:disabled) {
+  transform: translateY(3px); border-bottom-width: 2px; margin-bottom: var(--px-sink); }
+.px-game .confirm-buttons button { min-width: 0; white-space: normal; line-height: var(--lh-head); padding-inline: var(--s-8); }
+.px-game .sel-opt { min-height: 48px; }
+.px-game .ctxmenu button { min-height: 44px; }
+
+/* the way out: a pixel cross on a button of its own (its ✕ is a letter; the picture is pixelicons.js's) */
+.px-game .modal-back:not(.mw-back, .farm-q-back) .modal-head > [data-close] {
+  position: relative; flex: none; align-self: flex-start; clip-path: var(--px-step); width: 44px; height: 44px; min-width: 44px; gap: 0; padding: 0; border: 0; font-size: 0; color: var(--ink); background: color-mix(in srgb, var(--ink) 14%, var(--game-panel)); }
+.px-game .mw-back .modal-head [data-close] { gap: 0; min-width: 44px; min-height: 44px; padding: 0; font-size: 0; }
+.px-game .modal-back .modal-head > [data-close]::before {
+  content: ""; width: calc(16 * var(--px-2, 1.5px)); height: calc(16 * var(--px-2, 1.5px)); background: currentColor;
+  -webkit-mask: var(--px-close) center / 100% 100% no-repeat; mask: var(--px-close) center / 100% 100% no-repeat; }
+
+/* ---------- what is typed in, ticked or picked ---------- */
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .rv-settings) :is(input:not([type]), input[type="text"], input[type="url"], input[type="search"], input[type="password"], input[type="email"], input[type="number"], input[type="time"], input[type="date"], select, textarea) {
+  min-height: 44px; border: 2px solid color-mix(in srgb, var(--ink-2) 70%, transparent); border-radius: 0; clip-path: var(--px-notch); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .rv-settings) :is(input, textarea, select):focus-visible { border-color: var(--teal); outline: none; }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .rv-settings) :is(input[type="checkbox"], input[type="radio"]):not(.switch) {
+  -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0;
+  border: 2px solid var(--ink-2); border-radius: 0; background: var(--surface-2); clip-path: var(--px-notch); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .rv-settings) :is(input[type="checkbox"], input[type="radio"]):not(.switch):checked { border-color: var(--teal); background: var(--teal); }
+.px-game :is(.modal-back:not(.mw-back, .farm-q-back), .rv-settings) :is(input[type="checkbox"], input[type="radio"]):not(.switch):checked::before {
+  content: ""; width: 16px; height: 16px; background: var(--teal-ink); -webkit-mask: var(--px-check) center / 100% 100% no-repeat; mask: var(--px-check) center / 100% 100% no-repeat; }
+
+/* (the picture box's own-picture row: a row, not a box round its buttons) */
+.px-game .cp-back .cp-own { display: flex; padding-inline: 0; background: none; }
+
+/* ---------- the messages ----------
+   On the study side they sit at the bottom, under a game's screen (50 under 70): "Marked important" was never seen in a
+   run. Here they come in over the arena, clear of the answer buttons, and over a popup. */
+.px-game .toasts { z-index: 97; top: calc(var(--s-64) + env(safe-area-inset-top, 0px)); bottom: auto; }
+.px-game .toast { box-shadow: none; clip-path: var(--px-step); }
+
+/* ---------- Ask by voice: the big button square and stepped; listening, it flashes inside its own edge ---------- */
+.px-game .modal-back:not(.mw-back, .farm-q-back) button.vq-mic:not(.link), .px-game .fix-ico { border-radius: 0; clip-path: var(--px-step); }
+.px-game .vq-mic[data-state="rec"] .vq-level { inset: 6px; border-radius: 0; border-color: currentColor; }
+
+/* ---------- the microphone in a card's notes (app.css .nm-): a stepped button; listening, its edge and the line's dot flash ---------- */
+.px-game .nm-ico, .px-game .nm-mic[data-state="rec"] .nm-ico { border-radius: 0; clip-path: var(--px-step); }
+.px-game .rv-docked .rv-card .nm-mic { clip-path: none; } /* (its press area, bigger than what is seen) */
+.px-game .nm-mic[data-state="rec"] .nm-ico::after { inset: 2px; border-radius: 0; border-color: currentColor; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
+.px-game .nm-line[data-state="rec"] .nm-dot { border-radius: 0; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
+
+/* ---------- the arena's own buttons: Step away, the jump, the relic's, a chest's ---------- */
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away) { border-radius: 0; clip-path: var(--px-step); }
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away):focus-visible { outline-offset: -4px; }
+
+/* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
+.px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }
+.px-game .rv-docked .rv-settings :is(.rv-check, .rv-note, .rv-keys) { font-size: var(--fs-14); }
+.px-game .rv-docked .rv-settings :is(.rv-chips button, .rv-help) { min-height: 44px; }
+.px-game .rv-docked .rv-check { min-height: 44px; }
+.px-game .rv-docked .rv-ask-box { padding: var(--s-16) var(--s-12) var(--s-12); }
+.px-game .rv-docked .rv-ask-icon { border-radius: 0; clip-path: var(--px-step); }
+.px-game .rv-docked .rv-ask-actions button { min-width: 0; }
+.px-game .rv-docked .rv-ask-actions .rv-delete { color: var(--teal-ink); }
+.px-game .rv-docked .rv-card :is(button, .btn) { border-radius: 0; clip-path: var(--px-step); }
+.px-game .rv-docked .rv-card :is([aria-pressed="true"], .folder-chip, .cp-add) { clip-path: var(--px-notch); } /* (an outline: its corner pixel left out) */
+.px-game .rv-docked .rv-card :is(.rv-trans-btn, .cp-add, .rv-listen button, .vi-btn, .folder-chip) { min-height: 44px; }
+.px-game .rv-docked .rv-top button:not(.rv-streak) { width: 44px; height: 44px; }
+/* (the pixel font is wider than the plain one: the tiles stand closer, so that their names needn't shrink so far) */
+.px-game .rv-docked .vi-tools { gap: var(--s-4); }
+.px-game .rv-docked :is(.rv-field textarea, .rv-field input[type="text"], .rv-editbox) { border-radius: 0; border-width: 2px; clip-path: var(--px-notch); }
+.px-game .rv-docked .rv-paste { min-height: 44px; font-size: var(--fs-14); }
+.px-game .rv-docked .rv-trash { width: 44px; height: 44px; }
+
+/* ---------- the keyboard is up: a popup keeps to the room above it, its buttons in view ---------- */
+.px-keys .modal-back { inset: auto 0; top: var(--px-top); height: var(--px-room); }
+.px-keys .modal-back .modal-box { max-height: 100%; padding-bottom: 0; }
+
+/* (a small phone: the row of tools reaches nearly to the card's frame, or "Important" breaks in two) */
+@media (max-width: 380px) { .px-game .rv-docked .vi-tools { margin-inline: calc(-1 * var(--s-16)); } }
+@media (max-width: 640px) {
+  .px-game .modal-back:not(.mw-back, .farm-q-back) :is(.modal-box, .modal-box.wide) { border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .px-game :is(.confirm-buttons, .tour-buttons, .rv-ask-actions) button { transition: none; }
+  .px-game .nm-mic[data-state="rec"] .nm-ico::after, .px-game .nm-line[data-state="rec"] .nm-dot { animation: none; }
+}

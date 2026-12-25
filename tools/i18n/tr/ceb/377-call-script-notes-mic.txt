@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	Ang gisulti ninyong duha
+80d60a16	Makita dinhi ang gisulti ninyong duha. I-tap ang usa ka pulong aron makita ang kahulogan niini.
+d0442824	Pinakabag-o
+1e180449	Imong sayop
+44cfef2b	Ang tibuok sentence
+1d703209	Basin sayop ang pagkadungog sa Tamkeen nimo.
+b8a7b7dc	Pagpili sa pulong
+e134211e	Hunong sa pagpaminaw
+bb2be28b	Sulti aron makasulat
+689e8f98	Paminaw niining pinulongan: {0}
+ccc70f2d	Mga koreksyon
+90d791ee	Gihunong una ang mga koreksyon. Padayon ang tawag.
+20ce589e	Moadto sa Google ang imong isulti. Isulat kini niining screen samtang nagtawag, ug dili kini tipigan sa Tamkeen. Depende sa plan sa imong key, mahimong gamiton kini sa Google aron mapaayo ang mga produkto niini, ug mahimong susihon kini sa mga tawo didto.

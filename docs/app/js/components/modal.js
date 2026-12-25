@@ -2,6 +2,10 @@
 // Shared by the desktop app and the phone.
 
 import { h } from "../app.js";
+import { watchGameLook } from "../gamelook.js";
+
+// While a game is on screen, every popup wears its look (prototype game_popups): this box needs nothing of its own for it.
+if (typeof document !== "undefined") watchGameLook();
 
 /**
  * Open a box. `canClose: false` makes one that must be answered (no ✕, Esc does nothing).

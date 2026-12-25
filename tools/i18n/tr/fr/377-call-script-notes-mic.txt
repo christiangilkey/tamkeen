@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	Ce que vous dites tous les deux
+80d60a16	Ce que vous dites tous les deux s'affiche ici. Touchez un mot pour voir ce qu'il veut dire.
+d0442824	Le plus récent
+1e180449	Votre erreur
+44cfef2b	La phrase entière
+1d703209	Tamkeen vous a peut-être mal entendu.
+b8a7b7dc	Choix des mots
+e134211e	Arrêter l'écoute
+bb2be28b	Parler pour écrire
+689e8f98	Écouter dans cette langue : {0}
+ccc70f2d	Corrections
+90d791ee	Les corrections sont en pause pour l'instant. L'appel continue.
+20ce589e	Ce que vous dites est envoyé à Google. C'est écrit sur cet écran pendant l'appel, et Tamkeen ne le garde pas. Selon la formule de votre clé, Google peut l'utiliser pour améliorer ses produits, et des personnes peuvent l'examiner.

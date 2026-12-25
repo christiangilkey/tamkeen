@@ -41,9 +41,9 @@ function page() {
   return { doc, root, styles, head, open: (el) => { children.push(el); changed(); return el; }, close: (el) => { children.splice(children.indexOf(el), 1); changed(); } };
 }
 
-test("the switch is a prototype, off for everyone else", () => {
-  assert.equal(PROTOTYPES.game_popups.released, false);
-  assert.equal(feature("game_popups"), false);
+test("released: on for everyone, prototypes or not", () => {
+  assert.equal(PROTOTYPES.game_popups.released, true);
+  assert.equal(feature("game_popups"), true);
   setPrototype(true);
   assert.equal(feature("game_popups"), true);
 });
@@ -57,7 +57,7 @@ test("the look is on only with a game on screen and the switch on; popups in pop
   watchGameLook(p.doc, win);
   const on = () => p.root.classList.contains("px-game");
 
-  // an ordinary screen: nothing, with the switch off or on
+  // an ordinary screen: nothing
   const plain = p.open(thing("modal-back", [paragraph("x".repeat(LONG_TEXT + 1))]));
   assert.equal(on(), false);
   setPrototype(true);
@@ -67,14 +67,8 @@ test("the look is on only with a game on screen and the switch on; popups in pop
   assert.equal(plain.words[0].classList.size, 0);
   p.close(second); p.close(plain);
 
-  // the switch off: a game changes nothing
-  setPrototype(false);
+  // the game, a popup over it, and a popup over that one
   const game = p.open(thing("live-wrap"));
-  assert.equal(on(), false);
-  assert.equal(p.head.length, 0);
-
-  // on: the game, a popup over it, and a popup over that one
-  setPrototype(true);
   const words = [paragraph("Leave the run?"), paragraph("a".repeat(LONG_TEXT + 1))];
   const first = p.open(thing("modal-back", words));
   assert.equal(on(), true);
@@ -113,7 +107,6 @@ test("the look is on only with a game on screen and the switch on; popups in pop
 
 test("inGameLook asks for both", () => {
   const doc = (there) => ({ querySelector: (s) => (s === GAME_SCREEN && there ? {} : null) });
-  assert.equal(inGameLook(doc(true)), false);
   setPrototype(true);
   assert.equal(inGameLook(doc(true)), true);
   assert.equal(inGameLook(doc(false)), false);
@@ -223,10 +216,6 @@ test("a game's question over the Battle sheet (Start a new run?) wears the look 
     createElement: () => ({ style: {}, dataset: {}, kids: [], append(...e) { this.kids.push(...e); }, remove() { this.gone = true; } }) };
   let put = null;
   const box = { parentNode: {}, replaceWith: (el) => { put = el; }, querySelectorAll: () => [] };
-  setPrototype(false);
-  gameBox(box, doc, { devicePixelRatio: 2 })();
-  assert.equal(put, null, "off: the box stays where it was");
-  setPrototype(true);
   const done = gameBox(box, doc, { devicePixelRatio: 2 });
   assert.equal(put.className, "px-game");
   assert.equal(put.dataset.theme, "dark", "the frame of the theme chosen");

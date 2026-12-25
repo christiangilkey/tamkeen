@@ -38,11 +38,11 @@ export const EDIT_LABELS = { text: "Edit the word", meaning: "Edit the meaning",
 
 /** The card's own small drawings (the review card's look: a little heavier than icons.js's). */
 export const CARD_ICONS = {
-  paste: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.2"/><path d="M9.5 4.5V3.5h5v1M9.5 11h5M9.5 14.5h3.5"/></svg>`,
-  copy: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></svg>`,
-  check: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
-  bulb: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>`,
-  down: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 13.5v-9h-3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1z"/><path d="M7.5 13.5l3.6 6.6a1.9 1.9 0 0 0 3.5-1.3l-.8-4.3h5a2 2 0 0 0 2-2.4l-1.3-6.4a2 2 0 0 0-2-1.7H7.5"/></svg>`,
+  paste: `<svg data-ic="paste" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.2"/><path d="M9.5 4.5V3.5h5v1M9.5 11h5M9.5 14.5h3.5"/></svg>`,
+  copy: `<svg data-ic="copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></svg>`,
+  check: `<svg data-ic="check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  bulb: `<svg data-ic="bulb" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>`,
+  down: `<svg data-ic="down" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 13.5v-9h-3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1z"/><path d="M7.5 13.5l3.6 6.6a1.9 1.9 0 0 0 3.5-1.3l-.8-4.3h5a2 2 0 0 0 2-2.4l-1.3-6.4a2 2 0 0 0-2-1.7H7.5"/></svg>`,
 };
 
 // ---------------------------------------------------------------- how long a card's audio plays
@@ -112,12 +112,14 @@ export async function pastedInto(notes) {
  *              else `lang` and `dir` (the learner's own language)
  *   multiline  notes: Enter makes a new line, and a Done button puts it away
  *   placeholder  what the empty box says (Memorization notes: memoPlaceholder())
+ *   focus      false: opened without the cursor in it (its microphone was tapped: components/notesmic.js)
+ *   keepOpen() true while losing the focus must not put it away (the system is asking for the microphone)
  *   onInput()  something was typed (the card may need measuring again)
  *   onClose(save, value, next)   it was put away: saved or not, its text, and where the focus went
  * Returns {box, close(save, next)}.
  */
 export function textBox(line, { value = "", label = "", study = "", lang = "", dir = "auto", multiline = false, extra = [],
-  placeholder = "", onInput = () => {}, onClose = () => {} } = {}) {
+  placeholder = "", focus = true, keepOpen = () => false, onInput = () => {}, onClose = () => {} } = {}) {
   const box = document.createElement("textarea");
   box.className = "rv-editbox";
   box.rows = 1;
@@ -175,7 +177,7 @@ export function textBox(line, { value = "", label = "", study = "", lang = "", d
     if (e.key === "Enter" && !multiline) { e.preventDefault(); close(true); }
     else if (e.key === "Escape") { e.preventDefault(); close(false); }
   });
-  box.addEventListener("blur", (e) => { if (!busy) close(true, e.relatedTarget); });
+  box.addEventListener("blur", (e) => { if (!busy && !keepOpen()) close(true, e.relatedTarget); });
   // The Copy button keeps the box open: it never takes the focus from it (nor does the old way of
   // copying, where the clipboard can't be written directly: it selects a hidden box for a moment).
   copy.onclick = async () => {
@@ -186,8 +188,8 @@ export function textBox(line, { value = "", label = "", study = "", lang = "", d
     if (!closed) box.focus({ preventScroll: true });
   };
   grow();
-  box.focus({ preventScroll: true });
-  box.setSelectionRange(box.value.length, box.value.length);
+  if (focus) box.focus({ preventScroll: true });
+  if (focus) box.setSelectionRange(box.value.length, box.value.length);
   box.scrollIntoView({ block: "nearest" });
   return { box, close };
 }

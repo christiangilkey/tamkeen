@@ -1,0 +1,5 @@
+# v0.99.7 release notes (What's new).
+67050970	La trucada de veu ara ocupa tota la pantalla i escriu el que dieu tots dos. Pots tocar qualsevol paraula de seguida.
+1645ab63	Els teus errors en una trucada surten ratllats. Toca'n un per veure per què, o desactiva les correccions.
+76e88a19	Ara hi ha un micròfon a les caselles de notes, perquè puguis dictar les teves notes.
+6ee0f6b6	Les finestres emergents i les icones de les targetes del joc ara tenen el seu estil de píxels.

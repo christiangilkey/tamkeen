@@ -1,0 +1,14 @@
+# The voice call as a script, and the microphone in the notes boxes.
+2485d85d	Was ihr beide sagt
+80d60a16	Hier erscheint, was ihr beide sagt. Tippe auf ein Wort, um zu sehen, was es bedeutet.
+d0442824	Neueste
+1e180449	Dein Fehler
+44cfef2b	Der ganze Satz
+1d703209	Vielleicht hat Tamkeen dich falsch verstanden.
+b8a7b7dc	Wortwahl
+e134211e	Nicht mehr zuhören
+bb2be28b	Sprechen statt tippen
+689e8f98	In dieser Sprache zuhören: {0}
+ccc70f2d	Korrekturen
+90d791ee	Die Korrekturen machen gerade Pause. Der Anruf geht weiter.
+20ce589e	Was du sagst, geht an Google. Während des Anrufs steht es auf diesem Bildschirm. Tamkeen speichert es nicht. Je nach Tarif deines Schlüssels kann Google es nutzen, um seine Produkte zu verbessern, und Menschen dort können es prüfen.
