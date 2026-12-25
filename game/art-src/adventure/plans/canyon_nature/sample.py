@@ -41,9 +41,9 @@ for n in order:
     im = Image.open(build.out_path(n)).convert('RGBA'); w = max(im.width, len(n.replace('decal_', '')) * 3 + 2)
     if x + w > G - 6: x, y, h = 6, y + h + 16, 0
     pos.append((n, im, x, y)); x += w + 10; h = max(h, im.height)
-ay = y; sheet = see.ground(G, y + 64 + 12)     # the walk-under arch put together: feet 64 px apart, the span 16 px above their tops
+ay = y + 28; sheet = see.ground(G, y + 28 + 68 + 8)     # the walk-under arch put together: feet 64 px apart, the span 16 px above their tops
 for n, im, a, b in pos: sheet.alpha_composite(im, (a, b))
-ax = G - 92
+ax = 130
 for k in (0, 1): sheet.alpha_composite(piece('arch_leg', k), (ax + 64 * k, ay + 20))
 sheet.alpha_composite(piece('arch_span'), (ax, ay + 4))
 pos.append(('walk-under arch, joined', None, ax, ay + 2)); SH = sheet.height * 3
