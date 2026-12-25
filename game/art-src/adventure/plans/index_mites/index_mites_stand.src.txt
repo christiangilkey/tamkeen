@@ -1,22 +1,21 @@
 # Index mites, standing (32x32, face left; the front mite's feet on row 30)
 SIZE 32 32
-PART label_mite 8 2
-....^..^..^
-.....^..^..^
+PART label_mite 8 3
+....o|.o|
 .............Q
 ..NN........QP
 .NeWQQQQQQ.QPp
 nNNNQkkQkQQPPp
 .NNNQQkQQkQPp
 nNeWPQPPQPPp
-..NNpPp.pPp
-.....^..^..^
-....^..^..^
-.....~..~..~
+..NNpPpPpPp
+.
+....o|.o|.o|
+....o..o..o
 END
 PART card_mite 1 18
-....^..^..^
-.....^..^..^
+....o|.o|.o|
+.
 ....QQQQQPP
 ....QRRRRRPp
 .NeWQQQkQQPPp
@@ -24,23 +23,22 @@ nNNNQkkkQkQPp
 ..NNQQkQQkQPp
 nNNNQQQkkQPpp
 .NeWPQPQPPpp
-....PPpPp.p
-.....^..^..^
-....^..^..^
-.....~..~..~
+....PPpPppp
+.
+....o|.o|.o|
+....o..o..o
 END
-PART corner_mite 17 16
-.....^..^
-......^..^
-......QQ
-....QQQPPp
+PART corner_mite 17 17
+......o|
+........QQ
+....QQQQPPp
 ...QQkQQPpK
 .NeWQQQkQPPK
 nNNNQkQQQQPp
 ..NNQQQkkQQPp
 nNNNQQQQQQkPP
 .NeWPPPPPPPPp
-.....^..^..^
-....^..^..^
-.....~..~..~
+.
+....o|.o|.o|
+....o..o..o
 END

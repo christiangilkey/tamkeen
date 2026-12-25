@@ -22,6 +22,7 @@ KEY = {
     "y": "f79617", "Y": "f9c22b",                                                                  # brass, gold
     "t": "0b8a8f", "T": "0eaf9b", "u": "30e1b9", "U": "8ff8e2",                                    # teal
     "l": "239063", "L": "1ebc73",
+    "1": "4c3e24", "2": "676633", "3": "966c6c", "4": "ab947a", "5": "fdcbb0",                    # the golem's brown wood
     # the same colours with no outline put round them (a claw tip, a mote of light)
     "!": "c7dcd0", "|": "9babb2", "^": "4d65b4", "~": "484a77", ":": "a884f3", ";": "eaaded", "$": "f9c22b", "'": "fdcbb0",
 }

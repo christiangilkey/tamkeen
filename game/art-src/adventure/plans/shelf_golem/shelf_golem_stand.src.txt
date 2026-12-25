@@ -1,236 +1,222 @@
 # Shelf golem, standing (64x64, faces left; feet on row 62)
 SIZE 64 64
-PART far_upper_arm 32 8
-.CCCB
-.CChBBB
-.CCBBCCBB
-..CBBBCCBBB
-....BBBCCCBBB
-......ABBCCCBBA
-........ABBCCBBA
-..........ABBCBA
-............ABBA
+PART far_upper_arm 33 8
+3C1
+.3C1
+..3C1
+...3C1
+....3C1
+.....3C1
+......3C1
+.......3C1
+........3C1
+.........3C1
+..........3C1
+...........3C1
+............3C1
 END
-PART far_forearm_hand 44 13
-..CCB
-..ChB
-..CBBA
-..CBBA
-..CBA
-..CBA
-..CBA
-...CBA
-...CBA
-...CBA
-...CBA
-...CBA
-...CB
-...CB
-...CB
-...CB
-..CCBA
-..C.B.A
-..C.B.A
-..C.B.!
-..!.B
-....!
+PART far_forearm 46 15
+3C1
+3C1
+3C1
+3C1
+.3C1
+.3C1
+.3C1
+.3C1
+.3C1
+..3C1
+..3C1
+..3C1
+..3C1
+..3C1
+...3C1
+...3C1
+...3C1
+...3C1
+...3C1
+...3C1
 END
-PART far_thigh 35 41
-....CCBBA
-....CCBBA
-...CCBBA
-...CBBBA
-..CCBBA
-..CCBBA
-.CCBBA
-.CBBBA
-.CCBA
+PART far_hand 47 35
+.33CC11
+..3C.C1.C1
+.3C..C1..C1
+.3...C1...1
+......1
 END
-PART far_shin 36 47
-.CCB
-.ChB
-.CBBA
-..CBBA
-...CBA
-....CBA
-....CBBA
-.....CBA
-......CBA
-.......CBA
-.......CBA
-........CBA
+PART far_leg_upper 33 42
+......3CCCC1
+.....3....1
+....3....1
+...3....1
+...3CCCC1
+..3....1
+.3....1
+3....1
+3CCCC1
 END
-PART far_foot 38 58
-......CBBA
-..CCCCBBBA
-.CCBBBABBAA
-!C.!CB.BBAA
+PART far_leg_lower 33 51
+3....1
+.3....1
+.3....1
+..3....1
+..3CCCC1
+...3....1
+...3....1
+....3....1
+....3....1
+.....3....1
 END
-PART lower_a 24 26
-AAAADAAAAAACAAADDC
-DEDDEDDEDCDDEDCBBA
-DAAAAAAAQQAAAACBAA
-EAPPAAHUUhAAAACBBA
-DHeehAuUXuAYYyCBAA
-DWeXWAuUUuAQQPBBAA
+PART far_hook 36 60
+..GggggggK
+hG.......K
 END
-PART lower_b 25 32
-EWeeWATuuTAMMmCBBA
-DwWWwAGTtgAbbNCBAA
-DGwwgADDEDDCDDCBBA
-DDEDDDCBCCBCBCCBAA
-CCBCBBAQQPAAAABBAA
-DAAAAAAQkPAtTACBBA
+PART bottom_a 28 24
+4444444444443C11
+433333332333CC11
+43AAAAAAAAAA3C11
+43APPAAAQQAA3C11
+43HeehAHUUhA3C11
+43WeXWAuUXuA3C11
+43WeeWAuUUuA3C11
+43wWWwATuuTA3C11
+4444444444443C11
 END
-PART lower_c 26 38
-DAAAAAAAQAAtTMCBAA
-EAAAAAAAAAMtTMBBAA
-DAAAAAAAAAMtTmCBBA
-DDEDDEDDCDDEDDCBAA
-CBCBCCBCBBCBCBBBAA
+PART bottom_b 29 33
+433233333333CC11
+43AAAAAAAAAA3C11
+43AAAAAAAAAA3C11
+43AYYYYyAAAA3C11
+43AQQQQPAAHh3C11
+43bbbbbNAHhG3C11
+43RRRRMMmAAA3C11
+4444444444443C11
+433333332333CC11
 END
-PART top 15 5
-.EEDEEEDEEDEEEDEDBA
-EEEDEEEEDEEDEEEEDCBA
-DEDDDEDDDDEDDEDDDCBA
-DDCDDCDDCDDDCDDCCBAA
-CBBCBBCBCBBCBCBBBAAA
+PART break 26 23
+..4.AAA3AAAA4AA
 END
-PART upper_b 17 10
-DAAAAAAAAAAAAACBAA
-DnbAeWAAAeWAMtCBBA
-EnbAeeWAeeWARTCBAA
+PART top_0 17 5
+.444444444443C11
+433333233333CC11
 END
-PART upper_c 18 13
-DNbAAWWAWWAAMtBBAA
-DNbAAAvAvAAAMtCBBA
-CnNAAAAAAAAAmtCBAA
+PART top_1 18 7
+43nAAAAAAAAt3C11
+43nbAeAAAeMt3C11
 END
-PART upper_d 19 16
-DDDEDDCDDEDDCDCBBA
-CBCCBCBCCBCBCBBBAA
-DRMAcbAAAWwOAACBAA
+PART top_2 19 9
+43NbAeWAWeRT3C11
+43NbAAWAWAMT3C11
 END
-PART upper_e 20 19
-DRMQcbATtWwORACBBA
-CRMPcbATtWwAOABBAA
-DRMQcbATtWwAORCBAA
+PART top_3 20 11
+43nbAAAAAAMt3C11
+43nNAAAAAAmt3C11
 END
-PART upper_f 21 22
-ERMPcbATtWwAAOCBBA
-DMmPbNAttwvAARCBAA
-DCDDDEDDCDDCDDCBBA
-CBCBCCBCBCBCCBBBAA
+PART top_4 21 13
+4444444444443C11
+433333332333CC11
 END
-PART ink 26 5
-..N
-.NNn
-.nNn
-..Nn
-..Nn
-..b
-..N
-..b
-...N
-...b
-...N
-....Nn
-....Nn
-....N
-....b
+PART top_5 22 15
+43RMAAQPAAWw3C11
+43RMcbQPTtWw3C11
 END
-PART pot_tipped 18 2
-hhhhhGg
-hHHhhGGg.H
-hhhGGGGgGn
-hhGGGGgggn
-hGGGgggg.H
+PART top_6 23 17
+43RMcbQPTtWw3C11
+43RMcbPPTtWw3C11
 END
-PART slipping_book 20 34
-....RM
-...ROMm
-..RROMm
-.RRRMm
-QRRMm
-QQMm
-.Q
+PART top_7 24 19
+43RMcbQPTtWw3C11
+43MmbNPpttwv3C11
 END
-PART near_thigh 17 41
-........EDDDDCC
-......EDDCCCCCB
-....EDDCCBCCCB
-..EDDCCBBCCCB
-.EDCCBCCCCB
-.DCCCCCBB
-.CCBBB
+PART top_8 25 21
+4444444444443C11
+433332333333CC11
 END
-PART near_shin 18 45
-.EDC
-.DDC
-.DHC
-.DCCB
-..DCB
-..DCCB
-...DCB
-...DCCB
-....DCB
-....DCCB
-.....DCB
-.....DCCB
-......DCB
-......DCB
+PART wedge 38 21
+...AA
+..AAA
 END
-PART near_foot 15 58
-.........DCCB
-....EDDDDCCCB
-..EDDCCBCCCCBB
-!D.!DC..CCBBB
+PART broken_upright 29 2
+4
+43
+43
 END
-PART near_upper_arm 6 13
-.........EDDCC
-.........DDHCB
-........EDCCCB
-.......EDCBCB
-.......DCCBCB
-......EDCBCB
-.....EDCCCB
-.....DCBCCB
-....EDCBCB
-...EDCCCB
-...DCBCB
-..EDCBCB
-..DCCCB
-..DCBCB
-..DCCB
-...CBB
+PART near_leg_upper 21 42
+.......433333
+......4....3
+.....4....3
+....4....3
+...433333
+..4....3
+.4....3
+4....3
+433333
 END
-PART near_forearm_hand 3 24
-...EDC
-...DDCB
-...DHCB
-...EDCB
-...DCB
-...DCB
-..EDCB
-..DCB
-..DCB
-..DCB
-..ECB
-..DCB
-..DCB
-.EDB
-.DCB
-.DCB
-.DCB
-.DC
-.DC
-.DCB
-EDCB
-D.C.B
-D.C.B
-D.C..B
-!.C..B
-..C..!
-..C
-..!
+PART near_leg_lower 21 51
+4....3
+.4....3
+.4....3
+..4....3
+..433333
+...4....3
+...4....3
+....4....3
+....4....3
+.....4....3
+END
+PART near_hook 24 60
+..hGGGGGGg
+Hh.......g
+END
+PART near_upper_arm 6 8
+............433
+............433
+...........433
+..........433
+.........433
+.........433
+........433
+.......433
+......433
+.....433
+.....433
+....433
+...433
+..433
+.433
+.433
+433
+END
+PART near_forearm 5 19
+43C
+43C
+.43C
+.4HC
+.43C
+..43C
+..43C
+...43C
+...43C
+...43C
+....43C
+....43C
+.....43C
+.....43C
+.....43C
+......43C
+......43C
+.......43C
+.......43C
+.......43C
+........43C
+........43C
+END
+PART near_hand 9 41
+..44333333
+..44.33.3C
+..44.33.3C
+..44.33..3C
+..4..33
+.....33
+......3
 END
