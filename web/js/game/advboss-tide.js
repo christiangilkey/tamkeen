@@ -193,7 +193,7 @@ export const TIDE_TICK = {
       const p = api.canStand(s.mid.cx, s.mid.cy) ? { x: s.mid.cx, y: s.mid.cy } : waterNear(ctx, s, s.mid.cx, s.mid.cy) || s.mid;
       api.hide(false); api.teleport(p.x, p.y);
       v.splash = { x: f.x, y: f.y, at: T };
-      s.mode = "swim"; f.nextAt = T + 1;
+      s.mode = "swim"; v.tide = "swim"; f.nextAt = T + 1; // (shown swimming from its first moment: else one frame of the plain figure)
       return true;
     }
     if (s.mode === "dry") {

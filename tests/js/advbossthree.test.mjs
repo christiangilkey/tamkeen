@@ -94,6 +94,12 @@ test("beaten, its water goes out and the bay's own tide goes on", () => {
   run(a, 0.5); assert.equal(a.hazard.parts.tide.low, low); assert.equal(a.hazard.parts.tide.state, "ebb");
 });
 
+test("the first moment it can be seen, it is already swimming", () => {
+  const { a, f } = open("shore", 1); let first = null;
+  run(a, TIDE.comes + 1, () => { if (f.show && !f.hidden) { first = f.show.tide; return true; } return false; });
+  assert.equal(first, "swim");
+});
+
 test("it keeps to water long enough for it, not to puddles and straits", () => {
   let swims = 0, tight = 0;
   for (let seed = 1; seed <= 24; seed++) {
