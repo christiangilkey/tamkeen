@@ -55,6 +55,7 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import { FAIR_GAP, warnOf } from "./advfair.js";
+import { hiddenAt, shownAt } from "./advsight.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
 
@@ -147,7 +148,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, bossIdeas = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, bossIdeas = false, fairWarn = false, met = [] } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
@@ -190,7 +191,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
-  a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: the Si'lat who turns into you, advboss-silat.js, and the guardians' fairer warnings, advfair.js)
+  a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
+  a.fairWarn = !!fairWarn; // (prototype adv_fair_warnings: the guardians' longer warnings and wider ring gaps, advfair.js; the new fights always have them)
+  a.met = new Set(met || []); // (the guardians this player has met before, on any run: a first meeting may say a little more)
   a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
   a.farAt = -99;
   a.finish = !!finish && !!cardMode; // (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
@@ -1122,7 +1125,7 @@ function attack(a, f, moveId, { again = false } = {}) {
   const mv = moveOf(moveId);
   const m = me(a);
   if (!mv || !m) return [];
-  const info = statsOf(f), warnS = warnOf(mv, a.bossIdeas && !!f.guardian); // (prototype adv_boss_ideas: a guardian's attack warns long enough to walk out of, advfair.js)
+  const info = statsOf(f), fair = !!f.guardian && (a.fairWarn || !!info.fair), warnS = warnOf(mv, fair); // (prototype adv_fair_warnings: a guardian's attack warns long enough to walk out of, advfair.js)
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + warnS + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
   const z = a.roles && info && info.zones && info.zones[mv.id] ? { ...mv.zone, ...info.zones[mv.id] } : mv.zone; // (a close-up foe's shorter shape)
   if (a.roles && !again && info && info.band === "far") a.farAt = a.inst.time;
@@ -1193,7 +1196,7 @@ function attack(a, f, moveId, { again = false } = {}) {
       break;
     }
     case "cone": put({ kind: "cone", x: f.x, y: f.y - HIT_UP, dx: dir.x, dy: dir.y, half: ((z.deg || 50) * Math.PI) / 360, r: z.r }); break;
-    case "ring": put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, gap: a.bossIdeas && f.guardian && z.gap > 0 ? Math.max(z.gap, FAIR_GAP) : z.gap, gapAt: Math.atan2(dir.y, dir.x) + Math.PI * (0.5 + a.rand()) }); break;
+    case "ring": put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, gap: fair && z.gap > 0 ? Math.max(z.gap, FAIR_GAP) : z.gap, gapAt: Math.atan2(dir.y, dir.x) + Math.PI * (0.5 + a.rand()) }); break;
     default: put({ kind: "circle", x: m.x, y: m.y - HIT_UP, r: 20 });
   }
   if (mv.after === "heal") for (const zz of out) zz.heal = true;
@@ -1685,6 +1688,7 @@ function foeCtx(a, f, extra = {}) {
     blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; if (a.ground.blocksShot(a.map, x, y) && !breaks(a, x, y)) return true; } return false; }, // (a rock or a tree that breaks is no cover)
     canStand: (x, y) => a.ground.canStand(a.map, x, y, walker(f.type)),
     rand: () => a.rand(),
+    clearAt: (x, y) => !hiddenAt(a, x, y) && shownAt(a, x, y), // (nothing stands in front of it, and the screen shows it: advsight.js)
     get time() { return a.inst.time; },
     event: (e) => { if (e && typeof e === "object") a.fired.push({ ...e, foe: f.id }); },
     hide: (on = true) => { f.hidden = !!on; if (on) { if (a.engaged === f.id) a.engaged = null; f.act = null; } },

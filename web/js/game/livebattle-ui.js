@@ -1655,6 +1655,7 @@ export function runLiveBattle(setup, vocab) {
   /** The boss's danger zones (decision 84 A): each move in its boss's own colours (raid.js lookOf), its marks tiled
    * over the shape once they are drawn (BOSS_FX), and a thin red edge kept so danger still reads; a flash of its
    * bright colour as it lands. A pattern's second step waits (t below 0) until the first lands. */
+  if (NET && NET.adventure) NET.window = () => ({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }); // (what the window shows now: adventure-ui.js `seeing`)
   const zoneView = () => ({ x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 });
   function drawZones(now) {
     const view = zoneView();

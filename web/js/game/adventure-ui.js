@@ -317,6 +317,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   const onEvents = (events) => {
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
+      if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
     }
     if (hud) hud.events(events);
@@ -333,7 +334,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), bossIdeas: feature("adv_boss_ideas"),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
@@ -576,6 +577,21 @@ function makeHud(a, pictures = () => null) {
     foot.append(line);
   }
   const canvas = arena.querySelector("canvas");
+  // What the player can see, in the arena's own px, for a boss that must be found out by looking (prototype
+  // adv_boss_ideas, advsight.js): the window, less what lies over it: two lines of the message box, the map in the
+  // corner, the buttons at the foot. Asked for only at that moment.
+  a.seeing = () => {
+    const w = net.window ? net.window() : null;
+    if (!w || !canvas || !canvas.offsetWidth) return null;
+    const k = w.w / canvas.offsetWidth, c = canvas.getBoundingClientRect(), k2 = w.w / c.width, under = [];
+    for (const b of [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]) {
+      if (!b || b.hidden || !b.offsetWidth) continue;
+      const r = b.getBoundingClientRect();
+      under.push({ x0: w.x + (r.left - c.left) * k2, y0: w.y + (r.top - c.top) * k2, x1: w.x + (r.right - c.left) * k2, y1: w.y + (r.bottom - c.top) * k2 });
+    }
+    under.push({ x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + 96 * k });
+    return { x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h, under };
+  };
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
   const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;

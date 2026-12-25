@@ -19,7 +19,7 @@
 //        [--keys]    (with --minis: a player who goes after each area's mini boss, then takes its key to the place it opens)
 //        [--looks]   (prototype adv_looks: an area with two looks wears the second one too)
 //        [--all]     (every piece of the big update at once: --finishers --combos --ups --foes2 --bosses2 --minis --keys --crew --big --secrets2 --shops)
-//        [--ideas]   (prototype adv_boss_ideas: the Si'lat who turns into you, the guardians' fairer warnings)
+//        [--ideas]   (prototype adv_boss_ideas: the guardians with one idea each)  [--fair]   (adv_fair_warnings)
 //        [--roles]   (prototype adv_foe_roles: far attackers and close-up attackers)
 //        [--jump] [--dodge 0.7]  (prototype adv_jump: the jump, its items and test spots; --dodge: the share of a
 //                    foe's low attacks the player jumps over, 0 = never jumps; jumper.mjs)
@@ -178,7 +178,7 @@ function answerSeal(a, clock, events) {
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
 const NEW_FOES = bool("--foes2"), NEW_BOSSES = bool("--bosses2"), MINIS = bool("--minis"), KEYS = bool("--keys"); // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses)
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, cardMoments: HELD, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), bossIdeas: bool("--ideas"), moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, cardMoments: HELD, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), bossIdeas: bool("--ideas"), fairWarn: bool("--fair"), moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** --keys: where to go for the area's mini boss, then for the place its key opens; null when there is neither (or two

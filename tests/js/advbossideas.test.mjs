@@ -8,6 +8,8 @@ import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
+import { hiddenAt, shownAt } from "../../web/js/game/advsight.js";
+import { flagsFor } from "../../web/js/game/advlore.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { MOVES } from "../../web/js/game/data.js";
@@ -16,7 +18,7 @@ import { realRules } from "../../tools/game_sim/real-rules.mjs";
 import { DT, guardian, tried } from "../../tools/game_sim/walkout.mjs";
 
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
-const areaOf = (area, s, o) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, ...realRules({ jump: false, ...o }) }); };
+const areaOf = (area, s, o) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, ...realRules({ jump: false, ...o }), met: (o && o.met) || [] }); };
 const me = (a) => a.inst.mine[a.inst.me];
 /** The Si'lat awake, the player beside her, `share` of her health left; stepped till she is in `mode`. */
 function silat(seed, mode = "you", share = 1, o = {}) {
@@ -56,7 +58,7 @@ test("the one clear spot is always ground you can walk straight to", () => {
 });
 
 test("off, nothing of it: today's Si'lat, today's warnings; the raids' rows are never touched", () => {
-  assert.equal(PROTOTYPES.adv_boss_ideas.released, false);
+  assert.equal(PROTOTYPES.adv_boss_ideas.released, false); assert.equal(PROTOTYPES.adv_fair_warnings.released, false);
   const a = areaOf("willow", 3), f = guardian(a); assert.equal(f.guardian, "willow"); a.foes = [f];
   const warns = {}; run(a, 60, () => { for (const z of a.zones) warns[z.move] = z.warn; });
   assert.equal(warns.borrowed_voice, 1); assert.equal(warns.thorn_lash, 1); assert.equal(f.show, undefined);
@@ -67,10 +69,17 @@ test("off, nothing of it: today's Si'lat, today's warnings; the raids' rows are 
   const warnIn = (id) => BOSS_MOVES.find((m) => m.id === id).warn; assert.equal(warnIn("thicket_ring"), 1.3); assert.equal(warnIn("flare"), 1.3); assert.ok(!(warnIn("borrowed_voice") > 1));
 });
 
+test("the longer warnings have a switch of their own; the new fights always have them", () => {
+  const warnsOf = (o) => { const a = areaOf("willow", 3, o), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { f.hp = f.max; for (const z of a.zones) w[z.move] = z.warn; }); return [f.guardian, w]; };
+  const [g1, w1] = warnsOf({ fairWarn: true }); assert.equal(g1, "willow"); assert.equal(w1.thorn_lash, FAIR_WARN.thorn_lash);
+  const [g2, w2] = warnsOf({ bossIdeas: true }); assert.equal(g2, "silat_you"); assert.equal(w2.thorn_lash, FAIR_WARN.thorn_lash);
+  const a = areaOf("fort", 3, { bossIdeas: true }), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { for (const z of a.zones) w[z.move] = z.warn; }); assert.equal(w.alarm_cone, 1, "a fight that is not new keeps its own");
+});
+
 test("on, every guardian's attacks can be walked out of, with no jump", () => {
   for (const area of ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"]) {
     const out = {};
-    for (let s = 1; s <= 3; s++) { const a = areaOf(area, s, { bossIdeas: true }), f = guardian(a); tried(a, f, 60, out, { start: s, reach: 142 }); }
+    for (let s = 1; s <= 3; s++) { const a = areaOf(area, s, { fairWarn: true }), f = guardian(a); tried(a, f, 60, out, { start: s, reach: 142 }); }
     if (process.env.SHOW) console.log(area, out);
     for (const [id, t] of Object.entries(out)) {
       if (!([...BOSS_MOVES, ...FOE_MOVES].find((m) => m.id === id).power > 0)) continue; // (setting out jars hurts nobody)
@@ -127,7 +136,24 @@ test("half beaten there are two of you: she steps and leaves thorns, the bush ke
     assert.ok(secs > 0 && secs <= SILAT.twoS + 0.2, `${secs}`); assert.ok(walked > 10, "she steps"); assert.ok(f.show.steps.length > 0 && from >= 0);
     assert.ok(!a.foes.some((o) => o.kind === "silat_bush"));
   }
-  assert.ok(above <= 2, `${above} of 8 had one high up, where her words are written`);
+  assert.equal(above, 0, "none high up, where her words are written");
+});
+
+test("both of the two stand in plain sight: no tree in front, nothing of the screen's over them", () => {
+  let n = 0, alone = 0; // (alone: no room in plain sight that time, so she comes back by herself)
+  for (let seed = 1; seed <= 16; seed++) {
+    const a = areaOf("willow", seed, { bossIdeas: true }), f = guardian(a); a.foes = [f]; f.hp = f.max * 0.5;
+    a.seeing = () => { const m = me(a), x0 = m.x - 125, y0 = m.y - 134; return { x0, y0, x1: x0 + 250, y1: y0 + 220, under: [{ x0, y0, x1: x0 + 250, y1: y0 + 64 }, { x0: x0 + 180, y0, x1: x0 + 250, y1: y0 + 50 }] }; };
+    let was = null;
+    run(a, 40, () => { const s = f.adv || {}, b = a.foes.find((o) => o.kind === "silat_bush"); if (s.mode !== was) { if (s.mode === "two") { n++; for (const o of [f, b]) { assert.ok(!hiddenAt(a, o.x, o.y), `seed ${seed}: behind something`); assert.ok(shownAt(a, o.x, o.y), `seed ${seed}: off the screen or under it`); } } else if (was === "hide") alone++; was = s.mode; } });
+  }
+  assert.ok(n >= 16 && (process.env.SHOW && console.log("two of you", n, "alone", alone), alone <= n * 0.4), `${n} times, ${alone} with no room`);
+});
+
+test("the whole hint is said once ever; after that only that there are two", () => {
+  const first = silat(1, "two", 0.5).said.filter((e) => e.kind === "say" && /two of you/.test(e.text)), again = silat(1, "two", 0.5, { met: ["silat"] }).said.filter((e) => e.kind === "say" && /two of you/.test(e.text));
+  assert.match(first[0].text, /shadow/); assert.equal(first[0].taught, "silat"); assert.equal(again[0].text, "There are two of you!"); assert.equal(again[0].taught, undefined);
+  assert.deepEqual(flagsFor("met", "silat"), ["met-silat"]);
 });
 
 test("finding her is worth far more than the bush, which goes up in a ring you can leave; both do some damage", () => {

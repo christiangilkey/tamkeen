@@ -44,7 +44,7 @@ export const SILAT_MOVES = [
 export const SILAT_ROW = {
   boss: "silat", name: "The Si'lat", element: "grove", hp: SILAT.hp, atk: SILAT.atk, def: SILAT.def, spd: 16, speed: 0.6, size: 96, reach: SILAT.reach, every: SILAT.every, letters: 60,
   moves: ["thorn_lash", "bramble_snare", "silat_line"], choose: "guardian", phases: [{ at: 1, moves: ["thorn_lash", "bramble_snare", "silat_line"] }],
-  role: "silat", tick: "silat", hurt: "silat",
+  role: "silat", tick: "silat", hurt: "silat", fair: true,
 };
 /** The bush in your shape: a foe of its own, so it can be walked up to, tapped and struck like her. */
 export const SILAT_FOES = {
@@ -83,13 +83,15 @@ function slip(ctx, s, secs) {
   s.mode = "slip"; s.until = api.time + secs; f.act = null;
   f.nextAt = Math.max(f.nextAt, s.until + 0.9);
 }
+const paceOk = (api, x, y) => api.canStand(x, y) && api.clearAt(x, y);
 /** Somewhere open, `r` px or so from the player, with nothing between, and no more than `up` px above them (what she says
- * is written across the top of the screen, and would lie over it). */
+ * is written across the top of the screen, and would lie over it; with a screen, `clearAt` knows just where). Always in plain
+ * sight: no tree in front, and nothing of the screen's over it (advsight.js). */
 function placeBy(ctx, ang, r, up) {
   const { me, api } = ctx;
-  for (const k of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const q of [1, 0.8, 1.2]) {
+  for (const k of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) for (const q of [1, 0.8, 1.2, 1.35]) {
     const x = me.x + Math.cos(ang + k) * r * q, y = me.y + Math.sin(ang + k) * r * q * 0.8;
-    if (y > me.y - up && api.canStand(x, y) && api.canStand(x + 10, y) && api.canStand(x - 10, y) && !api.blocked(me.x, me.y - HIT_UP, x, y - HIT_UP)) return { x, y };
+    if (y > me.y - up && api.canStand(x, y) && api.canStand(x + 10, y) && api.canStand(x - 10, y) && !api.blocked(me.x, me.y - HIT_UP, x, y - HIT_UP) && api.clearAt(x, y) && [1, -1].some((o) => paceOk(api, x + o * SILAT.pace, y))) return { x, y };
   }
   return null;
 }
@@ -148,15 +150,15 @@ export const SILAT_TICK = {
       v.silat = "hide"; v.t = (T - s.at) / SILAT.hideS;
       if (v.t < 1) return true;
       api.hide(false);
-      const base = api.rand() * Math.PI * 2, spots = [];
-      for (let k = 0; k < 36 && !spots.length; k++) { const up = k < 24 ? 14 : 99, p = placeBy(ctx, base + k * 0.52, SILAT.apart, up), q = p && placeBy(ctx, base + k * 0.52 + Math.PI * (0.6 + 0.4 * api.rand()), SILAT.apart, up); if (p && q && away(p, q) > 58) spots.push(p, q); }
+      const spots = [], up = a.seeing ? 60 : 14;
+      for (let k = 0; k < 60 && !spots.length; k++) { const ang = api.rand() * Math.PI * 2, p = placeBy(ctx, ang, SILAT.apart, up), q = p && placeBy(ctx, ang + Math.PI * (0.35 + 1.3 * api.rand()), SILAT.apart, up); if (p && q && away(p, q) > 58) spots.push(p, q); }
       const b = spots.length ? api.spawn("silat_bush", spots[1])[0] : null;
-      if (!b) { s.mode = "you"; f.nextAt = T + 1; return true; } // (no room for two: she comes back alone)
+      if (!b) { s.mode = "you"; f.nextAt = T + 1; return true; } // (no room for two in plain sight: she comes back alone, and tries again later)
       if (api.rand() < 0.5) spots.reverse();
       api.teleport(spots[0].x, spots[0].y);
       Object.assign(b, { x: spots[1].x, y: spots[1].y, of: f.id, hp: f.hp, max: f.max, level: f.level, face: spots[1].x > me.x ? -1 : 1, state: "chase", show: { silat: "bush" } });
       s.mode = "two"; s.at = T; s.home = { x: f.x, y: f.y }; s.step = null; s.paceAt = T + 0.3; s.paceTo = null; s.found = null; v.silat = "two";
-      once(s, "toldTwo", () => say(api, "There are two of you! Only the bush has a shadow. The other one is her."));
+      once(s, "toldTwo", () => (a.met.has("silat") ? say(api, "There are two of you!") : api.event({ kind: "say", text: "There are two of you! Only the bush has a shadow. The other one is her.", taught: "silat" }))); // (the whole hint once ever; after that, finding her is the player's own)
       return true;
     }
     if (s.mode === "two") {
@@ -168,7 +170,7 @@ export const SILAT_TICK = {
       if (s.found === "bush") { dropBush(ctx, { thorns: true }); s.found = null; s.twoAt = T; s.mode = "you"; f.nextAt = T + 1.9; once(s, "toldBush", () => say(api, "Only a bush! She is the one with no shadow, where thorns come up.")); return true; }
       if (!b) { s.twoAt = T; s.mode = "you"; f.nextAt = Math.max(f.nextAt, T + 0.4); return false; }
       if (T > s.at + SILAT.twoS) { s.twoAt = T; dropBush(ctx); s.mode = "you"; f.nextAt = T; return false; } // (tired of waiting, she comes at you)
-      if (T > s.paceAt) { s.paceAt = T + SILAT.paceEvery; s.paceTo = { x: s.home.x + (away(f, s.home) > 5 ? 0 : (api.rand() < 0.5 ? -1 : 1) * SILAT.pace), y: s.home.y + (api.rand() - 0.5) * 8 }; }
+      if (T > s.paceAt) { s.paceAt = T + SILAT.paceEvery; s.paceTo = { x: s.home.x + (away(f, s.home) > 5 ? 0 : (api.rand() < 0.5 ? -1 : 1) * SILAT.pace), y: s.home.y + (api.rand() - 0.5) * 8 }; if (!paceOk(api, s.paceTo.x, s.paceTo.y)) s.paceTo = { x: s.home.x * 2 - s.paceTo.x, y: s.home.y }; if (!paceOk(api, s.paceTo.x, s.paceTo.y)) s.paceTo = { ...s.home }; } // (never a step behind a tree)
       v.walks = !!s.paceTo && away(f, s.paceTo) > 2;
       if (v.walks) api.walkTo(s.paceTo, 0.5);
       return true;

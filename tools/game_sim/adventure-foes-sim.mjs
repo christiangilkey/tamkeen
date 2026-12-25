@@ -17,7 +17,7 @@
 //
 // --foes2, --bosses2: the new foes and the new bosses on (prototypes adv_foes_new, adv_bosses_new).
 //
-// --ideas: the Si'lat who turns into you and the guardians' fairer warnings (prototype adv_boss_ideas).
+// --ideas: the guardians with one idea each (prototype adv_boss_ideas). --fair: the guardians' longer warnings (adv_fair_warnings).
 //
 // --real: THE RULES EVERYONE PLAYS (every released switch, read from web/js/prototype.js by real-rules.mjs: today the
 // rebalanced moves and the card fights among them). Without it this sim plays the old rules it was first written for
@@ -49,7 +49,7 @@ const CARDS = (() => { const i = args.indexOf("--cards"); if (i < 0) return fals
 const COUNTER = (() => { const i = args.indexOf("--counter"); return i >= 0 ? args.splice(i, 2)[1] : "warning"; })(); // (adv_cards: "warning" or "sure", AB.COUNTER)
 AB.COUNTER.mode = COUNTER;
 const REAL = (() => { const i = args.indexOf("--real"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (the rules everyone plays: real-rules.mjs)
-const NEW = { foesNew: (() => { const i = args.indexOf("--foes2"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), bossesNew: (() => { const i = args.indexOf("--bosses2"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), bossIdeas: (() => { const i = args.indexOf("--ideas"); if (i >= 0) args.splice(i, 1); return i >= 0; })() }; // (prototypes adv_foes_new, adv_bosses_new)
+const NEW = { foesNew: (() => { const i = args.indexOf("--foes2"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), bossesNew: (() => { const i = args.indexOf("--bosses2"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), fairWarn: (() => { const i = args.indexOf("--fair"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), bossIdeas: (() => { const i = args.indexOf("--ideas"); if (i >= 0) args.splice(i, 1); return i >= 0; })() }; // (prototypes adv_foes_new, adv_bosses_new)
 const RULES = startRules(REAL, { breakProps: BREAK, cardMode: CARDS, ...NEW }), RULES_RUN = startRules(REAL, { cardMode: CARDS, ...NEW }); // (the whole runs never had --break)
 oldRulesNote(REAL);
 if (REAL) console.log(`Rules: as everyone plays (${rulesLine(RULES)})`);
