@@ -88,7 +88,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   let STONE = GREY;
   const hillPics = new Map(); // hill id -> canvas
   let canyon = null; // (Cíbola's own stand-in pictures: made at its first use)
-  const cn = () => canyon || (canyon = canyonDrawer({ ctx }));
+  const cn = () => canyon || (canyon = canyonDrawer({ ctx, want }));
   let hillsOf = null; // (the area's hills those pictures are of)
   function hillPic(h, g) {
     STONE = /^temple/.test(h.name || "") ? SANDSTONE : h.name ? REDROCK : GREY;

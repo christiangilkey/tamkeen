@@ -117,6 +117,91 @@ const own = (g, ground) => (ground && ground.TERRAIN && ground.TERRAIN[g] ? g : 
 
 /** Cíbola for `seed`. `ground`: battlemap.js (its terrain and props, to know what is already drawn); `variant`: the look
  * this visit ({id, light, weather, look}); `keys`: the mini bosses' keys exist (the locked room shows its door). */
+/**
+ * Walls the tall cliff's pictures can be laid on (advcanyon-draw.js `cliffPieces`; the art's rules: game/art-src/
+ * adventure/plans/canyon_tall/README.md). The valleys' ragged edges leave shapes the tiles have no good piece for: a
+ * foot one tile wide (a tooth hanging from the wall, a slot cut up into it, a stair whose every step is a single tile,
+ * which would be drawn as a row of pillars), and rock too thin from north to south for a face three tiles high with a
+ * row of top above it (its face would be lower than its neighbours': a corner piece in the middle of a straight wall).
+ * So, tile by tile, and never against `keep` (the plan's own places; per tile, 1: ground that stays ground, 2: rock
+ * that stays rock): a tooth is opened, a slot is filled, a step is moved
+ * a tile up or down to join the step beside it, and thin rock is thickened on its north side. Ground is only filled
+ * where that cannot shut a way (the open ground round the tile stays in one piece, with two tiles clear beyond it).
+ * Changes `open` in place; returns what it did, [x, y, 1 opened | 0 filled, why].
+ */
+export function squareWalls(open, cols, rows, keep) {
+  const at = (x, y) => y * cols + x, inMap = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+  const op = (x, y) => inMap(x, y) && open[at(x, y)] === 1, rock = (x, y) => !op(x, y);
+  const inner = (x, y) => x >= 2 && y >= 2 && x < cols - 2 && y < rows - 2;
+  const mayOpen = (x, y) => inner(x, y) && !(keep[at(x, y)] & 2), mayFill = (x, y) => inner(x, y) && !(keep[at(x, y)] & 1);
+  const foot = (x, y) => inMap(x, y) && rock(x, y) && op(x, y + 1);
+  const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+  /** Filling (x, y) leaves the open ground round it in one piece (so it cannot cut a way through). */
+  const safeFill = (x, y) => {
+    const o = RING.map(([dx, dy]) => op(x + dx, y + dy));
+    let arcs = 0;
+    for (let i = 0; i < 8; i++) if (o[i] && !o[(i + 7) % 8]) { let side = false; for (let j = i; o[j % 8] && j < i + 8; j++) if (j % 2 === 1) side = true; if (side) arcs++; }
+    return o.every(Boolean) ? false : arcs <= 1;
+  };
+  const done = [];
+  const set = (x, y, v, why) => { open[at(x, y)] = v; done.push([x, y, v, why]); };
+  for (let pass = 0; pass < 16; pass++) {
+    const before = done.length;
+    // a foot one tile wide: the fewest tiles are changed that join it to a foot beside it (four at most)
+    for (let y = 2; y < rows - 3; y++) for (let x = 2; x < cols - 2; x++) {
+      if (!foot(x, y) || foot(x - 1, y) || foot(x + 1, y)) continue;
+      const w = op(x - 1, y), e = op(x + 1, y);
+      // how many tiles, opened from the foot up, bring it level with a foot beside it or use its rock up (0: no way)
+      const carve = () => { for (let k = 1; k <= 4; k++) { if (!mayOpen(x, y - k + 1)) return 0; if (!rock(x, y - k) || foot(x - 1, y - k) || foot(x + 1, y - k)) return k; } return 0; };
+      // and how many, filled from the foot down: to a foot beside it with two tiles of ground left clear below, or
+      // until a hole in the wall (rock under it too) is shut
+      const fill = () => { for (let k = 1; k <= 3; k++) { if (!mayFill(x, y + k)) return 0; if (rock(x, y + k + 1)) return k; if ((foot(x - 1, y + k) || foot(x + 1, y + k)) && op(x, y + k + 2)) return k; } return 0; };
+      const open1 = (k, why) => { for (let j = 0; j < k; j++) set(x, y - j, 1, why); };
+      const shut = (k, why) => { // (each tile only if the ground round it stays in one piece: else none of them)
+        const from = done.length;
+        for (let j = 1; j <= k; j++) { if (!safeFill(x, y + j)) { while (done.length > from) { const [qx, qy] = done.pop(); open[at(qx, qy)] = 1; } return false; } set(x, y + j, 0, why); }
+        return true;
+      };
+      if (w && e) { const c = carve(); if (c) open1(c, "tooth"); continue; } // a tooth hanging from the wall (a long one is a pillar, which has its piece)
+      // the rock on side `s` opened a tile under the foot's row (a dent in the wall, or the end of the step below), so
+      // the foot is two wide; not if that would leave the step below one wide
+      const widen = (s) => mayOpen(x + s, y + 1) && rock(x + s, y + 1) && (rock(x + s, y + 2) || !foot(x + 2 * s, y + 1) || foot(x + 3 * s, y + 1));
+      if (!w && !e) { // a slot cut up into the wall: filled, or made two wide
+        const f = fill();
+        if (f && shut(f, "slot")) continue;
+        if (widen(1)) set(x + 1, y + 1, 1, "widen"); else if (widen(-1)) set(x - 1, y + 1, 1, "widen");
+        continue;
+      }
+      // a step one tile wide, between a foot that is higher on one side and rock that goes lower on the other: it
+      // joins the step above (opened) or the step below (filled), or is made two wide
+      const s = w ? 1 : -1; // (the side the rock goes on down)
+      const c = carve(), f = fill();
+      if (c === 1) open1(1, "step");
+      else if (f === 1 && shut(1, "step")) continue;
+      else if (widen(s)) set(x + s, y + 1, 1, "widen");
+      else if (c && (!f || c <= f)) open1(c, "step");
+      else if (f) shut(f, "step");
+    }
+    // what that leaves: a single tile of rock in open ground, a wall a tile thick from north to south (as makeCanyon opens them)
+    for (let y = 3; y < rows - 2; y++) for (let x = 2; x < cols - 2; x++) {
+      if (!rock(x, y) || !mayOpen(x, y)) continue;
+      const c = op(x + 1, y) + op(x - 1, y) + op(x, y + 1) + op(x, y - 1);
+      if (c >= 3 || (op(x, y - 1) && op(x, y + 1))) set(x, y, 1, "thin");
+    }
+    // rock too thin for its face: a tile more on its north side where rock stands beside that tile (a dent in the
+    // wall's back), up to a face's three rows and the top above them. (A rib thin all along keeps a lower face.)
+    for (let y = 4; y < rows - 3; y++) for (let x = 2; x < cols - 2; x++) {
+      if (!foot(x, y)) continue;
+      let t = 1; while (t < FACE_ROWS + 1 && rock(x, y - t)) t++;
+      if (t > FACE_ROWS) continue;
+      const ny = y - t; // (the open tile on its north side)
+      if (mayFill(x, ny) && op(x, ny - 1) && op(x, ny - 2) && (rock(x - 1, ny) || rock(x + 1, ny)) && safeFill(x, ny)) set(x, ny, 0, "thicken");
+    }
+    if (done.length === before) break;
+  }
+  return done;
+}
+
 export function makeCanyon(seed, ground = null, variant = null, { keys = false } = {}) {
   registerGround(ground); registerProps(ground); registerDecals(ground); // (the pieces whose art has landed: drawn as themselves)
   // (the stream is water to every check that asks battlemap, as the shallows it stood as were: nothing is put in it)
@@ -173,6 +258,25 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   }
   // and a wall one tile thick from north to south has no room for its face: open it too
   for (let y = 3; y < ROWS - 3; y++) for (let x = 3; x < COLS - 3; x++) if (!open[at(x, y)] && open[at(x, y - 1)] && open[at(x, y + 1)]) open[at(x, y)] = 1;
+  // and the walls are squared for the cliff's pictures (`squareWalls`), leaving the plan's own places as they are.
+  // Ground that stays ground (1): the court, the yard, the rim and the ledge (each with its tile of margin), the middle of
+  // every way, the sand round the pits. Rock and ground that both stay (3): the cuts for the caves' mouths and the
+  // rock doors, and the rock over each door that a chamber is dug in.
+  const asLaid = new Uint8Array(n);
+  const keepRect = (r, pad, bits) => { const x0 = X0(r.x0, r.w); for (let y = Math.max(0, r.y0 - pad); y < Math.min(ROWS, r.y0 + r.h + pad); y++) for (let x = Math.max(0, x0 - pad); x < Math.min(COLS, x0 + r.w + pad); x++) asLaid[at(x, y)] |= bits; };
+  keepRect(PLAN.court, 0, 1); keepRect(PLAN.yard, 0, 1);
+  keepRect({ x0: PLAN.rim.x0 - 1, y0: PLAN.rim.y0, w: PLAN.rim.w + 2, h: PLAN.rim.h + 1 }, 0, 1);
+  keepRect({ x0: PLAN.ledge.x0 - 1, y0: PLAN.ledge.y0 - 1, w: PLAN.ledge.w + 2, h: PLAN.ledge.h + 2 }, 0, 1);
+  for (const mo of PLAN.mouths) keepRect({ x0: mo.x - 1, y0: mo.y - 4, w: 4, h: 8 }, 0, 3);
+  for (const [dx, dy] of PLAN.doors) {
+    keepRect({ x0: dx - 1, y0: dy - 6, w: 4, h: 10 }, 0, 3);
+    // (how deep a chamber may be dug: the rock over the door's two tiles, up to the first open tile, which stays too)
+    const x0 = X0(dx, 2);
+    for (let y = dy - 7; y > 2; y--) { asLaid[at(x0, y)] |= 3; asLaid[at(x0 + 1, y)] |= 3; if (open[at(x0, y)] || open[at(x0 + 1, y)]) break; }
+  }
+  for (let i = 0; i < n; i++) if (path[i]) asLaid[i] |= 1;
+  { const sandy = new Uint8Array(n); for (const p of PLAN.pits) disc(X(p.x) + 0.5, p.y + 0.5, p.r + 2.6, sandy, false); for (let i = 0; i < n; i++) if (sandy[i]) asLaid[i] |= 1; }
+  const squared = squareWalls(open, COLS, ROWS, asLaid);
 
   // ----- the ground -----
   const adv = new Array(n).fill(WALL);
@@ -216,6 +320,35 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     let run = d; // (rows of rock from that ground up, counted as far as matters)
     while (run <= FACE_ROWS && y + d - run - 1 >= 0 && !open[at(x, y + d - run - 1)]) run++;
     kind[i] = d <= Math.min(FACE_ROWS, Math.max(1, run - 1)) ? KIND.face : KIND.top;
+  }
+  // One wall, one height. Along a foot (a run of face over the same row of ground) the face is as high as its lowest
+  // column, the rest of the rock above it top: columns of unlike height side by side would be drawn as a corner in
+  // the middle of a straight wall. And where a wall steps down a row or two to the wall beside it, the lower one (it
+  // stands in front) is no higher than lets its face begin below the other's: else the two would be drawn joined at
+  // the top and parted at the foot. Only the pictures' kinds change. After `squareWalls` this touches little: rock
+  // it could not thicken, and what stands beside that.
+  {
+    const isFace = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && kind[at(x, y)] === KIND.face;
+    const isFoot = (x, y) => isFace(x, y) && y + 1 < ROWS && open[at(x, y + 1)] === 1;
+    const high = (x, y) => { let k = 1; while (isFace(x, y - k)) k++; return k; };
+    const lower = (x, y, h) => { let did = false; for (let k = h; isFace(x, y - k); k++) { kind[at(x, y - k)] = KIND.top; did = true; } return did; };
+    for (let again = true, pass = 0; again && pass < 12; pass++) {
+      again = false;
+      for (let y = 0; y < ROWS - 1; y++) for (let x = 0; x < COLS; x++) {
+        if (!isFoot(x, y)) continue;
+        if (!isFoot(x - 1, y)) { // (the run's west end: the whole run to its lowest)
+          let x1 = x, h = FACE_ROWS;
+          for (; isFoot(x1, y); x1++) h = Math.min(h, high(x1, y));
+          for (let q = x; q < x1; q++) if (lower(q, y, h)) again = true;
+        }
+        const h = high(x, y);
+        for (const dx of [-1, 1]) for (let d = 1; d <= 2; d++) { // a wall beside it whose foot is one or two rows lower
+          if (x + dx < 0 || x + dx >= COLS || open[at(x + dx, y)]) break;
+          if (isFoot(x + dx, y + d)) { if (lower(x + dx, y + d, Math.max(1, h + d - 1))) again = true; break; }
+          if (y + d + 1 >= ROWS || open[at(x + dx, y + d)]) break;
+        }
+      }
+    }
   }
 
   // ----- places in the cliff face: the caves' mouths, and where a rock door can sit -----
@@ -340,7 +473,8 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   const clearAt = (tx, ty, r) => { for (let y = ty - r; y <= ty + r; y++) for (let x = tx - r; x <= tx + r; x++) if (x >= 0 && y >= 0 && x < COLS && y < map.rows) keep[y * COLS + x] = 1; };
   for (let i = 0; i < n; i++) if (path[i]) keep[i] = 1;
   clearAt(X(PLAN.start.x), PLAN.start.y, 3);
-  for (const l of links) { clearAt(Math.floor(l.up.x / T), Math.floor(l.up.y / T), 2); clearAt(Math.floor(l.down.x / T), Math.floor(l.down.y / T), 2); }
+  // (three tiles round a way in, outdoors: a trail laid toward it, the Alicanto's gold flecks, has its first place two tiles out on any line)
+  for (const l of links) { clearAt(Math.floor(l.up.x / T), Math.floor(l.up.y / T), 3); clearAt(Math.floor(l.down.x / T), Math.floor(l.down.y / T), 2); }
   for (const d of rockDoors) clearAt(d.tx, d.ty, 2);
   for (const h of map.high.hills) for (const r of h.ramps) clearAt(r.tx - r.dx, r.ty - r.dy, 2);
   { const c = PLAN.court, x0 = X0(c.x0, c.w); for (let y = c.y0; y < c.y0 + c.h; y++) for (let x = x0 + 3; x < x0 + c.w - 3; x++) keep[at(x, y)] = 1; }
@@ -440,7 +574,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   map.rockDoors = rockDoors;
   map.links = links;
   map.canyon = {
-    flip, kind: kindAll, pits, mouths, links, rockDoors, golden: !!variant && variant.id === "golden", flooded,
+    flip, kind: kindAll, squared, pits, mouths, links, rockDoors, golden: !!variant && variant.id === "golden", flooded,
     court: { x0: cx0, y0: c.y0, w: c.w, h: c.h }, temple: { x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h }, shrine: { x0: shx, y: sh.y, w: sh.w },
     waystone: px(X(PLAN.waystone.x), PLAN.waystone.y), boss: map.bossSpot, arch: px(X(PLAN.arch.x), PLAN.arch.y),
     bowl: px(X(PLAN.bowl.x), PLAN.bowl.y), start: upper.starts.me, inside: Y2,

@@ -1,13 +1,16 @@
-// Adventure mode: how Cíbola, the canyon, is drawn until its art lands (advcanyon.js lays it out; the pieces asked of
-// the art chat are in the notes, adventure-canyon-art-brief.md). STAND-INS, all of it, drawn by code in the palette's
-// reds and sandstones: the rock (its top, and a two-tile face wherever lower ground lies to the south), the caves'
-// mouths in that face, the sand pits, the shrine house on the temple's top with its doorway, the rock arch over the
-// neck, the ring in the court's paving where the guardian stands, and the ways out of the insides.
+// Adventure mode: how Cíbola, the canyon, is drawn (advcanyon.js lays it out; the pieces asked of the art chat are in
+// the notes, adventure-canyon-art-brief.md). Its rock is the tall cliff's own art: tops, faces up to three tiles high
+// and the shadows they throw, picked tile by tile from five sheets (`cliffPieces` below). The rest is STAND-INS still,
+// drawn by code in the palette's reds and sandstones: the caves' mouths in the face, the sand pits, the shrine house
+// on the temple's top with its doorway, the rock arch over the neck, the ring in the court's paving where the
+// guardian stands, the ways out of the insides, and the insides' own dark rock. Until the cliff's sheets are in, the
+// rock too is its old stand-in (flat stripes), and it is drawn again when they arrive.
 //
 // The rock is still, so it is drawn once into pictures of CHUNK px square and those are laid down each frame (at most
 // KEEP of them are kept: a weak phone's memory). Everything that moves (the pits, a glint) is a few shapes a frame.
 //
-//   const cn = canyonDrawer({ ctx });   cn.ground(adv, now, calm)   cn.things(adv, put, seen)   cn.thing(t, now, calm)
+//   const cn = canyonDrawer({ ctx, want });   cn.ground(adv, now, calm)   cn.things(adv, put, seen)   cn.thing(t, now, calm)
+//   (`want(file)`: the battle screen's picture loader, null until the picture is in; without it, the stand-in stays)
 import { KIND, T } from "./advcanyon.js";
 
 const CHUNK = 256, KEEP = 12;
@@ -19,18 +22,105 @@ const STONE = { shade: "#625565", dark: "#3e3546", base: "#ab947a", mid: "#966c6
 const WASH = { court_flags: "rgba(240, 190, 120, 0.38)", temple_floor: "rgba(240, 190, 120, 0.34)", red_cave_floor: "rgba(158, 69, 57, 0.42)" };
 const hash = (x, y, k = 0) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-export function canyonDrawer({ ctx }) {
-  let of = null; // (the plan the kept pictures are of)
-  const chunks = new Map();
+// ---------- the tall cliff's pieces (the art chat's sheets; the rules: game/art-src/adventure/plans/canyon_tall/README.md) ----------
+/** The sheets, under game-art/. Tiles of T px. */
+export const CLIFF_ART = {
+  face: "adventure/cliffs/canyon_tall_face.png",      // 13 columns (tx % 13) x 3 rows: top, mid, foot
+  ends: "adventure/cliffs/canyon_tall_face_ends.png", // 5 columns (END_COL) x the same 3 rows
+  top: "adventure/cliffs/canyon_tall_top.png",        // 16 tiles, 4 a row (TOP_TILE)
+  shadowS: "adventure/cliffs/canyon_tall_shadow_s.png", // on the floor tile below a face's foot
+  shadowE: "adventure/cliffs/canyon_tall_shadow_e.png", // on the left edge of a floor tile with rock to its west
+};
+export const FACE_COLS = 13;
+export const FACE_ROW = { top: 0, mid: 1, foot: 2 };
+export const END_COL = { end_w: 0, end_e: 1, inner_w: 2, inner_e: 3, pillar: 4 };
+export const TOP_TILE = { fill_a: 0, fill_b: 1, fill_c: 2, fill_d: 3, n_a: 4, n_b: 5, w_a: 6, w_b: 7, e_a: 8, e_b: 9, nw: 10, ne: 11, we: 12, nwe: 13, inner_nw: 14, inner_ne: 15 };
+/** Rows 0-9 of the `top` piece over rows 10-15 of the `foot` piece: a face one tile high. */
+export const ONE_SPLIT = 10;
 
-  /** One square of rock, drawn once. */
-  function chunkPic(plan, cols, rows, cx, cy, tiles = null, known = null) {
+/**
+ * Which piece each tile of the canyon's rock is drawn with. `kind` is the map's (KIND, row by row, `cols` wide);
+ * off the map is rock, as the canyon's edge is. Returns
+ *   piece(tx, ty)  null for open ground and for the insides' own rock; for a face
+ *                  { sheet: "face" | "ends", name, col, row: "top" | "mid" | "foot" | "one", west, east } (a side is
+ *                  "open", "inner" or "same"); for a top { sheet: "top", name, tile, over: [tile…] } (the overlays)
+ *   shadow(tx, ty) { s, e } for open ground: the foot's shadow from the north, the rock's from the west
+ * Nothing here draws, so it can be asked in a test.
+ */
+export function cliffPieces(kind, cols, rows) {
+  const off = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows;
+  const k = (x, y) => (off(x, y) ? KIND.top : kind[y * cols + x]);
+  const face = (x, y) => k(x, y) === KIND.face, floor = (x, y) => k(x, y) === KIND.open;
+  const start = (x, y) => { while (face(x, y - 1)) y--; return y; }; // (the row its face begins on)
+  const side = (x, y, dx) => {
+    if (off(x + dx, y)) return "same"; // (the level's edge is solid rock: the wall runs on)
+    if (floor(x + dx, y)) return "open";
+    if (!face(x + dx, y)) return "inner"; // (a top beside it: this face stands back in a corner)
+    const a = start(x + dx, y), b = start(x, y);
+    return a === b ? "same" : a > b ? "inner" : "open"; // (a neighbour that begins lower stands in front, one higher behind)
+  };
+  function piece(tx, ty) {
+    const kd = k(tx, ty);
+    if (off(tx, ty) || kd === KIND.open || kd === KIND.inside) return null;
+    if (kd === KIND.face) {
+      const up = face(tx, ty - 1), down = face(tx, ty + 1);
+      const row = !up && !down ? "one" : !up ? "top" : !down ? "foot" : "mid";
+      const west = side(tx, ty, -1), east = side(tx, ty, 1);
+      const name = west === "open" && east === "open" ? "pillar" : west === "open" ? "end_w" : east === "open" ? "end_e" : west === "inner" ? "inner_w" : east === "inner" ? "inner_e" : "strip";
+      return name === "strip" ? { sheet: "face", name, col: ((tx % FACE_COLS) + FACE_COLS) % FACE_COLS, row, west, east } : { sheet: "ends", name, col: END_COL[name], row, west, east };
+    }
+    const n = floor(tx, ty - 1), opens = (x, y) => floor(x, y) || face(x, y), w = opens(tx - 1, ty), e = opens(tx + 1, ty), v = (((tx + ty) % 2) + 2) % 2;
+    const name = n && w && e ? "nwe" : w && e ? "we" : n && e ? "ne" : n && w ? "nw" : e ? (v ? "e_b" : "e_a") : w ? (v ? "w_b" : "w_a") : n ? (v ? "n_b" : "n_a")
+      : ["fill_a", "fill_b", "fill_c", "fill_d"][(((tx * 5 + ty * 3) % 4) + 4) % 4];
+    const over = [];
+    if (!n && !w && floor(tx - 1, ty - 1)) over.push(TOP_TILE.inner_nw);
+    if (!n && !e && floor(tx + 1, ty - 1)) over.push(TOP_TILE.inner_ne);
+    return { sheet: "top", name, tile: TOP_TILE[name], over };
+  }
+  const rock = (x, y) => { const q = k(x, y); return q === KIND.top || q === KIND.face; };
+  const shadow = (tx, ty) => (floor(tx, ty) && !off(tx, ty) ? { s: face(tx, ty - 1), e: rock(tx - 1, ty) } : { s: false, e: false }); // (off the map is rock: it shadows too)
+  return { piece, shadow, side, start };
+}
+
+/** The red earth's middle tiles: laid under a piece of cliff that has clear pixels (a rounded corner, the foot's stones). */
+const UNDER = "battle/terrain/red_earth_fill.png";
+
+export function canyonDrawer({ ctx, want = null }) {
+  let of = null; // (the plan the kept pictures are of)
+  let withArt = false; // (whether they were drawn from the cliff's sheets)
+  let pieces = null; // (cliffPieces for that plan)
+  const chunks = new Map();
+  /** The cliff's sheets, once every one of them is in; else null (and they have been asked for). */
+  function sheets() {
+    if (!want) return null;
+    const a = { face: want(CLIFF_ART.face), ends: want(CLIFF_ART.ends), top: want(CLIFF_ART.top), shadowS: want(CLIFF_ART.shadowS), shadowE: want(CLIFF_ART.shadowE), under: want(UNDER) };
+    return a.face && a.ends && a.top && a.shadowS && a.shadowE && a.under ? a : null;
+  }
+  /** One tile of rock from the sheets, at (x, y) in the picture `c`. */
+  function cliffTile(c, art, p, tx, ty, x, y) {
+    if (p.sheet === "top") {
+      if (p.tile >= TOP_TILE.n_a) c.drawImage(art.under, ((((tx * 7 + ty * 3) % 4) + 4) % 4) * T, 0, T, T, x, y, T, T); // (an edge: its corners are clear)
+      c.drawImage(art.top, (p.tile % 4) * T, Math.floor(p.tile / 4) * T, T, T, x, y, T, T);
+      for (const o of p.over) c.drawImage(art.top, (o % 4) * T, Math.floor(o / 4) * T, T, T, x, y, T, T);
+      return;
+    }
+    const img = p.sheet === "face" ? art.face : art.ends, sx = p.col * T;
+    if (p.row !== "mid") c.drawImage(art.under, ((((tx * 7 + ty * 3) % 4) + 4) % 4) * T, 0, T, T, x, y, T, T);
+    if (p.row === "one") { // a face one tile high: the top piece's lip over the foot piece's stones
+      c.drawImage(img, sx, FACE_ROW.top * T, T, ONE_SPLIT, x, y, T, ONE_SPLIT);
+      c.drawImage(img, sx, FACE_ROW.foot * T + ONE_SPLIT, T, T - ONE_SPLIT, x, y + ONE_SPLIT, T, T - ONE_SPLIT);
+    } else c.drawImage(img, sx, FACE_ROW[p.row] * T, T, T, x, y, T, T);
+  }
+
+  /** One square of rock, drawn once: from the cliff's sheets (`art`), or as the old stand-in while they are not in. */
+  function chunkPic(plan, cols, rows, cx, cy, tiles = null, known = null, art = null) {
     const pic = document.createElement("canvas");
     pic.width = CHUNK; pic.height = CHUNK;
     const c = pic.getContext("2d"), K = plan.kind;
     const kAt = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows ? KIND.top : K[y * cols + x]);
     const x0 = (cx * CHUNK) / T, y0 = (cy * CHUNK) / T, n = CHUNK / T;
     for (let ty = y0 - 1; ty < y0 + n; ty++) for (let tx = x0; tx < x0 + n; tx++) {
+      if (art && ty < y0) continue; // (the row above the square is only for the stand-in's own shapes)
       const k = kAt(tx, ty), x = (tx - x0) * T, y = (ty - y0) * T, r = hash(tx, ty);
       if (k === KIND.open) {
         const gAt = (ax, ay) => (tiles && ax >= 0 && ay >= 0 && ax < cols && ay < rows ? tiles[ay * cols + ax] : null);
@@ -55,8 +145,12 @@ export function canyonDrawer({ ctx }) {
             }
           }
         }
-        // the shadow a face throws on the ground at its foot
-        if (kAt(tx, ty - 1) === KIND.face) { const g = c.createLinearGradient(0, y, 0, y + 12); g.addColorStop(0, "rgba(46, 34, 47, 0.55)"); g.addColorStop(1, "rgba(46, 34, 47, 0)"); c.fillStyle = g; c.fillRect(x, y, T, 12); }
+        // the shadow a face throws on the ground at its foot (and, with the cliff's art, the rock's to its east)
+        if (art && tx >= 0 && ty >= 0 && tx < cols && ty < rows) {
+          const sh = pieces.shadow(tx, ty);
+          if (sh.s) c.drawImage(art.shadowS, x, y);
+          if (sh.e) c.drawImage(art.shadowE, x, y);
+        } else if (kAt(tx, ty - 1) === KIND.face) { const g = c.createLinearGradient(0, y, 0, y + 12); g.addColorStop(0, "rgba(46, 34, 47, 0.55)"); g.addColorStop(1, "rgba(46, 34, 47, 0)"); c.fillStyle = g; c.fillRect(x, y, T, 12); }
         continue;
       }
       if (k === KIND.inside) { // the rock round a cave or a room: dark, with a lit wall face where a floor lies to its south
@@ -73,7 +167,8 @@ export function canyonDrawer({ ctx }) {
         }
         continue;
       }
-      if (k === KIND.top) { // the top of the rock: flat red, flecked, with a bright rim where it looks out over lower ground
+      if (art) { const p = pieces.piece(tx, ty); if (p) { cliffTile(c, art, p, tx, ty, x, y); continue; } } // (its own art; a tile off the map is not drawn)
+      if (k === KIND.top) { // the stand-in. The top of the rock: flat red, flecked, with a bright rim where it looks out over lower ground
         c.fillStyle = RED.mid; c.fillRect(x, y, T, T);
         c.fillStyle = RED.d1; c.fillRect(x + Math.floor(r * 12), y + Math.floor(hash(tx, ty, 1) * 13), 3, 1); c.fillRect(x + Math.floor(hash(tx, ty, 2) * 13), y + Math.floor(hash(tx, ty, 3) * 12), 1, 2);
         c.fillStyle = RED.hi; c.fillRect(x + Math.floor(hash(tx, ty, 4) * 11), y + Math.floor(hash(tx, ty, 5) * 14), 4, 1);
@@ -122,7 +217,7 @@ export function canyonDrawer({ ctx }) {
     const key = cx + "," + cy;
     let pic = chunks.get(key);
     if (pic) { chunks.delete(key); chunks.set(key, pic); return pic; } // (used again: the last to go)
-    pic = chunkPic(adv.canyon.plan, adv.canyon.cols, adv.canyon.rows, cx, cy, adv.canyon.tiles, adv.canyon.drawn);
+    pic = chunkPic(adv.canyon.plan, adv.canyon.cols, adv.canyon.rows, cx, cy, adv.canyon.tiles, adv.canyon.drawn, withArt ? sheets() : null);
     chunks.set(key, pic);
     if (chunks.size > KEEP) chunks.delete(chunks.keys().next().value);
     return pic;
@@ -170,7 +265,8 @@ export function canyonDrawer({ ctx }) {
     const cv = adv.canyon;
     if (!cv || typeof document === "undefined") return;
     const plan = cv.plan;
-    if (of !== plan) { chunks.clear(); of = plan; }
+    const art = !!sheets();
+    if (of !== plan || art !== withArt) { chunks.clear(); of = plan; withArt = art; pieces = cliffPieces(plan.kind, cv.cols, cv.rows); } // (the sheets have come in: drawn again, from them)
     const s = sight();
     for (let cy = Math.max(0, Math.floor(s.y / CHUNK)); cy * CHUNK < s.y + s.h && cy * CHUNK < cv.rows * T; cy++)
       for (let cx = Math.max(0, Math.floor(s.x / CHUNK)); cx * CHUNK < s.x + s.w && cx * CHUNK < cv.cols * T; cx++) ctx.drawImage(chunk(adv, cx, cy), cx * CHUNK, cy * CHUNK);
