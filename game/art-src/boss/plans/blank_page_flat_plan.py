@@ -7,9 +7,9 @@ v2 (hub, 2026-12-25): the standing picture's OWN colours (blank_page_idle.png), 
 fight one picture turns into the other and players already know this boss. A deliberate exception for this boss:
 if Blank Page moves to the 64 colours later, both pictures move together. Only the floor shadow is a palette colour.
 Same eye shape and flat mouth as the standing picture (no expression, even on its back). The edge wavers by a pixel,
-the bottom right corner curls up a little, one soft crease crosses the sheet; the lines stay clean.
+the bottom right corner curls up a little, two tiny dents near the edges. The lines are half a step darker than
+the standing picture's (#d9b8ff) so the words sit on something (hub, 2026-12-25); the lines stay clean.
 Writes blank_page_flat_1.txt."""
-import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +17,7 @@ W, H = 156, 112
 PX, PY, PW, PH = 6, 6, 144, 100          # the paper
 LEG = {'S': '#3e3546',                   # its shadow on the floor (Resurrect 64)
        'o': '#33366a', 'b': '#7d82b5', 'a': '#c4c8ea', 'W': '#ffffff',   # the standing picture's own colours
-       'l': '#d9b8ff', 'M': '#ff9ad5', 'e': '#1f2a66', 'D': '#0a0d28'}
+       'l': '#bba4ee', 'M': '#ff9ad5', 'e': '#1f2a66', 'D': '#0a0d28'}
 G = [['.'] * W for _ in range(H)]
 
 def rect(x0, y0, x1, y1, c):
@@ -98,13 +98,11 @@ for x, y, c in [(52, 12, 'W'), (53, 12, 'W'), (118, 30, 'W'), (35, 70, 'W'), (10
                 (130, 52, 'b'), (27, 33, 'b'), (88, 61, 'b'), (60, 97, 'W'), (140, 15, 'W')]:
     if G[y][x] == 'a': G[y][x] = c
 
-# 7. One soft crease across the lower sheet: a pale ridge with a broken shade under it.
-#    It never touches the lines, the margin or the face, so the words stay readable.
-for x in range(30, 133):
-    y = round(99 - (x - 30) * 0.53 + 2.5 * math.sin(math.pi * (x - 30) / 102))
-    end = x < 38 or x > 124                  # thinner at its ends
-    if G[y][x] == 'a' and not (end and x % 2): G[y][x] = 'W'
-    if not end and x % 4 == 0 and G[y + 1][x] == 'a': G[y + 1][x] = 'b'
+# 7. Two tiny dents near the edges: a little pressed mark each, clear of the lines (the hub took the crease out:
+#    it read as a line crossing out the player's words).
+for x, y, c in [(8, 88, 'W'), (9, 89, 'W'), (10, 90, 'W'), (8, 89, 'b'), (9, 90, 'b'),
+                (108, 8, 'W'), (109, 9, 'W'), (110, 10, 'W'), (108, 9, 'b'), (109, 10, 'b')]:
+    if G[y][x] == 'a': G[y][x] = c
 
 # 8. The face: the standing picture's own eyes and flat mouth, at the head of the page.
 EYE = ['...DDD...',
