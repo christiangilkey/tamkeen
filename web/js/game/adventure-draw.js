@@ -15,6 +15,7 @@
 
 import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
+import * as FL from "./advfloors.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
@@ -151,39 +152,86 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     }
   }
 
-  // ---------- the floors' stand-in pictures (prototype adv_floors) ----------
-  // STAND-INS, drawn by code until the art chat draws them (the notes' art brief has the list): a stairway is a dark
-  // well in the floor with stone steps going down into it (on the lower floor: steps coming up into light); a drop is
-  // a round black hole with a pale rim and a glint from below; its landing below is a pool of pale light on the floor.
+  // ---------- the floors' ways up and down (prototype adv_floors) ----------
+  // Each is a picture of its own by the area's look (advfloors.js LINK_ART: `stairs_down`, `hole`...; the dungeon's and the
+  // Archive's begin with dungeon_ and archive_), asked for when first drawn. Until one is in, a STAND-IN drawn by code
+  // shows: a stairway is a dark well in the floor with stone steps going down into it (or coming up into light); a drop
+  // is a round black hole with a pale rim and a glint from below; its landing is a pool of pale light on the floor.
   // While the guardian is up the links are shut: a violet haze lies over each.
+  // The gallery's wide openings have no picture of their own: the floor below shows through them, in the dark.
+  function linkPic(name, art, x, y, now) {
+    const img = want(FL.linkArt(name, art)), d = FL.LINK_ART[name];
+    if (!img) return false;
+    const n = Math.max(1, Math.round(img.width / d.w)), i = n > 1 && d.ms && !stillOn() ? Math.floor(now / d.ms) % n : 0;
+    ctx.drawImage(img, i * d.w, 0, d.w, d.h, Math.round(x - d.w / 2), Math.round(y - d.h / 2), d.w, d.h);
+    return true;
+  }
+  const wellPics = new Map(); // link id -> its canvas (of the map `wellsOf`)
+  let wellsOf = null;
+  /** The floor below seen through a wide opening: its boards and shelves as they lie right under it, dim, with the
+   * opening's own thick edge and a rail round it. */
+  function wellPic(w, map) {
+    const T = 16, cols = w.w / T, rows = w.h / T, F = map.floors, x0 = w.x / T, y0 = w.y / T - F[1].y0 + F[1].off;
+    const pic = document.createElement("canvas");
+    pic.width = w.w; pic.height = w.h;
+    const c = pic.getContext("2d");
+    c.fillStyle = "#1b1420"; c.fillRect(0, 0, w.w, w.h);
+    for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
+      const i = (y0 + ty) * map.cols + x0 + tx, wall = /wall/.test(map.tiles[i] || ""), front = wall && !/wall/.test(map.tiles[i + map.cols] || ""), x = tx * T, y = ty * T;
+      c.fillStyle = wall ? "#3e3546" : "#2e222f"; c.fillRect(x, y, T, T);
+      if (front) { c.fillStyle = "#45293f"; c.fillRect(x, y + 5, T, 11); for (let k = 1; k < T; k += 3) { c.fillStyle = (k + tx) % 2 ? "#6b3e75" : "#625565"; c.fillRect(x + k, y + 7 + (k % 2), 2, 7 - (k % 2)); } }
+      else if (!wall) { c.fillStyle = "#241a29"; c.fillRect(x, y + 7, T, 1); c.fillRect(x, y + 15, T, 1); c.fillRect(x + ((tx * 5 + ty * 9) % 14), y + 8 * (ty % 2), 1, 7); }
+      if (!wall && map.propTiles[i]) { c.fillStyle = "#45293f"; c.fillRect(x + 3, y + 3, 10, 10); c.fillStyle = "#625565"; c.fillRect(x + 4, y + 3, 8, 3); }
+    }
+    const shade = c.createLinearGradient(0, 0, 0, 30); // (the floor one stands on is thick: its far edge's face, and the shadow under it)
+    shade.addColorStop(0, "rgba(27, 20, 32, 0.9)"); shade.addColorStop(1, "rgba(27, 20, 32, 0)");
+    c.fillStyle = shade; c.fillRect(0, 8, w.w, 30);
+    c.fillStyle = "#4c3e24"; c.fillRect(0, 0, w.w, 8); c.fillStyle = "#2e222f"; c.fillRect(0, 7, w.w, 1);
+    for (const [x, y, ww, h] of [[0, 0, w.w, 2], [0, w.h - 3, w.w, 2], [0, 0, 2, w.h], [w.w - 2, 0, 2, w.h]]) { c.fillStyle = "#966c6c"; c.fillRect(x, y, ww, h); } // the rail
+    for (let x = 0; x <= w.w - 3; x += (w.w - 3) / Math.round(w.w / 32)) for (const y of [0, w.h - 6]) { c.fillStyle = "#ab947a"; c.fillRect(Math.round(x), y, 3, 6); }
+    return pic;
+  }
   function floorLinks(adv, now) {
-    const fl = adv.floors;
+    const fl = adv.floors, art = fl.art || "";
     for (const l of fl.links) {
       if (l.look) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
-      const p = fl.at === 0 ? l.up : l.down;
-      if (l.kind === "stairs") {
-        const w = 30, h = 22, x = Math.round(p.x - w / 2), y = Math.round(p.y - h / 2), down = fl.at === 0;
-        ctx.fillStyle = STONE.dark; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-        ctx.fillStyle = STONE.lip; ctx.fillRect(x, y, w, h);
-        for (let s = 0; s < 5; s++) { // five steps, each darker the deeper it lies (going down), or lighter the higher (coming up)
-          const k = down ? s / 4 : 1 - s / 4;
-          ctx.fillStyle = rgba(STONE.dark, 0.25 + 0.7 * k); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 4);
-          ctx.fillStyle = rgba(STONE.shine, down ? 0.55 - 0.45 * k : 0.2 + 0.5 * (1 - k)); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 1);
+      const p = fl.at === 0 ? l.up : l.down, look = FL.linkLook(l, fl.at, fl.up);
+      if (!look) continue;
+      if (look === "well") {
+        if (typeof document !== "undefined" && fl.map) {
+          if (wellsOf !== fl.map) { wellPics.clear(); wellsOf = fl.map; }
+          let pic = wellPics.get(l.id);
+          if (!pic) wellPics.set(l.id, (pic = wellPic(l.well, fl.map)));
+          ctx.drawImage(pic, l.well.x, l.well.y);
         }
-        ctx.fillStyle = STONE.shine; // an arrowhead: which way these go
-        const ax = x + w / 2, ay = down ? y + h - 5 : y + 3, d = down ? 1 : -1;
-        ctx.fillRect(ax - 3, ay - d, 6, 1); ctx.fillRect(ax - 2, ay, 4, 1); ctx.fillRect(ax - 1, ay + d, 2, 1);
-      } else if (fl.at === 0) { // a drop's hole
-        ctx.fillStyle = STONE.lip; ctx.beginPath(); ctx.ellipse(p.x, p.y, 29, 27, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = STONE.mid; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
-        const tw = 0.25 + 0.2 * Math.sin(now / 600 + l.id);
-        ctx.fillStyle = `rgba(199, 220, 208, ${tw.toFixed(2)})`; ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) + 6, 3, 1); ctx.fillRect(Math.round(p.x) + 5, Math.round(p.y) + 2, 2, 1);
-      } else { // where a drop lands: light from the hole above
-        ctx.fillStyle = "rgba(199, 220, 208, 0.13)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 18, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(199, 220, 208, 0.12)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+        if (fl.shut) { ctx.fillStyle = `rgba(144, 94, 169, ${(0.45 + 0.1 * Math.sin(now / 400 + l.id)).toFixed(2)})`; ctx.fillRect(l.well.x, l.well.y, l.well.w, l.well.h); }
+        continue;
       }
-      if (fl.shut && (l.kind === "stairs" || fl.at === 0)) { // the fog holds it shut
+      if (!linkPic(look, art, p.x, p.y, now)) {
+        if (l.kind === "stairs") {
+          const w = 30, h = 22, x = Math.round(p.x - w / 2), y = Math.round(p.y - h / 2), down = look === "stairs_down";
+          ctx.fillStyle = STONE.dark; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+          ctx.fillStyle = STONE.lip; ctx.fillRect(x, y, w, h);
+          for (let s = 0; s < 5; s++) { // five steps, each darker the deeper it lies (going down), or lighter the higher (coming up)
+            const k = down ? s / 4 : 1 - s / 4;
+            ctx.fillStyle = rgba(STONE.dark, 0.25 + 0.7 * k); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 4);
+            ctx.fillStyle = rgba(STONE.shine, down ? 0.55 - 0.45 * k : 0.2 + 0.5 * (1 - k)); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 1);
+          }
+          ctx.fillStyle = STONE.shine; // an arrowhead: which way these go
+          const ax = x + w / 2, ay = down ? y + h - 5 : y + 3, d = down ? 1 : -1;
+          ctx.fillRect(ax - 3, ay - d, 6, 1); ctx.fillRect(ax - 2, ay, 4, 1); ctx.fillRect(ax - 1, ay + d, 2, 1);
+        } else if (look === "hole") {
+          ctx.fillStyle = STONE.lip; ctx.beginPath(); ctx.ellipse(p.x, p.y, 29, 27, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = STONE.mid; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
+          const tw = 0.25 + 0.2 * Math.sin(now / 600 + l.id);
+          ctx.fillStyle = `rgba(199, 220, 208, ${tw.toFixed(2)})`; ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) + 6, 3, 1); ctx.fillRect(Math.round(p.x) + 5, Math.round(p.y) + 2, 2, 1);
+        } else { // where a drop lands: light from the hole above
+          ctx.fillStyle = "rgba(199, 220, 208, 0.13)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 18, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(199, 220, 208, 0.12)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (fl.shut && look !== "hole_light" && !linkPic(l.kind === "stairs" ? "stairs_shut" : "hole_shut", art, p.x, p.y, now)) { // the fog holds it shut
         ctx.fillStyle = `rgba(144, 94, 169, ${(0.5 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`;
         ctx.beginPath(); ctx.ellipse(p.x, p.y, l.kind === "stairs" ? 21 : 27, l.kind === "stairs" ? 15 : 24, 0, 0, Math.PI * 2); ctx.fill();
       }
@@ -958,7 +1006,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
       if (l.kind === "stairs") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#ffffff" });
-      else if (adv.floors.at === 0) out.push({ ...l.up, c: "#905ea9" });
+      else if (FL.linkLook(l, adv.floors.at, adv.floors.up) === "hole") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#905ea9" });
     }
     return out;
   }

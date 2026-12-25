@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { KEYS } from "./advminiboss.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
+import * as FLOORS from "./advfloors.js";
 import { ART } from "./render.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
@@ -782,7 +783,7 @@ function makeHud(a, pictures = () => null) {
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
-        case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
+        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
