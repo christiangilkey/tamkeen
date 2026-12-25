@@ -149,6 +149,8 @@ class Page:
         self.script = (await self.send("Page.addScriptToEvaluateOnNewDocument", source=FAKE % way))["result"]["identifier"]
 
     async def vocab(self, proto=True, more=""):
+        if WWW:  # (the phone and web app save a moment after each change: before the page is opened again)
+            await self.js("const m = await import('/js/store.js'); await m.flushLibrary(); return 1;")
         await self.js(f"localStorage.setItem('tamkeenPrototype', '{'1' if proto else '0'}'); {more} location.hash = '#/vocab'; return 1;")
         await self.send("Page.reload", ignoreCache=True)
         await asyncio.sleep(3.2)
