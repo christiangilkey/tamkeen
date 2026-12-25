@@ -4506,6 +4506,14 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 /* Two big tiles side by side (quick battles). */
 .gs-grid.bt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bt-two .gs-tile { padding-top: var(--s-12); }
+/* A saved Adventure run (prototype adv_resume): across both tiles, its creature beside where it goes on. */
+.bt-two .bt-continue { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: var(--s-16); padding: var(--s-16); border-color: var(--teal); text-align: start; }
+.bt-continue-text { display: grid; gap: var(--s-4); min-width: 0; overflow-wrap: anywhere; line-height: var(--lh-head); }
+.bt-continue-text strong { font-size: var(--fs-20); }
+.bt-continue-text span { font-size: var(--fs-16); font-weight: 600; }
+.bt-continue-text small { font-size: var(--fs-14); color: var(--ink-2); }
+/* A box's choices under each other (leaving an Adventure run). */
+.confirm-buttons.adv-choices { flex-direction: column; gap: var(--s-8); }
 /* Choosing a rental team, in its box: six tiles, three to a row; the ones chosen with a teal edge and a tick. */
 .bt-rentals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8); width: 100%; }
 .bt-rental, .bt-rental:hover:not(:disabled) { background: var(--surface-2); }

@@ -29,7 +29,7 @@ const pairs = (text) => Object.fromEntries([...text.matchAll(/(\w+):\s*feature\(
 
 test("the list of switches an area starts with is the game's own: adventure-ui.js, option for option", () => {
   const ui = read("web/js/game/adventure-ui.js");
-  const starts = calls(ui, "AB.newArea");
+  const starts = calls(ui, "newArea"); // (AB.newArea, or the newArea that puts a saved area back: prototype adv_resume)
   assert.equal(starts.length, 1, "the game starts an area in one place (a second one needs its own check here)");
   const nets = calls(ui, "adventureNet").filter((c) => /feature\(/.test(c));
   assert.ok(nets.length >= 1, "playArea hands the rebalanced moves' switch to adventureNet");

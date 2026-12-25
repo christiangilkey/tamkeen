@@ -23,6 +23,7 @@ import { CHAINS } from "./advcombo.js";
 import { attacksOf } from "./advmoveup.js";
 import { sheet } from "./info.js";
 import * as ST from "./advstarts.js";
+import * as RU from "./advresume-ui.js";
 import * as LT from "./advlight.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
@@ -193,8 +194,8 @@ function openOpts(game) {
   const known = () => { const k = keptChapters(game); return k ? CHAPTERS[k - 1].at : 0; };
   return { feature, known, pondOpen: (id) => { try { return pondOpen(game, id); } catch { return true; } } };
 }
-/** The saved run, if there is one to carry on (stopped at a Waystone). */
-export const savedRun = (game = getGame()) => (feature("adventure") ? A.cleanRun(game && game.advRun) : null);
+/** The saved run, if there is one to carry on (stopped at a Waystone; prototype adv_resume: or anywhere in an area). */
+export const savedRun = (game = getGame()) => (!feature("adventure") ? null : feature("adv_resume") ? RU.runToGoOn(game) : A.cleanRun(game && game.advRun));
 
 /** Start a run (from the Battle screen's Adventure block), or carry on the saved one (`resume`). `close` closes the
  * sheet first. */
@@ -211,7 +212,9 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
     const first = starts ? ST.pickStart(Math.random, ST.startsOpen(openOpts(game)), { last: ST.lastStart(game.advRun), fresh: !(cleanBook(game.adventure).runs > 0) })
       : AR.firstArea(Math.random, openOpts(game));
     run = A.newRun({ first, level: 1 });
+    const at = feature("adv_resume") ? RU.after(game) : 0;
     game.advRun = starts ? A.endedRun(Date.now(), first) : A.endedRun(); // (a new run: the old one is over, on every device)
+    if (at) game.advRun.at = at; // (prototype adv_resume: later than the run it ends, whatever the clocks say)
   }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
@@ -227,12 +230,14 @@ let doorsLeft = null, wentBy = null;
 async function playArea(vocab, run) {
   loreCover(); // (dark at once while the area is made, a line from the story if it takes a while; the battle screen takes it over: prototype lore_loading)
   const game = getGame();
-  const order = teamOf(game);
+  const left = feature("adv_resume") && run.mid ? RU.teamLeft(game, run.mid) : null; // (prototype adv_resume: an area left in the middle goes on with the team that was in it)
+  const order = left || teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
   // the roads on stand in the world where this area's guardian falls (the owner's decision 15 B, 2026-12-12;
   // advsealed.js), each with its label: the run's sealed door (once a run, rolled now) and the doors the Waystone
   // would show after this area, asked when the guardian falls (a fog portal may have woken by then)
   const D = await import("./advdoors-ui.js");
+  if (feature("adv_resume")) await RU.ready();
   const lab = { lang: studyLanguage(), appLang: uiLanguage() };
   let sealed = run.sealedShown ? null : AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, openOpts(game)).sealed;
   if (sealed) sealed = { ...sealed, label: D.doorLabels({ doors: [], sealed }, () => null, lab)[0] };
@@ -244,7 +249,7 @@ async function playArea(vocab, run) {
     const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
     return doors.map((d, i) => ({ ...d, label: labels[i] }));
   };
-  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads });
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads, seeds: order.map((i) => game.roster[i].seed) });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
@@ -268,10 +273,13 @@ export async function wordsNext(vocab, run) { // (exported for the phone checks)
 function endRun(run) {
   const game = getGame();
   const final = run.won && run.area === "archive";
+  const at = feature("adv_resume") ? RU.after(game) : 0;
+  if (at) RU.endHere(run, game);
   bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final, areas: run.cleared });
   // (the Collector beaten: his skins, prototype adv_collector_skins; the first is chosen in the colourings list)
   skinNews = final && feature("adv_collector_skins") ? { given: giveSkins(game), choose: !skinsHeld(game).length && skinsOwed(game) > 0 } : null;
   game.advRun = feature("adv_starts") ? A.endedRun(Date.now(), run.seen[0]) : A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
+  if (at) game.advRun.at = at;
   saveGame();
 }
 
@@ -314,9 +322,14 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null, seeds = [] }) {
   let a = null;
   let hud = null, recorded = false;
+  // (prototype adv_resume: the area is saved as it is played, and put back as it was left; advresume-ui.js)
+  let shut = () => {};
+  const keep = feature("adv_resume") && run ? RU.keeper({ run, team: seeds, say: toast, gone: () => { toast(t(RU.ELSEWHERE_TOAST)); setTimeout(() => shut(), 0); } }) : null; // (not in the middle of a frame)
+  const newArea = (o) => (keep ? keep.make(o) : AB.newArea(o));
+  const kept = (events) => { if (keep) { if (a.over) record(); else keep.tick(); } return events; }; // (a run lost is written down at once, not with the end card: closing the app then can't bring it back)
   // (the first area of a player's first run is always by day)
   const look = feature("adv_light") ? LT.lookOf(area, seed, (run && run.loop) || 0, { first: !(cleanBook(getGame().adventure).runs > 0) && !((run && run.cleared) > 0), mixed: feature("adv_looks") }) : null;
   let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
@@ -335,7 +348,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
+      a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
@@ -344,6 +357,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
+      if (keep) a.heard = keep.heard;
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
       return {
@@ -354,12 +368,12 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       };
     },
     engine: {
-      step: (bb, dt) => onEvents(AB.step(a, dt)),
+      step: (bb, dt) => kept(onEvents(AB.step(a, dt))),
       answer: (bb, choice) => onEvents(AB.answer(a, choice)),
-      input: (bb, cmd) => AB.input(a, cmd),
+      input: (bb, cmd) => { if (a.quietUntil && cmd && cmd.attack) AB.endQuiet(a); AB.input(a, cmd); },
       fire: () => { AB.input(a, { fire: true }); return []; },
     },
-    view: () => { const v = AB.view(a); if (hud) hud.paint(v); return v; },
+    view: () => { const v = AB.view(a); if (a.quietUntil - a.inst.time > AB.POP_S && a.popUntil === a.quietUntil) v.adv.shield = true; if (hud) hud.paint(v); return v; },
     // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
     look: () => look,
     sky: () => (look && a ? LT.lookSky(a.map, look, { inside: !!(a.map.canyon && a.floors && a.floors.at > 0) }) : null),
@@ -375,7 +389,27 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     result: () => AB.result(a),
     players: () => [],
-    attach: () => {},
+    attach: ({ shut: go = () => {} } = {}) => {
+      shut = go;
+      if (!keep || !keep.asking) return;
+      const wrap = document.querySelector(".live-wrap"), hold = wrap && wrap.lbHold ? wrap.lbHold() : null; // (saved by a later app, and not to be put back here: the player says what then)
+      RU.laterBox(keep.asking.format).then((again) => { if (hold) hold(); keep.settle(again); if (!again) shut(); });
+    },
+    /** (prototype adv_resume) What the X and the pause box offer here, or null: today's "Leave the battle". */
+    leaving: keep ? {
+      ask: RU.leaveBox,
+      save: () => { if (!a.over && keep.stop()) toast(t(RU.SAVED_TOAST)); },
+      end: () => {
+        AB.quit(a);
+        record();
+        doorsLeft = null; sealedLeft = null; wentBy = null;
+        if (run.stage !== "over") { run.stage = "over"; run.won = false; endRun(run); } // (its guardian was down, the doors not yet taken: ended all the same)
+      },
+    } : null,
+    /** (prototype adv_resume) An area put back stands still until its picture is in: its quiet seconds are for looking round. */
+    waits: () => !!(keep && keep.back),
+    /** (prototype adv_resume) The words made well known in this area so far: their XP comes at its end, whoever left between. */
+    wellKnown: (n) => { if (!keep || !a) return 0; if (n) a.wellKnown = n; return a.wellKnown || 0; },
     quit: async () => { AB.quit(a); record(); if (hud) hud.stop(); },
     /** The end card: the run's summary under the battle's own lines, and the Item book kept. */
     finish: async (won, lines) => {
@@ -383,7 +417,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (hud) hud.stop();
       if (lines) summary(a, lines);
     },
-    stop: () => { if (hud) hud.stop(); },
+    stop: () => { if (keep) keep.stop(); if (hud) hud.stop(); }, // (saved before the cards close with the screen)
     /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
      * the next area at once (the owner's correction to decision 18). The area is recorded here. */
     through: () => { record(); return !!(run && run.stage === "area" && wentBy); },
@@ -394,6 +428,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   function record() {
     if (recorded || !a) return;
     recorded = true;
+    if (keep && keep.stale()) { keep.leaveIt(); return; } // (it went on, or ended, on another device: that one counts)
+    if (keep) { keep.drop(); RU.forgetHere(); }
     const game = getGame();
     const r = AB.result(a);
     if (!run) { bookRun(game, { items: r.items, relics: r.relic ? [r.relic] : [], won: r.won, areas: r.areas }); saveGame(); return; }
@@ -404,6 +440,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     if (r.sealed && run.stage === "doors") { A.enterArea(run, r.sealed, { sealed: true }); wentBy = "sealed"; } // (through it: that place is next)
     sealedLeft = r.sealedLeft && run.stage === "doors" ? { area: r.sealedLeft.area, cards: r.sealedLeft.cards, word: null } : null;
     doorsLeft = r.roadsLeft && run.stage === "doors" ? r.roadsLeft : null;
+    if (keep) run.at = RU.after(game); // (later than its own saves in the area, whatever the clocks say)
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
@@ -809,7 +846,9 @@ function makeHud(a, pictures = () => null) {
     if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a, { drop: false })); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
+  let backAt = a.quietUntil ? a.inst.time : null; // (prototype adv_resume: put back where it was left; "Ready?" once the picture is in and time moves on)
   function events(list) {
+    if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
     for (const e of list || []) {
       switch (e.kind) {
         case "card-open": fightCard(); break;
@@ -876,6 +915,7 @@ function makeHud(a, pictures = () => null) {
     progress(v);
     place();
     placeLeave();
+    if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
@@ -930,7 +970,7 @@ function makeHud(a, pictures = () => null) {
     place(); // (again, with the line's new words and the buttons shown or hidden)
   }
 
-  if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
+  if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
     stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },

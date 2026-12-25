@@ -88,6 +88,7 @@ export function areaDone(run, r, now = Date.now()) {
   Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
                        minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, ...(r.ups ? { ups: { ...r.ups } } : {}), portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
   if (r.crew) { run.crew = cleanCrew(r.crew); run.crewHome = cleanCrew(r.crewHome, 20); } // (prototype adv_crew: the Muffles walking with it, and those gone home)
+  delete run.mid; // (this area is behind it: prototype adv_resume)
   if (!r.won) { run.stage = "over"; run.won = false; return run; }
   run.cleared++;
   run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
@@ -130,7 +131,15 @@ export function cleanRun(v) {
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
     ...(crew.length ? { crew } : {}), ...(crewHome.length ? { crewHome } : {}), // (prototype adv_crew)
     portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
+    ...(v.stage === "area" && cleanMid(v.mid) ? { mid: v.mid } : {}), // (prototype adv_resume: left in the middle of that area, advresume.js)
   };
+}
+/** (prototype adv_resume) The area a run was left in the middle of, as advresume.js writes it: checked for its shape only
+ * (its contents are tried when it is put back). One of a later version is kept as it is, so an older app never throws away
+ * what it can't read. `MID_MOST`: letters; a longer one is no save of ours. */
+export const MID_MOST = 40000;
+export function cleanMid(v) {
+  return v && typeof v === "object" && !Array.isArray(v) && Number(v.f) >= 1 && typeof v.s === "string" && v.s.length <= MID_MOST ? v : null;
 }
 /** What's left in the save when a run ends: a mark with the time, so an older copy's saved run loses to it (merge.js). */
 export const endedRun = (now = Date.now(), first = null) => ({ v: 1, over: true, at: now / 1000, ...(first ? { first } : {}) }); // (`first`, prototype adv_starts: the area that run started in, so the next one starts elsewhere; advstarts.js lastStart)

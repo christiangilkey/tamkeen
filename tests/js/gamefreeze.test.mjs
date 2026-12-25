@@ -47,6 +47,7 @@ test("no scene's frame loop asks the page whether it is hidden; only away.js and
     /const onHide = \(\) => \{ if \(document\.hidden && card && !card\.done\) choose\(null\); \};/, // fishing-ui.js: an open card counts as too slow
     /const onHide = \(\) => \{ if \(document\.hidden && b\.quiz && quizShown\) settle\(E\.answer\(b, null\), null\); \};/, // livebattle-ui.js: the same
     /document\.addEventListener\("visibilitychange", \(\) => \{ if \(document\.visibilityState === "visible"\) healArt\(\); \}\);/, // render.js: missing pictures asked for again on return
+    /const away = \(e\) => \{ if \(e\.type === "pagehide" \|\| document\.hidden\) K\.save\(\); \};/, // advkeep.js: an Adventure run saved as the app goes (prototype adv_resume)
   ];
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".js") && x !== "away.js")) {
     let js = readFileSync(new URL(f, dir), "utf8");
