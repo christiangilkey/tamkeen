@@ -46,10 +46,11 @@ LEAN_BACK = [4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
 UPRIGHT = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6]
 ARC = [-5, -5, -4, -4, -3, -3, -2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 DIVE = [-3, -3, -2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-SNAP = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4]
+SNAP = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6]
 STRAIGHT = [0] * 21
-GLYPH = {'A': ['.vv.', 'v..p', 'vvvp', 'v..p', 'v..p'], 'b': ['v...', 'v...', 'vpp.', 'v..p', 'vpp.'], 'c': ['.vpp', 'v...', 'v...', 'v...', '.vpp'],
-         'k': ['v..p', 'v.p.', 'vp..', 'v.p.', 'v..p'], 'm': ['v...p', 'vv.pp', 'v.v.p', 'v...p', 'v...p']}
+# what its plates fall into: glyph-like strokes, typed by hand, no letter of any real alphabet (as the Archive's mites do)
+GLYPH = {'s1': ['vvvv', '....', '.vp.', 'v..p', '.pp.'], 's2': ['v..v', 'vv.p', '.vp.', '..p.', '.pp.'], 's3': ['vv.v', '..v.', '.vpp', 'v..p', 'v...'],
+         's4': ['.v..', 'vvp.', '...p', '.vp.', 'v..p'], 's5': ['v.v.p', '.v.p.', 'v.p..', '...pp', 'ppp..']}
 def letters(spots): return [(x + i, y + j, ch) for g, x, y in spots for j, row in enumerate(GLYPH[g]) for i, ch in enumerate(row) if ch != '.']
 S1, S2 = [(0, 8, 1)], [(0, 5, 2), (6, 12, 1)]                                   # the vane stirs: its top rows lean over
 F_FWD, F_BACK = [(45, 49, -1), (50, 54, -2), (55, 57, -3), (58, 60, -4)], [(45, 49, 1), (50, 54, 2), (55, 57, 3), (58, 60, 4)]
@@ -107,10 +108,10 @@ STRIPS = {
  'hurt': [pose(lean=SNAP, vane=BENT, extra=[sp([(10, 40, 'v'), (8, 44, 'pV'), (11, 49, 'V'), (7, 51, 'v'), (13, 37, 'p'), (5, 47, 'p'), (6, 42, 'v')])]),
           pose(lean=[v // 2 for v in SNAP], vane=S2)],
  'leave': [frame([('backleg',), ('body', 0, 0, OPEN), ('frontleg',), ('feather', 1, -1, S1), ('nib', 0, 1)]),
-           frame([('backleg',), ('frontleg',), (letters([('A', 20, 27), ('b', 27, 31), ('k', 18, 35), ('c', 26, 38), ('m', 21, 43)]),), ('feather', 3, 2, S2), ('nib', -1, 6)]),
-           frame([(letters([('A', 17, 40), ('b', 28, 44), ('k', 14, 49), ('c', 24, 50), ('m', 31, 53), ('A', 20, 55)]),), ('feather', 5, 9, S1), ('nib', -2, 8)]),
-           frame([(letters([('A', 12, 55), ('b', 30, 55), ('k', 19, 55), ('c', 36, 55), ('m', 24, 49)]),), ('feather', 3, 19, S2)]),
-           frame([(letters([('A', 10, 55), ('k', 20, 55), ('c', 38, 55)]),), ('feather', 0, 37, S1)])],
+           frame([('backleg',), ('frontleg',), (letters([('s1', 20, 27), ('s2', 27, 31), ('s3', 18, 35), ('s4', 26, 38), ('s5', 21, 43)]),), ('feather', 3, 2, S2), ('nib', -1, 6)]),
+           frame([(letters([('s1', 17, 40), ('s2', 28, 44), ('s3', 14, 49), ('s4', 24, 50), ('s5', 31, 53), ('s1', 20, 55)]),), ('feather', 5, 9, S1), ('nib', -2, 8)]),
+           frame([(letters([('s1', 12, 55), ('s2', 30, 55), ('s3', 19, 55), ('s4', 36, 55), ('s5', 24, 49)]),), ('feather', 3, 19, S2)]),
+           frame([(letters([('s1', 10, 55), ('s3', 20, 55), ('s4', 38, 55)]),), ('feather', 0, 37, S1)])],
 }
 for nm, frames in STRIPS.items():
     used = sorted({c for L in frames for r in L for c in r if c != '.'})
