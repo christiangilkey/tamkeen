@@ -5,17 +5,23 @@
 // those had no other way, the seconds saved, and everything that went wrong: a jump that turned back, a landing somewhere
 // else than planned, a walk that never got there.
 //
-//   node tools/game_sim/jump-routes.mjs [taps per area and seed, 60] [seeds, 3] [--foes: with the area's foes about]
+//   node tools/game_sim/jump-routes.mjs [taps per area and seed, 60] [seeds, 3] [--real] [--levels] [--foes]
+//       --real     the rules everyone plays (real-rules.mjs), with the jump on top
+//       --levels   the cliffs and hills, the second floors, the big areas and the new secrets too
+//       --foes     with the area's foes about, attacking; else none, so that the two walks are timed alike
 import * as AB from "../../web/js/game/advbattle.js";
 import { AREAS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { startRules, oldRulesNote } from "./real-rules.mjs";
 
-const num = process.argv.slice(2).filter((x) => /^\d+$/.test(x)).map(Number), TAPS = num[0] || 60, SEEDS = num[1] || 3, FOES = process.argv.includes("--foes");
+const num = process.argv.slice(2).filter((x) => /^\d+$/.test(x)).map(Number), TAPS = num[0] || 60, SEEDS = num[1] || 3, FOES = process.argv.includes("--foes"), REAL = process.argv.includes("--real"), LEVELS = process.argv.includes("--levels");
+const RULES = startRules(REAL, { jump: true, target: true, roles: FOES, high: LEVELS, floors: LEVELS, big: LEVELS, finds: LEVELS, secrets2: LEVELS });
+oldRulesNote(REAL);
 const DT = 1 / 30, dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const me = (a) => a.inst.mine[a.inst.me];
 const area = (id, seed) => AB.newArea({ area: id, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask: () => null, rand: rng(seed + 1), seed: seed * 977,
-  jump: true, high: true, floors: true, big: true, finds: true, secrets2: true, target: true, ...(FOES ? { roles: true } : {}),
+  ...RULES,
   run: { v: 1, seed, level: 1, area: id, seen: [id], cleared: 0, minutes: 0, letters: 0, items: {}, relic: null, cards: 0, beaten: {}, hp: [], loop: 0 } });
 /** Put the creature down, tap, and play until it stops (or for `most` seconds). */
 function walk(a, from, to, most) {
