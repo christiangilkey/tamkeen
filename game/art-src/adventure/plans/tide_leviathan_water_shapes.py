@@ -1,13 +1,17 @@
-"""Tide leviathan in the water: SHAPE CHECK for swimming, diving and leaping (no detail; flat tones; not game pictures).
-Faces left. Waterline row 90 (nothing is drawn below it). Swim and dive 96x96, leap 128x96.
-  swim  1 key picture: head and thick neck high out of the water, a big hump of his back behind it, a second hump further back
-  dive  5 pictures, the warning for his leap: the head goes down nose first while the back arches high (1, 2); the head
-        is under and only the crest's gold spikes cut the water, moving left, as the arch sinks behind them (3, 4);
-        spike tips and a sliver of back (5)
-  leap  4 pictures: bursting up out of the water (1), stretched in one long arc (2), coming down head first (3), flat (4)
-The head is his finished head, carried over from tide_leviathan_idle_1.txt (rows 23-51) and flattened to the check's
-tones, moved to its place in each picture. Everything else is typed here: each body piece as steps (x, top row,
-bottom row) that hold until the next step; the frill fins and legs as small typed shapes put at typed columns.
+"""Tide leviathan in the water: SHAPE CHECK 2 for swimming, diving and the first leap picture (flat tones, no detail;
+not game pictures). Faces left. All 128x96; the waterline is row 90 and nothing is drawn below it.
+He is big through LENGTH (the hub, 2026-12-25): a chain of neck, first loop, second loop, tail tip.
+  swim   head leaning out over the player on a tapering neck (24 px) that rises in an S; the first loop of his round
+         body high enough that water shows under it; a second loop lower and nearly closed; the tail's tip
+  dive   the warning for his leap; the outline changes every picture:
+         1 he looks down (a new nose-down head) and the neck bends into a hook; 2 the head goes in, the neck a hoop
+         behind it; 3 the hoop rolls forward, frill running over the top, the gold crest just at the surface;
+         4 the loop sinks and the tail stands straight up, fin spread; 5 the tail slips under, a ring of foam
+  leap1  he bursts out chest first, the body still bent in the water behind him; legs tucked back
+In the water his back is dark (0b8a8f, 0b5e65 underneath) with a pale 8ff8e2 rim, so he stands off the shallows.
+The level head is his finished head, carried over from tide_leviathan_idle_1.txt (rows 23-51) and flattened; the
+nose-down head and everything else are typed here: body pieces lying along the water as steps (x, top row, bottom
+row) that hold until the next step; upright pieces as rows (y, first column, last column); fins as small shapes.
 Writes lev_shape_<name>.txt into the folder given as the first argument (a scratch folder)."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,109 +19,136 @@ OUT = sys.argv[1]
 src = open(os.path.join(HERE, 'tide_leviathan_idle_1.txt')).read().split('\n')
 LEG = dict(l.split('=') for l in src if len(l) == 9 and l[1] == '=')
 idle = [l for l in src if len(l) == 96 and l[1:2] != '=']
-FLAT = dict(A='C', B='C', C='C', M='E', E='E', W='E', N='N', Q='N', T='N', H='N', I='N', F='N', V='U', U='U', S='U', P='U', D='D', G='D', K='E', R='E', O='E')
-WATER = 90
+FLAT = dict(A='B', B='B', C='B', M='E', E='E', W='E', N='N', Q='N', T='N', H='N', I='N', F='N', V='U', U='U', S='U', P='U', D='D', G='D', K='E', R='E', O='E')
+W, WATER = 128, 90
 
-def grid(w): return [['.'] * w for _ in range(96)]
-def head(G, dx, dy, x1=37):
-    """His head (idle rows 23-51, columns 0 to x1), flattened, moved by dx, dy; cut at the waterline."""
-    for y in range(23, 52):
+def grid(): return [['.'] * W for _ in range(96)]
+def head(G, dx, dy, x1=40, y1=48):
+    """His level head (idle rows 23 to y1, columns 0 to x1), flattened, moved by dx, dy; cut at the waterline."""
+    for y in range(23, y1):
         for x in range(0, x1):
             c = FLAT.get(idle[y][x])
-            if c and y + dy < WATER and 0 <= x + dx < len(G[0]): G[y + dy][x + dx] = c
-def body(G, steps, belly=7, end=None):
-    """Steps (x, top, bottom): each holds until the next step's x. The lowest `belly` rows of a column are pale."""
+            if c and y + dy < WATER and 0 <= x + dx < W: G[y + dy][x + dx] = c
+# The new head, nose down to the left at about 55 degrees: skull top to the left, the pale jaw to the right, the
+# gold crest standing off the back of the skull, the eye.
+HEAD_DOWN = ['..............U', '.............UU...U', '..........U..UUB.UU', '.........UU.BBBBBUBBBB', '.........UBBBBBBBBBBBBBB', '........MBBBBBBBBBBBBBBBB',
+             '.......MBBBBBBBBBBBBBBBBBB', '......MBBBBBBBBBBBBBBBBBBBB', '.....MBBBDDBBBBBBBBBBBBBBBB', '.....MBBBDDBBBBBBBBBBBBBBBBB', '....MBBBBBBBBBBBBBBBBBBBBBEE',
+             '....MBBBBBBBBBBBBBBBBBBBEEEE', '...MBBBBBBBBBBBBBBBBBBEEEEEE', '...MBBBBBBBBBBBBBBBBEEEEEEE', '..MBBBBBBBBBBBBBBBEEEEEEEE', '..MBBBBBBBBBBBBBEEEEEEEEE',
+             '..MBBBBBBBBBBBEEEEEEEEE', '.MBBBBBBBBBBBEEEEEEEE', '.MBBBBBBBBBEEEEEEEE', '.MBBBBBBBBEEEEEEE', '.MBBBBBBBEEEEEE', '..BBBBBBEEEEE', '..BBBBBEEEE', '...BBBEEE', '....BEE']
+def put(G, x, y, shape):
+    for j, row in enumerate(shape):
+        for i, c in enumerate(row):
+            if c != '.' and 0 <= y + j < WATER and 0 <= x + i < W: G[y + j][x + i] = c
+def body(G, steps, end):
+    """A piece lying along the water. Steps (x, top, bottom), each holding until the next step's x. A pale rim on
+    top, the dark underside below the middle. A bottom above the waterline leaves water showing under a loop."""
     tops = {}
     for i, (x0, t, b) in enumerate(steps):
-        x1 = steps[i + 1][0] if i + 1 < len(steps) else (end or x0 + 2)
+        x1 = steps[i + 1][0] if i + 1 < len(steps) else end
         for x in range(x0, x1):
-            if not 0 <= x < len(G[0]): continue
             tops[x] = t
             for y in range(t, min(b, WATER - 1) + 1):
-                if G[y][x] == '.': G[y][x] = 'E' if (b < WATER - 1 and b - y < belly) else 'C'
+                if G[y][x] == '.': G[y][x] = 'M' if y - t < 2 else 'B' if (y - t) * 2 < (b - t) + 2 else 'A'
     return tops
+def upright(G, spans, y_end, throat=8):
+    """A piece standing up. Spans (y, first column, last column), each holding until the next span's y. The pale
+    throat down its front (left), the dark back down its right."""
+    for i, (y0, x0, x1) in enumerate(spans):
+        y1 = spans[i + 1][0] if i + 1 < len(spans) else y_end
+        for y in range(y0, min(y1, WATER)):
+            for x in range(x0, x1 + 1):
+                if G[y][x] == '.': G[y][x] = 'E' if x - x0 < throat else 'A' if x1 - x < 5 else 'B'
 FIN = ['...N.', '..NN.', '.NNNN', 'NNNNN', 'NNNNN', 'NNNNN']
 FIN_S = ['..N', '.NN', 'NNN', 'NNN']
+SIDE_FIN = ['N....', 'NNN..', 'NNNNN', 'NNNN.', 'NN...']                          # on the back of an upright neck, pointing back
+FAN = ['......N...........N', '.....NN....N.....NN', '....NNN...NNN...NNN', '....NNNN..NNN..NNNN', '.....NNNN.NNN.NNNN', '.....NNNNNNNNNNNNN', '......NNNNNNNNNNN',
+       '.......NNNNNNNNN', '........NNNNNNN', '.........NNNNN']                 # the tail's fin, spread
 def fins(G, tops, places):
-    """A frill fin standing on the back at each typed column (big or small), leaning back."""
     for x, big in places:
         shape = FIN if big else FIN_S
         y0 = tops[x + 1] - len(shape) + 2
         for j, row in enumerate(shape):
             for i, c in enumerate(row):
                 if c != '.' and 0 <= y0 + j < WATER and G[y0 + j][x + i] == '.': G[y0 + j][x + i] = c
-def put(G, lines):
-    for y, x, row in lines:
-        for i, c in enumerate(row):
-            if c != '.' and 0 <= y < WATER and 0 <= x + i < len(G[0]): G[y][x + i] = c
 def finish(G, name):
-    w = len(G[0]); f = lambda x, y: 0 <= x < w and 0 <= y < WATER and G[y][x] != '.'
-    for x, y in [(x, y) for y in range(WATER) for x in range(w) if G[y][x] == '.' and any(f(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
+    f = lambda x, y: 0 <= x < W and 0 <= y < WATER and G[y][x] != '.'
+    for x, y in [(x, y) for y in range(WATER) for x in range(W) if G[y][x] == '.' and any(f(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
         G[y][x] = 'D'
     used = sorted({c for r in G for c in r if c != '.'})
-    out = ['# Tide leviathan, shape check: ' + name, 'SIZE %d 96' % w] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G]
+    out = ['# Tide leviathan, shape check 2: ' + name, 'SIZE %d 96' % W] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G]
     open(os.path.join(OUT, 'lev_shape_%s.txt' % name), 'w', newline='\n').write('\n'.join(out) + '\n')
 
-# ---- swim: the head and neck (idle rows 23-51 to column 62, 8 rows lower), the thick neck on down into the water in a
-# slow S (typed as rows: y, first column, last column), a big hump of his back behind it and a second one further back
-def rowsbody(G, spans, y_end):
-    for i, (y0, x0, x1) in enumerate(spans):
-        y1 = spans[i + 1][0] if i + 1 < len(spans) else y_end
-        for y in range(y0, y1):
-            for x in range(x0, x1 + 1):
-                if G[y][x] == '.': G[y][x] = 'E' if x - x0 < 11 - (y - 60) // 5 else 'C'
-G = grid(96); head(G, 0, 8, 63)
-rowsbody(G, [(60, 21, 58), (63, 20, 57), (66, 19, 56), (70, 19, 54), (74, 20, 53), (78, 21, 52), (82, 22, 52), (86, 23, 53), (88, 24, 54)], 90)
-t = body(G, [(55, 84, 89), (56, 78, 89), (58, 72, 89), (60, 67, 89), (62, 63, 89), (64, 61, 89), (66, 60, 89), (70, 61, 89), (72, 63, 89), (74, 66, 89), (76, 70, 89), (78, 75, 89),
-             (80, 81, 89), (82, 86, 89)], 0, 84)
-t.update(body(G, [(85, 86, 89), (86, 82, 89), (87, 79, 89), (88, 77, 89), (90, 76, 89), (92, 77, 89), (93, 79, 89), (94, 83, 89)], 0, 96))
-fins(G, t, [(60, True), (65, True), (70, True), (75, False), (87, False), (90, False)])
+# ---- swim
+G = grid(); head(G, 0, -4)
+upright(G, [(40, 22, 46), (44, 22, 48), (48, 24, 50), (52, 27, 52), (56, 30, 54), (60, 33, 56), (64, 35, 58), (68, 36, 59), (72, 36, 59), (76, 35, 58), (80, 33, 56), (84, 31, 54), (87, 30, 53)], 90)
+for y, x in [(42, 47), (50, 51), (58, 55), (66, 59), (75, 59), (83, 55)]: put(G, x, y, SIDE_FIN)
+t = body(G, [(58, 84, 89), (60, 76, 89), (62, 69, 89), (64, 63, 89), (66, 59, 89), (68, 56, 89), (70, 54, 74), (72, 53, 70), (74, 52, 68), (78, 52, 67), (82, 53, 68), (84, 54, 70),
+             (86, 56, 74), (88, 59, 89), (90, 63, 89), (92, 69, 89), (94, 76, 89), (96, 84, 89)], 98)
+t.update(body(G, [(100, 86, 89), (101, 81, 89), (102, 77, 89), (104, 74, 89), (106, 72, 84), (108, 72, 83), (110, 72, 84), (112, 74, 89), (114, 77, 89), (115, 81, 89), (116, 86, 89)], 117))
+t.update(body(G, [(120, 88, 89), (121, 84, 89), (122, 80, 89), (123, 77, 89), (124, 76, 86), (125, 76, 82), (126, 77, 80)], 127))
+fins(G, t, [(64, True), (70, True), (76, True), (82, True), (88, False), (103, False), (107, False), (111, False)])
+put(G, 120, 70, ['...N...', '..NNN.N', 'N.NNNNN', 'NNNNNN.', '.NNNN..', '..NN...'])
 finish(G, 'swim')
 
-# ---- dive: (head dx, dy), the arch's steps, its fins, extra typed bits
-DIVE = {
-    1: ((0, 44), [(28, 76, 89), (30, 68, 89), (32, 62, 89), (34, 57, 89), (36, 54, 89), (38, 52, 89), (42, 50, 89), (46, 49, 89), (50, 50, 89), (54, 52, 89), (58, 55, 89),
-                  (62, 59, 89), (66, 63, 89), (70, 68, 89), (74, 72, 89), (78, 76, 89), (82, 79, 89), (86, 83, 89), (90, 86, 89)], 94,
-        [(36, True), (43, True), (50, True), (57, True), (64, True), (71, False), (78, False), (85, False)]),
-    2: ((-2, 55), [(24, 78, 89), (26, 68, 89), (28, 60, 89), (30, 54, 89), (32, 50, 89), (34, 47, 89), (38, 45, 89), (42, 44, 89), (46, 45, 89), (50, 47, 89), (54, 50, 89),
-                   (58, 54, 89), (62, 58, 89), (66, 63, 89), (70, 68, 89), (74, 73, 89), (78, 77, 89), (82, 81, 89), (86, 85, 89)], 90,
-        [(31, True), (38, True), (45, True), (52, True), (59, True), (66, False), (73, False), (80, False)]),
-    3: ((-4, 61), [(30, 82, 89), (32, 74, 89), (34, 68, 89), (36, 64, 89), (38, 61, 89), (42, 59, 89), (46, 58, 89), (50, 59, 89), (54, 61, 89), (58, 64, 89), (62, 68, 89),
-                   (66, 72, 89), (70, 76, 89), (74, 80, 89), (78, 84, 89)], 82, [(36, True), (43, True), (50, True), (57, False), (64, False), (71, False)]),
-    4: ((-10, 61), [(36, 86, 89), (40, 82, 89), (44, 79, 89), (48, 77, 89), (54, 77, 89), (60, 79, 89), (64, 82, 89), (68, 86, 89)], 71, [(43, False), (49, True), (56, False)]),
-    5: ((-14, 63), [(44, 87, 89), (48, 86, 89), (56, 87, 89), (60, 88, 89)], 63, [(50, False)])}
-for n, ((dx, dy), steps, end, places) in DIVE.items():
-    G = grid(96); head(G, dx, dy)
-    fins(G, body(G, steps, 0, end), places)
-    if n == 4: body(G, [(84, 82, 89), (86, 78, 89), (88, 80, 89), (90, 85, 89)], 0, 92)     # the tail's tip flicks up behind
-    finish(G, 'dive%d' % n)
+# ---- dive 1: he looks down, the neck a hook; the two loops behind, lower
+G = grid(); put(G, 6, 44, HEAD_DOWN)
+t = body(G, [(24, 38, 46), (26, 34, 46), (28, 31, 46), (30, 29, 47), (32, 27, 47), (34, 26, 47), (38, 25, 46), (42, 25, 47), (44, 26, 48), (46, 27, 89), (50, 28, 89), (54, 30, 89),
+             (58, 33, 89), (60, 37, 89), (62, 42, 89), (64, 50, 89), (65, 60, 89), (66, 72, 89)], 67)
+fins(G, t, [(30, True), (37, True), (44, True), (51, True), (57, False)])
+for y, x in [(46, 65), (58, 66), (70, 67)]: put(G, x, y, SIDE_FIN)
+t = body(G, [(72, 86, 89), (74, 78, 89), (76, 72, 89), (78, 67, 89), (80, 64, 89), (82, 62, 78), (84, 61, 76), (88, 60, 75), (92, 61, 76), (94, 62, 78), (96, 64, 89), (98, 67, 89),
+             (100, 72, 89), (102, 78, 89), (104, 86, 89)], 106)
+t.update(body(G, [(110, 86, 89), (111, 82, 89), (112, 79, 89), (114, 77, 89), (118, 79, 89), (120, 82, 89), (121, 86, 89)], 122))
+fins(G, t, [(78, True), (85, True), (92, True), (98, False), (113, False), (117, False)])
+finish(G, 'dive1')
 
-# ---- leap (128 wide): (head dx, dy), the body's steps, where it ends, fins, legs as typed shapes
-LEG_DOWN = ['..JJJJ.', '.JJJJJJ', '.JJJJJJ', '..JJJJJ', '..JJJJ.', '.JJJJ..', '.JJJJ..', 'JJJJJ..', 'JJJJJJ.', 'J.J.JJ.']
+# ---- dive 2: the head goes in, the neck a hoop behind it
+G = grid(); put(G, 4, 70, HEAD_DOWN)
+t = body(G, [(22, 62, 72), (24, 56, 72), (26, 52, 71), (28, 49, 70), (30, 47, 69), (34, 45, 67), (38, 44, 66), (42, 44, 66), (46, 45, 67), (48, 46, 89), (52, 48, 89), (56, 52, 89),
+             (60, 58, 89), (62, 64, 89), (64, 72, 89), (66, 82, 89)], 68)
+fins(G, t, [(26, True), (33, True), (40, True), (47, True), (54, True), (60, False)])
+t = body(G, [(76, 86, 89), (78, 80, 89), (80, 76, 89), (82, 73, 89), (84, 71, 84), (88, 70, 83), (92, 71, 84), (94, 73, 89), (96, 76, 89), (98, 80, 89), (100, 86, 89)], 102)
+t.update(body(G, [(112, 86, 89), (113, 82, 89), (114, 80, 89), (116, 82, 89), (117, 86, 89)], 118))
+fins(G, t, [(81, False), (86, True), (92, False), (97, False)])
+finish(G, 'dive2')
+
+# ---- dive 3: the hoop rolls forward, frill over the top; the gold crest just at the surface in front of it
+G = grid()
+put(G, 2, 84, ['....U', '...UU.....U', '...UUU...UU', '..UUUU...UUU', '..UUUUU.UUUU', '.UUUUUU.UUUUU'])
+t = body(G, [(14, 84, 89), (16, 76, 89), (18, 70, 89), (20, 65, 89), (22, 61, 89), (24, 58, 89), (26, 56, 89), (28, 54, 72), (30, 53, 70), (32, 52, 68), (36, 51, 67), (40, 51, 67),
+             (44, 52, 68), (46, 53, 70), (48, 55, 73), (50, 57, 89), (52, 60, 89), (54, 64, 89), (56, 70, 89), (58, 78, 89), (59, 85, 89)], 60)
+fins(G, t, [(18, False), (23, True), (30, True), (37, True), (44, True), (51, False), (55, False)])
+t = body(G, [(72, 86, 89), (74, 82, 89), (76, 79, 89), (80, 78, 89), (86, 79, 89), (90, 82, 89), (92, 86, 89)], 94)
+t.update(body(G, [(104, 84, 89), (105, 76, 89), (106, 70, 89), (108, 66, 89), (110, 70, 89), (111, 78, 89)], 112))
+fins(G, t, [(77, False), (82, False), (87, False)])
+finish(G, 'dive3')
+
+# ---- dive 4: the loop sinks; the tail stands straight up, its fin spread
+G = grid()
+t = body(G, [(20, 86, 89), (22, 81, 89), (24, 78, 89), (28, 76, 89), (36, 76, 89), (44, 78, 89), (48, 81, 89), (50, 86, 89)], 52)
+fins(G, t, [(26, False), (32, False), (38, False), (44, False)])
+upright(G, [(34, 80, 85), (40, 80, 86), (48, 80, 87), (56, 80, 89), (64, 79, 90), (72, 78, 91), (80, 77, 92), (86, 76, 93)], 90, 3)
+put(G, 73, 25, FAN)
+finish(G, 'dive4')
+
+# ---- dive 5: the tail slips under; a ring of foam
+G = grid()
+put(G, 73, 83, FAN[:7])
+finish(G, 'dive5')
+G2 = [list(l) for l in open(os.path.join(OUT, 'lev_shape_dive5.txt')).read().split('\n') if len(l) == W and l[1:2] != '=']
+for y, x, s in [(80, 70, 'RRR'), (80, 94, 'RRR'), (82, 62, 'RRRR'), (82, 102, 'RRRR'), (85, 56, 'RRR'), (85, 109, 'RRR'), (88, 54, 'RR'), (88, 112, 'RR'), (79, 80, 'RRRRRR'),
+                (86, 66, 'WW'), (86, 100, 'WW'), (88, 60, 'WWW'), (88, 104, 'WWW')]:
+    for i, c in enumerate(s): G2[y][x + i] = c
+used = sorted({c for r in G2 for c in r if c != '.'})
+open(os.path.join(OUT, 'lev_shape_dive5.txt'), 'w', newline='\n').write('\n'.join(['# Tide leviathan, shape check 2: dive5', 'SIZE %d 96' % W] + ['%s=%s' % (c, LEG[c]) for c in used] + [''.join(r) for r in G2]) + '\n')
+
+# ---- leap 1: he bursts out chest first, the body still bent in the water behind him; legs tucked back
 LEG_BACK = ['JJJJ......', 'JJJJJJ....', '.JJJJJJJ..', '..JJJJJJJJ', '....JJJJJJ', '......J.JJ']
-LEG_FWD = ['......JJJJ', '....JJJJJJ', '..JJJJJJJ.', 'JJJJJJJJ..', 'JJJJJJ....', 'JJ.J......']
-def legs(G, places):
-    for x, y, shape in places: put(G, [(y + j, x, row) for j, row in enumerate(shape)])
-LEAP = {
-    1: ((14, -16), [(44, 26, 52), (48, 27, 58), (52, 29, 64), (56, 32, 69), (60, 36, 74), (64, 41, 79), (68, 47, 84), (72, 53, 89), (76, 58, 89), (80, 62, 89), (84, 66, 89),
-                    (88, 71, 89), (92, 77, 89), (96, 83, 89), (100, 87, 89)], 103,
-        [(48, True), (55, True), (62, True), (69, True), (76, False), (83, False), (90, False)], [(30, 38, LEG_FWD), (40, 52, LEG_FWD)]),
-    2: ((2, 4), [(30, 34, 56), (36, 30, 58), (42, 26, 58), (48, 23, 57), (54, 20, 55), (60, 18, 53), (66, 17, 50), (72, 17, 48), (78, 18, 46), (84, 20, 45), (90, 23, 45),
-                 (96, 27, 46), (102, 32, 48), (108, 37, 50), (112, 42, 52), (116, 46, 54), (120, 50, 55), (124, 53, 56)], 128,
-        [(44, True), (51, True), (59, True), (67, True), (75, True), (83, False), (90, False), (97, False), (104, False)], [(36, 57, LEG_BACK), (48, 56, LEG_BACK), (86, 45, LEG_BACK), (96, 46, LEG_BACK)]),
-    3: ((0, 30), [(30, 60, 86), (34, 56, 86), (38, 52, 85), (42, 48, 83), (46, 44, 80), (50, 40, 77), (54, 37, 73), (58, 34, 69), (62, 31, 65), (66, 29, 61), (70, 27, 57),
-                  (74, 26, 53), (78, 25, 50), (82, 24, 47), (86, 24, 44), (90, 24, 41), (94, 25, 39), (98, 26, 38), (102, 28, 38), (106, 30, 39), (110, 33, 40), (114, 36, 42),
-                  (118, 40, 44), (122, 44, 47), (125, 47, 49)], 128,
-        [(40, True), (47, True), (54, True), (62, True), (70, True), (78, False), (86, False), (94, False), (102, False)], [(26, 82, LEG_DOWN), (38, 84, LEG_DOWN), (72, 58, LEG_BACK), (84, 48, LEG_BACK)]),
-    4: ((0, 42), [(30, 66, 92), (36, 64, 93), (44, 62, 93), (52, 62, 93), (60, 63, 93), (68, 65, 93), (76, 68, 93), (84, 70, 92), (90, 71, 90), (96, 70, 87), (102, 68, 83),
-                  (108, 65, 78), (114, 62, 73), (119, 60, 68), (123, 59, 64), (126, 59, 62)], 128,
-        [(40, True), (48, True), (56, True), (64, True), (72, True), (80, False), (88, False), (96, False), (104, False)], [(18, 88, LEG_FWD), (78, 89, LEG_BACK)])}
-WATER = 96                                                                     # out of the water: nothing is cut
-for n, ((dx, dy), steps, end, places, lg) in LEAP.items():
-    G = grid(128)
-    if n == 1: WATER = 90                                                      # still half in the water
-    head(G, dx, dy)
-    t = body(G, steps, 8, end)
-    fins(G, t, places); legs(G, lg)
-    finish(G, 'leap%d' % n); WATER = 96
+G = grid(); head(G, 20, -12)
+put(G, 40, 60, LEG_BACK); put(G, 52, 68, LEG_BACK)
+upright(G, [(32, 40, 62), (36, 30, 62), (42, 27, 63), (48, 26, 64), (54, 28, 68), (60, 32, 72), (66, 38, 76), (72, 44, 80), (78, 50, 84), (84, 56, 88), (88, 58, 90)], 90, 12)
+for y, x in [(30, 61), (40, 63), (50, 65), (60, 73), (70, 80), (80, 86)]: put(G, x, y, SIDE_FIN)
+t = body(G, [(98, 86, 89), (100, 80, 89), (102, 76, 89), (106, 74, 89), (112, 76, 89), (116, 80, 89), (118, 86, 89)], 120)
+fins(G, t, [(101, False), (106, False), (111, False)])
+finish(G, 'leap1')
 print('shapes written')
