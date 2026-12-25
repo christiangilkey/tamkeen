@@ -26,6 +26,7 @@ class Mcp:
 def folder(name):
     return M.T if name.startswith(('ground/', 'prop_', 'decal_')) else 'web/game-art/adventure/' + ('fx/' if name in ('fog_tile', 'wisps') else 'things/')
 def main(exe, only):
+    only = [n.split('/')[-1] for n in only]
     m = Mcp(exe)
     for n, (im, _) in M.build().items():
         out = n.split('/')[-1]
@@ -34,7 +35,7 @@ def main(exe, only):
         cs = M.cells(n, im); w, h = cs[0].size
         path = m.tool('create_canvas', width=w, height=h, color_mode='rgb')['file_path']
         m.tool('set_palette', sprite_path=path, colors=sorted({'#%02x%02x%02x' % p[:3] for p in im.get_flattened_data() if p[3]}))
-        for _ in cs[1:]: m.tool('add_frame', sprite_path=path, duration_ms=140)
+        for _ in cs[1:]: m.tool('add_frame', sprite_path=path, duration_ms=200 if "water" in n else 140)
         for layer, want in (('soft', lambda a: 0 < a < 255), ('art', lambda a: a == 255)):       # soft: the see-through shadows and glows
             if not any(want(p[3]) for p in im.get_flattened_data()): continue
             m.tool('add_layer', sprite_path=path, layer_name=layer)

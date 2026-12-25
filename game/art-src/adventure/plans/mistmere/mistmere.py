@@ -1,7 +1,7 @@
 # Expands Mistmere's hand-typed plans into the plan files that are drawn into Aseprite. Nothing is laid out by rule:
 #   stone ring: every stone, shadow and speck typed (stone_ring_parts.txt, and the lists below)
 #   boardwalk:  all 15 edge tiles and 4 fill tiles typed (boardwalk_tiles.txt)
-#   marsh:      the original mud.png and mud_fill.png RECOLOURED by the map below, plus the typed marks (needs Chris's yes)
+#   marsh, black_water, reed_bed: the original mud, shallows and tall_grass RECOLOURED by the maps below, plus typed marks (allowed 2026-12-24)
 # Run from podcast-studio: python game/art-src/adventure/plans/mistmere/mistmere.py
 import os
 from PIL import Image
@@ -75,9 +75,9 @@ def ring():
     return im
 
 # ---------- marsh: the original mud's grain and edges in peat violet and grey green, with typed marks ----------
-MARSH = {'#382620': '#374e4a', '#2a1c1c': '#3e3546', '#463026': '#374e4a', '#1e1418': '#313638', '#140e12': '#2e222f',
-         '#563c2e': '#547e64', '#5a5060': '#374e4a', '#7c7484': '#547e64', '#aaa4b4': '#547e64'}
-MK = dict(h='#374e4a', i='#3e3546', k='#2e222f', p='#45293f', W='#323353', q='#484a77', x='#9babb2', g='#374e4a', m='#547e64', l='#92a984', b='#625565', c='#7f708a')
+MARSH = {'#382620': '#374e4a', '#2a1c1c': '#374e4a', '#463026': '#547e64', '#1e1418': '#3e3546', '#140e12': '#2e222f',
+         '#563c2e': '#92a984', '#5a5060': '#374e4a', '#7c7484': '#547e64', '#aaa4b4': '#547e64'}
+MK = dict(n='#c7dcd0', N='#ab947a', z='#694f62', t='#fbff86', O='#e6904e', S='#9e4539', M='#cd683d', a='#a2a947', h='#374e4a', i='#3e3546', k='#2e222f', p='#45293f', W='#323353', q='#484a77', x='#9babb2', g='#374e4a', m='#547e64', l='#92a984', b='#625565', c='#7f708a')
 MOSS1 = ['....ml......', '.lmhmmm..mm.', 'mmllmhmhmlmi', '.immi.mmmmmi', '..ii...mmii.', '........ii..']
 MOSS2 = ['.lm..', 'mmllm', 'imimi', '.iii.']
 MOSS3 = ['.ml.', 'mmmi', '.ii.']
@@ -107,6 +107,44 @@ def marsh():
     f = recol(Image.open(T + 'mud_fill.png'), MARSH); fill = Image.new('RGBA', (128, 16))
     fill.paste(f, (0, 0)); fill.paste(f.transpose(Image.Transpose.ROTATE_180), (64, 0))       # the second group: the same grain turned round
     return marks(recol(Image.open(T + 'mud.png'), MARSH), SHEET), marks(fill, FILL)
+
+# ---------- black water: the original shallows (its bank and lip all round) in black, with typed marks. NOT walkable ----------
+BLACK = {'#2a8ca2': '#2e222f', '#1f7290': '#2e222f', '#44a8b4': '#323353', '#18587a': '#2e222f', '#134060': '#2e222f', '#72c6c6': '#484a77',
+         '#b4e6de': '#9babb2', '#f0fff8': '#c7dcd0', '#5a4436': '#ab947a', '#463430': '#ab947a', '#34262c': '#694f62'}
+PAD = {'#3e8a44', '#7cc05a', '#1e5a3a', '#ffb4d0'}       # the shallows' lily pad goes: the moon lilies are a decal of their own
+SWAY = [0, 1, 1, 0]                                     # the frames' little drift, as the original waves
+GLINT = ['..qqxq..', 'qxxqqxxq', '..qxxq..']             # the moon on the water
+SWIRL = ['..WqqW..', '.W....q.', 'q..qW..W', '.qW..Wq.', '...WW...']
+STUMP = ['..n....', '..Nz...', 'n.Nz..n', 'NzNz.Nz', 'NzNzqNz', 'qzqWqqq']      # drowned stakes, broken off at three heights
+RISE = [['.....', '..q..', '.....'], ['.qqq.', 'q.x.q', '.qqq.'], ['qq.qq', 'q...q', 'qq.qq'], ['.....', '.....', '.....']]     # a bubble comes up
+WMARKS = [[(GLINT, 4, 6)], [(SWIRL, 5, 8)], [], [(STUMP, 3, 5)]]       # for each of the four middle tiles
+def black_water():
+    f, e = Image.open(T + 'shallows_fill_anim.png').convert('RGBA'), Image.open(T + 'shallows_anim.png').convert('RGBA')
+    for y in range(64):
+        for x in range(64):
+            if '#%02x%02x%02x' % f.getpixel((x, y))[:3] in PAD: f.putpixel((x, y), f.getpixel((x, y - 16)))     # the same water from the tile above
+    f, e = recol(f, BLACK), recol(e, BLACK)
+    for t, L in enumerate(WMARKS):                          # a row for each tile, a column for each frame
+        for k in range(4):
+            marks(f, [(m, k * 16 + x + (SWAY[k] if m is not STUMP else 0), t * 16 + y) for m, x, y in L])
+            if t == 2: marks(f, [(RISE[k], k * 16 + 9, t * 16 + 7)])
+    return e, f
+# ---------- reed bed: the original tall grass in dry reed colours, with typed cattails ----------
+REED = {'#1a442e': '#4c3e24', '#12302c': '#313638', '#235a32': '#4c3e24', '#307238': '#676633', '#8ec25a': '#a2a947', '#62a447': '#676633',
+        '#0b1e22': '#2e222f', '#43893e': '#676633', '#566d42': '#676633', '#2d4e33': '#676633', '#234230': '#4c3e24',
+        '#e8d890': '#a2a947', '#c0dc78': '#a2a947', '#b896f0': '#a2a947', '#fff0a0': '#a2a947'}
+TAIL = ['.t', '.t', 'OS', 'OS', 'OS', 'MS', '.a', '.a', '.a']            # a cattail: a pale tip, a fat brown head lit from the left, its stalk
+TALL = ['t..', '.t.', '.OS', '.OS', '.OS', '.OS', '.MS', '.a.', '.a.', 'a..']     # a taller one, leaning
+SHORT = ['.t', 'OS', 'OS', 'MS', '.a']                           # a short one, for the front edge
+RFILL = [(TAIL, 3, 2), (TALL, 10, 5), (TALL, 20, 1), (TAIL, 28, 6), (TAIL, 36, 6), (TALL, 43, 3), (TAIL, 51, 1), (TALL, 58, 5)]
+RSHEET = [(TALL, 18, 19), (TAIL, 26, 38), (TAIL, 53, 18), (TALL, 45, 34), (TAIL, 60, 52), (TAIL, 52, 51), (TALL, 20, 50), (TAIL, 36, 54), (TAIL, 6, 54), (SHORT, 52, 0), (SHORT, 59, 1)]
+def reed_bed():
+    def go(n):
+        im = Image.open(T + n + '.png').convert('RGBA'); soft = [(x, y) for y in range(im.height) for x in range(im.width) if 0 < im.getpixel((x, y))[3] < 255]
+        out = recol(im, {**REED, '#140a26': '#2e222f'})
+        for q in soft: out.putpixel(q, rgb('#2e222f6e'))
+        return out
+    return marks(go('tall_grass'), RSHEET), marks(go('tall_grass_fill'), RFILL)
 
 # ---------- boardwalk ----------
 def boardwalk(plan='boardwalk_tiles.txt'):
@@ -174,16 +212,19 @@ def write_plan(name, im, title):
         f.write('# %s\nSIZE %d %d\n%s\n%s\n' % (title, im.width, im.height, '\n'.join('%s=%s' % (k[c], hx[c]) for c in cols), '\n'.join(rows)))
 def build():
     m, mf = marsh(); b, bf = boardwalk(); v, vf = boardwalk('boardwalk_v_tiles.txt')
-    return {**pieces(), 'ground/boardwalk_v': (v, 'boardwalk_v: dual-grid sheet (square, lies over boardwalk)'), 'ground/boardwalk_v_fill': (vf, 'boardwalk_v: 4 fill tiles'),
+    we, wf = black_water(); r, rf = reed_bed()
+    return {**pieces(), 'ground/black_water_anim': (we, 'black_water: dual-grid sheet'), 'ground/black_water_fill_anim': (wf, 'black_water: 4 middle tiles, a column each frame'),
+            'ground/black_water': (we.crop((0, 0, 64, 64)), 'black_water: dual-grid sheet, still'), 'ground/black_water_fill': (wf.crop((0, 0, 64, 16)), 'black_water: the first middle tile, its 4 frames'),
+            'ground/reed_bed': (r, 'reed_bed: dual-grid sheet'), 'ground/reed_bed_fill': (rf, 'reed_bed: 4 fill tiles'), 'ground/boardwalk_v': (v, 'boardwalk_v: dual-grid sheet (square, lies over boardwalk)'), 'ground/boardwalk_v_fill': (vf, 'boardwalk_v: 4 fill tiles'),
             'prop_stone_ring': (ring(), 'Mistmere: the ring of standing stones'), 'ground/marsh': (m, 'marsh: dual-grid sheet'),
             'ground/marsh_fill': (mf, 'marsh: 8 fill tiles, 2 groups'), 'ground/boardwalk': (b, 'boardwalk: dual-grid sheet (square)'),
             'ground/boardwalk_fill': (bf, 'boardwalk: 4 fill tiles')}
 def frames_of(name):            # how many cells the strip has (its Aseprite file has that many frames)
-    return len(PIECES[name][3]) if name in PIECES else 1
+    return len(PIECES[name][3]) if name in PIECES else 4 if name.endswith('_anim') else 1
 def cells(name, im):
     n = frames_of(name); w = im.width // n
     return [im.crop((i * w, 0, i * w + w, im.height)) for i in range(n)]
 if __name__ == '__main__':
     for n, (im, t) in build().items():
-        for i, c in enumerate(cells(n, im)): write_plan(n if n.startswith('ground/') else '%s_%d' % (n, i + 1), c, t)
+        for i, c in enumerate(cells(n, im)): write_plan('%s_f%d' % (n.replace('_anim', ''), i) if n.endswith('_anim') else n if n.startswith('ground/') else '%s_%d' % (n, i + 1), c, t)
         print(n, im.size, frames_of(n), len(set(im.get_flattened_data())))
