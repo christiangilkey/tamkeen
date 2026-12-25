@@ -2,8 +2,8 @@
 both hands cupped round one last spark, cross. Starts from picture 5 of his fall (faint.png),
 recoloured, with the arms, hands, spark and smoke typed here by hand. Writes ifrit_out_1.txt to _4.txt
 (run with a frame number, or with none for all four).
-Since the owner's yes of 2026-12-25: bigger cupped hands with a dark edge, held lower and further forward, and
-fuller smoke. Frames 2 to 4 are the same picture with the spark, the smoke and the embers typed anew for each."""
+Since 2026-12-25: fuller smoke; the hands held up at the chest, lit warm from inside, a dark hollow behind the
+spark, thumbs up; he looks down at it. Frames 2 to 4 are the same picture with the spark, the smoke and the embers typed anew for each."""
 import os, sys
 if len(sys.argv) < 2:
     import subprocess
@@ -77,57 +77,62 @@ for i, row in enumerate(['..vv..', '.vwwv.', 'vwwwvH', '.vwvH.', '..vH..',
 erase(12, 74, 30, 90)
 erase(62, 75, 79, 93)
 erase(80, 88, 90, 93)                       # the dropped spark: he holds it now
-LEFT_FOREARM = [  # (y, x, row) elbow out to the left, wrist in at the hands
-    (73, 18, 'OGLGGGGLO'),
-    (74, 18, 'OGLGGGGGLLO'),
-    (75, 18, 'OGGgGGGGGGLLO'),
-    (76, 18, 'OGgggGGGGGGGLLO'),
-    (77, 18, '.OOhggGGGGGGGGLLO'),
-    (78, 18, '...OOhgggGGGGGGGLO'),
-    (79, 18, '......OOhgggGGGGGLO'),
-    (80, 18, '.........OOhggGGGGO'),
-    (81, 18, '............OOhggGGO'),
-    (82, 18, '...............OOhhO'),
-]
-RIGHT_FOREARM = [
-    (75, 63, 'OOGGGgghhO'),
-    (76, 61, 'OGLGGgggghO'),
-    (77, 58, 'OOGLGGGgghhO'),
-    (78, 56, 'OGLGGGggghhO'),
-    (79, 55, 'OGGGggghhO'),
-    (80, 55, 'OGggghhOO'),
-    (81, 54, 'OgghhOO'),
-    (82, 53, 'OOOO'),
-]
-for y, x, s in LEFT_FOREARM + RIGHT_FOREARM:
-    put(x, y, s)
+# Since the hub's answer of 2026-12-25 the hands are held up at the chest, so the forearms rise from the elbows.
+# Typed as columns: x: (top row, bottom row). The left one catches the light; the right one is in shade.
+LEFT_FOREARM = {18: (74, 77), 19: (73, 79), 20: (73, 80), 21: (73, 80), 22: (73, 80), 23: (72, 80), 24: (72, 80), 25: (71, 79), 26: (71, 79), 27: (70, 78),
+                28: (69, 77), 29: (69, 76), 30: (68, 76), 31: (67, 75), 32: (67, 74), 33: (66, 74), 34: (66, 73)}
+RIGHT_FOREARM = {73: (74, 77), 72: (73, 78), 71: (73, 79), 70: (73, 80), 69: (73, 80), 68: (72, 80), 67: (72, 79), 66: (71, 79), 65: (71, 78), 64: (70, 78),
+                 63: (70, 77), 62: (69, 76), 61: (69, 76), 60: (68, 75), 59: (68, 74), 58: (67, 74)}
+for cols, lit in ((LEFT_FOREARM, True), (RIGHT_FOREARM, False)):
+    arm = {(x, y) for x, (t, b) in cols.items() for y in range(t, b + 1)}
+    for x, (t, b) in cols.items():
+        for y in range(t, b + 1):
+            G[y][x] = (('L' if y - t <= 1 else 'h' if b - y == 0 else 'g' if b - y <= 2 else 'G') if lit
+                       else ('G' if y - t == 0 else 'k' if b - y == 0 else 'h' if b - y <= 2 else 'g'))
+    for x, y in arm:                                                            # its dark edge, also over the chest behind it
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in arm and not (dy == -1 and y == 73 and (x <= 22 or x >= 69)):
+                G[y + dy][x + dx] = 'O'
 
-# 5. The two hands make a bowl, claws up, round the last spark.
+# 5. The two hands at the chest: fingers curled round the spark from both sides, claws meeting in front, thumbs up.
+# Behind the spark is a dark hollow; the sides of the thumbs and fingers that face it are lit yellow and orange.
+# The chest behind them falls into shadow, so the hands stand off the body: a dark gap.
+for y in range(64, 81):
+    for x in range(31, 63):
+        if G[y][x] in 'LG': G[y][x] = 'g'
+        elif G[y][x] == 'g': G[y][x] = 'k'
 HANDS_X = 33
 HANDS = [
-    (73, '   vO                  Ov   '),
-    (74, '  OwO   vO       Ov   OwO   '),
-    (75, '  OLGO OwO       OwO OGLO   '),
-    (76, ' OLLGGOOLGO     OGLOOGGgO   '),
-    (77, ' OLLGGGOLGGO   OGGLOGGGghO  '),
-    (78, 'OLLGGGGGGGGOOOOOGGGGGGGgghO '),
-    (79, 'OLGGGGGGGGGGGGGGGGGGGGGgghO '),
-    (80, 'OLGGGGGGGGGGGGGGGGGGGGgghhO '),
-    (81, ' OGGGGGGGGGGGGGGGGGGGgghhO  '),
-    (82, '  OGgggggggggggggggghhhhO   '),
-    (83, '   OOhhhhhhhhhhhhhhhhOO     '),
-    (84, '     OOOOOOOOOOOOOOOO       '),
+    (63, '      v              v      '),
+    (64, '     OwO            OwO     '),
+    (65, '     O?6O          O6LO     '),
+    (66, '    O?L6O  OOOOOO  O6LGO    '),
+    (67, '  OOO?L6OOOffffffOOO6LGOOO  '),
+    (68, ' O??O?L5OffffffffffO5LGOLGO '),
+    (69, 'O?LLOOL5OffffffffffO5LOOLLGO'),
+    (70, 'O??LLLLOO56ffffff65OOLLGGGgO'),   # the first fingers close under the spark, lit along the rim
+    (71, 'O?LLLLLLL?665ff566LLGGGGGggO'),
+    (72, 'OGGGGGGGGGGGOOOOgggggggggggO'),
+    (73, 'O??LLLLLLLLLLLLvOLGGGGGGGggO'),   # second fingers: his right one long, a claw at its tip
+    (74, 'OLLGGGGGGGGGGGGOOggggggggggO'),
+    (75, ' O?LLLLLLLvOvLLGGGGGGGGGggO '),   # third fingers: the other one long, so the tips lace
+    (76, ' OGGGGGGGGOOgggggggggggggkO '),
+    (77, '  OO?LLLLLLLOLGGGGGGGGgOO   '),   # little fingers
+    (78, '    OOOOOOOOOOOOOOOOOOO     '),
 ]
 for y, s in HANDS:
+    assert len(s) == 28, (y, len(s))
     put(HANDS_X, y, s)
+# He looks down at it: the lids drop, the glow of each eye sits low and turned in.
+put(43, 55, 'OO'); put(43, 56, '45'); put(49, 55, 'OO'); put(49, 56, '54')
 SPARK = {  # the last spark, typed for each frame: tall, small, leaning, low
     1: [(70, 46, '4'), (71, 45, '454'), (72, 45, '464'), (73, 44, '46764'), (74, 43, '4677764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
     2: [(72, 46, '4'), (73, 45, '464'), (74, 44, '46764'), (75, 44, '56765'), (76, 45, '565'), (77, 46, '5')],
     3: [(70, 47, '4'), (71, 46, '45'), (72, 45, '464'), (73, 44, '46764'), (74, 43, '4677764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
     4: [(73, 45, '454'), (74, 44, '46764'), (75, 43, '5677765'), (76, 44, '56765'), (77, 45, '565')],
 }[FR]
-for y, x, s in SPARK:
-    put(x, y, s)
+for y, x, s in SPARK:                                                         # typed when the hands were 6 rows lower
+    if y - 6 >= 65: put(x, y - 6, s)
 
 # 6. Smoke rolling up off the burnt shoulders: soft puffs, light on top, darker underneath.
 PUFF = ['..vvv...',
