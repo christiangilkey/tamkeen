@@ -858,7 +858,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
-    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
+    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument" || t.kind === "canyon_door") { cn().thing(t, now); return; }
     if (crew && crew.draw(t, now, v, calmNow)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }

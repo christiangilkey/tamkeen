@@ -683,6 +683,9 @@ test("the temple's pictures are drawn where they were made to stand: the slab's 
   assert.match(draw, /frame: d\.open \? DOOR_OPEN : Math\.min\(4, lit\)/, "the sealed door: one look per lit seal, then open");
   assert.match(draw, /t\.frame \* 48, 0, 48, 48/, "its looks are 48 x 48, side by side");
   assert.match(draw, /want\(ART\.shrine\)/, "the shrine from prop_temple_shrine.png");
+  // every kind the canyon's drawer puts among the creatures is handed back to it by the screen's drawer (else it shows as a satchel)
+  const screen = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8");
+  for (const kind of new Set([...draw.matchAll(/kind: "(canyon_[a-z]+)"/g)].map((m) => m[1]))) assert.ok(screen.includes(`t.kind === "${kind}"`), `${kind} is drawn by the canyon's drawer`);
   for (const f of ["battle/terrain/prop_temple_shrine.png", "adventure/things/sealed_door.png", "adventure/things/seal_stone.png", "adventure/things/order_slab.png", "adventure/things/temple_exit.png",
     "adventure/things/cave_exit.png", "adventure/things/temple_door_fog.png", "adventure/fx/temple_glint.png", "adventure/things/floor_plate.png", "adventure/things/push_block.png"]) {
     const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
