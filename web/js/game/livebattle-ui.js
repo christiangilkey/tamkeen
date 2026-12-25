@@ -782,7 +782,7 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
-    if (RAID && ADVDRAW) ADVDRAW.ground(v, now);
+    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.

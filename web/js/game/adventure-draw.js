@@ -281,6 +281,17 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
   }
 
+  /** Each Waystone's slab in view: the last of the ground, so it lies under every warning, whoever walks over it and the
+   * stone itself. (Until 2026-12-25 it was drawn with what stands: with the battle's lighting off, over the warnings.) */
+  function slabs(v, now, seen) {
+    for (const t of (v.adv && v.adv.things) || []) {
+      if (t.kind !== "waystone" || t.hidden || !seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) continue;
+      const slab = want("adventure/things/waystone_base.png");
+      const lay = () => ctx.drawImage(slab, t.awake ? 144 : 0, 0, 144, 49, Math.round(t.x) - 72, Math.round(t.y) - 24, 144, 49);
+      if (slab && !DRESS.slab(v, t, lay)) lay(); // (the Tide leviathan's water stands over part of it)
+      DRESS.ground(v, now, t); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
+    }
+  }
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     if (!foesAsked) askFoes();
@@ -473,16 +484,11 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   }
 
   /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
-  const slabs = new WeakMap(); // (a Waystone's slab, sorted in as its own thing: never kept on the game's own things)
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
     for (const t of adv.things) {
       if (t.kind === "fairy" || t.kind === "falls" || t.hidden) continue;
-      if (t.kind === "waystone" && seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) { // its slab first of all that stands, so it
-        if (!slabs.has(t)) slabs.set(t, { kind: "waystone_slab", of: t }); // lies under the stone and anyone walking over it,
-        put(-1e9, 11, slabs.get(t)); // lit area or not (the ground layer comes after the creatures where the light is on)
-      }
       const d = secretDraw(t);
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
@@ -932,13 +938,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
-    if (t.kind === "waystone_slab") {
-      const slab = want("adventure/things/waystone_base.png");
-      const lay = () => ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
-      if (slab && !DRESS.slab(v, t.of, lay)) lay(); // (the Tide leviathan's water stands over part of it)
-      DRESS.ground(v, now, t.of); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
-      return;
-    }
     if (t.kind === "waystone") {
       if (want("adventure/things/waystone_base.png")) { // a soft shadow across its slab
         ctx.fillStyle = "rgba(20, 10, 38, .22)";
@@ -1094,5 +1093,5 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, things, drawThing, fx, over, aglow: DRESS.aglow, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
+  return { ground, slabs, things, drawThing, fx, over, aglow: DRESS.aglow, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }
