@@ -33,10 +33,23 @@ export function dressMore({ ctx, cut, want, puff }) {
     }
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(r.x), R(r.y), 9, 4, 0, 0, TURN); ctx.fill();
     pole(r.x, r.y, r.state === "stuck" ? 0.3 : 0, r.state === "up");
-    if (r.state !== "up") return;
-    // ready: it stands up straight and wears a crown of three spikes; they shoot out, gold, when his bolt is on its way to it
-    const flick = wantsCalm() ? 0 : Math.floor(now / 160) % 2, y = R(r.y) - 40, long = r.called ? 15 : 8 + flick;
-    for (const [col, w] of [[INK, 5], [r.called ? GOLD : PALE, 2]]) for (const a of [-2.5, -Math.PI / 2, -0.64]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(r.x + Math.cos(a) * 6, y + Math.sin(a) * 6); ctx.lineTo(r.x + Math.cos(a) * (6 + long), y + Math.sin(a) * (6 + long)); ctx.stroke(); }
+  }
+  /** The lightning on a rod that is up, STAND-IN: drawn over the night's tint (advboss-dress.js aglow). Ready: a crackling burr of
+   * seven short bolts round its head, 28 px across, every one its own length and way, so that on its pole it is never a cross.
+   * Called, his bolt on its way to it: one tall zigzag straight up, 40 px, gold. */
+  const BURR = [[-1.95, 13, 2], [-1.1, 9, -2], [-0.35, 14, 2], [0.45, 10, -2], [2.3, 11, 2], [3, 14, -2], [3.7, 8, 2]]; // (which way, how far from the head, its kink; none down the pole)
+  const TALL = [[0, 0], [6, -10], [-2, -15], [6, -27], [-1, -31], [2, -40]];
+  function crackle(r, now) {
+    const x = R(r.x), y = R(r.y) - 40, k = wantsCalm() ? 0 : Math.floor(now / 140) + r.id;
+    const paths = r.called ? [TALL.map(([u, w], q) => [x + (q && k % 2 ? 1 - u : u), y + w])]
+      : BURR.map(([a, far, bend], q) => { const long = far - ((q + k) % 3), turn = a + (k % 2 ? 0.14 : 0), c = Math.cos(turn), s = Math.sin(turn), at = (d, o) => [x + c * d - s * o, y + s * d + c * o]; return [at(4, 0), at(long * 0.55, bend), at(long * 0.7, -bend * 0.6), at(long, 0)]; });
+    ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "butt";
+    for (const [col, w] of r.called ? [[INK, 7], [GOLD, 4.5], [PALE, 1.5]] : [[INK, 4], [SKY, 2.5], [PALE, 1]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+      for (const p of paths) p.forEach(([u, t], q) => ctx[q ? "lineTo" : "moveTo"](u, t));
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   // ---------- the crystals ----------
   const SPOTS = [[0, -44, 0], [-15, -38, 1], [16, -37, 0], [-27, -26, 0], [28, -25, 1], [-8, -28, 1], [10, -26, 0], [-19, -17, 0], [21, -15, 1]];
@@ -96,6 +109,7 @@ export function dressMore({ ctx, cut, want, puff }) {
         const mark = want("adventure/fx/strike_mark.png");
         for (const z of v.zones || []) if (mark && mark.width === 224 && z.move === "marid_call" && !z.landed) ctx.drawImage(mark, Math.min(3, Math.floor(z.warnT * 4)) * 56, 0, 56, 56, R(z.x) - 28, R(z.y) - 28, 56, 56);
       },
+      aglow(f, now) { for (const r of f.show.rods) if (r.state === "up") crackle(r, now); },
       over(f, now) {
         const s = f.show, T = s.now || 0;
         if (s.back) { const b = s.back; jag(b.x0, b.y0, f.x, f.y - 40, now, T - b.at < 0.2 ? 3 : 1); puff(f.x, f.y - 40, 20 * (1 - (T - b.at) / 0.45), PALE, 0.7); }

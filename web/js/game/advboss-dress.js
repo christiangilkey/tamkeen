@@ -255,6 +255,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
     ground(v, now, slab = null) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
+    /** What shines by itself: over the night's tint, under the warnings (the Marid's rods). */
+    aglow(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.aglow && !f.leaving) d.aglow(f, now); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }

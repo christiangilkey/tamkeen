@@ -94,3 +94,22 @@ test("flaring up: his six pictures once, 112 px, feet on row 106; until they are
   w.D.fx(seen(ifrit({ fire: "flares", t: 0.5 })), 0); assert.equal(w.n.arcs, 0);
   assert.equal(withFx().D.frame(ifrit({ fire: "flares", t: 0.1 }), 0).img, OUT);
 });
+
+test("the Marid's rods: seven short bolts round the head when ready, one tall one when called, nothing on one that is bent or stuck", () => {
+  const paths = []; let p = null;
+  const g = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (...a) => { if (k === "beginPath") paths.push((p = [])); if (p && (k === "moveTo" || k === "lineTo")) p.push([k, ...a]); }), set: (t, k, v) => { t[k] = v; return true; } });
+  const D = bossDress({ ctx: g, want: () => null, strip: () => null });
+  const lit = (more, now = 0, foe = {}) => { paths.length = 0; const r = { id: 1, x: 100, y: 100, state: "up", called: false, ...more }; D.aglow({ adv: { foes: [{ boss: "marid", x: 0, y: 0, show: { storm: "well", rods: [r] }, ...foe }] } }, now); return paths[0] || []; };
+  for (const now of [0, 140, 280, 420]) {
+    const ready = lit({}, now), xs = ready.map((q) => q[1] - 100), ys = ready.map((q) => q[2] - 60);
+    assert.equal(ready.filter((q) => q[0] === "moveTo").length, 7);
+    const wide = Math.max(...xs) - Math.min(...xs); assert.ok(wide >= 22 && wide <= 32, `about 28 across: ${wide}`);
+    const ends = ready.filter((q, i) => !ready[i + 1] || ready[i + 1][0] === "moveTo").map((q) => [q[1] - 100, q[2] - 60]);
+    assert.ok(ends.some(([x, y]) => !ends.some(([u, w]) => Math.hypot(u + x, w - y) < 3)), "not the same left and right");
+    assert.ok(Math.max(...ys) < 14, "never down the pole");
+    const called = lit({ called: true }, now); assert.equal(called.filter((q) => q[0] === "moveTo").length, 1);
+    assert.equal(Math.min(...called.map((q) => q[2])), 20, "40 px straight up from the head");
+  }
+  assert.equal(lit({ state: "bent" }).length, 0); assert.equal(lit({ state: "stuck" }).length, 0); assert.equal(lit({}, 0, { leaving: true }).length, 0);
+  paths.length = 0; D.aglow({ adv: { foes: [{ boss: "marid", x: 0, y: 0 }] } }, 0); D.aglow({}, 0); assert.equal(paths.length, 0, "today's Marid has none");
+});
