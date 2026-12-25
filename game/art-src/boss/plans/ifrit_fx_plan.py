@@ -29,7 +29,7 @@ def write(G, name, head):
 # ---------------------------------------------------------------- the steam that puts him out
 # One low bank with a scalloped top, not separate balls. It is built from three typed lobes put side by side and
 # overlapping at typed places (the back row first, the front row over it, so each lobe's grey underside shows as a
-# fold), on a typed base band. Lit from the top left: white tops, pale grey (9babb2) underneath.
+# fold), on a typed base band whose bottom edge is uneven by 2 to 3 px, with gaps where the ground shows (pictures 2 and 3). Lit from the top left: white tops, pale grey (9babb2) underneath.
 #   1  it bursts from under him        2, 3  one bank over his feet and shins, wider in 3
 #   4  it opens in the middle          5     the two halves roll outward and thin        6  streaks only
 def run(spec): return ''.join(q[0] * int(q[1:]) for q in spec.split())
@@ -41,10 +41,12 @@ STEAM = {
     1: ([(37, 80, M), (49, 79, M), (45, 73, S), (33, 86, S), (58, 85, S)],
         [(88, 36, 'w24'), (89, 34, 'w26 v2'), (90, 33, 'w20 v10'), (91, 33, 'v30'), (92, 35, 'v26'), (93, 38, 'v8'), (93, 50, 'v9')]),
     2: ([(24, 74, M), (33, 70, L), (47, 69, L), (61, 73, M), (19, 80, M), (27, 78, L), (41, 77, L), (55, 78, L), (68, 80, M), (14, 85, S), (76, 85, S)],
-        [(88, 16, 'w62'), (89, 14, 'w58 v8'), (90, 13, 'w44 v24'), (91, 13, 'v68'), (92, 15, 'v63'), (93, 18, 'v22'), (93, 44, 'v30')]),
+        [(88, 16, 'w62'), (89, 14, 'w58 v8'), (90, 13, 'w44 v24'), (91, 13, 'v22'), (91, 37, 'v25'), (91, 65, 'v16'), (92, 15, 'v20'), (92, 38, 'v24'), (92, 66, 'v12'),
+         (93, 18, 'v14'), (93, 41, 'v8'), (93, 52, 'v9'), (93, 68, 'v7')]),
     3: ([(14, 75, M), (24, 71, L), (38, 69, L), (52, 70, L), (66, 73, M), (76, 76, M), (8, 81, M), (16, 79, L), (30, 78, L), (44, 77, L), (58, 78, L), (72, 80, M),
          (82, 84, S), (3, 86, S)],
-        [(88, 6, 'w82'), (89, 4, 'w78 v8'), (90, 3, 'w56 v34'), (91, 2, 'v90'), (92, 4, 'v86'), (93, 8, 'v30'), (93, 42, 'v18'), (93, 64, 'v24')]),
+        [(88, 6, 'w82'), (89, 4, 'w78 v8'), (90, 3, 'w56 v34'), (91, 2, 'v26'), (91, 31, 'v30'), (91, 64, 'v28'), (92, 4, 'v22'), (92, 32, 'v27'), (92, 66, 'v24'),
+         (93, 8, 'v14'), (93, 34, 'v10'), (93, 48, 'v9'), (93, 68, 'v8'), (93, 80, 'v7')]),
     4: ([(4, 76, L), (16, 74, L), (0, 82, M), (28, 80, M), (36, 86, S), (66, 75, L), (78, 77, L), (58, 81, M), (85, 83, M), (53, 87, S)],
         [(86, 6, 'w26'), (87, 3, 'w34'), (88, 1, 'w38'), (86, 62, 'w28'), (87, 58, 'w36'), (88, 57, 'w38'),
          (89, 1, 'w38'), (90, 0, 'w30 v10'), (91, 0, 'v42'), (92, 2, 'v34'), (93, 5, 'v22'),
