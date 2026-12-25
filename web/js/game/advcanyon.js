@@ -47,7 +47,7 @@ import { GROUND, AREA_PROPS, registerGround, registerProps, registerDecals } fro
 
 /** The area's id (Dry wells', which this place replaces: saves and the other builders' rows keep working). */
 export const AREA = "wells";
-export const COLS = 100, ROWS = 64, IN_ROWS = 26, T = 16;
+export const COLS = 100, ROWS = 67, IN_ROWS = 34, T = 16; // (67 rows since 2026-12-24: the temple grew three rows taller, and everything south of it moved down three with the court)
 export const WALL = FL.WALL;
 /** What a walled tile is, for the pictures (`map.canyon.kind`): 0 open ground, 1 the top of the rock, 2 a face (the
  * two rows above open ground to the south), 3 inside rock (the caves' and the temple's walls). */
@@ -64,47 +64,60 @@ const hash = (a, b, c) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b |
 
 /** The plan, as if the way in were at the bottom left (mirrored on half the seeds). Tiles. */
 export const PLAN = {
-  start: { x: 8, y: 57 },
+  start: { x: 8, y: 60 },
   // the ways through: [points], width
   ways: [
-    { name: "bottom", pts: [[5, 57], [18, 56], [34, 58], [52, 56], [70, 57], [86, 55], [92, 52]], w: 10 },
-    { name: "east", pts: [[90, 53], [91, 46], [88, 40]], w: 10 },
-    { name: "middle", pts: [[88, 42], [74, 42], [60, 41], [49, 42]], w: 8 },
-    { name: "neck", pts: [[50, 42], [50, 32]], w: 6 },
-    { name: "west", pts: [[12, 55], [10, 46], [13, 36], [12, 27], [14, 22]], w: 8 },
-    { name: "bowlway", pts: [[32, 56], [31, 49]], w: 6 },
+    { name: "bottom", pts: [[5, 60], [18, 59], [34, 61], [52, 59], [70, 60], [86, 58], [92, 55]], w: 10 },
+    { name: "east", pts: [[90, 56], [91, 49], [88, 43]], w: 10 },
+    { name: "middle", pts: [[88, 45], [74, 45], [60, 44], [49, 45]], w: 8 },
+    { name: "neck", pts: [[50, 45], [50, 35]], w: 6 },
+    { name: "west", pts: [[12, 58], [10, 49], [13, 39], [12, 30], [14, 25]], w: 8 },
+    { name: "bowlway", pts: [[32, 59], [31, 52]], w: 6 },
   ],
-  bowl: { x: 31, y: 43, r: 7.2 },
-  court: { x0: 34, y0: 16, w: 32, h: 17 },
-  yard: { x0: 37, y0: 1, w: 26, h: 15 }, // (the ground the temple stands on, with an alley round its back)
-  temple: { x0: 39, y0: 3, w: 23, h: 13, top: { x0: 43, y0: 5, w: 15, h: 8 }, stairAt: 9 },
-  shrine: { x0: 47, y: 8, w: 6 },   // (its foot: tiles x0..x0+w-1 on row y, on the top terrace; the doorway is its middle two)
-  waystone: { x: 50, y: 19 },   // (three tiles clear of the stair's foot, on the line from the stair to the monument)
-  boss: { x: 50, y: 25 },       // (El Testigo's spot: 13 x 13 tiles of open paving round it, the pits outside them, the Waystone at their edge)
-  rim: { x0: 55, y0: 44, w: 17, h: 10, top: { x0: 59, y0: 46, w: 9, h: 6 } },
-  ledge: { x0: 16, y0: 28, w: 9, h: 9 },
+  bowl: { x: 31, y: 46, r: 7.2 },
+  court: { x0: 34, y0: 19, w: 32, h: 17 },
+  yard: { x0: 37, y0: 1, w: 26, h: 18 }, // (the ground the temple stands on, with an alley round its back)
+  // The temple, row by row (its art: game/art-src/adventure/plans/canyon_temple): 3 the lower terrace's back edge, 4 its
+  // floor behind the upper one, 5 the upper terrace's back edge, 6-11 the upper floor (the shrine on it), 12-13 the
+  // upper wall (`top.face` 2 tiles), 14-15 the lower floor in front, 16-18 the lower wall (`face` 3 tiles), and the
+  // court from 19. The front stairs run through the whole of each wall; the side stairs are at rows 7-8.
+  temple: { x0: 39, y0: 3, w: 23, h: 16, face: 3, top: { x0: 43, y0: 5, w: 15, h: 9, face: 2 }, stairAt: 9, sideAt: 4 },
+  shrine: { x0: 47, y: 10, w: 6 },  // (its foot: tiles x0..x0+w-1 on row y, on the top terrace; the doorway is its middle two)
+  waystone: { x: 50, y: 22 },   // (three tiles clear of the stair's foot, on the line from the stair to the monument)
+  boss: { x: 50, y: 28 },       // (El Testigo's spot: 13 x 13 tiles of open paving round it, the pits outside them, the Waystone at their edge)
+  rim: { x0: 55, y0: 47, w: 17, h: 10, top: { x0: 59, y0: 49, w: 9, h: 6 } },
+  ledge: { x0: 16, y0: 31, w: 9, h: 9 },
   // (the big one fills the bowl's middle; one lies at the east valley's inner bend, with the outer half of the way clear
   // of its pull; two lie in the court's bottom corners, far from its middle where the guardian is fought)
-  pits: [{ x: 31, y: 43, r: 2.6, big: true }, { x: 87, y: 47, r: 1.8 }, { x: 37, y: 30, r: 1.8 }, { x: 62, y: 30, r: 1.8 }],
+  pits: [{ x: 31, y: 46, r: 2.6, big: true }, { x: 87, y: 50, r: 1.8 }, { x: 37, y: 33, r: 1.8 }, { x: 62, y: 33, r: 1.8 }],
   // Places in the cliff face, each the left tile of a foot two tiles wide at the bottom of a south-facing wall. The
   // wall is cut there on purpose (`notch` below): the rock above stands solid, the ground before it is open and joins
   // the valley, on every seed.
-  mouths: [{ id: "west", x: 14, y: 17 }, { id: "roost", x: 77, y: 39 }],
+  mouths: [{ id: "west", x: 14, y: 20 }, { id: "roost", x: 77, y: 42 }],
   // (where a rock door may sit, with deep rock behind for a chamber: the bottom valley's wall twice, the bowl's far
   // wall behind its pit, the middle valley's wall, the head of the east valley)
-  doors: [[22, 52], [41, 52], [31, 36], [68, 38], [88, 36]],
-  arch: { x: 50, y: 35 },
+  doors: [[22, 55], [41, 55], [31, 39], [68, 41], [88, 39]],
+  arch: { x: 50, y: 38 },
 };
-/** The insides, on their own sheet (tiles from its top left). Rooms: [x0, y0, w, h]. */
+/** The flags lost from the court's rim, "dx,dy" from its top left corner (the temple's art, plans/canyon_temple: an
+ * uneven outline): its four corners, two bites in the bottom edge clear of the neck, one in each side. */
+export const COURT_LOST = new Set(["0,0", "1,0", "0,1", "31,0", "30,0", "31,1", "0,16", "1,16", "2,16", "0,15", "31,16", "30,16", "31,15",
+  "8,16", "9,16", "10,16", "22,16", "23,16", "0,7", "0,8", "31,10", "31,11"]);
+/** The insides, on their own sheet (tiles from its top left). Rooms: [x0, y0, w, h].
+ * The temple's two doors stand in a NORTH wall, seen from the front (things/sealed_door.png: three tiles wide and
+ * three tall, its lit sockets facing the room): the vault's in the seal room's north wall, the locked room's in the
+ * north wall of a passage off the hall. Each is three tiles across on the wall's last row (`vaultDoor`, `keyDoor`: its
+ * west tile), with a passage three rows long behind it, which the door's picture stands over. */
 export const INSIDE = {
   temple: {
-    hall: [16, 15, 13, 9], way: [21, 9, 3, 7], seals: [11, 2, 23, 8], vaultway: [34, 5, 2, 3], vault: [36, 3, 6, 6],
-    wingway: [13, 18, 3, 3], wing: [4, 14, 9, 9], keyway: [29, 17, 4, 3], keyroom: [33, 15, 7, 7],
-    exit: { x: 22, y: 22 }, vaultDoor: { x: 34, y: 5 }, keyDoor: { x: 30, y: 17 }, // (each door: three tiles down from here)
-    stones: [{ x: 14, y: 4 }, { x: 30, y: 4 }, { x: 14, y: 7 }, { x: 30, y: 7 }], slab: { x: 22, y: 2 }, plinth: { x: 39, y: 5 },
-    plate: { x: 8, y: 16 }, block: { x: 8, y: 20 }, keyPrize: { x: 36, y: 18 },
+    hall: [16, 23, 13, 9], way: [21, 17, 3, 7], seals: [11, 10, 23, 8], vaultway: [21, 7, 3, 3], vault: [19, 1, 7, 6],
+    wingway: [13, 26, 3, 3], wing: [4, 22, 9, 9], keyway: [29, 25, 12, 3], keypass: [37, 22, 3, 3], keyroom: [36, 16, 6, 6],
+    exit: { x: 22, y: 30 }, vaultDoor: { x: 21, y: 9 }, keyDoor: { x: 37, y: 24 }, // (each door: three tiles east from here)
+    stones: [{ x: 14, y: 12 }, { x: 30, y: 12 }, { x: 14, y: 15 }, { x: 30, y: 15 }], slab: { x: 17, y: 10 }, plinth: { x: 22, y: 3 },
+    plate: { x: 8, y: 24 }, block: { x: 8, y: 28 }, keyPrize: { x: 39, y: 18 },
   },
-  west: { blobs: [[61, 17, 4.6], [59, 11, 5.2], [65, 8, 3.6]], exit: { x: 61, y: 20 }, camp: { x: 65, y: 7 } },
+  // (`pool`: the seep pool, shallow water to wade through, in the cave's west lobe off the line from the way in to the camp)
+  west: { blobs: [[61, 17, 4.6], [59, 11, 5.2], [65, 8, 3.6]], exit: { x: 61, y: 20 }, camp: { x: 65, y: 7 }, pool: { x: 56.5, y: 11.5, r: 2.3 } },
   roost: { blobs: [[86, 13, 5.2], [91, 13, 5.2], [88.5, 12, 5.6]], exit: { x: 88, y: 17 }, nest: { x: 88.5, y: 12 } },
 };
 
@@ -206,6 +219,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   registerGround(ground); registerProps(ground); registerDecals(ground); // (the pieces whose art has landed: drawn as themselves)
   // (the stream is water to every check that asks battlemap, as the shallows it stood as were: nothing is put in it)
   if (ground && ground.WATERY && ground.TERRAIN && ground.TERRAIN.thin_stream) ground.WATERY.add("thin_stream");
+  if (ground && ground.WATERY && ground.TERRAIN && ground.TERRAIN.seep_pool) ground.WATERY.add("seep_pool");
   const rand = rng32((seed ^ 0xca9709) >>> 0);
   for (let k = 0; k < 3; k++) rand();
   const flip = rand() < 0.5, salt = Math.floor(rand() * 1e6);
@@ -235,7 +249,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   const rect = (r, mark = open) => { const x0 = X0(r.x0, r.w); for (let y = r.y0; y < r.y0 + r.h; y++) for (let x = x0; x < x0 + r.w; x++) mark[at(x, y)] = 1; };
   for (const w of PLAN.ways) { line(w.pts, w.w); line(w.pts, 3, path, false); }
   disc(X(PLAN.bowl.x) + 0.5, PLAN.bowl.y + 0.5, PLAN.bowl.r);
-  disc(X(14) + 0.5, 22.5, 5.2); // (the head of the west branch: room in front of its cave)
+  disc(X(14) + 0.5, 25.5, 5.2); // (the head of the west branch: room in front of its cave)
   rect(PLAN.court); rect(PLAN.yard);
   rect({ x0: PLAN.rim.x0 - 1, y0: PLAN.rim.y0, w: PLAN.rim.w + 2, h: PLAN.rim.h + 1 });
   rect({ x0: PLAN.ledge.x0 - 1, y0: PLAN.ledge.y0 - 1, w: PLAN.ledge.w + 2, h: PLAN.ledge.h + 2 });
@@ -288,10 +302,12 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   const pits = PLAN.pits.map((p) => ({ x: (X(p.x) + 0.5) * T, y: (p.y + 0.5) * T, r: p.r * T, big: !!p.big }));
   for (const p of PLAN.pits) disc(X(p.x) + 0.5, p.y + 0.5, p.r + 1.6, sand, true);
   const inRect = (r, x, y, pad = 0) => { const x0 = X0(r.x0, r.w); return x >= x0 - pad && x < x0 + r.w + pad && y >= r.y0 - pad && y < r.y0 + r.h + pad; };
+  // (the court's rim is worn: a few flags are lost from its corners and edges, the red earth showing; still open ground)
+  const lost = (x, y) => { const c = PLAN.court, dx = flip ? X0(c.x0, c.w) + c.w - 1 - x : x - c.x0; return COURT_LOST.has(dx + "," + (y - c.y0)); };
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const i = at(x, y);
     if (!open[i]) continue;
-    adv[i] = sand[i] ? "red_sand" : inRect(PLAN.court, x, y) || inRect(PLAN.temple, x, y) ? "court_flags"
+    adv[i] = sand[i] ? "red_sand" : (inRect(PLAN.court, x, y) && !lost(x, y)) || inRect(PLAN.temple, x, y) ? "court_flags"
       : water[i] ? "thin_stream" : bed[i] ? "river_bed"
       : soft(47, x, y, SLAB.size) * 0.75 + soft(49, x, y, SLAB.fray) * 0.25 > SLAB.over ? "slickrock" : "red_earth";
   }
@@ -408,10 +424,27 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     if (Math.hypot(x - X(cx), y - cy) <= r + rag(x + 40, y + 90) * 0.5) floorAt(x, y, g); } };
   const patch = (p, g, r = 1) => { for (let y = p.y - r; y <= p.y + r; y++) for (let x = Math.floor(X(p.x)) - r; x <= Math.floor(X(p.x)) + r + 1; x++) floorAt(x, y, g); };
   const IT = INSIDE.temple;
-  for (const k of ["hall", "way", "seals", "vaultway", "vault", "wingway", "wing", "keyway", "keyroom"]) room(IT[k], "temple_floor");
+  // (the locked room, its passage and the way to it are cut only where the mini bosses' keys exist: else the hall's
+  // east wall is plain, as if nothing were there)
+  for (const k of ["hall", "way", "seals", "vaultway", "vault", "wingway", "wing", ...(keys ? ["keyway", "keypass", "keyroom"] : [])]) room(IT[k], "temple_floor");
   blob(INSIDE.west.blobs, "red_cave_floor"); blob(INSIDE.roost.blobs, "red_cave_floor");
+  { const sp = INSIDE.west.pool, cx = flip ? COLS - 1 - sp.x : sp.x; // (the seep pool: only where the cave's floor already lies)
+    for (let y = 1; y < IN_ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) if (adv2[at2(x, y)] === "red_cave_floor" && Math.hypot(x - cx, y - sp.y) <= sp.r + rag(x + 11, y + 57) * 0.35) adv2[at2(x, y)] = "seep_pool"; }
   for (const p of [INSIDE.west.exit, INSIDE.west.camp, INSIDE.roost.exit, INSIDE.roost.nest]) patch(p, "red_cave_floor"); // (never closed by a ragged edge)
-  const lower = { cols: COLS, rows: IN_ROWS, tiles: adv2.map((g) => own(g, ground)), advTiles: adv2, propTiles: new Array(n2).fill(null), under: new Array(n2).fill(null), props: [], advProps: [], decals: [] };
+  // each way out is a doorway two tiles wide in a straight piece of south wall, a row below where the creature comes
+  // in (the pictures temple_exit and cave_exit are drawn for that: daylight between two jambs)
+  for (const [e, g] of [[IT.exit, "temple_floor"], [INSIDE.west.exit, "red_cave_floor"], [INSIDE.roost.exit, "red_cave_floor"]]) {
+    const x0 = flip ? X(e.x) - 1 : X(e.x);
+    for (let y = e.y + 1; y < IN_ROWS; y++) for (let x = x0 - 8; x <= x0 + 9; x++) if (x > 0 && x < COLS - 1) { adv2[at2(x, y)] = WALL; kind2[at2(x, y)] = KIND.inside; }
+    floorAt(x0, e.y + 1, g); floorAt(x0 + 1, e.y + 1, g);
+  }
+  // the insides' walls have their own pictures, once drawn: dressed stone in the columns the temple's rooms lie in,
+  // red rock round the caves (the picture only: advTiles go on saying WALL)
+  const templeCols = { x0: X0(2, 42), x1: X0(2, 42) + 42 };
+  const has = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
+  const wallLook = { temple: has("temple_wall") ? "temple_wall" : null, cave: has("red_cave_wall") ? "red_cave_wall" : null };
+  const wallOf = (i) => { const x = i % COLS; return (x >= templeCols.x0 && x < templeCols.x1 ? wallLook.temple : wallLook.cave) || own(WALL, ground); };
+  const lower = { cols: COLS, rows: IN_ROWS, tiles: adv2.map((g, i) => (g === WALL ? wallOf(i) : own(g, ground))), advTiles: adv2, propTiles: new Array(n2).fill(null), under: new Array(n2).fill(null), props: [], advProps: [], decals: [] };
 
   const map = FL.stack(upper, lower, { off: 0 });
   const Y2 = map.floors[1].y0; // (the insides' first row on the sheet)
@@ -421,9 +454,9 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   // ----- the temple's terraces, the rim terrace and the ledge: real levels -----
   const tp = PLAN.temple, rm = PLAN.rim, lg = PLAN.ledge;
   const rects = [
-    { name: "temple", x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h, lv: 1, cut: 0,
-      ramps: [{ side: "s", at: tp.stairAt + (flip ? 1 : 0), wide: 4 }, { side: "w", at: 4, wide: 2 }, { side: "e", at: 4, wide: 2 }] },
-    { name: "temple_top", x0: X0(tp.top.x0, tp.top.w), y0: tp.top.y0, w: tp.top.w, h: tp.top.h, lv: 2, cut: 0,
+    { name: "temple", x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h, lv: 1, cut: 0, face: tp.face,
+      ramps: [{ side: "s", at: tp.stairAt + (flip ? 1 : 0), wide: 4 }, { side: "w", at: tp.sideAt, wide: 2 }, { side: "e", at: tp.sideAt, wide: 2 }] },
+    { name: "temple_top", x0: X0(tp.top.x0, tp.top.w), y0: tp.top.y0, w: tp.top.w, h: tp.top.h, lv: 2, cut: 0, face: tp.top.face,
       ramps: [{ side: "s", at: tp.stairAt - (tp.top.x0 - tp.x0) + (flip ? 1 : 0), wide: 4 }] },
     { name: "rim", x0: X0(rm.x0, rm.w), y0: rm.y0, w: rm.w, h: rm.h, lv: 1, ramps: [{ side: "n", at: 7, wide: 2 }] },
     { name: "rim_top", x0: X0(rm.top.x0, rm.top.w), y0: rm.top.y0, w: rm.top.w, h: rm.top.h, lv: 2, ramps: [{ side: "n", at: 3, wide: 2 }] },
@@ -446,26 +479,20 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   link("temple", "door", doorway.tx, doorway.ty);
   for (const m of mouths) link(m.id, "cave", m.tx, m.ty);
 
-  // ----- the doors inside the temple: three stone posts across a passage, taken away when it opens -----
+  // ----- the doors inside the temple: a slab three tiles across in a north wall, taken away when it opens -----
+  // (the three tiles are shut to walking by the map's own prop marks; the picture is the door's, advcanyon-draw.js
+  // `canyon_door`, standing on the wall's foot: `at` its middle and its foot, in px)
   const doorAt = (d, which) => {
-    const tx = Math.floor(X(d.x)), out = [];
-    for (let k = 0; k < 3; k++) {
-      const ty = Y2 + d.y + k, i = ty * COLS + tx;
-      map.propTiles[i] = DOOR_PROP;
-      map.props.push({ id: DOOR_PROP, x: tx, y: ty, w: 1, flip: false, solid: true, door: which });
-      out.push({ tx, ty });
-    }
-    return out;
+    const x0 = X0(d.x, 3), ty = Y2 + d.y, out = [];
+    for (let k = 0; k < 3; k++) { map.propTiles[ty * COLS + x0 + k] = DOOR_PROP; out.push({ tx: x0 + k, ty }); }
+    return { tiles: out, at: { x: (x0 + 1.5) * T, y: (ty + 1) * T } };
   };
-  const vaultDoor = { id: "vault", tiles: doorAt(IT.vaultDoor, "vault"), open: false };
+  const vaultDoor = { id: "vault", ...doorAt(IT.vaultDoor, "vault"), open: false };
   let keyDoor;
   { // (the locked room: shown, with its hollow, only when the mini bosses' keys exist; else plain wall, as if nothing were there)
-    const d = IT.keyDoor, tx = Math.floor(X(d.x)), front = { x: (Math.floor(X(d.x - 1)) + 0.5) * T, y: (Y2 + d.y + 1.5) * T };
-    if (keys) keyDoor = { ...front, ...KEY, id: "key", tiles: doorAt(d, "key"), shown: true, open: false };
-    else {
-      for (let k = 0; k < 3; k++) { const i = (Y2 + d.y + k) * COLS + tx; map.tiles[i] = own(WALL, ground); map.advTiles[i] = WALL; kind2[at2(tx, d.y + k)] = KIND.inside; }
-      keyDoor = { ...front, ...KEY, id: "key", tiles: [], shown: false, open: false };
-    }
+    const d = IT.keyDoor, front = { x: (X0(d.x, 3) + 1.5) * T, y: (Y2 + d.y + 1.5) * T }; // (the tile before its middle)
+    if (keys) keyDoor = { ...front, ...KEY, id: "key", ...doorAt(d, "key"), shown: true, open: false };
+    else keyDoor = { ...front, ...KEY, id: "key", tiles: [], shown: false, open: false };
   }
 
   // ----- what stands in it (existing props under the canyon's own names, advareas.js AREA_PROPS) -----
@@ -512,7 +539,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   // set pieces: warning stakes at each pit, what travellers left in the bowl, lamp bowls and carved posts at the court
   const SET = true;
   for (const p of PLAN.pits) for (const an of [0.6, 2.6, 4.4]) put("pit_stake", Math.round(X(p.x) + Math.cos(an) * (p.r + 2.4)), Math.round(p.y + Math.sin(an) * (p.r + 2.4)), { solid: true }, SET);
-  put("wagon_wreck", X0(35, 2), 39, {}, SET); put("wagon_wheel", X0(27, 1), 47, {}, SET); put("old_bones", X0(25, 2), 40, {}, SET); put("old_bones", X0(83, 2), 51, {}, SET);
+  put("wagon_wreck", X0(35, 2), 42, {}, SET); put("wagon_wheel", X0(27, 1), 50, {}, SET); put("old_bones", X0(25, 2), 43, {}, SET); put("old_bones", X0(83, 2), 54, {}, SET);
   const c = PLAN.court, cx0 = X0(c.x0, c.w);
   for (const yy of [c.y0 + 3, c.y0 + 8, c.y0 + 13]) { put("carved_post", cx0 + 1, yy, {}, SET); put("carved_post", cx0 + c.w - 2, yy, {}, SET); }
   const stairX = map.high.hills[0].ramps[0].tx;
@@ -522,10 +549,13 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   for (const yy of [c.y0 + 5, c.y0 + 10]) { put("lamp_bowl", cx0 + 1, yy, {}, SET); put("lamp_bowl", cx0 + c.w - 2, yy, {}, SET); }
   put("broken_column", X0(39, 2), c.y0 + 14, {}, SET); put("fallen_block", X0(59, 1), c.y0 + 2, {}, SET); put("fallen_block", X0(40, 1), c.y0 + 6, {}, SET);
   put("broken_column", X0(59, 2), c.y0 + 11, {}, SET); put("fallen_block", X0(61, 1), c.y0 + 15, {}, SET); put("fallen_block", X0(38, 1), c.y0 + 1, {}, SET);
-  put("trail_cairn", X(PLAN.arch.x) + 3, PLAN.arch.y + 4, {}, SET); put("trail_cairn", X0(19, 1), 54, {}, SET); put("old_bones", X0(52, 2), 44, {}, SET); put("wagon_wheel", X0(70, 1), 40, {}, SET);
+  put("trail_cairn", X(PLAN.arch.x) + 3, PLAN.arch.y + 4, {}, SET); put("trail_cairn", X0(19, 1), 57, {}, SET); put("old_bones", X0(52, 2), 47, {}, SET); put("wagon_wheel", X0(70, 1), 43, {}, SET);
   // inside: lamp bowls in the hall and the seal room, the searcher's cold camp in the west cave
   const inTile = (p) => [Math.floor(X(p.x)), Y2 + p.y];
-  for (const p of [{ x: 17, y: 16 }, { x: 27, y: 16 }, { x: 12, y: 3 }, { x: 32, y: 3 }, { x: 12, y: 8 }, { x: 32, y: 8 }]) put("lamp_bowl", ...inTile(p), {}, SET);
+  for (const p of [{ x: 17, y: 24 }, { x: 27, y: 24 }, { x: 12, y: 11 }, { x: 32, y: 11 }, { x: 12, y: 16 }, { x: 32, y: 16 }]) put("temple_brazier", ...inTile(p), {}, SET);
+  // what the keepers left, at the foot of the north walls, off every way through
+  for (const p of [{ x: 14, y: 10 }, { x: 30, y: 10 }, { x: 28, y: 10 }, { x: 19, y: 23 }, { x: 6, y: 22 }, { x: 10, y: 22 }]) put("temple_jar", ...inTile(p), {}, SET);
+  put("temple_bench", X0(24, 2), Y2 + 23, {}, SET);
   // (beside the camp's own spot, wherever the cave leaves room for it)
   for (const [dx, dy] of [[-2, -1], [2, -1], [-3, 0], [2, 0], [-2, 1], [2, 1], [-1, -2], [0, 2]]) if (put("old_camp", ...inTile({ x: INSIDE.west.camp.x + (flip ? -dx : dx), y: INSIDE.west.camp.y + dy }), { solid: true }, SET)) break;
   // what lies flat on the ground (battlemap.js DECALS, pictures the game has): pebbles in the river bed and by the
@@ -546,7 +576,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   }
   for (let y = 1; y < IN_ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
     const tr = TR[map.tiles[(Y2 + y) * COLS + x]];
-    if (kind2[at2(x, y)] !== KIND.open || map.propTiles[(Y2 + y) * COLS + x] || (tr && (!tr.walk || tr.fixed))) continue;
+    if (kind2[at2(x, y)] !== KIND.open || adv2[at2(x, y)] === "seep_pool" || map.propTiles[(Y2 + y) * COLS + x] || (tr && (!tr.walk || tr.fixed))) continue;
     const wall = (dx, dy) => kind2[at2(x + dx, y + dy)] !== KIND.open;
     const corner = wall(0, -1) && (wall(-1, 0) || wall(1, 0));
     const temple = adv2[at2(x, y)] === "temple_floor";
@@ -578,11 +608,12 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     court: { x0: cx0, y0: c.y0, w: c.w, h: c.h }, temple: { x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h }, shrine: { x0: shx, y: sh.y, w: sh.w },
     waystone: px(X(PLAN.waystone.x), PLAN.waystone.y), boss: map.bossSpot, arch: px(X(PLAN.arch.x), PLAN.arch.y),
     bowl: px(X(PLAN.bowl.x), PLAN.bowl.y), start: upper.starts.me, inside: Y2,
-    templeIn: { x0: X0(2, 42), x1: X0(2, 42) + 42 }, // (the columns the temple's inside lies in, on the insides' sheet: its walls are dressed stone, the caves' are rock)
+    templeIn: templeCols, // (the columns the temple's inside lies in, on the insides' sheet: its walls are dressed stone, the caves' are rock)
+    wallLook, // (the insides' walls drawn from their own pictures: {temple, cave}, each the ground's id or null while it is a stand-in)
     doors: { vault: vaultDoor, key: keyDoor },
     rooms: {
       stones: IT.stones.map(inPx), slab: inPx(IT.slab), plinth: inPx(IT.plinth), plate: inPx(IT.plate), block: inPx(IT.block),
-      keyPrize: inPx(IT.keyPrize), camp: inPx(INSIDE.west.camp), nest: map.minibossSpot, hall: inPx({ x: 22, y: 19 }),
+      keyPrize: inPx(IT.keyPrize), camp: inPx(INSIDE.west.camp), nest: map.minibossSpot, hall: inPx({ x: 22, y: 27 }),
     },
   };
   return map;

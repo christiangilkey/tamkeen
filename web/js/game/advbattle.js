@@ -404,7 +404,7 @@ function layCanyon(a, seed) {
   const seals = api.addThing({ kind: "seals", x: R.slab.x, y: R.slab.y + 10, marks, next: 1, ordered: true, mark: "seal", done: false, door: "vault" });
   prize(seals, R.plinth);
   // the plate room: push the block along its lane onto the plate
-  const plate = api.addThing({ kind: "plates", x: R.plate.x, y: R.plate.y, crate: { x: R.block.x, y: R.block.y, x0: R.block.x, y0: R.block.y }, stuck: 0, done: false });
+  const plate = api.addThing({ kind: "plates", look: "temple", x: R.plate.x, y: R.plate.y, crate: { x: R.block.x, y: R.block.y, x0: R.block.x, y0: R.block.y }, stuck: 0, done: false });
   prize(plate, { x: R.plate.x, y: R.plate.y - 22 });
   // the searcher's cold camp, in the west cave
   const camp = api.addThing({ kind: "camp", x: R.camp.x, y: R.camp.y, r: 18 });

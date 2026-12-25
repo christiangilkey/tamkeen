@@ -102,11 +102,20 @@ test("the valley's six grounds are drawn as themselves: paler patches over the e
   // without the pictures' terrain (a ground module that knows none of them) the stand-ins show and no pale is laid
   const bare = CN.makeCanyon(3, { TERRAIN: Object.fromEntries(Object.entries(TR).filter(([id]) => !AR.GROUND[id])) });
   assert.ok(bare.tiles.includes("dirt") && bare.tiles.includes("cobbles") && !DRAWN.some((id) => bare.tiles.includes(id)));
-  // the drawer lays nothing over the six: a wash only on the three grounds still waiting for their picture
+  // the drawer lays nothing over the six: a wash only on the three grounds that were the last to get their picture,
+  // and only where a ground module does not know them (they are drawn now too: the court, the temple's and the caves' floors)
   const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
   const wash = draw.slice(draw.indexOf("const WASH"), draw.indexOf("const hash"));
   for (const id of DRAWN) assert.doesNotMatch(wash, new RegExp(`${id}:`), `no wash over ${id}`);
-  for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) { assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash until it is drawn`); assert.ok(!AR.GROUND[id].drawn); }
+  for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) {
+    assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash for a game without its picture`);
+    assert.ok(AR.GROUND[id].drawn && TR[id], `${id}: drawn`);
+    assert.match(draw, /WASH\[g0\] && !\(known && known\(g0\)\)/, "no wash once the ground has its own picture");
+  }
+  // the seep pool in the searcher's cave: water like the stream, waded through; the insides' walls their own pictures
+  same("seep_pool", "shallows");
+  assert.ok(battlemap.WATERY.has("seep_pool") && TR.seep_pool.anim === true && AR.GROUND.seep_pool.watery);
+  for (const id of ["temple_wall", "red_cave_wall"]) { assert.ok(AR.GROUND[id].drawn && TR[id] && !TR[id].walk, `${id}: a wall`); assert.equal(AR.GROUND[id].of, "dungeon_wall"); }
   assert.doesNotMatch(draw, /function patch\(|g0 === "slickrock"|g0 === "red_earth"/, "no code-drawn patches on the earth or the rock");
 });
 
@@ -342,7 +351,8 @@ test("for the other builders: the boss's open court, the mini boss's cave, the l
     assert.ok(ny >= C.inside, "on the insides' sheet");
     // map.keyDoor: {x, y, keyId} as adventure-contracts.md has it, in the temple
     assert.deepEqual([m.keyDoor.keyId, m.keyDoor.from, m.keyDoor.shown, m.keyDoor.open], ["gold_feather", "alicanto", true, false]);
-    assert.equal(m.props.filter((p) => p.door === "key").length, 3, "three posts across the way");
+    assert.equal(m.keyDoor.tiles.length, 3, "three tiles across the way");
+    assert.ok(m.keyDoor.tiles.every((t) => t.ty === m.keyDoor.tiles[0].ty && m.propTiles[t.ty * m.cols + t.tx] === CN.DOOR_PROP), "side by side in a north wall, shut");
     // map.rockDoors: at least four spots at the foot of a cliff, apart from each other, with rock behind for a chamber
     assert.equal(m.rockDoors.length, 5, `seed ${seed}: ${m.rockDoors.length} rock-door spots`);
     assert.deepEqual(m.rockDoors.map((r) => [C.flip ? CN.COLS - r.tx - 2 : r.tx, r.ty]), CN.PLAN.doors, `seed ${seed}: where the plan cut the cliff for them`);
@@ -361,8 +371,12 @@ test("without the mini bosses' keys the locked room shows no door at all: plain 
   for (const seed of [1, 2, 4, 5]) {
     const m = canyon(seed, false);
     assert.equal(m.keyDoor.shown, false);
-    assert.equal(m.props.filter((p) => p.door === "key").length, 0);
-    for (const t of m.keyDoor.tiles) assert.equal(m.advTiles[t.ty * m.cols + t.tx], CN.WALL, "wall where the door would stand");
+    assert.deepEqual(m.keyDoor.tiles, []);
+    // nothing is cut for it: wall where the door, its passage, the room and the way to it would be
+    const I = CN.INSIDE.temple, Y2 = m.canyon.inside;
+    for (const [x0, y0, w, h] of [I.keyway, I.keypass, I.keyroom]) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+      assert.equal(m.advTiles[(Y2 + y) * m.cols + (m.canyon.flip ? CN.COLS - 1 - x : x)], CN.WALL, `seed ${seed}: wall at ${x},${y} of the insides`);
+    }
     assert.ok(!got(m, reach(m, m.links.find((l) => l.name === "temple").down), m.canyon.rooms.keyPrize));
     const a = area(seed);
     assert.ok(!a.things.some((t) => t.kind === "feather_door"), "and nothing to walk up to");
@@ -450,7 +464,7 @@ test("the temple's seals: touched in the slab's order they open the vault; a wro
     for (const n of [1, 2, 3, 4]) { stand(by(n)); run(3); }
     assert.ok(seals.open && !prize.hidden, `seed ${seed}: all four lit, the prize out`);
     assert.ok(ev.some((e) => e.kind === "door-open" && e.door === "vault"));
-    assert.ok(a.map.canyon.doors.vault.open && !a.map.props.some((p) => p.door === "vault"));
+    assert.ok(a.map.canyon.doors.vault.open && a.map.canyon.doors.vault.tiles.every((t) => !a.map.propTiles[t.ty * a.map.cols + t.tx]));
     assert.ok(got(a.map, reach(a.map, down), R.plinth), `seed ${seed}: the vault can be walked into`);
     assert.ok(Math.hypot(prize.x - R.plinth.x, prize.y - R.plinth.y) < 2, "its prize waits on the plinth");
   }
@@ -519,4 +533,164 @@ test("heights laid by hand (advheight.js layFixed): the rects, their stairs and 
   assert.ok(got(m2, around, { x: h.hills[0].x, y: h.hills[0].y }), "up the stair");
   const shut = reach(m2, { x: 8, y: 8 }, (x, y) => !!h.ramp[y * cols + x]);
   assert.ok(!shut[Math.floor(h.hills[0].y / T) * cols + Math.floor(h.hills[0].x / T)], "no other way up");
+});
+
+// ---------- 2026-12-24: the map fits its finished art (the temple's rows, a taller sheet, the doors in north walls) ----------
+test("the temple, row by row: walls two and three tiles tall that block every row, stairs through the whole of each, the shrine on row 10", () => {
+  assert.deepEqual([CN.ROWS, CN.IN_ROWS], [67, 34], "three rows taller, and room inside for the doors' passages");
+  assert.deepEqual([CN.PLAN.court.y0, CN.PLAN.court.h, CN.PLAN.yard.y0, CN.PLAN.yard.h, CN.PLAN.temple.y0, CN.PLAN.temple.h, CN.PLAN.temple.top.y0, CN.PLAN.temple.top.h], [19, 17, 1, 18, 3, 16, 5, 9]);
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, g = m.high, at = (x, y) => y * m.cols + x, tag = `seed ${seed}`;
+    assert.equal(m.rows, CN.ROWS + 28 + CN.IN_ROWS);
+    const lower = g.hills.find((h) => h.name === "temple"), upper = g.hills.find((h) => h.name === "temple_top");
+    assert.deepEqual([lower.face, lower.y0, lower.h, upper.face, upper.y0, upper.h], [3, 3, 16, 2, 5, 9]);
+    const stand = (x, y) => battlemap.canStand(m, (x + 0.5) * T, (y + 0.5) * T, W), stair = (x) => x >= 48 && x <= 51;
+    // the walls: 16-18 the lower one, 12-13 the upper one; every row of each is rock but for the stair's four columns
+    for (const [rows, h, lv] of [[[16, 17, 18], lower, 1], [[12, 13], upper, 2]]) for (const y of rows) for (let x = h.x0; x < h.x0 + h.w; x++) {
+      assert.equal(g.level[at(x, y)], lv, `${tag}: ${x},${y}`);
+      assert.equal(!!g.ramp[at(x, y)], stair(x), `${tag}: the stair at ${x},${y}`);
+      assert.equal(m.tiles[at(x, y)] === HG.CLIFF, !stair(x), `${tag}: wall at ${x},${y}`);
+      assert.equal(stand(x, y), stair(x), `${tag}: only the stair is walked at ${x},${y}`);
+    }
+    // the back edges (3 and 5) and the sides are rock too; the side stairs are at rows 7-8
+    for (let x = lower.x0; x < lower.x0 + lower.w; x++) assert.ok(!stand(x, 3), `${tag}: the lower back edge`);
+    for (let x = upper.x0; x < upper.x0 + upper.w; x++) assert.ok(!stand(x, 5), `${tag}: the upper back edge`);
+    for (const x of [lower.x0, lower.x0 + lower.w - 1]) for (let y = 3; y <= 18; y++) assert.equal(!!g.ramp[at(x, y)], y === 7 || y === 8, `${tag}: side stair at ${x},${y}`);
+    // the floors: 4 behind the upper terrace, 14-15 in front of it (level 1); 6-11 on top (level 2); the court from 19
+    for (const [y, x, lv] of [[4, 50, 1], [14, 45, 1], [15, 55, 1], [6, 45, 2], [11, 55, 2], [19, 50, 0], [35, 50, 0]]) { assert.ok(stand(x, y), `${tag}: floor at ${x},${y}`); assert.equal(HG.levelAt(g, (x + 0.5) * T, (y + 0.5) * T), lv); }
+    // the shrine: its foot on row 10, columns 47-52 (rock to the engine, with the row above); the doorway before its middle two
+    assert.deepEqual([C.shrine.x0, C.shrine.y, C.shrine.w], [47, 10, 6]);
+    for (let x = 47; x <= 52; x++) for (const y of [9, 10]) assert.ok(!stand(x, y), `${tag}: the shrine at ${x},${y}`);
+    const door = m.links.find((l) => l.name === "temple");
+    assert.deepEqual(tileOf(door.up).map((v, k) => (k ? v : v === 49 || v === 50)), [true, 11], `${tag}: the doorway on row 11, between the shrine and the stair's top`);
+    // the Waystone three tiles clear of the stair's foot, the boss's spot six rows on
+    const mid = C.flip ? 49 : 50; // (the map's middle line lies between columns 49 and 50: a mirrored map's spots stand one to the west)
+    assert.deepEqual([tileOf(C.waystone), tileOf(m.bossSpot)], [[mid, 22], [mid, 28]]);
+    // no way up but the stairs: with the lower terrace's shut nothing of the temple is reached, with the upper one's only the lower floor
+    const spot = (x, y) => at(x, y);
+    const none = reach(m, m.starts.me, (x, y) => !!g.ramp[at(x, y)] && g.owner[at(x, y)] === lower.id);
+    assert.ok(!none[spot(50, 14)] && !none[spot(45, 8)] && !none[spot(50, 4)], `${tag}: a wall was walked through`);
+    const low = reach(m, m.starts.me, (x, y) => !!g.ramp[at(x, y)] && g.owner[at(x, y)] === upper.id);
+    assert.ok(low[spot(50, 14)] && low[spot(50, 4)] && !low[spot(45, 8)] && !low[spot(50, 11)], `${tag}: the upper wall was walked through`);
+    const all = reach(m, m.starts.me);
+    assert.ok(all[spot(45, 8)] && all[spot(50, 11)] && all[spot(41, 8)] && all[spot(59, 8)], `${tag}: every floor of the temple is reached`);
+  }
+});
+
+test("the court keeps its rock: 17 rows with the boss's 13 x 13 open, a worn rim, and no way in from the valley but the neck", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, c = C.court, tag = `seed ${seed}`;
+    const open = (x, y) => x >= 0 && y >= 0 && x < m.cols && y < CN.ROWS && m.advTiles[y * m.cols + x] !== CN.WALL;
+    const [bx, by] = tileOf(m.bossSpot), bottom = c.y0 + c.h - 1;
+    assert.deepEqual([c.y0, c.h, c.w], [19, 17, 32]);
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { // El Testigo's yard: paving, nothing on it, inside the court
+      const i = (by + dy) * m.cols + bx + dx;
+      assert.ok(m.advTiles[i] === "court_flags" && !m.propTiles[i] && by + dy >= c.y0 && by + dy <= bottom, `${tag}: the boss's yard at ${dx},${dy}`);
+    }
+    // the neck is the only way: shut it (the rows just under the court, round its middle) and nothing of the court is reached
+    const shut = reach(m, m.starts.me, (x, y) => Math.abs(x - bx) <= 5 && y > bottom && y <= bottom + 4);
+    for (let x = c.x0; x < c.x0 + c.w; x++) assert.ok(!shut[(c.y0 + 5) * m.cols + x] && !shut[bottom * m.cols + x], `${tag}: into the court past the neck at column ${x}`);
+    // and rock stands under its bottom row everywhere else: at least three rows of it
+    for (let x = c.x0; x < c.x0 + c.w; x++) { if (Math.abs(x - bx) <= 5) continue; for (let k = 1; k <= 3; k++) assert.ok(!open(x, bottom + k), `${tag}: no rock ${k} under the court at column ${x}`); }
+    // its rim is worn: the listed flags are red earth (open ground still), the rest of it paving or the pits' sand
+    let gone = 0;
+    for (let y = c.y0; y <= bottom; y++) for (let x = c.x0; x < c.x0 + c.w; x++) {
+      const g = m.advTiles[y * m.cols + x], dx = C.flip ? c.x0 + c.w - 1 - x : x - c.x0, lost = CN.COURT_LOST.has(dx + "," + (y - c.y0));
+      assert.ok(battlemap.TERRAIN[m.tiles[y * m.cols + x]].walk, `${tag}: the court is open ground at ${x},${y}`);
+      if (g === "red_sand") continue;
+      assert.equal(g, lost ? "red_earth" : "court_flags", `${tag}: ${x},${y}`);
+      if (lost) gone++;
+    }
+    assert.ok(gone >= 12, `${tag}: ${gone} flags lost from the rim`);
+  }
+});
+
+test("the temple's doors stand in north walls, three tiles across, with a passage behind: nothing is locked in or out", () => {
+  for (const seed of SEEDS.slice(0, 12)) {
+    const m = canyon(seed, true), C = m.canyon, R = C.rooms, tag = `seed ${seed}`;
+    const wall = (x, y) => m.advTiles[y * m.cols + x] === CN.WALL, floor = (x, y) => m.advTiles[y * m.cols + x] === "temple_floor";
+    for (const [id, d, behind] of [["vault", C.doors.vault, R.plinth], ["key", m.keyDoor, R.keyPrize]]) {
+      const ts = d.tiles, y = ts[0].ty, x0 = Math.min(...ts.map((t) => t.tx));
+      assert.deepEqual(ts.map((t) => [t.tx - x0, t.ty - y]).sort(), [[0, 0], [1, 0], [2, 0]], `${tag}: the ${id} door, three tiles side by side`);
+      assert.deepEqual(d.at, { x: (x0 + 1.5) * T, y: (y + 1) * T }, "its picture: the middle of its foot");
+      for (let k = 0; k < 3; k++) {
+        assert.equal(m.propTiles[y * m.cols + x0 + k], CN.DOOR_PROP, "shut");
+        assert.ok(floor(x0 + k, y + 1) && floor(x0 + k, y + 2), `${tag}: the room lies south of the ${id} door`);
+        for (let n = 0; n <= 3; n++) assert.ok(floor(x0 + k, y - n), `${tag}: its passage runs north ${n}`);
+      }
+      for (let n = 0; n <= 2; n++) assert.ok(wall(x0 - 1, y - n) && wall(x0 + 3, y - n), `${tag}: wall each side of the ${id} door's passage`);
+      assert.ok(behind.y < d.at.y - 3 * T, `${tag}: what it keeps lies north of it`);
+    }
+    // the feather door's own spot: the tile before its middle
+    assert.deepEqual([m.keyDoor.x, m.keyDoor.y], [m.keyDoor.at.x, m.keyDoor.at.y + T / 2]);
+    // shut: the hall, the seal room, the plate room and the way to the locked room are walked; not the vault, not the room
+    const down = m.links.find((l) => l.name === "temple").down, seen = reach(m, down);
+    for (const [name, p] of Object.entries({ hall: R.hall, slab: R.slab, plate: R.plate, block: R.block, "before the feather door": m.keyDoor })) assert.ok(got(m, seen, p), `${tag}: ${name}`);
+    assert.ok(!got(m, seen, R.plinth) && !got(m, seen, R.keyPrize));
+    // the slab stands against the seal room's north wall beside the vault's door; the stones stand clear of walls
+    const [sx, sy] = tileOf(R.slab), vy = C.doors.vault.tiles[0].ty;
+    assert.ok(sy === vy + 1 && wall(sx, sy - 1) && Math.abs(sx * T + 8 - C.doors.vault.at.x) >= 3 * T, `${tag}: the slab beside the door`);
+    for (const s of R.stones) { const [x, y] = tileOf(s); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) assert.ok(floor(x + dx, y + dy), `${tag}: room round a seal stone`); }
+  }
+  // opened, each lets the creature through to what it kept; the block is still pushed onto its plate
+  const { a, run, stand } = quiet(4, { keys: true });
+  const R = a.map.canyon.rooms, down = a.map.links.find((l) => l.name === "temple").down;
+  assert.ok(AB.openDoor(a, "vault") && AB.openDoor(a, "key"));
+  const seen = reach(a.map, down);
+  assert.ok(got(a.map, seen, R.plinth) && got(a.map, seen, R.keyPrize), "both rooms are walked into");
+  const t = a.things.find((x) => x.kind === "plates"), c = t.crate, prize = a.things.find((x) => x.in === t.id);
+  assert.equal(t.look, "temple");
+  const ux = Math.sign(t.x - c.x), uy = Math.sign(t.y - c.y), far = Math.hypot(t.x - c.x, t.y - c.y);
+  for (let k = -20; k <= far + 4 && !t.open; k += 3) { stand({ x: c.x0 + ux * (k - 12), y: c.y0 + uy * (k - 12) }); run(1); }
+  assert.ok(t.done && t.open && !prize.hidden, "the block is pushed home and the satchel shows");
+});
+
+test("the searcher's cave has its seep pool, off the way to the camp, and the red ground's white marks hold inside it", () => {
+  for (const seed of SEEDS.slice(0, 12)) {
+    const m = canyon(seed, true), C = m.canyon, R = C.rooms, tag = `seed ${seed}`;
+    const pool = []; for (let i = C.inside * m.cols; i < m.advTiles.length; i++) if (m.advTiles[i] === "seep_pool") pool.push(i);
+    assert.ok(pool.length >= 8 && pool.length <= 30, `${tag}: ${pool.length} tiles of pool`);
+    assert.ok(pool.every((i) => m.tiles[i] === "seep_pool" && battlemap.TERRAIN.seep_pool.walk && !m.propTiles[i]), "waded through, nothing standing in it");
+    assert.ok(!m.decals.some((d) => m.advTiles[Math.floor(d.y / T) * m.cols + Math.floor(d.x / T)] === "seep_pool"), "nothing lying on the water");
+    const west = m.links.find((l) => l.name === "west");
+    // the camp is reached without wading
+    assert.ok(got(m, reach(m, west.down, (x, y) => m.advTiles[y * m.cols + x] === "seep_pool"), R.camp), `${tag}: the camp is reached dry`);
+    for (const p of [west.down, R.camp]) assert.notEqual(m.advTiles[tileOf(p)[1] * m.cols + tileOf(p)[0]], "seep_pool");
+    // each way out: a doorway two tiles wide in a straight piece of south wall, a row below where the creature comes in
+    for (const l of m.links) {
+      const tx = Math.round(l.down.x / T), ty = Math.floor(l.down.y / T), wall = (x, y) => m.advTiles[y * m.cols + x] === CN.WALL;
+      assert.ok(!wall(tx - 1, ty) && !wall(tx, ty) && !wall(tx - 1, ty + 1) && !wall(tx, ty + 1), `${tag}: the ${l.name}'s doorway`);
+      for (const x of [tx - 3, tx - 2, tx + 1, tx + 2]) assert.ok(wall(x, ty + 1), `${tag}: wall beside the ${l.name}'s doorway`);
+      for (let x = tx - 3; x <= tx + 2; x++) assert.ok(wall(x, ty + 2), `${tag}: wall under the ${l.name}'s doorway`);
+    }
+    // the walls inside show their own pictures; the engine's wall is unchanged under them
+    assert.deepEqual(C.wallLook, { temple: "temple_wall", cave: "red_cave_wall" });
+    const tw = tileOf(R.hall), cw = tileOf(R.camp);
+    let t = (tw[1] - 12) * m.cols + tw[0]; while (m.advTiles[t] !== CN.WALL) t -= m.cols;
+    let c = cw[1] * m.cols + cw[0]; while (m.advTiles[c] !== CN.WALL) c -= m.cols;
+    assert.deepEqual([m.tiles[t], m.tiles[c]], ["temple_wall", "red_cave_wall"], `${tag}: the walls' looks`);
+  }
+  const { a, m, stand, run } = quiet(3);
+  stand(a.map.canyon.rooms.camp); run(2);
+  assert.ok(m.y > CN.ROWS * T, "in the cave");
+  assert.deepEqual(AB.view(a).adv.redGround, { rims: a.map.light !== "night" }, "the red ground's marks inside the cave too");
+});
+
+test("the temple's pictures are drawn where they were made to stand: the slab's signs 10 px apart, the door by its lit sockets, the shrine from its picture", () => {
+  const secrets = readFileSync(new URL("../../web/js/game/advsecrets-draw.js", import.meta.url), "utf8"), draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
+  assert.match(secrets, /x0 \+ 5 \+ j \* 10, y0 \+ 7, 8, 8/, "the order slab: four 8 x 8 signs from 5, 7, ten pixels apart");
+  assert.doesNotMatch(secrets, /j \* 16/, "not a tile apart");
+  assert.match(draw, /frame: d\.open \? DOOR_OPEN : Math\.min\(4, lit\)/, "the sealed door: one look per lit seal, then open");
+  assert.match(draw, /t\.frame \* 48, 0, 48, 48/, "its looks are 48 x 48, side by side");
+  assert.match(draw, /want\(ART\.shrine\)/, "the shrine from prop_temple_shrine.png");
+  for (const f of ["battle/terrain/prop_temple_shrine.png", "adventure/things/sealed_door.png", "adventure/things/seal_stone.png", "adventure/things/order_slab.png", "adventure/things/temple_exit.png",
+    "adventure/things/cave_exit.png", "adventure/things/temple_door_fog.png", "adventure/fx/temple_glint.png", "adventure/things/floor_plate.png", "adventure/things/push_block.png"]) {
+    const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
+    assert.ok(png.readUInt32BE(16) > 0, f);
+  }
+  const size = (f) => { const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
+  assert.deepEqual([size("battle/terrain/prop_temple_shrine.png"), size("adventure/things/sealed_door.png"), size("adventure/things/order_slab.png"), size("adventure/things/seal_stone.png")], [[96, 80], [288, 48], [48, 32], [64, 64]]);
+  assert.deepEqual([AR.AREA_PROPS.carved_post.size, AR.AREA_PROPS.carved_post.variants, size("battle/terrain/prop_carved_post.png")], [[16, 32], 3, [48, 32]]);
+  // every piece of the temple's cliff set that the game asks for is in the folder
+  for (const n of HG.CLIFF_READY.temple) assert.ok(readFileSync(new URL(`../../web/game-art/${HG.cliffFile("temple", n)}`, import.meta.url)).length > 0, n);
 });

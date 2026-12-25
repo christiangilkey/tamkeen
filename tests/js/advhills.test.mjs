@@ -404,11 +404,17 @@ test("a set not in the game is never asked for; the rampart's eight face variant
 });
 
 test("Cíbola's terraces go through the same maker and the same loader: a wall may be two or three tiles tall, a stair four wide runs through it", () => {
-  // as it stands today (one tile): the same tiles as before the hills grew, piece names from the same table
+  // as it stands: the temple's lower wall three tiles tall and its upper one two, the rim and the ledge one tile
   const m = CN.makeCanyon(3, battlemap), g = m.high;
-  assert.deepEqual(g.hills.map((h) => h.name), ["temple", "rim", "ledge", "temple_top", "rim_top"]);
-  assert.ok(g.hills.every((h) => h.face === 1) && g.tall && g.owner);
-  assert.equal(HG.cliffSetOf(g, g.hills[0]), "temple");
+  assert.deepEqual(g.hills.map((h) => [h.name, h.face]), [["temple", 3], ["rim", 1], ["ledge", 1], ["temple_top", 2], ["rim_top", 1]]);
+  assert.ok(g.tall && g.owner);
+  assert.deepEqual(g.hills.map((h) => HG.cliffSetOf(g, h)), ["temple", "canyon", "canyon", "temple", "canyon"]);
+  { // every tile of the two terraces has a picture in the temple's own set (it has no one-tile face and no narrow south stair)
+    const P = HG.hillPieces(g), names = new Set();
+    for (let i = 0; i < g.level.length; i++) { const h = g.hills.find((q) => q.id === g.owner[i]); if (!h || !/^temple/.test(h.name) || !g.kind[i]) continue; const p = P.piece(i % g.cols, Math.floor(i / g.cols)); assert.ok(p && p.name, `tile ${i % g.cols}, ${Math.floor(i / g.cols)}`); names.add(p.wide ? p.wide.name : p.name); }
+    for (const n of names) assert.ok(HG.CLIFF_READY.temple.includes(n), `the temple's set has ${n}`);
+    for (const n of ["face_top", "face_mid", "face_foot", "stair_s_top", "stair_s_mid", "stair_s_foot", "ramp_w", "ramp_e", "rim_n", "top"]) assert.ok(names.has(n), `${n} is used`);
+  }
   // a terrace laid by hand with a wall three tiles tall and a stair four tiles wide through it
   const cols = 40, rows = 30, map = { cols, rows, tiles: new Array(cols * rows).fill("court_flags") };
   const h = HG.layFixed(map, [

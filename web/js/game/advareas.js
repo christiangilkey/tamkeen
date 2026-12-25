@@ -74,9 +74,14 @@ export const GROUND = {
   river_bed: { name: "Dry river bed", drawn: true, like: "dirt", stand: "cobbles", area: "wells", story: "lampshell" },
   thin_stream: { name: "Thin stream", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
   red_sand: { name: "Red sand", drawn: true, like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
-  court_flags: { name: "Court flagstones", like: "stone_floor", stand: "stone_floor", area: "wells" },
-  temple_floor: { name: "Temple floor", like: "stone_floor", stand: "stone_floor", area: "wells" },
-  red_cave_floor: { name: "Red cave floor", like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
+  court_flags: { name: "Court flagstones", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells" },
+  temple_floor: { name: "Temple floor", drawn: true, like: "stone_floor", stand: "stone_floor", area: "wells" },
+  red_cave_floor: { name: "Red cave floor", drawn: true, like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
+  // (a pool where water seeps from the cave's wall: shallow, waded through like the stream)
+  seep_pool: { name: "Seep pool", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
+  // (the insides' own walls, the picture only: the map's advTiles go on saying the engine's wall there, as `of` says)
+  temple_wall: { name: "Temple wall", drawn: true, like: "dungeon_wall", stand: "dungeon_wall", area: "wells", of: "dungeon_wall" },
+  red_cave_wall: { name: "Red cave wall", drawn: true, like: "dungeon_wall", stand: "dungeon_wall", area: "wells", of: "dungeon_wall" },
   bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
   // (the new ground goes here)
   // the hidden places
@@ -185,11 +190,15 @@ export const AREA_PROPS = {
   wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { breaks: "wood" }),
   wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { breaks: "wood" }),
   trail_cairn: P("Trail cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
-  carved_post: P("Carved post", 16, 48, 1, "pillar"), // (a worn standing stone until drawn: the knight's statue belonged to another world)
-  lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4 }),
-  fallen_block: P("Fallen block", 16, 16, 1, "boulder"),
-  broken_column: P("Broken column", 32, 16, 2, "pillar_fallen"),
-  old_camp: P("A long-cold camp", 32, 32, 2, "sacks"), // (a traveller's sacks until drawn: a cart could not have come into the cave)
+  carved_post: P("Carved post", 16, 32, 1, "pillar", { variants: 3, drawn: true }),
+  lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4, drawn: true }),
+  fallen_block: P("Fallen block", 16, 16, 1, "boulder", { variants: 2, drawn: true }),
+  broken_column: P("Broken column", 32, 32, 2, "pillar_fallen", { variants: 2, drawn: true }),
+  old_camp: P("A long-cold camp", 32, 32, 2, "sacks", { drawn: true }),
+  // (inside the temple: what its keepers left)
+  temple_brazier: P("Temple brazier", 16, 32, 1, "brazier", { frames: 4, drawn: true }),
+  temple_jar: P("Clay jar", 16, 16, 1, "barrel", { variants: 3, drawn: true }),
+  temple_bench: P("Stone bench", 32, 16, 2, "bench", { drawn: true }),
   temple_shrine: P("The shrine on the temple", 96, 80, 6, "rock_big_sandstone", { landmark: true }),
   pass_post: P("Way post", 16, 32, 1, "lamp_post"), // (a lit post until drawn: a tavern's sign has no place on a mountain)
   snow_cairn: P("Snow cairn", 16, 32, 1, "rock_big_cluster", { breaks: "stone" }),
@@ -298,7 +307,7 @@ export const AREAS = {
   // BORROWED), and borrows a first-area guardian until the art chat draws its own. Where runs may start: advstarts.js.
   wells: { // (Cíbola, the canyon: laid out by hand, advcanyon.js; the id is Dry wells', which it replaces, so saves and the other builders' rows keep working)
     name: "Cíbola", // (decided by the owner, 2026-12-23; with the accent, never translated; kept in this one place)
-    tier: 1, flag: "adv_starts", theme: "desert", built: true, layout: "canyon", cols: 100, rows: 64, pond: null, element: "ember",
+    tier: 1, flag: "adv_starts", theme: "desert", built: true, layout: "canyon", cols: 100, rows: 67, pond: null, element: "ember",
     word: ["canyon", "river", "gold"], feel: "the city they came looking for, and never found", light: "day", weather: "none",
     ramps: ["6e2727", "b33831", "cd683d", "fbb954"],
     recipe: [], props: [], propOn: [], density: 0, decals: [], landmark: "temple_shrine",

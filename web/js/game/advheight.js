@@ -143,8 +143,8 @@ const FULL = Object.keys(CLIFF_PIECES);
  * picture a set lacks keeps it too. To switch a finished set on, add its row; tests/js/advhills.test.mjs checks its
  * files and their sizes. The green sets' middle row (face_mid, ramp_s_mid) was laid out for an older willow only: no
  * level of theirs has a face over two tiles (a test holds it), so it is never asked for; look at it before one does.
- * Drawn and waiting on its art branch to be joined (2026-12-24), its row ready:
- *   temple: ["face_top", "face_top_end_w", "face_top_end_e", "face_foot", "face_foot_end_w", "face_foot_end_e", "stair_s_top", "stair_s_foot", "top", "top_spiral", "rim_w", "rim_e", "shadow_s", "shadow_e"], */
+ * The temple's set (Cíbola's terraces) has its own pieces only: tall faces, a stair four tiles wide, side stairs,
+ * and no one-tile face. */
 export const CLIFF_READY = {
   willow: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   meadow: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
@@ -153,6 +153,9 @@ export const CLIFF_READY = {
   volcanic: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   rampart: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
   marsh: [...FULL, "ramp_w", "ramp_e", "top", "top_tint"],
+  temple: ["corner_nw", "corner_ne", "rim_n", "rim_w", "rim_e", "inner_nw", "inner_ne", "inner_sw", "inner_se",
+    "face_top", "face_top_end_w", "face_top_end_e", "face_mid", "face_mid_end_w", "face_mid_end_e", "face_foot", "face_foot_end_w", "face_foot_end_e",
+    "stair_s_top", "stair_s_mid", "stair_s_foot", "ramp_w", "ramp_e", "top", "top_spiral", "shadow_s", "shadow_e"],
 };
 export const cliffFile = (set, name) => `adventure/cliffs/${set}_${name}.png`;
 /** The set a hill is drawn with: the area's (`high.set`), or Cíbola's own (advcanyon.js names its hills): `temple` for

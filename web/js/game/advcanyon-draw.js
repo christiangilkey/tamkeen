@@ -14,6 +14,11 @@
 import { KIND, T } from "./advcanyon.js";
 
 const CHUNK = 256, KEEP = 12;
+/** The temple's own pictures, under game-art/. */
+const ART = { shrine: "battle/terrain/prop_temple_shrine.png", fog: "adventure/things/temple_door_fog.png", glint: "adventure/fx/temple_glint.png", door: "adventure/things/sealed_door.png",
+  templeExit: "adventure/things/temple_exit.png", caveExit: "adventure/things/cave_exit.png" };
+/** The look of things/sealed_door.png that shows the door open (0 to 4: that many sockets lit). */
+export const DOOR_OPEN = 5;
 // Resurrect 64, as the art brief lists them: red rock dark to light, the temple's sandstone, the insides' dark
 const RED = { deep: "#45293f", d2: "#6e2727", d1: "#7a3045", mid: "#9e4539", hi: "#b33831", rim: "#cd683d", glow: "#e6904e", pale: "#fdcbb0", sand: "#fbb954" };
 const STONE = { shade: "#625565", dark: "#3e3546", base: "#ab947a", mid: "#966c6c", hi: "#fdcbb0", gold: "#f9c22b", ink: "#2e222f" };
@@ -154,9 +159,11 @@ export function canyonDrawer({ ctx, want = null }) {
         continue;
       }
       if (k === KIND.inside) { // the rock round a cave or a room: dark, with a lit wall face where a floor lies to its south
+        const temple = ty >= plan.inside && tx >= plan.templeIn.x0 && tx < plan.templeIn.x1;
+        // (once the insides' walls have their pictures the map's own tiles show them: nothing is laid over)
+        if (ty >= plan.inside && plan.wallLook && (temple ? plan.wallLook.temple : plan.wallLook.cave)) continue;
         c.fillStyle = STONE.ink; c.fillRect(x, y, T, T);
         if (kAt(tx, ty + 1) === KIND.open) {
-          const temple = ty >= plan.inside && tx >= plan.templeIn.x0 && tx < plan.templeIn.x1;
           c.fillStyle = temple ? STONE.mid : RED.d1; c.fillRect(x, y + 2, T, T - 2);
           c.fillStyle = temple ? STONE.base : RED.mid; c.fillRect(x, y + 2, T, 5);
           c.fillStyle = temple ? STONE.hi : RED.rim; c.fillRect(x, y + 2, T, 1);
@@ -254,6 +261,13 @@ export function canyonDrawer({ ctx, want = null }) {
   /** The way back out, from inside: daylight lying on the floor at the foot of the south wall. */
   function wayOut(l, shut, now) {
     const x = Math.round(l.down.x), y = Math.round(l.down.y);
+    const img = want && want(l.look === "cave" ? ART.caveExit : ART.templeExit);
+    if (img) { // (32 x 32: the doorway's row and the wall under it, six pixels up into the floor)
+      const top = (Math.floor(l.down.y / T) + 1) * T - 6;
+      ctx.drawImage(img, x - 16, top);
+      if (shut) { ctx.fillStyle = `rgba(144, 94, 169, ${(0.55 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`; ctx.fillRect(x - 11, top + 14, 22, 18); }
+      return;
+    }
     ctx.fillStyle = "rgba(143, 211, 255, 0.16)"; ctx.beginPath(); ctx.ellipse(x, y + 2, 26, 12, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "rgba(255, 255, 255, 0.22)"; ctx.beginPath(); ctx.ellipse(x, y + 5, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#c7dcd0"; ctx.fillRect(x - 3, y + 4, 6, 1); ctx.fillRect(x - 2, y + 5, 4, 1); ctx.fillRect(x - 1, y + 6, 2, 1); // an arrowhead: out is this way
@@ -287,13 +301,24 @@ export function canyonDrawer({ ctx, want = null }) {
     }
   }
 
-  /** What stands and is sorted among the creatures: the shrine house, the rock arch over the neck. */
+  /** What stands and is sorted among the creatures: the shrine house, the rock arch over the neck, the temple's doors. */
   const shrine = { kind: "canyon_shrine" }, arch = { kind: "canyon_arch" }, monument = { kind: "canyon_monument" };
+  const doors = { vault: { kind: "canyon_door" }, key: { kind: "canyon_door" } };
   function things(adv, put, seen) {
     const plan = adv.canyon && adv.canyon.plan;
     if (!plan) return;
     const sh = plan.shrine, x = sh.x0 * T, foot = (sh.y + 1) * T;
-    if (seen(x - 8, foot - 76, x + sh.w * T + 8, foot)) { Object.assign(shrine, { x: x + (sh.w * T) / 2, y: foot, w: sh.w * T, plan, shut: !!(adv.floors && adv.floors.shut) }); put(foot - 1, 11, shrine); }
+    if (seen(x - 8, foot - 100, x + sh.w * T + 8, foot)) { Object.assign(shrine, { x: x + (sh.w * T) / 2, y: foot, w: sh.w * T, plan, shut: !!(adv.floors && adv.floors.shut) }); put(foot - 1, 11, shrine); }
+    // the doors inside the temple (advcanyon.js `doors`): each a slab in a north wall, seen from the front. The vault's
+    // shows as many lit sockets as seal stones are lit; an open one shows the way through.
+    for (const id of ["vault", "key"]) {
+      const d = plan.doors && plan.doors[id];
+      if (!d || !d.at || !seen(d.at.x - 26, d.at.y - 50, d.at.x + 26, d.at.y + 2)) continue;
+      const seals = id === "vault" ? adv.things.find((o) => o.kind === "seals") : null;
+      const lit = seals ? (seals.marks || []).filter((m) => m.lit).length : 0;
+      Object.assign(doors[id], { x: d.at.x, y: d.at.y, frame: d.open ? DOOR_OPEN : Math.min(4, lit) });
+      put(d.at.y - 1, 11, doors[id]);
+    }
     const a = plan.arch;
     if (seen(a.x - 70, a.y - 60, a.x + 70, a.y + 8)) { Object.assign(arch, { x: a.x, y: a.y }); put(a.y + 6, 11, arch); }
     // the carved monument in the court. It stands only until the guardian wakes: the guardian is the monument come
@@ -330,8 +355,30 @@ export function canyonDrawer({ ctx, want = null }) {
       ctx.fillStyle = RED.pale; ctx.beginPath(); ctx.moveTo(x - 57, y - 36); ctx.quadraticCurveTo(x, y - 66, x + 57, y - 36); ctx.lineTo(x + 57, y - 37.5); ctx.quadraticCurveTo(x, y - 67.5, x - 57, y - 37.5); ctx.fill();
       return;
     }
+    if (t.kind === "canyon_door") { // (things/sealed_door.png: 48 x 48 a look, 0-4 sockets lit, then open)
+      const img = want && want(ART.door);
+      if (img) { ctx.drawImage(img, t.frame * 48, 0, 48, 48, x - 24, y - 44, 48, 48); return; } // (its sill four pixels onto the room's floor, as it was drawn to stand)
+      ctx.fillStyle = STONE.ink; ctx.fillRect(x - 24, y - 40, 48, 40); // the stand-in: a lintel, two posts, the slab or the dark
+      ctx.fillStyle = STONE.mid; ctx.fillRect(x - 23, y - 39, 46, 6); ctx.fillRect(x - 23, y - 33, 6, 33); ctx.fillRect(x + 17, y - 33, 6, 33);
+      if (t.frame === DOOR_OPEN) return;
+      ctx.fillStyle = STONE.base; ctx.fillRect(x - 15, y - 31, 30, 31);
+      for (let k = 0; k < 4; k++) { ctx.fillStyle = STONE.ink; ctx.fillRect(x - 14 + k * 7, y - 20, 6, 6); ctx.fillStyle = k < t.frame ? STONE.gold : STONE.dark; ctx.fillRect(x - 13 + k * 7, y - 19, 4, 4); }
+      return;
+    }
     if (t.kind !== "canyon_shrine") return;
-    // the shrine house: thick sandstone walls leaning in a little, a flat roof with a stepped comb, a wide dark doorway
+    { // the shrine house from its picture (96 x 80, standing on its foot's bottom edge; the doorway its middle two tiles)
+      const img = want && want(ART.shrine);
+      if (img) {
+        ctx.drawImage(img, x - 48, y - 80);
+        if (t.shut) { const fog = want(ART.fog); if (fog) ctx.drawImage(fog, (calm ? 0 : Math.floor(now / 180) % 4) * 32, 0, 32, 32, x - 16, y - 37, 32, 32); else { ctx.fillStyle = `rgba(144, 94, 169, ${(0.5 + 0.12 * Math.sin(now / 400)).toFixed(2)})`; ctx.fillRect(x - 14, y - 34, 28, 30); } }
+        if (t.plan.golden) { // late in the day the disc on the comb catches the sun: a glint, now and then
+          const gl = want(ART.glint), at = calm ? 250 : now % 5600;
+          if (gl && at < 600) ctx.drawImage(gl, Math.floor(at / 100) * 32, 0, 32, 32, x - 16, y - 80 + 6 - 16, 32, 32);
+        }
+        return;
+      }
+    }
+    // (the stand-in, until the picture is in): thick sandstone walls leaning in a little, a flat roof with a stepped comb, a wide dark doorway
     const w = t.w, l = x - w / 2;
     ctx.fillStyle = "rgba(46, 34, 47, 0.3)"; ctx.fillRect(l + 2, y - 2, w, 5);
     ctx.fillStyle = STONE.ink; ctx.beginPath(); ctx.moveTo(l, y); ctx.lineTo(l + 4, y - 44); ctx.lineTo(l + w - 4, y - 44); ctx.lineTo(l + w, y); ctx.fill();
