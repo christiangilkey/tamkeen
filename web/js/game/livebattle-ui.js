@@ -863,16 +863,21 @@ export function runLiveBattle(setup, vocab) {
       ctx.ellipse(target.x, target.y, 5 + Math.sin(now / 120), 3, 0, 0, Math.PI * 2);
       ctx.stroke();
       for (const p of (v.adv && v.adv.jump && v.adv.jump.way) || []) { // (Adventure, prototype adv_jump: where the way there jumps, a dotted arc from the take-off to a small ring where it lands)
-        const up = Math.min(p.y, p.to.y) - 26;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.quadraticCurveTo((p.x + p.to.x) / 2, up, p.to.x, p.to.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.ellipse(p.to.x, p.to.y, 4, 2.5, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        const up = Math.min(p.y, p.to.y) - 26, thin = ctx.lineWidth;
+        for (const [wide, ink] of [[4, "rgba(14, 11, 22, .6)"], [2, "rgba(255, 255, 255, .95)"]]) { // (white on a dark edge: it reads in rain, on grass and on snow)
+          ctx.lineWidth = wide;
+          ctx.strokeStyle = ink;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo((p.x + p.to.x) / 2, up, p.to.x, p.to.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.ellipse(p.to.x, p.to.y, 6, 3.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.lineWidth = thin;
       }
     }
   }
