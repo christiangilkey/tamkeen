@@ -1,13 +1,22 @@
 """The Blank Page, standing frame 1, THE SERPENT (128x128, faces left, feet on row 126). The hub's idea of 2026-12-25,
 after the hood, the flat sheet and the rearing sheet were all turned down: one very long strip torn from a page,
-22 px tall, that folds back and forth as it rises, like a snake about to strike. From the floor up: a loose roll with
-its torn end lying free along the floor (the whip); a long stretch going left; a fold; a long stretch going right; a
-fold; a narrower neck rearing up and back; and the head reaching forward and down over the player, its end torn
+22 px tall, that folds back and forth as it rises, like a snake about to strike. From the floor up: the torn end
+lying free along the floor (the tail); an upright scroll the strip rolls itself into; a long stretch going left; a
+fold; a long stretch going right; a fold; a narrower neck rearing up and back; and the head reaching forward and down over the player, its end torn
 lengthwise into two uneven jaws with ragged paper teeth, wet ink inside, ink running a little way down the neck like
 veins, one drip. Two narrow violet eyes sit on the dark at the root of the tear.
 Old parchment: pale on the front (p), its shade and its yellowed parts (b), stains, creases and worn edges (t); brown
 on the back at each fold (s, d), a hard shadow inside each fold (c), a few warm glints where the paper turns (f).
 Paper bends in planes, so every part is flat; the edges are torn, with a white fibre line (w) on the lit ones.
+
+ONE SHEET, SEEN FROM ONE SIDE (the owner, 2026-12-25: the old roll was seen end on while the strip faced us, so the
+strip just stopped on it). The strip always shows us its front, its width running up and down. At each turn it is
+folded like a ribbon: a slanted crease, the back of the paper (brown) running straight up for the strip's whole width,
+a second slanted crease. Each edge runs through: the lower edge of a stretch turns the corner and becomes the outer
+edge of the fold. At the bottom the strip curls round an upright scroll as tall as the strip is wide: its top and
+bottom edges run into the scroll's rims, the wall only gets darker as it turns away, and because we look a little
+down on it the turns show on top as a flat spiral. The loose end comes off the scroll's outside low down at the back
+and lies along the floor, tapering to a torn point.
 
 THE WRITING PLACES (the game writes the player's own words here in dark ink): one 46 x 18 block along each long
 stretch, each one flat tone (asserted below): LOWER word x 56..101, rows 88..105; UPPER word x 40..85, rows 53..70.
@@ -41,41 +50,44 @@ def steps(table, x):
     return [v for x0, v in table if x0 <= x][-1]
 BLOCKS = {'lower': (56, 88), 'upper': (40, 53)}                                   # left column, top row; each 46 x 18
 
-# ---- the whip: the torn end of the strip lying free along the floor, torn to a point ----
-rows(tr(['119 72 p*26', '120 46 p*54', '121 28 p*72', '122 19 p*30 t*52', '123 14 t*88', '124 21 t*30 s*52', '125 36 s*66'], LOW))
-rows(['119 80 w*3', '120 50 w*2', '121 30 w', '120 62 w', '119 72 _ _', '120 46 _', '120 58 _', '121 40 _', '125 60 _ _', '124 21 _', '122 19 _'])
-
-# ---- the first long stretch (the lower word), rising a little to the left ----
-TOP1 = [(44, 84), (53, 85), (70, 86), (87, 87), (104, 88)]
-for x in range(44, 113):
+# ---- the lower stretch (the lower word): from the scroll to the fold at the left; the fold's crease cuts its end at a slant ----
+TOP1 = [(19, 84), (53, 85), (70, 86), (87, 87)]
+LOWCREASE = lambda x: 105 - ((x - 19) * 21 + 11) // 22                             # from the corner (19,105) up to (41,84)
+UPCREASE = lambda x: 52 + (x - 19)                                                # from the corner (19,52) down to (40,73)
+for x in range(19, 102):
     t = steps(TOP1, x)
-    for y in range(t, t + 22): L[y][x] = LOW['t'] if y == t + 21 else LOW['p']
+    for y in range(t, t + 22):
+        if x <= 41 and y < LOWCREASE(x): continue
+        near = y - LOWCREASE(x) if x <= 41 else 9
+        L[y][x] = LOW['t'] if (y == t + 21 or near <= 1) else LOW['p']             # two shade steps as the paper bends into the crease
+L[105][19] = L[104][19] = L[105][20] = L[105][21] = L[103][19] = '.'                                         # the corner is bent, not cut
 
-# ---- the left turn: the back of the paper in two planes, a hard shadow inside ----
-LFL = R([(53, 54, 35), (55, 56, 34), (57, 58, 33), (59, 60, 32), (61, 62, 31), (63, 64, 30), (65, 66, 29), (67, 68, 28), (69, 78, 27), (79, 87, 28), (88, 94, 29),
-         (95, 96, 30), (97, 97, 31), (98, 98, 33), (99, 99, 34), (100, 100, 36), (101, 101, 37), (102, 102, 38), (103, 103, 40), (104, 104, 41), (105, 105, 43)])
-LFR = R([(53, 73, 35), (74, 74, 36), (75, 75, 37), (76, 77, 38), (78, 78, 39), (79, 79, 40), (80, 80, 41), (81, 82, 42), (83, 105, 43)])
-for y in LFL:
-    for x in range(LFL[y], LFR[y] + 1): L[y][x] = 's' if y <= 72 else 'd'
-rows(['75 36 c c', '76 36 c c c', '77 37 c c', '78 37 c c c', '79 38 c c c', '80 38 c*4', '81 39 c*4', '82 39 c*4', '83 40 c*4', '84 40 c*4',
-      '85 41 c c c', '86 41 c c c', '87 42 c c', '88 42 c c', '89 43 c', '90 43 c',
-      '60 33 d', '64 31 d d', '68 30 d', '90 31 s', '94 32 s s', '99 37 s'])
+# ---- the left fold: the back of the paper, the strip's whole width, between the two slanted creases ----
+for x in range(19, 41):
+    for y in range(UPCREASE(x) + 1, LOWCREASE(x)):
+        a, b = y - UPCREASE(x), LOWCREASE(x) - y
+        L[y][x] = 'c' if b <= 1 else 'd' if (b <= 4 or a <= 2) else 's'             # a hard shadow in the lower crease, a soft one under the upper stretch
 
-# ---- the second long stretch (the upper word), rising a little to the right ----
-TOP2 = [(36, 52), (47, 51), (68, 50), (90, 49)]
-for x in range(36, 101):
+# ---- the upper stretch (the upper word), between the two folds; both creases cut its ends at a slant ----
+TOP2 = [(19, 52), (47, 51), (68, 50), (90, 49)]
+RLOW = lambda x: 49 + ((x - 95) * 21 + 11) // 22                                  # the right fold's lower crease: from (95,49) down to the corner (117,70)
+for x in range(19, 118):
     t = steps(TOP2, x)
-    for y in range(t, t + 22): L[y][x] = 'b' if y == t + 21 else 'p'
+    for y in range(t, t + 22):
+        if x <= 40 and y > UPCREASE(x): continue
+        if x >= 96 and y < RLOW(x): continue
+        near = min(UPCREASE(x) - y if x <= 40 else 9, y - RLOW(x) if x >= 96 else 9)
+        L[y][x] = 't' if near == 0 else 'b' if (near <= 2 or y == t + 21) else 'p'
+L[52][19] = L[52][20] = L[53][19] = '.'                                             # the corner is bent, not cut
 
-# ---- the right turn, up into the neck ----
-RFL = R([(23, 28, 107), (29, 35, 106), (36, 42, 105), (43, 44, 104), (45, 45, 103), (46, 47, 102), (48, 69, 101)])
-RFR = dict({23: 107, 24: 107, 25: 108, 26: 109, 27: 109, 28: 110, 29: 111, 30: 111, 31: 112, 32: 113, 33: 114, 34: 114, 35: 115, 36: 116, 37: 116, 38: 117,
-            59: 113, 60: 112, 61: 111, 62: 109, 63: 108, 64: 107, 65: 106, 66: 105, 67: 104, 68: 102, 69: 101})
-RFR.update(R([(39, 45, 117), (46, 52, 116), (53, 58, 115)]))
-for y in RFL:
-    for x in range(RFL[y], RFR[y] + 1): L[y][x] = 's' if y <= 40 else 'd'
-rows(['43 104 c c', '44 104 c c', '45 103 c c', '46 102 c c c', '47 102 c c', '48 101 c c c', '49 101 c c c', '50 101 c c c', '51 101 c c', '52 101 c c',
-      '53 101 c', '54 101 c', '30 109 d', '34 111 d d', '50 112 s', '56 110 s s'])
+# ---- the right fold: the back of the paper again, running up from the upper stretch's corner to where it turns into the neck ----
+RTOP = lambda x: 39 - ((x - 99) * 10 + 9) // 18                                   # the crease into the neck: from the inner corner (99,39) up to the outer corner (117,29)
+RLEFT = R([(39, 42, 99), (43, 46, 98), (47, 48, 97), (49, 60, 96)])                # the fold's inner edge (the strip narrows a little toward the neck)
+for x in range(96, 118):
+    y0 = (RTOP(x) + 1) if x >= 99 else min(y for y in RLEFT if RLEFT[y] <= x)
+    for y in range(y0, RLOW(x)):
+        a = (y - RTOP(x)) if x >= 99 else 9; b = RLOW(x) - y
+        L[y][x] = 'c' if b <= 1 else 'd' if (b <= 4 or a <= 2) else 's'
 
 # ---- the neck: narrower, rearing up and back, in two planes ----
 NT = dict(R([(54, 62, 3), (63, 74, 4), (75, 77, 5), (78, 80, 6), (81, 83, 7), (84, 86, 8), (87, 89, 9), (90, 90, 10), (91, 91, 11), (92, 93, 12), (94, 94, 13),
@@ -83,8 +95,11 @@ NT = dict(R([(54, 62, 3), (63, 74, 4), (75, 77, 5), (78, 80, 6), (81, 83, 7), (8
 NB = dict(R([(54, 62, 20), (63, 72, 21), (73, 75, 22), (76, 78, 23), (79, 80, 24), (81, 83, 25), (84, 85, 26), (86, 86, 27), (87, 87, 28), (88, 88, 29),
              (89, 90, 30), (91, 91, 31), (92, 92, 32), (93, 93, 33), (94, 94, 34), (95, 96, 35), (97, 97, 36), (98, 98, 37), (99, 99, 38), (100, 100, 39),
              (101, 102, 40), (103, 103, 41), (104, 104, 42), (105, 105, 35), (106, 106, 28)]))
+for x, v in zip(range(107, 118), [23, 23, 24, 25, 25, 26, 27, 27, 28, 28, 29]): NT[x] = v     # the neck's top edge runs on to the fold's outer corner
+for x in range(99, 118): NB[x] = RTOP(x)                                           # and its end is the crease
 for x in NT:
-    for y in range(NT[x], NB[x] + 1): L[y][x] = 't' if x == 89 else 'b' if (y == NB[x] and x < 104) else 'p'
+    for y in range(NT[x], NB[x] + 1):
+        L[y][x] = 't' if (x == 89 or (x >= 99 and y == NB[x])) else 'b' if (y == NB[x] or (x >= 99 and y >= NB[x] - 2)) else 'p'
 
 # ---- the lower jaw: shorter, hanging open, thick at the root and thin at its tip; its upper side wet with ink ----
 JAW_TOP = lambda x: 22 + (3 * (54 - x) + 2) // 4
@@ -127,25 +142,45 @@ rows([# the crease bends down over the brow
       '16 49 j', '19 55 j', '18 63 j',
       '24 51 j', '30 43 j', '36 35 j', '41 29 j'])
 
-# ---- the loose roll: seen end on, two turns of paper, a thin dark spiral, a dark heart ----
-RM = {'p': 'b', 't': 't', 's': 's', 'c': 'c', 'O': 'O'} if AGED else {'p': 'p', 't': 'b', 's': 't', 'c': 'c', 'O': 'O'}
-ROLL = ['ppppppp', 'ppppppppptt', 'pppppppppppptts', 'pppppcccccccpttts', 'ppppccpppptttccttts', 'ppppcppppppttttttcttss', 'ppppcppppppptttttttcttss',
-        'ppppcpppppccccctttttcttss', 'pppcpppppcppttctttttctss', 'pppcppppcpppttttctttttcts', 'ppptppppcppppttttttcttttcttss'[:27], 'pptcpppcppppcccttttcttttcss',
-        'ptttpptcpptcOOOctttttttcsss', 'ptttptttptttcOOOctttttsctss'[:27], 'pttcpttcttttcOOOcttttttscss'[:27], 'pttcccctttttcccttttsctsscss'[:27], 'pttcttttcttttttttsctssscsss',
-        'pttcttttcttttttsscssscsss'[:25], 'tttctttttctttssctsssscsss', 'ttttctttttccccctssssscsss'[:25], 'ttttctttttttsssssscssss', 'ttttcttttttssssscssss', 'ttttcctttsssscccssss'[:19],
-        'ttttscccccccsssss', 'tttssssssssssss', 'sssssssssss', 'sssssss']
-HALF = [3, 5, 7, 8, 9, 10, 11, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 12, 12, 12, 11, 10, 9, 8, 7, 5, 3]
-for i, (row, h) in enumerate(zip(ROLL, HALF)):
-    row = (row + 's' * 40)[:2 * h + 1]
-    for j, ch in enumerate(row): L[99 + i][113 - h + j] = RM[ch]
+# ---- the scroll: the same strip curling round, upright, seen from the same side as the strip and a little from above ----
+GL = 'p' if AGED else 'w'                                                          # the paper's lit edge
+FRONT = R([(102, 102, 88), (103, 103, 89), (104, 105, 90), (106, 108, 91), (109, 115, 92), (116, 118, 91), (119, 120, 90), (121, 121, 89), (122, 122, 88)])   # the strip's top edge, running on as the near rim
+FAR = R([(102, 103, 87), (104, 105, 86), (106, 108, 85), (109, 115, 84), (116, 118, 85), (119, 120, 86), (121, 122, 87)])                                   # the far rim
+WALL = R([(102, 112, LOW['p']), (113, 116, LOW['t']), (117, 121, LOW['s']), (122, 122, 'd')])   # the wall only turns: lit where it faces us, darker as it turns away
+DARKER = {LOW['p']: LOW['t'], GL: LOW['t'], LOW['t']: LOW['s'], LOW['s']: 'd', 'd': 'd'}
+for x in FRONT:
+    for y in range(FAR[x], FRONT[x] + 1): L[y][x] = GL
+    for y in range(FRONT[x] + 1, FRONT[x] + 22): L[y][x] = DARKER[WALL[x]] if y == FRONT[x] + 21 else WALL[x]      # the strip's lower edge runs on as the lower rim
+# the top: the turns as a flat spiral (the outermost is the strip itself, tucking inside at the left), dark between them, a dark heart
+rows(tr(['85 109 c*7', '86 106 c c c p*7 c c c', '87 104 c c p p p c*7 p p p c c', '88 103 p p p c c c p*5 O O c c c p c c', '89 104 c c p p p c*7 p p p c c',
+         '90 106 c c c p*7 c c c', '91 109 c*7'], {'p': GL}))
+rows(tr(['94 107 p p', '95 107 p p', '96 107 p p', '97 107 p p', '98 107 p', '99 107 p'], {'p': GL}))                # one soft light where the wall faces us
+rows(['102 110 t t', '103 109 t t t t', '104 110 t t t', '105 111 t'])              # a stain
 
-rows([# a few warm glints where the paper turns
-      '86 44 f', '89 44 f', '90 44 f', '94 44 f', '95 44 f', '100 44 f', '103 44 f',
-      '54 36 f', '55 36 f', '59 36 f', '60 36 f', '65 36 f', '69 36 f', '70 36 f',
-      '51 100 f', '52 100 f', '56 100 f', '57 100 f', '61 100 f', '62 100 f', '66 100 f',
+# ---- the tail: the loose end lying along the floor in front of the scroll, widest under it, torn to a point ----
+TAILROWS = {112: (97, 126), 113: (93, 126), 114: (89, 126), 115: (85, 126), 116: (81, 126), 117: (77, 126), 118: (73, 126), 119: (68, 126), 120: (46, 125),
+            121: (28, 124), 122: (19, 122), 123: (14, 118), 124: (21, 110), 125: (36, 100)}
+tail = {}
+for y, (a, b) in TAILROWS.items():
+    for x in range(a, b + 1):
+        if not (x in FRONT and y < FRONT[x] + 23): tail.setdefault(x, []).append(y)
+for x, ys in tail.items():
+    for y in ys:
+        k = max(ys) - y
+        L[y][x] = LOW['p'] if len(ys) == 1 else (LOW['t'] if k == 0 else LOW['p']) if len(ys) < 4 else LOW['s'] if k == 0 else LOW['t'] if k == 1 else LOW['p']
+    if 103 <= x <= 121: L[min(ys)][x] = LOW['t']                                   # the scroll's shadow on it
+rows(['118 74 w w', '115 86 w w', '120 50 w w', '121 30 w', '122 19 _', '124 21 _', '120 46 _', '121 28 _'])
+# where it comes off the scroll's outside, low down at the back, and drops to the floor
+FLAP = {99: (120, 122), 100: (119, 124), 101: (119, 125), 102: (120, 126), 103: (120, 126), 104: (120, 126), 105: (121, 126), 106: (121, 126), 107: (121, 126),
+        108: (121, 126), 109: (122, 126), 110: (122, 126), 111: (122, 126)}
+for y, (a, b) in FLAP.items():
+    for x in range(a, b + 1): L[y][x] = LOW['s'] if (x <= 121 or (x == 126 and y >= 102)) else LOW['t']
+
+rows([
       # the lighter fibre line along the torn edges; bites out of them
       '85 60 w*6', '86 78 w*3', '87 92 w*5', '84 46 w w', '51 49 w*5', '50 76 w*6', '50 68 w w', '49 92 w*3', '52 37 w w',
       '3 56 w*4', '4 66 w*5', '6 79 w w', '9 88 w', '4 42 w*4', '8 28 w w', '13 20 w',
+      '61 19 _', '62 19 _', '78 19 _', '93 19 _', '94 19 _', '44 117 _', '45 117 _', '58 117 _',
       '85 58 _', '86 73 _', '87 90 _ _', '106 64 _', '107 83 _', '108 97 _', '51 57 _', '50 70 _', '50 88 _', '72 48 _', '71 66 _ _', '71 79 _', '70 95 _',
       '4 70 _', '7 82 _', '3 59 _', '21 60 _', '22 74 _', '26 85 _',
       # creases, stains, the ghosts of rubbed-out lines (no marks you can read), a hole or two: all outside the word blocks
