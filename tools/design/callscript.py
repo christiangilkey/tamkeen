@@ -48,6 +48,20 @@ OWN = Path(tempfile.mkdtemp(prefix="tamkeen-steady-"))
 FAILED = []
 
 
+def free_mb():
+    """Memory still free on the computer, in MB (Windows; a big number elsewhere)."""
+    if os.name != "nt":
+        return 1 << 20
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in "abcdefg"]
+    st = Status()
+    st.dwLength = ctypes.sizeof(st)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+    return st.b // (1 << 20)
+
+
 def check(name, ok, note=""):
     print(f"  {'OK    ' if ok else 'FAILED'} {name}{'  ' + str(note) if note != '' else ''}")
     if not ok:
@@ -74,7 +88,7 @@ FAKE = r"""
         return answer({ heard: 'clear', mistakes: g.fixes[said] || [] });
       }
       if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; return answer({ partner: '', ideas: g.ideas }); }
-      return answer({ meaning: g.meaning || 'to cook', correction: '' });
+      return answer({ meaning: g.meaning || 'pleases; (I) like', correction: '' });
     }
     return real(url, opts);
   };
@@ -90,6 +104,7 @@ FAKE = r"""
   const say = (c) => g.sock.onmessage && g.sock.onmessage({ data: JSON.stringify({ serverContent: c }) });
   g.ai = async (text, ms = 0) => { for (const w of text.match(/.{1,7}/gsu) || []) { say({ outputTranscription: { text: w } }); if (ms) await new Promise((r) => setTimeout(r, ms)); } };
   g.me = async (text, ms = 0) => { for (const w of text.match(/\S+\s*|\s+/gu) || []) { say({ inputTranscription: { text: w } }); if (ms) await new Promise((r) => setTimeout(r, ms)); } };
+  g.voice = (s) => say({ modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: btoa('\0'.repeat(48000 * s)) } }] } });
   g.stop = () => say({ interrupted: true });
   g.turn = () => say({ turnComplete: true });
 })(); return 1;
@@ -139,6 +154,10 @@ class Page:
         return res.get("result", {}).get("value")
 
     async def shot(self, name):
+        if free_mb() < 2500:  # (the owner is using the computer: closed cleanly, tried again later)
+            raise SystemExit(f"STOPPED: only {free_mb()} MB of memory free")
+        await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 2, "y": 2})  # (no word looks pointed at)
+        await asyncio.sleep(0.25)
         r = await self.send("Page.captureScreenshot", {"format": "png"})
         (OUT / f"call-script-{name}.png").write_bytes(base64.b64decode(r["result"]["data"]))
         print(f"  picture call-script-{name}.png")
@@ -191,13 +210,14 @@ async def play(page):
     setup = await page.js("return JSON.stringify(__g.sent[0].setup);")
     check("Google is asked for my words", '"inputAudioTranscription":{}' in setup)
     check("the AI is told not to correct me", "Never correct me" in setup and "CORRECTIONS, SPOKEN" not in setup)
-    await page.js("await __g.ai('¡Hola! Me llamo Ana y me gusta mucho coci'); return 1;")
+    await page.js("__g.voice(2); await __g.ai('¡Hola! Me llamo Ana y me gusta mucho coci'); await new Promise((r) => setTimeout(r, 400)); return 1;")
     check("words can be tapped while it speaks", await page.js("return document.querySelectorAll('.vcs .tw').length;") >= 8)
     await page.shot("01-ai-speaking")
     box = json.loads(await page.js("const r = document.querySelector('.vc-whole .modal-box').getBoundingClientRect(), x = document.querySelector('.vc-x').getBoundingClientRect(); return JSON.stringify([r.left, r.top, r.width, r.height, innerWidth - x.right, x.top, x.width, x.height, document.elementFromPoint(20, 5).closest('.vc-whole') ? 1 : 0]);"))
     check("it covers the whole screen, X at the top right, 44 px", box[:4] == [0, 0, 390, 844] and box[4] <= 16 and box[5] <= 24 and box[6] >= 44 and box[7] >= 44 and box[8] == 1, box)
     # a word's card open while more text comes
     await page.tap(WORD % '"gusta"')
+    await asyncio.sleep(0.6)  # (its little pop is over)
     before = await page.js(f"const r = ({WORD % json.dumps('gusta')}).getBoundingClientRect(); return JSON.stringify([r.left, r.top]);")
     await page.shot("02-word-open-while-speaking")
     await page.js("await __g.ai('nar. ¿Qué hiciste ayer? Cuéntame un poco de tu día y de lo que comiste, si te acuerdas.'); return 1;")
@@ -218,7 +238,7 @@ async def play(page):
     check("the text itself is unchanged", json.loads(await page.js(SCRIPT))[1] == ["me", mine])
     await page.shot("04-corrected-line")
     # ---- the card
-    await page.tap("document.querySelector('.vcs-wrong .tw')")
+    await page.tap("document.querySelector('.vcs-wrong')")
     card = await page.js("const c = document.querySelector('.vcs-card'); return c.hidden ? '' : c.innerText;")
     check("a tap opens the mistake's card", all(x in card for x in ("al tienda", "a la tienda", "feminine", "Ayer yo fui a la tienda y compré muchas verduras.", "may have misheard")), card.replace("\n", " | "))
     await page.shot("05-card-open")
@@ -271,7 +291,7 @@ async def play(page):
     check("after hanging up the script and its marks stay", await page.js("return document.querySelector('.vc').dataset.view === 'ended' && document.querySelectorAll('.vcs-line').length > 8 && document.querySelectorAll('.vcs-wrong').length > 0;"))
     await page.js("document.querySelector('.vcs-scroll').scrollTop = 0; await new Promise((r) => setTimeout(r, 200)); return 1;")
     await page.shot("10-ended")
-    await page.tap("document.querySelector('.vcs-wrong .tw')")
+    await page.tap("document.querySelector('.vcs-wrong')")
     check("and a mistake still opens", await page.js("return !document.querySelector('.vcs-card').hidden;"))
     await page.escape()
     await page.tap("document.querySelector('.vc-x')")
@@ -287,9 +307,10 @@ async def play(page):
         await page.size(w, h, 2 if w < 700 else 1)
         await talk(page, "es", ES, first, mine, more)
         await page.shot(f"11-{name}-corrected")
-        await page.tap("document.querySelector('.vcs-wrong .tw')")
+        await page.tap("document.querySelector('.vcs-wrong')")
         await page.shot(f"12-{name}-card")
         check(f"{name}: nothing sticks out sideways", await page.js(WIDE) == 0)
+        check(f"{name}: the state fits its line", await page.js("const s = document.querySelector('.lvh-state'); return s.scrollWidth <= s.clientWidth;"))
         room = await page.js("return document.querySelector('.vcs-scroll').clientHeight;")
         check(f"{name}: the script has room", room >= 200, room)
         await page.escape()
@@ -307,7 +328,7 @@ async def play(page):
     check("Arabic: the page and the script run right to left", await page.js("return document.documentElement.dir === 'rtl' && getComputedStyle(document.querySelector('.vcs-text')).direction === 'rtl';"))
     check("Arabic: the mistake is marked", await page.js("return [...document.querySelectorAll('.vcs-wrong')].map((m) => m.textContent).join('');") == "أنا ذهب")
     await page.shot("14-arabic-corrected")
-    await page.tap("document.querySelector('.vcs-wrong .tw')")
+    await page.tap("document.querySelector('.vcs-wrong')")
     await page.shot("15-arabic-card")
     check("Arabic: nothing sticks out sideways", await page.js(WIDE) == 0)
     await page.escape()

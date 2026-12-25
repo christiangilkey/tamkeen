@@ -220,10 +220,16 @@
 .vc-now { flex: 1; min-width: 0; }
 .vc-full .lvh-status { display: flex; font-size: var(--fs-16); line-height: var(--lh-head); }
 .vc-full .lvh-dot { width: 16px; height: 16px; }
+.vc-full .lvh-state { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* (one line always: the top row, and the script under it, never change height) */
 .vc-full .vc-time { margin-inline-start: var(--s-32); font-size: var(--fs-14); }
-.vc-full .vc-fixes { flex: none; margin: 0; color: var(--ink); cursor: pointer; }
+.vc-full .vc-fixes { flex: none; gap: var(--s-8); margin: 0; color: var(--ink); cursor: pointer; }
 .vc-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
 @media (min-width: 880px) { .vc-full .vc-top { padding-inline-end: var(--vc-side); } .vc-x { position: absolute; inset-inline-end: var(--s-16); } }
+@media (max-width: 380px) {
+  .vc-full .lvh-status { font-size: var(--fs-14); }
+  .vc-full .lvh-dot { margin-inline: 0; }
+  .vc-full .vc-time { margin-inline-start: var(--s-24); }
+}
 /* before the call: the key, the privacy line and Start, in the middle */
 .vc-full[data-view="ready"] { gap: var(--s-16); overflow-y: auto; }
 .vc-full[data-view="ready"] .vc-top { margin-bottom: auto; }
