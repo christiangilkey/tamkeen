@@ -161,6 +161,7 @@ export const SILAT_TICK = {
     if (s.mode === "two") {
       const b = bushOf(a, f);
       v.silat = "two"; f.face = me.x < f.x ? -1 : 1;
+      if (b && a.picked == null) { const db = away(b, me), other = a.engaged === f.id ? db + 8 < d : a.engaged === b.id ? d + 8 < db : true; if (other) a.engaged = db < d ? b.id : f.id; } // (the aim goes to the one you walk up to; a tap picks one, as always)
       if (b) { b.hp = f.hp; b.max = f.max; b.face = me.x < b.x ? -1 : 1; }
       if (s.found === "her") { dropBush(ctx); s.found = null; s.twoAt = T; slip(ctx, s, SILAT.foundS); once(s, "toldFound", () => say(api, "You found her! Now, while she reels!")); return true; }
       if (s.found === "bush") { dropBush(ctx, { thorns: true }); s.found = null; s.twoAt = T; s.mode = "you"; f.nextAt = T + 1.9; once(s, "toldBush", () => say(api, "Only a bush! She is the one with no shadow, where thorns come up.")); return true; }

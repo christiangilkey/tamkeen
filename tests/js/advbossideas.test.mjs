@@ -141,3 +141,8 @@ test("she can fall while there are two of her, and with finishing moves on (adv_
   const w = silat(6, "two", 0.52, { finish: true }); strike(w.a, w.f, w.f.max); run(w.a, 0.2);
   assert.ok(w.f.worn, "worn down"); assert.ok(!w.a.foes.some((o) => o.kind === "silat_bush"));
 });
+
+test("while there are two, the aim goes to the one you walk up to, with no tap", () => {
+  const { a, f } = silat(4, "two", 0.5), b = a.foes.find((o) => o.kind === "silat_bush"), m = me(a);
+  for (const o of [b, f, b]) { a.picked = null; Object.assign(m, { x: o.x + (m.x > o.x ? 20 : -20), y: o.y + 6 }); run(a, 0.1); assert.equal(a.engaged, o.id); }
+});

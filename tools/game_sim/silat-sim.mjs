@@ -36,10 +36,10 @@ function fight(seed, { ideas, one, sees, dodge }) {
     else {
       move = null;
       const bush = a.foes.find((o) => o.kind === "silat_bush"), foe = bush && !(sees || guess) ? bush : f, d = Math.hypot(foe.x - m.x, foe.y - m.y);
-      if (bush) { a.picked = foe.id; }
       const can = m.moves.filter((id) => moveById(id).kind === "attack" && !LB.whyNot(a.inst, "me", id));
       const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (!f.hidden && d > 46) AB.input(a, { goTo: { x: foe.x + (m.x - foe.x) / d * 34, y: foe.y + (m.y - foe.y) / d * 34 } });
+      if (bush) { a.picked = foe.id; a.engaged = foe.id; } // (tapped)
       if (!f.hidden && d < 80 && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; }
     }
     AB.step(a, DT);

@@ -20,13 +20,13 @@ export function silatDrawer({ ctx, twin }) {
       ctx.fillRect(R(x + Math.cos(a) * r) - 2, R(y - up + Math.sin(a) * r * 0.35), 4, 2); ctx.fillRect(R(x + Math.cos(a) * r) - 1, R(y - up + Math.sin(a) * r * 0.35) - 1, 2, 4);
     }
   }
-  function sprout(x, y, age, left) { // three small thorns, up in a moment, sinking at the end
-    const h = Math.max(1, R(6 * Math.min(1, age / 0.18, left / 0.6)));
-    for (const [dx, k] of [[-4, 0.7], [0, 1], [4, 0.75]]) {
-      const n = Math.max(1, R(h * k));
-      ctx.fillStyle = "#2e222f"; ctx.fillRect(R(x + dx) - 1, R(y) - n, 3, n + 1);
-      ctx.fillStyle = "#91db69"; ctx.fillRect(R(x + dx), R(y) - n, 1, n);
-    }
+  function thorn(x, y, h) { // one thorn: a dark spike with a pale edge and a white tip, so it shows on dark ground and on pale
+    for (let q = 0; q < h; q++) { const w = 1 + 2 * Math.floor(((h - q) * 2.4) / h); ctx.fillStyle = "#2e222f"; ctx.fillRect(R(x) - (w >> 1) - 1, R(y) - q, w + 2, 1); }
+    for (let q = 0; q < h; q++) { const w = 1 + 2 * Math.floor(((h - q) * 1.6) / h); ctx.fillStyle = q > h * 0.6 ? "#ffffff" : "#91db69"; ctx.fillRect(R(x) - (w >> 1), R(y) - q, w, 1); }
+  }
+  function sprout(x, y, age, left) { // three thorns, up in a moment, sinking at the end
+    const h = 9 * Math.min(1, age / 0.18, left / 0.6);
+    for (const [dx, k] of [[-6, 0.7], [6, 0.75], [0, 1]]) if (h * k >= 2) thorn(x + dx, y, R(h * k));
   }
   function body(f, now, moving, still) {
     const p = twin && twin(now, moving, still); if (!p || !p.img) return 40;
@@ -43,11 +43,15 @@ export function silatDrawer({ ctx, twin }) {
     const s = f.show, calm = wantsCalm(), as = drawnAs(f), x = R(f.x), y = R(f.y);
     if (as === "hide") { leaves(x, y, 0.35 + s.t * 0.65, calm, 1 + s.t); return 48; }
     if (as === "turn") { if (s.t > 0.5) body(f, now, false, true); leaves(x, y, s.t, calm, 1.5); return 60; }
-    if (as === "bush") { shadow(x, y, 13); return body(f, now, false, true); }
+    if (as === "bush") { // a big plain shadow, and not a hair of it moves
+      shadow(x, y, 23, 8); shadow(x, y, 19, 6);
+      return body(f, now, false, true);
+    }
     const top = body(f, now, as === "two" ? !!s.walks : f.moving && !f.act, false); // (no shadow: that is her)
+    for (const [dx, h] of [[-15, 8], [-7, 6], [9, 7], [16, 9]]) thorn(x + dx, y + 3 + (dx % 2 ? 0 : 1), h); // (thorns at her feet, wherever she is)
     if (s.knows && as === "you") for (let i = -2; i <= 2; i++) { // she knows your attack: a crest of thorns between you
       const a = (f.face < 0 ? Math.PI : 0) + i * 0.42, cx = x + Math.cos(a) * 21, cy = y - 15 + Math.sin(a) * 19;
-      for (let q = 0; q < 6; q++) { ctx.fillStyle = q > 3 ? "#cddf6c" : "#165a4c"; const w = q > 3 ? 1 : 3; ctx.fillRect(R(cx + Math.cos(a) * q) - (w >> 1), R(cy + Math.sin(a) * q) - (w >> 1), w, w); }
+      for (let q = 0; q < 10; q++) { ctx.fillStyle = q > 6 ? "#ffffff" : q > 3 ? "#91db69" : "#165a4c"; const w = q > 6 ? 1 : q > 3 ? 3 : 5; ctx.fillRect(R(cx + Math.cos(a) * q) - (w >> 1), R(cy + Math.sin(a) * q) - (w >> 1), w, w); }
     }
     return top;
   }
