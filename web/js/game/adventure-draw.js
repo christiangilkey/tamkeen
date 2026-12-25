@@ -54,7 +54,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
-  const DRESS = bossDress({ ctx, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
+  const DRESS = bossDress({ ctx, want, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
@@ -403,6 +403,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     rimsOn = !!(adv.redGround && adv.redGround.rims);
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
+    DRESS.things(v, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -829,6 +830,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   function thing(t, now, v) {
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
     if (crew && crew.draw(t, now, v, calmNow)) return;
+    if (DRESS.thing(t, now)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);

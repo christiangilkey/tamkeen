@@ -1,6 +1,6 @@
 // The guardians with one idea each (prototype adv_boss_ideas) against today's, by players who fight in different ways, in the
 // real engine: is using the idea clearly better, does one repeated attack do clearly worse, and is nobody stuck without it?
-//   node tools/game_sim/ideas-sim.mjs shore|mines|ember [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
+//   node tools/game_sim/ideas-sim.mjs shore|mines|ember|storm [fights 16] --real [--right 0.8]     (--real: the rules everyone plays)
 // (The Si'lat has her own, silat-sim.mjs.) Every one of them leaves a warning 0.3 s after it shows with luck `dodge`.
 //   uses it   knows the fight's idea: see PLAN; every attack it has, the longest unused first
 //   guesses   walks up and hits, wherever that leaves it
@@ -49,6 +49,12 @@ export const PLAN = {
     const g = (s.gaps || []).map((q) => ({ ...q, d: Math.hypot(q.x - m.x, q.y - m.y) })).sort((p, q) => p.d - q.d)[0];
     return g ? (g.d < g.r - 8 ? { x: m.x, y: m.y } : { x: g.x, y: g.y }) : null;
   },
+  storm(a, f, m) { // behind the nearest rod that is up; all in while he sits there struck
+    const s = f.adv || {}, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species });
+    if (s.mode !== "well") return null;
+    const l = (s.rods || []).filter((q) => q.state !== "bent").map((q) => { const n = Math.hypot(q.x - f.x, q.y - f.y) || 1; return { x: q.x + ((q.x - f.x) / n) * 22, y: q.y + ((q.y - f.y) / n) * 22 }; }).filter((q) => ok(q.x, q.y));
+    return l.sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0] || null;
+  },
 };
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
@@ -80,7 +86,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   }
   return { won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes };
 }
-const OPEN = new Set(["dry", "out"]); // (its openings: the leviathan on the sand, the Ifrit put out)
+const OPEN = new Set(["dry", "out"]); // (their openings)
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

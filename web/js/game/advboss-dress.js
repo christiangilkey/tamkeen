@@ -2,14 +2,15 @@
 // advboss-ifrit.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
 // is painted by code here is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { PAGE, rightToLeft } from "./advboss-page.js";
+import { dressMore } from "./advboss-dress2.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
-export const dressOf = (f) => (f && f.boss && f.show && (f.show.tide ? "tide" : f.show.page ? "page" : f.show.fire ? "fire" : null)) || null;
+export const dressOf = (f) => (f && f.show && f.boss && ["tide", "page", "fire", "storm"].find((k) => f.show[k])) || null;
 
-export function bossDress({ ctx, strip }) {
+export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
   /** A word in ink, made to fit `w` by `h`: smaller when it is long, never cut off. Right-to-left words from the right. A
    * hit with no card (no word) is a stroke of the pen. */
@@ -192,11 +193,16 @@ export function bossDress({ ctx, strip }) {
       wet: (f) => f.show.tide === "swim" || f.show.tide === "gone",
     },
   };
+  const more = dressMore({ ctx, cut, want, puff });
+  Object.assign(DRESS, { storm: more.storm }); // (advboss-dress2.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
+    /** What it has standing on the ground, sorted in with the creatures (rods), and one of them drawn. */
+    things(v, put, seen) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.things) for (const t of d.things(f)) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); } },
+    thing: (t, now) => more.thing(t, now),
     /** Whether it wears the usual health bar. */
     bar: (f) => { const d = DRESS[dressOf(f)]; return !d || d.bar !== false; },
     /** The Waystone's slab at `p` with the leviathan's water over part of it: `draw` once faint all over, then as it is

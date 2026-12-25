@@ -1,0 +1,92 @@
+// The Marid, with his one idea (prototype adv_boss_ideas; web/js/game/advboss-marid.js): what each promises, in the real engine.
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as AB from "../../web/js/game/advbattle.js";
+import { STORM, catcher } from "../../web/js/game/advboss-marid.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+import { realRules } from "../../tools/game_sim/real-rules.mjs";
+import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
+import { DT, guardian, tried } from "../../tools/game_sim/walkout.mjs";
+
+const areaOf = (area, s, o = {}) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: () => null, rand, seed: s, auto: false, ...realRules({ jump: false, bossIdeas: true, ...o }), met: o.met || [] }); };
+const me = (a) => a.inst.mine[a.inst.me];
+const put = (a, x, y) => { AB.input(a, { move: null }); Object.assign(me(a), { x, y, vx: 0, vy: 0 }); if (a.inst.ctl.me) Object.assign(a.inst.ctl.me, { dest: null, path: null }); };
+const run = (a, secs, each = () => {}) => { const ev = []; for (let i = 0; i < secs / DT; i++) { for (const c of a.inst.mine) { c.hp = c.max; c.slow = 0; c.stun = 0; } ev.push(...AB.step(a, DT)); if (each(i * DT) === true) break; } return ev; };
+const strike = (a, f, dmg = 10) => { const hp = f.hp; AB.hurtFoe(a, f, dmg, []); return hp - f.hp; };
+const open = (area, seed, o) => { const a = areaOf(area, seed, o), f = guardian(a); a.foes = [f]; return { a, f }; };
+const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species });
+const until = (a, secs, ok) => { let got = false; run(a, secs, () => (got = !!ok())); return got; };
+
+test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
+  for (const area of ["storm"]) {
+    const out = {};
+    for (let s = 1; s <= 3; s++) { const { a, f } = open(area, s); tried(a, f, 60, out, { start: s, reach: 142, cues: true }); }
+    for (const [id, t] of Object.entries(out)) { assert.ok(t.shut <= Math.max(1, t.n * 0.1), `${area} ${id}: no way out, ${t.shut} of ${t.n}`); assert.ok(t.hit <= Math.max(2, t.n * 0.2), `${area} ${id}: struck ${t.hit} of ${t.n}`); }
+    for (const id of { storm: ["marid_bolt", "marid_call", "marid_throw"] }[area]) assert.ok(out[id], `${area}: ${id} was tried`);
+  }
+});
+
+// ---------- the Marid ----------
+test("a rod catches a bolt only between him and you; the first one on the line", () => {
+  const rods = [{ id: 1, x: 60, y: 4, state: "up" }, { id: 2, x: 90, y: 4, state: "up" }, { id: 3, x: 30, y: 4, state: "bent" }];
+  assert.equal(catcher(rods, 0, 0, 1, 0, 100).rod.id, 1); assert.equal(catcher(rods, 0, 0, 1, 0, 40), null); assert.equal(catcher(rods, 0, 0, 0, 1, 100), null);
+});
+test("his first bolt goes into a rod by itself; behind a rod you are safe and he is struck; a used rod bends and stands up again", () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const { a, f } = open("storm", seed); run(a, 0.2);
+    assert.ok(f.adv.rods.length >= 3, `rods: ${f.adv.rods.length}`); assert.ok(until(a, 8, () => f.adv.mode === "out"), "the first bolt");
+    const [a0, b0] = [strike(a, f), strike(a, f)]; assert.ok(b0 > a0 && a0 > 10); assert.ok(until(a, 6, () => f.adv.mode === "well")); assert.ok(strike(a, f) < 10 && strike(a, f) > 5);
+    let z = null, hits = 0;
+    assert.ok(until(a, 40, () => {
+      const r = f.adv.rods.filter((o) => o.state === "up").sort((p, q) => Math.hypot(p.x - f.x, p.y - f.y) - Math.hypot(q.x - f.x, q.y - f.y))[0]; if (!r) return false;
+      const n = Math.hypot(r.x - f.x, r.y - f.y), x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24;
+      if (!z && stand(a, x, y)) put(a, x, y);
+      z = a.zones.find((q) => q.move === "marid_bolt" && !q.landed) || z; if (z && z.hit) hits++;
+      return f.adv.mode === "out";
+    }), `seed ${seed}: struck by his own bolt`);
+    assert.equal(hits, 0); const bent = f.adv.rods.find((o) => o.state === "bent"); assert.ok(bent); assert.ok(until(a, STORM.bentS + 1, () => bent.state === "up"));
+  }
+});
+test("half beaten he tears them all out; each one he throws stands where it stuck, and is good for one bolt", () => {
+  const { a, f } = open("storm", 2); run(a, 1); f.hp = f.max * 0.45; assert.ok(until(a, 12, () => f.adv.act2)); assert.equal(f.adv.rods.length, 0);
+  let spot = null; assert.ok(until(a, 20, () => { const z = a.zones.find((q) => q.move === "marid_throw"); if (z) { spot = { x: z.x, y: z.y + 4 }; if (z.t > 0.4 && !z.landed) put(a, spot.x + 40, spot.y); } return f.adv.rods.length > 0; }));
+  assert.ok(Math.hypot(f.adv.rods[0].x - spot.x, f.adv.rods[0].y - spot.y) < 3); const id = f.adv.rods[0].id;
+  assert.ok(until(a, 40, () => { const r = f.adv.rods.find((o) => o.id === id); if (r && r.state === "up") { const n = Math.hypot(r.x - f.x, r.y - f.y); const x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24; if (stand(a, x, y)) put(a, x, y); } return f.adv.mode === "out"; })); assert.ok(!f.adv.rods.some((o) => o.id === id));
+});
+test("while he fights the sky is quiet, and every rod in sight is one of his; beaten, the level has its own back", () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const { a, f } = open("storm", seed), own = a.hazard.parts.lightning.rods.length; run(a, 6, () => { assert.ok(!a.hazard.cues.some((c) => c.part === "lightning" && !c.acted)); }); assert.ok(a.hazard.parts.lightning.rods.every((r) => Math.hypot(r.x - f.home.x, r.y - f.home.y) >= 320));
+    strike(a, f, 1e6); assert.equal(a.hazard.parts.lightning.rods.length, own); assert.ok(a.hazard.calmUntil < 60);
+  }
+});
+
+// ---------- all of them ----------
+test("each says one short line, the first time a player ever sees its trick, and never again", () => {
+  for (const [area, boss] of [["storm", "marid"]]) for (const met of [[], [boss]]) {
+    const { a, f } = open(area, 2, { met }), says = [];
+    says.push(...run(a, 50, (t) => {
+    }));
+    const said = says.filter((e) => e.kind === "say"); assert.equal(said.length, met.length ? 0 : 1, `${area}: ${said.map((e) => e.text)}`); for (const e of said) assert.ok(e.text.length <= 48);
+  }
+});
+test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
+  for (const area of ["storm"]) {
+    const { a, f } = open(area, 2, { finish: true }); run(a, 3); let n = 0;
+    for (let i = 0; i < 120 && !f.leave; i++) { if (f.worn) { n++; run(a, 0.2); assert.ok(!a.foes.some((o) => o.of === f.id)); f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } AB.hurtFoe(a, f, f.max * 0.12, []); run(a, 0.6); }
+    assert.ok(n > 0, `${area}: worn ${n} times`);
+  }
+});
+test("every moment of each can be drawn", () => {
+  const g = new Proxy({ canvas: {} }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }), fr = { img: {}, sx: 0, size: 96 }, seen = new Set();
+  const D = bossDress({ ctx: g, want: () => null, strip: () => ({ img: {}, n: 6, size: 96 }) });
+  for (const [area, key] of [["storm", "storm"]]) {
+    const { a, f } = open(area, 2);
+    run(a, 60, (t) => {
+      if (t > 25) f.hp = Math.min(f.hp, f.max * 0.45);
+      const v = AB.view(a), T = t * 1000; D.ground(v, T); D.fx(v, T); D.things(v, (y, k, o) => assert.ok(D.thing(o, T)), () => true);
+      for (const q of v.adv.foes) { if (!q.show) continue; assert.equal(dressOf(q), key); D.frame(q, T); D.picture(q, T, fr, Math.round(q.x), Math.round(q.y)); D.noShadow(q); D.bar(q); seen.add(`${key} ${q.show[key]}`); }
+    });
+  }
+  for (const k of ["storm well", "storm out"]) assert.ok(seen.has(k), k);
+});
