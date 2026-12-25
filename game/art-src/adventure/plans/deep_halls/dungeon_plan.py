@@ -43,6 +43,7 @@ PIECES = {
  'd1': ["", ".5..", "....", "...."], 'd2': ["", "..6.", ".5..", "...."], 'd3': [".5..", "....", "..5.", "...."], 'd4': ["....", "....", ".4..", "...."],
 }
 def bars(a, b): return [('bar' if (y // 5) % 2 else 'bar2', 0, y) for y in range(a, b)]
+# in the floor: the lower tile only, so an open gate never climbs the wall behind it; standing: both
 def twice(n): return [(n, 0, 0), (n, 0, 16)]
 FX = ('dust',)
 PICTURES = {
@@ -54,7 +55,7 @@ PICTURES = {
    [('sillhot', 0, 26), ('shade2', 0, 25)] + bars(0, 20) + [('cross', 0, 3), ('cross', 0, 12), ('hot', 0, 20), ('spark2', 4, 22), ('spark', 12, 21)],
    bars(0, 28) + [('cross', 0, 3), ('cross', 0, 12), ('cross', 0, 21), ('splash', 0, 28)],
    [('sill', 0, 26), ('rust', 0, 5), ('rustcross', 0, 0), ('chain', 12, 5), ('moss', 1, 3)]]),
- 'water_gate_v': ((16, 32), [twice('groove'), twice('groovehot'), twice('ridgehot'), twice('ridge'), twice('rustv')]),
+ 'water_gate_v': ((16, 32), [[('groove', 0, 16)], [('groovehot', 0, 16)], twice('ridgehot'), twice('ridge'), [('rustv', 0, 16)]]),
  'loose_grate': ((16, 16), [[('grate1', 0, 0)], [('grate2', 0, 0), ('r1', 13, 1), ('r2', 1, 12)], [('grate3', 0, 0)]]),
  'decal_footprints': ((16, 16), [
    [('print', 2, 8), ('printr', 8, 1), ('glint', 4, 9), ('glint', 9, 2)], [('print', 1, 0), ('printr', 9, 7), ('glint', 3, 1), ('drip', 7, 13), ('glint', 10, 8)],
