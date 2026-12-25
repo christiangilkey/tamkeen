@@ -135,7 +135,7 @@ function ashore({ a, api }, s, x, y) {
   let best = { x, y }, least = wet(x, y);
   for (let r = 8; least && r <= TIDE.ashore; r += 8) for (let q = 0; q < 12; q++) {
     const p = { x: Math.round(x + Math.cos(q * 0.5236) * r), y: Math.round(y + Math.sin(q * 0.5236) * r) };
-    if (!api.canStand(p.x, p.y) || !api.treads(p.x, p.y)) continue;
+    if (wetAt(a, s, p.x, p.y) || !api.canStand(p.x, p.y) || !api.treads(p.x, p.y)) continue; // (never into the water itself)
     const n = wet(p.x, p.y);
     if (n < least) { least = n; best = p; }
   }

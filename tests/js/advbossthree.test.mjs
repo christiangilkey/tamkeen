@@ -80,7 +80,7 @@ test("half beaten the water is all round but for sandbars, and the sand it crash
     run(a, TIDE.comes + 4, () => f.adv.act2 && !f.adv.next && f.adv.set.size > before); assert.ok(f.adv.set.size > before * 1.4, `seed ${seed}`);
     for (const b of f.adv.bars) { assert.ok(!wetAt(a, f.adv, b.x, b.y), "a bar is dry"); assert.ok(a.ground.canStand(a.map, b.x, b.y, { type: "tide", species: null })); } bars += f.adv.bars.length;
     if (seed > 3) continue;
-    leapt(a, f, true); const at = { x: f.x, y: f.y }; run(a, TIDE.strandS + TIDE.backS + 1.4); assert.ok(wetAt(a, f.adv, at.x, at.y), "that sand is under water"); run(a, TIDE.washS + 2, () => !f.adv.set.has(Math.floor(at.y / 16) * a.map.cols + Math.floor(at.x / 16))); assert.ok(!wetAt(a, f.adv, at.x, at.y), "and comes back");
+    leapt(a, f, true); const at = { x: f.x, y: f.y }; assert.ok(!wetAt(a, f.adv, at.x, at.y), "it lies on dry sand"); run(a, TIDE.strandS + TIDE.backS + 1.4); assert.ok(wetAt(a, f.adv, at.x, at.y), "that sand is under water"); run(a, TIDE.washS + 2, () => !f.adv.set.has(Math.floor(at.y / 16) * a.map.cols + Math.floor(at.x / 16))); assert.ok(!wetAt(a, f.adv, at.x, at.y), "and comes back");
   }
   assert.ok(bars / 8 >= 2.5, `${bars / 8} bars a fight`);
 });
