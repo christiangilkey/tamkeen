@@ -74,15 +74,15 @@ strs([# the cloak's ragged lower hem: four tips hang from it, none the same leng
       (51, 13, 'VUVO'), (52, 12, 'VUVO'), (53, 13, 'OVO'), (54, 14, 'O')])
 rows([# the near flipper: a lit shoulder, then the fan
       '44 38 d 1 1 d', '45 37 d 1 1 2 2 d', '46 37 d 1 h 1 2 2 d', '47 37 d 1 h 1 2 2 2 d', '48 36 O d 1 1 2 2 2 3 d', '49 36 O d 1 2 2 2 2 3 3 d'])
-strs([# the fan: three finger bones as soft lit ridges, a knuckle on each (twice), shade only in the webs near the toes
+strs([# the fan: three finger bones as soft lit ridges, a knuckle on each (twice: the ridge a pixel wider there, no brighter), shade only in the webs near the toes
       (50, 36, 'Od2222333d'),
       (51, 36, 'Od2223333d'),
       (52, 36, 'Od22323323d'),
       (53, 36, 'Od23323323d'),
-      (54, 36, 'O213313313d'),
+      (54, 36, 'O223223223d'),
       (55, 36, 'O223323323d'),
       (56, 36, '223d323d323d'),
-      (57, 36, '213d313d313d'),
+      (57, 36, '223d223d223d'),
       (58, 36, '233d323d323d'),
       (59, 36, '33dO32dO32dd'),
       (60, 37, '3d..3d..3d')])

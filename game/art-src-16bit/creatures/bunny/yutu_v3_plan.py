@@ -62,8 +62,8 @@ strs([# neck and trunk. The line of the back dips a little behind the shoulder (
       (40, 14, '11DD.............DD3DDDDD...DDDDD'),
       (41, 14, 'DD.................DDDDDR...DDDD'),
       (42, 13, 'D....................DDDRR...DDDD'),
-      (43, 35, 'DDRR...DDDD'),
-      (44, 35, 'DRR'),
+      (43, 35, 'DR.....DDDD'),
+      (44, 35, 'D'),
       # the far front leg: thin, in shade
       (44, 44, '3D'), (45, 44, '3D'), (46, 44, '3D'), (47, 44, '3D'), (48, 44, '3D'), (49, 44, '3D'), (50, 44, '3D'), (51, 44, '3D'),
       (52, 44, '3D'), (53, 44, '3D'), (54, 44, '3D'), (55, 44, '3D'), (56, 44, '3D'), (57, 44, '3D'),
@@ -76,7 +76,8 @@ strs([# neck and trunk. The line of the back dips a little behind the shoulder (
       (45, 39, '1a2'), (46, 39, '1a2'), (47, 39, '112'), (48, 39, '1a2'), (49, 39, '1a2'), (50, 39, '1a2'), (51, 39, '1a2'), (52, 39, '1W2'),
       (53, 39, '112'), (54, 39, '122'), (55, 39, '122'), (56, 39, '122'), (57, 39, '122'),
       (58, 38, '11222'), (59, 38, '11O22'), (60, 38, 'DDDDD'),
-      # the haunch: one round mass under its dark edge, lit at the top left, dark and a little teal at the bottom right
+      # the haunch: one round mass under its dark edge, one curve from the tail round to the foot (its left edge steps in
+      # toward the heel); lit at the top left, dark and a little teal at the bottom right
       (39, 21, 'HHH1111'),
       (40, 18, 'HHHHH11111222'),
       (41, 16, 'HHHHHH11111222233'),
@@ -86,16 +87,16 @@ strs([# neck and trunk. The line of the back dips a little behind the shoulder (
       (45, 13, '111111111122222223333D'),
       (46, 13, '111111112222222233333D'),
       (47, 13, '111111222222222333333D'),
-      (48, 13, '111112222222223333333D'),
-      (49, 13, '11112222222223333333DD'),
-      (50, 13, '22222222222233333333DD'),
-      (51, 13, '2222222222333333333DDD'),
-      (52, 13, '32222222233333333DDDD'),
-      (53, 13, '332222233333333DDDDDD'),
-      (54, 14, '333333333333DDDDDDR'),
-      (55, 14, '33333333DDDDDDDDRR'),
-      (56, 15, 'DDDDDDDDDDDDRRRR'),
-      (57, 16, 'DDDDDDDDDDDDD'),
+      (48, 14, '11112222222223333333D'),
+      (49, 14, '1112222222223333333DD'),
+      (50, 14, '2222222222233333333DD'),
+      (51, 15, '22222222333333333DDD'),
+      (52, 15, '322222233333333DDDD'),
+      (53, 16, '322233333333DDDDDD'),
+      (54, 16, '3333333333DDDDDDR'),
+      (55, 17, '33333DDDDDDDDRR'),
+      (56, 18, 'DDDDDDDDDRRRR'),
+      (57, 19, 'DDDDDDDDDD'),
       (52, 30, 'W')])                                                              # one glint of polish low on it
 
 rows([# the spiral of light carved on it
