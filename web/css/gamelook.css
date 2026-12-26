@@ -110,6 +110,9 @@
 /* ---------- the arena's own buttons: Step away, Cancel, Attack anyway, the jump (its square and its bar), the relic's, a chest's ---------- */
 .px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel) { border-radius: 0; clip-path: var(--px-step); }
 .px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel):focus-visible { outline-offset: -4px; }
+/* (the jump has the popups' main button's lower edge) */
+.px-game .live-wrap .adv-jump { box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--game-black) 32%, var(--teal)); }
+.px-game .live-wrap .adv-jump.wait { box-shadow: inset 0 -5px 0 rgba(46, 34, 47, .45); }
 
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }

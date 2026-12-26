@@ -209,6 +209,15 @@ test("the arena's own buttons have the stepped corners too", () => {
   assert.match(live, /class="card-cancel lbq-cancel"/, "a battle's question has the same Cancel");
 });
 
+test("the jump button is the menus' teal, with a pixel icon that goes over something (the owner, 2026-12-25)", () => {
+  const adv = read("web/js/game/adventure-ui.js");
+  assert.match(adv, /class="adv-jump" hidden><svg data-ic="jump"/);
+  assert.match(adv, /\n\.adv-jump \{[^}]*background: var\(--teal\); color: var\(--teal-ink\);/);
+  assert.match(adv, /\.adv-jump:hover:not\(:disabled\) \{ background: var\(--teal\); \}/);
+  assert.ok(PIXEL_NAMES.includes("jump"));
+  assert.equal(pixelRows("jump")[12], "....#####.......", "the rock under the arc: without it the icon reads as \"redo\"");
+});
+
 test("a game's question over the Battle sheet (Start a new run?) wears the look alone, and takes it away with it", async () => {
   const { gameBox } = await import("../../web/js/gamelook.js");
   const head = [], root = { dataset: { theme: "dark" }, style: { setProperty() {} }, classList: new Classes() };
