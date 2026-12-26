@@ -263,8 +263,12 @@
 /* A mistake: the owner's colours for corrections (2026-11-29), purple struck through for wrong, blue underlined for the fix. */
 .vcs:not(.vcs-plain) .vcs-wrong, .vcs-old { color: var(--plum-600); text-decoration: line-through 2px var(--plum-600); }
 .vcs:not(.vcs-plain) .vcs-wrong { cursor: pointer; }
-.vcs:not(.vcs-plain) .vcs-wrong.on { background: var(--surface-2); }
+/* the whole stretch lights up as one, never the single word under the pointer (it opens one card) */
+.vcs-wrong { border-radius: var(--r-s); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.vcs:not(.vcs-plain) .vcs-wrong:is(.lit, .at, .on), .vcs-new.on { background: var(--sel-range); }
+.vcs:not(.vcs-plain) .vcs-wrong .tw:not(.tw-on) { border-radius: 0; background: none; }
 .vcs-wrong:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.vcs-new.on { border-radius: var(--r-s); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .vcs-new { color: var(--teal); text-decoration: underline 2px var(--teal); text-underline-offset: 4px; }
 .vc-full > .vcs-card { position: absolute; z-index: 19; width: min(420px, calc(100% - 16px)); max-height: 70%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s-16) var(--s-16);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); }

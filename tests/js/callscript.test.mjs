@@ -297,6 +297,15 @@ test("the AI never mentions my mistakes with the new screen; the interview and a
   assert.equal(make({ mode: "opi" }, { call: true, quiet: true }), make({ mode: "opi" }, { call: true }));
 });
 
+test("a crossed-out stretch is one thing to point at, tap and focus (the owner, 2026-12-26); its words are looked up on its card", () => {
+  const ui = read("web/js/components/callscript.js"), css = read("web/css/convprompt.css");
+  assert.match(ui, /if \(!mark \|\| mark\.nextSibling !== piece\) open\(piece\);/, "words and spaces side by side share one piece");
+  assert.match(ui, /light\(markOf\(e\), "lit"\)/);
+  assert.match(ui, /tappable\(\$\("\.vcs-old"\)/, "each crossed-out word can be tapped on the card");
+  assert.match(css, /\.vcs-wrong:is\(\.lit, \.at, \.on\)[^{]*\{ background: var\(--sel-range\)/);
+  assert.match(css, /\.vcs-wrong \.tw:not\(\.tw-on\) \{[^}]*background: none/, "never the single word under the pointer");
+});
+
 test("a prototype, in every version, and nothing of the script is kept or logged", () => {
   assert.equal(PROTOTYPES.call_script.released, true);
   const ui = read("web/js/components/callscript.js"), logic = read("web/js/callscript.js"), sheet = read("web/js/components/voicecall.js");

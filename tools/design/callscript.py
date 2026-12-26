@@ -2,7 +2,9 @@
 and pictures. Nothing is sent anywhere: the page's WebSocket, the key check and every AI request are replaced before the
 call starts, the key is made up, and the microphone is the browser's own test sound.
 
-    python -u tools/design/callscript.py OUTDIR [--browser PATH]
+    python -u tools/design/callscript.py OUTDIR [--browser PATH] [--part highlight]
+
+--part plays one part only (the parts are the functions play_...); without it, the whole of play().
 
 It starts the app's own server on a new data folder in the temp folder (removed at the end), as steady.py does, prints one
 line for each check and ends with exit code 1 if any failed.
@@ -153,10 +155,11 @@ class Page:
             raise RuntimeError(json.dumps(res["exceptionDetails"])[:900])
         return res.get("result", {}).get("value")
 
-    async def shot(self, name):
+    async def shot(self, name, still=True):
         if free_mb() < 2500:  # (the owner is using the computer: closed cleanly, tried again later)
             raise SystemExit(f"STOPPED: only {free_mb()} MB of memory free")
-        await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 2, "y": 2})  # (no word looks pointed at)
+        if still:
+            await self.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 2, "y": 2})  # (no word looks pointed at)
         await asyncio.sleep(0.25)
         r = await self.send("Page.captureScreenshot", {"format": "png"})
         (OUT / f"call-script-{name}.png").write_bytes(base64.b64decode(r["result"]["data"]))
@@ -184,6 +187,85 @@ class Page:
 WORD = "[...document.querySelectorAll('.vcs .tw')].find((w) => w.textContent === %s)"
 SCRIPT = "return JSON.stringify([...document.querySelectorAll('.vcs-line')].map((l) => [l.dataset.who, l.querySelector('.vcs-text').textContent]));"
 WIDE = "return [...document.querySelectorAll('.vc *')].filter((e) => e.getClientRects().length && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).length;"
+
+
+# How a crossed-out stretch looks now: [text of the lit pieces, their colours, lit words inside, all crossed-out pieces]
+LIT = """const seen = (e) => { const c = getComputedStyle(e).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c === 'transparent' ? '' : c; };
+  const all = [...document.querySelectorAll('.vcs-wrong')], lit = all.filter(seen);
+  return JSON.stringify({ text: lit.map((m) => m.textContent).join(''), colours: [...new Set(lit.map(seen))].length, words: [...document.querySelectorAll('.vcs-wrong .tw')].filter(seen).map((w) => w.textContent),
+    rows: new Set(lit.flatMap((m) => [...m.getClientRects()].map((r) => Math.round(r.top)))).size, pieces: all.length });"""
+
+
+async def play_highlight(page):
+    """A crossed-out stretch of several words lights up whole: pointed at, focused, tapped; over a line break; right to left."""
+    said = "Ayer yo fui con mi hermana al tienda grande de el centro."
+    data = {**ES, "fixes": {said: [{"wrong": "al tienda grande de el centro", "better": "a la tienda grande del centro", "why": "\"Tienda\" is feminine: \"a la\". \"De\" and \"el\" join to \"del\".", "kind": "grammar"},
+                                  {"wrong": "yo fui", "better": "fui", "why": "Spanish leaves \"yo\" out here.", "kind": "grammar"}]}}
+    wrong = "al tienda grande de el centro"
+    strict = ARGS.get("--before") is None  # (--before 1: pictures of a copy that still has the bug)
+
+    async def lit(name, text, rows=1):
+        got = json.loads(await page.js(LIT))
+        if strict:
+            check(name, got["text"] == text and not got["words"] and (not text or got["colours"] == 1 and got["rows"] >= rows), got)
+        else:
+            print("  before:", name, got)
+
+    async def point(word):
+        at = await page.js(f"const r = ({WORD % json.dumps(word)}).getClientRects()[0]; return [r.left + r.width / 2, r.top + r.height / 2];")
+        await page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": at[0], "y": at[1]})
+        await asyncio.sleep(0.3)
+
+    for w, h, name in ((1280, 800, "desktop"), (390, 844, "390")):
+        await page.size(w, h, 2)
+        await talk(page, "es", data, "¡Hola! ¿Qué hiciste ayer?", said, "¡Qué bien!")
+        rows = 2 if w < 700 else 1
+        await lit(f"{name}: nothing is lit by itself", "")
+        for word in ("tienda", "centro"):
+            await point(word)
+            await lit(f"{name}: pointing at \"{word}\" lights the whole stretch", wrong, rows)
+        await page.shot(f"hl-{name}-hover", still=False)
+        await point("fui")
+        await lit(f"{name}: the other mistake lights alone", "yo fui")
+        await point("hermana")
+        await lit(f"{name}: pointing away puts it out", "")
+        await page.tap(WORD % '"grande"')
+        await page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 2, "y": 2})
+        await asyncio.sleep(0.2)
+        await lit(f"{name}: tapped, it stays lit while its card is open", wrong, rows)
+        await page.shot(f"hl-{name}-card")
+        if strict:
+            check(f"{name}: one button for the stretch", await page.js("return [...document.querySelectorAll('.vcs-wrong[role=button]')].map((m) => m.textContent).join('|');") == f"yo fui|{wrong}")
+            await page.tap("[...document.querySelectorAll('.vcs-old .tw')].find((w) => w.textContent === 'tienda')")
+            check(f"{name}: one crossed-out word can be looked up, from the card", await page.js("const b = document.querySelector('.word-bubble:not([hidden])'); return !!b && b.querySelector('.wb-word').textContent.trim() === 'tienda' && !document.querySelector('.vcs-card').hidden;"))
+            await page.escape()
+            await page.escape()
+            await lit(f"{name}: closed, it goes out (the focus is still on it)", wrong if await page.js("return document.activeElement.matches('.vcs-wrong:focus-visible');") else "")
+            await page.js("document.activeElement.blur(); document.querySelector('.vcs-wrong').focus(); return 1;")
+            for kind in ("rawKeyDown", "keyUp"):
+                await page.send("Input.dispatchKeyEvent", {"type": kind, "key": "Tab", "code": "Tab", "windowsVirtualKeyCode": 9})
+            await asyncio.sleep(0.2)
+            await lit(f"{name}: the keyboard's focus lights all of it", wrong, rows)
+            await page.tap("document.querySelector('.vc-fixes input')")
+            await page.tap(WORD % '"tienda"')
+            check(f"{name}: corrections off, its words are ordinary words", await page.js("return !!document.querySelector('.word-bubble:not([hidden])') && document.querySelector('.vcs-card').hidden;"))
+            await page.escape()
+            await page.tap("document.querySelector('.vc-fixes input')")
+        await shut(page)
+    ar = "أمس في المساء أنا ذهب إلى السوق الكبيرة مع أختي الصغيرة."
+    await talk(page, "ar", {**AR, "fixes": {ar: [{"wrong": "ذهب إلى السوق الكبيرة مع أختي", "better": "ذهبت إلى السوق الكبير مع أختي", "why": "With \"I\", the past tense ends in -tu.", "kind": "grammar"}]}}, "أهلاً! ماذا فعلت أمس؟", ar, "جميل!")
+    await point("السوق")
+    await lit("Arabic: the whole stretch, over a line break", "ذهب إلى السوق الكبيرة مع أختي", 2)
+    await page.shot("hl-arabic-hover", still=False)
+    await shut(page)
+    ja = "昨日は学校を行きました。"
+    await talk(page, "ja", {**ES, "fixes": {ja: [{"wrong": "を行き", "better": "に行き", "why": "You go \"ni\" a place.", "kind": "grammar"}]}}, "こんにちは。", ja, "そうですか。")
+    await page.js("const m = [...document.querySelectorAll('.vcs-wrong')].at(-1), r = m.getClientRects()[0]; window.__at = [r.left + r.width / 2, r.top + r.height / 2]; return 1;")
+    at = await page.js("return window.__at;")
+    await page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": at[0], "y": at[1]})
+    await asyncio.sleep(0.3)
+    await lit("Japanese: the whole stretch, though it may cut a word", "を行き")
+    await shut(page)
 
 
 async def shut(page):
@@ -407,7 +489,7 @@ async def main():
                     return 1;""")
                 await asyncio.sleep(2.5)
                 await start(page)
-                await play(page)
+                await globals()[f"play_{ARGS['--part']}" if "--part" in ARGS else "play"](page)
                 errs = await page.js("return JSON.stringify(window.__errs || []);")
                 check("no errors on the page", errs == "[]", errs)
             finally:
