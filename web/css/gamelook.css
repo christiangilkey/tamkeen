@@ -111,8 +111,8 @@
 .px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel) { border-radius: 0; clip-path: var(--px-step); }
 .px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel):focus-visible { outline-offset: -4px; }
 /* (the jump has the popups' main button's lower edge) */
-.px-game .live-wrap .adv-jump { box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--game-black) 32%, var(--teal)); }
-.px-game .live-wrap .adv-jump.wait { box-shadow: inset 0 -5px 0 rgba(46, 34, 47, .45); }
+.px-game .live-wrap .adv-jump { border-bottom: 5px solid color-mix(in srgb, var(--game-black) 32%, var(--teal)); }
+.px-game .live-wrap .adv-jump.wait { border-bottom-color: color-mix(in srgb, var(--game-black) 45%, transparent); }
 
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }
