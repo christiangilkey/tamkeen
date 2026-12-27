@@ -238,7 +238,9 @@ class Look:
             rig = json.loads((SRC / cid / d["rig"]).read_text(encoding="utf-8"))
             if rig["palette"] != self.rig["palette"]:
                 raise SystemExit(f"{cid} {form} {name}: its rig's palette must be the main rig's")
-            self.drawings[name] = Drawing(self, name, rig, read(rig["art"]), read(d["parts"]), d.get("offset", (0, 0)))
+            rig.update(id=self.rig["id"], folder=cid)
+            art = beasts.letters_of(SRC / cid / rig["art"], self.pal) if rig["art"].endswith(".png") else read(rig["art"])
+            self.drawings[name] = Drawing(self, name, rig, art, read(d["parts"]), d.get("offset", (0, 0)))
         # the shared working canvas: every drawing with an empty margin of PAD round it
         ds = self.drawings.values()
         gx0, gy0 = min(d.off[0] for d in ds) - PAD, min(d.off[1] for d in ds) - PAD

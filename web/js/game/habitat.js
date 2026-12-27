@@ -1662,7 +1662,7 @@ export function habitat() {
       const pose = pet.air > 0 ? animAt(look, "fly", pet.walkMs)
         : rise && pet.stand > 0 && pet.stand < 1 ? { anim: "rise", frame: Math.min(rise.frames - 1, Math.floor(pet.stand * rise.frames)), eyes: "open" }
         : moving ? animAt(look, "walk", pet.walkMs)
-        : animAt(look, "idle", asleep ? now * 0.6 : now);
+        : asleep ? animAt(look, "rest", now * 0.6) : animAt(look, "idle", now); // (its own resting picture when it has one: Kraisorn sits down; else as it stands)
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);

@@ -26,7 +26,7 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
-import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -508,7 +508,7 @@ export function runLiveBattle(setup, vocab) {
     const f = team(side)[i];
     if (!f) return;
     const anims = drawingOf(f.look).anims;
-    for (const anim of ["idle", "walk", "fly"]) {
+    for (const anim of ["idle", "walk", "fly", "leap"]) {
       for (let frame = 0; anims[anim] && frame < anims[anim].frames; frame++) creatureFrame(side, f, i, { anim, frame, eyes: "open" });
     }
     creatureFrame(side, f, i, { anim: "idle", frame: 0, eyes: "blink" });
@@ -1941,8 +1941,8 @@ export function runLiveBattle(setup, vocab) {
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
     const pose = body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
       : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open" }
-      : c.air ? animAt(f.look, "fly", now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open" }
-      : c.moving ? animAt(f.look, c.dashing ? "fly" : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1);
+      : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open" }
+      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1);
     const img = creatureFrame(side, f, i, pose);
     const shadow = art.get("fx/shadow_m.png");
     // How high it is off the ground: up and down in a sky dive (fast up, a drop at the end), an arc when thrown.

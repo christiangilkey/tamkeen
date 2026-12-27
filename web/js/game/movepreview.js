@@ -6,7 +6,7 @@
 import { TILE, newLiveBattle, step, useNow, view } from "./livebattle.js";
 import { rng } from "./genome.js";
 import { motionDrawer } from "./motiondraw.js";
-import { FRAME, animAt, composeCreature, drawLiving, drawingOf } from "./render.js";
+import { FRAME, animAt, composeCreature, dashOf, drawLiving, drawingOf } from "./render.js";
 
 export const COLS = 15, ROWS = 7;             // the field, in the battle's own squares (three of them fit a phone's sheet)
 export const FIELD = { w: COLS * TILE, h: ROWS * TILE };
@@ -69,8 +69,8 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
     const winged = looks && !!anims.fly;
     const body = MD.pose(side, c, { winged, face: c.face });
     if (c.under && !(body && body.dig)) return;
-    const pose = body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, "fly", ms)
-      : c.moving ? animAt(f.look, c.dashing ? "fly" : "walk", ms) : animAt(f.look, "idle", ms, side === "me" ? 0 : 1);
+    const pose = body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, dashOf(f.look), ms)
+      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", ms) : animAt(f.look, "idle", ms, side === "me" ? 0 : 1);
     const img = frameOf(side, f.look, pose);
     let lift = 0;
     if (c.air && !(body && body.own)) { const t = c.air.t, rise = c.air.rise || 0.5, sky = c.air.h || SKY; lift = t < rise ? sky * (1 - (1 - t / rise) ** 2) : sky * (1 - ((t - rise) / (1 - rise)) ** 2); }

@@ -12,7 +12,7 @@ const { PROTOTYPES, setPrototype } = await import("../../web/js/prototype.js");
 const { BEASTS, ITEMS, canWear } = await import("../../web/js/game/data.js");
 const { NEW_LOOKS } = await import("../../web/js/game/beasts_new.js");
 const { newLook } = await import("../../web/js/game/creatureart.js");
-const { animAt, beastHeight, drawingOf, eggFile } = await import("../../web/js/game/render.js");
+const { animAt, beastHeight, dashOf, drawingOf, eggFile } = await import("../../web/js/game/render.js");
 const { beastOf, bodyHue, describe, newGenome } = await import("../../web/js/game/genome.js");
 const { fighter } = await import("../../web/js/game/battle.js");
 
@@ -99,6 +99,22 @@ test("Bayun's eight walking frames all come round, and it still walks when asked
   assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.equal(animAt(look, "walk", t + 1).frame, 0);
   assert.equal(animAt(look, "fly", 0).anim, "walk");
+});
+
+test("a leap for a dash, a seat for a sleep: only where one is drawn, and only while the new look shows", () => {
+  const fawn = { beast: "fawn", size: "m" }, griffin = { beast: "griffin", size: "m" };
+  for (const b of BEASTS) for (const size of ["m", "s"]) { // off: a dash flies or walks, sleep is the idle
+    const look = { beast: b.id, size };
+    assert.equal(dashOf(look), "fly");
+    assert.deepEqual(animAt(look, "rest", 700), animAt(look, "idle", 700));
+  }
+  setPrototype(true);
+  assert.equal(animAt(fawn, dashOf(fawn), 5000).anim, "leap");
+  assert.equal(animAt(fawn, "walk", 100).anim, "walk");
+  assert.equal(animAt(griffin, "rest", 0).anim, "rest");
+  assert.equal(animAt(griffin, "idle", 0).anim, "idle", "awake it stands");
+  assert.equal(animAt(griffin, dashOf(griffin), 0).anim, "fly");
+  assert.equal(animAt({ beast: "cat", size: "m" }, dashOf({ beast: "cat", size: "m" }), 0).anim, "walk");
 });
 
 test("a kind that lost its wings may wear something on its back only while its new look shows", () => {

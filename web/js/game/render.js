@@ -476,6 +476,9 @@ async function shirtedFrames(sheet, name, form, look) {
 const ACTION_FALLBACK = { fly: "walk", run: "walk", swim: "walk", climb: "walk", hop: "walk", glide: "walk" };
 /** The action a creature's drawing plays for `name`: its own, or the fallback. */
 export const actionOf = (anims, name) => (anims[name] ? name : anims[ACTION_FALLBACK[name]] ? ACTION_FALLBACK[name] : "idle");
+/** What a creature plays while it dashes or is up in the air in a fight: its leap when it has one drawn (Kasturi's new
+ * look), else "fly" (the winged fly, the others walk). */
+export const dashOf = (look) => (drawingOf(look).anims.leap ? "leap" : "fly");
 
 /**
  * The pose for action `name` ("idle", "walk", "fly", or any other: see ACTION_FALLBACK) at `ms` milliseconds:
