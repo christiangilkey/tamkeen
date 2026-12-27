@@ -33,7 +33,7 @@ export const LEGENDS = {
     mine: "Yours is wearing its seal skin, so it can go back to the sea whenever it likes." },
   jellyfish: { lang: "Japanese", code: "ja", place: "Kumamoto, southern Japan",
     legend: "In the spring of 1846, a light shone in the sea off southern Japan night after night. An official went to look, and up came a creature with long hair and a beak. It said its name was Amabie and foretold six years of good harvests. If sickness came, it said, people should draw its picture and show it around. A printed news sheet spread the story, and in 2020 people in Japan were drawing it again.",
-    mine: "The beak and the long hair are from the story. The jellyfish is our idea." },
+    mine: "The beak is from the story. The jellyfish is our idea." },
   fawn: { lang: "Hindi", code: "hi", place: "Northern India and the Himalayas",
     legend: "Kasturi is a real thing: it is the Hindi word for musk, a strong, sweet scent made by the musk deer of the Himalayas. The story is in a famous old verse. A deer smells something wonderful and searches the whole forest for it. It never finds out that the scent was coming from its own body all along.",
     mine: "Yours is that deer. Whatever it is looking for, it probably has already." },
