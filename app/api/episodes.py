@@ -40,7 +40,7 @@ def _episode(episode_id: int) -> dict[str, Any]:
     out = dict(row)
     out["language"] = out["language"] or out.pop("feed_language")  # not transcribed yet: its podcast's language
     out.pop("feed_language", None)
-    return out
+    return {**out, **jobs.live(episode_id)}
 
 
 @router.get("/episodes")
@@ -103,7 +103,7 @@ def list_episodes(feed_id: int | None = None, status: str | None = None, q: str 
             "SELECT e.status, COUNT(*) FROM episodes e JOIN feeds f ON f.id = e.feed_id WHERE e.deleted = 0 "
             f"AND COALESCE(e.language, f.language, ?) = ? {only}GROUP BY e.status",
             [study, study, *([feed_id] if feed_id is not None else [])]).fetchall())
-    return {"total": total, "items": db.rows_to_dicts(rows), "counts": counts,
+    return {"total": total, "items": [{**r, **jobs.live(r["id"])} for r in db.rows_to_dicts(rows)], "counts": counts,
             "current": jobs.worker.current_episode}
 
 

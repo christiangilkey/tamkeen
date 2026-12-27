@@ -185,20 +185,26 @@ export function recut(piece, seconds) {
  *   saved      what an earlier try finished (canResume said yes), or null
  *   pieceSeconds  how long a piece is to begin with; smaller(seconds) is told when it had to be made smaller
  *   label      the provider's name, for "Sending 0:00–8:00 to Groq…"
+ *   measured   `hear` moves the bar itself (this device's own model, which knows how far it is inside a piece)
+ * The bar is the share of the file written down, never the share downloaded (which ran ahead, then stood still while a
+ * piece was written); until the first piece is back, `job.step` names what is being done.
  * Resolves to {segments, seconds}. On failure the error carries `stoppedAt` (seconds done and kept).
  */
 export async function streamMp3({ first, fetchRange, hear, keep = () => {}, saved = null, job, ctx = {}, step = STEP_BYTES,
-                                  pieceSeconds = PIECE_SECONDS, smaller = () => {}, label = "" }) {
+                                  pieceSeconds = PIECE_SECONDS, smaller = () => {}, label = "", measured = false }) {
   const { total, src } = first;
   const whole = first.status === 200; // a server that ignores "just this part" and sends everything
   const segments = saved ? [...saved.segments] : [];
   const maxSeconds = Math.max(SMALLEST_PIECE, pieceSeconds);
   const splitter = saved ? new Mp3Splitter({ maxSeconds, start: saved.start, offset: saved.byte }) : new Mp3Splitter({ maxSeconds });
   let doneTo = saved ? saved.start : 0;
+  const bar = (byte) => { if (!measured) job.set("transcribing", total ? Math.min(99, (100 * byte) / total) : 0); };
+  const doing = (name) => { if (!measured && job.step) job.step(name); };
   // One piece; one that keeps failing to go up is sent as two halves instead (and so on, down to a minute).
   const sendPiece = async (p) => {
     const canSplit = p.seconds >= 2 * SMALLEST_PIECE;
     if (label) say(job, `Sending ${clock(p.start)}–${clock(p.start + p.seconds)} to ${label}…`);
+    if (!doneTo) doing("first");
     let parsed;
     try {
       parsed = await hear(p, canSplit ? { splitAfter: SPLIT_AFTER } : {});
@@ -211,6 +217,8 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
     }
     segments.push(...parsed.segments);
     doneTo = p.start + p.seconds;
+    bar(p.end);
+    doing(null);
     await keep({ byte: p.end, start: doneTo, segments });
   };
   const send = async (pieces) => {
@@ -220,7 +228,7 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
       if (p.seconds > splitter.maxSeconds + 1) { for (const q of recut(p, splitter.maxSeconds)) await sendPiece(q); }
       else await sendPiece(p);
     }
-    if (pieces.some(Boolean)) say(job, ""); // (the note was about a piece going up)
+    if (label && pieces.some(Boolean)) say(job, ""); // (the note was about a piece going up)
   };
   const fetchMore = (from, to) => throughDrops(async () => {
     try { return await fetchRange(src, from, to); }
@@ -228,7 +236,8 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
   }, ctx);
   try {
     let got = saved ? saved.byte : first.bytes.length;
-    job.set("transcribing", total ? Math.min(99, (100 * got) / total) : 0);
+    if (!saved) doing("audio");
+    bar(saved ? saved.byte : 0);
     if (!saved) await send(splitter.push(first.bytes));
     while (!whole && (!total || got < total)) {
       if (job.cancelled) throw new Cancelled();
@@ -236,7 +245,6 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
       if (r.status === 416 || (r.status === 206 && !r.bytes.length)) break; // past the end
       if (r.status !== 206) throw new Error(`The download stopped part-way (the server answered ${r.status}).`);
       got += r.bytes.length;
-      job.set("transcribing", total ? Math.min(99, (100 * got) / total) : 0);
       await send(splitter.push(r.bytes));
     }
     await send([splitter.finish()]);

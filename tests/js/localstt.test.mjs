@@ -112,7 +112,7 @@ test("episodes, own files and reels go to the device when its model is there, an
     "episodes go to the device only when This device is the choice");
   assert.match(ts, /const here = localOn\(language\);/);
   assert.match(ts, /here \? localModelLabel\(\) : sttModelLabel\(cfg\)/, "the transcript says how it was made");
-  assert.match(ts, /streamMp3\(\{ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS \}\)/, "two minutes at a time, each kept");
+  assert.match(ts, /streamMp3\(\{ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS, measured: true \}\)/, "two minutes at a time, each kept");
   assert.match(ts, /export async function resumeLocal\(\)/);
   assert.match(read("mobile/src/js/app.js"), /keepDeviceChoice\(\)\.then\(resumeLocal\)\.catch/);
   const be = read("mobile/src/js/backend.js");

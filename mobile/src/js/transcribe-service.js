@@ -315,14 +315,15 @@ async function hearFromWeb(cfg, uid, address, language, job) {
       throw new Error(`This episode's audio isn't an MP3 and is ${megabytes(total)}: more than ${info.label} takes in one piece (25 MB). `
         + "Transcribe it on your computer, or use Groq as the provider.");
     }
-    job.set("transcribing", 0); // Groq fetches the file itself from its address
+    job.set("transcribing", 0); // (no share: it is one request) Groq fetches the file itself from its address
     const data = await postAudio(cfg, { url: address, language }, job);
     const parsed = parseTranscription(data);
     countUse(cfg, parsed.duration);
     return { segments: parsed.segments, seconds: parsed.duration };
   }
   const parts = await fetchWhole({ first, fetchRange, job, ctx });
-  job.set("transcribing", 50);
+  job.set("transcribing", 0); // (one request: how far the provider is can't be known, so no number is shown)
+  job.say(`Sending to ${info.label}`);
   const blob = new Blob(parts);
   const data = await postAudio(cfg, { bytes: blob, ...fileKind(head.type, src), language }, job);
   const parsed = parseTranscription(data);
@@ -345,7 +346,8 @@ async function hearOwnFile(cfg, ep, language, job) {
     file = await drive.downloadBlob(id);
   }
   if (file.size > MAX_UPLOAD_BYTES) throw new LeaveToComputer();
-  job.set("transcribing", 50);
+  job.set("transcribing", 0); // (one request, as above)
+  job.say(`Sending to ${STT_PROVIDERS[cfg.provider].label}`);
   const ending = (/\.([a-z0-9]{2,5})$/i.exec(ep.audio_url) || [])[1] || "mp4";
   const data = await postAudio(cfg, { bytes: file, name: `file.${ending.toLowerCase()}`, type: ep.audio_type || file.type || "video/mp4", language }, job);
   const parsed = parseTranscription(data);
@@ -367,9 +369,21 @@ function timeLeft(seconds) {
   return min <= 1 ? "less than a minute left" : `about ${min} min left`;
 }
 
-/** Write down 16 kHz `samples` here: sentences with word times from `offset` seconds on. */
-async function hearSamples(samples, language, offset, job) {
-  const r = await transcribeLocal(samples, language, { onPiece: () => { if (job.cancelled) throw new Cancelled(); } });
+/** Write down 16 kHz `samples` here: sentences with word times from `offset` seconds on. `writing(seconds)` is told
+ * when the writing starts (0) and after each stretch of at most 30 seconds, with how many are written; before that
+ * the job says what is being done (loading the model). */
+async function hearSamples(samples, language, offset, job, writing) {
+  const r = await transcribeLocal(samples, language, {
+    onStep: (step, share) => {
+      if (step !== "writing") { job.step(step, share); return; }
+      if (job.cancelled) throw new Cancelled();
+      writing(0);
+    },
+    onPiece: (done, all, seconds) => {
+      if (job.cancelled) throw new Cancelled();
+      writing(seconds);
+    },
+  });
   return wordsToSegments(r.words, offset);
 }
 
@@ -410,18 +424,27 @@ async function hearLocally(uid, ep, language, job) {
   try { saved = await kv.get(PARTIAL(uid)); } catch { saved = null; }
   if (whole || !canResume(saved, { address, model, language, total: head.total, src: first.src })) saved = null;
   const total = ep.duration || 0;
+  // How much is written, `seconds` into piece `p`: by time, or by the file's size when its length isn't known.
+  const share = (p, seconds) => (total ? (p.start + seconds) / total
+    : head.total ? (p.end - p.bytes.length * (1 - Math.min(1, seconds / p.seconds))) / head.total : 0);
   const hear = async (p) => {
     if (job.cancelled) throw new Cancelled();
-    // (the bar follows the writing, not the download, which is far ahead of it here)
-    if (total) job.set("transcribing", Math.min(99, (100 * p.start) / total));
-    const left = timeLeft(total ? total - p.start : p.seconds);
-    job.say(`Writing ${clock(p.start)}–${clock(p.start + p.seconds)} on this device${left ? ` · ${left}` : ""}`);
+    job.step("audio");
     const samples = await decodeTo16k(new Blob([p.bytes], { type: "audio/mpeg" }));
-    return { segments: await hearSamples(samples, language, p.start, job) };
+    const segments = await hearSamples(samples, language, p.start, job, (seconds) => {
+      // (the bar follows the writing, not the download, which is far ahead of it here)
+      job.step(p.start ? null : "first");
+      job.set("transcribing", 100 * share(p, seconds));
+      const left = timeLeft(total ? total - p.start - seconds : p.seconds - seconds);
+      job.say(`Writing ${clock(p.start)}–${clock(p.start + p.seconds)} on this device${left ? ` · ${left}` : ""}`);
+    });
+    return { segments };
   };
   const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total: head.total, src: first.src, at: Date.now(), ...state })
     .catch((e) => console.warn("Couldn't keep the transcript so far", e));
-  const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS });
+  job.step("audio"); // (said before the status changes, so the screen never shows one without the other)
+  job.set("transcribing", saved ? (100 * (total ? saved.start / total : saved.byte / head.total)) : 0);
+  const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS, measured: true });
   await kv.set(PARTIAL(uid), null).catch(() => {});
   job.say("");
   return heard;
@@ -429,23 +452,20 @@ async function hearLocally(uid, ep, language, job) {
 
 /** A whole file (not an MP3 on the web, or the learner's own), decoded and written down here. */
 async function hearWholeHere(blob, ep, language, job) {
-  job.set("transcribing", 5);
+  job.step("audio");
+  job.set("transcribing", 0);
   let samples;
   try { samples = await decodeTo16k(blob); }
   catch { throw new LeaveToComputer("This file's sound couldn't be read on this device, so your computer will transcribe it."); }
   const seconds = samples.length / 16000;
-  const left = timeLeft(seconds);
-  job.say(`Writing it down on this device${left ? ` · ${left}` : ""}`);
-  const r = await transcribeLocal(samples, language, {
-    onPiece: (done, all) => {
-      if (job.cancelled) throw new Cancelled();
-      job.set("transcribing", Math.min(99, 5 + (94 * done) / all));
-      const rest = timeLeft(seconds * (1 - done / all));
-      job.say(`Writing it down on this device${rest ? ` · ${rest}` : ""}`);
-    },
+  const segments = await hearSamples(samples, language, 0, job, (written) => {
+    job.step(seconds > 30 ? "first" : null); // (a short one is written in one go)
+    job.set("transcribing", (100 * written) / seconds);
+    const left = timeLeft(seconds - written);
+    job.say(`Writing it down on this device${left ? ` · ${left}` : ""}`);
   });
   job.say("");
-  return { segments: wordsToSegments(r.words), seconds };
+  return { segments, seconds };
 }
 
 // Episodes being written down here are remembered (kv), so a reload or a restarted app carries on with them (an
@@ -482,22 +502,25 @@ export async function storeTranscript(uid, segments, model, fields = {}) {
 
 // ----------------------------------------------------------------------------------- the queue
 
-const jobs = new Map(); // episode uid -> {status, progress, error, cancelled, file}
+const jobs = new Map(); // episode uid -> {status, progress, step, step_share, error, cancelled, file}
 const queue = [];
 const hearers = new Set();
 let working = false;
 
-/** Hear how episodes are getting on: fn({id, status, progress, error, title?, words?}). */
+/** Hear how episodes are getting on: fn({id, status, progress, step, step_share, error, title?, words?}). `step` is what
+ * is being done while there is no percentage yet (its words: library.js statusInfo), null once done, failed or cancelled. */
 export function onJob(fn) { hearers.add(fn); return () => hearers.delete(fn); }
 function tell(uid, more = {}) {
   const j = jobs.get(uid) || {};
-  const event = { id: uid, status: j.status || "new", progress: j.progress || 0, error: j.error || null, waiting: j.waiting || null, ...more };
+  const event = { id: uid, status: j.status || "new", progress: j.progress || 0, error: j.error || null, waiting: j.waiting || null,
+    step: j.doing || null, step_share: j.share || 0, ...more };
   event.for_computer = event.status === "queued" && !jobs.has(uid); // (left for the computer: the Library says so)
   for (const fn of hearers) { try { fn(event); } catch (e) { console.error(e); } }
 }
 
 /** Where an episode's transcription has got to on this phone, or null. */
-export const jobOf = (uid) => { const j = jobs.get(uid); return j ? { status: j.status, progress: j.progress, error: j.error, waiting: j.waiting || null } : null; };
+export const jobOf = (uid) => { const j = jobs.get(uid); return j ? { status: j.status, progress: j.progress, error: j.error, waiting: j.waiting || null,
+  step: j.doing || null, step_share: j.share || 0 } : null; };
 
 /** Start transcribing these episodes here, one after another. `files`: a just-added file per episode, if in hand. */
 export function enqueue(uids, files = {}) {
@@ -529,7 +552,21 @@ async function run() {
     for (let uid = queue.shift(); uid; uid = queue.shift()) {
       const job = jobs.get(uid);
       if (!job || job.cancelled || job.status !== "queued") continue;
-      job.set = (status, progress) => { job.status = status; job.progress = Math.round(progress * 10) / 10; tell(uid); };
+      // The bar only ever moves forward, and is full only at the end.
+      job.set = (status, progress) => {
+        const p = Math.max(0, Math.min(99, Math.round(progress * 10) / 10));
+        job.progress = status === job.status ? Math.max(job.progress, p) : p;
+        job.status = status;
+        tell(uid);
+      };
+      // What is being done now (statusInfo's STEPS), with its own share when that is measured (0-1).
+      job.step = (step, share = 0) => {
+        const pct = Math.min(99, Math.floor(100 * share));
+        if (jobs.get(uid) !== job || ((job.doing || null) === (step || null) && (job.share || 0) === pct)) return;
+        job.doing = step || null;
+        job.share = pct;
+        tell(uid);
+      };
       job.say = (text) => { job.waiting = text || null; tell(uid); }; // a wait worth knowing about, under the progress bar
       job.patient = true;
       holdScreen();
@@ -566,7 +603,7 @@ async function run() {
           tell(uid, { status: "queued", note: e.message || "That file is too large to send from the phone, so your computer will transcribe it." });
         } else {
           console.warn("Transcribing on the phone failed", uid, e);
-          Object.assign(job, { status: "failed", error: stopMessage(e, { duration: ep && ep.duration }), waiting: null, file: null });
+          Object.assign(job, { status: "failed", error: stopMessage(e, { duration: ep && ep.duration }), waiting: null, doing: null, share: 0, file: null });
           tell(uid, { title: ep ? ep.title : "" });
         }
       }

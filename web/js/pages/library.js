@@ -261,18 +261,44 @@ let keepScroll = null;
 const localIcon = (url, size) => icon(url === PAGES_FEED ? "page" : url === BOOKS_FEED ? "book" : url === AUDIO_FEED ? "audio"
   : url === NETFLIX_FEED ? "film" : "video", size);
 
+// What is being done while there is no percentage to show yet (`step` on an episode's news, from
+// mobile/src/js/transcribe-service.js on the phones and in the web app, from app/jobs.py on the computer).
+const STEPS = {
+  audio: "Getting the audio ready…",
+  model: "Loading the listening model…",
+  starting: "Starting the listening model…", // (all read; being made ready to use)
+  scan: "Scanning for speech",
+  first: "Transcribing the first part…",
+};
+const stepWords = (ep) => (ep.step === "model" && ep.step_share >= 1 ? `Loading the listening model… ${ep.step_share}%` : STEPS[ep.step] || "");
+
+/**
+ * How an episode's transcribing shows: { cls, label, bar?, busy?, scan?, note? }. `bar` is a percentage that was really
+ * measured, 1 to 99; below 1 the label names the step instead, and `busy` asks for a bar that only shows work going
+ * on. `note`: the small line below it.
+ */
 export function statusInfo(ep) {
-  const p = Math.round(ep.progress || 0);
+  const st = statusOf(ep);
+  // (carrying on with one half done, the percentage is known while the model is still being loaded: said below it)
+  const loading = st.bar && (ep.step === "model" || ep.step === "starting") ? stepWords(ep) : "";
+  const note = st.cls === "active" || ep.status === "queued" ? ep.waiting || loading : "";
+  return note ? { ...st, note } : st;
+}
+function statusOf(ep) {
+  const p = Math.max(0, Math.min(99, Math.floor(ep.progress || 0)));
   switch (ep.status) {
-    case "queued": return { cls: "queued", label: ep.for_computer ? "Waiting for your computer" : "Queued" };
-    case "downloading": return { cls: "active", label: `Downloading ${p}%`, bar: p };
+    case "queued": if (ep.step) return { cls: "active", label: stepWords(ep), busy: true }; // (the computer, loading its model)
+      return { cls: "queued", label: ep.for_computer ? "Waiting for your computer" : "Queued" };
+    case "downloading": return p ? { cls: "active", label: `Downloading ${p}%`, bar: p } : { cls: "active", label: "Downloading…", busy: true };
     case "transcribing": {
       // The computer's own model scans the recording for speech before it writes (jobs._process sends
       // "scan", 0-100): two bars then, the scan's above the writing's.
-      if (typeof ep.scan !== "number") return { cls: "active", label: `Transcribing ${p}%`, bar: p };
+      if (typeof ep.scan !== "number") {
+        return p ? { cls: "active", label: `Transcribing ${p}%`, bar: p } : { cls: "active", label: stepWords(ep) || "Transcribing", busy: true };
+      }
       // (The percentages are on the bars: the label only names the step.)
       const s = Math.floor(ep.scan);
-      return { cls: "active", label: s < 100 ? "Scanning for speech" : "Transcribing", bar: p, scan: s };
+      return { cls: "active", label: s < 100 ? "Scanning for speech" : p ? "Transcribing" : stepWords(ep) || "Transcribing", bar: p, scan: s };
     }
     case "done": return { cls: "done", label: "Done" };
     case "failed": return { cls: "failed", label: "Failed" };
@@ -281,19 +307,38 @@ export function statusInfo(ep) {
   }
 }
 
+const BUSY_MS = 2400; // (once across: app.css .progress.busy)
+/** The small line under the bar (a wait, or which minutes are being written), or null. A device that transcribes by itself
+ * (`waiting` in its news) keeps the line's place while it works, so nothing moves when the line comes. */
+export function progressNote(ep, st) {
+  if (!st.note && !("waiting" in ep && (ep.status === "downloading" || ep.status === "transcribing"))) return null;
+  const note = h(`<div class="waiting"></div>`);
+  // (its parts apart, so each is found in the dictionary: "Writing 0:00–2:00 on this device · about 12 min left")
+  if (st.note) st.note.split(" · ").forEach((part, i) => {
+    if (i) note.append(" · ");
+    note.append(Object.assign(document.createElement("span"), { textContent: part }));
+  });
+  return note;
+}
+
 /**
  * The progress bar(s) for a status from statusInfo: one plain bar, or, while the computer's model is at
  * work, the scan for speech (purple) above the writing, each with its percentage. Pointing at them says
- * what they are in a line; tapping or clicking them explains (a phone has no pointing).
+ * what they are in a line; tapping or clicking them explains (a phone has no pointing). A bar with nothing
+ * measured yet has no number and only shows that work is going on.
  */
 export function progressBars(st) {
+  // (every bit of news draws the bar afresh: the delay carries its movement on from where it was)
+  const busy = `<i style="animation-delay:-${Date.now() % BUSY_MS}ms"></i>`;
+  if (st.busy) return h(`<div class="progress busy">${busy}</div>`);
   if (st.bar === undefined) return null;
   if (st.scan === undefined) return h(`<div class="progress"><i style="width:${st.bar}%"></i></div>`);
+  const scanning = st.scan < 1, starting = st.scan >= 100 && !st.bar;
   const box = h(`<button type="button" class="steps-bars" title="${esc(t("Scanning finds where people speak; transcribing writes down what they say. Tap to learn more."))}">
-      <span class="step-line"><span>Scanning for speech</span><b>${st.scan}%</b></span>
-      <span class="progress scan"><i style="width:${st.scan}%"></i></span>
-      <span class="step-line"><span>Transcribing</span><b>${st.bar}%</b></span>
-      <span class="progress"><i style="width:${st.bar}%"></i></span>
+      <span class="step-line"><span>Scanning for speech</span><b>${scanning ? "" : `${st.scan}%`}</b></span>
+      <span class="progress scan${scanning ? " busy" : ""}">${scanning ? busy : `<i style="width:${st.scan}%"></i>`}</span>
+      <span class="step-line"><span>Transcribing</span><b>${st.bar ? `${st.bar}%` : ""}</b></span>
+      <span class="progress${starting ? " busy" : ""}">${starting ? busy : `<i style="width:${st.bar}%"></i>`}</span>
     </button>`);
   box.onclick = (e) => { e.stopPropagation(); explainSteps(); };
   return box;
@@ -1305,16 +1350,19 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (feature("content_test")) line.append(testButton(() => row._ep)); // (prototype content_test: questions from the learner's own AI)
     if (row._file) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
     removeButton(row, btn);
+    if (st.cls === "active") {
+      // At work: the words change length as it goes, so they have a line of their own and never push the buttons about.
+      const own = h(`<div class="row"></div>`);
+      own.append(line.querySelector(".pill"));
+      box.append(own);
+    }
     box.append(line);
     const bars = progressBars(st);
     if (bars) box.append(bars);
     // The phone's own cloud transcription waiting for something (mobile/src/js/transcribe-service.js):
     // the internet to come back, the app to be back on screen, the provider's "slow down".
-    if (ep.waiting && (ep.status === "downloading" || ep.status === "transcribing" || ep.status === "queued")) {
-      const wait = h(`<div class="waiting"></div>`);
-      wait.textContent = ep.waiting;
-      box.append(wait);
-    }
+    const note = progressNote(ep, st);
+    if (note) box.append(note);
     if (ep.status === "failed" && ep.error) {
       const err = h(`<div class="err"></div>`);
       err.textContent = ep.error;

@@ -376,6 +376,7 @@ class CloudTranscriber:
     """The same interface as the engines that run on this computer (see base.Transcriber)."""
 
     engine = "cloud"
+    steps = True  # says what it is doing before the first words come (jobs._process)
 
     def __init__(self, provider: str, key: str, model: str) -> None:
         self.provider = provider
@@ -384,9 +385,13 @@ class CloudTranscriber:
         self.device = provider   # "where it runs", for the label a transcript carries
         self.language: str | None = None  # what the provider heard, when it was left to tell
 
-    def _run(self, audio: np.ndarray, cancel: threading.Event | None, language: str | None) -> Iterator[Segment]:
+    def _run(self, audio: np.ndarray, cancel: threading.Event | None, language: str | None,
+             on_step: Callable[[str], None] = lambda step: None) -> Iterator[Segment]:
         self.language = None
-        for piece in plan(speech_spans(audio)):
+        on_step("scan")
+        pieces = plan(speech_spans(audio))
+        on_step("first")
+        for piece in pieces:
             if cancel is not None and cancel.is_set():
                 raise TranscriptionCancelled()
             pcm = piece.audio(audio)
@@ -397,8 +402,8 @@ class CloudTranscriber:
             yield from parse(data, piece.to_episode_time)
 
     def transcribe(self, audio: np.ndarray, cancel: threading.Event | None = None,
-                   language: str = "ar") -> Iterator[Segment]:
-        return self._run(audio, cancel, language)
+                   language: str = "ar", on_step: Callable[[str], None] = lambda step: None) -> Iterator[Segment]:
+        return self._run(audio, cancel, language, on_step)
 
     def transcribe_detecting(self, audio: np.ndarray, cancel: threading.Event | None = None) -> tuple[str | None, list[Segment]]:
         """Write the audio down in whatever language the provider hears: (its code, the segments).

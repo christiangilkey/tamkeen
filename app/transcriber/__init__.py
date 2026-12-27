@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
 
 from .. import db, gpu_libs, hardware, models_manager
 from . import cloud
@@ -22,9 +23,10 @@ class NoModelError(RuntimeError):
     pass
 
 
-def get(model_size: str | None = None, language: str | None = None) -> Transcriber:
+def get(model_size: str | None = None, language: str | None = None,
+        on_load: Callable[[], None] | None = None) -> Transcriber:
     """Return a loaded transcriber for the configured model, (re)loading if settings changed. For a
-    `language` with a model of its own on this computer (models_manager.LANGUAGE_MODELS), that one."""
+    `language` with a model of its own on this computer (models_manager.LANGUAGE_MODELS), that one. `on_load` is told when a model has to be read into memory first."""
     global _current, _key
     remote = None if model_size else cloud.config()
     if remote is not None and language and (models_manager.needs_own_model(language)
@@ -56,6 +58,8 @@ def get(model_size: str | None = None, language: str | None = None) -> Transcrib
         if _current is not None and _key == key:
             return _current
         _current = None
+        if on_load is not None:
+            on_load()
         path = models_manager.model_dir(size, engine)
         log.info("Loading %s model %s on %s", engine, size, device)
         if engine == "mlx":

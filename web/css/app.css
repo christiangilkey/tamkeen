@@ -419,6 +419,13 @@ label.check input { margin-top: var(--s-4); }
   min-width: 80px;
 }
 .progress > i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .3s var(--ease-out); }
+/* Work going on with nothing measured yet (library.js progressBars): a short piece crosses the bar, in the reading
+   direction; with "reduce motion" the whole bar is tinted and still. */
+.progress.busy { --way: 1; }
+[dir="rtl"] .progress.busy { --way: -1; }
+.progress.busy > i { width: 40%; border-radius: inherit; animation: progress-busy 2.4s ease-in-out infinite; }
+@keyframes progress-busy { from { transform: translateX(calc(var(--way) * -100%)); } to { transform: translateX(calc(var(--way) * 250%)); } }
+@media (prefers-reduced-motion: reduce) { .progress.busy > i { width: 100%; opacity: .4; animation: none; } }
 
 /* A badge or chip: the only things with pill ends. */
 .pill {
@@ -608,7 +615,10 @@ label.check input { margin-top: var(--s-4); }
 .ep .status { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-8); min-width: 190px; }
 .ep .status .row { justify-content: flex-end; }
 .ep .err { color: var(--danger); font-size: var(--fs-12); max-width: 320px; text-align: right; }
-.ep .waiting { color: var(--ink-2); font-size: var(--fs-12); max-width: 320px; text-align: right; }
+.ep .waiting { color: var(--ink-2); font-size: var(--fs-12); max-width: 320px; text-align: end; }
+.ep .waiting:empty::before, .status-panel .waiting:empty::before { content: "\00a0"; } /* (its place, kept) */
+.ep.yt-card .waiting { text-align: start; } /* (under its bar, as the rest of the card) */
+.ep .pill.active { white-space: normal; overflow-wrap: anywhere; }
 .ep .progress { width: 160px; }
 /* The Library as YouTube shows it (prototype library_feed, ytpreview.js, libsort.js): big pictures, two or more side by
    side on a wide screen. The picture is never under 200 px tall (YouTube's smallest player), and nothing sits over the
@@ -789,6 +799,7 @@ label.check input { margin-top: var(--s-4); }
 .chip { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-4) var(--s-4) var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--sel-range); font-size: var(--fs-12); }
 .chip button { min-height: 22px; padding: 0 var(--s-8); border: none; background: transparent; }
 .status-panel { max-width: 560px; margin: var(--s-64) auto; text-align: center; }
+.status-panel .waiting { margin-top: var(--s-8); color: var(--ink-2); font-size: var(--fs-12); }
 
 /* ---------- vocab / search ---------- */
 .vocab-list { display: flex; flex-direction: column; gap: var(--s-12); }
