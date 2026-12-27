@@ -188,8 +188,8 @@ test("the dock and the boat cannot go missing under the creature (the owner's ph
   const draw = pond.slice(pond.indexOf("  function draw(now) {"), pond.indexOf("  // ----- casting -----"));
   const at = (s) => { const k = draw.indexOf(s); assert.ok(k >= 0, s); return k; };
   assert.ok(at("scene.draw(ctx, now,") < at("drawBoat(ctx, art.boat"), "the scene first");
-  assert.ok(at("drawBoat(ctx, art.boat") < at("drawLiving(ctx, frame, look, now)"), "then what it stands on, then the creature");
-  assert.ok(at("drawLiving(ctx, frame, look, now)") < at("if (lit) lightScene("), "then the light over all of it");
+  assert.ok(at("drawBoat(ctx, art.boat") < at("drawLiving(ctx, frame, look, now"), "then what it stands on, then the creature");
+  assert.ok(at("drawLiving(ctx, frame, look, now") < at("if (lit) lightScene("), "then the light over all of it");
   assert.ok(at("if (lit) lightScene(") < at("rainDrops(ctx, art.rain"), "then the rain");
   assert.ok(at("rainDrops(ctx, art.rain") < at("scene.weather(ctx, now, wx, still)"), "then the spot's weather and the finish");
   // nothing in the scene's own drawing clears or cuts into what is already on the canvas
