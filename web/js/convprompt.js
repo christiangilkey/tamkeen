@@ -22,8 +22,8 @@
 
 import { ARABIC_VARIETIES } from "./coursedata.js";
 import { CHAT_TOPICS, DEBATE_TOPICS, LEVELS, levelInfo, scenario, scenariosOf } from "./conversedata.js";
-import { languageName, mockPastePrompt } from "./converse.js";
-import { promptV3 } from "./converse2.js";
+import { languageName, mockPastePrompt, playOf } from "./converse.js";
+import { backgroundNote, promptV3 } from "./converse2.js";
 import { exportRules } from "./chatwords.js";
 import { MAX_FOCUS, drillLines, focusLines, nextPoint, pointOf, pointsOf } from "./grammarladder.js";
 
@@ -165,6 +165,60 @@ export function buildPrompt(c, { lang, explain = "English", words = [], done = {
   const picked = Array.isArray(c && c.picked) ? c.picked : null;
   return promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand, picked), level: ch.level,
     extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus, { quiet })], spoken });
+}
+
+// ------------------------------------------------------------------ how formal the learner should be (prototype call_ask)
+// The owner, 2026-12-26: "ensure that the translations formality is appropriate to the level of speech in the
+// conversation". One rule for both places where a call shows something to say: what the learner typed (callscript.js
+// sayPrompt) and the suggestions (livehelp.js helpPrompt, its `manner`).
+
+/**
+ * The scene of the conversation these choices make, for a request beside the call: who the partner plays and what the
+ * learner was told. Only what the learner may know: never the partner's secret facts or the complication.
+ */
+export function sceneOf(c, { lang, words = 0, done = {} } = {}) {
+  const ch = settle(c, lang);
+  if (ch.mode === "grammar") {
+    const p = drillPoint(ch, lang, done);
+    return `a short speaking drill with a friendly native speaker who is also a patient teacher.${p ? ` The partner was told: ${p.drill}` : ""}`;
+  }
+  if (ch.mode === "opi") {
+    if (ch.item === INTERVIEW) return "a speaking interview: the partner is the interviewer, the learner the candidate, and they don't know each other. If the partner sets up a role-play in it, the roles in that decide while it lasts.";
+    const s = scenario(ch.item), play = playOf(ch.item);
+    const who = play ? play.who.replace(/\{([^{}]*)\}/g, (all, list) => list.split("|").join(" or ")) : "";
+    return `${who ? `the partner was told: "You are ${who}." ` : ""}The learner was told: "${s.you}"`;
+  }
+  const topic = ch.topic === "Just chat" ? "" : ch.topic;
+  if (!topic && words) return "the partner makes up an everyday situation and a role for itself, and says so at the start.";
+  return `a relaxed conversation with a friendly native speaker${topic ? `, about: ${topic}` : ""}.`;
+}
+
+// What the notes on each language (converse2.js backgroundNote) leave open about how formal to be.
+const MANNER = {
+  ar: "Being formal never means changing the kind of Arabic: stay in the one named here, and use its own polite words and forms of address (such as حضرتك where people say it).",
+  zh: "你 with friends and people of one's own age; 您 with older people, customers, officials and in formal settings.",
+  ja: "Humble and honorific forms (謙譲語, 尊敬語) towards a customer, a boss or a formal guest, as far as the learner's level allows.",
+  ko: "합쇼체 (-습니다) in formal meetings and interviews; -시- and 존댓말 words for older or higher people.",
+  fa: "تو only with close friends, family and children, شما with everyone else. Spoken forms among friends and in everyday service; fuller forms and customary courtesies (تعارف) in formal settings.",
+  pt: "você is the ordinary form; o senhor / a senhora with officials and older strangers.",
+};
+
+/**
+ * How formal the words given to the learner must be, as lines for a request. `scene`: sceneOf(); `opening`: the partner's
+ * first line, when the lines sent no longer reach back to it.
+ */
+export function mannerRule({ lang, variety = "", scene = "", opening = "" } = {}) {
+  const L = languageName(lang, variety);
+  const note = [backgroundNote(lang, variety), MANNER[lang]].filter(Boolean).join(" ");
+  return [
+    "HOW FORMAL. What you give the learner to say must fit how the learner should speak to this partner in this conversation: forms of address, speech level, courtesy. Decide it in this order:",
+    `1. The scene and who the partner is to the learner (a friend, a waiter, a boss, an examiner). The scene: ${scene || "not known."}`,
+    `2. How the partner speaks to the learner.${opening ? ` The partner opened with: "${String(opening).replace(/\s+/g, " ").trim().slice(0, 300)}"` : ""} The two needn't speak alike: someone older or higher may speak casually and still be owed the polite form.`,
+    "3. The learner's own lines, last of all: a learner often takes the wrong form, so never copy one that the scene or the partner speaks against.",
+    `Nothing said yet: the scene decides. If the scene doesn't settle it either, use the ordinary polite, neutral form of ${L}, the one for an adult one has just met.`,
+    "Carry it through the whole sentence, not only the pronoun: greeting, verb forms, choice of words, contractions, particles, how direct it is. Never stiffer or looser than a native speaker would be there, and never beyond the learner's level.",
+    note ? `What the partner was told about ${L} ("I" is the learner): ${note}` : "",
+  ].filter(Boolean).join("\n");
 }
 
 /** Lines put in just before a prompt's last paragraph ("Begin now ..."). */

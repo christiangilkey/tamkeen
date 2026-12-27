@@ -5,9 +5,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { playOf } from "../../web/js/converse.js";
+import { SCENARIOS } from "../../web/js/conversedata.js";
+import { helpPrompt } from "../../web/js/livehelp.js";
 import { cleanSay, sayPrompt, FIXES, PAUSE_SECONDS, SETTLE_MS, callScript, cleanFixes, corrected, corrector, fixPrompt, growing, worthChecking } from "../../web/js/callscript.js";
 import { makeCall, readMessage, setupMessage } from "../../web/js/voicecall.js";
-import { buildPrompt, opiItems, settle } from "../../web/js/convprompt.js";
+import { buildPrompt, mannerRule, opiItems, sceneOf, settle } from "../../web/js/convprompt.js";
 import { pointsOf } from "../../web/js/grammarladder.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -316,6 +319,67 @@ test("type your own: the request holds what was typed and the talk so far, and a
   assert.deepEqual(ask.schema.required, ["say", "meaning"]);
   assert.match(sayPrompt({ lang: "ar", level: "1", typed: "x" }).system, /vowel marks/);
   assert.match(sayPrompt({ lang: "es", typed: "x" }).user, /\(nothing yet\)/);
+});
+
+/** What the AI is told for something typed in a call with these choices, as components/voicecall.js puts it together. */
+function typedIn(choice, lang, typed, { lines = [], opening = "", words = 0 } = {}) {
+  const ch = settle(choice, lang);
+  return sayPrompt({ lang, variety: ch.variety, level: ch.level, typed, lines, manner: mannerRule({ lang, variety: ch.variety, scene: sceneOf(choice, { lang, words }), opening }) });
+}
+
+test("how formal: a casual friend, a formal meeting, an official, an interview", () => {
+  const friend = typedIn({ mode: "opi", level: "2", item: "borrowed" }, "fr", "I'm sorry").system;
+  assert.match(friend, /The scene: the partner was told: "You are a close friend of the learner/);
+  assert.match(friend, /Use vous with strangers and tu with friends/, "the language's own note, not a second one");
+  const formal = typedIn({ mode: "opi", level: "3", item: "partner" }, "de", "I'm sorry").system;
+  assert.match(formal, /senior representative of a partner company at a formal meeting/);
+  assert.match(formal, /Use Sie with strangers and du with friends/);
+  assert.match(typedIn({ mode: "opi", level: "2" }, "ja", "x").system, /the partner is the interviewer/);
+  assert.match(typedIn({ mode: "free", topic: "Food" }, "ko", "x").system, /friendly native speaker, about: Food\./);
+  assert.match(typedIn({ mode: "free" }, "es", "x", { words: 5 }).system, /makes up an everyday situation and a role/);
+});
+
+test("how formal: the scene first, then the partner, the learner's own lines last; polite and neutral when nothing says", () => {
+  const { system } = typedIn({ mode: "opi", level: "0", item: "cafe" }, "es", "the bill");
+  const at = ["1. The scene", "2. How the partner speaks", "3. The learner's own lines"].map((s) => system.indexOf(s));
+  assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2]);
+  assert.match(system, /never copy one that the scene or the partner speaks against/);
+  assert.match(system, /Nothing said yet: the scene decides/);
+  assert.match(typedIn({}, "es", "x").user, /\(nothing yet\)/);
+  assert.match(mannerRule({ lang: "es" }), /The scene: not known\.[\s\S]*ordinary polite, neutral form of Spanish/);
+  assert.match(system, /not only the pronoun/);
+  assert.match(mannerRule({ lang: "es", opening: "Buenas noches, ¿qué desea?" }), /opened with: "Buenas noches, ¿qué desea\?"/);
+});
+
+test("how formal: the kind of Arabic stays, and each language's forms are named", () => {
+  const lev = typedIn({ mode: "opi", level: "3", item: "partner", variety: "lev" }, "ar", "x").system;
+  assert.match(lev, /Give the way to say it out loud in Levantine Arabic/);
+  assert.match(lev, /Speak Levantine Arabic/);
+  assert.match(lev, /never means changing the kind of Arabic/);
+  for (const [lang, word] of [["zh", "您"], ["fa", "شما"], ["ko", "합쇼체"], ["ja", "尊敬語"], ["pt", "o senhor"], ["ru", "вы"], ["it", "Lei"], ["hi", "आप"]]) assert.ok(mannerRule({ lang }).includes(word), lang);
+});
+
+test("how formal: a typed \"politely\" or \"to my boss\" wins, and isn't said", () => {
+  const { system, user } = typedIn({ mode: "opi", level: "2", item: "borrowed" }, "es", "politely: can you wait?");
+  assert.match(user, /WANTS TO SAY: politely: can you wait\?$/);
+  assert.match(system, /"politely", "to my boss"[^\n]*isn't part of what to say[^\n]*before everything else/);
+});
+
+test("how formal: the scene never gives away what the learner has to find out", () => {
+  for (const s of SCENARIOS) {
+    const scene = sceneOf({ mode: "opi", level: s.level, item: s.id }, { lang: "es" });
+    assert.ok(scene.includes(s.you), s.id);
+    assert.ok(!/[{}|]/.test(scene), s.id);
+    for (const f of [...(playOf(s.id).facts || []), playOf(s.id).twist].filter(Boolean)) assert.ok(!scene.includes(f.slice(0, 25)), s.id);
+  }
+});
+
+test("how formal: the suggestions take the same rule, only with the switch on", () => {
+  const manner = mannerRule({ lang: "es", scene: "a café" });
+  assert.ok(helpPrompt({ lang: "es", manner }).system.includes(manner));
+  assert.ok(!/HOW FORMAL/.test(helpPrompt({ lang: "es" }).system));
+  assert.match(read("web/js/components/voicecall.js"), /manner: own \? manner\(\) : ""/);
+  assert.match(read("web/js/components/convpromptpanel.js"), /scene: sceneOf\(choice/);
 });
 
 test("type your own: only an answer that can be shown is shown", () => {

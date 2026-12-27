@@ -15,6 +15,7 @@ import { h, saveSettings, state } from "../app.js";
 import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../callage.js";
 import { changeLink } from "../onlineage.js";
 import { callAudio } from "../callaudio.js";
+import { mannerRule } from "../convprompt.js";
 import { cleanKey, askJson } from "../definer.js";
 import { transport } from "../define-service.js";
 import { CHECK_MS, hopeless, inTime, problemText } from "../hearcheck.js";
@@ -193,7 +194,7 @@ function fullScreen(el) {
 }
 
 function callSheet(opts, fromTap) {
-  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", useOwn = () => {} } = opts;
+  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", scene = "", useOwn = () => {} } = opts;
   const gap = NO_SPACE.includes(lang) ? "" : " ";
   const el = h(`<div class="vc lvh" data-view="ready">
     <div class="vc-top"><p class="lvh-status" role="status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state"></span></p>
@@ -229,8 +230,10 @@ function callSheet(opts, fromTap) {
     onSay: (text) => { if (audio) audio.sayingWord(text); },
     paused: (yes) => { full.paused.hidden = !yes; },
   });
+  /** How formal what the learner is given to say must be: one rule for what they type and for the suggestions. */
+  const manner = () => mannerRule({ lang, variety, scene, opening: script.opening(SAID) });
   const own = full && feature("call_ask") ? askView({
-    about: () => ({ lang, variety, explain, level: helpLevel(level), topic, lines: script.soFar(SAID) }),
+    about: () => ({ lang, variety, explain, level: helpLevel(level), topic, lines: script.soFar(SAID), manner: manner() }),
     ask: (prompt) => { if (!callsOpenNow()) throw new Error("NO_KEY"); return askJson({ provider: "gemini", model: "", key: savedKey(), effort: "low" }, prompt, transport); },
     row: (idea) => ideaRow(idea),
     trouble(e) {
@@ -363,7 +366,7 @@ function callSheet(opts, fromTap) {
     asking = true;
     const key = savedKey();
     try {
-      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus });
+      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, manner: own ? manner() : "" });
       const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas;
       if (live()) { if (got.length) showIdeas(got); else builtIn(); }
     } catch (e) {

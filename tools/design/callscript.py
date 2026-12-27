@@ -90,10 +90,10 @@ FAKE = r"""
         if (g.fail) return json({ status: g.fail, text: '{"error":{"message":"You exceeded your current quota"}}' });
         return answer({ heard: 'clear', mistakes: g.fixes[said] || [] });
       }
-      if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; return answer({ partner: '', ideas: g.ideas }); }
+      if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; g.ideaTold = JSON.stringify(req.body); return answer({ partner: '', ideas: g.ideas }); }
       if (user.includes('THE LEARNER WANTS TO SAY: ')) {
         const typed = user.split('THE LEARNER WANTS TO SAY: ')[1];
-        (g.typed = g.typed || []).push(user);
+        (g.typed = g.typed || []).push(user); g.told = JSON.stringify(req.body);
         await new Promise((r) => setTimeout(r, g.sayWait || 0));
         if (g.sayFail) return json({ status: g.sayFail, text: '{"error":{"message":"You exceeded your current quota"}}' });
         return answer((g.says || {})[typed] || { say: '', meaning: '' });
@@ -122,7 +122,7 @@ FAKE = r"""
 OPEN = """const { openVoiceCall } = await import('/js/components/voicecall.js'); const { buildPrompt, settle } = await import('/js/convprompt.js'); const { feature } = await import('/js/prototype.js');
   const { callStatus } = await import('/js/callage.js'); await callStatus();
   const lang = %s; window.__g.sent.length = 0; window.__g.asked.length = 0;
-  openVoiceCall({ lang, level: '2', explain: 'English', prompt: buildPrompt(settle({}, lang), { lang, call: true, quiet: feature('call_script') }) });
+  openVoiceCall({ lang, level: '2', scene: 'dinner with a close friend', explain: 'English', prompt: buildPrompt(settle({}, lang), { lang, call: true, quiet: feature('call_script') }) });
   await new Promise((r) => setTimeout(r, 900)); return document.querySelector('.vc') ? document.querySelector('.vc').dataset.view : 'none';"""
 
 ES = {
@@ -412,6 +412,7 @@ async def play_ask(page):
         check(f"{name}: the answer, with its meaning", json.loads(await page.js(rows)) == [["Prefiero cocinar en casa, es más barato.", "I'd rather cook at home, it's cheaper."]], await page.js(rows))
         check(f"{name}: nothing went into the call or the script", await page.js("return __g.sent.length;") == sent and await page.js(SCRIPT) == script and await page.js("return __g.asked.length;") == 1)
         check(f"{name}: the talk so far went with it", "PARTNER: ¡Qué bien! ¿Quieres venir a cenar?" in await page.js("return __g.typed.at(-1);"))
+        check(f"{name}: how formal to be went with it, and with the suggestions", await page.js("return [__g.told, __g.ideaTold].every((x) => x.includes('HOW FORMAL') && x.includes('dinner with a close friend') && x.includes('usted with strangers'));"))
         await page.shot(f"ask-{name}-answer")
         await type_in("yo querer ir contigo", enter=False)
         await page.tap("document.querySelector('.vc-ask-go')")

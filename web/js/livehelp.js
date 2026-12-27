@@ -45,9 +45,9 @@ const text = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
 /**
  * The request for what to say next. `heard`: the AI's lines so far (newest last); `fresh`: the piece just written
  * down; `mixed`: the piece may hold the learner's voice too (heard through the microphone); `focus`: ladder points
- * [{title, drill}] the learner ticked; `topic`: what they said the talk is about (typed or tapped), if anything.
+ * [{title, drill}] the learner ticked; `manner`: how formal the ideas must be (convprompt.js mannerRule; none: not said); `topic`: what they said the talk is about (typed or tapped), if anything.
  */
-export function helpPrompt({ lang, variety = "", explain = "English", level = "2", topic = "", heard = [], fresh = "", mixed = false, focus = [] } = {}) {
+export function helpPrompt({ lang, variety = "", explain = "English", level = "2", topic = "", heard = [], fresh = "", mixed = false, focus = [], manner = "" } = {}) {
   const L = languageName(lang, variety);
   const info = levelInfo(level);
   const lines = heard.map(text).filter(Boolean).slice(-KEEP_LINES);
@@ -57,6 +57,7 @@ export function helpPrompt({ lang, variety = "", explain = "English", level = "2
     topic ? `What they are talking about: ${text(topic)}.` : "Work out what they are talking about from the partner's lines.",
     points.length ? `The learner wants to practise: ${points.map((p) => p.title).join("; ")}. Make at least one idea use one of these naturally (kind "focus").` : "",
     `Give up to ${SUGGESTIONS} short ideas, each one or two spoken sentences the learner could say straight away in ${L}: one that answers the partner's last line, one that asks something back, and one that takes the talk a step further. Keep them at the learner's level, natural and spoken, never a list or a lecture.`,
+    manner,
     `Write "text" in ${L}${lang === "ar" && Number(info.id) <= 1 ? ", with full vowel marks" : ""} and "meaning" in ${explain}.`,
     mixed
       ? `THE NEW PIECE was heard through a microphone, so it may hold the learner's own voice as well as the partner's, and words a speech recogniser got wrong. In "partner", give only the partner's words from it (the partner asks, explains and leads; the learner answers, often more simply), tidied but not rewritten; empty if it is all the learner's.`

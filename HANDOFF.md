@@ -13199,7 +13199,9 @@ be trusted, when to ask), `components/callscript.js` (the script on the screen a
   exact silence between words.
 - **Type your own** (prototype `call_ask`, hidden): `components/callask.js`, the request in `callscript.js` (`sayPrompt`,
   `cleanSay`). One request on the key for calls each time the learner asks, with the last 8 lines of the call. Nothing goes into
-  the call, the script or the corrections. With a phone's keyboard up the call takes what the keyboard leaves (`room()` in
+  the call, the script or the corrections. **How formal** (the owner, 2026-12-26): `sceneOf()` and `mannerRule()` in
+  `convprompt.js`, one rule for what is typed and, with the switch on, for the suggestions too: the scene first, then how the
+  partner speaks, the learner's own lines last; "politely" or "to my boss" in what is typed wins. With a phone's keyboard up the call takes what the keyboard leaves (`room()` in
   `components/voicecall.js`).
 - **Checks:** `tests/js/micmeter.test.mjs`, `callscript.test.mjs`; `tools/design/callscript.py OUTDIR --part highlight`, `--part
   meter` (hears a sound file) and `--part ask`. Never yet tried with a real microphone, a real phone keyboard or the real AI.
