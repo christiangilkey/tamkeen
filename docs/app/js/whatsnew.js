@@ -9,6 +9,12 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.8",
+  "Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.",
+  "Type what you want to say in a call, and Tamkeen shows you how to say it.",
+  "Suggestions in a call can use words from folders you choose, and they match how formal the conversation is.",
+  "A correction in a call now lights up as a whole, not one word at a time.",
+  "The chest button in Adventure stays easy to read under the mouse.");
 notes("0.99.7",
   "The voice call now fills the whole screen and writes down what you both say. You can tap any word right away.",
   "Your mistakes in a call get a line through them. Tap one to see why, or turn corrections off.",
@@ -726,7 +732,7 @@ export function compareVersions(a, b) {
 // (versionbanner.js), and its GitHub release isn't marked "latest", which is what the installed apps ask before they
 // say "Tamkeen … is available" (.github/workflows/release.yml). Its lines still go in the changelog, and in the list
 // the next major release shows.
-const MAJOR = new Set([]);
+const MAJOR = new Set(["0.99.8"]); // (0.99.8: the call overhaul, the owner, 2026-12-26)
 const ALL_ANNOUNCED_TO = "0.99.5";
 
 /** Is `version` one the app announces? */

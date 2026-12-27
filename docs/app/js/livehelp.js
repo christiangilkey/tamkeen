@@ -40,14 +40,20 @@ export const HELP_SCHEMA = {
   additionalProperties: false,
 };
 
+const used = { type: "array", items: { type: "object", properties: { word: str, as: str }, required: ["word", "as"], additionalProperties: false } };
+/** The same with the learner's own words to use: each idea names those it used. */
+const HELP_WORDS_SCHEMA = { ...HELP_SCHEMA, properties: { ...HELP_SCHEMA.properties, ideas: { ...HELP_SCHEMA.properties.ideas,
+  items: { ...idea, properties: { ...idea.properties, used }, required: [...idea.required, "used"] } } } };
+
 const text = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
 
 /**
  * The request for what to say next. `heard`: the AI's lines so far (newest last); `fresh`: the piece just written
  * down; `mixed`: the piece may hold the learner's voice too (heard through the microphone); `focus`: ladder points
- * [{title, drill}] the learner ticked; `topic`: what they said the talk is about (typed or tapped), if anything.
+ * [{title, drill}] the learner ticked; `manner`: how formal the ideas must be (convprompt.js mannerRule; none: not said);
+ * `words`: words of the learner's own to use (callwords.js wordsRule; each idea then says which it used); `topic`: what they said the talk is about (typed or tapped), if anything.
  */
-export function helpPrompt({ lang, variety = "", explain = "English", level = "2", topic = "", heard = [], fresh = "", mixed = false, focus = [] } = {}) {
+export function helpPrompt({ lang, variety = "", explain = "English", level = "2", topic = "", heard = [], fresh = "", mixed = false, focus = [], manner = "", words = "" } = {}) {
   const L = languageName(lang, variety);
   const info = levelInfo(level);
   const lines = heard.map(text).filter(Boolean).slice(-KEEP_LINES);
@@ -57,6 +63,8 @@ export function helpPrompt({ lang, variety = "", explain = "English", level = "2
     topic ? `What they are talking about: ${text(topic)}.` : "Work out what they are talking about from the partner's lines.",
     points.length ? `The learner wants to practise: ${points.map((p) => p.title).join("; ")}. Make at least one idea use one of these naturally (kind "focus").` : "",
     `Give up to ${SUGGESTIONS} short ideas, each one or two spoken sentences the learner could say straight away in ${L}: one that answers the partner's last line, one that asks something back, and one that takes the talk a step further. Keep them at the learner's level, natural and spoken, never a list or a lecture.`,
+    manner,
+    words,
     `Write "text" in ${L}${lang === "ar" && Number(info.id) <= 1 ? ", with full vowel marks" : ""} and "meaning" in ${explain}.`,
     mixed
       ? `THE NEW PIECE was heard through a microphone, so it may hold the learner's own voice as well as the partner's, and words a speech recogniser got wrong. In "partner", give only the partner's words from it (the partner asks, explains and leads; the learner answers, often more simply), tidied but not rewritten; empty if it is all the learner's.`
@@ -64,14 +72,14 @@ export function helpPrompt({ lang, variety = "", explain = "English", level = "2
     "Return only the JSON object.",
   ].filter(Boolean).join("\n");
   const user = `THE PARTNER SO FAR:\n${lines.length ? lines.join("\n") : "(nothing yet)"}\n\nTHE NEW PIECE:\n${text(fresh) || "(nothing new)"}`;
-  return { system: sys, user, schema: HELP_SCHEMA, maxTokens: 900 };
+  return { system: sys, user, schema: words ? HELP_WORDS_SCHEMA : HELP_SCHEMA, maxTokens: 900 };
 }
 
 /** An answer tidied: {partner, ideas: [{text, meaning, kind}]}; ideas empty when the AI gave nothing usable. */
 export function cleanHelp(answer) {
   const a = answer && typeof answer === "object" ? answer : {};
   const ideas = (Array.isArray(a.ideas) ? a.ideas : [])
-    .map((i) => ({ text: text(i && i.text), meaning: text(i && i.meaning), kind: ["answer", "question", "focus"].includes(i && i.kind) ? i.kind : "answer" }))
+    .map((i) => ({ text: text(i && i.text), meaning: text(i && i.meaning), kind: ["answer", "question", "focus"].includes(i && i.kind) ? i.kind : "answer", ...(Array.isArray(i && i.used) ? { used: i.used.slice(0, 6) } : {}) }))
     .filter((i) => i.text && i.text.length <= 300)
     .slice(0, SUGGESTIONS);
   return { partner: text(a.partner).slice(0, 1200), ideas };
