@@ -5,6 +5,7 @@ checked, so adding one needs no new test."""
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -132,6 +133,29 @@ def test_a_ready_drawn_flight_is_lifted_with_all_it_wears(copy):
         assert all(b["at"][s][:2] == [v[0], v[1] - 9] for s, v in a["at"].items())
         ys, xs = np.nonzero(b["shirt"])
         assert (b["src"][0][ys, xs] == a["src"][0][ys + 9, xs]).all(), "the shirt's pattern stays on the same body pixels"
+
+
+def test_dark_creatures_and_dark_ground_are_measured():
+    """darkrim.js: who gets a rim on dark ground goes by the drawing's own brightness, and the grounds' brightness is
+    their tiles' own. (A creature drawn afresh later is judged the same way: change the names here if that is right.)"""
+    js = (beasts.OUT.parents[2] / "js" / "game" / "darkrim.js").read_text(encoding="utf-8")
+    pixel, share = (float(x) for x in re.search(r"DARK_PIXEL = (\d+), DARK_SHARE = ([\d.]+)", js).groups())
+    lum = lambda a: a[..., :3].astype(float) @ [0.299, 0.587, 0.114]  # noqa: E731
+    dark = set()
+    for i in IDS:
+        a = np.pad(np.array(Image.open(beasts.OUT / "new" / i / "idle.png").convert("RGBA")), ((1, 1), (1, 1), (0, 0)))
+        look = re.search(rf"\n  {i}: .*?cell: \[(\d+), (\d+)", (beasts.OUT.parents[2] / "js" / "game" / "beasts_new.js").read_text(encoding="utf-8"), re.S)
+        cw, ch = (int(v) for v in look.groups())
+        a = a[: ch + 2, : cw + 2].copy()
+        a[-1], a[:, -1] = 0, 0
+        m = a[..., 3] > 0
+        inner = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+        if (lum(a)[inner] < pixel).mean() >= share:
+            dark.add(i)
+    assert dark == {"cat", "firefly", "rock_golem"}
+    for name, v in re.findall(r"(\w+): (\d+)", js[js.index("GROUND_LUM = {"):js.index("const PLAIN")]):
+        a = np.array(Image.open(beasts.OUT.parents[1] / "battle" / "terrain" / f"{name}_fill.png").convert("RGBA"))
+        assert abs(lum(a)[a[..., 3] > 0].mean() - int(v)) <= 1, name
 
 
 def spoil(folder: Path, name: str, at, colour):

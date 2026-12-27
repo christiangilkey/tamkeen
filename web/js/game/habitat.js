@@ -82,6 +82,7 @@ import { gateScene } from "./covegate-ui.js";
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
+import { GROUND_LUM, nightLum, rimWatch } from "./darkrim.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
@@ -507,6 +508,7 @@ export function habitat() {
   // A creature that rests lying down (the forest stag) gets up before it walks and lies back down when it stops: its
   // `rise` frames, forwards then backwards. How long that takes (0: it has none).
   const riseMs = (look) => { const r = drawingOf(look).anims.rise; return r ? r.ms.reduce((s, v) => s + v, 0) : 0; };
+  const rim = rimWatch(); // (a dark creature on dark ground: darkrim.js)
   const emote = (id, secs = 1.8) => { if (id) { pet.emote = id; pet.emoteT = secs; } };
   // It rains on about one day in four (daylight.js: the farm page and the pond share the village's weather).
   const rainy = () => !snowy() && rainyOn();
@@ -1678,7 +1680,8 @@ export function habitat() {
         if (scale !== 1) ctx.scale(scale, scale); // (smaller at the back of the room)
         const tint = farmOn() && game.creature && game.creature.tint && game.creature.tint.until > Date.now() / 1000 ? game.creature.tint.hue : 0;
         if (tint) ctx.filter = `hue-rotate(${tint}deg)`; // (slice 4: a Berry tart or a Moon jelly, for a day)
-        drawLiving(ctx, frame, look, now); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
+        const ground = inCave() ? GROUND_LUM.cave_floor : outside() && !inHall() ? nightLum(GROUND_LUM.grass, nightShare(hour)) : GROUND_LUM.wood_floor;
+        drawLiving(ctx, frame, look, now, rim(ground, now)); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
         ctx.filter = "none";
         ctx.restore();
       }

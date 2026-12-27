@@ -8,15 +8,17 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
-import { DECALS, PROPS, SHEETS, TILE, drawCorners, propCell } from "./battlemap.js";
+import { DECALS, PROPS, SHEETS, TILE, drawCorners, propCell, tileAt } from "./battlemap.js";
 import { motionLength, motionPose, startMotion } from "./attackmotion.js";
-import { PLACE_LIGHT, ROOM, WADES, eggCrack, eggLean, growShare, hatchShare, newActor, order, placeMap, showFits, stepActor, windowOf, zoomOf } from "./creatureplaces.js";
+import { PLACE_LIGHT, PLACE_LIGHT_DARK, ROOM, WADES, eggCrack, eggLean, growShare, hatchShare, newActor, order, placeMap, showFits, stepActor, windowOf, zoomOf } from "./creatureplaces.js";
 import { calm } from "./daylight-ui.js";
 import { describe, isGrown, stageOf } from "./genome.js";
 import { isHungry } from "./idle.js";
 import { hungrySignHtml } from "./hunger-ui.js";
 import { elementBadge } from "./movesui.js";
-import { animAt, composeCreature, dressEgg, drawLiving, eggFile, loadImage } from "./render.js";
+import { newLook } from "./creatureart.js";
+import { groundLum, rimWatch } from "./darkrim.js";
+import { animAt, composeCreature, dressEgg, drawLiving, eggFile, isDark, loadImage } from "./render.js";
 
 // Screen dots for each of the art's: the one at home twice the art's size; the others about one and a half, so the
 // widest creature is wholly inside its window with room to spare (creatureplaces.zoomOf makes it a whole number of the
@@ -127,7 +129,11 @@ function scene(g, zoom = ZOOM_CARD) {
   const look = describe(g);
   const egg = isEgg(g);
   const wade = !egg && WADES.has(g.type);
-  const light = PLACE_LIGHT[g.type] || null;
+  let light = PLACE_LIGHT[g.type] || null;
+  // (a dark creature in its new look stands on a lighter patch, under a lighter night: known once its picture is in)
+  let dark = egg || !newLook(look.beast) ? false : null;
+  const rim = rimWatch();
+  if (dark === null) isDark(look).then((v) => { dark = v; if (v) light = PLACE_LIGHT_DARK[g.type] || light; it.dirty = true; }, () => { dark = false; it.dirty = true; });
   const alive = !egg && !!(look.tint && look.tint.kind); // (a colouring that shimmers by itself: drawn every frame)
   const it = { el, dirty: true, seen: false, ready: false, draw }; // (`ready`: its land and its own picture are drawn)
   let ctx = null, map = null, win = null, actor = null, ground = null, props = [], shadow = null, eggPic = null, cracks = [], bed = null, clock = 0, groundAt = 0, room = null, shownAs = "";
@@ -154,6 +160,7 @@ function scene(g, zoom = ZOOM_CARD) {
   }
 
   function begin() {
+    if (dark === null) return false; // (the next frame asks again)
     const z = zoomOf(zoom, window.devicePixelRatio || 1);
     const w = Math.ceil(el.parentNode.clientWidth / z), hgt = Math.ceil(el.parentNode.clientHeight / z);
     if (w < 8 || hgt < 8) return false;
@@ -162,7 +169,7 @@ function scene(g, zoom = ZOOM_CARD) {
     ctx = el.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     map = placeMap(g.type);
-    win = windowOf(map, g.seed, w, hgt, g.type, wade);
+    win = windowOf(map, g.seed, w, hgt, g.type, wade, dark);
     actor = newActor(win, g.seed);
     // (the ground and what stands on it come in together, so the place never changes under the creature's feet)
     Promise.all([groundOf(map, win, light), propsOf(map, win, light).catch(() => [])])
@@ -224,7 +231,8 @@ function scene(g, zoom = ZOOM_CARD) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale((body.flip || 1) * (body.sx || 1), body.sy || 1);
     }
-    drawLiving(ctx, pic, look, still ? 0 : now); // (as drawImage(pic, -FRAME / 2, -FRAME), with a colouring's particles)
+    const ground = dark ? groundLum((tx, ty) => tileAt(map, tx, ty), actor.x, actor.y) : 100; // (a rim only when it strolls into real shade)
+    drawLiving(ctx, pic, look, still ? 0 : now, dark && rim(ground, now)); // (as drawImage(pic, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     return true;
   }

@@ -12,7 +12,10 @@ const { PROTOTYPES, setPrototype } = await import("../../web/js/prototype.js");
 const { BEASTS, ITEMS, canWear } = await import("../../web/js/game/data.js");
 const { NEW_LOOKS } = await import("../../web/js/game/beasts_new.js");
 const { newLook } = await import("../../web/js/game/creatureart.js");
-const { animAt, beastHeight, dashOf, drawingOf, eggFile } = await import("../../web/js/game/render.js");
+const { animAt, beastHeight, dashOf, drawingOf, eggFile, isDark } = await import("../../web/js/game/render.js");
+const { DARK_GROUND, LIGHT_GROUND, RIM, RIM_MS, darkShare, groundLum, nightLum, rimPixels, rimWatch } = await import("../../web/js/game/darkrim.js");
+const { placeMap, windowOf } = await import("../../web/js/game/creatureplaces.js");
+const { tileAt } = await import("../../web/js/game/battlemap.js");
 const { beastOf, bodyHue, describe, newGenome } = await import("../../web/js/game/genome.js");
 const { fighter } = await import("../../web/js/game/battle.js");
 
@@ -115,6 +118,40 @@ test("a leap for a dash, a seat for a sleep: only where one is drawn, and only w
   assert.equal(animAt(griffin, "idle", 0).anim, "idle", "awake it stands");
   assert.equal(animAt(griffin, dashOf(griffin), 0).anim, "fly");
   assert.equal(animAt({ beast: "cat", size: "m" }, dashOf({ beast: "cat", size: "m" }), 0).anim, "walk");
+});
+
+test("a rim is put round a picture, and only its empty edge changes", () => {
+  const w = 5, px = new Uint8ClampedArray(w * w * 4);
+  for (const [x, y] of [[2, 2], [2, 3]]) px.set([46, 34, 47, 255], (y * w + x) * 4);
+  assert.equal(darkShare(px, w, w), 0, "nothing inside its outline");
+  assert.equal(rimPixels(px, w, w), 6);
+  const at = (x, y) => [...px.slice((y * w + x) * 4, (y * w + x) * 4 + 4)];
+  assert.deepEqual(at(2, 2), [46, 34, 47, 255]);
+  assert.deepEqual(at(2, 1), [...RIM, 255]);
+  assert.deepEqual(at(1, 1), [0, 0, 0, 0], "corners stay open");
+});
+
+test("the rim comes on dark ground and doesn't flicker", () => {
+  const cave = () => "cave_floor", grass = () => "grass", snow = () => "snow";
+  assert.ok(groundLum(cave, 50, 50) < DARK_GROUND && groundLum(grass, 50, 50) > LIGHT_GROUND && groundLum(() => null, 5, 5) > LIGHT_GROUND);
+  assert.ok(nightLum(groundLum(grass, 50, 50), 1) < DARK_GROUND, "the meadow at night");
+  assert.ok(nightLum(groundLum(snow, 50, 50), 1) > LIGHT_GROUND, "never on snow");
+  const rim = rimWatch();
+  assert.equal(rim(50, 0), true, "at once when it first shows");
+  assert.equal(rim(75, 5000), true, "between the two it stays as it is");
+  assert.equal(rim(100, 6000), false);
+  assert.equal(rim(20, 6000 + RIM_MS - 1), false, "not again so soon");
+  assert.equal(rim(20, 6000 + RIM_MS), true);
+});
+
+test("no old look is ever dark, and a dark one stands on a lighter patch of its land", async () => {
+  for (const b of BEASTS) assert.equal(await isDark({ beast: b.id, size: "m" }), false);
+  const map = placeMap("dusk"), grounds = (light) => Array.from({ length: 40 }, (_, k) => windowOf(map, k * 7919, 130, 100, "dusk", false, light).spot)
+    .map((s) => groundLum((x, y) => tileAt(map, x, y), s.x, s.y));
+  const mean = (l) => l.reduce((a, v) => a + v, 0) / l.length;
+  assert.ok(mean(grounds(true)) > mean(grounds(false)) + 10);
+  assert.ok(Math.min(...grounds(true)) >= DARK_GROUND, "none in the shade");
+  assert.deepEqual(windowOf(map, 9, 130, 100, "dusk"), windowOf(map, 9, 130, 100, "dusk", false, false));
 });
 
 test("a kind that lost its wings may wear something on its back only while its new look shows", () => {

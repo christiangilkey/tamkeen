@@ -35,6 +35,7 @@ import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBatt
 import * as arena from "./battlemap.js";
 import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
+import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
@@ -1640,6 +1641,17 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
   }
+  // A dark creature on dark ground gets a rim (darkrim.js; only with its new look): how bright the ground is behind each,
+  // under the arena's light or the hour's.
+  const rims = new Map(), tileId = (tx, ty) => arena.tileAt(map, tx, ty);
+  function rimAt(who, x, y, now) {
+    if (!feature("creatures_new_art")) return false;
+    if (!rims.has(who)) rims.set(who, rimWatch());
+    const lum = groundLum(tileId, x, y);
+    if (!litNow) return rims.get(who)(lum * (SHADE[LOOK ? LOOK.light : map.light] || 1), now);
+    const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf() });
+    return rims.get(who)(nightLum(lum, sky.indoor ? 1 : nightShare(sky.hour)), now);
+  }
   function drawAlly(a, now) {
     if (a.fainted && (!a.act || a.act.t > 0.5)) return;
     const f = { look: a.look };
@@ -1653,7 +1665,7 @@ export function runLiveBattle(setup, vocab) {
     if (k !== 1) ctx.scale(k, k);
     if (shadow) ctx.drawImage(shadow, -Math.round(shadow.width / 2), -Math.floor(shadow.height / 2));
     if (a.face < 0) ctx.scale(-1, 1);
-    if (img) drawLiving(ctx, img, a.look, now);
+    if (img) drawLiving(ctx, img, a.look, now, rimAt(`ally:${a.id}`, a.x, a.y, now));
     ctx.restore();
     ctx.font = "8px Pixelify Sans, monospace";
     ctx.textAlign = "center";
@@ -1972,7 +1984,7 @@ export function runLiveBattle(setup, vocab) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale(body.flip * body.sx, body.sy);
     }
-    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
+    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now, rimAt(side, c.x, c.y, now)); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);
     const heldK = HOLDING && !c.charging ? heldShare(side) : 0; // (a move held for its heavy version: it gathers power as it charges)

@@ -7,6 +7,7 @@ import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.j
 import { eggArt, newDir, newLook } from "./creatureart.js";
 import { beastOf } from "./genome.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
+import { DARK_SHARE, darkShare, rimPixels } from "./darkrim.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
 
@@ -686,6 +687,39 @@ const actOffset = (act, t) => {
   if (act === "faint") return [0, Math.round(4 * t)];
   return [0, 0];
 };
+// Dark creatures (darkrim.js; only with the new looks): which ones are, by their own standing picture in their own
+// colours, and which composed frames may get a rim on dark ground. A colouring with an edge or a finish of its own
+// (the champion's gold, forms.js) keeps to that.
+const darkOnes = new Map(); // a drawing's key and colouring -> whether it is dark
+const mayRim = new WeakSet(), rims = new WeakMap(); // composed frames; a frame -> the same with its rim
+/** Whether a creature is a dark one (false for every old look). */
+export async function isDark(look) {
+  const b = drawingOf(look), kind = look.tint && look.tint.kind;
+  if (!newLook(look.beast) || kind === "champion" || FORM_KINDS.has(kind)) return false;
+  const id = `${b.dir}|${look.tint ? JSON.stringify(look.tint) : ""}`;
+  if (!darkOnes.has(id)) {
+    drawn.set(b.dir, b);
+    const sheet = await layer(`${b.dir}idle.png`, look.tint || null);
+    if (!sheet) return false; // (not here yet: asked again with the next frame)
+    darkOnes.set(id, darkShare(pixelsOf(sheet), sheet.width, b.anims.cell[1], b.anims.cell[0]) >= DARK_SHARE);
+  }
+  return darkOnes.get(id);
+}
+function rimmed(frame) {
+  if (!mayRim.has(frame)) return frame;
+  if (!rims.has(frame)) {
+    const c = document.createElement("canvas");
+    c.width = frame.width; c.height = frame.height;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(frame, 0, 0);
+    const data = g.getImageData(0, 0, c.width, c.height);
+    rimPixels(data.data, c.width, c.height);
+    g.putImageData(data, 0, 0);
+    rims.set(frame, c);
+  }
+  return rims.get(frame);
+}
+
 export async function composeCreature(look, pose = {}) {
   const b = drawingOf(look);
   const dir = b.dir;
@@ -759,6 +793,7 @@ export async function composeCreature(look, pose = {}) {
   item("neck");
   item("held");
   ctx.globalAlpha = 1;
+  if (pose.act !== "faint" && newLook(look.beast) && await isDark(look)) mayRim.add(c);
   return c;
 }
 
@@ -783,12 +818,13 @@ function frameBox(look) {
  * Draw a composed creature `frame` (composeCreature) with its feet at (0, 0) of `ctx`'s current transform, as
  * `ctx.drawImage(frame, -FRAME / 2, -FRAME)` does, plus what moves in a colouring earned by a feat: a ripple or a
  * glitch, a shine, and its particles (forms.js). `now`: milliseconds (performance.now()). Cheap: a handful of
- * rectangles, and a few more drawImage calls while a ripple or glitch is on.
+ * rectangles, and a few more drawImage calls while a ripple or glitch is on. `dark`: it stands against dark ground, so
+ * a dark creature gets its rim (darkrim.js; nothing for the others, nor for any old look).
  */
-export function drawLiving(ctx, frame, look, now = performance.now()) {
+export function drawLiving(ctx, frame, look, now = performance.now(), dark = false) {
   if (!frame) return;
   const kind = look && look.tint && look.tint.kind;
-  if (!FORM_KINDS.has(kind)) { ctx.drawImage(frame, -FRAME / 2, -FRAME); return; }
+  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -FRAME / 2, -FRAME); return; }
   const seed = seedOf(look.beast);
   const rows = formRows(kind, now, seed, frame.height);
   const drawRows = (g, ox, oy) => { // the frame, each run of rows shifted as `rows` says

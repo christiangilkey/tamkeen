@@ -223,7 +223,7 @@ test("with the prototype off the page is as it was: the list asks the switch fir
 test("the new page saves nothing, pays nothing, ranks nothing, and takes names from the one place they live", () => {
   const ui = read("web/js/game/creatures-lively.js"), pure = read("web/js/game/creatureplaces.js");
   const imports = (src) => [...src.matchAll(/^import [^\n]* from "([^"]+)";$/gm)].map((m) => m[1]);
-  assert.deepEqual(imports(pure).sort(), ["./battlemap.js", "./data.js"], "the places are worked out without the screen");
+  assert.deepEqual(imports(pure).sort(), ["./battlemap.js", "./darkrim.js", "./data.js"], "the places are worked out without the screen");
   for (const banned of ["rules.js", "store", "save", "profile", "shop.js", "beasts.js"]) assert.ok(!imports(ui).some((f) => f.includes(banned)), `no ${banned}`);
   assert.ok(!/beastById|BEASTS/.test(ui), "a creature's name comes from the page (title), never worked out here");
   assert.equal(ui.split(".name").length - 1, 1, "the one look at a name: whether its owner gave it one (so it is never translated)");

@@ -6,6 +6,7 @@
 // window is a piece of it, chosen by the creature's own seed, so the same creature is always found in the same spot
 // and two creatures of one element are in different parts of the same land.
 import { PROPS, TILE, WATERY, canStand, generateMap, tileAt } from "./battlemap.js";
+import { GROUND_LUM, groundLum } from "./darkrim.js";
 import { GROWN, STAGES } from "./data.js";
 
 /** The land of each element: the arena theme its ground is drawn from. */
@@ -28,6 +29,8 @@ export const SIGN_SHARE = 0.3;      // the share of a window its element's own g
 export const SIGN_LEAST = 0.05;     // under this share, the window hardly shows the element's ground at all
 /** The light of a land, laid over its ground and what stands on it (never over the creature): Dusk's is night. */
 export const PLACE_LIGHT = { dusk: { color: "#141046", alpha: 0.46 } };
+/** The same behind a dark creature (darkrim.js; only with its new look): a lighter night, so it stands out against it. */
+export const PLACE_LIGHT_DARK = { dusk: { color: "#141046", alpha: 0.2 } };
 const PLACE_SEED = 11;
 
 export const WALK_SPEED = 22;       // art px a second: a stroll
@@ -152,13 +155,26 @@ function fits(map, spot, w, h) {
   return spot.y - y0 >= feetAt(h) && spot.x - x0 >= Math.min(ROOM.side, w / 2) && x0 + w - spot.x >= Math.min(ROOM.side, w / 2);
 }
 
+/** How light the ground is behind a creature standing at `spot`, all the way up its window (as wide as it strolls). */
+export function lightAt(map, spot, h) {
+  let sum = 0, n = 0;
+  for (let y = spot.y + 8; y > spot.y - feetAt(h); y -= TILE) for (let x = spot.x - 40; x <= spot.x + 40; x += TILE) {
+    const id = tileAt(map, Math.floor(x / TILE), Math.floor(y / TILE));
+    if (id != null) { sum += GROUND_LUM[id] ?? 100; n++; }
+  }
+  // (right behind its body counts double: that is what its shape is seen against)
+  return n ? (sum / n + 2 * groundLum((tx, ty) => tileAt(map, tx, ty), spot.x, spot.y)) / 3 : 0;
+}
+
 /**
  * The window of creature `seed` on its land, `w` x `h` art px: {x0, y0, w, h, spot}. `spot` (land px) is where it
  * starts: low in the window (feetAt), with its head in view. `type`: its element, so the window is one of those that
- * show what the element is made of (signSpots). `wade`: it may stand in the shallows.
+ * show what the element is made of (signSpots). `wade`: it may stand in the shallows. `light`: for a dark creature,
+ * one of the spots with the lightest ground behind it (the best third, at least 3).
  */
-export function windowOf(map, seed, w, h, type = null, wade = false) {
-  const list = type && SIGNS[type] ? signSpots(map, type, w, h, wade) : openSpots(map, wade).filter((spot) => fits(map, spot, w, h));
+export function windowOf(map, seed, w, h, type = null, wade = false, light = false) {
+  let list = type && SIGNS[type] ? signSpots(map, type, w, h, wade) : openSpots(map, wade).filter((spot) => fits(map, spot, w, h));
+  if (light && list.length > 1) list = list.map((s) => [s, lightAt(map, s, h)]).sort((a, b) => b[1] - a[1]).slice(0, Math.max(3, Math.ceil(list.length / 3))).map(([s]) => s);
   const spot = list.length ? list[mix(seed, 3) % list.length] : { x: map.width / 2, y: map.height / 2 };
   const [x0, y0] = cornerOf(map, spot, w, h);
   return { x0, y0, w, h, spot: { x: spot.x, y: spot.y } };
