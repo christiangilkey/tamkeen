@@ -29,6 +29,9 @@ An action may instead be ready-drawn frames, one picture each (a walk made with 
                                                                              sheet (_anim_preview.png) in the creature's folder
     .venv/Scripts/python tools/game_art/anim.py zoom <id> <anim> [--hatchling]  every frame of one animation at 8x with a
                                                                              pixel grid (_anim_zoom.png), for checking seams
+    .venv/Scripts/python tools/game_art/anim.py measure <id> <pictures> <frames> [--hatchling]
+                                         ready-drawn frames (pictures: walk_{}.png): a first `follow` for them, measured
+                                                                             (check it by eye with a hat on: preview)
     (beasts.py build writes the game's frames with write())
 
 Part letters: b body, h head, t tail, W near wing, w far wing, F near fore leg, f far fore leg, R near hind leg
@@ -756,6 +759,30 @@ def start(cid: str, spec: dict, form: str = "juvenile", force: bool = False) -> 
     return out
 
 
+def measure(cid: str, pictures: str, n: int, form: str = "juvenile") -> dict:
+    """A first `follow` for ready-drawn frames (Look.ready): the head by where its own pixels fit best, the body by how
+    far the line of its back has risen or sunk. What a creature holds is left still: that is a choice, not a fact."""
+    rig, rows, pal = beasts.load(cid, form)
+    parts = [r for r in (SRC / cid / NAMES[form][1]).read_text(encoding="utf-8").split() if r]
+    head = [(x, y, rows[y][x]) for y, r in enumerate(parts) for x, p in enumerate(r) if p == "h"]
+    bx = rig["sockets"]["back"][0]
+    cols = [x for x in range(bx - 8, bx + 9) if any(r[x] == "b" for r in parts)]
+    out = {"head": [], "body": [], "held": [[0, 0]] * n}
+    for k in range(n):
+        fr = beasts.letters_of(SRC / cid / pictures.format(k), pal)
+        h, w = len(fr), len(fr[0])
+        fit = lambda dx, dy: sum(0 <= y + dy < h and 0 <= x + dx < w and fr[y + dy][x + dx] == ch for x, y, ch in head)  # noqa: B023, E731
+        out["head"].append(list(max(((dx, dy) for dy in range(-6, 7) for dx in range(-6, 7)), key=lambda d: (fit(*d), -abs(d[0]) - abs(d[1])))))
+        rise = []
+        for x in cols:
+            top = next(y for y, r in enumerate(parts) if r[x] == "b")
+            near = [y for y in range(max(1, top - 6), min(h, top + 7)) if fr[y][x] != "." and fr[y - 1][x] == "."]
+            if near:
+                rise.append(min(near, key=lambda y: abs(y - top)) - top)  # noqa: B023
+        out["body"].append([0, sorted(rise)[len(rise) // 2] if rise else 0])
+    return out
+
+
 def zoom(cid: str, anim: str, form: str = "juvenile") -> Path:
     """Every frame of one animation at 8x, side by side, with a faint pixel grid."""
     look = Look(cid, form)
@@ -793,6 +820,8 @@ if __name__ == "__main__":
         for y, r in enumerate(rows):
             print(f"{y:02d} {r}")
         print("   " + "0123456789" * 6 + "0123")
+    elif len(args) == 4 and args[0] == "measure":
+        print(json.dumps(measure(args[1], args[2], int(args[3]), form)))
     elif len(args) == 3 and args[0] == "zoom":
         print(zoom(args[1], args[2], form))
     else:

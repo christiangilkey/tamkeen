@@ -99,6 +99,12 @@ def test_worn_things_follow_the_tracks_unless_told_otherwise(copy):
     assert got[3]["at"]["back"] == got[3]["at"]["neck"]
 
 
+def test_measure_finds_how_the_head_and_the_back_move():
+    follow = json.loads((beasts.SRC / "new" / "cat" / "anim.json").read_text(encoding="utf-8"))["walk"]["follow"]
+    got = anim.measure("new/cat", "walk_{}.png", 8)
+    assert got["head"] == follow["head"] and got["body"] == follow["body"]
+
+
 def test_drawn_eyelids_and_shirt_areas_are_used(copy):
     folder, change = copy
     look = anim.Look("new/cat")

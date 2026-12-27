@@ -62,7 +62,7 @@ test("an egg of an unknown element is still drawn", () => {
 });
 
 test("nothing about the new look is kept: a creature, its strength and its colours are the same on and off", () => {
-  const of = () => BEASTS.map((b) => { const g = { ...genomeOf(b.id), growth: 5000 }; return [g, describe(g), bodyHue(g), { ...fighter({ tags: [], attacks: [] }, g), look: null }]; });
+  const of = () => BEASTS.map((b) => { const g = { ...genomeOf(b.id), growth: 0.6 }; return [g, describe(g), bodyHue(g), { ...fighter({ tags: [], attacks: [] }, g), look: null }]; });
   const off = JSON.stringify(of());
   PROTOTYPES.creatures_new_art.released = true; // (this one alone: other prototypes may change battles)
   assert.equal(JSON.stringify(of()), off);
