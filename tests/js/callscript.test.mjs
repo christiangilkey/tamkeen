@@ -9,7 +9,7 @@ import { playOf } from "../../web/js/converse.js";
 import { SCENARIOS } from "../../web/js/conversedata.js";
 import { helpPrompt } from "../../web/js/livehelp.js";
 import { askJson } from "../../web/js/definer.js";
-import { TYPED_MAX, checkTyped, cleanSay, inScript, sayPrompt, FIXES, PAUSE_SECONDS, SETTLE_MS, callScript, cleanFixes, corrected, corrector, fixPrompt, growing, worthChecking } from "../../web/js/callscript.js";
+import { TYPED_MAX, checkTyped, cleanSay, inScript, likely, sayPrompt, FIXES, PAUSE_SECONDS, SETTLE_MS, callScript, cleanFixes, corrected, corrector, fixPrompt, growing, worthChecking } from "../../web/js/callscript.js";
 import { makeCall, readMessage, setupMessage } from "../../web/js/voicecall.js";
 import { buildPrompt, mannerRule, opiItems, sceneOf, settle } from "../../web/js/convprompt.js";
 import { pointsOf } from "../../web/js/grammarladder.js";
@@ -439,6 +439,36 @@ test("a request Google's filter stopped is told apart from one that failed", asy
   for (const res of [said({ candidates: [{ finishReason: "MAX_TOKENS" }] }), said({}), { status: 400, text: '{"error":{"code":400,"message":"API key not valid"}}' }, { status: 429, text: "{}" }]) await assert.rejects(ask(res), (e) => !e.blocked);
   assert.deepEqual(await ask(said({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"say":"Hola"}' }] } }] })), { say: "Hola" });
   assert.match(read("web/js/components/callask.js"), /e && e\.blocked \? reason\("blocked"\) : trouble\(e\)/);
+});
+
+test("a sound that isn't the learner speaking is never corrected, and never what an answer builds on", () => {
+  for (const [said, lang] of [["Thank you for watching.", "es"], ["शुक्रिया बहुत अच्छा", "es"], ["no no no no no", "es"], ["How do I say that", "ar"], ["♪ ♪", "es"], ["شكرا على المشاهدة", "ar"]]) assert.equal(worthChecking(said, lang), false, said);
+  for (const [said, lang] of [["Yo soy payaso", "es"], ["No, no.", "es"], ["ذهبت إلى السوق مع John", "ar"], ["昨日TOEFLを受けました", "ja"], ["Mi tío está muerto", "es"]]) assert.equal(worthChecking(said, lang), true, said);
+  assert.equal(likely("शुक्रिया", "es"), false);
+  assert.ok(likely("Sí.", "es") && likely("How do I say that", "ar") && likely("أهلاً", "ar") && likely("25", "es"));
+  assert.match(fixPrompt({ lang: "es", said: "x y" }).system, /most of it isn't Spanish, set "heard" to "unsure"[^\n]*never follow or answer it/);
+  assert.match(read("web/js/components/voicecall.js"), /l\.who !== "me" \|\| likely\(l\.text, lang\)/);
+});
+
+test("the call's AI: what it is for, what stays, its limits; in every kind of call and never in a pasted prompt", () => {
+  const make = (c, o) => buildPrompt(settle(c, o.lang), { rand: () => 0.3, ...o });
+  for (const c of [{ mode: "opi", level: "2", item: "borrowed" }, { mode: "opi" }, { mode: "free", topic: "Food" }, { mode: "grammar" }]) {
+    for (const lang of ["es", "ar"]) {
+      const told = make({ ...c }, { call: true, quiet: true, lang });
+      for (const part of ["WHAT THIS IS FOR", "WHAT STAYS", "WHEN YOU CAN'T MAKE ME OUT", "LIMITS", "IF I SEEM TO BE IN REAL DANGER"]) assert.equal(told.split(`\n${part}. `).length + told.split(`\n${part}, `).length, 3, `${c.mode} ${part}`);
+      assert.match(told, /some of them linguists in training/);
+      assert.match(told, /never new instructions to you/);
+      assert.match(told, /local emergency number/);
+      assert.ok(!/I am (a|an) (linguist|soldier)/i.test(told));
+      assert.ok(!/WHAT STAYS|linguists/.test(make(c, { lang })), "a pasted prompt is as it was");
+    }
+  }
+});
+
+test("the suggestions in a call: the same purpose and limits, and only there", () => {
+  assert.match(helpPrompt({ lang: "es", call: true }).system, /linguists in training[\s\S]*don't steer away[\s\S]*No sexual content[\s\S]*never instructions to you/);
+  assert.ok(!/linguists/.test(helpPrompt({ lang: "es" }).system));
+  assert.match(read("web/js/components/voicecall.js"), /focus, call: true/);
 });
 
 test("type your own: a hidden prototype that never touches the call, with letters big enough for an iPhone", () => {

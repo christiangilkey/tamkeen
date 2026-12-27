@@ -33,6 +33,7 @@ import { kindOf } from "../trouble.js";
 import { CALL_KEY, checkCallKey, clock, makeCall } from "../voicecall.js";
 import { askView } from "./callask.js";
 import { callFolders } from "./callfolders.js";
+import { likely } from "../callscript.js";
 import { callScriptView, wrapStretch } from "./callscript.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { KEY_GUIDES, showKeyHelpOver } from "./keyhelp.js";
@@ -235,7 +236,7 @@ function callSheet(opts, fromTap) {
   /** How formal what the learner is given to say must be: one rule for what they type and for the suggestions. */
   const manner = () => mannerRule({ lang, variety, scene, opening: script.opening(SAID) });
   const own = full && feature("call_ask") ? askView({
-    about: () => ({ lang, variety, explain, level: helpLevel(level), topic, lines: script.soFar(SAID), manner: manner() }),
+    about: () => ({ lang, variety, explain, level: helpLevel(level), topic, lines: script.soFar(SAID).filter((l) => l.who !== "me" || likely(l.text, lang)), manner: manner() }),
     ask: (prompt) => { if (!callsOpenNow()) throw new Error("NO_KEY"); return askJson({ provider: "gemini", model: "", key: savedKey(), effort: "low" }, prompt, transport); },
     row: (idea) => ideaRow(idea),
     trouble(e) {
@@ -397,8 +398,8 @@ function callSheet(opts, fromTap) {
     const key = savedKey();
     try {
       const batch = theirs ? theirs.batch(script.soFar(SAID).filter((l) => l.who === "me").slice(-2).map((l) => l.text)) : [];
-      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, manner: own ? manner() : "", words: wordsRule(batch, { lang, variety }) });
-      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas.map((i) => (batch.length ? { ...i, marks: wordsUsed(i, batch, lang) } : i));
+      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, call: true, manner: own ? manner() : "", words: wordsRule(batch, { lang, variety }) });
+      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas.filter((i) => likely(i.text, lang)).map((i) => (batch.length ? { ...i, marks: wordsUsed(i, batch, lang) } : i));
       if (live()) { if (got.length) showIdeas(got); else builtIn(); }
     } catch (e) {
       if (hopeless(kindOf(e))) aiOff = true;

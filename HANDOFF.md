@@ -13209,6 +13209,15 @@ be trusted, when to ask), `components/callscript.js` (the script on the screen a
   turn; no sentences, nothing just said) and marks only the words the AI names that are in the batch and in the text. Cards
   are only read. Folder names never go to the AI. Its AI text is `wordsRule()`. Checks: `tests/js/callwords.test.mjs`,
   `callscript.py OUTDIR --part folders`.
+- **Type your own is a translation, and the call has guardrails** (no switch; the owner, 2026-12-26: "input validation /
+  guardrails ... for translation purposes to train linguists"). `checkTyped()` looks at what is typed (300 letters at most, no
+  emoji alone, no hidden characters), `sayPrompt()` fixes the meaning and lets the talk, the level and the formality choose
+  only the wording, the typed text goes as a JSON string, and the answer has a `status` (ok, unclear, declined). `cleanSay()`
+  shows nothing that is no translation. `err.blocked` (`definer.js`) is Google's own filter: `promptFeedback.blockReason`, a
+  filtering `finishReason`, or a 400 with such a code. The call's AI: `callGuard()` in `convprompt.js` (calls only, never a
+  pasted prompt); the suggestions: `call: true` of `helpPrompt()`. `worthChecking()` and `likely()` keep sounds written down as
+  words out of the corrections and out of what an answer builds on. No safety settings are sent to Google, for the calls or the
+  small requests: its defaults apply. Check: `callscript.py OUTDIR --part guard`.
 - **Checks:** `tests/js/micmeter.test.mjs`, `callscript.test.mjs`; `tools/design/callscript.py OUTDIR --part highlight`, `--part
   meter` (hears a sound file) and `--part ask`. Never yet tried with a real microphone, a real phone keyboard or the real AI.
 
