@@ -160,6 +160,19 @@ def test_minairos_needle_and_case_are_cut_out_whole():
                 assert np.count_nonzero(held[:, paw:] == steel) <= 5 and not (held[:, paw + 2:] == thread).any(), f"{form} {name} {k}"
 
 
+def test_renart_bare_is_the_same_fox_where_the_eels_were_not():
+    look = anim.Look("new/winged_fox")
+    got = look.all()
+    eel = {n for n, c in look.colour.items() if c in ((0x16, 0x5A, 0x4C), (0xA2, 0xA9, 0x47))}
+    assert len(eel) == 2 and np.isin(got["idle"]["frames"][0]["img"], list(eel)).any()
+    for name in ("idle", "walk"):
+        for k, (a, b) in enumerate(zip(got[name]["frames"], got[f"{name}_bare"]["frames"])):
+            assert not np.isin(b["img"], list(eel)).any(), f"{name} {k}: a bit of eel is left"
+            ys, xs = np.nonzero(a["img"] != b["img"])
+            assert xs.min() >= look.px0 + 24 and ys.min() >= look.py0 + 21 and ys.max() <= look.py0 + 52, f"{name} {k}"
+            assert (a["lids"] == b["lids"]).all(), "the same eyes"
+
+
 def test_dark_creatures_and_dark_ground_are_measured():
     """darkrim.js: who gets a rim on dark ground goes by the drawing's own brightness, and the grounds' brightness is
     their tiles' own. (A creature drawn afresh later is judged the same way: change the names here if that is right.)"""

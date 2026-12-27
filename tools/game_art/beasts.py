@@ -240,6 +240,8 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
     `look` is what build() gathers for one look (box, hover, shirt, sockets, anims), `folder` where its frames are.
     Items are drawn at their sockets moved by the frame's offsets (no item shift: the preview's items have none)."""
     a = look["anims"]
+    if (items or {}).get("neck") and f"{name}_bare" in a:  # (Renart's eels come off for a scarf)
+        name += "_bare"
     cw, ch, cx, cy = a["cell"]
     an = a[name]
     ox, oy = origin(look["box"], look["hover"])

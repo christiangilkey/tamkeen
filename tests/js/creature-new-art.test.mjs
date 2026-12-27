@@ -163,6 +163,17 @@ test("Minairó's needle and case make room: the marks are read as the art tool w
   assert.ok(beastLayers(NEW_LOOKS.fluffball).some(([n]) => n === "walk_cuts"));
 });
 
+test("Renart's eels come off for a neck item: his actions have a bare twin, frame for frame, and nobody else's do", () => {
+  const twins = Object.keys(NEW_LOOKS).filter((id) => Object.keys(NEW_LOOKS[id].anims).some((n) => n.endsWith("_bare")));
+  assert.deepEqual(twins, ["winged_fox"]);
+  const a = NEW_LOOKS.winged_fox.anims;
+  for (const n of ["idle", "walk"]) { assert.equal(a[`${n}_bare`].frames, a[n].frames); assert.deepEqual(a[`${n}_bare`].ms, a[n].ms); assert.deepEqual(a[`${n}_bare`].at.hat, a[n].at.hat); }
+  assert.ok(BEASTS.every((b) => [b, b.young].every((l) => !l || !Object.keys(l.anims).some((n) => n.endsWith("_bare")))), "no old look");
+  // (which of the two is drawn goes by what it wears, never by the pose a screen asks for: the poses are the same)
+  setPrototype(true);
+  assert.equal(animAt({ beast: "winged_fox", size: "m", equipped: { neck: "neck/scarf" } }, "walk", 100).anim, "walk");
+});
+
 test("a kind that lost its wings may wear something on its back only while its new look shows", () => {
   const cape = ITEMS.find((i) => i.slot === "back");
   const real = NEW_LOOKS.winged_fox;

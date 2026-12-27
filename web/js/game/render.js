@@ -748,9 +748,12 @@ export async function composeCreature(look, pose = {}) {
   const t = Math.max(0, Math.min(1, pose.t || 0));
   const shut = SHUT.has(pose.eyes) || pose.act === "hurt" || pose.act === "faint";
   // Which action and frame (a missing action plays its fallback: actionOf), and how far each socket has moved in it.
-  const name = actionOf(b.anims, pose.anim || "idle");
+  const act = actionOf(b.anims, pose.anim || "idle");
+  // (what it carries round its neck in the drawing, Renart's eels, comes off for a scarf: the same action, drawn bare)
+  const neck = look.equipped && look.equipped.neck && look.stage !== "egg" && canWear(look.beast, itemById(look.equipped.neck));
+  const name = neck && b.anims[`${act}_bare`] ? `${act}_bare` : act;
   const anim = b.anims[name];
-  const frame = Number.isInteger(pose.frame) && name === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
+  const frame = Number.isInteger(pose.frame) && act === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
   const whole = await shirtedFrames(await layer(`${dir}${name}.png`, tint), name, b, look);
   const worn = {};
   for (const slot of Object.keys(SLOTS)) {
