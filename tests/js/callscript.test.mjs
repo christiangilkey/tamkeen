@@ -388,7 +388,7 @@ test("type your own: only an answer that can be shown is shown", () => {
 });
 
 test("type your own: a hidden prototype that never touches the call, with letters big enough for an iPhone", () => {
-  assert.equal(PROTOTYPES.call_ask.released, false);
+  assert.equal(PROTOTYPES.call_ask.released, true);
   const ui = read("web/js/components/callask.js"), sheet = read("web/js/components/voicecall.js"), css = read("web/css/convprompt.css");
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/components\/callask\.js"/);
   assert.ok(!/script|call\.|heard\(|said\(/.test(ui.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "").replace(/from ".*"/g, "")), "it knows nothing of the call");

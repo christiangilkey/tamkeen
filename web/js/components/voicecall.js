@@ -175,7 +175,7 @@ function fullScreen(el) {
   top.append(h(`<h2 class="vc-title">Voice call</h2>`), now,
     h(`<label class="lvh-key vc-fixes"><span>Corrections</span><input type="checkbox" role="switch"></label>`),
     h(`<button type="button" class="ghost icon vc-x" data-close title="Close" aria-label="Close">${icon("close", 24)}</button>`));
-  el.querySelector(".vc-privacy").textContent = t("What you say goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.");
+  el.querySelector(".vc-privacy").textContent = t("What you say or type goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.");
   const head = el.querySelector(".vc-ideas h3");
   const fold = h(`<button type="button" class="vc-fold">${icon("chevron", 16)}</button>`);
   fold.prepend(...head.childNodes);

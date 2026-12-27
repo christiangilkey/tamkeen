@@ -58,7 +58,8 @@ const STYLE = `
 .adv-hud .adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
-.adv-act.cant { background: #625565; color: #c7dcd0; }
+.adv-act:hover:not(:disabled) { background: #0eaf9b; } /* (the app's dark hover face must not come under its dark words) */
+.adv-act.cant, .adv-act.cant:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
 .adv-relic { position: absolute; right: 6px; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 14px;
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }

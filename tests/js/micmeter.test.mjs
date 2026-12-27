@@ -17,7 +17,7 @@ function pass(m, clock, ms, rms, o) {
 }
 
 test("a hidden prototype, in every version", () => {
-  assert.equal(PROTOTYPES.call_mic_meter.released, false);
+  assert.equal(PROTOTYPES.call_mic_meter.released, true);
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/micmeter\.js"/);
 });
 
