@@ -262,6 +262,8 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     end: () => { script.end(); drawEnd(); },
     /** The AI's sentences so far, newest last. */
     aiSaid: (n) => script.lines.filter((l) => l.who === "ai").flatMap((l) => l.body.sentences.map((s) => s.text)).slice(-n),
+    /** The last lines of both sides, newest last: [{who, text}]. */
+    soFar: (n) => script.lines.slice(-n).map((l) => ({ who: l.who, text: l.body.sentences.map((s) => s.text).join(" ") })),
     get empty() { return !script.lines.length; },
     /** Corrections on or off: off, nothing is asked and no mark shows. */
     setMarks(yes) {

@@ -2,8 +2,9 @@
 and pictures. Nothing is sent anywhere: the page's WebSocket, the key check and every AI request are replaced before the
 call starts, the key is made up, and the microphone is the browser's own test sound.
 
-    python -u tools/design/callscript.py OUTDIR [--browser PATH] [--part highlight]
+    python -u tools/design/callscript.py OUTDIR [--browser PATH] [--part highlight|meter|ask]
 
+The meter's part hears tests/fixtures/arabic-sample.wav as the microphone: some seconds of speech, some of a quiet room.
 --part plays one part only (the parts are the functions play_...); without it, the whole of play().
 
 It starts the app's own server on a new data folder in the temp folder (removed at the end), as steady.py does, prints one
@@ -90,6 +91,13 @@ FAKE = r"""
         return answer({ heard: 'clear', mistakes: g.fixes[said] || [] });
       }
       if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; return answer({ partner: '', ideas: g.ideas }); }
+      if (user.includes('THE LEARNER WANTS TO SAY: ')) {
+        const typed = user.split('THE LEARNER WANTS TO SAY: ')[1];
+        (g.typed = g.typed || []).push(user);
+        await new Promise((r) => setTimeout(r, g.sayWait || 0));
+        if (g.sayFail) return json({ status: g.sayFail, text: '{"error":{"message":"You exceeded your current quota"}}' });
+        return answer((g.says || {})[typed] || { say: '', meaning: '' });
+      }
       return answer({ meaning: g.meaning || 'pleases; (I) like', correction: '' });
     }
     return real(url, opts);
@@ -266,6 +274,227 @@ async def play_highlight(page):
     await asyncio.sleep(0.3)
     await lit("Japanese: the whole stretch, though it may cut a word", "を行き")
     await shut(page)
+
+
+def heard_file(path):
+    """The microphone's sound: the speech sample three times, then a quiet room (hiss about 60 dB down), over and over."""
+    import array
+    import random
+    import wave
+    with wave.open(str(REPO / "tests/fixtures/arabic-sample.wav")) as w:
+        rate, speech = w.getframerate(), array.array("h", w.readframes(w.getnframes()))
+    rnd = random.Random(1)
+
+    def hiss(s):
+        return array.array("h", (int(rnd.gauss(0, 25)) for _ in range(int(rate * s))))
+    out = array.array("h")
+    for _ in range(3):
+        out += speech + hiss(0.25)
+    out += hiss(5)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(out.tobytes())
+
+
+BARS = "return JSON.stringify({ mic: document.querySelector('.vc').dataset.mic, state: document.querySelector('.lvh-state').textContent, told: !document.querySelector('.vc-nomic').hidden, bars: [...document.querySelectorAll('.vc-meter i')].map((b) => parseInt(b.style.height)) });"
+
+
+async def play_meter(page):
+    """The microphone's bars: speech and silence from a sound file, muted, the AI talking, no sound at all, less motion."""
+    async def look():
+        return json.loads(await page.js(BARS))
+
+    async def watch(seconds):
+        """The bars' tallest, 20 times a second, over some seconds."""
+        return json.loads(await page.js("const out = []; const end = performance.now() + %d; while (performance.now() < end) { out.push(Math.max(...[...document.querySelectorAll('.vc-meter i')].map((b) => parseInt(b.style.height)))); await new Promise((r) => setTimeout(r, 50)); } return JSON.stringify(out);" % (seconds * 1000)))
+
+    async def until(test, seconds=14):
+        end = time.time() + seconds
+        while time.time() < end:
+            s = await look()
+            if test(s):
+                return s
+            await asyncio.sleep(0.05)
+        return None
+    loud, flat = (lambda s: max(s["bars"]) >= 70 and min(s["bars"]) >= 25), (lambda s: max(s["bars"]) <= 20)
+    await page.size(390, 844)
+    await page.js("""const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__mics = 0; window.__dead = false;
+        navigator.mediaDevices.getUserMedia = async (o) => { window.__mics++; if (window.__dead) { const c = new AudioContext(); window.__track = c.createMediaStreamDestination().stream.getAudioTracks()[0]; return new MediaStream([window.__track]); } const s = await real(o); window.__track = s.getAudioTracks()[0]; return s; }; return 1;""")
+    await talk(page, "es", ES, "¡Hola! ¿Qué hiciste ayer?", "Ayer comí en casa.", "¡Qué bien!")
+    levels = await watch(15)
+    up, down = sum(v >= 60 for v in levels), sum(v <= 20 for v in levels)
+    check("speech lifts the bars, the quiet room lets them lie flat", up >= 40 and down >= 40 and len(set(levels)) >= 10, {"looks": len(levels), "high": up, "flat": down, "heights": len(set(levels))})
+    check("one microphone was asked for", await page.js("return __mics;") == 1)
+    check("talking: the bars are up", bool(await until(loud)))
+    await page.shot("mic-talking")
+    s = await until(flat)
+    check("silent: flat, and still 'Listening to you'", bool(s) and s["mic"] == "you" and s["state"].startswith("Listening") and not s["told"], s)
+    await page.shot("mic-silent")
+    await until(loud)
+    await page.tap("document.querySelector('.vc-mute')")
+    s = await look()
+    check("muted: a crossed-out microphone, no bars", s["mic"] == "muted" and max(s["bars"]) <= 20 and await page.js("return getComputedStyle(document.querySelector('.vc-meter-bars')).display === 'none' && getComputedStyle(document.querySelector('.vc-meter > .ic')).display !== 'none';"), s)
+    check("muted: they stay flat while there is sound", max(await watch(7)) <= 20)
+    await page.shot("mic-muted")
+    await page.tap("document.querySelector('.vc-mute')")
+    check("unmuted: they move again", bool(await until(loud)))
+    await page.js("__g.voice(3); return 1;")
+    await asyncio.sleep(0.5)
+    s = await look()
+    check("the AI talks: grey", s["mic"] == "ai" and await page.js("return getComputedStyle(document.querySelector('.vc-meter i')).backgroundColor === getComputedStyle(document.querySelector('.vc-time')).color;"), s)
+    await page.shot("mic-ai")
+    check("the state fits its line", await page.js("const s = document.querySelector('.lvh-state'); return s.scrollWidth <= s.clientWidth;"))
+    await page.tap("document.querySelector('.vc-hang')")
+    s = await look()
+    check("hung up: flat, and the microphone is let go", s["mic"] == "off" and max(s["bars"]) <= 20 and await page.js("return __track.readyState === 'ended';"), s)
+    moved = await page.js("let n = 0; const o = new MutationObserver((l) => { n += l.length; }); o.observe(document.querySelector('.vc-meter'), { attributes: true, subtree: true }); await new Promise((r) => setTimeout(r, 1500)); o.disconnect(); return n;")
+    check("... and nothing is drawn any more", moved == 0, moved)
+    await shut(page)
+    # ---- a microphone that is live and gives nothing
+    await page.js("__dead = true; return 1;")
+    await talk(page, "es", ES, "¡Hola! ¿Qué hiciste ayer?", "Ayer comí en casa.", "¡Qué bien!")
+    s = await look()
+    check("no sound: nothing is said at once", not s["told"], s)
+    t0 = time.time()
+    s = await until(lambda x: x["told"], 12)
+    check("no sound for some seconds: said in plain words", bool(s) and s["mic"] == "none" and s["state"] == "Can't hear you", {**(s or {}), "after": round(time.time() - t0, 1)})
+    await page.shot("mic-none")
+    for w, h, name in ((360, 640, "360"), (1280, 800, "desktop")):
+        await page.size(w, h, 2 if w < 700 else 1)
+        check(f"{name}: the state fits, nothing sticks out", await page.js("const s = document.querySelector('.lvh-state'); return s.scrollWidth <= s.clientWidth;") and await page.js(WIDE) == 0)
+        await page.shot(f"mic-none-{name}")
+    await shut(page)
+    # ---- less motion, light
+    await page.js("__dead = false; return 1;")
+    await page.size(1280, 800, 1)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}, {"name": "prefers-reduced-motion", "value": "reduce"}]})
+    await talk(page, "es", ES, "¡Hola! ¿Qué hiciste ayer?", "Ayer comí en casa.", "¡Qué bien!")
+    n = await page.js("let n = 0; const o = new MutationObserver(() => { n++; }); o.observe(document.querySelector('.vc-meter'), { attributes: true, subtree: true }); await new Promise((r) => setTimeout(r, 11500)); o.disconnect(); return n;")
+    check("less motion: still moves, about four times a second at most", 5 <= n <= 11.5 * 4.6, n)
+    await until(loud)
+    await page.shot("mic-desktop-light")
+    await shut(page)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
+
+
+SAY = {"says": {"I'd rather cook at home, it's cheaper": {"say": "Prefiero cocinar en casa, es más barato.", "meaning": "I'd rather cook at home, it's cheaper."},
+                "yo querer ir contigo": {"say": "Quiero ir contigo.", "meaning": "I want to go with you."},
+                "أريد أن أطبخ معك": {"say": "أودّ أن أطبخ معكِ يومًا ما.", "meaning": "I'd like to cook with you some day."},
+                "I'd like to cook with you some day": {"say": "أودّ أن أطبخ معكِ يومًا ما.", "meaning": "I'd like to cook with you some day."}}}
+
+
+async def play_ask(page):
+    """Type your own: an answer, more of them, slow, failed, empty, folded, the keyboard, the call ending, Arabic."""
+    first, mine, more = "¡Hola! ¿Qué hiciste ayer?", "Ayer comí en casa.", "¡Qué bien! ¿Quieres venir a cenar?"
+    note = "const n = document.querySelector('.vc-ask-note'); return n.hidden ? '' : n.textContent;"
+    rows = "return JSON.stringify([...document.querySelectorAll('.vc-asked .lvh-idea')].map((l) => [l.querySelector('.lvh-say').textContent, l.querySelector('small').textContent]));"
+
+    async def type_in(text, enter=True):
+        await page.js("document.querySelector('.vc-ask-in').focus(); return 1;")
+        await page.send("Input.insertText", {"text": text})
+        if enter:
+            await page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r"})
+            await page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+
+    for w, h, name in ((1280, 800, "desktop"), (390, 844, "390")):
+        await page.size(w, h, 2)
+        await talk(page, "es", {**ES, **SAY, "typed": [], "sayWait": 700}, first, mine, more)
+        await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 700)); return 1;")
+        check(f"{name}: the field stands over the suggestions, 16 px", await page.js("const i = document.querySelector('.vc-ask-in'), l = document.querySelector('.lvh-idealist'); return parseFloat(getComputedStyle(i).fontSize) >= 16 && i.getBoundingClientRect().bottom < l.getBoundingClientRect().top && l.children.length > 0;"))
+        await page.shot(f"ask-{name}-empty")
+        sent, script = await page.js("return __g.sent.length;"), await page.js(SCRIPT)
+        await type_in("I'd rather cook at home, it's cheaper")
+        await asyncio.sleep(0.2)
+        check(f"{name}: it says it is working", await page.js(note) == "One moment…")
+        await asyncio.sleep(1)
+        check(f"{name}: the answer, with its meaning", json.loads(await page.js(rows)) == [["Prefiero cocinar en casa, es más barato.", "I'd rather cook at home, it's cheaper."]], await page.js(rows))
+        check(f"{name}: nothing went into the call or the script", await page.js("return __g.sent.length;") == sent and await page.js(SCRIPT) == script and await page.js("return __g.asked.length;") == 1)
+        check(f"{name}: the talk so far went with it", "PARTNER: ¡Qué bien! ¿Quieres venir a cenar?" in await page.js("return __g.typed.at(-1);"))
+        await page.shot(f"ask-{name}-answer")
+        await type_in("yo querer ir contigo", enter=False)
+        await page.tap("document.querySelector('.vc-ask-go')")
+        await asyncio.sleep(1)
+        check(f"{name}: a half-right try, the newest on top", [r[0] for r in json.loads(await page.js(rows))] == ["Quiero ir contigo.", "Prefiero cocinar en casa, es más barato."])
+        await page.js("await __g.me('Sí.'); await __g.ai('¡Genial!'); __g.turn(); await new Promise((r) => setTimeout(r, 900)); return 1;")
+        check(f"{name}: new suggestions leave the answers there", len(json.loads(await page.js(rows))) == 2)
+        await page.tap("[...document.querySelectorAll('.vc-asked .tw')].find((w) => w.textContent === 'contigo')")
+        check(f"{name}: its words can be tapped", await page.js("return !!document.querySelector('.word-bubble:not([hidden])');"))
+        await page.escape()
+        if name == "desktop":
+            await page.js("__g.fail = 0; __g.sayFail = 429; return 1;")
+            await type_in("See you")
+            await asyncio.sleep(1.1)
+            check("at the key's limit: said, and what was typed stays", "limit" in await page.js(note) and await page.js("return document.querySelector('.vc-ask-in').value;") == "See you", await page.js(note))
+            await page.js("__g.sayFail = 0; return 1;")
+            await page.js("Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }); __g.sayFail = 500; document.querySelector('.vc-ask').requestSubmit(); await new Promise((r) => setTimeout(r, 1000)); return 1;")
+            check("offline: said", "Couldn't reach" in await page.js(note), await page.js(note))
+            await page.js("delete navigator.onLine; __g.sayFail = 0; document.querySelector('.vc-ask').requestSubmit(); await new Promise((r) => setTimeout(r, 1000)); return 1;")
+            check("nothing usable: said", "couldn't work that out" in await page.js(note), await page.js(note))
+            asked = await page.js("return __g.typed.length;")
+            await page.js("const i = document.querySelector('.vc-ask-in'); i.value = '  '; document.querySelector('.vc-ask').requestSubmit(); await new Promise((r) => setTimeout(r, 200)); return 1;")
+            check("nothing typed: nothing asked", await page.js("return __g.typed.length;") == asked)
+            await page.js("__g.sayWait = 7000; const i = document.querySelector('.vc-ask-in'); i.value = \"I'd rather cook at home, it's cheaper\"; document.querySelector('.vc-ask').requestSubmit(); await new Promise((r) => setTimeout(r, 6400)); return 1;")
+            check("slow: it says so", "Still working" in await page.js(note), await page.js(note))
+            await asyncio.sleep(1.2)
+            check("... and the answer still comes, on top and not twice", [r[0] for r in json.loads(await page.js(rows))] == ["Prefiero cocinar en casa, es más barato.", "Quiero ir contigo."])
+            await type_in("half a sent", enter=False)
+            await page.tap("document.querySelector('.vc-fold')")
+            hid = await page.js("return document.querySelector('.vc-ask').getClientRects().length === 0;")
+            await page.tap("document.querySelector('.vc-fold')")
+            check("folded away it is gone, open again what was typed is there", hid and await page.js("return document.querySelector('.vc-ask-in').value;") == "half a sent")
+            await page.js("__g.sayWait = 1500; document.querySelector('.vc-ask').requestSubmit(); await new Promise((r) => setTimeout(r, 200)); document.querySelector('.vc-hang').click(); await new Promise((r) => setTimeout(r, 1800)); return 1;")
+            check("the call ends meanwhile: the answer is dropped", len(json.loads(await page.js(rows))) == 2 and await page.js(note) == "" and await page.js("return document.querySelector('.vc').dataset.view;") == "ended")
+        await shut(page)
+
+    # ---- a phone's keyboard: the browser lays it over the page (visualViewport), or the app's window gets shorter
+    await page.size(360, 640)
+    await page.js("""window.__realView = window.visualViewport; const v = new EventTarget(); Object.assign(v, { width: 360, height: 640, offsetTop: 0, scale: 1 }); Object.defineProperty(window, 'visualViewport', { value: v, configurable: true });
+        window.__keys = (h) => { v.height = h; v.dispatchEvent(new Event('resize')); }; return 1;""")
+    await talk(page, "es", {**ES, **SAY, "typed": [], "sayWait": 100}, first, mine, more + " Yo cocino arroz con pollo y mi hermana trae el postre. ¿Qué te gusta comer por la noche?")
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 700)); return 1;")
+    await page.shot("ask-360-before")
+    where = "return Math.round(document.querySelector('.vcs-scroll').scrollTop);"
+    seen = "const top = (s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return JSON.stringify({ field: top('.vc-ask-in'), row: top('.vc-asked .lvh-idea'), said: top('.vcs-scroll'), bar: top('.vc-bar') });"
+    for place in ("the newest line", "scrolled up"):
+        if place == "scrolled up":
+            await page.js("document.querySelector('.vcs-scroll').scrollTop = 20; await new Promise((r) => setTimeout(r, 200)); return 1;")
+        before = await page.js(where)
+        await page.js("document.querySelector('.vc-ask-in').focus(); __keys(350); await new Promise((r) => setTimeout(r, 200)); return 1;")
+        await type_in("I'd rather cook at home, it's cheaper")
+        await asyncio.sleep(0.6)
+        box = json.loads(await page.js(seen))
+        check(f"keyboard, {place}: the field and the answer are over it", box["field"][0] >= 0 and box["field"][1] <= 350 and box["row"][1] <= 350 and box["bar"] is None and box["said"][1] - box["said"][0] > 40, box)
+        await page.shot("ask-360-keyboard")
+        await page.js("document.activeElement.blur(); __keys(640); await new Promise((r) => setTimeout(r, 300)); return 1;")
+        after = await page.js(where)
+        room = await page.js("const s = document.querySelector('.vcs-scroll'); return s.scrollHeight - s.clientHeight;")
+        check(f"keyboard gone, {place}: the script is where it was, the buttons are back", (abs(after - room) < 3 if place == "the newest line" else after == before) and json.loads(await page.js(seen))["bar"] is not None, [before, after, room])
+    await page.js("document.querySelector('.vc-ask-in').focus(); return 1;")
+    await page.size(360, 350)
+    box = json.loads(await page.js(seen))
+    check("a window made shorter by the keyboard (the Android app): the same", box["field"][1] <= 350 and box["row"][1] <= 350 and box["bar"] is None, box)
+    await page.size(360, 640)
+    await page.js("document.activeElement.blur(); return 1;")
+    await shut(page)
+    await page.js("Object.defineProperty(window, 'visualViewport', { value: __realView, configurable: true }); return 1;")
+
+    # ---- Arabic, with the app in Arabic too, in light colours
+    await page.size(390, 844)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
+    await page.js("const { saveSettings } = await import('/js/app.js'); await saveSettings({ study_language: 'ar', ui_language: 'ar' }); return 1;")
+    await start(page)
+    await talk(page, "ar", {**AR, **SAY, "typed": []}, "أهلاً! ماذا فعلت أمس؟", "أمس طبخت في البيت.", "جميل!")
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 700)); return 1;")
+    await type_in("أريد أن أطبخ معك")
+    await asyncio.sleep(0.6)
+    check("Arabic: the answer runs right to left, nothing sticks out", await page.js("return getComputedStyle(document.querySelector('.vc-asked .lvh-say')).direction;") == "rtl" and await page.js(WIDE) == 0)
+    await type_in("I'd like", enter=False)
+    check("Arabic: English typed in it runs left to right", await page.js("return getComputedStyle(document.querySelector('.vc-ask-in')).direction;") == "ltr")
+    await page.shot("ask-arabic-light")
+    await shut(page)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
 
 
 async def shut(page):
@@ -460,10 +689,14 @@ async def main():
     os.chdir(REPO)
     sys.path.insert(0, str(REPO))
     from app.desktop import Server
+    sound = []
+    if ARGS.get("--part") == "meter":
+        heard_file(OWN / "mic.wav")
+        sound = [f"--use-file-for-fake-audio-capture={OWN / 'mic.wav'}"]
     server = Server(SERVER_PORT)
     server.start()
     proc = subprocess.Popen([EDGE, "--headless=new", f"--remote-debugging-port={PORT}", f"--user-data-dir={OWN / 'browser'}", "--window-size=1280,900", "--hide-scrollbars", "--mute-audio",
-                             "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--disable-extensions", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "about:blank"])
+                             "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--disable-extensions", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", *sound, "about:blank"])
     try:
         target = None
         for _ in range(80):

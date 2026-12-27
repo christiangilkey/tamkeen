@@ -13187,6 +13187,23 @@ be trusted, when to ask), `components/callscript.js` (the script on the screen a
 - **Tests:** `tests/js/callscript.test.mjs`; `python -u tools/design/callscript.py OUTDIR` plays whole calls with a pretend
   Google in a hidden browser (checks and pictures). **To do at release:** translate its lines (`tools/i18n`).
 
+### The call screen, second round (the owner, 2026-12-26, after a real call)
+
+- **A crossed-out stretch is one thing** (bug fix, no switch): `strike()` in `components/callscript.js` puts its words and the
+  spaces between them into one `.vcs-wrong` (more only over a sentence's end or inside a Japanese, Chinese or Thai word), and
+  `light()` lights all of it when pointed at (`.lit`), focused (`.at`) or opened (`.on`). With Corrections on, a tap on a
+  crossed-out word opens the mistake's card; the word itself is looked up from the card.
+- **Microphone meter** (prototype `call_mic_meter`, hidden): `web/js/micmeter.js`. Five bars, each the loudest 80 ms of what the
+  call's own microphone heard (the number `callworklet.js` already sends). "Can't hear you" after 6 seconds of the learner's turn
+  with no sound at all, 3 if the device says the microphone is off, 12 once it has been heard (`WAIT_MS`): some phones send
+  exact silence between words.
+- **Type your own** (prototype `call_ask`, hidden): `components/callask.js`, the request in `callscript.js` (`sayPrompt`,
+  `cleanSay`). One request on the key for calls each time the learner asks, with the last 8 lines of the call. Nothing goes into
+  the call, the script or the corrections. With a phone's keyboard up the call takes what the keyboard leaves (`room()` in
+  `components/voicecall.js`).
+- **Checks:** `tests/js/micmeter.test.mjs`, `callscript.test.mjs`; `tools/design/callscript.py OUTDIR --part highlight`, `--part
+  meter` (hears a sound file) and `--part ask`. Never yet tried with a real microphone, a real phone keyboard or the real AI.
+
 ## YouTube's captions by the browser extension: prototype `extension_youtube` (2026-12-19)
 
 YouTube refuses the web app's go-between, so the extension reads captions on the video's own page, in the learner's own

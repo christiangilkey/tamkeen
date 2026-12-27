@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { FIXES, PAUSE_SECONDS, SETTLE_MS, callScript, cleanFixes, corrected, corrector, fixPrompt, growing, worthChecking } from "../../web/js/callscript.js";
+import { cleanSay, sayPrompt, FIXES, PAUSE_SECONDS, SETTLE_MS, callScript, cleanFixes, corrected, corrector, fixPrompt, growing, worthChecking } from "../../web/js/callscript.js";
 import { makeCall, readMessage, setupMessage } from "../../web/js/voicecall.js";
 import { buildPrompt, opiItems, settle } from "../../web/js/convprompt.js";
 import { pointsOf } from "../../web/js/grammarladder.js";
@@ -304,6 +304,32 @@ test("a crossed-out stretch is one thing to point at, tap and focus (the owner, 
   assert.match(ui, /tappable\(\$\("\.vcs-old"\)/, "each crossed-out word can be tapped on the card");
   assert.match(css, /\.vcs-wrong:is\(\.lit, \.at, \.on\)[^{]*\{ background: var\(--sel-range\)/);
   assert.match(css, /\.vcs-wrong \.tw:not\(\.tw-on\) \{[^}]*background: none/, "never the single word under the pointer");
+});
+
+test("type your own: the request holds what was typed and the talk so far, and asks for a way to say it", () => {
+  const ask = sayPrompt({ lang: "es", explain: "English", level: "2", topic: "food", typed: " I'd  rather stay home ", lines: [{ who: "ai", text: "¿Vienes?" }, { who: "me", text: "No sé." }] });
+  assert.match(ask.user, /THE LEARNER WANTS TO SAY: I'd rather stay home$/);
+  assert.match(ask.user, /PARTNER: ¿Vienes\?\nLEARNER: No sé\./);
+  assert.match(ask.user, /about food/);
+  assert.match(ask.system, /Spanish/);
+  assert.match(ask.system, /never answer it/);
+  assert.deepEqual(ask.schema.required, ["say", "meaning"]);
+  assert.match(sayPrompt({ lang: "ar", level: "1", typed: "x" }).system, /vowel marks/);
+  assert.match(sayPrompt({ lang: "es", typed: "x" }).user, /\(nothing yet\)/);
+});
+
+test("type your own: only an answer that can be shown is shown", () => {
+  assert.deepEqual(cleanSay({ say: " Prefiero  quedarme. ", meaning: "I'd rather stay." }), { text: "Prefiero quedarme.", meaning: "I'd rather stay.", kind: "own" });
+  for (const bad of [null, {}, { say: "", meaning: "" }, { say: "…", meaning: "x" }, { say: 3 }, { say: "a".repeat(500) }]) assert.equal(cleanSay(bad), null);
+});
+
+test("type your own: a hidden prototype that never touches the call, with letters big enough for an iPhone", () => {
+  assert.equal(PROTOTYPES.call_ask.released, false);
+  const ui = read("web/js/components/callask.js"), sheet = read("web/js/components/voicecall.js"), css = read("web/css/convprompt.css");
+  assert.match(read("mobile/scripts/build-www.mjs"), /"js\/components\/callask\.js"/);
+  assert.ok(!/script|call\.|heard\(|said\(/.test(ui.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "").replace(/from ".*"/g, "")), "it knows nothing of the call");
+  assert.match(sheet, /const own = full && feature\("call_ask"\)/);
+  assert.match(css, /\.vc-ask-row \.cp-own \{[^}]*font-size: var\(--fs-16\)/);
 });
 
 test("a prototype, in every version, and nothing of the script is kept or logged", () => {
