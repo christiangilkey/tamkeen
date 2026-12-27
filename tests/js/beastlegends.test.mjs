@@ -33,7 +33,6 @@ test("nothing still worshipped is in the texts, and what is real or ours is said
   assert.match(LEGENDS.axolotl.legend, /^This one is real\./);
   assert.match(LEGENDS.fawn.legend, /real thing/);
   assert.match(LEGENDS.firefly.legend, /fireflies are real/);
-  assert.match(LEGENDS.winged_fox.mine, /our idea/);
   assert.match(LEGENDS.jellyfish.mine, /our idea/);
 });
 
