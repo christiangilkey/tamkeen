@@ -38,7 +38,7 @@ import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate, warmArt } from "./render.js";
 import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, countCourseWords, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
@@ -498,7 +498,7 @@ export function habitat() {
   let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
   for (const [k, f] of Object.entries(files)) loadArt(k, f);
-  const eggArt = {};  // egg picture by element (a spare egg in the incubator)
+  const eggArt = {};  // egg picture by its file (a spare egg in the incubator)
 
   const pet = { x: W / 2, dir: 1, target: W / 2, wait: 2, mood: "", moodT: 0, hop: 0, emote: "", emoteT: 0, idleT: 6,
                 walkMs: 0, fly: false, air: 0, stand: 0, // (walkMs: how far its walk or wing beat has got; fly: this trip is flown; air: 0 on the ground .. 1 up; stand: 0 lying .. 1 up, for one that gets up to walk)
@@ -1115,7 +1115,7 @@ export function habitat() {
         } });
       } else if (th.kind === "egg") {
         const spare = game.roster[th.index];
-        const img = spare && eggOf(spare.type);
+        const img = spare && eggOf(spare);
         if (!img) continue;
         out.push({ y: at.y, draw: () => {
           const shake = th.ready ? Math.sin(now / 70) * 2 : Math.sin(now / 260) * (th.progress > 0.8 ? 2 : 0.6);
@@ -1449,15 +1449,16 @@ export function habitat() {
     frames = {};
     if (look.stage === "egg") {
       // (with its hat and wings on, when it wears them: render.dressEgg)
-      loadImage(`egg/${look.type}.png`).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
+      loadImage(eggFile(look)).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
       Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; });
     }
     return look;
   }
-  const eggOf = (type) => {
-    if (!(type in eggArt)) { eggArt[type] = null; loadImage(`egg/${type}.png`).then((img) => { eggArt[type] = img; }); }
+  const eggOf = (g) => {
+    const file = eggFile(g);
+    if (!(file in eggArt)) { eggArt[file] = null; loadImage(file).then((img) => { eggArt[file] = img; }); }
     if (!cracks.length && !eggArt._cracks) { eggArt._cracks = true; Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; }); }
-    return eggArt[type];
+    return eggArt[file];
   };
 
   function creatureFrame(look, pose) {

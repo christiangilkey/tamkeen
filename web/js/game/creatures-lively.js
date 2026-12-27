@@ -16,7 +16,7 @@ import { describe, isGrown, stageOf } from "./genome.js";
 import { isHungry } from "./idle.js";
 import { hungrySignHtml } from "./hunger-ui.js";
 import { elementBadge } from "./movesui.js";
-import { animAt, composeCreature, dressEgg, drawLiving, loadImage } from "./render.js";
+import { animAt, composeCreature, dressEgg, drawLiving, eggFile, loadImage } from "./render.js";
 
 // Screen dots for each of the art's: the one at home twice the art's size; the others about one and a half, so the
 // widest creature is wholly inside its window with room to spare (creatureplaces.zoomOf makes it a whole number of the
@@ -169,7 +169,7 @@ function scene(g, zoom = ZOOM_CARD) {
       .then(([c, list]) => { ground = c; props = list; groundAt = clock; it.dirty = true; }).catch(() => {});
     loadImage("fx/shadow_m.png").then((img) => { shadow = img; it.dirty = true; }).catch(() => {});
     if (egg) {
-      loadImage(`egg/${g.type}.png`).then((img) => dressEgg(img, g.equipped)).then((pic) => { eggPic = pic; it.dirty = true; }).catch(() => {});
+      loadImage(eggFile(g)).then((img) => dressEgg(img, g.equipped)).then((pic) => { eggPic = pic; it.dirty = true; }).catch(() => {});
       Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; it.dirty = true; }).catch(() => {});
       // something soft under it: a bed of straw (the arenas' own; a nest of its own is in the art brief)
       loadImage("battle/terrain/decal_straw.png").then((img) => { bed = lit(img, light); it.dirty = true; }).catch(() => {});

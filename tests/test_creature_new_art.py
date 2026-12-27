@@ -1,0 +1,153 @@
+"""The creatures' new looks (game/art-src-16bit/creatures/new/<id>/): ready-drawn frames, their worn-item points, shut
+eyes and shirt area (tools/game_art/anim.py Look.ready), and own eggs (beasts.py own_egg). Every kind put there is
+checked, so adding one needs no new test."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("PIL")
+from PIL import Image  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "game_art"))
+import anim  # noqa: E402
+import beasts  # noqa: E402
+import palette_gate  # noqa: E402
+
+IDS = sorted(p.parent.name for p in (beasts.SRC / "new").glob("*/rig.json"))
+LOOKS = [(i, f) for i in IDS for f in ("juvenile", "hatchling")]
+
+
+def px(path: Path) -> list:
+    return beasts._pixels(Image.open(path).convert("RGBA"))
+
+
+@pytest.mark.parametrize("cid,form", LOOKS)
+def test_a_new_look_is_whole(cid, form):
+    look = anim.Look(f"new/{cid}", form)
+    got = look.all()
+    assert set(look.pal.values()) <= palette_gate.palette(), "only the game's 64 colours"
+    y, x = look.py0, look.px0
+    still = got["idle"]["frames"][0]["img"][y:y + look.dh, x:x + look.dw]
+    assert (still == look.img["open"][y:y + look.dh, x:x + look.dw]).all(), "idle frame 0 must be the drawing"
+    assert ("fly" in got) == look.wings
+    hx, hy = look.rig["sockets"]["hat"][:2]
+    eyes = min(yy for st in look.rig["blink"] for yy in [st["at"][1]])
+    assert hy <= eyes, "a hat's peak stays above the eyes"
+    for name, a in got.items():
+        assert len(a["ms"]) == len(a["frames"])
+        for fr in a["frames"]:
+            assert fr["lids"].any(), f"{name}: the eyes can shut in every frame"
+            assert not look.mask or fr["shirt"].any(), f"{name}: a shirt shows in every frame"
+            assert not (fr["shirt"] & (fr["img"] == 0)).any() and not ((fr["lids"] != 0) & (fr["img"] == 0)).any()
+
+
+@pytest.mark.parametrize("cid", IDS)
+def test_the_game_has_what_the_sources_make(cid, tmp_path):
+    for form in ("juvenile", "hatchling"):
+        out = tmp_path / form
+        out.mkdir()
+        anim.write(f"new/{cid}", form, out)
+        there = beasts.OUT / "new" / cid / ("" if form == "juvenile" else form)
+        for p in out.glob("*.png"):
+            assert px(p) == px(there / p.name), f"{cid} {form} {p.name}: run beasts.py build-new"
+    egg = beasts.SRC / "new" / cid / "egg.png"
+    if egg.exists():
+        kind = json.loads((beasts.SRC / cid / "rig.json").read_text(encoding="utf-8"))["type"]
+        mine, shell = px(egg), px(beasts.EGGS / f"{kind}.png")
+        assert [p[3] > 0 for p in mine] == [p[3] > 0 for p in shell], "its egg has its element's egg's outline"
+        assert mine == px(beasts.OUT / "new" / cid / "egg.png")
+
+
+def test_a_new_look_keeps_what_decides_its_strength():
+    rig, _, _ = beasts.load("new/cat")
+    old = json.loads((beasts.SRC / "cat" / "rig.json").read_text(encoding="utf-8"))
+    assert all(rig[k] == old[k] for k in beasts.KEPT)
+
+
+@pytest.fixture()
+def copy(tmp_path, monkeypatch):
+    """Bayun's sources in a scratch folder, to spoil."""
+    for cid in ("cat", "new/cat"):
+        shutil.copytree(beasts.SRC / cid, tmp_path / cid, ignore=shutil.ignore_patterns("_anim*", "*.aseprite", "new"))
+    monkeypatch.setattr(beasts, "SRC", tmp_path)
+    monkeypatch.setattr(anim, "SRC", tmp_path)
+    folder = tmp_path / "new" / "cat"
+
+    def change(fn):
+        spec = json.loads((folder / "anim.json").read_text(encoding="utf-8"))
+        fn(spec["walk"])
+        (folder / "anim.json").write_text(json.dumps(spec), encoding="utf-8")
+    return folder, change
+
+
+def walk():
+    return anim.Look("new/cat").frames("walk")["frames"]
+
+
+def test_worn_things_follow_the_tracks_unless_told_otherwise(copy):
+    folder, change = copy
+    change(lambda w: (w["follow"].update(head=[[k, -k] for k in range(8)]), w.update(at={"face": [[1, 2, 30]] * 8})))
+    got = walk()
+    assert got[3]["at"]["hat"] == [3, -3] and got[3]["at"]["face"] == [1, 2, 30]
+    assert got[3]["at"]["back"] == got[3]["at"]["neck"]
+
+
+def test_drawn_eyelids_and_shirt_areas_are_used(copy):
+    folder, change = copy
+    look = anim.Look("new/cat")
+    lid = next(iter(look.pal.values()))
+    for k in range(8):
+        frame = Image.open(folder / f"walk_{k}.png").convert("RGBA")
+        x, y = next((x, y) for y in range(30, 50) for x in range(25, 40) if all(frame.getpixel(p)[3] for p in ((x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))) and frame.getpixel((x, y))[:3] != lid)
+        for name, c in (("walk_lids", lid), ("walk_shirt", (255, 0, 0))):
+            im = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+            im.putpixel((x, y), (*c, 255))
+            im.save(folder / f"{name}_{k}.png")
+    change(lambda w: w.update(lids="walk_lids_{}.png", shirt="walk_shirt_{}.png"))
+    for fr in walk():
+        assert np.count_nonzero(fr["lids"]) == 1 and np.count_nonzero(fr["shirt"]) == 1
+
+
+def spoil(folder: Path, name: str, at, colour):
+    im = Image.open(folder / name).convert("RGBA")
+    im.putpixel(at, colour)
+    im.save(folder / name)
+
+
+def test_a_frame_that_is_not_clean_stops_the_build(copy):
+    folder, change = copy
+    clean = (folder / "walk_2.png").read_bytes()
+    spoil(folder, "walk_2.png", (30, 35), (255, 0, 153, 255))
+    with pytest.raises(SystemExit, match=r"\(30,35\) #ff0099"):
+        walk()
+    (folder / "walk_2.png").write_bytes(clean)
+    spoil(folder, "walk_2.png", (30, 35), (0x2E, 0x22, 0x2F, 120))
+    with pytest.raises(SystemExit, match="alpha 120"):
+        walk()
+    (folder / "walk_2.png").write_bytes(clean)
+    spoil(folder, "walk_2.png", (30, 60), (0x2E, 0x22, 0x2F, 255))
+    with pytest.raises(SystemExit, match="under the ground line"):
+        walk()
+    (folder / "walk_2.png").write_bytes(clean)
+    change(lambda w: w["follow"].update(body=[[0, 0]] * 7))
+    with pytest.raises(SystemExit, match="one entry for each of its 8 frames"):
+        walk()
+
+
+def test_an_egg_off_the_outline_stops_the_build(copy, monkeypatch, tmp_path):
+    folder, _ = copy
+    monkeypatch.setattr(beasts, "OUT", tmp_path / "out")
+    (tmp_path / "out" / "new" / "cat").mkdir(parents=True)
+    assert beasts.own_egg("new/cat") is True
+    spoil(folder, "egg.png", (0, 0), (0x2E, 0x22, 0x2F, 255))
+    with pytest.raises(SystemExit, match="outline"):
+        beasts.own_egg("new/cat")
+    (folder / "egg.png").unlink()
+    assert beasts.own_egg("new/cat") is False and not (tmp_path / "out" / "new" / "cat" / "egg.png").exists()

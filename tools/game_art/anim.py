@@ -18,6 +18,8 @@ For each frame the tool also works out:
 - where worn things sit: each socket follows the part it rides on (hat and face the head, neck and back the
   body, held the part anim.json names), as a whole-pixel offset from the socket in rig.json.
 
+An action may instead be ready-drawn frames, one picture each (a walk made with PixelLab): Look.ready.
+
     .venv/Scripts/python tools/game_art/anim.py grid <id> [--hatchling]      the drawing big with coordinates (_grid.png),
                                                                              and the parts in colour if it has a parts grid
     .venv/Scripts/python tools/game_art/anim.py start <id> spec.json [--hatchling] [--force]
@@ -398,7 +400,78 @@ class Look:
         return frames
 
     # every frame, finished
+    def ready(self, anim: str, a: dict) -> dict:
+        """An action whose frames were drawn as finished pictures rather than made by moving parts. In anim.json:
+
+            "walk": {"ready": "walk_{}.png", "frames": 8, "ms": 90,
+                     "follow": {"head": [[0, 0], [0, -1], ...], "body": [[0, 0], ...], "held": [[0, 0], ...]}}
+
+        `ready`: its pictures, numbered from 0, each the size of the drawing, in the drawing's palette, standing on
+        the same ground line. `follow`: per frame, how far the head, the body and whatever holds things have moved
+        from the drawing (whole pixels, right and down). The hat, the glasses and the shut eyes go with the head;
+        the scarf, the back item and the shirt with the body. Where that isn't close enough:
+            "at": {"neck": [[...], ...]}     one worn thing's own moves (a third number turns it, degrees clockwise)
+            "eyes": [[...], ...]             the shut eyes' own moves
+            "lids": "walk_lids_{}.png"       the shut eyes drawn for each frame (only their pixels)
+            "shirt": "walk_shirt_{}.png"     the shirt area drawn for each frame (any opaque pixel)"""
+        d = self.main
+        who = f"{self.cid} {self.form} {anim}"
+        n = a.get("frames") or 0
+        ms = a.get("ms", MS.get(anim))
+        ms = ms if isinstance(ms, list) else [ms] * n
+        tracks = {**a.get("follow", {}), "eyes": a.get("eyes") or a.get("follow", {}).get("head")}
+        riding = {"hat": "head", "face": "head", "neck": "body", "back": "body", "held": "held"}
+        at = {slot: a.get("at", {}).get(slot) or tracks.get(riding[slot]) for slot in self.rig["sockets"]}
+        for what, moves in [("ms", ms), *((f"follow {t}", tracks.get(t)) for t in ("head", "body")), ("eyes", tracks["eyes"]), *at.items()]:
+            if n < 1 or not moves or len(moves) != n:
+                raise SystemExit(f"{who}: {what} needs one entry for each of its {n} frames")
+
+        def picture(name: str, k: int) -> list[str]:
+            rows = beasts.letters_of(SRC / self.cid / name.format(k), self.pal)
+            if (len(rows), len(rows[0])) != (d.dh, d.dw):
+                raise SystemExit(f"{who} frame {k}: {name.format(k)} must be {d.dw}x{d.dh}, like the drawing")
+            return rows
+
+        def canvas(rows) -> np.ndarray:
+            out = np.zeros((self.h, self.w), np.int16)
+            out[d.cy:d.cy + d.dh, d.cx:d.cx + d.dw] = [[self.num.get(ch, 0) for ch in r] for r in rows]
+            return out
+
+        def moved(m: np.ndarray, dx: int, dy: int) -> np.ndarray:
+            return np.roll(m, (dy, dx), (0, 1))  # (the canvas has an empty margin of PAD: nothing wraps round)
+
+        letters = (self.rig.get("shirt") or {}).get("letters")
+        stamp = np.where(d.img["shut"] != d.img["open"], d.img["shut"], 0)
+        gy, gx = np.mgrid[0:self.h, 0:self.w]
+        frames = []
+        for k in range(n):
+            col = canvas(picture(a["ready"], k))
+            if not col.any():
+                raise SystemExit(f"{who} frame {k}: it is empty")
+            low = int(np.nonzero(col.any(axis=1))[0][-1]) - d.cy
+            if low > d.box[3]:
+                raise SystemExit(f"{who} frame {k}: its feet are {low - d.box[3]} px under the ground line (row {d.box[3]})")
+            lids = canvas(picture(a["lids"], k)) if a.get("lids") else moved(stamp, *tracks["eyes"][k])
+            lids = np.where((col != 0) & (lids != col), lids, 0)
+            bx, by = tracks["body"][k]
+            if a.get("shirt"):
+                im = Image.open(SRC / self.cid / a["shirt"].format(k)).convert("RGBA")
+                shirt = np.zeros((self.h, self.w), bool)
+                shirt[d.cy:d.cy + im.height, d.cx:d.cx + im.width] = np.array(im)[..., 3] > 0
+            else:  # the drawing's shirt area gone along with the body, on the body's own colours only
+                shirt = moved(d.maskmap, bx, by)
+                if letters:
+                    shirt &= np.isin(col, [self.num[ch] for ch in letters if ch in self.num])
+            solid = col != 0
+            shirt = shirt & solid & moved(solid, 1, 0) & moved(solid, -1, 0) & moved(solid, 0, 1) & moved(solid, 0, -1)
+            frames.append({"img": col, "lids": lids, "shirt": shirt, "at": {slot: list(v[k]) for slot, v in at.items()},
+                           "src": (np.clip(gy - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
+        return {"frames": frames, "ms": ms, "once": a.get("loop", True) is False}
+
     def frames(self, anim: str) -> dict | None:
+        a = self.spec.get(anim) or {}
+        if a.get("ready"):
+            return self.ready(anim, a)
         plan, ms = self.plan(anim)
         if not plan:
             return None
@@ -546,7 +619,8 @@ def lua_for(cid: str, form: str, look: Look, anims: dict) -> list[str]:
         n = len(a["frames"])
         out.append(f"do local t = spr:newTag({k}, {k + n - 1}) t.name = '{name}' end")
         k += n
-    path = (SRC / cid / (f"{cid}.aseprite" if form == "juvenile" else f"{cid}_hatchling.aseprite")).as_posix()
+    name = Path(cid).name  # ("new/cat": a new look, beasts.py)
+    path = (SRC / cid / (f"{name}.aseprite" if form == "juvenile" else f"{name}_hatchling.aseprite")).as_posix()
     out.append(f'spr:saveAs("{path}") spr:close() end')
     return out
 

@@ -27,7 +27,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
+import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { battleDictionary } from "./battle-ui.js";
@@ -277,7 +277,7 @@ export function openPond(opts = {}) {
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
   loadScene();
-  if (isEgg) loadImage(`egg/${look.type}.png`).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
+  if (isEgg) loadImage(eggFile(look)).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
 
   // The right answer's word is said the moment a choice is made, as in battles (its own recording, else the card
   // voice). It plays on by itself: nothing waits for it, and the card closes as quickly as it always did. A new

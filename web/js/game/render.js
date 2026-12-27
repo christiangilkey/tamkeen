@@ -4,6 +4,8 @@
 // own sockets.
 
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
+import { eggArt, newDir, newLook } from "./creatureart.js";
+import { beastOf } from "./genome.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
@@ -395,9 +397,16 @@ const pixelsOf = (img) => {
 };
 
 /** The drawing a creature is shown with: its hatchling look while it is a hatchling (if it has one), else its
- * juvenile look. Both have a box, hover, legs, shirt and sockets; `dir` is where its layers are. */
+ * juvenile look. Both have a box, hover, legs, shirt and sockets; `dir` is where its layers are. A kind drawn afresh
+ * (creatureart.js) is shown with its new drawing. */
 export function drawingOf(look) {
   const b = beastById(look.beast);
+  const n = newLook(b.id);
+  if (n) {
+    const dir = newDir(b.id);
+    return look.size === "s" ? { ...n.young, id: b.id, dir: `${dir}hatchling/`, key: `new/${b.id}/s`, baby: true }
+      : { ...b, ...n, dir, key: `new/${b.id}` };
+  }
   if (look.size === "s" && b.young) return { ...b.young, id: b.id, dir: `creature/beast/${b.id}/hatchling/`, key: `${b.id}/s`, baby: true };
   return { ...b, dir: `creature/beast/${b.id}/`, key: b.id };
 }
@@ -539,7 +548,7 @@ const SHUT = new Set(["blink", "sleepy", "happy"]);
 // An egg wears a hat and anything on its back (data.eggCanWear; the owner: "because that's funny"): the small versions
 // a baby wears, a hat on its crown and a back item peeking out on the egg's left, its back (the hat's brim faces
 // right). Wings (`wings: true`) go on as a pair, the picture on the left and its mirror on the right: one alone hid
-// behind the egg. Where they sit on the 32 x 32 egg (egg/<type>.png):
+// behind the egg. Where they sit on the 32 x 32 egg (egg/<type>.png, and a kind's own egg on the same outline):
 const EGG_SOCKETS = { hat: [16, 7], back: [9, 22] };
 /** How much bigger a dressed egg's picture is than the egg, in its pixels: room above for the hat and each side
  * for the wings. */
@@ -579,17 +588,21 @@ export async function dressEgg(egg, equipped) {
   return c;
 }
 
+/** The egg picture (a game-art file) of a creature, given its genome or its look (describe): its kind's own egg if it
+ * has one, else its element's. Every egg on screen comes from here. */
+export const eggFile = (g) => eggArt((g && g.beast) || beastOf(g || {}).id, TYPES[g && g.type] ? g.type : "ember");
+
 /** Creature `genome`'s egg as an element: the egg picture `size` px wide, or, when it wears a hat or wings, a canvas
  * of the dressed egg with the egg the same size (so the picture is a little bigger, for the hat and wings). `cls`:
  * its class. */
 export function eggPicture(genome, size, cls = "cr-egg") {
-  const type = TYPES[genome && genome.type] ? genome.type : "ember";
+  const file = eggFile(genome);
   const on = (genome && genome.equipped) || {};
   if (!eggWears(on).length) {
     const img = new Image(size, size);
     img.className = cls;
     img.alt = "";
-    img.src = `${ART}egg/${type}.png`;
+    img.src = ART + file;
     return img;
   }
   const c = document.createElement("canvas");
@@ -599,7 +612,7 @@ export function eggPicture(genome, size, cls = "cr-egg") {
   c.style.width = `${Math.round((size * c.width) / 32)}px`;
   c.style.height = `${Math.round((size * c.height) / 32)}px`;
   c.style.imageRendering = "pixelated";
-  loadImage(`egg/${type}.png`).then((img) => dressEgg(img, on)).then((pic) => {
+  loadImage(file).then((img) => dressEgg(img, on)).then((pic) => {
     if (!pic) return;
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;

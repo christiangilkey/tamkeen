@@ -6,6 +6,8 @@
 // replaced file for file, same name and size. See game/ASSET_LIST.md for the artist's brief.
 
 import { BEASTS } from "./beasts.js";
+import { NEW_LOOKS } from "./beasts_new.js";
+import { newDir, newLook } from "./creatureart.js";
 import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arenaArtFiles } from "./battlemap.js";
 import { FISH, FISH_ART, REMADE_FISH, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
@@ -213,7 +215,8 @@ const WEARABLES = {
 // - an egg wears a hat and anything on its back, whatever will hatch.
 // (The wings among the back items are marked `wings: true` above: an egg wears them as a pair, render.dressEgg.)
 /** Can a creature of kind `beastId` (beasts.js) wear item `it`? Everything, except on its back when it has wings. */
-export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && b.wings));
+// (Its new look, prototype "creatures_new_art", may have lost its wings.)
+export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && (newLook(b.id) || b).wings));
 /** Can an egg wear item `it`? A hat and anything on the back (the owner: "because that's funny"). */
 export const eggCanWear = (it) => !!it && (it.slot === "hat" || it.slot === "back");
 export const ITEMS = Object.entries(WEARABLES).flatMap(([slot, list]) =>
@@ -834,6 +837,12 @@ export function artFiles() {
   for (const b of BEASTS) {
     for (const [name, size] of beastLayers(b)) add(`creature/beast/${b.id}/${name}.png`, size, "beast", { id: b.id });
     if (b.young) for (const [name, size] of beastLayers(b.young)) add(`creature/beast/${b.id}/hatchling/${name}.png`, size, "beast", { id: b.id });
+  }
+  // their new looks, beside the old (creatureart.js)
+  for (const [id, b] of Object.entries(NEW_LOOKS)) {
+    for (const [name, size] of beastLayers(b)) add(`${newDir(id)}${name}.png`, size, "beast", { id });
+    for (const [name, size] of beastLayers(b.young)) add(`${newDir(id)}hatchling/${name}.png`, size, "beast", { id });
+    if (b.egg) add(`${newDir(id)}egg.png`, [32, 32], "beast", { id });
   }
   for (const t of TYPE_IDS) {
     add(`egg/${t}.png`, [32, 32], "egg", { type: t });
