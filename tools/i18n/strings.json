@@ -3885,6 +3885,31 @@
   "f": "web/js/components/callask.js"
  },
  {
+  "id": "2923ad26",
+  "k": "That's too long. Keep it under {0} letters.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "d21b0dd4",
+  "k": "Type it in words.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "8a668620",
+  "k": "It isn't clear what that means. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "8c078254",
+  "k": "Message refused. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "e2a4cabe",
+  "k": "Tamkeen couldn't work that out. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
   "id": "ad5d7560",
   "k": "One moment…",
   "f": "web/js/components/callask.js"
@@ -3895,8 +3920,8 @@
   "f": "web/js/components/callask.js"
  },
  {
-  "id": "e2a4cabe",
-  "k": "Tamkeen couldn't work that out. Try saying it another way.",
+  "id": "656d163f",
+  "k": "You typed:",
   "f": "web/js/components/callask.js"
  },
  {
@@ -48393,6 +48418,16 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "50d8f983",
+  "k": "In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6411daed",
+  "k": "The AI in a call stays on the subject, even a hard one, and background noise is no longer marked as a mistake.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "f3d4e15f",

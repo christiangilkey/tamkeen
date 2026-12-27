@@ -1,0 +1,3 @@
+# v0.99.9 release notes (What's new).
+50d8f983	Sa tawag, hubaron na sa Tamkeen ang eksakto nimong gi-type. Kung dili mahimo, mosulti kini nga gibalibaran ang mensahe.
+6411daed	Ang AI sa tawag magpabilin sa hilisgotan bisan lisod kini, ug ang kasaba sa palibot dili na markahan nga sayop.

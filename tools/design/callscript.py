@@ -632,7 +632,7 @@ async def play_guard(page):
             await enter(typed)
             check(f"{w}: {name}: said, nothing sent, the text stays", await page.js(note) == line and await page.js("return __g.typed.length;") == 0 and await page.js("return document.querySelector('.vc-ask-in').value;") == typed, await page.js(note))
             await page.shot(f"guard-{w}-{name}")
-        for typed, line, name in (("flurb the wex on", "It isn't clear what that means. Try saying it another way.", "unclear"), ("a declined sentence", "The AI declined to translate this.", "declined"), ("a blocked sentence", "Google's filter blocked this one.", "blocked"), ("a wrong answer", "Tamkeen couldn't work that out. Try saying it another way.", "wrong")):
+        for typed, line, name in (("flurb the wex on", "It isn't clear what that means. Try saying it another way.", "unclear"), ("a declined sentence", "Message refused. Try saying it another way.", "declined"), ("a blocked sentence", "Message refused. Try saying it another way.", "blocked"), ("a wrong answer", "Tamkeen couldn't work that out. Try saying it another way.", "wrong")):
             await enter(typed)
             check(f"{w}: {name}: said, no answer shown, the text stays", await page.js(note) == line and json.loads(await page.js(rows)) == [] and await page.js("return document.querySelector('.vc-ask-in').value;") == typed, await page.js(note))
             await page.shot(f"guard-{w}-{name}")

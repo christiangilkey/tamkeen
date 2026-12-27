@@ -1,0 +1,6 @@
+# Type your own: what was typed, and why there is no answer.
+656d163f	Você digitou:
+d21b0dd4	Escreva com palavras.
+2923ad26	Está longo demais. Use menos de {0} letras.
+8a668620	Não está claro o que isso significa. Tente dizer de outro jeito.
+8c078254	Mensagem recusada. Tente dizer de outro jeito.

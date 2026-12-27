@@ -1,0 +1,6 @@
+# Type your own: what was typed, and why there is no answer.
+656d163f	Hai scritto:
+d21b0dd4	Scrivilo a parole.
+2923ad26	È troppo lungo. Resta sotto le {0} lettere.
+8a668620	Non è chiaro che cosa significa. Prova a dirlo in un altro modo.
+8c078254	Messaggio rifiutato. Prova a dirlo in un altro modo.

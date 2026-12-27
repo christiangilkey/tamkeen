@@ -31,8 +31,7 @@ export function askView({ about, ask, row, trouble, onAnswer = () => {} }) {
       case "long": return t("That's too long. Keep it under {0} letters.", TYPED_MAX);
       case "symbols": return t("Type it in words.");
       case "unclear": return t("It isn't clear what that means. Try saying it another way.");
-      case "declined": return t("The AI declined to translate this.");
-      case "blocked": return t("Google's filter blocked this one.");
+      case "declined": case "blocked": return t("Message refused. Try saying it another way."); // (one line whoever refused it, the AI or Google's filter: the owner, 2026-12-27)
       default: return t("Tamkeen couldn't work that out. Try saying it another way.");
     }
   };
