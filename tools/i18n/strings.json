@@ -3875,6 +3875,76 @@
   "f": "web/js/components/avatar.js"
  },
  {
+  "id": "27cabe8b",
+  "k": "Type what you want to say",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "ba1aacc4",
+  "k": "Type what you want to say, to see how to say it",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "ad5d7560",
+  "k": "One moment…",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "245a3a67",
+  "k": "Still working on it…",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "e2a4cabe",
+  "k": "Tamkeen couldn't work that out. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "1c57031f",
+  "k": "Choose folders",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "93141f06",
+  "k": "Use my words",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "f871b6f0",
+  "k": "These words go to Google, the folder names don't.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "99e2b729",
+  "k": "A folder you chose is gone.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "32201833",
+  "k": "No words to use in these folders.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "889ab689",
+  "k": "Not in a folder",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "f2d6c8f0",
+  "k": "Your words couldn't be loaded. Try again.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "080324e4",
+  "k": "You have no folders in this language yet. Make one on the Vocab page.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
   "id": "2485d85d",
   "k": "What you both say",
   "f": "web/js/components/callscript.js"
@@ -4445,11 +4515,6 @@
   "f": "web/js/components/classeditor.js"
  },
  {
-  "id": "e9b450d1",
-  "k": "Done",
-  "f": "web/js/components/classeditor.js"
- },
- {
   "id": "269e1ba2",
   "k": "Its transcript is too long to send.",
   "f": "web/js/components/classeditor.js"
@@ -4597,11 +4662,6 @@
  {
   "id": "7f8ef211",
   "k": "Your teachers haven't added anything yet.",
-  "f": "web/js/components/classroompanel.js"
- },
- {
-  "id": "889ab689",
-  "k": "Not in a folder",
   "f": "web/js/components/classroompanel.js"
  },
  {
@@ -14700,13 +14760,18 @@
   "f": "web/js/components/voicecall.js"
  },
  {
-  "id": "20ce589e",
-  "k": "What you say goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
+  "id": "5c10bdd2",
+  "k": "What you say or type goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
   "f": "web/js/components/voicecall.js"
  },
  {
   "id": "90d791ee",
   "k": "Corrections are paused for now. The call goes on.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "1705a969",
+  "k": "We can't hear your microphone. Check that it's switched on and that no other app is using it.",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -14750,6 +14815,11 @@
   "f": "web/js/components/voicecall.js"
  },
  {
+  "id": "742e9f78",
+  "k": "Your Gemini key has reached its limit for now. The call goes on. Try this again later.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
   "id": "6f3cae58",
   "k": "Call again",
   "f": "web/js/components/voicecall.js"
@@ -14772,6 +14842,16 @@
  {
   "id": "6dabf5af",
   "k": "You're muted",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "2767a96a",
+  "k": "Can't hear you",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "bc8c4128",
+  "k": "Your words: {0}",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -20592,11 +20672,6 @@
  {
   "id": "0b2abc27",
   "k": "Keep these words",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "f2d6c8f0",
-  "k": "Your words couldn't be loaded. Try again.",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -48318,6 +48393,31 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "f3d4e15f",
+  "k": "Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "565cb1b5",
+  "k": "Type what you want to say in a call, and Tamkeen shows you how to say it.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8c967f6f",
+  "k": "Suggestions in a call can use words from folders you choose, and they match how formal the conversation is.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "0bd95e08",
+  "k": "A correction in a call now lights up as a whole, not one word at a time.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "76d4cc65",
+  "k": "The chest button in Adventure stays easy to read under the mouse.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "67050970",

@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	Digite o que você quer dizer
+ba1aacc4	Digite o que você quer dizer para ver como se diz
+ad5d7560	Um momento…
+245a3a67	Ainda trabalhando nisso…
+e2a4cabe	O Tamkeen não conseguiu resolver isso. Tente dizer de outro jeito.
+1c57031f	Escolher pastas
+93141f06	Usar minhas palavras
+f871b6f0	Essas palavras vão para o Google; os nomes das pastas, não.
+99e2b729	Uma pasta que você escolheu não existe mais.
+32201833	Não há palavras para usar nessas pastas.
+f2d6c8f0	Não foi possível carregar suas palavras. Tente de novo.
+080324e4	Você ainda não tem pastas neste idioma. Crie uma na página Vocabulário.
+1705a969	Não estamos ouvindo seu microfone. Veja se ele está ligado e se nenhum outro app está usando.
+742e9f78	Sua chave do Gemini atingiu o limite por enquanto. A chamada continua. Tente de novo mais tarde.
+2767a96a	Não ouvimos você
+bc8c4128	Suas palavras: {0}
+5c10bdd2	O que você diz ou digita vai para o Google. Isso é escrito nesta tela durante a chamada, e o Tamkeen não guarda nada. Dependendo do plano da sua chave, o Google pode usar isso para melhorar os produtos dele, e pessoas podem analisar o conteúdo.

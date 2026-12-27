@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	Escriu què vols dir
+ba1aacc4	Escriu què vols dir i mira com es diu
+ad5d7560	Un moment…
+245a3a67	Encara hi treballa…
+e2a4cabe	Tamkeen no ho ha pogut resoldre. Prova de dir-ho d'una altra manera.
+1c57031f	Tria carpetes
+93141f06	Fes servir les meves paraules
+f871b6f0	Aquestes paraules s'envien a Google; els noms de les carpetes, no.
+99e2b729	Una carpeta que havies triat ja no hi és.
+32201833	En aquestes carpetes no hi ha paraules per fer servir.
+f2d6c8f0	No s'han pogut carregar les teves paraules. Torna-ho a provar.
+080324e4	Encara no tens carpetes en aquesta llengua. Fes-ne una a la pàgina Vocabulari.
+1705a969	No sentim el teu micròfon. Comprova que estigui encès i que cap altra aplicació no l'estigui fent servir.
+742e9f78	La teva clau de Gemini ha arribat al límit per ara. La trucada continua. Torna-ho a provar més tard.
+2767a96a	No et sentim
+bc8c4128	Les teves paraules: {0}
+5c10bdd2	El que dius o escrius s'envia a Google. S'escriu en aquesta pantalla durant la trucada, i Tamkeen no ho desa. Segons el pla de la teva clau, Google pot fer-ho servir per millorar els seus productes i pot ser que hi hagi persones que ho revisin.

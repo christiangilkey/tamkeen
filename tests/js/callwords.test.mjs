@@ -14,7 +14,7 @@ const card = (text, meaning = "x", more = {}) => ({ uid: text, text, meaning, la
 const texts = (l) => l.map((w) => w.text);
 
 test("a hidden prototype, in every version, its AI text kept out of the translations", () => {
-  assert.equal(PROTOTYPES.call_folder_words.released, false);
+  assert.equal(PROTOTYPES.call_folder_words.released, true);
   const www = read("mobile/scripts/build-www.mjs");
   assert.ok(www.includes('"js/callwords.js"') && www.includes('"js/components/callfolders.js"'));
   assert.match(read("tools/i18n/extract.mjs"), /callwords\\\.js/);

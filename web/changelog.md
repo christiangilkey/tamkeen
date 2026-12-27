@@ -14,6 +14,14 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.8 — 2026-12-26
+
+- **New:** Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.
+- **New:** Type what you want to say in a call, and Tamkeen shows you how to say it.
+- **New:** Suggestions in a call can use words from folders you choose, and they match how formal the conversation is.
+- **Fixed:** A correction in a call now lights up as a whole, not one word at a time.
+- **Fixed:** The chest button in Adventure stays easy to read under the mouse.
+
 ## v0.99.7 — 2026-12-25
 
 - **New:** The voice call now fills the whole screen and writes down what you both say. You can tap any word right away.

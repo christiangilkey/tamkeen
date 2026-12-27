@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Chiamate vocali rinnovate: delle barre in alto si muovono con la tua voce, così vedi che il microfono funziona.
+565cb1b5	Scrivi quello che vuoi dire in una chiamata e Tamkeen ti mostra come si dice.
+8c967f6f	I suggerimenti in una chiamata possono usare parole dalle cartelle che scegli e si adattano a quanto è formale la conversazione.
+0bd95e08	Una correzione in una chiamata ora si illumina tutta intera, non una parola alla volta.
+76d4cc65	Il pulsante del forziere in Avventura resta leggibile sotto il mouse.

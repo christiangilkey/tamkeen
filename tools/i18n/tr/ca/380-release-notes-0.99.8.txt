@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Trucades renovades: unes barres a dalt es mouen amb la teva veu, i així veus que el micròfon funciona.
+565cb1b5	Escriu què vols dir en una trucada i Tamkeen t'ensenya com es diu.
+8c967f6f	Els suggeriments de la trucada poden fer servir paraules de les carpetes que triïs, i s'adapten al to formal o informal de la conversa.
+0bd95e08	Una correcció en una trucada ara s'il·lumina sencera, no paraula per paraula.
+76d4cc65	El botó del cofre d'Aventura es llegeix bé quan hi passes el ratolí.

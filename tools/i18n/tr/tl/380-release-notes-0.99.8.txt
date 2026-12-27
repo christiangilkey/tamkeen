@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Binago ang voice call: gumagalaw ang mga bar sa itaas kasabay ng boses mo, para makita mong gumagana ang mikropono mo.
+565cb1b5	I-type ang gusto mong sabihin sa tawag, at ipapakita ng Tamkeen kung paano ito sabihin.
+8c967f6f	Puwedeng gumamit ang mga mungkahi sa tawag ng mga salita mula sa mga folder na pipiliin mo, at bagay ang mga ito sa pagkapormal ng usapan.
+0bd95e08	Buo nang umiilaw ang pagwawasto sa tawag, hindi paisa-isang salita.
+76d4cc65	Madali pa ring basahin ang button ng baul sa Pakikipagsapalaran kapag nakatapat ang mouse.

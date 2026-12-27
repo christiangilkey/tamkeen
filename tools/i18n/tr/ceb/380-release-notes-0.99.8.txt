@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Gibag-o ang voice call: molihok ang mga bar sa taas uban sa imong tingog, aron makita nimong naglihok ang imong mikropono.
+565cb1b5	I-type ang gusto nimong isulti sa tawag, ug ipakita sa Tamkeen kung unsaon kini pagsulti.
+8c967f6f	Ang mga sugyot sa tawag makagamit og mga pulong gikan sa mga folder nga imong pilion, ug mohaom kini sa kapormal sa panag-istorya.
+0bd95e08	Ang koreksyon sa tawag mosiga na sa tibuok, dili usa ra ka pulong.
+76d4cc65	Dali gihapong basahon ang buton sa kaban sa Panimpalad bisan naa ang mouse niini.

@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	Écrivez ce que vous voulez dire
+ba1aacc4	Écrivez ce que vous voulez dire pour voir comment le dire
+ad5d7560	Un instant…
+245a3a67	Encore un peu de patience…
+e2a4cabe	Tamkeen n'a pas trouvé. Essayez de le dire autrement.
+1c57031f	Choisir des dossiers
+93141f06	Utiliser mes mots
+f871b6f0	Ces mots sont envoyés à Google, pas les noms des dossiers.
+99e2b729	Un dossier que vous aviez choisi n'existe plus.
+32201833	Aucun mot à utiliser dans ces dossiers.
+f2d6c8f0	Impossible de charger vos mots. Réessayez.
+080324e4	Vous n'avez pas encore de dossier dans cette langue. Créez-en un sur la page Vocabulaire.
+1705a969	Nous n'entendons pas votre micro. Vérifiez qu'il est allumé et qu'aucune autre application ne l'utilise.
+742e9f78	Votre clé Gemini a atteint sa limite pour l'instant. L'appel continue. Réessayez plus tard.
+2767a96a	On ne vous entend pas
+bc8c4128	Vos mots : {0}
+5c10bdd2	Ce que vous dites ou écrivez est envoyé à Google. C'est écrit sur cet écran pendant l'appel, et Tamkeen ne le garde pas. Selon la formule de votre clé, Google peut l'utiliser pour améliorer ses produits, et des personnes peuvent l'examiner.
