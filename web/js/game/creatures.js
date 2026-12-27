@@ -24,6 +24,7 @@ import { hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } from "./talents-ui.js";
 import { livelyList } from "./creatures-lively.js";
 import { kindName, nameStory, namesNew } from "./beastnames.js";
+import { legendOf } from "./beastlegends.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -116,9 +117,11 @@ function entry(body, game, changed, g, back) {
 /**
  * Where a creature kind's name comes from (prototype "creature_names_new"): the name, in its own letters too, how to
  * say it, the language it is from and a few sentences of the story. Small and quiet, under the creature's own block.
- * Null with the prototype off.
+ * Null with the prototype off. (Prototype "creature_legends": the legend's whole entry in its place.)
  */
 function nameBlock(g) {
+  const legend = legendOf(describe(g).beast);
+  if (legend) return legendBlock(legend);
   const about = nameStory(describe(g).beast);
   if (!about) return null;
   const block = h(`<div class="gs-block cr-origin"><div class="gs-label">Where its name comes from</div>
@@ -134,6 +137,34 @@ function nameBlock(g) {
   const say = t("Say it: {0}", about.say) + (about.sayNote ? ` (${t(about.sayNote)})` : "");
   block.querySelector(".cr-origin-say").textContent = `${say} · ${t(about.from)}`;
   block.querySelector(".cr-origin-story").textContent = t(about.story);
+  return block;
+}
+
+/**
+ * The legend a creature kind comes from (prototype "creature_legends", beastlegends.js), as a page of a creature book:
+ * its name in both scripts, how to say it and where it is from, the legend, and a line about the one on screen.
+ * (dir="auto": a text not translated yet still reads from its own side in an Arabic page.)
+ */
+function legendBlock(about) {
+  const block = h(`<section class="gs-block cr-legend"><div class="gs-label">The story behind it</div>
+    <div class="cr-legend-name"><strong translate="no"></strong><span translate="no" hidden></span></div>
+    <dl class="cr-legend-facts"><dt>How to say it</dt><dd></dd><dt>Comes from</dt><dd></dd><dt>Language</dt><dd></dd></dl>
+    <p class="cr-legend-text" dir="auto"></p><p class="cr-legend-mine" dir="auto"></p></section>`);
+  block.querySelector("strong").textContent = about.name;
+  if (about.script) {
+    const own = block.querySelector(".cr-legend-name span");
+    own.hidden = false;
+    own.lang = about.code;
+    own.textContent = about.script;
+    if (about.scriptNote) own.title = t(about.scriptNote);
+  }
+  const [say, from, lang] = block.querySelectorAll("dd");
+  // (the sounds are written for an English reader, so they run left to right in an Arabic page too)
+  say.append(Object.assign(h(`<bdi dir="ltr" translate="no"></bdi>`), { textContent: about.say }), about.sayNote ? ` (${t(about.sayNote)})` : "");
+  from.textContent = t(about.place);
+  lang.textContent = t(about.lang);
+  block.querySelector(".cr-legend-text").textContent = t(about.legend);
+  block.querySelector(".cr-legend-mine").textContent = t(about.mine);
   return block;
 }
 
