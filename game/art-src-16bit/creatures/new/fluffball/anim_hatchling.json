@@ -1,0 +1,7 @@
+{
+ "z": "rbRh",
+ "legs": {"R": [30, 55, 61], "r": [40, 55, 60]},
+ "breathe": [43, 50, -1, 65],
+ "walk": {"frames": 6, "ms": 120, "swing": 2, "lift": 1, "bob": 1},
+ "idle": {"breath": [0, 1, 1, 0], "tail": [0, 0, 0, 0], "rides": "htW"}
+}
