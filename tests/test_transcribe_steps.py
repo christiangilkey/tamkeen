@@ -52,6 +52,8 @@ def world(tmp_path, monkeypatch, fresh_db):
     monkeypatch.setattr(jobs.audio, "probe_duration", lambda p: 100.0)
     monkeypatch.setattr(jobs.audio, "decode", lambda p: np.zeros(RATE, dtype=np.float32))
     monkeypatch.setattr(jobs, "_make_sync_copy", lambda *args: None)
+    # (a test before this one may have closed the app, which leaves the shared worker stopped: a cancel means quitting then)
+    monkeypatch.setattr(jobs.worker, "_stop", threading.Event())
     with db.session() as conn:
         conn.execute("INSERT INTO feeds(id, url, title, created_at) VALUES(1, 'https://x/f', 'F', 1)")
         conn.execute("INSERT INTO episodes(id, feed_id, guid, title, audio_url, status, created_at) VALUES(1, 1, 'g', 'E', 'https://x/a.mp3', 'queued', 1)")
