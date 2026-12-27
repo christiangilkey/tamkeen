@@ -16,7 +16,7 @@ import { saveProgress } from "../progress.js";
 import { atEnd, markWatched } from "../watched.js";
 import { activeWordIndex, isPunctuated, spokenSentence, formatTime, EDGE_PUNCT } from "../wordlookup.js";
 import { episodeLanguage, gap, joinWords, langAttrs, langInfo, regroupWords, studyLanguage, vocabFromDefinition } from "../languages.js";
-import { computerOnlyNotice, progressBars, statusInfo, isVideo } from "./library.js";
+import { computerOnlyNotice, progressBars, progressNote, statusInfo, isVideo } from "./library.js";
 import { createWordBubble, pauseAfterWord } from "../components/wordbubble.js";
 import { getDefinition } from "../define-service.js";
 import { wordFixer } from "../fixword.js";
@@ -127,7 +127,7 @@ function renderPending(view, ep) {
     const st = statusInfo(ep);
     panel.querySelector("#st").textContent = st.label;
     const bars = progressBars(st);
-    panel.querySelector("#bar").replaceChildren(...(bars ? [bars] : []));
+    panel.querySelector("#bar").replaceChildren(...[bars, progressNote(ep, st)].filter(Boolean));
     panel.querySelector("#err").textContent = ep.status === "failed" ? ep.error || "" : "";
     const go = panel.querySelector("#go");
     const busy = ["queued", "downloading", "transcribing"].includes(ep.status);

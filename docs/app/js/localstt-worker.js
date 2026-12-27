@@ -2,7 +2,7 @@
 // smooth while it listens. Transformers.js 3.7.2 (Apache 2.0, web/vendor/transformers) with ONNX Runtime Web (MIT);
 // the models are OpenAI's Whisper (MIT) as ONNX from huggingface.co/onnx-community, kept in the browser's cache.
 //   {type: "gpu"}                             -> {type: "gpu", ok}: can WebGPU be used here, in the worker?
-//   {type: "load", tier}                      -> {type: "progress", p} ..., then {type: "ready"} or {type: "error"}
+//   {type: "load", tier}                      -> {type: "progress", p, got} ..., then {type: "ready"} or {type: "error"}
 //   {type: "run", id, audio, language}        -> {type: "done", id, text, words: [{text, start, end}]} or {type: "error", id}
 // `audio` is 16 kHz mono (a Float32Array, at most 30 s: localstt.js cuts longer audio first).
 
@@ -31,7 +31,7 @@ async function load(tier) {
         sizes.set(p.file, [p.loaded, p.total]);
         let got = 0, all = 0;
         for (const [a, b] of sizes.values()) { got += a; all += b; }
-        postMessage({ type: "progress", p: all ? got / all : 0 });
+        postMessage({ type: "progress", p: all ? got / all : 0, got });
       }
     },
   });
