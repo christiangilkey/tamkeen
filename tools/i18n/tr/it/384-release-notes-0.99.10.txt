@@ -1,0 +1,2 @@
+# v0.99.10 release notes (What's new).
+99326c99	La trascrizione non resta più ferma allo 0%. Dice che cosa sta facendo, per esempio caricare il modello di ascolto, e poi la percentuale avanza in modo regolare.

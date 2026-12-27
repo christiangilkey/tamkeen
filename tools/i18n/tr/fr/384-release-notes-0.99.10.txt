@@ -1,0 +1,2 @@
+# v0.99.10 release notes (What's new).
+99326c99	La transcription ne reste plus bloquée à 0 %. Elle indique ce qu'elle fait, par exemple charger le modèle d'écoute, puis le pourcentage avance régulièrement.

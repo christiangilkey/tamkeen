@@ -41525,6 +41525,36 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "65ace0ef",
+  "k": "Getting the audio ready…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "c1db5f24",
+  "k": "Loading the listening model…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "59f539d3",
+  "k": "Starting the listening model…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "746bf411",
+  "k": "Scanning for speech",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "151cf6c0",
+  "k": "Transcribing the first part…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "4a68f929",
+  "k": "Loading the listening model… {0}%",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "00d12e01",
   "k": "Downloading {0}%",
   "f": "web/js/pages/library.js"
@@ -41532,11 +41562,6 @@
  {
   "id": "08f7cc23",
   "k": "Transcribing {0}%",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "746bf411",
-  "k": "Scanning for speech",
   "f": "web/js/pages/library.js"
  },
  {
@@ -48418,6 +48443,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "99326c99",
+  "k": "Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "50d8f983",

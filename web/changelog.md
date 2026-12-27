@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.10 — 2026-12-26
+
+- **Fixed:** Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.
+
 ## v0.99.9 — 2026-12-26
 
 - **Fixed:** In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.
