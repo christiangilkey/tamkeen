@@ -472,6 +472,26 @@ async function shirtedFrames(sheet, name, form, look) {
   return c;
 }
 
+// A drawing that carries things of its own (Minairó: a needle in the paw, a case on the back) makes room for what it is
+// given to hold or to wear there: <name>_cuts.png marks, in three colours (tools/game_art/anim.py CUTS), what goes when
+// it holds something, what goes when it wears something on its back, and what that hangs in front of (its tail).
+/** Which mark a pixel of a cuts picture is: "held", "back", "behind", or "" for none. */
+export const cutOf = (r, g, b, a) => (!a ? "" : r > g && r > b ? "held" : g > b ? "back" : "behind");
+/** Picture `img` without the pixels `cuts` marks as one of `marks`. `id`: its name in the kept layers. */
+function cutFrames(img, cuts, marks, id) {
+  const key = `${id}|cut|${marks.join()}`;
+  if (layers.has(key)) return layers.get(key);
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, cuts.height), mp = pixelsOf(cuts);
+  for (let i = 0; i < mp.length; i += 4) if (marks.includes(cutOf(mp[i], mp[i + 1], mp[i + 2], mp[i + 3]))) data.data[i + 3] = 0;
+  ctx.putImageData(data, 0, 0);
+  layers.set(key, c);
+  return c;
+}
+
 // What a creature does when it lacks the action asked for (mini-games can ask for actions not drawn yet): one that
 // gets somewhere walks, anything else stands breathing. (The built-in actions: idle, walk, and fly for the winged.)
 const ACTION_FALLBACK = { fly: "walk", run: "walk", swim: "walk", climb: "walk", hop: "walk", glide: "walk" };
@@ -731,7 +751,7 @@ export async function composeCreature(look, pose = {}) {
   const name = actionOf(b.anims, pose.anim || "idle");
   const anim = b.anims[name];
   const frame = Number.isInteger(pose.frame) && name === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
-  const sheet = await shirtedFrames(await layer(`${dir}${name}.png`, tint), name, b, look);
+  const whole = await shirtedFrames(await layer(`${dir}${name}.png`, tint), name, b, look);
   const worn = {};
   for (const slot of Object.keys(SLOTS)) {
     const id = look.equipped && look.equipped[slot];
@@ -740,6 +760,10 @@ export async function composeCreature(look, pose = {}) {
     // (never wings on a creature with wings of its own: a friend's saved before that was refused, say)
     worn[slot] = id && slot !== "shirt" && look.stage !== "egg" && canWear(look.beast, itemById(id)) ? await loadImage(file) : null;
   }
+
+  // (its own needle, case... make room for what it is given: only a drawing that says so has a cuts picture)
+  const cuts = b.cuts && whole && (worn.held || worn.back) ? await loadImage(`${dir}${name}_cuts.png`) : null;
+  const sheet = cuts ? cutFrames(whole, cuts, ["held", "back"].filter((s) => worn[s]), `${dir}${name}|${JSON.stringify([tint, b.shirt && look.equipped.shirt])}`) : whole;
 
   const c = document.createElement("canvas");
   c.width = c.height = FRAME;
@@ -783,7 +807,16 @@ export async function composeCreature(look, pose = {}) {
     ctx.globalCompositeOperation = "source-over";
   }
   // Capes and packs hang behind the creature: drawn now, underneath what is there.
-  if (worn.back) {
+  if (worn.back && cuts && pose.act !== "faint") { // in front of its tail, behind the rest of it
+    const front = document.createElement("canvas");
+    front.width = front.height = FRAME;
+    const g = front.getContext("2d");
+    g.drawImage(c, 0, 0);
+    g.globalCompositeOperation = "destination-out";
+    g.drawImage(cutFrames(cuts, cuts, ["held", "back"], `${dir}${name}|behind`), frame * cw, 0, cw, ch, ox - cx, oy - cy, cw, ch);
+    item("back");
+    ctx.drawImage(front, 0, 0);
+  } else if (worn.back) {
     ctx.globalCompositeOperation = "destination-over";
     item("back");
     ctx.globalCompositeOperation = "source-over";

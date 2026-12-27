@@ -9,10 +9,10 @@ const kept = new Map();
 globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
 
 const { PROTOTYPES, setPrototype } = await import("../../web/js/prototype.js");
-const { BEASTS, ITEMS, canWear } = await import("../../web/js/game/data.js");
+const { BEASTS, ITEMS, beastLayers, canWear } = await import("../../web/js/game/data.js");
 const { NEW_LOOKS } = await import("../../web/js/game/beasts_new.js");
 const { newLook } = await import("../../web/js/game/creatureart.js");
-const { animAt, beastHeight, dashOf, drawingOf, eggFile, isDark } = await import("../../web/js/game/render.js");
+const { animAt, beastHeight, cutOf, dashOf, drawingOf, eggFile, isDark } = await import("../../web/js/game/render.js");
 const { DARK_GROUND, LIGHT_GROUND, RIM, RIM_MS, darkShare, groundLum, nightLum, rimPixels, rimWatch } = await import("../../web/js/game/darkrim.js");
 const { placeMap, windowOf } = await import("../../web/js/game/creatureplaces.js");
 const { tileAt } = await import("../../web/js/game/battlemap.js");
@@ -89,6 +89,8 @@ test("every new look's numbers and pictures agree, whatever number of frames its
         for (const s of SLOTS) { assert.equal(a.at[s].length, a.frames); assert.ok(a.at[s].flat().every((v) => Math.abs(v) <= 20)); }
         assert.deepEqual(pngSize(`creature/beast/new/${id}/${dir}${name}.png`), [cw * a.frames, ch * 2]);
         if (look.shirt) assert.deepEqual(pngSize(`creature/beast/new/${id}/${dir}${name}_shirt.png`), [cw * a.frames, ch]);
+        assert.equal(existsSync(art(`creature/beast/new/${id}/${dir}${name}_cuts.png`)), !!look.cuts);
+        if (look.cuts) assert.deepEqual(pngSize(`creature/beast/new/${id}/${dir}${name}_cuts.png`), [cw * a.frames, ch]);
       }
     }
   }
@@ -152,6 +154,13 @@ test("no old look is ever dark, and a dark one stands on a lighter patch of its 
   assert.ok(mean(grounds(true)) > mean(grounds(false)) + 10);
   assert.ok(Math.min(...grounds(true)) >= DARK_GROUND, "none in the shade");
   assert.deepEqual(windowOf(map, 9, 130, 100, "dusk"), windowOf(map, 9, 130, 100, "dusk", false, false));
+});
+
+test("Minairó's needle and case make room: the marks are read as the art tool writes them, and only his look has any", () => {
+  assert.deepEqual([[232, 59, 59, 255], [30, 188, 115, 255], [77, 155, 230, 255], [0, 0, 0, 0]].map((c) => cutOf(...c)), ["held", "back", "behind", ""]);
+  assert.deepEqual(Object.keys(NEW_LOOKS).filter((id) => NEW_LOOKS[id].cuts), ["fluffball"]);
+  assert.ok(NEW_LOOKS.fluffball.young.cuts && BEASTS.every((b) => !b.cuts && !(b.young && b.young.cuts)), "no old look");
+  assert.ok(beastLayers(NEW_LOOKS.fluffball).some(([n]) => n === "walk_cuts"));
 });
 
 test("a kind that lost its wings may wear something on its back only while its new look shows", () => {

@@ -172,6 +172,10 @@ def fill_holes(a: np.ndarray, src: np.ndarray, drawn: np.ndarray | None = None) 
 
 # ---------- one look of a creature ----------
 
+# rig.json `cuts`: the colours of its picture (three of the 64), read by render.js cutOf
+CUTS = {"held": (0xE8, 0x3B, 0x3B), "back": (0x1E, 0xBC, 0x73), "behind": (0x4D, 0x9B, 0xE6)}
+
+
 class Drawing:
     """One finished drawing of a look, on the look's shared working canvas: its main drawing, or another one an
     action uses (anim.json `drawings`: {"stand": {"rig": "rig_stand.json", "parts": "_parts_stand.txt",
@@ -252,7 +256,21 @@ class Look:
         # (the main drawing, as before)
         self.rows, self.dh, self.dw, self.has, self.mask, self.box = rows, self.main.dh, self.main.dw, self.main.has, self.main.mask, self.main.box
         self.img, self.parts = self.main.img, self.main.parts
+        # rig.json `cuts`: a picture over the drawing in CUTS' colours: what goes when it holds something, what goes when
+        # it wears something on its back, and what such a thing hangs in front of (its tail). render.js worn things.
+        self.cuts = self.cut_map(self.rig["cuts"]) if self.rig.get("cuts") else None
         self.d, self.ctx = self.main, self.spec  # the drawing and settings the action being made uses
+
+    def cut_map(self, name: str) -> np.ndarray:
+        """A `cuts` picture on the canvas: per pixel 0, or 1 + which of CUTS."""
+        a = np.array(Image.open(SRC / self.cid / name).convert("RGBA"))
+        out = np.zeros((self.h, self.w), np.int16)
+        part = out[self.main.cy:self.main.cy + a.shape[0], self.main.cx:self.main.cx + a.shape[1]]
+        for i, c in enumerate(CUTS.values()):
+            part[(a[..., 3] > 0) & (a[..., :3] == c).all(axis=2)] = i + 1
+        if np.count_nonzero(out) != np.count_nonzero(a[..., 3]):
+            raise SystemExit(f"{self.cid} {self.form}: {name} has a colour that is not one of {CUTS}")
+        return out
 
     # one frame
     def render(self, steps: dict, eyes: str = "open", d: Drawing | None = None):
@@ -419,6 +437,8 @@ class Look:
             "eyes": [[...], ...]             the shut eyes' own moves
             "lids": "walk_lids_{}.png"       the shut eyes drawn for each frame (only their pixels)
             "shirt": "walk_shirt_{}.png"     the shirt area drawn for each frame (any opaque pixel)
+            "cuts": "walk_cuts_{}.png"       what makes room for a worn thing (rig.json `cuts`), painted for each frame;
+                                             without it that of the drawing goes along with the body
             "lift": 9                        the whole picture, and all it wears, this much higher: a `fly` drawn on the
                                              ground line (the game expects its flying frames to hold it up)
         A floater's frames (rig.json `hover`) may reach that far under the ground line."""
@@ -473,8 +493,11 @@ class Look:
                 if letters:
                     shirt &= np.isin(col, [self.num[ch] for ch in letters if ch in self.num])
             solid = col != 0
+            cuts = None
+            if self.cuts is not None:
+                cuts = np.where(solid, self.cut_map(a["cuts"].format(k)) if a.get("cuts") else moved(self.cuts, bx, by), 0)
             shirt = shirt & solid & moved(solid, 1, 0) & moved(solid, -1, 0) & moved(solid, 0, 1) & moved(solid, 0, -1)
-            frames.append({"img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
+            frames.append({"cuts": None if cuts is None else moved(cuts, 0, -up), "img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
                            "at": {slot: [v[k][0], v[k][1] - up, *v[k][2:]] for slot, v in at.items()},
                            "src": (np.clip(gy + up - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
         return {"frames": frames, "ms": ms, "once": a.get("loop", True) is False}
@@ -510,7 +533,8 @@ class Look:
                 deg = round(sum(step[3] for step in st.get(part, []) if step[0] == "rot")
                             + (turn[0] if turn else 0) - (mturn[0] if mturn else 0))
                 at[slot] = [fx + d.off[0] - mx, fy + d.off[1] - my] + ([deg] if deg else [])
-            out.append({"img": col, "lids": lids, "shirt": masked, "src": (ys - d.cy, xs - d.cx), "at": at})
+            cuts = None if self.cuts is None else np.where((ys >= 0) & (col != 0), self.cuts[np.clip(ys, 0, None), np.clip(xs, 0, None)], 0)
+            out.append({"cuts": cuts, "img": col, "lids": lids, "shirt": masked, "src": (ys - d.cy, xs - d.cx), "at": at})
         return {"frames": out, "ms": ms, "once": (self.spec.get(anim) or {}).get("loop", True) is False}
 
     def stamp(self, a: np.ndarray, st: dict, d: Drawing | None = None) -> None:
@@ -556,7 +580,7 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
     cw, ch = x1 - x0, y1 - y0
     meta = {"cell": [cw, ch, look.px0 - x0, look.py0 - y0]}  # a frame's size, and where the drawing's top-left is in it
     for name in set(ANIMS) | set(look.spec) - NOT_ACTIONS:  # (an action it no longer has)
-        for suffix in ("", "_shirt"):
+        for suffix in ("", "_shirt", "_cuts"):
             p = folder / f"{name}{suffix}.png"
             if p.exists() and name not in anims:
                 p.unlink()
@@ -581,6 +605,14 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
             shirt.save(folder / f"{name}_shirt.png")
         elif (folder / f"{name}_shirt.png").exists():
             (folder / f"{name}_shirt.png").unlink()
+        if look.cuts is not None:
+            m = np.zeros((ch, cw * n, 4), np.uint8)
+            for i, fr in enumerate(a["frames"]):
+                for j, c in enumerate(CUTS.values()):
+                    m[:, i * cw:(i + 1) * cw][fr["cuts"][y0:y1, x0:x1] == j + 1] = (*c, 255)
+            Image.fromarray(m, "RGBA").save(folder / f"{name}_cuts.png")
+        elif (folder / f"{name}_cuts.png").exists():
+            (folder / f"{name}_cuts.png").unlink()
         meta[name] = {"frames": n, "ms": a["ms"], "once": a["once"],
                       "at": {slot: [fr["at"][slot] for fr in a["frames"]] for slot in look.rig["sockets"]}}
         # an action that reaches well above the drawing (the stag standing up, a wing beat) says how high, in the

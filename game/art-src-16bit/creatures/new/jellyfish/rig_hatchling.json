@@ -5,7 +5,7 @@
  "legs_back": [],
  "legs_front": [],
  "blink": [{"at": [36, 40], "rows": [".6", "66", "44"]}, {"at": [40, 40], "rows": ["66", "66", "44"]}],
- "sockets": {"hat": [32, 32], "face": [39, 41], "neck": [32, 50], "held": [42, 57], "back": [23, 45]},
+ "sockets": {"hat": [32, 32], "face": [39, 41], "neck": [38, 48], "held": [42, 57], "back": [23, 45]},
  "shirt": null,
  "hover": 5
 }

@@ -268,6 +268,14 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
         layer.paste(im, (x, y), im)
         return Image.alpha_composite(layer, out) if under else Image.alpha_composite(out, layer)
 
+    items = {k: v for k, v in (items or {}).items() if v is not None}
+    cuts = Image.open(folder / f"{name}_cuts.png").convert("RGBA").crop((frame * cw, 0, frame * cw + cw, ch)) if look.get("cuts") else None
+    of = {c: k for k, c in anim.CUTS.items()}
+    if cuts:  # render.js cutFrames: what makes room for what it holds, or wears on its back
+        for y in range(ch):
+            for x in range(cw):
+                if of.get(cuts.getpixel((x, y))[:3] if cuts.getpixel((x, y))[3] else None) in items:
+                    sheet.putpixel((frame * cw + x, y), (0, 0, 0, 0))
     out = put(sheet.crop((frame * cw, 0, frame * cw + cw, ch)), ox - cx, oy - cy)
     if shut:
         out = put(sheet.crop((frame * cw, ch, frame * cw + cw, 2 * ch)), ox - cx, oy - cy)
@@ -278,7 +286,15 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
         sx, sy, *turn = look["sockets"][slot]
         mx, my, *more = an["at"][slot][frame]  # (a third number: the frame turns it further)
         im, (ax, ay) = rotated(im, SLOTS[slot], (turn[0] if turn else 0) + (more[0] if more else 0))
-        out = put(im, ox + sx - ax + mx, oy + sy - ay + my, under=slot == "back")  # (capes and packs behind)
+        out = put(im, ox + sx - ax + mx, oy + sy - ay + my, under=slot == "back" and not cuts)  # (capes and packs behind)
+        if slot == "back" and cuts:  # (in front of its tail, behind the rest of it)
+            bare = sheet.crop((frame * cw, 0, frame * cw + cw, ch))
+            for y in range(ch):
+                for x in range(cw):
+                    p = cuts.getpixel((x, y))
+                    if p[3] and of.get(p[:3]) == "behind":
+                        bare.putpixel((x, y), (0, 0, 0, 0))
+            out = put(bare, ox - cx, oy - cy)
     return out
 
 
@@ -360,13 +376,13 @@ def write_form(cid: str, form: str, aseprite: bool, lua: list) -> dict:
     anims = anim.write(cid, form, folder, lua if aseprite else None)
     print(f"{cid} {form}: " + ", ".join(f"{k} {v['frames']}" for k, v in anims.items() if k != "cell"))
     return {"rig": rig, "pal": pal, "size": [w, h], "box": bbox_of(layers), "hover": rig.get("hover", 0),
-            "shirt": bool(shirt_mask(rig, layers)), "sockets": rig["sockets"], "anims": anims}
+            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "sockets": rig["sockets"], "anims": anims}
 
 
 def look_js(f: dict) -> str:
     so = ", ".join(f"{k}: [{', '.join(str(n) for n in v)}]" for k, v in f["sockets"].items())
     return (f'size: [{f["size"][0]}, {f["size"][1]}], box: [{", ".join(map(str, f["box"]))}], hover: {f["hover"]}, '
-            f'shirt: {str(f["shirt"]).lower()},\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
+            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
 
 
 def build(aseprite: bool) -> None:

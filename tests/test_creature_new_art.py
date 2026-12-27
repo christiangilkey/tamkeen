@@ -135,6 +135,31 @@ def test_a_ready_drawn_flight_is_lifted_with_all_it_wears(copy):
         assert (b["src"][0][ys, xs] == a["src"][0][ys + 9, xs]).all(), "the shirt's pattern stays on the same body pixels"
 
 
+def test_minairos_needle_and_case_are_cut_out_whole():
+    """rig.json `cuts`: with something in his paw no bit of the needle or its thread is left, in any frame; with
+    something on his back nothing comes loose. Nothing else goes."""
+    for form in FORMS["fluffball"]:
+        look = anim.Look("new/fluffball", form)
+        steel, thread = (next(k for k, c in look.colour.items() if c == rgb) for rgb in ((0x9B, 0xAB, 0xB2), (0xFD, 0xCB, 0xB0)))
+        for name, a in look.all().items():
+            for k, fr in enumerate(a["frames"]):
+                img, cuts = fr["img"], fr["cuts"]
+                assert not (cuts[img == 0]).any()
+                for marks in ((1,), (1, 2)):
+                    left = np.where(np.isin(cuts, marks), 0, img)
+                    seen = np.zeros(left.shape, bool)
+                    todo = [tuple(np.argwhere(left)[len(np.argwhere(left)) // 2])]
+                    while todo:
+                        y, x = todo.pop()
+                        if left[y, x] and not seen[y, x]:
+                            seen[y, x] = True
+                            todo += [(y + j, x + i) for j in (-1, 0, 1) for i in (-1, 0, 1)]
+                    assert seen.sum() == np.count_nonzero(left), f"{form} {name} {k}: a loose bit is left"
+                held = np.where(cuts == 1, 0, img)
+                paw = look.px0 + (49 if form == "juvenile" else 43)
+                assert np.count_nonzero(held[:, paw:] == steel) <= 5 and not (held[:, paw + 2:] == thread).any(), f"{form} {name} {k}"
+
+
 def test_dark_creatures_and_dark_ground_are_measured():
     """darkrim.js: who gets a rim on dark ground goes by the drawing's own brightness, and the grounds' brightness is
     their tiles' own. (A creature drawn afresh later is judged the same way: change the names here if that is right.)"""

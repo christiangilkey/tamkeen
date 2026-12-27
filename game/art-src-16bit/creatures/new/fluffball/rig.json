@@ -7,5 +7,6 @@
  "blink": [{"at": [40, 24], "rows": ["88", "44", "88"]}],
  "sockets": {"hat": [41, 18], "face": [42, 25], "neck": [40, 34], "held": [53, 42], "back": [27, 37]},
  "shirt": {"mask": "shirt.png", "letters": "12356789"},
+ "cuts": "cuts.png",
  "hover": 0
 }
