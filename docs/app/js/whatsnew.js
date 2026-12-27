@@ -9,6 +9,9 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.9",
+  "In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.",
+  "The AI in a call stays on the subject, even a hard one, and background noise is no longer marked as a mistake.");
 notes("0.99.8",
   "Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.",
   "Type what you want to say in a call, and Tamkeen shows you how to say it.",

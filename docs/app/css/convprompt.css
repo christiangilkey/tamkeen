@@ -269,6 +269,7 @@
 .vc-ask-go[aria-disabled="true"] { opacity: 0.5; }
 .vc .vc-ask-note { margin-top: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); }
 .vc .vc-ask-note.bad { color: var(--danger); }
+.vc .vc-ask-typed { margin: 0; color: var(--ink-2); font-size: var(--fs-14); overflow-wrap: anywhere; }
 .vc-asked li.lvh-idea { display: flex; align-items: flex-start; gap: var(--s-12); padding: var(--s-12) 0; }
 .vc-asked li.lvh-idea:first-child { border-top: 0; }
 .vc-asked li.lvh-idea:last-child { border-bottom: 0; padding-bottom: 0; }

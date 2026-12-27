@@ -14,6 +14,11 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.9 — 2026-12-26
+
+- **Fixed:** In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.
+- **Fixed:** The AI in a call stays on the subject, even a hard one, and background noise is no longer marked as a mistake.
+
 ## v0.99.8 — 2026-12-26
 
 - **New:** Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.
