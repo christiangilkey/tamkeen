@@ -16,6 +16,7 @@ import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../call
 import { changeLink } from "../onlineage.js";
 import { callAudio } from "../callaudio.js";
 import { mannerRule } from "../convprompt.js";
+import { asWritten, wordsRule, wordsUsed } from "../callwords.js";
 import { cleanKey, askJson } from "../definer.js";
 import { transport } from "../define-service.js";
 import { CHECK_MS, hopeless, inTime, problemText } from "../hearcheck.js";
@@ -31,7 +32,8 @@ import { micProblem } from "../review/pronounce.js";
 import { kindOf } from "../trouble.js";
 import { CALL_KEY, checkCallKey, clock, makeCall } from "../voicecall.js";
 import { askView } from "./callask.js";
-import { callScriptView } from "./callscript.js";
+import { callFolders } from "./callfolders.js";
+import { callScriptView, wrapStretch } from "./callscript.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { KEY_GUIDES, showKeyHelpOver } from "./keyhelp.js";
 import { openModal } from "./modal.js";
@@ -194,7 +196,7 @@ function fullScreen(el) {
 }
 
 function callSheet(opts, fromTap) {
-  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", scene = "", useOwn = () => {} } = opts;
+  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", scene = "", words = null, useOwn = () => {} } = opts;
   const gap = NO_SPACE.includes(lang) ? "" : " ";
   const el = h(`<div class="vc lvh" data-view="ready">
     <div class="vc-top"><p class="lvh-status" role="status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state"></span></p>
@@ -243,8 +245,15 @@ function callSheet(opts, fromTap) {
     },
     onAnswer: () => { ideas.scrollTop = 0; },
   }) : null;
+  // The learner's own words in the suggestions (call_folder_words; callfolders.js)
+  const theirs = full && feature("call_folder_words") ? callFolders({
+    lang, setup: words,
+    picking(yes) { el.classList.toggle("vc-picking", yes); ideas.scrollTop = 0; },
+    changed() { if (!aiOff) suggest(); },
+  }) : null;
   if (full) {
     if (own) list.before(own.el);
+    if (theirs) list.before(theirs.el);
     lines.replaceWith(script.el);
     said.removeAttribute("aria-label"); // (the script inside it has its own)
     $(".vc-said > .lvh-empty").remove();
@@ -259,6 +268,7 @@ function callSheet(opts, fromTap) {
     full.folded = yes;
     full.fold.setAttribute("aria-expanded", String(!yes));
     list.hidden = yes;
+    if (theirs) theirs.el.hidden = yes;
     if (own) own.el.hidden = yes; // (what is typed in it stays)
   }
   const nothingSaid = () => (full ? script.empty : !lines.children.length);
@@ -342,6 +352,12 @@ function callSheet(opts, fromTap) {
     setLang(say, lang);
     say.textContent = i.text;
     tappable(say, lang, { tr: i.meaning, source: t("Voice call") });
+    for (const m of i.marks || []) wrapStretch(say, m.from, m.to, () => Object.assign(document.createElement("span"), { className: "vc-mine" }));
+    if (i.marks && i.marks.length) { // (for a screen reader, which doesn't see the line under them)
+      const note = h(`<span class="vc-mine-note"></span>`);
+      note.textContent = t("Your words: {0}", i.marks.map((m) => m.word).join(", "));
+      li.querySelector(".cp-row-text").append(note);
+    }
     if (i.meaning) { // (its full stop stays at its own end when the app runs the other way)
       const own = document.createElement("bdi");
       own.textContent = i.meaning;
@@ -357,7 +373,21 @@ function callSheet(opts, fromTap) {
     if (full) list.style.minHeight = `${Math.max(parseFloat(list.style.minHeight) || 0, list.offsetHeight)}px`;
     lines.scrollTop = lines.scrollHeight;
   }
-  const builtIn = () => showIdeas(offlineIdeas({ lang, variety, topic, heard, focus, turn: turns }).ideas);
+  /** The built-in ideas; with "Use my words" on, the first set of them that holds one, if any does. */
+  function builtIn() {
+    const at = (turn) => offlineIdeas({ lang, variety, topic, heard, focus, turn }).ideas;
+    const words = theirs ? theirs.words : [];
+    const marked = (list) => list.map((i) => ({ ...i, marks: wordsUsed(asWritten(i, words, lang), words, lang) }));
+    let got = at(turns);
+    if (words.length) {
+      got = marked(got);
+      for (let n = 1; n < 4 && !got.some((i) => i.marks.length); n++) {
+        const other = marked(at(turns + n));
+        if (other.some((i) => i.marks.length)) got = other;
+      }
+    }
+    showIdeas(got);
+  }
   async function suggest() {
     if (full) { heard = script.aiSaid(KEEP_LINES); full.waiting = full.folded; if (full.folded) return; }
     if (!heard.length || !live() || !callsOpenNow()) return;
@@ -366,8 +396,9 @@ function callSheet(opts, fromTap) {
     asking = true;
     const key = savedKey();
     try {
-      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, manner: own ? manner() : "" });
-      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas;
+      const batch = theirs ? theirs.batch(script.soFar(SAID).filter((l) => l.who === "me").slice(-2).map((l) => l.text)) : [];
+      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, manner: own ? manner() : "", words: wordsRule(batch, { lang, variety }) });
+      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas.map((i) => (batch.length ? { ...i, marks: wordsUsed(i, batch, lang) } : i));
       if (live()) { if (got.length) showIdeas(got); else builtIn(); }
     } catch (e) {
       if (hopeless(kindOf(e))) aiOff = true;
@@ -441,6 +472,7 @@ function callSheet(opts, fromTap) {
     if (full) { script.reset(); list.replaceChildren(); list.style.minHeight = ""; full.waiting = false; if (own) own.reset(); }
     else { lines.replaceChildren(); $(".lvh-empty").hidden = false; }
     ideas.hidden = !full;
+    if (theirs) theirs.begin();
     heard = []; turn = null; turns = 0; aiOff = false; began = 0; length = 0;
     setMute(false);
     stage = "checking";
@@ -506,6 +538,7 @@ function callSheet(opts, fromTap) {
   let shutAt = 0; // (call_script: when Escape last closed a word or a mistake's card)
   const onEscape = (e) => {
     if (e.key !== "Escape" || [...document.querySelectorAll(".modal-back")].pop() !== m.el && full) return;
+    if (theirs && theirs.shut()) { e.stopImmediatePropagation(); e.preventDefault(); shutAt = Date.now(); return; }
     if (full && script.closeTop()) { shutAt = Date.now(); e.stopImmediatePropagation(); e.preventDefault(); return; }
     if (!live()) return;
     e.stopImmediatePropagation();
@@ -519,6 +552,7 @@ function callSheet(opts, fromTap) {
       if (full) script.close();
       view = "ended";
       if (own) typing(false);
+      if (theirs) theirs.close();
       stopWords();
       document.removeEventListener("visibilitychange", back);
       window.removeEventListener("online", back);

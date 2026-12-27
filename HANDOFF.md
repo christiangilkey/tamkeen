@@ -13203,6 +13203,12 @@ be trusted, when to ask), `components/callscript.js` (the script on the screen a
   `convprompt.js`, one rule for what is typed and, with the switch on, for the suggestions too: the scene first, then how the
   partner speaks, the learner's own lines last; "politely" or "to my boss" in what is typed wins. With a phone's keyboard up the call takes what the keyboard leaves (`room()` in
   `components/voicecall.js`).
+- **Use my words** (prototype `call_folder_words`, hidden; the owner, 2026-12-26): a switch in "You could say", and the Vocab
+  folders ticked right there (`components/callfolders.js`), kept for each language (`callFolderWords`); a folder chosen on the
+  Conversation page comes first. `callwords.js` picks at most 15 words a request (due, weak, new, then the rest; each waits its
+  turn; no sentences, nothing just said) and marks only the words the AI names that are in the batch and in the text. Cards
+  are only read. Folder names never go to the AI. Its AI text is `wordsRule()`. Checks: `tests/js/callwords.test.mjs`,
+  `callscript.py OUTDIR --part folders`.
 - **Checks:** `tests/js/micmeter.test.mjs`, `callscript.test.mjs`; `tools/design/callscript.py OUTDIR --part highlight`, `--part
   meter` (hears a sound file) and `--part ask`. Never yet tried with a real microphone, a real phone keyboard or the real AI.
 

@@ -2,7 +2,7 @@
 and pictures. Nothing is sent anywhere: the page's WebSocket, the key check and every AI request are replaced before the
 call starts, the key is made up, and the microphone is the browser's own test sound.
 
-    python -u tools/design/callscript.py OUTDIR [--browser PATH] [--part highlight|meter|ask]
+    python -u tools/design/callscript.py OUTDIR [--browser PATH] [--part highlight|meter|ask|folders]
 
 The meter's part hears tests/fixtures/arabic-sample.wav as the microphone: some seconds of speech, some of a quiet room.
 --part plays one part only (the parts are the functions play_...); without it, the whole of play().
@@ -90,7 +90,7 @@ FAKE = r"""
         if (g.fail) return json({ status: g.fail, text: '{"error":{"message":"You exceeded your current quota"}}' });
         return answer({ heard: 'clear', mistakes: g.fixes[said] || [] });
       }
-      if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; g.ideaTold = JSON.stringify(req.body); return answer({ partner: '', ideas: g.ideas }); }
+      if (user.includes('THE PARTNER SO FAR')) { g.ideaAsks = (g.ideaAsks || 0) + 1; g.ideaTold = JSON.stringify(req.body); const told = JSON.stringify(req.body); return answer({ partner: '', ideas: g.ideas.map((i) => (told.includes('WORDS THE LEARNER IS STUDYING') ? i : { ...i, used: undefined })) }); }
       if (user.includes('THE LEARNER WANTS TO SAY: ')) {
         const typed = user.split('THE LEARNER WANTS TO SAY: ')[1];
         (g.typed = g.typed || []).push(user); g.told = JSON.stringify(req.body);
@@ -122,7 +122,7 @@ FAKE = r"""
 OPEN = """const { openVoiceCall } = await import('/js/components/voicecall.js'); const { buildPrompt, settle } = await import('/js/convprompt.js'); const { feature } = await import('/js/prototype.js');
   const { callStatus } = await import('/js/callage.js'); await callStatus();
   const lang = %s; window.__g.sent.length = 0; window.__g.asked.length = 0;
-  openVoiceCall({ lang, level: '2', scene: 'dinner with a close friend', explain: 'English', prompt: buildPrompt(settle({}, lang), { lang, call: true, quiet: feature('call_script') }) });
+  openVoiceCall({ lang, level: '2', scene: 'dinner with a close friend', words: window.__setup || null, explain: 'English', prompt: buildPrompt(settle({}, lang), { lang, call: true, quiet: feature('call_script') }) });
   await new Promise((r) => setTimeout(r, 900)); return document.querySelector('.vc') ? document.querySelector('.vc').dataset.view : 'none';"""
 
 ES = {
@@ -274,6 +274,112 @@ async def play_highlight(page):
     await asyncio.sleep(0.3)
     await lit("Japanese: the whole stretch, though it may cut a word", "を行き")
     await shut(page)
+
+
+FOLDERS = {"ideas": [{"text": "Ayer cociné arroz con pollo.", "meaning": "Yesterday I cooked rice with chicken.", "kind": "answer", "used": [{"word": "cocinar", "as": "cociné"}]},
+                     {"text": "¿Tú también echas de menos la comida de tu país?", "meaning": "Do you miss the food of your country too?", "kind": "question", "used": [{"word": "echar de menos", "as": "echas de menos"}, {"word": "nope", "as": "país"}]},
+                     {"text": "Me gustaría aprender a hacer tacos.", "meaning": "I'd like to learn to make tacos.", "kind": "answer", "used": []}]}
+
+
+async def play_folders(page):
+    """Use my words: off as today, choosing folders, marked words, one request a change, a folder gone, none at all, Arabic."""
+    first, mine, more = "¡Hola! ¿Qué hiciste ayer?", "Ayer comí en casa.", "¡Qué bien! ¿Quieres venir a cenar?"
+    marks = "return JSON.stringify([...document.querySelectorAll('.lvh-idealist .vc-mine')].map((m) => m.textContent));"
+    note = "const n = document.querySelector('.vc-words-note'); return n.hidden ? '' : n.textContent;"
+    switch = "document.querySelector('.vc-words-switch input')"
+    item = "((b) => (b && b.scrollIntoView({ block: 'center' }), b))([...document.querySelectorAll('.vc-words-item')].find((b) => b.textContent.includes(%s)))"
+    boxes = "const top = (s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return JSON.stringify({ said: top('.vcs-scroll'), box: top('.vc-ideas'), bar: top('.vc-bar') });"
+    await page.js("""const { api } = await import('/js/app.js'); const mk = (name) => api('/vocab/folders', { method: 'POST', body: { name } });
+        const [food, trips, home] = [await mk('Food'), await mk('Trips and travel in the summer'), await mk('Sentences')];
+        const add = (f, l) => api('/vocab/batch', { method: 'POST', body: { cards: l.map(([text, meaning]) => ({ text, meaning, folders: f ? [f.uid] : [], language: 'es' })) } });
+        await add(food, [['cocinar', 'to cook'], ['echar de menos', 'to miss'], ['la receta', 'recipe'], ...Array.from({ length: 9 }, (_, i) => ['plato' + String.fromCharCode(97 + i % 26) + String.fromCharCode(97 + Math.floor(i / 26)), 'dish ' + i])]);
+        await add(trips, [['el viaje', 'trip'], ['el billete', 'ticket']]); await add(home, [['¿Dónde está el baño?', 'Where is the bathroom?']]); await add(null, [['suelto', 'loose']]);
+        window.__food = food.uid; window.__trips = trips.uid; localStorage.setItem('keepFood', food.uid); window.__posts = []; const f = window.fetch; window.fetch = (u, o) => { if (o && o.method && o.method !== 'GET' && !String(u).includes('/llm/relay')) window.__posts.push(String(u)); return f(u, o); }; return 1;""")
+    for w, h, name in ((390, 844, "390"), (360, 640, "360"), (1280, 800, "desktop")):
+        await page.js("localStorage.removeItem('callFolderWords'); return 1;")
+        await page.size(w, h, 2)
+        await talk(page, "es", FOLDERS, first, mine, more)
+        await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 700)); return 1;")
+        check(f"{name}: off at first: no words are sent, none is marked", await page.js("return !document.querySelector('.vc-words-switch input').checked && !__g.ideaTold.includes('STUDYING');") and await page.js(marks) == "[]")
+        await page.shot(f"words-{name}-off")
+        asks = await page.js("return __g.ideaAsks;")
+        await page.tap(switch)
+        await asyncio.sleep(0.6)
+        check(f"{name}: on: the folders to tick, with their counts", "Food12" in await page.js("return document.querySelector('.vc-words-list').textContent;") and "Not in a folder1" in await page.js("return document.querySelector('.vc-words-list').textContent;"), await page.js("return document.querySelector('.vc-words-list').textContent;"))
+        at = json.loads(await page.js(boxes))
+        check(f"{name}: the script and the buttons stay in sight", at["said"][1] - at["said"][0] >= 150 and at["said"][1] <= at["box"][0] + 1 and at["bar"] and at["box"][1] <= at["bar"][0] + 1 and at["bar"][1] <= h, at)
+        await page.tap(item % '"Food"')
+        await page.tap(item % '"Trips"')
+        check(f"{name}: ticked, for a screen reader too, and the focus stays", await page.js("return document.querySelectorAll('.vc-words-item[aria-checked=true]').length === 2 && document.activeElement.textContent.includes('Trips');"))
+        check(f"{name}: the page itself hasn't scrolled, only the list", await page.js("return [document.scrollingElement, document.querySelector('.vc-whole'), document.querySelector('.vc-whole .modal-box'), document.querySelector('.vc-whole .modal-body'), document.querySelector('.vc')].map((e) => e.scrollTop).join();") == "0,0,0,0,0")
+        await page.shot(f"words-{name}-picking")
+        check(f"{name}: Done can be seen", await page.js("const b = document.querySelector('.vc-words-done').getBoundingClientRect(), i = document.querySelector('.vc-ideas').getBoundingClientRect(); return b.bottom <= i.bottom + 1 && b.height >= 44;"))
+        check(f"{name}: nothing is asked while ticking", await page.js("return __g.ideaAsks;") == asks)
+        await page.tap("document.querySelector('.vc-words-done')")
+        await asyncio.sleep(1)
+        told = await page.js("return __g.ideaTold;")
+        check(f"{name}: one new request, with a few words and no folder's name", await page.js("return __g.ideaAsks;") == asks + 1 and "STUDYING" in told and "Trips" not in told and "Food" not in told and told.split("STUDYING")[1].split("Try to use")[0].count(" = ") == 14, await page.js("return __g.ideaAsks;") - asks)
+        check(f"{name}: their words are marked, inflected ones too, and nothing else", json.loads(await page.js(marks)) == ["cociné", "echas de menos"], await page.js(marks))
+        check(f"{name}: nothing sticks out sideways", await page.js(WIDE) == 0)
+        await page.shot(f"words-{name}-marked")
+        await page.tap("[...document.querySelectorAll('.vc-mine .tw')].find((x) => x.textContent === 'cociné')")
+        check(f"{name}: a marked word can still be looked up", await page.js("return !!document.querySelector('.word-bubble:not([hidden])');"))
+        await page.escape()
+        n = await page.js("return __g.ideaAsks;")
+        await page.js(f"for (let i = 0; i < 6; i++) {{ {switch}.click(); await new Promise((r) => setTimeout(r, 40)); }} await new Promise((r) => setTimeout(r, 1200)); return 1;")
+        check(f"{name}: six taps on the switch, one request", await page.js("return __g.ideaAsks;") - n == 1, await page.js("return __g.ideaAsks;") - n)
+        await page.tap(switch)
+        await asyncio.sleep(1)
+        check(f"{name}: off again: no words, no marks", "STUDYING" not in await page.js("return __g.ideaTold;") and await page.js(marks) == "[]")
+        await shut(page)
+    check("no card was answered or changed", not [u for u in await page.js("return __posts;") if "/vocab" in u or "/review" in u], await page.js("return __posts;"))
+    # ---- kept for next time; a folder gone; no words to use; the built-in ideas; Escape
+    await page.js("localStorage.setItem('callFolderWords', JSON.stringify({ es: { on: true, folders: __food + ',gone1' } })); return 1;")
+    await talk(page, "es", FOLDERS, first, mine, more)
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 800)); return 1;")
+    check("next call: still on, with the folder that is left, and it says one is gone", await page.js(note) == "A folder you chose is gone." and json.loads(await page.js(marks)) == ["cociné", "echas de menos"], await page.js(note))
+    await page.tap("document.querySelector('.vc-words-pick')")
+    await page.escape()
+    check("Escape closes the folders, not the call", await page.js("return document.querySelector('.vc-words-box').hidden && document.querySelector('.vc').dataset.view === 'call';"))
+    await page.tap("document.querySelector('.vc-words-pick')")
+    await page.tap(item % '"Food"')
+    await page.tap(item % '"Sentences"')
+    await page.tap("document.querySelector('.vc-words-done')")
+    await asyncio.sleep(1)
+    check("only sentences in it: said, and the suggestions go on", await page.js(note) == "No words to use in these folders." and await page.js("return document.querySelectorAll('.lvh-idealist .lvh-idea').length;") == 3, await page.js(note))
+    await shut(page)
+    # ---- a folder chosen for this conversation before the call
+    await page.js("localStorage.removeItem('callFolderWords'); window.__setup = { folder: __food, picked: ['cocinar', 'la receta'] }; return 1;")
+    await talk(page, "es", FOLDERS, first, mine, more)
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 800)); return 1;")
+    told = await page.js("return __g.ideaTold;")
+    check("a folder set up for the conversation: on from the start, with the words ticked there", "cocinar = to cook" in told and "la receta = recipe" in told and "plato" not in told and json.loads(await page.js(marks)) == ["cociné"], await page.js(marks))
+    await shut(page)
+    # ---- everyone else: nothing of it
+    await page.js("localStorage.removeItem('tamkeenPrototype'); return 1;")
+    await talk(page, "es", FOLDERS, first, mine, more)
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 800)); return 1;")
+    check("the hidden switch off: no such switch, no words sent", await page.js("return !document.querySelector('.vc-words, .vc-mine') && !__g.ideaTold.includes('STUDYING');"))
+    await shut(page)
+    await page.js("localStorage.setItem('tamkeenPrototype', '1'); window.__setup = null; return 1;")
+    # ---- Arabic app and language, no folders; light
+    await page.size(390, 844)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
+    await page.js("const { saveSettings } = await import('/js/app.js'); await saveSettings({ study_language: 'ar', ui_language: 'ar' }); return 1;")
+    await start(page)
+    await talk(page, "ar", {**AR, "ideas": [{"text": "نعم، أحب السفر كثيرًا.", "meaning": "Yes, I like travel a lot.", "kind": "answer", "used": [{"word": "سفر", "as": "السفر"}]}]}, "أهلاً! ماذا فعلت أمس؟", "أمس طبخت في البيت.", "جميل!")
+    await page.tap(switch)
+    await asyncio.sleep(0.6)
+    check("no folders in this language: said, and the switch goes back", await page.js(note) != "" and not await page.js(f"return {switch}.checked;"), await page.js(note))
+    await shut(page)
+    await page.js("""const { api } = await import('/js/app.js'); const f = await api('/vocab/folders', { method: 'POST', body: { name: 'سفر' } });
+        await api('/vocab/batch', { method: 'POST', body: { cards: [{ text: 'سفر', meaning: 'travel', folders: [f.uid], language: 'ar' }] } }); localStorage.setItem('callFolderWords', JSON.stringify({ ar: { on: true, folders: f.uid } })); return 1;""")
+    await talk(page, "ar", {}, "أهلاً! ماذا فعلت أمس؟", "أمس طبخت في البيت.", "جميل!")
+    await page.js("__g.turn(); await new Promise((r) => setTimeout(r, 800)); return 1;")
+    check("Arabic: the word is marked with the article it was given", json.loads(await page.js(marks)) == ["السفر"] and await page.js(WIDE) == 0, await page.js(marks))
+    await page.shot("words-arabic-light")
+    await shut(page)
+    await page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
 
 
 def heard_file(path):

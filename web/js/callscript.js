@@ -237,7 +237,7 @@ const noRepeats = (s) => sound(s).split(" ").filter((w, i, all) => w !== all[i -
 const EDGE = /^[\s\p{P}]+|[\s\p{P}]+$/gu;
 
 /** Every place `part` stands in `text` as whole words (anywhere, in a language written without spaces). */
-function places(text, part, lang) {
+export function places(text, part, lang) {
   const out = [];
   const letter = /[\p{L}\p{N}\p{M}]/u;
   for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {

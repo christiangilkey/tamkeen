@@ -258,6 +258,7 @@ const SHARED = [
   "js/hearcheck.js",                 // (does the transcription key work? asked before the live helper listens)
   "js/callage.js",                   // (voice calls: only for learners who answered 18 or older)
   "js/callscript.js",                // (what both sides of a call say, and the learner's mistakes: prototype call_script)
+  "js/callwords.js",                 // (the learner's own words in a call's suggestions: prototype call_folder_words)
   "js/voicecall.js",                 // (a voice call with an AI: prototype voice_call; its sound and its microphone)
   "js/callaudio.js",
   "js/micmeter.js",                  // (the microphone's bars on the call's screen: prototype call_mic_meter)
@@ -292,6 +293,7 @@ const SHARED = [
   "js/components/conversepanel2.js",
   "js/components/convpromptpanel.js",
   "js/components/callscript.js",     // (that script on the call's screen: prototype call_script)
+  "js/components/callfolders.js",    // (the folders they come from: prototype call_folder_words)
   "js/components/callask.js",        // (type your own, over its suggestions: prototype call_ask)
   "js/components/voicecall.js",      // (the call's screen and its key field)
   "js/components/livehelper.js",     // (the live conversation helper's screen: prototype live_helper)

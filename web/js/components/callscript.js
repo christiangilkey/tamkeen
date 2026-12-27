@@ -17,6 +17,32 @@ const LINES = 300;   // lines kept on the screen
 const NEAR = 40;     // pixels from the end that still count as being at the end
 
 /**
+ * Put `from`..`to` of what `root` says into marks (`make(how many there are already)`), without drawing any of it again:
+ * whole words and the spaces between them share one, and part of a word gets one of its own.
+ */
+export function wrapStretch(root, from, to, make) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hit = [];
+  let at = 0;
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const a = Math.max(from, at) - at, b = Math.min(to, at + node.data.length) - at;
+    if (a < b) hit.push([node, a, b]);
+    at += node.data.length;
+  }
+  let mark = null, count = 0;
+  const open = (before) => { mark = make(count++); before.before(mark); };
+  for (const [node, a, b] of hit) {
+    const word = node.parentNode.closest(".tw");
+    const whole = b - a === node.data.length;
+    const mid = a > 0 ? node.splitText(a) : node;
+    if (b - a < mid.data.length) mid.splitText(b - a);
+    const piece = word && whole ? word : mid;
+    if (!mark || mark.nextSibling !== piece) open(piece);
+    mark.append(piece);
+  }
+}
+
+/**
  * `ask(prompt)`: one small request with the key for calls; `why(error)`, `hopeless(kind)`: what became of one that failed;
  * `onSay(text)`: before something is said out loud; `paused(yes)`: corrections stopped for a while, or work again.
  */
@@ -108,33 +134,13 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
    * pieces only where one can't hold it: over the end of a sentence, or from the middle of a word (Japanese, Chinese,
    * Thai). light() shows them as one all the same.
    */
-  function strike(d, fix, n) {
-    const walk = document.createTreeWalker(d.text, NodeFilter.SHOW_TEXT);
-    const hit = [];
-    let at = 0;
-    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-      const a = Math.max(fix.from, at) - at, b = Math.min(fix.to, at + node.data.length) - at;
-      if (a < b) hit.push([node, a, b]);
-      at += node.data.length;
-    }
-    let mark = null, count = 0;
-    const open = (before) => {
-      mark = document.createElement("span");
-      mark.className = "vcs-wrong";
-      mark.dataset.fix = String(n);
-      if (!count++) mark.dataset.first = "1";
-      before.before(mark);
-    };
-    for (const [node, a, b] of hit) {
-      const word = node.parentNode.closest(".tw");
-      const whole = b - a === node.data.length;
-      const mid = a > 0 ? node.splitText(a) : node;
-      if (b - a < mid.data.length) mid.splitText(b - a);
-      const piece = word && whole ? word : mid;
-      if (!mark || mark.nextSibling !== piece) open(piece);
-      mark.append(piece);
-    }
-  }
+  const strike = (d, fix, n) => wrapStretch(d.text, fix.from, fix.to, (count) => {
+    const mark = document.createElement("span");
+    mark.className = "vcs-wrong";
+    mark.dataset.fix = String(n);
+    if (!count) mark.dataset.first = "1";
+    return mark;
+  });
   /** Light up all of one mistake (`mark`: any piece of it; null: none). `how`: "lit" pointed at, "at" focused, "on" its card is open. */
   function light(mark, how) {
     const own = mark && [...mark.closest(".vcs-line").querySelectorAll(`.vcs-wrong[data-fix="${mark.dataset.fix}"]`)];
