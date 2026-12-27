@@ -1,6 +1,6 @@
 {
  "art": "grown.png",
- "palette": "4=#2e222f 1=#f79617 2=#ffffff 3=#e6904e 5=#fdcbb0 6=#cd683d 7=#9e4539 8=#f9c22b 9=#c7dcd0",
+ "palette": "4=#2e222f 1=#f79617 2=#ffffff 3=#cd683d 5=#fdcbb0 6=#e6904e 7=#9e4539 8=#f9c22b 9=#c7dcd0",
  "head": [[32, 3], [59, 3], [59, 25], [50, 27], [39, 27], [34, 22], [34, 14]],
  "legs_back": [],
  "legs_front": [],

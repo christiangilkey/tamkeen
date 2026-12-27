@@ -1,6 +1,6 @@
 {
  "art": "stand.png",
- "palette": "4=#2e222f 1=#f79617 2=#ffffff 3=#e6904e 5=#fdcbb0 6=#cd683d 7=#9e4539 8=#f9c22b 9=#c7dcd0",
+ "palette": "4=#2e222f 1=#f79617 2=#ffffff 3=#cd683d 5=#fdcbb0 6=#e6904e 7=#9e4539 8=#f9c22b 9=#c7dcd0",
  "head": [[35, 3], [62, 3], [62, 25], [53, 27], [42, 27], [37, 22], [37, 14]],
  "legs_back": [],
  "legs_front": [],
