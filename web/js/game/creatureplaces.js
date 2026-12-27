@@ -214,8 +214,8 @@ export function stepActor(a, dt, map, win, rand = Math.random, still = false, { 
 
 /**
  * Whether a show-off keeps the whole creature in its window, so it is never cut off at an edge. `points`: the outline of
- * its picture ([x, y] from the middle of its feet, up is less than 0). `poses`: the body at moments of the show-off (as
- * attackmotion.motionPose gives it). `at`: where its feet are in the window, `w` x `h` art px. `up`: how far above its
+ * its picture ([x, y] from the middle of its feet, up is less than 0). `poses`: the body at moments of the show-off, as
+ * the battle draws it. `at`: where its feet are in the window, `w` x `h` art px. `up`: how far above its
  * feet a body turns about. The same sums as the drawing's own (creatures-lively.js drawCreature).
  */
 export function showFits(points, poses, at, dir, w, h, up) {
