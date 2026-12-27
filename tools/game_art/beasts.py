@@ -440,16 +440,18 @@ def build_new() -> None:
     lines = ["// Made by tools/game_art/beasts.py build-new from game/art-src-16bit/creatures/new/*: don't edit by hand.",
              "// The creatures' new looks (prototype \"creatures_new_art\": creatureart.js), by the kind's id. Only what",
              "// its drawing decides: its name, element, body plan (its battle strength) and hue stay in beasts.js. `egg`:",
-             "// it has an egg of its own; `wings`: drawn with wings; the rest is as in beasts.js. Its art is in",
+             "// it has an egg of its own; `wings`: drawn with wings; `young: null`: no new baby yet, the old one is",
+             "// shown; the rest is as in beasts.js. Its art is in",
              "// creature/beast/new/<id>/.",
              "export const NEW_LOOKS = {"]
     for name in ids:
         cid = f"{NEW}/{name}"
-        if not (SRC / cid / RIGS["hatchling"]).exists():
-            raise SystemExit(f"{cid}: no {RIGS['hatchling']}: a new look comes with its baby")
-        grown, young = write_form(cid, "juvenile", False, []), write_form(cid, "hatchling", False, [])
+        grown = write_form(cid, "juvenile", False, [])
+        young = write_form(cid, "hatchling", False, []) if (SRC / cid / RIGS["hatchling"]).exists() else None
+        if young is None:  # (no new baby yet: the game shows the old one, render.js drawingOf)
+            shutil.rmtree(OUT / cid / "hatchling", ignore_errors=True)
         flags = f'egg: {str(own_egg(cid)).lower()}, wings: {str(bool(grown["rig"].get("wings"))).lower()}'
-        lines.append(f"  {name}: {{ {flags},\n    {look_js(grown)},\n    young: {{ {look_js(young)} }} }},")
+        lines.append(f"  {name}: {{ {flags},\n    {look_js(grown)},\n    young: {f'{{ {look_js(young)} }}' if young else 'null'} }},")
     lines += ["};", ""]
     NEW_JS.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"{len(ids)} new looks -> {(OUT / NEW).relative_to(ROOT)} and {NEW_JS.relative_to(ROOT)}")

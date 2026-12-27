@@ -21,7 +21,8 @@ import beasts  # noqa: E402
 import palette_gate  # noqa: E402
 
 IDS = sorted(p.parent.name for p in (beasts.SRC / "new").glob("*/rig.json"))
-LOOKS = [(i, f) for i in IDS for f in ("juvenile", "hatchling")]
+FORMS = {i: [f for f in ("juvenile", "hatchling") if (beasts.SRC / "new" / i / beasts.RIGS[f]).exists()] for i in IDS}
+LOOKS = [(i, f) for i in IDS for f in FORMS[i]]
 
 
 def px(path: Path) -> list:
@@ -50,7 +51,7 @@ def test_a_new_look_is_whole(cid, form):
 
 @pytest.mark.parametrize("cid", IDS)
 def test_the_game_has_what_the_sources_make(cid, tmp_path):
-    for form in ("juvenile", "hatchling"):
+    for form in FORMS[cid]:
         out = tmp_path / form
         out.mkdir()
         anim.write(f"new/{cid}", form, out)
@@ -119,6 +120,18 @@ def test_drawn_eyelids_and_shirt_areas_are_used(copy):
     change(lambda w: w.update(lids="walk_lids_{}.png", shirt="walk_shirt_{}.png"))
     for fr in walk():
         assert np.count_nonzero(fr["lids"]) == 1 and np.count_nonzero(fr["shirt"]) == 1
+
+
+def test_a_ready_drawn_flight_is_lifted_with_all_it_wears(copy):
+    folder, change = copy
+    before = walk()
+    change(lambda w: w.update(lift=9))
+    for a, b in zip(before, walk()):
+        for what in ("img", "lids", "shirt"):
+            assert (np.roll(a[what], -9, 0) == b[what]).all()
+        assert all(b["at"][s][:2] == [v[0], v[1] - 9] for s, v in a["at"].items())
+        ys, xs = np.nonzero(b["shirt"])
+        assert (b["src"][0][ys, xs] == a["src"][0][ys + 9, xs]).all(), "the shirt's pattern stays on the same body pixels"
 
 
 def spoil(folder: Path, name: str, at, colour):

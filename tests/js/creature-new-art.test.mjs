@@ -43,10 +43,10 @@ test("on: a kind with a new look shows it as an egg, a baby and grown; the other
     const n = NEW_LOOKS[b.id];
     const grown = drawingOf({ beast: b.id, size: "m" }), baby = drawingOf({ beast: b.id, size: "s" });
     assert.equal(grown.dir, n ? `creature/beast/new/${b.id}/` : `creature/beast/${b.id}/`);
-    assert.equal(baby.dir, `${grown.dir}hatchling/`);
+    assert.equal(baby.dir, `creature/beast/${n && n.young ? "new/" : ""}${b.id}/hatchling/`, "no new baby yet: the old one");
     assert.equal(baby.baby, true);
     assert.equal(grown.anims, (n || b).anims);
-    assert.equal(baby.anims, (n || b).young.anims);
+    assert.equal(baby.anims, ((n && n.young) || b.young).anims);
     const g = genomeOf(b.id), own = n && n.egg ? `creature/beast/new/${b.id}/egg.png` : `egg/${b.type}.png`;
     assert.equal(eggFile(g), own, "by its genome");
     assert.equal(eggFile(describe(g)), own, "and by its look");
@@ -74,10 +74,10 @@ test("every new look's numbers and pictures agree, whatever number of frames its
     assert.ok(old, `${id} is one of the creatures`);
     for (const k of ["name", "type", "set", "plan", "hue"]) assert.ok(!(k in n), `${id}: ${k} stays in beasts.js`);
     if (n.egg) assert.deepEqual(pngSize(`creature/beast/new/${id}/egg.png`), [32, 32]);
-    for (const [look, dir] of [[n, ""], [n.young, "hatchling/"]]) {
+    for (const [look, dir] of [[n, ""], ...(n.young ? [[n.young, "hatchling/"]] : [])]) {
       const [cw, ch] = look.anims.cell;
       assert.deepEqual(SLOTS.filter((s) => !look.sockets[s]), [], `${id}: all five points`);
-      assert.equal(look.anims.idle.frames, 4);
+      assert.ok([4, 8].includes(look.anims.idle.frames), "breathing, or a flier's eight ready-drawn frames");
       assert.ok(look.anims.walk.frames >= 6 && look.anims.walk.frames <= 8);
       assert.equal(!!look.anims.fly, n.wings, `${id}: flies exactly when it has wings`);
       for (const [name, a] of Object.entries(look.anims)) {
@@ -103,13 +103,14 @@ test("Bayun's eight walking frames all come round, and it still walks when asked
 
 test("a kind that lost its wings may wear something on its back only while its new look shows", () => {
   const cape = ITEMS.find((i) => i.slot === "back");
+  const real = NEW_LOOKS.winged_fox;
   NEW_LOOKS.winged_fox = { ...NEW_LOOKS.cat, wings: false };
   try {
     assert.equal(canWear("winged_fox", cape), false);
     setPrototype(true);
     assert.equal(canWear("winged_fox", cape), true);
     assert.equal(canWear("griffin", cape), false);
-  } finally { delete NEW_LOOKS.winged_fox; }
+  } finally { if (real) NEW_LOOKS.winged_fox = real; else delete NEW_LOOKS.winged_fox; }
 });
 
 test("no screen picks an egg's picture by itself: they all ask render.eggFile", () => {

@@ -398,11 +398,11 @@ const pixelsOf = (img) => {
 
 /** The drawing a creature is shown with: its hatchling look while it is a hatchling (if it has one), else its
  * juvenile look. Both have a box, hover, legs, shirt and sockets; `dir` is where its layers are. A kind drawn afresh
- * (creatureart.js) is shown with its new drawing. */
+ * (creatureart.js) is shown with its new drawing, or its old one where the new is still missing (its baby). */
 export function drawingOf(look) {
   const b = beastById(look.beast);
   const n = newLook(b.id);
-  if (n) {
+  if (n && (look.size !== "s" || n.young)) {
     const dir = newDir(b.id);
     return look.size === "s" ? { ...n.young, id: b.id, dir: `${dir}hatchling/`, key: `new/${b.id}/s`, baby: true }
       : { ...b, ...n, dir, key: `new/${b.id}` };

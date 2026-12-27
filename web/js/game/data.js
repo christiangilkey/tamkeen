@@ -841,7 +841,7 @@ export function artFiles() {
   // their new looks, beside the old (creatureart.js)
   for (const [id, b] of Object.entries(NEW_LOOKS)) {
     for (const [name, size] of beastLayers(b)) add(`${newDir(id)}${name}.png`, size, "beast", { id });
-    for (const [name, size] of beastLayers(b.young)) add(`${newDir(id)}hatchling/${name}.png`, size, "beast", { id });
+    if (b.young) for (const [name, size] of beastLayers(b.young)) add(`${newDir(id)}hatchling/${name}.png`, size, "beast", { id });
     if (b.egg) add(`${newDir(id)}egg.png`, [32, 32], "beast", { id });
   }
   for (const t of TYPE_IDS) {

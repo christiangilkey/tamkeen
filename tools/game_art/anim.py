@@ -416,10 +416,14 @@ class Look:
             "at": {"neck": [[...], ...]}     one worn thing's own moves (a third number turns it, degrees clockwise)
             "eyes": [[...], ...]             the shut eyes' own moves
             "lids": "walk_lids_{}.png"       the shut eyes drawn for each frame (only their pixels)
-            "shirt": "walk_shirt_{}.png"     the shirt area drawn for each frame (any opaque pixel)"""
+            "shirt": "walk_shirt_{}.png"     the shirt area drawn for each frame (any opaque pixel)
+            "lift": 9                        the whole picture, and all it wears, this much higher: a `fly` drawn on the
+                                             ground line (the game expects its flying frames to hold it up)
+        A floater's frames (rig.json `hover`) may reach that far under the ground line."""
         d = self.main
         who = f"{self.cid} {self.form} {anim}"
         n = a.get("frames") or 0
+        up = a.get("lift", 0)
         ms = a.get("ms", MS.get(anim))
         ms = ms if isinstance(ms, list) else [ms] * n
         tracks = {**a.get("follow", {}), "eyes": a.get("eyes") or a.get("follow", {}).get("head")}
@@ -444,6 +448,7 @@ class Look:
             return np.roll(m, (dy, dx), (0, 1))  # (the canvas has an empty margin of PAD: nothing wraps round)
 
         letters = (self.rig.get("shirt") or {}).get("letters")
+        ground = d.box[3] + self.rig.get("hover", 0)
         stamp = np.where(d.img["shut"] != d.img["open"], d.img["shut"], 0)
         gy, gx = np.mgrid[0:self.h, 0:self.w]
         frames = []
@@ -452,8 +457,8 @@ class Look:
             if not col.any():
                 raise SystemExit(f"{who} frame {k}: it is empty")
             low = int(np.nonzero(col.any(axis=1))[0][-1]) - d.cy
-            if low > d.box[3]:
-                raise SystemExit(f"{who} frame {k}: its feet are {low - d.box[3]} px under the ground line (row {d.box[3]})")
+            if low > ground:
+                raise SystemExit(f"{who} frame {k}: its feet are {low - ground} px under the ground line (row {ground})")
             lids = canvas(picture(a["lids"], k)) if a.get("lids") else moved(stamp, *tracks["eyes"][k])
             lids = np.where((col != 0) & (lids != col), lids, 0)
             bx, by = tracks["body"][k]
@@ -467,8 +472,9 @@ class Look:
                     shirt &= np.isin(col, [self.num[ch] for ch in letters if ch in self.num])
             solid = col != 0
             shirt = shirt & solid & moved(solid, 1, 0) & moved(solid, -1, 0) & moved(solid, 0, 1) & moved(solid, 0, -1)
-            frames.append({"img": col, "lids": lids, "shirt": shirt, "at": {slot: list(v[k]) for slot, v in at.items()},
-                           "src": (np.clip(gy - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
+            frames.append({"img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
+                           "at": {slot: [v[k][0], v[k][1] - up, *v[k][2:]] for slot, v in at.items()},
+                           "src": (np.clip(gy + up - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
         return {"frames": frames, "ms": ms, "once": a.get("loop", True) is False}
 
     def frames(self, anim: str) -> dict | None:
