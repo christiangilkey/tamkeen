@@ -213,6 +213,27 @@ export function stepActor(a, dt, map, win, rand = Math.random, still = false, { 
 }
 
 /**
+ * Whether a show-off keeps the whole creature in its window, so it is never cut off at an edge. `points`: the outline of
+ * its picture ([x, y] from the middle of its feet, up is less than 0). `poses`: the body at moments of the show-off (as
+ * attackmotion.motionPose gives it). `at`: where its feet are in the window, `w` x `h` art px. `up`: how far above its
+ * feet a body turns about. The same sums as the drawing's own (creatures-lively.js drawCreature).
+ */
+export function showFits(points, poses, at, dir, w, h, up) {
+  for (const b of poses) {
+    if (!b) continue;
+    const dx = Math.round((b.dx || 0) + (b.fwd || 0) * 0.4), dy = -Math.round(b.lift || 0);
+    const kx = (b.flip || 1) * (b.sx || 1), ky = b.sy || 1, c = Math.cos(b.turn || 0), s = Math.sin(b.turn || 0);
+    for (const [px, py] of points) {
+      const x = px * kx, y = py * ky + (b.turn ? up : 0);
+      const tx = dx + (b.turn ? x * c - y * s : x), ty = dy + (b.turn ? x * s + y * c - up : y);
+      const sx = at.x + (dir < 0 ? -tx : tx), sy = at.y + ty;
+      if (sx < 0 || sx > w || sy < 0 || sy > h) return false;
+    }
+  }
+  return true;
+}
+
+/**
  * How an egg leans at `time` seconds (radians, about its base): now and then it rocks, harder and more often the
  * nearer it is to hatching (`share` 0 to 1). 0 between rocks.
  */

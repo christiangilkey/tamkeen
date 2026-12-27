@@ -65,7 +65,9 @@ test("the page shows it in place of the small block, never for an egg, as plain 
   const page = read("web/js/game/creatures.js");
   assert.match(page, /if \(isEgg\(g\)\) return;\n\s+const origin = nameBlock\(g\);/, "an egg's page ends before it");
   assert.match(page, /function nameBlock\(g\) \{\n\s+const legend = legendOf\(describe\(g\)\.beast\);\n\s+if \(legend\) return legendBlock\(legend\);\n\s+const about = nameStory/, "off: the small block as before");
-  for (const part of ["place", "lang", "legend", "mine", "sayNote"]) assert.ok(page.includes(`t(about.${part})`), `${part} is in the learner's language`);
+  for (const part of ["place", "lang", "legend", "mine"]) assert.ok(page.includes(`t(about.${part})`), `${part} is in the learner's language`);
+  assert.match(page, /setAttribute\("aria-label", `\$\{t\("How to say it: \{0\}", say\)\} · \$\{language\}`\)/, "what the sounds are is said to screen readers");
+  assert.ok(!/<dt>|>How to say it</.test(page), "and is not written on the page");
   const rules = read("web/css/app.css").split("\n").filter((l) => l.startsWith(".cr-legend"));
   assert.ok(rules.length >= 6);
   for (const l of rules) assert.ok(!/background|border|box-shadow|(left|right):/.test(l), `no box, and it turns round for right to left: ${l}`);

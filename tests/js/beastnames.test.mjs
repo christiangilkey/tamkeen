@@ -127,7 +127,8 @@ test("the creature's own page says where the name is from, quietly, and only wit
   const page = read("web/js/game/creatures.js");
   assert.match(page, /if \(isEgg\(g\)\) return;\n\s+const origin = nameBlock\(g\);[^\n]*\n\s+if \(origin\) body\.append\(origin\);/, "under the creature's own block, never for an egg");
   assert.match(page, /const about = nameStory\(describe\(g\)\.beast\);\n\s+if \(!about\) return null;/);
-  assert.match(page, /t\("Say it: \{0\}", about\.say\)/);
+  assert.match(page, /sayLine\(block\.querySelector\("\.cr-origin-say"\), about\.say, t\(about\.from\)\);/, "its sounds and its language, no label");
+  assert.ok(!/Say it:/.test(page), "no \"Say it:\" on the page (the owner, 2026-12-26)");
   assert.match(page, /textContent = t\(about\.story\);/, "the story is in the learner's language");
   assert.match(page, /<strong translate="no"><\/strong><span class="cr-origin-own" translate="no" hidden><\/span>/, "the name itself is left as it is");
   const css = read("web/css/app.css");

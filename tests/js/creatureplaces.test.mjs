@@ -9,7 +9,7 @@ import { GROWN, STAGES, TYPES } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import {
   PLACE, PLACE_LIGHT, PLACE_SIZE, REST_S, ROOM, SHOW_S, SIGNS, WADES, WALK_SPEED, eggCrack, eggLean, feetAt, growShare, hatchShare, mix,
-  newActor, openAt, openSpots, order, placeMap, signScore, signSpots, stepActor, strollTarget, windowOf, zoomOf,
+  newActor, openAt, openSpots, order, placeMap, showFits, signScore, signSpots, stepActor, strollTarget, windowOf, zoomOf,
 } from "../../web/js/game/creatureplaces.js";
 import { PROTOTYPES, feature } from "../../web/js/prototype.js";
 
@@ -17,6 +17,8 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 const ELEMENTS = Object.keys(TYPES);
 // The two windows the page draws at 390 wide: the one at home (2 screen dots a pixel) and the others (1.5).
 const HOME = [167, 100], CARD = [109, 107];
+// The window on a creature's own page: phones of 390 and 360 (2.5 screen dots a pixel), and a wide screen (3).
+const PAGES = [[147, 106], [135, 106], [206, 107]];
 const HATCH_AT = STAGES.find((s) => s.id === "hatchling").from;
 
 test("the prototype is hidden, and every element has a land of its own", () => {
@@ -57,7 +59,7 @@ test("growing and hatching are shares from 0 to 1", () => {
 test("a creature's window is its own, the same every time, inside its land, with the creature whole in it", () => {
   for (const type of ELEMENTS) {
     const map = placeMap(type), wade = WADES.has(type);
-    for (const [w, h] of [HOME, CARD]) {
+    for (const [w, h] of [HOME, CARD, ...PAGES]) {
       const seen = new Set();
       for (let seed = 1; seed <= 60; seed++) {
         const win = windowOf(map, seed * 7919, w, h, type, wade);
@@ -83,7 +85,7 @@ test("each window says its element at a glance: Tide has water in it, Ember lava
   for (const type of ELEMENTS) {
     assert.ok(SIGNS[type] && SIGNS[type].tiles.length && SIGNS[type].props.length, `${type}: what says it`);
     const map = placeMap(type), wade = WADES.has(type);
-    for (const [w, h] of [HOME, CARD]) {
+    for (const [w, h] of [HOME, CARD, ...PAGES]) {
       const all = openSpots(map, wade), kept = signSpots(map, type, w, h, wade);
       assert.ok(kept.length >= 6 && kept.length <= Math.max(6, Math.ceil(all.length / 5)), `${type}: the best of its spots (${kept.length} of ${all.length})`);
       for (let seed = 1; seed <= 40; seed++) {
@@ -115,7 +117,7 @@ test("Tide creatures wade in the shallows; nobody stands in deep water, and an e
 test("a creature strolls, rests and shows off, and stays whole inside its window the whole time", () => {
   for (const type of ELEMENTS) {
     const map = placeMap(type), wade = WADES.has(type);
-    for (const [w, h] of [HOME, CARD]) {
+    for (const [w, h] of [HOME, CARD, ...PAGES]) {
       for (const seed of [3, 77, 4242]) {
         const win = windowOf(map, seed, w, h, type, wade), a = newActor(win, seed), rand = rng(seed + 5);
         const room = { side: 30, head: 60 }; // (a creature of middling size, as the page measures it from its picture)
@@ -233,4 +235,23 @@ test("the new page saves nothing, pays nothing, ranks nothing, and takes names f
   assert.match(ui, /else if \(shown \|\| now - born > 5000\) \{ if \(io\) io\.disconnect\(\); return; \}/, "the drawing stops when the page is closed");
   for (const word of ["In the habitat", "Hatching", "Growth", "Fully grown"]) assert.ok(ui.includes(`t("${word}")`), `${word}: said in the learner's language`);
   assert.ok(!/gull_nest/.test(ui), "an egg's bed is straw (no other creature's nest)");
+});
+
+test("it shows off only where the whole of it stays in the window", () => {
+  const box = [[-20, 0], [20, 0], [-20, -50], [20, -50]], at = { x: 50, y: 80 };
+  const still = { dx: 0, fwd: 0, lift: 0, turn: 0, flip: 1, sx: 1, sy: 1 };
+  assert.equal(showFits(box, [still, null], at, 1, 100, 90, 22), true);
+  assert.equal(showFits(box, [{ ...still, lift: 40 }], at, 1, 100, 90, 22), false, "its head over the top");
+  assert.equal(showFits(box, [{ ...still, dx: 35 }], at, 1, 100, 90, 22), false, "out at the side");
+  assert.equal(showFits(box, [{ ...still, dx: 35 }], { x: 60, y: 80 }, -1, 100, 90, 22), true, "facing the other way it has the room");
+  assert.equal(showFits(box, [{ ...still, turn: Math.PI }], { x: 50, y: 86 }, 1, 100, 90, 22), false, "on its head it would reach under the bottom");
+  assert.equal(showFits(box, [{ ...still, turn: Math.PI }], { x: 50, y: 60 }, 1, 100, 90, 22), true);
+});
+
+test("a creature's own page has the same window, bigger, only with the prototype on", () => {
+  const page = read("web/js/game/creatures.js"), ui = read("web/js/game/creatures-lively.js"), css = read("web/css/app.css");
+  assert.match(page, /if \(feature\("creatures_lively"\)\) \{\n\s+block\.classList\.remove\("tl-card"[^\n]+\n\s+block\.classList\.add\("cr-live"\);\n\s+block\.querySelector\("\.cr-stage"\)\.replaceWith\(livingPlace\(g\)\);/);
+  assert.match(page, /if \(!feature\("creatures_lively"\)\) block\.querySelector\("\.cr-stage"\)\.replaceChildren\(livingStage\(g\)\);/, "off: the card as it was");
+  assert.match(ui, /export function livingPlace\(g\) \{\n[^\n]+\n\s+const live = stage\(el\);/, "drawn by the list's own drawing, which stops when it leaves the page");
+  assert.match(css, /\.cr-live \.tl-panel \{[^}]*background: none;/, "what is under it is on the page's own surface");
 });

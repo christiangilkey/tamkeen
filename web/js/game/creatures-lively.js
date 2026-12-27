@@ -10,7 +10,7 @@ import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
 import { DECALS, PROPS, SHEETS, TILE, drawCorners, propCell } from "./battlemap.js";
 import { motionLength, motionPose, startMotion } from "./attackmotion.js";
-import { PLACE_LIGHT, ROOM, WADES, eggCrack, eggLean, growShare, hatchShare, newActor, order, placeMap, stepActor, windowOf, zoomOf } from "./creatureplaces.js";
+import { PLACE_LIGHT, ROOM, WADES, eggCrack, eggLean, growShare, hatchShare, newActor, order, placeMap, showFits, stepActor, windowOf, zoomOf } from "./creatureplaces.js";
 import { calm } from "./daylight-ui.js";
 import { describe, isGrown, stageOf } from "./genome.js";
 import { isHungry } from "./idle.js";
@@ -22,6 +22,8 @@ import { animAt, composeCreature, dressEgg, drawLiving, loadImage } from "./rend
 // widest creature is wholly inside its window with room to spare (creatureplaces.zoomOf makes it a whole number of the
 // device's own dots, so the pixels stay square).
 export const ZOOM_HOME = 2, ZOOM_CARD = 1.5;
+// On a creature's own page: bigger again, and on a wide screen three times the art's size (its window is taller there).
+export const ZOOM_PAGE = 2.5, ZOOM_PAGE_WIDE = 3, PAGE_WIDE = 520;
 const BODY_UP = 22;      // a body's middle above its feet, in art px (as the battle screen turns it)
 const LEAN_STEPS = 60;   // an egg's rocking is drawn in steps of a sixtieth of a radian (under a pixel at its top)
 const SEE_THROUGH = 0.4; // how solid a tree or rock in front of the creature is drawn, so it never hides it
@@ -44,16 +46,28 @@ function lit(img, light) {
   return c;
 }
 
-/** The room a creature's picture takes (art px each side of its middle, and above its feet), from the picture itself. */
+/** The room a creature's picture takes (art px each side of its middle, and above its feet), from the picture itself, and
+ * its outline (`edge`: the first and last dot of each row, from the middle of its feet). */
 function roomOf(pic) {
   try {
     const w = pic.width, hgt = pic.height, data = pic.getContext("2d").getImageData(0, 0, w, hgt).data;
     let x1 = w, x2 = -1, y1 = hgt;
-    for (let y = 0; y < hgt; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 16) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; }
+    const edge = [];
+    for (let y = 0; y < hgt; y++) {
+      let a = -1, b = -1;
+      for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 16) { if (a < 0) a = x; b = x; }
+      if (a < 0) continue;
+      if (a < x1) x1 = a;
+      if (b > x2) x2 = b;
+      if (y < y1) y1 = y;
+      edge.push([a - w / 2, y - hgt], [b + 1 - w / 2, y - hgt]);
+    }
     if (x2 < 0) return ROOM;
-    return { side: Math.ceil(Math.max(w / 2 - x1, x2 + 1 - w / 2)) + 3, head: hgt - y1 + 3 };
+    return { side: Math.ceil(Math.max(w / 2 - x1, x2 + 1 - w / 2)) + 3, head: hgt - y1 + 3, edge };
   } catch { return ROOM; }
 }
+/** Room enough for two pictures of the same creature (a step reaches further than a stand). */
+const widest = (a, b) => (!a ? b : { side: Math.max(a.side, b.side), head: Math.max(a.head, b.head), edge: a.edge || b.edge });
 
 // ---------- drawing a window ----------
 
@@ -122,13 +136,22 @@ function scene(g, zoom = ZOOM_CARD) {
     const key = `${pose.anim}|${pose.frame}|${pose.eyes}`;
     if (!(key in frames)) {
       frames[key] = null;
-      composeCreature(look, pose).then((f) => { frames[key] = f; if (f && !room) room = roomOf(f); it.dirty = true; }, () => setTimeout(() => { if (frames[key] === null) delete frames[key]; }, 2000));
+      composeCreature(look, pose).then((f) => { frames[key] = f; if (f) room = widest(room, roomOf(f)); it.dirty = true; }, () => setTimeout(() => { if (frames[key] === null) delete frames[key]; }, 2000));
     }
     return frames[key] || Object.values(frames).find(Boolean) || null;
   };
   // its element's own flourish, as the battle draws its plain shot
   const flourish = egg ? null : startMotion({ kind: "projectile", form: "shot", element: g.type }, 0, { species: look.species });
   const showS = flourish ? motionLength(flourish) : 0.7;
+  const showPoses = flourish ? Array.from({ length: 25 }, (_, k) => motionPose(flourish, (k / 24) * showS)) : [];
+  /** It shows off only where the whole of it stays in the window: it turns to its other side for that, or lets it be. */
+  function showOff() {
+    const at = { x: Math.round(actor.x - win.x0), y: Math.round(actor.y - win.y0) };
+    const fits = (dir) => !!(room && room.edge) && showFits(room.edge, showPoses, at, dir, win.w, win.h, BODY_UP);
+    if (fits(actor.dir)) return;
+    if (fits(-actor.dir)) actor.dir = -actor.dir;
+    else { actor.show = null; actor.rest = 1; }
+  }
 
   function begin() {
     const z = zoomOf(zoom, window.devicePixelRatio || 1);
@@ -213,6 +236,7 @@ function scene(g, zoom = ZOOM_CARD) {
     it.dirty = false;
     clock += dt;
     if (!egg) stepActor(actor, dt, map, win, Math.random, still, { showS, room: room || ROOM, wade });
+    if (actor.show === 0) showOff();
     // What this frame would show. The same as the last one drawn (a creature standing between two blinks, an egg
     // between two rocks): the picture is left as it is, so a window at rest costs nothing.
     const list = ground ? props : [];
@@ -265,6 +289,28 @@ function stage(root) {
     seen: () => [...items].filter((it) => it.seen).length,
     ready: () => [...items].filter((it) => it.seen && it.ready).length,
   };
+}
+
+// ---------- a creature's own page ----------
+
+/**
+ * The big window at the top of a creature's own page: the creature in its element's own land, as in the list, only
+ * bigger. It draws itself while it is on screen and stops when the page is closed or drawn again.
+ */
+export function livingPlace(g) {
+  const el = h(`<div class="cl-win cl-page tint-${g.type}"></div>`);
+  const live = stage(el);
+  let wide = 0;
+  const fill = () => {
+    if (!el.clientWidth || el.clientWidth === wide) return;
+    wide = el.clientWidth;
+    el.replaceChildren(live.add(scene(g, wide >= PAGE_WIDE ? ZOOM_PAGE_WIDE : ZOOM_PAGE)));
+  };
+  // (it is made for the width it gets, and made again when that changes: a phone turned on its side)
+  if (typeof ResizeObserver === "function") new ResizeObserver(fill).observe(el);
+  else requestAnimationFrame(fill);
+  el.clLive = live;
+  return el;
 }
 
 // ---------- the page ----------
