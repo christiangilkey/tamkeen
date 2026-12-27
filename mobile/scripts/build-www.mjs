@@ -200,6 +200,8 @@ const SHARED = [
   "js/reelcover.js",
   "js/components/continuecard.js",
   "js/components/homemap.js",
+  "js/doors.js",  // Content as doors (prototype content_doors)
+  "js/components/doorspage.js",
   "js/coursepacks.js",
   "js/coursecards.js",
   "js/components/coursepanel.js",

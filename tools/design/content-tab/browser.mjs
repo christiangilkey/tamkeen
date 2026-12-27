@@ -33,7 +33,9 @@ export async function openBrowser(roots) {
     if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); if (w) m.error ? w.rej(new Error(m.error.message)) : w.res(m.result); return; }
     if (m.method === "Runtime.exceptionThrown") logs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     if (m.method !== "Fetch.requestPaused") return;
-    let path = decodeURIComponent(new URL(m.params.request.url).pathname);
+    const url = new URL(m.params.request.url);
+    let path = decodeURIComponent(url.pathname);
+    if (url.hostname === "i.ytimg.com") path = `/test-art/${path.split("/")[2]}.svg`; // (a video's picture: ours, by its made-up id)
     if (path.endsWith("/")) path += "index.html";
     const file = roots.map((r) => join(r, path)).find((f) => existsSync(f) && statSync(f).isFile());
     const headers = [{ name: "Cache-Control", value: "no-store" }];
@@ -43,7 +45,7 @@ export async function openBrowser(roots) {
   });
   await send("Runtime.enable");
   await send("Page.enable");
-  await send("Fetch.enable", { patterns: [{ urlPattern: `${ORIGIN}/*` }] });
+  await send("Fetch.enable", { patterns: [{ urlPattern: `${ORIGIN}/*` }, { urlPattern: "https://i.ytimg.com/*" }] });
   return {
     send, logs,
     size: (width, height, mobile = true, scale = 2) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile }),

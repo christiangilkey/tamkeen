@@ -120,3 +120,18 @@ rarely needed one level down. No artwork, mascot, colours, wording or screen of 
 - `lessonpanel.js`, `classroompanel.js`, `dlipanel.js`: gathered under "From your class".
 - `web/js/app.js` and the phone's twin, `web/css/media.css`, `mobile.css`: old addresses (`?show=…`, `#/feed/…`) must keep working.
 - `web/js/prototype.js` (a hidden switch), `DESIGN.md` (door colours, if yes), the 16 interface languages, the tour, tests, and all versions (web, Android, iPhone, computer).
+
+## Phase 2: B, built (prototype `content_doors`)
+
+The first screen and Watch came first (2026-12-26). `doors.mjs` photographs the real app with the switch on, `flow.mjs`
+walks it (doors, chips, back, Escape, every old link), `same.mjs` checks that with the switch off the page is the same
+as in the released web app. Build `mobile/www` first.
+
+Correction to the inventory above: the plus-on-a-phone icon in the top bar is "Add Tamkeen to your home screen", not
+"Add a word".
+
+New English texts (for `extract.mjs`, not run here): Learn, Speak, From your class, Find a video or paste a link,
+Start with your first 50 words. The prototype's own name in the switch list is not translated.
+
+Not as before with the switch on: YouTube's silent previews don't play in the list (its rules want a bigger player
+than a small row has); the channel's round picture isn't in the row.

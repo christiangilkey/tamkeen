@@ -160,6 +160,11 @@
   /* The brand gradient: the splash screen and the review background only, never a button or a card. */
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
 
+  /* Content's doors (prototype content_doors; the owner's yes to a colour for each door, 2026-12-26), the same in both
+     themes, with white on them (5:1 or more): only for a door and the heading of the pages behind it. */
+  --door-learn: #0a7580; --door-watch: #8a2f6f; --door-listen: #2b5288; --door-read: #8f5316; --door-speak: #2c7449;
+  --door-class: #54489a; --door-files: #4b5a68; --door-saved: #a1323f; --door-ink: #ffffff;
+
   /* Text sizes: the only ones (section 4). */
   --fs-12: 12px;  /* captions */
   --fs-14: 14px;  /* supporting text */
