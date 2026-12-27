@@ -1,0 +1,11 @@
+{
+ "art": "baby.png",
+ "palette": "4=#2e222f 1=#8ff8e2 2=#ffffff 3=#0eaf9b 5=#0b8a8f 6=#fdcbb0 7=#a884f3 8=#cf657f 9=#484a77",
+ "head": [[0, 29], [47, 29], [47, 51], [0, 51]],
+ "legs_back": [],
+ "legs_front": [],
+ "blink": [{"at": [36, 40], "rows": [".6", "66", "44"]}, {"at": [40, 40], "rows": ["66", "66", "44"]}],
+ "sockets": {"hat": [32, 32], "face": [39, 41], "neck": [32, 50], "held": [42, 57], "back": [23, 45]},
+ "shirt": null,
+ "hover": 5
+}
