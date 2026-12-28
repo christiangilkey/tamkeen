@@ -18,4 +18,4 @@ if __name__ == "__main__":
         for col, n in enumerate(picks):
             bit = Image.open(src / f"{kind}_{n:02d}.png").convert("RGBA")
             sheet.paste(bit, (col * 16 + (16 - bit.width) // 2, row * 16 + 16 - bit.height))
-    sheet.save(Path(__file__).resolve().parents[2] / "web/game-art/battle/terrain/edge_bits.png")
+    sheet.save(Path(__file__).resolve().parents[2] / "web/game-art/battle/surface/edge_bits.png")

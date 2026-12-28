@@ -143,10 +143,12 @@ const PAL = "2e222f3e3546625565966c6cab947a694f627f708a9babb2c7dcd0ffffff6e2727b
 export const PALETTE = new Set(PAL);
 const lum = (c) => ((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255);
 function near(r, g, b) { let best = 0, bd = 1e9; for (const p of PAL) { const x = ((p >> 16) & 255) - r, y = ((p >> 8) & 255) - g, z = (p & 255) - b, d = x * x * 3 + y * y * 6 + z * z * 2; if (d < bd) { bd = d; best = p; } } return best; }
-/** The original waters' colours on the palette, as the calmer set has them (each colour one other: only colours change). */
+/** The original waters' colours on the palette, as the calmer set has them (each colour one other: only colours change), and one plant's. */
+const ROWS = new Set(["tall_grass"]);
 const WATERS = {
   shallows: { "2a8ca2": "0b5e65", "1f7290": "4d65b4", "44a8b4": "0b8a8f", "72c6c6": "8ff8e2", "f0fff8": "ffffff" },
   deep_water: { "0e2b58": "323353", "13396e": "4d65b4", "194982": "4d9be6", "205b96": "4d9be6", "2c72aa": "4d9be6", "a2cee6": "8fd3ff" },
+  tall_grass: { "2e222f": "313638" }, // (its near-black brown specks stood out)
   spring: { "34b2b4": "0b8a8f", "5ccec6": "30e1b9", "94e8da": "ffffff", "ccfaee": "ffffff" },
 };
 /** A copy of a picture of the calmer set with every colour on the palette: the water's own table, else the nearest. */
@@ -167,7 +169,7 @@ export function texture(id, { fill, anim = null, snap = false }) {
   for (let i = 0; i < src.data.length; i += 4) if (src.data[i + 3] > 200) { const c = (src.data[i] << 16) | (src.data[i + 1] << 8) | src.data[i + 2]; count.set(c, (count.get(c) || 0) + 1); all++; r += src.data[i]; g += src.data[i + 1]; b += src.data[i + 2]; }
   const by = [...count].filter(([, q]) => q > all * 0.004).sort((p, q) => lum(p[0]) - lum(q[0])), share = (s) => { let t = 0; const sum = by.reduce((u, p) => u + p[1], 0); for (const [c, q] of by) { t += q; if (t >= sum * s) return c; } return by.length ? by[by.length - 1][0] : 0x2e222f; };
   const m = Math.max(1, all), own = (s) => { const c = share(s); return near(c >> 16, (c >> 8) & 255, c & 255); }, dark = own(0.06), light = own(0.965), mid = own(0.75), low = own(0.35); // (a border's shades: the ground's own, on the palette)
-  return { id, img: src, moves: !!anim, big: !anim && src.height >= 32, full: !anim && src.height >= 32 && id === "roots" ? fullest(src) : null, n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
+  return { id, img: src, moves: !!anim, rows: ROWS.has(id), big: !anim && src.height >= 32, full: !anim && src.height >= 32 && id === "roots" ? fullest(src) : null, n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
     shade: near((r / m) * 0.62, (g / m) * 0.6, (b / m) * 0.68), deep: near((r / m) * 0.4, (g / m) * 0.38, (b / m) * 0.46) };
 }
 
@@ -201,6 +203,7 @@ function texel(t, seed, x, y, frame, P) {
     let u = x - cx * 34 + 3, v = y - cy * 34 + 3; if (k & 256) u = 39 - u; if (k & 512) v = 39 - v;
     return (((s[2] + v + im.height) % im.height) * im.width + ((s[1] + u + im.width) % im.width)) * 4;
   }
+  if (t.rows && t.big) y += hash(seed + 39, Math.floor((x + soft(seed + 40, x, y, 13) * 3) / 7), 0) & 15; // (a picture with rows in it, tuft above tuft: every 7 px across starts at its own height, so no row runs on and each blade stays whole)
   if (t.big) return (((y % im.height) + im.height) % im.height * im.width + ((x % im.width) + im.width) % im.width) * 4;
   const at = ((y >> 1) - P.ay) * P.W + (x >> 1) - P.ax;
   let X = x + 8, Y = y + 8, p = seed;
@@ -220,7 +223,7 @@ export const surfaceOf = (id) => `battle/${GROUND_SET}/${id}.png`;
 
 // ---------- loose bits along the borders ----------
 /** Tufts, pebbles and foam (16 of each, 16 px cells, a row a kind) scattered where grounds meet. */
-export const BITS = "battle/terrain/edge_bits.png";
+export const BITS = "battle/surface/edge_bits.png";
 const TUFTS = new Set(["grass", "moss_grass"]), PEBBLES = new Set(["shingle", "high", "cobbles", "slate_shelf", "ore_rock", "rubble", "broken_flags", "river_bed"]);
 const STEP = 10, RATE = { tuft: 0.5, pebble: 0.34, foam: 0.42 }; // (a chance for each spot, some 10 px apart, that lies on a border)
 /** The bits whose cells touch w x h pixels from (x0, y0): [{row, n, x, y, g}], x and y the cell's top left, `g` the ground it
