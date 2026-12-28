@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Neu transkribieren
+ba5d95f9	Neu transkribieren?
+fd7e4fe2	Die ganze Folge wird neu transkribiert, was dein Transkriptionskontingent verbraucht. Deine Korrekturen werden ersetzt.
+79b987de	Die Wörter passen vielleicht nicht zum Ton: Die Werbung in diesem Podcast ändert sich bei jedem Download.
+faf8861e	Der Server des Podcasts hat mittendrin eine andere Kopie geschickt. Drück auf „Erneut versuchen“.

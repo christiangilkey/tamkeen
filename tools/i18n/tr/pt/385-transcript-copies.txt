@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Transcrever de novo
+ba5d95f9	Transcrever de novo?
+fd7e4fe2	O episódio inteiro é transcrito de novo, o que usa a sua cota de transcrição. As suas correções são substituídas.
+79b987de	As palavras podem não bater com o áudio: os anúncios deste podcast mudam a cada download.
+faf8861e	O servidor do podcast enviou uma cópia diferente no meio do caminho. Toque em Tentar de novo.

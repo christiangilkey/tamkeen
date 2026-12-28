@@ -555,6 +555,11 @@
   "f": "web/js/app.js"
  },
  {
+  "id": "3aa015b2",
+  "k": "error {0}",
+  "f": "web/js/app.js"
+ },
+ {
   "id": "63616e1e",
   "k": "Couldn't save the audio for that word.",
   "f": "web/js/app.js"
@@ -14485,6 +14490,11 @@
   "f": "web/js/components/transcripteditor.js"
  },
  {
+  "id": "37430f9a",
+  "k": "Transcribe again",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
   "id": "a8d53309",
   "k": "Type over any line. Enter: next line · Alt+P: hear the line again · Ctrl+S: save.",
   "f": "web/js/components/transcripteditor.js"
@@ -14542,6 +14552,16 @@
  {
   "id": "ce46eada",
   "k": "Transcript saved.",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
+  "id": "ba5d95f9",
+  "k": "Transcribe again?",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
+  "id": "fd7e4fe2",
+  "k": "The whole episode is written down again, which uses your transcription allowance. Your corrections are replaced.",
   "f": "web/js/components/transcripteditor.js"
  },
  {
@@ -42450,6 +42470,11 @@
   "f": "web/js/pages/player.js"
  },
  {
+  "id": "79b987de",
+  "k": "The words may not match the sound: this podcast's ads change with every download.",
+  "f": "web/js/pages/player.js"
+ },
+ {
   "id": "437b5525",
   "k": "Couldn't load the video. Press Try again, or play it on your phone.",
   "f": "web/js/pages/player.js"
@@ -47500,6 +47525,16 @@
   "f": "web/js/social.js"
  },
  {
+  "id": "d1aa6c71",
+  "k": "The episode's server didn't answer.",
+  "f": "web/js/soundcopy.js"
+ },
+ {
+  "id": "ac3f31e0",
+  "k": "The copy changed while it was read.",
+  "f": "web/js/soundcopy.js"
+ },
+ {
   "id": "b3ae3bd8",
   "k": "Movies/TV is still being built, so Netflix, Prime Video and Disney+ are switched off for now. Coming soon.",
   "f": "web/js/streaming.js"
@@ -47787,6 +47822,11 @@
  {
   "id": "253b5798",
   "k": "{0} is having trouble (error {1}). Try again in a little while.",
+  "f": "web/js/sttjob.js"
+ },
+ {
+  "id": "faf8861e",
+  "k": "The podcast's server sent a different copy part-way. Press Retry.",
   "f": "web/js/sttjob.js"
  },
  {
@@ -48443,6 +48483,21 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "243f2fba",
+  "k": "Podcast transcripts stay in step with the audio, even when the podcast changes its ads.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "e8d6c204",
+  "k": "The transcribing percentage appears sooner.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ec39eb25",
+  "k": "Transcribe again, under the pencil.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "99326c99",
@@ -53332,6 +53387,36 @@
  {
   "id": "c2c60ae0",
   "k": "This video hasn't finished uploading from the other device yet.",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "33328302",
+  "k": "Too much at once.",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "3e3c20b8",
+  "k": "That isn't this episode's address.",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "a16c5bbe",
+  "k": "Range",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "51214c58",
+  "k": "The podcast's server sent too much.",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "f08cef7e",
+  "k": "Couldn't reach the podcast's server ({0}).",
+  "f": "app/api/episodes.py"
+ },
+ {
+  "id": "659d3ce1",
+  "k": "The podcast's server answered {0}.",
   "f": "app/api/episodes.py"
  },
  {

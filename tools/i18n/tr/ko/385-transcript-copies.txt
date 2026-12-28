@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	다시 받아쓰기
+ba5d95f9	다시 받아쓸까요?
+fd7e4fe2	에피소드 전체를 다시 받아쓰며, 받아쓰기 사용량이 줄어들어요. 직접 고친 내용은 새 내용으로 바뀌어요.
+79b987de	글과 소리가 맞지 않을 수 있어요. 이 팟캐스트는 다운로드할 때마다 광고가 바뀌어요.
+faf8861e	팟캐스트 서버가 중간에 다른 파일을 보냈어요. 다시 시도를 누르세요.

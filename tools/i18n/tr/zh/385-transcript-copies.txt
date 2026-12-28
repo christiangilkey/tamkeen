@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	重新转写
+ba5d95f9	要重新转写吗？
+fd7e4fe2	整集会重新转写，并占用你的转写额度。你的修改会被替换。
+79b987de	文字可能和声音对不上：这个播客每次下载时广告都会变。
+faf8861e	播客的服务器中途发来了不同的版本。请按“重试”。

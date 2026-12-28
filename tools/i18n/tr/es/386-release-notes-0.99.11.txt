@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Las transcripciones de los pódcasts van al ritmo del audio, aunque el pódcast cambie sus anuncios.
+e8d6c204	El porcentaje de la transcripción aparece antes.
+ec39eb25	Transcribir de nuevo, bajo el lápiz.

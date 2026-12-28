@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Les transcriptions des podcasts restent calées sur le son, même quand le podcast change ses publicités.
+e8d6c204	Le pourcentage de la transcription apparaît plus tôt.
+ec39eb25	Transcrire à nouveau, sous le crayon.

@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.11",
+  "Podcast transcripts stay in step with the audio, even when the podcast changes its ads.",
+  "The transcribing percentage appears sooner.",
+  "Transcribe again, under the pencil.");
 notes("0.99.10",
   "Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.");
 notes("0.99.9",
