@@ -64,6 +64,7 @@ import { cardFight } from "./battlecard.js";
 import { sealsOf, PICTURES, newCardShow } from "./papyruscard.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
+import { newFoeCards } from "./cardfoe.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -846,6 +847,8 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     const cardUnder = !!SHOWS && SHOWS.on() && warned(); // (a warning somewhere: the small card goes under every one of them)
     if (cardUnder) smallCards();
+    const foesUnder = !!FOECARDS && warned(); // (a foe's own warning too: its card never lies over one)
+    if (foesUnder) foeCards(now);
     const joinUnder = !!JOINS && JOINS.on() && warned();
     if (joinUnder) JOINS.draw(ctx);
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
@@ -867,6 +870,7 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
+    if (FOECARDS && !foesUnder) foeCards(now);
     if (JOINS && !joinUnder) JOINS.draw(ctx);
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
@@ -929,6 +933,8 @@ export function runLiveBattle(setup, vocab) {
     askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
   }
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
+  const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
+  const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => ADVDRAW.headOf(f, now));
   const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
   function headTop(f, i) {
     if (!f) return 40;
