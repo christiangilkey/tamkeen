@@ -175,7 +175,7 @@ export function placeOver(g, v, now, calm) {
   const all = (a, col = p.dark || "#1b1420") => { if (a > 0) { g.fillStyle = rgba(col, Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
   if (p.state === "climb") { all(p.t < CLIMB.mid ? p.t / CLIMB.mid : 1 - (p.t - CLIMB.mid) / (CLIMB.end - CLIMB.mid)); return; }
   if (calm || typeof document === "undefined") { all(p.t < ENTER.drop ? (p.t - 0.7) / (ENTER.drop - 0.8) : 1 - (p.t - ENTER.drop) / 1.1); return; }
-  if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col)); return; }
+  if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r))); return; }
   if (!p.down) { // the hole opens under the creature
     const k = clamp((p.t - ENTER.fall) / (ENTER.drop - ENTER.fall));
     if (!k) return;
@@ -187,16 +187,22 @@ export function placeOver(g, v, now, calm) {
   }
   opens(g, p, m, "#1b1420");
 }
-function opens(g, p, m, col) {
-  const c = g.canvas; // below: dark, but for a small light where one lands; then the light comes from him
+function opens(g, p, m, col) { // below: dark, but for a small light where one lands; then the light comes from him
+  dark(g, col, (hole) => {
+    hole(m.x, m.y - 12, 44 * clamp((p.t - ENTER.drop) / 0.3));
+    if (p.foe) { const k = clamp((p.t - ENTER.land) / (ENTER.end - ENTER.land)); hole(p.foe.x, p.foe.y - 24, 70 * clamp(k * 3) + 520 * Math.max(0, k - 0.3) ** 1.5); }
+  });
+}
+/** Dark all over, but for the soft round holes `cut` makes in it. */
+function dark(g, col, cut) {
+  const c = g.canvas;
   if (!veil) veil = document.createElement("canvas");
   if (veil.width !== c.width || veil.height !== c.height) { veil.width = c.width; veil.height = c.height; }
   const d = veil.getContext("2d");
   d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = "source-over"; d.clearRect(0, 0, c.width, c.height); d.fillStyle = col; d.fillRect(0, 0, c.width, c.height);
   d.setTransform(g.getTransform()); d.globalCompositeOperation = "destination-out";
   const hole = (x, y, r) => { if (r < 2) return; const h = d.createRadialGradient(x, y, r * 0.6, x, y, r); h.addColorStop(0, "#000"); h.addColorStop(1, "rgba(0, 0, 0, 0)"); d.fillStyle = h; d.beginPath(); d.arc(x, y, r, 0, TURN); d.fill(); };
-  hole(m.x, m.y - 12, 44 * clamp((p.t - ENTER.drop) / 0.3));
-  if (p.foe) { const k = clamp((p.t - ENTER.land) / (ENTER.end - ENTER.land)); hole(p.foe.x, p.foe.y - 24, 70 * clamp(k * 3) + 520 * Math.max(0, k - 0.3) ** 1.5); }
+  cut(hole);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(veil, 0, 0); g.restore();
 }
 function jag(g, x, y, r, rough) {

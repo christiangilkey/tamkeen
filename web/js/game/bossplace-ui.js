@@ -13,11 +13,12 @@ export function lineOf(a, e) {
   const r = a.place && a.place.row, muffle = (id) => (MUFFLES[id] ? MUFFLES[id].name : "");
   if (!r) return null;
   switch (e.kind) {
-    case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell) + (e.who && muffle(e.who) ? ` ${t("{0} is still waiting for help up here.", muffle(e.who))}` : ""), ms: e.who ? 5600 : 4200, sound: "tick" };
+    case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell) + (e.who && muffle(e.who) ? ` ${t("{0} is still waiting for help up here.", muffle(e.who))}` : ""), ms: e.who ? 5600 : 4200, sound: "tick", low: e.low }; // (`low`: down over the buttons, where it covers neither the player nor the way in above them)
+    case "place-murmur": return { text: "", sound: "babble" }; // (three times, one running into the other)
     case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: { lamp: "lucky", fog: "tick", ebb: "break_stone" }[r.enter] || "break_stone" };
-    case "place-land": return { text: "", sound: r.enter === "fall" ? "break_crystal" : "tick" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood" }[r.enter] || "break_stone" };
+    case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave" }[r.enter] || "tick" };
     case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
     case "place-rest": return { text: t("Rested. Everyone feels better."), ms: 2000, sound: "lucky" };
@@ -44,6 +45,7 @@ export function skipper(a) {
   };
 }
 
+const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The light of his place: `net` as adventureNet made it. The cave keeps the level's own light; out on the road it is
  * evening, in the open. And the creature comes down from above as it lands. `look`: the look the area wears; `sky(map, look)`:
  * advlight.js lookSky. */
@@ -66,6 +68,8 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
+    if (p && p.state === "enter" && p.down && !p.hailed && (p.enter === "ebb" || p.enter === "gate")) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || f.show); // (in his older fight he has no picture of coming: he is there when his name is called)
+    if (p && p.enter === "gate" && p.state === "enter" && still()) for (const f of v.adv.foes) if (f.show && f.show.junk) f.show = { ...f.show, lying: [], on: ["door", "barrel", "shield", "horn"].map((id) => ({ id, k: 1, at: 0 })) }; // (less motion: he stands there built)
     if (p && p.state === "enter" && p.down) for (const f of v.adv.foes) if (f.id === net.battle.guardian) f.rise = Math.max(0, Math.min(1, (p.t - ENTER.land) / (ENTER.end - ENTER.land))); // (a hill that gets up: for a boss with a picture of it)
     if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)
     return v;

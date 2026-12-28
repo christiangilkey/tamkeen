@@ -104,8 +104,8 @@ wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
-/** The Geode warden's place, its own pieces (PixelLab, 2026-12-28). */
-wait({ "adventure/things": "crystal_steps floor_break geode_eyes hill_hole rest_fire shop_place signpost" }, ["adv_boss_places"]);
+/** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
+wait({ "adventure/things": "crystal_steps floor_break geode_eyes great_lamp hill_hole marsh_arch marsh_arch_half rest_fire shop_place signpost tide_bell" }, ["adv_boss_places"]);
 /** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
 const PLACES = {
   "battle/terrain": `
@@ -115,7 +115,10 @@ const PLACES = {
     heather heather_fill tarn_shallows tarn_shallows_anim tarn_shallows_fill tarn_shallows_fill_anim prop_watchtower_ruin
     black_water black_water_anim black_water_fill black_water_fill_anim black_shallows black_shallows_anim black_shallows_fill black_shallows_fill_anim
     marsh marsh_fill reed_bed reed_bed_fill boardwalk boardwalk_fill boardwalk_v boardwalk_v_fill prop_standing_stone prop_broken_arch
-    wet_sand wet_sand_fill shingle shingle_fill prop_wreck_rock prop_driftwood_arch prop_mooring_post prop_rowboat prop_net_pole prop_gull_nest prop_lobster_pot`,
+    wet_sand wet_sand_fill shingle shingle_fill prop_wreck_rock prop_driftwood_arch prop_mooring_post prop_rowboat prop_net_pole prop_gull_nest prop_lobster_pot
+    red_cave_wall red_cave_wall_fill dungeon_lower_floor dungeon_lower_floor_fill flooded_floor flooded_floor_anim flooded_floor_fill flooded_floor_fill_anim
+    prop_name_wall prop_gargoyle_spout prop_drowned_candles broken_flags broken_flags_fill rubble rubble_fill scorched_floor scorched_floor_fill
+    prop_collector_banner prop_signal_horn prop_jar_cart prop_straw_target prop_broken_gate`,
 };
 for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
 for (const f of HELD) WAITS.set(f, []);
