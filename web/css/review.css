@@ -1348,6 +1348,8 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle, .live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle::before { background: var(--el-tide); }
 /* a sideways push is the card's own (Remembered, Not remembered): without this a phone takes it for scrolling and cancels it */
 .live-wrap .rp-dock.papyrus .rv-docked .rv-scroll { touch-action: pan-y; }
+/* (a notes box is made as tall as its words with 1 px edges: with the game's 2 px it could scroll 2 px itself, and a finger's push that began on it moved nothing else) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-field textarea { border-width: 1px; }
 /* the frame takes room from the words: the sides give some back, and on a phone held upright the fight, which stands still */
 .live-wrap .rp-dock.papyrus .rv-docked .rv-back { padding-inline: var(--s-8); }
 .live-wrap .rp-dock.papyrus .rv-docked .vi-tools { margin-inline: calc(-1 * var(--s-8)); }
