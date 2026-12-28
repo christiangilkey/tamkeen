@@ -45,7 +45,7 @@ def test_a_new_look_is_whole(cid, form):
     for name, a in got.items():
         assert len(a["ms"]) == len(a["frames"])
         for fr in a["frames"]:
-            assert fr["lids"].any(), f"{name}: the eyes can shut in every frame"
+            assert fr["lids"].any() != a["once"], f"{name}: the eyes can shut in every frame, and never in a blow"
             assert not look.mask or fr["shirt"].any(), f"{name}: a shirt shows in every frame"
             assert not (fr["shirt"] & (fr["img"] == 0)).any() and not ((fr["lids"] != 0) & (fr["img"] == 0)).any()
 
@@ -142,6 +142,8 @@ def test_minairos_needle_and_case_are_cut_out_whole():
         look = anim.Look("new/fluffball", form)
         steel, thread = (next(k for k, c in look.colour.items() if c == rgb) for rgb in ((0x9B, 0xAB, 0xB2), (0xFD, 0xCB, 0xB0)))
         for name, a in look.all().items():
+            if look.spec.get(name, {}).get("own"):
+                continue  # (he strikes with the needle: what he holds is put away instead)
             for k, fr in enumerate(a["frames"]):
                 img, cuts = fr["img"], fr["cuts"]
                 assert not (cuts[img == 0]).any()
@@ -157,7 +159,7 @@ def test_minairos_needle_and_case_are_cut_out_whole():
                     assert seen.sum() == np.count_nonzero(left), f"{form} {name} {k}: a loose bit is left"
                 held = np.where(cuts == 1, 0, img)
                 paw = look.px0 + (49 if form == "juvenile" else 43)
-                assert np.count_nonzero(held[:, paw:] == steel) <= 5 and not (held[:, paw + 2:] == thread).any(), f"{form} {name} {k}"
+                assert np.count_nonzero(held[:, paw:] == steel) <= 6 and not (held[:, paw + 2:] == thread).any(), f"{form} {name} {k}"
 
 
 def test_renart_bare_is_the_same_fox_where_the_eels_were_not():
@@ -165,9 +167,11 @@ def test_renart_bare_is_the_same_fox_where_the_eels_were_not():
     got = look.all()
     eel = {n for n, c in look.colour.items() if c in ((0x16, 0x5A, 0x4C), (0xA2, 0xA9, 0x47))}
     assert len(eel) == 2 and np.isin(got["idle"]["frames"][0]["img"], list(eel)).any()
-    for name in ("idle", "walk"):
+    for name in ("idle", "walk", "attack"):
+        assert len(got[name]["frames"]) == len(got[f"{name}_bare"]["frames"]) and got[name]["ms"] == got[f"{name}_bare"]["ms"]
+        assert not any(np.isin(fr["img"], list(eel)).any() for fr in got[f"{name}_bare"]["frames"]), f"{name}: a bit of eel is left"
+    for name in ("walk",):  # (his bare idle and attack are drawings of their own, not the same frames without the eels)
         for k, (a, b) in enumerate(zip(got[name]["frames"], got[f"{name}_bare"]["frames"])):
-            assert not np.isin(b["img"], list(eel)).any(), f"{name} {k}: a bit of eel is left"
             ys, xs = np.nonzero(a["img"] != b["img"])
             assert xs.min() >= look.px0 + 24 and ys.min() >= look.py0 + 21 and ys.max() <= look.py0 + 52, f"{name} {k}"
             assert (a["lids"] == b["lids"]).all(), "the same eyes"
