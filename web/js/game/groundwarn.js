@@ -253,8 +253,8 @@ export function burstSpots(z, el, view) {
 
 // ---------- on the screen ----------
 /** Draws them all. `want(file)`: the screen's picture loader; `calm()`.
- * Each frame: under() once the ground is drawn, over() last of all. */
-export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
+ * Each frame: under() once the ground is drawn, over() last of all. `takes(zone)`: whose warnings (a raid's: raidforget-draw.js); `quiet()`: no bursts. */
+export function groundWarner({ ctx, want, calm = () => false, takes = takesZone, quiet = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const live = new Set(), known = new Map(), marks = [], art = new Map(), thin = new Map();
   let asked = false, lastSwell = -1e9, fresh = null, lastNow = 0;
   const dots = (img, w, h) => { const g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); };
@@ -286,7 +286,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
   function under(zones, view, now, night = false) {
     if (!asked) { asked = true; for (const el of Object.keys(ELEMENTS)) for (const part of ["ground", "burst", ...(SMALL_TOO.has(el) ? ["small"] : [])]) want(groundFile(el, part)); }
     const still = calm(), seen = new Set(), landing = [], bodies = [];
-    for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takesZone(z)) { // (the parts of one attack come down together, one after another in the list)
+    for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takes(z)) { // (the parts of one attack come down together, one after another in the list)
       const g = fresh && fresh.foe === z.foe && fresh.move === z.move && Math.abs(fresh.t - z.t) < 1e-6 ? fresh : (fresh = { foe: z.foe, move: z.move, t: z.t, parts: new Map() });
       g.parts.set(z.id, z); known.set(z.id, g); live.add(g);
     }
@@ -321,7 +321,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookOfMove(z.move, z.element), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
       const loud = hits.filter((e) => !e.z.quiet), swell = !still && loud.length > 0 && maySwell(loud.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || quiet() || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);

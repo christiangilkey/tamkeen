@@ -13,6 +13,7 @@
 import { feature } from "../prototype.js";
 import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
+import { raidArtFiles } from "./raidbossart.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
 const DEEP = {
@@ -101,10 +102,11 @@ const WARN = {
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
 for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
-wait(WARN, ["adv_ground_warn"]);
+wait(WARN, ["adv_ground_warn", "raid_boss_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
+for (const f of raidArtFiles()) WAITS.set(f, ["raid_boss_art"]); // (raidbossart.js)
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;

@@ -24,6 +24,7 @@ import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
+import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { shownFile } from "./artgate.js";
@@ -140,6 +141,7 @@ const BOSS_ART_ON = feature("adv_boss_art"); // the bosses' drawn pictures (boss
 const FOE_ART_ON = feature("adv_foe_art"); // the enemies' own pictures (advfoeart.js): dark ones with a rim on dark ground
 const GROUND_WARN = feature("adv_ground_warn"); // where an attack will land the ground itself stirs (groundwarn.js)
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
+const RAID_ART_ON = feature("raid_boss_art"); // The Forgetting's drawn pictures and warnings, in raids (raidforget-draw.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 const MOTION = feature("battle_motion"); // a creature's body moves as it attacks: flips, jumps, spins, rolls (attackmotion.js)
@@ -744,12 +746,14 @@ export function runLiveBattle(setup, vocab) {
   // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : null;
-  const ours = (z) => !!GW && takesZone(z);
+  const FORG = RAID && !ADV && RAID_ART_ON && v.raid && v.raid.boss === "forgetting" ? forgettingDrawer({ ctx, want, calm, ground: () => ground, seed: map.seed || 0 }) : null; // (prototype raid_boss_art)
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : FORG ? groundWarner({ ctx, want, calm, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX }) : null;
+  const ours = (z) => (FORG ? ownsZone(z) : !!GW && takesZone(z));
   let rbody = null;
   let fxAt = 0;
   function draw(now, dt) {
-    if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
+    if (FORG) FORG.update(v, dt, now);
+    if (RFX) { RFX.update(FORG ? FORG.rest(v) : v, dt, now - fxAt); fxAt = now; }
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
@@ -794,6 +798,7 @@ export function runLiveBattle(setup, vocab) {
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (FORG) FORG.under(v, zoneView(), dimGround());
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
     if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
@@ -810,6 +815,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
+    if (FORG) FORG.over();
     drawStanding();
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
@@ -884,7 +890,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
-    if (GW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    if (GW && share > 0.05) for (const l of (v.adv ? v.adv.shine : FORG && [...GW.lights(), ...FORG.lights(v)]) || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
@@ -1360,6 +1366,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.stroke();
       ctx.restore();
     }
+    if (FORG && FORG.body(v)) return;
     if (!fr) {
       if (RAID && !ADV) { // its version isn't in yet (a slow network): a shape in the dark, never another boss
         ctx.fillStyle = "rgba(20, 10, 38, .7)";
@@ -1789,7 +1796,7 @@ export function runLiveBattle(setup, vocab) {
    * is never hidden (raid_fx). */
   function drawRims(view) {
     for (const z of v.zones || []) {
-      if (z.landed || z.waiting || z.kind === "chain") continue;
+      if (z.landed || z.waiting || z.kind === "chain" || (FORG && ownsZone(z))) continue;
       const look = z.look || raidLook(z.move) || lookOf(z.move);
       ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view);
       ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, 0.75); ctx.stroke();
@@ -2705,7 +2712,7 @@ export function runLiveBattle(setup, vocab) {
           if (ev.side === "me") { v = viewNow(); buildMoves(); }
           break;
         }
-        case "end": setTimeout(end, 900); break;
+        case "end": setTimeout(end, FORG && ev.won ? 3000 : 900); break; // (raid_boss_art: his fog rolls away first)
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
         case "boss-hop": play("power", null, ev.x0, ev.y0 - 30); play("power", null, x, y - 30); sfx("surprise"); break; // (a Restless boss: raid_variants)
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)

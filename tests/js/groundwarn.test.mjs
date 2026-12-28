@@ -217,12 +217,12 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   assert.deepEqual(waitingArt().filter((f) => f.startsWith("adventure/warn/")).sort(), files);
   const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set(gpl);
   for (const f of files) {
-    assert.deepEqual(artSwitches(f), ["adv_ground_warn"]); assert.ok(artWaits(f));
+    assert.deepEqual(artSwitches(f), ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
     const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
   }
   for (const L of Object.values(G.ELEMENTS)) for (const k of ["tone", "lite", "edge", "hot", "mark"]) assert.ok(pal.has(`${L[k] & 255},${(L[k] >> 8) & 255},${(L[k] >> 16) & 255}`), `${L.id} ${k}`);
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
-  assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => !!GW && takesZone\(z\);/);
+  assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => \(FORG \? ownsZone\(z\) : !!GW && takesZone\(z\)\);/);
   assert.match(src, /if \(GW\) warnOver\(now\);[^\n]*\n    ctx\.setTransform\(/, "the edge goes on while the canvas is still in the world's own places, after every effect");
   for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW\.lights\(\);|^\s+GW\.over\(now\);/, m[0]);
 });
