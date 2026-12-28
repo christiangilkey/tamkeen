@@ -254,7 +254,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
         if (heap) cell("hood", 76, 76, 3, 0, at + 4, y - 9 - 76, {});
         if (heap) { const img = get("heap"); if (img) ctx.drawImage(img, at - 39, y + 4 - 28); }
         else {
-          if (tallNow < 118) cell("fall", 88, CH, Math.max(0, FALLS.findLastIndex((h) => h >= tallNow)), 0, at, y + 2 - CH, { lit });
+          if (tallNow < 118) { const raw = get("fall"), i = Math.max(0, FALLS.findLastIndex((h) => h >= tallNow)); if (raw) ctx.drawImage(lit ? litOf(raw, LIT) : raw, i * 88, 0, 88, CH - cut, at - 44, y + 2 - CH + cut, 88, CH - cut); }
           else cloak(vast ? 3 : mv === "oblivion" ? 2 : worn ? 1 : 0, c.x, foot, it.hem.x - c.x, P.risen, lit);
           if (!f.fainted) for (let i = 0; i < held; i++) { const [px, up] = HELD[i]; if (up > cut + 8) cell("page", 18, 18, (i * 5) % 12, 2, c.x + px, foot - up + cut - 9 + (still ? 0 : R(Math.sin(now / 700 + i * 1.7) * 1.5))); }
           const hy = f.fainted ? Math.min(Math.max(it.hood.y, y + 24 - Math.max(18, tallNow)), y - 4) : it.hood.y + cut;
