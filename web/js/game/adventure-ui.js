@@ -75,15 +75,19 @@ const STYLE = `
 /* (prototype adv_bag: a tap on the line opens what the run carries, advbag-ui.js; a thin gold rim says it can be tapped) */
 .adv-hud.tappable { pointer-events: auto; cursor: pointer; border: 1px solid rgba(241, 207, 123, .55); }
 .adv-hud.tappable:focus-visible { outline: 2px solid #f1cf7b; outline-offset: 1px; }
-.adv-hud .adv-letters { color: #eaaded; }
+.adv-hud .adv-letters { display: inline-block; color: #eaaded; font-variant-numeric: tabular-nums; } /* (the symbol and a number, no words: the owner, 2026-12-28) */
+.adv-hud .adv-letters.up { animation: adv-letters-up .24s ease-out; }
+@keyframes adv-letters-up { 45% { transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .adv-hud .adv-letters.up { animation: none; } }
+@media (hover: hover) { .adv-hud .adv-lettersp { pointer-events: auto; } } /* (its words come up under a mouse) */
 /* (the hint cards found this battle, livebattle-ui.js .lb-hints: carried at the line's start, so the line never covers
    them at any width or in any language; the owner, 2026-12-12) */
 .adv-hud .lb-hints { position: static; display: inline-flex; vertical-align: -3px; margin-inline-end: 6px; padding: 0; background: none; font-size: inherit; }
 .adv-hud .lb-hints[hidden] { display: none; }
 .adv-hud .lb-hints svg { width: 14px; height: 14px; }
-.adv-hud .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -2px; background-repeat: no-repeat; image-rendering: pixelated; }
+:is(.adv-hud, .adv-act, .adv-say) .adv-i { display: inline-block; flex: none; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -2px; background-repeat: no-repeat; image-rendering: pixelated; }
 .adv-hud .adv-fogi { background-image: url("${ART}adventure/ui/fog_clock.png"); } /* (7 frames of 12 px, one per fog step: --k) */
-.adv-hud .adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
+.adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act:hover:not(:disabled) { background: #0eaf9b; } /* (the app's dark hover face must not come under its dark words) */
@@ -574,7 +578,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   let boxOver = false;
   const seeBox = (e) => { boxOver = e.key === "Escape" && !!topBox(); };
   if (feature("cancel_card")) window.addEventListener("keydown", seeBox, true);
-  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair adv-lettersp" role="img"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters" aria-hidden="true"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
@@ -845,7 +849,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (near.kind === "climb" || near.kind === "rest") { tell2(AB.usePlaceThing(a, near.thing)); return; } // (prototype adv_boss_places)
     if (near.kind === "road") { events(AB.takeRoad(a, near.thing)); return; } // (into a road on, standing in the world)
     if (!near.can) { // (short of letters: how many more, beside the button and the thumb, and the button shakes; it read as "nothing happens" at the arena's top for 1.8 s, owner 2026-12-12)
-      speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000);
+      speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000, lettersIcon());
       say.classList.add("near"); place();
       btn.classList.remove("short"); void btn.offsetWidth; btn.classList.add("short");
       sfx("surprise"); return;
@@ -982,6 +986,17 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     }
   }
 
+  const lettersIcon = () => h(`<span class="adv-i adv-lettersi" aria-hidden="true"></span>`);
+  let lettersHad = null;
+  /** The loose letters in the line: their symbol and how many; the words for a screen reader and under a mouse. A small bump as one is picked up. */
+  function countLetters(n) {
+    const num = line.querySelector(".adv-letters"), pair = num.parentElement, words = t("{0} loose letters", n);
+    num.textContent = String(n);
+    pair.title = words;
+    pair.setAttribute("aria-label", words);
+    if (lettersHad !== null && n > lettersHad) { num.classList.remove("up"); void num.offsetWidth; num.classList.add("up"); }
+    lettersHad = n;
+  }
   function paint(v) {
     if (stopped || !v.adv) return;
     progress(v);
@@ -1008,7 +1023,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
-    line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
+    countLetters(adv.letters);
     const wayEl = line.querySelector(".adv-way");
     wayEl.hidden = !way;
     if (a.world) wayEl.classList.toggle("find", hunt);
@@ -1039,6 +1054,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || t("Wake the Waystone · {0} cards", near.cards) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
+      if (near.letters) btn.prepend(lettersIcon()); // (the same symbol as in the line: what the number there is for)
     }
     place(); // (again, with the line's new words and the buttons shown or hidden)
   }

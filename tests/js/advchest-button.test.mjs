@@ -28,7 +28,7 @@ test("tapping a chest you can't afford yet: the line by the button says how many
   const use = UI.slice(UI.indexOf("async function use("), UI.indexOf("async function use(") + 1400);
   const short = use.slice(use.indexOf("if (!near.can)"), use.indexOf("return;", use.indexOf("if (!near.can)")));
   assert.ok(short, "use() handles a chest that can't be opened yet");
-  assert.match(short, /t\("\{0\} more loose letters needed: beat foes to find more\.", Math\.max\(1, near\.letters - a\.run\.letters\)\), 3000\)/);
+  assert.match(short, /t\("\{0\} more loose letters needed: beat foes to find more\.", Math\.max\(1, near\.letters - a\.run\.letters\)\), 3000, lettersIcon\(\)\)/);
   assert.match(short, /say\.classList\.add\("near"\); place\(\);/);
   assert.match(short, /btn\.classList\.remove\("short"\); void btn\.offsetWidth; btn\.classList\.add\("short"\);/);
   // place() puts a "near" line just above the button (it follows the button when the strip wraps or the relic shows)

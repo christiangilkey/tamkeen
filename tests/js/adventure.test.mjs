@@ -504,9 +504,16 @@ test("the run's line at the arena's foot never covers the hint cards, nor the bu
   // the line breaks between its parts (each icon with its words), never cut with "...", so the letters' count shows
   assert.doesNotMatch(UI.match(/\.adv-hud \{[^}]*\}/)[0], /nowrap|ellipsis/);
   assert.match(UI, /\.adv-hud > span \{ white-space: nowrap; \}/);
-  assert.match(UI, /<span class="adv-pair"><span class="adv-i adv-lettersi"[^>]*><\/span><span class="adv-letters"><\/span><\/span>/);
+  assert.match(UI, /<span class="adv-pair adv-lettersp" role="img"><span class="adv-i adv-lettersi"[^>]*><\/span><span class="adv-letters" aria-hidden="true"><\/span><\/span>/);
+  // the loose letters are their symbol and a number (the owner, 2026-12-28), the words for a screen reader and under a mouse;
+  // the same symbol where a player first meets them: on a chest's button and in the line that says how many are missing
+  assert.match(UI, /num\.textContent = String\(n\);\n\s+pair\.title = words;\n\s+pair\.setAttribute\("aria-label", words\);/);
+  assert.match(UI, /if \(lettersHad !== null && n > lettersHad\)/, "a bump for one picked up, not for a price paid");
+  assert.match(UI, /prefers-reduced-motion: reduce\) \{ \.adv-hud \.adv-letters\.up \{ animation: none; \}/);
+  assert.match(UI, /if \(near\.letters\) btn\.prepend\(lettersIcon\(\)\);/);
+  assert.match(UI, /near\.letters - a\.run\.letters\)\), 3000, lettersIcon\(\)\);/);
   // the button goes over the relic when both are up; placed again once the line's words and the buttons have changed
   assert.match(UI, /const over = relic\.hidden \? top : top - relic\.offsetHeight - 8;/);
   assert.match(UI, /btn\.style\.top = `\$\{Math\.max\(0, over - btn\.offsetHeight - 8\)\}px`/);
-  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\);\n    \}\n    place\(\);/);
+  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\);\n[^\n]*\n    \}\n    place\(\);/);
 });
