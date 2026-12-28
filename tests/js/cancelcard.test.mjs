@@ -39,7 +39,7 @@ test("off, and in ranked battles, friends' battles and raids, everything is as b
   assert.ok(opened(press(a, move)));
   AB.cardCancel(a);
   assert.ok(opened(press(a, move)), "no wait when the switch is off");
-  assert.match(LIVE, /const CANCEL = feature\("cancel_card"\) && !NET && \["wild", "gym", "rental"\]\.includes\(setup\.mode\);/);
+  assert.match(LIVE, /const CANCEL = feature\("cancel_card"\) && !NET && \(\["wild", "gym", "rental"\]\.includes\(setup\.mode\) \|\| \(SAME && FORM\.kind === "friend"\)\);/);
 });
 
 test("cancelled: no attack, no cooldown, nothing gained or lost, and the foe goes on from exactly where it was", () => {

@@ -248,7 +248,7 @@ export function runLiveBattle(setup, vocab) {
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
   const HOLDING = !!b.v2;
-  const CANCEL = feature("cancel_card") && !NET && ["wild", "gym", "rental"].includes(setup.mode); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
+  const CANCEL = feature("cancel_card") && !NET && (["wild", "gym", "rental"].includes(setup.mode) || (SAME && FORM.kind === "friend")); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
