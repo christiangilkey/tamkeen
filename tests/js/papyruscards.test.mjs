@@ -5,7 +5,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOW, SMALL, TINT, cardShow, cardsBusy, fanSpot, lastCard, leftOf, newCardShow, placeOf, sparksAt, tintOf, turnAt } from "../../web/js/game/papyruscard.js";
+import { SHOW, SMALL, TINT, cardShow, cardsBusy, fanSpot, lastCard, newCardShow, placeOf, sparksAt, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
+import { SHEET } from "../../web/js/game/cardsheet.js";
+import { GLOW, swapOf, tornAt } from "../../web/js/game/cardart.js";
+import { scaleOf, sheetOf } from "../../web/js/game/cardpaper.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { CARD_FAST_MS } from "../../web/js/game/livebattle.js";
 
@@ -145,13 +148,10 @@ test("the small card turns in the big card's time", () => {
   assert.equal(turnAt(400).wide, 1);
 });
 
-test("it burns away whole, and every spark is in the creature by the end", () => {
-  for (let x = 0; x < SMALL.w; x++) {
-    assert.equal(leftOf(x, 0), SMALL.h);
-    assert.equal(leftOf(x, 1), 0);
-    let was = SMALL.h;
-    for (let k = 0.05; k <= 1; k += 0.05) { const n = leftOf(x, k); assert.ok(n <= was); was = n; }
-  }
+test("it burns away in the artist's eight frames, and every spark is in the creature by the end", () => {
+  assert.deepEqual(SHEET.small_burn.slice(2), [8 * 22, 32]);
+  assert.deepEqual(SHEET.small_flip.slice(2), [4 * SMALL.w, SMALL.h]);
+  assert.deepEqual([turnFrame(turnAt(-1)), turnFrame({ wide: 0.5, face: false }), turnFrame({ wide: 0.1, face: false }), turnFrame({ wide: 0.5, face: true }), turnFrame(turnAt(1000))], [0, 1, 2, 3, 4]);
   const from = { x: 50, y: 20 }, to = { x: 60, y: 70 };
   assert.ok(sparksAt(0, 0.5, from, to).length > 3);
   for (const s of sparksAt(0, 0.99, from, to)) assert.ok(Math.hypot(s.x - to.x, s.y - to.y) < 6);
@@ -204,9 +204,24 @@ test("the papyrus: every ink on both sheets at 7 to 1 or more", () => {
   const colour = (n) => new RegExp(`--${n}: (#[0-9a-f]{6});`).exec(app)[1];
   const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
-  for (const sheet of ["papyrus", "papyrus-2"]) for (const ink of ["papyrus-ink", "papyrus-ink-2", "papyrus-teal", "papyrus-red"])
+  for (const sheet of ["papyrus", "papyrus-2"]) for (const ink of ["papyrus-ink", "papyrus-teal", "papyrus-red"])
     assert.ok(ratio(colour(ink), colour(sheet)) >= 7, `${ink} on ${sheet}: ${ratio(colour(ink), colour(sheet)).toFixed(2)}`);
+  assert.ok(ratio(colour("papyrus-name"), colour("papyrus-ink-2")) >= 7, "the band");
+  assert.doesNotMatch(CSS + app, /[^-]color: var\(--papyrus-ink-2\)/, "the rim's colour is no ink");
   assert.deepEqual(tintOf("no such"), TINT.plain);
+});
+
+test("the artist's sheet: every picture asked for is in it, its three greys become each element's colours, and a card of any size is whole", () => {
+  const png = readFileSync(new URL("../../web/game-art/cards/sheet.png", import.meta.url)), W = png.readUInt32BE(16), H = png.readUInt32BE(20);
+  for (const [n, [x, y, w, h]] of Object.entries(SHEET)) assert.ok(x >= 0 && y >= 0 && x + w <= W && y + h <= H, n);
+  for (const f of ["papyruscard", "cardart", "cardpaper", "cardjoin", "cardfoe"]) for (const m of read(`web/js/game/${f}.js`).matchAll(/"((?:small|frame_front|name_band|button|joined|foe)_[a-z_]*[a-z])"/g)) assert.ok(SHEET[m[1]] || m[1] === "frame_front", `${f}: ${m[1]}`);
+  for (const e of Object.keys(GLOW)) { assert.ok(SHEET[`seal_${e}`] && SHEET[`miniseal_${e}`]); assert.equal(swapOf(e).size, 3); }
+  assert.equal(swapOf("").size, 0);
+  assert.equal(swapOf("tide", "plain").size, 6, "the other half of a joined card is never left red");
+  for (const n of [5, 8, 20]) for (const k of [0.25, 0.5, 0.68]) assert.ok(tornAt(n, k) >= 2 && tornAt(n, k) <= n - 3);
+  assert.equal(tornAt(4, 0.5), -1);
+  assert.equal(scaleOf(390, 440), 3); assert.equal(scaleOf(360, 320), 2); assert.equal(scaleOf(422, 390), 3);
+  assert.deepEqual(sheetOf(368, 250, 80, 3), { w: 122, h: 110 });
 });
 
 test("the cards start from any control as it stands: a flat button, or a leaning card of a hand", () => {

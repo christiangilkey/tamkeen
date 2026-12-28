@@ -50,6 +50,7 @@ import { getGame, saveGame, sfx } from "./game.js";
 import { topBox } from "../gamepad.js";
 import { SAME_CARD, openFightCard } from "./battlecard.js";
 import { cardsBusy } from "./papyruscard.js";
+import { dressCard } from "./cardpaper.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -867,6 +868,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     });
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
     sealDock = true;
+    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"));
     if (feature("adv_progress")) document.addEventListener("keydown", awayKey);
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)

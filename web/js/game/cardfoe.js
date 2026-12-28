@@ -1,6 +1,6 @@
 // The foe's card (prototype "cards_foe"; the owner, 2026-12-28): a guardian, a mini boss or a strong foe (one with a crown)
 // holds a small dark card beside its bar: its back while it walks, turned over the moment its warning starts, showing what
-// kind of attack is coming (near, far, all round, a charge) and of which element, each by a shape as well as a colour. It
+// kind of attack is coming (near, far, all round, a charge) and of which element, the kind by its shape. It
 // burns as the attack lands, and the next one is drawn face down.
 //
 // It adds to the warning on the ground, which alone says where: the card is drawn under every warning (livebattle-ui.js),
@@ -9,11 +9,11 @@
 
 import { FOES, foeMove } from "./advfoes.js";
 import { bossMove } from "./raid.js";
-import { SMALL, TINT, leftOf, tintOf } from "./papyruscard.js";
+import { SMALL, turnFrame } from "./papyruscard.js";
+import { frame } from "./cardart.js";
 
 /** ms: turning over, burning, and the next card coming after it. */
 export const FOE_CARD = { turn: 160, burn: 300, next: 450 };
-const RIM = "#694f62", DARK = "#2e222f", EDGE = "#45293f";
 
 /** Who holds one: a guardian, a mini boss, a foe with a crown. `f`: a foe as the screen has it (advbattle.js foeView). */
 export const holdsCard = (f) => !!f && !f.hidden && !f.leaving && !!(f.boss || f.elite || (FOES[f.kind] || {}).mini);
@@ -28,20 +28,6 @@ export function kindOfMove(m) {
   if ((z.kind === "circle" && z.at === "front") || ((z.kind === "cone" || z.kind === "line") && (z.r || z.len || 0) <= 100)) return "near";
   return "far";
 }
-
-/** The kinds' signs, 7 x 7, and the elements', 5 x 5 (stand-ins until the art team's; the same shapes as the coats'). */
-export const KIND_SIGN = {
-  near: ["#..#..#", "#..#..#", "#..#..#", ".#..#..", ".#..#..", "..#..#.", "......."],
-  far: ["...####", ".....##", "....#.#", "...#..#", "..#....", ".#.....", "#......"],
-  round: ["..###..", ".#...#.", "#.....#", "#..#..#", "#.....#", ".#...#.", "..###.."],
-  charge: ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],
-};
-export const ELEMENT_SIGN = {
-  ember: ["..#..", ".##..", ".###.", "#####", ".###."], tide: ["..#..", "..#..", ".###.", "#####", ".###."],
-  grove: ["#...#", ".#.#.", "..#..", ".###.", "#.#.#"], spark: ["..##.", ".##..", "####.", "..##.", ".##.."],
-  stone: [".#.#.", "#...#", "..#..", "#...#", ".#.#."], dusk: [".###.", "#####", "#####", "#####", ".###."],
-  gale: [".##..", "...#.", "####.", ".....", "####."], // (the wind of two mini bosses: no element of ours, in the plain pale colours)
-};
 
 /**
  * The cards of the foes on the screen.
@@ -76,30 +62,24 @@ export function newFoeCards({ clock = () => performance.now(), calm = () => fals
       for (const f of foes || []) {
         if (!holdsCard(f)) continue;
         const at = placeOf(f), l = at && look(f);
-        if (l) foeCard(ctx, Math.round(at.x), Math.round(at.y), l, calm());
+        if (l) foeCard(ctx, Math.round(at.x), Math.round(at.y), l, calm(), f.face > 0);
       }
       for (const [id, c] of held) if (now - c.seen > 3000) held.delete(id);
     },
   };
 }
 
-function foeCard(ctx, x, y, { face, wide, burn, kind, element }, calm) {
-  const w = Math.max(1, Math.round(SMALL.w * wide)), x0 = x - Math.floor(w / 2), y0 = y - SMALL.h, tint = element ? tintOf(element) : TINT.plain;
+/** One card, its foot at (x, y): its back in no element's colours while the foe walks (nothing told before the warning), then
+ *  turning over in the attack's; `mirror`: a foe that faces right (the shot and the rush are drawn pointing left). */
+function foeCard(ctx, x, y, l, calm, mirror) {
+  const f = turnFrame(l), x0 = -SMALL.w / 2, y0 = -SMALL.h;
   ctx.save();
-  if (burn && calm) ctx.globalAlpha *= 1 - burn;
-  const k = calm ? 0 : burn;
-  for (let c = 0; c < w; c++) {
-    const sx = Math.min(SMALL.w - 1, Math.floor((c * SMALL.w) / w)), rows = k ? leftOf(sx, k) : SMALL.h;
-    if (rows <= 0) continue;
-    ctx.fillStyle = face ? tint[0] : RIM;
-    ctx.fillRect(x0 + c, y0, 1, rows);
-    if (c > 0 && c < w - 1 && rows > 2) { ctx.fillStyle = face ? DARK : EDGE; ctx.fillRect(x0 + c, y0 + 1, 1, Math.min(rows, SMALL.h - 1) - 1); }
-    if (k) { ctx.fillStyle = tint[1]; ctx.fillRect(x0 + c, y0 + rows - 1, 1, 1); }
-  }
-  if (face && w === SMALL.w) {
-    const sign = (rows, sx, sy, colour) => rows && rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === "#" && (!k || sy + j < leftOf(sx + i, k) - 1)) { ctx.fillStyle = colour; ctx.fillRect(x0 + sx + i, y0 + sy + j, 1, 1); } });
-    sign(KIND_SIGN[kind], 3, 2, "#ffffff");
-    sign(ELEMENT_SIGN[element], 4, 10, tint[1]);
-  }
+  ctx.translate(x, y);
+  if (mirror && l.kind) ctx.scale(-1, 1);
+  if (l.burn && calm) ctx.globalAlpha *= 1 - l.burn;
+  if (!l.kind) frame(ctx, "foe_back", "", 0, SMALL.w, x0, y0);
+  else if (l.burn && !calm) frame(ctx, `foe_burn_${l.kind}`, l.element, Math.floor(l.burn * 8), 22, x0 - 4, y0 - 8);
+  else if (f === 4) frame(ctx, `foe_${l.kind}`, l.element, 0, SMALL.w, x0, y0);
+  else frame(ctx, `foe_flip_${l.kind}`, l.element, f, SMALL.w, x0, y0);
   ctx.restore();
 }

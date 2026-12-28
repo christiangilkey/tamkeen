@@ -4,6 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CROSS_PX, FLICK_MS, FLICK_PX, LOW, handFingers } from "../../web/js/game/cardhand.js";
+import { SHEET } from "../../web/js/game/cardsheet.js";
+import { GLOW, pictureFor } from "../../web/js/game/cardart.js";
+import { MOVES } from "../../web/js/game/data.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -68,8 +71,9 @@ test("a card that filled and went off isn't played again as the finger lets go; 
 });
 
 test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
-  assert.match(PART, /grid-template-columns: repeat\(4, minmax\(76px, 1fr\)\)[^}]*gap: 0;/);
-  for (const [, low] of PART.matchAll(/--lh-high: clamp\((\d+)px/g)) assert.ok(Number(low) >= 96, `${low}`);
+  assert.match(PART, /grid-template-columns: repeat\(4, minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)\)[^}]*gap: 0;/);
+  const px = [...PART.matchAll(/--lh-px: ([\d.]+)px/g)].map((m) => Number(m[1]));
+  assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
   assert.ok((360 - 16) / 4 >= 76);
 });
 
@@ -83,4 +87,10 @@ test("hidden: only with its own switch and papyrus_cards, and each rule needs it
   assert.equal(PROTOTYPES.cards_hand.released, false);
   assert.match(LIVE, /const HAND = feature\("cards_hand"\) && feature\("papyrus_cards"\) &&/);
   for (const line of PART.split("\n").filter((l) => /^[.h][^{]*\{/.test(l))) assert.match(line, /cards-hand|\.lh-|\.pc-/, line.slice(0, 80));
+});
+
+test("every move has a picture on its card, and every picture is the art team's", () => {
+  for (const m of MOVES) for (const e of [m.element || "", ...(m.own ? Object.keys(GLOW) : [])]) assert.ok(SHEET[pictureFor(m, e)], `${m.id} ${e}`);
+  assert.equal(new Set(MOVES.flatMap((m) => (m.own ? Object.keys(GLOW) : [m.element || ""]).map((e) => pictureFor(m, e)))).size, 22);
+  for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
 });

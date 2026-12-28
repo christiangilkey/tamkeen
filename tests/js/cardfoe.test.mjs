@@ -5,19 +5,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { FOES, FOE_MOVE_IDS, GUARDIANS, foeMove } from "../../web/js/game/advfoes.js";
 import { bossMove } from "../../web/js/game/raid.js";
-import { ELEMENT_SIGN, FOE_CARD, KIND_SIGN, holdsCard, kindOfMove, newFoeCards } from "../../web/js/game/cardfoe.js";
+import { SHEET } from "../../web/js/game/cardsheet.js";
+import { FOE_CARD, holdsCard, kindOfMove, newFoeCards } from "../../web/js/game/cardfoe.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const ALL = new Set(FOE_MOVE_IDS); for (const g of Object.values(GUARDIANS)) for (const p of [g, ...(g.phases || [])]) for (const m of [...(p.moves || []), p.open]) if (m) ALL.add(m);
 
-test("every attack of every foe has a kind with a sign, and an element with a sign; what is no attack has none", () => {
+test("every attack of every foe has a kind with a picture; what is no attack has none", () => {
   const n = {};
-  for (const id of ALL) { const m = foeMove(id) || bossMove(id), k = kindOfMove(m); n[k] = (n[k] || 0) + 1; if (k) { assert.ok(KIND_SIGN[k], id); assert.ok(!m.element || m.element === "plain" || ELEMENT_SIGN[m.element], `${id} ${m.element}`); } }
-  for (const k of Object.keys(KIND_SIGN)) assert.ok(n[k] >= 5, `${k}: ${n[k]}`);
+  for (const id of ALL) { const m = foeMove(id) || bossMove(id), k = kindOfMove(m); n[k] = (n[k] || 0) + 1; if (k) for (const p of ["", "flip_", "burn_"]) assert.ok(SHEET[`foe_${p}${k}`], id); }
+  for (const k of ["near", "far", "round", "charge"]) assert.ok(n[k] >= 5, `${k}: ${n[k]}`);
   for (const id of ["moss_ring", "plant_banner", "call_makings", "set_jars"]) assert.equal(kindOfMove(foeMove(id) || bossMove(id)), null, id);
   for (const [id, k] of [["ink_nip", "near"], ["shield_bash", "near"], ["bolt", "far"], ["cinder_spit", "far"], ["rock_bombs", "far"], ["gull_dive", "charge"], ["karkadann_charge", "charge"], ["thunder_ring", "round"], ["tide_pulse", "round"]]) assert.equal(kindOfMove(foeMove(id) || bossMove(id)), k, id);
-  assert.equal(new Set(Object.values(KIND_SIGN).map(String)).size, 4, "told apart without colour");
 });
 
 test("guardians, mini bosses and crowned foes hold one; nobody else, and none in hiding or on its way out", () => {
@@ -45,6 +45,8 @@ test("the same attack twice turns it twice; one broken off turns it back without
   f.act = { move: "bolt", t: 0, warnEnd: 0.8 }; now += 100; assert.ok(c.look(f).face && !c.look(f).burn, "again");
   function l0(l, say) { assert.equal(l.face, false, say); assert.equal(l.burn, 0, say); }
 });
+
+test("its back while the foe walks tells nothing: no element's colours", () => { assert.match(read("web/js/game/cardfoe.js"), /if \(!l\.kind\) frame\(ctx, "foe_back", "", 0,/); });
 
 test("hidden; under every warning; no number and no word about damage", () => {
   assert.equal(PROTOTYPES.cards_foe.released, false);

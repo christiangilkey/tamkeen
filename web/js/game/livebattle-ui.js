@@ -61,7 +61,8 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { sealsOf, PICTURES, newCardShow } from "./papyruscard.js";
+import { sealsOf, newCardShow } from "./papyruscard.js";
+import { cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { newFoeCards } from "./cardfoe.js";
@@ -888,27 +889,37 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
+  if (feature("papyrus_cards")) loadCards(loadImage);
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
+    name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
-    ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
+    ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), dot: WAX_DOT[id] || "dusk", hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
   }) : null;
   // ----- wax seals (prototype cards_seals): the upgrades of an attack, on its card in the hand, on the big one and on the small one -----
   const upsOf = (move) => { const s = move && v.moves.find((x) => x.id === move); return (s && s.ups) || []; };
+  const WAX_DOT = { lead_sinker: "stone", coiled_spring: "spark", lamp_oil: "ember", fish_hook: "tide" }; // (each upgrade's own wax)
   const sealFile = (id) => shownFile(`adventure/items/${iconOf(id)}.png`);
   const sealsSay = (ups) => ups.map((id) => `${t(itemById(id).name)}: ${t(itemById(id).text)}`).join("\n");
   /** The row of seals; `ask`: on the big card, where the world waits, a tap on it says what they do. */
   function waxRow(ups, ask = false) {
     const { shown, more } = sealsOf(ups);
     if (!shown.length) return null;
-    const row = h(ask ? `<button type="button" class="pc-seals"></button>` : `<span class="lb-ups pc-wax"></span>`);
+    if (!ask) { // (on a card in the hand: three small drops of wax by the picture's edge)
+      const drops = h(`<span class="lb-ups pc-wax"></span>`);
+      for (const id of shown) { const d = h(`<i class="pc-dot"></i>`); d.style.backgroundImage = partUrl(`waxdot_${WAX_DOT[id] || "dusk"}`); drops.append(d); }
+      if (more) drops.append(h(`<b class="pc-more">+${more}</b>`));
+      drops.title = sealsSay(ups);
+      return drops;
+    }
+    const row = h(`<button type="button" class="pc-seals"></button>`);
     for (const id of shown) { const s = h(`<i class="pc-seal"><img alt=""></i>`), im = s.firstChild; im.src = `game-art/${sealFile(id)}`; im.alt = t(itemById(id).name); row.append(s); }
     if (more) row.append(h(`<b class="pc-more">+${more}</b>`));
     row.title = sealsSay(ups);
-    if (ask) row.addEventListener("click", (e) => { e.stopPropagation(); sealNote(ups, 3500); });
+    row.addEventListener("click", (e) => { e.stopPropagation(); sealNote(ups, 3500); });
     return row;
   }
   const noteEl = SEALS ? h(`<div class="pc-note" role="status" dir="auto" hidden></div>`) : null;
@@ -949,7 +960,7 @@ export function runLiveBattle(setup, vocab) {
   }
   function smallCards() {
     const i = v.index.me, k = BODY();
-    SHOWS.draw(ctx, { x: v.me.x, top: v.me.y - headTop(team("me")[i], i) * k, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, (part) => (PICTURES[part] ? want(PICTURES[part]) : null));
+    SHOWS.draw(ctx, { x: v.me.x, top: v.me.y - headTop(team("me")[i], i) * k, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h });
   }
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
@@ -2352,12 +2363,18 @@ export function runLiveBattle(setup, vocab) {
       const btn = h(`<button type="button" class="lb-move"><span class="lb-key"></span>
         <span class="lb-mt"><strong></strong><span class="lb-sub"><span class="lb-pill"></span><span class="lb-cd"></span></span></span>
         <span class="lb-mi"></span></button>`);
-      if (HAND) { const card = h(`<span class="lh-card"></span>`); card.append(btn.querySelector(".lb-key"), btn.querySelector(".lb-mi"), btn.querySelector(".lb-mt")); btn.replaceChildren(card); }
+      if (HAND) { // (its picture and its seal lie on the card's own; its strength and its rest time at the foot)
+        const card = h(`<span class="lh-card"><i class="lh-pic"></i><i class="lh-seal"></i></span>`);
+        card.append(btn.querySelector(".lb-mt"), btn.querySelector(".lb-key"));
+        card.querySelector(".lb-sub").append(h(`<span class="lh-rest"></span>`));
+        btn.replaceChildren(card);
+      }
       if (!id) { btn.disabled = true; btn.classList.add("empty"); box.append(btn); return { btn, id: null, place }; }
       const m = moveById(id);
       const element = elementOf(m, me);
       if (element) btn.classList.add(`el-${element}`);
-      btn.querySelector(".lb-mi").innerHTML = icon(moveIcon(m), 32);
+      if (HAND) dressHand(btn.querySelector(".lh-card"), m, element, me);
+      else btn.querySelector(".lb-mi").innerHTML = icon(moveIcon(m), 32);
       btn.querySelector("strong").textContent = m.name;
       // the pill: the element's name (a move of no element: its style, "Guard", "Strike"...)
       btn.querySelector(".lb-pill").textContent = element ? TYPES[element].name : MOVE_STYLES[m.style].name;
@@ -2410,6 +2427,13 @@ export function runLiveBattle(setup, vocab) {
     if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
     fitAll();
   }
+  /** (cards_hand) The pictures of move `m`'s card: its frame glows in its element, or its creature's where it has none. */
+  function dressHand(card, m, element, me) {
+    if (!cardsLoaded()) { loadCards(loadImage).then((ok) => { if (ok && card.isConnected) dressHand(card, m, element, me); }); return; }
+    const glow = element || (me && me.type) || "";
+    for (const [k, v] of [["face", partUrl("card_blank_ready", glow)], ["lit", partUrl("card_blank_lifted", glow)], ["back", partUrl("card_blank_resting", glow)], ["pic", partUrl(pictureFor(m, element))],
+      ["seal", partUrl(`miniseal_${element || "none"}`)], ["sign", m.power > 0 ? partUrl(m.kind === "guard" ? "sign_block" : "sign_hit") : "none"], ["wait", partUrl("sign_rest")]]) card.style.setProperty(`--lh-${k}`, v);
+  }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
    * it gets ready (TURN_S before, so its face is there when it can be played). */
   const TURN_S = 0.2;
@@ -2431,7 +2455,7 @@ export function runLiveBattle(setup, vocab) {
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
       const fin = s.finish && v.adv && v.adv.finish ? v.adv.finish : null; // (Adventure, prototype adv_finishers: the foe aimed at is worn down, every attack is the finishing move)
       const vs = v.raid && v.raid.elements && m.element ? raidMatchup(m.element, v.raid.element) : 1; // (raid_elements: this move against this boss)
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}`;
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}${HAND ? `|${s.total}` : ""}`;
       if (key === m.last) continue;
       m.last = key;
       if (ADV) {
@@ -2459,9 +2483,14 @@ export function runLiveBattle(setup, vocab) {
       const mv = moveById(m.id);
       if (fin) cd.textContent = fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card");
       else if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
-      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
+      if (HAND) {
+        const rests = m.btn.querySelector(".lh-rest"), secs = s.total > 0 ? String(Math.max(1, Math.round(s.total))) : "";
+        if (rests.textContent !== secs) rests.textContent = secs;
+        m.btn.classList.toggle("says", !!cd.textContent && !/^\d+$/.test(cd.textContent)); // (words instead of numbers: why it can't be used now)
+      }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
     }
@@ -2477,9 +2506,14 @@ export function runLiveBattle(setup, vocab) {
     // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
     const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
     s.style.fontSize = ""; s.classList.remove("wrap");
-    if (HAND) { // (a card is narrow: two lines first, then a size or more smaller)
+    if (HAND) { // (one line down to 12 px, then two lines split at a space, then a narrower letter for one long word)
+      s.classList.remove("slim");
+      const whole = () => { const r = document.createRange(); r.selectNodeContents(s); const n = r.getClientRects(); return s.scrollWidth <= s.clientWidth && s.scrollHeight <= s.clientHeight + 1 && n.length > 0; };
+      for (const k of ["15px", "13px", "12px"]) { s.style.fontSize = k; if (whole()) return; }
       s.classList.add("wrap");
-      for (const k of ["", "0.9em", "0.8em", "0.7em", "0.6em"]) { s.style.fontSize = k; if (s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth) return; }
+      if (whole()) return;
+      s.classList.add("slim");
+      for (const k of ["12px", "11px", "10px"]) { s.style.fontSize = k; if (whole()) return; }
       return;
     }
     for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
