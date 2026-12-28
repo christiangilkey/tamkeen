@@ -44,7 +44,7 @@ for (const [id, area] of Object.entries(THREE)) {
       const ev = toFight(a), p = a.place, g = boss(a);
       for (const k of ["place-enter", "guardian", "place-land", "place-fight"]) assert.equal(ev.filter((e) => e.kind === k).length, 1, k);
       assert.equal(p.state, "arena"); assert.equal(g.boss, id);
-      for (const q of [g, me(a)]) assert.ok(q.y >= p.ya * T && q.y < (p.ya + 26) * T);
+      for (const q of [g, me(a)]) assert.ok(q.y >= p.ya * T && q.y < (p.ya + p.arena.p.rows) * T);
       run(a, 6); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
       const won = fell(a); assert.ok(won.some((e) => e.kind === "place-won"), "beaten in there"); assert.equal(a.over, false);
       const out = thing(a, "way_out"); assert.ok(flood(a, at(p.arena.land, p.ya))(out), "the way out can be walked to");
@@ -67,7 +67,7 @@ for (const [id, area] of Object.entries(THREE)) {
       assert.ok(!above(at(p.arena.land, p.ya)), `${seed}: not before the cards`);
       PL.ebb(a); a.place.path = null; PL.openGate(a);
       const G = a.map.advTiles || a.map.tiles, sea = (q) => /deep_water|black_water/.test(G[Math.floor(q.y / T) * a.map.cols + Math.floor(q.x / T)]);
-      const room = tiles(a, p.ya, 26).filter((q) => !sea(q)), inRoom = flood(a, at(p.arena.land, p.ya));
+      const room = tiles(a, p.ya, p.arena.p.rows).filter((q) => !sea(q)), inRoom = flood(a, at(p.arena.land, p.ya));
       assert.ok(room.length > 480, `${seed}: ${room.length}`); assert.ok(room.every(inRoom), `${seed}: one piece`);
       for (const q of [p.arena.boss, p.arena.out]) assert.ok(inRoom(at(q, p.ya)));
       for (let dx = -72; dx <= 72; dx += 8) for (let dy = -56; dy <= 56; dy += 8) assert.ok(stand(a)(p.arena.mid.x + dx, p.arena.mid.y + p.ya * T + dy), `${seed}: open ground in the middle`);
@@ -81,7 +81,7 @@ for (const [id, area] of Object.entries(THREE)) {
   test(`${id}: every attack can be walked out of in there, and nobody leaves the place`, () => {
     for (const o of [TODAY, FULL]) {
       const out = {};
-      for (const seed of [1, 2, 3, 4]) { const a = make(area, seed, { ...o, auto: false, jump: false }); toFight(a); tried(a, boss(a), 60, out, { start: seed, reach: 130, cues: !!o.bossIdeas, parts: id === "nasnas" && !!o.bossIdeas }); }
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const a = make(area, seed, { ...o, auto: false, jump: false }); toFight(a); tried(a, boss(a), 60, out, { start: seed, reach: 130, cues: !!o.bossIdeas, parts: id === "nasnas" && !!o.bossIdeas }); }
       assert.ok(Object.keys(out).length >= 2, Object.keys(out).join());
       for (const [move, r] of Object.entries(out)) assert.ok(!r.shut && r.hit <= Math.max(1, r.n * 0.05), `${move}: ${JSON.stringify(r)}`);
       const a = make(area, 9, o); toFight(a); const p = a.place, g = boss(a);
@@ -90,7 +90,7 @@ for (const [id, area] of Object.entries(THREE)) {
         if (!boss(a)) break;
         g.hp = Math.max(1, g.max * (1 - t / 54));
         AB.input(a, { goTo: { x: g.x + Math.cos(t * 0.7) * 70, y: g.y + Math.sin(t * 0.7) * 60 } }); AB.step(a, DT);
-        for (const q of [g, me(a)]) assert.ok(q.y >= p.ya * T && q.y < (p.ya + 26) * T, `${id} ${t}`);
+        for (const q of [g, me(a)]) assert.ok(q.y >= p.ya * T && q.y < (p.ya + p.arena.p.rows) * T, `${id} ${t}`);
       }
     }
   });
@@ -106,7 +106,7 @@ test("the tide: the map's own sea draws back for the player and shuts behind, an
   run(a, 2.2);
   for (const i of p.path) assert.equal((a.map.advTiles || a.map.tiles)[i], "deep_water");
   assert.ok(!flood(a, me(a))(w), "no way back");
-  const g = boss(a), dry = () => tiles(a, p.ya, 26).filter((q) => /sand|shingle/.test((a.map.advTiles || a.map.tiles)[Math.floor(q.y / T) * cols + Math.floor(q.x / T)])).length;
+  const g = boss(a), dry = () => tiles(a, p.ya, p.arena.p.rows).filter((q) => /sand|shingle/.test((a.map.advTiles || a.map.tiles)[Math.floor(q.y / T) * cols + Math.floor(q.x / T)])).length;
   run(a, 4); const d0 = dry(); g.hp = g.max * 0.7; const ev = run(a, 0.2); assert.ok(ev.some((e) => e.kind === "place-sea")); const d1 = dry(); g.hp = g.max * 0.2; run(a, 0.2); assert.ok(dry() < d1 && d1 < d0 && dry() > d0 * 0.6);
   }
 });
@@ -114,7 +114,7 @@ test("the Nasnas's marsh is the same ground twice, the one half the other's mirr
   for (const seed of [3, 8, 21]) {
     const a = make("mistmere", seed, FULL), p = a.place, m = p.arena.p, cx = Math.floor(m.cols / 2);
     let same = 0, all = 0;
-    for (let y = 0; y < m.rows; y++) for (let d = 1; d <= 17; d++) { all++; if (m.at(cx - d, y) === m.at(cx + d, y)) same++; }
+    for (let y = 0; y < m.rows; y++) for (let d = 1; d <= 20; d++) { all++; if (m.at(cx - d, y) === m.at(cx + d, y)) same++; }
     assert.ok(same > all * 0.99);
   }
 });
