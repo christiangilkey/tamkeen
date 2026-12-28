@@ -62,6 +62,7 @@ import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
 import { PICTURES, newCardShow } from "./papyruscard.js";
+import { handFingers, turnOver } from "./cardhand.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -262,6 +263,7 @@ export function runLiveBattle(setup, vocab) {
   const HOLDING = !!b.v2;
   const CANCEL = feature("cancel_card") && !NET && (["wild", "gym", "rental"].includes(setup.mode) || (SAME && FORM.kind === "friend")); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
+  const HAND = feature("cards_hand") && feature("papyrus_cards") && (SAME || ADV); // (prototype) the four moves as a fanned hand of cards (cardhand.js; app.css "a hand of cards")
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
@@ -318,6 +320,7 @@ export function runLiveBattle(setup, vocab) {
   const $ = (q) => el.querySelector(q);
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   if (SAME) el.classList.add("lb-same");
+  if (HAND) el.classList.add("cards-hand");
   // (battle_same) the line under the picture, as Adventure's: which battle it is, a raid's tags, the hint cards found
   const lineEl = SAME && !ADV ? h(`<div class="lb-foot adv-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
   if (lineEl) {
@@ -878,7 +881,7 @@ export function runLiveBattle(setup, vocab) {
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
-    button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn : null; },
+    button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
   }) : null;
@@ -2266,8 +2269,30 @@ export function runLiveBattle(setup, vocab) {
 
   // The four moves, in their places. Built once a creature steps in; their wait and reach are kept up to date.
   let moveEls = [];
+  const charging = new Set(); // (cards_hand) the fingers whose card charges, or did: letting go is no second press
+  const fingers = HAND ? handFingers({
+    strips: () => moveEls.map((m) => m.btn.getBoundingClientRect()),
+    can: (i) => !!(moveEls[i] && moveEls[i].id),
+    hold: (i, id) => { if (press(moveEls[i].place.slot, { pointer: id })) charging.add(id); },
+    drop: (id) => { charging.delete(id); if (pressing && pressing.pointer === id) letGo(true); },
+    play: (i, id) => { const held = charging.delete(id); if (pressing && pressing.pointer === id) letGo(); else if (!held && moveEls[i]) use(moveEls[i].place.slot); },
+    lift: (list) => moveEls.forEach((m, i) => m.btn.classList.toggle("lifted", list.includes(i))),
+  }) : null;
+  if (HAND) {
+    const box = $(".lb-moves");
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || b.aiming || paused()) return; // (the aim moment: a card dragged aims, as the buttons do, buildMoves)
+      if (!fingers.down(e.pointerId, e.clientX, e.clientY, performance.now())) return;
+      e.preventDefault();
+      try { box.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
+    });
+    box.addEventListener("pointermove", (e) => fingers.move(e.pointerId, e.clientX, e.clientY, performance.now()));
+    box.addEventListener("pointerup", (e) => fingers.up(e.pointerId, e.clientX, e.clientY));
+    box.addEventListener("pointercancel", (e) => fingers.cancel(e.pointerId));
+  }
   function buildMoves() {
     const box = $(".lb-moves");
+    if (fingers) fingers.clear();
     box.innerHTML = "";
     const me = b.mine[v.index.me];
     moveEls = PLACES.map((place) => {
@@ -2277,6 +2302,7 @@ export function runLiveBattle(setup, vocab) {
       const btn = h(`<button type="button" class="lb-move"><span class="lb-key"></span>
         <span class="lb-mt"><strong></strong><span class="lb-sub"><span class="lb-pill"></span><span class="lb-cd"></span></span></span>
         <span class="lb-mi"></span></button>`);
+      if (HAND) { const card = h(`<span class="lh-card"></span>`); card.append(btn.querySelector(".lb-key"), btn.querySelector(".lb-mi"), btn.querySelector(".lb-mt")); btn.replaceChildren(card); }
       if (!id) { btn.disabled = true; btn.classList.add("empty"); box.append(btn); return { btn, id: null, place }; }
       const m = moveById(id);
       const element = elementOf(m, me);
@@ -2290,14 +2316,14 @@ export function runLiveBattle(setup, vocab) {
       // third line on the button (the owner, 2026-12-12: the text didn't fit; two lines, nothing cut)
       if (feature("move_labels")) btn.title = `${moveTagText(m, true)}. ${btn.title}`;
       if (HOLDING && hasHeavy(m)) { // an empty charge track along its bottom: it can be held, and it fills as it is (the owner's pick B, 2026-12-12)
-        btn.append(h(`<span class="lb-charge" aria-hidden="true"><i></i></span>`));
+        (btn.querySelector(".lh-card") || btn).append(h(`<span class="lb-charge" aria-hidden="true"><i></i></span>`));
         btn.classList.add("can-hold");
         btn.title += ` ${t("Hold it to make it stronger.")}`;
-        btn.addEventListener("pointerdown", (e) => {
+        if (!HAND) btn.addEventListener("pointerdown", (e) => {
           if (e.button !== 0 || !press(place.slot, { pointer: e.pointerId })) return;
           try { btn.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
         });
-        const up = (e) => { if (pressing && pressing.pointer === e.pointerId) { pressEnded = performance.now(); letGo(e.type === "pointercancel"); } };
+        const up = (e) => { if (!HAND && pressing && pressing.pointer === e.pointerId) { pressEnded = performance.now(); letGo(e.type === "pointercancel"); } };
         btn.addEventListener("pointerup", up);
         btn.addEventListener("pointercancel", up);
       }
@@ -2322,6 +2348,7 @@ export function runLiveBattle(setup, vocab) {
       btn.addEventListener("pointercancel", btnAimUp);
       // (a press already went off from pointerdown/up: the click that follows it is not another press)
       btn.addEventListener("click", (e) => {
+        if (HAND && e.detail > 0) return; // (a finger or the mouse: the hand has heard it already)
         if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return;
         if (performance.now() - btnAimEnded < 500) return; // (it fired as the drag let go)
         use(place.slot);
@@ -2332,6 +2359,16 @@ export function runLiveBattle(setup, vocab) {
     paintKeys();
     if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
     fitAll();
+  }
+  /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
+   * it gets ready (TURN_S before, so its face is there when it can be played). */
+  const TURN_S = 0.2;
+  function rest(m, resting) {
+    if (!!m.resting === resting) return;
+    m.resting = resting;
+    const turn = () => m.btn.classList.toggle("resting", !!m.resting);
+    if (m.shown) turnOver(m.btn.querySelector(".lh-card"), turn, calm()); else turn();
+    m.shown = true;
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
@@ -2359,12 +2396,13 @@ export function runLiveBattle(setup, vocab) {
           if (ups) {
             const row = h(`<span class="lb-ups"></span>`);
             for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
-            m.btn.append(row);
+            (m.btn.querySelector(".lh-card") || m.btn).append(row);
           }
         }
       }
       m.btn.style.setProperty("--cd", String(share));
       m.btn.classList.toggle("waiting", !s.ready);
+      if (HAND) rest(m, s.why === "cooldown" && s.left > TURN_S);
       m.btn.classList.toggle("far", s.ready && s.inRange === false);
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
       const cd = m.btn.querySelector(".lb-cd");
@@ -2389,6 +2427,11 @@ export function runLiveBattle(setup, vocab) {
     // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
     const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
     s.style.fontSize = ""; s.classList.remove("wrap");
+    if (HAND) { // (a card is narrow: two lines first, then a size or more smaller)
+      s.classList.add("wrap");
+      for (const k of ["", "0.9em", "0.8em", "0.7em", "0.6em"]) { s.style.fontSize = k; if (s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth) return; }
+      return;
+    }
     for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
     if (!fits()) s.classList.add("wrap");
   };
