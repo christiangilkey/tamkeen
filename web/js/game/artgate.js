@@ -11,7 +11,7 @@
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { feature } from "../prototype.js";
-import { bossArtFiles } from "./bossart.js";
+import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
@@ -116,3 +116,6 @@ export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["a
 export const artWaits = (file) => { const any = artSwitches(file); return !!any && !any.some((id) => feature(id)); };
 /** Every picture listed by name (for the tests). */
 export const waitingArt = () => [...WAITS.keys()];
+
+/** The file shown for this one: the Marid's bottle and stopper are a lamp and its lid once his drawn pictures are on. */
+export const shownFile = (file) => (LAMP_FOR[file] && feature("adv_boss_art") ? LAMP_FOR[file] : file);

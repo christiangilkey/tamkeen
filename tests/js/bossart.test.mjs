@@ -25,6 +25,7 @@ test("every file is there, is listed, waits for its switch, and has only the pal
   const listed = B.bossArtFiles(), there = Object.values(B.BOSS_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png")));
   assert.deepEqual(there.sort(), [...listed].sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
+  for (const c of ["212,172,106", "133,83,65"]) pal.add(c); // (two of the four colours added for the whole game, 2026-12-27: in the palette file itself once branch soft-ground is in)
   for (const f of listed) {
     assert.deepEqual(artSwitches(f), ["adv_boss_art"], f); assert.ok(artWaits(f), f);
     const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
@@ -83,4 +84,8 @@ test("switched off: his court's floor and the Marid's words and drawing are toda
   const move = (id) => (Array.isArray(BOSS_MOVES) ? BOSS_MOVES.find((m) => m.id === id) : BOSS_MOVES[id]).name, lid = Array.isArray(ITEMS) ? ITEMS.find((q) => q.id === "marid_stopper") : ITEMS.marid_stopper;
   assert.deepEqual(["stopper_slam", "bottled_storm", "bottle_grid", "bottle_undertow"].map(move), ["Stopper Slam", "Bottled Storm", "Bottle Grid", "Bottle Undertow"]);
   assert.deepEqual([TRICK_TEXT.bottle.who, lid.name], ["Seal the bottle", "Marid stopper"]);
+});
+test("switched off: his bottle and its stopper are asked for by their old names; each has a lamp of the same size waiting", async () => {
+  const { shownFile } = await import("../../web/js/game/artgate.js"); assert.equal(Object.keys(B.LAMP_FOR).length, 6);
+  for (const [old, now] of Object.entries(B.LAMP_FOR)) { assert.equal(shownFile(old), old); const a = read(old), b = read(now); assert.deepEqual([b.w, b.h], [a.w, a.h], now); }
 });

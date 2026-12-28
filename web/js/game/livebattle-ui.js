@@ -26,6 +26,7 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
+import { shownFile } from "./artgate.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -2220,7 +2221,7 @@ export function runLiveBattle(setup, vocab) {
           m.btn.querySelector(".lb-ups")?.remove();
           if (ups) {
             const row = h(`<span class="lb-ups"></span>`);
-            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/adventure/items/${iconOf(id)}.png`; im.alt = im.title = t(itemById(id).name); row.append(im); }
+            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
             m.btn.append(row);
           }
         }

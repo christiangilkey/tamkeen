@@ -9,7 +9,10 @@ export const BOSS_ART = {
     "disc", "stamp_burst", "crack", "sweep_dust", "disc_dust", "steps", "court_stone", "hand_words", "fold_dust", "wake_dust", "plinth"] },
   marid: { dir: "boss/marid_lamp/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "rise", "turn", "bolt", "burst", "burst_small", "sky_bolt", "rod_dust"] },
   mumbler: { dir: "boss/mumbler_long/", files: ["idle", "move", "listen", "warn", "attack_slam", "attack_rush", "attack_murmur", "turn", "open", "idle2", "move2", "tilt2", "slam2", "rush2", "murmur2", "ache", "rise", "rest", "slam_dust", "chain", "chain_heap"] },
+  lamp: { dir: "boss/lamp_words/", files: ["bottle", "marid_stopper", "marid_stopper_big", "stopper_slam_mark", "stopper_slam_hit", "stopper_slam_land", "lamp_plinth"] }, // (his bottle and its stopper, elsewhere in the game, as a lamp and its lid: LAMP_FOR; the plinth is for the place inside the lamp, not asked for yet)
 };
+/** An old picture of his bottle -> the one shown instead with these pictures on (artgate.js shownFile). */
+export const LAMP_FOR = Object.fromEntries(["boss/bottle", "adventure/items/marid_stopper", "adventure/items/marid_stopper_big", "boss/fx/stopper_slam_mark", "boss/fx/stopper_slam_hit", "boss/fx/stopper_slam_land"].map((f) => [`${f}.png`, `boss/lamp_words/${f.split("/").pop()}.png`]));
 export const bossArtFiles = (id = null) => Object.values(id ? { [id]: BOSS_ART[id] } : BOSS_ART).flatMap((b) => b.files.map((f) => `${b.dir}${f}.png`));
 /** Whether this file is one of them: only these are ever asked for. */
 const ALL = new Set(bossArtFiles());

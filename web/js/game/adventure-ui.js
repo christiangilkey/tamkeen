@@ -12,6 +12,7 @@ import { h, toast } from "../app.js";
 import { t, uiLanguage } from "../i18n.js";
 import { studyLanguage } from "../languages.js";
 import { feature } from "../prototype.js";
+import { shownFile } from "./artgate.js";
 import { KEYS } from "./advminiboss.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
@@ -177,7 +178,7 @@ function itemIcon(id, big = false) {
   const img = h(`<img class="adv-ico${big ? " big" : ""}" alt="" width="${px}" height="${px}">`);
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
-  img.src = `game-art/adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`; // (its own picture, or the one standing in until it is drawn)
+  img.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`)}`; // (its own picture, or the one standing in until it is drawn)
   return img;
 }
 

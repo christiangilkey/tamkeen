@@ -104,3 +104,6 @@ test("the far storm glows once at the picture's top edge, softly: it never fills
   assert.ok(airDrawer && FAR_GLOW.s >= 2 && FAR_GLOW.a <= 0.2); const f = src.slice(src.indexOf("    flash(v,"), src.indexOf("    drips(v,")); assert.ok(!f.includes("fillRect(v.x, v.y, v.w")); assert.ok(f.includes("glow("));
 });
 test("the Muffle says lamp too", async () => { const { SCRIPT } = await import("../../web/js/game/muffle-script.js"); assert.match(SCRIPT.find((l) => l.id === "hall-27").en, /storm in a lamp/); });
+test("his bottle and its stopper are a lamp and its lid everywhere: the raid's trick, its attack, the item", async () => {
+  const { shownFile } = await import("../../web/js/game/artgate.js"); for (const [old, now] of Object.entries(B.LAMP_FOR)) assert.equal(shownFile(old), now); assert.equal(shownFile("boss/marid/idle.png"), "boss/marid/idle.png");
+});
