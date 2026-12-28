@@ -133,3 +133,22 @@ test("a Muffle whose cards are half answered comes along to the road and can be 
     assert.ok(half.done && a.run.crew.includes("till"));
   }
 });
+test("losing, leaving and skipping, in each of the three; and the area above is the one it was, but for the way in", () => {
+  for (const [area, seeds] of [["storm", [5]], ["mistmere", [5]], ["shore", [SOUTH, NORTH]]]) for (const seed of seeds) {
+    const mk = () => make(area, seed, FULL), rest = (a) => { for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
+    const lose = mk(); toFight(lose); for (const f of lose.inst.mine) { f.hp = 0; f.fainted = true; } lose.inst.over = true; lose.inst.won = false; run(lose, 0.2);
+    assert.ok(lose.over && !AB.result(lose).won, area);
+    for (const [s, st] of [[0.9, "enter"], [2.2, "enter"], [4, "arena"]]) { const a = mk(); cards(a); run(a, s); assert.equal(a.place.state, st); AB.quit(a); assert.equal(AB.result(a).won, false); }
+    for (const st of ["won", "climb", "road"]) {
+      const a = mk(); toFight(a); rest(a); fell(a);
+      if (st !== "won") { goTo(a, thing(a, "way_out")); AB.usePlaceThing(a, thing(a, "way_out").id); run(a, st === "climb" ? 0.2 : 2); }
+      assert.equal(a.place.state, st); AB.quit(a); const r = AB.result(a); assert.ok(r.won); assert.equal(r.roadsLeft.doors.length, 2);
+    }
+    const a = mk(), b = mk(); cards(a); run(a, 0.3); assert.equal(PL.skip(a), false); a.place.seen = true; assert.equal(PL.skip(a), true); run(a, DT * 2); toFight(b);
+    assert.equal(a.place.state, "arena"); assert.deepEqual([me(a).x, me(a).y, boss(a).hp], [me(b).x, me(b).y, boss(b).hp]);
+    assert.deepEqual(a.map.advTiles || a.map.tiles, b.map.advTiles || b.map.tiles, "the ground is the same, skipped or not");
+    const on = mk(), off = make(area, seed, { ...FULL, places: false }), n = off.map.tiles.length;
+    assert.equal(off.place, undefined); assert.deepEqual(on.map.tiles.slice(0, n), off.map.tiles);
+    const bare = (q) => JSON.stringify(q.things.filter((t) => t.kind !== "waystone")); assert.equal(bare(on), bare(off));
+  }
+});
