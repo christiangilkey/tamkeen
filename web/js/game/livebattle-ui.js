@@ -2019,12 +2019,13 @@ export function runLiveBattle(setup, vocab) {
     // The ground under the player's creature, and what it does: always two lines high (the full text in its
     // title), so the arena above never changes size as the creature walks from one ground to another.
     const tr = TERRAIN[v.me.terrain];
-    const gk = tr ? tr.id : "";
+    const idle = !!(tr && tr.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed); // (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
+    const gk = tr ? tr.id + (idle ? " idle" : "") : "";
     if (hud.ground !== gk) {
       hud.ground = gk;
       const box = $(".lb-ground");
       box.innerHTML = "";
-      const trName = tr ? t(tr.name) : "", trText = tr && tr.text ? t(tr.text) : ""; // (translated whole, before its first sentence is taken: the catalogs hold whole texts)
+      const trName = tr ? t(tr.name) : "", trText = idle ? t("No effect.") : tr && tr.text ? t(tr.text) : ""; // (translated whole, before its first sentence is taken: the catalogs hold whole texts)
       box.title = tr ? `${trName}: ${trText}` : "";
       if (tr) {
         const line = h(`<span class="lb-ground-in"></span>`);

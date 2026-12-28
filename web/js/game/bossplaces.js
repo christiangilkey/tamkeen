@@ -140,7 +140,7 @@ export const PLACES = {
     enter: "ebb", hail: RISE.up,
     arena: { room: "seabed", rows: 26, join: true, name: "The bare seabed", closes: [0.75, 0.25], still: { tide: "gone", t: 0 } },
     out: { look: "raft", say: "The tide has brought a raft. Get on!", button: "Sail out", dark: "#0b3a5e" },
-    road: { room: "spit_road", rows: 24, from: "raft", name: "The long spit", hour: 16.6, say: "Land again. Two ways on.", sayOne: "Land again. The road goes on." },
+    road: { room: "spit_road", rows: 24, from: "raft", name: "The long spit", hour: 15.6, say: "Land again. Two ways on.", sayOne: "Land again. The road goes on." },
   },
 };
 Object.assign(PLACES, {
