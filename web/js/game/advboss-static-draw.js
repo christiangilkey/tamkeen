@@ -183,11 +183,12 @@ export function staticDress({ ctx, want, base }) {
     shadow(q.x, q.y + 3, 22); lying(q.id, q.x + jig, q.y - hop); if (q.hid) eyes(q.x + jig, q.y - 20, !calm && now % 1700 < 140 ? 10 : 5, 1);
     return true;
   }
-  const thin = (x, y, w, h, draw) => see(V && hides({ x, y }, w, h, V.me, V.zones) ? 0.7 : 1, draw);
-  function left(t) {
-    if (t.part === "heap") thin(t.x, t.y, 100, 34, () => { shadow(t.x - 10, t.y, 34); heap(t.x, t.y); });
-    else if (t.part === "bits") cut("piles", IDS.indexOf(t.id), 96, 48, t.x - 48, t.y - 30);
-    return true;
+  /** Still in the air, or bouncing. */
+  const falling = (q, T) => !wantsCalm() && T - q.at < OFF_S + 0.35;
+  /** All that lies there, flat on the ground: under every warning and whoever stands there, so it never hides either. */
+  function floor(f, now) {
+    const s = f.show, T = s.now || 0, all = junkLeft(f).filter((q) => (q.part === "heap" ? s.junk === "spark" : q.part === "bits" && (T - q.at > 0.4 || wantsCalm()))).concat((s.lying || []).filter((q) => !falling(q, T)).map((q) => ({ part: "piece", x: q.x, y: q.y, q, now: T })));
+    for (const t of all.sort((a, b) => a.y - b.y)) if (t.part === "piece") piece(t, now); else if (t.part === "bits") cut("piles", IDS.indexOf(t.id), 96, 48, t.x - 48, t.y - 30); else { shadow(t.x - 10, t.y, 34); heap(t.x, t.y); }
   }
 
   // ---------- his attacks ----------
@@ -213,7 +214,7 @@ export function staticDress({ ctx, want, base }) {
   return {
     ...base,
     early: askAll,
-    stays: null, keeps: false,
+    stays: null, keeps: true,
     wet: (f) => ready() || (base.wet ? base.wet(f) : false),
     frame(f, now) {
       if (!ready()) return base.frame ? base.frame(f, now) : null;
@@ -255,8 +256,7 @@ export function staticDress({ ctx, want, base }) {
     things(f) {
       if (!ready()) return base.things(f);
       const s = f.show, T = s.now || 0, m = live.get(f.id);
-      const out = s.lying.map((q) => ({ kind: "junk_piece", x: q.x, y: q.y, q, now: T, draw: piece }));
-      for (const q of junkLeft(f)) if (q.part === "heap" ? s.junk === "spark" : q.part === "bits" && (T - q.at > 0.4 || wantsCalm())) out.push({ kind: "junk_piece", ...q, draw: left });
+      const out = s.lying.filter((q) => falling(q, T)).map((q) => ({ kind: "junk_piece", x: q.x, y: q.y, q, now: T, draw: piece }));
       if (f.leaving && s.junk !== "spark") for (const q of junkLeft(f)) if (q.part === "piece" && !s.lying.some((o) => o.id === q.id)) out.push({ kind: "junk_piece", x: q.x, y: q.y, q: { ...q, at: T - (f.leaveT || 0) * 1.2, from: { x: f.x + (q.x - f.x) * 0.4, y: f.y - 40 } }, now: T, draw: piece });
       const k = rolls(m), z = m && m.zone;
       if (k != null && !f.leaving) { const calm = wantsCalm(), d = 14 + (z.len - 26) * (calm ? 0.5 : k), x = z.x + z.dx * d, y = z.y + HIT_UP + z.dy * d; out.push({ kind: "junk_piece", x, y, draw: () => { if (m.hook.barrel) rope(m.hook.barrel, [x, y - 12]); shadow(x, y + 3, 15); cut("roll", calm ? 0 : ((R(d / 13) % 8) + 8) % 8, 46, 46, x - 23, y - 10 - 23); return true; } }); }
@@ -277,7 +277,7 @@ export function staticDress({ ctx, want, base }) {
       }
       const s = thrown(m); if (s != null && m.zone && s >= 0 && s < THROW.lies) { lying("door", m.zone.x, m.zone.y + 11); }
     },
-    ground(f, now, v) { V = v; if (!ready() && base.ground) base.ground(f, now, v); },
+    ground(f, now, v) { V = v; if (ready()) floor(f, now); else if (base.ground) base.ground(f, now, v); },
     over(f, now, v) {
       V = v; if (!ready()) { base.over(f, now, v); return; }
       const calm = wantsCalm(), s = f.show, m = live.get(f.id), T = s.now || 0, zs = mine(f, v);

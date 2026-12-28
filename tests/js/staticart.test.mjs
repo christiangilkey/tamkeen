@@ -47,12 +47,12 @@ test("he comes together out of a heap before he may attack, and not a second tim
 test("what is off him is not drawn on him, and lies there; a cracked piece wears its cracks", () => {
   const { D } = screen(), f = foe({}, { on: [{ id: "door", k: 0.3, at: 0 }, { id: "horn", k: 1, at: 0 }], off: 2, lying: [{ id: "barrel", x: 250, y: 200, at: 0, from: { x: 222, y: 170 } }] });
   const { files } = see(D, f); assert.ok(files.includes("door") && files.includes("horn") && !files.includes("barrel") && !files.includes("shield"));
-  assert.equal(puts.find(([n]) => n === `${DIR}door.png`)[2], M.HUNG.door.h, "its worn row"); const t = []; D.things(view(f), (y, l, q) => t.push(q), () => true); assert.deepEqual(t.map((q) => q.kind), ["junk_piece"]); puts.length = 0; assert.ok(D.thing(t[0], 0)); assert.ok(puts.some(([n]) => n === `${DIR}ground.png`));
+  assert.equal(puts.find(([n]) => n === `${DIR}door.png`)[2], M.HUNG.door.h, "its worn row"); puts.length = 0; D.ground(view(f), 0); assert.ok(puts.some(([n]) => n === `${DIR}ground.png`));
 });
 test("the last piece off: he falls in, and the heap stays where it fell while the spark runs", () => {
   const { D } = screen(), falls = (t) => see(D, foe({}, { junk: "falls", on: [], off: 4, t })).fr.i; assert.equal(falls(0), 11); assert.equal(falls(1), 0);
   const f = foe({ x: 260 }, { junk: "spark", on: [], off: 4, heap: { x: 200, y: 200 }, lying: [{ id: "door", x: 150, y: 200, at: 0, from: { x: 170, y: 170 } }], bits: [{ id: "horn", x: 220, y: 160, at: 1 }] }), t = [];
-  assert.ok(see(D, f).files.includes("spark")); D.things(view(f), (y, l, q) => t.push(q), () => true); assert.equal(t.length, 3); puts.length = 0; for (const q of t) D.thing(q, 0); assert.deepEqual(["ground", "fall", "piles"].filter((n) => !puts.some(([p]) => p === `${DIR}${n}.png`)), []);
+  assert.ok(see(D, f).files.includes("spark")); puts.length = 0; D.ground(view(f), 0); D.things(view(foe({}, { on: [], lying: [{ id: "door", x: 150, y: 200, at: 4.9, from: { x: 170, y: 170 } }] })), (y, l, q) => t.push(q), () => true); assert.equal(t.length, 1, "one still in the air is sorted in with the creatures"); assert.deepEqual(["ground", "fall", "piles"].filter((n) => !puts.some(([p]) => p === `${DIR}${n}.png`)), []);
   assert.ok(!see(D, foe({}, { ...f.show, hid: "door", lying: [{ ...f.show.lying[0], hid: true }] })).files.includes("spark"), "hidden: only the thing it is in, shaking");
 });
 test("beaten, all of it stays lying as it fell, each thing with a picture", () => {
