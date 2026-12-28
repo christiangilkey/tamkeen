@@ -234,12 +234,12 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     const f = v.foe, still = calm(), t = RAID_TIME_S - v.raid.timeLeft, P = presence(t, down, still), lit = lightAt(now - litAt) && !f.fainted;
     const rig = body.update(down == null ? v : { ...v, raid: { ...v.raid, timeLeft: v.raid.timeLeft - down }, zones: [] }), it = Object.fromEntries(solveRig(rig).map((o) => [o.id, o]));
     const zs = (v.zones || []).filter((z) => takes(z) && !z.waiting), next = zs.find((z) => !z.landed), last = zs.find((z) => z.landed && z.t - z.warn < 0.7 + (z.stay || 0)), act = next || last, k = next ? next.t / next.warn : 0, mv = act && act.move;
-    const x = R(f.x), y = R(f.y), flip = f.face > 0, X = (px) => (flip ? 2 * f.x - px : px), worn = f.fainted || (!!v.raid.rage && !f.shield), ff = still ? 0 : Math.floor(clockOf(v) * 5 + (down || 0) * 5) % 6;
+    const x = R(f.x), y = R(f.y), flip = f.face > 0, X = (px) => (flip ? 2 * f.x - px : px), shield = !!f.shield && !f.fainted, worn = f.fainted || (!!v.raid.rage && !shield), ff = still ? 0 : Math.floor(clockOf(v) * 5 + (down || 0) * 5) % 6;
     const vast = mv === "oblivion" && (!next || k > 0.45), empty = f.fainted || f.stunned || !P.eyes || vast;
     ctx.fillStyle = "rgba(20, 10, 38, .3)";
     if (P.fog > 0.05) { ctx.beginPath(); ctx.ellipse(x, y, 82 * Math.max(0.2, P.fog), 17 * Math.max(0.2, P.fog), 0, 0, TAU); ctx.fill(); }
     if (P.hands >= 1) for (const id of ["handL", "handR"]) { const o = it[id]; ctx.beginPath(); ctx.ellipse(X(o.gx), o.gy, 10, 3, 0, 0, TAU); ctx.fill(); }
-    share(solid({ shield: f.shield, stones: v.stones, hides: hides(x, y, v.me) }), () => {
+    share(solid({ shield, stones: v.stones, hides: hides(x, y, v.me) }), () => {
       ctx.save(); if (flip) { ctx.translate(2 * f.x, 0); ctx.scale(-1, 1); }
       const at = R(f.x);
       if (mv === "oblivion" && get("wall")) wall(act, k, f, y, still);
@@ -259,7 +259,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
         }
       }
       fogAt(0, ff, at, y - 20, P.fog, lit);
-      if (f.shield) [[26, 2, -7], [50, 4, 8]].forEach(([up, i, o]) => fogAt(1, (ff + i) % 6, at + o, y - 20 - up, 1, false)); // (untouchable: more fog than cloak)
+      if (shield) [[26, 2, -7], [50, 4, 8]].forEach(([up, i, o]) => fogAt(1, (ff + i) % 6, at + o, y - 20 - up, 1, false)); // (untouchable: more fog than cloak)
       if (P.hands > 0.02) hands(it, act, mv, f, P);
       ctx.restore();
     });
