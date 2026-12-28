@@ -3,7 +3,8 @@
     python tools/game_art/pack_cards.py <the artist's folder with final-B and hand in it>
 
 A move's own picture is moves/<the move's id>.png there: it becomes move_<id>, and cardart.js pictureFor takes it before the
-picture its kind of move shares. ART_PX is how many px on a phone one pixel of the art is, MOVE_PX the same for those.
+picture its kind of move shares. The card over a creature's head is over/over_up, over_hover, over_burn, over_embers and
+over_back.png there (web/js/game/overcard.js says how they are drawn); it is used once all five are in. ART_PX is how many px on a phone one pixel of the art is, MOVE_PX the same for those.
 
 Only the neutral files are taken: the game colours them itself (web/js/game/cardart.js), so one download serves every element.
 Every pixel stays as drawn. Run it again when the artist sends new files.
@@ -33,6 +34,7 @@ def main(folder: Path) -> None:
             parts[f.stem] = Image.open(f).convert("RGBA")
     own = {f"move_{f.stem}": Image.open(f).convert("RGBA") for f in sorted((folder / "moves").glob("*.png"))}
     parts |= own
+    parts |= {f.stem: Image.open(f).convert("RGBA") for f in sorted((folder / "over").glob("over_*.png"))}
     at, x, y, row = {}, 0, 0, 0
     for name, im in sorted(parts.items(), key=lambda p: (-p[1].height, -p[1].width, p[0])):
         if x + im.width > WIDE:

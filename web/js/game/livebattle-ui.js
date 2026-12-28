@@ -61,7 +61,8 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { artPx, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
+import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
+import { OVER, hasOver, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { ART_PX, cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
@@ -854,6 +855,8 @@ export function runLiveBattle(setup, vocab) {
     if (foesUnder) foeCards(now);
     const joinUnder = !!JOINS && JOINS.on() && warned();
     if (joinUnder) JOINS.draw(ctx);
+    const othersUnder = !!OTHERS && warned();
+    if (othersUnder) otherCards();
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
@@ -873,6 +876,7 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
+    if (OTHERS && !othersUnder) otherCards();
     if (FOECARDS && !foesUnder) foeCards(now);
     if (JOINS && !joinUnder) JOINS.draw(ctx);
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
@@ -951,13 +955,35 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
   const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
-  const cardSize = () => artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1); // (world pixels to one of a small card's)
-  /** What the small card keeps clear of: its own creature's head, and the foes' heads with their bars and marks. */
+  const cardSize = () => (OVERHEAD ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own, once its art is there)
+  const OVERHEAD = feature("papyrus_cards") && hasOver();
+  /** What the small card keeps clear of: its own creature, the foes' heads with their bars and marks, the others' names and
+   *  bars, and the small map. */
   function cardOff(top) {
-    const own = { x: v.me.x - 12, y: top, w: 24, h: 24 };
+    const own = { x: v.me.x - 12, y: top, w: 24, h: Math.max(24, v.me.y - top) };
+    const more = (v.allies || []).filter((a) => !a.fainted).map((a) => ({ x: a.x - 24, y: a.y - 56, w: 48, h: 36 }));
+    const m = !mini.hidden && mini.offsetWidth ? mini.getBoundingClientRect() : null;
+    if (m) { const a = toWorld({ clientX: m.left, clientY: m.top }), z = toWorld({ clientX: m.right, clientY: m.bottom }); more.push({ x: a.x - 2, y: a.y - 2, w: z.x - a.x + 4, h: z.y - a.y + 4 }); }
     const foes = ADVDRAW && ADVDRAW.headOf ? (v.adv.foes || []).map((f) => { const h = ADVDRAW.headOf(f, performance.now()); return h && { x: h.mid - 38, y: h.y - 12, w: 60, h: 40 }; }).filter(Boolean) : [];
     if (!foes.length && v.foe) foes.push({ x: v.foe.x - 16, y: v.foe.y - 44, w: 32, h: 40 });
-    return [own, ...foes];
+    return [own, ...foes, ...more];
+  }
+  // The cards this device doesn't deal, once that art is there: the others' in a group raid, both sides' in a match.
+  const OTHERS = OVERHEAD ? newOvers({ calm }) : null;
+  const spots = new Map(); // who -> how far from over its head its card stands
+  function otherCards() {
+    const k = BODY(), list = [], view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, w = (OVER.w + 2 * OVER.glow) * k, h = (OVER.h + 2 * OVER.glow) * k;
+    const add = (id, c, top, open, element, to) => list.push({ id, open, acts: !!(c.act && c.act.kind !== "hurt") || !!c.charging, element, me: { x: c.x, y: c.y }, to: to && { x: to.x, y: to.y - BODY_UP }, place: () => {
+      const foot = Math.max(view.y + h + 2, top - OVER.gap * k), s = clearSpot(c.x, foot, w, h, view, cardOff(v.me.y - 40).concat({ x: c.x - 12, y: top, w: 24, h: c.y - top }), spots.get(id));
+      spots.set(id, s);
+      return { x: Math.max(view.x + w / 2, Math.min(view.x + view.w - w / 2, c.x + s.dx)), y: foot + s.dy };
+    } });
+    for (const a of v.allies || []) if (!a.fainted) add(`ally:${a.id}`, a, a.y - 56, a.focus > 0, a.type || "", v.foe);
+    if (!SHOWS) for (const side of ["me", "foe"]) if (!RAID && !v[side].fainted) {
+      const q = v.quiz && v.quiz.side === side && v.quiz, i = v.index[side], m = q && q.move && moveById(q.move);
+      add(side, v[side], v[side].y - headTop(team(side)[i], i) * k, !!q, m && !m.own && m.element ? m.element : v[side].type, v[side === "me" ? "foe" : "me"]);
+    }
+    if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
@@ -977,7 +1003,7 @@ export function runLiveBattle(setup, vocab) {
   function smallCards() {
     const i = v.index.me, k = BODY();
     const top = v.me.y - headTop(team("me")[i], i) * k;
-    SHOWS.draw(ctx, { x: v.me.x, top, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
+    SHOWS.draw(ctx, { x: v.me.x, top, mid: v.me.y - BODY_UP * k, foot: v.me.y }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
   }
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
