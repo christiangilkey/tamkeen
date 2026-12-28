@@ -751,7 +751,8 @@ function turnItem(img, anchor, deg) {
  *     lunge: the whole creature darts forward (up to 5px at t = 0.5) and back,
  *     hurt: knocked back 3px easing to 0, eyes shut, flashing white for the first third,
  *     faint: eyes shut, sinking 4px and fading out}.
- * Returns a canvas FRAME x FRAME with the creature facing right, feet at the bottom centre.
+ * Returns a canvas FRAME x FRAME with the creature facing right, feet at the bottom centre (wider, by as much on each
+ * side, for a drawn blow that reaches further: `right` in beasts_new.js; drawLiving draws either).
  */
 const actOffset = (act, t) => {
   if (act === "lunge") return [Math.round(5 * Math.sin(Math.PI * t)), 0];
@@ -812,19 +813,24 @@ export async function composeCreature(look, pose = {}) {
     const id = look.equipped && look.equipped[slot];
     // A baby wears small versions of what it wears (item/small/<slot>/<id>.png: tools/game_art/small_items.py).
     const file = b.baby ? `item/small/${id}.png` : `item/${id}.png`;
+    // (nothing in its hand while it strikes with the thing it was drawn with: `own` in beasts_new.js)
     // (never wings on a creature with wings of its own: a friend's saved before that was refused, say)
-    worn[slot] = id && slot !== "shirt" && look.stage !== "egg" && canWear(look.beast, itemById(id)) ? await loadImage(file) : null;
+    worn[slot] = id && slot !== "shirt" && !(slot === "held" && anim.own) && look.stage !== "egg" && canWear(look.beast, itemById(id)) ? await loadImage(file) : null;
   }
 
   // (its own needle, case... make room for what it is given: only a drawing that says so has a cuts picture)
   const cuts = b.cuts && whole && (worn.held || worn.back) ? await loadImage(`${dir}${name}_cuts.png`) : null;
   const sheet = cuts ? cutFrames(whole, cuts, ["held", "back"].filter((s) => worn[s]), `${dir}${name}|${JSON.stringify([tint, b.shirt && look.equipped.shirt])}`, skinOf(look)) : whole;
 
+  const [ox1, oy0] = beastOrigin(b);
+  // (a blow that reaches beyond the frame gets a wider one, by as much on both sides: its middle stays where it was)
+  const wide = anim.right ? Math.max(0, ox1 + anim.right + 4 - FRAME) : 0;
+  const ox0 = ox1 + wide;
   const c = document.createElement("canvas");
-  c.width = c.height = FRAME;
+  c.width = FRAME + 2 * wide;
+  c.height = FRAME;
   const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.imageSmoothingEnabled = false;
-  const [ox0, oy0] = beastOrigin(b);
   const [dx, dy] = actOffset(pose.act, t);
   const ox = ox0 + dx;
   const oy = oy0 - (pose.lift || 0) + dy;
@@ -859,13 +865,14 @@ export async function composeCreature(look, pose = {}) {
   if (pose.act === "hurt" && t < 1 / 3) { // a white flash over the creature (not what it wears)
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.fillRect(0, 0, FRAME, FRAME);
+    ctx.fillRect(0, 0, c.width, FRAME);
     ctx.globalCompositeOperation = "source-over";
   }
   // Capes and packs hang behind the creature: drawn now, underneath what is there.
   if (worn.back && cuts && pose.act !== "faint") { // in front of its tail, behind the rest of it
     const front = document.createElement("canvas");
-    front.width = front.height = FRAME;
+    front.width = c.width;
+    front.height = FRAME;
     const g = front.getContext("2d");
     g.drawImage(c, 0, 0);
     g.globalCompositeOperation = "destination-out";
@@ -922,7 +929,7 @@ function frameBox(look) {
 export function drawLiving(ctx, frame, look, now = performance.now(), dark = false) {
   if (!frame) return;
   const kind = look && look.tint && look.tint.kind;
-  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -FRAME / 2, -FRAME); return; }
+  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); return; }
   const seed = seedOf(look.beast);
   const alive = skinOf(look) ? skinAlive(kind, now, frameBox(look), seed, frame.height, lessMotion()) : null; // (a new drawing's)
   const rows = alive ? alive.rows : formRows(kind, now, seed, frame.height);
@@ -938,9 +945,10 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
   const sweep = alive ? alive.sweep : formSweep(kind, now, seed, FRAME);
   if (sweep) { // the creature with a shine across it, made on the spare canvas (the shine only where the creature is)
     if (!scratch) { scratch = document.createElement("canvas"); scratch.width = scratch.height = FRAME; }
+    if (scratch.width !== frame.width) scratch.width = frame.width; // (which clears it)
     const g = scratch.getContext("2d");
     g.globalCompositeOperation = "source-over";
-    g.clearRect(0, 0, FRAME, FRAME);
+    g.clearRect(0, 0, frame.width, FRAME);
     drawRows(g, 0, 0);
     g.globalCompositeOperation = "source-atop";
     g.globalAlpha = sweep.alpha;
@@ -953,11 +961,11 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
       g.lineTo(sweep.x + sweep.slope * FRAME, FRAME);
       g.closePath();
       g.fill();
-    } else g.fillRect(0, sweep.y, FRAME, 2);
+    } else g.fillRect(0, sweep.y, frame.width, 2);
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
-    ctx.drawImage(scratch, -FRAME / 2, -FRAME);
-  } else drawRows(ctx, -FRAME / 2, -FRAME);
+    ctx.drawImage(scratch, -frame.width / 2, -FRAME);
+  } else drawRows(ctx, -frame.width / 2, -FRAME);
   const alpha = ctx.globalAlpha;
   for (const p of alive ? alive.particles : formParticles(kind, now, frameBox(look), seed)) {
     ctx.globalAlpha = alpha * p.a;

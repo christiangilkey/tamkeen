@@ -41,6 +41,7 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
+import { attackDrawer } from "./drawnattack.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
@@ -509,7 +510,7 @@ export function runLiveBattle(setup, vocab) {
     const f = team(side)[i];
     if (!f) return;
     const anims = drawingOf(f.look).anims;
-    for (const anim of ["idle", "walk", "fly", "leap"]) {
+    for (const anim of ["idle", "walk", "fly", "leap", "attack"]) {
       for (let frame = 0; anims[anim] && frame < anims[anim].frames; frame++) creatureFrame(side, f, i, { anim, frame, eyes: "open" });
     }
     creatureFrame(side, f, i, { anim: "idle", frame: 0, eyes: "blink" });
@@ -555,6 +556,8 @@ export function runLiveBattle(setup, vocab) {
   const landed = new Set(); // areas and cones whose landing has been shown
   const struck = new Set(); // drops whose strike from above has started
   const mounds = { me: null, foe: null }; // where a burrowing creature last pushed up earth
+  // A creature's own drawn attack, where it has one (drawnattack.js; the creatures drawn afresh).
+  const DRAWN = attackDrawer({ time: () => v.time });
   // How each creature's body moves as it attacks (prototypes "battle_motion" and "battle_moves_new", motiondraw.js):
   // only its drawing, started by the battle's own events and read off the battle's own picture, on the battle's clock.
   const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side],
@@ -1951,10 +1954,11 @@ export function runLiveBattle(setup, vocab) {
     } else mounds[side] = null;
     const actT = c.act ? Math.min(7, Math.floor(c.act.t * 8)) / 8 : 0;
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
-    const pose = body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
+    const blow = DRAWN.pose(side, f.look, c, i, body); // (its own drawn attack, where it has one: drawnattack.js)
+    const pose = blow || (body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
       : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open" }
       : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open" }
-      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1);
+      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1));
     const img = creatureFrame(side, f, i, pose);
     const shadow = art.get("fx/shadow_m.png");
     // How high it is off the ground: up and down in a sky dive (fast up, a drop at the end), an arc when thrown.
@@ -2640,6 +2644,7 @@ export function runLiveBattle(setup, vocab) {
     for (const ev of events || []) {
       const x = ev.x ?? 0, y = ev.y ?? 0;
       if (MD) MD.on(ev);
+      DRAWN.on(ev);
       switch (ev.kind) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;

@@ -32,6 +32,7 @@ import numpy as np
 LINE = (0x2E, 0x22, 0x2F)   # the game's outline colour
 OUTLINE, MAIN, SECOND, GLOW, EYE = range(5)
 NEAR = 8                    # the bit for "beside an eye"
+EDGE = 18                   # the margin round the drawing for frames that reach beyond it
 REACH = 10                  # how far (px) a ready-drawn frame's pixel may have moved
 MARK = (7, 8)               # the room a mark needs: a 3 x 4 letter and two pixels round it
 
@@ -55,7 +56,8 @@ def oklab(c) -> np.ndarray:
 
 def box(a: np.ndarray, r: int) -> np.ndarray:
     """The sum over a (2r+1)-square round each pixel (last two axes)."""
-    p = np.pad(a, [(0, 0)] * (a.ndim - 2) + [(r + 1, r), (r + 1, r)]).cumsum(-2).cumsum(-1)
+    p = np.pad(a, [(0, 0)] * (a.ndim - 2) + [(r + 1, r), (r + 1, r)])
+    p = p.cumsum(-2, dtype=p.dtype).cumsum(-1, dtype=p.dtype)
     k = 2 * r + 1
     return p[..., k:, k:] - p[..., :-k, k:] - p[..., k:, :-k] + p[..., :-k, :-k]
 
@@ -175,22 +177,27 @@ class Roles:
         return out[:14]
 
 
-def follow(roles: Roles, col: np.ndarray, start: tuple[int, int], last: np.ndarray | None = None):
+def follow(roles: Roles, col: np.ndarray, start: tuple[int, int], last: np.ndarray | None = None, reach: int = REACH):
     """Where each pixel of a ready-drawn frame `col` was in the standing drawing: (ys, xs), and the moves found. All on
     one canvas; `start`: how far the body has moved; `last`: the frame before's moves, to lean on."""
+    full, img, lab = col, roles.img, roles.lab
+    ys, xs = np.nonzero(full)  # (only the box round the frame's own pixels is worked on)
+    y0, y1 = max(0, ys.min() - 1), ys.max() + 2
+    x0, x1 = max(0, xs.min() - 1), xs.max() + 2
+    col = full[y0:y1, x0:x1]
+    last = None if last is None else last[:, y0:y1, x0:x1]
     H, W = col.shape
-    img, lab = roles.img, roles.lab
     solid = col != 0
-    moves = np.array([(dy, dx) for dy in range(-REACH, REACH + 1) for dx in range(-REACH, REACH + 1)])
+    moves = np.array([(dy, dx) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1)])
     diff = np.sqrt(((lab[:, None] - lab[None]) ** 2).sum(-1))
     diff = np.minimum(diff * 3, 1)
     diff[0, :] = diff[:, 0] = 1
     diff[0, 0] = 0
-    pad = np.pad(img, REACH)
-    cost = np.stack([diff[col, pad[REACH - dy:REACH - dy + H, REACH - dx:REACH - dx + W]] for dy, dx in moves]).astype(np.float32)
+    pad = np.pad(img, reach)
+    there = np.stack([pad[reach - dy + y0:reach - dy + y0 + H, reach - dx + x0:reach - dx + x0 + W] for dy, dx in moves])
+    cost = diff.astype(np.float32)[col[None], there]
     near = box(cost, 2) / 25 + 0.5 * box(cost, 4) / 81
-    empty = np.stack([pad[REACH - dy:REACH - dy + H, REACH - dx:REACH - dx + W] == 0 for dy, dx in moves])
-    near += 0.012 * np.hypot(moves[:, 0] - start[1], moves[:, 1] - start[0])[:, None, None] + empty * 0.5
+    near += 0.012 * np.hypot(moves[:, 0] - start[1], moves[:, 1] - start[0])[:, None, None] + (there == 0) * np.float32(0.5)
     if last is not None:
         near += 0.01 * np.minimum(6, np.hypot(moves[:, 0, None, None] - last[0], moves[:, 1, None, None] - last[1]))
     label = near.argmin(0)
@@ -200,9 +207,27 @@ def follow(roles: Roles, col: np.ndarray, start: tuple[int, int], last: np.ndarr
         yy, xx = np.nonzero(solid)
         same[label[yy, xx], yy, xx] = 1
         label = (near + 0.6 * (1 - box(same, 3) / n)).argmin(0)
-    dy, dx = moves[label, 0], moves[label, 1]
-    gy, gx = np.mgrid[0:H, 0:W]
-    return (np.clip(gy - dy, 0, H - 1), np.clip(gx - dx, 0, W - 1)), np.stack([dy, dx])
+    move = np.zeros((2, *full.shape), int)
+    move[:, y0:y1, x0:x1] = moves[label].transpose(2, 0, 1)
+    gy, gx = np.mgrid[0:full.shape[0], 0:full.shape[1]]
+    return (np.clip(gy - move[0], 0, full.shape[0] - 1), np.clip(gx - move[1], 0, full.shape[1] - 1)), move
+
+
+class Finder:
+    """follow() for the frames of one action, one after another, on the look's whole canvas."""
+
+    def __init__(self, look):
+        d = look.main
+        self.room = np.s_[d.cy - EDGE:d.cy + d.dh + EDGE, d.cx - EDGE:d.cx + d.dw + EDGE]
+        self.roles = Roles(look, d.img["open"][self.room], d.img["shut"][self.room])
+        self.last = None
+
+    def find(self, col: np.ndarray, start, reach: int) -> np.ndarray:
+        """[ys, xs]: for each pixel of the canvas, the canvas pixel of the standing drawing it came from."""
+        (ys, xs), self.last = follow(self.roles, col[self.room], start, self.last, reach)
+        out = np.zeros((2, *col.shape), int)
+        out[0][self.room], out[1][self.room] = ys + self.room[0].start, xs + self.room[1].start
+        return out
 
 
 def sheets(look, anims: dict, trim) -> tuple[dict, list[list[int]]]:
@@ -216,19 +241,16 @@ def sheets(look, anims: dict, trim) -> tuple[dict, list[list[int]]]:
     out, write = {}, shades()
     for name, a in anims.items():
         px = np.zeros((ch * 2, cw * len(a["frames"]), 4), np.uint8)
-        last, own = None, not (look.spec.get(name) or {}).get("drawing")
+        finder, own = Finder(look), not (look.spec.get(name) or {}).get("drawing")
         for i, fr in enumerate(a["frames"]):
             col = fr["img"]
             if fr.get("ready"):
                 up = fr["up"]
-                sub = np.roll(col, up, 0)[y0:y1, x0:x1]
-                (ys, xs), last = follow(roles, sub, fr["moved"], last)
-                src = np.zeros((2, *col.shape), int)
-                src[0, y0:y1, x0:x1], src[1, y0:y1, x0:x1] = ys, xs
-                src = np.roll(src, -up, 1)
+                src = np.roll(finder.find(np.roll(col, up, 0), fr["moved"], fr["reach"]), -up, 1) if fr["found"] is None else fr["found"]
+                src = np.stack([np.clip(src[0] - d.cy, 0, d.dh - 1), np.clip(src[1] - d.cx, 0, d.dw - 1)])  # (what reaches beyond counts to its edge)
             else:
                 src = np.stack([np.clip(fr["src"][0], 0, d.dh - 1), np.clip(fr["src"][1], 0, d.dw - 1)])
-            for row, b in ((0, roles.blue(col, src, fr["lids"], own)), (1, np.where(fr["lids"] != 0, roles.blue(np.where(fr["lids"] != 0, fr["lids"], 0), src, None, own) | NEAR, 0))):
+            for row, b in ((0, roles.blue(col, src, None if fr.get("blind") else fr["lids"], own)), (1, np.where(fr["lids"] != 0, roles.blue(np.where(fr["lids"] != 0, fr["lids"], 0), src, None, own) | NEAR, 0))):
                 seen = (col if row == 0 else fr["lids"]) != 0
                 if row == 1:  # a shut eye is skin and a line, never an eye
                     eye = (b >> 4) == EYE

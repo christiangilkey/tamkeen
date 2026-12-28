@@ -32,6 +32,8 @@ An action may instead be ready-drawn frames, one picture each (a walk made with 
     .venv/Scripts/python tools/game_art/anim.py measure <id> <pictures> <frames> [--hatchling]
                                          ready-drawn frames (pictures: walk_{}.png): a first `follow` for them, measured
                                                                              (check it by eye with a hat on: preview)
+    .venv/Scripts/python tools/game_art/anim.py track <id> <action> [--hatchling]
+                                         the same for each worn thing's own spot, for an action already in anim.json
     (beasts.py build writes the game's frames with write())
 
 Part letters: b body, h head, t tail, W near wing, w far wing, F near fore leg, f far fore leg, R near hind leg
@@ -223,6 +225,30 @@ class Drawing:
         self.maskmap = np.zeros((H, W), bool)
         for (mx, my) in self.mask:
             self.maskmap[my + cy, mx + cx] = True
+
+
+def crumbs(cuts: np.ndarray, solid: np.ndarray, most: int = 10) -> None:
+    """Bits of up to `most` pixels that a carried cut would leave hanging in the air (the end of a thread) go with it."""
+    left = solid & (cuts == 0)
+    seen = np.zeros_like(left)
+    for y, x in np.argwhere(left):
+        if seen[y, x]:
+            continue
+        bit, todo, near = [], [(y, x)], set()
+        seen[y, x] = True
+        while todo:
+            v, u = todo.pop()
+            bit.append((v, u))
+            for b in range(v - 1, v + 2):
+                for a in range(u - 1, u + 2):
+                    if left[b, a] and not seen[b, a]:
+                        seen[b, a] = True
+                        todo.append((b, a))
+                    elif cuts[b, a]:
+                        near.add(int(cuts[b, a]))
+        if len(bit) <= most and near:
+            for v, u in bit:
+                cuts[v, u] = max(near)
 
 
 class Look:
@@ -440,6 +466,15 @@ class Look:
             "shirt": "walk_shirt_{}.png"     the shirt area drawn for each frame (any opaque pixel)
             "cuts": "walk_cuts_{}.png"       what makes room for a worn thing (rig.json `cuts`), painted for each frame;
                                              without it that of the drawing goes along with the body
+            "carry": true                    the shirt area and the cuts go pixel by pixel with the drawing under them
+                                             (found by skinmap.follow), for a body that bends, not as one piece
+            "own": true                      it strikes with the thing it was drawn with (Minairo's needle): what it was
+                                             given to hold is put away as long as that lasts
+            "lids": false                    its eyes never shut in it (an attack, played once)
+            "open": [5]                      frames drawn with the eyes shut: they are opened again, and the game blinks
+                                             by itself, now and then, as in every other action
+            "offset": [0, -16]               pictures of another size than the drawing (an attack that reaches further):
+                                             where their top left corner sits in the drawing
             "lift": 9                        the whole picture, and all it wears, this much higher: a `fly` drawn on the
                                              ground line (the game expects its flying frames to hold it up)
         A floater's frames (rig.json `hover`) may reach that far under the ground line."""
@@ -458,13 +493,16 @@ class Look:
 
         def picture(name: str, k: int) -> list[str]:
             rows = beasts.letters_of(SRC / self.cid / name.format(k), self.pal)
-            if (len(rows), len(rows[0])) != (d.dh, d.dw):
-                raise SystemExit(f"{who} frame {k}: {name.format(k)} must be {d.dw}x{d.dh}, like the drawing")
+            if (len(rows), len(rows[0])) != (d.dh, d.dw) and "offset" not in a:
+                raise SystemExit(f"{who} frame {k}: {name.format(k)} must be {d.dw}x{d.dh}, like the drawing (or say its `offset`)")
             return rows
 
         def canvas(rows) -> np.ndarray:
             out = np.zeros((self.h, self.w), np.int16)
-            out[d.cy:d.cy + d.dh, d.cx:d.cx + d.dw] = [[self.num.get(ch, 0) for ch in r] for r in rows]
+            x, y = d.cx + a.get("offset", (0, 0))[0], d.cy + a.get("offset", (0, 0))[1]
+            if min(x, y) < 0 or y + len(rows) > self.h or x + len(rows[0]) > self.w:
+                raise SystemExit(f"{who}: its pictures reach more than {PAD} px beyond the drawing")
+            out[y:y + len(rows), x:x + len(rows[0])] = [[self.num.get(ch, 0) for ch in r] for r in rows]
             return out
 
         def moved(m: np.ndarray, dx: int, dy: int) -> np.ndarray:
@@ -475,6 +513,8 @@ class Look:
         stamp = np.where(d.img["shut"] != d.img["open"], d.img["shut"], 0)
         gy, gx = np.mgrid[0:self.h, 0:self.w]
         frames = []
+        finder = skinmap.Finder(self) if a.get("carry") else None
+        reach = 16 if a.get("lids") is False and self.form == "juvenile" else skinmap.REACH  # (a grown one's blow goes far)
         for k in range(n):
             col = canvas(picture(a["ready"], k))
             if not col.any():
@@ -482,25 +522,32 @@ class Look:
             low = int(np.nonzero(col.any(axis=1))[0][-1]) - d.cy
             if low > ground:
                 raise SystemExit(f"{who} frame {k}: its feet are {low - ground} px under the ground line (row {ground})")
-            lids = canvas(picture(a["lids"], k)) if a.get("lids") else moved(stamp, *tracks["eyes"][k])
+            if k in a.get("open", []):  # (the drawing's own open eyes, where they are in this frame)
+                m = moved(skinmap.grow(skinmap.grow(stamp != 0)) & (d.img["open"] != 0), *tracks["eyes"][k])
+                col = np.where(m & (col != 0), moved(d.img["open"], *tracks["eyes"][k]), col)
+            lids = canvas(picture(a["lids"], k)) if a.get("lids") else moved(stamp, *tracks["eyes"][k]) if a.get("lids") is not False else np.zeros_like(col)
             lids = np.where((col != 0) & (lids != col), lids, 0)
             bx, by = tracks["body"][k]
+            found = finder.find(col, (bx, by), reach) if finder else None  # (each pixel's place on the canvas)
             if a.get("shirt"):
                 im = Image.open(SRC / self.cid / a["shirt"].format(k)).convert("RGBA")
                 shirt = np.zeros((self.h, self.w), bool)
                 shirt[d.cy:d.cy + im.height, d.cx:d.cx + im.width] = np.array(im)[..., 3] > 0
             else:  # the drawing's shirt area gone along with the body, on the body's own colours only
-                shirt = moved(d.maskmap, bx, by)
+                shirt = d.maskmap[tuple(found)] if finder else moved(d.maskmap, bx, by)
                 if letters:
                     shirt &= np.isin(col, [self.num[ch] for ch in letters if ch in self.num])
             solid = col != 0
             cuts = None
             if self.cuts is not None:
-                cuts = np.where(solid, self.cut_map(a["cuts"].format(k)) if a.get("cuts") else moved(self.cuts, bx, by), 0)
+                cuts = np.where(solid, self.cut_map(a["cuts"].format(k)) if a.get("cuts") else self.cuts[tuple(found)] if finder else moved(self.cuts, bx, by), 0)
+                if finder:
+                    crumbs(cuts, solid)
             shirt = shirt & solid & moved(solid, 1, 0) & moved(solid, -1, 0) & moved(solid, 0, 1) & moved(solid, 0, -1)
-            frames.append({"ready": True, "up": up, "moved": (bx, by), "cuts": None if cuts is None else moved(cuts, 0, -up), "img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
+            frames.append({"ready": True, "up": up, "reach": reach, "found": None if found is None else np.roll(found, -up, 1), "blind": a.get("lids") is False, "moved": (bx, by), "cuts": None if cuts is None else moved(cuts, 0, -up), "img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
                            "at": {slot: [v[k][0], v[k][1] - up, *v[k][2:]] for slot, v in at.items()},
-                           "src": (np.clip(gy + up - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
+                           "src": (np.clip(gy + up - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1)) if found is None
+                           else (np.clip(np.roll(found[0], -up, 0) - d.cy, 0, d.dh - 1), np.clip(np.roll(found[1], -up, 0) - d.cx, 0, d.dw - 1))})
         return {"frames": frames, "ms": ms, "once": a.get("loop", True) is False}
 
     def frames(self, anim: str) -> dict | None:
@@ -618,6 +665,12 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
                       "at": {slot: [fr["at"][slot] for fr in a["frames"]] for slot in look.rig["sockets"]}}
         # an action that reaches well above the drawing (the stag standing up, a wing beat) says how high, in the
         # drawing's rows, so what floats over the creature (its hearts) can stay clear of it (render.beastHeight)
+        # one that reaches further forward than the creature stands (a strike): how far, so that the game makes it room
+        right = max(int(np.nonzero(fr["img"].any(axis=0))[0][-1]) for fr in a["frames"]) - look.px0
+        if right > look.box[2] + 8:
+            meta[name]["right"] = right
+        if (look.spec.get(name) or {}).get("own"):
+            meta[name]["own"] = True
         top = min(int(np.nonzero(fr["img"].any(axis=1))[0][0]) for fr in a["frames"]) - look.py0
         if top < look.box[1] - 2:
             meta[name]["top"] = top
@@ -637,8 +690,8 @@ def anim_js(meta: dict) -> str:
         if name == "cell":
             continue
         at = ", ".join(f"{slot}: [{', '.join('[' + ', '.join(map(str, d)) + ']' for d in v)}]" for slot, v in m["at"].items())
-        once = "once: true, " if m.get("once") else ""
-        top = f"top: {m['top']}, " if "top" in m else ""
+        once = ("once: true, " if m.get("once") else "") + ("own: true, " if m.get("own") else "")
+        top = "".join(f"{k}: {m[k]}, " for k in ("top", "right") if k in m)
         parts.append(f"{name}: {{ frames: {m['frames']}, ms: [{', '.join(map(str, m['ms']))}], {once}{top}at: {{ {at} }} }}")
     return "anims: {\n      " + ",\n      ".join(parts) + " }"
 
@@ -828,6 +881,34 @@ def measure(cid: str, pictures: str, n: int, form: str = "juvenile") -> dict:
     return out
 
 
+def track(cid: str, action: str, form: str = "juvenile") -> dict:
+    """A first `follow` and `at` for an action's ready-drawn frames, by finding each little patch of a frame in the
+    standing drawing (skinmap.follow): how far the head, the body, and the drawing round each socket went. Look at the
+    result with things on (preview): a hand that opens or a head that turns can fool it."""
+    look = Look(cid, form)
+    d, a = look.main, look.spec[action]
+    look.spec[action] = {**a, "lids": False, "at": {}, "eyes": None, "follow": {k: [[0, 0]] * a["frames"] for k in ("head", "body", "held")}}
+    frames = look.ready(action, look.spec[action])["frames"]
+    cut = np.s_[d.cy - 16:d.cy + d.dh, d.cx:d.cx + d.dw + 16]  # (room for the pictures that reach further)
+    big = lambda m: m[cut]  # noqa: E731
+    roles = skinmap.Roles(look, big(d.img["open"]), big(d.img["shut"]))
+    gy, gx = np.mgrid[-16:d.dh, 0:d.dw + 16]
+    parts = big(d.parts)
+    sockets = look.rig["sockets"]
+    near = {s: (np.hypot(gx - sockets[s][0], gy - sockets[s][1]) <= 6) & (parts != ord(".")) for s in sockets}
+    where = {"head": parts == ord("h"), "body": big(d.maskmap) if d.maskmap.any() else parts == ord("b"), **near}
+    out, last = {k: [] for k in where}, None
+    for fr in frames:
+        img = big(fr["img"])
+        (ys, xs), last = skinmap.follow(roles, img, (0, 0), last, 16)
+        for name, m in where.items():
+            on = (img != 0) & m[ys, xs]
+            got = [tuple(v) for v in np.stack([last[1][on], last[0][on]], 1)]
+            best = max(set(got), key=got.count) if len(got) >= max(4, m.sum() // 5) else None
+            out[name].append([int(v) for v in best] if best else (out[name][-1] if out[name] else [0, 0]))
+    return out
+
+
 def zoom(cid: str, anim: str, form: str = "juvenile") -> Path:
     """Every frame of one animation at 8x, side by side, with a faint pixel grid."""
     look = Look(cid, form)
@@ -867,6 +948,8 @@ if __name__ == "__main__":
         print("   " + "0123456789" * 6 + "0123")
     elif len(args) == 4 and args[0] == "measure":
         print(json.dumps(measure(args[1], args[2], int(args[3]), form)))
+    elif len(args) == 3 and args[0] == "track":
+        print(json.dumps(track(args[1], args[2], form)))
     elif len(args) == 3 and args[0] == "zoom":
         print(zoom(args[1], args[2], form))
     else:

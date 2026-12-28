@@ -5,6 +5,7 @@
 // Plain surfaces, drawn in code: no art but the creatures' own.
 import { TILE, newLiveBattle, step, useNow, view } from "./livebattle.js";
 import { rng } from "./genome.js";
+import { attackDrawer } from "./drawnattack.js";
 import { motionDrawer } from "./motiondraw.js";
 import { FRAME, animAt, composeCreature, dashOf, drawLiving, drawingOf } from "./render.js";
 
@@ -53,15 +54,16 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
     for (const [k, v] of frames) if (v && k.startsWith(`${side}|`)) return v;
     return null;
   };
-  let b = null, MD = null, clock = 0, used = false, last = null, stopped = false, puffs = [], hitAt = -1, first = true, endAt = LOOP_S;
+  let b = null, MD = null, DA = null, clock = 0, used = false, last = null, stopped = false, puffs = [], hitAt = -1, first = true, endAt = LOOP_S;
   const play = (kind, element, x, y) => { puffs.push({ kind, x, y, t0: clock }); if (puffs.length > 24) puffs.shift(); };
   const begin = () => {
     b = previewBattle(mine, target, moveId, { v2 });
+    DA = attackDrawer({ time: () => b.time });
     MD = motionDrawer({ looks, play, calm, time: () => b.time, index: () => 0, species: (side) => (side === "me" ? mine : target).look.species, ctx,
       surface: () => "ground", sky: (y) => y + 12, fx: () => view(b).fx });
     clock = first ? -Math.max(0, delay) : 0; first = false; used = false; puffs = []; hitAt = -1; endAt = LOOP_S;
   };
-  const show = (events) => { for (const ev of events || []) { MD.on(ev); if (ev.kind === "hit" && ev.target === "foe") { hitAt = clock; play("impact", null, ev.x, ev.y - BODY_UP); } } };
+  const show = (events) => { for (const ev of events || []) { MD.on(ev); DA.on(ev); if (ev.kind === "hit" && ev.target === "foe") { hitAt = clock; play("impact", null, ev.x, ev.y - BODY_UP); } } };
 
   function creature(v, side, f, ms) {
     const c = v[side];
@@ -69,8 +71,8 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
     const winged = looks && !!anims.fly;
     const body = MD.pose(side, c, { winged, face: c.face });
     if (c.under && !(body && body.dig)) return;
-    const pose = body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, dashOf(f.look), ms)
-      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", ms) : animAt(f.look, "idle", ms, side === "me" ? 0 : 1);
+    const pose = DA.pose(side, f.look, c, 0, body) || (body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, dashOf(f.look), ms)
+      : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", ms) : animAt(f.look, "idle", ms, side === "me" ? 0 : 1));
     const img = frameOf(side, f.look, pose);
     let lift = 0;
     if (c.air && !(body && body.own)) { const t = c.air.t, rise = c.air.rise || 0.5, sky = c.air.h || SKY; lift = t < rise ? sky * (1 - (1 - t / rise) ** 2) : sky * (1 - ((t - rise) / (1 - rise)) ** 2); }

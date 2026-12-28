@@ -86,7 +86,7 @@ test("every new look's numbers and pictures agree, whatever number of frames its
       for (const [name, a] of Object.entries(look.anims)) {
         if (name === "cell") continue;
         assert.equal(a.ms.length, a.frames);
-        for (const s of SLOTS) { assert.equal(a.at[s].length, a.frames); assert.ok(a.at[s].flat().every((v) => Math.abs(v) <= 20)); }
+        for (const s of SLOTS) { assert.equal(a.at[s].length, a.frames); assert.ok(a.at[s].flat().every((v) => Math.abs(v) <= (a.once && s === "held" ? 48 : 20))); } // (a fist strikes far out)
         assert.deepEqual(pngSize(`creature/beast/new/${id}/${dir}${name}.png`), [cw * a.frames, ch * 2]);
         if (look.shirt) assert.deepEqual(pngSize(`creature/beast/new/${id}/${dir}${name}_shirt.png`), [cw * a.frames, ch]);
         assert.equal(existsSync(art(`creature/beast/new/${id}/${dir}${name}_cuts.png`)), !!look.cuts);
@@ -167,7 +167,7 @@ test("Renart's eels come off for a neck item: his actions have a bare twin, fram
   const twins = Object.keys(NEW_LOOKS).filter((id) => Object.keys(NEW_LOOKS[id].anims).some((n) => n.endsWith("_bare")));
   assert.deepEqual(twins, ["winged_fox"]);
   const a = NEW_LOOKS.winged_fox.anims;
-  for (const n of ["idle", "walk"]) { assert.equal(a[`${n}_bare`].frames, a[n].frames); assert.deepEqual(a[`${n}_bare`].ms, a[n].ms); assert.deepEqual(a[`${n}_bare`].at.hat, a[n].at.hat); }
+  for (const n of ["idle", "walk", "attack"]) { assert.equal(a[`${n}_bare`].frames, a[n].frames); assert.deepEqual(a[`${n}_bare`].ms, a[n].ms); assert.deepEqual(a[`${n}_bare`].at.hat[0], a[n].at.hat[0]); } // (drawn afresh: each follows its own head)
   assert.ok(BEASTS.every((b) => [b, b.young].every((l) => !l || !Object.keys(l.anims).some((n) => n.endsWith("_bare")))), "no old look");
   // (which of the two is drawn goes by what it wears, never by the pose a screen asks for: the poses are the same)
   setPrototype(true);
