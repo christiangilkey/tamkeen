@@ -290,7 +290,7 @@ const road = {
  * it (the meaning, "Fog portal", the sealed door's cards), then its sign and its chests; on a plain dark plate. */
 let arFont = null;
 const LABEL_W = 128; // (px of world: within advsealed.js DOOR_GAP, so two labels side by side never touch)
-function doorLabel(g, t, want) {
+export function doorLabel(g, t, want) {
   const L = t.label, top = Math.round(t.y) + 8 - 66;
   let x = Math.round(t.x);
   if (arFont === null) {

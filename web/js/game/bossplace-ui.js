@@ -1,0 +1,65 @@
+// The words, presses, light and saving of a boss's own place (bossplaces.js, prototype adv_boss_places). adventure-ui.js calls it.
+import { t } from "../i18n.js";
+import { ENTER, PLACES, skip, calm as onRoad } from "./bossplaces.js";
+
+/** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
+export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
+/** The button at the way out and at the fire. */
+export const buttonText = (a, near) => (near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
+/** What is said: {text, ms, sound} or null. */
+export function lineOf(a, e) {
+  const r = a.place && a.place.row;
+  if (!r) return null;
+  switch (e.kind) {
+    case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell), ms: 4200, sound: "tick" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: "break_stone" };
+    case "place-land": return { text: "", sound: "break_crystal" };
+    case "place-won": return { text: t(r.out.say), ms: 4200, sound: "break_crystal" };
+    case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
+    case "place-rest": return { text: t("Rested. Everyone feels better."), ms: 2000, sound: "lucky" };
+    default: return null;
+  }
+}
+
+/** Any press (a finger, a key, a controller's button) skips an entrance seen before. `tick(v)`: called at every picture. */
+export function skipper(a) {
+  let on = false, was = true; // (`was`: a button already down as it begins is not a press)
+  const go = () => { skip(a); }, off = () => { if (!on) return; on = false; removeEventListener("pointerdown", go, true); removeEventListener("keydown", key, true); };
+  const key = (e) => { if (!e.repeat) go(); };
+  const pad = () => { try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
+  return {
+    tick() {
+      const want = !!a.place && a.place.state === "enter" && a.place.seen;
+      if (!want) { off(); was = true; return; }
+      if (!on) { on = true; addEventListener("pointerdown", go, true); addEventListener("keydown", key, true); }
+      const down = pad();
+      if (down && !was) go();
+      was = down;
+    },
+    off,
+  };
+}
+
+/** The light of his place: `net` as adventureNet made it. The cave keeps the level's own light; out on the road it is
+ * evening, in the open. And the creature comes down from above as it lands. `look`: the look the area wears; `sky(map, look)`:
+ * advlight.js lookSky. */
+export function lightPlace(net, { area, look, sky }) {
+  if (!look || !Object.values(PLACES).some((r) => r.area === area)) return net; // (no other area's light goes through here)
+  const was = { sky: net.sky, look: net.look, view: net.view }, outside = () => { const a = net.battle, p = a && a.place; return !!p && (onRoad(a) || (p.state === "climb" && p.down)); };
+  const worn = (was.look && was.look()) || look;
+  net.look = () => ({ ...worn, get light() { return outside() ? "dusk" : worn.light; } }); // (the screen asks once and keeps it; without the lighting it tints by this)
+  net.sky = () => {
+    const a = net.battle, p = a && a.place;
+    if (outside()) return { indoor: false, hour: p.row.road.hour, rain: false };
+    return (was.sky && was.sky()) || (a && look ? sky(a.map, look) : null);
+  };
+  net.view = () => {
+    const v = was.view(), p = v && v.adv && v.adv.place;
+    if (p && p.state === "enter" && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
+    }
+    if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)
+    return v;
+  };
+  return net;
+}

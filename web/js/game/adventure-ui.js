@@ -26,6 +26,7 @@ import { sheet } from "./info.js";
 import * as ST from "./advstarts.js";
 import * as LT from "./advlight.js";
 import { lightFloors } from "./advfloorlight.js";
+import * as PUI from "./bossplace-ui.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
@@ -322,6 +323,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (e.kind === "waystone") flag("waystone", area);
       if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
+      if (e.kind === "place-fight") flag("place", e.boss); // (prototype adv_boss_places: his entrance has been seen)
+      if (e.kind === "place-won" || e.kind === "place-road") keepWin();
     }
     if (hud) hud.events(events);
     return events;
@@ -337,8 +340,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+      if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); }, 0); // (once the screen is in the page)
@@ -392,6 +396,17 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
     drawer: (opts) => (pictures = advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null, spot: feature("adv_progress") })),
   };
+  /** (prototype adv_boss_places) The boss is beaten and the road out still to walk: the run is saved as won from here, a copy
+   * at its doors, so closing the app on the road loses nothing. What `record` saves at the area's end takes its place. */
+  function keepWin() {
+    if (!run || recorded || !a || a.over) return;
+    const copy = JSON.parse(JSON.stringify(run));
+    A.areaDone(copy, { ...AB.result(a), won: true, areas: 1 });
+    if (A.runOver(copy)) return;
+    const game = getGame();
+    game.advRun = A.cleanRun(copy);
+    saveGame();
+  }
   function record() {
     if (recorded || !a) return;
     recorded = true;
@@ -409,6 +424,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
   if (feature("adv_floors") && FLOORS.FLOOR_AREAS[area]) lightFloors(net, { area, sky: LT.lookSky, look: look || LT.lookOf(area, seed, (run && run.loop) || 0, { mixed: feature("adv_looks") }) }); // (the levels with a second floor have a light of their own)
+  if (feature("adv_boss_places")) PUI.lightPlace(net, { area, sky: LT.lookSky, look: look || LT.lookOf(area, seed, (run && run.loop) || 0, { mixed: feature("adv_looks") }) });
   return net;
 }
 
@@ -710,6 +726,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   };
   const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
+  const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
   async function use(ware = null) {
@@ -717,6 +734,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
+    if (near.kind === "climb" || near.kind === "rest") { tell2(AB.usePlaceThing(a, near.thing)); return; } // (prototype adv_boss_places)
     if (near.kind === "road") { events(AB.takeRoad(a, near.thing)); return; } // (into a road on, standing in the world)
     if (!near.can) { // (short of letters: how many more, beside the button and the thumb, and the button shakes; it read as "nothing happens" at the arena's top for 1.8 s, owner 2026-12-12)
       speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000);
@@ -730,6 +748,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
     speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
+    if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
       const ev = AB.sealAnswer(a, ans);
@@ -742,7 +761,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         if (d && owed) await d.settle();
         if (d && dock === d) d.close();
       }, 700);
-      return { text };
+      return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
@@ -759,7 +778,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
     const doing = wrap.querySelector(".rp-doing");
-    if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
+    if (doing) doing.textContent = kind === "waystone" ? PUI.word(a, "count", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) || t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
   /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
@@ -809,7 +828,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
-        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
+        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
@@ -821,8 +840,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
+        case "place-tell": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) speak(l.text, l.ms); if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
-        case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
+        case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
@@ -859,6 +879,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (stopped || !v.adv) return;
     progress(v);
     place();
+    if (a.place) skips.tick(); // (prototype adv_boss_places)
     placeLeave();
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
@@ -883,7 +904,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const wayEl = line.querySelector(".adv-way");
     wayEl.hidden = !way;
     if (a.world) wayEl.classList.toggle("find", hunt);
-    if (way) wayEl.textContent = hunt ? t("Find the Waystone") : way.awake ? t("The Waystone is awake.") : t("Waystone {0}/{1}", way.got, way.need);
+    if (way) wayEl.textContent = hunt ? t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
@@ -909,7 +930,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     btn.hidden = !near || !!dock;
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near, adv.letters);
+      btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || t("Wake the Waystone · {0} cards", near.cards) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
     }
     place(); // (again, with the line's new words and the buttons shown or hidden)
   }
@@ -917,6 +938,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

@@ -25,6 +25,7 @@ import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
+import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
@@ -85,7 +86,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
+  const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || placeDraw(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' pictures (prototype adv_high_ground) ----------
   // A hill is drawn from its set's cliff pictures (advheight.js CLIFF_SET, CLIFF_READY: adventure/cliffs/<set>_<name>.png;
@@ -285,7 +286,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * stone itself. (Until 2026-12-25 it was drawn with what stands: with the battle's lighting off, over the warnings.) */
   function slabs(v, now, seen) {
     for (const t of (v.adv && v.adv.things) || []) {
-      if (t.kind !== "waystone" || t.hidden || !seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) continue;
+      if (t.kind !== "waystone" || t.way || t.hidden || !seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) continue;
       const slab = want("adventure/things/waystone_base.png");
       const lay = () => ctx.drawImage(slab, t.awake ? 144 : 0, 0, 144, 49, Math.round(t.x) - 72, Math.round(t.y) - 24, 144, 49);
       if (slab && !DRESS.slab(v, t, lay)) lay(); // (the Tide leviathan's water stands over part of it)
@@ -303,6 +304,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (adv.place) placeGround(ctx, adv.place, now); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
@@ -1016,6 +1018,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.place) placeOver(ctx, v, now, calm); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;
@@ -1076,6 +1079,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       else if (t.moment && t.on && !t.open) out.push({ x: t.x, y: t.y, c: Math.floor(Date.now() / 400) % 2 ? R64.gold : "#ffffff" }); // (a moment going on, advmoments.js: a blinking dot, so the player knows where)
     }
     if (WORLD) out.push(...WDRAW.dots(adv, v.me));
+    if (adv.place) out.push(...placeDots(adv)); // (prototype adv_boss_places)
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
       if (l.kind === "stairs") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#ffffff" });

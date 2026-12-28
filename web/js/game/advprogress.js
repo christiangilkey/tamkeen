@@ -40,7 +40,7 @@ export function taskOf(a) {
   if (!s) return null;
   const things = a.things || [];
   const th = things.find((x) => x.id === s.thing) || null;
-  const kind = s.kind === "sealed_door" ? "sealed" : String(s.kind || "satchel");
+  const kind = th && th.way ? "way" : s.kind === "sealed_door" ? "sealed" : String(s.kind || "satchel"); // ("way": a boss's own way in, prototype adv_boss_places)
   let got = Math.max(0, Math.floor(s.got) || 0), need = Math.max(1, Math.floor(s.need) || 1), group = false;
   const done = got >= need;
   if (th && (th.kind === "waystone" || th.kind === "sealed_door") && th.need > 0) {
@@ -51,13 +51,14 @@ export function taskOf(a) {
     if (all.length > 1) { group = true; need = all.length; got = all.filter((x) => x.lit).length; }
   }
   got = Math.min(need, got);
-  return { id: s.thing, kind, got, need, left: need - got, done, group };
+  return { id: s.thing, kind, got, need, left: need - got, done, group, ...(kind === "way" && a.place ? { words: a.place.row.way } : {}) };
 }
 
 /** What is being done, in the run's own words (as the buttons name it: advchests-ui.js buttonText). */
 export function titleOf(task) {
   switch (task.kind) {
     case "waystone": return t("Waking the Waystone");
+    case "way": return t(task.words.title);
     case "sealed": return t("Breaking the seals");
     case "big": return t("Opening the big chest");
     case "vault": return t("Breaking the vault's word seal");
@@ -84,6 +85,7 @@ export function countOf(task) {
 export function doneOf(task) {
   switch (task.kind) {
     case "waystone": return t("The Waystone is awake.");
+    case "way": return t(task.words.open);
     case "sealed": return t("The seals break.");
     case "big": return t("The big chest opens.");
     case "vault": return t("The vault's word seal breaks.");

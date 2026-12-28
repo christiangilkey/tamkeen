@@ -102,6 +102,13 @@ wait(LEVELS, ["adv_level_art"]);
 wait(FOES, ["adv_level_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
+/** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
+const PLACES = {
+  "battle/terrain": `
+    crystal_floor crystal_floor_fill glow_moss glow_moss_fill prop_geode prop_geode_chamber prop_glow_thread
+    prop_singing_crystal prop_stalactite prop_crag prop_bent_pine prop_blue_caps prop_cairn`,
+};
+for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;
