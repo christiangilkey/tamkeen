@@ -98,7 +98,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   window.addEventListener("keydown", seeBox, true);
   document.addEventListener("keydown", keys);
 
-  const speak = (text, ms) => { say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms) => { if (wrap.stSay) { wrap.stSay(text, ms); return; } say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
   const waiting = () => !!(b.quiz && b.quiz.card);
   function answer(ans) {
     if (ans.ms < CARD_FAST_MS) { speak(t("Too quick to count: take a moment with each card."), 2000); return false; }

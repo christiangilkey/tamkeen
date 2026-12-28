@@ -157,3 +157,15 @@ test("the win's loose letters are their sign and a number", () => {
   assert.ok(i > 0 && /aria-label", words/.test(ui.slice(i - 900, i)));
   for (const lang of ["ar", "de", "es", "fr"]) { const said = JSON.parse(read(`web/i18n/${lang}.json`)); const k = "{0} real cards answered · {1} foes beaten · {2} loose letters left", x = (said.strings || said)[k]; if (x) assert.equal(x.split("·").length, 3, lang); }
 });
+
+test("a notice covers nothing that matters: on the vine while fighting, beside the map only where there is room, else it waits", () => {
+  const src = read("web/js/game/stonesay.js"), ui = read("web/js/game/livebattle-ui.js");
+  const spotFor = new Function(`${/export const CLEAR = \d+;/.exec(src)[0].replace("export ", "")} return ${/spotFor = (\([\s\S]*?\));\n/.exec(src)[1]};`)();
+  assert.equal(spotFor({ now: "fight", free: 0, high: 42, down: 6 }), "vine");
+  assert.equal(spotFor({ now: "card", free: 73, high: 48, down: 6 }), "top");
+  assert.equal(spotFor({ now: "card", free: 60, high: 48, down: 6 }), "");
+  assert.equal(spotFor({ now: "choice", free: 0, high: 48, down: 6 }), "");
+  assert.match(ui, /if \(!v \|\| !viewport\.h \|\| warned\(\)/, "none while anything warns");
+  for (const f of ["adventure-ui", "battlecard"]) assert.match(read(`web/js/game/${f}.js`), /const speak = [^\n]*wrap\.stSay\(/, f);
+  for (const { L, name } of all()) if (L.now === "fight") assert.ok(L.frieze && L.frieze.h * UNIT >= 2 * 14 * 1.2 + 6, name);
+});

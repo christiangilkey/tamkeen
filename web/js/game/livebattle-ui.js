@@ -66,6 +66,7 @@ import { cardFight } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
+import { newSay } from "./stonesay.js";
 import { ART_PX, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
@@ -343,6 +344,8 @@ export function runLiveBattle(setup, vocab) {
     if (!ADV) $(".lb-side").classList.add("no-jump");
   }
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
+  const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
+  if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
@@ -1037,6 +1040,12 @@ export function runLiveBattle(setup, vocab) {
       tops.set(f.look, { up: FRAME * (1 - row / img.height), on });
     }
     return tops.get(f.look);
+  }
+  /** (battle_stone) How many px at the picture's top are free for a notice while a card is open: over the creature and the card over its head; none while anything warns. */
+  function saysRoom() {
+    if (!v || !viewport.h || warned() || el.classList.contains("has-team")) return 0; // (a group raid has its names there)
+    const i = v.index.me, k = BODY(), high = v.me.y - headAt(team("me")[i], i).up * k - (OVER.gap + OVER.h + 2 * OVER.glow) * k - drawn.y;
+    return Math.max(0, (high * $(".lb-arena").clientHeight) / viewport.h);
   }
   function smallCards() {
     const i = v.index.me, k = BODY(), head = headAt(team("me")[i], i), top = v.me.y - head.up * k;
@@ -2951,6 +2960,7 @@ export function runLiveBattle(setup, vocab) {
   }
   function banner(text, ms = 1400, { stay = false } = {}) {
     if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
+    if (says && ms > 900) { says.show(text, Math.max(ms, 1800)); return; } // ("Go!" stays the big word it is)
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
@@ -3848,7 +3858,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed) return;
     closed = true;
     if (cards) cards.stop();
-    if (stone) { stone.stop(); endStop(); boxStop(); clearTimeout(groundTimer); }
+    if (stone) { stone.stop(); says.stop(); endStop(); boxStop(); clearTimeout(groundTimer); }
     if (SHOWS) SHOWS.close();
     player.stop();
     stopDevice();
