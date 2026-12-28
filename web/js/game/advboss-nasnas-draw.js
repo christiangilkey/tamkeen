@@ -3,7 +3,7 @@
 // advboss-dress2.js; till a picture is in, or with adv_boss_art off, that row draws it as before.
 //
 // Its one idea, two halves that want to be one, is seen (no words needed for it):
-//   alone       each half's open side is a ragged edge that keeps fraying, turned away from you
+//   alone       each half wears half of one mask, and its open side is a ragged edge that keeps fraying, turned away from you
 //   its leap    footprints hop along the line to the other half. If that would bring them together, both open sides glow
 //               gold from the start, and at the last moment the one that waits turns its open side to the one that comes
 //   whole       they lock, the gold in the seam between them; then ropes of mist stretch and tear, and they are two again
@@ -12,16 +12,17 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 import { HIT_R, HIT_UP } from "./crowdbattle.js";
 import { HALVES } from "./advboss-nasnas.js";
 import { outlineOf } from "./advfloorlight.js";
+import { RIM, rimWatch } from "./darkrim.js";
 import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.nasnas.dir, TURN = Math.PI * 2, smooth = (u) => u * u * (3 - 2 * u);
 const INK = "#2e222f", PALE = "#c7dcd0", WHITE = "#ffffff", TAN = "#fdcbb0";
 /** Its kinds of picture: a cell's size, where its seam meets the ground in it, how tall it stands. */
-export const CELLS = { reed: { w: 100, h: 128, at: [60, 125], tall: 119 }, fog: { w: 82, h: 128, at: [6, 124], tall: 100 }, whole: { w: 146, h: 128, at: [73, 125], tall: 119 }, rise: { w: 128, h: 128, at: [68, 125], tall: 119 } };
+export const CELLS = { reed: { w: 100, h: 128, at: [60, 125], tall: 119 }, fog: { w: 90, h: 128, at: [14, 124], tall: 100 }, whole: { w: 146, h: 128, at: [73, 125], tall: 119 }, join: { w: 146, h: 128, at: [73, 125], tall: 119 }, rise: { w: 128, h: 128, at: [68, 125], tall: 119 } };
 const cellOf = (strip) => CELLS[strip.split("_")[0]];
 /** Its own colours one step up (a hit): the greys, and the reeds' greens. */
 const LIT = { ...GREY_LIGHTER, "374e4a": "547e64", "547e64": "92a984", "676633": "a2a947", "0b8a8f": "0eaf9b" };
-/** From which row its open side is open in each picture, and how many rows: there the edge of mist hangs. */
+/** From which row its open side is open in each picture, and how many rows: there the edge of mist hangs. (Below the mask: its own edge is a break, and stays bare.) */
 const OPEN = {
   reed_idle: [[26, 78], [27, 78], [27, 78], [27, 78], [27, 78], [26, 76], [26, 78], [26, 78]], reed_hop: [[31, 77], [37, 70], [17, 92], [12, 89], [9, 93], [28, 76], [30, 78], [26, 78]],
   reed_warn: [[8, 94], [11, 90], [11, 90], [11, 90], [11, 90]], reed_swipe: [[11, 90], [32, 75], [32, 75], [32, 75], [32, 75], [32, 75], [9, 94], [26, 78]],
@@ -30,7 +31,7 @@ const OPEN = {
 };
 const WARN = 1.4;
 /** s: how long before it lands a leap sets off and how long it is in the air (the rule brings the two together 0.1 s after it lands); how long it then stands where it came down; a move to another place; from meeting to locked; locking or unlocking; the ropes; a half's way home, beaten. */
-export const FLY = { before: 0.2, s: 0.3, hold: 0.36, back: 0.12 }, GO_S = 0.45, BUMP_S = 0.1, LOCK_S = 0.07, HOME = 0.25;
+export const FLY = { before: 0.2, s: 0.3, hold: 0.36, back: 0.12 }, GO_S = 0.45, BUMP_S = 0.1, LOCK_S = 0.07, HOME = 0.25, APART = 10; // (APART: px between the halves in the first picture of `join` and of `whole`)
 const OFF = 14; // (px from a half's seam to the middle of its body: alone, that stands on its place)
 /** Whether this leap ends in the other half (as the rule asks it). `o`: where the other stands. */
 export function meets(z, o) { const u = o.x - z.x, v = o.y - HIT_UP - z.y, along = u * z.dx + v * z.dy; return along > 24 && along < z.len + 20 && Math.abs(u * z.dy - v * z.dx) <= HALVES.meet; }
@@ -49,11 +50,11 @@ export function halfPose({ fog, u = null, move = null, since = null, moving = fa
   }
   return at(moving ? `${who}_hop` : `${who}_idle`, loop(8), 8);
 }
-/** The two as one: which picture of `whole`, `t` s after they met, `left` s before they come apart (0 to 3: locking, then swaying). */
+/** The two as one: which picture, {strip, i}: `t` s after they met, `left` s before they come apart. `join`: the two halves of the mask close, and the crack lights up once; `whole`: 3 to 5 swaying, 2 to 0 parting. */
 export function wholePose(t, left, calm = false) {
-  if (left < 0.2) return Math.max(0, Math.min(3, Math.floor(left / 0.05)));
-  const k = Math.floor((t - BUMP_S) / LOCK_S); if (k < 3) return Math.max(0, k);
-  return calm ? 3 : [3, 4, 3, 5][Math.floor(t * 5) % 4];
+  if (left < 0.2) return { strip: "whole", i: Math.max(0, Math.min(3, Math.floor(left / 0.05))) };
+  const k = Math.floor((t - BUMP_S) / LOCK_S); if (k < 4) return { strip: "join", i: Math.max(0, k) };
+  return { strip: "whole", i: calm ? 3 : [3, 4, 3, 5][Math.floor((t - BUMP_S - 4 * LOCK_S) * 5 + 1e-6) % 4] };
 }
 /** Whether something at (x, y) this wide hides the player, or ground behind it where an attack is about to land. */
 export const covers = (x, y, w, v) => hides({ x, y }, w, 96, v.me, (v.zones || []).filter((z) => (z.kind === "circle" && z.y < y - 14) || (z.kind === "line" && z.dy < -0.35) || (z.kind === "cone" && z.dy < -0.35)));
@@ -105,11 +106,20 @@ export function nasnasDress({ ctx, want, base }) {
     return { x, y, lift, trail, ext, ...p, off: m.off, glow, lit: lightAt(now - m.hitAt) };
   }
 
+  /** On dark ground its half of reeds, legs and all, wears the dark creatures' light rim (darkrim.js). Where the two are one picture, that side of it only. */
+  const watch = rimWatch(), blue = new WeakMap(); let reedDark = false;
+  const look = (x, y, now) => { const at = two.v && two.v.adv && two.v.adv.darkHere; reedDark = !!at && watch(at(x, y) ? 0 : 255, now); };
+  function blueRim(img, n) {
+    let c = blue.get(img); if (c) return c;
+    const line = outlineOf(img, n); c = document.createElement("canvas"); c.width = line.width; c.height = line.height;
+    const g = c.getContext("2d"); g.drawImage(line, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = `rgb(${RIM})`; g.fillRect(0, 0, c.width, c.height); blue.set(img, c); return c;
+  }
   /** One cell, its seam at (x, y); `flip`: the other way round. */
   function cell(strip, i, x, y, flip, { lit = false, rim = 0.45, i1 = null } = {}) {
     const img = want(file(strip)), C = cellOf(strip), [ax, ay] = C.at; if (!img) return;
     ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
     if (rim) { ctx.save(); ctx.globalAlpha *= rim; ctx.drawImage(outlineOf(img, R(img.width / C.w)), i * (C.w + 2), 0, C.w + 2, C.h + 2, -ax - 1, -ay - 1, C.w + 2, C.h + 2); ctx.restore(); }
+    if (reedDark && strip[0] !== "f") { const w = strip.startsWith("reed") ? C.w + 2 : ax + 1; ctx.drawImage(blueRim(img, R(img.width / C.w)), i * (C.w + 2), 0, w, C.h + 2, -ax - 1, -ay - 1, w, C.h + 2); }
     ctx.drawImage(lit ? litOf(img, LIT) : img, i * C.w, 0, C.w, C.h, -ax, -ay, C.w, C.h);
     const open = i1 && OPEN[strip] && OPEN[strip][i];
     if (open && open[1] > 8) { // its open side: a ragged edge that keeps moving, the reeds' hanging down, the fog's streaming up
@@ -152,13 +162,14 @@ export function nasnasDress({ ctx, want, base }) {
       if (k != null) return out("scene", { i: k });
       if (s.halves === "whole" || s.halves === "splits") {
         const m = memo(f); if (f.hurt && !m.hurt && !calm && now - m.hitAt >= HIT_GAP) m.hitAt = now; m.hurt = f.hurt; m.fly = null; m.act = null; m.go = null; m.seen = null; m.off = 0; m.at = now;
-        const d = side(f), gap = s.halves === "splits" ? 2 + 52 * s.t : 0; two.split = { x: f.x - d * gap, y: f.y }; two.fog = null; if (s.halves === "whole") live.delete(two.fogId);
+        const d = side(f), gap = s.halves === "splits" ? APART + 44 * s.t : 0; two.split = { x: f.x - d * gap, y: f.y }; two.fog = null; if (s.halves === "whole") live.delete(two.fogId);
         return out(s.halves, { gap, lit: lightAt(now - m.hitAt), t: s.met ? T - s.met.at : 9 });
       }
       const p = alone(f, now, two.v); return out("half", { p, mid: R(p.x - f.x), lift: p.lift });
     },
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);
+      if (!isFog(f)) look(f.x, f.y, now);
       const s = f.show, d = side(f), flip = d > 0, calm = wantsCalm(), m = memo(f), cx = fr.kind === "half" ? fr.p.x : x, cy = fr.kind === "half" ? fr.p.y : y;
       const thin = two.v && !f.leaving && covers(cx, cy, fr.kind === "half" ? 44 : 84, two.v) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? thin : m.see + Math.max(-dt / 500, Math.min(dt / 500, thin - m.see)); m.seeAt = now;
       let tall = CELLS.whole.tall; if (f.leaving && two.v) lamp(two.v, x, y);
@@ -175,13 +186,13 @@ export function nasnasDress({ ctx, want, base }) {
           if (ropes) { ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(ropes, Math.min(7, Math.floor(s.t * 8)) * 60, 0, 60, 104, -2, -92, 60, 104); ctx.restore(); }
           return;
         }
-        if (fr.t < BUMP_S && !calm) { cell("reed_hurt", 0, x + d * 2, y, flip); cell("fog_hurt", 0, x - d * 2, y, flip); return; }
+        if (fr.t < BUMP_S && !calm) { cell("reed_hurt", 0, x + (d * APART) / 2, y, flip); cell("fog_hurt", 0, x - (d * APART) / 2, y, flip); return; }
         const left = (1 - s.t) * Math.max(0.01, s.t > 0 ? (s.now - s.metAt) / s.t : 9); // (s till they come apart)
-        cell("whole", wholePose(s.now - s.metAt, left, calm), x, y, flip, { lit: fr.lit, rim: s.now - s.metAt < 0.4 ? 0.9 : 0.45 }); spark(x, y, s.now - s.metAt < 0.4, now);
+        const now2 = wholePose(s.now - s.metAt, left, calm); cell(now2.strip, now2.i, x, y, flip, { lit: fr.lit, rim: s.now - s.metAt < 0.4 ? 0.9 : 0.45 }); spark(x, y, s.now - s.metAt < 0.4, now);
       });
       return tall;
     },
-    lies: (adv) => (adv.foes || []).find((f) => f.leaving && f.show && f.show.halves) || (adv.things || []).find((t) => t.kind === "boss_rest" && t.rig === "nasnas") || null,
+    lies: (adv) => (adv.foes || []).filter((f) => f.leaving && f.show && f.show.halves).map((f) => f.show.fell || f)[0] || (adv.things || []).find((t) => t.kind === "boss_rest" && t.rig === "nasnas") || null,
     wet: () => ready(),
     /** On the ground, over the warning's own ground and under whoever stands there: what tells its three attacks apart. */
     marks(f, now, v) {

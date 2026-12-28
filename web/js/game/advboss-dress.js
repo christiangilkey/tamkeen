@@ -10,6 +10,7 @@ import { SHEETS, sheets } from "./advboss-art.js";
 import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
 import { nasnasDress } from "./advboss-nasnas-draw.js";
+import { staticDress } from "./advboss-static-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -261,8 +262,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
   Object.assign(DRESS, { storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   const last = dressLast({ ctx, want, puff, ...more.tools });
   const tale = dressTale({ ctx, cut, puff, ink, ...more.tools, ...last.tools });
-  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, OWN = { storm, hears, halves }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves } : {}; // (drawn whole, bossart.js; asked for as their area opens)
-  Object.assign(DRESS, { hears, halves, junk: last.junk, tale: tale.tale }); // (advboss-dress3.js, advboss-dress4.js)
+  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, OWN = { storm, hears, halves, junk }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk } : {}; // (drawn whole, bossart.js; asked for as their area opens)
+  Object.assign(DRESS, { hears, halves, junk, tale: tale.tale }); // (advboss-dress3.js, advboss-dress4.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },

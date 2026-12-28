@@ -30,6 +30,12 @@ import { drawsOwn, warnsOwn } from "./advfoefx.js";
 export const BRIGHT_SHARE = 0.25, SWELL_GAP = 1000, SWELL_S = 0.32, MARK_S = 1.7, BURST_S = 0.7, EDGE_OVER = 0.5;
 const LAST = 0.8; // (the last fifth)
 const rgb = (hex) => (0xff000000 | (parseInt(hex.slice(4, 6), 16) << 16) | (parseInt(hex.slice(2, 4), 16) << 8) | parseInt(hex.slice(0, 2), 16)) >>> 0; // (as a canvas keeps a dot: red first)
+/** Colours changed for others on a canvas's own dots (one number each); `map`: {hex: hex}. */
+export function dyeDots(px, map) {
+  const to = new Map(Object.entries(map).map(([a, b]) => [rgb(a), rgb(b)]));
+  for (let i = 0, last = 0, put = 0; i < px.length; i++) { const p = px[i]; if (!p) continue; if (p !== last) { last = p; put = to.get(p) ?? p; } px[i] = put; }
+  return px;
+}
 const INK = rgb("2e222f"), WHITE = rgb("ffffff");
 /** Each element's colours: the area's tone, and on dark ground a lighter one; its edge; its hottest; the mark it leaves. */
 const LOOKS = {
@@ -37,7 +43,10 @@ const LOOKS = {
   tide: ["0b5e65", "0b8a8f", "30e1b9", "8ff8e2", "0b5e65"], ember: ["6e2727", "b33831", "fb6b1d", "f9c22b", "6e2727"],
   grove: ["2e222f", "676633", "91db69", "cddf6c", "4c3e24"], dusk: ["45293f", "905ea9", "a884f3", "eaaded", "6b3e75"],
 };
-export const ELEMENTS = Object.fromEntries(Object.entries(LOOKS).map(([id, [tone, lite, edge, hot, mark]]) => [id, { id, tone: rgb(tone), lite: rgb(lite), edge: rgb(edge), hot: rgb(hot), mark: rgb(mark), edgeHex: `#${edge}`, hotHex: `#${hot}` }]));
+const lookFrom = (id, [tone, lite, edge, hot, mark]) => ({ id, tone: rgb(tone), lite: rgb(lite), edge: rgb(edge), hot: rgb(hot), mark: rgb(mark), edgeHex: `#${edge}`, hotHex: `#${hot}` });
+export const ELEMENTS = Object.fromEntries(Object.entries(LOOKS).map(([id, c]) => [id, lookFrom(id, c)]));
+/** An element's pictures in other colours (a raid boss's version): `dye` {hex: hex} for the pictures, `colours` as in LOOKS. */
+export const dyedLook = (id, key, colours, dye) => ({ ...lookFrom(id, colours), key: `${id}/${key}`, dye });
 /** An element's look (one with no art of its own, wind or plain: stone's). */
 export const elementLook = (el) => ELEMENTS[el] || ELEMENTS.stone;
 export const groundFile = (el, part) => `adventure/warn/${el}_${part}.png`;
@@ -47,7 +56,8 @@ const SMALL_TOO = new Set(["spark", "tide", "ember", "grove"]); // (these have a
 export const BOSS_GROUND = { witness_stamp: null, witness_crack: null, witness_sweep: null, witness_disc: null, witness_disc_back: null, witness_rocks: null, // (El Testigo)
   marid_bolt: null, marid_call: null, marid_throw: null, // (the Marid)
   mumbler_slam: null, mumbler_rush: null, mumbler_ring: null, // (the Mumbler)
-  nas_leap: null, nas_claw: null, nas_drops: null }; // (the Nasnas)
+  nas_leap: null, nas_claw: null, nas_drops: null, // (the Nasnas)
+  junk_door: null, junk_barrel: null, junk_shove: null, junk_horn: null, spark_spits: null, spark_pop: null }; // (Static)
 /** Those whose landing has a picture of its own (bossart.js, or its stand-in), so nothing else bursts out of the ground there. */
 const OWN_LANDING = new Set(Object.keys(BOSS_GROUND));
 /** The normal enemies' attacks that hurt: not a mini boss's or a guardian's, not a healing ring or a planted banner. */
@@ -252,26 +262,28 @@ export function burstSpots(z, el, view) {
 
 // ---------- on the screen ----------
 /** Draws them all. `want(file)`: the screen's picture loader; `calm()`.
- * Each frame: under() once the ground is drawn, over() last of all. */
-export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
+ * Each frame: under() once the ground is drawn, over() last of all. `takes(zone)`: whose warnings (a raid's: raidforget-draw.js); `quiet()`: no bursts; `as()`: a look for all of them (dyedLook), or null. */
+export function groundWarner({ ctx, want, calm = () => false, takes = takesZone, quiet = () => false, as = () => null, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const live = new Set(), known = new Map(), marks = [], art = new Map(), thin = new Map();
   let asked = false, lastSwell = -1e9, fresh = null, lastNow = 0;
   const dots = (img, w, h) => { const g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); };
-  const tileOf = (el) => {
-    if (art.has(el)) return art.get(el);
-    const img = want(groundFile(el, "ground")); if (!img) return null;
-    let d = null; try { d = dots(img, 64, 64); } catch { /* (no reading a canvas here: the tone, edge and front alone) */ }
+  const lookFor = (z) => as() || lookOfMove(z.move, z.element);
+  const tileOf = (L) => {
+    const el = L.key || L.id; if (art.has(el)) return art.get(el);
+    const img = want(groundFile(L.id, "ground")); if (!img) return null;
+    let d = null; try { d = dots(img, 64, 64); if (L.dye) dyeDots(d, L.dye); } catch { /* (no reading a canvas here: the tone, edge and front alone) */ }
     art.set(el, d); return d;
   };
   /** A burst whole, or with half or a quarter of its dots as it goes. */
-  const burstOf = (el, small, step) => {
-    const img = want(groundFile(el, small ? "small" : "burst")); if (!img || !step) return img;
-    const key = `${el}${small}${step}`;
+  const burstOf = (L, small, step) => {
+    const img = want(groundFile(L.id, small ? "small" : "burst")); if (!img || (!step && !L.dye)) return img;
+    const key = `${L.key || L.id}${small}${step}`;
     if (!thin.has(key)) {
       let c = img;
       try {
         c = canvas(img.width, img.height); const g = c.getContext("2d"), d = dots(img, img.width, img.height), out = g.createImageData(img.width, img.height);
-        for (let i = 0; i < d.length; i++) if (!spread(i % img.width, (i / img.width) | 0, step === 1 ? 0.5 : 0.25)) d[i] = 0;
+        if (L.dye) dyeDots(d, L.dye);
+        if (step) for (let i = 0; i < d.length; i++) if (!spread(i % img.width, (i / img.width) | 0, step === 1 ? 0.5 : 0.25)) d[i] = 0;
         new Uint32Array(out.data.buffer).set(d); g.putImageData(out, 0, 0);
       } catch { c = img; }
       thin.set(key, c);
@@ -285,7 +297,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
   function under(zones, view, now, night = false) {
     if (!asked) { asked = true; for (const el of Object.keys(ELEMENTS)) for (const part of ["ground", "burst", ...(SMALL_TOO.has(el) ? ["small"] : [])]) want(groundFile(el, part)); }
     const still = calm(), seen = new Set(), landing = [], bodies = [];
-    for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takesZone(z)) { // (the parts of one attack come down together, one after another in the list)
+    for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takes(z)) { // (the parts of one attack come down together, one after another in the list)
       const g = fresh && fresh.foe === z.foe && fresh.move === z.move && Math.abs(fresh.t - z.t) < 1e-6 ? fresh : (fresh = { foe: z.foe, move: z.move, t: z.t, parts: new Map() });
       g.parts.set(z.id, z); known.set(z.id, g); live.add(g);
     }
@@ -304,23 +316,23 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       if (!g.s || parts.some((o) => g.keys.get(o.id) !== `${o.x}|${o.y}|${o.dx}|${o.dy}|${o.len}`) || (g.cut && !within(g.box, view))) {
         g.box = { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 };
         g.s = joined(parts, g.box); g.cut = g.s.wide || parts.some((o) => { const R = reach(o) + 8; return o.x - R < g.box.x0 || o.x + R > g.box.x1 || o.y - R < g.box.y0 || o.y + R > g.box.y1; });
-        g.keys = new Map(parts.map((o, i) => [o.id, key.split(",")[i]])); g.L = lookOfMove(z.move, z.element); g.body = sheet(g.s); g.top = sheet(g.s); g.at = -1e9;
+        g.keys = new Map(parts.map((o, i) => [o.id, key.split(",")[i]])); g.L = lookFor(z); g.body = sheet(g.s); g.top = sheet(g.s); g.at = -1e9;
       }
       g.t = z.t;
       const px = g.s.w * g.s.h;
       if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : 0)) { // (a very big one: fewer times a second)
         g.at = now;
-        paintWarning(g.s, g.L, tileOf(g.L.id), { t: z.t, calm: still, night }, g.body.px, g.top.px);
+        paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night }, g.body.px, g.top.px);
         g.body.show(); g.top.show();
       }
       bodies.push(g);
     }
     if (landing.length) {
       const viewPx = (view.x1 - view.x0) * (view.y1 - view.y0), bright = marks.filter((m) => m.swell && now - m.at < SWELL_S * 1000).map((m) => m.s);
-      const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookOfMove(z.move, z.element), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
+      const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookFor(z), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
       const loud = hits.filter((e) => !e.z.quiet), swell = !still && loud.length > 0 && maySwell(loud.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || quiet() || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);
@@ -340,7 +352,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
     for (const m of marks) {
       const h = (now - m.at) / 1000; if (h >= BURST_S) continue;
       const rise = still ? 0 : Math.round(Math.min(1, h / 0.25) * 6), step = h < 0.42 ? 0 : h < 0.56 ? 1 : 2;
-      for (const b of m.bursts) { const img = burstOf(m.L.id, b.small, step); if (img) ctx.drawImage(img, b.x - Math.round(img.width / 2), b.y - img.height + 6 - rise); }
+      for (const b of m.bursts) { const img = burstOf(m.L, b.small, step); if (img) ctx.drawImage(img, b.x - Math.round(img.width / 2), b.y - img.height + 6 - rise); }
     }
     const a = ctx.globalAlpha; ctx.globalAlpha = a * EDGE_OVER; // (faintly: whoever stands in it is seen whole; at full strength it lies on the ground, edges)
     for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y);

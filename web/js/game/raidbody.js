@@ -39,7 +39,7 @@ export function penAt(z, k) {
   return [z.x + (a[0] + (b[0] - a[0]) * f + 0.5 - cols / 2) * z.cell, z.y + (a[1] + (b[1] - a[1]) * f + 0.5 - rows / 2) * z.cell];
 }
 const HOMES = { L: FORGETTING.free.handL.home, R: FORGETTING.free.handR.home };
-function forgetting(rig, inp) {
+export function forgetting(rig, inp) { // (raidforget-draw.js holds his tall body by it too)
   const t = inp.t || 0, calm = !!inp.calm, a = inp.act, slow = calm ? 0 : 1;
   // at rest: each hand drifts on its own, the hood looks about a little behind the cloak
   const by = { handL: [Math.sin(t * 0.9) * 5 * slow, Math.sin(t * 1.3) * 3 * slow, 0], handR: [Math.sin(t * 0.8 + 2) * 5 * slow, Math.cos(t * 1.1) * 3 * slow, 0], hood: [0, 0, 0], cloak: [0, 0, 0], eyes: [0, 0, 0] };
@@ -131,8 +131,7 @@ export function actAt(zones, t) {
  * A raid boss's body on this screen. `update(v, dt)` with each picture of the battle; it answers bossrig.js's list of
  * what to draw where. `seed`: the raid's.
  */
-export function bodyOf(boss, { seed = 0, calm = () => false } = {}) {
-  const def = BODIES[boss];
+export function bodyOf(boss, { seed = 0, calm = () => false, def = BODIES[boss] } = {}) {
   if (!def) return null;
   let rig = null;
   const zones = new Map(), path = []; // (where it has been lately: [time, x, y])

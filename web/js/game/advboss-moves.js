@@ -17,6 +17,7 @@
 // Hitting it always hurts it, and folds its limbs too as its health goes, only slower. It is never stunned.
 import { LIMB_ORDER, limbFor } from "./advboss-witness.js";
 import { MEANS2, NAMES2 } from "./advfoes2.js";
+import { junkLeft } from "./advboss-static.js";
 
 /** Every number of the fight that may still move (tools/game_sim/boss-fixes-sim.mjs measures them). */
 export const WITNESS_TUNE = {
@@ -270,6 +271,8 @@ export function wakeSleeper(a) {
 export function restSleeper(a, f) {
   const info = f.show;
   if (info && (info.storm || info.hears || info.halves)) a.things.push({ id: ++a.seq, kind: "boss_rest", rig: info.storm ? "marid" : info.hears ? "mumbler" : "nasnas", ...(info.hears === "ears" ? { more: true } : {}), of: f.id, face: info.side || f.face, x: Math.round(f.x), y: Math.round(f.y), secret: true, open: false, at: a.inst.time, from: a.inst.time + 1.15 }); // (his lamp stays, or he lies there quietly, or its two half faces; with their drawn pictures on)
+  if (info && (info.storm || info.hears || info.halves || info.junk)) info.fell = { x: f.x, y: f.y }; // (where its drawn picture goes: a beaten foe walks off, but these stay where they fell)
+  if (info && info.junk) for (const q of junkLeft(f)) a.things.push({ id: ++a.seq, kind: "boss_rest", rig: q.part === "heap" ? "static" : `static_${q.part}`, i: ["door", "barrel", "shield", "horn"].indexOf(q.id), of: f.id, face: q.flip ? 1 : -1, x: q.x, y: q.y, secret: true, open: false, at: a.inst.time, from: a.inst.time + 1.15 }); // (all of his junk stays as it fell)
   if (!info || info.rig !== "witness") return;
   const s = mem(f);
   a.things = a.things.filter((t) => t.of !== f.id || t.slab); // (nobody left to read to)
