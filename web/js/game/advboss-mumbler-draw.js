@@ -13,7 +13,7 @@ import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCEN
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.mumbler.dir, TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#c7dcd0", GREY = "#9babb2", IRON = "#7f708a", GOLD = "#f9c22b", VIOLET = "#a884f3", PINK = "#eaaded";
-export const CELL = { w: 212, h: 181, at: [116, 177], tall: 116 }, REARED = 172;
+export const CELL = { w: 212, h: 181, at: [116, 177], tall: 116 }, REARED = 172, THIN = 0.7;
 export const REST_S = 0.9, ACHE_S = 0.7, OPEN_S = 0.9, HEARD_S = 0.75, TURN_S = 0.12, LEAP_S = 0.16; // (s: after a landing till he is himself again; a chain in his ears; more ears; his head up at a sound; turning; how long his rush carries him in the drawing)
 /** How loud a sound is: 2 a blow, a chain, a gate, or you found; 1 a splash; 0 a step. */
 export const loudness = (what) => (what === "step" ? 0 : what === "splash" ? 1 : 2);
@@ -120,8 +120,10 @@ export function mumblerDress({ ctx, want, base }) {
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);
       ctx.fillStyle = "rgba(20, 10, 38, .45)"; ctx.beginPath(); ctx.ellipse(x + fr.dx, y + fr.dy - 1, 44, 7, 0, 0, TURN); ctx.fill();
-      see(memo(f).over ? 0.55 : 1, () => cell(fr, x + fr.dx, y + fr.dy)); // (see-through while he hides something that matters)
-      const m = memo(f), up = fr.strip === "slam2" && fr.i > 0 && fr.i < 6 ? REARED : CELL.tall; // (his health is shown over his head, also as he rears up)
+      const m = memo(f), thin = m.over ? THIN : 1, dt = now - (m.tallAt ?? now);
+      m.see = m.see == null || wantsCalm() ? thin : m.see + Math.max(-dt / 500, Math.min(dt / 500, thin - m.see));
+      see(m.see, () => cell(fr, x + fr.dx, y + fr.dy)); // (a little see-through while he hides something that matters, not all at once)
+      const up = fr.strip === "slam2" && fr.i > 0 && fr.i < 6 ? REARED : CELL.tall; // (his health is shown over his head, also as he rears up)
       m.tall = m.tall == null || wantsCalm() ? up : m.tall + (up - m.tall) * clamp((now - m.tallAt) / 90); m.tallAt = now;
       return R(m.tall);
     },
