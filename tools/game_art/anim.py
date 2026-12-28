@@ -470,6 +470,8 @@ class Look:
                                              (found by skinmap.follow), for a body that bends, not as one piece
             "own": true                      it strikes with the thing it was drawn with (Minairo's needle): what it was
                                              given to hold is put away as long as that lasts
+            "calm": [0, 1, 2, 3, 3, 3, 7, 7] which frame shows instead for a player who asked for less motion (one with
+                                             sparks isn't shown); a leap is kept on the ground for them by itself (`up`)
             "lids": false                    its eyes never shut in it (an attack, played once)
             "open": [5]                      frames drawn with the eyes shut: they are opened again, and the game blinks
                                              by itself, now and then, as in every other action
@@ -671,6 +673,12 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
             meta[name]["right"] = right
         if (look.spec.get(name) or {}).get("own"):
             meta[name]["own"] = True
+        if a["once"] and cid.startswith(f"{beasts.NEW}/"):
+            if (look.spec.get(name) or {}).get("calm"):
+                meta[name]["calm"] = look.spec[name]["calm"]
+            low = [int(np.nonzero(fr["img"].any(axis=1))[0][-1]) for fr in a["frames"]]  # how far each frame is off the ground
+            if not look.rig.get("hover") and max(low[0] - v for v in low) >= 2:
+                meta[name]["up"] = [max(0, low[0] - v) for v in low]
         top = min(int(np.nonzero(fr["img"].any(axis=1))[0][0]) for fr in a["frames"]) - look.py0
         if top < look.box[1] - 2:
             meta[name]["top"] = top
@@ -691,7 +699,7 @@ def anim_js(meta: dict) -> str:
             continue
         at = ", ".join(f"{slot}: [{', '.join('[' + ', '.join(map(str, d)) + ']' for d in v)}]" for slot, v in m["at"].items())
         once = ("once: true, " if m.get("once") else "") + ("own: true, " if m.get("own") else "")
-        top = "".join(f"{k}: {m[k]}, " for k in ("top", "right") if k in m)
+        top = "".join(f"{k}: {m[k]}, " for k in ("top", "right", "up", "calm") if k in m)
         parts.append(f"{name}: {{ frames: {m['frames']}, ms: [{', '.join(map(str, m['ms']))}], {once}{top}at: {{ {at} }} }}")
     return "anims: {\n      " + ",\n      ".join(parts) + " }"
 

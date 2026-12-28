@@ -9,7 +9,7 @@ globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), 
 const { setPrototype } = await import("../../web/js/prototype.js");
 const { BEASTS, MOVES } = await import("../../web/js/game/data.js");
 const { NEW_LOOKS } = await import("../../web/js/game/beasts_new.js");
-const { FRAME, composeCreature, drawLiving } = await import("../../web/js/game/render.js");
+const { FRAME, composeCreature, drawLiving, strideWatch } = await import("../../web/js/game/render.js");
 const { RELEASE_S, attackDrawer, attackFrame, strikeFrame } = await import("../../web/js/game/drawnattack.js");
 install();
 beforeEach(() => kept.clear());
@@ -104,4 +104,42 @@ test("one that strikes with the thing it was drawn with puts away what it was gi
     assert.equal(await same({ anim: "attack", frame: 4 }), true);
     assert.equal(await same({ anim: "idle", frame: 0 }), false);
   }
+});
+
+test("asked for less motion: no spark is shown and no leap leaves the ground, the blow still plays", () => {
+  setPrototype(true);
+  for (const [size, id, l] of LOOKS) {
+    const a = l.anims.attack, look = lookOf(size, id);
+    let now = 1;
+    const D = attackDrawer({ time: () => now, calm: () => true });
+    D.on({ kind: "attack", side: "me", move: hitMove });
+    D.on({ kind: "charge", side: "me", move: hitMove, total: 0.7 });
+    const seen = new Set();
+    for (; now < 3; now += 1 / 60) { const p = D.pose("me", look, still); if (!p) break; seen.add(p.frame); assert.equal(p.down || 0, a.up ? a.up[p.frame] : 0); }
+    if (a.calm) assert.deepEqual([...seen].sort(), [...new Set(a.calm)].sort(), id); else assert.equal(seen.size, a.frames);
+  }
+  assert.ok(LOOKS.filter(([, id]) => id === "firefly").every(([, , l]) => !l.anims.attack.calm.includes(4) && !l.anims.attack.calm.includes(5)));
+  assert.ok(NEW_LOOKS.fawn.anims.attack.up[4] >= 10, "Kasturi leaps");
+});
+
+test("Cuelebre uncoils as it sets off and coils up as it stops, turning round halfway without a jump; nobody else does", () => {
+  setPrototype(true);
+  for (const size of ["m", "s"]) {
+    const look = lookOf(size, "dragon_whelp"), w = strideWatch(), all = [];
+    const step = (moving, now) => { const p = w("me", look, moving, now, () => true); const f = p ? p.frame : moving ? "walk" : "stand"; if (f !== all.at(-1)) all.push(f); return f; };
+    let t = 1000;
+    const run = (moving, ms) => { for (const end = t + ms; t < end; t += 16) step(moving, t); };
+    run(false, 100); run(true, 400); run(false, 400);
+    assert.deepEqual(all, ["stand", 0, 1, 2, "walk", 2, 1, 0, "stand"]);
+    all.length = 0; run(true, 130); run(false, 90); run(true, 400); run(null, 50); run(false, 50);
+    assert.deepEqual(all, [0, 1, 0, 1, 2, "walk", "stand"], "back from the frame it is at; after a blow it stands coiled");
+    const v = strideWatch();
+    assert.equal(v("me", look, false, 0, () => null), null);
+    assert.equal(v("me", look, true, 16, () => null), null, "its pictures not there yet: it just walks");
+  }
+  const w = strideWatch();
+  assert.equal(w("me", lookOf("m", "cat"), false, 0, () => true), null);
+  assert.equal(w("me", lookOf("m", "cat"), true, 16, () => true), null);
+  kept.clear();
+  assert.equal(w("me", lookOf("m", "dragon_whelp"), true, 32, () => { throw new Error("asked"); }), null, "off: nothing");
 });

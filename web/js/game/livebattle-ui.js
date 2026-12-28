@@ -26,7 +26,7 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
-import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -510,7 +510,7 @@ export function runLiveBattle(setup, vocab) {
     const f = team(side)[i];
     if (!f) return;
     const anims = drawingOf(f.look).anims;
-    for (const anim of ["idle", "walk", "fly", "leap", "attack"]) {
+    for (const anim of ["idle", "walk", "fly", "leap", "attack", "uncoil"]) {
       for (let frame = 0; anims[anim] && frame < anims[anim].frames; frame++) creatureFrame(side, f, i, { anim, frame, eyes: "open" });
     }
     creatureFrame(side, f, i, { anim: "idle", frame: 0, eyes: "blink" });
@@ -556,8 +556,9 @@ export function runLiveBattle(setup, vocab) {
   const landed = new Set(); // areas and cones whose landing has been shown
   const struck = new Set(); // drops whose strike from above has started
   const mounds = { me: null, foe: null }; // where a burrowing creature last pushed up earth
+  const strides = strideWatch(); // (Cuelebre uncoils as it sets off, and coils up as it stops: render.js)
   // A creature's own drawn attack, where it has one (drawnattack.js; the creatures drawn afresh).
-  const DRAWN = attackDrawer({ time: () => v.time });
+  const DRAWN = attackDrawer({ time: () => v.time, calm });
   // How each creature's body moves as it attacks (prototypes "battle_motion" and "battle_moves_new", motiondraw.js):
   // only its drawing, started by the battle's own events and read off the battle's own picture, on the battle's clock.
   const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side],
@@ -1658,8 +1659,9 @@ export function runLiveBattle(setup, vocab) {
   function drawAlly(a, now) {
     if (a.fainted && (!a.act || a.act.t > 0.5)) return;
     const f = { look: a.look };
-    const pose = a.act ? { anim: "idle", frame: 0, act: a.act.kind, t: Math.min(7, Math.floor(a.act.t * 8)) / 8, eyes: "open" }
-      : a.moving ? animAt(a.look, "walk", now) : animAt(a.look, "idle", now, 2);
+    const turn = strides(`ally:${a.id}`, a.look, a.act ? null : !!a.moving, now, (p) => creatureFrame(`ally:${a.id}`, f, 0, p));
+    const pose = turn || (a.act ? { anim: "idle", frame: 0, act: a.act.kind, t: Math.min(7, Math.floor(a.act.t * 8)) / 8, eyes: "open" }
+      : a.moving ? animAt(a.look, "walk", now) : animAt(a.look, "idle", now, 2));
     const img = creatureFrame(`ally:${a.id}`, f, 0, pose);
     const shadow = art.get("fx/shadow_m.png");
     ctx.save();
@@ -1955,7 +1957,8 @@ export function runLiveBattle(setup, vocab) {
     const actT = c.act ? Math.min(7, Math.floor(c.act.t * 8)) / 8 : 0;
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
     const blow = DRAWN.pose(side, f.look, c, i, body); // (its own drawn attack, where it has one: drawnattack.js)
-    const pose = blow || (body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
+    const turn = strides(side, f.look, blow || c.act || c.air || c.thrown || c.dashing || (body && body.fly) ? null : !!c.moving, now, (p) => creatureFrame(side, f, i, p));
+    const pose = blow || turn || (body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
       : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open" }
       : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open" }
       : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1));
@@ -1979,6 +1982,7 @@ export function runLiveBattle(setup, vocab) {
     }
     if (body && (body.bx || body.by)) ctx.translate(Math.round(body.bx / k), Math.round(body.by / k)); // (off its spot for a moment as it attacks: its shadow stays, which is where it can be hit)
     if (lift) ctx.translate(0, -Math.round(lift));
+    if (blow && blow.down) ctx.translate(0, blow.down); // (less movement asked for: its leap stays on the ground)
     if (spin) { ctx.translate(0, -BODY_UP); ctx.rotate(spin); ctx.translate(0, BODY_UP); }
     if (body && body.sink > 0) { ctx.beginPath(); ctx.rect(-FRAME, -FRAME * 2, FRAME * 2, FRAME * 2); ctx.clip(); ctx.translate(0, Math.round(body.sink)); } // (sunk into the ground: cut off at the ground line)
     if ((body && body.face ? body.face : c.face) < 0) ctx.scale(-1, 1);

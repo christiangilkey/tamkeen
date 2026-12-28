@@ -379,13 +379,13 @@ def write_form(cid: str, form: str, aseprite: bool, lua: list) -> dict:
     marks = anims.pop("marks", None)  # (a new look's: skinmap.py)
     print(f"{cid} {form}: " + ", ".join(f"{k} {v['frames']}" for k, v in anims.items() if k != "cell"))
     return {"rig": rig, "pal": pal, "size": [w, h], "box": bbox_of(layers), "hover": rig.get("hover", 0),
-            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "marks": marks, "colours": " ".join("%02x%02x%02x" % c for c in pal.values()), "sockets": rig["sockets"], "anims": anims}
+            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "marks": marks, "twin": (rig.get("skin") or {}).get("twin"), "colours": " ".join("%02x%02x%02x" % c for c in pal.values()), "sockets": rig["sockets"], "anims": anims}
 
 
 def look_js(f: dict) -> str:
     so = ", ".join(f"{k}: [{', '.join(str(n) for n in v)}]" for k, v in f["sockets"].items())
     return (f'size: [{f["size"][0]}, {f["size"][1]}], box: [{", ".join(map(str, f["box"]))}], hover: {f["hover"]}, '
-            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}{f" marks: {f['marks']}, colours: \"{f['colours']}\"," if f["marks"] is not None else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
+            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}{f" marks: {f['marks']}, colours: \"{f['colours']}\"," if f["marks"] is not None else ""}{f' twin: "{f["twin"]}",' if f["twin"] else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
 
 
 def build(aseprite: bool) -> None:

@@ -7,14 +7,16 @@ is: a file in the art folder, but no colour off the palette). For every drawn pi
 
 - layers 1 and 2: which pixel of the standing drawing this one is (x, then y), so a pattern sits on the body as it moves;
 - layer 3: ROLE * 8 + its tone, 0 (darkest) to 7; within three pixels of an eye, 40 + (ROLE - 1) * 8 + its tone.
-  An eye's pixels have only two tones: 7 for the part that glows when a skin's eyes glow (its colour; all of it when
-  the eye is just dark), 0 for the rest (its pupil, its glint).
+  An eye's pixels have four tones: 5, 6, 7 for the part that glows when a skin's eyes glow (its colour, from its
+  darkest shade to its lightest; an eye that is just dark glows round its pupil, 7), 0 for the rest (its pupil, its glint).
 
 Roles: 0 the outline, 1 the main colour, 2 the second colour, 3 what glows, 4 the eyes. They come from the palette:
 the outline is the game's outline colour where it is a line (a filled patch of it is body); the other colours fall into
 families of like hue, the biggest being the main one. rig.json may put it right, by colour:
 
     "skin": {"glow": "#f9c22b", "second": "#ffffff #c7dcd0", "main": "...", "outline": "...", "eyes": [[50, 35], [52, 36]]}
+
+    "skin": {"twin": "second"}   Twin colours its second colour too; "lift": and lightens a dark body, so that it shows
 
 `eyes` adds pixels of the drawing to those its blink covers. `marks` (beasts_new.js) are the spots on the drawing where
 a letter or a glint fits whole, clear of the eyes and the edge.
@@ -115,9 +117,18 @@ class Roles:
                 self.tone[n] = round(1 + 6 * min(1, max(0, (self.lab[n][0] - lo) / ((hi - lo) or 1))))
         self.eye_colours = {int(v) for v in np.unique(img[eyes])}
         tinted = {n for n in self.eye_colours if 0.38 < self.lab[n][0] < 0.97 and not (self.lab[n][0] > 0.86 and np.hypot(*self.lab[n][1:]) < 0.05)}
-        if sum(int((img[eyes] == n).sum()) for n in tinted) * 4 < int(eyes.sum()):  # (a rim round a dark eye)
+        many = {n: int((img[eyes] == n).sum()) for n in self.eye_colours}
+        white = {n for n in self.eye_colours - tinted if self.lab[n][0] > 0.86}
+        if sum(many[n] for n in white) < 3 and sum(many[n] for n in tinted) * 4 < int(eyes.sum()):  # (a rim round a dark eye)
             tinted = set()
-        self.shine = tinted or {n for n in self.eye_colours if self.lab[n][0] <= 0.38}
+        self.shine = tinted
+        if not tinted and sum(many[n] for n in white) < 3:  # a dark eye glows, or a dark skin would swallow it; its
+            dark = sorted((n for n in self.eye_colours if self.lab[n][0] <= 0.38), key=lambda n: self.lab[n][0])  # pupil stays
+            self.shine = set(dark[1:]) if sum(many[n] for n in dark[1:]) * 5 >= int(eyes.sum()) else set(dark)
+        # (an eye with a white of its own needs none of that: its pupil and its edge stay as drawn)
+        shine = sorted(self.shine, key=lambda n: self.lab[n][0])
+        bright = self.lab[shine[-1]][0] if shine else 0
+        self.glow = {n: 7 if not tinted or bright - self.lab[n][0] < 0.05 else 6 if bright - self.lab[n][0] < 0.17 else 5 for n in shine}
 
     def like(self, n: int, family: list[int], count: dict) -> bool:
         def grey(v):
@@ -147,7 +158,8 @@ class Roles:
             out[at] = (OUTLINE if n in self.line else self.role[n]) * 16 + self.tone[n]
         out[filled & solid] = MAIN * 16
         out[eye] = EYE * 16
-        out[eye & np.isin(col, list(self.shine))] = EYE * 16 + 7
+        for n, tone in self.glow.items():  # (never flat: an eye keeps its own shades)
+            out[eye & (col == n)] = EYE * 16 + tone
         out[solid & grow(grow(grow(eye))) & ~eye] |= NEAR
         return out
 

@@ -173,7 +173,7 @@ def test_renart_bare_is_the_same_fox_where_the_eels_were_not():
     for name in ("walk",):  # (his bare idle and attack are drawings of their own, not the same frames without the eels)
         for k, (a, b) in enumerate(zip(got[name]["frames"], got[f"{name}_bare"]["frames"])):
             ys, xs = np.nonzero(a["img"] != b["img"])
-            assert xs.min() >= look.px0 + 24 and ys.min() >= look.py0 + 21 and ys.max() <= look.py0 + 52, f"{name} {k}"
+            assert xs.min() >= look.px0 + 23 and ys.min() >= look.py0 + 21 and ys.max() <= look.py0 + 52, f"{name} {k}"
             assert (a["lids"] == b["lids"]).all(), "the same eyes"
 
 

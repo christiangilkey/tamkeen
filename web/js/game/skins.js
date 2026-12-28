@@ -80,7 +80,7 @@ function recolour(colours, move, among = null) {
 export const OUTLINE = 0, MAIN = 1, SECOND = 2, GLOW = 3, EYE = 4; // (skinmap.py)
 const NEAR = 8;
 const DARK = 0x2e222f;
-// Eight colours, for the tones 0 (darkest) to 7, unless said otherwise. `eye`: the colour of a glowing eye (else the
+// Eight colours, for the tones 0 (darkest) to 7, unless said otherwise. `eye`: a glowing eye's three shades (else the
 // creature's own eyes stay as they are). `own`: made from the creature's own colours, [L, a, b] in and out.
 const SKINS = {
   nocturne: { // moonlight takes the colour out of things and leaves them blue; what glows still glows
@@ -91,12 +91,12 @@ const SKINS = {
   champion: { second: ramp("6e2727 9e4539 cd683d f79617 f79617 f9c22b f9c22b fbff86"), glow: ramp("f9c22b fbff86"), keepSecond: true },
   glyph: {
     main: ramp("2e222f 323353 323353 484a77 484a77 4d65b4 4d65b4 4d9be6"), second: ramp("2e222f 3e3546 3e3546 625565 625565 7f708a 7f708a 9babb2"),
-    glow: ramp("30e1b9 8ff8e2"), eye: ramp("8ff8e2")[0], letter: ramp("8ff8e2")[0], halo: ramp("0b8a8f")[0],
+    glow: ramp("30e1b9 8ff8e2"), eye: ramp("0b8a8f 30e1b9 8ff8e2"), letter: ramp("8ff8e2")[0], halo: ramp("0b8a8f")[0],
   },
   synth: {
     bands: ["9e4539 cd683d f79617 f9c22b fbff86", "b33831 ea4f36 fb6b1d f57d4a fbb954", "831c5d c32454 f04f78 f68181 fca790", "45293f 831c5d c32454 f04f78 ed8099",
       "45293f 6b3e75 905ea9 a884f3 eaaded", "2e222f 45293f 6b3e75 905ea9 a884f3"].map(ramp),
-    glow: ramp("30e1b9 8ff8e2"), eye: ramp("8ff8e2")[0],
+    glow: ramp("30e1b9 8ff8e2"), eye: ramp("0b5e65 0eaf9b 8ff8e2"),
   },
   holo: {
     bands: ["c32454 f04f78 f68181 fdcbb0", "cd683d f57d4a fca790 fdcbb0", "f79617 f9c22b fbff86 ffffff", "239063 91db69 cddf6c fbff86",
@@ -107,7 +107,7 @@ const SKINS = {
   broadcast: { own: ([L, a, b]) => { const t = Math.max(0, 0.55 - L) * 1.6; return [Math.min(1, 0.06 + L * 0.98), a * 1.15 * (1 - t) - 0.05 * t, b * 1.15 * (1 - t) - 0.02 * t]; }, scan: true },
   molten: {
     main: ramp("2e222f 2e222f 313638 3e3546 3e3546 625565 625565 7f708a"), second: ramp("2e222f 45293f 45293f 6e2727 6e2727 9e4539 b33831 ea4f36"),
-    glow: ramp("f79617 f9c22b"), eye: ramp("f9c22b")[0], crack: ramp("fb6b1d f9c22b"),
+    glow: ramp("f79617 f9c22b"), eye: ramp("cd683d f79617 f9c22b"), crack: ramp("fb6b1d f9c22b"),
   },
   chorus: { own: ([L, a, b]) => [0.46 + L * 0.5, a * 0.72, b * 0.72], line: ramp("625565")[0] },
 };
@@ -122,12 +122,15 @@ function hueOf(deg) { // a companion's hue (0..360, as beasts.js has it) as an a
 
 const tables = new Map(); // a look's colours, a skin (and hue) -> its own colours recoloured
 function ownTable(info, kind, hue) {
-  const id = `${info.colours}|${kind}|${kind === "twin" ? hue : ""}`;
+  const lift = kind === "twin" && info.twin === "lift";
+  const id = `${info.colours}|${kind}|${kind === "twin" ? `${hue}|${lift}` : ""}`;
   if (!tables.has(id)) {
     const h = kind === "twin" ? hueOf(hue) : 0;
+    const glad = (L) => (lift ? Math.max(L, 0.4 + L * 0.56) : L); // (a black body in its companion's colour, not nearly black)
     const move = kind === "twin" ? ([L]) => { const c = 0.2 - Math.abs(L - 0.68) * 0.15; return [L, Math.cos(h) * c, Math.sin(h) * c]; } : SKINS[kind].own;
     // (a Twin's darks are lifted a little: on a black cat too, the companion's colour must show)
-    tables.set(id, recolour(info.colours, kind === "twin" ? (v) => move([toned(v[0], Math.max(0, Math.min(7, (v[0] - 0.25) * 10))), 0, 0]) : move, SKINS[kind].among));
+    tables.set(id, recolour(info.colours, kind === "twin" ? (v) => move([glad(toned(v[0], Math.max(0, Math.min(7, (v[0] - 0.25) * 10)))), 0, 0]) : move, SKINS[kind].among));
+    if (lift) tables.get(id).set("deep", nearest([0.37, Math.cos(h) * 0.11, Math.sin(h) * 0.11]).c);
   }
   return tables.get(id);
 }
@@ -137,7 +140,7 @@ const pick = (list, tone) => list[Math.min(list.length - 1, Math.floor((tone * l
 
 /**
  * A sheet of frames (RGBA `px`, `w` x `h`: the frames, the eyelids in a row below) in skin `tint` ({kind, hue}), in
- * place. `map`: the same sheet's `_skin.png`, read by readMap. `info`: the look, {cell: [width, height, ...], box, marks, colours}.
+ * place. `map`: the same sheet's `_skin.png`, read by readMap. `info`: the look, {cell: [width, height, ...], box, marks, colours, twin}.
  */
 export function paintSkin(px, map, w, h, tint, info) {
   const skin = SKINS[tint.kind];
@@ -151,14 +154,14 @@ export function paintSkin(px, map, w, h, tint, info) {
     const x = i % w, y = (i / w) | 0, sx = map[k], sy = map[k + 1], role = map[k + 2] >> 4, tone = map[k + 2] & 7, near = map[k + 2] & NEAR;
     const key = (px[k] << 16) | (px[k + 1] << 8) | px[k + 2], bright = light(px[k], px[k + 1], px[k + 2]);
     if (role === EYE) { // an eye stays as it is, or its colour glows if the skin's eyes do
-      if (skin.eye && tone === 7) set(px, k, skin.eye);
+      if (skin.eye && tone >= 5) set(px, k, skin.eye[tone - 5]); // (its pupil and its glint stay)
       continue;
     }
     if (role === OUTLINE) { if (skin.line) set(px, k, skin.line); continue; }
     if (own) {
-      if (kind === "twin" && role !== MAIN) continue;
+      if (kind === "twin" && role !== MAIN && !(info.twin && role === SECOND)) continue;
       if (skin.keep && role === GLOW) continue;
-      if (key === DARK && !skin.line) continue;
+      if (key === DARK && !skin.line) { if (kind === "twin" && info.twin === "lift") set(px, k, own.get("deep")); continue; }
       set(px, k, own.get(key) || nearest(lab([px[k], px[k + 1], px[k + 2]])).c);
       if (skin.scan && ((y % ch) & 1) && !near) set(px, k, darker([px[k], px[k + 1], px[k + 2]]));
       continue;

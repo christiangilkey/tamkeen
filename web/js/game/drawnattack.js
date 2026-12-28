@@ -31,8 +31,9 @@ export function attackFrame(a, clip, now) {
   return -1;
 }
 
-/** The two sides' attacks: {on(ev), pose(side, look, c, index, body)}. `time()`: the battle's clock, seconds. */
-export function attackDrawer({ time = () => 0 } = {}) {
+/** The two sides' attacks: {on(ev), pose(side, look, c, index, body)}. `time()`: the battle's clock, seconds.
+ * `calm()`: the player asked for less motion: no leaps (the pose's `down`: how many px lower to draw it) and no sparks. */
+export function attackDrawer({ time = () => 0, calm = () => false } = {}) {
   const clips = { me: null, foe: null };
   function on(ev) {
     if (!ev || (ev.side !== "me" && ev.side !== "foe")) return;
@@ -59,7 +60,8 @@ export function attackDrawer({ time = () => 0 } = {}) {
     if (frame < 0 || (c.moving && !c.dashing && frame > strikeFrame(a))) { clips[side] = null; return null; }
     // (head over heels, spinning, or half in the ground: its everyday picture, as those moves were made with)
     if (body && (Math.abs(body.turn || 0) > 0.35 || (body.flip ?? 1) !== 1 || body.sink > 0 || body.hide || body.dig)) return null;
-    return { anim: "attack", frame, eyes: "open" };
+    const less = calm(), show = less && a.calm ? a.calm[frame] : frame;
+    return { anim: "attack", frame: show, eyes: "open", ...(less && a.up ? { down: a.up[show] } : {}) };
   }
   return { on, pose };
 }

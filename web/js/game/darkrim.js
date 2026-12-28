@@ -9,7 +9,7 @@ export const RIM = [143, 211, 255];
 export const lumOf = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 // A creature is dark when at least this share of the pixels inside its outline is as dark as the outline nearly is.
-// Measured on the eighteen: Bayun 0.84, Alitaptap 0.52, Kraisorn just under 0.40; the next one is 0.34.
+// Measured on the eighteen: Bayun 0.84, Alitaptap 0.52, Laurin just under 0.40; the next one is 0.34.
 export const DARK_PIXEL = 60, DARK_SHARE = 0.38;
 
 /** The share of dark pixels inside the outline of the picture in `px` (RGBA, `w` x `h`), or of its part `w0` wide. */

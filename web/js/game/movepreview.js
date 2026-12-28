@@ -7,7 +7,7 @@ import { TILE, newLiveBattle, step, useNow, view } from "./livebattle.js";
 import { rng } from "./genome.js";
 import { attackDrawer } from "./drawnattack.js";
 import { motionDrawer } from "./motiondraw.js";
-import { FRAME, animAt, composeCreature, dashOf, drawLiving, drawingOf } from "./render.js";
+import { FRAME, animAt, composeCreature, dashOf, drawLiving, drawingOf, strideWatch } from "./render.js";
 
 export const COLS = 15, ROWS = 7;             // the field, in the battle's own squares (three of them fit a phone's sheet)
 export const FIELD = { w: COLS * TILE, h: ROWS * TILE };
@@ -46,6 +46,7 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   const frames = new Map();
+  const strides = strideWatch();
   const frameOf = (side, look, pose) => { // (render.js composes a creature with what it wears, once per pose)
     const key = `${side}|${pose.anim}|${pose.frame}|${pose.eyes || ""}`;
     if (!frames.has(key)) { frames.set(key, null); composeCreature(look, pose).then((c) => frames.set(key, c)).catch(() => {}); }
@@ -71,7 +72,9 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
     const winged = looks && !!anims.fly;
     const body = MD.pose(side, c, { winged, face: c.face });
     if (c.under && !(body && body.dig)) return;
-    const pose = DA.pose(side, f.look, c, 0, body) || (body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, dashOf(f.look), ms)
+    const blow = DA.pose(side, f.look, c, 0, body);
+    const turn = strides(side, f.look, blow || c.air || c.dashing || (body && body.fly) ? null : !!c.moving, ms, (p) => frameOf(side, f.look, p));
+    const pose = blow || turn || (body && body.fly && winged ? animAt(f.look, "fly", ms) : c.air ? animAt(f.look, dashOf(f.look), ms)
       : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", ms) : animAt(f.look, "idle", ms, side === "me" ? 0 : 1));
     const img = frameOf(side, f.look, pose);
     let lift = 0;

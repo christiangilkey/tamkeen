@@ -18,7 +18,7 @@ import { hungrySignHtml } from "./hunger-ui.js";
 import { elementBadge } from "./movesui.js";
 import { newLook } from "./creatureart.js";
 import { groundLum, rimWatch } from "./darkrim.js";
-import { animAt, composeCreature, dressEgg, drawLiving, eggFile, isDark, loadImage } from "./render.js";
+import { animAt, composeCreature, dressEgg, drawLiving, eggFile, isDark, loadImage, strideWatch } from "./render.js";
 
 // Screen dots for each of the art's: the one at home twice the art's size; the others about one and a half, so the
 // widest creature is wholly inside its window with room to spare (creatureplaces.zoomOf makes it a whole number of the
@@ -138,6 +138,7 @@ function scene(g, zoom = ZOOM_CARD) {
   const it = { el, dirty: true, seen: false, ready: false, draw }; // (`ready`: its land and its own picture are drawn)
   let ctx = null, map = null, win = null, actor = null, ground = null, props = [], shadow = null, eggPic = null, cracks = [], bed = null, clock = 0, groundAt = 0, room = null, shownAs = "";
   const frames = {};
+  const strides = strideWatch();
   const frameOf = (pose) => {
     const key = `${pose.anim}|${pose.frame}|${pose.eyes}`;
     if (!(key in frames)) {
@@ -248,7 +249,7 @@ function scene(g, zoom = ZOOM_CARD) {
     // What this frame would show. The same as the last one drawn (a creature standing between two blinks, an egg
     // between two rocks): the picture is left as it is, so a window at rest costs nothing.
     const list = ground ? props : [];
-    const pose = egg ? null : actor.moving ? animAt(look, "walk", actor.walked) : animAt(look, "idle", still ? 0 : now, g.seed);
+    const pose = egg ? null : (!still && strides("it", look, !!actor.moving, now, frameOf)) || (actor.moving ? animAt(look, "walk", actor.walked) : animAt(look, "idle", still ? 0 : now, g.seed));
     const lean = egg && !still ? Math.round(eggLean(hatchShare(g), clock, g.seed) * LEAN_STEPS) / LEAN_STEPS : 0;
     let cells = 0;
     for (const o of list) cells = cells * 7 + propCell(o.p, now, still);

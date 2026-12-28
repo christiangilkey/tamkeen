@@ -435,7 +435,7 @@ async function sheetOf(b, name, look) {
   const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const data = ctx.getImageData(0, 0, c.width, c.height);
-  paintSkin(data.data, readMap(pixelsOf(map), c.width, c.height), c.width, c.height, tint, { cell: b.anims.cell, box: b.box, marks: b.marks, colours: b.colours });
+  paintSkin(data.data, readMap(pixelsOf(map), c.width, c.height), c.width, c.height, tint, { cell: b.anims.cell, box: b.box, marks: b.marks, colours: b.colours, twin: b.twin });
   ctx.putImageData(data, 0, 0);
   return keepSkin(key, c);
 }
@@ -572,6 +572,37 @@ export function animAt(look, name, ms, seed = 0, speed = 1) {
   const loop = Math.floor(t0 / total);
   const blink = anim === "idle" && frame === 0 && t < 150 && (((loop + seed) % 3) + 3) % 3 === 0;
   return { anim, frame, eyes: blink ? "blink" : "open", done: false };
+}
+
+/**
+ * For a creature that stands in another shape than it walks in (Cuelebre: coiled up, then stretched out): its in-between
+ * frames (`uncoil` in beasts_new.js), forwards as it sets off and backwards as it stops. Only the picture: it moves at
+ * once. Turned round halfway, it goes back from the frame it is at. One watch for each scene:
+ *   watch(who, look, moving, now, frameOf)   the pose to show now, or null: show its usual one
+ * `moving` null: it is doing something else (hit, flying, a blow) and is simply coiled up again after it. `frameOf(pose)`: the
+ * scene's own picture of a pose, or nothing while that is being made; they are asked for the first time it is seen, and
+ * until they are all there it goes on without them. Every other creature: always null.
+ */
+export function strideWatch() {
+  const all = new Map(); // who -> {at: how far uncoiled, ms; last; ready}
+  return (who, look, moving, now, frameOf) => {
+    const a = look && look.stage !== "egg" && drawingOf(look).anims.uncoil;
+    if (!a) return null;
+    const total = a.ms.reduce((s, v) => s + v, 0), end = moving ? total : 0;
+    let s = all.get(who);
+    if (!s || s.look !== look || !(now >= s.last && now - s.last < 500)) all.set(who, (s = { look, at: end, last: now, ready: !!(s && s.look === look && s.ready) }));
+    const dt = now - s.last;
+    s.last = now;
+    if (!s.ready) s.ready = a.ms.map((_, frame) => frameOf({ anim: "uncoil", frame, eyes: "open" })).every(Boolean);
+    if (moving == null) s.at = 0;
+    if (moving == null || !s.ready) { if (moving != null) s.at = end; return null; }
+    const from = s.at;
+    s.at = end > from ? Math.min(end, from + dt) : Math.max(end, from - dt);
+    if (s.at === end) return null;
+    let t = s.at, frame = 0;
+    while (frame < a.frames - 1 && t >= a.ms[frame]) t -= a.ms[frame++];
+    return { anim: "uncoil", frame, eyes: "open", done: false };
+  };
 }
 
 /**

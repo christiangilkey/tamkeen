@@ -10,7 +10,7 @@ import { h } from "../app.js";
 import { BASE_STATS, VARIANTS, prizeOf } from "./data.js";
 import { describe, isGrown } from "./genome.js";
 import { fighter } from "./battle.js";
-import { animAt, composeCreature, drawLiving, icon } from "./render.js";
+import { animAt, composeCreature, drawLiving, icon, strideWatch } from "./render.js";
 import { openModal } from "../components/modal.js";
 import { t } from "../i18n.js";
 import { variantOptions } from "./rules.js";
@@ -51,6 +51,7 @@ export function livingStage(g) {
   ctx.imageSmoothingEnabled = false;
   const look = describe(g);
   const frames = {};
+  const strides = strideWatch();
   const frameOf = (pose) => {
     const key = `${pose.anim}|${pose.frame}|${pose.eyes}`;
     if (!(key in frames)) {
@@ -77,7 +78,7 @@ export function livingStage(g) {
       if (me.restUntil) me.to = EDGE + Math.random() * (STAGE_W - 2 * EDGE);
       me.restUntil = now + 2500 + Math.random() * 3500;
     }
-    const pose = moving ? animAt(look, "walk", me.walkMs) : animAt(look, "idle", now, g.seed);
+    const pose = strides("me", look, moving, now, frameOf) || (moving ? animAt(look, "walk", me.walkMs) : animAt(look, "idle", now, g.seed));
     const pic = frameOf(pose);
     ctx.clearRect(0, 0, STAGE_W, STAGE_H);
     if (pic) {

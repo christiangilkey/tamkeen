@@ -38,7 +38,7 @@ import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate, strideWatch, warmArt } from "./render.js";
 import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, countCourseWords, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
@@ -193,6 +193,7 @@ export function habitat() {
   // A frame is shown only when every picture it draws is in: one still missing one is taken back, the last whole frame
   // staying up, and a place that had to wait for its pictures comes in with a short fade (render.js sceneGate).
   const frameGate = sceneGate(canvas);
+  const strides = strideWatch(); // (Cuelebre uncoils as it sets off: render.js)
   /** How big the creature is drawn: two thirds outside (2 screen pixels per pixel against the world's 3), else 1. */
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
@@ -1661,10 +1662,11 @@ export function habitat() {
       // slower asleep).
       const moving = pet.moving;
       const rise = drawingOf(look).anims.rise;
-      const pose = pet.air > 0 ? animAt(look, "fly", pet.walkMs)
+      const turn = strides("pet", look, pet.air > 0 || (rise && pet.stand > 0 && pet.stand < 1) ? null : !!moving, now, (p) => creatureFrame(look, p));
+      const pose = turn || (pet.air > 0 ? animAt(look, "fly", pet.walkMs)
         : rise && pet.stand > 0 && pet.stand < 1 ? { anim: "rise", frame: Math.min(rise.frames - 1, Math.floor(pet.stand * rise.frames)), eyes: "open" }
         : moving ? animAt(look, "walk", pet.walkMs)
-        : asleep ? animAt(look, "rest", now * 0.6) : animAt(look, "idle", now); // (its own resting picture when it has one: Kraisorn sits down; else as it stands)
+        : asleep ? animAt(look, "rest", now * 0.6) : animAt(look, "idle", now)); // (its own resting picture when it has one: Kraisorn sits down; else as it stands)
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);
