@@ -6311,6 +6311,15 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lb-same.rp-on > .lb { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: 100%; display: flex; flex-direction: column; }
 .lb-same.rp-on > .lb > .lb-stage { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
 .lb-same.rp-on > .lb > :not(.lb-top, .lb-stage, .lb-foot, .adv-foot, .lb-end) { display: none; }
+/* (no streaks, spot-check luck or practice line in a fight, as in Adventure) */
+.lb-same.card-fight :is(.lb-combo, .rp-bar, .rv-docked .rv-streak, .rv-docked .rv-boost, .rv-docked .rv-speedline) { display: none !important; }
+.lb-same .lb-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12);
+  border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; pointer-events: none; }
+.lb-same .lb-cardcancel { position: absolute; left: var(--s-8); top: 0; z-index: 3; min-height: 44px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-s); line-height: var(--lh-text);
+  background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-14); font-weight: 700; touch-action: manipulation; }
+.lb-same .lb-cardcancel:hover:not(:disabled) { background: var(--game-night-3); }
+.lb-same .lb-cardcancel:active { transform: translateY(2px); }
+.lb-same :is(.lb-say, .lb-cardcancel)[hidden] { display: none; }
 /* a computer: the game on the left half, the buttons or the card on the right */
 @media (min-width: 900px) {
   .lb-same:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;

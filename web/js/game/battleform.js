@@ -17,6 +17,12 @@ export const CHOICE = new Set(["ranked", "class", "friend", "practice"]);
 
 const LINES = { wild: "Wild encounter", gym: "Champion", rental: "Rental duel", practice: "Practice rival", friend: "Battle", ranked: "Ranked", class: "Class battles", raid: "Raid" };
 
+/** How the fights of cards are kept as hard and as long as the same fights with questions are (livebattle.js cardPower,
+ *  foePower): measured, not guessed: tools/game_sim/gym-trials.mjs, with and without --cards. */
+export const CARD_TUNE = { wild: 1, rental: 1.15, gym: 1, rowan: 1.15, hale: 1.3, mirage: 1.25, zenith: 1.4 };
+/** The strengths of a fight of cards of this kind (`leader`: the champion's id). */
+export const tuneOf = (kind, leader = null) => ({ cardPower: 1, foePower: (kind === "gym" && CARD_TUNE[leader]) || CARD_TUNE[kind] || 1 });
+
 /** The kind of battle a setup is: its mode, but for the practice rival (a rental battle by its mode). */
 export const kindOf = (setup = {}) => (setup.net && setup.net.adventure ? "adventure" : setup.net && setup.net.raid ? "raid" : setup.practice ? "practice" : setup.mode || "wild");
 
@@ -28,5 +34,6 @@ export function formOf(setup = {}) {
     question: kind === "raid" ? "walk" : CHOICE.has(kind) ? "choice" : "card",
     pause: !net || kind === "adventure" || (kind === "raid" && !!net.practice),
     line: LINES[kind] || "",
+    tune: tuneOf(kind, setup.rival && setup.rival.gym),
   };
 }

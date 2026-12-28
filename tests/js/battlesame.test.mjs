@@ -23,7 +23,7 @@ test("off, the stylesheet is as before: each new rule needs a class only the swi
   const rules = part.slice(part.indexOf("*/") + 2).replace(/\/\*[\s\S]*?\*\//g, "");
   let seen = 0;
   for (const m of rules.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
-    for (const one of m[1].trim().split(/,(?![^(]*\))/)) { seen++; assert.match(one, /\.lb-same|\.lb-foot|\.lb-line|\.lbq-card/, one.trim()); }
+    for (const one of m[1].trim().split(/,(?![^(]*\))/)) { seen++; assert.match(one, /\.lb-same|\.lb-foot|\.lb-line/, one.trim()); }
   }
   assert.ok(seen > 25);
   assert.doesNotMatch(css.slice(0, from), /\.lb-same|\.lb-foot|\.lb-line/);

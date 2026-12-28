@@ -25,7 +25,8 @@ test("the X opens the leave box with a question up: no early return on a questio
 test("pause works with a question up, and in an Adventure run", () => {
   const pause = fn("pause");
   assert.doesNotMatch(pause, /\|\| b\.quiz\) return/);
-  assert.match(pause, /if \(NET && !ADV\) \{ if \(!help\) leave\(\); return; \}/, "only a battle against a person can't be paused");
+  assert.match(pause, /if \(!HOLDS\) \{ if \(!help\) leave\(\); return; \}/, "only a battle against a person can't be paused");
+  assert.match(src, /const HOLDS = !NET \|\| ADV \|\| \(SAME && FORM\.pause\);/, "(and with battle_same a raid whose others are helpers can)");
   assert.doesNotMatch(pause, /const leave\b/, "a local named leave would hide the X's leave() called above it (Cannot access 'leave' before initialization)");
   assert.match(pause, /hideQuiz\(\)/);
 });

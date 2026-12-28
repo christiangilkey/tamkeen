@@ -52,6 +52,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
+import { cardFight } from "./battlecard.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -217,10 +218,16 @@ export function runLiveBattle(setup, vocab) {
   // quicker" closes the question at once with the right answer shown and said; out-answered attacks do half damage).
   const RACING = feature("battle_race");
   const NET = setup.net || null; // (a ranked battle against a person on another device)
+  // Every battle on Adventure's screen (prototype battle_same; the owner, 2026-12-27): the same bars, picture, line and
+  // buttons, half and half on a computer (app.css .lb-same). What differs from one kind to the next is battleform.js's.
+  const SAME = feature("battle_same");
+  const FORM = formOf(setup);
+  const CARDS = SAME && !NET && FORM.question === "card"; // a move opens one of the player's own flashcards, as in Adventure (battlecard.js)
   const b = NET ? NET.start({ ask, aim: AIMING })
-    : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
+    : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING && !CARDS, ...(CARDS ? { cardMode: true, ...FORM.tune } : {}),
       v2: feature("battle_moves_v2"), breakProps: feature("breakable_props"), // (a battle against a person online keeps its rocks: both devices play the same)
-      focus: feature("pve_focus") && (setup.mode === "wild" || setup.mode === "gym") }); // (against the game: no bonus for speed, "I don't know")
+      focus: feature("pve_focus") && !CARDS && (setup.mode === "wild" || setup.mode === "gym") }); // (against the game: no bonus for speed, "I don't know")
+  if (CARDS) b.nextHint = Infinity; // (no hint cards to find: there is no question for them to help with)
   const E = NET ? NET.engine : { step, answer, input, fire };
   // A live raid (prototype "raid_live", raidlive.js): up to 8 players against a raid boss. The same screen: the rival
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
@@ -242,10 +249,6 @@ export function runLiveBattle(setup, vocab) {
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
   const HOLDING = !!b.v2;
   const CANCEL = feature("cancel_card") && !NET && ["wild", "gym", "rental"].includes(setup.mode); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
-  // Every battle on Adventure's screen (prototype battle_same; the owner, 2026-12-27): the same bars, picture, line and
-  // buttons, half and half on a computer (app.css .lb-same). What differs from one kind to the next is battleform.js's.
-  const SAME = feature("battle_same");
-  const FORM = formOf(setup);
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
@@ -2564,6 +2567,7 @@ export function runLiveBattle(setup, vocab) {
       switch (ev.kind) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;
+        case "card-open": if (cards) cards.open(); break; // (Adventure's own: adventure-ui.js)
         case "pickup": float(t("Hint card!"), x, y - 30, "strong"); play("power", null, x, y); sfx("lucky"); break;
         case "meaning": sfx("surprise"); break; // (no banner: it covered the patches; the box at the top says what to do)
         case "meaning-done": { // (only my own reach the screen: raidlive.js forMe)
@@ -3071,6 +3075,10 @@ export function runLiveBattle(setup, vocab) {
     box.append(btn);
   }
 
+  // ----- the player's own card for an attack (prototype battle_same; battlecard.js) -----
+  const cards = CARDS ? cardFight({ b, wrap: el, arena: $(".lb-arena"), canvas, foot: lineEl, over: () => b.over || closed,
+    tell: (events) => { pending = [...(pending || []), ...events]; } }) : null; // (shown once the world carries on)
+
   // ----- pausing -----
   // (the app away holds it still too: no frames come then. The page's "hidden" isn't asked: a phone that never said
   // "shown" again kept the battle frozen with the app in front, game/away.js)
@@ -3103,7 +3111,9 @@ export function runLiveBattle(setup, vocab) {
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
-    const text = race ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
+    const text = CARDS ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
+      : RAID && !ADV ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("The ground matters: look under your creature to see what it does.")}`
+      : race ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
@@ -3195,9 +3205,9 @@ export function runLiveBattle(setup, vocab) {
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
-      `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
+      CARDS ? t("{0} cards answered in fights", answers.cards || 0) : `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
-      pay.tags.includes("flawless") ? icon("trophy") + " Not one wrong answer: the Champion colouring and the move Perfect Form are now open." : "",
+      pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",
       pay.tags.includes("comeback") ? icon("trophy") + " Won from the brink: the Champion colouring and the move Second Wind are now open." : "",
       pay.egg ? icon("egg_mystery") + " The wild creature left you an egg." : "",
       pay.both ? `${icon("check")} A battle and your flashcards, both done today: +${pay.both.xp} XP · ${icon("coin")} ${pay.both.coins} coins` : "",
@@ -3348,7 +3358,7 @@ export function runLiveBattle(setup, vocab) {
     v = viewNow();
     if (RAID && v.raid && v.raid.mood !== moodShown) showMood(v.raid.mood);
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
-    if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
+    if ((!b.quiz || WALK || SAME) && !b.aiming && !paused()) moveCamera(dt); // (battle_same: a card makes the picture smaller, the creature stays in it)
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering
     if (pointer && !pointer.focus && (!b.quiz || WALK) && !paused()) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
@@ -3372,11 +3382,13 @@ export function runLiveBattle(setup, vocab) {
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
     paintExtra();
+    if (cards) cards.place();
   }
 
   function close() {
     if (closed) return;
     closed = true;
+    if (cards) cards.stop();
     player.stop();
     stopDevice();
     releasePad();

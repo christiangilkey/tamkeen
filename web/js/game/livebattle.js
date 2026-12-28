@@ -265,13 +265,16 @@ export function brainOf(skill = 0.7, over = null) {
  *                 place of a question, the world stands still while it is open (step does nothing), and cardAnswer(b, ...)
  *                 sets the move off at power 1 whether the card was remembered or not: the grade goes to the card
  *                 scheduler only (the owner, 2026-12-18: "you should attack either way"), no chain, no speed bonus
+ *   cardPower     (prototype battle_same) what a card's attack is multiplied by, and `foePower` the rival's: the fights were
+ *                 tuned with questions, chains of right answers and defend questions, and these keep them as hard and as
+ *                 long as they were without (battleform.js CARD_TUNE, from tools/game_sim/gym-trials.mjs --cards). 1: as given
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
  *                 three attacks and one other move (fitMoves), the new shapes (data.js LIVE_V2)
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
   brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false,
-  breakProps = false, focus = false, cardMode = false } = {}) {
+  breakProps = false, focus = false, cardMode = false, cardPower = 1, foePower = 1 } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
@@ -281,7 +284,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0, cards: 0 },
-    quiz: null, cardMode: !!cardMode && !race, focus: !!focus && !race, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, cardMode: !!cardMode && !race, cardPower: Number(cardPower) || 1, foePower: Number(foePower) || 1, focus: !!focus && !race, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -604,7 +607,7 @@ export const CARD_FAST_MS = 1000;
  * The open card answered (option `cardMode`): `ms` is how long it was looked at, `remembered` only for the screen (the
  * move is the same either way: the owner, 2026-12-18, "they shouldn't be penalized for answering the cards honestly").
  * Under CARD_FAST_MS the card stays open for the next one and nothing goes off ({kind: "card-fast"}). Otherwise the move
- * goes at power 1 (or the aim moment opens first). Returns the events; the first is {kind: "card-answer", ...}.
+ * goes at power 1, or the battle's `cardPower` (or the aim moment opens first). Returns the events; the first is {kind: "card-answer", ...}.
  */
 export function cardAnswer(b, { remembered = false, ms = Infinity } = {}) {
   const qz = b.quiz;
@@ -617,9 +620,9 @@ export function cardAnswer(b, { remembered = false, ms = Infinity } = {}) {
   const events = [{ kind: "card-answer", side: "me", move: m.id, remembered: !!remembered, x: f.x, y: f.y }];
   if (f.fainted) return events;
   if (b.aimMode && b.aimMoment && m.kind === "attack") {
-    b.aiming = { move: m.id, power: 1, surged: false, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
+    b.aiming = { move: m.id, power: b.cardPower, surged: false, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
     events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
-  } else use(b, "me", m.id, 1, events, { version: qz.version || null });
+  } else use(b, "me", m.id, b.cardPower, events, { version: qz.version || null });
   return events;
 }
 /** The open card put away unanswered (the cards closed, the creature changed): no move, no cooldown. */
@@ -787,7 +790,7 @@ function rivalUse(b, side, moveId, events, version = null) {
   const right = b.rand() < b.foeForm;
   if (!right) { b.foeCombo = 0; fail(b, f, m, "wrong", events, version); return; }
   const fast = b.rand() < b.brain[side].fast;
-  const power = (fast ? 1.1 : 1) * COMBO[Math.min(b.foeCombo, COMBO.length - 1)];
+  const power = (fast ? 1.1 : 1) * COMBO[Math.min(b.foeCombo, COMBO.length - 1)] * b.foePower;
   b.foeCombo = fast ? Math.min(COMBO.length - 1, b.foeCombo + 1) : 0;
   // The answer race: the player (not the computer playing for them) gets a dodge question about the attack.
   // (`autoDodge`: the computer playing for the player gets them too: trials, tools/game_sim/gym-trials.mjs)
@@ -1821,5 +1824,8 @@ export function usePotion(b) {
 /** What rules.finishBattle needs to know once a battle is over. */
 export function battleResult(b) {
   const asked = b.answers.right + b.answers.wrong;
-  return { mode: b.mode, won: !!b.won, flawless: !!b.won && b.answers.wrong === 0 && asked >= 3, comeback: !!b.won && b.brink, rival: b.rival };
+  // (a fight of cards has no wrong answers, and a card marked "Not remembered" must never cost anything: there the feat is
+  // a win with every creature still standing)
+  const flawless = b.cardMode ? b.answers.cards >= 3 && b.mine.every((f) => !f.fainted) : b.answers.wrong === 0 && asked >= 3;
+  return { mode: b.mode, won: !!b.won, flawless: !!b.won && flawless, comeback: !!b.won && b.brink, rival: b.rival };
 }
