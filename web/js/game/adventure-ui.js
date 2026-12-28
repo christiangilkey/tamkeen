@@ -446,6 +446,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
    * at its doors, so closing the app on the road loses nothing. What `record` saves at the area's end takes its place. */
   function keepWin() {
     if (!run || recorded || !a || a.over) return;
+    if (keep) { keep.save(); return; } // (prototype adv_resume saves the road itself; a second save beside it would look like the run going on elsewhere, and close the screen)
     const copy = JSON.parse(JSON.stringify(run));
     A.areaDone(copy, { ...AB.result(a), won: true, areas: 1 });
     if (A.runOver(copy)) return;

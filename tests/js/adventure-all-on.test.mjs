@@ -46,3 +46,8 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     const r = AB.result(a); assert.ok(a.over && r.won); assert.equal(r.road.area, "market");
   });
 }
+test("a boss beaten in his own place is saved by the resume's own keeper when that is on: a second save beside it would close the screen as \"gone on elsewhere\"", () => {
+  const f = src.slice(src.indexOf("  function keepWin() {"), src.indexOf("  function record() {"));
+  assert.match(f, /if \(keep\) \{ keep\.save\(\); return; \}/); assert.ok(f.indexOf("keep.save()") < f.indexOf("game.advRun ="));
+  assert.equal([...src.slice(src.indexOf("  let shut = () => {};")).matchAll(/game\.advRun = /g)].length, 2, "no other save while an area is open: this one, and the area's end");
+});
