@@ -1369,6 +1369,9 @@ body.rv-open { overflow: hidden; }
 /* typing, the keyboard up: the box one writes in is never under the fade or the arrow, and the answers are one line high */
 .live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-scroll { -webkit-mask-image: none; mask-image: none; }
 .live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-card > .pc-down, .live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-actions small { display: none; }
+/* the hand's card becomes this one (prototype cards_morph, cardmorph-ui.js): one canvas over the battle, and the card itself not seen until it lies under it */
+.pc-morph { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.live-wrap .rp-dock.papyrus.pc-wait .rv-docked :is(.rv-stage, .rv-actions) { opacity: 0; }
 /* marked and on its way: nothing is left to press but the skipping (papyruscard.js) */
 .live-wrap .rp-dock.papyrus.pc-away .rv-docked .rv-actions { visibility: hidden; }
 /* the last card has left the table: the battle has its screen back, and only the card is seen on its way up (papyruscard.js) */

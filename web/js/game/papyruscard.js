@@ -158,9 +158,10 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   seals(q)      (prototype cards_seals) the upgrades on its attack: [{img: a picture's file, dot: its seal's colour, hits: it does something to whom it hits}]
  *   sealRow(q)    the same as an element for the big card's corner, or null
  *   sound(kind)   game.js sfx
+ *   morph         (prototype cards_morph) cardmorph-ui.js newMorph(): the hand's card becomes the big one, and back; null: it is dealt
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, target = () => () => null, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, target = () => () => null, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
@@ -172,6 +173,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
   let flight = null;     // the big card on its way into the small one: {el, at, from, own}, moved by `draw`
   let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax, aim}; it outlives the cards
   let gone = null;       // the dock taken out of the way: {dock, wrap}
+  let laid = 0;          // how many cards of this attack have been laid on the table
   let beside = 0, size = 1; // the small card: how far beside the head, and the world pixels in one of its own
   const moving = new Set();
 
@@ -334,10 +336,10 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       const b = button(q);
       origin = placeOf(b);
       from = null;
-      if (b && !calm()) { lifted = b; b.classList.add("pc-lift"); }
+      if (b && !calm()) { lifted = b; b.classList.add("pc-lift"); if (morph) morph.take(b, own); }
     },
     /** The reviewer is docked in `el`. */
-    docked(el) { dock = el; drop(); if (!cards.length) show.small(); },
+    docked(el) { dock = el; drop(); if (morph) morph.docked(); if (!cards.length) show.small(); },
     /** One more small card on its way to over the creature's head. */
     small() { cards.push({ at: clock(), turned: -1, joined: false, dealt: false }); },
     /** The reviewer lays a card on the table (pages/review.js show): dealt from the attack's button when it is a new one
@@ -354,6 +356,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (row) (band ? band.lastChild.before(row) : card.append(row));
       for (const a of [...moving]) still(a);
       drop();
+      if (morph) morph.docked();
       const waits = next();
       if (waits && waits.dealt) { waits.turned = -1; return false; }
       if (!waits) show.small();
@@ -362,6 +365,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       c.at = clock();
       sound("tick");
       if (calm()) { const a = run(card, [{ opacity: 0 }, { opacity: 1 }], SHOW.fade); if (a) a.finished.then(() => still(a)).catch(() => {}); return true; }
+      if (morph && morph.start(dock, card, { seal: element(quiz()), first: !laid++ })) return true;
       const w = origin && way(card, origin, origin.w, origin.h);
       fly(true);
       const a = run(card, dealFrames(w || { x: 0, y: 200, sx: 0.4, sy: 0.4 }, (origin && origin.turn) || -12), SHOW.deal, "linear");
@@ -370,6 +374,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     },
     /** The word is shown: the small card turns with the big one. */
     turn() {
+      if (morph) morph.skip();
       turnedAt = clock();
       const c = next();
       if (c) c.turned = turnedAt;
@@ -380,6 +385,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
      *  gone: when battlecard.js has told the engine, over(): it has}. */
     mark(at = "none") {
       if (marked) return marked;
+      if (morph) morph.skip();
       const ms = clock() - turnedAt;
       const m = { ms, fast: ms < CARD_FAST_MS, last: lastCard(quiz()) };
       m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); unclear(); } r(); }; });
@@ -398,6 +404,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (back >= 0 || marked) return;
       back = clock();
       if (calm()) return;
+      const home = morph && table() === big && morph.back(big, { seal: element(quiz()) });
+      if (home && await home) return;
       const el = table(), w = el && origin && way(el, origin, origin.w);
       if (w) { fly(true); run(el, [{ transform: "none", opacity: 1 }, { transform: `translate(${w.x}px, ${w.y}px) scale(${w.sx}) rotate(${origin.turn || -10}deg)`, opacity: 0.2 }], SHOW.back, "ease-in"); }
       await new Promise((r) => later(r, SHOW.back));
@@ -411,6 +419,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (wake) wake();
       wake = null;
       for (const a of [...moving]) still(a);
+      if (morph) morph.end();
+      laid = 0;
       flight = null; gone = null; // (the dock goes with the reviewer)
       cards = []; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },
