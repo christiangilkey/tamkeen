@@ -1306,3 +1306,33 @@ body.rv-open { overflow: hidden; }
 .empty .start-words { margin: var(--s-16) 0 var(--s-24); }
 /* "Add words" steps back to an outline while it is the first words that want pressing (pages/vocab.js). */
 .vocab-add.quiet, .vocab-add.quiet:hover:not(:disabled) { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+
+/* ---------- an attack's card as a papyrus card (prototype "papyrus_cards"; the owner, 2026-12-28: "a papyrus card look
+   (all the same functionalities remain)") ---------- */
+/* Only the dock that asks for it (game/battlecard.js, `look`): the Vocab screen's reviewer, the pond's and the farm's keep
+   theirs. The art team's pictures go into the four --pc- lines and nothing else changes; until then a plain sheet with a
+   plain rim. Always a pale sheet with dark ink, whatever the theme, and all its words at 7 to 1 or more (tests/js/
+   papyruscards.test.mjs measures the colours). The card's size, its text and its fitting are the docked reviewer's own. */
+.live-wrap .rp-dock.papyrus {
+  --pc-frame: linear-gradient(var(--papyrus-rim), var(--papyrus-rim)); /* the rim: a nine-part frame picture, url("../game-art/...") */
+  --pc-frame-cut: 1;      /* how many of its pixels its edge is */
+  --pc-frame-wide: 4px;   /* how wide it is drawn (up to 12px: the card's edge) */
+  --pc-sheet: none;       /* the sheet, its middle calm: a picture, url("../game-art/...") */
+}
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card {
+  --surface: var(--papyrus); --surface-2: var(--papyrus-2); --line: var(--papyrus-2); --ink: var(--papyrus-ink); --ink-2: var(--papyrus-ink-2);
+  --teal: var(--papyrus-teal); --teal-ink: var(--game-on); --teal-tint: var(--papyrus-2); --danger: var(--papyrus-red); --danger-tint: var(--papyrus-2);
+  --plum-600: var(--papyrus-ink-2); --important-word: var(--papyrus-red); --muted: var(--papyrus-ink-2); --text: var(--papyrus-ink);
+  color: var(--ink); color-scheme: light;
+  background: var(--papyrus) var(--pc-sheet) center / 100% 100% no-repeat;
+  border-image: var(--pc-frame) var(--pc-frame-cut) / var(--pc-frame-wide) stretch;
+}
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card .rv-kind { background: var(--papyrus-2); color: var(--papyrus-ink); }
+/* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
+.rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
+.rp-dock.pc-fly > .rp-check { z-index: 7; }
+.rp-dock.pc-fly .rv-stage { position: relative; z-index: 3; } /* (over the reviewer's own top row) */
+/* marked: the ink glows (the same whatever the mark) */
+.rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
+/* the attack's button lifts as its card is drawn from it */
+.lb-moves .lb-move.pc-lift { transform: translateY(calc(-1 * var(--s-8))); filter: brightness(1.12); }

@@ -98,6 +98,8 @@ export async function cardsWaiting() {
  *   same                optional {uid}: the card on the table is kept there when the reviewer goes with it unmarked, and the
  *                       next one docked with it opens on that card (prototype cancel_card: cancelling is no way to look for
  *                       an easier one)
+ *   look                optional: a class of the dock's, for a look of its own ("papyrus": review.css .rp-dock.papyrus)
+ *   moves               optional {in, out}: the game deals the cards in and takes them off (pages/review.js cardMoves)
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
 /** A game's step for an answer went wrong: the cards go on as before, and the console says why (the owner's farm,
@@ -117,7 +119,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -143,6 +145,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   const afterAnswer = (heard, ms, then) => Promise.all([heard, new Promise((r) => setTimeout(r, ms))]).then(then);
 
   const dock = h(`<div class="rp-dock"></div>`);
+  if (look) dock.classList.add(look);
   const bar = h(`<div class="rp-bar">
     <button type="button" class="rp-calls"></button>
     <span class="rp-doing" role="status"></span>
@@ -518,6 +521,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     },
     onClose: () => end(),
     first: same ? same.uid : "",
+    cardMoves: moves && { in: (card) => moves.in(card, dock), out: moves.out },
     onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0,

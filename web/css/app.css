@@ -222,6 +222,8 @@
   --game-night: #1b1420; --game-night-2: #120e1c; --game-night-3: #2e2748;   /* the game's dark panels */
   --game-panel: #fff8e6;   /* the middle of the game sheets' frame (ui/panel_step.png; its dark twin is --game-night) */
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
+  /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
+  --papyrus: #e4d2aa; --papyrus-2: #d6c092; --papyrus-rim: #855341; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04333a; --papyrus-red: #5c1a1a;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */

@@ -9,7 +9,7 @@ import { CHAINS, COATS } from "./advcombo.js"; // (Adventure's chain effects)
 import { h, state as appState, toast } from "../app.js";
 import { icon as lineIcon } from "../icons.js";
 import { openModal } from "../components/modal.js";
-import { actionHeld, claimRightStick, controllerArea, controllerSetting, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
+import { actionHeld, claimRightStick, controllerArea, controllerSetting, onPadInput, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
@@ -61,6 +61,7 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
+import { PICTURES, newCardShow } from "./papyruscard.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -838,6 +839,8 @@ export function runLiveBattle(setup, vocab) {
 
     const lv = lightLevel(now);
     litNow = lv !== "off";
+    const cardUnder = !!SHOWS && SHOWS.on() && warned(); // (a warning somewhere: the small card goes under every one of them)
+    if (cardUnder) smallCards();
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
@@ -856,6 +859,7 @@ export function runLiveBattle(setup, vocab) {
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
@@ -869,6 +873,34 @@ export function runLiveBattle(setup, vocab) {
     drawEffects(now, dt);
     if (RAID) paintFog();
   }
+
+  // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
+  const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
+    quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
+    element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
+    button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn : null; },
+    screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
+    worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
+  }) : null;
+  const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
+  function headTop(f, i) {
+    if (!f) return 40;
+    if (!tops.has(f.look)) {
+      const img = creatureFrame("me", f, i, animAt(f.look, "idle", 0, 0));
+      if (!img) return 40;
+      let row = 0;
+      try { const d = img.getContext("2d").getImageData(0, 0, img.width, img.height).data; while (row < img.height - 1 && !d.subarray(row * img.width * 4, (row + 1) * img.width * 4).some((n, k) => k % 4 === 3 && n > 0)) row++; } catch { row = 0; }
+      tops.set(f.look, FRAME * (1 - row / img.height));
+    }
+    return tops.get(f.look);
+  }
+  function smallCards() {
+    const i = v.index.me, k = BODY();
+    SHOWS.draw(ctx, { x: v.me.x, top: v.me.y - headTop(team("me")[i], i) * k, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, (part) => (PICTURES[part] ? want(PICTURES[part]) : null));
+  }
+  /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
+  const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
+    || !!(v.adv && ((v.adv.foes || []).some((f) => !f.hidden && (f.act || f.boss || f.guardian)) || (v.adv.hazard && dangerZones(v.adv.hazard.cues).length)));
 
   /** The marks on the ground: where something is about to land (a wind-up, a beam or an area warning: gold yours, red
    * theirs), the aim, the target ring. */
@@ -3506,6 +3538,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed) return;
     closed = true;
     if (cards) cards.stop();
+    if (SHOWS) SHOWS.close();
     player.stop();
     stopDevice();
     releasePad();

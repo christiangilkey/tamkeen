@@ -49,6 +49,7 @@ import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { topBox } from "../gamepad.js";
 import { SAME_CARD, openFightCard } from "./battlecard.js";
+import { cardsBusy } from "./papyruscard.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -615,7 +616,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
   leave.textContent = CANCEL ? t("Attack anyway") : t("Skip the card");
   if (CANCEL) leave.classList.add("still");
-  leave.onclick = () => { const d = dock; leave.hidden = true; a.cancelCards = false; if (d) d.close(); a.cancelCards = CANCEL; };
+  leave.onclick = () => { if (cardsBusy()) return; const d = dock; leave.hidden = true; a.cancelCards = false; if (d) d.close(); a.cancelCards = CANCEL; };
   if (a.chosen) arena.append(leave);
   // (prototype cancel_card; the owner, 2026-12-25: "leave the card viewer and go back to moving around") while an attack's
   // card is up and not marked: the card closes, the attack doesn't go off and isn't used up, and the fight goes on from
@@ -623,8 +624,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   const cancel = h(`<button type="button" class="adv-away card-cancel" hidden></button>`);
   cancel.textContent = t("Cancel");
   a.cancelCards = CANCEL;
-  const canCancel = () => !!(CANCEL && dock && !sealDock && a.inst.quiz && a.inst.quiz.card && !a.over && !stopped);
-  pressNow(cancel, () => { if (!canCancel()) return; cancel.hidden = true; sfx("tick"); dock.close(); });
+  const canCancel = () => !!(CANCEL && dock && !sealDock && a.inst.quiz && a.inst.quiz.card && !a.over && !stopped && !cardsBusy());
+  pressNow(cancel, () => { if (!canCancel()) return; cancel.hidden = true; sfx("tick"); dock.cancel(); });
   if (CANCEL) arena.append(cancel);
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
   away.textContent = t("Step away");
@@ -856,7 +857,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
-      wrap, foot, kind: "adventure", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
+      wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
       turn: () => "",
       act: async (ans) => tell(ans),
