@@ -4,6 +4,7 @@
 // code here, and is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { SHEETS, sheets } from "./advboss-art.js";
+import { geodeBody } from "./advboss-geode-look.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", SKY = "#8fd3ff", IRON = "#7f708a", STEEL = "#c7dcd0", GOLD = "#f9c22b"; // (Resurrect 64)
@@ -60,6 +61,7 @@ export function dressMore({ ctx, cut, want, puff }) {
     if (img) ctx.drawImage(img, 0, 0, 16, 32, -8, -30, 16, 32); else { ctx.fillStyle = INK; ctx.fillRect(-5, -22, 10, 22); ctx.fillStyle = pink ? "#eaaded" : SKY; ctx.fillRect(-4, -21, 8, 20); }
     ctx.restore();
   }
+  const shell = geodeBody({ ctx, want, calm: wantsCalm });
   /** STAND-IN for the warden: a stone dome on short legs, with one crystal on its back for each piece it still has. */
   function dome(f, now, x, y) {
     const s = f.show, calm = wantsCalm(), curl = s.geode === "curls", since = s.crack ? (s.now || 0) - s.crack.at : 9, open = !!s.opens || since < 0.3, reel = since < 0.6, w = 38, h = curl ? 40 : open ? 24 : 34;
@@ -140,7 +142,7 @@ export function dressMore({ ctx, cut, want, puff }) {
       },
     },
     geode: {
-      body: (f, now, x, y) => dome(f, now, x, y),
+      body: (f, now, x, y) => shell(f, now, x, y) ?? dome(f, now, x, y), // (his own pictures: prototype adv_geode_look, or the stand-in)
       ground(f, now, v) {
         const s = f.show, dark = (v.zones || []).some((z) => z.move === "geode_dark" && !z.landed);
         for (const l of s.lights) { // the ground a light keeps clear: a ring of ticks, bold while the dark is coming
