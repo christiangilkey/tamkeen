@@ -18,7 +18,7 @@ import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCEN
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.nasnas.dir, TURN = Math.PI * 2, smooth = (u) => u * u * (3 - 2 * u);
 const INK = "#2e222f", PALE = "#c7dcd0", WHITE = "#ffffff", TAN = "#fdcbb0";
 /** Its kinds of picture: a cell's size, where its seam meets the ground in it, how tall it stands. */
-export const CELLS = { reed: { w: 100, h: 128, at: [60, 125], tall: 119 }, fog: { w: 90, h: 128, at: [14, 124], tall: 100 }, whole: { w: 146, h: 128, at: [73, 125], tall: 119 }, join: { w: 146, h: 128, at: [73, 125], tall: 119 }, rise: { w: 128, h: 128, at: [68, 125], tall: 119 } };
+export const CELLS = { reed: { w: 100, h: 128, at: [60, 125], tall: 119 }, fog: { w: 90, h: 128, at: [14, 124], tall: 100 }, whole: { w: 146, h: 128, at: [73, 125], tall: 119 }, join: { w: 146, h: 128, at: [73, 125], tall: 119 }, stuck: { w: 128, h: 128, at: [67, 125], tall: 119 }, rise: { w: 128, h: 128, at: [68, 125], tall: 119 } };
 const cellOf = (strip) => CELLS[strip.split("_")[0]];
 /** Its own colours one step up (a hit): the greys, and the reeds' greens. */
 const LIT = { ...GREY_LIGHTER, "374e4a": "547e64", "547e64": "92a984", "676633": "a2a947", "0b8a8f": "0eaf9b" };
@@ -50,11 +50,11 @@ export function halfPose({ fog, u = null, move = null, since = null, moving = fa
   }
   return at(moving ? `${who}_hop` : `${who}_idle`, loop(8), 8);
 }
-/** The two as one: which picture, {strip, i}: `t` s after they met, `left` s before they come apart. `join`: the two halves of the mask close, and the crack lights up once; `whole`: 3 to 5 swaying, 2 to 0 parting. */
+/** The two as one: which picture, {strip, i}: `t` s after they met, `left` s before they come apart. `join`: the two halves of the mask close, and the crack lights up once; `stuck`: one, and reeling; `whole`: 2 to 0 parting (3: still). */
 export function wholePose(t, left, calm = false) {
   if (left < 0.2) return { strip: "whole", i: Math.max(0, Math.min(3, Math.floor(left / 0.05))) };
   const k = Math.floor((t - BUMP_S) / LOCK_S); if (k < 4) return { strip: "join", i: Math.max(0, k) };
-  return { strip: "whole", i: calm ? 3 : [3, 4, 3, 5][Math.floor((t - BUMP_S - 4 * LOCK_S) * 5 + 1e-6) % 4] };
+  return calm ? { strip: "whole", i: 3 } : { strip: "stuck", i: Math.floor((t - BUMP_S - 4 * LOCK_S) * 7 + 1e-6) % 8 };
 }
 /** Whether something at (x, y) this wide hides the player, or ground behind it where an attack is about to land. */
 export const covers = (x, y, w, v) => hides({ x, y }, w, 96, v.me, (v.zones || []).filter((z) => (z.kind === "circle" && z.y < y - 14) || (z.kind === "line" && z.dy < -0.35) || (z.kind === "cone" && z.dy < -0.35)));
@@ -130,6 +130,7 @@ export function nasnasDress({ ctx, want, base }) {
     ctx.restore();
   }
   const spark = (x, y, big, now) => { const g = want(file("glow")); if (g) ctx.drawImage(g, (wantsCalm() ? 1 : Math.floor(now / 125) % 4) * 17, big ? 17 : 0, 17, 17, R(x) - 8, R(y) - 61, 17, 17); }; // (the gold where they join)
+  const burst = (t, x, y, calm) => { const img = want(file("burst")), i = calm ? 2 : t < BUMP_S ? 0 : 1 + Math.floor((t - BUMP_S) / 0.1); if (img && i < 5) ctx.drawImage(img, i * 92, 0, 92, 92, R(x) - 46, R(y) - 94, 92, 92); }; // (they ran into each other: it shrinks away, once)
   const shadow = (x, y, w) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(x), R(y) - 1, w, w / 5, 0, 0, TURN); ctx.fill(); };
   const lamp = (v, x, y) => { if (v.adv && v.adv.shine) v.adv.shine.push({ x, y: y - 62, r: 88, k: 0.6 }); };
   const see = (a, draw) => { if (a > 0.02) { ctx.save(); ctx.globalAlpha *= Math.min(1, a); draw(); ctx.restore(); } };
@@ -186,6 +187,7 @@ export function nasnasDress({ ctx, want, base }) {
           if (ropes) { ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(ropes, Math.min(7, Math.floor(s.t * 8)) * 60, 0, 60, 104, -2, -92, 60, 104); ctx.restore(); }
           return;
         }
+        if (s.met) burst(s.now - s.met.at, x, y, calm); // (behind them, so that the two halves of the mask are seen to close)
         if (fr.t < BUMP_S && !calm) { cell("reed_hurt", 0, x + (d * APART) / 2, y, flip); cell("fog_hurt", 0, x - (d * APART) / 2, y, flip); return; }
         const left = (1 - s.t) * Math.max(0.01, s.t > 0 ? (s.now - s.metAt) / s.t : 9); // (s till they come apart)
         const now2 = wholePose(s.now - s.metAt, left, calm); cell(now2.strip, now2.i, x, y, flip, { lit: fr.lit, rim: s.now - s.metAt < 0.4 ? 0.9 : 0.45 }); spark(x, y, s.now - s.metAt < 0.4, now);
@@ -222,9 +224,6 @@ export function nasnasDress({ ctx, want, base }) {
           ctx.drawImage(img, (calm ? 2 : t < 0.1 ? 0 : t < 0.2 ? 1 : t < 0.3 ? 2 : t < 0.4 ? 3 : 4) * 192, d * 192, 192, 192, R(z.x) - 96, R(z.y) - 96, 192, 192);
         }
         if (z.move === "nas_drops" && !z.waiting && t < 0 && t > -0.5 && !calm) { const q = 1 + t / 0.5, img = want(file("drop")); ctx.drawImage(img, R(z.x) - 10, R(z.y) + 4 - 46 - R((1 - q * q) * 170)); }
-      }
-      if (s.halves === "whole" && s.met) { // they ran into each other: one burst that shrinks away, once
-        const t = s.now - s.met.at, img = want(file("burst")), i = calm ? 2 : t < BUMP_S ? 0 : 1 + Math.floor((t - BUMP_S) / 0.1); if (img && i < 5) ctx.drawImage(img, i * 92, 0, 92, 92, R(f.x) - 46, R(f.y) - 94, 92, 92);
       }
       lamp(v, f.x, f.y); // (in the dark both halves are always seen)
     },
