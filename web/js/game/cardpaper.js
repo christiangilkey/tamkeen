@@ -9,13 +9,16 @@ export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? 3 : 2);
 /** The sheet's size in game pixels, `foot` px longer than the card. */
 export const sheetOf = (cardW, cardH, foot, s) => ({ w: Math.floor(cardW / s), h: Math.floor((cardH + foot) / s) });
 
-/** An answer's words in its button: 16 px, less where the button is narrow, on two lines before they are ever cut. */
+/** An answer's words in its button: as large as fit (the word 16 px, the line under it 12), on two lines before they are ever cut. */
 export function fitLabel(x) {
   const room = x.parentElement.clientWidth - 16;
   if (!(room > 0) || x.dataset.room === `${room}/${x.textContent}`) return;
   x.dataset.room = `${room}/${x.textContent}`;
-  x.style.whiteSpace = "";
-  for (const size of ["16px", "14px", "12px"]) { x.style.fontSize = size; if (x.scrollWidth <= room && x.offsetWidth <= room) return; }
+  x.style.whiteSpace = "nowrap";
+  for (const size of x.localName === "small" ? ["12px"] : ["16px", "14px", "12px"]) {
+    x.style.fontSize = size;
+    if (x.scrollWidth <= room && x.offsetWidth <= room) return;
+  }
   x.style.whiteSpace = "normal";
 }
 
@@ -39,10 +42,11 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
   if (kind) band.lastChild.textContent = kind.textContent; // (new word, review: the reviewer's own word for it, up in the band)
   band.classList.toggle("sealed", !!seal);
   for (const [k, v] of [["show", "button_show"], ["no", "button_no"], ["yes", "button_yes"]]) el.style.setProperty(`--pc-${k}`, partUrl(v));
+  const fit = () => { for (const x of el.querySelectorAll(".rv-actions button > :is(span, small)")) fitLabel(x); };
   const lay = () => {
     const actions = el.querySelector(".rv-actions"), wrap = card.offsetParent, stage = wrap && wrap.offsetParent;
     if (!actions || !stage || !card.offsetWidth) return;
-    for (const x of actions.querySelectorAll("button > span")) fitLabel(x);
+    fit();
     const s = scaleOf(el.clientWidth, el.clientHeight);
     el.style.setProperty("--pc-s", `${s}px`);
     el.style.setProperty("--pc-w", `${card.offsetWidth}px`);
@@ -64,7 +68,10 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
   if (typeof ResizeObserver !== "undefined") {
     const o = new ResizeObserver(lay);
     for (const x of [el, card, el.querySelector(".rv-actions")]) if (x) o.observe(x);
-    watch.set(el, o);
+    // (the answers come into the same place as Show the word: nothing changes its size, so new buttons are watched for)
+    const buttons = el.querySelector(".rv-actions"), m = buttons && typeof MutationObserver !== "undefined" && new MutationObserver(fit);
+    if (m) m.observe(buttons, { childList: true });
+    watch.set(el, { disconnect() { o.disconnect(); if (m) m.disconnect(); } });
   }
   lay();
 }

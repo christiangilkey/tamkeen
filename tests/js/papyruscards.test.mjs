@@ -249,3 +249,14 @@ test("a card laid down again is there to be seen: nothing of the last one's goin
   st.set({ card: true, need: 2, got: 1 }); show.in(el); assert.equal(unseen(), false, "a finishing move's next card");
   show.end(); assert.equal(held.size, 0); show.close();
 });
+
+test("an answer's words get smaller before they go on two lines, and are never cut", async () => {
+  const { fitLabel } = await import("../../web/js/game/cardpaper.js");
+  // (a word as wide as its letters: `w` px at 16 px)
+  const word = (w, room, localName = "span") => { const x = { localName, dataset: {}, style: {}, textContent: "w" + w, parentElement: { clientWidth: room + 16 } };
+    for (const k of ["scrollWidth", "offsetWidth"]) Object.defineProperty(x, k, { get: () => (w * parseFloat(x.style.fontSize)) / 16 }); fitLabel(x); return x.style; };
+  assert.deepEqual([word(120, 130).fontSize, word(145, 130).fontSize, word(160, 130).fontSize], ["16px", "14px", "12px"]);
+  assert.equal(word(160, 130).whiteSpace, "nowrap");
+  assert.deepEqual(word(200, 130), { whiteSpace: "normal", fontSize: "12px" });
+  assert.deepEqual(word(200, 130, "small"), { whiteSpace: "normal", fontSize: "12px" });
+});
