@@ -20,7 +20,7 @@ import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
-import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, paleAt } from "./bossart.js";
+import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, lighten } from "./bossart.js";
 import { feature } from "../prototype.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
@@ -72,6 +72,10 @@ export function rigDrawer({ ctx, want }) {
     else if (it.part === "block_chest") i = o.disc === false ? 1 : 0;
     else if (it.part === "block_head") i = o.bowed ? 4 : o.lit ? 2 + (o.turn || 0) : 0;
     let src = img;
+    if (o.pale && !it.back && !line) { // (just hit: one step lighter, made once a strip)
+      src = paler.get(img);
+      if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); try { const d = g.getImageData(0, 0, src.width, src.height); lighten(d.data); g.putImageData(d, 0, 0); } catch { /* (no reading a canvas here: as it is) */ } paler.set(img, src); }
+    }
     if (it.back) { // (the two at the back, one shade darker: made once)
       src = darker.get(img);
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
@@ -79,11 +83,6 @@ export function rigDrawer({ ctx, want }) {
     ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1);
     if (line) ctx.drawImage(outlineOf(img, Math.max(1, Math.round(img.width / S.cell))), i * (S.cell + 2), 0, S.cell + 2, S.cell + 2, -S.at[0] - 1, -S.at[1] - 1, S.cell + 2, S.cell + 2);
     else ctx.drawImage(src, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
-    if (o.pale > 0 && !line) { // (just hit: this part a little paler; the parts over it cover it as ever)
-      let p = paler.get(img);
-      if (!p) { p = document.createElement("canvas"); p.width = img.width; p.height = img.height; const g = p.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = "#fdcbb0"; g.fillRect(0, 0, p.width, p.height); paler.set(img, p); }
-      ctx.globalAlpha *= o.pale; ctx.drawImage(p, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
-    }
     ctx.restore();
     return true;
   }
@@ -174,13 +173,14 @@ export function rigDrawer({ ctx, want }) {
       if (inp.pose === "wake" && !e.woke) { e.woke = true; if (!calm) ART.once("wake", f.x, f.y, now); }
       o.stuck = S.stuck && S.stuck.limb; o.bowed = inp.pose === "bow" || !!S.peace;
       if (f.hurt && !e.hurt && !calm && now - (e.hitAt ?? -1e9) >= HIT_GAP) e.hitAt = now;
-      e.hurt = f.hurt; o.pale = paleAt(now - (e.hitAt ?? -1e9));
+      e.hurt = f.hurt; o.pale = lightAt(now - (e.hitAt ?? -1e9));
       if (inp.pose === "sweep" && !calm && inp.t >= inp.at) { const q = rig.limbs[inp.limb]; ART.trailTo("sweep", q.x, q.y + 2, now); }
       if (S.roll && !S.roll.still && !calm) ART.trailTo("disc", S.roll.x, S.roll.y + 6, now);
       if (inp.pose === "bowl" && S.disc && inp.t >= inp.at * 0.35 && inp.t <= f.act.warnEnd + 0.1) { o.disc = false; o.hand = inp.limb; } // (off its chest and into its hand)
     }
     if (R.under && !f.leaving) R.under(ctx, S, calm);
     for (const b of S.bits || []) { shade(b.x, b.y, 14, 4); blit(armOnGround(), b.x, b.y + 3); }
+    if (S.rig === "witness" && DRAWN.witness) cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm); // (beside the pillar, behind the limbs he still uses)
     ctx.save();
     if (f.leaving && S.rig !== "witness") ctx.globalAlpha = 1 - Math.max(0, f.leaveT - 0.5) * 2;
     if (f.hop) ctx.translate(0, -f.hop);
@@ -189,7 +189,7 @@ export function rigDrawer({ ctx, want }) {
     if (o.hand) { const q = rig.limbs[o.hand]; piece("disc", 0, 32, 32, 16, 16, q.x, q.y - q.z - 4); }
     ctx.restore();
     if (S.took && v.me && S.now - S.took.at < 0.9) hatShape(ctx, Math.round(v.me.x), Math.round(v.me.y) - 34 - (calm ? 0 : Math.round(Math.sin(Math.min(1, (S.now - S.took.at) * 2.4) * Math.PI) * 14)), S.took.n); // (its hat, on you)
-    if (S.rig === "witness") cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
+    if (S.rig === "witness" && !DRAWN.witness) cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
     return Math.max(Math.round(top) + (DRAWN.witness && S.rig === "witness" ? 7 : 0), R.tall || 0) + (f.hop || 0);
@@ -290,7 +290,8 @@ export function rigDrawer({ ctx, want }) {
       if (DRAWN.witness && !WITNESS.limbs[id].back) return; // (its own seams are lit)
       const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * ((l.back ? 37 : 30) + (rig.def.foldOut || 0)));
       if (late < 0.35) return; // (once it is up against the pillar)
-      for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
+      // (the drawn body: closer together, clear of the word in a stone behind him)
+      for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(DRAWN.witness ? rig.y - 12 - q * 6 : rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
     });
   }
   /** A word on its way from where it was read to the witness's ear. */

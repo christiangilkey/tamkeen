@@ -31,10 +31,18 @@ export const TRAIL_ART = {
 /** The frame for `k`, 0 to 1 of its time. With less movement asked for: one still picture, the middle one. */
 export const frameAt = (A, k, calm = false) => A.frames[calm ? A.frames.length >> 1 : Math.max(0, Math.min(A.frames.length - 1, Math.floor(k * A.frames.length)))];
 
-/** How strongly a big body pales when it is hit, `ms` after the blow: once, soft, gone in a fifth of a second; and never
- * twice in a second however fast the blows come (HIT_GAP), so a quick attacker never makes it flicker. */
-export const HIT_GAP = 1000, HIT_MS = 220;
-export const paleAt = (ms) => (ms < 0 || ms >= HIT_MS ? 0 : 0.22 * (1 - ms / HIT_MS));
+/** A big body that is hit goes one step lighter for a fifth of a second (LIGHTER: each of its colours to the next one up its
+ * own ramp, the outline as it is), and never twice in a second however fast the blows come (HIT_GAP), so a quick attacker
+ * never makes it flicker. */
+export const HIT_GAP = 1000, HIT_MS = 180;
+export const lightAt = (ms) => ms >= 0 && ms < HIT_MS;
+export const LIGHTER = { "6e2727": "9e4539", "7a3045": "9e4539", "9e4539": "cd683d", cd683d: "e6904e", e6904e: "fdcbb0" };
+/** The same, on a canvas's own dots (RGBA). */
+export function lighten(data) {
+  const hex = (n) => n.toString(16).padStart(2, "0");
+  for (let i = 0; i < data.length; i += 4) { const to = data[i + 3] && LIGHTER[hex(data[i]) + hex(data[i + 1]) + hex(data[i + 2])]; if (to) for (let k = 0; k < 3; k++) data[i + k] = parseInt(to.slice(k * 2, k * 2 + 2), 16); }
+  return data;
+}
 
 /** Whether something standing at `t` (its foot; `w` wide, `h` tall) hides the player, or ground where an attack is about to
  * land: then it is drawn see-through, so neither is ever lost behind it. */

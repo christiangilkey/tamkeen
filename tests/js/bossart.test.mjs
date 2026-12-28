@@ -42,8 +42,12 @@ test("an attack's picture is never wider than the place it hurts, and starts and
     assert.equal(new Set([0, 0.3, 0.6, 0.99].map((k) => B.frameAt(A, k, true))).size, 1, "less movement: one still picture");
   }
 });
-test("the paling of a big body is one soft step down, never twice in a second", () => {
-  let last = 1; for (let ms = 0; ms <= 300; ms += 10) { const p = B.paleAt(ms); assert.ok(p <= last && p <= 0.22); last = p; } assert.equal(last, 0);
+test("a big body that is hit goes one step lighter, once, in its own colours, its outline as it was", () => {
+  assert.ok(B.lightAt(0) && !B.lightAt(200) && !B.lightAt(-1));
+  const pal = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => m.slice(1, 4).map((v) => (+v).toString(16).padStart(2, "0")).join(""));
+  const sum = (h) => [0, 2, 4].reduce((n, k) => n + parseInt(h.slice(k, k + 2), 16), 0);
+  for (const [a, b] of Object.entries(B.LIGHTER)) assert.ok(pal.includes(a) && pal.includes(b) && sum(b) > sum(a), a);
+  assert.deepEqual([...B.lighten(new Uint8ClampedArray([0x9e, 0x45, 0x39, 255, 0x2e, 0x22, 0x2f, 255, 0x9e, 0x45, 0x39, 0]))], [0xcd, 0x68, 0x3d, 255, 0x2e, 0x22, 0x2f, 255, 0x9e, 0x45, 0x39, 0]);
   assert.ok(B.HIT_GAP >= 1000);
 });
 test("its body for the drawn parts: the same joints and poses, only the folded limbs further out; the stand-in's as before", () => {
