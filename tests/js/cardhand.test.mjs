@@ -71,16 +71,18 @@ test("a card that filled and went off isn't played again as the finger lets go; 
 });
 
 test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
-  assert.match(PART, /grid-auto-columns: minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)[^}]*gap: 0;/);
-  const px = [...PART.matchAll(/--lh-px: (?:clamp\(min\(([\d.]+)px, var\(--art-px\)\)|calc\(var\(--art-px\) \+ (\d)px\))/g)].map((m) => (m[1] ? Math.min(Number(m[1]), ART_PX) : ART_PX + Number(m[2]))); // (the least of each)
-  assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
+  assert.match(PART, /grid-auto-columns: var\(--lh-strip\)[^}]*gap: 0;/);
+  assert.match(PART, /--lh-strip: clamp\(76px, calc\(\(var\(--hand-wide\) - 116px\) \/ 3\), calc\(31 \* var\(--lh-px\)\)\);/);
+  assert.match(PART, /\.live-wrap\.cards-hand \{ --lh-px: var\(--art-px\);/, "whole px: no pixel of the art larger than the next");
+  assert.equal([...PART.matchAll(/--lh-px: /g)].length, 2, "and only a screen under 350 px has smaller ones");
+  assert.ok(46 * 2.5 + 12 >= 96 && Number.isInteger(ART_PX));
   assert.ok((360 - 16) / 4 >= 76);
 });
 
 test("less movement: the cards change in place; right to left the fan leans the other way", () => {
   const calm = PART.slice(PART.indexOf("prefers-reduced-motion"));
   assert.match(calm, /transition: none; animation: none;/);
-  for (const [i, deg] of [[1, 5], [2, 2], [3, -2], [4, -5]]) assert.ok(PART.includes(`html[dir="rtl"] .cards-hand .lb-move:nth-child(${i}) .lh-card { --lean: ${deg}deg;`));
+  for (const [i, deg] of [[1, 3], [2, 1], [3, -1], [4, -3]]) assert.ok(PART.includes(`html[dir="rtl"] .cards-hand .lb-move:nth-child(${i}) .lh-card { --lean: ${deg}deg;`));
 });
 
 test("hidden: only with its own switch and papyrus_cards, and each rule needs its class", () => {
@@ -91,17 +93,19 @@ test("hidden: only with its own switch and papyrus_cards, and each rule needs it
 
 test("every move has a picture on its card, and every picture is the art team's", () => {
   for (const m of MOVES) for (const e of [m.element || "", ...(m.own ? Object.keys(GLOW) : [])]) assert.ok(SHEET[pictureFor(m, e)], `${m.id} ${e}`);
-  assert.equal(new Set(MOVES.flatMap((m) => (m.own ? Object.keys(GLOW) : [m.element || ""]).map((e) => pictureFor(m, e)))).size, 22);
+  assert.equal(new Set(MOVES.flatMap((m) => (m.own ? Object.keys(GLOW) : [m.element || ""]).map((e) => pictureFor(m, e)))).size, MOVES.length, "each move its own");
+  for (const m of MOVES) assert.deepEqual(SHEET[`move_${m.id}`].slice(2), [38, 26, 2], m.id);
   for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
 });
 
 test("a move may have its own picture by its id; without one it has its kind's, as before", () => {
-  const bite = MOVES.find((m) => m.element), was = pictureFor(bite, bite.element);
+  const bite = MOVES.find((m) => m.element), none = Object.fromEntries(Object.entries(SHEET).filter(([n]) => !n.startsWith("move_"))), was = pictureFor(bite, bite.element, none);
   assert.equal(pictureFor(bite, bite.element, { ...SHEET, [`move_${bite.id}`]: [0, 0, 38, 26, 2] }), `move_${bite.id}`);
-  assert.equal(pictureFor(MOVES.find((m) => m.id !== bite.id && m.element === bite.element && m.aim === bite.aim && m.style === bite.style) || bite, bite.element), was);
+  assert.equal(pictureFor(MOVES.find((m) => m.id !== bite.id && m.element === bite.element && m.aim === bite.aim && m.style === bite.style) || bite, bite.element, none), was);
   assert.equal(pxOf(was), ART_PX);
-  const { w, h } = picIn({ width: 38, height: 26 }), p = HAND_ART.pic; // (in the picture's place, not squeezed)
-  assert.ok(w <= p.w && h <= p.h && Math.abs(w / h - 38 / 26) < 1e-9);
+  const { w, h } = picIn({ width: 38, height: 26 }, 2), p = HAND_ART.pic; // (at its own size: whole px, 2 each)
+  assert.deepEqual([w * ART_PX, h * ART_PX, p.w * ART_PX, p.h * ART_PX, p.x * ART_PX, p.y * ART_PX].map((v) => Math.round(v * 1e6) / 1e6), [76, 52, 80, 56, 9, 10]);
+  const old = picIn({ width: 25, height: 14 }); assert.ok(old.w <= p.w && old.h <= p.h, "one of the shared ones too");
 });
 
 test("how large a pixel of the cards' art is stands in one place: no 3 px, 25 x 14 or 33 x 46 of their own elsewhere", () => {
@@ -109,22 +113,24 @@ test("how large a pixel of the cards' art is stands in one place: no 3 px, 25 x 
   for (const f of ["cardmorph", "cardmorph-ui", "cardpaper"]) assert.doesNotMatch(js(f), /(?<![.\d])(33|46)\b|\b25, 14\b|\b(25|14) \* [rm]\b/, f);
   assert.match(js("cardpaper"), /scaleOf = \(w, h\) => \([^)]*\? ART_PX : Math\.min\(2, ART_PX\)\)/);
   assert.match(LIVE, /setProperty\("--art-px", `\$\{ART_PX\}px`\)/);
-  assert.match(PART, new RegExp(`\\.lh-pic \\{ left: calc\\(${HAND_ART.pic.x} [^}]*width: calc\\(${HAND_ART.pic.w} [^}]*height: calc\\(${HAND_ART.pic.h} `));
+  assert.match(PART, /\.lh-pic \{ left: calc\(3 \* var\(--lh-px\)\); top: calc\(10 \/ 3 \* var\(--lh-px\)\); width: calc\(80 \/ 3 \* var\(--lh-px\)\); height: calc\(56 \/ 3 \* var\(--lh-px\)\); background: var\(--papyrus-ink\) var\(--lh-pic\) center \/ var\(--lh-picsize, contain\)/);
+  assert.match(LIVE, /setProperty\("--lh-picsize", `calc\(\$\{at\.w\} \* var\(--lh-px\)\)/);
   assert.match(PART, new RegExp(`width: calc\\(${HAND_ART.w} \\* var\\(--lh-px\\)\\); height: calc\\(${HAND_ART.h} `));
 });
 
 test("all four cards are whole on a phone, leaning, ready or resting, and none hides its neighbour's name or numbers: 360 to 430 wide", () => {
   const num = (re) => Number(re.exec(PART)[1]);
   const lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
-  const [, least, vw] = /--lh-px: clamp\(min\(([\d.]+)px, var\(--art-px\)\), ([\d.]+)vw, var\(--art-px\)\)/.exec(PART).map(Number), most = ART_PX;
   for (const screen of [360, 375, 390, 412, 430]) {
-    const px = Math.max(least, Math.min(most, (screen * vw) / 100)), w = 33 * px, h = 46 * px, strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip, a = (-lean * Math.PI) / 180;
+    const px = ART_PX, w = 33 * px, h = 46 * px, strip = Math.max(76, Math.min(31 * px, (screen - 116) / 3)), mid = screen / 2 - 1.5 * strip, a = (-lean * Math.PI) / 180;
     assert.ok(strip >= 76 && h >= 96, "a finger's strip");
-    const corners = [[-w / 2 - 2 * px, -2 * px], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]); // (the first with its seal, which stands out of it)
+    const corners = [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]);
     const left = mid + Math.min(...corners.map((c) => c[0]));
     assert.ok(left >= 0, `${screen}: ${left}`);
     assert.ok(Math.max(...corners.map((c) => c[1])) + low + 8 <= h + 12 + 8, "resting: over the hand's foot"); // (--s-8 lower; --lh-high; the clip)
-    assert.ok(w - strip <= 4.5 * px, `${screen}: the next card covers ${w - strip}`); // (the name and the numbers end 4.5 and 6 of its pixels from the edge)
+    const free = (y) => (w - strip + (pivot * h - y * px) * Math.sin((-2 * Math.PI) / 180)) / px; // (of the art's pixels: how much of its right side the next one covers `y` down; they lean 2 degrees apart)
+    assert.ok(free(12) <= 4.6 && free(37) <= (screen < 380 ? 6 : 4), `${screen}: ${free(12)} of the picture, ${free(37)} of the numbers`);
+    assert.ok(free(27) <= 5.5, `${screen}: ${free(27)} beside the name`);
   }
   assert.match(PART, /grid-template-columns: none;/, "four strips of one width: the buttons' own two columns are not kept");
 });

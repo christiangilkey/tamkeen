@@ -6413,8 +6413,10 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
    an upright strip as high as the hand, side by side with no gap, and draws nothing itself: its card (.lh-card) leans and
    overlaps in it (cardhand.js). The strips are what a finger touches, 76 by 96 at the least. The art team's card is 33 by 46
    game pixels (cardart.js), --lh-px px each; everything on it is placed in those. Dark ink on papyrus, 7 to 1. */
-.live-wrap.cards-hand { --lh-px: clamp(min(2.5px, var(--art-px)), .705vw, var(--art-px)); /* (--art-px: cardart.js ART_PX) */ /* (four side by side, no name or number under its neighbour, at 360 as at 430) */ --lh-high: calc(46 * var(--lh-px) + 12px); }
-.live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(76px, calc(31 * var(--lh-px))); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
+.live-wrap.cards-hand { --lh-px: var(--art-px); /* (cardart.js ART_PX: whole px, so every pixel of the art is as large as the next) */ --hand-wide: 100vw; --lh-high: calc(46 * var(--lh-px) + 12px);
+  --lh-strip: clamp(76px, calc((var(--hand-wide) - 116px) / 3), calc(31 * var(--lh-px))); /* (the outer cards lean out 58 px from their middle: whole at 360 as at 430, a narrow screen's cards a little further under each other) */ }
+@media (max-width: 349px) { .live-wrap.cards-hand { --lh-px: min(2.5px, var(--art-px)); } }
+.live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: var(--lh-strip); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
   height: var(--lh-high); max-height: none; padding: 0 var(--s-8); margin-top: var(--s-8); touch-action: none; clip-path: inset(-96px -24px -8px -24px); position: relative; z-index: 2; /* (a lifted card lies over the Jump bar) */ }
 .live-wrap.cards-hand.cards-hand .lb-side .lb-move { display: block; height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; touch-action: none; animation: none; user-select: none; -webkit-user-select: none; }
 .live-wrap.cards-hand.cards-hand .lb-side .lb-move::before, .live-wrap.cards-hand.cards-hand .lb-side .lb-move::after { content: none; display: none; }
@@ -6423,18 +6425,21 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
   background: var(--lh-face, none) center / 100% 100% no-repeat; color: var(--papyrus-ink); image-rendering: pixelated; direction: ltr;
   transform: translateY(var(--low)) rotate(var(--lean)); transform-origin: 50% 110%; transition: transform .12s ease-out; }
 .live-wrap.cards-hand.cards-hand .lb-side .lb-move.empty { display: none; }
-.cards-hand .lb-move:nth-child(1) .lh-card { --lean: -5deg; --low: 4px; } /* (leaning out, its corner still on the screen at 360) */
-.cards-hand .lb-move:nth-child(2) .lh-card { --lean: -2deg; }
-.cards-hand .lb-move:nth-child(3) .lh-card { --lean: 2deg; }
-.cards-hand .lb-move:nth-child(4) .lh-card { --lean: 5deg; --low: 4px; }
+.cards-hand .lb-move:nth-child(1) .lh-card { --lean: -3deg; --low: 4px; } /* (leaning out, its corner still on the screen at 360) */
+.cards-hand .lb-move:nth-child(2) .lh-card { --lean: -1deg; }
+.cards-hand .lb-move:nth-child(3) .lh-card { --lean: 1deg; }
+.cards-hand .lb-move:nth-child(4) .lh-card { --lean: 3deg; --low: 4px; }
 .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(1) .lh-card { --in: 6px; } /* (whole on the screen as it grows) */
 .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(4) .lh-card { --in: -6px; }
 html[dir="rtl"] .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(1) .lh-card { --in: -6px; }
 html[dir="rtl"] .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(4) .lh-card { --in: 6px; }
-html[dir="rtl"] .cards-hand .lb-move:nth-child(1) .lh-card { --lean: 5deg; }
-html[dir="rtl"] .cards-hand .lb-move:nth-child(2) .lh-card { --lean: 2deg; }
-html[dir="rtl"] .cards-hand .lb-move:nth-child(3) .lh-card { --lean: -2deg; }
-html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(1) .lh-card { --lean: 3deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(2) .lh-card { --lean: 1deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(3) .lh-card { --lean: -1deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -3deg; }
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(1) { z-index: 1; } /* (each card lies under the one to its right's left edge as it does left to right: seals and strengths stay seen) */
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(3) { z-index: -1; }
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(4) { z-index: -2; }
 .cards-hand .lb-move:is(.lifted, .holding, .full, :focus-visible) { z-index: 2; }
 .cards-hand .lb-move:is(.lifted, :focus-visible):not(.resting) .lh-card { background-image: var(--lh-lit); transform: translate(var(--in), calc(-1 * var(--s-16))) rotate(calc(var(--lean) / 3)) scale(1.12); }
 @media (hover: hover) { .cards-hand .lb-move:hover:not(.resting, :disabled) { z-index: 1; } .cards-hand .lb-move:hover:not(.resting, .lifted, .holding, :disabled) .lh-card { background-image: var(--lh-lit); transform: translateY(calc(-1 * var(--s-12))) rotate(calc(var(--lean) / 2)); } }
@@ -6442,15 +6447,15 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
 .cards-hand .lh-card.pc-lift { translate: 0 calc(-1 * var(--s-16)); }
 /* what a card says: its picture and its element's seal, its name, its strength and how long it rests */
 .lh-pic, .lh-seal { position: absolute; background: center / 100% 100% no-repeat; }
-.lh-pic { left: calc(4 * var(--lh-px)); top: calc(4 * var(--lh-px)); width: calc(25 * var(--lh-px)); height: calc(14 * var(--lh-px)); background-image: var(--lh-pic); background-size: contain; }
+.lh-pic { left: calc(3 * var(--lh-px)); top: calc(10 / 3 * var(--lh-px)); width: calc(80 / 3 * var(--lh-px)); height: calc(56 / 3 * var(--lh-px)); background: var(--papyrus-ink) var(--lh-pic) center / var(--lh-picsize, contain) no-repeat; } /* (the dark window, 80 by 56 px at 9, 10: cardart.js HAND_ART; the picture in its middle at its own size, cardart.js picIn) */
 .lh-seal { left: 0; top: 0; width: calc(11 * var(--lh-px)); height: calc(11 * var(--lh-px)); background-image: var(--lh-seal); }
 .cards-hand .lh-card .lb-mt { display: contents; }
 .cards-hand .lh-card strong, .cards-hand .lh-card .lb-cd { text-shadow: none; color: var(--papyrus-ink); }
-.cards-hand .lh-card strong { position: absolute; left: calc(4.5 * var(--lh-px)); top: calc(19 * var(--lh-px)); width: calc(24 * var(--lh-px)); height: calc(13 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
+.cards-hand .lh-card strong { position: absolute; left: calc(4 * var(--lh-px)); top: calc(22 * var(--lh-px)); width: calc(25 * var(--lh-px)); height: calc(28 / 3 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
 .cards-hand .lh-card strong.wrap { white-space: normal; overflow-wrap: normal; }
 .cards-hand .lh-card strong.slim { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.02em; }
 .cards-hand .lh-card .lb-pill { display: none; } /* (its seal and its border say it; its title too) */
-.cards-hand .lh-card .lb-sub { position: absolute; left: calc(5 * var(--lh-px)); right: calc(6 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
+.cards-hand .lh-card .lb-sub { position: absolute; left: calc(4 * var(--lh-px)); right: calc(4 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
 .cards-hand .lh-card :is(.lb-cd, .lh-rest) { display: flex; align-items: center; gap: var(--lh-px); font-family: var(--ui-font); font-size: var(--fs-14); font-weight: 700; line-height: 1; color: var(--papyrus-ink); font-variant-numeric: tabular-nums; }
 .cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before, .cards-hand .lh-rest:not(:empty)::before { content: ""; display: block; flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: var(--lh-sign) center / 100% 100% no-repeat; }
 .cards-hand .lh-rest:not(:empty)::before { background-image: var(--lh-wait); }
@@ -6483,12 +6488,11 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
 /* the hand comes up as a flashcard goes */
 .cards-hand:not(.rp-on) .lh-card { animation: lh-rise .22s ease-out backwards; }
 @keyframes lh-rise { from { translate: 0 80%; } }
-@media (max-width: 379px) { .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } }
+@media (max-width: 379px) { .cards-hand .lh-card .lb-sub { right: calc(6 * var(--lh-px)); } .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } } /* (up to where the next card lies over it) */
 @media (orientation: landscape) and (max-height: 560px) { /* (a phone on its side: the hand's column is as wide as four strips, the last card whole) */
-  .live-wrap.cards-hand { --lh-px: clamp(min(2.5px, var(--art-px)), .325vw, var(--art-px)); }
-  .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) clamp(328px, 42%, 372px); }
+  .live-wrap.cards-hand { --hand-wide: clamp(344px, 42vw, 372px); }
+  .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) var(--hand-wide); }
 }
-@media (min-width: 900px) and (min-height: 561px) { .live-wrap.cards-hand { --lh-px: calc(var(--art-px) + 1px); } }
 @media (prefers-reduced-motion: reduce) {
   .cards-hand .lh-card, .cards-hand:not(.rp-on) .lh-card { transition: none; animation: none; }
   .cards-hand .lb-move:is(.lifted, .holding, .full, :hover, :focus-visible):not(.resting) .lh-card { transform: translateY(var(--low)) rotate(var(--lean)); background-image: var(--lh-lit); }

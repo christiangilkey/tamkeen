@@ -7,8 +7,9 @@
 //   3  "Show the word" turns both
 //   4  marked, remembered or not all the same: the big card flies up into the small one, the hand coming back under it, and
 //      the small one lights up and burns away from its foot (an attack of several cards: a small fan, the last lights them all)
-//   5  half a second after the marking the attack goes off (battlecard.js tells the engine now), and the embers stream to
-//      whom it is aimed at: the card becomes the move. Cancelled: both cards go back into the button.
+//   5  half a second after the marking the attack goes off (battlecard.js tells the engine now), as the last of the card burns
+//      up where it is: nothing flies from it, the creature's own attack is what is seen next (the owner, 2026-12-28).
+//      Cancelled: both cards go back into the button.
 //
 // Only the show is here. The rules of a card stay battlecard.js's and the engine's: until 5 the card still counts as open,
 // so the world stands still and nothing can hit the creature; the time a card was looked at ends at the marking. What is
@@ -21,9 +22,9 @@ import { dressCard } from "./cardpaper.js";
 import { OVER, drawOver, hasOver, lastsMs } from "./overcard.js";
 
 /** How long each part takes (ms). From the marking to the attack: `wait`, never more than 500. After `shrink` the small card
- *  lights up for `light` and burns for `burn`; an ember is `ember` long on its way: the end of it lies over the attack. */
-export const SHOW = { deal: 300, turnOut: 140, turnIn: 260, shrink: 220, light: 150, burn: 300, ember: 280, wait: 500, back: 180, fade: 150 };
-const BLAZE = SHOW.light + SHOW.burn + SHOW.ember;
+ *  lights up for `light` and burns up where it is for `burn`: its last frames lie over the attack's first. */
+export const SHOW = { deal: 300, turnOut: 140, turnIn: 260, shrink: 220, light: 110, burn: 220, wait: 500, back: 180, fade: 150 };
+const BLAZE = SHOW.light + SHOW.burn;
 /** The small card's size in its own pixels, and how far apart the cards of a fan stand. */
 export const SMALL = { w: 14, h: 20, apart: 8, gap: 4 };
 /** How many canvas pixels one of the card's pixels is: about 25 css px to a card's width, whatever the camera's zoom (`zoom`
@@ -47,45 +48,6 @@ export function turnAt(ms) {
   if (ms < SHOW.turnOut) return { wide: Math.cos((ms / SHOW.turnOut) * Math.PI / 2), face: false };
   return { wide: Math.sin(clamp((ms - SHOW.turnOut) / SHOW.turnIn) * Math.PI / 2), face: true };
 }
-/** The sparks of card `i` at `k` of the burning: each leaves the edge as the fire passes it and is at `to` by the end. `from`
- *  the card's middle (cardjoin.js: a joined card burns into its foe). */
-export function sparksAt(i, k, from, to) {
-  const list = [];
-  for (let s = 0; s < 9; s++) {
-    const born = (s / 9) * 0.55, p = (k - born) / (1 - born);
-    if (p <= 0 || p >= 1) continue;
-    const x0 = from.x + ((s * 5 + i * 3) % SMALL.w) - SMALL.w / 2, y0 = from.y + SMALL.h / 2 - born * SMALL.h * 1.6;
-    const pull = p * p, swing = Math.sin(p * Math.PI) * ((s % 2 ? 1 : -1) * (3 + (s % 4)));
-    list.push({ x: Math.round(x0 + (to.x - x0) * pull + swing), y: Math.round(y0 + (to.y - y0) * pull - Math.sin(p * Math.PI) * 3), bright: s % 3 === 0 });
-  }
-  return list;
-}
-/** The embers `t` ms after a card caught light, in the world: each comes off the edge as the fire passes it and goes over in
- *  a low arc to whom the attack is aimed at (`to`), one behind the other, so a stream reaches from the card to them; it gets
- *  smaller and darker on the way, and every seventh curls off and goes out. `foot` the card's foot, `k` the size of a card's
- *  pixel. [{x, y, tail: [{x, y}] where it just was, size 1..3 (EMBER_SHAPES), tone 0 bright .. 3 dark, turn: which way round}] */
-export const EMBERS = 42;
-export function embersAt(t, foot, to, k = 1) {
-  const list = [];
-  for (let i = 0; i < EMBERS; i++) {
-    const share = i / EMBERS, p = (t - SHOW.light - share * SHOW.burn) / SHOW.ember, curl = i % 7 === 3;
-    if (p <= 0 || p >= (curl ? 0.8 : 1)) continue;
-    const x0 = foot.x + (((i * 5) % SMALL.w) - SMALL.w / 2 + 0.5) * k, y0 = foot.y - share * SMALL.h * 0.9 * k;
-    const side = ((i % 5) - 2) * 3 * k, x2 = to.x + side * 0.4, y2 = to.y + ((i % 3) - 1) * 3 * k;
-    const cx = x0 + (x2 - x0) * 0.4 + side, cy = Math.min(y0, y2) - (2 + (i % 4) * 2) * k, way = i % 2 ? 1 : -1;
-    const at = (q) => {
-      const e = q ** 1.35, u = 1 - e, off = curl ? Math.max(0, q - 0.25) : 0, r = off * 16 * k;
-      return { x: u * u * x0 + 2 * u * e * cx + e * e * x2 - Math.sin(off * 9) * r * 0.8, y: u * u * y0 + 2 * u * e * cy + e * e * y2 + (way * (1 - Math.cos(off * 9)) * r) / 2 - off * 14 * k };
-    };
-    list.push({ ...at(p), tail: [0.07, 0.15].map((d) => at(Math.max(0, p - d))), size: Math.max(1, Math.round([3, 2, 3, 1, 2, 2][i % 6] * (1 - 0.55 * p))), tone: Math.min(3, Math.floor(p * 3.2 + (i % 3) * 0.4)), turn: i % 4 });
-  }
-  return list;
-}
-/** What flies off a burning card, by its element: embers, drops, leaves, sparks, chips, wisps; each in three sizes. */
-export const EMBER_SHAPES = {
-  ember: ["#", "##/#.", ".#./###/##."], tide: ["#", "#/#", ".#./###/###"], grove: ["#", ".#/#.", ".##/###/#.."],
-  spark: ["#", "#./.#", "#../###/..#"], stone: ["#", "##/##", "##./###/.##"], dusk: ["#", ".#/#.", ".##/#../.#."],
-};
 /** Where a small card (`w` x `h` in the world) stands: over the head at (`x`, `foot`), or as little beside it as keeps it off
  *  `off` ([{x, y, w, h}]: heads, the foe's bar) and on the picture `view`. `last`: how far beside it stood before, kept while
  *  that is still free. */
@@ -161,8 +123,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   element(q)    the element of its attack ("" none); glow(q) the one its border shines in (its creature's, for a plain attack)
  *   name(q)       its name, for the card's band
  *   button(q)     the attack's button, or null
- *   target(q)     a function: the middle {x, y} of whom the attack is aimed at, as they stand then; null for one on oneself
- *   sizeNow()     how many world pixels one of a small card's is (artPx)
+ *   sizeNow(over) how many world pixels one of a small card's is (artPx), or of one in the creature's own pixels
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
  *   calm()        less movement asked for
  *   back()        (prototype cards_backs) the player's own back (cardbacks.js `art`), "" the plain one
@@ -170,10 +131,10 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   sealRow(q)    the same as an element for the big card's corner, or null
  *   sound(kind)   game.js sfx
  *   morph         (prototype cards_morph) cardmorph-ui.js newMorph(): the hand's card becomes the big one, and back; null: it is dealt
- *   over()        the artist's small card in the creature's own pixels is there (overcard.js): it is the one drawn
+ *   over(element) the artist's small card of that element in the creature's own pixels is there (overcard.js): it is the one drawn
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, target = () => () => null, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint = frame, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint = frame, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
@@ -181,9 +142,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
   let marked = null;     // the card just marked
   let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
   let big = null, dock = null, lifted = null, spot = null, wake = null, skipped = false;
-  let aim = null;        // the attack's `target`
   let flight = null;     // the big card on its way into the small one: {el, at, from, own}, moved by `draw`
-  let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax, aim}; it outlives the cards
+  let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax}; it outlives the cards
   let gone = null;       // the dock taken out of the way: {dock, wrap}
   let laid = 0;          // how many cards of this attack have been laid on the table
   let beside = { dx: 0, dy: 0 }, size = 1; // the small card: how far beside the head, and the world pixels in one of its own
@@ -222,7 +182,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     if (el.style) el.style.transformOrigin = `50% ${Math.round(r.top + r.height / 2 - c.top)}px`;
     return { x: at.x - (r.left + r.width / 2), y: at.y - (r.top + r.height / 2), sx: w / r.width, sy: (h || (w * SMALL.h) / SMALL.w) / r.height };
   };
-  const tiny = () => (over() ? OVER : SMALL);
+  const fine = () => over(blaze ? blaze.own : own);
+  const tiny = () => (fine() ? OVER : SMALL);
   const mid = () => { const s = spot || { x: 0, y: 0 }; return { x: s.x, y: s.y - (tiny().h * size) / 2 }; };
   const fly = (on) => { if (dock) dock.classList.toggle("pc-fly", on); };
   const away = (on) => { if (dock) dock.classList.toggle("pc-away", on); }; // (its card has left the table: the buttons with it)
@@ -285,7 +246,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     }
     if (!next()) show.small();
     const c = next();
-    const light = (quiet, late = 0) => { blaze = { lit: clock() - late, n: cards.length, quiet, own, kind, tint, wax, aim }; cards = []; sound("common"); };
+    const light = (quiet, late = 0) => { blaze = { lit: clock() - late, n: cards.length, quiet, own, kind, tint, wax }; cards = []; sound("common"); };
     if (calm()) {
       run(el, [{ opacity: 1 }, { opacity: 0 }], SHOW.fade);
       c.joined = true;
@@ -300,7 +261,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (el) el.classList.remove("pc-glow");
       land();
       c.joined = true;
-      if (m.last) { light(false, !skipped ? 0 : over() ? lastsMs("burn") : SHOW.light); await pause(SHOW.wait - SHOW.shrink); } else sound("tick");
+      if (m.last) { light(false, !skipped ? 0 : fine() ? lastsMs("burn") : SHOW.light); await pause(SHOW.wait - SHOW.shrink); } else sound("tick");
     }
     if (m.last) struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
   }
@@ -310,15 +271,14 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
   function drawOvers(ctx, at, now) {
     const n = blaze ? blaze.n : cards.length, k = size, calmly = calm(), me = { x: at.x, y: at.foot ?? at.mid };
     const place = (i) => ({ x: spot.x + (i - (n - 1) / 2) * OVER.apart * k, y: spot.y });
-    const one = (c, i, element, to) => drawOver(ctx, c, now, { at: place(i), k, element, me, to, calm: calmly, paint, ...(sheet && { sheet }) });
-    if (!blaze) { cards.forEach((c, i) => one({ at: c.at, back: Math.max(0, back) }, i, own, null)); return; }
-    const to = (blaze.aim && blaze.aim()) || null;
+    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, paint, ...(sheet && { sheet }) });
+    if (!blaze) { cards.forEach((c, i) => one({ at: c.at, back: Math.max(0, back) }, i, own)); return; }
     let left = false;
-    for (let i = 0; i < blaze.n; i++) left = one({ at: 0, lit: blaze.lit }, i, blaze.own, to) || left;
+    for (let i = 0; i < blaze.n; i++) left = one({ at: 0, lit: blaze.lit }, i, blaze.own) || left;
     if (!left) blaze = null;
   }
-  /** The lit cards: brighter and a little larger, then burning from the foot up, the embers off to whom the attack is for. */
-  function drawBlaze(ctx, at, now) {
+  /** The lit cards: brighter and a little larger, then burning up from the foot where they are. */
+  function drawBlaze(ctx, now) {
     const z = blaze, t = now - z.lit, k = size;
     if (t >= (z.quiet ? SHOW.fade : BLAZE)) { blaze = null; return; }
     const lit = clamp(t / SHOW.light), burn = clamp((t - SHOW.light) / SHOW.burn), glow = Math.sin((lit * Math.PI) / 2) * (1 - burn);
@@ -331,19 +291,6 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
         smallSeals(ctx, 0, 0, z.wax.slice(0, SEALS_SEEN), z.quiet ? 0 : burn);
       });
     }
-    if (z.quiet) return;
-    const to = (z.aim && z.aim()) || { x: at.x, y: at.mid }, px = (v) => Math.round(v / (k / 2)) * (k / 2);
-    const dot = (x, y, n, c) => { ctx.fillStyle = c; ctx.fillRect(px(x - (n * k) / 2), px(y - (n * k) / 2), n * k, n * k); };
-    const shapes = EMBER_SHAPES[z.own] || EMBER_SHAPES.stone, tones = ["#ffffff", z.tint[1], z.tint[0], (GLOW[z.own] || PLAIN)[0]];
-    /** One of them, `more` wider all round. */
-    const bit = (e, more, c) => {
-      const rows = shapes[e.size - 1].split("/"), w = rows[0].length, h = rows.length, x = px(e.x - (w * k) / 2), y = px(e.y - (h * k) / 2);
-      ctx.fillStyle = c;
-      rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[e.turn & 1 ? w - 1 - i : i] === "#") ctx.fillRect(x + (i - more) * k, y + ((e.turn & 2 && z.own !== "tide" ? h - 1 - j : j) - more) * k, (1 + 2 * more) * k, (1 + 2 * more) * k); });
-    };
-    const list = embersAt(t, spot, to, k);
-    for (const e of list) if (e.size > 1) bit(e, 0.5, "#2e222f"); // (a dark edge: seen on sand as on grass)
-    for (const e of list) { e.tail.forEach((p, i) => { if (e.size > i) dot(p.x, p.y, 1 - i * 0.5, tones[Math.min(3, e.tone + 1)]); }); bit(e, 0, tones[e.tone]); }
   }
 
   const show = {
@@ -356,7 +303,6 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       kind = worn();
       tint = tintOf(own);
       wax = seals(q) || [];
-      aim = target(q);
       beside = { dx: 0, dy: 0 };
       const b = button(q);
       origin = placeOf(b);
@@ -421,7 +367,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       m.done = play(m, at);
       return m;
     },
-    size: () => sizeNow(),
+    size: () => sizeNow(false),
     marking: () => !!marked,
     /** The word card isn't there yet (cards_morph): a press only skips to it. */
     waits: () => !!morph && morph.waits(),
@@ -477,12 +423,12 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     draw(ctx, at, view) {
       if (!show.on()) return;
       const now = clock(), quiet = calm(), n = blaze ? Math.max(1, blaze.n) : cards.length, tiny_ = tiny();
-      const k = size = sizeNow(), wide = (tiny_.w + (n - 1) * tiny_.apart) * k, high = tiny_.h * k;
+      const k = size = sizeNow(fine()), wide = (tiny_.w + (n - 1) * tiny_.apart) * k, high = tiny_.h * k;
       const foot = Math.max(view.y + high + 4 * k, at.top - tiny_.gap * k);
       if (!blaze) beside = clearSpot(at.x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
       spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, at.x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
-      if (over()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
-      if (blaze) drawBlaze(ctx, at, now);
+      if (fine()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
+      if (blaze) drawBlaze(ctx, now);
       if (flight) steer();
       if (!from && origin && worldOf) from = worldOf(origin);
       const start = from || { x: at.x, y: view.y + view.h + high };

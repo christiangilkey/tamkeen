@@ -62,9 +62,9 @@ import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
-import { OVER, hasOver, newOvers } from "./overcard.js";
+import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
-import { ART_PX, cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
+import { ART_PX, cardsLoaded, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -903,7 +903,6 @@ export function runLiveBattle(setup, vocab) {
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
-    target: (q) => { const m = q && q.move && moveById(q.move); let last = null; return !m || ["guard", "power", "heal", "terrain"].includes(m.style) ? () => null : () => { const f = foeNow(); if (f) last = { x: f.x, y: f.y - BODY_UP }; return last; }; },
     sizeNow: () => cardSize(),
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
@@ -955,8 +954,7 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
   const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
-  const cardSize = () => (OVERHEAD ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own, once its art is there)
-  const OVERHEAD = feature("papyrus_cards") && hasOver();
+  const cardSize = (fine) => (fine ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own where that art is there, overcard.js)
   /** What the small card keeps clear of: its own creature, the foes' heads with their bars and marks, the others' names and
    *  bars, and the small map. */
   function cardOff(top) {
@@ -968,20 +966,20 @@ export function runLiveBattle(setup, vocab) {
     if (!foes.length && v.foe) foes.push({ x: v.foe.x - 16, y: v.foe.y - 44, w: 32, h: 40 });
     return [own, ...foes, ...more];
   }
-  // The cards this device doesn't deal, once that art is there: the others' in a group raid, both sides' in a match.
-  const OTHERS = OVERHEAD ? newOvers({ calm }) : null;
+  // The cards this device doesn't deal, once that art is there for every element: the others' in a group raid, both sides' in a match.
+  const OTHERS = feature("papyrus_cards") && hasEvery() ? newOvers({ calm }) : null;
   const spots = new Map(); // who -> how far from over its head its card stands
   function otherCards() {
     const k = BODY(), list = [], view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, w = (OVER.w + 2 * OVER.glow) * k, h = (OVER.h + 2 * OVER.glow) * k;
-    const add = (id, c, top, open, element, to) => list.push({ id, open, acts: !!(c.act && c.act.kind !== "hurt") || !!c.charging, element, me: { x: c.x, y: c.y }, to: to && { x: to.x, y: to.y - BODY_UP }, place: () => {
+    const add = (id, c, top, open, element) => list.push({ id, open, acts: !!(c.act && c.act.kind !== "hurt") || !!c.charging, element, me: { x: c.x, y: c.y }, place: () => {
       const foot = Math.max(view.y + h + 2, top - OVER.gap * k), s = clearSpot(c.x, foot, w, h, view, cardOff(v.me.y - 40).concat({ x: c.x - 12, y: top, w: 24, h: c.y - top }), spots.get(id));
       spots.set(id, s);
       return { x: Math.max(view.x + w / 2, Math.min(view.x + view.w - w / 2, c.x + s.dx)), y: foot + s.dy };
     } });
-    for (const a of v.allies || []) if (!a.fainted) add(`ally:${a.id}`, a, a.y - 56, a.focus > 0, a.type || "", v.foe);
+    for (const a of v.allies || []) if (!a.fainted) add(`ally:${a.id}`, a, a.y - 56, a.focus > 0, a.type || "");
     if (!SHOWS) for (const side of ["me", "foe"]) if (!RAID && !v[side].fainted) {
       const q = v.quiz && v.quiz.side === side && v.quiz, i = v.index[side], m = q && q.move && moveById(q.move);
-      add(side, v[side], v[side].y - headTop(team(side)[i], i) * k, !!q, m && !m.own && m.element ? m.element : v[side].type, v[side === "me" ? "foe" : "me"]);
+      add(side, v[side], v[side].y - headTop(team(side)[i], i) * k, !!q, m && !m.own && m.element ? m.element : v[side].type);
     }
     if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
@@ -2477,6 +2475,8 @@ export function runLiveBattle(setup, vocab) {
     const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: [own ? `card_back_${own}` : "card_blank_resting", glow], pic: [pictureFor(m, element)],
       seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
     for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");
+    const pic = part(...art.pic), at = pic && picIn(pic, pxOf(art.pic[0]));
+    if (at) card.style.setProperty("--lh-picsize", `calc(${at.w} * var(--lh-px)) calc(${at.h} * var(--lh-px))`);
   }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
    * it gets ready (TURN_S before, so its face is there when it can be played). */

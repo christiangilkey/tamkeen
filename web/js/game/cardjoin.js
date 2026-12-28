@@ -7,7 +7,7 @@
 // (never at the press: an attack can miss). A flashcard holds the world still, and with it the coat's time.
 
 import { CHAINS, COATS } from "./advcombo.js";
-import { SMALL, smallSize, sparksAt, tintOf } from "./papyruscard.js";
+import { SMALL, smallSize } from "./papyruscard.js";
 import { frame } from "./cardart.js";
 
 /** ms: the second half's flight, the two closing, the burning. The effect itself is there from the first moment. */
@@ -65,9 +65,8 @@ export function newJoins({ clock = () => performance.now(), calm = () => false }
           frame(ctx, "joined_half_right", "", 0, SMALL.w, j.from.x + (j.x + 4 - j.from.x) * k - w, j.from.y + (j.y - j.from.y) * k - Math.sin(k * Math.PI) * 8 - h, r);
         } else if (t < JOIN.fly + JOIN.close) frame(ctx, "joined_join", l, Math.floor(((t - JOIN.fly) / JOIN.close) * 4), 24, j.x - 12, j.y - h, r);
         else {
-          const burn = (t - JOIN.fly - JOIN.close) / JOIN.burn;
+          const burn = (t - JOIN.fly - JOIN.close) / JOIN.burn; // (up where it is, nothing flying from it)
           frame(ctx, "joined_burn", l, Math.floor(burn * 8), 22, j.x - 11, j.y - h - 8, r);
-          sparksAt(1, burn, { x: j.x, y: j.y - h / 2 }, { x: j.x, y: j.y + 24 }).forEach((s, i) => { ctx.fillStyle = tintOf(i % 2 ? l : r)[s.bright ? 1 : 0]; ctx.fillRect(s.x, s.y, s.bright ? 2 : 1, s.bright ? 2 : 1); });
         }
         ctx.restore();
       }
