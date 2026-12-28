@@ -268,13 +268,16 @@ export function brainOf(skill = 0.7, over = null) {
  *   cardPower     (prototype battle_same) what a card's attack is multiplied by, and `foePower` the rival's: the fights were
  *                 tuned with questions, chains of right answers and defend questions, and these keep them as hard and as
  *                 long as they were without (battleform.js CARD_TUNE, from tools/game_sim/gym-trials.mjs --cards). 1: as given
+ *   cardLive      (prototype raid_cards, with cardMode and walkQuiz) other people are in the fight, so it goes on round an open
+ *                 card: the creature stands still, the focus shield is up for its first `focusS` seconds, and the card
+ *                 itself never runs out
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
  *                 three attacks and one other move (fitMoves), the new shapes (data.js LIVE_V2)
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
   brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false,
-  breakProps = false, focus = false, cardMode = false, cardPower = 1, foePower = 1 } = {}) {
+  breakProps = false, focus = false, cardMode = false, cardPower = 1, foePower = 1, cardLive = false, focusS = FOCUS_S } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
@@ -284,7 +287,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0, cards: 0 },
-    quiz: null, cardMode: !!cardMode && !race, cardPower: Number(cardPower) || 1, foePower: Number(foePower) || 1, focus: !!focus && !race, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, cardMode: !!cardMode && !race, cardLive: !!cardLive && !!cardMode && !race, focusS: Math.max(0, Number(focusS) || 0), cardPower: Number(cardPower) || 1, foePower: Number(foePower) || 1, focus: !!focus && !race, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -541,7 +544,7 @@ function pressAttack(b, moveId, events, version = null) {
     return false;
   }
   if (b.cardMode) { // (Adventure's card fights: a real card opens, cardAnswer sets the move off; the world waits)
-    b.quiz = { side: "me", move: moveId, card: true, timeLeft: Infinity, total: Infinity, version };
+    b.quiz = { side: "me", move: moveId, card: true, timeLeft: Infinity, total: Infinity, version, ...(b.cardLive ? { open: 0 } : {}) };
     events.push({ kind: "card-open", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });
     return true;
   }
@@ -667,10 +670,13 @@ function takeUp(qz, kept) {
   else if (qz.rivalAt != null) qz.rivalAt += gone;
 }
 
-/** The focus shield (option `focus`): up while the player's own card is open, for its first FOCUS_S at most. */
-export function focusOn(b) {
+/** The focus shield (option `focus`): up while the player's own card is open, for its first FOCUS_S at most (`focusS` with
+ * option `cardLive`, a card of their own: it takes longer to read). */
+export const focusOn = (b) => focusLeft(b) > 0;
+/** ...and the seconds left of it, 0 when it isn't up. */
+export function focusLeft(b) {
   const qz = b && b.focus ? b.quiz : null;
-  return !!(qz && qz.side === "me" && !qz.done && qz.total - qz.timeLeft < FOCUS_S);
+  return qz && qz.side === "me" && !qz.done ? Math.max(0, qz.card ? b.focusS - (qz.open ?? Infinity) : FOCUS_S - (qz.total - qz.timeLeft)) : 0;
 }
 
 /** The aimed move goes off, at the player's aim (or at the rival when there is none). Returns the events. */
@@ -1070,8 +1076,9 @@ export function step(b, dt) {
     if (b.quiz.timeLeft <= 0 && (b.quiz.lag -= time) <= 0) events.push(...remoteAnswer(b, null));
     return events;
   }
-  if (b.quiz && b.quiz.card) return events; // (a card open: the world stands still until it is answered)
-  if (b.quiz) {
+  if (b.quiz && b.quiz.card && !b.cardLive) return events; // (a card open: the world stands still until it is answered)
+  if (b.quiz && b.quiz.card) b.quiz.open += time; // (option cardLive: it goes on round the card, which never runs out)
+  else if (b.quiz) {
     b.quiz.timeLeft = Math.max(0, b.quiz.timeLeft - time);
     if (b.quiz.rivalAt != null && b.quiz.total - b.quiz.timeLeft >= b.quiz.rivalAt) events.push(...answer(b, RIVAL)); // the rival was quicker
     else if (b.quiz.timeLeft <= 0) events.push(...answer(b, null));
@@ -1794,7 +1801,7 @@ function fxView(p) {
 export function view(b) {
   return {
     time: b.time, over: b.over, won: b.won, combo: b.combo, mode: b.mode, wordMode: b.wordMode,
-    focus: focusOn(b) ? Math.max(0, FOCUS_S - (b.quiz.total - b.quiz.timeLeft)) : 0, // (the focus shield's seconds left)
+    focus: focusLeft(b), // (the focus shield's seconds left)
     quiz: b.quiz ? { side: b.quiz.side, move: b.quiz.move, q: b.quiz.q, timeLeft: b.quiz.timeLeft, total: b.quiz.total, ...(b.quiz.card ? { card: true } : {}) } : null,
     aiming: b.aiming ? aimingView(b) : null, aim: b.aimMode ? b.ctl.me.aim : null,
     map: b.map, width: b.width, height: b.height, traps: b.traps, opening: !!b.ctl.me.open,

@@ -64,7 +64,7 @@ test("a word stone opens a card too, and any mark lights it", () => {
   }
 });
 
-test("a practice raid only, with the switch only; a group raid keeps its questions for now", () => {
+test("a practice raid with the switch only; a group raid only when every app in it has raid_cards (raidgroupcards.test.mjs)", () => {
   const net = (o) => practiceNet({ boss: "forgetting", team: team(4), makeMap: field, seed: 7, ...o });
   assert.equal(formOf({ mode: "raid", net: net({ cardMode: true }) }).question, "card");
   assert.equal(formOf({ mode: "raid", net: net({}) }).question, "walk");
@@ -78,7 +78,7 @@ test("a practice raid only, with the switch only; a group raid keeps its questio
   assert.equal(face.answers.cards, 1);
   assert.match(read("web/js/game/raid-ui.js"), /cardMode: feature\("battle_same"\), tune: feature\("battle_same"\) \? RAID_TUNE : \{\}/);
   assert.match(read("web/js/game/livebattle-ui.js"), /const CARDS = SAME && \(!NET \|\| !!\(NET\.raid && NET\.ownCards\)\) && FORM\.question === "card";/);
-  assert.ok(!/ownCards|cardMode/.test(read("web/js/game/partylive.js")), "nothing of it reaches a group raid");
+  assert.ok(!/cardMode/.test(read("web/js/game/partylive.js")), "nobody's world waits in a group raid");
 });
 
 test("a raid without the option asks as before", () => {

@@ -106,6 +106,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   }
   /** Cancel at the foot of the picture while a card is up (the picture can be shorter than its box). */
   function place() {
+    if (dock && !opening && over()) put(); // (prototype raid_cards: the raid can end while a card is open; unmarked, it stays due)
     const hide = !(CANCEL && dock && waiting() && !over());
     if (cancel.hidden !== hide) cancel.hidden = hide;
     if (hide) return;

@@ -287,7 +287,7 @@ async function battle(raid, vocab, look) {
   try {
     const transport = await realtimeLink(await social.sb(), raid.raid);
     if (cancelled) { transport.close(); return; }
-    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), look, focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair"),
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), look, focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair"), ownCards: feature("battle_same") && feature("raid_cards"),
       report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
     await link.connect();
   } catch (e) {
