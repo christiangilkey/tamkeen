@@ -2650,7 +2650,7 @@ export function runLiveBattle(setup, vocab) {
           if (fall) sfx("jackpot"); else if (ev.last && ev.k > 0) sfx("lucky");
           break;
         }
-        case "failed": play("miss", null, x, y - BODY_UP); float(t("Failed"), x, y - 66, "failed"); if (ev.side === "me") sfx("surprise"); break;
+        case "failed": play("miss", null, x, y - BODY_UP); if (!CARDS) float(t("Failed"), x, y - 66, "failed"); if (ev.side === "me") sfx("surprise"); break;
         case "miss":
           if (ev.why === "range") break;
           play("miss", null, x, y - 8);

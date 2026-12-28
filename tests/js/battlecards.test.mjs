@@ -87,3 +87,14 @@ test("the fights are about as hard as with questions (a small trial; the big one
   assert.ok(Math.abs(all(was) - all(is)) < 0.12, `${all(was).toFixed(2)} and ${all(is).toFixed(2)} won`);
   assert.ok(is[0].rate >= 0.8, "a wild creature stays easy");
 });
+
+test("a card never fails: the player's attack always goes off, and the other side's own miss isn't called Failed", () => {
+  for (const remembered of [true, false]) {
+    const b = duel();
+    press(b);
+    const ev = [...LB.cardAnswer(b, { remembered, ms: 3000 }), ...run(b, 2)];
+    assert.ok(!ev.some((e) => e.kind === "failed"), `remembered ${remembered}`);
+    assert.ok(ev.some((e) => e.kind === "hit"), `remembered ${remembered}`);
+  }
+  assert.match(LIVE, /case "failed": .*if \(!CARDS\) float\(t\("Failed"\)/, "with the cards the word would read as the player's");
+});
