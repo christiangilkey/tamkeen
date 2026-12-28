@@ -103,7 +103,9 @@ wait(FOES, ["adv_level_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
-wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam" }, ["adv_geode_look"]);
+wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
+/** The Geode warden's place, its own pieces (PixelLab, 2026-12-28). */
+wait({ "adventure/things": "crystal_steps floor_break geode_eyes hill_hole rest_fire shop_place signpost" }, ["adv_boss_places"]);
 /** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
 const PLACES = {
   "battle/terrain": `
