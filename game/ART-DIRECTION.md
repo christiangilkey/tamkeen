@@ -65,6 +65,9 @@ up the shore and draws back [C]. No hard bands, no rows of dashes [C].
 **Places.** Adventure maps keep their layouts [C]. New levels need big shapes, their own danger, somewhere to go inside and
 something to find [C]. The village gets a new, natural layout; Muffles and cottages stay [C].
 
+**Every game shares one world.** Fishing and farming use the same water, ground, edges, trees and props as Adventure and the
+village [C]. One set of pictures, not a copy per game.
+
 **Effects and warnings.** The ground itself reacts: cracks, fog, water, sparks, exactly where it will hurt, with a thin white
 timing line [C]. No full-screen flash, no blinking [H].
 
@@ -108,9 +111,11 @@ Pictures in `decision-pictures/` beside the project:
 
 - Grounds of Willow falls (moss, path earth, roots, forest floor, rock), then every other map.
 - The village's new layout and which of its things are replaced.
+- Fishing spots and the farm: moving to the new water, ground and props.
 - Wearable items: the worst 50 first, after 2027-01-27.
 - The habitat's inside: left as it is; may look out of place later.
 
 ## Changes
 
 - 2026-12-28: first version, gathered from Chris's decisions since 2026-12-04.
+- 2026-12-28: fishing and farming share the new water, ground and assets (Chris).
