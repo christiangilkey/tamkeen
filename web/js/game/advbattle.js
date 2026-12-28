@@ -61,6 +61,7 @@ import { hiddenAt, shownAt } from "./advsight.js";
 import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
+import * as PL from "./bossplaces.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -155,7 +156,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, met = [] } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [] } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -263,9 +264,28 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
+  if (places && !map && !laid) PL.begin(a, GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
 }
+/** The guardian this area wakes (a GUARDIANS id): wakeGuardian's, asked before he is up. */
+const guardianIdOf = (a) => { const g = guardianKey(a.area, a.bossesNew); return (a.bossIdeas && IDEA_ROWS[g]) || g; };
+/** What bossplaces.js asks of the engine. */
+const placeApi = (a) => ({
+  brighten: HZ.brighten, addItem: (id, events) => addItem(a, id, events), wake: (at) => wakeGuardian(a, at),
+  halt: () => LB.input(a.inst, { goTo: null }, "me"),
+  moveMe: (to) => { // (as changeFloor moves it)
+    const m = me(a);
+    Object.assign(m, { x: to.x, y: to.y, vx: 0, vy: 0 });
+    if (m.air && m.air.jump) m.air = null;
+    a.jump = null; a.skid = null; a.edgeFor = 0; a.nearKeep = null;
+    LB.input(a.inst, { goTo: null }, "me");
+    a.park = parkSpot(a, Math.max(0, FL.floorAt(a.map, to.y)), to);
+    freeMe(a, m);
+  },
+});
+/** The way out taken, or a rest at the fire (prototype adv_boss_places). */
+export const usePlaceThing = (a, thingId) => { const near = nearThing(a); return near && near.thing === thingId ? PL.use(a, thingId, placeApi(a)) : []; };
 
 // ---------- floors above floors (prototype adv_floors; advfloors.js has the rules and the one-sheet idea) ----------
 /** A spot on floor 2 someone can walk to from its stairs, `far` px clear of the links' lower ends and of every find. */
@@ -641,7 +661,7 @@ function parkSpot(a, floor = 0, from = a.inst.starts.me) {
 function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30 } = {}) {
   const from = a.inst.starts.me;
   for (let k = 0; k < tries; k++) {
-    const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * ((a.map.canyon ? a.map.floors[0].rows * battlemap.TILE : a.height) - 48) }; // (a laid-out area: outdoors, never in the band of rock over its insides)
+    const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * ((a.map.canyon ? a.map.floors[0].rows * battlemap.TILE : a.place ? a.place.h0 : a.height) - 48) }; // (a laid-out area: outdoors, never in the band of rock over its insides)
     const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y, walker(type), { from }) : p;
     if (!s || (!near && a.pits && PT.inPit(a.pits, s.x, s.y, 8))) continue; // (nothing is put in a sand pit's reach)
     const d = dist(s, from);
@@ -1572,12 +1592,13 @@ function sealedDoor(a, f, events) {
  * the one they want (takeRoad). False: no road on (the run's last area), or no room for them all, and the area ends
  * as before, the door screen showing the same roads (roadsLeft). Without `roads` only the sealed door stands. */
 function roadsRise(a, f, events) {
-  if (!a.roadsFn) return sealedDoor(a, f, events);
+  if (!a.roadsFn && !a.place) return sealedDoor(a, f, events);
   if (a.calm) return false;
   let doors = [];
-  try { doors = (a.roadsFn({ portal: a.run.portal || null }) || []).filter((d) => d && AREAS[d.area]); } catch { doors = []; }
+  if (a.roadsFn) try { doors = (a.roadsFn({ portal: a.run.portal || null }) || []).filter((d) => d && AREAS[d.area]); } catch { doors = []; }
   const sealed = a.sealedRoad;
   if (!doors.length && !sealed) return false;
+  if (a.place) return PL.won(a, doors, sealed, f, events); // (prototype adv_boss_places: they stand on the road outside)
   const m = me(a), way = a.things.find((t) => t.kind === "waystone");
   const stand = (x, y) => a.ground.canStand(a.map, x, y, walker("grove")) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, x, y));
   const count = doors.length + (sealed ? 1 : 0);
@@ -1676,7 +1697,7 @@ export const putUp = (a, id, move) => MU.put(a, me(a), id, move);
 /** The relic's button: its fx when ready. */
 export function useRelic(a) {
   const m = me(a);
-  if (a.over || !m || m.fainted) return [];
+  if (a.over || !m || m.fainted || PL.holding(a)) return [];
   if (a.ist.relic === "wayfarers_whistle" && !canDash(a)) return []; // (no dash could begin: the whistle keeps its breath)
   const fx = IT.useRelic(a.ist, a.inst.time, { atk: m.atk });
   if (!fx.length) return [];
@@ -1895,6 +1916,7 @@ const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 // ---------- the player's controls ----------
 export function input(a, cmd = {}) {
   if (a.over) return;
+  if (PL.holding(a)) cmd = { ...("move" in cmd ? { move: cmd.move } : {}), ...(cmd.jumpHold === false ? { jumpHold: false } : {}) }; // (prototype adv_boss_places: the world stands still; only which way the keys are held is kept)
   const m = me(a);
   // a tap on a foe (prototype adventure_target): it is the one aimed at, and the creature walks over to it; any other
   // walking (a tap or drag elsewhere, the keys, the stick) lets it go again
@@ -1938,7 +1960,7 @@ export const jumpsOf = (a) => (a.jumpOn ? 1 + IT.extraJumps(a.run.items) : 0);
 /** Whether a jump would begin now (the button's state). */
 export function canJump(a) {
   const m = me(a);
-  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming || PL.holding(a)) return false;
   if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false; // (a card open: it stands still)
   if (a.jump) return a.jump.who === m && a.jump.n < jumpsOf(a) && JP.mayAgain(a.jump);
   return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0) && a.inst.time >= a.jumpAt;
@@ -2075,7 +2097,7 @@ function wayLanded(a, m, back) {
  * ground, and it may begin in the air (not on the arc back from a gap). */
 export function canDash(a) {
   const m = me(a);
-  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming || PL.holding(a)) return false;
   if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false;
   if (a.jump) return a.jump.who === m && !a.jump.back;
   return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0);
@@ -2243,15 +2265,16 @@ export function foeKinds(a) {
 }
 export function nearThing(a) {
   const m = me(a);
-  if (!m || m.fainted || a.over) { if (a) a.nearKeep = null; return null; }
+  if (!m || m.fainted || a.over || PL.holding(a)) { if (a) a.nearKeep = null; return null; }
   const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
     && !(t.kind === "waystone" && t.awake)
     && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
-    && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
-  const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
+    && !((t.kind === "sealed_door" || t.kind === "road") && t.open)
+    && !(PL.isOurs(t) && !PL.usable(a, t)); // (prototype adv_boss_places)
+  const reach = (t) => (t.way ? TOUCH_R + 26 : t.kind === "sealed_door" || t.kind === "road" || PL.isOurs(t) ? TOUCH_R + 14 : TOUCH_R); // (a door is wide; a boss's way in wider still)
   let best = null;
   for (const t of a.things) {
     if (!usable(t)) continue;
@@ -2269,6 +2292,7 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
+  if (PL.isOurs(best)) return a.endAt ? null : PL.nearOf(a, best);
   if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CW.isCrew(best)) return CW.offer(best);
@@ -2289,7 +2313,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
@@ -2366,7 +2390,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     t.awake = true;
     a.phase = "guardian";
     events.push({ kind: "waystone", thing: t.id, x: t.x, y: t.y });
-    events.push(...wakeGuardian(a, t));
+    events.push(...(a.place ? PL.arm(a) : wakeGuardian(a, t))); // (prototype adv_boss_places: he is met in his own place, once the cards are off the screen)
   }
   return events;
 }
@@ -2458,10 +2482,11 @@ export function step(a, dt) {
   if (a.over) { for (const f of a.foes) if (f.fell && f.leave) f.leave += h; LB.step(inst, h); return events; } // (what a finishing blow threw falls to its end)
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
+  if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
   a.time += h;
   a.h = h;
   if (a.inst.time >= a.until.clock) a.clockK = 1;
-  if (!shielded(a) && !a.calm) a.run.minutes += (h / 60) * IT.clockMult(a.run.items) * a.clockK; // (the clock stops for real cards, as the plan says, and in a hidden place)
+  if (!shielded(a) && !a.calm && !PL.calm(a)) a.run.minutes += (h / 60) * IT.clockMult(a.run.items) * a.clockK; // (the clock stops for real cards, as the plan says, and in a hidden place)
   const fh = inst.time < a.until.slow ? h / 2 : h; // (the Moon halo: foes at half speed)
   a.h = fh;
   for (const f of a.foes) foeThink(a, f, fh, events);
@@ -2746,7 +2771,8 @@ export function view(a) {
     v.adv.lights = a.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, r: l.r, k: clamp((l.until - a.inst.time) / 0.6, 0, 1) * clamp((a.inst.time - l.at) / 0.2, 0, 1) })); // (the wick's lights: fading in, fading out)
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
-  if (a.floors) v.adv.floors = { at: a.floors.at, n: a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
+  if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
@@ -2771,7 +2797,7 @@ export function result(a) {
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
            ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), // (prototype adv_crew)
-           hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
+           hp: a.inst.mine.map((f, i) => (f.fainted ? 0 : Math.max(0, Math.min(1, PL.hpOf(a, i) / Math.max(1, f.max))))) };
 }
 
 /** (prototype adv_resume) An area just put back from its save (advresume.js) made ready to play: the team's numbers worked
