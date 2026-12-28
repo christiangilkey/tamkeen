@@ -5792,6 +5792,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-colour:hover:not(.picked) { border-color: var(--line); background: var(--surface-2); }
 .df-colour.picked { border-color: var(--teal); }
 .df-colour-pic { position: relative; line-height: 0; }
+.df-back { image-rendering: pixelated; }
 .df-colour.locked .df-colour-pic > :first-child { opacity: .5; }
 .df-lock { position: absolute; inset-inline-end: 0; bottom: 0; }
 .df-more { justify-content: center; }

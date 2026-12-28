@@ -66,6 +66,7 @@ import { cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { newFoeCards } from "./cardfoe.js";
+import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -892,6 +893,7 @@ export function runLiveBattle(setup, vocab) {
   if (feature("papyrus_cards")) loadCards(loadImage);
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),
+    back: () => (backsOn() ? wornBack(getGame()).art : ""),
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
@@ -2430,8 +2432,8 @@ export function runLiveBattle(setup, vocab) {
   /** (cards_hand) The pictures of move `m`'s card: its frame glows in its element, or its creature's where it has none. */
   function dressHand(card, m, element, me) {
     if (!cardsLoaded()) { loadCards(loadImage).then((ok) => { if (ok && card.isConnected) dressHand(card, m, element, me); }); return; }
-    const glow = element || (me && me.type) || "";
-    for (const [k, v] of [["face", partUrl("card_blank_ready", glow)], ["lit", partUrl("card_blank_lifted", glow)], ["back", partUrl("card_blank_resting", glow)], ["pic", partUrl(pictureFor(m, element))],
+    const glow = element || (me && me.type) || "", own = backsOn() ? wornBack(getGame()).art : "";
+    for (const [k, v] of [["face", partUrl("card_blank_ready", glow)], ["lit", partUrl("card_blank_lifted", glow)], ["back", partUrl(own ? `card_back_${own}` : "card_blank_resting", glow)], ["pic", partUrl(pictureFor(m, element))],
       ["seal", partUrl(`miniseal_${element || "none"}`)], ["sign", m.power > 0 ? partUrl(m.kind === "guard" ? "sign_block" : "sign_hit") : "none"], ["wait", partUrl("sign_rest")]]) card.style.setProperty(`--lh-${k}`, v);
   }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as

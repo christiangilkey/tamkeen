@@ -51,6 +51,7 @@ import { topBox } from "../gamepad.js";
 import { SAME_CARD, openFightCard } from "./battlecard.js";
 import { cardsBusy } from "./papyruscard.js";
 import { dressCard } from "./cardpaper.js";
+import { backsOn, newBack } from "./cardbacks.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -285,6 +286,7 @@ function endRun(run) {
   const final = run.won && run.area === "archive";
   const at = feature("adv_resume") ? RU.after(game) : 0;
   if (at) RU.endHere(run, game);
+  if (final) backWon("word_collector", true);
   bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final, areas: run.cleared });
   // (the Collector beaten: his skins, prototype adv_collector_skins; the first is chosen in the colourings list)
   skinNews = final && feature("adv_collector_skins") ? { given: giveSkins(game), choose: !skinsHeld(game).length && skinsOwed(game) > 0 } : null;
@@ -349,6 +351,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
       if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
+      if (e.kind === "foe-down" && e.guardian) backWon((GUARDIANS[e.what] || {}).boss); // (before the win is written down)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
       if (e.kind === "place-fight") flag("place", e.boss); // (prototype adv_boss_places: his entrance has been seen)
       if (e.kind === "place-won" || e.kind === "place-road") keepWin();
@@ -481,11 +484,22 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
 
 /** What the end card says of the Collector's skins after he is beaten (endRun), once. */
 let skinNews = null;
+/** (prototype cards_backs) The card back a boss just gave, said with the skins. The Word Collector's counts at the run's end
+ * (`final`), as his wins do. */
+let backNews = null;
+function backWon(boss, final = false) {
+  if (!backsOn() || !boss || (boss === "word_collector") !== final) return;
+  backNews = newBack(getGame(), boss) || backNews;
+}
 /** The line about the skins just won, or "" (and it is said only once). */
 function skinLine() {
-  const n = skinNews;
-  skinNews = null;
-  if (!n) return "";
+  const n = skinNews, back = backNews ? t("A new back for your battle cards: {0}. Put it on in Dress up.", t(backNews.name)) : "";
+  skinNews = backNews = null;
+  if (!n) return back;
+  if (back) return [skinsLine(n), back].filter(Boolean).join(" ");
+  return skinsLine(n);
+}
+function skinsLine(n) {
   return n.choose ? t("You beat the Word Collector: choose a skin for your creatures in their colourings.")
     : n.given.length ? t("A new skin for your creatures: {0}. Put it on in their colourings.", n.given.map((id) => t(VARIANTS[id].name)).join(", ")) : "";
 }

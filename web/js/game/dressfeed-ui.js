@@ -14,13 +14,15 @@ import { FOODS, itemById, prizeOf } from "./data.js";
 import { formOf } from "./genome.js";
 import { FEEDS_PER_DAY, feed, hearts, isHungry } from "./idle.js";
 import { dayKey, equip, reshape, variantOptions, wearProblem } from "./rules.js";
-import { eggPicture, icon } from "./render.js";
+import { eggPicture, icon, loadImage } from "./render.js";
 import { portrait, badgeToast } from "./battle-ui.js";
 import { saveGame, sfx } from "./game.js";
 import { sheet } from "./info.js";
 import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { BACKS, backsOn, hasBack, wearBack, wornBack } from "./cardbacks.js";
+import { loadCards, part } from "./cardart.js";
 import { barnKey, barnList } from "./farm.js";
 import { feedCrop, isFavourite } from "./farmuses.js";
 import { cropIcon } from "./farm-ui.js";
@@ -147,6 +149,9 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       body.append(row);
     }
 
+    // the back of its battle cards (prototype cards_backs): the player's, whichever creature is dressed
+    if (backsOn()) body.append(...cardBacksRow(game, () => { changed(); paint(); }));
+
     // more things to wear
     const more = h(`<div class="row df-more"><button type="button">${icon("market")}<span></span></button></div>`);
     more.querySelector("span").textContent = t("More at the tailor");
@@ -162,6 +167,34 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
   };
   paint();
   return close;
+}
+
+/** "Card backs": the plain one and the bosses' (cardbacks.js), as the colourings are shown; one not won yet says whose it is. */
+function cardBacksRow(game, done) {
+  const head = h(`<div class="df-head"><span class="df-label"></span></div>`), row = h(`<div class="df-colours"></div>`);
+  head.querySelector(".df-label").textContent = t("Card backs");
+  const picture = (b, px) => {
+    const c = Object.assign(document.createElement("canvas"), { width: 33, height: 46, className: "df-back" });
+    c.style.width = `${33 * px}px`;
+    loadCards(loadImage).then((ok) => { const p = ok && part(b.art ? `card_back_${b.art}` : "card_blank_resting", b.glow); if (p) c.getContext("2d").drawImage(p, 0, 0); });
+    return c;
+  };
+  for (const b of BACKS) {
+    const open = hasBack(game, b), now = wornBack(game) === b;
+    const btn = h(`<button type="button" class="df-colour${now ? " picked" : ""}${open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
+    btn.querySelector(".df-colour-pic").append(picture(b, 2));
+    if (!open) btn.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
+    btn.querySelector(".df-colour-word").textContent = t(b.name);
+    btn.setAttribute("aria-pressed", now ? "true" : "false");
+    btn.onclick = () => {
+      if (now) return;
+      if (!open) { popup(t(b.name), picture(b, 4), (body) => body.append(Object.assign(h(`<p class="df-note"></p>`), { textContent: t("Beat {0} in Adventure to earn it.", t(b.of)) }))); return; }
+      wearBack(game, b.id);
+      saveGame(); sfx("tick"); done();
+    };
+    row.append(btn);
+  }
+  return [head, row];
 }
 
 const note = (text) => Object.assign(h(`<p class="df-note"></p>`), { textContent: t(text) });
