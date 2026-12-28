@@ -1,0 +1,48 @@
+// Every hidden part of Adventure switched on together (the join of 2026-12-28): each boss with a place of his own is
+// reached by his way in, beaten the way the app asks for with the finishing moves on (worn down four times, four real
+// cards each), and left by his road into the next area.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import * as AB from "../../web/js/game/advbattle.js";
+import * as A from "../../web/js/game/adventure.js";
+import * as PL from "../../web/js/game/bossplaces.js";
+import { FIN } from "../../web/js/game/advcombat.js";
+import { moveById } from "../../web/js/game/data.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+
+const src = fs.readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+/** What the app hands the engine with every switch on: read from the call itself, so a new switch joins by itself. */
+const call = src.slice(src.indexOf("a = newArea({ area, team"), src.indexOf("if (a.place) a.place.seen"));
+const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true]));
+const HOME = { silat: "willow", geode_warden: "grotto", marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", blank_page: "mines" };
+const ROADS = [{ area: "market", label: { title: "moon" } }, { area: "ruins", fogged: true, label: { title: "key" } }];
+const DT = 1 / 30, run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };
+const thing = (a, kind) => a.things.find((t) => t.kind === kind), me = (a) => a.inst.mine[a.inst.me];
+
+test("the switches are all there", () => { for (const k of ["places", "finish", "bossIdeas", "floors", "jump", "minibosses", "big", "looks"]) assert.equal(ALL[k], true, k); assert.ok(Object.keys(ALL).length >= 25); });
+for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
+  test(`${id}, everything on (map ${seed}): his way in, sixteen cards, his road, the next area`, () => {
+    const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL, roads: () => ROADS.map((d) => ({ ...d })) });
+    assert.equal(a.place && a.place.boss, id); a.place.art = true; a.points = -1e9; a.foes.length = 0;
+    const w = thing(a, "waystone"); Object.assign(me(a), { x: w.x, y: w.y + 18 }); assert.ok(AB.openSeal(a, w.id).ok);
+    let now = Date.now() + 1e5; for (let k = 0; k < A.WAYSTONE_CARDS; k++) AB.sealAnswer(a, { remembered: k % 2 > 0 }, (now += 9000)); AB.closeSeal(a);
+    run(a, PL.ENTER.end + 0.2); assert.equal(a.place.state, "arena");
+    const g = a.foes.find((f) => f.guardian); let cards = 0;
+    for (let k = 0; k < 60 && a.place.state === "arena"; k++) {
+      for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
+      if (!g.worn && !g.leave) { AB.hurtFoe(a, g, 1e9, []); a.foes = a.foes.filter((f) => f === g || f.guardian); }
+      const aim = a.foes.find((f) => f.guardian && f.worn && !f.leave);
+      if (aim) {
+        a.engaged = aim.id; Object.assign(me(a), { x: aim.x - 40, y: aim.y }); AB.input(a, { attack: me(a).moves.find((m) => moveById(m).kind === "attack") }); AB.step(a, DT);
+        while (a.inst.quiz && a.inst.quiz.card) { const ev = AB.cardAnswer(a, { remembered: cards % 2 > 0, ms: 2500 }); if (!ev.some((e) => e.kind === "card-answer")) break; cards++; }
+      }
+      run(a, 1);
+    }
+    assert.equal(a.place.state, "won", `${cards} cards`); assert.equal(cards, FIN.breaks.length * FIN.breakCards);
+    run(a, 1); const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); assert.equal(a.place.state, "road");
+    const road = thing(a, "road"); Object.assign(me(a), { x: road.x, y: road.y }); run(a, DT); AB.takeRoad(a, road.id); run(a, AB.ROAD_ENTER_S + 0.1);
+    const r = AB.result(a); assert.ok(a.over && r.won); assert.equal(r.road.area, "market");
+  });
+}
