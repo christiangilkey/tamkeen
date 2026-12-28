@@ -4,7 +4,7 @@
 // code here, and is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { SHEETS, sheets } from "./advboss-art.js";
-import { geodeBody } from "./advboss-geode-look.js";
+import { geodeBody, geodeFx } from "./advboss-geode-look.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", SKY = "#8fd3ff", IRON = "#7f708a", STEEL = "#c7dcd0", GOLD = "#f9c22b"; // (Resurrect 64)
@@ -61,7 +61,7 @@ export function dressMore({ ctx, cut, want, puff }) {
     if (img) ctx.drawImage(img, 0, 0, 16, 32, -8, -30, 16, 32); else { ctx.fillStyle = INK; ctx.fillRect(-5, -22, 10, 22); ctx.fillStyle = pink ? "#eaaded" : SKY; ctx.fillRect(-4, -21, 8, 20); }
     ctx.restore();
   }
-  const shell = geodeBody({ ctx, want, calm: wantsCalm });
+  const shell = geodeBody({ ctx, want, calm: wantsCalm }), gfx = geodeFx({ ctx, want, calm: wantsCalm });
   /** STAND-IN for the warden: a stone dome on short legs, with one crystal on its back for each piece it still has. */
   function dome(f, now, x, y) {
     const s = f.show, calm = wantsCalm(), curl = s.geode === "curls", since = s.crack ? (s.now || 0) - s.crack.at : 9, open = !!s.opens || since < 0.3, reel = since < 0.6, w = 38, h = curl ? 40 : open ? 24 : 34;
@@ -145,6 +145,7 @@ export function dressMore({ ctx, cut, want, puff }) {
       body: (f, now, x, y) => shell(f, now, x, y) ?? dome(f, now, x, y), // (his own pictures: prototype adv_geode_look, or the stand-in)
       ground(f, now, v) {
         const s = f.show, dark = (v.zones || []).some((z) => z.move === "geode_dark" && !z.landed);
+        gfx.dust(f, v);
         for (const l of s.lights) { // the ground a light keeps clear: a ring of ticks, bold while the dark is coming
           const r = (s.r - 5) * l.k, on = dark && !l.going;
           ctx.save(); ctx.globalAlpha = on ? 1 : 0.55; ctx.strokeStyle = INK; ctx.lineWidth = on ? 4 : 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.arc(R(l.x), R(l.y) - 4, r, 0, TURN); ctx.stroke(); ctx.strokeStyle = PALE; ctx.lineWidth = on ? 2 : 1; ctx.stroke(); ctx.restore();
@@ -156,8 +157,9 @@ export function dressMore({ ctx, cut, want, puff }) {
       keeps: true, // (its lights stay on the ground when it goes)
       over(f, now, v) {
         const s = f.show, z = (v.zones || []).find((q) => q.move === "geode_dark" && !q.landed), c = s.crack && clamp(((s.now || 0) - s.crack.at) / 0.6);
-        if (c != null && c !== false) for (let q = 0; q < 10; q++) { const a = q * 0.628, d = 24 + 34 * c; ctx.save(); ctx.globalAlpha = 1 - c; ctx.fillStyle = INK; ctx.fillRect(R(f.x + Math.cos(a) * d) - 3, R(f.y - 26 + Math.sin(a) * d * 0.7) - 3, 7, 7); ctx.fillStyle = q % 2 ? SKY : PALE; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 26 + Math.sin(a) * d * 0.7) - 2, 5, 5); ctx.restore(); } // (splinters: something has come off for good)
-        if (z) for (let q = 0; q < 14; q++) { const t = (z.warnT * 1.6 + q / 14) % 1, a = q * 2.4; puff(f.x + Math.cos(a) * 60 * t, f.y - 26 + Math.sin(a) * 34 * t, 5 + 9 * t, "#6b3e75", 0.7 * (1 - t)); } // (the dark curling out of its shell)
+        gfx.sprouts(f, v);
+        if (c != null && c !== false && !(c < 1 && gfx.crack(f, c))) for (let q = 0; q < 10; q++) { const a = q * 0.628, d = 24 + 34 * c; ctx.save(); ctx.globalAlpha = 1 - c; ctx.fillStyle = INK; ctx.fillRect(R(f.x + Math.cos(a) * d) - 3, R(f.y - 26 + Math.sin(a) * d * 0.7) - 3, 7, 7); ctx.fillStyle = q % 2 ? SKY : PALE; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 26 + Math.sin(a) * d * 0.7) - 2, 5, 5); ctx.restore(); } // (splinters: something has come off for good)
+        if (z && !gfx.dark(f, now, z)) for (let q = 0; q < 14; q++) { const t = (z.warnT * 1.6 + q / 14) % 1, a = q * 2.4; puff(f.x + Math.cos(a) * 60 * t, f.y - 26 + Math.sin(a) * 34 * t, 5 + 9 * t, "#6b3e75", 0.7 * (1 - t)); } // (the dark curling out of its shell)
         if (s.geode === "curls") { const w = 40; ctx.fillStyle = INK; ctx.fillRect(R(f.x) - w / 2 - 1, R(f.y) + 8, w + 2, 6); ctx.fillStyle = SKY; ctx.fillRect(R(f.x) - w / 2, R(f.y) + 9, R(w * (1 - s.t)), 4); } // (how much of the light is left)
       },
     },

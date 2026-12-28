@@ -919,14 +919,14 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
-        case "place-tell": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) speak(l.text, l.ms); if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (LINES[e.what]) { speak(t(LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
-        case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; } // (`means`: a name that stays as it is, with its meaning)
+        case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); if (PUI.sayLow(a, e)) { say.classList.add("low"); place(); } break; } // (`means`: a name that stays as it is, with its meaning)
         case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;

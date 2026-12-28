@@ -2274,7 +2274,7 @@ export function nearThing(a) {
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open)
     && !(PL.isOurs(t) && !PL.usable(a, t)); // (prototype adv_boss_places)
-  const reach = (t) => (t.way ? TOUCH_R + 26 : t.kind === "sealed_door" || t.kind === "road" || PL.isOurs(t) ? TOUCH_R + 14 : TOUCH_R); // (a door is wide; a boss's way in wider still)
+  const reach = (t) => (t.way ? TOUCH_R + (t.wide || 26) : t.kind === "sealed_door" || t.kind === "road" || PL.isOurs(t) ? TOUCH_R + 14 : TOUCH_R); // (a door is wide; a boss's way in wider still)
   let best = null;
   for (const t of a.things) {
     if (!usable(t)) continue;

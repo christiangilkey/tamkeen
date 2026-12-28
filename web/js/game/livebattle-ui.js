@@ -818,7 +818,7 @@ export function runLiveBattle(setup, vocab) {
 
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
-    if (AIR) AIR.draw(now, calm());
+    if (AIR && !(v.adv && v.adv.place && v.adv.place.noAir)) AIR.draw(now, calm()); // (prototype adv_boss_places: none of the area's weather inside a lamp, or on the road after)
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
@@ -1102,7 +1102,7 @@ export function runLiveBattle(setup, vocab) {
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
-    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning);
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
     mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
@@ -1115,7 +1115,7 @@ export function runLiveBattle(setup, vocab) {
       const r0 = floorNow ? floorNow.y0 : 0, r1 = floorNow ? r0 + floorNow.rows : map.rows; // (the creature's floor only)
       for (let ty = r0; ty < r1; ty++) for (let tx = 0; tx < map.cols; tx++) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
-        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
+        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : (!PLACEHOLDER[id] && feature("adv_boss_places") && TERRAIN[id] && PLACEHOLDER[TERRAIN[id].stands]) || PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
         g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI);
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
@@ -1721,6 +1721,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.beginPath();
       zonePath(z, warn, k, view);
       if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
+      if (v.adv && v.adv.place && v.adv.place.paper && !z.heal) { const k2 = Math.min(1, a * 1.6); if (!(z.r <= 20)) { ctx.fillStyle = `rgba(46, 34, 47, ${0.2 * k2})`; ctx.fill("nonzero"); } ctx.lineWidth = 7; ctx.strokeStyle = `rgba(46, 34, 47, ${0.9 * k2})`; ctx.stroke(); } // (prototype adv_boss_places: on the Blank Page's pale paper a darker fill and a dark edge, warning and strike alike)
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       if (warn && RFX) RFX.hints(z, view); // (the ground stirs, in the boss's element)
@@ -1896,6 +1897,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.translate(Math.round(c.x + (body ? body.wx : 0)), Math.round(c.y + (body ? body.wy : 0)));
     const k = BODY();
     if (k !== 1) ctx.scale(k, k); // (smaller creatures: its shadow, body and lift with it)
+    if (c.shrink) { ctx.scale(c.shrink.k, c.shrink.k); ctx.globalAlpha *= c.shrink.a; } // (prototype adv_boss_places: into a hole narrower than it is)
     if (shadow && !(c.act && c.act.kind === "faint") && !(body && body.shade <= 0)) {
       const sw = Math.round(shadow.width * (body ? body.shade : 1)), sh = Math.round(shadow.height * (body ? body.shade : 1));
       ctx.drawImage(shadow, -Math.round(sw / 2), -Math.floor(sh / 2), sw, sh);
@@ -2066,7 +2068,7 @@ export function runLiveBattle(setup, vocab) {
     }
     // The ground under the player's creature, and what it does: always two lines high (the full text in its
     // title), so the arena above never changes size as the creature walks from one ground to another.
-    const tr = TERRAIN[v.me.terrain];
+    const here = TERRAIN[v.me.terrain], tr = here && here.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed ? { ...here, id: "rails_still", text: "No effect." } : here; // (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
     const gk = tr ? tr.id : "";
     if (hud.ground !== gk) {
       hud.ground = gk;

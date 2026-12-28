@@ -304,7 +304,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
-    if (adv.place) placeGround(ctx, adv.place, now); // (prototype adv_boss_places)
+    if (adv.place) placeGround(ctx, adv.place, now, want, v.me); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
@@ -839,6 +839,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     void now;
   }
   function bar(x, y, f, colour, w = 24) {
+    if (f.unnamed) return; // (prototype adv_boss_places: its name hasn't been called yet)
     const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
@@ -1018,7 +1019,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
-    if (adv && adv.place) placeOver(ctx, v, now, calm); // (prototype adv_boss_places: the floor gives, and he is seen below)
+    if (adv && adv.place) placeOver(ctx, v, now, calm, want); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;

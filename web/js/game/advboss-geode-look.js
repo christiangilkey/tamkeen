@@ -41,3 +41,41 @@ export function geodeBody({ ctx, want, calm }) {
     return 84;
   };
 }
+
+/** What his attacks leave in the air and on the floor. Nothing of it covers a warning: the dust and the crystals come as the
+ * attack lands. Each returns whether its picture was there (else the caller draws the stand-in). `share`: 0 to 1 of the time a
+ * landed attack is shown. */
+export function geodeFx({ ctx, want, calm, shown = 0.5 }) {
+  const fx = (n) => want(`adventure/fx/${n}.png`), R = Math.round, share = (z) => Math.max(0, Math.min(1, (z.t - z.warn) / shown));
+  const mine = (f, v, move, landed) => (v.zones || []).filter((z) => z.foe === f.id && z.move === move && z.landed === landed);
+  return {
+    dust(f, v) { // where the slam landed
+      const img = fx("geode_slam_dust"); if (!img) return;
+      for (const z of mine(f, v, "geode_slam", true)) { // (kept inside the circle that was warned of: it never looks as if it hurt further out)
+        ctx.save(); ctx.beginPath(); ctx.arc(R(z.x), R(z.y), z.r || 42, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = Math.min(1, (1 - share(z)) * 2);
+        ctx.drawImage(img, at(share(z), 3) * 96, 0, 96, 96, R(z.x) - 48, R(z.y) - 48, 96, 96); ctx.restore();
+      }
+    },
+    sprouts(f, v) { // up along the line, a moment, and down
+      const img = fx("geode_sprout"); if (!img) return;
+      for (const z of mine(f, v, "geode_sprout", true)) for (let d = 26, k = 0; d < z.len; d += 44, k++) {
+        const p = share(z), i = calm() ? 5 : p < 0.45 ? at(p / 0.45, 6) : p < 0.7 ? 5 : 5 - at((p - 0.7) / 0.3, 6);
+        ctx.drawImage(img, i * 48, (k % 3) * 64, 48, 64, R(z.x + z.dx * d) - 24, R(z.y + z.dy * d) - 56, 48, 64);
+      }
+    },
+    dark(f, now, z) { // clouds of the dark coming out of the open shell while it is warned of
+      const img = fx("geode_dark"); if (!img) return false;
+      for (let q = 0; q < 5; q++) {
+        const t = calm() ? 0.55 : (z.warnT * 1.4 + q / 5) % 1, a = q * 2.4;
+        ctx.save(); ctx.globalAlpha = 0.85 * Math.min(1, t * 5, (1 - t) * 3);
+        ctx.drawImage(img, (calm() ? q : Math.floor(now / 110) + q * 3) % 8 * 64, 0, 64, 64, R(f.x + Math.cos(a) * 58 * t) - 32, R(f.y - 30 + Math.sin(a) * 34 * t) - 36, 64, 64); ctx.restore();
+      }
+      return true;
+    },
+    crack(f, c) { // a crystal off his back, for good
+      const img = fx("geode_crack"); if (!img) return false;
+      ctx.drawImage(img, at(c, 5) * 96, 0, 96, 96, R(f.x) - 48, R(f.y - 34) - 58, 96, 96);
+      return true;
+    },
+  };
+}

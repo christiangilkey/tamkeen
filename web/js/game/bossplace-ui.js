@@ -1,20 +1,28 @@
 // The words, presses, light and saving of a boss's own place (bossplaces.js, prototype adv_boss_places). adventure-ui.js calls it.
 import { t } from "../i18n.js";
-import { ENTER, PLACES, skip, calm as onRoad } from "./bossplaces.js";
+import { KINDS as MUFFLES } from "./advcrew.js";
+import { carried } from "./bossplace-looks.js";
+import { ENTER, SLIDE, PLACES, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
 export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
 /** The button at the way out and at the fire. */
 export const buttonText = (a, near) => (near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
+/** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
+export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
 /** What is said: {text, ms, sound} or null. */
 export function lineOf(a, e) {
-  const r = a.place && a.place.row;
+  const r = a.place && a.place.row, muffle = (id) => (MUFFLES[id] ? MUFFLES[id].name : "");
   if (!r) return null;
   switch (e.kind) {
-    case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell), ms: 4200, sound: "tick" };
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: "break_stone" };
-    case "place-land": return { text: "", sound: "break_crystal" };
-    case "place-won": return { text: t(r.out.say), ms: 4200, sound: "break_crystal" };
+    case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell) + (e.who && muffle(e.who) ? ` ${t("{0} is still waiting for help up here.", muffle(e.who))}` : ""), ms: e.who ? 5600 : 4200, sound: "tick", low: e.low }; // (`low`: down over the buttons, where it covers neither the player nor the way in above them)
+    case "place-murmur": return { text: "", sound: "babble" }; // (three times, one running into the other)
+    case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
+    case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, sound: "tick" };
+    case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood" }[r.enter] || "break_stone" };
+    case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
+    case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
     case "place-rest": return { text: t("Rested. Everyone feels better."), ms: 2000, sound: "lucky" };
     default: return null;
@@ -40,6 +48,7 @@ export function skipper(a) {
   };
 }
 
+const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The light of his place: `net` as adventureNet made it. The cave keeps the level's own light; out on the road it is
  * evening, in the open. And the creature comes down from above as it lands. `look`: the look the area wears; `sky(map, look)`:
  * advlight.js lookSky. */
@@ -51,13 +60,21 @@ export function lightPlace(net, { area, look, sky }) {
   net.sky = () => {
     const a = net.battle, p = a && a.place;
     if (outside()) return { indoor: false, hour: p.row.road.hour, rain: false };
+    if (p && p.crossed && p.row.arena.hour != null) return { indoor: false, hour: p.row.arena.hour, rain: false }; // (another hour in there than outside)
+    if (p && p.crossed && p.row.arena.light) return sky(a.map, look, { inside: true }); // (under a roof: neither the hour nor the rain comes in)
     return (was.sky && was.sky()) || (a && look ? sky(a.map, look) : null);
   };
   net.view = () => {
     const v = was.view(), p = v && v.adv && v.adv.place;
-    if (p && p.state === "enter" && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    if (p && (p.state === "enter" || p.state === "climb")) Object.assign(v.adv, { shield: false, pop: 0, shell: 0, focus: 0 }); // (the shield's ring hid the creature it stands round: none while a scene plays)
+    const to = p && v.me ? carried(p, v.me) : null;
+    if (to) v.me = { ...v.me, ...to };
+    if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)
+    if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
+    if (p && p.state === "enter" && p.down && (p.enter === "ebb" || (!p.hailed && ["gate", "voice", "cart"].includes(p.enter)))) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || (f.show && p.enter !== "ebb")).map((f) => (f.id === net.battle.guardian ? { ...f, unnamed: true } : f)); // (it is still in the sea; and in their older fights Static, the Si'lat and the Blank Page have no picture of coming: there when the name is called)
+    if (p && p.enter === "gate" && p.state === "enter" && still()) for (const f of v.adv.foes) if (f.show && f.show.junk) f.show = { ...f.show, lying: [], on: ["door", "barrel", "shield", "horn"].map((id) => ({ id, k: 1, at: 0 })) }; // (less motion: he stands there built)
     if (p && p.state === "enter" && p.down) for (const f of v.adv.foes) if (f.id === net.battle.guardian) f.rise = Math.max(0, Math.min(1, (p.t - ENTER.land) / (ENTER.end - ENTER.land))); // (a hill that gets up: for a boss with a picture of it)
     if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)
     return v;

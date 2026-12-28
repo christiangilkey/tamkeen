@@ -1,34 +1,32 @@
 // The drawing of a boss's own place (bossplaces.js, prototype adv_boss_places): his way in, the entrance, the way out, and
 // what stands on the road. Only the drawing.
 //
-// PLACEHOLDERS: what has no picture in the new style yet is drawn here by code in the 64 colours, and is marked STAND-IN
-// below: the cracks and the breaking floor, the shaft of light over the geode, what looks out of it, the steps of crystal
-// out of the cave, the hole on the road, the signposts and the shop's empty place. Each asks for its picture first
-// (PLACE_ART), so a picture put under that name takes over with no code.
+// The Geode warden's pieces have their pictures (PixelLab, 2026-12-28; PLACE_ART). STAND-IN below: the shafts of light, and
+// what is drawn by code while a picture is still loading, or on a road whose ground the picture doesn't match (the shop's
+// place has grass round it).
 //
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { doorLabel } from "./advsecrets-draw.js";
+import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
 
 const INK = "#2e222f", DARK = "#3e3546", STONE = "#625565", LIT = "#7f708a", PALE = "#9babb2", SKY = "#8fd3ff", BLUE = "#4d9be6", ROSE = "#f68181", VIOLET = "#a884f3", GOLD = "#f9c22b", WOOD = "#966c6c", WOODHI = "#ab947a", WOODLO = "#694f62", SAND = "#fdcbb0", TEAL = "#30e1b9";
 const R = Math.round, TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v));
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** The pictures it asks for: `file` under game-art/, its frame in px, how many frames, and where its foot is. None is there
- * yet (the list for the art chat); the geode itself is the grotto's own landmark, drawn. */
+/** The pictures it asks for: `file` under game-art/, its frame in px, how many frames and how long
+ * each stays (ms); `mid`: drawn round its middle, not on its foot. The geode itself is the grotto's own landmark. */
 export const PLACE_ART = {
-  steps: { file: "adventure/things/crystal_steps.png", w: 48, h: 64, n: 4 },
-  hole: { file: "adventure/things/hill_hole.png", w: 48, h: 32, n: 1 },
+  steps: { file: "adventure/things/crystal_steps.png", w: 48, h: 64, n: 4, ms: 240 },
+  hole: { file: "adventure/things/hill_hole.png", w: 48, h: 32, n: 1, mid: true },
   sign: { file: "adventure/things/signpost.png", w: 32, h: 48, n: 1 },
   shop: { file: "adventure/things/shop_place.png", w: 64, h: 48, n: 1 },
+  fire: { file: "adventure/things/rest_fire.png", w: 64, h: 32, n: 4, ms: 140 },
 };
-// (they are not asked for until they exist: a missing picture is tried for 8 seconds, render.js. The art's hand-over: put the
-// name here as its picture goes in.)
-const DRAWN = new Set();
 function pic(g, name, x, y, now, want) {
-  const a = PLACE_ART[name], img = DRAWN.has(name) ? want(a.file) : null;
+  const a = PLACE_ART[name], img = want(a.file);
   if (!img) return false;
-  g.drawImage(img, (still() ? 0 : Math.floor(now / 160) % a.n) * a.w, 0, a.w, a.h, x - a.w / 2, y + 6 - a.h, a.w, a.h);
+  g.drawImage(img, (still() ? 0 : Math.floor(now / (a.ms || 160)) % a.n) * a.w, 0, a.w, a.h, x - a.w / 2, a.mid ? y - a.h / 2 : y + 6 - a.h, a.w, a.h);
   return true;
 }
 const glow = (g, x, y, r, col, a) => { const h = g.createRadialGradient(x, y, 2, x, y, r); h.addColorStop(0, rgba(col, a)); h.addColorStop(1, rgba(col, 0)); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -64,8 +62,10 @@ const WAY = {
     const every = 5200 - 3000 * k, at = now % every, open = calm ? true : at < 1500; // STAND-IN: the eyes (they open and shut slowly, never a flicker)
     if (open && !fell) {
       const a = calm ? 0.8 : Math.min(1, at / 350, (1500 - at) / 350);
+      const eyes = want("adventure/things/geode_eyes.png"), i = calm ? 0 : at < 120 || at > 1380 ? 2 : at > 700 && at < 1100 ? 1 : 0; // (half shut as they open and close; a look aside)
       g.fillStyle = rgba(INK, 0.75 * a); g.beginPath(); g.ellipse(x + 2, y - 47, 15, 8, 0, 0, TURN); g.fill();
-      g.fillStyle = rgba(VIOLET, a); g.fillRect(x - 6, y - 49, 5, 3); g.fillRect(x + 5, y - 49, 5, 3);
+      if (eyes) g.drawImage(eyes, i * 16, 0, 16, 8, x - 6, y - 51, 16, 8);
+      else { g.fillStyle = rgba(VIOLET, a); g.fillRect(x - 6, y - 49, 5, 3); g.fillRect(x + 5, y - 49, 5, 3); }
     }
     if (near(more, t)) ring(g, x, y + 4, now, 40);
   },
@@ -92,10 +92,11 @@ const OUT = {
   },
 };
 const THINGS = {
-  way_out: (g, t, now, want, more) => (OUT[t.look] || OUT.crystal_steps)(g, t, now, want, more),
+  way_out: (g, t, now, want, more) => (OUT[t.look] || OUTS[t.look] || OUT.crystal_steps)(g, t, now, want, more),
   rest_fire(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), img = want("adventure/things/camp_fire.png"), rested = more && more.adv && more.adv.place && more.adv.place.rested;
     glow(g, x, y - 6, 46, "#fb6b1d", still() ? 0.3 : 0.28 + 0.05 * Math.sin(now / 300));
+    if (pic(g, "fire", x, y, now, want)) { if (!rested && near(more, t)) ring(g, x, y + 3, now, 30); return; }
     g.fillStyle = INK; g.fillRect(x - 31, y - 3, 19, 7); g.fillStyle = WOODLO; g.fillRect(x - 30, y - 2, 17, 5); g.fillStyle = WOOD; g.fillRect(x - 30, y - 2, 17, 2); // STAND-IN: a log to sit on, each side
     g.fillStyle = INK; g.fillRect(x + 13, y - 3, 19, 7); g.fillStyle = WOODLO; g.fillRect(x + 14, y - 2, 17, 5); g.fillStyle = WOOD; g.fillRect(x + 14, y - 2, 17, 2);
     if (img) g.drawImage(img, (still() ? 0 : Math.floor(now / 140) % 4) * 16, 0, 16, 16, x - 12, y - 18, 24, 24); else { g.fillStyle = "#fb6b1d"; g.fillRect(x - 4, y - 10, 8, 10); }
@@ -103,6 +104,7 @@ const THINGS = {
   },
   /** STAND-IN: the hole one has climbed out of, a bit of his crystal round it. */
   road_hole(g, t, now, want) {
+    if (FROMS[t.look]) { FROMS[t.look](g, t, now, want); return; }
     const x = R(t.x), y = R(t.y);
     if (pic(g, "hole", x, y, now, want)) return;
     g.fillStyle = STONE; g.beginPath(); g.ellipse(x, y, 25, 13, 0, 0, TURN); g.fill();
@@ -113,7 +115,7 @@ const THINGS = {
   /** STAND-IN: where the small shop will stand: four pegs and a string round a bare piece of ground. */
   shop_place(g, t, now, want) {
     const x = R(t.x), y = R(t.y);
-    if (pic(g, "shop", x, y, now, want)) return;
+    if (t.look === "hole" && pic(g, "shop", x, y, now, want)) return;
     g.fillStyle = rgba(WOOD, 0.5); g.fillRect(x - 28, y - 18, 56, 26);
     g.fillStyle = PALE; g.fillRect(x - 28, y - 22, 56, 1); g.fillRect(x - 28, y + 3, 56, 1); g.fillRect(x - 28, y - 22, 1, 26); g.fillRect(x + 27, y - 22, 1, 26);
     for (const [dx, dy] of [[-28, -18], [28, -18], [-28, 8], [28, 8]]) { g.fillStyle = INK; g.fillRect(x + dx - 2, y + dy - 9, 4, 10); g.fillStyle = WOODHI; g.fillRect(x + dx - 1, y + dy - 8, 2, 8); }
@@ -135,16 +137,29 @@ function sign(g, t, now, want, more) {
 const memo = {};
 /** How a thing of a boss's place is drawn ({layer, draw}, as advsecrets-draw.js), or null when it is none of its things. */
 export function placeDraw(t) {
-  if (t.way) return memo[`way-${t.way}`] || (memo[`way-${t.way}`] = { layer: "things", draw: WAY[t.way] || WAY.geode });
+  if (t.way) return memo[`way-${t.way}`] || (memo[`way-${t.way}`] = { layer: "things", draw: WAY[t.way] || WAYS[t.way] || WAY.geode });
   if (t.sign && t.door && !t.door.portal && !t.door.fogged) return memo.sign || (memo.sign = { layer: "things", draw: sign }); // (a road under fog and a fog portal keep their own pictures)
   return THINGS[t.kind] ? memo[t.kind] || (memo[t.kind] = { layer: "things", draw: THINGS[t.kind] }) : null;
 }
 
+const rims = new WeakMap();
+function rimOf(img) {
+  if (typeof document === "undefined") return null;
+  let c = rims.get(img);
+  if (!c) { c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const d = c.getContext("2d"); d.drawImage(img, 0, 0); d.globalCompositeOperation = "source-in"; d.fillStyle = PALE; d.fillRect(0, 0, c.width, c.height); rims.set(img, c); }
+  return c;
+}
 /** On the ground, under everything: the cracks round the way in, one more with every card (STAND-IN), and the floor going. */
-export function placeGround(g, p, now) {
-  if (!p || p.crossed || !p.got) return;
-  const { x, y } = p.way, on = p.state === "enter" ? clamp(p.t / ENTER.fall) : 0, n = R((p.got / p.need) * 11), calm = still();
-  for (let i = 0; i < n; i++) crack(g, x + Math.cos(i * 2.4) * 30, y + 2 + Math.sin(i * 2.4) * 9, i * 2.4, 26 + (i % 3) * 14 + (calm ? 30 : on * 90), i, p.got >= p.need ? SKY : i % 2 ? null : BLUE);
+export function placeGround(g, p, now, want, me) {
+  if (p) lookGround(g, p, now, want, me);
+  if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
+  const { x, y } = p.way, on = p.state === "enter" ? clamp(p.t / ENTER.fall) : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
+  if (img) { // the floor, one stage worse for about every three cards; the last two as it goes
+    const i = on ? (on < 0.5 ? 4 : 5) : Math.min(3, Math.floor((p.got / p.need) * 3.4));
+    const rim = i < 4 && rimOf(img); // (dark on a dark floor: a thin lighter edge under each crack)
+    if (rim) g.drawImage(rim, i * 96, 0, 96, 96, R(x) - 48, R(y) + 34 - 47, 96, 96);
+    g.drawImage(img, i * 96, 0, 96, 96, R(x) - 48, R(y) + 34 - 48, 96, 96);
+  } else for (let i = 0; i < n; i++) crack(g, x + Math.cos(i * 2.4) * 30, y + 2 + Math.sin(i * 2.4) * 9, i * 2.4, 26 + (i % 3) * 14 + (calm ? 30 : on * 90), i, p.got >= p.need ? SKY : i % 2 ? null : BLUE);
   if (on && !calm) for (let i = 0; i < 9; i++) { // bits of floor jumping
     const a = i * 0.7, r = 34 + ((i * 29) % 50), up = Math.abs(Math.sin(now / 130 + i)) * 7 * on;
     g.fillStyle = INK; g.fillRect(R(x + Math.cos(a) * r) - 3, R(y + Math.sin(a) * r * 0.6 - up) - 3, 6, 5); g.fillStyle = i % 3 ? LIT : SKY; g.fillRect(R(x + Math.cos(a) * r) - 2, R(y + Math.sin(a) * r * 0.6 - up) - 2, 4, 3);
@@ -154,12 +169,13 @@ export function placeGround(g, p, now) {
 let veil = null;
 /** Over the world while it stands still: the floor gives and the dark closes over the creature; below, the dark opens again
  * from the boss outwards. `v`: the battle's picture. */
-export function placeOver(g, v, now, calm) {
+export function placeOver(g, v, now, calm, want = () => null) {
   const p = v.adv && v.adv.place, m = v.me;
   if (!p || !m || (p.state !== "enter" && p.state !== "climb")) return;
-  const all = (a) => { if (a > 0) { g.fillStyle = rgba("#1b1420", Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
-  if (p.state === "climb") { all(p.t < CLIMB.mid ? p.t / CLIMB.mid : 1 - (p.t - CLIMB.mid) / (CLIMB.end - CLIMB.mid)); return; }
+  const all = (a, col = p.dark || "#1b1420") => { if (a > 0) { g.fillStyle = rgba(col, Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
+  if (p.state === "climb") { all(p.t < CLIMB.mid ? (p.climb && p.climb.into && !calm ? (p.t - CLIMB.mid * 0.6) / (CLIMB.mid * 0.4) : p.t / CLIMB.mid) : 1 - (p.t - CLIMB.mid) / (CLIMB.end - CLIMB.mid)); return; }
   if (calm || typeof document === "undefined") { all(p.t < ENTER.drop ? (p.t - 0.7) / (ENTER.drop - 0.8) : 1 - (p.t - ENTER.drop) / 1.1); return; }
+  if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r)), want); return; }
   if (!p.down) { // the hole opens under the creature
     const k = clamp((p.t - ENTER.fall) / (ENTER.drop - ENTER.fall));
     if (!k) return;
@@ -169,15 +185,24 @@ export function placeOver(g, v, now, calm) {
     all(k * k * k);
     return;
   }
-  const c = g.canvas; // below: dark, but for a small light where one lands; then the light comes from him
+  opens(g, p, m, "#1b1420");
+}
+function opens(g, p, m, col) { // below: dark, but for a small light where one lands; then the light comes from him
+  dark(g, col, (hole) => {
+    hole(m.x, m.y - 12, 44 * clamp((p.t - ENTER.drop) / 0.3));
+    if (p.foe) { const k = clamp((p.t - ENTER.land) / (ENTER.end - ENTER.land)); hole(p.foe.x, p.foe.y - 24, 70 * clamp(k * 3) + 520 * Math.max(0, k - 0.3) ** 1.5); }
+  });
+}
+/** Dark all over, but for the soft round holes `cut` makes in it. */
+function dark(g, col, cut) {
+  const c = g.canvas;
   if (!veil) veil = document.createElement("canvas");
   if (veil.width !== c.width || veil.height !== c.height) { veil.width = c.width; veil.height = c.height; }
   const d = veil.getContext("2d");
-  d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = "source-over"; d.clearRect(0, 0, c.width, c.height); d.fillStyle = "#1b1420"; d.fillRect(0, 0, c.width, c.height);
+  d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = "source-over"; d.clearRect(0, 0, c.width, c.height); d.fillStyle = col; d.fillRect(0, 0, c.width, c.height);
   d.setTransform(g.getTransform()); d.globalCompositeOperation = "destination-out";
   const hole = (x, y, r) => { if (r < 2) return; const h = d.createRadialGradient(x, y, r * 0.6, x, y, r); h.addColorStop(0, "#000"); h.addColorStop(1, "rgba(0, 0, 0, 0)"); d.fillStyle = h; d.beginPath(); d.arc(x, y, r, 0, TURN); d.fill(); };
-  hole(m.x, m.y - 12, 44 * clamp((p.t - ENTER.drop) / 0.3));
-  if (p.foe) { const k = clamp((p.t - ENTER.land) / (ENTER.end - ENTER.land)); hole(p.foe.x, p.foe.y - 24, 70 * clamp(k * 3) + 520 * Math.max(0, k - 0.3) ** 1.5); }
+  cut(hole);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(veil, 0, 0); g.restore();
 }
 function jag(g, x, y, r, rough) {
