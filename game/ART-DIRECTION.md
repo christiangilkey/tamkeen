@@ -138,7 +138,8 @@ Pictures in `decision-pictures/` beside the project:
 - Enemies and warnings, in the game: `new-foes-in-game.png`, `new-foes-warnings.gif`
 - Water: `water-1.png`. Ground: grass and sand on the shore in `ground-texture-3.png`
 - Trees and rocks: `props-1.png`
-- Move pictures on cards: `card-art-all-1.png`. The card over the creature: `card-over-3.gif`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
+- Move pictures on cards: `card-art-all-1.png`. The card over the creature: `card-over-3.gif`.
+- Battle frame and cards at the shared pixel size: `density-3.png`. Snow, cave, volcano and pond props: `props-rest-1.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
 - Shirts: `proofs/whiteshirt-2.png`
 
 ## 11. Still open
