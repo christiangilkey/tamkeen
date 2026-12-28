@@ -24,7 +24,7 @@ import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
-import { RING, REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
+import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { shownFile } from "./artgate.js";
@@ -747,7 +747,7 @@ export function runLiveBattle(setup, vocab) {
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
   const FORG = RAID && !ADV && RAID_ART_ON && v.raid && v.raid.boss === "forgetting" ? forgettingDrawer({ ctx, want, calm, ground: () => ground, seed: map.seed || 0 }) : null; // (prototype raid_boss_art)
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : FORG ? groundWarner({ ctx, want, calm, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX }) : null;
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : FORG ? groundWarner({ ctx, want, calm, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
   const ours = (z) => (FORG ? ownsZone(z) : !!GW && takesZone(z));
   let rbody = null;
   let fxAt = 0;
@@ -1710,7 +1710,7 @@ export function runLiveBattle(setup, vocab) {
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
-        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r), wave = FORG && ours(z) ? RING : { edge: "#e5484d", core: look.hi, band: look.hi };
+        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r), wave = FORG && ours(z) ? FORG.ring() : { edge: "#e5484d", core: look.hi, band: look.hi };
         ctx.lineCap = "butt";
         ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(wave.band, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
         for (const [w, col] of [[RFX ? 4 : 8, rgba(wave.edge, Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(wave.core, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
@@ -2718,7 +2718,7 @@ export function runLiveBattle(setup, vocab) {
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           if (RFX) { shake = Math.max(shake, 0.14); break; } // (the attack's own landing: raidfx.js)
-          if (GW && takesMove(ev.move)) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js)
+          if (GW && (takesMove(ev.move) || (FORG && ownsZone(ev)))) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js; or the Forgetting's own)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });

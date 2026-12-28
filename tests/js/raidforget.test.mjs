@@ -7,7 +7,7 @@ import { pngPixels } from "./pngpixels.mjs";
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { PROTOTYPES, feature } = await import("../../web/js/prototype.js"), { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const A = await import("../../web/js/game/raidbossart.js"), F = await import("../../web/js/game/raidforget-draw.js"), { BOSS_MOVES, RAID_BOSSES, RAID_TIME_S } = await import("../../web/js/game/raid.js");
-const { strikes } = await import("../../web/js/game/groundwarn.js"), { LOOKS: RAID_VARIANTS, RAID_EXTRA } = await import("../../web/js/game/raidvariants.js"), { bodyOf } = await import("../../web/js/game/raidbody.js"), { solveRig } = await import("../../web/js/game/bossrig.js");
+const { strikes } = await import("../../web/js/game/groundwarn.js"), { LOOKS: RAID_VARIANTS, RAID_EXTRA } = await import("../../web/js/game/raidvariants.js"), { bodyOf } = await import("../../web/js/game/raidbody.js"), { solveRig } = await import("../../web/js/game/bossrig.js"), { THEMES } = await import("../../web/js/game/battlemap.js");
 const ROOT = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ROOT)));
 
 test("switched off: hidden, and not one of his files is ever asked for", () => {
@@ -73,7 +73,7 @@ test("he is all there before his first attack, and only then; beaten, the fog go
 });
 test("how many words he holds is his health; he is solid only when he can be hurt, and never hides my creature", () => {
   assert.deepEqual([100, 99, 50, 1, 0].map((h) => F.heldAt(h, 100)), [8, 8, 4, 1, 0]);
-  const st = (n) => Array.from({ length: 4 }, (_, i) => ({ lit: i < n })); assert.deepEqual([0, 2, 4].map((n) => F.solid({ shield: true, stones: st(n) })), [0.4, 0.6000000000000001, 0.8]); assert.equal(F.solid({}), 1); assert.equal(F.solid({ hides: true }), 0.5);
+  const st = (n) => Array.from({ length: 4 }, (_, i) => ({ lit: i < n })); assert.deepEqual([0, 2, 4].map((n) => F.solid({ shield: true, stones: st(n) })), [0.55, 0.7000000000000001, 0.8500000000000001]); assert.equal(F.solid({}), 1); assert.equal(F.solid({ hides: true }), 0.5);
   assert.ok(F.hides(100, 200, { x: 110, y: 150 })); assert.ok(!F.hides(100, 200, { x: 110, y: 210 }));
 });
 const raid = (o = {}, f = {}) => ({ me: { x: 60, y: 200, hp: 50, max: 50 }, allies: [], stones: [], zones: [], raid: { timeLeft: RAID_TIME_S - 20, rage: false, ...o }, foe: { id: "forgetting", x: 150, y: 150, face: -1, hp: 100, max: 100, ...f } });
@@ -96,24 +96,56 @@ test("a low window: he sinks into his fog so that his face stays in it, and stan
   for (let top = 230; top < 326; top++) assert.ok(400 - 158 + F.sunk(400, top) >= top, `his hood is under the window's top (${top})`);
 });
 
-test("each version of the raid: only his eyes and his fog's light edge change, to that version's colours", () => {
+const PALETTE = new Set([...fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => m.slice(1).map((n) => (+n).toString(16).padStart(2, "0")).join("")), "d4ac6a", "855341", "2a6a3c", "3a8443"]); // (64 and the 4 shared ones)
+const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), light = (h) => { const [r, g, b] = rgb(h); return 0.299 * r + 0.587 * g + 0.114 * b; };
+const count = (f) => { const { px } = read(f), m = {}; for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const h = [px[i], px[i + 1], px[i + 2]].map((n) => n.toString(16).padStart(2, "0")).join(""); m[h] = (m[h] || 0) + 1; } return m; };
+const mean = (c, map = {}) => { let n = 0; const s = [0, 0, 0]; for (const [h, k] of Object.entries(c)) { rgb(map[h] || h).forEach((v, i) => { s[i] += v * k; }); n += k; } return s.map((v) => v / n); };
+const VIOLET = ["6b3e75", "905ea9", "a884f3", "eaaded"], his = (n) => count(`boss/forgetting_cloak/${n}.png`), art = { cloak: ["cloak", "fall", "heap", "hood"], fog: ["fog", "wisp", "wall"], hand: ["hand", "point"], cracks: ["tears"] };
+const sum = (cs) => { const m = {}; for (const c of cs) for (const [h, k] of Object.entries(c)) m[h] = (m[h] || 0) + k; return m; };
+
+test("each version of the raid has colours all its own: the whole of him and his fog, shade for shade, in the game's palette", () => {
   assert.deepEqual(Object.keys(F.VERSIONS).sort(), Object.keys(RAID_VARIANTS.forgetting).sort());
-  const pal = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => m.slice(1).map((n) => (+n).toString(16).padStart(2, "0")).join(""));
-  const count = (f) => { const { px } = read(f), m = {}; for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const h = [px[i], px[i + 1], px[i + 2]].map((n) => n.toString(16).padStart(2, "0")).join(""); m[h] = (m[h] || 0) + 1; } return m; };
-  const hood = count("boss/forgetting_cloak/hood.png"), fog = count("boss/forgetting_cloak/fog.png"), edges = new Set();
-  for (const [id, V] of Object.entries(F.VERSIONS)) {
-    for (const to of [...Object.values(V.eyes), ...Object.values(V.fog)]) assert.ok(pal.includes(to), `${id}: ${to}`);
-    for (const from of Object.keys(V.eyes)) assert.ok(hood[from], from); for (const from of Object.keys(V.fog)) assert.ok(fog[from], from);
-    assert.ok(!Object.keys(V.eyes).some((c) => ["6b3e75", "905ea9", "45293f", "2e222f", "a884f3"].includes(c)), "never the cloak"); assert.deepEqual(Object.keys(V.fog), ["a884f3"], "only the edge"); edges.add(V.fog.a884f3);
-  }
-  assert.equal(edges.size, 3, "three to tell apart");
-  for (const look of ["base", undefined, ...Object.keys(F.VERSIONS)]) {
-    const art = new Map(), { D, arena } = stage(false, (f) => { if (!art.has(f)) { const { w, h, px } = read(f); art.set(f, { width: w, height: h, px: new Uint32Array(new Uint8Array(px).buffer) }); } return art.get(f); });
-    const v = raid({ look }); D.update(v, 0.1, 100); D.body(v); const seen = new Set(arena.px), n = (hex) => 0xff000000 + parseInt(hex.slice(4) + hex.slice(2, 4) + hex.slice(0, 2), 16);
-    const V = F.VERSIONS[look]; assert.equal(seen.has(n("a884f3")) && seen.has(n("8ff8e2")), !V, `${look}: as painted`); if (V) assert.ok(seen.has(n(V.fog.a884f3)) && seen.has(n(V.eyes["8ff8e2"])), look); assert.ok(seen.has(n("6b3e75")), "a violet cloak");
+  for (const [id, V] of Object.entries(F.VERSIONS)) for (const [part, files] of Object.entries(art)) {
+    const there = sum(files.map(his)), map = V[part];
+    for (const [from, to] of Object.entries(map)) { assert.ok(PALETTE.has(to), `${id} ${to}`); assert.notEqual(from, "2e222f", "the outline stays"); }
+    for (const h of VIOLET) if (there[h]) assert.ok(map[h] && !VIOLET.includes(map[h]), `${id} ${part}: ${h} is left violet`);
+    const ramp = ["45293f", "6b3e75", "905ea9", "a884f3", "eaaded"].map((h) => light(map[h] || h)).slice(0, part === "hand" ? 0 : 5); for (let i = 1; i < ramp.length; i++) if (part !== "cracks" || i < 4) assert.ok(ramp[i] >= ramp[i - 1], `${id} ${part}: light stays light`);
   }
 });
-test("Babble Wave rolls in his colours, as wide as before", () => {
-  const ui = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"); assert.match(ui, /wave = FORG && ours\(z\) \? RING : \{ edge: "#e5484d", core: look\.hi, band: look\.hi \}/); assert.match(ui, /\[RFX \? 4 : 8, rgba\(wave\.edge/);
-  assert.deepEqual(F.RING, { edge: "#6b3e75", core: "#eaaded", band: "#a884f3" });
+test("three bosses' colours at a glance, and in light and dark alone", () => {
+  const whole = Object.values(F.VERSIONS).map((V) => ({ body: mean(sum(art.cloak.map(his)), V.cloak), fog: mean(his("fog"), V.fog) })), L = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < i; j++) {
+    assert.ok(F.apart(whole[i].body, whole[j].body) > 12 && F.apart(whole[i].fog, whole[j].fog) > 25, `${i} ${j}: ${F.apart(whole[i].body, whole[j].body)} ${F.apart(whole[i].fog, whole[j].fog)}`);
+    assert.ok(Math.abs(L(whole[i].fog) - L(whole[j].fog)) > 12, `without colour: ${whole.map((w) => Math.round(L(w.fog)))}`);
+  }
+});
+test("in his version he is drawn in it from head to foot, in every state; without one he is as painted", () => {
+  const n = (hex) => (0xff000000 | parseInt(hex.slice(4) + hex.slice(2, 4) + hex.slice(0, 2), 16)) >>> 0, pics = new Map(), pic = (f) => { if (!pics.has(f)) { const { w, h, px } = read(f); pics.set(f, { width: w, height: h, px: new Uint32Array(new Uint8Array(px).buffer) }); } return pics.get(f); };
+  for (const look of ["base", undefined, ...Object.keys(F.VERSIONS)]) for (const [f, o] of [[{}, {}], [{ shield: true }, {}], [{ stunned: true }, { rage: true }], [{ fainted: true, hp: 0 }, {}]]) for (const z of [null, "oblivion", "lost_word", "closing_fog"]) {
+    const { D, arena } = stage(false, pic), v = raid({ look, ...o }, f); if (z) v.zones = [{ id: 1, move: z, kind: BOSS_MOVES.find((m) => m.id === z).zone.kind, x: 100, y: 200, r: 60, cell: 32, glyph: 0, warn: 1, t: z === "closing_fog" ? 1.5 : 0.9, landed: z === "closing_fog", stay: z === "closing_fog" ? 3 : 0 }];
+    D.update(v, 0.1, 100); D.under(v, view, false); D.body(v); if (f.fainted) { D.update(v, 0.6, 700); D.body(v); } D.over(v, view);
+    const seen = new Set(arena.px), V = F.VERSIONS[look];
+    if (!V) assert.ok(seen.has(n("6b3e75")) && seen.has(n("a884f3")), `${look}: as painted`); else { assert.ok(seen.has(n(V.cloak["6b3e75"])) && seen.has(n(V.fog.a884f3)), `${look} ${JSON.stringify(f)} ${z}`); for (const h of VIOLET) assert.ok(!seen.has(n(h)), `${look} ${JSON.stringify(f)} ${z}: violet ${h} is left`); }
+  }
+});
+const GROUNDS = (() => { const ids = new Set(Object.values(THEMES).filter((t) => t.pick !== false).flatMap((t) => t.uses)); for (const id of ["lava", "carpet", "house_wall", "hall_wall", "dungeon_wall", "cracked_wall", "fort_wall", "wall", "fence", "spikes"]) ids.delete(id); return [...ids].map((id) => [id, mean(count(`battle/terrain/${id}_fill.png`))]); })(); // (what a creature stands on; walls stand up)
+test("each version's warnings can be told from every ground of every arena", () => {
+  const tile = count("adventure/warn/dusk_ground.png"), all = Object.values(tile).reduce((a, b) => a + b);
+  for (const [id, V] of Object.entries(F.VERSIONS)) for (const [g, under] of GROUNDS) {
+    const [colours, map] = V.ground, far = Object.entries(tile).reduce((s, [h, k]) => s + k * F.apart(rgb(map[h] || h), under), 0) / all;
+    assert.ok(far > 30, `${id} on ${g}: its fog ${far.toFixed(0)}`); assert.ok(Math.max(F.apart(rgb(colours[2]), under), F.apart(rgb("2e222f"), under)) > 45, `${id} on ${g}: its edge, light beside dark`);
+    assert.ok(Math.max(...[V.ring.edge, V.ring.core].map((h) => F.apart(rgb(h.slice(1)), under))) > 36, `${id} on ${g}: the wave`);
+    for (const h of [...colours, ...Object.values(map)]) assert.ok(PALETTE.has(h), h);
+  }
+});
+test("where the ground is as dark as he is, or too like his cloak, he wears a thin light line; it never flickers", () => {
+  for (const [id, V] of Object.entries(F.VERSIONS)) for (const [g, under] of GROUNDS) {
+    const rim = F.needsRim(id, under); if (!rim) assert.ok(F.apart(rgb(V.cloak["6b3e75"]), under) >= 24, `${id} on ${g}`); else { assert.ok(F.needsRim(id, under, { on: true })); assert.ok(F.apart(rgb(V.rim), under) > 30, `${id} on ${g}: the line itself`); }
+  }
+  assert.equal(F.needsRim("base", [10, 10, 10]), false); assert.equal(F.needsRim("stolengold", [230, 200, 140], { night: true }), true);
+  const of = (id) => GROUNDS.find(([g]) => g === id)[1]; assert.equal(F.needsRim("burningpages", of("grass")), false); assert.equal(F.needsRim("whiteout", of("cave_floor")), true);
+});
+test("Babble Wave rolls in his colours, or his version's, as wide as before", () => {
+  const ui = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"); assert.match(ui, /wave = FORG && ours\(z\) \? FORG\.ring\(\) : \{ edge: "#e5484d", core: look\.hi, band: look\.hi \}/); assert.match(ui, /\[RFX \? 4 : 8, rgba\(wave\.edge/);
+  for (const look of ["base", ...Object.keys(F.VERSIONS)]) { const { D } = stage(); D.update(raid({ look }), 0.1, 100); assert.deepEqual(D.ring(), F.VERSIONS[look] ? F.VERSIONS[look].ring : { edge: "#6b3e75", core: "#eaaded", band: "#a884f3" }); assert.equal(D.look() ? D.look().id : null, F.VERSIONS[look] ? "dusk" : null); }
 });

@@ -11,8 +11,9 @@
 import { RAID_TIME_S } from "./raid.js";
 import { bodyOf, clockOf, forgetting } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
-import { HIT_GAP, lighten, lightAt, litOf } from "./bossart.js";
-import { groundFile, strikes } from "./groundwarn.js";
+import { HIT_GAP, lightAt, litOf } from "./bossart.js";
+import { DARK_GROUND, LIGHT_GROUND, RIM_MS, lumOf } from "./darkrim.js";
+import { dyeDots, dyedLook, groundFile, strikes } from "./groundwarn.js";
 import { attackPath } from "./hurtshape.js";
 import { raidArtFiles } from "./raidbossart.js";
 
@@ -20,14 +21,53 @@ const DIR = "boss/forgetting_cloak/", R = Math.round, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const LIT = { "45293f": "6b3e75", "6b3e75": "905ea9", "905ea9": "a884f3", a884f3: "eaaded", "9babb2": "c7dcd0", c7dcd0: "ffffff" };
 
-/** The raid's three versions of him (raidvariants.js): the cloak stays violet; his eyes, and the light edge of the fog round him, take the version's colour. */
+/** The raid's three versions of him (raidvariants.js), each in colours all its own (the owner, 2026-12-28): what every
+ * colour of his drawn pictures becomes, shade for shade, so light stays light; the outline stays. `cloak`: the empty one too, and
+ * his eyes; `fog`: at his foot, round a shielded him, the wisps, Oblivion's wall; `cracks`: in the drained ground; `ring`:
+ * Babble Wave; `rim`: the thin light line he wears where the ground is too like him; `ground`: his warnings, as in
+ * groundwarn.js LOOKS, and the fog in them. Measured against every ground of every arena (raidforget.test.mjs). */
 export const VERSIONS = {
-  whiteout: { eyes: { "8ff8e2": "ffffff", "30e1b9": "8fd3ff", "0eaf9b": "4d9be6" }, fog: { a884f3: "8fd3ff" } }, // ice
-  burningpages: { eyes: { "8ff8e2": "fbb954", "30e1b9": "fb6b1d", "0eaf9b": "e83b3b" }, fog: { a884f3: "fb6b1d" } }, // embers
-  stolengold: { eyes: { "8ff8e2": "ffffff", "30e1b9": "fbff86", "0eaf9b": "f9c22b" }, fog: { a884f3: "f9c22b" } }, // gold
+  whiteout: { // ice: deep blue, folds of cold light, fog from blue to white
+    cloak: { "45293f": "323353", "6b3e75": "4d65b4", "905ea9": "4d9be6", a884f3: "8fd3ff", eaaded: "ffffff", "3e3546": "323353", "8ff8e2": "8fd3ff", "30e1b9": "4d9be6", "0eaf9b": "4d65b4" }, // (its middle blue is a true one: 484a77 turned violet in a dusk light)
+    fog: { "45293f": "4d65b4", "6b3e75": "4d9be6", "905ea9": "8fd3ff", a884f3: "ffffff", eaaded: "ffffff" },
+    hand: { "9babb2": "8fd3ff", "7f708a": "4d9be6", "625565": "4d65b4", "3e3546": "323353", "6b3e75": "4d9be6", "905ea9": "8fd3ff" },
+    cracks: { "45293f": "323353", "6b3e75": "4d65b4", "905ea9": "4d9be6", a884f3: "8fd3ff" },
+    ring: { edge: "#323353", core: "#8fd3ff", band: "#4d9be6" }, rim: "8fd3ff",
+    ground: [["323353", "4d65b4", "8fd3ff", "c7dcd0", "484a77"], { "905ea9": "4d65b4", "9babb2": "8fd3ff", eaaded: "ffffff", a884f3: "4d9be6", "6b3e75": "323353" }],
+  },
+  burningpages: { // embers: wine red to charcoal, folds lit from below, dark fog with a glowing edge
+    cloak: { "45293f": "3e3546", "6b3e75": "6e2727", "905ea9": "b33831", a884f3: "fb6b1d", eaaded: "fbb954", "8ff8e2": "fbb954", "30e1b9": "fb6b1d", "0eaf9b": "e83b3b" },
+    fog: { "6b3e75": "6e2727", "905ea9": "ae2334", a884f3: "fb6b1d", eaaded: "fbb954" },
+    hand: { ffffff: "fbb954", c7dcd0: "9babb2", "9babb2": "7f708a", "7f708a": "625565", "625565": "3e3546", "6b3e75": "6e2727", "905ea9": "fb6b1d" },
+    cracks: { "6b3e75": "6e2727", "905ea9": "e83b3b", a884f3: "fb6b1d" },
+    ring: { edge: "#6e2727", core: "#fb6b1d", band: "#e83b3b" }, rim: "fbb954",
+    ground: [["6e2727", "b33831", "fb6b1d", "f9c22b", "6e2727"], { "905ea9": "ae2334", "9babb2": "e83b3b", eaaded: "fb6b1d", a884f3: "f79617", "6b3e75": "6e2727" }],
+  },
+  stolengold: { // gold: dark brown to old gold, fog from brown to bright gold, hands of bone
+    cloak: { "45293f": "4c3e24", "6b3e75": "855341", "905ea9": "d4ac6a", a884f3: "f9c22b", eaaded: "fbff86", "3e3546": "4c3e24", "8ff8e2": "fbff86", "30e1b9": "f9c22b", "0eaf9b": "f79617" },
+    fog: { "45293f": "4c3e24", "6b3e75": "855341", "905ea9": "f9c22b", a884f3: "fbff86", eaaded: "ffffff" },
+    hand: { c7dcd0: "b2ba90", "9babb2": "ab947a", "7f708a": "855341", "625565": "855341", "3e3546": "4c3e24", "6b3e75": "855341", "905ea9": "f9c22b" },
+    cracks: { "45293f": "4c3e24", "6b3e75": "855341", "905ea9": "d4ac6a", a884f3: "f9c22b" },
+    ring: { edge: "#4c3e24", core: "#f9c22b", band: "#fbff86" }, rim: "fbff86",
+    ground: [["4c3e24", "855341", "f9c22b", "fbff86", "855341"], { "905ea9": "4c3e24", "9babb2": "f9c22b", eaaded: "fbff86", a884f3: "d4ac6a", "6b3e75": "2e222f" }],
+  },
 };
-/** Babble Wave rolling: its dark edge, its bright middle, and the faint band of all it strikes. */
+/** Which of a version's colours each picture takes. The pages keep theirs: they are the players' own words. */
+const PART = { cloak: "cloak", fall: "cloak", heap: "cloak", hood: "cloak", hand: "hand", point: "hand", fog: "fog", wisp: "fog", wall: "fog", tears: "cracks" };
+/** Babble Wave rolling, as painted: its dark edge, its bright middle, and the faint band of all it strikes. */
 export const RING = { edge: "#6b3e75", core: "#eaaded", band: "#a884f3" };
+
+/** How far apart two colours [r, g, b] look (CIE Lab). */
+export function apart(a, b) {
+  const lab = (c) => { const [r, g, u] = c.map((v) => (v > 10.3 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 3294.6)), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); const y = f(0.2126 * r + 0.7152 * g + 0.0722 * u); return [116 * y, 500 * (f((0.4124 * r + 0.3576 * g + 0.1805 * u) / 0.95047) - y), 200 * (y - f((0.0193 * r + 0.1192 * g + 0.9505 * u) / 1.08883))]; };
+  const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+const rgbOf = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** Whether this version wears its light rim on ground of colour `under`: too dark, or too like his cloak. `on`: it does now (it lets go later, so it never flickers). */
+export function needsRim(look, under, { night = false, on = false } = {}) {
+  const V = VERSIONS[look]; if (!V) return false;
+  return night || lumOf(...under) < (on ? LIGHT_GROUND : DARK_GROUND) || apart(rgbOf(V.cloak["6b3e75"]), under) < (on ? 30 : 24);
+}
 
 // ---------- his attacks' warnings ----------
 /** The two with a picture of their own: the ground loses its colour and cracks. */
@@ -100,7 +140,7 @@ export function presence(t, down = null, calm = false) {
   return { fog: k(during(COME.fog, t)), risen: k(during(COME.rise, t)), hands: k(during(COME.hands, t)), eyes: t >= COME.eyes };
 }
 /** How solid he is: fog while the stones are dark, more with each one lit; and thin where he would hide my creature. */
-export const solid = ({ shield, stones = [], hides }) => Math.min(hides ? 0.5 : 1, shield ? 0.4 + (0.4 * stones.filter((s) => s.lit).length) / Math.max(1, stones.length) : 1);
+export const solid = ({ shield, stones = [], hides }) => Math.min(hides ? 0.5 : 1, shield ? 0.55 + (0.3 * stones.filter((s) => s.lit).length) / Math.max(1, stones.length) : 1);
 /** Would his cloak, his foot at (x, y), hide a creature here? */
 export const hides = (x, y, me) => !!me && me.y < y - 2 && me.y > y - 165 && Math.abs(me.x - x) < 62;
 
@@ -113,17 +153,52 @@ export function pageAt(p, k) {
 
 export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed = 0, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const get = (n) => want(`${DIR}${n}.png`), body = bodyOf("forgetting", { seed, calm, def: TALL });
-  const dyed = new Map(); let look = null;
-  /** His hood ("eyes") or his fog in this raid's version, made once. */
-  const his = (n, part) => {
-    const img = get(n), map = VERSIONS[look] && VERSIONS[look][part]; if (!img || !map) return img;
-    const key = `${n}/${look}`; if (dyed.has(key)) return dyed.get(key);
-    let c = canvas(img.width, img.height); try { const g = c.getContext("2d"); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); lighten(d.data, map); g.putImageData(d, 0, 0); } catch { c = img; } // (no reading a canvas here: as it is)
+  const dyed = new Map(), looks = new Map(); let look = null;
+  const dye = (key, img, map) => {
+    if (dyed.has(key)) return dyed.get(key);
+    let c = canvas(img.width, img.height); try { const g = c.getContext("2d"); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); dyeDots(new Uint32Array(d.data.buffer), map); g.putImageData(d, 0, 0); } catch { c = img; } // (no reading a canvas here: as it is)
     dyed.set(key, c); return c;
   };
-  let asked = false, now = 0, was = new Map(), pages = [], hurt = false, outAt = -1e9, litAt = -1e9, down = null, held = HELD.length, came = false, seq = 0, top = -1e9;
+  const partOf = (n) => (VERSIONS[look] && PART[n] ? VERSIONS[look][PART[n]] : null);
+  /** One of his pictures in this raid's version, made once; `lit`: just hit, one step lighter. */
+  const his = (n, lit = false) => {
+    const img = get(n), map = img && partOf(n); if (!map) return img && lit ? litOf(img, LIT) : img;
+    return dye(`${n}/${look}${lit ? "/lit" : ""}`, img, lit ? Object.fromEntries(Object.keys({ ...map, ...LIT }).map((c) => [c, map[LIT[c] || c] || LIT[c] || c])) : map);
+  };
+  /** The same as a line one dot wide round each of its `n` by `m` cells ({c, w, h}: a cell is two wider and higher). */
+  const rimmed = (name, n, m = 1) => {
+    const img = get(name), key = `${name}/${look}/rim`; if (!img) return null; if (dyed.has(key)) return dyed.get(key);
+    const w = img.width / n, h = img.height / m, c = canvas((w + 2) * n, (h + 2) * m); let o = null;
+    try {
+      const a = canvas(img.width, img.height).getContext("2d"); a.drawImage(img, 0, 0); const px = new Uint32Array(a.getImageData(0, 0, img.width, img.height).data.buffer), g = c.getContext("2d"), d = g.createImageData(c.width, c.height), out = new Uint32Array(d.data.buffer), ink = (0xff000000 | parseInt(VERSIONS[look].rim.replace(/(..)(..)(..)/, "$3$2$1"), 16)) >>> 0;
+      for (let q = 0; q < m; q++) for (let k = 0; k < n; k++) {
+        const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(q * h + y) * img.width + k * w + x] !== 0;
+        for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) out[(q * (h + 2) + y + 1) * c.width + k * (w + 2) + x + 1] = ink;
+      }
+      g.putImageData(d, 0, 0); o = { c, w: w + 2, h: h + 2 };
+    } catch { /* (no reading a canvas here: no line) */ }
+    dyed.set(key, o); return o;
+  };
+  /** What the ground behind him looks like: the arena, one dot to 16 px, looked at again now and then. */
+  let map16 = null, readAt = -1e9, rimOn = null, rimAt = -1e9;
+  function rimHere(f, night) {
+    if (!VERSIONS[look]) return false;
+    const src = ground(); if (!src || !src.width) return false;
+    if (now - readAt > 4000 || now < readAt) {
+      readAt = now;
+      try { const w = Math.ceil(src.width / 16), h = Math.ceil(src.height / 16), g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(src, 0, 0, w * 16, h * 16, 0, 0, w, h); map16 = { w, h, d: g.getImageData(0, 0, w, h).data }; } catch { map16 = null; }
+    }
+    if (!map16) return false;
+    const sum = [0, 0, 0]; let n = 0;
+    for (let y = Math.floor((f.y - 150) / 16); y <= Math.floor(f.y / 16); y++) for (let x = Math.floor((f.x - 40) / 16); x <= Math.floor((f.x + 40) / 16); x++) if (x >= 0 && y >= 0 && x < map16.w && y < map16.h) { const i = (y * map16.w + x) * 4; for (let k = 0; k < 3; k++) sum[k] += map16.d[i + k]; n++; }
+    if (!n) return !!rimOn;
+    const should = needsRim(look, sum.map((v) => v / n), { night, on: !!rimOn });
+    if (rimOn === null || (should !== rimOn && now - rimAt >= RIM_MS)) { rimOn = should; rimAt = now; }
+    return rimOn;
+  }
+  let asked = false, now = 0, was = new Map(), pages = [], hurt = false, outAt = -1e9, litAt = -1e9, down = null, held = HELD.length, came = false, seq = 0, top = -1e9, dark = false;
   const cell = (n, w, h, i, j, x, y, { lit = false, flip = false } = {}) => {
-    const raw = get(n); if (!raw) return; const img = lit ? litOf(raw, LIT) : raw;
+    const img = his(n, lit); if (!img) return;
     if (flip) { ctx.save(); ctx.translate(R(x), 0); ctx.scale(-1, 1); ctx.drawImage(img, i * w, j * h, w, h, -Math.floor(w / 2), R(y), w, h); ctx.restore(); }
     else ctx.drawImage(img, i * w, j * h, w, h, R(x) - Math.floor(w / 2), R(y), w, h);
   };
@@ -133,6 +208,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   function update(v, dt, ms) {
     now = ms; look = v.raid && v.raid.look;
     if (!asked) { asked = true; for (const f of raidArtFiles("forgetting")) want(f); }
+    if (VERSIONS[look]) { const n = Object.keys(PART).find((q) => get(q) && !dyed.has(`${q}/${look}`)); if (n) his(n); } // (coloured one a picture, as they come in, so no moment is held up)
     const f = v.foe, who = [v.me, ...(v.allies || []).filter((a) => !a.out)].filter(Boolean);
     down = f.fainted ? (down == null ? 0 : down + dt) : null;
     const t = RAID_TIME_S - (v.raid ? v.raid.timeLeft : 0), chest = [f.x + 6, f.y - 44];
@@ -155,11 +231,16 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   }
 
   // ----- the ground drained of its colour -----
+  /** This version's look for every warning that reacts (groundwarn.js), or null: his own violet. */
+  function groundLook() {
+    const V = VERSIONS[look]; if (!V) return null;
+    if (!looks.has(look)) looks.set(look, dyedLook("dusk", look, ...V.ground)); return looks.get(look);
+  }
   const masks = new Map(), greys = new Map();
   const ofZone = (z) => (z.kind === "checker" ? { kind: "checker", x: 0, y: 0, angle: 0, cell: z.cell, par: 0, warn: 1 } : { kind: "circle", x: 0, y: 0, r: z.r, warn: 1 });
   /** A square's (or circle's) shapes, side by side: the grey growing from its middle, whole, thinning; then its edge, dotted; its edge white. Below: 5 kinds. */
   function maskOf(z) {
-    const key = `${z.kind}${z.kind === "checker" ? z.cell : z.r}`; if (masks.has(key)) return masks.get(key);
+    const key = `${look}${z.kind}${z.kind === "checker" ? z.cell : z.r}`, dash = groundLook() ? groundLook().edge : 0xfff384a8; if (masks.has(key)) return masks.get(key);
     const sq = z.kind === "checker", hit = strikes(ofZone(z)), S = sq ? z.cell + 16 : 2 * z.r + 16, mid = S / 2, n = STEPS + FADES + 3, c = canvas(S * n, S * 5), g = c.getContext("2d"), d = g.createImageData(S * n, S * 5), px = new Uint32Array(d.data.buffer);
     const on = (x, y) => hit(x - 8 + 0.5 - (sq ? 0 : z.r), y - 8 + 0.5 - (sq ? 0 : z.r)) && (!sq || Math.max(Math.abs(x + 0.5 - mid), Math.abs(y + 0.5 - mid)) <= z.cell / 2 + 6), full = Math.hypot(mid, mid);
     for (let k = 0; k < 5; k++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -167,7 +248,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
       const nz = (x * 31 + y * 17 + k * 7 + ((x / 3) | 0) * ((y / 4) | 0)) % 5, far = Math.hypot(x + 0.5 - mid, y + 0.5 - mid), at = (i) => (y + k * S) * S * n + i * S + x;
       for (let i = 1; i <= STEPS; i++) if (i === STEPS || far <= (i / STEPS) * (sq ? full * 0.85 : z.r + 5) + nz * 1.5) px[at(i - 1)] = 0xffffffff;
       for (let i = 1; i <= FADES; i++) if ((x * 3 + y * 5 + nz) % 7 < (1 - i / (FADES + 1)) * 7) px[at(STEPS - 1 + i)] = 0xffffffff;
-      if (!(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) { px[at(STEPS + FADES)] = (x + y) & 2 ? 0xfff384a8 : 0xff2f222e; px[at(STEPS + FADES + 1)] = 0xffffffff; }
+      if (!(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) { px[at(STEPS + FADES)] = (x + y) & 2 ? dash : 0xff2f222e; px[at(STEPS + FADES + 1)] = 0xffffffff; }
     }
     g.putImageData(d, 0, 0);
     const m = { c, S, n }; masks.set(key, m); return m;
@@ -196,12 +277,12 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   };
   /** On the ground, under everyone: where he has drained it. */
   function under(v, view, night) {
-    const still = calm(), tears = get("tears"), land = ground(); top = view.y0 + 16; // (the window's own top: zoneView's edge is 16 outside it)
+    const still = calm(), tears = his("tears"), land = ground(); dark = !!night; top = view.y0 + 16; // (the window's own top: zoneView's edge is 16 outside it)
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, land.width, land.height); ctx.clip(); // (never past the arena's own edge)
     for (const z of v.zones || []) { // the fog that stays, over all that it hurts
-      const k = z.landed ? standing(z.t - z.warn, z.stay) : 0, img = k && want(groundFile("dusk", "ground")); if (!k) continue;
+      const k = z.landed ? standing(z.t - z.warn, z.stay) : 0, raw = k && want(groundFile("dusk", "ground")), L = groundLook(), img = raw && L ? dye(L.key, raw, L.dye) : raw; if (!k) continue;
       ctx.save(); ctx.beginPath(); attackPath(ctx, z, view); ctx.clip("nonzero");
-      share(k * 0.85, () => { if (img) for (let y = Math.floor(view.y0 / 64) * 64; y < view.y1; y += 64) for (let x = Math.floor(view.x0 / 64) * 64; x < view.x1; x += 64) ctx.drawImage(img, x, y); else { ctx.fillStyle = "#45293f"; ctx.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); } });
+      share(k * 0.85, () => { if (img) for (let y = Math.floor(view.y0 / 64) * 64; y < view.y1; y += 64) for (let x = Math.floor(view.x0 / 64) * 64; x < view.x1; x += 64) ctx.drawImage(img, x, y); else { ctx.fillStyle = L ? `#${VERSIONS[look].ground[0][0]}` : "#45293f"; ctx.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); } });
       ctx.restore();
     }
     for (const z of v.zones || []) {
@@ -239,13 +320,13 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
 
   // ----- himself -----
   const fogAt = (row, i, x, y, k, lit) => { // (its two halves come together, or roll apart)
-    const img0 = his("fog", "fog"); if (!img0 || k <= 0.02) return; const img = lit ? litOf(img0, LIT) : img0, thin = k >= 1 ? 0 : Math.min(4, Math.floor((1 - k) * 5)), off = R((1 - k) * 150);
+    const img = his("fog", lit); if (!img || k <= 0.02) return; const thin = k >= 1 ? 0 : Math.min(4, Math.floor((1 - k) * 5)), off = R((1 - k) * 150);
     if (!off) { ctx.drawImage(img, i * 170, (row + thin) * 24, 170, 24, R(x) - 85, R(y), 170, 24); return; }
     ctx.drawImage(img, i * 170, (row + thin) * 24, 85, 24, R(x) - 85 - off, R(y), 85, 24); ctx.drawImage(img, i * 170 + 85, (row + thin) * 24, 85, 24, R(x) + off, R(y), 85, 24);
   };
-  function cloak(i, x, foot, sway, risen, lit) {
-    const raw = get("cloak"); if (!raw) return; const img = lit ? litOf(raw, LIT) : raw, cut = R((1 - risen) * CH), dx = (y) => R(sway * Math.max(0, (y - 40) / 80) ** 1.4);
-    for (let y = 0; y < CH - cut;) { let e = y + 1; while (e < CH - cut && dx(e) === dx(y)) e++; ctx.drawImage(img, i * 88, y, 88, e - y, R(x) - 44 + dx(y), foot - CH + cut + y, 88, e - y); y = e; } // (coming up out of the fog: his foot is still under the ground)
+  function cloak(i, x, foot, sway, risen, lit, rim) {
+    const img = his("cloak", lit); if (!img) return; const line = rim && rimmed("cloak", 4), cut = R((1 - risen) * CH), dx = (y) => R(sway * Math.max(0, (y - 40) / 80) ** 1.4);
+    for (let y = 0; y < CH - cut;) { let e = y + 1; while (e < CH - cut && dx(e) === dx(y)) e++; if (line) ctx.drawImage(line.c, i * 90, y + (y ? 1 : 0), 90, e - y + (y ? 0 : 1), R(x) - 45 + dx(y), foot - CH + cut + y - (y ? 0 : 1), 90, e - y + (y ? 0 : 1)); ctx.drawImage(img, i * 88, y, 88, e - y, R(x) - 44 + dx(y), foot - CH + cut + y, 88, e - y); y = e; } // (coming up out of the fog: his foot is still under the ground)
   }
   /** True once he is drawn (false: his pictures aren't in yet). */
   function draw(v) {
@@ -255,7 +336,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     const rig = body.update(down == null ? v : { ...v, raid: { ...v.raid, timeLeft: v.raid.timeLeft - down }, zones: [] }), it = Object.fromEntries(solveRig(rig).map((o) => [o.id, sink && o.id.startsWith("hand") ? { ...o, y: o.gy - (o.gy - o.y) * (1 - sink / 158) } : o])); // (a hand on the ground stays on it)
     const zs = (v.zones || []).filter((z) => takes(z) && !z.waiting), next = zs.find((z) => !z.landed), last = zs.find((z) => z.landed && z.t - z.warn < 0.7 + (z.stay || 0)), act = next || last, k = next ? next.t / next.warn : 0, mv = act && act.move;
     const x = R(f.x), y = R(f.y), flip = f.face > 0, X = (px) => (flip ? 2 * f.x - px : px), shield = !!f.shield && !f.fainted, worn = f.fainted || (!!v.raid.rage && !shield), ff = still ? 0 : Math.floor(clockOf(v) * 5 + (down || 0) * 5) % 6;
-    const vast = mv === "oblivion" && (!next || k > 0.45), empty = f.fainted || f.stunned || !P.eyes || vast;
+    const rim = rimHere(f, dark), vast = mv === "oblivion" && (!next || k > 0.45), empty = f.fainted || f.stunned || !P.eyes || vast;
     ctx.fillStyle = "rgba(20, 10, 38, .3)";
     if (P.fog > 0.05) { ctx.beginPath(); ctx.ellipse(x, y, 82 * Math.max(0.2, P.fog), 17 * Math.max(0.2, P.fog), 0, 0, TAU); ctx.fill(); }
     if (P.hands >= 1) for (const id of ["handL", "handR"]) { const o = it[id]; ctx.beginPath(); ctx.ellipse(X(o.gx), o.gy, 10, 3, 0, 0, TAU); ctx.fill(); }
@@ -268,14 +349,15 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
       const hoodI = empty ? 3 : mv === "lost_word" ? 2 : next || worn ? 1 : 0;
       if (P.risen > 0.02) {
         const cut = R((1 - P.risen) * CH), foot = y + 2 - Math.max(0, cz);
+        if (heap) { const a = rim && rimmed("hood", 4, 3), b = rim && rimmed("heap", 1); if (a) ctx.drawImage(a.c, 3 * a.w, 0, a.w, a.h, at + 4 - 39, y - 86, a.w, a.h); if (b) ctx.drawImage(b.c, at - 40, y + 3 - 28); }
         if (heap) cell("hood", 76, 76, 3, 0, at + 4, y - 9 - 76, {});
-        if (heap) { const img = get("heap"); if (img) ctx.drawImage(img, at - 39, y + 4 - 28); }
+        if (heap) { const img = his("heap"); if (img) ctx.drawImage(img, at - 39, y + 4 - 28); }
         else {
-          if (tallNow < 118) { const raw = get("fall"), i = Math.max(0, FALLS.findLastIndex((h) => h >= tallNow)); if (raw) ctx.drawImage(lit ? litOf(raw, LIT) : raw, i * 88, 0, 88, CH - cut, at - 44, y + 2 - CH + cut, 88, CH - cut); }
-          else cloak(vast ? 3 : mv === "oblivion" ? 2 : worn ? 1 : 0, c.x, foot, it.hem.x - c.x, P.risen, lit);
+          if (tallNow < 118) { const img = his("fall", lit), i = Math.max(0, FALLS.findLastIndex((h) => h >= tallNow)), line = rim && rimmed("fall", 6); if (line) ctx.drawImage(line.c, i * 90, 0, 90, CH + 1 - cut, at - 45, y + 1 - CH + cut, 90, CH + 1 - cut); if (img) ctx.drawImage(img, i * 88, 0, 88, CH - cut, at - 44, y + 2 - CH + cut, 88, CH - cut); }
+          else cloak(vast ? 3 : mv === "oblivion" ? 2 : worn ? 1 : 0, c.x, foot, it.hem.x - c.x, P.risen, lit, rim);
           if (!f.fainted) for (let i = 0; i < held; i++) { const [px, up] = HELD[i]; if (up > cut + 8) cell("page", 18, 18, (i * 5) % 12, 2, c.x + px, foot - up + cut - 9 + (still ? 0 : R(Math.sin(now / 700 + i * 1.7) * 1.5))); }
           const hy = f.fainted ? Math.min(Math.max(it.hood.y, y + 24 - Math.max(18, tallNow)), y - 4) : it.hood.y + cut;
-          if (hy - 58 < y) hoodAt(hoodI, it.hood, hy, y, lit);
+          if (hy - 58 < y) hoodAt(hoodI, it.hood, hy, y, lit, rim);
         }
       }
       fogAt(0, ff, at, y - 20, P.fog, lit);
@@ -286,21 +368,22 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     if (f.stunned) for (let i = 0; i < 3; i++) { const a = (still ? 0 : now / 300) + (i * TAU) / 3; ctx.fillStyle = i ? "#fbb954" : "#fbff86"; ctx.fillRect(R(x + Math.cos(a) * 16) - 1, R(y - 158 + sink + Math.sin(a) * 4) - 1, 3, 3); }
     return true;
   }
-  function hoodAt(i, o, hy, ground0, lit) { // (cut at the ground while he comes up through it)
-    const over = Math.max(0, R(hy) - ground0), raw = his("hood", "eyes"), img = lit ? litOf(raw, LIT) : raw, j = clamp(R(Math.abs(o.ang) / 15), 0, 2);
+  function hoodAt(i, o, hy, ground0, lit, rim) { // (cut at the ground while he comes up through it)
+    const over = Math.max(0, R(hy) - ground0), img = his("hood", lit), line = rim && rimmed("hood", 4, 3), j = clamp(R(Math.abs(o.ang) / 15), 0, 2);
+    if (over < 76 && line) ctx.drawImage(line.c, i * 78, j * 78, 78, 77 - over, R(o.x) - 39, R(hy) - 77, 78, 77 - over);
     if (over < 76) ctx.drawImage(img, i * 76, j * 76, 76, 76 - over, R(o.x) - 38, R(hy) - 76, 76, 76 - over);
   }
   /** Oblivion: the fog stands up behind him; thin where it would hide a creature or the one clear spot. */
   function wall(z, k, f, y, still) {
     const since = z.t - z.warn, up = z.landed ? 1 - smooth((since - 0.45) / 0.6) : smooth(k * 1.25), h = R(192 * (still ? (up > 0.5 ? 1 : 0) : up)); if (h < 4) return;
     const clear = z.y > y || Math.abs(z.x - f.x) > 100 + z.r || z.y + z.r < y - 192;
-    share(clear ? 1 : 0.4, () => { ctx.drawImage(get("wall"), (still ? 0 : Math.floor(now / 260) % 4) * 200, 0, 200, h, R(f.x) - 102, y + 2 - h, 200, h); });
+    share(clear ? 1 : 0.4, () => { ctx.drawImage(his("wall"), (still ? 0 : Math.floor(now / 260) % 4) * 200, 0, 200, h, R(f.x) - 102, y + 2 - h, 200, h); });
   }
   function hands(it, act, mv, f, P) {
     const limp = f.stunned || f.fainted;
     for (const id of ["handL", "handR"]) {
       const o = it[id], left = id === "handL", x = o.x + (1 - P.hands) * (left ? -230 : 230), y = o.y;
-      if (mv === "lost_word" && !left) { const img = get("point"); if (img) ctx.drawImage(img, R(x) - 9, R(y) - 33); continue; }
+      if (mv === "lost_word" && !left) { const img = his("point"); if (img) ctx.drawImage(img, R(x) - 9, R(y) - 33); continue; }
       const rest = left && !act && !limp, a = o.ang, turn = left ? (rest ? 180 - a : -a) : a, dir = ((a + (rest ? 180 : 0)) * Math.PI) / 180;
       cell("hand", 60, 60, (((R(turn / 15) % 24) + 24) % 24), rest || limp ? 1 : 0, x, y - 30, { flip: left });
       if (!limp) for (let j = 0; j < 2; j++) cell("wisp", 24, 12, (left ? 0 : 2) + j, 0, x - Math.sin(dir) * (24 + 7 * j) + (j ? 4 : -4), y + Math.cos(dir) * (24 + 7 * j) - 6);
@@ -311,7 +394,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     const still = calm();
     for (const z of v.zones || []) { // (the edge of a fog that stays, over everyone, while it hurts)
       if (!z.landed || standing(z.t - z.warn, z.stay) < 1) continue;
-      ctx.save(); ctx.beginPath(); attackPath(ctx, z, view); ctx.lineWidth = 3; ctx.strokeStyle = "#2e222f"; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = "#eaaded"; ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.beginPath(); attackPath(ctx, z, view); ctx.lineWidth = 3; ctx.strokeStyle = "#2e222f"; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = VERSIONS[look] ? groundLook().hotHex : "#eaaded"; ctx.stroke(); ctx.restore();
     }
     for (const p of pages) {
       const s = (now - p.at) / 1000; if (s < 0) continue;
@@ -330,7 +413,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   }
   /** The raid's picture without the zones drawn here, for the screen's other attack pictures (raid_fx). */
   const rest = (v) => ((v.zones || []).some((z) => DRAINED.has(z.move)) ? { ...v, zones: v.zones.filter((z) => !DRAINED.has(z.move)) } : v);
-  return { update, under, body: draw, over, lights, rest, get pages() { return pages; }, get held() { return held; } };
+  return { update, under, body: draw, over, lights, rest, look: groundLook, ring: () => (VERSIONS[look] ? VERSIONS[look].ring : RING), get rim() { return !!rimOn; }, get pages() { return pages; }, get held() { return held; } };
 }
 /** The three greys a drained ground turns to, dark to light, as a canvas keeps a dot. `m`: how light the ground is (0 to 255). */
 export function drainedGreys(m, night = false) {
