@@ -19,6 +19,7 @@ export const CRACK_FADE_S = 0.7;  // a burrow's crack closes this long after the
 const CRACK = { dark: "36, 22, 30", rim: "82, 48, 44", crumb: "136, 88, 60" }; // (the ground tiles' own dirt colours: #24161e, #52302c, #88583c)
 export const TRAIL_GAP_S = 0.045; // an afterimage shows where the body was this long ago, the next twice as long ago ...
 export const TRAIL_KEEP_S = 0.4;
+export const DRAWN_ALPHA = 0.85;  // a creature with a drawn attack never fades further than this
 
 /**
  * `looks`: prototype "battle_motion" is on. `play(kind, element, x, y)` puts one of the screen's own effects down;
@@ -28,11 +29,15 @@ export const TRAIL_KEEP_S = 0.4;
  * ("ground", "water" or null for a wall): a crack is only drawn on ground; `sky(y)` how far above feet at world `y`
  * the top of the view is, in the body's own px; `fx()` the battle's effects now (its bolts: {kind, id, side, x, y}).
  *
+ * `drawn(side)`: its creature has an attack drawn for it (drawnattack.js). Then nothing here turns it, rolls it, spins it
+ * or fades it: it goes the same way in the same time, upright, so that the drawn blow is what is seen, and a body
+ * slam is that blow alone.
+ *
  * `wx`/`wy` in a pose move the whole drawing, shadow and all (a dive, a dig). `bx`/`by` move the body alone, in world
  * px: its shadow stays on its spot, which is where it can be hit.
  */
 export function motionDrawer({ looks = false, play = () => {}, shakeBy = () => {}, calm = () => false, time = () => 0, index = () => 0,
-  species = () => null, ctx = null, surface = () => "ground", sky = () => 240, fx = () => [] } = {}) {
+  species = () => null, drawn = () => false, ctx = null, surface = () => "ground", sky = () => 240, fx = () => [] } = {}) {
   const bodies = { me: null, foe: null }, heavyUse = { me: false, foe: false };
   const lean = { me: null, foe: null };  // how far the view leans after a body (world px), from its last pose
   const trips = { me: null, foe: null }; // a sky dive or a burrow under way: {kind, move, t0, from, end, at}
@@ -54,6 +59,7 @@ export function motionDrawer({ looks = false, play = () => {}, shakeBy = () => {
     else if (ev.kind === "erupt" && trips[ev.side] && trips[ev.side].kind === "burrow") Object.assign(trips[ev.side], { end: time(), at: { x: ev.x, y: ev.y } });
     else if (ev.kind === "crash") trips[ev.side] = null;
     const m = calm() ? null : startMotion(ev, time(), { heavy: heavyUse[ev.side], species: species(ev.side) }); // (less movement asked for: none)
+    if (m && m.id === "cannon_roll" && drawn(ev.side)) { bodies[ev.side] = null; return; } // (its drawn attack, on its feet)
     if (m) bodies[ev.side] = { ...m, index: index(ev.side), dusted: false, puffs: 0, away: false };
   }
 
@@ -158,6 +164,7 @@ export function motionDrawer({ looks = false, play = () => {}, shakeBy = () => {
     const part = c.fainted || c.thrown ? null : pathPose(c, { winged, calm: calm() }) || (looks ? tripPose(side, c, winged) || lookPose(side, c, winged) : null);
     if (!part) { trail.length = 0; return null; }
     const p = { ...REST, ...part };
+    if (drawn(side)) { p.turn = 0; p.flip = 1; p.alpha = Math.max(p.alpha, DRAWN_ALPHA); }
     spots[side] = p.spot;
     const ghosts = [];
     const looking = p.face || face;

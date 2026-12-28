@@ -1,0 +1,11 @@
+{
+ "art": "grown_bare.png",
+ "palette": "4=#2e222f 1=#6b3e75 2=#323353 3=#c7dcd0 5=#905ea9 6=#165a4c 7=#a2a947 8=#fb6b1d 9=#ffffff",
+ "head": [[38, 1], [63, 1], [63, 29], [54, 34], [52, 36], [46, 36], [40, 32], [38, 29]],
+ "legs_back": [],
+ "legs_front": [],
+ "blink": [{"at": [47, 23], "rows": ["2222", "4444"]}],
+ "sockets": {"hat": [48, 19], "face": [50, 23], "neck": [43, 33], "held": [56, 51], "back": [31, 38]},
+ "shirt": {"mask": "shirt_bare.png"},
+ "hover": 0
+}

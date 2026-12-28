@@ -1,0 +1,13 @@
+{
+ "art": "grown.png",
+ "palette": "4=#2e222f 1=#9e4539 2=#6e2727 3=#f79617 5=#cd683d 6=#fdcbb0 7=#ab947a 8=#f9c22b",
+ "skin": {"glow": "#f9c22b"},
+ "head": [[34, 1], [63, 1], [63, 27], [44, 27], [38, 24], [34, 23]],
+ "legs_back": [],
+ "legs_front": [],
+ "blink": [{"at": [45, 15], "rows": ["11.111", "111111", "444444", "..111."]}],
+ "sockets": {"hat": [49, 11], "face": [50, 16], "neck": [47, 26], "held": [57, 47], "back": [36, 36]},
+ "shirt": {"mask": "shirt.png"},
+ "hover": 0,
+ "wings": true
+}

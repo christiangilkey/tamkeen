@@ -25,7 +25,7 @@ test("only asked under adv_floors, in an area with a second floor; the other lev
   const ui = src("adventure-ui.js"), lb = src("livebattle-ui.js"), hz = src("advhazards-draw.js");
   assert.match(ui, /if \(feature\("adv_floors"\) && FLOORS\.FLOOR_AREAS\[area\]\) lightFloors\(net, /);
   assert.equal(ui.match(/lightFloors\(/g).length, 1);
-  assert.match(lb, /if \(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
+  assert.match(lb, /const lined = !!\(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\);[^\n]*\n\s*if \(lined\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
   assert.match(src("adventure-draw.js"), /if \(adv\.glows\) floorGlows\(adv\.glows\);/);
   assert.match(hz, /rgba\(C\.ink, dark\.veil \|\| 0\.94\)/, "no veil given: the grotto's dark as it was");
   for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js", "advboss-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);

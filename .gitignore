@@ -14,3 +14,6 @@ extension/store/upload/
 game/art-src-16bit/creatures/*/_anim*.gif
 game/art-src-16bit/creatures/*/_anim_zoom*.png
 game/art-src-16bit/creatures/*/_grid*.png
+game/art-src-16bit/creatures/new/*/_anim*.gif
+game/art-src-16bit/creatures/new/*/_anim_zoom*.png
+game/art-src-16bit/creatures/new/*/_grid*.png

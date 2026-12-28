@@ -32,8 +32,16 @@ A polygon is a list of [x, y] corners in pixel units; a pixel belongs to it when
 
     .venv/Scripts/python tools/game_art/beasts.py preview chick     its check sheet (_rig_preview.png)
     .venv/Scripts/python tools/game_art/beasts.py build             every creature: game art + web/js/game/beasts.js
+    .venv/Scripts/python tools/game_art/beasts.py build-new         the new looks (below): game art + beasts_new.js
     .venv/Scripts/python tools/game_art/beasts.py build --aseprite  also <id>.aseprite / <id>_hatchling.aseprite,
                                                                      every frame with a tag per animation
+
+The new looks (prototype "creatures_new_art"): creatures/new/<id>/ holds the same files for a creature drawn afresh,
+beside the old folder, and its frames go to creature/beast/new/<id>/, beside the old ones. It is known here as
+"new/<id>" (preview new/cat). It keeps its name, element, set and body plan from the old folder's rig.json (they
+decide its strength and its place in the game), so its own rig.json leaves them out. Its "art" may be a picture
+("grown.png") in place of a grid of letters, its walk may be ready-drawn frames (anim.py `ready`), and egg.png is its
+own egg, on exactly the outline of its element's egg, so the cracks, hats and wings fit.
 """
 
 from __future__ import annotations
@@ -55,6 +63,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "game" / "art-src-16bit" / "creatures"
 OUT = ROOT / "web" / "game-art" / "creature" / "beast"
 JS = ROOT / "web" / "js" / "game" / "beasts.js"
+NEW = "new"  # creatures/new/<id>/ -> creature/beast/new/<id>/: the new looks
+NEW_JS = ROOT / "web" / "js" / "game" / "beasts_new.js"
+EGGS = ROOT / "web" / "game-art" / "egg"
+KEPT = ("name", "type", "set", "plan")  # what a new look takes from the old rig.json, always
 ITEMS = ROOT / "web" / "game-art" / "item"
 ASEPRITE = "C:/Program Files (x86)/Steam/steamapps/common/Aseprite/Aseprite.exe"
 FRAME = 88  # must match render.js
@@ -72,11 +84,38 @@ def hexrgb(h: str) -> tuple[int, int, int]:
 RIGS = {"juvenile": "rig.json", "hatchling": "rig_hatchling.json"}  # a creature's two looks: grown and baby
 
 
+def letters_of(path: Path, pal: dict) -> list[str]:
+    """A picture as a grid of the palette's letters ('.' = empty). Stops at a half see-through pixel or a colour that
+    is not in the palette: a picture is cleaned before it comes here, never snapped to the nearest colour."""
+    im = Image.open(path).convert("RGBA")
+    of = {c: k for k, c in pal.items()}
+    rows, bad = [], []
+    for y in range(im.height):
+        row = ""
+        for x in range(im.width):
+            *c, a = im.getpixel((x, y))
+            ch = "." if a == 0 else of.get(tuple(c)) if a == 255 else None
+            if ch is None:
+                bad.append(f"({x},{y}) #{c[0]:02x}{c[1]:02x}{c[2]:02x} alpha {a}")
+            row += ch or "?"
+        rows.append(row)
+    if bad:
+        raise SystemExit(f"{path}: {len(bad)} pixels are not one of its palette's colours: {'; '.join(bad[:8])}")
+    return rows
+
+
 def load(cid: str, form: str = "juvenile") -> tuple[dict, list[str], dict]:
     folder = SRC / cid
     rig = json.loads((folder / RIGS[form]).read_text(encoding="utf-8"))
-    rows = [r for r in (folder / rig["art"]).read_text(encoding="utf-8").split() if r]
+    rig["folder"] = cid
+    if cid.startswith(f"{NEW}/"):
+        old = json.loads((SRC / Path(cid).name / RIGS["juvenile"]).read_text(encoding="utf-8"))
+        rig.update({k: old[k] for k in KEPT}, id=old["id"])
     pal = {k: hexrgb(v) for k, v in (t.split("=") for t in rig["palette"].split())}
+    if rig["art"].endswith(".png"):
+        rows = letters_of(folder / rig["art"], pal)
+    else:
+        rows = [r for r in (folder / rig["art"]).read_text(encoding="utf-8").split() if r]
     missing = {ch for r in rows for ch in r if ch != "." and ch not in pal}
     if missing:
         raise SystemExit(f"{cid}: letters with no colour in the palette: {''.join(sorted(missing))}")
@@ -153,7 +192,7 @@ def shirt_mask(rig: dict, layers) -> set[tuple[int, int]]:
     if not s:
         return set()
     if s.get("mask"):
-        im = Image.open(SRC / rig["id"] / s["mask"]).convert("RGBA")
+        im = Image.open(SRC / rig.get("folder", rig["id"]) / s["mask"]).convert("RGBA")
         drawn = {p for n in LAYERS for p in layers[n]}
         return {(x, y) for (x, y) in layers["body"] if x < im.width and y < im.height and im.getpixel((x, y))[3]
                 and all(q in drawn for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))}
@@ -201,6 +240,8 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
     `look` is what build() gathers for one look (box, hover, shirt, sockets, anims), `folder` where its frames are.
     Items are drawn at their sockets moved by the frame's offsets (no item shift: the preview's items have none)."""
     a = look["anims"]
+    if (items or {}).get("neck") and f"{name}_bare" in a:  # (Renart's eels come off for a scarf)
+        name += "_bare"
     cw, ch, cx, cy = a["cell"]
     an = a[name]
     ox, oy = origin(look["box"], look["hover"])
@@ -229,6 +270,14 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
         layer.paste(im, (x, y), im)
         return Image.alpha_composite(layer, out) if under else Image.alpha_composite(out, layer)
 
+    items = {k: v for k, v in (items or {}).items() if v is not None}
+    cuts = Image.open(folder / f"{name}_cuts.png").convert("RGBA").crop((frame * cw, 0, frame * cw + cw, ch)) if look.get("cuts") else None
+    of = {c: k for k, c in anim.CUTS.items()}
+    if cuts:  # render.js cutFrames: what makes room for what it holds, or wears on its back
+        for y in range(ch):
+            for x in range(cw):
+                if of.get(cuts.getpixel((x, y))[:3] if cuts.getpixel((x, y))[3] else None) in items:
+                    sheet.putpixel((frame * cw + x, y), (0, 0, 0, 0))
     out = put(sheet.crop((frame * cw, 0, frame * cw + cw, ch)), ox - cx, oy - cy)
     if shut:
         out = put(sheet.crop((frame * cw, ch, frame * cw + cw, 2 * ch)), ox - cx, oy - cy)
@@ -239,7 +288,15 @@ def compose_frames(look: dict, folder: Path, name: str = "idle", frame: int = 0,
         sx, sy, *turn = look["sockets"][slot]
         mx, my, *more = an["at"][slot][frame]  # (a third number: the frame turns it further)
         im, (ax, ay) = rotated(im, SLOTS[slot], (turn[0] if turn else 0) + (more[0] if more else 0))
-        out = put(im, ox + sx - ax + mx, oy + sy - ay + my, under=slot == "back")  # (capes and packs behind)
+        out = put(im, ox + sx - ax + mx, oy + sy - ay + my, under=slot == "back" and not cuts)  # (capes and packs behind)
+        if slot == "back" and cuts:  # (in front of its tail, behind the rest of it)
+            bare = sheet.crop((frame * cw, 0, frame * cw + cw, ch))
+            for y in range(ch):
+                for x in range(cw):
+                    p = cuts.getpixel((x, y))
+                    if p[3] and of.get(p[:3]) == "behind":
+                        bare.putpixel((x, y), (0, 0, 0, 0))
+            out = put(bare, ox - cx, oy - cy)
     return out
 
 
@@ -319,15 +376,16 @@ def write_form(cid: str, form: str, aseprite: bool, lua: list) -> dict:
         if (folder / f"{old}.png").exists():
             (folder / f"{old}.png").unlink()
     anims = anim.write(cid, form, folder, lua if aseprite else None)
+    marks = anims.pop("marks", None)  # (a new look's: skinmap.py)
     print(f"{cid} {form}: " + ", ".join(f"{k} {v['frames']}" for k, v in anims.items() if k != "cell"))
     return {"rig": rig, "pal": pal, "size": [w, h], "box": bbox_of(layers), "hover": rig.get("hover", 0),
-            "shirt": bool(shirt_mask(rig, layers)), "sockets": rig["sockets"], "anims": anims}
+            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "marks": marks, "twin": (rig.get("skin") or {}).get("twin"), "colours": " ".join("%02x%02x%02x" % c for c in pal.values()), "sockets": rig["sockets"], "anims": anims}
 
 
 def look_js(f: dict) -> str:
     so = ", ".join(f"{k}: [{', '.join(str(n) for n in v)}]" for k, v in f["sockets"].items())
     return (f'size: [{f["size"][0]}, {f["size"][1]}], box: [{", ".join(map(str, f["box"]))}], hover: {f["hover"]}, '
-            f'shirt: {str(f["shirt"]).lower()},\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
+            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}{f" marks: {f['marks']}, colours: \"{f['colours']}\"," if f["marks"] is not None else ""}{f' twin: "{f["twin"]}",' if f["twin"] else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
 
 
 def build(aseprite: bool) -> None:
@@ -371,11 +429,61 @@ def build(aseprite: bool) -> None:
         print("an .aseprite file per look saved in each creature's folder (every frame, a tag per animation)")
 
 
+def _pixels(im: Image.Image) -> list[tuple]:
+    return [im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)]
+
+
+def own_egg(cid: str) -> bool:
+    """A new look's egg.png into the game's art. It must fill exactly the pixels its element's egg fills, in the
+    game's 64 colours. False when it has none (the game then shows the element's egg)."""
+    src, out = SRC / cid / "egg.png", OUT / cid / "egg.png"
+    if not src.exists():
+        out.unlink(missing_ok=True)
+        return False
+    import palette_gate
+
+    rig, _, _ = load(cid)
+    egg, shell = (Image.open(p).convert("RGBA") for p in (src, EGGS / f"{rig['type']}.png"))
+    if egg.size != shell.size or any((a[3] > 0) != (b[3] > 0) for a, b in zip(_pixels(egg), _pixels(shell))):
+        raise SystemExit(f"{src}: its outline must be exactly egg/{rig['type']}.png's (32x32), so cracks and hats fit")
+    off = {c for c in _pixels(egg) if c[3] and (c[3] != 255 or c[:3] not in palette_gate.palette())}
+    if off:
+        raise SystemExit(f"{src}: colours off the game's palette: {sorted(off)[:6]}")
+    shutil.copyfile(src, out)
+    return True
+
+
+def build_new() -> None:
+    """Every new look (creatures/new/<id>/): its frames beside the old ones, and beasts_new.js."""
+    ids = sorted(p.parent.name for p in (SRC / NEW).glob("*/rig.json"))
+    lines = ["// Made by tools/game_art/beasts.py build-new from game/art-src-16bit/creatures/new/*: don't edit by hand.",
+             "// The creatures' new looks (prototype \"creatures_new_art\": creatureart.js), by the kind's id. Only what",
+             "// its drawing decides: its name, element, body plan (its battle strength) and hue stay in beasts.js. `egg`:",
+             "// it has an egg of its own; `wings`: drawn with wings; `young: null`: no new baby yet, the old one is",
+             "// shown; `marks`: where on its drawing a skin's letters and glints fit (skinmap.py), `colours`: its own; the rest is as in",
+             "// beasts.js. Its art is in",
+             "// creature/beast/new/<id>/.",
+             "export const NEW_LOOKS = {"]
+    for name in ids:
+        cid = f"{NEW}/{name}"
+        grown = write_form(cid, "juvenile", False, [])
+        young = write_form(cid, "hatchling", False, []) if (SRC / cid / RIGS["hatchling"]).exists() else None
+        if young is None:  # (no new baby yet: the game shows the old one, render.js drawingOf)
+            shutil.rmtree(OUT / cid / "hatchling", ignore_errors=True)
+        flags = f'egg: {str(own_egg(cid)).lower()}, wings: {str(bool(grown["rig"].get("wings"))).lower()}'
+        lines.append(f"  {name}: {{ {flags},\n    {look_js(grown)},\n    young: {f'{{ {look_js(young)} }}' if young else 'null'} }},")
+    lines += ["};", ""]
+    NEW_JS.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"{len(ids)} new looks -> {(OUT / NEW).relative_to(ROOT)} and {NEW_JS.relative_to(ROOT)}")
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "preview":
         form = "hatchling" if "--hatchling" in sys.argv else "juvenile"
         for c in [a for a in sys.argv[2:] if not a.startswith("--")]:
             print(preview(c, form))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "build-new":
+        build_new()
     elif len(sys.argv) >= 2 and sys.argv[1] == "build":
         build("--aseprite" in sys.argv)
     else:

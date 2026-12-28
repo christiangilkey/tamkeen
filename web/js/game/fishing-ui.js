@@ -27,7 +27,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
+import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { battleDictionary } from "./battle-ui.js";
@@ -50,6 +50,7 @@ import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { GROUND_LUM, nightLum, rimWatch } from "./darkrim.js";
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
@@ -193,6 +194,7 @@ export function openPond(opts = {}) {
   // (a frame is shown only once the spot, the dock and the creature are all in: render.js sceneGate; the owner's creature
   // stood on the water at Lantern Bay, the dock not loaded yet)
   const frameGate = sceneGate(canvas);
+  const rim = rimWatch(); // (a dark creature after dark or in the grotto: darkrim.js)
   let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
   // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
   // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
@@ -277,7 +279,7 @@ export function openPond(opts = {}) {
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
   loadScene();
-  if (isEgg) loadImage(`egg/${look.type}.png`).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
+  if (isEgg) loadImage(eggFile(look)).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
 
   // The right answer's word is said the moment a choice is made, as in battles (its own recording, else the card
   // voice). It plays on by itself: nothing waits for it, and the card closes as quickly as it always did. A new
@@ -735,7 +737,7 @@ export function openPond(opts = {}) {
         ctx.save();
         ctx.translate(stand.x + lean, stand.y - hop);
         if (boat) ctx.scale(K, K);
-        drawLiving(ctx, frame, look, now);
+        drawLiving(ctx, frame, look, now, rim(nightLum(GROUND_LUM.grass, gloom / NIGHT_DARK), now));
         ctx.restore();
       }
     }

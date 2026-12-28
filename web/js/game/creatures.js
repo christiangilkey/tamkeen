@@ -22,8 +22,9 @@ import { elementBadge, movesBlocks } from "./movesui.js";
 import { isHungry } from "./idle.js";
 import { hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } from "./talents-ui.js";
-import { livelyList } from "./creatures-lively.js";
+import { livelyList, livingPlace } from "./creatures-lively.js";
 import { kindName, nameStory, namesNew } from "./beastnames.js";
+import { legendOf } from "./beastlegends.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -116,14 +117,16 @@ function entry(body, game, changed, g, back) {
 /**
  * Where a creature kind's name comes from (prototype "creature_names_new"): the name, in its own letters too, how to
  * say it, the language it is from and a few sentences of the story. Small and quiet, under the creature's own block.
- * Null with the prototype off.
+ * Null with the prototype off. (Prototype "creature_legends": the legend's whole entry in its place.)
  */
 function nameBlock(g) {
+  const legend = legendOf(describe(g).beast);
+  if (legend) return legendBlock(legend);
   const about = nameStory(describe(g).beast);
   if (!about) return null;
   const block = h(`<div class="gs-block cr-origin"><div class="gs-label">Where its name comes from</div>
     <p class="cr-origin-name"><strong translate="no"></strong><span class="cr-origin-own" translate="no" hidden></span></p>
-    <p class="small cr-origin-say"></p><p class="small muted cr-origin-story"></p></div>`);
+    <p class="cr-origin-say"></p><p class="small muted cr-origin-story"></p></div>`);
   block.querySelector("strong").textContent = about.name;
   if (about.script) {
     const own = block.querySelector(".cr-origin-own");
@@ -131,9 +134,44 @@ function nameBlock(g) {
     own.textContent = about.script;
     if (about.scriptNote) own.title = t(about.scriptNote);
   }
-  const say = t("Say it: {0}", about.say) + (about.sayNote ? ` (${t(about.sayNote)})` : "");
-  block.querySelector(".cr-origin-say").textContent = `${say} · ${t(about.from)}`;
+  sayLine(block.querySelector(".cr-origin-say"), about.say, t(about.from));
   block.querySelector(".cr-origin-story").textContent = t(about.story);
+  return block;
+}
+
+/**
+ * How a name is said and its language, "ta-RASK · French" (the owner, 2026-12-26: "Remove the 'Say it' but leave the
+ * phonetic and the language"). What it is, is said to screen readers only. The sounds are written for an English
+ * reader, so they run left to right in an Arabic page too.
+ */
+function sayLine(el, say, language) {
+  el.append(Object.assign(h(`<bdi dir="ltr" translate="no"></bdi>`), { textContent: say }), ` · ${language}`);
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", `${t("How to say it: {0}", say)} · ${language}`);
+}
+
+/**
+ * The legend a creature kind comes from (prototype "creature_legends", beastlegends.js), as a page of a creature book:
+ * its name in both scripts, its sounds and language, the place, the legend, and a line about the one on screen.
+ * (dir="auto": a text not translated yet still reads from its own side in an Arabic page.)
+ */
+function legendBlock(about) {
+  const block = h(`<section class="gs-block cr-legend"><div class="gs-label">The story behind it</div>
+    <div class="cr-legend-name"><strong translate="no"></strong><span translate="no" hidden></span></div>
+    <div class="cr-legend-facts"><p class="cr-legend-say"></p><p class="cr-legend-place"></p></div>
+    <p class="cr-legend-text" dir="auto"></p><p class="cr-legend-mine" dir="auto"></p></section>`);
+  block.querySelector("strong").textContent = about.name;
+  if (about.script) {
+    const own = block.querySelector(".cr-legend-name span");
+    own.hidden = false;
+    own.lang = about.code;
+    own.textContent = about.script;
+    if (about.scriptNote) own.title = t(about.scriptNote);
+  }
+  sayLine(block.querySelector(".cr-legend-say"), about.say, t(about.lang));
+  block.querySelector(".cr-legend-place").textContent = t(about.place);
+  block.querySelector(".cr-legend-text").textContent = t(about.legend);
+  block.querySelector(".cr-legend-mine").textContent = t(about.mine);
   return block;
 }
 
@@ -176,13 +214,20 @@ function hero(body, game, changed, g, i, repaint) {
   const growRow = block.querySelector(".cr-grow");
   if (talentCard(g)) {
     block.classList.add("tl-card", `tint-${g.type}`);
-    block.querySelector(".cr-stage").replaceChildren(livingStage(g));
+    if (!feature("creatures_lively")) block.querySelector(".cr-stage").replaceChildren(livingStage(g));
     block.insertBefore(talentRows(game, g), growRow);
     const badges = creatureBadges(game, g);
     if (badges) block.insertBefore(badges, growRow);
   } else {
     const line = eggTalentLine(g);
     if (line) block.insertBefore(line, growRow);
+  }
+  // (prototype "creatures_lively": it stands in its own land, as in the list, with the rest on the page's own surface.
+  // The owner, 2026-12-26: "the background behind the creature is hella boring")
+  if (feature("creatures_lively")) {
+    block.classList.remove("tl-card", `tint-${g.type}`);
+    block.classList.add("cr-live");
+    block.querySelector(".cr-stage").replaceWith(livingPlace(g));
   }
 
   // Two buttons of one width: bring it out, and show it to friends (an egg: give it to a friend).

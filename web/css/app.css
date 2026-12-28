@@ -4357,10 +4357,32 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-origin p { margin: 0; }
 .cr-origin-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-12); font-size: var(--fs-16); }
 .cr-origin-own { color: var(--ink-2); }
-.cr-origin-say { color: var(--ink); }
+.cr-origin-say { font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-14); }
 .cr-origin-story { line-height: var(--lh-text); }
+/* The legend a creature kind comes from (prototype "creature_legends"), like a page of a creature book: no surface of
+   its own. The name and the last line are the game's voice; the legend is a long read, so it is in the app's own font
+   (DESIGN.md section 7). */
+.cr-legend { gap: var(--s-12); }
+.cr-legend p { margin: 0; }
+.cr-legend-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-16); line-height: var(--lh-head); }
+.cr-legend-name strong { font-size: var(--fs-26); }
+.cr-legend-name span { font-family: var(--ar-font); font-size: var(--fs-20); color: var(--ink-2); }
+/* (in the app's own font: the pixel font's capital B reads as an 8 in "BEE") */
+.cr-legend-facts { font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-14); line-height: var(--lh-text); }
+.cr-legend-place { color: var(--ink-2); }
+.cr-legend-text { max-width: 60ch; font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: pretty; }
+.cr-legend-mine { max-width: 60ch; font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: pretty; }
 .cl-card:not(.cl-home) .cl-grow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8); }
 .cl-card:not(.cl-home) .cl-grow > .muted { display: none; }
+/* A creature's own page (creatures.js hero): its window across the whole page, edge to edge, and everything under it on
+   the page's own surface. (--gem: the talents' blue, readable on the light page too.) */
+.cl-page { flex: none; align-self: stretch; height: 264px; margin-inline: calc(-1 * var(--s-16)); overflow: hidden; }
+@media (min-width: 640px) { .cl-page { height: 320px; } }
+.cr-live { --talent: var(--gem); }
+.cr-live .tl-panel { padding: 0; border-radius: 0; background: none; }
+.cr-live :is(.tl-stat, .tl-badge) { color: var(--ink); }
+.cr-live .tl-bar { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.cr-live .tl-base { background: color-mix(in srgb, var(--ink) 55%, transparent); }
 .cr-egg { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* One creature's entry. */
 .cr-back { align-self: flex-start; gap: var(--s-4); margin: calc(-1 * var(--s-4)) 0 var(--s-8); padding: var(--s-8) var(--s-12) var(--s-8) var(--s-4); font-weight: 600; }

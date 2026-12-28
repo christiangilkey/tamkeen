@@ -38,7 +38,7 @@ import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate, strideWatch, warmArt } from "./render.js";
 import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, countCourseWords, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
@@ -82,6 +82,7 @@ import { gateScene } from "./covegate-ui.js";
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
+import { GROUND_LUM, nightLum, rimWatch } from "./darkrim.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
@@ -192,6 +193,7 @@ export function habitat() {
   // A frame is shown only when every picture it draws is in: one still missing one is taken back, the last whole frame
   // staying up, and a place that had to wait for its pictures comes in with a short fade (render.js sceneGate).
   const frameGate = sceneGate(canvas);
+  const strides = strideWatch(); // (Cuelebre uncoils as it sets off: render.js)
   /** How big the creature is drawn: two thirds outside (2 screen pixels per pixel against the world's 3), else 1. */
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
@@ -498,7 +500,7 @@ export function habitat() {
   let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
   for (const [k, f] of Object.entries(files)) loadArt(k, f);
-  const eggArt = {};  // egg picture by element (a spare egg in the incubator)
+  const eggArt = {};  // egg picture by its file (a spare egg in the incubator)
 
   const pet = { x: W / 2, dir: 1, target: W / 2, wait: 2, mood: "", moodT: 0, hop: 0, emote: "", emoteT: 0, idleT: 6,
                 walkMs: 0, fly: false, air: 0, stand: 0, // (walkMs: how far its walk or wing beat has got; fly: this trip is flown; air: 0 on the ground .. 1 up; stand: 0 lying .. 1 up, for one that gets up to walk)
@@ -507,6 +509,7 @@ export function habitat() {
   // A creature that rests lying down (the forest stag) gets up before it walks and lies back down when it stops: its
   // `rise` frames, forwards then backwards. How long that takes (0: it has none).
   const riseMs = (look) => { const r = drawingOf(look).anims.rise; return r ? r.ms.reduce((s, v) => s + v, 0) : 0; };
+  const rim = rimWatch(); // (a dark creature on dark ground: darkrim.js)
   const emote = (id, secs = 1.8) => { if (id) { pet.emote = id; pet.emoteT = secs; } };
   // It rains on about one day in four (daylight.js: the farm page and the pond share the village's weather).
   const rainy = () => !snowy() && rainyOn();
@@ -1115,7 +1118,7 @@ export function habitat() {
         } });
       } else if (th.kind === "egg") {
         const spare = game.roster[th.index];
-        const img = spare && eggOf(spare.type);
+        const img = spare && eggOf(spare);
         if (!img) continue;
         out.push({ y: at.y, draw: () => {
           const shake = th.ready ? Math.sin(now / 70) * 2 : Math.sin(now / 260) * (th.progress > 0.8 ? 2 : 0.6);
@@ -1449,15 +1452,16 @@ export function habitat() {
     frames = {};
     if (look.stage === "egg") {
       // (with its hat and wings on, when it wears them: render.dressEgg)
-      loadImage(`egg/${look.type}.png`).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
+      loadImage(eggFile(look)).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
       Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; });
     }
     return look;
   }
-  const eggOf = (type) => {
-    if (!(type in eggArt)) { eggArt[type] = null; loadImage(`egg/${type}.png`).then((img) => { eggArt[type] = img; }); }
+  const eggOf = (g) => {
+    const file = eggFile(g);
+    if (!(file in eggArt)) { eggArt[file] = null; loadImage(file).then((img) => { eggArt[file] = img; }); }
     if (!cracks.length && !eggArt._cracks) { eggArt._cracks = true; Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; }); }
-    return eggArt[type];
+    return eggArt[file];
   };
 
   function creatureFrame(look, pose) {
@@ -1658,10 +1662,11 @@ export function habitat() {
       // slower asleep).
       const moving = pet.moving;
       const rise = drawingOf(look).anims.rise;
-      const pose = pet.air > 0 ? animAt(look, "fly", pet.walkMs)
+      const turn = strides("pet", look, pet.air > 0 || (rise && pet.stand > 0 && pet.stand < 1) ? null : !!moving, now, (p) => creatureFrame(look, p));
+      const pose = turn || (pet.air > 0 ? animAt(look, "fly", pet.walkMs)
         : rise && pet.stand > 0 && pet.stand < 1 ? { anim: "rise", frame: Math.min(rise.frames - 1, Math.floor(pet.stand * rise.frames)), eyes: "open" }
         : moving ? animAt(look, "walk", pet.walkMs)
-        : animAt(look, "idle", asleep ? now * 0.6 : now);
+        : asleep ? animAt(look, "rest", now * 0.6) : animAt(look, "idle", now)); // (its own resting picture when it has one: Kraisorn sits down; else as it stands)
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);
@@ -1677,7 +1682,8 @@ export function habitat() {
         if (scale !== 1) ctx.scale(scale, scale); // (smaller at the back of the room)
         const tint = farmOn() && game.creature && game.creature.tint && game.creature.tint.until > Date.now() / 1000 ? game.creature.tint.hue : 0;
         if (tint) ctx.filter = `hue-rotate(${tint}deg)`; // (slice 4: a Berry tart or a Moon jelly, for a day)
-        drawLiving(ctx, frame, look, now); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
+        const ground = inCave() ? GROUND_LUM.cave_floor : outside() && !inHall() ? nightLum(GROUND_LUM.grass, nightShare(hour)) : GROUND_LUM.wood_floor;
+        drawLiving(ctx, frame, look, now, rim(ground, now)); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
         ctx.filter = "none";
         ctx.restore();
       }
