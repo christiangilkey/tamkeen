@@ -63,6 +63,7 @@ import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
 import { sealsOf, PICTURES, newCardShow } from "./papyruscard.js";
 import { handFingers, turnOver } from "./cardhand.js";
+import { newJoins } from "./cardjoin.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -845,6 +846,8 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     const cardUnder = !!SHOWS && SHOWS.on() && warned(); // (a warning somewhere: the small card goes under every one of them)
     if (cardUnder) smallCards();
+    const joinUnder = !!JOINS && JOINS.on() && warned();
+    if (joinUnder) JOINS.draw(ctx);
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
@@ -864,6 +867,7 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
+    if (JOINS && !joinUnder) JOINS.draw(ctx);
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
@@ -924,6 +928,7 @@ export function runLiveBattle(setup, vocab) {
     const m = moveEls[list[list.length - 1]];
     askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
   }
+  const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
   function headTop(f, i) {
     if (!f) return 40;
@@ -2831,6 +2836,7 @@ export function runLiveBattle(setup, vocab) {
         }
         // (Adventure's chain effects, prototype adv_combos; advcombo.js)
         case "chain": {
+          if (JOINS) JOINS.met(ev, { x: v.me.x, y: v.me.y - headTop(team("me")[v.index.me], v.index.me) * BODY() });
           const el4 = { blaze: "ember", shock: "spark", steam: "tide" }[ev.chain] || (COATS[ev.coat] ? COATS[ev.coat].element : "plain");
           if (ev.chain !== "splash") { play("burst", el4, x, y); shake = Math.max(shake, 0.12); }
           ring(el4, x, y, ev.r, 0.35);
