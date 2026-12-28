@@ -67,7 +67,7 @@ test("whole: drawn as one, the way they met; then the halves come apart where th
 });
 test("it comes up out of the marsh before it may attack; beaten, its two faces stay there side by side", () => {
   const { D } = screen(); assert.equal(D.frame(reed({}, { halves: "splits", came: undefined }), 0).i, 0); assert.equal(D.frame(reed({}, { halves: "splits", came: 4.7 }), 0).i, 3); assert.ok(B.SCENES.nasnas.in <= 0.6, "up as its halves part");
-  go(D, [reed(), fogHalf()], [], 0); const end = (t) => D.falls(reed({ leaving: true, leaveT: t }), 0); assert.equal(end(0.1).kind, "home", "its other half comes to it first"); assert.deepEqual([end(0.3).kind, end(1).i], ["scene", 0]);
+  go(D, [reed(), fogHalf()], [], 0); const end = (t) => D.falls(reed({ leaving: true, leaveT: t }), 0); const v = { me: { x: 0, y: 0 }, zones: [], adv: { shine: [], foes: [reed({ leaving: true, leaveT: 0.5 })] } }; D.marks(v, 0); D.picture(v.adv.foes[0], 0, D.falls(v.adv.foes[0], 0), 200, 200); assert.equal(v.adv.shine.length, 1, "seen in the dark as it goes"); assert.equal(end(0.1).kind, "home", "its other half comes to it first"); assert.deepEqual([end(0.3).kind, end(1).i], ["scene", 0]);
   const a = { things: [], seq: 0, inst: { time: 9 } }; restSleeper(a, reed()); assert.deepEqual([a.things[0].kind, a.things[0].rig, a.things[0].face], ["boss_rest", "nasnas", 1]);
 });
 test("the fog that comes back stays off the place where it lies, in the drawing alone", () => {

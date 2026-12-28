@@ -185,6 +185,7 @@ export function nasnasDress({ ctx, want, base }) {
     wet: () => ready(),
     /** On the ground, over the warning's own ground and under whoever stands there: what tells its three attacks apart. */
     marks(f, now, v) {
+      two.v = v;
       if (f.leaving || !ready()) return;
       for (const z of v.zones || []) {
         if (z.foe !== f.id || z.waiting || !(z.move in SIGN)) continue;
