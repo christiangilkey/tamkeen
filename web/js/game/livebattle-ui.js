@@ -844,17 +844,16 @@ export function runLiveBattle(setup, vocab) {
     }
   }
 
-  const arenaSky = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
   /** Whether what lies on the ground is darkened after it is drawn: by the light map, the plain tint, or a cave's dark or a fog. */
   function dimGround() {
     if (ADVDRAW && ADVDRAW.covered(v)) return true;
-    if (litNow) { const sky = arenaSky(); return sky.indoor || nightShare(sky.hour) > 0.3; }
+    if (litNow) { const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() }); return sky.indoor || nightShare(sky.hour) > 0.3; }
     return ["night", "dark", "dim", "purple"].includes(LOOK ? LOOK.light : map.light);
   }
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
   function lightArena(now, lv, ox, oy) {
-    const sky = arenaSky();
+    const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
     const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
