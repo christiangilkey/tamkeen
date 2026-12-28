@@ -39,7 +39,7 @@ export function whereOf(run) {
 /** A plain box with buttons under each other. `buttons`: [{ word, cls, value }]; resolves to the pressed one's value, or
  * `closed` when it is closed (✕, Escape, the phone's back button, a controller's B). The first button has the focus.
  * (Over an area it has the game's look by itself, prototype game_popups; over the Battle sheet gameBox gives it.) */
-function choose(title, text, buttons, closed) {
+function choose(title, text, buttons, closed, dress = null) {
   return new Promise((resolve) => {
     let answer = closed, plain = () => {};
     const m = openModal({ title, onClose: () => { plain(); resolve(answer); } });
@@ -55,21 +55,22 @@ function choose(title, text, buttons, closed) {
     }
     m.body.append(p, col);
     if (!document.querySelector(GAME_SCREEN)) plain = gameBox(m.el);
+    if (dress) dress(m.el); // (prototype battle_stone: the battle's own stone)
     col.firstElementChild.focus();
   });
 }
-/** The X in an area: "save", "end" or "stay". Ending asks once more. */
-export async function leaveBox() {
+/** The X in an area: "save", "end" or "stay". Ending asks once more. `dress(el)`: the battle gives the box its own look. */
+export async function leaveBox(dress = null) {
   const go = await choose(t("Leave the run?"), t("It's saved. You can come back and continue any time."), [
     { word: t("Leave and save"), cls: "primary", value: "save" },
     { word: t("Keep playing"), value: "stay" },
     { word: t("End this run"), cls: "ghost", value: "end" },
-  ], "stay");
+  ], "stay", dress);
   if (go !== "end") return go;
   return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words."), [
     { word: t("Keep playing"), cls: "primary", value: "stay" },
     { word: t("End this run"), cls: "danger", value: "end" },
-  ], "stay");
+  ], "stay", dress);
 }
 /** "New run" while one is saved: "go" (carry on the saved one), "new" or null. */
 export const newRunBox = () => choose(t("Start a new run?"), t("Your saved run ends."), [

@@ -67,8 +67,11 @@ function fight(L, { jump, aim, k, roomy }) {
   const high = Math.ceil((CARD.h * k) / 3) + 4; // (its outer cards lie 8 px lower)
   // Jump and Auto aim in one row; a battle without a jump has the vine there instead, and nothing twice
   const rowH = 16, all = rowH + GAP + (jump ? FRIEZE.h + GAP : 0) + high + GAP + 12;
+  // (the carved panel over and under them where both fit; else one over them, and they stand lower for it)
+  const one = roomy && H - all < 2 * 76 && H - all >= 64 + 2 * 10 + 6;
   let y;
-  if (wide) y = Math.max(6, Math.floor((H - all) / 2));
+  if (one) y = H - Math.max(6, Math.floor((H - all - 84) / 2)) - all;
+  else if (wide) y = Math.max(6, Math.floor((H - all) / 2));
   else y = H - all;
   const row = y, w = cw - 4 - (aim ? 16 + GAP : 0), x = X + 2;
   if (jump) L.jump = box(x, y, w, rowH);
@@ -81,7 +84,7 @@ function fight(L, { jump, aim, k, roomy }) {
   L.status = box(x, y, cw - 4, 12);
   L.lamp = box(X + 4, L.hand.y - 1, cw - 8, high);
   L.pool = wide ? box(X, row - 4, cw, all + 8) : box(0, row - 7, W, H - row + 7);
-  if (roomy && row >= 64 + 10 + 2) L.reliefs = [box(X + Math.floor((cw - 104) / 2), row - 74, 104, 64), box(X + Math.floor((cw - 104) / 2), y + 22, 104, 64)].filter((r) => r.y + r.h <= H);
+  if (roomy) L.reliefs = (one ? [row - 74] : [row - 74, y + 22]).filter((t) => t >= 2 && t + 64 <= H).map((t) => box(X + Math.floor((cw - 104) / 2), t, 104, 64));
   return row - 8;
 }
 
@@ -108,7 +111,7 @@ function choice(L, { roomy, turn, hints }) {
   const { X, cw, H, wide, W } = L;
   const vine = !hints && (wide ? H >= 160 : H >= 250); // (whole or not at all; a question's own buttons take its place)
   const rows = vine ? FRIEZE.h + GAP : hints ? 16 + GAP : 0;
-  const sh = wide ? Math.min(H - 11 - GAP - rows - 6, roomy ? 130 : 110) : Math.max(101, Math.round(H * 0.39));
+  const sh = wide ? Math.min(H - 11 - GAP - rows - 6, roomy ? 190 : 110) : Math.max(101, Math.round(H * 0.39));
   const all = 11 + GAP + rows + sh, y = wide ? Math.max(3, Math.floor((H - all) / 2)) : H - GAP - all;
   const end = X + cw;
   if (turn === "foe") L.turn = box(X + 2, y, cw - 23, 11); // ("... attacks: defend!" says it all: no move's name)
@@ -120,7 +123,8 @@ function choice(L, { roomy, turn, hints }) {
   L.slab = box(X + 2, sy, cw - 4, sh);
   L.time = box(X + 8, sy + 5, cw - 16, 4);
   const aw = Math.floor((cw - 16 - 4) / 2);
-  L.answers = [0, 1, 2, 3].map((i) => box(X + 8 + (i % 2) * (cw - 16 - aw), sy + sh - 57 + (i > 1 ? 26 : 0), aw, 22));
+  const ah = roomy ? 30 : 22; // (a computer has the height for larger ones)
+  L.answers = [0, 1, 2, 3].map((i) => box(X + 8 + (i % 2) * (cw - 16 - aw), sy + sh - 2 * ah - 13 + (i > 1 ? ah + 4 : 0), aw, ah));
   L.dock = box(X, y, cw, H - y);
   L.lamp = box(X + 4, sy, cw - 8, sh);
   L.pool = wide ? box(X, y - 4, cw, all + 8) : box(0, y - 7, W, H);

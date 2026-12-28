@@ -2259,6 +2259,35 @@ export function runLiveBattle(setup, vocab) {
     const f = hud.foe === null ? null : v.adv.foes.find((x) => x.id === hud.foe && !x.leaving);
     return f ? { hp: f.hp, max: f.max } : { hp: 0, max: 1 };
   }
+  /** (battle_stone, a group raid) The helpers' names and health on small tablets in the picture, and the seconds my shield
+   *  still stands while my card is open. */
+  let teamEl = null, shieldEl = null;
+  function paintTeam(v) {
+    if (!teamEl) {
+      teamEl = h(`<div class="st-team"></div>`);
+      shieldEl = h(`<div class="st-shield" hidden><i aria-hidden="true"></i><span></span><b></b></div>`);
+      shieldEl.children[1].textContent = t("Shield");
+      $(".lb-arena").append(teamEl, shieldEl);
+      el.classList.add("has-team");
+    }
+    const who = v.allies || [];
+    while (teamEl.children.length > who.length) teamEl.lastChild.remove();
+    who.forEach((a, i) => {
+      let row = teamEl.children[i];
+      if (!row) { row = h(`<div class="st-mate" translate="no"><span></span><u><i></i></u></div>`); teamEl.append(row); }
+      const pct = a.out || a.fainted ? 0 : Math.max(0, Math.min(100, Math.round((a.hp / a.max) * 100))), key = `${a.username}|${pct}|${a.out}`;
+      if (row.dataset.key === key) return;
+      row.dataset.key = key;
+      row.firstChild.textContent = a.username || "";
+      row.title = `${a.username || ""} ${pct}%`;
+      row.lastChild.firstChild.style.width = `${pct}%`;
+      row.classList.toggle("low", pct <= 25);
+      row.classList.toggle("out", !pct);
+    });
+    const left = Math.ceil(v.focus || 0), on = left > 0 && el.classList.contains("rp-on");
+    if (shieldEl.hidden === on) shieldEl.hidden = !on;
+    if (on && shieldEl.lastChild.textContent !== String(left)) shieldEl.lastChild.textContent = String(left);
+  }
   function paintHud() {
     for (const side of ["me", "foe"]) {
       const c = v[side];
@@ -2314,6 +2343,7 @@ export function runLiveBattle(setup, vocab) {
         pips.title = t("{0} of {1} still standing", alive.filter(Boolean).length, alive.length);
       }
     }
+    if (STONE && RAID && !ADV) paintTeam(v);
     // The ground under the player's creature, and what it does: always two lines high (the full text in its
     // title), so the arena above never changes size as the creature walks from one ground to another.
     const here = TERRAIN[v.me.terrain], tr = here && here.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed ? { ...here, id: "rails_still", text: "No effect." } : here; // (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
@@ -2694,6 +2724,7 @@ export function runLiveBattle(setup, vocab) {
     const prompt = panel.querySelector(".lbq-prompt");
     prompt.textContent = q.prompt;
     setLang(prompt, detectLanguage(q.prompt));
+    if (STONE) panel.classList.toggle("asks-word", !!q.reverse); // (battle_stone: the meaning in the card's own letters, as on its front)
     panel.querySelector(".lbq-sentence").textContent = q.sentence || "";
     panel.querySelector(".lbq-sentence").title = q.sentence || ""; // (its place is two lines: the rare longer one in full)
     quizButtons = PLACES.map((place, i) => {
@@ -3470,6 +3501,15 @@ export function runLiveBattle(setup, vocab) {
     saveGame(); // (the answers so far still count)
     close();
   }
+  /** (battle_stone) A box of a few words and buttons in the same stone. */
+  function stoneBox(back) {
+    if (!stone || !stone.loaded()) return;
+    back.classList.add("st-box");
+    stone.dress(back);
+    boxStop();
+    boxStop = slabUnder(back, back.querySelector(".modal-box"), "");
+  }
+  let boxStop = () => {};
   /** The pause box: how to play, "Carry on" (highlighted) or leave. Resolves to true to leave. */
   function pauseBox(title, text, words = null) {
     return new Promise((resolve) => {
@@ -3482,6 +3522,7 @@ export function runLiveBattle(setup, vocab) {
       row.firstElementChild.onclick = () => { leave = true; m.close(); };
       row.lastElementChild.onclick = () => m.close();
       m.body.append(p, row);
+      stoneBox(m.el);
       row.lastElementChild.focus();
     });
   }
@@ -3503,7 +3544,7 @@ export function runLiveBattle(setup, vocab) {
     held.clear();
     const unhide = holds ? hideQuiz() : () => {};
     if (ADV && NET.leaving) { // (prototype adv_resume: leave and save, keep playing, or end the run)
-      const way = await NET.leaving.ask();
+      const way = await NET.leaving.ask(stoneBox);
       pausedBy--;
       unhide();
       if (way === "stay" || closed || b.over) return;
@@ -3581,14 +3622,18 @@ export function runLiveBattle(setup, vocab) {
     if (STONE) endSlab(box, card, result.won, pay);
   }
   /** (battle_stone) The end on its slab at the foot of the screen (in the middle beside a wide picture), the wall lit behind it. */
-  let endLight = () => {};
   function endSlab(box, card, won, pay) {
     box.classList.toggle("lost", !won);
     const first = card.querySelector(".lb-end-lines").firstElementChild && [...card.querySelectorAll(".lb-end-lines > div")].find((d) => d.textContent.startsWith("+"));
     if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${pay.coins} coins</span>` : ""}`; }
+    endStop = slabUnder(box, card, won ? "win" : "lose");
+  }
+  /** The slab, the vine and their light under `card`, which stands at the foot of `box` (in its middle on a wide screen): the
+   *  end, the pause and the box that asks before leaving. Returns the way to stop. */
+  function slabUnder(box, card, mood) {
     const canvas = h(`<canvas class="st-end" aria-hidden="true"></canvas>`);
     box.prepend(canvas);
-    let was = "";
+    let was = "", light = () => {};
     const lay = () => {
       const st = stone.step(), n = (v) => Math.round((v * 3) / STONE_PX), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
       const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(n(3), Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
@@ -3601,13 +3646,13 @@ export function runLiveBattle(setup, vocab) {
       const key = `${W}/${high}/${y}`;
       if (key === was) return;
       was = key;
-      endLight();
-      endLight = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood: won ? "win" : "lose", step: st, calm: calm() });
+      light();
+      light = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
     };
     lay();
     const seen = new ResizeObserver(lay);
     for (const n of [box, ...card.children]) seen.observe(n);
-    endStop = () => { seen.disconnect(); endLight(); };
+    return () => { seen.disconnect(); light(); };
   }
   let endStop = () => {};
 
@@ -3771,7 +3816,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed) return;
     closed = true;
     if (cards) cards.stop();
-    if (stone) { stone.stop(); endStop(); clearTimeout(groundTimer); }
+    if (stone) { stone.stop(); endStop(); boxStop(); clearTimeout(groundTimer); }
     if (SHOWS) SHOWS.close();
     player.stop();
     stopDevice();

@@ -26,7 +26,7 @@ test("it waits for the owner behind its own switch, with the two it needs", () =
 test("off, nothing changes: every rule waits for .stone, and the stylesheet is in both pages and the phone's list", () => {
   const css = read("web/css/stone.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
   let seen = 0;
-  for (const m of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of selectors(m[1])) { seen++; assert.match(one.trim(), /^(:root$|\.live-wrap\.stone\.stone\.stone)/, one.trim()); }
+  for (const m of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of selectors(m[1])) { seen++; assert.match(one.trim(), /^(:root$|\.live-wrap\.stone\.stone\.stone|\.modal-back\.st-box\.st-box\.st-box)/, one.trim()); }
   assert.ok(seen > 90, String(seen));
   assert.match(css, /:root \{ (--st-[a-z]+: #[0-9a-f]+; )+\}/, "in :root only its own colours");
   for (const f of ["web/index.html", "mobile/src/index.html"]) assert.ok(read(f).indexOf("css/stone.css") > read(f).indexOf("css/gamelook.css"), f);
@@ -133,4 +133,27 @@ test("the pieces' own pixel has one place: at 2 px everything keeps its place an
     }
   }
   for (const f of ["stonelook.js", "livebattle-ui.js"]) assert.doesNotMatch(read(`web/js/game/${f}`), /(?:ART|STONE_PX) = [0-9]/);
+});
+
+test("the ground is never drawn finer than a pixel of the screen, whatever its density", () => {
+  const ui = read("web/js/game/livebattle-ui.js");
+  assert.match(ui, /if \(STONE\) zoom = Math\.max\(zoom, Math\.round\(1\.4 \* dpr\)\);/);
+  for (const d of [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.625, 2.75, 2.8125, 3, 3.5, 4]) assert.ok(Math.round(1.4 * d) / d >= 0.8 && (d < 1.5 || Math.round(1.4 * d) / d >= 1), String(d));
+  assert.ok(ui.indexOf("if (stone) stone.lay();") < ui.indexOf("  fit();\n  v = viewNow();"), "the picture has its size first");
+});
+
+test("on a computer the height is used: larger answers, the carved panel over the hand, nothing off the screen", () => {
+  for (const [w, h] of [[1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    const W = Math.floor(w / 3), H = Math.floor((h + 2) / 3), f = layoutOf(W, H, { now: "fight", wide: true }), c = layoutOf(W, H, { now: "choice", wide: true, pause: false });
+    assert.equal(c.answers[0].h, 30, `${w}`);
+    assert.ok(c.slab.y + c.slab.h <= H && f.status.y + f.status.h <= H - 3, `${w}`);
+    for (const r of f.reliefs) assert.ok(r.y >= 0 && r.y + r.h <= H && (r.y + r.h + GAP <= f.jump.y || r.y >= f.status.y + f.status.h + GAP), `${w}`);
+    if (H - (f.status.y + f.status.h - f.jump.y) >= 90) assert.ok(f.reliefs.length >= 1, `${w}`);
+  }
+});
+
+test("the win's loose letters are their sign and a number", () => {
+  const ui = read("web/js/game/adventure-ui.js"), i = ui.indexOf("st-facts");
+  assert.ok(i > 0 && /aria-label", words/.test(ui.slice(i - 900, i)));
+  for (const lang of ["ar", "de", "es", "fr"]) { const said = JSON.parse(read(`web/i18n/${lang}.json`)); const k = "{0} real cards answered · {1} foes beaten · {2} loose letters left", x = (said.strings || said)[k]; if (x) assert.equal(x.split("·").length, 3, lang); }
 });

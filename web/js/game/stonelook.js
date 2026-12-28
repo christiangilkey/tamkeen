@@ -170,7 +170,7 @@ export const dustAt = (L, s) => DUST.map((_, i) => ({ x: L.lamp.x + ((i * 37 + 1
 
 /** What the stylesheet needs as pictures of their own: what lies on the battle's picture, or changes size with its words. */
 const PIECES = ["tablet_sunk_mid", "tablet_raised_near", "tablet_pressed_near", "bar_frame_mid", "fill_health", "fill_health_low", "fill_progress", "button_plain", "button_main", "answer_right", "answer_wrong", "answer_pressed",
-  "sign_tick", "sign_cross", "sign_letters", "team_dot", "team_dot_out", "slot_empty", "slot_filled", "slot_rare", "slab_face", "icon_pause", "icon_close", "icon_clock", "icon_undo", "icon_sliders"];
+  "sign_tick", "sign_cross", "sign_letters", "team_dot", "team_dot_out", "slot_empty", "slot_filled", "slot_rare", "slab", "slab_face", "icon_pause", "icon_close", "icon_clock", "icon_undo", "icon_sliders"];
 
 export function stoneLook(el, { loadImage, calm = () => false }) {
   const wall = canvasOf(1, 1), g = wall.getContext("2d");
@@ -186,6 +186,19 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   /** What the screen shows, in one word. */
   const nowOf = () => (!el.classList.contains("rp-on") ? "fight" : el.querySelector(".lb-quiz.rp-dock:not([hidden]) .lbq") ? "choice" : "card");
 
+  /** What the stylesheet needs to draw with the pieces, on `node`: the screen itself, or a box over it (the pause). */
+  function dress(node) {
+    const set = (k, v) => node.style.setProperty(k, v);
+    set("--st", `${st}px`);
+    set("--art", `${art}px`);
+    for (const [n, c] of Object.entries(CUT)) set(`--cut-${n}`, `${c}`);
+    for (const n of PIECES) {
+      const k = n.replace(/_/g, "-"), { w, h } = sizeOf(n);
+      set(`--sw-${k}`, `${w * art}px`);
+      set(`--sh-${k}`, `${h * art}px`);
+      if (sheet) set(`--sp-${k}`, urlOf(n));
+    }
+  }
   function lay() {
     if (stopped) return;
     const w = el.clientWidth, h = el.clientHeight;
@@ -203,10 +216,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     const M = rtl ? mirrored(A) : A, down = Math.round((inset[0] * st) / art);
     el.dataset.stone = now;
     el.dataset.hints = L.hints ? "yes" : "no";
-    el.style.setProperty("--st", `${st}px`);
-    el.style.setProperty("--art", `${art}px`);
-    for (const [n, c] of Object.entries(CUT)) el.style.setProperty(`--cut-${n}`, `${c}`);
-    for (const n of PIECES) for (const [d, v] of Object.entries(sizeOf(n))) el.style.setProperty(`--s${d}-${n.replace(/_/g, "-")}`, `${v * art}px`);
+    dress(el);
     for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time"]) {
       const b = M[k];
       if (!b) continue;
@@ -214,7 +224,10 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     }
     if (L.hand) { const px = (L.hand.k * st) / 3; el.style.setProperty("--st-card", `${px}px`); el.style.setProperty("--st-fan", `${handStep(px, (L.hand.w - 4) * st)}px`); }
     if (L.prog) el.style.setProperty("--prog-w", `${(L.prog.w - 8) * st}px`);
-    if (L.answers) el.style.setProperty("--ans-w", `${L.answers[0].w * st}px`);
+    if (A.answers) { const a = A.answers; el.style.setProperty("--ans-w", `${a[0].w * art}px`); el.style.setProperty("--ans-h", `${a[0].h * art}px`); el.style.setProperty("--ans-y", `${(a[0].y - A.dock.y) * art}px`); el.style.setProperty("--ans-gap", `${(a[2].y - a[0].y - a[0].h) * art}px`); }
+    el.dataset.boss = L.notches.length ? "yes" : "no";
+    el.dataset.roomy = L.wide && L.H >= 187 ? "yes" : "no";
+    L.notches.forEach((x, i) => el.style.setProperty(`--notch-${i + 1}`, `${(x - L.foeBar.x - 1) * st}px`));
     over = null;
     paint(true);
   }
@@ -245,7 +258,6 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
 
   loadStone(loadImage).then((ok) => {
     if (!ok || stopped) return;
-    for (const n of PIECES) el.style.setProperty(`--sp-${n.replace(/_/g, "-")}`, urlOf(n));
     el.classList.add("st-in");
     lay();
   });
@@ -258,7 +270,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   const shape = () => (has(".lb-end") ? key : `${nowOf()}|${has(".adv-jump.bar")}|${has(".lb-aimtog")}|${state.boss}|${el.dataset.pause || ""}|${el.querySelector(".lbq-turn.foe") ? "foe" : ""}|${el.querySelector(".lbq") ? 1 : 0}`);
   let beat = -1;
   return {
-    lay, paint,
+    lay, paint, dress,
     /** For the end card's own piece of wall. */
     step: () => art, loaded: () => !!sheet,
     fill: (side, k) => { const b = L && L[side === "me" ? "meBar" : "foeBar"]; return b ? `${Math.round(Math.max(0, Math.min(1, k)) * (b.w - 2)) * st}px` : `${Math.round(k * 100)}%`; },
