@@ -1,6 +1,7 @@
 {
  "art": "grown.png",
  "palette": "4=#2e222f 1=#30e1b9 2=#0eaf9b 3=#0b5e65 5=#165a4c 6=#c7dcd0 7=#ffffff 8=#fdcbb0 9=#c32454",
+ "skin": {"glow": "#fdcbb0"},
  "head": [[36, 12], [62, 12], [62, 27], [54, 29], [42, 29], [36, 24]],
  "legs_back": [],
  "legs_front": [],

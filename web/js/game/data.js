@@ -70,6 +70,7 @@ export const beastLayers = (look) => {
   const [cw, ch] = look.anims.cell;
   const names = Object.keys(look.anims).filter((k) => k !== "cell");
   return [...names.map((n) => [n, [cw * look.anims[n].frames, ch * 2]]),
+    ...(look.marks ? names.map((n) => [`${n}_skin`, [cw * look.anims[n].frames, ch * 6]]) : []), // (what a skin is painted by: skins.js)
     ...(look.cuts ? names.map((n) => [`${n}_cuts`, [cw * look.anims[n].frames, ch]]) : []),
     ...(look.shirt ? names.map((n) => [`${n}_shirt`, [cw * look.anims[n].frames, ch]]) : [])];
 };

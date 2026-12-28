@@ -1,6 +1,7 @@
 {
  "art": "baby.png",
  "palette": "4=#2e222f 1=#374e4a 2=#547e64 3=#313638 5=#c7dcd0 6=#f79617 7=#fbff86 8=#ffffff 9=#30e1b9 0=#b33831",
+ "skin": {"glow": "#fbff86"},
  "head": [[28, 29], [47, 29], [47, 51], [32, 51], [28, 47]],
  "legs_back": [],
  "legs_front": [],

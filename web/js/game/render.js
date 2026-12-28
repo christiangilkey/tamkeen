@@ -7,6 +7,7 @@ import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.j
 import { eggArt, newDir, newLook } from "./creatureart.js";
 import { beastOf } from "./genome.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
+import { finishSkin, paintSkin, readMap, skinAlive } from "./skins.js";
 import { DARK_SHARE, darkShare, rimPixels } from "./darkrim.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
@@ -389,6 +390,56 @@ async function layer(file, tint) {
   return c;
 }
 
+// ---------- the skins on the creatures drawn afresh (skins.js) ----------
+/** Whether `look` is a new drawing in a skin: then skins.js paints it, whatever the skin; else null. */
+const skinOf = (look) => (look.tint && newLook(look.beast) ? look.tint : null);
+// Sheets painted in a skin are kept, up to this many bytes: the ones unused for longest go first (a phone may show
+// several creatures with many frames each; a sheet is painted again in a few milliseconds when it is wanted).
+const SKIN_BYTES = 12 * 1024 * 1024;
+const skinSheets = new Map(); // key -> {pic, bytes}, the least recently used first
+let skinBytes = 0;
+function keepSkin(key, pic) {
+  const bytes = pic.width * pic.height * 4;
+  if (skinSheets.has(key)) { skinBytes -= skinSheets.get(key).bytes; skinSheets.delete(key); }
+  skinSheets.set(key, { pic, bytes });
+  skinBytes += bytes;
+  for (const [k, v] of skinSheets) {
+    if (skinBytes <= SKIN_BYTES || k === key) break;
+    skinSheets.delete(k);
+    skinBytes -= v.bytes;
+  }
+  return pic;
+}
+function keptSkin(key) {
+  const got = skinSheets.get(key);
+  if (!got) return null;
+  skinSheets.delete(key);
+  skinSheets.set(key, got); // (used now: the last to go)
+  return got.pic;
+}
+/** How much the painted sheets hold now: {sheets, bytes, most} (for tests and measuring). */
+export const skinMemory = () => ({ sheets: skinSheets.size, bytes: skinBytes, most: SKIN_BYTES });
+
+/** Action `name`'s sheet of drawing `b` (drawingOf), as `look` shows it: in its skin, or its own colours. */
+async function sheetOf(b, name, look) {
+  const file = `${b.dir}${name}.png`, tint = look.tint || null;
+  if (!skinOf(look)) return layer(file, tint);
+  const key = `${file}|${JSON.stringify(tint)}`, kept = keptSkin(key);
+  if (kept) return kept;
+  const [img, map] = await Promise.all([loadImage(file), loadImage(`${b.dir}${name}_skin.png`)]);
+  if (!img) return null;
+  if (!map || map.width !== img.width || map.height !== img.height * 3) return layer(file, null); // (its own colours, until it is there)
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  paintSkin(data.data, readMap(pixelsOf(map), c.width, c.height), c.width, c.height, tint, { cell: b.anims.cell, box: b.box, marks: b.marks, colours: b.colours });
+  ctx.putImageData(data, 0, 0);
+  return keepSkin(key, c);
+}
+
 const pixelsOf = (img) => {
   const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   g.canvas.width = img.width;
@@ -420,7 +471,7 @@ export const shirtShade = (bodyLum, mid) => Math.max(0.6, Math.min(1.35, bodyLum
 async function torsoTone(form, look) {
   const id = `${form.key}|tone|${look.tint ? JSON.stringify(look.tint) : ""}`;
   if (layers.has(id)) return layers.get(id);
-  const [sheet, mask] = await Promise.all([layer(`${form.dir}idle.png`, look.tint || null), loadImage(`${form.dir}idle_shirt.png`)]);
+  const [sheet, mask] = await Promise.all([sheetOf(form, "idle", look), loadImage(`${form.dir}idle_shirt.png`)]);
   if (!sheet || !mask) return 1;
   const [cw, ch] = form.anims.cell;
   const sp = pixelsOf(sheet), mp = pixelsOf(mask);
@@ -444,8 +495,9 @@ async function torsoTone(form, look) {
 async function shirtedFrames(sheet, name, form, look) {
   const shirt = look.equipped && look.equipped.shirt;
   if (!sheet || !shirt || !form.shirt) return sheet;
+  const skin = skinOf(look);
   const id = `${form.key}|${name}|shirt|${shirt}|${look.tint ? JSON.stringify(look.tint) : ""}`;
-  if (layers.has(id)) return layers.get(id);
+  if (skin ? keptSkin(id) : layers.has(id)) return skin ? keptSkin(id) : layers.get(id);
   const [tile, mask, mid] = await Promise.all([loadImage(`item/${shirt}.png`), loadImage(`${form.dir}${name}_shirt.png`), torsoTone(form, look)]);
   if (!tile || !mask) return sheet;
   const tp = pixelsOf(tile);
@@ -468,7 +520,7 @@ async function shirtedFrames(sheet, name, form, look) {
     }
   }
   ctx.putImageData(data, 0, 0);
-  layers.set(id, c);
+  if (skin) keepSkin(id, c); else layers.set(id, c);
   return c;
 }
 
@@ -478,9 +530,9 @@ async function shirtedFrames(sheet, name, form, look) {
 /** Which mark a pixel of a cuts picture is: "held", "back", "behind", or "" for none. */
 export const cutOf = (r, g, b, a) => (!a ? "" : r > g && r > b ? "held" : g > b ? "back" : "behind");
 /** Picture `img` without the pixels `cuts` marks as one of `marks`. `id`: its name in the kept layers. */
-function cutFrames(img, cuts, marks, id) {
+function cutFrames(img, cuts, marks, id, skin = null) {
   const key = `${id}|cut|${marks.join()}`;
-  if (layers.has(key)) return layers.get(key);
+  if (skin ? keptSkin(key) : layers.has(key)) return skin ? keptSkin(key) : layers.get(key);
   const c = document.createElement("canvas");
   c.width = img.width; c.height = img.height;
   const ctx = c.getContext("2d", { willReadFrequently: true });
@@ -488,7 +540,7 @@ function cutFrames(img, cuts, marks, id) {
   const data = ctx.getImageData(0, 0, c.width, cuts.height), mp = pixelsOf(cuts);
   for (let i = 0; i < mp.length; i += 4) if (marks.includes(cutOf(mp[i], mp[i + 1], mp[i + 2], mp[i + 3]))) data.data[i + 3] = 0;
   ctx.putImageData(data, 0, 0);
-  layers.set(key, c);
+  if (skin) keepSkin(key, c); else layers.set(key, c);
   return c;
 }
 
@@ -715,11 +767,11 @@ const mayRim = new WeakSet(), rims = new WeakMap(); // composed frames; a frame 
 /** Whether a creature is a dark one (false for every old look). */
 export async function isDark(look) {
   const b = drawingOf(look), kind = look.tint && look.tint.kind;
-  if (!newLook(look.beast) || kind === "champion" || FORM_KINDS.has(kind)) return false;
+  if (!newLook(look.beast) || kind === "champion" || kind === "nocturne" || FORM_KINDS.has(kind)) return false;
   const id = `${b.dir}|${look.tint ? JSON.stringify(look.tint) : ""}`;
   if (!darkOnes.has(id)) {
     drawn.set(b.dir, b);
-    const sheet = await layer(`${b.dir}idle.png`, look.tint || null);
+    const sheet = await sheetOf(b, "idle", look);
     if (!sheet) return false; // (not here yet: asked again with the next frame)
     darkOnes.set(id, darkShare(pixelsOf(sheet), sheet.width, b.anims.cell[1], b.anims.cell[0]) >= DARK_SHARE);
   }
@@ -754,7 +806,7 @@ export async function composeCreature(look, pose = {}) {
   const name = neck && b.anims[`${act}_bare`] ? `${act}_bare` : act;
   const anim = b.anims[name];
   const frame = Number.isInteger(pose.frame) && act === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
-  const whole = await shirtedFrames(await layer(`${dir}${name}.png`, tint), name, b, look);
+  const whole = await shirtedFrames(await sheetOf(b, name, look), name, b, look);
   const worn = {};
   for (const slot of Object.keys(SLOTS)) {
     const id = look.equipped && look.equipped[slot];
@@ -766,7 +818,7 @@ export async function composeCreature(look, pose = {}) {
 
   // (its own needle, case... make room for what it is given: only a drawing that says so has a cuts picture)
   const cuts = b.cuts && whole && (worn.held || worn.back) ? await loadImage(`${dir}${name}_cuts.png`) : null;
-  const sheet = cuts ? cutFrames(whole, cuts, ["held", "back"].filter((s) => worn[s]), `${dir}${name}|${JSON.stringify([tint, b.shirt && look.equipped.shirt])}`) : whole;
+  const sheet = cuts ? cutFrames(whole, cuts, ["held", "back"].filter((s) => worn[s]), `${dir}${name}|${JSON.stringify([tint, b.shirt && look.equipped.shirt])}`, skinOf(look)) : whole;
 
   const c = document.createElement("canvas");
   c.width = c.height = FRAME;
@@ -801,7 +853,8 @@ export async function composeCreature(look, pose = {}) {
   const [cw, ch, cx, cy] = b.anims.cell;
   if (sheet) ctx.drawImage(sheet, frame * cw, 0, cw, ch, ox - cx, oy - cy, cw, ch);
   if (sheet && shut) ctx.drawImage(sheet, frame * cw, ch, cw, ch, ox - cx, oy - cy, cw, ch);
-  if (tint && tint.kind === "champion") goldEdge(ctx);
+  if (skinOf(look)) finishFrame(ctx, tint.kind);
+  else if (tint && tint.kind === "champion") goldEdge(ctx);
   else if (tint && FORM_KINDS.has(tint.kind)) finishForm(ctx, tint.kind, ox, oy, b.box); // (its edge, pattern or echoes)
   if (pose.act === "hurt" && t < 1 / 3) { // a white flash over the creature (not what it wears)
     ctx.globalCompositeOperation = "source-atop";
@@ -842,6 +895,15 @@ function finishForm(ctx, kind, ox, oy, box) {
   ctx.putImageData(data, 0, 0);
 }
 
+/** The same for a new drawing in a skin (skins.finishSkin). */
+function finishFrame(ctx, kind) {
+  const { width: w, height: h } = ctx.canvas;
+  const data = ctx.getImageData(0, 0, w, h);
+  finishSkin(data.data, w, h, kind);
+  ctx.putImageData(data, 0, 0);
+}
+const lessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 let scratch = null; // one spare frame-sized canvas for a shine across a creature
 /** The creature's box in its frame: [x0, y0, x1, y1]. */
 function frameBox(look) {
@@ -862,7 +924,8 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
   const kind = look && look.tint && look.tint.kind;
   if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -FRAME / 2, -FRAME); return; }
   const seed = seedOf(look.beast);
-  const rows = formRows(kind, now, seed, frame.height);
+  const alive = skinOf(look) ? skinAlive(kind, now, frameBox(look), seed, frame.height, lessMotion()) : null; // (a new drawing's)
+  const rows = alive ? alive.rows : formRows(kind, now, seed, frame.height);
   const drawRows = (g, ox, oy) => { // the frame, each run of rows shifted as `rows` says
     if (!rows) { g.drawImage(frame, ox, oy); return; }
     for (let y = 0; y < frame.height;) {
@@ -872,7 +935,7 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
       y = y2;
     }
   };
-  const sweep = formSweep(kind, now, seed, FRAME);
+  const sweep = alive ? alive.sweep : formSweep(kind, now, seed, FRAME);
   if (sweep) { // the creature with a shine across it, made on the spare canvas (the shine only where the creature is)
     if (!scratch) { scratch = document.createElement("canvas"); scratch.width = scratch.height = FRAME; }
     const g = scratch.getContext("2d");
@@ -896,7 +959,7 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
     ctx.drawImage(scratch, -FRAME / 2, -FRAME);
   } else drawRows(ctx, -FRAME / 2, -FRAME);
   const alpha = ctx.globalAlpha;
-  for (const p of formParticles(kind, now, frameBox(look), seed)) {
+  for (const p of alive ? alive.particles : formParticles(kind, now, frameBox(look), seed)) {
     ctx.globalAlpha = alpha * p.a;
     ctx.fillStyle = p.c;
     ctx.fillRect(-FRAME / 2 + p.x, -FRAME + p.y, p.w, p.h);

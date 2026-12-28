@@ -376,15 +376,16 @@ def write_form(cid: str, form: str, aseprite: bool, lua: list) -> dict:
         if (folder / f"{old}.png").exists():
             (folder / f"{old}.png").unlink()
     anims = anim.write(cid, form, folder, lua if aseprite else None)
+    marks = anims.pop("marks", None)  # (a new look's: skinmap.py)
     print(f"{cid} {form}: " + ", ".join(f"{k} {v['frames']}" for k, v in anims.items() if k != "cell"))
     return {"rig": rig, "pal": pal, "size": [w, h], "box": bbox_of(layers), "hover": rig.get("hover", 0),
-            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "sockets": rig["sockets"], "anims": anims}
+            "shirt": bool(shirt_mask(rig, layers)), "cuts": bool(rig.get("cuts")), "marks": marks, "colours": " ".join("%02x%02x%02x" % c for c in pal.values()), "sockets": rig["sockets"], "anims": anims}
 
 
 def look_js(f: dict) -> str:
     so = ", ".join(f"{k}: [{', '.join(str(n) for n in v)}]" for k, v in f["sockets"].items())
     return (f'size: [{f["size"][0]}, {f["size"][1]}], box: [{", ".join(map(str, f["box"]))}], hover: {f["hover"]}, '
-            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
+            f'shirt: {str(f["shirt"]).lower()},{" cuts: true," if f["cuts"] else ""}{f" marks: {f['marks']}, colours: \"{f['colours']}\"," if f["marks"] is not None else ""}\n    sockets: {{ {so} }},\n    {anim.anim_js(f["anims"])}')
 
 
 def build(aseprite: bool) -> None:
@@ -459,7 +460,8 @@ def build_new() -> None:
              "// The creatures' new looks (prototype \"creatures_new_art\": creatureart.js), by the kind's id. Only what",
              "// its drawing decides: its name, element, body plan (its battle strength) and hue stay in beasts.js. `egg`:",
              "// it has an egg of its own; `wings`: drawn with wings; `young: null`: no new baby yet, the old one is",
-             "// shown; the rest is as in beasts.js. Its art is in",
+             "// shown; `marks`: where on its drawing a skin's letters and glints fit (skinmap.py), `colours`: its own; the rest is as in",
+             "// beasts.js. Its art is in",
              "// creature/beast/new/<id>/.",
              "export const NEW_LOOKS = {"]
     for name in ids:

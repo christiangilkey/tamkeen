@@ -51,6 +51,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import beasts  # noqa: E402
+import skinmap  # noqa: E402
 
 SRC = Path(__file__).resolve().parents[2] / "game" / "art-src-16bit" / "creatures"  # (as beasts.SRC)
 PAD = 28                     # empty margin round the drawing while moving parts (trimmed off afterwards)
@@ -497,7 +498,7 @@ class Look:
             if self.cuts is not None:
                 cuts = np.where(solid, self.cut_map(a["cuts"].format(k)) if a.get("cuts") else moved(self.cuts, bx, by), 0)
             shirt = shirt & solid & moved(solid, 1, 0) & moved(solid, -1, 0) & moved(solid, 0, 1) & moved(solid, 0, -1)
-            frames.append({"cuts": None if cuts is None else moved(cuts, 0, -up), "img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
+            frames.append({"ready": True, "up": up, "moved": (bx, by), "cuts": None if cuts is None else moved(cuts, 0, -up), "img": moved(col, 0, -up), "lids": moved(lids, 0, -up), "shirt": moved(shirt, 0, -up),
                            "at": {slot: [v[k][0], v[k][1] - up, *v[k][2:]] for slot, v in at.items()},
                            "src": (np.clip(gy + up - by - d.cy, 0, d.dh - 1), np.clip(gx - bx - d.cx, 0, d.dw - 1))})
         return {"frames": frames, "ms": ms, "once": a.get("loop", True) is False}
@@ -580,7 +581,7 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
     cw, ch = x1 - x0, y1 - y0
     meta = {"cell": [cw, ch, look.px0 - x0, look.py0 - y0]}  # a frame's size, and where the drawing's top-left is in it
     for name in set(ANIMS) | set(look.spec) - NOT_ACTIONS:  # (an action it no longer has)
-        for suffix in ("", "_shirt", "_cuts"):
+        for suffix in ("", "_shirt", "_cuts", "_skin"):
             p = folder / f"{name}{suffix}.png"
             if p.exists() and name not in anims:
                 p.unlink()
@@ -620,6 +621,10 @@ def write(cid: str, form: str, folder: Path, lua: list | None = None) -> dict:
         top = min(int(np.nonzero(fr["img"].any(axis=1))[0][0]) for fr in a["frames"]) - look.py0
         if top < look.box[1] - 2:
             meta[name]["top"] = top
+    if cid.startswith(f"{beasts.NEW}/"):  # what the skins are painted by (skinmap.py); the old looks have none
+        skins, meta["marks"] = skinmap.sheets(look, anims, (x0, y0, x1, y1))
+        for name, px in skins.items():
+            Image.fromarray(px, "RGBA").save(folder / f"{name}_skin.png", optimize=True)
     if lua is not None:
         lua += lua_for(cid, form, look, anims)
     return meta
