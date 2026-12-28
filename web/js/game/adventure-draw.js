@@ -23,6 +23,7 @@ import { canyonDrawer } from "./advcanyon-draw.js";
 import * as HG from "./advheight.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
+import { FOE_ART, stripsOf } from "./advfoeart.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import * as WDRAW from "./advworld-draw.js";
@@ -64,11 +65,14 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // a foe without its art yet (most of the 35, and any without a move strip, like the Page wisp) held the arena black
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
-  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
+  const NEW_FOES = feature("adv_foe_art"); // the 22 enemies' own pictures (advfoeart.js)
+  const newArt = (f) => (NEW_FOES && FOE_ART[f.kind] && strip(`adventure/foes/${f.kind}/idle.png`) ? FOE_ART[f.kind] : null); // (null too while it is on its way: the stand-in and its marks until then)
+  // (an enemy with new pictures: all it has at once, so its first warning is not drawn standing still; never one it doesn't have)
+  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of NEW_FOES && FOE_ART[kind] ? stripsOf(kind) : ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
   // A foe's beaten picture, asked for the moment such a foe is first drawn: asked for only as it fell, the first one beaten
   // showed the old burst of letters while its picture was on its way. With the new level art alone (prototype
-  // adv_level_art): everyone else would download it for foes they never beat.
-  const EARLY = feature("adv_level_art"), early = new Set();
+  // adv_level_art) or the new enemies' own (adv_foe_art): everyone else would download it for foes they never beat.
+  const EARLY = feature("adv_level_art") || NEW_FOES, early = new Set();
   const askLeave = (f) => { if (!EARLY || early.has(f.kind) || !strip(`adventure/foes/${f.kind}/idle.png`)) return; early.add(f.kind); want(`adventure/foes/${f.kind}/leave.png`); }; // (none for a foe with no pictures at all yet)
   want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
@@ -591,6 +595,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.boss || dressOf(f)) { guardian(f, now, v); return; } // (the Nasnas's fog half is drawn as the other is)
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
+    const drawn = newArt(f), tall = drawn ? drawn.top : size; // (how high its picture reaches: its bar and marks go over that)
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
@@ -610,12 +615,12 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
     if (f.coat && !f.leaving) pool(x, y, size * 0.44, f.coat); // (prototype adv_combos)
-    if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
+    if (f.mark === "statue" && !f.leaving && !drawn) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
     const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
     const warning = !!f.act && f.act.t < warnEnd;
     const anim = f.leaving ? "leave" : f.hurt ? "hurt" : f.act ? (warning ? "warn" : "attack") : f.moving ? "move" : "idle";
-    const own = leaveArt || strip(`adventure/foes/${f.kind}/${anim}.png`); // its own strip, or idle in its place
+    const own = leaveArt || (drawn && !stripsOf(f.kind).includes(anim) ? null : strip(`adventure/foes/${f.kind}/${anim}.png`)); // its own strip, or idle in its place
     const art = own || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
     const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
@@ -634,17 +639,17 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     } else placeholder(f, info, size, now);
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
-    if (f.dizzy) stars(x, y - size - lift + 4, now);
-    if (f.dazed && !f.leaving) dazzle(x, y - size - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
-    else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
-    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
-    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - size - lift - 1, f.coat); } // (prototype adv_combos)
-    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - size - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
+    if (f.dizzy) stars(x, y - tall - lift + 4, now);
+    if (f.dazed && !f.leaving) dazzle(x, y - tall - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
+    else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
+    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
+    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - tall - lift - 1, f.coat); } // (prototype adv_combos)
+    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();
-    if (f.elite && !f.leaving) put(() => crown(x, y - size - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
-    if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
+    if (f.elite && !f.leaving) put(() => crown(x, y - tall - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
+    if (f.mark && !f.leaving) mark(f, x, y - lift, tall, now, drawn);
+    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - tall - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - tall - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
   }
   /** The Si'lat in your shape, and her bush: the same marks over both, so only looking closely tells them apart. */
   function silat(f, now, v) {
@@ -689,7 +694,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     for (const dx of [-5, 0, 5]) ctx.fillRect(x + dx, y - (dx ? 4 : 6), 1, dx ? 2 : 4);
   }
   /** What a foe shows of its state (advfoemoves.js api.mark): asleep, its shield, its banner. */
-  function mark(f, x, y, size, now) {
+  function mark(f, x, y, size, now, drawn = null) {
+    if (drawn && (f.mark === "shield" || f.mark === "banner")) return; // (its own picture has them)
     if (f.mark === "sleeping") {
       for (let k = 0; k < 2; k++) {
         const t = ((now / 900 + k * 0.5) % 1), zx = x + 6 + Math.round(t * 6), zy = Math.round(y - size + 4 - t * 12);

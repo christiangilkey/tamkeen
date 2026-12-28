@@ -11,6 +11,7 @@
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { feature } from "../prototype.js";
+import { foeArtFiles } from "./advfoeart.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
 const DEEP = {
@@ -90,16 +91,9 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
-/** The foes that were drawn by code until now, their first pictures (2026-12-25): with the level art. */
-const FOES = {
-  "adventure/foes/collector_jar": "hurt idle leave",
-  "adventure/foes/index_mites": "attack hurt idle leave move warn",
-  "adventure/foes/quill_knight": "attack hurt idle leave move warn",
-  "adventure/foes/shelf_golem": "attack hurt idle leave move warn",
-};
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
-wait(FOES, ["adv_level_art"]);
+for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 for (const f of HELD) WAITS.set(f, []);
