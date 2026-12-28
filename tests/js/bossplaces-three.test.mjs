@@ -204,3 +204,9 @@ test("a wide way in stands on clear ground, and its foot is shut but for its fro
   }
   assert.ok(shut >= n * 0.95, `${shut}/${n}`); assert.ok(all >= n - 4, `${all}/${n}`);
 });
+test("the whispering stair: its rim is shut in every one of 200 dungeon maps, and its front can be walked to", () => {
+  for (let seed = 1; seed <= 200; seed++) { const a = make("dungeon", seed * 7919, seed % 2 ? FULL : TODAY), w = thing(a, "waystone"); assert.ok(a.place.shut, `${seed}`); for (const q of a.things.filter((t) => t.kind === "satchel" && !t.hidden)) assert.ok(!a.map.propTiles[Math.floor(q.y / T) * a.map.cols + Math.floor(q.x / T)], `${seed}: nothing lies under it`); assert.equal(w.way, "stair"); }
+});
+test("what lies about in the Si'lat's clearing keeps to its outer part and blocks nothing", () => {
+  for (const seed of [3, 9, 21]) { const p = make("willow", seed, FULL).place, r = p.arena; assert.ok(r.litter.length > 20); for (const q of r.litter) { assert.ok(Math.hypot((q.x - r.mid.x) / r.half.x, (q.y - r.mid.y) / r.half.y) > 0.55); assert.ok(r.p.free(Math.floor(q.x / T), Math.floor(q.y / T))); } }
+});

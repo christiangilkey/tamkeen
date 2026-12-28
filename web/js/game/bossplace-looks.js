@@ -7,7 +7,7 @@
 //
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
-import { ENTER, RISE, SLIDE } from "./bossplaces.js";
+import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 
 const INK = "#2e222f", BRASS = "#f79617", BRASSHI = "#f9c22b", SLATE = "#625565", SLATEHI = "#7f708a", SLATELO = "#3e3546", WOOD = "#966c6c", WOODHI = "#ab947a", ROPE = "#fdcbb0", FOAM = "#ffffff", FOG = "#c7dcd0", FOGLO = "#9babb2", SMOKE = "#7f708a", SMOKEHI = "#9babb2", FIRE = "#fb6b1d", GLOWC = "#fbb954", TEAL = "#0eaf9b", SEA = "#4d65b4", VIOLET = "#a884f3";
@@ -40,14 +40,15 @@ export const LOOK_ART = {
   stair: { file: "adventure/things/whisper_stair.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   gate: { file: "adventure/things/yard_gate.png", w: 128, h: 96, n: 1, foot: [64, 95] }, // (its opening 72 by 41, empty: the bars hang in it)
   gatebars: { file: "adventure/things/yard_gate_bars.png", w: 128, h: 96, n: 1, foot: [64, 95] },
-  drain: { file: "adventure/things/drain_mouth.png", w: 96, h: 64, n: 1 },
-  breach: { file: "adventure/things/wall_breach.png", w: 96, h: 64, n: 1 },
-  raft: { file: "adventure/things/tide_raft.png", w: 64, h: 48, n: 1 },
-  spout: { file: "adventure/things/lamp_spout.png", w: 48, h: 64, n: 1 },
-  tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1 }, // (its mouth black, no cart in it)
-  cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1 }, // (empty, seen from behind: whoever rides sits in it)
+  drain: { file: "adventure/things/drain_mouth.png", w: 96, h: 64, n: 1, foot: [48, 57] },
+  breach: { file: "adventure/things/wall_breach.png", w: 96, h: 64, n: 1, foot: [48, 57] },
+  raft: { file: "adventure/things/tide_raft.png", w: 64, h: 48, n: 1, foot: [32, 42] },
+  spout: { file: "adventure/things/lamp_spout.png", w: 48, h: 64, n: 1, foot: [24, 56] },
+  tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1, foot: [48, 79] }, // (its mouth black, no cart in it)
+  cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1, foot: [24, 38] }, // (empty, seen from behind)
+  cartside: { file: "adventure/things/ride_cart_side.png", w: 48, h: 32, n: 1, foot: [23, 30] },
 };
-const DRAWN = new Set(["lamp", "bell", "half", "arch", "crater", "stair", "gate", "gatebars"]);
+const DRAWN = new Set(Object.keys(LOOK_ART));
 /** `frame`: that one of its frames, not the one whose time it is. */
 function pic(g, name, x, y, now, want, frame = null) {
   const a = LOOK_ART[name], img = DRAWN.has(name) ? want(a.file) : null;
@@ -109,7 +110,7 @@ export const WAYS = {
   mine_tunnel(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, off = gone || (p && p.state === "enter" && p.t > 0.4);
     if (!gone) glow(g, x, y - 26, 80, GLOWC, 0.3 + 0.15 * k);
-    tunnel(g, x, y - 12, now, want); track(g, x, y - 14, 34);
+    if (!(p && p.state === "enter")) { tunnel(g, x, y - 12, now, want); track(g, x, y - 14, 34, want); } // (then it lies under whoever rides in: lookGround)
     if (!off) rideCart(g, x + (still() || !k ? 0 : R(Math.sin(now / 45) * k * 1.2)), y + 4, now, want); // (it shakes harder with every card)
     if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
@@ -130,13 +131,31 @@ function tunnel(g, x, y, now, want) {
   box(g, x - 34, y - 54, 68, 10, INK); box(g, x - 33, y - 53, 66, 8, "#cd683d"); box(g, x - 33, y - 53, 66, 2, "#e6904e"); box(g, x - 33, y - 47, 66, 2, "#9e4539");
 }
 /** STAND-IN: rails running toward whoever looks, `h` long. */
-function track(g, x, y, h) { for (let q = 2; q < h; q += 8) { box(g, x - 13, y + q, 26, 4, INK); box(g, x - 12, y + q, 24, 3, "#694f62"); } for (const dx of [-9, 7]) { box(g, x + dx - 1, y, 4, h, INK); box(g, x + dx, y, 2, h, FOGLO); } }
+function track(g, x, y, h, want = () => null) { const img = want("adventure/things/rails_down.png"); if (img) { for (let q = 0; q < h; q += 32) g.drawImage(img, 0, 0, 32, Math.min(32, h - q), x - 16, y + q, 32, Math.min(32, h - q)); return; } for (let q = 2; q < h; q += 8) { box(g, x - 13, y + q, 26, 4, INK); box(g, x - 12, y + q, 24, 3, "#694f62"); } for (const dx of [-9, 7]) { box(g, x + dx - 1, y, 4, h, INK); box(g, x + dx, y, 2, h, FOGLO); } }
 /** STAND-IN: the cart one rides, larger than the mines' own; its wheels at (x, y). */
-function rideCart(g, x, y, now, want) {
-  if (pic(g, "cart", x, y, now, want)) return;
+function rideCart(g, x, y, now, want, side = false) {
+  if (pic(g, side ? "cartside" : "cart", x, y, now, want)) return;
   for (const dx of [-14, 8]) { box(g, x + dx, y - 6, 7, 8, INK); box(g, x + dx + 1, y - 5, 5, 6, SLATEHI); }
   for (let q = 0; q < 18; q++) { const w = 15 + R(q * 0.32); box(g, x - w - 1, y - 6 - q, w * 2 + 2, 1, INK); box(g, x - w, y - 6 - q, w * 2, 1, q % 6 === 0 ? "#9e4539" : "#cd683d"); }
   box(g, x - 22, y - 27, 44, 5, INK); box(g, x - 21, y - 26, 42, 3, FOGLO); box(g, x - 21, y - 26, 42, 1, FOG);
+}
+/** The near side of a cart, from its row `from` down: over whoever sits in it. */
+function front(g, name, from, x, y, now, want) { const a = LOOK_ART[name]; g.save(); g.beginPath(); g.rect(x - a.foot[0], y - a.foot[1] + from, a.w, a.h - from); g.clip(); pic(g, name, x, y, now, want); g.restore(); }
+/** The gap Static leaves in the yard's wall. Its hole is narrower than a creature: one shrinks into its dark (carried). */
+function wallGap(g, x, y, now, want) { return pic(g, "breach", x, y - 10, now, want); }
+/** Something low on the clearing's floor, toward its rim: mushrooms, a ring of them, roots, a fallen leaf. All of it lies flat. */
+function lowThing(g, q, want) {
+  const x = R(q.x), y = R(q.y);
+  if (q.id === "roots") { const img = want("battle/terrain/prop_cave_roots.png"); if (!img) return; g.save(); g.translate(x, y); g.rotate(q.v % 2 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(img, (q.v % 2) * 16, 0, 16, 28, -8, -14, 16, 28); g.restore(); return; }
+  if (q.id === "leaf") { const img = want(`adventure/things/leaf_${1 + (q.v % 3)}.png`); if (img) g.drawImage(img, x - 12, y - 7); return; }
+  if (q.id === "fern") { // leaves of the same kind, spread low from one foot
+    const a = want("adventure/things/leaf_1.png"), b = want("adventure/things/leaf_2.png"); if (!a || !b) return;
+    for (const [img, dx, dy, s] of [[a, 9, -5, 1], [a, -9, -5, -1], [b, 10, 1, 1], [b, -10, 1, -1], [a, 3, -9, q.v % 2 ? 1 : -1]]) { g.save(); g.translate(x + dx, y + dy); g.scale(s, 1); g.drawImage(img, -12, -7); g.restore(); }
+    return;
+  }
+  if (q.id === "mushrooms") { const img = want("battle/terrain/decal_mushroom_cluster.png"); if (img) for (const [i, dx, dy] of [[0, -9, 2], [1, 7, -4], [2, 6, 6]]) g.drawImage(img, ((q.v + i) % 4) * 16, 0, 16, 16, x + dx - 8, y + dy - 8, 16, 16); return; }
+  const ringed = q.id === "ring", img = want(`battle/terrain/decal_${ringed ? "fairy_ring" : "mushroom_cluster"}.png`), w = ringed ? 48 : 16, h = ringed ? 32 : 16;
+  if (img) g.drawImage(img, ringed ? 0 : (q.v % 4) * 16, 0, w, h, x - w / 2, y - h / 2, w, h);
 }
 /** STAND-IN: the great gate of the yard, its bars `open` (0 to 1) of the way up. */
 function gate(g, x, y, open, now, want, eyes = false, back = true) {
@@ -242,7 +261,7 @@ export const OUTS = {
   },
   /** The line goes on, and a cart waits on it. */
   cart_out(g, t, now, want, more) {
-    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86"); rideCart(g, x, y - 6, now, want);
+    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86"); rideCart(g, x, y - 6, now, want, true);
     if (near(more, t)) ring(g, x, y + 3, now, 28);
   },
   /** Over the hard lava, out of the crater: evening air, a last bit of steam. */
@@ -261,15 +280,17 @@ export const OUTS = {
   },
   breach(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = came(t, more, 1);
-    day(g, x, y, up, "#8fd3ff");
+    if (more && more.adv && more.adv.place && more.adv.place.climb) return; // (under whoever goes in: lookGround)
+    if (!wallGap(g, x, y, now, want)) day(g, x, y, up, "#8fd3ff");
     if (up < 1) for (let i = 0; i < 9; i++) soft(g, x - 60 + ((i * 41) % 110), y - 8 - up * 26 + ((i * 17) % 30), 10 + up * 22, i % 2 ? FOGLO : ROPE, 0.6 * (1 - up)); // (the dust of it)
-    for (const [dx, dy, w] of [[-30, -28, 11], [24, -30, 9], [-34, 14, 9], [27, 15, 12], [-16, 19, 7]]) { box(g, x + dx - 1, y + dy - 1, w + 2, 9, INK); box(g, x + dx, y + dy, w, 7, WOODHI); box(g, x + dx, y + dy, w, 2, ROPE); } // STAND-IN: stones of the wall
+    if (!want(LOOK_ART.breach.file)) for (const [dx, dy, w] of [[-30, -28, 11], [24, -30, 9], [-34, 14, 9], [27, 15, 12], [-16, 19, 7]]) { box(g, x + dx - 1, y + dy - 1, w + 2, 9, INK); box(g, x + dx, y + dy, w, 7, WOODHI); box(g, x + dx, y + dy, w, 2, ROPE); } // STAND-IN: stones of the wall
     if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   /** Up the spout: evening light falls in at its end. */
   spout_light(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / 1.2) : 1;
-    if (!pic(g, "spout", x, y, now, want)) { glow(g, x + 6, y - 14, 62, GLOWC, 0.6 * up); g.fillStyle = INK; g.beginPath(); g.ellipse(x + 8, y - 16, 17, 24, 0, 0, TURN); g.fill(); g.fillStyle = BRASS; g.beginPath(); g.ellipse(x + 8, y - 16, 15, 22, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#fdcbb0", 0.35 + 0.65 * up); g.beginPath(); g.ellipse(x + 9, y - 16, 11, 18, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#ffffff", 0.7 * up); g.beginPath(); g.ellipse(x + 10, y - 17, 6, 12, 0, 0, TURN); g.fill(); }
+    if (more && more.adv && more.adv.place && more.adv.place.climb) return; // (under whoever goes in: lookGround)
+    if (want(LOOK_ART.spout.file)) { glow(g, x, y - 18, 52, GLOWC, 0.55 * up); pic(g, "spout", x, y - 2, now, want); } else { glow(g, x + 6, y - 14, 62, GLOWC, 0.6 * up); g.fillStyle = INK; g.beginPath(); g.ellipse(x + 8, y - 16, 17, 24, 0, 0, TURN); g.fill(); g.fillStyle = BRASS; g.beginPath(); g.ellipse(x + 8, y - 16, 15, 22, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#fdcbb0", 0.35 + 0.65 * up); g.beginPath(); g.ellipse(x + 9, y - 16, 11, 18, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#ffffff", 0.7 * up); g.beginPath(); g.ellipse(x + 10, y - 17, 6, 12, 0, 0, TURN); g.fill(); }
     if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   whole_arch(g, t, now, want, more) {
@@ -310,8 +331,8 @@ export const FROMS = {
     const f = still() ? 0 : Math.floor(now / 200) % 3; box(g, x - 15, y - 3, 30, 9, "#4d9be6"); box(g, x - 11, y + 1 + f, 9, 1, FOAM); box(g, x + 3, y - 1 + f, 8, 1, FOAM);
   },
   /** STAND-IN: the gap in the fort's wall. */
-  breach(g, t, now, want) {
-    const x = R(t.x), y = R(t.y) + 6; if (pic(g, "breach", x, y, now, want)) return;
+  breach(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y) + 6; if (more && more.adv && more.adv.place && more.adv.place.climb) return; if (pic(g, "breach", x, y, now, want)) return;
     box(g, x - 22, y - 40, 44, 42, INK);
     const post = (bx, w, top) => { box(g, bx - 1, y - top - 1, w + 2, top + 5, INK); for (let r = 0; r * 9 < top + 3; r++) { const h = Math.min(8, top + 3 - r * 9); box(g, bx, y - top + r * 9, w, h, WOODHI); box(g, bx, y - top + r * 9, w, 1, ROPE); for (let c = (r % 2) * 7 + 4; c < w; c += 13) box(g, bx + c, y - top + r * 9, 1, h, WOOD); } };
     post(x - 40, 18, 52); post(x + 20, 20, 44); post(x - 24, 8, 30); post(x + 14, 7, 20);
@@ -319,20 +340,24 @@ export const FROMS = {
   },
   raft(g, t, now, want) { raft(g, R(t.x), R(t.y) + 4, 0, want); },
   willows(g, t, now, want) { const x = R(t.x), y = R(t.y) - 26; soft(g, x, y - 22, 26, INK, 0.8); willow(g, x - 24, y, want, false); willow(g, x + 24, y, want, true); },
-  adit(g, t, now, want) { tunnel(g, R(t.x) - 6, R(t.y) - 14, now, want); track(g, R(t.x) - 6, R(t.y) - 16, 22); rideCart(g, R(t.x) - 6, R(t.y) + 6, now, want); },
+  adit(g, t, now, want) { tunnel(g, R(t.x) - 6, R(t.y) - 14, now, want); track(g, R(t.x) - 6, R(t.y) - 16, 22, want); rideCart(g, R(t.x) - 6, R(t.y) + 6, now, want); },
 };
 
 /** On the ground, under everybody: the smoke that stops the spout; the tide going out and coming in. */
 export function lookGround(g, p, now, want, me) {
   if (p.paper) rubbed(g, p.paper, want);
   if (p.room && p.room.id === "crater_heart") cracks(g, p.room, now, p.state !== "arena" && p.state !== "enter");
-  if (p.enter === "cart" && p.down && p.state === "enter" && !still()) rideCart(g, ...ridden(p), now, want); // (still standing where one got off, till it is rubbed out)
+  if (p.enter === "cart" && p.down && p.state === "enter" && !still()) { g.save(); g.globalAlpha *= clamp((ENTER.end - p.t) / 0.3); rideCart(g, ...ridden(p), now, want, true); g.restore(); } // (it goes with the drawing)
   if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && p.state === "enter" && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
+  if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
+  if (p.climb && !p.down && p.climb.into) { const { x, y } = p.climb.at; if (p.climb.look === "breach") wallGap(g, R(x), R(y), now, want); else pic(g, "spout", R(x), R(y) - 2, now, want); }
+  if (p.climb && p.down && p.climb.look === "breach") pic(g, "breach", R(p.climb.hole.x), R(p.climb.hole.y) + 6, now, want);
+  if (p.room && p.room.litter) for (const q of p.room.litter) lowThing(g, q, want);
   if (p.enter === "stair" && !p.crossed) stair(g, R(p.way.x), R(p.way.y), clamp(p.got / Math.max(1, p.need)), now, want);
   if (p.room && p.room.bars) bars(g, p.room.bars, want);
   if (p.room && p.room.door) { // the gate, from inside: it drops as one lands
@@ -353,22 +378,30 @@ function cracks(g, r, now, cold) {
   }
 }
 // ---------- the Blank Page's room ----------
-const SHEET = "#d1bdb1", GRID = "#966c6c", PENCIL = "#7f708a", sheets = new WeakMap(), outlines = new WeakMap();
-/** STAND-IN: the floor as bare paper, `n` rings of it, painted once: a map's faint squares, and the rubber's strokes along its edge. */
-function sheetOf(room, n) {
+const SHEET = "#c7dcd0", DIM = 0.17, PENCIL = "#7f708a", sheets = new WeakMap(), outlines = new WeakMap();
+/** The floor as bare paper, `n` rings of it, painted once. Its rim lies on the cells beside it (paper_edge.png: a straight piece in
+ * two kinds, an outer and an inner corner; a row for each side the paper lies on), never over the wall. */
+function sheetOf(room, n, want) {
+  const fill = want("adventure/things/paper_floor.png"), rim = want("adventure/things/paper_edge.png"), key = fill && rim ? n : `plain${n}`;
   let all = sheets.get(room); if (!all) sheets.set(room, all = {});
-  if (all[n]) return all[n];
+  if (all[key]) return all[key];
   const tiles = room.rubs.slice(0, n).flat(), on = new Set(tiles.map(([x, y]) => `${x},${y}`)), x0 = Math.min(...tiles.map((t) => t[0])) - 1, y0 = Math.min(...tiles.map((t) => t[1])) - 1, c = document.createElement("canvas");
   c.width = (Math.max(...tiles.map((t) => t[0])) - x0 + 2) * 16; c.height = (Math.max(...tiles.map((t) => t[1])) - y0 + 2) * 16;
-  const d = c.getContext("2d"), wall = (x, y) => room.p.at(x, y) === room.p.fill;
-  for (const [x, y] of tiles) { const u = (x - x0) * 16, v = (y - y0) * 16; d.fillStyle = SHEET; d.fillRect(u, v, 16, 16); d.fillStyle = rgba(GRID, 0.45); if (x % 3 === 0) d.fillRect(u, v, 1, 16); if (y % 3 === 0) d.fillRect(u, v, 16, 1); }
+  const d = c.getContext("2d"), wall = (x, y) => room.p.at(x, y) === room.p.fill, has = (x, y) => on.has(`${x},${y}`);
   d.fillStyle = SHEET;
-  for (const [x, y] of tiles) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { // the rubber's strokes, out over what is still drawn (never over the wall)
-    if (on.has(`${x + dx},${y + dy}`) || wall(x + dx, y + dy)) continue;
-    const u = (x - x0) * 16 + 8 + dx * 8, v = (y - y0) * 16 + 8 + dy * 8;
-    for (let i = 0; i < 3; i++) { const l = 2 + ((x * 7 + y * 11 + i * 5) % 11), e = i === 1 ? 0 : 2; if (dx) { d.fillRect(dx > 0 ? u : u - l, v - 8 + i * 5, l, 6); d.fillRect(dx > 0 ? u : u - l - 2, v - 7 + i * 5, l + 2, 6 - e); } else { d.fillRect(u - 8 + i * 5, dy > 0 ? v : v - l, 6, l); d.fillRect(u - 7 + i * 5, dy > 0 ? v : v - l - 2, 6 - e, l + 2); } }
+  for (const [x, y] of tiles) { const u = (x - x0) * 16, v = (y - y0) * 16; if (fill) d.drawImage(fill, (x % 4) * 16, (y % 4) * 16, 16, 16, u, v, 16, 16); else d.fillRect(u, v, 16, 16); }
+  if (rim) {
+    const seen = new Set(), put = (x, y, col, row) => d.drawImage(rim, col * 16, row * 16, 16, 16, (x - x0) * 16, (y - y0) * 16, 16, 16);
+    for (const [tx, ty] of tiles) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = tx + dx, y = ty + dy, k = `${x},${y}`; if (on.has(k) || seen.has(k) || wall(x, y)) continue; seen.add(k);
+      const side = [has(x, y + 1), has(x - 1, y), has(x, y - 1), has(x + 1, y)], turns = [[0, 3], [0, 1], [2, 1], [2, 3]], inner = turns.map(([p, q]) => side[p] && side[q]); // (below, left, above, right)
+      inner.forEach((yes, i) => { if (yes) put(x, y, 3, i); });
+      side.forEach((yes, i) => { if (yes && !inner.some((q, j) => q && turns[j].includes(i))) put(x, y, (x + y) % 2, i); });
+      [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([p, q], i) => { if (has(x + p, y + q) && !has(x + p, y) && !has(x, y + q)) put(x, y, 2, i); });
+    }
   }
-  return (all[n] = { c, x: x0 * 16, y: y0 * 16 });
+  d.globalCompositeOperation = "source-atop"; d.fillStyle = rgba(INK, DIM); d.fillRect(0, 0, c.width, c.height); // (a dark mine: the paper takes its light, and doesn't glare)
+  return (all[key] = { c, x: x0 * 16, y: y0 * 16 });
 }
 /** A picture's pencil line: its outline and nothing in it. */
 function pencil(img) {
@@ -379,7 +412,7 @@ function pencil(img) {
 }
 function rubbed(g, q, want) {
   if (typeof document === "undefined" || q.back >= 1) return;
-  const lay = (n) => { const s = sheetOf(q.room, n); g.drawImage(s.c, s.x, s.y + q.y0 * 16); }, calm = still(), edge = (r) => { for (let i = 0; i <= 40; i++) { const a = (i / 40) * TURN, w = r * (1 + 0.05 * Math.sin(a * 7) + (i % 2 ? 0.03 : -0.03)); if (i) g.lineTo(q.from.x + Math.cos(a) * w, q.from.y + Math.sin(a) * w * 0.8); else g.moveTo(q.from.x + w, q.from.y); } g.closePath(); };
+  const lay = (n) => { const s = sheetOf(q.room, n, want); g.drawImage(s.c, s.x, s.y + q.y0 * 16); }, calm = still(), edge = (r) => { for (let i = 0; i <= 40; i++) { const a = (i / 40) * TURN, w = r * (1 + 0.05 * Math.sin(a * 7) + (i % 2 ? 0.03 : -0.03)); if (i) g.lineTo(q.from.x + Math.cos(a) * w, q.from.y + Math.sin(a) * w * 0.8); else g.moveTo(q.from.x + w, q.from.y); } g.closePath(); };
   g.save();
   if (q.back > 0) { if (calm) g.globalAlpha *= 1 - q.back; else { g.beginPath(); g.rect(q.from.x - 900, q.from.y - 900, 1800, 1800); edge(8 + 620 * q.back); g.clip("evenodd"); } }
   if (q.n > 1) lay(q.n - 1);
@@ -443,20 +476,20 @@ export const OVERS = {
     }
   },
   /** The boughs close behind whoever goes in; when they open one stands in a clearing one knows. */
-  voice(g, v, p, now, all, open, lamp) {
+  voice(g, v, p, now, all, open, lamp, want) {
     const m = v.me;
     if (p.down) { lamp("#165a4c", m.x, m.y - 12, 30 + 620 * clamp((p.t - ENTER.drop - 0.05) / 1.1) ** 1.8); return; }
     const k = clamp((p.t - 0.35) / 1.1), LEAF = ["#165a4c", "#239063", "#1ebc73", "#91db69"];
     lamp("#165a4c", m.x, m.y - 12, 330 - 310 * k);
-    for (let i = 0; i < 170; i++) { const a = i * 2.399, far = 22 + ((i * 53) % 190), r = far + (1 - k) * 250, x = R(m.x + Math.cos(a) * r), y = R(m.y - 12 + Math.sin(a) * r); g.fillStyle = LEAF[i % 4]; const s = i % 2 ? 1 : -1; for (const [dx, dy, w, h] of [[-11, 3, 8, 3], [-8, 0, 13, 4], [-4, -3, 13, 4], [2, -6, 9, 4]]) g.fillRect(x + (s > 0 ? dx : -dx - w), y + dy, w, h); }
+    for (let i = 0; i < 170; i++) { const a = i * 2.399, far = 22 + ((i * 53) % 190), r = far + (1 - k) * 250, x = R(m.x + Math.cos(a) * r), y = R(m.y - 12 + Math.sin(a) * r); const img = want(`adventure/things/leaf_${1 + (i % 3)}.png`); if (!img) { g.fillStyle = LEAF[i % 4]; g.fillRect(x - 10, y - 2, 20, 4); continue; } g.save(); g.translate(x, y); if (i % 2) g.scale(-1, 1); g.drawImage(img, -12, -7); g.restore(); }
     all(clamp((p.t - 1.35) / 0.22), "#165a4c");
   },
   /** Into the tunnel, the pit props going by in the cart's own light, and out into the room. */
-  cart(g, v, p, now, all, open, lamp) {
+  cart(g, v, p, now, all, open, lamp, want) {
     const m = v.me;
-    if (p.down) { const k = clamp((p.t - ENTER.drop) / 0.9); lamp("#1b1420", m.x, m.y - 14, 60 + 560 * k * k); return; }
+    if (p.down) { g.save(); g.globalAlpha *= clamp((ENTER.end - p.t) / 0.3); front(g, "cartside", 8, ...ridden(p), now, want); g.restore(); const k = clamp((p.t - ENTER.drop) / 0.9); lamp("#1b1420", m.x, m.y - 14, 60 + 560 * k * k); return; }
     const k = clamp((p.t - 0.95) / 0.35);
-    if (p.t > 0.4) rideCart(g, R(m.x), R(m.y) + 6 + (Math.floor(now / 90) % 2), now, () => null);
+    if (p.t > 0.4) front(g, "cart", 16, R(m.x), R(m.y) + 6, now, want); // (whoever rides sits in it)
     if (k > 0) { lamp("#1b1420", m.x, m.y - 14, 300 - 236 * k); for (let i = 0; i < 2; i++) { const u = clamp((p.t - 1.1 - i * 0.24) / 0.3); if (u > 0 && u < 1) for (const s of [-1, 1]) box(g, m.x + s * (18 + 70 * u) - 4, m.y - 40 - 50 * u, 6 + 5 * u, 60 + 90 * u, rgba("#694f62", 0.55 * k * (1 - u))); } }
   },
   gate(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.3) : clamp((p.t - 1.2) / 0.36), INK); },
@@ -484,6 +517,12 @@ export const OVERS = {
 };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
+  if (p.climb && p.climb.into && !still()) { // (a hole narrower than a creature: it gets smaller and fades into it, and out of it on the other side)
+    const [dx, dy] = p.climb.into, go = (from, to, k) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, shrink: { k: 1 - 0.6 * k, a: clamp(1 - (k - 0.45) / 0.45) } });
+    if (!p.down) return go(me, { x: p.climb.at.x + dx, y: p.climb.at.y + dy }, clamp(p.t / (CLIMB.mid * 0.9)));
+    if (p.climb.look === "breach") return go(me, { x: p.climb.hole.x, y: p.climb.hole.y - 6 }, 1 - clamp((p.t - CLIMB.mid - 0.08) / (CLIMB.end - CLIMB.mid - 0.1)));
+    return null;
+  }
   if (p.enter === "cart" && p.state === "enter" && p.down && p.t < ENTER.drop + RIDE && p.landed) { const [x] = ridden(p); return { x: x + 4, y: me.y }; } // (rolling in along the rails)
   if (p.enter !== "lamp" || p.down || p.state !== "enter") return null;
   const k = clamp((p.t - 0.8) / (ENTER.drop - 0.85)) ** 1.6;

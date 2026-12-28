@@ -44,7 +44,7 @@ export const ENTER = { crack: 0, fall: 1.1, drop: 1.6, land: 2.0, end: 3.0 };
 /** Going down the Mumbler's stair: when the names are heard again, each time louder (s). */
 export const MURMURS = [0.3, 0.75, 1.15];
 /** Climbing out: the picture goes dark, the creature is on the road at `mid`, and it comes back. */
-export const CLIMB = { mid: 0.45, end: 0.9 };
+export const CLIMB = { mid: 0.6, end: 1.15 };
 /** The run down to a seabed: when it begins, and how much later than `drop` one is there (s). */
 export const SLIDE = { from: 0.4, cut: 1.25, more: 0.3 };
 /** The Tide leviathan shows itself: the water trembles, its shadow crosses, its head comes up beside you, and it goes under
@@ -106,7 +106,7 @@ export const PLACES = {
     },
     enter: "lamp", hail: 2.25,
     arena: { room: "lamp_heart", rows: 26, name: "Inside the lamp", light: "dim", air: false, calm: true, still: { storm: "well", rods: [], back: null } },
-    out: { look: "spout_light", say: "The smoke is gone from the spout. Out with you!", button: "Out through the spout", dark: "#4c3e24" },
+    out: { look: "spout_light", say: "The smoke is gone from the spout. Out with you!", button: "Out through the spout", dark: "#4c3e24", into: [0, -8] },
     road: { room: "tarn_road", rows: 24, from: "lamp", name: "The tarn road", hour: 6.6, say: "The storm is over. Two ways on.", sayOne: "The storm is over. The road goes on." },
   },
   // An ambush: no door at all. The fog closes in, and when it thins one stands on the same ground, and on its mirror image.
@@ -191,7 +191,7 @@ Object.assign(PLACES, {
     },
     enter: "gate", hail: 2.7,
     arena: { room: "junkyard", rows: 28, name: "The junkyard", still: { junk: "whole", now: 0, t: 0, on: [], lying: [], off: 0 }, stir: builds },
-    out: { look: "breach", say: "The junk is down, and a piece of the wall with it. Climb through.", button: "Climb through the wall", dark: "#3e3546" },
+    out: { look: "breach", say: "The junk is down, and a piece of the wall with it. Climb through.", button: "Climb through the wall", dark: "#3e3546", into: [0, -22] },
     road: { room: "signal_road", rows: 24, from: "breach", name: "The signal road", hour: 15, say: "Quiet at last. Two ways on.", sayOne: "Quiet at last. The road goes on." },
   },
 });
@@ -218,7 +218,7 @@ Object.assign(PLACES, {
   blank_page: {
     area: "mines",
     way: {
-      look: "mine_tunnel", room: [3, 3], solid: [[-2, 0], [2, 0], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [0, 0]], light: 90,
+      look: "mine_tunnel", room: [3, 4], solid: [[0, 0], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1]], light: 90,
       title: "Loosening the brake", away: "The old mine cart is on the floor above.",
       wake: "Loosen the brake · {0} cards", shield: "The shield is up: answer {0} cards to loosen the brake.", count: "The brake: {0} of {1} cards",
       line: "The brake {0}/{1}", open: "The brake is off.", find: "Find the old mine cart",
@@ -442,8 +442,14 @@ export const ROOMS = {
     const free = (x, y) => p.at(x, y) === p.fill && p.at(x + 1, y) === p.fill && (y < cy || [1, 2, 3].every((k) => p.at(x, y - k) === p.fill && p.at(x + 1, y - k) === p.fill)); // (no crown hangs over the clearing from below)
     for (let y = 1; y < rows - 1; y++) for (let x = 2 + (y % 2) * 2; x < cols - 3; x += 3) if (d(x, y) < 2.5 && rand() < 0.8 && free(x, y)) p.put(rand() < 0.62 ? "tree_willow" : rand() < 0.6 ? "tree_twisted" : "tree_round", x, y, { solid: true, flip: rand() < 0.5 });
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) if (p.at(x, y) === p.fill && p.free(x, y) && y > cy && [p.at(x, y - 1), p.at(x, y - 2)].some((g) => g !== p.fill) && rand() < 0.75) p.put("bush", x, y, { solid: true }); // (its lower edge: bushes, no higher)
+    const litter = [], far = (x, y) => litter.every((q) => Math.hypot(q.x - x, q.y - y) > (q.id === "ring" ? 46 : 27)); // (low things toward the rim, out of the middle where most of the fight is; none on the path)
+    for (let k = 0; k < 700 && litter.length < 46; k++) {
+      const th = rand() * 6.28, u = 0.6 + rand() * 0.35, x = (cx + 0.5 + Math.cos(th) * rx * u) * T, y = (cy + 0.5 + Math.sin(th) * ry * u) * T, tx = Math.floor(x / T), ty = Math.floor(y / T), n = litter.length;
+      if (!/grass/.test(p.at(tx, ty)) || !p.free(tx, ty) || !far(x, y)) continue;
+      litter.push({ id: n < 2 ? "ring" : ["fern", "mushrooms", "roots", "fern", "leaf"][n % 5], v: Math.floor(rand() * 12), x, y });
+    }
     p.adv.forEach((g, i) => { if (g === p.fill) posts.push([i % cols, Math.floor(i / cols)]); });
-    return { p, gate, posts, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, gate, posts, litter, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Blank Page's room: a mine like the one above, drawn whole here. What is rubbed out is only the look of it (`rubs`: three
    * rings of floor, the middle first) and what stood there; the wall stays drawn, so the edge is always seen. */
@@ -510,7 +516,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, x0 + 4, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, land: px(x0 + 4, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: px(x0 + 2, my),
+  return { p, land: px(x0 + 5, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: px(x0 + 2, my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 
@@ -752,17 +758,19 @@ export function begin(a, boss, api) {
  * and `up` rows behind it with nothing on them, and room to stand before it. No such ground near: the same with smaller props
  * cleared away for it (never a landmark). None of that either: it stays where it was. */
 function siteFor(a, way, [half, up], solid) {
-  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let over = false; // (over: small props don't count)
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let over = false, reach = REACH, wide = 1, shove = false; // (shove: foes and lying satchels are moved out of its way)
+  // (over: small props don't count; wide: how much air round it)
   const free = (x, y) => x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === high[y0 * cols + x0]);
-  const others = [...a.things.filter((t) => t !== way), ...a.foes, me(a)];
+  const light = [...a.foes, ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.things.filter((t) => t !== way && t.kind !== "satchel"), me(a)];
   const fits = (x, y) => {
     for (let v = y - up; v <= y + 2; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false;
-    const x1 = (x - half - 1.5) * T, x2 = (x + half + 2.5) * T, y1 = (y - up - 1.5) * T, y2 = (y + 3) * T;
-    return !others.some((q) => q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64);
+    const x1 = (x - half - 1.5 * wide) * T, x2 = (x + half + 1 + 1.5 * wide) * T, y1 = (y - up - 1.5 * wide) * T, y2 = (y + 2 + wide) * T;
+    return ![...heavy, ...(shove ? [] : light)].some((q) => q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64 * wide);
   };
   const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), before = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
   const parts = (x, y) => { const was = map.propTiles; map.propTiles = was.slice(); for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
-  for (over of [false, true]) {
+  const rest = (seen, line, x, y) => { const out = []; for (let v = y - up - 6; v <= y + 8; v++) for (let u = x - half - 6; u <= x + half + 6; u++) if (u > 0 && v > 0 && u < cols && v < map.rows && !seen.has(v * cols + u) && first[v * cols + u]) out.push([u, v]); return out; };
+  for ([over, reach, wide, shove = false] of [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]) { // (in the end anywhere on its floor)
     const seen = new Set([y0 * cols + x0]), line = [[x0, y0]]; // (walking out from where it stood: the first that fits is the nearest)
     for (let i = 0; i < line.length; i++) {
       const [x, y] = line[i];
@@ -773,9 +781,15 @@ function siteFor(a, way, [half, up], solid) {
           map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
         }
         if (x !== x0 || y !== y0) Object.assign(way, { x: x * T + 8, y: y * T + 12 });
+        const inside = (u, v) => u >= x - half - 1 && u <= x + half + 1 && v >= y - up - 1 && v <= y + 2;
+        if (shove) for (const q of light) { // (each to the nearest ground beside it that one can walk to)
+          if (!inside(Math.floor(q.x / T), Math.floor(q.y / T))) continue;
+          const to = line.concat(rest(seen, line, x, y)).filter(([u, v]) => !inside(u, v) && !light.some((o) => o !== q && Math.hypot(o.x - u * T - 8, o.y - v * T - 8) < 20) && !heavy.some((o) => Math.hypot(o.x - u * T - 8, o.y - v * T - 8) < 30)).sort((m, n) => Math.hypot(m[0] * T + 8 - q.x, m[1] * T + 8 - q.y) - Math.hypot(n[0] * T + 8 - q.x, n[1] * T + 8 - q.y))[0];
+          if (to) Object.assign(q, { x: to[0] * T + 8, y: to[1] * T + 8 }, q.home ? { home: { x: to[0] * T + 8, y: to[1] * T + 8 } } : {});
+        }
         return true;
       }
-      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = x + dx, v = y + dy, k = v * cols + u; if (seen.has(k) || Math.abs(u - x0) > REACH || Math.abs(v - y0) > REACH || !(u > 0 && v > 0 && u < cols && v < map.rows) || !a.ground.canStand(map, u * T + 8, v * T + 8, walker)) continue; seen.add(k); line.push([u, v]); }
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = x + dx, v = y + dy, k = v * cols + u; if (seen.has(k) || Math.abs(u - x0) > reach || Math.abs(v - y0) > reach || !(u > 0 && v > 0 && u < cols && v < map.rows) || !a.ground.canStand(map, u * T + 8, v * T + 8, walker)) continue; seen.add(k); line.push([u, v]); }
     }
   }
   return false;
@@ -974,7 +988,7 @@ function comeOut(a, api, events) {
   gather(a, api, p.later, true); // (all that lies in his room)
   a.foes = []; a.engaged = null; a.picked = null;
   a.hazard = null; // (open air)
-  cross(a, down(p.road.land, p.yr), api);
+  cross(a, down({ x: p.road.land.x, y: p.road.land.y + 6 }, p.yr), api);
   a.things.push({ id: ++a.seq, kind: "road_hole", look: p.row.road.from, ...down(p.road.hole, p.yr) }, { id: ++a.seq, kind: "rest_fire", ...down(p.road.fire, p.yr) });
   if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", look: p.row.road.from, ...down(p.road.shop, p.yr) });
   doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
@@ -1005,9 +1019,10 @@ export const hpOf = (a, i) => { const f = a.inst.mine[i], k = a.place && a.place
 export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
-  return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, room: room ? { id: r.arena.room, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
+  return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, room: room ? { id: r.arena.room, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
+    climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };
