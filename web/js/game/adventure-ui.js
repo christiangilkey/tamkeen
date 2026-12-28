@@ -573,7 +573,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   jumpBtn.setAttribute("aria-label", t("Jump"));
   // (prototype slim_moves: one bar over the four moves instead, with its word; the same button, so the same jump. The moves
   // and the bar step aside together while cards are up, so the bar itself never hides)
-  const BAR = JUMPS && feature("slim_moves");
+  const BAR = JUMPS && (feature("slim_moves") || feature("battle_same"));
   if (BAR) {
     const word = document.createElement("span");
     word.textContent = t("Jump");

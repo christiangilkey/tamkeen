@@ -6279,3 +6279,55 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .gm-note.gm-warn { color: var(--alert); }
 .gm-words-box .ans-say { margin: 0; padding: var(--s-8) var(--s-16); }
 @media (max-height: 700px) { .gm-words-scene { height: 200px; } .gm-row { min-height: 52px; } }
+
+/* ---------- creature game: every battle on Adventure's screen (prototype battle_same) ---------- */
+/* The owner, 2026-12-27: "They should all be running the same, like, look, style, button layout, all that stuff ... The most
+   currently updated one is the adventure one, so we'll use that as the template." The battle's screen wears .lb-same in
+   every mode (livebattle-ui.js), Adventure too; the measures are Adventure's own (adventure-ui.js STYLE .adv-cards, and
+   "slimmer move buttons" above). Upright: the bars, the picture, the ground's line, four buttons by the thumbs, the line. */
+.lb-same:not(.rp-on) > .lb > :is(.lb-stage, .lb-side) { flex: 1 1 0; min-height: 0; }
+.lb-same:not(.rp-on) > .lb > .lb-side { justify-content: center; }
+.live-wrap.lb-same .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
+.live-wrap.lb-same .lb-moves .lb-move { min-height: 0; height: 100%; }
+@media (orientation: portrait), (min-height: 561px) { .live-wrap.lb-same .lb-moves { --row: min(10.5vh, 84px); flex: 0 1 auto; min-height: 0; max-height: none; grid-auto-rows: minmax(var(--s-48), var(--row)); } }
+@media (min-width: 601px) and (min-height: 561px) { .live-wrap.lb-same .lb-moves { --row: min(10.5vh, 112px); } }
+@media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.lb-same:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } }
+@media (orientation: landscape) and (max-height: 560px) { .lb-same .lb-mi { display: none; } }
+/* (a battle nobody can hold still keeps the pause button's place: the two bars are as long as in Adventure) */
+.lb-same .lb-pause[hidden] { display: inline-flex; visibility: hidden; }
+/* the line under the picture: which battle it is, a raid's tags, the hint cards */
+.lb-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); }
+.lb-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--s-12); max-width: 100%; min-height: calc(var(--fs-12) * var(--lh-text) + var(--s-4)); font-size: var(--fs-12); line-height: var(--lh-text);
+  color: color-mix(in srgb, var(--game-on) 80%, transparent); }
+.lb-line > strong { font-weight: 700; color: var(--gold); }
+.lb-line .pill { padding-block: 0; font-size: var(--fs-12); }
+.lb-line .rd-exp { margin-inline-end: 0; }
+.lb-line .rd-mood { flex: none; background: transparent; border: 1px solid currentColor; }
+.lb-line .lb-hints { position: static; padding: 0; background: none; }
+/* the potion over the picture's corner, where Adventure's relic is, in its gold */
+.lb-same .lb-arena > .lb-extra { position: absolute; inset-inline-end: var(--s-8); bottom: var(--s-8); z-index: 3; width: auto; height: auto; line-height: var(--lh-text); }
+.lb-same .lb-potion, .lb-same .lb-potion:hover:not(:disabled) { min-height: 44px; border: 0; background: var(--gold); color: var(--gold-ink); font-weight: 700; }
+/* the cards beside or under the picture (reviewplay.js .rp-on), as Adventure's own rules say it */
+.lb-same.rp-on > .lb { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: 100%; display: flex; flex-direction: column; }
+.lb-same.rp-on > .lb > .lb-stage { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
+.lb-same.rp-on > .lb > :not(.lb-top, .lb-stage, .lb-foot, .adv-foot, .lb-end) { display: none; }
+/* a computer: the game on the left half, the buttons or the card on the right */
+@media (min-width: 900px) {
+  .lb-same:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
+  .lb-same:not(.rp-on) > .lb > .lb-top { grid-column: 1; grid-row: 1; justify-self: center; max-width: 760px; }
+  .lb-same:not(.rp-on) > .lb > .lb-stage { grid-column: 1; grid-row: 2; }
+  .lb-same:not(.rp-on) > .lb > :is(.lb-foot, .adv-foot) { grid-column: 1; grid-row: 3; }
+  .lb-same:not(.rp-on) > .lb > .lb-side { grid-column: 2; grid-row: 1 / -1; align-self: center; height: min(100%, 520px); }
+  .live-wrap.lb-same .lb-moves { max-height: none; }
+  .lb-same.rp-on > .lb { order: 1; height: 100%; }
+  .lb-same.rp-on > .rp-dock { order: 2; }
+}
+@media (min-width: 900px) and (min-height: 561px) { .lb-same .lb-side.no-jump::before { content: ""; flex: none; height: clamp(48px, 7vh, 56px); } } /* (no Jump bar here: the four buttons stand where they do with it) */
+/* A phone held sideways: the card beside the picture, half each, as on a computer. Under it, as it was, a card was 40 px
+   high and its word nowhere to be seen. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .live-wrap.lb-same.rp-on { flex-direction: row; }
+  .lb-same.rp-on > .lb { order: 1; height: 100%; }
+  .live-wrap.lb-same.rp-on > .rp-dock { order: 2; flex: 1 1 0; min-width: 0; }
+}

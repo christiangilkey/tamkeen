@@ -52,6 +52,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
+import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -241,7 +242,12 @@ export function runLiveBattle(setup, vocab) {
   // held for HOLD_S, the button fills and the move goes in its heavy version: about twice the hit, about twice the wait.
   const HOLDING = !!b.v2;
   const CANCEL = feature("cancel_card") && !NET && ["wild", "gym", "rental"].includes(setup.mode); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
-  const SLIM = feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
+  // Every battle on Adventure's screen (prototype battle_same; the owner, 2026-12-27): the same bars, picture, line and
+  // buttons, half and half on a computer (app.css .lb-same). What differs from one kind to the next is battleform.js's.
+  const SAME = feature("battle_same");
+  const FORM = formOf(setup);
+  const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
+  const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
   const map = b.map; // the battle's own copy: terrain moves repaint its tiles
@@ -296,6 +302,16 @@ export function runLiveBattle(setup, vocab) {
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
+  if (SAME) el.classList.add("lb-same");
+  // (battle_same) the line under the picture, as Adventure's: which battle it is, a raid's tags, the hint cards found
+  const lineEl = SAME && !ADV ? h(`<div class="lb-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
+  if (lineEl) {
+    lineEl.querySelector("strong").textContent = t(FORM.line);
+    lineEl.firstElementChild.prepend($(".lb-hints"));
+    el.querySelector(".lb").append(lineEl);
+    $(".lb-arena").append($(".lb-extra")); // (the potion: over the picture's corner, where Adventure's relic is)
+    if (!ADV) $(".lb-side").classList.add("no-jump");
+  }
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
   const sayWalk = (keys) => {
@@ -309,7 +325,7 @@ export function runLiveBattle(setup, vocab) {
     const tag = h(`<span class="pill rd-exp"></span>`);
     tag.textContent = t("Experimental");
     tag.title = t("Raids are new. Found a problem?");
-    $(".lb-card.foe .lb-name").append(tag);
+    (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
   }
   const canvas = $("canvas");
   const ctx = canvas.getContext("2d");
@@ -2525,7 +2541,7 @@ export function runLiveBattle(setup, vocab) {
     tag.title = t(m.line, bossName() || t("The boss"));
     tag.style.borderColor = m.colour;
     tag.style.color = m.colour;
-    $(".lb-card.foe .lb-name").append(tag);
+    (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
     setTimeout(() => { if (!closed) banner(t(m.line, bossName() || t("The boss")), 3600, { stay: true }); }, 1000); // (after "Go!")
   }
   function banner(text, ms = 1400, { stay = false } = {}) {
@@ -3050,7 +3066,7 @@ export function runLiveBattle(setup, vocab) {
     if (!can) return;
     const btn = h(`<button type="button" class="lb-potion">${icon("potion")}<span></span></button>`);
     btn.title = t("Potion ({0}): half its health back, once a battle", game.items.potion);
-    btn.lastElementChild.textContent = btn.title;
+    btn.lastElementChild.textContent = lineEl ? `${t("Potion")} ×${game.items.potion}` : btn.title; // (battle_same: a short one over the picture)
     btn.onclick = drinkPotion;
     box.append(btn);
   }
@@ -3063,7 +3079,7 @@ export function runLiveBattle(setup, vocab) {
   // (another box may hold the battle still too: the Adventure bag, advbag-ui.js; returns its let-go, or null when the
   // battle can't hold: over, a question up, or against a person)
   el.lbHold = () => {
-    if (b.over || closed || b.quiz || (NET && !ADV)) return null;
+    if (b.over || closed || b.quiz || !HOLDS) return null;
     pausedBy++;
     let on = true;
     return () => { if (on) { on = false; pausedBy--; } };
@@ -3080,7 +3096,7 @@ export function runLiveBattle(setup, vocab) {
   }
   async function pause(help = false) {
     if (b.over || closed || pausedBy) return;
-    if (NET && !ADV) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving; an Adventure run is one person's and can)
+    if (!HOLDS) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving; an Adventure run is one person's and can)
     pausedBy++;
     held.clear();
     const unhide = hideQuiz();
@@ -3116,7 +3132,7 @@ export function runLiveBattle(setup, vocab) {
     });
   }
   $(".lb-pause").onclick = () => pause();
-  if (NET && !ADV) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle; an Adventure run is one person's)
+  if (!HOLDS) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle; an Adventure run is one person's)
 
   // ----- leaving (the X in the corner; the phone's back gesture presses it, gamepad.js closeTopBox) -----
   // It asks first, with Carry on highlighted, and leaving ends the fight as "Leave the battle" in the pause box always
@@ -3127,7 +3143,7 @@ export function runLiveBattle(setup, vocab) {
   async function leave() {
     if (closed || pausedBy) return;
     if (b.over) { if ($(".lb-end").innerHTML) close(); return; }
-    const holds = !NET || ADV; // (against a person the battle carries on while the box is up, the question in sight)
+    const holds = HOLDS; // (against a person the battle carries on while the box is up, the question in sight)
     if (holds) pausedBy++;
     held.clear();
     const unhide = holds ? hideQuiz() : () => {};
@@ -3244,7 +3260,7 @@ export function runLiveBattle(setup, vocab) {
     const dw = sw * dpr, dh = sh * dpr;
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
-    const cards = ADV && zoom && !!el.closest(".rp-on");
+    const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
     if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {

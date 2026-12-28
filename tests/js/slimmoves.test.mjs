@@ -12,9 +12,9 @@ const from = css.indexOf("slimmer move buttons (prototype slim_moves)"), part = 
 
 test("it waits for the owner behind its own switch", () => {
   assert.equal(PROTOTYPES.slim_moves.released, false);
-  assert.match(LIVE, /const SLIM = feature\("slim_moves"\);/);
+  assert.match(LIVE, /const SLIM = SAME \|\| feature\("slim_moves"\);/);
   assert.match(LIVE, /if \(SLIM\) el\.classList\.add\("slim-moves", `charge-\$\{CHARGE_LOOK\}`\);/);
-  assert.match(ADV, /const BAR = JUMPS && feature\("slim_moves"\);/, "the bar only where the jump is");
+  assert.match(ADV, /const BAR = JUMPS && \(feature\("slim_moves"\) \|\| feature\("battle_same"\)\);/, "the bar only where the jump is");
 });
 
 test("off, the stylesheet is as before: each new rule needs a class only the switch adds", () => {

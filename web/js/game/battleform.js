@@ -1,0 +1,32 @@
+// What is different from one kind of battle to the next (prototype battle_same). The owner, 2026-12-27: "all of our combat
+// games are different. They should all be running the same, like, look, style, button layout ... The only thing that should
+// be different is that PvP specifically matches should be multiple choice, not the card thing ... The most currently updated
+// one is the adventure one, so we'll use that as the template."
+//
+// One screen draws them all (livebattle-ui.js); this is the short list of settings each kind has. No page and no saved game
+// is read here, so the tests can.
+//   question  how a move is asked: "card", one of the player's own flashcards (self-marked, as in Adventure); "choice", four
+//             answers in the card's place; "walk", a raid's own question under the arena while everybody moves (until raids
+//             get the card, steps 5 and 6 of the plan)
+//   pause     whether the battle can be held still: never while other people are in it
+//   line      its name on the line under the picture (a catalog string), "" for none (Adventure writes its own)
+
+/** Battles against another person's team, or the practice for them: four answers. A friend's team and the practice rival
+ * are played by the computer, so this one line decides them: take a name out of it and that battle asks cards. */
+export const CHOICE = new Set(["ranked", "class", "friend", "practice"]);
+
+const LINES = { wild: "Wild encounter", gym: "Champion", rental: "Rental duel", practice: "Practice rival", friend: "Battle", ranked: "Ranked", class: "Class battles", raid: "Raid" };
+
+/** The kind of battle a setup is: its mode, but for the practice rival (a rental battle by its mode). */
+export const kindOf = (setup = {}) => (setup.net && setup.net.adventure ? "adventure" : setup.net && setup.net.raid ? "raid" : setup.practice ? "practice" : setup.mode || "wild");
+
+/** The settings of the battle `setup` opens (runLiveBattle's setup). */
+export function formOf(setup = {}) {
+  const kind = kindOf(setup), net = setup.net || null;
+  return {
+    kind,
+    question: kind === "raid" ? "walk" : CHOICE.has(kind) ? "choice" : "card",
+    pause: !net || kind === "adventure" || (kind === "raid" && !!net.practice),
+    line: LINES[kind] || "",
+  };
+}
