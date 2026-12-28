@@ -25,14 +25,14 @@ test("his files are there, in the palette, cut as the code reads them", () => {
 test("every one of his attacks has its warning here, and nobody else's has", () => {
   const b = RAID_BOSSES.forgetting, his = new Set([...b.moves, b.rage, ...b.patterns, ...(RAID_EXTRA.forgetting || [])]);
   for (const m of BOSS_MOVES) assert.equal(F.takes({ move: m.id }), his.has(m.id), m.id);
-  assert.equal(F.ownsZone({ move: "closing_fog", landed: true, stay: 3 }), false, "fog that stays keeps the screen's shape while it hurts"); assert.equal(F.ownsZone({ move: "closing_fog", stay: 3 }), true);
+  assert.deepEqual([-0.1, 0, 2.99, 3, 3.25, 3.6].map((t) => F.standing(t, 3)), [0, 1, 1, 1, 0.5, 0], "the fog that stays is there for as long as it hurts"); assert.equal(F.standing(1, 0), 0);
 });
 
 // a canvas that keeps its dots: drawImage and putImageData with whole numbers, the three ways of laying one over another
 function canvas(w, h) {
   const px = new Uint32Array(w * h), c = { width: w, height: h, px }; let op = "source-over", ox = 0;
   c.getContext = () => ({ canvas: c, globalAlpha: 1, fillStyle: "", get globalCompositeOperation() { return op; }, set globalCompositeOperation(v) { op = v; },
-    save() {}, restore() { ox = 0; }, translate(x) { ox += x; }, scale() {}, beginPath() {}, ellipse() {}, fill() {}, fillRect() {}, clearRect() { px.fill(0); },
+    save() {}, clip() {}, rect() {}, arc() {}, stroke() {}, moveTo() {}, lineTo() {}, closePath() {}, restore() { ox = 0; }, translate(x) { ox += x; }, scale() {}, beginPath() {}, ellipse() {}, fill() {}, fillRect() {}, clearRect() { px.fill(0); },
     createImageData: (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }), getImageData: (x, y, a, b) => { const d = new Uint32Array(a * b); for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) d[j * a + i] = px[(y + j) * w + x + i] || 0; return { data: new Uint8ClampedArray(d.buffer) }; },
     putImageData: (d) => px.set(new Uint32Array(d.data.buffer)),
     drawImage(img, ...q) {
@@ -79,14 +79,14 @@ test("how many words he holds is his health; he is solid only when he can be hur
 const raid = (o = {}, f = {}) => ({ me: { x: 60, y: 200, hp: 50, max: 50 }, allies: [], stones: [], zones: [], raid: { timeLeft: RAID_TIME_S - 20, rage: false, ...o }, foe: { id: "forgetting", x: 150, y: 150, face: -1, hp: 100, max: 100, ...f } });
 test("hurt by him, a word flies to him and goes blank; a blow on him sends one back, written again", () => {
   const { D, asked } = stage(), v = raid(); D.update(v, 0.02, 1000); assert.equal(asked.size, A.raidArtFiles().length); assert.equal(D.pages.length, 0);
-  v.me = { ...v.me, hp: 40 }; D.update(v, 0.02, 1020); assert.equal(D.pages.length, 1); const p = D.pages[0]; assert.deepEqual([F.pageAt(p, 0).row, F.pageAt(p, 1).row], [0, 1]); assert.equal(Math.round(F.pageAt(p, 1).x), 156);
-  D.update(raid({}, { hurt: true, hp: 90 }), 0.02, 3000); const q = D.pages[0]; assert.ok(q.back); assert.deepEqual([F.pageAt(q, 0).row, F.pageAt(q, 1).row], [1, 0]); assert.equal(F.pageAt(q, 1).x, 60);
+  v.me = { ...v.me, hp: 40 }; D.update(v, 0.02, 1020); assert.equal(D.pages.length, 2); const p = D.pages[0]; assert.deepEqual([F.pageAt(p, 0).row, F.pageAt(p, 1).row], [0, 1]); assert.equal(Math.round(F.pageAt(p, 1).x), 156);
+  D.update(raid({}, { hurt: true, hp: 90 }), 0.02, 3000); const q = D.pages[0]; assert.ok(q.back); assert.deepEqual([F.pageAt(q, 0).row, F.pageAt(q, 1).row], [1, 0]); assert.equal(F.pageAt(q, 1).x, 53);
   D.update(raid({}, { hurt: true, shield: true }), 0.02, 9000); assert.equal(D.pages.length, 0, "nothing comes back while the stones are dark");
   D.update(raid({}, { fainted: true, hp: 0 }), 0.02, 10000); assert.equal(D.pages.length, F.HELD.length, "beaten: every word goes free"); D.update(raid({}, { fainted: true, hp: 0 }), 0.02, 14000); assert.equal(D.pages.length, 0);
 });
 test("he is drawn in every state, both ways round, and his body is his alone", () => {
   const strip = (f) => { const { w, h } = read(f); return { width: w, height: h }; }, art = new Map(), { D } = stage(false, (f) => { if (!art.has(f)) art.set(f, f.startsWith("boss/forgetting_cloak/") ? strip(f) : null); return art.get(f); });
-  let ms = 0; for (const f of [{}, { face: 1 }, { shield: true }, { stunned: true }, { fainted: true, hp: 0 }]) for (const z of [null, ...BOSS_MOVES.filter((m) => F.takes({ move: m.id }))]) { const v = raid({ rage: true }, f); if (z) v.zones = [{ id: 1, move: z.id, kind: z.zone.kind, x: 100, y: 200, r: 30, cell: 32, glyph: 0, warn: 1, t: 0.7, landed: false }]; ms += 100; D.update(v, 0.1, ms); assert.equal(D.body(v), true); D.over(); assert.ok(D.lights(v).length); }
+  let ms = 0; for (const f of [{}, { face: 1 }, { shield: true }, { stunned: true }, { fainted: true, hp: 0 }]) for (const z of [null, ...BOSS_MOVES.filter((m) => F.takes({ move: m.id }))]) { const v = raid({ rage: true }, f); if (z) v.zones = [{ id: 1, move: z.id, kind: z.zone.kind, x: 100, y: 200, r: 30, cell: 32, glyph: 0, warn: 1, t: 0.7, landed: false }]; ms += 100; D.update(v, 0.1, ms); assert.equal(D.body(v), true); D.under(v, view, false); D.over(v, view); assert.ok(D.lights(v).length); }
   assert.equal(stage().D.body(raid()), false, "until his pictures are in: the screen's own shape");
   const old = bodyOf("forgetting").update({ ...raid(), raid: { timeLeft: 100 } }); assert.ok(solveRig(old).some((o) => o.part === "heap"), "the small body is as it was");
 });

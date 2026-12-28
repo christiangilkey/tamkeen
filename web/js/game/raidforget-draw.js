@@ -12,7 +12,8 @@ import { RAID_TIME_S } from "./raid.js";
 import { bodyOf, clockOf, forgetting } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { HIT_GAP, lightAt, litOf } from "./bossart.js";
-import { strikes } from "./groundwarn.js";
+import { groundFile, strikes } from "./groundwarn.js";
+import { attackPath } from "./hurtshape.js";
 import { raidArtFiles } from "./raidbossart.js";
 
 const DIR = "boss/forgetting_cloak/", R = Math.round, TAU = Math.PI * 2;
@@ -25,8 +26,10 @@ export const DRAINED = new Set(["word_lattice", "fog_bank"]);
 /** The others warn as Adventure's attacks do: the ground reacts, in his element. */
 export const REACTS = new Set(["babble_wave", "garble_rain", "oblivion", "lost_word", "forgotten_mandala", "echo_fog", "closing_fog"]);
 export const takes = (z) => DRAINED.has(z.move) || REACTS.has(z.move);
-/** Whether the screen's own red shape is left out for this zone now. (One that stays keeps it for as long as it hurts.) */
-export const ownsZone = (z) => takes(z) && !(z.landed && z.stay > 0);
+/** Whether the screen's own shape is left out for this zone: his Closing Fog, too, stands as fog on the ground, not as a wash over the whole view. */
+export const ownsZone = takes;
+/** How much of a fog that stays is there, `since` s after it landed: all of it for as long as it hurts, then it thins. */
+export const standing = (since, stay) => (since < 0 || !(stay > 0) ? 0 : clamp(1 - (since - stay) / 0.5, 0, 1));
 
 export const CELL = 48, STEPS = 10, FADES = 4, BRIGHT_S = 0.3, BANK_BRIGHT_S = 0.9;
 /** How late a square of the lattice lights up after the hit: a slanting ripple, never all at once. */
@@ -117,16 +120,16 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     if (!came) { came = true; if (t < 1 && !f.fainted) for (let i = 0; i < HELD.length; i++) { const a = (i / HELD.length) * TAU + 0.4; pages.push({ id: seq++, x0: f.x + Math.cos(a) * 120, y0: f.y + Math.sin(a) * 70, x1: chest[0], y1: chest[1], at: ms + 700 + i * 170, high: 30 }); } } // (the words he has already taken come in with him)
     if (!f.fainted) for (const c of who) {
       const key = c === v.me ? "me" : c.id, old = was.get(key);
-      if (old && old.max === c.max && c.hp < old.hp && pages.length < 12) pages.push({ id: seq++, x0: c.x, y0: c.y - 22, x1: chest[0], y1: chest[1], at: ms, high: 34 });
+      if (old && old.max === c.max && c.hp < old.hp && pages.length < 12) for (const i of [0, 1]) pages.push({ id: seq++, x0: c.x + i * 9 - 4, y0: c.y - 22 - i * 6, x1: chest[0], y1: chest[1], at: ms + i * 140, high: 34 + i * 10 });
       was.set(key, { hp: c.hp, max: c.max });
     }
     if (f.hurt && !hurt && !f.shield && !f.fainted) {
       if (ms - litAt >= HIT_GAP) litAt = ms;
       const near = who.filter((c) => !c.fainted).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0];
-      if (near && ms - outAt >= 700) { outAt = ms; pages.push({ id: seq++, back: true, x0: chest[0], y0: chest[1], to: near === v.me ? "me" : near.id, x1: near.x, y1: near.y - 24, at: ms, high: 40 }); }
+      if (near && ms - outAt >= 700) { outAt = ms; for (const i of [0, 1]) pages.push({ id: seq++, back: true, x0: chest[0], y0: chest[1], to: near === v.me ? "me" : near.id, off: i * 14 - 7, x1: near.x, y1: near.y - 24, at: ms + i * 140, high: 40 + i * 10 }); }
     }
     hurt = !!f.hurt;
-    for (const p of pages) if (p.to) { const c = p.to === "me" ? v.me : (v.allies || []).find((a) => a.id === p.to); if (c) { p.x1 = c.x; p.y1 = c.y - 24; } }
+    for (const p of pages) if (p.to) { const c = p.to === "me" ? v.me : (v.allies || []).find((a) => a.id === p.to); if (c) { p.x1 = c.x + p.off; p.y1 = c.y - 24; } }
     if (f.fainted && down === 0) for (let i = 0; i < HELD.length; i++) { const a = Math.PI * (1.08 + (0.84 * i) / (HELD.length - 1)), r = 96 + (i % 3) * 22; pages.push({ id: seq++, back: true, free: true, x0: f.x + HELD[i][0], y0: f.y - 30, x1: f.x + Math.cos(a) * r, y1: f.y - 24 + Math.sin(a) * r, at: ms + 150 + i * 90, high: 12 }); }
     held = heldAt(f.hp, f.max);
     pages = pages.filter((p) => ms - p.at < (PAGE_S + (p.free ? 0.7 : p.back ? 0.35 : 0)) * 1000);
@@ -174,7 +177,14 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   };
   /** On the ground, under everyone: where he has drained it. */
   function under(v, view, night) {
-    const still = calm(), tears = get("tears");
+    const still = calm(), tears = get("tears"), land = ground();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, land.width, land.height); ctx.clip(); // (never past the arena's own edge)
+    for (const z of v.zones || []) { // the fog that stays, over all that it hurts
+      const k = z.landed ? standing(z.t - z.warn, z.stay) : 0, img = k && want(groundFile("dusk", "ground")); if (!k) continue;
+      ctx.save(); ctx.beginPath(); attackPath(ctx, z, view); ctx.clip("nonzero");
+      share(k * 0.85, () => { if (img) for (let y = Math.floor(view.y0 / 64) * 64; y < view.y1; y += 64) for (let x = Math.floor(view.x0 / 64) * 64; x < view.x1; x += 64) ctx.drawImage(img, x, y); else { ctx.fillStyle = "#45293f"; ctx.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); } });
+      ctx.restore();
+    }
     for (const z of v.zones || []) {
       if (!DRAINED.has(z.move) || z.waiting || z.t > z.warn + 1.7) continue;
       const bank = z.kind === "circle", m = maskOf(z), S = m.S, spots = spotsOf(z, view), look = spots.map((s) => drainedAt({ t: z.t, warn: z.warn, bank, far: s.far, late: s.late, calm: still }));
@@ -184,10 +194,11 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
       spots.forEach((s, k) => { const o = look[k]; if (o && o.grey) q.drawImage(m.c, (o.grey - 1) * S, (s.kind % 5) * S, S, S, R(s.x - S / 2) - X, R(s.y - S / 2) - Y, S, S); });
       q.globalCompositeOperation = "source-in"; q.drawImage(g.c, g.x - X, g.y - Y);
       ctx.drawImage(layer, 0, 0, w, h, X, Y, w, h);
-      if (z.t < z.warn) { const e = STEPS + FADES + (z.t / z.warn > 0.8 ? 1 : 0); for (const s of spots) ctx.drawImage(m.c, e * S, (s.kind % 5) * S, S, S, R(s.x - S / 2), R(s.y - S / 2), S, S); }
+      if (z.t < z.warn) { const e = STEPS + FADES + (bank && z.t / z.warn > 0.8 ? 1 : 0); for (const s of spots) ctx.drawImage(m.c, e * S, (s.kind % 5) * S, S, S, R(s.x - S / 2), R(s.y - S / 2), S, S); }
       if (tears) spots.forEach((s, k) => { const o = look[k]; if (o && o.row != null) (bank ? bankTears : squareTear)(tears, m, z, s, o); });
       if (!still && z.t >= z.warn) spots.forEach((s, k) => puffs(z.id * 31 + k * 17, s, bank ? 5 : 1 + (s.kind % 2), bank ? z.r - 16 : 11, z.t - z.warn - s.late));
     }
+    ctx.restore();
     for (const [id, g] of greys) if (now - g.seen > 4000) greys.delete(id);
   }
   function squareTear(img, m, z, s, o) { ctx.drawImage(img, (s.kind % 15) * 48, (o.bright ? 5 : o.row) * 48, 48, 48, R(s.x) - 24, R(s.y) - 24, 48, 48); }
@@ -276,8 +287,12 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     }
   }
   /** Over everyone: the pages on their way. */
-  function over() {
+  function over(v, view) {
     const still = calm();
+    for (const z of v.zones || []) { // (the edge of a fog that stays, over everyone, while it hurts)
+      if (!z.landed || standing(z.t - z.warn, z.stay) < 1) continue;
+      ctx.save(); ctx.beginPath(); attackPath(ctx, z, view); ctx.lineWidth = 3; ctx.strokeStyle = "#2e222f"; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = "#eaaded"; ctx.stroke(); ctx.restore();
+    }
     for (const p of pages) {
       const s = (now - p.at) / 1000; if (s < 0) continue;
       const k = Math.min(1, s / PAGE_S), q = still ? pageAt(p, p.back ? 1 : 0) : pageAt(p, k), stay = s - PAGE_S; if (still) q.row = k > 0.45 === !!p.back ? 0 : 1;
