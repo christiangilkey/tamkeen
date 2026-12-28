@@ -222,7 +222,7 @@ export function runLiveBattle(setup, vocab) {
   // buttons, half and half on a computer (app.css .lb-same). What differs from one kind to the next is battleform.js's.
   const SAME = feature("battle_same");
   const FORM = formOf(setup);
-  const CARDS = SAME && !NET && FORM.question === "card"; // a move opens one of the player's own flashcards, as in Adventure (battlecard.js)
+  const CARDS = SAME && (!NET || !!(NET.raid && NET.ownCards)) && FORM.question === "card"; // a move opens one of the player's own flashcards, as in Adventure (battlecard.js)
   const b = NET ? NET.start({ ask, aim: AIMING })
     : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING && !CARDS, ...(CARDS ? { cardMode: true, ...FORM.tune } : {}),
       v2: feature("battle_moves_v2"), breakProps: feature("breakable_props"), // (a battle against a person online keeps its rocks: both devices play the same)
@@ -239,7 +239,8 @@ export function runLiveBattle(setup, vocab) {
   const FAIR = RAID && !ADV && feature("raid_fair"); // (the lights going out in Bottled Storm; the warnings' length is the host's, raidfair.js)
   // A raid's questions don't stop anything (the owner, 2026-12-09: "make the answer section just replace the moves
   // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
-  const WALK = RAID;
+  // (battle_same: a practice raid asks with the player's own cards, and everything waits)
+  const WALK = RAID && !CARDS;
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
   /** The words of this raid's half-health trick (raid_variants; the word stones otherwise). */
   const trickText = (kind) => TRICK_TEXT[kind || (v && v.raid && v.raid.trick)] || TRICK_TEXT.stones;
@@ -2247,7 +2248,7 @@ export function runLiveBattle(setup, vocab) {
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
    * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
    * fitted in the stand-in font may not in the real one. */
-  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em"]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
   /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
   const fitMove = (s) => {
     if (!s.isConnected || !s.clientWidth) return;
@@ -3086,7 +3087,7 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- the player's own card for an attack (prototype battle_same; battlecard.js) -----
-  const cards = CARDS ? cardFight({ b, wrap: el, arena: $(".lb-arena"), canvas, foot: lineEl, over: () => b.over || closed,
+  const cards = CARDS ? cardFight({ b, wrap: el, arena: $(".lb-arena"), canvas, foot: lineEl, over: () => b.over || closed, ...(NET ? { engine: NET.engine } : {}),
     tell: (events) => { pending = [...(pending || []), ...events]; } }) : null; // (shown once the world carries on)
 
   // ----- pausing -----
@@ -3254,7 +3255,7 @@ export function runLiveBattle(setup, vocab) {
       if (pl.out) continue;
       const cell = h(`<div class="lb-raid-mate"><canvas width="${FRAME}" height="${FRAME}" aria-hidden="true"></canvas><strong></strong><span></span></div>`);
       cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 20);
-      cell.querySelector("span").textContent = t("{0} right", pl.right || 0);
+      cell.querySelector("span").textContent = CARDS ? (pl.right === 1 ? t("1 card") : t("{0} cards", pl.right || 0)) : t("{0} right", pl.right || 0); // (nobody's own cards are "right")
       if (pl.look) composeCreature(pl.look, { eyes: "open", mouth: "smile" }).then((frame) => {
         const c = cell.querySelector("canvas");
         if (!frame || !c.isConnected) return;
@@ -3392,7 +3393,7 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
-    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.72em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
+    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
   }

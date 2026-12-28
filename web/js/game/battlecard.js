@@ -47,9 +47,10 @@ export async function openFightCard({ wrap, foot, same = null, answer, ended }) 
  * The cards of a battle `b` (livebattle.js, option cardMode) on the screen `wrap`.
  *   tell(events)  what the engine said happened, for the screen to show
  *   over()        the battle is over or closed
+ *   engine        a practice raid's own cardAnswer, cardCancel and cancelWait (raidlive.js practiceNet)
  * Returns {open, place, stop}: `open` on the engine's "card-open", `place` every frame, `stop` as the screen closes.
  */
-export function cardFight({ b, wrap, arena, canvas, foot, tell, over }) {
+export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = { cardAnswer, cardCancel, cancelWait } }) {
   const CANCEL = feature("cancel_card");
   let dock = null, opening = false, stopped = false, sayTimer = 0, boxOver = false;
   const say = h(`<div class="lb-say" dir="auto" hidden></div>`);
@@ -77,7 +78,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over }) {
   const waiting = () => !!(b.quiz && b.quiz.card);
   function answer(ans) {
     if (ans.ms < CARD_FAST_MS) { speak(t("Too quick to count: take a moment with each card."), 2000); return false; }
-    tell(cardAnswer(b, ans));
+    tell(engine.cardAnswer(b, ans));
     return !waiting();
   }
   function ended() {
@@ -85,8 +86,8 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over }) {
     cancel.hidden = true;
     wrap.classList.remove("card-fight");
     if (stopped || !waiting()) return;
-    cardCancel(b); // (put away unmarked: the attack doesn't go off and isn't used up)
-    if (CANCEL) cancelWait(b);
+    engine.cardCancel(b); // (put away unmarked: the attack doesn't go off and isn't used up)
+    if (CANCEL) engine.cancelWait(b);
   }
   async function open() {
     if (dock || opening || stopped || over()) return;
@@ -99,8 +100,8 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over }) {
     dock = d;
     if (d) return;
     wrap.classList.remove("card-fight");
-    cardCancel(b);
-    cancelWait(b);
+    engine.cardCancel(b);
+    engine.cancelWait(b);
     toast(t("Your words couldn't be loaded. Try again in a moment."));
   }
   /** Cancel at the foot of the picture while a card is up (the picture can be shorter than its box). */

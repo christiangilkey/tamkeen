@@ -53,11 +53,14 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *            for tests and trials; its questions still open)
  *   map      the arena (a larger map: battlemap.generateMap with its default size); boss: a raid.js RAID_BOSSES id
  *   look     the version the boss comes in (raid.js raidVersion, the one the preview showed)
+ *   cardMode (prototype battle_same, a practice raid only) the player on this device answers with their own flashcards, for
+ *            attacks and at the word stones (cardAnswer below): everybody and everything waits while one is open. The fog's
+ *            four patches stay as they are; cardPower: the strength of the card's attacks
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
   ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false,
-  look: given = null, focus = false, elements = false, fair = false } = {}) {
+  look: given = null, focus = false, elements = false, fair = false, cardMode = false, cardPower = 1 } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -77,6 +80,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     mood, look, nextMoodAt: mood && MOODS[mood].every ? MOODS[mood].every : Infinity,
     trick: variants ? TRICKS[master.id] || "stones" : "stones", // its half-health trick (raid_variants: each boss its own)
     extra: variants ? RAID_EXTRA[master.id] || [] : [], // its raid-only attacks (raid_variants)
+    cardMode: !!cardMode && !dodges, cardPower: Number(cardPower) || 1,
     fair: !!fair, tell: false, // (prototype raid_fair: longer warnings, the host's alone, raidfair.js. tell: send the others a picture now)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
@@ -101,7 +105,8 @@ function addFighter(b, p, i) {
     // player's aim points the moves, and a right answer opens the aim moment (the creature walks on through it); the
     // computer's helpers fire at once
     aim: true, aimMoment: !b.dodges && !p.auto,
-    v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto, focus: !!b.focus,
+    v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto, focus: !!b.focus && !(own && b.cardMode), // (no shield is needed while everything waits)
+    ...(own && b.cardMode ? { cardMode: true, cardPower: b.cardPower } : {}),
   });
   inst.map = b.map; // (one arena for everyone: a move that repaints the ground repaints it for all)
   const proxy = inst.theirs[0];
@@ -111,7 +116,7 @@ function addFighter(b, p, i) {
   const at = startFor(b, inst, i);
   Object.assign(f, { x: at.x, y: at.y });
   const player = { id: p.id, username: String(p.username || "").slice(0, 40), cards: p.cards || 0, inst, out: false, down: false, auto: !!p.auto, late: p.late || 0,
-                   dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 }, meaning: null, stone: null, stoneWait: 0 };
+                   dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 }, stoneCards: 0, meaning: null, stone: null, stoneWait: 0 };
   b.players.push(player);
   b.byId.set(p.id, player);
   return player;
@@ -161,6 +166,29 @@ export function answer(b, id, choice) {
   if (p.dodge) return settleDodge(b, p, p.dodge.q && Number.isInteger(choice) && choice === p.dodge.q.answer, choice);
   if (p.stone) return settleStone(b, p, p.stone.q && Number.isInteger(choice) && choice === p.stone.q.answer, choice);
   return syncQuiz(b, p, tag(LB.answer(p.inst, choice), p.id));
+}
+/** (cardMode) Whether this device's player has a card open: nothing in the raid moves on. */
+export const cardOpen = (b) => { const p = b.cardMode ? b.byId.get(b.me) : null; return !!(p && ((p.stone && p.stone.card) || (p.inst.quiz && p.inst.quiz.card))); };
+/** (cardMode) The open card marked: an attack goes, a stone lights, however it was marked (`ans`: livebattle.js cardAnswer). */
+export function cardAnswer(b, ans = {}) {
+  const p = b.byId.get(b.me);
+  if (!cardOpen(b) || b.over) return [];
+  if (!p.stone) return syncQuiz(b, p, tag(LB.cardAnswer(p.inst, ans), p.id));
+  const f = LB.current(p.inst, "me"), said = { side: "me", move: "word_stone", player: p.id, x: f.x, y: f.y };
+  if (!(Number(ans.ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", ...said }];
+  p.stoneCards++;
+  return [{ kind: "card-answer", remembered: !!ans.remembered, ...said }, ...settleStone(b, p, true, null).filter((e) => e.kind !== "answer")];
+}
+/** (cardMode) The open card put away unmarked: no attack; at a stone, a moment before it asks again. */
+export function cardCancel(b) {
+  const p = b.byId.get(b.me);
+  if (!cardOpen(b)) return [];
+  if (!p.stone) return syncQuiz(b, p, tag(LB.cardCancel(p.inst), p.id));
+  const f = LB.current(p.inst, "me");
+  p.stone = null;
+  delete b.quizzes[p.id];
+  p.stoneWait = b.time + STONE_RETRY_S;
+  return [{ kind: "card-cancel", side: "me", player: p.id, move: "word_stone", x: f.x, y: f.y }];
 }
 /** Another device's verdict for its player's open question. */
 export function remoteAnswer(b, id, correct, fast = false, idk = false) {
@@ -663,6 +691,11 @@ function shieldTick(b, events) {
     const k = b.shield.stones.findIndex((s) => !s.lit && Math.hypot(f.x - s.x, f.y - s.y) <= STONE_R + 8);
     if (k < 0) continue;
     const own = p.id === b.me;
+    if (own && b.cardMode) { // (one of their own cards, as for an attack)
+      p.stone = { id: ++b.seq, at: k, card: true, q: null, timeLeft: Infinity, total: Infinity };
+      events.push({ kind: "card-open", side: "me", player: p.id, move: "word_stone", x: f.x, y: f.y });
+      continue;
+    }
     const q = own ? (b.ask ? b.ask("word_stone", p.inst) : null) : farQuestion();
     if (!q || !Array.isArray(q.options) || !q.options.length) { p.stoneWait = b.time + STONE_RETRY_S; continue; }
     const total = own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S;
@@ -677,10 +710,10 @@ function settleStone(b, p, correct, choice) {
   const s = p.stone;
   p.stone = null;
   delete b.quizzes[p.id];
-  if (correct) p.dodged.right++; else p.dodged.wrong++;
+  if (!s.card) { if (correct) p.dodged.right++; else p.dodged.wrong++; }
   const f = LB.current(p.inst, "me");
   const st = b.shield && b.shield.stones[s.at];
-  const ev = [{ kind: "answer", player: p.id, role: "stone", move: "word_stone", uid: s.q.uid, correct, fast: false, choice, right: s.q.answer, x: f.x, y: f.y }];
+  const ev = [{ kind: "answer", player: p.id, role: "stone", move: "word_stone", uid: s.q ? s.q.uid : null, correct, fast: false, choice, right: s.q ? s.q.answer : null, x: f.x, y: f.y }];
   if (!correct) { p.stoneWait = b.time + STONE_RETRY_S; ev.push({ kind: "stone-flicker", player: p.id, stone: s.at, x: st ? st.x : f.x, y: st ? st.y : f.y }); return ev; }
   if (!st || st.lit) return ev;
   const sh = b.shield, trick = sh.kind || "stones";
@@ -709,6 +742,7 @@ export function step(b, dt) {
   const h = clamp(Number(dt) || 0, 0, 0.25);
   const events = b.fired.splice(0); // (moves fired from the aim moment since the last step)
   if (b.over) { for (const p of b.players) LB.step(p.inst, h); if (b.boss.act) b.boss.act.t += h; return events; }
+  if (cardOpen(b)) return events; // (everybody waits for the card)
   b.time += h;
   bossThink(b, h, events);
   autoDodge(b);
@@ -734,7 +768,7 @@ export function step(b, dt) {
     Object.assign(s, { x: boss.x, y: boss.y, vx: 0, vy: 0, hp: boss.hp, max: boss.max, fainted: boss.hp <= 0, face: boss.face });
     const before = s.hp;
     let ev = tag(LB.step(p.inst, h), p.id);
-    if (b.focus && p.inst.quiz && p.focusQ !== p.inst.quiz) { p.focusQ = p.inst.quiz; p.focusAt = b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft); } // (its card just opened)
+    if (b.focus && p.inst.quiz && !p.inst.quiz.card && p.focusQ !== p.inst.quiz) { p.focusQ = p.inst.quiz; p.focusAt = b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft); } // (its card just opened)
     const taken = before - s.hp;
     if (taken > 0 && b.shield) { // the fog takes it
       s.hp = before;
@@ -755,7 +789,7 @@ export function step(b, dt) {
     if (boss.hp <= 0) break;
   }
   if (b.autoAnswer) for (const p of b.players) if (p.dodge && !p.dodge.auto && (p.auto || p.id !== b.me)) { p.dodge.auto = true; p.dodge.timeLeft = Math.min(p.dodge.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleDodge(b, p, true, p.dodge.q.answer)); }
-  if (b.autoAnswer) for (const p of b.players) if (p.stone && !p.stone.auto && (p.auto || p.id !== b.me)) { p.stone.auto = true; p.stone.timeLeft = Math.min(p.stone.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleStone(b, p, true, p.stone.q.answer)); }
+  if (b.autoAnswer) for (const p of b.players) if (p.stone && !p.stone.auto && !p.stone.card && (p.auto || p.id !== b.me)) { p.stone.auto = true; p.stone.timeLeft = Math.min(p.stone.timeLeft, b.autoAnswer.delay + 0.01); if (b.rand() < b.autoAnswer.right) events.push(...settleStone(b, p, true, p.stone.q.answer)); }
   if (boss.hurt && (boss.hurt.t += h) > 0.3) boss.hurt = null;
   b.rage = boss.hp <= boss.max * 0.5;
   if (boss.hp <= 0) end(b, true, events);
@@ -848,10 +882,11 @@ export function view(b, id = b.me) {
              trick: b.shield ? b.shield.kind || "stones" : b.trick || "stones", // (raid_variants: the half-health trick)
              bottle: b.shield && b.shield.kind === "bottle" ? { n: b.shield.n, need: b.shield.need, left: b.shield.n ? Math.max(0, b.shield.until - b.time) : 0 } : null,
              players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p, look: LB.current(x.inst, "me").look,
-               right: Math.max(Number.isInteger(x.rightSeen) ? x.rightSeen : 0, result(b, x.id).right || 0) })) };
+               right: Math.max(Number.isInteger(x.rightSeen) ? x.rightSeen : 0, (result(b, x.id).right || 0) + (result(b, x.id).cards || 0)) })) };
   v.over = b.over;
   v.won = b.won;
-  if (p.dodge) v.quiz = { side: "foe", dodge: true, move: p.dodge.move, q: p.dodge.q, timeLeft: p.dodge.timeLeft, total: p.dodge.total };
+  if (cardOpen(b) && p.id === b.me) v.quiz = null; // (the card has a screen of its own)
+  else if (p.dodge) v.quiz = { side: "foe", dodge: true, move: p.dodge.move, q: p.dodge.q, timeLeft: p.dodge.timeLeft, total: p.dodge.total };
   else if (p.stone) v.quiz = { side: "me", stone: true, move: "word_stone", q: p.stone.q, timeLeft: p.stone.timeLeft, total: p.stone.total };
   else if (b.quizzes[p.id] && b.quizzes[p.id].q) v.quiz = { side: b.quizzes[p.id].role === "dodge" ? "foe" : "me", move: b.quizzes[p.id].move, q: b.quizzes[p.id].q, timeLeft: b.quizzes[p.id].timeLeft, total: b.quizzes[p.id].total, dodge: b.quizzes[p.id].role === "dodge", stone: b.quizzes[p.id].role === "stone" };
   return v;
@@ -862,7 +897,7 @@ export function result(b, id = b.me) {
   const p = b.byId.get(id);
   const r = p ? LB.battleResult(p.inst) : { mode: "raid" };
   const a = p ? p.inst.answers : { right: 0, wrong: 0 };
-  return { ...r, mode: "raid", won: !!b.won, boss: b.boss.id, right: (a.right || 0) + (p ? p.dodged.right : 0), wrong: (a.wrong || 0) + (p ? p.dodged.wrong : 0) };
+  return { ...r, mode: "raid", won: !!b.won, boss: b.boss.id, right: (a.right || 0) + (p ? p.dodged.right : 0), wrong: (a.wrong || 0) + (p ? p.dodged.wrong : 0), ...(b.cardMode && p && p.id === b.me ? { cards: (a.cards || 0) + p.stoneCards } : {}) };
 }
 
 // ---------- across the network (partylive.js) ----------

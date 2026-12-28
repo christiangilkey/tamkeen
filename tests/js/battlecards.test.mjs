@@ -50,7 +50,7 @@ test("no answer race: the other side's attacks open no question, they are steppe
   const b = duel({ race: true });
   assert.equal(b.cardMode, false, "the race and the cards never go together");
   assert.match(LIVE, /race: RACING && !CARDS, \.\.\.\(CARDS \? \{ cardMode: true, \.\.\.FORM\.tune \} : \{\}\),/);
-  assert.match(LIVE, /const CARDS = SAME && !NET && FORM\.question === "card";/, "only with the switch, never against a person");
+  assert.match(LIVE, /const CARDS = SAME && \(!NET \|\| !!\(NET\.raid && NET\.ownCards\)\) && FORM\.question === "card";/, "only with the switch, never against a person");
 });
 
 test("the feat of a flawless win: every creature standing, whatever the cards were marked", () => {
@@ -72,7 +72,7 @@ test("the feat of a flawless win: every creature standing, whatever the cards we
 
 test("a card put away unmarked: no attack, nothing used up, and the same card comes back", () => {
   assert.match(CARD, /same: CANCEL \? SAME_CARD : null/);
-  assert.match(CARD, /if \(stopped \|\| !waiting\(\)\) return;\n    cardCancel\(b\);/);
+  assert.match(CARD, /if \(stopped \|\| !waiting\(\)\) return;\n    engine\.cardCancel\(b\);/);
   const b = duel();
   press(b);
   assert.deepEqual(LB.cardCancel(b).map((e) => e.kind), ["card-cancel"]);

@@ -8,7 +8,7 @@ import * as CB from "./crowdbattle.js";
 import { partyLink } from "./partylive.js";
 import { REJOIN_S } from "./raid.js";
 import { generateMap } from "./battlemap.js";
-import { FOCUS_S } from "./livebattle.js";
+import { FOCUS_S, cancelWait } from "./livebattle.js";
 
 /** The arena for a raid: a larger map (battlemap's default size), the same on every device from the server's seed. */
 export const raidMap = (seed) => generateMap(seed >>> 0);
@@ -102,17 +102,17 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
  * owner can try a raid without gathering anyone). No server and no network; the same screen, the same rules. Nothing
  * is reported, and it never gives the week's reward (only battle XP for right answers, as any battle).
  */
-export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false, look = null, focus = false, elements = false, fair = false }) {
+export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false, look = null, focus = false, elements = false, fair = false, cardMode = false, tune = {} }) {
   const me = "me";
   let crowd = null;
   const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind));
   return {
-    raid: true, practice: true, guest: false,
+    raid: true, practice: true, guest: false, ownCards: !!cardMode, // (ownCards: prototype battle_same, the player's own flashcards: crowdbattle.js cardMode)
     connect: async () => ({ players: [] }),
     get battle() { return crowd; },
     start({ ask = null } = {}) {
       crowd = CB.newCrowdBattle({ players: [{ id: me, username: "", team, cards, v2 }, ...allies.map((a, i) => ({ id: `ally${i}`, username: a.username, team: a.team, cards: a.cards || cards, auto: true }))],
-        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, look, focus, elements, fair, autoAnswer: { right: 0.75, delay: 2.2 } });
+        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, look, focus, elements, fair, cardMode, ...tune, autoAnswer: { right: 0.75, delay: 2.2 } });
       const p = crowd.byId.get(me), inst = p.inst;
       return {
         raid: true, mode: "raid", hints: 0, get aiming() { return inst.aiming; },
@@ -120,10 +120,13 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, al
         get over() { return crowd.over; }, get won() { return crowd.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
         get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return crowd.width; }, get height() { return crowd.height; },
         get map() { return crowd.map; }, get v2() { return inst.v2; }, get focus() { return !!crowd.focus; },
-        get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
+        get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0, ...(cardMode ? { cards: r.cards || 0 } : {}) }; },
       };
     },
     engine: {
+      cardAnswer: (bb, ans) => forMe(CB.cardAnswer(crowd, ans)),
+      cardCancel: () => forMe(CB.cardCancel(crowd)),
+      cancelWait: () => cancelWait(crowd.byId.get(me).inst),
       step: (bb, dt) => forMe(CB.step(crowd, dt)),
       answer: (bb, choice) => forMe(CB.answer(crowd, me, choice)),
       input: (bb, cmd) => CB.input(crowd, cmd, me),

@@ -14,6 +14,7 @@ import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS, TYPES, defenceOf } from "./data.js";
 import { elementOfVersion } from "./raidelements.js";
 import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidVersion, raidWords, scriptOf } from "./raid.js";
+import { RAID_TUNE } from "./battleform.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
@@ -149,7 +150,8 @@ async function practice(bossId) {
   const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
   const pool = rentalPool(weekNumber(new Date()));
   const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
-  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), look: raidVersion(bossId), focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair") });
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), look: raidVersion(bossId), focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair"),
+    cardMode: feature("battle_same"), tune: feature("battle_same") ? RAID_TUNE : {} });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
