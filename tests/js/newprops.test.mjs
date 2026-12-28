@@ -36,7 +36,7 @@ test("in every area: the map is untouched, the choice is settled by the place, a
     for (const p of m.props) {
       const n = NP.wears(m, p); assert.equal(n, NP.wears(m, { ...p })); if (!NP.WEAR_IDS.includes(p.id)) { assert.equal(n, null); continue; }
       assert.ok(n, p.id); (worn[p.id] = worn[p.id] || {})[n] = (worn[p.id][n] || 0) + 1;
-      const [w, h] = size(n), info = battlemap.PROPS[p.id]; assert.ok(h <= Math.max(info.size[1], 32), `${p.id} ${n}`); assert.ok(w <= info.foot * 16 + 32);
+      const [strip, h] = size(n), w = strip / (n === "great_falls" ? 4 : 1), info = battlemap.PROPS[p.id]; assert.ok(h <= Math.max(info.size[1], 32), `${p.id} ${n}`); assert.ok(w <= info.foot * 16 + 32);
       const i = p.y * m.cols + p.x; if (/_c$|^bush_b$|^mushroom_b$/.test(n) && info.foot === 1) assert.ok(!m.propTiles[i - 1] && !m.propTiles[i + 1], `${n} at ${p.x}, ${p.y}`);
       if (n === "rock_big") assert.ok(["sand", "wet_sand", "red_sand"].includes(m.tiles[i]));
     }
@@ -44,6 +44,15 @@ test("in every area: the map is untouched, the choice is settled by the place, a
   }
   for (const id of ["boulder", "bush", "mushroom", "tree_willow", "palm"]) assert.ok(Object.keys(worn[id]).length >= 2, `${id}: ${JSON.stringify(worn[id])}`);
   for (const id of ["boulder", "bush"]) for (const [n, k] of Object.entries(worn[id])) assert.ok(k / Object.values(worn[id]).reduce((a, b) => a + b) < 0.8, `${id} ${n}`);
+});
+
+test("the second set (2026-12-28): round trees mixed evenly, the falls keep today's pace and hold still with reduce motion, the pads keep their strips", () => {
+  const n = {}; for (let x = 1; x < 60; x++) for (let y = 1; y < 60; y++) { const k = NP.wears({ cols: 99, rows: 99, tiles: [], propTiles: null }, { id: "tree", x, y, w: 2 }); n[k] = (n[k] || 0) + 1; }
+  assert.equal(Object.keys(n).length, 3); for (const k of Object.values(n)) assert.ok(k > 3481 * 0.28 && k < 3481 * 0.39, JSON.stringify(n));
+  assert.equal(size("great_falls")[0], 4 * battlemap.PROPS.great_falls.size[0]); assert.equal(size("great_falls")[1], battlemap.PROPS.great_falls.size[1]);
+  assert.match(src("newprops.js"), /propFrame\(p, now, calm\(\)\)/); assert.match(src("livebattle-ui.js"), /propsDrawer\(\{ map, want, calm \}\)/);
+  for (const [id, some] of [["willow", true], ["mistmere", false]]) { const m = area(id, 4).map, l = m.decals.filter((d) => d.id === "lily_pads"); assert.ok(l.length); if (some) assert.ok(l.every((d) => NP.afloat(m, d)), "Willow falls' pads all float"); else assert.ok(l.some((d) => !NP.afloat(m, d)), "those on the mud keep today's picture"); }
+  assert.deepEqual(size("lily_pad"), [16, 16]); assert.deepEqual(size("lily_pad_big"), [24, 16]);
 });
 
 test("only a pale creature on pale ground gets the darker shadow", () => { assert.ok(isPale(0.4, 174)); assert.ok(!isPale(0.4, 93)); assert.ok(!isPale(0.04, 174)); assert.ok(!isPale(0.4, -1)); });

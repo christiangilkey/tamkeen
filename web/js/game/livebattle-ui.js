@@ -346,7 +346,8 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame, twin }) : null; // (Adventure's own pictures)
+  const NEWPROPS = ADV && feature("adv_new_props") ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
@@ -430,7 +431,7 @@ export function runLiveBattle(setup, vocab) {
     for (const d of map.decals || []) {
       if (d.x >= x0 + w0 || d.y >= y0 + h0 || d.x + 64 <= x0 || d.y + 64 <= y0) continue;
       const info = kinds[d.id];
-      const img = info && want(info.art);
+      const img = info && ((NEWPROPS && NEWPROPS.swap(info.art, d)) || want(info.art));
       if (!img) continue;
       const [w, hgt] = info.size || [16, 16];
       if (d.flip) { g.save(); g.translate(d.x + w, d.y); g.scale(-1, 1); g.drawImage(img, (d.v || 0) * w, 0, w, hgt, 0, 0, w, hgt); g.restore(); }
@@ -439,7 +440,6 @@ export function runLiveBattle(setup, vocab) {
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
   const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null }) : null;
-  const NEWPROPS = ADV && feature("adv_new_props") ? propsDrawer({ map, want }) : null; // (newprops.js: the same props in new pictures)
   function paintGround(now) {
     const g = ground.getContext("2d");
     if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; return; }
@@ -1209,7 +1209,7 @@ export function runLiveBattle(setup, vocab) {
     return k;
   }
   function drawProp(p, now) {
-    if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null)) return;
+    if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null, now)) return;
     const info = PROPS[p.id];
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
