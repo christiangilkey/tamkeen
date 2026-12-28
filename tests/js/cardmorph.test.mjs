@@ -65,6 +65,21 @@ for (const [say, w] of [["a short word", word(5)], ["one letter", word(1)], ["ri
   });
 }
 
+test("a picture of another size, in smaller pixels, opens as large and is whole until it breaks", () => {
+  const p = planMorph({ ...fromHand, px: 2, pic: picture(38, 26, (x, y) => ((x + y) % 3 ? [250, 200, 120, 255] : [40, 40, 60, 255])) }, { w: 183, h: 168, s: 2, paper: { width: 183, height: 168 }, word: word(5) }, { colours: ["#111111", "#222222", "#333333"] });
+  assert.deepEqual([p.at.w * 2, p.at.h * 2], [38 * 2 * 2, 26 * 2 * 2], "twice its size in the hand, in px");
+  assert.equal(p.stays.length, 38 * 26);
+  assert.ok(p.bits.length <= 500);
+  const { pen } = cover();
+  assert.equal(morphFrame(MORPH.read + 100, p, pen).bits, 0);
+});
+
+test("nothing on the word card can be pressed before it is there: the reviewer waits, as under a spot check", () => {
+  assert.match(read("web/js/game/battlecard.js"), /wait: show\.waits \}/);
+  assert.match(read("web/js/game/reviewplay.js"), /hold: \(\) => [^\n]*moves\.wait\(\)/);
+  assert.match(read("web/js/game/livebattle-ui.js"), /if \(SHOWS && SHOWS\.morphs && b\.quiz && b\.quiz\.card\) return;/);
+});
+
 test("which way a text runs is seen from its letters, one line of them", () => {
   assert.equal(readsLeft(word(6).letters), false);
   assert.equal(readsLeft(word(6, { rtl: true }).letters), true);

@@ -5,7 +5,8 @@
 // Prototype cards_morph. cardmorph-ui.js calls it: it takes the hand's card as a picture (`from`), measures the word card
 // (`to`) and lays one canvas over the battle. The attack, and the time a card is looked at, don't wait for any of this.
 //   from    {x, y: its middle in css px from the SHEET's corner, s: css px to one of its pixels, turn: its lean in degrees,
-//           leans: [{deg, pic, w, h}] it as a picture with its words at a few leans from `turn` to 0, pic: the move's picture}
+//           leans: [{deg, pic, w, h}] it as a picture with its words at a few leans from `turn` to 0, pic: the move's picture,
+//           px: css px to one of that picture's pixels in the art (cardart.js pxOf)}
 //   to      {w, h, s: the word card in its own pixels, paper: its blank sheet, word: wordPicture(its big text, ..), rtl}
 //
 // WHY THERE IS NO JUMP: the word card stays the page's own element. From GROWN on it lies underneath, and the canvas covers it
@@ -13,6 +14,8 @@
 //
 // Everything is counted in cells, the big card's own pixels (`to.s` css px): whole pixels, nothing blurred or squeezed.
 // morphFrame(t, plan, pen) knows no clock and no page: the same time gives the same picture.
+
+import { ART_PX, HAND_ART, picIn } from "./cardart.js";
 
 /** How long all of it takes, ms: the one number for making it slower or quicker. */
 export const MORPH_MS = 580;
@@ -125,11 +128,11 @@ function shining(pic) {
 
 /** Everything that can be worked out beforehand (a few ms, once, as the card is pressed). `from`, `to`: see the top. */
 export function planMorph(from, to, { colours }) {
-  const s = to.s, r = from.s / s, rtl = !!to.rtl, cells = to.word ? cellsOf(to.word, s) : { full: [], thin: [] };
+  const s = to.s, r = from.s / s, { width: PW, height: PH } = from.pic, rtl = !!to.rtl, cells = to.word ? cellsOf(to.word, s) : { full: [], thin: [] };
   const box = to.word ? { x: Math.floor(to.word.x / s) - 1, y: Math.floor(to.word.y / s) - 1, w: Math.ceil(to.word.w / s) + 3, h: Math.ceil(to.word.h / s) + 3 } : { x: to.w / 2 - 20, y: to.h / 2 - 8, w: 40, h: 16 };
-  const p = { from, to, colours, r, rtl, box, start: { x: from.x / s, y: from.y / s, w: 33 * r, h: 46 * r }, scale: Math.max(1, Math.round(6 / s)) };
+  const p = { from, to, colours, r, rtl, box, start: { x: from.x / s, y: from.y / s, w: HAND_ART.w * r, h: HAND_ART.h * r }, small: picIn(from.pic), scale: Math.max(1, Math.round((2 * (from.px || ART_PX)) / s)) }; // (the picture opens to twice its size)
   const m = p.scale;
-  p.at = { x: Math.round(box.x + box.w / 2 - (25 * m) / 2), y: Math.round(Math.min(box.y + box.h / 2, to.h * 0.5) - (14 * m) / 2), w: 25 * m, h: 14 * m };
+  p.at = { x: Math.round(box.x + box.w / 2 - (PW * m) / 2), y: Math.round(Math.min(box.y + box.h / 2, to.h * 0.5) - (PH * m) / 2), w: PW * m, h: PH * m };
   p.mid = { x: p.at.x + p.at.w / 2, y: p.at.y + p.at.h / 2 };
 
   // Which letter is a cell part of, and when is that one's turn?
@@ -149,7 +152,7 @@ export function planMorph(from, to, { colours }) {
 
   // From where: the brightest pixels if they are enough. In the order of reading on both sides: short ways, letter by letter.
   const src = [];
-  for (const q of shining(from.pic)) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) src.push({ x: p.at.x + q.x * m + i, y: p.at.y + q.y * m + j, c: q.c, l: q.l, px: q.x + q.y * 25 });
+  for (const q of shining(from.pic)) for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) src.push({ x: p.at.x + q.x * m + i, y: p.at.y + q.y * m + j, c: q.c, l: q.l, px: q.x + q.y * PW });
   const across = (a, b) => (rtl ? b.x - a.x : a.x - b.x) || a.y - b.y, bright = src.filter((q) => q.l > 150), pool = (bright.length >= dst.length ? bright : src).sort(across), used = new Set();
   dst.sort((a, b) => a.u - b.u || across(a, b));
   p.size = size;
@@ -167,7 +170,7 @@ export function planMorph(from, to, { colours }) {
   const until = new Map();
   for (const [px, at] of [...p.bits.map((b) => [b.f.px, b.at]), ...p.spare.map((q) => [q.px, q.at])]) until.set(px, Math.min(until.get(px) ?? 1e9, at));
   p.stays = [];
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 25; x++) p.stays.push({ x, y, until: until.get(x + y * 25) ?? 150 + 115 * wave(x / 25, rtl) + 35 * chance(x, y, 9) });
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) p.stays.push({ x, y, until: until.get(x + y * PW) ?? 150 + 115 * wave(x / PW, rtl) + 35 * chance(x, y, 9) });
   p.gone = Math.max(...p.stays.map((q) => q.until));
   p.first = Math.min(...p.stays.map((q) => q.until));
   p.solid = cells.full.filter((c) => c[2] > 0.6);
@@ -176,7 +179,7 @@ export function planMorph(from, to, { colours }) {
 
 /** One picture of it, `t` ms after the press (0..MORPH.end). -> { real: the page's own card may lie underneath now, bits: pixels on their way } */
 export function morphFrame(t, p, pen) {
-  const { from, to, colours, at, scale: m, box, r } = p;
+  const { from, to, colours, at, box, r } = p, { width: PW, height: PH } = from.pic, place0 = HAND_ART.pic;
   pen.wipe();
   if (t >= MORPH.end) return { real: true, bits: 0 };
   if (t < MORPH.lift) { rise(Math.max(0, t), p, pen); return { real: false, bits: 0 }; }
@@ -186,10 +189,10 @@ export function morphFrame(t, p, pen) {
   if (real) open(span(t, ...C.open), p, pen);
 
   // the picture on its way up to the word's place, growing; then what is left of it
-  const w = Math.round(mix(25 * r, at.w, b.k)), h = Math.round(mix(14 * r, at.h, b.k)); // (always at its share of the card)
-  const x = Math.round(b.x + mix(0.5, p.mid.x / to.w, b.k) * b.w - w / 2), y = Math.round(b.y + mix(11 / 46, p.mid.y / to.h, b.k) * b.h - h / 2);
-  if (t < p.first) { pen.rect(x - 1, y - 1, w + 2, h + 2, INK); pen.img(from.pic, 0, 0, 25, 14, x, y, w, h); return { real, bits: 0 }; }
-  if (t < p.gone) for (const q of p.stays) if (t < q.until) { const a = Math.round((q.x * w) / 25), z = Math.round(((q.x + 1) * w) / 25), c = Math.round((q.y * h) / 14), e = Math.round(((q.y + 1) * h) / 14); pen.img(from.pic, q.x, q.y, 1, 1, x + a, y + c, z - a, e - c); }
+  const w = Math.round(mix(p.small.w * r, at.w, b.k)), h = Math.round(mix(p.small.h * r, at.h, b.k)); // (always at its share of the card)
+  const x = Math.round(b.x + mix(0.5, p.mid.x / to.w, b.k) * b.w - w / 2), y = Math.round(b.y + mix((place0.y + place0.h / 2) / HAND_ART.h, p.mid.y / to.h, b.k) * b.h - h / 2);
+  if (t < p.first) { pen.rect(x - 1, y - 1, w + 2, h + 2, INK); pen.img(from.pic, 0, 0, PW, PH, x, y, w, h); return { real, bits: 0 }; }
+  if (t < p.gone) for (const q of p.stays) if (t < q.until) { const a = Math.round((q.x * w) / PW), z = Math.round(((q.x + 1) * w) / PW), c = Math.round((q.y * h) / PH), e = Math.round(((q.y + 1) * h) / PH); pen.img(from.pic, q.x, q.y, 1, 1, x + a, y + c, z - a, e - c); }
 
   // round the picture's middle, a flat turn that opens a little, and over it more and more the way to the letter
   const gx = x - at.x, gy = y - at.y; // (the card may still grow by a cell or two)

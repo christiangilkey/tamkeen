@@ -323,6 +323,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
   }
 
   const show = {
+    morphs: !!morph,
     /** An attack was pressed: its button lifts, and its place is remembered (the cards are still to load). */
     open() {
       show.end();
@@ -398,6 +399,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     },
     size: () => sizeNow(),
     marking: () => !!marked,
+    /** The word card isn't there yet (cards_morph): a press only skips to it. */
+    waits: () => !!morph && morph.waits(),
     leaving: () => back >= 0,
     /** Cancelled: both cards go back into the button. */
     async back() {

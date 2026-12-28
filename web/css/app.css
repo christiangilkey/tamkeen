@@ -6413,7 +6413,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
    an upright strip as high as the hand, side by side with no gap, and draws nothing itself: its card (.lh-card) leans and
    overlaps in it (cardhand.js). The strips are what a finger touches, 76 by 96 at the least. The art team's card is 33 by 46
    game pixels (cardart.js), --lh-px px each; everything on it is placed in those. Dark ink on papyrus, 7 to 1. */
-.live-wrap.cards-hand { --lh-px: clamp(2.5px, .705vw, 3px); /* (four side by side, no name or number under its neighbour, at 360 as at 430) */ --lh-high: calc(46 * var(--lh-px) + 12px); }
+.live-wrap.cards-hand { --lh-px: clamp(min(2.5px, var(--art-px)), .705vw, var(--art-px)); /* (--art-px: cardart.js ART_PX) */ /* (four side by side, no name or number under its neighbour, at 360 as at 430) */ --lh-high: calc(46 * var(--lh-px) + 12px); }
 .live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(76px, calc(31 * var(--lh-px))); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
   height: var(--lh-high); max-height: none; padding: 0 var(--s-8); margin-top: var(--s-8); touch-action: none; clip-path: inset(-96px -24px -8px -24px); position: relative; z-index: 2; /* (a lifted card lies over the Jump bar) */ }
 .live-wrap.cards-hand.cards-hand .lb-side .lb-move { display: block; height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; touch-action: none; animation: none; user-select: none; -webkit-user-select: none; }
@@ -6442,7 +6442,7 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
 .cards-hand .lh-card.pc-lift { translate: 0 calc(-1 * var(--s-16)); }
 /* what a card says: its picture and its element's seal, its name, its strength and how long it rests */
 .lh-pic, .lh-seal { position: absolute; background: center / 100% 100% no-repeat; }
-.lh-pic { left: calc(4 * var(--lh-px)); top: calc(4 * var(--lh-px)); width: calc(25 * var(--lh-px)); height: calc(14 * var(--lh-px)); background-image: var(--lh-pic); }
+.lh-pic { left: calc(4 * var(--lh-px)); top: calc(4 * var(--lh-px)); width: calc(25 * var(--lh-px)); height: calc(14 * var(--lh-px)); background-image: var(--lh-pic); background-size: contain; }
 .lh-seal { left: 0; top: 0; width: calc(11 * var(--lh-px)); height: calc(11 * var(--lh-px)); background-image: var(--lh-seal); }
 .cards-hand .lh-card .lb-mt { display: contents; }
 .cards-hand .lh-card strong, .cards-hand .lh-card .lb-cd { text-shadow: none; color: var(--papyrus-ink); }
@@ -6485,10 +6485,10 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
 @keyframes lh-rise { from { translate: 0 80%; } }
 @media (max-width: 379px) { .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } }
 @media (orientation: landscape) and (max-height: 560px) { /* (a phone on its side: the hand's column is as wide as four strips, the last card whole) */
-  .live-wrap.cards-hand { --lh-px: clamp(2.5px, .325vw, 3px); }
+  .live-wrap.cards-hand { --lh-px: clamp(min(2.5px, var(--art-px)), .325vw, var(--art-px)); }
   .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) clamp(328px, 42%, 372px); }
 }
-@media (min-width: 900px) and (min-height: 561px) { .live-wrap.cards-hand { --lh-px: 4px; } }
+@media (min-width: 900px) and (min-height: 561px) { .live-wrap.cards-hand { --lh-px: calc(var(--art-px) + 1px); } }
 @media (prefers-reduced-motion: reduce) {
   .cards-hand .lh-card, .cards-hand:not(.rp-on) .lh-card { transition: none; animation: none; }
   .cards-hand .lb-move:is(.lifted, .holding, .full, :hover, :focus-visible):not(.resting) .lh-card { transform: translateY(var(--low)) rotate(var(--lean)); background-image: var(--lh-lit); }

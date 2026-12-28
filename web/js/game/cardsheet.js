@@ -1,4 +1,7 @@
-// Made by tools/game_art/pack_cards.py: where each picture lies in game-art/cards/sheet.png, [x, y, w, h].
+// Made by tools/game_art/pack_cards.py: where each picture lies in game-art/cards/sheet.png, [x, y, w, h], and a fifth number
+// where one of its pixels isn't ART_PX px on a phone.
+/** How many px on a phone's screen one pixel of the cards' art is: the one place that says it (cardart.js hands it on). */
+export const ART_PX = 3;
 export const SHEET = {
   button_no: [168, 306, 16, 20],
   button_show: [168, 326, 16, 16],

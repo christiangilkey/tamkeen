@@ -9,12 +9,12 @@
 // a controller stands for. Cancel and Esc are heard: they cancel.
 
 import { MORPH, linesOf, paintLines, readsLeft, runMorph, wordPicture } from "./cardmorph.js";
-import { GLOW, PLAIN, paper, part, partUrl } from "./cardart.js";
+import { GLOW, HAND_ART, PLAIN, paper, part, partUrl, picIn, pxOf } from "./cardart.js";
 import { scaleOf } from "./cardpaper.js";
 
-const CARD = { w: 33, h: 46 }, AIR = 12; // (a hand's card in its own pixels; room round it for its lean)
-/** A press by a controller is heard twice: here, and as what it stands for, at once after. */
-const PAD_MS = 80;
+const CARD = HAND_ART, AIR = 12; // (room round a card for its lean, in its own pixels)
+/** A press by a controller is heard twice: here, and as what it stands for, at once after or as it is let go (gamepad.js). */
+const PAD_MS = 250;
 const dprOf = () => window.devicePixelRatio || 1;
 /** Lean, size and middle of a card as it stands on the screen. */
 export function standing(card, css) {
@@ -32,12 +32,14 @@ function faces(card, art, degs) {
   const r = card.getBoundingClientRect(), px = r.width / CARD.w, cx = r.left + r.width / 2, cy = r.top + r.height / 2, all = [];
   const pics = [[part(...(resting ? art.back : lit ? art.lit : art.face)), r.left, r.top, CARD.w, CARD.h]];
   if (!resting) {
-    pics.push([part(...art.pic), r.left + 4 * px, r.top + 4 * px, 25, 14], [part(...art.seal), r.left, r.top, 11, 11]);
+    const pic = part(...art.pic), p = CARD.pic, at = pic && picIn(pic);
+    if (pic) pics.push([pic, r.left + (p.x + (p.w - at.w) / 2) * px, r.top + (p.y + (p.h - at.h) / 2) * px, at.w, at.h]);
+    pics.push([part(...art.seal), r.left, r.top, CARD.seal, CARD.seal]);
     for (const [name, el] of [[art.sign, card.querySelector(".lb-cd")], [art.wait, card.querySelector(".lh-rest")]]) {
       const b = name && el && el.textContent && el.getBoundingClientRect();
-      if (b && b.width) pics.push([part(name), b.left, b.top + b.height / 2 - 2.5 * px, 5, 5]);
+      if (b && b.width) pics.push([part(name), b.left, b.top + b.height / 2 - (CARD.sign / 2) * px, CARD.sign, CARD.sign]);
     }
-    for (const d of card.querySelectorAll(".pc-dot")) { const b = d.getBoundingClientRect(); if (d.dataset.part && b.width) pics.push([part(d.dataset.part), b.left, b.top, 5, 5]); }
+    for (const d of card.querySelectorAll(".pc-dot")) { const b = d.getBoundingClientRect(); if (d.dataset.part && b.width) pics.push([part(d.dataset.part), b.left, b.top, CARD.sign, CARD.sign]); }
   }
   for (const el of card.querySelectorAll("strong, .lb-cd, .lh-rest, .pc-more")) { const l = linesOf(el).lines; if (l.length) all.push(...l.map((x) => ({ ...x, css: { fontStyle: x.css.fontStyle, fontWeight: x.css.fontWeight, fontSize: x.css.fontSize, fontFamily: x.css.fontFamily, direction: x.css.direction, color: x.css.color, letterSpacing: x.css.letterSpacing } }))); }
   [st.transform, st.animation] = [was[0], was[2]];
@@ -112,11 +114,13 @@ export function newMorph({ clock = () => performance.now(), pads = () => () => {
   };
   const go = (t, more) => {
     const { box, c, k, at, to } = t, me = hand.me;
-    run = runMorph({ canvas, at, to, colours: GLOW[hand.glow] || PLAIN, real, clock, from: { x: me.x - box.left, y: me.y - box.top, s: me.s, turn: me.turn, leans: me.faces, pic: part(...hand.art.pic) }, each: others(c, k), ...more });
+    run = runMorph({ canvas, at, to, colours: GLOW[hand.glow] || PLAIN, real, clock, from: { x: me.x - box.left, y: me.y - box.top, s: me.s, turn: me.turn, leans: me.faces, pic: part(...hand.art.pic), px: pxOf(hand.art.pic[0]) }, each: others(c, k), ...more });
   };
 
   return {
     on,
+    /** Nothing on the word card may be pressed yet. */
+    waits: () => on() || clock() < quiet,
     /** An attack was pressed: `card` is its card in the hand. It stands still from now on, until its word card is there. */
     take(card, glow) {
       this.end();

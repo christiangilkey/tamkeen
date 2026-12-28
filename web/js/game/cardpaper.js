@@ -2,10 +2,10 @@
 // lies in the reviewer's own card, so it flies, turns and is dragged with it, and reaches down under the answer buttons,
 // which stand on it. Only looks: every part of the reviewer stays where and what it is.
 
-import { paper, partUrl, urlOf } from "./cardart.js";
+import { ART_PX, paper, partUrl, urlOf } from "./cardart.js";
 
-/** How many screen pixels a game pixel of the card is: 3, or 2 where there is little room (a small phone, one on its side). */
-export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? 3 : 2);
+/** How many screen pixels a game pixel of the card is: ART_PX, and 2 at the most where there is little room (a small phone, one on its side). */
+export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? ART_PX : Math.min(2, ART_PX));
 /** The sheet's size in game pixels, `foot` px longer than the card. */
 export const sheetOf = (cardW, cardH, foot, s) => ({ w: Math.floor(cardW / s), h: Math.floor((cardH + foot) / s) });
 

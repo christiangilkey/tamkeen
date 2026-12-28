@@ -7,7 +7,17 @@
 //   paper(w, h, element)   a big card's sheet of any size, its frame built from the nine tiles, never squeezed
 //   urlOf(canvas)          the same for a stylesheet
 
-import { SHEET } from "./cardsheet.js";
+import { ART_PX, SHEET } from "./cardsheet.js";
+
+// How large the art is drawn. ART_PX (cardsheet.js) is the only number to change when the artist changes the size of a pixel:
+// the word card, the hand and the morph between them all take it from here.
+export { ART_PX };
+/** How many px on a phone one pixel of the picture `name` is. */
+export const pxOf = (name) => (SHEET[name] && SHEET[name][4]) || ART_PX;
+/** A card of the hand in its own pixels, and where on it things lie: the place of its picture, its seal, a sign. */
+export const HAND_ART = { w: 33, h: 46, pic: { x: 4, y: 4, w: 25, h: 14 }, seal: 11, sign: 5 };
+/** A picture `w` x `h` as large as it fits in the hand card's place for one, never squeezed: its size there in the card's pixels. */
+export const picIn = ({ width: w, height: h }) => { const k = Math.min(HAND_ART.pic.w / w, HAND_ART.pic.h / h); return { w: w * k, h: h * k }; };
 
 /** Each element's [dark, middle, light], in place of the sheet's own three greys. */
 export const GLOW = {
@@ -73,9 +83,10 @@ export function urlOf(c, key = "") {
 /** A single picture for a stylesheet. */
 export const partUrl = (name, element = "", second = "") => (sheet ? urlOf(part(name, element, second), `${name}/${element}/${second}`) : "none");
 
-/** The picture on a hand card for move `m` of `element` ("" none): one for each kind of move, two for each element's attacks
- *  (`wide_` for a burst or a column). */
-export function pictureFor(m, element = "") {
+/** The picture on a hand card for move `m` of `element` ("" none): its own (`move_<id>`) where the artist has drawn one; else one
+ *  for each kind of move, two for each element's attacks (`wide_` for a burst or a column). */
+export function pictureFor(m, element = "", sheet = SHEET) {
+  if (sheet[`move_${m.id}`]) return `move_${m.id}`;
   if (m.style === "strike") return m.aim === "homing" ? "picture_homing" : GLOW[element] ? `picture_${m.aim === "burst" || m.aim === "column" ? "wide" : "strike"}_${element}` : "picture_tackle";
   return `picture_${{ power: "boost" }[m.style] || m.style}`;
 }

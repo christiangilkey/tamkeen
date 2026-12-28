@@ -63,7 +63,7 @@ import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
 import { artPx, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
 import { newMorph } from "./cardmorph-ui.js";
-import { cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
+import { ART_PX, cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -326,7 +326,7 @@ export function runLiveBattle(setup, vocab) {
   const $ = (q) => el.querySelector(q);
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   if (SAME) el.classList.add("lb-same");
-  if (HAND) el.classList.add("cards-hand");
+  if (HAND) { el.classList.add("cards-hand"); el.style.setProperty("--art-px", `${ART_PX}px`); }
   // (battle_same) the line under the picture, as Adventure's: which battle it is, a raid's tags, the hint cards found
   const lineEl = SAME && !ADV ? h(`<div class="lb-foot adv-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
   if (lineEl) {
@@ -2465,6 +2465,7 @@ export function runLiveBattle(setup, vocab) {
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   function paintMoves() {
+    if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
       if (!m.id || m.full || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
       const s = v.moves.find((x) => x.id === m.id);
