@@ -87,11 +87,15 @@ export function mumblerDress({ ctx, want, base }) {
     if (!big) { if (f.show.hears !== "ears" || now - m.stepAt < 600) return; m.stepAt = now; }
     m.sounds.push({ x: e.x, y: e.y, big, at: now }); if (m.sounds.length > 6) m.sounds.shift();
   }
-  function sound(q, now, hx, hy) {
-    const calm = wantsCalm(), s = (now - q.at) / 700, k = calm ? 0.5 : s, col = q.big === 2 ? GOLD : q.big ? PALE : GREY, r = 6 + k * [14, 26, 42][q.big];
+  const COL = [GREY, PALE, GOLD];
+  function noise(q, now) {
+    const calm = wantsCalm(), s = (now - q.at) / 700, k = calm ? 0.5 : s, col = COL[q.big], r = 6 + k * [14, 26, 42][q.big];
     see(calm ? 0.8 : 1.3 * (1 - s), () => { if (q.big) ring(q.x, q.y, r, INK, q.big + 2); ring(q.x, q.y, r, col, Math.max(1, q.big)); });
-    if (!q.big || (!calm && s > 0.8)) return;
-    const dx = hx - q.x, dy = hy - (q.y - 6), g = Math.atan2(dy, dx); // (and on to his ears)
+  }
+  /** And on through the air to his ears. */
+  function arcs(q, now, hx, hy) {
+    const calm = wantsCalm(), s = (now - q.at) / 700, col = COL[q.big]; if (!q.big || (!calm && s > 0.8)) return;
+    const dx = hx - q.x, dy = hy - (q.y - 6), g = Math.atan2(dy, dx);
     for (let w = 0; w < 3; w++) { const at = calm ? 0.25 + w * 0.25 : s / 0.7 - w * 0.13; if (at <= 0.04 || at >= 1) continue; const rr = 9 - w * 2; for (const [c, z] of [[INK, 4], [col, 2]]) ring(q.x + dx * at - Math.cos(g) * rr, q.y - 6 + dy * at - Math.sin(g) * rr, rr, c, z, { a0: g - 0.9, span: 1.8, flat: 1 }); }
   }
   function chain(c, T) {
@@ -135,7 +139,8 @@ export function mumblerDress({ ctx, want, base }) {
       if (!want(file("idle"))) { base.ground(f, now, v); return; }
       if (f.leaving) return;
       const s = f.show, T = s.now || 0, calm = wantsCalm();
-      if (s.hears === "ears") for (const c of s.chains) if (c.ready) { const on = Math.hypot(c.x - f.x, c.y - f.y) <= s.near; see(on ? 1 : 0.55, () => { if (on) ring(c.x, c.y, s.near, INK, 4); ring(c.x, c.y, s.near, on ? GOLD : PALE, on ? 2 : 1, on ? {} : { gap: 10 }); }); } // (how near those ears must be for it to hurt: whole and gold when they are)
+      const c = s.hears === "ears" ? s.chains.filter((q) => q.ready).sort((p, q) => Math.hypot(p.x - v.me.x, p.y - v.me.y) - Math.hypot(q.x - v.me.x, q.y - v.me.y))[0] : null; if (c) { const on = Math.hypot(c.x - f.x, c.y - f.y) <= s.near; see(on ? 1 : 0.55, () => { if (on) ring(c.x, c.y, s.near, INK, 4); ring(c.x, c.y, s.near, on ? GOLD : PALE, on ? 2 : 1, on ? {} : { gap: 10 }); }); } // (the one nearest you: how near those ears must be for it to hurt, whole and gold when they are)
+      const m = memo(f); hear(f, m, now); m.sounds = m.sounds.filter((q) => now - q.at < 700); for (const q of m.sounds) noise(q, now); // (on the floor, so a warning lies over them)
       const e = s.ear; if (!e) return;
       see(0.12, () => { ctx.fillStyle = PALE; ctx.beginPath(); ctx.ellipse(R(e.x), R(e.y), s.off, s.off * 0.8, 0, 0, TURN); ctx.fill(); });
       see(0.8, () => { ring(e.x, e.y, s.off, INK, 3); ring(e.x, e.y, s.off, PALE, 1); }); // (inside it he hears you)
@@ -153,7 +158,7 @@ export function mumblerDress({ ctx, want, base }) {
         } // (the murmur itself, rolling out: the shared ring, livebattle-ui.js)
       }
       if (v.adv && v.adv.shine) v.adv.shine.push({ x: f.x + face * 6, y: f.y - 50, r: 92, k: 0.55 }, ...(s.ear ? [{ x: s.ear.x, y: s.ear.y, r: s.off + 8, k: 0.4 }] : [])); // (in the dark he, and the place he listens to, are always seen)
-      hear(f, m, now); m.sounds = m.sounds.filter((q) => now - q.at < 700); for (const q of m.sounds) sound(q, now, hx, hy);
+      for (const q of m.sounds) arcs(q, now, hx, hy);
       const n = s.streak || 0; // blows he never heard, one after another
       for (let q = 0; q < 4; q++) { const px = R(f.x) - 15 + q * 10, py = R(f.y) + 11; ctx.fillStyle = INK; ctx.fillRect(px - 4, py - 4, 8, 8); ctx.fillStyle = q < n ? GOLD : IRON; if (q < n) ctx.fillRect(px - 3, py - 3, 6, 6); else ctx.fillRect(px - 2, py - 1, 4, 2); }
       if (s.last && s.last.ok && T - s.last.at < 0.5) { const t = calm ? 0.5 : (T - s.last.at) / 0.5; for (let q = 0; q < 8; q++) { const a = q * 0.785 + 0.4, d = 16 + 22 * t; ctx.fillStyle = INK; ctx.fillRect(R(f.x + Math.cos(a) * d) - 2, R(f.y - 48 + Math.sin(a) * d) - 2, 5, 5); ctx.fillStyle = q % 2 ? PALE : GOLD; ctx.fillRect(R(f.x + Math.cos(a) * d) - 1, R(f.y - 48 + Math.sin(a) * d) - 1, 3, 3); } }

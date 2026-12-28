@@ -53,7 +53,7 @@ test("a rush carries him over the ground in the drawing, not in one jump; he sta
   const a = D.frame(f, 1200).dx, b = D.frame(f, 1280).dx; assert.equal(a, -120); assert.ok(b > a && b < 0); assert.ok(D.frame(f, 1400).dx === 0); f.x = 200; assert.equal(D.frame(f, 3000).dx, 0, "anything else moves him at once");
 });
 test("what he hears is seen: rings where it was, arcs to his ears; loud is bigger; the same with less movement, still", () => {
-  const { D } = screen(), run = (what, now) => { const f = foe({ id: `${what}${now}` }, { ear: { x: 100, y: 230, at: 4.99, what } }), v = { adv: { area: "dungeon", foes: [f] }, zones: [] }; D.fx(v, now); dots.length = 0; D.fx(v, now + 250); return dots.filter(([c]) => c === (what === "splash" ? "#c7dcd0" : "#f9c22b")); };
+  let under = 0; const { D } = screen(), run = (what, now) => { const f = foe({ id: `${what}${now}` }, { ear: { x: 100, y: 230, at: 4.99, what } }), v = { me: { x: 0, y: 0 }, adv: { area: "dungeon", foes: [f] }, zones: [] }; D.ground(v, now); D.fx(v, now); dots.length = 0; D.ground(v, now + 250); under = dots.length; D.fx(v, now + 250); return dots.filter(([c]) => c === (what === "splash" ? "#c7dcd0" : "#f9c22b")); };
   const loud = run("blow", 0), soft = run("splash", 0); assert.ok(loud.length > 20 && soft.length > 10);
   const wide = (l) => Math.max(...l.map(([, x]) => x).filter((x) => x < 170)) - Math.min(...l.map(([, x]) => x)); assert.ok(wide(loud) > 0); assert.ok(loud.some(([, x]) => x > 118) , "an arc is on its way to him");
   calm = true; const still = [0, 5000].map((n) => JSON.stringify(run("blow", n))); calm = false; assert.equal(still[0], still[1]);
@@ -61,6 +61,12 @@ test("what he hears is seen: rings where it was, arcs to his ears; loud is bigge
 test("the slam's dust stays where it hurts; he and the place he listens to are lit in the dark", () => {
   const slam = read(`${DIR}slam_dust.png`); let m = 0; for (let y = 0; y < slam.h; y++) for (let x = 0; x < slam.w; x++) if (slam.px[(y * slam.w + x) * 4 + 3]) m = Math.max(m, Math.abs((x % 64) + 0.5 - 32)); assert.ok(m <= H.HEAR_MOVES.find((q) => q.id === "mumbler_slam").zone.r + HIT_R);
   const { D } = screen(), v = { adv: { shine: [], foes: [foe({}, { ear: { x: 100, y: 230, at: 0, what: "blow" } })] }, zones: [] }; D.fx(v, 0); assert.deepEqual(v.adv.shine.map((l) => l.x), [194, 100]);
+});
+test("the rings of a noise lie on the floor, so a warning lies over them; only the ready chain nearest you shows its ring", () => {
+  const { D } = screen(), chain = (x, ready = true) => ({ x, y: 300, at: -99, state: "hangs", ready }), v = (chains, ear = null) => ({ me: { x: 300, y: 300 }, zones: [], adv: { area: "dungeon", foes: [foe({ id: 77 }, { hears: "ears", near: 64, off: 40, chains, ear })] } });
+  const xs = (w) => { dots.length = 0; D.ground(w, 0); return dots.map(([, x]) => x); };
+  const got = xs(v([chain(40), chain(260, false), chain(420), chain(700)])); assert.ok(got.length > 20 && got.every((x) => x > 350 && x < 490)); assert.equal(xs(v([chain(260, false)])).length, 0);
+  const w = v([], { x: 100, y: 230, at: 4.99, what: "blow" }); D.ground(w, 0); dots.length = 0; D.fx(w, 100); assert.ok(!dots.some(([c, x, y]) => c === "#f9c22b" && y > 226 && x < 90), "none of it over everything");
 });
 test("his health bar goes up over his head as he rears, not across his face", () => {
   const { D } = screen(), f = foe({ act: { move: "mumbler_slam", t: 0.6, warnEnd: 1.35 } }, { hears: "ears" }); D.picture(f, 0, D.frame(f, 0), 200, 200); assert.equal(D.picture(f, 500, D.frame(f, 500), 200, 200), M.REARED);
