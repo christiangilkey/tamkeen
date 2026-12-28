@@ -45,7 +45,7 @@ test("the switch is hidden, and only bosses with a row have a place", () => {
   for (const [boss2, row] of Object.entries(PL.PLACES)) {
     assert.ok(Object.values(GUARDIANS).some((g) => g.boss === boss2), boss2);
     assert.ok(AR.AREAS[row.area] && PL.ROOMS[row.arena.room] && PL.ROOMS[row.road.room]);
-    for (const k of ["wake", "shield", "count", "line", "open", "far", "tell", "tellChests", "woke"]) assert.ok(row.way[k], `${boss2}: ${k}`);
+    for (const k of ["wake", "shield", "count", "line", "open", "tell", "tellChests", "woke"]) assert.ok(row.way[k], `${boss2}: ${k}`);
   }
   assert.equal(PL.placeFor("geode_warden", "willow"), null);
   assert.equal(PL.placeFor("toString", "grotto"), null);

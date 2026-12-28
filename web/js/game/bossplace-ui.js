@@ -58,6 +58,7 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && p.state === "enter" && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
+    if (p && p.state === "enter" && p.down) for (const f of v.adv.foes) if (f.id === net.battle.guardian) f.rise = Math.max(0, Math.min(1, (p.t - ENTER.land) / (ENTER.end - ENTER.land))); // (a hill that gets up: for a boss with a picture of it)
     if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)
     return v;
   };

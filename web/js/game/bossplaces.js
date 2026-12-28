@@ -297,6 +297,7 @@ function fallIn(a, api, events) {
   cross(a, down(p.arena.land, p.ya), api);
   if (a.hazard && api.brighten) api.brighten(a.hazard, { see: p.row.arena.see, veil: p.row.arena.veil });
   const boss = down(p.arena.boss, p.ya);
+  if (a.hazard && a.hazard.lights) a.hazard.lights.push({ x: boss.x, y: boss.y - 14, r: 84, until: a.inst.time + 0.2 }); // (a light on him while he is shown; his own fight brings its own)
   events.push(...api.wake({ x: boss.x - 60, y: boss.y + 30 })); // (wakeGuardian puts him up and to the right of what it is given)
   const f = a.foes.find((q) => q.id === a.guardian);
   if (f) { f.home = { ...boss }; if (a.bossIdeas && p.row.arena.still && !f.show) f.show = { ...p.row.arena.still, lights: [] }; } // (he is seen as himself while the world still stands)
