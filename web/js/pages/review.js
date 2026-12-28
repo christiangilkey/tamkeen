@@ -792,7 +792,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function fit(box) {
     if (box.tagName !== "TEXTAREA" || !box.scrollHeight) return;
     box.style.height = "auto";
-    box.style.height = `${box.scrollHeight + 2}px`;
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`; // (and its edges: one too short scrolls a pixel or two itself, and takes the card's own scrolling)
   }
   /** Is there more of the back below the card's edge? (The card then fades out at the bottom.) */
   const more = () => {
