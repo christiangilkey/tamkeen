@@ -1,0 +1,116 @@
+# Tamkeen art direction: the one page every asset follows
+
+Started 2026-12-28 at Chris's request: "we should definitely have that kind of document, so that way all further assets
+sort of fit the same aesthetic and they feel like they belong in the game."
+
+**Read this first, before drawing, generating, animating or placing anything in the game.** It wins over every older
+guide (`ART-STYLE.md`, `CREATURE_DESIGN.md`, the briefs). Chris's newest word wins over this page: then change this page.
+[C] = Chris decided it. [H] = the hub's working rule, which he may overrule.
+
+## 1. The look in one paragraph
+
+A living 16-bit world: rich colour, clear shapes, real light. The balance of detail and simplicity of Final Fantasy VIII's
+monster sprites [C], with player creatures slightly cuter [C]. Everything can be recognised at phone size at a glance.
+Nothing looks like a grid, a sticker, a blob or a recolour. Style is borrowed, never designs: no copying or uploading
+other games' art [H].
+
+## 2. The test for every asset
+
+Lay it beside the approved pieces in section 9, at the same scale, on the ground where it will stand. Then ask:
+1. Can you tell what it is in one second, without a label? [C, said about ground]
+2. Would someone believe the same artist made all of it?
+3. Is the light from the top left, the outline the same, the colour count close?
+4. Does it look alive, or flat and boring? [C]
+5. Is it better than what it replaces? If it's only different, it isn't finished. [H]
+
+## 3. Colour [C]
+
+- **68 colours, no exceptions**: the 64 of Resurrect 64 (`game/palette-resurrect64.gpl`, ramps in `ART-STYLE.md`) plus four:
+  golden tan `d4ac6a`, mid brown `855341`, deep warm green `2a6a3c`, mid warm green `3a8443`.
+- Outline `2e222f`, one pixel. Shadows lean violet, lights lean warm.
+- One creature or object: about 8 to 15 colours. Three to four main colours, each in light, middle and shadow. [H]
+- Neighbouring grounds must differ in brightness, not only in hue. Turn the picture grey to check. [H]
+
+## 4. Shape and light
+
+- Light from the top left, always. [C]
+- Organic shapes; no plain circles, triangles or boxes as body parts. [C]
+- Clean one-pixel lines, no doubles, no scattered single pixels. [C]
+- Real shoulders, elbows, wrists, hands and claws; no tubes with balls at the end. No humped backs, no zombies. [C]
+- Everything is joined to something. No floating limbs. [C]
+- Big light and dark first, then parts, then detail. [H]
+- True pixels only: never scale up, blur or fade the edges. [H]
+
+## 5. What each kind of asset needs
+
+**Creatures.** Match their legend, or the story is changed to fit [C]. No two of one element look like the same animal [C].
+Egg, baby and grown form clearly belong together. Player creatures face right, enemies left.
+
+**Enemies.** One job each, visible in the body. Dark ones get a thin light rim on dark ground.
+
+**Bosses.** El Testigo is the bar for quality [C]. Load the `boss-design` skill; see section 6 for movement. Each has its own place, way in,
+reveal and ending. A Marid comes from a lamp [C].
+
+**Ground.** Covered edge to edge in its own material, with light and depth: blades, ridges, crumbs, leaves, stones [C]. Never
+a flat colour with a few things on it [C]. Drawn as full texture scenes in PixelLab; scripts only join pieces and match colours [C].
+A 48 px square without a label must be recognisable.
+
+**Edges.** Tiles count underneath, but nobody sees them: curved, uneven borders where one ground grows into the next [C].
+
+**Water.** Light and see-through where you can walk, deep blue where you can't, a thin line of light between; foam that runs
+up the shore and draws back [C]. No hard bands, no rows of dashes [C].
+
+**Trees, rocks, plants, props.** The approved set: soft willows, leaning palms, cracked boulders [C]. Several sizes, in groups, never in rows.
+
+**Places.** Adventure maps keep their layouts [C]. New levels need big shapes, their own danger, somewhere to go inside and
+something to find [C]. The village gets a new, natural layout; Muffles and cottages stay [C].
+
+**Effects and warnings.** The ground itself reacts: cracks, fog, water, sparks, exactly where it will hurt, with a thin white
+timing line [C]. No full-screen flash, no blinking [H].
+
+**Buttons and icons in the game.** The menus' teal and pixel icons, never light blue or line icons [C]. The app itself follows `DESIGN.md`.
+
+**Light.** Daylight with soft sun shafts [C]. Dusk, night and caves stay readable.
+
+## 6. Movement
+
+- The same character in every frame: size, markings, number of limbs. [C]
+- **In a resting loop the head is one unchanged picture.** Eyes never change shape or place, apart from one blink. [C]
+- An attack must read as an attack: wind-up, one clear strike, recovery. The strike frame works as a black shape. [C for the first half]
+- The body does the work: legs, back and weight move, not only the mouth or the weapon. [H]
+- Slithering things slither; flyers fly. [C]
+- Loops close. Feet stay planted. Belly, stripes and carried things never jump or vanish. [C]
+
+## 7. Never
+
+- Old art reused, copied, traced or recoloured into new art [C]. (Kept as they are for now: Muffles, cottages, the inside of the habitat.)
+- Caricatures of any people; symbols of a living faith, a country or an army; shapes that read as letters or as something rude. [H]
+- Placeholders shown to Chris without a label, or unfinished art shown as finished. [C]
+
+## 8. How a piece gets made
+
+1. Read this page, then the brief. For PixelLab: `PIXELLAB-RECIPE.md` in the hub's notes folder.
+2. Make ONE sample on its real background, beside approved pieces. Not the whole set.
+3. Measure: 0 colours off the 68, clean edges, faces unchanged between frames.
+4. Look at every frame enlarged, then at phone size.
+5. The hub checks it, then Chris decides. Only then the rest of the set.
+
+## 9. Approved: compare with these
+
+Pictures in `decision-pictures/` beside the project:
+- Creatures: `creature-standing-1.png`, `creature-moves-3.gif` (Bulgasari's punch is the standard for attacks)
+- Boss: `testigo-attacks.gif`. A boss's place: `geode-place-art-1.png`
+- Enemies and warnings, in the game: `new-foes-in-game.png`, `new-foes-warnings.gif`
+- Water: `water-1.png`. Ground: grass and sand on the shore in `ground-texture-3.png`
+- Trees and rocks: `props-1.png`
+
+## 10. Still open
+
+- Grounds of Willow falls (moss, path earth, roots, forest floor, rock), then every other map.
+- The village's new layout and which of its things are replaced.
+- Wearable items: the worst 50 first, after 2027-01-27.
+- The habitat's inside: left as it is; may look out of place later.
+
+## Changes
+
+- 2026-12-28: first version, gathered from Chris's decisions since 2026-12-04.
