@@ -20,8 +20,8 @@ export const AMPHISBAENA = {
   crawl: 26, near: 74, swapS: 0.7, rollEvery: 7, lieS: 1.2, wake: 112, leash: 420, // `lieS`: how long it lies there when it has rolled
 };
 const mem = (f) => f.adv || (f.adv = {});
-/** Where a head is: 1 the waking one, -1 the other; closer in where a wall is in the way. */
-const headAt = (s, way, api) => { for (let r = AMPHISBAENA.long; r > 20; r -= 8) { const x = s.c.x + Math.cos(s.ang) * r * way, y = s.c.y + Math.sin(s.ang) * r * way * 0.85; if (r < 29 || api.canStand(x, y)) return { x, y }; } return { ...s.c }; };
+/** Where a head is: 1 the waking one, -1 the other; closer in where a wall is in the way, drawn in to its middle where nothing fits. */
+const headAt = (s, way, api) => { for (let r = AMPHISBAENA.long; r > 20; r -= 8) { const x = s.c.x + Math.cos(s.ang) * r * way, y = s.c.y + Math.sin(s.ang) * r * way * 0.85; if (api.canStand(x, y)) return { x, y }; } return { ...s.c }; };
 const armsAt = (c, ang, way) => ({ x: c.x + Math.cos(ang) * AMPHISBAENA.long * way, y: c.y + Math.sin(ang) * AMPHISBAENA.long * way * 0.85 });
 /** The open floor about a spot, 0 to 1: the fight is running round it, so it must not lie across a doorway or against a pillar. */
 const ROUND = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6) * 0.85]);
