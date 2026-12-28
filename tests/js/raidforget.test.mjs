@@ -90,3 +90,8 @@ test("he is drawn in every state, both ways round, and his body is his alone", (
   assert.equal(stage().D.body(raid()), false, "until his pictures are in: the screen's own shape");
   const old = bodyOf("forgetting").update({ ...raid(), raid: { timeLeft: 100 } }); assert.ok(solveRig(old).some((o) => o.part === "heap"), "the small body is as it was");
 });
+
+test("a low window: he sinks into his fog so that his face stays in it, and stands tall wherever there is room", () => {
+  assert.equal(F.sunk(400, 100), 0); assert.equal(F.sunk(400, 238), 0); assert.equal(F.sunk(400, 260), 22); assert.equal(F.sunk(400, 330), 84, "never less than his hood");
+  for (let top = 230; top < 326; top++) assert.ok(400 - 158 + F.sunk(400, top) >= top, `his hood is under the window's top (${top})`);
+});

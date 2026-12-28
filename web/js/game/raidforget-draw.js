@@ -81,6 +81,8 @@ export const heldAt = (hp, max) => (hp <= 0 ? 0 : clamp(Math.ceil((HELD.length *
 /** He is there before his first attack (crowdbattle.js: at 3 s). */
 export const COME = { fog: [0, 0.8], rise: [0.6, 1.9], hands: [1.6, 2.6], eyes: 2, all: 2.7 };
 const during = ([a, b], t) => smooth((t - a) / (b - a));
+/** How far he sinks into his fog, px, so that his face stays in a window whose top is at `top` (a low, wide screen shows little above a creature). */
+export const sunk = (y, top) => clamp(R(top + 4 - (y - 158)), 0, 84);
 /** How there he is, `t` s into the raid, or `down` s after his fall: fog 0 to 1, risen 0 to 1, hands 0 to 1, eyes. */
 export function presence(t, down = null, calm = false) {
   if (down != null) return { fog: 1 - during([1, 2.4], down), risen: 1, hands: 1, eyes: false };
@@ -102,7 +104,7 @@ export function pageAt(p, k) {
 
 export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed = 0, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const get = (n) => want(`${DIR}${n}.png`), body = bodyOf("forgetting", { seed, calm, def: TALL });
-  let asked = false, now = 0, was = new Map(), pages = [], hurt = false, outAt = -1e9, litAt = -1e9, down = null, held = HELD.length, came = false, seq = 0;
+  let asked = false, now = 0, was = new Map(), pages = [], hurt = false, outAt = -1e9, litAt = -1e9, down = null, held = HELD.length, came = false, seq = 0, top = -1e9;
   const cell = (n, w, h, i, j, x, y, { lit = false, flip = false } = {}) => {
     const raw = get(n); if (!raw) return; const img = lit ? litOf(raw, LIT) : raw;
     if (flip) { ctx.save(); ctx.translate(R(x), 0); ctx.scale(-1, 1); ctx.drawImage(img, i * w, j * h, w, h, -Math.floor(w / 2), R(y), w, h); ctx.restore(); }
@@ -177,7 +179,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   };
   /** On the ground, under everyone: where he has drained it. */
   function under(v, view, night) {
-    const still = calm(), tears = get("tears"), land = ground();
+    const still = calm(), tears = get("tears"), land = ground(); top = view.y0 + 16; // (the window's own top: zoneView's edge is 16 outside it)
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, land.width, land.height); ctx.clip(); // (never past the arena's own edge)
     for (const z of v.zones || []) { // the fog that stays, over all that it hurts
       const k = z.landed ? standing(z.t - z.warn, z.stay) : 0, img = k && want(groundFile("dusk", "ground")); if (!k) continue;
@@ -231,8 +233,9 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
   /** True once he is drawn (false: his pictures aren't in yet). */
   function draw(v) {
     if (!get("cloak") || !get("hood") || !get("hand") || !get("fog")) return false;
-    const f = v.foe, still = calm(), t = RAID_TIME_S - v.raid.timeLeft, P = presence(t, down, still), lit = lightAt(now - litAt) && !f.fainted;
-    const rig = body.update(down == null ? v : { ...v, raid: { ...v.raid, timeLeft: v.raid.timeLeft - down }, zones: [] }), it = Object.fromEntries(solveRig(rig).map((o) => [o.id, o]));
+    const f = v.foe, still = calm(), t = RAID_TIME_S - v.raid.timeLeft, P = presence(t, down, still), lit = lightAt(now - litAt) && !f.fainted, sink = f.fainted ? 0 : sunk(f.y, top);
+    if (sink) P.risen = Math.min(P.risen, 1 - sink / CH);
+    const rig = body.update(down == null ? v : { ...v, raid: { ...v.raid, timeLeft: v.raid.timeLeft - down }, zones: [] }), it = Object.fromEntries(solveRig(rig).map((o) => [o.id, sink && o.id.startsWith("hand") ? { ...o, y: o.gy - (o.gy - o.y) * (1 - sink / 158) } : o])); // (a hand on the ground stays on it)
     const zs = (v.zones || []).filter((z) => takes(z) && !z.waiting), next = zs.find((z) => !z.landed), last = zs.find((z) => z.landed && z.t - z.warn < 0.7 + (z.stay || 0)), act = next || last, k = next ? next.t / next.warn : 0, mv = act && act.move;
     const x = R(f.x), y = R(f.y), flip = f.face > 0, X = (px) => (flip ? 2 * f.x - px : px), shield = !!f.shield && !f.fainted, worn = f.fainted || (!!v.raid.rage && !shield), ff = still ? 0 : Math.floor(clockOf(v) * 5 + (down || 0) * 5) % 6;
     const vast = mv === "oblivion" && (!next || k > 0.45), empty = f.fainted || f.stunned || !P.eyes || vast;
@@ -263,7 +266,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
       if (P.hands > 0.02) hands(it, act, mv, f, P);
       ctx.restore();
     });
-    if (f.stunned) for (let i = 0; i < 3; i++) { const a = (still ? 0 : now / 300) + (i * TAU) / 3; ctx.fillStyle = i ? "#fbb954" : "#fbff86"; ctx.fillRect(R(x + Math.cos(a) * 16) - 1, R(y - 158 + Math.sin(a) * 4) - 1, 3, 3); }
+    if (f.stunned) for (let i = 0; i < 3; i++) { const a = (still ? 0 : now / 300) + (i * TAU) / 3; ctx.fillStyle = i ? "#fbb954" : "#fbff86"; ctx.fillRect(R(x + Math.cos(a) * 16) - 1, R(y - 158 + sink + Math.sin(a) * 4) - 1, 3, 3); }
     return true;
   }
   function hoodAt(i, o, hy, ground0, lit) { // (cut at the ground while he comes up through it)
