@@ -44,7 +44,9 @@ Lay it beside the approved pieces in section 9, at the same scale, on the ground
 ## 5. What each kind of asset needs
 
 **Creatures.** Match their legend, or the story is changed to fit [C]. No two of one element look like the same animal [C].
-Egg, baby and grown form clearly belong together. Player creatures face right, enemies left.
+Egg, baby and grown form clearly belong together.
+Skins are effects painted by code over the same pictures, never redrawn frame by frame; every skin works on every creature,
+in every movement [C]. Player creatures face right, enemies left.
 
 **Enemies.** One job each, visible in the body. Dark ones get a thin light rim on dark ground.
 
@@ -119,3 +121,4 @@ Pictures in `decision-pictures/` beside the project:
 
 - 2026-12-28: first version, gathered from Chris's decisions since 2026-12-04.
 - 2026-12-28: fishing and farming share the new water, ground and assets (Chris).
+- 2026-12-28: skins work on all new creatures through one effect system (Chris).
