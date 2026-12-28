@@ -6451,11 +6451,11 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
 .lh-seal { left: 0; top: 0; width: calc(11 * var(--lh-px)); height: calc(11 * var(--lh-px)); background-image: var(--lh-seal); }
 .cards-hand .lh-card .lb-mt { display: contents; }
 .cards-hand .lh-card strong, .cards-hand .lh-card .lb-cd { text-shadow: none; color: var(--papyrus-ink); }
-.cards-hand .lh-card strong { position: absolute; left: calc(4 * var(--lh-px)); top: calc(22 * var(--lh-px)); width: calc(25 * var(--lh-px)); height: calc(28 / 3 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
+.cards-hand .lh-card strong { position: absolute; left: calc(4.5 * var(--lh-px)); top: calc(22 * var(--lh-px)); width: calc(24 * var(--lh-px)); height: calc(28 / 3 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
 .cards-hand .lh-card strong.wrap { white-space: normal; overflow-wrap: normal; }
 .cards-hand .lh-card strong.slim { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.02em; }
 .cards-hand .lh-card .lb-pill { display: none; } /* (its seal and its border say it; its title too) */
-.cards-hand .lh-card .lb-sub { position: absolute; left: calc(4 * var(--lh-px)); right: calc(4 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
+.cards-hand .lh-card .lb-sub { position: absolute; left: calc(4.5 * var(--lh-px)); right: calc(5 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
 .cards-hand .lh-card :is(.lb-cd, .lh-rest) { display: flex; align-items: center; gap: var(--lh-px); font-family: var(--ui-font); font-size: var(--fs-14); font-weight: 700; line-height: 1; color: var(--papyrus-ink); font-variant-numeric: tabular-nums; }
 .cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before, .cards-hand .lh-rest:not(:empty)::before { content: ""; display: block; flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: var(--lh-sign) center / 100% 100% no-repeat; }
 .cards-hand .lh-rest:not(:empty)::before { background-image: var(--lh-wait); }
@@ -6488,9 +6488,12 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
 /* the hand comes up as a flashcard goes */
 .cards-hand:not(.rp-on) .lh-card { animation: lh-rise .22s ease-out backwards; }
 @keyframes lh-rise { from { translate: 0 80%; } }
-@media (max-width: 379px) { .cards-hand .lh-card .lb-sub { right: calc(6 * var(--lh-px)); } .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } } /* (up to where the next card lies over it) */
+@media (max-width: 379px) { .cards-hand .lh-card strong { width: calc(22.5 * var(--lh-px)); } .cards-hand .lh-card .lb-sub { right: calc(6.5 * var(--lh-px)); } .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } } /* (up to where the next card lies over it) */
 @media (orientation: landscape) and (max-height: 560px) { /* (a phone on its side: the hand's column is as wide as four strips, the last card whole) */
-  .live-wrap.cards-hand { --hand-wide: clamp(344px, 42vw, 372px); }
+  .live-wrap.cards-hand { --hand-wide: clamp(344px, 44vw, 384px); }
+  .cards-hand .lh-card strong { width: calc(22 * var(--lh-px)); }
+  .cards-hand .lh-card .lb-sub { left: calc(4 * var(--lh-px)); right: calc(7 * var(--lh-px)); }
+  .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); }
   .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) var(--hand-wide); }
 }
 @media (prefers-reduced-motion: reduce) {
