@@ -27,9 +27,12 @@ const FOAM = WHITE, PALE = C("c7dcd0"), GLOW = C("8ff8e2"), GLINT = GLOW | BRIGH
  * `edge`: where the deep begins. */
 export const RAMPS = {
   clear: { beach: ramp("d4ac6a b2ba90 92a984 0eaf9b 0b8a8f 0b5e65"), bank: ramp("855341 547e64 92a984 0eaf9b 0b8a8f 0b5e65"), deep: ramp("484a77 4d65b4 4d9be6"), edge: C("0b5e65"), clear: true },
-  swamp: { beach: ramp("855341 676633 547e64 374e4a 165a4c 374e4a 313638 2e222f"), deep: ramp("2e222f 313638 374e4a"), edge: C("2e222f") },
-  cave: { beach: ramp("625565 484a77 4d65b4 484a77 323353 3e3546 2e222f 2e222f"), deep: ramp("2e222f 323353 484a77"), edge: C("2e222f") },
-  ink: { beach: ramp("625565 694f62 753c54 6b3e75 45293f 45293f 2e222f 2e222f"), deep: ramp("2e222f 45293f 6b3e75"), edge: C("2e222f") },
+  // (a misty lake by moonlight, Mistmere: a pale green rim, blue-teal, violet swells, thin mist drifting along its edge)
+  mist: { beach: ramp("92a984 92a984 0b8a8f 0b8a8f 0b5e65 0b5e65"), deep: ramp("0b5e65 4d65b4 905ea9"), edge: C("0b5e65"), clear: true, mist: true },
+  // (a muddy bog hole: clear green-brown)
+  swamp: { beach: ramp("855341 966c6c 92a984 547e64 676633 547e64"), deep: ramp("4c3e24 676633 547e64"), edge: C("4c3e24") },
+  cave: { beach: ramp("625565 484a77 4d65b4 484a77 484a77 323353"), deep: ramp("323353 484a77 4d65b4"), edge: C("323353") },
+  ink: { beach: ramp("625565 694f62 753c54 6b3e75 45293f 45293f"), deep: ramp("45293f 6b3e75 905ea9"), edge: C("45293f") }, // (nothing here is black: the owner's hub, 2026-12-28, "looks like tar")
   mineral: { beach: ramp("b2ba90 92a984 30e1b9 30e1b9 0eaf9b 0b8a8f"), deep: ramp("0b5e65 0b8a8f 0eaf9b"), edge: C("0b5e65") },
 };
 for (const r of Object.values(RAMPS)) r.bank = r.bank || r.beach;
@@ -38,7 +41,7 @@ const SPRING = ramp("92a984 0eaf9b 30e1b9 8ff8e2 30e1b9 0eaf9b 0b8a8f 0b5e65");
 export const WATERS = {
   shallows: { mid: 0.3 }, deep_water: { mid: 0.3, deep: true }, rock_pool: { mid: 0.08 }, river_stones: { mid: 0.12, stones: true }, spring: { mid: 0.35, spring: true },
   current_s: { mid: 0.5, flow: 1 }, current_e: { mid: 0.5, flow: 2 }, kelp_bed: { mid: 0.55, kelp: true }, falls_pool: { mid: 0.62, falls: true },
-  mineral_pool: { mid: 0.4, ramp: "mineral" }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "swamp" }, black_shallows: { mid: 0.3, ramp: "swamp" },
+  mineral_pool: { mid: 0.4, ramp: "mineral" }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "mist" }, black_shallows: { mid: 0.3, ramp: "mist" },
   flooded_floor: { mid: 0.25 }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.2 }, seep_pool: { mid: 0.3 },
 };
 
@@ -214,7 +217,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       let fd = 1e9, side = 0; if (q.falls && world.falls.length) { let near2 = world.falls[0]; for (const f of world.falls) if (Math.abs(f.x - X) < Math.abs(near2.x - X)) near2 = f; side = Math.max(0, Math.abs(X - near2.x) - 40); fd = Y - near2.y + 9 + (at(nF, X, Y) - 0.5) * 8; }
       const ringy = fd > 16 && fd < 60 && side < 44 && at(n7f, X, Y) > 0.5;
       let stone = 0; if (q.stones) { const b = world.bottom(code[i], X, Y); if (b >= 0) { const r = (b >> 16) & 255, g = (b >> 8) & 255, bl = b & 255; if (Math.abs(bl - r) < 40 && r * 0.3 + g * 0.59 + bl * 0.11 > 90) stone = indexOf(b); } }
-      let glintRow = -1, g1 = false;
+      const veil = R.mist && !q.spring && D < 11 && odd; let glintRow = -1, g1 = false;
       for (let t = 0; t < FR; t++) {
         const T = t * STEP, m = TURN - 1; let L = SIN[(p1 + T) & m] + SIN[(p2 + T) & m] + SIN[(p3 - T) & m];
         if (runs) L = SIN[turns(f1 + 1.6 * RAD * SIN[(f2 - 2 * T) & m])] * SIN[(f2 - 2 * T + flowOff) & m] * 2.2;
@@ -242,6 +245,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
           const run = 1.6 + 1.5 * SIN[(runP + T) & m], foam = foamOk && D <= run;
           if (foam) c = FOAM; else if (trailOk && D > run && D <= run + 1.2) c = PALE; else if (shade) c = R.clear ? BANK : R.edge;
         }
+        if (veil && c !== FOAM && at(n22, X + Math.round(6 * SIN[(T + turns(Y / 60)) & m]), Y * 2) > 0.53 + D * 0.018) c = PALE;
         data[t * N + o] = c;
       }
     }

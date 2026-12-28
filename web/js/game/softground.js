@@ -34,11 +34,11 @@ for (const [fam, ids] of Object.entries({
   water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor ink_pool thin_stream seep_pool",
   hot: "lava coals", plant: "grass moss_grass forest_floor tall_grass flowers heather reed_bed glow_moss",
   sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
-  raised: "high slate_shelf ore_rock",
+  raised: "high slate_shelf ore_rock", veil: "shadow",
 })) for (const id of ids.split(" ")) FAM[id] = fam;
 export const famOf = (id) => FAM[id] || "earth";
 /** The see-through grounds drawn softly too, each over what lies under it. */
-const OVER = new Set(["tall_grass", "flowers", "heather", "reed_bed", "glow_moss", "crystal_floor"]);
+const OVER = new Set(["tall_grass", "flowers", "heather", "reed_bed", "glow_moss", "crystal_floor", "shadow"]);
 /** Whether a tile lies open (not a bridge, a floor or a wall over what is under it). */
 export const natural = (id) => KIND[id] === "ground" || OVER.has(id);
 /** Pictures with a pattern that must run on (stones, planks of weed, a current): never cut into loose patches. */
@@ -51,6 +51,7 @@ export const MEET = {
   "*": { bend: 3, crumb: 2, grain: 3, blades: 0 },
   "plant>earth": { bend: 3.5, crumb: 3, grain: 3, blades: 2.2 }, "plant>sand": { bend: 3.5, crumb: 3.6, grain: 3, blades: 2.4 },
   "plant>plant": { bend: 3.5, crumb: 3.4, grain: 3, blades: 2 }, "plant>*": { bend: 3, crumb: 2.4, grain: 3, blades: 2 },
+  "veil>*": { bend: 4, crumb: 3.4, grain: 3, blades: 0 },
   "forest_floor>*": { bend: 3.5, crumb: 3.6, grain: 2.5, blades: 0 },
   "sand>sand": { bend: 4, crumb: 3, grain: 5, blades: 0 }, "earth>*": { bend: 3.5, crumb: 2.6, grain: 3, blades: 0 },
   "stone>*": { bend: 2.5, crumb: 3.2, grain: 3, blades: 0 }, "cobbles>*": { bend: 2, crumb: 3.4, grain: 4, blades: 0 },
@@ -82,11 +83,13 @@ const matters = (a, b) => a.walk !== b.walk || a.burn !== b.burn || a.heal !== b
 export function softPlan(map, BM) {
   const { cols, rows } = map, n = cols * rows, ids = [null], at = {}, low = new Uint8Array(n), over = new Uint8Array(n);
   const idx = (id) => at[id] || (at[id] = ids.push(id) - 1);
-  const isLow = (id, k) => KIND[id] === "ground" || KIND[id] === "raised" || (k === 0 && !SOLID.has(id)), isSoft = (id, k) => isLow(id, k) || OVER.has(id);
+  const veiled = map.tiles.includes("shadow") && !map.tiles.some((id, i) => id === "shadow" && BM.cornerChains(map, i % cols, Math.floor(i / cols))[3].some((q) => SOLID.has(q))); // (dusk's shadow over a built floor stays in the floor's tiles, on the whole map)
+  const lies = (id) => OVER.has(id) && (id !== "shadow" || veiled);
+  const isLow = (id, k) => KIND[id] === "ground" || KIND[id] === "raised" || (k === 0 && !SOLID.has(id)), isSoft = (id, k) => isLow(id, k) || lies(id);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const chain = BM.cornerChains(map, x, y)[3], i = y * cols + x;
     let g = -1, wall = -1, o = -1;
-    chain.forEach((id, k) => { if (isLow(id, k)) { g = k; o = -1; } else if (OVER.has(id)) o = k; if (SOLID.has(id) && KIND[id] !== "raised") wall = k; });
+    chain.forEach((id, k) => { if (isLow(id, k)) { g = k; o = -1; } else if (lies(id)) o = k; if (SOLID.has(id) && KIND[id] !== "raised") wall = k; });
     low[i] = wall > g ? 255 : idx(chain[Math.max(0, g)]);
     over[i] = o > wall ? idx(chain[o]) : 0;
   }
@@ -332,6 +335,27 @@ export function grounds(plan, x0, y0, w, h) {
   return { low, over };
 }
 
+/** A ground's colour in dusk's shadow. */
+const DUSK = new Map();
+function dusky(c) { let k = DUSK.get(c); if (k === undefined) { k = near((c >> 16) * 0.5, ((c >> 8) & 255) * 0.62, (c & 255) * 0.68 + 6); if (k === 0x2e222f) k = (c & 255) > ((c >> 8) & 255) + 4 ? 0x3e3546 : 0x313638; DUSK.set(c, k); } return k; } // (never black)
+
+// ---------- the flower fields ----------
+/** Pink, yellow, white and violet, each [open, half open, bud] as pixels round its middle: [dx, dy, colour]. */
+const BLOOMS = [[0xed8099, 0xf04f78, 0xfbff86], [0xf9c22b, 0xfbb954, 0xffffff], [0xffffff, 0xc7dcd0, 0xf9c22b], [0xa884f3, 0x905ea9, 0xfbff86]].map(([a, b, eye]) => [
+  [[0, -1, a], [-1, 0, a], [1, 0, b], [0, 1, b], [0, 0, eye], [1, 1, 0x165a4c]], [[0, 0, a], [1, 0, a], [0, 1, b], [1, 1, eye], [0, 2, 0x165a4c]], [[0, 0, a], [0, 1, b]]]);
+/** Where they stand over w x h px from (x0, y0) and just round it: thick in places and thin in others, mostly one kind to
+ * a clump. By the place alone, so two pieces side by side agree. */
+export function blossoms(seed, x0, y0, w, h) {
+  const out = [], G = 4;
+  for (let j = Math.floor((y0 - 2) / G) - 1; j * G < y0 + h + 2; j++) for (let i = Math.floor((x0 - 2) / G) - 1; i * G < x0 + w + 2; i++) {
+    const r = hash(seed + 71, i, j), x = i * G + (r & 3), y = j * G + ((r >>> 2) & 3); if (x < x0 - 2 || y < y0 - 2 || x >= x0 + w + 2 || y >= y0 + h + 2) continue;
+    const thick = 0.62 + soft(seed + 72, x, y, 30) * 0.75; if (((r >>> 4) & 255) / 256 > thick) continue;
+    const main = Math.min(3, Math.floor((soft(seed + 73, x, y, 44) + 0.75) * 2.7)), kind = ((r >>> 12) & 7) < 5 ? Math.max(0, main) : (r >>> 15) & 3, s = (r >>> 17) & 7;
+    out.push({ x, y, kind, size: s < 4 ? 0 : s < 6 ? 1 : 2, stray: ((r >>> 20) & 3) === 0 });
+  }
+  return out;
+}
+
 /** The picture itself. `tex`: ground id -> texture(). `out`: a Uint8ClampedArray of w * h * 4. `g`: grounds() over the
  * same place with EDGE px more all round (worked out once for a moving piece's four frames); `again`: `out` holds another
  * frame, only the moving grounds are laid anew. */
@@ -349,11 +373,19 @@ export function paint(plan, tex, x0, y0, w, h, frame = 0, out = new Uint8Clamped
     out[o] = d[q]; out[o + 1] = d[q + 1]; out[o + 2] = d[q + 2]; out[o + 3] = d[q + 3];
     if (low[i - 1] !== me || low[i + 1] !== me || low[i - W] !== me || low[i + W] !== me || low[i + W * 4] !== me || low[i - W * 3] !== me || low[i + W * 2] !== me || low[i + 2] !== me || low[i - 2] !== me) edge(low, i, o, X, Y, me, t);
     const ov = over[i], v = ov && tx[ov];
-    if (v) {
+    if (v && fam[ov] === "veil") { // (dusk's shadow: the ground itself, darker, with its own specks: every colour on the palette)
+      const k = texel(v, seed, X, Y, frame, P), e = v.img.data;
+      if (e[k + 3] > 200 && e[k + 1] > 60) put(o, near(e[k], e[k + 1], e[k + 2])); else put(o, dusky((out[o] << 16) | (out[o + 1] << 8) | out[o + 2]));
+    } else if (v) {
       const k = texel(v, seed, X, Y, frame, P), e = v.img.data;
       if (e[k + 3] > 100) { out[o] = e[k]; out[o + 1] = e[k + 1]; out[o + 2] = e[k + 2]; }
       if (over[i + W] !== ov) put(o, v.shade); else if (over[i - W] !== ov) put(o, v.light); else if (over[i + 2 * W] !== ov && (X + Y) & 1) put(o, v.shade);
-    } else if (over[i - W] && tx[over[i - W]] && plan.ids[over[i - W]] !== "flowers") put(o, t.shade);
+    } else if (over[i - W] && tx[over[i - W]] && fam[over[i - W]] !== "veil" && plan.ids[over[i - W]] !== "flowers") put(o, t.shade);
+  }
+  const bed = plan.ids.indexOf("flowers");
+  if (bed > 0 && tx[bed] && tx[bed].big) for (const b of blossoms(seed, x0, y0, w, h)) { // (the calmer flowers' picture is plain grass: the blossoms lie on it, loosely)
+    const i = (b.y - y0 + EDGE) * W + b.x - x0 + EDGE, here = over[i] === bed || low[i] === bed, by = !here && b.stray && !over[i] && fam[low[i]] === "plant" && [3, -3, 3 * W, -3 * W].some((d) => over[i + d] === bed || low[i + d] === bed);
+    if (here || by) for (const [dx, dy, c] of BLOOMS[b.kind][b.size]) { const x = b.x + dx - x0, y = b.y + dy - y0; if (x >= 0 && y >= 0 && x < w && y < h) put((y * w + x) * 4, c); }
   }
   if (tex[BITS]) for (const b of bitsOf(plan, x0, y0, w, h)) {
     const im = tex[BITS], t = tx[b.g], sway = b.row === 2 && plan.anim[b.g] && ((b.n + frame) & 2) ? 1 : 0; // (the foam breathes: a pixel out, a pixel in)

@@ -8,8 +8,12 @@ const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new 
 /** Built floors one walks on: where one meets water its edge is worn round as any shore, not cut along the tiles. */
 export const FLOORS = new Set(["stone_floor", "dungeon_lower_floor", "wood_floor", "timber_floor", "ink_boards", "temple_floor", "court_flags"]);
 /** An area whose water has its own colours (the kinds' own ramps else). */
-const RAMP = { cave: "cave", dungeon: "cave", night: "swamp" };
+const RAMP = { cave: "cave", dungeon: "cave", night: "mist" };
 const FLOOR_DIP = 9; // (how far from the water a built floor's edge is laid anew, px)
+
+/** Mistmere's black water is a misty lake where it is wide (a river too, on under its bridges); a pool of fewer tiles than this is a muddy bog hole. */
+export const BOG = 24;
+const BLACK = new Set(["black_water", "black_shallows"]);
 
 /** The plan with the built floors beside water as grounds too (`floors`: whether there are any). */
 export function shorePlan(map, BM, plan) {
@@ -22,10 +26,16 @@ export function shorePlan(map, BM, plan) {
     let by = false; for (let j = -2; j <= 2 && !by; j++) for (let k = -2; k <= 2; k++) if (wet(x + k, y + j)) { by = true; break; }
     if (by) { own[i] = at[top] || (at[top] = ids.push(top) - 1); any = true; }
   }
+  const from = ids.length, twin = {}, met = new Set(); // (the bog holes: the same water under a number of its own)
+  for (let i = 0; i < low.length; i++) if (low[i] !== 255 && BLACK.has(ids[low[i]]) && !met.has(i)) {
+    const pool = [i]; met.add(i);
+    for (let q = 0; q < pool.length; q++) { const x = pool[q] % cols, y = (pool[q] - x) / cols; for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const c = b * cols + a; if ((wet(a, b) || (a >= 0 && b >= 0 && a < cols && b < rows && /bridge|boardwalk/.test(map.tiles[c]))) && !met.has(c)) { met.add(c); pool.push(c); } } }
+    if (pool.filter((c) => low[c] !== 255).length < BOG) for (const c of pool) { const k = low[c]; if (k === 255 || !BLACK.has(ids[k])) continue; own[c] = twin[k] || (twin[k] = ids.push(ids[k]) - 1); any = true; }
+  }
   if (!any) return (plan.shore = Object.assign(Object.create(plan), { floors: false }));
-  const N = ids.length, pair = [], reachOf = new Uint8Array(N * N).fill(5); // (a floor is always another thing to stand on than water: at most 5 px)
-  for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) pair[a * N + b] = meet(ids[a], ids[b]);
-  return (plan.shore = Object.assign(Object.create(plan), { floors: true, ids, low: own, sameLow: alike(own, cols, rows, false), liftLow: lifted(own, cols, rows), pair, reachOf, rank: ids.map((id, k) => (k < plan.ids.length ? plan.rank[k] : 880)), fam: ids.map((id) => (id ? (FLOORS.has(id) ? "floor" : famOf(id)) : "")), alone: ids.map((id) => (id ? meet(id, "grass") : null)) }));
+  const N = ids.length, pair = [], reachOf = new Uint8Array(N * N).fill(5), first = ids.map((id) => plan.ids.indexOf(id)); // (a floor is always another thing to stand on than water: at most 5 px)
+  for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); if (first[a] > 0 && first[b] > 0) reachOf[a * N + b] = plan.reachOf[first[a] * plan.ids.length + first[b]]; }
+  return (plan.shore = Object.assign(Object.create(plan), { floors: ids.some((id) => FLOORS.has(id)), bogs: from, ids, low: own, sameLow: alike(own, cols, rows, false), liftLow: lifted(own, cols, rows), pair, reachOf, rank: ids.map((id, k) => (first[k] >= 0 ? plan.rank[first[k]] : 880)), fam: ids.map((id) => (id ? (FLOORS.has(id) ? "floor" : famOf(id)) : "")), alone: ids.map((id) => (id ? meet(id, "grass") : null)) }));
 }
 
 /** What the module needs to know of the water on a map. */
@@ -33,7 +43,7 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
   const sp = shorePlan(map, BM, plan), { cols, rows, low, fam, ids } = sp, wt = waterOf(plan);
   const kinds = ids.map((id, k) => {
     if (!id) return { built: true };
-    if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, deep: BM.TERRAIN[id].walk === false } }; }
+    if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, ...(sp.bogs && k >= sp.bogs ? { ramp: "swamp" } : {}), deep: BM.TERRAIN[id].walk === false } }; }
     return { sand: SANDY.has(id), beach: BEACH.has(id), rock: ROCKY.has(id), built: fam[k] === "floor", plant: fam[k] === "plant" };
   });
   const isWet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";

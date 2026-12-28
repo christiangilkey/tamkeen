@@ -27,7 +27,7 @@ test("a hidden switch of its own; off, or at another spot, the pond is drawn as 
   assert.match(scene, /get look\(\) \{ return over \? LOOK : null; \}/, "the pond asks for it only once it is really drawn");
   for (const l of pond.split("\n").filter((q) => /scene\.look\./.test(q))) assert.match(l, /if \(scene && scene\.look\) scene\.look\./, l.trim());
   assert.match(pond, /if \(scene && scene\.look && !trip\) scene\.moon\(/);
-  assert.match(pond, /if \(NEW\) NEW\.rim\(/);
+  assert.match(pond, /if \(NEW\) NEW\.seen\(/);
   for (const f of ["fishing.js", "fishdata.js", "fishspots.js", "pondscenes.js"]) assert.doesNotMatch(src(f), /pondwater|fish_new_look/, `${f}: the rules never hear of it`);
 });
 
@@ -54,7 +54,7 @@ test("the map is untouched, and wherever a float can land or a fish swims there 
 });
 
 test("a fish shadow's rim is one pixel wide, all round and never on the shadow; the float's rings hold still with reduce motion", () => on(() => {
-  const L = pondLook("tide", spotMap("tide"), SPOTS.tide), g = pen(), bars = [[10, 20, 4], [11, 19, 6], [12, 20, 4]]; L.rim(g, bars, 0.8);
+  const L = pondLook("tide", spotMap("tide"), SPOTS.tide), g = pen(), bars = [[10, 20, 4], [11, 19, 6], [12, 20, 4], [12, 22, 5], [13, 23, 3]]; L.seen(bars.slice(0, 3), 0.8); L.seen(bars.slice(3), 0.5); L.rims(g); // (two fish, one over the other: one edge round both)
   const body = new Set(bars.flatMap(([x, y, h]) => Array.from({ length: h }, (_, j) => `${x},${y + j}`))), rim = new Set(g.px.map(([x, y]) => `${x},${y}`));
   assert.equal(rim.size, g.px.length, "one coat"); assert.equal(g.globalAlpha, 1);
   for (const k of rim) assert.ok(!body.has(k)); for (const k of body) { const [x, y] = k.split(",").map(Number); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) assert.ok(body.has(`${x + i},${y + j}`) || rim.has(`${x + i},${y + j}`)); }

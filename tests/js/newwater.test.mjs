@@ -97,3 +97,11 @@ test("built floors at the water's edge are worn round too, and a wall stays a wa
   for (let i = 0; i < m.tiles.length; i++) { if (sp.low[i] === 255) assert.ok(!SW.FLOORS.has(m.tiles[i]) || plan.low[i] === 255); else if (plan.low[i] === 255) { assert.ok(SW.FLOORS.has(m.tiles[i]), m.tiles[i]); assert.notEqual(battlemap.TERRAIN[m.tiles[i]].walk, false); floors++; } else assert.equal(sp.low[i], plan.low[i]); }
   assert.ok(floors > 100);
 });
+
+test("no water is black: Mistmere's lakes and rivers are misty blue-teal, only its small bog holes brown", async () => {
+  const N = await import("../../web/js/game/newwater.js"), W = await import("../../web/js/game/softwater.js"), S = await import("../../web/js/game/softground.js"), BM = await import("../../web/js/game/battlemap.js"); await import("../../web/js/game/advareas.js");
+  for (const [id, r] of Object.entries(N.RAMPS)) for (const k of [...r.beach, ...r.bank, ...r.deep, r.edge]) assert.notEqual(N.COLOURS[k - 1], 0x2e222f, id);
+  const cols = 30, rows = 20, tiles = Array.from({ length: cols * rows }, (_, i) => { const x = i % cols, y = Math.floor(i / cols); return x > 2 && x < 14 && y > 2 && y < 12 ? "deep_water" : "grass"; });
+  const map = { cols, rows, base: "grass", tiles, props: [], decals: [], propTiles: [], theme: "night" }, plan = S.softPlan(map, BM), w = W.worldOf({ map, BM, plan, tex: {} });
+  assert.equal(w.ramp, "mist"); assert.ok(W.BOG > 9);
+});

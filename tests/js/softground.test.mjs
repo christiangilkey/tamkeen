@@ -43,7 +43,7 @@ test("every ground knows its family, and every natural one has a place in the or
   for (const id of BACK) assert.ok(SG.famOf(id));
   const wet = Object.keys(battlemap.TERRAIN).filter((id) => KIND[id] === "ground" && battlemap.TERRAIN[id].anim && !["lava", "coals"].includes(id));
   for (const id of wet) assert.equal(SG.famOf(id), "water", id);
-  for (const k of Object.keys(SG.MEET)) for (const part of k.split(">")) assert.ok(part === "*" || KIND[part] || ["water", "hot", "plant", "earth", "sand", "stone", "raised"].includes(part), k);
+  for (const k of Object.keys(SG.MEET)) for (const part of k.split(">")) assert.ok(part === "*" || KIND[part] || ["water", "hot", "plant", "earth", "sand", "stone", "raised", "veil"].includes(part), k);
 });
 
 test("every area, as today and with the hidden levels: it only reads the map, and a border keeps within its reach of the tiles", () => {
@@ -134,4 +134,19 @@ test("a pool of one tile stays a pool: near its real size, whatever lies round i
     }
   }
   const mid = all.sort((a, b) => a - b)[all.length >> 1]; assert.ok(all.length > 5 && mid > 200 && mid < 300, `${all.length} pools, the middle one ${mid} px of a tile's 256`);
+});
+
+test("flower fields have their flowers back: as lively as today's tiles, in clumps, on the palette, the same from either side of a seam; dusk's shadow has soft borders", async () => {
+  const S = await import("../../web/js/game/softground.js"), BM = await import("../../web/js/game/battlemap.js");
+  const COLS = 24, ROWS = 24, mapOf = (id) => ({ cols: COLS, rows: ROWS, base: "grass", tiles: Array.from({ length: COLS * ROWS }, (_, i) => { const x = i % COLS, y = Math.floor(i / COLS); return x > 3 && y > 3 && x < 20 && y < 20 ? id : "grass"; }), props: [], decals: [], propTiles: [] });
+  const flat = (rgb, w = 256) => { const data = new Uint8ClampedArray(w * w * 4); for (let i = 0; i < w * w; i++) data.set([rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255], i * 4); return { width: w, height: w, data }; };
+  const tex = { grass: S.texture("grass", { fill: flat(0x2a6a3c) }), flowers: S.texture("flowers", { fill: flat(0x2a6a3c) }), shadow: S.texture("shadow", { fill: { width: 64, height: 16, data: new Uint8ClampedArray(64 * 16 * 4).fill(90) } }) };
+  const plan = S.softPlan(mapOf("flowers"), BM), all = S.paint(plan, tex, 0, 0, 384, 384), at = (d, w, x, y) => { const o = (y * w + x) * 4; return (d[o] << 16) | (d[o + 1] << 8) | d[o + 2]; };
+  let n = 0; const tiles = [], GREEN = new Set([0x2a6a3c, tex.grass.shade, tex.grass.light, tex.flowers.light, tex.flowers.shade, 0x165a4c]);
+  for (let ty = 6; ty < 18; ty++) for (let tx = 6; tx < 18; tx++) { let k = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const c = at(all, 384, tx * 16 + x, ty * 16 + y); assert.ok(S.PALETTE.has(c), c.toString(16)); if (!GREEN.has(c)) k++; } tiles.push(k); n += k; }
+  assert.ok(n / (144 * 256) > 0.14, `${n / (144 * 256)} of it in flower (today's tiles: 0.14)`); assert.ok(Math.max(...tiles) > 3 * Math.min(...tiles), "thick and thin");
+  const right = S.paint(plan, tex, 128, 0, 128, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) assert.equal(at(right, 128, x, y), at(all, 384, x + 128, y));
+  const dusk = S.softPlan(mapOf("shadow"), BM); assert.ok(dusk.over.some((k) => dusk.ids[k] === "shadow"));
+  for (let y = 0; y <= ROWS; y++) for (let x = 0; x <= COLS; x++) assert.ok(!dusk.kept(x, y).some((l) => l.terrain === "shadow"), "none of it left in tiles");
+  const d = S.paint(dusk, tex, 0, 0, 384, 384); for (let i = 0; i < d.length; i += 4) assert.ok(d[i] + d[i + 1] + d[i + 2] > 0x2e + 0x22 + 0x2f, "never black");
 });

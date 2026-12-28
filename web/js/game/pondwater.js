@@ -37,7 +37,7 @@ export function pondLook(id, map, spot) {
   for (const t of needs(plan)) { if (SURFACES.has(t)) files.push(surfaceOf(t), surfaceOf(t, 2)); else files.push(BM.SHEETS[t].fill); }
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   const show = waterShow({ canvas });
-  let land = null, world = null, sea = null, seaRain = false, job = null, bad = false, fish = [], hole = null, moon = null;
+  let land = null, world = null, sea = null, seaRain = false, job = null, bad = false, fish = [], outline = [], hole = null, moon = null;
 
   const dataOf = (pic) => { const g = canvas(pic.width, pic.height).getContext("2d", { willReadFrequently: true }); g.drawImage(pic, 0, 0); return g.getImageData(0, 0, pic.width, pic.height); };
   /** The ground onto `g` (once worked out it is kept). False until its pictures are in: the old ground is drawn then. */
@@ -65,24 +65,25 @@ export function pondLook(id, map, spot) {
   let piece = null;
   /** The water of this moment, over the ground and under all that stands there. */
   function water(ctx, now, { still = false, rain = false } = {}) {
-    fish = [];
+    fish = []; outline = [];
     if (!land || !sea) return;
     if (!piece || piece.data !== sea.data) piece = placed(sea);
     if (!still && !job && (sea.n < LOOP || seaRain !== rain)) { const wet = rain; job = { wet, it: bake({ ...world, rain }, 0, SPOT_LIFT, SPOT_W, SPOT_H, land.data, null, LOOP) }; }
     if (job) { const r = job.it.next(); if (r.done) { if (r.value) { sea = r.value; seaRain = job.wet; piece = placed(sea); } job = null; } }
     show.draw(ctx, [piece], now, { still });
   }
-  /** A fish shadow's rim: `bars` its columns [x, y, height] as they were drawn, `alpha` how far it has faded in. */
-  function rim(ctx, bars, alpha) {
-    const on = new Set(), edge = new Set(), key = (x, y) => y * 1024 + x;
-    for (const [x, y, h] of bars) for (let j = 0; j < h; j++) on.add(key(x, y + j));
-    for (const k of on) for (const d of [1, -1, 1024, -1024]) if (!on.has(k + d)) edge.add(k + d);
-    const q = { alpha, bars, edge: [...edge].map((k) => [k % 1024, Math.floor(k / 1024)]) };
-    fish.push(q); line(ctx, q, EDGE.day);
+  /** A fish shadow, told as it is drawn: `bars` its columns [x, y, height], `alpha` how far it has faded in. */
+  const seen = (bars, alpha) => { fish.push({ bars, alpha }); };
+  /** Once all are drawn: one thin light edge round them, so fish that swim together share it. */
+  function rims(ctx) {
+    const on = new Map(), edge = new Map(); // (pixel -> how far its fish has faded in)
+    for (const q of fish) for (const [x, y, h] of q.bars) for (let j = 0; j < h; j++) { const k = (y + j) * 1024 + x; on.set(k, Math.max(on.get(k) || 0, q.alpha)); }
+    for (const [k, a] of on) for (const d of [1, -1, 1024, -1024]) if (!on.has(k + d)) edge.set(k + d, Math.max(edge.get(k + d) || 0, a));
+    outline = [...edge].map(([k, a]) => [k % 1024, Math.floor(k / 1024), a]); line(ctx, EDGE.day);
   }
-  function line(ctx, q, a) {
-    const was = ctx.globalAlpha; ctx.globalAlpha = q.alpha * a; ctx.fillStyle = EDGE.colour;
-    for (const [x, y] of q.edge) ctx.fillRect(x, y, 1, 1);
+  function line(ctx, a) {
+    const was = ctx.globalAlpha; ctx.fillStyle = EDGE.colour;
+    for (const [x, y, k] of outline) { ctx.globalAlpha = k * a; ctx.fillRect(x, y, 1, 1); }
     ctx.globalAlpha = was;
   }
   /** After the light: the water's foam and glints and the fishes' rims, pale over the dark (`share`: how dark, 0 to 1).
@@ -98,7 +99,7 @@ export function pondLook(id, map, spot) {
     for (const q of fish) { g.globalAlpha = q.alpha; for (const [x, y, h] of q.bars) g.fillRect(x, y, 1, h); g.globalAlpha = 1; }
     g.globalCompositeOperation = "source-over";
     const k = Math.min(1, share); ctx.save(); ctx.globalAlpha = GLOW * k; ctx.drawImage(g.canvas, 0, 0); ctx.restore();
-    for (const q of fish) line(ctx, q, EDGE.night * k);
+    line(ctx, EDGE.night * k);
   }
   /** The rings that go out from the float at (x, y); quicker when a fish pulls at it. */
   function float(ctx, x, y, now, { still = false, taut = false } = {}) {
@@ -109,5 +110,5 @@ export function pondLook(id, map, spot) {
       for (const [dx, dy, part] of ring(5 + k * 0.6)) if (k < 6 || (k < 9 ? part % 3 : part & 1)) ctx.fillRect(Math.round(x) + dx, Math.round(y) + 1 + dy, 1, 1);
     }
   }
-  return { files, ground, water, rim, after, float, show, get loop() { return sea ? sea.n : 0; }, get world() { return world; } };
+  return { files, ground, water, seen, rims, after, float, show, get loop() { return sea ? sea.n : 0; }, get world() { return world; } };
 }

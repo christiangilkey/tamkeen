@@ -446,7 +446,7 @@ export function openPond(opts = {}) {
     const wag = Math.sin(now / fast + s.phase);
     const head = Math.round(s.x + (s.dir * len) / 2);
     const cy = Math.round(s.y);
-    const NEW = scene && scene.look, bars = []; // (prototype "fish_new_look": a thin light rim round the shadow, pondwater.js)
+    const NEW = scene && scene.look, bars = []; // (prototype "fish_new_look": a thin light rim round the shadows, pondwater.js)
     const bar = (x, y, h) => { ctx.fillRect(x, y, 1, h); bars.push([x, y, h]); };
     const shape = (grow, colour) => {
       ctx.fillStyle = colour;
@@ -470,7 +470,7 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = s.alpha * 0.72;
     shape(0, "#02040f");
-    if (NEW) NEW.rim(ctx, bars, s.alpha);
+    if (NEW) NEW.seen(bars, s.alpha);
     if (guard) { // (little lights over a guardian's shadow)
       ctx.fillStyle = pond.water[3];
       for (let i = 0; i < 4; i++) {
@@ -676,6 +676,7 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = 1;
     for (const s of sc.shadows) drawShadow(s, now);
+    if (scene && scene.look) scene.look.rims(ctx);
     // rings on the water
     for (const r of sc.rings) {
       ctx.globalAlpha = clamp(r.life, 0, 1) * 0.6;
