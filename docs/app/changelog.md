@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.11 — 2026-12-27
+
+- **Fixed:** Podcast transcripts stay in step with the audio, even when the podcast changes its ads.
+- **Improved:** The transcribing percentage appears sooner.
+- **New:** Transcribe again, under the pencil.
+
 ## v0.99.10 — 2026-12-26
 
 - **Fixed:** Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.

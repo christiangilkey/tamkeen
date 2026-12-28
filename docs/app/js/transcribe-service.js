@@ -16,8 +16,9 @@
 
 import { MAX_UPLOAD_BYTES, STT_PROVIDERS, SttError, addAudioUse, audioUseToday, looksLikeMp3, parseTranscription,
          silentWav, sttConfig, sttModelLabel, tidyBase64, toTranscript, transcriptionFields } from "./stt.js";
-import { Cancelled, HEAD_BYTES, PATIENT_PAUSES, PIECE_SECONDS, QUICK_PAUSES, askProvider, canResume, fetchWhole, pause, stopMessage, streamMp3,
-         throughDrops } from "./sttjob.js";
+import { Cancelled, HEAD_BYTES, PATIENT_PAUSES, PIECE_SECONDS, QUICK_PAUSES, askProvider, canResume, fetchWhole, firstPiece, pause, sameTail,
+         stopMessage, streamMp3, throughDrops } from "./sttjob.js";
+import { SoundMarks, cleanSound, soundOf } from "./soundcopy.js";
 import { drive } from "./drive.js";
 import { NativeHttp, finalUrl, isNative, webFetch } from "./native.js";
 import { kv, lib, now, saveLibrary, saveSettingsPatch, settings, transcripts } from "./store.js";
@@ -25,6 +26,7 @@ import { driveFileId, requestSync } from "./sync.js";
 import { feature } from "./prototype.js";
 import { decodeTo16k, localLanguage, localModelLabel, localSpeed, localTier, transcribeLocal, wordsToSegments } from "./localstt.js";
 import { mend } from "./sttmend.js";
+import { cardTimes } from "./retimecards.js";
 
 const USE_KEY = "sttUse";
 const PARTIAL = (uid) => `stt_partial:${uid}`; // kv: what a long episode's last try finished (sttjob.js canResume)
@@ -267,28 +269,63 @@ async function mendSkipped(cfg, parsed, audio, language, job, offset = 0) {
   return r.segments;
 }
 
-/** An episode that lives on the web: fetch it bit by bit and send it. Resolves to {segments, seconds}.
+/** The beginning of episode `uid`'s sound, and what an earlier try finished when it can be carried on: {head, first,
+ * saved, marks}. A podcast's server may give every download other adverts, so the very address the earlier try read is
+ * asked first, and the sound just before the place it stopped is compared: two copies are never mixed. */
+async function openSound(uid, address, ctx, { model, language }) {
+  const start = (url) => throughDrops(async () => {
+    try { return await fetchRange(url, 0, HEAD_BYTES - 1); }
+    catch (e) { e.where = "the episode's server"; throw e; }
+  }, ctx);
+  let saved = null;
+  try { saved = await kv.get(PARTIAL(uid)); } catch { saved = null; }
+  const can = async (h) => {
+    if (h.status !== 206 || !looksLikeMp3(h.bytes)) return false;
+    const now_ = { address, model, language, total: h.total, src: h.url };
+    if (!canResume(saved, { ...now_, sameSound: true })) return false;
+    const same = await throughDrops(() => sameTail(saved, h.url, fetchRange), ctx).catch((e) => { if (e instanceof Cancelled) throw e; return false; });
+    return same === null ? canResume(saved, now_) : same;
+  };
+  let head = null;
+  // (asked only when it could be carried on: same episode, model and language, not too old)
+  if (saved && saved.src && canResume(saved, { address, model, language, total: saved.total, src: saved.src })) {
+    head = await start(saved.src).catch((e) => { if (e instanceof Cancelled) throw e; return null; });
+    if (head && !(await can(head))) head = null;
+  }
+  const carryOn = !!head;
+  if (!head) head = await start(address);
+  if (head.status >= 400 || !head.bytes.length) throw new Error(`The audio couldn't be downloaded (the server answered ${head.status}).`);
+  if (!carryOn && !(await can(head))) saved = null;
+  // (what an older version left half done has no marks for its first part: none are kept then)
+  const marks = !saved ? new SoundMarks() : saved.sound ? new SoundMarks(saved.sound) : null;
+  return { head, first: { ...head, src: head.url }, saved, marks };
+}
+
+/** `work()`, begun again once if the server swapped the episode's file part-way (sttjob.js fileChanged). */
+async function onOneCopy(uid, work) {
+  for (let again = false; ; again = true) {
+    try { return await work(); } catch (e) {
+      if (!e || !e.changed) throw e;
+      await kv.set(PARTIAL(uid), null).catch(() => {});
+      if (again) { e.stoppedAt = 0; throw e; }
+    }
+  }
+}
+
+/** An episode that lives on the web: fetch it bit by bit and send it. Resolves to {segments, seconds, sound}.
  * An MP3 is sent in pieces, each kept as it is done (kv `stt_partial:<uid>`), so a later try of the
  * same file carries on after the last piece kept instead of starting again (and paying again). */
-async function hearFromWeb(cfg, uid, address, language, job) {
+async function hearFromWeb(cfg, uid, address, language, job, duration = 0) {
   const info = STT_PROVIDERS[cfg.provider];
   const ctx = tryingFor(job);
   job.set("downloading", 0);
-  const head = await throughDrops(async () => {
-    try { return await fetchRange(address, 0, HEAD_BYTES - 1); }
-    catch (e) { e.where = "the episode's server"; throw e; }
-  }, ctx);
-  if (head.status >= 400 || !head.bytes.length) throw new Error(`The audio couldn't be downloaded (the server answered ${head.status}).`);
+  const model = sttModelLabel(cfg);
+  const { head, first, saved, marks } = await openSound(uid, address, ctx, { model, language });
   const whole = head.status === 200; // a server that ignores "just this part" and sends everything
   const total = head.total;
   const src = head.url;
-  const first = { ...head, src };
 
   if (looksLikeMp3(head.bytes)) {
-    const model = sttModelLabel(cfg);
-    let saved = null;
-    try { saved = await kv.get(PARTIAL(uid)); } catch { saved = null; }
-    if (whole || !canResume(saved, { address, model, language, total, src })) saved = null;
     const hear = async (p, extra) => {
       const data = await postAudio(cfg, { bytes: p.bytes, name: "piece.mp3", type: "audio/mpeg", language }, job, extra);
       countUse(cfg, p.seconds);
@@ -296,7 +333,7 @@ async function hearFromWeb(cfg, uid, address, language, job) {
       if (!parsed.duration) parsed.duration = p.seconds;
       return { ...parsed, segments: await mendSkipped(cfg, parsed, p.bytes, language, job, p.start) };
     };
-    const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total, src, at: Date.now(), ...state })
+    const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total, src, at: Date.now(), ...state, sound: marks && marks.upTo(state.start) })
       .catch((e) => console.warn("Couldn't keep the transcript so far", e));
     let pieceSeconds = PIECE_SECONDS;
     try {
@@ -304,9 +341,10 @@ async function hearFromWeb(cfg, uid, address, language, job) {
       if (learnt && learnt.seconds && Date.now() - learnt.at < PIECE_DAYS * 86400e3) pieceSeconds = learnt.seconds;
     } catch { /* storage unavailable: the usual size */ }
     const smaller = (seconds) => kv.set(PIECE_KEY, { seconds, at: Date.now() }).catch(() => {});
-    const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds, smaller, label: info.label });
+    const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds, smaller, label: info.label,
+      firstSeconds: firstPiece(duration), onFrame: marks && marks.onFrame });
     await kv.set(PARTIAL(uid), null).catch(() => {});
-    return heard;
+    return { ...heard, sound: whole ? null : soundOf({ src, bytes: total, seconds: heard.seconds }, marks) };
   }
 
   // Not an MP3: it can only go whole.
@@ -328,7 +366,8 @@ async function hearFromWeb(cfg, uid, address, language, job) {
   const data = await postAudio(cfg, { bytes: blob, ...fileKind(head.type, src), language }, job);
   const parsed = parseTranscription(data);
   countUse(cfg, parsed.duration);
-  return { segments: await mendSkipped(cfg, parsed, blob, language, job), seconds: parsed.duration };
+  return { segments: await mendSkipped(cfg, parsed, blob, language, job), seconds: parsed.duration,
+           sound: whole ? null : soundOf({ src, bytes: total, seconds: parsed.duration }) };
 }
 
 /** Left for the computer, with why (said on the episode: a file too big, or one this device can't read). */
@@ -407,22 +446,15 @@ async function hearLocally(uid, ep, language, job) {
   const ctx = tryingFor(job);
   const address = ep.audio_url;
   job.set("downloading", 0);
-  const head = await throughDrops(async () => {
-    try { return await fetchRange(address, 0, HEAD_BYTES - 1); }
-    catch (e) { e.where = "the episode's server"; throw e; }
-  }, ctx);
-  if (head.status >= 400 || !head.bytes.length) throw new Error(`The audio couldn't be downloaded (the server answered ${head.status}).`);
+  const model = localModelLabel();
+  const { head, first, saved, marks } = await openSound(uid, address, ctx, { model, language });
   const whole = head.status === 200;
-  const first = { ...head, src: head.url };
   if (!looksLikeMp3(head.bytes)) {
     if (head.total && head.total > LOCAL_MAX_BYTES && !whole) throw new LeaveToComputer(TOO_BIG_HERE);
     const parts = await fetchWhole({ first, fetchRange, job, ctx });
-    return hearWholeHere(new Blob(parts, { type: head.type || "audio/mp4" }), ep, language, job);
+    const heard = await hearWholeHere(new Blob(parts, { type: head.type || "audio/mp4" }), ep, language, job);
+    return { ...heard, sound: whole ? null : soundOf({ src: first.src, bytes: head.total, seconds: heard.seconds }) };
   }
-  const model = localModelLabel();
-  let saved = null;
-  try { saved = await kv.get(PARTIAL(uid)); } catch { saved = null; }
-  if (whole || !canResume(saved, { address, model, language, total: head.total, src: first.src })) saved = null;
   const total = ep.duration || 0;
   // How much is written, `seconds` into piece `p`: by time, or by the file's size when its length isn't known.
   const share = (p, seconds) => (total ? (p.start + seconds) / total
@@ -440,14 +472,16 @@ async function hearLocally(uid, ep, language, job) {
     });
     return { segments };
   };
-  const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total: head.total, src: first.src, at: Date.now(), ...state })
+  const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total: head.total, src: first.src, at: Date.now(), ...state,
+    sound: marks && marks.upTo(state.start) })
     .catch((e) => console.warn("Couldn't keep the transcript so far", e));
   job.step("audio"); // (said before the status changes, so the screen never shows one without the other)
   job.set("transcribing", saved ? (100 * (total ? saved.start / total : saved.byte / head.total)) : 0);
-  const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS, measured: true });
+  const heard = await streamMp3({ first, fetchRange, hear, keep, saved, job, ctx, pieceSeconds: LOCAL_PIECE_SECONDS, measured: true,
+    onFrame: marks && marks.onFrame });
   await kv.set(PARTIAL(uid), null).catch(() => {});
   job.say("");
-  return heard;
+  return { ...heard, sound: whole ? null : soundOf({ src: first.src, bytes: head.total, seconds: heard.seconds }, marks) };
 }
 
 /** A whole file (not an MP3 on the web, or the learner's own), decoded and written down here. */
@@ -484,11 +518,22 @@ export async function resumeLocal() {
   return left.length ? enqueue(left) : [];
 }
 
-/** Keep a finished transcript: on the phone, and (at the next sync) in Drive for the other devices. */
-export async function storeTranscript(uid, segments, model, fields = {}) {
+/** Keep a finished transcript: on the phone, and (at the next sync) in Drive for the other devices. `sound`: which copy
+ * of the episode it was written from (soundcopy.js); "same": the one of the transcript it replaces (corrected by hand). */
+export async function storeTranscript(uid, segments, model, fields = {}, sound = null) {
   const t = now();
   const body = toTranscript(segments);
-  await transcripts.put(uid, { format: 1, rev: t, model, ...body });
+  const before = await transcripts.get(uid).catch(() => null);
+  const old = sound === "same" ? cleanSound(before && before.sound) : cleanSound(sound);
+  await transcripts.put(uid, { format: 1, rev: t, model, ...body, ...(old ? { sound: old } : {}) });
+  // Transcribed again: the cards saved from it get its new times (retimecards.js).
+  if (before && sound !== "same") {
+    for (const v of lib.vocab || []) {
+      if (v.episode_uid !== uid || v.deleted) continue;
+      const times = cardTimes(v, body.words);
+      if (times && Math.abs(times.start - v.start) > 0.05) Object.assign(v, times, { updated_at: t });
+    }
+  }
   // Looked up afresh: a sync that ran meanwhile may have replaced the episode's record.
   const ep = lib.episodes.find((e) => e.uid === uid);
   if (ep) Object.assign(ep, { transcript_rev: t, model, transcribe_requested_at: null, updated_at: t, ...fields });
@@ -522,6 +567,15 @@ function tell(uid, more = {}) {
 export const jobOf = (uid) => { const j = jobs.get(uid); return j ? { status: j.status, progress: j.progress, error: j.error, waiting: j.waiting || null,
   step: j.doing || null, step_share: j.share || 0 } : null; };
 
+/** Has this episode a transcript already (it is being written again)? */
+const hasWords = (uid) => lib.episodes.some((e) => e.uid === uid && !e.deleted && e.transcript_rev);
+const idle = (uid) => (hasWords(uid) ? "done" : "new");
+
+/** Can episode `e` be transcribed again here? A podcast's, whose sound is on the web and not a synced copy (that one is
+ * the very sound the words were written from). */
+export const canRedo = (e) => !!(e && e.transcript_rev && hereOn() && !e.remote_audio && /^https?:/i.test(e.audio_url || "")
+  && !/^(text\/|video\/(youtube|netflix|instagram))/.test(e.audio_type || "") && settings.study_language !== "ceb");
+
 /** Start transcribing these episodes here, one after another. `files`: a just-added file per episode, if in hand. */
 export function enqueue(uids, files = {}) {
   const queued = [];
@@ -542,7 +596,7 @@ export function cancel(uid) {
   const j = jobs.get(uid);
   if (!j) return;
   j.cancelled = true;
-  if (j.status === "queued" || j.status === "failed") { jobs.delete(uid); tell(uid, { status: "new" }); if (j.local) rememberQueue(); }
+  if (j.status === "queued" || j.status === "failed") { jobs.delete(uid); tell(uid, { status: idle(uid) }); if (j.local) rememberQueue(); }
 }
 
 async function run() {
@@ -580,21 +634,21 @@ async function run() {
         if (!here && !cfg.on) throw new Error("Cloud transcription is switched off. Turn it on in Settings.");
         job.local = here;
         if (here) await rememberQueue();
-        const heard = here ? await hearLocally(uid, ep, language, job)
+        const heard = await onOneCopy(uid, () => (here ? hearLocally(uid, ep, language, job)
           : String(ep.audio_url || "").startsWith("drive:") || job.file
-            ? await hearOwnFile(cfg, ep, language, job)
-            : await hearFromWeb(cfg, uid, ep.audio_url, language, job);
+            ? hearOwnFile(cfg, ep, language, job)
+            : hearFromWeb(cfg, uid, ep.audio_url, language, job, ep.duration || 0)));
         if (job.cancelled) throw new Cancelled();
         const words = await storeTranscript(uid, heard.segments, here ? localModelLabel() : sttModelLabel(cfg),
-          { language, duration: ep.duration || Math.round(heard.seconds) || null });
+          { language, duration: ep.duration || Math.round(heard.seconds) || null }, heard.sound);
         jobs.delete(uid);
         if (here) await rememberQueue();
         tell(uid, { status: "done", progress: 100, title: ep.title, words });
       } catch (e) {
         if (e instanceof Cancelled) {
           jobs.delete(uid);
-          tell(uid, { status: "new" });
-        } else if (e instanceof LeaveToComputer) {
+          tell(uid, { status: idle(uid) });
+        } else if (e instanceof LeaveToComputer && !hasWords(uid)) {
           // Too big to send from here: ask the computer, as before.
           Object.assign(ep, { transcribe_requested_at: now(), updated_at: now() });
           saveLibrary();
@@ -603,8 +657,9 @@ async function run() {
           tell(uid, { status: "queued", note: e.message || "That file is too large to send from the phone, so your computer will transcribe it." });
         } else {
           console.warn("Transcribing on the phone failed", uid, e);
-          Object.assign(job, { status: "failed", error: stopMessage(e, { duration: ep && ep.duration }), waiting: null, doing: null, share: 0, file: null });
+          Object.assign(job, { status: "failed", error: stopMessage(e instanceof LeaveToComputer ? new Error(e.message || TOO_BIG_HERE) : e, { duration: ep && ep.duration }), waiting: null, doing: null, share: 0, file: null });
           tell(uid, { title: ep ? ep.title : "" });
+          if (hasWords(uid)) { jobs.delete(uid); tell(uid, { status: "done", progress: 100 }); } // (asked for again: the words it had are still there)
         }
       }
       if (job.local) await rememberQueue(); // (what is left to carry on with after a reload)

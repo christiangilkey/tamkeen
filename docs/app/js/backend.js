@@ -634,7 +634,7 @@ const routes = [
     return { total: eps.length, items: eps.slice(offset, offset + limit).map(episodeOut), counts, current: null };
   }],
   ["POST", /^\/episodes\/transcribe$/, async (m, q, body) => {
-    const wanted = (body.ids || []).filter((id) => { const e = episodeOf(id); return e && !e.transcript_rev; });
+    const wanted = (body.ids || []).filter((id) => { const e = episodeOf(id); return e && (!e.transcript_rev || (body.again === true && cloud.canRedo(e))); });
     // Bisaya is written only by the computer, with its Bisaya model: no cloud provider knows the
     // language (they hear it as Tagalog, or fail). Queued for the computer whatever is set here.
     const bisaya = studyLanguage() === "ceb";
@@ -714,7 +714,7 @@ const routes = [
     const words = t ? t.words : { start: [], end: [], text: [], seg: [] };
     const ep = episodeOut(e);
     if (e.transcript_rev && !t) ep.status = "new";
-    return { episode: ep, segments, words, vowels: (t && t.vowels) || null };
+    return { episode: ep, segments, words, vowels: (t && t.vowels) || null, again: cloud.canRedo(e) };
   }],
   // Arabic vowel marks: made on the computer (app/tashkeel.py), they arrive inside the transcript.
   ["GET", /^\/episodes\/([\w]+)\/vowels$/, async (m) => {
@@ -986,7 +986,7 @@ const routes = [
     if (!segments.length) throw new ApiError("Nothing to save.");
     cloud.cancel(e.uid); // (a transcription still waiting would write over the corrected one)
     const model = String(body.model || "edited").replace(/\s+/g, " ").trim().slice(0, 80) || "edited";
-    const words = await cloud.storeTranscript(e.uid, segments, model, { language: episodeLang(e) });
+    const words = await cloud.storeTranscript(e.uid, segments, model, { language: episodeLang(e) }, "same");
     changed();
     return { episode: episodeOut(episodeOf(e.uid) || e), words };
   }],
