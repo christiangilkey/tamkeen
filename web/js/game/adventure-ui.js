@@ -698,7 +698,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   const BOSS_ART_ON = feature("adv_boss_art");
   function sayOffHead() {
     const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm || o.show.hears || (BOSS_ART_ON && o.show.halves)))));
-    if (!b || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return;
+    if (!b || dock || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return; // (with cards up the foot is Cancel's)
     const k = canvas.offsetWidth / w.w, x = canvas.offsetLeft + (b.x + (b.show && b.show.storm ? (b.face > 0 ? -30 : 30) : 0) - w.x) * k, y = canvas.offsetTop + (b.y - w.y) * k, mid = say.offsetLeft; // (its left is its middle: it is moved back by half)
     if (y - 126 * k < say.offsetTop + say.offsetHeight + 4 && y - 40 * k > say.offsetTop && Math.abs(x - mid) < say.offsetWidth / 2 + 44 * k) say.classList.add("low");
   }
