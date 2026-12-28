@@ -3,10 +3,10 @@
 //
 // Heavy plates of black hide with ember light in the folds, a dewlap, one curved horn on the nose. An animal out of an old
 // book: no white unicorn, no dinosaur.
-import { stone, box, recolour, LINE } from "./advboss-paint.js";
+import { stone, box, recolour, goRing, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 
-const HIDE = ["#2e222f", "#3e3546", "#3e3546", "#625565", "#7f708a", "#9babb2"], SOFT = ["#9e4539", "#cd683d", "#e6904e", "#fbb954", "#fdcbb0", "#fdcbb0"];
+const HIDE = ["#2e222f", "#3e3546", "#3e3546", "#625565", "#7f708a", "#9babb2"];
 const leg = (side, back) => ({ side, back, pair: (side < 0) === back ? "a" : "b", block: "body", hip: [side * (back ? 13 : 19), 5], home: [side * (back ? 15 : 22), back ? -4 : 3], upper: "thigh", lower: "shank", foot: "hoof", l1: 8, l2: 8, ankle: 4 });
 const at = (rig, x, y, z) => [rig.x + x, rig.y + y, z];
 export const KARKADANN_RIG = {
@@ -21,8 +21,8 @@ export const KARKADANN_RIG = {
     charge: (rig, { t = 0, at: hit = 0.8, dir = 1 }) => (t < hit ? { lift: 10, lean: [-dir * 7, -2], rate: 8, open: { head: -0.35 }, feet: { [dir > 0 ? "r" : "l"]: at(rig, dir * 20, 3, 3 + 3 * Math.sin(rig.clock * 16)) } } : { lift: 13, lean: [dir * 11, 2], rate: 34, open: { head: -0.3 } }),
     stamp: (rig, { t = 0, at: hit = 0.8 }) => (t < hit ? { lift: 24, rate: 9, open: { head: 0.6 }, feet: { l: at(rig, -17, 5, 17), r: at(rig, 17, 5, 17) } } : { lift: 8, rate: 36, open: { head: -0.4 } }),
     rake: (rig, { t = 0, at: hit = 0.8, dir = 1 }) => (t < hit ? { lift: 11, lean: [-dir * 8, 0], rate: 9, open: { head: -0.5 } } : { lift: 15, lean: [dir * 9, 1], rate: 30, open: { head: 0.8 } }),
-    /** The horn is fast in the rock: it pulls, and its hind end swings. */
-    stuck: (rig, { calm }) => { const w = calm ? 0 : Math.sin(rig.clock * 13); return { lift: 9, lean: [w * 4, 3], rate: 16, open: { head: -0.45 }, feet: { bl: at(rig, -18 + w * 3, -5, Math.max(0, w) * 6), br: at(rig, 18 + w * 3, -5, Math.max(0, -w) * 6) } }; },
+    /** A stone's top has come down on its back: it shakes itself. */
+    shake: (rig, { calm }) => { const w = calm ? 0 : Math.sin(rig.clock * 13); return { lift: 9, lean: [w * 4, 3], rate: 16, open: { head: 0.1 + w * 0.3 } }; },
     fall: () => ({ lift: 3, rate: 6, open: { head: -0.4 } }),
   },
 };
@@ -30,7 +30,7 @@ const LIMB = { thigh: { len: 9, seed: 101, shape: [[-6, 6], [0, 9], [6, 8], [11,
 const wide = (w, h, k, flat = 0.16) => Array.from({ length: h }, (_, y) => { const n = ((y + 0.5) / h) * 2 - 1, q = Math.round(w * Math.max(flat, 1 - Math.abs(n) ** k)); return [Math.round((w - q) / 2), q]; });
 const MADE = new Map();
 export function karkadannPicture(it, o = {}) {
-  const soft = !!(o.show && o.show.soft), key = `${it.part}|${it.ang}|${it.flip}|${it.part === "body" ? soft : it.part === "head" ? `${o.turn || 0}${soft}` : ""}`;
+  const key = `${it.part}|${it.ang}|${it.flip}|${it.part === "head" ? o.turn || 0 : ""}`;
   let p = MADE.get(key);
   if (p) return p;
   if (LIMB[it.part]) p = recolour(stone(LIMB[it.part], it.ang, "whole", { flip: it.flip }), HIDE);
@@ -38,7 +38,6 @@ export function karkadannPicture(it, o = {}) {
     p = recolour(lump(wide(62, 38, 2.5), { seed: 107, joint: 30 }), HIDE);
     const X = 32;
     for (let j = 0; j < 4; j++) for (let i = -28; i <= 28; i++) { const y = 7 + j * 8 + Math.round((i * i) / 90), q = (y * p.w + X + i) * 4; if (p.data[q + 3]) { box(p, X + i, y, 1, 1, (i * 7 + j * 3) % 5 ? "#9e4539" : "#f57d4a"); if ((i & 7) === 0) box(p, X + i, y - 2, 1, 2, LINE); } } // (the folds between its plates, warm)
-    if (soft) { const back = recolour(lump(wide(38, 13, 2.2), { seed: 109, joint: 8 }), SOFT); for (let y = 0; y < back.h; y++) for (let x = 0; x < back.w; x++) { const i = (y * back.w + x) * 4; if (back.data[i + 3]) p.data.set(back.data.subarray(i, i + 4), ((y + 2) * p.w + x + X - (back.w >> 1)) * 4); } } // (the plates lifted: the soft hide under them)
   } else if (it.part === "head") {
     const dy = 14; p = recolour(lump([[20, 1], ...Array.from({ length: dy - 1 }, () => [20, 1]), [8, 24], [3, 34], [2, 36], [4, 32], [6, 28], [7, 26], [7, 26], [6, 28], [5, 30], [5, 30], [5, 30], [6, 28], [7, 26], [9, 22], [12, 16], [14, 12], [15, 10], [17, 6]], { seed: 113, joint: 21 }), HIDE);
     const X = 22, look = (o.turn || 0) * 2;
@@ -60,15 +59,29 @@ function fx(ctx, z, k, left, calm) {
   else for (let i = 0; i < 18; i++) { const a = i * 0.349, d = z.r * (0.5 + 0.5 * k); ctx.fillStyle = i % 3 ? "#ab947a" : "#625565"; ctx.fillRect(R(z.x + Math.cos(a) * d), R(z.y + 5 + Math.sin(a) * d * 0.55 - (calm ? 0 : Math.sin(Math.PI * k) * (6 + (i % 4) * 4))), 3, i % 3 ? 2 : 4); }
   ctx.globalAlpha = 1;
 }
-/** A standing stone: whole, cracked where the horn went in, broken off. */
+/** A standing stone (STAND-IN: a plain block with a pale edge), or its stump. */
 function hornStone(ctx, t) {
-  const x = Math.round(t.x), y = Math.round(t.y), h = t.hits >= 2 ? 9 : 34;
+  const x = Math.round(t.x), y = Math.round(t.y), down = t.hits >= 2;
   ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.fillRect(x - 12, y - 1, 26, 5);
-  for (let i = 0; i < h; i++) { const w = i < 4 ? 20 : 17 - Math.floor(i / 7) * 2, off = Math.round(Math.sin(i / 9) * 2), jag = t.hits >= 2 && i > h - 4 ? (i % 2) * 6 : 0; ctx.fillStyle = LINE; ctx.fillRect(x - (w >> 1) - 1 + off, y - i, w + 2, 1); if (i === h - 1) continue; ctx.fillStyle = "#625565"; ctx.fillRect(x - (w >> 1) + off, y - i, w - jag, 1); ctx.fillStyle = "#7f708a"; ctx.fillRect(x - (w >> 1) + off, y - i, Math.max(1, (w * 0.55 | 0) - jag), 1); if (i > h - 6) { ctx.fillStyle = "#9babb2"; ctx.fillRect(x - (w >> 1) + off, y - i, (w * 0.6) | 0, 1); } }
-  ctx.fillStyle = "#cd683d"; if (t.hits < 2) for (let i = 0; i < 3; i++) ctx.fillRect(x - 5 + i * 2, y - 24 + i * 5, 7 - i * 2, 1); // (old marks cut in it, warm)
-  if (t.hits === 1) { ctx.fillStyle = LINE; for (let i = 0; i < 15; i++) ctx.fillRect(x + ((i * 5) % 4) - 2, y - 6 - i, i % 3 ? 2 : 4, 1); }
+  slabOf(ctx, x, y, down ? 9 : 34, down);
+  if (!down) { ctx.fillStyle = "#fbb954"; for (let i = 0; i < 3; i++) ctx.fillRect(x - 5 + i * 2, y - 24 + i * 5, 7 - i * 2, 2); } // (old marks cut in it, warm)
+}
+/** Over the night and the attack's own colour: while it is awake, a ring round each stone still standing (stand here); and as one breaks, its top going over onto the Karkadann's back, and the pieces. */
+function stoneOver(ctx, t, now, calm, time, show) {
+  const R = Math.round, x = R(t.x), y = R(t.y), k = t.fell ? (time - t.fell.at) / 0.4 : 9;
+  if (t.hits < 2) { if (show && show.up) { hornStone(ctx, t); goRing(ctx, x, y - 1, now, calm, { r: 21, up: 44 }); } return; }
+  if (k < 0) return;
+  const px = t.fell ? t.fell.x : x, py = t.fell ? t.fell.y - 30 : y; // (its back)
+  if (k < 1) { const u = calm ? 1 : k * k; ctx.save(); ctx.translate(R(x + (px - x) * u), R(y - 9 + (py - y + 9) * u - Math.sin(Math.PI * k) * 18)); ctx.rotate((px < x ? -1 : 1) * u * 1.5); slabOf(ctx, 0, 12, 25, false); ctx.restore(); return; }
+  const g = (k - 1) / 2; if (g >= 1) return;
+  ctx.globalAlpha = 1 - g * g;
+  for (let i = 0; i < 12; i++) { const a = i * 0.524 + 0.2, s = 9 - (i % 3) * 2, d = 6 + (calm ? 0.7 : g) * (28 + (i % 4) * 7), up = calm ? 0 : Math.sin(Math.PI * g) * (12 + (i % 3) * 8), X = R(px + Math.cos(a) * d), Y = R(py + Math.sin(a) * d * 0.6 + g * 26 - up); ctx.fillStyle = LINE; ctx.fillRect(X - 1, Y - 1, s + 2, s + 2); ctx.fillStyle = "#9babb2"; ctx.fillRect(X, Y, s, s); ctx.fillStyle = "#ffffff"; ctx.fillRect(X, Y, s - 2, 2); }
+  ctx.globalAlpha = 1;
+}
+function slabOf(ctx, x, y, h, jag) {
+  for (let i = 0; i < h; i++) { const w = i < 4 ? 20 : 17 - Math.floor(i / 7) * 2, off = Math.round(Math.sin(i / 9) * 2), l = x - (w >> 1) + off, cut = jag && i > h - 4 ? (i % 2) * 6 : 0; ctx.fillStyle = LINE; ctx.fillRect(l - 2, y - i, w + 4, 1); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(l - 1, y - i, w + 2, 1); if (i >= h - 2) continue; ctx.fillStyle = "#7f708a"; ctx.fillRect(l, y - i, w - cut, 1); ctx.fillStyle = "#9babb2"; ctx.fillRect(l, y - i, Math.max(2, (w >> 1) - 2), 1); }
 }
 /** Its sign: a stone with one long fresh groove. */
 function scored(ctx, t) { const x = Math.round(t.x), y = Math.round(t.y); ctx.fillStyle = LINE; ctx.fillRect(x - 11, y - 9, 22, 12); ctx.fillRect(x - 8, y - 12, 15, 3); ctx.fillStyle = "#625565"; ctx.fillRect(x - 10, y - 8, 20, 10); ctx.fillStyle = "#7f708a"; ctx.fillRect(x - 7, y - 11, 13, 5); ctx.fillStyle = "#fdcbb0"; for (let i = 0; i < 14; i++) ctx.fillRect(x - 8 + i, y - 2 - Math.round(i * 0.5), 2, 1); ctx.fillStyle = LINE; for (let i = 0; i < 14; i++) ctx.fillRect(x - 8 + i, y - 1 - Math.round(i * 0.5), 2, 1); }
 
-export default { id: "karkadann", def: KARKADANN_RIG, pic: karkadannPicture, tall: 58, pose: { karkadann_charge: "charge", karkadann_stamp: "stamp", karkadann_rake: "rake" }, fx, things: { scored_rock: { layer: "things", draw: scored }, horn_stone: { layer: "things", draw: hornStone } } };
+export default { id: "karkadann", def: KARKADANN_RIG, pic: karkadannPicture, tall: 58, pose: { karkadann_charge: "charge", karkadann_stamp: "stamp", karkadann_rake: "rake" }, fx, things: { scored_rock: { layer: "things", draw: scored }, horn_stone: { layer: "things", draw: hornStone, over: stoneOver } } };

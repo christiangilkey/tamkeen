@@ -12,6 +12,7 @@ export const AREA_IDS = ["shore", "willow", "ember", "storm", "grotto", "mistmer
 export const GUARDIAN_IDS = ["tide_leviathan", "silat", "ifrit", "marid", "geode_warden", "nasnas", "mumbler", "static", "blank_page", "stone_witness"]; // (advfoes.js GUARDIANS: each one's `boss`)
 export const FLAGS = [
   ...AREA_IDS.map((a) => `seen-${a}`), ...AREA_IDS.map((a) => `clear-${a}`), ...GUARDIAN_IDS.map((g) => `guardian-${g}`),
+  ...GUARDIAN_IDS.map((g) => `met-${g}`), // (shown this guardian's trick once in words, prototype adv_boss_ideas; from then on the player finds it out)
   "collector-1", "collector-3", "collector-10", "market", "lark", "steps",
   "lou-map", "names", "first-flame", "big-bell", "name-jar",
 ];
@@ -142,6 +143,7 @@ export function flagsFor(event, id = "") {
     case "enter": return AREA_IDS.includes(id) ? [`seen-${id}`] : id === "market" ? ["market"] : id === "steps" ? ["steps"] : [];
     case "waystone": return AREA_IDS.includes(id) ? [`clear-${id}`] : [];
     case "guardian": return GUARDIAN_IDS.includes(id) ? [`guardian-${id}`] : [];
+    case "met": return GUARDIAN_IDS.includes(id) ? [`met-${id}`] : [];
     case "collector": { const w = Math.floor(Number(id) || 0); return ["collector-1", "collector-3", "collector-10"].filter((f) => w >= Number(f.split("-")[1])); }
     case "lark": return ["lark"];
     default: return [];

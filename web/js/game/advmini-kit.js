@@ -34,3 +34,10 @@ export function runTo(z, api, least = 20, far = z.len) {
   for (let k = far; k > least; k -= 10) { const x = z.x + z.dx * k, y = z.y + HIT_UP + z.dy * k; if (api.canStand(x, y) && !api.blocked(z.x, z.y, x, y)) { api.moveTo(x, y); return k; } }
   return 0;
 }
+/** Is (x, y) out of reach of the level's swinging axes? What a fight asks you to walk to must not stand under one. */
+export const offAxe = (a) => (x, y) => !((a.inst && a.inst.traps) || []).some((h) => h.kind === "axe" && Math.abs(h.x - x) < (h.reach || 46) + 16 && Math.abs(h.y - y) < 26);
+/** Open floor near (x, y), nothing solid between, and `ok` with it if asked, or null. */
+export function floorBy(api, x, y, r = 0, ok = null) {
+  for (let k = 0; k < 40; k++) { const q = r + 5 * Math.sqrt(k), g = k * 2.4, px = Math.round(x + Math.cos(g) * q), py = Math.round(y + Math.sin(g) * q); if (api.canStand(px, py) && !api.blocked(x, y - 4, px, py - 4) && (!ok || ok(px, py))) return { x: px, y: py }; }
+  return null;
+}

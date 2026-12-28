@@ -1,5 +1,5 @@
-// Draws whatever is built from parts and joints (bossrig.js) on the battle screen's canvas: El Testigo, his
-// statue, its disc and broken limbs, the Cliff golem and its Chips (prototypes adv_bosses_new, adv_foes_new). Made once
+// Draws whatever is built from parts and joints (bossrig.js) on the battle screen's canvas: El Testigo, its
+// statue, its disc, the stones of its court and its writing, the Cliff golem and its Chips (prototypes adv_bosses_new, adv_foes_new). Made once
 // per battle by adventure-draw.js, which calls it for a foe or a thing that has a rig of its own and does the rest (the
 // aim ring, the health bar) as for any other.
 //
@@ -10,8 +10,8 @@ import { STRIPS, WITNESS, limbFor } from "./advboss-witness.js";
 import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "./advmini-alicanto.js";
-import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, jellyBowl } from "./advmini-dokkaebi.js";
-import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint } from "./advmini-kui.js";
+import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, hatShape, jellyBowl, magicHat } from "./advmini-dokkaebi.js";
+import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint, thunderHome } from "./advmini-kui.js";
 import DAHU from "./advmini-dahu.js";
 import KARKADANN from "./advmini-karkadann.js";
 import BLUECAP from "./advmini-bluecap.js";
@@ -19,6 +19,7 @@ import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
+import { outlineOf } from "./advfloorlight.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
@@ -30,7 +31,7 @@ const RIGS = {
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
   alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 },
-  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, light: "143, 211, 255", tall: 66 }, // (`glows`: it throws light, never a shadow)
+  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, light: "143, 211, 255", tall: 66, under: thunderHome }, // (`glows`: it throws light, never a shadow)
   ...Object.fromEntries(BODIES.map((b) => [b.id, { small: true, ...b }])),
 };
 export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
@@ -51,7 +52,7 @@ export function rigDrawer({ ctx, want }) {
 
   const darker = new Map();
   /** A part from its drawn strip, or false while the strip isn't in. */
-  function drawnPart(it, o) {
+  function drawnPart(it, o, line = false) { // (`line`: only the pale line round it)
     const S = STRIPS[it.part];
     if (!S) return false;
     const worn = it.state === "loose" || it.state === "cracked" ? `${it.part}_${it.state}` : it.part;
@@ -68,7 +69,8 @@ export function rigDrawer({ ctx, want }) {
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
     }
     ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1);
-    ctx.drawImage(src, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
+    if (line) ctx.drawImage(outlineOf(img, Math.max(1, Math.round(img.width / S.cell))), i * (S.cell + 2), 0, S.cell + 2, S.cell + 2, -S.at[0] - 1, -S.at[1] - 1, S.cell + 2, S.cell + 2);
+    else ctx.drawImage(src, i * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell);
     ctx.restore();
     return true;
   }
@@ -78,7 +80,14 @@ export function rigDrawer({ ctx, want }) {
     else for (const f of Object.values(rig.limbs)) if (f.state !== "gone" && !(f.fold > 0.5)) shade(f.x, f.y + 2, (R.small ? 8 : 12) - f.z * 0.12, R.small ? 3 : 4);
     if (!R.glows) shade(rig.x, rig.y + 2, R.small ? 15 : 27, R.small ? 5 : 9);
     const drawn = R === RIGS.witness && DRAWN.witness;
-    for (const it of solveRig(rig)) if (!(drawn && drawnPart(it, o))) blit(R.pic(it, o), it.x, it.y);
+    const parts = solveRig(rig);
+    if (o.rim) { // (a dark level with a second floor, advfloorlight.js: the line round every part first, so only the whole body's edge is left once the parts lie over it)
+      const a = ctx.globalAlpha;
+      ctx.globalAlpha = a * o.rim;
+      for (const it of parts) if (!(drawn && drawnPart(it, o, true))) { const p = R.pic(it, o); ctx.drawImage(outlineOf(canvasOf(p)), Math.round(it.x) - p.px - 1, Math.round(it.y) - p.py - 1); }
+      ctx.globalAlpha = a;
+    }
+    for (const it of parts) if (!(drawn && drawnPart(it, o))) blit(R.pic(it, o), it.x, it.y);
     return rig.top;
   }
   /** One frame of a loose piece (disc, plinth, fallen limb, falling block) from its drawn strip; false while it isn't in. */
@@ -105,6 +114,7 @@ export function rigDrawer({ ctx, want }) {
     if (f.show.air >= 0) f = { ...f, hop: Math.round(Math.sin(Math.PI * f.show.air) * 34) }; // (the Kui's own leap: far higher than a foe's hop)
     if (f.show.mid) f = { ...f, x: f.show.mid.x, y: f.show.mid.y }; // (the Amphisbaena: aimed at by its sleeping head, drawn about its middle)
     const S = f.show, R = RIGS[S.rig], calm = wantsCalm();
+    if (S.unseen && !f.leaving && !(S.now - S.flash < 0.22)) { live.delete(f.id); return 34; } // (the Dokkaebi under its hat, near enough to be hit: its prints (`marks`), and itself for a blink when a blow finds it)
     let e = live.get(f.id);
     if (!e) {
       const first = S.rig === "witness" ? "statue" : S.pose === "boulder" || S.pose === "wake" ? "boulder" : R.tall ? S.pose : null;
@@ -115,7 +125,6 @@ export function rigDrawer({ ctx, want }) {
     const rig = e.rig;
     const gone = S.gone || [];
     for (const id of Object.keys(R.def.limbs)) { const st = gone.includes(id) ? "gone" : S.pose === "down" && S.limb === id ? "loose" : (S.cracked || []).includes(id) ? "cracked" : "whole"; if (rig.limbs[id].state !== st) setPart(rig, id, st); }
-    if (S.rig === "witness") { setPart(rig, "base", gone.length >= 2 ? "gone" : "whole"); }
     // the pose: what it is doing now
     const inp = { x: f.x, y: f.y, calm, t: S.t || 0, side: S.side, air: S.air ?? -1, show: S };
     let fly = null;
@@ -124,7 +133,7 @@ export function rigDrawer({ ctx, want }) {
     else if (f.act && (WITNESS_POSE[f.act.move] || GOLEM_POSE[f.act.move])) {
       if (e.key !== f.act.move || f.act.t < e.was) { // (a new attack: its limb is chosen once)
         e.key = f.act.move; e.target = aimOf(f, v); e.dir = e.target && e.target.x < f.x ? -1 : 1;
-        e.limb = S.rig === "witness" ? limbFor(e.target || { x: f.x + f.face, y: f.y + 1 }, f, f.act.move === "witness_stamp" ? gone : [...gone, "bl", "br"]) : (() => { const side = f.face < 0 ? "l" : "r"; return gone.includes(side) ? (side === "l" ? "r" : "l") : side; })();
+        e.limb = S.rig === "witness" ? (f.act.move === "witness_stamp" && S.use) || limbFor(e.target || { x: f.x + f.face, y: f.y + 1 }, f, ["bl", "br", ...S.still, ...(S.stuck ? [S.stuck.limb] : [])]) : (() => { const side = f.face < 0 ? "l" : "r"; return gone.includes(side) ? (side === "l" ? "r" : "l") : side; })();
       }
       e.was = f.act.t;
       const warn = (e.target && e.target.warn) || 1, lead = f.act.move === "golem_throw" ? 0.4 : 0.09;
@@ -134,12 +143,12 @@ export function rigDrawer({ ctx, want }) {
         fly = { x: f.x + (e.target.x - f.x) * k, y: f.y + (e.target.y - f.y) * k, z: 30 * (1 - k) + Math.sin(Math.PI * k) * 34 };
         setPart(rig, e.limb, "gone");
       }
-    } else { e.key = null; inp.pose = S.rig === "witness" && gone.length >= 2 ? "haul" : "stand"; }
+    } else { e.key = null; inp.pose = "stand"; }
     if (f.hop) inp.t = 1;
     for (const ev of stepTo(rig, now / 1000, inp)) if (!calm && (ev.hard || !R.small)) puff(ev.x, ev.y, ev.hard ? 10 : 3, ev.hard ? 20 : 9, now);
     if (inp.pose === "wake" && !calm && Math.floor(now / 90) !== e.sand) { e.sand = Math.floor(now / 90); if (S.t < 0.7) dust.push({ x: f.x + (((e.sand * 37) % 50) - 25) * (R.small ? 0.6 : 1), y: f.y - (R.small ? 14 : 46) - ((e.sand * 13) % 30), up: -34, at: now, big: e.sand % 2 === 0 }); } // (sand pouring off its ledges)
     const me = v.me, dx = me ? me.x - f.x : 0, still = inp.pose === "statue" || inp.pose === "boulder" || f.leaving;
-    const o = { lit: !still && !(inp.pose === "wake" && S.t < 0.1), turn: still || Math.abs(dx) < 18 ? 0 : Math.sign(dx), disc: S.disc, glow: S.glow, side: S.side || -1, laugh: !!S.laugh || f.leaving, shout: inp.pose === "bellow" || inp.pose === "call", dizzy: !!S.dizzy, show: S };
+    const o = { lit: !still && !S.peace && !(inp.pose === "wake" && S.t < 0.1), turn: still || Math.abs(dx) < 18 ? 0 : Math.sign(dx), disc: S.disc, glow: S.glow, side: S.side || -1, laugh: !!S.laugh || f.leaving, shout: inp.pose === "bellow" || inp.pose === "call", dizzy: !!S.dizzy, show: S, rim: f.leaving ? 0 : (v.adv && v.adv.foeRim) || 0 };
     if (R.under && !f.leaving) R.under(ctx, S, calm);
     for (const b of S.bits || []) { shade(b.x, b.y, 14, 4); blit(armOnGround(), b.x, b.y + 3); }
     ctx.save();
@@ -148,13 +157,15 @@ export function rigDrawer({ ctx, want }) {
     if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
     const top = paint(rig, R, o);
     ctx.restore();
+    if (S.took && v.me && S.now - S.took.at < 0.9) hatShape(ctx, Math.round(v.me.x), Math.round(v.me.y) - 34 - (calm ? 0 : Math.round(Math.sin(Math.min(1, (S.now - S.took.at) * 2.4) * Math.PI) * 14)), S.took.n); // (its hat, on you)
+    if (S.rig === "witness") cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
     return Math.max(Math.round(top), R.tall || 0) + (f.hop || 0);
   }
 
   /** The Alicanto with its light out: two pale eyes going round you, nothing else. */
-  function eyesOnly(f) { const own = f.show && RIGS[f.show.rig]; if (own && own.hidden) { own.hidden(ctx, f.show, wantsCalm()); live.delete(f.id); return true; } if (f.show && f.show.prints) { hatPrints(ctx, f.show, f.show.now); live.delete(f.id); return true; } const e = f.show && f.show.eyes; if (!e) return false; for (const dx of [-3, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(Math.round(e.x) + dx - 1, Math.round(e.y) - 38, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(e.x) + dx, Math.round(e.y) - 38, 1, 1); } live.delete(f.id); return true; }
+  function eyesOnly(f) { const own = f.show && RIGS[f.show.rig]; if (own && own.hidden) { own.hidden(ctx, f.show, wantsCalm()); live.delete(f.id); return true; } if (f.show && f.show.prints) { live.delete(f.id); return true; } const e = f.show && f.show.eyes; if (!e) return false; for (const dx of [-3, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(Math.round(e.x) + dx - 1, Math.round(e.y) - 38, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(e.x) + dx, Math.round(e.y) - 38, 1, 1); } live.delete(f.id); return true; }
 
   /** What stands in the area because of a boss: its statue asleep (or at rest), its plinth, a broken limb to read. */
   const statues = new Map();
@@ -164,23 +175,88 @@ export function rigDrawer({ ctx, want }) {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {
       if (t.from && v && v.adv && v.adv.time < t.from) return; // (the witness itself is still folding up there)
       let rig = statues.get(t.id);
-      if (!rig) { rig = newRig(WITNESS, { x: t.x, y: t.y, pose: "statue" }); for (const id of t.gone || []) setPart(rig, id, "gone"); if ((t.gone || []).length >= 2) setPart(rig, "base", "gone"); statues.set(t.id, rig); }
-      if (!t.gone) slab(t);
+      if (!rig) { rig = newRig(WITNESS, { x: t.x, y: t.y, pose: "statue" }); statues.set(t.id, rig); }
+      if (!t.from) slab(t);
       paint(rig, RIGS.witness, { lit: false, turn: 0 });
+      if (t.peace) { cutLight(rig, { still: ["bl", "br", "fl", "fr"] }, 9, true); if (t.word) wordAt(t.word, t.x, t.y - 9, 50, 15, GOLD_LIT); } // (listened to: the last word stays on its chest)
     } },
-    gold_lump: { layer: "things", draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
+    gold_lump: { layer: "things", over(g, t, now, calm) { if (!t.first) return; for (let i = 0; i < 4; i++) { const u = calm ? 0.5 : (now / 900 + i / 4) % 1, q = Math.round(Math.sin(Math.PI * u) * (i % 2 ? 5 : 8)), x = Math.round(t.x + [-13, 9, 15, -4][i]), y = Math.round(t.y + [-8, -17, -3, -22][i]); ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }, draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
     gold_fleck: { layer: "under", draw(g, t, now) { const on = wantsCalm() || Math.floor(now / 170 + t.id * 3) % 12 < 2; ctx.fillStyle = "#9e4539"; ctx.fillRect(t.x - 1, t.y + 1, 4, 1); ctx.fillStyle = on ? "#fbff86" : "#f9c22b"; ctx.fillRect(t.x, t.y - 1, 2, 2); if (t.look !== 1) ctx.fillRect(t.x + 4, t.y + 2, 1, 1); if (t.look === 2) ctx.fillRect(t.x - 4, t.y, 2, 1); if (on) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x, t.y - 3, 1, 5); ctx.fillRect(t.x - 2, t.y - 1, 5, 1); } } }, // (the sign it is about: what it dropped on its way)
-    ...Object.assign({}, ...BODIES.map((b) => b.things)),
+    ...Object.fromEntries(BODIES.flatMap((b) => Object.entries(b.things)).map(([k, d]) => [k, { ...d, draw: (g, t, now, w, v) => d.draw(g, t, now, wantsCalm(), v && v.adv ? v.adv.time : 0) }])),
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
+    magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
-    limb: { layer: "things", draw(g, t, now) {
-      shade(t.x, t.y, 24, 6);
-      if (!piece("limb_fallen", t.id % 2, 64, 32, 32, 24, t.x, t.y)) for (const [ang, x, y, part] of [[0, -22, -6, "limb_upper"], [15, 4, -4, "limb_lower"]]) blit(partPicture({ part, ang, state: t.lit ? "whole" : "cracked", flip: false, back: false }), t.x + x, t.y + y);
-      if (!t.lit) { ctx.fillStyle = rgba("#a884f3", 0.45 + 0.3 * Math.sin(now / 260)); for (let i = 0; i < 5; i++) ctx.fillRect(t.x - 16 + i * 6, t.y - 9 + (i % 2), 3, 1); } // (its writing, still faintly alight: read it)
+    /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */
+    court_stone: { layer: "things", draw(g, t, now, w, v) {
+      const x = Math.round(t.x), y = Math.round(t.y), calm = wantsCalm(), T = v && v.adv ? v.adv.time : 0, up = !t.secret && !t.lit;
+      shade(x, y, 23, 6);
+      ctx.fillStyle = LINE; ctx.fillRect(x - 23, y - 31, 46, 33); ctx.fillStyle = "#ab947a"; ctx.fillRect(x - 22, y - 30, 44, 31);
+      ctx.fillStyle = "#fdcbb0"; ctx.fillRect(x - 22, y - 30, 44, 4); ctx.fillStyle = "#966c6c"; ctx.fillRect(x - 22, y - 26, 44, 1); ctx.fillRect(x - 22, y - 1, 44, 2);
+      ctx.fillStyle = up || t.heard ? "#45293f" : "#966c6c"; ctx.fillRect(x - 19, y - 23, 38, 19); // (the face where words were)
+      if (t.heard) { if (t.word) wordAt(t.word, x, y - 13, 36, 15, GOLD_LIT, t.peace ? 9 : T - (t.cutAt ?? -9)); else rows(x, y - 20, 34, 3, GOLD_LIT); if (t.peace) { ctx.fillStyle = "rgba(249, 194, 43, .16)"; ctx.beginPath(); ctx.ellipse(x, y + 1, 32, 11, 0, 0, Math.PI * 2); ctx.fill(); } }
+      else if (up) { rows(x, y - 20, 34, 3, "#ffffff"); readMe(x, y, y - 36, now, calm); }
+      else rows(x, y - 20, 34, 3, "#7f708a", 0.35);
+    } },
+    /** Writing on its hand or its chest: only the light and the signs, the stone under it is its own. */
+    old_words: { layer: "things", draw(g, t, now) {
+      const x = Math.round(t.x), y = Math.round(t.y), top = t.chest ? y - 32 : y - 18;
+      ctx.fillStyle = LINE; ctx.fillRect(x - 19, top - 1, 38, 17); ctx.fillStyle = "#45293f"; ctx.fillRect(x - 18, top, 36, 15);
+      rows(x, top + 2, 30, 3, "#ffffff"); readMe(x, y, t.chest ? y - 34 : top - 6, now, wantsCalm(), t.chest ? x + 29 : x);
     } },
   };
-  const thing = (t) => (t.kind === "stone" && t.look === "limb" ? THINGS.limb : THINGS[t.kind] || null);
+  const thing = (t) => (t.kind === "stone" && t.look === "limb" ? (t.slab ? THINGS.court_stone : THINGS.old_words) : THINGS[t.kind] || null);
+
+  // El Testigo's writing (STAND-INS: plain strokes, no letters of anybody's; the words themselves are the player's own)
+  const GOLD_LIT = "#fbff86";
+  /** Rows of short strokes, long and short by turns, like a tally. */
+  function rows(x, y, w, n, hex, alpha = 1) {
+    ctx.globalAlpha = alpha; ctx.fillStyle = hex;
+    for (let r = 0; r < n; r++) for (let u = 0, i = r; u < w - 3; i++) { const l = 3 + ((i * 5 + r * 3) % 4); ctx.fillRect(Math.round(x - w / 2) + u, y + r * 5, Math.min(l, w - u), 2); u += l + 3; }
+    ctx.globalAlpha = 1;
+  }
+  /** Read this: a broken ring to stand in, and an arrow over it. By shape, not only by light. */
+  function readMe(x, y, top, now, calm, bx = x) {
+    const turn = calm ? 0 : now / 900, hop = calm ? 0 : Math.round(Math.abs(Math.sin(now / 260)) * 4);
+    for (const [hex, wide] of [[LINE, 4], ["#fbff86", 2]]) { ctx.strokeStyle = hex; ctx.lineWidth = wide; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(x, y + 3, 30, 14, 0, turn + i * 1.047, turn + i * 1.047 + 0.62); ctx.stroke(); } }
+    const b = top - 17 - hop; x = bx; // (a speech bubble with two lines in it: say these words)
+    ctx.fillStyle = LINE; ctx.fillRect(x - 11, b - 1, 23, 15); ctx.fillRect(x - 12, b, 25, 13); ctx.fillRect(x - 3, b + 14, 7, 2); ctx.fillRect(x - 2, b + 16, 5, 2); ctx.fillRect(x - 1, b + 18, 3, 1);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 10, b, 21, 13); ctx.fillRect(x - 11, b + 1, 23, 11); ctx.fillRect(x - 2, b + 13, 5, 2); ctx.fillRect(x - 1, b + 15, 3, 2);
+    ctx.fillStyle = LINE; ctx.fillRect(x - 7, b + 4, 15, 2); ctx.fillRect(x - 7, b + 8, 10, 2);
+  }
+  /** Which way the writing is, while it is far: three small arrows ahead of the player's feet. */
+  function wayTo(v, f, now) {
+    const t = ((v.adv && v.adv.things) || []).find((q) => q.of === f.id && q.kind === "stone" && !q.secret && !q.lit), m = v.me;
+    if (!t || !m || m.fainted) return;
+    const n = Math.hypot(t.x - m.x, t.y - m.y); if (n < 62) return;
+    const u = (t.x - m.x) / n, w = (t.y - m.y) / n, lit = wantsCalm() ? 3 : Math.floor(now / 220) % 4;
+    for (let i = 0; i < 3; i++) for (const [hex, wide] of [[LINE, 5], [i < lit ? "#fbff86" : "#ab947a", 2]]) { const d = 26 + i * 9, x = m.x + u * d, y = m.y - 2 + w * d; ctx.strokeStyle = hex; ctx.lineWidth = wide; ctx.beginPath(); ctx.moveTo(x - u * 5 - w * 5, y - w * 5 + u * 5); ctx.lineTo(x, y); ctx.lineTo(x - u * 5 + w * 5, y - w * 5 - u * 5); ctx.stroke(); }
+  }
+  let face = null;
+  /** The player's own word, cut in the stone: made to fit, smaller when it is long, never cut off. `age`: s since it was read. */
+  function wordAt(word, x, y, w, h, hex, age = 9) {
+    face = face || (typeof getComputedStyle === "function" && ctx.canvas && ctx.canvas.isConnected && getComputedStyle(ctx.canvas).fontFamily) || "sans-serif";
+    const say = String(word).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 ${h}px ${face}`;
+    const k = Math.min(1, w / Math.max(1, ctx.measureText(say).width)) * (age < 0.3 && !wantsCalm() ? 1.6 - 2 * age : 1);
+    ctx.scale(k, k); ctx.lineWidth = 3 / k; ctx.strokeStyle = LINE; ctx.lineJoin = "round"; ctx.strokeText(say, 0, 0); ctx.fillStyle = hex; ctx.fillText(say, 0, 0); ctx.restore();
+  }
+  /** The carving that lights up along each limb folded away: five gold strokes up its side (`age`: s since the last one folded). */
+  function cutLight(rig, S, age, calm) {
+    (S.still || []).forEach((id, i, all) => {
+      const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * (l.back ? 37 : 30));
+      if (late < 0.35) return; // (once it is up against the pillar)
+      for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
+    });
+  }
+  /** A word on its way from where it was read to the witness's ear. */
+  function wordFlies(f, now) {
+    const h = f.show.heard, e0 = live.get(f.id); if (!h || !e0) return;
+    if (e0.word !== h.at) { e0.word = h.at; e0.wordAt = now; } // (by the screen's clock: the battle's stops with the last one)
+    const k = clamp01((now - e0.wordAt) / 800); if (k >= 1) return;
+    const e = k * k * (3 - 2 * k), x = h.x + (f.x - h.x) * e, y = h.y - 24 + (f.y - 84 - h.y + 24) * e - Math.sin(Math.PI * k) * 18;
+    if (h.word) wordAt(h.word, x, y, 60, 15 * (1 - 0.35 * k), "#fbff86"); else rows(Math.round(x), Math.round(y), 24, 2, "#fbff86");
+  }
 
   const GOLD = ["#fbff86", "#f9c22b", "#f79617", "#cd683d"], spark = (x, y, k, s = 2) => { ctx.fillStyle = GOLD[Math.min(3, Math.floor(k * 4))]; ctx.fillRect(Math.round(x), Math.round(y), s, s); };
   /** The Alicanto's attacks (stand-ins): gold torn off along its run; two bent gusts full of grit; hot ore that comes
@@ -200,14 +276,23 @@ export function rigDrawer({ ctx, want }) {
 
   /** The marks their attacks leave and what falls, over the ground and the danger shapes. */
   let falling = null;
+  /** What a fight asks you to find on the ground: over the trees, and again over the night (adventure-draw.js `warnings`). */
+  function marks(v, now) {
+    const adv = v.adv, calm = wantsCalm(); if (!adv) return;
+    for (const f of adv.foes) if (f.show && f.show.rig === "dokkaebi" && f.show.unseen && !f.leaving) hatPrints(ctx, f.show, f.show.now, calm);
+    for (const f of adv.foes) { const b = f.show && !f.leaving && BODIES.find((q) => q.id === f.show.rig); if (b && b.marks) b.marks(ctx, f.show, now, calm); }
+    for (const t of adv.things) if (t.kind === "magic_hat") magicHat(ctx, t, adv.time || 0, now, calm); else { const d = THINGS[t.kind]; if (d && d.over) d.over(ctx, t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show); }
+  }
   function fx(v, now) {
     const calm = wantsCalm();
+    marks(v, now);
     for (const z of v.zones || []) {
       if (z.move === "witness_rocks" && !z.waiting) { // each circle has its own block coming down
-        if (!falling) falling = block({ w: 26, h: 20, top: 7, seed: 91, steps: [[0, 20]] });
+        const q = z.flight || { ux: 0, uy: 0, i: 0 }, size = Math.min(2, q.i);
+        if (!falling) falling = [[36, 26, 9], [30, 22, 8], [22, 17, 6]].map(([w, h, top], n) => temple(block({ w, h, top, seed: 91 + n, steps: [[5, top], [0, h - top]] })));
         const left = z.warn - z.t;
-        if (left > 0 && left < 0.34) { const y = z.y + 6 - Math.round((left / 0.34) ** 1.4 * 150); if (!piece("falling_block", left > 0.17 ? 0 : 1, 32, 48, 16, 40, z.x, y)) blit(falling, z.x, y); }
-        else if (left <= 0 && !piece("falling_block", 2 + Math.min(3, Math.floor((-left / 0.45) * 4)), 32, 48, 16, 40, z.x, z.y + 6)) { const k = clamp01(-left / 0.45); ctx.globalAlpha = 1 - k; for (let i = 0; i < 7; i++) { const a = i * 0.9 + z.id, r = 4 + k * 20 * (0.6 + (i % 3) * 0.25), s = 5 - Math.floor(k * 3); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 12) - 1, s + 2, s + 1); ctx.fillStyle = ROCK[2 + (i % 3)]; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 12), s, s - 1); } ctx.globalAlpha = 1; }
+        if (left > 0 && left < 0.5 && !calm) { const u = left / 0.5, x = z.x - q.ux * u * 46, y = z.y + 8 - q.uy * u * 46 - Math.round(Math.sin(Math.PI * Math.min(1, u * 1.15)) * (34 - size * 8) + u * u * 60); shade(z.x - q.ux * u * 46, z.y + 6 - q.uy * u * 46, 13 - size * 3, 4); blit(falling[size], x, y); }
+        else if (left <= 0) { const k = clamp01(-left / 0.55); ctx.globalAlpha = 1 - k * k; if (k < 0.45) blit(falling[size], z.x, z.y + 8); for (let i = 0; i < 6; i++) { const a = i * 1.05 + z.id, r = z.r * (0.4 + 0.9 * k), b = 5 - size - Math.round(k * 2); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9) - 1, b + 2, b + 2); ctx.fillStyle = i % 2 ? "#fdcbb0" : "#ab947a"; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9), b, b); } ctx.globalAlpha = 1; }
       }
       if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist" || z.move === "golem_throw" || z.move === "chip_hop") && z.landed) { // the ground splits
         const k = clamp01((z.t - z.warn) / 0.5); ctx.globalAlpha = 1 - k; ctx.fillStyle = LINE;
@@ -223,8 +308,9 @@ export function rigDrawer({ ctx, want }) {
     }
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
     for (const z of v.zones || []) if (!z.waiting) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
+    for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
   }
-  return { foe, thing, fx, eyesOnly, has: hasRig };
+  return { foe, thing, fx, marks, eyesOnly, has: hasRig };
 }

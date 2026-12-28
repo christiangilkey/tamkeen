@@ -39,7 +39,8 @@ const CURRENT = 30; // px a second: how hard a river current pushes (a creature 
 // tiles 0-3, the usual look; group 1 = tiles 4-7...), all sharing the base colour at their edges. Big plain areas
 // then show patches of each texture (fillIndex). Animated terrains keep one group.
 const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3, dirt: 2, wood_floor: 2, stone_floor: 3, farmland: 2, wheat: 2,
-  red_earth: 3, slickrock: 3, red_sand: 3, river_bed: 2 }; // (Cíbola's floor, Adventure grounds added by addGround)
+  red_earth: 3, slickrock: 3, red_sand: 3, river_bed: 2, // (Cíbola's floor, Adventure grounds added by addGround)
+  heather: 2, marsh: 2, cave_floor_low: 3 };
 function terrain(id, name, text, o = {}) {
   const t = {
     id, name, text, walk: true, cross: [], shots: true, speed: 1, grip: 1, atk: 1, def: 1, heal: 0, burn: 0,
@@ -207,13 +208,13 @@ const variety = (id, kind, w, h, foot) => prop(id, named[kind], w, h, foot, kind
 export const PROPS = Object.fromEntries([...BASE_PROPS, ...VARIETIES()].map((p) => [p.id, p]));
 export const PROP_IDS = Object.keys(PROPS);
 /** A prop from outside (the Adventure areas' own props, advareas registerProps): made like the built-in ones (its art
- * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, fixed) and added to PROPS, so
+ * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, looks, fixed) and added to PROPS, so
  * it blocks its foot like any prop and the arena and artahead find its art. Its kind is its own id, so it breaks only
  * when the map's prop says so (`breaks`, propBreaks). Called again with the same id, the first stays. (PROP_IDS, the
  * built-in list, is unchanged.) */
 export function addProp(id, name, w, h, foot, o = {}) {
   if (PROPS[id]) return PROPS[id];
-  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.fixed ? { fixed: true } : {}) };
+  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.looks > 1 ? { looks: o.looks } : {}), ...(o.fixed ? { fixed: true } : {}) };
   return PROPS[id];
 }
 /** How long one frame of a moving prop shows (the wall torches' pace). */
@@ -308,6 +309,7 @@ const ornament = (id, size, { variants = 1, frames = 1, wall = false, stand = fa
 export const ORNAMENTS = Object.fromEntries([
   ornament("chains", [16, 32], { variants: 3, wall: true }),
   ornament("torch", [16, 32], { frames: 4, wall: true }),
+  ornament("temple_torch", [16, 32], { frames: 4, wall: true }), // (Cíbola's temple rooms, advcanyon.js)
   ornament("weapons", [16, 32], { variants: 3, wall: true }),
   ornament("fountain", [32, 48], { frames: 4, stand: true }),
 ].map((o) => [o.id, o]));
@@ -497,25 +499,29 @@ const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
  * tile, a list or null) gives what a patch was painted over (flowers on grass on sand, crystals on shadow, a bridge
  * on the shallow bank); otherwise the terrain's own `under` (deep water on shallows, a bridge on deep water).
  */
+/** The ground that lies under everything at row `ty`: the map's base; on a sheet with a second floor of its own ground
+ * (advfloors.js stack, `lowBase`), that one from there on. */
+const baseAt = (map, ty) => (map.lowBase && ty >= map.lowBase.y0 ? map.lowBase.id : map.base);
 function chainAt(map, tx, ty) {
+  const base = baseAt(map, ty);
   const id = tileAt(map, tx, ty);
   const own = map.under && map.under[ty * map.cols + tx];
   let chain;
   if (own && own.length) chain = [...own, id];
   else {
     chain = [id];
-    for (let u = TERRAIN[id].under; u && u !== map.base; u = TERRAIN[u].under) chain.unshift(u);
+    for (let u = TERRAIN[id].under; u && u !== base; u = TERRAIN[u].under) chain.unshift(u);
   }
-  if (chain[0] !== map.base) chain.unshift(map.base);
+  if (chain[0] !== base) chain.unshift(base);
   return chain;
 }
 /** Which way a bridge tile runs: "h" (east-west) or "v", from the bridge tiles beside it (a bend or a T: the run it
  * mostly belongs to), else from the water. */
-function bridgeAxis(map, tx, ty) {
+function bridgeAxis(map, tx, ty, deck = "bridge", water = "deep_water") {
   const is = (dx, dy, id) => tileAt(map, tx + dx, ty + dy) === id;
-  const h = is(1, 0, "bridge") + is(-1, 0, "bridge"), v = is(0, 1, "bridge") + is(0, -1, "bridge");
+  const h = is(1, 0, deck) + is(-1, 0, deck), v = is(0, 1, deck) + is(0, -1, deck);
   if (h || v) return v > h ? "v" : "h";
-  return is(1, 0, "deep_water") || is(-1, 0, "deep_water") ? "v" : "h";
+  return is(1, 0, water) || is(-1, 0, water) ? "v" : "h";
 }
 const DIRS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]];
 /**
@@ -536,7 +542,9 @@ export function edgeIndex(map, tx, ty, layer = tileAt(map, tx, ty)) {
 /** Which of the 4 fill tiles to use for a tile (a stable hash, so big areas don't repeat). */
 export function fillIndex(map, tx, ty, layer = "") {
   const key = strKey(layer);
-  const tile = hashN(map.seedNum, tx, ty, key) & 3;
+  let tile = hashN(map.seedNum, tx, ty, key) & 3;
+  const rare = TERRAIN[layer] && TERRAIN[layer].rareFill; // ([tile, n]: that fill tile only on one in n of the places it would lie; elsewhere another)
+  if (rare && tile === rare[0] && hashN(map.seedNum, tx, ty, key + 7) % rare[1]) tile = (tile + 1 + (hashN(map.seedNum, tx, ty, key + 11) % 3)) & 3;
   const groups = (TERRAIN[layer] && TERRAIN[layer].fills) || 1;
   if (groups < 2) return tile;
   // a slow noise picks the texture, so it comes in patches (the usual one, group 0, about half the ground)
@@ -554,7 +562,7 @@ export function drawLayers(map, tx, ty) {
   const id = tileAt(map, tx, ty);
   if (!id) return [];
   return chainAt(map, tx, ty).map((t) => ({
-    terrain: t, variant: t === map.base ? 15 : edgeIndex(map, tx, ty, t), fill: fillIndex(map, tx, ty, t),
+    terrain: t, variant: t === baseAt(map, ty) ? 15 : edgeIndex(map, tx, ty, t), fill: fillIndex(map, tx, ty, t),
   }));
 }
 
@@ -570,7 +578,7 @@ export function drawLayers(map, tx, ty) {
 const DRAW_ORDER = ["cave_floor", "ash", "snow", "sand", "dirt", "grass", "forest_floor", "mud", "ice", "shallows",
   "deep_water", "spring", "coals", "lava", "cobbles", "stone_floor", "wood_floor", "carpet", "farmland", "high", "tall_grass", "wheat",
   "flowers", "shadow", "crystals", "spikes", "fountain",
-  "wall", "house_wall", "hall_wall", "dungeon_wall", "cracked_wall", "fort_wall", "fence", "bridge", "bridge_v"];
+  "wall", "house_wall", "hall_wall", "dungeon_wall", "cracked_wall", "fort_wall", "fence", "bridge", "bridge_v", "boardwalk_v"];
 
 /**
  * The art for each layer drawCorners can name: every terrain, plus `bridge_v` (a bridge whose deck runs north-south;
@@ -590,6 +598,7 @@ export function addGround(id, name, text, o = {}, rankAs = null) {
   const t = terrain(id, name, text, o);
   TERRAIN[id] = t;
   SHEETS[id] = { edges: t.art.edges, fill: t.art.fill, anim: t.anim };
+  if (id === "boardwalk") SHEETS.boardwalk_v = { edges: "battle/terrain/boardwalk_v.png", fill: "battle/terrain/boardwalk_v_fill.png", anim: false }; // (Mistmere's walks have a north-south sheet too, as the bridge has)
   RANK[id] = rankAs != null && RANK[rankAs] != null ? RANK[rankAs] + 0.5 : RANK.wall - 0.5;
   return t;
 }
@@ -597,7 +606,7 @@ export function addGround(id, name, text, o = {}, rankAs = null) {
 /** What to draw in dual-grid cell (cx, cy), bottom to top: [{ terrain, mask (NW 1 NE 2 SW 4 SE 8), fill }]; `terrain`
  * is a terrain id or `bridge_v` (SHEETS has the art for each). */
 export function drawCorners(map, cx, cy) {
-  const stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
+  const base = baseAt(map, cy), stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
   const mask = {};
   for (const { bit, chain } of stacks) for (const t of chain) mask[t] = (mask[t] || 0) | bit;
   // order: each corner's own stack first (what lies on what), then the global order
@@ -608,14 +617,14 @@ export function drawCorners(map, cx, cy) {
   while (todo.length) {
     const ready = todo.filter((t) => ![...(after[t] || [])].some((u) => todo.includes(u)));
     const pool = ready.length ? ready : todo; // (stacks that disagree: the global order decides)
-    pool.sort((a, b) => (a === map.base ? -1 : b === map.base ? 1 : (RANK[a] ?? 99) - (RANK[b] ?? 99)));
+    pool.sort((a, b) => (a === base ? -1 : b === base ? 1 : (RANK[a] ?? 99) - (RANK[b] ?? 99)));
     const t = pool[0];
     todo.splice(todo.indexOf(t), 1);
-    out.push({ terrain: t, mask: t === map.base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
+    out.push({ terrain: t, mask: t === base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
   }
   // where two grounds meet, the background one runs under the other: no line of base ground between them (groundjoin.js,
   // the areas team's; drawing only, the tiles themselves never change)
-  return joinCell(map, out, stacks.map((s) => s.chain));
+  return joinCell(map, out, stacks.map((s) => s.chain), base);
 }
 
 /** The four corner stacks of dual-grid cell (cx, cy), NW NE SW SE, each bottom to top: what drawCorners reads. */
@@ -626,6 +635,7 @@ export function cornerChains(map, cx, cy) {
     const chain = chainAt(map, tx, ty);
     // a bridge is drawn by the way its deck runs
     if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
+    if (chain[chain.length - 1] === "boardwalk" && bridgeAxis(map, tx, ty, "boardwalk", "black_water") === "v") chain.push("boardwalk_v");
     return chain;
   });
 }

@@ -7,6 +7,7 @@ import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.j
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
+import { artWaits } from "./artgate.js";
 
 export const ART = new URL("../../game-art/", import.meta.url).href;
 const images = new Map();   // file -> Promise<HTMLImageElement | null>
@@ -110,6 +111,7 @@ function hurry(file) {
   if (busy < AT_ONCE) e.promote(); else waiting.unshift(e.promote);
 }
 
+const NOT_YET = Promise.resolve(null);
 const settled = new Map(); // file -> the picture, or null when it couldn't be had (each loadImage, once it ends)
 /** Where a game-art picture stands: "ready" (loaded), "missing" (given up on: drawn without), "loading", or "none"
  * (never asked for). */
@@ -126,6 +128,7 @@ export const artStats = { warm: new Set(), held: 0 };
  * PATIENCE.tries more tries for want of a network; until then the drawing waiting for it waits. `ahead`: for a scene
  * not on screen yet (warmArt): fetched only when nothing else waits; asked for again without, it moves up. */
 export function loadImage(file, ahead = false) {
+  if (artWaits(file)) { settled.set(file, null); return NOT_YET; } // (a new level picture whose switch is off: as if it weren't there; artgate.js)
   const failed = failedAt.get(file);
   if (images.has(file) && !(failed && Date.now() - failed > FORGET_MS)) {
     if (!ahead) hurry(file);

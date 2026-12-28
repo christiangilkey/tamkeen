@@ -27,6 +27,7 @@ import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
 import { bossMatchup, elementOfVersion, raidMatchup } from "./raidelements.js";
+import { FAIR_REST, fairMove } from "./raidfair.js";
 import { MOODS, RAID_EXTRA, TRICK, TRICKS, isMood, isTrick, isVersion, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
@@ -56,7 +57,7 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
   ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false,
-  look: given = null, focus = false, elements = false } = {}) {
+  look: given = null, focus = false, elements = false, fair = false } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -76,6 +77,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     mood, look, nextMoodAt: mood && MOODS[mood].every ? MOODS[mood].every : Infinity,
     trick: variants ? TRICKS[master.id] || "stones" : "stones", // its half-health trick (raid_variants: each boss its own)
     extra: variants ? RAID_EXTRA[master.id] || [] : [], // its raid-only attacks (raid_variants)
+    fair: !!fair, tell: false, // (prototype raid_fair: longer warnings, the host's alone, raidfair.js. tell: send the others a picture now)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   setElements(b, elements);
@@ -108,7 +110,7 @@ function addFighter(b, p, i) {
   const f = LB.current(inst, "me");
   const at = startFor(b, inst, i);
   Object.assign(f, { x: at.x, y: at.y });
-  const player = { id: p.id, username: String(p.username || "").slice(0, 40), cards: p.cards || 0, inst, out: false, down: false, auto: !!p.auto,
+  const player = { id: p.id, username: String(p.username || "").slice(0, 40), cards: p.cards || 0, inst, out: false, down: false, auto: !!p.auto, late: p.late || 0,
                    dodge: null, qid: 0, taken: null, dodged: { right: 0, wrong: 0 }, meaning: null, stone: null, stoneWait: 0 };
   b.players.push(player);
   b.byId.set(p.id, player);
@@ -211,10 +213,11 @@ function bossThink(b, h, events) {
   // Its next attack
   if (b.time >= b.nextBossAt && !held && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
     const move = nextBossMove(boss, b.rand, b.lastMove, b.sincePattern, b.extra || []);
-    const mv = bossMove(move) || {};
+    const mv = rowOf(b, move) || {};
     b.sincePattern = mv.pattern ? 0 : b.sincePattern + 1;
     b.lastMove = move;
-    b.nextBossAt = b.time + moveSpan(mv) + bossGap(boss, b.rand, live(b).length) * (md.gap || 1);
+    const gap = bossGap(boss, b.rand, live(b).length) * (md.gap || 1), more = moveSpan(mv) - moveSpan(bossMove(move));
+    b.nextBossAt = b.time + moveSpan(mv) + (more > 0 ? Math.max(Math.min(gap, FAIR_REST), gap - more) : gap); // (raid_fair: a longer warning comes off the rest after it, so the boss attacks as often as before)
     events.push(...openZones(b, move));
   }
 }
@@ -232,15 +235,18 @@ function hop(b, alive) {
 
 /** How long a move takes from its first warning to its last landing (a pattern's second step lands later). */
 export const moveSpan = (m) => !m || !m.zone ? WARN_S : !m.pattern ? m.warn || WARN_S
-  : m.zone.kind === "trail" ? PATTERN_WARN_S + (m.zone.n - 1) * TRAIL_STEP_S : PATTERN_WARN_S + PATTERN_STEP_S;
+  : m.zone.kind === "trail" ? (m.warn || PATTERN_WARN_S) + (m.zone.n - 1) * TRAIL_STEP_S : (m.warn || PATTERN_WARN_S) + (m.step || PATTERN_STEP_S);
+/** An attack's row as this raid makes it (prototype raid_fair: raidfair.js). */
+const rowOf = (b, id) => (b.fair ? fairMove(bossMove(id)) : bossMove(id));
 const PATTERN_KINDS = new Set(["half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands", "word"]);
 export const ZONE_KINDS = ["circle", "ring", "line", "cone", "sweep", "safe", "chain", ...PATTERN_KINDS];
 
 /** The danger zones of a boss move, shown WARN_S before they land (exported for the tests). */
 export function openZones(b, moveId) {
-  const m = bossMove(moveId);
+  const m = rowOf(b, moveId);
   if (!m) return [];
   const boss = b.boss;
+  const first = m.warn || PATTERN_WARN_S; // (a pattern's first part)
   const z = m.zone;
   const targets = live(b).map((p) => ({ id: p.id, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
   if (!targets.length) return [];
@@ -256,9 +262,9 @@ export function openZones(b, moveId) {
   // Every pattern is centred on the players' middle (`mid`), never on the boss: the whole shape shows on a phone.
   const mid = { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
   const turn = () => b.rand() * Math.PI * 2;
-  const two = (o, o2) => { put({ ...o, warn: PATTERN_WARN_S }); put({ ...o, ...o2, t: -PATTERN_WARN_S, warn: PATTERN_STEP_S, step: 2 }); };
+  const two = (o, o2) => { put({ ...o, warn: first }); put({ ...o, ...o2, t: -first, warn: m.step || PATTERN_STEP_S, step: 2 }); };
   switch (z.kind) {
-    case "half": { const a = turn(); two({ kind: "half", x: mid.x, y: mid.y, angle: a, len: HALF_REACH }, { angle: a + Math.PI }); break; }
+    case "half": { const a = turn(); two({ kind: "half", x: mid.x, y: mid.y, angle: a, len: z.len || HALF_REACH }, { angle: a + Math.PI }); break; }
     case "stripes": case "grid": {
       const a = z.angle === "diag" ? (b.rand() < 0.5 ? Math.PI / 4 : (3 * Math.PI) / 4) : typeof z.angle === "number" ? (z.angle * Math.PI) / 180 : z.kind === "grid" ? 0 : turn();
       const off = b.rand() * z.period;
@@ -274,7 +280,7 @@ export function openZones(b, moveId) {
     }
     case "bands": two({ kind: "bands", x: mid.x, y: mid.y, n: z.n, w: z.w, r0: z.r0, apart: z.apart }, { r0: z.r0 + z.apart / 2 }); break;
     case "trail": // its hops toward one player, numbered, landing one after another
-      for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: PATTERN_WARN_S + i * TRAIL_STEP_S, n: i + 1 }); }
+      for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: first + i * TRAIL_STEP_S, n: i + 1 }); }
       break;
     case "circle":
       if (z.at === "each") for (const t of targets) put({ kind: "circle", x: t.f.x, y: t.f.y, r: z.r, follow: m.homing ? t.id : null, who: t.id });
@@ -312,17 +318,19 @@ export function openZones(b, moveId) {
     default: break;
   }
   if (z.steps > 1) { // it lands again where each player has moved (Echo Fog, Shadow Step): the later ones follow them until near landing
-    const first = zones.slice();
-    for (let k = 1; k < z.steps; k++) for (const x of first) zones.push({ ...x, id: ++b.seq, t: x.t - k * z.every, hit: [], follow: x.who || null, step: k + 1 });
+    const once = zones.slice();
+    for (let k = 1; k < z.steps; k++) for (const x of once) zones.push({ ...x, id: ++b.seq, t: x.t - k * z.every, hit: [], follow: x.who || null, step: k + 1 });
   }
+  if (m.lock > 0) for (const x of zones) x.lock = m.lock;
   // an Echoing boss: now and then the same attack lands again on the same spot (raid_variants; half as often for 1 or 2
   // players, as bossGap gives them more time: a solo raid stays about as winnable as before, re-simulated 2026-12-13)
   const echo = moodOf(b).after;
   if (echo && !m.pattern && !m.mood && b.rand() < moodOf(b).share * (targets.length <= 2 ? 0.5 : 1)) zones.push(...zones.map((x) => ({ ...x, id: ++b.seq, t: x.t - echo, hit: [], follow: null, echo: true })));
   b.zones.push(...zones);
   if (b.zones.length > MAX_ZONES) b.zones.splice(0, b.zones.length - MAX_ZONES);
-  boss.act = { kind: "attack", t: 0, dur: (m.pattern ? PATTERN_WARN_S : m.warn || WARN_S) + 0.3, move: m.id };
+  boss.act = { kind: "attack", t: 0, dur: (m.pattern ? first : m.warn || WARN_S) + 0.3, move: m.id };
   if (m.dark) b.dark = b.time + (m.warn || WARN_S) + WAVE_S + 1;
+  if (b.fair) b.tell = true; // (the others see it at once, not with their next picture up to a quarter of a second later)
   return [{ kind: "boss-move", player: "boss", move: m.id, x: boss.x, y: boss.y, zones: zones.length }];
 }
 
@@ -416,7 +424,7 @@ export function inside(z, f, b) {
   if (PATTERN_KINDS.has(z.kind)) return inPattern(z, x, y);
   switch (z.kind) {
     case "circle": return Math.hypot(dx, dy) <= z.r + HIT_R;
-    case "safe": return Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot)
+    case "safe": return z.spots ? z.spots.every((q) => Math.hypot(x - q.x, y - q.y) > q.r - HIT_R) : Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot; `spots`: in any one of several, the Geode warden's lights in Adventure)
     case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R; }
     case "cone": { // the wedge as drawn, grown by the hitbox: inside its angle, or within HIT_R of either edge
       const d = Math.hypot(dx, dy); if (d > z.r + HIT_R) return false; if (d <= HIT_R) return true;
@@ -452,10 +460,10 @@ function escapeFrom(z, f) {
 /** Players played by the computer (tests, trials) step out of a danger zone before it lands, as a person would. */
 function autoDodge(b) {
   for (const p of live(b)) {
-    if (!p.auto) continue;
+    if (!p.auto) continue; // (`late`: s more before it moves, as a player on another device: tools/raid-sim.mjs)
     const f = LB.current(p.inst, "me");
     if (!f || f.fainted) continue;
-    const z = b.zones.find((x) => !x.landed && x.t > (x.follow ? x.warn * 0.6 : 0.2) && (x.kind === "ring" || x.kind === "sweep" ? false : inside(x, f, b)));
+    const z = b.zones.find((x) => !x.landed && x.t > (x.follow ? x.lock || x.warn * 0.6 : 0.2) + (p.late || 0) && (x.kind === "ring" || x.kind === "sweep" ? false : inside(x, f, b)));
     if (!z || p.dodgingFrom === z.id) continue;
     p.dodgingFrom = z.id;
     let to;
@@ -475,7 +483,8 @@ function autoDodge(b) {
 function zonesTick(b, h, events) {
   for (const z of b.zones) {
     z.t += h;
-    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - HIT_UP; } }
+    if (z.lock && z.follow && z.t >= z.lock && z.t - h < z.lock) b.tell = true; // (it stops following: the others see where at once)
+    if (z.follow && z.t < (z.lock || z.warn * 0.6)) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - HIT_UP; } }
     const waves = z.kind === "ring" || z.kind === "sweep";
     if (z.t < z.warn) continue;
     if (!z.landed) {

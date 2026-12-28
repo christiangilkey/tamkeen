@@ -30,9 +30,10 @@ const all = (k) => Object.assign({}, ...MORE.map((m) => m[k]));
 export const NAMES_MINI = { alicanto: "Alicanto", ...NAMES_MINI2, ...all("names") };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at the damage it takes when neither hungry nor full. */
 export const ALICANTO = {
-  hits: 6, hungry: 0.5, full: 2,       // what a hit on it counts for
+  hits: 9, hungry: 0.5, full: 2,       // what a hit on it counts for
   hungryS: 2.6, eatS: 1.6, fullS: 6, spitAt: 1.4,        // how long it is hungry before it goes to eat; a meal; how long it is heavy; when it spits
   drag: 0.28, dash: 1.5, wake: 92, guardR: 30,         // its walk when full, on its way to a lump; how near wakes it; how near a lump keeps it off
+  firstS: 0.5, near: 52, taste: 2.4,                     // it goes to its first lump at once, and nothing puts it off that one; how far from you that lump lies; how long that first small one lasts it
   darkS: 1.5, darkEvery: 11, leash: 400,               // below half: its light goes out and it is somewhere else
 };
 const HIT = 460; // (advfoes.js ROLE_HIT)
@@ -63,9 +64,9 @@ export function sag(f, on) {
 
 const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const MINI_MOVES = [
-  row("alicanto_dash", "Gold Dash", "gale", 32, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
-  row("alicanto_beat", "Wing Beat", "gale", 26, { kind: "cone", deg: 120, r: 56 }, { warn: 0.95, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
-  row("alicanto_spit", "Ore Spit", "ember", 28, { kind: "circles", n: 5, r: 17 }, { warn: 1.1, text: "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself." }),
+  row("alicanto_dash", "Gold Dash", "gale", 46, { kind: "line", w: 20, len: 130 }, { warn: 0.8, after: "alicanto_dash", text: "It lowers its head and runs straight through you, wings spread. Jump it or step off the line." }),
+  row("alicanto_beat", "Wing Beat", "gale", 40, { kind: "cone", deg: 120, r: 56 }, { warn: 0.95, push: 46, text: "It beats both wings and throws you back. Jump it, or get behind." }),
+  row("alicanto_spit", "Ore Spit", "ember", 44, { kind: "circles", n: 5, r: 17 }, { warn: 1.1, text: "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself." }),
   ...MINI2_MOVES,
   ...MORE.flatMap((m) => m.moves),
 ];
@@ -82,8 +83,8 @@ export const MINI_ROLES = {
       if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
       if (s.mode === "going") { // (to its gold; pushed off it, it looks for another)
         const l = a.things.find((t) => t.id === s.lump);
-        if (l && api.time - s.goAt > 6) s.skip = l.id; // (it can't get to this one: another, next time)
-        if (!l || l.eaten || s.skip === l.id || away(me, l) < ALICANTO.guardR) { s.mode = "hungry"; s.at = api.time - ALICANTO.hungryS + 1.2; return; }
+        if (l && api.time - s.goAt > 6) { s.skip = l.id; s.first = l.first = false; } // (it can't get to this one: another, next time)
+        if (!l || l.eaten || s.skip === l.id || (!s.first && away(me, l) < ALICANTO.guardR)) { s.mode = "hungry"; s.at = api.time - ALICANTO.hungryS + 1.2; return; }
         if (away(f, l) < 16) { s.mode = "eating"; s.at = api.time; f.nextAt = Math.max(f.nextAt, api.time + ALICANTO.eatS + ALICANTO.spitAt); return; }
         if (away(f, l) > 34) api.follow({ x: l.x, y: l.y + 6 }, ALICANTO.dash); else api.walkTo({ x: l.x, y: l.y + 6 }, ALICANTO.dash);
         return;
@@ -93,6 +94,7 @@ export const MINI_ROLES = {
         if (!s.spat && api.time > s.at + ALICANTO.spitAt && api.canAttack()) { s.spat = true; api.attack("alicanto_spit"); }
         return;
       }
+      if (s.first) return; // (its first lump comes before you, even if you hit it)
       // hungry: round and round you, just out of reach, and in when it is ready
       const ang = Math.atan2(f.y - me.y, f.x - me.x) + 0.5 * (s.turn || 1), r = 74;
       if (!api.canAttack()) { api.walkTo({ x: me.x + Math.cos(ang) * r, y: me.y + Math.sin(ang) * r }, 1); return; }
@@ -123,7 +125,11 @@ export const MINI_TICK = {
       v.pose = "eat"; v.glow = 3; v.eyes = null;
       if (d > ALICANTO.wake && !s.hit) return true;
       s.mode = "hungry"; s.at = T; s.darkAt = T; f.state = "chase"; f.nextAt = Math.max(f.nextAt, T + 1.1);
-      api.event({ kind: "say", text: "It saw you, and its light went out. It is hungry!" });
+      api.event({ kind: "say", text: "It is hungry. Let it eat till it can hardly walk!" });
+      s.first = true; s.at = T - ALICANTO.hungryS + ALICANTO.firstS;
+      const l = lumps(a, f)[0], to = Math.atan2(f.y - me.y, f.x - me.x); // (its first lump: in plain sight, between it and you and to one side)
+      if (l) for (const k of [0.9, -0.9, 1.3, -1.3, 0.5, -0.5, 1.8, -1.8]) { const x = Math.round(me.x + Math.cos(to + k) * ALICANTO.near), y = Math.round(me.y + Math.sin(to + k) * ALICANTO.near); if (api.canStand(x, y) && !api.blocked(me.x, me.y, x, y) && !api.blocked(f.x, f.y, x, y)) { l.x = x; l.y = y; break; } }
+      if (l) l.first = true;
     }
     if (s.gone) { // its light is out: only two pale eyes going round you
       const k = Math.min(1, (T - s.gone.at) / ALICANTO.darkS);
@@ -136,13 +142,13 @@ export const MINI_TICK = {
       const k = (T - s.at) / ALICANTO.eatS;
       v.pose = "eat"; v.glow = 1 + Math.min(2, Math.floor(k * 3));
       if (k < 1) return true;
-      const l = a.things.find((t) => t.id === s.lump);
-      if (l) { l.eaten = true; if (lumps(a, f).every((t) => t.eaten)) for (const t of lumps(a, f)) t.eaten = t.id === l.id; } // (there is always more in the rock)
+      const l = a.things.find((t) => t.id === s.lump); s.heavy = s.first ? ALICANTO.taste : ALICANTO.fullS; s.first = false;
+      if (l) { l.eaten = true; l.first = false; if (lumps(a, f).every((t) => t.eaten)) for (const t of lumps(a, f)) t.eaten = t.id === l.id; } // (there is always more in the rock)
       s.mode = "full"; s.at = T; s.spat = false; f.nextAt = T + ALICANTO.spitAt;
       if (!s.said) { s.said = true; api.event({ kind: "say", text: "It ate too much to run. Now!" }); }
     }
     if (s.mode === "full") {
-      const left = 1 - (T - s.at) / ALICANTO.fullS;
+      const left = 1 - (T - s.at) / (s.heavy || ALICANTO.fullS);
       v.pose = "drag"; v.glow = left > 0.5 ? 3 : left > 0.2 ? 2 : 1;
       if (left <= 0) { s.mode = "hungry"; s.at = T; }
       return false;
@@ -150,7 +156,7 @@ export const MINI_TICK = {
     v.pose = s.mode === "going" ? "run" : null; v.glow = 0;
     if (f.act) return false;
     if (s.mode === "hungry" && T - s.at > ALICANTO.hungryS) {
-      const l = lumps(a, f).filter((t) => !t.eaten && t.id !== s.skip && away(me, t) >= ALICANTO.guardR + 6).sort((p, q) => away(f, p) - away(f, q))[0];
+      const l = lumps(a, f).filter((t) => (s.first ? t.first : !t.eaten && t.id !== s.skip && away(me, t) >= ALICANTO.guardR + 6)).sort((p, q) => away(f, p) - away(f, q))[0];
       if (l) { s.mode = "going"; s.lump = l.id; s.goAt = T; return false; }
       s.skip = null;
       s.at = T - ALICANTO.hungryS + 1;
@@ -173,7 +179,7 @@ export const MINI_HURT = {
     s.hit = true;
     if (ctx.burn) return;
     ctx.dmg *= s.mode === "full" ? ALICANTO.full : ALICANTO.hungry;
-    if (s.mode !== "going" && s.mode !== "eating") return;
+    if (s.first || (s.mode !== "going" && s.mode !== "eating")) return;
     s.mode = "hungry"; s.at = api.time; f.nextAt = Math.max(Math.min(f.nextAt, api.time + 0.8), api.time + 0.5);
     if (!s.told) { s.told = true; api.event({ kind: "say", text: "You startled it off its gold. Let it eat!" }); }
   },
@@ -202,17 +208,21 @@ export function placeMini(a, me, h) {
   for (let k = 0; k < 90 && !(nest && best); k++) {
     const p = h.spot();
     if (!p || away(p, me) < 260 || (way && away(p, way) < 200) || (sleeper && away(p, sleeper) < 200) || p.y < 72) continue;
-    const near = a.things.filter((t) => away(t, p) < 60).length, room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
+    const near = a.things.filter((t) => away(t, p) < 60).length;
+    const room = ring(p, 58, 8).filter((q) => h.stand(q.x, q.y)).length;
     const v = room * 10 - near * 25 + Math.min(260, away(p, me)) / 26 - Math.max(0, INSET - Math.min(p.x, a.width - p.x, p.y, a.height - p.y)) * 0.8;
-    if (room >= 5 && v > score) { best = p; score = v; }
+    if (room < 5 || v <= score) continue;
+    const at = { ...p }, cut = [...ring(p, 58, 8), ...(m.props ? ring(p, m.props.r, m.props.n * 2) : [])].filter((q) => h.stand(q.x, q.y) && !h.joined(at, q)).length; // (not at a cliff's foot or a wall: what lies on the other side is no room for the fight)
+    if (cut * 10 >= v - score || room - cut < 5) continue;
+    best = p; score = v - cut * 10;
   }
   const f = best && h.spawn(m.id, best);
   if (!f) return null;
   const put = (kind, q, more = {}) => a.things.push({ id: ++a.seq, kind, of: f.id, x: Math.round(q.x), y: Math.round(q.y), secret: true, open: false, told: false, ...more }); // (`secret`: nothing to press)
-  const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && !a.things.some((t) => away(t, q) < 26));
+  const spots = ring(f, 58, 12).filter((q) => h.stand(q.x, q.y) && h.joined(f, q) && !a.things.some((t) => away(t, q) < 26));
   for (let i = 0; m.id === "alicanto" && i < 3 && spots.length; i++) { const q = spots.splice(Math.floor((i * spots.length) / 3) % spots.length, 1)[0]; put("gold_lump", q, { eaten: false }); }
   if (m.props) { // (what its fight is fought round: `n` of them in a ring, evenly)
-    const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) }));
+    const at = ring(f, m.props.r, m.props.n * 6).map((q) => ({ ...q, ok: h.stand(q.x, q.y) && h.joined(f, q) }));
     for (let i = 0; i < m.props.n; i++) for (const o of [0, 1, -1, 2, -2]) { const q = at[(i * 6 + o + at.length) % at.length]; if (q.ok) { put(m.props.kind, q, { ...m.props.more, n: i }); break; } }
   }
   const from = mouth || f, dx = me.x - from.x, dy = me.y - from.y, d = Math.hypot(dx, dy) || 1;

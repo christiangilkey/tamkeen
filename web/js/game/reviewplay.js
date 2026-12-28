@@ -86,7 +86,7 @@ export async function cardsWaiting() {
  *   act(answer, luck)   an answer (onAnswer's, below): one game moment at `luck` (the meter's, and a passed check's);
  *                       resolves to {text: what it did, lucky: whether `luck` was used}
  *   ended()             the reviewer has gone (Done at the end of the cards, or "All caught up"): the page closes
- *   practiceAct({right, late})  optional: hears every "Keep playing" answer, right or wrong (`late`: none in time), and
+ *   practiceAct({right, late, word})  optional: hears every "Keep playing" answer, right or wrong (`late`: none in time), and
  *                       plays the game's step for it, resolving like act; without it a right answer is act(answer, 1)
  *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
  *   relaid()            optional: the game's part of the page has a new size (Keep playing's compact box on a phone
@@ -440,7 +440,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     sfx(ok ? "common" : "surprise");
     // (the pond hears every answer, to take turns casting and reeling in; otherwise only a right one is a moment)
     const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
-    const step = practiceAct ? () => practiceAct({ right: ok, late: i === null }) : ok ? () => act(a, 1) : null;
+    const step = practiceAct ? () => practiceAct({ right: ok, late: i === null, word: p.q.word }) : ok ? () => act(a, 1) : null;
     if (step) {
       moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); })
         .catch((e) => stepFailed(kind, e)); // (nor practice)

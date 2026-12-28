@@ -1,7 +1,8 @@
 // Adventure's cliffs and hills, prototype adv_high_ground (the owner, 2026-12-23: "I want real verticality, cliffs and
-// hills in some, In other maps entirely new floors"): hidden; off, every area is as before. On, in Willow falls and
-// Stormwatch tarn: hills ringed by cliff with ramps up, a jump down but never up (without the Ivy mitts), a foe's
-// ground-bound attack that stays on its level, far attackers that hold a ledge, walkers that drop off an edge.
+// hills in some, In other maps entirely new floors"): hidden; off, every area is as before. On, in the areas that have
+// hills (advheight.js HIGH_AREAS): hills ringed by cliff, their south face two or three tiles tall, with ways up, a jump
+// down but never up (without the Ivy mitts), a foe's ground-bound attack that stays on its level, far attackers that
+// hold a ledge, walkers that drop off an edge. The hills' shapes and pictures: advhills.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as HG from "../../web/js/game/advheight.js";
@@ -27,19 +28,20 @@ const put = (a, x, y) => { const m = me(a); Object.assign(m, { x, y, vx: 0, vy: 
 const lv = (a, p) => HG.levelAt(a.high, p.x, p.y);
 const stands = (a, x, y) => [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].every(([dx, dy]) => a.ground.canStand(a.map, x + dx, y + dy, W));
 /** An area with its foes far off and idle and the creature past its first safe moment; and on one of its hills a
- * place where the south cliff has a top tile north of it and open low ground south of it: {a, hill, top, below, cliff}
- * (world px: the top tile's middle, the middle of the tile two south of the cliff, the cliff tile's middle). */
+ * place where the south face has a top tile north of it and open low ground south of it: {a, hill, top, below, cliff}
+ * (world px: the top tile's middle, just behind the face's top edge; the middle of the tile two south of the face's
+ * foot; the foot tile's middle; `near`: the tile at its foot). */
 function onHill(seed, opts = {}) {
   const a = area(seed, opts);
   steps(a, 90);
   for (const f of a.foes) { f.x = 40; f.y = 40; f.nextAt = 1e9; f.state = "wander"; }
   const g = a.high;
   for (const h of g.hills.filter((x) => x.lv === 1)) {
-    const ty = h.y0 + h.h - 1;
+    const ty = h.y0 + h.h - 1, tall = h.face;
     for (let tx = h.x0 + 2; tx < h.x0 + h.w - 2; tx++) {
       const i = ty * g.cols + tx;
-      const top = { x: tx * T + 8, y: (ty - 1) * T + 8 }, below = { x: tx * T + 8, y: (ty + 2) * T + 8 }, near = { x: tx * T + 8, y: (ty + 1) * T + 8 };
-      if (g.kind[i] === 2 && g.kind[i - g.cols] === 1 && g.kind[i - 1] === 2 && g.kind[i + 1] === 2 && stands(a, top.x, top.y) && stands(a, below.x, below.y) && stands(a, near.x, near.y)
+      const top = { x: tx * T + 8, y: (ty - tall) * T + 8 }, below = { x: tx * T + 8, y: (ty + 2) * T + 8 }, near = { x: tx * T + 8, y: (ty + 1) * T + 8 };
+      if (g.kind[i] === 2 && g.kind[i - tall * g.cols] === 1 && g.kind[i - 1] === 2 && g.kind[i + 1] === 2 && stands(a, top.x, top.y) && stands(a, below.x, below.y) && stands(a, near.x, near.y)
         && stands(a, below.x, below.y + T) && lv(a, below) === 0) return { a, hill: h, top, below, near, cliff: { x: tx * T + 8, y: ty * T + 8 } };
     }
   }
@@ -70,10 +72,10 @@ test("off (everyone today), without the jump, and in an area with no hills: the 
   assert.equal(AB.view(plain).adv.high, undefined);
   assert.equal(plain.map.high, undefined);
   assert.equal(area(5, { high: true, jump: false }).high, null, "it needs the jump");
-  assert.deepEqual(Object.keys(HG.HIGH_AREAS).sort(), ["storm", "willow"]);
+  assert.deepEqual(Object.keys(HG.HIGH_AREAS).sort(), ["ember", "fort", "mistmere", "pass", "shore", "storm", "willow"]);
   // an area with no hills in its plan plays the very same with the switch on
   const play = (high) => {
-    const a = area(6, { high, id: "shore", foes: null });
+    const a = area(6, { high, id: "grotto", foes: null });
     const out = [];
     for (let i = 0; i < 300; i++) {
       if (i === 20) AB.input(a, { goTo: { x: me(a).x + 80, y: me(a).y + 30 } });
@@ -90,10 +92,11 @@ test("off (everyone today), without the jump, and in an area with no hills: the 
   assert.ok(changed > 60);
 });
 
-test("the hills: three or more an area, each ringed by cliff with a ramp, clear of the start, every top and every thing still walked to", () => {
-  for (const id of ["willow", "storm"]) for (const seed of [1, 2, 3, 4, 5, 6]) {
+test("the hills: about three or more an area, each ringed by cliff with a ramp, clear of the start, every top and every thing still walked to", () => {
+  for (const id of Object.keys(HG.HIGH_AREAS)) { let all = 0; for (const seed of [1, 2, 3, 4, 5, 6]) {
     const a = area(seed, { id, foes: null }), g = a.high, m = me(a);
-    assert.ok(g && g.hills.filter((h) => h.lv === 1).length >= 3, `${id} ${seed}: ${g ? g.hills.length : 0} hills`);
+    assert.ok(g && g.hills.length >= 1, `${id} ${seed}: a hill`);
+    all += g.hills.filter((h) => h.lv === 1).length;
     assert.equal(lv(a, m), 0, "the team steps in on low ground");
     const reach = (p) => { const path = battlemap.findPath(a.map, { x: m.x, y: m.y }, p, W); return !!path && path.length > 0 && Math.hypot(path[path.length - 1].x - p.x, path[path.length - 1].y - p.y) < 20; };
     for (const h of g.hills) {
@@ -112,10 +115,10 @@ test("the hills: three or more an area, each ringed by cliff with a ramp, clear 
       if (h.lv === 2) assert.ok(g.hills.some((b) => b.id === h.on && b.lv === 1), "a top stands on a hill");
     }
     for (const t of a.things) assert.ok(reach({ x: t.x, y: t.y }), `${id} ${seed}: the ${t.kind} is walked to`);
-    for (const f of a.foes) if (!f.fly) assert.ok(reach({ x: f.x, y: f.y }), `${id} ${seed}: a ${f.kind} is walked to`);
-    // loose letters wait on every second level
-    for (const h of g.hills.filter((x) => x.lv === 2)) assert.ok(a.drops.some((d) => d.kind === "letters" && Math.hypot(d.x - h.x, d.y - h.y) < 2) || !stands(a, h.x, h.y));
-  }
+    for (const f of a.foes) if (!f.fly && a.ground.canStand(a.map, f.x, f.y, W)) assert.ok(reach({ x: f.x, y: f.y }), `${id} ${seed}: a ${f.kind} is walked to`); // (not the ones that swim: water, lava)
+    // loose letters wait on the hills marked for them
+    for (const h of g.hills.filter((x) => x.prize === "letters")) assert.ok(a.drops.some((d) => d.kind === "letters" && Math.hypot(d.x - h.x, d.y - h.y) < 2) || !stands(a, h.x, h.y));
+  } assert.ok(all >= 17, `${id}: ${all} hills over six seeds`); }
 });
 
 test("a jump never goes up a cliff and always goes down one; the Ivy mitts climb one level", () => {

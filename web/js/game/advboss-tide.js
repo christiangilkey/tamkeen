@@ -1,0 +1,255 @@
+// THE TIDE LEVIATHAN, the boss you leave stranded (prototype "adv_boss_ideas"; the hub's idea, the owner, 2026-12-24:
+// "Do what you think's best"). The first boss many players meet, so simple, slow and kind. Lantern bay's own tide comes
+// up the beach with it (advhazards.js callTide), and the edge of the water is the whole fight:
+//   in the water   it swims, and a hit does it a little less than usual
+//   on the sand    it can only lie there and gasp. Every hit rolls it further over and counts for more than the last, so
+//                  the more you get in before it is back in the water, the better: one attack over and over has to rest
+// It leaps where you stand. So stand on dry sand, step out of the circle, and it has stranded itself. Its first leap
+// always comes while you are on dry ground, so it shows this once by itself.
+//   half beaten    the tide comes in all round and leaves only a few sandbars; the sand it crashes on is washed away
+//                  for a while, so you look for another bar each time
+// Nothing here asks a card, needs a jump, or hides anything behind a colour: water has waves, foam and a slower walk.
+// No screen code. Drawing: advboss-dress.js. Today's fight stays in advfoes.js (`shore`), and is what plays when it is off.
+import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
+import { TERRAIN, TILE, WATERY } from "./battlemap.js";
+import { levelAt } from "./advheight.js";
+
+/** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
+export const TIDE = {
+  hp: 650, atk: 18, def: 19, every: 2,                         // (as today's, but for `def` 17 and `every` 2.6)
+  comes: 3,                                                    // the foam runs up the sand this long before the water (s)
+  out: 84, rx: 96, ry: 74,                                     // the first water: how far from the Waystone its middle lies, toward the sea, and its half sizes
+  out2: 46, rx2: 168, ry2: 132, bars: 4, bar: 27, half: 0.5,   // the second: all round, but for the sandbars
+  reach: 170, dry: 1.2, more: 0.6, most: 3, wet: 0.6, strandS: 4.2, backS: 0.7,   // how far it leaps; what the first hit counts for on sand, how much more each one after it, and at most; in water; how long it lies there; how long it takes to get back
+  ashore: 40, // how far up the sand it may slide as it lands, to lie clear of the water (px)
+  washR: 30, washS: 16,                                        // the sand it crashes on goes under, and comes back
+  flyS: 0.35,                                                  // the end of its warning, spent in the air: out of the water and over to where it comes down
+  sprayAt: 34,                                                 // it keeps this far from you in the water
+};
+export const TIDE_MOVES = [
+  row("lev_leap", "Beach Leap", "tide", 50, { kind: "circle", r: 32, at: "target" }, { warn: 1.7, push: 20, after: "lev_leap", text: "It dives, then leaps at the spot where you stood. Stand on dry sand and step out of the circle: it can't get back by itself." }),
+];
+export const TIDE_ROW = {
+  boss: "tide_leviathan", name: "The Tide leviathan", element: "tide", hp: TIDE.hp, atk: TIDE.atk, def: TIDE.def, spd: 16, speed: 0.6, size: 96, reach: 240, every: TIDE.every, letters: 60,
+  moves: ["lev_leap", "spray_volley", "undertow"], choose: "guardian", phases: [{ at: 1, moves: ["lev_leap", "spray_volley", "undertow"] }],
+  role: "lev", tick: "lev", hurt: "lev", fair: true, art: "new",
+};
+
+const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, set: null, washed: [], last: null });
+const show = (f) => f.show || (f.show = { tide: "gone", t: 0 });
+const tileOf = (a, x, y) => Math.floor(y / TILE) * a.map.cols + Math.floor(x / TILE);
+/** Is there water here: the level's own, or what came in with it? */
+export function wetAt(a, s, x, y) {
+  const i = tileOf(a, x, y), t = (a.map.advTiles || a.map.tiles)[i];
+  return !!(s.set && s.set.has(i)) || WATERY.has(t) || /pool$|kelp/.test(t || "");
+}
+/** The tiles of an oval of water, over whatever can be walked on, less `keep` (sandbars: [{x, y, r}]). `foot`: where the
+ * fight is; the water never climbs a hill above that (prototype adv_high_ground). */
+function oval(a, foot, cx, cy, rx, ry, keep = []) {
+  const out = new Set(), cols = a.map.cols, T = a.map.tiles, top = a.high ? levelAt(a.high, foot.x, foot.y) : 0;
+  for (let ty = Math.max(1, Math.floor((cy - ry) / TILE)); ty <= Math.min(a.map.rows - 2, Math.floor((cy + ry) / TILE)); ty++) for (let tx = Math.max(1, Math.floor((cx - rx) / TILE)); tx <= Math.min(cols - 2, Math.floor((cx + rx) / TILE)); tx++) {
+    const x = tx * TILE + 8, y = ty * TILE + 8, i = ty * cols + tx;
+    if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1 || !TERRAIN[T[i]] || !TERRAIN[T[i]].walk || (a.high && a.high.level[i] > top)) continue;
+    if (!keep.some((b) => Math.hypot(b.x - x, b.y - y) < b.r)) out.add(i);
+  }
+  return out;
+}
+/** Where the water comes in: toward the sea from where it woke, where most of the ground is open. */
+function lay(ctx) {
+  const { a, f, api } = ctx, w = f.home, T = a.map.advTiles || a.map.tiles, cols = a.map.cols;
+  let sea = null, best = 1e9;
+  for (let i = 0; i < T.length; i++) if (/deep_water|shallows/.test(T[i] || "")) { const x = (i % cols) * TILE + 8, y = Math.floor(i / cols) * TILE + 8, d = Math.hypot(x - w.x, y - w.y); if (d < best) { best = d; sea = Math.atan2(y - w.y, x - w.x); } }
+  if (sea == null) sea = -Math.PI / 2;
+  let pick = null;
+  for (let k = 0; k < 12; k++) {
+    const ang = sea + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.52, cx = w.x + Math.cos(ang) * TIDE.out * 1.15, cy = w.y + Math.sin(ang) * TIDE.out * 0.9;
+    let open = 0, n = 0;
+    for (let q = 0; q < 40; q++) { const r = Math.sqrt(q / 40), g = q * 2.4; n++; if (api.canStand(cx + Math.cos(g) * r * TIDE.rx, cy + Math.sin(g) * r * TIDE.ry)) open++; }
+    const score = open / n - k * 0.02;
+    if (!pick || score > pick.score) pick = { score, ang, cx, cy };
+    if (open / n > 0.85) break;
+  }
+  return pick;
+}
+/** The sandbars of the second water: open ground, apart from each other, where a creature can stand and step off. */
+function barsIn(ctx, cx, cy) {
+  const { a, api } = ctx, out = [], land = (x, y) => api.canStand(x, y) && api.treads(x, y) && !wetAt(a, {}, x, y); // (never on a pool of the beach's own, nor out in the deep, where only it can stand)
+  for (let k = 0; k < 240 && out.length < TIDE.bars; k++) {
+    const g = k * 2.399, r = 0.35 + 0.45 * ((k * 7) % 12) / 12, x = cx + Math.cos(g) * TIDE.rx2 * r, y = cy + Math.sin(g) * TIDE.ry2 * r;
+    if (out.some((b) => away(b, { x, y }) < 88)) continue;
+    let ok = 0; for (let q = 0; q < 8; q++) if (land(x + Math.cos(q * 0.785) * 18, y + Math.sin(q * 0.785) * 18)) ok++;
+    if (ok >= 7 && land(x, y)) out.push({ x, y, r: TIDE.bar });
+  }
+  return out;
+}
+/** The water as it is now: the oval of this part of the fight, and the sand that has been washed away. */
+function pour(ctx, s, warn) {
+  const { a, api } = ctx, set = new Set(s.base);
+  for (const q of s.washed) for (const i of q.tiles) set.add(i);
+  s.next = set; s.nextAt = api.time + warn;
+  if (api.hz.callTide) api.hz.callTide(a.hazard, set, warn);
+}
+/** A level with no tide of its own (High pass borrows this guardian): the tide comes for the fight alone, so that its water
+ * is drawn, foams first and slows whoever wades, as at the bay. It never comes again by itself. */
+function lendTide({ a, api }) {
+  if (a.hazard || !api.hz.newHazard) return;
+  a.hazard = api.hz.newHazard(a.area, a.map, a.rand, { parts: ["tide"], tune: { tide: { ebb: 1e9 } } });
+  if (a.hazard) Object.assign(a.hazard.parts.tide, { low: new Set(), state: "low", next: 1e9 });
+}
+const letGo = ({ a, f, api }) => { if (api.hz.letTide) api.hz.letTide(a.hazard, 1.2, () => !!f.leave); }; // (once it has gone under: it dives into its own water. Only worn down, adv_finishers, it keeps it: it may get its breath back)
+/** How much of its length would be over water at (x, y): 0 to 8, eight places along its 128 px. */
+const length = (a, s, x, y) => { let n = 0; for (let dx = -56; dx <= 56; dx += 16) if (wetAt(a, s, x + dx, y)) n++; return n; };
+const LONG = 6; // (so much of it, and it lies in water: a puddle or a strait two tiles wide is no place for it)
+/** The nearest water to (x, y) with room for it, for it to slip back into; without any, the widest there is. */
+function waterNear(ctx, s, x, y, far = 200) {
+  let best = null;
+  for (let r = 8; r <= far; r += 8) for (let q = 0; q < 16; q++) {
+    const px = x + Math.cos(q * 0.3927) * r, py = y + Math.sin(q * 0.3927) * r;
+    if (!wetAt(ctx.a, s, px, py) || !wetAt(ctx.a, s, px, py + 8) || !ctx.api.canStand(px, py)) continue;
+    const n = length(ctx.a, s, px, py);
+    if (n >= LONG) return { x: px, y: py };
+    if (!best || n > best.n) best = { x: px, y: py, n };
+  }
+  return best;
+}
+/** Which of its parts are over water, for the drawing: 16 places along its 128 px picture (faces left), and how far it is
+ * drawn back from the sand it is nosing at, so that its neck comes up out of water (px). */
+function parts({ a, f }, s, h) {
+  const ahead = f.face > 0 ? 1 : -1; let to = 0;
+  while (to < 28 && !wetAt(a, s, f.x + ahead * (24 - to), f.y)) to += 4;
+  const was = s.nudge || 0; s.nudge = was + Math.max(-60 * h, Math.min(60 * h, to - was));
+  return { nudge: -ahead * s.nudge, wet: Array.from({ length: 16 }, (_, i) => wetAt(a, s, f.x - ahead * (s.nudge + i * 8 + 4 - 64), f.y)) };
+}
+/** One stroke toward (or, too near, away from) the player, never out of the water. */
+function swim(ctx, s) {
+  const { a, f, me, d, api } = ctx, to = Math.atan2(me.y - f.y, me.x - f.x) + (d < TIDE.sprayAt ? Math.PI : 0);
+  if (d >= TIDE.sprayAt && d < TIDE.sprayAt + 22) return;
+  const room = Math.min(LONG, length(a, s, f.x, f.y));
+  for (const k of [0, 0.6, -0.6, 1.2, -1.2]) {
+    const x = f.x + Math.cos(to + k) * 14, y = f.y + Math.sin(to + k) * 14;
+    if (!wetAt(a, s, x, y) || !api.canStand(x, y) || length(a, s, x, y) < room) continue;
+    const was = { x: f.x, y: f.y };
+    api.walkTo({ x, y }, 1);
+    if (wetAt(a, s, f.x, f.y)) return;
+    f.x = was.x; f.y = was.y; // (that way led over a corner of the sand)
+  }
+}
+
+export const TIDE_ROLES = {
+  lev: { think(ctx) {
+    const { a, f, me, d, api } = ctx, s = mem(f);
+    if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
+    swim(ctx, s);
+    if (d > TIDE_ROW.reach || !api.canAttack() || pending(a, f)) return;
+    // the leap comes every other time; between them the spray, and later the surge too. Never the same one twice running
+    const others = s.act2 ? ["spray_volley", "undertow"] : ["spray_volley"];
+    const id = s.last !== "lev_leap" && d < TIDE.reach ? "lev_leap" : others[(s.n = (s.n || 0) + 1) % others.length];
+    s.last = id;
+    api.attack(id);
+  } },
+};
+/** Clear of the water with its whole length (it lies 128 px long), so that it plainly is on the sand: the nearest such spot
+ * within a few steps, or the driest of them. */
+function ashore({ a, api }, s, x, y) {
+  const wet = (px, py) => { let n = 0; for (const dx of [-52, -26, 0, 26, 52]) for (const dy of [-22, -6, 12]) n += wetAt(a, s, px + dx, py + dy) ? 1 : 0; return n; };
+  let best = { x, y }, least = wet(x, y);
+  for (let r = 8; least && r <= TIDE.ashore; r += 8) for (let q = 0; q < 12; q++) {
+    const p = { x: Math.round(x + Math.cos(q * 0.5236) * r), y: Math.round(y + Math.sin(q * 0.5236) * r) };
+    if (wetAt(a, s, p.x, p.y) || !api.canStand(p.x, p.y) || !api.treads(p.x, p.y)) continue; // (never into the water itself)
+    const n = wet(p.x, p.y);
+    if (n < least) { least = n; best = p; }
+  }
+  return best;
+}
+export const TIDE_AFTER = {
+  /** It comes down where you stood: on sand it lies there; in the water it is back at home at once. */
+  lev_leap: { landed(ctx) {
+    const { a, f, z, api } = ctx, s = mem(f), x = z.x, y = z.y + HIT_UP;
+    if (s.fly ? s.fly.go : api.canStand(x, y)) api.moveTo(x, y, { slide: !s.fly });
+    s.fly = show(f).fly = null;
+    s.mode = wetAt(a, s, f.x, f.y) ? "swim" : "dry"; s.at = api.time; s.hits = 0; f.act = null;
+    if (s.mode === "swim") { show(f).splash = { x: f.x, y: f.y, at: api.time }; f.nextAt = Math.max(f.nextAt, api.time + 0.9); return; }
+    const up = ashore(ctx, s, f.x, f.y); if (up.x !== f.x || up.y !== f.y) api.moveTo(up.x, up.y);
+    f.nextAt = Math.max(f.nextAt, api.time + TIDE.strandS + TIDE.backS + 0.6);
+    once(s, "toldDry", () => { if (!a.met.has("tide_leviathan")) api.event({ kind: "say", text: "It has stranded itself on the sand. Now!", taught: "tide_leviathan" }); });
+  } },
+};
+export const TIDE_TICK = {
+  lev(ctx, h = 0) {
+    const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
+    v.now = T;
+    if (s.next && T >= s.nextAt) { s.set = s.next; s.next = null; }
+    if (v.splash && T - v.splash.at > 0.7) v.splash = null;
+    if (!s.mode) { // the foam runs up the sand; it comes in with the water
+      lendTide(ctx);
+      const at = lay(ctx);
+      s.mode = "comes"; s.at = T; s.mid = at; s.base = oval(a, f.home, at.cx, at.cy, TIDE.rx, TIDE.ry);
+      pour(ctx, s, TIDE.comes);
+      api.hide(true);
+    }
+    if (s.mode === "comes") {
+      v.tide = "gone";
+      if (T < s.at + TIDE.comes) return true;
+      const p = api.canStand(s.mid.cx, s.mid.cy) ? { x: s.mid.cx, y: s.mid.cy } : waterNear(ctx, s, s.mid.cx, s.mid.cy) || s.mid;
+      api.hide(false); api.teleport(p.x, p.y);
+      v.splash = { x: f.x, y: f.y, at: T };
+      s.mode = "swim"; v.tide = "swim"; f.nextAt = T + 1; // (shown swimming from its first moment: else one frame of the plain figure)
+      return true;
+    }
+    if (s.mode === "dry") {
+      v.tide = "dry"; v.t = Math.min(1, (T - s.at) / TIDE.strandS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
+      if (T < s.at + TIDE.strandS) return true;
+      f.dizzy = 0;
+      if (s.act2) { // the sand it lay on goes with it, for a while
+        s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
+        pour(ctx, s, 0.6);
+      }
+      s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y };
+      s.to = waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
+    }
+    if (s.mode === "back") { // it heaves itself off
+      const k = Math.min(1, (T - s.at) / TIDE.backS);
+      v.tide = "back"; v.t = k; f.face = s.to.x < s.from.x ? -1 : 1;
+      const x = s.from.x + (s.to.x - s.from.x) * k, y = s.from.y + (s.to.y - s.from.y) * k;
+      api.teleport(x, y);
+      if (k < 1) return true;
+      s.mode = "swim"; v.splash = { x: f.x, y: f.y, at: T };
+    }
+    v.tide = "swim";
+    v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
+    const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null;
+    v.under = z ? { t: z.t, till: z.warn - TIDE.flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
+    if (z && left <= TIDE.flyS) { // out of the water, and over: its body is where it is drawn
+      if (!s.fly) { s.mode = "leaps"; const x = z.x, y = z.y + HIT_UP; s.fly = { x0: f.x, y0: f.y, x, y, go: api.canStand(x, y) }; v.splash = { x: f.x, y: f.y, at: T }; if (s.fly.go) f.face = x < f.x ? -1 : 1; }
+      v.fly = Math.max(0, Math.min(1, 1 - left / TIDE.flyS));
+      const p = s.fly, k = p.go ? Math.max(0, (v.fly - 0.3) / 0.7) : 0;
+      api.teleport(p.x0 + (p.x - p.x0) * k, p.y0 + (p.y - p.y0) * k);
+      return true;
+    }
+    if (s.fly) { // (stopped in the air: back into the nearest water)
+      const w = wetAt(a, s, f.x, f.y) ? f : waterNear(ctx, s, f.x, f.y) || { x: s.fly.x0, y: s.fly.y0 };
+      s.mode = "swim"; s.fly = v.fly = null; api.teleport(w.x, w.y); v.splash = { x: f.x, y: f.y, at: T };
+    }
+    Object.assign(v, parts(ctx, s, h));
+    if (s.washed.some((q) => T > q.until) && !s.next) { s.washed = s.washed.filter((q) => T <= q.until); pour(ctx, s, 0.8); }
+    if (!s.act2 && f.hp <= f.max * TIDE.half && !pending(a, f) && !f.act && !api.shielded()) {
+      const at = s.mid, w = f.home, cx = w.x + Math.cos(at.ang) * TIDE.out2, cy = w.y + Math.sin(at.ang) * TIDE.out2;
+      s.act2 = true; s.bars = barsIn(ctx, cx, cy); s.mid = { ...at, cx, cy };
+      s.base = new Set([...s.base, ...oval(a, w, cx, cy, TIDE.rx2, TIDE.ry2, s.bars)]);
+      for (const b of s.bars) for (const i of oval(a, w, b.x, b.y, b.r, b.r)) s.base.delete(i); // (a bar may stand where the first water was)
+      pour(ctx, s, TIDE.comes);
+      f.nextAt = Math.max(f.nextAt, T + TIDE.comes + 0.8); // (nothing is said: the foam runs up the sand all round, and it keeps still till the water is in)
+    }
+    return false;
+  },
+};
+export const TIDE_HURT = {
+  lev(ctx) {
+    const { f } = ctx, s = mem(f);
+    if (!(ctx.dmg > 0)) return;
+    if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : TIDE.wet;
+    else if (s.mode === "dry" || s.mode === "back") { ctx.dmg *= Math.min(TIDE.most, TIDE.dry + TIDE.more * s.hits); s.hits++; show(f).roll = s.hits; }
+    else ctx.dmg *= TIDE.wet;
+    if (f.hp <= ctx.dmg) letGo(ctx);
+  },
+};

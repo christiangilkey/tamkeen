@@ -8,9 +8,9 @@
 import { away, hpOf, incoming, local, once, rest, row, say, runTo } from "./advmini-kit.js";
 
 export const DAHU = {
-  hits: 6, strong: 0.55, open: 1.35,      // ordinary attacks to fall; what one counts for on its feet, and toppled
+  hits: 8, strong: 0.55, open: 1.35,      // ordinary attacks to fall; what one counts for on its feet, and toppled
   r: 72, w: 1.35, quick: 1.7, squash: 0.8, // its ring: how wide (px), radians a second, below half its health; seen from above at a slant
-  drift: 26, out: 14, downS: 4.4, // how fast the ring follows you (px a second: a slow creature on snow still walks at twice that); how far past it counts as out; toppled
+  drift: 26, out: 14, downS: 4.4, slipS: 1.5, // how fast the ring follows you (px a second: a slow creature on snow still walks at twice that); how far past it counts as out; toppled; and the once it slips by itself, to show it
   legs: 3, legS: 1.05, stopS: 1.25,         // a ring is run in legs, with a stop after each to kick stones: that is when it can be hit at all. (Faster, every swing missed, and a swing costs a card)
   wake: 100, leash: 420,
 };
@@ -24,19 +24,19 @@ export default {
   bosses: { dahu: { id: "dahu", area: "pass", drops: "ledge_bell", sign: { kind: "lopsided_track", step: 40, looks: 2 } } },
   keys: { ledge_bell: { name: "Ledge bell", from: "dahu", got: "A dented goat bell! Hung in the right place, it will ring again.", look: "#ab947a" } },
   moves: [
-    row("dahu_charge", "Ring Charge", "gale", 32, { kind: "line", w: 22, len: 170 }, { warn: 0.9, push: 40, after: "dahu_charge", text: "It leaves its ring and runs through the middle. Step off the line, or jump it." }),
-    row("dahu_stones", "Kick Stones", "stone", 26, { kind: "circles", n: 4, r: 17 }, { warn: 1, text: "It kicks stones in as it runs. Move off the marks." }),
+    row("dahu_charge", "Ring Charge", "gale", 46, { kind: "line", w: 22, len: 170 }, { warn: 0.9, push: 40, after: "dahu_charge", text: "It leaves its ring and runs through the middle. Step off the line, or jump it." }),
+    row("dahu_stones", "Kick Stones", "stone", 46, { kind: "circles", n: 4, r: 17 }, { warn: 1, text: "It kicks stones in as it runs. Move off the marks." }),
   ],
   roles: { dahu: { think() {} } }, // (it does everything by its own clock, below)
   after: { dahu_charge: { landed({ f, z, api }) { runTo(z, api, 24); const s = f.adv; if (s) { s.mode = "wait"; s.at = api.time; } } } },
   tick: { dahu(ctx) {
     const { a, f, me, api } = ctx, h = a.h || 1 / 30, s = f.adv || (f.adv = {}), v = f.show || (f.show = { rig: "dahu", side: 1, gone: [] }), T = api.time;
     v.now = T; v.air = -1; v.dizzy = false;
-    if (rest(ctx, s, v, T, DAHU, () => { s.mode = "wait"; s.at = T; say(api, "It runs rings round you, always the same way. Run right out of the ring!"); })) return true;
+    if (rest(ctx, s, v, T, DAHU, () => { s.mode = "wait"; s.at = T; say(api, "It can't turn round. Run right out of its ring!"); })) return true;
     const low = f.hp < f.max * 0.5;
     if (s.mode === "wait") { v.pose = null; if (T > s.at + 0.7) { f.act = null; lap(s, f, me, T); } return !f.act; }
     if (s.mode === "charge") { v.pose = null; if (!f.act && T > s.at + 2) { s.mode = "wait"; s.at = T; } return false; }
-    if (s.mode === "down") { v.pose = "down"; v.dizzy = true; if (T > s.at + DAHU.downS) { v.pose = null; s.mode = "wait"; s.at = T; } return true; }
+    if (s.mode === "down") { v.pose = "down"; v.dizzy = true; if (T > s.at + (s.slip ? DAHU.slipS : DAHU.downS)) { s.slip = false; v.pose = null; s.mode = "wait"; s.at = T; } return true; }
     // round it goes
     const gx = me.x - s.c.x, gy = me.y - s.c.y, g = Math.hypot(gx, gy) || 1, step = Math.min(g, DAHU.drift * h);
     s.c.x += (gx / g) * step; s.c.y += (gy / g) * step;
@@ -56,13 +56,14 @@ export default {
     if (!s.last || away(f, s.last) > 13) { s.n = (s.n || 0) + 1; (v.prints || (v.prints = [])).push({ x: f.x, y: f.y, short: s.n % 2 === 0, at: T }); if (v.prints.length > 40) v.prints.shift(); s.last = { x: f.x, y: f.y }; }
     if (outside) { // out of the ring: it tries to turn
       s.mode = "down"; s.at = T; f.act = null;
-      if (!api.canStand(f.x, f.y)) { const p = nearest(api, f, me); if (p) api.teleport(p.x, p.y); }
+      if (!api.fromMe(f.x, f.y)) { const p = nearest(api, f, me); if (p) api.teleport(p.x, p.y); }
       once(s, "fell", () => say(api, "It tried to turn round, and its short legs let it down. Now!"));
       return true;
     }
-    if (T > s.until && api.canStand(f.x, f.y)) { s.stop = T + DAHU.stopS; f.nextAt = T; f.act = null; api.attack("dahu_stones"); f.act = null; }
+    if (T > s.until - 0.3 && !s.slipped && api.fromMe(f.x, f.y)) { s.slipped = s.slip = true; s.mode = "down"; s.at = T; f.act = null; f.face = v.dir = -v.dir; return true; } // (once, by itself, it tries to turn the other way: its short legs fold)
+    if (T > s.until && api.fromMe(f.x, f.y)) { s.stop = T + DAHU.stopS; f.nextAt = T; f.act = null; api.attack("dahu_stones"); f.act = null; }
     return true;
   } },
   hurt: { dahu(ctx) { const s = ctx.f.adv || (ctx.f.adv = {}); s.hit = true; if (!ctx.burn) ctx.dmg *= s.mode === "down" ? DAHU.open : DAHU.strong; } },
 };
-function nearest(api, f, me) { for (let k = 1; k <= 10; k++) { const x = f.x + ((me.x - f.x) * k) / 10, y = f.y + ((me.y - f.y) * k) / 10; if (api.canStand(x, y)) return { x, y }; } return null; }
+function nearest(api, f, me) { for (let k = 1; k <= 10; k++) { const x = f.x + ((me.x - f.x) * k) / 10, y = f.y + ((me.y - f.y) * k) / 10; if (api.fromMe(x, y)) return { x, y }; } return null; }

@@ -62,6 +62,20 @@ const glint = {
   },
 };
 
+/** The searcher's cold camp (Cíbola's west cave): the old map lying there (old_map.png, two looks of 32 x 32: rolled,
+ * then read once the camp is searched) under a shaft of daylight from a crack in the roof (fx/roof_light.png, four
+ * looks of 32 x 48, its foot on the spot). The glint until both pictures are in. */
+const camp = {
+  layer: "things",
+  draw(g, t, now, want) {
+    const map = want("adventure/things/old_map.png"), light = want("adventure/fx/roof_light.png");
+    if (!map) { glint.draw(g, t, now); return; }
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.drawImage(map, t.open ? 32 : 0, 0, 32, 32, x - 16, y - 22, 32, 32);
+    if (light) g.drawImage(light, (Math.floor(now / 220) % 4) * 32, 0, 32, 48, x - 16, y - 44, 32, 48);
+    if (!t.open) glint.draw(g, t, now);
+  },
+};
 /** A picture from adventure/things/ in square cells side by side, its feet at (x, y); or null if it hasn't loaded. */
 function cell(g, want, file, size, i, x, y) {
   const img = want(`adventure/things/${file}.png`);
@@ -70,6 +84,30 @@ function cell(g, want, file, size, i, x, y) {
   g.drawImage(img, Math.min(n - 1, i) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
   return true;
 }
+/** The dungeon's loose grate: set, rattling once you've come near, lifted aside (the glint until its picture is in). */
+const grate = {
+  layer: "under",
+  draw(g, t, now, want) {
+    if (!t.pic || !cell(g, want, "loose_grate", 16, t.open ? 2 : t.told && Math.floor(now / 140) % 6 < 2 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+};
+/** A place on the ground that opens (`states` pictures side by side): found, half way as its guards fall, open. */
+const hole = (file, states) => ({
+  layer: "under",
+  draw(g, t, now, want) {
+    const fallen = t.guards ? (t.guards - (t.left ?? t.guards)) / t.guards : 0;
+    if (!cell(g, want, file, 32, t.open ? states - 1 : states > 2 && fallen > 0 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+});
+/** The fort's postern: a crack in the wall, its outline once you've come near, open (16 x 32, its foot at the thing). */
+const postern = {
+  layer: "things",
+  draw(g, t, now, want) {
+    const img = want("adventure/things/postern.png");
+    if (!img) { glint.draw(g, t, now); return; }
+    g.drawImage(img, (t.open ? 2 : t.told || (t.guards && t.left < t.guards) ? 1 : 0) * 16, 0, 16, 32, Math.round(t.x) - 8, Math.round(t.y) - 28, 16, 32);
+  },
+};
 /** Ember springs' secret entrances (things/, the helper art chat's 672ef8321), drawn upright with their feet at the
  * thing: the jar kiln (shut, its door glowing once you've come near, open) and the bathhouse door (shut, the carving
  * glowing, open); and the lava tube, a hole in the crust: hot, cooling as its guards fall, open. */
@@ -149,13 +187,16 @@ const tideGates = {
     if (!strip(g, want, "tide_gate", 16, 32, i, t.x, t.y + 2)) { g.fillStyle = i === 2 ? C.dark : C.wood; g.fillRect(Math.round(t.x) - 7, Math.round(t.y) - 28, 14, 28); }
   },
 };
-/** Plates and crates: the stone plate (plate.png 16x16: up, pressed) and the crate on it or on its way (crate.png). */
+/** Plates and crates: the stone plate (plate.png 16x16: up, pressed) and the crate on it or on its way (crate.png).
+ * `look: "temple"` (Cíbola's plate room): its own stone plate (floor_plate.png, the same two looks) and the block
+ * that is pushed (push_block.png, 16 x 24). */
 const plates = {
   layer: "things",
   draw(g, t, now, want) {
-    if (!strip(g, want, "plate", 16, 16, t.done || t.open ? 1 : 0, t.x, t.y + 8)) { g.fillStyle = C.stone; g.fillRect(Math.round(t.x) - 6, Math.round(t.y) - 3, 12, 6); }
+    const temple = t.look === "temple";
+    if (!strip(g, want, temple ? "floor_plate" : "plate", 16, 16, t.done || t.open ? 1 : 0, t.x, t.y + 8)) { g.fillStyle = C.stone; g.fillRect(Math.round(t.x) - 6, Math.round(t.y) - 3, 12, 6); }
     const c = t.crate;
-    if (c && !strip(g, want, "crate", 16, 16, 0, c.x, c.y + 6)) { g.fillStyle = C.wood; g.fillRect(Math.round(c.x) - 7, Math.round(c.y) - 9, 14, 14); }
+    if (c && !(temple ? strip(g, want, "push_block", 16, 24, 0, c.x, c.y + 6) : strip(g, want, "crate", 16, 16, 0, c.x, c.y + 6))) { g.fillStyle = C.wood; g.fillRect(Math.round(c.x) - 7, Math.round(c.y) - 9, 14, 14); }
   },
 };
 /** A fog portal: portal.png, 32x48, a loop of 6, standing on its feet; dim and slow until walked into, then bright. */
@@ -290,11 +331,24 @@ function doorLabel(g, t, want) {
   }
   g.restore();
 }
-/** Cíbola's seal room (advcanyon.js): the slab on the wall shows the order, one stone's pips after another; the stones
- * themselves are the chain's markers. Stand-ins until seal_stone.png and order_slab.png land. */
+/** Cíbola's seal room (advcanyon.js): four standing stones, each with its own sign (seal_stone.png: four stones 16 x 32
+ * side by side, dull in the top row, lit in the bottom one; the sign 8 x 8 at 4, 8 in each), and the slab against the
+ * wall (order_slab.png, 48 x 32) whose four squares, 10 px apart from 5, 7, carry those signs in the order to touch
+ * them. Until both pictures are in: the stand-ins (pips on the stones, the slab one stone's pips after another). */
 const seals = {
   layer: "things",
   draw(g, t, now, want) {
+    const marks = t.marks || [], stones = want("adventure/things/seal_stone.png"), slab = want("adventure/things/order_slab.png");
+    if (stones && slab && marks.length === 4) {
+      marks.forEach((m, k) => g.drawImage(stones, k * 16, m.lit ? 32 : 0, 16, 32, Math.round(m.x) - 8, Math.round(m.y) - 26, 16, 32));
+      const x0 = Math.round(t.x) - 24, y0 = Math.round(t.y) - 35; // (leaning on the north wall: its foot 15 px onto the floor, as it was drawn to stand)
+      g.drawImage(slab, x0, y0);
+      for (let j = 0; j < 4; j++) { // (the j-th stone to touch: its sign, lit once it is touched)
+        const k = marks.findIndex((m) => m.n === j + 1);
+        if (k >= 0) g.drawImage(stones, k * 16 + 4, (marks[k].lit || t.open ? 32 : 0) + 8, 8, 8, x0 + 5 + j * 10, y0 + 7, 8, 8);
+      }
+      return;
+    }
     chain.draw(g, t, now, want);
     const n = (t.marks || []).length, x0 = Math.round(t.x) - n * 8, y = Math.round(t.y) - 22;
     g.fillStyle = C.ink; g.fillRect(x0 - 3, y - 3, n * 16 + 6, 13);
@@ -305,13 +359,14 @@ const seals = {
     }
   },
 };
-/** The locked room's door (advcanyon.js keyDoor): on its middle post, a hollow the shape of a feather, edged in dull
- * gold that brightens as the creature comes near. Stand-in until sealed_door.png lands. */
+/** The locked room's door (advcanyon.js keyDoor; the thing stands on the tile before its middle, the door's slab
+ * a tile and a half above): in the slab, a hollow the shape of a feather, edged in dull gold that brightens as the
+ * creature comes near. Drawn by code over the door's picture (advcanyon-draw.js `canyon_door`), which has no feather. */
 const featherDoor = {
   layer: "things",
   draw(g, t, now) {
     if (t.open) return;
-    const x = Math.round(t.x) + (t.side || 0), y = Math.round(t.y) - 12, k = t.told ? 0.9 : 0.55 + 0.2 * Math.sin(now / 700);
+    const x = Math.round(t.x) + (t.side || 0), y = Math.round(t.y) - 21, k = t.told ? 0.9 : 0.55 + 0.2 * Math.sin(now / 700);
     g.fillStyle = C.ink; g.beginPath(); g.ellipse(x, y, 3, 7, 0.35, 0, Math.PI * 2); g.fill();
     g.strokeStyle = rgba(C.gold, k); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, 3.5, 7.5, 0.35, 0, Math.PI * 2); g.stroke();
     g.fillStyle = rgba(C.gold, k); g.fillRect(x - 2, y + 7, 1, 3);
@@ -377,7 +432,7 @@ export const DRAW = {
   kiln: upright("jar_kiln", 48, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   bathhouse: upright("bathhouse_door", 32, (t) => (t.open ? 2 : t.told ? 1 : 0)),
   lava_tube: lavaTube,
-  wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
-  cairn: glint, postern: glint, shaft: glint,
-  seals, camp: glint, feather_door: featherDoor,
+  wreck: glint, ink_shaft: hole("ink_shaft", 2), half_jar: glint, grate, desk: glint, wash: glint,
+  cairn: glint, postern, shaft: hole("collapsed_shaft", 3),
+  seals, camp, feather_door: featherDoor,
 };

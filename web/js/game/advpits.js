@@ -14,6 +14,7 @@
 //   stepPits(pits, dt, who) -> [{what: "pull", id, dx, dy} | {what: "swallow", id, pit, hurt, to: {x, y}}]
 //       who: [{id, x, y, safe}]   (`safe`: in the air, under a shield, a guardian: not pulled, not swallowed)
 //   pitsView(pits) -> [{id, x, y, r, reach, sink: 0..1}]   (sink: how far the one sinking deepest has gone)
+//   pulledBy(pits, x, y) -> the pit drawing a point in (its view), or null
 
 /** How far past its funnel a pit reaches (px), the fastest it draws anyone in (px a second: under half a creature's
  * walk, sand included), how long in the funnel before it swallows (s), the share of health that costs, how far past
@@ -56,6 +57,10 @@ export function stepPits(pits, dt, who = []) {
 export function pitsView(pits) {
   return (pits || []).map((p) => { let s = 0; for (const v of p.in.values()) s = Math.max(s, v.t / PIT.sink); return { id: p.id, x: p.x, y: p.y, r: p.r, reach: p.reach, big: p.big, sink: Math.min(1, s) }; });
 }
+
+/** The pit (as pitsView gives it, or the engine's own) whose reach a point is in and which is drawing it in: for the
+ * streak of sliding sand under a creature. Not at its very middle, where nothing slides any more. */
+export const pulledBy = (pits, x, y) => (pits || []).find((p) => { const d = Math.hypot(p.x - x, p.y - y); return d < p.reach && d > 3; }) || null;
 
 /** Whether a point lies in a pit's reach (for placing things: nothing a player must stand at goes there). */
 export const inPit = (pits, x, y, pad = 0) => (pits || []).some((p) => Math.hypot(p.x - x, p.y - y) < p.reach + pad);

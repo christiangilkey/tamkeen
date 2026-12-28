@@ -1,0 +1,115 @@
+// The gate in front of new level pictures (the hub, 2026-12-24: "With every switch off, the game must load exactly the
+// pictures main loads").
+//
+// In plain words. The game asks for its pictures by file name and draws without one that isn't there. So the moment a
+// new picture is put in the folder under a name the code already asks for (the rolling ink wave, the dungeon's water
+// gates), everyone would see it, released or not. Every new level picture is therefore listed here with the switch it
+// waits for (prototype.js); until that switch is on for this player, render.js loadImage answers for it as for a picture
+// that isn't there, without asking the server. No page code here (the tests run it without a browser).
+//
+// A new level picture: put its name here. tests/js/artgate.test.mjs fails until it is here, or in the list of today's live
+// pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
+// To release: set the switch `released: true`; later take its names out here and add them to that list.
+import { feature } from "../prototype.js";
+
+/** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
+const DEEP = {
+  "adventure/fx": `
+    crystal_glint drips dust falling_books ink_wave jar_dust rail_spark rockfall roof_settled`,
+  "adventure/things": `
+    archive_hole archive_hole_light archive_hole_shut archive_stairs_down archive_stairs_shut archive_stairs_up
+    collapsed_shaft dungeon_hole dungeon_hole_light dungeon_hole_shut dungeon_stairs_down dungeon_stairs_shut
+    dungeon_stairs_up hole hole_light hole_shut ink_shaft loose_grate runaway_cart runaway_cart_v stairs_down
+    stairs_shut stairs_up water_gate water_gate_v`,
+  "battle/terrain": `
+    archive_lower_floor archive_lower_floor_fill cave_floor_low cave_floor_low_fill crystal_floor crystal_floor_fill
+    decal_chalk_arrow decal_footprints decal_half_label decal_ink_crumbs decal_ink_marks drain_grate drain_grate_fill
+    dungeon_lower_floor dungeon_lower_floor_fill flooded_floor flooded_floor_anim flooded_floor_fill
+    flooded_floor_fill_anim glow_moss glow_moss_fill ink_boards ink_boards_fill ink_pool ink_pool_anim ink_pool_fill
+    ink_pool_fill_anim ore_rock ore_rock_fill parchment_floor parchment_floor_fill prop_arrow prop_book_stack
+    prop_collector_desk prop_drowned_candles prop_gargoyle_spout prop_geode prop_geode_chamber prop_giant_quill
+    prop_glow_thread prop_great_shaft prop_hook_lantern prop_ladder prop_mine_cart prop_name_wall prop_ore_heap
+    prop_reading_hall prop_singing_crystal prop_stalactite prop_tall_clock prop_timber_prop prop_winch prop_word_jar
+    rails rails_fill shelf_wall shelf_wall_fill still_pool still_pool_anim still_pool_fill still_pool_fill_anim
+    timber_floor timber_floor_fill`,
+};
+/** The other levels: with the level art. */
+const LEVELS = {
+  "adventure/fx": `
+    ash bolt crossbow_bolt flag_flutter fog_tile mist pass_snow strike_mark wisps`,
+  "adventure/things": `
+    arrow_slit drowned_waystone hum_stone iron_rod ledger postern`,
+  "battle/terrain": `
+    bare_ground bare_ground_fill black_shallows black_shallows_anim black_shallows_fill black_shallows_fill_anim
+    black_water black_water_anim black_water_fill black_water_fill_anim boardwalk
+    boardwalk_fill boardwalk_v boardwalk_v_fill broken_flags broken_flags_fill decal_dropped_shield decal_frost_grass
+    decal_heather_ring decal_moon_lily heather heather_fill marsh marsh_fill packed_earth packed_earth_fill peat
+    peat_fill prop_bent_pine prop_blue_caps prop_broken_arch prop_broken_gate prop_broken_railing prop_cairn
+    prop_caravan_wagon prop_carved_slate prop_collector_banner prop_flag prop_fog_view prop_frost_brush
+    prop_great_watchtower prop_half_jar prop_hollin_wagon prop_jar_cart prop_keep_banner prop_milestone
+    prop_pass_marker prop_pass_post prop_pass_stone prop_signal_horn prop_snow_boulder prop_snow_cairn prop_snow_rock
+    prop_snow_rock_low prop_standing_stone prop_stone_ring prop_straw_target prop_sunken_statue prop_tower_bell
+    prop_washing_shrine prop_watchtower_ruin reed_bed reed_bed_fill rubble rubble_fill scorched_floor
+    scorched_floor_fill slate_shelf slate_shelf_fill snow_fence snow_fence_fill tarn_shallows tarn_shallows_anim
+    tarn_shallows_fill tarn_shallows_fill_anim worn_steps worn_steps_fill`,
+};
+/** Cíbola's own (branch levels-hills, notes "cibola-gate-list.md"): its grounds, props and marks are `drawn` rows, which
+ * any Adventure level hands to the map, so without a gate they were fetched ahead for everyone; the rest is asked for
+ * only inside it. (`adventure/things/cave_mouth.png` is not `cave/cave_mouth.png`, a live picture.) */
+const CIBOLA = {
+  "adventure/fx": `
+    roof_light temple_glint`,
+  "adventure/things": `
+    arch_span cave_exit cave_mouth cave_mouth_cue cave_mouth_fog floor_plate monument_plinth old_map order_slab
+    push_block sand_pit sand_pit_pull sand_pit_small seal_stone sealed_door temple_door_fog temple_exit
+    temple_plinth wall_marks`,
+  "battle/terrain": `
+    court_flags court_flags_fill decal_canyon_grass decal_cave_stones decal_court_broken_flag decal_court_carving
+    decal_court_weeds decal_cracked_pan decal_dry_tuft decal_earth_cracks decal_floor_dust decal_old_tracks
+    decal_pebbles_red decal_sand_drift decal_sand_ripples decal_scree decal_small_bones decal_stream_pebbles
+    decal_temple_dust ornament_temple_torch prop_arch_leg prop_balanced_rock prop_broken_column prop_canyon_tree
+    prop_canyon_tree_small prop_carved_post prop_cave_roots prop_cave_rubble prop_dry_brush prop_fallen_block
+    prop_hoodoo prop_hoodoo_big prop_lamp_bowl prop_old_bones prop_old_camp prop_pit_stake prop_red_boulder
+    prop_red_rock_big prop_red_rock_low prop_red_stalagmite prop_reeds_dry prop_rock_arch prop_sage_brush
+    prop_spike_plant prop_temple_bench prop_temple_brazier prop_temple_jar prop_temple_shrine prop_trail_cairn
+    prop_twisted_tree prop_wagon_wheel prop_wagon_wreck red_cave_floor red_cave_floor_fill red_cave_wall
+    red_cave_wall_fill seep_pool seep_pool_anim seep_pool_fill seep_pool_fill_anim temple_floor temple_floor_fill
+    temple_wall temple_wall_fill`,
+};
+const WAITS = new Map();
+const wait = (names, any) => { for (const [dir, list] of Object.entries(names)) for (const n of list.trim().split(/\s+/)) WAITS.set(`${dir}/${n}.png`, any); };
+/** Held back whatever the switches say: a picture its code can't draw yet goes here. (Empty: the three marks that waited
+ * here, strike_mark, rockfall and rail_spark, are drawn at their own size since advhazards-draw.js FRAMES.) */
+const HELD = [];
+/** The guardians with one idea each: what only they ask for. */
+const BOSSES = {
+  boss: "silat/sprout",
+  "boss/ifrit": "flare_up out",
+  "boss/tide_leviathan": "dive splash stranded swim wake",
+  "boss/marid": "struck throw",
+  "adventure/fx": "ifrit_steam storm_rod_fly",
+  "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
+};
+/** The foes that were drawn by code until now, their first pictures (2026-12-25): with the level art. */
+const FOES = {
+  "adventure/foes/collector_jar": "hurt idle leave",
+  "adventure/foes/index_mites": "attack hurt idle leave move warn",
+  "adventure/foes/quill_knight": "attack hurt idle leave move warn",
+  "adventure/foes/shelf_golem": "attack hurt idle leave move warn",
+};
+wait(DEEP, ["adv_level_art", "adv_floors"]);
+wait(LEVELS, ["adv_level_art"]);
+wait(FOES, ["adv_level_art"]);
+wait(CIBOLA, ["adv_starts"]);
+wait(BOSSES, ["adv_boss_ideas"]);
+for (const f of HELD) WAITS.set(f, []);
+/** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
+const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;
+
+/** The switches a picture waits for (any one of them is enough; none: held back for all), or null: a picture everyone sees. `file`: its name
+ * under game-art/. */
+export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["adv_high_ground"] : CANYON.test(file) ? ["adv_starts"] : null);
+/** Whether a picture must not show for this player yet. */
+export const artWaits = (file) => { const any = artSwitches(file); return !!any && !any.some((id) => feature(id)); };
+/** Every picture listed by name (for the tests). */
+export const waitingArt = () => [...WAITS.keys()];

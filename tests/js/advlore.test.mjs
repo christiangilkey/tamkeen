@@ -42,7 +42,7 @@ test("advlore's areas are the engine's areas, id for id (advareas.js AREAS)", as
 test("advlore's guardians are the foes team's guardians, id for id (advfoes.js GUARDIANS)", async () => {
   const { GUARDIANS } = await import("../../web/js/game/advfoes.js");
   const bosses = Object.values(GUARDIANS).map((g) => g.boss).filter((b) => b !== "word_collector"); // (his flags: collector-N)
-  assert.deepEqual([...GUARDIAN_IDS].sort(), [...bosses].sort());
+  assert.deepEqual([...GUARDIAN_IDS].sort(), [...new Set(bosses)].sort()); // (the Si'lat has two rows: today's, and prototype adv_boss_ideas)
   for (const b of bosses) assert.deepEqual(flagsFor("guardian", b), [`guardian-${b}`], b);
   assert.ok(fits("adv guardian-tide_leviathan", { adv: new Set(["guardian-tide_leviathan"]) }), "ids with _ work in when-words");
 });

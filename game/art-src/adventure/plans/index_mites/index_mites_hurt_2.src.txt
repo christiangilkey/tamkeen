@@ -1,0 +1,38 @@
+# Index mites, hurt 2 (32x32; the front mite's feet on row 30)
+SIZE 32 32
+PART label_legs_up 8 1
+....o..o..o
+....o|.o|.o|
+END
+PART label_belly 8 4
+..NN.bbbbbb
+.NeWNnNNnNNN
+nNNNNnNNnNNNn
+.NNNNnNNnNNNP
+nNeWQQnQQnPPp
+..NNQPPpPpPp
+END
+PART card_legs_up 1 19
+.....o..o..o
+....|o.|o.|o
+END
+PART card_belly 1 22
+..NN.bbbbbb
+.NeWNnNNnNNN
+nNNNNnNNnNNNn
+.NNNNnNNnNNNP
+nNeWQQnQQnPPp
+..NNQPPpPpPp
+END
+PART corner_legs_up 17 17
+.....o..o..o
+....|o.|o.|o
+END
+PART corner_belly 17 20
+..NN.bbbbbb
+.NeWNnNNnNNN
+nNNNNnNNnNNNn
+.NNNNnNNnNNNP
+nNeWQQnQQnPPp
+..NNQPPpPpPp
+END

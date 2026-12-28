@@ -1,0 +1,58 @@
+# Collector's jar, idle 4 (32x32; base on row 30)
+SIZE 32 32
+PART wax 10 1
+....ROR.....
+..RROOOR....
+.ROfORRRRM..
+ROORRRRRMMM.
+RRRRRMMMMMmm
+.MRMMMMmmmm.
+END
+PART cord 11 7
+YYyYYyYYyy
+END
+PART neck 11 8
+HHhWWwvvGg
+HhWWWwwvGg
+END
+PART shoulder 8 10
+..HHWWeWWwwvGg..
+.HHWWWWWWwwvvGg.
+HHWWWWWWWwwwvvGg
+END
+PART body 8 13
+HhWWWWWeeWWwvvGg
+HhWWWWeeWWWwXvGg
+HXWWWWeeeWWXXvvg
+HXWWWWWeeeWWwvvg
+HXWWWWWWeeeWwvAg
+HXWWWWWweeeWwvAg
+HXWWWWeeewwwwvAg
+HhWWWeeeWwwwvvAg
+HhWwWeeeWWwwvvAg
+HhQQQQQQQPwwvAAg
+HhQkkQkkkPpvvAAg
+HhQQQQQQQPpvvAAg
+HhQkkkQkQPpvAAAg
+HhwQQQPQQPpvAAAg
+hGwvvvPvvvvAAAgg
+.HhhhGGGGGggggg.
+..hGGGGggggggg..
+END
+PART drip 20 7
+Mm.
+Rm.
+.M.
+.Mm
+..R
+..M
+END
+PART mote 4 5
+:
+END
+PART mote 28 10
+;
+END
+PART mote 26 17
+:
+END

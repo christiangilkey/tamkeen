@@ -3,6 +3,7 @@
 //
 // A round ox without horns, balanced on one thick leg. Its hide has a slow light under it, brighter as the beat goes on
 // (`glow` 0 to 3).
+import { RING_EXTRA } from "./hurtshape.js";
 import { stone, box, recolour, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 import { gapHalf } from "./ringshape.js";
@@ -83,9 +84,9 @@ export function kuiFx(ctx, z, k, left, calm) {
     return;
   }
   if (z.move === "kui_ring" && left > 0) { // its warning: how far it will roll, in dots, and the ground jumping at its foot
-    for (const [r, n, c] of [[z.r1, 60, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
+    for (const [r, n, c] of [[z.r1 + RING_EXTRA, 64, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2; if (z.gap && Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))) < gapHalf(z.gap, r)) continue;
-      ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r === z.r1 ? 0 : i % 3), 3, 2);
+      ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r > z.r1 ? 0 : i % 3), 3, 2);
     }
     return;
   }
@@ -101,6 +102,17 @@ export function kuiFx(ctx, z, k, left, calm) {
   if (z.move === "kui_bellow") { const a0 = Math.atan2(z.dy, z.dx); for (let i = 0; i < 46; i++) { const a = a0 + ((((i * 13) % 23) / 11) - 1) * z.half, d = z.r * (0.2 + 0.8 * ((((i * 29) % 31) / 31 + k) % 1)); ctx.fillStyle = i % 4 ? "#8fd3ff" : "#ffffff"; for (let j = 0; j < 4; j++) ctx.fillRect(R(z.x + Math.cos(a) * d + j * z.dx), R(z.y + Math.sin(a) * d + j * 1.4), 1, 1); } }
   else { ctx.fillStyle = "#8fd3ff"; for (let i = 0; i < 12; i++) { const a = i * 0.524; ctx.fillRect(R(z.x + Math.cos(a) * z.r * (0.5 + 0.6 * k)), R(z.y + 5 + Math.sin(a) * z.r * 0.4 * (0.5 + 0.6 * k) - Math.sin(Math.PI * k) * 14), 2, 3); } }
   ctx.globalAlpha = 1;
+}
+/** A ring that went by you and never touched you: its thunder rolls back in under its foot (arrows pointing home, so it shows without the colour). `HOME_S`: how long it takes, advmini2.js KUI.homeS. */
+const HOME_S = 0.5;
+export function thunderHome(ctx, S, calm) {
+  const b = S.back; if (!b || !S.at) return;
+  const k = (S.now - b.at) / HOME_S, R = Math.round; if (k < 0 || k > 1.8) return;
+  if (k < 1) {
+    const r = Math.max(14, b.r * (1 - k)), n = Math.max(24, R(r * 1.3)), to = Math.atan2(b.y - S.at.y, b.x - S.at.x);
+    for (let i = 0; i < n; i++) { const a = to + ((i / n) * 2 - 1) * Math.PI, x = R(S.at.x + Math.cos(a) * r), y = R(S.at.y + Math.sin(a) * r); const h = 8 + ((i * 5) % 4); ctx.fillStyle = "#f79617"; ctx.fillRect(x - 3, y, 7, 3); ctx.fillStyle = i % 3 ? "#fbff86" : "#ffffff"; ctx.fillRect(x - 2, y - h, 5, h); }
+    for (let i = 0; i < 6; i++) { const a = to + i * 1.047, ux = Math.cos(a), uy = Math.sin(a), q = r + 8; for (const [c, w] of [[LINE, 5], ["#fbff86", 3]]) for (let j = 0; j < 7; j++) for (const s of [-1, 1]) { ctx.fillStyle = c; ctx.fillRect(R(S.at.x + ux * (q + j) - uy * s * j - w / 2), R(S.at.y - 4 + uy * (q + j) + ux * s * j - w / 2), w, w); } }
+  } else if (!calm) { const q = (k - 1) / 0.8; ctx.globalAlpha = 1 - q; for (let i = 0; i < 16; i++) { const a = i * 0.393, d = 26 + 20 * q; ctx.fillStyle = i % 2 ? "#fbff86" : "#ffffff"; ctx.fillRect(R(S.at.x + Math.cos(a) * d), R(S.at.y - 26 + Math.sin(a) * d), 4, 4); } ctx.globalAlpha = 1; }
 }
 /** Its sign: one round, deep print with rain standing in it, and another far off. */
 export function onePrint(ctx, t, ripple) {

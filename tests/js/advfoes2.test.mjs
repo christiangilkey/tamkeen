@@ -6,7 +6,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import { COMMON_FOES, FOES, FOE_IDS, GUARDIANS, ROLE_HIT } from "../../web/js/game/advfoes.js";
 import { AFTER, FOE_MOVES, TICK, attackHigh } from "../../web/js/game/advfoemoves.js";
 import { FOES2, FOES2_MOVES, GOLEM, NAMES2, NATIVES, wallSpot } from "../../web/js/game/advfoes2.js";
-import { BOSS_FOE_MOVES, BOSS_OF, WITNESS_TUNE, canStamp } from "../../web/js/game/advboss-moves.js";
+import { BOSS_FOE_MOVES, BOSS_OF, SLABS, WITNESS_TUNE, canStamp } from "../../web/js/game/advboss-moves.js";
 import { ANGLE_STEP, newRig, setPart, solveLimb, solveRig, stepRig } from "../../web/js/game/bossrig.js";
 import { LIMB_ORDER, STRIPS, WITNESS, limbFor } from "../../web/js/game/advboss-witness.js";
 import { partPicture } from "../../web/js/game/advboss-parts.js";
@@ -18,7 +18,7 @@ import { answerCard, realRules } from "../../tools/game_sim/real-rules.mjs";
 
 const DT = 1 / 30;
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
-const area = (opts = {}, seed = 5) => { const rand = rng(seed); return AB.newArea({ area: "wells", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, ...realRules(opts) }); };
+const area = (opts = {}, seed = 5) => { const rand = rng(seed); return AB.newArea({ area: "wells", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: opts.auto !== false, ...realRules(opts) }); };
 const me = (a) => a.inst.mine[a.inst.me];
 const run = (a, secs, each = () => {}) => { const out = []; for (let i = 0; i < secs / DT && !a.over; i++) { for (const c of a.inst.mine) c.hp = c.max; each(i); answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); out.push(...AB.step(a, DT)); } return out; };
 /** The Waystone's cards answered: its guardian comes. */
@@ -120,50 +120,108 @@ test("the witness: a statue from the start, up where it stood, nothing fired whi
   assert.ok(ev.some((e) => e.kind === "boss-wake") && !ev.some((e) => e.kind === "foe-move"));
 });
 
-test("the witness: its chest is open while the disc is away, and the disc comes back", () => {
-  const a = area({ bossesNew: true }), g = wake(a);
-  let open = 0, back = false, closed = false;
-  run(a, 60, () => {
-    Object.assign(me(a), { x: g.x + 130, y: g.y });
-    if (g.show && g.show.open) { open++; assert.equal(g.show.disc, false); }
-    if (a.zones.some((z) => z.move === "witness_disc_back")) back = true;
-    if (back && g.show.disc) closed = true;
-  });
-  assert.ok(open > 0 && back && closed);
-});
-
-test("the witness: a limb goes at each break, and a limb read out makes it listen with its chest open", () => {
-  const a = area({ bossesNew: true }), g = wake(a);
-  run(a, WITNESS_TUNE.wakeS + 0.2);
-  WITNESS_TUNE.breaks.forEach((b, i) => {
-    g.hp = g.max * (b - 0.02);
-    const ev = run(a, WITNESS_TUNE.downS + 0.5, () => { g.hp = Math.max(g.hp, g.max * (b - 0.02)); }); // (the creature here fights by itself: it isn't to beat it before its last limb goes)
-    assert.ok(ev.some((e) => e.kind === "boss-break" && e.limb === LIMB_ORDER[i]), "limb " + i);
-    assert.equal(g.show.gone.length, i + 1);
-  });
-  const limbs = a.things.filter((t) => t.of === g.id), limb = limbs[0], cards = a.run.cards;
-  assert.equal(limbs.length, 3);
-  for (const p of limbs) for (const q of limbs) if (p !== q) assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > 30, "never one on another");
-  Object.assign(me(a), { x: limb.x, y: limb.y + 10 });
+const writing = (a, g) => a.things.find((t) => t.of === g.id && t.kind === "stone" && !t.secret && !t.lit);
+let clock = Date.now() + 1e9;
+/** Goes to the writing and reads it out: one real card. */
+function readOut(a, g, word, remembered = true) {
+  const t = writing(a, g);
+  Object.assign(me(a), { x: t.x, y: t.y + 6 });
   const near = AB.nearThing(a);
-  assert.deepEqual([near.thing, near.look, near.cards, near.letters], [limb.id, "limb", 1, 0]); // (the areas' word stone: one real card)
-  AB.openSeal(a, limb.id);
-  AB.sealAnswer(a, { remembered: false, ms: 2500, uid: "limb" }, Date.now() + 9e6); // (not remembered: it counts just the same)
+  assert.deepEqual([near.thing, near.look, near.cards, near.letters], [t.id, "limb", 1, 0]);
+  assert.ok(AB.openSeal(a, t.id).ok);
+  AB.sealAnswer(a, { remembered, ms: 2500, uid: word, word: { uid: word, text: word } }, (clock += 1e7)); // (the word as the real cards hand it over)
   AB.closeSeal(a);
-  assert.equal(a.run.cards, cards + 1);
-  assert.ok(run(a, 0.2).some((e) => e.kind === "boss-listen"));
-  assert.ok(g.show.open && g.show.pose === "listen");
+  return t;
+}
+/** Runs on with the creature kept `dx`, `dy` from it, not hitting, until `f` is true. */
+function until(a, g, f, dx = 60, dy = 34, secs = 30) { for (let i = 0; i < secs / DT && !f(); i++) run(a, DT, () => { a.engaged = null; g.hurt = 0; Object.assign(me(a), { x: g.x + dx, y: g.y + dy, nextAt: 1e9 }); }); return !!f(); }
+
+test("the witness: four blank stones round it from the start, nobody's to press before it wakes, all four in sight at once", () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const a = area({ bossesNew: true }, seed), s = a.things.find((t) => t.kind === "sleeping_boss"), l = a.things.filter((t) => t.slab);
+    assert.equal(l.length, SLABS.length);
+    for (const t of l) { assert.ok(t.secret); Object.assign(me(a), { x: t.x, y: t.y }); assert.ok((AB.nearThing(a) || {}).thing !== t.id); for (const q of l) assert.ok(Math.abs(t.x - q.x) <= 190 && Math.abs(t.y - q.y) <= 120); assert.ok(Math.hypot(t.x - s.x, t.y - s.y) > 60); }
+  }
 });
 
-test("a limb whose boss gets its breath back is cracked, not gone (adventure-contracts.md: f.worn)", () => {
+test("the witness: read its old words to it and it folds up limb by limb; the last ones, and it has been listened to", () => {
+  const a = area({ bossesNew: true, auto: false }), g = wake(a), said = [];
+  const more = (ev) => said.push(...ev.filter((e) => e.kind === "say").map((e) => e.text));
+  more(run(a, WITNESS_TUNE.wakeS + 1));
+  for (let n = 0; n < 2; n++) { // on the stones of the court, one at a time, the furthest from you first
+    assert.ok(until(a, g, () => writing(a, g)), "a stone lights up");
+    assert.ok(writing(a, g).slab && a.things.filter((t) => t.slab && !t.secret).length === 1);
+    const hp = g.hp, cards = a.run.cards, t = readOut(a, g, "word" + n, n === 0);  // (remembered or not: it counts the same)
+    assert.equal(a.run.cards, cards + 1);
+    more(run(a, 0.2));
+    assert.ok(Math.abs(hp - g.hp - g.max * WITNESS_TUNE.read) < g.max * 0.06, `${hp - g.hp}`);
+    assert.deepEqual([t.word, g.show.still.length, g.show.pose, !!g.dizzy], ["word" + n, n + 1, "listen", false]);
+    assert.ok(!a.zones.some((z) => z.foe === g.id && !z.landed), "it stops to hear it");
+  }
+  const at = { x: g.x, y: g.y };
+  for (let n = 2; n < 4; n++) { // on its own hand, where it has stamped
+    assert.ok(until(a, g, () => g.show.stuck), "its hand stays in the ground");
+    const t = writing(a, g), limb = g.show.stuck.limb;
+    assert.ok(t.hand && !t.slab && !g.show.still.includes(limb));
+    readOut(a, g, "word" + n);
+    more(run(a, 0.2));
+    assert.ok(g.show.still.includes(limb) && !g.show.stuck);
+  }
+  assert.ok(Math.hypot(g.x - at.x, g.y - at.y) < 3, "it can't walk any more");
+  run(a, 1);
+  assert.equal(g.show.pose, "bow");
+  const ev = run(a, 6, () => { a.engaged = null; Object.assign(me(a), { x: g.x + 120, y: g.y }); });
+  assert.ok(!ev.some((e) => e.kind === "foe-move") && !g.leave, "with no limb left it strikes no more, and waits");
+  assert.ok(writing(a, g).chest);
+  readOut(a, g, "last");
+  more(run(a, 1.5));
+  assert.ok(!g.leave && g.show.peace, "a quiet moment first");
+  assert.equal(a.engaged, null, "and nobody aims at it while it goes to rest");
+  more(run(a, WITNESS_TUNE.restS));
+  assert.ok(g.leave > 0);
+  const rest = a.things.find((t) => t.kind === "sleeping_boss"), l = a.things.filter((t) => t.slab);
+  assert.deepEqual([rest.word, l.map((t) => t.word).sort(), l.every((t) => t.peace)], ["last", ["word0", "word1", "word2", "word3"], true]);
+  assert.equal(said.filter((x) => /light up/.test(x)).length, 1, "one line of help, once");
+});
+
+test("the witness: someone who only hits it folds its limbs too, and beats it", () => {
   const a = area({ bossesNew: true }), g = wake(a);
   run(a, WITNESS_TUNE.wakeS + 0.2);
-  g.hp = g.max * 0.74; g.worn = { at: a.inst.time, until: a.inst.time + 10 };
-  run(a, WITNESS_TUNE.downS + 1);
-  assert.equal(g.show.pose, "down"); // (down for as long as it is worn)
-  g.worn = null; g.hp = g.max * 0.85;
-  run(a, 0.3);
-  assert.deepEqual([g.show.gone, g.show.cracked], [[], [LIMB_ORDER[0]]]);
+  WITNESS_TUNE.folds.forEach((b, i) => { g.hp = g.max * (b - 0.01); run(a, 1, () => { g.hp = Math.max(g.hp, g.max * (b - 0.01)); }); assert.equal(g.show.still.length, i + 1); });
+  AB.hurtFoe(a, g, 1e9, []);
+  assert.ok(!g.leave && g.show.peace && g.hp > 0, "the same quiet end, without its last words");
+  assert.ok(!a.things.some((t) => t.chest && !t.secret), "nothing left to read");
+  run(a, WITNESS_TUNE.restS + 0.1);
+  assert.ok(g.leave > 0);
+});
+
+test("the witness: however hard the blow, it bows its head before it falls, so the end is never missed by accident", () => {
+  const a = area({ bossesNew: true, auto: false }), g = wake(a);
+  run(a, WITNESS_TUNE.wakeS + 0.2);
+  AB.hurtFoe(a, g, 1e9, []);
+  assert.ok(!g.leave && g.hp > 0);
+  run(a, 2.2, () => { a.engaged = null; });
+  assert.deepEqual([g.show.still.length, g.show.pose], [4, "bow"]);
+});
+
+test("the witness: a hand nobody reads comes out of the ground again, and its writing with it", () => {
+  const a = area({ bossesNew: true, auto: false }), g = wake(a);
+  run(a, WITNESS_TUNE.wakeS + 0.2);
+  g.hp = g.max * (WITNESS_TUNE.folds[1] - 0.01);
+  assert.ok(until(a, g, () => g.show.stuck));
+  assert.ok(until(a, g, () => !g.show.stuck, 60, 34, WITNESS_TUNE.stuckS + 0.3) && !writing(a, g));
+});
+
+test("the tumbling steps: two flights, a big block first, with a lane between them; standing still is hit", () => {
+  const a = area({ bossesNew: true, auto: false }), g = wake(a);
+  run(a, WITNESS_TUNE.wakeS + 0.2);
+  let z = [];
+  assert.ok(until(a, g, () => { z = a.zones.filter((q) => q.move === "witness_rocks" && !q.landed); return z.length; }, 150, 10, 60));
+  const m = me(a);
+  assert.equal(z.length, 6);
+  assert.deepEqual([...new Set(z.map((q) => q.r))], [21, 18, 14]);
+  assert.ok(z.some((q) => Math.hypot(q.x - m.x, q.y + 4 - m.y) < q.r));
+  assert.ok(z.every((q) => q.warn >= 1.35));
 });
 
 test("the canyon's golem sleeps until someone comes close, then gets up before it strikes", () => {

@@ -197,9 +197,12 @@ test("they keep up in every area: across water, cliffs and jumps, on no ground t
     assert.ok(far / n < 0.02, `${id} ${s}: ${(100 * far / n).toFixed(1)}% of the time more than 150 px off`);
     steps(a, 60, () => { AB.input(a, { move: null, goTo: null }); a.foes.length = 0; a.zones.length = 0; });
     for (const c of a.crew) assert.ok(Math.hypot(c.x - m.x, c.y - m.y) < 110, `${id} ${s}: beside the creature once it stands`);
+    // (not where the walk happened to end in a river's current: Willow falls' flowing water carries a Muffle along, hills or none)
+    const adrift = (p) => { const t = a.ground.TERRAIN[a.map.tiles[Math.floor(p.y / 16) * a.map.cols + Math.floor(p.x / 16)]]; return !!(t && t.flow); };
+    const still = ![m, ...a.crew].some(adrift);
     const at = a.crew.map((c) => [c.x, c.y]);
     steps(a, 30, () => { a.foes.length = 0; a.zones.length = 0; });
-    a.crew.forEach((c, i) => assert.ok(Math.hypot(c.x - at[i][0], c.y - at[i][1]) < 20, `${id} ${s}: and stands still there`));
+    if (still) a.crew.forEach((c, i) => assert.ok(Math.hypot(c.x - at[i][0], c.y - at[i][1]) < 20, `${id} ${s}: and stands still there`));
   }
 });
 

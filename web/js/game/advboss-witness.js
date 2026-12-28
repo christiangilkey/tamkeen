@@ -10,11 +10,11 @@
 //
 // How it is built: three carved blocks and a stepped capstone in one stack, and four long stone limbs. Asleep the
 // limbs are folded flat against the stack and the whole thing reads as one carved pillar. Awake they unfold and lift
-// the stack off the ground, and it walks with the stack hanging between them. Two limbs broken off (half its health),
-// it leaves its lowest block behind and hauls itself along hand over hand on the two it has left.
+// the stack off the ground, and it walks with the stack hanging between them. As its old words are read to it, one limb
+// after another folds up again: with two left it stands low and can't walk, with none it is a pillar, its head bowed.
 
-/** The limbs in the order they come off as it wears down: one at 3/4 of its health, one at half, one near the end. */
-export const LIMB_ORDER = ["br", "bl", "fr"];
+/** The limbs in the order they fold: the two at the back first. */
+export const LIMB_ORDER = ["br", "bl", "fr", "fl"];
 
 const PARTS = { upper: "limb_upper", lower: "limb_lower", foot: "limb_foot", stump: "limb_stump" };
 /** How far its joints turn, in the art's own angles (0 out to its side, 90 down): the drawn frames, no more. */
@@ -94,19 +94,27 @@ export const WITNESS = {
       const s = WITNESS.limbs[id].side, w = calm ? 0 : Math.sin(rig.clock * 5);
       return { lift: 3, lean: [s * 8, 3], rate: 7, spread: 1.12, blocks: { chest: [s * 2, 0], head: [s * 6 + w, 0], cap: [s * 10 + w, 0] } };
     },
-    /** With two limbs left: low, the stack swinging forward between its two arms as it hauls itself along. */
-    haul: (rig, { calm }) => {
-      const speed = Math.min(1, Math.hypot(rig.vx, rig.vy) / 30), w = calm ? 0 : speed;
-      return { lift: 9 + 7 * w * Math.abs(Math.sin(rig.clock * 6.5)), spread: 1.15, rate: 14, blocks: { head: [0, 0], cap: [0, 0] } };
-    },
     /** Listening: it stands quite still, low, the head bent toward whoever is reading its carving out. */
     listen: (rig, { target }) => {
       const s = target ? Math.sign(target.x - rig.x) || 1 : 1;
       return { lift: 6, rate: 4, lean: [s * 3, 3], blocks: { head: [s * 5, 0], cap: [s * 9, -1] } };
     },
+    /** No limb left to strike with: a pillar with its head bowed low, waiting to hear the end. */
+    bow: (rig, { calm }) => ({ lift: 0, rate: 4, footRate: 5, blocks: { chest: [0, 0], head: [0, -5 + (calm ? 0 : Math.sin(rig.clock * 1.6))], cap: [0, -4] } }),
     /** Beaten: the limbs let go, the stack comes down, and it is a pillar again, whole and quiet. */
     rest: (rig) => ({ lift: 0, rate: 6, footRate: 5, feet: folded(rig), fold: FOLD }),
   },
+};
+/** How high the limbs still standing can hold it. */
+const HOLDS = [30, 24, 14, 8, 0];
+/** In any pose: the limbs folded away (`show.still`) stay folded, and a hand in the ground (`show.stuck`) stays there. */
+for (const [name, was] of Object.entries(WITNESS.poses)) WITNESS.poses[name] = (rig, inp) => {
+  const p = was(rig, inp || {}), S = inp && inp.show;
+  if (!S || !(S.still || []).length && !S.stuck) return p;
+  const f = folded(rig), feet = { ...p.feet }, fold = { ...p.fold };
+  for (const id of S.still || []) { feet[id] = f[id]; fold[id] = 1; }
+  if (S.stuck) feet[S.stuck.limb] = [S.stuck.x, S.stuck.y, 0];
+  return { ...p, feet, fold, lift: Math.min(p.lift ?? 22, HOLDS[(S.still || []).length] ?? 0) };
 };
 /** Where the feet are when it is a pillar: tight against the base, a little off the ground, so the shins lie flat up
  * its sides. */
@@ -123,7 +131,7 @@ function reachTo(rig, id, target) {
   return [hx + dx * k, rig.y + dy * k];
 }
 /** Which limb strikes at `p`: a front one for what is level or in front, a back one for what is behind (further up the
- * screen); on the nearer side; one it still has. */
+ * screen); on the nearer side; one it can still use (`gone`: folded away, or stuck in the ground). */
 export function limbFor(p, from, gone = []) {
   const back = p.y < from.y - 26, side = p.x < from.x ? "l" : "r", other = side === "l" ? "r" : "l";
   const list = back ? [`b${side}`, `b${other}`, `f${side}`, `f${other}`] : [`f${side}`, `f${other}`, `b${side}`, `b${other}`];

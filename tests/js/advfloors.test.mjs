@@ -11,6 +11,10 @@ import * as FL from "../../web/js/game/advfloors.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as FO from "../../web/js/game/advfoes.js";
 import * as IT from "../../web/js/game/advitems.js";
+import * as SD from "../../web/js/game/advsealed.js";
+import * as AR from "../../web/js/game/advareas.js";
+import { existsSync } from "node:fs";
+import * as HZ from "../../web/js/game/advhazards.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -52,7 +56,8 @@ test("the sheet: floor 1 as it was, a band of wall wider than any chase, floor 2
     assert.equal(a.height, m.rows * T);
     assert.equal(a.inst.height, a.height);
     for (const key of ["tiles", "propTiles", "under", "advTiles"]) assert.equal(m[key].length, m.cols * m.rows, key);
-    assert.deepEqual(m.tiles.slice(0, flat.map.tiles.length).filter((t, i) => t !== flat.map.tiles[i] && t !== FL.HOLE).length, 0, "floor 1's ground is the flat area's (but a drop's hole)");
+    const plain = (t) => (AR.GROUND[t] && AR.GROUND[t].soon ? AR.GROUND[t].stand : t); // (the new pictures come with the floors: as the ground each stands in for)
+    assert.deepEqual(m.tiles.slice(0, flat.map.tiles.length).filter((t, i) => plain(t) !== flat.map.tiles[i] && t !== FL.HOLE).length, 0, "floor 1's ground is the flat area's (but a drop's hole)");
     for (let ty = flat.map.rows; ty < f2.y0; ty++) for (let tx = 0; tx < m.cols; tx++) {
       assert.equal(m.tiles[ty * m.cols + tx], FL.WALL);
       assert.equal(m.propTiles[ty * m.cols + tx], null);
@@ -207,7 +212,7 @@ test("it is hidden: a row in PROTOTYPES, not released, quoting the owner and the
   assert.ok(row && row.released === false);
   assert.match(row.name, /the owner, 2026-12-23/);
   assert.match(row.name, /In other maps entirely new floors/);
-  assert.deepEqual(Object.keys(FL.FLOOR_AREAS), ["mines"]);
+  assert.deepEqual(Object.keys(FL.FLOOR_AREAS), ["mines", "grotto", "dungeon", "archive"]);
 });
 
 test("off (everyone today): Echo mines is one floor; and on, every other area plays the very same", () => {
@@ -228,7 +233,7 @@ test("off (everyone today): Echo mines is one floor; and on, every other area pl
     }
     return a.map.tiles.join(",") + a.things.map((t) => `${t.kind}:${t.x}:${t.y}`).join(",") + out.join("\n");
   };
-  for (const id of ["willow", "grotto", "dungeon"]) assert.equal(play(true, id), play(false, id), id);
+  for (const id of ["willow", "ember", "fort"]) assert.equal(play(true, id), play(false, id), id);
 });
 
 test("the links: two stairways and two drops every time, each end where the team can walk, the hole with a way round it", () => {
@@ -445,4 +450,261 @@ test("the new foes' shapes (prototypes adv_foes_new, adv_minibosses) end short o
     assert.ok(["circle", "circles", "line", "cone", "ring"].includes(z.kind), `${id}: ${z.kind}`);
     assert.ok(past < FL.BAND * T - T, `${id} reaches ${past} px, the band is ${FL.BAND * T}`);
   }
+});
+
+// ---------------------------------------------------------------- part three: Crystal grotto, Sunken dungeon, The Archive (2026-12-24)
+
+const NEW = ["grotto", "dungeon", "archive"], SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+const plan = (id) => FL.FLOOR_AREAS[id];
+/** Every tile the team can walk to from `p` (four ways, each tile's middle standable), as a set of tile numbers. */
+function walkedFrom(a, p) {
+  const m = a.map, ok = (i) => a.ground.canStand(m, (i % m.cols) * T + 8, Math.floor(i / m.cols) * T + 8, WALKERS[0]);
+  const s = Math.floor(p.y / T) * m.cols + Math.floor(p.x / T), seen = new Set([s]), q = [s];
+  for (let k = 0; k < q.length; k++) { const x = q[k] % m.cols; for (const [d, in1] of [[1, x < m.cols - 1], [-1, x > 0], [m.cols, true], [-m.cols, true]]) { const j = q[k] + d; if (in1 && j >= 0 && j < m.tiles.length && !seen.has(j) && ok(j)) { seen.add(j); q.push(j); } } }
+  return seen;
+}
+const tileNo = (a, p) => Math.floor(p.y / T) * a.map.cols + Math.floor(p.x / T);
+const whole = (a, p) => [[-7, -5], [7, -5], [-7, 5], [7, 5]].every(([dx, dy]) => stands(a, p.x + dx, p.y + dy)); // (a creature's whole feet)
+
+for (const id of NEW) test(`${id}: on ${SEEDS.length} maps everything can be reached, both ways, and nothing is in a wall`, () => {
+  const count = { stairs2: 0, holes: 0, withHole: 0 };
+  for (const seed of SEEDS) {
+    const a = area(seed, { id }), m = a.map, start = a.inst.starts.me, P = plan(id), say = `${id}, seed ${seed}: `, F = m.floors;
+    assert.ok(a.floors.anchor, say + "it has its second floor");
+    const st = stairs(a), holes = drops(a), low = a.floors.anchor;
+    assert.ok(st.length >= 1 && st.length <= P.stairs, say + "stairs");
+    if (st.length === 2) count.stairs2++;
+    count.holes += holes.length; if (holes.length) count.withHole++;
+    const up = walkedFrom(a, start), down = walkedFrom(a, low), onFloor = (f) => (f === 0 ? up : down);
+    // nothing leads across the band, and floor 2 is one place: every spot on it that can be stood on is walked to
+    for (const i of up) assert.equal(FL.floorAt(m, Math.floor(i / m.cols) * T), 0);
+    for (const i of down) assert.equal(FL.floorAt(m, Math.floor(i / m.cols) * T), 1);
+    if (seed <= 12) { // (and the holes cut nobody off upstairs: what could be walked to without them still is, but the hole itself, the jump's fenced plot, and what the new art stands or lies on)
+      const flat = area(seed, { id, floors: false }), was = walkedFrom(flat, flat.inst.starts.me);
+      const spot = (i) => a.jumpSpots.some((s) => Math.abs(s.x - (i % m.cols) * T - 8) < 60 && Math.abs(s.y - Math.floor(i / m.cols) * T - 8) < 60);
+      for (const i of was) assert.ok(up.has(i) || !stands(a, (i % m.cols) * T + 8, Math.floor(i / m.cols) * T + 8) || spot(i), `${say}tile ${i % m.cols}, ${Math.floor(i / m.cols)} was cut off`);
+    }
+    let all = 0;
+    for (let i = F[1].y0 * m.cols; i < m.tiles.length; i++) if (stands(a, (i % m.cols) * T + 8, Math.floor(i / m.cols) * T + 8)) all++;
+    assert.ok(down.size >= all * 0.99, `${say}${down.size} of ${all} tiles of floor 2 are walked to`);
+    // the stairs: both ends on whole feet, reached, the one under (or over) the other
+    for (const l of st) {
+      assert.ok(whole(a, l.up) && whole(a, l.down) && up.has(tileNo(a, l.up)) && down.has(tileNo(a, l.down)), say + "a stairway's ends");
+      assert.ok(Math.hypot(l.down.x - l.up.x, l.down.y - FL.below(m, l.up).y) <= 96);
+    }
+    // the holes: on the floor above, a way round them, and a landing right below on open ground one can walk on from
+    const hi = P.up ? 1 : 0;
+    for (const l of holes) {
+      const hole = hi ? l.down : l.up, land = hi ? l.up : l.down, tx = Math.floor(hole.x / T), ty = Math.floor(hole.y / T);
+      assert.equal(l.from || 0, hi, say + "a hole is in the upper floor");
+      assert.equal(floorOf(a, hole), hi);
+      assert.deepEqual(land, hi ? FL.above(m, hole) : FL.below(m, hole), say + "it lands right below");
+      assert.ok(whole(a, land) && onFloor(1 - hi).has(tileNo(a, land)), say + "on open ground");
+      for (const [x, y] of FL.holeTiles(tx, ty)) assert.equal(m.tiles[y * m.cols + x], FL.HOLE);
+      const way = a.things.find((t) => t.kind === "waystone");
+      assert.ok(floorOf(a, hole) !== 0 || Math.abs(way.x - hole.x) >= 100 || Math.abs(way.y - hole.y) >= 52, say + "not in the Waystone's slab");
+      const ring = FL.ringTiles(tx, ty).map(([x, y]) => stands(a, x * T + 8, y * T + 8));
+      assert.ok(ring.filter(Boolean).length >= 8, say + "a rim to jump from");
+      assert.equal(ring.filter((on, i) => on && !ring[(i + 1) % ring.length]).length <= 1, true, say + "the floor round it is one stretch: nobody is cut off");
+      assert.ok(FL.ringTiles(tx, ty).some(([x, y]) => onFloor(hi).has(y * m.cols + x)), say + "its rim is walked to");
+    }
+    // the finds: reached, on whole feet, clear of the links; the Waystone on floor 1; only what the plan names went over
+    for (const t of a.things) {
+      const f = floorOf(a, t);
+      assert.notEqual(f, -1);
+      if (f === 1) assert.ok((t.kind === "satchel" && !t.in) || P.move.chests.includes(t.kind), `${say}a ${t.kind} on floor 2`);
+      if (f === 1 || (!t.hidden && ["satchel", "waystone", "big", "vault", "cart", "shrine", "cloaked"].includes(t.kind))) assert.ok(stands(a, t.x, t.y) && onFloor(f).has(tileNo(a, t)), `${say}the ${t.kind} on floor ${f + 1}`);
+      if (f === 1) for (const l of a.floors.links) assert.ok(Math.hypot(t.x - l.down.x, t.y - l.down.y) > 40, say + "no find on a link");
+    }
+    assert.equal(floorOf(a, a.things.find((t) => t.kind === "waystone")), 0);
+    assert.ok(a.things.filter((t) => floorOf(a, t) === 1).length >= 2, say + "two finds at least to go there for");
+    const letters = a.drops.filter((d) => d.kind === "letters" && FL.floorAt(m, d.y) === 1);
+    assert.ok(letters.length === 1 && letters[0].n === P.letters && down.has(tileNo(a, letters[0])), say + "its loose letters");
+    // the foes: on their feet, on a floor
+    assert.equal(a.foes.filter((f) => floorOf(a, f) === 1).length, P.foes);
+    for (const f of a.foes) { assert.notEqual(FL.floorAt(m, f.y), -1); assert.ok(f.fly || stands(a, f.x, f.y, { type: f.type, species: null }), `${say}a ${f.kind} in a wall`); }
+  }
+  assert.ok(count.stairs2 >= SEEDS.length * 0.9, `${id}: two stairways on ${count.stairs2} of ${SEEDS.length}`);
+  assert.ok(count.withHole >= SEEDS.length * 0.8, `${id}: a hole on ${count.withHole} of ${SEEDS.length}`);
+});
+
+for (const id of NEW) test(`${id}: up and down for real: the stairs both ways, every hole jumped into, and what is said`, () => {
+  const P = plan(id), hi = P.up ? 1 : 0;
+  let fell = 0;
+  for (const seed of [2, 3, 5, 8]) {
+    const a = quiet(area(seed, { id }));
+    for (const st of stairs(a)) {
+      put(a, st.up.x + 60, st.up.y); a.floors.cool = null;
+      const go = stand(a, st.up, 1).find((e) => e.kind === "floor");
+      assert.ok(go && go.floor === 1 && go.say === P.there);
+      assert.deepEqual({ x: me(a).x, y: me(a).y }, st.down);
+      if (st === stairs(a)[0]) assert.equal(go.way, P.up ? "below" : "above", "it says which floor the Waystone is on");
+      const v = AB.view(a).adv.floors;
+      assert.equal(v.at, 1); assert.equal(v.name, P.name); assert.equal(!!v.up, !!P.up); assert.equal(v.art, P.art);
+      assert.equal(FL.linkLook(st, 0, v.up), P.up ? "stairs_up" : "stairs_down");
+      assert.equal(FL.linkLook(st, 1, v.up), P.up ? "stairs_down" : "stairs_up");
+      a.floors.cool = null;
+      const back = stand(a, st.down, 1).find((e) => e.kind === "floor");
+      assert.ok(back && back.floor === 0 && back.say === P.back && !back.way);
+      assert.deepEqual({ x: me(a).x, y: me(a).y }, st.up);
+    }
+    for (const d of drops(a)) {
+      const hole = hi ? d.down : d.up, land = hi ? d.up : d.down;
+      for (const dir of [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]) { // (from each side one can stand on)
+        const edge = { x: hole.x - dir.x * 33, y: hole.y - dir.y * 33 };
+        if (!whole(a, edge)) continue;
+        put(a, edge.x, edge.y); a.floors.at = hi; a.floors.cool = null; steps(a, 20);
+        const go = leap(a, dir).find((e) => e.kind === "floor");
+        assert.ok(go && go.by === "drop" && go.floor === 1 - hi, `${id}, seed ${seed}: it fell`);
+        assert.deepEqual({ x: me(a).x, y: me(a).y }, land);
+        fell++;
+      }
+    }
+  }
+  assert.ok(fell >= 6, `${fell} falls`);
+});
+
+test("each second floor is a place of its own: a lake that glows, a hall under water, a gallery the ink can't reach", () => {
+  const share = (a, f, ids) => { const F = a.map.floors[f]; let n = 0; for (let i = F.y0 * a.map.cols; i < (F.y0 + F.rows) * a.map.cols; i++) if (ids.includes(a.map.advTiles[i])) n++; return n / (F.rows * a.map.cols); };
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const g = area(seed, { id: "grotto" });
+    assert.ok(share(g, 1, ["glow_moss"]) > 0.08 && share(g, 1, ["glow_moss"]) > 1.5 * share(g, 0, ["glow_moss"]), "more light below than above");
+    assert.ok(share(g, 1, ["deep_water"]) > 0.1);
+    const d = area(seed, { id: "dungeon" });
+    assert.ok(share(d, 1, ["flooded_floor"]) > 0.3 && share(d, 1, ["dungeon_wall"]) < share(d, 0, ["dungeon_wall"]), "wide and wet, not cells and corridors");
+    for (const id of ["dungeon", "archive"]) { // (their hazard is on floor 1 only: every gate and shelf there, and the ink's sweep no longer than that floor)
+      const a = area(seed, { id }), H = a.hazard, foot = a.map.floors[0].rows * T;
+      for (const x of [...((H.parts.gates || {}).list || []), ...((H.parts.shelves || {}).faces || [])]) assert.ok(x.y < foot);
+      if (H.parts.ink) assert.equal(H.parts.ink.H, foot);
+      const st = stairs(a)[0];
+      put(a, st.down.x + 40, st.down.y); steps(a, 1);
+      assert.equal(AB.view(a).adv.hazard, null, "and nothing of it is drawn upstairs");
+      put(a, st.up.x, st.up.y); steps(a, 1);
+      assert.ok(AB.view(a).adv.hazard);
+    }
+  }
+  // the lake is lit all round and on its island, whatever else is dark
+  const g = area(5, { id: "grotto" }), h0 = g.floors.plan.lay.heart, isle = { x: h0.x, y: h0.y + g.map.floors[1].y0 * T };
+  assert.ok(HZ.lightAt(g.hazard, isle.x, isle.y) > 0.9);
+  assert.ok(g.hazard.lights.filter((l) => FL.floorAt(g.map, l.y) === 1 && l.r >= 60).length >= 15);
+  // an ink wave right across the hall: whoever is in the gallery is neither slowed nor told
+  const a = quiet(area(4, { id: "archive" })), st = stairs(a)[0];
+  a.calm = true;
+  const b = area(4, { id: "archive" });
+  a.hazard = b.hazard; a.hazard.parts.ink.next = 0;
+  let told = 0;
+  for (let i = 0; i < 30 * 30; i++) { put(a, st.down.x + 40, st.down.y); told += AB.step(a, DT).filter((e) => e.kind === "hazard").length; assert.ok(!(me(a).slow > 0)); }
+  assert.equal(told, 0);
+});
+
+test("the ways' pictures by level: names, places and sizes; and the stairs are shown without the jump too", () => {
+  assert.equal(FL.linkArt("stairs_down"), "adventure/things/stairs_down.png");
+  assert.equal(FL.linkArt("hole_shut", plan("dungeon").art), "adventure/things/dungeon_hole_shut.png");
+  assert.equal(FL.linkArt("hole_light", plan("archive").art), "adventure/things/archive_hole_light.png");
+  assert.equal(plan("mines").art, undefined);
+  assert.equal(plan("grotto").art, undefined, "the caves share one set");
+  assert.deepEqual(Object.keys(FL.LINK_ART), ["stairs_down", "stairs_up", "stairs_shut", "hole", "hole_shut", "hole_light"]);
+  for (const id of ["mines", ...NEW]) {
+    const a = area(3, { id, jump: false });
+    assert.equal(drops(a).length, 0, "without the jump there are stairs only");
+    assert.ok(stairs(a).length >= 1);
+    assert.equal(AB.view(a).adv.floors.links.length, a.floors.links.length, "they can be seen");
+  }
+});
+
+test("a fight in each new second floor: a minute of it, foes all round, and nobody leaves their floor, stands in a wall or strikes through one", () => {
+  for (const id of NEW) for (const seed of [6, 9]) {
+    const a = area(seed, { id, roles: true }), st = stairs(a)[0];
+    put(a, st.down.x, st.down.y); a.floors.cool = { x: st.down.x, y: st.down.y };
+    let hits = 0;
+    for (let i = 0; i < 60 / DT; i++) {
+      const m = me(a); m.hp = m.max;
+      if (i % 90 === 0) { const f = a.foes.find((x) => floorOf(a, x) === 1 && !x.leave); if (f) AB.input(a, { goTo: { x: f.x, y: f.y } }); a.floors.cool = { x: st.down.x, y: st.down.y }; }
+      if (i % 20 === 0) AB.input(a, { attack: m.moves[0] });
+      hits += AB.step(a, DT).filter((e) => e.kind === "hit" && e.target === "me").length;
+      if (floorOf(a, m) !== 1) { put(a, st.down.x + 30, st.down.y); continue; } // (walked onto a stairway in the fight: back)
+      for (const f of a.foes) { assert.notEqual(FL.floorAt(a.map, f.y), -1, `${id}: a ${f.kind} in the band`); if (floorOf(a, f) === 0) assert.ok(!f.act || !a.zones.some((z) => z.foe === f.id && floorOf(a, z) === 1), "no attack from the other floor"); }
+    }
+    assert.ok(hits > 0, `${id}: there was a fight`);
+  }
+});
+
+// ---------------------------------------------------------------- part four: the deep halls' own grounds, and ink that blocks the way (2026-12-24)
+const adv = (a, i) => a.map.advTiles[i];
+const at = (a, i) => ({ x: (i % a.map.cols) * T + 8, y: Math.floor(i / a.map.cols) * T + 8 });
+const PLACED = ["satchel", "waystone", "big", "vault", "cart", "shrine", "cloaked", "desk", "portal", "grate", "altar", "crack_jar"];
+
+test("the Archive's ink blocks the way, and on both floors every find, way, door, start and boss spot can still be reached", () => {
+  let pools = 0, boards = 0, maps = 0, noRoom = 0;
+  for (let seed = 1; seed <= 120; seed++) for (const jump of seed % 3 ? [true] : [true, false]) {
+    const a = area(seed, { id: "archive", jump }), m = a.map, say = `seed ${seed}${jump ? "" : ", no jump"}: `;
+    const up = walkedFrom(a, a.inst.starts.me), down = walkedFrom(a, a.floors.anchor), all = [up, down];
+    maps++;
+    let here = 0;
+    for (let i = 0; i < m.tiles.length; i++) {
+      if (adv(a, i) !== "ink_pool") continue;
+      here++;
+      assert.equal(m.tiles[i], "ink_pool", say + "drawn as itself");
+      const p = at(a, i);
+      assert.ok(!stands(a, p.x, p.y, { type: "dusk", species: null }), say + "nobody walks in it, an Inkling neither");
+      if (!m.propTiles[i]) assert.ok(stands(a, p.x, p.y, { type: "tide", species: null }), say + "but whoever crosses deep water");
+    }
+    pools += here ? 1 : 0;
+    for (let i = 0; i < m.floors[0].rows * m.cols; i++) { // floor 1: ink shuts nothing off. Any floor not walked to is shut off by walls, props or the jump's plot, not by ink
+      const p = at(a, i);
+      if (up.has(i) || !stands(a, p.x, p.y) || m.propTiles[i]) continue;
+      for (const d of [1, -1, m.cols, -m.cols]) if (m.tiles[i + d] === "ink_pool") {
+        const plot = a.jumpSpots.some((s) => Math.abs(s.x - p.x) < 60 && Math.abs(s.y - p.y) < 60);
+        assert.ok(plot, `${say}tile ${i % m.cols}, ${Math.floor(i / m.cols)} lies behind ink`);
+      }
+    }
+    for (const t of a.things) {
+      if (t.hidden || !PLACED.includes(t.kind)) continue;
+      const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => all[floorOf(a, t)].has(tileNo(a, { x: t.x + dx * T, y: t.y + dy * T })));
+      assert.ok(near, `${say}the ${t.kind} at ${Math.round(t.x)}, ${Math.round(t.y)}`);
+    }
+    for (const l of a.floors.links) { assert.ok(l.kind === "drop" ? up.has(tileNo(a, l.up)) : up.has(tileNo(a, l.up)) && down.has(tileNo(a, l.down)), say + "the ways between the floors"); }
+    for (const f of a.foes) assert.ok(f.fly || stands(a, f.x, f.y, { type: f.type, species: null }), say + "a foe in the ink");
+    for (const d of a.drops) assert.ok(all[floorOf(a, d)].has(tileNo(a, d)) || a.jumpSpots.some((s) => Math.hypot(s.x - d.x, s.y - d.y) < 60), say + "a find in the ink");
+    // the boss comes beside the Waystone on open floor (advbattle.js wakeGuardian), and the doors to go on by rise near it, all of them walked to
+    const way = a.things.find((t) => t.kind === "waystone"), boss = a.ground.safeSpotNear(m, way.x + 60, way.y - 30, { type: "dusk", species: null }, { from: { x: way.x, y: way.y } });
+    assert.ok(boss && up.has(tileNo(a, boss)), say + "the boss's spot");
+    const doors = SD.doorSpots({ count: 3, cols: m.cols, rows: m.rows, tile: T, stand: (x, y) => stands(a, x, y), starts: [way, boss, way], near: boss, things: a.things, avoid: way });
+    if (!doors) noRoom++; else assert.ok(doors.length === 3 && doors.every((d) => up.has(tileNo(a, d))), say + "the doors");
+    const flat = area(seed, { id: "archive", jump, floors: false }).map; // (where ink was laid once, and boards run through it now)
+    for (let i = 0; i < m.floors[0].rows * m.cols; i++) if (flat.advTiles[i] === "ink_pool" && adv(a, i) === "ink_boards") boards++;
+  }
+  assert.ok(pools > maps * 0.6, `ink on ${pools} of ${maps} maps`);
+  assert.ok(noRoom <= maps * 0.03, `no room for three doors near the boss on ${noRoom} of ${maps}: the door screen shows instead, as on 2 in 120 maps without floors`);
+  assert.ok(boards > 0, "some of it had to be bridged");
+});
+
+test("the switch off: the Archive's ink is waded through as today, and none of the new art shows, whatever was made before", () => {
+  area(1, { id: "archive" }); area(1, { id: "dungeon" }); // (with the switch on: the new grounds are known from here on)
+  for (const id of ["archive", "dungeon"]) for (const seed of [1, 2, 3, 4]) {
+    const m = area(seed, { id, floors: false }).map;
+    for (let i = 0; i < m.tiles.length; i++) {
+      const g = AR.GROUND[m.tiles[i]];
+      assert.ok(!g || !g.soon, `${id}, seed ${seed}: ${m.tiles[i]}`);
+      if (m.advTiles[i] === "ink_pool" && m.tiles[i] !== "fence") assert.ok(m.tiles[i] === "mud" && battlemap.TERRAIN.mud.walk);
+    }
+    assert.ok(m.props.every((p) => !AR.AREA_PROPS[p.id]) && m.decals.every((d) => !AR.AREA_DECALS[d.id]));
+    assert.equal(m.lowBase, undefined);
+  }
+});
+
+test("each floor lies on its own ground: no square of the other shows at a pool's corner", () => {
+  for (const [id, first, second] of [["dungeon", "stone_floor", "dungeon_lower_floor"], ["archive", null, "ink_boards"]]) for (const seed of [1, 2, 3]) {
+    const m = area(seed, { id }).map, F = m.floors;
+    for (let f = 0; f < 2; f++) for (let cy = F[f].y0; cy <= F[f].y0 + F[f].rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const ids = battlemap.drawCorners(m, cx, cy).map((l) => l.terrain);
+      assert.ok(!(first && ids.includes(f ? first : second)) && !(id === "archive" && ids.includes("stone_floor")), `${id}, seed ${seed}: ${ids} on floor ${f + 1}`);
+      assert.ok(!ids.includes("shallows"), "one kind of water");
+    }
+    assert.ok(m.advTiles.includes(second) && m.tiles.includes(second));
+  }
+  for (const g of Object.values(AR.GROUND)) if (g.soon) for (const f of ["", "_fill", ...(g.anim ? ["_anim", "_fill_anim"] : [])]) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/${g.id}${f}.png`, import.meta.url)), g.id + f);
+  for (const p of Object.values(AR.AREA_PROPS)) if (p.soon) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/prop_${p.id}.png`, import.meta.url)), p.id);
+  for (const d of Object.values(AR.AREA_DECALS)) if (d.soon) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/decal_${d.id}.png`, import.meta.url)), d.id);
+  for (const [name, art] of [["stairs_down", ""], ["hole", ""], ["hole_light", "dungeon_"], ["stairs_shut", "archive_"], ["hole_shut", "archive_"]]) assert.ok(existsSync(new URL("../../web/game-art/" + FL.linkArt(name, art), import.meta.url)));
 });

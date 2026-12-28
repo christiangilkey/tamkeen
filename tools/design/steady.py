@@ -1,7 +1,7 @@
 """Does anything move when an answer is picked? A measured check, in a hidden browser (Edge or Chrome over its
 debugging port). The owner, 2026-12-01: "Fix all issues like this where things shift when selecting a response".
 
-    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage|dictation|dictationplayer|onboarding|stamps|market|words|wordsrows|courseword
+    python -u tools/design/steady.py OUTDIR --case practice|spot|known|farm|senses|battle|delete|review|reviewgolden|feed|dress|cottage|dictation|dictationplayer|onboarding|stamps|market|words|wordsrows|courseword|bosses
         [--width 412] [--height 915] [--lang en] [--data FOLDER] [--repo PATH] [--browser PATH] [--tag NAME]
 
 For each screen it records where the answer buttons and everything round them are laid out (their layout boxes, which
@@ -21,6 +21,10 @@ The screens it knows (`--case`):
   farm      the farm's question for watering and digging up
   senses    Add words, "Which meaning?": choosing "My own meaning"
   battle    a battle's questions (a wild battle between wild creatures)
+  bosses    not about moving: every Adventure guardian is fought for a few seconds on the real screen, whole, half beaten and nearly
+            beaten, then beaten, and any page error fails it, as does a fight that stands still. (A battle logs only the first frame
+            that fails and carries on, so a fight can freeze with every ordinary test green.) --areas willow,shore: only those;
+            --seconds 5: how long for each part; --today 1: today's fights, not those of adv_boss_ideas; --shots 1: a picture of each part
   delete    the reviewer's "Delete this word?" box, for a word with a card in a synced Anki deck (faked)
 To add a screen: write an `async def case_xxx(page)` that opens it and calls
 `await picked(page, name, parts, pick_js)` for each answer (`parts`: CSS selectors of everything that must stay
@@ -738,6 +742,69 @@ async def case_battle(page):
         RESULTS.append(("battle question", 999, ["none came up"]))
         print("  no battle question came up")
     await page.shot("battle-end")
+
+
+async def case_bosses(page):
+    """Every Adventure guardian on the real screen, each on a page of its own (see the top of this file)."""
+    secs, today, shots = float(ARGS.get("--seconds", 5)), ARGS.get("--today") == "1", ARGS.get("--shots") == "1"
+    areas = await page.js("""const { AREAS } = await import('/js/game/advareas.js'); const { GUARDIANS } = await import('/js/game/advfoes.js');
+        return Object.keys(AREAS).filter((k) => GUARDIANS[AREAS[k].guardian]);""")
+    if "--areas" in ARGS:
+        areas = [a for a in ARGS["--areas"].split(",") if a in areas or print("  no such area with a guardian:", a)]
+    for area in areas:
+        await page.send("Page.reload", {"ignoreCache": True})
+        await asyncio.sleep(3.5)
+        name = await page.js("""window.__errs = []; const keep = console.error;
+            console.error = (...q) => { window.__errs.push(q.map((x) => String((x && x.stack) || x)).join(' ').slice(0, 600)); keep(...q); };
+            window.addEventListener('error', (e) => window.__errs.push(String(e.message)));
+            window.addEventListener('unhandledrejection', (e) => window.__errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
+            const { PROTOTYPES } = await import('/js/prototype.js'); PROTOTYPES.adv_boss_ideas.released = """ + ("false" if today else "true") + """;
+            const AB = await import('/js/game/advbattle.js'), U = await import('/js/game/adventure-ui.js'), A = await import('/js/game/adventure.js');
+            const { fighters, wildTeam } = await import('/js/game/battle.js'), { rng } = await import('/js/game/genome.js'), { moveById } = await import('/js/game/data.js');
+            const { runLiveBattle } = await import('/js/game/livebattle-ui.js'); const { api } = await import('/js/app.js');
+            const v = await api('/vocab'), vocab = Array.isArray(v) ? v : v.vocab, area = '""" + area + """', run = A.newRun({ first: area, level: 1 });
+            for (const b of ['silat', 'tide_leviathan', 'ifrit']) run.beaten[b] = 1; // (the last guardian borrows from the ones this run has beaten)
+            const net = U.adventureNet({ team: fighters(null, wildTeam(rng(6), 3)), cards: vocab.length, v2: true, level: 1, area, seed: 6, run });
+            runLiveBattle({ mode: 'adventure', rival: { id: null, name: area }, net, again: () => {} }, vocab);
+            for (let i = 0; i < 75 && !net.battle; i++) await new Promise((r) => setTimeout(r, 200));
+            if (!net.battle) return ''; await new Promise((r) => setTimeout(r, 1500));
+            const a = window.__a = net.battle, me = () => a.inst.mine[a.inst.me], way = a.things.find((t) => t.kind === 'waystone');
+            a.points = -1e9; a.foes.length = 0; Object.assign(me(), { x: way.x, y: way.y + 16 }); AB.openSeal(a, way.id);
+            for (let i = 0; i < 60 && a.phase === 'explore'; i++) AB.sealAnswer(a, { remembered: true, redo: false, correct: true, ms: 2000, uid: 'c' + i }, Date.now() + i * 7000);
+            AB.closeSeal(a);
+            const g = window.__g = a.foes.find((f) => f.guardian); if (!g) return '';
+            let n = 0, hitAt = 0; // (a plain player: goes up to it, round it, and strikes; it never faints)
+            window.__bot = setInterval(() => { if (a.over || g.leave) return; const m = me(), T = a.inst.time; for (const c of a.inst.mine) c.hp = c.max;
+              if (a.inst.quiz && a.inst.quiz.card) { AB.cardAnswer(a, { remembered: true, ms: 1500, word: 'moon' }); return; }
+              if (a.inst.aiming) { AB.fire(a); return; }
+              AB.input(a, { goTo: { x: g.x + Math.cos(T * 0.9) * 48, y: g.y + Math.sin(T * 0.9) * 42 } });
+              if (T - hitAt > 1.1) { hitAt = T; const l = m.moves.filter((id) => moveById(id).kind === 'attack'); AB.input(a, { attack: l[n++ % l.length] }); } }, 60);
+            return g.boss || g.guardian;""")
+        if not name:
+            RESULTS.append((f"{area}: its guardian never came", 999, []))
+            print(f"  {area}: NO GUARDIAN", await page.js("return JSON.stringify(window.__errs);"))
+            continue
+        still = []
+        for part, share in (("whole", None), ("half", 0.49), ("late", 0.2), ("beaten", 0)):
+            if share is not None:
+                await page.js(f"const g = window.__g; g.hp = Math.min(g.hp, Math.max(1, g.max * {share})); return 1;")
+            t0 = await page.js("return window.__a.inst.time;")
+            await asyncio.sleep(secs)
+            ran = await page.js("return window.__a.inst.time;") - t0
+            over = await page.js("return !!(window.__a.over || window.__g.leave);")
+            if ran < secs * 0.25 and not over:
+                still.append(f"{part}: {ran:.1f} s of {secs:.0f}")
+            if shots:
+                await page.shot(f"boss-{area}-{part}")
+            if over:
+                break
+        errs = json.loads(await page.js("clearInterval(window.__bot); return JSON.stringify(window.__errs);"))
+        end = await page.js("return Math.round(100 * window.__g.hp / window.__g.max);")
+        bad = errs + [f"stood still ({x})" for x in still]
+        print(f"  {area}: {name}, {'today' if today else 'the new fight'}, left at {end}% health:", "ok" if not bad else "FAILED")
+        for e in bad[:3]:
+            print("      ", e)
+        RESULTS.append((f"{area}: {name}", 999 if bad else 0, bad))
 
 
 def quiet(loop, context):

@@ -32,7 +32,6 @@ function run(a, f, secs, each = () => {}) {
   return out;
 }
 const at = (a, f, dx, dy = 0) => Object.assign(me(a), { x: f.x + dx, y: f.y + dy });
-const blow = (a, f, dx) => { at(a, f, dx); const h = f.hp; AB.hurtFoe(a, f, 10, []); const d = h - f.hp; f.hp = h; return d; };
 const until = (a, f, want, secs, each) => { for (let i = 0; i < secs / DT; i++) { if (want()) return true; run(a, f, DT, each); } return want(); };
 
 test("both rest at their own place till someone comes near, with their sign on the way", () => {
@@ -49,89 +48,109 @@ test("both rest at their own place till someone comes near, with their sign on t
   }
 });
 
-test("the Dokkaebi: only its right side gives, and it turns to guard it", () => {
+const hatOf = (a, f) => a.things.find((t) => t.kind === "magic_hat" && t.of === f.id);
+/** Stands still till it grabs, then walks out of its arms: it falls over and its hat rolls off. */
+function missed(a, f, secs = 8) {
+  assert.ok(until(a, f, () => f.adv.mode === "grab", secs, () => {}), "it came and grabbed");
+  const m = me(a), n = Math.hypot(m.x - f.x, m.y - f.y) || 1;
+  AB.input(a, { goTo: { x: m.x + ((m.x - f.x) / n) * 60, y: m.y + ((m.y - f.y) / n) * 60 } });
+  assert.ok(until(a, f, () => f.adv.mode === "race", 2), "out of the ring on foot");
+}
+
+test("the Dokkaebi: under its hat only its prints come, one deep, one light, and close by a blow finds it", () => {
   const { a, f } = meet("dokkaebi");
   run(a, f, 0.2, () => at(a, f, 70));
-  const side = f.adv.side, right = blow(a, f, side * 30), left = blow(a, f, -side * 30);
-  assert.ok(right > left * 2, `${right} against ${left}`);
-  run(a, f, 0.1); assert.equal(f.show.laugh, true); // (it only laughs)
-  assert.ok(until(a, f, () => f.adv.side === -side, 6, () => { f.nextAt = a.inst.time + 5; at(a, f, side * 30); }), "it turned");
-  assert.ok(blow(a, f, -side * 30) > blow(a, f, side * 30) * 2, "and its right side with it");
+  assert.ok(f.adv.mode === "hat" && f.hidden && f.show.unseen, "gone at once: the hat is the whole fight");
+  assert.ok(Math.hypot(f.x - me(a).x, f.y - me(a).y) > 60, "it starts far enough off to be watched coming");
+  const far = f.hp; AB.hurtFoe(a, f, 10, []); assert.equal(f.hp, far);
+  assert.ok(until(a, f, () => !f.hidden, 5), "near, it can be hit");
+  const h = f.hp; AB.hurtFoe(a, f, 10, []); assert.ok(Math.abs(h - f.hp - 10 * DOKKAEBI.unseen) < 1e-6 && f.show.flash === a.inst.time);
+  assert.ok(until(a, f, () => f.adv.mode === "grab", 5));
+  assert.ok(f.show.prints.length >= 4 && f.show.prints.some((p) => p.limp) && f.show.prints.some((p) => !p.limp));
+  assert.ok(a.zones.find((q) => q.move === "dokkaebi_grab").warn >= 0.8);
 });
 
-test("the Dokkaebi: its club sticks after a slam, and it can't turn till it is out", () => {
-  const { a, f } = meet("dokkaebi");
-  run(a, f, 0.2, () => at(a, f, 70));
-  assert.ok(until(a, f, () => f.adv.stuck > a.inst.time, 8, () => at(a, f, 40)), "it slammed");
-  const side = f.adv.side;
-  run(a, f, DOKKAEBI.stuckS - 0.2, () => { at(a, f, side * 30); assert.equal(f.adv.side, side); });
-});
-
-test("the Dokkaebi: hurt enough it puts on its hat; only prints come; missed, it falls over", () => {
+test("the Dokkaebi: it grabs and misses, falls over, and its hat rolls off: take three and it is beaten", () => {
   for (const jump of [false, true]) {
     const { a, f } = meet("dokkaebi", { jump });
     run(a, f, 0.2, () => at(a, f, 70));
-    f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.hatAt = -99;
-    assert.ok(until(a, f, () => f.adv.mode === "hat", 6, () => at(a, f, 90)));
-    assert.ok(f.hidden);
-    assert.ok(Math.hypot(f.x - me(a).x, f.y - me(a).y) > 80, "it starts far enough off to be watched coming");
-    const spot = { x: me(a).x, y: me(a).y }, stay = () => Object.assign(me(a), spot);
-    assert.ok(until(a, f, () => f.adv.mode === "grab", DOKKAEBI.hatS + 1, stay), "it came and grabbed");
-    assert.ok(f.show.prints.length >= 4 && f.show.prints.some((p) => p.limp) && f.show.prints.some((p) => !p.limp));
-    const z = a.zones.find((q) => q.move === "dokkaebi_grab");
-    assert.ok(z && z.warn >= 0.5);
-    let hopped = false;
-    if (jump) assert.ok(until(a, f, () => f.adv.mode === "down", 2, () => { stay(); if (!hopped && z.warn - z.t < 0.18) { AB.input(a, { jump: true }); hopped = true; } }), "over its arms");
-    else { // walking away at its own pace is enough
-      AB.input(a, { goTo: { x: spot.x + (spot.x - f.x) * 6, y: spot.y + (spot.y - f.y) * 6 } });
-      assert.ok(until(a, f, () => f.adv.mode === "down", 2), "out of the ring on foot");
+    f.keepAt = 1; let hp = f.hp;
+    for (let n = 1; n <= DOKKAEBI.hats; n++) {
+      if (n > 1) assert.ok(until(a, f, () => f.adv.mode === "hat", 3), "it had another up its sleeve");
+      missed(a, f);
+      assert.ok(!f.hidden && !f.show.unseen);
+      const t = hatOf(a, f); assert.equal(t.n, n - 1); assert.ok(Math.hypot(t.x - f.x, t.y - f.y) > 10);
+      AB.input(a, { goTo: { x: t.x, y: t.y } });
+      assert.ok(until(a, f, () => f.adv.hats === n, 3), `hat ${n} is reached on foot before it has crawled there`);
+      assert.ok(!hatOf(a, f));
+      if (n < DOKKAEBI.hats) { assert.ok(Math.abs(hp - f.hp - f.max * DOKKAEBI.hat) < 2); hp = f.hp; }
     }
-    assert.ok(!f.hidden && f.show.pose === "down");
-    assert.ok(Math.abs(blow(a, f, 30) - blow(a, f, -30)) < 3, "down, it gives from every side");
-    assert.ok(until(a, f, () => f.adv.mode === "match", DOKKAEBI.downS + 1, () => at(a, f, 90)));
+    assert.ok(f.leave > 0, "nowhere left to hide");
   }
 });
 
-test("the Dokkaebi: stand and be caught, and it does not fall", () => {
+test("the Dokkaebi: stand and be caught, and it keeps its hat; leave the hat lying, and it has it back", () => {
   const { a, f } = meet("dokkaebi");
   run(a, f, 0.2, () => at(a, f, 70));
-  f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.hatAt = -99;
-  assert.ok(until(a, f, () => f.adv.mode === "hat", 6, () => at(a, f, 90)));
   const spot = { x: me(a).x, y: me(a).y }, stay = () => Object.assign(me(a), spot);
   assert.ok(until(a, f, () => f.adv.mode === "grab", 6, stay)); assert.ok(until(a, f, () => f.adv.mode !== "grab", 2, stay));
-  assert.equal(f.adv.mode, "match"); assert.ok(!f.hidden);
+  assert.ok(f.adv.mode === "hat" && f.adv.hats === 0 && !hatOf(a, f));
+  missed(a, f);
+  assert.ok(until(a, f, () => f.adv.mode === "hat", 6, () => { const t = hatOf(a, f); if (t) at(a, f, (f.x - t.x) * 2, (f.y - t.y) * 2); }));
+  assert.ok(f.adv.hats === 0 && !hatOf(a, f));
 });
 
-test("the Kui: three leaps to a bar, a ring from each landing, then it wobbles, wide open", () => {
-  const { a, f } = meet("kui", { jump: true });
-  run(a, f, 0.2, () => at(a, f, 80));
-  const closed = blow(a, f, 40), ev = [];
-  for (let i = 0; i < 14 / DT && f.adv.mode !== "wobble"; i++) ev.push(...run(a, f, DT, () => at(a, f, 70)));
-  const count = (id) => ev.filter((e) => e.kind === "foe-move" && e.move === id).length;
-  assert.deepEqual([count("kui_hop"), count("kui_ring")], [KUI.beats, KUI.beats]);
-  assert.ok(blow(a, f, 40) > closed * 3, "off balance it gives");
-  assert.equal(f.show.pose, "wobble");
+test("the Dokkaebi: tread on its newest print and it grabs at once; on the false row's, and that row is gone", () => {
+  const grabs = (tread) => { const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); const spot = { x: me(a).x, y: me(a).y }, T = a.inst.time;
+    assert.ok(until(a, f, () => f.adv.mode === "grab", 6, () => { const p = tread && f.show.prints.find((q) => q.last && q.row === 0); Object.assign(me(a), p ? { x: p.x, y: p.y } : spot); })); return a.inst.time - T; };
+  const led = grabs(true), left = grabs(false); assert.ok(led < 1 && left > led * 1.5, `${led.toFixed(1)} s against ${left.toFixed(1)} s`);
+  const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); f.adv.hats = 2; missed(a, f); f.adv.hats = 2; const spot = { x: me(a).x, y: me(a).y };
+  assert.ok(until(a, f, () => f.adv.mode === "hat" && f.adv.fake && f.show.prints.some((p) => p.last && p.row === 1), 9, () => Object.assign(me(a), spot)));
+  assert.ok(until(a, f, () => !f.adv.fake && f.adv.mode === "hat", 3, () => { const p = f.show.prints.find((q) => q.last && q.row === 1); if (p) Object.assign(me(a), { x: p.x, y: p.y }); }));
 });
 
-test("the Kui: every beat kept makes the wobble longer; jumped, the ring is whole; without a jump it has a gap within reach", () => {
-  const wobble = (jump, keep) => {
+test("the Dokkaebi: its hat out of its reach, it still has it back: it never crawls on for ever", () => {
+  const { a, f } = meet("dokkaebi"); run(a, f, 0.2, () => at(a, f, 70)); missed(a, f); const p = { x: f.x, y: f.y };
+  assert.ok(until(a, f, () => f.adv.mode === "hat", DOKKAEBI.raceS + 0.5, () => { if (f.adv.mode === "race") { Object.assign(f, p); at(a, f, -60); } }));
+});
+
+test("the Dokkaebi: hurt, it sends a second row of prints from your other side, and those never limp", () => {
+  const { a, f } = meet("dokkaebi");
+  run(a, f, 0.2, () => at(a, f, 70)); f.adv.hats = 2;
+  missed(a, f); f.adv.hats = 2; const spot = { x: me(a).x, y: me(a).y };
+  assert.ok(until(a, f, () => f.adv.mode === "hat" && f.adv.fake && f.show.prints.length > 6, 9, () => Object.assign(me(a), spot)));
+  const side = (p) => Math.sign((p.x - spot.x) * (f.x - spot.x) + (p.y - spot.y) * (f.y - spot.y)), ps = f.show.prints;
+  assert.ok(ps.some((p) => side(p) < 0) && ps.every((p) => side(p) > 0 || !p.limp));
+});
+
+test("the Kui: three leaps to a bar, a ring from each landing; a ring that goes by you rolls back into it", () => {
+  const bar = (jump, keep) => {
     const { a, f } = meet("kui", { jump }), rings = new Set();
     run(a, f, 0.2, () => at(a, f, 80));
-    let hopped = null;
-    until(a, f, () => f.adv.mode === "wobble", 16, () => {
+    let hopped = null, back = 0, was = null; f.keepAt = 1; const h0 = f.hp;
+    until(a, f, () => f.adv.mode === "breath", 16, () => {
       const z = a.zones.find((q) => q.move === "kui_ring"); let ang = 0;
       if (z) { rings.add(z); if (jump) assert.equal(z.gap, 0); else { const off = Math.abs(Math.atan2(Math.sin(z.gapAt - (z.was ??= Math.atan2(me(a).y - f.y, me(a).x - f.x))), Math.cos(z.gapAt - z.was))); assert.ok(off * 60 < 60, "a few steps"); if (keep) ang = z.gapAt; } }
       if (!f.adv.up) at(a, f, Math.cos(ang) * 60, Math.sin(ang) * 60);
       if (jump && keep && z && hopped !== z && z.t > z.warn + 0.8 * (60 - z.r0) / (z.r1 - z.r0) - 0.2) { hopped = z; AB.input(a, { jump: true }); }
+      if (f.show.back && f.show.back !== was) { was = f.show.back; back++; }
     });
     assert.equal(rings.size, KUI.beats);
-    return { kept: f.adv.kept, secs: f.adv.until - a.inst.time };
+    run(a, f, 0.5); // (the last one gets home)
+    return { kept: f.adv.kept, back, lost: (h0 - f.hp) / f.max };
   };
   for (const jump of [true, false]) {
-    const good = wobble(jump, true), bad = wobble(jump, false);
-    assert.equal(good.kept, KUI.beats, `jump ${jump}: ${JSON.stringify(good)}`); assert.equal(bad.kept, 0, `jump ${jump}`);
-    assert.ok(good.secs > bad.secs + KUI.keptS * 2);
+    const good = bar(jump, true), bad = bar(jump, false);
+    assert.deepEqual([good.kept, good.back], [KUI.beats, KUI.beats], `jump ${jump}: ${JSON.stringify(good)}`); assert.deepEqual([bad.kept, bad.back, bad.lost], [0, 0, 0], `jump ${jump}`);
+    assert.ok(Math.abs(good.lost - KUI.beats * KUI.beat) < 0.01, `${good.lost}`);
   }
+});
+
+test("the Kui: its hide is a drum, blows count for less, and there is no moment when it is wide open", () => {
+  const { a, f } = meet("kui");
+  run(a, f, 0.2, () => at(a, f, 80));
+  const all = new Set(); until(a, f, () => false, 12, (i) => { at(a, f, 60); if (i % 10 === 0) { const h = f.hp; AB.hurtFoe(a, f, 10, []); all.add((h - f.hp).toFixed(3)); f.hp = h; } });
+  assert.deepEqual([...all], [(10 * KUI.drum).toFixed(3)]);
 });
 
 test("each gives its key, once", () => {

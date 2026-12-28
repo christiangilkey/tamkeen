@@ -31,7 +31,7 @@ function tried(a, f, secs, out, start = 1) {
   Object.assign(m0, { x: f.x + 60, y: f.y + 10 });
   for (let i = 0; i < secs / DT && !a.over; i++) {
     f.hp = i % 1500 < 750 ? f.max : f.max * 0.4; // (well, then hurt: it has its late attacks too)
-    for (const c of a.inst.mine) { c.hp = c.max; c.slowUntil = 0; }
+    for (const c of a.inst.mine) { c.hp = c.max; c.slow = 0; c.stun = 0; }
     if (!now) {
       const z = a.zones.filter((q) => q.foe === f.id && !q.landed && !seen.has(q.id) && ["circle", "line", "cone"].includes(q.kind));
       for (const q of a.zones) seen.add(q.id);

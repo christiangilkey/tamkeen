@@ -15,10 +15,10 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
+import { BOSS_FX, BOSS_LOOK, SPIRAL_MAX, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
-import { gapArrows, gapHalf, ringPath, waveAlpha } from "./ringshape.js";
-import { WAVE_S } from "./crowdbattle.js";
+import { gapArrows, gapHalf, waveAlpha } from "./ringshape.js";
+import { HIT_R, WAVE_S } from "./crowdbattle.js";
 import { raidFxDrawer, recolour } from "./raidfx-draw.js";
 import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
@@ -39,6 +39,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
@@ -129,35 +130,6 @@ const FX_INFO = {
 const STRIKE_FALL = 0.13; // seconds a strike from above takes to fall: it starts this long before its area lands
 const SKY = 70;           // px a sky dive rises
 const BODY_UP = 22; // a creature's body: this far above its feet
-/** The Lost Word's outline: closed loops round its strokes (in grid cells), each running clockwise on the screen round
- * a stroke and the other way round a hole, so filling "nonzero" gives the letters with their holes. Made once a word. */
-const wordLoops = (() => {
-  const made = new Map();
-  return (g) => {
-    if (made.has(g)) return made.get(g);
-    const on = (i, j) => j >= 0 && j < g.rows.length && i >= 0 && i < g.rows[0].length && g.rows[j][i] === "#";
-    const from = new Map(); // "x,y" -> edges starting there
-    const add = (x0, y0, x1, y1) => { const k = `${x0},${y0}`; if (!from.has(k)) from.set(k, []); from.get(k).push([x1, y1]); };
-    g.rows.forEach((row, j) => [...row].forEach((ch, i) => {
-      if (ch !== "#") return;
-      if (!on(i, j - 1)) add(i, j, i + 1, j);
-      if (!on(i + 1, j)) add(i + 1, j, i + 1, j + 1);
-      if (!on(i, j + 1)) add(i + 1, j + 1, i, j + 1);
-      if (!on(i - 1, j)) add(i, j + 1, i, j);
-    }));
-    const loops = [];
-    for (const [k, outs] of from) {
-      while (outs.length) {
-        const start = k.split(",").map(Number), pts = [start];
-        let [x, y] = outs.pop();
-        while (`${x},${y}` !== k) { pts.push([x, y]); const next = from.get(`${x},${y}`); if (!next || !next.length) break; [x, y] = next.pop(); }
-        loops.push(pts);
-      }
-    }
-    made.set(g, loops);
-    return loops;
-  };
-})();
 /** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
@@ -256,6 +228,7 @@ export function runLiveBattle(setup, vocab) {
   // Adventure mode (prototype "adventure", adventure-ui.js): a run is a practice raid's way of playing (answers while
   // walking, danger zones), with its own foes, satchels, Waystone and energy shield drawn by adventure-draw.js.
   const ADV = !!(NET && NET.adventure);
+  const FAIR = RAID && !ADV && feature("raid_fair"); // (the lights going out in Bottled Storm; the warnings' length is the host's, raidfair.js)
   // A raid's questions don't stop anything (the owner, 2026-12-09: "make the answer section just replace the moves
   // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
   const WALK = RAID;
@@ -359,6 +332,7 @@ export function runLiveBattle(setup, vocab) {
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
   for (const id of [...ARENA_TERRAIN]) if (TERRAIN[id] && TERRAIN[id].under) ARENA_TERRAIN.add(TERRAIN[id].under);
   if (arena.SHEETS && arena.SHEETS.bridge_v && ARENA_TERRAIN.has("bridge")) ARENA_TERRAIN.add("bridge_v");
+  if (ARENA_TERRAIN.has("boardwalk")) ARENA_TERRAIN.add("boardwalk_v");
   for (const id of ARENA_TERRAIN) {
     const tr = (arena.SHEETS && arena.SHEETS[id] && { anim: arena.SHEETS[id].anim, art: arena.SHEETS[id] }) || TERRAIN[id];
     if (!tr) continue;
@@ -378,7 +352,7 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame, twin }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
@@ -502,6 +476,11 @@ export function runLiveBattle(setup, vocab) {
     const prefix = `${side}|${i}|`;
     for (const [k, v] of frames) if (v && k.startsWith(prefix)) return v; // the nearest ready one, until this one is
     return null;
+  }
+  /** The player's own creature as it is drawn now, for a foe that takes its shape (Adventure's Si'lat): walking, breathing or `still`. */
+  function twin(now, moving, still) {
+    const i = v.index.me, f = b.mine[i], pose = still ? { anim: "idle", frame: 0, eyes: "open" } : animAt(f.look, moving ? "walk" : "idle", now, 1);
+    return { img: creatureFrame("me", f, i, pose), look: f.look, k: BODY(), tall: BODY_UP * 2 };
   }
   const team = (side) => (side === "me" ? b.mine : b.theirs);
   function warmUp(side, i) { // every frame of its walk, wing beat and idle (and the blink) ready before they are needed
@@ -811,7 +790,7 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
-    if (RAID && ADVDRAW) ADVDRAW.ground(v, now);
+    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -822,6 +801,8 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
+    else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
+    if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
     drawStanding();
@@ -836,7 +817,7 @@ export function runLiveBattle(setup, vocab) {
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
     if (MD) MD.ground(v); // (prototype "battle_motion": the crack a burrowing creature leaves in the ground)
-    if (RAID) { drawFog(now); drawZones(now); drawStoneRings(now); }
+    if (RAID) { drawFog(now); if (ADVDRAW) ADVDRAW.warnings(v, now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -896,7 +877,7 @@ export function runLiveBattle(setup, vocab) {
     const props = RAID && glow > 0.05 ? (v.stones || []).flatMap((st) => st.kind === "lanterns" && st.lit ? [[st.x, st.y - 22, 46, 0.9 * glow, undefined, [255, 214, 140]]]
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
-    const more = LOOK && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
+    const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
@@ -1116,6 +1097,8 @@ export function runLiveBattle(setup, vocab) {
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
       }
+      // (and the ways up them: each stair a pale notch through the cliff's dark line, advheight.js stepMarks)
+      if (map.high && ADVDRAW && ADVDRAW.mapSteps) { g.fillStyle = "#fbff86"; for (const m of ADVDRAW.mapSteps(map.high)) g.fillRect(m.x * MINI, (m.y - r0) * MINI, m.w * MINI, m.h * MINI); }
     }
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
     miniCtx.clearRect(0, 0, mini.width, mini.height);
@@ -1243,12 +1226,12 @@ export function runLiveBattle(setup, vocab) {
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
     if (img) {
-      const fw = img.width / ((info.frames || 1) * (info.variants || 1)); // (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
+      const own = (info.frames || 1) * (info.variants || 1), fw = img.width / (own * (info.looks || 1)); // (`looks`: a second look after the first, shown when the prop is `alt`) (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
       ctx.save();
       if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, propCell(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }
@@ -1437,6 +1420,17 @@ export function runLiveBattle(setup, vocab) {
     const own = moveBoss(move) === r.boss, chaser = move === "swarm_chaser";
     if (!own && !chaser) return null;
     return lookColours(r.boss, r.look) || (chaser ? BOSS_LOOK[r.boss] || null : null);
+  }
+  /** The lights go out (Bottled Storm, raid.js `dark`; prototype raid_fair: its words said so and nothing darkened): the
+   * arena dims softly, all but close round the boss, where its ring never reaches. Its warnings are drawn after it. True while it dims. */
+  let dim = 0;
+  function dimOut(dt) {
+    dim = Math.max(0, Math.min(1, dim + (v.raid && v.raid.dark && !v.over ? dt / 0.5 : -dt / 0.7)));
+    const q = v.boss; if (dim <= 0 || !q) return false;
+    const g = ctx.createRadialGradient(q.x, q.y - 8, 34, q.x, q.y - 8, 96);
+    g.addColorStop(0, "rgba(10, 6, 24, 0)"); g.addColorStop(1, `rgba(10, 6, 24, ${(0.56 * dim).toFixed(3)})`);
+    ctx.fillStyle = g; ctx.fillRect(drawn.x, drawn.y, viewport.w, viewport.h);
+    return true;
   }
   /** A Shrouded boss's dark (raid_variants): everything past a circle round my creature fades to near black. */
   function shroud() {
@@ -1673,6 +1667,7 @@ export function runLiveBattle(setup, vocab) {
   /** The boss's danger zones (decision 84 A): each move in its boss's own colours (raid.js lookOf), its marks tiled
    * over the shape once they are drawn (BOSS_FX), and a thin red edge kept so danger still reads; a flash of its
    * bright colour as it lands. A pattern's second step waits (t below 0) until the first lands. */
+  if (NET && NET.adventure) NET.window = () => ({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }); // (what the window shows now: adventure-ui.js `seeing`)
   const zoneView = () => ({ x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 });
   function drawZones(now) {
     const view = zoneView();
@@ -1693,6 +1688,7 @@ export function runLiveBattle(setup, vocab) {
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
         const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
         ctx.lineCap = "butt";
+        ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(look.hi, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
         for (const [w, col] of [[RFX ? 4 : 8, rgba("#e5484d", Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(look.hi, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
         }
@@ -1739,7 +1735,7 @@ export function runLiveBattle(setup, vocab) {
         ctx.lineCap = "round"; ctx.lineJoin = "round";
         for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath();
-          for (const p of gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
+          for (const p of !(z.gap > 0) ? innerArrows(z, calm() ? 0 : z.t * 1.2) : gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
           ctx.stroke();
         }
       }
@@ -1830,97 +1826,17 @@ export function runLiveBattle(setup, vocab) {
     if (r == null) return view;
     return { x0: Math.max(view.x0, z.x - r), y0: Math.max(view.y0, z.y - r), x1: Math.min(view.x1, z.x + r), y1: Math.min(view.y1, z.y + r) };
   }
-  /** A zone's shape as a path on the ground (world px), one closed piece per part; shapes that reach across the
-   * whole arena are drawn only as far as the screen shows. */
+  /** A zone's shape as a path on the ground (world px), as large as it really hurts (hurtshape.js: a creature is struck
+   * when its small body touches an attack, so the outline is the attack grown by that body). Raids drew the bare shapes,
+   * 5 px too small and a rolling ring 9, until 2026-12-25. Only a sweep, which moves as it hurts, is worked out here. */
   function zonePath(z, warn, k, view) {
-    const poly = (pts) => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
-    const corners = [[view.x0, view.y0], [view.x1, view.y0], [view.x1, view.y1], [view.x0, view.y1]];
-    // the screen's corners in a frame turned to `ang` round the zone's middle: along (u) and across (w) its lines
-    const span = (ang) => {
-      const c = Math.cos(ang), s = Math.sin(ang);
-      const us = corners.map(([x, y]) => (x - z.x) * c + (y - z.y) * s), ws = corners.map(([x, y]) => -(x - z.x) * s + (y - z.y) * c);
-      return { c, s, u0: Math.min(...us), u1: Math.max(...us), w0: Math.min(...ws), w1: Math.max(...ws) };
-    };
-    const at = (f, u, w) => [z.x + u * f.c - w * f.s, z.y + u * f.s + w * f.c];
-    const stripes = (ang) => {
-      const f = span(ang);
-      for (let i = Math.floor((f.w0 - z.off - z.w) / z.period); z.off + i * z.period <= f.w1 + z.w; i++) {
-        const m = z.off + i * z.period;
-        poly([at(f, f.u0, m - z.w / 2), at(f, f.u1, m - z.w / 2), at(f, f.u1, m + z.w / 2), at(f, f.u0, m + z.w / 2)]);
-      }
-    };
-    switch (z.kind) {
-      case "circle": ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); break;
-      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break; // (moveTo: no stray edge from the box's corner to the clear spot)
-      case "cone": { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); break; }
-      case "line": { const f = { c: z.dx, s: z.dy }; poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break; }
-      case "ring": ringPath(ctx, z); break; // while it warns: the band it will roll through, less the way through it
-      case "sweep": {
-        if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); break; }
-        const ang = z.a0 + z.turn * k, f = { c: Math.cos(ang), s: Math.sin(ang) };
-        poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break;
-      }
-      case "half": { // a band from its line out to its reach (HALF_REACH), across the whole screen
-        const f = span(z.angle - Math.PI / 2), reach = z.len || HALF_REACH; // (u along the line, w out from it)
-        poly([at(f, f.u0, 0), at(f, f.u1, 0), at(f, f.u1, reach), at(f, f.u0, reach)]); break;
-      }
-      case "stripes": stripes(z.angle); break;
-      case "grid": stripes(z.angle); stripes(z.angle + Math.PI / 2); break;
-      case "checker": {
-        const f = span(z.angle), cell = z.cell;
-        for (let i = Math.floor(f.u0 / cell); i * cell <= f.u1; i++) for (let j = Math.floor(f.w0 / cell); j * cell <= f.w1; j++) {
-          if ((((i + j + (z.par || 0)) % 2) + 2) % 2 !== 0) continue;
-          poly([at(f, i * cell, j * cell), at(f, (i + 1) * cell, j * cell), at(f, (i + 1) * cell, (j + 1) * cell), at(f, i * cell, (j + 1) * cell)]);
-        }
-        break;
-      }
-      case "petals":
-        if (z.heart) { ctx.moveTo(z.x + z.heart, z.y); ctx.arc(z.x, z.y, z.heart, 0, Math.PI * 2); }
-        for (let i = 0; i < z.n; i++) {
-          const ang = z.rot + (i * 2 * Math.PI) / z.n, cx = z.x + Math.cos(ang) * z.r, cy = z.y + Math.sin(ang) * z.r, rx = z.pr * 1.5;
-          ctx.moveTo(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * rx); ctx.ellipse(cx, cy, rx, z.pr * 0.75, ang, 0, Math.PI * 2);
-        }
-        break;
-      case "spiral": {
-        let turnWay = 0; // which way round the arms run, so the middle's disc joins them (filled "nonzero")
-        for (let arm = 0; arm < z.arms; arm++) {
-          const base = z.rot + (arm * 2 * Math.PI) / z.arms, left = [], right = [];
-          for (let th = 0; SPIRAL_R0 + z.pitch * th <= SPIRAL_MAX; th += 0.12) {
-            const r = SPIRAL_R0 + z.pitch * th, ang = base + th;
-            // across the arm: the spiral's normal (its slope is pitch per radian)
-            const tx = z.pitch * Math.cos(ang) - r * Math.sin(ang), ty = z.pitch * Math.sin(ang) + r * Math.cos(ang), tl = Math.hypot(tx, ty) || 1;
-            const nx = -ty / tl, ny = tx / tl, px = z.x + Math.cos(ang) * r, py = z.y + Math.sin(ang) * r;
-            left.push([px + nx * z.w / 2, py + ny * z.w / 2]); right.push([px - nx * z.w / 2, py - ny * z.w / 2]);
-          }
-          const pts = [...left, ...right.reverse()];
-          if (pts.length > 2) { poly(pts); for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; turnWay += ax * by - bx * ay; } }
-        }
-        const rm = SPIRAL_R0 + z.w / 2; // where the arms meet
-        ctx.moveTo(z.x + rm, z.y); ctx.arc(z.x, z.y, rm, 0, Math.PI * 2, turnWay < 0);
-        break;
-      }
-      case "cross":
-        for (let i = 0; i < z.n; i++) {
-          const ang = z.rot + (i * 2 * Math.PI) / z.n, f = { c: Math.cos(ang), s: Math.sin(ang) };
-          poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]);
-        }
-        break;
-      case "bands":
-        for (let i = 0; i < z.n; i++) {
-          const r = z.r0 + i * z.apart;
-          ctx.moveTo(z.x + r + z.w / 2, z.y); ctx.arc(z.x, z.y, r + z.w / 2, 0, Math.PI * 2);
-          if (r - z.w / 2 > 0) { ctx.moveTo(z.x + r - z.w / 2, z.y); ctx.arc(z.x, z.y, r - z.w / 2, 0, Math.PI * 2, true); } // (the first: a disc)
-        }
-        break;
-      case "word": { // The Lost Word: its letters; step 2, the fog round them with the letters left clear
-        const g = LOST_WORDS[z.glyph]; if (!g) break;
-        const ox = z.x - (g.rows[0].length * z.cell) / 2, oy = z.y - (g.rows.length * z.cell) / 2;
-        if (z.neg) ctx.rect(ox - z.r, oy - z.r, g.rows[0].length * z.cell + 2 * z.r, g.rows.length * z.cell + 2 * z.r);
-        for (const loop of wordLoops(g)) poly((z.neg ? [...loop].reverse() : loop).map(([i, j]) => [ox + i * z.cell, oy + j * z.cell]));
-        break;
-      }
-      default: ctx.arc(z.x, z.y, z.r || 16, 0, Math.PI * 2);
-    }
+    if (attackPath(ctx, z, view)) return;
+    if (z.kind !== "sweep") { ctx.arc(z.x, z.y, (z.r || 16) + HIT_R, 0, Math.PI * 2); return; }
+    const w = z.w / 2 + HIT_R, len = z.len + HIT_R;
+    if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); return; }
+    const a = z.a0 + z.turn * k, c = Math.cos(a), n = Math.sin(a);
+    [[-HIT_R, -w], [len, -w], [len, w], [-HIT_R, w]].forEach(([p, q], i) => ctx[i ? "lineTo" : "moveTo"](z.x + p * c - q * n, z.y + p * n + q * c));
+    ctx.closePath();
   }
 
   function drawCreature(side, now) {
@@ -1972,6 +1888,7 @@ export function runLiveBattle(setup, vocab) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale(body.flip * body.sx, body.sy);
     }
+    if (img && side === "me" && NET && NET.rim && !(body && body.hide)) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
     if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);

@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { KEYS } from "./advminiboss.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
+import * as FLOORS from "./advfloors.js";
 import { ART } from "./render.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
@@ -25,6 +26,7 @@ import { sheet } from "./info.js";
 import * as ST from "./advstarts.js";
 import * as RU from "./advresume-ui.js";
 import * as LT from "./advlight.js";
+import { lightFloors } from "./advfloorlight.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
@@ -49,6 +51,7 @@ import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
+import { seeingOf } from "./advsight.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -340,6 +343,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   const onEvents = (events) => {
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
+      if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
     }
     if (hud) hud.events(events);
@@ -356,12 +360,12 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
+      setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -383,8 +387,13 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     // violet one on loose letters, so neither is lost at night or in a cave; `share`: how dark it is, 0..1)
     lights: (v, share) => {
       const adv = v && v.adv, me = v && v.me, out = [];
-      if (!look || !adv || !me) return out;
+      if (!adv || !me) return out;
       const close = (p) => Math.abs(p.x - me.x) < 440 && Math.abs(p.y - me.y) < 440;
+      // (a dark guardian on dark ground, the Nasnas's halves and the Marid: a pale light on its body too, not only at its feet)
+      for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);
+      // (the Marid's rods, prototype adv_boss_ideas: their sparks light the dark round them, so they shine at night and still stand behind whoever is in front)
+      for (const f of adv.foes || []) if (!f.leaving && f.show && f.show.storm) for (const r of f.show.rods || []) if (r.state === "up" && close(r)) out.push(r.called ? [r.x, r.y - 56, 62, 0.5 + 0.25 * share, undefined, [255, 246, 214]] : [r.x, r.y - 36, 40, 0.35 + 0.3 * share, undefined, [255, 252, 224]]);
+      if (!look) return out;
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
       for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
       return out;
@@ -446,6 +455,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
+  if (feature("adv_floors") && FLOORS.FLOOR_AREAS[area]) lightFloors(net, { area, sky: LT.lookSky, look: look || LT.lookOf(area, seed, (run && run.loop) || 0, { mixed: feature("adv_looks") }) }); // (the levels with a second floor have a light of their own)
   return net;
 }
 
@@ -511,7 +521,7 @@ export function pressNow(el, fn) {
 const SAME_CARD = { uid: "" };
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
-function makeHud(a, pictures = () => null) {
+function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -653,6 +663,10 @@ function makeHud(a, pictures = () => null) {
     foot.append(line);
   }
   const canvas = arena.querySelector("canvas");
+  // What the player can see, in the arena's own px, for a boss that must be found out by looking (prototype
+  // adv_boss_ideas, advsight.js): the window, less what lies over it: two lines of the message box, the map in the
+  // corner, the buttons at the foot. Asked for only at that moment.
+  a.seeing = () => seeingOf(windowNow(), canvas, [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]);
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
   const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
@@ -660,6 +674,17 @@ function makeHud(a, pictures = () => null) {
   // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
   // part-way is still asked after the next thing, in this area or the next)
   const owed = prog ? OWED : null;
+  // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
+  // a screen too narrow for both, they stand beside it, at the top.
+  const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
+  function sayBesideMap() {
+    const map = arena.querySelector(".lb-mini:not([hidden])"), st = say.style;
+    st.left = st.maxWidth = "";
+    if (!map || say.hidden || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card") || Math.abs(map.offsetLeft + map.offsetWidth / 2 - arena.clientWidth / 2) > (map.offsetWidth + say.offsetWidth) / 2 + 8) return;
+    const right = map.offsetLeft > arena.clientWidth / 2, x0 = right ? 8 : map.offsetLeft + map.offsetWidth + 8, x1 = right ? map.offsetLeft - 8 : arena.clientWidth - 8; // (the map is on the left in a language written from the right)
+    st.left = `${Math.round((x0 + x1) / 2)}px`; st.maxWidth = `${x1 - x0}px`;
+    if (!st.top) st.top = `${map.offsetTop}px`;
+  }
   /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
   function progress(v) {
     if (!prog) return;
@@ -721,7 +746,9 @@ function makeHud(a, pictures = () => null) {
     if (JUMPS && !BAR) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
+    if (say.classList.contains("low") && !say.hidden) say.style.top = `${Math.max(0, over - 56 - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
+    if (NEW_BOSSES) sayBesideMap();
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
@@ -764,7 +791,7 @@ function makeHud(a, pictures = () => null) {
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
@@ -825,7 +852,7 @@ function makeHud(a, pictures = () => null) {
     opening = true;
     wrap.classList.add("adv-fight");
     const fight = (ans) => {
-      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
+      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt, word: ans.word });
       events(ev);
       if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
@@ -842,7 +869,7 @@ function makeHud(a, pictures = () => null) {
         turn: () => { shownAt = performance.now(); return ""; },
         act: async (ans) => fight(ans),
         again: async (ans) => fight(ans),
-        practiceAct: async (p) => fight({ remembered: !!(p && p.right) }),
+        practiceAct: async (p) => fight({ remembered: !!(p && p.right), word: p && p.word }),
         ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
       });
     } catch { d = null; }
@@ -868,7 +895,7 @@ function makeHud(a, pictures = () => null) {
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
-        case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
+        case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
@@ -887,9 +914,7 @@ function makeHud(a, pictures = () => null) {
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (LINES[e.what]) { speak(t(LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; } // (`means`: a name that stays as it is, with its meaning)
-        case "boss-break": speak(t("A limb broke off. There is old writing on it: read it out."), 2600); sfx("surprise"); break; // (prototype adv_bosses_new)
         case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
-        case "boss-listen": speak(t("It stops to listen. Its chest is open!"), 2200); sfx("lucky"); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;

@@ -1,0 +1,7 @@
+# one letter, one Resurrect 64 colour; '.' is empty and ',' the soft ground shadow (#2e222f at alpha 110)
+0=#2e222f 1=#323353 2=#484a77 3=#625565 4=#7f708a 5=#9babb2 6=#c7dcd0 7=#ffffff 8=#3e3546 9=#694f62
+b=#4d65b4 B=#4d9be6 C=#8fd3ff
+c=#4c3e24 m=#966c6c t=#ab947a
+o=#676633 O=#a2a947 y=#d5e04b F=#fbff86 Y=#f9c22b U=#f79617
+d=#313638 s=#374e4a g=#547e64 e=#92a984 E=#b2ba90 G=#165a4c H=#239063
+v=#45293f p=#6b3e75 q=#905ea9 l=#a884f3 w=#eaaded M=#753c54 r=#a24b6f R=#ed8099
