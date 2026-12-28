@@ -11,11 +11,11 @@ import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
 import { nasnasDress } from "./advboss-nasnas-draw.js";
 import { staticDress } from "./advboss-static-draw.js";
-import { serpentDress } from "./advboss-page-draw.js";
+import { flow, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
-const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
+const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
 export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tide", "page", "fire", "storm", "geode", "halves", "hears", "junk", "tale"].find((k) => f.show[k])) || null;
 
@@ -38,16 +38,16 @@ export function bossDress({ ctx, strip, want = () => null }) {
   }
   let face = null;
   const family = () => face || (face = (typeof getComputedStyle === "function" && ctx.canvas && ctx.canvas.isConnected && getComputedStyle(ctx.canvas).fontFamily) || "sans-serif");
-  /** The words in their places, two to a line: an echo beside its own word is written once, across both. */
-  function lines(words, x, y, w, row, from = 0, to = PAGE.slots) {
-    for (let i = from; i < Math.min(to, words.length); i++) {
-      const q = words[i], even = (i - from) % 2 === 0, next = words[i + 1], both = even && i + 1 < Math.min(to, words.length) && next.w === q.w && next.echo, ly = y + Math.floor((i - from) / 2) * row, lx = x + (even ? 0 : w / 2);
-      if (q.under) { ctx.globalAlpha = 0.4; ink(q.under, lx + 1, ly - 1, w / 2, row); ctx.globalAlpha = 1; }
-      ink(q.w, lx, ly, both ? w : w / 2, row, { mid: both });
-      if (both) i++;
-    }
-  }
-  /** A gap in the floor: bare paper with a broken pencil line round it and a few crumbs; it closes in at the end. */
+  /** One word at one size, never squeezed: `x` its left end, `cy` its middle. Measured by `pen.wide`, cut by `pen.fit`. */
+  const pen = {
+    font: (size) => `700 ${size}px ${family()}`,
+    wide(word, size) { if (!word) return 30; ctx.save(); ctx.font = pen.font(size); const w = Math.ceil(ctx.measureText(word).width); ctx.restore(); return w; },
+    fit(word, size, room) { if (!word || pen.wide(word, size) <= room) return word; const c = Array.from(word); while (c.length > 1 && pen.wide(`${c.join("").trim()}…`, size) > room) c.pop(); return `${c.join("").trim()}…`; },
+    write(word, x, cy, size, colour = INK) {
+      if (!word) { ctx.fillStyle = colour; for (let q = 0; q < 28; q += 2) ctx.fillRect(R(x + q), R(cy + Math.sin(q * 0.9) * 3), 2, 1); return; }
+      ctx.save(); ctx.direction = rightToLeft(word) ? "rtl" : "ltr"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = colour; ctx.font = pen.font(size); ctx.fillText(word, R(x), R(cy)); ctx.restore();
+    },
+  };
   function gap(g, now, T) {
     const r = g.r * clamp(Math.min((T - g.at) / 0.25, Math.max(0.2, (g.until - T) / 1.2))), calm = wantsCalm();
     ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(R(g.x), R(g.y), r, 0, Math.PI * 2); ctx.fill();
@@ -126,30 +126,15 @@ export function bossDress({ ctx, strip, want = () => null }) {
         for (const q of s.floor) ink(q.w, q.x - 34, q.y - 8, 68, 15, { colour: PAPER, mid: true }); // (the floor is back, the word on it in chalk)
         for (const g of s.gaps) gap(g, now, T);
         if (!k) return;
-        const w = PAGE.w * k, h = PAGE.h * k, x0 = R(x - w / 2), y0 = R(y - h / 2);
-        ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.fillRect(x0 + 4, y0 + 5, R(w), R(h));
-        ctx.fillStyle = EDGE; ctx.fillRect(x0 - 2, y0 - 2, R(w) + 4, R(h) + 4);
-        ctx.fillStyle = PAPER; ctx.fillRect(x0, y0, R(w), R(h));
+        const lift = f.act && f.act.move === "page_half" && s.half ? s.half.lane : -1, up = lift >= 0 ? R(12 * Math.min(1, f.act.t / 0.85)) : 0;
+        PAGE.lanes.forEach((l, i) => { // one strip in three lanes, each where the rule has it
+          const w = R(l.w * k), x0 = R(x + l.x), y0 = R(y + l.y * k - PAGE.deep / 2);
+          ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.fillRect(x0 + 2, y0 + 3, w, PAGE.deep);
+          ctx.fillStyle = EDGE; ctx.fillRect(x0 - 1, y0 - 1 - (i === lift ? up : 0), w + 2, PAGE.deep + 2); ctx.fillStyle = PAPER; ctx.fillRect(x0, y0 - (i === lift ? up : 0), w, PAGE.deep);
+        });
         if (k < 1) return;
-        ctx.fillStyle = RULE; const row = (PAGE.h - 25) / 8; for (let q = 0; q < 8; q++) ctx.fillRect(x0 + 2, R(y0 + 22 + (q + 1) * row), R(w) - 4, 1);
-        ctx.fillStyle = MARGIN; ctx.fillRect(x0 + 10, y0 + 2, 1, R(h) - 4);
-        ctx.fillStyle = INK; const shut = f.hurt && !wantsCalm(), blink = shut || Math.floor(now / 200) % 17 === 0; // (its face, at the head of the page)
-        for (const dx of [-14, 14]) ctx.fillRect(R(x + dx) - 3, y0 + (blink ? 11 : 6), 6, blink ? 2 : 10);
-        ctx.fillRect(R(x) - 5, y0 + 17, 10, 2);
-        lines(s.words, x0 + 13, y0 + 22, w - 16, row);
-        const c = f.leaving ? null : s.clean, raise = f.act && f.act.move === "page_half" ? Math.min(1, f.act.t / 0.85) : 0;
-        if (c) { // the half it rubbed clean: bare again, a broken line round it, as a gap
-          const cx = c.dx < 0 || c.dy ? x0 : R(x), cy = c.dy < 0 || c.dx ? y0 : R(y), cw = c.dx ? w / 2 : w, ch = c.dy ? h / 2 : h;
-          ctx.save(); ctx.globalAlpha = 0.82; ctx.fillStyle = PALE; ctx.fillRect(cx, cy, cw, ch); ctx.globalAlpha = 1;
-          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = wantsCalm() ? 0 : -now / 60; ctx.strokeRect(cx + 2, cy + 2, cw - 4, ch - 4); ctx.restore();
-          for (let q = 0; q < c.left; q++) { ctx.fillStyle = EDGE; ctx.fillRect(R(cx + cw * 0.2), R(cy + ch * 0.3 + q * 9), R(cw * 0.6), 1); }
-        }
-        const z = raise && s.half; // the half being lifted: it rises off the floor, its shadow under it
-        if (z) {
-          const cx = z.dx < 0 || z.dy ? x0 : R(x), cy = z.dy < 0 || z.dx ? y0 : R(y), cw = z.dx ? w / 2 : w, ch = z.dy ? h / 2 : h, up = R(9 * raise);
-          ctx.fillStyle = "rgba(20, 10, 38, .45)"; ctx.fillRect(cx, cy, cw, ch);
-          ctx.fillStyle = EDGE; ctx.fillRect(cx - 1, cy - up - 1, cw + 2, ch + 2); ctx.fillStyle = PALE; ctx.fillRect(cx, cy - up, cw, ch);
-        }
+        laneWords(s, lift, pen).forEach((q) => pen.write(q.w, x + q.x, y + q.y, WORD));
+        const c = f.leaving ? null : s.clean; if (c) { const l = PAGE.lanes[c.lane]; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeRect(R(x + l.x) + 1, R(y + l.y - PAGE.deep / 2) + 1, l.w - 2, PAGE.deep - 2); ctx.setLineDash([]); }
       },
       picture(f, now, fr, x, y) {
         const s = f.show;
@@ -159,7 +144,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
         if (f.face > 0) { ctx.save(); ctx.scale(-1, 1); }
         ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -R(fr.size / 2), -fr.size + 6, fr.size, fr.size);
         if (f.face > 0) ctx.restore();
-        lines(s.words, -23, -83, 46, 9, 0, 4); lines(s.words, -23, -31, 46, 9, 4, 8); // (above its eyes, then under its mouth; the rest once it lies down)
+        flow(s.words, [{ x: -23, y: -74, w: 46 }, { x: -23, y: -20, w: 46 }], pen).forEach((q) => pen.write(q.w, q.x, q.y, WORD)); // (above its eyes, then under its mouth)
         ctx.restore();
         return R(fr.size * k) - 6;
       },
@@ -167,18 +152,12 @@ export function bossDress({ ctx, strip, want = () => null }) {
         const s = f.show, q = s.fresh;
         if (s.fold && s.fold.t < 0.25) { // the slap: scraps of paper fly from its edge
           const t = s.fold.t / 0.25, c = s.fold;
-          for (let i = 0; i < 20; i++) { const u = i / 19 - 0.5, ex = f.x + (c.dx ? (c.dx * PAGE.w) / 2 : u * PAGE.w), ey = f.y + (c.dy ? (c.dy * PAGE.h) / 2 : u * PAGE.h); ctx.fillStyle = i % 2 ? PALE : PAPER; ctx.fillRect(R(ex + c.dx * 26 * t + (i % 3) * 3), R(ey + c.dy * 20 * t - 18 * Math.sin(Math.PI * t)), 4, 3); }
+          for (let i = 0; i < 20; i++) { const l = PAGE.lanes[c.lane], ex = f.x + l.x + (l.w * i) / 19, ey = f.y + l.y + (i % 2 ? 12 : -12); ctx.fillStyle = i % 2 ? PALE : PAPER; ctx.fillRect(R(ex), R(ey + (i % 2 ? 10 : -10) * t - 18 * Math.sin(Math.PI * t)), 4, 3); }
         }
         if (!q || !q.w) return;
         const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t; // the word itself, for a moment, large enough to read
         ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
         const w = 118, bx = R(q.x - w / 2), by = R(q.y - up - big - 12);
-        if (s.page === "lies") { // on the line where it is being written, on a slip of paper, so that no other word shows through; then it shrinks into its place
-          const i = Math.max(0, s.words.length - 1), row = (PAGE.h - 25) / 8, ly = f.y - PAGE.h / 2 + 22 + (Math.floor(i / 2) + 0.5) * row, k = t < 0.7 ? 1 : 1 - 0.7 * ((t - 0.7) / 0.3);
-          const x = f.x + (t < 0.7 ? 0 : (i % 2 ? 1 : -1) * 34 * ((t - 0.7) / 0.3)), pw = 126 * k, ph = 20 * k;
-          ctx.globalAlpha = 1; ctx.fillStyle = q.echo ? "#f9c22b" : INK; ctx.fillRect(R(x - pw / 2) - 2, R(ly - ph / 2) - 2, R(pw) + 4, R(ph) + 4); ctx.fillStyle = PALE; ctx.fillRect(R(x - pw / 2), R(ly - ph / 2), R(pw), R(ph));
-          ink(q.w, x - pw / 2 + 3, ly - ph / 2, pw - 6, ph, { mid: true }); ctx.restore(); return;
-        }
         ctx.lineJoin = "round";
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
         ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? "#f9c22b" : PALE });
@@ -263,7 +242,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
   Object.assign(DRESS, { storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   const last = dressLast({ ctx, want, puff, ...more.tools });
   const tale = dressTale({ ctx, cut, puff, ink, ...more.tools, ...last.tools });
-  const serpent = feature("adv_boss_art") ? serpentDress({ ctx, want, base: DRESS.page, ink }) : null; // (Blank Page: `page` in his own fight, `scroll` in today's)
+  const serpent = feature("adv_boss_art") ? serpentDress({ ctx, want, base: DRESS.page, ink, pen }) : null; // (Blank Page: `page` in his own fight, `scroll` in today's)
   const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, OWN = { storm, hears, halves, junk, ...(serpent || {}) }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk, mines: serpent && serpent.page } : {}; // (drawn whole, bossart.js; asked for as their area opens)
   Object.assign(DRESS, { hears, halves, junk, tale: tale.tale, ...(serpent || {}) }); // (advboss-dress3.js, advboss-dress4.js)
   const rowOf = (f) => dressOf(f) || (serpent && f && f.boss === "blank_page" && !f.show ? "scroll" : null);

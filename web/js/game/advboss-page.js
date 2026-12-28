@@ -6,25 +6,27 @@
 //   the gaps       where it rubs out, the floor is left blank for a while. Stand in a gap as you write and the mine says
 //                  your word back: it is written once more, larger. That fills the gap, and the floor has the word on it.
 //                  So: step out of the circle, then back into the gap it left
-//   half beaten    it lies down, as wide as a room, and you walk about on it. It lifts the half you are on and slaps it
-//                  down, and that half is rubbed clean: a gap like the others, so cross over, then back
+//   half beaten    it lies down, one strip folded into three lanes, and you walk about on it. It lifts the lane you are on
+//                  and slaps it down, and that lane is rubbed clean: a gap like the others, so step off it, then back
 //   the same attack twice running writes over the word before it, so it fills the page only half as fast (never not at all)
 // Few cards: the same word may be written again and again, and counts the same. No card (a free attack, a burn): a pen
 // stroke. No screen code. Drawing: advboss-dress.js. Today's fight stays in advfoes.js (`mines`).
 import { HIT_UP, once, pending, row } from "./advmini-kit.js";
 
+const HIT_R = 5; // (crowdbattle.js HIT_R: how far round a creature's middle it is hit)
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const PAGE = {
   hp: 480, atk: 24, def: 22, every: 2,
   slots: 16,                                       // the places for words on it (8 lines of two)
   gapR: 34, gapS: 12, gaps: 3, holds: 2, over: 0.5, // a gap: its size; how long it stays; how many at once; the words it takes; what the same attack twice running counts for
   echo: 2, echoAt: 0.7, plain: 0.6,               // the echo writes this share again, this much later; what a word counts for otherwise
-  half: 0.5, layS: 1.1, w: 144, h: 100,            // lying down: from this share of its health; how long it takes; its size on the floor
-  foldWarn: 1.7, foldS: 1.2, clean: 4,             // it slaps one half down: its warning; how long it rests after; the words the clean half takes
+  half: 0.5, layS: 1.1,                            // lying down: from this share of its health; how long it takes
+  lanes: [{ x: -78, w: 126, y: -31 }, { x: -54, w: 108, y: 0 }, { x: -66, w: 128, y: 31 }], deep: 25, // the three lanes of the strip, from its place: left end, length, middle; how deep each is
+  foldWarn: 1.7, foldS: 1.2, clean: 4, edge: 3,    // it slaps one lane down: its warning; how long it rests after; the words the clean lane takes; how far beside it still counts as on it
 };
 export const PAGE_MOVES = [
   row("page_rub", "Rub Out", "dusk", 46, { kind: "circle", r: 38, at: "target" }, { warn: 1.4, after: "page_rub", text: "It rubs out the floor where you stand. Step out, then back into the gap: what you write there echoes." }),
-  row("page_half", "Slap Down", "dusk", 44, { kind: "line", w: PAGE.h, len: PAGE.w / 2 }, { warn: PAGE.foldWarn, after: "page_half", text: "It lifts the half you stand on and slaps it down. Cross to the other half, then write on the one it rubbed clean." }),
+  row("page_half", "Slap Down", "dusk", 44, { kind: "line", w: PAGE.deep - 2 * HIT_R, len: PAGE.lanes[1].w - 2 * HIT_R }, { warn: PAGE.foldWarn, after: "page_half", text: "It lifts the fold you stand on and slaps it down. Step onto another fold, then write on the one it rubbed clean." }),
 ];
 export const PAGE_ROW = {
   boss: "blank_page", name: "Blank Page", element: "dusk", hp: PAGE.hp, atk: PAGE.atk, def: PAGE.def, spd: 16, speed: 0.6, size: 96, reach: 190, every: PAGE.every, letters: 60,
@@ -45,10 +47,17 @@ export const rightToLeft = (s) => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.te
 
 const mem = (f) => f.adv || (f.adv = { mode: "stands", at: 0, gaps: [], echoes: [], last: null });
 const show = (f) => f.show || (f.show = { page: "stands", t: 0, words: [], gaps: [], floor: [], fold: null, fresh: null });
-/** Does (x, y) lie on the page while it is on the floor? */
-export const onPage = (f, x, y, pad = 0) => Math.abs(x - f.x) <= PAGE.w / 2 + pad && Math.abs(y - f.y) <= PAGE.h / 2 + pad;
-/** Whether (x, y) is on the half it has just rubbed clean. */
-export const onClean = (f, s, x, y) => !!(s && s.clean) && onPage(f, x, y) && (s.clean.dx ? (x - f.x) * s.clean.dx : (y - f.y) * s.clean.dy) > 0;
+const LEFT = Math.min(...PAGE.lanes.map((l) => l.x)), RIGHT = Math.max(...PAGE.lanes.map((l) => l.x + l.w)), HALF = PAGE.lanes[2].y + PAGE.deep / 2;
+/** Does (x, y) lie on the strip or between its lanes while it is on the floor? */
+export const onPage = (f, x, y, pad = 0) => x - f.x >= LEFT - pad && x - f.x <= RIGHT + pad && Math.abs(y - f.y) <= HALF + pad;
+/** The lane (x, y) is on, or the nearest one: 0 (beside its head) to 2 (on the rod). */
+export const laneAt = (f, y) => PAGE.lanes.reduce((b, l, i) => (Math.abs(y - f.y - l.y) < Math.abs(y - f.y - PAGE.lanes[b].y) ? i : b), 0);
+/** Whether (x, y) is on lane `i`. */
+export const onLane = (f, i, x, y, pad = 0) => { const l = PAGE.lanes[i]; return x - f.x >= l.x - pad && x - f.x <= l.x + l.w + pad && Math.abs(y - f.y - l.y) <= PAGE.deep / 2 + pad; };
+/** Whether (x, y) is on the lane it has just rubbed clean. */
+export const onClean = (f, s, x, y) => !!(s && s.clean) && onLane(f, s.clean.lane, x, y, PAGE.edge);
+/** Where lane `i` hurts as it comes down: the rule adds a creature's own width all round, so with feet on the lane one is hit, with feet beside it one is not. */
+export const laneZone = (f, i) => { const l = PAGE.lanes[i]; return { x: f.x + l.x + HIT_R, y: f.y + l.y - HIT_UP, dx: 1, dy: 0, w: PAGE.deep - 2 * HIT_R, len: l.w - 2 * HIT_R, blocked: false }; };
 /** The gap someone stands in. */
 export const gapAt = (s, x, y) => ((s && s.gaps) || []).find((g) => Math.hypot(g.x - x, g.y - y) <= g.r) || null;
 /** The words fill as many places as its health has gone: the newest word takes the new ones (an echo takes more). */
@@ -62,8 +71,8 @@ function roomFor({ f, me, api }) {
   for (let k = 0; k < 150; k++) {
     const r = 14 * Math.sqrt(k), g = k * 2.4, x = f.x + Math.cos(g) * r, y = f.y + Math.sin(g) * r; let n = 0;
     if (!api.canStand(x, y)) continue;
-    for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) if (api.canStand(x + (i * PAGE.w) / 8.6, y + (j * PAGE.h) / 6.6)) n++;
-    const stone = Math.abs(x - w.x) < PAGE.w / 2 + 22 && y - w.y > -PAGE.h / 2 - 6 && y - w.y < PAGE.h / 2 + 50;
+    for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) if (api.canStand(x - 8 + i * 17, y + j * 15)) n++;
+    const stone = Math.abs(x - 8 - w.x) < 94 && y - w.y > -56 && y - w.y < 100;
     const score = (n / 63) * 1.6 - r / 420 - (stone ? 0.6 : 0) - (api.blocked(me.x, me.y - HIT_UP, x, y - HIT_UP) ? 0.5 : 0);
     if (!best || score > best.score) best = { x, y, score };
   }
@@ -75,12 +84,12 @@ export const PAGE_ROLES = {
     const { a, f, me, d, api } = ctx, s = mem(f);
     if (s.mode === "lies") {
       if (!api.canAttack() || pending(a, f)) return;
-      if (onPage(f, me.x, me.y, 30) && s.last !== "page_half") { // the half you are on, left or right, top or foot, whichever you are further into
-        const u = (me.x - f.x) / PAGE.w, w = (me.y - f.y) / PAGE.h, side = Math.abs(u) >= Math.abs(w) ? [Math.sign(u) || 1, 0] : [0, Math.sign(w) || 1];
+      if (onPage(f, me.x, me.y, 30) && s.last !== "page_half") { // the lane you are on, or the nearest; settled now, however you move
+        const lane = laneAt(f, me.y);
         s.last = "page_half"; api.attack("page_half");
         const z = a.zones.filter((q) => q.foe === f.id && q.move === "page_half" && !q.landed).pop();
-        if (z) Object.assign(z, { x: f.x, y: f.y, dx: side[0], dy: side[1], w: (side[0] ? PAGE.h : PAGE.w) - 8, len: (side[0] ? PAGE.w : PAGE.h) / 2 - 4, blocked: false });
-        show(f).half = { dx: side[0], dy: side[1] };
+        if (z) Object.assign(z, laneZone(f, lane), { lane });
+        show(f).half = { lane };
         return;
       }
       s.last = "margin_lines"; api.attack("margin_lines");
@@ -103,7 +112,7 @@ export const PAGE_AFTER = {
   } },
   page_half: { landed({ f, z, api }) {
     const s = mem(f);
-    s.fold = { dx: z.dx, dy: z.dy, at: api.time }; s.clean = { dx: z.dx, dy: z.dy, left: PAGE.clean }; f.nextAt = Math.max(f.nextAt, api.time + PAGE.foldS + 0.5);
+    s.fold = { lane: z.lane, at: api.time }; s.clean = { lane: z.lane, left: PAGE.clean }; f.nextAt = Math.max(f.nextAt, api.time + PAGE.foldS + 0.5);
   } },
 };
 export const PAGE_TICK = {
@@ -120,7 +129,7 @@ export const PAGE_TICK = {
     }
     if (s.echoes.length) s.echoes = s.echoes.filter((e) => !e.done);
     if (v.fresh && T - v.fresh.at > 1) v.fresh = null;
-    if (s.fold) { const k = (T - s.fold.at) / PAGE.foldS; v.fold = k < 1 ? { dx: s.fold.dx, dy: s.fold.dy, t: k } : null; if (k >= 1) s.fold = null; }
+    if (s.fold) { const k = (T - s.fold.at) / PAGE.foldS; v.fold = k < 1 ? { lane: s.fold.lane, t: k } : null; if (k >= 1) s.fold = null; }
     if (f.leave) return false;
     if (s.mode === "stands" && f.hp <= f.max * PAGE.half && !f.act && !pending(a, f) && !api.shielded()) {
       s.mode = "falls"; s.at = T; s.from = { x: f.x, y: f.y }; s.to = roomFor(ctx); s.gaps = [];

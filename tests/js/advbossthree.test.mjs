@@ -151,12 +151,12 @@ test("in a gap the word echoes and is written again; the same attack twice runni
   put(a, g.x, g.y); assert.ok(write(a, f, "fish", "cinder", 40) > 0); assert.equal(f.adv.gaps.includes(g) && g.left > 0, false, "the gap is full"); assert.ok(f.show.floor.some((q) => q.w === "fish"));
   run(a, 1); put(a, g.x + 90, g.y); const x = write(a, f, "one", "shot", 40), y = write(a, f, "two", "shot", 40); assert.ok(near(y, x * PAGE.over) && y > 0);
 });
-test("half full it lies down; the half it slaps is rubbed clean, and what is written there echoes", () => {
+test("half full it lies down; the lane it slaps is rubbed clean, and what is written there echoes", () => {
   for (const seed of [1, 2, 3, 4]) {
     const { a, f } = open("mines", seed); run(a, 1); f.hp = f.max * 0.49; let z = null;
-    run(a, 30, () => { if (f.adv.mode === "lies") put(a, f.x + 40, f.y + 6); z = a.zones.find((q) => q.move === "page_half") || z; return !!(f.adv.clean); });
-    assert.equal(f.adv.mode, "lies", `seed ${seed}`); assert.ok(z && z.dx === 1 && z.warn >= 1.5, "the half you were on"); assert.ok(onPage(f, f.x + 40, f.y) && onClean(f, f.adv, f.x + 40, f.y) && !onClean(f, f.adv, f.x - 40, f.y));
-    f.nextAt = 1e9; put(a, f.x + 40, f.y); write(a, f, "sea", "tackle", 20); assert.equal(f.adv.echoes.length, 1); run(a, 1.2); put(a, f.x - 40, f.y); write(a, f, "sky", "cinder", 20); assert.equal(f.adv.echoes.length, 0);
+    run(a, 30, () => { if (f.adv.mode === "lies") put(a, f.x + 20, f.y + 34); z = a.zones.find((q) => q.move === "page_half") || z; return !!(f.adv.clean); });
+    assert.equal(f.adv.mode, "lies", `seed ${seed}`); assert.ok(z && z.lane === 2 && z.warn >= 1.5, "the lane you were on"); assert.ok(onPage(f, f.x + 40, f.y) && onClean(f, f.adv, f.x + 40, f.y + 31) && !onClean(f, f.adv, f.x + 40, f.y));
+    f.nextAt = 1e9; put(a, f.x + 20, f.y + 31); write(a, f, "sea", "tackle", 20); assert.equal(f.adv.echoes.length, 1); run(a, 1.2); put(a, f.x, f.y); write(a, f, "sky", "cinder", 20); assert.equal(f.adv.echoes.length, 0);
   }
 });
 
