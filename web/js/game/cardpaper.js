@@ -9,6 +9,9 @@ export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? 3 : 2);
 /** The sheet's size in game pixels, `foot` px longer than the card. */
 export const sheetOf = (cardW, cardH, foot, s) => ({ w: Math.floor(cardW / s), h: Math.floor((cardH + foot) / s) });
 
+/** (prototype battle_stone) On the stone wall the card's pixels are the wall's own: whole on every screen (game/stonelook.js --st). */
+const stepIn = (el) => { const wrap = el.closest && el.closest(".stone"); return wrap ? parseFloat(wrap.style.getPropertyValue("--st")) || 0 : 0; };
+
 /** An answer's words in its button: as large as fit (the word 16 px, the line under it 12), on two lines before they are ever cut. */
 export function fitLabel(x) {
   const room = x.parentElement.clientWidth - 16;
@@ -55,7 +58,7 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     const actions = el.querySelector(".rv-actions"), wrap = card.offsetParent, stage = wrap && wrap.offsetParent;
     if (!actions || !stage || !card.offsetWidth) return;
     fit();
-    const s = scaleOf(el.clientWidth, el.clientHeight);
+    const s = stepIn(el) || scaleOf(el.clientWidth, el.clientHeight);
     el.style.setProperty("--pc-s", `${s}px`);
     el.style.setProperty("--pc-w", `${card.offsetWidth}px`);
     const end = actions.offsetHeight ? actions.offsetTop + actions.offsetHeight - (parseFloat(getComputedStyle(actions).paddingBottom) || 0) + 9 * s : 0;

@@ -1,0 +1,138 @@
+// Where everything lies on the stone and bronze battle screen (prototype battle_stone; the owner, 2026-12-28), in game
+// pixels: one is 3 px of the screen, or the nearest size that is whole on this screen (stepOf). One screen for every kind of
+// battle: stonelook.js paints the wall by it, css/stone.css puts the page's own buttons and words on it. Pure: no page here.
+//
+// The owner's rules: at least GAP between any two parts (8 px of quiet stone); one row while fighting, Jump and the 48 px
+// Auto aim; one row over an open card; the vine frieze whole or not at all. The numbers are the artist's
+// (battle-ui NOTES.md), made to follow the screen's size.
+
+export const GAP = 3;           // 9 px
+export const FRIEZE = { w: 69, h: 14 };
+export const TOP = 22;          // the frame's first row: the names and the bars are above it
+const PIC = 27;                 // the picture's first row
+export const CARD = { w: 33, h: 46 }; // a card of the hand, in its own pixels
+
+/** The screen's size of a game pixel: 3 px, whole on this screen whatever its density. */
+export const stepOf = (dpr = 1) => Math.max(1, Math.round(3 * dpr)) / dpr;
+/** Is the picture beside the buttons (a computer, a phone on its side) or over them? As app.css's own rules say it. */
+export const isWide = (w, h) => w >= 900 || (w > h && h <= 560);
+
+const box = (x, y, w, h) => ({ x, y, w, h });
+export const flip = (r, W) => (r ? { ...r, x: W - r.x - r.w } : r);
+
+/** `W` by `H` game pixels, `step` px each. `now`: "fight", "card" (one of the player's own is open) or "choice" (four answers in its
+ *  place). `jump`, `aim`: are there these buttons; `pause`; `boss`: the foe's bar is the long one; `turn`: "foe" when the other
+ *  side attacks; `hints`: the question has buttons of its own. Left to right; see `mirrored`. */
+export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, step = 3 } = {}) {
+  const roomy = wide && H >= 187; // (a computer; a phone on its side has no room to spare)
+  // the column beside the picture
+  let k = 3, cw = W;
+  if (wide) {
+    const half = Math.floor(W / 2);
+    if (roomy) for (const n of [6, 5, 4]) if (117 * n <= half * 3 - 18 && // (its cards at the closest)
+      H >= 100 + Math.ceil(((n - 3) * CARD.h) / 3)) { k = n; break; }
+    const full = Math.min(half, Math.ceil(handWide(k) / 3) + 6);
+    cw = roomy ? Math.max(134, full) : now === "fight" ? Math.min(118, half + 10) : Math.min(128, half + 14);
+  }
+  const X = wide ? W - cw : 0, Wl = wide ? X - GAP : W; // (the column's left edge; the picture side's width)
+  const L = { W, H, wide, now, X, cw, pic: null, frieze: null, hand: null };
+  const row = now === "fight" ? fight(L, { jump, aim, k, roomy }) : now === "card" ? card(L, { roomy }) : choice(L, { roomy, turn, hints });
+  const last = wide ? H - 7 : row;
+  L.last = last;
+  // the top: two names, two bars, the pause between them, the close at the end
+  const mid = boss ? 35 : Math.floor(Wl / 2) - 16, bar = boss ? 30 : Math.min(41, mid - 5);
+  L.me = box(2, 2, mid - 5, 6);
+  L.meBar = box(2, 10, bar, 6);
+  L.pause = pause ? box(mid, 8, 11, 9) : null;
+  L.foeBar = boss ? box(mid + 14, 10, Wl - 17 - mid - 14, 6) : box(Wl - 23 - bar, 10, bar, 6);
+  L.foe = box(mid + 14, 2, Wl - 17 - mid - 14, 6);
+  L.notches = boss ? [1, 2].map((n) => L.foeBar.x + Math.floor(((L.foeBar.w - 1) * n) / 3)) : [];
+  L.exit = box(Wl - 13, 7, 11, 9);
+  L.frame = box(0, TOP, Wl, last + 1 - TOP);
+  L.pic = box(5, PIC, Wl - 10, last - 4 - PIC);
+  L.step = step;
+  return L;
+}
+/** Four cards side by side, a little over one another, `k` px to a card's pixel. */
+export const handWide = (k) => 3 * handStep(k) + CARD.w * k;
+export const handStep = (k, room = 1e9) => Math.min(Math.round(30.6 * k), Math.floor((room - CARD.w * k) / 3));
+
+/** The hand, one row over it, the line under it. */
+function fight(L, { jump, aim, k, roomy }) {
+  const { X, cw, H, wide, W } = L;
+  const high = Math.ceil((CARD.h * k) / 3) + 4; // (its outer cards lie 8 px lower)
+  // Jump and Auto aim in one row; a battle without a jump has the vine there instead, and nothing twice
+  const rowH = 16, all = rowH + GAP + (jump ? FRIEZE.h + GAP : 0) + high + GAP + 12;
+  let y;
+  if (wide) y = Math.max(6, Math.floor((H - all) / 2));
+  else y = H - all;
+  const row = y, w = cw - 4 - (aim ? 16 + GAP : 0), x = X + 2;
+  if (jump) L.jump = box(x, y, w, rowH);
+  else L.frieze = box(x, y + 1, w, FRIEZE.h);
+  if (aim) L.aim = box(X + cw - 18, y, 16, 16);
+  y += rowH + GAP;
+  if (jump) { L.frieze = box(x, y, cw - 4, FRIEZE.h); y += FRIEZE.h + GAP; }
+  L.hand = { ...box(x, y, cw - 4, high), k };
+  y += high + GAP;
+  L.status = box(x, y, cw - 4, 12);
+  L.lamp = box(X + 4, L.hand.y - 1, cw - 8, high);
+  L.pool = wide ? box(X, row - 4, cw, all + 8) : box(0, row - 7, W, H - row + 7);
+  if (roomy && row >= 64 + 10 + 2) L.reliefs = [box(X + Math.floor((cw - 104) / 2), row - 74, 104, 64), box(X + Math.floor((cw - 104) / 2), y + 22, 104, 64)].filter((r) => r.y + r.h <= H);
+  return row - 8;
+}
+
+/** An open card, one row over it. */
+function card(L, { roomy }) {
+  const { X, cw, H, wide, W } = L;
+  const ch = wide ? Math.min(H - 14 - 4, roomy ? Math.round(cw * 1.1) : 112) : Math.max(Math.min(112, H - 88), Math.floor(H * 0.398));
+  const cy = wide ? Math.max(16, Math.floor((H - ch - 14) / 2) + 14) : H - 4 - ch;
+  const r0 = cy - (!wide && H >= 260 ? 18 : 14);
+  const end = X + cw;
+  L.card = box(X + 4 - (wide ? 1 : 0), cy, cw - 8 + (wide ? 2 : 0), ch);
+  L.prog = box(X + 2, r0, cw - 84, 11);
+  L.clock = box(end - 79, r0, 47, 11);
+  L.undo = box(end - 29, r0, 12, 11);
+  L.gear = box(end - 14, r0, 12, 11);
+  L.dock = box(X, r0, cw, H - r0);
+  L.lamp = L.card;
+  L.pool = wide ? box(X, r0 - 4, cw, ch + 22) : box(0, r0 - (H >= 260 ? 12 : 7), W, H);
+  return r0 - (!wide && H >= 260 ? 13 : 8);
+}
+
+/** Four answers on a slab where the card would be; who attacks, the attack and the seconds in the row over it. */
+function choice(L, { roomy, turn, hints }) {
+  const { X, cw, H, wide, W } = L;
+  const vine = !hints && (wide ? H >= 160 : H >= 250); // (whole or not at all; a question's own buttons take its place)
+  const rows = vine ? FRIEZE.h + GAP : hints ? 16 + GAP : 0;
+  const sh = wide ? Math.min(H - 11 - GAP - rows - 6, roomy ? 130 : 110) : Math.max(101, Math.round(H * 0.39));
+  const all = 11 + GAP + rows + sh, y = wide ? Math.max(3, Math.floor((H - all) / 2)) : H - GAP - all;
+  const end = X + cw;
+  if (turn === "foe") L.turn = box(X + 2, y, cw - 23, 11); // ("... attacks: defend!" says it all: no move's name)
+  else { L.turn = box(X + 2, y, 44, 11); L.match = box(X + 49, y, cw - 70, 11); }
+  L.secs = box(end - 18, y, 16, 11);
+  if (vine) L.frieze = box(X + 2, y + 14, cw - 4, FRIEZE.h);
+  if (hints) L.hints = box(X + 2, y + 14, cw - 4, 16);
+  const sy = y + 11 + GAP + rows;
+  L.slab = box(X + 2, sy, cw - 4, sh);
+  L.time = box(X + 8, sy + 5, cw - 16, 4);
+  const aw = Math.floor((cw - 16 - 4) / 2);
+  L.answers = [0, 1, 2, 3].map((i) => box(X + 8 + (i % 2) * (cw - 16 - aw), sy + sh - 57 + (i > 1 ? 26 : 0), aw, 22));
+  L.dock = box(X, y, cw, H - y);
+  L.lamp = box(X + 4, sy, cw - 8, sh);
+  L.pool = wide ? box(X, y - 4, cw, all + 8) : box(0, y - 7, W, H);
+  return y - 8;
+}
+
+const RECTS = ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "dock", "turn", "match", "secs", "hints", "slab", "time"];
+/** The same for a language written from the right: the whole screen turned round (the cards of the hand keep their order). */
+export function mirrored(L) {
+  const M = { ...L };
+  for (const k of RECTS) if (L[k]) M[k] = flip(L[k], L.W);
+  if (L.answers) M.answers = L.answers.map((r) => flip(r, L.W));
+  return M;
+}
+/** The parts one sees, for the gaps between them: those of the wall, not what lies on the picture or on a slab. */
+export function partsOf(L) {
+  const top = [["me", { x: L.me.x, y: L.me.y, w: Math.max(L.me.w, L.meBar.w), h: 14 }], ["foe", { x: Math.min(L.foe.x, L.foeBar.x), y: 2, w: Math.max(L.foe.w, L.foeBar.w), h: 14 }]];
+  return [...top, ...["pause", "exit", "frame", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "turn", "match", "secs", "hints", "slab"].filter((k) => L[k]).map((k) => [k, L[k]])];
+}

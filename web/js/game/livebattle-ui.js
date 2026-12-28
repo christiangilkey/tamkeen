@@ -70,6 +70,7 @@ import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
+import { endWall, stoneLook } from "./stonelook.js";
 import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -271,6 +272,7 @@ export function runLiveBattle(setup, vocab) {
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
   const HAND = feature("cards_hand") && feature("papyrus_cards") && (SAME || ADV); // (prototype) the four moves as a fanned hand of cards (cardhand.js; app.css "a hand of cards")
   const SEALS = HAND && ADV && feature("cards_seals"); // (prototype) an attack's upgrades as wax seals on its card (papyruscard.js)
+  const STONE = SAME && feature("papyrus_cards") && feature("battle_stone"); // (prototype) carved stone and bronze: stonelook.js, css/stone.css
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
@@ -337,6 +339,8 @@ export function runLiveBattle(setup, vocab) {
     $(".lb-arena").append($(".lb-extra")); // (the potion: over the picture's corner, where Adventure's relic is)
     if (!ADV) $(".lb-side").classList.add("no-jump");
   }
+  const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
+  if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
   if (DOCKED) { $(".lb-quiz").classList.add("rp-dock", "lb-choice"); el.append($(".lb-quiz")); }
@@ -2266,8 +2270,9 @@ export function runLiveBattle(setup, vocab) {
       const whose = ADV && side === "foe" ? hud.foe : "";
       bar.style.transition = card.dataset.whose === String(whose) ? "" : "none";
       card.dataset.whose = String(whose);
-      bar.style.width = `${pct}%`;
-      card.classList.toggle("low", pct <= 20);
+      const wide = stone ? stone.fill(side, hp > 0 ? Math.max(0.02, hp / max) : 0) : `${pct}%`;
+      if (bar.style.width !== wide) bar.style.width = wide;
+      card.classList.toggle("low", pct <= (STONE ? 25 : 20));
       if (ADV && side === "foe") card.classList.toggle("nobody", hud.foe === null); // (nobody met yet: no name and no empty bar)
       const key = `${v.index[side]}|${c.type}${ADV ? `|${f.name}` : ""}`; // (Adventure: the foe fought changes)
       if (card.dataset.key !== key) {
@@ -2303,7 +2308,7 @@ export function runLiveBattle(setup, vocab) {
       const pk = alive.join();
       if (pips.dataset.k !== pk) {
         pips.dataset.k = pk;
-        pips.innerHTML = alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
+        pips.innerHTML = STONE ? alive.map((up) => `<i class="st-dot${up ? "" : " out"}"></i>`).join("") : alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
         pips.title = t("{0} of {1} still standing", alive.filter(Boolean).length, alive.length);
       }
     }
@@ -2343,7 +2348,8 @@ export function runLiveBattle(setup, vocab) {
         what.textContent = short;
         line.append(what);
         box.append(line);
-        const more = short !== full;
+        const more = short !== full || STONE;
+        if (STONE) groundTablet(box, tr);
         box.classList.toggle("more", more);
         box.classList.remove("open");
         if (more) {
@@ -2371,6 +2377,15 @@ export function runLiveBattle(setup, vocab) {
       cards.title = t("Hint ({0})", v.hints);
     }
     paintMoves();
+  }
+
+  /** (battle_stone) The ground's tablet: only where the ground does something. Its name for two seconds, then its colour alone. */
+  let groundTimer = 0;
+  function groundTablet(box, tr) {
+    clearTimeout(groundTimer);
+    box.classList.toggle("none", !tr.text || tr.text === "No effect.");
+    box.classList.remove("small");
+    groundTimer = setTimeout(() => box.classList.add("small"), 2000);
   }
 
   // The four moves, in their places. Built once a creature steps in; their wait and reach are kept up to date.
@@ -2726,9 +2741,11 @@ export function runLiveBattle(setup, vocab) {
       $(".lbq-cancel")?.remove();
       (DOCKED ? $(".lb-arena") : panel).append(cancel); // (docked: at the picture's foot, where Adventure's is)
     }
-    if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); el.classList.add("rp-on"); }
+    if (STONE && DOCKED) { const m2 = h(`<span class="lbq-match"></span>`); m2.textContent = t(FORM.line); panel.querySelector(".lbq-move").append(m2); }
+    if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); if (!STONE) el.classList.add("rp-on"); }
     box.append(panel);
     box.hidden = false;
+    if (STONE && DOCKED) { el.classList.add("rp-on"); stone.lay(); } // (the slab's place, before the words are fitted into it)
     holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
     // One layout for every question, on your turn and on the rival's (app.css): long text steps down a size in its
     // place instead of making the box taller; who attacks and the move's name each keep to one line.
@@ -3102,7 +3119,8 @@ export function runLiveBattle(setup, vocab) {
     if (tog) {
       tog.hidden = !AIM_SWITCH;
       tog.innerHTML = `${lineIcon(manualAim ? "target" : "bolt", 16)}<span></span>`;
-      tog.querySelector("span").textContent = manualAim ? t("Manual aim") : t("Auto aim");
+      tog.querySelector("span").textContent = STONE ? t("Auto") : manualAim ? t("Manual aim") : t("Auto aim");
+      if (STONE) { tog.setAttribute("aria-label", manualAim ? t("Manual aim") : t("Auto aim")); stone.aim(!manualAim); }
       tog.setAttribute("aria-pressed", manualAim ? "true" : "false");
       tog.title = manualAim ? t("You aim each attack. Tap to let the game aim for you.") : t("Your attacks go at the foe by themselves. Tap to aim them yourself.");
     }
@@ -3555,7 +3573,38 @@ export function runLiveBattle(setup, vocab) {
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
     if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
+    if (STONE) endSlab(box, card, result.won, pay);
   }
+  /** (battle_stone) The end on its slab at the foot of the screen (in the middle beside a wide picture), the wall lit behind it. */
+  let endLight = () => {};
+  function endSlab(box, card, won, pay) {
+    box.classList.toggle("lost", !won);
+    const first = card.querySelector(".lb-end-lines").firstElementChild && [...card.querySelectorAll(".lb-end-lines > div")].find((d) => d.textContent.startsWith("+"));
+    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${pay.coins} coins</span>` : ""}`; }
+    const canvas = h(`<canvas class="st-end" aria-hidden="true"></canvas>`);
+    box.prepend(canvas);
+    let was = "";
+    const lay = () => {
+      const st = stone.step(), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
+      const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(3, Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
+      card.style.width = `${(W - 4) * st}px`;
+      card.style.minHeight = "";
+      card.style.maxHeight = `${Math.floor(full.h / st - foot - 24) * st}px`;
+      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.floor((full.h / st - high) / 2) : Math.floor(full.h / st) - foot - high) * st;
+      Object.assign(card.style, { left: `${x + 2 * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
+      Object.assign(canvas.style, { left: `${x}px`, top: `${y - 20 * st}px` });
+      const key = `${W}/${high}/${y}`;
+      if (key === was) return;
+      was = key;
+      endLight();
+      endLight = endWall(canvas, { W, H: 20 + high + (wide ? 3 : foot + 1), slab: { x: 2, y: 20, w: W - 4, h: high }, mood: won ? "win" : "lose", step: st, calm: calm() });
+    };
+    lay();
+    const seen = new ResizeObserver(lay);
+    for (const n of [box, ...card.children]) seen.observe(n);
+    endStop = () => { seen.disconnect(); endLight(); };
+  }
+  let endStop = () => {};
 
   /** A won raid: every player's creature side by side, with their username (from their device: text only) and their
    * right answers; those whose creatures fainted too, those who left not. */
@@ -3704,6 +3753,7 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
+    if (stone) stone.tick(now, v);
     if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
@@ -3713,6 +3763,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed) return;
     closed = true;
     if (cards) cards.stop();
+    if (stone) { stone.stop(); endStop(); clearTimeout(groundTimer); }
     if (SHOWS) SHOWS.close();
     player.stop();
     stopDevice();

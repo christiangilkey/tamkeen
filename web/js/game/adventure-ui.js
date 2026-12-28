@@ -515,6 +515,7 @@ function summary(a, lines) {
   const r = AB.result(a);
   const p = document.createElement("div");
   p.textContent = r.won ? t("{0} is clear.", t(a.name)) : t("The run ends here.");
+  p.className = "st-over";
   lines.prepend(p);
   const news = skinLine();
   if (news) {
@@ -535,9 +536,16 @@ function summary(a, lines) {
   const ids = Object.keys(r.items);
   if (ids.length) {
     const list = h(`<div class="adv-end-list"></div>`);
-    for (const id of ids) { const s = document.createElement("span"); const it = A.itemById(id); s.append(itemIcon(id), `${t(it.name)}${r.items[id] > 1 ? ` ×${r.items[id]}` : ""}`); list.append(s); }
+    const slots = !!lines.closest(".stone"); // (prototype battle_stone: each in its own small case, its name under a mouse and for a screen reader)
+    for (const id of ids) {
+      const s = document.createElement("span"), it = A.itemById(id), n = r.items[id];
+      if (slots) { s.append(itemIcon(id, true)); s.title = t(it.name); s.setAttribute("role", "img"); s.setAttribute("aria-label", `${t(it.name)}${n > 1 ? ` ×${n}` : ""}`); s.classList.toggle("rare", ["legendary", "guardian", "echo"].includes(it.tier)); if (n > 1) { const b = document.createElement("b"); b.textContent = n; s.append(b); } }
+      else s.append(itemIcon(id), `${t(it.name)}${n > 1 ? ` ×${n}` : ""}`);
+      list.append(s);
+    }
     const head = document.createElement("div");
-    head.textContent = t("Items this run (they stay in the run; the Item book remembers them):");
+    head.className = "st-found";
+    head.textContent = slots ? t("Found") : t("Items this run (they stay in the run; the Item book remembers them):");
     lines.append(head, list);
   }
 }
@@ -600,6 +608,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const word = document.createElement("span");
     word.textContent = t("Jump");
     jumpBtn.querySelector("svg").after(word);
+    if (wrap.classList.contains("stone")) { const key = h(`<span class="st-key" aria-hidden="true"><b class="pl-key"></b></span>`); key.firstChild.textContent = t("Space"); jumpBtn.append(key); } // (on a keyboard only: css/stone.css)
     jumpBtn.classList.add("bar");
     jumpBtn.hidden = false;
     wrap.querySelector(".lb-moves").before(jumpBtn);

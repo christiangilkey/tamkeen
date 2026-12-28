@@ -1,0 +1,116 @@
+// The battle screens in carved stone and bronze (prototype battle_stone; the owner, 2026-12-28): where everything lies
+// (stonelayout.js), whole pixels, and that nothing changes with the switch off.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PROTOTYPES } from "../../web/js/prototype.js";
+import { CARD, FRIEZE, GAP, handStep, isWide, layoutOf, mirrored, partsOf, stepOf } from "../../web/js/game/stonelayout.js";
+import { STONE } from "../../web/js/game/stonesheet.js";
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const SCREENS = [[390, 844], [360, 640], [360, 800], [375, 667], [412, 915], [430, 932], [768, 1024], [844, 390], [667, 375], [1024, 768], [1280, 800], [1920, 1080]];
+/** A rule's selectors, those inside :is() left whole. */
+const selectors = (s) => { const out = [""]; let deep = 0; for (const c of s) { if (c === "(") deep++; if (c === ")") deep--; if (c === "," && !deep) out.push(""); else out[out.length - 1] += c; } return out; };
+/** Every screen in every state a battle has. */
+function* all() {
+  for (const [w, h] of SCREENS) for (const o of [{ now: "fight" }, { now: "fight", jump: false }, { now: "fight", aim: false }, { now: "fight", boss: true }, { now: "card" }, { now: "choice", pause: false }, { now: "choice", turn: "foe" }, { now: "choice", hints: true }])
+    yield { w, h, o, L: layoutOf(Math.floor(w / 3), Math.floor((h + 2) / 3), { wide: isWide(w, h), ...o }), name: `${w}x${h} ${JSON.stringify(o)}` };
+}
+const apart = (a, b) => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), a.y - (b.y + b.h), b.y - (a.y + a.h));
+
+test("it waits for the owner behind its own switch, with the two it needs", () => {
+  assert.equal(PROTOTYPES.battle_stone.released, false);
+  assert.match(read("web/js/game/livebattle-ui.js"), /const STONE = SAME && feature\("papyrus_cards"\) && feature\("battle_stone"\);/);
+});
+
+test("off, nothing changes: every rule waits for .stone, and the stylesheet is in both pages and the phone's list", () => {
+  const css = read("web/css/stone.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
+  let seen = 0;
+  for (const m of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of selectors(m[1])) { seen++; assert.match(one.trim(), /^(:root$|\.live-wrap\.stone\.stone\.stone)/, one.trim()); }
+  assert.ok(seen > 90, String(seen));
+  assert.match(css, /:root \{ (--st-[a-z]+: #[0-9a-f]+; )+\}/, "in :root only its own colours");
+  for (const f of ["web/index.html", "mobile/src/index.html"]) assert.ok(read(f).indexOf("css/stone.css") > read(f).indexOf("css/gamelook.css"), f);
+  assert.ok(read("mobile/scripts/build-www.mjs").includes('"css/stone.css"'));
+  const ui = read("web/js/game/livebattle-ui.js");
+  for (const m of ui.matchAll(/^.*\bstone\.(lay|tick|fill|aim|stop|step)\(.*$/gm)) assert.match(m[0], /STONE|if \(stone\)|stone \?|const st = stone/, m[0].trim().slice(0, 100));
+});
+
+test("the artist's numbers at 390 by 844", () => {
+  const f = layoutOf(130, 282, { now: "fight" }), c = layoutOf(130, 282, { now: "card" }), p = layoutOf(130, 282, { now: "choice", pause: false });
+  assert.deepEqual([f.last, f.jump, f.aim, f.frieze.y, f.hand.y, f.status], [173, { x: 2, y: 181, w: 107, h: 16 }, { x: 112, y: 181, w: 16, h: 16 }, 200, 217, { x: 2, y: 270, w: 126, h: 12 }]);
+  assert.deepEqual([f.meBar, f.foeBar, f.pause, f.exit], [{ x: 2, y: 10, w: 41, h: 6 }, { x: 66, y: 10, w: 41, h: 6 }, { x: 49, y: 8, w: 11, h: 9 }, { x: 117, y: 7, w: 11, h: 9 }]);
+  assert.deepEqual([c.last, c.card, c.prog, c.clock, c.undo.x, c.gear.x], [135, { x: 4, y: 166, w: 122, h: 112 }, { x: 2, y: 148, w: 46, h: 11 }, { x: 51, y: 148, w: 47, h: 11 }, 101, 116]);
+  assert.deepEqual([p.last, p.turn, p.match, p.secs, p.frieze.y, p.slab], [130, { x: 2, y: 138, w: 44, h: 11 }, { x: 49, y: 138, w: 60, h: 11 }, { x: 112, y: 138, w: 16, h: 11 }, 152, { x: 2, y: 169, w: 126, h: 110 }]);
+  assert.deepEqual(p.answers.map((r) => [r.x, r.y, r.w, r.h]), [[8, 222, 55, 22], [67, 222, 55, 22], [8, 248, 55, 22], [67, 248, 55, 22]]);
+});
+
+test("at least 8 px of quiet stone between any two parts, all of them on the screen", () => {
+  for (const { L, name } of all()) {
+    const parts = partsOf(L);
+    for (const [i, [a, ra]] of parts.entries()) {
+      for (const [b, rb] of parts.slice(i + 1)) assert.ok(apart(ra, rb) >= GAP, `${name}: ${a} and ${b} are ${apart(ra, rb)} apart ${JSON.stringify([ra, rb])}`);
+      assert.ok(ra.x >= 0 && ra.y >= 0 && ra.x + ra.w <= L.W && ra.y + ra.h <= L.H, `${name}: ${a} on the screen ${JSON.stringify(ra)}`);
+      for (const n of [ra.x, ra.y, ra.w, ra.h]) assert.ok(Number.isInteger(n), `${name}: ${a} in whole pixels`);
+    }
+  }
+  assert.ok(GAP * 3 >= 8);
+});
+
+test("one row while fighting, one row over a card, a finger's size, the picture never squeezed away", () => {
+  for (const { L, o, w, h, name } of all()) {
+    if (o.now === "fight") {
+      const row = [L.jump, L.aim].filter(Boolean);
+      assert.equal(new Set(row.map((r) => r.y)).size, 1, name);
+      assert.ok(row.every((r) => r.h * 3 >= 44 && r.w * 3 >= 44), name);
+      assert.ok(L.hand.y > row[0].y + row[0].h && L.status.y > L.hand.y, name);
+    }
+    if (o.now === "card") assert.equal(new Set([L.prog, L.clock, L.undo, L.gear].map((r) => r.y)).size, 1, name);
+    if (o.now === "choice") assert.ok(L.answers.every((r) => r.h * 3 >= 44 && r.x >= L.slab.x + GAP && r.x + r.w <= L.slab.x + L.slab.w - GAP), name);
+    assert.ok(L.pic.w * 3 >= 240 && L.pic.h * 3 >= (h < 700 ? 90 : 220), `${name}: ${L.pic.w * 3} x ${L.pic.h * 3} (${w})`);
+  }
+});
+
+test("the vine whole or not at all", () => {
+  let without = 0;
+  for (const { L, name } of all()) { if (L.frieze) assert.equal(L.frieze.h, FRIEZE.h, name); else without++; }
+  assert.ok(without);
+});
+
+test("on a computer the hand and the card use the room beside the picture", () => {
+  const f = layoutOf(426, 267, { now: "fight", wide: true }), c = layoutOf(426, 267, { now: "card", wide: true });
+  assert.ok(f.hand.k >= 5, String(f.hand.k));
+  assert.ok(3 * handStep(f.hand.k, f.cw * 3 - 6) + CARD.w * f.hand.k <= f.cw * 3 - 6);
+  assert.ok(f.hand.k * CARD.h <= f.hand.h * 3);
+  assert.ok(c.card.w >= 180 && c.card.h >= 180, JSON.stringify(c.card));
+});
+
+test("right to left the whole wall is turned round, nothing lost", () => {
+  for (const { L, name } of all()) {
+    const M = mirrored(L), back = mirrored(M);
+    assert.deepEqual(back, L, name);
+    for (const [, r] of partsOf(M)) assert.ok(r.x >= 0 && r.x + r.w <= L.W, name);
+    if (L.aim && !L.wide) assert.ok(M.aim.x < 10 && M.exit.x < 10, name);
+  }
+});
+
+test("a game pixel is whole on every screen", () => {
+  for (const d of [1, 1.25, 1.5, 1.75, 2, 2.625, 3, 3.5]) { const s = stepOf(d) * d; assert.ok(Math.abs(s - Math.round(s)) < 1e-9 && Math.abs(stepOf(d) - 3) < 0.35, `${d}: ${stepOf(d)}`); }
+});
+
+test("the pieces: one small sheet, nothing outside it, the vine and the stone of the size the layout takes", () => {
+  const png = readFileSync(new URL("../../web/game-art/battle/ui/stone.png", import.meta.url));
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+  assert.ok(png.length < 40000, `${png.length} bytes`);
+  for (const [n, [x, y, pw, ph]] of Object.entries(STONE)) assert.ok(x + pw <= w && y + ph <= h, n);
+  assert.deepEqual(STONE.frieze_mid.slice(2), [FRIEZE.w, FRIEZE.h]);
+  const look = read("web/js/game/stonelook.js");
+  for (const m of look.match(/const PIECES = \[([^\]]+)\]/)[1].matchAll(/"(\w+)"/g)) assert.ok(STONE[m[1]], m[1]);
+  for (const m of read("web/css/stone.css").matchAll(/var\(--sp-([a-z-]+)\)/g)) assert.ok(look.includes(`"${m[1].replace(/-/g, "_")}"`), m[1]);
+});
+
+test("words on the stone at 7 to 1 or more", () => {
+  const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const ink of ["#ffffff", "#c7dcd0", "#fbff86"]) for (const face of ["#3e3546", "#2e222f", "#374e4a"]) if (!(face === "#374e4a" && ink === "#c7dcd0")) assert.ok(ratio(ink, face) >= 7, `${ink} on ${face}: ${ratio(ink, face).toFixed(1)}`);
+  assert.ok(ratio("#ffffff", "#165a4c") >= 7, "a right answer");
+});
