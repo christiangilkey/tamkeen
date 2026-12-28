@@ -17,6 +17,8 @@ import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import * as FL from "./advfloors.js";
 import { outlineOf } from "./advfloorlight.js";
+import { ALWAYS, RIMMED } from "./foerim.js";
+import { RIM, rimWatch } from "./darkrim.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
@@ -500,6 +502,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.canyon) cn().things(adv, put, seen);
     rimsOn = !!(adv.redGround && adv.redGround.rims);
     foeRim = adv.foeRim || 0;
+    darkHere = adv.darkHere || null;
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     DRESS.things(v, put, seen);
@@ -566,6 +569,31 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       rims.set(art.img, r);
     }
     return r;
+  }
+  // The enemies' new pictures on dark ground (foerim.js): a thin light-blue rim, the picture itself untouched. It never
+  // comes and goes more than once in 0.9 s (rimWatch).
+  const ONE = [[0, 0, 0]], SWARM = [[1, 7, -8], [0, -9, -3], [2, 3, 2]], watch = new Map(), linedBy = new Map();
+  let darkHere = null; // (this frame: whether the ground at x, y is dark; the screen says)
+  function rimFor(f, now) {
+    if (!darkHere || !(RIMMED.has(f.kind) || ALWAYS.has(f.kind))) return null;
+    if (!watch.has(f.id)) { if (watch.size > 200) watch.clear(); watch.set(f.id, rimWatch()); }
+    return watch.get(f.id)(darkHere(f.x, f.y) ? 0 : 255, now) ? `rgb(${RIM})` : ALWAYS.has(f.kind) ? R64.ink : null;
+  }
+  /** A strip with that rim round every frame, each frame 2 px bigger. Made once a colour. */
+  function lined(art, colour) {
+    const key = `${art.img.src || ""}|${colour}`, old = linedBy.get(key);
+    if (old && old.img === art.img) return old.c;
+    let c = null;
+    try {
+      const s = art.size, mk = () => Object.assign(document.createElement("canvas"), { width: art.n * (s + 2), height: s + 2 }), shape = mk(), g = shape.getContext("2d");
+      for (let i = 0; i < art.n; i++) for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + dx, dy, s, s);
+      g.globalCompositeOperation = "source-in"; g.fillStyle = colour; g.fillRect(0, 0, shape.width, s + 2);
+      g.globalCompositeOperation = "source-over";
+      for (let i = 0; i < art.n; i++) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + 1, 1, s, s);
+      c = shape;
+    } catch { /* (no canvas to make it on: the strip as it is) */ }
+    linedBy.set(key, { img: art.img, c });
+    return c;
   }
   /** Whether a foe's own colour is a red or an orange (its row's `look.fill`): the ones a red floor swallows. */
   const warmly = new Map();
@@ -634,7 +662,16 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
       const rim = rimsOn && !f.leaving && warm(f.kind) ? rimmed(art) : null;
       if (foeRim && !rim && !f.leaving) { const a = ctx.globalAlpha; ctx.globalAlpha = a * foeRim; ctx.drawImage(outlineOf(art.img, art.n), i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2); ctx.globalAlpha = a; }
-      if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
+      const line = drawn && !rim && !f.leaving ? rimFor(f, now) : null;
+      const pics = drawn && ALWAYS.has(f.kind) ? SWARM : ONE; // (the mites: three of them, as their name says, over the ground one's hit covers)
+      if (line || pics !== ONE) {
+        const row = line ? lined(art, line) : null;
+        for (const [k, dx, dy] of pics) {
+          const j = once === null || !own ? (i + k) % art.n : i;
+          if (row) ctx.drawImage(row, j * (art.size + 2), 0, art.size + 2, art.size + 2, dx - Math.round(art.size / 2) - 1, dy - art.size + 1, art.size + 2, art.size + 2);
+          else ctx.drawImage(art.img, j * art.size, 0, art.size, art.size, dx - Math.round(art.size / 2), dy - art.size + 2, art.size, art.size);
+        }
+      } else if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
       else ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
@@ -1021,7 +1058,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
-    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;

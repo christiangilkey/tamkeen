@@ -2,11 +2,14 @@
 // decision-pictures/attack-warnings-2: "the ground reacting is cool"). Where an attack will land, the ground itself stirs
 // in the attack's element: cracks, sparks, puddles, coals, roots, fog.
 //
-//   1. The whole area changes tone at once, inside a hard edge: a dark line and the element's colour.
-//   2. A white front runs through it from where the attack starts and reaches the far side at the moment of the hit: how
-//      much is left is how much time is left. Behind it lies the element's picture.
+//   1. The whole area changes tone at once, inside a thin quiet edge of the element's colour.
+//   2. A thin white line runs through it from where the attack starts and reaches the far side at the moment of the hit:
+//      how much is left is how much time is left. Behind it the ground itself has turned: the element's picture, whole.
 //   3. In the last fifth the edge goes white, once, and stays white.
 //   4. The hit: the element bursts out of the ground, and a mark is left that thins out in 1.7 s.
+// An attack in several parts (a row of spikes, a line of bombs) is ONE warning: one ground, one edge round the joined
+// shape. Parts that land one after another turn in that order: the line reaches the end of each as it lands.
+// In the dark a warning lights its own ground (lights: the screen adds them to its light), so the picture is seen.
 //
 // Fair (skill boss-design): a dot is painted only if a creature standing there would be hurt, by asking the rule that
 // strikes (crowdbattle.js inside), so the picture and the hurt can't drift apart. The edge and the front are drawn once
@@ -47,6 +50,8 @@ export const GROUND_MOVES = new Set([...Object.values(FOES).filter((f) => !f.fre
 /** Whether this zone's warning is drawn here. */
 export const takesMove = (id) => GROUND_MOVES.has(id) || id in BOSS_GROUND;
 export const takesZone = (z) => !z.heal && z.kind !== "chain" && takesMove(z.move);
+/** One that hurts nobody (a banner being planted): only a thin line shows how far it reaches, no danger's red, no wash. */
+export const harmless = (z) => !z.heal && (foeMove(z.move) || {}).power === 0;
 /** The look of a move's warning. */
 export const lookOfMove = (id, element) => elementLook(BOSS_GROUND[id] || element || (foeMove(id) || {}).element);
 
@@ -103,28 +108,71 @@ export function shapeOf(z, view) {
   return { x: x0, y: y0, w, h, n, at, order, rim, wide, long: z.kind === "line" ? z.len + 2 * HIT_R : z.kind === "ring" ? far - Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA) : far };
 }
 
+/** One warning from all the parts of an attack: {x, y, w, h, n, at, rim} as shapeOf, and for each dot `turn`: the time (s
+ * from the start) the line gets there; `pace`: s the line needs for one px there; `first`, `until`: when it is struck
+ * first and last. The hurt is the parts' own, dot for dot. */
+export function joined(parts, view) {
+  const list = parts.map((z) => ({ z, s: shapeOf(z, view) })).sort((a, b) => a.z.warn - b.z.warn);
+  const x = Math.min(...list.map((p) => p.s.x)), y = Math.min(...list.map((p) => p.s.y)), w = Math.max(...list.map((p) => p.s.x + p.s.w)) - x, h = Math.max(...list.map((p) => p.s.y + p.s.h)) - y;
+  const whose = new Int16Array(w * h).fill(-1), turn = new Float32Array(w * h), pace = new Float32Array(w * h), first = new Float32Array(w * h), until = new Float32Array(w * h);
+  const place = (s, p) => (s.y - y + ((p / s.w) | 0)) * w + s.x - x + (p % s.w);
+  const wide = list.some((p) => p.s.wide);
+  let before = 0, last = []; // (when the parts before these landed, and which they were)
+  for (let a = 0; a < list.length;) {
+    let b = a; while (b < list.length && list[b].z.warn === list[a].z.warn) b++;
+    const T = list[a].z.warn, set = Array.from({ length: b - a }, (_, k) => k), top = (k) => (set[k] === k ? k : (set[k] = top(set[k])));
+    for (let k = a; k < b; k++) for (const p of list[k].s.at) { const q = place(list[k].s, p), o = whose[q]; if (o >= a) set[top(k - a)] = top(o - a); }
+    for (let k = a; k < b; k++) for (const p of list[k].s.at) { const q = place(list[k].s, p); until[q] = T; if (whose[q] < 0) { whose[q] = k; first[q] = T; } }
+    for (const root of new Set(set.map((_, k) => top(k)))) {
+      const mine = set.map((_, k) => k).filter((k) => top(k) === root).map((k) => list[a + k]);
+      if (!last.length && mine.length === 1) { // (one part alone: its own way across)
+        const { s } = mine[0]; s.at.forEach((p, i) => { const q = place(s, p); turn[q] = s.order[i] * T; pace[q] = T / s.long; }); continue;
+      }
+      const from = last.length ? last.reduce((m, p) => (Math.hypot(p.z.x - mine[0].z.x, p.z.y - mine[0].z.y) < Math.hypot(m.z.x - mine[0].z.x, m.z.y - mine[0].z.y) ? p : m)).z : mine[0].z;
+      let lo = Infinity, hi = 0; const dots = [];
+      for (const m of mine) for (const p of m.s.at) { const q = place(m.s, p); if (list[whose[q]] !== m) continue; const d = Math.hypot(x + (q % w) + 0.5 - from.x, y + ((q / w) | 0) + 0.5 - from.y); dots.push(q, d); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+      const k = (T - before) / Math.max(1, hi - lo);
+      for (let i = 0; i < dots.length; i += 2) { turn[dots[i]] = before + (dots[i + 1] - lo) * k; pace[dots[i]] = k; }
+    }
+    before = T; last = list.slice(a, b); a = b;
+  }
+  const at = Int32Array.from(whose.keys()).filter((q) => whose[q] >= 0), all = { x, y, w, h, n: at.length, at, turn, pace, first, until, wide, end: before, zones: list.map((p) => p.z), rim: null };
+  all.hits = list.map((p) => strikes(p.z));
+  edge(all, 0);
+  return all;
+}
+/** The joined shape's edge at `t`, round what is still to be struck: rim 1 the outermost dot, 2 the next one in. */
+export function edge(all, t) {
+  const { w, h, at, until } = all, rim = new Uint8Array(w * h), on = (q) => until[q] > t;
+  const far = (X, Y) => all.zones.some((z, i) => z.warn > t && all.hits[i](all.x + X + 0.5, all.y + Y + 0.5)); // (past the box the rule is asked, as in shapeOf)
+  const has = (X, Y) => (X < 0 || Y < 0 || X >= w || Y >= h ? far(X, Y) : on(Y * w + X));
+  for (const q of at) if (on(q)) { const X = q % w, Y = (q / w) | 0; if (!(has(X - 1, Y) && has(X + 1, Y) && has(X, Y - 1) && has(X, Y + 1))) rim[q] = 1; }
+  for (const q of at) if (on(q) && !rim[q]) { const X = q % w; if ((X && rim[q - 1] === 1) || (X < w - 1 && rim[q + 1] === 1) || (q >= w && rim[q - w] === 1) || (q < w * (h - 1) && rim[q + w] === 1)) rim[q] = 2; }
+  all.rim = rim; all.next = Math.min(...all.zones.map((z) => z.warn).filter((T) => T > t)); // (when it changes next)
+}
+
 // ---------- the colours ----------
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const spread = (x, y, k) => BAYER[(y & 3) * 4 + (x & 3)] < k * 16; // (a share `k` of the dots, evenly)
 /** How far along the edge's one change is, at `u` of the warning: its own colour, then in the last fifth hotter, then white. */
 export const heatAt = (u) => (u < LAST + 0.05 ? 0 : u < LAST + 0.12 ? 1 : 2);
-/** How far the front has come. Less movement: four still steps. */
+/** How far the line has come. Less movement: four still steps. */
 export const frontAt = (u, calm) => (calm ? Math.min(0.77, Math.floor(u * 4) / 4 + 0.02) : u);
 
-/** The warning at `t` s of `warn`: `body` (on the ground, under whoever stands there) and `top` (over everything), one dot
- * each per place in the box. `tile`: the element's 64x64 dots, or null until they are in. `night`: on dark
- * ground, or the scene is darkened after the ground is drawn, so a few bright dots lie on top as well. */
-export function paintWarning(s, L, tile, { t, warn, calm = false, night = false }, body, top) {
+/** The warning at `t` s: `body` (on the ground, under whoever stands there) and `top` (over everything), one dot each per
+ * place in the box of `s` (joined). `tile`: the element's 64x64 dots, or null until they are in; its middle lies on the
+ * first part's. `night`: on dark ground, or the scene is darkened after the ground is drawn. */
+export function paintWarning(s, L, tile, { t, calm = false, night = false }, body, top) {
   body.fill(0); top.fill(0);
-  const u = Math.max(0, Math.min(1, t / warn)), front = frontAt(u, calm), wipe = calm ? 1 : Math.min(1, t / Math.min(0.2, warn / 4) + 0.15), tone = night ? L.lite : L.tone, edge = [L.edge, L.hot, WHITE][heatAt(u)];
-  for (let i = 0; i < s.n; i++) {
-    const p = s.at[i], g = s.order[i], X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0), r = s.rim[i], a = front - g;
-    if (r) { top[p] = r === 1 ? INK : edge; continue; }
-    if (g <= wipe && (s.wide ? spread(X, Y, 0.125) : (X + Y) & 1)) body[p] = tone;
-    if (a >= 0 && tile) { const c = tile[(Y & 63) * 64 + (X & 63)]; if (c) body[p] = c; }
-    const px = a * s.long;
-    if (px >= 0 && px < 2.5) top[p] = WHITE;
-    else if (night && spread(X, Y, 0.125)) top[p] = L.edge;
+  if (t >= s.next) edge(s, t);
+  const now = calm ? frontAt(Math.min(1, t / s.end), true) * s.end : t, wipe = calm ? 9 : t / 0.2 + 0.15, tone = night ? L.lite : L.tone, colours = [L.edge, L.hot, WHITE], mx = 32 - Math.round(s.zones[0].x), my = 32 - Math.round(s.zones[0].y);
+  for (const p of s.at) {
+    if (s.until[p] <= t) continue; // (struck, and not struck again: the mark is there)
+    const X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0), r = s.rim[p], since = now - s.turn[p];
+    if (r === 1) { top[p] = colours[heatAt(t / s.first[p])]; continue; }
+    if (since >= 0) { body[p] = (tile && tile[((Y + my) & 63) * 64 + ((X + mx) & 63)]) || L.tone; if (since < 1.2 * s.pace[p]) top[p] = WHITE; }
+    else if (r === 2) body[p] = INK;
+    else if (s.turn[p] <= wipe * s.end && (s.wide ? spread(X, Y, 0.125) : (X + Y) & 1)) body[p] = tone;
   }
 }
 /** How strong the mark is, `h` s after the hit (a share of its dots): for a big area it comes up softly too. */
@@ -136,7 +184,7 @@ export function paintMark(s, L, { h, swell = false, soft = false }, body) {
   body.fill(0);
   const m = markShare(h, soft), b = swell ? swellShare(h) : 0;
   for (let i = 0; i < s.n; i++) {
-    const r = s.rim[i]; if (r === 1 || r === 2) continue;
+    if (s.rim[i] === 1 || s.rim[i] === 2) continue;
     const p = s.at[i], X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0);
     if (b && spread(X + 1, Y + 2, b)) body[p] = L.hot; else if (spread(X, Y, m)) body[p] = L.mark;
   }
@@ -145,6 +193,13 @@ export function paintMark(s, L, { h, swell = false, soft = false }, body) {
  * of the view, nor if one swelled less than SWELL_GAP ms ago. */
 export const maySwell = (landing, bright, viewPx, sinceLast) => sinceLast >= SWELL_GAP && [...landing, ...bright].reduce((n, s) => n + s.n, 0) <= BRIGHT_SHARE * viewPx;
 
+/** The spots a warning lights: a round one its middle, a long one every so often along it. */
+export function glowOf(z) {
+  if (z.kind === "line") { const n = Math.max(1, Math.round(z.len / 40)); return Array.from({ length: n }, (_, i) => ({ x: z.x + (z.dx * z.len * (i + 0.5)) / n, y: z.y + (z.dy * z.len * (i + 0.5)) / n, r: 24 + z.w })); }
+  if (z.kind === "cone") return [{ x: z.x + z.dx * z.r * 0.55, y: z.y + z.dy * z.r * 0.55, r: z.r }];
+  if (WIDE.has(z.kind)) return [];
+  return [{ x: z.x, y: z.y, r: (z.kind === "ring" ? Math.min(150, reach(z)) : reach(z)) * 1.6 }];
+}
 /** Where the element bursts out, feet on the ground: [{x, y, small}]. */
 export function burstSpots(z, el, view) {
   const out = [];
@@ -163,8 +218,8 @@ export function burstSpots(z, el, view) {
 /** Draws them all. `want(file)`: the screen's picture loader; `calm()`.
  * Each frame: under() once the ground is drawn, over() last of all. */
 export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
-  const live = new Map(), marks = [], art = new Map(), thin = new Map();
-  let asked = false, lastSwell = -1e9;
+  const live = new Set(), known = new Map(), marks = [], art = new Map(), thin = new Map();
+  let asked = false, lastSwell = -1e9, fresh = null, lastNow = 0;
   const dots = (img, w, h) => { const g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); };
   const tileOf = (el) => {
     if (art.has(el)) return art.get(el);
@@ -193,40 +248,55 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
   /** The ground's part: every warning and mark, under whoever stands there. `night`: the scene is darkened later. */
   function under(zones, view, now, night = false) {
     if (!asked) { asked = true; for (const el of Object.keys(ELEMENTS)) for (const part of ["ground", "burst", ...(SMALL_TOO.has(el) ? ["small"] : [])]) want(groundFile(el, part)); }
-    const still = calm(), seen = new Set(), landing = [];
-    for (const z of zones) {
-      if (z.waiting || !takesZone(z)) continue;
-      seen.add(z.id);
-      let e = live.get(z.id);
-      if (z.landed) {
-        if (e && !e.done) { e.done = true; if (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb") landing.push(e); }
-        else if (!e) live.set(z.id, { done: true }); // (it landed before this screen saw it warn)
-        continue;
-      }
-      const key = `${z.x}|${z.y}|${z.dx}|${z.dy}|${z.len}`;
-      if (!e || e.key !== key || (e.cut && !within(e.box, view))) { // (new; an aim still turning; or the window has moved on past what was worked out)
-        const box = { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }, s = shapeOf(z, box), R = reach(z) + 8;
-        e = { key, box, s, cut: s.wide || z.x - R < box.x0 || z.x + R > box.x1 || z.y - R < box.y0 || z.y + R > box.y1, L: lookOfMove(z.move, z.element), body: sheet(s), top: sheet(s), at: -1e9 };
-        live.set(z.id, e);
-      }
-      e.z = z;
-      const px = e.s.w * e.s.h;
-      if (now >= e.at && now - e.at < (px > 200000 ? 95 : px > 60000 ? 45 : 0)) continue; // (a very big one: fewer times a second)
-      e.at = now;
-      paintWarning(e.s, e.L, tileOf(e.L.id), { t: z.t, warn: z.warn, calm: still, night }, e.body.px, e.top.px);
-      e.body.show(); e.top.show();
+    const still = calm(), seen = new Set(), landing = [], bodies = [];
+    for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takesZone(z)) { // (the parts of one attack come down together, one after another in the list)
+      const g = fresh && fresh.foe === z.foe && fresh.move === z.move && Math.abs(fresh.t - z.t) < 1e-6 ? fresh : (fresh = { foe: z.foe, move: z.move, t: z.t, parts: new Map() });
+      g.parts.set(z.id, z); known.set(z.id, g); live.add(g);
     }
-    for (const id of [...live.keys()]) if (!seen.has(id)) live.delete(id);
+    fresh = null;
+    for (const z of zones) {
+      const g = known.get(z.id); if (!g) continue;
+      seen.add(z.id);
+      if (!z.landed) g.parts.set(z.id, z);
+      else if (g.parts.has(z.id)) { g.parts.delete(z.id); if (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb") landing.push({ z, g }); }
+    }
+    for (const id of [...known.keys()]) if (!seen.has(id)) { known.get(id).parts.delete(id); known.delete(id); }
+    for (const g of [...live]) {
+      if (!g.parts.size) { live.delete(g); continue; }
+      const parts = [...g.parts.values()], z = parts[0], key = parts.map((o) => `${o.x}|${o.y}|${o.dx}|${o.dy}|${o.len}`).join();
+      // (new; an aim still turning, or one of its parts called off; or the window has moved on past what was worked out. A part that lands stays in the shape: its time is up there)
+      if (!g.s || parts.some((o) => g.keys.get(o.id) !== `${o.x}|${o.y}|${o.dx}|${o.dy}|${o.len}`) || (g.cut && !within(g.box, view))) {
+        g.box = { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 };
+        g.s = joined(parts, g.box); g.cut = g.s.wide || parts.some((o) => { const R = reach(o) + 8; return o.x - R < g.box.x0 || o.x + R > g.box.x1 || o.y - R < g.box.y0 || o.y + R > g.box.y1; });
+        g.keys = new Map(parts.map((o, i) => [o.id, key.split(",")[i]])); g.L = lookOfMove(z.move, z.element); g.body = sheet(g.s); g.top = sheet(g.s); g.at = -1e9;
+      }
+      g.t = z.t;
+      const px = g.s.w * g.s.h;
+      if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : 0)) { // (a very big one: fewer times a second)
+        g.at = now;
+        paintWarning(g.s, g.L, tileOf(g.L.id), { t: z.t, calm: still, night }, g.body.px, g.top.px);
+        g.body.show(); g.top.show();
+      }
+      bodies.push(g);
+    }
     if (landing.length) {
       const viewPx = (view.x1 - view.x0) * (view.y1 - view.y0), bright = marks.filter((m) => m.swell && now - m.at < SWELL_S * 1000).map((m) => m.s);
-      const swell = !still && maySwell(landing.map((e) => e.s), bright, viewPx, now - lastSwell);
+      const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookOfMove(z.move, z.element), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
+      const swell = !still && maySwell(hits.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of landing) marks.push({ s: e.s, L: e.L, body: e.body, at: now, swell, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);
     for (const m of marks) { paintMark(m.s, m.L, { h: (now - m.at) / 1000, swell: m.swell, soft: m.soft }, m.body.px); m.body.show(); ctx.drawImage(m.body.c, m.s.x, m.s.y); }
-    for (const e of live.values()) if (!e.done) ctx.drawImage(e.body.c, e.s.x, e.s.y);
+    for (const g of bodies) ctx.drawImage(g.body.c, g.s.x, g.s.y);
+  }
+  /** The light a warning throws on its own ground, for a dark scene: [{x, y, r, k: 0 to 1, up once as it starts}]. */
+  function lights() {
+    const out = [];
+    for (const g of live) { const k = Math.min(1, g.t / 0.25); for (const z of g.parts.values()) out.push(...glowOf(z).map((l) => ({ ...l, k }))); }
+    for (const m of marks) if (m.bursts.length) { const b = m.bursts[0]; out.push({ x: b.x, y: b.y - 8, r: 44, k: Math.max(0, 1 - (lastNow - m.at) / 900) }); }
+    return out.slice(0, 24);
   }
   /** Over everything: the bursts, then every edge and front, so no creature, burst or effect hides one. */
   function over(now) {
@@ -236,7 +306,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const rise = still ? 0 : Math.round(Math.min(1, h / 0.25) * 6), step = h < 0.42 ? 0 : h < 0.56 ? 1 : 2;
       for (const b of m.bursts) { const img = burstOf(m.L.id, b.small, step); if (img) ctx.drawImage(img, b.x - Math.round(img.width / 2), b.y - img.height + 6 - rise); }
     }
-    for (const e of live.values()) if (!e.done) ctx.drawImage(e.top.c, e.s.x, e.s.y);
+    for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y);
   }
-  return { under, over, live, marks };
+  return { under: (zones, view, now, night) => { lastNow = now; under(zones, view, now, night); }, over, lights, live, marks };
 }

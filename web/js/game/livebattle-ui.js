@@ -40,7 +40,8 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
-import { groundWarner, takesMove, takesZone } from "./groundwarn.js";
+import { groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
+import { darkGround } from "./foerim.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
@@ -134,6 +135,7 @@ const BODY_UP = 22; // a creature's body: this far above its feet
 /** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
+const FOE_ART_ON = feature("adv_foe_art"); // the enemies' own pictures (advfoeart.js): dark ones with a rim on dark ground
 const GROUND_WARN = feature("adv_ground_warn"); // where an attack will land the ground itself stirs (groundwarn.js)
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
@@ -788,7 +790,8 @@ export function runLiveBattle(setup, vocab) {
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
-    if (GW) GW.under(v.zones || [], zoneView(), now, dimGround());
+    if (GW) { GW.under(v.zones || [], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -850,6 +853,18 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) { const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() }); return sky.indoor || nightShare(sky.hour) > 0.3; }
     return ["night", "dark", "dim", "purple"].includes(LOOK ? LOOK.light : map.light);
   }
+  /** In the dark: the light each warning throws, and one on every enemy that is about to strike, so it is always seen. */
+  function shineNow() {
+    const out = GW.lights();
+    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && !f.boss && f.act && f.act.move && takesMove(f.act.move)) out.push({ x: f.x, y: f.y - 18, r: 46, k: Math.min(1, (f.act.t || 0) * 5) });
+    return out;
+  }
+  function darkHereNow() {
+    const at = (tx, ty) => arena.tileAt(map, tx, ty), veil = !!(v.adv.hazard && v.adv.hazard.dark);
+    let night = null;
+    if (litNow) { const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: false }); night = sky.indoor ? 1 : nightShare(sky.hour); }
+    return (x, y) => darkGround(at, x, y, { night, light: LOOK ? LOOK.light : map.light, veil });
+  }
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
   function lightArena(now, lv, ox, oy) {
@@ -865,6 +880,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
+    if (GW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
@@ -1669,6 +1685,10 @@ export function runLiveBattle(setup, vocab) {
       const warn = !z.landed;
       if (ours(z) && (warn || (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb"))) continue; // (groundwarn.js; a wave rolling or a ball flying is drawn here as ever)
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      if (GW && harmless(z)) {
+        if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
+        continue;
+      }
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)

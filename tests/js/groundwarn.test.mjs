@@ -34,43 +34,67 @@ function struck(z, x, y) {
   for (let k = 0; k <= 120; k++) if (inside({ ...z, t: z.warn + (WAVE_S * k) / 120 }, f, null)) return true;
   return false;
 }
-const paint = (s, z, el, o) => { const body = new Uint32Array(s.w * s.h), top = new Uint32Array(s.w * s.h); G.paintWarning(s, G.ELEMENTS[el], tiles[el], { warn: z.warn, ...o }, body, top); return { body, top }; };
+const row = (n, step, r = 15, gap = 16) => Array.from({ length: n }, (_, i) => ({ ...base, id: i + 1, move: "inkline", kind: "circle", x: 50 + gap * i, y: 90 + (i % 2) * 5, r, warn: 1 + i * step }));
+/** One attack each: a single part, a row landing one after another, one landing at once, and parts apart from each other. */
+const ATTACKS = { ...Object.fromEntries(Object.entries(ZONES).map(([k, z]) => [k, [z]])), row: row(7, 0.09), bombs: row(4, 0, 18, 22), apart: row(2, 0, 20, 90) };
+const hits = (zs, x, y, t = 0) => zs.some((z) => z.warn > t && struck(z, x, y));
+const paint = (s, el, o) => { const body = new Uint32Array(s.w * s.h), top = new Uint32Array(s.w * s.h); G.paintWarning(s, G.ELEMENTS[el], tiles[el], o, body, top); return { body, top }; };
 
-test("painted on every dot that hurts and on no other, all through the warning and after the hit", () => {
-  for (const [name, z] of Object.entries(ZONES)) {
-    const s = G.shapeOf(z, VIEW), on = new Set(s.at); let wrong = 0;
-    for (let i = 0; i < s.w * s.h; i++) if (on.has(i) !== struck(z, s.x + (i % s.w) + 0.5, s.y + ((i / s.w) | 0) + 0.5)) wrong++;
-    assert.ok(wrong <= (z.kind === "ring" ? 0.01 * s.n : 0), `${name}: ${wrong} dots differ from the rule`); // (a wave is looked at in 120 steps)
-    for (const calm of [false, true]) for (const night of [false, true]) for (const t of [0, 0.3, 0.85, 1]) {
-      const { body, top } = paint(s, z, "stone", { t, calm, night });
-      for (let i = 0; i < body.length; i++) if (body[i] || top[i]) assert.ok(on.has(i), `${name} at ${t}`);
+test("painted on every dot that hurts and on no other, all through the warning and after the hit; one whole shape however many parts", () => {
+  for (const [name, zs] of Object.entries(ATTACKS)) {
+    const s = G.joined(zs, VIEW), end = Math.max(...zs.map((z) => z.warn));
+    for (const t of [0, 0.3, 0.85, 1, 1.2, end + 1]) for (const [calm, night] of [[false, false], [true, true]]) {
+      const { body, top } = paint(s, "stone", { t, calm, night }); let out = 0, bare = 0, dots = 0;
+      for (let i = 0; i < body.length; i++) {
+        const h = hits(zs, s.x + (i % s.w) + 0.5, s.y + ((i / s.w) | 0) + 0.5, t), on = !!(body[i] || top[i]);
+        if (on && !h) out++; if (h) { dots++; if (!on && s.rim[i] === 1) bare++; }
+      }
+      assert.ok(out <= (zs[0].kind === "ring" ? 0.01 * s.n : 0), `${name} at ${t}: ${out} dots where it does not hurt`); // (a wave is looked at in 120 steps)
+      assert.equal(bare, 0, `${name}: an unbroken edge`);
     }
-    for (const h of [0, 0.16, 1]) { const b = new Uint32Array(s.w * s.h); G.paintMark(s, G.ELEMENTS.ember, { h, swell: true }, b); b.forEach((c, i) => c && assert.ok(on.has(i), name)); }
   }
+  const z = ZONES.circle, s = G.shapeOf(z, VIEW), on = new Set(s.at);
+  for (const h of [0, 0.16, 1]) { const b = new Uint32Array(s.w * s.h); G.paintMark(s, G.ELEMENTS.ember, { h, swell: true }, b); b.forEach((c, i) => c && assert.ok(on.has(i))); }
 });
 test("a ball that follows: as far from its middle as it touches", () => {
   const z = { ...base, kind: "orb", x: 100, y: 100, r: 12 }, s = G.shapeOf(z, VIEW);
   for (const i of s.at) assert.ok(Math.hypot(s.x + (i % s.w) + 0.5 - 100, s.y + ((i / s.w) | 0) + 0.5 - 100) < 20);
   assert.ok(Math.abs(s.n - Math.PI * 400) < 40);
 });
-test("the edge is whole from the first moment, over everything, and is not drawn where the window cuts the shape", () => {
-  for (const [name, z] of Object.entries(ZONES)) {
-    const s = G.shapeOf(z, VIEW), { top } = paint(s, z, "tide", { t: 0 }), on = new Set(s.at);
-    s.at.forEach((p, i) => {
-      const x = p % s.w, y = (p / s.w) | 0, out = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !struck(z, s.x + x + a + 0.5, s.y + y + b + 0.5));
-      if (z.kind !== "ring") assert.equal(s.rim[i] === 1, out, name);
-      if (s.rim[i]) assert.ok(top[p], name);
-    });
-    assert.ok(on.size > 0);
+test("one edge, one dot thin, round the joined shape: none where the parts meet, none where the window cuts it, and it closes in as parts land", () => {
+  for (const [name, zs] of Object.entries(ATTACKS)) {
+    const s = G.joined(zs, VIEW);
+    for (const t of [0, 1.05, 1.3]) {
+      if (t >= s.end) continue; if (t >= s.next) G.edge(s, t);
+      if (zs[0].kind !== "ring") for (const q of s.at) if (s.until[q] > t) {
+        const X = s.x + (q % s.w) + 0.5, Y = s.y + ((q / s.w) | 0) + 0.5, out = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !hits(zs, X + a, Y + b, t));
+        assert.equal(s.rim[q] === 1, out, `${name} at ${t}`);
+      }
+      const { top } = paint(s, "tide", { t }); let thin = 0; for (const q of s.at) if (top[q] && s.rim[q] !== 1) thin++;
+      assert.ok(thin < 0.2 * s.n, `${name}: ${thin} of ${s.n} dots over the creatures besides the edge`);
+    }
   }
+  const s = G.joined(ATTACKS.row, VIEW); // (the middle of a part, on another's outline: no line there)
+  const alone = ATTACKS.row.reduce((n, z) => { const o = G.shapeOf(z, VIEW); return n + [...o.rim].filter((k) => k === 1).length; }, 0);
+  assert.ok([...s.rim].filter((k) => k === 1).length < 0.6 * alone);
+});
+test("parts that land one after another turn in that order: the line reaches the end of each as it lands, never late", () => {
+  const zs = ATTACKS.row, s = G.joined(zs, VIEW);
+  let before = 0;
+  for (const z of zs) { const mine = [...s.at].filter((q) => s.first[q] === Math.fround(z.warn)).map((q) => s.turn[q]); assert.ok(Math.min(...mine) >= before - 1e-5 && Math.max(...mine) <= z.warn + 1e-5 && Math.max(...mine) > z.warn - 0.02); before = z.warn; }
+  const b = G.joined(ATTACKS.bombs, VIEW), turns = [...b.at].map((q) => b.turn[q]);
+  assert.ok(Math.min(...turns) < 0.04 && Math.max(...turns) > 0.99); // (all at once: one line across them all)
+  const a = G.joined(ATTACKS.apart, VIEW); for (const z of ATTACKS.apart) { const q = Math.round(z.y - 0.5 - a.y) * a.w + Math.round(z.x - 0.5 - a.x); assert.ok(a.turn[q] < 0.1, "apart: each from its own middle"); }
 });
 test("the front runs from where the attack starts to its far side, and gets there as it hits", () => {
   for (const [name, z] of Object.entries(ZONES)) {
-    const s = G.shapeOf(z, VIEW);
+    const s = G.shapeOf(z, VIEW), one = G.joined([z], VIEW);
     assert.ok(Math.max(...s.order) <= 1 && Math.min(...s.order) >= 0, name);
     if (name !== "cut" && !s.wide) assert.ok(Math.max(...s.order) > 0.97 && Math.min(...s.order) < 0.05, name);
-    const share = (t) => { const { body } = paint(s, z, "stone", { t }); return body.reduce((n, c) => n + (c && c !== G.ELEMENTS.stone.tone ? 1 : 0), 0); };
-    assert.ok(share(0.3) < share(0.6) && share(0.6) < share(1), name);
+    const share = (t) => { const { body } = paint(one, "stone", { t }); let n = 0; for (let i = 0; i < body.length; i++) if (body[i] && body[i] !== G.ELEMENTS.stone.tone) n++; return n; };
+    assert.ok(share(0.3) < share(0.6) && share(0.6) < share(0.99), name);
+    const full = paint(one, "stone", { t: 0.99 }).body; let solid = 0; for (const q of one.at) if (full[q]) solid++;
+    assert.ok(solid > 0.75 * one.n || one.n < 1200, `${name}: the ground itself has turned, ${solid} of ${one.n}`);
   }
 });
 
@@ -89,21 +113,26 @@ function turnsOf(series) {
 }
 test("no blinking: no dot goes bright and dark more than once in a second, in a warning or in a hit; the two together stay under three", () => {
   const ground = 0xff4e8923 >>> 0, FPS = 60;
-  for (const el of Object.keys(G.ELEMENTS)) for (const [name, warn] of [["circle", 0.6], ["cone", 1.4], ["line", 1], ["safe", 2.4]]) for (const calm of [false, true]) {
-    const z = { ...ZONES[name], warn }, s = G.shapeOf(z, VIEW), L = G.ELEMENTS[el], body = new Uint32Array(s.w * s.h), top = new Uint32Array(s.w * s.h);
-    const pick = [...s.at].filter((_, i) => i % 41 === 0), rows = pick.map(() => []), hit = Math.round(warn * FPS);
-    for (let k = 0; k < hit + 2 * FPS; k++) {
-      if (k < hit) G.paintWarning(s, L, tiles[el], { t: k / FPS, warn, calm }, body, top);
-      else { top.fill(0); G.paintMark(s, L, { h: (k - hit) / FPS, swell: !calm && !s.wide, soft: s.wide }, body); }
-      pick.forEach((p, i) => rows[i].push(lum(top[p] || body[p] || ground)));
+  for (const el of Object.keys(G.ELEMENTS)) for (const [name, warn] of [["circle", 0.6], ["cone", 1.4], ["line", 1], ["safe", 2.4], ["row", 1.54], ["bombs", 1]]) for (const calm of [false, true]) {
+    const zs = ATTACKS[name].map((z) => (ATTACKS[name].length > 1 ? z : { ...z, warn })), s = G.joined(zs, VIEW), L = G.ELEMENTS[el], body = new Uint32Array(s.w * s.h), top = new Uint32Array(s.w * s.h);
+    const parts = zs.map((z) => { const o = G.shapeOf(z, VIEW); return { o, warn: z.warn, px: new Uint32Array(o.w * o.h) }; });
+    const pick = [...s.at].filter((_, i) => i % 41 === 0), rows = pick.map(() => []), all = Math.round(warn * FPS);
+    for (let k = 0; k < all + 2 * FPS; k++) { // (as the screen puts it together: the marks of what has landed, the warning over them)
+      const t = k / FPS;
+      if (t < s.end) G.paintWarning(s, L, tiles[el], { t, calm }, body, top); else { body.fill(0); top.fill(0); }
+      const down = parts.filter((p) => t >= p.warn);
+      for (const p of down) G.paintMark(p.o, L, { h: t - p.warn, swell: !calm && !p.o.wide && p.warn === zs[0].warn, soft: p.o.wide }, p.px);
+      const marked = (q) => { let c = 0; const X = s.x + (q % s.w), Y = s.y + ((q / s.w) | 0); for (const { o, px } of down) { const x = X - o.x, y = Y - o.y; if (x >= 0 && y >= 0 && x < o.w && y < o.h && px[y * o.w + x]) c = px[y * o.w + x]; } return c; };
+      pick.forEach((p, i) => rows[i].push(lum(top[p] || body[p] || marked(p) || ground)));
     }
     const most = (at) => at.reduce((m, a) => Math.max(m, at.filter((b) => b >= a && b < a + FPS).length), 0) >> 1;
-    for (const row of rows) {
-      if (process.env.SHOW) { const k = `${el} ${name} ${calm}`; (globalThis.T ||= {})[k] = Math.max(globalThis.T[k] || 0, most(turnsOf(row.slice(0, hit))) * 100 + most(turnsOf(row.slice(hit))) * 10 + most(turnsOf(row))); continue; }
+    rows.forEach((row, i) => {
+      const hit = Math.ceil(s.first[pick[i]] * FPS - 0.01); // (when this dot is first struck)
+      if (process.env.SHOW) { const k = `${el} ${name} ${calm}`; (globalThis.T ||= {})[k] = Math.max(globalThis.T[k] || 0, most(turnsOf(row.slice(0, hit))) * 100 + most(turnsOf(row.slice(hit))) * 10 + most(turnsOf(row))); return; }
       const w = most(turnsOf(row.slice(0, hit))), h = most(turnsOf(row.slice(hit)));
       assert.ok(w <= 1 && h <= 1, `${el} ${name}: ${w} in the warning, ${h} in the hit`);
       assert.ok(most(turnsOf(row)) < 3, `${el} ${name}`);
-    }
+    });
   }
   if (process.env.SHOW) console.log(JSON.stringify(globalThis.T));
 });
@@ -124,6 +153,7 @@ test("which attacks: every one of a normal enemy's that hurts; none of a guardia
   }
   for (const id of ["witness_stamp", "golem_fist", "kui_ring", "tidal_slam", "erase", "moss_ring", "plant_banner"]) assert.ok(!G.takesMove(id), id);
   assert.ok(!G.takesZone({ kind: "circle", move: "bolt", heal: true }));
+  assert.ok(G.harmless({ move: "plant_banner" }) && !G.harmless({ move: "bolt" }) && !G.harmless({ move: "moss_ring", heal: true }));
   for (const id of G.GROUND_MOVES) assert.ok(FOE_MOVES.some((m) => m.id === id) && G.lookOfMove(id), id);
 });
 test("a boss joins by listing its move", () => {
@@ -143,7 +173,7 @@ function screen(calm = false) {
 test("on the screen: warned, struck once, marked, gone; its edge comes last; a rolling wave leaves no mark", () => {
   const { W, puts, asked } = screen(), z = { ...ZONES.circle, element: "stone" };
   W.under([z], VIEW, 0); W.over(0);
-  assert.equal(puts.length, 2); assert.equal(puts[1][0], W.live.get(1).top.c, "the edge is the last thing drawn");
+  assert.equal(puts.length, 2); assert.equal(puts[1][0], [...W.live][0].top.c, "the edge is the last thing drawn");
   assert.ok(asked.length && asked.every((f) => /^adventure\/warn\//.test(f)));
   W.under([{ ...z, t: 1, landed: true }], VIEW, 1000); W.under([{ ...z, t: 1.05, landed: true }], VIEW, 1050);
   assert.equal(W.marks.length, 1); assert.ok(W.marks[0].swell);
@@ -152,6 +182,10 @@ test("on the screen: warned, struck once, marked, gone; its edge comes last; a r
   const r = { ...ZONES.ring, id: 2 }; W.under([r], VIEW, 5000); W.under([{ ...r, landed: true }], VIEW, 5100); assert.equal(W.marks.length, 0);
   W.under([{ ...z, id: 3, landed: true }], VIEW, 6000); assert.equal(W.marks.length, 0, "one it never saw warn");
   W.under([{ ...z, id: 4, waiting: true }], VIEW, 6100); assert.equal(W.live.size, 0);
+  const many = screen(), zs = ATTACKS.row; many.W.under(zs, VIEW, 0); assert.equal(many.W.live.size, 1, "a row is one warning");
+  assert.equal(many.puts.length, 1); many.W.under([{ ...zs[0], landed: true }, ...zs.slice(1)], VIEW, 1000); assert.deepEqual([many.W.live.size, many.W.marks.length], [1, 1]);
+  many.W.under([...zs.slice(1), ...zs.map((o) => ({ ...o, id: o.id + 20, t: 0.4 }))], VIEW, 1010); assert.equal(many.W.live.size, 2, "the same attack again is another");
+  assert.ok(many.W.lights().length && many.W.lights().every((l) => l.k >= 0 && l.k <= 1 && l.r > 0));
   const still = screen(true); still.W.under([z], VIEW, 0); still.W.under([{ ...z, landed: true }], VIEW, 1000); assert.ok(!still.W.marks[0].swell);
 });
 test("every burst stands with its foot where the attack hurts", () => {
@@ -171,5 +205,5 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
   assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => !!GW && takesZone\(z\);/);
   assert.match(src, /if \(GW\) warnOver\(now\);[^\n]*\n    ctx\.setTransform\(/, "the edge goes on while the canvas is still in the world's own places, after every effect");
-  for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|^\s+GW\.over\(now\);/, m[0]);
+  for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW\.lights\(\);|^\s+GW\.over\(now\);/, m[0]);
 });

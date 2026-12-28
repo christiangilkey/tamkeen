@@ -308,7 +308,7 @@ export function hazardDrawer({ ctx, want }) {
   }
 
   /** Over the world: lightning, steam, falling rock; then the fog banks and the dark round the player. */
-  function over(hv, now, { me = null } = {}) {
+  function over(hv, now, { me = null, shine = null } = {}) {
     if (!hv) return;
     for (const c of hv.cues) if (c.acted && c.run < 1) acting(c, now, "over");
     if (hv.banks && hv.banks.length) {
@@ -323,12 +323,12 @@ export function hazardDrawer({ ctx, want }) {
       }
       ctx.restore();
     }
-    if (hv.dark) darkness(hv.dark, me);
+    if (hv.dark) darkness(hv.dark, me, shine);
   }
 
   /** The Crystal grotto's dark: everything beyond `see` of the player (and of the lights) under a near-black veil. */
   let veil = null;
-  function darkness(dark, me) {
+  function darkness(dark, me, shine) { // (`shine`: a warning on the ground and whoever makes it are seen in the dark: groundwarn.js)
     const m = ctx.getTransform();
     const cw = ctx.canvas.width, ch = ctx.canvas.height;
     if (!veil) veil = document.createElement("canvas");
@@ -344,6 +344,7 @@ export function hazardDrawer({ ctx, want }) {
     const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.55, x, y, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
     if (me) hole(me.x, me.y, dark.see);
     for (const l of dark.lights || []) hole(l.x, l.y, l.r);
+    for (const l of shine || []) { g.globalAlpha = l.k; hole(l.x, l.y, l.r); g.globalAlpha = 1; }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(veil, 0, 0);

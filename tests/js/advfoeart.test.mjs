@@ -75,7 +75,8 @@ test("each strip is played over the time the rules give it: first frame at the s
       const k = i / 60, act = (t) => ({ kind: "attack", t, warnEnd, move: "x" });
       const f = s === "warn" ? { act: act(k * warnEnd) } : s === "attack" ? { act: act(warnEnd + k * (1 - warnEnd)) } : s === "hurt" ? { hurt: true, hurtT: k } : { leaving: true, leaveT: k };
       const { put } = drawOne({ kind, ...f }, true);
-      assert.equal(put.length, 1, `${kind}/${s}`); assert.equal(put[0][0].file, `adventure/foes/${kind}/${s}.png`);
+      assert.equal(put.length, kind === "index_mites" ? 3 : 1, `${kind}/${s}`); // (the mites: three of them)
+      assert.equal(put[0][0].file, `adventure/foes/${kind}/${s}.png`);
       const [, sx, , sw] = put[0], at = sx / h; assert.equal(sw, h); if (seen.at(-1) !== at) seen.push(at);
     }
     assert.deepEqual(seen, Array.from({ length: n }, (_, i) => i), `${kind}/${s}`);
