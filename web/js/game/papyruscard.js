@@ -60,22 +60,31 @@ export function sparksAt(i, k, from, to) {
   return list;
 }
 /** The embers `t` ms after a card caught light, in the world: each comes off the edge as the fire passes it and goes over in
- *  a low arc to whom the attack is aimed at (`to`), one behind the other, so a stream reaches from the card to them. `foot`
- *  the card's foot, `k` the size of a card's pixel. [{x, y, tail: [{x, y}] where it just was, size (card's pixels), hot 0..2}] */
-export const EMBERS = 36;
+ *  a low arc to whom the attack is aimed at (`to`), one behind the other, so a stream reaches from the card to them; it gets
+ *  smaller and darker on the way, and every seventh curls off and goes out. `foot` the card's foot, `k` the size of a card's
+ *  pixel. [{x, y, tail: [{x, y}] where it just was, size 1..3 (EMBER_SHAPES), tone 0 bright .. 3 dark, turn: which way round}] */
+export const EMBERS = 42;
 export function embersAt(t, foot, to, k = 1) {
   const list = [];
   for (let i = 0; i < EMBERS; i++) {
-    const share = i / EMBERS, p = (t - SHOW.light - share * SHOW.burn) / SHOW.ember;
-    if (p <= 0 || p >= 1) continue;
+    const share = i / EMBERS, p = (t - SHOW.light - share * SHOW.burn) / SHOW.ember, curl = i % 7 === 3;
+    if (p <= 0 || p >= (curl ? 0.8 : 1)) continue;
     const x0 = foot.x + (((i * 5) % SMALL.w) - SMALL.w / 2 + 0.5) * k, y0 = foot.y - share * SMALL.h * 0.9 * k;
     const side = ((i % 5) - 2) * 3 * k, x2 = to.x + side * 0.4, y2 = to.y + ((i % 3) - 1) * 3 * k;
-    const cx = x0 + (x2 - x0) * 0.4 + side, cy = Math.min(y0, y2) - (2 + (i % 4) * 2) * k;
-    const at = (q) => { const e = q ** 1.35, u = 1 - e; return { x: u * u * x0 + 2 * u * e * cx + e * e * x2, y: u * u * y0 + 2 * u * e * cy + e * e * y2 }; };
-    list.push({ ...at(p), tail: [0.07, 0.15].map((d) => at(Math.max(0, p - d))), size: i % 3 === 0 ? 3 : 2, hot: i % 3 });
+    const cx = x0 + (x2 - x0) * 0.4 + side, cy = Math.min(y0, y2) - (2 + (i % 4) * 2) * k, way = i % 2 ? 1 : -1;
+    const at = (q) => {
+      const e = q ** 1.35, u = 1 - e, off = curl ? Math.max(0, q - 0.25) : 0, r = off * 16 * k;
+      return { x: u * u * x0 + 2 * u * e * cx + e * e * x2 - Math.sin(off * 9) * r * 0.8, y: u * u * y0 + 2 * u * e * cy + e * e * y2 + (way * (1 - Math.cos(off * 9)) * r) / 2 - off * 14 * k };
+    };
+    list.push({ ...at(p), tail: [0.07, 0.15].map((d) => at(Math.max(0, p - d))), size: Math.max(1, Math.round([3, 2, 3, 1, 2, 2][i % 6] * (1 - 0.55 * p))), tone: Math.min(3, Math.floor(p * 3.2 + (i % 3) * 0.4)), turn: i % 4 });
   }
   return list;
 }
+/** What flies off a burning card, by its element: embers, drops, leaves, sparks, chips, wisps; each in three sizes. */
+export const EMBER_SHAPES = {
+  ember: ["#", "##/#.", ".#./###/##."], tide: ["#", "#/#", ".#./###/###"], grove: ["#", ".#/#.", ".##/###/#.."],
+  spark: ["#", "#./.#", "#../###/..#"], stone: ["#", "##/##", "##./###/.##"], dusk: ["#", ".#/#.", ".##/#../.#."],
+};
 /** Where a small card (`w` x `h` in the world) stands: over the head at (`x`, `foot`), or as little beside it as keeps it off
  *  `off` ([{x, y, w, h}]: heads, the foe's bar) and on the picture `view`. `last`: how far beside it stood before, kept while
  *  that is still free. */
@@ -299,9 +308,16 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     if (z.quiet) return;
     const to = (z.aim && z.aim()) || { x: at.x, y: at.mid }, px = (v) => Math.round(v / (k / 2)) * (k / 2);
     const dot = (x, y, n, c) => { ctx.fillStyle = c; ctx.fillRect(px(x - (n * k) / 2), px(y - (n * k) / 2), n * k, n * k); };
+    const shapes = EMBER_SHAPES[z.own] || EMBER_SHAPES.stone, tones = ["#ffffff", z.tint[1], z.tint[0], (GLOW[z.own] || PLAIN)[0]];
+    /** One of them, `more` wider all round. */
+    const bit = (e, more, c) => {
+      const rows = shapes[e.size - 1].split("/"), w = rows[0].length, h = rows.length, x = px(e.x - (w * k) / 2), y = px(e.y - (h * k) / 2);
+      ctx.fillStyle = c;
+      rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[e.turn & 1 ? w - 1 - i : i] === "#") ctx.fillRect(x + (i - more) * k, y + ((e.turn & 2 && z.own !== "tide" ? h - 1 - j : j) - more) * k, (1 + 2 * more) * k, (1 + 2 * more) * k); });
+    };
     const list = embersAt(t, spot, to, k);
-    for (const e of list) dot(e.x, e.y, e.size + 1, "#2e222f"); // (a dark edge: seen on sand as on grass)
-    for (const e of list) { e.tail.forEach((p, i) => dot(p.x, p.y, e.size - 1 - i * 0.5, z.tint[0])); dot(e.x, e.y, e.size, e.hot === 2 ? "#ffffff" : z.tint[e.hot]); }
+    for (const e of list) if (e.size > 1) bit(e, 0.5, "#2e222f"); // (a dark edge: seen on sand as on grass)
+    for (const e of list) { e.tail.forEach((p, i) => { if (e.size > i) dot(p.x, p.y, 1 - i * 0.5, tones[Math.min(3, e.tone + 1)]); }); bit(e, 0, tones[e.tone]); }
   }
 
   const show = {

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, embersAt, EMBERS, fanSpot, lastCard, newCardShow, placeOf, sparksAt, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
+import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, embersAt, EMBERS, EMBER_SHAPES, fanSpot, lastCard, newCardShow, placeOf, sparksAt, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
 import { GLOW, swapOf, tornAt } from "../../web/js/game/cardart.js";
 import { scaleOf, sheetOf } from "../../web/js/game/cardpaper.js";
@@ -286,7 +286,11 @@ test("the embers leave the card as it burns and end at whom the attack is for, s
   assert.equal(embersAt(SHOW.light, foot, to, 2).length, 0);
   const start = embersAt(SHOW.wait - SHOW.shrink, foot, to, 2);
   assert.ok(start.length >= 6, "already on their way when the attack goes off");
-  assert.ok(embersAt(SHOW.light + SHOW.burn, foot, to, 2).length > EMBERS * 0.8);
+  assert.ok(embersAt(SHOW.light + SHOW.burn, foot, to, 2).length > EMBERS * 0.7);
+  const seen = new Map(); // (each gets smaller and darker, never the other way)
+  for (let t = SHOW.light; t < end; t += 10) for (const e of embersAt(t, foot, to, 2)) { assert.ok(e.size >= 1 && e.size <= 3 && e.tone >= 0 && e.tone <= 3); seen.set(e.size, 1); }
+  assert.equal(seen.size, 3, "of three sizes");
+  for (const el of Object.keys(GLOW)) { assert.equal(EMBER_SHAPES[el].length, 3, el); EMBER_SHAPES[el].forEach((m, i) => assert.ok(m.split("/").every((row) => row.length <= i + 1 && /^[#.]+$/.test(row)), el)); }
   let far = -1;
   for (let t = SHOW.light + 20; t < end; t += 20) { const l = embersAt(t, foot, to, 2), x = Math.max(...l.map((e) => e.x)); if (t < SHOW.light + SHOW.ember) { assert.ok(x >= far - 1); far = x; } }
   for (const e of embersAt(end - 12, foot, to, 2)) assert.ok(Math.hypot(e.x - to.x, e.y - to.y) < 22);

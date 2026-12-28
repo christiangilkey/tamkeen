@@ -72,7 +72,7 @@ test("a card that filled and went off isn't played again as the finger lets go; 
 
 test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
   assert.match(PART, /grid-auto-columns: minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)[^}]*gap: 0;/);
-  const px = [...PART.matchAll(/--lh-px: ([\d.]+)px/g)].map((m) => Number(m[1]));
+  const px = [...PART.matchAll(/--lh-px: (?:clamp\()?([\d.]+)px/g)].map((m) => Number(m[1])); // (the least of each)
   assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
   assert.ok((360 - 16) / 4 >= 76);
 });
@@ -95,15 +95,18 @@ test("every move has a picture on its card, and every picture is the art team's"
   for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
 });
 
-test("all four cards are whole on a phone, leaning, ready or resting: 390 and 360 wide", () => {
+test("all four cards are whole on a phone, leaning, ready or resting, and none hides its neighbour's name or numbers: 360 to 430 wide", () => {
   const num = (re) => Number(re.exec(PART)[1]);
-  const px = 3, w = 33 * px, h = 46 * px, lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), into = num(/nth-child\(1\) \.lh-card \{[^}]*--in: (\d+)px/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
-  for (const screen of [390, 360]) {
-    const strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip + into, a = (-lean * Math.PI) / 180;
-    assert.ok(strip >= 76, "a finger's strip");
-    const corners = [[-w / 2 - 6, -6], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]); // (the first with its seal, which stands out of it)
-    assert.ok(mid + Math.min(...corners.map((c) => c[0])) >= 0, `${screen}: ${mid + Math.min(...corners.map((c) => c[0]))}`);
+  const lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
+  const [, least, vw, most] = /--lh-px: clamp\(([\d.]+)px, ([\d.]+)vw, ([\d.]+)px\)/.exec(PART).map(Number);
+  for (const screen of [360, 375, 390, 412, 430]) {
+    const px = Math.max(least, Math.min(most, (screen * vw) / 100)), w = 33 * px, h = 46 * px, strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip, a = (-lean * Math.PI) / 180;
+    assert.ok(strip >= 76 && h >= 96, "a finger's strip");
+    const corners = [[-w / 2 - 2 * px, -2 * px], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]); // (the first with its seal, which stands out of it)
+    const left = mid + Math.min(...corners.map((c) => c[0]));
+    assert.ok(left >= 0, `${screen}: ${left}`);
     assert.ok(Math.max(...corners.map((c) => c[1])) + low + 8 <= h + 12 + 8, "resting: over the hand's foot"); // (--s-8 lower; --lh-high; the clip)
+    assert.ok(w - strip <= 4.5 * px, `${screen}: the next card covers ${w - strip}`); // (the name and the numbers end 4.5 and 6 of its pixels from the edge)
   }
   assert.match(PART, /grid-template-columns: none;/, "four strips of one width: the buttons' own two columns are not kept");
 });
