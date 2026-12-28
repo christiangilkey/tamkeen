@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Ang mga transcript sa podcast magpabiling dungan sa audio, bisan kon usbon sa podcast ang mga anunsyo niini.
+e8d6c204	Mas sayo nang mogawas ang porsiyento sa pag-transcribe.
+ec39eb25	I-transcribe pag-usab, ubos sa lapis.

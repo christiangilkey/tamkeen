@@ -1,0 +1,3 @@
+# v0.99.9 release notes (What's new).
+50d8f983	Im Anruf übersetzt Tamkeen jetzt genau das, was du schreibst. Geht das nicht, steht da, dass die Nachricht abgelehnt wurde.
+6411daed	Die KI im Anruf bleibt beim Thema, auch wenn es schwierig ist, und Hintergrundgeräusche gelten nicht mehr als Fehler.

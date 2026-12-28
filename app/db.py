@@ -240,6 +240,8 @@ _SYNC_COLUMNS = {
                  ("remote_audio", "INTEGER NOT NULL DEFAULT 0"), ("synced_rev", "REAL"),
                  ("sync_audio_path", "TEXT"), ("deleted", "INTEGER NOT NULL DEFAULT 0"),
                  ("language", "TEXT"),  # what it was transcribed/imported as: ar, es, fr, ja, zh, ru
+                 # Which copy of the podcast's file its transcript was written from (JSON, see app/soundcopy.py)
+                 ("sound", "TEXT"),
                  ("vowels", "TEXT")],  # Arabic vowel marks made for it (JSON, see app/tashkeel.py)
     "vocab": [("uid", "TEXT"), ("updated_at", "REAL"), ("deleted", "INTEGER NOT NULL DEFAULT 0"),
               ("episode_uid", "TEXT"), ("folders", "TEXT NOT NULL DEFAULT '[]'"),

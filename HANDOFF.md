@@ -13207,6 +13207,40 @@ be trusted, when to ask), `components/callscript.js` (the script on the screen a
 - **Tests:** `tests/js/callscript.test.mjs`; `python -u tools/design/callscript.py OUTDIR` plays whole calls with a pretend
   Google in a hidden browser (checks and pictures). **To do at release:** translate its lines (`tools/i18n`).
 
+### The call screen, second round (the owner, 2026-12-26, after a real call)
+
+- **A crossed-out stretch is one thing** (bug fix, no switch): `strike()` in `components/callscript.js` puts its words and the
+  spaces between them into one `.vcs-wrong` (more only over a sentence's end or inside a Japanese, Chinese or Thai word), and
+  `light()` lights all of it when pointed at (`.lit`), focused (`.at`) or opened (`.on`). With Corrections on, a tap on a
+  crossed-out word opens the mistake's card; the word itself is looked up from the card.
+- **Microphone meter** (prototype `call_mic_meter`, hidden): `web/js/micmeter.js`. Five bars, each the loudest 80 ms of what the
+  call's own microphone heard (the number `callworklet.js` already sends). "Can't hear you" after 6 seconds of the learner's turn
+  with no sound at all, 3 if the device says the microphone is off, 12 once it has been heard (`WAIT_MS`): some phones send
+  exact silence between words.
+- **Type your own** (prototype `call_ask`, hidden): `components/callask.js`, the request in `callscript.js` (`sayPrompt`,
+  `cleanSay`). One request on the key for calls each time the learner asks, with the last 8 lines of the call. Nothing goes into
+  the call, the script or the corrections. **How formal** (the owner, 2026-12-26): `sceneOf()` and `mannerRule()` in
+  `convprompt.js`, one rule for what is typed and, with the switch on, for the suggestions too: the scene first, then how the
+  partner speaks, the learner's own lines last; "politely" or "to my boss" in what is typed wins. With a phone's keyboard up the call takes what the keyboard leaves (`room()` in
+  `components/voicecall.js`).
+- **Use my words** (prototype `call_folder_words`, hidden; the owner, 2026-12-26): a switch in "You could say", and the Vocab
+  folders ticked right there (`components/callfolders.js`), kept for each language (`callFolderWords`); a folder chosen on the
+  Conversation page comes first. `callwords.js` picks at most 15 words a request (due, weak, new, then the rest; each waits its
+  turn; no sentences, nothing just said) and marks only the words the AI names that are in the batch and in the text. Cards
+  are only read. Folder names never go to the AI. Its AI text is `wordsRule()`. Checks: `tests/js/callwords.test.mjs`,
+  `callscript.py OUTDIR --part folders`.
+- **Type your own is a translation, and the call has guardrails** (no switch; the owner, 2026-12-26: "input validation /
+  guardrails ... for translation purposes to train linguists"). `checkTyped()` looks at what is typed (300 letters at most, no
+  emoji alone, no hidden characters), `sayPrompt()` fixes the meaning and lets the talk, the level and the formality choose
+  only the wording, the typed text goes as a JSON string, and the answer has a `status` (ok, unclear, declined). `cleanSay()`
+  shows nothing that is no translation. `err.blocked` (`definer.js`) is Google's own filter: `promptFeedback.blockReason`, a
+  filtering `finishReason`, or a 400 with such a code. The call's AI: `callGuard()` in `convprompt.js` (calls only, never a
+  pasted prompt); the suggestions: `call: true` of `helpPrompt()`. `worthChecking()` and `likely()` keep sounds written down as
+  words out of the corrections and out of what an answer builds on. No safety settings are sent to Google, for the calls or the
+  small requests: its defaults apply. Check: `callscript.py OUTDIR --part guard`.
+- **Checks:** `tests/js/micmeter.test.mjs`, `callscript.test.mjs`; `tools/design/callscript.py OUTDIR --part highlight`, `--part
+  meter` (hears a sound file) and `--part ask`. Never yet tried with a real microphone, a real phone keyboard or the real AI.
+
 ## YouTube's captions by the browser extension: prototype `extension_youtube` (2026-12-19)
 
 YouTube refuses the web app's go-between, so the extension reads captions on the video's own page, in the learner's own
@@ -13246,3 +13280,16 @@ confirmed by him. Only the link is built; the plan for the rest (who pays for AI
 - To release: `released: true`, and publish the site (`publish-site.mjs` copies `dli/`).
 - **Tests:** `tests/js/dli-link.test.mjs`, `tests/js/site.test.mjs`. Driven in headless Edge at 390 and 320 px on a built
   copy: public, new, existing learner, light, dark, app in Arabic. **Not tried:** a real phone, the live site, Safari.
+
+## The words go with the sound, whichever copy the podcast's server sends (2026-12-27; branch transcript-match, not released)
+- Podcast servers put other adverts into every download. Measured with small ranged requests: Triton (Nadie Sabe Nada) and
+  Megaphone (Un cuento de Navidad) both do; the go-between's user agent and a phone's were given copies 60 s apart, and the
+  programme in between was the same to the byte. Megaphone's address runs out after 2 hours and its copies differ only after
+  the "?"; an address nobody was given leads to a new copy.
+- `web/js/soundcopy.js` (read its head first) and its twin `app/soundcopy.py`: a transcript keeps `sound` inside its own file
+  (t_<uid>.json.gz; the computer: episodes.sound), never in the library file, so the merge is untouched and older versions
+  ignore it. The player asks for one copy, lines it up, and plays that very address; `useTimes` makes the <audio> count in
+  the transcript's times, so places, clips and cards need no change. Players must use `setSource`, not `audio.src =`.
+- Only MP3s of one bit rate can be lined up. Others play the first copy while it answers, else a line under the time bar.
+- Transcripts from before have no `sound`: "Transcribe again" in Correct the transcript (never by itself: it costs).
+- Not carried: transcripts sent to friends and classes (sharetext.js) don't bring `sound`.

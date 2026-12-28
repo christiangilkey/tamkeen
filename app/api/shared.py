@@ -166,7 +166,7 @@ def accept_podcast(body: PodcastIn) -> dict[str, Any]:
         kept_own = True
     elif segments:
         jobs.cancel(ep_id)  # queued here meanwhile: the friend's words make that unnecessary
-        jobs._store(ep_id, segments, (body.model or "shared")[:80], language or feed.get("language") or languages.study())
+        jobs._store(ep_id, segments, (body.model or "shared")[:80], language or feed.get("language") or languages.study(), sound=None)
         transcribed = True
     events.publish("feeds", {"refreshed": True})
     sync.request()

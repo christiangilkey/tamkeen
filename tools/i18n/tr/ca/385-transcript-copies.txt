@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Torna a transcriure
+ba5d95f9	Vols tornar a transcriure?
+fd7e4fe2	Es torna a transcriure tot l'episodi, i això gasta la teva quota de transcripció. Les teves correccions se substitueixen.
+79b987de	Pot ser que les paraules no coincideixin amb el so: els anuncis d'aquest pòdcast canvien a cada baixada.
+faf8861e	El servidor del pòdcast ha enviat una còpia diferent a mig camí. Prem Torna-ho a provar.

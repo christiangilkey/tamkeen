@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Llamadas renovadas: unas barras arriba se mueven con tu voz, así ves que tu micrófono funciona.
+565cb1b5	Escribe lo que quieres decir en una llamada y Tamkeen te muestra cómo se dice.
+8c967f6f	Las sugerencias de una llamada pueden usar palabras de las carpetas que elijas, y se adaptan a lo formal que sea la conversación.
+0bd95e08	Ahora una corrección en una llamada se ilumina entera, no palabra por palabra.
+76d4cc65	El botón del cofre de Aventura se lee bien al pasar el ratón.

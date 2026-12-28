@@ -1,0 +1,2 @@
+# v0.99.10 release notes (What's new).
+99326c99	Die Transkription bleibt nicht mehr bei 0 % stehen. Sie zeigt, was gerade passiert, zum Beispiel dass das Hörmodell geladen wird, und danach steigt die Prozentzahl gleichmäßig.

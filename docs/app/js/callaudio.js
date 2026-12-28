@@ -81,6 +81,8 @@ export function callAudio({ onPiece, onLevel = () => {}, onLost = () => {} } = {
     wake() { if (!shut && ctx.state !== "running") ctx.resume().catch(() => {}); },
     /** The microphone stopped (a phone call, sleep): is it still there? */
     micAlive: () => !!stream && stream.getAudioTracks().some((t) => t.readyState === "live"),
+    /** The device itself gives no sound: the microphone is gone, or switched off outside Tamkeen. */
+    micOff: () => !!stream && !stream.getAudioTracks().some((t) => t.readyState === "live" && !t.muted),
     async remic() { if (shut) return; stopTracks(); if (node) { node.port.onmessage = null; node.disconnect(); node = null; } await mic(); if (muted) this.mute(true); },
     close() {
       shut = true;

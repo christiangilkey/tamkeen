@@ -17,6 +17,32 @@ const LINES = 300;   // lines kept on the screen
 const NEAR = 40;     // pixels from the end that still count as being at the end
 
 /**
+ * Put `from`..`to` of what `root` says into marks (`make(how many there are already)`), without drawing any of it again:
+ * whole words and the spaces between them share one, and part of a word gets one of its own.
+ */
+export function wrapStretch(root, from, to, make) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hit = [];
+  let at = 0;
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const a = Math.max(from, at) - at, b = Math.min(to, at + node.data.length) - at;
+    if (a < b) hit.push([node, a, b]);
+    at += node.data.length;
+  }
+  let mark = null, count = 0;
+  const open = (before) => { mark = make(count++); before.before(mark); };
+  for (const [node, a, b] of hit) {
+    const word = node.parentNode.closest(".tw");
+    const whole = b - a === node.data.length;
+    const mid = a > 0 ? node.splitText(a) : node;
+    if (b - a < mid.data.length) mid.splitText(b - a);
+    const piece = word && whole ? word : mid;
+    if (!mark || mark.nextSibling !== piece) open(piece);
+    mark.append(piece);
+  }
+}
+
+/**
  * `ask(prompt)`: one small request with the key for calls; `why(error)`, `hopeless(kind)`: what became of one that failed;
  * `onSay(text)`: before something is said out loud; `paused(yes)`: corrections stopped for a while, or work again.
  */
@@ -102,27 +128,31 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
   const drawEnd = () => script.lines.slice(-4).forEach(draw);
 
   // ---- the learner's mistakes ----
-  /** Strike `from`..`to` of the line through, without drawing any of it again (an open word stays open). */
-  function strike(d, fix, n) {
-    const walk = document.createTreeWalker(d.text, NodeFilter.SHOW_TEXT);
-    const hit = [];
-    let at = 0;
-    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-      const a = Math.max(fix.from, at) - at, b = Math.min(fix.to, at + node.data.length) - at;
-      if (a < b) hit.push([node, a, b]);
-      at += node.data.length;
-    }
-    hit.forEach(([node, a, b], i) => {
-      const mark = document.createElement("span");
-      mark.className = "vcs-wrong";
-      mark.dataset.fix = String(n);
-      if (i === 0) mark.dataset.first = "1";
-      const mid = a > 0 ? node.splitText(a) : node;
-      if (b - a < mid.data.length) mid.splitText(b - a);
-      mid.replaceWith(mark);
-      mark.append(mid);
-    });
+  /**
+   * Strike `from`..`to` of the line through, without drawing any of it again (an open word stays open). The words and the
+   * spaces between them go into one piece together, so the stretch is one thing to point at, tap and focus. It takes more
+   * pieces only where one can't hold it: over the end of a sentence, or from the middle of a word (Japanese, Chinese,
+   * Thai). light() shows them as one all the same.
+   */
+  const strike = (d, fix, n) => wrapStretch(d.text, fix.from, fix.to, (count) => {
+    const mark = document.createElement("span");
+    mark.className = "vcs-wrong";
+    mark.dataset.fix = String(n);
+    if (!count) mark.dataset.first = "1";
+    return mark;
+  });
+  /** Light up all of one mistake (`mark`: any piece of it; null: none). `how`: "lit" pointed at, "at" focused, "on" its card is open. */
+  function light(mark, how) {
+    const own = mark && [...mark.closest(".vcs-line").querySelectorAll(`.vcs-wrong[data-fix="${mark.dataset.fix}"]`)];
+    for (const m of box.querySelectorAll(`.vcs-wrong.${how}`)) if (!own || !own.includes(m)) m.classList.remove(how);
+    if (own) for (const m of own) m.classList.add(how);
   }
+  const markOf = (e) => (marks && e.target.closest && e.target.closest(".vcs-wrong")) || null;
+  // (a finger has no pointing: its tap opens the card, which lights the stretch)
+  box.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") light(markOf(e), "lit"); });
+  box.addEventListener("pointerleave", () => light(null, "lit"));
+  box.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) light(markOf(e), "at"); });
+  box.addEventListener("focusout", () => light(null, "at"));
   function showFixes(line, fixes) {
     const d = drawn.get(line.id);
     if (!d || !fixes.length || d.fixes.length) return;
@@ -140,15 +170,15 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     }
   }
 
-  /** What was said in the sentence the mistake is in, with its fixes in place. */
+  /** What was said in the sentence the mistake is in, with its fixes in place; `shown`: which of them is `fix`. */
   function betterSentence(d, fix) {
     let a = 0, b = d.said.length, at = 0;
     for (const s of d.sentences) {
       if (fix.from >= at && fix.to <= at + s.length) { a = at; b = at + s.length; }
       at += s.length + s.gap;
     }
-    const inside = d.fixes.filter((f) => f.from >= a && f.to <= b).map((f) => ({ ...f, from: f.from - a, to: f.to - a }));
-    return corrected(d.said.slice(a, b), inside);
+    const own = d.fixes.filter((f) => f.from >= a && f.to <= b);
+    return { pieces: corrected(d.said.slice(a, b), own.map((f) => ({ ...f, from: f.from - a, to: f.to - a }))), shown: own.indexOf(fix) };
   }
   function openCard(mark) {
     const line = mark.closest(".vcs-line");
@@ -158,7 +188,7 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     closeWord();
     closeCard();
     from = mark;
-    const whole = betterSentence(d, fix);
+    const { pieces: whole, shown } = betterSentence(d, fix);
     card.innerHTML = `<div class="vcs-card-top"><p class="vcs-who"></p><button type="button" class="ghost icon vcs-card-x" aria-label="Close">${icon("close", 20)}</button></div>
       <p class="vcs-swap"><del class="vcs-old"></del> <ins class="vcs-new"></ins></p>
       <p class="vcs-why" dir="auto" translate="no"></p>
@@ -176,17 +206,18 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     better.replaceChildren(...whole.map((p) => {
       if (p.fix < 0) return document.createTextNode(p.t);
       const ins = document.createElement("ins");
-      ins.className = "vcs-new";
+      ins.className = p.fix === shown ? "vcs-new on" : "vcs-new"; // (the fix for the stretch that is lit in the script)
       ins.textContent = p.t;
       return ins;
     }));
     const text = better.textContent;
     tappable(better, lang, { source: t("Voice call") });
+    // (in the script a tap on a crossed-out word opens this card; its words are looked up one by one here)
+    tappable($(".vcs-old"), lang, { source: t("Voice call") });
     tappable($(".vcs-new"), lang, { source: t("Voice call") });
     $(".vcs-play").onclick = () => { onSay(text); sayText(text, lang, { dialect: lang === "ar" ? variety : "" }); };
     $(".vcs-card-x").onclick = closeCard;
-    for (const m of box.querySelectorAll(".vcs-wrong.on")) m.classList.remove("on");
-    for (const m of line.querySelectorAll(`.vcs-wrong[data-fix="${mark.dataset.fix}"]`)) m.classList.add("on");
+    light(mark, "on");
     card.hidden = false;
     place();
     card.focus({ preventScroll: true });
@@ -206,7 +237,7 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     if (card.hidden) return;
     const back = card.contains(document.activeElement);
     card.hidden = true;
-    for (const m of box.querySelectorAll(".vcs-wrong.on")) m.classList.remove("on");
+    light(null, "on");
     if (back && from && from.isConnected) (from.closest("[data-first]") || from).focus({ preventScroll: true });
     keepUp();
   }
@@ -237,6 +268,10 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
     end: () => { script.end(); drawEnd(); },
     /** The AI's sentences so far, newest last. */
     aiSaid: (n) => script.lines.filter((l) => l.who === "ai").flatMap((l) => l.body.sentences.map((s) => s.text)).slice(-n),
+    /** The last lines of both sides, newest last: [{who, text}]. */
+    soFar: (n) => script.lines.slice(-n).map((l) => ({ who: l.who, text: l.body.sentences.map((s) => s.text).join(" ") })),
+    /** The AI's first line, once more than the last `n` lines have been said ("" before that). */
+    opening: (n) => { const first = script.lines.length > n && script.lines.find((l) => l.who === "ai"); return first ? first.body.sentences.map((s) => s.text).join(" ") : ""; },
     get empty() { return !script.lines.length; },
     /** Corrections on or off: off, nothing is asked and no mark shows. */
     setMarks(yes) {
@@ -253,7 +288,7 @@ export function callScriptView({ lang, variety = "", level = "2", explain = "Eng
       host.append(card);
       host.addEventListener("click", (e) => {
         const mark = marks && e.target.closest(".vcs-wrong");
-        if (mark && box.contains(mark)) { e.stopImmediatePropagation(); e.preventDefault(); if (card.hidden || from !== mark) openCard(mark); else closeCard(); return; }
+        if (mark && box.contains(mark)) { e.stopImmediatePropagation(); e.preventDefault(); if (card.hidden || !mark.classList.contains("on")) openCard(mark); else closeCard(); return; }
         if (!shutting && !card.hidden && !card.contains(e.target) && !e.target.closest(".word-bubble")) closeCard();
         setTimeout(keepUp, 0); // (a word's popup just closed: back to the newest line)
       }, true);

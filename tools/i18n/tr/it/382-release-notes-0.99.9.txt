@@ -1,0 +1,3 @@
+# v0.99.9 release notes (What's new).
+50d8f983	In una chiamata Tamkeen ora traduce esattamente quello che scrivi. Se non può, ti dice che il messaggio è stato rifiutato.
+6411daed	L'IA nella chiamata resta sull'argomento, anche se difficile, e il rumore di fondo non viene più segnato come errore.

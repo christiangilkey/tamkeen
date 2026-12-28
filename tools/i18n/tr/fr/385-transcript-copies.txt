@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Transcrire à nouveau
+ba5d95f9	Transcrire à nouveau ?
+fd7e4fe2	Tout l'épisode est transcrit à nouveau, ce qui utilise ton quota de transcription. Tes corrections sont remplacées.
+79b987de	Les mots peuvent ne pas correspondre au son : les publicités de ce podcast changent à chaque téléchargement.
+faf8861e	Le serveur du podcast a envoyé une copie différente en cours de route. Appuie sur Réessayer.

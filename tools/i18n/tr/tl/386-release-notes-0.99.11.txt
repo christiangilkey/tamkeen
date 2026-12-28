@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Sabay pa rin sa audio ang mga transcript ng podcast, kahit palitan ng podcast ang mga ad nito.
+e8d6c204	Mas maagang lumalabas ang porsiyento ng pag-transcribe.
+ec39eb25	I-transcribe ulit, sa ilalim ng lapis.

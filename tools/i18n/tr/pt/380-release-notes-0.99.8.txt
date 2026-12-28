@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Chamadas de voz renovadas: barras no topo se movem com a sua voz, para você ver que o microfone está funcionando.
+565cb1b5	Digite o que quer dizer numa chamada, e o Tamkeen mostra como se diz.
+8c967f6f	As sugestões numa chamada podem usar palavras das pastas que você escolher e combinam com o nível de formalidade da conversa.
+0bd95e08	Uma correção numa chamada agora acende inteira, e não uma palavra por vez.
+76d4cc65	O botão do baú na Aventura continua fácil de ler sob o mouse.

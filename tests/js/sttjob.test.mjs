@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Mp3Splitter, mp3Frame, parseTranscription, sendFailure } from "../../web/js/stt.js";
-import { Cancelled, PATIENT_PAUSES, QUICK_PAUSES, askProvider, canResume, clock, recut, stopMessage, streamMp3, throughDrops } from "../../web/js/sttjob.js";
+import { Cancelled, PATIENT_PAUSES, QUICK_PAUSES, askProvider, canResume, clock, firstPiece, recut, sameTail, stopMessage, streamMp3, throughDrops } from "../../web/js/sttjob.js";
 
 const FRAME = 417;                  // bytes in one frame of the fake MP3 (128 kbit/s, 44.1 kHz)
 const FRAME_SECONDS = 1152 / 44100; // its length in time
@@ -281,4 +281,82 @@ test("the next episode starts at the size that went through, and a phone that ca
   assert.ok(e && e.lostFor > 0, "it gives up, saying how long it tried");
   assert.equal(e.stoppedAt, 0);
   assert.deepEqual([...new Set(none.tries)], [480, 240, 120, 60], "halved down to one minute, no further");
+});
+
+// ------------------------------------------------------ a server that puts other adverts into every download (2026-12-27)
+
+test("a file that changes part-way is never written as one: another size, or the same size with other sound", async () => {
+  const mp3 = fakeMp3(Math.ceil(1800 / FRAME_SECONDS));
+  const { answer } = world(mp3);
+  const other = mp3.slice(); // the same size, other bytes
+  for (let i = 4; i < other.length; i += FRAME) other[i] = 255 - other[i];
+  const changing = (from_, file, moved) => async (url, from, to) => {
+    const late = from >= from_, f = late ? file : mp3;
+    return { status: 206, bytes: f.slice(from, Math.min(f.length, to + 1)), total: f.length, url: late ? moved : url };
+  };
+  const go = async (fetchRange) => {
+    const first = await fetchRange("https://cdn/s/1.mp3", 0, 256 * 1024 - 1);
+    first.src = first.url;
+    const texts = [];
+    const r = await streamMp3({ first, fetchRange, job: jobFor(), ctx: { sleep: noWait }, step: 1e6,
+      hear: async (p) => { texts.push(p.start); return parseTranscription(answer(p), (t) => t + p.start); } }).then((x) => x, (e) => e);
+    return r;
+  };
+  assert.equal((await go(changing(10e6, fakeMp3(80000), "https://cdn/s/2.mp3"))).changed, true, "another size");
+  assert.equal((await go(changing(10e6, other, "https://cdn/s/1.mp3?key=2"))).changed, true, "the same size, other sound");
+  assert.ok((await go(changing(10e6, mp3, "https://cdn/s/2.mp3"))).segments.length, "the same sound at a new address goes on");
+});
+
+test("carrying on: the sound before the place it stopped is compared, so two copies are never mixed", async () => {
+  const mp3 = fakeMp3(Math.ceil(1800 / FRAME_SECONDS));
+  const { fetchRange, answer } = world(mp3);
+  const first = await fetchRange("https://cdn/a.mp3", 0, 256 * 1024 - 1);
+  first.src = first.url;
+  let kept = null;
+  await streamMp3({ first, fetchRange, keep: (s) => { kept = kept || structuredClone(s); }, job: jobFor(), ctx: { sleep: noWait },
+    hear: async (p) => parseTranscription(answer(p), (t) => t + p.start) });
+  assert.equal(await sameTail(kept, "https://cdn/b.mp3", fetchRange), true);
+  const other = mp3.slice();
+  other[kept.byte - 100] ^= 1;
+  assert.equal(await sameTail(kept, "https://cdn/b.mp3", world(other).fetchRange), false);
+  assert.equal(await sameTail({ ...kept, tail: undefined }, "https://cdn/b.mp3", fetchRange), null, "an older version's: not known");
+  const saved = { address: "a", model: "m", language: "es", total: mp3.length, src: "https://cdn/a.mp3", at: Date.now(), ...kept };
+  const now = { address: "a", model: "m", language: "es", total: mp3.length, src: "https://cdn/b.mp3" };
+  assert.ok(!canResume(saved, now));
+  assert.ok(canResume(saved, { ...now, sameSound: true }), "the very same sound at a new address is carried on (and not paid for again)");
+});
+
+test("the first piece is short, and the sentence its end cuts off is heard whole with the next one", async () => {
+  assert.deepEqual([0, 600, 3264, 7200, 40000].map(firstPiece), [76, 60, 60, 101, 180]);
+  for (const s of [3264, 7200, 10800]) assert.ok((firstPiece(s) * 100) / s >= 1.39, "far enough for the first number, 1%");
+  const mp3 = fakeMp3(Math.ceil(1800 / FRAME_SECONDS));
+  const { fetchRange } = world(mp3);
+  const first = await fetchRange("https://cdn/ep.mp3", 0, 256 * 1024 - 1);
+  first.src = first.url;
+  // Sentences of 7 seconds all the way; a piece's last one is cut off where the piece ends.
+  const pieces = [];
+  const hear = async (p) => {
+    pieces.push(p);
+    const segments = [], end = p.start + p.seconds;
+    for (let k = Math.floor(p.start / 7 + 0.05); k * 7 < end - 0.1; k++) {
+      const whole = k * 7 + 7 <= end + 0.01 && k * 7 >= p.start - 0.3;
+      segments.push({ start: Math.max(k * 7, p.start) - p.start, end: Math.min(k * 7 + 7, end) - p.start, text: whole ? `s${k}` : `cut${k}` });
+    }
+    return parseTranscription({ segments }, (t) => t + p.start);
+  };
+  const job = jobFor();
+  const states = [];
+  const done = await streamMp3({ first, fetchRange, hear, job, ctx: { sleep: noWait }, firstSeconds: 60, keep: (s) => { states.push(structuredClone(s)); } });
+  assert.ok(Math.abs(pieces[0].seconds - 60) < 0.05);
+  assert.ok(Math.abs(pieces[1].start - 56) < 0.2, `the next piece starts with the cut sentence (${pieces[1].start})`);
+  assert.deepEqual(done.segments.slice(0, 12).map((s) => s.text), Array.from({ length: 12 }, (_, k) => `s${k}`), "nothing cut, lost or twice at the first join");
+  assert.equal(pieces.length, 1 + Math.ceil((1800 - 56) / 480), "one request more, no others");
+  assert.ok(Math.abs(done.seconds - 1800) < 0.1);
+  assert.ok(Math.abs(states[0].start - pieces[1].start) < 1e-6 && states[0].segments.length === 8, "what is kept ends at the same place");
+  const shown = job.progress.map(([, p]) => p).filter((p) => p > 0);
+  assert.ok(shown[0] > 3 && shown[0] < 3.4, `a true share: 56 of 1800 seconds (${shown[0]})`);
+  // Kept there, carried on: the same words.
+  pieces.length = 0;
+  const rest = await streamMp3({ first, fetchRange, hear, job: jobFor(), ctx: { sleep: noWait }, firstSeconds: 60, saved: states[0] });
+  assert.deepEqual(rest.segments.map((s) => s.text), done.segments.map((s) => s.text));
 });

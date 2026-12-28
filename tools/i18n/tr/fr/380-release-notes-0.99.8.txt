@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Appels vocaux repensés : des barres en haut bougent avec votre voix, pour voir que votre micro fonctionne.
+565cb1b5	Écrivez ce que vous voulez dire pendant un appel, et Tamkeen vous montre comment le dire.
+8c967f6f	Les suggestions d'un appel peuvent utiliser des mots des dossiers que vous choisissez, et elles s'adaptent au ton plus ou moins formel de la conversation.
+0bd95e08	Une correction pendant un appel s'allume maintenant en entier, et non mot par mot.
+76d4cc65	Le bouton du coffre dans Aventure reste lisible sous la souris.

@@ -14,6 +14,29 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.11 — 2026-12-27
+
+- **Fixed:** Podcast transcripts stay in step with the audio, even when the podcast changes its ads.
+- **Improved:** The transcribing percentage appears sooner.
+- **New:** Transcribe again, under the pencil.
+
+## v0.99.10 — 2026-12-26
+
+- **Fixed:** Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.
+
+## v0.99.9 — 2026-12-26
+
+- **Fixed:** In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.
+- **Fixed:** The AI in a call stays on the subject, even a hard one, and background noise is no longer marked as a mistake.
+
+## v0.99.8 — 2026-12-26
+
+- **New:** Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.
+- **New:** Type what you want to say in a call, and Tamkeen shows you how to say it.
+- **New:** Suggestions in a call can use words from folders you choose, and they match how formal the conversation is.
+- **Fixed:** A correction in a call now lights up as a whole, not one word at a time.
+- **Fixed:** The chest button in Adventure stays easy to read under the mouse.
+
 ## v0.99.7 — 2026-12-25
 
 - **New:** The voice call now fills the whole screen and writes down what you both say. You can tap any word right away.

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import mimetypes
 import os
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -56,13 +58,30 @@ def download(
         part.unlink()
         have = 0
 
+    # An episode's half-done download is carried on only with the very same copy: many podcast servers put other adverts
+    # into every download, so the feed's address may lead to another one (web/js/soundcopy.js). Where the first half came
+    # from, and how big the whole is, is noted beside it. (Models and the like are checked by size and checksum.)
+    note = dest.with_name(dest.name + ".from.part")
+    episode = expected_size is None and expected_sha256 is None
+    begun: dict[str, Any] = {}
+    if episode and have:
+        try:
+            begun = json.loads(note.read_text("utf-8"))
+        except (OSError, ValueError):
+            begun = {}
+        if not begun.get("url") or not begun.get("total") or have > begun["total"]:
+            part.unlink()
+            have = 0
     headers = {"User-Agent": USER_AGENT}
     if have:
         headers["Range"] = f"bytes={have}-"
     timeout = httpx.Timeout(60, connect=20)
     try:
         with httpx.Client(follow_redirects=True, timeout=timeout) as client:
-            with client.stream("GET", url, headers=headers) as resp:
+            if episode and have and not _same_copy(client, begun, headers):
+                headers.pop("Range")
+                have = 0
+            with client.stream("GET", begun["url"] if episode and have else url, headers=headers) as resp:
                 if resp.status_code == 416 and have:
                     # Range not satisfiable: the .part file is already complete.
                     total = have
@@ -73,6 +92,8 @@ def download(
                         have = 0  # server ignored Range; start over
                     length = resp.headers.get("content-length")
                     total = have + int(length) if length and length.isdigit() else (expected_size or None)
+                    if episode:
+                        note.write_text(json.dumps({"url": str(resp.url), "total": total}), "utf-8")
                     with open(part, "ab" if have else "wb") as fh:
                         done = have
                         for chunk in resp.iter_bytes(CHUNK):
@@ -94,7 +115,20 @@ def download(
             part.unlink(missing_ok=True)
             raise DownloadError("Checksum mismatch: the downloaded file is corrupt. Please try again.")
     os.replace(part, dest)
+    note.unlink(missing_ok=True)
     return dest
+
+
+def _same_copy(client: httpx.Client, begun: dict[str, Any], headers: dict[str, str]) -> bool:
+    """Is the copy a download was begun with still there (the same address, the same size)?"""
+    try:
+        with client.stream("GET", begun["url"], headers=headers) as resp:
+            if resp.status_code == 416:  # nothing left of it: it was all here
+                return resp.headers.get("content-range", "").endswith(f"/{begun['total']}")
+            return (resp.status_code == 206 and str(resp.url) == begun["url"]
+                    and resp.headers.get("content-range", "").endswith(f"/{begun['total']}"))
+    except httpx.HTTPError:
+        return False
 
 
 def sha256_file(path: Path) -> str:

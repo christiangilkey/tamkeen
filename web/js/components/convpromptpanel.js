@@ -18,7 +18,7 @@ import { openWordBuilder } from "./wordbuilder.js";
 import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
-import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, opiForm, opiItems, sceneOf, settle, summaryOf } from "../convprompt.js";
 import { dliState } from "../dli.js";
 import { MAX_FOCUS, ladderOf, pointOf } from "../grammarladder.js";
 import { feature } from "../prototype.js";
@@ -197,7 +197,8 @@ export function convPromptPanel(box, lang) {
       other.focus();
     };
     callStatus(); // (looked up now, so a tap can start the sound at once)
-    part.querySelector(".cp-callgo").onclick = () => openVoiceCall({ ...helperFor(), useOwn: () => pick("own"),
+    part.querySelector(".cp-callgo").onclick = () => openVoiceCall({ ...helperFor(), useOwn: () => pick("own"), scene: sceneOf(choice, { lang, words: words.length, done }),
+      words: choice.mode === "free" && folder ? { folder, picked } : null,
       prompt: buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done, call: true, quiet: feature("call_script") }) });
     $(".cp-head").after(ways, $(".cp-lead"), part);   // the switch stays put when it is tapped
     let way = "call";

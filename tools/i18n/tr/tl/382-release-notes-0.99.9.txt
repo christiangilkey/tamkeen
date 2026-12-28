@@ -1,0 +1,3 @@
+# v0.99.9 release notes (What's new).
+50d8f983	Sa tawag, isinasalin na ng Tamkeen ang mismong tina-type mo. Kung hindi puwede, sasabihin nitong tinanggihan ang mensahe.
+6411daed	Nananatili sa usapan ang AI sa tawag kahit mahirap ang paksa, at hindi na minamarkahang mali ang ingay sa paligid.

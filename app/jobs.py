@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from . import arabic, audio, db, downloader, events, languages, paths, sync, tashkeel, transcriber, videos
+from . import arabic, audio, db, downloader, events, languages, paths, soundcopy, sync, tashkeel, transcriber, videos
 from .transcriber import Segment, TranscriptionCancelled
 
 log = logging.getLogger(__name__)
@@ -76,8 +76,24 @@ worker = Worker()
 
 # --- queue operations ------------------------------------------------------------------------
 
+# What the worker is doing with an episode beyond its status and percentage: {"scan", "step"} (`step`: the words are in
+# web/js/pages/library.js, STEPS). Not kept in the database: it means nothing once the app is closed.
+_live: dict[int, dict[str, Any]] = {}
+
+
+def live(episode_id: int) -> dict[str, Any]:
+    """For a page opened in the middle of it, which missed the news."""
+    return dict(_live.get(episode_id) or {})
+
+
 def _episode_event(episode_id: int, **fields: Any) -> None:
-    events.publish("episode", {"id": episode_id, **fields})
+    # Always sent, so that a page forgets the step it was shown once the work moves on, ends, fails or is cancelled.
+    now = {"scan": fields.pop("scan", None), "step": fields.pop("step", None)}
+    if now["scan"] is None and now["step"] is None:
+        _live.pop(episode_id, None)
+    else:
+        _live[episode_id] = now
+    events.publish("episode", {"id": episode_id, **now, **fields})
 
 
 def _set_episode(conn: Any, episode_id: int, **fields: Any) -> None:
@@ -219,7 +235,9 @@ def _persian_letters(segments: list[Segment]) -> None:
             w.text = languages.persian_letters(w.text)
 
 
-def _store(episode_id: int, segments: list[Segment], model: str, language: str = languages.DEFAULT) -> int:
+def _store(episode_id: int, segments: list[Segment], model: str, language: str = languages.DEFAULT,
+           **sound: str | None) -> int:
+    """`sound`: which copy of the episode it was written from (soundcopy.py); left out, the one noted stays (a correction)."""
     if language == "th":
         _thai_letters(segments)
     if language == "fa":
@@ -246,8 +264,15 @@ def _store(episode_id: int, segments: list[Segment], model: str, language: str =
             )
             widx += len(words)
         _set_episode(conn, episode_id, status="done", progress=100, error=None, model=model,
-                     language=language, transcribed_at=time.time())
+                     language=language, transcribed_at=time.time(), **sound)
     return widx
+
+
+def _sound(ep: dict[str, Any], audio_path: Path, duration: float | None) -> str | None:
+    """Which copy of a podcast's episode this was, for a device that has to stream it (soundcopy.py)."""
+    if not str(ep["audio_url"] or "").lower().startswith(("http://", "https://")):
+        return None
+    return soundcopy.stored(soundcopy.of_file(audio_path, "", duration))
 
 
 def _make_sync_copy(ep_id: int, source: Path) -> None:
@@ -279,14 +304,18 @@ def _process(job: dict[str, Any], cancel: threading.Event) -> None:
     temp_audio: Path | None = None
     try:
         language = languages.study()  # the language being learned when the work starts
-        engine = transcriber.get(language=language)  # fail fast if no model, before downloading audio
+        # Fail fast if no model, before downloading audio. Loading one can take a while: said, still as queued.
+        engine = transcriber.get(language=language,
+                                 on_load=lambda: _episode_event(ep_id, status="queued", progress=0, step="model"))
+        if cancel.is_set():
+            raise TranscriptionCancelled()
         audio_path, is_temp = _ensure_audio(ep, cancel)
         if is_temp:
             temp_audio = audio_path
         duration = audio.probe_duration(audio_path)
         with db.session() as conn:
             _set_episode(conn, ep_id, status="transcribing", progress=0, duration=duration or ep["duration"])
-        _episode_event(ep_id, status="transcribing", progress=0, duration=duration)
+        _episode_event(ep_id, status="transcribing", progress=0, duration=duration, step="audio")
 
         samples = audio.decode(audio_path)
         if not duration:
@@ -305,24 +334,33 @@ def _process(job: dict[str, Any], cancel: threading.Event) -> None:
         def on_scan(pct: float) -> None:
             _episode_event(ep_id, status="transcribing", progress=0, scan=pct)
 
-        stream = engine.transcribe(samples, cancel, language, on_scan=on_scan) if scans \
-            else engine.transcribe(samples, cancel, language)
+        def on_step(step: str) -> None:
+            _episode_event(ep_id, status="transcribing", progress=0, step=step)
+
         if scans:
+            stream = engine.transcribe(samples, cancel, language, on_scan=on_scan)
             extra["scan"] = 100.0
+            _episode_event(ep_id, status="transcribing", progress=0, step="first", **extra)
+        elif getattr(engine, "steps", False):  # (the others scan without saying how far they are)
+            stream = engine.transcribe(samples, cancel, language, on_step=on_step)
+        else:
+            stream = engine.transcribe(samples, cancel, language)
         for seg in stream:
             segments.append(seg)
-            pct = min(99.9, round(100 * seg.end / duration, 1)) if duration else 0.0
+            pct = min(99.0, round(100 * seg.end / duration, 1)) if duration else 0.0
+            pct = max(pct, last_pct)  # (a line can end before the one before it: the bar never goes back)
             now = time.monotonic()
             if pct - last_pct >= 0.5 or now - last_emit > 1.0:
                 last_emit, last_pct = now, pct
                 with db.session() as conn:
                     _set_episode(conn, ep_id, progress=pct)
-                _episode_event(ep_id, status="transcribing", progress=pct, **extra)
+                _episode_event(ep_id, status="transcribing", progress=pct, step="first" if pct < 1 else None, **extra)
         del samples
 
         if cancel.is_set():
             raise TranscriptionCancelled()
-        n_words = _store(ep_id, segments, f"{engine.engine}:{engine.model_size}:{engine.device}", language)
+        n_words = _store(ep_id, segments, f"{engine.engine}:{engine.model_size}:{engine.device}", language,
+                         sound=_sound(ep, audio_path, duration))
         _make_sync_copy(ep_id, audio_path)
         with db.session() as conn:
             conn.execute("UPDATE jobs SET state = 'done', finished_at = ? WHERE id = ?", (time.time(), job["id"]))

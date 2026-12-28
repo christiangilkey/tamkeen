@@ -197,7 +197,7 @@ function talk() {
   worker.onmessageerror = () => workerLost();
   worker.onmessage = (e) => {
     const m = e.data || {};
-    if (m.type === "progress") { onProgressNow(m.p); return; }
+    if (m.type === "progress") { onProgressNow(m.p, m.got); return; }
     if (m.type === "gpu") { const w = waiting.get("gpu"); waiting.delete("gpu"); if (w) w.res(!!m.ok); return; }
     if (m.type === "ready" || (m.type === "error" && m.id == null)) { const w = waiting.get("load"); waiting.delete("load"); if (w) (m.type === "ready" ? w.res() : w.rej(new Error(m.message))); return; }
     const w = waiting.get(m.id);
@@ -208,7 +208,8 @@ function talk() {
   return worker;
 }
 
-/** Load tier `tier` (downloading it the first time; `onProgress(0..1)` follows the download). */
+/** Load tier `tier` (downloading it the first time; `onProgress(0..1, read)` follows the download). `read` is the share
+ * of the whole model read so far: the first number is of the files met until then, which grows as more are met. */
 export function loadTier(tier, onProgress = () => {}) {
   if (ready === tier) return Promise.resolve();
   if (LOCAL_TIERS[tier] && LOCAL_TIERS[tier].device === "webgpu") {
@@ -222,7 +223,7 @@ export function loadTier(tier, onProgress = () => {}) {
 }
 function loadWorker(tier, onProgress) {
   if (readying && readying.tier === tier) return readying.p;
-  onProgressNow = onProgress;
+  onProgressNow = (p, got) => onProgress(p, (got || 0) / (LOCAL_TIERS[tier].mb * 1e6));
   const p = new Promise((res, rej) => { waiting.set("load", { res, rej }); talk().postMessage({ type: "load", tier: LOCAL_TIERS[tier] }); })
     .then(() => { ready = tier; readying = null; onProgress(1); }, (e) => { readying = null; throw e; });
   readying = { tier, p };
@@ -269,13 +270,19 @@ function runPiece(audio, language) {
 
 /**
  * Write down `samples` (16 kHz mono) in language `lang` with the downloaded model: {text, words, seconds, took}.
- * `onPiece(done, all)` follows long audio. A build that gives nonsense on this device is set aside (never downloaded
+ * `onPiece(done, all, seconds)` follows long audio (`seconds` of it written so far); `onStep` says what is being done
+ * before that: "model" (loading it into memory, with the share read once known: 0-1), "starting" (all read, being made
+ * ready) and "writing". A build that gives nonsense on this device is set aside (never downloaded
  * again here) and the learner asked to choose another size: nothing is downloaded without asking.
  */
-export async function transcribeLocal(samples, lang, { onPiece = () => {} } = {}) {
+export async function transcribeLocal(samples, lang, { onPiece = () => {}, onStep = () => {} } = {}) {
   let tier = localTier();
   if (!tier) throw new Error("No listening model on this device yet.");
-  await loadTier(tier);
+  if (!localLoaded(tier)) {
+    onStep("model");
+    await loadTier(tier, (p, read) => { if (read) onStep(p >= 1 && read >= 0.9 ? "starting" : "model", Math.min(1, read)); });
+  }
+  onStep("writing");
   const t0 = performance.now();
   const cuts = pieces(samples);
   const results = [];
@@ -283,7 +290,7 @@ export async function transcribeLocal(samples, lang, { onPiece = () => {} } = {}
     const [a, b] = cuts[i];
     const out = await runPiece(samples.slice(a, b), localLanguage(lang));
     results.push({ from: a / RATE, words: out.words.length ? out.words : String(out.text || "").split(/\s+/).map((t) => ({ text: t, start: null, end: null })) });
-    onPiece(i + 1, cuts.length);
+    onPiece(i + 1, cuts.length, b / RATE);
   }
   const took = (performance.now() - t0) / 1000;
   const seconds = samples.length / RATE;

@@ -1,0 +1,6 @@
+# v0.99.8 release notes (What's new).
+f3d4e15f	Sprachanrufe überarbeitet: Balken oben bewegen sich mit deiner Stimme, so siehst du, dass dein Mikrofon funktioniert.
+565cb1b5	Schreib im Anruf, was du sagen willst, und Tamkeen zeigt dir, wie man es sagt.
+8c967f6f	Vorschläge im Anruf können Wörter aus Ordnern verwenden, die du auswählst, und passen dazu, wie förmlich das Gespräch ist.
+0bd95e08	Eine Korrektur im Anruf leuchtet jetzt als Ganzes auf, nicht nur ein einzelnes Wort.
+76d4cc65	Die Truhen-Schaltfläche im Abenteuer bleibt unter der Maus gut lesbar.

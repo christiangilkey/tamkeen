@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	I-type ang gusto nimong isulti
+ba1aacc4	I-type ang gusto nimong isulti aron makita kung unsaon kini pagsulti
+ad5d7560	Kadiyot lang…
+245a3a67	Gitrabaho pa kini…
+e2a4cabe	Wala kini masabti sa Tamkeen. Sulayi pagsulti sa laing paagi.
+1c57031f	Pagpili og mga folder
+93141f06	Gamita ang akong mga pulong
+f871b6f0	Moadto sa Google kining mga pulonga, pero dili ang mga ngalan sa folder.
+99e2b729	Wala na ang usa ka folder nga imong gipili.
+32201833	Walay pulong nga magamit niining mga folder.
+f2d6c8f0	Wala ma-load ang imong mga pulong. Sulayi pag-usab.
+080324e4	Wala ka pay folder niining pinulongan. Paghimo og usa sa Vocab page.
+1705a969	Dili namo madungog ang imong mikropono. Susiha kung naka-on kini ug walay laing app nga naggamit niini.
+742e9f78	Naabot na sa imong Gemini key ang limit niini sa pagkakaron. Padayon ang tawag. Sulayi kini pag-usab unya.
+2767a96a	Dili ka madungog
+bc8c4128	Imong mga pulong: {0}
+5c10bdd2	Moadto sa Google ang imong isulti o i-type. Isulat kini niining screen samtang nagtawag, ug dili kini tipigan sa Tamkeen. Depende sa plan sa imong key, mahimong gamiton kini sa Google aron mapaayo ang mga produkto niini, ug mahimong susihon kini sa mga tawo didto.

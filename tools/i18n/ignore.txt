@@ -1234,3 +1234,15 @@ ebc3987c  # MY FOCUS THIS TIME (grammarladder.js, to the AI)
 6e68ac02  # M{0} {1}h{2} (pixelicons.js: a drawing's path, not words)
 efd358f1  # :is([aria-pressed]) (pixelicons.js: a selector, not words)
 8af7cda3  # {0} svg:is({1}) (pixelicons.js: a selector, not words)
+2d19424a  # vcs-new on (components/callscript.js: class names, not words)
+4b6f4076  # This is speaking practice for people learning {0} (convprompt.js, to the AI)
+# soundcopy.js and its server route: caught in the app, which then plays the podcast's own address (never shown)
+3aa015b2 # error {0}
+d1aa6c71 # The episode's server didn't answer.
+ac3f31e0 # The copy changed while it was read.
+33328302 # Too much at once.
+3e3c20b8 # That isn't this episode's address.
+a16c5bbe # Range
+51214c58 # The podcast's server sent too much.
+f08cef7e # Couldn't reach the podcast's server ({0}).
+659d3ce1 # The podcast's server answered {0}.

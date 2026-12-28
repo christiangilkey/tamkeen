@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +27,7 @@ BLOCK_SECONDS = 300
 class MlxTranscriber:
     engine = "mlx"
     device = "metal"
+    steps = True  # says what it is doing before the first words come (jobs._process)
 
     def __init__(self, model_path: Path, model_size: str, beam_size: int = 5) -> None:
         import mlx_whisper  # noqa: F401  (fail early if missing)
@@ -40,12 +41,14 @@ class MlxTranscriber:
         return get_speech_timestamps(audio, VadOptions(min_silence_duration_ms=500))
 
     def transcribe(self, audio: np.ndarray, cancel: threading.Event | None = None,
-                   language: str = "ar") -> Iterator[Segment]:
+                   language: str = "ar", on_step: Callable[[str], None] = lambda step: None) -> Iterator[Segment]:
         import mlx_whisper
 
+        on_step("scan")
         chunks = self._speech_chunks(audio)
         if not chunks:
             return
+        on_step("first")
         # Group consecutive speech chunks into blocks of roughly BLOCK_SECONDS of speech.
         blocks: list[list[dict[str, int]]] = [[]]
         acc = 0

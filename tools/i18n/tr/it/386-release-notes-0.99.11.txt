@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Le trascrizioni dei podcast restano a tempo con l'audio, anche quando il podcast cambia la pubblicità.
+e8d6c204	La percentuale della trascrizione compare prima.
+ec39eb25	Trascrivi di nuovo, sotto la matita.

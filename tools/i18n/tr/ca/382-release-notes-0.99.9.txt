@@ -1,0 +1,3 @@
+# v0.99.9 release notes (What's new).
+50d8f983	En una trucada, Tamkeen ara tradueix exactament el que escrius. Si no pot, et diu que el missatge s'ha rebutjat.
+6411daed	La IA de la trucada no canvia de tema encara que sigui difícil, i el soroll de fons ja no es marca com a error.

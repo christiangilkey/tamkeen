@@ -102,6 +102,7 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
     looking = false;
     was = false; // (the wait starts over, with a fresh SLOW_MS)
     if (yt) { media.retry(); paint(); return; }
+    if (media.freshCopy) { media.freshCopy(wanted()).catch(() => media.load()); paint(); return; } // (an episode from the web: soundcopy.js)
     // A <video> or <audio>: load it again, back to where it was, playing if it was (or play was pressed).
     const at = media.currentTime || 0;
     const play = !media.paused || wanted();

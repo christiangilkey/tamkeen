@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	I-type ang gusto mong sabihin
+ba1aacc4	I-type ang gusto mong sabihin para makita kung paano ito sabihin
+ad5d7560	Sandali lang…
+245a3a67	Ginagawa pa…
+e2a4cabe	Hindi ito nakuha ng Tamkeen. Subukang sabihin sa ibang paraan.
+1c57031f	Pumili ng mga folder
+93141f06	Gamitin ang mga salita ko
+f871b6f0	Napupunta sa Google ang mga salitang ito, pero hindi ang mga pangalan ng folder.
+99e2b729	Wala na ang isang folder na pinili mo.
+32201833	Walang salitang magagamit sa mga folder na ito.
+f2d6c8f0	Hindi ma-load ang mga salita mo. Subukan ulit.
+080324e4	Wala ka pang folder sa wikang ito. Gumawa ng isa sa Vocab page.
+1705a969	Hindi namin marinig ang mikropono mo. Tingnan kung naka-on ito at walang ibang app na gumagamit nito.
+742e9f78	Naabot na ng Gemini key mo ang limit nito sa ngayon. Tuloy ang tawag. Subukan ulit ito mamaya.
+2767a96a	Hindi ka marinig
+bc8c4128	Mga salita mo: {0}
+5c10bdd2	Napupunta sa Google ang sinasabi o tina-type mo. Nakasulat ito sa screen na ito habang nasa tawag, at hindi ito itinatago ng Tamkeen. Depende sa plan ng key mo, puwede itong gamitin ng Google para pagandahin ang mga produkto nito, at puwede itong suriin ng mga tao roon.

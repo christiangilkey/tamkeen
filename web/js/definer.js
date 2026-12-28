@@ -655,6 +655,7 @@ function buildRequest(provider, model, key, system, user, schema, lite = false, 
   }
 }
 
+const FILTERED = /^(SAFETY|PROHIBITED_CONTENT|BLOCKLIST|SPII|RECITATION)$/;
 function extractText(provider, data) {
   if (provider === "claude") {
     if (data.stop_reason === "refusal") throw new DefinerError("The model declined to define this word.");
@@ -666,6 +667,9 @@ function extractText(provider, data) {
     const cand = (data.candidates || [])[0];
     const parts = cand && cand.content && cand.content.parts;
     const text = parts ? parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("") : "";
+    // (Google's own filter stopped it, before or after the model: said apart from an answer that went wrong.)
+    const stopped = (data.promptFeedback && data.promptFeedback.blockReason) || (cand && FILTERED.test(cand.finishReason || "") && cand.finishReason);
+    if (stopped) throw Object.assign(new DefinerError(`No answer (${stopped}).`), { blocked: true });
     if (!text) throw new DefinerError(cand && cand.finishReason ? `No answer (${cand.finishReason}).` : "Empty answer.");
     return text;
   }
@@ -822,6 +826,8 @@ function httpFailure(provider, res) {
   err.status = res.status;
   err.kind = problemKind(res.status, res.text);
   err.keyRejected = err.kind === "key";
+  // (Google's newer form of the same thing as blockReason: https://ai.google.dev/gemini-api/docs/safety-settings)
+  if (provider === "gemini" && res.status === 400 && /"code"\s*:\s*"(safety|jailbreak|prohibited_content|blocklist)"/i.test(res.text)) err.blocked = true;
   return err;
 }
 

@@ -27,7 +27,7 @@ from typing import Any
 from .. import (aikeys, arabic, audio, controller, db, events, grammar, languages, learning, listening, pages, paths, pictures, reels, studygoal,
                tashkeel, videos, youtube)
 from ..lessons import clean_state as clean_lessons, merge_state as merge_lessons
-from .. import filefolders
+from .. import filefolders, soundcopy
 from . import gamemerge
 from .drive import Drive
 
@@ -500,15 +500,17 @@ def _purge_feed_episodes(conn: Any, feed_id: int) -> None:
 
 def transcript_payload(episode_id: int) -> dict[str, Any]:
     with db.session() as conn:
-        ep = conn.execute("SELECT transcribed_at, model FROM episodes WHERE id = ?", (episode_id,)).fetchone()
+        ep = conn.execute("SELECT transcribed_at, model, sound FROM episodes WHERE id = ?", (episode_id,)).fetchone()
         segs = conn.execute("SELECT start, end, text, kind FROM segments WHERE episode_id = ? ORDER BY idx",
                             (episode_id,)).fetchall()
         words = conn.execute("SELECT start, end, text, seg_idx FROM words WHERE episode_id = ? ORDER BY idx",
                              (episode_id,)).fetchall()
     # Imported web pages also record each block's type (heading, paragraph, ...).
     kinds = {"kinds": [s["kind"] for s in segs]} if any(s["kind"] for s in segs) else {}
+    sound = soundcopy.clean(ep["sound"])  # which copy of the episode it was written from (an older app doesn't look at it)
     return {
         **kinds,
+        **({"sound": sound} if sound else {}),
         **tashkeel.payload_part(episode_id),  # Arabic: each word's vowelled copy, made on the computer
         "format": FORMAT_VERSION, "rev": ep["transcribed_at"], "model": ep["model"],
         "segments": [[round(s["start"], 3), round(s["end"], 3), s["text"]] for s in segs],
@@ -541,8 +543,8 @@ def store_transcript(episode_id: int, payload: dict[str, Any]) -> None:
             Path(old["audio_path"]).unlink(missing_ok=True)
         conn.execute(
             "UPDATE episodes SET status='done', progress=100, error=NULL, model=?, transcribed_at=?, synced_rev=?, "
-            "audio_path=NULL WHERE id=? AND status NOT IN ('downloading', 'transcribing')",
-            (payload.get("model"), payload["rev"], payload["rev"], episode_id))
+            "audio_path=NULL, sound=? WHERE id=? AND status NOT IN ('downloading', 'transcribing')",
+            (payload.get("model"), payload["rev"], payload["rev"], soundcopy.stored(payload.get("sound")), episode_id))
 
 
 # ---------------------------------------------------------------------------------- run

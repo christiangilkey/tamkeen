@@ -1,0 +1,4 @@
+# v0.99.11 release notes (What's new).
+243f2fba	Les transcripcions dels pòdcasts van a l'una amb l'àudio, encara que el pòdcast canviï els anuncis.
+e8d6c204	El percentatge de la transcripció apareix abans.
+ec39eb25	Torna a transcriure, sota el llapis.

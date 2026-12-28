@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Trascrivi di nuovo
+ba5d95f9	Trascrivere di nuovo?
+fd7e4fe2	Tutto l'episodio viene trascritto di nuovo, e questo consuma la tua quota di trascrizione. Le tue correzioni vengono sostituite.
+79b987de	Le parole potrebbero non corrispondere all'audio: la pubblicità di questo podcast cambia a ogni download.
+faf8861e	Il server del podcast ha inviato una copia diversa a metà strada. Premi Riprova.

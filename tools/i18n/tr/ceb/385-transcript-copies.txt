@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	I-transcribe pag-usab
+ba5d95f9	I-transcribe pag-usab?
+fd7e4fe2	Isulat pag-usab ang tibuok episode, ug mogamit kini sa imong alokasyon sa transcription. Mapulihan ang imong mga pagtul-id.
+79b987de	Basin dili motakdo ang mga pulong sa tingog: mausab ang mga anunsyo niining podcast sa matag download.
+faf8861e	Nagpadala ang server sa podcast og laing kopya sa tunga-tunga. Pindota ang Sulayi pag-usab.

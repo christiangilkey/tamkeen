@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	Transcribir de nuevo
+ba5d95f9	¿Transcribir de nuevo?
+fd7e4fe2	Se vuelve a transcribir todo el episodio, lo que gasta tu cuota de transcripción. Tus correcciones se reemplazan.
+79b987de	Puede que las palabras no coincidan con el audio: los anuncios de este pódcast cambian en cada descarga.
+faf8861e	El servidor del pódcast envió una copia diferente a mitad de camino. Pulsa Reintentar.

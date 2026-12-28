@@ -123,7 +123,7 @@ function fakeMp3(n) {
 const join = (pieces) => { const all = new Uint8Array(pieces.reduce((n, p) => n + p.bytes.length, 0)); let at = 0; for (const p of pieces) { all.set(p.bytes, at); at += p.bytes.length; } return all; };
 
 test("a frame's header says how long it is, in bytes and in time", () => {
-  assert.deepEqual(mp3Frame(fakeMp3(1), 0), { bytes: 417, seconds: 1152 / 44100 });
+  assert.deepEqual(mp3Frame(fakeMp3(1), 0), { bytes: 417, seconds: 1152 / 44100, kbps: 128 });
   assert.equal(mp3Frame(new Uint8Array([0xff, 0xfb, 0xf0, 0x00]), 0), null, "an impossible bitrate");
   assert.equal(mp3Frame(new Uint8Array([0x49, 0x44, 0x33, 0x04]), 0), null, "a tag, not a frame");
 });

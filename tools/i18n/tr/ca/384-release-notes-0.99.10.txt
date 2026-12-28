@@ -1,0 +1,2 @@
+# v0.99.10 release notes (What's new).
+99326c99	La transcripció ja no es queda al 0%. Diu què està fent, com ara carregar el model d'escolta, i després el percentatge avança de manera constant.

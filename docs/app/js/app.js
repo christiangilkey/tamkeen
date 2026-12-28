@@ -24,14 +24,14 @@ import { startListenSync } from "./listensync.js";
 import { startReelCovers } from "./reelcover.js";
 import { isSaved, savedSites, setSite } from "./browser-sites.js";
 import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from "./backend.js";
-import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
+import { fetchRange, keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
 import { onReels } from "./reels-phone.js";
 import { anki, onAnki, requestAnkiSync } from "./anki-phone.js";
 import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, ShareTarget, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
-import { audio as audioStore, hasStartedOver, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
+import { audio as audioStore, hasStartedOver, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings, transcripts } from "./store.js";
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf, safePicture } from "./cardpicture.js";
 import { checkOn, keyOf, verdict } from "./picturecheck.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
@@ -49,6 +49,7 @@ import { closeTopBox, startGamepad } from "./gamepad.js";
 import { startGameBack } from "./gameback.js";
 import { newUid, toSrt, toTxt, toVtt, vocabAnki, vocabCsv } from "./shared-logic.js";
 import { voiceTimes } from "./cardvoice.js";
+import { cleanSound, copyAddress } from "./soundcopy.js";
 import { vocabDeck } from "./anki-export.js";
 import { ankiCard } from "./review/fsrs.js";
 import { initScrollHints } from "./scrollhint.js";
@@ -263,7 +264,14 @@ export async function audioUrl(uid, { quiet = false } = {}) {
       if (!quiet) toast(`Couldn't load the synced audio, streaming the original instead. (${e.message})`, { error: true });
     }
   }
-  return ep ? ep.audio_url : "";
+  if (!ep) return "";
+  // Streamed from the podcast's server, which may put other adverts into every download: the copy to play is found once,
+  // and lined up with the words when it isn't the one they were written from (soundcopy.js).
+  const kept = await transcripts.get(uid).catch(() => null);
+  const sound = cleanSound(kept && kept.sound);
+  if (!sound) return ep.audio_url;
+  const slow = quiet ? 0 : setTimeout(() => toast("Loading audio…"), 800);
+  try { return await copyAddress(uid, { sound, address: ep.audio_url, fetchRange }); } finally { clearTimeout(slow); }
 }
 
 // ---------- online features (friends, sharing) ----------

@@ -6,12 +6,13 @@ import mimetypes
 import re
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+import httpx
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import limits
-from .. import audiobooks, books, googlecalendar, googletasks, corrections, db, events, exporters, jobs, languages, pages, paths, sync, tashkeel, videos, youtube
+from .. import audiobooks, books, googlecalendar, googletasks, corrections, db, events, exporters, feeds, jobs, languages, pages, paths, soundcopy, sync, tashkeel, videos, youtube
 
 router = APIRouter(tags=["episodes"])
 
@@ -40,7 +41,8 @@ def _episode(episode_id: int) -> dict[str, Any]:
     out = dict(row)
     out["language"] = out["language"] or out.pop("feed_language")  # not transcribed yet: its podcast's language
     out.pop("feed_language", None)
-    return out
+    out.pop("sound", None)  # (its own request: /episodes/<id>/sound)
+    return {**out, **jobs.live(episode_id)}
 
 
 @router.get("/episodes")
@@ -103,7 +105,7 @@ def list_episodes(feed_id: int | None = None, status: str | None = None, q: str 
             "SELECT e.status, COUNT(*) FROM episodes e JOIN feeds f ON f.id = e.feed_id WHERE e.deleted = 0 "
             f"AND COALESCE(e.language, f.language, ?) = ? {only}GROUP BY e.status",
             [study, study, *([feed_id] if feed_id is not None else [])]).fetchall())
-    return {"total": total, "items": db.rows_to_dicts(rows), "counts": counts,
+    return {"total": total, "items": [{**r, **jobs.live(r["id"])} for r in db.rows_to_dicts(rows)], "counts": counts,
             "current": jobs.worker.current_episode}
 
 
@@ -403,6 +405,15 @@ def episode_by_uid(uid: str) -> dict[str, Any]:
     return _episode(int(row["id"]))
 
 
+def _can_redo(ep: dict[str, Any]) -> bool:
+    """Is "Transcribe again" offered (components/transcripteditor.js)? For a podcast's episode, streamed from its server:
+    a sound that is here is the very one the words were written from. (canRedo in mobile transcribe-service.js.)"""
+    here = paths.audio_file(ep["audio_path"]) or paths.audio_file(ep["sync_audio_path"]) or ep["remote_audio"]
+    kind = ep["audio_type"] or ""
+    return (ep["status"] == "done" and not here and str(ep["audio_url"]).lower().startswith(("http://", "https://"))
+            and not kind.startswith("text/") and kind not in ("video/youtube", "video/netflix", "video/instagram"))
+
+
 @router.get("/episodes/{episode_id}/transcript")
 def transcript(episode_id: int, quiet: bool = False) -> dict[str, Any]:
     """`quiet`: only its words are wanted, to count them (web/js/components/knowabout.js); nothing is started for it."""
@@ -421,6 +432,7 @@ def transcript(episode_id: int, quiet: bool = False) -> dict[str, Any]:
     return {
         "episode": ep,
         "vowels": vowels,
+        "again": _can_redo(ep),
         "segments": db.rows_to_dicts(segs),
         "words": {
             "start": [round(w["start"], 3) for w in words],
@@ -472,6 +484,58 @@ def episode_audio(episode_id: int, request: Request) -> Response:
     if copy is not None:
         return FileResponse(copy, media_type="audio/ogg")
     return RedirectResponse(ep["audio_url"], status_code=307)
+
+
+@router.get("/episodes/{episode_id}/sound")
+def episode_sound(episode_id: int) -> dict[str, Any]:
+    """For the player: which copy the transcript was written from (soundcopy.py), when the episode has to be streamed
+    from the podcast's server; {"sound": null} when the very sound is here, or nothing is known about it."""
+    ep = _episode(episode_id)
+    here = paths.audio_file(ep["audio_path"]) or paths.audio_file(ep["sync_audio_path"]) or ep["remote_audio"]
+    if here or ep["status"] != "done" or not str(ep["audio_url"]).lower().startswith(("http://", "https://")):
+        return {"sound": None}
+    with db.session() as conn:
+        row = conn.execute("SELECT sound FROM episodes WHERE id = ?", (episode_id,)).fetchone()
+    return {"sound": soundcopy.clean(row["sound"]), "address": ep["audio_url"]}
+
+
+_copy_urls: dict[int, list[str]] = {}  # where each episode's address led to: only these may be asked for again
+MAX_LOOK = 512 * 1024
+
+
+@router.get("/episodes/{episode_id}/sound/bytes")
+def episode_sound_bytes(episode_id: int, url: str, start: int = Query(ge=0), end: int = Query(ge=0)) -> Response:
+    """A short stretch of the episode as the podcast's server has it (web/js/soundcopy.js lines the words up with it).
+    Only the episode's own address, the copy its transcript was written from, and where those led."""
+    ep = _episode(episode_id)
+    if end < start or end - start >= MAX_LOOK:
+        raise HTTPException(400, "Too much at once.")
+    seen = _copy_urls.get(episode_id, [])
+    if url != ep["audio_url"] and url not in seen:
+        with db.session() as conn:
+            row = conn.execute("SELECT sound FROM episodes WHERE id = ?", (episode_id,)).fetchone()
+        if url != (soundcopy.clean(row["sound"]) or {}).get("src") or limits.is_local_address(url):
+            raise HTTPException(403, "That isn't this episode's address.")
+    try:
+        with httpx.stream("GET", url, headers={"User-Agent": feeds.USER_AGENT, "Range": f"bytes={start}-{end}"},
+                          follow_redirects=True, timeout=httpx.Timeout(20, connect=10)) as resp:
+            final = str(resp.url)
+            data = b""
+            if resp.status_code == 206:
+                for block in resp.iter_bytes():
+                    data += block
+                    if len(data) > MAX_LOOK:
+                        raise HTTPException(502, "The podcast's server sent too much.")
+            total = re.search(r"/(\d+)\s*$", resp.headers.get("content-range") or "")
+            status = resp.status_code
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, f"Couldn't reach the podcast's server ({exc.__class__.__name__}).") from exc
+    if final not in seen:
+        _copy_urls[episode_id] = [*seen, final][-20:]
+    if status != 206:  # (a server that can't give a part, or says no: nothing to compare)
+        raise HTTPException(502, f"The podcast's server answered {status}.")
+    return Response(data, status_code=206, media_type="application/octet-stream",
+                    headers={"X-Total": total.group(1) if total else "0", "X-Copy-Url": final})
 
 
 def _safe_filename(title: str) -> str:

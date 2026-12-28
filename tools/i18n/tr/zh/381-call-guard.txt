@@ -1,0 +1,6 @@
+# Type your own: what was typed, and why there is no answer.
+656d163f	你输入的是：
+d21b0dd4	请用文字输入。
+2923ad26	太长了。请控制在 {0} 个字以内。
+8a668620	不清楚这是什么意思。换个说法试试。
+8c078254	消息被拒绝。换个说法试试。

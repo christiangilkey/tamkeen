@@ -63,8 +63,12 @@ def test_speech_is_packed_into_pieces_cut_only_between_stretches():
     s = RATE
     spans = [(0, 200 * s), (210 * s, 330 * s), (340 * s, 400 * s), (500 * s, 520 * s)]
     pieces = cloud.plan(spans)
-    # 200 s + 120 s reaches the five minutes: closed there, at a pause. The rest is the second piece.
-    assert [p.parts for p in pieces] == [[(0, 200 * s), (210 * s, 330 * s)], [(340 * s, 400 * s), (500 * s, 520 * s)]]
+    # The first piece is short, so the first percentage comes soon: closed at the first pause after a minute.
+    assert [p.parts for p in pieces] == [[(0, 200 * s)], [(210 * s, 330 * s), (340 * s, 400 * s), (500 * s, 520 * s)]]
+    # The others are closed at the first pause after five minutes.
+    talk = [(k * 21 * s, (k * 21 + 20) * s) for k in range(60)]  # 20 minutes, a pause every 20 seconds
+    assert [round(p.seconds) for p in cloud.plan(talk)] == [60, 300, 300, 300, 240]
+    assert [cloud.first_piece(x) for x in (0, 600, 3264, 40000)] == [60, 60, 60, 180] and cloud.first_piece(7200) == pytest.approx(100.8)
     # Someone talking for 25 minutes without a pause is cut every ten.
     long = cloud.plan([(0, 1500 * s)])
     assert [round(p.seconds) for p in long] == [600, 600, 300]

@@ -5,6 +5,7 @@
 import { audioUrl, clipUrl } from "./app.js";
 import { audioKey, failedHere, loadError } from "./cardvoice.js";
 import { appSound } from "./appvolume.js";
+import { setSource } from "./soundcopy.js";
 
 /** A player of its own: { audio, playSnippet(v, start, end, {voice}), stop() }. */
 export function snippetPlayer() {
@@ -32,7 +33,7 @@ export function snippetPlayer() {
       try { url = await address(); } catch { throw loadError(); }  // e.g. "This word's audio isn't on this phone yet"
       if (loaded.source !== source) throw superseded();
       if (!url) throw loadError();
-      audio.src = url;
+      setSource(audio, url);
       await new Promise((res, rej) => {
         const finish = (ok) => {
           clearTimeout(timer);

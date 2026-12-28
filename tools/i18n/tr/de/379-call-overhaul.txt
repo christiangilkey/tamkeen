@@ -1,0 +1,18 @@
+# The voice call: microphone meter, type your own, words from folders.
+27cabe8b	Schreib, was du sagen willst
+ba1aacc4	Schreib, was du sagen willst, und sieh, wie man es sagt
+ad5d7560	Einen Moment…
+245a3a67	Dauert noch etwas…
+e2a4cabe	Damit konnte Tamkeen nichts anfangen. Versuch es anders zu sagen.
+1c57031f	Ordner wählen
+93141f06	Meine Wörter verwenden
+f871b6f0	Diese Wörter gehen an Google, die Ordnernamen nicht.
+99e2b729	Ein Ordner, den du gewählt hast, ist nicht mehr da.
+32201833	In diesen Ordnern gibt es keine passenden Wörter.
+f2d6c8f0	Deine Wörter konnten nicht geladen werden. Versuch es noch einmal.
+080324e4	Du hast in dieser Sprache noch keine Ordner. Leg einen auf der Seite „Vokabeln“ an.
+1705a969	Wir können dein Mikrofon nicht hören. Prüfe, ob es eingeschaltet ist und keine andere App es benutzt.
+742e9f78	Dein Gemini-Schlüssel hat sein Limit vorerst erreicht. Der Anruf geht weiter. Versuch es später noch einmal.
+2767a96a	Wir hören dich nicht
+bc8c4128	Deine Wörter: {0}
+5c10bdd2	Was du sagst oder schreibst, geht an Google. Während des Anrufs steht es auf diesem Bildschirm. Tamkeen speichert es nicht. Je nach Tarif deines Schlüssels kann Google es nutzen, um seine Produkte zu verbessern, und Menschen dort können es prüfen.

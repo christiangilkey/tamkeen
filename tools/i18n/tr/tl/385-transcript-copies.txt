@@ -1,0 +1,6 @@
+# Transcribe again, and podcasts whose ads change with every download.
+37430f9a	I-transcribe ulit
+ba5d95f9	I-transcribe ulit?
+fd7e4fe2	Isusulat ulit ang buong episode, at gagamit ito ng iyong allowance sa transcription. Mapapalitan ang mga itinama mo.
+79b987de	Baka hindi tumugma ang mga salita sa tunog: nagbabago ang mga ad ng podcast na ito sa bawat download.
+faf8861e	Nagpadala ang server ng podcast ng ibang kopya sa kalagitnaan. Pindutin ang Subukan ulit.

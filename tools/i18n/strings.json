@@ -3875,6 +3875,101 @@
   "f": "web/js/components/avatar.js"
  },
  {
+  "id": "27cabe8b",
+  "k": "Type what you want to say",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "ba1aacc4",
+  "k": "Type what you want to say, to see how to say it",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "2923ad26",
+  "k": "That's too long. Keep it under {0} letters.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "d21b0dd4",
+  "k": "Type it in words.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "8a668620",
+  "k": "It isn't clear what that means. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "8c078254",
+  "k": "Message refused. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "e2a4cabe",
+  "k": "Tamkeen couldn't work that out. Try saying it another way.",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "ad5d7560",
+  "k": "One moment…",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "245a3a67",
+  "k": "Still working on it…",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "656d163f",
+  "k": "You typed:",
+  "f": "web/js/components/callask.js"
+ },
+ {
+  "id": "1c57031f",
+  "k": "Choose folders",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "93141f06",
+  "k": "Use my words",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "f871b6f0",
+  "k": "These words go to Google, the folder names don't.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "99e2b729",
+  "k": "A folder you chose is gone.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "32201833",
+  "k": "No words to use in these folders.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "889ab689",
+  "k": "Not in a folder",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "f2d6c8f0",
+  "k": "Your words couldn't be loaded. Try again.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
+  "id": "080324e4",
+  "k": "You have no folders in this language yet. Make one on the Vocab page.",
+  "f": "web/js/components/callfolders.js"
+ },
+ {
   "id": "2485d85d",
   "k": "What you both say",
   "f": "web/js/components/callscript.js"
@@ -4445,11 +4540,6 @@
   "f": "web/js/components/classeditor.js"
  },
  {
-  "id": "e9b450d1",
-  "k": "Done",
-  "f": "web/js/components/classeditor.js"
- },
- {
   "id": "269e1ba2",
   "k": "Its transcript is too long to send.",
   "f": "web/js/components/classeditor.js"
@@ -4597,11 +4687,6 @@
  {
   "id": "7f8ef211",
   "k": "Your teachers haven't added anything yet.",
-  "f": "web/js/components/classroompanel.js"
- },
- {
-  "id": "889ab689",
-  "k": "Not in a folder",
   "f": "web/js/components/classroompanel.js"
  },
  {
@@ -14385,6 +14470,11 @@
   "f": "web/js/components/transcripteditor.js"
  },
  {
+  "id": "37430f9a",
+  "k": "Transcribe again",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
   "id": "d43a7c66",
   "k": "Follow along",
   "f": "web/js/components/transcripteditor.js"
@@ -14457,6 +14547,16 @@
  {
   "id": "ce46eada",
   "k": "Transcript saved.",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
+  "id": "ba5d95f9",
+  "k": "Transcribe again?",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
+  "id": "fd7e4fe2",
+  "k": "The whole episode is written down again, which uses your transcription allowance. Your corrections are replaced.",
   "f": "web/js/components/transcripteditor.js"
  },
  {
@@ -14700,13 +14800,18 @@
   "f": "web/js/components/voicecall.js"
  },
  {
-  "id": "20ce589e",
-  "k": "What you say goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
+  "id": "5c10bdd2",
+  "k": "What you say or type goes to Google, and it is written on this screen during the call. Tamkeen doesn't keep it. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
   "f": "web/js/components/voicecall.js"
  },
  {
   "id": "90d791ee",
   "k": "Corrections are paused for now. The call goes on.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "1705a969",
+  "k": "We can't hear your microphone. Check that it's switched on and that no other app is using it.",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -14750,6 +14855,11 @@
   "f": "web/js/components/voicecall.js"
  },
  {
+  "id": "742e9f78",
+  "k": "Your Gemini key has reached its limit for now. The call goes on. Try this again later.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
   "id": "6f3cae58",
   "k": "Call again",
   "f": "web/js/components/voicecall.js"
@@ -14772,6 +14882,16 @@
  {
   "id": "6dabf5af",
   "k": "You're muted",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "2767a96a",
+  "k": "Can't hear you",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "bc8c4128",
+  "k": "Your words: {0}",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -20592,11 +20712,6 @@
  {
   "id": "0b2abc27",
   "k": "Keep these words",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "f2d6c8f0",
-  "k": "Your words couldn't be loaded. Try again.",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -41465,6 +41580,36 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "65ace0ef",
+  "k": "Getting the audio ready…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "c1db5f24",
+  "k": "Loading the listening model…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "59f539d3",
+  "k": "Starting the listening model…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "746bf411",
+  "k": "Scanning for speech",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "151cf6c0",
+  "k": "Transcribing the first part…",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "4a68f929",
+  "k": "Loading the listening model… {0}%",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "00d12e01",
   "k": "Downloading {0}%",
   "f": "web/js/pages/library.js"
@@ -41472,11 +41617,6 @@
  {
   "id": "08f7cc23",
   "k": "Transcribing {0}%",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "746bf411",
-  "k": "Scanning for speech",
   "f": "web/js/pages/library.js"
  },
  {
@@ -42362,6 +42502,11 @@
  {
   "id": "f8cb610e",
   "k": "Netflix's {0} subtitles appear here once the title starts playing.",
+  "f": "web/js/pages/player.js"
+ },
+ {
+  "id": "79b987de",
+  "k": "The words may not match the sound: this podcast's ads change with every download.",
   "f": "web/js/pages/player.js"
  },
  {
@@ -47705,6 +47850,11 @@
   "f": "web/js/sttjob.js"
  },
  {
+  "id": "faf8861e",
+  "k": "The podcast's server sent a different copy part-way. Press Retry.",
+  "f": "web/js/sttjob.js"
+ },
+ {
   "id": "d38c0191",
   "k": "Sending {0}–{1} to {2}…",
   "f": "web/js/sttjob.js"
@@ -48358,6 +48508,61 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "243f2fba",
+  "k": "Podcast transcripts stay in step with the audio, even when the podcast changes its ads.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "e8d6c204",
+  "k": "The transcribing percentage appears sooner.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ec39eb25",
+  "k": "Transcribe again, under the pencil.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "99326c99",
+  "k": "Transcribing no longer sits at 0%. It says what it's doing, like loading the listening model, and then the percentage moves steadily.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "50d8f983",
+  "k": "In a call, “Type what you want to say” now translates exactly what you typed. If it can't, it says the message was refused.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6411daed",
+  "k": "The AI in a call stays on the subject, even a hard one, and background noise is no longer marked as a mistake.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f3d4e15f",
+  "k": "Live call overhaul: bars at the top move with your voice, so you can see your microphone is working.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "565cb1b5",
+  "k": "Type what you want to say in a call, and Tamkeen shows you how to say it.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8c967f6f",
+  "k": "Suggestions in a call can use words from folders you choose, and they match how formal the conversation is.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "0bd95e08",
+  "k": "A correction in a call now lights up as a whole, not one word at a time.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "76d4cc65",
+  "k": "The chest button in Adventure stays easy to read under the mouse.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "67050970",
