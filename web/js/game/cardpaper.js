@@ -22,6 +22,10 @@ export function fitLabel(x) {
   x.style.whiteSpace = "normal";
 }
 
+const DOWN = `<svg viewBox="0 0 9 6" width="18" height="12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1z"/></svg>`;
+/** Is there more of the card's side below its edge than a finger would notice? */
+export const moreBelow = (face) => face.scrollHeight - face.clientHeight - face.scrollTop > 6;
+
 const watch = new WeakMap();
 /** Dress the dock `el` for an attack called `name`, the border in the colours of `element`, `seal` its own element's ("" none for
  *  either); again for its next card. */
@@ -35,7 +39,11 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     band = Object.assign(document.createElement("div"), { className: "pc-band" });
     band.append(document.createElement("strong"), document.createElement("span"));
     card.prepend(sheet);
-    card.append(band);
+    // (the notes, the folders and the other tools lie further down: an arrow says so until the end is reached; only a sign,
+    // so what lies under it can still be pressed)
+    const down = Object.assign(document.createElement("i"), { className: "pc-down", hidden: true, innerHTML: DOWN });
+    down.setAttribute("aria-hidden", "true");
+    card.append(band, down);
   }
   const kind = card.querySelector(".rv-kind");
   band.firstChild.textContent = name;
@@ -63,6 +71,8 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     sheet.dataset.key = key;
     sheet.style.backgroundImage = urlOf(c, key);
   };
+  const face = card.querySelector(".rv-scroll"), down = card.querySelector(".pc-down");
+  const below = () => { const no = !moreBelow(face); if (down.hidden !== no) down.hidden = no; };
   const old = watch.get(el);
   if (old) old.disconnect();
   if (typeof ResizeObserver !== "undefined") {
@@ -71,7 +81,9 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     // (the answers come into the same place as Show the word: nothing changes its size, so new buttons are watched for)
     const buttons = el.querySelector(".rv-actions"), m = buttons && typeof MutationObserver !== "undefined" && new MutationObserver(fit);
     if (m) m.observe(buttons, { childList: true });
-    watch.set(el, { disconnect() { o.disconnect(); if (m) m.disconnect(); } });
+    const size = new ResizeObserver(below), sides = m && face && new MutationObserver(() => { size.disconnect(); for (const x of [face, face.firstElementChild]) if (x) size.observe(x); below(); });
+    if (sides) { sides.observe(face, { childList: true }); size.observe(face); if (face.firstElementChild) size.observe(face.firstElementChild); face.addEventListener("scroll", below, { passive: true }); }
+    watch.set(el, { disconnect() { o.disconnect(); size.disconnect(); if (m) m.disconnect(); if (sides) { sides.disconnect(); face.removeEventListener("scroll", below); } } });
   }
   lay();
 }
