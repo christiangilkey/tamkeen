@@ -30,7 +30,7 @@ export async function openTranscriptEditor(ep, { onSaved = () => {} } = {}) {
     beforeClose: () => (dirty() && !saving ? confirmBox(t("Leave without saving?"), t("Your corrections to the transcript are lost."), { ok: t("Leave"), danger: true }) : true),
     onClose: () => { audio.pause(); audio.removeAttribute("src"); audio.load(); } });
   const wrap = h(`<div class="te">
-    <p class="small muted te-name"></p>
+    <div class="te-top"><p class="small muted te-name"></p><button type="button" class="ghost small te-again" hidden>Transcribe again</button></div>
     <div class="te-bar">
       <button type="button" class="primary icon te-play" title="Play / pause" aria-label="Play / pause">${icon("play", 18)}</button>
       <span class="te-time small muted">0:00</span>
@@ -39,7 +39,6 @@ export async function openTranscriptEditor(ep, { onSaved = () => {} } = {}) {
       <span class="lsn-bar-gap"></span>
       <input type="search" class="te-find" placeholder="Find" aria-label="Find in the transcript">
       <span class="te-count small muted"></span>
-      <button type="button" class="ghost te-again" hidden>Transcribe again</button>
       <button type="button" class="primary te-save">Save</button>
     </div>
     <p class="small muted te-help">Type over any line. Enter: next line · Alt+P: hear the line again · Ctrl+S: save.</p>

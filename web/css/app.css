@@ -5031,6 +5031,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 /* "Correct the transcript" (components/transcripteditor.js) */
 .te { display: grid; gap: var(--s-12); }
 .te-name { margin: calc(-1 * var(--s-8)) 0 0; }
+.te-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); }
+.te-top .te-name { margin: 0; min-width: 0; }
+.te-again { flex: none; }
+.te-again[hidden] { display: none; }
 .te-bar { display: flex; align-items: center; gap: var(--s-8); flex-wrap: wrap; position: sticky; top: 0; z-index: 1; padding: var(--s-8) 0; background: var(--surface); }
 .te-bar [hidden] { display: none; }
 .te-find { width: 140px; }

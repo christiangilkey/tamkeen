@@ -555,11 +555,6 @@
   "f": "web/js/app.js"
  },
  {
-  "id": "3aa015b2",
-  "k": "error {0}",
-  "f": "web/js/app.js"
- },
- {
   "id": "63616e1e",
   "k": "Couldn't save the audio for that word.",
   "f": "web/js/app.js"
@@ -14475,6 +14470,11 @@
   "f": "web/js/components/transcripteditor.js"
  },
  {
+  "id": "37430f9a",
+  "k": "Transcribe again",
+  "f": "web/js/components/transcripteditor.js"
+ },
+ {
   "id": "d43a7c66",
   "k": "Follow along",
   "f": "web/js/components/transcripteditor.js"
@@ -14487,11 +14487,6 @@
  {
   "id": "a252e954",
   "k": "Find in the transcript",
-  "f": "web/js/components/transcripteditor.js"
- },
- {
-  "id": "37430f9a",
-  "k": "Transcribe again",
   "f": "web/js/components/transcripteditor.js"
  },
  {
@@ -47525,16 +47520,6 @@
   "f": "web/js/social.js"
  },
  {
-  "id": "d1aa6c71",
-  "k": "The episode's server didn't answer.",
-  "f": "web/js/soundcopy.js"
- },
- {
-  "id": "ac3f31e0",
-  "k": "The copy changed while it was read.",
-  "f": "web/js/soundcopy.js"
- },
- {
   "id": "b3ae3bd8",
   "k": "Movies/TV is still being built, so Netflix, Prime Video and Disney+ are switched off for now. Coming soon.",
   "f": "web/js/streaming.js"
@@ -53387,36 +53372,6 @@
  {
   "id": "c2c60ae0",
   "k": "This video hasn't finished uploading from the other device yet.",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "33328302",
-  "k": "Too much at once.",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "3e3c20b8",
-  "k": "That isn't this episode's address.",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "a16c5bbe",
-  "k": "Range",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "51214c58",
-  "k": "The podcast's server sent too much.",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "f08cef7e",
-  "k": "Couldn't reach the podcast's server ({0}).",
-  "f": "app/api/episodes.py"
- },
- {
-  "id": "659d3ce1",
-  "k": "The podcast's server answered {0}.",
   "f": "app/api/episodes.py"
  },
  {
