@@ -8,6 +8,8 @@ import { ENTER, SLIDE, PLACES, skip, calm as onRoad } from "./bossplaces.js";
 export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
 /** The button at the way out and at the fire. */
 export const buttonText = (a, near) => (near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
+/** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
+export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
 /** What is said: {text, ms, sound} or null. */
 export function lineOf(a, e) {
   const r = a.place && a.place.row, muffle = (id) => (MUFFLES[id] ? MUFFLES[id].name : "");
@@ -68,7 +70,7 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
-    if (p && p.state === "enter" && p.down && !p.hailed && (p.enter === "ebb" || p.enter === "gate")) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || f.show); // (in his older fight he has no picture of coming: he is there when his name is called)
+    if (p && p.state === "enter" && p.down && !p.hailed && (p.enter === "ebb" || p.enter === "gate")) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || (f.show && p.enter === "gate")); // (it is still in the sea; and in his older fight Static has no picture of coming: there when his name is called)
     if (p && p.enter === "gate" && p.state === "enter" && still()) for (const f of v.adv.foes) if (f.show && f.show.junk) f.show = { ...f.show, lying: [], on: ["door", "barrel", "shield", "horn"].map((id) => ({ id, k: 1, at: 0 })) }; // (less motion: he stands there built)
     if (p && p.state === "enter" && p.down) for (const f of v.adv.foes) if (f.id === net.battle.guardian) f.rise = Math.max(0, Math.min(1, (p.t - ENTER.land) / (ENTER.end - ENTER.land))); // (a hill that gets up: for a boss with a picture of it)
     if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)

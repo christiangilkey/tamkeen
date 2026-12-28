@@ -117,18 +117,20 @@ function gate(g, x, y, open, now, want, eyes = false) {
   for (const r of [-48, -30, -12]) { box(g, x - 28, y + r - up - 1, 56, 5, INK); box(g, x - 28, y + r - up, 56, 3, SLATEHI); }
   g.restore();
 }
-/** STAND-IN: a cone of black rock with fire in its mouth; its foot at (x, y). `hot`: whether it burns. */
+/** STAND-IN: a hill of black rock with fire in its mouth; its foot at (x, y). `hot`: whether it burns. */
 function cone(g, x, y, hot) {
-  for (let q = 0; q <= 62; q++) { // from the foot up, in whole rows, the sides ragged
-    const w = 24 + (62 - q) * 0.62 + Math.sin(q * 0.55) * 2, lx = x - w - (q % 7 === 0 ? 2 : 0), yy = y - q;
-    box(g, lx - 1, yy, w * 2 + 3, 1, INK); box(g, lx, yy, w * 2 + 1, 1, "#45293f"); box(g, lx, yy, w * 0.75 + Math.sin(q * 0.8) * 4, 1, SLATELO); box(g, lx + 2, yy, w * 0.32 + Math.sin(q * 1.1) * 3, 1, SLATE);
-    if (q % 9 === 4) box(g, lx + 5 + ((q * 7) % 15), yy, 9, 1, SLATEHI);
+  const rough = (q, k) => Math.sin(q * 0.9 + k) * 1.6 + Math.sin(q * 0.31 + k * 2) * 2.4;
+  for (let q = 62; q >= -9; q--) { // from its mouth down, in whole rows: steep above, wide and ragged at the foot, which is round
+    const w = q >= 0 ? 23 + 38 * (1 - q / 62) ** 1.6 : 61 * Math.sqrt(1 - (q / 10) ** 2), l = x - w - rough(q, 1), r = x + w + rough(q, 4), yy = y - q, u = r - l;
+    box(g, l - 1, yy, u + 2, 1, INK); if (q < -7) continue;
+    box(g, l, yy, u, 1, "#45293f"); box(g, l, yy, u * (0.62 + Math.sin(q * 0.7) * 0.05), 1, SLATELO); box(g, l + 1, yy, u * (0.3 + Math.sin(q * 0.5) * 0.07), 1, SLATE);
+    for (let i = 0; i < 4; i++) if ((q + i * 5) % 13 === 0) { const a = l + 4 + ((q * 17 + i * 31) % Math.max(8, u * 0.85)); box(g, a, yy, 9 + (i * 3) % 7, 1, a < x - u * 0.12 ? SLATEHI : SLATELO); } // (ledges)
   }
   const oval = (dy, rx, ry, c, dx = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x + dx, y - dy, rx, ry, 0, 0, TURN); g.fill(); };
-  oval(61, 26, 9, INK);
-  if (!hot) { oval(60, 21, 6, SLATELO); return; }
-  oval(60, 22, 7, "#ae2334"); oval(59, 18, 5, FIRE); oval(59, 10, 3, BRASSHI, 2);
-  for (const [dx, len, s] of [[-14, 30, -0.35], [12, 40, 0.42]]) for (let q = 0; q < len; q++) box(g, x + dx + q * s + Math.sin(q * 0.4) * 2, y - 54 + q, q < len * 0.6 ? 4 : 2, 1, q % 11 < 3 ? BRASSHI : FIRE);
+  oval(62, 26, 9, INK); oval(62, 24, 8, SLATE);
+  if (!hot) { oval(61, 20, 6, INK); return; }
+  oval(61, 21, 6, "#ae2334"); oval(60, 18, 5, FIRE); oval(60, 10, 3, BRASSHI, 2);
+  for (const [dx, len, k] of [[-10, 34, -0.3], [9, 62, 0.42]]) for (let q = 0; q < len; q++) { const a = x + dx + q * k + Math.sin(q * 0.28) * 3; box(g, a - 1, y - 56 + q, 5, 1, "#ae2334"); box(g, a, y - 56 + q, 3, 1, q % 12 < 4 ? BRASSHI : FIRE); }
 }
 function crater(g, l, now, want) {
   const x = R(l.x), y = R(l.foot), b = still() ? 0.8 : 0.75 + 0.25 * Math.sin(now / 1000), sh = g.createLinearGradient(0, y - 60, 0, y - 230);
@@ -137,18 +139,19 @@ function crater(g, l, now, want) {
   glow(g, x, y - 60, 66, FIRE, 0.4 * b);
   for (let i = 0; i < 5; i++) { const q = still() ? (i + 0.5) / 5 : (now / 4200 + i / 5) % 1; soft(g, x + Math.sin(i * 2 + q * 3) * 10 + q * 16, y - 66 - q * 74, 9 + q * 20, i % 2 ? SLATE : SLATEHI, 0.5 * (1 - q) * Math.min(1, q * 6)); }
 }
-/** STAND-IN: a wide stair going down into the ground, darker with every step. */
+/** STAND-IN: a stair going down into the ground, away from who looks: narrower and darker with every step, a wall each side. */
 function stair(g, x, y, k, now, want) {
   if (!pic(g, "stair", x, y, now, want)) {
-    const top = y - 47;
-    box(g, x - 41, top - 3, 82, 56, INK);
-    for (const s of [-40, 31]) for (let i = 0; i < 5; i++) { box(g, x + s, top - 2 + i * 11, 9, 10, SLATE); box(g, x + s, top - 2 + i * 11, 9, 2, SLATEHI); box(g, x + s, top + 6 + i * 11, 9, 2, SLATELO); }
-    box(g, x - 40, top - 2, 80, 6, SLATE); box(g, x - 40, top - 2, 80, 2, SLATEHI);
-    const STEP = [[SLATEHI, FOGLO], [SLATE, SLATEHI], [SLATE, SLATEHI], [SLATELO, SLATE], [SLATELO, SLATE], [INK, SLATELO]];
-    STEP.forEach(([c, h], i) => { box(g, x - 30, y + 2 - i * 7, 60, 6, c); box(g, x - 30, y + 2 - i * 7, 60, 1, h); });
-    box(g, x - 30, top + 4, 60, 9, "#1b1420");
+    const top = y - 50;
+    box(g, x - 41, top - 2, 82, 58, INK); box(g, x - 40, top - 1, 80, 56, SLATE); box(g, x - 40, top - 1, 80, 2, SLATEHI); box(g, x - 40, top - 1, 2, 56, SLATEHI); // the rim of stones
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { box(g, x + (s < 0 ? -40 : 32), top + 7 + i * 9, 8, 1, SLATELO); }
+    for (let i = 0; i < 6; i++) box(g, x - 34 + i * 13, top - 1, 1, 7, SLATELO);
+    box(g, x - 32, top + 6, 64, 49, "#1b1420");
+    const STEP = [[SLATEHI, FOG], [SLATE, FOGLO], [SLATE, SLATEHI], [SLATELO, SLATEHI], [SLATELO, SLATE], [INK, SLATELO]];
+    STEP.forEach(([c, h], i) => { const w = 32 - i * 3, yy = y - 2 - i * 8; box(g, x - w, yy, w * 2, 7, c); box(g, x - w, yy, w * 2, 2, h); box(g, x - w, yy + 6, w * 2, 1, INK); });
+    for (const s of [-1, 1]) { box(g, x + s * 36 - 4, y - 8, 8, 14, INK); box(g, x + s * 36 - 3, y - 7, 6, 12, SLATEHI); box(g, x + s * 36 - 3, y - 7, 6, 2, FOG); } // a post at each side
   }
-  glow(g, x, y - 34, 40, VIOLET, 0.12 + 0.3 * k);
+  glow(g, x, y - 38, 40, VIOLET, 0.1 + 0.25 * k);
 }
 /** The sluice in the hall's back wall: its bars, up in the wall once he is beaten. */
 function bars(g, b, want) {
@@ -178,7 +181,7 @@ function rise(g, r, now, want) {
   }
 }
 /** Light from outside, falling in on (x, y); `up`: how far it has come. */
-const day = (g, x, y, up, col) => { const sh = g.createLinearGradient(0, y - 74, 0, y + 12); sh.addColorStop(0, rgba(col, 0.62 * up)); sh.addColorStop(1, rgba(col, 0.08 * up)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 16, y - 74); g.lineTo(x + 16, y - 74); g.lineTo(x + 32, y + 10); g.lineTo(x - 32, y + 10); g.closePath(); g.fill(); glow(g, x, y - 12, 54, col, 0.45 * up); };
+const day = (g, x, y, up, col) => { const sh = g.createLinearGradient(0, y - 74, 0, y + 12); sh.addColorStop(0, rgba(col, 0)); sh.addColorStop(0.4, rgba(col, 0.55 * up)); sh.addColorStop(1, rgba(col, 0.08 * up)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 16, y - 74); g.lineTo(x + 16, y - 74); g.lineTo(x + 32, y + 10); g.lineTo(x - 32, y + 10); g.closePath(); g.fill(); glow(g, x, y - 12, 54, col, 0.45 * up); };
 const came = (t, more, s = 1.2) => (still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / s) : 1);
 /** The ways out, by PLACES out.look. */
 export const OUTS = {
@@ -274,7 +277,7 @@ export function lookGround(g, p, now, want, me) {
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
-  const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, img = want("battle/terrain/deep_water_fill.png");
+  const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, SEA); g.globalAlpha = 1; };
   const draw = (x, y, isPath) => {
     if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
@@ -288,7 +291,8 @@ function tide(g, p, now, want, me) {
       bit(x, y, u, w, 4, clamp(0.45 + e / 40)); if (e < 5) box(g, x * T + u, y * T + w, 4, 2, FOAM);
     }
   };
-  for (const i of path) draw(i % cols, Math.floor(i / cols), true);
+  for (const [i, id] of path) { img = id === "deep_water" ? deep : low; draw(i % cols, Math.floor(i / cols), true); }
+  img = deep;
   if (p.run && p.run.joined) floor.adv.forEach((id, i) => { if (id !== floor.fill) draw(i % cols, y0 + Math.floor(i / cols), false); });
 }
 

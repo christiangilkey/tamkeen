@@ -72,7 +72,8 @@ export const TELL_R = 130;
  *   out     { look, say, button, dark: the colour the picture closes to }
  *   road    { room, rows, from: what one came out of, hour: the light out there }
  * way.at: "sea": the way in stands by the open sea instead of on the Waystone's spot; "lava": before a lake of lava with the
- * crater in it. way.solid: how many tiles across its foot, or the tiles themselves ([dx, dy] from its own).
+ * crater in it. `wide`: how much further than a
+ * thing it can be used from (px). way.solid: how many tiles across its foot, or the tiles themselves ([dx, dy] from its own).
  */
 export const PLACES = {
   geode_warden: {
@@ -112,7 +113,7 @@ export const PLACES = {
   nasnas: {
     area: "mistmere",
     way: {
-      look: "half_arch", solid: [[-3, 0], [1, 0], [2, 0], [3, 0]], light: 0,
+      look: "half_arch", wide: 34, solid: [[-3, 0], [1, 0], [2, 0], [3, 0]], light: 0,
       title: "Calling into the fog", away: "The half arch is on the floor above.",
       wake: "Call into the fog · {0} cards", shield: "The shield is up: answer {0} cards to call into the fog.", count: "The half arch: {0} of {1} cards",
       line: "The half arch {0}/{1}", open: "Something has answered.", find: "Find the half arch",
@@ -129,7 +130,7 @@ export const PLACES = {
   tide_leviathan: {
     area: "shore",
     way: {
-      look: "tide_bell", solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0, at: "sea",
+      look: "tide_bell", wide: 42, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0, at: "sea",
       title: "Ringing the tide bell", away: "The tide bell is on the floor above.",
       wake: "Ring the tide bell · {0} cards", shield: "The shield is up: answer {0} cards to ring the bell.", count: "The tide bell: {0} of {1} cards",
       line: "The tide bell {0}/{1}", open: "The sea has heard the bell.", find: "Find the tide bell",
@@ -158,7 +159,7 @@ Object.assign(PLACES, {
     enter: "crater", hail: 2.5,
     arena: { room: "crater_heart", rows: 30, name: "Inside the crater", see: 130, veil: 0.55, still: { fire: "flares", t: 0, vents: [] }, stir: (s, k) => { s.t = Math.min(0.99, k); } },
     out: { look: "cooled_way", say: "His fire is out, and the lava has gone hard. Walk out over it.", button: "Walk out of the crater", dark: "#45293f" },
-    road: { room: "ash_road", rows: 24, from: "crater", name: "The ash slope", hour: 19.2, say: "Cool air. Two ways on.", sayOne: "Cool air. The road goes on." },
+    road: { room: "ash_road", rows: 24, from: "crater", name: "The ash slope", hour: 17, say: "Cool air. Two ways on.", sayOne: "Cool air. The road goes on." },
   },
   // Down a stair in the dark, and the hall's names said over and over, more of them and louder with every step. Below: nothing.
   // Dry stone to walk on, and four basins of flood to splash in: he hears.
@@ -189,9 +190,9 @@ Object.assign(PLACES, {
       woke: "The gate is slipping. Run!",
     },
     enter: "gate", hail: 2.7,
-    arena: { room: "junkyard", rows: 28, name: "The junkyard", still: { junk: "whole", t: 0, on: [], lying: [], off: 0 }, stir: builds },
+    arena: { room: "junkyard", rows: 28, name: "The junkyard", still: { junk: "whole", now: 0, t: 0, on: [], lying: [], off: 0 }, stir: builds },
     out: { look: "breach", say: "The junk is down, and a piece of the wall with it. Climb through.", button: "Climb through the wall", dark: "#3e3546" },
-    road: { room: "signal_road", rows: 24, from: "breach", name: "The signal road", hour: 20.3, say: "Quiet at last. Two ways on.", sayOne: "Quiet at last. The road goes on." },
+    road: { room: "signal_road", rows: 24, from: "breach", name: "The signal road", hour: 15, say: "Quiet at last. Two ways on.", sayOne: "Quiet at last. The road goes on." },
   },
 });
 /** The yard's junk comes together round the spark: a piece after the other slides out of its heap and onto him. */
@@ -292,7 +293,7 @@ export const ROOMS = {
   marsh_twice(cols, rows, rand, from) {
     const p = paper(cols, rows, "black_water"), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 1, rx = 20, ry = 13, m = from.map, G = m.advTiles || m.tiles;
     const KEEP = new Set(["grass", "marsh", "flowers", "reed_bed", "mud", "tall_grass"]);
-    const SLOW = { marsh: "moss_grass", mud: "dirt", shadow: "moss_grass", reed_bed: "grass", tall_grass: "grass" }; // (what slows one down, or hides whoever stands in it, is only at the edge: every leap and drop can be walked out of; and nothing in there looks like water but the water)
+    const SLOW = { marsh: "grass", mud: "dirt", shadow: "dirt", reed_bed: "grass", tall_grass: "grass" }; // (what slows one down, or hides whoever stands in it, is only at the edge: every leap and drop can be walked out of; and nothing in there looks like water but the water)
     for (let y = 1; y < rows - 1; y++) for (let dx = 0; dx <= rx; dx++) {
       const d = Math.hypot(dx / rx, (y - cy) / ry); if (d >= 1) continue;
       const sx = from.x - dx, sy = from.y + y - (cy + 4), g = sx >= 0 && sy >= 0 && sy < from.rows ? G[sy * m.cols + sx] : null;
@@ -339,7 +340,7 @@ export const ROOMS = {
       if (p.at(x, y) === "lava") dry.push([x, y, "cooled_crust"]);
     }
     p.lights.push({ ...px(cx + 22, cy), r: 60 });
-    return { p, dry, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, dry, land: px(cx, cy + 3), boss: px(cx - 1, cy - 1), out: px(cx + 23, cy), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Mumbler's hall: walls, pillars two and two (his rush stops at them), dry flagstones to go quietly on, and four basins
    * of flood that splash. In its back wall the wall of names, and the sluice: shut till he is beaten, then all of it drains. */
@@ -372,7 +373,7 @@ export const ROOMS = {
     for (const dx of [-14, -8, 8, 14]) p.put("collector_banner", cx + dx, top - 1 + Math.max(0, Math.abs(dx) - 12), { solid: true });
     close(p, cx - 2, cy - 4);
     for (let x = cx + 17; x <= cx + 24; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 21 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "rubble"]);
-    return { p, dry, heaps, door: { x: (cx - 2) * T + 8, y: top * T + 4 }, land: px(cx - 2, cy - 5), boss: px(cx + 3, cy - 2), out: px(cx + 22, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 10 * T } };
+    return { p, dry, heaps, door: { x: (cx - 2) * T + 8, y: top * T + 4 }, land: px(cx - 2, cy - 5), boss: px(cx + 3, cy - 1), out: px(cx + 22, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 10 * T } };
   },
   /** Down the crater's outside in the evening: ash between black rocks. */
   ash_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "ash", path: "cooled_crust", under: ["ash"], stands: ["crag", "charred_shrub", "basin_rim", "jar_stack", "charred_shrub", "crag", "kiln"], most: 18 }),
@@ -497,8 +498,8 @@ export function ebb(a) {
   stand(map, props);
   return true;
 }
-/** The sea comes back behind the player: the way down is deep water again. */
-function closeBehind(a) { const p = a.place; if (!p.path || p.shutBehind) return false; p.shutBehind = true; change(a, p.path.map((i) => [i, "deep_water"])); return true; }
+/** The sea comes back behind the player: the way down is as it was. */
+function closeBehind(a) { const p = a.place; if (!p.path || p.shutBehind) return false; p.shutBehind = true; change(a, p.path.map((i, k) => [i, p.was[k]])); return true; }
 /** Its way in stands on dry sand from where the open sea runs straight out to the map's edge, to the south or the north (the
  * shore's sea lies on one side or the other): {x, y, tx, ty, dir}, the nearest such spot to where the Waystone was; null, none. */
 function bySea(a, way) {
@@ -546,7 +547,10 @@ function pathDown(a, spot) {
     const far = { x: spot.x, y: Math.max(20, Math.min(p.h0 - 20, spot.y + spot.dir * RUN * T)) }, rim = { x: gate.x, y: (fromTop ? p.ya + 1 : p.ya + p.arena.p.rows - 2) * T + 8 };
     p.line = [side, far]; p.line2 = [rim, gate, land]; lay2(side, far); lay2(rim, gate);
   }
-  p.path = [...out];
+  p.path = [...out]; p.was = p.path.map((i) => G[i]);
+  const all = new Map(p.path.map((i, k) => [i, p.was[k]])); // (the sea as it is drawn while it goes and comes, bossplace-looks.js tide: the bare way, and the water beside it, where the sand's ragged edge would show)
+  for (const i of p.path) for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -1 - cols]) if (!all.has(i + d) && /water|shallows/.test(G[i + d] || "") && (i + d < p.ya * cols || p.arena.p.adv[i + d - p.ya * cols] === p.arena.p.fill)) all.set(i + d, G[i + d]);
+  p.cover = [...all];
 }
 /** The crater stands in a lake of lava, the way in at the lake's south shore: laid over open ground near where the Waystone was, the
  * props on it gone, never over a thing, a landmark, another height, or the only way to somewhere. `p.lake`: {x, foot} px where the
@@ -637,6 +641,7 @@ export function begin(a, boss, api) {
   Object.assign(map.floors[map.floors.length - 1], { noMini: true }); // (the road is seen whole, and the small map lay over the roads' words)
   a.height = a.inst.height = map.height;
   way.way = row.way.look;
+  if (row.way.wide) way.wide = row.way.wide;
   a.place = { row, boss, state: "way", t: 0, h0, floor0, arena, road, ya, yr, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined };
   if (spot) pathDown(a, spot);
   if (row.way.at === "lava") lake(a, way);
@@ -731,7 +736,8 @@ export function tick(a, h, events, api) {
   if (p.state === "way") {
     if (!p.told && m && !m.fainted && !a.seal) {
       const w = a.things.find((t) => t.kind === "waystone");
-      if (dist(w, m) < TELL_R) { p.told = true; const alone = a.things.find((t) => CW.isCrew(t) && t.told && !t.done && !t.ready); events.push({ kind: "place-tell", boss: p.boss, low: (p.lake ? p.lake.foot : w.y) < m.y + 8, who: alone ? alone.who : null, chests: a.things.some((t) => !t.open && !t.gone && !t.hidden && !t.secret && !t.cloaked && ["satchel", "big", "vault", "cart", "shrine"].includes(t.kind)) }); }
+      if (a.things.some((t) => t.cloaked && dist(t, m) < 90)) p.hush = a.inst.time + 2.4; // (something hidden close by is about to be found and spoken of: this is said after it)
+      if (dist(w, m) < TELL_R && !(p.hush > a.inst.time)) { p.told = true; const alone = a.things.find((t) => CW.isCrew(t) && t.told && !t.done && !t.ready); events.push({ kind: "place-tell", boss: p.boss, low: (p.lake ? p.lake.foot : w.y) < m.y + 8, who: alone ? alone.who : null, chests: a.things.some((t) => !t.open && !t.gone && !t.hidden && !t.secret && !t.cloaked && ["satchel", "big", "vault", "cart", "shrine"].includes(t.kind)) }); }
     }
     return false;
   }
@@ -846,7 +852,7 @@ export function view(a) {
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, room: room ? { id: r.arena.room, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
-    rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, bare: p.ebbed && p.state === "enter" ? { path: p.path, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
+    rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, bare: p.ebbed && p.state === "enter" ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };
 }

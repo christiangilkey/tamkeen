@@ -107,7 +107,7 @@ test("the tide: the map's own sea draws back for the player and shuts behind, an
   cards(a); run(a, 1.4);
   assert.equal(p.state, "enter"); assert.ok(Math.abs(me(a).y - w.y) > 40, "running down"); assert.equal((a.map.advTiles || a.map.tiles)[p.path[40]], "wet_sand");
   run(a, 2.2);
-  for (const i of p.path) assert.equal((a.map.advTiles || a.map.tiles)[i], "deep_water");
+  p.path.forEach((i, k) => { assert.equal((a.map.advTiles || a.map.tiles)[i], p.was[k]); assert.ok(p.was[k] !== "wet_sand"); });
   assert.ok(!flood(a, me(a))(w), "no way back");
   const g = boss(a), dry = () => tiles(a, p.ya, p.arena.p.rows).filter((q) => /sand|shingle/.test((a.map.advTiles || a.map.tiles)[Math.floor(q.y / T) * cols + Math.floor(q.x / T)])).length;
   run(a, 4); const d0 = dry(); g.hp = g.max * 0.7; const ev = run(a, 0.2); assert.ok(ev.some((e) => e.kind === "place-sea")); const d1 = dry(); g.hp = g.max * 0.2; run(a, 0.2); assert.ok(dry() < d1 && d1 < d0 && dry() > d0 * 0.6);
