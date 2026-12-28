@@ -20,7 +20,7 @@ import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
-import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, SCENES } from "./bossart.js";
+import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, RESTS, SCENES } from "./bossart.js";
 import { feature } from "../prototype.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
@@ -218,9 +218,9 @@ export function rigDrawer({ ctx, want }) {
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
     /** What a boss that came out of something leaves where it stood (bossart.js SCENES): the Marid's lamp; the Mumbler, lying there. */
     boss_rest: { layer: "things", draw(g, t, now, w, v) {
-      const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
+      const A = SCENES[t.rig] || RESTS[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
       if (!img) return;
-      shade(t.x, t.y, t.rig === "mumbler" ? 44 : 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
+      shade(t.x, t.y, t.rig === "mumbler" ? 44 : A.shade ?? 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, (A.i ?? Math.max(0, t.i || 0)) * A.w, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
       if (t.rig === "nasnas" && v && v.adv && v.adv.shine) v.adv.shine.push({ x: t.x, y: t.y - 14, r: 80, k: 0.5 }); // (two pale faces in a dark marsh)
     } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },

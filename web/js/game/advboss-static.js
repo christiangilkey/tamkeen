@@ -49,6 +49,17 @@ export function sideOf(f, x, y) {
   for (const p of PIECES) { const d = Math.abs(Math.atan2(Math.sin(g - p.at), Math.cos(g - p.at))); if (!best || d < best.d) best = { id: p.id, d }; }
   return best.id;
 }
+/** What is left of him where, for the drawing alone (advboss-static-draw.js): the heap his frame fell into, the pieces off him (those
+ * still on him when he goes: at their own sides), what the smashed ones broke into, and the spark: [{part, id, x, y, at}]. */
+export function junkLeft(f) {
+  const s = f.show, whole = s.junk !== "spark", out = [], at = (o) => ({ x: Math.round(o.x), y: Math.round(o.y) });
+  if (whole || s.heap) out.push({ part: "heap", ...at(whole ? f : s.heap) });
+  for (const q of s.lying || []) out.push({ part: "piece", id: q.id, ...at(q) });
+  for (const p of s.on || []) { const d = PIECES.find((q) => q.id === p.id); out.push({ part: "piece", id: p.id, ...at({ x: f.x + Math.cos(d.at) * 46, y: f.y + Math.sin(d.at) * 38 }) }); }
+  for (const b of s.bits || []) out.push({ part: "bits", id: b.id, ...at(b), at: b.at });
+  if (!whole) out.push({ part: "spark", ...at(f), flip: f.face > 0 });
+  return out;
+}
 /** A piece comes off and lies where it fell, out on its own side. */
 function dropPiece(ctx, s, p) {
   const { f, me, a, api } = ctx, def = PIECES.find((q) => q.id === p.id), out = p.id === "horn" ? 40 : p.id === "shield" ? 42 : 50;
@@ -84,9 +95,9 @@ export const JUNK_TICK = {
   junk(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time, h = Math.min(0.1, T - (s.was || T)); s.was = T;
     v.now = T;
-    if (!s.mode) { s.mode = "whole"; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + 1.3; }
+    if (!s.mode) { s.mode = "whole"; v.came = T; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + 1.3; }
     if (f.leave) return false;
-    if (s.mode === "whole" && !s.on.length) { s.mode = "falls"; s.at = T; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = T + JUNK.fallS + 1.2; }
+    if (s.mode === "whole" && !s.on.length) { s.mode = "falls"; s.at = T; v.heap = { x: f.x, y: f.y }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = T + JUNK.fallS + 1.2; }
     if (s.mode === "falls" && T > s.at + JUNK.fallS) { s.mode = "spark"; s.last = null; s.move = null; s.runs = null; s.hid = null; s.flees = true; }
     if (s.mode === "spark" && me && !api.shielded() && !f.act) {
       const place = (id) => s.lying.find((q) => q.id === id);
@@ -124,7 +135,7 @@ export const JUNK_HURT = {
     if (s.mode === "spark") {
       ctx.dmg *= again ? JUNK.same : 1;
       if (ctx.burn) return;
-      if (s.hid) { ctx.dmg *= JUNK.found; const q = s.lying.find((o) => o.id === s.hid.id); s.lying = s.lying.filter((o) => o !== q); v.smash = { id: s.hid.id, x: f.x, y: f.y, at: T }; s.hid = null; }
+      if (s.hid) { ctx.dmg *= JUNK.found; const q = s.lying.find((o) => o.id === s.hid.id); s.lying = s.lying.filter((o) => o !== q); v.smash = { id: s.hid.id, x: f.x, y: f.y, at: T }; v.bits = [...(v.bits || []), v.smash]; s.hid = null; }
       s.runs = null; s.avoid = null; // (struck, it bolts)
       return;
     }

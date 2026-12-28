@@ -10,6 +10,7 @@ export const BOSS_ART = {
   marid: { dir: "boss/marid_lamp/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "rise", "turn", "bolt", "burst", "burst_small", "sky_bolt", "rod_dust"] },
   mumbler: { dir: "boss/mumbler_long/", files: ["idle", "move", "listen", "warn", "attack_slam", "attack_rush", "attack_murmur", "turn", "open", "idle2", "move2", "tilt2", "slam2", "rush2", "murmur2", "ache", "rise", "rest", "slam_dust", "chain", "chain_heap"] },
   nasnas: { dir: "boss/nasnas_reed/", files: ["reed_idle", "reed_hop", "reed_warn", "reed_swipe", "reed_hurt", "fog_idle", "fog_hop", "fog_warn", "fog_leap", "fog_reach", "fog_hurt", "whole", "rise", "edge_reed", "edge_fog", "ropes", "burst", "glow", "drop", "splat", "sweep_reed", "sweep_fog", "trail_reed", "trail_fog"] },
+  static: { dir: "boss/static_junk/", files: ["idle", "move", "warn", "push", "hurt", "door", "barrel", "shield", "horn", "ground", "roll", "bits", "piles", "fall", "spark", "eyes", "fly", "crackle", "noise", "dust"] },
   lamp: { dir: "boss/lamp_words/", files: ["bottle", "marid_stopper", "marid_stopper_big", "stopper_slam_mark", "stopper_slam_hit", "stopper_slam_land", "lamp_plinth"] }, // (his bottle and its stopper, elsewhere in the game, as a lamp and its lid: LAMP_FOR; the plinth is for the place inside the lamp, not asked for yet)
 };
 /** An old picture of his bottle -> the one shown instead with these pictures on (artgate.js shownFile). */
@@ -28,6 +29,8 @@ export const ATTACK_ART = {
   witness_rocks: { file: `${W}steps.png`, w: 48, h: 48, at: [24, 40], frames: [3, 4, 5], s: 0.55, rows: 3, falls: [0, 1, 2], drop: 8 },
   marid_throw: { file: "boss/marid_lamp/rod_dust.png", w: 44, h: 44, at: [22, 24], frames: [0], s: 0.4, drop: 4 },
   mumbler_slam: { file: "boss/mumbler_long/slam_dust.png", w: 64, h: 64, at: [32, 34], frames: [0, 1, 2], s: 0.7, drop: 4 },
+  junk_door: { file: "boss/static_junk/dust.png", w: 64, h: 64, at: [32, 34], frames: [0, 1, 2], s: 0.45 },
+  spark_spits: { file: "boss/static_junk/crackle.png", w: 48, h: 48, at: [24, 32], frames: [0, 1, 2], s: 0.7, rows: 3 },
   nas_drops: { file: "boss/nasnas_reed/splat.png", w: 48, h: 40, at: [24, 24], frames: [0, 0, 0, 1, 2, 3], s: 0.6 },
 };
 /** A cloud thrown up along the way of something that moves (`gap`), or once at one spot. */
@@ -73,6 +76,13 @@ export const SCENES = {
   marid: { file: "boss/marid_lamp/rise.png", w: 142, h: 127, at: [48, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
   mumbler: { file: "boss/mumbler_long/rise.png", rest: "boss/mumbler_long/rest.png", w: 212, h: 181, at: [116, 177], frames: 8, in: 1.1, out: 0.7, calm: [0, 4, 7] }, // (a grey heap that gets up, and lies down again; `rest`: with all four ears)
   nasnas: { file: "boss/nasnas_reed/rise.png", w: 128, h: 128, at: [68, 125], frames: 7, in: 0.6, out: 0.8, calm: [0, 3, 6] }, // (two half faces in the marsh, side by side, that come up out of it, and sink back; done as its halves part)
+};
+/** What else lies where one fell: Static, who comes apart (the heap with its wheel, his pieces, those smashed, the spark asleep). */
+export const RESTS = {
+  static: { file: "boss/static_junk/fall.png", w: 208, h: 128, at: [80, 122], i: 0, shade: 40 },
+  static_piece: { file: "boss/static_junk/ground.png", w: 58, h: 32, at: [29, 27], shade: 22 },
+  static_bits: { file: "boss/static_junk/piles.png", w: 96, h: 48, at: [48, 30], shade: 0 },
+  static_spark: { file: "boss/static_junk/spark.png", w: 64, h: 64, at: [32, 58], i: 22, shade: 11 },
 };
 /** Which picture of its coming or going a boss wears, or null: neither (it fights). `came`: when it woke (undefined: not
  * yet, it waits as its first picture), `now`: the fight's clock; `leaveT`: 0 to 1 as it goes, null while it doesn't. */
