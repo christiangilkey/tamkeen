@@ -91,9 +91,16 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
+/** The attack warnings where the ground stirs (groundwarn.js). */
+const WARN = {
+  "adventure/warn": `
+    dusk_burst dusk_ground ember_burst ember_ground ember_small grove_burst grove_ground grove_small spark_burst
+    spark_ground spark_small stone_burst stone_ground tide_burst tide_ground tide_small`,
+};
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
 for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
+wait(WARN, ["adv_ground_warn"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 for (const f of HELD) WAITS.set(f, []);
