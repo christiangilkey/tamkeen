@@ -6293,8 +6293,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 @media (min-width: 601px) and (min-height: 561px) { .live-wrap.lb-same .lb-moves { --row: min(10.5vh, 112px); } }
 @media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.lb-same:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } }
 @media (orientation: landscape) and (max-height: 560px) { .lb-same .lb-mi { display: none; } }
-/* (a battle nobody can hold still keeps the pause button's place: the two bars are as long as in Adventure) */
-.lb-same .lb-pause[hidden] { display: inline-flex; visibility: hidden; }
+@media (max-width: 380px) { .lb-same .lb-top, .lb-same .lb-name { gap: var(--s-4); } } /* (a narrow phone: "Your creature" whole between the two buttons) */
 /* the line under the picture: which battle it is, a raid's tags, the hint cards */
 .lb-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); }
 .lb-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--s-12); max-width: 100%; min-height: calc(var(--fs-12) * var(--lh-text) + var(--s-4)); font-size: var(--fs-12); line-height: var(--lh-text);
@@ -6316,8 +6315,8 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lb-same .lb-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12);
   border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; pointer-events: none; }
 .lb-same .lb-cardcancel { position: absolute; left: var(--s-8); top: 0; z-index: 3; min-height: 44px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-s); line-height: var(--lh-text);
-  background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-14); font-weight: 700; touch-action: manipulation; }
-.lb-same .lb-cardcancel:hover:not(:disabled) { background: var(--game-night-3); }
+  color: var(--game-on); font-size: var(--fs-14); font-weight: 700; touch-action: manipulation; }
+.lb-same .lb-arena > .card-cancel, .lb-same .lb-arena > .card-cancel:hover:not(:disabled) { background: color-mix(in srgb, var(--game-grey) 45%, var(--game-night)); } /* (one colour for Cancel in every battle, Adventure's grey) */
 .lb-same .lb-cardcancel:active { transform: translateY(2px); }
 .lb-same :is(.lb-say, .lb-cardcancel)[hidden] { display: none; }
 /* Matches between people (battleform.js CHOICE): the four answers where the card would be, in the card's frame and on its
@@ -6380,4 +6379,5 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
   .live-wrap.lb-same.rp-on { flex-direction: row; }
   .lb-same.rp-on > .lb { order: 1; height: 100%; }
   .live-wrap.lb-same.rp-on > .rp-dock { order: 2; flex: 1 1 0; min-width: 0; }
+  .lb-same.rp-on .lb-card .lb-el { display: none; } /* (half the width: the names get the room, whole) */
 }

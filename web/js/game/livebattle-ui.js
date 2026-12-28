@@ -307,7 +307,7 @@ export function runLiveBattle(setup, vocab) {
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   if (SAME) el.classList.add("lb-same");
   // (battle_same) the line under the picture, as Adventure's: which battle it is, a raid's tags, the hint cards found
-  const lineEl = SAME && !ADV ? h(`<div class="lb-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
+  const lineEl = SAME && !ADV ? h(`<div class="lb-foot adv-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
   if (lineEl) {
     lineEl.querySelector("strong").textContent = t(FORM.line);
     lineEl.firstElementChild.prepend($(".lb-hints"));
@@ -3151,7 +3151,8 @@ export function runLiveBattle(setup, vocab) {
     });
   }
   $(".lb-pause").onclick = () => pause();
-  if (!HOLDS) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle; an Adventure run is one person's)
+  if (!HOLDS && SAME) $(".lb-pause").style.visibility = "hidden"; // (its place is kept: the two bars are as long as in Adventure)
+  else if (!HOLDS) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle; an Adventure run is one person's)
 
   // ----- leaving (the X in the corner; the phone's back gesture presses it, gamepad.js closeTopBox) -----
   // It asks first, with Carry on highlighted, and leaving ends the fight as "Leave the battle" in the pause box always
