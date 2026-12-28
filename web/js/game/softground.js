@@ -98,7 +98,7 @@ export function softPlan(map, BM) {
       return mask ? [mask === l.mask ? l : { ...l, mask }] : [];
     });
   };
-  return { map, cols, rows, ids, low, over, sameLow: alike(low, cols, rows, false), sameOver: alike(over, cols, rows, true), alone: ids.map((id) => (id ? meet(id, "grass") : null)), seed: map.softSeed != null ? map.softSeed : seed, pair, reachOf, rank: ids.map((id) => (id ? rank(id) : 0)), fam: ids.map((id) => (id ? famOf(id) : "")), anim: ids.map((id) => !!(id && BM.TERRAIN[id].anim)), kept };
+  return { map, cols, rows, ids, low, over, sameLow: alike(low, cols, rows, false), sameOver: alike(over, cols, rows, true), liftLow: lifted(low, cols, rows), liftOver: lifted(over, cols, rows), alone: ids.map((id) => (id ? meet(id, "grass") : null)), seed: map.softSeed != null ? map.softSeed : seed, pair, reachOf, rank: ids.map((id) => (id ? rank(id) : 0)), fam: ids.map((id) => (id ? famOf(id) : "")), anim: ids.map((id) => !!(id && BM.TERRAIN[id].anim)), kept };
 }
 export const needs = (plan) => plan.ids.slice(1);
 
@@ -254,18 +254,32 @@ function alike(g, cols, rows, isOver) {
   }
   return out;
 }
+/** Tile by tile: how much more a tile weighs than another. A ground's lone tile (none of its kind beside it), or the end of
+ * a row, would melt away under its neighbours' weight: a pool one tile wide must stay a pool one can see. */
+function lifted(g, cols, rows) {
+  const out = new Float64Array(g.length).fill(1);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const own = g[y * cols + x]; if (!own || own === 255) continue;
+    let up = 0, side = 0;
+    if (y && g[(y - 1) * cols + x] === own) up++; if (y < rows - 1 && g[(y + 1) * cols + x] === own) up++;
+    if (x && g[y * cols + x - 1] === own) side++; if (x < cols - 1 && g[y * cols + x + 1] === own) side++;
+    if (!up || !side) out[y * cols + x] = !up && !side ? LONE : THIN;
+  }
+  return out;
+}
+const LONE = 1.6, THIN = 1.15; // (THIN: a strip one tile wide)
 const wt = new Float64Array(256), kinds = new Uint8Array(9); // (scratch: the weights round one spot)
 let first = -1, second = -1, lead = 0;
 /** The weights of the nine tiles round world spot (qx, qy): the heaviest ground, the next, and by how much it leads. */
-function weigh(g, cols, rows, qx, qy) {
+function weigh(g, lift, cols, rows, qx, qy) {
   const fx = qx / T - 0.5, fy = qy / T - 0.5, i0 = Math.floor(fx + 0.5), j0 = Math.floor(fy + 0.5), u = fx - i0, v = fy - j0;
   const x0 = 0.5 * (0.5 - u) * (0.5 - u), x1 = 0.75 - u * u, x2 = 0.5 * (0.5 + u) * (0.5 + u), y0 = 0.5 * (0.5 - v) * (0.5 - v), y1 = 0.75 - v * v, y2 = 0.5 * (0.5 + v) * (0.5 + v);
   let n = 0;
   for (let j = 0; j < 3; j++) {
     const ty = clampTo(j0 + j - 1, rows), wy = j === 0 ? y0 : j === 1 ? y1 : y2;
     for (let i = 0; i < 3; i++) {
-      const k = g[ty * cols + clampTo(i0 + i - 1, cols)]; if (k === 255) continue;
-      const w = (i === 0 ? x0 : i === 1 ? x1 : x2) * wy; let q = 0; while (q < n && kinds[q] !== k) q++;
+      const at = ty * cols + clampTo(i0 + i - 1, cols), k = g[at]; if (k === 255) continue;
+      const w = (i === 0 ? x0 : i === 1 ? x1 : x2) * wy * lift[at]; let q = 0; while (q < n && kinds[q] !== k) q++;
       if (q === n) { kinds[n++] = k; wt[k] = w; } else wt[k] += w;
     }
   }
@@ -275,11 +289,11 @@ function weigh(g, cols, rows, qx, qy) {
 }
 /** The ground drawn at world pixel (x, y) from the tile layer `g` (plan.low or plan.over). */
 function pick(plan, g, x, y, isOver) {
-  const { cols, rows, seed, rank: R } = plan, N = plan.ids.length, same = isOver ? plan.sameOver : plan.sameLow;
+  const { cols, rows, seed, rank: R } = plan, N = plan.ids.length, same = isOver ? plan.sameOver : plan.sameLow, lift = isOver ? plan.liftOver : plan.liftLow;
   const tx = clampTo(x >> 4, cols), ty = clampTo(y >> 4, rows), at = ty * cols + tx;
   if (same[at] !== NONE) return same[at];
   const own = g[at];
-  weigh(g, cols, rows, x + 0.5, y + 0.5);
+  weigh(g, lift, cols, rows, x + 0.5, y + 0.5);
   const a = first, b = second;
   if (a < 0) return own === 255 ? 0 : own;
   if (b < 0) return a;
@@ -287,7 +301,7 @@ function pick(plan, g, x, y, isOver) {
   if (a === own && lead * SLOPE > P.bend * 3 + P.crumb + P.blades) return a; // (well inside: no bend reaches it)
   // the border bent, then its bits and blades: all in pixels, turned into weight by the slope a straight border has
   const bx = (soft(seed + 1, x, y, 27) + soft(seed + 2, x, y, 10) * 0.5) * 1.5, by = (soft(seed + 3, x, y, 27) + soft(seed + 4, x, y, 10) * 0.5) * 1.5;
-  weigh(g, cols, rows, x + 0.5 + bx * P.bend, y + 0.5 + by * P.bend);
+  weigh(g, lift, cols, rows, x + 0.5 + bx * P.bend, y + 0.5 + by * P.bend);
   const p = first, q = second;
   let s = (p === top ? lead : p === base ? -lead : 0) * SLOPE; // (px inside the top ground)
   if (p !== top && p !== base) { if (p < 0) return own === 255 ? a : own; return within(plan, g, own, p, tx, ty, x, y) ? p : own; }

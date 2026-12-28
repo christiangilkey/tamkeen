@@ -123,3 +123,15 @@ test("the hook for a new water: which tiles, how deep, how far from which shore;
   const m = area("shore", 8).map, plan = SG.softPlan(m, battlemap), w = SG.waterOf(plan), g = SG.grounds(plan, 0, 0, 640, 320).low;
   for (let y = 0; y < 320; y += 3) for (let x = 0; x < 640; x += 3) { const k = g[y * 640 + x]; assert.equal(w.at(x, y), plan.fam[k] === "water" ? k : 0); }
 });
+
+test("a pool of one tile stays a pool: near its real size, whatever lies round it", () => {
+  const all = [];
+  for (const [id, seed] of [["shore", 9], ["shore", 8], ["willow", 9], ["mistmere", 9]]) {
+    const m = area(id, seed).map, plan = SG.softPlan(m, battlemap), w = SG.waterOf(plan);
+    for (const c of w.cells) if (![-1, 1, -m.cols, m.cols].some((d) => plan.low[c + d] === undefined || plan.low[c + d] === 255 || w.kind[c + d])) {
+      const x = (c % m.cols) * T, y = Math.floor(c / m.cols) * T, g = SG.grounds(plan, x - 8, y - 8, 32, 32).low; let px = 0; for (const k of g) if (k === w.kind[c]) px++;
+      all.push(px); assert.ok(px > 110, `${id} ${x / T}, ${y / T}: ${px} px of a tile's 256`);
+    }
+  }
+  const mid = all.sort((a, b) => a - b)[all.length >> 1]; assert.ok(all.length > 5 && mid > 200 && mid < 300, `${all.length} pools, the middle one ${mid} px of a tile's 256`);
+});
