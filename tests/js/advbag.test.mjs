@@ -53,5 +53,5 @@ test("the strip opens the bag (prototype adv_bag): not from the hint chip, not w
   assert.match(UI, /if \(bag\) bag\.close\(\);/, "the bag closes with the area");
   assert.match(UI, /\.adv-hud\.tappable \{ pointer-events: auto; cursor: pointer; border: 1px solid rgba\(241, 207, 123, \.55\); \}/);
   // the hold: as the pause box (pausedBy), never during a question or against a person, and let go only once
-  assert.match(LB, /el\.lbHold = \(\) => \{\n    if \(b\.over \|\| closed \|\| b\.quiz \|\| \(NET && !ADV\)\) return null;\n    pausedBy\+\+;\n    let on = true;\n    return \(\) => \{ if \(on\) \{ on = false; pausedBy--; \} \};/);
+  assert.match(LB, /el\.lbHold = \(\) => \{\n    if \(b\.over \|\| closed \|\| b\.quiz \|\| !HOLDS\) return null;\n    pausedBy\+\+;\n    let on = true;\n    return \(\) => \{ if \(on\) \{ on = false; pausedBy--; \} \};/);
 });

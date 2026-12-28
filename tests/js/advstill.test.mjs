@@ -34,7 +34,7 @@ test("another size of the arena leaves the camera where it is, unless the zoom c
 });
 
 test("Adventure's cards opening beside the arena never change its zoom", () => {
-  assert.match(part("  function fit() {", "const ro = new ResizeObserver"), /const cards = ADV && zoom && !!el\.closest\("\.rp-on"\);\s+if \(!zoom \|\| \(!cards && /);
+  assert.match(part("  function fit() {", "const ro = new ResizeObserver"), /const cards = \(ADV \|\| SAME\) && zoom && !!el\.closest\("\.rp-on"\);\s+if \(!zoom \|\| \(!cards && /);
 });
 
 test("with no foe in the fight its card keeps the last one's health, or none once it is beaten", () => {
