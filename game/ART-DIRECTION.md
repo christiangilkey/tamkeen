@@ -74,7 +74,8 @@ lying, that curls over and shows its back at each turn [C].
 **Clothes.** Drawn for each creature, never one shared picture [C]. A shirt covers the whole torso, goes under the head and round the
 belly, hugs the body and presses fur flat; on four legs it ends two thirds of the way down the back, with short sleeves on the
 front legs only [C]. Hem and neck stay on the same place of the body in every frame; loose cloth trails behind, never droops [C].
-Way of making: PixelLab draws the creature in a plain white shirt, only the shirt is taken over, patterns are laid on it [C].
+Way of making: PixelLab draws the creature in a plain white shirt, only the shirt is taken over, patterns are laid on it [C]. Nothing
+growing on the body (mushrooms, flowers, moss) shows through or on top of the shirt [C].
 
 **Ground.** Covered edge to edge in its own material, with light and depth: blades, ridges, crumbs, leaves, stones [C]. Never
 a flat colour with a few things on it [C]. Drawn as full texture scenes in PixelLab; scripts only join pieces and match colours [C].
@@ -140,7 +141,7 @@ Pictures in `decision-pictures/` beside the project:
 - Trees and rocks: `props-1.png`
 - Move pictures on cards: `card-art-all-1.png`. The card over the creature: `card-over-3.gif`.
 - Battle frame and cards at the shared pixel size: `density-3.png`. Snow, cave, volcano and pond props: `props-rest-1.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
-- Shirts: `proofs/whiteshirt-2.png`
+- Shirts: `shirts-moving-1.gif` (but without Shadavar's mushrooms on the cloth), `proofs/whiteshirt-2.png`
 
 ## 11. Still open
 
@@ -149,7 +150,7 @@ Pictures in `decision-pictures/` beside the project:
 - Fishing spots and the farm: moving to the new water, ground and props.
 - Battlefield: one pixel size for creatures, ground and enemies, by a closer view or by redrawn creatures.
 - The battle screens' 78 pieces, redrawn at the one pixel size.
-- Wearable items: shirts first, after 2027-01-27.
+- Wearable items: shirts are being made now; the other items follow.
 - The habitat's inside: left as it is; may look out of place later.
 
 ## Changes
