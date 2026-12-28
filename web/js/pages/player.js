@@ -60,6 +60,7 @@ import { playerSteps } from "../components/guideart.js";
 import { arrowButtons, dictationButton, dictationOn, dictationPanel, realWords } from "../components/dictation.js";
 import { sentencesFromWords, wordUnits } from "../dictation.js";
 import { mediaSound } from "../appvolume.js";
+import { copyOf, keepCopy, setSource } from "../soundcopy.js";
 import { mediaWait } from "../components/mediawait.js";
 import { dubTipOff, showDubTip } from "../components/dubtip.js";
 
@@ -420,7 +421,15 @@ export async function render(view, { id, query }) {
   if (!embed) {
     mediaSound(audio);  // Settings → Sound volume's media slider (YouTube and Netflix keep their own)
     audio.preload = "auto";
-    audio.src = await audioUrl(id);
+    setSource(audio, await audioUrl(id));
+  }
+  // A podcast's server can put other adverts into every download: the copy that goes with the words stays (soundcopy.js).
+  const stopCopy = embed ? () => {} : keepCopy(audio, id, () => audioUrl(id));
+  const copy = embed ? null : copyOf(id);
+  if (copy && !copy.ok && !vid) {
+    const note = h(`<p class="small muted copy-note"></p>`);
+    note.textContent = t("The words may not match the sound: this podcast's ads change with every download.");
+    $(".seekrow").after(note);
   }
   window.__apsAudio = audio; // handy for debugging from the devtools console
   // A spinner while the video loads, jumps or buffers, then Try again if it takes too long (components/mediawait.js;
@@ -1634,6 +1643,7 @@ export async function render(view, { id, query }) {
   return () => {
     disposed = true;
     stopWait();
+    stopCopy();
     if (dict) dict.close();
     stopStudy();
     stopSection();

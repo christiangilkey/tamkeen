@@ -13,6 +13,7 @@ import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { feature } from "./prototype.js";
+import { cleanSound, copyAddress } from "./soundcopy.js";
 import { loreHolder } from "./game/loreload.js";
 import { startListenSync } from "./listensync.js";
 import { startReelCovers } from "./reelcover.js";
@@ -224,7 +225,19 @@ export function reelSurface() {
 
 /** URL the <audio> (or <video>) element should play for an episode. */
 export async function audioUrl(episodeId) {
-  return `/api/episodes/${episodeId}/audio`;
+  const local = `/api/episodes/${episodeId}/audio`;
+  // The copy the transcript was written from is played when it is here; else the podcast's own, lined up with the words
+  // (soundcopy.js), read through the app's server since a page may not read another site.
+  const s = await api(`/episodes/${episodeId}/sound`).catch(() => null);
+  const sound = s && cleanSound(s.sound);
+  if (!sound) return local;
+  const fetchRange = async (url, from, to) => {
+    const res = await fetch(`/api/episodes/${episodeId}/sound/bytes?${new URLSearchParams({ url, start: from, end: to })}`);
+    if (!res.ok && res.status !== 206) throw new Error(`error ${res.status}`);
+    return { status: res.status, bytes: new Uint8Array(await res.arrayBuffer()), total: Number(res.headers.get("X-Total")) || 0,
+             url: res.headers.get("X-Copy-Url") || url };
+  };
+  return copyAddress(episodeId, { sound, address: s.address, fetchRange });
 }
 
 /** Signed in to Google for sync (the anonymous count, social.js anonBeat). Asked of the app's server at most every ten

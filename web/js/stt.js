@@ -394,7 +394,7 @@ const MP3_BITRATES = {
 };
 const MP3_RATES = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
 
-/** The frame starting at `i`: {bytes, seconds}, or null if no valid Layer III frame starts there. */
+/** The frame starting at `i`: {bytes, seconds, kbps}, or null if no valid Layer III frame starts there. */
 export function mp3Frame(buf, i) {
   if (i + 4 > buf.length || buf[i] !== 0xff || (buf[i + 1] & 0xe0) !== 0xe0) return null;
   const version = (buf[i + 1] >> 3) & 3; // 3 = MPEG-1, 2 = MPEG-2, 0 = MPEG-2.5
@@ -406,7 +406,7 @@ export function mp3Frame(buf, i) {
   const rate = MP3_RATES[version][rateIdx];
   const padding = (buf[i + 2] >> 1) & 1;
   const samples = version === 3 ? 1152 : 576;
-  return { bytes: Math.floor((samples / 8) * kbps * 1000 / rate) + padding, seconds: samples / rate };
+  return { bytes: Math.floor((samples / 8) * kbps * 1000 / rate) + padding, seconds: samples / rate, kbps };
 }
 
 /** Does this beginning of a file look like an MP3? (A tag block, or two frames in a row.) */
@@ -422,9 +422,12 @@ export function looksLikeMp3(head) {
 /** Feed it an MP3 a bit at a time with push(bytes); it hands back finished pieces
  * [{bytes, start, seconds, end}], each cut between frames and no longer than asked. finish() gives the rest.
  * `end` is where in the file a piece stops (a byte count), so a later try can carry on from there:
- * new Mp3Splitter({ start: piece.start + piece.seconds, offset: piece.end }), fed the file from `end` on. */
+ * new Mp3Splitter({ start: piece.start + piece.seconds, offset: piece.end }), fed the file from `end` on.
+ * `firstSeconds`: a shorter first piece. `onFrame(buf, i, frame, at)` hears of every frame (`at`: where it is in the file). */
 export class Mp3Splitter {
-  constructor({ maxSeconds = 480, maxBytes = 10 * 1024 * 1024, start = 0, offset = 0 } = {}) {
+  constructor({ maxSeconds = 480, maxBytes = 10 * 1024 * 1024, start = 0, offset = 0, firstSeconds = 0, onFrame = null } = {}) {
+    this.firstSeconds = firstSeconds;
+    this.onFrame = onFrame;
     this.maxSeconds = maxSeconds;
     this.maxBytes = maxBytes;
     this.rest = new Uint8Array(0); // bytes not yet a whole frame
@@ -449,7 +452,16 @@ export class Mp3Splitter {
     this.size = 0;
     this.start += this.seconds;
     this.seconds = 0;
+    this.firstSeconds = 0;
     return piece;
+  }
+
+  /** Put the end of a piece handed out already (`bytes`, `seconds` long) back in front of the one being built. */
+  giveBack(bytes, seconds) {
+    this.parts.unshift(bytes);
+    this.size += bytes.length;
+    this.seconds += seconds;
+    this.start -= seconds;
   }
 
   push(chunk) {
@@ -481,10 +493,11 @@ export class Mp3Splitter {
       if (i + f.bytes + 4 > buf.length) break; // the frame, or the start of the next, isn't all here yet
       if (!this.synced && !mp3Frame(buf, i + f.bytes)) { take(i); i++; run = i; continue; } // a chance look-alike, not a frame
       this.synced = true;
+      if (this.onFrame) this.onFrame(buf, i, f, base + i);
       i += f.bytes;
       this.seconds += f.seconds;
       this.total += f.seconds;
-      if (this.seconds >= this.maxSeconds || this.size + (i - run) >= this.maxBytes) {
+      if (this.seconds >= Math.min(this.maxSeconds, this.firstSeconds || Infinity) || this.size + (i - run) >= this.maxBytes) {
         take(i);
         run = i;
         out.push(this._cut(base + i));
@@ -499,6 +512,7 @@ export class Mp3Splitter {
     // The last frame was held back to check what follows it; if it is whole, it counts.
     const f = mp3Frame(this.rest, 0);
     if (f && this.synced && f.bytes <= this.rest.length) {
+      if (this.onFrame) this.onFrame(this.rest, 0, f, this.fed - this.rest.length);
       this.parts.push(this.rest.slice(0, f.bytes));
       this.size += f.bytes;
       this.seconds += f.seconds;

@@ -24,8 +24,16 @@
 //     size, and the phone remembers it for a few days (transcribe-service.js `stt_piece_seconds`);
 //   - while a piece is going up, the Library says so ("Sending 0:00–8:00 to Groq…"), so a long upload
 //     no longer looks stuck.
+// 2026-12-27, two more:
+//   - a podcast's server can put other adverts into every download, and an address given to one listener runs out and
+//     then leads to another copy. Half of one copy and half of another gives words at the wrong times, so a file that
+//     changes on the way stops the work (`changed` on the error; the caller starts again), and carrying on checks that
+//     the sound before the place it stopped is still the same (sameTail);
+//   - the first piece is a short one (firstPiece), so there is a percentage to show after about a minute of sound
+//     instead of eight.
 
-import { MAX_UPLOAD_BYTES, Mp3Splitter, STT_PROVIDERS, SttError, looksLikeConnection, sendFailure, sttFailure, waitText } from "./stt.js";
+import { crc32 } from "./soundcopy.js";
+import { MAX_UPLOAD_BYTES, Mp3Splitter, mp3Frame, STT_PROVIDERS, SttError, looksLikeConnection, sendFailure, sttFailure, waitText } from "./stt.js";
 
 export class Cancelled extends Error {}
 
@@ -41,6 +49,8 @@ const OUT_OF_SIGHT_TRIES = 40;             // drops waited out while the app was
 const KEEP_DAYS = 14;                      // how long a half-done episode is remembered
 export const PIECE_SECONDS = 480;          // a piece of an MP3, normally (8 minutes: 7.3 MB at 128 kbit/s)
 export const SMALLEST_PIECE = 60;          // pieces are never cut smaller than this
+const TAIL_BYTES = 4096;                   // how much of what was done is compared before carrying on
+const HOLD_SECONDS = 25;                   // the most of the short first piece that is heard again with the next one
 export const SPLIT_AFTER = 2;              // drops (on screen, online) before a piece is cut in half
 
 /** Wait `seconds`, stopping early (with Cancelled) if the job is cancelled. */
@@ -149,12 +159,31 @@ const pathOf = (url) => { try { const u = new URL(url); return u.host + u.pathna
 
 /** Can what an earlier try finished (`saved`) be carried on with this download? Only when it is the very
  * same file: the same address, model and language, the same size, and (podcasts that put different
- * adverts into each download send each listener to a file of their own) the same file it was sent to. */
-export function canResume(saved, { address, model, language, total, src, now = Date.now() }) {
+ * adverts into each download send each listener to a file of their own) the same file it was sent to. `sameSound`: the
+ * sound before the place it stopped was compared (sameTail) and is the same, so a new address doesn't matter. */
+export function canResume(saved, { address, model, language, total, src, sameSound = false, now = Date.now() }) {
   return !!(saved && total > 0 && saved.address === address && saved.model === model && saved.language === language
-    && saved.total === total && pathOf(saved.src) === pathOf(src) && saved.byte > 0 && saved.byte < total
+    && saved.total === total && (sameSound || pathOf(saved.src) === pathOf(src)) && saved.byte > 0 && saved.byte < total
     && Array.isArray(saved.segments) && now - (saved.at || 0) < KEEP_DAYS * 86400e3);
 }
+
+/** Does this copy have, just before the place an earlier try stopped, the very bytes that try had? null when that try
+ * (an older version's) didn't note them. */
+export async function sameTail(saved, src, fetchRange) {
+  if (!saved || !saved.tail || !(saved.byte >= saved.tail.bytes)) return null;
+  const r = await fetchRange(src, saved.byte - saved.tail.bytes, saved.byte - 1);
+  return r.status === 206 && r.bytes.length === saved.tail.bytes && crc32(r.bytes) === saved.tail.crc;
+}
+
+/** The file on the server is no longer the one that was begun (other adverts were put in). */
+export function fileChanged() {
+  return Object.assign(new Error("The podcast's server sent a different copy part-way. Press Retry."), { changed: true });
+}
+
+/** How long the first piece is, for an episode of `seconds` (0: not known): about a minute, and enough of a long one for
+ * the bar to reach 1%, the first number it can show. (No provider charges more for it: Groq's smallest charge is 10
+ * seconds, OpenAI has none, and it is one request more.) */
+export const firstPiece = (seconds) => Math.round(Math.max(60, Math.min(180, (seconds || 5400) * 0.014)));
 
 /** h:mm:ss (or m:ss) for a place in an episode. */
 export function clock(seconds) {
@@ -185,23 +214,27 @@ export function recut(piece, seconds) {
  *   saved      what an earlier try finished (canResume said yes), or null
  *   pieceSeconds  how long a piece is to begin with; smaller(seconds) is told when it had to be made smaller
  *   label      the provider's name, for "Sending 0:00–8:00 to Groq…"
+ *   firstSeconds  a shorter first piece (firstPiece), so that the bar has something to show soon; 0: like the others.
+ *              Its last sentence, cut off by the end of the piece, is heard again whole with the next one
+ *   onFrame    hears of every frame that goes by (soundcopy.js SoundMarks)
  *   measured   `hear` moves the bar itself (this device's own model, which knows how far it is inside a piece)
  * The bar is the share of the file written down, never the share downloaded (which ran ahead, then stood still while a
  * piece was written); until the first piece is back, `job.step` names what is being done.
  * Resolves to {segments, seconds}. On failure the error carries `stoppedAt` (seconds done and kept).
  */
 export async function streamMp3({ first, fetchRange, hear, keep = () => {}, saved = null, job, ctx = {}, step = STEP_BYTES,
-                                  pieceSeconds = PIECE_SECONDS, smaller = () => {}, label = "", measured = false }) {
+                                  pieceSeconds = PIECE_SECONDS, smaller = () => {}, label = "", measured = false, firstSeconds = 0, onFrame = null }) {
   const { total, src } = first;
   const whole = first.status === 200; // a server that ignores "just this part" and sends everything
   const segments = saved ? [...saved.segments] : [];
   const maxSeconds = Math.max(SMALLEST_PIECE, pieceSeconds);
-  const splitter = saved ? new Mp3Splitter({ maxSeconds, start: saved.start, offset: saved.byte }) : new Mp3Splitter({ maxSeconds });
+  const splitter = saved ? new Mp3Splitter({ maxSeconds, start: saved.start, offset: saved.byte, onFrame })
+    : new Mp3Splitter({ maxSeconds, firstSeconds, onFrame });
   let doneTo = saved ? saved.start : 0;
   const bar = (byte) => { if (!measured) job.set("transcribing", total ? Math.min(99, (100 * byte) / total) : 0); };
   const doing = (name) => { if (!measured && job.step) job.step(name); };
   // One piece; one that keeps failing to go up is sent as two halves instead (and so on, down to a minute).
-  const sendPiece = async (p) => {
+  const sendPiece = async (p, hold = false) => {
     const canSplit = p.seconds >= 2 * SMALLEST_PIECE;
     if (label) say(job, `Sending ${clock(p.start)}–${clock(p.start + p.seconds)} to ${label}…`);
     if (!doneTo) doing("first");
@@ -215,25 +248,49 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
       for (const q of recut(p, size)) await sendPiece(q);
       return;
     }
-    segments.push(...parsed.segments);
-    doneTo = p.start + p.seconds;
-    bar(p.end);
+    const cut = hold && cutSentence(p, parsed.segments);
+    segments.push(...(cut ? parsed.segments.slice(0, -1) : parsed.segments));
+    if (cut) splitter.giveBack(cut.bytes, cut.seconds);
+    const heard = cut ? p.bytes.subarray(0, p.bytes.length - cut.bytes.length) : p.bytes;
+    const byte = p.end - (cut ? cut.bytes.length : 0);
+    doneTo = p.start + p.seconds - (cut ? cut.seconds : 0);
+    bar(byte);
     doing(null);
-    await keep({ byte: p.end, start: doneTo, segments });
+    const tail = heard.subarray(Math.max(0, heard.length - TAIL_BYTES));
+    await keep({ byte, start: doneTo, segments, tail: { bytes: tail.length, crc: crc32(tail) } });
   };
-  const send = async (pieces) => {
-    for (const p of pieces) {
-      if (!p) continue;
+  const send = async (pieces, more = true) => {
+    const all = pieces.filter(Boolean);
+    for (const p of all) {
+      // The short first piece ends wherever its time is up, perhaps inside a word: its last sentence goes with the next
+      // piece too, and is taken from there. (Only while that piece is still being put together.)
+      if (firstSeconds && !saved && p.start === 0) { await sendPiece(p, more && all.length === 1); continue; }
       // (a piece cut before the size came down goes in the new size)
       if (p.seconds > splitter.maxSeconds + 1) { for (const q of recut(p, splitter.maxSeconds)) await sendPiece(q); }
       else await sendPiece(p);
     }
     if (label && pieces.some(Boolean)) say(job, ""); // (the note was about a piece going up)
   };
-  const fetchMore = (from, to) => throughDrops(async () => {
+  let from_ = src;
+  const got_ = (from, to) => throughDrops(async () => {
     try { return await fetchRange(src, from, to); }
     catch (e) { e.where = "the episode's server"; throw e; }
   }, ctx);
+  let before = saved ? null : first.bytes.slice(-TAIL_BYTES); // the last bytes fetched, to compare if the address moves
+  const fetchMore = async (from, to) => {
+    const r = await got_(from, to);
+    if (r.status !== 206 || !r.bytes.length) return r;
+    if (total && r.total && r.total !== total) throw fileChanged();
+    if (r.url && r.url !== from_) { // sent somewhere else than for the piece before: is it still the same file?
+      if (before) {
+        const b = await got_(from - before.length, from - 1);
+        if (b.status !== 206 || b.bytes.length !== before.length || crc32(b.bytes) !== crc32(before)) throw fileChanged();
+      }
+      from_ = r.url;
+    }
+    before = r.bytes.slice(-TAIL_BYTES);
+    return r;
+  };
   try {
     let got = saved ? saved.byte : first.bytes.length;
     if (!saved) doing("audio");
@@ -247,13 +304,32 @@ export async function streamMp3({ first, fetchRange, hear, keep = () => {}, save
       got += r.bytes.length;
       await send(splitter.push(r.bytes));
     }
-    await send([splitter.finish()]);
+    await send([splitter.finish()], false);
   } catch (e) {
     if (e && typeof e === "object") e.stoppedAt = doneTo;
     throw e;
   }
   if (!splitter.total) throw new Error("This audio couldn't be read as an MP3.");
   return { segments, seconds: splitter.total };
+}
+
+/** The last sentence of piece `p`, when the end of the piece cut it off: {bytes, seconds} of the sound from where it
+ * starts (between two frames), or null when it ends in time, is all there is, or is too long to hear twice. */
+function cutSentence(p, segments) {
+  const last = segments.at(-1), before = segments.at(-2);
+  const end = p.start + p.seconds;
+  if (!last || !before || last.end < end - 1.5 || last.start < before.end - 0.05) return null;
+  const from = last.start - Math.min(0.2, Math.max(0, (last.start - before.end) / 2)); // (a breath before it)
+  if (end - from > HOLD_SECONDS || from <= p.start) return null;
+  let i = 0, at = p.start;
+  for (;;) {
+    const f = mp3Frame(p.bytes, i);
+    if (!f || i + f.bytes > p.bytes.length) return null; // (not frames all the way: left as it is)
+    if (at + f.seconds > from) break;
+    i += f.bytes;
+    at += f.seconds;
+  }
+  return { bytes: p.bytes.slice(i), seconds: end - at };
 }
 
 /** Fetch the rest of a file that isn't an MP3 (it can only be sent whole), through dropped connections. */
@@ -269,6 +345,7 @@ export async function fetchWhole({ first, fetchRange, job, ctx = {}, step = STEP
     }, ctx);
     if (r.status === 416 || (r.status === 206 && !r.bytes.length)) break;
     if (r.status !== 206) throw new Error(`The download stopped part-way (the server answered ${r.status}).`);
+    if (total && r.total && r.total !== total) throw fileChanged();
     parts.push(r.bytes);
     got += r.bytes.length;
     if (got > limit) throw new Error("This episode's audio isn't an MP3 and is too large to send in one piece. Transcribe it on your computer.");

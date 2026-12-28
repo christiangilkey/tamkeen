@@ -11,6 +11,7 @@ import { icon } from "../icons.js";
 import { changedLines, joinLines, linesOf, retime, splitLine, toSegments } from "../transcriptedit.js";
 import { confirmBox, openModal } from "./modal.js";
 import { mediaSound } from "../appvolume.js";
+import { setSource } from "../soundcopy.js";
 
 const clock = (s) => { const x = Math.max(0, Math.floor(s)); const h_ = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), sec = x % 60;
   return `${h_ ? `${h_}:${String(m).padStart(2, "0")}` : m}:${String(sec).padStart(2, "0")}`; };
@@ -38,6 +39,7 @@ export async function openTranscriptEditor(ep, { onSaved = () => {} } = {}) {
       <span class="lsn-bar-gap"></span>
       <input type="search" class="te-find" placeholder="Find" aria-label="Find in the transcript">
       <span class="te-count small muted"></span>
+      <button type="button" class="ghost te-again" hidden>Transcribe again</button>
       <button type="button" class="primary te-save">Save</button>
     </div>
     <p class="small muted te-help">Type over any line. Enter: next line · Alt+P: hear the line again · Ctrl+S: save.</p>
@@ -53,7 +55,7 @@ export async function openTranscriptEditor(ep, { onSaved = () => {} } = {}) {
     wrap.querySelector(".te-help").textContent = t("This plays on YouTube, so it can't be heard here: open it in the player beside this. Enter: next line · Ctrl+S: save.");
     for (const el of wrap.querySelectorAll(".te-play, .te-speed, .te-follow, .te-time")) el.hidden = true;
   } else {
-    audioUrl(ep.id).then((url) => { if (url) audio.src = url; }).catch(() => null);
+    audioUrl(ep.id).then((url) => { if (url) setSource(audio, url); }).catch(() => null);
   }
   let stopAt = Infinity;
   let current = -1;
@@ -176,6 +178,19 @@ export async function openTranscriptEditor(ep, { onSaved = () => {} } = {}) {
       toast(e.message, { error: true });
     } finally { saving = false; btn.disabled = false; }
   }
+  // An episode from the web whose words don't go with its sound (transcribed before 2026-12-27, when the copy they were
+  // written from wasn't kept: soundcopy.js). Only ever on the learner's say-so: it is a whole transcription.
+  const againBtn = wrap.querySelector(".te-again");
+  againBtn.hidden = !data.again;
+  againBtn.onclick = async () => {
+    if (!(await confirmBox(t("Transcribe again?"), t("The whole episode is written down again, which uses your transcription allowance. Your corrections are replaced."), { ok: t("Transcribe again") }))) return;
+    try {
+      await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id], again: true } });
+      saving = true; // (nothing to save any more: close without asking)
+      box.close();
+      onSaved();
+    } catch (e) { toast(e.message, { error: true }); }
+  };
   wrap.querySelector(".te-save").onclick = save;
   wrap.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); save(); }

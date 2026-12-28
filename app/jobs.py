@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from . import arabic, audio, db, downloader, events, languages, paths, sync, tashkeel, transcriber, videos
+from . import arabic, audio, db, downloader, events, languages, paths, soundcopy, sync, tashkeel, transcriber, videos
 from .transcriber import Segment, TranscriptionCancelled
 
 log = logging.getLogger(__name__)
@@ -235,7 +235,9 @@ def _persian_letters(segments: list[Segment]) -> None:
             w.text = languages.persian_letters(w.text)
 
 
-def _store(episode_id: int, segments: list[Segment], model: str, language: str = languages.DEFAULT) -> int:
+def _store(episode_id: int, segments: list[Segment], model: str, language: str = languages.DEFAULT,
+           **sound: str | None) -> int:
+    """`sound`: which copy of the episode it was written from (soundcopy.py); left out, the one noted stays (a correction)."""
     if language == "th":
         _thai_letters(segments)
     if language == "fa":
@@ -262,8 +264,15 @@ def _store(episode_id: int, segments: list[Segment], model: str, language: str =
             )
             widx += len(words)
         _set_episode(conn, episode_id, status="done", progress=100, error=None, model=model,
-                     language=language, transcribed_at=time.time())
+                     language=language, transcribed_at=time.time(), **sound)
     return widx
+
+
+def _sound(ep: dict[str, Any], audio_path: Path, duration: float | None) -> str | None:
+    """Which copy of a podcast's episode this was, for a device that has to stream it (soundcopy.py)."""
+    if not str(ep["audio_url"] or "").lower().startswith(("http://", "https://")):
+        return None
+    return soundcopy.stored(soundcopy.of_file(audio_path, "", duration))
 
 
 def _make_sync_copy(ep_id: int, source: Path) -> None:
@@ -350,7 +359,8 @@ def _process(job: dict[str, Any], cancel: threading.Event) -> None:
 
         if cancel.is_set():
             raise TranscriptionCancelled()
-        n_words = _store(ep_id, segments, f"{engine.engine}:{engine.model_size}:{engine.device}", language)
+        n_words = _store(ep_id, segments, f"{engine.engine}:{engine.model_size}:{engine.device}", language,
+                         sound=_sound(ep, audio_path, duration))
         _make_sync_copy(ep_id, audio_path)
         with db.session() as conn:
             conn.execute("UPDATE jobs SET state = 'done', finished_at = ? WHERE id = ?", (time.time(), job["id"]))

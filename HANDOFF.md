@@ -13260,3 +13260,16 @@ confirmed by him. Only the link is built; the plan for the rest (who pays for AI
 - To release: `released: true`, and publish the site (`publish-site.mjs` copies `dli/`).
 - **Tests:** `tests/js/dli-link.test.mjs`, `tests/js/site.test.mjs`. Driven in headless Edge at 390 and 320 px on a built
   copy: public, new, existing learner, light, dark, app in Arabic. **Not tried:** a real phone, the live site, Safari.
+
+## The words go with the sound, whichever copy the podcast's server sends (2026-12-27; branch transcript-match, not released)
+- Podcast servers put other adverts into every download. Measured with small ranged requests: Triton (Nadie Sabe Nada) and
+  Megaphone (Un cuento de Navidad) both do; the go-between's user agent and a phone's were given copies 60 s apart, and the
+  programme in between was the same to the byte. Megaphone's address runs out after 2 hours and its copies differ only after
+  the "?"; an address nobody was given leads to a new copy.
+- `web/js/soundcopy.js` (read its head first) and its twin `app/soundcopy.py`: a transcript keeps `sound` inside its own file
+  (t_<uid>.json.gz; the computer: episodes.sound), never in the library file, so the merge is untouched and older versions
+  ignore it. The player asks for one copy, lines it up, and plays that very address; `useTimes` makes the <audio> count in
+  the transcript's times, so places, clips and cards need no change. Players must use `setSource`, not `audio.src =`.
+- Only MP3s of one bit rate can be lined up. Others play the first copy while it answers, else a line under the time bar.
+- Transcripts from before have no `sound`: "Transcribe again" in Correct the transcript (never by itself: it costs).
+- Not carried: transcripts sent to friends and classes (sharetext.js) don't bring `sound`.

@@ -53,6 +53,7 @@ def known_model(provider: str, model: str | None) -> str:
     return model if model in p["models"] else p["default"]
 
 PIECE_SECONDS = 300          # speech per upload: a piece is closed at the first pause after this much
+FIRST_PIECE = (60, 180)      # ...the first one sooner (first_piece), so the first percentage comes sooner
 LONGEST_PIECE = 600          # ...and never runs past this, pause or not
 GAP_SECONDS = 0.3            # quiet put between two stretches of speech inside a piece
 MP3_BITRATE = 48_000         # 5 minutes = about 1.8 MB
@@ -139,10 +140,17 @@ def speech_spans(samples: np.ndarray) -> list[tuple[int, int]]:
         return [(0, len(samples))] if len(samples) else []
 
 
+def first_piece(seconds: float) -> float:
+    """How much speech goes up first, of an episode with `seconds` of it: about a minute, and enough of a long one for the
+    bar to reach 1%, the first number it shows (the twin of firstPiece in web/js/sttjob.js)."""
+    return max(FIRST_PIECE[0], min(FIRST_PIECE[1], seconds * 0.014))
+
+
 def plan(spans: list[tuple[int, int]]) -> list[Piece]:
-    """Pack stretches of speech into uploads of about PIECE_SECONDS, cutting only between stretches
+    """Pack stretches of speech into uploads of about PIECE_SECONDS (the first is shorter), cutting only between stretches
     (so never mid-word), except for a single stretch longer than LONGEST_PIECE."""
     longest = LONGEST_PIECE * SAMPLE_RATE
+    first = first_piece(sum(b - a for a, b in spans) / SAMPLE_RATE) * SAMPLE_RATE
     pieces: list[Piece] = []
     current: list[tuple[int, int]] = []
     held = 0
@@ -158,7 +166,7 @@ def plan(spans: list[tuple[int, int]]) -> list[Piece]:
             current, held = [], 0
         current.append((a, b))
         held += b - a
-        if held >= PIECE_SECONDS * SAMPLE_RATE:
+        if held >= (PIECE_SECONDS * SAMPLE_RATE if pieces else first):
             pieces.append(Piece(current))
             current, held = [], 0
     if current:

@@ -11,6 +11,7 @@ import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { episodeByUid } from "../lessonstore.js";
 import { mediaSound } from "../appvolume.js";
+import { setSource } from "../soundcopy.js";
 
 /** The bar's entries for a lesson record: [{key, label, uid, title}] (uid "" = not added yet). */
 export function barItems(rec) {
@@ -87,7 +88,8 @@ export function audioBar(recIn) {
     const url = ep && await audioUrl(ep.id).catch(() => "");
     if (current !== uid) return; // (another was tapped meanwhile)
     if (!url) { toast(t("Not on this device yet: it arrives with the next sync."), { error: true }); current = ""; mark(); return; }
-    sound = mediaSound(new Audio(url)); // (the media volume slider, appvolume.js)
+    sound = mediaSound(new Audio());
+    setSource(sound, url); // (the media volume slider, appvolume.js)
     sound.preload = "auto";
     sound.onplay = sound.onpause = sound.onended = mark;
     sound.onloadedmetadata = () => { seek.max = String(sound.duration || 0); };

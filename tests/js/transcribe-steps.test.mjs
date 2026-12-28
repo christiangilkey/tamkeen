@@ -11,7 +11,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 
 // The phone's files and the shared ones sit in one folder in the built app; what needs a phone is stood in for.
 const STUBS = {
-  "store.js": `export const settings = globalThis.__settings, lib = globalThis.__lib, transcripts = { put: async () => {} };
+  "store.js": `export const settings = globalThis.__settings, lib = globalThis.__lib, transcripts = { get: async () => undefined, put: async () => {} };
     export const kv = { get: async (k) => globalThis.__kv.get(k), set: async (k, v) => { globalThis.__kv.set(k, structuredClone(v)); } };
     export const now = () => Date.now() / 1000, saveLibrary = () => {}, saveSettingsPatch = async () => {};`,
   "sync.js": "export const driveFileId = async () => 'f', requestSync = () => {};",
@@ -165,11 +165,11 @@ test("a cloud provider: the bar is what came back, not what was downloaded", asy
   Object.assign(__settings, { stt_mode: "cloud", stt_provider: "groq", stt_key_groq: "gsk_x" });
   globalThis.fetch = async () => ({ status: 200, headers: new Headers(), text: async () => JSON.stringify({ duration: 480,
     segments: Array.from({ length: 48 }, (_, i) => ({ start: i * 10, end: i * 10 + 10, text: "una frase entera de prueba" })) }) });
-  mp3 = fakeMp3(1440); // three pieces of eight minutes
+  mp3 = fakeMp3(1440); // a minute, then three pieces of up to eight
   const news = await run({ uid: "f", audio_url: "https://x/a.mp3", duration: 1440 });
   assert.equal(news.at(-1).status, "done", news.at(-1).error || "");
   assert.deepEqual(labels(news), ["Queued", "Downloading…", "Getting the audio ready…", "Transcribing the first part…",
-    "Transcribing 33%", "Transcribing 66%", "Transcribing 99%", "Done"]);
+    "Transcribing 4%", "Transcribing 37%", "Transcribing 70%", "Transcribing 99%", "Done"]); // (a short first piece: a minute)
   forward(percents(news));
   Object.assign(__settings, { stt_mode: "device" });
 });
