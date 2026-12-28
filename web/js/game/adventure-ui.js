@@ -600,6 +600,15 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
   // a screen too narrow for both, they stand beside it, at the top.
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
+  /** A drawn boss's head (prototype adv_boss_art) is never under a line of words: where one would cover it, the line goes to
+   * the picture's foot, over the buttons, and stays there till it is gone. */
+  const BOSS_ART_ON = feature("adv_boss_art");
+  function sayOffHead() {
+    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && !o.leave && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm))));
+    if (!b || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return;
+    const k = canvas.offsetWidth / w.w, x = canvas.offsetLeft + (b.x - w.x) * k, y = canvas.offsetTop + (b.y - w.y) * k, mid = say.offsetLeft; // (its left is its middle: it is moved back by half)
+    if (y - 126 * k < say.offsetTop + say.offsetHeight + 4 && y - 40 * k > say.offsetTop && Math.abs(x - mid) < say.offsetWidth / 2 + 44 * k) say.classList.add("low");
+  }
   function sayBesideMap() {
     const map = arena.querySelector(".lb-mini:not([hidden])"), st = say.style;
     st.left = st.maxWidth = "";
@@ -708,7 +717,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)

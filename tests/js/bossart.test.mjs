@@ -12,6 +12,7 @@ const { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const { PROTOTYPES } = await import("../../web/js/prototype.js");
 const { STRIPS, WITNESS, WITNESS_DRAWN } = await import("../../web/js/game/advboss-witness.js");
 const { BOSS_FOE_MOVES } = await import("../../web/js/game/advboss-moves.js");
+const { STORM_MOVES } = await import("../../web/js/game/advboss-marid.js");
 const { HIT_R } = await import("../../web/js/game/crowdbattle.js");
 const { newRig, stepRig } = await import("../../web/js/game/bossrig.js");
 const { BOSS_GROUND } = await import("../../web/js/game/groundwarn.js");
@@ -20,8 +21,7 @@ const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPi
 
 test("every file is there, is listed, waits for its switch, and has only the palette's colours", () => {
   assert.equal(PROTOTYPES.adv_boss_art.released, false);
-  const listed = B.bossArtFiles(), dir = "boss/stone_witness/";
-  const there = fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"));
+  const listed = B.bossArtFiles(), there = Object.values(B.BOSS_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png")));
   assert.deepEqual(there.sort(), [...listed].sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const f of listed) {
@@ -36,7 +36,7 @@ test("the strips are cut as the code reads them", () => {
 });
 test("an attack's picture is never wider than the place it hurts, and starts and ends with the hit", () => {
   for (const [id, A] of Object.entries(B.ATTACK_ART)) {
-    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : [BOSS_FOE_MOVES.find((m) => m.id === id).zone.r];
+    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : [[...BOSS_FOE_MOVES, ...STORM_MOVES].find((m) => m.id === id).zone.r];
     radii.forEach((r, row) => { for (const i of A.frames) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) if (px[((row * A.h + y) * w + i * A.w + x) * 4 + 3]) assert.ok(Math.abs(x + 0.5 - A.at[0]) <= r + HIT_R + 1, `${id} row ${row} frame ${i}: ${x - A.at[0]} from its middle, it hurts to ${r + HIT_R}`); });
     assert.equal(B.frameAt(A, 0), A.frames[0]); assert.equal(B.frameAt(A, 0.999), A.frames.at(-1));
     assert.equal(new Set([0, 0.3, 0.6, 0.99].map((k) => B.frameAt(A, k, true))).size, 1, "less movement: one still picture");
@@ -61,7 +61,7 @@ test("a stone of his court goes see-through in front of the player and of a warn
   assert.ok(B.hides(t, 56, 42, null, [z])); assert.ok(!B.hides(t, 56, 42, null, [{ ...z, landed: true }])); assert.ok(!B.hides(t, 56, 42, null, [{ ...z, x: 160 }]));
   assert.ok(B.hides(t, 56, 42, null, [{ kind: "line", x: 0, y: 80, dx: 1, dy: 0, len: 200, w: 24 }])); assert.ok(!B.hides(t, 56, 42, null, [{ kind: "line", x: 0, y: 130, dx: 1, dy: 0, len: 200, w: 24 }]));
 });
-test("every attack of his warns on the ground too", () => { for (const m of BOSS_FOE_MOVES) assert.ok(m.id in BOSS_GROUND, m.id); });
+test("every attack of his warns on the ground too", () => { for (const m of [...BOSS_FOE_MOVES, ...STORM_MOVES]) assert.ok(m.id in BOSS_GROUND, m.id); });
 
 /** One battle's drawer with every picture there, writing down the files it asks for. */
 async function drawn() {
@@ -75,3 +75,11 @@ async function drawn() {
   return [...asked];
 }
 test("switched off: not one of his pictures is asked for", async () => { assert.deepEqual((await drawn()).filter((f) => f.startsWith("boss/")), []); });
+test("switched off: his court's floor and the Marid's words and drawing are today's", async () => {
+  assert.equal((await import("../../web/js/game/advcanyon-draw.js")).COURT_CALM, null);
+  assert.equal((await import("../../web/js/game/lampwords.js")).LAMP, false);
+  const { BOSS_MOVES } = await import("../../web/js/game/raid.js"), { TRICK_TEXT } = await import("../../web/js/game/raidvariants.js"), { ITEMS } = await import("../../web/js/game/advitems.js");
+  const move = (id) => (Array.isArray(BOSS_MOVES) ? BOSS_MOVES.find((m) => m.id === id) : BOSS_MOVES[id]).name, lid = Array.isArray(ITEMS) ? ITEMS.find((q) => q.id === "marid_stopper") : ITEMS.marid_stopper;
+  assert.deepEqual(["stopper_slam", "bottled_storm", "bottle_grid", "bottle_undertow"].map(move), ["Stopper Slam", "Bottled Storm", "Bottle Grid", "Bottle Undertow"]);
+  assert.deepEqual([TRICK_TEXT.bottle.who, lid.name], ["Seal the bottle", "Marid stopper"]);
+});

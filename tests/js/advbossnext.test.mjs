@@ -25,6 +25,15 @@ const open = (area, seed, o) => { const a = areaOf(area, seed, o), f = guardian(
 const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species });
 const until = (a, secs, ok) => { let got = false; run(a, secs, () => (got = !!ok())); return got; };
 
+test("the Marid's own rods: none of them stands on his lamp; beaten, he leaves it behind", () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const { a, f } = open("storm", seed); run(a, 0.3); const own = f.adv.rods.slice(-STORM.rods);
+    assert.ok(f.adv.rods.length >= 3); assert.ok(f.show.came >= 0);
+    const levels = new Set((f.adv.levels || []).map((r) => `${r.x},${r.y}`));
+    for (const r of own) if (!levels.has(`${r.x},${r.y}`)) assert.ok(!(r.x > f.home.x - 74 && r.x < f.home.x + 6 && r.y > f.home.y - 30 && r.y < f.home.y + 14), `seed ${seed}: a rod at ${r.x - f.home.x},${r.y - f.home.y}`);
+    if (seed === 1) { strike(a, f, 1e5); const t = a.things.filter((q) => q.kind === "boss_rest"); assert.equal(t.length, 1); assert.ok(t[0].secret && t[0].x === Math.round(f.x) && t[0].y === Math.round(f.y)); }
+  }
+});
 test("every attack of theirs can be walked out of, with no jump, the area's own dangers on", () => {
   for (const area of ["storm", "grotto", "mistmere"]) {
     const out = {};

@@ -29,7 +29,7 @@ test("each attack is drawn with its own picture; nothing outside the list is ask
   for (const [t, cell] of [[{ secret: true }, 0], [{}, 1], [{ secret: true, heard: true, word: "agua" }, 2]]) { puts.length = 0; D.thing({ kind: "stone", look: "limb", slab: true }).draw(ctx, { x: 50, y: 50, ...t }, 1000, 1, null); assert.deepEqual(puts[0], ["boss/stone_witness/court_stone.png", cell * 64, 0, 64, 42, 18, 9, 64, 42]); }
   D.thing({ kind: "stone", look: "limb" }).draw(ctx, { x: 50, y: 50, hand: true }, 1000);
   for (const f of asked) if (f.startsWith("boss/")) assert.ok(hasArt(f), f);
-  assert.deepEqual(bossArtFiles().filter((f) => !asked.has(f)), []);
+  assert.deepEqual(bossArtFiles("witness").filter((f) => !asked.has(f)), []);
 });
 test("the disc leaves his chest for his hand before he bowls it; his hand is sunk while it is stuck; his head is bowed at the end", () => {
   const none = () => [], bowl = run({}, "witness_disc", none, 20);

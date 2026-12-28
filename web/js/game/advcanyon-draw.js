@@ -13,6 +13,7 @@
 //   (`want(file)`: the battle screen's picture loader, null until the picture is in; without it, the stand-in stays)
 import { KIND, T } from "./advcanyon.js";
 import { pulledBy } from "./advpits.js";
+import { feature } from "../prototype.js";
 
 const CHUNK = 256, KEEP = 12;
 /** The temple's own pictures, under game-art/. */
@@ -51,6 +52,9 @@ export const mouthShows = (shut, fogA, now, calm) => ({
 });
 /** How see-through the arch's span goes while someone stands behind it (as a big tree's crown does, livebattle-ui.js). */
 const SPAN_THIN = 0.36;
+/** El Testigo and his court are the same red: with his drawn pictures (prototype adv_boss_art) the court's own paving goes
+ * one step cooler and calmer, so he, the warnings and the player stand out. Nothing outside the court. */
+export const COURT_CALM = feature("adv_boss_art") && feature("adv_bosses_new") ? "rgba(98, 85, 101, 0.5)" : null;
 /** The look of things/sealed_door.png that shows the door open (0 to 4: that many sockets lit). */
 export const DOOR_OPEN = 5;
 // Resurrect 64, as the art brief lists them: red rock dark to light, the temple's sandstone, the insides' dark
@@ -265,6 +269,7 @@ export function canyonDrawer({ ctx, want = null }) {
             }
           }
         }
+        if (COURT_CALM && g0 === "court_flags" && plan.court) { const ct = plan.court; if (tx >= ct.x0 && ty >= ct.y0 && tx < ct.x0 + ct.w && ty < ct.y0 + ct.h) { c.fillStyle = COURT_CALM; c.fillRect(x, y, T, T); } }
         // the shadow a face throws on the ground at its foot (and, with the cliff's art, the rock's to its east)
         if (art && tx >= 0 && ty >= 0 && tx < cols && ty < rows) {
           const sh = pieces.shadow(tx, ty);

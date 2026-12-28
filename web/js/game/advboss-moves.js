@@ -269,6 +269,7 @@ export function wakeSleeper(a) {
 /** Beaten: a pillar again, where it stopped, its limbs folded, listened to at last (or, hit till it fell, only quiet). */
 export function restSleeper(a, f) {
   const info = f.show;
+  if (info && info.storm) a.things.push({ id: ++a.seq, kind: "boss_rest", rig: "marid", of: f.id, x: Math.round(f.x), y: Math.round(f.y), secret: true, open: false, at: a.inst.time, from: a.inst.time + 1.15 }); // (his lamp stays, with its drawn pictures on)
   if (!info || info.rig !== "witness") return;
   const s = mem(f);
   a.things = a.things.filter((t) => t.of !== f.id || t.slab); // (nobody left to read to)

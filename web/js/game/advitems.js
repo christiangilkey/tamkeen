@@ -36,6 +36,7 @@
 // a save keeps it either way, so turning prototype mode off and on loses nothing.
 // Every number is a starting point, tuned by simulation (tools/game_sim/adventure-sim.mjs --run).
 
+import { lamp } from "./lampwords.js";
 import { feature } from "../prototype.js"; // (items behind a prototype: inPlay)
 
 // ---------- tiers ----------
@@ -195,8 +196,8 @@ export const ITEMS = [
     "It calls your name in her voice. Don't answer.", { guardian: "silat" }),
   it("ifrit_cinder", "guardian", "Ifrit cinder", "add", 1, "Held moves leave a patch of fire", "a hotter patch a copy",
     "A crumb of the first flame. It wants to go home to the tower.", { guardian: "ifrit" }),
-  it("marid_stopper", "guardian", "Marid stopper", "add", 0.6, "Held hits stun the foe briefly", "+0.3 s a copy",
-    "The bottle's stopper. The storm inside is listening.", { guardian: "marid" }),
+  it("marid_stopper", "guardian", lamp("Marid stopper", "Lid of the Marid's lamp"), "add", 0.6, "Held hits stun the foe briefly", "+0.3 s a copy",
+    lamp("The bottle's stopper. The storm inside is listening.", "The storm inside is still listening."), { guardian: "marid" }),
   it("half_shadow", "guardian", "Half shadow", "add", 1.5, "After a dodge, foes lose sight of you for 1.5 s", "+0.75 s a copy",
     "Half of something, looking for its other half.", { guardian: "nasnas" }),
   it("leviathan_wake", "guardian", "Leviathan wake", "add", 1, "A creature stepping in sends a wave that pushes foes away", "a wider wave a copy",

@@ -20,7 +20,7 @@ import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
-import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, lighten } from "./bossart.js";
+import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, SCENES } from "./bossart.js";
 import { feature } from "../prototype.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
@@ -51,11 +51,11 @@ export function rigDrawer({ ctx, want }) {
   };
   const clear = new Map(); // (how see-through a stone of the court is: eased, so it never jumps)
   let asked = false;
-  const askAll = () => { if (!asked && DRAWN.witness) { asked = true; for (const f of bossArtFiles()) want(f); } }; // (all at once as he comes up, so no attack's first picture is late)
+  const askAll = () => { if (!asked && DRAWN.witness) { asked = true; for (const f of bossArtFiles("witness")) want(f); } }; // (all at once as he comes up, so no attack's first picture is late)
   const blit = (p, x, y) => ctx.drawImage(canvasOf(p), Math.round(x) - p.px, Math.round(y) - p.py);
   function shade(x, y, rx, ry) { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, Math.max(3, rx), Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill(); }
 
-  const darker = new Map(), paler = new Map();
+  const darker = new Map();
   /** A part from its drawn strip, or false while the strip isn't in. */
   function drawnPart(it, o, line = false) { // (`line`: only the pale line round it)
     const S = STRIPS[it.part];
@@ -72,10 +72,7 @@ export function rigDrawer({ ctx, want }) {
     else if (it.part === "block_chest") i = o.disc === false ? 1 : 0;
     else if (it.part === "block_head") i = o.bowed ? 4 : o.lit ? 2 + (o.turn || 0) : 0;
     let src = img;
-    if (o.pale && !it.back && !line) { // (just hit: one step lighter, made once a strip)
-      src = paler.get(img);
-      if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); try { const d = g.getImageData(0, 0, src.width, src.height); lighten(d.data); g.putImageData(d, 0, 0); } catch { /* (no reading a canvas here: as it is) */ } paler.set(img, src); }
-    }
+    if (o.pale && !it.back && !line) src = litOf(img); // (just hit: one step lighter)
     if (it.back) { // (the two at the back, one shade darker: made once)
       src = darker.get(img);
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
@@ -171,6 +168,7 @@ export function rigDrawer({ ctx, want }) {
       o.gold = Object.fromEntries(S.still.map((id) => [id, id === last && !calm && !f.leaving ? Math.max(0, Math.min(4, Math.floor((since - 0.35) * 10))) : 4]).filter(([id]) => id !== last || calm || f.leaving || since >= 0.35));
       if (S.foldAt != null && S.foldAt !== e.folded) { e.folded = S.foldAt; if (!calm && last && since < 0.5) { const l = R.def.limbs[last]; ART.once("fold", rig.x + l.side * (l.back ? 37 : 33), rig.y + (l.back ? -2 : 5), now); } }
       if (inp.pose === "wake" && !e.woke) { e.woke = true; if (!calm) ART.once("wake", f.x, f.y, now); }
+      o.rim = Math.max(o.rim, inp.pose === "statue" ? 0 : 0.8 * (f.leaving ? Math.max(0, 1 - f.leaveT) : inp.pose === "wake" ? clamp01(S.t * 2) : 1)); // (red on red: a thin pale line round the whole of him while he is up)
       o.stuck = S.stuck && S.stuck.limb; o.bowed = inp.pose === "bow" || !!S.peace;
       if (f.hurt && !e.hurt && !calm && now - (e.hitAt ?? -1e9) >= HIT_GAP) e.hitAt = now;
       e.hurt = f.hurt; o.pale = lightAt(now - (e.hitAt ?? -1e9));
@@ -218,6 +216,12 @@ export function rigDrawer({ ctx, want }) {
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
     magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
+    /** What a boss that came out of something leaves where it stood (bossart.js SCENES): the Marid's lamp. */
+    boss_rest: { layer: "things", draw(g, t, now, w, v) {
+      const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(A.file);
+      if (!img) return;
+      shade(t.x - 28, t.y, 30, 6); ctx.drawImage(img, 0, 0, A.w, A.h, Math.round(t.x) - A.at[0], Math.round(t.y) - A.at[1], A.w, A.h);
+    } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */
     court_stone: { layer: "things", draw(g, t, now, w, v) {
@@ -244,6 +248,7 @@ export function rigDrawer({ ctx, want }) {
       const x = Math.round(t.x), y = Math.round(t.y), top = t.chest ? y - 32 : y - 18;
       const own = DRAWN.witness && !t.chest && want("boss/stone_witness/hand_words.png");
       if (own) { ctx.drawImage(own, 0, 0, 40, 20, x - 20, y - 29, 40, 20); readMe(x, y, y - 35, now, wantsCalm()); return; } // (close above the hand, whose top is 11 px up)
+      if (DRAWN.witness && t.chest) { rows(x, top + 2, 34, 3, GOLD_LIT, 1, true); readMe(x, y, y - 34, now, wantsCalm(), x + 29); return; } // (gold in the stone itself, as in the stones of his court)
       ctx.fillStyle = LINE; ctx.fillRect(x - 19, top - 1, 38, 17); ctx.fillStyle = "#45293f"; ctx.fillRect(x - 18, top, 36, 15);
       rows(x, top + 2, 30, 3, "#ffffff"); readMe(x, y, t.chest ? y - 34 : top - 6, now, wantsCalm(), t.chest ? x + 29 : x);
     } },
@@ -253,8 +258,9 @@ export function rigDrawer({ ctx, want }) {
   // El Testigo's writing (STAND-INS: plain strokes, no letters of anybody's; the words themselves are the player's own)
   const GOLD_LIT = "#fbff86";
   /** Rows of short strokes, long and short by turns, like a tally. */
-  function rows(x, y, w, n, hex, alpha = 1) {
+  function rows(x, y, w, n, hex, alpha = 1, cut = false) { // (`cut`: each stroke in a dark groove of its own)
     ctx.globalAlpha = alpha; ctx.fillStyle = hex;
+    if (cut) { rows(x - 1, y - 1, w, n, LINE); rows(x + 1, y + 1, w, n, LINE); rows(x + 1, y - 1, w, n, LINE); rows(x - 1, y + 1, w, n, LINE); ctx.fillStyle = hex; }
     for (let r = 0; r < n; r++) for (let u = 0, i = r; u < w - 3; i++) { const l = 3 + ((i * 5 + r * 3) % 4); ctx.fillRect(Math.round(x - w / 2) + u, y + r * 5, Math.min(l, w - u), 2); u += l + 3; }
     ctx.globalAlpha = 1;
   }

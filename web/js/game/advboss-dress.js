@@ -7,6 +7,8 @@ import { dressLast } from "./advboss-dress3.js";
 import { dressTale } from "./advboss-dress4.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { SHEETS, sheets } from "./advboss-art.js";
+import { maridDress } from "./advboss-marid-draw.js";
+import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
 const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", RULE = "#8fd3ff", MARGIN = "#f04f78", EDGE = "#7f708a";
@@ -253,7 +255,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
     },
   };
   const more = dressMore({ ctx, cut, want, puff });
-  Object.assign(DRESS, { storm: more.storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
+  const storm = feature("adv_boss_art") ? maridDress({ ctx, want, base: more.storm, flying: more.tools.flying, jag: more.tools.jag }) : more.storm;
+  Object.assign(DRESS, { storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   const last = dressLast({ ctx, want, puff, ...more.tools });
   const tale = dressTale({ ctx, cut, puff, ink, ...more.tools, ...last.tools });
   Object.assign(DRESS, { hears: last.hears, junk: last.junk, tale: tale.tale }); // (advboss-dress3.js, advboss-dress4.js)
@@ -261,7 +264,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */
-    falls: (f, now) => { const s = f.show, d = s && ((s.fire === "out" && want(OUT)) || (s.tide === "dry" ? has(`${LEV}stranded.png`) : s.tide && has(`${LEV}dive.png`))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
+    falls: (f, now) => { const s = f.show; if (s && s.storm && feature("adv_boss_art")) { const fr = DRESS.storm.frame({ ...f, hurt: false }, now); return fr && fr.own ? fr : null; } const d = s && ((s.fire === "out" && want(OUT)) || (s.tide === "dry" ? has(`${LEV}stranded.png`) : s.tide && has(`${LEV}dive.png`))) ? DRESS[dressOf(f)] : null; return d ? d.frame({ ...f, hurt: false }, now) : null; },
     /** Draws it itself and gives how tall it stands, or null: drawn as any guardian. */
     picture: (f, now, fr, x, y) => { const d = DRESS[dressOf(f)]; return d && d.picture ? d.picture(f, now, fr, x, y) : null; },
     /** One with no picture of its own yet, painted; how tall it stands, or null. */
@@ -285,7 +288,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
-    ground(v, now, slab = null) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
+    ground(v, now, slab = null) { if (storm.early && v.adv && v.adv.area === "storm" && feature("adv_boss_ideas")) storm.early(); for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }

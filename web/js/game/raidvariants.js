@@ -16,6 +16,8 @@
 // pictures in game-art/boss/<id>/), so everything raid-only is new: new files, new keys, new move ids (agreed with the
 // Adventure foes chat, 2026-12-13).
 
+import { lamp } from "./lampwords.js";
+
 /** The moods (decision 6 A). `line` is said as the raid starts ({0}: the boss's name); `colour` its tag's and glow's. */
 export const MOODS = {
   enraged: { name: "Enraged", line: "{0} is Enraged: it attacks sooner, but has less health.", colour: "#e83b3b", hp: 0.85, gap: 0.8 },
@@ -127,8 +129,8 @@ export const TRICK_TEXT = {
     help: "At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned." },
   lanterns: { start: "Fire shields {0}: light all three lanterns at once!", who: "Light the lantern", ok: "The lantern lights up!", lit: "Lantern lit!", guard: "The fire shields it", out: "A lantern goes out",
     help: "At half its health the Ifrit hides behind fire. Three lanterns stand round it: a right answer by one lights it, but only for a while. Light all three at once and the fire breaks." },
-  bottle: { start: "{0} hides in its bottle: answer together to seal it!", who: "Seal the bottle", ok: "The cork sinks in!", lit: "{0} of {1}", guard: "The bottle shields it", fail: "Too slow: the bottle bursts!",
-    help: "At half its health the Marid hides in its bottle. Stand by the bottle and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out." },
+  bottle: { start: lamp("{0} hides in its bottle: answer together to seal it!", "{0} hides in its lamp: answer together to seal it!"), who: lamp("Seal the bottle", "Seal the lamp"), ok: lamp("The cork sinks in!", "The lid slides shut!"), lit: "{0} of {1}", guard: lamp("The bottle shields it", "The lamp shields it"), fail: lamp("Too slow: the bottle bursts!", "Too slow: the lamp bursts open!"),
+    help: lamp("At half its health the Marid hides in its bottle. Stand by the bottle and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out.", "At half its health the Marid hides in its lamp. Stand by the lamp and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out.") },
   copies: { start: "{0} hides its voice in one of three shadows: find the real one!", who: "Is this the real one?", ok: "Right answer!", lit: "Not this one!", guard: "Its shadows shield it",
     help: "At half its health the Si'lat hides its voice in one of three shadows. Answer a word by a shadow to see whether it is the real one. Find it and the Si'lat is stunned." },
   halves: { start: "{0} splits in two: light both halves at once!", who: "Light this half", ok: "This half lights up!", lit: "Half lit!", guard: "Its halves shield it", out: "A half goes dark",

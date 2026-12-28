@@ -44,7 +44,8 @@ export const groundFile = (el, part) => `adventure/warn/${el}_${part}.png`;
 const SMALL_TOO = new Set(["spark", "tide", "ember", "grove"]); // (these have a small burst; the others' big one serves)
 
 /** A boss's moves drawn this way: {move id: element or null}. Each boss joins with its own pictures. */
-export const BOSS_GROUND = { witness_stamp: null, witness_crack: null, witness_sweep: null, witness_disc: null, witness_disc_back: null, witness_rocks: null }; // (El Testigo)
+export const BOSS_GROUND = { witness_stamp: null, witness_crack: null, witness_sweep: null, witness_disc: null, witness_disc_back: null, witness_rocks: null, // (El Testigo)
+  marid_bolt: null, marid_call: null, marid_throw: null }; // (the Marid)
 /** Those whose landing has a picture of its own (bossart.js, or its stand-in), so nothing else bursts out of the ground there. */
 const OWN_LANDING = new Set(Object.keys(BOSS_GROUND));
 /** The normal enemies' attacks that hurt: not a mini boss's or a guardian's, not a healing ring or a planted banner. */
