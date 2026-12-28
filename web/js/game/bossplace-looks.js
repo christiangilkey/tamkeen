@@ -147,7 +147,7 @@ export function lookGround(g, p, now, want, me) {
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
-  const front = 1080 * clamp((p.t - 0.05) / 2.3), { x: wx, y: wy } = p.way, img = want("battle/terrain/deep_water_fill.png");
+  const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, img = want("battle/terrain/deep_water_fill.png");
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, SEA); g.globalAlpha = 1; };
   const draw = (x, y, isPath) => {
     if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
@@ -174,7 +174,7 @@ export const OVERS = {
     const b = Math.min(clamp((p.t - 0.05) / 0.25), clamp((0.75 - p.t) / 0.3)); // the bolt: thin, in and out softly
     if (b > 0) { g.lineCap = "round"; for (const [w, c, a] of [[5, "#8fd3ff", 0.35], [2, "#ffffff", 0.8]]) { g.strokeStyle = rgba(c, a * b); g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy); for (let i = 1; i <= 9; i++) g.lineTo(sx + ((i * 37) % 23) - 11, sy - i * 34); g.stroke(); } }
     const k = clamp((p.t - 0.45) / (ENTER.drop - 0.45)); // smoke out of the spout, round the creature, and back in with it
-    for (let i = 0; i < 16; i++) { const q = i / 15, w = now / 240 + i, reach = clamp(k * 2.4 - q * 0.6); puff(g, sx + (m.x - sx) * q * reach + Math.sin(w) * 5, sy + (m.y - 10 - sy) * q * reach + Math.cos(w) * 4, (6 + q * 16) * clamp(k * 3), i % 3 ? SMOKE : SMOKEHI, 0.75); }
+    for (let i = 0; i < 16; i++) { const q = i / 15, w = now / 240 + i, reach = clamp(k * 2.4 - q * 0.6); puff(g, sx + (m.x - sx) * q * reach + Math.sin(w) * 5, sy + (m.y - 10 - sy) * q * reach + Math.cos(w) * 4, (9 + q * 24) * clamp(k * 3), i % 3 ? SMOKE : SMOKEHI, 0.75); }
     all(clamp((p.t - 1.15) / (ENTER.drop - 1.2)), "#4c3e24");
   },
   fog(g, v, p, now, all) {

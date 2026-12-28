@@ -99,7 +99,7 @@ for (const [id, area] of Object.entries(THREE)) {
 test("the tide: the map's own sea draws back for the player and shuts behind, and takes the floor's edge as it weakens", () => {
   for (const [seed, joined] of SEAS) {
   const a = make("shore", seed, joined ? TODAY : FULL), p = a.place, n = a.map.tiles.slice(), cols = a.map.cols, w = thing(a, "waystone");
-  assert.equal(p.joined, joined); if (joined) { assert.equal(a.map.floors[0].rows, 50 + 26 + 6, "the area's own map goes on past its old edge");
+  assert.equal(p.joined, joined); if (joined) { assert.equal(a.map.floors[0].rows, 50 + 26 + 10, "the area's own map goes on past its old edge");
   for (let i = p.ya * cols; i < (p.ya + 26) * cols; i++) assert.equal(n[i], "deep_water", "nothing of it is seen before"); }
   cards(a); run(a, 1.4);
   assert.equal(p.state, "enter"); assert.ok(Math.abs(me(a).y - w.y) > 40, "running down"); assert.equal((a.map.advTiles || a.map.tiles)[p.path[40]], "wet_sand");

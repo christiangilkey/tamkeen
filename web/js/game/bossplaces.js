@@ -48,7 +48,7 @@ export const SLIDE = { from: 0.45, cut: 1.6, more: 0.9 };
  * HEAL_BETWEEN), given here where it can be seen and not a second time (hpOf). */
 export const REST = 0.25;
 /** Rows of the band round a room that belong to its picture, so that a tall window never sees past it. */
-const PAD = 6;
+const PAD = 10;
 /** px round the way in where the player is told, once, that there is no way back up. */
 export const TELL_R = 130;
 
