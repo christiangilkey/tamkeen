@@ -250,7 +250,7 @@ export function staticDress({ ctx, want, base }) {
         const off = new Set(); if (thrown(m) != null) off.add("door"); if (rolls(m) != null) off.add("barrel");
         shadow(x, y, 34); giant(fr.p, x, y, now, { off, spits: fr.p.move === "spark_spits" && fr.p.busy && fr.p.u > 0.15 });
       });
-      return fr.kind === "whole" ? 116 : fr.kind === "comes" && fr.t > COME.up ? 116 : 60;
+      return fr.kind === "whole" ? (fr.p.on.has("horn") ? 124 : 112) : fr.kind === "comes" && fr.t > COME.up ? 116 : 60;
     },
     things(f) {
       if (!ready()) return base.things(f);

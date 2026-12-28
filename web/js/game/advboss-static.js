@@ -52,7 +52,8 @@ export function sideOf(f, x, y) {
 /** What is left of him where, for the drawing alone (advboss-static-draw.js): the heap his frame fell into, the pieces off him (those
  * still on him when he goes: at their own sides), what the smashed ones broke into, and the spark: [{part, id, x, y, at}]. */
 export function junkLeft(f) {
-  const s = f.show, whole = s.junk !== "spark", out = [], at = (o) => ({ x: Math.round(o.x), y: Math.round(o.y) });
+  const s = f.show; if (s.fell) f = { ...f, ...s.fell };
+  const whole = s.junk !== "spark", out = [], at = (o) => ({ x: Math.round(o.x), y: Math.round(o.y) });
   if (whole || s.heap) out.push({ part: "heap", ...at(whole ? f : s.heap) });
   for (const q of s.lying || []) out.push({ part: "piece", id: q.id, ...at(q) });
   for (const p of s.on || []) { const d = PIECES.find((q) => q.id === p.id); out.push({ part: "piece", id: p.id, ...at({ x: f.x + Math.cos(d.at) * 46, y: f.y + Math.sin(d.at) * 38 }) }); }

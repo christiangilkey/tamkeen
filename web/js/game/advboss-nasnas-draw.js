@@ -192,7 +192,7 @@ export function nasnasDress({ ctx, want, base }) {
       });
       return tall;
     },
-    lies: (adv) => (adv.foes || []).find((f) => f.leaving && f.show && f.show.halves) || (adv.things || []).find((t) => t.kind === "boss_rest" && t.rig === "nasnas") || null,
+    lies: (adv) => (adv.foes || []).filter((f) => f.leaving && f.show && f.show.halves).map((f) => f.show.fell || f)[0] || (adv.things || []).find((t) => t.kind === "boss_rest" && t.rig === "nasnas") || null,
     wet: () => ready(),
     /** On the ground, over the warning's own ground and under whoever stands there: what tells its three attacks apart. */
     marks(f, now, v) {

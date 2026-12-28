@@ -59,6 +59,7 @@ test("beaten, all of it stays lying as it fell, each thing with a picture", () =
   const f = foe({ x: 260, leaving: true, leaveT: 1 }, { junk: "spark", on: [], off: 4, heap: { x: 200, y: 200 }, lying: [{ id: "door", x: 150, y: 200, at: 0, from: { x: 170, y: 170 } }], bits: [{ id: "horn", x: 220, y: 160, at: 1 }] });
   const { D } = screen(); assert.equal(see(D, f).fr.kind, "goes");
   const a = { things: [], seq: 0, inst: { time: 9 } }; restSleeper(a, f); assert.deepEqual(a.things.map((t) => t.rig).sort(), ["static", "static_bits", "static_piece", "static_spark"]); for (const t of a.things) { const A = B.RESTS[t.rig], p = read(A.file.slice(DIR.length, -4)); assert.ok(t.secret && t.kind === "boss_rest"); assert.equal(p.h, A.h); assert.ok(((A.i ?? t.i) + 1) * A.w <= p.w && (A.i ?? t.i) >= 0); }
+  f.x += 60; puts.length = 0; see(D, f); assert.ok(f.show.fell && f.show.fell.x === 260, "it goes out where it fell");
   const b = { things: [], seq: 0, inst: { time: 9 } }; restSleeper(b, foe()); assert.equal(b.things.length, 5, "struck down whole: his four pieces and the heap");
 });
 test("what is drawn into a warning lies inside what hurts, whichever way it points", () => {
