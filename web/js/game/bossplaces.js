@@ -209,7 +209,7 @@ Object.assign(PLACES, {
       woke: "This way! Come on!",
     },
     enter: "voice", hail: 2.6,
-    arena: { room: "wrong_clearing", rows: 44, name: "The wrong clearing", hour: 19.4, air: false, still: { silat: "you", t: 0, now: 0, steps: [], knows: false, burst: null }, stir: unmasks },
+    arena: { room: "wrong_clearing", rows: 44, name: "The wrong clearing", hour: 6.6, air: false, still: { silat: "you", t: 0, now: 0, steps: [], knows: false, burst: null }, stir: unmasks },
     out: { look: "true_path", say: "The wood lets go. This is the real way out.", button: "Walk out of the wood", dark: "#165a4c" },
     road: { room: "brook_road", rows: 24, from: "willows", solid: [[-2, -2], [-1, -2], [1, -2], [2, -2]], name: "The brook path", hour: 10.5, say: "The real wood again. Two ways on.", sayOne: "The real wood again. The path goes on." },
   },
@@ -424,7 +424,7 @@ export const ROOMS = {
   /** The Si'lat's clearing: the ground round the level's own start (`from.start`), the wrong way round, inside a wood nobody gets
    * through. `gate`: brambles over the real path till she is beaten. The middle is kept plain: her thorns are seen on it. */
   wrong_clearing(cols, rows, rand, from) {
-    const p = paper(cols, rows, "forest_floor"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2), rx = 17.5, ry = 11.4, m = from.map, G = m.advTiles || m.tiles, s = from.start, gate = [], posts = [];
+    const p = paper(cols, rows, "forest_floor"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2), rx = 16.4, ry = 11, m = from.map, G = m.advTiles || m.tiles, s = from.start, gate = [], posts = [];
     const a1 = rand() * 6.28, d = (x, y) => { const th = Math.atan2((y - cy) / ry, (x - cx) / rx); return Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.04 * Math.sin(3 * th + a1)); }, KEEP = new Set(["grass", "moss_grass", "flowers", "dirt"]);
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
       if (d(x, y) >= 1) continue;
@@ -1007,7 +1007,7 @@ export function view(a) {
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, room: room ? { id: r.arena.room, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
-    rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
+    rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     bare: p.ebbed && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };

@@ -115,7 +115,7 @@ export const WAYS = {
   },
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && p.state === "enter";
-    gate(g, x, y, gone ? 0 : on ? 1 : k * 0.8, now, want, !gone && !on); // (up a little with every card; somebody small behind it, frightened of everything)
+    gate(g, x, y, gone ? 0 : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
     for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want(`battle/terrain/prop_${id}.png`), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - 32); }
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
@@ -139,10 +139,10 @@ function rideCart(g, x, y, now, want) {
   box(g, x - 22, y - 27, 44, 5, INK); box(g, x - 21, y - 26, 42, 3, FOGLO); box(g, x - 21, y - 26, 42, 1, FOG);
 }
 /** STAND-IN: the great gate of the yard, its bars `open` (0 to 1) of the way up. */
-function gate(g, x, y, open, now, want, eyes = false) {
+function gate(g, x, y, open, now, want, eyes = false, back = true) {
   const LO = "#966c6c", HI = "#fdcbb0", MID = "#ab947a";
   const own = !!want(LOOK_ART.gate.file), half = own ? 36 : 28, tall = own ? 41 : 58;
-  g.fillStyle = INK; g.fillRect(x - half, y - tall, half * 2, tall + (own ? 0 : 2));
+  if (back || !own) { g.fillStyle = INK; g.fillRect(x - half, y - tall, half * 2, tall + (own ? 0 : 2)); }
   if (eyes) { const q = still() ? 1 : clamp(Math.sin(now / 1300) * 4), ex = x + (still() ? 0 : Math.sin(now / 2100) * 9); if (q > 0) { glow(g, ex, y - 14, 20, "#8fd3ff", 0.4 * q); g.fillStyle = rgba("#f04f78", q); g.fillRect(R(ex) - 5, y - 16, 3, 4); g.fillRect(R(ex) + 3, y - 16, 3, 4); } }
   if (!pic(g, "gate", x, y, now, want)) {
     const wall = (bx, w, top) => { box(g, bx - 1, y - top - 1, w + 2, top + 5, INK); for (let r = 0; r * 9 < top + 3; r++) { const h = Math.min(8, top + 3 - r * 9); box(g, bx, y - top + r * 9, w, h, MID); box(g, bx, y - top + r * 9, w, 1, HI); box(g, bx, y - top + r * 9 + h, w, 1, LO); for (let c = (r % 2) * 7 + 5; c < w; c += 14) box(g, bx + c, y - top + r * 9, 1, h, LO); } };
@@ -181,7 +181,7 @@ function crater(g, l, now, want) {
   for (let i = 0; i < 5; i++) { const q = still() ? (i + 0.5) / 5 : (now / 4200 + i / 5) % 1; soft(g, x + Math.sin(i * 2 + q * 3) * 10 + q * 16, y - 66 - q * 74, 9 + q * 20, i % 2 ? SLATE : SLATEHI, 0.5 * (1 - q) * Math.min(1, q * 6)); }
 }
 /** The crater once its fire is out: the same picture with every fire colour turned to one of its own greys. */
-const cold = new WeakMap(), HOT = { "#f9c22b": SLATEHI, "#f79617": SLATEHI, "#fb6b1d": SLATE, "#e83b3b": SLATE, "#cd683d": SLATE, "#ae2334": SLATELO, "#b33831": SLATELO, "#ea4f36": SLATE, "#6e2727": INK, "#9e4539": SLATELO, "#fbb954": SLATEHI, "#e6904e": SLATEHI };
+const cold = new WeakMap(), HOT = { "#f9c22b": SLATEHI, "#f79617": SLATEHI, "#fb6b1d": SLATE, "#e83b3b": SLATE, "#cd683d": SLATE, "#ae2334": SLATELO, "#b33831": SLATELO, "#ea4f36": SLATE, "#6e2727": INK, "#9e4539": SLATELO, "#fbb954": SLATEHI, "#e6904e": SLATEHI, "#f57d4a": SLATEHI, "#7a3045": SLATELO };
 function cooled(img) {
   let c = cold.get(img); if (c) return c;
   c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const d = c.getContext("2d", { willReadFrequently: true }); d.drawImage(img, 0, 0);
@@ -332,6 +332,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
+  if (p.enter === "gate" && p.state === "enter" && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "stair" && !p.crossed) stair(g, R(p.way.x), R(p.way.y), clamp(p.got / Math.max(1, p.need)), now, want);
   if (p.room && p.room.bars) bars(g, p.room.bars, want);
   if (p.room && p.room.door) { // the gate, from inside: it drops as one lands
@@ -347,12 +348,12 @@ function cracks(g, r, now, cold) {
     const th = i * 0.483 + 0.2, a = th + (i % 2 ? 1.2 : 1.9); let x = r.x + Math.cos(th) * r.half.x * 0.82, y = r.y + Math.sin(th) * r.half.y * 0.82;
     for (let s = 0; s < 9; s++) {
       const q = a + Math.sin(s * 1.7 + i) * 0.7, w = s < 6 ? 3 : 2; x += Math.cos(q) * 4; y += Math.sin(q) * 2.6;
-      box(g, x - 1, y - 1, w + 2, w + 1, INK); if (!cold) { box(g, x, y, w, 2, "#ae2334"); if (s % 3 !== 2 && s < 7) box(g, x, y, w - 1, 1, rgba(FIRE, b)); }
+      box(g, x - 1, y - 1, w + 2, w + 1, INK); if (!cold) { if (s % 4 === 1) glow(g, x, y, 13, FIRE, 0.34 * b); box(g, x, y, w, 2, "#e83b3b"); if (s < 7) box(g, x, y, w, 1, rgba(BRASSHI, b)); }
     }
   }
 }
 // ---------- the Blank Page's room ----------
-const SHEET = "#fdcbb0", GRID = "#ab947a", PENCIL = "#7f708a", sheets = new WeakMap(), outlines = new WeakMap();
+const SHEET = "#d1bdb1", GRID = "#966c6c", PENCIL = "#7f708a", sheets = new WeakMap(), outlines = new WeakMap();
 /** STAND-IN: the floor as bare paper, `n` rings of it, painted once: a map's faint squares, and the rubber's strokes along its edge. */
 function sheetOf(room, n) {
   let all = sheets.get(room); if (!all) sheets.set(room, all = {});
@@ -365,7 +366,7 @@ function sheetOf(room, n) {
   for (const [x, y] of tiles) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { // the rubber's strokes, out over what is still drawn (never over the wall)
     if (on.has(`${x + dx},${y + dy}`) || wall(x + dx, y + dy)) continue;
     const u = (x - x0) * 16 + 8 + dx * 8, v = (y - y0) * 16 + 8 + dy * 8;
-    for (let i = -2; i < 3; i++) { const l = 4 + ((x * 7 + y * 5 + i * 3 + 20) % 9); if (dx) d.fillRect(dx > 0 ? u : u - l, v + i * 3, l, 2); else d.fillRect(u + i * 3, dy > 0 ? v : v - l, 2, l); }
+    for (let i = 0; i < 3; i++) { const l = 2 + ((x * 7 + y * 11 + i * 5) % 11), e = i === 1 ? 0 : 2; if (dx) { d.fillRect(dx > 0 ? u : u - l, v - 8 + i * 5, l, 6); d.fillRect(dx > 0 ? u : u - l - 2, v - 7 + i * 5, l + 2, 6 - e); } else { d.fillRect(u - 8 + i * 5, dy > 0 ? v : v - l, 6, l); d.fillRect(u - 7 + i * 5, dy > 0 ? v : v - l - 2, 6 - e, l + 2); } }
   }
   return (all[n] = { c, x: x0 * 16, y: y0 * 16 });
 }
@@ -446,8 +447,9 @@ export const OVERS = {
     const m = v.me;
     if (p.down) { lamp("#165a4c", m.x, m.y - 12, 30 + 620 * clamp((p.t - ENTER.drop - 0.05) / 1.1) ** 1.8); return; }
     const k = clamp((p.t - 0.35) / 1.1), LEAF = ["#165a4c", "#239063", "#1ebc73", "#91db69"];
-    for (let i = 0; i < 70; i++) { const a = i * 2.399, far = 50 + ((i * 53) % 200), r = far + (1 - k) * 260, x = R(m.x + Math.cos(a) * r), y = R(m.y - 12 + Math.sin(a) * r); g.fillStyle = LEAF[i % 4]; for (const [dx, dy, w, h] of [[-9, -2, 18, 5], [-5, -6, 10, 13]]) g.fillRect(x + dx, y + dy, w, h); }
-    lamp("#165a4c", m.x, m.y - 12, 330 - 310 * k); all(clamp((p.t - 1.35) / 0.22), "#165a4c");
+    lamp("#165a4c", m.x, m.y - 12, 330 - 310 * k);
+    for (let i = 0; i < 170; i++) { const a = i * 2.399, far = 22 + ((i * 53) % 190), r = far + (1 - k) * 250, x = R(m.x + Math.cos(a) * r), y = R(m.y - 12 + Math.sin(a) * r); g.fillStyle = LEAF[i % 4]; const s = i % 2 ? 1 : -1; for (const [dx, dy, w, h] of [[-11, 3, 8, 3], [-8, 0, 13, 4], [-4, -3, 13, 4], [2, -6, 9, 4]]) g.fillRect(x + (s > 0 ? dx : -dx - w), y + dy, w, h); }
+    all(clamp((p.t - 1.35) / 0.22), "#165a4c");
   },
   /** Into the tunnel, the pit props going by in the cart's own light, and out into the room. */
   cart(g, v, p, now, all, open, lamp) {

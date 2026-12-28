@@ -839,6 +839,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     void now;
   }
   function bar(x, y, f, colour, w = 24) {
+    if (f.unnamed) return; // (prototype adv_boss_places: its name hasn't been called yet)
     const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
