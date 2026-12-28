@@ -244,7 +244,7 @@ export function staticDress({ ctx, want, base }) {
         m.trail = m.trail.filter((q) => now - q.at < 500); for (const q of m.trail) { const a = (now - q.at) / 500, r = a < 0.5 ? 2 : 1; if (a > 0.15) { ctx.fillStyle = a < 0.5 ? LEMON : YELLOW; ctx.fillRect(R(q.x), R(q.y + a * 5), r, r); } }
         shadow(x, y, 11); if (lit) lamp(x, y - 14, 70, 0.6); spark(i, x, y, f.face > 0, lit && !(goes && i >= 20)); return 44;
       }
-      const to = !f.leaving && V && covers(x, y, V) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? to : m.see + Math.max(-dt / 500, Math.min(dt / 500, to - m.see)); m.seeAt = now; lamp(x, y - 55);
+      const to = !f.leaving && V && covers(x, y, V) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? to : m.see + Math.max(-dt / 500, Math.min(dt / 500, to - m.see)); m.seeAt = now; lamp(x, y - 55, 80, 0.25); // (torches light him already)
       see(m.see, () => {
         if (fr.kind === "comes") { comes(f, fr.t, x, y, now); return; }
         if (fr.kind === "drops" || fr.kind === "falls") { const i = fr.kind === "falls" ? fr.i : 11 - Math.min(11, Math.floor((calm ? 1 : clamp((f.leaveT || 0) * 1.4)) * 12)); shadow(x, y, 20 + i); heap(x, y, i); if (fr.kind === "falls" && s.junk === "falls" && i < 2) eyes(x - 22, y - 12, 5, 1); return; }
@@ -257,6 +257,8 @@ export function staticDress({ ctx, want, base }) {
       if (!ready()) return base.things(f);
       const s = f.show, T = s.now || 0, m = live.get(f.id);
       const out = s.lying.filter((q) => falling(q, T)).map((q) => ({ kind: "junk_piece", x: q.x, y: q.y, q, now: T, draw: piece }));
+      // (one he stands behind is in front of him: drawn once more, sorted in; see-through where it would hide you or a warning)
+      if (s.junk === "whole" && !f.leaving) for (const q of s.lying) if (!falling(q, T) && q.y > f.y && q.y - f.y < 60 && Math.abs(q.x - f.x) < 70) out.push({ kind: "junk_piece", x: q.x, y: q.y, draw: () => { see(V && hides(q, 58, 32, V.me, V.zones) ? 0.6 : 1, () => lying(q.id, q.x, q.y)); return true; } });
       if (f.leaving && s.junk !== "spark") for (const q of junkLeft(f)) if (q.part === "piece" && !s.lying.some((o) => o.id === q.id)) out.push({ kind: "junk_piece", x: q.x, y: q.y, q: { ...q, at: T - (f.leaveT || 0) * 1.2, from: { x: f.x + (q.x - f.x) * 0.4, y: f.y - 40 } }, now: T, draw: piece });
       const k = rolls(m), z = m && m.zone;
       if (k != null && !f.leaving) { const calm = wantsCalm(), d = 14 + (z.len - 26) * (calm ? 0.5 : k), x = z.x + z.dx * d, y = z.y + HIT_UP + z.dy * d; out.push({ kind: "junk_piece", x, y, draw: () => { if (m.hook.barrel) rope(m.hook.barrel, [x, y - 12]); shadow(x, y + 3, 15); cut("roll", calm ? 0 : ((R(d / 13) % 8) + 8) % 8, 46, 46, x - 23, y - 10 - 23); return true; } }); }
