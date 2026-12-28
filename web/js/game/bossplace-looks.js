@@ -36,15 +36,18 @@ export const LOOK_ART = {
   bell: { file: "adventure/things/tide_bell.png", w: 96, h: 112, n: 4, foot: [48, 108], ms: 220 }, // (middle, left, middle, right)
   half: { file: "adventure/things/marsh_arch_half.png", w: 128, h: 112, n: 1, foot: [64, 107] },
   arch: { file: "adventure/things/marsh_arch.png", w: 128, h: 112, n: 1, foot: [64, 107] }, // (the same place as the half)
-  crater: { file: "adventure/things/crater.png", w: 128, h: 96, n: 1 },
-  stair: { file: "adventure/things/whisper_stair.png", w: 96, h: 64, n: 1 },
-  gate: { file: "adventure/things/yard_gate.png", w: 128, h: 96, n: 1 }, // (without its bars: they move, and are drawn over it)
+  crater: { file: "adventure/things/crater.png", w: 128, h: 96, n: 1, foot: [64, 95] },
+  stair: { file: "adventure/things/whisper_stair.png", w: 128, h: 96, n: 1, foot: [64, 95] },
+  gate: { file: "adventure/things/yard_gate.png", w: 128, h: 96, n: 1, foot: [64, 95] }, // (its opening 72 by 41, empty: the bars hang in it)
+  gatebars: { file: "adventure/things/yard_gate_bars.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   drain: { file: "adventure/things/drain_mouth.png", w: 96, h: 64, n: 1 },
   breach: { file: "adventure/things/wall_breach.png", w: 96, h: 64, n: 1 },
   raft: { file: "adventure/things/tide_raft.png", w: 64, h: 48, n: 1 },
   spout: { file: "adventure/things/lamp_spout.png", w: 48, h: 64, n: 1 },
+  tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1 }, // (its mouth black, no cart in it)
+  cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1 }, // (empty, seen from behind: whoever rides sits in it)
 };
-const DRAWN = new Set(["lamp", "bell", "half", "arch"]);
+const DRAWN = new Set(["lamp", "bell", "half", "arch", "crater", "stair", "gate", "gatebars"]);
 /** `frame`: that one of its frames, not the one whose time it is. */
 function pic(g, name, x, y, now, want, frame = null) {
   const a = LOOK_ART[name], img = DRAWN.has(name) ? want(a.file) : null;
@@ -89,8 +92,26 @@ export const WAYS = {
   /** The stair lies in the ground too: here its breath. */
   stair(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need));
-    if (!(p && p.crossed)) for (let i = 0; i < 6; i++) { const q = still() ? (i + 0.5) / 6 : (now / 3200 + i / 6) % 1; soft(g, x + Math.sin(i * 2.2 + q * 4) * 22, y - 22 - q * (50 + 40 * k), 8 + q * 14, i % 2 ? VIOLET : SMOKEHI, (0.3 + 0.35 * k) * (1 - q) * Math.min(1, q * 5)); }
+    if (!(p && p.crossed)) for (let i = 0; i < 6; i++) { const q = still() ? (i + 0.5) / 6 : (now / 3200 + i / 6) % 1; soft(g, x + Math.sin(i * 2.2 + q * 4) * 22, y - 46 - q * (50 + 40 * k), 8 + q * 14, i % 2 ? VIOLET : SMOKEHI, (0.3 + 0.35 * k) * (1 - q) * Math.min(1, q * 5)); }
     if (near(more, t)) ring(g, x, y + 5, now, 34);
+  },
+  /** Two willows with the dark between them. The voice goes out from there in rings; thorns come up on the way in, one with every
+   * card: they are hers. */
+  calling_trees(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, sp = want("boss/silat/sprout.png");
+    if (!gone) { const sh = g.createLinearGradient(0, y - 40, 0, y - 210); sh.addColorStop(0, rgba("#91db69", 0.3)); sh.addColorStop(1, rgba("#91db69", 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 14, y - 34); g.lineTo(x - 34, y - 210); g.lineTo(x + 34, y - 210); g.lineTo(x + 14, y - 34); g.closePath(); g.fill(); }
+    soft(g, x, y - 24, 40, "#165a4c", 0.95); soft(g, x, y - 16, 28, INK, 0.95);
+    if (!gone) for (let i = 0; i < 3; i++) { const q = still() ? (i + 1) / 4 : (now / 2600 + i / 3) % 1, r = 8 + q * (46 + 30 * k); g.strokeStyle = rgba(FOG, 0.75 * (1 - q)); g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 18, r, r * 0.6, 0, 0, TURN); g.stroke(); }
+    willow(g, x - 40, y + 4, want, false); willow(g, x + 40, y + 4, want, true);
+    if (sp) for (let i = 0; i < R(k * 8); i++) g.drawImage(sp, 48, 0, 24, 16, R(x + (i % 2 ? 9 : -9)) - 12, R(y + 22 - i * 5) - 14, 24, 16);
+    if (near(more, t)) ring(g, x, y + 8, now, 34);
+  },
+  mine_tunnel(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, off = gone || (p && p.state === "enter" && p.t > 0.4);
+    if (!gone) glow(g, x, y - 26, 80, GLOWC, 0.3 + 0.15 * k);
+    tunnel(g, x, y - 12, now, want); track(g, x, y - 14, 34);
+    if (!off) rideCart(g, x + (still() || !k ? 0 : R(Math.sin(now / 45) * k * 1.2)), y + 4, now, want); // (it shakes harder with every card)
+    if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && p.state === "enter";
@@ -99,10 +120,29 @@ export const WAYS = {
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };
+const willow = (g, x, y, want, flip) => { const img = want("battle/terrain/prop_tree_willow.png"); if (!img) { box(g, x - 5, y - 30, 10, 30, INK); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(img, -24, -64); g.restore(); };
+/** STAND-IN: a tunnel's mouth in a mound of rock, two pit props and a beam; its foot at (x, y). */
+function tunnel(g, x, y, now, want) {
+  if (pic(g, "tunnel", x, y, now, want)) return;
+  for (let q = 0; q < 66; q++) { const w = R(46 * Math.sqrt(1 - (q / 68) ** 2) + Math.sin(q * 0.7) * 2 + Math.sin(q * 0.23) * 2); box(g, x - w - 1, y - q, w * 2 + 2, 1, INK); box(g, x - w, y - q, w * 2, 1, SLATELO); box(g, x - w, y - q, w * 1.1, 1, SLATE); if (q % 11 < 1) box(g, x - w + 3, y - q, w * 0.7, 1, SLATEHI); }
+  box(g, x - 20, y - 46, 40, 48, INK);
+  const post = want("battle/terrain/prop_timber_prop.png"); for (const dx of [-24, 24]) if (post) g.drawImage(post, x + dx - 8, y - 46); else box(g, x + dx - 4, y - 46, 8, 48, WOOD);
+  box(g, x - 34, y - 54, 68, 10, INK); box(g, x - 33, y - 53, 66, 8, "#cd683d"); box(g, x - 33, y - 53, 66, 2, "#e6904e"); box(g, x - 33, y - 47, 66, 2, "#9e4539");
+}
+/** STAND-IN: rails running toward whoever looks, `h` long. */
+function track(g, x, y, h) { for (let q = 2; q < h; q += 8) { box(g, x - 13, y + q, 26, 4, INK); box(g, x - 12, y + q, 24, 3, "#694f62"); } for (const dx of [-9, 7]) { box(g, x + dx - 1, y, 4, h, INK); box(g, x + dx, y, 2, h, FOGLO); } }
+/** STAND-IN: the cart one rides, larger than the mines' own; its wheels at (x, y). */
+function rideCart(g, x, y, now, want) {
+  if (pic(g, "cart", x, y, now, want)) return;
+  for (const dx of [-14, 8]) { box(g, x + dx, y - 6, 7, 8, INK); box(g, x + dx + 1, y - 5, 5, 6, SLATEHI); }
+  for (let q = 0; q < 18; q++) { const w = 15 + R(q * 0.32); box(g, x - w - 1, y - 6 - q, w * 2 + 2, 1, INK); box(g, x - w, y - 6 - q, w * 2, 1, q % 6 === 0 ? "#9e4539" : "#cd683d"); }
+  box(g, x - 22, y - 27, 44, 5, INK); box(g, x - 21, y - 26, 42, 3, FOGLO); box(g, x - 21, y - 26, 42, 1, FOG);
+}
 /** STAND-IN: the great gate of the yard, its bars `open` (0 to 1) of the way up. */
 function gate(g, x, y, open, now, want, eyes = false) {
   const LO = "#966c6c", HI = "#fdcbb0", MID = "#ab947a";
-  g.fillStyle = INK; g.fillRect(x - 28, y - 58, 56, 60);
+  const own = !!want(LOOK_ART.gate.file), half = own ? 36 : 28, tall = own ? 41 : 58;
+  g.fillStyle = INK; g.fillRect(x - half, y - tall, half * 2, tall + (own ? 0 : 2));
   if (eyes) { const q = still() ? 1 : clamp(Math.sin(now / 1300) * 4), ex = x + (still() ? 0 : Math.sin(now / 2100) * 9); if (q > 0) { glow(g, ex, y - 14, 20, "#8fd3ff", 0.4 * q); g.fillStyle = rgba("#f04f78", q); g.fillRect(R(ex) - 5, y - 16, 3, 4); g.fillRect(R(ex) + 3, y - 16, 3, 4); } }
   if (!pic(g, "gate", x, y, now, want)) {
     const wall = (bx, w, top) => { box(g, bx - 1, y - top - 1, w + 2, top + 5, INK); for (let r = 0; r * 9 < top + 3; r++) { const h = Math.min(8, top + 3 - r * 9); box(g, bx, y - top + r * 9, w, h, MID); box(g, bx, y - top + r * 9, w, 1, HI); box(g, bx, y - top + r * 9 + h, w, 1, LO); for (let c = (r % 2) * 7 + 5; c < w; c += 14) box(g, bx + c, y - top + r * 9, 1, h, LO); } };
@@ -111,6 +151,7 @@ function gate(g, x, y, open, now, want, eyes = false) {
     box(g, x - 30, y - 73, 60, 16, INK); box(g, x - 29, y - 72, 58, 14, MID); box(g, x - 29, y - 72, 58, 2, HI); box(g, x - 29, y - 60, 58, 2, LO); for (const c of [-18, -6, 6, 18]) box(g, x + c, y - 72, 1, 14, LO);
     box(g, x - 9, y - 78, 18, 14, INK); box(g, x - 8, y - 77, 16, 12, SLATE); box(g, x - 8, y - 77, 16, 2, FOGLO); box(g, x - 3, y - 73, 6, 5, INK); // the winch
   }
+  if (own) { g.save(); g.beginPath(); g.rect(x - half, y - tall, half * 2, tall + 2); g.clip(); pic(g, "gatebars", x, y - R(open * 38), now, want); g.restore(); return; } // (they go up behind the beam)
   g.save(); g.beginPath(); g.rect(x - 28, y - 57, 56, 60); g.clip();
   const up = R(open * 50);
   for (let c = -24; c <= 24; c += 8) { box(g, x + c - 2, y - 58 - up, 5, 61, INK); box(g, x + c - 1, y - 58 - up, 3, 59, SLATE); box(g, x + c - 1, y - 58 - up, 1, 59, FOGLO); box(g, x + c - 1, y + 1 - up, 3, 2, FOGLO); }
@@ -139,6 +180,14 @@ function crater(g, l, now, want) {
   glow(g, x, y - 60, 66, FIRE, 0.4 * b);
   for (let i = 0; i < 5; i++) { const q = still() ? (i + 0.5) / 5 : (now / 4200 + i / 5) % 1; soft(g, x + Math.sin(i * 2 + q * 3) * 10 + q * 16, y - 66 - q * 74, 9 + q * 20, i % 2 ? SLATE : SLATEHI, 0.5 * (1 - q) * Math.min(1, q * 6)); }
 }
+/** The crater once its fire is out: the same picture with every fire colour turned to one of its own greys. */
+const cold = new WeakMap(), HOT = { "#f9c22b": SLATEHI, "#f79617": SLATEHI, "#fb6b1d": SLATE, "#e83b3b": SLATE, "#cd683d": SLATE, "#ae2334": SLATELO, "#b33831": SLATELO, "#ea4f36": SLATE, "#6e2727": INK, "#9e4539": SLATELO, "#fbb954": SLATEHI, "#e6904e": SLATEHI };
+function cooled(img) {
+  let c = cold.get(img); if (c) return c;
+  c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const d = c.getContext("2d", { willReadFrequently: true }); d.drawImage(img, 0, 0);
+  const px = d.getImageData(0, 0, c.width, c.height), q = px.data; for (let i = 0; i < q.length; i += 4) if (q[i + 3]) { const to = HOT[`#${((1 << 24) | (q[i] << 16) | (q[i + 1] << 8) | q[i + 2]).toString(16).slice(1)}`]; if (to) { const n = parseInt(to.slice(1), 16); q[i] = n >> 16; q[i + 1] = (n >> 8) & 255; q[i + 2] = n & 255; } }
+  d.putImageData(px, 0, 0); cold.set(img, c); return c;
+}
 /** STAND-IN: a stair going down into the ground, away from who looks: narrower and darker with every step, a wall each side. */
 function stair(g, x, y, k, now, want) {
   if (!pic(g, "stair", x, y, now, want)) {
@@ -151,7 +200,7 @@ function stair(g, x, y, k, now, want) {
     STEP.forEach(([c, h], i) => { const w = 32 - i * 3, yy = y - 2 - i * 8; box(g, x - w, yy, w * 2, 7, c); box(g, x - w, yy, w * 2, 2, h); box(g, x - w, yy + 6, w * 2, 1, INK); });
     for (const s of [-1, 1]) { box(g, x + s * 36 - 4, y - 8, 8, 14, INK); box(g, x + s * 36 - 3, y - 7, 6, 12, SLATEHI); box(g, x + s * 36 - 3, y - 7, 6, 2, FOG); } // a post at each side
   }
-  glow(g, x, y - 38, 40, VIOLET, 0.1 + 0.25 * k);
+  glow(g, x, y - 52, 40, VIOLET, 0.1 + 0.25 * k);
 }
 /** The sluice in the hall's back wall: its bars, up in the wall once he is beaten. */
 function bars(g, b, want) {
@@ -185,6 +234,17 @@ const day = (g, x, y, up, col) => { const sh = g.createLinearGradient(0, y - 74,
 const came = (t, more, s = 1.2) => (still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / s) : 1);
 /** The ways out, by PLACES out.look. */
 export const OUTS = {
+  /** The wood has opened: daylight at the end of a real path. */
+  true_path(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86");
+    if (!still()) for (let i = 0; i < 7; i++) { const q = (now / 3000 + i / 7) % 1; box(g, x - 40 + ((i * 29) % 80) + Math.sin(q * 6 + i) * 8, y - 70 + q * 74, 4, 2, rgba(i % 2 ? "#91db69" : "#1ebc73", Math.sin(q * Math.PI))); }
+    if (near(more, t)) ring(g, x, y + 3, now, 24);
+  },
+  /** The line goes on, and a cart waits on it. */
+  cart_out(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86"); rideCart(g, x, y - 6, now, want);
+    if (near(more, t)) ring(g, x, y + 3, now, 28);
+  },
   /** Over the hard lava, out of the crater: evening air, a last bit of steam. */
   cooled_way(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y);
@@ -240,7 +300,7 @@ function raft(g, x, y, now, want, a = 1) {
 export const FROMS = {
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
-  crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; if (!pic(g, "crater", x, y, now, want)) cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
+  crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; const own = want(LOOK_ART.crater.file); if (own) g.drawImage(cooled(own), x - 64, y - 95); else cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
   /** STAND-IN: the drain's mouth in its stone front, the sluice's bars half up. */
   drain(g, t, now, want) {
     const x = R(t.x), y = R(t.y) + 6; if (pic(g, "drain", x, y, now, want)) return;
@@ -258,11 +318,17 @@ export const FROMS = {
     for (const [dx, dy, w] of [[-18, 0, 12], [-3, 4, 14], [13, 1, 10], [-28, 7, 8], [22, 9, 9]]) { box(g, x + dx - 1, y + dy - 1, w + 2, 9, INK); box(g, x + dx, y + dy, w, 7, WOODHI); box(g, x + dx, y + dy, w, 2, ROPE); }
   },
   raft(g, t, now, want) { raft(g, R(t.x), R(t.y) + 4, 0, want); },
+  willows(g, t, now, want) { const x = R(t.x), y = R(t.y) - 26; soft(g, x, y - 22, 26, INK, 0.8); willow(g, x - 24, y, want, false); willow(g, x + 24, y, want, true); },
+  adit(g, t, now, want) { tunnel(g, R(t.x) - 6, R(t.y) - 14, now, want); track(g, R(t.x) - 6, R(t.y) - 16, 22); rideCart(g, R(t.x) - 6, R(t.y) + 6, now, want); },
 };
 
 /** On the ground, under everybody: the smoke that stops the spout; the tide going out and coming in. */
 export function lookGround(g, p, now, want, me) {
-  if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
+  if (p.paper) rubbed(g, p.paper, want);
+  if (p.room && p.room.id === "crater_heart") cracks(g, p.room, now, p.state !== "arena" && p.state !== "enter");
+  if (p.enter === "cart" && p.down && p.state === "enter" && !still()) rideCart(g, ...ridden(p), now, want); // (still standing where one got off, till it is rubbed out)
+  if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
+  else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
@@ -274,6 +340,56 @@ export function lookGround(g, p, now, want, me) {
     if (dust > 0 && dust < 1) for (let i = 0; i < 8; i++) soft(g, d.x - 34 + i * 10, d.y + 2 - dust * 8, 6 + dust * 14, FOGLO, 0.55 * (1 - dust));
   }
 }
+/** The crater's rim: old lava split by thin cracks with a low glow in them. They lie on the crust only and do nothing. */
+function cracks(g, r, now, cold) {
+  const b = still() ? 0.75 : 0.65 + 0.2 * Math.sin(now / 1400);
+  for (let i = 0; i < 13; i++) {
+    const th = i * 0.483 + 0.2, a = th + (i % 2 ? 1.2 : 1.9); let x = r.x + Math.cos(th) * r.half.x * 0.82, y = r.y + Math.sin(th) * r.half.y * 0.82;
+    for (let s = 0; s < 9; s++) {
+      const q = a + Math.sin(s * 1.7 + i) * 0.7, w = s < 6 ? 3 : 2; x += Math.cos(q) * 4; y += Math.sin(q) * 2.6;
+      box(g, x - 1, y - 1, w + 2, w + 1, INK); if (!cold) { box(g, x, y, w, 2, "#ae2334"); if (s % 3 !== 2 && s < 7) box(g, x, y, w - 1, 1, rgba(FIRE, b)); }
+    }
+  }
+}
+// ---------- the Blank Page's room ----------
+const SHEET = "#fdcbb0", GRID = "#ab947a", PENCIL = "#7f708a", sheets = new WeakMap(), outlines = new WeakMap();
+/** STAND-IN: the floor as bare paper, `n` rings of it, painted once: a map's faint squares, and the rubber's strokes along its edge. */
+function sheetOf(room, n) {
+  let all = sheets.get(room); if (!all) sheets.set(room, all = {});
+  if (all[n]) return all[n];
+  const tiles = room.rubs.slice(0, n).flat(), on = new Set(tiles.map(([x, y]) => `${x},${y}`)), x0 = Math.min(...tiles.map((t) => t[0])) - 1, y0 = Math.min(...tiles.map((t) => t[1])) - 1, c = document.createElement("canvas");
+  c.width = (Math.max(...tiles.map((t) => t[0])) - x0 + 2) * 16; c.height = (Math.max(...tiles.map((t) => t[1])) - y0 + 2) * 16;
+  const d = c.getContext("2d"), wall = (x, y) => room.p.at(x, y) === room.p.fill;
+  for (const [x, y] of tiles) { const u = (x - x0) * 16, v = (y - y0) * 16; d.fillStyle = SHEET; d.fillRect(u, v, 16, 16); d.fillStyle = rgba(GRID, 0.45); if (x % 3 === 0) d.fillRect(u, v, 1, 16); if (y % 3 === 0) d.fillRect(u, v, 16, 1); }
+  d.fillStyle = SHEET;
+  for (const [x, y] of tiles) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { // the rubber's strokes, out over what is still drawn (never over the wall)
+    if (on.has(`${x + dx},${y + dy}`) || wall(x + dx, y + dy)) continue;
+    const u = (x - x0) * 16 + 8 + dx * 8, v = (y - y0) * 16 + 8 + dy * 8;
+    for (let i = -2; i < 3; i++) { const l = 4 + ((x * 7 + y * 5 + i * 3 + 20) % 9); if (dx) d.fillRect(dx > 0 ? u : u - l, v + i * 3, l, 2); else d.fillRect(u + i * 3, dy > 0 ? v : v - l, 2, l); }
+  }
+  return (all[n] = { c, x: x0 * 16, y: y0 * 16 });
+}
+/** A picture's pencil line: its outline and nothing in it. */
+function pencil(img) {
+  let c = outlines.get(img); if (c) return c;
+  c = document.createElement("canvas"); c.width = img.width + 2; c.height = img.height + 2; const d = c.getContext("2d");
+  for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) d.drawImage(img, dx, dy);
+  d.globalCompositeOperation = "source-in"; d.fillStyle = PENCIL; d.fillRect(0, 0, c.width, c.height); d.globalCompositeOperation = "destination-out"; d.drawImage(img, 1, 1); outlines.set(img, c); return c;
+}
+function rubbed(g, q, want) {
+  if (typeof document === "undefined" || q.back >= 1) return;
+  const lay = (n) => { const s = sheetOf(q.room, n); g.drawImage(s.c, s.x, s.y + q.y0 * 16); }, calm = still(), edge = (r) => { for (let i = 0; i <= 40; i++) { const a = (i / 40) * TURN, w = r * (1 + 0.05 * Math.sin(a * 7) + (i % 2 ? 0.03 : -0.03)); if (i) g.lineTo(q.from.x + Math.cos(a) * w, q.from.y + Math.sin(a) * w * 0.8); else g.moveTo(q.from.x + w, q.from.y); } g.closePath(); };
+  g.save();
+  if (q.back > 0) { if (calm) g.globalAlpha *= 1 - q.back; else { g.beginPath(); g.rect(q.from.x - 900, q.from.y - 900, 1800, 1800); edge(8 + 620 * q.back); g.clip("evenodd"); } }
+  if (q.n > 1) lay(q.n - 1);
+  g.save(); if (q.k < 1) { if (calm) g.globalAlpha *= q.k; else { g.beginPath(); edge(8 + 460 * q.k); g.clip(); } }
+  lay(q.n);
+  for (const o of q.lost) { const img = want(`battle/terrain/prop_${o.adv || o.id}.png`); if (!img) continue; const c = pencil(img), x = (o.x + o.w / 2) * 16; g.save(); g.translate(R(x), (o.y + 1) * 16); if (o.flip) g.scale(-1, 1); g.globalAlpha *= 0.75; g.drawImage(c, -R(c.width / 2), -c.height); g.restore(); }
+  g.restore(); g.restore();
+}
+/** Where the cart rolls to a stop, from the room's side: [x, y]. */
+const RIDE = 0.55;
+function ridden(p) { const l = p.landed, u = clamp((p.t - ENTER.drop) / RIDE); return [l.x - 150 * (1 - u) ** 2 - 4, l.y + 8]; }
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
@@ -307,13 +423,15 @@ export const OVERS = {
   },
   /** The dark closes round whoever goes down, and the hall's names in it: the Muffles' own, more and larger with every step.
    * Below they stop. The dark draws back from the player, a ring goes out over the floor, and it hears. */
-  stair(g, v, p, now, all, open, lamp) {
+  stair(g, v, p, now, all, open, lamp, want) {
     const m = v.me;
     if (p.down) {
       lamp("#1b1420", m.x, m.y - 12, 34 + 620 * clamp((p.t - ENTER.drop - 0.1) / (ENTER.end - ENTER.drop - 0.1)) ** 2.1);
       for (let i = 0; i < 3; i++) { const q = clamp((p.t - 1.85 - i * 0.2) / 0.9); if (q > 0 && q < 1) { g.strokeStyle = rgba(FOAM, 0.7 * (1 - q)); g.lineWidth = 2; g.beginPath(); g.ellipse(m.x, m.y + 2, 10 + 120 * q, (10 + 120 * q) * 0.6, 0, 0, TURN); g.stroke(); } }
       return;
     }
+    const x0 = R(p.way.x), y0 = R(p.way.y), sink = R(30 * clamp((y0 - 6 - m.y) / 50)); // the nearer steps hide more of whoever goes down: the picture's own steps over the legs
+    if (sink > 0) { g.save(); g.beginPath(); g.rect(x0 - 64, R(m.y) - sink, 128, y0 - R(m.y) + sink + 1); g.clip(); pic(g, "stair", x0, y0, now, want); g.restore(); }
     lamp("#1b1420", m.x, m.y - 12, 300 - 262 * clamp((p.t - 0.1) / 1.4));
     const names = Object.values(MUFFLES).map((q) => q.name).filter(Boolean);
     g.textAlign = "center"; g.lineJoin = "round";
@@ -322,6 +440,22 @@ export const OVERS = {
       const x = R(m.x + Math.cos(a) * r), y = R(m.y - 14 + Math.sin(a) * r * 0.72 - (p.t - from) * 6), n = names[i % names.length];
       g.font = `${R(10 + i * 0.75)}px Pixelify Sans, monospace`; g.lineWidth = 3; g.strokeStyle = rgba(INK, 0.8 * u); g.fillStyle = rgba(i % 3 ? FOG : VIOLET, 0.9 * u); g.strokeText(n, x, y); g.fillText(n, x, y);
     }
+  },
+  /** The boughs close behind whoever goes in; when they open one stands in a clearing one knows. */
+  voice(g, v, p, now, all, open, lamp) {
+    const m = v.me;
+    if (p.down) { lamp("#165a4c", m.x, m.y - 12, 30 + 620 * clamp((p.t - ENTER.drop - 0.05) / 1.1) ** 1.8); return; }
+    const k = clamp((p.t - 0.35) / 1.1), LEAF = ["#165a4c", "#239063", "#1ebc73", "#91db69"];
+    for (let i = 0; i < 70; i++) { const a = i * 2.399, far = 50 + ((i * 53) % 200), r = far + (1 - k) * 260, x = R(m.x + Math.cos(a) * r), y = R(m.y - 12 + Math.sin(a) * r); g.fillStyle = LEAF[i % 4]; for (const [dx, dy, w, h] of [[-9, -2, 18, 5], [-5, -6, 10, 13]]) g.fillRect(x + dx, y + dy, w, h); }
+    lamp("#165a4c", m.x, m.y - 12, 330 - 310 * k); all(clamp((p.t - 1.35) / 0.22), "#165a4c");
+  },
+  /** Into the tunnel, the pit props going by in the cart's own light, and out into the room. */
+  cart(g, v, p, now, all, open, lamp) {
+    const m = v.me;
+    if (p.down) { const k = clamp((p.t - ENTER.drop) / 0.9); lamp("#1b1420", m.x, m.y - 14, 60 + 560 * k * k); return; }
+    const k = clamp((p.t - 0.95) / 0.35);
+    if (p.t > 0.4) rideCart(g, R(m.x), R(m.y) + 6 + (Math.floor(now / 90) % 2), now, () => null);
+    if (k > 0) { lamp("#1b1420", m.x, m.y - 14, 300 - 236 * k); for (let i = 0; i < 2; i++) { const u = clamp((p.t - 1.1 - i * 0.24) / 0.3); if (u > 0 && u < 1) for (const s of [-1, 1]) box(g, m.x + s * (18 + 70 * u) - 4, m.y - 40 - 50 * u, 6 + 5 * u, 60 + 90 * u, rgba("#694f62", 0.55 * k * (1 - u))); } }
   },
   gate(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.3) : clamp((p.t - 1.2) / 0.36), INK); },
   lamp(g, v, p, now, all, open) {
@@ -348,6 +482,7 @@ export const OVERS = {
 };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
+  if (p.enter === "cart" && p.state === "enter" && p.down && p.t < ENTER.drop + RIDE && p.landed) { const [x] = ridden(p); return { x: x + 4, y: me.y }; } // (rolling in along the rails)
   if (p.enter !== "lamp" || p.down || p.state !== "enter") return null;
   const k = clamp((p.t - 0.8) / (ENTER.drop - 0.85)) ** 1.6;
   return k ? { x: me.x + (p.way.x + SPOUT.x - me.x) * k, y: me.y + (p.way.y + SPOUT.y + 16 - me.y) * k } : null;

@@ -105,7 +105,7 @@ wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
-wait({ "adventure/things": "crystal_steps floor_break geode_eyes great_lamp hill_hole marsh_arch marsh_arch_half rest_fire shop_place signpost tide_bell" }, ["adv_boss_places"]);
+wait({ "adventure/things": "crater crystal_steps floor_break geode_eyes great_lamp hill_hole marsh_arch marsh_arch_half rest_fire shop_place signpost tide_bell whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
 /** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
 const PLACES = {
   "battle/terrain": `
@@ -118,7 +118,8 @@ const PLACES = {
     wet_sand wet_sand_fill shingle shingle_fill prop_wreck_rock prop_driftwood_arch prop_mooring_post prop_rowboat prop_net_pole prop_gull_nest prop_lobster_pot
     red_cave_wall red_cave_wall_fill dungeon_lower_floor dungeon_lower_floor_fill flooded_floor flooded_floor_anim flooded_floor_fill flooded_floor_fill_anim
     prop_name_wall prop_gargoyle_spout prop_drowned_candles broken_flags broken_flags_fill rubble rubble_fill scorched_floor scorched_floor_fill
-    prop_collector_banner prop_signal_horn prop_jar_cart prop_straw_target prop_broken_gate`,
+    prop_collector_banner prop_signal_horn prop_jar_cart prop_straw_target prop_broken_gate
+    rails rails_fill timber_floor timber_floor_fill prop_mine_cart prop_ore_heap prop_timber_prop prop_hook_lantern prop_winch`,
 };
 for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
 for (const f of HELD) WAITS.set(f, []);

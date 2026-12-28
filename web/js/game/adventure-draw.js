@@ -1018,7 +1018,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
-    if (adv && adv.place) placeOver(ctx, v, now, calm); // (prototype adv_boss_places: the floor gives, and he is seen below)
+    if (adv && adv.place) placeOver(ctx, v, now, calm, want); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;

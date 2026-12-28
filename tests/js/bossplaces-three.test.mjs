@@ -14,7 +14,7 @@ import { tried } from "../../tools/game_sim/walkout.mjs";
 
 const T = battlemap.TILE, DT = 1 / 30, W = { type: "grove", species: null };
 const SOUTH = 3 * 7919, NORTH = 7919; // (which side of the shore its sea lies on)
-const THREE = { marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort" };
+const THREE = { marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", silat: "willow", blank_page: "mines" };
 /** The wide rings: up to 160 px out, made to be jumped or got under. Walked, as here with no jump, some always catch a slow
  * creature (in the area above one in eight to one in four; in these rooms fewer). */
 const RINGS = new Set(["flare", "mumble_wave", "mumbler_ring", "white_noise"]);
@@ -137,7 +137,7 @@ test("a Muffle whose cards are half answered comes along to the road and can be 
   }
 });
 test("losing, leaving and skipping, in each of them; and the area above is the one it was, but for the way in", () => {
-  for (const [area, seeds] of [["storm", [5]], ["mistmere", [5]], ["shore", [SOUTH, NORTH]], ["ember", [5, 9]], ["dungeon", [5]], ["fort", [5]]]) for (const seed of seeds) {
+  for (const [area, seeds] of [["storm", [5]], ["mistmere", [5]], ["shore", [SOUTH, NORTH]], ["ember", [5, 9]], ["dungeon", [5]], ["fort", [5]], ["willow", [5]], ["mines", [5]]]) for (const seed of seeds) {
     const mk = () => make(area, seed, FULL), rest = (a) => { for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
     const lose = mk(); toFight(lose); for (const f of lose.inst.mine) { f.hp = 0; f.fainted = true; } lose.inst.over = true; lose.inst.won = false; run(lose, 0.2);
     assert.ok(lose.over && !AB.result(lose).won, area);
@@ -179,4 +179,28 @@ test("his name is called as he is seen, inside the three seconds, and the beaten
     for (const [x, y, to] of p.arena.dry || []) assert.equal(G[(y + p.ya) * a.map.cols + x], to);
   }
   const s = make("fort", 9, FULL); cards(s); run(s, 1.9); const f = boss(s); assert.equal(f.show.on.length, 0); assert.equal(f.show.lying.length, 4, "his pieces lie in the heaps"); run(s, 0.35); run(s, 0.6); assert.equal(f.show.on.length, 4);
+});
+test("the Si'lat's clearing is the start's own ground the wrong way round; brambles hold the path till she is beaten; you stand there before she does", () => {
+  for (const seed of [3, 9, 21]) {
+    const a = make("willow", seed, FULL), p = a.place, m = p.arena.p, G = a.map.advTiles || a.map.tiles, s = { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, cx = Math.floor(m.cols / 2) - 2, cy = Math.floor(m.rows / 2);
+    let same = 0, all = 0; for (let dy = -7; dy <= 7; dy++) for (let dx = -10; dx <= 8; dx++) { const g = G[(s.y + dy) * m.cols + s.x + dx], q = m.at(cx - 3 - dx, cy + 2 + dy); if (!/^(grass|moss_grass|flowers|dirt)$/.test(g)) continue; all++; if (q === g) same++; }
+    assert.ok(all < 40 || same > all * 0.8, `${same}/${all}`);
+    cards(a); run(a, 2.05); const f = boss(a); assert.equal(f.show.silat, "you"); run(a, 1.2); assert.equal(a.place.state, "arena");
+    const shut = flood(a, me(a)), out = { x: p.arena.out.x, y: p.arena.out.y + p.ya * T }; assert.ok(!shut(out)); for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } fell(a); assert.ok(flood(a, me(a))(out));
+  }
+});
+test("the Blank Page's room loses its drawing at its shares of health, never its wall or its ground, and gets it back", () => {
+  const a = make("mines", 9, FULL), p = a.place, ground = () => (a.map.advTiles || a.map.tiles).slice(p.ya * a.map.cols, (p.ya + p.arena.p.rows) * a.map.cols), inside = () => a.map.props.filter((q) => q.y >= p.ya && q.y < p.ya + p.arena.p.rows).length;
+  const g0 = ground(), n0 = inside(); toFight(a); const f = boss(a); assert.equal(p.rubbed, 1); const ns = [inside()];
+  for (const k of [0.68, 0.3]) { for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } f.hp = f.max * k; const ev = run(a, 0.1); assert.equal(ev.filter((e) => e.kind === "place-rub").length, 1); ns.push(inside()); }
+  assert.ok(n0 >= ns[0] && ns[0] > ns[1] && ns[1] > ns[2], [n0, ...ns].join()); assert.deepEqual(ground(), g0, "what one walks on is the same");
+  assert.ok(AB.view(a).adv.place.paper.lost.length > 0); for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } fell(a); assert.ok(inside() >= n0 - 2); assert.equal(p.lost.length, 0);
+});
+test("a wide way in stands on clear ground, and its foot is shut but for its front", () => {
+  let shut = 0, n = 0, all = 0;
+  for (const area of ["dungeon", "fort", "willow", "mines"]) for (let seed = 1; seed <= 30; seed++) {
+    const a = make(area, seed * 7919, FULL), w = thing(a, "waystone"); if (!a.place) continue; n++; if (a.place.shut) shut++;
+    if (flood(a, a.inst.starts.me)({ x: w.x, y: w.y + 20 })) all++;
+  }
+  assert.ok(shut >= n * 0.95, `${shut}/${n}`); assert.ok(all >= n - 4, `${all}/${n}`);
 });

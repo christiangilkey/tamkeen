@@ -169,13 +169,13 @@ export function placeGround(g, p, now, want, me) {
 let veil = null;
 /** Over the world while it stands still: the floor gives and the dark closes over the creature; below, the dark opens again
  * from the boss outwards. `v`: the battle's picture. */
-export function placeOver(g, v, now, calm) {
+export function placeOver(g, v, now, calm, want = () => null) {
   const p = v.adv && v.adv.place, m = v.me;
   if (!p || !m || (p.state !== "enter" && p.state !== "climb")) return;
   const all = (a, col = p.dark || "#1b1420") => { if (a > 0) { g.fillStyle = rgba(col, Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
   if (p.state === "climb") { all(p.t < CLIMB.mid ? p.t / CLIMB.mid : 1 - (p.t - CLIMB.mid) / (CLIMB.end - CLIMB.mid)); return; }
   if (calm || typeof document === "undefined") { all(p.t < ENTER.drop ? (p.t - 0.7) / (ENTER.drop - 0.8) : 1 - (p.t - ENTER.drop) / 1.1); return; }
-  if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r))); return; }
+  if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r)), want); return; }
   if (!p.down) { // the hole opens under the creature
     const k = clamp((p.t - ENTER.fall) / (ENTER.drop - ENTER.fall));
     if (!k) return;
