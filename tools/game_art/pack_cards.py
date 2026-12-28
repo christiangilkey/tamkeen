@@ -2,6 +2,9 @@
 
     python tools/game_art/pack_cards.py <the artist's folder with final-B and hand in it>
 
+A move's own picture is moves/<the move's id>.png there: it becomes move_<id>, and cardart.js pictureFor takes it before the
+picture its kind of move shares. ART_PX is how many px on a phone one pixel of the art is, MOVE_PX the same for those.
+
 Only the neutral files are taken: the game colours them itself (web/js/game/cardart.js), so one download serves every element.
 Every pixel stays as drawn. Run it again when the artist sends new files.
 """
@@ -19,6 +22,7 @@ B |= {n: f"{n}_neutral2" for n in ["joined_half_left", "joined_half_right", "joi
 B |= {n: n for n in ["button_show", "button_no", "button_yes"] + [f"seal_{e}" for e in ("ember", "tide", "grove", "spark", "stone", "dusk")]}
 HAND = [f"card_blank_{s}" for s in ("ready", "lifted", "pressed", "charging50", "resting")] + [f"card_back_{b}" for b in BACKS]
 WIDE = 256
+ART_PX, MOVE_PX = 3, 2
 
 
 def main(folder: Path) -> None:
@@ -27,19 +31,24 @@ def main(folder: Path) -> None:
     for f in sorted((folder / "hand").glob("*.png")):
         if f.stem.startswith(("picture_", "miniseal_", "waxdot_", "sign_")):
             parts[f.stem] = Image.open(f).convert("RGBA")
+    own = {f"move_{f.stem}": Image.open(f).convert("RGBA") for f in sorted((folder / "moves").glob("*.png"))}
+    parts |= own
     at, x, y, row = {}, 0, 0, 0
     for name, im in sorted(parts.items(), key=lambda p: (-p[1].height, -p[1].width, p[0])):
         if x + im.width > WIDE:
             x, y, row = 0, y + row, 0
-        at[name] = (x, y, im.width, im.height)
+        at[name] = (x, y, im.width, im.height, *([MOVE_PX] if name in own and MOVE_PX != ART_PX else []))
         x, row = x + im.width, max(row, im.height)
     sheet = Image.new("RGBA", (WIDE, y + row))
-    for name, (px, py, _, _) in at.items():
+    for name, (px, py, *_) in at.items():
         sheet.paste(parts[name], (px, py))
     out = HERE / "web" / "game-art" / "cards" / "sheet.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out, optimize=True)
-    lines = ["// Made by tools/game_art/pack_cards.py: where each picture lies in game-art/cards/sheet.png, [x, y, w, h].", "export const SHEET = {"]
+    lines = ["// Made by tools/game_art/pack_cards.py: where each picture lies in game-art/cards/sheet.png, [x, y, w, h], and a fifth number",
+             "// where one of its pixels isn't ART_PX px on a phone.",
+             "/** How many px on a phone's screen one pixel of the cards' art is: the one place that says it (cardart.js hands it on). */",
+             f"export const ART_PX = {ART_PX};", "export const SHEET = {"]
     lines += [f"  {n}: [{', '.join(map(str, at[n]))}]," for n in sorted(at)]
     (HERE / "web" / "js" / "game" / "cardsheet.js").write_text("\n".join(lines + ["};", ""]), encoding="utf-8", newline="\n")
     print(len(at), "pictures,", sheet.size, out.stat().st_size, "bytes")

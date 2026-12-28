@@ -99,7 +99,8 @@ export async function cardsWaiting() {
  *                       next one docked with it opens on that card (prototype cancel_card: cancelling is no way to look for
  *                       an easier one)
  *   look                optional: a class of the dock's, for a look of its own ("papyrus": review.css .rp-dock.papyrus)
- *   moves               optional {in, out}: the game deals the cards in and takes them off (pages/review.js cardMoves)
+ *   moves               optional {in, out, wait}: the game deals the cards in and takes them off (pages/review.js cardMoves); `wait()`: one is
+ *                       still on its way in, and nothing on it can be pressed yet
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
 /** A game's step for an answer went wrong: the cards go on as before, and the console says why (the owner's farm,
@@ -524,7 +525,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     cardMoves: moves && { in: (card) => moves.in(card, dock), out: moves.out },
     onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
-    hold: () => !!checking || !!practice || covers > 0,
+    hold: () => !!checking || !!practice || covers > 0 || !!(moves && moves.wait && moves.wait()),
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
     // (prototype "practice_again": a practice round straight away on the chosen folders when nothing is due; and the
     // summary's Practise again offers them first)

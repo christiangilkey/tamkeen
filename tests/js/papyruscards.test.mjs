@@ -112,7 +112,7 @@ test("the Vocab screen, the pond and the farm: no card moves and no look are giv
   for (const f of ["web/js/game/fishing-ui.js", "web/js/game/farm-ui.js"]) { let s = ""; try { s = read(f); } catch { continue; } assert.doesNotMatch(s, /papyrus/); }
   const block = CSS.slice(CSS.indexOf("an attack's card as a papyrus card")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^\n]*\*\//, "");
   for (const m of block.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of m[1].split(","))
-    if (one.trim()) assert.match(m[1], /\.papyrus|\.pc-fly|\.pc-lift/, m[1].trim());
+    if (one.trim()) assert.match(m[1], /\.papyrus|\.pc-fly|\.pc-lift|\.pc-morph/, m[1].trim());
 });
 
 test("a finishing move's cards: a fan that grows, and only the last one lights them", async () => {

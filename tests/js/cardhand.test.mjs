@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CROSS_PX, FLICK_MS, FLICK_PX, LOW, handFingers } from "../../web/js/game/cardhand.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
-import { GLOW, pictureFor } from "../../web/js/game/cardart.js";
+import { ART_PX, GLOW, HAND_ART, picIn, pictureFor, pxOf } from "../../web/js/game/cardart.js";
 import { MOVES } from "../../web/js/game/data.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -72,7 +72,7 @@ test("a card that filled and went off isn't played again as the finger lets go; 
 
 test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
   assert.match(PART, /grid-auto-columns: minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)[^}]*gap: 0;/);
-  const px = [...PART.matchAll(/--lh-px: (?:clamp\()?([\d.]+)px/g)].map((m) => Number(m[1])); // (the least of each)
+  const px = [...PART.matchAll(/--lh-px: (?:clamp\(min\(([\d.]+)px, var\(--art-px\)\)|calc\(var\(--art-px\) \+ (\d)px\))/g)].map((m) => (m[1] ? Math.min(Number(m[1]), ART_PX) : ART_PX + Number(m[2]))); // (the least of each)
   assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
   assert.ok((360 - 16) / 4 >= 76);
 });
@@ -95,10 +95,28 @@ test("every move has a picture on its card, and every picture is the art team's"
   for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
 });
 
+test("a move may have its own picture by its id; without one it has its kind's, as before", () => {
+  const bite = MOVES.find((m) => m.element), was = pictureFor(bite, bite.element);
+  assert.equal(pictureFor(bite, bite.element, { ...SHEET, [`move_${bite.id}`]: [0, 0, 38, 26, 2] }), `move_${bite.id}`);
+  assert.equal(pictureFor(MOVES.find((m) => m.id !== bite.id && m.element === bite.element && m.aim === bite.aim && m.style === bite.style) || bite, bite.element), was);
+  assert.equal(pxOf(was), ART_PX);
+  const { w, h } = picIn({ width: 38, height: 26 }), p = HAND_ART.pic; // (in the picture's place, not squeezed)
+  assert.ok(w <= p.w && h <= p.h && Math.abs(w / h - 38 / 26) < 1e-9);
+});
+
+test("how large a pixel of the cards' art is stands in one place: no 3 px, 25 x 14 or 33 x 46 of their own elsewhere", () => {
+  const js = (f) => readFileSync(new URL(`../../web/js/game/${f}.js`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+  for (const f of ["cardmorph", "cardmorph-ui", "cardpaper"]) assert.doesNotMatch(js(f), /(?<![.\d])(33|46)\b|\b25, 14\b|\b(25|14) \* [rm]\b/, f);
+  assert.match(js("cardpaper"), /scaleOf = \(w, h\) => \([^)]*\? ART_PX : Math\.min\(2, ART_PX\)\)/);
+  assert.match(LIVE, /setProperty\("--art-px", `\$\{ART_PX\}px`\)/);
+  assert.match(PART, new RegExp(`\\.lh-pic \\{ left: calc\\(${HAND_ART.pic.x} [^}]*width: calc\\(${HAND_ART.pic.w} [^}]*height: calc\\(${HAND_ART.pic.h} `));
+  assert.match(PART, new RegExp(`width: calc\\(${HAND_ART.w} \\* var\\(--lh-px\\)\\); height: calc\\(${HAND_ART.h} `));
+});
+
 test("all four cards are whole on a phone, leaning, ready or resting, and none hides its neighbour's name or numbers: 360 to 430 wide", () => {
   const num = (re) => Number(re.exec(PART)[1]);
   const lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
-  const [, least, vw, most] = /--lh-px: clamp\(([\d.]+)px, ([\d.]+)vw, ([\d.]+)px\)/.exec(PART).map(Number);
+  const [, least, vw] = /--lh-px: clamp\(min\(([\d.]+)px, var\(--art-px\)\), ([\d.]+)vw, var\(--art-px\)\)/.exec(PART).map(Number), most = ART_PX;
   for (const screen of [360, 375, 390, 412, 430]) {
     const px = Math.max(least, Math.min(most, (screen * vw) / 100)), w = 33 * px, h = 46 * px, strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip, a = (-lean * Math.PI) / 180;
     assert.ok(strip >= 76 && h >= 96, "a finger's strip");

@@ -64,7 +64,8 @@ import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
 import { artPx, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
-import { cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
+import { newMorph } from "./cardmorph-ui.js";
+import { ART_PX, cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -330,7 +331,7 @@ export function runLiveBattle(setup, vocab) {
   const $ = (q) => el.querySelector(q);
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   if (SAME) el.classList.add("lb-same");
-  if (HAND) el.classList.add("cards-hand");
+  if (HAND) { el.classList.add("cards-hand"); el.style.setProperty("--art-px", `${ART_PX}px`); }
   // (battle_same) the line under the picture, as Adventure's: which battle it is, a raid's tags, the hint cards found
   const lineEl = SAME && !ADV ? h(`<div class="lb-foot adv-foot"><div class="lb-line"><strong></strong></div></div>`) : null;
   if (lineEl) {
@@ -927,7 +928,7 @@ export function runLiveBattle(setup, vocab) {
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),
     back: () => (backsOn() ? wornBack(getGame()).art : ""),
-    quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
+    quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput, morph: HAND && feature("cards_morph") ? newMorph({ pads: onPadInput }) : null,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
@@ -948,7 +949,7 @@ export function runLiveBattle(setup, vocab) {
     if (!shown.length) return null;
     if (!ask) { // (on a card in the hand: three small drops of wax by the picture's edge)
       const drops = h(`<span class="lb-ups pc-wax"></span>`);
-      for (const id of shown) { const d = h(`<i class="pc-dot"></i>`); d.style.backgroundImage = partUrl(`waxdot_${WAX_DOT[id] || "dusk"}`); drops.append(d); }
+      for (const id of shown) { const d = h(`<i class="pc-dot"></i>`); d.dataset.part = `waxdot_${WAX_DOT[id] || "dusk"}`; d.style.backgroundImage = partUrl(d.dataset.part); drops.append(d); }
       if (more) drops.append(h(`<b class="pc-more">+${more}</b>`));
       drops.title = sealsSay(ups);
       return drops;
@@ -2492,8 +2493,9 @@ export function runLiveBattle(setup, vocab) {
   function dressHand(card, m, element, me) {
     if (!cardsLoaded()) { loadCards(loadImage).then((ok) => { if (ok && card.isConnected) dressHand(card, m, element, me); }); return; }
     const glow = element || (me && me.type) || "", own = backsOn() ? wornBack(getGame()).art : "";
-    for (const [k, v] of [["face", partUrl("card_blank_ready", glow)], ["lit", partUrl("card_blank_lifted", glow)], ["back", partUrl(own ? `card_back_${own}` : "card_blank_resting", glow)], ["pic", partUrl(pictureFor(m, element))],
-      ["seal", partUrl(`miniseal_${element || "none"}`)], ["sign", m.power > 0 ? partUrl(m.kind === "guard" ? "sign_block" : "sign_hit") : "none"], ["wait", partUrl("sign_rest")]]) card.style.setProperty(`--lh-${k}`, v);
+    const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: [own ? `card_back_${own}` : "card_blank_resting", glow], pic: [pictureFor(m, element)],
+      seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
+    for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");
   }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
    * it gets ready (TURN_S before, so its face is there when it can be played). */
@@ -2508,6 +2510,7 @@ export function runLiveBattle(setup, vocab) {
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   function paintMoves() {
+    if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
       if (!m.id || m.full || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
       const s = v.moves.find((x) => x.id === m.id);
