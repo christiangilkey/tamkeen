@@ -374,6 +374,11 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if say_b is not None and (say_a is None or _num(say_b.get("at")) > _num(say_a.get("at"))):
         out["say"] = say_b
 
+    # The back of the battle cards (web/js/game/cardbacks.js `cardBack`): the one chosen later.
+    back_a, back_b = _obj(a.get("cardBack")), _obj(b.get("cardBack"))
+    if back_b is not None and (back_a is None or _num(back_b.get("at")) > _num(back_a.get("at"))):
+        out["cardBack"] = back_b
+
     # Adventure's saved run (adventure.js cleanRun; an ended run leaves {v: 1, over: true, at}): the newer one is kept.
     def run_of(v: Any) -> dict[str, Any] | None:
         return v if isinstance(v, dict) and v.get("v") == 1 else None

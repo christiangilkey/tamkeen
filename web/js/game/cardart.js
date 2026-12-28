@@ -1,0 +1,108 @@
+// The battle cards' pictures (prototypes papyrus_cards, cards_hand, cards_seals, cards_join, cards_foe, cards_backs; the
+// owner's pick B, 2026-12-28: magic papyrus, a dark rim and a border glowing in the attack's element). One sheet of neutral
+// pictures (cardsheet.js, made by tools/game_art/pack_cards.py); each element's colours are put in here, once.
+//
+//   loadCards(loadImage)   fetch the sheet (render.js loadImage); drawing before it is there gives null
+//   part(name, element)    one picture in an element's colours, a canvas ("" for none: the neutral greys)
+//   paper(w, h, element)   a big card's sheet of any size, its frame built from the nine tiles, never squeezed
+//   urlOf(canvas)          the same for a stylesheet
+
+import { SHEET } from "./cardsheet.js";
+
+/** Each element's [dark, middle, light], in place of the sheet's own three greys. */
+export const GLOW = {
+  ember: ["#b33831", "#ea4f36", "#fb6b1d"], tide: ["#4d65b4", "#4d9be6", "#8fd3ff"], grove: ["#165a4c", "#239063", "#91db69"],
+  spark: ["#f79617", "#f9c22b", "#fbff86"], stone: ["#694f62", "#966c6c", "#c7dcd0"], dusk: ["#6b3e75", "#905ea9", "#eaaded"],
+};
+export const PLAIN = ["#7f708a", "#9babb2", "#c7dcd0"];
+/** The other half of a card of two elements has greys of its own (reds). */
+const SECOND = ["#6e2727", "#ae2334", "#e83b3b"];
+const rgb = (hex) => parseInt(hex.slice(1), 16);
+/** What becomes what for an element, and for a second one: Map of colour -> colour, as numbers. */
+export function swapOf(element, second = "") {
+  const m = new Map();
+  if (GLOW[element]) PLAIN.forEach((c, i) => m.set(rgb(c), rgb(GLOW[element][i])));
+  const two = GLOW[second] || (second ? PLAIN : null);
+  if (two) SECOND.forEach((c, i) => m.set(rgb(c), rgb(two[i])));
+  return m;
+}
+
+let sheet = null, asked = null, made = new Map(), urls = new Map();
+export const cardsLoaded = () => !!sheet;
+/** Fetch the sheet; true when it is there. A failure is asked for again at the next call. */
+export function loadCards(loadImage) {
+  if (!asked) asked = Promise.resolve(loadImage("cards/sheet.png")).then((img) => { sheet = img || null; if (!sheet) asked = null; return !!sheet; }, () => { asked = null; return false; });
+  return asked;
+}
+const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+
+export function part(name, element = "", second = "") {
+  const at = SHEET[name];
+  if (!sheet || !at) return null;
+  const key = `${name}/${element}/${second}`;
+  if (made.has(key)) return made.get(key);
+  const [x, y, w, h] = at, c = canvasOf(w, h), g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+  const swap = swapOf(element, second);
+  if (swap.size) {
+    const d = g.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const to = p[i + 3] ? swap.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]) : undefined;
+      if (to !== undefined) { p[i] = to >> 16; p[i + 1] = (to >> 8) & 255; p[i + 2] = to & 255; }
+    }
+    g.putImageData(d, 0, 0);
+  }
+  made.set(key, c);
+  return c;
+}
+/** Frame `i` of a strip `name` whose frames are `w` wide, onto `ctx` at (x, y) in whole pixels. False: not there yet. */
+export function frame(ctx, name, element, i, w, x, y, second = "") {
+  const c = part(name, element, second);
+  if (!c) return false;
+  const n = Math.max(0, Math.min(Math.floor(c.width / w) - 1, i));
+  ctx.drawImage(c, n * w, 0, w, c.height, Math.round(x), Math.round(y), w, c.height);
+  return true;
+}
+export function urlOf(c, key = "") {
+  if (!c) return "none";
+  if (key && urls.has(key)) return urls.get(key);
+  const u = `url("${c.toDataURL()}")`;
+  if (key) { if (urls.size > 200) urls.clear(); urls.set(key, u); }
+  return u;
+}
+/** A single picture for a stylesheet. */
+export const partUrl = (name, element = "", second = "") => (sheet ? urlOf(part(name, element, second), `${name}/${element}/${second}`) : "none");
+
+/** The picture on a hand card for move `m` of `element` ("" none): one for each kind of move, two for each element's attacks
+ *  (`wide_` for a burst or a column). */
+export function pictureFor(m, element = "") {
+  if (m.style === "strike") return m.aim === "homing" ? "picture_homing" : GLOW[element] ? `picture_${m.aim === "burst" || m.aim === "column" ? "wide" : "strike"}_${element}` : "picture_tackle";
+  return `picture_${{ power: "boost" }[m.style] || m.style}`;
+}
+
+const T = 16;
+/** Where along a side of `n` tiles its torn one stands: never beside a corner; -1 for a side too short to have one. */
+export const tornAt = (n, k) => (n < 5 ? -1 : Math.min(n - 3, Math.max(2, Math.round((n - 1) * k))));
+/** The card's sheet, `w` x `h` game pixels (34 at the least): the nine tiles, three torn edges, the name's band (`band`), and
+ *  the seal of element `seal` over the band's start (`rtl`: its other end). */
+export function paper(w, h, element = "", { band = true, seal = element, rtl = false } = {}) {
+  const f = part("frame_front", element);
+  if (!f || w < 34 || h < 34) return null;
+  const c = canvasOf(w, h), g = c.getContext("2d"), nx = Math.ceil(w / T), ny = Math.ceil(h / T);
+  const tx = tornAt(nx, 0.68), ry = tornAt(ny, 0.5), bx = tornAt(nx, 0.25);
+  for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) g.drawImage(f, T, T, T, T, i * T, j * T, T, T);
+  const edge = (torn, sx, sy, x, y) => { const p = torn && part(torn, element); g.clearRect(x, y, T, T); if (p) g.drawImage(p, x, y); else g.drawImage(f, sx, sy, T, T, x, y, T, T); };
+  for (let i = 1; i < nx - 1; i++) { edge(i === tx && "frame_front_tear_t", T, 0, i * T, 0); edge(i === bx && "frame_front_tear_b", T, 2 * T, i * T, h - T); }
+  for (let j = 1; j < ny - 1; j++) { edge("", 0, T, 0, j * T); edge(j === ry && "frame_front_tear_r", 2 * T, T, w - T, j * T); }
+  for (const [sx, x] of [[0, 0], [2 * T, w - T]]) for (const [sy, y] of [[0, 0], [2 * T, h - T]]) { g.clearRect(x, y, T, T); g.drawImage(f, sx, sy, T, T, x, y, T, T); }
+  if (band) {
+    const b = part("name_band", element), bw = w - 18, wax = seal && part(`seal_${seal}`);
+    g.drawImage(b, 0, 0, 6, 14, 9, 9, 6, 14);
+    g.drawImage(b, 6, 0, 36, 14, 15, 9, bw - 12, 14);
+    g.drawImage(b, 42, 0, 6, 14, 9 + bw - 6, 9, 6, 14);
+    if (wax) g.drawImage(wax, rtl ? w - 7 - 16 : 7, 8);
+  }
+  return c;
+}
+/** For the tests. */
+export const forgetCards = () => { sheet = null; asked = null; made = new Map(); urls = new Map(); };

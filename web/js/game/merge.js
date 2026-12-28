@@ -336,6 +336,10 @@ export function combine(mine, theirs) {
   const sayA = obj(a.say), sayB = obj(b.say);
   if (sayB && (!sayA || num(sayB.at) > num(sayA.at))) out.say = sayB;
 
+  // The back of the battle cards (cardbacks.js `cardBack`): the one chosen later.
+  const backA = obj(a.cardBack), backB = obj(b.cardBack);
+  if (backB && (!backA || num(backB.at) > num(backA.at))) out.cardBack = backB;
+
   // Adventure's saved run (adventure.js cleanRun, saved at a Waystone; an ended run leaves {v: 1, over: true, at}): a run
   // isn't joined, the newer one is kept, so a run ended on one device doesn't come back from an older copy.
   const runOf = (v) => (obj(v) && v.v === 1 ? v : null);

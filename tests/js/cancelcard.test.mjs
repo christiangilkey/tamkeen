@@ -87,7 +87,7 @@ test("a held attack that asks a card (adv_card_moments): Cancel drops it, \"with
   };
   assert.equal(go(true), 0);
   assert.ok(go(false) > 0);
-  assert.match(ADV, /leave\.onclick = \(\) => \{ const d = dock; leave\.hidden = true; a\.cancelCards = false; if \(d\) d\.close\(\); a\.cancelCards = CANCEL; \};/);
+  assert.match(ADV, /leave\.onclick = \(\) => \{ if \(cardsBusy\(\)\) return; const d = dock; leave\.hidden = true; a\.cancelCards = false; if \(d\) d\.close\(\); a\.cancelCards = CANCEL; \};/);
 });
 
 test("free attacks stay free in that second; a finishing move's cards already answered are kept", () => {

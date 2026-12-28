@@ -518,7 +518,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
   const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
   assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
-  assert.match(RP, /evenLuck = false, hold = null, same = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
+  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
   // the run's screen: the list lives for the visit to the area, only with the switch; the thing's cards hold, the
   // fight's single card does not; done, the cards close after the check that waited
   assert.match(UI, /\nconst OWED = \[\];\nfunction makeHud\(/, "one list for the whole visit, not one for each area");

@@ -1,0 +1,112 @@
+// The four moves as a hand of cards (prototype cards_hand; web/js/game/cardhand.js, app.css "a hand of cards"): every tap
+// plays the card under the finger and only that one, once; two thumbs; hold, flick and slide; sizes; hidden.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { CROSS_PX, FLICK_MS, FLICK_PX, LOW, handFingers } from "../../web/js/game/cardhand.js";
+import { SHEET } from "../../web/js/game/cardsheet.js";
+import { GLOW, pictureFor } from "../../web/js/game/cardart.js";
+import { MOVES } from "../../web/js/game/data.js";
+import { PROTOTYPES } from "../../web/js/prototype.js";
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const CSS = read("web/css/app.css"), LIVE = read("web/js/game/livebattle-ui.js"), PART = CSS.slice(CSS.indexOf("a hand of cards (prototype cards_hand)"));
+
+/** A hand on a phone 360 wide: four strips of 86 by 120. */
+function hand({ empty = [] } = {}) {
+  const strips = [0, 1, 2, 3].map((i) => ({ left: 8 + i * 86, right: 8 + (i + 1) * 86, top: 500, bottom: 620 })), log = [];
+  const f = handFingers({ strips: () => strips, can: (i) => !empty.includes(i), hold: (i, id) => log.push(`hold ${i}`), drop: (id) => log.push("drop"), play: (i, id) => log.push(`play ${i}`), lift: (l) => { f.lifted = l; } });
+  return { f, log, strips, played: () => log.filter((x) => x.startsWith("play")).map((x) => Number(x.slice(5))) };
+}
+
+test("a thousand quick taps all over the hand: each plays its own card, once, however the finger rolls", () => {
+  const { f, played, strips } = hand();
+  const want = [];
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 1000; k++) {
+    const x = 9 + rnd() * 342, y = 501 + rnd() * 118, i = strips.findIndex((s) => x >= s.left && x < s.right);
+    want.push(i);
+    f.down(1, x, y, k * 100); f.move(1, x + (rnd() * 2 - 1) * (CROSS_PX - 1), y + rnd() * 9 - 4, k * 100 + 30); f.up(1, x, y);
+  }
+  assert.deepEqual(played(), want);
+});
+
+test("two thumbs at once are each their own", () => {
+  const { f, played } = hand();
+  f.down(1, 30, 560, 0); f.down(2, 330, 560, 20); assert.deepEqual(f.lifted, [0, 3]);
+  f.up(2, 330, 560); f.down(2, 200, 560, 60); f.up(1, 30, 560); f.up(2, 200, 560);
+  assert.deepEqual(played(), [3, 0, 2]);
+  assert.deepEqual(f.lifted, []);
+});
+
+test("a flick up plays at once and the letting go plays nothing more; a slow drag up is a plain press", () => {
+  const { f, played } = hand();
+  f.down(1, 130, 560, 0); f.move(1, 134, 560 - FLICK_PX, 120); assert.deepEqual(played(), [1]);
+  f.up(1, 134, 480); assert.deepEqual(played(), [1]);
+  f.down(1, 130, 560, 1000); f.move(1, 130, 500, 1000 + FLICK_MS + 50); assert.deepEqual(played(), [1]); f.up(1, 130, 500); assert.deepEqual(played(), [1, 1]);
+});
+
+test("sliding picks: the next card lifts, let go it is played, let go low it goes back", () => {
+  const { f, log, played, strips } = hand();
+  const low = strips[0].top + 120 * LOW + 5;
+  f.down(1, 80, 550, 0); f.move(1, 94 + CROSS_PX - 1, 550, 40); assert.deepEqual(f.lifted, [0], "a rolling finger keeps its card");
+  f.move(1, 94 + CROSS_PX + 2, 550, 60); assert.deepEqual(f.lifted, [1]);
+  assert.deepEqual(log, ["hold 0", "drop", "hold 1"], "the first stops charging, the second starts");
+  f.up(1, 110, 550); assert.deepEqual(played(), [1]);
+  f.down(1, 40, 550, 0); f.move(1, 200, 550, 90); f.up(1, 200, low); assert.deepEqual(played(), [1], "put back");
+  f.down(1, 40, low, 0); f.up(1, 40, low); assert.deepEqual(played(), [1, 0], "a plain tap low on a card plays it");
+});
+
+test("an empty place is passed over, a finger taken away plays nothing", () => {
+  const { f, played } = hand({ empty: [2] });
+  assert.equal(f.down(1, 220, 560, 0), false);
+  f.down(1, 130, 560, 0); f.move(1, 220, 560, 50); assert.deepEqual(f.lifted, [1]); f.cancel(1); f.up(1, 220, 560);
+  f.down(1, 130, 560, 0); f.clear(); f.up(1, 130, 560);
+  assert.deepEqual(played(), []);
+});
+
+test("a card that filled and went off isn't played again as the finger lets go; the click after a press is no press", () => {
+  assert.match(LIVE, /const held = charging\.delete\(id\); if \(pressing && pressing\.pointer === id\) letGo\(\); else if \(!held && moveEls\[i\]\) use\(/);
+  assert.match(LIVE, /if \(HAND && e\.detail > 0\) return;/);
+});
+
+test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
+  assert.match(PART, /grid-auto-columns: minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)[^}]*gap: 0;/);
+  const px = [...PART.matchAll(/--lh-px: (?:clamp\()?([\d.]+)px/g)].map((m) => Number(m[1])); // (the least of each)
+  assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
+  assert.ok((360 - 16) / 4 >= 76);
+});
+
+test("less movement: the cards change in place; right to left the fan leans the other way", () => {
+  const calm = PART.slice(PART.indexOf("prefers-reduced-motion"));
+  assert.match(calm, /transition: none; animation: none;/);
+  for (const [i, deg] of [[1, 5], [2, 2], [3, -2], [4, -5]]) assert.ok(PART.includes(`html[dir="rtl"] .cards-hand .lb-move:nth-child(${i}) .lh-card { --lean: ${deg}deg;`));
+});
+
+test("hidden: only with its own switch and papyrus_cards, and each rule needs its class", () => {
+  assert.equal(PROTOTYPES.cards_hand.released, false);
+  assert.match(LIVE, /const HAND = feature\("cards_hand"\) && feature\("papyrus_cards"\) &&/);
+  for (const line of PART.split("\n").filter((l) => /^[.h][^{]*\{/.test(l))) assert.match(line, /cards-hand|\.lh-|\.pc-/, line.slice(0, 80));
+});
+
+test("every move has a picture on its card, and every picture is the art team's", () => {
+  for (const m of MOVES) for (const e of [m.element || "", ...(m.own ? Object.keys(GLOW) : [])]) assert.ok(SHEET[pictureFor(m, e)], `${m.id} ${e}`);
+  assert.equal(new Set(MOVES.flatMap((m) => (m.own ? Object.keys(GLOW) : [m.element || ""]).map((e) => pictureFor(m, e)))).size, 22);
+  for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
+});
+
+test("all four cards are whole on a phone, leaning, ready or resting, and none hides its neighbour's name or numbers: 360 to 430 wide", () => {
+  const num = (re) => Number(re.exec(PART)[1]);
+  const lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
+  const [, least, vw, most] = /--lh-px: clamp\(([\d.]+)px, ([\d.]+)vw, ([\d.]+)px\)/.exec(PART).map(Number);
+  for (const screen of [360, 375, 390, 412, 430]) {
+    const px = Math.max(least, Math.min(most, (screen * vw) / 100)), w = 33 * px, h = 46 * px, strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip, a = (-lean * Math.PI) / 180;
+    assert.ok(strip >= 76 && h >= 96, "a finger's strip");
+    const corners = [[-w / 2 - 2 * px, -2 * px], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]); // (the first with its seal, which stands out of it)
+    const left = mid + Math.min(...corners.map((c) => c[0]));
+    assert.ok(left >= 0, `${screen}: ${left}`);
+    assert.ok(Math.max(...corners.map((c) => c[1])) + low + 8 <= h + 12 + 8, "resting: over the hand's foot"); // (--s-8 lower; --lh-high; the clip)
+    assert.ok(w - strip <= 4.5 * px, `${screen}: the next card covers ${w - strip}`); // (the name and the numbers end 4.5 and 6 of its pixels from the edge)
+  }
+  assert.match(PART, /grid-template-columns: none;/, "four strips of one width: the buttons' own two columns are not kept");
+});
