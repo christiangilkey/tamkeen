@@ -2,20 +2,22 @@
 // pictures; approved by the owner 2026-12-27). It takes the place of the `storm` row of advboss-dress2.js, which still
 // draws the rods; till a picture is in, or with adv_boss_art off, that row draws him as before.
 //
-// He comes out of the hole at the end of his lamp's spout. That hole is his place on the ground (CELL.at): when he turns,
-// he and his smoke turn, the lamp never does. A strip has a row for each way he faces and each state of wear, so he is
-// drawn whole, in one piece, true pixels only. Worn down: his smoke is thinner and darker, the lamp rattles.
+// He comes out of the hole at the end of his lamp's spout. The middle of the lamp's foot is his place on the ground
+// (CELL.at). Every strip faces left; facing right the whole picture is mirrored, lamp and smoke too (the owner: his smoke
+// must be seen to come out of the spout). With nothing else to do he swings round over the lamp first (TURN_S). A row for
+// each state of wear. Worn down: his smoke is thinner and darker, the lamp rattles.
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, BOSS_ART, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.marid.dir;
-export const CELL = { w: 144, h: 127, at: [64, 124], tall: 118 };
+export const CELL = { w: 142, h: 127, at: [48, 124], tall: 118, head: 30 }; // (head: how far behind his place his head is)
+export const TURN_S = 0.24; // (three pictures)
 export const REST_S = 0.7, JOLT_S = 0.45, PULL_S = 1.3, HURLED = 0.84; // (s after a landing till he is himself again; his own bolt in him; the rods torn out; the share of the warning at which the rod leaves his hand)
 /** His fists in a picture, facing left: with a rod in them (attack_rod's first four; tear_rods), with sparks at them. */
 const FIST = [[50, 11], [57, 10], [60, 10], [60, 10]], FISTS = [[43, 12], [49, 11], [103, 11], [109, 12]], TIPS = { marid_bolt: [[119, 46]], marid_call: [[8, 11], [120, 13]] };
 /** A point of a picture facing left, as an offset from his place, the way he faces now. */
-export const handAt = ([x, y], face) => [face > 0 ? 121 - x + 22 - 64 : x - 64, y - 124];
+export const handAt = ([x, y], face) => [face > 0 ? 36 - x : x - 36, y - 124];
 /** How worn: 0 whole, 1 under half his health, 2 under a quarter. */
 export const wearOf = (f) => (f.hp <= f.max * 0.25 ? 2 : f.hp <= f.max * 0.5 ? 1 : 0);
 /** Which picture he wears: {strip, i}. `u`: how much of the warning is over (null: no attack); `since`: s since an attack of
@@ -43,7 +45,7 @@ export function maridDress({ ctx, want, base, flying, jag }) {
   const ART = artPlayer({ ctx, want }), live = new Map(), file = (n) => `${DIR}${n}.png`;
   let asked = false;
   const askAll = () => { if (!asked) { asked = true; for (const n of BOSS_ART.marid.files) want(file(n)); } }; // (all at once as he comes, so no attack's first picture is late)
-  const memo = (f) => { let m = live.get(f.id); if (!m) { live.set(f.id, (m = { move: null, landed: null, hitAt: -1e9, hurt: false })); if (live.size > 8) live.delete(live.keys().next().value); } return m; };
+  const memo = (f) => { let m = live.get(f.id); if (!m) { live.set(f.id, (m = { move: null, landed: null, hitAt: -1e9, hurt: false, face: f.face, turnAt: -1e9 })); if (live.size > 8) live.delete(live.keys().next().value); } return m; };
   /** What he is doing, kept over the moment his attack is over: {u, move, since}. */
   function doing(f, now) {
     const m = memo(f), a = f.act, u = a ? a.t / Math.max(0.01, a.warnEnd) : null;
@@ -52,12 +54,21 @@ export function maridDress({ ctx, want, base, flying, jag }) {
     m.hurt = f.hurt;
     return { u: a && u < 1 ? u : null, move: m.move, since: m.landed == null ? null : (now - m.landed) / 1000, lit: lightAt(now - m.hitAt) };
   }
-  const own = (strip, i, row, lit = false) => { const img = want(file(strip)); return img ? { own: true, name: "marid", img, i, row, lit, size: CELL.h } : null; };
+  const own = (strip, i, row, face, lit = false, out = 1) => { const img = want(file(strip)); return img ? { own: true, name: "marid", img, i, row, lit, flip: face > 0, mid: (face > 0 ? -1 : 1) * R(CELL.head * out), size: CELL.h } : null; };
+  /** Which way he is drawn now, and how far round he is (0, 1, 2: the pictures of the swing; null: not swinging). Never while he warns, strikes or is struck: then he faces where he must at once. */
+  function facing(f, now, free) {
+    const m = memo(f), k = Math.floor(((now - m.turnAt) / (TURN_S * 1000)) * 3);
+    if (free && k >= 0 && k < 3) return { face: k < 2 ? -m.face : m.face, k };
+    if (f.face !== m.face) { m.face = f.face; m.turnAt = free && !wantsCalm() ? now : -1e9; if (m.turnAt === now) return { face: -m.face, k: 0 }; } else if (!free) m.turnAt = -1e9;
+    return { face: m.face, k: null };
+  }
   const scene = (f) => sceneFrame(SCENES.marid, { came: f.show.came, now: f.show.now || 0, leaveT: f.leaving ? f.leaveT || 0 : null }, wantsCalm());
   function cell(fr, x, y, rim) {
     const cols = R(fr.img.width / CELL.w), src = fr.lit ? litOf(fr.img) : fr.img, [ax, ay] = CELL.at;
-    if (rim > 0) { ctx.save(); ctx.globalAlpha *= rim; ctx.drawImage(outlineOf(fr.img, cols), fr.i * (CELL.w + 2), fr.row * CELL.h, CELL.w + 2, CELL.h + 2, x - ax - 1, y - ay - 1, CELL.w + 2, CELL.h + 2); ctx.restore(); }
-    ctx.drawImage(src, fr.i * CELL.w, fr.row * CELL.h, CELL.w, CELL.h, x - ax, y - ay, CELL.w, CELL.h);
+    ctx.save(); ctx.translate(x, y); if (fr.flip) ctx.scale(-1, 1);
+    if (rim > 0) { ctx.save(); ctx.globalAlpha *= rim; ctx.drawImage(outlineOf(fr.img, cols), fr.i * (CELL.w + 2), fr.row * CELL.h, CELL.w + 2, CELL.h + 2, -ax - 1, -ay - 1, CELL.w + 2, CELL.h + 2); ctx.restore(); }
+    ctx.drawImage(src, fr.i * CELL.w, fr.row * CELL.h, CELL.w, CELL.h, -ax, -ay, CELL.w, CELL.h);
+    ctx.restore();
   }
   const dark = (x, y, rx, ry, a = 0.4) => { ctx.fillStyle = `rgba(20, 10, 38, ${a})`; ctx.beginPath(); ctx.ellipse(R(x), R(y), rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
   /** The bolt along its way: its three pictures end to end, another one first every tenth of a second. */
@@ -78,16 +89,18 @@ export function maridDress({ ctx, want, base, flying, jag }) {
     early: askAll, // (asked for as soon as his area is on the screen: he comes out in one second, too short to wait for them)
     frame(f, now) {
       askAll();
-      const k = scene(f), row = f.face > 0 ? 1 : 0;
-      if (k != null) return own("rise", k, row) || (base.frame && base.frame(f, now));
+      const k = scene(f);
+      if (k != null) { const m = memo(f); m.face = f.face; m.turnAt = -1e9; return own("rise", k, 0, f.face) || (base.frame && base.frame(f, now)); }
       const d = doing(f, now), p = maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
-      return own(p.strip, p.i, row * 3 + wearOf(f), d.lit) || (base.frame && base.frame(f, now));
+      const t = facing(f, now, p.strip === "idle" || p.strip === "move");
+      if (t.k != null) { const fr = own("turn", t.k === 1 ? 1 : 0, wearOf(f), t.face, d.lit, t.k === 1 ? 0 : 0.5); if (fr) return fr; }
+      return own(p.strip, p.i, wearOf(f), t.face, d.lit) || (base.frame && base.frame(f, now));
     },
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);
       const k = scene(f);
-      dark(x - 28, y, 30, 6); // (his lamp's own shadow, where it stands)
-      if (k == null || k > 2) { ctx.fillStyle = "rgba(14, 175, 155, .2)"; ctx.beginPath(); ctx.ellipse(x + (f.face > 0 ? -20 : 8), y - 1, 40, 10, 0, 0, Math.PI * 2); ctx.fill(); }
+      dark(x, y, 30, 6); // (his lamp's own shadow, where it stands)
+      if (k == null || k > 2) { ctx.fillStyle = "rgba(14, 175, 155, .2)"; ctx.beginPath(); ctx.ellipse(x + fr.mid, y - 1, 40, 10, 0, 0, Math.PI * 2); ctx.fill(); }
       cell(fr, x, y, 0.8);
       return CELL.tall;
     },
@@ -109,14 +122,14 @@ export function maridDress({ ctx, want, base, flying, jag }) {
         else if (z.move === "marid_throw") ART.landed(z, calm);
       }
       if (s.back) { // back up the line, out of the rod and into him
-        const b = s.back, k = clamp((T - b.at) / JOLT_S), y1 = f.y - 70, k0 = calm ? 0 : clamp(k * 1.3 - 0.35), k1 = calm ? 1 : clamp(k * 1.3 + 0.25), on = (q) => [b.x0 + (f.x - b.x0) * q, b.y0 + (y1 - b.y0) * q];
+        const b = s.back, k = clamp((T - b.at) / JOLT_S), x1 = f.x - face * CELL.head, y1 = f.y - 70, k0 = calm ? 0 : clamp(k * 1.3 - 0.35), k1 = calm ? 1 : clamp(k * 1.3 + 0.25), on = (q) => [b.x0 + (x1 - b.x0) * q, b.y0 + (y1 - b.y0) * q];
         if (k0 < 1) bolt(...on(k0), ...on(k1), now);
-        if (k > 0.5) play(FX.small, (k - 0.5) * 1.39, f.x, y1);
+        if (k > 0.5) play(FX.small, (k - 0.5) * 1.39, x1, y1);
       }
       if (s.snap) { const k = clamp((T - s.snap.at) / 0.6); for (let q = 0; q < 6; q++) { ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(R(s.snap.x + (q - 2.5) * 11 * k * 2), R(s.snap.y - 8 - q * 5 - 30 * Math.sin(Math.PI * k))); ctx.fillStyle = "#2e222f"; ctx.fillRect(-2, -5, 5, 10); ctx.fillStyle = "#7f708a"; ctx.fillRect(-1, -4, 3, 8); ctx.restore(); } } // (a rod that caught one breaks, from half his health on)
       if (s.pull) { // out of the ground with them: into his fists, held up high, and gone into his smoke
         const k = clamp((T - s.pull.at) / PULL_S), e = clamp(k / 0.3), ease = e * e * (3 - 2 * e);
-        if (k < 0.78) s.pull.rods.forEach((r, q) => { const [hx, hy] = hand(FISTS[q % 4], -1), y0 = r.y - 24, y1 = hy - 16; flying(r.x + (hx - r.x) * ease, y0 + (y1 - y0) * ease - (calm ? 0 : 26 * Math.sin(Math.PI * e)), calm ? 0 : (1 - ease) * 5, now); });
+        if (k < 0.78) s.pull.rods.forEach((r, q) => { const [hx, hy] = hand(FISTS[q % 4]), y0 = r.y - 24, y1 = hy - 16; flying(r.x + (hx - r.x) * ease, y0 + (y1 - y0) * ease - (calm ? 0 : 26 * Math.sin(Math.PI * e)), calm ? 0 : (1 - ease) * 5, now); });
       }
       if (u != null && a.move === "marid_throw" && !s.pull) {
         const z = (v.zones || []).find((q) => q.foe === f.id && q.move === "marid_throw" && !q.landed);

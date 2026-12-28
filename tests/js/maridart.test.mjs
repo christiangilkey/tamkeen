@@ -6,31 +6,39 @@ import fs from "node:fs";
 import { pngPixels } from "./pngpixels.mjs";
 
 globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null), setItem() {}, removeItem() {} };
-let calm = false; globalThis.matchMedia = () => ({ matches: calm });
+let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
 const puts = [], pen = () => new Proxy({ canvas: { width: 400, height: 400 }, globalAlpha: 1, drawImage: (img, ...a) => puts.push([img && img.file, ...a]) }, { get: (o, k) => (k in o ? o[k] : k === "getImageData" ? () => ({ data: new Uint8ClampedArray(4) }) : k === "measureText" ? () => ({ width: 10 }) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: pen }) };
 const B = await import("../../web/js/game/bossart.js"), M = await import("../../web/js/game/advboss-marid-draw.js"), S = await import("../../web/js/game/advboss-marid.js");
 const { bossDress } = await import("../../web/js/game/advboss-dress.js"), { HIT_R } = await import("../../web/js/game/crowdbattle.js");
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
-const FRAMES = { idle: 8, move: 8, warn: 7, attack_bolt: 7, attack_call: 8, attack_rod: 7, tear_rods: 8, hurt: 7, rise: 12 };
+const FRAMES = { idle: 8, move: 8, warn: 7, attack_bolt: 7, attack_call: 8, attack_rod: 7, tear_rods: 8, hurt: 7, rise: 12, turn: 2 };
 
 test("his strips are cut as the code reads them, a clear edge round every picture for the pale line", () => {
   for (const [n, count] of Object.entries(FRAMES)) {
-    const { px, w, h } = read(`boss/marid_lamp/${n}.png`), rows = n === "rise" ? 2 : 6;
+    const { px, w, h } = read(`boss/marid_lamp/${n}.png`), rows = n === "rise" ? 1 : 3;
     assert.deepEqual([w, h], [M.CELL.w * count, M.CELL.h * rows], n);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3]) { const cx = x % M.CELL.w, cy = y % M.CELL.h; assert.ok(cx > 0 && cy > 0 && cx < M.CELL.w - 1 && cy < M.CELL.h - 1, `${n} ${x},${y}`); }
   }
 });
-test("his lamp never moves as he turns, and his smoke starts at the hole in its spout", () => {
-  for (const n of ["idle", "move", "attack_call", "hurt"]) {
-    const { px, w } = read(`boss/marid_lamp/${n}.png`), at = (i, row, x, y) => { const q = ((row * M.CELL.h + y) * w + i * M.CELL.w + x) * 4; return px[q + 3] ? [px[q], px[q + 1], px[q + 2]].join() : ""; };
-    const teal = new Set(["11,94,101", "11,138,143", "14,175,155", "48,225,185"]);
-    for (let i = 0; i < FRAMES[n]; i++) for (const row of [0, 3]) {
-      for (let x = 4; x < 48; x++) for (const y of [108, 112, 120]) assert.equal(!!at(i, row, x, y), !!at(0, 0, x, y), `${n} ${i} row ${row}: the lamp at ${x},${y}`);
-      let near = false; for (let y = 86; y < 100; y++) for (let x = M.CELL.at[0] - 9; x <= M.CELL.at[0] + 7; x++) near ||= teal.has(at(i, row, x, y));
-      assert.ok(near, `${n} ${i} row ${row}: smoke at the hole`);
+test("his smoke starts at the hole in the spout in every picture, and nothing of him lies over the lamp's lid or handle", () => {
+  const teal = new Set(["11,94,101", "11,138,143", "14,175,155", "48,225,185"]), lamp = read("boss/marid_lamp/rise.png");
+  for (const n of ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "turn"]) {
+    const { px, w } = read(`boss/marid_lamp/${n}.png`), hue = (i, row, x, y) => { const q = ((row * M.CELL.h + y) * w + i * M.CELL.w + x) * 4; return px[q + 3] ? [px[q], px[q + 1], px[q + 2]].join() : ""; };
+    for (let i = 0; i < FRAMES[n]; i++) for (let row = 0; row < 3; row++) {
+      let near = false; for (let y = 84; y < 100; y++) for (let x = M.CELL.at[0] + 18; x <= M.CELL.at[0] + 38; x++) near ||= teal.has(hue(i, row, x, y)); assert.ok(near, `${n} ${i} row ${row}: smoke at the hole`);
+      for (let y = 88; y < 124; y++) for (let x = M.CELL.at[0] - 32; x < M.CELL.at[0] + 12; x++) if (lamp.px[(y * lamp.w + x) * 4 + 3]) assert.ok(!teal.has(hue(i, row, x, y)), `${n} ${i} row ${row}: his smoke over the lamp at ${x},${y}`);
     }
   }
+});
+test("turning: three pictures round over the lamp, at rest only; at once when he warns, and with less movement", () => {
+  const { D } = screen(), at = (f, now) => { const fr = D.frame(f, now); return [fr.img.file.split("/").pop(), fr.i, fr.flip]; };
+  const f = foe(); assert.equal(at(f, 1000)[2], false); f.face = 1;
+  assert.deepEqual([1100, 1190, 1270].map((t) => at(f, t)), [["turn.png", 0, false], ["turn.png", 1, false], ["turn.png", 0, true]]); assert.deepEqual([at(f, 1345)[0], at(f, 1345)[2]], ["idle.png", true]);
+  f.face = -1; f.act = { move: "marid_bolt", t: 0.1, warnEnd: 0.8 }; assert.deepEqual([at(f, 2000)[0], at(f, 2000)[2]], ["warn.png", false]);
+  f.act = null; f.face = 1; at(f, 9000); f.act = { move: "marid_call", t: 0.1, warnEnd: 0.8 }; assert.deepEqual([at(f, 9100)[0], at(f, 9100)[2]], ["attack_call.png", true], "a warning cuts the swing short");
+  calm = true; const g = foe({ id: 9, face: 1 }); at(g, 19000); g.face = -1; assert.deepEqual([at(g, 20000)[0], at(g, 20000)[2]], ["idle.png", false]); calm = false;
+  assert.deepEqual(M.handAt([10, 20], -1), [-26, -104]); assert.deepEqual(M.handAt([10, 20], 1), [26, -104]);
 });
 test("what lands is never wider than what it hurts", () => {
   const wide = (f, w, h, ax) => { const o = read(f); let m = 0; for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (o.px[(y * o.w + x) * 4 + 3]) m = Math.max(m, Math.abs((x % w) + 0.5 - ax)); return m; };
@@ -66,8 +74,8 @@ function screen(have = () => true) {
 }
 const foe = (o = {}, show = {}) => ({ id: 1, boss: "marid", x: 200, y: 200, face: -1, hp: 650, max: 650, act: null, show: { storm: "well", rods: [], back: null, came: 0, now: 5, ...show }, ...o });
 test("on the screen: his own pictures, all asked for at once; the row for the way he faces and how worn he is", () => {
-  const { asked, D } = screen(), cellOf = (f) => { puts.length = 0; const fr = D.frame(f, 1000); assert.equal(D.picture(f, 1000, fr, 200, 200), M.CELL.tall); const p = puts.find((q) => q[0] && q[0].startsWith("boss/marid_lamp/") && q[4] === M.CELL.h); return [p[0].split("/").pop(), p[1] / M.CELL.w, p[2] / M.CELL.h, p[5], p[6]]; };
-  assert.deepEqual(cellOf(foe()).slice(2), [0, 136, 76]); assert.equal(cellOf(foe({ face: 1 }))[2], 3); assert.equal(cellOf(foe({ face: 1, hp: 100 }))[2], 5); assert.equal(cellOf(foe({ hp: 300 }))[2], 1);
+  const { asked, D } = screen(), cellOf = (f) => { puts.length = 0; const fr = D.frame(f, 1000); assert.equal(D.picture(f, 1000, fr, 200, 200), M.CELL.tall); const p = puts.find((q) => q[0] && q[0].startsWith("boss/marid_lamp/") && q[4] === M.CELL.h); return [p[0].split("/").pop(), p[1] / M.CELL.w, p[2] / M.CELL.h, p[5], p[6], fr.flip]; };
+  assert.deepEqual(cellOf(foe()).slice(2), [0, -48, -124, false]); assert.deepEqual(cellOf(foe({ id: 2, face: 1 })).slice(2), [0, -48, -124, true]); assert.equal(cellOf(foe({ id: 3, face: 1, hp: 100 }))[2], 2); assert.equal(cellOf(foe({ hp: 300 }))[2], 1);
   for (const f of B.bossArtFiles("marid").filter((q) => !/burst|sky|bolt\.png|dust/.test(q))) assert.ok(asked.has(f), f);
   assert.deepEqual(cellOf(foe({}, { came: undefined })).slice(0, 3), ["rise.png", 0, 0]);
   const gone = foe({ leaving: true, leaveT: 1 }), fr = D.falls(gone, 1000); assert.ok(fr.own && fr.i === 0);
@@ -90,3 +98,8 @@ test("a lamp, not a bottle: no word of his shown with the switch on says bottle,
   const lid = Array.isArray(ITEMS) ? ITEMS.find((q) => q.id === "marid_stopper") : ITEMS.marid_stopper; said.push(lid.name, lid.lore);
   for (const s of said) assert.ok(typeof s === "string" && !bad.test(s), s);
 });
+test("the far storm glows once at the picture's top edge, softly: it never fills the picture", async () => {
+  const { airDrawer, FAR_GLOW } = await import("../../web/js/game/advair-draw.js"), src = fs.readFileSync(new URL("../../web/js/game/advair-draw.js", import.meta.url), "utf8");
+  assert.ok(airDrawer && FAR_GLOW.s >= 2 && FAR_GLOW.a <= 0.2); const f = src.slice(src.indexOf("    flash(v,"), src.indexOf("    drips(v,")); assert.ok(!f.includes("fillRect(v.x, v.y, v.w")); assert.ok(f.includes("glow("));
+});
+test("the Muffle says lamp too", async () => { const { SCRIPT } = await import("../../web/js/game/muffle-script.js"); assert.match(SCRIPT.find((l) => l.id === "hall-27").en, /storm in a lamp/); });

@@ -220,7 +220,7 @@ export function rigDrawer({ ctx, want }) {
     boss_rest: { layer: "things", draw(g, t, now, w, v) {
       const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(A.file);
       if (!img) return;
-      shade(t.x - 28, t.y, 30, 6); ctx.drawImage(img, 0, 0, A.w, A.h, Math.round(t.x) - A.at[0], Math.round(t.y) - A.at[1], A.w, A.h);
+      shade(t.x, t.y, 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
     } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */

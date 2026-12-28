@@ -7,7 +7,7 @@
 export const BOSS_ART = {
   witness: { dir: "boss/stone_witness/", files: ["parts/block_base", "parts/block_cap", "parts/block_chest", "parts/block_head", "parts/limb_foot", "parts/limb_lower", "parts/limb_upper", "parts/limb_upper_lit", "parts/limb_lower_lit",
     "disc", "stamp_burst", "crack", "sweep_dust", "disc_dust", "steps", "court_stone", "hand_words", "fold_dust", "wake_dust", "plinth"] },
-  marid: { dir: "boss/marid_lamp/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "rise", "bolt", "burst", "burst_small", "sky_bolt", "rod_dust"] },
+  marid: { dir: "boss/marid_lamp/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "rise", "turn", "bolt", "burst", "burst_small", "sky_bolt", "rod_dust"] },
 };
 export const bossArtFiles = (id = null) => Object.values(id ? { [id]: BOSS_ART[id] } : BOSS_ART).flatMap((b) => b.files.map((f) => `${b.dir}${f}.png`));
 /** Whether this file is one of them: only these are ever asked for. */
@@ -61,7 +61,7 @@ export function litOf(img) {
  * `out` of its leaving; what is left then stays). Its first picture is what is there before and after: the Marid's lamp.
  * `calm`: with less movement asked for, only these. `spot`: that first picture stays on the ground for good (`boss_rest`). */
 export const SCENES = {
-  marid: { file: "boss/marid_lamp/rise.png", w: 144, h: 127, at: [64, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
+  marid: { file: "boss/marid_lamp/rise.png", w: 142, h: 127, at: [48, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
 };
 /** Which picture of its coming or going a boss wears, or null: neither (it fights). `came`: when it woke (undefined: not
  * yet, it waits as its first picture), `now`: the fight's clock; `leaveT`: 0 to 1 as it goes, null while it doesn't. */

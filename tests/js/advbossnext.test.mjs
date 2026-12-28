@@ -27,7 +27,7 @@ const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, sp
 const until = (a, secs, ok) => { let got = false; run(a, secs, () => (got = !!ok())); return got; };
 
 test("no road rises just below the lamp a beaten Marid leaves, where its label would hide it", () => {
-  const all = { cols: 80, rows: 80, tile: 16, stand: () => true, starts: [{ x: 640, y: 700 }], near: { x: 640, y: 640 }, count: 3 }, hid = (d) => Math.abs(616 - d.x) < 100 && d.y > 616 && d.y < 770;
+  const all = { cols: 80, rows: 80, tile: 16, stand: () => true, starts: [{ x: 640, y: 700 }], near: { x: 640, y: 640 }, count: 3 }, hid = (d) => Math.abs(640 - d.x) < 100 && d.y > 616 && d.y < 770;
   const at = doorSpots({ ...all, things: [{ kind: "boss_rest", x: 640, y: 640 }] }); assert.equal(at.length, 3); assert.ok(!at.some(hid));
   assert.deepEqual(doorSpots({ ...all, things: [{ kind: "satchel", x: 100, y: 100 }] }), doorSpots({ ...all, things: [] }), "without one, as before");
 });
@@ -36,7 +36,7 @@ test("the Marid's own rods: none of them stands on his lamp; beaten, he leaves i
     const { a, f } = open("storm", seed); run(a, 0.3); const own = f.adv.rods.slice(-STORM.rods);
     assert.ok(f.adv.rods.length >= 3); assert.ok(f.show.came >= 0);
     const levels = new Set((f.adv.levels || []).map((r) => `${r.x},${r.y}`));
-    for (const r of own) if (!levels.has(`${r.x},${r.y}`)) assert.ok(!(r.x > f.home.x - 74 && r.x < f.home.x + 6 && r.y > f.home.y - 30 && r.y < f.home.y + 14), `seed ${seed}: a rod at ${r.x - f.home.x},${r.y - f.home.y}`);
+    for (const r of own) if (!levels.has(`${r.x},${r.y}`)) assert.ok(!(Math.abs(r.x - f.home.x) < 44 && r.y > f.home.y - 30 && r.y < f.home.y + 14), `seed ${seed}: a rod at ${r.x - f.home.x},${r.y - f.home.y}`);
     if (seed === 1) { strike(a, f, 1e5); const t = a.things.filter((q) => q.kind === "boss_rest"); assert.equal(t.length, 1); assert.ok(t[0].secret && t[0].x === Math.round(f.x) && t[0].y === Math.round(f.y)); }
   }
 });

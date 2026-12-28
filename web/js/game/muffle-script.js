@@ -35,6 +35,7 @@
 // creature passes close (at most once every 25 s) or when tapped; the hall's custodian also when you go to the counter.
 
 /** Every line: [{id, place, who, when, langs?, en, ar, es, ...}] (see above). */
+import { LAMP } from "./lampwords.js";
 export const SCRIPT = [
 
   // ----- Market: any Muffle there -----
@@ -7257,6 +7258,7 @@ export const SCRIPT = [
 
 /** The study languages a line is written in, in this file's order. */
 /** The Muffles' names (the Cast, agreed by the owner 2026-11-28), by their id (muffles.js FOLK): for the owner's file. */
+if (LAMP) SCRIPT.find((l) => l.id === "hall-27").en = "A storm in a lamp! Listen! Listen! What a story!"; // (the Marid's lamp, lampwords.js; the other languages still say bottle: to translate as his pictures are released)
 export const NAMES = { grocer: "Marlo", tailor: "Suri", baker: "Pip", florist: "Wren", cook: "Hazel", diner1: "Bix", barkeep: "Tuck",
   herald: "Bo", custodian: "Odo", fisher: "Nell", villager1: "Kip", villager2: "Mae", diner2: "Lou", musician: "Fen", dancer1: "Lune",
   dancer2: "Sol", elder: "Oro", lampkeeper: "Ebb", boatbuilder: "Dory", gardener: "Clem", bellringer: "Tolly",

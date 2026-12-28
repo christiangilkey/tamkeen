@@ -59,7 +59,7 @@ function settle(ctx) {
 function plant(ctx, s) {
   const { a, f, api } = ctx, w = f.home, from = api.rand() * Math.PI * 2;
   const open = (x, y) => api.canStand(x, y) && [0, 1, 2, 3, 4, 5, 6, 7].filter((q) => api.canStand(x + Math.cos(q * 0.785) * 24, y + Math.sin(q * 0.785) * 20)).length >= 6 && !api.blocked(w.x, w.y - HIT_UP, x, y - HIT_UP) && !(Math.abs(x - w.x) < 26 && Math.abs(y - w.y) < 30)
-    && !(x > w.x - 74 && x < w.x + 6 && y > w.y - 30 && y < w.y + 14); // (nor on his lamp, which stands to the left of his place)
+    && !(Math.abs(x - w.x) < 44 && y > w.y - 30 && y < w.y + 14); // (nor on his lamp)
   // the level's own rods round here are his too, so that every rod in sight does the same thing (they come back at the end)
   const p = a.hazard && a.hazard.parts && a.hazard.parts.lightning;
   if (p) {
