@@ -105,3 +105,15 @@ test("no water is black: Mistmere's lakes and rivers are misty blue-teal, only i
   const map = { cols, rows, base: "grass", tiles, props: [], decals: [], propTiles: [], theme: "night" }, plan = S.softPlan(map, BM), w = W.worldOf({ map, BM, plan, tex: {} });
   assert.equal(w.ramp, "mist"); assert.ok(W.BOG > 9);
 });
+
+test("Mistmere's lake is calm: one blue-teal over most of its deep part in every frame, soft violet swells hardly lighter, few glints, no pink", async () => {
+  const N = await import("../../web/js/game/newwater.js"), S = 256, hex = (c) => parseInt(c, 16), light = (c) => ((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11;
+  assert.ok(Math.abs(light(hex("0b5e65")) - light(hex("484a77"))) < 12, "one step apart");
+  const p = N.finish(N.bake(N.maskWorld({ w: S, h: S, mask: new Uint8Array(S * S).fill(2), sand: false, ramp: "mist" }), 0, 0, S, S, null, null)), size = p.rows * p.w; let swells = 0;
+  for (let t = 0; t < p.n; t++) {
+    const n = {}; for (let i = 0; i < size; i++) { const c = N.COLOURS[(p.data[t * size + i] & 127) - 1]; n[c] = (n[c] || 0) + 1 / size; }
+    assert.ok(n[hex("0b5e65")] > 0.6 && n[hex("0b5e65")] < 0.9, JSON.stringify(n)); assert.ok((n[hex("8ff8e2")] || 0) < 0.02); swells += n[hex("484a77")];
+    assert.deepEqual(Object.keys(n).filter((c) => ![hex("0b5e65"), hex("484a77"), hex("8ff8e2")].includes(+c)), []);
+  }
+  assert.ok(swells / p.n > 0.15 && swells / p.n < 0.36, `${swells / p.n}`);
+});

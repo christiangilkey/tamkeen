@@ -27,8 +27,8 @@ const FOAM = WHITE, PALE = C("c7dcd0"), GLOW = C("8ff8e2"), GLINT = GLOW | BRIGH
  * `edge`: where the deep begins. */
 export const RAMPS = {
   clear: { beach: ramp("d4ac6a b2ba90 92a984 0eaf9b 0b8a8f 0b5e65"), bank: ramp("855341 547e64 92a984 0eaf9b 0b8a8f 0b5e65"), deep: ramp("484a77 4d65b4 4d9be6"), edge: C("0b5e65"), clear: true },
-  // (a misty lake by moonlight, Mistmere: a pale green rim, blue-teal, violet swells, thin mist drifting along its edge)
-  mist: { beach: ramp("92a984 92a984 0b8a8f 0b8a8f 0b5e65 0b5e65"), deep: ramp("0b5e65 4d65b4 905ea9"), edge: C("0b5e65"), clear: true, mist: true },
+  // (a misty lake by moonlight, Mistmere: a pale green rim, one deep blue-teal, wide soft violet swells hardly lighter than it, thin mist drifting along its edge)
+  mist: { beach: ramp("92a984 92a984 0b8a8f 0b8a8f 0b5e65 0b5e65"), deep: ramp("0b5e65 0b5e65 484a77"), edge: C("0b5e65"), clear: true, mist: true, calm: true },
   // (a muddy bog hole: clear green-brown)
   swamp: { beach: ramp("855341 966c6c 92a984 547e64 676633 547e64"), deep: ramp("4c3e24 676633 547e64"), edge: C("4c3e24") },
   cave: { beach: ramp("625565 484a77 4d65b4 484a77 484a77 323353"), deep: ramp("323353 484a77 4d65b4"), edge: C("323353") },
@@ -225,7 +225,10 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         let c;
         if (q.deep) {
           if (deepEdge) c = R.edge;
-          else {
+          else if (R.calm) { // (few and wide: two long slow waves and a broad noise, their rims thinned out over some 10 px)
+            const v = SIN[(turns((Y + 0.3 * X + 9 * sinOf(X / 41)) / 92) - T) & m] * 0.5 + SIN[(turns((X * 0.7 - Y * 0.4) / 118) + T) & m] * 0.45 + (at(n20, X, Y) - 0.5) * 0.35;
+            c = v > 0.16 + BAYER[(Y & 3) * 4 + (X & 3)] * 0.022 ? R.deep[2] : R.deep[1];
+          } else {
             const a = SIN[(s1 - T) & m], v = (a + 0.55 * SIN[(s2 + T) & m] + blob * 1.5) * (1 - sea) + a * 1.3 * sea + dn;
             c = v < -0.75 || (v < -0.1 && !odd) ? R.deep[0] : sea < 0.6 && (v > 1.9 || (v > 1.1 && !odd)) ? R.deep[2] : R.deep[1];
             if (crest) { if (a >= 0.992) c = GLINT; else if (a >= 0.93 || (a > 0.8 && !odd)) c = R.deep[2]; }
@@ -238,7 +241,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         }
         if (q.kelp && D > 3 && at(n7, X + Math.round(1.2 * SIN[(turns((Y / 9) * RAD) + T) & m]), Y) > 0.56) c = at(n3, X, Y) > 0.6 ? WEED2 : WEED;
         if (stone) c = stone;
-        if (glint && L > 2.2) { if (glintRow !== t >> 2) { glintRow = t >> 2; g1 = roll(90 + glintRow, Math.floor(X / 3), Y) > 0.86; } if (g1) c = GLINT; }
+        if (glint && L > 2.2) { if (glintRow !== t >> 2) { glintRow = t >> 2; g1 = roll(90 + glintRow, Math.floor(X / 3), Y) > (R.calm ? 0.95 : 0.86); } if (g1) c = GLINT; }
         if (ringy && Math.abs(mod(fd - (22 * t) / LOOP, 22) - 11) > 10.3) c = GLOW;
         if (streak) { const pos = mod(from - 2 * t, 32); if (pos < streak) c = pos > streak - 4 ? GLOW : STREAK; }
         if (nearShore) {
