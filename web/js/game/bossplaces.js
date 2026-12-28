@@ -65,6 +65,8 @@ export const TELL_R = 130;
  *             clear: the area's own landmark taken away (it is the way in now), and its words (English, for t()) }
  *   enter   how one gets there: which entrance is drawn
  *   hail    when in the entrance his name is called out (s): as he is seen, not before (without it: at once)
+ *   wakes   in his drawn pictures (prototype adv_boss_art, `place.art`) the entrance ends on his lamp, his heap or his halves in
+ *             the marsh; he gets up as the fight starts, and his name is called out then
  *   arena   { room: ROOMS id, rows, name, see, veil }   see, veil: a dark level's dark in there before the fight has its own
  *             light: the look's light in there; air: false, none of the area's weather; calm: none of its dangers;
  *             closes: at these shares of his health the sea takes another ring of the floor (shallow water, never deep);
@@ -104,8 +106,8 @@ export const PLACES = {
       tell: "The lamp pulls in whoever lights it. It won't let you out the way you came.", tellChests: "The lamp pulls in whoever lights it. It won't let you out the way you came: open your chests first.",
       woke: "The smoke has hold of you!",
     },
-    enter: "lamp", hail: 2.25,
-    arena: { room: "lamp_heart", rows: 26, name: "Inside the lamp", light: "dim", air: false, calm: true, still: { storm: "well", rods: [], back: null } },
+    enter: "lamp", hail: 2.25, wakes: true,
+    arena: { room: "lamp_heart", rows: 26, name: "Inside the lamp", plinth: true, light: "dim", air: false, calm: true, still: { storm: "well", rods: [], back: null } },
     out: { look: "spout_light", say: "The smoke is gone from the spout. Out with you!", button: "Out through the spout", dark: "#4c3e24", into: [0, -8] },
     road: { room: "tarn_road", rows: 24, from: "lamp", name: "The tarn road", hour: 6.6, say: "The storm is over. Two ways on.", sayOne: "The storm is over. The road goes on." },
   },
@@ -120,7 +122,7 @@ export const PLACES = {
       tell: "The fog is listening here. If it answers, it closes behind you.", tellChests: "The fog is listening here. If it answers, it closes behind you: open your chests first.",
       woke: "The fog is closing in!",
     },
-    enter: "fog", hail: 2,
+    enter: "fog", hail: 2, wakes: true,
     arena: { room: "marsh_twice", rows: 30, name: "The marsh, twice over", air: false, still: { halves: "splits", t: 0 } },
     out: { look: "whole_arch", solid: [[-3, 0], [3, 0]], say: "The arch has found its other half. Walk through.", button: "Walk through the arch", dark: "#45293f" },
     road: { room: "marsh_road", rows: 24, from: "arch", hole: [2, -1], solid: [[-3, 0], [3, 0]], name: "The causeway", hour: 9, say: "The fog lifts. Two ways on.", sayOne: "The fog lifts. The causeway goes on." },
@@ -173,7 +175,7 @@ Object.assign(PLACES, {
       tell: "The whispers say: come down. They don't say anything about coming back up.", tellChests: "The whispers say: come down. They don't say anything about coming back up: open your chests first.",
       woke: "Down the stair. Quietly!",
     },
-    enter: "stair", hail: 2.5,
+    enter: "stair", hail: 2.5, wakes: true,
     arena: { room: "flooded_hall", rows: 28, name: "The hall of names", light: "dim", see: 130, veil: 0.55, still: { hears: "listens", ear: null, chains: [], streak: 0 } },
     out: { look: "drain", say: "The names are quiet, and the water is running out. Follow it.", button: "Follow the water out", dark: "#313638" },
     road: { room: "river_road", rows: 24, from: "drain", name: "The river bank", hour: 12, say: "Daylight. Two ways on.", sayOne: "Daylight. The road goes on." },
@@ -900,7 +902,7 @@ export function tick(a, h, events, api) {
     }
     if (p.row.enter === "stair" && !p.skip) for (const [k, at] of MURMURS.entries()) if (was < at && p.t >= at) events.push({ kind: "place-murmur", boss: p.boss, n: k + 1 });
     if (!p.down && p.t >= ENTER.drop + late) { p.down = true; fallIn(a, api, events); events.push({ kind: "place-land", boss: p.boss }); }
-    if (p.hail && p.t >= p.row.hail) { events.push(...p.hail); p.hail = null; }
+    if (p.hail && p.t >= (p.art && p.row.wakes ? ENTER.end : p.row.hail)) { events.push(...p.hail); p.hail = null; }
     if (p.down && p.row.arena.stir) { const f = a.foes.find((q) => q.id === a.guardian); if (f && f.show) p.row.arena.stir(f.show, clamp01((p.t - ENTER.land) / (p.row.hail + 0.2 - ENTER.land)), f, (p.arena.heaps || []).map((q) => down(q, p.ya))); }
     if (p.arena.rubs && p.t >= ENTER.land + 0.35 && rub(a, 1)) events.push(repaint(m));
     if (p.t < ENTER.end) return true;
@@ -1020,7 +1022,7 @@ export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
-  return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
+  return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,

@@ -210,3 +210,13 @@ test("the whispering stair: its rim is shut in every one of 200 dungeon maps, an
 test("what lies about in the Si'lat's clearing keeps to its outer part and blocks nothing", () => {
   for (const seed of [3, 9, 21]) { const p = make("willow", seed, FULL).place, r = p.arena; assert.ok(r.litter.length > 20); for (const q of r.litter) { assert.ok(Math.hypot((q.x - r.mid.x) / r.half.x, (q.y - r.mid.y) / r.half.y) > 0.55); assert.ok(r.p.free(Math.floor(q.x / T), Math.floor(q.y / T))); } }
 });
+test("in their drawn pictures (adv_boss_art) the Marid, the Mumbler and the Nasnas wait as lamp, heap and halves till the fight starts, and are named then", () => {
+  for (const [area, room] of [["storm", "lamp_heart"], ["dungeon", "flooded_hall"], ["mistmere", "marsh_twice"]]) for (const art of [true, false]) {
+    const a = make(area, 5, FULL); a.place.art = art; cards(a);
+    let named = null, came = null;
+    for (let k = 0; k < 400 && a.place.state !== "arena"; k++) { const ev = AB.step(a, 1 / 30); if (named === null && ev.some((e) => e.kind === "guardian")) named = a.place.t; const g = a.foes.find((f) => f.id === a.guardian); if (g && g.show && g.show.came !== undefined) came = a.place.t; }
+    assert.equal(a.place.row.arena.room, room); assert.equal(came, null, "still as it lay");
+    assert.ok(art ? named >= PL.ENTER.end : named !== null && named < PL.ENTER.end - 0.1, `${area} ${art} ${named}`);
+    AB.step(a, 1 / 30); AB.step(a, 1 / 30); assert.ok(a.foes.find((f) => f.id === a.guardian).show.came >= 0, "and up it gets");
+  }
+});

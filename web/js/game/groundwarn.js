@@ -12,8 +12,8 @@
 // In the dark a warning lights its own ground (lights: the screen adds them to its light), so the picture is seen.
 //
 // Fair (skill boss-design): a dot is painted only if a creature standing there would be hurt, by asking the rule that
-// strikes (crowdbattle.js inside), so the picture and the hurt can't drift apart. The edge and the front are drawn once
-// more over everything, creatures and effects too. The time is told by a shape that moves, not by a colour or a sound.
+// strikes (crowdbattle.js inside), so the picture and the hurt can't drift apart. The edge and the front lie on the ground
+// too, and once more, fainter, over everything, creatures and effects. The time is told by a shape that moves, not by a colour or a sound.
 // Safe for eyes: nothing blinks. The only brightening is ONE soft swell as a small attack lands: never over more than
 // BRIGHT_SHARE of what is on screen (attacks landing together count as one), never twice within SWELL_GAP. With less
 // movement asked for: the front in four still steps, no swell, no rising burst.
@@ -27,7 +27,7 @@ import { HURT_PAD, inShape, TILE } from "./advhazards.js";
 import { foeMove } from "./advfoemoves.js";
 import { drawsOwn, warnsOwn } from "./advfoefx.js";
 
-export const BRIGHT_SHARE = 0.25, SWELL_GAP = 1000, SWELL_S = 0.32, MARK_S = 1.7, BURST_S = 0.7;
+export const BRIGHT_SHARE = 0.25, SWELL_GAP = 1000, SWELL_S = 0.32, MARK_S = 1.7, BURST_S = 0.7, EDGE_OVER = 0.5;
 const LAST = 0.8; // (the last fifth)
 const rgb = (hex) => (0xff000000 | (parseInt(hex.slice(4, 6), 16) << 16) | (parseInt(hex.slice(2, 4), 16) << 8) | parseInt(hex.slice(0, 2), 16)) >>> 0; // (as a canvas keeps a dot: red first)
 const INK = rgb("2e222f"), WHITE = rgb("ffffff");
@@ -342,7 +342,11 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const rise = still ? 0 : Math.round(Math.min(1, h / 0.25) * 6), step = h < 0.42 ? 0 : h < 0.56 ? 1 : 2;
       for (const b of m.bursts) { const img = burstOf(m.L.id, b.small, step); if (img) ctx.drawImage(img, b.x - Math.round(img.width / 2), b.y - img.height + 6 - rise); }
     }
+    const a = ctx.globalAlpha; ctx.globalAlpha = a * EDGE_OVER; // (faintly: whoever stands in it is seen whole; at full strength it lies on the ground, edges)
     for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y);
+    ctx.globalAlpha = a;
   }
-  return { under: (zones, view, now, night) => { lastNow = now; under(zones, view, now, night); }, over, lights, live, marks };
+  /** Every edge and front on the ground, under the creatures. */
+  function edges() { for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y); }
+  return { edges, under: (zones, view, now, night) => { lastNow = now; under(zones, view, now, night); }, over, lights, live, marks };
 }

@@ -224,5 +224,8 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
   assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => !!GW && takesZone\(z\);/);
   assert.match(src, /if \(GW\) warnOver\(now\);[^\n]*\n    ctx\.setTransform\(/, "the edge goes on while the canvas is still in the world's own places, after every effect");
-  for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW\.lights\(\);|^\s+GW\.over\(now\);/, m[0]);
+  const at = (t) => { const i = src.indexOf(t); assert.ok(i > 0, t); return i; }, stand = at("drawThings(now, ox, oy, seen);"); // every warning's shape lies on the ground, before any creature; only its edge comes again
+  assert.ok(at('if (BELOW) drawZones(now, "under");') < stand && at("GW.edges();") < stand && at("if (BELOW && !litNow && !ADVDRAW.covered(v)) drawZones(now);") > stand); assert.ok(G.EDGE_OVER <= 0.5);
+  assert.match(src, /const BELOW = ADV && \(GROUND_WARN \|\| feature\("adv_boss_places"\)\);/); assert.match(src, /function drawZones\(now, part = BELOW \? "edge" : "all"\)/, "raids, and Adventure with both switches off: as it was");
+  for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW \? GW\.lights\(\) : \[\];|const BELOW =|^\s+GW\.over\(now\);/, m[0]);
 });

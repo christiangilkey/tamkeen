@@ -44,7 +44,7 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
-import { dangerZones, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
+import { dangerZones, glowOf, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { attackDrawer } from "./drawnattack.js";
@@ -791,6 +791,8 @@ export function runLiveBattle(setup, vocab) {
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
   const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : null;
   const ours = (z) => !!GW && takesZone(z);
+  // (with those, or in a boss's own place, a warning lies on the ground under every creature, and only its edge shows once more on top, faintly)
+  const BELOW = ADV && (GROUND_WARN || feature("adv_boss_places"));
   let rbody = null;
   let fxAt = 0;
   function draw(now, dt) {
@@ -840,7 +842,9 @@ export function runLiveBattle(setup, vocab) {
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
-    if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (BELOW) drawZones(now, "under");
+    if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
+    if (BELOW && v.adv) v.adv.shine = shineNow();
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
     if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
@@ -855,6 +859,7 @@ export function runLiveBattle(setup, vocab) {
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
+    if (BELOW && !litNow && !ADVDRAW.covered(v)) drawZones(now); // (the edges, over the creatures)
     if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
@@ -924,8 +929,9 @@ export function runLiveBattle(setup, vocab) {
   }
   /** In the dark: the light each warning throws, and one on every enemy that is about to strike, so it is always seen. */
   function shineNow() {
-    const out = GW.lights();
-    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && f.act && f.act.move && takesMove(f.act.move)) out.push({ x: f.x, y: f.y - (f.boss ? 50 : 18), r: f.boss ? 110 : 46, k: Math.min(1, (f.act.t || 0) * 5) });
+    const out = GW ? GW.lights() : [];
+    for (const z of v.zones || []) if (!z.landed && !z.waiting && !z.heal && z.kind !== "chain" && !ours(z)) for (const l of glowOf(z)) out.push({ ...l, k: Math.min(1, z.t / 0.25) });
+    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && f.act && f.act.move && (takesMove(f.act.move) || f.guardian || f.boss)) out.push({ x: f.x, y: f.y - (f.boss ? 50 : 18), r: f.boss ? 110 : 46, k: Math.min(1, (f.act.t || 0) * 5) });
     return out;
   }
   function darkHereNow() {
@@ -951,7 +957,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
-    if (GW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
@@ -1764,7 +1770,9 @@ export function runLiveBattle(setup, vocab) {
    * bright colour as it lands. A pattern's second step waits (t below 0) until the first lands. */
   if (NET && NET.adventure) NET.window = () => ({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }); // (what the window shows now: adventure-ui.js `seeing`)
   const zoneView = () => ({ x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 });
-  function drawZones(now) {
+  /** `part`: all of it (raids, and Adventure as it was); "under": the shape itself, before anybody is drawn; "edge": its
+   * outline and signs again, faintly, over them. */
+  function drawZones(now, part = BELOW ? "edge" : "all") {
     const view = zoneView();
     if (RFX) RFX.ground(view);
     for (const z of v.zones || []) {
@@ -1784,6 +1792,10 @@ export function runLiveBattle(setup, vocab) {
       if (a <= 0.01) continue;
       if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
+      if (part === "edge" && (warn || z.kind !== "ring")) { // (whoever stands in it is seen whole)
+        if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 2; ctx.strokeStyle = rgba(look.hi, 0.4); ctx.stroke(); zoneSigns(z, now, 0.5); ctx.restore(); }
+        continue;
+      }
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
         const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
@@ -1824,7 +1836,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(${v.adv && v.adv.redGround ? "255, 255, 255" : "229, 72, 77"}, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim; white where the ground itself is red (Adventure's Cíbola: a red edge is lost on it)
       if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
-      if (warn) zoneSigns(z, now, a);
+      if (warn && part === "all") zoneSigns(z, now, a);
       ctx.restore();
     }
   }
