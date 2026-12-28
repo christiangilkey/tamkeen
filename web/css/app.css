@@ -6484,7 +6484,10 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -5deg; }
 .cards-hand:not(.rp-on) .lh-card { animation: lh-rise .22s ease-out backwards; }
 @keyframes lh-rise { from { translate: 0 80%; } }
 @media (max-width: 379px) { .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } }
-@media (orientation: landscape) and (max-height: 560px) { .live-wrap.cards-hand { --lh-px: 2.5px; } }
+@media (orientation: landscape) and (max-height: 560px) { /* (a phone on its side: the hand's column is as wide as four strips, the last card whole) */
+  .live-wrap.cards-hand { --lh-px: clamp(2.5px, .325vw, 3px); }
+  .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) clamp(328px, 42%, 372px); }
+}
 @media (min-width: 900px) and (min-height: 561px) { .live-wrap.cards-hand { --lh-px: 4px; } }
 @media (prefers-reduced-motion: reduce) {
   .cards-hand .lh-card, .cards-hand:not(.rp-on) .lh-card { transition: none; animation: none; }
