@@ -1,6 +1,6 @@
-"""The art style gate: every picture in web/game-art/ is drawn in the game's 64 colours, or it does not get in.
+"""The art style gate: every picture in web/game-art/ is drawn in the game's 68 colours, or it does not get in.
 
-The rule is game/ART-STYLE.md's: "Palette: Resurrect 64, and nothing else", read here from the one palette file,
+The rule is game/ART-STYLE.md's: "Palette: Resurrect 64 plus 4, and nothing else" (the owner, 2026-12-27), read here from the one palette file,
 game/palette-resurrect64.gpl. A picture passes when every fully opaque pixel is one of those colours. Nothing else
 passes, except what the four lists in game/art-gate/ name. Those lists were written once (2026-12-25) and may only
 get shorter; nobody may add to them, and no one may grant an exception (the owner: "That should never happen").
@@ -11,7 +11,7 @@ get shorter; nobody may add to them, and no one may grant an exception (the owne
   original-ground.txt  the original ground tiles (grass, dirt, water...), the style ART-STYLE.md was measured from.
                        They stay. Pinned by fingerprint in the same way.
   ground-colours.txt   the colours of those grounds (every colour written in their recipe, terrain.py). Hills and
-                       level grounds recoloured from the original ground may use them beside the 64.
+                       level grounds recoloured from the original ground may use them beside the 68.
   not-sprites.txt      the few pictures that rightly are not sprites, each with its reason.
 
 Run it:  python tools/game_art/palette_gate.py            what fails, and how much old art is left
@@ -46,7 +46,7 @@ SEEN_MOST_FIRST = ["creature", "egg", "boss", "battle", "adventure", "habitat", 
 
 
 def palette(path: Path = PALETTE) -> frozenset[tuple[int, int, int]]:
-    """The 64 colours, from the Aseprite palette file (lines of "r g b  #hex")."""
+    """The 68 colours, from the Aseprite palette file (lines of "r g b  #hex")."""
     out = set()
     for line in path.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*(\d+)\s+(\d+)\s+(\d+)\b", line)
@@ -95,7 +95,7 @@ def colours(raw: bytes) -> list[tuple[int, tuple[int, int, int, int]]]:
 
 def is_mask(cols) -> bool:
     """A shirt mask (web/js/game/render.js shirtedFrames) is not a picture: each pixel's red and green are the place
-    in the drawing it came from, and its blue is 255. No colour of the 64 looks like that, so a picture cannot pass
+    in the drawing it came from, and its blue is 255. No colour of the 68 looks like that, so a picture cannot pass
     as one."""
     seen = [c for _, c in cols if c[3]]
     return bool(seen) and all(a == 255 and b == 255 and r < 128 and g < 128 for r, g, b, a in seen)
@@ -122,7 +122,7 @@ class Report:
     stale: dict[str, list[str]] = field(default_factory=dict)  # list file: lines whose picture is gone or remade
 
     def summary(self) -> str:
-        return (f"{self.files} pictures: {self.clean} in the 64 colours, {self.old_left} old pictures still to remake, "
+        return (f"{self.files} pictures: {self.clean} in the 68 colours, {self.old_left} old pictures still to remake, "
                 f"{self.ground_left} original ground tiles (they stay), {self.not_sprites} that are not sprites")
 
 
@@ -141,7 +141,7 @@ def check(art: Path = ART, gate: Path = GATE, pal: frozenset | None = None) -> R
         rel = p.relative_to(art).as_posix()
         ext = p.suffix.lower()
         if ext in OTHER_PICTURES:
-            rep.failures.append(f"{rel}: a {ext} file. Game art is PNG pixel art in the 64 colours.")
+            rep.failures.append(f"{rel}: a {ext} file. Game art is PNG pixel art in the 68 colours.")
             continue
         if ext != ".png":
             continue
@@ -177,9 +177,9 @@ def check(art: Path = ART, gate: Path = GATE, pal: frozenset | None = None) -> R
         if was and was[1] != rel:
             why = f"the same bytes as the old picture {was[1]}. Old art is never copied, moved or reused: remake it."
         elif any(rel in d for _, d in listed):
-            why = "a listed old picture that was changed and is still off the palette. Old art is never edited: remake it in the 64 colours."
+            why = "a listed old picture that was changed and is still off the palette. Old art is never edited: remake it in the 68 colours."
         else:
-            why = "a new picture off the palette. Redraw it in the 64 colours of game/palette-resurrect64.gpl."
+            why = "a new picture off the palette. Redraw it in the 68 colours of game/palette-resurrect64.gpl."
         rep.failures.append(f"{rel}: {len(off)} colour{'' if len(off) == 1 else 's'} off the palette ({show}): {why}")
     for name, d in listed:
         gone = sorted(rel for rel in d if rel not in kept)
@@ -206,7 +206,7 @@ def prune(gate: Path = GATE, art: Path = ART) -> int:
 
 def table(rep: Report) -> str:
     order = {k: i for i, k in enumerate(SEEN_MOST_FIRST)}
-    lines = ["folder        files  old, to remake  original ground  not sprites  in the 64 colours"]
+    lines = ["folder        files  old, to remake  original ground  not sprites  in the 68 colours"]
     for k in sorted(rep.rows, key=lambda k: (order.get(k, len(order)), k)):
         f, o, g, n = rep.rows[k]
         lines.append(f"{k:12} {f:6} {o:15} {g:16} {n:12} {f - o - g - n:18}")

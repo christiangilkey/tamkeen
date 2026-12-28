@@ -1,5 +1,5 @@
 """The art style gate (the owner, 2026-12-25, on pictures that do not fit the game's design: "That should never
-happen"). Every picture in web/game-art/ is in the 64 colours of game/palette-resurrect64.gpl, or it is on one of
+happen"). Every picture in web/game-art/ is in the 68 colours of game/palette-resurrect64.gpl, or it is on one of
 the lists in game/art-gate/, which were written once and may only get shorter. How it works, and how to run it by
 hand: tools/game_art/palette_gate.py. Nobody may grant an exception: not by adding a line to a list, not by
 loosening this test.
@@ -29,17 +29,18 @@ def entries(path: Path) -> set[str]:
     return {" ".join(s.split()) for line in path.read_text(encoding="utf-8").splitlines() if (s := line.split("#")[0].strip())}
 
 
-def test_one_palette_of_64_and_the_guide_agrees() -> None:
+def test_one_palette_of_68_and_the_guide_agrees() -> None:
     pal = G.palette()
-    assert len(pal) == 64
+    assert len(pal) == 68  # Resurrect 64 and the four the owner allowed on 2026-12-27: no more
+    assert {(0xD4, 0xAC, 0x6A), (0x85, 0x53, 0x41), (0x2A, 0x6A, 0x3C), (0x3A, 0x84, 0x43)} <= pal
     guide = (ROOT / "game" / "ART-STYLE.md").read_text(encoding="utf-8")
-    block = re.search(r"\*\*Palette: Resurrect 64, and nothing else\.\*\*.*?```\n(.*?)```", guide, re.S)
+    block = re.search(r"\*\*Palette: Resurrect 64 plus 4, and nothing else\.\*\*.*?```\n(.*?)```", guide, re.S)
     assert block, "game/ART-STYLE.md no longer lists the palette"
     listed = {(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)) for h in re.findall(r"\b[0-9a-f]{6}\b", block[1])}
     assert listed == set(pal), "game/ART-STYLE.md and game/palette-resurrect64.gpl list different colours"
 
 
-def test_every_picture_is_in_the_64_colours_or_is_untouched_old_art() -> None:
+def test_every_picture_is_in_the_68_colours_or_is_untouched_old_art() -> None:
     rep = G.check()
     print(f"\nart style gate: {rep.summary()}")
     shown = "\n".join(rep.failures[:40]) + (f"\n... and {len(rep.failures) - 40} more" if len(rep.failures) > 40 else "")
@@ -78,7 +79,7 @@ def test_the_lists_only_get_shorter() -> None:
 
 # ---- the gate itself, on a made-up art folder ----
 
-RED, PINK, GRASS = (0xE8, 0x3B, 0x3B), (0xFF, 0x00, 0x99), (0x2A, 0x6A, 0x3C)  # one of the 64, one that is not, the original grass
+RED, PINK, GRASS = (0xE8, 0x3B, 0x3B), (0xFF, 0x00, 0x99), (0x0E, 0x2B, 0x58)  # one of the 68, one that is not, one of the original ground's own
 
 
 def png(path: Path, *colours, alpha: int = 255) -> bytes:
@@ -98,7 +99,7 @@ def world(tmp_path: Path):
     tile = png(art / "battle" / "terrain" / "grass.png", GRASS)
     (gate / G.OLD).write_text(f"# old\n{G.fingerprint(old)}  creature/old.png\n", encoding="utf-8")
     (gate / G.GROUND).write_text(f"{G.fingerprint(tile)}  battle/terrain/grass.png\n", encoding="utf-8")
-    (gate / G.GROUND_COLOURS).write_text("2a6a3c\n", encoding="utf-8")
+    (gate / G.GROUND_COLOURS).write_text("0e2b58\n", encoding="utf-8")
     (gate / G.NOT_SPRITES).write_text("mask  creature/beast/*_shirt.png\n", encoding="utf-8")
     png(art / "boss" / "new.png", RED, (0x2E, 0x22, 0x2F))
     return art, gate
@@ -128,7 +129,7 @@ def test_gate_a_changed_old_picture_must_come_out_clean(world) -> None:
     png(art / "creature" / "old.png", RED, PINK, PINK)  # edited, still off the palette
     rep = G.check(art, gate)
     assert len(rep.failures) == 1 and "changed" in rep.failures[0] and "never edited" in rep.failures[0]
-    png(art / "creature" / "old.png", RED, RED)  # remade in the 64 colours
+    png(art / "creature" / "old.png", RED, RED)  # remade in the 68 colours
     rep = G.check(art, gate)
     assert rep.failures == [] and rep.old_left == 0 and rep.stale == {G.OLD: ["creature/old.png"]}
     assert G.prune(gate, art) == 1 and G.read_list(gate / G.OLD) == {} and "# old" in (gate / G.OLD).read_text(encoding="utf-8")

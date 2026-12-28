@@ -1,0 +1,222 @@
+// The new water (newwater.js) on Adventure's own maps (softground.js): prototype "adv_new_water". This file says what the
+// water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
+// ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
+import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, texel, waterOf } from "./softground.js";
+import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, waterShow, waterWorld } from "./newwater.js";
+
+const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
+/** Built floors one walks on: where one meets water its edge is worn round as any shore, not cut along the tiles. */
+export const FLOORS = new Set(["stone_floor", "dungeon_lower_floor", "wood_floor", "timber_floor", "ink_boards", "temple_floor", "court_flags"]);
+/** An area whose water has its own colours (the kinds' own ramps else). */
+const RAMP = { cave: "cave", dungeon: "cave", night: "mist" };
+const FLOOR_DIP = 9; // (how far from the water a built floor's edge is laid anew, px)
+
+/** Mistmere's black water is a misty lake where it is wide (a river too, on under its bridges); a pool of fewer tiles than this is a muddy bog hole. */
+export const BOG = 24;
+const BLACK = new Set(["black_water", "black_shallows"]);
+
+/** The plan with the built floors beside water as grounds too (`floors`: whether there are any). */
+export function shorePlan(map, BM, plan) {
+  if (plan.shore) return plan.shore;
+  const { cols, rows, low, fam } = plan, wet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";
+  const own = low.slice(), ids = plan.ids.slice(), at = {}; let any = false;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x; if (low[i] !== 255) continue;
+    const chain = BM.cornerChains(map, x, y)[3], top = chain[chain.length - 1]; if (!FLOORS.has(top)) continue;
+    let by = false; for (let j = -2; j <= 2 && !by; j++) for (let k = -2; k <= 2; k++) if (wet(x + k, y + j)) { by = true; break; }
+    if (by) { own[i] = at[top] || (at[top] = ids.push(top) - 1); any = true; }
+  }
+  const from = ids.length, twin = {}, met = new Set(); // (the bog holes: the same water under a number of its own)
+  for (let i = 0; i < low.length; i++) if (low[i] !== 255 && BLACK.has(ids[low[i]]) && !met.has(i)) {
+    const pool = [i]; met.add(i);
+    for (let q = 0; q < pool.length; q++) { const x = pool[q] % cols, y = (pool[q] - x) / cols; for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const c = b * cols + a; if ((wet(a, b) || (a >= 0 && b >= 0 && a < cols && b < rows && /bridge|boardwalk/.test(map.tiles[c]))) && !met.has(c)) { met.add(c); pool.push(c); } } }
+    if (pool.filter((c) => low[c] !== 255).length < BOG) for (const c of pool) { const k = low[c]; if (k === 255 || !BLACK.has(ids[k])) continue; own[c] = twin[k] || (twin[k] = ids.push(ids[k]) - 1); any = true; }
+  }
+  if (!any) return (plan.shore = Object.assign(Object.create(plan), { floors: false }));
+  const N = ids.length, pair = [], reachOf = new Uint8Array(N * N).fill(5), first = ids.map((id) => plan.ids.indexOf(id)); // (a floor is always another thing to stand on than water: at most 5 px)
+  for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); if (first[a] > 0 && first[b] > 0) reachOf[a * N + b] = plan.reachOf[first[a] * plan.ids.length + first[b]]; }
+  return (plan.shore = Object.assign(Object.create(plan), { floors: ids.some((id) => FLOORS.has(id)), bogs: from, ids, low: own, sameLow: alike(own, cols, rows, false), liftLow: lifted(own, cols, rows), pair, reachOf, rank: ids.map((id, k) => (first[k] >= 0 ? plan.rank[first[k]] : 880)), fam: ids.map((id) => (id ? (FLOORS.has(id) ? "floor" : famOf(id)) : "")), alone: ids.map((id) => (id ? meet(id, "grass") : null)) }));
+}
+
+/** What the module needs to know of the water on a map. */
+export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme }) {
+  const sp = shorePlan(map, BM, plan), { cols, rows, low, fam, ids } = sp, wt = waterOf(plan);
+  const kinds = ids.map((id, k) => {
+    if (!id) return { built: true };
+    if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, ...(sp.bogs && k >= sp.bogs ? { ramp: "swamp" } : {}), deep: BM.TERRAIN[id].walk === false } }; }
+    return { sand: SANDY.has(id), beach: BEACH.has(id), rock: ROCKY.has(id), built: fam[k] === "floor", plant: fam[k] === "plant" };
+  });
+  const isWet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";
+  const wetAt = (x, y) => isWet(Math.floor(x / T), Math.floor(y / T));
+  const falls = [], posts = [], springs = [];
+  for (const p of map.props || []) {
+    const x = Math.round(p.x * T + (p.w || 1) * 8), y = (p.y + 1) * T; if (p.id === "great_falls") { falls.push({ x, y }); continue; }
+    const info = BM.PROPS[p.id]; if (info && wetAt(x, y - 3)) posts.push({ x, y: y - 3, r: Math.max(5, Math.min(30, Math.round(((info.size && info.size[0]) || 16) / 3))) });
+  }
+  const seen = new Set(), sid = ids.indexOf("spring"); // (each spring's own middle)
+  if (sid > 0) for (let i = 0; i < low.length; i++) if (low[i] === sid && !seen.has(i)) {
+    const pool = [i]; seen.add(i); let sx = 0, sy = 0; for (let q = 0; q < pool.length; q++) { const c = pool[q], x = c % cols; sx += x; sy += (c - x) / cols; for (const [d, ok] of [[1, x < cols - 1], [-1, x > 0], [cols, true], [-cols, true]]) if (ok && low[c + d] === sid && !seen.has(c + d)) { seen.add(c + d); pool.push(c + d); } }
+    springs.push({ x: (sx / pool.length + 0.5) * T, y: (sy / pool.length + 0.5) * T });
+  }
+  const shore = (x, y) => (isWet(x, y) ? wt.shore[y * cols + x] : 0), cl = (v, m) => Math.max(0, Math.min(m - 1, v));
+  return waterWorld({ w: cols * T, h: rows * T, kinds, falls, posts, springs, rain, ramp: RAMP[theme] || null, plan: sp,
+    codes: (x0, y0, w, h) => lows(sp, x0, y0, w, h),
+    touches: (x0, y0, w, h) => { for (let y = Math.floor(y0 / T) - 1; y <= (y0 + h) / T + 1; y++) for (let x = Math.floor(x0 / T) - 1; x <= (x0 + w) / T + 1; x++) if (isWet(x, y)) return true; return false; },
+    far: (X, Y) => { const u = X / T - 0.5, v = Y / T - 0.5, x = Math.floor(u), y = Math.floor(v), a = u - x, b = v - y, s = (i, j) => shore(cl(x + i, cols), cl(y + j, rows)); return (s(0, 0) * (1 - a) + s(1, 0) * a) * (1 - b) + (s(0, 1) * (1 - a) + s(1, 1) * a) * b; },
+    under: (P) => (code, X, Y) => { // the ground's own picture, seen through the water (a grassy bank's earth, not its grass)
+      const k = kinds[code]; if (!k || k.plant) return -1;
+      const t = tex[ids[code]]; if (!t) return -1;
+      const q = texel(t, sp.seed, X, Y, 0, P), d = t.img.data; return d[q + 3] < 200 ? -1 : (d[q] << 16) | (d[q + 1] << 8) | d[q + 2];
+    } });
+}
+
+/** The water of one Adventure map, as softground.js lays its pieces. `canvas(w, h)` makes one; `calm()`: less movement. */
+export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () => false, rain = () => false, theme = map.theme }) {
+  const show = waterShow({ canvas }), stats = { ms: 0, worst: 0, bytes: 0, pieces: 0 }; let world = null, todo = null, tideNow = null;
+  /** A new plan (the map's first, or after a wall broke): its water is its own shore, and holds still in the strips. */
+  function of(p) { p.dry = true; p.anim = p.anim.map((a, k) => a && p.fam[k] !== "water"); world = worldOf({ map, BM, plan: p, tex, rain: rain(), theme }); todo = null; return world; }
+  const withBottom = (w, x0, y0, W, H) => ({ ...w, bottom: w.under(patches(w.plan.seed, x0 - 2, y0 - 2, W + 4, H + 4)) });
+  /** One piece's part in the ground being laid (softground.js laying): the bank's dark line, the floors' round edges,
+   * what covers the water, then its first frame. */
+  function piece(p, x0, y0, w, h) {
+    if (!world || !world.touches(x0 - MARGIN, y0 - MARGIN, w + 2 * MARGIN, h + 2 * MARGIN)) return null;
+    const my = withBottom(world, x0, y0, w, h); let land = null, cover = null;
+    return {
+      land(out) { banks(my, x0, y0, w, h, out); land = out.slice(); },
+      floors(g) { // (where a floor's old straight edge, or water, shows and the worn edge has floor: the floor)
+        if (!my.plan.floors) return;
+        const M = FLOOR_DIP, W = w + 2 * M, code = my.codes(x0 - M, y0 - M, W, h + 2 * M), wet = (i) => my.kinds[code[i]].water, fill = new Map(); let hit = false;
+        const im = g.getImageData(0, 0, w, h), d = im.data;
+        const near = new Uint8Array(W * (h + 2 * M)); for (let y = 0, i = 0; y < h + 2 * M; y++) for (let x = 0; x < W; x++, i++) if (wet(i)) near[i] = M + 1;
+        for (let k = M; k > 0; k--) for (let i = W; i < near.length - W; i++) if (!near[i] && (near[i - 1] === k + 1 || near[i + 1] === k + 1 || near[i - W] === k + 1 || near[i + W] === k + 1)) near[i] = k;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y + M) * W + x + M, k = my.kinds[code[i]]; if (!near[i] || !k.built || !code[i]) continue;
+          const X = x0 + x, Y = y0 + y, cx = Math.floor((X + 8) / T), cy = Math.floor((Y + 8) / T), id = my.plan.ids[code[i]], sh = BM.SHEETS[id], key = cy * 4096 + cx; if (!sh) continue;
+          if (map.tiles[Math.min(map.rows - 1, Y >> 4) * map.cols + Math.min(map.cols - 1, X >> 4)] !== id && my.plan.low[(Y >> 4) * map.cols + (X >> 4)] === 255) continue; // (a wall stands there)
+          if (!tex[id]) { const f = want(sh.fill); if (!f) continue; const c = canvas(f.width, f.height), q = c.getContext("2d"); q.drawImage(f, 0, 0); tex[id] = { img: q.getImageData(0, 0, f.width, f.height), n: Math.max(1, f.width / T), pattern: true }; }
+          if (!fill.has(key)) { const l = BM.drawCorners(map, cx, cy).find((q) => q.terrain === id); fill.set(key, l ? l.fill : 0); }
+          const t = tex[id].img, s = (((Y + 8) % T) * t.width + (fill.get(key) % tex[id].n) * T + ((X + 8) % T)) * 4, o = (y * w + x) * 4; let a = t.data[s], b = t.data[s + 1], c = t.data[s + 2];
+          if (near[i] === M) { a = 0x2e; b = 0x22; c = 0x2f; } else if (near[i] === M - 1 && wet(Math.max(0, i - 2 * W)) === undefined) { a = 0x3e; b = 0x35; c = 0x46; } // (its lip over the water)
+          d[o] = a; d[o + 1] = b; d[o + 2] = c; d[o + 3] = 255; hit = true;
+        }
+        if (hit) g.putImageData(im, 0, 0);
+      },
+      cover(built, decals) {
+        const c = canvas(w, h), g = c.getContext("2d", { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, -x0, -y0);
+        for (const [l, x, y] of built) if (!FLOORS.has(l.terrain)) layer(g, l, x, y, 0);
+        decals(g, x0, y0, w, h);
+        const d = g.getImageData(0, 0, w, h).data; cover = new Uint8Array(w * h); let any = false; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 40) { cover[i] = 1; any = true; }
+        if (!any) cover = null;
+      },
+      /** Its first frame now, the whole loop later (more): so nothing waits for it. */
+      *first() {
+        const got = yield* bake(my, x0, y0, w, h, land, cover, 1); if (!got) return null;
+        stats.pieces++; return { at: got, x0, y0, w, h, moves: () => bake({ ...my, rain: rain() }, x0, y0, w, h, land, cover, LOOP) };
+      },
+    };
+  }
+  /** One step of a piece's whole loop, the nearest first; false when all of them have it (or nothing should move). */
+  function more(pieces, v) {
+    if (calm()) return false;
+    if (!todo) {
+      let best = null, bd = 1e9; for (const p of pieces) if (p.wet.at.n < 2) { const d = Math.abs(p.x0 + 64 - v.x - v.w / 2) + Math.abs(p.y0 + 64 - v.y - v.h / 2); if (d < bd) { bd = d; best = p; } }
+      if (!best || bd > 420) return false; // (far off: when one comes nearer)
+      todo = { p: best.wet, it: best.wet.moves() };
+    }
+    const t0 = performance.now(), r = todo.it.next(), ms = performance.now() - t0; stats.ms += ms; stats.worst = Math.max(stats.worst, ms);
+    if (r.done) { if (r.value) { todo.p.at = r.value; stats.bytes += r.value.data.length; } todo = null; }
+    return true;
+  }
+  let shown = [];
+  function draw(ctx, wets, v, now) { shown = wets.map((q) => q.at); show.draw(ctx, shown, now, { still: calm() }); }
+
+  // ----- the tide -----
+  const tides = new Map();
+  /** Lantern bay's tide: the low tiles as shallows over the beach; before it comes, only its foam, creeping (no blinking). */
+  function tide(ctx, t, now, alpha, water, view, planOf) {
+    let q = tides.get(t.low);
+    if (!q) {
+      const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of t.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
+      const wet = planOf(tiles, under); if (!wet) return false;
+      q = { world: worldOf({ map: { ...map, tiles, under }, BM, plan: wet, tex, rain: rain(), theme }), got: new Map(), low: new Set(t.low) }; tides.clear(); tides.set(t.low, q);
+    }
+    const x0 = Number.isFinite(view.x0) ? view.x0 : 0, y0 = Number.isFinite(view.y0) ? view.y0 : 0, x1 = Math.min(map.cols * T, view.x1), y1 = Math.min(map.rows * T, view.y1), out = [];
+    for (let b = Math.max(0, Math.floor(y0 / PIECE)); b * PIECE < y1; b++) for (let a = Math.max(0, Math.floor(x0 / PIECE)); a * PIECE < x1; a++) {
+      const k = b * 1024 + a; if (!q.got.has(k)) q.got.set(k, flood(q, a * PIECE, b * PIECE));
+      const p = q.got.get(k); if (!p) continue;
+      if (p.it) { const r = p.it.next(); if (r.done) { p.it = null; const f = p.trim(r.value); p.water = f.water; p.foam = f.foam; } }
+      out.push(water ? p.water : p.foam);
+    }
+    if (water) tideNow = { at: now, low: q.low };
+    ctx.save(); ctx.globalAlpha = alpha; show.draw(ctx, out, now, { still: calm() }); ctx.restore();
+    if (water) shown = shown.concat(out.filter(Boolean));
+    return true;
+  }
+  function flood(q, x0, y0) {
+    const w = Math.min(PIECE, map.cols * T - x0), h = Math.min(PIECE, map.rows * T - y0), my = withBottom(q.world, x0, y0, w, h);
+    let any = false; for (const i of q.low) { const x = (i % map.cols) * T, y = Math.floor(i / map.cols) * T; if (x < x0 + w + T && x + 2 * T > x0 && y < y0 + h + T && y + 2 * T > y0) { any = true; break; } }
+    if (!any) return null;
+    const dry = world.codes(x0, y0, w, h), wet = my.codes(x0, y0, w, h);
+    /** Only what the tide covers (what was water stays as it is), and its foam alone for the warning. */
+    const trim = (p) => {
+      if (!p) return { water: null, foam: null }; const N = p.rows * p.w, foam = new Uint8Array(p.data.length);
+      for (let i = 0; i < N; i++) { const j = p.top * w + i; if (world.kinds[dry[j]].water || !my.kinds[wet[j]].water) { for (let t = 0; t < p.n; t++) p.data[t * N + i] = 0; continue; } for (let t = 0; t < p.n; t++) { const c = p.data[t * N + i]; if (c === FOAM) foam[t * N + i] = c; } }
+      return { water: p, foam: { ...p, data: foam } };
+    };
+    const it = bake(my, x0, y0, w, h, null, null, 1); let r = it.next(); while (!r.done) r = it.next();
+    return { ...trim(r.value), trim, it: r.value && !calm() ? bake(my, x0, y0, w, h, null, null, LOOP) : null };
+  }
+
+  // ----- who stands in it -----
+  /** How deep something at (x, y) stands: 0 dry, 5 or 8 px of it under water. */
+  function depthAt(v, x, y, now) {
+    const X = Math.round(x), Y = Math.round(y), i = (Y >> 4) * map.cols + (X >> 4), a = v && v.adv; if (X < 0 || Y < 0 || i >= map.tiles.length || !world) return 0;
+    for (const c of (a && a.crossings) || []) { const [w, h] = c.kind === "pad" ? [24, 16] : c.kind === "bridge_v" ? [16, 48] : c.kind === "log" ? [64, 16] : [48, 16]; if (Math.abs(X - c.x) <= w / 2 + 3 && Math.abs(Y - c.y) <= h / 2 + 4) return 0; }
+    for (const t of (a && a.things) || []) if (t.kind === "waystone" && !t.hidden && Math.abs(X - t.x) < 72 && Math.abs(Y - t.y) < 24) return 0;
+    if (tideNow && now - tideNow.at < 200 && tideNow.low.has(i)) return 5;
+    if (!natural(map.tiles[i])) return 0; // (on a bridge, a boardwalk, a floor)
+    const k = world.codes(X, Y - 1, 1, 1)[0], q = world.kinds[k].water; if (!q || q.deep) return 0;
+    return (WATERS[world.plan.ids[k]] || q).mid >= 0.4 ? 8 : 5;
+  }
+  const holes = { c: null, g: null, on: false }; let night = 0;
+  /** Adventure's things, back to front (`one` draws one of them): the creatures in the water stand in it; and by night a
+   * picture of the bright water is kept with what stands before it cut out (glow lays it over the dark). */
+  function things(ctx, v, list, one, now, view) {
+    const dark = night > 0.05 && shown.some(Boolean); holes.on = false; const plain = ctx.drawImage;
+    if (dark) {
+      const w = Math.ceil(view.w) + 2, h = Math.ceil(view.h) + 2, base = ctx.getTransform(); if (!holes.c || holes.c.width < w || holes.c.height < h) { holes.c = canvas(w, h); holes.g = holes.c.getContext("2d"); }
+      const g = holes.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, holes.c.width, holes.c.height); g.setTransform(1, 0, 0, 1, -view.x, -view.y);
+      show.glow(g, shown, 1); g.globalCompositeOperation = "destination-out"; holes.on = true; holes.x = view.x; holes.y = view.y;
+      ctx.drawImage = function (...a) { const m = ctx.getTransform(), k = 1 / base.a; g.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, (m.e - base.e) * k - view.x, (m.f - base.f) * k - view.y); g.globalAlpha = ctx.globalAlpha; g.drawImage(...a); return plain.apply(ctx, a); };
+    }
+    const wet = (x, y) => { const k = world.kinds[world.codes(x, y, 1, 1)[0]].water; return !!k || !!(tideNow && now - tideNow.at < 200 && tideNow.low.has((y >> 4) * map.cols + (x >> 4))); };
+    try {
+      for (const th of list) {
+        const o = th.k === 2 ? v[th.o] : th.k === 8 || th.k === 10 ? th.o : null; let cut = 0;
+        if (o && !o.air && !o.under && !o.thrown && !o.fly && !o.hop && !o.boss && !o.guardian && !o.hidden && !o.mount) cut = depthAt(v, o.x, o.y, now);
+        if (cut) show.wade(ctx, o.x, o.y, cut, now, () => one(th), wet, calm()); else one(th);
+      }
+      mist(ctx, now, view);
+    } finally { if (dark) delete ctx.drawImage; }
+  }
+  /** The mist at the foot of the falls: small puffs that rise and thin. */
+  function mist(ctx, now, view) {
+    if (!world) return; const still = calm(), t = still ? 0 : Math.floor(now / FRAME_MS) % LOOP;
+    for (const f of world.falls) {
+      if (f.x < view.x - 60 || f.x > view.x + view.w + 60 || f.y < view.y - 30 || f.y > view.y + view.h + 30) continue;
+      ctx.fillStyle = "#c7dcd0";
+      for (let i = 0; i < 34; i++) {
+        const r = Math.imul(i + 1, 0x9e3779b1) >>> 0, a = (r & 1023) / 1023, b = ((r >>> 10) & 1023) / 1023, k = (t + (r >>> 28)) & 15, X = Math.round(f.x + (a - 0.5) * 86 + Math.sin(i + k / 3) * 2), Y = Math.round(f.y + 4 - k * 0.9 - b * 6);
+        for (const [dx, dy] of k < 11 ? PUFF : THIN) if (!((X + dx + Y + dy) & 1)) ctx.fillRect(X + dx, Y + dy, 1, 1);
+      }
+    }
+  }
+  /** After the light: foam, glints and the line of light, pale over the dark. `share`: how dark it is (0 to 1). */
+  function glow(ctx, share) { if (share > 0.05 && holes.on) { ctx.save(); ctx.globalAlpha = 0.75 * Math.min(1, share); ctx.imageSmoothingEnabled = false; ctx.drawImage(holes.c, holes.x, holes.y); ctx.restore(); } night = share; }
+  /** Something wrong in the water never stops the battle: it is left out from then on (the ground's own water shows). */
+  let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
+  /** A kind of water's colour on the small map: light where one walks, deep where one can't. */
+  const mini = (id, deep) => { const q = WATERS[id] || {}, r = RAMPS[q.ramp || RAMP[theme] || "clear"]; return COLOURS[(q.spring ? RAMPS.mineral.beach[2] : deep ? r.deep[1] : r.beach[r.clear ? 3 : 2]) - 1]; };
+  return { of, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), things, glow, stats, show, depthAt, get world() { return world; } };
+}
+const FOAM = WHITE, PUFF = [[0, 0], [1, 0], [0, 1], [-1, 0], [1, 1]], THIN = [[0, 0], [0, 1]];

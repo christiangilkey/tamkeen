@@ -26,6 +26,8 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
+import { propsDrawer } from "./newprops.js";
+import { softDrawer } from "./softground.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -375,7 +377,8 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame, twin }) : null; // (Adventure's own pictures)
+  const NEWPROPS = ADV && feature("adv_new_props") ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
@@ -454,19 +457,23 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   /** The flat things lying on the ground (pebbles, leaves, shells...): map.decals, drawn after the ground. */
-  function drawDecals(g) {
+  function drawDecals(g, x0 = 0, y0 = 0, w0 = W, h0 = H) {
     const kinds = arena.DECALS || {};
     for (const d of map.decals || []) {
+      if (d.x >= x0 + w0 || d.y >= y0 + h0 || d.x + 64 <= x0 || d.y + 64 <= y0) continue;
       const info = kinds[d.id];
-      const img = info && want(info.art);
+      const img = info && ((NEWPROPS && NEWPROPS.swap(info.art, d)) || want(info.art));
       if (!img) continue;
       const [w, hgt] = info.size || [16, 16];
       if (d.flip) { g.save(); g.translate(d.x + w, d.y); g.scale(-1, 1); g.drawImage(img, (d.v || 0) * w, 0, w, hgt, 0, 0, w, hgt); g.restore(); }
       else g.drawImage(img, (d.v || 0) * w, 0, w, hgt, d.x, d.y, w, hgt);
     }
   }
+  // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
+  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null }) : null;
   function paintGround(now) {
     const g = ground.getContext("2d");
+    if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; return; }
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
     // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window
@@ -772,7 +779,7 @@ export function runLiveBattle(setup, vocab) {
   let fxAt = 0;
   function draw(now, dt) {
     if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
-    if (groundDirty) paintGround(now);
+    if (groundDirty || (SOFTLY && SOFTLY.waiting)) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
     let kx = 0, ky = 0;
@@ -786,6 +793,7 @@ export function runLiveBattle(setup, vocab) {
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
     }
     const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
+    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h });
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -800,6 +808,7 @@ export function runLiveBattle(setup, vocab) {
       if (ox + viewport.w > gx + gw) ctx.fillRect(gx + gw, gy, ox + viewport.w - gx - gw, gh);
       ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
     } else ctx.fillRect(ox, oy, viewport.w, viewport.h);
+    if (SOFTLY && SOFTLY.on) SOFTLY.moving(ctx, { x: ox, y: oy, w: viewport.w, h: viewport.h }, now);
     for (const m of moving) if (m.x >= ox - TILE && m.x <= ox + viewport.w && m.y >= oy - TILE && m.y <= oy + viewport.h) for (const l of m.layers) drawLayer(ctx, l, m.x, m.y, now);
     const seen = (x0, y0, x1, y1) => x1 >= ox && x0 <= ox + viewport.w && y1 >= oy && y0 <= oy + viewport.h;
     for (const o of map.ornaments || []) {
@@ -823,6 +832,7 @@ export function runLiveBattle(setup, vocab) {
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
     if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
@@ -888,9 +898,11 @@ export function runLiveBattle(setup, vocab) {
 
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
+  let glowNow = 0; // (how dark it is, 0 to 1)
   function lightArena(now, lv, ox, oy) {
     const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
     const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
+    glowNow = sky.indoor ? 0.45 : share; // (in a cave the water shines less: it must not draw the map in the dark)
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
@@ -927,9 +939,9 @@ export function runLiveBattle(setup, vocab) {
       ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
       return;
     }
-    const info = PROPS[k.id], img = info && want(info.art);
+    const info = PROPS[k.id], own = NEWPROPS && NEWPROPS.picture({ id: k.id, x: k.x / TILE - k.w / 2, y: k.y / TILE - 1, w: k.w }), img = own || (info && want(info.art));
     if (img) { // shake (a fifth of the time), then squash down into the ground and fade
-      const fw = img.width / ((info.frames || 1) * (info.variants || 1));
+      const fw = own ? img.width : img.width / ((info.frames || 1) * (info.variants || 1));
       const jig = calm() || u > 0.25 ? 0 : (Math.floor(s * 33) % 2 ? 1 : -1);
       const sq = u <= 0.25 ? 1 : 1 - (u - 0.25) / 0.75;
       ctx.save();
@@ -937,7 +949,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.translate(Math.round(k.x) + jig, k.y);
       if (k.flip) ctx.scale(-1, 1);
       ctx.scale(1 + (1 - sq) * 0.25, Math.max(0.05, sq));
-      ctx.drawImage(img, k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, own ? 0 : k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
     }
     if (calm() || u <= 0.2) return; // the bits fly out (a few pixels in the family's colours, the same way each time)
@@ -983,7 +995,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = breaking.length - 1; i >= 0; i--) if (now - breaking[i].at > BREAK_S * 1000 + 100) breaking.splice(i, 1); else put(breaking[i].y, 14, breaking[i]);
     things.length = n;
     things.sort(byY);
-    for (const th of things) {
+    const one = (th) => {
       const o = th.o;
       switch (th.k) {
         case 0: drawProp(o, now); break;
@@ -999,7 +1011,9 @@ export function runLiveBattle(setup, vocab) {
         case 14: drawBreaking(o, now); break;
         default: drawFlying(o, now);
       }
-    }
+    };
+    if (SOFTLY && SOFTLY.on) SOFTLY.things(ctx, v, things, one, now, { x: ox, y: oy, w: viewport.w, h: viewport.h }); // (prototype adv_new_water: what wades; else each in turn)
+    else for (const th of things) one(th);
   }
 
   /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
@@ -1115,7 +1129,7 @@ export function runLiveBattle(setup, vocab) {
       const r0 = floorNow ? floorNow.y0 : 0, r1 = floorNow ? r0 + floorNow.rows : map.rows; // (the creature's floor only)
       for (let ty = r0; ty < r1; ty++) for (let tx = 0; tx < map.cols; tx++) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
-        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : (!PLACEHOLDER[id] && feature("adv_boss_places") && TERRAIN[id] && PLACEHOLDER[TERRAIN[id].stands]) || PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
+        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : (SOFTLY && SOFTLY.mini(id)) || (!PLACEHOLDER[id] && feature("adv_boss_places") && TERRAIN[id] && PLACEHOLDER[TERRAIN[id].stands]) || PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
         g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI);
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
@@ -1243,6 +1257,7 @@ export function runLiveBattle(setup, vocab) {
     return k;
   }
   function drawProp(p, now) {
+    if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null, now)) return;
     const info = PROPS[p.id];
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
