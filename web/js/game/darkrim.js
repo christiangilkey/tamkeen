@@ -27,12 +27,12 @@ export function darkShare(px, w, h, w0 = w) {
   return all ? dark / all : 0;
 }
 
-/** Puts the rim into `px`: every empty pixel beside a solid one. */
-export function rimPixels(px, w, h) {
+/** Puts the rim into `px`: every empty pixel beside a solid one, in `colour`. */
+export function rimPixels(px, w, h, colour = RIM) {
   const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 0;
   const edge = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!solid(x, y) && (solid(x + 1, y) || solid(x - 1, y) || solid(x, y + 1) || solid(x, y - 1))) edge.push((y * w + x) * 4);
-  for (const i of edge) { [px[i], px[i + 1], px[i + 2]] = RIM; px[i + 3] = 255; }
+  for (const i of edge) { [px[i], px[i + 1], px[i + 2]] = colour; px[i + 3] = 255; }
   return edge.length;
 }
 

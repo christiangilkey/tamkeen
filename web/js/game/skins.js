@@ -50,6 +50,21 @@ const nearest = ([L, a, b], skip = null) => {
   }
   return best;
 };
+const STEP = 0.09; // one step of a ramp of the game's colours, in OKLab lightness
+/** The game's colour `steps` steps lighter than [r, g, b], of the same hue as near as there is one; the lightest go
+ * one step, or stay. */
+export function lighter(c, steps = 1) {
+  const [L, a, b] = lab(c);
+  let best = null, d0 = 1e9;
+  for (const p of PAL) {
+    if (p.v[0] < L + STEP * steps * 0.6) continue;
+    const far = Math.hypot(p.v[1] - a, p.v[2] - b);
+    if (far > 0.09 || (Math.hypot(a, b) > 0.05 && Math.hypot(p.v[1], p.v[2]) < 0.03)) continue; // (not another colour, nor white or grey)
+    const d = Math.hypot((p.v[0] - Math.min(1, L + STEP * steps)) * 1.3, far * 2);
+    if (d < d0) { d0 = d; best = p; }
+  }
+  return best ? best.c : steps > 1 ? lighter(c, steps - 1) : c;
+}
 const snapped = new Map();
 /** A "#rrggbb" as the nearest of the game's colours. */
 export function inPalette(c) {

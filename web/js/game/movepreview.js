@@ -60,7 +60,7 @@ export function playPreview(canvas, mine, target, moveId, { v2 = true, looks = f
   const begin = () => {
     b = previewBattle(mine, target, moveId, { v2 });
     DA = attackDrawer({ time: () => b.time });
-    MD = motionDrawer({ looks, play, calm, time: () => b.time, index: () => 0, species: (side) => (side === "me" ? mine : target).look.species, ctx,
+    MD = motionDrawer({ looks, play, calm, time: () => b.time, index: () => 0, species: (side) => (side === "me" ? mine : target).look.species, drawn: (side) => !!drawingOf((side === "me" ? mine : target).look).anims.attack, ctx,
       surface: () => "ground", sky: (y) => y + 12, fx: () => view(b).fx });
     clock = first ? -Math.max(0, delay) : 0; first = false; used = false; puffs = []; hitAt = -1; endAt = LOOP_S;
   };

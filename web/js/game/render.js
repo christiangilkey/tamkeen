@@ -9,6 +9,7 @@ import { beastOf } from "./genome.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
 import { finishSkin, paintSkin, readMap, skinAlive } from "./skins.js";
 import { DARK_SHARE, darkShare, rimPixels } from "./darkrim.js";
+import { hitRim, lightenBody } from "./hitlook.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
 
@@ -780,7 +781,8 @@ function turnItem(img, anchor, deg) {
  *   eyes: "open" or a shut look ("blink", "sleepy", "happy"), lift: px off the ground,
  *   act: "lunge" | "hurt" | "faint", with t: 0..1 how far along it is -
  *     lunge: the whole creature darts forward (up to 5px at t = 0.5) and back,
- *     hurt: knocked back 3px easing to 0, eyes shut, flashing white for the first third,
+ *     hurt: knocked back 3px easing to 0, eyes shut, flashing white for the first third (the creatures drawn afresh:
+ *       only with `hit`, "light" or "rim", hitlook.js),
  *     faint: eyes shut, sinking 4px and fading out}.
  * Returns a canvas FRAME x FRAME with the creature facing right, feet at the bottom centre (wider, by as much on each
  * side, for a drawn blow that reaches further: `right` in beasts_new.js; drawLiving draws either).
@@ -893,7 +895,9 @@ export async function composeCreature(look, pose = {}) {
   if (skinOf(look)) finishFrame(ctx, tint.kind);
   else if (tint && tint.kind === "champion") goldEdge(ctx);
   else if (tint && FORM_KINDS.has(tint.kind)) finishForm(ctx, tint.kind, ox, oy, b.box); // (its edge, pattern or echoes)
-  if (pose.act === "hurt" && t < 1 / 3) { // a white flash over the creature (not what it wears)
+  if (newLook(look.beast)) { // (hit: lighter in its own colours, or a rim; who, when and how often: hitlook.js)
+    if (pose.hit) await showHit(ctx, pose.hit, `${dir}${name}`, frame, shut, [cw, ch], ox - cx, oy - cy);
+  } else if (pose.act === "hurt" && t < 1 / 3) { // a white flash over the creature (not what it wears)
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
     ctx.fillRect(0, 0, c.width, FRAME);
@@ -922,6 +926,25 @@ export async function composeCreature(look, pose = {}) {
   ctx.globalAlpha = 1;
   if (pose.act !== "faint" && newLook(look.beast) && await isDark(look)) mayRim.add(c);
   return c;
+}
+
+const hitMaps = new WeakMap(); // a skin map's picture -> the same read (skins.js readMap)
+/** A new drawing that has just been hit (hitlook.js), before what it wears goes on: its frame's cell at (x, y). */
+async function showHit(ctx, hit, file, frame, shut, [cw, ch], x, y) {
+  const { width: w, height: h } = ctx.canvas;
+  const img = hit === "light" ? await loadImage(`${file}_skin.png`) : null;
+  const data = ctx.getImageData(0, 0, w, h);
+  if (hit === "rim") hitRim(data.data, w, h);
+  else if (img) {
+    if (!hitMaps.has(img)) hitMaps.set(img, readMap(pixelsOf(img), img.width, img.height / 3));
+    const map = hitMaps.get(img), here = new Uint8ClampedArray(w * h * 4);
+    for (const row of shut ? [0, 1] : [0]) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+      const k = ((row * ch + j) * img.width + frame * cw + i) * 4, X = x + i, Y = y + j;
+      if (map[k + 3] && X >= 0 && Y >= 0 && X < w && Y < h) here.set(map.subarray(k, k + 4), (Y * w + X) * 4);
+    }
+    lightenBody(data.data, here);
+  }
+  ctx.putImageData(data, 0, 0);
 }
 
 // ---------- the colourings earned by feats, alive (forms.js) ----------

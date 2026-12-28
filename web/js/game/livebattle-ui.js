@@ -42,6 +42,7 @@ import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { attackDrawer } from "./drawnattack.js";
+import { hitWatch } from "./hitlook.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
@@ -495,7 +496,7 @@ export function runLiveBattle(setup, vocab) {
 
   // ----- creatures: each pose composed once, then kept -----
   const frames = new Map();
-  const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}`;
+  const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}${pose.hit ? `|${pose.hit}` : ""}`;
   function creatureFrame(side, f, i, pose) {
     const key = poseKey(side, i, pose);
     if (!frames.has(key)) { frames.set(key, null); composeCreature(f.look, pose).then((c) => frames.set(key, c)); }
@@ -559,10 +560,12 @@ export function runLiveBattle(setup, vocab) {
   const strides = strideWatch(); // (Cuelebre uncoils as it sets off, and coils up as it stops: render.js)
   // A creature's own drawn attack, where it has one (drawnattack.js; the creatures drawn afresh).
   const DRAWN = attackDrawer({ time: () => v.time, calm });
+  const hits = hitWatch(); // (a creature drawn afresh lights up as it is hit, now and then: hitlook.js)
   // How each creature's body moves as it attacks (prototypes "battle_motion" and "battle_moves_new", motiondraw.js):
   // only its drawing, started by the battle's own events and read off the battle's own picture, on the battle's clock.
   const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side],
     species: (side) => { const f = team(side)[v.index[side]]; return f ? f.species || (f.look && f.look.species) || null : null; },
+    drawn: (side) => { const f = team(side)[v.index[side]]; return !!(f && drawingOf(f.look).anims.attack); },
     ctx, surface: rainSurface, fx: () => v.fx, sky: (y) => (y - drawn.y) / BODY() + 12 }) : null; // (feet just past the top of the view: the whole body is out of sight)
   /** One drawing of a creature's body where it just was (an afterimage), or where it is about to be. */
   function stamp(img, look, g, now) {
@@ -1658,9 +1661,10 @@ export function runLiveBattle(setup, vocab) {
   }
   function drawAlly(a, now) {
     if (a.fainted && (!a.act || a.act.t > 0.5)) return;
-    const f = { look: a.look };
+    const f = { look: a.look }, hurt = !!a.act && a.act.kind === "hurt";
+    const hit = feature("creatures_new_art") ? hits(`ally:${a.id}`, hurt, hurt ? a.act.t : 0, now, calm()) : null;
     const turn = strides(`ally:${a.id}`, a.look, a.act ? null : !!a.moving, now, (p) => creatureFrame(`ally:${a.id}`, f, 0, p));
-    const pose = turn || (a.act ? { anim: "idle", frame: 0, act: a.act.kind, t: Math.min(7, Math.floor(a.act.t * 8)) / 8, eyes: "open" }
+    const pose = turn || (a.act ? { anim: "idle", frame: 0, act: a.act.kind, t: Math.min(7, Math.floor(a.act.t * 8)) / 8, eyes: "open", hit }
       : a.moving ? animAt(a.look, "walk", now) : animAt(a.look, "idle", now, 2));
     const img = creatureFrame(`ally:${a.id}`, f, 0, pose);
     const shadow = art.get("fx/shadow_m.png");
@@ -1955,12 +1959,14 @@ export function runLiveBattle(setup, vocab) {
       if (!(body && body.dig)) return; // (prototype "battle_motion": it is still going down into the ground where it stood)
     } else mounds[side] = null;
     const actT = c.act ? Math.min(7, Math.floor(c.act.t * 8)) / 8 : 0;
+    const hurt = !!c.thrown || (!!c.act && c.act.kind === "hurt");
+    const hit = feature("creatures_new_art") ? hits(`${side}|${i}`, hurt, c.act && !c.thrown ? c.act.t : 0, now, calm()) : null;
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
     const blow = DRAWN.pose(side, f.look, c, i, body); // (its own drawn attack, where it has one: drawnattack.js)
     const turn = strides(side, f.look, blow || c.act || c.air || c.thrown || c.dashing || (body && body.fly) ? null : !!c.moving, now, (p) => creatureFrame(side, f, i, p));
     const pose = blow || turn || (body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
-      : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open" }
-      : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open" }
+      : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open", hit }
+      : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open", hit }
       : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1));
     const img = creatureFrame(side, f, i, pose);
     const shadow = art.get("fx/shadow_m.png");
