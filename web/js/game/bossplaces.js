@@ -113,7 +113,7 @@ export const PLACES = {
     enter: "fog",
     arena: { room: "marsh_twice", rows: 26, name: "The marsh, twice over", air: false, still: { halves: "splits", t: 0 } },
     out: { look: "whole_arch", say: "The arch has found its other half. Walk through.", button: "Walk through the arch", dark: "#45293f" },
-    road: { room: "marsh_road", rows: 24, from: "arch", name: "The causeway", hour: 7.2, say: "The fog lifts. Two ways on.", sayOne: "The fog lifts. The causeway goes on." },
+    road: { room: "marsh_road", rows: 24, from: "arch", name: "The causeway", hour: 9, say: "The fog lifts. Two ways on.", sayOne: "The fog lifts. The causeway goes on." },
   },
   // The map itself changes: the tide draws back past the map's old edge and one runs down onto the bare seabed. It comes
   // back: behind the player at once, then with his own fight, and at the floor's edge as he weakens.
@@ -249,7 +249,7 @@ export const ROOMS = {
     }
     for (const [dx, dy] of [[-13, -4], [12, -4], [-13, 5], [12, 5]]) p.put("wreck_rock", cx + dx, cy + dy, { solid: true, flip: dx > 0 });
     close(p, cx, cy);
-    return { p, rings, mids: [cx, cy], land: px(cx, cy + 3), boss: px(cx, cy - 3), out: px(cx, cy + 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, rings, mids: [cx, cy], land: px(cx, cy + 3), boss: px(cx, cy - 3), out: px(cx, cy + 10), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The road over the hill: a green shelf between rocks, out of a hole in the ground. */
   hill_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "grass", path: "dirt", under: ["grass"], stands: ["crag", "bent_pine", "blue_caps", "bent_pine", "cairn", "crag", "blue_caps"] }),
@@ -386,7 +386,7 @@ function bySea(a, way) {
     }
     const q = { x: tx * T + 8, y: ty * T + 12 };
     if (!ok || deep < 4 || wet > 6 || dist(q, a.inst.starts.me) < 200 || a.things.some((t) => t !== way && dist(t, q) < 40)) continue;
-    const d = dist(q, way) + (dir < 0 ? 400 : 0); // (to the south the seabed can be the map itself going on)
+    const d = dist(q, way) + (dir < 0 ? 400 : 0) + (a.things.some((t) => t !== way && !t.open && dist(t, q) < 130) ? 200 : 0); // (to the south the seabed can be the map itself going on; and with nothing beside it, whose own line would talk over its warning)
     if (!best || d < best.d) best = { ...q, tx, ty, dir, d };
   }
   return best;
@@ -623,7 +623,7 @@ function comeOut(a, api, events) {
   a.hazard = null; // (open air)
   cross(a, down(p.road.land, p.yr), api);
   a.things.push({ id: ++a.seq, kind: "road_hole", look: p.row.road.from, ...down(p.road.hole, p.yr) }, { id: ++a.seq, kind: "rest_fire", ...down(p.road.fire, p.yr) });
-  if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", ...down(p.road.shop, p.yr) });
+  if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", look: p.row.road.from, ...down(p.road.shop, p.yr) });
   doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
   if (sealed) { const q = at[doors.length]; a.things.push({ id: ++a.seq, kind: "sealed_door", x: q.x, y: q.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label }); }
   a.roadsUp = doors.length > 0; // (only the sealed door: "Walk on" is offered beside it, as ever)

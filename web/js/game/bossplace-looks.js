@@ -22,6 +22,11 @@ export function puff(g, x, y, r, col, a) {
   g.fillStyle = rgba(col, Math.min(1, a));
   for (let dy = -Math.floor(r); dy <= r; dy += 2) { const w = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy))); if (w > 0) g.fillRect(R(x) - w, R(y) + dy, w * 2, 2); }
 }
+/** Fog with no edge to it. */
+function soft(g, x, y, r, col, a) {
+  if (r < 2 || a <= 0) return;
+  const h = g.createRadialGradient(x, y, r * 0.15, x, y, r); h.addColorStop(0, rgba(col, Math.min(1, a))); h.addColorStop(0.55, rgba(col, Math.min(1, a) * 0.7)); h.addColorStop(1, rgba(col, 0)); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
 /** The pictures to come: `file` under game-art/, its frame in px, how many frames; its foot is 6 px over its lower edge. */
 export const LOOK_ART = {
   lamp: { file: "adventure/things/great_lamp.png", w: 96, h: 80, n: 4 },
@@ -55,7 +60,7 @@ function lamp(g, x, y, k, now) {
 function halfArch(g, x, y, want, flip, a = 1) {
   const img = want("battle/terrain/prop_broken_arch.png"), w = 32;
   g.save(); g.globalAlpha *= a; g.translate(R(x), R(y)); if (flip) g.scale(-1, 1);
-  if (img) g.drawImage(img, 0, 0, w, 48, -w, -44, w, 48);
+  if (img) { g.drawImage(img, 0, 0, 15, 48, -w, -44, 15, 48); g.drawImage(img, 15, 0, w - 15, 22, -w + 15, -44, w - 15, 22); } // (its pillar and its bow, without the stones that have come down)
   else { box(g, -w, -34, 9, 38, INK); box(g, -w + 1, -33, 7, 36, SLATEHI); box(g, -w, -42, w, 9, INK); box(g, -w + 1, -41, w - 1, 7, SLATEHI); }
   g.restore();
 }
@@ -135,21 +140,26 @@ export const FROMS = {
 };
 
 /** On the ground, under everybody: the smoke that stops the spout; the tide going out and coming in. */
-export function lookGround(g, p, now, want) {
+export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
-  if (p.enter === "ebb" && p.bare) tide(g, p, now, want);
+  if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
 }
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
-function tide(g, p, now, want) {
+function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
-  const front = 520 * clamp((p.t - 0.05) / 1.2), { x: wx, y: wy } = p.way, img = want("battle/terrain/deep_water_fill.png");
-  const tile = (x, y, a) => { g.globalAlpha = a; if (img) g.drawImage(img, ((x * 7 + y * 3) % 4) * T, 0, T, T, x * T, y * T, T, T); else box(g, x * T, y * T, T, T, SEA); g.globalAlpha = 1; };
+  const front = 1080 * clamp((p.t - 0.05) / 2.3), { x: wx, y: wy } = p.way, img = want("battle/terrain/deep_water_fill.png");
+  const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, SEA); g.globalAlpha = 1; };
   const draw = (x, y, isPath) => {
-    if (inn > 0 && isPath) { tile(x, y, inn); return; }
+    if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
+    if (inn > 0 && isPath) { bit(x, y, 0, 0, T, inn); return; }
     if (p.run && p.run.cut) return;
-    const d = Math.hypot(x * T + 8 - wx, y * T + 8 - wy) + Math.sin(x * 1.3) * 7, k = (d - front) / 26;
-    if (k > 0) tile(x, y, clamp(k));
-    if (k > -0.5 && k < 0.8) { g.fillStyle = rgba(FOAM, 0.7); for (let i = 0; i < 3; i++) g.fillRect(x * T + ((i * 7 + y * 5) % 14), y * T + ((i * 5 + x * 3) % 13), 4, 1); }
+    const far = (px, py) => Math.hypot(px - wx, py - wy) + Math.sin(px * 0.09) * 6 + Math.sin(px * 0.037 + 2) * 7 - front, d = far(x * T + 8, y * T + 8);
+    if (d < -24) return;
+    if (d > 40) { bit(x, y, 0, 0, T, 1); return; }
+    for (let u = 0; u < T; u += 4) for (let w = 0; w < T; w += 4) { // the water's edge, in small steps: thin over the sand, a line of foam at its lip
+      const e = far(x * T + u + 2, y * T + w + 2); if (e <= 0) continue;
+      bit(x, y, u, w, 4, clamp(0.45 + e / 40)); if (e < 5) box(g, x * T + u, y * T + w, 4, 2, FOAM);
+    }
   };
   for (const i of path) draw(i % cols, Math.floor(i / cols), true);
   if (p.run && p.run.joined) floor.adv.forEach((id, i) => { if (id !== floor.fill) draw(i % cols, y0 + Math.floor(i / cols), false); });
@@ -169,14 +179,14 @@ export const OVERS = {
   },
   fog(g, v, p, now, all) {
     const m = v.me, k = p.down ? 1 - clamp((p.t - ENTER.drop) / 1.25) : clamp(p.t / (ENTER.drop - 0.1));
-    for (let i = 0; i < 46; i++) { const a = i * 2.399, far = 60 + ((i * 53) % 250), r = far + (1 - k) * 330; puff(g, m.x + Math.cos(a) * r * 1.15 + Math.sin(now / 900 + i) * 6, m.y - 10 + Math.sin(a) * r, 46 + (i % 5) * 9, i % 3 ? FOG : FOGLO, 0.62 * clamp(k * 1.7)); }
+    for (let i = 0; i < 46; i++) { const a = i * 2.399, far = 60 + ((i * 53) % 250), r = far + (1 - k) * 330; soft(g, m.x + Math.cos(a) * r * 1.15 + Math.sin(now / 900 + i) * 6, m.y - 10 + Math.sin(a) * r, 84 + (i % 5) * 16, i % 3 ? FOG : FOGLO, 0.62 * clamp(k * 1.7)); }
     all(clamp((k - 0.62) / 0.36), FOG);
   },
   ebb(g, v, p, now, all) {
     if (!p.run || p.run.joined) return;
     const k = p.t < SLIDE.cut ? clamp((p.t - SLIDE.cut + 0.45) / 0.4) : 1 - clamp((p.t - SLIDE.cut) / 0.6), m = v.me; // the spray, once
     if (!k) return;
-    for (let i = 0; i < 40; i++) { const a = i * 2.399, r = 30 + ((i * 47) % 260); puff(g, m.x + Math.cos(a) * r, m.y + Math.sin(a) * r + (1 - k) * 50, 40 * k + (i % 4) * 8, i % 2 ? FOG : "#8fd3ff", 0.5 * k); }
+    for (let i = 0; i < 40; i++) { const a = i * 2.399, r = 30 + ((i * 47) % 260); soft(g, m.x + Math.cos(a) * r, m.y + Math.sin(a) * r + (1 - k) * 50, 70 * k + (i % 4) * 12, i % 2 ? FOG : "#8fd3ff", 0.5 * k); }
     all(clamp((k - 0.4) / 0.55), FOG);
   },
 };
