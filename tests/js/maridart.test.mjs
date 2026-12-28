@@ -79,6 +79,7 @@ test("on the screen: his own pictures, all asked for at once; the row for the wa
   for (const f of B.bossArtFiles("marid").filter((q) => !/burst|sky|bolt\.png|dust/.test(q))) assert.ok(asked.has(f), f);
   assert.deepEqual(cellOf(foe({}, { came: undefined })).slice(0, 3), ["rise.png", 0, 0]);
   const gone = foe({ leaving: true, leaveT: 1 }), fr = D.falls(gone, 1000); assert.ok(fr.own && fr.i === 0);
+  const end = foe({ id: 77, face: 1 }); D.frame(end, 1000); assert.equal(D.falls({ ...end, face: -1, leaving: true, leaveT: 0.5 }, 1100).flip, true, "beaten, he goes the way he stood, and so does the lamp");
   D.fx({ adv: { foes: [foe()] }, zones: S.STORM_MOVES.map((m, i) => ({ id: i, foe: 1, move: m.id, kind: "line", x: 220, y: 230, dx: 1, dy: 0, len: 90, r: 21, t: 1.5, warn: 1.4, landed: true })) }, 1000);
   assert.deepEqual(B.bossArtFiles("marid").filter((f) => !asked.has(f)), []);
 });

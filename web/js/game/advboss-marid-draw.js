@@ -90,7 +90,7 @@ export function maridDress({ ctx, want, base, flying, jag }) {
     frame(f, now) {
       askAll();
       const k = scene(f);
-      if (k != null) { const m = memo(f); m.face = f.face; m.turnAt = -1e9; return own("rise", k, 0, f.face) || (base.frame && base.frame(f, now)); }
+      if (k != null) { const m = memo(f); if (!f.leaving) m.face = f.face; m.turnAt = -1e9; return own("rise", k, 0, m.face) || (base.frame && base.frame(f, now)); }
       const d = doing(f, now), p = maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
       const t = facing(f, now, p.strip === "idle" || p.strip === "move");
       if (t.k != null) { const fr = own("turn", t.k === 1 ? 1 : 0, wearOf(f), t.face, d.lit, t.k === 1 ? 0 : 0.5); if (fr) return fr; }
