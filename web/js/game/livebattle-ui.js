@@ -851,7 +851,8 @@ export function runLiveBattle(setup, vocab) {
   let glowNow = 0; // (how dark it is, 0 to 1)
   function lightArena(now, lv, ox, oy) {
     const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
-    const share = glowNow = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
+    const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
+    glowNow = sky.indoor ? 0.45 : share; // (in a cave the water shines less: it must not draw the map in the dark)
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];

@@ -72,6 +72,13 @@ function distance(is, W, H, cap, codes = null, src = null) {
   for (let y = H - 1, i = n - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--, i--) { if (!d[i]) continue; if (x < W - 1) take(i, i + 1, 10); if (y < H - 1) { take(i, i + W, 10); if (x < W - 1) take(i, i + W + 1, 14); if (x) take(i, i + W - 1, 14); } }
   return d;
 }
+/** How wide the water is round each pixel: the most px to land (at most 14) of any within 10 px. */
+function widest(d, W, H) {
+  const a = new Uint8Array(W * H), b = new Uint8Array(W * H), R = 10;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = 0; for (let k = Math.max(0, x - R), e = Math.min(W - 1, x + R); k <= e; k++) { const v = d[y * W + k]; if (v > m) m = v; } a[y * W + x] = m > 140 ? 140 : m; }
+  for (let y = 0; y < H; y++) { const l = Math.max(0, y - R), e = Math.min(H - 1, y + R); for (let x = 0; x < W; x++) { let m = 0; for (let k = l; k <= e; k++) { const v = a[k * W + x]; if (v > m) m = v; } b[y * W + x] = m; } }
+  return b;
+}
 /** A box blur, `r` px each way, three times over: soft steps. */
 function blur(a, W, H, r) {
   const n = 2 * r + 1; let b = new Float32Array(a.length);
@@ -140,7 +147,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near), ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2), dr = distance(rocky, W, H, 6);
   yield;
   const dl = distance(wat, W, H, 8), dd = anyDeep ? distance(notDeep, W, H, 8) : null, d2 = anyDeep ? distance(deep, W, H, 8) : null;
-  blur(mid, W, H, 9);
+  blur(mid, W, H, 9); const wide = widest(d, W, H);
   yield;
   let r0 = h, r1 = -1; // (only the rows with water, or sand it wets)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + M) * W + x + M; if (wat[i] || (dl[i] <= 50 && K[code[i]] && K[code[i]].beach)) { if (y < r0) r0 = y; r1 = y; break; } }
@@ -164,7 +171,8 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       // the slow light: three trains of waves
       const p1 = turns((X + 0.35 * Y) / 48), p2 = turns((0.4 * X - Y) / 32), p3 = turns((0.25 * X + 0.75 * Y) / 24 + 1.3 * RAD);
       const noiseR = (shoreN - 0.5) * 1.3 + (at(n5, X, Y) - 0.5) * 0.7;
-      const shallow = Math.min(3.3, D / 7.5) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14) + 0.1, th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
+      // (a small pool or a narrow stream turns teal sooner: else all of it would look like its own shore)
+      const shallow = Math.min(3.3, (D / 7.5) * (wide[i] >= 140 ? 1 : 1 + Math.min(1, (140 - wide[i]) / 80) * 2.2)) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14) + 0.1, th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
       const glint = q.spring || shallow < 1 ? 0 : 1, runs = q.flow ? 1 : 0;
       let f1 = 0, f2 = 0; if (runs) { const along = q.flow === 1 ? Y : X, across = q.flow === 1 ? X : Y; f1 = across / 9; f2 = turns(along / 32); }
       const flowOff = runs ? turns((q.flow === 1 ? X : Y) * 0.7 * RAD) : 0;
