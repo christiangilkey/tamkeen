@@ -2,7 +2,7 @@
 // water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
 // ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
 import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, texel, waterOf } from "./softground.js";
-import { FRAME_MS, LOOP, MARGIN, WATERS, WHITE, bake, banks, waterShow, waterWorld } from "./newwater.js";
+import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, waterShow, waterWorld } from "./newwater.js";
 
 const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
 /** Built floors one walks on: where one meets water its edge is worn round as any shore, not cut along the tiles. */
@@ -205,6 +205,8 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   function glow(ctx, share) { if (share > 0.05 && holes.on) { ctx.save(); ctx.globalAlpha = 0.75 * Math.min(1, share); ctx.imageSmoothingEnabled = false; ctx.drawImage(holes.c, holes.x, holes.y); ctx.restore(); } night = share; }
   /** Something wrong in the water never stops the battle: it is left out from then on (the ground's own water shows). */
   let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
-  return { of, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), things, glow, stats, show, depthAt, get world() { return world; } };
+  /** A kind of water's colour on the small map: light where one walks, deep where one can't. */
+  const mini = (id, deep) => { const q = WATERS[id] || {}, r = RAMPS[q.ramp || RAMP[theme] || "clear"]; return COLOURS[(q.spring ? RAMPS.mineral.beach[2] : deep ? r.deep[1] : r.beach[r.clear ? 3 : 2]) - 1]; };
+  return { of, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), things, glow, stats, show, depthAt, get world() { return world; } };
 }
 const FOAM = WHITE, PUFF = [[0, 0], [1, 0], [0, 1], [-1, 0], [1, 1]], THIN = [[0, 0], [0, 1]];

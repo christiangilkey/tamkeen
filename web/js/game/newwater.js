@@ -79,6 +79,8 @@ function widest(d, W, H) {
   for (let y = 0; y < H; y++) { const l = Math.max(0, y - R), e = Math.min(H - 1, y + R); for (let x = 0; x < W; x++) { let m = 0; for (let k = l; k <= e; k++) { const v = a[k * W + x]; if (v > m) m = v; } b[y * W + x] = m; } }
   return b;
 }
+/** How much sooner water `w` (tenths of px, widest) wide turns teal: the middle of a pool always does. */
+const narrow = (w) => (w >= 140 ? 1 : w >= 100 ? 1 + ((140 - w) / 40) * 1.55 : Math.min(9, 255 / Math.max(20, w)));
 /** A box blur, `r` px each way, three times over: soft steps. */
 function blur(a, W, H, r) {
   const n = 2 * r + 1; let b = new Float32Array(a.length);
@@ -128,6 +130,17 @@ function ring(r) {
   RING.set(key, l); return l;
 }
 
+const PUFFS = 46;
+/** The foam at a waterfall's foot: small round puffs that swell where the water lands, drift off and thin out. */
+function puff(f, k, t, put) {
+  const a = roll(81, k, 1) - 0.5, u = (t + (hash(82, k, 2) & 15)) & 15, far = roll(83, k, 3), near = 1 - Math.abs(a), X = Math.round(f.x + a * 92 + a * u * 1.1), Y = Math.round(f.y - 12 + far * far * 13 * near + u * (0.5 + far * 0.7)), size = 2.1 + roll(84, k, 4) * 1.9;
+  const r = size * (u < 4 ? 0.55 + u * 0.15 : 1 - (u - 4) * 0.055), old = u > 10, R = Math.ceil(r);
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    const d = Math.sqrt(x * x + y * y * 1.5); if (d > r || (old && (X + x + Y + y) & 1)) continue; // (its last frames: only every other pixel)
+    put(X + x, Y + y, t, !old && u < 8 && d < r - 1.1 && y <= 0 ? FOAM : PALE); // (white on top, pale at its rim and below)
+  }
+}
+
 /** The frames of w x h pixels from (x0, y0). `land`: the picture of the ground there (RGBA), for the sand that darkens;
  * `cover`: one byte a pixel, 1 where something lies over the water (a bridge, a leaf): left alone. Returns null without
  * water, else { x0, y0, w, h, top, rows, n, data } : data[(t * rows + row) * w + x], a palette place (+128: bright), 0 none.
@@ -153,7 +166,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + M) * W + x + M; if (wat[i] || (dl[i] <= 50 && K[code[i]] && K[code[i]].beach)) { if (y < r0) r0 = y; r1 = y; break; } }
   if (r1 < 0) return null;
   const rows = r1 - r0 + 1, N = rows * w, data = new Uint8Array(N * n16);
-  const FR = n16, n14 = noise(14, 5), n5 = noise(5, 31), n6 = noise(6, 8), n5b = noise(5, 4), n18 = noise(18, 51), n8 = noise(8, 21), n20 = noise(20, 41), n7 = noise(7, 9), n3 = noise(3, 2), n22 = noise(22, 61), n5f = noise(5, 72), n11 = noise(11, 75), n13 = noise(13, 74), nF = noise(16, 71), n7f = noise(7, 73);
+  const FR = n16, n14 = noise(14, 5), n5 = noise(5, 31), n6 = noise(6, 8), n5b = noise(5, 4), n18 = noise(18, 51), n8 = noise(8, 21), n20 = noise(20, 41), n7 = noise(7, 9), n3 = noise(3, 2), n22 = noise(22, 61), nF = noise(16, 71), n7f = noise(7, 73);
   const posts = world.posts.filter((p) => p.x > x0 - 40 && p.x < x0 + w + 40 && p.y > y0 - 40 && p.y < y0 + h + 40);
   for (let y = r0; y <= r1; y++) {
     if ((y - r0) % 24 === 23) yield;
@@ -172,7 +185,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       const p1 = turns((X + 0.35 * Y) / 48), p2 = turns((0.4 * X - Y) / 32), p3 = turns((0.25 * X + 0.75 * Y) / 24 + 1.3 * RAD);
       const noiseR = (shoreN - 0.5) * 1.3 + (at(n5, X, Y) - 0.5) * 0.7;
       // (a small pool or a narrow stream turns teal sooner: else all of it would look like its own shore)
-      const shallow = Math.min(3.3, (D / 7.5) * (wide[i] >= 140 ? 1 : 1 + Math.min(1, (140 - wide[i]) / 80) * 2.2)) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14) + 0.1, th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
+      const shallow = Math.min(3.3, (D / 7.5) * narrow(wide[i])) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14) + 0.1, th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
       const glint = q.spring || shallow < 1 ? 0 : 1, runs = q.flow ? 1 : 0;
       let f1 = 0, f2 = 0; if (runs) { const along = q.flow === 1 ? Y : X, across = q.flow === 1 ? X : Y; f1 = across / 9; f2 = turns(along / 32); }
       const flowOff = runs ? turns((q.flow === 1 ? X : Y) * 0.7 * RAD) : 0;
@@ -188,7 +201,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       if (q.deep) { s1 = turns((Y + 0.35 * X + 6 * sinOf(X / 37)) / 44); s2 = turns((X * 0.8 - Y * 0.3) / 61); dn = (at(n18, X, Y) - 0.5) * 0.8; sea = world.far && R.clear ? Math.min(1, Math.max(0, (world.far(X, Y) - 56) / 32)) : 0; crest = sea > 0.6 && at(n22, X, Y * 3) > 0.36; }
       const deepEdge = q.deep ? dd[i] <= 16 || (dd[i] <= 34 && !odd) : false;
       const lip = !q.deep && d2 && d2[i] > 5 && d2[i] <= 19 && D > 4, lipN = lip ? at(n8, X, Y) : 0, lipP = lip ? turns((X / 9 + Y / 7) * RAD) : 0;
-      const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > 0.22 && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 2.2;
+      const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 2.2;
       // a spring's rings; the current's lanes; the foot of the falls; weed
       let sp = 0; if (q.spring) { let best = 1e9; for (const c of world.springs) { const e = Math.sqrt((X - c.x) ** 2 + ((Y - c.y) * 1.3) ** 2); if (e < best) best = e; } sp = turns((best < 1e9 ? best : 0) / 14); }
       let lane = 0, streak = 0, from = 0;
@@ -198,8 +211,8 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         const off = 2 + Math.floor(roll(6, lane, 13) * 18), step = q.flow === 1 ? W : 1, runsAt = (j) => { const k = K[code[j]]; return k && k.water && k.water.flow; }; // (each streak begins and ends at its own place, not all at the line where the current does)
         if (roll(3, lane, 7) > 0.5 && runsAt(i - off * step) && runsAt(i + (off >> 1) * step)) { streak = 9 + roll(5, lane, 11) * 14; from = along + roll(4, lane, 9) * 32; }
       }
-      let fd = 1e9, fn = 0, fp = 0, side = 0; if (q.falls && world.falls.length) { let near2 = world.falls[0]; for (const f of world.falls) if (Math.abs(f.x - X) < Math.abs(near2.x - X)) near2 = f; side = Math.max(0, Math.abs(X - near2.x) - 40); fd = Y - near2.y + 9 + (at(nF, X, Y) - 0.5) * 8; fn = at(n5f, X, Y) * 0.62 + at(n11, X, Y) * 0.38; fp = turns(at(n13, X, Y) * 9 * RAD); }
-      const thr = 0.47 + Math.min(1, Math.max(0, fd / 30)) * 0.3 + side * 0.006, ringy = fd > 16 && fd < 60 && side < 44 && at(n7f, X, Y) > 0.5;
+      let fd = 1e9, side = 0; if (q.falls && world.falls.length) { let near2 = world.falls[0]; for (const f of world.falls) if (Math.abs(f.x - X) < Math.abs(near2.x - X)) near2 = f; side = Math.max(0, Math.abs(X - near2.x) - 40); fd = Y - near2.y + 9 + (at(nF, X, Y) - 0.5) * 8; }
+      const ringy = fd > 16 && fd < 60 && side < 44 && at(n7f, X, Y) > 0.5;
       let stone = 0; if (q.stones) { const b = world.bottom(code[i], X, Y); if (b >= 0) { const r = (b >> 16) & 255, g = (b >> 8) & 255, bl = b & 255; if (Math.abs(bl - r) < 40 && r * 0.3 + g * 0.59 + bl * 0.11 > 90) stone = indexOf(b); } }
       let glintRow = -1, g1 = false;
       for (let t = 0; t < FR; t++) {
@@ -223,10 +236,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         if (q.kelp && D > 3 && at(n7, X + Math.round(1.2 * SIN[(turns((Y / 9) * RAD) + T) & m]), Y) > 0.56) c = at(n3, X, Y) > 0.6 ? WEED2 : WEED;
         if (stone) c = stone;
         if (glint && L > 2.2) { if (glintRow !== t >> 2) { glintRow = t >> 2; g1 = roll(90 + glintRow, Math.floor(X / 3), Y) > 0.86; } if (g1) c = GLINT; }
-        if (fd < 60 && fd > -5) {
-          if (fd < 40 && fn + 0.07 * SIN[(fp + T) & m] > thr) c = fn + 0.07 * SIN[(fp + T) & m] > thr + 0.045 ? FOAM : PALE;
-          else if (ringy && Math.abs(mod(fd - (22 * t) / LOOP, 22) - 11) > 10.3) c = GLOW;
-        }
+        if (ringy && Math.abs(mod(fd - (22 * t) / LOOP, 22) - 11) > 10.3) c = GLOW;
         if (streak) { const pos = mod(from - 2 * t, 32); if (pos < streak) c = pos > streak - 4 ? GLOW : STREAK; }
         if (nearShore) {
           const run = 1.6 + 1.5 * SIN[(runP + T) & m], foam = foamOk && D <= run;
@@ -239,6 +249,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   yield;
   // rings: round what stands in the water, and of rain
   const put = (X, Y, t, c) => { const x = X - x0, y = Y - y0; if (x < 0 || x >= w || y < r0 || y > r1) return; const i = (y + M) * W + x + M; if (wat[i] && !(cover && cover[y * w + x])) data[t * N + (y - r0) * w + x] = c; };
+  for (const f of world.falls) if (f.x > x0 - 90 && f.x < x0 + w + 90 && f.y > y0 - 70 && f.y < y0 + h + 30) for (let k = 0; k < PUFFS; k++) for (let t = 0; t < FR; t++) puff(f, k, t, put);
   if (FR > 1) for (const p of posts) for (let t = 0; t < LOOP; t++) for (const second of [0, 8]) { const k = (t + (hash(13, p.x, p.y) & 15) + second) & 15; for (const [dx, dy, part] of ring(p.r + 0.55 * k)) if (!(k >= 10 || second) || part & 1) put(p.x + dx, p.y + dy, t, k < 8 && !second ? PALE : GLOW); }
   else for (const p of posts) for (const [dx, dy] of ring(p.r + 2)) put(p.x + dx, p.y + dy, 0, PALE);
   if (world.rain && FR > 1) for (let j = Math.floor((y0 - 8) / 40); j * 40 < y0 + h + 8; j++) for (let k = Math.floor((x0 - 10) / 40); k * 40 < x0 + w + 10; k++) {

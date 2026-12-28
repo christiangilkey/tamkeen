@@ -104,6 +104,7 @@ wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)
 wait({ "battle/surface": "dirt dirt_2 flowers flowers_2 forest_floor forest_floor_2 grass grass_2 high high_2 moss_grass moss_grass_2 mud mud_2 roots roots_2 sand sand_2 shingle shingle_2 tall_grass tall_grass_2 wet_sand wet_sand_2" }, ["adv_ground_calm"]); // (its large ground pictures)
+wait({ "battle/props": "boulder boulder_b boulder_c bush bush_b mushroom mushroom_b palm palm_b palm_small rock_big tree_round tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;

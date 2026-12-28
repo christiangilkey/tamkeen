@@ -26,6 +26,7 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
+import { propsDrawer } from "./newprops.js";
 import { softDrawer } from "./softground.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -438,9 +439,10 @@ export function runLiveBattle(setup, vocab) {
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
   const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null }) : null;
+  const NEWPROPS = ADV && feature("adv_new_props") ? propsDrawer({ map, want }) : null; // (newprops.js: the same props in new pictures)
   function paintGround(now) {
     const g = ground.getContext("2d");
-    if (SOFTLY && SOFTLY.paint(g)) { moving = []; groundDirty = false; return; }
+    if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; return; }
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
     // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window
@@ -889,9 +891,9 @@ export function runLiveBattle(setup, vocab) {
       ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
       return;
     }
-    const info = PROPS[k.id], img = info && want(info.art);
+    const info = PROPS[k.id], own = NEWPROPS && NEWPROPS.picture({ id: k.id, x: k.x / TILE - k.w / 2, y: k.y / TILE - 1, w: k.w }), img = own || (info && want(info.art));
     if (img) { // shake (a fifth of the time), then squash down into the ground and fade
-      const fw = img.width / ((info.frames || 1) * (info.variants || 1));
+      const fw = own ? img.width : img.width / ((info.frames || 1) * (info.variants || 1));
       const jig = calm() || u > 0.25 ? 0 : (Math.floor(s * 33) % 2 ? 1 : -1);
       const sq = u <= 0.25 ? 1 : 1 - (u - 0.25) / 0.75;
       ctx.save();
@@ -899,7 +901,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.translate(Math.round(k.x) + jig, k.y);
       if (k.flip) ctx.scale(-1, 1);
       ctx.scale(1 + (1 - sq) * 0.25, Math.max(0.05, sq));
-      ctx.drawImage(img, k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, own ? 0 : k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
     }
     if (calm() || u <= 0.2) return; // the bits fly out (a few pixels in the family's colours, the same way each time)
@@ -1079,7 +1081,7 @@ export function runLiveBattle(setup, vocab) {
       const r0 = floorNow ? floorNow.y0 : 0, r1 = floorNow ? r0 + floorNow.rows : map.rows; // (the creature's floor only)
       for (let ty = r0; ty < r1; ty++) for (let tx = 0; tx < map.cols; tx++) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
-        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
+        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : (SOFTLY && SOFTLY.mini(id)) || PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
         g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI);
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
@@ -1207,6 +1209,7 @@ export function runLiveBattle(setup, vocab) {
     return k;
   }
   function drawProp(p, now) {
+    if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null)) return;
     const info = PROPS[p.id];
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;

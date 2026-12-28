@@ -16,7 +16,7 @@ const render = await import("../../web/js/game/render.js");
 
 const ART = new URL("../../web/game-art/", import.meta.url);
 const live = new Set(fs.readFileSync(new URL("fixtures/live-level-art.txt", import.meta.url), "utf8").trim().split(/\r?\n/));
-const DIRS = ["battle/terrain", "battle/surface", "adventure/fx", "adventure/things", "adventure/cliffs"]; // (where a level's pictures live)
+const DIRS = ["battle/terrain", "battle/surface", "battle/props", "adventure/fx", "adventure/things", "adventure/cliffs"]; // (where a level's pictures live)
 const DEEP = ["adventure/foes", "boss"]; // (and the foes' and bosses', a folder each)
 const pngs = (d, all = false) => (fs.existsSync(new URL(d, ART)) ? fs.readdirSync(new URL(d, ART), { recursive: all }).map((f) => String(f).replace(/\\/g, "/")).filter((f) => f.endsWith(".png")).map((f) => `${d}/${f}`) : []);
 const files = [...DIRS.flatMap((d) => pngs(d)), ...DEEP.flatMap((d) => pngs(d, true))];

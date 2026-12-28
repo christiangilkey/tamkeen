@@ -20,6 +20,7 @@
 //   waterOf(plan)                                     where the water is, how deep, how far from which shore: once a map
 //   softDrawer({...})                                 the battle screen's side: pieces, moving water, repaint on a change
 import { BACK, KIND, SOLID } from "./groundjoin.js";
+import { paleShadows } from "./paleshadow.js";
 import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
 
 export const T = 16, PIECE = 128;
@@ -174,7 +175,7 @@ export function texture(id, { fill, two = null, anim = null, snap = false }) {
   const by = [...count].filter(([, q]) => q > all * 0.004).sort((p, q) => lum(p[0]) - lum(q[0])), share = (s) => { let t = 0; const sum = by.reduce((u, p) => u + p[1], 0); for (const [c, q] of by) { t += q; if (t >= sum * s) return c; } return by.length ? by[by.length - 1][0] : 0x2e222f; };
   const m = Math.max(1, all), own = (s) => { const c = share(s); return near(c >> 16, (c >> 8) & 255, c & 255); }, dark = own(0.06), light = own(0.965), mid = own(0.75), low = own(0.35); // (a border's shades: the ground's own, on the palette)
   let img = src; if (stacked) { const data = new Uint8ClampedArray(src.data.length * 2); data.set(src.data); data.set(stacked.data, src.data.length); img = { width: src.width, height: src.height * 2, data }; }
-  return { id, img, moves: !!anim, big: !anim && src.height >= 32, tall: src.height, n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
+  return { id, img, moves: !!anim, big: !anim && src.height >= 32, tall: src.height, flat: near(r / m, g / m, b / m), n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
     shade: near((r / m) * 0.62, (g / m) * 0.6, (b / m) * 0.68), deep: near((r / m) * 0.4, (g / m) * 0.38, (b / m) * 0.46) };
 }
 
@@ -569,7 +570,14 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     } return st; };
     return { water: make(false), foam: make(true) };
   }
+  /** How light the ground is at a spot (0 to 255), -1 on water or a floor. */
+  function groundAt(x, y) { const X = Math.round(x), Y = Math.round(y); if (!plan || X < 0 || Y < 0 || X >= W || Y >= H || !natural(map.tiles[(Y >> 4) * map.cols + (X >> 4)])) return -1; const k = lows(plan, X, Y, 1, 1)[0], t = k && plan.fam[k] !== "water" && tex[plan.ids[k]]; return t ? lum(t.flat) / 10 : -1; }
+  /** What colour a tile has on the small map ("#rrggbb"), or null for the one it always had. */
+  function mini(id) {
+    const wet = AQUA && famOf(id) === "water" ? AQUA.mini(id, BM.TERRAIN[id].walk === false) : null, t = calm && SURFACES.has(id) && tex[id], c = wet != null ? wet : t ? t.flat : -1;
+    return c < 0 ? null : `#${c.toString(16).padStart(6, "0")}`;
+  }
   /** Adventure's things drawn over new water: what wades, what the moon must not shine through (softwater.js); else as ever. */
-  const things = (ctx, v, list, one, now, view) => (AQUA && plan ? AQUA.things(ctx, v, list, one, now, view) : list.forEach(one)), glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
-  return { paint: paintAll, step, moving, stats, things, glow, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
+  const under = calm ? paleShadows({ canvas, groundAt }) : null, things = (ctx, v, list, one, now, view) => { const each = under ? (th) => under(ctx, v, th, one) : one; if (AQUA && plan) AQUA.things(ctx, v, list, each, now, view); else list.forEach((th) => each(th)); }, glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
+  return { paint: paintAll, step, moving, stats, things, glow, mini, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
 }
