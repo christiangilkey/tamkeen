@@ -16,6 +16,7 @@ const { STORM_MOVES } = await import("../../web/js/game/advboss-marid.js");
 const { HEAR_MOVES } = await import("../../web/js/game/advboss-mumbler.js");
 const { HALVES_MOVES } = await import("../../web/js/game/advboss-nasnas.js");
 const { JUNK_MOVES } = await import("../../web/js/game/advboss-static.js");
+const { FOE_MOVES } = await import("../../web/js/game/advfoemoves.js");
 const { HIT_R } = await import("../../web/js/game/crowdbattle.js");
 const { newRig, stepRig } = await import("../../web/js/game/bossrig.js");
 const { BOSS_GROUND } = await import("../../web/js/game/groundwarn.js");
@@ -28,7 +29,7 @@ test("every file is there, is listed, waits for its switch, and has only the pal
   assert.deepEqual(there.sort(), [...listed].sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const f of listed) {
-    assert.deepEqual(artSwitches(f), ["adv_boss_art"], f); assert.ok(artWaits(f), f);
+    assert.deepEqual(artSwitches(f), f === "boss/papyrus_serpent/stand.png" ? ["adv_boss_art", "raid_boss_art"] : ["adv_boss_art"], f); assert.ok(artWaits(f), f);
     const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
   }
 });
@@ -39,7 +40,7 @@ test("the strips are cut as the code reads them", () => {
 });
 test("an attack's picture is never wider than the place it hurts, and starts and ends with the hit", () => {
   for (const [id, A] of Object.entries(B.ATTACK_ART)) {
-    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : id === "spark_spits" ? [20, 20, 20] : [[...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES, ...HALVES_MOVES, ...JUNK_MOVES].find((m) => m.id === id).zone.r];
+    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : id === "spark_spits" ? [20, 20, 20] : [[...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES, ...HALVES_MOVES, ...JUNK_MOVES, ...FOE_MOVES].find((m) => m.id === id).zone.r];
     radii.forEach((r, row) => { for (const i of A.frames) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) if (px[((row * A.h + y) * w + i * A.w + x) * 4 + 3]) assert.ok(Math.abs(x + 0.5 - A.at[0]) <= r + HIT_R + 1, `${id} row ${row} frame ${i}: ${x - A.at[0]} from its middle, it hurts to ${r + HIT_R}`); });
     assert.equal(B.frameAt(A, 0), A.frames[0]); assert.equal(B.frameAt(A, 0.999), A.frames.at(-1));
     assert.equal(new Set([0, 0.3, 0.6, 0.99].map((k) => B.frameAt(A, k, true))).size, 1, "less movement: one still picture");

@@ -11,6 +11,7 @@ export const BOSS_ART = {
   mumbler: { dir: "boss/mumbler_long/", files: ["idle", "move", "listen", "warn", "attack_slam", "attack_rush", "attack_murmur", "turn", "open", "idle2", "move2", "tilt2", "slam2", "rush2", "murmur2", "ache", "rise", "rest", "slam_dust", "chain", "chain_heap"] },
   nasnas: { dir: "boss/nasnas_reed/", files: ["reed_idle", "reed_hop", "reed_warn", "reed_swipe", "reed_hurt", "fog_idle", "fog_hop", "fog_warn", "fog_leap", "fog_reach", "fog_hurt", "whole", "join", "rise", "edge_reed", "edge_fog", "ropes", "burst", "glow", "drop", "splat", "sweep_reed", "sweep_fog", "trail_reed", "trail_fog"] },
   static: { dir: "boss/static_junk/", files: ["idle", "move", "warn", "push", "hurt", "door", "barrel", "shield", "horn", "ground", "roll", "bits", "piles", "fall", "spark", "eyes", "fly", "crackle", "noise", "dust"] },
+  page: { dir: "boss/papyrus_serpent/", files: ["idle", "attack", "cast", "hit", "entrance", "beaten", "stand", "slap", "fall", "flat", "flap_side", "flap_foot", "gap", "scraps", "wear_frayed", "wear_torn", "wear_torn_cut", "flat_wear_frayed", "flat_wear_torn", "flat_wear_torn_cut"] },
   lamp: { dir: "boss/lamp_words/", files: ["bottle", "marid_stopper", "marid_stopper_big", "stopper_slam_mark", "stopper_slam_hit", "stopper_slam_land", "lamp_plinth"] }, // (his bottle and its stopper, elsewhere in the game, as a lamp and its lid: LAMP_FOR; the plinth is for the place inside the lamp, not asked for yet)
 };
 /** An old picture of his bottle -> the one shown instead with these pictures on (artgate.js shownFile). */
@@ -31,6 +32,7 @@ export const ATTACK_ART = {
   mumbler_slam: { file: "boss/mumbler_long/slam_dust.png", w: 64, h: 64, at: [32, 34], frames: [0, 1, 2], s: 0.7, drop: 4 },
   junk_door: { file: "boss/static_junk/dust.png", w: 64, h: 64, at: [32, 34], frames: [0, 1, 2], s: 0.45 },
   spark_spits: { file: "boss/static_junk/crackle.png", w: 48, h: 48, at: [24, 32], frames: [0, 1, 2], s: 0.7, rows: 3 },
+  erase: { file: "boss/papyrus_serpent/gap.png", w: 80, h: 80, at: [40, 40], frames: [1, 2, 3, 3, 4, 5], s: 0.6 },
   nas_drops: { file: "boss/nasnas_reed/splat.png", w: 48, h: 40, at: [24, 24], frames: [0, 0, 0, 1, 2, 3], s: 0.6 },
 };
 /** A cloud thrown up along the way of something that moves (`gap`), or once at one spot. */
@@ -79,6 +81,7 @@ export const SCENES = {
 };
 /** What else lies where one fell: Static, who comes apart (the heap with its wheel, his pieces, those smashed, the spark asleep). */
 export const RESTS = {
+  page: { file: "boss/papyrus_serpent/beaten.png", w: 144, h: 144, at: [64, 139], i: 14, shade: 40 }, // (Blank Page: a closed scroll)
   static: { file: "boss/static_junk/fall.png", w: 208, h: 128, at: [80, 122], i: 0, shade: 40 },
   static_piece: { file: "boss/static_junk/ground.png", w: 58, h: 32, at: [29, 27], shade: 22 },
   static_bits: { file: "boss/static_junk/piles.png", w: 96, h: 48, at: [48, 30], shade: 0 },

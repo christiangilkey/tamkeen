@@ -108,7 +108,8 @@ export const PAGE_AFTER = {
 };
 export const PAGE_TICK = {
   page(ctx) {
-    const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
+    const { a, f, api } = ctx, s = mem(f), fresh = !f.show, v = show(f), T = api.time;
+    if (fresh) v.came = T; // (only for the drawing: he unrolls as he wakes; in his own place he has by now)
     v.now = T; v.gaps = s.gaps; v.clean = s.clean || null; v.share = 1 - f.hp / f.max;
     if (s.gaps.some((g) => T > g.until || g.left <= 0)) s.gaps = s.gaps.filter((g) => T <= g.until && g.left > 0);
     for (const e of s.echoes) if (T >= e.at) { // the mine says it back, and it is written again

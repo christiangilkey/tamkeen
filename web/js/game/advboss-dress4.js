@@ -5,11 +5,12 @@
 import { t as tr } from "../i18n.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { moveById } from "./data.js";
+import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b"; // (Resurrect 64)
 /** The picture each guardian comes out of its jar in (the Geode warden has none yet, and Static's is an old one). */
-const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", nasnas: "boss/nasnas/idle.png", blank_page: "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
+const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", nasnas: "boss/nasnas/idle.png", blank_page: feature("adv_boss_art") ? "boss/papyrus_serpent/stand.png" : "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
 
 export function dressTale({ ctx, cut, puff, ink, shade, piece, spark, shard, ripples, earMark }) {
   /** A guardian's ghost, in ink with a pale line round it, `size` px tall, its feet at (x, y). */

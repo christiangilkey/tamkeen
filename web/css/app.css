@@ -2271,6 +2271,7 @@ button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 /* a raid boss in the version you will fight (game/raidpic.js): four frames side by side; a plain shape until it is in */
 .boss.boss-version { background-size: 384px 96px; animation: boss-version .72s steps(4) infinite; }
 .boss.boss-version.down { background-size: 576px 96px; background-position-x: -480px; animation: none; } /* (beaten: the last picture of its fall) */
+.boss.boss-version.alone { background-size: 96px 96px; animation: none; } /* (one picture, standing still: Blank Page) */
 @keyframes boss-version { to { background-position-x: -384px; } }
 .boss-version.waiting::before { content: ""; display: block; width: 54%; height: 66%; margin: 28% auto 0; border-radius: 50%; corner-shape: round; background: currentColor; opacity: .16; }
 
