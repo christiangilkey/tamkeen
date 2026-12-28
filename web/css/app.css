@@ -6319,6 +6319,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lb-same .lb-arena > .card-cancel, .lb-same .lb-arena > .card-cancel:hover:not(:disabled) { background: color-mix(in srgb, var(--game-grey) 45%, var(--game-night)); } /* (one colour for Cancel in every battle, Adventure's grey) */
 .lb-same .lb-cardcancel:active { transform: translateY(2px); }
 .lb-same :is(.lb-say, .lb-cardcancel)[hidden] { display: none; }
+.lb-same .lb-end-buttons > [hidden] + button { grid-column: 1 / -1; } /* (a raid's end card has Done alone) */
 /* Matches between people (battleform.js CHOICE): the four answers where the card would be, in the card's frame and on its
    moving colours (review.css .rv-bg); who attacks and the seconds on one line over it. Every part has a place of one size,
    so nothing moves as an answer is picked (components/steady.js). */

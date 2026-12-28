@@ -81,3 +81,8 @@ test("a match's four answers stand in the card's place, on the card's frame, wit
   // each part has a row of its own, so the verdict never moves the answers
   for (const [cls, row] of [["bar", 2], ["ask", 3], ["q", 4], ["options", 5], ["foot", 6]]) assert.match(part, new RegExp(`\\.lbq-${cls} \\{ grid-area: ${row} / 1 / ${row + 1} / -1;`), cls);
 });
+
+test("the names in the bars are measured again while the battle runs, and a lone Done is as wide as its card", () => {
+  assert.match(LIVE, /if \(SAME && now - namesAt > 500\) \{ namesAt = now; .*w\.scrollWidth > w\.clientWidth\) fitOne\(w\);/);
+  assert.match(part, /\.lb-same \.lb-end-buttons > \[hidden\] \+ button \{ grid-column: 1 \/ -1; \}/);
+});

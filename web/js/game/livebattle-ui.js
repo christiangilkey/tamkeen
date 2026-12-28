@@ -2265,6 +2265,7 @@ export function runLiveBattle(setup, vocab) {
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
+  let namesAt = 0;
   function fitName(who) {
     const card = who.closest(".lb-card");
     if (nameRoom && card && !card.dataset.fits) { card.dataset.fits = "1"; nameRoom.observe(card); }
@@ -3391,6 +3392,7 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
+    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.72em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
   }
