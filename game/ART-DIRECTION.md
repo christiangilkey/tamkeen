@@ -101,7 +101,7 @@ cards [C]; the Jump button red [C]; clear gaps between the parts [C]. Counters a
 
 **Battle cards.** Magic papyrus in a frame of the element's colour, held as a fanned hand [C]. Every move has its own painted scene: one
 clear subject, in motion, on dark ground [C]. The move's picture breaks into pixels and becomes the word [C]. Over the creature a
-glowing card in the creature's own fine pixels shoots up, burns up and turns into the attack [C].
+glowing card in the creature's own fine pixels shoots up and burns up; nothing flies from it at the foe, the creature then attacks [C].
 
 **Other buttons and icons in the game.** The menus' teal and pixel icons, never light blue or line icons [C]. The app itself follows `DESIGN.md`.
 
