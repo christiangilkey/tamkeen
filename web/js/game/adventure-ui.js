@@ -47,6 +47,7 @@ import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { topBox } from "../gamepad.js";
+import { SAME_CARD, openFightCard } from "./battlecard.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -533,8 +534,6 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-/** The card of an attack that was cancelled (prototype cancel_card): the next attack brings it back until it is marked. */
-const SAME_CARD = { uid: "" };
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
@@ -766,7 +765,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
     if (NEW_BOSSES) sayBesideMap();
   }
-  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
+  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
    * pick, it stays on the attack used last. Two found at once are asked one after the other. */
   const toPlace = [];
@@ -870,25 +869,19 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (dock || opening || stopped || a.over) return;
     opening = true;
     wrap.classList.add("adv-fight");
-    const fight = (ans) => {
-      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt, word: ans.word });
+    const answer = (ans) => {
+      const ev = AB.cardAnswer(a, ans);
       events(ev);
-      if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
-      return { text: "" };
+      return ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card);
     };
     const q = a.inst.quiz; // (prototype adv_card_moments: what this card is worth, said over the arena as it opens)
     if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
     let d = null;
     try {
-      const { dockReview } = await import("./reviewplay.js");
-      d = await dockReview({
-        wrap, foot, kind: "adventure",
+      d = await openFightCard({
+        wrap, foot,
         same: CANCEL ? SAME_CARD : null,
-        evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
-        turn: () => { shownAt = performance.now(); return ""; },
-        act: async (ans) => fight(ans),
-        again: async (ans) => fight(ans),
-        practiceAct: async (p) => fight({ remembered: !!(p && p.right), word: p && p.word }),
+        answer,
         ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
       });
     } catch { d = null; }

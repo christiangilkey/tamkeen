@@ -1,0 +1,122 @@
+// One of the player's own flashcards for one attack: the real reviewer (reviewplay.js dockReview) beside or under the
+// fight, and the world standing still until the card is marked. Adventure's fights have asked this way since 2026-12-18;
+// with prototype battle_same the wild creatures, the champions and the rental duels do too, through the same code.
+//
+//   openFightCard  the card itself, as Adventure opens it (adventure-ui.js fightCard) and as cardFight below does
+//   cardFight      the whole of it for a battle of livebattle.js in card mode: opening, marking, Cancel, the keys
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import { topBox } from "../gamepad.js";
+import { CARD_FAST_MS, cancelWait, cardAnswer, cardCancel } from "./livebattle.js";
+import { sfx } from "./game.js";
+
+/** The card of an attack that was cancelled (prototype cancel_card): the next attack brings it back until it is marked,
+ *  in whichever battle that is. */
+export const SAME_CARD = { uid: "" };
+
+/**
+ * Open the cards for one attack.
+ *   answer({remembered, word, ms})  a card marked, `ms` after it was turned up; returns true when the attack has its
+ *                                   card (the cards then close), false for one more (marked too quickly, a finishing move)
+ *   ended()                         the cards have gone, marked or not
+ *   same                            SAME_CARD, where an attack can be cancelled
+ * Resolves to the dock ({close}), or null when the words couldn't be loaded.
+ */
+export async function openFightCard({ wrap, foot, same = null, answer, ended }) {
+  const { dockReview } = await import("./reviewplay.js");
+  let shownAt = 0, dock = null;
+  const tell = (ans) => {
+    if (answer({ remembered: !!ans.remembered, word: ans.word, ms: performance.now() - shownAt })) setTimeout(() => { if (dock) dock.close(); }, 0);
+    return { text: "" };
+  };
+  dock = await dockReview({
+    wrap, foot, kind: "adventure", same,
+    evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
+    turn: () => { shownAt = performance.now(); return ""; },
+    act: async (ans) => tell(ans),
+    again: async (ans) => tell(ans),
+    practiceAct: async (p) => tell({ remembered: !!(p && p.right), word: p && p.word }),
+    ended,
+  });
+  return dock;
+}
+
+/**
+ * The cards of a battle `b` (livebattle.js, option cardMode) on the screen `wrap`.
+ *   tell(events)  what the engine said happened, for the screen to show
+ *   over()        the battle is over or closed
+ * Returns {open, place, stop}: `open` on the engine's "card-open", `place` every frame, `stop` as the screen closes.
+ */
+export function cardFight({ b, wrap, arena, canvas, foot, tell, over }) {
+  const CANCEL = feature("cancel_card");
+  let dock = null, opening = false, stopped = false, sayTimer = 0, boxOver = false;
+  const say = h(`<div class="lb-say" dir="auto" hidden></div>`);
+  const cancel = h(`<button type="button" class="card-cancel lb-cardcancel" hidden></button>`);
+  cancel.textContent = t("Cancel");
+  arena.append(say, cancel);
+  const put = () => { if (dock) dock.close(); }; // (closing it unmarked cancels: `ended`)
+  let pressedAt = -1e9;
+  const press = () => { if (cancel.hidden || !dock) return; cancel.hidden = true; sfx("tick"); put(); };
+  cancel.addEventListener("pointerdown", (e) => { if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); pressedAt = performance.now(); press(); });
+  cancel.addEventListener("click", () => { if (performance.now() - pressedAt > 700) press(); });
+
+  // While a card is open the battle's own keys (window) don't hear the keyboard: the card's keys and typing reach the card
+  // first, then stop here. (A menu is gone again before this hears the key that closed it: seen first, on the window.)
+  const seeBox = (e) => { boxOver = e.key === "Escape" && !!topBox(); };
+  const keys = (e) => {
+    if (!wrap.classList.contains("card-fight")) return;
+    if (e.key === "Escape" && !e.defaultPrevented && !e.repeat && !boxOver && !document.querySelector(".modal-back, .game-sheet-wrap, .tour")) press();
+    e.stopPropagation();
+  };
+  window.addEventListener("keydown", seeBox, true);
+  document.addEventListener("keydown", keys);
+
+  const speak = (text, ms) => { say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const waiting = () => !!(b.quiz && b.quiz.card);
+  function answer(ans) {
+    if (ans.ms < CARD_FAST_MS) { speak(t("Too quick to count: take a moment with each card."), 2000); return false; }
+    tell(cardAnswer(b, ans));
+    return !waiting();
+  }
+  function ended() {
+    dock = null;
+    cancel.hidden = true;
+    wrap.classList.remove("card-fight");
+    if (stopped || !waiting()) return;
+    cardCancel(b); // (put away unmarked: the attack doesn't go off and isn't used up)
+    if (CANCEL) cancelWait(b);
+  }
+  async function open() {
+    if (dock || opening || stopped || over()) return;
+    opening = true;
+    wrap.classList.add("card-fight");
+    let d = null;
+    try { d = await openFightCard({ wrap, foot, same: CANCEL ? SAME_CARD : null, answer, ended }); } catch { d = null; }
+    opening = false;
+    if (stopped) { if (d) d.close(); return; }
+    dock = d;
+    if (d) return;
+    wrap.classList.remove("card-fight");
+    cardCancel(b);
+    cancelWait(b);
+    toast(t("Your words couldn't be loaded. Try again in a moment."));
+  }
+  /** Cancel at the foot of the picture while a card is up (the picture can be shorter than its box). */
+  function place() {
+    const hide = !(CANCEL && dock && waiting() && !over());
+    if (cancel.hidden !== hide) cancel.hidden = hide;
+    if (hide) return;
+    const top = `${Math.max(0, canvas.offsetTop + canvas.offsetHeight - cancel.offsetHeight - 6)}px`;
+    if (cancel.style.top !== top) cancel.style.top = top;
+  }
+  function stop() {
+    stopped = true;
+    clearTimeout(sayTimer);
+    window.removeEventListener("keydown", seeBox, true);
+    document.removeEventListener("keydown", keys);
+    put();
+  }
+  return { open, place, stop };
+}

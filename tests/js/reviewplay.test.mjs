@@ -546,5 +546,5 @@ test("a spot check passed in Adventure says what it gives there, not fishing's l
   assert.match(choose, /kind === "farm" \? t\("Sharp! Your next harvest is luckier\."\) : kind === "adventure" \? t\("Sharp! It counts toward your luck at the pond and the farm\."\) : t\("Sharp! Your next catch is luckier\."\)/);
   assert.match(adv, /act: async \(ans\) => tell\(ans\),/, "the run's cards take no luck");
   assert.match(adv, /if \(calls\) calls\.hidden = true;/, "and the meter is not shown in a run");
-  assert.equal(adv.match(/kind: "adventure"/g).length, 2, "both of the run's card docks say they are Adventure's");
+  assert.equal((adv + src("js/game/battlecard.js")).match(/kind: "adventure"/g).length, 2, "both of the run's card docks say they are Adventure's");
 });
