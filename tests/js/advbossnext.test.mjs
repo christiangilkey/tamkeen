@@ -14,6 +14,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { realRules } from "../../tools/game_sim/real-rules.mjs";
 import { bossDress, dressOf } from "../../web/js/game/advboss-dress.js";
+import { doorSpots } from "../../web/js/game/advsealed.js";
 import { DT, guardian, tried } from "../../tools/game_sim/walkout.mjs";
 
 const areaOf = (area, s, o = {}) => { const rand = rng(s); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: () => null, rand, seed: s, auto: false, ...realRules({ jump: false, bossIdeas: true, ...o }), met: o.met || [] }); };
@@ -25,6 +26,11 @@ const open = (area, seed, o) => { const a = areaOf(area, seed, o), f = guardian(
 const stand = (a, x, y) => a.ground.canStand(a.map, x, y, { type: me(a).type, species: me(a).species });
 const until = (a, secs, ok) => { let got = false; run(a, secs, () => (got = !!ok())); return got; };
 
+test("no road rises just below the lamp a beaten Marid leaves, where its label would hide it", () => {
+  const all = { cols: 80, rows: 80, tile: 16, stand: () => true, starts: [{ x: 640, y: 700 }], near: { x: 640, y: 640 }, count: 3 }, hid = (d) => Math.abs(616 - d.x) < 100 && d.y > 616 && d.y < 770;
+  const at = doorSpots({ ...all, things: [{ kind: "boss_rest", x: 640, y: 640 }] }); assert.equal(at.length, 3); assert.ok(!at.some(hid));
+  assert.deepEqual(doorSpots({ ...all, things: [{ kind: "satchel", x: 100, y: 100 }] }), doorSpots({ ...all, things: [] }), "without one, as before");
+});
 test("the Marid's own rods: none of them stands on his lamp; beaten, he leaves it behind", () => {
   for (let seed = 1; seed <= 12; seed++) {
     const { a, f } = open("storm", seed); run(a, 0.3); const own = f.adv.rods.slice(-STORM.rods);

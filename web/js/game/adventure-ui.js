@@ -604,7 +604,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
    * the picture's foot, over the buttons, and stays there till it is gone. */
   const BOSS_ART_ON = feature("adv_boss_art");
   function sayOffHead() {
-    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && !o.leave && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm))));
+    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm))));
     if (!b || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return;
     const k = canvas.offsetWidth / w.w, x = canvas.offsetLeft + (b.x - w.x) * k, y = canvas.offsetTop + (b.y - w.y) * k, mid = say.offsetLeft; // (its left is its middle: it is moved back by half)
     if (y - 126 * k < say.offsetTop + say.offsetHeight + 4 && y - 40 * k > say.offsetTop && Math.abs(x - mid) < say.offsetWidth / 2 + 44 * k) say.classList.add("low");
@@ -820,6 +820,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
+        case "foe-down": if (BOSS_ART_ON && e.guardian && a.foes.some((f) => f.id === e.foe && f.show && (f.show.storm || f.show.rig === "witness"))) blowEnds = Math.max(blowEnds, performance.now() + 1500); break; // (a drawn boss's going is seen first, then the card)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
