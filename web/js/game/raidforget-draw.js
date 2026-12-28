@@ -33,7 +33,7 @@ export const VERSIONS = {
     hand: { "9babb2": "8fd3ff", "7f708a": "4d9be6", "625565": "4d65b4", "3e3546": "323353", "6b3e75": "4d9be6", "905ea9": "8fd3ff" },
     cracks: { "45293f": "323353", "6b3e75": "4d65b4", "905ea9": "4d9be6", a884f3: "8fd3ff" },
     ring: { edge: "#323353", core: "#8fd3ff", band: "#4d9be6" }, rim: "8fd3ff",
-    ground: [["323353", "4d65b4", "8fd3ff", "c7dcd0", "484a77"], { "905ea9": "4d65b4", "9babb2": "8fd3ff", eaaded: "ffffff", a884f3: "4d9be6", "6b3e75": "323353" }],
+    ground: [["323353", "4d65b4", "8fd3ff", "c7dcd0", "484a77"], { "905ea9": "4d9be6", "9babb2": "8fd3ff", eaaded: "ffffff", a884f3: "8fd3ff", "6b3e75": "4d65b4" }],
   },
   burningpages: { // embers: wine red to charcoal, folds lit from below, dark fog with a glowing edge
     cloak: { "45293f": "3e3546", "6b3e75": "6e2727", "905ea9": "b33831", a884f3: "fb6b1d", eaaded: "fbb954", "8ff8e2": "fbb954", "30e1b9": "fb6b1d", "0eaf9b": "e83b3b" },
@@ -49,7 +49,7 @@ export const VERSIONS = {
     hand: { c7dcd0: "b2ba90", "9babb2": "ab947a", "7f708a": "855341", "625565": "855341", "3e3546": "4c3e24", "6b3e75": "855341", "905ea9": "f9c22b" },
     cracks: { "45293f": "4c3e24", "6b3e75": "855341", "905ea9": "d4ac6a", a884f3: "f9c22b" },
     ring: { edge: "#4c3e24", core: "#f9c22b", band: "#fbff86" }, rim: "fbff86",
-    ground: [["4c3e24", "855341", "f9c22b", "fbff86", "855341"], { "905ea9": "4c3e24", "9babb2": "f9c22b", eaaded: "fbff86", a884f3: "d4ac6a", "6b3e75": "2e222f" }],
+    ground: [["4c3e24", "855341", "f9c22b", "fbff86", "855341"], { "905ea9": "855341", "9babb2": "f9c22b", eaaded: "fbff86", a884f3: "d4ac6a", "6b3e75": "2e222f" }],
   },
 };
 /** Which of a version's colours each picture takes. The pages keep theirs: they are the players' own words. */

@@ -132,8 +132,8 @@ const GROUNDS = (() => { const ids = new Set(Object.values(THEMES).filter((t) =>
 test("each version's warnings can be told from every ground of every arena", () => {
   const tile = count("adventure/warn/dusk_ground.png"), all = Object.values(tile).reduce((a, b) => a + b);
   for (const [id, V] of Object.entries(F.VERSIONS)) for (const [g, under] of GROUNDS) {
-    const [colours, map] = V.ground, far = Object.entries(tile).reduce((s, [h, k]) => s + k * F.apart(rgb(map[h] || h), under), 0) / all;
-    assert.ok(far > 30, `${id} on ${g}: its fog ${far.toFixed(0)}`); assert.ok(Math.max(F.apart(rgb(colours[2]), under), F.apart(rgb("2e222f"), under)) > 45, `${id} on ${g}: its edge, light beside dark`);
+    const [colours, map] = V.ground, far = (Object.entries(tile).reduce((s, [h, k]) => s + k * F.apart(rgb(map[h] || h), under), 0) + (4096 - all) * F.apart(rgb(colours[0]), under)) / 4096; // (with the dark between its clouds)
+    assert.ok(far > 31, `${id} on ${g}: its fog ${far.toFixed(0)}, violet's worst is 31`); assert.ok(Math.max(F.apart(rgb(colours[2]), under), F.apart(rgb("2e222f"), under)) > 45, `${id} on ${g}: its edge, light beside dark`);
     assert.ok(Math.max(...[V.ring.edge, V.ring.core].map((h) => F.apart(rgb(h.slice(1)), under))) > 36, `${id} on ${g}: the wave`);
     for (const h of [...colours, ...Object.values(map)]) assert.ok(PALETTE.has(h), h);
   }
