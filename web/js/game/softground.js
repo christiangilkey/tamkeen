@@ -21,6 +21,8 @@
 //   softDrawer({...})                                 the battle screen's side: pieces, moving water, repaint on a change
 import { BACK, KIND, SOLID } from "./groundjoin.js";
 import { paleShadows } from "./paleshadow.js";
+import { standOut } from "./clearview.js";
+import { HILL_TOP, softHill } from "./softhill.js";
 import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
 
 export const T = 16, PIECE = 128;
@@ -149,6 +151,7 @@ export function waterOf(plan) {
 const PAL = "2e222f3e3546625565966c6cab947a694f627f708a9babb2c7dcd0ffffff6e2727b33831ea4f36f57d4aae2334e83b3bfb6b1df79617f9c22b7a30459e4539cd683de6904efbb954 4c3e24676633a2a947d5e04bfbff86165a4c2390631ebc7391db69cddf6c313638374e4a547e6492a984b2ba900b5e650b8a8f0eaf9b30e1b98ff8e2323353484a774d65b44d9be68fd3ff45293f6b3e75905ea9a884f3eaaded753c54a24b6fcf657fed8099831c5dc32454f04f78f68181fca790fdcbb0 d4ac6a8553412a6a3c3a8443".replace(/ /g, "").match(/.{6}/g).map((h) => parseInt(h, 16));
 export const PALETTE = new Set(PAL);
 const lum = (c) => ((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255);
+const nearest = (r, g, b) => near(r, g, b);
 function near(r, g, b) { let best = 0, bd = 1e9; for (const p of PAL) { const x = ((p >> 16) & 255) - r, y = ((p >> 8) & 255) - g, z = (p & 255) - b, d = x * x * 3 + y * y * 6 + z * z * 2; if (d < bd) { bd = d; best = p; } } return best; }
 /** The original waters' colours on the palette, as the calmer set has them (each colour one other: only colours change), and one plant's. */
 const WATERS = {
@@ -455,7 +458,7 @@ const ANIM_MS = 200, FRAMES = 4;
  * ground is drawn meanwhile); after a change of the map it lays only the pieces that changed. step() lays what the view
  * shows now and one step of the next piece a frame, so nothing is worked out in one long stop.
  */
-export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, water = null }) {
+export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, water = null, light = () => [1, 1, 1], extra = [] }) {
   const file = (id, sh) => (calm && SURFACES.has(id) && !sh.anim ? surfaceOf(id) : sh.fill);
   const W = map.cols * T, H = map.rows * T, across = Math.ceil(W / PIECE), down = Math.ceil(H / PIECE), pieces = Array.from({ length: across * down }, () => null);
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
@@ -475,6 +478,12 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (!tex[BITS]) tex[BITS] = data(b);
     return true;
   }
+  /** Every picture the ground will ask for, so the level can wait for them (livebattle-ui.js): its own, the water's, `extra`. */
+  function files() {
+    const out = new Set([BITS, ...extra]);
+    for (const id of needs(softPlan(map, BM))) { const sh = BM.SHEETS[id]; if (!sh) continue; out.add(file(id, sh)); if (sh.anim) out.add(sh.fill.replace(".png", "_anim.png")); else if (calm && SURFACES.has(id)) out.add(surfaceOf(id, 2)); }
+    return [...out];
+  }
   function paintAll(g) {
     if (broken || !ready()) return false;
     try {
@@ -486,7 +495,8 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
         (map.decals || []).slice(marks).forEach((d) => near(Math.floor(d.x / T), Math.floor(d.y / T)));
       }
       plan = next; onto = g; if (AQUA) AQUA.of(plan); job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
-      if (!SOFT.has(map)) SOFT.set(map, { tide, stats, aqua: AQUA, water: () => waterOf(plan) });
+      if (!SOFT.has(map)) SOFT.set(map, { tide, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
+      if (map.high && !SOFT.has(map.high)) SOFT.set(map.high, SOFT.get(map)); // (the hills' drawer knows the hills alone)
       return true;
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
   }
@@ -610,6 +620,20 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     return c < 0 ? null : `#${c.toString(16).padStart(6, "0")}`;
   }
   /** Adventure's things drawn over new water: what wades, what the moon must not shine through (softwater.js); else as ever. */
-  const under = calm ? paleShadows({ canvas, groundAt }) : null, things = (ctx, v, list, one, now, view) => { const each = under ? (th) => under(ctx, v, th, one) : one; if (AQUA && plan) AQUA.things(ctx, v, list, each, now, view); else list.forEach((th) => each(th)); }, glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
-  return { paint: paintAll, step, moving, stats, things, glow, mini, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
+  const means = new Map(), rgbOf = (c) => [c >> 16, (c >> 8) & 255, c & 255];
+  /** The colour of the ground at a spot (clearview.js), from its tile: the hill's top, the soft ground, water, or a floor's own picture; null: none. */
+  function groundOf(x, y) {
+    const tx = Math.floor(x / T), ty = Math.floor(y / T); if (!plan || tx < 0 || ty < 0 || tx >= map.cols || ty >= map.rows) return null;
+    const i = ty * map.cols + tx, k = plan.over[i] && plan.fam[plan.over[i]] !== "veil" ? plan.over[i] : plan.low[i], up = map.high && map.high.level[i] && HILL_TOP[map.high.set], id = up || (k === 255 || !k ? map.tiles[i] : plan.ids[k]), key = !up && plan.over[i] && plan.fam[plan.over[i]] === "veil" ? `${id}~` : id;
+    if (!means.has(key)) {
+      const wet = famOf(id) === "water", t = tex[id], sh = BM.SHEETS[id]; let c = null;
+      if (wet && AQUA) { const m = AQUA.mini(id, BM.TERRAIN[id].walk === false); c = m == null ? null : rgbOf(m); } else if (t && t.flat !== undefined) c = rgbOf(t.flat);
+      else if (sh) { const im = want(sh.fill); if (!im) return null; c = rgbOf(texture(id, { fill: data(im) }).flat); }
+      if (c && key !== id) c = [c[0] * 0.5, c[1] * 0.62, c[2] * 0.68];
+      if (c) c.wet = wet; means.set(key, c);
+    }
+    return means.get(key);
+  }
+  const pale = calm ? paleShadows({ canvas, groundAt }) : null, under = calm ? standOut({ canvas, groundOf, light, pale }) : null, things = (ctx, v, list, one, now, view) => { const each = under ? (th) => under(ctx, v, th, one, now) : one; if (AQUA && plan) AQUA.things(ctx, v, list, each, now, view); else list.forEach((th) => each(th)); }, glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
+  return { paint: paintAll, files, clear: calm, step, moving, stats, things, glow, mini, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
 }

@@ -158,6 +158,8 @@ export const CLIFF_READY = {
     "stair_s_top", "stair_s_mid", "stair_s_foot", "ramp_w", "ramp_e", "top", "top_spiral", "shadow_s", "shadow_e"],
 };
 export const cliffFile = (set, name) => `adventure/cliffs/${set}_${name}.png`;
+/** Every cliff picture a map's hills will ask for. */
+export const cliffFiles = (high) => [...new Set((high.hills || []).map((h) => cliffSetOf(high, h)))].flatMap((set) => (CLIFF_READY[set] || []).map((n) => cliffFile(set, n)));
 /** The set a hill is drawn with: the area's (`high.set`), or Cíbola's own (advcanyon.js names its hills): `temple` for
  * its temple's terraces, `canyon` for its ledges and rim. */
 export const cliffSetOf = (high, hill) => (hill && hill.name ? (/^temple/.test(hill.name) ? "temple" : "canyon") : (high && high.set) || null);

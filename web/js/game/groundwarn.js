@@ -253,7 +253,7 @@ export function burstSpots(z, el, view) {
 // ---------- on the screen ----------
 /** Draws them all. `want(file)`: the screen's picture loader; `calm()`.
  * Each frame: under() once the ground is drawn, over() last of all. */
-export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
+export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE_OVER, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const live = new Set(), known = new Map(), marks = [], art = new Map(), thin = new Map();
   let asked = false, lastSwell = -1e9, fresh = null, lastNow = 0;
   const dots = (img, w, h) => { const g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); };
@@ -342,7 +342,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const rise = still ? 0 : Math.round(Math.min(1, h / 0.25) * 6), step = h < 0.42 ? 0 : h < 0.56 ? 1 : 2;
       for (const b of m.bursts) { const img = burstOf(m.L.id, b.small, step); if (img) ctx.drawImage(img, b.x - Math.round(img.width / 2), b.y - img.height + 6 - rise); }
     }
-    const a = ctx.globalAlpha; ctx.globalAlpha = a * EDGE_OVER; // (faintly: whoever stands in it is seen whole; at full strength it lies on the ground, edges)
+    const a = ctx.globalAlpha; ctx.globalAlpha = a * over1; // (faintly: whoever stands in it is seen whole; at full strength it lies on the ground, edges)
     for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y);
     ctx.globalAlpha = a;
   }

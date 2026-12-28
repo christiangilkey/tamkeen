@@ -213,7 +213,7 @@ export function artCache(loaded = () => {}, missed = () => {}) {
  * Costs one copy of the canvas a frame (the last whole frame, kept to put back).
  */
 export const HOLD_MS = 6000, FADE_MS = 200;
-export function sceneGate(canvas) {
+export function sceneGate(canvas, holdMs = HOLD_MS) {
   const kept = document.createElement("canvas");
   let have = false, scene = null, since = 0, missing = 0, waited = false, shown = null, fade = null; // fade: {from, at}
   const raw = (c) => { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; return g; };
@@ -232,7 +232,7 @@ export function sceneGate(canvas) {
       g.save();
       const c = raw(canvas);
       try {
-        if (missing && now - since < HOLD_MS) { // take this frame back
+        if (missing && now - since < holdMs) { // take this frame back
           artStats.held++;
           waited = true;
           c.clearRect(0, 0, canvas.width, canvas.height);

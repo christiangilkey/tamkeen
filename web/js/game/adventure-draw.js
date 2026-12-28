@@ -37,6 +37,7 @@ import { drawnAs, silatDrawer } from "./advboss-silat-draw.js";
 import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
+import { SOFT } from "./softground.js";
 
 const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
@@ -223,7 +224,10 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     for (const h of g.hills) {
       let pic = hillPics.get(h.id);
       if (!pic || (pic.waits && pic.waits.every((f) => want(f)))) { pic = hillPic(h, g); hillPics.set(h.id, pic); } // (drawn with stand-ins while its pictures are on their way: once more when they have come)
-      ctx.drawImage(pic, h.x0 * g.T, h.y0 * g.T);
+      const soft = SOFT.get(g); // (prototype adv_ground_calm: the same hill in the soft ground's hand, softhill.js; made once)
+      if (soft && soft.hill && !pic.waits) { if (!pic.soft) pic.soft = soft.hill(pic, { h, g, set: HG.cliffSetOf(g, h), kindOf: (tx, ty) => { const i = ty * g.cols + tx; return tx < 0 || ty < 0 || tx >= g.cols || ty >= g.rows || !g.kind[i] || g.level[i] < h.lv ? null : (hillParts.piece(tx, ty) || {}).name || "top"; } }); }
+      const im = pic.soft || pic, m = im.off || 0;
+      ctx.drawImage(im, h.x0 * g.T - m, h.y0 * g.T - m);
     }
   }
 

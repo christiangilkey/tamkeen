@@ -29,6 +29,8 @@ import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, 
 import { propsDrawer } from "./newprops.js";
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
+import { cliffFiles } from "./advheight.js";
+import { ENTRY_MS, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -396,7 +398,7 @@ export function runLiveBattle(setup, vocab) {
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
   const arenaFiles = [...art.keys()].filter((f) => !fxFiles.has(f));
-  const gate = sceneGate(canvas);
+  const gate = sceneGate(canvas, ADV && feature("adv_soft_ground") && feature("adv_ground_calm") ? ENTRY_MS : HOLD_MS);
   const arenaAsked = performance.now();
   let arenaIn = false;
 
@@ -478,7 +480,11 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
-  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null }) : null;
+  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
+    light: () => shownLight(litNow ? skyNow() : null, LOOK ? LOOK.light : map.light, !!(ADVDRAW && ADVDRAW.covered(v))), extra: map.high ? cliffFiles(map.high) : [] }) : null;
+  const CLEAR = SOFTLY && SOFTLY.clear ? SOFTLY : null; // (prototype adv_ground_calm: lighter rain, a line round whoever is lost against the ground, clearview.js; and the level opens once its ground is in)
+  const groundFiles = CLEAR ? CLEAR.files() : [];
+  const skyNow = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
   function paintGround(now) {
     const g = ground.getContext("2d");
     if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; return; }
@@ -789,7 +795,7 @@ export function runLiveBattle(setup, vocab) {
   // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : null;
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, edge: CLEAR ? WARN_EDGE : undefined }) : null;
   const ours = (z) => !!GW && takesZone(z);
   // (with those, or in a boss's own place, a warning lies on the ground under every creature, and only its edge shows once more on top, faintly)
   const BELOW = ADV && (GROUND_WARN || feature("adv_boss_places"));
@@ -846,7 +852,7 @@ export function runLiveBattle(setup, vocab) {
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (BELOW && v.adv) v.adv.shine = shineNow();
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
-    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
+    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = CLEAR && CLEAR.on ? null : darkHereNow();
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -958,14 +964,15 @@ export function runLiveBattle(setup, vocab) {
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
     if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    if (CLEAR && share > 0.05) { own.splice(0, own.length, ...nightGlow(own)); more.splice(0, more.length, ...nightGlow(more)); }
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
-      ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
+      ambient: sky.ambient || (CLEAR && sky.rain ? rainLight(sky.hour) : null), leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
-    if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
+    if (sky.rain) (CLEAR ? clearRain : rainShade)(ctx, ox, oy, viewport.w, viewport.h);
     if (lamps.length) halos(ctx, lamps, 1);
-    if (sky.rain) rainDrops(ctx, null, ox, oy, viewport.w, viewport.h, now, { surface: rainSurface, lights: lamps, dark: share });
+    if (sky.rain) rainDrops(ctx, null, ox, oy, viewport.w, viewport.h, now, { surface: rainSurface, lights: lamps, dark: CLEAR ? Math.max(share, RAIN_DROPS) : share });
     // (no lens fringe or soft top edge in a battle: a creature at the edge of the view stays sharp)
-    lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false });
+    lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false, haze: CLEAR && sky.rain ? RAIN_HAZE : 1 });
   }
 
   // Prototype "breakable_props": a rock, a tree, a crate an attack broke. It shakes, bursts into its bits and is gone,
@@ -1726,7 +1733,7 @@ export function runLiveBattle(setup, vocab) {
   // under the arena's light or the hour's.
   const rims = new Map(), tileId = (tx, ty) => arena.tileAt(map, tx, ty);
   function rimAt(who, x, y, now) {
-    if (!feature("creatures_new_art")) return false;
+    if (!feature("creatures_new_art") || (CLEAR && CLEAR.on)) return false; // (clearview.js puts the line on, by the ground as it is drawn)
     if (!rims.has(who)) rims.set(who, rimWatch());
     const lum = groundLum(tileId, x, y);
     if (!litNow) return rims.get(who)(lum * (SHADE[LOOK ? LOOK.light : map.light] || 1), now);
@@ -3456,10 +3463,10 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (CLEAR ? ENTRY_MS : HOLD_MS);
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
-    else if (!paused() && (arenaIn || NET) && !(!arenaIn && NET.waits && NET.waits()) && (now >= holdUntil || WALK || (NET && NET.guest))) {
+    else if (!paused() && (arenaIn || NET) && !(!arenaIn && (CLEAR || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();

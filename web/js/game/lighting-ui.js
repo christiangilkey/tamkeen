@@ -196,7 +196,7 @@ const motion = { cam: null, t: 0, mot: 0 }; // (how fast the camera pans: the fr
 /** The finish over the whole view, in screen pixels: the bright-pass glow, the haze and the light shafts, the soft top
  * edge, the lens's fringe and the sun's glints (by day), the vignette, then dust by day and fireflies at night (whole art
  * pixels). `cam`: the view's left edge in the world; `share`: daylight.js nightShare. */
-export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm = false, rain = false, lv = "full", particles = true, px: pxIn = null, lens = true, worldH = null, glow = true }) {
+export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm = false, rain = false, lv = "full", particles = true, px: pxIn = null, lens = true, worldH = null, glow = true, haze = 1 }) {
   // (px: screen pixels per art pixel, the village's 320 art pixels across unless given; VW and AH: the view in art pixels;
   // `lens`: false leaves out the fringe and the soft top edge, which could blur a creature at the edge of a battle;
   // `worldH`: a world taller than the view, as a battle's arena: the fireflies spread over all of it, `camY` its top)
@@ -226,9 +226,9 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
   }
   // The haze: the far (top) part a touch paler and bluer by day, as distance does.
   if (full && dk > 0.02) {
-    ctx.fillStyle = grad(ctx, `haze,${H},${dk}`, () => {
+    ctx.fillStyle = grad(ctx, `haze,${H},${dk},${haze}`, () => {
       const gr = ctx.createLinearGradient(0, 0, 0, H * 0.45);
-      gr.addColorStop(0, `rgba(205, 225, 255, ${0.2 * dk})`); gr.addColorStop(1, "rgba(205, 225, 255, 0)");
+      gr.addColorStop(0, `rgba(205, 225, 255, ${0.2 * dk * haze})`); gr.addColorStop(1, "rgba(205, 225, 255, 0)");
       return gr;
     });
     ctx.globalCompositeOperation = "screen"; ctx.fillRect(0, 0, W, H * 0.45);
