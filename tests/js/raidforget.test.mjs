@@ -7,7 +7,7 @@ import { pngPixels } from "./pngpixels.mjs";
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { PROTOTYPES, feature } = await import("../../web/js/prototype.js"), { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const A = await import("../../web/js/game/raidbossart.js"), F = await import("../../web/js/game/raidforget-draw.js"), { BOSS_MOVES, RAID_BOSSES, RAID_TIME_S } = await import("../../web/js/game/raid.js");
-const { strikes } = await import("../../web/js/game/groundwarn.js"), { RAID_EXTRA } = await import("../../web/js/game/raidvariants.js"), { bodyOf } = await import("../../web/js/game/raidbody.js"), { solveRig } = await import("../../web/js/game/bossrig.js");
+const { strikes } = await import("../../web/js/game/groundwarn.js"), { LOOKS: RAID_VARIANTS, RAID_EXTRA } = await import("../../web/js/game/raidvariants.js"), { bodyOf } = await import("../../web/js/game/raidbody.js"), { solveRig } = await import("../../web/js/game/bossrig.js");
 const ROOT = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ROOT)));
 
 test("switched off: hidden, and not one of his files is ever asked for", () => {
@@ -94,4 +94,26 @@ test("he is drawn in every state, both ways round, and his body is his alone", (
 test("a low window: he sinks into his fog so that his face stays in it, and stands tall wherever there is room", () => {
   assert.equal(F.sunk(400, 100), 0); assert.equal(F.sunk(400, 238), 0); assert.equal(F.sunk(400, 260), 22); assert.equal(F.sunk(400, 330), 84, "never less than his hood");
   for (let top = 230; top < 326; top++) assert.ok(400 - 158 + F.sunk(400, top) >= top, `his hood is under the window's top (${top})`);
+});
+
+test("each version of the raid: only his eyes and his fog's light edge change, to that version's colours", () => {
+  assert.deepEqual(Object.keys(F.VERSIONS).sort(), Object.keys(RAID_VARIANTS.forgetting).sort());
+  const pal = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => m.slice(1).map((n) => (+n).toString(16).padStart(2, "0")).join(""));
+  const count = (f) => { const { px } = read(f), m = {}; for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const h = [px[i], px[i + 1], px[i + 2]].map((n) => n.toString(16).padStart(2, "0")).join(""); m[h] = (m[h] || 0) + 1; } return m; };
+  const hood = count("boss/forgetting_cloak/hood.png"), fog = count("boss/forgetting_cloak/fog.png"), edges = new Set();
+  for (const [id, V] of Object.entries(F.VERSIONS)) {
+    for (const to of [...Object.values(V.eyes), ...Object.values(V.fog)]) assert.ok(pal.includes(to), `${id}: ${to}`);
+    for (const from of Object.keys(V.eyes)) assert.ok(hood[from], from); for (const from of Object.keys(V.fog)) assert.ok(fog[from], from);
+    assert.ok(!Object.keys(V.eyes).some((c) => ["6b3e75", "905ea9", "45293f", "2e222f", "a884f3"].includes(c)), "never the cloak"); assert.deepEqual(Object.keys(V.fog), ["a884f3"], "only the edge"); edges.add(V.fog.a884f3);
+  }
+  assert.equal(edges.size, 3, "three to tell apart");
+  for (const look of ["base", undefined, ...Object.keys(F.VERSIONS)]) {
+    const art = new Map(), { D, arena } = stage(false, (f) => { if (!art.has(f)) { const { w, h, px } = read(f); art.set(f, { width: w, height: h, px: new Uint32Array(new Uint8Array(px).buffer) }); } return art.get(f); });
+    const v = raid({ look }); D.update(v, 0.1, 100); D.body(v); const seen = new Set(arena.px), n = (hex) => 0xff000000 + parseInt(hex.slice(4) + hex.slice(2, 4) + hex.slice(0, 2), 16);
+    const V = F.VERSIONS[look]; assert.equal(seen.has(n("a884f3")) && seen.has(n("8ff8e2")), !V, `${look}: as painted`); if (V) assert.ok(seen.has(n(V.fog.a884f3)) && seen.has(n(V.eyes["8ff8e2"])), look); assert.ok(seen.has(n("6b3e75")), "a violet cloak");
+  }
+});
+test("Babble Wave rolls in his colours, as wide as before", () => {
+  const ui = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"); assert.match(ui, /wave = FORG && ours\(z\) \? RING : \{ edge: "#e5484d", core: look\.hi, band: look\.hi \}/); assert.match(ui, /\[RFX \? 4 : 8, rgba\(wave\.edge/);
+  assert.deepEqual(F.RING, { edge: "#6b3e75", core: "#eaaded", band: "#a884f3" });
 });

@@ -11,7 +11,7 @@
 import { RAID_TIME_S } from "./raid.js";
 import { bodyOf, clockOf, forgetting } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
-import { HIT_GAP, lightAt, litOf } from "./bossart.js";
+import { HIT_GAP, lighten, lightAt, litOf } from "./bossart.js";
 import { groundFile, strikes } from "./groundwarn.js";
 import { attackPath } from "./hurtshape.js";
 import { raidArtFiles } from "./raidbossart.js";
@@ -19,6 +19,15 @@ import { raidArtFiles } from "./raidbossart.js";
 const DIR = "boss/forgetting_cloak/", R = Math.round, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const LIT = { "45293f": "6b3e75", "6b3e75": "905ea9", "905ea9": "a884f3", a884f3: "eaaded", "9babb2": "c7dcd0", c7dcd0: "ffffff" };
+
+/** The raid's three versions of him (raidvariants.js): the cloak stays violet; his eyes, and the light edge of the fog round him, take the version's colour. */
+export const VERSIONS = {
+  whiteout: { eyes: { "8ff8e2": "ffffff", "30e1b9": "8fd3ff", "0eaf9b": "4d9be6" }, fog: { a884f3: "8fd3ff" } }, // ice
+  burningpages: { eyes: { "8ff8e2": "fbb954", "30e1b9": "fb6b1d", "0eaf9b": "e83b3b" }, fog: { a884f3: "fb6b1d" } }, // embers
+  stolengold: { eyes: { "8ff8e2": "ffffff", "30e1b9": "fbff86", "0eaf9b": "f9c22b" }, fog: { a884f3: "f9c22b" } }, // gold
+};
+/** Babble Wave rolling: its dark edge, its bright middle, and the faint band of all it strikes. */
+export const RING = { edge: "#6b3e75", core: "#eaaded", band: "#a884f3" };
 
 // ---------- his attacks' warnings ----------
 /** The two with a picture of their own: the ground loses its colour and cracks. */
@@ -104,6 +113,14 @@ export function pageAt(p, k) {
 
 export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed = 0, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const get = (n) => want(`${DIR}${n}.png`), body = bodyOf("forgetting", { seed, calm, def: TALL });
+  const dyed = new Map(); let look = null;
+  /** His hood ("eyes") or his fog in this raid's version, made once. */
+  const his = (n, part) => {
+    const img = get(n), map = VERSIONS[look] && VERSIONS[look][part]; if (!img || !map) return img;
+    const key = `${n}/${look}`; if (dyed.has(key)) return dyed.get(key);
+    let c = canvas(img.width, img.height); try { const g = c.getContext("2d"); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); lighten(d.data, map); g.putImageData(d, 0, 0); } catch { c = img; } // (no reading a canvas here: as it is)
+    dyed.set(key, c); return c;
+  };
   let asked = false, now = 0, was = new Map(), pages = [], hurt = false, outAt = -1e9, litAt = -1e9, down = null, held = HELD.length, came = false, seq = 0, top = -1e9;
   const cell = (n, w, h, i, j, x, y, { lit = false, flip = false } = {}) => {
     const raw = get(n); if (!raw) return; const img = lit ? litOf(raw, LIT) : raw;
@@ -114,7 +131,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
 
   /** Once a picture, first: the pages on their way, from what every player's picture says (health, a blow on him). */
   function update(v, dt, ms) {
-    now = ms;
+    now = ms; look = v.raid && v.raid.look;
     if (!asked) { asked = true; for (const f of raidArtFiles("forgetting")) want(f); }
     const f = v.foe, who = [v.me, ...(v.allies || []).filter((a) => !a.out)].filter(Boolean);
     down = f.fainted ? (down == null ? 0 : down + dt) : null;
@@ -222,7 +239,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
 
   // ----- himself -----
   const fogAt = (row, i, x, y, k, lit) => { // (its two halves come together, or roll apart)
-    const img0 = get("fog"); if (!img0 || k <= 0.02) return; const img = lit ? litOf(img0, LIT) : img0, thin = k >= 1 ? 0 : Math.min(4, Math.floor((1 - k) * 5)), off = R((1 - k) * 150);
+    const img0 = his("fog", "fog"); if (!img0 || k <= 0.02) return; const img = lit ? litOf(img0, LIT) : img0, thin = k >= 1 ? 0 : Math.min(4, Math.floor((1 - k) * 5)), off = R((1 - k) * 150);
     if (!off) { ctx.drawImage(img, i * 170, (row + thin) * 24, 170, 24, R(x) - 85, R(y), 170, 24); return; }
     ctx.drawImage(img, i * 170, (row + thin) * 24, 85, 24, R(x) - 85 - off, R(y), 85, 24); ctx.drawImage(img, i * 170 + 85, (row + thin) * 24, 85, 24, R(x) + off, R(y), 85, 24);
   };
@@ -270,7 +287,7 @@ export function forgettingDrawer({ ctx, want, calm = () => false, ground, seed =
     return true;
   }
   function hoodAt(i, o, hy, ground0, lit) { // (cut at the ground while he comes up through it)
-    const over = Math.max(0, R(hy) - ground0), raw = get("hood"), img = lit ? litOf(raw, LIT) : raw, j = clamp(R(Math.abs(o.ang) / 15), 0, 2);
+    const over = Math.max(0, R(hy) - ground0), raw = his("hood", "eyes"), img = lit ? litOf(raw, LIT) : raw, j = clamp(R(Math.abs(o.ang) / 15), 0, 2);
     if (over < 76) ctx.drawImage(img, i * 76, j * 76, 76, 76 - over, R(o.x) - 38, R(hy) - 76, 76, 76 - over);
   }
   /** Oblivion: the fog stands up behind him; thin where it would hide a creature or the one clear spot. */

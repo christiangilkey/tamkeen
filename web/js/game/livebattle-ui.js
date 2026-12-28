@@ -24,7 +24,7 @@ import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
-import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
+import { RING, REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { shownFile } from "./artgate.js";
@@ -1710,10 +1710,10 @@ export function runLiveBattle(setup, vocab) {
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
-        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
+        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r), wave = FORG && ours(z) ? RING : { edge: "#e5484d", core: look.hi, band: look.hi };
         ctx.lineCap = "butt";
-        ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(look.hi, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
-        for (const [w, col] of [[RFX ? 4 : 8, rgba("#e5484d", Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(look.hi, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
+        ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(wave.band, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
+        for (const [w, col] of [[RFX ? 4 : 8, rgba(wave.edge, Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(wave.core, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
