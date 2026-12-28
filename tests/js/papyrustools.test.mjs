@@ -69,3 +69,9 @@ test("more below: a sign while there is, none at the end, and nothing under it i
   assert.match(PAPER, /scrollHeight - face\.clientHeight - face\.scrollTop > 6/);
   assert.match(CSS, /\.pc-down \{[^}]*pointer-events: none/);
 });
+
+test("a notes box is as high as its text and its own edges: it never scrolls itself, so the wheel and a finger move the card", () => {
+  const src = readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), body = /function fit\(box\) \{([\s\S]*?)\n  \}/.exec(src)[1];
+  const fit = new Function("box", body);
+  for (const edge of [1, 2, 3]) { const box = { tagName: "TEXTAREA", scrollHeight: 48, clientHeight: 20, offsetHeight: 20 + 2 * edge, style: {} }; fit(box); assert.equal(box.style.height, `${48 + 2 * edge}px`); }
+});

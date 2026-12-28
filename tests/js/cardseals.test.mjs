@@ -28,7 +28,7 @@ test("whole while the card is, broken in two and gone before the last of it burn
 
 test("broken with the card, they show once, on the first blow; without a card, or put away, nothing", async () => {
   let now = 1000; const due = [];
-  const show = newCardShow({ quiz: () => ({ move: "m", card: true }), element: () => "tide", button: () => null, screenOf: () => null, worldOf: () => null, calm: () => false, clock: () => now, later: (fn, ms) => due.push([now + ms, fn]),
+  const show = newCardShow({ over: () => false, quiz: () => ({ move: "m", card: true }), element: () => "tide", button: () => null, screenOf: () => null, worldOf: () => null, calm: () => false, clock: () => now, later: (fn, ms) => due.push([now + ms, fn]),
     seals: () => [{ img: "sinker", hits: true }, { img: "spring", hits: false }], sealRow: () => null });
   const go = async (ms) => { const end = now + ms; for (let i = 0; i < 50; i++) { await new Promise((r) => setImmediate(r)); const k = due.findIndex(([at]) => at <= end); if (k < 0) break; const [at, fn] = due.splice(k, 1)[0]; now = Math.max(now, at); fn(); } now = end; };
   const seen = () => { const p = pen(); show.stamps(p, (f) => f); return p.drawn.filter((d) => d[0] === "img").map((d) => d[1]); };

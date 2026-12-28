@@ -8,7 +8,7 @@
 // Until it is over a press only skips it, and does nothing else: not what lies under the finger, nor what a key or a button of
 // a controller stands for. Cancel and Esc are heard: they cancel.
 
-import { MORPH, linesOf, paintLines, readsLeft, runMorph, wordPicture } from "./cardmorph.js";
+import { INK, MORPH, linesOf, paintLines, readsLeft, runMorph, wordPicture } from "./cardmorph.js";
 import { GLOW, HAND_ART, PLAIN, paper, part, partUrl, picIn, pxOf } from "./cardart.js";
 import { scaleOf } from "./cardpaper.js";
 
@@ -32,8 +32,8 @@ function faces(card, art, degs) {
   const r = card.getBoundingClientRect(), px = r.width / CARD.w, cx = r.left + r.width / 2, cy = r.top + r.height / 2, all = [];
   const pics = [[part(...(resting ? art.back : lit ? art.lit : art.face)), r.left, r.top, CARD.w, CARD.h]];
   if (!resting) {
-    const pic = part(...art.pic), p = CARD.pic, at = pic && picIn(pic);
-    if (pic) pics.push([pic, r.left + (p.x + (p.w - at.w) / 2) * px, r.top + (p.y + (p.h - at.h) / 2) * px, at.w, at.h]);
+    const pic = part(...art.pic), p = CARD.pic, at = pic && picIn(pic, pxOf(art.pic[0]));
+    if (pic) pics.push([null, r.left + p.x * px, r.top + p.y * px, p.w, p.h], [pic, r.left + (p.x + (p.w - at.w) / 2) * px, r.top + (p.y + (p.h - at.h) / 2) * px, at.w, at.h]);
     pics.push([part(...art.seal), r.left, r.top, CARD.seal, CARD.seal]);
     for (const [name, el] of [[art.sign, card.querySelector(".lb-cd")], [art.wait, card.querySelector(".lh-rest")]]) {
       const b = name && el && el.textContent && el.getBoundingClientRect();
@@ -51,7 +51,7 @@ function faces(card, art, degs) {
     if (dull && "filter" in g) g.filter = dull;
     g.translate(pic.width / 2, pic.height / 2); g.rotate((deg * Math.PI) / 180); g.scale(k * at.grown, k * at.grown);
     g.imageSmoothingEnabled = false;
-    for (const [im, x, y, a, b] of pics) if (im) g.drawImage(im, x - cx, y - cy, a * px, b * px);
+    for (const [im, x, y, a, b] of pics) if (im) g.drawImage(im, x - cx, y - cy, a * px, b * px); else if (im === null) { g.fillStyle = INK; g.fillRect(x - cx, y - cy, a * px, b * px); } // (null: the dark window)
     paintLines(g, all, cx, cy);
     return { deg, pic, w, h };
   }) };

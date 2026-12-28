@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, embersAt, EMBERS, EMBER_SHAPES, fanSpot, lastCard, newCardShow, placeOf, sparksAt, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
+import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, fanSpot, lastCard, newCardShow, placeOf, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
 import { GLOW, swapOf, tornAt } from "../../web/js/game/cardart.js";
 import { scaleOf, sheetOf } from "../../web/js/game/cardpaper.js";
@@ -20,7 +20,7 @@ function stage({ calm = false, quiz = { move: "m", card: true } } = {}) {
   let now = 1000;
   const due = [], heard = [], drawn = [];
   const s = { quiz };
-  const show = newCardShow({ quiz: () => s.quiz, element: () => "ember", button: () => null, screenOf: () => null, worldOf: () => null, calm: () => calm, sound: (k) => heard.push(k),
+  const show = newCardShow({ over: () => false, quiz: () => s.quiz, element: () => "ember", button: () => null, screenOf: () => null, worldOf: () => null, calm: () => calm, sound: (k) => heard.push(k),
     clock: () => now, later: (fn, ms) => due.push({ at: now + ms, fn }) });
   const go = async (ms) => {
     const end = now + ms;
@@ -131,7 +131,7 @@ test("a finishing move's cards: a fan that grows, and only the last one lights t
   }
   show.end(); // (the reviewer has gone; what is left of the fire burns on over the attack, then nothing is drawn)
   assert.equal(show.on(), true);
-  await go(SHOW.light + SHOW.burn + SHOW.ember); st.paint();
+  await go(SHOW.light + SHOW.burn); st.paint();
   assert.equal(show.on(), false);
   assert.deepEqual([0, 1, 2].map((i) => fanSpot(i, 3).x), [-SMALL.apart, 0, SMALL.apart]);
   assert.equal(lastCard({ need: 3, got: 1 }), false);
@@ -152,14 +152,10 @@ test("the small card turns in the big card's time", () => {
   assert.equal(turnAt(400).wide, 1);
 });
 
-test("it burns away in the artist's eight frames, and every spark is in the creature by the end", () => {
+test("it burns away in the artist's eight frames", () => {
   assert.deepEqual(SHEET.small_burn.slice(2), [8 * 22, 32]);
   assert.deepEqual(SHEET.small_flip.slice(2), [4 * SMALL.w, SMALL.h]);
   assert.deepEqual([turnFrame(turnAt(-1)), turnFrame({ wide: 0.5, face: false }), turnFrame({ wide: 0.1, face: false }), turnFrame({ wide: 0.5, face: true }), turnFrame(turnAt(1000))], [0, 1, 2, 3, 4]);
-  const from = { x: 50, y: 20 }, to = { x: 60, y: 70 };
-  assert.ok(sparksAt(0, 0.5, from, to).length > 3);
-  for (const s of sparksAt(0, 0.99, from, to)) assert.ok(Math.hypot(s.x - to.x, s.y - to.y) < 6);
-  assert.equal(sparksAt(0, 1, from, to).length, 0);
 });
 
 test("cancelled: the cards go back and nothing burns", async () => {
@@ -279,24 +275,6 @@ test("the small card is about 25 px wide on every screen, in whole pixels, clear
   }
   const head = { x: 88, y: 10, w: 24, h: 24 }; // (no room over it: the card stands beside it)
   assert.ok(Math.abs(besideOf(100, 44, 28, 40, view, [head])) >= 26);
-});
-
-test("the embers leave the card as it burns and end at whom the attack is for, seen as the move starts", () => {
-  const foot = { x: 50, y: 60 }, to = { x: 150, y: 88 }, end = SHOW.light + SHOW.burn + SHOW.ember;
-  assert.equal(embersAt(SHOW.light, foot, to, 2).length, 0);
-  const start = embersAt(SHOW.wait - SHOW.shrink, foot, to, 2);
-  assert.ok(start.length >= 6, "already on their way when the attack goes off");
-  assert.ok(embersAt(SHOW.light + SHOW.burn, foot, to, 2).length > EMBERS * 0.7);
-  const seen = new Map(); // (each gets smaller and darker, never the other way)
-  for (let t = SHOW.light; t < end; t += 10) for (const e of embersAt(t, foot, to, 2)) { assert.ok(e.size >= 1 && e.size <= 3 && e.tone >= 0 && e.tone <= 3); seen.set(e.size, 1); }
-  assert.equal(seen.size, 3, "of three sizes");
-  for (const el of Object.keys(GLOW)) { assert.equal(EMBER_SHAPES[el].length, 3, el); EMBER_SHAPES[el].forEach((m, i) => assert.ok(m.split("/").every((row) => row.length <= i + 1 && /^[#.]+$/.test(row)), el)); }
-  let far = -1;
-  for (let t = SHOW.light + 20; t < end; t += 20) { const l = embersAt(t, foot, to, 2), x = Math.max(...l.map((e) => e.x)); if (t < SHOW.light + SHOW.ember) { assert.ok(x >= far - 1); far = x; } }
-  for (const e of embersAt(end - 12, foot, to, 2)) assert.ok(Math.hypot(e.x - to.x, e.y - to.y) < 22);
-  const mid = embersAt(SHOW.light + SHOW.burn, foot, to, 2).map((e) => e.x);
-  for (const x of [70, 95, 120]) assert.ok(mid.some((m) => Math.abs(m - x) < 14), "a stream all the way over: " + x);
-  assert.equal(embersAt(end, foot, to, 2).length, 0);
 });
 
 test("the big card comes in over an arc: slowly off, rising, and flat on the table at the end", () => {

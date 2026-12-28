@@ -63,9 +63,10 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { artPx, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
+import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
+import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
-import { ART_PX, cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
+import { ART_PX, cardsLoaded, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -887,6 +888,8 @@ export function runLiveBattle(setup, vocab) {
     if (foesUnder) foeCards(now);
     const joinUnder = !!JOINS && JOINS.on() && warned();
     if (joinUnder) JOINS.draw(ctx);
+    const othersUnder = !!OTHERS && warned();
+    if (othersUnder) otherCards();
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
@@ -906,6 +909,7 @@ export function runLiveBattle(setup, vocab) {
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
+    if (OTHERS && !othersUnder) otherCards();
     if (FOECARDS && !foesUnder) foeCards(now);
     if (JOINS && !joinUnder) JOINS.draw(ctx);
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
@@ -932,7 +936,6 @@ export function runLiveBattle(setup, vocab) {
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
-    target: (q) => { const m = q && q.move && moveById(q.move); let last = null; return !m || ["guard", "power", "heal", "terrain"].includes(m.style) ? () => null : () => { const f = foeNow(); if (f) last = { x: f.x, y: f.y - BODY_UP }; return last; }; },
     sizeNow: () => cardSize(),
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
@@ -984,33 +987,59 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
   const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
-  const cardSize = () => artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1); // (world pixels to one of a small card's)
-  /** What the small card keeps clear of: its own creature's head, and the foes' heads with their bars and marks. */
+  const cardSize = (fine) => (fine ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own where that art is there, overcard.js)
+  /** What the small card keeps clear of: its own creature, the foes' heads with their bars and marks, the others' names and
+   *  bars, and the small map. */
   function cardOff(top) {
-    const own = { x: v.me.x - 12, y: top, w: 24, h: 24 };
+    const own = { x: v.me.x - 12, y: top, w: 24, h: Math.max(24, v.me.y - top) };
+    const more = (v.allies || []).filter((a) => !a.fainted).map((a) => ({ x: a.x - 24, y: a.y - 56, w: 48, h: 36 }));
+    const m = !mini.hidden && mini.offsetWidth ? mini.getBoundingClientRect() : null;
+    if (m) { const a = toWorld({ clientX: m.left, clientY: m.top }), z = toWorld({ clientX: m.right, clientY: m.bottom }); more.push({ x: a.x - 2, y: a.y - 2, w: z.x - a.x + 4, h: z.y - a.y + 4 }); }
     const foes = ADVDRAW && ADVDRAW.headOf ? (v.adv.foes || []).map((f) => { const h = ADVDRAW.headOf(f, performance.now()); return h && { x: h.mid - 38, y: h.y - 12, w: 60, h: 40 }; }).filter(Boolean) : [];
     if (!foes.length && v.foe) foes.push({ x: v.foe.x - 16, y: v.foe.y - 44, w: 32, h: 40 });
-    return [own, ...foes];
+    return [own, ...foes, ...more];
+  }
+  // The cards this device doesn't deal, once that art is there for every element: the others' in a group raid, both sides' in a match.
+  const OTHERS = feature("papyrus_cards") && hasEvery() ? newOvers({ calm }) : null;
+  const spots = new Map(); // who -> how far from over its head its card stands
+  function otherCards() {
+    const k = BODY(), list = [], view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, w = (OVER.w + 2 * OVER.glow) * k, h = (OVER.h + 2 * OVER.glow) * k;
+    const add = (id, c, top, open, element) => list.push({ id, open, acts: !!(c.act && c.act.kind !== "hurt") || !!c.charging, element, me: { x: c.x, y: c.y }, place: () => {
+      const foot = Math.max(view.y + h + 2, top - OVER.gap * k), s = clearSpot(c.x, foot, w, h, view, cardOff(v.me.y - 40).concat({ x: c.x - 12, y: top, w: 24, h: c.y - top }), spots.get(id));
+      spots.set(id, s);
+      return { x: Math.max(view.x + w / 2, Math.min(view.x + view.w - w / 2, c.x + s.dx)), y: foot + s.dy };
+    } });
+    for (const a of v.allies || []) if (!a.fainted) add(`ally:${a.id}`, a, a.y - 56, a.focus > 0, a.type || "");
+    if (!SHOWS) for (const side of ["me", "foe"]) if (!RAID && !v[side].fainted) {
+      const q = v.quiz && v.quiz.side === side && v.quiz, i = v.index[side], m = q && q.move && moveById(q.move);
+      add(side, v[side], v[side].y - headTop(team(side)[i], i) * k, !!q, m && !m.own && m.element ? m.element : v[side].type);
+    }
+    if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
   const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => { const h = ADVDRAW.headOf(f, now); return h && foeCardAt(h, v.me, smallSize()); });
-  const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
-  function headTop(f, i) {
-    if (!f) return 40;
+  const tops = new Map(); // a creature's look -> how high the topmost row of its picture is over its feet, and how far before its middle that row's own is
+  const headTop = (f, i) => headAt(f, i).up;
+  function headAt(f, i) {
+    if (!f) return { up: 40, on: 0 };
     if (!tops.has(f.look)) {
       const img = creatureFrame("me", f, i, animAt(f.look, "idle", 0, 0));
-      if (!img) return 40;
-      let row = 0;
-      try { const d = img.getContext("2d").getImageData(0, 0, img.width, img.height).data; while (row < img.height - 1 && !d.subarray(row * img.width * 4, (row + 1) * img.width * 4).some((n, k) => k % 4 === 3 && n > 0)) row++; } catch { row = 0; }
-      tops.set(f.look, FRAME * (1 - row / img.height));
+      if (!img) return { up: 40, on: 0 };
+      let row = 0, on = 0;
+      try {
+        const d = img.getContext("2d").getImageData(0, 0, img.width, img.height).data, full = (y) => Array.from({ length: img.width }, (_, x) => x).filter((x) => d[(y * img.width + x) * 4 + 3] > 0);
+        while (row < img.height - 1 && !full(row).length) row++;
+        const line = full(row);
+        if (line.length) on = Math.round(((line[0] + line[line.length - 1] + 1) / 2 - img.width / 2) * (FRAME / img.width));
+      } catch { row = 0; }
+      tops.set(f.look, { up: FRAME * (1 - row / img.height), on });
     }
     return tops.get(f.look);
   }
   function smallCards() {
-    const i = v.index.me, k = BODY();
-    const top = v.me.y - headTop(team("me")[i], i) * k;
-    SHOWS.draw(ctx, { x: v.me.x, top, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
+    const i = v.index.me, k = BODY(), head = headAt(team("me")[i], i), top = v.me.y - head.up * k;
+    SHOWS.draw(ctx, { x: v.me.x, head: v.me.x + head.on * k * (v.me.face < 0 ? -1 : 1), top, mid: v.me.y - BODY_UP * k, foot: v.me.y }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
   }
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
@@ -2526,6 +2555,8 @@ export function runLiveBattle(setup, vocab) {
     const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: [own ? `card_back_${own}` : "card_blank_resting", glow], pic: [pictureFor(m, element)],
       seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
     for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");
+    const pic = part(...art.pic), at = pic && picIn(pic, pxOf(art.pic[0]));
+    if (at) card.style.setProperty("--lh-picsize", `calc(${at.w} * var(--lh-px)) calc(${at.h} * var(--lh-px))`);
   }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
    * it gets ready (TURN_S before, so its face is there when it can be played). */

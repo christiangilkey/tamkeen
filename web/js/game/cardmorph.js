@@ -26,7 +26,8 @@ export const MORPH = { end: 580, back: 200, fade: 140, sink: 120, lift: 45, grow
 const C = { first: 292, last: 414, fly: 148, spread: 18, open: [225, 410], glint: [445, 575] };
 /** At most this many letter pixels at a time, and pixels that find no place in the word. */
 const FLYING = 500, SPARE = 130;
-const INK = "#2e222f", INK_2 = "#45293f", Q = 3; // (the papyrus's inks; the size of a block of the noise)
+export const INK = "#2e222f";
+const INK_2 = "#45293f", Q = 3; // (the papyrus's inks; the size of a block of the noise)
 
 const clamp = (k) => (k < 0 ? 0 : k > 1 ? 1 : k);
 const span = (t, a, b) => clamp((t - a) / (b - a));
@@ -130,7 +131,7 @@ function shining(pic) {
 export function planMorph(from, to, { colours }) {
   const s = to.s, r = from.s / s, { width: PW, height: PH } = from.pic, rtl = !!to.rtl, cells = to.word ? cellsOf(to.word, s) : { full: [], thin: [] };
   const box = to.word ? { x: Math.floor(to.word.x / s) - 1, y: Math.floor(to.word.y / s) - 1, w: Math.ceil(to.word.w / s) + 3, h: Math.ceil(to.word.h / s) + 3 } : { x: to.w / 2 - 20, y: to.h / 2 - 8, w: 40, h: 16 };
-  const p = { from, to, colours, r, rtl, box, start: { x: from.x / s, y: from.y / s, w: HAND_ART.w * r, h: HAND_ART.h * r }, small: picIn(from.pic), scale: Math.max(1, Math.round((2 * (from.px || ART_PX)) / s)) }; // (the picture opens to twice its size)
+  const p = { from, to, colours, r, rtl, box, start: { x: from.x / s, y: from.y / s, w: HAND_ART.w * r, h: HAND_ART.h * r }, small: picIn(from.pic, from.px), scale: Math.max(1, Math.round((2 * (from.px || ART_PX)) / s)) }; // (the picture opens to twice its size)
   const m = p.scale;
   p.at = { x: Math.round(box.x + box.w / 2 - (PW * m) / 2), y: Math.round(Math.min(box.y + box.h / 2, to.h * 0.5) - (PH * m) / 2), w: PW * m, h: PH * m };
   p.mid = { x: p.at.x + p.at.w / 2, y: p.at.y + p.at.h / 2 };

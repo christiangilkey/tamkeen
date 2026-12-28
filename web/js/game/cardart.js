@@ -14,10 +14,11 @@ import { ART_PX, SHEET } from "./cardsheet.js";
 export { ART_PX };
 /** How many px on a phone one pixel of the picture `name` is. */
 export const pxOf = (name) => (SHEET[name] && SHEET[name][4]) || ART_PX;
-/** A card of the hand in its own pixels, and where on it things lie: the place of its picture, its seal, a sign. */
-export const HAND_ART = { w: 33, h: 46, pic: { x: 4, y: 4, w: 25, h: 14 }, seal: 11, sign: 5 };
-/** A picture `w` x `h` as large as it fits in the hand card's place for one, never squeezed: its size there in the card's pixels. */
-export const picIn = ({ width: w, height: h }) => { const k = Math.min(HAND_ART.pic.w / w, HAND_ART.pic.h / h); return { w: w * k, h: h * k }; };
+/** A card of the hand in its own pixels, and where on it things lie: the dark window its picture stands in the middle of (the art
+ *  team's layout of 2026-12-28: 80 x 56 px at 9, 10 for a picture of 76 x 52), its seal, a sign. */
+export const HAND_ART = { w: 33, h: 46, pic: { x: 3, y: 10 / 3, w: 80 / 3, h: 56 / 3 }, seal: 11, sign: 5 };
+/** How large a picture `w` x `h` whose pixels are `px` each stands in that window, in the card's own pixels: at its own size, whole px. */
+export const picIn = ({ width: w, height: h }, px = ART_PX) => ({ w: (w * px) / ART_PX, h: (h * px) / ART_PX });
 
 /** Each element's [dark, middle, light], in place of the sheet's own three greys. */
 export const GLOW = {

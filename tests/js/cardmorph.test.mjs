@@ -136,7 +136,7 @@ function show({ calm = false, can = true } = {}) {
   const button = { offsetWidth: 90, offsetHeight: 130, getBoundingClientRect: () => place, classList: { add() {}, remove() {} } };
   const morph = { take: (b, glow) => log.push(`take ${b === button} ${glow}`), docked: () => log.push("docked"), start: (d, c, o) => { log.push(`start ${o.first}`); return can; }, back: async () => { log.push("back"); return true; }, skip: () => log.push("skip"), end: () => log.push("end"), on: () => false };
   globalThis.getComputedStyle = () => ({ transform: "none", rotate: "none" });
-  const s = newCardShow({ quiz: () => ({ move: "m", need: 2, got: 0 }), element: () => "tide", button: () => button, screenOf: () => null, worldOf: () => null, calm: () => calm, morph, clock: () => (tick += 2000), later: (fn) => setImmediate(fn) });
+  const s = newCardShow({ over: () => false, quiz: () => ({ move: "m", need: 2, got: 0 }), element: () => "tide", button: () => button, screenOf: () => null, worldOf: () => null, calm: () => calm, morph, clock: () => (tick += 2000), later: (fn) => setImmediate(fn) });
   const card = { classList: { add() {}, remove() {} }, style: {}, animate: (f) => { flown.push(f); return { finished: new Promise(() => {}), cancel() {}, finish() {} }; }, getBoundingClientRect: () => place, querySelector: () => null };
   return { s, card, log, flown };
 }
