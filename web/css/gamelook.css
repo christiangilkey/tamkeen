@@ -114,6 +114,9 @@
 .px-game .live-wrap .adv-jump { border-bottom: 5px solid color-mix(in srgb, var(--game-black) 32%, var(--teal)); }
 .px-game .live-wrap .adv-jump.wait { border-bottom-color: color-mix(in srgb, var(--game-black) 45%, transparent); }
 
+/* ---------- a match's four answers, in the card's place (app.css .lb-choice, prototype battle_same) ---------- */
+.px-game .lb-choice :is(.lbq-opt, .lbq-turn) { border-radius: 0; clip-path: var(--px-step); }
+
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }
 .px-game .rv-docked .rv-settings :is(.rv-check, .rv-note, .rv-keys) { font-size: var(--fs-14); }

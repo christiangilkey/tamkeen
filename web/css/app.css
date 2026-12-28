@@ -6320,6 +6320,47 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lb-same .lb-cardcancel:hover:not(:disabled) { background: var(--game-night-3); }
 .lb-same .lb-cardcancel:active { transform: translateY(2px); }
 .lb-same :is(.lb-say, .lb-cardcancel)[hidden] { display: none; }
+/* Matches between people (battleform.js CHOICE): the four answers where the card would be, in the card's frame and on its
+   moving colours (review.css .rv-bg); who attacks and the seconds on one line over it. Every part has a place of one size,
+   so nothing moves as an answer is picked (components/steady.js). */
+.lb-same > .lb-choice:not([hidden]) { position: relative; inset: auto; z-index: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch center; min-width: 0; overflow: hidden; container: lb-choice / size;
+  padding: var(--s-8) var(--s-16) max(var(--s-12), env(safe-area-inset-bottom)); background: none; }
+.lb-same .lb-choice .lbq { position: relative; width: min(580px, 100%); min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 40px auto auto minmax(0, 1fr) auto auto; gap: var(--s-8);
+  padding: 0 var(--s-16) var(--s-16); border-radius: 0; background: none; color: var(--ink); }
+.lb-same .lb-choice .lbq::before { content: ""; grid-area: 2 / 1 / -1 / -1; margin: 0 calc(-1 * var(--s-16)) calc(-1 * var(--s-16)); border: 12px solid transparent; image-rendering: pixelated;
+  border-image: url("../game-art/ui/panel_step.png") 3 fill / 12px stretch; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lb-same .lb-choice .lbq::before { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
+:root[data-theme="dark"] .lb-same .lb-choice .lbq::before { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
+.lb-same .lb-choice .lbq-turn { grid-area: 1 / 1; align-self: center; margin: 0 0 0 calc(-1 * var(--s-16)); min-height: 28px; padding: 0 var(--s-12); }
+.lb-same .lb-choice .lbq-turn-text { display: block; }
+.lb-same .lb-choice :is(.lbq-pic, .lbq-why) { display: none; }
+.lb-same .lb-choice .lbq-who { display: block; color: var(--game-on); font-size: var(--fs-16); }
+.lb-same .lb-choice .lbq-head { display: contents; color: var(--game-on); }
+.lb-same .lb-choice .lbq-move { grid-area: 1 / 2; align-self: center; color: var(--game-on); font-size: var(--fs-14); }
+.lb-same .lb-choice .lbq-turn.foe + .lbq-head > .lbq-move { visibility: hidden; } /* (the line says it: "... attacks: defend!") */
+.lb-same .lb-choice .lbq-left { grid-area: 1 / 3; align-self: center; margin-inline-end: calc(-1 * var(--s-12)); color: var(--game-on); }
+.lb-same .lb-choice .lbq-bar { grid-area: 2 / 1 / 3 / -1; margin-top: var(--s-12); height: 6px; background: var(--surface-2); }
+.lb-same .lb-choice .lbq-ask { grid-area: 3 / 1 / 4 / -1; color: var(--ink-2); }
+.lb-same .lb-choice .lbq-q { grid-area: 4 / 1 / 5 / -1; align-self: center; height: auto; }
+.lb-same .lb-choice .lbq-sentence { color: var(--ink-2); }
+.lb-same .lb-choice .lbq-options { grid-area: 5 / 1 / 6 / -1; --lbq-row: 60px; margin: 0; gap: var(--s-8); }
+.lb-same .lb-choice .lbq-opt, .lb-same .lb-choice .lbq-opt:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.lb-same .lb-choice .lbq-opt.right, .lb-same .lb-choice .lbq-opt.right:disabled { background: var(--teal); color: var(--teal-ink); }
+.lb-same .lb-choice .lbq-opt.wrong, .lb-same .lb-choice .lbq-opt.wrong:disabled { background: var(--danger-tint); color: var(--danger); }
+.lb-same .lb-choice .lbq-foot { grid-area: 6 / 1 / 7 / -1; min-height: 32px; }
+.lb-same .lb-choice .lbq-hint { color: var(--ink); }
+.lb-same .lb-choice .lbq-verdict { font-size: var(--fs-16); }
+.lb-same .lb-choice .lbq-verdict.ok { color: var(--teal); }
+.lb-same .lb-choice .lbq-verdict.no { color: var(--danger); }
+.lb-same .lb-arena > .lbq-cancel { inset-inline-start: auto; left: var(--s-8); top: auto; bottom: var(--s-8); z-index: 3; line-height: var(--lh-text); }
+@container lb-choice (min-height: 520px) { .lb-same .lb-choice .lbq-options { --lbq-row: 76px; } }
+@container lb-choice (max-height: 380px) {
+  .lb-same .lb-choice .lbq { grid-template-rows: 32px auto auto minmax(0, 1fr) auto auto; row-gap: var(--s-4); }
+  .lb-same .lb-choice .lbq-options { --lbq-row: 48px; --lbq-lines: 2; }
+  .lb-same .lb-choice :is(.lbq-prompt, .lbq-q) { --lbq-size: var(--fs-26); }
+  .lb-same .lb-choice .lbq-ask { display: none; }
+  .lb-same .lb-choice .lbq-foot { min-height: 24px; }
+}
 /* a computer: the game on the left half, the buttons or the card on the right */
 @media (min-width: 900px) {
   .lb-same:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;

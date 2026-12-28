@@ -315,6 +315,9 @@ export function runLiveBattle(setup, vocab) {
     $(".lb-arena").append($(".lb-extra")); // (the potion: over the picture's corner, where Adventure's relic is)
     if (!ADV) $(".lb-side").classList.add("no-jump");
   }
+  // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
+  const DOCKED = SAME && !WALK;
+  if (DOCKED) { $(".lb-quiz").classList.add("rp-dock", "lb-choice"); el.append($(".lb-quiz")); }
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
   const sayWalk = (keys) => {
@@ -2305,6 +2308,11 @@ export function runLiveBattle(setup, vocab) {
   let holdUntil = 0;        // after an answer the world waits a moment, so the right answer can be seen
   // A raid's question sits where the moves are; on a short screen whose moves start low it moves up just enough to stay
   // whole (over the bottom of the arena rather than off the screen).
+  /** The question's box put away (battle_same: the picture has the whole place again). */
+  function shutQuiz() {
+    $(".lb-quiz").hidden = true;
+    if (DOCKED) { el.classList.remove("rp-on"); $(".lbq-cancel")?.remove(); }
+  }
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
@@ -2406,8 +2414,10 @@ export function runLiveBattle(setup, vocab) {
       cancel.textContent = t("Cancel");
       const fresh = freshPress(cancel);
       cancel.addEventListener("click", (e) => { if (fresh(e)) cancelQuestion(); });
-      panel.append(cancel);
+      $(".lbq-cancel")?.remove();
+      (DOCKED ? $(".lb-arena") : panel).append(cancel); // (docked: at the picture's foot, where Adventure's is)
     }
+    if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); el.classList.add("rp-on"); }
     box.append(panel);
     box.hidden = false;
     holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
@@ -2445,9 +2455,8 @@ export function runLiveBattle(setup, vocab) {
     if (!CANCEL || !b.quiz || !quizShown || paused() || !quizCancel(b).length) return false;
     quizShown = null;
     quizButtons = [];
-    const box = $(".lb-quiz");
-    box.hidden = true;
-    box.innerHTML = "";
+    shutQuiz();
+    $(".lb-quiz").innerHTML = "";
     sfx("tick");
     return true;
   }
@@ -2499,14 +2508,14 @@ export function runLiveBattle(setup, vocab) {
         : correct ? t("Right!") : choice === null ? t("Too slow: failed") : t("Wrong answer: failed");
     if (!correct) setQuizBar($(".lbq-bar i"), 0);
     if (!idk) sfx(correct ? "common" : "surprise");
-    if (rival) { holdUntil = performance.now() + 900; pending = events; setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, 900); return; }
+    if (rival) { holdUntil = performance.now() + 900; pending = events; setTimeout(() => { if (!closed && !b.quiz) shutQuiz(); }, 900); return; }
     const r = answerQuestion(game, q.uid, correct);
     if (isChallengeWord(q.uid)) delete game.review[q.uid]; // a challenge's word the player doesn't have: answered, not kept
     if (r.graduated) { graduated++; if (ADV && NET.wellKnown) NET.wellKnown(graduated); toast(t("That word is now well known: +{0} XP", WELL_KNOWN_XP)).prepend(h(icon("star")), " "); }
     if (r.retentionBonus) toast(t("Accurate all week: +60 XP and 5 coins")).prepend(h(icon("goal")), " ");
     holdUntil = performance.now() + (correct ? 450 : 1300);
     pending = events;
-    setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, correct ? 450 : 1300);
+    setTimeout(() => { if (!closed && !b.quiz) shutQuiz(); }, correct ? 450 : 1300);
   }
   let pending = null; // what happened as the question closed, shown once the world carries on
   let graduated = (ADV && NET.wellKnown && NET.wellKnown()) || 0; // (prototype adv_resume: those of before it was left)

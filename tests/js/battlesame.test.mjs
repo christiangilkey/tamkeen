@@ -68,3 +68,16 @@ test("a phone held sideways: the card beside the picture, not a sliver under it"
   assert.ok(at > 0);
   assert.match(part.slice(at), /\.live-wrap\.lb-same\.rp-on > \.rp-dock \{ order: 2; flex: 1 1 0; min-width: 0; \}/);
 });
+
+test("a match's four answers stand in the card's place, on the card's frame, with the fight in view", () => {
+  assert.match(LIVE, /const DOCKED = SAME && !WALK;/, "off, the question lies over the fight as before; a raid's own waits for its card");
+  assert.match(LIVE, /if \(DOCKED\) \{ \$\("\.lb-quiz"\)\.classList\.add\("rp-dock", "lb-choice"\); el\.append\(\$\("\.lb-quiz"\)\); \}/);
+  // every way the box goes away gives the picture its place back
+  assert.equal((LIVE.match(/\$\("\.lb-quiz"\)\.hidden = true/g) || []).length, 1, "in one place, shutQuiz");
+  assert.match(LIVE, /if \(DOCKED\) \{ el\.classList\.remove\("rp-on"\);/);
+  // the frame is the card's own picture, light and dark
+  const review = read("web/css/review.css");
+  for (const pic of ["panel_step.png", "panel_step_dark.png"]) assert.ok(part.includes(pic) && review.includes(pic), pic);
+  // each part has a row of its own, so the verdict never moves the answers
+  for (const [cls, row] of [["bar", 2], ["ask", 3], ["q", 4], ["options", 5], ["foot", 6]]) assert.match(part, new RegExp(`\\.lbq-${cls} \\{ grid-area: ${row} / 1 / ${row + 1} / -1;`), cls);
+});
