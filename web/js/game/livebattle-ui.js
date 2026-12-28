@@ -70,7 +70,7 @@ import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
-import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
+import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -311,7 +311,7 @@ export function runLiveBattle(setup, vocab) {
       <button type="button" class="ghost icon lb-exit" title="Leave the battle" aria-label="Leave the battle">${lineIcon("close")}</button>
     </div>
     <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas>
-      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span></div>
+      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span><span class="lb-walkspace" aria-hidden="true" hidden><b></b><span></span></span></div>
       <div class="lb-floats" aria-hidden="true"></div>
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
@@ -342,8 +342,30 @@ export function runLiveBattle(setup, vocab) {
   if (DOCKED) { $(".lb-quiz").classList.add("rp-dock", "lb-choice"); el.append($(".lb-quiz")); }
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
+  // (in a battle with a jump, prototype adv_jump: a wide Space key beside them, which comes and goes for itself)
+  let jumpTip = null;
+  const spaceToo = () => {
+    if (jumpTip || !walkTip) return;
+    jumpTip = jumpHint();
+    const box = $(".lb-walkspace");
+    box.firstElementChild.textContent = t("Space");
+    box.lastElementChild.textContent = t("Jump");
+    box.hidden = false;
+    walkEl.classList.add("two");
+    el.lbJumped = (bySpace) => jumpTip.walked(bySpace); // (adventure-ui.js doJump)
+    walkEl.setAttribute("role", "note");
+    sayWalk([...$(".lb-walkkeys").children].map((k) => k.textContent));
+  };
+  /** The hint each frame: the four keys, and Space beside them, each while it has something to say. */
+  const tipFrame = (dt, can) => {
+    if (v.adv && v.adv.jump) spaceToo();
+    const walk = walkTip.frame(dt, can), jump = !!jumpTip && jumpTip.frame(dt, can);
+    walkEl.classList.toggle("on", walk || jump);
+    if (jumpTip && (walk || jump)) { walkEl.classList.toggle("no-walk", !walk); walkEl.classList.toggle("no-jump", !jump); } // (fading out, it stays as it was)
+  };
   const sayWalk = (keys) => {
     $(".lb-walksay").textContent = walkSay(t("Press W A S D to move"), keys);
+    if (jumpTip) walkEl.setAttribute("aria-label", `${walkSay(t("Press W A S D to move"), keys)}, ${t("Space")}: ${t("Jump")}`); // (one sentence for a screen reader)
     $(".lb-walkkeys").querySelectorAll("b").forEach((b, i) => { b.textContent = keys[i]; });
   };
   sayWalk(WASD);
@@ -2581,6 +2603,7 @@ export function runLiveBattle(setup, vocab) {
     return "";
   }
   function paintKeys() {
+    el.dataset.device = device; // (the Jump bar shows its key by it: css/stone.css)
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
     // (no help paragraph under the moves: the owner, 2026-12-12, "All this text at the bottom is unnecessary and feels
@@ -3664,7 +3687,7 @@ export function runLiveBattle(setup, vocab) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
-    if (walkTip) walkEl.classList.toggle("on", walkTip.frame(dt, canWalkByKeys()));
+    if (walkTip) tipFrame(dt, canWalkByKeys());
     paintQuizTimer();
     // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
     // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)

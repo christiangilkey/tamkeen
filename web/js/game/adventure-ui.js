@@ -58,6 +58,7 @@ import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
 import { seeingOf } from "./advsight.js";
+import { jumpKeys } from "./jumpkey.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -603,20 +604,20 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     jumpBtn.hidden = false;
     wrap.querySelector(".lb-moves").before(jumpBtn);
   }
-  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
+  const doJump = (bySpace = false) => {
+    if (!JUMPS || stopped || dock || a.over) return;
+    if (wrap.lbJumped && !jumpBtn.classList.contains("wait")) wrap.lbJumped(bySpace); // (the key hint has said it: walkhint.js)
+    AB.input(a, { jump: true, jumpHold: true });
+  };
   // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
   const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
   pressNow(jumpBtn, doJump);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpBtn.addEventListener(ev, letGo);
   const jumpKeyUp = (e) => { if (e.code === "Space") letGo(); };
   if (JUMPS) { window.addEventListener("keyup", jumpKeyUp); window.addEventListener("blur", letGo); }
-  const jumpKey = (e) => {
-    if (e.code !== "Space" || e.repeat || stopped || dock || a.inst.aiming || document.querySelector(".modal-back")) return;
-    if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, [contenteditable]")) return; // (Space presses a focused button, types in a box)
-    e.preventDefault();
-    doJump();
-  };
-  if (JUMPS) window.addEventListener("keydown", jumpKey);
+  const dialogUp = () => !!document.querySelector(".modal-back, .game-sheet-wrap, .tour");
+  const offSpace = JUMPS ? jumpKeys({ win: window, wrap, jump: () => doJump(true), active: () => document.activeElement, // (Space: jumpkey.js)
+    off: () => !!(stopped || dock || opening || a.over || dialogUp()), busy: () => !!a.inst.aiming }) : () => {};
   let padDown = false;
   const padJump = () => {
     let down = false;
@@ -1063,6 +1064,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }
