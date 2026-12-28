@@ -80,7 +80,7 @@ test("big enough for a thumb: strips 76 by 96 at the least, side by side with no
 test("less movement: the cards change in place; right to left the fan leans the other way", () => {
   const calm = PART.slice(PART.indexOf("prefers-reduced-motion"));
   assert.match(calm, /transition: none; animation: none;/);
-  for (const [i, deg] of [[1, 6], [2, 2], [3, -2], [4, -6]]) assert.ok(PART.includes(`html[dir="rtl"] .cards-hand .lb-move:nth-child(${i}) .lh-card { --lean: ${deg}deg; }`));
+  for (const [i, deg] of [[1, 5], [2, 2], [3, -2], [4, -5]]) assert.ok(PART.includes(`html[dir="rtl"] .cards-hand .lb-move:nth-child(${i}) .lh-card { --lean: ${deg}deg;`));
 });
 
 test("hidden: only with its own switch and papyrus_cards, and each rule needs its class", () => {
@@ -93,4 +93,17 @@ test("every move has a picture on its card, and every picture is the art team's"
   for (const m of MOVES) for (const e of [m.element || "", ...(m.own ? Object.keys(GLOW) : [])]) assert.ok(SHEET[pictureFor(m, e)], `${m.id} ${e}`);
   assert.equal(new Set(MOVES.flatMap((m) => (m.own ? Object.keys(GLOW) : [m.element || ""]).map((e) => pictureFor(m, e)))).size, 22);
   for (const n of LIVE.matchAll(/partUrl\("([a-z_]+)"/g)) assert.ok(SHEET[n[1]], n[1]);
+});
+
+test("all four cards are whole on a phone, leaning, ready or resting: 390 and 360 wide", () => {
+  const num = (re) => Number(re.exec(PART)[1]);
+  const px = 3, w = 33 * px, h = 46 * px, lean = num(/nth-child\(1\) \.lh-card \{ --lean: -(\d+)deg/), into = num(/nth-child\(1\) \.lh-card \{[^}]*--in: (\d+)px/), low = num(/nth-child\(1\) \.lh-card \{[^}]*--low: (\d+)px/), pivot = num(/transform-origin: 50% (\d+)%/) / 100;
+  for (const screen of [390, 360]) {
+    const strip = Math.min(31 * px, (screen - 48) / 4), mid = screen / 2 - 1.5 * strip + into, a = (-lean * Math.PI) / 180;
+    assert.ok(strip >= 76, "a finger's strip");
+    const corners = [[-w / 2 - 6, -6], [w / 2, 0], [-w / 2, h], [w / 2, h]].map(([x, y]) => [x * Math.cos(a) - (y - pivot * h) * Math.sin(a), x * Math.sin(a) + (y - pivot * h) * Math.cos(a) + pivot * h]); // (the first with its seal, which stands out of it)
+    assert.ok(mid + Math.min(...corners.map((c) => c[0])) >= 0, `${screen}: ${mid + Math.min(...corners.map((c) => c[0]))}`);
+    assert.ok(Math.max(...corners.map((c) => c[1])) + low + 8 <= h + 12 + 8, "resting: over the hand's foot"); // (--s-8 lower; --lh-high; the clip)
+  }
+  assert.match(PART, /grid-template-columns: none;/, "four strips of one width: the buttons' own two columns are not kept");
 });

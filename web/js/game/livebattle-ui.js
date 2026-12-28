@@ -61,11 +61,11 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { sealsOf, newCardShow } from "./papyruscard.js";
+import { artPx, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
 import { cardsLoaded, loadCards, partUrl, pictureFor } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
-import { newFoeCards } from "./cardfoe.js";
+import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
@@ -898,6 +898,8 @@ export function runLiveBattle(setup, vocab) {
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
+    target: (q) => { const m = q && q.move && moveById(q.move); let last = null; return !m || ["guard", "power", "heal", "terrain"].includes(m.style) ? () => null : () => { const f = foeNow(); if (f) last = { x: f.x, y: f.y - BODY_UP }; return last; }; },
+    sizeNow: () => cardSize(),
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
     ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), dot: WAX_DOT[id] || "dusk", hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
@@ -946,9 +948,19 @@ export function runLiveBattle(setup, vocab) {
     const m = moveEls[list[list.length - 1]];
     askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
   }
+  /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
+  const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
+  const cardSize = () => artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1); // (world pixels to one of a small card's)
+  /** What the small card keeps clear of: its own creature's head, and the foes' heads with their bars and marks. */
+  function cardOff(top) {
+    const own = { x: v.me.x - 12, y: top, w: 24, h: 24 };
+    const foes = ADVDRAW && ADVDRAW.headOf ? (v.adv.foes || []).map((f) => { const h = ADVDRAW.headOf(f, performance.now()); return h && { x: h.mid - 38, y: h.y - 12, w: 60, h: 40 }; }).filter(Boolean) : [];
+    if (!foes.length && v.foe) foes.push({ x: v.foe.x - 16, y: v.foe.y - 44, w: 32, h: 40 });
+    return [own, ...foes];
+  }
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
-  const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => ADVDRAW.headOf(f, now));
+  const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => { const h = ADVDRAW.headOf(f, now); return h && foeCardAt(h, v.me, smallSize()); });
   const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
   function headTop(f, i) {
     if (!f) return 40;
@@ -963,7 +975,8 @@ export function runLiveBattle(setup, vocab) {
   }
   function smallCards() {
     const i = v.index.me, k = BODY();
-    SHOWS.draw(ctx, { x: v.me.x, top: v.me.y - headTop(team("me")[i], i) * k, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h });
+    const top = v.me.y - headTop(team("me")[i], i) * k;
+    SHOWS.draw(ctx, { x: v.me.x, top, mid: v.me.y - BODY_UP * k }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
   }
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")

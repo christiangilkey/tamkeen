@@ -1345,6 +1345,11 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-actions button small { opacity: 1; }
 /* marked and on its way: nothing is left to press but the skipping (papyruscard.js) */
 .live-wrap .rp-dock.papyrus.pc-away .rv-docked .rv-actions { visibility: hidden; }
+/* the last card has left the table: the battle has its screen back, and only the card is seen on its way up (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-gone { z-index: 6; flex: none; margin: 0; pointer-events: none; }
+.rp-dock.papyrus.pc-gone, .rp-dock.papyrus.pc-gone * { visibility: hidden; }
+.rp-dock.papyrus.pc-gone .pc-flown { visibility: visible; }
+.rp-dock.papyrus.pc-gone .pc-flown * { visibility: inherit; }
 /* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
 .rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
 .rp-dock.pc-fly > .rp-check { z-index: 7; }

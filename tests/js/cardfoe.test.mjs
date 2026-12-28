@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { FOES, FOE_MOVE_IDS, GUARDIANS, foeMove } from "../../web/js/game/advfoes.js";
 import { bossMove } from "../../web/js/game/raid.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
-import { FOE_CARD, holdsCard, kindOfMove, newFoeCards } from "../../web/js/game/cardfoe.js";
+import { FOE_CARD, holdsCard, kindOfMove, foeCardAt, newFoeCards } from "../../web/js/game/cardfoe.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -56,4 +56,11 @@ test("hidden; under every warning; no number and no word about damage", () => {
   assert.match(LIVE, /const foesUnder = !!FOECARDS && warned\(\);/);
   assert.ok(!/power|dmg/.test(SRC.replace(/\/\/.*$/gm, "")));
   assert.ok(!/cardfoe|cards_foe/.test(read("web/js/game/advbattle.js")));
+});
+
+test("it stands beside the bar, and on the far side of it when the player's creature is there", () => {
+  const h = { x: 133, mid: 100, y: 50 };
+  assert.deepEqual(foeCardAt(h, { x: 40, y: 90 }), { x: 133, y: 50 });
+  for (const k of [1, 2]) { const c = foeCardAt(h, { x: 130, y: 90 }, k); assert.ok(c.x + 7 * k < 100 - 20 - 10, "clear of the bar, the foe's element and the creature"); }
+  assert.equal(foeCardAt(h, { x: 130, y: 300 }).x, 133, "the creature is somewhere else");
 });

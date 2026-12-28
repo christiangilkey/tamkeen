@@ -686,7 +686,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.dazed && !f.leaving) dazzle(x, y - tall - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
-    heads.set(f.id, { x: x + 24, y: y - tall - lift + 4, now }); // (prototype cards_foe: where its card stands, beside its bar)
+    heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (prototype cards_foe: where its card stands, beside its bar)
     if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); foeCoat(x - 19, y - tall - lift - 1, f.coat, now); } // (prototype adv_combos)
     const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();
@@ -712,7 +712,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.coat && !f.leaving) pool(x, y, size * 0.4, f.coat); // (prototype adv_combos)
     const top = y - RIG.foe(f, now, v);
     if (f.leaving) return;
-    heads.set(f.id, { x: x + 24, y: top + 2, now });
+    heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now); }
     if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
@@ -786,7 +786,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
       if (f.leaving) return;
       if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
-      heads.set(f.id, { x: x + 33, y: top, now });
+      heads.set(f.id, { x: x + 33, mid: x, y: top, now });
       if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
       if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
@@ -815,7 +815,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
     else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
-    heads.set(f.id, { x: x + 33, y: y - tall + 8, now });
+    heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(hx, y - tall - 22)); else aimArrow(hx, y - tall - 6); }

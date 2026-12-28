@@ -5,22 +5,29 @@
 //   1  an attack is pressed: its button lifts, and the big card (the docked reviewer's own) is dealt from it
 //   2  a small card, back up, flies from the same place to over the creature's head, in the attack's colour
 //   3  "Show the word" turns both
-//   4  marked, remembered or not all the same: the big card shrinks up into the small one, which lights up and burns away
-//      into sparks, and they go into the creature (an attack of several cards: a small fan, the last one lights them all)
-//   5  then the attack goes off (battlecard.js tells the engine now). Cancelled: both cards go back into the button.
+//   4  marked, remembered or not all the same: the big card flies up into the small one, the hand coming back under it, and
+//      the small one lights up and burns away from its foot (an attack of several cards: a small fan, the last lights them all)
+//   5  half a second after the marking the attack goes off (battlecard.js tells the engine now), and the embers stream to
+//      whom it is aimed at: the card becomes the move. Cancelled: both cards go back into the button.
 //
-// Only the show is here. The rules of a card stay battlecard.js's and the engine's: while it runs the card still counts as
-// open, so the world stands still and nothing can hit the creature; the time a card was looked at ends at the marking. It
-// lasts half a second at most and any press skips it. Less movement asked for: the cards fade in and out where they are.
+// Only the show is here. The rules of a card stay battlecard.js's and the engine's: until 5 the card still counts as open,
+// so the world stands still and nothing can hit the creature; the time a card was looked at ends at the marking. What is
+// left of the fire then burns over the attack and holds nothing up. Any press skips to 5. Less movement asked for: the
+// cards fade in and out where they are.
 
 import { CARD_FAST_MS } from "./livebattle.js";
 import { GLOW, PLAIN, frame, part } from "./cardart.js";
 import { dressCard } from "./cardpaper.js";
 
-/** How long each part takes (ms). From the marking to the attack: `shrink` + `burn`, never more than 500. */
-export const SHOW = { deal: 300, turnOut: 140, turnIn: 260, shrink: 170, burn: 330, back: 180, fade: 150 };
-/** The small card's size in game pixels, and how far apart the cards of a fan stand. */
+/** How long each part takes (ms). From the marking to the attack: `wait`, never more than 500. After `shrink` the small card
+ *  lights up for `light` and burns for `burn`; an ember is `ember` long on its way: the end of it lies over the attack. */
+export const SHOW = { deal: 300, turnOut: 140, turnIn: 260, shrink: 220, light: 150, burn: 300, ember: 280, wait: 500, back: 180, fade: 150 };
+const BLAZE = SHOW.light + SHOW.burn + SHOW.ember;
+/** The small card's size in its own pixels, and how far apart the cards of a fan stand. */
 export const SMALL = { w: 14, h: 20, apart: 8, gap: 4 };
+/** How many canvas pixels one of the card's pixels is: about 25 css px to a card's width, whatever the camera's zoom (`zoom`
+ *  canvas pixels to a game pixel; the owner, 2026-12-28, missed one of 10 px), and never smaller than the world's own. */
+export const artPx = (zoom, dpr = 1) => Math.max(1, Math.round(Math.max(1.75 * dpr, zoom)));
 /** Each element's colour and its bright one, for sparks and seals (cardart.js GLOW). */
 export const TINT = { ...Object.fromEntries(Object.entries(GLOW).map(([id, c]) => [id, [c[1], c[2]]])), plain: [PLAIN[2], "#ffffff"] };
 export const tintOf = (element) => TINT[element] || TINT.plain;
@@ -39,8 +46,8 @@ export function turnAt(ms) {
   if (ms < SHOW.turnOut) return { wide: Math.cos((ms / SHOW.turnOut) * Math.PI / 2), face: false };
   return { wide: Math.sin(clamp((ms - SHOW.turnOut) / SHOW.turnIn) * Math.PI / 2), face: true };
 }
-/** The sparks of card `i` at `k` of the burning: each leaves the edge as the fire passes it and is in the creature by the
- *  end. `from` the card's middle, `to` the creature's. */
+/** The sparks of card `i` at `k` of the burning: each leaves the edge as the fire passes it and is at `to` by the end. `from`
+ *  the card's middle (cardjoin.js: a joined card burns into its foe). */
 export function sparksAt(i, k, from, to) {
   const list = [];
   for (let s = 0; s < 9; s++) {
@@ -49,6 +56,43 @@ export function sparksAt(i, k, from, to) {
     const x0 = from.x + ((s * 5 + i * 3) % SMALL.w) - SMALL.w / 2, y0 = from.y + SMALL.h / 2 - born * SMALL.h * 1.6;
     const pull = p * p, swing = Math.sin(p * Math.PI) * ((s % 2 ? 1 : -1) * (3 + (s % 4)));
     list.push({ x: Math.round(x0 + (to.x - x0) * pull + swing), y: Math.round(y0 + (to.y - y0) * pull - Math.sin(p * Math.PI) * 3), bright: s % 3 === 0 });
+  }
+  return list;
+}
+/** The embers `t` ms after a card caught light, in the world: each comes off the edge as the fire passes it and goes over in
+ *  a low arc to whom the attack is aimed at (`to`), one behind the other, so a stream reaches from the card to them. `foot`
+ *  the card's foot, `k` the size of a card's pixel. [{x, y, tail: [{x, y}] where it just was, size (card's pixels), hot 0..2}] */
+export const EMBERS = 36;
+export function embersAt(t, foot, to, k = 1) {
+  const list = [];
+  for (let i = 0; i < EMBERS; i++) {
+    const share = i / EMBERS, p = (t - SHOW.light - share * SHOW.burn) / SHOW.ember;
+    if (p <= 0 || p >= 1) continue;
+    const x0 = foot.x + (((i * 5) % SMALL.w) - SMALL.w / 2 + 0.5) * k, y0 = foot.y - share * SMALL.h * 0.9 * k;
+    const side = ((i % 5) - 2) * 3 * k, x2 = to.x + side * 0.4, y2 = to.y + ((i % 3) - 1) * 3 * k;
+    const cx = x0 + (x2 - x0) * 0.4 + side, cy = Math.min(y0, y2) - (2 + (i % 4) * 2) * k;
+    const at = (q) => { const e = q ** 1.35, u = 1 - e; return { x: u * u * x0 + 2 * u * e * cx + e * e * x2, y: u * u * y0 + 2 * u * e * cy + e * e * y2 }; };
+    list.push({ ...at(p), tail: [0.07, 0.15].map((d) => at(Math.max(0, p - d))), size: i % 3 === 0 ? 3 : 2, hot: i % 3 });
+  }
+  return list;
+}
+/** Where a small card (`w` x `h` in the world) stands: over the head at (`x`, `foot`), or as little beside it as keeps it off
+ *  `off` ([{x, y, w, h}]: heads, the foe's bar) and on the picture `view`. `last`: how far beside it stood before, kept while
+ *  that is still free. */
+export function besideOf(x, foot, w, h, view, off = [], last = 0) {
+  const inside = (dx) => Math.max(view.x + w / 2 + 2, Math.min(view.x + view.w - w / 2 - 2, x + dx));
+  const free = (dx) => { const l = inside(dx) - w / 2, top = foot - h; return !off.some((o) => l < o.x + o.w && l + w > o.x && top < o.y + o.h && foot > o.y); };
+  if (free(last)) return last;
+  for (let d = 0; d <= 96; d += 4) for (const dx of [-d, d]) if (free(dx)) return dx;
+  return 0;
+}
+/** The big card's way in, for `animate`: from the hand's card (`w`: way() to it) up over an arc and down on the table. */
+export function dealFrames(w, turn) {
+  const list = [], lift = Math.min(150, 70 + Math.hypot(w.x, w.y) * 0.4);
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, e = t * t * (3 - 2 * t), u = 1 - e, up = 2 * u * e;
+    const x = u * u * w.x + up * w.x * 0.6, y = u * u * w.y + up * (Math.min(0, w.y) - lift), grow = e ** 1.3;
+    list.push({ transform: i === 12 ? "none" : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(w.sx + (1 - w.sx) * grow).toFixed(3)}, ${(w.sy + (1 - w.sy) * grow).toFixed(3)}) rotate(${(turn * u).toFixed(1)}deg)` });
   }
   return list;
 }
@@ -69,7 +113,7 @@ export const STAMP_MS = 700;
 export const lastCard = (q) => !(q && q.need > (q.got || 0) + 1);
 
 /** Where the pressed control stands on the screen, and how: {x, y} its middle, {w} its width before it is turned (90 at most:
- *  a wide button deals a card, not a plank), {turn} how far it leans in degrees, its parents' lean with it. Any control will do, a leaning card of a hand
+ *  a wide button deals a card, not a plank), {h} the height of one shaped like a card, else 0, {turn} how far it leans in degrees, its parents' lean with it. Any control will do, a leaning card of a hand
  *  as well as a flat button. Null: it isn't shown. */
 export function placeOf(el, styleOf = (e) => getComputedStyle(e)) {
   const r = el && el.getBoundingClientRect();
@@ -80,12 +124,14 @@ export function placeOf(el, styleOf = (e) => getComputedStyle(e)) {
     if (m) { const [a, b] = m[1].split(",").map(Number); turn += (Math.atan2(b, a) * 180) / Math.PI; }
     if (Number.isFinite(own)) turn += own;
   }
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(el.offsetWidth || r.width, 90), turn };
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(el.offsetWidth || r.width, 90), h: el.offsetWidth && el.offsetWidth <= 110 ? el.offsetHeight : 0, turn };
 }
 
 let showing = null;
 /** The battle's show, for whoever opens an attack's card (battlecard.js openFightCard); null: none, cards as before. */
 export const cardShow = () => showing;
+/** How many world pixels one of a small card's is on this screen: for the other small cards (cardjoin.js, cardfoe.js) too. */
+export const smallSize = () => (showing ? showing.size() : 1);
 /** Whether a marked card is burning, or cancelled cards are going back: no Cancel then. */
 export const cardsBusy = () => !!showing && (showing.marking() || showing.leaving());
 
@@ -95,6 +141,8 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   element(q)    the element of its attack ("" none); glow(q) the one its border shines in (its creature's, for a plain attack)
  *   name(q)       its name, for the card's band
  *   button(q)     the attack's button, or null
+ *   target(q)     a function: the middle {x, y} of whom the attack is aimed at, as they stand then; null for one on oneself
+ *   sizeNow()     how many world pixels one of a small card's is (artPx)
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
  *   calm()        less movement asked for
  *   back()        (prototype cards_backs) the player's own back (cardbacks.js `art`), "" the plain one
@@ -103,14 +151,19 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   sound(kind)   game.js sfx
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, target = () => () => null, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
-  let own = "", kind = "", tint = TINT.plain, lit = -1, back = -1, turnedAt = -1e9;
+  let own = "", kind = "", tint = TINT.plain, back = -1, turnedAt = -1e9;
   let marked = null;     // the card just marked
   let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
   let big = null, dock = null, lifted = null, spot = null, wake = null, skipped = false;
+  let aim = null;        // the attack's `target`
+  let flight = null;     // the big card on its way into the small one: {el, at, from, own}, moved by `draw`
+  let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax, aim}; it outlives the cards
+  let gone = null;       // the dock taken out of the way: {dock, wrap}
+  let beside = 0, size = 1; // the small card: how far beside the head, and the world pixels in one of its own
   const moving = new Set();
 
   const run = (el, frames, ms, easing = "ease-out") => {
@@ -138,16 +191,60 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     if (on) offPad = pads(() => skip()); else { offPad(); offPad = null; }
   };
   const drop = () => { if (lifted) lifted.classList.remove("pc-lift"); lifted = null; };
-  /** The way from the big card's place to `at` (client px), `w` px wide there. */
-  const way = (el, at, w) => {
-    const c = el.getBoundingClientRect(), p = el.querySelector && el.querySelector(".pc-paper"), r = (p && p.offsetHeight && p.getBoundingClientRect()) || c; // (the whole sheet, down under the buttons)
+  const paperOf = (el) => { const p = el.querySelector && el.querySelector(".pc-paper"); return (p && p.offsetHeight && p.getBoundingClientRect()) || el.getBoundingClientRect(); }; // (the whole sheet, down under the buttons)
+  /** The way from the big card's place to `at` (client px), `w` px wide there and `h` high (0: as the small card is). */
+  const way = (el, at, w, h = 0) => {
+    const c = el.getBoundingClientRect(), r = paperOf(el);
     if (!r.width || !r.height) return null;
     if (el.style) el.style.transformOrigin = `50% ${Math.round(r.top + r.height / 2 - c.top)}px`;
-    return { x: at.x - (r.left + r.width / 2), y: at.y - (r.top + r.height / 2), sx: w / r.width, sy: (w * SMALL.h) / SMALL.w / r.height };
+    return { x: at.x - (r.left + r.width / 2), y: at.y - (r.top + r.height / 2), sx: w / r.width, sy: (h || (w * SMALL.h) / SMALL.w) / r.height };
   };
-  const mid = () => { const s = spot || { x: 0, y: 0 }; return { x: s.x, y: s.y - SMALL.h / 2 }; };
+  const mid = () => { const s = spot || { x: 0, y: 0 }; return { x: s.x, y: s.y - (SMALL.h * size) / 2 }; };
   const fly = (on) => { if (dock) dock.classList.toggle("pc-fly", on); };
   const away = (on) => { if (dock) dock.classList.toggle("pc-away", on); }; // (its card has left the table: the buttons with it)
+  /** The table is cleared as the last card leaves it: the battle has its screen back, the hand comes up, and the dock hangs
+   *  over it where it was, nothing of it to be seen but the flying card (review.css .pc-gone). */
+  const clear = (el) => {
+    const wrap = dock && dock.parentElement, r = wrap && dock.getBoundingClientRect(), p = r && dock.offsetParent && dock.offsetParent.getBoundingClientRect();
+    if (!p || !r.width || !el) return;
+    Object.assign(dock.style, { position: "absolute", left: `${r.left - p.left}px`, top: `${r.top - p.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    dock.classList.add("pc-gone");
+    el.classList.add("pc-flown");
+    wrap.classList.remove("rp-on");
+    gone = { dock, wrap, el };
+  };
+  /** (the reviewer is still there after all: it gets its place again) */
+  const unclear = () => {
+    if (!gone) return;
+    const { dock: d, wrap, el } = gone;
+    gone = null;
+    el.classList.remove("pc-flown");
+    d.classList.remove("pc-gone");
+    for (const k of ["position", "left", "top", "width", "height"]) d.style[k] = "";
+    if (d.isConnected) wrap.classList.add("rp-on");
+  };
+  /** The big card where it is, `at` its own transform there (dragged aside): from now on `draw` flies it. */
+  const launch = (el, at) => {
+    if (!el || !el.style || !el.getBoundingClientRect) return;
+    for (const a of [...moving]) still(a);
+    el.style.transform = at === "none" ? "" : at;
+    const from = paperOf(el);
+    el.style.transform = "none";
+    const c = el.getBoundingClientRect(), own = paperOf(el);
+    if (!own.width || !own.height) return;
+    el.style.transformOrigin = `50% ${Math.round(own.top + own.height / 2 - c.top)}px`;
+    flight = { el, at: clock(), from: { x: from.left + from.width / 2, y: from.top + from.height / 2, w: from.width, h: from.height }, own: { x: own.left + own.width / 2, y: own.top + own.height / 2, w: own.width, h: own.height } };
+    steer();
+  };
+  const steer = () => {
+    const { el, at, from: f, own: o } = flight, to = screenOf(mid());
+    if (!to) return;
+    const k = clamp((clock() - at) / SHOW.shrink), e = k * k * (3 - 2 * k), g = 1 - (1 - k) ** 1.6, w = SMALL.w * size * to.px, h = SMALL.h * size * to.px, mix = (a, b, p = e) => a + (b - a) * p; // (small first, then up, and slower as it arrives: it is seen going in)
+    el.style.transform = `translate(${(mix(f.x, to.x) - o.x).toFixed(1)}px, ${(mix(f.y, to.y) - o.y).toFixed(1)}px) scale(${(mix(f.w, w, g) / o.w).toFixed(4)}, ${(mix(f.h, h, g) / o.h).toFixed(4)})`;
+  };
+  /** It has arrived (or was skipped): not to be seen until the reviewer lays a card there again. */
+  const land = () => { if (flight) flight.el.style.opacity = "0"; flight = null; };
+  const fresh = (el) => { flight = null; if (el && el.style) el.style.transform = el.style.opacity = ""; };
   const next = () => cards.find((c) => !c.joined);
   /** What lies on the table: the reviewer's card, or a practice question's box over it. */
   const table = () => (dock && dock.classList.contains("rp-held") && dock.querySelector(".rp-check")) || big;
@@ -164,23 +261,47 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     }
     if (!next()) show.small();
     const c = next();
+    const light = (quiet, late = 0) => { blaze = { lit: clock() - late, n: cards.length, quiet, own, kind, tint, wax, aim }; cards = []; sound("common"); };
     if (calm()) {
       run(el, [{ opacity: 1 }, { opacity: 0 }], SHOW.fade);
       c.joined = true;
-      if (m.last) { lit = clock(); sound("common"); }
+      if (m.last) light(true);
       await pause(SHOW.fade);
     } else {
       fly(true);
       if (el) el.classList.add("pc-glow");
-      const to = screenOf(mid());
-      const w = el && to && way(el, to, SMALL.w * to.px);
-      if (w) run(el, [{ transform: at, opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: `translate(${w.x}px, ${w.y}px) scale(${w.sx}, ${w.sy})`, opacity: 0 }], SHOW.shrink, "cubic-bezier(.5, 0, .8, .4)");
+      if (m.last) clear(el);
+      launch(el, at);
       await pause(SHOW.shrink);
       if (el) el.classList.remove("pc-glow");
+      land();
       c.joined = true;
-      if (m.last) { lit = clock(); sound("common"); await pause(SHOW.burn); } else sound("tick");
+      if (m.last) { light(false, skipped ? SHOW.light : 0); await pause(SHOW.wait - SHOW.shrink); } else sound("tick");
     }
-    if (m.last) { cards = []; lit = -1; struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null; }
+    if (m.last) struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
+  }
+
+  const one = (ctx, x, y, k, alpha, paint) => { ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(k, k); paint(); ctx.restore(); };
+  /** The lit cards: brighter and a little larger, then burning from the foot up, the embers off to whom the attack is for. */
+  function drawBlaze(ctx, at, now) {
+    const z = blaze, t = now - z.lit, k = size;
+    if (t >= (z.quiet ? SHOW.fade : BLAZE)) { blaze = null; return; }
+    const lit = clamp(t / SHOW.light), burn = clamp((t - SHOW.light) / SHOW.burn), glow = Math.sin((lit * Math.PI) / 2) * (1 - burn);
+    if (burn < 1) for (let i = 0; i < z.n; i++) {
+      const f = fanSpot(i, z.n);
+      one(ctx, spot.x + f.x * k, spot.y + f.y * k, z.quiet ? k : k * (1 + 0.2 * glow), z.quiet ? 1 - t / SHOW.fade : 1, () => {
+        if (!z.quiet) halo(ctx, glow, z.tint);
+        smallCard(ctx, 0, 0, turnAt(1e6), z.quiet ? 0 : burn, z.own, z.kind);
+        if (!z.quiet && !burn) { const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.6 * glow; ctx.fillStyle = "#ffffff"; ctx.fillRect(1 - SMALL.w / 2, 1 - SMALL.h, SMALL.w - 2, SMALL.h - 2); ctx.globalAlpha = a; }
+        smallSeals(ctx, 0, 0, z.wax.slice(0, SEALS_SEEN), z.quiet ? 0 : burn);
+      });
+    }
+    if (z.quiet) return;
+    const to = (z.aim && z.aim()) || { x: at.x, y: at.mid }, px = (v) => Math.round(v / (k / 2)) * (k / 2);
+    const dot = (x, y, n, c) => { ctx.fillStyle = c; ctx.fillRect(px(x - (n * k) / 2), px(y - (n * k) / 2), n * k, n * k); };
+    const list = embersAt(t, spot, to, k);
+    for (const e of list) dot(e.x, e.y, e.size + 1, "#2e222f"); // (a dark edge: seen on sand as on grass)
+    for (const e of list) { e.tail.forEach((p, i) => dot(p.x, p.y, e.size - 1 - i * 0.5, z.tint[0])); dot(e.x, e.y, e.size, e.hot === 2 ? "#ffffff" : z.tint[e.hot]); }
   }
 
   const show = {
@@ -192,6 +313,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       kind = worn();
       tint = tintOf(own);
       wax = seals(q) || [];
+      aim = target(q);
+      beside = 0;
       const b = button(q);
       origin = placeOf(b);
       from = null;
@@ -205,6 +328,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
      *  of this attack; false: laid as always (one taken back with Undo, one marked too quickly). */
     in(card, el = null) {
       big = card;
+      unclear();
+      fresh(card);
       if (el) dock = el;
       dressCard(dock, { element: own, seal: element(quiz()), name: name(quiz()) });
       card.querySelector?.(".pc-seals")?.remove();
@@ -221,10 +346,9 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       c.at = clock();
       sound("tick");
       if (calm()) { const a = run(card, [{ opacity: 0 }, { opacity: 1 }], SHOW.fade); if (a) a.finished.then(() => still(a)).catch(() => {}); return true; }
-      const w = origin && way(card, origin, origin.w);
-      const start = w ? `translate(${w.x}px, ${w.y}px) scale(${w.sx}) rotate(${origin.turn || -12}deg)` : "translateY(60%) scale(.6) rotate(-6deg)";
+      const w = origin && way(card, origin, origin.w, origin.h);
       fly(true);
-      const a = run(card, [{ transform: start }, { transform: `translate(${w ? -w.x * 0.02 : 0}px, ${w ? -w.y * 0.03 : -8}px) scale(1.03) rotate(1.5deg)`, offset: 0.72 }, { transform: "none" }], SHOW.deal, "cubic-bezier(.4, .2, .3, 1)"); // (its way from the hand is seen; it can be pressed and read all along)
+      const a = run(card, dealFrames(w || { x: 0, y: 200, sx: 0.4, sy: 0.4 }, (origin && origin.turn) || -12), SHOW.deal, "linear");
       if (a) a.finished.then(() => { still(a); if (!marked && back < 0) fly(false); }).catch(() => {});
       return true;
     },
@@ -242,7 +366,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (marked) return marked;
       const ms = clock() - turnedAt;
       const m = { ms, fast: ms < CARD_FAST_MS, last: lastCard(quiz()) };
-      m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); } r(); }; });
+      m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); unclear(); } r(); }; });
       marked = m;
       skipped = false;
       listen(true);
@@ -250,6 +374,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       m.done = play(m, at);
       return m;
     },
+    size: () => sizeNow(),
     marking: () => !!marked,
     leaving: () => back >= 0,
     /** Cancelled: both cards go back into the button. */
@@ -270,7 +395,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (wake) wake();
       wake = null;
       for (const a of [...moving]) still(a);
-      cards = []; lit = -1; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
+      flight = null; gone = null; // (the dock goes with the reviewer)
+      cards = []; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },
     /** The attack's first blow landed at (x, y): the broken seals show there what was in them. */
     hit(x, y) {
@@ -290,45 +416,60 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
         ctx.restore();
       }
     },
-    close() { show.end(); if (showing === show) showing = null; },
-    on: () => cards.length > 0,
+    close() { show.end(); blaze = null; if (showing === show) showing = null; },
+    on: () => cards.length > 0 || !!blaze,
     /** The small cards on the battle's picture, over the creature's head. `at` {x, top, mid}: its feet's x, the top of its
-     *  head, its middle (world); `view` {x, y, w, h}: the part of the world on screen. */
+     *  head, its middle (world); `view` {x, y, w, h, off}: the part of the world on screen, and what the
+     *  card keeps clear of. */
     draw(ctx, at, view) {
-      if (!cards.length) return;
-      const now = clock(), quiet = calm();
-      const half = SMALL.w / 2 + 2 + ((cards.length - 1) * SMALL.apart) / 2;
-      spot = { x: Math.max(view.x + half, Math.min(view.x + view.w - half, at.x)), y: Math.max(view.y + SMALL.h + 3, at.top - SMALL.gap) }; // (the card's foot)
+      if (!show.on()) return;
+      const now = clock(), quiet = calm(), n = blaze ? Math.max(1, blaze.n) : cards.length;
+      const k = size = sizeNow(), wide = (SMALL.w + (n - 1) * SMALL.apart) * k, high = SMALL.h * k;
+      const foot = Math.max(view.y + high + 4 * k, at.top - SMALL.gap * k);
+      if (!blaze) beside = besideOf(at.x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
+      spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, at.x + beside)), y: foot }; // (the card's foot)
+      if (blaze) drawBlaze(ctx, at, now);
+      if (flight) steer();
       if (!from && origin && worldOf) from = worldOf(origin);
-      const start = from || { x: at.x, y: view.y + view.h + SMALL.h };
-      const burn = lit >= 0 ? clamp((now - lit) / (quiet ? SHOW.fade : SHOW.burn)) : 0;
+      const start = from || { x: at.x, y: view.y + view.h + high };
       cards.forEach((c, i) => {
         const f = fanSpot(i, cards.length);
-        let px = spot.x + f.x, py = spot.y + f.y, alpha = 1;
-        if (quiet) alpha = clamp((now - c.at) / SHOW.fade) * (1 - burn);
+        let px = spot.x + f.x * k, py = spot.y + f.y * k, alpha = 1;
+        if (quiet) alpha = clamp((now - c.at) / SHOW.fade);
         else {
-          const k = out((now - c.at) / SHOW.deal);
-          if (lit < 0) py += Math.round(Math.sin(now / 420 + i));
-          px = start.x + (px - start.x) * k;
-          py = start.y + (py - start.y) * k - Math.sin(k * Math.PI) * 10;
+          const p = out((now - c.at) / SHOW.deal);
+          py += Math.sin(now / 420 + i) * 1.5 * k;
+          px = start.x + (px - start.x) * p;
+          py = start.y + (py - start.y) * p - Math.sin(p * Math.PI) * 10 * k;
         }
-        if (back >= 0 && !quiet) { const k = clamp((now - back) / SHOW.back) ** 2; px += (start.x - px) * k; py += (start.y - py) * k; alpha = 1 - k * 0.8; }
+        if (back >= 0 && !quiet) { const p = clamp((now - back) / SHOW.back) ** 2; px += (start.x - px) * p; py += (start.y - py) * p; alpha = 1 - p * 0.8; }
         if (alpha <= 0) return;
-        ctx.save();
-        ctx.globalAlpha *= alpha;
         const turned = c.turned < 0 ? turnAt(-1) : turnAt(quiet ? 1e6 : now - c.turned);
-        smallCard(ctx, Math.round(px), Math.round(py), turned, quiet ? 0 : burn, own, kind);
-        if (turned.wide > 0.6) smallSeals(ctx, Math.round(px), Math.round(py), wax.slice(0, SEALS_SEEN), quiet ? 0 : burn);
-        ctx.restore();
-        if (burn > 0 && !quiet) for (const s of sparksAt(i, burn, { x: px, y: py - SMALL.h / 2 }, { x: at.x, y: at.mid })) {
-          ctx.fillStyle = tint[s.bright ? 1 : 0];
-          ctx.fillRect(s.x, s.y, s.bright ? 2 : 1, s.bright ? 2 : 1);
-        }
+        one(ctx, px, py, k, alpha, () => {
+          rim(ctx, turned.wide, tint);
+          smallCard(ctx, 0, 0, turned, 0, own, kind);
+          if (turned.wide > 0.6) smallSeals(ctx, 0, 0, wax.slice(0, SEALS_SEEN), 0);
+        });
       });
     },
   };
   showing = show;
   return show;
+}
+
+const cut = (ctx, r, w) => { ctx.fillRect(-w / 2 - r, -SMALL.h - r + 1, w + 2 * r, SMALL.h + 2 * r - 2); ctx.fillRect(-w / 2 - r + 1, -SMALL.h - r, w + 2 * r - 2, SMALL.h + 2 * r); };
+/** Round a small card `wide` (0..1) open: a dark edge, and a thin line of its element's outside it, so it is read on any ground. */
+function rim(ctx, wide, tint) {
+  const w = Math.max(2, Math.round(SMALL.w * wide)), a = ctx.globalAlpha;
+  ctx.globalAlpha = a * 0.55; ctx.fillStyle = tint[0]; cut(ctx, 2, w);
+  ctx.globalAlpha = a; ctx.fillStyle = "#2e222f"; cut(ctx, 1, w);
+}
+/** Its light, `k` 0..1, in three steps of its element's colours. */
+function halo(ctx, k, tint) {
+  const a = ctx.globalAlpha;
+  [[5, 0.25, 0], [3, 0.5, 0], [1, 1, 1]].forEach(([r, share, c]) => { ctx.globalAlpha = a * share * k; ctx.fillStyle = tint[c]; cut(ctx, r, SMALL.w); });
+  for (const [x, y, w, h] of [[-0.5, -SMALL.h - 11, 1, 4], [-0.5, 7, 1, 4], [-SMALL.w / 2 - 11, -SMALL.h / 2, 4, 1], [SMALL.w / 2 + 7, -SMALL.h / 2, 4, 1]]) { ctx.globalAlpha = a * k; ctx.fillStyle = tint[1]; ctx.fillRect(x, y, w, h); }
+  ctx.globalAlpha = a;
 }
 
 /** The seals along the foot of a small card, broken in two as the card burns. */

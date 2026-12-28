@@ -9,7 +9,7 @@ import { SHEET } from "../../web/js/game/cardsheet.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
-const pen = () => { const cells = new Map(); return { cells, n: 0, globalAlpha: 1, fillStyle: "", save() {}, restore() {}, fillRect(x, y, w, h) { this.n++; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) cells.set(`${x + i},${y + j}`, this.fillStyle); } }; };
+const pen = () => { const cells = new Map(); return { cells, n: 0, globalAlpha: 1, fillStyle: "", save() {}, restore() {}, translate() {}, scale() {}, fillRect(x, y, w, h) { this.n++; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) cells.set(`${x + i},${y + j}`, this.fillStyle); } }; };
 
 test("every chain a player can find has its two halves; one that another set off has none", () => {
   for (const id of CHAIN_IDS.filter((x) => CHAINS[x].built)) { const two = halvesOf({ chain: id, coat: "wet" }); assert.equal(two.length, 2, id); assert.notEqual(two[0], two[1]); assert.equal(halvesOf({ chain: id, coat: "wet", more: true }), null); }

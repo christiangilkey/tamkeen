@@ -7,7 +7,7 @@
 // (never at the press: an attack can miss). A flashcard holds the world still, and with it the coat's time.
 
 import { CHAINS, COATS } from "./advcombo.js";
-import { SMALL, sparksAt, tintOf } from "./papyruscard.js";
+import { SMALL, smallSize, sparksAt, tintOf } from "./papyruscard.js";
 import { frame } from "./cardart.js";
 
 /** ms: the second half's flight, the two closing, the burning. The effect itself is there from the first moment. */
@@ -30,9 +30,11 @@ export function waitingHalf(ctx, x, y, coat, now, calm, mark) {
   if (!C) return;
   ctx.save();
   ctx.globalAlpha *= calm ? 0.9 : 0.82 + 0.18 * Math.sin(now / 380);
-  frame(ctx, "joined_ghost_left", C.element, 0, SMALL.w, x - SMALL.w / 2, y - SMALL.h);
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.scale(smallSize(), smallSize());
+  frame(ctx, "joined_ghost_left", C.element, 0, SMALL.w, -SMALL.w / 2, -SMALL.h);
   ctx.restore();
-  mark(Math.round(x) - 3, Math.round(y) - 9);
+  mark(Math.round(x - 3 * smallSize()), Math.round(y - 9 * smallSize()));
 }
 
 /** The joins going on. */
@@ -50,9 +52,13 @@ export function newJoins({ clock = () => performance.now(), calm = () => false }
     draw(ctx) {
       const now = clock(), still = calm(), w = SMALL.w / 2, h = SMALL.h;
       list = list.filter((j) => now - j.at < LONG);
-      for (const j of list) {
-        const t = now - j.at, [l, r] = j.two;
-        if (still) { ctx.save(); ctx.globalAlpha *= 1 - t / LONG; frame(ctx, "joined_join", l, 3, 24, j.x - 12, j.y - h, r); ctx.restore(); continue; }
+      const k = smallSize();
+      for (const one of list) { // (in the card's own pixels, round the place it joins at)
+        const t = now - one.at, [l, r] = one.two, j = { x: 0, y: 0, from: { x: (one.from.x - one.x) / k, y: (one.from.y - one.y) / k } };
+        ctx.save();
+        ctx.translate(one.x, one.y);
+        ctx.scale(k, k);
+        if (still) { ctx.save(); ctx.globalAlpha *= 1 - t / LONG; frame(ctx, "joined_join", l, 3, 24, j.x - 12, j.y - h, r); ctx.restore(); ctx.restore(); continue; }
         if (t < JOIN.fly) {
           const k = (t / JOIN.fly) ** 2;
           frame(ctx, "joined_half_left", l, 0, SMALL.w, j.x - w - 4, j.y - h);
@@ -63,6 +69,7 @@ export function newJoins({ clock = () => performance.now(), calm = () => false }
           frame(ctx, "joined_burn", l, Math.floor(burn * 8), 22, j.x - 11, j.y - h - 8, r);
           sparksAt(1, burn, { x: j.x, y: j.y - h / 2 }, { x: j.x, y: j.y + 24 }).forEach((s, i) => { ctx.fillStyle = tintOf(i % 2 ? l : r)[s.bright ? 1 : 0]; ctx.fillRect(s.x, s.y, s.bright ? 2 : 1, s.bright ? 2 : 1); });
         }
+        ctx.restore();
       }
     },
   };

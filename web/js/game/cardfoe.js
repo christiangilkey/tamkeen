@@ -9,7 +9,7 @@
 
 import { FOES, foeMove } from "./advfoes.js";
 import { bossMove } from "./raid.js";
-import { SMALL, turnFrame } from "./papyruscard.js";
+import { SMALL, smallSize, turnFrame } from "./papyruscard.js";
 import { frame } from "./cardart.js";
 
 /** ms: turning over, burning, and the next card coming after it. */
@@ -19,6 +19,13 @@ export const FOE_CARD = { turn: 160, burn: 300, next: 450 };
 export const holdsCard = (f) => !!f && !f.hidden && !f.leaving && !!(f.boss || f.elite || (FOES[f.kind] || {}).mini);
 
 const NOT_ATTACK = new Set(["heal", "banner", "summon", "jars"]);
+/** Where a foe's card stands: beside its bar (`h` {x, y, mid}: the place right of it, and the bar's middle), and on the other
+ *  side of it when the player's creature (`me`) is there, so it never hides its face. `k`: smallSize. */
+export function foeCardAt(h, me, k = 1) {
+  const off = h.x - h.mid + ((k - 1) * SMALL.w) / 2, near = me && me.x > h.mid && me.x - h.mid < off + 40 && Math.abs(me.y - 30 - h.y) < 60;
+  return { x: near ? h.mid - off - 14 : h.mid + off, y: h.y + ((k - 1) * SMALL.h) / 2 }; // (14: the foe's element and its coat stand left of the bar)
+}
+
 /** What kind of attack a foe's move is: "near", "far", "round" or "charge"; null for one that is no attack, or unknown. */
 export function kindOfMove(m) {
   const z = m && m.zone;
@@ -75,6 +82,7 @@ function foeCard(ctx, x, y, l, calm, mirror) {
   const f = turnFrame(l), x0 = -SMALL.w / 2, y0 = -SMALL.h;
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(smallSize(), smallSize());
   if (mirror && l.kind) ctx.scale(-1, 1);
   if (l.burn && calm) ctx.globalAlpha *= 1 - l.burn;
   if (!l.kind) frame(ctx, "foe_back", "", 0, SMALL.w, x0, y0);
