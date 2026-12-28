@@ -37,6 +37,7 @@ import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 
+const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
   orange: "#fb6b1d", grey: "#9babb2", greyDark: "#625565" };
@@ -802,7 +803,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -mid, -row, wide, fr.size);
       ctx.restore();
     }
-    const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now), hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
+    let tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now); const hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
+    if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
     else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
@@ -1058,7 +1060,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
-    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;
@@ -1136,5 +1138,5 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
+  return { ground, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }

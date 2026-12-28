@@ -221,6 +221,7 @@ export function rigDrawer({ ctx, want }) {
       const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
       if (!img) return;
       shade(t.x, t.y, t.rig === "mumbler" ? 44 : 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
+      if (t.rig === "nasnas" && v && v.adv && v.adv.shine) v.adv.shine.push({ x: t.x, y: t.y - 14, r: 80, k: 0.5 }); // (two pale faces in a dark marsh)
     } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */

@@ -793,6 +793,7 @@ export function runLiveBattle(setup, vocab) {
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
     if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
 

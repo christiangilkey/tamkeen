@@ -9,6 +9,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 import { SHEETS, sheets } from "./advboss-art.js";
 import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
+import { nasnasDress } from "./advboss-nasnas-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -260,8 +261,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
   Object.assign(DRESS, { storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   const last = dressLast({ ctx, want, puff, ...more.tools });
   const tale = dressTale({ ctx, cut, puff, ink, ...more.tools, ...last.tools });
-  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, OWN = { storm, hears }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears } : {}; // (drawn whole, bossart.js; asked for as their area opens)
-  Object.assign(DRESS, { hears, junk: last.junk, tale: tale.tale }); // (advboss-dress3.js, advboss-dress4.js)
+  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, OWN = { storm, hears, halves }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves } : {}; // (drawn whole, bossart.js; asked for as their area opens)
+  Object.assign(DRESS, { hears, halves, junk: last.junk, tale: tale.tale }); // (advboss-dress3.js, advboss-dress4.js)
   return {
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[dressOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
@@ -291,6 +292,10 @@ export function bossDress({ ctx, strip, want = () => null }) {
     stays: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[dressOf(f)]; return !!(d && d.wet && d.wet(f)); },
     ground(v, now, slab = null) { const E = v.adv && EARLY[v.adv.area]; if (E && E.early) E.early(); for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
+    /** The area's hazards as they are drawn: Mistmere's fog comes back once the Nasnas is beaten, but not over the place where it lies. */
+    clearFog(adv) { const hv = adv.hazard, to = halves.lies && hv.banks && hv.banks.length ? halves.lies(adv) : null; return to ? { ...hv, banks: hv.banks.map((b) => [b, Math.max(0, Math.min(1, (Math.hypot(b.x - to.x, b.y - to.y) - 90) / (Math.max(b.w, b.h) / 2)))]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ ...b, w: b.w * k, h: b.h * k })) } : hv; },
+    /** What tells one attack from another, on the warnings' own ground and under whoever stands there. */
+    marks(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.marks) d.marks(f, now, v); } },
     fx(v, now) { for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[dressOf(f)]; if (d && d.over && !f.leaving) d.over(f, now, v); } },
   };
 }

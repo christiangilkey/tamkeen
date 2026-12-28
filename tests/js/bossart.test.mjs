@@ -14,6 +14,7 @@ const { STRIPS, WITNESS, WITNESS_DRAWN } = await import("../../web/js/game/advbo
 const { BOSS_FOE_MOVES } = await import("../../web/js/game/advboss-moves.js");
 const { STORM_MOVES } = await import("../../web/js/game/advboss-marid.js");
 const { HEAR_MOVES } = await import("../../web/js/game/advboss-mumbler.js");
+const { HALVES_MOVES } = await import("../../web/js/game/advboss-nasnas.js");
 const { HIT_R } = await import("../../web/js/game/crowdbattle.js");
 const { newRig, stepRig } = await import("../../web/js/game/bossrig.js");
 const { BOSS_GROUND } = await import("../../web/js/game/groundwarn.js");
@@ -38,7 +39,7 @@ test("the strips are cut as the code reads them", () => {
 });
 test("an attack's picture is never wider than the place it hurts, and starts and ends with the hit", () => {
   for (const [id, A] of Object.entries(B.ATTACK_ART)) {
-    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : [[...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES].find((m) => m.id === id).zone.r];
+    const { px, w } = read(A.file), radii = id === "witness_rocks" ? [21, 18, 14] : [[...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES, ...HALVES_MOVES].find((m) => m.id === id).zone.r];
     radii.forEach((r, row) => { for (const i of A.frames) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) if (px[((row * A.h + y) * w + i * A.w + x) * 4 + 3]) assert.ok(Math.abs(x + 0.5 - A.at[0]) <= r + HIT_R + 1, `${id} row ${row} frame ${i}: ${x - A.at[0]} from its middle, it hurts to ${r + HIT_R}`); });
     assert.equal(B.frameAt(A, 0), A.frames[0]); assert.equal(B.frameAt(A, 0.999), A.frames.at(-1));
     assert.equal(new Set([0, 0.3, 0.6, 0.99].map((k) => B.frameAt(A, k, true))).size, 1, "less movement: one still picture");
@@ -63,7 +64,7 @@ test("a stone of his court goes see-through in front of the player and of a warn
   assert.ok(B.hides(t, 56, 42, null, [z])); assert.ok(!B.hides(t, 56, 42, null, [{ ...z, landed: true }])); assert.ok(!B.hides(t, 56, 42, null, [{ ...z, x: 160 }]));
   assert.ok(B.hides(t, 56, 42, null, [{ kind: "line", x: 0, y: 80, dx: 1, dy: 0, len: 200, w: 24 }])); assert.ok(!B.hides(t, 56, 42, null, [{ kind: "line", x: 0, y: 130, dx: 1, dy: 0, len: 200, w: 24 }]));
 });
-test("every attack of his warns on the ground too", () => { for (const m of [...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES]) assert.ok(m.id in BOSS_GROUND, m.id); });
+test("every attack of his warns on the ground too", () => { for (const m of [...BOSS_FOE_MOVES, ...STORM_MOVES, ...HEAR_MOVES, ...HALVES_MOVES]) assert.ok(m.id in BOSS_GROUND, m.id); });
 
 /** One battle's drawer with every picture there, writing down the files it asks for. */
 async function drawn() {
