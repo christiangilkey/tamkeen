@@ -789,7 +789,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.leaving && DRESS.stays(f)) return;
     const fr = (f.leaving ? DRESS.falls(f, now) : DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const at = (f.leaving && fr && fr.own && f.show && f.show.fell) || f, x = Math.round(at.x), y = Math.round(at.y); // (`fell`: advboss-moves.js restSleeper)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { const o = DRESS.aim(f); if (o) aimRing(x + o.x, y + o.y, o.r); else aimRing(x, y, 36); }
     if (!DRESS.noShadow(f) || (f.leaving && !(fr && (fr.own || fr.name === "dive")))) shadow(x, y, 30, 8); // (none on the water it goes under in)
     const own = !fr ? DRESS.body(f, now, x, y) : f.leaving && !fr.own && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
     if (fr && own == null) {

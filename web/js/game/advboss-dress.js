@@ -292,6 +292,8 @@ export function bossDress({ ctx, strip, want = () => null }) {
       ctx.clip(); draw(); ctx.restore();
       return true;
     },
+    /** Where the ring goes that marks the one aimed at, from its place: {x, y, r}; null: round its place. */
+    aim: (f) => { const d = DRESS[rowOf(f)]; return (d && d.aim && d.aim(f)) || null; },
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.wet && d.wet(f)); },

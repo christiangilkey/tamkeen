@@ -66,6 +66,10 @@ test("he comes as a scroll that unrolls, goes back onto his rod, and the closed 
   for (const lay of [false, true]) { let last = null; const { D: E } = screen(); see(E, foe({ page: lay ? "lies" : "stands" })); for (let t = 0; t <= 1; t += 0.02) { last = see(E, foe({ page: lay ? "lies" : "stands" }, { leaving: true, leaveT: t }), 6000 + t * 1200); if (t === 0) assert.equal(last.strip, lay ? "flat" : "beaten"); } assert.deepEqual([last.strip, last.i], ["beaten", 14]); }
   const a = { things: [], seq: 0, inst: { time: 9 } }, f = foe({ page: "lies" }); restSleeper(a, f); assert.deepEqual([a.things[0].rig, a.things[0].face, f.show.fell], ["page", -1, { x: 200, y: 200 }]); assert.equal(B.RESTS.page.i, 14);
 });
+test("the ring of the one aimed at goes round his head while he lies, never over the words; his warnings are the ground's", async () => {
+  const { D } = screen(); assert.equal(D.aim(foe()), null); const o = D.aim(foe({ page: "lies" })); assert.ok(o.x + o.r < S.SHEET.x - S.STRIPS.flat.at[0]); assert.equal(D.aim(foe(null)), null);
+  const { takesMove } = await import("../../web/js/game/groundwarn.js"); for (const id of ["page_fold", "margin_lines", "page_rub", "page_half", "erase"]) assert.ok(takesMove(id), id); assert.ok(!takesMove("blank_out"));
+});
 test("going down: the heap, then the sheet over the floor, in the rule's own time", () => {
   let last = -1; for (let k = 0; k <= 1; k += 0.01) { const i = S.layPose(k); assert.ok(i >= last && i <= 9); last = i; } assert.equal(S.layPose(0), 0); assert.equal(S.layPose(0.999), 9);
   const { D } = screen(); see(D, foe({ page: "falls", t: 0.3, now: 9 }, { hp: 240 })); assert.ok(strips().some(([n]) => n === "fall")); see(D, foe({ page: "lies" }, { hp: 240 })); assert.ok(strips().some(([n]) => n === "flat"));

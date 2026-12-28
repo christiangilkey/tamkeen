@@ -152,13 +152,13 @@ test("which attacks: every one of a normal enemy's that hurts; none of a guardia
   for (const [kind, f] of Object.entries(FOES)) if (!f.fresh) for (const id of f.moves) {
     const m = foeMove(id); if (m.power === 0 || m.after === "heal") assert.ok(!G.takesMove(id), id); else assert.ok(G.takesMove(id), `${kind}: ${id}`);
   }
-  for (const id of ["golem_fist", "kui_ring", "tidal_slam", "erase", "moss_ring", "plant_banner"]) assert.ok(!G.takesMove(id), id);
+  for (const id of ["golem_fist", "kui_ring", "tidal_slam", "blank_out", "moss_ring", "plant_banner"]) assert.ok(!G.takesMove(id), id);
   assert.ok(!G.takesZone({ kind: "circle", move: "bolt", heal: true }));
   assert.ok(G.harmless({ move: "plant_banner" }) && !G.harmless({ move: "bolt" }) && !G.harmless({ move: "moss_ring", heal: true }));
   for (const id of G.GROUND_MOVES) assert.ok(FOE_MOVES.some((m) => m.id === id) && G.lookOfMove(id), id);
 });
 test("a boss joins by listing its move", () => {
-  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid|mumbler|nas|junk|spark)_/.test(id)), [], "El Testigo, the Marid, the Mumbler, the Nasnas and Static are the only ones so far");
+  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid|mumbler|nas|junk|spark)_/.test(id)), ["page_fold", "margin_lines", "page_rub", "page_half", "erase"], "El Testigo, the Marid, the Mumbler, the Nasnas, Static and Blank Page are the only ones so far");
   G.BOSS_GROUND.tidal_slam = "ember";
   assert.ok(G.takesMove("tidal_slam")); assert.equal(G.lookOfMove("tidal_slam", "tide").id, "ember");
   delete G.BOSS_GROUND.tidal_slam;

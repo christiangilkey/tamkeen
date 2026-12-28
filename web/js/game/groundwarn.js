@@ -57,7 +57,8 @@ export const BOSS_GROUND = { witness_stamp: null, witness_crack: null, witness_s
   marid_bolt: null, marid_call: null, marid_throw: null, // (the Marid)
   mumbler_slam: null, mumbler_rush: null, mumbler_ring: null, // (the Mumbler)
   nas_leap: null, nas_claw: null, nas_drops: null, // (the Nasnas)
-  junk_door: null, junk_barrel: null, junk_shove: null, junk_horn: null, spark_spits: null, spark_pop: null }; // (Static)
+  junk_door: null, junk_barrel: null, junk_shove: null, junk_horn: null, spark_spits: null, spark_pop: null, // (Static)
+  page_fold: null, margin_lines: null, page_rub: null, page_half: null, erase: null }; // (Blank Page; not his Blank Out, all of the floor but one spot)
 /** Those whose landing has a picture of its own (bossart.js, or its stand-in), so nothing else bursts out of the ground there. */
 const OWN_LANDING = new Set(Object.keys(BOSS_GROUND));
 /** The normal enemies' attacks that hurt: not a mini boss's or a guardian's, not a healing ring or a planted banner. */

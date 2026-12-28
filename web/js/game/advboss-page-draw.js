@@ -39,6 +39,8 @@ export const SHIFT = {
 };
 /** Lying: the sheet's writing area, and how far of it is still flat in each picture of a half being lifted (right of `side`, below `foot`: rolled up). */
 export const SHEET = { x: 72, y: 32, w: 110, h: 90, side: [187, 180, 157, 106, 83, 72, 73, 91, 187], foot: [128, 119, 111, 86, 77, 81, 80, 111, 128] };
+/** Lying: where his head is, from the middle of the sheet. */
+export const HEAD = { x: -84, y: 14, r: 32 };
 /** s each picture shows. */
 const TIMES = { bite: [0.15, 0.11, 0.11, 0.13], after: [0.1, 0.24, 0.16], rear: [0.15, 0.11, 0.11, 0.13], slap: [0.15, 0.13], out: [0.09, 0.26, 0.12, 0.12, 0.13, 0.15], lay: [0.2, 0.12, 0.12, 0.13, 0.26, 0.09, 0.11, 0.12, 0.14], lift: [0.12, 0.25, 0.25, 0.28, 0.33, 0.35] };
 const step = (list, t) => { let i = 0; for (; i < list.length && t >= list[i]; i++) t -= list[i]; return i; }; // (list.length: over)
@@ -169,7 +171,7 @@ export function serpentDress({ ctx, want, base, ink }) {
     if (!ready()) return old ? old(f, now) : null;
     const m = memo(f), calm = wantsCalm();
     if (f.leaving) return own(...Object.values(beatenPose(f.leaveT || 0, m.down, calm)), { going: true });
-    m.down = lies(f); if (m.down) return own("flat", 0, { lying: true });
+    m.down = lies(f); if (m.down) return own("flat", 0, { lying: true, mid: HEAD.x });
     if (falls(f)) return own("fall", layPose(f.show.t, calm));
     const w = waking(f, now); if (w != null) return own("entrance", w);
     const d = doing(f, now), p = serpentPose(d, now, calm); return own(p.strip, p.i, { lit: p.strip !== "hit" && !calm && lightAt((d.hit || 9) * 1000) });
@@ -185,7 +187,7 @@ export function serpentDress({ ctx, want, base, ink }) {
   const put = (q, x, y, w, h) => { if (q.under) { ctx.save(); ctx.globalAlpha *= 0.4; ink(q.under, x + 1, y - 1, w, h, { mid: true }); ctx.restore(); } ink(q.w, x, y, w, h, { mid: true }); };
   function picture(f, now, fr, x, y, old) {
     if (!fr.own) return old ? old(f, now, fr, x, y) : null;
-    const m = memo(f), flat = fr.strip === "flat" || (fr.strip === "fall" && fr.i > 4); if (flat) return 26; // (on the floor, under whoever walks on it: ground)
+    const m = memo(f), flat = fr.strip === "flat" || (fr.strip === "fall" && fr.i > 4); if (flat) return fr.lying ? 32 : 26; // (on the floor, under whoever walks on it: ground)
     const st = f.leaving ? 0 : state(f), img = SHIFT[fr.strip] && fr.strip !== "entrance" && fr.strip !== "beaten" ? tattered(fr.strip, st) : fr.img, S = STRIPS[fr.strip];
     ctx.fillStyle = "rgba(20, 10, 38, .45)"; ctx.beginPath(); ctx.ellipse(R(x), R(y) - 1, 46, 7, 0, 0, TURN); ctx.fill();
     const thin = m.over ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = wantsCalm() ? thin : m.see + Math.max(-dt / 500, Math.min(dt / 500, thin - m.see)); m.seeAt = now;
@@ -247,6 +249,7 @@ export function serpentDress({ ctx, want, base, ink }) {
       for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
       ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? GOLD : PALE }); ctx.restore();
     },
+    aim: (f) => (lies(f) && ready() ? HEAD : null), // (round his head: over the sheet it would cross the words)
     bar: false,
   };
   /** Today's fight: the same body, no words and no lying down, and his health on a bar as ever. */
