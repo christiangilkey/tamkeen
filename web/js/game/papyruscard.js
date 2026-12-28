@@ -23,7 +23,7 @@ export const SMALL = { w: 13, h: 17, apart: 7, gap: 4 };
  *  card's are in review.css, `.rp-dock.papyrus`. */
 export const PICTURES = { face: "", back: "" };
 /** The plain stand-in's colours, until the pictures are in. */
-const PAPER = "#e4d2aa", RIM = "#45293f", INK = "#694f62";
+const PAPER = "#e4d2aa", RIM = "#45293f", INK = "#694f62", WAX = ["#c32454", "#831c5d"];
 /** Each element's colour and its bright one, as Adventure's effects have them (adventure-draw.js, advfinish-draw.js). */
 export const TINT = {
   grove: ["#91db69", "#cddf6c"], ember: ["#fb6b1d", "#f9c22b"], tide: ["#4d9be6", "#8fd3ff"], spark: ["#f9c22b", "#fbff86"],
@@ -64,6 +64,19 @@ export function sparksAt(i, k, from, to) {
   }
   return list;
 }
+/** (prototype cards_seals) The upgrades on an attack are wax seals on its card: SEALS_SEEN of them drawn, the rest a number. */
+export const SEALS_SEEN = 3;
+export const sealsOf = (list) => ({ shown: (list || []).slice(0, SEALS_SEEN), more: Math.max(0, (list || []).length - SEALS_SEEN) });
+/** The two halves of small seal `i` of `n` at `k` of the burning: whole until the fire is at them, then apart and down. From
+ *  the card's foot, in game pixels: [{x, y}, {x, y}], or null when they have gone. */
+export function sealAt(i, n, k) {
+  const x = Math.round((i - (n - 1) / 2) * 4), p = clamp((k - 0.1) / 0.6);
+  if (p >= 1) return null;
+  const off = Math.round(p * 4), fall = Math.round(p * p * 9);
+  return [{ x: x - off, y: fall }, { x: x + off, y: fall }];
+}
+/** How long an upgrade shows on whom the blow hit (ms). */
+export const STAMP_MS = 700;
 /** Whether the card being marked is the attack's last one (`q`: the engine's open question; a finishing move asks more). */
 export const lastCard = (q) => !(q && q.need > (q.got || 0) + 1);
 
@@ -95,15 +108,18 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   button(q)     the attack's button, or null
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
  *   calm()        less movement asked for
+ *   seals(q)      (prototype cards_seals) the upgrades on its attack: [{img: a picture's file, hits: it does something to whom it hits}]
+ *   sealRow(q)    the same as an element for the big card's corner, or null
  *   sound(kind)   game.js sfx
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
   let tint = TINT.plain, lit = -1, back = -1, turnedAt = -1e9;
   let marked = null;     // the card just marked
+  let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
   let big = null, dock = null, lifted = null, spot = null, wake = null, skipped = false;
   const moving = new Set();
 
@@ -172,7 +188,7 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
       c.joined = true;
       if (m.last) { lit = clock(); sound("common"); await pause(SHOW.burn); } else sound("tick");
     }
-    if (m.last) { cards = []; lit = -1; }
+    if (m.last) { cards = []; lit = -1; struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null; }
   }
 
   const show = {
@@ -181,6 +197,7 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
       show.end();
       const q = quiz();
       tint = tintOf(element(q));
+      wax = seals(q) || [];
       const b = button(q);
       origin = placeOf(b);
       from = null;
@@ -195,6 +212,9 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
     in(card, el = null) {
       big = card;
       if (el) dock = el;
+      card.querySelector?.(".pc-seals")?.remove();
+      const row = wax.length ? sealRow(quiz()) : null;
+      if (row) card.append(row);
       for (const a of moving) a.cancel();
       drop();
       const waits = next();
@@ -255,6 +275,24 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
       moving.clear();
       cards = []; lit = -1; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },
+    /** The attack's first blow landed at (x, y): the broken seals show there what was in them. */
+    hit(x, y) {
+      if (struck && clock() - struck.at < 3000) stamps = struck.list.slice(0, SEALS_SEEN).map((s, i, l) => ({ img: s.img, x: Math.round(x + (i - (l.length - 1) / 2) * 18), y, at: clock() }));
+      struck = null;
+    },
+    /** ...drawn: each upgrade's own picture, rising a little and fading (less movement: in its place). */
+    stamps(ctx, want) {
+      const now = clock();
+      stamps = stamps.filter((s) => now - s.at < STAMP_MS);
+      for (const s of stamps) {
+        const k = (now - s.at) / STAMP_MS, img = want(s.img);
+        if (!img) continue;
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, (1 - k) * 2);
+        ctx.drawImage(img, s.x - 8, Math.round(s.y - 8 - (calm() ? 0 : out(k) * 10)), 16, 16);
+        ctx.restore();
+      }
+    },
     close() { show.end(); if (showing === show) showing = null; },
     on: () => cards.length > 0,
     /** The small cards on the battle's picture, over the creature's head. `at` {x, top, mid}: its feet's x, the top of its
@@ -281,7 +319,9 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
         if (alpha <= 0) return;
         ctx.save();
         ctx.globalAlpha *= alpha;
-        smallCard(ctx, Math.round(px), Math.round(py), c.turned < 0 ? turnAt(-1) : turnAt(still ? 1e6 : now - c.turned), still ? 0 : burn, tint, pic);
+        const turned = c.turned < 0 ? turnAt(-1) : turnAt(still ? 1e6 : now - c.turned);
+        smallCard(ctx, Math.round(px), Math.round(py), turned, still ? 0 : burn, tint, pic);
+        if (turned.wide > 0.6) smallSeals(ctx, Math.round(px), Math.round(py), Math.min(SEALS_SEEN, wax.length), still ? 0 : burn);
         ctx.restore();
         if (burn > 0 && !still) for (const s of sparksAt(i, burn, { x: px, y: py - SMALL.h / 2 }, { x: at.x, y: at.mid })) {
           ctx.fillStyle = tint[s.bright ? 1 : 0];
@@ -292,6 +332,18 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
   };
   showing = show;
   return show;
+}
+
+/** The seals along the foot of a small card: three pixels of wax each, broken in two as the card burns. */
+function smallSeals(ctx, x, y, n, burn) {
+  for (let i = 0; i < n; i++) {
+    const at = sealAt(i, n, burn);
+    if (!at) continue;
+    at.forEach((p, half) => {
+      ctx.fillStyle = WAX[1]; ctx.fillRect(x + p.x - 1 + half, y - 3 + p.y, 2 - half, 3);
+      ctx.fillStyle = WAX[0]; ctx.fillRect(x + p.x - 1 + half, y - 3 + p.y, 1, 2);
+    });
+  }
 }
 
 /** One small card, its foot at (x, y): the picture, or the plain stand-in; burning from its foot when `burn` is over 0. */

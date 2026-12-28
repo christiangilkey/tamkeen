@@ -223,7 +223,7 @@
   --game-panel: #fff8e6;   /* the middle of the game sheets' frame (ui/panel_step.png; its dark twin is --game-night) */
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
-  --papyrus: #e4d2aa; --papyrus-2: #d6c092; --papyrus-rim: #855341; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04333a; --papyrus-red: #5c1a1a;
+  --papyrus: #e4d2aa; --papyrus-2: #d6c092; --papyrus-rim: #855341; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04333a; --papyrus-red: #5c1a1a; --wax: #c32454; --wax-2: #831c5d;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */
@@ -6447,6 +6447,15 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -6deg; }
 .cards-hand .lh-card .lb-key { position: absolute; top: calc(-1 * var(--s-8)); inset-inline-start: calc(-1 * var(--s-4)); }
 .cards-hand .lh-card .lb-ups { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; top: var(--s-4); bottom: auto; inset-inline-end: var(--s-4); }
 .cards-hand .lb-move.waiting:not(.resting) .lh-card { filter: saturate(.5) brightness(.85); }
+/* its upgrades as wax seals (prototype cards_seals), and what they do while a card is held */
+.pc-seal { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--wax-2); border-radius: var(--r-pill); corner-shape: round; background: var(--wax); }
+.pc-seal img { width: 16px; height: 16px; image-rendering: pixelated; }
+.pc-more { font-size: var(--fs-12); font-weight: 700; color: var(--papyrus-ink); text-shadow: none; }
+.cards-hand .lh-card .pc-wax { gap: 0; align-items: center; }
+.pc-seals, .pc-seals:hover:not(:disabled) { position: absolute; z-index: 2; top: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); min-width: 44px; min-height: 44px; padding: var(--s-4) var(--s-8); border: 0; background: none; }
+.pc-note { position: absolute; z-index: 4; left: 50%; bottom: var(--s-8); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12); border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); white-space: pre-line; pointer-events: none; }
+.pc-note[hidden] { display: none; }
 /* resting: face down and low, its seconds on its back */
 .cards-hand .lb-move.resting .lh-card { transform: translateY(calc(var(--low) + 30%)) rotate(var(--lean)); justify-content: flex-start; background: color-mix(in srgb, var(--c2) 45%, var(--papyrus-ink)) var(--lh-back) center / 100% 100% no-repeat; }
 .cards-hand .lb-move.resting :is(.lb-mi, strong, .lb-pill, .lb-ups, .lb-charge) { display: none; }

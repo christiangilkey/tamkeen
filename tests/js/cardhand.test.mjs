@@ -82,5 +82,5 @@ test("less movement: the cards change in place; right to left the fan leans the 
 test("hidden: only with its own switch and papyrus_cards, and each rule needs its class", () => {
   assert.equal(PROTOTYPES.cards_hand.released, false);
   assert.match(LIVE, /const HAND = feature\("cards_hand"\) && feature\("papyrus_cards"\) &&/);
-  for (const line of PART.split("\n").filter((l) => /^[.h][^{]*\{/.test(l))) assert.match(line, /cards-hand|\.lh-/, line.slice(0, 80));
+  for (const line of PART.split("\n").filter((l) => /^[.h][^{]*\{/.test(l))) assert.match(line, /cards-hand|\.lh-|\.pc-/, line.slice(0, 80));
 });

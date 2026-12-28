@@ -61,7 +61,7 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { PICTURES, newCardShow } from "./papyruscard.js";
+import { sealsOf, PICTURES, newCardShow } from "./papyruscard.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { formOf } from "./battleform.js";
 import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
@@ -264,6 +264,7 @@ export function runLiveBattle(setup, vocab) {
   const CANCEL = feature("cancel_card") && !NET && (["wild", "gym", "rental"].includes(setup.mode) || (SAME && FORM.kind === "friend")); // (prototype: battles against the computer; Adventure has its own, adventure-ui.js)
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
   const HAND = feature("cards_hand") && feature("papyrus_cards") && (SAME || ADV); // (prototype) the four moves as a fanned hand of cards (cardhand.js; app.css "a hand of cards")
+  const SEALS = HAND && ADV && feature("cards_seals"); // (prototype) an attack's upgrades as wax seals on its card (papyruscard.js)
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
@@ -874,6 +875,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     drawEffects(now, dt);
+    if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
   }
 
@@ -884,7 +886,44 @@ export function runLiveBattle(setup, vocab) {
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
+    ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
   }) : null;
+  // ----- wax seals (prototype cards_seals): the upgrades of an attack, on its card in the hand, on the big one and on the small one -----
+  const upsOf = (move) => { const s = move && v.moves.find((x) => x.id === move); return (s && s.ups) || []; };
+  const sealFile = (id) => shownFile(`adventure/items/${iconOf(id)}.png`);
+  const sealsSay = (ups) => ups.map((id) => `${t(itemById(id).name)}: ${t(itemById(id).text)}`).join("\n");
+  /** The row of seals; `ask`: on the big card, where the world waits, a tap on it says what they do. */
+  function waxRow(ups, ask = false) {
+    const { shown, more } = sealsOf(ups);
+    if (!shown.length) return null;
+    const row = h(ask ? `<button type="button" class="pc-seals"></button>` : `<span class="lb-ups pc-wax"></span>`);
+    for (const id of shown) { const s = h(`<i class="pc-seal"><img alt=""></i>`), im = s.firstChild; im.src = `game-art/${sealFile(id)}`; im.alt = t(itemById(id).name); row.append(s); }
+    if (more) row.append(h(`<b class="pc-more">+${more}</b>`));
+    row.title = sealsSay(ups);
+    if (ask) row.addEventListener("click", (e) => { e.stopPropagation(); sealNote(ups, 3500); });
+    return row;
+  }
+  const noteEl = SEALS ? h(`<div class="pc-note" role="status" dir="auto" hidden></div>`) : null;
+  let noteTimer = 0;
+  if (noteEl) $(".lb-arena").append(noteEl);
+  /** What an attack's seals do, over the foot of the picture, for `ms` (0: until told otherwise). */
+  function sealNote(ups, ms = 0) {
+    if (!noteEl) return;
+    clearTimeout(noteTimer);
+    noteEl.hidden = !(ups && ups.length);
+    if (noteEl.hidden) return;
+    noteEl.textContent = sealsSay(ups);
+    if (ms) noteTimer = setTimeout(() => { noteEl.hidden = true; }, ms);
+  }
+  let askTimer = 0;
+  /** A card is held (cardhand.js `lift`): a moment later its seals are explained, as long as the finger stays. */
+  function askSeals(list) {
+    if (!SEALS) return;
+    clearTimeout(askTimer);
+    if (!list.length) { if (!noteEl.hidden) sealNote(upsOf(noteEl.dataset.move), 1500); return; }
+    const m = moveEls[list[list.length - 1]];
+    askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
+  }
   const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
   function headTop(f, i) {
     if (!f) return 40;
@@ -2276,7 +2315,7 @@ export function runLiveBattle(setup, vocab) {
     hold: (i, id) => { if (press(moveEls[i].place.slot, { pointer: id })) charging.add(id); },
     drop: (id) => { charging.delete(id); if (pressing && pressing.pointer === id) letGo(true); },
     play: (i, id) => { const held = charging.delete(id); if (pressing && pressing.pointer === id) letGo(); else if (!held && moveEls[i]) use(moveEls[i].place.slot); },
-    lift: (list) => moveEls.forEach((m, i) => m.btn.classList.toggle("lifted", list.includes(i))),
+    lift: (list) => moveEls.forEach((m, i) => m.btn.classList.toggle("lifted", list.includes(i))) || askSeals(list),
   }) : null;
   if (HAND) {
     const box = $(".lb-moves");
@@ -2394,8 +2433,8 @@ export function runLiveBattle(setup, vocab) {
           m.ups = ups;
           m.btn.querySelector(".lb-ups")?.remove();
           if (ups) {
-            const row = h(`<span class="lb-ups"></span>`);
-            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
+            const row = SEALS ? waxRow(s.ups) : h(`<span class="lb-ups"></span>`);
+            if (!SEALS) for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
             (m.btn.querySelector(".lh-card") || m.btn).append(row);
           }
         }
@@ -2774,6 +2813,7 @@ export function runLiveBattle(setup, vocab) {
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
           if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t(trickText().guard), x, y - 60, "weak"); break; }
+          if (SEALS && SHOWS && ev.target !== "me") SHOWS.hit(x, y - BODY_UP);
           const own = !isBossMove(ev.move) ? null : RFX ? ownArt(ev.move, "hit") : bossArt(ev.move, "hit"); // a boss move's own hit (decision 84 A)
           const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
