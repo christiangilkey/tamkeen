@@ -15,6 +15,7 @@
 // Until a picture exists, a plain stand-in shape in the same place, so every hazard can be played and seen.
 
 import { drawCorners, SHEETS } from "./battlemap.js";
+import { SOFT } from "./softground.js";
 import { HURT_PAD } from "./advhazards.js";
 import { dangerPath } from "./hurtshape.js";
 
@@ -153,6 +154,7 @@ export function hazardDrawer({ ctx, want }) {
   /** The tide: its water (`water`), and foam along its outline on the dry side only (the owner 2026-12-12: never on
    * the side facing the sea, and an inland pool keeps its plain bank). Before it comes in: the foam alone, blinking. */
   function tide(t, now, alpha, water) {
+    const soft = SOFT.get(t.map); if (soft && soft.tide(ctx, t, now, alpha, water, view())) return; // (prototype adv_soft_ground: the tide in the ground's own hand)
     const sheet = foamSheet(), n = sheet ? sheet.width / 64 : 1, s = view(); // (only what is in the window)
     ctx.save();
     ctx.globalAlpha = alpha;

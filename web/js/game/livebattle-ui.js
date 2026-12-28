@@ -26,6 +26,7 @@ import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
+import { softDrawer } from "./softground.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -423,9 +424,10 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   /** The flat things lying on the ground (pebbles, leaves, shells...): map.decals, drawn after the ground. */
-  function drawDecals(g) {
+  function drawDecals(g, x0 = 0, y0 = 0, w0 = W, h0 = H) {
     const kinds = arena.DECALS || {};
     for (const d of map.decals || []) {
+      if (d.x >= x0 + w0 || d.y >= y0 + h0 || d.x + 64 <= x0 || d.y + 64 <= y0) continue;
       const info = kinds[d.id];
       const img = info && want(info.art);
       if (!img) continue;
@@ -434,8 +436,11 @@ export function runLiveBattle(setup, vocab) {
       else g.drawImage(img, (d.v || 0) * w, 0, w, hgt, d.x, d.y, w, hgt);
     }
   }
+  // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
+  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm") }) : null;
   function paintGround(now) {
     const g = ground.getContext("2d");
+    if (SOFTLY && SOFTLY.paint(g)) { moving = []; groundDirty = false; return; }
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
     // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window
@@ -741,7 +746,7 @@ export function runLiveBattle(setup, vocab) {
   let fxAt = 0;
   function draw(now, dt) {
     if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
-    if (groundDirty) paintGround(now);
+    if (groundDirty || (SOFTLY && SOFTLY.waiting)) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
     let kx = 0, ky = 0;
@@ -755,6 +760,7 @@ export function runLiveBattle(setup, vocab) {
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
     }
     const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
+    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h });
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -769,6 +775,7 @@ export function runLiveBattle(setup, vocab) {
       if (ox + viewport.w > gx + gw) ctx.fillRect(gx + gw, gy, ox + viewport.w - gx - gw, gh);
       ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
     } else ctx.fillRect(ox, oy, viewport.w, viewport.h);
+    if (SOFTLY && SOFTLY.on) SOFTLY.moving(ctx, { x: ox, y: oy, w: viewport.w, h: viewport.h }, now);
     for (const m of moving) if (m.x >= ox - TILE && m.x <= ox + viewport.w && m.y >= oy - TILE && m.y <= oy + viewport.h) for (const l of m.layers) drawLayer(ctx, l, m.x, m.y, now);
     const seen = (x0, y0, x1, y1) => x1 >= ox && x0 <= ox + viewport.w && y1 >= oy && y0 <= oy + viewport.h;
     for (const o of map.ornaments || []) {
