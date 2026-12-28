@@ -40,7 +40,7 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
-import { groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
+import { dangerZones, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
@@ -789,8 +789,9 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
+    if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
-    if (GW) { GW.under(v.zones || [], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
     if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
 

@@ -12,6 +12,7 @@ const { HIT_UP, WAVE_S, inside } = await import("../../web/js/game/crowdbattle.j
 const { FOE_MOVES, foeMove } = await import("../../web/js/game/advfoemoves.js");
 const { FOES } = await import("../../web/js/game/advfoes.js");
 const { artSwitches, artWaits, waitingArt } = await import("../../web/js/game/artgate.js");
+const { HURT_PAD, inShape } = await import("../../web/js/game/advhazards.js");
 const { PROTOTYPES } = await import("../../web/js/prototype.js");
 
 const ART = new URL("../../web/game-art/", import.meta.url);
@@ -187,6 +188,24 @@ test("on the screen: warned, struck once, marked, gone; its edge comes last; a r
   many.W.under([...zs.slice(1), ...zs.map((o) => ({ ...o, id: o.id + 20, t: 0.4 }))], VIEW, 1010); assert.equal(many.W.live.size, 2, "the same attack again is another");
   assert.ok(many.W.lights().length && many.W.lights().every((l) => l.k >= 0 && l.k <= 1 && l.r > 0));
   const still = screen(true); still.W.under([z], VIEW, 0); still.W.under([{ ...z, landed: true }], VIEW, 1000); assert.ok(!still.W.marks[0].swell);
+});
+test("an area's own dangers: painted exactly where they strike, at the feet, in their own time; no blinking, no burst, no swell", () => {
+  const cue = (id, part, what, shape, o = {}) => ({ id, part, what, shape, t: 0, warn: 2, k: 0, acted: false, ...o }), line = { kind: "line", x: 40, y: 40, dx: 1, dy: 0, len: 120, w: 16 };
+  const cues = [cue(1, "gates", "gate-shut", { kind: "tiles", cols: 20, set: new Set([64, 65, 66]), x: 88, y: 56, across: "ew" }), cue(2, "slits", "bolts", { kind: "line", x: 30, y: 120, ...unit(0), len: 150, w: 10 }),
+    cue(3, "vents", "burst", { kind: "circle", x: 100, y: 100, r: 22 }), cue(4, "ink", "wave", { kind: "band", axis: "x", at: 0, w: 56, x: 0, y: 0, dir: 1 }), cue(5, "carts", "cart", { ...line, kind: "circle", r: 14, line })];
+  const cart = (x, y) => { for (let d = 0; d <= line.len; d += 0.25) if (inShape({ kind: "circle", x: line.x + d, y: line.y, r: 14 }, x, y, HURT_PAD)) return true; return false; };
+  const zs = G.dangerZones([...cues, cue(6, "tide", "flood", { kind: "tiles", cols: 20, set: new Set([1]) }), cue(7, "gates", "gate-open", cues[0].shape)]);
+  assert.equal(zs.length, 5, "not the tide's foam, not a gate that opens");
+  zs.forEach((z, i) => {
+    assert.ok(G.takesZone(z)); assert.equal(z.warn, 2);
+    const s = G.joined([z], VIEW), own = i === 4 ? cart : (x, y) => inShape(cues[i].shape, x, y), on = new Set(s.at); let wrong = 0, all = 0;
+    for (let y = VIEW.y0; y < VIEW.y1; y++) for (let x = VIEW.x0; x < VIEW.x1; x++) { const o = own(x + 0.5, y + 0.5), p = x >= s.x && y >= s.y && x < s.x + s.w && y < s.y + s.h && on.has((y - s.y) * s.w + x - s.x); if (o) all++; if (o !== p) wrong++; }
+    assert.ok(all > 300 && wrong <= (i === 4 ? 8 : 0), `${z.move}: ${wrong} of ${all}`);
+    const turns = [...s.at].map((q) => s.turn[q]); assert.ok(Math.max(...turns) <= 2 && Math.max(...turns) > 1.8, `${z.move}: the line is across as it strikes`);
+  });
+  const { W, puts } = screen(); W.under(zs, VIEW, 0); assert.equal(W.live.size, 5);
+  W.under(zs.map((z) => ({ ...z, t: 2, landed: true })), VIEW, 2000); assert.equal(W.marks.length, 3, "no mark along rails or a wave's path: what rolls there is its own picture");
+  assert.ok(W.marks.every((m) => !m.swell && !m.bursts.length)); puts.length = 0; W.over(2050); assert.equal(puts.length, 0);
 });
 test("every burst stands with its foot where the attack hurts", () => {
   for (const [name, z] of Object.entries(ZONES)) for (const p of G.burstSpots(z, "ember", VIEW)) assert.ok(struck(z, p.x, p.y), name);

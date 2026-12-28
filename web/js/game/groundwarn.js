@@ -23,6 +23,7 @@
 import { HIT_R, HIT_UP, inside } from "./crowdbattle.js";
 import { RING_EXTRA } from "./hurtshape.js";
 import { FOES } from "./advfoes.js";
+import { HURT_PAD, inShape, TILE } from "./advhazards.js";
 import { foeMove } from "./advfoemoves.js";
 import { drawsOwn, warnsOwn } from "./advfoefx.js";
 
@@ -49,22 +50,46 @@ export const GROUND_MOVES = new Set([...Object.values(FOES).filter((f) => !f.fre
   .filter((id) => { const m = foeMove(id); return m && m.power !== 0 && m.after !== "heal" && !drawsOwn(id) && !warnsOwn(id); }));
 /** Whether this zone's warning is drawn here. */
 export const takesMove = (id) => GROUND_MOVES.has(id) || id in BOSS_GROUND;
-export const takesZone = (z) => !z.heal && z.kind !== "chain" && takesMove(z.move);
+export const takesZone = (z) => !!z.rule || !z.heal && z.kind !== "chain" && takesMove(z.move);
 /** One that hurts nobody (a banner being planted): only a thin line shows how far it reaches, no danger's red, no wash. */
 export const harmless = (z) => !z.heal && (foeMove(z.move) || {}).power === 0;
 /** The look of a move's warning. */
 export const lookOfMove = (id, element) => elementLook(BOSS_GROUND[id] || element || (foeMove(id) || {}).element);
 
+// ---------- an area's own dangers (advhazards.js) ----------
+/** Each one's element. The tide isn't here: its own foam runs up the sand (advhazards-draw.js). */
+const DANGER = { vents: "tide", lightning: "spark", gates: "tide", slits: "stone", carts: "stone", rock: "stone", ink: "dusk", shelves: "dusk" };
+/** The dangers of an area that are being told, as warnings: [zone]. `cues`: hazardView's. Each asks the area's own rule who
+ * is struck (inShape; a cart: anywhere along its rails), at a creature's feet. `quiet`: its landing has a picture of its
+ * own (a bolt, steam, arrows), so nothing bursts here and nothing swells. */
+export function dangerZones(cues) {
+  return (cues || []).filter((c) => DANGER[c.part] && c.what !== "gate-open").map((c) => {
+    const s = c.shape, z = { id: `area${c.id}`, foe: "area", move: `area_${c.part}`, element: DANGER[c.part], t: c.t, warn: c.warn, landed: c.acted, quiet: true, x: s.x, y: s.y, rule: (x, y) => inShape(s, x, y) };
+    if (s.kind === "circle" && s.line) { // (the line is told; the cart rolls it once it has set off)
+      const l = s.line, far = s.r + HURT_PAD, along = (x, y) => Math.max(0, Math.min(l.len, (x - l.x) * l.dx + (y - l.y) * l.dy));
+      return { ...z, kind: "line", x: l.x, y: l.y, dx: l.dx, dy: l.dy, len: l.len, w: 2 * s.r, runs: true, rule: (x, y) => { const u = along(x, y); return Math.hypot(x - l.x - l.dx * u, y - l.y - l.dy * u) <= far; } };
+    }
+    if (s.kind === "circle") return { ...z, kind: "circle", r: s.r };
+    if (s.kind === "line") return { ...z, kind: "line", dx: s.dx, dy: s.dy, len: s.len, w: s.w };
+    if (s.kind === "band") return { ...z, kind: "band", axis: s.axis, at: s.at, w: s.w, dir: s.dir, runs: true };
+    const at = [...s.set].map((i) => [(i % s.cols) * TILE, Math.floor(i / s.cols) * TILE]); // (whole tiles: a gate's)
+    return { ...z, kind: "tiles", r: Math.max(...at.flatMap(([x, y]) => [[x, y], [x + TILE, y], [x, y + TILE], [x + TILE, y + TILE]].map(([a, b]) => Math.hypot(a - s.x, b - s.y)))) };
+  });
+}
+
 // ---------- the shape, dot by dot ----------
-const WIDE = new Set(["safe", "half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands", "word"]); // (as far as the screen shows)
+const WIDE = new Set(["safe", "half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands", "word", "band"]); // (as far as the screen shows)
 const ORDER = {
   line: (z, x, y) => ((x - z.x) * z.dx + (y - z.y) * z.dy + HIT_R) / (z.len + 2 * HIT_R),
+  tiles: (z, x, y) => Math.hypot(x - z.x, y - z.y) / z.r,
+  band: (z, x, y) => 0.5 + ((z.axis === "x" ? x : y) - z.at) * (z.dir || 1) / (z.w + 2 * HURT_PAD),
   ring: (z, x, y, R) => { const r0 = Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA); return (Math.hypot(x - z.x, y - z.y) - r0) / (R - r0); },
 };
 const reach = (z) => (z.kind === "line" || z.kind === "sweep" ? z.len + HIT_R : z.kind === "ring" ? Math.max(z.r0, z.r1) + RING_EXTRA : (z.r || 16) + (z.kind === "orb" ? ORB_R : HIT_R));
 const ORB_R = 8; // (a ball touches a creature from this far off: advbattle.js)
 /** Would a creature with its body's middle on this dot be struck? (A rolling wave: at any moment of its run.) */
 export function strikes(z) {
+  if (z.rule) return z.rule;
   if (z.kind === "ring") return (x, y) => {
     const dx = x - z.x, dy = y - z.y, d = Math.hypot(dx, dy);
     if (d < Math.min(z.r0, z.r1) - RING_EXTRA || d > Math.max(z.r0, z.r1) + RING_EXTRA) return false;
@@ -258,7 +283,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const g = known.get(z.id); if (!g) continue;
       seen.add(z.id);
       if (!z.landed) g.parts.set(z.id, z);
-      else if (g.parts.has(z.id)) { g.parts.delete(z.id); if (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb") landing.push({ z, g }); }
+      else if (g.parts.has(z.id)) { g.parts.delete(z.id); if (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb" && !z.runs) landing.push({ z, g }); }
     }
     for (const id of [...known.keys()]) if (!seen.has(id)) { known.get(id).parts.delete(id); known.delete(id); }
     for (const g of [...live]) {
@@ -282,9 +307,9 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
     if (landing.length) {
       const viewPx = (view.x1 - view.x0) * (view.y1 - view.y0), bright = marks.filter((m) => m.swell && now - m.at < SWELL_S * 1000).map((m) => m.s);
       const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookOfMove(z.move, z.element), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
-      const swell = !still && maySwell(hits.map((e) => e.s), bright, viewPx, now - lastSwell);
+      const loud = hits.filter((e) => !e.z.quiet), swell = !still && loud.length > 0 && maySwell(loud.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet ? [] : burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);
