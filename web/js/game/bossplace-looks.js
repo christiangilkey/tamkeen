@@ -300,13 +300,14 @@ export const OUTS = {
     wisps(g, x, y + 3, now, 5, 50, 8, 0.2 + 0.3 * (1 - up));
     if (near(more, t)) ring(g, x, y + 4, now, 34);
   },
-  raft(g, t, now, want, more) {
-    const x = R(t.x), up = still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / 1.2) : 1, y = R(t.y + (still() ? 0 : Math.sin(now / 700)));
-    g.fillStyle = rgba(SEA, 0.75 * up); g.beginPath(); g.ellipse(x, y + 2, 44 * up, 17 * up, 0, 0, TURN); g.fill(); g.strokeStyle = rgba(FOAM, 0.8 * up); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 2, 42 * up, 16 * up, 0, 0, TURN); g.stroke();
-    raft(g, x, y, now, want, up);
-    if (near(more, t)) ring(g, x, y + 6, now, 34);
-  },
+  /** One steps onto it, so it lies on the ground under whoever is there, in a pool the tide has left (lookGround). */
+  raft(g, t, now, want, more) { if (near(more, t)) ring(g, R(t.x), R(t.y) + 4, now, 34); },
 };
+function raftOut(g, t, now, time, want) {
+  const x = R(t.x), up = still() ? 1 : clamp((time - t.at) / 1.2), y = R(t.y + (still() ? 0 : Math.sin(now / 700)));
+  g.fillStyle = rgba(SEA, 0.85 * up); g.beginPath(); g.ellipse(x, y - 4, 46 * up, 25 * up, 0, 0, TURN); g.fill(); g.strokeStyle = rgba(FOAM, 0.8 * up); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 4, 44 * up, 23 * up, 0, 0, TURN); g.stroke();
+  raft(g, x, y + 13, now, want, up);
+}
 function raft(g, x, y, now, want, a = 1) {
   g.save(); g.globalAlpha *= a;
   if (!pic(g, "raft", x, y, now, want)) {
@@ -355,6 +356,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && p.state === "enter" && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
+  if (p.afloat) raftOut(g, p.afloat, now, p.afloat.time, want);
   if (p.climb && !p.down && p.climb.into) { const { x, y } = p.climb.at; if (p.climb.look === "breach") wallGap(g, R(x), R(y), now, want); else pic(g, "spout", R(x), R(y) - 2, now, want); }
   if (p.climb && p.down && p.climb.look === "breach") pic(g, "breach", R(p.climb.hole.x), R(p.climb.hole.y) + 6, now, want);
   if (p.room && p.room.litter) for (const q of p.room.litter) lowThing(g, q, want);
