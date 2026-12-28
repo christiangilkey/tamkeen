@@ -72,6 +72,7 @@ test("the ring of the one aimed at goes round his head while he lies, never over
 });
 test("going down: the heap, then the sheet over the floor, in the rule's own time", () => {
   let last = -1; for (let k = 0; k <= 1; k += 0.01) { const i = S.layPose(k); assert.ok(i >= last && i <= 9); last = i; } assert.equal(S.layPose(0), 0); assert.equal(S.layPose(0.999), 9);
+  const tall = (t) => { const { D: E } = screen(), f = foe({ page: "falls", t, now: 9 }), fr = E.frame(f, 0); return E.picture(f, 0, fr, 200, 200); }; let was = 999; for (let t = 0; t < 1; t += 0.05) { const h = tall(t); assert.ok(h <= was && h > 0, "the arrow over him comes down with him"); was = h; }
   const { D } = screen(); see(D, foe({ page: "falls", t: 0.3, now: 9 }, { hp: 240 })); assert.ok(strips().some(([n]) => n === "fall")); see(D, foe({ page: "lies" }, { hp: 240 })); assert.ok(strips().some(([n]) => n === "flat"));
 });
 test("a gap opens, stays and closes as long as the rule keeps it; whole, frayed, torn as his health goes", () => {

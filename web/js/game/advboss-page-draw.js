@@ -196,7 +196,7 @@ export function serpentDress({ ctx, want, base, ink }) {
     cell(fr.lit ? litOf(img, LIT) : img, fr.strip, fr.i, x, y);
     if (f.show && f.show.words) bandWords(f.show.words, fr.strip, fr.i, x, y);
     ctx.restore();
-    return fr.strip === "entrance" || fr.strip === "beaten" || fr.strip === "fall" ? 40 : 134;
+    return fr.strip === "entrance" ? (fr.i > 8 ? 134 : 40) : fr.strip === "beaten" ? 40 : fr.strip === "fall" ? [134, 120, 90, 60, 44][fr.i] : 134;
   }
   /** Dashes with a dark line round them, so they show on papyrus, stone and paper alike. */
   const dashes = (path, now) => { for (const [c, w] of [[INK, 4], [PALE, 2]]) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(w > 2 ? [] : [6, 5]); ctx.lineDashOffset = wantsCalm() ? 0 : -now / 60; ctx.beginPath(); path(); ctx.stroke(); ctx.restore(); } };
@@ -233,7 +233,8 @@ export function serpentDress({ ctx, want, base, ink }) {
       view = v || view; const s = f.show;
       if (!ready()) { if (!f.leaving || base.stays(f)) base.ground(f, now, v); return; }
       memo(f).over = !f.leaving && !lies(f) && !!v && covers(f, v);
-      if (!f.leaving) { const T = s.now; for (const q of s.floor) ink(q.w, q.x - 34, q.y - 8, 68, 15, { colour: "#c7dcd0", mid: true }); for (const g of s.gaps) gap(g, now, T); if (lies(f)) { memo(f).down = true; for (const n of ["flap_side", "flap_foot", "fall"]) if (!worn.has(`${n}${state(f)}`)) { tattered(n, state(f)); break; } sheet(f, now); return; } } // (its other strips are worn one a picture, so none is waited for)
+      if (!f.leaving) { const T = s.now; for (const q of s.floor) for (const [d, colour] of [[1, INK], [0, "#c7dcd0"]]) ink(q.w, q.x - 34, q.y - 8 + d, 68, 15, { colour, mid: true }); // (with a dark edge: his own floor is as pale as the chalk)
+        for (const g of s.gaps) gap(g, now, T); if (lies(f)) { memo(f).down = true; for (const n of ["flap_side", "flap_foot", "fall"]) if (!worn.has(`${n}${state(f)}`)) { tattered(n, state(f)); break; } sheet(f, now); return; } } // (its other strips are worn one a picture, so none is waited for)
       const fr = frame(f, now, null), at = (f.leaving && s.fell) || f; if (fr && (fr.strip === "flat" || (fr.strip === "fall" && fr.i > 4))) cell(fr.img, fr.strip, fr.i, at.x, at.y);
     },
     over(f, now, v) {
