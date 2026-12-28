@@ -86,7 +86,7 @@
 .live-wrap.stone.stone.stone .lh-card .lh-pic { left: calc(6 * var(--art)); top: calc(6 * var(--art)); width: calc(38 * var(--art)); height: calc(26 * var(--art)); background-color: transparent; }
 .live-wrap.stone.stone.stone .lh-card .lh-seal { left: calc(-2 * var(--art)); top: calc(-2 * var(--art)); width: calc(13 * var(--art)); height: calc(13 * var(--art)); }
 .live-wrap.stone.stone.stone .lh-card strong { left: calc(6 * var(--art)); top: calc(35 * var(--art)); width: calc(38 * var(--art)); height: calc(16 * var(--art)); }
-.live-wrap.stone.stone.stone .lh-card .lb-sub { left: calc(6 * var(--art)); right: calc(5 * var(--art)); top: calc(56 * var(--art)); height: calc(9 * var(--art)); gap: var(--art); }
+.live-wrap.stone.stone.stone .lh-card .lb-sub { left: calc(6 * var(--art)); right: calc(7 * var(--art)); top: calc(56 * var(--art)); height: calc(9 * var(--art)); gap: var(--art); }
 .live-wrap.stone.stone.stone.cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before { width: calc(9 * var(--art)); height: calc(9 * var(--art)); }
 .live-wrap.stone.stone.stone.cards-hand .lh-rest:not(:empty)::before { width: calc(7 * var(--art)); height: calc(9 * var(--art)); }
 .live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lb-sub { top: calc(30 * var(--art)); }
@@ -233,5 +233,6 @@
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-card { padding: calc(31 * var(--pc-s)) calc(13 * var(--pc-s)) 0; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .pc-band { height: calc(19 * var(--pc-s)); inset-inline: calc(15 * var(--pc-s)); }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(30 * var(--pc-s)); }
-.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer { top: calc(29 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer { top: calc(29 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(2 * var(--pc-s)); border-radius: 0; }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer > * { border-radius: 0; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-actions { padding-inline: calc(14 * var(--pc-s)); padding-bottom: max(calc(14 * var(--pc-s)), calc(13 * var(--pc-s) + env(safe-area-inset-bottom))); }
