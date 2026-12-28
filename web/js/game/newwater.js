@@ -123,7 +123,7 @@ export function finish(it) { let r = it.next(); while (!r.done) r = it.next(); r
 
 const RING = new Map();
 /** The pixels of a ring `r` px wide (flat, as lying on the water): [dx, dy, a piece of 24 degrees]. */
-function ring(r) {
+export function ring(r) {
   const key = Math.round(r * 4); let l = RING.get(key); if (l) return l;
   const rx = key / 4, ry = Math.max(2, rx * 0.45), seen = new Set(); l = [];
   for (let a = 0; a < 360; a += 3) { const x = Math.round(rx * SIN[turns(a / 360 + 0.25)]), y = Math.round(ry * SIN[turns(a / 360)]), k = x * 1000 + y; if (!seen.has(k)) { seen.add(k); l.push([x, y, Math.floor(a / 24)]); } }
@@ -133,7 +133,7 @@ function ring(r) {
 const PUFFS = 46;
 /** The foam at a waterfall's foot: small round puffs that swell where the water lands, drift off and thin out. */
 function puff(f, k, t, put) {
-  const a = roll(81, k, 1) - 0.5, u = (t + (hash(82, k, 2) & 15)) & 15, far = roll(83, k, 3), near = 1 - Math.abs(a), X = Math.round(f.x + a * 92 + a * u * 1.1), Y = Math.round(f.y - 12 + far * far * 13 * near + u * (0.5 + far * 0.7)), size = 2.1 + roll(84, k, 4) * 1.9;
+  const a = roll(81, k, 1) - 0.5, u = (t + (hash(82, k, 2) & 15)) & 15, far = roll(83, k, 3), near = 1 - Math.abs(a), X = Math.round(f.x + a * 92 + a * u * 1.1), Y = Math.round(f.y - 15 + far * far * 13 * near + u * (0.5 + far * 0.7)), size = 2.1 + roll(84, k, 4) * 1.9;
   const r = size * (u < 4 ? 0.55 + u * 0.15 : 1 - (u - 4) * 0.055), old = u > 10, R = Math.ceil(r);
   for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
     const d = Math.sqrt(x * x + y * y * 1.5); if (d > r || (old && (X + x + Y + y) & 1)) continue; // (its last frames: only every other pixel)

@@ -446,17 +446,20 @@ export function openPond(opts = {}) {
     const wag = Math.sin(now / fast + s.phase);
     const head = Math.round(s.x + (s.dir * len) / 2);
     const cy = Math.round(s.y);
+    const NEW = scene && scene.look, bars = []; // (prototype "fish_new_look": a thin light rim round the shadow, pondwater.js)
+    const bar = (x, y, h) => { ctx.fillRect(x, y, 1, h); bars.push([x, y, h]); };
     const shape = (grow, colour) => {
       ctx.fillStyle = colour;
+      bars.length = 0;
       for (let i = 0; i < body; i++) {
         const u = (i + 0.5) / body;
         const half = Math.max(1, Math.round(((hgt + grow * 2) / 2) * Math.sqrt(Math.max(0, 1 - (2 * u - 0.9) ** 2 * 0.9))));
-        ctx.fillRect(head - s.dir * i - (s.dir > 0 ? 1 : 0), cy - half, 1, half * 2);
+        bar(head - s.dir * i - (s.dir > 0 ? 1 : 0), cy - half, half * 2);
       }
       for (let j = 0; j < tail; j++) {
         const half = Math.max(1, Math.round(((j + 1) / tail) * (hgt * 0.45 + grow)));
         const off = Math.round(wag * ((j + 1) / tail) * 1.6);
-        ctx.fillRect(head - s.dir * (body + j) - (s.dir > 0 ? 1 : 0), cy - half + off, 1, half * 2);
+        bar(head - s.dir * (body + j) - (s.dir > 0 ? 1 : 0), cy - half + off, half * 2);
       }
     };
     const guard = guardShow && isGuardian(s.sp);
@@ -467,6 +470,7 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = s.alpha * 0.72;
     shape(0, "#02040f");
+    if (NEW) NEW.rim(ctx, bars, s.alpha);
     if (guard) { // (little lights over a guardian's shadow)
       ctx.fillStyle = pond.water[3];
       for (let i = 0; i < 4; i++) {
@@ -645,7 +649,7 @@ export function openPond(opts = {}) {
     const lv = lightLevelNow(now), lit = lv !== "off"; // (the old backdrops lit too: the owner, 2026-11-30, "all the lighting effects should be present during the mini games")
     litNow = lit;
     if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
-      scene.draw(ctx, now, { night: gloom > 0, calm: still });
+      scene.draw(ctx, now, { night: gloom > 0, calm: still, rain });
       if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
       if (!lit && rain) rainShade(ctx, 0, 0, W, H);
       if (!lit) glows(ctx, scene.spot.lights.map(([x, y, r, a]) => [x, y, r, a]), gloom); // (lighting off: the spot's lamps, windows and lighthouse as the village's plain warm glow, as the old backdrops' were)
@@ -662,7 +666,7 @@ export function openPond(opts = {}) {
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
     ctx.fillStyle = gold ? "#ffd75c" : scene ? pond.water[3] : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
-    for (let i = 0; i < (gold ? 52 : 34); i++) {
+    for (let i = 0; i < (gold ? 52 : scene && scene.look ? 0 : 34); i++) { // (the new water has its own glints; the golden hour's stay)
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
       const on = Math.sin(now / 420 + i * 1.7) > 0.1;
@@ -749,6 +753,7 @@ export function openPond(opts = {}) {
     if (lit) lightScene([...(scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a])), ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
     else glows(ctx, lights, gloom);
     if (!lit && !aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], gloom); // (the dock's lamp post, warm as the village's)
+    if (scene && scene.look && !trip) scene.moon(ctx, nightShare(hour), (g) => { if (art.dock) g.drawImage(art.dock, DOCK[0], DOCK[1]); return !!art.dock; }); // (the new water after dark)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -763,6 +768,7 @@ export function openPond(opts = {}) {
       const taut = sc.mode !== "wait";
       const dip = taut ? 5 : nib ? 2 : Math.round(Math.sin(now / 500) * 0.6);
       const bx = sc.bob.x + (taut && tg ? Math.sin(now / 90 + tg.phase) * 3 : 0);
+      if (scene && scene.look) scene.look.float(ctx, bx, sc.bob.y, now, { still, taut });
       drawLine(tip, [bx, sc.bob.y - 3 + Math.max(0, dip)], taut ? 0 : 5);
       drawBobber(bx, sc.bob.y, dip);
       // a fish that takes more than one reel: its reels over the bobber, gold for each one done (no words needed)

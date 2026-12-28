@@ -102,9 +102,10 @@ wait(LEVELS, ["adv_level_art"]);
 wait(FOES, ["adv_level_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
-wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)
-wait({ "battle/surface": "dirt dirt_2 flowers flowers_2 forest_floor forest_floor_2 grass grass_2 high high_2 moss_grass moss_grass_2 mud mud_2 roots roots_2 sand sand_2 shingle shingle_2 tall_grass tall_grass_2 wet_sand wet_sand_2" }, ["adv_ground_calm"]); // (its large ground pictures)
-wait({ "battle/props": "boulder boulder_b boulder_c bush bush_b mushroom mushroom_b palm palm_b palm_small rock_big tree_round tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
+wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground", "fish_new_look"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)
+wait({ "battle/surface": "dirt dirt_2 flowers flowers_2 forest_floor forest_floor_2 grass grass_2 high high_2 moss_grass moss_grass_2 mud mud_2 roots roots_2 sand sand_2 shingle shingle_2 tall_grass tall_grass_2 wet_sand wet_sand_2" }, ["adv_ground_calm", "fish_new_look"]); // (its large ground pictures)
+wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bush_dry bush_flower great_falls lily_pad lily_pad_big mushroom mushroom_b mushroom_giant palm palm_b palm_small pine pine_tall reeds reeds_b rock_big rock_big_cluster rock_big_flat tree_birch tree_round tree_round_b tree_round_c tree_twisted tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
+wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;
