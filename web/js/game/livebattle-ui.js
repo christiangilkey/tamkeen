@@ -66,7 +66,7 @@ import { cardFight } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
-import { ART_PX, cardsLoaded, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
+import { ART_PX, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -928,6 +928,7 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
+  fineCards(STONE); // (one pixel size on the stone screen)
   if (feature("papyrus_cards")) loadCards(loadImage);
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),

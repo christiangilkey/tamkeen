@@ -33,7 +33,7 @@ function urlOf(name) {
 }
 
 /** How many pixels of a piece are its corner: they go with the sheet. */
-export const CUT = { tablet: 2, bar: 1, button: 3, main: 4, frame: 5, slab: 4, jump: 30, clasp: 4 };
+export const CUT = { tablet: 4, bar: 2, button: 4, main: 5, frame: 8, slab: 6, jump: 30, clasp: 2 };
 const sizeOf = (name) => ({ w: STONE[name][2], h: STONE[name][3] });
 
 // ----- drawing, in pixels of the pieces (a layout's own numbers times L.k) -----
@@ -85,9 +85,9 @@ export function paintStone(g, L, W, H, core) {
 function bronze(g, L, r, draw) {
   const p = L.pool, k = L.k || 1, near = (x0, y0) => Math.hypot(Math.max(p.x - x0, 0, x0 - p.x - p.w + 1), Math.max(p.y - y0, 0, y0 - p.y - p.h + 1));
   const cx = [Math.max(r.x, Math.min(p.x, r.x + r.w - 1)), r.x, r.x + r.w - 1], cy = [Math.max(r.y, Math.min(p.y, r.y + r.h - 1)), r.y, r.y + r.h - 1];
-  const all = cx.flatMap((x) => cy.map((y) => near(x, y))), zone = (d) => (d <= 6 * k ? 0 : d <= 45 * k ? 1 : 2), from = zone(Math.min(...all)), to = zone(Math.max(...all));
+  const all = cx.flatMap((x) => cy.map((y) => near(x, y))), zone = (d) => (d <= 3.4 * k ? 0 : d <= 46.7 * k ? 1 : 2), from = zone(Math.min(...all)), to = zone(Math.max(...all));
   if (to === 2) draw("far");
-  for (const [z, name, far] of [[1, "mid", Math.round(45 * k)], [0, "near", Math.round(6 * k)]]) {
+  for (const [z, name, far] of [[1, "mid", Math.round(46.7 * k)], [0, "near", Math.round(3.4 * k)]]) {
     if (z > to || z < from) continue;
     if (from === to || z === to) draw(name);
     else within(g, (c) => c.rect(p.x - far, p.y - far, p.w + 2 * far, p.h + 2 * far), () => draw(name));
@@ -131,13 +131,8 @@ export function paintWall(g, L, s) {
   const small = (r) => { if (r) nine(g, "button_small", r.x, r.y, r.w, r.h, CUT.button); };
   const f = L.frame;
   bronze(g, L, f, (z) => nine(g, `frame_${z}`, f.x, f.y, f.w, f.h, CUT.frame, true));
-  bronze(g, L, f, (z) => { // (one teal line, the frame's innermost pixel)
-    const n = CUT.frame - 1;
-    g.fillStyle = z === "far" ? "#0b5e65" : "#0b8a8f";
-    for (const [x, y, w, h] of [[f.x + n, f.y + n, f.w - 2 * n, 1], [f.x + n, f.y + f.h - n - 1, f.w - 2 * n, 1], [f.x + n, f.y + n, 1, f.h - 2 * n], [f.x + f.w - n - 1, f.y + n, 1, f.h - 2 * n]]) g.fillRect(x, y, w, h);
-  });
   const q = sizeOf("clasp_tl_mid"), o4 = CUT.clasp;
-  for (const [c, x, y] of [["tl", f.x, f.y - o4], ["tr", f.x + f.w - q.w, f.y - o4], ["bl", f.x, f.y + f.h - q.h + o4], ["br", f.x + f.w - q.w, f.y + f.h - q.h + o4]]) bronze(g, L, { x, y, ...q }, (z) => put(g, `clasp_${c}_${z}`, x, y));
+  for (const [c, x, y] of [["tl", f.x - o4, f.y - o4], ["tr", f.x + f.w - q.w + o4, f.y - o4], ["bl", f.x - o4, f.y + f.h - q.h + o4], ["br", f.x + f.w - q.w + o4, f.y + f.h - q.h + o4]]) bronze(g, L, { x, y, ...q }, (z) => put(g, `clasp_${c}_${z}`, x, y));
   g.fillStyle = "#2e222f";
   g.fillRect(L.pic.x, L.pic.y, L.pic.w, L.pic.h);
   (L.reliefs || []).forEach((r, i) => { g.save(); if (i) { g.translate(r.x + r.w, r.y); g.scale(-1, 1); put(g, "wall_relief", 0, 0); } else put(g, "wall_relief", r.x, r.y); g.restore(); });
@@ -145,13 +140,13 @@ export function paintWall(g, L, s) {
   small(L.pause); small(L.exit); small(L.undo); small(L.gear);
   if (L.frieze) paintVine(g, L.frieze, "", k);
   tablet(L.status); tablet(L.prog); tablet(L.clock);
-  if (L.prog) rail({ x: L.prog.x + u(3), y: L.prog.y + u(3), w: L.prog.w - 2 * u(3), h: L.prog.h - 2 * u(3) });
+  if (L.prog) rail(L.progBar);
   tablet(L.turn, "raised"); tablet(L.match); tablet(L.secs);
   if (L.jump) {
     JUMP(g, `jump_${s.jump}`, L.jump);
     const o = s.jump === "pressed" ? 1 : 0, r = L.jump;
     put(g, "jump_feather", r.x + Math.floor(r.w / 2) - u(22), r.y + u(4) + o);
-    for (let i = 0; i < s.pips; i++) put(g, i < s.left ? "jump_pip" : "jump_pip_used", r.x + r.w - u(16) - i * u(8), r.y + u(5) + o);
+    for (let i = 0; i < s.pips; i++) put(g, i < s.left ? "jump_pip" : "jump_pip_used", r.x + Math.floor(r.w / 2) + u(25) + i * u(8), r.y + u(6) + o);
   }
   if (L.aim) put(g, s.aim ? "aim_on" : "aim_off", L.aim.x, L.aim.y);
   if (L.slab) { paintSlab(g, L.slab); rail(L.time); }
@@ -160,6 +155,16 @@ export function paintSlab(g, r, mood = "") {
   nine(g, `slab${mood && `_${mood}`}`, r.x, r.y, r.w, r.h, CUT.slab);
   const [sx, sy, sw, sh] = STONE.slab_face, c = CUT.slab;
   for (let y = 0; y < r.h - 2 * c; y += sh) for (let x = 0; x < r.w - 2 * c; x += sw) { const w = Math.min(sw, r.w - 2 * c - x), h = Math.min(sh, r.h - 2 * c - y); g.drawImage(sheet, sx, sy, w, h, r.x + c + x, r.y + c + y, w, h); }
+}
+
+/** The parts whose size is a piece's own: the picture lies just inside the frame, a bar is as high as its fill and a line round it. */
+export function fitted(A) {
+  const c = CUT.frame, f = A.frame, h = sizeOf("fill_progress").h + 2, u = Math.round(3 * (A.k || 1));
+  const M = { ...A, pic: { x: f.x + c, y: f.y + c, w: f.w - 2 * c, h: f.h - 2 * c } };
+  if (A.prog) M.progBar = { x: A.prog.x + u, y: A.prog.y + Math.floor((A.prog.h - h) / 2), w: A.prog.w - 2 * u, h };
+  if (A.time) M.time = { ...A.time, y: A.time.y + Math.floor((A.time.h - h) / 2), h };
+  for (const k of ["meBar", "foeBar"]) M[k] = { ...A[k], h: sizeOf("fill_health").h + 2 };
+  return M;
 }
 
 // ----- the light -----
@@ -212,7 +217,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     const W = Math.floor(w / st), H = Math.floor((h + 2) / st) - inset[0] - inset[1];
     const turn = el.querySelector(".lbq-turn"), now = nowOf();
     L = layoutOf(W, H, { now, wide: isWide(w, h), jump: has(".adv-jump.bar"), aim: has(".lb-aimtog"), pause: el.dataset.pause !== "no", boss: state.boss, turn: turn && turn.classList.contains("foe") ? "foe" : "me", hints: now === "choice" && [...el.querySelectorAll(".lbq-hint")].some((b) => !b.hidden) });
-    A = inArt(L, st / art);
+    A = fitted(inArt(L, st / art));
     const M = rtl ? mirrored(A) : A, down = Math.round((inset[0] * st) / art);
     el.dataset.stone = now;
     el.dataset.hints = L.hints ? "yes" : "no";
@@ -222,12 +227,12 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
       if (!b) continue;
       for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) el.style.setProperty(`--${k}-${d}`, `${v * art}px`);
     }
-    if (L.hand) { const px = (L.hand.k * st) / 3; el.style.setProperty("--st-card", `${px}px`); el.style.setProperty("--st-fan", `${handStep(px, (L.hand.w - 4) * st)}px`); }
-    if (L.prog) el.style.setProperty("--prog-w", `${(L.prog.w - 8) * st}px`);
+    if (L.hand) el.style.setProperty("--st-fan", `${handStep(art, (L.hand.w - 3) * st)}px`);
+    if (A.progBar) { const b = A.progBar; for (const [k, v] of [["in", b.x - A.dock.x + 1], ["top", b.y - A.dock.y + 1], ["w", b.w - 2], ["h", b.h - 2]]) el.style.setProperty(`--prog-${k}`, `${v * art}px`); }
     if (A.answers) { const a = A.answers; el.style.setProperty("--ans-w", `${a[0].w * art}px`); el.style.setProperty("--ans-h", `${a[0].h * art}px`); el.style.setProperty("--ans-y", `${(a[0].y - A.dock.y) * art}px`); el.style.setProperty("--ans-gap", `${(a[2].y - a[0].y - a[0].h) * art}px`); }
     el.dataset.boss = L.notches.length ? "yes" : "no";
     el.dataset.roomy = L.wide && L.H >= 187 ? "yes" : "no";
-    L.notches.forEach((x, i) => el.style.setProperty(`--notch-${i + 1}`, `${(x - L.foeBar.x - 1) * st}px`));
+    L.notches.forEach((x, i) => el.style.setProperty(`--notch-${i + 1}`, `${(Math.round((x * st) / art) - A.foeBar.x - 1) * art}px`));
     over = null;
     paint(true);
   }
@@ -273,7 +278,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     lay, paint, dress,
     /** For the end card's own piece of wall. */
     step: () => art, loaded: () => !!sheet,
-    fill: (side, k) => { const b = L && L[side === "me" ? "meBar" : "foeBar"]; return b ? `${Math.round(Math.max(0, Math.min(1, k)) * (b.w - 2)) * st}px` : `${Math.round(k * 100)}%`; },
+    fill: (side, k) => { const b = A && A[side === "me" ? "meBar" : "foeBar"]; return b ? `${Math.round(Math.max(0, Math.min(1, k)) * (b.w - 2)) * art}px` : `${Math.round(k * 100)}%`; },
     tick(now, v) {
       if (stopped || !sheet) return;
       const j = v && v.adv && v.adv.jump, a = v && v.adv, foe = a && a.engaged != null ? (a.foes || []).find((f) => f.id === a.engaged) : null;

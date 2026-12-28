@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
-import { CARD, FRIEZE, GAP, handStep, isWide, layoutOf, mirrored, partsOf, stepOf } from "../../web/js/game/stonelayout.js";
+import { ART, UNIT, CARD, FRIEZE, GAP, handStep, isWide, layoutOf, mirrored, partsOf, stepOf } from "../../web/js/game/stonelayout.js";
 import { STONE } from "../../web/js/game/stonesheet.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -78,10 +78,10 @@ test("the vine whole or not at all", () => {
 
 test("on a computer the hand and the card use the room beside the picture", () => {
   const f = layoutOf(426, 267, { now: "fight", wide: true }), c = layoutOf(426, 267, { now: "card", wide: true });
-  assert.ok(f.hand.k >= 5, String(f.hand.k));
-  assert.ok(3 * handStep(f.hand.k, f.cw * 3 - 6) + CARD.w * f.hand.k <= f.cw * 3 - 6);
-  assert.ok(f.hand.k * CARD.h <= f.hand.h * 3);
-  assert.ok(c.card.w >= 180 && c.card.h >= 180, JSON.stringify(c.card));
+  const step = handStep(ART, (f.hand.w - 3) * UNIT);
+  assert.ok(step > CARD.w * ART, `the cards stand free: ${step}`);
+  assert.ok(3 * step + CARD.w * ART <= f.hand.w * UNIT && CARD.h * ART <= f.hand.h * UNIT);
+  assert.ok(c.card.w >= 130 && c.card.h >= 170, JSON.stringify(c.card));
 });
 
 test("right to left the whole wall is turned round, nothing lost", () => {
@@ -102,7 +102,7 @@ test("the pieces: one small sheet, nothing outside it, the vine and the stone of
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
   assert.ok(png.length < 40000, `${png.length} bytes`);
   for (const [n, [x, y, pw, ph]] of Object.entries(STONE)) assert.ok(x + pw <= w && y + ph <= h, n);
-  assert.deepEqual(STONE.frieze_mid.slice(2), [FRIEZE.w, FRIEZE.h]);
+  assert.equal(STONE.frieze_mid[3] * ART, FRIEZE.h * UNIT, "the vine is as high as its row"); assert.equal(STONE.frieze_mid[2], FRIEZE.w);
   const look = read("web/js/game/stonelook.js");
   for (const m of look.match(/const PIECES = \[([^\]]+)\]/)[1].matchAll(/"(\w+)"/g)) assert.ok(STONE[m[1]], m[1]);
   for (const m of read("web/css/stone.css").matchAll(/var\(--sp-([a-z-]+)\)/g)) assert.ok(look.includes(`"${m[1].replace(/-/g, "_")}"`), m[1]);
@@ -117,7 +117,7 @@ test("words on the stone at 7 to 1 or more", () => {
 
 test("the pieces' own pixel has one place: at 2 px everything keeps its place and its gaps", async () => {
   const { inArt, ART, UNIT, stepOf } = await import("../../web/js/game/stonelayout.js");
-  assert.equal(stepOf(1, ART), 3); assert.equal(UNIT, 3);
+  assert.equal(stepOf(1, ART), 2); assert.equal(UNIT, 3);
   for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) for (const now of ["fight", "card", "choice"]) {
     const L = layoutOf(Math.floor(w / 3), Math.floor((h + 2) / 3), { now, wide: isWide(w, h) });
     for (const k of [1, 1.5]) {

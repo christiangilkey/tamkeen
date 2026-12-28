@@ -2,15 +2,12 @@
 // lies in the reviewer's own card, so it flies, turns and is dragged with it, and reaches down under the answer buttons,
 // which stand on it. Only looks: every part of the reviewer stays where and what it is.
 
-import { ART_PX, paper, partUrl, urlOf } from "./cardart.js";
+import { ART_PX, cardSet, paper, partUrl, urlOf } from "./cardart.js";
 
 /** How many screen pixels a game pixel of the card is: ART_PX, and 2 at the most where there is little room (a small phone, one on its side). */
-export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? ART_PX : Math.min(2, ART_PX));
+export const scaleOf = (w, h) => (!cardSet.fine && w >= 330 && h >= 370 ? ART_PX : Math.min(2, ART_PX));
 /** The sheet's size in game pixels, `foot` px longer than the card. */
 export const sheetOf = (cardW, cardH, foot, s) => ({ w: Math.floor(cardW / s), h: Math.floor((cardH + foot) / s) });
-
-/** (prototype battle_stone) On the stone wall the card's pixels are the wall's own: whole on every screen (game/stonelook.js --st). */
-const stepIn = (el) => { const wrap = el.closest && el.closest(".stone"); return wrap ? parseFloat(wrap.style.getPropertyValue("--art")) || 0 : 0; };
 
 /** An answer's words in its button: as large as fit (the word 16 px, the line under it 12), on two lines before they are ever cut. */
 export function fitLabel(x) {
@@ -58,13 +55,13 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     const actions = el.querySelector(".rv-actions"), wrap = card.offsetParent, stage = wrap && wrap.offsetParent;
     if (!actions || !stage || !card.offsetWidth) return;
     fit();
-    const s = stepIn(el) || scaleOf(el.clientWidth, el.clientHeight);
+    const s = scaleOf(el.clientWidth, el.clientHeight);
     el.style.setProperty("--pc-s", `${s}px`);
     el.style.setProperty("--pc-w", `${card.offsetWidth}px`);
-    const end = actions.offsetHeight ? actions.offsetTop + actions.offsetHeight - (parseFloat(getComputedStyle(actions).paddingBottom) || 0) + 9 * s : 0;
+    const end = actions.offsetHeight ? actions.offsetTop + actions.offsetHeight - (parseFloat(getComputedStyle(actions).paddingBottom) || 0) + (cardSet.fine ? 13 : 9) * s : 0;
     const foot = Math.max(0, Math.round(end - (stage.offsetTop + wrap.offsetTop + card.offsetTop + card.offsetHeight)));
     const { w, h } = sheetOf(card.offsetWidth, card.offsetHeight, foot, s), rtl = getComputedStyle(el).direction === "rtl";
-    const key = `paper/${w}/${h}/${element}/${seal}/${rtl}`;
+    const key = `paper/${w}/${h}/${element}/${seal}/${rtl}/${s}`;
     el.style.setProperty("--pc-foot", `${foot}px`);
     sheet.style.width = `${w * s}px`;
     sheet.style.height = `${h * s}px`;

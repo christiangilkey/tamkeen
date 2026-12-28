@@ -8,6 +8,7 @@
 //   urlOf(canvas)          the same for a stylesheet
 
 import { ART_PX, SHEET } from "./cardsheet.js";
+import { FINE } from "./stonesheet.js";
 
 // How large the art is drawn. ART_PX (cardsheet.js) is the only number to change when the artist changes the size of a pixel:
 // the word card, the hand and the morph between them all take it from here.
@@ -39,22 +40,48 @@ export function swapOf(element, second = "") {
 }
 
 let sheet = null, asked = null, made = new Map(), urls = new Map();
-export const cardsLoaded = () => !!sheet;
+// ----- on the stone battle screen (prototype battle_stone) everything has pixels of 2 px (stonelayout.js ART): the pieces drawn for it, from its own sheet -----
+export const cardSet = { fine: false };
+let fine = null, fineAsked = null;
+/** Draw the cards with the finer pieces, or not: said as a battle begins. A lifted card is the finer blank with its glow a step lighter. */
+export function fineCards(on) { if (cardSet.fine !== !!on) { cardSet.fine = !!on; made = new Map(); urls = new Map(); } }
+const FINE_LIT = new Set(["card_blank_lifted", "card_blank_charging50"]);
+const fineName = (name) => (cardSet.fine && fine ? (FINE_LIT.has(name) ? "card_blank_ready" : FINE[name] ? name : "") : "");
+const loadFine = (loadImage) => (fineAsked = fineAsked || Promise.resolve(loadImage("battle/ui/cards.png")).then((img) => { fine = img || null; if (!fine) fineAsked = null; return !!fine; }, () => { fineAsked = null; return false; }));
+/** The word card's sheet of the finer pieces: nine parts with corners of 10, the band 9 in from its edge. */
+function finePaper(w, h, element, { band, seal, rtl }) {
+  const f = part("frame_front", element), b = part("name_band", element), C = 10, M = 28, B = 9;
+  if (!f || w < 40 || h < 40) return null;
+  const c = canvasOf(w, h), g = c.getContext("2d");
+  const cuts = (all) => { const out = [[0, 0, C]]; for (let d = C; d < all - C; d += M) out.push([C, d, Math.min(M, all - C - d)]); return [...out, [C + M, all - C, C]]; };
+  for (const [sy, y, th] of cuts(h)) for (const [sx, x, tw] of cuts(w)) g.drawImage(f, sx, sy, tw, th, x, y, tw, th);
+  if (band) {
+    const bw = w - 2 * B, wax = seal && part(`seal_${seal}`);
+    g.drawImage(b, 0, 0, 4, 19, B, B, 4, 19);
+    for (let x = 4; x < bw - 4; x += 22) { const n = Math.min(22, bw - 4 - x); g.drawImage(b, 4, 0, n, 19, B + x, B, n, 19); }
+    g.drawImage(b, 26, 0, 4, 19, B + bw - 4, B, 4, 19);
+    if (wax) g.drawImage(wax, rtl ? w - 7 - 19 : 7, B);
+  }
+  return c;
+}
+// -----
+export const cardsLoaded = () => !!sheet && (!cardSet.fine || !!fine);
 /** Fetch the sheet; true when it is there. A failure is asked for again at the next call. */
 export function loadCards(loadImage) {
   if (!asked) asked = Promise.resolve(loadImage("cards/sheet.png")).then((img) => { sheet = img || null; if (!sheet) asked = null; return !!sheet; }, () => { asked = null; return false; });
-  return asked;
+  return cardSet.fine ? Promise.all([asked, loadFine(loadImage)]).then((ok) => ok.every(Boolean)) : asked;
 }
 const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
 export function part(name, element = "", second = "") {
-  const at = SHEET[name];
+  const own = fineName(name), at = own ? FINE[own] : SHEET[name];
   if (!sheet || !at) return null;
   const key = `${name}/${element}/${second}`;
   if (made.has(key)) return made.get(key);
   const [x, y, w, h] = at, c = canvasOf(w, h), g = c.getContext("2d", { willReadFrequently: true });
-  g.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+  g.drawImage(own ? fine : sheet, x, y, w, h, 0, 0, w, h);
   const swap = swapOf(element, second);
+  if (own && FINE_LIT.has(name)) { const s = GLOW[element] || PLAIN; PLAIN.forEach((p, i) => swap.set(rgb(p), rgb(s[Math.min(2, i + 1)]))); }
   if (swap.size) {
     const d = g.getImageData(0, 0, w, h), p = d.data;
     for (let i = 0; i < p.length; i += 4) {
@@ -98,6 +125,7 @@ export const tornAt = (n, k) => (n < 5 ? -1 : Math.min(n - 3, Math.max(2, Math.r
 /** The card's sheet, `w` x `h` game pixels (34 at the least): the nine tiles, three torn edges, the name's band (`band`), and
  *  the seal of element `seal` over the band's start (`rtl`: its other end). */
 export function paper(w, h, element = "", { band = true, seal = element, rtl = false } = {}) {
+  if (cardSet.fine) return finePaper(w, h, element, { band, seal, rtl });
   const f = part("frame_front", element);
   if (!f || w < 34 || h < 34) return null;
   const c = canvasOf(w, h), g = c.getContext("2d"), nx = Math.ceil(w / T), ny = Math.ceil(h / T);
@@ -117,4 +145,4 @@ export function paper(w, h, element = "", { band = true, seal = element, rtl = f
   return c;
 }
 /** For the tests. */
-export const forgetCards = () => { sheet = null; asked = null; made = new Map(); urls = new Map(); };
+export const forgetCards = () => { sheet = null; asked = null; fine = null; fineAsked = null; made = new Map(); urls = new Map(); };

@@ -8,13 +8,13 @@
 
 /** How many px of the screen one pixel of the pieces has: the only place that says so. The positions below are in steps of UNIT
  *  px whatever this is, so pieces drawn finer (2) need only this number and the new sheet: see inArt. */
-export const ART = 3;
+export const ART = 2;
 export const UNIT = 3;
 export const GAP = 3;           // 9 px
 export const FRIEZE = { w: 69, h: 14 };
 export const TOP = 22;          // the frame's first row: the names and the bars are above it
 const PIC = 27;                 // the picture's first row
-export const CARD = { w: 33, h: 46 }; // a card of the hand, in its own pixels
+export const CARD = { w: 50, h: 69 }; // a card of the hand, in pixels of the pieces
 
 /** The screen's size of `px`, whole on this screen whatever its density. */
 export const stepOf = (dpr = 1, px = UNIT) => Math.max(1, Math.round(px * dpr)) / dpr;
@@ -30,17 +30,15 @@ export const flip = (r, W) => (r ? { ...r, x: W - r.x - r.w } : r);
 export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, step = 3 } = {}) {
   const roomy = wide && H >= 187; // (a computer; a phone on its side has no room to spare)
   // the column beside the picture
-  let k = 3, cw = W;
+  let cw = W;
   if (wide) {
     const half = Math.floor(W / 2);
-    if (roomy) for (const n of [6, 5, 4]) if (117 * n <= half * 3 - 18 && // (its cards at the closest)
-      H >= 100 + Math.ceil(((n - 3) * CARD.h) / 3)) { k = n; break; }
-    const full = Math.min(half, Math.ceil(handWide(k) / 3) + 6);
-    cw = roomy ? Math.max(134, full) : now === "fight" ? Math.min(118, half + 10) : Math.min(128, half + 14);
+    // (the four cards stand free of each other; everything has the same pixels as on a phone)
+    cw = roomy ? Math.min(half, 143) : now === "fight" ? Math.min(118, half + 10) : Math.min(128, half + 14);
   }
   const X = wide ? W - cw : 0, Wl = wide ? X - GAP : W; // (the column's left edge; the picture side's width)
   const L = { W, H, wide, now, X, cw, pic: null, frieze: null, hand: null };
-  const row = now === "fight" ? fight(L, { jump, aim, k, roomy }) : now === "card" ? card(L, { roomy }) : choice(L, { roomy, turn, hints });
+  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy }) : choice(L, { roomy, turn, hints });
   const last = wide ? H - 7 : row;
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
@@ -57,14 +55,14 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   L.step = step;
   return L;
 }
-/** Four cards side by side, a little over one another, `k` px to a card's pixel. */
-export const handWide = (k) => 3 * handStep(k) + CARD.w * k;
-export const handStep = (k, room = 1e9) => Math.min(Math.round(30.6 * k), Math.floor((room - CARD.w * k) / 3));
+/** From one card to the next, px, where the hand has `room` px and a pixel of a card is `px`: a little over one another on a
+ *  phone, free of each other where there is room. */
+export const handStep = (px, room = 1e9) => Math.min(Math.round(53 * px), Math.floor((room - CARD.w * px) / 3));
 
 /** The hand, one row over it, the line under it. */
-function fight(L, { jump, aim, k, roomy }) {
+function fight(L, { jump, aim, roomy }) {
   const { X, cw, H, wide, W } = L;
-  const high = Math.ceil((CARD.h * k) / 3) + 4; // (its outer cards lie 8 px lower)
+  const high = Math.ceil((CARD.h * ART) / UNIT) + 4; // (its outer cards lie 8 px lower)
   // Jump and Auto aim in one row; a battle without a jump has the vine there instead, and nothing twice
   const rowH = 16, all = rowH + GAP + (jump ? FRIEZE.h + GAP : 0) + high + GAP + 12;
   // (the carved panel over and under them where both fit; else one over them, and they stand lower for it)
@@ -79,7 +77,7 @@ function fight(L, { jump, aim, k, roomy }) {
   if (aim) L.aim = box(X + cw - 18, y, 16, 16);
   y += rowH + GAP;
   if (jump) { L.frieze = box(x, y, cw - 4, FRIEZE.h); y += FRIEZE.h + GAP; }
-  L.hand = { ...box(x, y, cw - 4, high), k };
+  L.hand = box(x, y, cw - 4, high);
   y += high + GAP;
   L.status = box(x, y, cw - 4, 12);
   L.lamp = box(X + 4, L.hand.y - 1, cw - 8, high);
@@ -91,7 +89,7 @@ function fight(L, { jump, aim, k, roomy }) {
 /** An open card, one row over it. */
 function card(L, { roomy }) {
   const { X, cw, H, wide, W } = L;
-  const ch = wide ? Math.min(H - 14 - 4, roomy ? Math.round(cw * 1.1) : 112) : Math.max(Math.min(112, H - 88), Math.floor(H * 0.398));
+  const ch = wide ? Math.min(H - 14 - 4, roomy ? Math.round(cw * 1.25) : 112) : Math.max(Math.min(112, H - 88), Math.floor(H * 0.398));
   const cy = wide ? Math.max(16, Math.floor((H - ch - 14) / 2) + 14) : H - 4 - ch;
   const r0 = cy - (!wide && H >= 260 ? 18 : 14);
   const end = X + cw;
@@ -139,7 +137,7 @@ export function mirrored(L) {
   if (L.answers) M.answers = L.answers.map((r) => flip(r, L.W));
   return M;
 }
-/** The same in pixels of the pieces, `k` of them to a step (1 while both are 3 px): every edge on a whole one. */
+/** The same in pixels of the pieces, `k` of them to a step (1 if both are 3 px): every edge on a whole one. */
 export function inArt(L, k) {
   const at = (r) => { const x = Math.round(r.x * k), y = Math.round(r.y * k); return { ...r, x, y, w: Math.round((r.x + r.w) * k) - x, h: Math.round((r.y + r.h) * k) - y }; };
   const M = { ...L, k, W: Math.round(L.W * k), H: Math.round(L.H * k) };

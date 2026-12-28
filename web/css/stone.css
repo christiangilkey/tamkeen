@@ -1,9 +1,9 @@
 /* The stone and bronze battle screen (prototype battle_stone, with battle_same and papyrus_cards; the owner, 2026-12-28).
    The wall, its bronze and its light are one picture under everything (game/stonelook.js .st-wall); here the page's own bars,
    buttons and words are laid on it, in the places game/stonelayout.js gives as --<part>-x, -y, -w and -h. --st is a step of the layout, --art a pixel
-   of the pieces (both 3 px now), --cut-, --sw- and --sh- a piece's corners and size: stonelook.js sets them all.
+   of the pieces (3 and 2 px), --cut-, --sw- and --sh- a piece's corners and size: stonelook.js sets them all.
    Every rule waits for .stone, which only the switch adds. The words are white on the stone's darkest tones, 10 to 1. */
-:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-letters: #eaaded; }
+:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-letters: #eaaded; --st-tenth: #165a4c; }
 .live-wrap.stone.stone.stone { --st: 3px; --art: 3px; background: var(--st-dark); color: var(--st-ink); display: block; font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap.stone.stone.stone > .st-wall { position: absolute; z-index: -1; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .live-wrap.stone.stone.stone > .st-inset { position: absolute; visibility: hidden; width: 0; height: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
@@ -22,11 +22,11 @@
 .live-wrap.stone.stone.stone .lb-card.foe .lb-name { flex: 0 1 auto; }
 .live-wrap.stone.stone.stone .sb-dot { flex: none; display: block; width: var(--sw-team-dot); height: var(--sh-team-dot); background: var(--sp-team-dot) 0 0 / 100% 100%; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .sb-dot.out { background-image: var(--sp-team-dot-out); }
-.live-wrap.stone.stone.stone .lb-card .hud-bar { position: absolute; top: calc(var(--meBar-y) - var(--me-y) + var(--st) * 2 / 3); left: calc(var(--meBar-x) - var(--me-x) + var(--st)); width: calc(var(--meBar-w) - 2 * var(--st)); height: calc(4 * var(--st)); border: 0; border-image: none; background: none; }
-.live-wrap.stone.stone.stone .lb-card.foe .hud-bar { left: calc(var(--foeBar-x) - var(--foe-x) + var(--st)); width: calc(var(--foeBar-w) - 2 * var(--st)); }
-.live-wrap.stone.stone.stone .lb-card .hud-bar i { margin: 0; background: var(--sp-fill-health) 0 0 / 100% 100%; filter: none; }
+.live-wrap.stone.stone.stone .lb-card .hud-bar { position: absolute; top: calc(var(--meBar-y) - var(--me-y) - var(--st) / 3 + var(--art)); left: calc(var(--meBar-x) - var(--me-x) + var(--art)); width: calc(var(--meBar-w) - 2 * var(--art)); height: calc(var(--meBar-h) - 2 * var(--art)); border: 0; border-image: none; background: none; }
+.live-wrap.stone.stone.stone .lb-card.foe .hud-bar { left: calc(var(--foeBar-x) - var(--foe-x) + var(--art)); width: calc(var(--foeBar-w) - 2 * var(--art)); }
+.live-wrap.stone.stone.stone .lb-card .hud-bar i { margin: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(11 * var(--art)), var(--st-tenth) 0 calc(12 * var(--art))), var(--sp-fill-health) 0 0 / 100% 100%; filter: none; }
 .live-wrap.stone.stone.stone[data-boss="yes"] .lb-card.foe .hud-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--st-dark), var(--st-dark)) var(--notch-1) 0 / var(--art) 100% no-repeat, linear-gradient(var(--st-dark), var(--st-dark)) var(--notch-2) 0 / var(--art) 100% no-repeat; } /* (a boss's two marks, at its thirds) */
-.live-wrap.stone.stone.stone .lb-card.low .hud-bar i { background-image: var(--sp-fill-health-low); filter: none; }
+.live-wrap.stone.stone.stone .lb-card.low .hud-bar i { background: var(--sp-fill-health-low) 0 0 / 100% 100%; filter: none; }
 .live-wrap.stone.stone.stone :is(.lb-pause, .lb-exit) { position: absolute; left: var(--pause-x); top: var(--pause-y); width: var(--pause-w); height: var(--pause-h); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; clip-path: none;
   background: var(--sp-icon-pause) center / var(--sw-icon-pause) var(--sh-icon-pause) no-repeat; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .lb-exit { left: var(--exit-x); top: var(--exit-y); width: var(--exit-w); height: var(--exit-h); background-image: var(--sp-icon-close); }
@@ -71,8 +71,25 @@
 .live-wrap.stone.stone.stone .lb-groundrow > .lb-aimtog, .live-wrap.stone.stone.stone .lb-groundrow > .lb-aimtog:hover { position: absolute; left: var(--aim-x); top: var(--aim-y); width: var(--aim-w); height: var(--aim-h); min-width: 0; min-height: 0; padding: calc(8 * var(--st)) 0 0; justify-content: flex-start; border: 0; border-radius: 0; background: none; color: var(--st-ink); font-size: var(--fs-12); font-weight: 600; line-height: 1; }
 .live-wrap.stone.stone.stone .lb-aimtog[hidden] { display: none; }
 .live-wrap.stone.stone.stone .lb-aimtog > svg, .live-wrap.stone.stone.stone .lb-aimtog > .icon { display: none; }
-.live-wrap.stone.stone.stone.cards-hand.cards-hand { --lh-px: var(--st-card, 3px); }
-.live-wrap.stone.stone.stone.cards-hand.cards-hand .lb-side > .lb-moves { position: absolute; left: var(--hand-x); top: var(--hand-y); width: var(--hand-w); height: var(--hand-h); min-height: 0; max-width: none; max-height: none; margin: 0; padding: 0; grid-auto-columns: var(--st-fan, 92px); grid-auto-rows: minmax(0, 1fr); gap: 0; }
+.live-wrap.stone.stone.stone.cards-hand.cards-hand { --lh-px: calc(1.5 * var(--art)); }
+.live-wrap.stone.stone.stone.cards-hand.cards-hand .lb-side > .lb-moves { position: absolute; left: var(--hand-x); top: var(--hand-y); width: var(--hand-w); height: var(--hand-h); min-height: 0; max-width: none; max-height: none; margin: 0; padding: 0; grid-auto-columns: var(--st-fan, 90px); grid-auto-rows: minmax(0, 1fr); gap: 0; }
+/* (a card of the hand in pixels of the pieces, 50 by 69; its window, its name, its rule and its signs are where the art has them) */
+.live-wrap.stone.stone.stone .lh-card { width: calc(50 * var(--art)); height: calc(69 * var(--art)); margin-left: calc(-25 * var(--art)); }
+.live-wrap.stone.stone.stone .lb-move:nth-child(1) .lh-card { --lean: -2deg; }
+.live-wrap.stone.stone.stone .lb-move:nth-child(2) .lh-card { --lean: -.7deg; }
+.live-wrap.stone.stone.stone .lb-move:nth-child(3) .lh-card { --lean: .7deg; }
+.live-wrap.stone.stone.stone .lb-move:nth-child(4) .lh-card { --lean: 2deg; }
+.live-wrap.stone.stone.stone:dir(rtl) .lb-move:nth-child(1) .lh-card { --lean: 2deg; }
+.live-wrap.stone.stone.stone:dir(rtl) .lb-move:nth-child(2) .lh-card { --lean: .7deg; }
+.live-wrap.stone.stone.stone:dir(rtl) .lb-move:nth-child(3) .lh-card { --lean: -.7deg; }
+.live-wrap.stone.stone.stone:dir(rtl) .lb-move:nth-child(4) .lh-card { --lean: -2deg; }
+.live-wrap.stone.stone.stone .lh-card .lh-pic { left: calc(6 * var(--art)); top: calc(6 * var(--art)); width: calc(38 * var(--art)); height: calc(26 * var(--art)); background-color: transparent; }
+.live-wrap.stone.stone.stone .lh-card .lh-seal { left: calc(-2 * var(--art)); top: calc(-2 * var(--art)); width: calc(13 * var(--art)); height: calc(13 * var(--art)); }
+.live-wrap.stone.stone.stone .lh-card strong { left: calc(6 * var(--art)); top: calc(35 * var(--art)); width: calc(38 * var(--art)); height: calc(16 * var(--art)); }
+.live-wrap.stone.stone.stone .lh-card .lb-sub { left: calc(6 * var(--art)); right: calc(5 * var(--art)); top: calc(56 * var(--art)); height: calc(9 * var(--art)); gap: var(--art); }
+.live-wrap.stone.stone.stone.cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before { width: calc(9 * var(--art)); height: calc(9 * var(--art)); }
+.live-wrap.stone.stone.stone.cards-hand .lh-rest:not(:empty)::before { width: calc(7 * var(--art)); height: calc(9 * var(--art)); }
+.live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lb-sub { top: calc(30 * var(--art)); }
 .live-wrap.stone.stone.stone > .lb > .adv-foot { position: absolute; display: block; left: var(--status-x); top: var(--status-y); width: var(--status-w); height: var(--status-h); box-sizing: border-box; padding: 0 calc(3 * var(--st)); }
 .live-wrap.stone.stone.stone.rp-on > .lb > .adv-foot { display: none; }
 .live-wrap.stone.stone.stone .adv-foot > :is(.adv-hud, .lb-line) { position: relative; left: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100%; min-height: 0; padding: 0; border: 0; background: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--s-8);
@@ -91,7 +108,7 @@
 .live-wrap.stone.stone.stone :is(.rv-docked .rv-bg, .lb-choice > .rv-bg) { display: none; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top { position: relative; display: block; height: calc(11 * var(--st)); margin: 0 0 calc(var(--card-y) - var(--dock-y) - 11 * var(--st)); padding: 0; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > * { position: absolute; margin: 0; }
-.live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-progress { inset-inline-start: calc(6 * var(--st)); top: calc(4 * var(--st)); width: var(--prog-w); height: calc(3 * var(--st)); border-radius: 0; clip-path: none; background: none; }
+.live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-progress { inset-inline-start: var(--prog-in); top: var(--prog-top); width: var(--prog-w); height: var(--prog-h); border-radius: 0; clip-path: none; background: none; }
 .live-wrap.stone.stone.stone .rv-docked .rv-progress > i { border-radius: 0; background: var(--sp-fill-progress) 0 0 / 100% 100%; box-shadow: none; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > :is(.rv-clock:not([hidden]), .rv-left) { display: flex; align-items: center; gap: var(--s-4); top: 0; height: calc(11 * var(--st)); min-width: 0; color: var(--st-ink); font-family: var(--ui-font); font-size: var(--fs-12); font-weight: 600; line-height: 1; opacity: 1; white-space: nowrap; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-clock:not([hidden]) { inset-inline: calc(100% - 76 * var(--st)) auto; }
@@ -120,7 +137,7 @@
 .live-wrap.stone.stone.stone .lb-choice .lbq-match { flex: none; font-size: var(--fs-12); }
 .live-wrap.stone.stone.stone .lb-choice .lbq-turn.foe + .lbq-head > .lbq-move { display: none; }
 .live-wrap.stone.stone.stone .lb-choice .lbq-head > .lbq-left { left: calc(var(--secs-x) - var(--dock-x)); top: calc(var(--secs-y) - var(--dock-y)); width: var(--secs-w); height: var(--secs-h); min-width: 0; display: grid; place-items: center; color: var(--st-ink); font-family: var(--ui-font); font-size: var(--fs-16); line-height: 1; }
-.live-wrap.stone.stone.stone .lb-choice .lbq > .lbq-bar { left: calc(var(--time-x) - var(--dock-x) + var(--st)); top: calc(var(--time-y) - var(--dock-y) + var(--st)); width: calc(var(--time-w) - 2 * var(--st)); height: calc(2 * var(--st)); border-radius: 0; background: none; }
+.live-wrap.stone.stone.stone .lb-choice .lbq > .lbq-bar { left: calc(var(--time-x) - var(--dock-x) + var(--art)); top: calc(var(--time-y) - var(--dock-y) + var(--art)); width: calc(var(--time-w) - 2 * var(--art)); height: calc(var(--time-h) - 2 * var(--art)); border-radius: 0; background: none; }
 .live-wrap.stone.stone.stone .lb-choice .lbq-bar i:is(i, .soon, .late) { border-radius: 0; background: var(--sp-fill-progress) 0 0 / 100% 100%; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .lb-choice .lbq > :is(.lbq-ask, .lbq-foot) { inset-inline: calc(8 * var(--st)); top: calc(var(--slab-y) - var(--dock-y) + 11 * var(--st)); height: calc(8 * var(--st)); display: grid; place-items: center; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1; }
 .live-wrap.stone.stone.stone .lb-choice .lbq-foot .lbq-verdict.lbq-verdict { font-size: var(--fs-16); font-weight: 600; color: var(--st-won); }
@@ -211,3 +228,10 @@
 .modal-back.st-box.st-box.st-box .confirm-buttons > button:is(button, :hover:not(:disabled)) { flex: 1 1 calc(44 * var(--st)); min-width: 0; min-height: calc(17 * var(--st)); margin: 0; padding: 0 var(--s-8); border-radius: 0; clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; background: none; box-shadow: none; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-16); font-weight: 600; }
 .modal-back.st-box.st-box.st-box .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 .modal-back.st-box.st-box.st-box button:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }
+
+/* ----- the word card's sheet in the same pixels (cardart.js finePaper): a corner of 10, the band 19 high ----- */
+.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-card { padding: calc(31 * var(--pc-s)) calc(13 * var(--pc-s)) 0; }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .pc-band { height: calc(19 * var(--pc-s)); inset-inline: calc(15 * var(--pc-s)); }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(30 * var(--pc-s)); }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer { top: calc(29 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); }
+.live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-actions { padding-inline: calc(14 * var(--pc-s)); padding-bottom: max(calc(14 * var(--pc-s)), calc(13 * var(--pc-s) + env(safe-area-inset-bottom))); }
