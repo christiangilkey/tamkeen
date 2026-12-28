@@ -3642,15 +3642,14 @@ export function runLiveBattle(setup, vocab) {
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
     const dw = sw * dpr, dh = sh * dpr;
-    const LOW = STONE ? 132 : 160; // (the stone frame takes some height on a small phone: the creatures stay as big as they were)
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < LOW))) {
+    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
-        if (best && (w < 220 || h < LOW)) break;
+        if (best && (w < 220 || h < 160)) break;
         const off = Math.abs(Math.max(w, h) - VIEW_LONG);
         if (!best || off < best.off) best = { px, off };
       }
@@ -3660,10 +3659,13 @@ export function runLiveBattle(setup, vocab) {
       // closer to match: a creature is as big on the screen as before, still small next to the houses and trees.
       if (SMALL) {
         for (let px = zoom + 1; px <= 12 && Math.round((zoom * 2) / 3) < best.px; px++) {
-          if (Math.floor(dw / px) < 220 || Math.floor(dh / px) < LOW) break; // (never too small a window on the world)
+          if (Math.floor(dw / px) < 220 || Math.floor(dh / px) < 160) break; // (never too small a window on the world)
           zoom = px;
         }
       }
+      // (the stone frame takes some of the picture's room: the ground is still drawn as large as without it, and never finer
+      // than a pixel of the screen. The rule above goes by the picture's size alone, and on a small phone it came to half of one.)
+      if (STONE) zoom = Math.max(zoom, Math.round(1.4 * dpr));
     }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
@@ -3799,6 +3801,7 @@ export function runLiveBattle(setup, vocab) {
   if (!RAID) warmUp("foe", 0);
   buildMoves();
   paintHud();
+  if (stone) stone.lay(); // (its picture has its own size before the zoom is picked)
   fit();
   v = viewNow();
   moveCamera(0);
