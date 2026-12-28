@@ -11,6 +11,7 @@
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { feature } from "../prototype.js";
+import { bossArtFiles } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
@@ -103,6 +104,7 @@ for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies
 wait(WARN, ["adv_ground_warn"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
+for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;

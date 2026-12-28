@@ -857,7 +857,7 @@ export function runLiveBattle(setup, vocab) {
   /** In the dark: the light each warning throws, and one on every enemy that is about to strike, so it is always seen. */
   function shineNow() {
     const out = GW.lights();
-    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && !f.boss && f.act && f.act.move && takesMove(f.act.move)) out.push({ x: f.x, y: f.y - 18, r: 46, k: Math.min(1, (f.act.t || 0) * 5) });
+    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && f.act && f.act.move && takesMove(f.act.move)) out.push({ x: f.x, y: f.y - (f.boss ? 50 : 18), r: f.boss ? 110 : 46, k: Math.min(1, (f.act.t || 0) * 5) });
     return out;
   }
   function darkHereNow() {

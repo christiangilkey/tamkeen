@@ -43,8 +43,10 @@ export const elementLook = (el) => ELEMENTS[el] || ELEMENTS.stone;
 export const groundFile = (el, part) => `adventure/warn/${el}_${part}.png`;
 const SMALL_TOO = new Set(["spark", "tide", "ember", "grove"]); // (these have a small burst; the others' big one serves)
 
-/** A boss's moves drawn this way: {move id: element or null}. Empty: each boss joins with its own new fight. */
-export const BOSS_GROUND = {};
+/** A boss's moves drawn this way: {move id: element or null}. Each boss joins with its own pictures. */
+export const BOSS_GROUND = { witness_stamp: null, witness_crack: null, witness_sweep: null, witness_disc: null, witness_disc_back: null, witness_rocks: null }; // (El Testigo)
+/** Those whose landing has a picture of its own (bossart.js, or its stand-in), so nothing else bursts out of the ground there. */
+const OWN_LANDING = new Set(Object.keys(BOSS_GROUND));
 /** The normal enemies' attacks that hurt: not a mini boss's or a guardian's, not a healing ring or a planted banner. */
 export const GROUND_MOVES = new Set([...Object.values(FOES).filter((f) => !f.fresh).flatMap((f) => f.moves), "spark_chain"] // (the last: the Spark-crowned elites')
   .filter((id) => { const m = foeMove(id); return m && m.power !== 0 && m.after !== "heal" && !drawsOwn(id) && !warnsOwn(id); }));
@@ -105,8 +107,8 @@ export function strikes(z) {
 }
 /** The dots of a zone: {x, y, w, h: its box in the world, whole px; n: how many; at: each one's place in the box; order: 0
  * where the attack starts to 1 where it ends; rim: 1 the outer line, 2 the edge's colour, 3 the next dot in, 0 within;
- * long: px from start to end}. `view`: the part of the world to stay within. */
-export function shapeOf(z, view) {
+ * long: px from start to end}. `view`: the part of the world to stay within. `rims` false: no `rim` (joined works out its own). */
+export function shapeOf(z, view, rims = true) {
   const wide = WIDE.has(z.kind), R = reach(z);
   let x0, y0, x1, y1;
   if (wide) ({ x0, y0, x1, y1 } = view);
@@ -119,9 +121,9 @@ export function shapeOf(z, view) {
   const has = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? hit(x0 + x + 0.5, y0 + y + 0.5) : !!on[y * w + x]); // (past the box the rule itself is asked: a shape cut by the box gets no edge along the cut)
   let n = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (hit(x0 + x + 0.5, y0 + y + 0.5)) { on[y * w + x] = 1; n++; }
-  const at = new Int32Array(n), order = new Float32Array(n), rim = new Uint8Array(n), layer = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on[y * w + x] && !(has(x - 1, y) && has(x + 1, y) && has(x, y - 1) && has(x, y + 1))) layer[y * w + x] = 1;
-  for (const k of [1, 2]) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  const at = new Int32Array(n), order = new Float32Array(n), rim = new Uint8Array(rims ? n : 0), layer = rims ? new Uint8Array(w * h) : null;
+  if (rims) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on[y * w + x] && !(has(x - 1, y) && has(x + 1, y) && has(x, y - 1) && has(x, y + 1))) layer[y * w + x] = 1;
+  if (rims) for (const k of [1, 2]) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x;
     if (on[i] && !layer[i] && ((x && layer[i - 1] === k) || (x < w - 1 && layer[i + 1] === k) || (y && layer[i - w] === k) || (y < h - 1 && layer[i + w] === k))) layer[i] = k + 1;
   }
@@ -129,7 +131,7 @@ export function shapeOf(z, view) {
   const spots = z.kind === "safe" ? z.spots || [z] : null; // (everywhere but a clear spot: it closes in on the spot, so it shows where to go)
   const ord = ORDER[z.kind] || (spots ? (_, x, y) => 1 - Math.min(...spots.map((q) => Math.max(0, Math.hypot(x - q.x, y - q.y) - q.r + HIT_R))) / far : (_, x, y) => Math.hypot(x - z.x, y - z.y) / far);
   let i = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on[y * w + x]) { at[i] = y * w + x; order[i] = Math.max(0, Math.min(1, ord(z, x0 + x + 0.5, y0 + y + 0.5, far))); rim[i++] = layer[y * w + x]; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on[y * w + x]) { at[i] = y * w + x; order[i] = Math.max(0, Math.min(1, ord(z, x0 + x + 0.5, y0 + y + 0.5, far))); if (rims) rim[i] = layer[y * w + x]; i++; }
   return { x: x0, y: y0, w, h, n, at, order, rim, wide, long: z.kind === "line" ? z.len + 2 * HIT_R : z.kind === "ring" ? far - Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA) : far };
 }
 
@@ -137,7 +139,13 @@ export function shapeOf(z, view) {
  * from the start) the line gets there; `pace`: s the line needs for one px there; `first`, `until`: when it is struck
  * first and last. The hurt is the parts' own, dot for dot. */
 export function joined(parts, view) {
-  const list = parts.map((z) => ({ z, s: shapeOf(z, view) })).sort((a, b) => a.z.warn - b.z.warn);
+  const list = parts.map((z) => ({ z, s: shapeOf(z, view, false) })).sort((a, b) => a.z.warn - b.z.warn);
+  if (list.length === 1) { // (one part alone, as a boss's across the whole view: straight over, it has to be ready within a frame or two)
+    const { z, s } = list[0], T = z.warn, size = s.w * s.h, turn = new Float32Array(size), until = new Float32Array(size);
+    for (let i = 0; i < s.n; i++) { const p = s.at[i]; turn[p] = s.order[i] * T; until[p] = T; }
+    const all = { x: s.x, y: s.y, w: s.w, h: s.h, n: s.n, at: s.at, turn, pace: new Float32Array(size).fill(T / s.long), first: until, until, wide: s.wide, end: T, zones: [z], hits: [strikes(z)], rim: null };
+    edge(all, 0); return all;
+  }
   const x = Math.min(...list.map((p) => p.s.x)), y = Math.min(...list.map((p) => p.s.y)), w = Math.max(...list.map((p) => p.s.x + p.s.w)) - x, h = Math.max(...list.map((p) => p.s.y + p.s.h)) - y;
   const whose = new Int16Array(w * h).fill(-1), turn = new Float32Array(w * h), pace = new Float32Array(w * h), first = new Float32Array(w * h), until = new Float32Array(w * h);
   const place = (s, p) => (s.y - y + ((p / s.w) | 0)) * w + s.x - x + (p % s.w);
@@ -309,7 +317,7 @@ export function groundWarner({ ctx, want, calm = () => false, canvas = (w, h) =>
       const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookOfMove(z.move, z.element), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
       const loud = hits.filter((e) => !e.z.quiet), swell = !still && loud.length > 0 && maySwell(loud.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet ? [] : burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);

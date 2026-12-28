@@ -105,6 +105,9 @@ export const WITNESS = {
     rest: (rig) => ({ lift: 0, rate: 6, footRate: 5, feet: folded(rig), fold: FOLD }),
   },
 };
+/** The same body for the drawn parts: its head is wider than the stand-in's, so the folded limbs stand 6 px further out,
+ * and the doorways and the lintel's ends show between them. */
+export const WITNESS_DRAWN = { ...WITNESS, foldOut: 6 };
 /** How high the limbs still standing can hold it. */
 const HOLDS = [30, 24, 14, 8, 0];
 /** In any pose: the limbs folded away (`show.still`) stay folded, and a hand in the ground (`show.stuck`) stays there. */
@@ -120,7 +123,7 @@ for (const [name, was] of Object.entries(WITNESS.poses)) WITNESS.poses[name] = (
  * its sides. */
 function folded(rig) {
   const out = {};
-  for (const [id, l] of Object.entries(WITNESS.limbs)) if (!rig.limbs || !rig.limbs[id] || rig.limbs[id].state !== "gone") out[id] = [rig.x + l.side * (l.back ? 25 : 27), rig.y + (l.back ? -4 : 4), 0];
+  for (const [id, l] of Object.entries(WITNESS.limbs)) if (!rig.limbs || !rig.limbs[id] || rig.limbs[id].state !== "gone") out[id] = [rig.x + l.side * ((l.back ? 25 : 27) + (rig.def.foldOut || 0)), rig.y + (l.back ? -4 : 4), 0];
   return out;
 }
 /** The mark, or as near it as the limb can come (the body goes to meet it: `lean`). */

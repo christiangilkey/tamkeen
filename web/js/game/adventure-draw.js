@@ -978,7 +978,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (crew && crew.draw(t, now, v, calmNow)) return;
     if (DRESS.thing(t, now)) return;
     const sd = secretDraw(t);
-    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
+    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, me: v.me, zones: v.zones, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone") {
