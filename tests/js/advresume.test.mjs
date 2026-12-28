@@ -105,7 +105,7 @@ test("a guardian already awake keeps its health, and nothing attacks in the firs
   w.a.run.letters = 500; m.x = way.x; m.y = way.y + 8;
   AB.openSeal(w.a, way.id);
   for (let k = 0; k < 30 && w.a.seal; k++) { AB.sealAnswer(w.a, { remembered: true }, 1e6 + k * 5000); if (w.a.seal && w.a.seal.got >= w.a.seal.need) AB.closeSeal(w.a); }
-  for (let k = 0; k < 30; k++) AB.step(w.a, 1 / 30);
+  for (let k = 0; k < 30 || (w.a.place && w.a.place.state !== "arena" && k < 400); k++) AB.step(w.a, 1 / 30); // (adv_boss_places: down in its own place)
   assert.equal(w.a.phase, "guardian");
   const g = w.a.foes.find((f) => f.id === w.a.guardian);
   g.hp = g.max * 0.37;
@@ -118,6 +118,34 @@ test("a guardian already awake keeps its health, and nothing attacks in the firs
   assert.ok(c.popUntil > c.inst.time + 2);
   AB.endQuiet(c);
   assert.ok(c.popUntil <= c.inst.time, "striking first ends the quiet");
+});
+
+test("a guardian's own place (adv_boss_places): left on the way in, in the fight, beaten, or on the road, it all goes on from there", () => {
+  let places = 0; const HOW = { ...ON, finish: false }, ROADS = { roads: () => [{ area: "willow", label: null }, { area: "mines", label: null }] }; // (a beaten one falls at once)
+  for (const area of AREAS) {
+    const start = newStart(area, 5), w = make(start, HOW, ROADS);
+    if (!w.a.place) continue;
+    places++;
+    const way = w.a.things.find((t) => t.kind === "waystone"), m = w.a.inst.mine[w.a.inst.me], run = (a, until, most = 600) => { for (let k = 0; k < most && !until(a) && !a.over; k++) { for (const f of a.inst.mine) f.hp = f.max; AB.step(a, 1 / 30); } assert.ok(until(a), `${area}: ${a.place.state}`); };
+    m.x = way.x; m.y = way.y + 18; AB.openSeal(w.a, way.id);
+    for (let k = 0; k < 40 && w.a.seal; k++) { AB.sealAnswer(w.a, { remembered: true }, 1e6 + k * 5000); if (w.a.seal && w.a.seal.got >= w.a.seal.need) AB.closeSeal(w.a); }
+    const bases = new Map([[w.a, w.base]]);
+    const again = (x, state) => { const b = leaveAndBack({ a: x, base: bases.get(x) }, start, HOW, ROADS); bases.set(b.a, b.base); assert.equal(b.a.place.state, state, area); assert.equal(b.a.map.rows, x.map.rows); return b.a; };
+    again(w.a, "armed");
+    run(w.a, (a) => a.place.state === "enter" && a.place.t > 0.8);
+    run(again(w.a, "enter"), (a) => a.place.state === "arena" && a.foes.some((f) => f.id === a.guardian));
+    run(w.a, (a) => a.place.state === "arena");
+    for (let k = 0; k < 60; k++) { for (const f of w.a.inst.mine) f.hp = f.max; AB.step(w.a, 1 / 30); }
+    const c = again(w.a, "arena"), g = c.foes.find((f) => f.id === c.guardian), ev = [];
+    assert.ok(g && c.ground.canStand(c.map, c.inst.mine[c.inst.me].x, c.inst.mine[c.inst.me].y, { type: "grove", species: null }), area);
+    for (let k = 0; k < 6 && !g.leave; k++) AB.hurtFoe(c, g, g.max * 50, ev, { self: k > 0 });
+    run(c, (a) => a.place.state === "won");
+    const d = again(c, "won"), out = d.things.find((t) => t.kind === "way_out");
+    Object.assign(d.inst.mine[d.inst.me], { x: out.x, y: out.y + 14 }); AB.input(d, { goTo: null }); AB.step(d, 1 / 30); AB.usePlaceThing(d, out.id);
+    run(d, (a) => a.place.state === "road");
+    again(d, "road");
+  }
+  assert.ok(places >= 9, `${places} guardians have a place`);
 });
 
 test("saved in the moment a creature faints: it stays fainted, and the next one steps in", () => {

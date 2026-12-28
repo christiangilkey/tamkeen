@@ -402,8 +402,9 @@ export function restore(a, base, mid, { quiet = QUIET_S } = {}) {
   putBack(a, mid.s);
   // a foe this app doesn't know is left out; without its guardian the area can't be finished
   a.foes = a.foes.filter((f) => isObj(f) && (f.guardian ? GUARDIANS[f.guardian] : FOES[f.kind]) && Number.isFinite(f.x) && Number.isFinite(f.y));
-  if (a.phase === "guardian" && !a.foes.some((f) => f.id === a.guardian)) throw new Error("advresume: its guardian is gone");
+  if (a.phase === "guardian" && !(a.place && !a.place.crossed) && !a.foes.some((f) => f.id === a.guardian)) throw new Error("advresume: its guardian is gone");
   if (!a.inst.mine[a.inst.me] || !Number.isFinite(a.inst.time) || a.over) throw new Error("advresume: not a run");
+  // (prototype adv_boss_places: on the way down to its own place it isn't there yet)
   // hazards on their way carry functions, so they weren't kept: what sent them warns again
   if (a.hazard && a.hazard.parts) for (const p of Object.values(a.hazard.parts)) {
     if (p.state === "coming") { p.state = "low"; p.next = 0; }
