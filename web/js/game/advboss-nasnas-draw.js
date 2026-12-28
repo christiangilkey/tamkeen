@@ -12,6 +12,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 import { HIT_R, HIT_UP } from "./crowdbattle.js";
 import { HALVES } from "./advboss-nasnas.js";
 import { outlineOf } from "./advfloorlight.js";
+import { RIM, rimWatch } from "./darkrim.js";
 import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.nasnas.dir, TURN = Math.PI * 2, smooth = (u) => u * u * (3 - 2 * u);
@@ -105,11 +106,20 @@ export function nasnasDress({ ctx, want, base }) {
     return { x, y, lift, trail, ext, ...p, off: m.off, glow, lit: lightAt(now - m.hitAt) };
   }
 
+  /** On dark ground its half of reeds, legs and all, wears the dark creatures' light rim (darkrim.js). Where the two are one picture, that side of it only. */
+  const watch = rimWatch(), blue = new WeakMap(); let reedDark = false;
+  const look = (x, y, now) => { const at = two.v && two.v.adv && two.v.adv.darkHere; reedDark = !!at && watch(at(x, y) ? 0 : 255, now); };
+  function blueRim(img, n) {
+    let c = blue.get(img); if (c) return c;
+    const line = outlineOf(img, n); c = document.createElement("canvas"); c.width = line.width; c.height = line.height;
+    const g = c.getContext("2d"); g.drawImage(line, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = `rgb(${RIM})`; g.fillRect(0, 0, c.width, c.height); blue.set(img, c); return c;
+  }
   /** One cell, its seam at (x, y); `flip`: the other way round. */
   function cell(strip, i, x, y, flip, { lit = false, rim = 0.45, i1 = null } = {}) {
     const img = want(file(strip)), C = cellOf(strip), [ax, ay] = C.at; if (!img) return;
     ctx.save(); ctx.translate(R(x), R(y)); if (flip) ctx.scale(-1, 1);
     if (rim) { ctx.save(); ctx.globalAlpha *= rim; ctx.drawImage(outlineOf(img, R(img.width / C.w)), i * (C.w + 2), 0, C.w + 2, C.h + 2, -ax - 1, -ay - 1, C.w + 2, C.h + 2); ctx.restore(); }
+    if (reedDark && strip[0] !== "f") { const w = strip.startsWith("reed") ? C.w + 2 : ax + 1; ctx.drawImage(blueRim(img, R(img.width / C.w)), i * (C.w + 2), 0, w, C.h + 2, -ax - 1, -ay - 1, w, C.h + 2); }
     ctx.drawImage(lit ? litOf(img, LIT) : img, i * C.w, 0, C.w, C.h, -ax, -ay, C.w, C.h);
     const open = i1 && OPEN[strip] && OPEN[strip][i];
     if (open && open[1] > 8) { // its open side: a ragged edge that keeps moving, the reeds' hanging down, the fog's streaming up
@@ -159,6 +169,7 @@ export function nasnasDress({ ctx, want, base }) {
     },
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);
+      if (!isFog(f)) look(f.x, f.y, now);
       const s = f.show, d = side(f), flip = d > 0, calm = wantsCalm(), m = memo(f), cx = fr.kind === "half" ? fr.p.x : x, cy = fr.kind === "half" ? fr.p.y : y;
       const thin = two.v && !f.leaving && covers(cx, cy, fr.kind === "half" ? 44 : 84, two.v) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? thin : m.see + Math.max(-dt / 500, Math.min(dt / 500, thin - m.see)); m.seeAt = now;
       let tall = CELLS.whole.tall; if (f.leaving && two.v) lamp(two.v, x, y);

@@ -84,3 +84,7 @@ test("with less movement: it stands still, is where the rule has it, and nothing
   assert.deepEqual([r.p.i, f.p.i, f.p.x, f.p.lift, f.p.trail], [0, 0, 160, 0, null]);
 });
 test("till its pictures are in it is drawn as before", () => { const { D } = screen((f) => !f.includes("nasnas_reed")); const fr = D.frame(reed(), 0); assert.ok(!fr || !fr.own); });
+test("on dark ground the half of reeds, legs and all, wears the dark creatures' rim; the fog and light ground do not", () => {
+  const rims = (halves, night) => { const { D } = screen(), f = halves === "fog" ? fogHalf() : reed({}, { halves, metAt: 1, now: 5, t: 0.3 }), v = { me: { x: 0, y: 0 }, zones: [], adv: { area: "mistmere", foes: [f], darkHere: () => night } }; D.marks(v, 0); D.ground(v, 0); const fr = D.frame(f, 0); puts.length = 0; D.picture(f, 0, fr, f.x, f.y); return puts.filter((p) => p.length === 9).length; };
+  assert.equal(rims("flesh", true), rims("flesh", false) + 1); assert.equal(rims("whole", true), rims("whole", false) + 1); assert.equal(rims("fog", true), rims("fog", false));
+});

@@ -136,6 +136,7 @@ const BODY_UP = 22; // a creature's body: this far above its feet
 /** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
+const BOSS_ART_ON = feature("adv_boss_art"); // the bosses' drawn pictures (bossart.js): the Nasnas's reed half wears that rim too
 const FOE_ART_ON = feature("adv_foe_art"); // the enemies' own pictures (advfoeart.js): dark ones with a rim on dark ground
 const GROUND_WARN = feature("adv_ground_warn"); // where an attack will land the ground itself stirs (groundwarn.js)
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
@@ -794,7 +795,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
-    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
+    if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
