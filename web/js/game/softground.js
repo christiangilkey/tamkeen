@@ -20,6 +20,7 @@
 //   waterOf(plan)                                     where the water is, how deep, how far from which shore: once a map
 //   softDrawer({...})                                 the battle screen's side: pieces, moving water, repaint on a change
 import { BACK, KIND, SOLID } from "./groundjoin.js";
+import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
 
 export const T = 16, PIECE = 128;
 /** How far, in pixels, a drawn border may lie from the tiles' own. */
@@ -37,6 +38,8 @@ for (const [fam, ids] of Object.entries({
 export const famOf = (id) => FAM[id] || "earth";
 /** The see-through grounds drawn softly too, each over what lies under it. */
 const OVER = new Set(["tall_grass", "flowers", "heather", "reed_bed", "glow_moss", "crystal_floor"]);
+/** Whether a tile lies open (not a bridge, a floor or a wall over what is under it). */
+export const natural = (id) => KIND[id] === "ground" || OVER.has(id);
 /** Pictures with a pattern that must run on (stones, planks of weed, a current): never cut into loose patches. */
 const PATTERN = new Set(["cobbles", "roots", "river_stones", "kelp_bed", "current_s", "current_e", "broken_flags", "worn_steps", "drain_grate", "slickrock", "cooled_crust", "crystal_floor", "reed_bed", "ice"]);
 
@@ -144,7 +147,6 @@ export const PALETTE = new Set(PAL);
 const lum = (c) => ((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255);
 function near(r, g, b) { let best = 0, bd = 1e9; for (const p of PAL) { const x = ((p >> 16) & 255) - r, y = ((p >> 8) & 255) - g, z = (p & 255) - b, d = x * x * 3 + y * y * 6 + z * z * 2; if (d < bd) { bd = d; best = p; } } return best; }
 /** The original waters' colours on the palette, as the calmer set has them (each colour one other: only colours change), and one plant's. */
-const ROWS = new Set(["tall_grass"]);
 const WATERS = {
   shallows: { "2a8ca2": "0b5e65", "1f7290": "4d65b4", "44a8b4": "0b8a8f", "72c6c6": "8ff8e2", "f0fff8": "ffffff" },
   deep_water: { "0e2b58": "323353", "13396e": "4d65b4", "194982": "4d9be6", "205b96": "4d9be6", "2c72aa": "4d9be6", "a2cee6": "8fd3ff" },
@@ -163,29 +165,22 @@ function snapped(id, im) {
 }
 /** A picture ready to lay: {fill: {width, height, data}} and, for moving ground, `anim` (a frame per 16 px column, a tile
  * per row). Works out its own light, dark and deep shade once. */
-export function texture(id, { fill, anim = null, snap = false }) {
+export function texture(id, { fill, two = null, anim = null, snap = false }) {
+  let stacked = null; // (the second picture of a large ground, under the first in one)
   if (snap && (WATERS[id] || SURFACES.has(id))) { fill = snapped(id, fill); anim = anim && snapped(id, anim); }
+  if (two && !anim && two.width === fill.width && two.height === fill.height) stacked = snap ? snapped(id, two) : two;
   const src = anim || fill, count = new Map(); let all = 0, r = 0, g = 0, b = 0;
   for (let i = 0; i < src.data.length; i += 4) if (src.data[i + 3] > 200) { const c = (src.data[i] << 16) | (src.data[i + 1] << 8) | src.data[i + 2]; count.set(c, (count.get(c) || 0) + 1); all++; r += src.data[i]; g += src.data[i + 1]; b += src.data[i + 2]; }
   const by = [...count].filter(([, q]) => q > all * 0.004).sort((p, q) => lum(p[0]) - lum(q[0])), share = (s) => { let t = 0; const sum = by.reduce((u, p) => u + p[1], 0); for (const [c, q] of by) { t += q; if (t >= sum * s) return c; } return by.length ? by[by.length - 1][0] : 0x2e222f; };
   const m = Math.max(1, all), own = (s) => { const c = share(s); return near(c >> 16, (c >> 8) & 255, c & 255); }, dark = own(0.06), light = own(0.965), mid = own(0.75), low = own(0.35); // (a border's shades: the ground's own, on the palette)
-  return { id, img: src, moves: !!anim, rows: ROWS.has(id), big: !anim && src.height >= 32, full: !anim && src.height >= 32 && id === "roots" ? fullest(src) : null, n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
+  let img = src; if (stacked) { const data = new Uint8ClampedArray(src.data.length * 2); data.set(src.data); data.set(stacked.data, src.data.length); img = { width: src.width, height: src.height * 2, data }; }
+  return { id, img, moves: !!anim, big: !anim && src.height >= 32, tall: src.height, n: anim ? Math.max(1, Math.round(src.height / T)) : Math.max(1, Math.round(src.width / T)), pattern: PATTERN.has(id), light, dark, mid, low,
     shade: near((r / m) * 0.62, (g / m) * 0.6, (b / m) * 0.68), deep: near((r / m) * 0.4, (g / m) * 0.38, (b / m) * 0.46) };
 }
 
-/** For a large piece with bare stretches (the winding roots): how much of it is drawn round each 8 px, so a patch can be laid
- * from a part that is (Willow falls' roots must cover their whole patch). */
-function fullest(im) {
-  const n = im.width >> 3, m = im.height >> 3, raw = new Float32Array(n * m), count = new Map(), key = (i) => (im.data[i] << 16) | (im.data[i + 1] << 8) | im.data[i + 2];
-  for (let i = 0; i < im.data.length; i += 4) count.set(key(i), (count.get(key(i)) || 0) + 1);
-  const bare = [...count].sort((a, b) => b[1] - a[1])[0][0];
-  for (let y = 0; y < m * 8; y++) for (let x = 0; x < n * 8; x++) if (key((y * im.width + x) * 4) !== bare) raw[(y >> 3) * n + (x >> 3)]++;
-  const spots = []; for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { let s = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) s += raw[((y + j) % m) * n + ((x + i) % n)]; spots.push([s, x * 8, y * 8]); }
-  return spots.sort((a, b) => b[0] - a[0] || a[2] - b[2] || a[1] - b[1]).slice(0, 5);
-}
 /** The loose patches the pictures are laid in: some 30 px across, each with its own shift, so nothing repeats on the tile
  * lines; and which of a ground's wide looks lies here (as battlemap fillIndex). Worked out per 2 x 2 px of a piece. */
-function patches(seed, x0, y0, w, h) {
+export function patches(seed, x0, y0, w, h) {
   const ax = x0 >> 1, ay = y0 >> 1, W = ((x0 + w) >> 1) - ax + 1, H = ((y0 + h) >> 1) - ay + 1, id = new Int32Array(W * H), look = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const X = (ax + x) * 2, Y = (ay + y) * 2, n1 = soft(seed + 31, X, Y, 13), bx = X + n1 * 6, by = Y + soft(seed + 32, X, Y, 13) * 6, gx = Math.floor(bx / 30), gy = Math.floor(by / 30);
@@ -196,15 +191,12 @@ function patches(seed, x0, y0, w, h) {
   return { ax, ay, W, id, look };
 }
 /** Where in its picture world pixel (x, y) of ground `t` lies: the byte offset. `P`: patches() over the place. */
-function texel(t, seed, x, y, frame, P) {
+export function texel(t, seed, x, y, frame, P) {
   const im = t.img;
-  if (t.full) { // (patches of 34 px, each the same well-filled part or one of its neighbours, its own way round)
-    const cx = Math.floor((x + soft(seed + 36, x, y, 19) * 7) / 34), cy = Math.floor((y + soft(seed + 37, x, y, 19) * 7) / 34), k = hash(seed + 38, cx, cy), s = t.full[k % t.full.length];
-    let u = x - cx * 34 + 3, v = y - cy * 34 + 3; if (k & 256) u = 39 - u; if (k & 512) v = 39 - v;
-    return (((s[2] + v + im.height) % im.height) * im.width + ((s[1] + u + im.width) % im.width)) * 4;
+  if (t.big) { // (its two pictures by turns, in wide patches with a crumbled border, so nothing is seen to come back)
+    const H = t.tall, v = ((y % H) + H) % H, second = im.height > H && soft(seed + 36, x, y, 170) + soft(seed + 37, x, y, 24) * 0.25 + soft(seed + 38, x, y, 3) * 0.12 > 0;
+    return ((second ? v + H : v) * im.width + ((x % im.width) + im.width) % im.width) * 4;
   }
-  if (t.rows && t.big) y += hash(seed + 39, Math.floor((x + soft(seed + 40, x, y, 13) * 3) / 7), 0) & 15; // (a picture with rows in it, tuft above tuft: every 7 px across starts at its own height, so no row runs on and each blade stays whole)
-  if (t.big) return (((y % im.height) + im.height) % im.height * im.width + ((x % im.width) + im.width) % im.width) * 4;
   const at = ((y >> 1) - P.ay) * P.W + (x >> 1) - P.ax;
   let X = x + 8, Y = y + 8, p = seed;
   if (!t.pattern) { p = P.id[at]; X += (p >>> 10) & 15; Y += (p >>> 14) & 15; }
@@ -219,7 +211,7 @@ function texel(t, seed, x, y, frame, P) {
  * water keeps its own frames. */
 export const SURFACES = new Set(["dirt", "flowers", "forest_floor", "grass", "high", "moss_grass", "mud", "roots", "sand", "shingle", "tall_grass", "wet_sand"]);
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
-export const surfaceOf = (id) => `battle/${GROUND_SET}/${id}.png`;
+export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`; // (two of each: new art of the same name and size is all a new look needs)
 
 // ---------- loose bits along the borders ----------
 /** Tufts, pebbles and foam (16 of each, 16 px cells, a row a kind) scattered where grounds meet. */
@@ -248,7 +240,7 @@ export function bitsOf(plan, x0, y0, w, h) {
 const NONE = 254; // (in `alike` below: a tile whose surroundings differ)
 const SLOPE = 10.6, clampTo = (v, m) => (v < 0 ? 0 : v >= m ? m - 1 : v); // (SLOPE: how many px a whole step of weight is, across a straight border)
 /** Tile by tile: the one ground a tile and its eight neighbours all are (walls apart), or NONE. */
-function alike(g, cols, rows, isOver) {
+export function alike(g, cols, rows, isOver) {
   const out = new Uint8Array(g.length);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const own = g[y * cols + x]; let one = own === 255 ? 0 : own, mixed = false;
@@ -259,7 +251,7 @@ function alike(g, cols, rows, isOver) {
 }
 /** Tile by tile: how much more a tile weighs than another. A ground's lone tile (none of its kind beside it), or the end of
  * a row, would melt away under its neighbours' weight: a pool one tile wide must stay a pool one can see. */
-function lifted(g, cols, rows) {
+export function lifted(g, cols, rows) {
   const out = new Float64Array(g.length).fill(1);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const own = g[y * cols + x]; if (!own || own === 255) continue;
@@ -327,6 +319,8 @@ function within(plan, g, own, got, tx, ty, x, y) {
 }
 
 /** The grounds (indexes into plan.ids) drawn over w x h pixels from (x0, y0): {low, over}. */
+/** The grounds alone (no see-through ones). */
+export function lows(plan, x0, y0, w, h) { const out = new Uint8Array(w * h); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) out[i] = pick(plan, plan.low, x0 + x, y0 + y, false); return out; }
 export function grounds(plan, x0, y0, w, h) {
   const low = new Uint8Array(w * h), over = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -392,7 +386,7 @@ export function paint(plan, tex, x0, y0, w, h, frame = 0, out = new Uint8Clamped
       return;
     }
     // land with water at its side: a dark wet bank above it, a wet line elsewhere
-    const wet = (k) => k && fam[k] === "water";
+    const wet = (k) => k && fam[k] === "water" && !plan.dry; // (`dry`: new water draws its own shore)
     if (s <= 2 && wet(sb)) return put(o, s === 1 ? t.deep : t.shade);
     if ((n === 1 && wet(nb)) || (e === 1 && wet(eb)) || (z === 1 && wet(zb))) return put(o, t.shade);
     const hot = (k) => k && fam[k] === "hot";
@@ -428,7 +422,7 @@ const ANIM_MS = 200, FRAMES = 4;
  * ground is drawn meanwhile); after a change of the map it lays only the pieces that changed. step() lays what the view
  * shows now and one step of the next piece a frame, so nothing is worked out in one long stop.
  */
-export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }) {
+export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, water = null }) {
   const file = (id, sh) => (calm && SURFACES.has(id) && !sh.anim ? surfaceOf(id) : sh.fill);
   const W = map.cols * T, H = map.rows * T, across = Math.ceil(W / PIECE), down = Math.ceil(H / PIECE), pieces = Array.from({ length: across * down }, () => null);
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
@@ -440,8 +434,9 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
     for (const id of needs(p)) {
       if (tex[id]) continue;
       const sh = BM.SHEETS[id], fill = sh && want(file(id, sh)), anim = sh && sh.anim ? want(sh.fill.replace(".png", "_anim.png")) : null;
-      if (!fill || (sh.anim && !anim)) return false;
-      tex[id] = texture(id, { fill: data(fill), anim: anim ? data(anim) : null, snap: calm }); // (the calmer set is all on the palette, its water too; a ground without a calmer picture yet stays today's)
+      const big = fill && calm && SURFACES.has(id) && !sh.anim, two = big ? want(surfaceOf(id, 2)) : null;
+      if (!fill || (sh.anim && !anim) || (big && !two)) return false;
+      tex[id] = texture(id, { fill: data(fill), two: two && data(two), anim: anim ? data(anim) : null, snap: calm }); // (the calmer set is all on the palette, its water too; a ground without a calmer picture yet stays today's)
     }
     const b = want(BITS); if (!b) return false;
     if (!tex[BITS]) tex[BITS] = data(b);
@@ -457,11 +452,12 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
         for (let i = 0; i < next.low.length; i++) if (map.tiles[i] !== was[i]) near(i % map.cols, Math.floor(i / map.cols));
         (map.decals || []).slice(marks).forEach((d) => near(Math.floor(d.x / T), Math.floor(d.y / T)));
       }
-      plan = next; onto = g; job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
-      if (!SOFT.has(map)) SOFT.set(map, { tide, stats, water: () => waterOf(plan) });
+      plan = next; onto = g; if (AQUA) AQUA.of(plan); job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
+      if (!SOFT.has(map)) SOFT.set(map, { tide, stats, aqua: AQUA, water: () => waterOf(plan) });
       return true;
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
   }
+  const AQUA = water ? waterLayer({ ...water, map, BM, want, tex, canvas, layer, plan: () => plan }) : null; // (prototype adv_new_water)
   let was = null, job = null; // (`job`: the piece being laid step by step)
   function near(x, y) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const px = Math.floor(((x + i) * T) / PIECE), py = Math.floor(((y + j) * T) / PIECE); if (px >= 0 && py >= 0 && px < across && py < down) pieces[py * across + px] = null; } }
   function surface() { if (!scratch) { scratch = canvas(PIECE, PIECE); sg = scratch.getContext("2d", { willReadFrequently: true }); sg.imageSmoothingEnabled = false; } return sg; }
@@ -477,7 +473,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
   /** One piece, a step at a time (the grounds, then each frame): so a slow phone never stops for a whole one. */
   function* laying(k) {
     const x0 = (k % across) * PIECE, y0 = Math.floor(k / across) * PIECE, w = Math.min(PIECE, W - x0), h = Math.min(PIECE, H - y0), p = plan;
-    const S = w + 2 * EDGE, all = h + 2 * EDGE, g = { low: new Uint8Array(S * all), over: new Uint8Array(S * all) };
+    const S = w + 2 * EDGE, all = h + 2 * EDGE, aqua = AQUA && AQUA.piece(p, x0, y0, w, h), g = { low: new Uint8Array(S * all), over: new Uint8Array(S * all) };
     for (let y = 0; y < all; y += 46) { const part = grounds(p, x0 - EDGE, y0 - EDGE + y, S, Math.min(46, all - y)); g.low.set(part.low, y * S); g.over.set(part.over, y * S); yield; }
     const out = new Uint8ClampedArray(w * h * 4), built = [], later = [];
     for (let cy = y0 / T; cy <= Math.ceil((y0 + h) / T); cy++) for (let cx = x0 / T; cx <= Math.ceil((x0 + w) / T); cx++) {
@@ -488,15 +484,17 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
     }
     const frame = (f) => {
       const s = surface(); paint(p, tex, x0, y0, w, h, f, out, g, f > 0);
-      s.setTransform(1, 0, 0, 1, 0, 0); s.putImageData(new ImageData(out, w, h), 0, 0); s.setTransform(1, 0, 0, 1, -x0, -y0);
+      if (aqua && !f) aqua.land(out); s.setTransform(1, 0, 0, 1, 0, 0); s.putImageData(new ImageData(out, w, h), 0, 0); s.setTransform(1, 0, 0, 1, -x0, -y0);
       for (const [l, x, y] of built) layer(s, l, x, y, 0);
+      if (aqua && !f) aqua.floors(s);
       decals(s, x0, y0, w, h);
       return scratch;
     };
     const st = stripsOf(p, g, w, h), still = canvas(w, h), sc = still.getContext("2d");
     for (let f = 0; f < (st ? FRAMES : 1); f++) { const from = frame(f); if (!f) sc.drawImage(from, 0, 0, w, h, 0, 0, w, h); if (st) addFrame(st, from, f); yield; }
+    let wet = null; if (aqua) { aqua.cover(built, decals); yield; wet = yield* aqua.first(); }
     onto.drawImage(still, x0, y0); // (all at once: the ground and its moving water change together)
-    pieces[k] = { x0, y0, w, h, later, moving: st }; stats.pieces++;
+    pieces[k] = { x0, y0, w, h, later, moving: st, wet }; stats.pieces++;
   }
   /** Runs a piece's steps: all of them (`whole`), or one. True when it is laid. */
   function run(it, whole) {
@@ -516,18 +514,24 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
     if (job) { if (run(job.it, false)) job = null; return; }
     let best = -1, bd = 1e9; const cx = (v.x + v.w / 2) / PIECE - 0.5, cy = (v.y + v.h / 2) / PIECE - 0.5; // (then the nearest one not laid yet)
     pieces.forEach((p, k) => { if (p) return; const d = Math.abs((k % across) - cx) + Math.abs(Math.floor(k / across) - cy); if (d < bd) { bd = d; best = k; } });
+    if (AQUA && AQUA.more(pieces.filter((p) => p && p.wet), v)) return;
     if (best >= 0) job = { k: best, it: laying(best) };
   }
+  /** What the new water shows of the pieces in view. */
+  const wets = (v) => pieces.filter((p) => p && p.wet && seen(p, v)).map((p) => p.wet);
   function strip(ctx, m, x0, y0, f, v) { m.rows.forEach((r, k) => { const y = y0 + r.y * T; if (y < v.y + v.h && y + T > v.y) ctx.drawImage(m.c, r.a * T, (f * m.rows.length + k) * T, r.n * T, T, x0 + r.a * T, y, r.n * T, T); }); }
   function moving(ctx, v, now) {
     const f = Math.floor(now / ANIM_MS) % FRAMES;
     for (const p of pieces) if (p && p.moving && seen(p, v)) strip(ctx, p.moving, p.x0, p.y0, f, v);
+    if (AQUA) AQUA.draw(ctx, wets(v), v, now);
     for (const p of pieces) if (p && p.later.length && seen(p, v)) for (const m of p.later) for (const l of m.layers) layer(ctx, l, m.x, m.y, now);
   }
   /** Lantern bay's tide in the same hand (advhazards-draw.js tide): the low tiles as shallow water, its edge as any other
    * shore's; before it comes in, only the foam line. False: not this one's to draw. */
   function tide(ctx, t, now, alpha, water, view) {
-    if (!plan || broken || !tex.shallows) return false;
+    if (!plan || broken) return false;
+    if (AQUA) return AQUA.tide(ctx, t, now, alpha, water, view, (tiles, under) => { const wet = softPlan({ ...map, tiles, under }, BM); wet.seed = plan.seed; return textures(wet) ? wet : null; });
+    if (!tex.shallows) return false;
     let q = tides.get(t.low);
     if (!q) {
       if (tides.size > 3) tides = new Map();
@@ -565,5 +569,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false }
     } return st; };
     return { water: make(false), foam: make(true) };
   }
-  return { paint: paintAll, step, moving, stats, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
+  /** Adventure's things drawn over new water: what wades, what the moon must not shine through (softwater.js); else as ever. */
+  const things = (ctx, v, list, one, now, view) => (AQUA && plan ? AQUA.things(ctx, v, list, one, now, view) : list.forEach(one)), glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
+  return { paint: paintAll, step, moving, stats, things, glow, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
 }

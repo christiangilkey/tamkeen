@@ -100,7 +100,7 @@ test("no tile line shows: along the sides of the tiles a border is no straighter
 test("bits: tufts on grass, stones by stone, foam on water; the pictures are in, each the size it is cut at", () => {
   const png = (f) => { const b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   assert.deepEqual(png(SG.BITS), [256, 48]);
-  for (const id of SG.SURFACES) { const [w, h] = png(SG.surfaceOf(id)); assert.ok(w >= 64 && h >= 64 && w % T === 0 && h % T === 0, id); assert.ok(!battlemap.TERRAIN[id].anim, `${id}: moving water keeps its frames`); }
+  for (const id of SG.SURFACES) for (const nth of [1, 2]) { const [w, h] = png(SG.surfaceOf(id, nth)); assert.ok(w >= 64 && h >= 64 && w % T === 0 && h % T === 0, id); assert.ok(!battlemap.TERRAIN[id].anim, `${id}: moving water keeps its frames`); }
   const m = area("shore", 8).map, plan = SG.softPlan(m, battlemap), bits = SG.bitsOf(plan, 0, 0, m.cols * T, m.rows * T), by = [0, 1, 2].map((r) => bits.filter((b) => b.row === r).length);
   assert.ok(by.every((n) => n > 20), by.join());
   for (const b of bits) assert.equal(SG.famOf(plan.ids[b.g]) === "water", b.row === 2);

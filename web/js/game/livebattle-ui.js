@@ -437,7 +437,7 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
-  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm") }) : null;
+  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null }) : null;
   function paintGround(now) {
     const g = ground.getContext("2d");
     if (SOFTLY && SOFTLY.paint(g)) { moving = []; groundDirty = false; return; }
@@ -799,6 +799,7 @@ export function runLiveBattle(setup, vocab) {
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     else if (FAIR && dimOut(dt) && !litNow) drawZones(now);
     if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
@@ -847,9 +848,10 @@ export function runLiveBattle(setup, vocab) {
 
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
+  let glowNow = 0; // (how dark it is, 0 to 1)
   function lightArena(now, lv, ox, oy) {
     const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
-    const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
+    const share = glowNow = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
@@ -942,7 +944,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = breaking.length - 1; i >= 0; i--) if (now - breaking[i].at > BREAK_S * 1000 + 100) breaking.splice(i, 1); else put(breaking[i].y, 14, breaking[i]);
     things.length = n;
     things.sort(byY);
-    for (const th of things) {
+    const one = (th) => {
       const o = th.o;
       switch (th.k) {
         case 0: drawProp(o, now); break;
@@ -958,7 +960,9 @@ export function runLiveBattle(setup, vocab) {
         case 14: drawBreaking(o, now); break;
         default: drawFlying(o, now);
       }
-    }
+    };
+    if (SOFTLY && SOFTLY.on) SOFTLY.things(ctx, v, things, one, now, { x: ox, y: oy, w: viewport.w, h: viewport.h }); // (prototype adv_new_water: what wades; else each in turn)
+    else for (const th of things) one(th);
   }
 
   /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
