@@ -90,8 +90,8 @@ const STYLE = `
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
 /* (prototype adv_jump) the jump button: by the right thumb, over the relic's; 48 px square, a plain solid face */
 .adv-jump { position: absolute; right: 6px; top: 0; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 16px;
-  border: 0; background: #8fd3ff; color: #2e222f; font-weight: 700; font-size: var(--fs-12, 12px); touch-action: manipulation; }
-.adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
+  border: 0; background: var(--teal); color: var(--teal-ink); font-weight: 700; font-size: var(--fs-12, 12px); touch-action: manipulation; } /* (the menus' teal: the owner, 2026-12-25) */
+.adv-jump:hover:not(:disabled) { background: var(--teal); } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
 .adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
 .adv-jump:active { transform: translateY(2px); }
 /* (prototype adv_progress) "Step away", while a thing's cards are up: beside the progress pop-up, never on it; a quiet solid face, 44 px to the thumb */
@@ -515,7 +515,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // right trigger on a controller, read as the picture is painted. The engine says when a jump may begin.)
   const JUMPS = !!a.jumpOn;
   let fitKey = ""; // (the use button's words and the room it had when they were last fitted beside the jump button)
-  const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
+  const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg data-ic="jump" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
   jumpBtn.setAttribute("aria-label", t("Jump"));
   const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
   // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
