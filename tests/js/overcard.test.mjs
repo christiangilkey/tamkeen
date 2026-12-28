@@ -100,3 +100,11 @@ test("a team's others and both sides of a match: each creature's own card, up as
   assert.deepEqual(at(2000, [who("a", 40, false), who("b", 90, false)]), []); assert.equal(o.on(), false);
   at(3000, [who("a", 40, true)]); assert.deepEqual(at(3010, []), []); assert.equal(o.on(), false, "one that has fainted takes its card along");
 });
+
+test("it stands over the topmost pixels of the creature's head, not over the middle of its body", () => {
+  const e = easel(), at = { x: 100, head: 109, top: 90, mid: 108, foot: 130 }, view = { x: 0, y: 0, w: 260, h: 200 };
+  const show = newCardShow({ quiz: () => ({ move: "m" }), element: () => "ember", button: () => null, screenOf: () => null, worldOf: () => null, calm: () => false, over: () => true, paint: e.paint, sheet: ART, sizeNow: () => 1 });
+  show.open(); show.in({ classList: { add() {}, remove() {} } }); show.draw(e.ctx, at, view);
+  assert.deepEqual([e.seen[0].x, e.seen[0].y], [109, 90 - OVER.gap]); show.close();
+  assert.match(LIVE, /head: v\.me\.x \+ head\.on \* k \* \(v\.me\.face < 0 \? -1 : 1\)/);
+});

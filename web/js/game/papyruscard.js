@@ -418,15 +418,15 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     close() { show.end(); blaze = null; if (showing === show) showing = null; },
     on: () => cards.length > 0 || !!blaze,
     /** The small cards on the battle's picture, over the creature's head. `at` {x, top, mid}: its feet's x, the top of its
-     *  head, its middle (world); `view` {x, y, w, h, off}: the part of the world on screen, and what the
+     *  head, its middle (world), `head` the x of its head's topmost pixels, where a card in the creature's own pixels stands; `view` {x, y, w, h, off}: the part of the world on screen, and what the
      *  card keeps clear of. */
     draw(ctx, at, view) {
       if (!show.on()) return;
-      const now = clock(), quiet = calm(), n = blaze ? Math.max(1, blaze.n) : cards.length, tiny_ = tiny();
+      const now = clock(), quiet = calm(), x = fine() ? at.head ?? at.x : at.x, n = blaze ? Math.max(1, blaze.n) : cards.length, tiny_ = tiny();
       const k = size = sizeNow(fine()), wide = (tiny_.w + (n - 1) * tiny_.apart) * k, high = tiny_.h * k;
       const foot = Math.max(view.y + high + 4 * k, at.top - tiny_.gap * k);
-      if (!blaze) beside = clearSpot(at.x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
-      spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, at.x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
+      if (!blaze) beside = clearSpot(x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
+      spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
       if (fine()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
       if (blaze) drawBlaze(ctx, now);
       if (flight) steer();

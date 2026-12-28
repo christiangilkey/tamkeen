@@ -986,22 +986,27 @@ export function runLiveBattle(setup, vocab) {
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
   const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => { const h = ADVDRAW.headOf(f, now); return h && foeCardAt(h, v.me, smallSize()); });
-  const tops = new Map(); // a creature's look -> the empty rows over its head in its picture
-  function headTop(f, i) {
-    if (!f) return 40;
+  const tops = new Map(); // a creature's look -> how high the topmost row of its picture is over its feet, and how far before its middle that row's own is
+  const headTop = (f, i) => headAt(f, i).up;
+  function headAt(f, i) {
+    if (!f) return { up: 40, on: 0 };
     if (!tops.has(f.look)) {
       const img = creatureFrame("me", f, i, animAt(f.look, "idle", 0, 0));
-      if (!img) return 40;
-      let row = 0;
-      try { const d = img.getContext("2d").getImageData(0, 0, img.width, img.height).data; while (row < img.height - 1 && !d.subarray(row * img.width * 4, (row + 1) * img.width * 4).some((n, k) => k % 4 === 3 && n > 0)) row++; } catch { row = 0; }
-      tops.set(f.look, FRAME * (1 - row / img.height));
+      if (!img) return { up: 40, on: 0 };
+      let row = 0, on = 0;
+      try {
+        const d = img.getContext("2d").getImageData(0, 0, img.width, img.height).data, full = (y) => Array.from({ length: img.width }, (_, x) => x).filter((x) => d[(y * img.width + x) * 4 + 3] > 0);
+        while (row < img.height - 1 && !full(row).length) row++;
+        const line = full(row);
+        if (line.length) on = Math.round(((line[0] + line[line.length - 1] + 1) / 2 - img.width / 2) * (FRAME / img.width));
+      } catch { row = 0; }
+      tops.set(f.look, { up: FRAME * (1 - row / img.height), on });
     }
     return tops.get(f.look);
   }
   function smallCards() {
-    const i = v.index.me, k = BODY();
-    const top = v.me.y - headTop(team("me")[i], i) * k;
-    SHOWS.draw(ctx, { x: v.me.x, top, mid: v.me.y - BODY_UP * k, foot: v.me.y }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
+    const i = v.index.me, k = BODY(), head = headAt(team("me")[i], i), top = v.me.y - head.up * k;
+    SHOWS.draw(ctx, { x: v.me.x, head: v.me.x + head.on * k * (v.me.face < 0 ? -1 : 1), top, mid: v.me.y - BODY_UP * k, foot: v.me.y }, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h, off: cardOff(top) });
   }
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
