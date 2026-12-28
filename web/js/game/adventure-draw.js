@@ -304,7 +304,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
-    if (adv.place) placeGround(ctx, adv.place, now); // (prototype adv_boss_places)
+    if (adv.place) placeGround(ctx, adv.place, now, want); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());

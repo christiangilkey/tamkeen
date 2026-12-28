@@ -108,7 +108,12 @@ wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam" }, ["a
 const PLACES = {
   "battle/terrain": `
     crystal_floor crystal_floor_fill glow_moss glow_moss_fill prop_geode prop_geode_chamber prop_glow_thread
-    prop_singing_crystal prop_stalactite prop_crag prop_bent_pine prop_blue_caps prop_cairn`,
+    prop_singing_crystal prop_stalactite prop_crag prop_bent_pine prop_blue_caps prop_cairn
+    temple_floor temple_floor_fill temple_wall temple_wall_fill court_flags court_flags_fill prop_carved_post prop_temple_brazier
+    heather heather_fill tarn_shallows tarn_shallows_anim tarn_shallows_fill tarn_shallows_fill_anim prop_watchtower_ruin
+    black_water black_water_anim black_water_fill black_water_fill_anim black_shallows black_shallows_anim black_shallows_fill black_shallows_fill_anim
+    marsh marsh_fill reed_bed reed_bed_fill boardwalk boardwalk_fill boardwalk_v boardwalk_v_fill prop_standing_stone prop_broken_arch
+    wet_sand wet_sand_fill shingle shingle_fill prop_wreck_rock prop_driftwood_arch prop_mooring_post prop_rowboat prop_net_pole prop_gull_nest prop_lobster_pot`,
 };
 for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
 for (const f of HELD) WAITS.set(f, []);

@@ -61,7 +61,7 @@ test("off, the area is the game as before; a boss without a place is met at the 
     assert.ok(boss(off), "he comes at once, as ever");
     assert.equal(off.phase, "guardian");
   }
-  for (const area of AR.AREA_IDS.filter((id) => id !== "grotto")) {
+  for (const area of AR.AREA_IDS.filter((id) => !Object.values(PL.PLACES).some((r) => r.area === id))) {
     const same = (places) => { const rand = rng(5); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 5, auto: true, places }); };
     const p = same(true);
     assert.equal(p.place, undefined, area);
