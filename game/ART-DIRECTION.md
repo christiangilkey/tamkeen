@@ -100,8 +100,8 @@ timing line [C]. No full-screen flash, no blinking [H].
 cards [C]; the Jump button red [C]; clear gaps between the parts [C]. Counters are a sign and a number, not a sentence [C].
 
 **Battle cards.** Magic papyrus in a frame of the element's colour, held as a fanned hand [C]. Every move has its own painted scene: one
-clear subject, in motion, on dark ground [C]. The move's picture breaks into pixels and becomes the word [C]. Over the creature a small
-glowing card shoots up, burns up and turns into the attack [C].
+clear subject, in motion, on dark ground [C]. The move's picture breaks into pixels and becomes the word [C]. Over the creature a
+glowing card in the creature's own fine pixels shoots up, burns up and turns into the attack [C].
 
 **Other buttons and icons in the game.** The menus' teal and pixel icons, never light blue or line icons [C]. The app itself follows `DESIGN.md`.
 
@@ -138,7 +138,7 @@ Pictures in `decision-pictures/` beside the project:
 - Enemies and warnings, in the game: `new-foes-in-game.png`, `new-foes-warnings.gif`
 - Water: `water-1.png`. Ground: grass and sand on the shore in `ground-texture-3.png`
 - Trees and rocks: `props-1.png`
-- Move pictures on cards: `card-art-2.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
+- Move pictures on cards: `card-art-all-1.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
 - Shirts: `proofs/whiteshirt-2.png`
 
 ## 11. Still open
