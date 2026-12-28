@@ -23,7 +23,7 @@ export const SMALL = { w: 13, h: 17, apart: 7, gap: 4 };
  *  card's are in review.css, `.rp-dock.papyrus`. */
 export const PICTURES = { face: "", back: "" };
 /** The plain stand-in's colours, until the pictures are in. */
-const PAPER = "#e4d2aa", RIM = "#855341", INK = "#694f62";
+const PAPER = "#e4d2aa", RIM = "#45293f", INK = "#694f62";
 /** Each element's colour and its bright one, as Adventure's effects have them (adventure-draw.js, advfinish-draw.js). */
 export const TINT = {
   grove: ["#91db69", "#cddf6c"], ember: ["#fb6b1d", "#f9c22b"], tide: ["#4d9be6", "#8fd3ff"], spark: ["#f9c22b", "#fbff86"],
@@ -187,7 +187,7 @@ export function newCardShow({ quiz, element, button, screenOf, worldOf, calm, so
       if (b && !calm()) { lifted = b; b.classList.add("pc-lift"); }
     },
     /** The reviewer is docked in `el`. */
-    docked(el) { dock = el; drop(); if (!cards.length) show.small(); },
+    docked(el) { dock = el; if (el && el.style) el.style.setProperty("--pc-tint", tint[0]); drop(); if (!cards.length) show.small(); },
     /** One more small card on its way to over the creature's head. */
     small() { cards.push({ at: clock(), turned: -1, joined: false, dealt: false }); },
     /** The reviewer lays a card on the table (pages/review.js show): dealt from the attack's button when it is a new one

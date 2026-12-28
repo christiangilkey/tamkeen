@@ -1314,7 +1314,7 @@ body.rv-open { overflow: hidden; }
    plain rim. Always a pale sheet with dark ink, whatever the theme, and all its words at 7 to 1 or more (tests/js/
    papyruscards.test.mjs measures the colours). The card's size, its text and its fitting are the docked reviewer's own. */
 .live-wrap .rp-dock.papyrus {
-  --pc-frame: linear-gradient(var(--papyrus-rim), var(--papyrus-rim)); /* the rim: a nine-part frame picture, url("../game-art/...") */
+  --pc-frame: linear-gradient(var(--papyrus-ink-2), var(--papyrus-ink-2)); /* the rim: a nine-part frame picture, url("../game-art/...") */
   --pc-frame-cut: 1;      /* how many of its pixels its edge is */
   --pc-frame-wide: 4px;   /* how wide it is drawn (up to 12px: the card's edge) */
   --pc-sheet: none;       /* the sheet, its middle calm: a picture, url("../game-art/...") */
@@ -1326,8 +1326,11 @@ body.rv-open { overflow: hidden; }
   color: var(--ink); color-scheme: light;
   background: var(--papyrus) var(--pc-sheet) center / 100% 100% no-repeat;
   border-image: var(--pc-frame) var(--pc-frame-cut) / var(--pc-frame-wide) stretch;
+  outline: 2px solid var(--pc-tint, transparent); outline-offset: -6px; /* (the owner's pick B, 2026-12-28: a dark rim, its border in the attack's element; --pc-tint: papyruscard.js) */
 }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-card .rv-kind { background: var(--papyrus-2); color: var(--papyrus-ink); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-tip { opacity: 1; } /* (7 to 1 too) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-answer { padding-top: var(--s-16); } /* (a letter's high marks clear of the time bar) */
 /* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
 .rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
 .rp-dock.pc-fly > .rp-check { z-index: 7; }
