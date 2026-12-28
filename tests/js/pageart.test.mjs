@@ -105,3 +105,9 @@ test("his pictures are asked for as the mines open; in no other area", () => {
   const seen = (area) => { const { asked, D } = screen(); D.ground({ adv: { area, foes: [] } }, 0); return [...asked].filter((f) => f.startsWith(DIR)).length; }; assert.equal(seen("mines"), B.BOSS_ART.page.files.length); assert.equal(seen("shore"), 0);
 });
 test("the rule and the fight's hitbox agree on how wide a creature is", () => { assert.equal(PAGE.lanes[0].w - P.laneZone({ x: 0, y: 0 }, 0).len, 2 * HIT_R); });
+test("the lifted lane's arch hides the word behind it, and the word just written shows above the strip, never across it", () => {
+  const words = ["to remember", "garden path", "honey"].map((w) => word(w)), rows = (o) => { const { D } = screen(); see(D, foe({ page: "lies", words, ...o.show }, o.act)); return log.filter(([k]) => k === "word"); };
+  const calm = rows({ show: {} }).length, up = rows({ show: { half: { lane: 1 } }, act: act("page_half", 0.7) }).length; assert.ok(calm >= 3 && up === calm - 2, `${calm} ${up}`);
+  const all = rows({ show: { fresh: { w: "silver", x: 200, y: 231, at: 9 } } }).filter(([, w]) => w === "silver"); assert.ok(all.length > 0);
+  for (const q of all) assert.ok(q.filter((v) => typeof v === "number").at(-1) < 200 - 43, JSON.stringify(q));
+});

@@ -210,11 +210,11 @@ export function serpentDress({ ctx, want, base, ink, pen }) {
     ctx.fillStyle = BROWN; for (let q = 0; q < g.left; q++) ctx.fillRect(R(g.x) - 14, R(g.y) - 3 + q * 9, 28, 2); // (a line for each word it still takes)
   }
   /** The strip on the floor, the lane it lifts, its words, and the lane it rubbed bare. */
-  function lanes(f, now) {
+  function lanes(f, now) { // (the arch of a lifted lane hides the word on the one behind it)
     const s = f.show, x = R(f.x), y = R(f.y), d = doing(f, now), m = memo(f), calm = wantsCalm(), c = s.clean, up = m.half != null && m.move === "page_half" && (d.u != null || (d.since != null && d.since < 0.59)) ? liftPose(m.half, d.u, d.since, calm) : null;
     ctx.drawImage(shadeOf(want(file("lie"))), x - STRIPS.lie.at[0] + 2, y - STRIPS.lie.at[1] + 3); // (its shadow on the floor)
     if (up) cell(want(file(up.strip)), up.strip, up.i, x, y); else cell(want(file("lie_rest")), "lie_rest", d.hit != null && d.hit < 0.18 ? 5 : calm ? 0 : Math.floor(now / 190) % 8, x, y);
-    for (const q of laneWords(s, up && up.i > 0 && up.i < 11 ? m.half : -1, pen)) pen.write(q.w, x + q.x, y + q.y, WORD);
+    for (const q of laneWords(s, up && up.i > 0 && up.i < 11 ? m.half : -1, pen)) if (!(up && up.i > 3 && up.i < 10 && q.row === m.half - 1)) pen.write(q.w, x + q.x, y + q.y, WORD);
     if (!c || (up && up.i < 11 && c.lane === m.half)) return;
     const l = PAGE.lanes[c.lane]; // bare weave, a broken line round it as round a gap, and a stroke for each word it still takes
     dashes(() => ctx.rect(x + l.x + 1, y + l.y - PAGE.deep / 2 + 0.5, l.w - 2, PAGE.deep - 1), now);
