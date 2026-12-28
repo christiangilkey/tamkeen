@@ -65,6 +65,9 @@ test("the slam's dust stays where it hurts; he and the place he listens to are l
 test("his health bar goes up over his head as he rears, not across his face", () => {
   const { D } = screen(), f = foe({ act: { move: "mumbler_slam", t: 0.6, warnEnd: 1.35 } }, { hears: "ears" }); D.picture(f, 0, D.frame(f, 0), 200, 200); assert.equal(D.picture(f, 500, D.frame(f, 500), 200, 200), M.REARED);
 });
+test("he doesn't spin round while his ears ache", () => {
+  const { D } = screen(), f = foe({ id: 5 }); D.frame(f, 0); f.face = 1; f.show = show({ ache: { x: 0, y: 0, at: 4.9 } }); assert.equal(D.frame(f, 100).flip, false); f.show = show(); assert.equal(D.frame(f, 900).flip, true);
+});
 test("he never hides the player behind him, nor ground there that is about to be struck", () => {
   const f = foe(), slam = (y) => ({ kind: "circle", x: 200, y, r: 36, landed: false });
   assert.equal(M.covers(f, { me: { x: 190, y: 160 } }), true); assert.equal(M.covers(f, { me: { x: 190, y: 230 } }), false);

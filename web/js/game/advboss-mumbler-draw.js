@@ -40,6 +40,7 @@ export function mumblerPose({ show: s, u = null, move = null, since = null, turn
   if (moving) return at(two ? "move2" : "move", loop(8, 100));
   return two ? at("idle2", loop(8, 110)) : at("idle", loop(4, 200));
 }
+const aching = (s) => !!s.ache && (s.now || 0) - s.ache.at < ACHE_S;
 /** Where his ears are, from his place, the way he faces. */
 export const earsAt = (face) => [face > 0 ? 14 : -14, -90];
 
@@ -57,7 +58,7 @@ export function mumblerDress({ ctx, want, base }) {
     if (a && u < 1) { m.move = a.move; m.landed = null; } else if (m.move && m.landed == null) m.landed = now;
     if (f.hurt && !m.hurt && !wantsCalm() && now - m.hitAt >= HIT_GAP) m.hitAt = now;
     m.hurt = f.hurt;
-    if (f.face !== m.face) { m.face = f.face; m.turnAt = now; }
+    if (f.face !== m.face && !aching(f.show)) { m.face = f.face; m.turnAt = now; } // (thrown back by a chain he keeps the way he stood)
     const since = m.landed == null ? null : (now - m.landed) / 1000, far = Math.hypot(f.x - m.x, f.y - m.y);
     if (far > 20) m.leap = !wantsCalm() && m.move === "mumbler_rush" && since != null && since < 0.5 ? { x: m.x - f.x, y: m.y - f.y, at: now } : null; // (his rush sets him down at its end all at once: he is drawn going there)
     m.x = f.x; m.y = f.y;
@@ -115,7 +116,7 @@ export function mumblerDress({ ctx, want, base }) {
       const k = scene(f), old = () => (base.frame ? base.frame(f, now) : null);
       if (k != null) { const m = memo(f); if (!f.leaving) m.face = f.face; m.x = f.x; m.y = f.y; return own(f.leaving && f.show.hears === "ears" ? "rest" : "rise", k, f, { flip: m.face > 0 }) || old(); }
       const d = doing(f, now), p = mumblerPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
-      return own(p.strip, p.i, f, { lit: d.lit, dx: d.dx, dy: d.dy, mid: d.dx }) || old();
+      return own(p.strip, p.i, f, { lit: d.lit, flip: memo(f).face > 0, dx: d.dx, dy: d.dy, mid: d.dx }) || old();
     },
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);
@@ -142,7 +143,7 @@ export function mumblerDress({ ctx, want, base }) {
     },
     over(f, now, v) {
       if (!want(file("idle"))) { base.over(f, now, v); return; }
-      const s = f.show, T = s.now || 0, calm = wantsCalm(), m = memo(f), face = f.face > 0 ? 1 : -1, [ex, ey] = earsAt(face), hx = f.x + ex, hy = f.y + ey;
+      const s = f.show, T = s.now || 0, calm = wantsCalm(), m = memo(f), face = m.face > 0 ? 1 : -1, [ex, ey] = earsAt(face), hx = f.x + ex, hy = f.y + ey;
       for (const z of (v.zones || []).filter((q) => q.foe === f.id && q.landed)) {
         const t = z.t - z.warn;
         if (z.move === "mumbler_slam") ART.landed(z, calm);
