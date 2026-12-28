@@ -27,6 +27,7 @@ import { bodyDrawer } from "./raidbody-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { propsDrawer } from "./newprops.js";
+import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
@@ -43,6 +44,8 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
+import { dangerZones, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
+import { darkGround } from "./foerim.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { attackDrawer } from "./drawnattack.js";
 import { hitWatch } from "./hitlook.js";
@@ -140,6 +143,8 @@ const BODY_UP = 22; // a creature's body: this far above its feet
 /** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
+const FOE_ART_ON = feature("adv_foe_art"); // the enemies' own pictures (advfoeart.js): dark ones with a rim on dark ground
+const GROUND_WARN = feature("adv_ground_warn"); // where an attack will land the ground itself stirs (groundwarn.js)
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
@@ -783,6 +788,9 @@ export function runLiveBattle(setup, vocab) {
   const RFX = RAID && !ADV && RAID_FX ? raidFxDrawer({ ctx, calm, art: (move, part) => ownArt(move, part), version: () => (v && v.raid ? `${v.raid.boss}/${v.raid.look}` : ""), element: raidElement }) : null;
   // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
+  // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm }) : null;
+  const ours = (z) => !!GW && takesZone(z);
   let rbody = null;
   let fxAt = 0;
   function draw(now, dt) {
@@ -830,7 +838,11 @@ export function runLiveBattle(setup, vocab) {
     litNow = lv !== "off";
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
+    if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
     if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
+    if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); if (v.adv) v.adv.shine = shineNow(); }
+    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
+    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = darkHereNow();
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -904,6 +916,24 @@ export function runLiveBattle(setup, vocab) {
     }
   }
 
+  /** Whether what lies on the ground is darkened after it is drawn: by the light map, the plain tint, or a cave's dark or a fog. */
+  function dimGround() {
+    if (ADVDRAW && ADVDRAW.covered(v)) return true;
+    if (litNow) { const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() }); return sky.indoor || nightShare(sky.hour) > 0.3; }
+    return ["night", "dark", "dim", "purple"].includes(LOOK ? LOOK.light : map.light);
+  }
+  /** In the dark: the light each warning throws, and one on every enemy that is about to strike, so it is always seen. */
+  function shineNow() {
+    const out = GW.lights();
+    for (const f of v.adv.foes || []) if (!f.hidden && !f.leaving && f.act && f.act.move && takesMove(f.act.move)) out.push({ x: f.x, y: f.y - (f.boss ? 50 : 18), r: f.boss ? 110 : 46, k: Math.min(1, (f.act.t || 0) * 5) });
+    return out;
+  }
+  function darkHereNow() {
+    const at = (tx, ty) => arena.tileAt(map, tx, ty), veil = !!(v.adv.hazard && v.adv.hazard.dark);
+    let night = null;
+    if (litNow) { const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: false }); night = sky.indoor ? 1 : nightShare(sky.hour); }
+    return (x, y) => darkGround(at, x, y, { night, light: LOOK ? LOOK.light : map.light, veil });
+  }
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
   let glowNow = 0; // (how dark it is, 0 to 1)
@@ -921,6 +951,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
+    if (GW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
@@ -1074,8 +1105,13 @@ export function runLiveBattle(setup, vocab) {
       else { ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, ly + 9); }
       ctx.globalAlpha = 1;
     }
+    if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     drawRivalPointer(now);
+  }
+  function warnOver(now) {
+    GW.over(now);
+    for (const z of v.zones || []) if (!z.landed && !z.waiting && ours(z)) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, zoneView()); zoneSigns(z, now, 0.6); ctx.restore(); }
   }
 
   /** The rival out of the window: an arrow at the window's edge pointing to it, with its element. */
@@ -1734,7 +1770,12 @@ export function runLiveBattle(setup, vocab) {
     for (const z of v.zones || []) {
       if (z.waiting || (!z.landed && warnsOwn(z.move))) continue; // (its own drawer shows the warning, advboss-draw.js)
       const warn = !z.landed;
+      if (ours(z) && (warn || (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb"))) continue; // (groundwarn.js; a wave rolling or a ball flying is drawn here as ever)
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      if (GW && harmless(z)) {
+        if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
+        continue;
+      }
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
@@ -1783,27 +1824,32 @@ export function runLiveBattle(setup, vocab) {
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(${v.adv && v.adv.redGround ? "255, 255, 255" : "229, 72, 77"}, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim; white where the ground itself is red (Adventure's Cíbola: a red edge is lost on it)
       if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
-      if (warn && !z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
-        ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);
-      } else if (warn && !z.heal && z.high === true && (z.kind === "circle" || z.kind === "cone" || z.kind === "line")) { // (a HIGH one: white arrowheads coming down on it; a jump does not dodge it)
-        const hx = z.kind === "circle" ? z.x : z.x + (z.dx || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55, hy = z.kind === "circle" ? z.y - z.r + 4 : z.y + (z.dy || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55; // (a circle's: on its upper rim, clear of whoever stands in it)
-        const drop = (Math.floor(now / 110) % 4) * 2;
-        ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
-        for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
-      }
-      if (warn && z.kind === "ring") { // the way through it: arrowheads going out, so it reads as the way out (ringshape.js)
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-        for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
-          ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath();
-          for (const p of !(z.gap > 0) ? innerArrows(z, calm() ? 0 : z.t * 1.2) : gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
-          ctx.stroke();
-        }
-      }
-      if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
-        const lab = pixelNumber(String(z.n), "#ffffff");
-        if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
-      }
+      if (warn) zoneSigns(z, now, a);
       ctx.restore();
+    }
+  }
+  /** What a warning says besides where it lands, its shape being `ctx`'s path: whether a jump clears it, the way through a
+   * ring, which hop comes first. */
+  function zoneSigns(z, now, a) {
+    if (!z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
+      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);
+    } else if (!z.heal && z.high === true && (z.kind === "circle" || z.kind === "cone" || z.kind === "line")) { // (a HIGH one: white arrowheads coming down on it; a jump does not dodge it)
+      const hx = z.kind === "circle" ? z.x : z.x + (z.dx || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55, hy = z.kind === "circle" ? z.y - z.r + 4 : z.y + (z.dy || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55; // (a circle's: on its upper rim, clear of whoever stands in it)
+      const drop = (Math.floor(now / 110) % 4) * 2;
+      ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
+      for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
+    }
+    if (z.kind === "ring") { // the way through it: arrowheads going out, so it reads as the way out (ringshape.js)
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
+        ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath();
+        for (const p of !(z.gap > 0) ? innerArrows(z, calm() ? 0 : z.t * 1.2) : gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
+        ctx.stroke();
+      }
+    }
+    if (z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
+      const lab = pixelNumber(String(z.n), "#ffffff");
+      if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
     }
   }
   /** Before a hit lands (raid_elements): while an attack warns, over my creature the boss's element with an arrow, up
@@ -2268,7 +2314,7 @@ export function runLiveBattle(setup, vocab) {
           m.btn.querySelector(".lb-ups")?.remove();
           if (ups) {
             const row = h(`<span class="lb-ups"></span>`);
-            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/adventure/items/${iconOf(id)}.png`; im.alt = im.title = t(itemById(id).name); row.append(im); }
+            for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
             m.btn.append(row);
           }
         }
@@ -2787,6 +2833,7 @@ export function runLiveBattle(setup, vocab) {
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           if (RFX) { shake = Math.max(shake, 0.14); break; } // (the attack's own landing: raidfx.js)
+          if (GW && takesMove(ev.move)) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });

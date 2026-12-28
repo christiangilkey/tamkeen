@@ -17,12 +17,15 @@ import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import * as FL from "./advfloors.js";
 import { outlineOf } from "./advfloorlight.js";
+import { ALWAYS, RIMMED } from "./foerim.js";
+import { RIM, rimWatch } from "./darkrim.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
 import * as HG from "./advheight.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
+import { FOE_ART, stripsOf } from "./advfoeart.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
@@ -35,6 +38,7 @@ import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 
+const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
   orange: "#fb6b1d", grey: "#9babb2", greyDark: "#625565" };
@@ -65,11 +69,14 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // a foe without its art yet (most of the 35, and any without a move strip, like the Page wisp) held the arena black
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
-  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
+  const NEW_FOES = feature("adv_foe_art"); // the 22 enemies' own pictures (advfoeart.js)
+  const newArt = (f) => (NEW_FOES && FOE_ART[f.kind] && strip(`adventure/foes/${f.kind}/idle.png`) ? FOE_ART[f.kind] : null); // (null too while it is on its way: the stand-in and its marks until then)
+  // (an enemy with new pictures: all it has at once, so its first warning is not drawn standing still; never one it doesn't have)
+  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of NEW_FOES && FOE_ART[kind] ? stripsOf(kind) : ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
   // A foe's beaten picture, asked for the moment such a foe is first drawn: asked for only as it fell, the first one beaten
   // showed the old burst of letters while its picture was on its way. With the new level art alone (prototype
-  // adv_level_art): everyone else would download it for foes they never beat.
-  const EARLY = feature("adv_level_art"), early = new Set();
+  // adv_level_art) or the new enemies' own (adv_foe_art): everyone else would download it for foes they never beat.
+  const EARLY = feature("adv_level_art") || NEW_FOES, early = new Set();
   const askLeave = (f) => { if (!EARLY || early.has(f.kind) || !strip(`adventure/foes/${f.kind}/idle.png`)) return; early.add(f.kind); want(`adventure/foes/${f.kind}/leave.png`); }; // (none for a foe with no pictures at all yet)
   want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
@@ -498,6 +505,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.canyon) cn().things(adv, put, seen);
     rimsOn = !!(adv.redGround && adv.redGround.rims);
     foeRim = adv.foeRim || 0;
+    darkHere = adv.darkHere || null;
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     DRESS.things(v, put, seen);
@@ -565,6 +573,31 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     return r;
   }
+  // The enemies' new pictures on dark ground (foerim.js): a thin light-blue rim, the picture itself untouched. It never
+  // comes and goes more than once in 0.9 s (rimWatch).
+  const ONE = [[0, 0, 0]], SWARM = [[1, 7, -8], [0, -9, -3], [2, 3, 2]], watch = new Map(), linedBy = new Map();
+  let darkHere = null; // (this frame: whether the ground at x, y is dark; the screen says)
+  function rimFor(f, now) {
+    if (!darkHere || !(RIMMED.has(f.kind) || ALWAYS.has(f.kind))) return null;
+    if (!watch.has(f.id)) { if (watch.size > 200) watch.clear(); watch.set(f.id, rimWatch()); }
+    return watch.get(f.id)(darkHere(f.x, f.y) ? 0 : 255, now) ? `rgb(${RIM})` : ALWAYS.has(f.kind) ? R64.ink : null;
+  }
+  /** A strip with that rim round every frame, each frame 2 px bigger. Made once a colour. */
+  function lined(art, colour) {
+    const key = `${art.img.src || ""}|${colour}`, old = linedBy.get(key);
+    if (old && old.img === art.img) return old.c;
+    let c = null;
+    try {
+      const s = art.size, mk = () => Object.assign(document.createElement("canvas"), { width: art.n * (s + 2), height: s + 2 }), shape = mk(), g = shape.getContext("2d");
+      for (let i = 0; i < art.n; i++) for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + dx, dy, s, s);
+      g.globalCompositeOperation = "source-in"; g.fillStyle = colour; g.fillRect(0, 0, shape.width, s + 2);
+      g.globalCompositeOperation = "source-over";
+      for (let i = 0; i < art.n; i++) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + 1, 1, s, s);
+      c = shape;
+    } catch { /* (no canvas to make it on: the strip as it is) */ }
+    linedBy.set(key, { img: art.img, c });
+    return c;
+  }
   /** Whether a foe's own colour is a red or an orange (its row's `look.fill`): the ones a red floor swallows. */
   const warmly = new Map();
   function warm(kind) {
@@ -593,6 +626,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.boss || dressOf(f)) { guardian(f, now, v); return; } // (the Nasnas's fog half is drawn as the other is)
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
+    const drawn = newArt(f), tall = drawn ? drawn.top : size; // (how high its picture reaches: its bar and marks go over that)
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
@@ -612,12 +646,12 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
     if (f.coat && !f.leaving) pool(x, y, size * 0.44, f.coat); // (prototype adv_combos)
-    if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
+    if (f.mark === "statue" && !f.leaving && !drawn) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
     const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
     const warning = !!f.act && f.act.t < warnEnd;
     const anim = f.leaving ? "leave" : f.hurt ? "hurt" : f.act ? (warning ? "warn" : "attack") : f.moving ? "move" : "idle";
-    const own = leaveArt || strip(`adventure/foes/${f.kind}/${anim}.png`); // its own strip, or idle in its place
+    const own = leaveArt || (drawn && !stripsOf(f.kind).includes(anim) ? null : strip(`adventure/foes/${f.kind}/${anim}.png`)); // its own strip, or idle in its place
     const art = own || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
     const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
@@ -631,22 +665,31 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
       const rim = rimsOn && !f.leaving && warm(f.kind) ? rimmed(art) : null;
       if (foeRim && !rim && !f.leaving) { const a = ctx.globalAlpha; ctx.globalAlpha = a * foeRim; ctx.drawImage(outlineOf(art.img, art.n), i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2); ctx.globalAlpha = a; }
-      if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
+      const line = drawn && !rim && !f.leaving ? rimFor(f, now) : null;
+      const pics = drawn && ALWAYS.has(f.kind) ? SWARM : ONE; // (the mites: three of them, as their name says, over the ground one's hit covers)
+      if (line || pics !== ONE) {
+        const row = line ? lined(art, line) : null;
+        for (const [k, dx, dy] of pics) {
+          const j = once === null || !own ? (i + k) % art.n : i;
+          if (row) ctx.drawImage(row, j * (art.size + 2), 0, art.size + 2, art.size + 2, dx - Math.round(art.size / 2) - 1, dy - art.size + 1, art.size + 2, art.size + 2);
+          else ctx.drawImage(art.img, j * art.size, 0, art.size, art.size, dx - Math.round(art.size / 2), dy - art.size + 2, art.size, art.size);
+        }
+      } else if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
       else ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
-    if (f.dizzy) stars(x, y - size - lift + 4, now);
-    if (f.dazed && !f.leaving) dazzle(x, y - size - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
-    else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
-    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
-    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - size - lift - 1, f.coat); } // (prototype adv_combos)
-    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - size - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
+    if (f.dizzy) stars(x, y - tall - lift + 4, now);
+    if (f.dazed && !f.leaving) dazzle(x, y - tall - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
+    else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
+    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
+    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - tall - lift - 1, f.coat); } // (prototype adv_combos)
+    const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();
-    if (f.elite && !f.leaving) put(() => crown(x, y - size - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
-    if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - size - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
+    if (f.elite && !f.leaving) put(() => crown(x, y - tall - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
+    if (f.mark && !f.leaving) mark(f, x, y - lift, tall, now, drawn);
+    if (!over && (f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - tall - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) put(() => aimArrow(x, y - tall - lift - (over ? over + (f.elite ? 10 : 3) : f.elite ? 20 : 10)));
   }
   /** The Si'lat in your shape, and her bush: the same marks over both, so only looking closely tells them apart. */
   function silat(f, now, v) {
@@ -691,7 +734,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     for (const dx of [-5, 0, 5]) ctx.fillRect(x + dx, y - (dx ? 4 : 6), 1, dx ? 2 : 4);
   }
   /** What a foe shows of its state (advfoemoves.js api.mark): asleep, its shield, its banner. */
-  function mark(f, x, y, size, now) {
+  function mark(f, x, y, size, now, drawn = null) {
+    if (drawn && (f.mark === "shield" || f.mark === "banner")) return; // (its own picture has them)
     if (f.mark === "sleeping") {
       for (let k = 0; k < 2; k++) {
         const t = ((now / 900 + k * 0.5) % 1), zx = x + 6 + Math.round(t * 6), zy = Math.round(y - size + 4 - t * 12);
@@ -746,8 +790,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const fr = (f.leaving ? DRESS.falls(f, now) : DRESS.frame(f, now)) || actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
-    if (!DRESS.noShadow(f) || (f.leaving && !(fr && fr.name === "dive"))) shadow(x, y, 30, 8); // (none on the water it goes under in)
-    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
+    if (!DRESS.noShadow(f) || (f.leaving && !(fr && (fr.own || fr.name === "dive")))) shadow(x, y, 30, 8); // (none on the water it goes under in)
+    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving && !fr.own && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
     if (fr && own == null) {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
@@ -761,12 +805,13 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -mid, -row, wide, fr.size);
       ctx.restore();
     }
-    const tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now);
-    if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(x, y - tall + 2, f, now, { w: 40 });
-    else if (!f.leaving && DRESS.bar(f)) bar(x, y - tall + 2, f, R64.red, 40);
+    let tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now); const hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
+    if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
+    if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
+    else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
-    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(x, y - tall - 22)); else aimArrow(x, y - tall - 6); }
+    if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(hx, y - tall - 22)); else aimArrow(hx, y - tall - 6); }
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
@@ -938,7 +983,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (crew && crew.draw(t, now, v, calmNow)) return;
     if (DRESS.thing(t, now)) return;
     const sd = secretDraw(t);
-    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
+    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, me: v.me, zones: v.zones, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone") {
@@ -1018,7 +1063,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
-    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
     if (adv && adv.place) placeOver(ctx, v, now, calm, want); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
@@ -1098,5 +1143,5 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
+  return { ground, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN };
 }

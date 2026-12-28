@@ -1,5 +1,5 @@
 // THE MARID, the boss you beat with his own lightning (prototype "adv_boss_ideas"; the hub's idea, 2026-12-24). A marid
-// of the old Arabic tales is a proud jinn of the storm, shut up in a bottle; this one's bottle cracked over Stormwatch
+// of the old Arabic tales is a proud jinn of the storm, shut up in a lamp; this one's lamp was opened over Stormwatch
 // tarn (game/WORLD-BIBLE.md 12.3). The level's iron rods, that draw the lightning, are the whole fight:
 //   his bolt      goes down a line from him to you. A rod standing on that line catches it: the line ends there, for all
 //                 to see, and as it lands the bolt goes back up the line and into him. So put a rod between you and him
@@ -22,7 +22,7 @@ export const STORM = {
   half: 0.5, keep: 74, stand: 3,                           // he keeps this far from you later on; so many thrown rods stand at once
 };
 export const STORM_MOVES = [
-  row("marid_bolt", "Bottled Bolt", "spark", 52, { kind: "line", w: 22, len: 230 }, { warn: 1.4, after: "marid_bolt", text: "He throws a bolt down a line at you. A rod on the line catches it and sends it back to him: stand behind one." }),
+  row("marid_bolt", "Lamp Bolt", "spark", 52, { kind: "line", w: 22, len: 230 }, { warn: 1.4, after: "marid_bolt", text: "He throws a bolt down a line at you. A rod on the line catches it and sends it back to him: stand behind one." }),
   row("marid_call", "Called Lightning", "spark", 40, { kind: "circles", n: 3, r: 21 }, { warn: 1.4, text: "Lightning comes down in circles, one of them on you. Move off it." }),
   row("marid_throw", "Thrown Rod", "spark", 40, { kind: "circle", r: 24, at: "target" }, { warn: 1.4, after: "marid_throw", text: "He hurls an iron rod at your spot. Step aside: it stays standing there, and catches a bolt." }),
 ];
@@ -58,7 +58,8 @@ function settle(ctx) {
 /** Four rods stand round the fight. */
 function plant(ctx, s) {
   const { a, f, api } = ctx, w = f.home, from = api.rand() * Math.PI * 2;
-  const open = (x, y) => api.canStand(x, y) && [0, 1, 2, 3, 4, 5, 6, 7].filter((q) => api.canStand(x + Math.cos(q * 0.785) * 24, y + Math.sin(q * 0.785) * 20)).length >= 6 && !api.blocked(w.x, w.y - HIT_UP, x, y - HIT_UP) && !(Math.abs(x - w.x) < 26 && Math.abs(y - w.y) < 30);
+  const open = (x, y) => api.canStand(x, y) && [0, 1, 2, 3, 4, 5, 6, 7].filter((q) => api.canStand(x + Math.cos(q * 0.785) * 24, y + Math.sin(q * 0.785) * 20)).length >= 6 && !api.blocked(w.x, w.y - HIT_UP, x, y - HIT_UP) && !(Math.abs(x - w.x) < 26 && Math.abs(y - w.y) < 30)
+    && !(Math.abs(x - w.x) < 44 && y > w.y - 30 && y < w.y + 14); // (nor on his lamp)
   // the level's own rods round here are his too, so that every rod in sight does the same thing (they come back at the end)
   const p = a.hazard && a.hazard.parts && a.hazard.parts.lightning;
   if (p) {
@@ -127,7 +128,7 @@ export const STORM_TICK = {
   rods(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (!s.mode) { s.mode = "well"; settle(ctx); plant(ctx, s); f.nextAt = T + 1.4; if (a.hazard && api.hz.calmStorm) { s.calm = a.hazard.calmUntil; api.hz.calmStorm(a.hazard, 1e6); a.hazard.cues = a.hazard.cues.filter((c) => c.part !== "lightning" || c.acted); } }
+    if (!s.mode) { s.mode = "well"; v.came = T; settle(ctx); plant(ctx, s); f.nextAt = T + 1.4; if (a.hazard && api.hz.calmStorm) { s.calm = a.hazard.calmUntil; api.hz.calmStorm(a.hazard, 1e6); a.hazard.cues = a.hazard.cues.filter((c) => c.part !== "lightning" || c.acted); } }
     for (const r of s.rods) if (r.state !== "up" && T > r.until) { r.state = "up"; r.at = T; }
     v.rods = s.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, state: r.state, at: r.at, until: r.until, thrown: !!r.thrown, called: !!r.called && a.zones.some((z) => z.foe === f.id && !z.landed && z.rod === r.id) }));
     if (v.back && T - v.back.at > 0.45) v.back = null;

@@ -11,6 +11,8 @@
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { feature } from "../prototype.js";
+import { bossArtFiles, LAMP_FOR } from "./bossart.js";
+import { foeArtFiles } from "./advfoeart.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
 const DEEP = {
@@ -90,16 +92,16 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
-/** The foes that were drawn by code until now, their first pictures (2026-12-25): with the level art. */
-const FOES = {
-  "adventure/foes/collector_jar": "hurt idle leave",
-  "adventure/foes/index_mites": "attack hurt idle leave move warn",
-  "adventure/foes/quill_knight": "attack hurt idle leave move warn",
-  "adventure/foes/shelf_golem": "attack hurt idle leave move warn",
+/** The attack warnings where the ground stirs (groundwarn.js). */
+const WARN = {
+  "adventure/warn": `
+    dusk_burst dusk_ground ember_burst ember_ground ember_small grove_burst grove_ground grove_small spark_burst
+    spark_ground spark_small stone_burst stone_ground tide_burst tide_ground tide_small`,
 };
 wait(DEEP, ["adv_level_art", "adv_floors"]);
 wait(LEVELS, ["adv_level_art"]);
-wait(FOES, ["adv_level_art"]);
+for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
+wait(WARN, ["adv_ground_warn"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
@@ -126,6 +128,7 @@ wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground", "fish_new_look"]); /
 wait({ "battle/surface": "dirt dirt_2 flowers flowers_2 forest_floor forest_floor_2 grass grass_2 high high_2 moss_grass moss_grass_2 mud mud_2 roots roots_2 sand sand_2 shingle shingle_2 tall_grass tall_grass_2 wet_sand wet_sand_2" }, ["adv_ground_calm", "fish_new_look"]); // (its large ground pictures)
 wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bush_dry bush_flower great_falls lily_pad lily_pad_big mushroom mushroom_b mushroom_giant palm palm_b palm_small pine pine_tall reeds reeds_b rock_big rock_big_cluster rock_big_flat tree_birch tree_round tree_round_b tree_round_c tree_twisted tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
+for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
 for (const f of HELD) WAITS.set(f, []);
 /** The hills' and cliffs' sets, by the look they belong to and Cíbola's two (its tall canyon wall is an older, live picture). */
 const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|rampart)_/, CANYON = /^adventure\/cliffs\/(canyon_(?!tall)|temple_)/;
@@ -137,3 +140,6 @@ export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["a
 export const artWaits = (file) => { const any = artSwitches(file); return !!any && !any.some((id) => feature(id)); };
 /** Every picture listed by name (for the tests). */
 export const waitingArt = () => [...WAITS.keys()];
+
+/** The file shown for this one: the Marid's bottle and stopper are a lamp and its lid once his drawn pictures are on. */
+export const shownFile = (file) => (LAMP_FOR[file] && feature("adv_boss_art") ? LAMP_FOR[file] : file);

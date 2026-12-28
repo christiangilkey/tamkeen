@@ -103,7 +103,7 @@ export function dressMore({ ctx, cut, want, puff }) {
   const pose = (f, now) => { const a = f.act; return a ? cut("boss/nasnas/attack.png", Math.min(5, Math.floor(a.t * 6))) : f.hurt ? cut("boss/nasnas/hit.png", 0) : cut("boss/nasnas/idle.png", wantsCalm() ? 0 : Math.floor(now / 220) % 4); };
 
   return {
-    tools: { half, shade, jag, shard }, // (for advboss-dress3.js and advboss-dress4.js)
+    tools: { half, shade, jag, shard, flying }, // (for advboss-dress3.js and advboss-dress4.js)
     storm: {
       frame(f, now) {
         const s = f.show, own = want(THROW), T = s.now || 0, u = hurled(f), wide = (i) => pic(THROW, i);

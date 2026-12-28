@@ -48,18 +48,8 @@ test("the eleven that would have shown at once are held back", () => {
   for (const f of ["things/water_gate", "things/water_gate_v", "things/runaway_cart", "fx/ink_wave", "fx/falling_books", "fx/rockfall", "fx/rail_spark", "fx/drips", "fx/crystal_glint", "fx/dust", "fx/jar_dust"]) assert.equal(artWaits(`adventure/${f}.png`), true, f);
 });
 
-test("the pictures of 2026-12-25 are in, in frames of the right size, and wait: four foes, the leviathan stranded, the Ifrit put out", () => {
+test("the pictures of 2026-12-25 are in, in frames of the right size, and wait: the leviathan stranded, the Ifrit put out", () => {
   const size = (f) => { const b = fs.readFileSync(new URL(f, ART)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  const six = { idle: 4, move: 4, warn: 3, attack: 4, hurt: 2, leave: 5 }, jar = { idle: 4, hurt: 2, leave: 5 };
-  for (const [id, px, strips] of [["quill_knight", 64, six], ["shelf_golem", 64, six], ["index_mites", 32, six], ["collector_jar", 32, jar]]) {
-    assert.deepEqual(files.filter((f) => f.startsWith(`adventure/foes/${id}/`)).sort(), Object.keys(strips).map((a) => `adventure/foes/${id}/${a}.png`).sort(), "the strips and nothing else (no standing sample)");
-    for (const [anim, n] of Object.entries(strips)) {
-      const f = `adventure/foes/${id}/${anim}.png`;
-      assert.deepEqual(size(f), [n * px, px], f);
-      assert.deepEqual(artSwitches(f), ["adv_level_art"]);
-      assert.equal(artWaits(f), true, f);
-    }
-  }
   for (const [f, w] of [["boss/tide_leviathan/stranded.png", 7 * 128], ["boss/ifrit/out.png", 7 * 96]]) { assert.deepEqual(size(f), [w, 96]); assert.deepEqual(artSwitches(f), ["adv_boss_ideas"]); assert.equal(artWaits(f), true); }
 });
 
@@ -89,7 +79,7 @@ test("every level picture is asked for through the gate: no page puts one on scr
   for (const f of doors) assert.equal(artSwitches(f), null, `${f}: the doors ask for theirs by address`);
 });
 
-test("a foe's beaten picture is asked for as the foe appears, with the level art on; with it off, only as one falls, as ever", async () => {
+test("a foe's beaten picture is asked for as the foe appears, with the level art or the enemies' own on; with both off, only as one falls, as ever", async () => {
   const { advDrawer } = await import("../../web/js/game/adventure-draw.js");
   const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
   const wants = (kinds, more = {}, has = () => true) => {
@@ -98,7 +88,7 @@ test("a foe's beaten picture is asked for as the foe appears, with the level art
     for (const kind of [...kinds, ...kinds]) D.drawThing(10, { id: 1, kind, size: 64, x: 50, y: 50, face: 1, hp: 9, max: 9, act: null, ...more }, 0, { adv: { target: false } });
     return list.filter((f) => /leave/.test(f));
   };
-  assert.equal(feature("adv_level_art"), false);
+  assert.equal(feature("adv_level_art") || feature("adv_foe_art"), false);
   assert.deepEqual(wants(["quill_knight", "inkling"]), []);
   assert.deepEqual([...new Set(wants(["inkling"], { leaving: true, leaveT: 0.2 }))], ["adventure/foes/inkling/leave.png"]);
   setPrototype(true);

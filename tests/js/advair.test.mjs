@@ -44,9 +44,11 @@ test("with reduce motion the air holds still and never flashes", () => {
     const frames = [0, 2500, 7000].map((now) => { const f = fakeCtx(); airDrawer({ ctx: f.ctx, want: () => null, map: mapOf(id) }).draw(now, true); return JSON.stringify(f.calls); });
     assert.equal(new Set(frames).size, 1, `${id}: the same picture at any time`);
   }
-  // Stormwatch tarn's far flash: over the whole view now and then, but never with reduce motion
-  const flashes = (calm) => { const f = fakeCtx(); airDrawer({ ctx: f.ctx, want: () => null, map: mapOf("storm") }).draw(11.3 * 1000 * 3 + 50, calm); return f.calls.some(([k, a]) => k === "fillRect" && a[0] === 160 && a[1] === 120 && a[2] === 480 && a[3] === 300); };
-  assert.ok(flashes(false), "the storm flashes");
+  // Stormwatch tarn's far storm: a soft glow at the picture's top edge, once, slowly (the owner, 2026-12-28: never the whole picture); none with reduce motion
+  const calls = (ms, calm) => { const f = fakeCtx(); airDrawer({ ctx: f.ctx, want: () => null, map: mapOf("storm") }).draw(11.3 * 1000 * 3 + ms, calm); return f.calls; }, at = (ms, calm) => calls(ms, calm).filter(([k, a]) => k === "fillRect" && a[1] === 50 && a[2] === 140).length;
+  const flashes = (calm) => at(1300, calm) > at(6000, calm);
+  for (let ms = 0; ms < 3000; ms += 50) assert.ok(!calls(ms, false).some(([k, a]) => k === "fillRect" && a[2] >= 480 && a[3] >= 200), "never the whole picture");
+  assert.ok(flashes(false), "the storm glows");
   assert.ok(!flashes(true), "never with reduce motion");
 });
 

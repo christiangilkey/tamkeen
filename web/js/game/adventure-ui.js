@@ -12,6 +12,7 @@ import { h, toast } from "../app.js";
 import { t, uiLanguage } from "../i18n.js";
 import { studyLanguage } from "../languages.js";
 import { feature } from "../prototype.js";
+import { shownFile } from "./artgate.js";
 import { KEYS } from "./advminiboss.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
@@ -190,7 +191,7 @@ function itemIcon(id, big = false) {
   const img = h(`<img class="adv-ico${big ? " big" : ""}" alt="" width="${px}" height="${px}">`);
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
-  img.src = `game-art/adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`; // (its own picture, or the one standing in until it is drawn)
+  img.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`)}`; // (its own picture, or the one standing in until it is drawn)
   return img;
 }
 
@@ -692,6 +693,15 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
   // a screen too narrow for both, they stand beside it, at the top.
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
+  /** A drawn boss's head (prototype adv_boss_art) is never under a line of words: where one would cover it, the line goes to
+   * the picture's foot, over the buttons, and stays there till it is gone. */
+  const BOSS_ART_ON = feature("adv_boss_art");
+  function sayOffHead() {
+    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm || o.show.hears || (BOSS_ART_ON && o.show.halves)))));
+    if (!b || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return;
+    const k = canvas.offsetWidth / w.w, x = canvas.offsetLeft + (b.x + (b.show && b.show.storm ? (b.face > 0 ? -30 : 30) : 0) - w.x) * k, y = canvas.offsetTop + (b.y - w.y) * k, mid = say.offsetLeft; // (its left is its middle: it is moved back by half)
+    if (y - 126 * k < say.offsetTop + say.offsetHeight + 4 && y - 40 * k > say.offsetTop && Math.abs(x - mid) < say.offsetWidth / 2 + 44 * k) say.classList.add("low");
+  }
   function sayBesideMap() {
     const map = arena.querySelector(".lb-mini:not([hidden])"), st = say.style;
     st.left = st.maxWidth = "";
@@ -806,7 +816,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -909,6 +919,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
+        case "foe-down": if (BOSS_ART_ON && e.guardian && a.foes.some((f) => f.id === e.foe && f.show && (f.show.storm || f.show.hears || f.show.halves || f.show.rig === "witness"))) blowEnds = Math.max(blowEnds, performance.now() + 1500); break; // (a drawn boss's going is seen first, then the card)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)

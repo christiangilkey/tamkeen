@@ -91,10 +91,10 @@ export function hazardDrawer({ ctx, want }) {
 
   /** A warning: the ground that will hurt (hurtshape.js: the shape and a creature's own size round it), outlined and
    * filling as the moment nears (`k`, 0 to 1); red when it will hurt. A picture lies on it, never instead of it. */
-  function warning(c, now) {
+  function warning(c, now, still = false) {
     const s = c.shape, k = c.k, hurt = HURTS.has(c.what);
     const col = hurt ? C.red : C.violet;
-    const blink = 0.55 + 0.45 * Math.abs(Math.sin(now / (k > 0.7 ? 90 : 180)));
+    const blink = still ? k : 0.55 + 0.45 * Math.abs(Math.sin(now / (k > 0.7 ? 90 : 180)));
     ctx.save();
     ctx.lineWidth = 1;
     ctx.strokeStyle = rgba(col, 0.9 * blink);
@@ -219,7 +219,7 @@ export function hazardDrawer({ ctx, want }) {
       ctx.fillStyle = C.wood; ctx.fillRect(k.x - 6, k.y - 1, 12, 2); ctx.fillRect(k.x - 1, k.y - 6, 2, 7);
     }
     // the tide's foam before it comes in, then what is acting on the ground (a cart rolling, the ink washing, books spilling)
-    for (const c of hv.cues) if (c.part === "tide" && !c.acted && c.k < 1) warning(c, now);
+    for (const c of hv.cues) if (c.part === "tide" && !c.acted && c.k < 1) warning(c, now, hv.reacts); // (`reacts`, prototype adv_ground_warn: the foam comes up steadily, no blinking)
     for (const c of hv.cues) if (c.acted && c.run < 1) acting(c, now, "ground");
   }
 
@@ -228,6 +228,7 @@ export function hazardDrawer({ ctx, want }) {
     if (!hv) return;
     for (const c of hv.cues) {
       if (c.part === "tide" || c.what === "gate-open") continue;
+      if (hv.reacts && !c.acted) { if (c.part === "rock" && c.k < 1) centred("rockfall", Math.min(1, Math.floor(c.k * 2)), c.shape.x, c.shape.y); continue; } // (the ground itself tells it: groundwarn.js; the rock's shadow still grows)
       if (!c.acted && c.k < 1) warning(c, now);
       else if (c.acted && c.run < 1 && c.shape.line) { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.red, 0.8); ctx.beginPath(); dangerPath(ctx, c.shape, HURT_PAD); ctx.stroke(); ctx.restore(); }
     }
@@ -310,7 +311,7 @@ export function hazardDrawer({ ctx, want }) {
   }
 
   /** Over the world: lightning, steam, falling rock; then the fog banks and the dark round the player. */
-  function over(hv, now, { me = null } = {}) {
+  function over(hv, now, { me = null, shine = null } = {}) {
     if (!hv) return;
     for (const c of hv.cues) if (c.acted && c.run < 1) acting(c, now, "over");
     if (hv.banks && hv.banks.length) {
@@ -325,12 +326,12 @@ export function hazardDrawer({ ctx, want }) {
       }
       ctx.restore();
     }
-    if (hv.dark) darkness(hv.dark, me);
+    if (hv.dark) darkness(hv.dark, me, shine);
   }
 
   /** The Crystal grotto's dark: everything beyond `see` of the player (and of the lights) under a near-black veil. */
   let veil = null;
-  function darkness(dark, me) {
+  function darkness(dark, me, shine) { // (`shine`: a warning on the ground and whoever makes it are seen in the dark: groundwarn.js)
     const m = ctx.getTransform();
     const cw = ctx.canvas.width, ch = ctx.canvas.height;
     if (!veil) veil = document.createElement("canvas");
@@ -346,6 +347,7 @@ export function hazardDrawer({ ctx, want }) {
     const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.55, x, y, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
     if (me) hole(me.x, me.y, dark.see);
     for (const l of dark.lights || []) hole(l.x, l.y, l.r);
+    for (const l of shine || []) { g.globalAlpha = l.k; hole(l.x, l.y, l.r); g.globalAlpha = 1; }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(veil, 0, 0);

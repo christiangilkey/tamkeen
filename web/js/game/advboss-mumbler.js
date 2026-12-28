@@ -103,7 +103,7 @@ export const HEAR_TICK = {
   hears(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (!s.mode) { s.mode = "one"; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; if (me) sound(ctx, s, me.x, me.y, "step"); }
+    if (!s.mode) { s.mode = "one"; v.came = T; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; if (me) sound(ctx, s, me.x, me.y, "step"); }
     listen(ctx, s);
     // its rush carries it along; whoever it touched it has found
     if (s.landed && T > s.landed.at + 0.1) {

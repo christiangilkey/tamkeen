@@ -6,7 +6,7 @@
 // The parts are stand-ins painted by code (advboss-parts.js, advfoes2-golem.js), kept as small canvases, so a frame is
 // a dozen or so small drawImage calls. DRAWN below switches a rig over to the art chat's strips once they are in.
 import { newRig, stepTo, solveRig, setPart, ANGLE_STEP } from "./bossrig.js";
-import { STRIPS, WITNESS, limbFor } from "./advboss-witness.js";
+import { STRIPS, WITNESS, WITNESS_DRAWN, limbFor } from "./advboss-witness.js";
 import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "./advmini-alicanto.js";
@@ -20,14 +20,16 @@ import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
+import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, SCENES } from "./bossart.js";
+import { feature } from "../prototype.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
 const BODIES = [DAHU, KARKADANN, BLUECAP, BERBEROKA, AMPHISBAENA];
-/** Rigs whose drawn strips are in web/game-art (the art brief's names and cells): none yet. */
-const DRAWN = { witness: false };
+/** Rigs whose drawn strips are in web/game-art (bossart.js; prototype adv_boss_art). Off: the stand-ins, as before. */
+const DRAWN = { witness: feature("adv_boss_art") };
 const RIGS = {
-  witness: { def: WITNESS, pic: partPicture, small: false },
+  witness: { def: DRAWN.witness ? WITNESS_DRAWN : WITNESS, pic: partPicture, small: false },
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
   alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 },
@@ -40,13 +42,16 @@ const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
 export function rigDrawer({ ctx, want }) {
   const live = new Map();   // foe id -> { rig, at, key, target, limb, dir }
-  const canvases = new WeakMap();
+  const canvases = new WeakMap(), ART = artPlayer({ ctx, want });
   let dust = [];            // { x, y, dx, up, at, big }
   const canvasOf = (p) => {
     let c = canvases.get(p);
     if (!c) { c = document.createElement("canvas"); c.width = p.w; c.height = p.h; const g = c.getContext("2d"), im = g.createImageData(p.w, p.h); im.data.set(p.data); g.putImageData(im, 0, 0); canvases.set(p, c); }
     return c;
   };
+  const clear = new Map(); // (how see-through a stone of the court is: eased, so it never jumps)
+  let asked = false;
+  const askAll = () => { if (!asked && DRAWN.witness) { asked = true; for (const f of bossArtFiles("witness")) want(f); } }; // (all at once as he comes up, so no attack's first picture is late)
   const blit = (p, x, y) => ctx.drawImage(canvasOf(p), Math.round(x) - p.px, Math.round(y) - p.py);
   function shade(x, y, rx, ry) { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, Math.max(3, rx), Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill(); }
 
@@ -56,14 +61,18 @@ export function rigDrawer({ ctx, want }) {
     const S = STRIPS[it.part];
     if (!S) return false;
     const worn = it.state === "loose" || it.state === "cracked" ? `${it.part}_${it.state}` : it.part;
-    const img = want(`boss/stone_witness/parts/${worn}.png`) || want(`boss/stone_witness/parts/${it.part}.png`);
+    // (a front limb folded away, its words read: gold in its own seams, filling once it lies against the pillar. The back ones are hidden: cutLight's strokes tell theirs)
+    const lit = !line && !it.back && o.gold && it.limb in o.gold && it.part !== "limb_foot" && Math.abs(it.ang) === 90 && want(`boss/stone_witness/parts/${it.part}_lit.png`);
+    if (lit) { ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1); ctx.drawImage(lit, o.gold[it.limb] * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell); ctx.restore(); return true; }
+    const file = [worn, it.part].map((n) => `boss/stone_witness/parts/${n}.png`).find(hasArt), img = file && want(file);
     if (!img) return false;
     let i = 0;
     if (S.n) { let a = it.flip ? 180 - it.ang : it.ang; if (a > 180) a -= 360; i = Math.max(0, Math.min(S.n - 1, Math.round((a - S.from) / ANGLE_STEP))); }
-    else if (it.part === "limb_foot") i = it.ang ? 1 : 0;
+    else if (it.part === "limb_foot") i = o.stuck === it.limb ? 2 : it.ang ? 1 : 0; // (flat, hanging, sunk in the ground)
     else if (it.part === "block_chest") i = o.disc === false ? 1 : 0;
-    else if (it.part === "block_head") i = o.lit ? 2 + (o.turn || 0) : 0;
+    else if (it.part === "block_head") i = o.bowed ? 4 : o.lit ? 2 + (o.turn || 0) : 0;
     let src = img;
+    if (o.pale && !it.back && !line) src = litOf(img); // (just hit: one step lighter)
     if (it.back) { // (the two at the back, one shade darker: made once)
       src = darker.get(img);
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
@@ -80,7 +89,11 @@ export function rigDrawer({ ctx, want }) {
     else for (const f of Object.values(rig.limbs)) if (f.state !== "gone" && !(f.fold > 0.5)) shade(f.x, f.y + 2, (R.small ? 8 : 12) - f.z * 0.12, R.small ? 3 : 4);
     if (!R.glows) shade(rig.x, rig.y + 2, R.small ? 15 : 27, R.small ? 5 : 9);
     const drawn = R === RIGS.witness && DRAWN.witness;
-    const parts = solveRig(rig);
+    let parts = solveRig(rig);
+    if (drawn) { // (a front limb folded away lies against the pillar, behind its head and cap)
+      const away = parts.filter((it) => it.limb && !it.back && rig.limbs[it.limb].fold > 0.7), at = parts.findIndex((it) => it.part === "block_head");
+      if (away.length && at >= 0) parts = [...parts.slice(0, at), ...away, ...parts.slice(at).filter((it) => !away.includes(it))];
+    }
     if (o.rim) { // (a dark level with a second floor, advfloorlight.js: the line round every part first, so only the whole body's edge is left once the parts lie over it)
       const a = ctx.globalAlpha;
       ctx.globalAlpha = a * o.rim;
@@ -92,7 +105,7 @@ export function rigDrawer({ ctx, want }) {
   }
   /** One frame of a loose piece (disc, plinth, fallen limb, falling block) from its drawn strip; false while it isn't in. */
   function piece(name, i, w, h, jx, jy, x, y) {
-    const img = DRAWN.witness && want(`boss/stone_witness/${name}.png`);
+    const file = `boss/stone_witness/${name}.png`, img = DRAWN.witness && hasArt(file) && want(file);
     if (!img) return false;
     ctx.drawImage(img, i * w, 0, w, h, Math.round(x) - jx, Math.round(y) - jy, w, h);
     return true;
@@ -115,6 +128,7 @@ export function rigDrawer({ ctx, want }) {
     if (f.show.mid) f = { ...f, x: f.show.mid.x, y: f.show.mid.y }; // (the Amphisbaena: aimed at by its sleeping head, drawn about its middle)
     const S = f.show, R = RIGS[S.rig], calm = wantsCalm();
     if (S.unseen && !f.leaving && !(S.now - S.flash < 0.22)) { live.delete(f.id); return 34; } // (the Dokkaebi under its hat, near enough to be hit: its prints (`marks`), and itself for a blink when a blow finds it)
+    if (S.rig === "witness") askAll();
     let e = live.get(f.id);
     if (!e) {
       const first = S.rig === "witness" ? "statue" : S.pose === "boulder" || S.pose === "wake" ? "boulder" : R.tall ? S.pose : null;
@@ -145,23 +159,38 @@ export function rigDrawer({ ctx, want }) {
       }
     } else { e.key = null; inp.pose = "stand"; }
     if (f.hop) inp.t = 1;
-    for (const ev of stepTo(rig, now / 1000, inp)) if (!calm && (ev.hard || !R.small)) puff(ev.x, ev.y, ev.hard ? 10 : 3, ev.hard ? 20 : 9, now);
-    if (inp.pose === "wake" && !calm && Math.floor(now / 90) !== e.sand) { e.sand = Math.floor(now / 90); if (S.t < 0.7) dust.push({ x: f.x + (((e.sand * 37) % 50) - 25) * (R.small ? 0.6 : 1), y: f.y - (R.small ? 14 : 46) - ((e.sand * 13) % 30), up: -34, at: now, big: e.sand % 2 === 0 }); } // (sand pouring off its ledges)
+    for (const ev of stepTo(rig, now / 1000, inp)) if (!calm && (ev.hard || !R.small) && !(DRAWN.witness && S.rig === "witness" && S.still.includes(ev.limb))) puff(ev.x, ev.y, ev.hard ? 10 : 3, ev.hard ? 20 : 9, now);
+    if (inp.pose === "wake" && !calm && !(DRAWN.witness && S.rig === "witness") && Math.floor(now / 90) !== e.sand) { e.sand = Math.floor(now / 90); if (S.t < 0.7) dust.push({ x: f.x + (((e.sand * 37) % 50) - 25) * (R.small ? 0.6 : 1), y: f.y - (R.small ? 14 : 46) - ((e.sand * 13) % 30), up: -34, at: now, big: e.sand % 2 === 0 }); } // (sand pouring off its ledges)
     const me = v.me, dx = me ? me.x - f.x : 0, still = inp.pose === "statue" || inp.pose === "boulder" || f.leaving;
     const o = { lit: !still && !S.peace && !(inp.pose === "wake" && S.t < 0.1), turn: still || Math.abs(dx) < 18 ? 0 : Math.sign(dx), disc: S.disc, glow: S.glow, side: S.side || -1, laugh: !!S.laugh || f.leaving, shout: inp.pose === "bellow" || inp.pose === "call", dizzy: !!S.dizzy, show: S, rim: f.leaving ? 0 : (v.adv && v.adv.foeRim) || 0 };
+    if (DRAWN.witness && S.rig === "witness") {
+      const last = S.still[S.still.length - 1], since = (S.now || 0) - (S.foldAt ?? -9);
+      o.gold = Object.fromEntries(S.still.map((id) => [id, id === last && !calm && !f.leaving ? Math.max(0, Math.min(4, Math.floor((since - 0.35) * 10))) : 4]).filter(([id]) => id !== last || calm || f.leaving || since >= 0.35));
+      if (S.foldAt != null && S.foldAt !== e.folded) { e.folded = S.foldAt; if (!calm && last && since < 0.5) { const l = R.def.limbs[last]; ART.once("fold", rig.x + l.side * (l.back ? 37 : 33), rig.y + (l.back ? -2 : 5), now); } }
+      if (inp.pose === "wake" && !e.woke) { e.woke = true; if (!calm) ART.once("wake", f.x, f.y, now); }
+      o.rim = Math.max(o.rim, inp.pose === "statue" ? 0 : 0.8 * (f.leaving ? Math.max(0, 1 - f.leaveT) : inp.pose === "wake" ? clamp01(S.t * 2) : 1)); // (red on red: a thin pale line round the whole of him while he is up)
+      o.stuck = S.stuck && S.stuck.limb; o.bowed = inp.pose === "bow" || !!S.peace;
+      if (f.hurt && !e.hurt && !calm && now - (e.hitAt ?? -1e9) >= HIT_GAP) e.hitAt = now;
+      e.hurt = f.hurt; o.pale = lightAt(now - (e.hitAt ?? -1e9));
+      if (inp.pose === "sweep" && !calm && inp.t >= inp.at) { const q = rig.limbs[inp.limb]; ART.trailTo("sweep", q.x, q.y + 2, now); }
+      if (S.roll && !S.roll.still && !calm) ART.trailTo("disc", S.roll.x, S.roll.y + 6, now);
+      if (inp.pose === "bowl" && S.disc && inp.t >= inp.at * 0.35 && inp.t <= f.act.warnEnd + 0.1) { o.disc = false; o.hand = inp.limb; } // (off its chest and into its hand)
+    }
     if (R.under && !f.leaving) R.under(ctx, S, calm);
     for (const b of S.bits || []) { shade(b.x, b.y, 14, 4); blit(armOnGround(), b.x, b.y + 3); }
+    if (S.rig === "witness" && DRAWN.witness) cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm); // (beside the pillar, behind the limbs he still uses)
     ctx.save();
     if (f.leaving && S.rig !== "witness") ctx.globalAlpha = 1 - Math.max(0, f.leaveT - 0.5) * 2;
     if (f.hop) ctx.translate(0, -f.hop);
     if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
     const top = paint(rig, R, o);
+    if (o.hand) { const q = rig.limbs[o.hand]; piece("disc", 0, 32, 32, 16, 16, q.x, q.y - q.z - 4); }
     ctx.restore();
     if (S.took && v.me && S.now - S.took.at < 0.9) hatShape(ctx, Math.round(v.me.x), Math.round(v.me.y) - 34 - (calm ? 0 : Math.round(Math.sin(Math.min(1, (S.now - S.took.at) * 2.4) * Math.PI) * 14)), S.took.n); // (its hat, on you)
-    if (S.rig === "witness") cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
+    if (S.rig === "witness" && !DRAWN.witness) cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
-    return Math.max(Math.round(top), R.tall || 0) + (f.hop || 0);
+    return Math.max(Math.round(top) + (DRAWN.witness && S.rig === "witness" ? 7 : 0), R.tall || 0) + (f.hop || 0);
   }
 
   /** The Alicanto with its light out: two pale eyes going round you, nothing else. */
@@ -174,10 +203,11 @@ export function rigDrawer({ ctx, want }) {
   const THINGS = {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {
       if (t.from && v && v.adv && v.adv.time < t.from) return; // (the witness itself is still folding up there)
+      askAll();
       let rig = statues.get(t.id);
-      if (!rig) { rig = newRig(WITNESS, { x: t.x, y: t.y, pose: "statue" }); statues.set(t.id, rig); }
+      if (!rig) { rig = newRig(RIGS.witness.def, { x: t.x, y: t.y, pose: "statue" }); statues.set(t.id, rig); }
       if (!t.from) slab(t);
-      paint(rig, RIGS.witness, { lit: false, turn: 0 });
+      paint(rig, RIGS.witness, { lit: false, turn: 0, bowed: !!t.peace, gold: t.peace ? { fl: 4, fr: 4 } : null });
       if (t.peace) { cutLight(rig, { still: ["bl", "br", "fl", "fr"] }, 9, true); if (t.word) wordAt(t.word, t.x, t.y - 9, 50, 15, GOLD_LIT); } // (listened to: the last word stays on its chest)
     } },
     gold_lump: { layer: "things", over(g, t, now, calm) { if (!t.first) return; for (let i = 0; i < 4; i++) { const u = calm ? 0.5 : (now / 900 + i / 4) % 1, q = Math.round(Math.sin(Math.PI * u) * (i % 2 ? 5 : 8)), x = Math.round(t.x + [-13, 9, 15, -4][i]), y = Math.round(t.y + [-8, -17, -3, -22][i]); ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }, draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
@@ -186,11 +216,27 @@ export function rigDrawer({ ctx, want }) {
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
     magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
+    /** What a boss that came out of something leaves where it stood (bossart.js SCENES): the Marid's lamp; the Mumbler, lying there. */
+    boss_rest: { layer: "things", draw(g, t, now, w, v) {
+      const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
+      if (!img) return;
+      shade(t.x, t.y, t.rig === "mumbler" ? 44 : 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
+      if (t.rig === "nasnas" && v && v.adv && v.adv.shine) v.adv.shine.push({ x: t.x, y: t.y - 14, r: 80, k: 0.5 }); // (two pale faces in a dark marsh)
+    } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */
     court_stone: { layer: "things", draw(g, t, now, w, v) {
       const x = Math.round(t.x), y = Math.round(t.y), calm = wantsCalm(), T = v && v.adv ? v.adv.time : 0, up = !t.secret && !t.lit;
       shade(x, y, 23, 6);
+      const own = DRAWN.witness && want("boss/stone_witness/court_stone.png");
+      if (own) { // (its lowest 4 px are in the ground, so it stands on its own row)
+        const c = clear.get(t.id) || { k: 1, at: now }, to = hides(t, 56, 42, v && v.me, (v && v.zones) || []) ? 0.45 : 1;
+        c.k += Math.max(-1, Math.min(1, to - c.k)) * Math.min(1, Math.max(0, now - c.at) / 120); c.at = now; clear.set(t.id, c);
+        ctx.globalAlpha = c.k; ctx.drawImage(own, (t.heard ? 2 : up ? 1 : 0) * 64, 0, 64, 42, x - 32, y - 41, 64, 42); ctx.globalAlpha = 1;
+        if (t.heard && t.word) wordAt(t.word, x, y - 13, 34, 15, GOLD_LIT, t.peace ? 9 : T - (t.cutAt ?? -9));
+        if (up) readMe(x, y, y - 40, now, calm);
+        return;
+      }
       ctx.fillStyle = LINE; ctx.fillRect(x - 23, y - 31, 46, 33); ctx.fillStyle = "#ab947a"; ctx.fillRect(x - 22, y - 30, 44, 31);
       ctx.fillStyle = "#fdcbb0"; ctx.fillRect(x - 22, y - 30, 44, 4); ctx.fillStyle = "#966c6c"; ctx.fillRect(x - 22, y - 26, 44, 1); ctx.fillRect(x - 22, y - 1, 44, 2);
       ctx.fillStyle = up || t.heard ? "#45293f" : "#966c6c"; ctx.fillRect(x - 19, y - 23, 38, 19); // (the face where words were)
@@ -201,6 +247,9 @@ export function rigDrawer({ ctx, want }) {
     /** Writing on its hand or its chest: only the light and the signs, the stone under it is its own. */
     old_words: { layer: "things", draw(g, t, now) {
       const x = Math.round(t.x), y = Math.round(t.y), top = t.chest ? y - 32 : y - 18;
+      const own = DRAWN.witness && !t.chest && want("boss/stone_witness/hand_words.png");
+      if (own) { ctx.drawImage(own, 0, 0, 40, 20, x - 20, y - 29, 40, 20); readMe(x, y, y - 35, now, wantsCalm()); return; } // (close above the hand, whose top is 11 px up)
+      if (DRAWN.witness && t.chest) { rows(x, top + 2, 34, 3, GOLD_LIT, 1, true); readMe(x, y, y - 34, now, wantsCalm(), x + 29); return; } // (gold in the stone itself, as in the stones of his court)
       ctx.fillStyle = LINE; ctx.fillRect(x - 19, top - 1, 38, 17); ctx.fillStyle = "#45293f"; ctx.fillRect(x - 18, top, 36, 15);
       rows(x, top + 2, 30, 3, "#ffffff"); readMe(x, y, t.chest ? y - 34 : top - 6, now, wantsCalm(), t.chest ? x + 29 : x);
     } },
@@ -210,8 +259,9 @@ export function rigDrawer({ ctx, want }) {
   // El Testigo's writing (STAND-INS: plain strokes, no letters of anybody's; the words themselves are the player's own)
   const GOLD_LIT = "#fbff86";
   /** Rows of short strokes, long and short by turns, like a tally. */
-  function rows(x, y, w, n, hex, alpha = 1) {
+  function rows(x, y, w, n, hex, alpha = 1, cut = false) { // (`cut`: each stroke in a dark groove of its own)
     ctx.globalAlpha = alpha; ctx.fillStyle = hex;
+    if (cut) { rows(x - 1, y - 1, w, n, LINE); rows(x + 1, y + 1, w, n, LINE); rows(x + 1, y - 1, w, n, LINE); rows(x - 1, y + 1, w, n, LINE); ctx.fillStyle = hex; }
     for (let r = 0; r < n; r++) for (let u = 0, i = r; u < w - 3; i++) { const l = 3 + ((i * 5 + r * 3) % 4); ctx.fillRect(Math.round(x - w / 2) + u, y + r * 5, Math.min(l, w - u), 2); u += l + 3; }
     ctx.globalAlpha = 1;
   }
@@ -244,9 +294,11 @@ export function rigDrawer({ ctx, want }) {
   /** The carving that lights up along each limb folded away: five gold strokes up its side (`age`: s since the last one folded). */
   function cutLight(rig, S, age, calm) {
     (S.still || []).forEach((id, i, all) => {
-      const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * (l.back ? 37 : 30));
+      if (DRAWN.witness && !WITNESS.limbs[id].back) return; // (its own seams are lit)
+      const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * ((l.back ? 37 : 30) + (rig.def.foldOut || 0)));
       if (late < 0.35) return; // (once it is up against the pillar)
-      for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
+      // (the drawn body: closer together, clear of the word in a stone behind him)
+      for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(DRAWN.witness ? rig.y - 12 - q * 6 : rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
     });
   }
   /** A word on its way from where it was read to the witness's ear. */
@@ -291,21 +343,22 @@ export function rigDrawer({ ctx, want }) {
         const q = z.flight || { ux: 0, uy: 0, i: 0 }, size = Math.min(2, q.i);
         if (!falling) falling = [[36, 26, 9], [30, 22, 8], [22, 17, 6]].map(([w, h, top], n) => temple(block({ w, h, top, seed: 91 + n, steps: [[5, top], [0, h - top]] })));
         const left = z.warn - z.t;
-        if (left > 0 && left < 0.5 && !calm) { const u = left / 0.5, x = z.x - q.ux * u * 46, y = z.y + 8 - q.uy * u * 46 - Math.round(Math.sin(Math.PI * Math.min(1, u * 1.15)) * (34 - size * 8) + u * u * 60); shade(z.x - q.ux * u * 46, z.y + 6 - q.uy * u * 46, 13 - size * 3, 4); blit(falling[size], x, y); }
-        else if (left <= 0) { const k = clamp01(-left / 0.55); ctx.globalAlpha = 1 - k * k; if (k < 0.45) blit(falling[size], z.x, z.y + 8); for (let i = 0; i < 6; i++) { const a = i * 1.05 + z.id, r = z.r * (0.4 + 0.9 * k), b = 5 - size - Math.round(k * 2); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9) - 1, b + 2, b + 2); ctx.fillStyle = i % 2 ? "#fdcbb0" : "#ab947a"; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9), b, b); } ctx.globalAlpha = 1; }
+        if (left > 0 && left < 0.5 && !calm) { const u = left / 0.5, x = z.x - q.ux * u * 46, y = z.y + 8 - q.uy * u * 46 - Math.round(Math.sin(Math.PI * Math.min(1, u * 1.15)) * (34 - size * 8) + u * u * 60); shade(z.x - q.ux * u * 46, z.y + 6 - q.uy * u * 46, 13 - size * 3, 4); if (!DRAWN.witness || !ART.falling(z, u, x, y)) blit(falling[size], x, y); }
+        else if (left <= 0 && !(DRAWN.witness && ART.landed(z, calm))) { const k = clamp01(-left / 0.55); ctx.globalAlpha = 1 - k * k; if (k < 0.45) blit(falling[size], z.x, z.y + 8); for (let i = 0; i < 6; i++) { const a = i * 1.05 + z.id, r = z.r * (0.4 + 0.9 * k), b = 5 - size - Math.round(k * 2); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9) - 1, b + 2, b + 2); ctx.fillStyle = i % 2 ? "#fdcbb0" : "#ab947a"; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9), b, b); } ctx.globalAlpha = 1; }
       }
-      if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist" || z.move === "golem_throw" || z.move === "chip_hop") && z.landed) { // the ground splits
+      if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist" || z.move === "golem_throw" || z.move === "chip_hop") && z.landed && !(DRAWN.witness && ART.landed(z, calm))) { // the ground splits
         const k = clamp01((z.t - z.warn) / 0.5); ctx.globalAlpha = 1 - k; ctx.fillStyle = LINE;
         const n = z.move === "witness_crack" ? 4 : 7;
         for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + z.id; let x = z.x, y = z.y; for (let s = 0; s < z.r; s += 3) { const w = a + Math.sin(s * 0.7 + i) * 0.7; x += Math.cos(w) * 3; y += Math.sin(w) * 2.1; ctx.fillRect(Math.round(x), Math.round(y), s < z.r * 0.4 ? 3 : 2, 1); } }
         ctx.globalAlpha = 1;
       }
-      if (z.move === "witness_sweep" && z.landed && !calm) { // dust thrown along the arc
+      if (z.move === "witness_sweep" && z.landed && !calm && !DRAWN.witness) { // dust thrown along the arc
         const k = clamp01((z.t - z.warn) / 0.35), a0 = Math.atan2(z.dy, z.dx); ctx.globalAlpha = 1 - k;
         for (let i = 0; i < 9; i++) { const a = a0 - z.half + (i / 8) * 2 * z.half, r = z.r * (0.62 + 0.3 * k); ctx.fillStyle = i % 2 ? ROCK[4] : ROCK[5]; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + Math.sin(a) * r - k * 8), 3, 2); }
         ctx.globalAlpha = 1;
       }
     }
+    if (DRAWN.witness) ART.trails(now);
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
     for (const z of v.zones || []) if (!z.waiting) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
     for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }

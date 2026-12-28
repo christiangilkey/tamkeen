@@ -12,7 +12,7 @@ import { DARK_SHARE, darkShare, rimPixels } from "./darkrim.js";
 import { hitRim, lightenBody } from "./hitlook.js";
 import { appAway } from "./away.js";
 import { loreDone, loreWait } from "./loreload.js";
-import { artWaits } from "./artgate.js";
+import { artWaits, shownFile } from "./artgate.js";
 
 export const ART = new URL("../../game-art/", import.meta.url).href;
 const images = new Map();   // file -> Promise<HTMLImageElement | null>
@@ -133,6 +133,7 @@ export const artStats = { warm: new Set(), held: 0 };
  * PATIENCE.tries more tries for want of a network; until then the drawing waiting for it waits. `ahead`: for a scene
  * not on screen yet (warmArt): fetched only when nothing else waits; asked for again without, it moves up. */
 export function loadImage(file, ahead = false) {
+  file = shownFile(file);
   if (artWaits(file)) { settled.set(file, null); return NOT_YET; } // (a new level picture whose switch is off: as if it weren't there; artgate.js)
   const failed = failedAt.get(file);
   if (images.has(file) && !(failed && Date.now() - failed > FORGET_MS)) {

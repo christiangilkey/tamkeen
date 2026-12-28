@@ -101,7 +101,7 @@ function leapt(ctx, s) {
   if (o && along > 24 && along < z.len + 20 && across1 <= HALVES.meet) {
     const x = o.x, y = o.y;
     drop(ctx); if (it === f) api.moveTo(x, y);
-    s.mode = "whole"; s.at = T; s.hits = 0; f.act = null; show(f).met = { x, y, at: T };
+    s.mode = "whole"; s.at = T; s.hits = 0; f.act = null; show(f).met = { x, y, at: T }; show(f).metAt = T;
     f.nextAt = Math.max(f.nextAt, T + (s.times ? HALVES.wholeS : HALVES.whole1) + 0.8);
     once(s, "toldWhole", () => { if (!a.met.has("nasnas")) api.event({ kind: "say", text: "They ran into each other. Now!", taught: "nasnas" }); });
     return;
@@ -113,7 +113,7 @@ export const HALVES_TICK = {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
     if (api.hz.partFog && a.hazard) api.hz.partFog(a.hazard, { x: me.x, y: me.y, r: HALVES.clear * Math.min(1, (T - (s.from = s.from == null ? T : s.from)) / 1.2) });
-    if (!s.mode) { s.mode = "splits"; s.at = T; f.nextAt = T + 1; }
+    if (!s.mode) { s.mode = "splits"; s.at = T; f.nextAt = T + 1; v.came = T; v.side = me.x < f.x ? -1 : 1; } // (came, side, metAt, sits: only for the drawing, advboss-nasnas-draw.js)
     if (v.met && T - v.met.at > 0.5) v.met = null;
     if (s.leapt && T > s.leapt.at + 0.1) leapt(ctx, s);
     if (s.mode === "whole") {
@@ -132,6 +132,8 @@ export const HALVES_TICK = {
     v.halves = "flesh"; v.t = 0;
     let b = otherOf(a, f);
     if (!b) { s.mode = "splits"; s.at = T; return true; } // (worn down and up again: its other half comes back)
+    if (Math.abs(f.x - b.x) > 8) v.side = f.x < b.x ? -1 : 1; // (on which side of the other this half is)
+    show(b).sits = !!s.act2 && !!s.perch;
     b.hp = f.hp; b.max = f.max; b.nextAt = Math.min(b.nextAt, s.turnAt);
     if (a.picked == null) { const db = away(b, me), other = a.engaged === f.id ? db + 8 < d : a.engaged === b.id ? d + 8 < db : true; if (other) a.engaged = db < d ? b.id : f.id; } // (the aim goes to the one you walk up to; a tap picks one, as always)
     if (!s.act2 && f.hp <= f.max * HALVES.half && !busy(a, f, b)) { s.act2 = true; s.perch = null; s.movedAt = -1e9; }
