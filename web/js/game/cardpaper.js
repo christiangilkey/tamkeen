@@ -10,7 +10,7 @@ export const scaleOf = (w, h) => (w >= 330 && h >= 370 ? 3 : 2);
 export const sheetOf = (cardW, cardH, foot, s) => ({ w: Math.floor(cardW / s), h: Math.floor((cardH + foot) / s) });
 
 /** (prototype battle_stone) On the stone wall the card's pixels are the wall's own: whole on every screen (game/stonelook.js --st). */
-const stepIn = (el) => { const wrap = el.closest && el.closest(".stone"); return wrap ? parseFloat(wrap.style.getPropertyValue("--st")) || 0 : 0; };
+const stepIn = (el) => { const wrap = el.closest && el.closest(".stone"); return wrap ? parseFloat(wrap.style.getPropertyValue("--art")) || 0 : 0; };
 
 /** An answer's words in its button: as large as fit (the word 16 px, the line under it 12), on two lines before they are ever cut. */
 export function fitLabel(x) {

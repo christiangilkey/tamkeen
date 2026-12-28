@@ -1,19 +1,23 @@
-// Where everything lies on the stone and bronze battle screen (prototype battle_stone; the owner, 2026-12-28), in game
-// pixels: one is 3 px of the screen, or the nearest size that is whole on this screen (stepOf). One screen for every kind of
+// Where everything lies on the stone and bronze battle screen (prototype battle_stone; the owner, 2026-12-28), in
+// steps: one is 3 px of the screen, or the nearest size that is whole on this screen (stepOf). One screen for every kind of
 // battle: stonelook.js paints the wall by it, css/stone.css puts the page's own buttons and words on it. Pure: no page here.
 //
 // The owner's rules: at least GAP between any two parts (8 px of quiet stone); one row while fighting, Jump and the 48 px
 // Auto aim; one row over an open card; the vine frieze whole or not at all. The numbers are the artist's
 // (battle-ui NOTES.md), made to follow the screen's size.
 
+/** How many px of the screen one pixel of the pieces has: the only place that says so. The positions below are in steps of UNIT
+ *  px whatever this is, so pieces drawn finer (2) need only this number and the new sheet: see inArt. */
+export const ART = 3;
+export const UNIT = 3;
 export const GAP = 3;           // 9 px
 export const FRIEZE = { w: 69, h: 14 };
 export const TOP = 22;          // the frame's first row: the names and the bars are above it
 const PIC = 27;                 // the picture's first row
 export const CARD = { w: 33, h: 46 }; // a card of the hand, in its own pixels
 
-/** The screen's size of a game pixel: 3 px, whole on this screen whatever its density. */
-export const stepOf = (dpr = 1) => Math.max(1, Math.round(3 * dpr)) / dpr;
+/** The screen's size of `px`, whole on this screen whatever its density. */
+export const stepOf = (dpr = 1, px = UNIT) => Math.max(1, Math.round(px * dpr)) / dpr;
 /** Is the picture beside the buttons (a computer, a phone on its side) or over them? As app.css's own rules say it. */
 export const isWide = (w, h) => w >= 900 || (w > h && h <= 560);
 
@@ -41,9 +45,9 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
   const mid = boss ? 35 : Math.floor(Wl / 2) - 16, bar = boss ? 30 : Math.min(41, mid - 5);
-  L.me = box(2, 2, mid - 5, 6);
+  L.me = box(2, 2, mid + 9, 6); // (its team's dots end over the pause, which hangs a pixel lower than the artist's for them)
   L.meBar = box(2, 10, bar, 6);
-  L.pause = pause ? box(mid, 8, 11, 9) : null;
+  L.pause = pause ? box(mid, 9, 11, 9) : null;
   L.foeBar = boss ? box(mid + 14, 10, Wl - 17 - mid - 14, 6) : box(Wl - 23 - bar, 10, bar, 6);
   L.foe = box(mid + 14, 2, Wl - 17 - mid - 14, 6);
   L.notches = boss ? [1, 2].map((n) => L.foeBar.x + Math.floor(((L.foeBar.w - 1) * n) / 3)) : [];
@@ -131,8 +135,16 @@ export function mirrored(L) {
   if (L.answers) M.answers = L.answers.map((r) => flip(r, L.W));
   return M;
 }
+/** The same in pixels of the pieces, `k` of them to a step (1 while both are 3 px): every edge on a whole one. */
+export function inArt(L, k) {
+  const at = (r) => { const x = Math.round(r.x * k), y = Math.round(r.y * k); return { ...r, x, y, w: Math.round((r.x + r.w) * k) - x, h: Math.round((r.y + r.h) * k) - y }; };
+  const M = { ...L, k, W: Math.round(L.W * k), H: Math.round(L.H * k) };
+  for (const n of [...RECTS, "lamp", "pool"]) if (L[n]) M[n] = at(L[n]);
+  for (const n of ["answers", "reliefs"]) if (L[n]) M[n] = L[n].map(at);
+  return M;
+}
 /** The parts one sees, for the gaps between them: those of the wall, not what lies on the picture or on a slab. */
 export function partsOf(L) {
-  const top = [["me", { x: L.me.x, y: L.me.y, w: Math.max(L.me.w, L.meBar.w), h: 14 }], ["foe", { x: Math.min(L.foe.x, L.foeBar.x), y: 2, w: Math.max(L.foe.w, L.foeBar.w), h: 14 }]];
-  return [...top, ...["pause", "exit", "frame", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "turn", "match", "secs", "hints", "slab"].filter((k) => L[k]).map((k) => [k, L[k]])];
+  const top = [["me", { ...L.me, y: 3, h: 3 }], ["meBar", { ...L.meBar, y: 2, h: 14 }], ["foe", { x: Math.min(L.foe.x, L.foeBar.x), y: 2, w: Math.max(L.foe.w, L.foeBar.w), h: 14 }]];
+  return [...top, ...["pause", "exit", "frame", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "turn", "match", "secs", "hints", "slab"].filter((k) => L[k]).map((k) => [k, L[k]])]; // (a name and its bar are one part)
 }

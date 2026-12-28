@@ -71,6 +71,7 @@ import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
 import { endWall, stoneLook } from "./stonelook.js";
+import { ART as STONE_PX } from "./stonelayout.js";
 import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -381,7 +382,7 @@ export function runLiveBattle(setup, vocab) {
     tag.title = t("Raids are new. Found a problem?");
     (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
   }
-  const canvas = $("canvas");
+  const canvas = $(".lb-arena canvas");
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
 
@@ -2308,7 +2309,7 @@ export function runLiveBattle(setup, vocab) {
       const pk = alive.join();
       if (pips.dataset.k !== pk) {
         pips.dataset.k = pk;
-        pips.innerHTML = STONE ? alive.map((up) => `<i class="st-dot${up ? "" : " out"}"></i>`).join("") : alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
+        pips.innerHTML = STONE ? alive.map((up) => `<i class="sb-dot${up ? "" : " out"}"></i>`).join("") : alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
         pips.title = t("{0} of {1} still standing", alive.filter(Boolean).length, alive.length);
       }
     }
@@ -3546,7 +3547,8 @@ export function runLiveBattle(setup, vocab) {
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
-      CARDS ? t("{0} cards answered in fights", answers.cards || 0) : `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
+      STONE && ADV ? "" : CARDS ? t("{0} cards answered in fights", answers.cards || 0) : // (Adventure says its cards itself, below)
+        `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
       pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",
       pay.tags.includes("comeback") ? icon("trophy") + " Won from the brink: the Champion colouring and the move Second Wind are now open." : "",
@@ -3585,19 +3587,19 @@ export function runLiveBattle(setup, vocab) {
     box.prepend(canvas);
     let was = "";
     const lay = () => {
-      const st = stone.step(), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
-      const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(3, Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
-      card.style.width = `${(W - 4) * st}px`;
+      const st = stone.step(), n = (v) => Math.round((v * 3) / STONE_PX), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
+      const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(n(3), Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
+      card.style.width = `${(W - 2 * n(2)) * st}px`;
       card.style.minHeight = "";
-      card.style.maxHeight = `${Math.floor(full.h / st - foot - 24) * st}px`;
+      card.style.maxHeight = `${Math.floor(full.h / st - foot - n(24)) * st}px`;
       const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.floor((full.h / st - high) / 2) : Math.floor(full.h / st) - foot - high) * st;
-      Object.assign(card.style, { left: `${x + 2 * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
-      Object.assign(canvas.style, { left: `${x}px`, top: `${y - 20 * st}px` });
+      Object.assign(card.style, { left: `${x + n(2) * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
+      Object.assign(canvas.style, { left: `${x}px`, top: `${y - n(20) * st}px` });
       const key = `${W}/${high}/${y}`;
       if (key === was) return;
       was = key;
       endLight();
-      endLight = endWall(canvas, { W, H: 20 + high + (wide ? 3 : foot + 1), slab: { x: 2, y: 20, w: W - 4, h: high }, mood: won ? "win" : "lose", step: st, calm: calm() });
+      endLight = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood: won ? "win" : "lose", step: st, calm: calm() });
     };
     lay();
     const seen = new ResizeObserver(lay);
@@ -3640,14 +3642,15 @@ export function runLiveBattle(setup, vocab) {
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
     const dw = sw * dpr, dh = sh * dpr;
+    const LOW = STONE ? 132 : 160; // (the stone frame takes some height on a small phone: the creatures stay as big as they were)
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
+    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < LOW))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
-        if (best && (w < 220 || h < 160)) break;
+        if (best && (w < 220 || h < LOW)) break;
         const off = Math.abs(Math.max(w, h) - VIEW_LONG);
         if (!best || off < best.off) best = { px, off };
       }
@@ -3657,7 +3660,7 @@ export function runLiveBattle(setup, vocab) {
       // closer to match: a creature is as big on the screen as before, still small next to the houses and trees.
       if (SMALL) {
         for (let px = zoom + 1; px <= 12 && Math.round((zoom * 2) / 3) < best.px; px++) {
-          if (Math.floor(dw / px) < 220 || Math.floor(dh / px) < 160) break; // (never too small a window on the world)
+          if (Math.floor(dw / px) < 220 || Math.floor(dh / px) < LOW) break; // (never too small a window on the world)
           zoom = px;
         }
       }

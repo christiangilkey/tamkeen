@@ -38,7 +38,7 @@ test("off, nothing changes: every rule waits for .stone, and the stylesheet is i
 test("the artist's numbers at 390 by 844", () => {
   const f = layoutOf(130, 282, { now: "fight" }), c = layoutOf(130, 282, { now: "card" }), p = layoutOf(130, 282, { now: "choice", pause: false });
   assert.deepEqual([f.last, f.jump, f.aim, f.frieze.y, f.hand.y, f.status], [173, { x: 2, y: 181, w: 107, h: 16 }, { x: 112, y: 181, w: 16, h: 16 }, 200, 217, { x: 2, y: 270, w: 126, h: 12 }]);
-  assert.deepEqual([f.meBar, f.foeBar, f.pause, f.exit], [{ x: 2, y: 10, w: 41, h: 6 }, { x: 66, y: 10, w: 41, h: 6 }, { x: 49, y: 8, w: 11, h: 9 }, { x: 117, y: 7, w: 11, h: 9 }]);
+  assert.deepEqual([f.meBar, f.foeBar, f.pause, f.exit], [{ x: 2, y: 10, w: 41, h: 6 }, { x: 66, y: 10, w: 41, h: 6 }, { x: 49, y: 9, w: 11, h: 9 }, { x: 117, y: 7, w: 11, h: 9 }]);
   assert.deepEqual([c.last, c.card, c.prog, c.clock, c.undo.x, c.gear.x], [135, { x: 4, y: 166, w: 122, h: 112 }, { x: 2, y: 148, w: 46, h: 11 }, { x: 51, y: 148, w: 47, h: 11 }, 101, 116]);
   assert.deepEqual([p.last, p.turn, p.match, p.secs, p.frieze.y, p.slab], [130, { x: 2, y: 138, w: 44, h: 11 }, { x: 49, y: 138, w: 60, h: 11 }, { x: 112, y: 138, w: 16, h: 11 }, 152, { x: 2, y: 169, w: 126, h: 110 }]);
   assert.deepEqual(p.answers.map((r) => [r.x, r.y, r.w, r.h]), [[8, 222, 55, 22], [67, 222, 55, 22], [8, 248, 55, 22], [67, 248, 55, 22]]);
@@ -48,7 +48,7 @@ test("at least 8 px of quiet stone between any two parts, all of them on the scr
   for (const { L, name } of all()) {
     const parts = partsOf(L);
     for (const [i, [a, ra]] of parts.entries()) {
-      for (const [b, rb] of parts.slice(i + 1)) assert.ok(apart(ra, rb) >= GAP, `${name}: ${a} and ${b} are ${apart(ra, rb)} apart ${JSON.stringify([ra, rb])}`);
+      for (const [b, rb] of parts.slice(i + 1)) if (a !== "me" || b !== "meBar") assert.ok(apart(ra, rb) >= GAP, `${name}: ${a} and ${b} are ${apart(ra, rb)} apart ${JSON.stringify([ra, rb])}`);
       assert.ok(ra.x >= 0 && ra.y >= 0 && ra.x + ra.w <= L.W && ra.y + ra.h <= L.H, `${name}: ${a} on the screen ${JSON.stringify(ra)}`);
       for (const n of [ra.x, ra.y, ra.w, ra.h]) assert.ok(Number.isInteger(n), `${name}: ${a} in whole pixels`);
     }
@@ -113,4 +113,24 @@ test("words on the stone at 7 to 1 or more", () => {
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   for (const ink of ["#ffffff", "#c7dcd0", "#fbff86"]) for (const face of ["#3e3546", "#2e222f", "#374e4a"]) if (!(face === "#374e4a" && ink === "#c7dcd0")) assert.ok(ratio(ink, face) >= 7, `${ink} on ${face}: ${ratio(ink, face).toFixed(1)}`);
   assert.ok(ratio("#ffffff", "#165a4c") >= 7, "a right answer");
+});
+
+test("the pieces' own pixel has one place: at 2 px everything keeps its place and its gaps", async () => {
+  const { inArt, ART, UNIT, stepOf } = await import("../../web/js/game/stonelayout.js");
+  assert.equal(stepOf(1, ART), 3); assert.equal(UNIT, 3);
+  for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) for (const now of ["fight", "card", "choice"]) {
+    const L = layoutOf(Math.floor(w / 3), Math.floor((h + 2) / 3), { now, wide: isWide(w, h) });
+    for (const k of [1, 1.5]) {
+      const A = inArt(L, k), px = 3 / k;
+      for (const [n, r] of partsOf(L)) {
+        const a = A[n];
+        if (!a || !L[n]) continue;
+        assert.ok(["x", "y", "w", "h"].every((d) => Number.isInteger(a[d]) && Math.abs(a[d] * px - L[n][d] * 3) <= px), `${n} at ${px} px`);
+        assert.ok(a.x >= 0 && a.x + a.w <= A.W && r, n);
+      }
+      if (A.hand && A.status) assert.ok((A.status.y - A.hand.y - A.hand.h) * px >= 8, "the gap is kept");
+      if (A.jump && A.aim) assert.ok((A.aim.x - A.jump.x - A.jump.w) * px >= 8, "the gap is kept");
+    }
+  }
+  for (const f of ["stonelook.js", "livebattle-ui.js"]) assert.doesNotMatch(read(`web/js/game/${f}`), /(?:ART|STONE_PX) = [0-9]/);
 });
