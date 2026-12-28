@@ -1328,8 +1328,8 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rp-dock.papyrus .pc-band { position: absolute; z-index: 1; top: calc(9 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(14 * var(--pc-s)); display: flex; align-items: center; justify-content: space-between; gap: var(--s-8);
   color: var(--papyrus-name); font-family: var(--fun-font); font-size: var(--fs-14); line-height: 1; pointer-events: none; }
 .live-wrap .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(27 * var(--pc-s)); }
-.live-wrap .rp-dock.papyrus .pc-band strong { min-width: 0; font-weight: 700; }
-.live-wrap .rp-dock.papyrus .pc-band span { flex: none; font-size: var(--fs-12); }
+.live-wrap .rp-dock.papyrus .pc-band strong { flex: 0 1 auto; min-width: 0; font-weight: 700; }
+.live-wrap .rp-dock.papyrus .pc-band > span { flex: none; margin-inline-start: auto; font-size: var(--fs-12); }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-card .rv-kind { display: none; } /* (in the band) */
 .live-wrap .rp-dock.papyrus .rv-docked .rv-timer { top: calc(23 * var(--pc-s)); inset-inline: calc(12 * var(--pc-s)); height: 4px; }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-front { padding-top: var(--s-12); }
@@ -1343,6 +1343,8 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-no { --cut: var(--pc-no); }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-yes { --cut: var(--pc-yes); }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-actions button small { opacity: 1; }
+/* marked and on its way: nothing is left to press but the skipping (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-away .rv-docked .rv-actions { visibility: hidden; }
 /* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
 .rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
 .rp-dock.pc-fly > .rp-check { z-index: 7; }

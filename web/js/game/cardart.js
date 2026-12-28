@@ -84,8 +84,8 @@ const T = 16;
 /** Where along a side of `n` tiles its torn one stands: never beside a corner; -1 for a side too short to have one. */
 export const tornAt = (n, k) => (n < 5 ? -1 : Math.min(n - 3, Math.max(2, Math.round((n - 1) * k))));
 /** The card's sheet, `w` x `h` game pixels (34 at the least): the nine tiles, three torn edges, the name's band (`band`), and
- *  the element's seal over the band's start (`rtl`: its other end). */
-export function paper(w, h, element = "", { band = true, rtl = false } = {}) {
+ *  the seal of element `seal` over the band's start (`rtl`: its other end). */
+export function paper(w, h, element = "", { band = true, seal = element, rtl = false } = {}) {
   const f = part("frame_front", element);
   if (!f || w < 34 || h < 34) return null;
   const c = canvasOf(w, h), g = c.getContext("2d"), nx = Math.ceil(w / T), ny = Math.ceil(h / T);
@@ -96,11 +96,11 @@ export function paper(w, h, element = "", { band = true, rtl = false } = {}) {
   for (let j = 1; j < ny - 1; j++) { edge("", 0, T, 0, j * T); edge(j === ry && "frame_front_tear_r", 2 * T, T, w - T, j * T); }
   for (const [sx, x] of [[0, 0], [2 * T, w - T]]) for (const [sy, y] of [[0, 0], [2 * T, h - T]]) { g.clearRect(x, y, T, T); g.drawImage(f, sx, sy, T, T, x, y, T, T); }
   if (band) {
-    const b = part("name_band", element), bw = w - 18, seal = element && part(`seal_${element}`);
+    const b = part("name_band", element), bw = w - 18, wax = seal && part(`seal_${seal}`);
     g.drawImage(b, 0, 0, 6, 14, 9, 9, 6, 14);
     g.drawImage(b, 6, 0, 36, 14, 15, 9, bw - 12, 14);
     g.drawImage(b, 42, 0, 6, 14, 9 + bw - 6, 9, 6, 14);
-    if (seal) g.drawImage(seal, rtl ? w - 7 - 16 : 7, 8);
+    if (wax) g.drawImage(wax, rtl ? w - 7 - 16 : 7, 8);
   }
   return c;
 }

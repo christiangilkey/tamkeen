@@ -92,7 +92,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
 /**
  * The show of the battle on screen (livebattle-ui.js makes it, and `close`s it with the battle).
  *   quiz()        the engine's open question, or null
- *   element(q)    the element of its attack ("" none)
+ *   element(q)    the element of its attack ("" none); glow(q) the one its border shines in (its creature's, for a plain attack)
  *   name(q)       its name, for the card's band
  *   button(q)     the attack's button, or null
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
@@ -103,7 +103,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   sound(kind)   game.js sfx
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, name = () => "", back: worn = () => "", button, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
@@ -116,10 +116,10 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
   const run = (el, frames, ms, easing = "ease-out") => {
     if (!el || !el.animate) return null;
     const a = el.animate(frames, { duration: ms, easing, fill: "forwards" });
-    moving.add(a);
-    a.finished.catch(() => {}).then(() => moving.delete(a));
+    moving.add(a); // (kept when it has ended: it still holds the card where it left it, until `still` takes it off)
     return a;
   };
+  const still = (a) => { a.cancel(); moving.delete(a); };
   /** Wait `ms`, or until a press skips it. */
   const pause = (ms) => (skipped ? Promise.resolve() : new Promise((done) => { wake = done; later(done, ms); }));
   const skip = (e) => {
@@ -147,6 +147,7 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
   };
   const mid = () => { const s = spot || { x: 0, y: 0 }; return { x: s.x, y: s.y - SMALL.h / 2 }; };
   const fly = (on) => { if (dock) dock.classList.toggle("pc-fly", on); };
+  const away = (on) => { if (dock) dock.classList.toggle("pc-away", on); }; // (its card has left the table: the buttons with it)
   const next = () => cards.find((c) => !c.joined);
   /** What lies on the table: the reviewer's card, or a practice question's box over it. */
   const table = () => (dock && dock.classList.contains("rp-held") && dock.querySelector(".rp-check")) || big;
@@ -187,7 +188,7 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
     open() {
       show.end();
       const q = quiz();
-      own = element(q);
+      own = glow(q);
       kind = worn();
       tint = tintOf(own);
       wax = seals(q) || [];
@@ -205,11 +206,12 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
     in(card, el = null) {
       big = card;
       if (el) dock = el;
-      dressCard(dock, { element: own, name: name(quiz()) });
+      dressCard(dock, { element: own, seal: element(quiz()), name: name(quiz()) });
       card.querySelector?.(".pc-seals")?.remove();
       const row = wax.length ? sealRow(quiz()) : null;
-      if (row) card.append(row);
-      for (const a of moving) a.cancel();
+      const band = row && card.querySelector(".pc-band");
+      if (row) (band ? band.lastChild.before(row) : card.append(row));
+      for (const a of [...moving]) still(a);
       drop();
       const waits = next();
       if (waits && waits.dealt) { waits.turned = -1; return false; }
@@ -218,12 +220,12 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
       c.dealt = true;
       c.at = clock();
       sound("tick");
-      if (calm()) { const a = run(card, [{ opacity: 0 }, { opacity: 1 }], SHOW.fade); if (a) a.finished.then(() => a.cancel()).catch(() => {}); return true; }
+      if (calm()) { const a = run(card, [{ opacity: 0 }, { opacity: 1 }], SHOW.fade); if (a) a.finished.then(() => still(a)).catch(() => {}); return true; }
       const w = origin && way(card, origin, origin.w);
       const start = w ? `translate(${w.x}px, ${w.y}px) scale(${w.sx}) rotate(${origin.turn || -12}deg)` : "translateY(60%) scale(.6) rotate(-6deg)";
       fly(true);
       const a = run(card, [{ transform: start }, { transform: `translate(${w ? -w.x * 0.02 : 0}px, ${w ? -w.y * 0.03 : -8}px) scale(1.03) rotate(1.5deg)`, offset: 0.72 }, { transform: "none" }], SHOW.deal, "cubic-bezier(.2, .8, .3, 1)");
-      if (a) a.finished.then(() => { a.cancel(); if (!marked && back < 0) fly(false); }).catch(() => {});
+      if (a) a.finished.then(() => { still(a); if (!marked && back < 0) fly(false); }).catch(() => {});
       return true;
     },
     /** The word is shown: the small card turns with the big one. */
@@ -240,10 +242,11 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
       if (marked) return marked;
       const ms = clock() - turnedAt;
       const m = { ms, fast: ms < CARD_FAST_MS, last: lastCard(quiz()) };
-      m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); } r(); }; });
+      m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); } r(); }; });
       marked = m;
       skipped = false;
       listen(true);
+      away(true);
       m.done = play(m, at);
       return m;
     },
@@ -263,10 +266,10 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
       listen(false);
       drop();
       fly(false);
+      away(false);
       if (wake) wake();
       wake = null;
-      for (const a of moving) a.cancel();
-      moving.clear();
+      for (const a of [...moving]) still(a);
       cards = []; lit = -1; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },
     /** The attack's first blow landed at (x, y): the broken seals show there what was in them. */
@@ -293,31 +296,31 @@ export function newCardShow({ quiz, element, name = () => "", back: worn = () =>
      *  head, its middle (world); `view` {x, y, w, h}: the part of the world on screen. */
     draw(ctx, at, view) {
       if (!cards.length) return;
-      const now = clock(), still = calm();
+      const now = clock(), quiet = calm();
       const half = SMALL.w / 2 + 2 + ((cards.length - 1) * SMALL.apart) / 2;
       spot = { x: Math.max(view.x + half, Math.min(view.x + view.w - half, at.x)), y: Math.max(view.y + SMALL.h + 3, at.top - SMALL.gap) }; // (the card's foot)
       if (!from && origin && worldOf) from = worldOf(origin);
       const start = from || { x: at.x, y: view.y + view.h + SMALL.h };
-      const burn = lit >= 0 ? clamp((now - lit) / (still ? SHOW.fade : SHOW.burn)) : 0;
+      const burn = lit >= 0 ? clamp((now - lit) / (quiet ? SHOW.fade : SHOW.burn)) : 0;
       cards.forEach((c, i) => {
         const f = fanSpot(i, cards.length);
         let px = spot.x + f.x, py = spot.y + f.y, alpha = 1;
-        if (still) alpha = clamp((now - c.at) / SHOW.fade) * (1 - burn);
+        if (quiet) alpha = clamp((now - c.at) / SHOW.fade) * (1 - burn);
         else {
           const k = out((now - c.at) / SHOW.deal);
           if (lit < 0) py += Math.round(Math.sin(now / 420 + i));
           px = start.x + (px - start.x) * k;
           py = start.y + (py - start.y) * k - Math.sin(k * Math.PI) * 10;
         }
-        if (back >= 0 && !still) { const k = clamp((now - back) / SHOW.back) ** 2; px += (start.x - px) * k; py += (start.y - py) * k; alpha = 1 - k * 0.8; }
+        if (back >= 0 && !quiet) { const k = clamp((now - back) / SHOW.back) ** 2; px += (start.x - px) * k; py += (start.y - py) * k; alpha = 1 - k * 0.8; }
         if (alpha <= 0) return;
         ctx.save();
         ctx.globalAlpha *= alpha;
-        const turned = c.turned < 0 ? turnAt(-1) : turnAt(still ? 1e6 : now - c.turned);
-        smallCard(ctx, Math.round(px), Math.round(py), turned, still ? 0 : burn, own, kind);
-        if (turned.wide > 0.6) smallSeals(ctx, Math.round(px), Math.round(py), wax.slice(0, SEALS_SEEN), still ? 0 : burn);
+        const turned = c.turned < 0 ? turnAt(-1) : turnAt(quiet ? 1e6 : now - c.turned);
+        smallCard(ctx, Math.round(px), Math.round(py), turned, quiet ? 0 : burn, own, kind);
+        if (turned.wide > 0.6) smallSeals(ctx, Math.round(px), Math.round(py), wax.slice(0, SEALS_SEEN), quiet ? 0 : burn);
         ctx.restore();
-        if (burn > 0 && !still) for (const s of sparksAt(i, burn, { x: px, y: py - SMALL.h / 2 }, { x: at.x, y: at.mid })) {
+        if (burn > 0 && !quiet) for (const s of sparksAt(i, burn, { x: px, y: py - SMALL.h / 2 }, { x: at.x, y: at.mid })) {
           ctx.fillStyle = tint[s.bright ? 1 : 0];
           ctx.fillRect(s.x, s.y, s.bright ? 2 : 1, s.bright ? 2 : 1);
         }

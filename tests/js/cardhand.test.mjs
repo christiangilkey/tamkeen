@@ -71,7 +71,7 @@ test("a card that filled and went off isn't played again as the finger lets go; 
 });
 
 test("big enough for a thumb: strips 76 by 96 at the least, side by side with no gap", () => {
-  assert.match(PART, /grid-template-columns: repeat\(4, minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)\)[^}]*gap: 0;/);
+  assert.match(PART, /grid-auto-columns: minmax\(76px, calc\(31 \* var\(--lh-px\)\)\)[^}]*gap: 0;/);
   const px = [...PART.matchAll(/--lh-px: ([\d.]+)px/g)].map((m) => Number(m[1]));
   assert.equal(px.length, 3); for (const p of px) assert.ok(46 * p + 12 >= 96, `${p}`);
   assert.ok((360 - 16) / 4 >= 76);

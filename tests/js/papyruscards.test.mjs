@@ -235,3 +235,17 @@ test("the cards start from any control as it stands: a flat button, or a leaning
   assert.equal(placeOf(null), null);
   assert.equal(placeOf(el({}, { getBoundingClientRect: () => ({ width: 0 }) }), styleOf), null);
 });
+
+test("a card laid down again is there to be seen: nothing of the last one's going stays on it", async () => {
+  const st = stage({ quiz: { card: true, need: 2, got: 0 } }), { show, go } = st, held = new Set();
+  // (an animation that ends stays on the element, `fill: forwards`, until it is cancelled: as browsers do)
+  const el = { ...card(), getBoundingClientRect: () => ({ left: 0, top: 400, width: 300, height: 300 }), style: {}, querySelector: () => null,
+    animate(frames, o) { assert.equal(o.fill, "forwards"); let end; const a = { frames, finished: new Promise((r) => { end = r; }), finish: () => end(), cancel: () => { held.delete(a); } }; held.add(a); return a; } };
+  const unseen = () => [...held].some((a) => a.frames[a.frames.length - 1].opacity === 0);
+  show.open(); show.docked(null); show.in(el); await go(1000); show.turn(); await go(100);
+  const fast = show.mark(); assert.ok(fast.fast); for (const a of held) a.finish(); await go(600); await settled(fast.done); assert.ok(unseen()); fast.over();
+  show.in(el); assert.equal(unseen(), false, "marked too quickly: the next card");
+  await go(500); show.turn(); await go(2000); const m = show.mark(); for (const a of held) a.finish(); await go(600); await settled(m.done); m.over();
+  st.set({ card: true, need: 2, got: 1 }); show.in(el); assert.equal(unseen(), false, "a finishing move's next card");
+  show.end(); assert.equal(held.size, 0); show.close();
+});

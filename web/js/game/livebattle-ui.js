@@ -896,6 +896,7 @@ export function runLiveBattle(setup, vocab) {
     back: () => (backsOn() ? wornBack(getGame()).art : ""),
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
+    glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
@@ -2334,7 +2335,7 @@ export function runLiveBattle(setup, vocab) {
   let moveEls = [];
   const charging = new Set(); // (cards_hand) the fingers whose card charges, or did: letting go is no second press
   const fingers = HAND ? handFingers({
-    strips: () => moveEls.map((m) => m.btn.getBoundingClientRect()),
+    strips: () => moveEls.map((m) => { const r = m.btn.getBoundingClientRect(); return r.width ? r : { left: 1e6, right: 1e6, top: 0, bottom: 0 }; }), // (an empty place isn't in the hand)
     can: (i) => !!(moveEls[i] && moveEls[i].id),
     hold: (i, id) => { if (press(moveEls[i].place.slot, { pointer: id })) charging.add(id); },
     drop: (id) => { charging.delete(id); if (pressing && pressing.pointer === id) letGo(true); },

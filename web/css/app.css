@@ -6414,15 +6414,15 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
    overlaps in it (cardhand.js). The strips are what a finger touches, 76 by 96 at the least. The art team's card is 33 by 46
    game pixels (cardart.js), --lh-px px each; everything on it is placed in those. Dark ink on papyrus, 7 to 1. */
 .live-wrap.cards-hand { --lh-px: 3px; --lh-high: calc(46 * var(--lh-px) + 12px); }
-.live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-template-columns: repeat(4, minmax(76px, calc(31 * var(--lh-px)))); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
-  height: var(--lh-high); max-height: none; padding: 0 var(--s-8); margin-top: var(--s-8); touch-action: none; clip-path: inset(-96px -8px -8px -8px); }
+.live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(76px, calc(31 * var(--lh-px))); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
+  height: var(--lh-high); max-height: none; padding: 0 var(--s-8); margin-top: var(--s-8); touch-action: none; clip-path: inset(-96px -24px -8px -24px); }
 .live-wrap.cards-hand.cards-hand .lb-side .lb-move { display: block; height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; touch-action: none; animation: none; user-select: none; -webkit-user-select: none; }
-.cards-hand .lb-moves .lb-move:is(::before, ::after) { display: none; }
+.live-wrap.cards-hand.cards-hand .lb-side .lb-move::before, .live-wrap.cards-hand.cards-hand .lb-side .lb-move::after { content: none; display: none; }
 .cards-hand .lb-moves .lb-move:active:not(:disabled) { transform: none; }
 .lh-card { --lean: 0deg; --low: 0px; position: absolute; isolation: isolate; top: 0; left: 50%; margin-left: calc(-16.5 * var(--lh-px)); box-sizing: border-box; width: calc(33 * var(--lh-px)); height: calc(46 * var(--lh-px));
   background: var(--lh-face, none) center / 100% 100% no-repeat; color: var(--papyrus-ink); image-rendering: pixelated; direction: ltr;
   transform: translateY(var(--low)) rotate(var(--lean)); transform-origin: 50% 130%; transition: transform .12s ease-out; }
-.cards-hand .lb-move.empty .lh-card { visibility: hidden; }
+.live-wrap.cards-hand.cards-hand .lb-side .lb-move.empty { display: none; }
 .cards-hand .lb-move:nth-child(1) .lh-card { --lean: -6deg; --low: 8px; }
 .cards-hand .lb-move:nth-child(2) .lh-card { --lean: -2deg; }
 .cards-hand .lb-move:nth-child(3) .lh-card { --lean: 2deg; }
@@ -6446,7 +6446,7 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -6deg; }
 .cards-hand .lh-card strong.wrap { white-space: normal; overflow-wrap: normal; }
 .cards-hand .lh-card strong.slim { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.02em; }
 .cards-hand .lh-card .lb-pill { display: none; } /* (its seal and its border say it; its title too) */
-.cards-hand .lh-card .lb-sub { position: absolute; inset-inline: calc(5 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
+.cards-hand .lh-card .lb-sub { position: absolute; left: calc(5 * var(--lh-px)); right: calc(6 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
 .cards-hand .lh-card :is(.lb-cd, .lh-rest) { display: flex; align-items: center; gap: var(--lh-px); font-family: var(--ui-font); font-size: var(--fs-14); font-weight: 700; line-height: 1; color: var(--papyrus-ink); font-variant-numeric: tabular-nums; }
 .cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before, .cards-hand .lh-rest:not(:empty)::before { content: ""; display: block; flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: var(--lh-sign) center / 100% 100% no-repeat; }
 .cards-hand .lh-rest:not(:empty)::before { background-image: var(--lh-wait); }
@@ -6463,8 +6463,8 @@ html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -6deg; }
 .pc-more { font-size: var(--fs-12); font-weight: 700; color: var(--papyrus-ink); text-shadow: none; }
 .pc-dot { flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: center / 100% 100% no-repeat; }
 .cards-hand .lh-card .pc-more { padding: 0 var(--lh-px); background: var(--papyrus); }
-.pc-seals, .pc-seals:hover:not(:disabled) { position: absolute; z-index: 2; top: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); min-width: 44px; min-height: 44px; padding: var(--s-4) var(--s-8); border: 0; background: none; }
-.pc-note { position: absolute; z-index: 4; left: 50%; bottom: var(--s-8); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12); border-radius: var(--r-s);
+.pc-seals, .pc-seals:hover:not(:disabled) { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-block: calc(-1 * var(--s-12)); padding: 0; border: 0; background: none; pointer-events: auto; }
+.pc-note { position: absolute; z-index: 4; left: 50%; top: var(--s-8); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12); border-radius: var(--r-s);
   background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); white-space: pre-line; pointer-events: none; }
 .pc-note[hidden] { display: none; }
 /* resting: face down and low, its seconds on its back */
