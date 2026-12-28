@@ -19,7 +19,10 @@ These come first. Where the older rules further down name other colours (`#120c1
 redrawn sprites use the nearest ramp below instead. Chris's words: "Remember, I want all sprites to use this color
 pallete now", and "Please remember all of this for the future".
 
-**Palette: Resurrect 64, and nothing else.** Every pixel of every sprite is one of these 64 colours (Aseprite palette
+**Palette: Resurrect 64 plus 4, and nothing else.** (2026-12-27, Chris: "You can add about 4 colors to the palette for
+the whole game, that's fine." The four are the last in the list: golden tan `d4ac6a` for sand and straw, mid brown
+`855341` for paths, trunks and leather, deep warm green `2a6a3c` and mid warm green `3a8443` for grass and leaves.
+There are no others.) Every pixel of every sprite is one of these 68 colours (Aseprite palette
 file: `game/palette-resurrect64.gpl`). Check each export by script and expect "0 colours off palette".
 
 ```
@@ -29,9 +32,10 @@ ea4f36 f57d4a ae2334 e83b3b fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb
 547e64 92a984 b2ba90 0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2 323353 484a77 4d65b4 4d9be6
 8fd3ff 45293f 6b3e75 905ea9 a884f3 eaaded 753c54 a24b6f cf657f ed8099 831c5d c32454
 f04f78 f68181 fca790 fdcbb0
+d4ac6a 855341 2a6a3c 3a8443
 ```
 
-**A test enforces this** (`tests/test_art_palette.py`, tool `tools/game_art/palette_gate.py`): a picture in `web/game-art/` with an opaque pixel off these 64 colours fails. Old art (listed in `game/art-gate/old-art.txt`, a list that only gets shorter) is never reused, copied, edited or matched: it is remade (Chris, 2026-12-25); the original ground tiles stay; and nobody may grant an exception.
+**A test enforces this** (`tests/test_art_palette.py`, tool `tools/game_art/palette_gate.py`): a picture in `web/game-art/` with an opaque pixel off these 68 colours fails. Old art (listed in `game/art-gate/old-art.txt`, a list that only gets shorter) is never reused, copied, edited or matched: it is remade (Chris, 2026-12-25); the original ground tiles stay; and nobody may grant an exception.
 
 Its ramps, darkest first (mix across them for hue-shifted shading: dark ends lean violet, light ends warm):
 
@@ -43,6 +47,9 @@ Its ramps, darkest first (mix across them for hue-shifted shading: dark ends lea
 | Red to gold (fire, rust) | `6e2727 b33831 ea4f36 f57d4a` and `ae2334 e83b3b fb6b1d f79617 f9c22b` |
 | Brown to tan (skin, wood, leather) | `7a3045 9e4539 cd683d e6904e fbb954` |
 | Olive (moss, old brass) | `4c3e24 676633 a2a947 d5e04b fbff86` |
+| Warm green (grass and leaves; light last) | `165a4c 2a6a3c 3a8443 a2a947` |
+| Sand | `ab947a d4ac6a fdcbb0` |
+| Earth and wood | `4c3e24 855341 966c6c` or `d4ac6a` last |
 | Green (leaves, grass) | `165a4c 239063 1ebc73 91db69 cddf6c` |
 | Grey green (lichen, sage) | `313638 374e4a 547e64 92a984 b2ba90` |
 | Teal (water, sea) | `0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2` |

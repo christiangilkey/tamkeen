@@ -5,12 +5,9 @@ import assert from "node:assert/strict";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import * as AR from "../../web/js/game/advareas.js";
 import * as HZ from "../../web/js/game/advhazards.js";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
-const PAL = new Set(("2e222f 3e3546 625565 966c6c ab947a 694f62 7f708a 9babb2 c7dcd0 ffffff 6e2727 b33831 ea4f36 f57d4a ae2334 e83b3b " +
-  "fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb954 4c3e24 676633 a2a947 d5e04b fbff86 165a4c 239063 1ebc73 91db69 cddf6c " +
-  "313638 374e4a 547e64 92a984 b2ba90 0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2 323353 484a77 4d65b4 4d9be6 8fd3ff 45293f 6b3e75 905ea9 " +
-  "a884f3 eaaded 753c54 a24b6f cf657f ed8099 831c5d c32454 f04f78 f68181 fca790 fdcbb0").split(" "));
+const PAL = new Set(readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").match(/#[0-9a-f]{6}/g).map((c) => c.slice(1))); // (the one palette file)
 const NEW = AR.AREA_IDS.filter((id) => !AR.AREAS[id].built);
 const dressed = (id, seed = 11, variant = null) => {
   const a = AR.AREAS[id];
@@ -40,7 +37,7 @@ test("every area has its row: a theme that exists, the run order, its look, its 
     assert.ok(battlemap.THEMES[a.theme], `${id}: theme ${a.theme}`);
     assert.ok(a.name && a.feel && a.word.length >= 2, id);
     assert.ok(a.variants.length >= (a.hidden ? 1 : 2), `${id}: 2-3 variants`);
-    for (const c of a.ramps) assert.ok(PAL.has(c), `${id}: ${c} is Resurrect 64`);
+    for (const c of a.ramps) assert.ok(PAL.has(c), `${id}: ${c} is in the game's palette`);
     assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive", "adv_starts"].includes(a.flag), id);
     // (a starting area made from what is already there, prototype adv_starts: tier 1, a first area's guardian borrowed
     // until it has its own; its own rules are tests/js/advstarts.test.mjs)

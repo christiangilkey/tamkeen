@@ -1,5 +1,5 @@
 GIMP Palette
-Name: Resurrect 64 (Tamkeen sprites, 2026-12-04)
+Name: Resurrect 64 plus 4 (Tamkeen sprites, 2026-12-04; the 4 since 2026-12-27)
 Columns: 8
 #
  46  34  47	#2e222f
@@ -66,3 +66,7 @@ Columns: 8
 246 129 129	#f68181
 252 167 144	#fca790
 253 203 176	#fdcbb0
+212 172 106	#d4ac6a
+133  83  65	#855341
+ 42 106  60	#2a6a3c
+ 58 132  67	#3a8443
