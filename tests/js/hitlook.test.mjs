@@ -2,6 +2,7 @@
 // them over or hides their drawn blow (motiondraw.js), and a hit lights them up in their own colours (hitlook.js).
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { install } from "./minicanvas.mjs";
 
 const kept = new Map();
@@ -90,6 +91,12 @@ test("two steps lighter is a lighter colour of the game's, and the lightest stay
     assert.ok(PALETTE.includes(to.map((n) => n.toString(16).padStart(2, "0")).join("")));
     assert.ok(lumOf(...to) > lumOf(...v) || to === v, `${c} -> ${to}`);
   }
+});
+
+test("in a fight a hit shows over a flying pose too, and with the switch off nothing asks for it", () => {
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /body\.fly && winged && !hit \?/);
+  assert.equal(ui.match(/feature\("creatures_new_art"\) \? hits\(/g).length, 2);
 });
 
 const pixels = async (look, pose) => { const c = await composeCreature(look, pose); return { w: c.width, d: c.getContext("2d").getImageData(0, 0, c.width, c.height).data }; };

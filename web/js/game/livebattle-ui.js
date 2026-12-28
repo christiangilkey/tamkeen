@@ -1964,7 +1964,7 @@ export function runLiveBattle(setup, vocab) {
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
     const blow = DRAWN.pose(side, f.look, c, i, body); // (its own drawn attack, where it has one: drawnattack.js)
     const turn = strides(side, f.look, blow || c.act || c.air || c.thrown || c.dashing || (body && body.fly) ? null : !!c.moving, now, (p) => creatureFrame(side, f, i, p));
-    const pose = blow || turn || (body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
+    const pose = blow || turn || (body && body.fly && winged && !hit ? animAt(f.look, "fly", now) // (in the air on its own wings)
       : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open", hit }
       : c.air ? animAt(f.look, dashOf(f.look), now) : c.thrown ? { anim: "idle", frame: 0, act: "hurt", t: 0, eyes: "open", hit }
       : c.moving ? animAt(f.look, c.dashing ? dashOf(f.look) : "walk", now) : animAt(f.look, "idle", now, side === "me" ? 0 : 1));
