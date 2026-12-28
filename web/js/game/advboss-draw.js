@@ -216,11 +216,11 @@ export function rigDrawer({ ctx, want }) {
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
     magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
-    /** What a boss that came out of something leaves where it stood (bossart.js SCENES): the Marid's lamp. */
+    /** What a boss that came out of something leaves where it stood (bossart.js SCENES): the Marid's lamp; the Mumbler, lying there. */
     boss_rest: { layer: "things", draw(g, t, now, w, v) {
-      const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(A.file);
+      const A = SCENES[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
       if (!img) return;
-      shade(t.x, t.y, 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
+      shade(t.x, t.y, t.rig === "mumbler" ? 44 : 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
     } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
     /** A stone of its court (STAND-IN: a plain slab): blank; lit with writing, to be read; or with the word that was read there. */

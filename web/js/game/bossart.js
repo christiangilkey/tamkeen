@@ -8,6 +8,7 @@ export const BOSS_ART = {
   witness: { dir: "boss/stone_witness/", files: ["parts/block_base", "parts/block_cap", "parts/block_chest", "parts/block_head", "parts/limb_foot", "parts/limb_lower", "parts/limb_upper", "parts/limb_upper_lit", "parts/limb_lower_lit",
     "disc", "stamp_burst", "crack", "sweep_dust", "disc_dust", "steps", "court_stone", "hand_words", "fold_dust", "wake_dust", "plinth"] },
   marid: { dir: "boss/marid_lamp/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "rise", "turn", "bolt", "burst", "burst_small", "sky_bolt", "rod_dust"] },
+  mumbler: { dir: "boss/mumbler_long/", files: ["idle", "move", "listen", "warn", "attack_slam", "attack_rush", "attack_murmur", "turn", "open", "idle2", "move2", "tilt2", "slam2", "rush2", "murmur2", "ache", "rise", "rest", "slam_dust", "chain", "chain_heap"] },
 };
 export const bossArtFiles = (id = null) => Object.values(id ? { [id]: BOSS_ART[id] } : BOSS_ART).flatMap((b) => b.files.map((f) => `${b.dir}${f}.png`));
 /** Whether this file is one of them: only these are ever asked for. */
@@ -22,6 +23,7 @@ export const ATTACK_ART = {
   witness_crack: { file: `${W}crack.png`, w: 32, h: 24, at: [16, 12], frames: [0, 1, 2, 3], s: 0.5 },
   witness_rocks: { file: `${W}steps.png`, w: 48, h: 48, at: [24, 40], frames: [3, 4, 5], s: 0.55, rows: 3, falls: [0, 1, 2], drop: 8 },
   marid_throw: { file: "boss/marid_lamp/rod_dust.png", w: 44, h: 44, at: [22, 24], frames: [0], s: 0.4, drop: 4 },
+  mumbler_slam: { file: "boss/mumbler_long/slam_dust.png", w: 64, h: 64, at: [32, 34], frames: [0, 1, 2], s: 0.7, drop: 4 },
 };
 /** A cloud thrown up along the way of something that moves (`gap`), or once at one spot. */
 export const TRAIL_ART = {
@@ -40,19 +42,21 @@ export const HIT_GAP = 1000, HIT_MS = 180;
 export const lightAt = (ms) => ms >= 0 && ms < HIT_MS;
 export const LIGHTER = { "6e2727": "9e4539", "7a3045": "9e4539", "9e4539": "cd683d", cd683d: "e6904e", e6904e: "fdcbb0",
   "323353": "484a77", "484a77": "4d65b4", "4d65b4": "4d9be6", "4d9be6": "8fd3ff", "0b5e65": "0b8a8f", "0b8a8f": "0eaf9b", "0eaf9b": "30e1b9", "30e1b9": "8ff8e2" }; // (stone's; then the Marid's skin and his smoke)
+/** The Mumbler's: his grey hide and his ears. */
+export const GREY_LIGHTER = { "3e3546": "625565", "625565": "7f708a", "7f708a": "9babb2", "9babb2": "c7dcd0", c7dcd0: "ffffff", "6b3e75": "905ea9", "905ea9": "a884f3", a884f3: "eaaded" };
 /** The same, on a canvas's own dots (RGBA). */
-export function lighten(data) {
+export function lighten(data, map = LIGHTER) {
   const hex = (n) => n.toString(16).padStart(2, "0");
-  for (let i = 0; i < data.length; i += 4) { const to = data[i + 3] && LIGHTER[hex(data[i]) + hex(data[i + 1]) + hex(data[i + 2])]; if (to) for (let k = 0; k < 3; k++) data[i + k] = parseInt(to.slice(k * 2, k * 2 + 2), 16); }
+  for (let i = 0; i < data.length; i += 4) { const to = data[i + 3] && map[hex(data[i]) + hex(data[i + 1]) + hex(data[i + 2])]; if (to) for (let k = 0; k < 3; k++) data[i + k] = parseInt(to.slice(k * 2, k * 2 + 2), 16); }
   return data;
 }
 const litten = new WeakMap();
 /** A whole strip one step lighter, made once. */
-export function litOf(img) {
+export function litOf(img, map = LIGHTER) {
   let c = litten.get(img); if (c) return c;
   c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const g = c.getContext("2d"); g.drawImage(img, 0, 0);
-  try { const d = g.getImageData(0, 0, c.width, c.height); lighten(d.data); g.putImageData(d, 0, 0); } catch { /* (no reading a canvas here: as it is) */ }
+  try { const d = g.getImageData(0, 0, c.width, c.height); lighten(d.data, map); g.putImageData(d, 0, 0); } catch { /* (no reading a canvas here: as it is) */ }
   litten.set(img, c); return c;
 }
 
@@ -62,6 +66,7 @@ export function litOf(img) {
  * `calm`: with less movement asked for, only these. `spot`: that first picture stays on the ground for good (`boss_rest`). */
 export const SCENES = {
   marid: { file: "boss/marid_lamp/rise.png", w: 142, h: 127, at: [48, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
+  mumbler: { file: "boss/mumbler_long/rise.png", rest: "boss/mumbler_long/rest.png", w: 212, h: 181, at: [116, 177], frames: 8, in: 1.1, out: 0.7, calm: [0, 4, 7] }, // (a grey heap that gets up, and lies down again; `rest`: with all four ears)
 };
 /** Which picture of its coming or going a boss wears, or null: neither (it fights). `came`: when it woke (undefined: not
  * yet, it waits as its first picture), `now`: the fight's clock; `leaveT`: 0 to 1 as it goes, null while it doesn't. */

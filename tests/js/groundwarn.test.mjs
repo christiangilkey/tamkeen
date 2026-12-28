@@ -158,7 +158,7 @@ test("which attacks: every one of a normal enemy's that hurts; none of a guardia
   for (const id of G.GROUND_MOVES) assert.ok(FOE_MOVES.some((m) => m.id === id) && G.lookOfMove(id), id);
 });
 test("a boss joins by listing its move", () => {
-  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid)_/.test(id)), [], "El Testigo and the Marid are the only ones so far");
+  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid|mumbler)_/.test(id)), [], "El Testigo, the Marid and the Mumbler are the only ones so far");
   G.BOSS_GROUND.tidal_slam = "ember";
   assert.ok(G.takesMove("tidal_slam")); assert.equal(G.lookOfMove("tidal_slam", "tide").id, "ember");
   delete G.BOSS_GROUND.tidal_slam;

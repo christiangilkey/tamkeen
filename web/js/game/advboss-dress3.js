@@ -161,6 +161,7 @@ export function dressLast({ ctx, want, puff, half, jag }) {
       },
     },
     thing(t, now) {
+      if (t.kind === "hear_chain" && t.draw && t.draw(t.c, t.now)) return true;
       if (t.kind === "hear_chain") { chain(t.c, now, t.now); return true; }
       if (t.kind === "junk_piece") { // where it fell; it shakes while the spark is in it
         const q = t.q, k = clamp((t.now - q.at) / 0.4), x = q.from.x + (q.x - q.from.x) * k, y = q.from.y + (q.y - 12 - q.from.y) * k - 16 * Math.sin(Math.PI * k), shake = q.hid && !wantsCalm() ? Math.sin(now / 40) * 2 : 0;
