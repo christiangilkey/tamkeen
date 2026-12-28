@@ -224,7 +224,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       const w = origin && way(card, origin, origin.w);
       const start = w ? `translate(${w.x}px, ${w.y}px) scale(${w.sx}) rotate(${origin.turn || -12}deg)` : "translateY(60%) scale(.6) rotate(-6deg)";
       fly(true);
-      const a = run(card, [{ transform: start }, { transform: `translate(${w ? -w.x * 0.02 : 0}px, ${w ? -w.y * 0.03 : -8}px) scale(1.03) rotate(1.5deg)`, offset: 0.72 }, { transform: "none" }], SHOW.deal, "cubic-bezier(.2, .8, .3, 1)");
+      const a = run(card, [{ transform: start }, { transform: `translate(${w ? -w.x * 0.02 : 0}px, ${w ? -w.y * 0.03 : -8}px) scale(1.03) rotate(1.5deg)`, offset: 0.72 }, { transform: "none" }], SHOW.deal, "cubic-bezier(.4, .2, .3, 1)"); // (its way from the hand is seen; it can be pressed and read all along)
       if (a) a.finished.then(() => { still(a); if (!marked && back < 0) fly(false); }).catch(() => {});
       return true;
     },
