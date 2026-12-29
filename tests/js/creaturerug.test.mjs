@@ -213,3 +213,13 @@ const pad = read("web/js/gamepad.js");
   assert.match(pad, /const rug = rugOut\(\);\n\s*if \(rug\) \{ rug\.dispatchEvent\(new Event\("rugclose"\)\); return; \}/, "B rolls it up");
   assert.match(pad, /\|\| rv : rugOut\(\) \|\| document;/, "the highlight stays among its things");
 });
+
+test("the creature always stands on its rug or right beside it, and it never lies up behind it (the hub, 2026-12-29: one lay over the pond, away from the creature)", () => {
+  const pond = []; for (let y = 4; y < 62; y += 6) for (let x = 120; x < 200; x += 6) pond.push({ x, y });
+  const stalls = [{ x: 210, y: 20, w: 40, h: 50 }, { x: 255, y: 20, w: 40, h: 50 }, { x: 10, y: 0, w: 90, h: 60 }];
+  for (const still of [false, true]) for (const x of [40, 100, 160, 220, 280]) for (const y of [62, 76, 90, 104, 126]) {
+    const p = ask({ at: { x, y }, boxes: stalls, spots: pond, still, faces: [{ x: 230, y: 88, w: 14, h: 13 }] }), to = p.to || { x, y }, r = p.rect, why = JSON.stringify([x, y, still, p.form, r, p.to]);
+    const front = r.y + footOf(r.h, p.word) - 42; // (where the things on it begin)
+    assert.ok(r.y + r.h >= to.y - 6, `not up behind it: ${why}`); if (!still) assert.ok(Math.max(0, r.x - to.x - 24, to.x - 24 - r.x - r.w) <= 17 && front - to.y <= 17, `right beside it: ${why}`);
+  }
+});

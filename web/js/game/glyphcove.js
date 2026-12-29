@@ -100,12 +100,13 @@ export const COVE_PIECES = [
 // can walk to the front of it. And maybe we should put something there in its place") ----------
 /** Pieces as they are with it: `art` (game-art path, a whole winter picture `_snow` beside it), size, foot, windows. The round house a
  * little east of the gate and beyond it; the fish stand at the square's far edge, its counter to the stones; the washing on the
- * grass behind it. */
+ * grass across the garden from the balcony house. */
 const REDONE = {
   tiny_hut: { art: "village/tiny_hut", w: 45, h: 40, glows: [[14, 25]] },
   round_house: { art: "village/round_house", x: 123, y: 141, w: 48, h: 51, glows: [[9, 35.5], [36, 35.5]], block: 12 },
-  fish_stall: { art: "village/fish_stall", x: 150, y: 66, w: 46, h: 41, glows: [[40.5, 18.5]], block: 9 },
-  laundry: { x: 152, y: 25 },
+  fish_stall: { art: "village/fish_stall", x: 150, y: 66, w: 46, h: 41, glows: [[40.5, 18.5, 26, 0.85]], block: 9,
+    keeper: { art: "muffle/herald.png", x: 25, y: 18, box: [8, 14, 35, 24] } }, // (the seller behind the counter: the middle of the face, and the opening it shows through)
+  laundry: { x: 311, y: 138 },
 };
 const REDONE_PIECES = COVE_PIECES.map((p) => (REDONE[p.id] ? { ...p, ...REDONE[p.id] } : p));
 /** The props that change with it: the barrel off the stand's place; where the stand was, a bench beside a flower bed, facing the

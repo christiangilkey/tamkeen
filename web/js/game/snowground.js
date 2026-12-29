@@ -8,11 +8,11 @@ import { hash, roll, soft } from "./groundrules.js";
 
 const T = 16, S0 = 0xe6eef8, S1 = 0xcad8ec, S2 = 0xa8bedc, WHITE = 0xffffff, FROST = 0xc2e0f2, FROST_2 = 0xe8f6fc;
 /** THE TABLE of the grounds snow spills onto: `most` how far a tongue reaches (px), `share` of the path's width it may cover
- * on either side at most, `clumps` a small heap on the path now and then. Another ground: another row. */
+ * on either side at most. Another ground: another row. */
 export const LIPS = {
-  dirt: { most: 5, share: 0.2, clumps: true },
-  packed_earth: { most: 5, share: 0.2, clumps: true },
-  bare_ground: { most: 5, share: 0.2, clumps: true },
+  dirt: { most: 5, share: 0.2 },
+  packed_earth: { most: 5, share: 0.2 },
+  bare_ground: { most: 5, share: 0.2 },
 };
 /** Grounds that meet each other by these rules: no line of shade between them. */
 export const WINTRY = new Set(["snow", "ice", ...Object.keys(LIPS)]);
@@ -61,13 +61,13 @@ export function winterOver(plan, x0, y0, w, h, { lows, deep, get, put }) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = at(x, y), X = x0 + x, Y = y0 + y;
       if (un[i]) {
-        const dd = d[i]; if (dd > 9.5) continue;
+        const dd = d[i]; if (dd > 6) continue;
         const room = most[Math.max(0, Math.min(rows - 1, Y >> 4)) * cols + Math.max(0, Math.min(cols - 1, X >> 4))] || 3.2, n1 = soft(s + 601, X, Y, 15), n3 = soft(s + 603, X, Y, 34);
         const wide = Math.min(room, 0.4 + 4.4 * Math.max(0, Math.min(1, (n1 - 0.52) / 0.4)) * Math.max(0, Math.min(1, (n3 - 0.3) / 0.3)) + 1.3 * soft(s + 602, X, Y, 5));
         if (dd <= wide) {
           const thin = wide - dd < 1; if (thin && roll(s + 611, X, Y) < 0.4) continue; // (earth shows through at the thin end)
           put(x, y, !thin && n1 > 0.74 && roll(s + 612, X, Y) < 0.3 ? WHITE : thin || roll(s + 613, X, Y) < 0.22 ? S1 : S0);
-        } else if (dd > 4 && dd < 9 && room > 4.9 && LIPS[ids[g[i]]].clumps && n3 > 0.55) { const c = soft(s + 604, X, Y, 5); if (c > 0.86) put(x, y, c < 0.9 ? S1 : S0); }
+        }
       } else if (is[i] && ds[i] < 1.6 + soft(s + 602, X, Y, 5) && roll(s + 614, X >> 1, Y) < 0.65 && get(x, y) === S0) put(x, y, S1); // (the soft blue shade)
     }
   }

@@ -2041,7 +2041,7 @@ export function habitat() {
         try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
       }, 500);
     }
-    if (inHall() && championOn()) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate)
+    if (inHall() && championOn() && !rug) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate; it would lie over the words on the creature's rug)
     if (pending && (pendingT -= dt) < 0) { pendingT = 0.5; if (!document.querySelector(OVERLAYS)) settle(); }
   }
 

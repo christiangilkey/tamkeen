@@ -108,9 +108,10 @@ function ground({ at, body = 48, tallBody = 40, count = 3, wide: least = 50, wor
   };
   const order = (list) => (rtl ? [...list].reverse() : list);
   const pet = { x: at.x - body / 2 + 4, y: at.y - tallBody, w: body - 8, h: tallBody + 2 };
-  const apart = (r) => Math.hypot(Math.max(0, r.x - pet.x - pet.w, pet.x - r.x - r.w), 1.5 * Math.max(0, r.y - at.y, pet.y - r.y - r.h));
+  const apart = (r) => Math.hypot(Math.max(0, r.x - pet.x - pet.w, pet.x - r.x - r.w), 1.5 * Math.max(0, tall(r).y - at.y, pet.y - r.y - r.h)); // (one in front begins where its things do: they stand up from it)
   const cloth = (r) => ({ x: r.x, y: r.y, w: r.w, h: END });
-  const beside = (r) => (meets(cloth(r), pet) || meets(tall(r), pet) ? null : { cost: apart(r) });
+  // (never up behind it, away from its feet: the owner's hub, 2026-12-29, of one that lay over the pond above the creature)
+  const beside = (r) => (meets(cloth(r), pet) || meets(tall(r), pet) || r.y + r.h < at.y - 6 ? null : { cost: apart(r) });
   /** The rug at r with its things on it, the creature's place the `k`th of them. */
   const lay = (form, r, to = null, k = -1, foot = FOOT) => ({ form, rect: r, word, wide, foot, things: order(middles(r.x + si, n, wide).filter((_, i) => i !== k)).map((x) => ({ x, y: r.y + foot, w: wide, rect: r })), to });
   return { at, body, n, wide, h, si, still, reach, near, clear, seen, behind, wet, whole, places, apart, beside, lay, x0, x1, FOOT };
@@ -155,7 +156,7 @@ function over(sizes) {
   const found = [];
   for (const least of [true, false]) { // (a face only when there is no place without one, and then as few as can be)
     for (const size of sizes) {
-      const dear = (g, r) => { const n = g.seen(r); return least && n ? null : 150 * n + hidden(g.near, r) / 25 + hidden(g.near, g.whole(r)) / 100 + g.wet(r) * 12 + 15 * g.behind(r).length + (r.y + r.h < g.at.y - 8 ? 90 : 0) + (g.h <= SMALL ? 12 : 0); };
+      const dear = (g, r) => { const n = g.seen(r); return least && n ? null : 150 * n + hidden(g.near, r) / 25 + hidden(g.near, g.whole(r)) / 100 + g.wet(r) * 30 + 2.5 * Math.max(0, g.at.y - r.y - g.FOOT) + 15 * g.behind(r).length + (r.y + r.h < g.at.y - 8 ? 90 : 0) + (g.h <= SMALL ? 12 : 0); };
       const p = row(size, dear);
       if (p) found.push(p);
       const g = ground(size), q = g.places((r) => { const c = g.beside(r), more = c && c.cost <= BESIDE ? dear(g, r) : null; return more === null ? null : { cost: c.cost + more + 10 }; })[0];
@@ -165,7 +166,7 @@ function over(sizes) {
   }
   const p = row({ ...sizes[sizes.length - 1], reach: () => true }, () => 0); // (hemmed in: it comes as near its place as it can)
   if (p) return { ...p, over: true };
-  const g = ground(sizes[sizes.length - 1]), spot = g.places((r) => ({ cost: g.apart(r) }))[0]; // (never so far in the game: a window too small for any of them)
+  const g = ground(sizes[sizes.length - 1]), spot = g.places((r) => ({ cost: g.apart(r) + (r.y + r.h < g.at.y - 6 ? 500 : 0) }))[0]; // (never so far in the game: a window too small for any of them)
   return { ...g.lay("short", spot ? spot.r : { x: g.x0, y: sizes[0].view.y, w: g.x1 - g.x0, h: SMALL }), over: true };
 }
 /** Where a finger presses thing `g` (all of it, its word too). */
