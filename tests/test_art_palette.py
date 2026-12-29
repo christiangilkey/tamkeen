@@ -158,6 +158,26 @@ def test_gate_the_ground_colours_are_for_hills_and_grounds_only(world) -> None:
     assert sorted(f.split(":")[0] for f in rep.failures) == ["adventure/cliffs/meadow_top.png", "battle/terrain/prop_bush.png", "boss/green.png"]
 
 
+def test_gate_ten_live_grounds_large_pictures_keep_their_own_tiles_colours_and_nothing_else_does(world) -> None:
+    # Chris approved these grounds in the game's own live colours (December 2026); why: palette_gate.LIVE_LOOK.
+    assert sorted(G.LIVE_LOOK) == sorted([f"battle/surface/{g}{n}.png" for g in "ash coals dirt forest_floor high ice mud sand snow tall_grass".split() for n in ("", "_2")]
+                                         + [f"battle/things/tall_tuft_today_{n}.png" for n in range(6)])
+    art, gate = world
+    mud, ash = (0x2A, 0x1C, 0x1C), (0x14, 0x10, 0x18)
+    tiles = {f"battle/terrain/{g}_fill.png": png(art / "battle" / "terrain" / f"{g}_fill.png", c) for g, c in (("mud", mud), ("ash", ash))}
+    (gate / G.GROUND).write_text("".join(f"{G.fingerprint(raw)}  {rel}\n" for rel, raw in tiles.items()), encoding="utf-8")
+    (art / "battle" / "terrain" / "grass.png").unlink()
+    png(art / "battle" / "surface" / "mud.png", mud, RED)
+    assert G.check(art, gate).failures == []
+    png(art / "battle" / "surface" / "mud_2.png", ash)     # another ground's colour
+    png(art / "battle" / "surface" / "ash.png", ash, PINK) # its own and one that is nobody's
+    png(art / "battle" / "surface" / "peat.png", mud)      # not one of the ten
+    png(art / "boss" / "mud.png", mud)
+    assert sorted(f.split(":")[0] for f in G.check(art, gate).failures) == ["battle/surface/ash.png", "battle/surface/mud_2.png", "battle/surface/peat.png", "boss/mud.png"]
+    png(art / "battle" / "terrain" / "mud_fill.png", mud, PINK)  # a live tile that was edited lends nothing
+    assert any(f.startswith("battle/surface/mud.png") for f in G.check(art, gate).failures)
+
+
 def test_gate_a_mask_is_data_but_a_picture_cannot_hide_under_its_name(world) -> None:
     art, gate = world
     png(art / "creature" / "beast" / "fox" / "idle_shirt.png", (3, 5, 255), (4, 5, 255))

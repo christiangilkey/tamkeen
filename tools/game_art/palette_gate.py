@@ -2,7 +2,7 @@
 
 The rule is game/ART-STYLE.md's: "Palette: Resurrect 64 plus 4, and nothing else" (the owner, 2026-12-27), read here from the one palette file,
 game/palette-resurrect64.gpl. A picture passes when every fully opaque pixel is one of those colours. Nothing else
-passes, except what the four lists in game/art-gate/ name. Those lists were written once (2026-12-25) and may only
+passes, except what the four lists in game/art-gate/ name and the 26 pictures of LIVE_LOOK below. Those lists were written once (2026-12-25) and may only
 get shorter; nobody may add to them, and no one may grant an exception (the owner: "That should never happen").
 
   old-art.txt          the art from before the rule, each file with a fingerprint of its bytes. An old picture stays
@@ -101,6 +101,26 @@ def is_mask(cols) -> bool:
     return bool(seen) and all(a == 255 and b == 255 and r < 128 and g < 128 for r, g, b, a in seen)
 
 
+# The large pictures of ten grounds the game already had (the big update, switch new_ground) keep the colours of the live
+# tiles they stand in for, on purpose: Chris looked at them in the game (December 2026) and approved exactly that look,
+# and in the nearest of the 68 earth turns pink and snow turns green-white. So each of these 26 files, and no other, may
+# also use the opaque colours of ITS OWN live ground's tiles. Those tiles are pinned by fingerprint
+# (original-ground.txt), so nobody can add a colour to them either.
+LIVE_LOOK = {f"battle/surface/{g}{two}.png": g for g in ("ash", "coals", "dirt", "forest_floor", "high", "ice", "mud", "sand", "snow", "tall_grass") for two in ("", "_2")}
+LIVE_LOOK.update({f"battle/things/tall_tuft_today_{n}.png": "tall_grass" for n in range(6)})
+
+
+def live_colours(rel: str, art: Path, ground: dict[str, str]) -> frozenset[tuple[int, int, int]]:
+    """The colours of the live tiles the ground picture `rel` stands in for (LIVE_LOOK); none for any other picture."""
+    out: set[tuple[int, int, int]] = set()
+    for end in ("", "_fill", "_anim", "_fill_anim") if rel in LIVE_LOOK else ():
+        tile = f"battle/terrain/{LIVE_LOOK[rel]}{end}.png"
+        raw = (art / tile).read_bytes() if tile in ground and (art / tile).exists() else b""
+        if raw and fingerprint(raw) == ground[tile]:  # (only an untouched one counts)
+            out |= {c[:3] for _, c in colours(raw) if c[3] == 255}
+    return frozenset(out)
+
+
 def ground_family(rel: str, names: set[str]) -> bool:
     """Hills and level grounds, which may use the original ground's colours too: the cliff sets, and a ground
     sheet in battle/terrain (known by its pair: <id>.png beside <id>_fill.png)."""
@@ -167,7 +187,7 @@ def check(art: Path = ART, gate: Path = GATE, pal: frozenset | None = None) -> R
         if any(fnmatch.fnmatch(rel, pat) for pat in masks) and is_mask(cols):
             rep.not_sprites += 1; row[3] += 1
             continue
-        allowed = with_ground if ground_family(rel, names) else pal
+        allowed = with_ground if ground_family(rel, names) else pal | live_colours(rel, art, ground)
         off = sorted({c[:3] for _, c in cols if c[3] == 255} - allowed)
         if not off:
             rep.clean += 1
