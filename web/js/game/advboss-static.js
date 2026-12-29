@@ -12,6 +12,7 @@
 //   the same blow twice running it has braced for (as the spark: it hops aside), and it does less
 // Nothing here stuns it, nothing grows back. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's: `fort`.
 import { answer, away, floorBy, once, pending, row } from "./advmini-kit.js";
+import { SHOW, toShow } from "./bossshows.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const JUNK = {
@@ -117,7 +118,10 @@ export const JUNK_TICK = {
   junk(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time, h = Math.min(0.1, T - (s.was || T)); s.was = T;
     v.now = T;
-    if (!s.mode) { s.mode = "whole"; v.came = T; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + 1.3; }
+    if (!s.mode) { s.mode = "whole"; v.came = T; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + (toShow(a, s) ? SHOW.shakeS : 1.3); }
+    if (s.mode === "whole" && me && toShow(a, s)) { // (the piece on your side swings loose; walk round, and it is the next one)
+      const side = sideOf(f, me.x, me.y); if (!s.loose || (s.loose.id !== side && T > s.loose.at + 0.6)) s.loose = { id: side, at: T };
+    } else s.loose = null;
     if (f.leave) return false;
     if (s.mode === "whole" && !s.on.length) { s.mode = "falls"; s.at = T; v.heap = { x: f.x, y: f.y }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = T + JUNK.fallS + 1.2; }
     if (s.mode === "falls" && T > s.at + JUNK.fallS) { s.mode = "spark"; s.last = null; s.move = null; s.runs = null; s.hid = null; s.flees = true; }
@@ -145,7 +149,7 @@ export const JUNK_TICK = {
       }
     }
     v.junk = s.mode; v.t = s.mode === "falls" ? Math.min(1, (T - s.at) / JUNK.fallS) : 0; v.off = PIECES.length - s.on.length; v.hid = s.hid ? s.hid.id : null; v.runs = !!(s.runs && !(s.runs.rest && T > s.runs.rest));
-    v.on = s.on.map((p) => ({ id: p.id, k: p.left / p.full, at: p.at || 0 })); v.lying = s.lying.map((q) => ({ ...q, hid: !!s.hid && s.hid.id === q.id }));
+    v.on = s.on.map((p) => (s.loose && s.loose.id === p.id ? { id: p.id, k: SHOW.loose, at: s.loose.at + Math.floor((T - s.loose.at) / 1.2) * 1.2, loose: true } : { id: p.id, k: p.left / p.full, at: p.at || 0 })); v.lying = s.lying.map((q) => ({ ...q, hid: !!s.hid && s.hid.id === q.id }));
     if (v.smash && T - v.smash.at > 0.7) v.smash = null;
     if (s.mode === "spark") { f.path = null; return false; }
     return s.mode === "falls";
@@ -167,7 +171,8 @@ export const JUNK_HURT = {
     if (s.mode === "falls") { ctx.dmg = Math.min(ctx.dmg * JUNK.bare, Math.max(1, f.hp - f.max * (1 - JUNK.piece * PIECES.length) * 0.9)); return; }
     const from = ctx.from || me || f, side = sideOf(f, from.x, from.y), hit = !ctx.burn && s.on.find((p) => p.id === side), least = s.on.slice().sort((p, q) => p.left - q.left);
     ctx.dmg *= Math.max(JUNK.least, (hit ? JUNK.on : JUNK.bare) * (again ? JUNK.same : 1));
-    v.struck = { side, bare: !hit, again, at: T };
+    const shows = !!hit && !ctx.burn && toShow(a, s); if (shows) { s.showed = true; ctx.dmg = Math.max(ctx.dmg, hit.left); } // (the first blow brings the loose piece down)
+    v.struck = { side, bare: !hit, again, at: T, ...(shows ? { shown: true } : {}) };
     let left = ctx.dmg; // (what is left over once a piece is off goes into the next: nothing is wasted)
     for (const p of [...(hit ? [hit] : []), ...least.filter((q) => q !== hit)]) {
       if (left <= 0) break;

@@ -12,6 +12,7 @@ import { wetAt } from "./advboss-tide.js";
 import { worldWord } from "./advworldwords.js";
 import { flagsOf, setFlag } from "./advlore.js";
 import { foeMove } from "./advfoes.js";
+import { showsFor } from "./bossshows.js";
 import { bossMove } from "./raid.js";
 
 const STYLE = `
@@ -28,6 +29,8 @@ const STYLE = `
 `;
 function addStyle() { if (document.getElementById("bh-style")) return; const s = document.createElement("style"); s.id = "bh-style"; s.textContent = STYLE; document.head.append(s); }
 
+/** Shall `boss` show its trick as the fight begins? Till this player has found it out. */
+export function wantsShowing(boss, game) { const has = flagsOf(game); return showsFor(true, has.has(hintFlag(boss, "found")) || has.has(`guardian-${boss}`), hintLevel()); }
 /** `game`: the save's own getter; `save()`. `boss`: this area's (its id, advlore.js GUARDIAN_IDS). One set of hints for it, and
  * one for the mini boss there is one of; whichever is awake is the one that speaks. */
 export function runHints(a, { boss, game, save, from = null }) {
