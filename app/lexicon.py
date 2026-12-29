@@ -62,7 +62,11 @@ FILES.update({f"ex-{lang}": f"{lang}-examples.json.gz" for lang in EXAMPLES} | {
 # Keywords in an app language other than English (the free Mnemonic maker, when the app is shown in it).
 OWN_KEYWORDS = ("es", "fr", "de", "it", "pt", "ru", "ca")
 FILES.update({f"kw-{lang}": f"{lang}-keywords.json.gz" for lang in OWN_KEYWORDS})
-KINDS = {"words": LANGUAGES, "meanings": MEANINGS, "examples": EXAMPLES,
+# Grammar notes (tools/build_grammar.py): a small second file with the grammar the meanings files leave out, for the
+# languages that have one. Fetched the first time grammar notes are made (web/js/meanings.js grammarExtra).
+GRAMMAR = {lang: (f"gram-{lang}",) for lang in ("ar", "fr", "it", "ja", "th", "zh")}
+FILES.update({f"gram-{lang}": f"{lang}-grammar.json.gz" for lang in GRAMMAR})
+KINDS = {"words": LANGUAGES, "meanings": MEANINGS, "examples": EXAMPLES, "grammar": GRAMMAR,
          "keywords": {"en": ("kw-en",)} | {lang: (f"kw-{lang}",) for lang in OWN_KEYWORDS}}
 # Reading the text in a photo ("Add words" → Scan, web/js/ocr.js; files made by tools/build_ocr.mjs): Tesseract
 # itself (the "core": one build for devices with WebAssembly SIMD, kind "ocr", one for older ones, kind "ocr-plain")

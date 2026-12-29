@@ -55,6 +55,8 @@ import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, bar
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture, pictureTip } from "../components/cardpic.js";
+import { grammarNotes } from "../components/grammarnotes.js";
+import { ownNotes } from "../lexicon/grammarrecord.js";
 import { notesMic } from "../components/notesmic.js";
 import { otherSound, voiceTyping } from "../micturn.js";
 import { cardDialect } from "../voiceplay.js";
@@ -759,6 +761,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     listen = run;
     return true;
   }
+  let grammar = null;  // the card's grammar facts
   // ----- the microphone in the notes boxes (components/notesmic.js, prototype notes_mic) -----
   // Its words are the card's it was tapped on: what comes after that card was answered (the last word of a sentence,
   // or a recording still being written down) is added to that card's notes, not to the next one's.
@@ -776,8 +779,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       changed: () => { if (!closed && face.contains(box)) { more(); watchSide(); } },
       late: (put) => {
         if (v.deleted) return;
-        const value = put(String(v[field] || ""));
-        if (value === String(v[field] || "")) return;
+        const had = field === "notes" ? ownNotes(v) : String(v[field] || "");
+        const value = put(had);
+        if (value === had) return;
         edit(v, field, value);
         flushEdits();
         const now = !closed && flipped && todo[0] === v ? face.querySelector(`.rv-details .${field}`) : null;  // (it is back: Undo)
@@ -1070,7 +1074,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div class="rv-listen"></div>
       </div>
       <div class="rv-details">
-        <label class="rv-field"><span>Grammar notes</span><textarea class="notes" rows="1" placeholder="Root, grammar, usage…"></textarea></label>
+        <div class="rv-grammar" hidden></div>
+        <label class="rv-field"><span>${feature("grammar_notes") ? "Your grammar notes" : "Grammar notes"}</span><textarea class="notes" rows="1" placeholder="Root, grammar, usage…"></textarea></label>
         <div class="rv-field">
           <div class="rv-field-head"><span>Memorization notes</span><button type="button" class="rv-paste" title="Paste what you copied into Memorization notes">${ICON.paste} Paste</button></div>
           <textarea class="memo" rows="1" aria-label="Memorization notes"></textarea>
@@ -1123,10 +1128,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     mics = ["notes", "memo"].map((field) => notesMicOf(v, field, face.querySelector(`.rv-details .${field}`))).filter(Boolean);
     for (const field of ["notes", "memo"]) {
       const box = face.querySelector(`.rv-details .${field}`);
-      box.value = v[field] || "";
+      box.value = field === "notes" ? ownNotes(v) : v[field] || "";
       box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
       fit(box);
     }
+    // Its grammar facts (components/grammarnotes.js, prototype grammar_notes)
+    if (grammar) grammar.close();
+    grammar = grammarNotes(face.querySelector(".rv-grammar"), v, { lang: () => v.language || studyOf(v), onChange: () => more() });
     transAsk = translationAsk(v);
     drawAnswer(v);
     paintListen(v);
@@ -2226,6 +2234,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
+    if (grammar) grammar.close();
     clearChips();
     for (const r of lootHost.querySelectorAll(".loot")) if (r.lootEnd) r.lootEnd();  // (a big reveal still playing goes with it)
     putToolsAway();

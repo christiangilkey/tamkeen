@@ -13293,3 +13293,19 @@ confirmed by him. Only the link is built; the plan for the rest (who pays for AI
 - Only MP3s of one bit rate can be lined up. Others play the first copy while it answers, else a line under the time bar.
 - Transcripts from before have no `sound`: "Transcribe again" in Correct the transcript (never by itself: it costs).
 - Not carried: transcripts sent to friends and classes (sharetext.js) don't bring `sound`.
+
+## Grammar notes on the vocab cards: prototype `grammar_notes` (2026-12-29, branch grammar-notes, not released)
+The owner: "it should be something that's like formatted structurally ... what language learners actually need to know for that kind of
+word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how it works, how well each language is covered.
+
+- **One table for all of it:** `web/js/grammarfields.js` (fields, order, labels). Change it, then `python tools/grammar_notes.py`.
+- **Kept in the card's `grammar`** (short JSON), never in `notes`, by `web/js/lexicon/grammarrecord.js` and its twin
+  `app/grammar_notes.py`; both must give the answers in `tests/grammar_examples.json`. What a person typed (`y`) wins for good.
+- **Facts:** `grammarwiki.js` finds the word, `lexicon/grammarfacts.js` (`grammares.js` for Spanish) makes the facts from the
+  downloaded dictionary file and the small `<lang>-grammar.json.gz` (`tools/build_grammar.py`, from saved kaikki files). No
+  request to Wikimedia. `tools/grammar_coverage.mjs --more` measures coverage and checks the forms in a second list.
+- **AI:** `grammarai.js` (prompt, checking), `grammarfill.js` (the mass run, kept in `tk_grammar_run`), `components/grammarsheet.js`
+  (Vocab, ⋯, "Fill in grammar notes"), `components/grammarnotes.js` (on a card and in reviews).
+- **Paid plan:** `definerConfig()` may say `plan: true`; the sheet then says "From your plan's allowance". Nothing else is wired.
+- **To release:** `released: true`; the six `*-grammar.json.gz` files and `docs/lexicon/index.json` go out with the site.
+- **Not tried:** a real AI, a real phone, Safari.

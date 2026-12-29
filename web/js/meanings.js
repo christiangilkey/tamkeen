@@ -69,6 +69,31 @@ export async function removeMeanings(lang) {
   return api("/lexicon/remove", { method: "POST", body: { lang, kind: "meanings" } });
 }
 
+/** The language's meanings files for Grammar notes (grammarwiki.js), kept in memory like a lookup's; null when they
+ * aren't on this device. Never downloads anything. */
+export async function grammarFiles(lang) {
+  if (!loaded.has(lang)) {
+    const st = await meaningsStatus(lang).catch(() => null);
+    if (!st || !st.installed) return null;
+  }
+  return load(lang);
+}
+
+const extras = new Map(); // lang -> Promise<data|null>
+/** The language's small second file for Grammar notes (tools/build_grammar.py: helper verbs, measure words), or null.
+ * About a hundred kilobytes, so it comes by itself, once, beside a dictionary that is here already. */
+export function grammarExtra(lang) {
+  if (!extras.has(lang)) {
+    extras.set(lang, (async () => {
+      let st = await api(`/lexicon/status?lang=${lang}&kind=grammar`);
+      if (!st.names.length) return null;
+      if (!st.installed) st = await api("/lexicon/download", { method: "POST", body: { lang, kind: "grammar" } });
+      return st.installed ? await api(`/lexicon/data/${st.names[0]}`) : null;
+    })().catch(() => null).then((d) => { if (!d) setTimeout(() => extras.delete(lang), 60000); return d; })); // (no connection: asked again later)
+  }
+  return extras.get(lang);
+}
+
 // ---------- Bisaya: Wolff's spelling, for how a word sounds ----------
 // The Mnemonic maker reads it to put a Bisaya word's stress where Wolff says (examples.js freePronunciation). His file
 // is ~20 MB once read: kept a minute after its last use (the popup's own copy, when it has one, is used instead).
@@ -103,7 +128,7 @@ export async function wolffReading(text, meaning = "") {
 
 // ---------- finding a word ----------
 /** Keys to try for a word, best first, and how common each word of the language's word list is (Bisaya). */
-async function candidates(word, lang) {
+export async function candidates(word, lang) {
   let tables = null;
   try { tables = await dictionaries(lang); } catch { /* no tables: spelling only */ }
   // the dictionary form found by the language's own word tables

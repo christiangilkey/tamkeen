@@ -51,7 +51,7 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
-from . import arabic, exporters
+from . import arabic, exporters, grammar_notes
 
 TAG = "tamkeen"                        # on every card Tamkeen makes (exporters.ANKI_TAG)
 ID_TAG = "tamkeen-id::"                # + the word's uid
@@ -272,7 +272,7 @@ def _pull(word: Mapping[str, Any], old: Mapping[str, Any], new: Mapping[str, Any
             out["meaning"], out["translation"] = new["front"], ""
     if back:
         if (new["grammar"], new["notes"]) != (old["grammar"], old["notes"]):
-            out["notes"] = notes_text(new)
+            out["notes"] = grammar_notes.without_facts(word, notes_text(new))
         if new["memo"] != old["memo"] and "memo" in word:
             out["memo"] = "\n".join(new["memo"])
     return {k: v for k, v in out.items() if v != (word.get(k) or "")}

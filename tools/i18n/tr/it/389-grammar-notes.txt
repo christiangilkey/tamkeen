@@ -1,0 +1,212 @@
+# Grammar notes on the vocab cards (prototype grammar_notes), 2026-12-29.
+3deb7456	Tipo
+006f1c33	Cosa è irregolare
+4e9f7a31	Presente
+405c12fb	Passato
+03983c4e	Congiuntivo
+726c5537	Participio passato
+5fe3de5b	Gerundio
+047ca540	Futuro
+8901895f	Imperativo
+67756e7c	Imperfetto
+b515dde9	Congiuntivo passato
+ebafd63a	Congiuntivo futuro
+c67b4654	Ausiliare
+1ce9155c	Va con
+62cdd474	Con «si»
+8a754c61	Genere
+4ef87766	Plurale
+58e199b6	Attenzione
+e97ebe82	Maschile / femminile
+c2722f61	Femminile
+fa28bc69	Plurali
+0e4d1aa8	Davanti a un nome
+6410fa3e	Forma breve
+8599c374	Genitivo plurale
+13ac21f6	Ser o estar
+a25cf9a7	Più, il più
+c32a0147	Posizione
+d11af99e	Cosa segue
+59149cf8	Formato da
+b261c7c8	Come si usa
+3416af67	Nome verbale
+42ebfed5	Forma del verbo
+8af88eca	Chi lo fa, ciò che è fatto
+07df9da4	Genitivo
+46d6c649	Si divide
+4cea3ddc	Regge
+2baed6cb	In corso o finito
+1aea75ce	Il suo compagno
+bad33342	Accento
+582f41aa	Gruppo del verbo
+c32cee05	Forma in -te
+c70827c6	Negativo
+bcbca137	Forma cortese
+d4cce0dc	Ha bisogno di un oggetto
+1e4625e4	Verbo compagno
+806f06d9	Si conta con
+77cbe2fb	Come si fa
+ee85143c	Unito a un nome
+4062201a	Classificatore
+16c516c7	Finali comuni
+f1d02ee0	Raddoppiato
+b6c15015	Con 很
+48a36d6f	Radice
+85ee8ead	Radice del passato
+01248b11	Radice del presente
+c2b5ab54	Davanti a una parolina
+6700ff06	Passato con ने
+4063e92d	Cambia con il nome
+c2fc2f5d	ang va con
+950e3448	Prefisso o desinenza
+9f1ffa41	In corso
+5ce975b4	Non ancora iniziato
+9ef7c863	Con un altro ang
+653e2382	Numerabile
+9a952be6	Lui / lei
+d0bd40e2	Quanto è formale
+62741489	Come nome
+e7665b3f	Forme principali
+f883526b	Declinazione
+58372a8a	Coniugazione
+a54631a9	Neutro
+856e01fd	Animato o no
+dd7d94f5	Segnato con
+8d4e4ef3	Regolare
+25d870d7	Irregolare
+bd80fc74	la e diventa ie
+a1fbc81c	la o diventa ue
+1038415c	la e diventa i
+c6961533	la u diventa ue
+5b46556a	la i diventa ie
+e2def755	finisce in -go con io
+c3c8b12e	finisce in -zco con io
+39bbd5ee	finisce in -oy con io
+eb337d3b	aggiunge una y
+264290ff	con io: {0}
+4830168a	il passato cambia: {0}
+57c4d86c	il passato cambia con lui, lei e loro: {0}
+2e645a34	il congiuntivo cambia: {0}
+031d659a	participio passato: {0}
+a96617f6	il futuro cambia: {0}
+90aea3f3	l'imperfetto cambia: {0}
+637643fe	imperativo breve: {0}
+4428f995	cambia solo la grafia: {0}
+0a8f4404	l'accento si sposta: {0}
+43c49692	usato solo alla terza persona
+7baa9d3e	diventa {0}
+d55a10f6	aggiunge -isc-
+9473569f	aggiunge -eix-
+3aea700a	la lettera centrale della radice è debole
+297477af	l'ultima lettera della radice è debole
+bd03bce1	la prima lettera della radice è debole
+982744ac	radice con lettera doppia
+df9d7a29	lui, lei
+855f24ed	io; lui, lei
+8af56de6	tu
+b20ff33d	a una sola persona
+ca8698da	c'è, ci sono
+51fb53bd	non cambia
+ecf12a96	davanti a un nome maschile
+293d8027	davanti a entrambi i generi
+b1a54bd0	Prende el perché inizia con una a accentata. Resta femminile: esta, las
+757e66bd	Finisce in -a ma è maschile
+b9a690d7	Finisce in -o ma è femminile
+e62f368c	Si usa solo al plurale
+502ba0a7	Aggiunge -n o -en tranne come soggetto
+d090ba29	le e la restano intere davanti a questa h
+f8b3c83f	Maschile
+db14d6b6	Maschile o femminile
+86239c2b	Genere comune
+88f10918	in corso o ripetuto
+1588a24a	fatto una volta, finito
+1db38e9d	Gruppo 1 (verbo in u)
+3a604d48	Gruppo 2 (verbo in ru)
+59f00573	aggettivo in い
+99e4705a	aggettivo in な
+5299f3b7	sì, con {0}
+478664f9	no, con {0}
+4c51ba58	La prima parte va alla fine: {0}
+37f294f1	chi lo fa
+30acbb98	ciò che riceve l'azione
+c249049a	il luogo
+6e3ecd48	dove va
+bb1fef05	per chi è
+1d4555e5	lo strumento
+ef877fdf	sembra passivo, ma è attivo
+5910f497	sembra passivo al passato, ma è attivo
+8be4f8b9	presente di {0}
+05d4e27c	passato di {0}
+8310f362	presente o passato di {0}
+fcc7e4dc	imperfetto di {0}
+2ab96409	futuro di {0}
+b95a7c6d	condizionale di {0}
+1fed8c59	congiuntivo di {0}
+aa836383	congiuntivo passato di {0}
+b74d5485	congiuntivo futuro di {0}
+4d2e5e3c	imperativo di {0}
+c5ba4a6b	participio passato di {0}
+6cfa13c7	gerundio di {0}
+cfd99c94	{0} con una parolina unita
+a009474d	plurale di {0}
+53b533e8	femminile di {0}
+553847b4	femminile plurale di {0}
+1c43eba1	forma breve di {0}
+6dcccd08	comparativo o superlativo di {0}
+e95cbf64	nome formato da {0}
+4b3ef982	una forma di {0}
+2c7fe0cc	Altre parole
+c0f62d6a	Nome maschile
+feb58e23	Nome femminile
+7f0ad547	Nome neutro
+3623d388	Nome maschile o femminile
+6e3f7375	Nome di genere comune
+46787096	Posposizione
+092fbbf4	Contrazione
+2ab7ac13	Verbo regolare
+386591ae	Verbo irregolare
+32be9ebe	Verbo, forma {0}
+7719091e	Dall'IA: tocca Modifica per correggere
+5301648d	Modifica
+526cb742	Meno
+c94e7f8a	Chiedi il resto all'IA
+46e981cd	Quale parola è?
+29c2a2eb	Le informazioni vengono dal dizionario ({0}), che non è ancora su questo dispositivo.
+8dbaeb8e	Chiedi all'IA
+db981dbb	Aggiungi prima una chiave IA nelle Impostazioni.
+8b6e21ee	Il dizionario non ha nulla su questa parola.
+9e0e2efb	Non c'è un dizionario per questa lingua.
+a10b5042	Sto chiedendo all'IA…
+0c764cb7	L'IA non era sicura, quindi non è stato compilato nulla.
+0b1f3d77	L'IA non aveva nulla da aggiungere.
+b564af37	Compila le note grammaticali
+0f830bc2	Carte
+b0fb123d	Senza note grammaticali
+4cea31cb	Anche quelle che l'IA può completare
+b956f9e5	Usa l'IA per ciò che manca
+39392f68	Le tue note restano come sono.
+5a3bbbe1	Tutte le cartelle
+63d0abc6	Compila {0}
+5f71ec4c	Niente da compilare
+a90d0242	Controllo cosa ha il dizionario…
+d1634f6e	Da Wiktionary
+b4c86d7b	Da quanto è incluso nel tuo piano
+6246f87e	Circa {0} token
+ef2d4a71	Meno di 0,1 ¢ sulla tua chiave
+5f82a0a0	Circa {0} sulla tua chiave
+75210490	Resta qualcosa per l'IA
+1732217f	Serve una chiave IA (Impostazioni)
+ff7833b1	Il dizionario ({0}) non è ancora su questo dispositivo. Con quello, quasi tutto è gratis.
+38c74603	Dall'IA
+d5e62731	Potrebbero essere due parole
+17d61244	Apri la carta per scegliere
+475c8486	Non trovate
+43e83858	Non ha funzionato
+a1cb6c89	La tua chiave IA non funziona o non ha più credito. Controllala nelle Impostazioni, poi continua.
+870c2c48	Nessuna connessione. Aspetta qui.
+2597fc3c	Continua quando {0} è la lingua che impari.
+7a5f2aad	In pausa.
+4ac9ac84	Chiudi l'app e riprenderà la prossima volta.
+b98bee05	Riprova quelle
+4319a1b9	Continua
+4ee7e7ed	Le tue note grammaticali

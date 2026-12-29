@@ -10,7 +10,7 @@ import unicodedata
 from collections.abc import Sequence
 from typing import Any
 
-from . import arabic
+from . import arabic, grammar_notes
 
 RLM = "‏"  # right-to-left mark helps some subtitle players render Arabic punctuation
 
@@ -59,7 +59,7 @@ def vocab_to_csv(items: Sequence[dict[str, Any]]) -> str:
     writer = csv.writer(buf)
     writer.writerow(["Word/Phrase", "Meaning", "Notes", "Sentence", "Episode", "Start (s)", "End (s)"])
     for v in items:
-        writer.writerow([v["text"], v["meaning"], v["notes"], (v["sentence"] or "").replace("⟦", "").replace("⟧", ""), v["episode_title"],
+        writer.writerow([v["text"], v["meaning"], grammar_notes.export_notes(v), (v["sentence"] or "").replace("⟦", "").replace("⟧", ""), v["episode_title"],
                          f"{v['start']:.2f}" if v["start"] is not None else "",
                          f"{v['end']:.2f}" if v["end"] is not None else ""])
     # BOM so Excel opens UTF-8 Arabic correctly.
@@ -439,7 +439,9 @@ def anki_fields(v: dict[str, Any]) -> tuple[str, str]:
     for a, b in spans:
         sentence, last = f"{sentence}{html.escape(plain[last:a])}[{html.escape(plain[a:b])}]", b
     sentence += html.escape(plain[last:])
-    grammar, free = anki_grammar(v["notes"] or "")
+    facts = grammar_notes.pieces(v)  # (the grammar notes, when the card has them: then `notes` is only the learner's own)
+    grammar, free = anki_grammar(grammar_notes.own_notes(v))
+    grammar = " • ".join([*facts, *([grammar] if grammar else [])])
     lines = [f"<b>{word}</b>"]
     if sentence:
         lines.append(sentence)

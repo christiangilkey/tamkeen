@@ -25,6 +25,9 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   // (the grammar courses' checks, for whoever writes a course, and what the AI is told: never on screen)
   /web\/js\/grammardata\.js$/, /web\/js\/converse\.js$/, /web\/js\/converse2\.js$/,
   // (the prompt builder's prompts and the saving rules it gives the AI: prototype converse_prompts)
+  // (Grammar notes: what the AI is told, the table with its reasons and sources, the reading of the dictionary; the table's
+  // labels, codes and headings are in extra.txt: tests/js/grammarrecord.test.mjs checks that they all are)
+  /web\/js\/grammar(ai|wiki)\.js$/, /web\/js\/grammarfields\.js$/, /lexicon\/grammar(es|facts|record)\.js$/,
   /web\/js\/convprompt\.js$/, /web\/js\/chatwords\.js$/,
   // (Conversations on rails: the scripts, in the language being learned with English meanings for now, and their engine)
   /web\/js\/rails\.js$/, /web\/js\/rails\//, /web\/js\/understand\.js$/,

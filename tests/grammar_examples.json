@@ -1,0 +1,176 @@
+{
+ "fingerprints": [
+  [
+   "",
+   "00000000"
+  ],
+  [
+   "verb",
+   "9fb93297"
+  ],
+  [
+   "كتاب · ñ",
+   "92c8131e"
+  ]
+ ],
+ "cards": [
+  {
+   "language": "es",
+   "notes": "Dictionary form: tener",
+   "grammar": {
+    "v": 1,
+    "w": "tener",
+    "k": "verb",
+    "p": "verb",
+    "t": {
+     "type": "irr go ie past=tuv- fut=tendr- cmd=ten",
+     "present": "ten*g*o, t*ie*ne {p13}",
+     "past": "t*uv*e, t*uv*o {p13}",
+     "command": "ten {tu}"
+    },
+    "a": {
+     "preposition": "que + verb: to have to"
+    },
+    "y": {
+     "past": "tuve"
+    }
+   },
+   "pieces": [
+    "Irregular verb: ends in -go with I; e changes to ie; past changes: tuv-; future changes: tendr-; short command: ten",
+    "Present: tengo, tiene",
+    "Past: tuve",
+    "Goes with: que + verb: to have to",
+    "Command: ten"
+   ],
+   "export": "Irregular verb: ends in -go with I; e changes to ie; past changes: tuv-; future changes: tendr-; short command: ten · Present: tengo, tiene · Past: tuve · Goes with: que + verb: to have to · Command: ten · Dictionary form: tener"
+  },
+  {
+   "language": "es",
+   "notes": "mine · too",
+   "grammar": {
+    "v": 1,
+    "w": "querer",
+    "k": "verb",
+    "p": "verb",
+    "f": "past p3",
+    "e": "want",
+    "t": {
+     "type": "irr ie past=quis-",
+     "past": "quise, quiso {p13}"
+    }
+   },
+   "pieces": [
+    "Irregular verb: e changes to ie; past changes: quis-",
+    "Form: past of querer, él, ella, usted",
+    "Past: quise, quiso"
+   ],
+   "export": "Irregular verb: e changes to ie; past changes: quis- · Form: past of querer, él, ella, usted · Past: quise, quiso · mine · too"
+  },
+  {
+   "language": "es",
+   "notes": "",
+   "grammar": {
+    "v": 1,
+    "w": "agua",
+    "k": "noun",
+    "p": "noun",
+    "t": {
+     "gender": "f",
+     "article": "el agua",
+     "plural": "las aguas",
+     "exception": "{el_a}"
+    }
+   },
+   "pieces": [
+    "Feminine noun",
+    "Article: el agua",
+    "Plural: las aguas",
+    "Watch out: Takes el because it starts with a stressed a. Still feminine: esta, las"
+   ],
+   "export": "Feminine noun · Article: el agua · Plural: las aguas · Watch out: Takes el because it starts with a stressed a. Still feminine: esta, las"
+  },
+  {
+   "language": "es",
+   "notes": "",
+   "grammar": {
+    "v": 1,
+    "w": "feliz",
+    "k": "adj",
+    "p": "adj",
+    "t": {
+     "feminine": "feliz {same}",
+     "plurals": "felices"
+    },
+    "y": {
+     "plurals": ""
+    }
+   },
+   "pieces": [
+    "Adjective",
+    "Feminine: feliz (doesn't change)"
+   ],
+   "export": "Adjective · Feminine: feliz (doesn't change)"
+  },
+  {
+   "language": "ar",
+   "notes": "",
+   "grammar": {
+    "v": 1,
+    "w": "كَتَبَ",
+    "k": "verb",
+    "p": "verb",
+    "t": {
+     "form": "I",
+     "past": "كَتَبَ {~kataba}",
+     "root": "ك ت ب"
+    }
+   },
+   "pieces": [
+    "Verb, form I",
+    "Past: كَتَبَ (kataba)",
+    "Root: ك ت ب"
+   ],
+   "export": "Verb, form I · Past: كَتَبَ (kataba) · Root: ك ت ب"
+  },
+  {
+   "language": "es",
+   "notes": "",
+   "grammar": {
+    "v": 1,
+    "w": "para",
+    "k": "other",
+    "p": "prep",
+    "a": {
+     "usage": "a • b · c"
+    }
+   },
+   "pieces": [
+    "Preposition",
+    "How it's used: a, b, c"
+   ],
+   "export": "Preposition · How it's used: a, b, c"
+  },
+  {
+   "language": "es",
+   "notes": "",
+   "grammar": "{\"v\":2}",
+   "pieces": [],
+   "export": ""
+  },
+  {
+   "language": "es",
+   "notes": "just mine",
+   "grammar": "",
+   "pieces": [],
+   "export": "just mine"
+  }
+ ],
+ "bad": [
+  "",
+  "x",
+  "[]",
+  "{\"v\":1}",
+  "{\"v\":1,\"w\":\"a\",\"k\":\"zzz\"}",
+  "{\"v\":true,\"w\":\"a\",\"k\":\"verb\"}"
+ ]
+}

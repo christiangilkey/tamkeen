@@ -2,6 +2,11 @@
 // global ids (app/ids.py), Arabic search normalization (app/arabic.py), feed URL cleanup
 // (app/feeds.py) and transcript/vocab exports (app/exporters.py).
 
+// ---------- grammar notes ----------
+// How a card's `grammar` reads in the exports (web/js/lexicon/grammarrecord.js, given here by backend.js when the app
+// starts: this file is also read on its own by the tests and tools, where that one lies in another folder).
+export const grammarNotes = { exportPieces: () => [], exportNotes: (v) => v.notes, ownNotes: (v) => v.notes || "", withoutFacts: (v, notes) => notes };
+
 // ---------- ids ----------
 async function sha1Hex(text) {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text));
@@ -100,7 +105,7 @@ const csvCell = (v) => {
 export function vocabCsv(items) {
   const rows = [["Word/Phrase", "Meaning", "Notes", "Sentence", "Episode", "Start (s)", "End (s)"]];
   for (const v of items) {
-    rows.push([v.text, v.meaning, v.notes, String(v.sentence || "").replace(/[⟦⟧]/g, ""), v.episode_title,
+    rows.push([v.text, v.meaning, grammarNotes.exportNotes(v), String(v.sentence || "").replace(/[⟦⟧]/g, ""), v.episode_title,
       v.start != null ? v.start.toFixed(2) : "", v.end != null ? v.end.toFixed(2) : ""]);
   }
   return "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -390,7 +395,8 @@ export function ankiFields(v) {
   // The word in [brackets], in the sentence's own spelling: where its ⟦ ⟧ marks say, else where found.
   const { text: plain, spans } = sentenceSpans(v.sentence, v.text);
   const sentence = spans.length ? wrapSpans(plain, spans, "[", "]") : escHtml(plain);
-  const [grammar, free] = ankiGrammar(v.notes || "");
+  const [line, free] = ankiGrammar(grammarNotes.ownNotes(v));
+  const grammar = [...grammarNotes.exportPieces(v), ...(line ? [line] : [])].join(" • ");  // (the grammar notes first: app/exporters.py)
   const lines = [`<b>${word}</b>`];
   if (sentence) lines.push(sentence);
   if (grammar) lines.push(`<i>(${escHtml(grammar)})</i>`);

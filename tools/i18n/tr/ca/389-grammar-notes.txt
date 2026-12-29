@@ -1,0 +1,212 @@
+# Grammar notes on the vocab cards (prototype grammar_notes), 2026-12-29.
+3deb7456	Tipus
+006f1c33	Què és irregular
+4e9f7a31	Present
+405c12fb	Passat
+03983c4e	Subjuntiu
+726c5537	Participi
+5fe3de5b	Gerundi
+047ca540	Futur
+8901895f	Imperatiu
+67756e7c	Imperfet
+b515dde9	Subjuntiu passat
+ebafd63a	Subjuntiu futur
+c67b4654	Verb auxiliar
+1ce9155c	Va amb
+62cdd474	Amb «se»
+8a754c61	Gènere
+4ef87766	Plural
+58e199b6	Atenció
+e97ebe82	Masculí / femení
+c2722f61	Femení
+fa28bc69	Plurals
+0e4d1aa8	Davant d'un nom
+6410fa3e	Forma curta
+8599c374	Genitiu plural
+13ac21f6	Ser o estar
+a25cf9a7	Més, el més
+c32a0147	Lloc
+d11af99e	Què va després
+59149cf8	Format per
+b261c7c8	Com s'usa
+3416af67	Nom verbal
+42ebfed5	Forma del verb
+8af88eca	Qui ho fa, el que es fa
+07df9da4	Genitiu
+46d6c649	Se separa
+4cea3ddc	Regeix
+2baed6cb	En curs o acabat
+1aea75ce	La seva parella
+bad33342	Accent
+582f41aa	Grup del verb
+c32cee05	Forma en -te
+c70827c6	Negatiu
+bcbca137	Forma cortesa
+d4cce0dc	Necessita un objecte
+1e4625e4	Verb parella
+806f06d9	Es compta amb
+77cbe2fb	Com es fa
+ee85143c	Unit a un nom
+4062201a	Classificador
+16c516c7	Finals comuns
+f1d02ee0	Duplicat
+b6c15015	Amb 很
+48a36d6f	Arrel
+85ee8ead	Arrel del passat
+01248b11	Arrel del present
+c2b5ab54	Davant d'una paraula petita
+6700ff06	Passat amb ने
+4063e92d	Canvia amb el nom
+c2fc2f5d	ang acompanya
+950e3448	Prefix o terminació
+9f1ffa41	En curs
+5ce975b4	Encara no començat
+9ef7c863	Amb un altre ang
+653e2382	Comptable
+9a952be6	Ell / ella
+d0bd40e2	Com és de formal
+62741489	Com a nom
+e7665b3f	Formes principals
+f883526b	Declinació
+58372a8a	Conjugació
+a54631a9	Neutre
+856e01fd	Animat o no
+dd7d94f5	Es marca amb
+8d4e4ef3	Regular
+25d870d7	Irregular
+bd80fc74	la e canvia a ie
+a1fbc81c	la o canvia a ue
+1038415c	la e canvia a i
+c6961533	la u canvia a ue
+5b46556a	la i canvia a ie
+e2def755	acaba en -go amb jo
+c3c8b12e	acaba en -zco amb jo
+39bbd5ee	acaba en -oy amb jo
+eb337d3b	afegeix una y
+264290ff	amb jo: {0}
+4830168a	el passat canvia: {0}
+57c4d86c	el passat canvia amb ell, ella i ells: {0}
+2e645a34	el subjuntiu canvia: {0}
+031d659a	participi: {0}
+a96617f6	el futur canvia: {0}
+90aea3f3	l'imperfet canvia: {0}
+637643fe	imperatiu curt: {0}
+4428f995	només canvia l'ortografia: {0}
+0a8f4404	l'accent es mou: {0}
+43c49692	només s'usa en tercera persona
+7baa9d3e	canvia a {0}
+d55a10f6	afegeix -isc-
+9473569f	afegeix -eix-
+3aea700a	la lletra del mig de l'arrel és feble
+297477af	l'última lletra de l'arrel és feble
+bd03bce1	la primera lletra de l'arrel és feble
+982744ac	arrel amb lletra doble
+df9d7a29	ell, ella
+855f24ed	jo; ell, ella
+8af56de6	tu
+b20ff33d	a una sola persona
+ca8698da	hi ha
+51fb53bd	no canvia
+ecf12a96	davant d'un nom masculí
+293d8027	davant dels dos gèneres
+b1a54bd0	Porta el perquè comença amb a tònica. Continua sent femení: esta, las
+757e66bd	Acaba en -a però és masculí
+b9a690d7	Acaba en -o però és femení
+e62f368c	Només s'usa en plural
+502ba0a7	Afegeix -n o -en excepte com a subjecte
+d090ba29	le i la no s'escurcen davant d'aquesta h
+f8b3c83f	Masculí
+db14d6b6	Masculí o femení
+86239c2b	Gènere comú
+88f10918	en curs o repetit
+1588a24a	fet una vegada, acabat
+1db38e9d	Grup 1 (verb en u)
+3a604d48	Grup 2 (verb en ru)
+59f00573	adjectiu en い
+99e4705a	adjectiu en な
+5299f3b7	sí, amb {0}
+478664f9	no, amb {0}
+4c51ba58	La primera part va al final: {0}
+37f294f1	qui ho fa
+30acbb98	el que rep l'acció
+c249049a	el lloc
+6e3ecd48	cap a on va
+bb1fef05	per a qui és
+1d4555e5	l'eina
+ef877fdf	sembla passiu, però és actiu
+5910f497	sembla passiu en el passat, però és actiu
+8be4f8b9	present de {0}
+05d4e27c	passat de {0}
+8310f362	present o passat de {0}
+fcc7e4dc	imperfet de {0}
+2ab96409	futur de {0}
+b95a7c6d	condicional de {0}
+1fed8c59	subjuntiu de {0}
+aa836383	subjuntiu passat de {0}
+b74d5485	subjuntiu futur de {0}
+4d2e5e3c	imperatiu de {0}
+c5ba4a6b	participi de {0}
+6cfa13c7	gerundi de {0}
+cfd99c94	{0} amb una paraula petita unida
+a009474d	plural de {0}
+53b533e8	femení de {0}
+553847b4	femení plural de {0}
+1c43eba1	forma curta de {0}
+6dcccd08	comparatiu o superlatiu de {0}
+e95cbf64	nom format de {0}
+4b3ef982	una forma de {0}
+2c7fe0cc	Altres paraules
+c0f62d6a	Nom masculí
+feb58e23	Nom femení
+7f0ad547	Nom neutre
+3623d388	Nom masculí o femení
+6e3f7375	Nom de gènere comú
+46787096	Postposició
+092fbbf4	Contracció
+2ab7ac13	Verb regular
+386591ae	Verb irregular
+32be9ebe	Verb, forma {0}
+7719091e	De la IA: toca Edita per corregir-ho
+5301648d	Edita
+526cb742	Menys
+c94e7f8a	Demana la resta a la IA
+46e981cd	Quina paraula és?
+29c2a2eb	Les dades vénen del diccionari ({0}), que encara no és en aquest dispositiu.
+8dbaeb8e	Pregunta a la IA
+db981dbb	Primer afegeix una clau d'IA a Configuració.
+8b6e21ee	El diccionari no té res sobre aquesta paraula.
+9e0e2efb	No hi ha diccionari per a aquesta llengua.
+a10b5042	Preguntant a la IA…
+0c764cb7	La IA no n'estava segura, així que no s'ha omplert res.
+0b1f3d77	La IA no tenia res a afegir.
+b564af37	Omple les notes de gramàtica
+0f830bc2	Targetes
+b0fb123d	Sense notes de gramàtica
+4cea31cb	També les que la IA pot completar
+b956f9e5	Fes servir la IA per al que falti
+39392f68	Les teves notes es queden com estan.
+5a3bbbe1	Totes les carpetes
+63d0abc6	Omple {0}
+5f71ec4c	Res per omplir
+a90d0242	Mirant què té el diccionari…
+d1634f6e	Del Wiktionary
+b4c86d7b	Del que inclou el teu pla
+6246f87e	Uns {0} tokens
+ef2d4a71	Menys de 0,1 ¢ amb la teva clau
+5f82a0a0	Uns {0} amb la teva clau
+75210490	Queda alguna cosa per a la IA
+1732217f	Cal una clau d'IA (Configuració)
+ff7833b1	El diccionari ({0}) encara no és en aquest dispositiu. Amb ell, gairebé tot és gratis.
+38c74603	De la IA
+d5e62731	Podrien ser dues paraules
+17d61244	Obre la targeta per triar
+475c8486	No trobades
+43e83858	No ha funcionat
+a1cb6c89	La teva clau d'IA no funciona o no té saldo. Revisa-la a Configuració i després continua.
+870c2c48	Sense connexió. S'espera aquí.
+2597fc3c	Continua quan {0} sigui la llengua que aprens.
+7a5f2aad	En pausa.
+4ac9ac84	Tanca l'app i continuarà la pròxima vegada.
+b98bee05	Torna a provar aquestes
+4319a1b9	Continua
+4ee7e7ed	Les teves notes de gramàtica

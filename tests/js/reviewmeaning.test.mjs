@@ -49,12 +49,12 @@ test("a card with no meaning still shows the line, faint, so a tap can type one 
 
 test("the flipped card still has every part: the meaning line, grammar notes, memorization notes and Paste", () => {
   assert.match(backMarkup, /<div class="rv-ans-meaning" translate="no" hidden><\/div>/);
-  assert.match(backMarkup, /<span>Grammar notes<\/span><textarea class="notes"/);
+  assert.match(backMarkup, /<span>\$\{feature\("grammar_notes"\) \? "Your grammar notes" : "Grammar notes"\}<\/span><textarea class="notes"/);
   assert.match(backMarkup, /<span>Memorization notes<\/span><button type="button" class="rv-paste"/);
   assert.match(backMarkup, /<textarea class="memo"/);
   assert.doesNotMatch(backMarkup, /class="meaning"/, "no second Meaning box");
   // the boxes are filled from the card, and written to it only when typed in
-  assert.match(review, /for \(const field of \["notes", "memo"\]\) \{\s+const box = face\.querySelector\(`\.rv-details \.\$\{field\}`\);\s+box\.value = v\[field\] \|\| "";\s+box\.oninput = \(\) => \{ fit\(box\); edit\(v, field, box\.value\); more\(\); \};/);
+  assert.match(review, /for \(const field of \["notes", "memo"\]\) \{\s+const box = face\.querySelector\(`\.rv-details \.\$\{field\}`\);\s+box\.value = field === "notes" \? ownNotes\(v\) : v\[field\] \|\| "";\s+box\.oninput = \(\) => \{ fit\(box\); edit\(v, field, box\.value\); more\(\); \};/);
   // the meaning line: drawn from the card, never hidden, and never written by drawing it
   const draw = review.slice(review.indexOf("function drawMeaning(v) {"), review.indexOf("function drawLit("));
   assert.match(draw, /const shown = meaningLine\(v, t\("What it means"\)\);/);
