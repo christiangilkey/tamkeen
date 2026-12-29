@@ -151,7 +151,7 @@ Pictures in `decision-pictures/` beside the project:
 - Creatures: `creature-standing-1.png`, `creature-moves-3.gif` (Bulgasari's punch is the standard for attacks)
 - Boss: `testigo-attacks.gif`. A boss's place: `geode-place-art-1.png`
 - Enemies and warnings, in the game: `new-foes-in-game.png`, `new-foes-warnings.gif`
-- Water: `water-1.png`. Ground: grass and sand on the shore in `ground-texture-3.png`
+- Water: `water-1.png`. Ground: sand on the shore in `ground-texture-3.png` (its grass is being redone with more depth, Chris 2026-12-28)
 - Trees and rocks: `props-1.png`
 - Move pictures on cards: `card-art-all-1.png`. The card over the creature: `card-over-3.gif`.
 - Battle frame and cards at the shared pixel size: `density-3.png`. Snow, cave, volcano and pond props: `props-rest-1.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
