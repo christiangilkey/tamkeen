@@ -267,7 +267,7 @@ test("the screen's helper: afterimages trail the body, the view keeps to the mid
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const NEWMOVES = feature\("battle_moves_new"\);/);
   assert.match(ui, /const MD = MOTION \|\| NEWMOVES \? motionDrawer\(\{ looks: MOTION, /);
-  assert.match(ui, /const me = MD \? MD\.eye\(v\.me\) : v\.me;/);
+  assert.match(ui, /const me = \(v\.adv && v\.adv\.place && v\.adv\.place\.eye\) \|\| \(MD \? MD\.eye\(v\.me\) : v\.me\);/);
 });
 
 test("the battle itself asks no switch: a device that has them plays them, and the picture of a battle carries them", () => {
