@@ -115,7 +115,7 @@ async function groundOf(map, win, light = null) {
 async function propsOf(map, win, light = null) {
   const near = (map.props || []).filter((p) => PROPS[p.id] && (p.x + p.w + 4) * TILE > win.x0 && (p.x - 4) * TILE < win.x0 + win.w && (p.y + 1) * TILE > win.y0 - 8 && (p.y - 7) * TILE < win.y0 + win.h);
   const out = await Promise.all(near.map(async (p) => { // (their pictures asked for together, not one after another)
-    const info = PROPS[p.id], piece = newLand() && pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && await loadImage(piece.file).catch(() => null);
+    const info = PROPS[p.id], piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && await loadImage(piece.file).catch(() => null);
     if (pic) return { p, img: lit(pic, light), fw: pic.width / piece.looks, baseY: (p.y + 1) * TILE + piece.under };
     const img = await loadImage(p.alt && info.alt ? info.alt : info.art).catch(() => null);
     return img ? { p, img: lit(img, light), fw: img.width / ((info.frames || 1) * (info.variants || 1)), baseY: (p.y + 1) * TILE } : null;

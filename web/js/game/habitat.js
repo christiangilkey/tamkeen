@@ -79,7 +79,7 @@ import { chapterById, hasChapter } from "./glyph.js";
 import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_WALK, SONG_FOLK, STEPS_FOOT, TELESCOPE_FRONT, evening,
   onCircle, onSteps, overlookBlocked, overlookMap, storyFor, tapOverlook } from "./glyphrewards.js";
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
-import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, STALL_FRONT, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
+import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, stallFront, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
 import { gateScene } from "./covegate-ui.js";
 import { WISP, lanternsOf, newWisp, pathOn, pathScene } from "./lanternpath.js"; // (prototype lantern_path)
 import { coveLights, coveScene } from "./glyphcove-ui.js";
@@ -97,7 +97,7 @@ import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
 import { HOME, clearHome, fenceOver, landOf, newLand, smoke } from "./landlook.js"; // (prototype new_ground)
-import { drawPiece, pieceOf } from "./newprops.js";
+import { drawPiece, standIn } from "./newprops.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
@@ -986,11 +986,12 @@ export function habitat() {
     const out = [];
     const m = sceneMap();
     for (const p of m.props) {
-      const img = PROPS[p.id] && yimg(PROPS[p.id].art);
-      if (!img) continue;
+      if (!PROPS[p.id]) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
-      const piece = pieceOf(p.id, snowOut(), p), pic = piece && (piece.snowy || !(snowOut() && snowOf(PROPS[p.id].art))) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
-      if (pic) { out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
+      const piece = standIn(p, PROPS[p.id], snowOut()); // (prototype new_ground)
+      if (piece) { noteArt(view, piece.file); const pic = yget(piece.file); if (pic) out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
+      const img = yimg(PROPS[p.id].art);
+      if (!img) continue;
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {
         ctx.save();
@@ -1101,7 +1102,7 @@ export function habitat() {
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
     if (inOverlook()) overlookScene(out, { ctx, img: yimg, snow: snowOut() });
-    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
+    if (inCove()) coveScene(out, { ctx, img: yimg, snow: snowOut(), dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     const road = litRoad(); // (prototype lantern_path)
@@ -2716,7 +2717,7 @@ export function habitat() {
       if (w.kind === "up") { if (isEgg()) useThing("coveout"); else walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); return; }
       if (w.kind === "gate") { if (isEgg()) leaveByGate(); else walkTo(GATE.spot, "use:covegate"); return; }
       if (w.kind === "lighthouse") { useThing("lighthouse"); return; }
-      if (w.kind === "stall") { if (isEgg()) useThing("covestall"); else walkTo(STALL_FRONT, "use:covestall"); return; } // (prototype "cove_life": your catches)
+      if (w.kind === "stall") { if (isEgg()) useThing("covestall"); else walkTo(stallFront(), "use:covestall"); return; } // (prototype "cove_life": your catches)
       if (!isEgg()) walkTo(clampToFloor({ x, y }, COVE_WALK));
       return;
     }

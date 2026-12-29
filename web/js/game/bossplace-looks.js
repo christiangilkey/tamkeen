@@ -8,6 +8,7 @@
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
 import { calm } from "./daylight-ui.js";
+import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { feature } from "../prototype.js";
@@ -126,7 +127,8 @@ export const WAYS = {
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };
-const willow = (g, x, y, want, flip) => { const img = want("battle/terrain/prop_tree_willow.png"); if (!img) { box(g, x - 5, y - 30, 10, 30, INK); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(img, -24, -64); g.restore(); };
+const willowArt = () => (pieceOf("tree_willow") || { file: "battle/terrain/prop_tree_willow.png" }).file; // (prototype new_ground)
+const willow = (g, x, y, want, flip) => { const img = want(willowArt()); if (!img) { box(g, x - 5, y - 30, 10, 30, INK); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(img, -24, -64); g.restore(); };
 /** STAND-IN: a tunnel's mouth in a mound of rock, two pit props and a beam; its foot at (x, y). */
 function tunnel(g, x, y, now, want) {
   if (pic(g, "tunnel", x, y, now, want)) return;

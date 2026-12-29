@@ -16,7 +16,7 @@
 import { feature } from "../prototype.js";
 import { calm, glows } from "./daylight-ui.js";
 import { seasonOf } from "./farm.js";
-import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
+import { BED, LIGHTHOUSE, SHORE, chimneyTops, covePieces, redone } from "./glyphcove.js";
 
 /** The long house's waterwheel (game-art/cove/waterwheel.png, 4 frames of 27 x 27, each 1/32 of a turn on: its 8
  * spokes make the 4 a loop), drawn over the house at picture px (52, 26). It stands still unless the cove is alive
@@ -28,6 +28,8 @@ export const HENS = { w: 10, foot: 8, ms: 250, peck: 3000, walk: 3000, at: [{ x:
 /** The cat asleep on the round house's step (idea I; cove/cat.png: 4 frames of 14 x 9, asleep 0-1, stretching 2-3, paws on
  * its row 7): breathing a frame every `breath` ms, a stretch (`stretch` ms) every `every` ms. */
 export const CAT = { x: 112, y: 142, w: 14, h: 9, foot: 7, breath: 900, every: 21000, stretch: 1800 };
+/** Where it lies by the new round house (prototype new_ground): right of the door, which stays clear. */
+export const CAT_NOW = { x: 137, y: 142 };
 /** The fireflies after dark (idea K): spots on the square and by its hedges (cove px), how far each wanders, how slowly. */
 export const FIREFLIES = { at: [[150, 74], [170, 90], [196, 78], [222, 92], [246, 76], [268, 88], [132, 96], [288, 70]], r: 7, ms: 2400, core: "#fbff86", halo: "#d5e04b" };
 /** The bell post beside the bell-ringer (idea L; cove/bell_post.png: 3 frames of 18 x 28, still, swung left, swung right;
@@ -49,12 +51,12 @@ const CATCH = 0.55;
 
 /** Everything standing in the cove: each hand-drawn house by its foot (its windows lit after dark),
  * and the lighthouse (`lit`: the chapter reached; `k`: how far through its moment, 1 when done). */
-export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0, sound = null }) {
+export function coveScene(out, { ctx, img, snow = false, dark = 0, lit = false, k = 1, now = 0, sound = null }) {
   const night = dark >= LIT_FROM;
   const life = feature("cove_life"), still = calm();
-  for (const p of COVE_PIECES) {
+  for (const p of covePieces()) {
     if (p.life && !life) continue; // (the fish stall: prototype "cove_life")
-    const pic = img(`cove/${p.id}.png`);
+    const pic = img(p.art ? `${p.art}${snow ? "_snow" : ""}.png` : `cove/${p.id}.png`);
     if (!pic) continue;
     const frame = p.sway ? (life && !still ? SWAY.order[Math.floor(now / SWAY.ms) % SWAY.order.length] : 0) : p.frames === 2 && night ? 1 : 0; // (the washing blowing: SWAY)
     const afloat = life && p.id === "boat";
@@ -67,6 +69,8 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
       out.push({ y: p.y - 0.9, draw: () => ctx.drawImage(wheel, f * S, 0, S, S, Math.round(p.x - p.w / 2) + WHEEL.dx, p.y - p.h + WHEEL.dy, S, S) });
     }
   }
+  const bed = redone() && !snow && img(BED.art);
+  if (bed) out.push({ y: BED.y - 1, draw: () => ctx.drawImage(bed, BED.x - (bed.width >> 1), BED.y - bed.height) });
   if (life) {
     const thick = night || ["autumn", "winter"].includes(seasonOf());
     for (const c of chimneyTops()) out.push({ y: c.foot - 0.5, draw: () => smoke(ctx, c, now, thick, still) });
@@ -75,7 +79,7 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     if (gpic) gulls(out, ctx, gpic, now, still || dark >= 0.35);
     const hen = img("cove/hen.png"), cat = img("cove/cat.png");
     if (hen && dark < 0.35) for (const h of HENS.at) out.push({ y: h.y, draw: () => drawHen(ctx, hen, h, now, still) }); // (gone to roost after dark)
-    if (cat) out.push({ y: CAT.y, draw: () => drawCat(ctx, cat, now, still) });
+    if (cat) { const at = redone() ? CAT_NOW : CAT; out.push({ y: at.y, draw: () => drawCat(ctx, cat, now, still, at) }); }
     const bell = img("cove/bell_post.png");
     if (bell) out.push({ y: BELL.foot, draw: () => drawBell(ctx, bell, bellFrame(now, new Date(), still)) });
     if (sound) coveSounds(now, new Date(), sound, { still, night: still || dark >= 0.35 });
@@ -119,8 +123,8 @@ function drawHen(ctx, pic, h, now, still) {
 }
 
 /** The cat asleep on the round house's step (CAT), breathing; now and then it stretches. Still with reduce motion. */
-function drawCat(ctx, pic, now, still) {
-  const { x, y, w, h, foot, breath, every, stretch } = CAT;
+function drawCat(ctx, pic, now, still, { x, y } = CAT) {
+  const { w, h, foot, breath, every, stretch } = CAT;
   const k = now % every;
   const frame = still ? 0 : k >= every - stretch ? (k < every - stretch / 2 ? 2 : 3) : Math.floor(now / breath) % 2;
   sprite(ctx, pic, frame, w, h, x - w / 2, y - foot, false);
@@ -266,7 +270,7 @@ export const beamAngle = (now) => (calm() ? Math.PI : (now / 9000) * Math.PI * 2
 export function coveLights(ctx, { dark = 0, lit = false, k = 1, now = 0 }) {
   if (dark >= LIT_FROM) {
     const windows = [];
-    for (const p of COVE_PIECES) if (p.frames === 2 && (!p.life || feature("cove_life"))) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5, p.y + 3]); // (+ the ground in front: its pool of light, prototype "hd_lighting")
+    for (const p of covePieces()) if (p.frames === 2 && (!p.life || feature("cove_life"))) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5, p.y + 3]); // (+ the ground in front: its pool of light, prototype "hd_lighting")
     if (lit) windows.push([LIGHTHOUSE.window.x, LIGHTHOUSE.window.y, 12, 0.5]);
     glows(ctx, windows, dark);
   }

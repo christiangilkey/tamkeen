@@ -422,7 +422,7 @@ export function runLiveBattle(setup, vocab) {
     want(tr.art.fill);
     if (tr.anim) { want(tr.art.edges.replace(".png", "_anim.png")); want(tr.art.fill.replace(".png", "_anim.png")); }
   }
-  for (const p of map.props) if (PROPS[p.id]) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
+  for (const p of map.props) if (PROPS[p.id] && !pieceFiles(p.id).length) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
   for (const id of new Set(map.props.map((p) => p.id))) for (const f of pieceFiles(id)) want(f);
   for (const id of new Set((map.decals || []).map((d) => d.id))) if (arena.DECALS && arena.DECALS[id]) want(arena.DECALS[id].art);
   if (arena.DECALS && arena.DECALS.rubble && (map.secrets || []).length) want(arena.DECALS.rubble.art);
@@ -1582,6 +1582,7 @@ export function runLiveBattle(setup, vocab) {
     const info = PROPS[p.id];
     const hung = map.rooms ? lampPiece(map, p) : undefined; if (hung === null) return; // (inside the Marid's lamp)
     const piece = hung || pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
+    if (piece && !hung && !pic) return; // (on its way)
     if (pic) { drawPiece(ctx, pic, piece, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, { flip: p.flip, alpha: p.fade ? crownAlpha(p, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, pic.width / (piece.looks || 1), pic.height) : 1 }); return; }
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;

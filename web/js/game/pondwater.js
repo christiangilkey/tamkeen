@@ -11,8 +11,7 @@ import { feature } from "../prototype.js";
 import * as BM from "./battlemap.js";
 import { TALL_TUFTS } from "./groundrules.js";
 import { BITS, EDGE as RIM, TALL, extras, grounds, isCave, needs, paint, patches, softPlan, surfacesOf, texture } from "./softground.js";
-import { pieceOf } from "./newprops.js";
-import { snowOf } from "./snowmap.js";
+import { standIn } from "./newprops.js";
 import { FRAME_MS, LOOP, bake, banks, finish, ring, waterShow } from "./newwater.js";
 import { worldOf } from "./softwater.js";
 import { SPOT_H, SPOT_LIFT, SPOT_W } from "./pondscenes.js";
@@ -30,8 +29,9 @@ export const newLookAt = (id) => feature("new_ground") || (WHERE.has(id) && feat
 
 /** The spot with its new pictures, each thing where it stood. */
 export const dressed = (spot, snow = false) => ({ ...spot, props: spot.props.map((q) => {
-  const id = (q.art.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], piece = id && !q.crop && !q.fw && !q.anim ? pieceOf(id, snow) : null; // (prototype new_ground: the approved pieces, their foot where it was)
-  if (piece && (piece.snowy || !(snow && snowOf(q.art)))) return { ...q, art: piece.file, y: q.y + piece.under };
+  const id = (q.art.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], piece = id && !q.crop && !q.fw && !q.anim ? standIn({ id, x: Math.round(q.x / 16), y: Math.round(q.y / 16), flip: q.flip }, { art: q.art }, snow) : null; // (prototype new_ground: the approved pieces, their foot where it was)
+  if (piece) return { ...q, art: piece.file, y: q.y + piece.under };
+  if (q.art === "cove/round_house.png" && feature("new_ground")) return { ...q, art: `village/round_house${snow ? "_snow" : ""}.png`, fw: 48, y: q.y + 3 }; // (the new one: 48 x 51, three rows of shadow)
   return WEARS[q.art] ? { ...q, art: WEARS[q.art] } : q;
 }) });
 

@@ -77,3 +77,27 @@ test("the hilltop pieces (new_ground, 2026-12-28): cut as they are drawn, standi
   } finally { PROTOTYPES.new_ground.released = was; }
   assert.equal(NP.pieceOf("pine"), null); assert.equal(NP.drawRune({}, () => null, "x", {}), false);
 });
+
+test("the lumpy old trees and the old stalls are gone with new_ground (the owner, 2026-12-29): each has its new picture, and nothing asks for an old one", async () => {
+  const { placesArt } = await import("../../web/js/game/artahead.js"), W = await import("../../web/js/game/advworld-draw.js"), { snowMap } = await import("../../web/js/game/snowmap.js"), { yardMap } = await import("../../web/js/game/yard.js"), { coveMap } = await import("../../web/js/game/glyphcove.js"), { trailMap } = await import("../../web/js/game/glyphcave.js"), { SPOTS } = await import("../../web/js/game/pondscenes.js"), { dressed } = await import("../../web/js/game/pondwater.js"), { snowSpot } = await import("../../web/js/game/pondsnow.js");
+  const OLD = ["tree", "tree_autumn", "tree_fruit", "tree_tall", "tree_poplar", "tree_round", "tree_twisted", "tree_willow"], STALLS = ["stall", "stall_cloth", "stall_bread"], art = (id) => battlemap.PROPS[id].art, gone = new Set(OLD.map(art));
+  for (const id of [...OLD, ...STALLS]) assert.equal(NP.pieceOf(id), null, `${id}: as before with the switch off`);
+  const was = PROTOTYPES.new_ground.released; PROTOTYPES.new_ground.released = true;
+  try {
+    for (const id of [...OLD, ...STALLS]) {
+      const files = NP.pieceFiles(id); assert.ok(files.length, id); for (const f of files) { const [w, h] = size(f.slice(13, -4)); assert.ok(h <= battlemap.PROPS[id].size[1] + 5 && w <= battlemap.PROPS[id].size[0] + 14, `${f} ${w}x${h}`); }
+      for (let x = 0; x < 30; x++) assert.ok(files.includes(NP.pieceOf(id, false, { x, y: 3 }).file), id);
+      assert.deepEqual(NP.nowFor(art(id)), files);
+    }
+    for (const id of STALLS) { const s = NP.standIn({ id, x: 1, y: 1 }, battlemap.PROPS[id], true); assert.match(s.file, /_snow\.png$/); assert.deepEqual(size(s.file.slice(13, -4)), size(NP.pieceFiles(id)[0].slice(13, -4))); }
+    for (const f of placesArt()) assert.ok(!gone.has(f), `fetched ahead: ${f}`);
+    for (const f of W.filesNow()) assert.ok(!gone.has(f) && f !== art("stall_cloth"), f);
+    for (const spot of Object.values(SPOTS)) { for (const q of dressed(spot).props) assert.ok(!gone.has(q.art), q.art); for (const q of dressed(snowSpot(spot), true).props) assert.ok(!gone.has(q.art) && !/tree_(oak|leafy|weeping|tall|poplar)/.test(q.art), `a green tree in the snow: ${q.art}`); }
+    // (tree_bent does stand in the snow at one fishing spot, as tree_twisted did before it: snowmap.js SNOWY has no winter tree for it)
+    for (const m of [yardMap(false, false, true, true), coveMap(true), trailMap()]) for (const p of snowMap(m).props) assert.ok(!OLD.includes(p.id), `a green tree in the snow: ${p.id}`);
+    // the drawers ask for the piece first, and for today's only where there is none
+    assert.match(src("habitat.js"), /if \(piece\) \{ noteArt\(view, piece\.file\);[^\n]*continue; \}\n\s+const img = yimg\(PROPS\[p\.id\]\.art\);/);
+    assert.match(src("livebattle-ui.js"), /if \(PROPS\[p\.id\] && !pieceFiles\(p\.id\)\.length\) \{ want\(PROPS\[p\.id\]\.art\)/); assert.match(src("livebattle-ui.js"), /if \(piece && !hung && !pic\) return;/);
+    assert.match(src("gamemenus.js"), /pieceFiles\(p\.id\)\.length \? pieceFiles\(p\.id\) : \[propArt\(p\)\]/); assert.match(src("bossplace-looks.js"), /want\(willowArt\(\)\)/);
+  } finally { PROTOTYPES.new_ground.released = was; }
+});

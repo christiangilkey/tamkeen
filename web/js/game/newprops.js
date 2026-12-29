@@ -4,6 +4,7 @@
 // a small or a large one, is settled by where it stands: the same on every device, and no two neighbours alike by rule.
 import { feature } from "../prototype.js";
 import { propFrame } from "./battlemap.js";
+import { snowOf } from "./snowmap.js";
 import { WATERS } from "./newwater.js";
 
 const hash = (x, y) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
@@ -26,18 +27,22 @@ export const WEAR_IDS = Object.keys(WEARS);
  * picture each, its shadow on the ground in it. Everywhere such a prop stands: fights, the yard, the village. */
 export const PIECES = new Set(("table counter shelf desk sign_tavern sign_bakery sign_potion sign_smith stall_bread vendor_cart barrel well crate haystack "
   + "tree_bare_snowy tree_dead stump_big log_mossy driftwood_arch balanced_rock rock_big_sandstone boulder_ice rock_big_ice stalagmite crystal crystal_pink obsidian obsidian_big pillar pillar_fallen jar_stack mooring_post water_wheel mushroom mushroom_giant bush bush_flower "
-  + "pine pine_tall pine_snowy tree_birch standing_stone").split(" "));
+  + "pine pine_tall pine_snowy tree_birch standing_stone "
+  + "stall stall_cloth tree tree_autumn tree_fruit tree_tall tree_poplar tree_round tree_twisted tree_willow").split(" ")); // (this line: approved 2026-12-29, "Your trees look great", "Add the new stands")
 /** Those whose file has a name of its own (adv_new_props has an earlier one under theirs), and the bush under snow. */
-const NAMED = { mushroom: "mushroom_violet", mushroom_giant: "mushroom_teal", bush: "bush_plain", bush_flower: "bush_blossom", pine: "pine_full", pine_tall: "pine_full_tall", tree_birch: "birch" }, SNOWED = { bush: "bush_snow" };
+const NAMED = { mushroom: "mushroom_violet", mushroom_giant: "mushroom_teal", bush: "bush_plain", bush_flower: "bush_blossom", pine: "pine_full", pine_tall: "pine_full_tall", tree_birch: "birch",
+  tree: "tree_oak", tree_autumn: "tree_oak_autumn", tree_fruit: "tree_oak_fruit", tree_round: "tree_leafy", tree_twisted: "tree_bent", tree_willow: "tree_weeping" },
+  SNOWED = { bush: "bush_snow", stall: "stall_snow", stall_cloth: "stall_cloth_snow", stall_bread: "stall_bread_snow" };
 /** Pieces with a second picture, by where they stand: standing stones of two shapes, so that a pair is never twins; a birch in
  * every two already yellow, on the maps that have autumn trees. */
-const OTHER = { standing_stone: (p) => (((p.x + (p.y >> 2)) & 1) !== (p.flip ? 1 : 0) ? "standing_stone_2" : null), tree_birch: (p) => (AUTUMN.has(p.theme) && hash(p.x, p.y) & 1 ? "birch_autumn" : null) }, AUTUMN = new Set(["forest", "ruins"]);
+const OTHER = { tree_round: (p) => ["tree_leafy", "tree_leafy_b", "tree_leafy_c"][hash(p.x, p.y) % 3], tree_willow: (p) => (hash(p.x, p.y) & 1 ? "tree_weeping_b" : null),
+  standing_stone: (p) => (((p.x + (p.y >> 2)) & 1) !== (p.flip ? 1 : 0) ? "standing_stone_2" : null), tree_birch: (p) => (AUTUMN.has(p.theme) && hash(p.x, p.y) & 1 ? "birch_autumn" : null) }, AUTUMN = new Set(["forest", "ruins"]);
 /** Strips: how many looks; the second is the lit one (a prop that is `alt`). */
 const LOOKS = { standing_stone: 2 };
 /** The rune stones that light up (advchests-draw.js, advsecrets-draw.js): dark, three steps up, full, a step down, 120 ms each. */
 export const RUNES = { word: at("word_stone"), stone: at("standing_stone"), stone2: at("standing_stone_2") };
 const glowOf = (f) => f.replace(".png", "_glow.png"), litAt = new Map();
-export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn"])].map(at).concat(RUNES.word, ...Object.values(RUNES).map(glowOf));
+export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn", "tree_leafy_b", "tree_leafy_c", "tree_weeping_b"])].map(at).concat(RUNES.word, ...Object.values(RUNES).map(glowOf));
 /** Draws rune stone `file` with its foot on (x, foot). `cell`: which of its looks it wears; `key`: whose light it is (lighting up is
  * seen once); false: the picture isn't in, or the switch is off. */
 export function drawRune(g, want, file, { key, lit, cell, x, foot, now, still = false }) {
@@ -54,12 +59,13 @@ export function signStone(g, img, { lit, x, foot }) {
   const way = img("cave/waystone.png"); if (way) g.drawImage(way, lit ? 0 : 16, 0, 16, way.height, Math.round(x - 8), Math.round(foot) - way.height, 16, way.height);
 }
 /** How many rows of shadow lie under each one's foot: it is drawn that much lower, so its foot stands where today's does. */
-const UNDER = (id) => (id === "haystack" ? 0 : 2);
+const UNDER = (id) => FOOT[id] ?? 2, FOOT = { haystack: 0, stall: 3, stall_cloth: 3, stall_bread: 3, tree: 3, tree_autumn: 3, tree_fruit: 3, tree_tall: 3, tree_poplar: 3, tree_round: 0, tree_twisted: 0, tree_willow: 0 };
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
 /** `p`: the prop itself ({x, y, alt, theme}), where a piece has more than one picture. */
 export const pieceOf = (id, snow = false, p = null) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || (p && OTHER[id] && OTHER[id](p)) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]), looks: LOOKS[id] || 1, look: LOOKS[id] && p && p.alt ? 1 : 0 } : null);
+const MORE = { tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
 /** The files pieces of prop `id` may ask for. */
-export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? [at(id === "tree_birch" ? "birch_autumn" : "standing_stone_2")] : [])] : []);
+export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
 /** Inside the Marid's lamp (map.rooms, bossplaces.js) a hanging oil lamp stands where a stone post and its brazier did: in the
  * middle of their two tiles, both of which stay solid. The prop's own piece there, `null` drawn as nothing; undefined: as ever. */
 export function lampPiece(map, p) {
@@ -67,6 +73,12 @@ export function lampPiece(map, p) {
   if (!feature("adv_ground_calm") || !(map.rooms || []).some((r) => r.id === "lamp_heart" && p.y >= r.y0 && p.y < r.y1)) return undefined;
   return id === "temple_brazier" ? null : { file: at("brass_lamp"), under: 0, dx: 8, shade: [14, 5] };
 }
+/** The pictures asked for in place of today's `file`, or just `file` itself. */
+export const nowFor = (file) => { const id = (file.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], now = id ? pieceFiles(id) : []; return now.length ? now : [file]; };
+/** Whether prop `id` keeps today's picture under snow: today's has snow drawn on it (snowmap.js), its new one none yet. */
+const keeps = (id, snow, art) => snow && !SNOWED[id] && !!snowOf(art);
+/** The picture prop `p` (its table entry `info`) is drawn with: its piece, or null for today's `info.art`. */
+export const standIn = (p, info, snow = false) => (keeps(p.id, snow, info.art) ? null : pieceOf(p.id, snow, p));
 /** Draws it, foot on (cx, bottom). */
 export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
   if (!flip && alpha === 1 && !piece.shade) { const w = img.width / (piece.looks || 1); ctx.drawImage(img, (piece.look || 0) * w, 0, w, img.height, Math.round(cx) + (piece.dx || 0) - Math.round(w / 2), bottom + piece.under - img.height, w, img.height); return; } // (nearly all of them: nothing to set up and put back)
@@ -120,7 +132,7 @@ export const afloat = (map, d) => !!WATERS[map.tiles[((d.y + 8) >> 4) * map.cols
 
 /** The drawer for one map. `want(file)`: a picture, or null until it is in. */
 export function propsDrawer({ map, want, calm = () => false }) {
-  const later = (id) => (id === "pine" || id === "pine_tall" || id === "tree_birch") && feature("new_ground"); // (chosen since, 2026-12-28: pieceOf's)
+  const later = (id) => PIECES.has(id) && feature("new_ground"); // (chosen since: pieceOf's)
   const ask = new Set((map.props || []).flatMap((p) => (later(p.id) ? [] : WEARS[p.id] || []))); for (const n of ask) want(at(n));
   if ((map.decals || []).some((d) => d.id === "lily_pads")) want(PADS["battle/terrain/decal_lily_pads.png"]);
   const got = new Map(), known = new WeakMap(); // (by the place, however often the prop is handed over; and the very same prop at once)

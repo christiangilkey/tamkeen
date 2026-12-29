@@ -274,3 +274,28 @@ test("J: the cove's sounds go through sfx (only with game sound on), each once a
   assert.match(HAB, /now, sound: sfx \}\); \/\/ \(the houses, the lighthouse; prototype "cove_life": its sounds\)/);
   assert.match(UI, /if \(sound\) coveSounds\(now, new Date\(\), sound,/);
 });
+
+test("the new houses and layout (prototype new_ground, the owner 2026-12-29): the round house beyond the gate, the stand on the square's far edge with its counter open, something calm where it was", async () => {
+  const C = await import("../../web/js/game/glyphcove.js"), U = await import("../../web/js/game/glyphcove-ui.js");
+  const old = [C.covePieces(), C.coveMap(true), C.stallFront()]; assert.equal(old[0], COVE_PIECES); assert.deepEqual(old[2], C.STALL_FRONT);
+  PROTOTYPES.new_ground.released = true;
+  try {
+    const at = (id) => C.covePieces().find((p) => p.id === id), box = (p) => [p.x - p.w / 2, p.y - p.h, p.x + p.w / 2, p.y], apart = (a, b) => a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
+    for (const id of ["fish_stall", "round_house", "tiny_hut"]) for (const s of ["", "_snow"]) { const p = at(id), pic = PNG(new URL(`../../web/game-art/${p.art}${s}.png`, import.meta.url)); assert.deepEqual([pic.width, pic.height], [p.w * 2, p.h], id + s); for (const [x, y] of p.glows) assert.ok(pic.alpha(p.w + Math.floor(x), Math.floor(y)) > 0, `${id}: its light is on it`); }
+    const house = at("round_house"), G = C.GATE; assert.ok(house.y - 1 < G.foot - 2, "drawn before the gate, its wall and its post"); assert.ok(house.x - house.w / 2 >= G.x1, "and not over them");
+    const door = [house.x - 24 + 18, house.x - 24 + 28]; assert.ok(U.CAT_NOW.x - U.CAT.w / 2 >= door[1], "the cat beside the door, not before it");
+    const st = at("fish_stall"), m = C.coveMap(true), tile = (x, y) => m.tiles[Math.floor(y / 16) * m.cols + Math.floor(x / 16)];
+    for (const x of [st.x - 5, st.x, st.x + 12]) assert.equal(tile(x, st.y + 8), "cobbles", "stones before its counter");
+    for (const id of ["tall_house", "cottage", "laundry", "round_house"]) assert.ok(apart(box(st), box(at(id))), `clear of the ${id}`);
+    const well = m.props.find((p) => p.id === "well"), lamp = m.props.find((p) => p.id === "lamp_post" && p.x === 9); assert.ok(st.x + st.w / 2 <= well.x * 16, "clear of the well"); assert.ok(st.y - 3 <= (lamp.y + 1) * 16 - 48, "and of the lamp post");
+    for (const p of m.props) { const i = p.y * m.cols + p.x; assert.equal(m.propTiles[i], p.id, `${p.id}: one thing a place`); }
+    const key = (p) => `${Math.round(p.x)},${Math.round(p.y)}`, no = C.coveBlocked(key, undefined, true, true), F = C.stallFront(), even = (v) => v - (v % 2);
+    assert.ok(!no.has(key(F)) && no.has(key({ x: st.x, y: st.y - 4 }))); assert.equal(C.tapCove(st.x, st.y - 20, true, true).kind, "stall"); assert.notEqual(C.tapCove(174, 110, true, true).kind, "stall", "not where it was");
+    // everywhere that matters can still be walked to from the way in
+    const seen = new Set(), todo = [[even(C.COVE_DOWN.x), even(C.COVE_DOWN.y)]]; while (todo.length) { const [x, y] = todo.pop(), k = `${x},${y}`; if (seen.has(k) || no.has(k) || x < C.COVE_WALK.x0 || x > C.COVE_WALK.x1 || y < C.COVE_WALK.y0 || y > C.COVE_WALK.y1) continue; seen.add(k); todo.push([x + 2, y], [x - 2, y], [x, y + 2], [x, y - 2]); }
+    for (const [n, x, y] of [["the stand", F.x, F.y], ["the gate", G.spot.x, G.spot.y], ["the well", 192, 84], ["the bridge", 350, 104], ["the beach", 500, 80]]) assert.ok(seen.has(`${even(x)},${even(y)}`), n);
+    const { FOLK } = await import("../../web/js/game/muffles.js"); for (const f of FOLK.filter((q) => q.scene === "cove" && q.walk)) for (let x = f.walk[0]; x <= f.walk[2]; x += 2) assert.ok(!(x > st.x - 23 && x < st.x + 23 && f.walk[1] < st.y), `${f.id} walks before the stand`);
+    assert.equal(C.chimneyTops().find((c) => c.foot === at("tiny_hut").y && c.x < 80).x, Math.round(40 - 22.5) + 35);
+  } finally { PROTOTYPES.new_ground.released = false; }
+  assert.equal(C.coveMap(true).props.length, old[1].props.length, "with the switch off, as before");
+});

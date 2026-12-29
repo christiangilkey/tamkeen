@@ -142,7 +142,8 @@ test("snow on things: every piece listed has its picture, the sprite's size, and
     assert.equal(w % sw, 0, `${f}: as wide as the strip, or one frame of it`);
     wanted.push(theme.snowOf(f));
   }
-  const weather = ["adventure/fx/pass_snow.png", "village/cottage_A_thatch_snow.png", "village/elder_house_snow.png", "battle/props/bush_snow.png"]; // (snow that falls, in High pass; the new houses' whole winter pictures, landlook.js: no thing's snow lid)
+  const weather = ["adventure/fx/pass_snow.png", "village/cottage_A_thatch_snow.png", "village/elder_house_snow.png", "village/fish_stall_snow.png", "village/round_house_snow.png", "village/tiny_hut_snow.png",
+    "battle/props/bush_snow.png", "battle/props/stall_snow.png", "battle/props/stall_bread_snow.png", "battle/props/stall_cloth_snow.png"]; // (snow that falls, in High pass; the new houses' whole winter pictures, landlook.js: no thing's snow lid)
   assert.deepEqual(files.filter((f) => !weather.includes(f)).sort(), wanted.sort());
 });
 

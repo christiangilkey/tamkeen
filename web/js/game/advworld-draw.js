@@ -7,6 +7,7 @@
 // (adventure-big-art-brief.md in the notes, "World"). With reduced motion asked for nothing blinks, drifts or runs: each
 // thing has one still look.
 import { calm } from "./daylight-ui.js";
+import { nowFor, pieceOf } from "./newprops.js";
 import { drawTell, drawTells, wobbleOf, FAR } from "./advworldtells.js";
 import { NEED } from "./advsecrets2.js";
 import { onlyThere } from "./advboss-moves.js";
@@ -145,7 +146,8 @@ export const DRAW2 = {
   } },
   dig_by: { layer: "extra", draw(g, t, now, want) {
     const x = Math.round(t.x), y = Math.round(t.y);
-    if (t.by === "tree") { const i = want("battle/terrain/prop_tree_round.png"); shadow(g, x, y - 2, 14, 4); if (i) g.drawImage(i, 0, 0, 48, 64, x - 24, y - 62, 48, 64); else { g.fillStyle = C.leafLo; g.fillRect(x - 14, y - 44, 28, 26); g.fillStyle = C.woodDark; g.fillRect(x - 3, y - 18, 6, 18); } }
+    if (t.by === "tree" && pieceOf("tree_round")) { const i = want(pieceOf("tree_round").file); if (i) g.drawImage(i, x - (i.width >> 1), y - i.height + 2); } // (prototype new_ground; its shadow is in it)
+    else if (t.by === "tree") { const i = want("battle/terrain/prop_tree_round.png"); shadow(g, x, y - 2, 14, 4); if (i) g.drawImage(i, 0, 0, 48, 64, x - 24, y - 62, 48, 64); else { g.fillStyle = C.leafLo; g.fillRect(x - 14, y - 44, 28, 26); g.fillStyle = C.woodDark; g.fillRect(x - 3, y - 18, 6, 18); } }
     else if (t.by === "stone") { const i = want("battle/terrain/prop_boulder.png"); shadow(g, x, y - 1, 8); if (i) g.drawImage(i, 0, 0, 16, 16, x - 12, y - 22, 24, 24); else { g.fillStyle = C.stone; g.fillRect(x - 9, y - 14, 18, 14); } }
     else { const i = want("battle/terrain/decal_flowers.png"); for (let k = 0; k < 3; k++) { if (i) g.drawImage(i, k * 16, 0, 16, 16, x - 22 + k * 14, y - 12 - (k % 2) * 5, 16, 16); else { g.fillStyle = C.pink; g.fillRect(x - 14 + k * 12, y - 8, 4, 4); } } }
   } },
@@ -282,9 +284,12 @@ export const DRAW2 = {
     if (t.mat) return; // (the bowls are drawn already, bowl_mat)
     const x = Math.round(t.x), y = Math.round(t.y), up = t.up, left = t.wares.filter((w) => !w.sold).length;
     if (up) muffle(g, want, "tailor", still() || Math.floor(now / 900) % 4 ? 0 : 1, x, y - 7); // (the shopkeeper, behind the counter: drawn first, the stall over it)
-    const img = want("battle/terrain/prop_stall_cloth.png"), sh = up ? 0 : wobbleOf(now, { id: t.id, d: o.d == null ? 1e9 : o.d, still: still() });
-    shadow(g, x, y, 17, 4);
-    if (img && !up) g.drawImage(img, 0, 0, 32, 48, x - 16 + sh, y - 46, 32, 48);
+    const fresh = pieceOf("stall_cloth"), img = want(fresh ? fresh.file : "battle/terrain/prop_stall_cloth.png"), sh = up ? 0 : wobbleOf(now, { id: t.id, d: o.d == null ? 1e9 : o.d, still: still() });
+    if (fresh && img) { // (prototype new_ground: 41 x 51, its foot on row 48, its shadow in it)
+      if (!up) g.drawImage(img, x - 19 + sh, y - 47);
+      else { g.drawImage(img, 0, 0, 41, 17, x - 19, y - 47, 41, 17); g.drawImage(img, 0, 34, 41, 17, x - 19, y - 13, 41, 17); for (const [sx, w] of [[1, 3], [34, 3]]) g.drawImage(img, sx, 17, w, 17, x - 19 + sx, y - 30, w, 17); } // (roof, counter and posts: the keeper stands between)
+    } else shadow(g, x, y, 17, 4);
+    if (fresh && img) { /* drawn */ } else if (img && !up) g.drawImage(img, 0, 0, 32, 48, x - 16 + sh, y - 46, 32, 48);
     if (img && up) { g.drawImage(img, 0, 0, 32, 17, x - 16, y - 46, 32, 17); g.drawImage(img, 0, 33, 32, 15, x - 16, y - 13, 32, 15); } // (roof and counter: the keeper stands between)
     if (!img) { g.fillStyle = C.woodDark; g.fillRect(x - 16, y - 40, 32, 40); }
     if (!up) { // the shutter down over the front, a warm line of light at its foot
@@ -327,3 +332,5 @@ export function dots(adv, me) {
 }
 /** The pictures these ask for, so the arena waits for them with the rest (adventure-draw.js). */
 export const FILES = ["muffle/shorefisher.png", "muffle/tailor.png", "cove/gull.png", "battle/terrain/prop_tree_round.png", "battle/terrain/prop_boulder.png", "battle/terrain/prop_boulder_mossy.png", "battle/terrain/decal_flowers.png", "battle/terrain/prop_stall_cloth.png", "adventure/things/echo_statue.png", "adventure/things/door_sealed.png", "adventure/things/chain_lantern.png"];
+/** Those asked for now: with prototype new_ground the new tree and stall in place of today's. */
+export const filesNow = () => FILES.flatMap(nowFor);
