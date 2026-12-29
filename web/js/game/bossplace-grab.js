@@ -14,16 +14,16 @@ const spoutOf = (p) => ({ x: p.way.x + SPOUT.x, y: p.way.y + 4 + SPOUT.y });
 /** Which way he reaches: -1 to the left, as he is drawn. */
 const wayOf = (p, me) => (me.x > spoutOf(p).x ? 1 : -1);
 const inHand = (p, d) => { const s = spoutOf(p); return { x: s.x + d * -(C.hand[0] - C.spout[0] - H.at[0] + H.holds[0]), y: s.y + C.hand[1] - C.spout[1] - H.at[1] + H.holds[1] }; };
+const SMOKE = ["#2e222f", "#0b8a8f", "#0eaf9b", "#30e1b9"]; // (his smoke's own colours: edge, shade, body, light)
 const BACK = [8, 6, 5, 4, 3]; // (his arrival, backwards: he turns to smoke first)
 let side = -1; // (kept from the first moment: once lifted, the creature is on his side of the spout)
 /** Where the creature is: its foot. `hold`: how far its middle is over that (px). */
 export function grabCarries(p, me) {
-  const g = p.grab, s = spoutOf(p), d = g < GRAB.reaches ? (side = wayOf(p, me)) : side, h = inHand(p, d), under = { x: h.x, y: Math.max(me.y - 20, Math.min(me.y + 20, p.way.y + 8)) }, foot = 15;
-  if (g < GRAB.reaches) return null;
+  const g = p.grab, s = spoutOf(p), d = g < GRAB.reaches ? (side = wayOf(p, me)) : side, h = inHand(p, d), foot = 15;
+  if (g < GRAB.lifts) return null; // (it stands where it stood: the hand comes to it)
   const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
-  if (g < GRAB.lifts) return mix(me, under, smooth((g - GRAB.reaches) / (GRAB.lifts - GRAB.reaches)));
   const inn = { x: h.x, y: h.y + foot }, off = { shrink: { k: 1, a: 0 } }; // (from here the hand's own two halves hold it: grabbed draws it between them)
-  if (g < GRAB.pulls) return { ...mix(under, inn, smooth((g - GRAB.lifts) / (GRAB.closes - GRAB.lifts))), ...off };
+  if (g < GRAB.pulls) return { ...mix(me, inn, smooth((g - GRAB.held) / (GRAB.pulls - 0.06 - GRAB.held))), ...off };
   return { ...mix(inn, { x: s.x, y: s.y + foot }, smooth((g - GRAB.pulls) / (GRAB.gone - GRAB.pulls))), ...off };
 }
 /** Where the view looks meanwhile: at the lamp, him and his hand together. */
@@ -54,7 +54,21 @@ export function grabbed(g, v, p, now, want, twin, all) {
   if (t < GRAB.lifts) { him(grab, Math.min(2, Math.floor((t - GRAB.reaches) / 0.11))); return; }
   if (t < GRAB.pulls) {
     const k = t < GRAB.closes ? 0 : t < GRAB.held ? 1 : 2, x = s.x + d * -(C.hand[0] - C.spout[0] - H.at[0]), y = s.y + C.hand[1] - C.spout[1] - H.at[1];
-    him(grab, 3 + k); strip(want(`${DIR}hand_back.png`), k, H.w, H.h, x, y); body(); strip(want(`${DIR}hand_front.png`), k, H.w, H.h, x, y); return;
+    // (his hand goes out on its smoke to where the creature stands, shuts round it there, and comes back with it)
+    const inn = inHand(p, d), out = smooth((t - GRAB.lifts) / (GRAB.closes - GRAB.lifts)), ox = R((m.x - inn.x) * out), oy = R((m.y - 15 - inn.y) * out);
+    const away = Math.hypot(ox, oy) > 6, cut = s.x + d * (C.spout[0] - 24); // (its picture ends where his hand's begins: away from it, the smoke goes on from a little before that)
+    g.save(); if (away) { g.beginPath(); g.rect(d < 0 ? R(cut) : R(cut) - 400, s.y - 200, 400, 400); g.clip(); } him(grab, 3 + k); g.restore();
+    if (away) { // (the smoke between his arm and his hand: from the arm's end, out to his side and round to the wrist)
+      const w0 = { x: x - d * 60, y: y + 36 }, w1 = { x: w0.x + ox, y: w0.y + oy }, from = { x: cut - d * 3, y: w0.y }, by = { x: d < 0 ? Math.max(from.x, w1.x) + 16 : Math.min(from.x, w1.x) - 16, y: (from.y + w1.y) / 2 };
+      const n = Math.max(2, Math.ceil((Math.hypot(by.x - from.x, by.y - from.y) + Math.hypot(w1.x - by.x, w1.y - by.y)) / 8)), blobs = [];
+      for (let i = 0; i <= n; i++) { const u = i / n, o = 1 - u, e = i % 2 ? 1 : -1; blobs.push({ x: o * o * from.x + 2 * o * u * by.x + u * u * w1.x + e * 2, y: o * o * from.y + 2 * o * u * by.y + u * u * w1.y + ((i * 7) % 5) - 2, r: 8 + ((i * 5) % 4) }); }
+      const disc = (q, r, dx, dy, col) => { g.fillStyle = col; for (let k = -r; k <= r; k++) { const h = Math.round(Math.sqrt(r * r - k * k)); g.fillRect(R(q.x) + dx - h, R(q.y) + dy + k, h * 2 + 1, 1); } };
+      for (const q of blobs) disc(q, q.r + 1, 0, 0, SMOKE[0]);
+      for (const q of blobs) disc(q, q.r, 0, 0, SMOKE[1]);
+      for (const q of blobs) disc(q, q.r - 2, -1, -2, SMOKE[2]);
+      blobs.forEach((q, i) => { if (i % 2) disc(q, 3, -3, -q.r + 5, SMOKE[3]); });
+    }
+    g.translate(ox, oy); strip(want(`${DIR}hand_back.png`), k, H.w, H.h, x, y); g.translate(-ox, -oy); body(); g.translate(ox, oy); strip(want(`${DIR}hand_front.png`), k, H.w, H.h, x, y); g.translate(-ox, -oy); return;
   }
   if (t < GRAB.gone) {
     // (from the leaning reach to the upright smoke by way of his arm drawn in and his body straight: no jump)

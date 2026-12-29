@@ -7,6 +7,13 @@
 // answered, a copy of the run alone goes into this device's own storage (localStorage: at once, even as the page is
 // closed). Carry on takes the later of the two, and the device's copy only counts for the very run and area the game save
 // says is under way: once a run is over there, no copy brings it back.
+//
+// IN A BOSS FIGHT (the owner, 2026-12-29: "it should open up at the boss. Like at the beginning of the boss"). What is saved
+// during a fight is the run as the fight began (AB.fightOn), whenever one leaves: coming back, the boss is whole, and the
+// team's health, the letters and the items are what they were then, so leaving is neither a rest nor a loss. The cards
+// answered since count for their words as ever (their reviews are saved one by one), and what the area owes for them comes
+// along (`mid.fight.kept`). An area that can't be made the same again (an app update changed its map, another team, a run
+// begun on a made-up map) is made afresh and taken straight to that boss (AB.toBoss), never to the area's start.
 
 import * as A from "./adventure.js";
 import * as AB from "./advbattle.js";
@@ -55,12 +62,13 @@ const SMALL = new Set(["card", "lit", "offer"]);
  *   run     the run (changed in place to how it stood as the area began: what the area is made from)
  *   team    the creatures' seeds, in order
  *   game, saveGame, version  the game save now, the way to store it, and this app's version
- *   again   called when the area had to start again (say so); gone: called once when the run turns out to have gone on (or ended) on another device or in another tab
+ *   again   called when the area couldn't be put back (say so): with "boss" when it was made afresh at its boss, "won" when he was beaten already, null at its start; gone: called once when the run turns out to have gone on (or ended) on another device or in another tab
  */
 export function keeper({ run, team = [], game, saveGame, version = () => "", gone = () => {}, again = () => {} }) {
   let a = null, base = null, start = null, how = [], sealed = null, dice = null, back = null, mine = 0, wrote = 0, last = 0, live = false, soon = null, asking = null;
   const owned = A.cleanRun(run) || { ...run }; // (everything the player owns now: what an area that can't come back starts again with)
   delete owned.mid;
+  let fight = null, lost = null; // (fight: the run as the fight that is on began; lost: the saved area that couldn't be put back)
   const become = (r) => { for (const k of Object.keys(run)) delete run[k]; Object.assign(run, r); };
   /** What AB.newArea gets: for a saved area, the switches and the run it was made with, not today's. */
   function opts(o) {
@@ -79,21 +87,42 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
     a = area;
     dice.free();
     base = RS.remember(a);
+    let met = null;
+    if (lost) met = lost.phase === "cleared" ? (AB.alreadyWon(a), "won") : lost.phase === "guardian" || lost.fight ? (AB.toBoss(a, { hp: Array.isArray(lost.hp) ? lost.hp : [], quiet: RS.QUIET_S, door: !!lost.door, mini: (lost.fight && lost.fight.mini) || null }) ? "boss" : null) : null;
     if (back) {
       const mid = back;
       try {
         if (JSON.stringify(mid.team) !== JSON.stringify(team)) throw new Error("another team");
         RS.restore(a, base, mid);
+        if (mid.fight) {
+          AB.fightAgain(a);
+          const k = mid.fight.kept || {};
+          if (k.w > 0) a.wellKnown = k.w;
+          if (k.a && a.inst.answers) for (const [id, n] of Object.entries(k.a)) if (typeof a.inst.answers[id] === "number" && Number.isFinite(n)) a.inst.answers[id] = n;
+        }
       } catch (err) {
         console.warn("Adventure: the saved area could not be put back:", err && err.message);
         become(owned);
         a = null;
-        if (RS.fromLater(mid, version())) asking = { format: Number(mid.f) > RS.FORMAT }; else again();
+        lost = mid;
+        if (RS.fromLater(mid, version())) asking = { format: Number(mid.f) > RS.FORMAT };
         return false;
       }
     }
-    if (!asking) begin();
+    where = met;
+    if (!asking) { begin(); if (lost) again(met); }
     return true;
+  }
+  let where = null;
+  /** The run as it stands, or, while a fight is on, as that fight began. */
+  function runNow() {
+    const on = AB.fightOn(a), whole = () => RS.midRun(a, base, { start, how, sealed, team, app: version() });
+    if (!on) { fight = null; const r = whole(); if (r.mid && a.place && a.phase === "guardian" && !a.place.crossed) r.mid.door = a.place.boss; return r; }
+    if (!fight || fight.foe !== on.foe) { const r = whole(); if (!r.mid) return r; r.mid.fight = on.mini ? { mini: on.mini } : { boss: on.boss }; fight = { foe: on.foe, mini: !!on.mini, text: JSON.stringify(r) }; }
+    const r = JSON.parse(fight.text), n = a.inst.answers || {};
+    r.at = Math.max(Date.now() / 1000, r.at);
+    r.mid.fight.kept = { w: a.wellKnown || 0, a: Object.fromEntries(Object.entries(n).filter(([, v]) => typeof v === "number")) };
+    return r;
   }
   function begin() {
     live = true;
@@ -113,9 +142,9 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
     /** The run was saved by a later app and can't be put back by this one: nothing is written until the player has chosen
      * (settle(true): its area starts again; settle(false): left as it is). { format }: this app can't read it at all. */
     get asking() { return asking; },
-    settle(anew) { asking = null; if (anew) { begin(); again(); } },
+    settle(anew) { asking = null; if (anew) { begin(); again(where); } },
     /** The run as it stands now, for the save; null when there is nothing to keep (the area is over, or not begun). */
-    now() { return live && a && !a.over ? RS.midRun(a, base, { start, how, sealed, team, app: version() }) : null; },
+    now() { return live && a && !a.over ? runNow() : null; },
     /** Whether the game save holds another run than the one this screen last put there: it went on, or ended, elsewhere.
      * (Not "a later one": this device's own copies are later still, and would hide it.) */
     stale() { const s = game().advRun; return !!(live && s && Math.abs((Number(s.at) || 0) - wrote) > 0.0005); },
@@ -136,12 +165,14 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
     },
     heard(events) {
       for (const e of events || []) {
+        if (fight && fight.mini && e.kind !== "faint" && BIG.has(e.kind)) fight = null; // (something won while a mini boss is after one: never lost by leaving)
         if (BIG.has(e.kind) || (e.kind === "foe-down" && e.guardian)) soon = "game";
         else if (SMALL.has(e.kind)) soon ||= "here";
       }
     },
     tick() {
       if (!live) return;
+      if (a && !a.over && (AB.fightOn(a) || {}).foe !== (fight || {}).foe) runNow(); // (a fight begins: this is the moment to come back to)
       if (soon) K.save({ here: soon === "here" });
       else if (performance.now() - last >= RS.EVERY_S * 1000) K.save({ here: true });
     },

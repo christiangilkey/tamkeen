@@ -487,7 +487,7 @@ function floorsTick(a, h, events) {
   const st = FL.onStairs(fl.links, fl.at, m);
   if (!st) { fl.dwell = 0; if (fl.cool && dist(m, fl.cool) > FL.STAIR_OFF) fl.cool = null; return; }
   if (fl.cool && dist(st.here, fl.cool) < 2) return;
-  if (a.phase === "guardian") { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+  if (a.phase === "guardian" && !PL.waiting(a)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
   fl.dwell += h;
   if (fl.dwell >= FL.STAIR_S) changeFloor(a, st.to, "stairs", events, st.here);
 }
@@ -2147,7 +2147,7 @@ function jumpTick(a, h, events) {
   const items = a.run.items, c = a.inst.ctl && a.inst.ctl.me;
   const fits = (x, y) => feetFit(a, m, x, y);
   // (prototype adv_floors) a jump that comes down in a drop's hole falls to the floor below; not while the guardian is up
-  const drop = a.floors && a.phase !== "guardian" && !j.back && !j.float ? FL.dropAt(a.floors.links, j.to, battlemap.TILE, FL.floorAt(a.map, j.to.y)) : null;
+  const drop = a.floors && (a.phase !== "guardian" || PL.waiting(a)) && !j.back && !j.float ? FL.dropAt(a.floors.links, j.to, battlemap.TILE, FL.floorAt(a.map, j.to.y)) : null;
   const now = JP.tick(j, h, fits, { // (the jump's items: the cloak's drift while Jump is held, the bottle's float)
     drift: a.jumpHold ? IT.driftMore(items) : 0, float: drop ? 0 : IT.floatSeconds(items), blocked: jumpBlocked(a, j.lv || 0), foot: a.high ? IT.ropeReach(items) : 0,
     move: c && c.move ? c.move : null, speed: LB.speedOf(m.spd) * JP.FLOAT.pace,
@@ -2284,7 +2284,7 @@ export function nearThing(a) {
   const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
-    && !(t.kind === "waystone" && t.awake)
+    && !(t.kind === "waystone" && t.awake && !PL.openNow(a)) // (prototype adv_boss_places: open, one goes in there)
     && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open)
@@ -2307,7 +2307,7 @@ export function nearThing(a) {
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
-  if (PL.isOurs(best)) return a.endAt ? null : PL.nearOf(a, best);
+  if (PL.isOurs(best) || (best.way && best.awake)) return a.endAt ? null : PL.nearOf(a, best);
   if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CW.isCrew(best)) return CW.offer(best);
@@ -2327,7 +2327,7 @@ export function nearThing(a) {
 export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
-  if (!near.can) return { ok: false, why: near.why };
+  if (!near.can || near.kind === "enter") return { ok: false, why: near.why };
   if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
@@ -2789,7 +2789,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
-  if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
+  if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
@@ -2841,6 +2841,58 @@ export function settle(a, { hp = [], quiet = 3 } = {}) {
   a.popUntil = a.inst.time + quiet;
   a.quietUntil = a.popUntil;
 }
+/** (prototype adv_resume) The fight that is on, for the save: the guardian met ({ boss: its GUARDIANS id }), or a mini boss awake
+ * ({ mini: its kind }), with `foe`, its id; null: none. In a place of his own he is met once the entrance is over. */
+export function fightOn(a) {
+  if (a.over) return null;
+  if (a.phase === "guardian" && (!a.place || a.place.state === "arena")) { const g = a.foes.find((f) => f.id === a.guardian && !f.leave); return g ? { boss: g.guardian, foe: g.id } : null; }
+  const f = a.minibosses ? a.foes.find((o) => !o.leave && (FOES[o.kind] || {}).mini && o.adv && o.adv.mode && o.adv.mode !== "rest") : null;
+  return f ? { mini: f.kind, foe: f.id } : null;
+}
+/** (prototype adv_resume) Back at the beginning of a fight: he is whole, and gives the player the quiet seconds and a moment more. */
+export function fightAgain(a) {
+  const on = fightOn(a), f = on && a.foes.find((o) => o.id === on.foe);
+  if (!f) return;
+  f.hp = f.max; f.act = null; f.hurt = 0;
+  f.nextAt = Math.max(f.nextAt || 0, a.popUntil + 0.8);
+}
+/** (prototype adv_resume) An area made afresh, because the saved one couldn't be put back, taken straight to where the run was
+ * left: this area's boss at the beginning of his fight (`mini`: right before that mini boss; `door`: beside his way in, standing
+ * open). `hp`: each creature's share of health. False: no such boss here, and the area is at its start. */
+export function toBoss(a, { hp = [], quiet = 3, door = false, mini = null } = {}) {
+  const m = me(a), t = a.things.find((x) => x.kind === "waystone"), share = hp.map((v) => (v > 0 ? v : undefined));
+  const beside = (p, r0) => { for (let r = r0; r < 170; r += 8) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(Math.PI / 2 + k * 0.3927) * r, y: p.y + Math.sin(Math.PI / 2 + k * 0.3927) * r }; if (a.ground.canStand(a.map, q.x, q.y, walker("grove")) && joined(a, p, q.x, q.y, (x, y) => a.ground.canStand(a.map, x, y, walker("grove")))) return q; } return a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y + r0, walker("grove")) : null; };
+  if (!m || a.calm) return false;
+  if (mini) {
+    const f = a.foes.find((o) => o.kind === mini && !o.leave), at = f && beside(f, 128);
+    if (!at) return false;
+    placeApi(a).moveMe(at);
+    settle(a, { hp: share, quiet });
+    return true;
+  }
+  const at = t && beside(t, a.place ? 72 : 44);
+  if (!at) return false;
+  placeApi(a).moveMe(at);
+  a.foes = a.foes.filter((f) => dist(f, at) > 300 || f.guard || (FOES[f.kind] || {}).mini);
+  t.got = t.need; t.awake = true; a.phase = "guardian";
+  if (a.world) a.world.seen = true;
+  const ev = [];
+  if (!a.place) ev.push(...wakeGuardian(a, t));
+  else {
+    const p = a.place, seen = p.seen, done = () => (door ? p.state === "open" && p.ready : p.state === "arena");
+    PL.arm(a);
+    p.seen = true;
+    for (let k = 0; k < 200 && !done(); k++) { PL.skip(a); if (!door && p.ready && p.state === "open") PL.stepIn(a, ev); PL.tick(a, 1 / 30, ev, placeApi(a)); }
+    p.seen = seen; p.skip = false;
+    if (!done()) { if (!(door && p.state === "arena")) return false; } // (one of the two that come for the player: no door to stand before)
+  }
+  settle(a, { hp: share, quiet });
+  fightAgain(a);
+  a.fired = ev.filter((e) => ["guardian", "place-fight", "place-ready"].includes(e.kind));
+  return true;
+}
+/** (prototype adv_resume) An area made afresh whose boss was beaten already: it ends as won, and the roads on come next. */
+export function alreadyWon(a) { a.phase = "cleared"; a.endAt = a.inst.time + 1; a.foes = []; a.zones = []; a.popUntil = a.inst.time + 2; }
 /** The player strikes first: the quiet after coming back is over (leaving is never a free shield to fight from). */
 export function endQuiet(a) {
   if (a.quietUntil && a.inst.time < a.quietUntil && !a.seal && a.popUntil === a.quietUntil) a.popUntil = a.inst.time;

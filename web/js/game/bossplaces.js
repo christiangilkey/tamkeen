@@ -10,6 +10,11 @@
 // the roads on stand as signposts. The roads, their rules and what they pay are the engine's own (advbattle.js roadsRise,
 // takeRoad, openSeal); this file only says where they stand.
 //
+// NOBODY IS TAKEN IN WITHOUT STEPPING IN (the owner, 2026-12-29: "you fall into it even if you're not standing over it, which
+// shouldn't be the case"). Seven ways in open with a short scene and then stand open (state "open", STEPS): the player has the
+// creature back, and goes in by walking into the opening, or with the button beside it. A walk tapped to somewhere else goes
+// round it. Two bosses come for the player instead, seen by all: the Marid's hand (GRAB) and the Nasnas's fog (CATCH).
+//
 // ONE SHEET, as advfloors.js: the room and the road are two more bands under the area's own map, a wide band of wall
 // between, so nothing above can see, chase or hit anything below, and the camera and the small map follow by themselves.
 // They are laid when everything else of the area has its spot, with random numbers of their own: the area above is the
@@ -25,6 +30,7 @@
 //   begin(a, boss, api)      the bands laid, the way in made; a.place set (or left unset: no row for this boss)
 //   arm(a) -> events         the last card answered     tick(a, h, events, api) -> true while the world stands still
 //   won(a, doors, sealed, f, events, api) -> bool       the boss beaten: the way out opens
+//   openNow(a), stepIn(a)    the way in stands open and waits for the player (STEPS); the player goes in
 //   nearOf(a, thing), use(a, id, api) -> events         the way out, the fire
 //   holding(a), skip(a), calm(a), view(a), hpOf(a, i)
 //
@@ -50,6 +56,23 @@ export const SLIDE = { from: 0.4, cut: 1.25, more: 0.3 };
 /** The Tide leviathan shows itself: the water trembles, its shadow crosses, its head comes up beside you, and it goes under
  * again as the fight begins (s from the entrance's start; its own fight then hides it, as ever). */
 export const RISE = { stirs: 1.95, crosses: 2.08, up: 2.42, dives: 3.5, gone: 4.05 };
+/** The ways in one steps into, by `enter`. s: how long the world stands still while it opens; go: where the entrance's own clock
+ * goes on from as one steps in; free: tiles of the way in's foot ([dx, dy] from its own) that open with it. */
+export const STEPS = {
+  fall: { s: 1.1, go: 0.72 }, // (go: the hop to the hole's middle, then ENTER.fall)
+  ebb: { s: 1.9, go: 0.35 },
+  crater: { s: 0.5, go: 0.35 },
+  stair: { s: 0.6, go: 0.25 },
+  gate: { s: 0.7, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
+  voice: { s: 0.7, go: 0.3 },
+  cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
+};
+/** The hole in the geode's floor, from the way in's own spot: where the drawn opening is (floor_break.png, its last picture). */
+export const HOLE = { x: -1, y: 32, r: 20 };
+/** Someone stands where the floor is about to go: it only cracks, and holds this long for them to step off (s). */
+export const GRACE = 1.6;
+/** px round the open way in where nothing attacks: the area's ordinary foes slink off, its weather holds. */
+export const CALM_R = 130;
 /** What resting at the fire puts back: the share every run gets back between two areas anyway (adventure.js
  * HEAL_BETWEEN), given here where it can be seen and not a second time (hpOf). */
 export const REST = 0.25;
@@ -86,6 +109,7 @@ export const PLACES = {
       wake: "Crack the great geode · {0} cards", shield: "The shield is up: answer {0} cards to crack the geode.", count: "The geode: {0} of {1} cards",
       line: "The geode {0}/{1}", open: "The geode is cracked.", find: "Find the great geode",
       tell: "The floor is thin here. Once you fall, there is no way back up.", tellChests: "The floor is thin here. Once you fall, there is no way back up: open your chests first.",
+      ready: "Jump in when you're ready.", go: "Jump in",
       woke: "The floor is breaking!",
     },
     enter: "fall",
@@ -137,6 +161,7 @@ export const PLACES = {
       wake: "Ring the tide bell · {0} cards", shield: "The shield is up: answer {0} cards to ring the bell.", count: "The tide bell: {0} of {1} cards",
       line: "The tide bell {0}/{1}", open: "The sea has heard the bell.", find: "Find the tide bell",
       tell: "The bell sends the sea away, but not for long. It comes back behind you.", tellChests: "The bell sends the sea away, but not for long. It comes back behind you: open your chests first.",
+      ready: "Run down when you're ready.", go: "Run down",
       woke: "The sea is pulling back. Run!",
     },
     enter: "ebb", hail: RISE.up,
@@ -156,6 +181,7 @@ Object.assign(PLACES, {
       wake: "Cool the lava · {0} cards", shield: "The shield is up: answer {0} cards to cool the lava.", count: "The bridge: {0} of {1} cards",
       line: "The bridge {0}/{1}", open: "The bridge will hold.", find: "Find the crater",
       tell: "A bridge of cooled lava bears you once. It melts again behind you.", tellChests: "A bridge of cooled lava bears you once. It melts again behind you: open your chests first.",
+      ready: "Walk over the bridge when you're ready.", go: "Walk over",
       woke: "Over the bridge, before it melts!",
     },
     enter: "crater", hail: 2.5,
@@ -173,6 +199,7 @@ Object.assign(PLACES, {
       wake: "Listen at the stair · {0} cards", shield: "The shield is up: answer {0} cards to hear what is down there.", count: "The stair: {0} of {1} cards",
       line: "The stair {0}/{1}", open: "The whispers know you now.", find: "Find the whispering stair",
       tell: "The whispers say: come down. They don't say anything about coming back up.", tellChests: "The whispers say: come down. They don't say anything about coming back up: open your chests first.",
+      ready: "Go down when you're ready.", go: "Go down",
       woke: "Down the stair. Quietly!",
     },
     enter: "stair", hail: 2.5, wakes: true,
@@ -189,6 +216,7 @@ Object.assign(PLACES, {
       wake: "Wind up the gate · {0} cards", shield: "The shield is up: answer {0} cards to wind up the gate.", count: "The gate: {0} of {1} cards",
       line: "The gate {0}/{1}", open: "The gate is up.", find: "Find the yard gate",
       tell: "The rope on this gate is worn through. Once it drops, it stays down.", tellChests: "The rope on this gate is worn through. Once it drops, it stays down: open your chests first.",
+      ready: "Go through when you're ready.", go: "Go through",
       woke: "The gate is slipping. Run!",
     },
     enter: "gate", hail: 2.7,
@@ -208,6 +236,7 @@ Object.assign(PLACES, {
       wake: "Follow the voice · {0} cards", shield: "The shield is up: answer {0} cards to follow the voice.", count: "The voice: {0} of {1} cards",
       line: "The voice {0}/{1}", open: "The voice is close now.", find: "Find where the voice comes from",
       tell: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows.", tellChests: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows: open your chests first.",
+      ready: "Follow it when you're ready.", go: "Follow the voice",
       woke: "This way! Come on!",
     },
     enter: "voice", hail: 2.6,
@@ -225,6 +254,7 @@ Object.assign(PLACES, {
       wake: "Loosen the brake · {0} cards", shield: "The shield is up: answer {0} cards to loosen the brake.", count: "The brake: {0} of {1} cards",
       line: "The brake {0}/{1}", open: "The brake is off.", find: "Find the old mine cart",
       tell: "This cart runs one way only, to a room that is gone from every map.", tellChests: "This cart runs one way only, to a room that is gone from every map: open your chests first.",
+      ready: "Climb in when you're ready.", go: "Climb in",
       woke: "Hold on tight!",
     },
     enter: "cart", hail: 2.6,
@@ -816,7 +846,11 @@ function block(a, way, n) {
 /** The last card answered: the way in gives. It waits for the cards to be off the screen (tick). */
 export function arm(a) { a.place.state = "armed"; a.place.t = 0; return [{ kind: "place-armed", boss: a.place.boss }]; }
 /** Whether the world stands still for the way in or the climb. */
-export const holding = (a) => !!a.place && (a.place.state === "enter" || a.place.state === "climb");
+export const holding = (a) => !!a.place && (a.place.state === "enter" || a.place.state === "climb" || (a.place.state === "open" && !a.place.ready));
+/** Whether the way in stands open and waits for the player. */
+export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !(a.place.row.enter === "fall" && !a.place.broke);
+/** Whether the boss is called but not met: the area above is still the player's to walk. */
+export const waiting = (a) => !!a.place && !a.place.crossed && (a.place.state === "armed" || a.place.state === "open");
 /** Whether the fog's clock stands still: on the road. */
 export const calm = (a) => !!a.place && a.place.state === "road";
 /** Whether the creature is off the area's own map. */
@@ -827,7 +861,9 @@ export const GRAB = { rises: 0.25, reaches: 1.39, lifts: 1.72, closes: 1.96, hel
 /** Any press during an entrance that was seen before: straight to the fight. */
 export function skip(a) {
   const p = a.place;
-  if (!p || p.state !== "enter" || !p.seen) return false;
+  if (!p || !p.seen) return false;
+  if (p.state === "open" && !p.ready) { p.o = Math.max(p.o, STEPS[p.row.enter].s); return true; } // (the opening alone: one still steps in oneself)
+  if (p.state !== "enter") return false;
   p.skip = true;
   return true;
 }
@@ -874,6 +910,109 @@ function fallIn(a, api, events) {
   const f = a.foes.find((q) => q.id === a.guardian);
   if (f) { f.home = { ...boss }; if (a.bossIdeas && p.row.arena.still && !f.show) f.show = JSON.parse(JSON.stringify({ ...p.row.arena.still, lights: [] })); } // (a copy all through: his fight writes in it) // (he is seen as himself while the world still stands)
 }
+// ---------- the way in stands open (STEPS) ----------
+function enter(a, t, events) {
+  const p = a.place;
+  p.state = "enter"; p.t = t; p.down = false;
+  events.push({ kind: "place-enter", boss: p.boss });
+}
+/** The opening's own ground: a round one (the hole), else a box, `y1` to `y2`; `to`: which way in it leads. */
+function mouthOf(a) {
+  const p = a.place, w = a.things.find((t) => t.kind === "waystone"), ty = Math.floor((w.y - 6) / T);
+  switch (p.row.enter) {
+    case "fall": return { x: w.x + HOLE.x, y: w.y + HOLE.y, r: HOLE.r, to: null };
+    case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }
+    case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
+    case "gate": return { x: w.x, y: ty * T + 8, hw: 34, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
+    case "cart": return { x: w.x, y: ty * T + 9, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
+    case "stair": return { x: w.x, y: ty * T + 6, hw: 30, y1: ty * T - 2, y2: ty * T + 9, to: { x: 0, y: -1 } };
+    default: return { x: w.x, y: ty * T + 5, hw: 20, y1: ty * T - 6, y2: ty * T + 8, to: { x: 0, y: -1 } };
+  }
+}
+/** How deep in the opening a spot is: under 1 it is in it. */
+const inMouth = (z, q) => (z.r ? dist(z, q) / z.r : Math.max(Math.abs(q.x - z.x) / z.hw, Math.abs(q.y - (z.y1 + z.y2) / 2) / ((z.y2 - z.y1) / 2)));
+/** The last card is answered and the cards are off the screen: the way in opens. */
+function opens(a, events) {
+  const p = a.place, s = STEPS[p.row.enter], way = a.things.find((t) => t.kind === "waystone"), free = p.row.enter === "crater" && !p.lake.rows.length ? [[0, -1]] : s.free;
+  p.state = "open"; p.o = 0; p.ready = false; p.away = false; p.broke = false;
+  a.zones = a.zones.filter((z) => z.landed);
+  if (free) { const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); map.propTiles = map.propTiles.slice(); for (const [dx, dy] of free) map.propTiles[(y + dy) * map.cols + x + dx] = null; }
+  p.mouth = mouthOf(a);
+  if (p.row.enter === "fall") way.wide = 60; // (its hole lies before it: the button is there all round the hole)
+  events.push({ kind: "place-open", boss: p.boss });
+}
+/** It opens, then it waits. True: the world stands still this step (while it opens). */
+function standsOpen(a, h, events, api) {
+  const p = a.place, m = me(a), z = p.mouth, fall = p.row.enter === "fall";
+  p.o += h;
+  if (p.row.enter === "ebb" && ebb(a)) events.push(repaint(m));
+  const on = !!m && inMouth(z, m) < (z.r ? 1.25 : 1);
+  if (!p.ready) {
+    if (p.o < STEPS[p.row.enter].s && !(fall && on && p.o >= 0.5)) return true; // (somebody on the spot has the creature back sooner)
+    p.ready = true; p.away = !on;
+    if (fall) { p.broke = !on; p.hold = on ? GRACE : 0; }
+    api.halt();
+    events.push({ kind: fall && on ? "place-cracks" : "place-ready", boss: p.boss, x: z.x, y: z.y });
+    return false;
+  }
+  if (!m || m.fainted || a.over) return false;
+  const near = dist(z, m) < (z.r || z.hw) + CALM_R;
+  if (near) quietDown(a, m);
+  if (fall && !p.broke) { p.hold -= h; if (!on) p.away = true; if (!on || p.hold <= 0) { p.broke = true; if (!on) events.push({ kind: "place-ready", boss: p.boss, x: z.x, y: z.y }); } else return false; }
+  if (near !== !!p.nearIt) { p.nearIt = near; if (near && p.leftIt) events.push({ kind: "place-ready", boss: p.boss, again: true, x: z.x, y: z.y }); if (!near) p.leftIt = true; } // (back beside it: said again)
+  if (a.jump || a.seal || a.picking || (a.inst.quiz && a.inst.quiz.card)) return false;
+  const c = a.inst.ctl && a.inst.ctl.me, q = inMouth(z, m), past = !!(c && c.dest && inMouth(z, c.dest) >= 1.15);
+  if (past && z.r) round(a, z, m, c);
+  if (past && q < 1.12) { besideIt(a, z, m, c.dest); return false; } // (on its way somewhere else: round it, never in)
+  if (q >= 1) { p.away = true; return false; }
+  const push = !!(c && c.move && z.to && c.move.x * z.to.x + c.move.y * z.to.y > 0.35);
+  if (!fall && !p.away && !push && !(c && c.dest)) return false; // (it stood here already as it opened: its next step in counts)
+  stepIn(a, events, api);
+  return true;
+}
+/** In: by walking into it, by the button, or (tests, coming back to a boss) told to. */
+export function stepIn(a, events, api = null) {
+  const p = a.place, m = me(a);
+  if (!openNow(a) && !(p.state === "open" && p.ready)) return false;
+  p.broke = true;
+  p.hop = p.row.enter === "fall" ? { x: m.x, y: m.y } : null;
+  if (api) api.halt();
+  enter(a, p.hop && dist(p.hop, p.mouth) < 8 ? ENTER.fall - 0.05 : STEPS[p.row.enter].go, events);
+  return true;
+}
+const ways = new WeakMap(), holed = new WeakMap(); // (the walk last looked at, and the ground with the hole shut, an area)
+/** A walk tapped to somewhere beyond the hole goes round it. */
+function round(a, z, m, c) {
+  if (!c.path || !c.path.length || ways.get(a) === c.path) return;
+  ways.set(a, c.path);
+  const line = [m, ...c.path], cuts = line.some((v, i) => { if (!i) return false; const u = line[i - 1], n = Math.max(1, Math.ceil(dist(u, v) / 3)); for (let k = 0; k <= n; k++) if (dist({ x: u.x + ((v.x - u.x) * k) / n, y: u.y + ((v.y - u.y) * k) / n }, z) < z.r * 1.15) return true; return false; });
+  if (!cuts) return;
+  let map = holed.get(a);
+  if (!map || map.was !== a.map.propTiles) { // (the same ground with the hole shut: the way is looked for on that)
+    const shut = a.map.propTiles.slice(); map = { ...a.map, propTiles: shut, was: a.map.propTiles };
+    for (let y = Math.floor((z.y - 40) / T); y <= (z.y + 40) / T; y++) for (let x = Math.floor((z.x - 40) / T); x <= (z.x + 40) / T; x++) { const u = Math.max(x * T, Math.min(x * T + T, z.x)), v = Math.max(y * T, Math.min(y * T + T, z.y)); if (Math.hypot(u - z.x, v - z.y) < z.r * 0.95 && !shut[y * map.cols + x]) shut[y * map.cols + x] = "geode_chamber"; }
+    holed.set(a, map);
+  }
+  const way = a.ground.findPath(map, { x: m.x, y: m.y }, c.dest, { type: m.type, species: m.species });
+  if (way && way.length) { c.path = way; ways.set(a, way); }
+}
+/** Kept off the opening's edge, a little further along it toward where the walk goes. */
+function besideIt(a, z, m, to) {
+  const c = z.r ? z : { x: z.x, y: (z.y1 + z.y2) / 2 }, stand = (x, y) => a.ground.canStand(a.map, x, y, walker);
+  if (!z.r) return;
+  const at = Math.atan2(m.y - c.y, m.x - c.x), want = Math.atan2(to.y - c.y, to.x - c.x), turn = Math.atan2(Math.sin(want - at), Math.cos(want - at)) >= 0 ? 1 : -1;
+  for (const s of [turn, -turn]) for (const k of [0.09, 0.05, 0]) { const x = c.x + Math.cos(at + s * k) * z.r * 1.14, y = c.y + Math.sin(at + s * k) * z.r * 1.14; if (stand(x, y)) { m.x = x; m.y = y; return; } }
+}
+/** Nothing attacks beside the open way in: the ordinary foes close by slink off, what guards something stays by it, the weather holds. */
+function quietDown(a, m) {
+  const t = a.inst.time;
+  for (const f of a.foes) {
+    if (f.leave || f.guardian || dist(f, m) > 260) continue;
+    if (f.guard || f.adv) { f.nextAt = Math.max(f.nextAt || 0, t + 0.6); if (!f.act) continue; f.act = null; } else { f.leave = 1e-6; f.act = null; }
+    a.zones = a.zones.filter((q) => q.foe !== f.id || q.landed);
+  }
+  if (a.hazard) { a.hazard.calmUntil = Math.max(a.hazard.calmUntil || 0, a.hazard.t + 0.6); if (a.hazard.cues && a.hazard.cues.length) a.hazard.cues = []; }
+}
 /** Every step, before the world's own. True: the world stands still this step. */
 export function tick(a, h, events, api) {
   const p = a.place, m = me(a);
@@ -888,16 +1027,18 @@ export function tick(a, h, events, api) {
   }
   if (p.state === "armed") {
     if (a.seal || a.picking || a.jump || (a.inst.quiz && !a.over)) return false;
-    p.state = "enter"; p.t = 0; p.down = false;
     api.halt();
-    events.push({ kind: "place-enter", boss: p.boss });
+    if (STEPS[p.row.enter]) { opens(a, events); return true; }
+    enter(a, 0, events);
     return true;
   }
+  if (p.state === "open") return standsOpen(a, h, events, api);
   if (p.state === "enter") {
     if (p.grabs && !p.skip && (p.g || 0) < GRAB.ends) { p.g = (p.g || 0) + h; if (p.g >= GRAB.ends) p.t = GRAB.on; return true; }
     const was = p.t, tide = !!p.path, late = tide ? SLIDE.more : 0;
     p.t = p.skip ? ENTER.end : p.t + h;
-    if (tide && ebb(a)) events.push(repaint(m));
+    if (tide) { p.o = (p.o || 0) + h; if (ebb(a)) events.push(repaint(m)); }
+    if (p.hop && !p.down) { const k = clamp01((p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go)); m.x = p.hop.x + (p.mouth.x - p.hop.x) * k; m.y = p.hop.y + (p.mouth.y - p.hop.y) * k; if (Math.abs(p.mouth.x - p.hop.x) > 2) m.face = p.mouth.x < p.hop.x ? -1 : 1; } // (over the hole, and only then down)
     if (p.line && !p.down) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
       if (!p.from) p.from = { x: m.x, y: m.y };
       const whole = [p.from, ...p.line], q = tide && !p.joined ? (p.t < SLIDE.cut ? along(whole, (p.t - SLIDE.from) / (SLIDE.cut - SLIDE.from)) : along(p.line2, (p.t - SLIDE.cut) / (ENTER.drop + late - SLIDE.cut))) : along(whole, (p.t - SLIDE.from) / (ENTER.drop + late - SLIDE.from));
@@ -1009,10 +1150,11 @@ const KINDS = { way_out: "climb", rest_fire: "rest", road_hole: null, shop_place
 export const isOurs = (t) => !!t && Object.hasOwn(KINDS, t.kind);
 export const usable = (a, t) => (t.kind === "way_out" ? !!a.place && a.place.state === "won" : t.kind === "rest_fire" ? !!a.place && a.place.state === "road" && !a.place.rested : false);
 /** What the button offers there (advbattle.js nearThing). */
-export const nearOf = (a, t) => ({ thing: t.id, kind: KINDS[t.kind], letters: 0, cards: 0, can: true, why: null });
+export const nearOf = (a, t) => ({ thing: t.id, kind: t.way ? "enter" : KINDS[t.kind], letters: 0, cards: 0, can: true, why: null });
 /** The button pressed there: up the way out, or a rest at the fire. */
 export function use(a, id, api) {
   const t = a.things.find((x) => x.id === id), p = a.place;
+  if (p && t && t.way && openNow(a) && !a.over && !a.seal && !a.jump) { const ev = []; stepIn(a, ev, api); return ev; }
   if (!p || !isOurs(t) || !usable(a, t) || a.over || a.seal) return [];
   if (t.kind === "way_out") { p.state = "climb"; p.t = 0; p.down = false; api.halt(); return [{ kind: "place-climb", boss: p.boss }]; }
   p.rested = true;
@@ -1027,11 +1169,11 @@ export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
-  return { boss: p.boss, state: p.state, t: p.t, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
+  return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
-    bare: p.ebbed && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
+    bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };
 }

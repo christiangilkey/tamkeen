@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as A from "../../web/js/game/adventure.js";
+import { walkIn } from "./helpers-places.mjs";
 import * as PL from "../../web/js/game/bossplaces.js";
 import { FIN } from "../../web/js/game/advcombat.js";
 import { moveById } from "../../web/js/game/data.js";
@@ -28,7 +29,7 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     assert.equal(a.place && a.place.boss, id); a.place.art = true; a.points = -1e9; a.foes.length = 0;
     const w = thing(a, "waystone"); Object.assign(me(a), { x: w.x, y: w.y + 18 }); assert.ok(AB.openSeal(a, w.id).ok);
     let now = Date.now() + 1e5; for (let k = 0; k < A.WAYSTONE_CARDS; k++) AB.sealAnswer(a, { remembered: k % 2 > 0 }, (now += 9000)); AB.closeSeal(a);
-    run(a, PL.ENTER.end + 0.2); assert.equal(a.place.state, "arena");
+    walkIn(a); run(a, PL.ENTER.end + 0.2); assert.equal(a.place.state, "arena");
     const g = a.foes.find((f) => f.guardian); let cards = 0;
     for (let k = 0; k < 60 && a.place.state === "arena"; k++) {
       for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }

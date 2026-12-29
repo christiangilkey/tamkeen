@@ -40,7 +40,7 @@ test("the Marid's hand has the creature from the lift to the spout without a jum
     const way = { x: 400, y: 200 }, me = { x: way.x + 45 + dx, y: way.y + 20 }, eyes = new Set(); let was = null;
     for (let g = 0; g < GRAB.ends; g += 0.01) {
       const p = { way, grab: g, t: 0 }, at = grabCarries(p, me), e = grabEye(p, me); eyes.add(`${e.x},${e.y}`);
-      if (g < GRAB.reaches - 0.02) assert.equal(at, null); if (at && was) assert.ok(Math.hypot(at.x - was.x, at.y - was.y) < 14, `${g.toFixed(2)}`); was = at;
+      if (g < GRAB.lifts - 0.02) assert.equal(at, null); else if (g < GRAB.held) assert.ok(at === null || (at.x === me.x && at.y === me.y), "it stays where it stood till the hand has shut round it"); if (at && was) assert.ok(Math.hypot(at.x - was.x, at.y - was.y) < 14, `${g.toFixed(2)}`); was = at;
     }
     assert.equal(eyes.size, 1); assert.ok(Math.abs(was.x - (way.x + 45)) < 1); assert.equal(was.shrink.a, 0);
   }

@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 Di nuovo davanti al boss, con tutto ciò che hai.
+2004360c Qui avevi già battuto il boss: avanti verso le strade.
+528e5793 Davanti al boss: {0}
+030b74a3 Il mare si sta ritirando.
+14d7c164 Il pavimento si crepa sotto i tuoi piedi!
+99ca283a Salta quando vuoi.
+630af63d Salta
+345daa86 Corri giù quando vuoi.
+41af5030 Corri giù
+279ee068 Attraversa il ponte quando vuoi.
+6b87bbf4 Attraversa
+ee5d54b2 Scendi quando vuoi.
+6b3904d1 Scendi
+6f62bfd3 Passa quando vuoi.
+7b4710b6 Passa
+18688578 Seguila quando vuoi.
+e735f83b Segui la voce
+2438d2fc Sali quando vuoi.
+504b366d Sali

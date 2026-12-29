@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 De vuelta ante el jefe, con todo lo que tienes.
+2004360c Ya habías vencido al jefe aquí: sigue hacia los caminos.
+528e5793 Ante el jefe: {0}
+030b74a3 El mar se está retirando.
+14d7c164 ¡El suelo se agrieta bajo tus pies!
+99ca283a Salta cuando quieras.
+630af63d Saltar
+345daa86 Baja corriendo cuando quieras.
+41af5030 Bajar corriendo
+279ee068 Cruza el puente cuando quieras.
+6b87bbf4 Cruzar
+ee5d54b2 Baja cuando quieras.
+6b3904d1 Bajar
+6f62bfd3 Pasa cuando quieras.
+7b4710b6 Pasar
+18688578 Síguela cuando quieras.
+e735f83b Seguir la voz
+2438d2fc Sube cuando quieras.
+504b366d Subir

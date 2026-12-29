@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 Balik sa boss, dala ang lahat ng pag-aari mo.
+2004360c Natalo mo na ang boss dito: tuloy sa mga daan.
+528e5793 Nasa boss: {0}
+030b74a3 Umuurong ang dagat.
+14d7c164 Nabibitak ang sahig sa ilalim mo!
+99ca283a Tumalon ka kapag handa ka na.
+630af63d Tumalon
+345daa86 Tumakbo pababa kapag handa ka na.
+41af5030 Tumakbo pababa
+279ee068 Tumawid sa tulay kapag handa ka na.
+6b87bbf4 Tumawid
+ee5d54b2 Bumaba ka kapag handa ka na.
+6b3904d1 Bumaba
+6f62bfd3 Dumaan ka kapag handa ka na.
+7b4710b6 Dumaan
+18688578 Sundan mo ito kapag handa ka na.
+e735f83b Sundan ang boses
+2438d2fc Sumakay ka kapag handa ka na.
+504b366d Sumakay

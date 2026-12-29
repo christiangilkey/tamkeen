@@ -21,7 +21,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 const glow = (g, x, y, r, col, a) => { const h = g.createRadialGradient(x, y, 2, x, y, r); h.addColorStop(0, rgba(col, a)); h.addColorStop(1, rgba(col, 0)); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); };
 const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), R(w), R(h)); };
-const near = (more, t) => more && more.adv && more.adv.near && more.adv.near.thing === t.id;
+const near = (more, t) => more && more.adv && more.adv.near && more.adv.near.thing === t.id && !(t.way && more.adv.place && more.adv.place.ready); // (an open way in: its own line says where)
 const ring = (g, x, y, now, w) => { g.strokeStyle = rgba(BRASSHI, 0.6 + 0.3 * Math.sin(now / 140)); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 1, w, w * 0.32, 0, 0, TURN); g.stroke(); };
 /** A soft round of smoke or fog in whole-pixel rows, so that it sits with the pixel art. */
 export function puff(g, x, y, r, col, a) {
@@ -110,7 +110,7 @@ export const WAYS = {
     soft(g, x, y - 24, 40, "#165a4c", 0.95); soft(g, x, y - 16, 28, INK, 0.95);
     if (!gone) for (let i = 0; i < 3; i++) { const q = still() ? (i + 1) / 4 : (now / 2600 + i / 3) % 1, r = 8 + q * (46 + 30 * k); g.strokeStyle = rgba(FOG, 0.75 * (1 - q)); g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 18, r, r * 0.6, 0, 0, TURN); g.stroke(); }
     willow(g, x - 40, y + 4, want, false); willow(g, x + 40, y + 4, want, true);
-    if (sp) for (let i = 0; i < R(k * 8); i++) g.drawImage(sp, 48, 0, 24, 16, R(x + (i % 2 ? 9 : -9)) - 12, R(y + 22 - i * 5) - 14, 24, 16);
+    if (sp && !(p && (p.ready || p.state === "enter"))) for (let i = 0; i < R(k * 8 * (p && p.open ? clamp(1 - p.o / 0.6) : 1)); i++) g.drawImage(sp, 48, 0, 24, 16, R(x + (i % 2 ? 9 : -9)) - 12, R(y + 22 - i * 5) - 14, 24, 16);
     if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
   mine_tunnel(g, t, now, want, more) {
@@ -121,8 +121,8 @@ export const WAYS = {
     if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
   fort_gate(g, t, now, want, more) {
-    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && p.state === "enter";
-    gate(g, x, y, gone ? 0 : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && (p.state === "enter" || p.open);
+    gate(g, x, y, gone ? 0 : p && p.open ? 0.8 + 0.2 * clamp(p.o / 0.6) : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
     for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want(`battle/terrain/prop_${id}.png`), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - 32); }
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
@@ -379,7 +379,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
-  if (p.enter === "gate" && p.state === "enter" && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
+  if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
   if (p.afloat) raftOut(g, p.afloat, now, p.afloat.time, want);
   if (p.climb && !p.down && p.climb.into) { const { x, y } = p.climb.at; if (p.climb.look === "breach") wallGap(g, R(x), R(y), now, want); else pic(g, "spout", R(x), R(y) - 2, now, want); }
@@ -453,8 +453,8 @@ const RIDE = 0.55;
 function ridden(p) { const l = p.landed, u = clamp((p.t - ENTER.drop) / RIDE); return [l.x - 150 * (1 - u) ** 2 - 4, l.y + 8]; }
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
-  const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
-  const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
+  const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = !p.open && p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
+  const front = 1080 * clamp((p.o - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img && !fresh) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, fresh ? (img === low ? "#0b8a8f" : "#4d65b4") : SEA); g.globalAlpha = 1; };
   const fresh = feature("new_ground"), set = fresh && new Set(path.map(([i]) => i)), room = fresh && p.run && p.run.joined && !(inn > 0) ? (x, y) => y >= y0 && (floor.adv[(y - y0) * cols + x] || floor.fill) !== floor.fill : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
   const sea = (x, y, a) => {
@@ -558,6 +558,7 @@ export function carried(p, me) {
     return null;
   }
   if (p.enter === "cart" && p.state === "enter" && p.down && p.t < ENTER.drop + RIDE && p.landed) { const [x] = ridden(p); return { x: x + 4, y: me.y }; } // (rolling in along the rails)
+  if (p.enter === "fall" && p.state === "enter" && !p.down && p.t > ENTER.fall && !still()) { const k = clamp((p.t - ENTER.fall) / 0.36); return { x: me.x, y: me.y + 10 * k, shrink: { k: 1 - 0.55 * k, a: clamp(1.4 - 1.4 * k) } }; } // (into the hole)
   if (p.enter !== "lamp" || p.down || p.state !== "enter") return null;
   if (p.grab != null) return grabCarries(p, me); // (his hand has it: bossplace-grab.js)
   const k = clamp((p.t - 0.8) / (ENTER.drop - 0.85)) ** 1.6;

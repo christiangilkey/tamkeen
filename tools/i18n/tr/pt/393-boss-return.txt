@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 De volta ao chefe, com tudo o que você tem.
+2004360c Você já tinha vencido o chefe aqui: siga para os caminhos.
+528e5793 Diante do chefe: {0}
+030b74a3 O mar está recuando.
+14d7c164 O chão está rachando sob os seus pés!
+99ca283a Pule quando quiser.
+630af63d Pular
+345daa86 Desça correndo quando quiser.
+41af5030 Descer correndo
+279ee068 Atravesse a ponte quando quiser.
+6b87bbf4 Atravessar
+ee5d54b2 Desça quando quiser.
+6b3904d1 Descer
+6f62bfd3 Passe quando quiser.
+7b4710b6 Passar
+18688578 Siga-a quando quiser.
+e735f83b Seguir a voz
+2438d2fc Entre no carrinho quando quiser.
+504b366d Entrar no carrinho

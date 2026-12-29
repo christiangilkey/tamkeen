@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 Balik sa boss, dala ang tanan nimong gipanag-iya.
+2004360c Napildi na nimo ang boss dinhi: padayon sa mga dalan.
+528e5793 Naa sa boss: {0}
+030b74a3 Mihunas ang dagat.
+14d7c164 Nagliki ang salog sa imong tiilan!
+99ca283a Ambak kon andam ka na.
+630af63d Ambak
+345daa86 Dagan paubos kon andam ka na.
+41af5030 Dagan paubos
+279ee068 Tabok sa taytayan kon andam ka na.
+6b87bbf4 Tabok
+ee5d54b2 Kanaog kon andam ka na.
+6b3904d1 Kanaog
+6f62bfd3 Agi kon andam ka na.
+7b4710b6 Agi
+18688578 Sunda kini kon andam ka na.
+e735f83b Sunda ang tingog
+2438d2fc Sakay kon andam ka na.
+504b366d Sakay
