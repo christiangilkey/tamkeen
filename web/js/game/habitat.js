@@ -1798,6 +1798,10 @@ export function habitat() {
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
     for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
+    if (rug && rug.form === "row" && feet >= rug.rects[0].y) { // (the creature on its rug: what stands beyond the rug is behind them all, though its foot be a little nearer than theirs)
+      const front = rug.rects[0].y + rug.rects[0].h;
+      yardItems.splice(0, yardItems.length, ...yardItems.filter((it) => { const beyond = it.y > feet && it.y <= front; if (beyond) it.draw(); return !beyond; }));
+    }
     for (const it of onRug) if (it.y <= feet) it.draw();
     const scale = inRoom() ? depthScale(feet) : 1;
 
