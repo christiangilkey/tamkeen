@@ -1,0 +1,43 @@
+# The new grounds kept off the 68 colours "for now" (the owner, Chris, 2026-12-29). Asked whether these keep their colours (A)
+# or move to the 68 (B), Chris answered: "The ground colors, keep them for now. I don't really care."
+# Exactly the files that question was about: 32 ground pictures, 5 tall grass tufts, and the sea's warning ground.
+# Each is pinned by its bytes: a changed one, a copy, or any other or later picture off the palette stays red and needs
+# Chris again. This list may only get shorter.
+e168db2ffd38c4e61d4b  adventure/warn/sea_ground.png
+f09f659da64081d265e9  battle/surface/ash.png
+fa0b3585cfa536d188cb  battle/surface/ash_2.png
+9965e407f13891588139  battle/surface/cooled_crust.png
+6810a05a77f7399cf74e  battle/surface/cooled_crust_2.png
+0819d6bc977365f9869d  battle/surface/crystals.png
+5a3f98642e7315641d6f  battle/surface/crystals_2.png
+8f78b5ef2999721bc648  battle/surface/crystals_2_anim.png
+4e94e2de071a7b90c2bd  battle/surface/crystals_anim.png
+213f51b9924457440ce2  battle/surface/dirt.png
+3d3f48f12978bc1418a3  battle/surface/dirt_2.png
+152d30809dae3f949ec0  battle/surface/forest_floor.png
+99818010c5b20d29fc52  battle/surface/forest_floor_2.png
+ee3659209aec29b29136  battle/surface/red_cave_floor.png
+ce99ef98d66b3ec309de  battle/surface/red_cave_floor_2.png
+92deb689d7694c476344  battle/surface/red_earth.png
+a7e8405cbd0a95c7246c  battle/surface/red_earth_2.png
+afcd31be6da1aedff1da  battle/surface/red_earth_pale.png
+89062a3f79b6cf032e73  battle/surface/red_earth_pale_2.png
+3d833d94797e7af3085d  battle/surface/red_sand.png
+2f9e8a31e8a8e2217031  battle/surface/red_sand_2.png
+b279923cc89875ad7bf7  battle/surface/river_bed.png
+12c28528776298972890  battle/surface/river_bed_2.png
+73ffff7408984df5af9f  battle/surface/rubble.png
+8fd797c2e3bc4e945fe9  battle/surface/rubble_2.png
+9036e862d2f3d1d32baf  battle/surface/sand.png
+fbd0c202023069a551ba  battle/surface/sand_2.png
+82d4cd08fc15a97497ba  battle/surface/scorched_floor.png
+d89172b3d1ab2840cb2c  battle/surface/scorched_floor_2.png
+268fad3f255559c32ecf  battle/surface/slickrock.png
+b1f0f9a97d396bb6dfca  battle/surface/slickrock_2.png
+9d991ec6a2c0a24b2b46  battle/surface/wet_sand.png
+fb5e68f0046bd6ae0552  battle/surface/wet_sand_2.png
+5148b8a7e2efd8a5044f  battle/things/tufts_dry.png
+1067188401ea3ffdb82c  battle/things/tufts_green.png
+7f77d8cae09cf224bb0e  battle/things/tufts_pale.png
+0839cddacce282f748e4  battle/things/tufts_reed.png
+84024f8bca2090d1b2bd  battle/things/tufts_snowy.png

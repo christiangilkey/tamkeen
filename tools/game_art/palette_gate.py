@@ -2,7 +2,7 @@
 
 The rule is game/ART-STYLE.md's: "Palette: Resurrect 64 plus 4, and nothing else" (the owner, 2026-12-27), read here from the one palette file,
 game/palette-resurrect64.gpl. A picture passes when every fully opaque pixel is one of those colours. Nothing else
-passes, except what the four lists in game/art-gate/ name and the 20 pictures of LIVE_LOOK below. Those lists were written once (2026-12-25) and may only
+passes, except what the five lists in game/art-gate/ name and the 20 pictures of LIVE_LOOK below. Those lists were written once (four on 2026-12-25, kept-grounds.txt on 2026-12-29) and may only
 get shorter; nobody may add to them, and no one may grant an exception (the owner: "That should never happen").
 
   old-art.txt          the art from before the rule, each file with a fingerprint of its bytes. An old picture stays
@@ -13,6 +13,8 @@ get shorter; nobody may add to them, and no one may grant an exception (the owne
   ground-colours.txt   the colours of those grounds (every colour written in their recipe, terrain.py). Hills and
                        level grounds recoloured from the original ground may use them beside the 68.
   not-sprites.txt      the few pictures that rightly are not sprites, each with its reason.
+  kept-grounds.txt     38 new ground pictures the owner themself kept in their own colours "for now" (2026-12-29: "The ground
+                       colors, keep them for now. I don't really care."). Pinned by fingerprint: no other file, no change.
 
 Run it:  python tools/game_art/palette_gate.py            what fails, and how much old art is left
          python tools/game_art/palette_gate.py --table    the count for each folder, most seen by players first
@@ -34,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "web" / "game-art"
 GATE = ROOT / "game" / "art-gate"
 PALETTE = ROOT / "game" / "palette-resurrect64.gpl"
-OLD, GROUND, GROUND_COLOURS, NOT_SPRITES = "old-art.txt", "original-ground.txt", "ground-colours.txt", "not-sprites.txt"
+OLD, GROUND, GROUND_COLOURS, NOT_SPRITES, KEPT = "old-art.txt", "original-ground.txt", "ground-colours.txt", "not-sprites.txt", "kept-grounds.txt"
 
 # A picture is a PNG. Any other kind of picture in the art folder fails outright (a photo, a vector drawing).
 OTHER_PICTURES = {".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".avif", ".svg", ".tga", ".tif", ".tiff", ".ico"}
@@ -147,10 +149,10 @@ class Report:
 
 def check(art: Path = ART, gate: Path = GATE, pal: frozenset | None = None) -> Report:
     pal = pal or palette()
-    old, ground, pinned = read_list(gate / OLD), read_list(gate / GROUND), read_list(gate / NOT_SPRITES)
+    old, ground, pinned, kept_now = read_list(gate / OLD), read_list(gate / GROUND), read_list(gate / NOT_SPRITES), read_list(gate / KEPT)
     masks = read_masks(gate / NOT_SPRITES)
     with_ground = pal | read_colours(gate / GROUND_COLOURS)
-    listed = [(OLD, old), (GROUND, ground), (NOT_SPRITES, pinned)]
+    listed = [(OLD, old), (GROUND, ground), (NOT_SPRITES, pinned), (KEPT, kept_now)]
     whose = {fp: (name, rel) for name, d in listed for rel, fp in d.items()}
     rep = Report()
     paths = sorted(p for p in art.rglob("*") if p.is_file())
@@ -172,7 +174,7 @@ def check(art: Path = ART, gate: Path = GATE, pal: frozenset | None = None) -> R
         if old.get(rel) == fp:
             rep.old_left += 1; row[1] += 1; kept.add(rel)
             continue
-        if ground.get(rel) == fp:
+        if ground.get(rel) == fp or kept_now.get(rel) == fp:
             rep.ground_left += 1; row[2] += 1; kept.add(rel)
             continue
         if pinned.get(rel) == fp:

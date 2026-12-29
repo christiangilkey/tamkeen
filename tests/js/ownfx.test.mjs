@@ -67,12 +67,13 @@ test("the screen has no other element to fall back to", () => {
 test("the pictures are there, and every colour is one of the 68", () => {
   const pal = new Set([...fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").matchAll(/^\s*(\d+)\s+(\d+)\s+(\d+)/gm)].map((m) => m.slice(1, 4).map((n) => (+n).toString(16).padStart(2, "0")).join("")));
   for (const c of ["d4ac6a", "855341", "2a6a3c", "3a8443"]) pal.add(c);
+  const SEA = new Set(["8f7c6c", "74665e"]); // (the sea's ground keeps these two: the owner, 2026-12-29, "keep them for now"; game/art-gate/kept-grounds.txt)
   for (const [name, b] of Object.entries(O.BURSTS)) for (const f of b.files) {
     assert.ok(there(f), `${name}: ${f}`);
     const head = fs.readFileSync(new URL(f, ART)); assert.ok(head.readUInt32BE(20) === b.h * b.rows && head.readUInt32BE(16) >= b.w * (1 + Math.max(...b.frames.map((q) => q[0]))), f);
   }
   for (const el of new Set(Object.values(O.FX_ELEMENT))) for (const k of ["impact", "burst", "wave"]) assert.ok(there(`battle/fx/${el}_${k}.png`));
-  for (const o of Object.values(O.LOOKS)) for (const c of [...o.colours, ...Object.keys(o.dye), ...Object.values(o.dye)]) assert.ok(pal.has(c), c);
+  for (const o of Object.values(O.LOOKS)) for (const c of [...o.colours, ...Object.keys(o.dye), ...Object.values(o.dye)]) assert.ok(pal.has(c) || (o === O.LOOKS.sea && SEA.has(c)), c);
   for (const r of Object.values(O.ATTACKS)) assert.ok(O.BURSTS[r.burst] || ["ground", "drawn", "wave"].includes(r.burst), r.burst);
 });
 

@@ -1,7 +1,8 @@
 """The art style gate (the owner, 2026-12-25, on pictures that do not fit the game's design: "That should never
 happen"). Every picture in web/game-art/ is in the 68 colours of game/palette-resurrect64.gpl, or it is on one of
 the lists in game/art-gate/, which were written once and may only get shorter. How it works, and how to run it by
-hand: tools/game_art/palette_gate.py. Nobody may grant an exception: not by adding a line to a list, not by
+hand: tools/game_art/palette_gate.py. Only the owner decides otherwise, as they did for the 38 pictures of
+kept-grounds.txt (2026-12-29, "for now"). Nobody else may grant an exception: not by adding a line to a list, not by
 loosening this test.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ sys.path.insert(0, str(ROOT / "tools" / "game_art"))
 import palette_gate as G  # noqa: E402
 
 # How long each list was when it was written (2026-12-25, from main). A list never grows past this.
-FIRST = {G.OLD: 1349, G.GROUND: 70, G.GROUND_COLOURS: 328, G.NOT_SPRITES: 4}
+FIRST = {G.OLD: 1349, G.GROUND: 70, G.GROUND_COLOURS: 328, G.NOT_SPRITES: 4, G.KEPT: 38}  # (KEPT: the owner, 2026-12-29)
 
 
 def entries(path: Path) -> set[str]:
@@ -56,7 +57,7 @@ def test_the_lists_only_get_shorter() -> None:
         now = entries(G.GATE / name)
         assert len(now) <= first, f"game/art-gate/{name} has {len(now)} lines, more than the {first} it was written with: nobody adds to it"
     seen: dict[str, str] = {}
-    for name in (G.OLD, G.GROUND, G.NOT_SPRITES):
+    for name in (G.OLD, G.GROUND, G.NOT_SPRITES, G.KEPT):
         for rel in G.read_list(G.GATE / name):
             assert rel not in seen, f"{rel} is in both {seen[rel]} and {name}"
             seen[rel] = name
@@ -142,6 +143,17 @@ def test_gate_a_copy_or_a_move_of_an_old_picture_fails(world) -> None:
     assert len(rep.failures) == 1 and "creature/new_name.png" in rep.failures[0] and "same bytes as the old picture creature/old.png" in rep.failures[0]
     (art / "creature" / "old.png").unlink()  # a move is a copy too
     assert len(G.check(art, gate).failures) == 1
+
+
+def test_gate_a_ground_the_owner_kept_is_pinned_by_its_bytes(world) -> None:
+    art, gate = world
+    raw = png(art / "battle" / "surface" / "ash.png", PINK, RED)
+    assert len(G.check(art, gate).failures) == 1
+    (gate / G.KEPT).write_text(f"{G.fingerprint(raw)}  battle/surface/ash.png\n", encoding="utf-8")
+    assert G.check(art, gate).failures == []
+    (art / "battle" / "surface" / "ash_3.png").write_bytes(raw)             # not under another name
+    png(art / "battle" / "surface" / "ash.png", PINK, RED, RED)             # and not once it is changed
+    assert sorted(f.split(":")[0] for f in G.check(art, gate).failures) == ["battle/surface/ash.png", "battle/surface/ash_3.png"]
 
 
 def test_gate_the_ground_colours_are_for_hills_and_grounds_only(world) -> None:
