@@ -49,7 +49,7 @@
 .live-wrap.stone.stone.stone .adv-act.cant, .live-wrap.stone.stone.stone .adv-relic.wait { color: var(--st-quiet); }
 /* a notice (stonesay.js): on the vine while fighting, at the picture's foot beside Cancel while a card is open */
 .live-wrap.stone.stone.stone .st-say { position: absolute; z-index: 6; box-sizing: border-box; display: grid; place-items: center; padding: 0 var(--s-8); border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.2; text-align: center; pointer-events: none; }
-.live-wrap.stone.stone.stone:has(.lb-end:not([hidden])) .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
+.live-wrap.stone.stone.stone.over.over .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
 .live-wrap.stone.stone.stone .st-say.small { font-size: var(--fs-12); }
 .live-wrap.stone.stone.stone .st-say.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone .st-say .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: var(--s-4); vertical-align: -2px; background-repeat: no-repeat; }
@@ -230,7 +230,7 @@
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq-opt:is(button, button:hover:not(:disabled)) { border-radius: 0; clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; background: none; color: var(--st-ink); }
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq-opt.lbq-opt.lbq-opt:is(.right, .right:disabled) { border-image-source: var(--sp-answer-right); }
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq-opt.lbq-opt.lbq-opt:is(.wrong, .wrong:disabled) { border-image-source: var(--sp-answer-wrong); }
-.live-wrap.stone.stone.stone .lb-side:has(.lb-quiz.dock:not([hidden])) > .lb-groundrow { visibility: hidden; }
+.live-wrap.stone.stone.stone .lb-side.asking.asking.asking > .lb-groundrow { visibility: hidden; }
 
 /* ----- the pause, and the box that asks before leaving: the end's slab, their buttons at its foot ----- */
 .modal-back.st-box.st-box.st-box { display: block; padding: 0; background: color-mix(in srgb, var(--st-dark) 60%, transparent); backdrop-filter: none; font-family: var(--fun-font); font-variant-ligatures: none; animation: none; }

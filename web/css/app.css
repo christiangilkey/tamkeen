@@ -2052,7 +2052,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-quiz.dock .lbq-verdict { font-size: var(--fs-16); }
 .lb-quiz.dock .lbq-hint { min-height: 0; padding-block: 0; }
 /* (what the box covers stays in place, so the arena keeps its size, but out of sight) */
-.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra) { visibility: hidden; }
+.lb-dockside.asking.asking.asking > :is(.lb-moves, .lb-extra) { visibility: hidden; }
 .lbq, .lb-end-card { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s-12); padding: var(--s-16); border-radius: var(--r-l);
   background: var(--game-night); color: var(--game-on); text-align: center; }
 .lbq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); font-weight: 700; }
@@ -2249,7 +2249,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 @media (min-width: 601px) and (min-height: 561px) { .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 112px); } }
 @media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.slim-moves.adv-cards:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } } /* (only as tall as it is: the picture above it takes the rest. On a lower screen nothing is left over, and they keep half each) */
 /* the attack's upgrades (adv_move_ups) one under another at the slanted end, the name ending before them */
-.slim-moves .lb-move:has(> .lb-ups) { padding-inline-end: calc(var(--cut) + var(--s-24)); }
+.slim-moves .lb-move.has-ups { padding-inline-end: calc(var(--cut) + var(--s-24)); }
 .slim-moves .lb-ups { flex-direction: column; flex-wrap: wrap; top: var(--s-8); bottom: var(--s-8); inset-inline-end: calc(var(--cut) + var(--s-4)); gap: 0; justify-content: center; }
 
 /* A held move's charge, look "fill": the face itself fills from the round end with a lighter tone, a bright line at its

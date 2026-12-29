@@ -205,7 +205,7 @@ test("every Library kind but Words, Grammar, Conversation, Lessons and DLI says 
   assert.match(library, /if \(k\.key === "books"\) el\.append\(bookButtons\(\)\)/, "Books keeps Free classics");
   const css = read("web/css/media.css");
   assert.match(css, /\.library\.lib-is-empty \.fab-hint \{ display: block; \}/);
-  assert.match(css, /body:has\(\.modal-back\) \.library \.fab-hint/, "hidden while the + sheet is open");
+  assert.match(css, /body\.page-over \.library \.fab-hint/, "hidden while the + sheet is open");
   // The note is inside the arrow's holder (so it shows, fades and hides with it), reads the right way when the arrow
   // is flipped, says "Click" with a mouse, and is in Caveat, bundled with the app under the SIL Open Font License.
   assert.match(css, /\.add-fab\.hint-flip \.fab-note \{ transform: [^}]*scaleX\(-1\); \}/);
