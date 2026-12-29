@@ -33,7 +33,7 @@ import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
 import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
-import { RUG_ART, RUG_H, TWO_LINES, CLOSE_MS, drawRug, openness, placeRug, rugThings, stepAside, tapBox, thingArt } from "./creaturerug.js";
+import { RUG_ART, RUG_H, TWO_LINES, CLOSE_MS, drawRug, kindOf, onRug as standsOnRug, openness, placeRug, rugThings, slide, stepAside, tapBox, thingArt, underRug, wordEnd } from "./creaturerug.js";
 import { highlightOn, padInUse } from "../gamepad.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
@@ -572,6 +572,7 @@ export function habitat() {
   const litRoad = () => { const place = inYard() ? "yard" : inCove() ? "cove" : ""; return pathOn(game, { place, gate: gateOn(), egg: isEgg() }) ? place : null; };
   const wisp = newWisp();
   let wispAt = null; // (where it floats in this frame)
+  let wispShown = 1; // (it goes out while the creature's rug is out, and comes back after)
   let gateOpened = null; // (when its leaves began to swing open: the creature going out)
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
   if (view === "cove" && !coveOn()) view = "yard";
@@ -965,7 +966,7 @@ export function habitat() {
     }
     const road = litRoad(), post = road && yimg(PROPS.lamp_post.art);
     if (post) for (const l of lanternsOf(road, !!shrineTier(game))) glow(l.x * TILE + TILE / 2, (l.y + 1) * TILE - post.height + 5, 26, 0.55, (l.y + 1) * TILE - 1);
-    if (road && wispAt && WISP.file) glows(ctx, [[wispAt.x, wispAt.y, 20, 0.5]], dark, [140, 255, 220]);
+    if (road && wispAt && WISP.file && wispShown) glows(ctx, [[wispAt.x, wispAt.y, 20, 0.5 * wispShown]], dark, [140, 255, 220]);
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
@@ -1104,7 +1105,7 @@ export function habitat() {
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     const road = litRoad(); // (prototype lantern_path)
-    if (road) { wispAt = wisp.at(road, pet, performance.now(), calm()); pathScene(out, { ctx, img: yget, lamp: yimg(PROPS.lamp_post.art), place: road, shrine: !!shrineTier(game), wisp: wispAt }); }
+    if (road) { wispAt = wisp.at(road, pet, performance.now(), calm()); pathScene(out, { ctx, img: yget, lamp: yimg(PROPS.lamp_post.art), place: road, shrine: !!shrineTier(game), wisp: wispAt, shown: wispShown }); }
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
       if (pic) out.push({ y: SHRINE.y, draw: () => {
@@ -1337,7 +1338,7 @@ export function habitat() {
   /** A villager steps off the rug's place and waits there, then goes back to where it stood. True while it does. */
   function asideStep(f, dt) {
     const out = rug && !rug.closing, to = out ? f.aside.to : f.aside.home;
-    const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy), step = 40 * dt;
+    const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy), step = (out ? 90 : 40) * dt; // (off it quickly, back at its ease)
     if (d <= step) { f.x = to.x; f.y = to.y; f.mv = null; if (!out) { f.aside = null; return false; } return true; }
     f.x += (dx / d) * step; f.y += (dy / d) * step; f.mv = f.frames ? null : { dx, dy }; // (the elder has no walking pictures: he shuffles over as he stands)
     if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
@@ -1359,8 +1360,9 @@ export function habitat() {
       if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [bx, y0, x1, y1] = f.walk, x0 = Math.max(bx, left); f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
       if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
-      f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
       const step = Math.min(d, (f.speed || 9) * dt); // (a child runs: muffles.js `speed`)
+      if (rug && standsOnRug({ x: f.x + (dx / d) * step, y: f.y + (dy / d) * step }, rug.rect)) { f.to = null; f.mv = null; f.rest = 1; continue; } // (nobody walks through the creature's rug)
+      f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
       f.x += (dx / d) * step; f.y += (dy / d) * step;
       if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
     }
@@ -1507,41 +1509,61 @@ export function habitat() {
   const rugOn = () => feature("creature_rug") && roomOn();
   // (the words' letters fetched ahead: a word measured before its letters have come would lie on its neighbour)
   if (rugOn() && document.fonts) document.fonts.load(`14px "Pixelify Sans"`, ["Feed", "Dress up", "Pat"].map((w) => t(w)).join("")).catch(() => {});
-  /** What stands here (field pixels), as strips 4 high along each thing's true outline: everything is drawn once more, only
-   * onto a small sheet of its own (the window's size, never shown), and read off that. */
+  /** What stands here (field pixels), by kind (creaturerug.kindOf): the solid things as strips 4 high along their true outlines, the
+   * thin and the low ones as a box each, and the faces of the villagers who stay where they are. Outside, everything is drawn once
+   * more, only onto a small sheet of its own (the window's size, never shown), and read off that. */
   let sheet = null;
   function standingBoxes() {
-    if (inRoom()) return furniture().map((d) => { const pic = decorArt[d.id] || { dresser: art.dresser, tank: art.tank }[d.id], w = pieceWidth(d.id) || (pic && pic.width) || 32, tall = (pic && pic.height) || 34; return { x: d.x - w / 2, y: d.y - tall, w, h: tall + 2 }; });
+    const out = { boxes: [], posts: [], low: [], faces: [] }, put = (b, kind = kindOf(b)) => (kind === "low" ? out.low : kind === "thin" ? out.posts : out.boxes).push(b);
+    if (inRoom()) {
+      for (const d of furniture()) { const pic = decorArt[d.id] || { dresser: art.dresser, tank: art.tank }[d.id], w = pieceWidth(d.id) || (pic && pic.width) || 32, tall = (pic && pic.height) || 34; put({ x: d.x - w / 2, y: d.y - tall, w, h: tall + 2 }); }
+      return out;
+    }
     if (!sheet) { const c = document.createElement("canvas"); c.width = W; c.height = H; sheet = c.getContext("2d", { willReadFrequently: true }); }
-    const left = Math.round(cam()), aside = folkHere().filter(mayStep), back = ctx.getTransform().inverse(), out = [];
+    const left = Math.round(cam()), here = folkHere(), aside = here.filter(mayStep), stay = here.filter((f) => !mayStep(f)), back = ctx.getTransform().inverse();
+    for (const f of stay) out.faces.push({ x: f.x - 9, y: f.y - 28, w: 18, h: 17, stands: seated(f) ? null : { x: f.x, y: f.y } });
     sheet.setTransform(1, 0, 0, 1, 0, 0); sheet.clearRect(0, 0, W, H);
+    let box = null; // (what the thing being drawn covers of the sheet, its see-through edges too)
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); // (nothing shows)
-    let mine = false; // (a villager who may step aside is no obstacle)
     ctx.drawImage = (...a) => {
-      if (mine || ctx.globalAlpha < 0.2) return;
-      sheet.setTransform(new DOMMatrix([1, 0, 0, 1, -left, 0]).multiply(back).multiply(ctx.getTransform()));
+      if (ctx.globalAlpha < 0.2) return;
+      const m = new DOMMatrix([1, 0, 0, 1, -left, 0]).multiply(back).multiply(ctx.getTransform()), img = a[0];
+      const [x, y, w, h] = a.length > 5 ? a.slice(5) : [a[1], a[2], a[3] ?? img.width, a[4] ?? img.height];
+      for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { const p = m.transformPoint({ x: px, y: py }); box = box ? [Math.min(box[0], p.x), Math.min(box[1], p.y), Math.max(box[2], p.x), Math.max(box[3], p.y)] : [p.x, p.y, p.x, p.y]; }
+      sheet.setTransform(m);
       try { sheet.drawImage(...a); } catch { /* a picture still on its way */ }
     };
     try {
       for (const it of yardScene(performance.now(), 0)) {
-        mine = aside.some((f) => it.y === f.y || it.y === f.y + 0.5);
+        if (aside.some((f) => it.y === f.y || it.y === f.y + 0.5)) continue; // (a villager who may step aside is no obstacle)
+        box = null;
         ctx.save(); try { it.draw(); } catch { /* one that can't be read is left out */ } ctx.restore();
+        if (!box) continue;
+        const x0 = Math.max(0, Math.floor(box[0])), y0 = Math.max(0, Math.floor(box[1])), w = Math.min(W, Math.ceil(box[2])) - x0, h = Math.min(H, Math.ceil(box[3])) - y0;
+        if (w < 1 || h < 1) continue;
+        const whole = box[0] >= 0 && box[2] <= W, person = stay.some((f) => it.y === f.y);
+        const px = sheet.getImageData(x0, y0, w, h).data, rows = [];
+        sheet.setTransform(1, 0, 0, 1, 0, 0); sheet.clearRect(x0, y0, w, h);
+        let l = w, t = h, r = 0, b = 0;
+        for (let y = 0; y < h; y += 4) {
+          let from = -1;
+          for (let x = 0; x < w + 4; x += 4) {
+            let n = 0;
+            for (let j = y; j < Math.min(h, y + 4); j++) for (let i = x; i < Math.min(w, x + 4); i++) if (px[(j * w + i) * 4 + 3] > 150) { n++; if (i < l) l = i; if (i >= r) r = i + 1; if (j < t) t = j; if (j >= b) b = j + 1; }
+            if (n > 5) { if (from < 0) from = x; } else if (from >= 0) { rows.push({ x: left + x0 + from, y: y0 + y, w: Math.min(w, x) - from, h: Math.min(4, h - y) }); from = -1; }
+          }
+        }
+        if (r <= l) continue;
+        const kind = person ? "solid" : whole ? kindOf({ w: r - l, h: b - t }) : b - t <= 13 ? "low" : "solid"; // (cut by the window's side: how wide it is can't be seen)
+        if (kind === "solid") out.boxes.push(...rows); else put({ x: left + x0 + l, y: y0 + t, w: r - l, h: b - t }, kind);
       }
     } finally { delete ctx.drawImage; ctx.restore(); }
-    const px = sheet.getImageData(0, 0, W, H).data;
-    for (let y = 0; y < H; y += 4) {
-      let from = -1;
-      for (let x = 0; x <= W; x += 4) {
-        let n = 0;
-        if (x < W) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (px[((y + j) * W + x + i) * 4 + 3] > 150) n++;
-        if (n > 5) { if (from < 0) from = x; } else if (from >= 0) { out.push({ x: left + from, y, w: x - from, h: 4 }); from = -1; }
-      }
-    }
     return out;
   }
   /** The villagers who may step off the rug's place: those out for a walk, and the elder when he isn't telling a story. */
   const mayStep = (f) => !f.act && !!(f.walk || f.id === "elder");
+  const seated = (f) => /^(eat|cook|fish)$/.test(f.act || ""); // (at a bench, a pot, a rod: they never get up for it)
   function openRug(byKey) {
     acts.replaceChildren();
     acts.classList.add("rug");
@@ -1565,34 +1587,40 @@ export function habitat() {
       return b;
     });
     acts.hidden = false;
-    // how wide a thing's place is: its word on one line, or a long one on two; never smaller than a fingertip
+    // How wide a place is: the widest word's need, never less than a fingertip; the same for all of them. A word too long for the
+    // widest place a phone has room for: all the words a little smaller, else on two lines, else smaller still (never uneven places).
     const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
-    const words = buttons.map((b) => b.firstElementChild);
-    for (const s of words) s.style.whiteSpace = "nowrap";
-    const whole = words.map((s) => s.offsetWidth * px);
-    for (const s of words) { s.style.whiteSpace = ""; s.style.width = "min-content"; }
-    const slots = words.map((s, i) => 2 * Math.ceil(Math.max(50, 45 * px, s.offsetWidth * px + 6, Math.min(whole[i] + 6, 74)) / 2));
-    const tall = words.map((s, i) => { s.style.width = `${slots[i] / px}px`; const v = s.offsetHeight; s.style.width = ""; return v; });
+    const words = buttons.map((b) => b.firstElementChild), MOST = 72, size = parseFloat(getComputedStyle(words[0]).fontSize);
+    const wideOf = (how) => { for (const s of words) s.style.width = how; const w = Math.max(...words.map((s) => s.offsetWidth)) * px; for (const s of words) s.style.width = ""; return w; };
+    const letters = (n) => { for (const s of words) s.style.fontSize = n < size ? `${n}px` : ""; };
+    let whole = 0, least = 0, fits = false;
+    for (let n = size; n >= Math.max(12, size - 2) && !fits; n--) { letters(n); whole = wideOf("max-content"); fits = whole + 6 <= MOST; }
+    if (!fits) letters(size);
+    for (let n = size; (least = wideOf("min-content")) + 4 > MOST && n > 8;) letters(--n);
+    const finger = 45 * px, even = (w) => 2 * Math.ceil(w / 2), wide = even(Math.max(50, finger, fits ? whole + 6 : Math.max(least + 4, MOST - 4)));
+    const deep = (w) => { const v = Math.max(...words.map((s) => { s.style.width = `${w / px}px`; const n = s.offsetHeight; s.style.width = ""; return n; })); return Math.ceil(v * px) + 2; };
     const area = walkArea(), egg = isEgg(), k = creatureScale(), view = { x: cam(), y: inRoom() ? ROOM.floorTop + 1 : Math.max(2, area.y0 - 10), w: W, h: H - (inRoom() ? 0 : 1) - (inRoom() ? ROOM.floorTop + 1 : Math.max(2, area.y0 - 10)) };
     const at = { x: egg ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: feetNow() };
-    const cells = blocked(), boxes = standingBoxes(), folkNow = outside() ? folkHere().filter(mayStep) : [];
+    const cells = blocked(), stand = standingBoxes(), folkNow = outside() ? folkHere().filter(mayStep) : [];
     const spots = [...cells].map((c) => { const [cx, cy] = c.split(","); return { x: area.x0 + cx * 6, y: area.y0 + cy * 6 }; });
-    const ask = (h1) => placeRug({ at, body: egg ? 40 : Math.round(62 * k) + 6, tallBody: egg ? 36 : Math.round(beastHeight(describe(game.creature)) * k), slots, word, h: h1, view, boxes, spots,
-      rtl: document.documentElement.dir === "rtl", soft: folkNow.map((f) => ({ x: f.x - 8, y: f.y - 24, w: 16, h: 26 })), still: egg,
-      reach: (p) => { const path = findPath({ x: pet.x, y: pet.y }, p, cells, area), end = path[path.length - 1]; return !end || Math.hypot(end.x - p.x, end.y - p.y) < 7; } });
-    const two = whole.some((w, i) => w + 4 > slots[i]), word = Math.ceil(Math.max(...tall) * px) + 2;
-    const place = ask(two ? RUG_H + TWO_LINES : RUG_H);
-    rug = { ...place, at: place.to || at, lit: null, pressed: false, opened: performance.now(), closing: 0, from: 1 };
+    const free = (p) => { const q = clampToFloor(p, area); return Math.abs(q.x - p.x) < 1 && Math.abs(q.y - p.y) < 1 && !cells.has(cellKey(p, area)); };
+    const ask = (h1) => placeRug({ at, body: egg ? 40 : Math.round(62 * k), tallBody: egg ? 36 : Math.round(beastHeight(describe(game.creature)) * k), count: list.length, wide, words: deep, h: h1, view, ...stand, spots,
+      rtl: document.documentElement.dir === "rtl", soft: folkNow.map((f) => ({ x: f.x - 8, y: f.y - 24, w: 16, h: 26 })), still: egg, free,
+      reach: (p) => { const path = findPath({ x: pet.x, y: pet.y }, p, cells, area), end = path[path.length - 1]; return !end || Math.hypot(end.x - p.x, end.y - p.y) < 1.5; } });
+    const place = ask(fits ? RUG_H : RUG_H + TWO_LINES);
+    rug = { ...place, at: place.to || at, lit: null, pressed: false, asked: performance.now(), opened: null, closing: 0, from: 1 };
     rug.things.forEach((g, i) => { g.art = thingArt(list[i].id, type); });
+    rug.files = ["rug/rug.png", "rug/roll.png", "rug/diamond.png", ...rug.things.map((g) => g.art)];
+    for (const f of rug.files) loadImage(f);
+    acts.classList.add("waiting"); // (rug, things and words show together, once all its pictures are here: rugTick)
     const pc = (v, of) => `${(v / of) * 100}%`;
-    acts.classList.toggle("mats", rug.form === "mats" || rug.form === "over");
     buttons.forEach((b, i) => {
-      const o = tapBox(rug.things[i], word);
-      Object.assign(b.style, { left: pc(o.x - cam(), W), top: pc(o.y, H), width: pc(o.w, W), height: pc(o.h, H) });
+      const o = tapBox(rug.things[i], rug.word), under = o.y + o.h - rug.rect.y - wordEnd(rug.rect.h, rug.word, rug.foot);
+      Object.assign(b.style, { left: pc(o.x - cam(), W), top: pc(o.y, H), width: pc(o.w, W), height: pc(o.h, H), paddingBottom: `${(under / W) * 100}cqw` });
     });
     pet.path = []; pet.after = null; pet.wait = Math.max(pet.wait, 2); // (no stroll of its own now)
-    if (rug.to && !egg && Math.hypot(rug.to.x - pet.x, rug.to.y - pet.y) > 2) walkTo(rug.to);
-    for (const f of folkNow) { const to = stepAside(f, rug.rects, view); if (to) f.aside = { to, home: { x: f.x, y: f.y } }; }
+    if (rug.to && !egg) { if (Math.hypot(rug.to.x - pet.x, rug.to.y - pet.y) > 2) walkTo(rug.to); else { pet.x = rug.to.x; pet.y = rug.to.y; } }
+    for (const f of rug.over && outside() ? folkHere().filter((o) => !seated(o)) : folkNow) { const to = stepAside(f, rug.rect, view, free); if (to) f.aside = { to, home: { x: f.x, y: f.y } }; }
     sfx("tick");
     if (byKey) { if (padInUse()) highlightOn(buttons[0]); else buttons[0].focus({ preventScroll: true }); }
   }
@@ -1601,14 +1629,22 @@ export function habitat() {
   function closeRug(atOnce = false) {
     if (atOnce) { rug = null; return; }
     if (!rug || rug.closing) return;
+    if (rug.opened === null) { rug = null; return; } // (it never showed)
     rug.from = openness(rug, performance.now(), calm());
     rug.closing = performance.now();
     if (acts.contains(document.activeElement)) canvas.focus({ preventScroll: true });
   }
-  /** Each frame: it goes once it has rolled up; while it is out the creature stays with it. */
+  /** Each frame: it shows once all its pictures are here, its words sliding out with their things; it goes once it has rolled up;
+   * while it is out the creature stays with it. */
   function rugTick(now) {
     if (!rug) return;
-    if (rug.closing && (calm() || now - rug.closing > CLOSE_MS)) { rug = null; return; }
+    if (rug.closing && (calm() || now - rug.closing >= CLOSE_MS)) { rug = null; return; }
+    if (rug.opened === null && (now - rug.asked > 1500 || rug.files.every((f) => /ready|missing/.test(artState(f))))) { rug.opened = now; acts.classList.remove("waiting"); }
+    if (!rug.closing && rug.opened !== null && !rug.settled) {
+      const open = openness(rug, now, calm()), px = canvas.clientWidth ? canvas.clientWidth / W : 1;
+      rug.things.forEach((g, i) => { acts.children[i].firstElementChild.style.transform = open < 1 ? `translateX(${slide(rug, g, open) * px}px)` : ""; });
+      rug.settled = open >= 1;
+    }
     if (!rug.closing) pet.wait = pet.path.length ? pet.wait : Math.max(pet.wait, 2);
   }
   acts.addEventListener("rugclose", () => closeActs()); // (a controller's B: gamepad.js back)
@@ -1765,8 +1801,12 @@ export function habitat() {
     const sparkle = Math.floor(now / 170) % FX_FRAMES.ready; // the "ready" twinkle over things to collect
 
     rugTick(now);
-    const rugOpen = rug ? openness(rug, now, calm()) : 0, onRug = rug ? rugThings(ctx, yget, rug, rugOpen, now, calm()) : []; // (prototype "creature_rug")
-    if (rug) drawRug(ctx, yget, rug, rugOpen); // (on the ground, under all that stands)
+    wispShown = Math.max(0, Math.min(1, wispShown + (rug ? -dt : dt) / 0.2));
+    const rugOpen = rug ? openness(rug, now, calm()) : 0, onRug = rugOpen ? rugThings(ctx, yget, rug, rugOpen) : []; // (prototype "creature_rug")
+    // (the rug lies over what has its foot under it or beyond it, and before what stands nearer: creaturerug.underRug. What stands nearer
+    // than the creature is drawn in two parts then: over the rug's own width before the rug, beside it after the creature)
+    const under = (it) => rugOpen > 0 && underRug(rug, it.y);
+    const beside = (draw, across) => { const { x, w } = rug.rect; ctx.save(); ctx.beginPath(); if (across) ctx.rect(x, 0, w, H); else { ctx.rect(cam() - 1, 0, x - cam() + 1, H); ctx.rect(x + w, 0, cam() + W + 1 - x - w, H); } ctx.clip(); draw(); ctx.restore(); };
     // The room's furniture: what stands behind the creature now, then (after it) what stands in front.
     const feet = feetNow();
     const pieces = inRoom() ? furniture() : [];
@@ -1803,16 +1843,17 @@ export function habitat() {
       const img = (decorArt[d.id] = yget(`${d.id}.png`));
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
-    for (const d of pieces) if (d.y <= feet) drawPiece(d);
+    for (const d of pieces) if (d.y <= feet && (!rugOpen || under(d))) drawPiece(d);
     const snowing = snowOut() ? snowfall() * ({ simple: 0.75, off: 0.5 }[lightLevel(now)] || 1) : 0; // (thinner on a device too slow for the full lighting)
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
-    for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
-    if (rug && rug.form === "row" && feet >= rug.rects[0].y) { // (the creature on its rug: what stands beyond the rug is behind them all, though its foot be a little nearer than theirs)
-      const front = rug.rects[0].y + rug.rects[0].h;
-      yardItems.splice(0, yardItems.length, ...yardItems.filter((it) => { const beyond = it.y > feet && it.y <= front; if (beyond) it.draw(); return !beyond; }));
+    for (const it of yardItems) if (it.y <= feet && (!rugOpen || under(it))) it.draw(); // (what stands behind it on the field)
+    if (rugOpen) {
+      for (const d of pieces) if (d.y > feet && under(d)) beside(() => drawPiece(d), true);
+      for (const it of yardItems) if (it.y > feet && under(it)) beside(it.draw, true);
+      drawRug(ctx, yget, rug, rugOpen);
+      for (const it of [...onRug, ...yardItems.filter((o) => !under(o)), ...pieces.filter((d) => !under(d)).map((d) => ({ y: d.y, draw: () => drawPiece(d) }))].filter((o) => o.y <= feet).sort((p, q) => p.y - q.y)) it.draw();
     }
-    for (const it of onRug) if (it.y <= feet) it.draw();
     const scale = inRoom() ? depthScale(feet) : 1;
 
     // The goal ring round the creature's feet: its back half behind the creature, its front half in front.
@@ -1912,14 +1953,11 @@ export function habitat() {
     }
     if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
-    const near = onRug.filter((it) => it.y > feet), edge = near.length ? Math.max(...near.map((it) => it.front)) : 0; // (what lies on the rug in front of it; `edge`: what stands beyond the rug comes first)
-    for (const d of pieces) if (d.y > feet && d.y <= edge) drawPiece(d);
-    if (edge) yardItems.splice(0, yardItems.length, ...yardItems.filter((it) => { const beyond = it.y > feet && it.y <= edge; if (beyond) it.draw(); return !beyond; }));
-    for (const it of near) it.draw();
-    for (const d of pieces) if (d.y > feet && d.y > edge) drawPiece(d); // (the furniture in front of it)
+    for (const it of onRug) if (it.y > feet) it.draw(); // (what lies on the rug in front of it)
+    for (const d of pieces) if (d.y > feet) { if (under(d)) beside(() => drawPiece(d), false); else drawPiece(d); } // (the furniture in front of it)
     decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
     if (inRoom()) decorAfter(ctx, game, now, dark, indoorLv(now) === "off"); // (lit inside: its candles are lights in the light map instead)
-    for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
+    for (const it of yardItems) if (it.y > feet) { if (under(it)) beside(it.draw, false); else it.draw(); } // (and on the field)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
     // With the lighting (prototype "hd_lighting"), outside but not in the hall or the cave (they keep their own light):

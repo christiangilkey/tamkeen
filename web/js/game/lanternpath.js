@@ -57,9 +57,10 @@ export function newWisp() {
     return { x: Math.round(was.x), y: Math.round(was.y) - HIGH + Math.round(2 * Math.sin(now / 700)), foot: was.y, f: Math.floor(now / WISP.ms) % WISP.frames };
   } };
 }
-/** Puts the lanterns and the light into a scene's list. `lamp`: the lamp post's picture. */
-export function pathScene(out, { ctx, img, lamp, place, shrine, wisp }) {
+/** Puts the lanterns and the light into a scene's list. `lamp`: the lamp post's picture; `shown`: how bright the light is (0: out, while
+ * the creature's rug lies there). */
+export function pathScene(out, { ctx, img, lamp, place, shrine, wisp, shown = 1 }) {
   if (lamp) for (const l of lanternsOf(place, shrine)) { const foot = (l.y + 1) * T; out.push({ y: foot - 1, draw: () => ctx.drawImage(lamp, Math.round(l.x * T + T / 2 - lamp.width / 2), foot - lamp.height) }); }
-  const pic = wisp && WISP.file && img(WISP.file);
-  if (pic) out.push({ y: wisp.foot, draw: () => ctx.drawImage(pic, wisp.f * WISP.w, 0, WISP.w, WISP.h, wisp.x - (WISP.w >> 1), wisp.y - (WISP.h >> 1), WISP.w, WISP.h) });
+  const pic = wisp && shown > 0 && WISP.file && img(WISP.file);
+  if (pic) out.push({ y: wisp.foot, draw: () => { const was = ctx.globalAlpha; ctx.globalAlpha = was * shown; ctx.drawImage(pic, wisp.f * WISP.w, 0, WISP.w, WISP.h, wisp.x - (WISP.w >> 1), wisp.y - (WISP.h >> 1), WISP.w, WISP.h); ctx.globalAlpha = was; } });
 }
