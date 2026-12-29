@@ -83,8 +83,22 @@ A 48 px square without a label must be recognisable.
 
 **Edges.** Tiles count underneath, but nobody sees them: curved, uneven borders where one ground grows into the next [C].
 
+**What people built is straight.** Paving, planks, tiles, carpets and walls follow the map's tiles: straight edges, square
+corners, stones and boards in rows, a border or frame round them [C, on the market]. Big, warm, worn flagstones, not a pale
+brick wall [C]. Only what grew (grass, earth, water, rock) has uneven edges. Bare earth gets a quiet texture, no blotches [C].
+
 **Water.** Light and see-through where you can walk, deep blue where you can't, a thin line of light between; foam that runs
 up the shore and draws back [C]. No hard bands, no rows of dashes [C].
+
+**Depth in objects.** What makes a piece good is depth [C]. Furniture, signs, carts, lamps, barrels, banners, wells and buildings
+show it: a lit top face, a front face in middle tone, a dark side and underside; three to four tones per material; a shadow under
+every overhang; round things shaded round, cloth in folds; two or three bright highlights; the parts inside can be told apart. A flat
+brown shape with an outline is unfinished. The creatures' "large calm flat areas" do NOT hold for objects. Bar: at least the depth of
+the piece it replaces, side by side at the same scale.
+
+**Texture: you can tell what it feels like just by looking [C].** "Things should have depth and texture." Rough bark, smooth worn
+stone, cold metal with a hard glint, soft cloth, brittle straw, crusty bread, glazed clay: each material gets its own marks and its
+own kind of highlight. Test: cover the shape, look at a small square, and name the material and how it would feel to touch.
 
 **Trees, rocks, plants, props.** The approved set: soft willows, leaning palms, cracked boulders [C]. Several sizes, in groups, never in rows.
 
@@ -137,7 +151,7 @@ Pictures in `decision-pictures/` beside the project:
 - Creatures: `creature-standing-1.png`, `creature-moves-3.gif` (Bulgasari's punch is the standard for attacks)
 - Boss: `testigo-attacks.gif`. A boss's place: `geode-place-art-1.png`
 - Enemies and warnings, in the game: `new-foes-in-game.png`, `new-foes-warnings.gif`
-- Water: `water-1.png`. Ground: grass and sand on the shore in `ground-texture-3.png`
+- Water: `water-1.png`. Ground: sand on the shore in `ground-texture-3.png` (its grass is being redone with more depth, Chris 2026-12-28)
 - Trees and rocks: `props-1.png`
 - Move pictures on cards: `card-art-all-1.png`. The card over the creature: `card-over-3.gif`.
 - Battle frame and cards at the shared pixel size: `density-3.png`. Snow, cave, volcano and pond props: `props-rest-1.png`. Battle screen look: `stone-in-game-1.png` (its pixels are still too large)
@@ -159,3 +173,5 @@ Pictures in `decision-pictures/` beside the project:
 - 2026-12-28: fishing and farming share the new water, ground and assets (Chris).
 - 2026-12-28: skins work on all new creatures through one effect system (Chris).
 - 2026-12-28: one pixel size everywhere (Chris); battle screens, battle cards, clothes, boss colour versions, the paper serpent.
+- 2026-12-28: built floors are straight and structured, grown ground is organic (Chris, on the market).
+- 2026-12-28: depth in objects; Chris preferred today's bench, lamp, carts, table, barrel, banner and well to our flat new ones.
