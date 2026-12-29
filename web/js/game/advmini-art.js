@@ -59,6 +59,12 @@ export const STRIP_BODY = {
   // (it looks at you: only its two blows are mirrored, to the side they come down on. Its three bodies: as it is, swollen (pour), emptied)
   berberoka: { faces: 0, shade: [44, 9], turns: ["slap", "sling"], stand: ["stand", 5, 0.2, "loop"], rest: ["rest", 4, 0.22, "once"], drink: ["drink", 8, 0.13, "loop", 3], choke: ["choke", 8, 0.07, "once"], empty: ["stand_empty", 5, 0.2, "loop"], fall: ["fall", 8, 0.13, "once"],
     slap: { warn: ["slap", 0, 5], go: ["slap", 5, 3, 0.11] }, sling: { warn: ["sling", 0, 4], go: ["sling", 4, 4, 0.11], opens: 0.7 }, pour: { warn: ["pour", 0, 5], go: ["pour", 5, 3, 0.13], then: ["flow", 0, 5, 0.09] } },
+  // (it only hops; its light in four steps. In the air it is lifted off its shadow by the code)
+  kui: { faces: 1, sets: ["glow0/", "glow1/", "", "glow3/"], shade: [24, 6], stand: ["stand", 6, 0.18, "loop"], walk: ["hop", 6, 0.09, "loop"], rest: ["rest", 6, 0.22, "loop"], wobble: ["wobble", 8, 0.11, "loop"], fall: ["fall", 6, 0.13, "once"],
+    hop: { warn: ["crouch", 0, 4], go: ["leap", 0, 5, 0.05] }, land: { warn: ["land", 0, 2], go: ["land", 2, 3, 0.11] }, bellow: { warn: ["bellow", 0, 4], go: ["bellow", 4, 4, 0.11] }, call: { warn: ["call", 0, 4], go: ["call", 4, 2, 0.25] } },
+  // (drawn with its bad leg on the screen's right; its right leg is the bad one, so it is mirrored as it faces you: `show.side`)
+  dokkaebi: { faces: 0, bad: 1, shade: [34, 8], stand: ["stand", 3, 0.26, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 7, 0.15, "loop", 3], down: ["tumble", 8, 0.08, "once"], crawl: ["crawl", 7, 0.1, "loop", 3], laugh: ["laugh", 8, 0.1, "loop", 4], fall: ["laugh", 8, 0.12, "once"],
+    slam: { warn: ["slam", 0, 5], go: ["slam", 5, 4, 0.1] }, grab: { warn: ["grab", 0, 5], go: ["grab", 5, 3, 0.07] } },
 };
 /** The Alicanto's: its beak on the gold is so far in front of its feet (px); its eyes, seen when its light is out; its open beak. */
 export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
@@ -67,6 +73,12 @@ const FULL = ["eat", "drag", "spit", "fall"];
 MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
 MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
 MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall", "bait_fish", "mud_ball", "mud_splat", "dry_pool_sign"] };
+MINI_ART.kui = { dir: "boss/mini_kui/", cell: 192, h: 160, at: [96, 151], tall: 118, files: [...STRIP_BODY.kui.sets.flatMap((g) => ["stand", "rest", "hop", "crouch", "leap", "land", "bellow", "call", "wobble", "fall"].map((n) => g + n)), "hoof_print"] };
+MINI_ART.dokkaebi = { dir: "boss/mini_dokkaebi/", cell: 160, at: [80, 151], tall: 104, files: ["stand", "walk", "rest", "slam", "grab", "tumble", "crawl", "laugh", "hat", "hat_roll", "jelly_sign"] };
+/** How high the Kui is in each picture of its small hop (px), and where the crown of the Dokkaebi's head is while it still wears its hat. */
+export const HOPS = [0, 0, 3, 9, 0, 0], CROWN = { rest: [[85, 54], [85, 67], [85, 60], [83, 56], [82, 54], [82, 54], [82, 56]], grab: [[87, 60], [85, 57], [83, 54], [83, 55], [82, 57], [81, 60], [82, 57], [81, 53]] };
+/** What is seen of a fight that its pose doesn't say: the Dokkaebi laughing, or on its knees after its hat. */
+const SEEN = { dokkaebi: (pose, f, v) => (pose !== "stand" ? pose : f.show.laugh ? "laugh" : v && v.adv && (v.adv.things || []).some((t) => t.kind === "magic_hat" && t.of === f.id) ? "crawl" : pose) };
 /** What a fight goes into while its blow still plays out: the pose, and the blow. */
 const LATE = { shake: "charge", empty: "pour" };
 /** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
@@ -84,7 +96,7 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
   if (m.go && leaveT == null && (act || known === "stand" || LATE[known] === m.go.pose)) { const { go: [file, from, n, s], then } = row[m.go.pose], i = Math.floor((now - m.go.at) / 1000 / s), j = then ? Math.floor((now - m.go.at - n * s * 1000) / 1000 / then[3]) : 9; if (then && i >= n && j < then[2]) return { file: then[0], i: then[1] + (calm ? 0 : j) }; if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
   m.go = null;
   if (known === "rest" && m.pose === undefined) { m.pose = "rest"; m.at = now - 1e5; } // (come upon asleep: it lies there already)
-  if (row.rest && row.rest[0] === "rest" && leaveT == null) { const [file, n] = row.rest; if (known === "rest") m.lay = true; else if (m.lay) { m.lay = false; m.rose = now; } const i = Math.floor((now - (m.rose ?? -1e9)) / 60); if (known === "stand" && !calm && i < n - 1) return { file, i: n - 1 - i }; } // (and gets up the way it lay down)
+  if (row.rest && row.rest[0] === "rest" && leaveT == null) { const [file, n] = row.rest; if (known === "rest") m.lay = true; else if (m.lay && row.rest[3] === "once") { m.lay = false; m.rose = now; } const i = Math.floor((now - (m.rose ?? -1e9)) / 60); if (known === "stand" && !calm && i < n - 1) return { file, i: n - 1 - i }; } // (and gets up the way it lay down)
   if (hurt && !m.hurt && row.hurt && known === "stand" && !calm && now - (m.hurtAt ?? -1e9) > 900) m.hurtAt = now; m.hurt = hurt;
   if (row.hurt && known === "stand" && now - (m.hurtAt ?? -1e9) < row.hurt[1] * row.hurt[2] * 1000) return { file: row.hurt[0], i: Math.floor((now - m.hurtAt) / 1000 / row.hurt[2]) };
   const name = known === "stand" && moving && row.walk ? "walk" : act ? "stand" : known; if (m.pose !== name) { m.pose = name; m.at = now; }
@@ -141,18 +153,22 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
   const strips = new Map(); // (foe id -> what stripFrame keeps of it)
   /** A body drawn whole. */
   function wholeBody(id, f, now, inp, v) {
+    if (SEEN[id] && !f.leaving) inp = { ...inp, pose: SEEN[id](inp.pose, f, v) };
     let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
-    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = row.turns ? (row.turns.includes(inp.pose) ? inp.dir || 1 : m.go && row.turns.includes(m.go.pose) ? m.face : 0) : f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
+    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = row.bad ? -row.bad * (f.show.side || -1) : row.turns ? (row.turns.includes(inp.pose) ? inp.dir || 1 : m.go && row.turns.includes(m.go.pose) ? m.face : 0) : f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
     if (LATE[inp.pose] && !m.late) { m.late = now; if (m.pose === LATE[inp.pose] && !m.go) m.go = { pose: m.pose, at: now }; } else if (!LATE[inp.pose]) m.late = null; // (a stone stopped its run: it still arrives at a gallop; and the flood still pours)
     const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose === "drink" && f.show.choke && f.show.now - f.show.choke < 0.56 ? "choke" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
+    const up = f.show.air >= 0 ? f.hop || 0 : fr.file === "hop" && !wantsCalm() ? HOPS[fr.i] : 0; if (id === "kui" && f.show.air >= 0) Object.assign(fr, { file: "leap", i: wantsCalm() ? 2 : Math.min(4, Math.floor(f.show.air * 5)) }); // (off the ground)
     if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), ...(row.shade || [26, 7]), 0, 0, Math.PI * 2); ctx.fill();
     if (id === "karkadann" && !wantsCalm()) { const beat = `${fr.file}${fr.i}`; if (beat !== m.beat && (fr.file === "charge" ? fr.i % 2 === 0 : (fr.file === "paw" && fr.i > 4) || (fr.file === "stamp" && fr.i === 5))) puff(f.x - (fr.file === "paw" ? -40 : fr.file === "stamp" ? -36 : 44) * m.face, f.y, fr.file === "stamp" ? 10 : 5, 16, now); m.beat = beat; } // (its hooves)
     const quake = inp.pose === "shake" && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
     if (f.hurt && !m.was) m.flash = now; m.was = !!f.hurt; // (one drawn without a flinch lights up a moment instead)
-    put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y - up); if (CROWN[fr.file] && id === "dokkaebi" && (fr.file !== "grab" || f.show.unseen || !f.leaving)) hatOn(CROWN[fr.file][fr.i], m.face > 0, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
     return MINI_ART[id].tall;
   }
+  /** The Dokkaebi's hat, on its head: `at` the crown, in the body's picture. */
+  function hatOn([u, w], flip, x, y) { const img = pic("dokkaebi", "hat"), [ax, ay] = MINI_ART.dokkaebi.at; if (!img) return; ctx.save(); ctx.translate(R(x + (flip ? -1 : 1) * (u - ax)), R(y + w - ay)); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, 73, 26, -37, -18, 73, 26); ctx.restore(); }
   /** Between two lamps: the flame streaks along, and its things come after it. */
   const HIDDEN = {
     bluecap(f, now, v) {
@@ -190,6 +206,14 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     if (!t.fed) { ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(x), R(y), 11, 4, 0, 0, Math.PI * 2); ctx.fill(); ring(ctx, R(x), R(y), now, calm, { r: 17, up: 22 }); }
     ctx.drawImage(img, (calm ? 0 : Math.floor(now / 120 + (t.n || 0) * 2) % 5) * 32, 0, 32, 16, R(x) - 16, R(y - up) - 12, 32, 16);
   }];
+  THINGS.one_print = ["kui", (t) => { const img = pic("kui", "hoof_print"); if (img) ctx.drawImage(img, R(t.x) - 13, R(t.y) - 10); }];
+  THINGS.jelly_bowl = ["dokkaebi", (t) => { const img = pic("dokkaebi", "jelly_sign"); ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(t.x), R(t.y), 8, 3, 0, 0, Math.PI * 2); ctx.fill(); if (img) ctx.drawImage(img, R(t.x) - 8, R(t.y) - 13); }];
+  /** Its hat: rolling away from it, then lying there in a ring, to be taken. */
+  THINGS.magic_hat = ["dokkaebi", (t, v, now = 0) => {
+    const img = pic("dokkaebi", "hat_roll"), calm = wantsCalm(), k = t.from && v && v.adv ? clamp(((v.adv.time || 0) - t.from.at) / 0.4) : 1, x = t.from ? t.from.x + (t.x - t.from.x) * k : t.x, y = t.from ? t.from.y + (t.y - t.from.y) * k : t.y, up = k < 1 ? Math.sin(Math.PI * k) * 14 : calm ? 0 : Math.abs(Math.sin(now / 240)) * 3; if (!img) return;
+    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(x), R(y), 28, 7, 0, 0, Math.PI * 2); ctx.fill(); if (k >= 1) ring(ctx, R(x), R(y), now, calm, { r: 34, up: 32 });
+    ctx.drawImage(img, (k < 1 && !calm ? 1 + (Math.floor(k * 12) % 6) : 0) * 80, 0, 80, 48, R(x) - 40, R(y - up) - 36, 80, 48);
+  }];
   THINGS.dry_pool = ["berberoka", (t) => { const img = pic("berberoka", "dry_pool_sign"); if (img) ctx.drawImage(img, R(t.x) - 16, R(t.y) - 12); }];
   /** Over the night: the stones still standing while it is awake, each in its ring; and a broken one's top, going over onto its back. */
   const OVER = {
@@ -199,6 +223,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
       const u = calm ? 1 : k * k, img = pic("karkadann", "stones"), x = t.x + (t.fell.x - t.x) * u, y = t.y - 32 + (t.fell.y - BACK - t.y + 32) * u - Math.sin(Math.PI * k) * 14; if (!img) return;
       ctx.save(); ctx.translate(R(x), R(y)); if (u > 0.35) ctx.rotate(((t.fell.x < t.x ? -1 : 1) * Math.PI) / 2); ctx.drawImage(img, STONES.top * 32, 11, 32, 39, -16, -20, 32, 39); ctx.restore(); // (in quarter turns, so its pixels stay square)
     }],
+    magic_hat: ["dokkaebi", (t, now, calm, time) => THINGS.magic_hat[1](t, { adv: { time } }, now)],
   };
   HIDDEN.alicanto = (f) => { // (its light out: two pale eyes, as high as they are in its head)
     const e = f.show.eyes; if (!e) return;
