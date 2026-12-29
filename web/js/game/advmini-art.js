@@ -56,6 +56,9 @@ export const STRIP_BODY = {
     dash: { warn: ["dash", 0, 3], go: ["dash", 3, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 3], go: ["spit", 3, 5, 0.13], opens: 0.5 } },
   karkadann: { faces: -1, shade: [46, 9], stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], fall: ["fall", 8, 0.12, "once"],
     charge: { warn: ["paw", 0, 7], go: ["charge", 0, 6, 0.06] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
+  // (it looks at you: only its two blows are mirrored, to the side they come down on. Its three bodies: as it is, swollen (pour), emptied)
+  berberoka: { faces: 0, shade: [44, 9], turns: ["slap", "sling"], stand: ["stand", 5, 0.2, "loop"], rest: ["rest", 4, 0.22, "once"], drink: ["drink", 8, 0.13, "loop", 3], choke: ["choke", 8, 0.07, "once"], empty: ["stand_empty", 5, 0.2, "loop"], fall: ["fall", 8, 0.13, "once"],
+    slap: { warn: ["slap", 0, 5], go: ["slap", 5, 3, 0.11] }, sling: { warn: ["sling", 0, 4], go: ["sling", 4, 4, 0.11], opens: 0.7 }, pour: { warn: ["pour", 0, 5], go: ["pour", 5, 3, 0.13], then: ["flow", 0, 5, 0.09] } },
 };
 /** The Alicanto's: its beak on the gold is so far in front of its feet (px); its eyes, seen when its light is out; its open beak. */
 export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
@@ -63,6 +66,9 @@ export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
 const FULL = ["eat", "drag", "spit", "fall"];
 MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
 MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
+MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall"] };
+/** What a fight goes into while its blow still plays out: the pose, and the blow. */
+const LATE = { shake: "charge", empty: "pour" };
 /** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
 export const STONES = { whole: 0, scored: 1, cracked: 2, stump: 3, top: 4, rubble: 5 }, BACK = 62;
 /** Which stone is drawn, `since` s after it broke (null: it stands). */
@@ -75,7 +81,7 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
     const k = u == null ? null : u / (act.opens || 1); if (k != null && k < 1) { m.go = null; m.pose = known; const [file, from, n] = act.warn; return { file, i: from + (calm ? n - 1 : Math.min(n - 1, Math.floor(Math.max(0, k) * n))) }; }
     if (!m.go || m.go.pose !== known) m.go = { pose: known, at: now };
   }
-  if (m.go && leaveT == null && (act || known === "stand")) { const [file, from, n, s] = row[m.go.pose].go, i = Math.floor((now - m.go.at) / 1000 / s); if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
+  if (m.go && leaveT == null && (act || known === "stand" || LATE[known] === m.go.pose)) { const { go: [file, from, n, s], then } = row[m.go.pose], i = Math.floor((now - m.go.at) / 1000 / s), j = then ? Math.floor((now - m.go.at - n * s * 1000) / 1000 / then[3]) : 9; if (then && i >= n && j < then[2]) return { file: then[0], i: then[1] + (calm ? 0 : j) }; if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
   m.go = null;
   if (known === "rest" && m.pose === undefined) { m.pose = "rest"; m.at = now - 1e5; } // (come upon asleep: it lies there already)
   if (row.rest && row.rest[0] === "rest" && leaveT == null) { const [file, n] = row.rest; if (known === "rest") m.lay = true; else if (m.lay) { m.lay = false; m.rose = now; } const i = Math.floor((now - (m.rose ?? -1e9)) / 60); if (known === "stand" && !calm && i < n - 1) return { file, i: n - 1 - i }; } // (and gets up the way it lay down)
@@ -89,14 +95,14 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
 }
 
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
-export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, ring = () => {} }) { // (`wantsCalm()`: less movement asked for; `puff`, `ring`: the battle's own dust, and its "stand here")
+export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, ring = () => {}, litOf = (img) => img }) { // (`wantsCalm()`: less movement asked for; `puff`, `ring`: the battle's own dust, its "stand here", and a picture one step lighter)
   const memos = new Map(), whole = new Set(), R = Math.round;
   const ready = (id) => { const b = MINI_ART[id]; if (!b) return false; if (whole.has(id)) return true; const got = b.files.map((n) => want(`${b.dir}${n}.png`)); if (!got.every(Boolean)) return false; whole.add(id); return true; };
   const pic = (id, n) => want(`${MINI_ART[id].dir}${n}.png`);
   /** One picture of `id`, its anchor at (x, y). `half`: only the left or the right hand's. */
-  function put(id, { file, i = 0, half = null, flip = false }, x, y) {
-    const b = MINI_ART[id], img = pic(id, file), c = b.cell, x0 = half === "r" ? b.at[0] : 0, w = half ? (half === "r" ? c - b.at[0] : b.at[0]) : c; if (!img) return;
-    if (flip) { ctx.save(); ctx.translate(R(x), R(y)); ctx.scale(-1, 1); ctx.drawImage(img, i * c + x0, 0, w, c, x0 - b.at[0], -b.at[1], w, c); ctx.restore(); } else ctx.drawImage(img, i * c + x0, 0, w, c, R(x) - b.at[0] + x0, R(y) - b.at[1], w, c);
+  function put(id, { file, i = 0, half = null, flip = false, lit = false }, x, y) {
+    const b = MINI_ART[id], got = pic(id, file), img = got && lit ? litOf(got) : got, c = b.cell, h = b.h || c, x0 = half === "r" ? b.at[0] : 0, w = half ? (half === "r" ? c - b.at[0] : b.at[0]) : c; if (!img) return;
+    if (flip) { ctx.save(); ctx.translate(R(x), R(y)); ctx.scale(-1, 1); ctx.drawImage(img, i * c + x0, 0, w, h, x0 - b.at[0], -b.at[1], w, h); ctx.restore(); } else ctx.drawImage(img, i * c + x0, 0, w, h, R(x) - b.at[0] + x0, R(y) - b.at[1], w, h);
   }
   const NAMES = ["cap", "l", "r", "pick"];
   /** Its things glide to where they want to be, in the level's own places, so they trail behind the flame as it flies. */
@@ -136,14 +142,15 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
   /** A body drawn whole. */
   function wholeBody(id, f, now, inp, v) {
     let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
-    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
-    if (inp.pose === "shake" && !m.shook) { m.shook = now; if (m.pose === "charge") m.go = { pose: "charge", at: now }; } else if (inp.pose !== "shake") m.shook = null; // (a stone stopped its run: it still arrives at a gallop)
-    const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
+    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = row.turns ? (row.turns.includes(inp.pose) ? inp.dir || 1 : m.go && row.turns.includes(m.go.pose) ? m.face : 0) : f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
+    if (LATE[inp.pose] && !m.late) { m.late = now; if (m.pose === LATE[inp.pose] && !m.go) m.go = { pose: m.pose, at: now }; } else if (!LATE[inp.pose]) m.late = null; // (a stone stopped its run: it still arrives at a gallop; and the flood still pours)
+    const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose === "drink" && f.show.choke && f.show.now - f.show.choke < 0.56 ? "choke" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
     if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), ...(row.shade || [26, 7]), 0, 0, Math.PI * 2); ctx.fill();
     if (id === "karkadann" && !wantsCalm()) { const beat = `${fr.file}${fr.i}`; if (beat !== m.beat && (fr.file === "charge" ? fr.i % 2 === 0 : (fr.file === "paw" && fr.i > 4) || (fr.file === "stamp" && fr.i === 5))) puff(f.x - (fr.file === "paw" ? -40 : fr.file === "stamp" ? -36 : 44) * m.face, f.y, fr.file === "stamp" ? 10 : 5, 16, now); m.beat = beat; } // (its hooves)
-    const quake = m.shook && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
-    put(id, { ...fr, flip: m.face !== row.faces }, f.x + quake, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    const quake = inp.pose === "shake" && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
+    if (f.hurt && !m.was) m.flash = now; m.was = !!f.hurt; // (one drawn without a flinch lights up a moment instead)
+    put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
     return MINI_ART[id].tall;
   }
   /** Between two lamps: the flame streaks along, and its things come after it. */
@@ -207,6 +214,8 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     }],
   };
   return {
+    /** Is the body of `id` drawn from its pictures now? */
+    has: (id) => ready(id),
     foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp, v) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
     thing(kind, t, v) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v); return true; },

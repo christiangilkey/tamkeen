@@ -44,7 +44,7 @@ const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
 export function rigDrawer({ ctx, want }) {
   const live = new Map();   // foe id -> { rig, at, key, target, limb, dir }
-  const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm, puff: (...n) => puff(...n), ring: goRing }) : null; // (the mini bosses' drawn pictures)
+  const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm, puff: (...n) => puff(...n), ring: goRing, litOf }) : null; // (the mini bosses' drawn pictures)
   let dust = [];            // { x, y, dx, up, at, big }
   const canvasOf = (p) => {
     let c = canvases.get(p);
@@ -162,6 +162,7 @@ export function rigDrawer({ ctx, want }) {
     } else { e.key = null; inp.pose = "stand"; }
     if (f.hop) inp.t = 1;
     if (MINI) {
+      if (R.under && !f.leaving && MINI.has(S.rig)) R.under(ctx, S, calm); // (the water the Berberoka draws in)
       ctx.save(); if (f.leaving) ctx.globalAlpha = 1 - Math.max(0, f.leaveT - 0.8) * 5; if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
       const h = MINI.foe(f, now, { ...inp, dir: e.dir }, v); ctx.restore();
       if (h) return h + (f.hop || 0);

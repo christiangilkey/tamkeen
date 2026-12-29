@@ -16,7 +16,7 @@ test("every file is there, is listed, waits for its switch, is a row of whole ce
   const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth/.test(n)) { assert.equal(p.h, b.cell, f); assert.equal(p.w % b.cell, 0, f); }
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
@@ -45,12 +45,12 @@ test("on the canvas: every pose is drawn from inside the pictures; nothing at al
 });
 test("bodies drawn whole: the warning's frames fill the warning, the hit comes on its own frame, the rest plays out; loops go round, a fall stays down", () => {
   for (const [id, row] of Object.entries(STRIP_BODY)) for (const [pose, r] of Object.entries(row)) {
-    if (["faces", "sets", "rare", "hurt", "shade"].includes(pose)) continue; const m = {}, at = (o) => stripFrame(row, m, o);
+    if (["faces", "sets", "rare", "hurt", "shade", "turns"].includes(pose)) continue; const m = {}, at = (o) => stripFrame(row, m, o);
     if (!Array.isArray(r)) {
       const warn = Array.from({ length: 100 }, (_, i) => at({ pose, u: (i / 100) * (r.opens || 1), now: i * 10 })), [file, from, n] = r.warn, go = r.go;
       assert.deepEqual([...new Set(warn.map((q) => q.i))], Array.from({ length: n }, (_, i) => from + i), `${id} ${pose}`); assert.ok(warn.every((q) => q.file === file));
       assert.deepEqual(at({ pose, u: 1, now: 1000 }), { file: go[0], i: go[1] }, "the hit"); at({ pose, u: 1.2, now: 1100 });
-      assert.equal(at({ pose: "stand", now: 1000 + (go[2] - 0.5) * go[3] * 1000 }).file, go[0], "it plays out"); assert.equal(at({ pose: "stand", now: 1000 + (go[2] + 0.5) * go[3] * 1000 }).file, row.stand[0], "and is over");
+      assert.equal(at({ pose: "stand", now: 1000 + (go[2] - 0.5) * go[3] * 1000 }).file, go[0], "it plays out"); const over = go[2] * go[3] + (r.then ? r.then[2] * r.then[3] : 0); if (r.then) assert.equal(at({ pose: "stand", now: 1000 + (go[2] * go[3] + 0.01) * 1000 }).file, r.then[0]); assert.equal(at({ pose: "stand", now: 1000 + over * 1000 + 40 }).file, row.stand[0], "and is over");
       assert.equal(stripFrame(row, {}, { pose, u: 0.2, calm: true }).i, from + n - 1);
     } else {
       const seen = Array.from({ length: 300 }, (_, i) => at({ pose, now: i * 20, moving: pose === "walk" })); if (pose !== "walk") assert.equal(seen[299].file, r[0]);
@@ -91,4 +91,14 @@ test("the Karkadann: its strips have the frames its row says; it lies there when
   Object.assign(t, { hits: 2, fell: { at: 4.8, x: 60, y: 92 } }); const q0 = drawn.length; M.over(t, 0, false, 5, { up: true }); assert.equal(drawn[q0][1], STONES.top * 32); M.over(t, 0, false, 9, {}); assert.equal(drawn.length, q0 + 1);
   assert.equal(M.fx({ move: "karkadann_charge" }, 0, 0, false, v), false); for (const k of [0, 0.5, 0.99]) assert.ok(M.fx({ move: "karkadann_rake", x: 0, y: 0, dx: -1, dy: 0, r: 86, half: 0.66 }, k, 0, false, v)); assert.equal(M.over({ kind: "gold_lump" }, 0), false);
   for (const [f, sx, sy, w, h] of drawn) assert.ok(sx >= 0 && sy >= 0 && sx + w <= sizes[f].w && sy + h <= sizes[f].h, `${f} ${sx}`);
+});
+test("the Berberoka: its strips have the frames its row says; emptied while the flood still pours; its blows to the side they land on, the rest never mirrored; a flash when hit", () => {
+  const row = STRIP_BODY.berberoka, D = MINI_ART.berberoka.dir, n = (f) => read(`${D}${f}.png`).w / 160;
+  for (const [pose, r] of Object.entries(row)) if (Array.isArray(r) && !["shade", "turns"].includes(pose)) assert.equal(n(r[0]), r[1], pose); else if (r.go) assert.equal(n(r.go[0]), r.go[1] + r.go[2], pose); assert.equal(n(row.pour.then[0]), row.pour.then[2]);
+  const drawn = [], scales = [], ctx = new Proxy({ drawImage: (img, ...q) => drawn.push([img.f, img.lit, ...q]), scale: (x) => scales.push(x) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
+  const M = miniArt({ ctx, want: (f) => ({ f }), litOf: (img) => ({ ...img, lit: true }) }), f = { id: 1, x: 200, y: 100, face: 1, show: { rig: "berberoka", now: 0 } }, v = { adv: { foes: [], shine: [] } }, last = () => drawn[drawn.length - 1], file = () => last()[0].split("/").pop();
+  assert.ok(M.has("berberoka")); M.foe(f, 1000, { pose: "stand", dir: 1 }, v); assert.equal(scales.length, 0); M.foe(f, 1100, { pose: "slap", t: 0.5, at: 1, dir: -1 }, v); assert.equal(scales.length, 0); M.foe(f, 1200, { pose: "slap", t: 0.6, at: 1, dir: 1 }, v); assert.deepEqual(scales, [-1]);
+  M.foe(f, 1300, { pose: "drink" }, v); assert.equal(file(), "drink.png"); f.show.choke = 5; f.show.now = 5.2; M.foe(f, 1400, { pose: "drink" }, v); assert.equal(file(), "choke.png"); f.show.now = 6; M.foe(f, 2300, { pose: "drink" }, v); assert.equal(file(), "drink.png");
+  M.foe(f, 3000, { pose: "pour", t: 0.9, at: 1 }, v); assert.equal(file(), "pour.png"); const seen = []; for (let t = 3050; t < 4400; t += 50) { M.foe(f, t, { pose: "empty" }, v); if (seen[seen.length - 1] !== file()) seen.push(file()); } assert.deepEqual(seen, ["pour.png", "flow.png", "stand_empty.png"]);
+  M.foe({ ...f, hurt: true }, 5000, { pose: "stand" }, v); assert.ok(last()[1]); M.foe({ ...f, hurt: true }, 5200, { pose: "stand" }, v); assert.ok(!last()[1]); assert.ok(drawn.every((d) => d[5] === 128));
 });
