@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	A haste devolveu o raio dele!
+a574cb2d	Ela já sabe esse ataque de cor.
+9bd22d79	Só um arbusto!
+88b7ae8d	O rosto dela escapou.
+28b53860	Uma peça a menos!
+5190ee04	Está magro e faminto. E se comesse até se fartar?
+895b8b12	Com fome, ele quase não sente os golpes.
+cc5e9a4b	Ele quer o ouro. Um golpe o afasta da comida.
+5d2d6f0f	Fique longe do ouro e deixe-o comer. Quando mal puder andar, ataque!
+b08e0c6d	Ele ficou faminto e rápido. Da próxima, deixe-o comer primeiro.
+21de596b	Cheio de ouro, mal anda, e cada golpe vale mais.
+effcee77	Só se veem as pegadas. Como pegar o que você não vê?
+a1771a38	Ele tem uma perna ruim. Pise na pegada mais nova e ele tropeça.
+ea0fb4ea	Ele agarra onde está. Se não pegar nada, cai e o chapéu sai rolando.
+67f59730	Pise na pegada mais nova, saia do círculo, corra e pegue o chapéu!
+3efd80b3	Ele se escondeu sob o chapéu. Da próxima, faça-o cair e pegue o chapéu.
+63beaf30	O chapéu o esconde. Cada chapéu que você pega custa caro a ele.
+3afe4af7	Uma perna, e cada passo é um trovão. Consegue seguir o ritmo?
+be277fd4	Cada pouso manda um anel de trovão pelo chão.
+dee60a54	Um anel que passa sem tocar você volta e o machuca.
+8f0b26f6	Deixe cada anel passar sem tocar você. Aí ele volta e o machuca!
+c25ddc7a	O trovão pegou você. Da próxima, não deixe os anéis tocarem você.
+21b68e17	Pule quando cada anel chegar. Aí ele volta e o machuca!
+0ba28bc4	Cada anel tem uma brecha. Fique nela quando ele passar. Aí volta e o machuca!
+89eb5a90	As pernas são mais curtas de um lado. Ele corre nos dois sentidos?
+a17e4545	Ele corre em volta de você, sempre no mesmo sentido.
+1122ec33	Quando você sai do círculo dele, ele tem que virar.
+5f20ea94	Saia do círculo dele! Ele tenta virar e cai. Aí ataque!
+07e68e75	Ele correu em volta de você. Da próxima, saia do círculo.
+54148e76	Na hora de virar, as pernas curtas o traem.
+418a3082	O couro é grosso. O que aqui é mais duro que ele?
+20a2c3ad	Ele avança longe e reto, e não consegue parar.
+6c55ccdd	Se bater numa pedra em pé, ela cai nas costas dele.
+b572c6f9	Deixe uma pedra atrás de você. Quando ele avançar, desvie, e ele bate nela!
+5acfe30e	O couro é grosso. Da próxima, deixe-o bater nas pedras em pé.
+adcbb374	Bater numa pedra o machuca mais que qualquer golpe.
+b07d9fc9	Não sobrou pedra. Saia da linha e ataque depois de cada investida!
+a5963c9d	Sem corpo, só uma chama azul numa lâmpada. Para onde pode ir?
+a8ee04c4	Ataque a lâmpada que arde azul, e ela apaga.
+e6b0dc2c	A chama voa para outra lâmpada. Se demorar, ela reacende uma apagada.
+5edd5240	Apague a lâmpada azul cada vez que ele mudar. Na última, está preso: ataque!
+9886e0f6	Sempre sobrava uma lâmpada. Da próxima, apague uma logo após a outra.
+f6b3a951	Com só uma lâmpada, ele não tem para onde ir.
+c51a5517	Ele bebe a lagoa toda. O que fica ali no fundo?
+a4770ec5	Quando a água baixa, sobram peixes no chão.
+eef55c5f	Um peixe na goela o machuca, e depois volta menos água.
+1f86234a	Enquanto ele bebe, corra pelos peixes: voam para a boca dele. Depois saia do fundo!
+6db487e4	A água voltou toda de vez. Da próxima, chute antes os peixes na boca dele.
+d007b0f6	Cada peixe na goela o machuca.
+5c9ef7ef	Duas cabeças, só uma acordada. E se a outra acordar?
+0150cd6e	A cabeça acordada quase não sente os golpes.
+cb2b7c18	A cabeça que dorme acorda brava e morde a outra.
+dea2abd9	Dê a volta até a cabeça que dorme e ataque essa!
+6b2bb6e4	A cabeça acordada esperava você. Da próxima, vá até a que dorme.
+117f3473	Ataque a cabeça que dorme: ela acorda e morde a outra.
+350e228d	Fique onde não há tinta. Quando ele saltar, saia do círculo!
+11b13d35	Ele anotou seu último ataque. Use outro!
+7529e75c	Ele vai atrás de você. Leve-o sobre um poço de tinta fria!
+e34828c7	Deixe uma das penas fincadas entre você e ele!
+268df679	A tinta sobe pelo chão. Entre numa das luzes!
+d7001922	Ele põe um jarro atrás de você. Quando correr para lá, desvie!
+654fee54	Saia do círculo e volte para a brecha. Ataque dali!
+f42e3df4	Ele está ouvindo você. Vá para outro lugar e ataque!
+c362891c	O casaco está frouxo de um lado. Ataque desse lado!
+1e93e8eb	Ele pôs um jarro cheio ao lado.
+339b92e4	Quebre o jarro que ele pôs!
+97f1f5a7	A pena que ele joga finca no chão.
+37b84e63	Saia da linha da pena. Depois arranque-a do chão!
+7e02de9d	A tinta deixa um ponto livre.
+5e9e0380	Chegue ao ponto livre antes da tinta!
+bcc5c87f	Uma figura gasta: um grande peixe na areia seca. Não consegue se mexer.
+c74302b8	Meu primo viu o grande peixe uma vez. Estava na areia, bem parado.
+823ea44d	O mar o carrega. O que ele é sem a água?
+cd462571	Na água, ele sente menos cada golpe.
+2509dde2	Ele pula onde você está. Que chão o machucaria?
+de1f512d	Fique na areia seca. Quando o círculo surgir, saia. Depois ataque!
+78d8a01b	O mar está subindo. Procure areia seca!
+211bffa6	Onde ele caiu, o mar toma a areia por um tempo.
+5916588b	Ele ainda pula em você. Ache outra parte seca.
+578913d4	Fique numa parte seca. Quando o círculo surgir, saia. Depois ataque!
+e76d9232	Na água ele é forte. Da próxima, deixe-o pular na areia seca e saia do círculo.
+ae53bb32	Encalhado na areia seca, ele não revida.
+14ad1939	Uma figura gasta: alguém pequeno, salvo num anel de luz. O resto é escuro.
+d4bce382	Quando a caverna escurecer, corra para uma luz. Os velhos mineiros faziam isso.
+92022221	A casca é dura. Mas veja o que cai dela.
+56eda7c5	Cada cristal que cai deixa uma luz no chão.
+504e29ff	Quando a casca abre, a escuridão sai. Ela para nas luzes.
+31de358f	A casca abre: entre numa luz! Se a escuridão não achar ninguém, a casca racha.
+77d6ed7d	Agora ele quer apagar suas luzes.
+de9d36ef	Ele se enrola numa luz para apagá-la.
+144a214c	Enrolado, dá para derrubá-lo da luz.
+572e5aca	Ele se enrola numa luz: ataque duas vezes! A luz fica, e a casca racha.
+05ca8b34	A escuridão cobre o chão. Da próxima, entre numa luz quando a casca abrir.
+168d4e15	A escuridão para nas luzes. Se não achar ninguém, a casca racha.
+a10a7e7f	Uma figura gasta: uma orelha e uma mão enorme caindo. Quem fez barulho sumiu.
+5e8b6702	Psiu! Ele não tem olhos. Mas quando você ataca, ele ouve onde você está.
+6388e791	Ele não tem olhos. Como acha você?
+24a4a591	Ele ataca o lugar onde ouviu você.
+c4891cbc	Seu golpe vale mais enquanto ele ouve outro lugar.
+ab3e3d1e	Ataque, ande uns passos e use outro ataque.
+28eb8b34	Agora ele ouve seus passos também.
+112e09d7	Há correntes aqui. Elas fazem barulho se você esbarra.
+0004488d	Uma corrente soando perto das orelhas o machuca.
+252e562b	Deixe-o chegar perto de uma corrente. Então esbarre nela!
+3410a6ac	Ele ouviu onde você estava. Da próxima, ataque e saia na hora.
+b12f87a3	Ele não vê você. Um golpe de onde ele não escuta vale mais.
+9fa1bbd0	Continue andando. Ele ouve onde você estava há pouco.
+4c6c44f5	Uma figura gasta: uma folha longa com um ponto limpo. Alguém de pé escreve ali.
+770bea3e	Escrevi meu nome num ponto limpo. Logo depois, estava lá duas vezes.
+1db2f0dd	Ele apaga tudo. O que fazer com um ponto limpo?
+d39ff8d4	Onde ele apaga o chão, fica um vão branco por um tempo.
+16d78546	Um golpe dado de um vão branco conta de novo.
+6751e6b7	Ele se deita e bate as dobras.
+191a0698	A dobra que ele bate fica limpa.
+740167c8	Um golpe dado da dobra limpa conta de novo.
+aa769a5e	Saia da dobra que ele ergue. Quando baixar, volte nela e ataque!
+bb58d8e7	Ele apagou você. Da próxima, ataque dos vãos brancos que ele deixa.
+3dc3d565	Um golpe de um ponto limpo conta de novo.
+2b0aafdd	Uma figura gasta: um monte de sucata com uma faísca dentro. Alguém anda em volta.
+c7ffc593	Dei a volta no monte todo. Cada lado é diferente.
+b520ec13	Tanta sucata numa faísca só. Será que tudo segura?
+81828ccd	Golpes num lado sem nada fazem pouco.
+b6ced261	Cada tralha pende do seu lado.
+ae27939f	Vá a um lado onde ainda há uma peça e ataque ali. Depois a próxima!
+3981dbdd	A faísca saiu! Ela se esconde na própria sucata.
+0ab501a0	Ela corre de uma sucata a outra.
+19ff3d23	Ataque-a escondida numa peça, e a peça quebra.
+43a5a90d	Veja em qual peça ela entra. Ataque ali, antes que fuja!
+0e5697ec	A sucata levou os golpes. Da próxima, dê a volta e derrube as peças uma a uma.
+2d7cf135	Cada peça sai pelo seu próprio lado.
+358cbfc8	Ela não tem onde se esconder. Ataque quando parar para respirar!
+4b907431	Uma figura gasta: duas metades de um corpo pulam uma na outra. Quem está no meio desvia.
+4a80bd68	Duas metades, cada uma pula na outra. Não fique muito no meio!
+acda40ad	Metade aqui, metade ali. E se as duas se encontrassem?
+d4400e06	Ele pula bem através de onde você está.
+61eabbad	A outra metade espera do seu outro lado.
+80ee1146	Fique entre as metades. Quando uma pular, desvie. Elas batem: ataque!
+31e6d773	Agora a metade de névoa fica longe de você.
+534ff559	A outra metade ainda pula onde você está.
+2bf345d7	E se ela pulasse na metade de névoa?
+bb247a89	Fique junto da metade de névoa. Quando a outra pular, desvie. Elas batem: ataque!
+1d415216	As metades não se tocaram. Da próxima, fique no meio e desvie quando uma pular.
+7d30c879	Quando as metades se batem, ele não revida por um instante.
+7435b9fe	Uma figura gasta: três jarros e um vulto alto que abre um depois do outro.
+dfeef145	Dizem que ele pegou os truques dos outros. Lembra o que os venceu?
+ef4e8a87	Três jarros, um truque em cada. Já viu antes?
+995715c3	Ele luta com um truque do jarro aberto. Veja o que ele põe no chão.
+2551c0ad	É um truque que você sabe rebater.
+a8250973	Rebata o truque e uma palavra volta para casa. É o que mais o machuca.
+33d2783e	Ele luta com truques roubados. Da próxima, faça o que venceu cada um.
+bb5591b7	Cada truque rebatido manda uma palavra para casa, e ele enfraquece de vez.
+c31210c6	Você conhece este truque: {0}. O que o venceu antes?
+7c9c3d4f	Uma figura gasta: uma criatura, e a mesma outra vez. Só uma tem sombra.
+1bb1e27d	Encontrei a mim mesmo na estrada. O outro não tinha sombra.
+96a9a6f6	Ela usa sua forma. O que aprendeu com você?
+73a3e3b2	Ela conhece seu ataque mais usado, e ele a machuca menos.
+702dc77e	Depois de devolver seu ataque, o rosto dela aparece um instante.
+98db4ea0	Mude os ataques. Quando o rosto dela aparecer, ataque!
+c4642d91	Uma das duas é só um arbusto. Observe as duas.
+e13a6cd1	O arbusto fica parado. Ela não consegue.
+293024cc	Espinhos nascem onde ela pisa, e ela não tem sombra.
+80339dd3	Ataque a que não tem sombra!
+edcb89b6	Ela aprendeu seu ataque. Da próxima, varie e ataque quando o rosto dela aparecer.
+145f352f	Ela não tem sombra, e o rosto aparece depois de copiar você.
+950ede4b	Uma figura gasta: um gigante em chamas sobre uma fenda. Sobe vapor, e o fogo apaga.
+4c6e61db	Ele arde dia e noite. Mas onde o chão solta vapor, nunca vi chama.
+85d66624	Ele é puro fogo. O que apaga fogo?
+3e913869	Abriram-se saídas de vapor. Uma ferve quando ele chega perto.
+d729fe9c	Uma saída que estoura sob ele apaga o fogo.
+8cc21860	Deixe uma saída de vapor entre vocês. Ele vai por cima, e ela estoura. Ataque!
+ef25461f	Agora ele desvia das saídas de vapor.
+ea8a4858	Mas ele pula onde você está.
+79362a9c	E se ele caísse numa saída de vapor?
+1b2b0f41	Fique numa saída. No círculo, saia. Ele cai nela, e ela estoura. Ataque!
+387351aa	O fogo quase não apagou. Da próxima, leve-o até as saídas de vapor.
+b64e781b	O vapor apaga o fogo, e aí cada golpe vale mais.
+f5f4cbfa	Uma figura gasta: um raio bate numa haste de ferro e volta. Alguém pequeno está atrás.
+154dda07	Fincamos essas hastes faz tempo. Os raios gostam mais delas que de nós.
+514f8924	Ele joga raios. O que o raio procura?
+f9af9606	Veja as hastes de ferro. Uma pode pegar o raio dele.
+d71bc39c	Uma haste entre vocês devolve o raio para ele.
+61191708	Fique atrás de uma haste em pé, em linha com ele, e espere o raio!
+51d3b5d6	Ele arranca as hastes e as joga!
+5a977008	A haste que ele joga fica em pé onde cai.
+89e569f5	Ela ainda pode pegar mais um raio.
+37924d80	Desvie da haste que ele joga. Depois fique atrás e espere o raio!
+a3f361e8	O raio achou você. Da próxima, deixe uma haste entre vocês.
+4b9bb5c8	Uma haste entre vocês devolve o raio. Isso o machuca mais que qualquer golpe.
+b33ca757	Uma figura gasta: um grande vulto de pedra se curva. Alguém pequeno lê para ele numa pedra acesa.
+90d425be	Ele não está bravo. Só está triste porque ninguém mais lê para ele.
+f8adb7a5	Ele espera aqui há muito tempo. O que ele espera?
+fde8fb54	Uma das pedras antigas em volta se acende.
+246e4d14	Ele quer ouvir de novo as velhas palavras.
+06366baa	Vá até a pedra acesa e leia. Certo ou errado, ele escuta!
+92688d52	Ele não anda mais. As mãos ainda golpeiam.
+47626796	Quando a mão desce, fica presa no chão um instante.
+4e90b6be	Há palavras antigas nessa mão.
+9cdee51a	Afaste-se da mão. Quando ela estiver no chão, volte e leia!
+2aaa5ba5	Ninguém leu para ele. Da próxima, vá até a pedra que se acende.
+4a316f72	Ele só quer ouvir as velhas palavras. Leia para ele.
+3507c9d9	O Muffle sussurra: “{0}”
+2f5638fc	O que mais doeu: {0}.
+406c52d3	Uma dica mais clara
+0edcf6fd	Dicas nas lutas:
+cd48285e	Guardiões
+7cf39881	Ponto fraco: ainda não descoberto.
+b6679536	Quer a resposta direta? Pause e toque em Dica.

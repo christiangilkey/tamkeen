@@ -21845,6 +21845,11 @@
   "f": "web/js/game/advboss-marid.js"
  },
  {
+  "id": "a6946368",
+  "k": "The rod threw his bolt back!",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
   "id": "67d4ec79",
   "k": "Heavy Stamp",
   "f": "web/js/game/advboss-moves.js"
@@ -22090,6 +22095,11 @@
   "f": "web/js/game/advboss-silat.js"
  },
  {
+  "id": "a574cb2d",
+  "k": "She knows that attack by heart now.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
   "id": "df06cf5a",
   "k": "She looks you over, and turns into you!",
   "f": "web/js/game/advboss-silat.js"
@@ -22115,8 +22125,18 @@
   "f": "web/js/game/advboss-silat.js"
  },
  {
+  "id": "9bd22d79",
+  "k": "Only a bush!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
   "id": "d6c30192",
   "k": "Her own face slipped out. Hit her now!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "88b7ae8d",
+  "k": "Her own face slipped out.",
   "f": "web/js/game/advboss-silat.js"
  },
  {
@@ -22187,6 +22207,11 @@
  {
   "id": "8cc39da8",
   "k": "One piece off! Go round to the next.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "28b53860",
+  "k": "One piece off!",
   "f": "web/js/game/advboss-static.js"
  },
  {
@@ -29623,6 +29648,1021 @@
   "id": "8db5671a",
   "k": "On the night roads of Central America, a big dog with shining eyes sometimes walks beside you. The white cadejo sees travellers safely home.",
   "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "5190ee04",
+  "k": "It is thin and hungry. What if it ate its fill?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "895b8b12",
+  "k": "While it is hungry it hardly feels a blow.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "cc5e9a4b",
+  "k": "It wants its gold. A blow drives it away from its food.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "5d2d6f0f",
+  "k": "Keep away from the gold and let it eat. When it can hardly walk, strike!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "b08e0c6d",
+  "k": "It stayed hungry and quick. Next time, let it eat first.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "21de596b",
+  "k": "Full of gold it can hardly walk, and every blow counts for more.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "effcee77",
+  "k": "Only its footprints show. How do you catch what you can't see?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "a1771a38",
+  "k": "One of its legs is bad. Step on its newest print, and it trips.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "ea0fb4ea",
+  "k": "It grabs where it stands. If it grabs nothing it falls, and its hat rolls off.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "67f59730",
+  "k": "Step on its newest print, get out of the ring, then run and take its hat!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "3efd80b3",
+  "k": "It hid under its hat. Next time, make it fall and take the hat.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "63beaf30",
+  "k": "Its hat hides it. Each hat you take costs it dearly.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "3afe4af7",
+  "k": "One leg, and every step is thunder. Can you keep time with it?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "be277fd4",
+  "k": "Each landing sends a ring of thunder out along the ground.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "dee60a54",
+  "k": "A ring that goes by and never touches you rolls back, and hurts it.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "8f0b26f6",
+  "k": "Let each ring go by without touching you. Then it rolls back and hurts it!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "c25ddc7a",
+  "k": "Its thunder caught you. Next time, don't let the rings touch you.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "21b68e17",
+  "k": "Jump as each ring reaches you. Then it rolls back and hurts it!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "0ba28bc4",
+  "k": "Each ring has a gap. Stand in the gap as the ring goes by. Then it rolls back and hurts it!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "89eb5a90",
+  "k": "Its legs are shorter on one side. Can it run both ways round?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "a17e4545",
+  "k": "It runs rings round you, always the same way.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "1122ec33",
+  "k": "Once you are out of its ring, it has to turn.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "5f20ea94",
+  "k": "Run right out of its ring! It tries to turn and falls over. Then strike!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "07e68e75",
+  "k": "It ran rings round you. Next time, run right out of the ring.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "54148e76",
+  "k": "When it has to turn, its short legs let it down.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "418a3082",
+  "k": "Its hide is thick. What here is harder than its hide?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "20a2c3ad",
+  "k": "It charges long and straight, and it can't stop.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "6c55ccdd",
+  "k": "A standing stone it runs into comes down on its back.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "b572c6f9",
+  "k": "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "5acfe30e",
+  "k": "Its hide is thick. Next time, let it run into the standing stones.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "adcbb374",
+  "k": "A stone it runs into hurts it more than any blow.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "b07d9fc9",
+  "k": "No stone is left. Step off its line, and strike it after each charge!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "a5963c9d",
+  "k": "No body, only a blue flame in a lamp. Where can it go?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "a8ee04c4",
+  "k": "Strike the lamp that burns blue, and that lamp goes out.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "e6b0dc2c",
+  "k": "The flame flies to another lamp. Wait too long, and it lights a dark one again.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "5edd5240",
+  "k": "Put out the blue lamp each time it moves. At the last lamp it is caught: strike!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "9886e0f6",
+  "k": "It always had a lamp left. Next time, put them out quickly, one after the other.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "f6b3a951",
+  "k": "With only one lamp left, it has nowhere to go.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "c51a5517",
+  "k": "It drinks the whole pool dry. What is left lying there?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "a4770ec5",
+  "k": "As the water goes, fish are left on the ground.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "eef55c5f",
+  "k": "A fish down its throat hurts it, and then less water comes back out.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "1f86234a",
+  "k": "While it drinks, run over the fish: each one flies into its mouth. Then get off the bed!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "6db487e4",
+  "k": "All the water came back at once. Next time, kick the fish into its mouth first.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "d007b0f6",
+  "k": "Each fish down its throat hurts it.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "5c9ef7ef",
+  "k": "Two heads, and only one of them is awake. What if the other wakes up?",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "0150cd6e",
+  "k": "The waking head hardly feels a blow.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "cb2b7c18",
+  "k": "The sleeping head wakes up cross, and bites the other one.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "dea2abd9",
+  "k": "Run round it to the head that sleeps, and strike that one!",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "6b2bb6e4",
+  "k": "Its waking head was ready for you. Next time, run round to the one that sleeps.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "117f3473",
+  "k": "Strike the sleeping head: it wakes up and bites the other.",
+  "f": "web/js/game/bosshints-minis.js"
+ },
+ {
+  "id": "350e228d",
+  "k": "Stand where there is no ink. When he leaps, step out of the circle!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "11b13d35",
+  "k": "He wrote down your last attack. Use another one!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "7529e75c",
+  "k": "He walks after you. Lead him over a well of cold ink!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "e34828c7",
+  "k": "Get one of the standing pens between you and him!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "268df679",
+  "k": "The ink rises over the floor. Get into one of the lights!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d7001922",
+  "k": "He puts a jar down behind you. When he runs at it, step aside!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "654fee54",
+  "k": "Step out of the circle, then back into the gap. Strike from there!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "f42e3df4",
+  "k": "He listens for you. Go somewhere else, then strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c362891c",
+  "k": "His coat is loose on one side. Strike him from that side!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "1e93e8eb",
+  "k": "He put a full jar down beside him.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "339b92e4",
+  "k": "Break the jar he put down!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "97f1f5a7",
+  "k": "The pen he throws sticks in the floor.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "37b84e63",
+  "k": "Step off the line of his pen. Then take the pen out of the floor!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "7e02de9d",
+  "k": "The ink leaves one spot clear.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "5e9e0380",
+  "k": "Get to the one clear spot before the ink comes!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "bcc5c87f",
+  "k": "A worn picture: a great fish on dry sand. It can't move.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c74302b8",
+  "k": "My cousin saw the great fish once. It lay on the sand, and it was quite still.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "823ea44d",
+  "k": "The sea carries it. What is it without the water?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "cd462571",
+  "k": "In the water it feels less of every blow.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2509dde2",
+  "k": "It leaps at the spot where you stand. Which ground would hurt it?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "de1f512d",
+  "k": "Stand on dry sand. When the circle shows, step out. Then strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "78d8a01b",
+  "k": "The sea is coming in. Look for dry sand!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "211bffa6",
+  "k": "Where it crashed, the sea takes the sand for a while.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "5916588b",
+  "k": "It still leaps at you. Find another dry patch.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "578913d4",
+  "k": "Stand on a dry patch. When the circle shows, step out. Then strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "e76d9232",
+  "k": "In the water it is strong. Next time, let it leap at you on dry sand, and step out of the circle.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ae53bb32",
+  "k": "Stranded on dry sand, it can't fight back.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "14ad1939",
+  "k": "A worn picture: someone small, safe in a ring of light. The rest is dark.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d4bce382",
+  "k": "When the cave goes dark, run to a light. The old miners always did.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "92022221",
+  "k": "Its shell is hard. But look what falls from it.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "56eda7c5",
+  "k": "Each crystal that falls leaves a light on the floor.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "504e29ff",
+  "k": "When its shell opens, the dark comes out. It stops at the lights.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "31de358f",
+  "k": "Its shell opens: get into a light! If the dark finds nobody, the shell cracks.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "77d6ed7d",
+  "k": "Now it wants to put your lights out.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "de9d36ef",
+  "k": "It curls up round a light to put it out.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "144a214c",
+  "k": "Curled up, it can be knocked off the light.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "572e5aca",
+  "k": "It curls round a light: hit it twice! The light stays, and its shell cracks.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "05ca8b34",
+  "k": "Its dark covers the floor. Next time, get into a light when its shell opens.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "168d4e15",
+  "k": "Its dark stops at the lights. If it finds nobody, the shell cracks.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "a10a7e7f",
+  "k": "A worn picture: an ear, and a big hand coming down. Whoever made the noise is gone.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "5e8b6702",
+  "k": "Hush! It has no eyes. But when you strike, it hears where you are.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "6388e791",
+  "k": "It has no eyes. How does it find you?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "24a4a591",
+  "k": "It strikes at the place where it heard you.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c4891cbc",
+  "k": "Your blow counts for more while it listens somewhere else.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ab3e3d1e",
+  "k": "Strike, walk a few steps, then strike with another attack.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "28eb8b34",
+  "k": "Now it hears your steps too.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "112e09d7",
+  "k": "Chains hang here. They rattle when you brush past.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "0004488d",
+  "k": "A chain that rattles close to its ears hurts it.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "252e562b",
+  "k": "Let it come close to a hanging chain. Then brush past that chain!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "3410a6ac",
+  "k": "It heard where you were. Next time, strike, then move at once.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "b12f87a3",
+  "k": "It can't see you. A blow from where it isn't listening counts for more.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "9fa1bbd0",
+  "k": "Keep moving. It hears where you were a moment ago.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4c6c44f5",
+  "k": "A worn picture: a long sheet, and one clean spot on it. Someone stands there and writes.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "770bea3e",
+  "k": "I wrote my name on a clean spot there. A moment later it was there twice.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "1db2f0dd",
+  "k": "It rubs everything out. What can you do with a clean spot?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d39ff8d4",
+  "k": "Where it rubs the floor out, a white gap stays for a while.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "16d78546",
+  "k": "A blow struck from a white gap counts again.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "6751e6b7",
+  "k": "It lies down, and slaps its folds.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "191a0698",
+  "k": "The fold it slaps down is clean after.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "740167c8",
+  "k": "A blow struck from the clean fold counts again.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "aa769a5e",
+  "k": "Step off the fold it lifts. When it is down, step back on it and strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "bb58d8e7",
+  "k": "It rubbed you out. Next time, strike from the white gaps it leaves.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "3dc3d565",
+  "k": "A blow from a clean spot counts again.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2b0aafdd",
+  "k": "A worn picture: a great heap of junk with a tiny spark inside. Someone walks round it.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c7ffc593",
+  "k": "I walked all the way round that heap. It looks different on every side.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "b520ec13",
+  "k": "So much junk on one small spark. Does it all hold?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "81828ccd",
+  "k": "Blows on a bare side do little.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "b6ced261",
+  "k": "Each piece of junk hangs on its own side.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ae27939f",
+  "k": "Go to a side where a piece still hangs and strike there. Then on to the next!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "3981dbdd",
+  "k": "The spark is out! It hides in its own scrap.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "0ab501a0",
+  "k": "It runs from one piece of scrap to the next.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "19ff3d23",
+  "k": "Strike it while it hides in a piece, and that piece breaks.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "43a5a90d",
+  "k": "Watch which piece it slips into. Strike it there, before it runs on!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "0e5697ec",
+  "k": "Its junk took the blows. Next time, go round it and knock the pieces off one by one.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2d7cf135",
+  "k": "Each piece of junk comes off from its own side.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "358cbfc8",
+  "k": "It has nowhere left to hide. Strike it as it stops for breath!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4b907431",
+  "k": "A worn picture: two halves of one body jump at each other. The person between them steps away.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4a80bd68",
+  "k": "Two halves, and each jumps at the other. Don't stand between them for long!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "acda40ad",
+  "k": "Half here, half there. What if the two halves met?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d4400e06",
+  "k": "It leaps right through the spot where you stand.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "61eabbad",
+  "k": "Its other half waits on your far side.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "80ee1146",
+  "k": "Stand between the halves. When one leaps, step aside. They crash: strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "31e6d773",
+  "k": "Now the fog half stays away from you.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "534ff559",
+  "k": "The other half still leaps at the spot where you stand.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2bf345d7",
+  "k": "What if it leaped into the fog half?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "bb247a89",
+  "k": "Stand close beside the fog half. When the other leaps, step aside. They crash: strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "1d415216",
+  "k": "Its halves stayed apart. Next time, stand between them and step aside as one leaps.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "7d30c879",
+  "k": "When its halves run into each other, it can't fight back for a moment.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "7435b9fe",
+  "k": "A worn picture: three jars, and a tall figure who opens one after the other.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "dfeef145",
+  "k": "He took the others' tricks, they say. Do you still know what beat them?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ef4e8a87",
+  "k": "Three jars, and a trick in each. Have you seen it before?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "995715c3",
+  "k": "He fights with a trick from the open jar. Watch what he puts on the floor.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2551c0ad",
+  "k": "It is a trick you can answer.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "a8250973",
+  "k": "Answer the trick, and a word flies home. That is what hurts him most.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "33d2783e",
+  "k": "He fights with tricks he took. Next time, do what beat each of them before.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "bb5591b7",
+  "k": "Each trick you answer sends a word home, and he is weaker for good.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c31210c6",
+  "k": "You know this trick: {0}. What beat it then?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "7c9c3d4f",
+  "k": "A worn picture: a creature, and the same creature again. Only one of them has a shadow.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "1bb1e27d",
+  "k": "I met myself on the road. The other one had no shadow.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "96a9a6f6",
+  "k": "She wears your shape. What has she learned from you?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "73a3e3b2",
+  "k": "She knows the attack you use most, and it hurts her less.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "702dc77e",
+  "k": "After she sends your attack back, her own face shows for a moment.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "98db4ea0",
+  "k": "Change your attacks. When her own face shows, strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "c4642d91",
+  "k": "One of the two is only a bush. Watch them both.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "e13a6cd1",
+  "k": "The bush keeps still. She can't.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "293024cc",
+  "k": "Thorns come up where she steps, and she has no shadow.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "80339dd3",
+  "k": "Strike the one with no shadow!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "edcb89b6",
+  "k": "She learned your attack. Next time, use different ones, and strike when her own face shows.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "145f352f",
+  "k": "She has no shadow, and her own face shows after she copies you.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "950ede4b",
+  "k": "A worn picture: a burning giant stands over a crack. Steam comes up, and his fire is out.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4c6e61db",
+  "k": "He burns day and night. But where the ground steams, I never saw a flame.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "85d66624",
+  "k": "He is all fire. What puts out a fire?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "3e913869",
+  "k": "Vents have opened in the ground. One boils when he comes near.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d729fe9c",
+  "k": "A vent that bursts under him puts his fire out.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "8cc21860",
+  "k": "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ef25461f",
+  "k": "Now he goes round the vents.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "ea8a4858",
+  "k": "But he leaps at the spot where you stand.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "79362a9c",
+  "k": "What if he came down on a vent?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "1b2b0f41",
+  "k": "Stand on a vent. When the circle shows, step out. He lands on it, and it bursts. Then strike!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "387351aa",
+  "k": "His fire was hardly ever out. Next time, lead him onto the vents.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "b64e781b",
+  "k": "Steam puts his fire out, and then every blow counts for more.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "f5f4cbfa",
+  "k": "A worn picture: lightning strikes an iron rod and flies back. Someone small stands behind the rod.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "154dda07",
+  "k": "We put up those iron rods long ago. Lightning likes them better than us.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "514f8924",
+  "k": "He throws lightning. What does lightning look for?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "f9af9606",
+  "k": "Look at the iron rods. One of them can catch his bolt.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "d71bc39c",
+  "k": "A rod between you and him throws the bolt back at him.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "61191708",
+  "k": "Stand behind an upright rod, in line with him, and wait for his bolt!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "51d3b5d6",
+  "k": "He tears out the rods, and throws them!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "5a977008",
+  "k": "A rod he throws stays standing where it lands.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "89e569f5",
+  "k": "It can catch one more bolt.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "37924d80",
+  "k": "Step aside from the rod he throws. Then get behind it and wait for his bolt!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "a3f361e8",
+  "k": "His lightning found you. Next time, keep a rod between you and him.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4b9bb5c8",
+  "k": "A rod between you and him throws his bolt back. That hurts him more than any blow.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "b33ca757",
+  "k": "A worn picture: a great stone figure bends down. Someone small reads to it from a lit stone.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "90d425be",
+  "k": "It isn't angry. It is only sad that nobody reads to it any more.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "f8adb7a5",
+  "k": "It has waited here a long time. What is it waiting for?",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "fde8fb54",
+  "k": "One of the old stones round it lights up.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "246e4d14",
+  "k": "It wants to hear its old words again.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "06366baa",
+  "k": "Go to the stone that is lit, and read it. Right or wrong, it listens!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "92688d52",
+  "k": "It can't walk any more. Its hands still strike.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "47626796",
+  "k": "When its hand comes down, it stays in the ground for a moment.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4e90b6be",
+  "k": "There are old words on that hand.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "9cdee51a",
+  "k": "Step away from its hand. Once it is in the ground, go back and read it!",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "2aaa5ba5",
+  "k": "Nobody read to it. Next time, go to the stone that lights up.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "4a316f72",
+  "k": "It only wants to hear its old words again. Read them to it.",
+  "f": "web/js/game/bosshints-rows.js"
+ },
+ {
+  "id": "3507c9d9",
+  "k": "The Muffle whispers: \"{0}\"",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "2f5638fc",
+  "k": "What hurt most: {0}.",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "406c52d3",
+  "k": "A plainer hint",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "0edcf6fd",
+  "k": "Hints in fights:",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "6a720856",
+  "k": "All",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "cd48285e",
+  "k": "Guardians",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "7cf39881",
+  "k": "Its weak point: not found out yet.",
+  "f": "web/js/game/bosshints-ui.js"
+ },
+ {
+  "id": "b6679536",
+  "k": "Want the plain answer? Pause, and press Hint.",
+  "f": "web/js/game/bosshints.js"
  },
  {
   "id": "870749a3",
@@ -46107,11 +47147,6 @@
  {
   "id": "0455d100",
   "k": "Couldn't add “{0}”: {1}",
-  "f": "web/js/pages/discover.js"
- },
- {
-  "id": "6a720856",
-  "k": "All",
   "f": "web/js/pages/discover.js"
  },
  {

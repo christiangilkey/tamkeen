@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	La barra li ha tornat el llamp!
+a574cb2d	Ara ja se sap aquest atac de memòria.
+9bd22d79	És un matoll!
+88b7ae8d	Se li ha escapat la seva cara.
+28b53860	Una peça fora!
+5190ee04	Està prim i té gana. I si s'atipés?
+895b8b12	Mentre té gana, gairebé no nota els cops.
+cc5e9a4b	Vol el seu or. Un cop l'aparta del menjar.
+5d2d6f0f	Allunya't de l'or i deixa'l menjar. Quan gairebé no pugui caminar, pica!
+b08e0c6d	Ha quedat amb gana i ràpid. La pròxima, deixa'l menjar primer.
+21de596b	Ple d'or gairebé no camina, i cada cop compta més.
+effcee77	Només es veuen les petjades. Com atrapes allò que no veus?
+a1771a38	Té una pota malament. Trepitja la petjada més nova i ensopegarà.
+ea0fb4ea	Agafa on és. Si no agafa res, cau i li roda el barret.
+67f59730	Trepitja la petjada nova, surt del cercle, corre i pren-li el barret!
+3efd80b3	S'ha amagat sota el barret. La pròxima, fes-lo caure i pren-l'hi.
+63beaf30	El barret l'amaga. Cada barret que li prens li costa car.
+3afe4af7	Una sola cama, i cada passa és un tro. Pots seguir-li el ritme?
+be277fd4	Cada salt envia un anell de tro per terra.
+dee60a54	L'anell que passa sense tocar-te torna enrere i li fa mal.
+8f0b26f6	Deixa passar cada anell sense que et toqui. Tornarà i li farà mal!
+c25ddc7a	El tro t'ha enxampat. La pròxima, que els anells no et toquin.
+21b68e17	Salta quan t'arribi cada anell. Tornarà i li farà mal!
+0ba28bc4	Cada anell té un forat. Posa't al forat quan passi. Tornarà i li farà mal!
+89eb5a90	Té les potes més curtes d'un costat. Pot córrer cap als dos costats?
+a17e4545	Et volta corrent, sempre en el mateix sentit.
+1122ec33	Quan surtis del seu cercle, haurà de girar.
+5f20ea94	Surt corrent del cercle! Voldrà girar i caurà. Llavors pica!
+07e68e75	T'ha voltat corrent. La pròxima, surt del cercle.
+54148e76	Quan ha de girar, les potes curtes li fallen.
+418a3082	Té la pell gruixuda. Què hi ha aquí més dur que la pell?
+20a2c3ad	Envesteix lluny i recte, i no pot parar.
+6c55ccdd	El menhir contra el qual xoca li cau a sobre.
+b572c6f9	Posa't davant d'un menhir. Quan envesteixi, aparta't i hi xocarà!
+5acfe30e	Té la pell gruixuda. La pròxima, que xoqui amb els menhirs.
+adcbb374	Una pedra contra la qual xoca li fa més mal que cap cop.
+b07d9fc9	No queda cap pedra. Surt de la seva línia i pica després de cada envestida!
+a5963c9d	Sense cos, només una flama blava en un fanal. On pot anar?
+a8ee04c4	Pica el fanal que crema blau i s'apagarà.
+e6b0dc2c	La flama vola a un altre fanal. Si trigues, n'encén un d'apagat.
+5edd5240	Apaga el fanal blau cada cop que es mou. A l'últim està atrapat: pica!
+9886e0f6	Sempre li quedava un fanal. La pròxima, apaga'ls ràpid, l'un rere l'altre.
+f6b3a951	Amb un sol fanal, no té on anar.
+c51a5517	Es beu tota la bassa. Què hi queda al fons?
+a4770ec5	Quan l'aigua marxa, queden peixos al terra.
+eef55c5f	Un peix gola avall li fa mal, i llavors torna menys aigua.
+1f86234a	Mentre beu, corre sobre els peixos: li volen a la boca. Després surt del fons!
+6db487e4	Tota l'aigua ha tornat de cop. La pròxima, xuta-li els peixos a la boca.
+d007b0f6	Cada peix gola avall li fa mal.
+5c9ef7ef	Dos caps, i només un despert. I si l'altre es desperta?
+0150cd6e	El cap despert gairebé no nota els cops.
+cb2b7c18	El cap adormit es desperta enfadat i mossega l'altre.
+dea2abd9	Volta'l fins al cap que dorm, i pica'l!
+6b2bb6e4	El cap despert t'esperava. La pròxima, ves al que dorm.
+117f3473	Pica el cap adormit: es desperta i mossega l'altre.
+350e228d	Posa't on no hi hagi tinta. Quan salti, surt del cercle!
+11b13d35	Ha apuntat el teu últim atac. Fes-ne servir un altre!
+7529e75c	Camina darrere teu. Porta'l sobre un pou de tinta freda!
+e34828c7	Posa una de les plomes clavades entre tu i ell!
+268df679	La tinta puja pel terra. Fica't en una de les llums!
+d7001922	Deixa un pot darrere teu. Quan hi corri, aparta't!
+654fee54	Surt del cercle i torna al forat. Pica des d'allà!
+f42e3df4	T'escolta. Ves a un altre lloc i pica!
+c362891c	Porta l'abric fluix d'un costat. Pica'l per allà!
+1e93e8eb	Ha deixat un pot ple al costat.
+339b92e4	Trenca el pot que ha deixat!
+97f1f5a7	La ploma que llança es clava a terra.
+37b84e63	Surt de la línia de la ploma. Després arrenca-la de terra!
+7e02de9d	La tinta deixa un lloc net.
+5e9e0380	Ves a l'únic lloc net abans que arribi la tinta!
+bcc5c87f	Un dibuix gastat: un peix enorme a la sorra seca. No es pot moure.
+c74302b8	El meu cosí va veure el peix gegant. Jeia a la sorra, ben quiet.
+823ea44d	El mar el porta. Què és sense l'aigua?
+cd462571	Dins l'aigua nota menys tots els cops.
+2509dde2	Salta on ets tu. Quin terra li faria mal?
+de1f512d	Posa't a la sorra seca. Quan surti el cercle, aparta't. Llavors pica!
+78d8a01b	El mar puja. Busca sorra seca!
+211bffa6	On ha caigut, el mar cobreix la sorra una estona.
+5916588b	Encara salta cap a tu. Busca un altre lloc sec.
+578913d4	Posa't en un lloc sec. Quan surti el cercle, aparta't. Llavors pica!
+e76d9232	A l'aigua és fort. La pròxima, que et salti a la sorra seca, i aparta't.
+ae53bb32	Encallat a la sorra seca, no es pot defensar.
+14ad1939	Un dibuix gastat: algú petit, segur dins un cercle de llum. La resta és fosc.
+d4bce382	Quan la cova s'enfosqueixi, corre a una llum. Els vells miners ho feien.
+92022221	La closca és dura. Però mira què en cau.
+56eda7c5	Cada cristall que cau deixa una llum a terra.
+504e29ff	Quan obre la closca, surt la foscor. S'atura a les llums.
+31de358f	Obre la closca: fica't en una llum! Si la foscor no troba ningú, es trenca.
+77d6ed7d	Ara vol apagar-te les llums.
+de9d36ef	S'enrosca en una llum per apagar-la.
+144a214c	Enroscat, el pots fer fora de la llum.
+572e5aca	S'enrosca en una llum: pica dos cops! La llum queda i la closca es trenca.
+05ca8b34	La foscor ho cobreix tot. La pròxima, fica't en una llum quan s'obri.
+168d4e15	La foscor s'atura a les llums. Si no troba ningú, la closca es trenca.
+a10a7e7f	Un dibuix gastat: una orella i una mà gran que baixa. Qui ha fet soroll ja no hi és.
+5e8b6702	Xst! No té ulls. Però quan piques, sent on ets.
+6388e791	No té ulls. Com et troba?
+24a4a591	Pica al lloc on t'ha sentit.
+c4891cbc	El teu cop compta més mentre escolta cap a un altre lloc.
+ab3e3d1e	Pica, fes unes passes i pica amb un altre atac.
+28eb8b34	Ara també sent les teves passes.
+112e09d7	Aquí pengen cadenes. Sonen quan les fregues.
+0004488d	Una cadena que sona a prop de les orelles li fa mal.
+252e562b	Deixa que s'acosti a una cadena. Llavors frega-la!
+3410a6ac	T'ha sentit. La pròxima, pica i mou-te de seguida.
+b12f87a3	No et veu. Un cop des d'on no escolta compta més.
+9fa1bbd0	No t'aturis. Sent on eres fa un moment.
+4c6c44f5	Un dibuix gastat: un full llarg amb un sol lloc net. Algú hi és, escrivint.
+770bea3e	Vaig escriure el meu nom en un lloc net. Al cap de poc hi era dos cops.
+1db2f0dd	Ho esborra tot. Què pots fer amb un lloc net?
+d39ff8d4	On esborra el terra, queda un buit blanc una estona.
+16d78546	Un cop des d'un buit blanc torna a comptar.
+6751e6b7	S'ajeu i pica amb els seus plecs.
+191a0698	El plec que fa caure queda net.
+740167c8	Un cop des del plec net torna a comptar.
+aa769a5e	Surt del plec que aixeca. Quan caigui, torna-hi i pica!
+bb58d8e7	T'ha esborrat. La pròxima, pica des dels buits blancs que deixa.
+3dc3d565	Un cop des d'un lloc net torna a comptar.
+2b0aafdd	Un dibuix gastat: un gran munt de ferralla amb una espurneta dins. Algú el volta.
+c7ffc593	He voltat tot aquell munt. Es veu diferent per cada costat.
+b520ec13	Tanta ferralla sobre una espurneta. S'aguanta tot?
+81828ccd	Els cops en un costat nu fan poc.
+b6ced261	Cada peça de ferralla penja del seu costat.
+ae27939f	Ves al costat on encara penja una peça i pica. Després, la següent!
+3981dbdd	L'espurna és fora! S'amaga a la seva ferralla.
+0ab501a0	Corre d'una peça de ferralla a l'altra.
+19ff3d23	Pica'l mentre s'amaga en una peça, i la peça es trenca.
+43a5a90d	Mira en quina peça es fica. Pica-la abans que fugi!
+0e5697ec	La ferralla ha rebut els cops. La pròxima, volta'l i tomba les peces.
+2d7cf135	Cada peça de ferralla salta pel seu costat.
+358cbfc8	Ja no té on amagar-se. Pica'l quan pari a respirar!
+4b907431	Un dibuix gastat: dues meitats d'un cos salten l'una contra l'altra. Qui és al mig s'aparta.
+4a80bd68	Dues meitats que salten l'una cap a l'altra. No et quedis gaire al mig!
+acda40ad	Mig aquí, mig allà. I si les meitats topessin?
+d4400e06	Salta just a través d'on ets.
+61eabbad	L'altra meitat t'espera a l'altre costat.
+80ee1146	Posa't entre les meitats. Quan una salti, aparta't. Xoquen: pica!
+31e6d773	Ara la meitat de boira no se t'acosta.
+534ff559	L'altra meitat encara salta on ets.
+2bf345d7	I si saltés contra la meitat de boira?
+bb247a89	Posa't al costat de la meitat de boira. Quan l'altra salti, aparta't. Xoquen: pica!
+1d415216	Les meitats no s'han tocat. La pròxima, posa't al mig i aparta't quan salti.
+7d30c879	Quan les meitats xoquen, no es pot defensar un moment.
+7435b9fe	Un dibuix gastat: tres pots i una figura alta que els obre l'un rere l'altre.
+dfeef145	Diuen que va prendre els trucs dels altres. Encara saps què els va vèncer?
+ef4e8a87	Tres pots, amb un truc a cada un. L'has vist abans?
+995715c3	Lluita amb un truc del pot obert. Mira què posa a terra.
+2551c0ad	És un truc que pots respondre.
+a8250973	Respon el truc i una paraula torna a casa. És el que li fa més mal.
+33d2783e	Lluita amb trucs presos. La pròxima, fes el que va vèncer cada un.
+bb5591b7	Cada truc que respons torna una paraula a casa, i ell s'afebleix per sempre.
+c31210c6	Coneixes aquest truc: {0}. Què el va vèncer?
+7c9c3d4f	Un dibuix gastat: una criatura, i la mateixa un altre cop. Només una fa ombra.
+1bb1e27d	Em vaig trobar a mi al camí. L'altre no feia ombra.
+96a9a6f6	Porta la teva forma. Què ha après de tu?
+73a3e3b2	Coneix l'atac que més fas servir, i li fa menys mal.
+702dc77e	Quan et torna l'atac, es veu la seva cara un moment.
+98db4ea0	Canvia d'atacs. Quan es vegi la seva cara, pica!
+c4642d91	Una de les dues és només un matoll. Mira-les bé.
+e13a6cd1	El matoll no es mou. Ella no pot.
+293024cc	Surten espines on trepitja, i no fa ombra.
+80339dd3	Pica la que no fa ombra!
+edcb89b6	Ha après el teu atac. La pròxima, canvia'ls i pica quan es vegi la seva cara.
+145f352f	No fa ombra, i se li veu la cara després de copiar-te.
+950ede4b	Un dibuix gastat: un gegant en flames sobre una escletxa. Surt vapor i el foc s'apaga.
+4c6e61db	Crema dia i nit. Però on el terra fumeja, mai no he vist flames.
+85d66624	És tot foc. Què apaga el foc?
+3e913869	S'han obert respiradors a terra. Un bull quan ell s'acosta.
+d729fe9c	Un respirador que esclata sota seu li apaga el foc.
+8cc21860	Deixa un respirador entre tu i ell. Et seguirà, i esclatarà. Llavors pica!
+ef25461f	Ara esquiva els respiradors.
+ea8a4858	Però salta on ets tu.
+79362a9c	I si caigués sobre un respirador?
+1b2b0f41	Posa't sobre un respirador. Quan surti el cercle, aparta't. Hi caurà i esclatarà. Pica!
+387351aa	El foc gairebé no s'ha apagat. La pròxima, porta'l als respiradors.
+b64e781b	El vapor li apaga el foc, i llavors cada cop compta més.
+f5f4cbfa	Un dibuix gastat: un llamp toca una barra de ferro i torna enrere. Algú petit és al darrere.
+154dda07	Vam posar aquelles barres fa molt. Els llamps les prefereixen a nosaltres.
+514f8924	Llança llamps. Què busca un llamp?
+f9af9606	Mira les barres de ferro. Una pot atrapar el seu llamp.
+d71bc39c	Una barra entre tu i ell li torna el llamp.
+61191708	Posa't darrere una barra dreta, en línia amb ell, i espera el llamp!
+51d3b5d6	Arrenca les barres i les llança!
+5a977008	La barra que llança queda dreta on cau.
+89e569f5	Encara pot atrapar un llamp.
+37924d80	Aparta't de la barra que llança. Després posa-t'hi darrere i espera el llamp!
+a3f361e8	El llamp t'ha trobat. La pròxima, deixa una barra entre tu i ell.
+4b9bb5c8	Una barra entre tu i ell li torna el llamp. Li fa més mal que cap cop.
+b33ca757	Un dibuix gastat: una gran figura de pedra s'ajup. Algú petit li llegeix una pedra encesa.
+90d425be	No està enfadat. Només està trist perquè ja ningú no li llegeix.
+f8adb7a5	Fa molt que espera aquí. Què espera?
+fde8fb54	S'encén una de les pedres velles del voltant.
+246e4d14	Vol sentir les paraules antigues.
+06366baa	Ves a la pedra encesa i llegeix-la. Bé o malament, escolta!
+92688d52	Ja no pot caminar. Les mans encara piquen.
+47626796	Quan baixa la mà, es queda a terra un moment.
+4e90b6be	En aquella mà hi ha paraules antigues.
+9cdee51a	Aparta't de la mà. Quan sigui a terra, torna i llegeix-la!
+2aaa5ba5	Ningú no li ha llegit. La pròxima, ves a la pedra que s'encén.
+4a316f72	Només vol tornar a sentir les paraules antigues. Llegeix-les-hi.
+3507c9d9	El Muffle xiuxiueja: «{0}»
+2f5638fc	El que més mal: {0}.
+406c52d3	Pista més clara
+0edcf6fd	Pistes en lluita:
+cd48285e	Els guardians
+7cf39881	Punt feble: encara no descobert.
+b6679536	Vols la resposta clara? Fes pausa i prem Pista.
