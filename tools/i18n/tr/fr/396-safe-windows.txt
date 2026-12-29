@@ -1,0 +1,67 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Ouvrir la carte
+57e7b048	Afficher la carte
+ab478f3e	Carte
+8fbe8d14	Retour au combat
+1d249694	Cette expédition est terminée. Lancez-en une nouvelle depuis Combat.
+5e1271c2	Chercher de nouveaux mots ?
+cd87cee7	Votre expédition est enregistrée. Touchez « Retour au combat » quand vous avez vos mots.
+d23a24a6	Un raid ne peut pas être enregistré. Les autres continuent sans vous.
+df80701d	Cette expédition ne peut pas être enregistrée ici. Elle se termine si vous partez maintenant.
+33025ab3	Ce combat ne peut pas être enregistré. Le quitter compte comme une défaite.
+490db0f1	Ce combat ne peut pas être enregistré. Il se termine si vous partez maintenant, sans rien perdre.
+5f220a07	Enregistrer et y aller
+76a732cf	Terminer et y aller
+43de71dc	Toutes les cartes sont faites. Place à l'entraînement.
+7a50e5af	Votre combat reste enregistré jusqu'à votre retour.
+cbbd2954	Aller dans Contenu met fin à ce combat : il ne peut pas être enregistré.
+d9da27af	Toutes les cartes sont faites
+4d91ec22	Ajouter 1 mot et jouer
+6798ec88	Ajouter {0} mots et jouer
+48ffe02b	La liste de mots n'a pas pu être chargée.
+371d7500	Les mots n'ont pas pu être ajoutés. Réessayez.
+a58850c4	Masquer la carte
+43d894e5	Choisissez quelques mots
+7b194839	Environ {0} révisions dans les 2 prochains jours
+695034ca	Encore 1 mot pour l'objectif du jour
+25c770cb	Encore {0} mots pour l'objectif du jour
+1ecf5ab3	1 jour de retard : de nouveaux mots le rattrapent
+185e748d	{0} jours de retard : de nouveaux mots les rattrapent
+d2f110c7	{0} révisions arrivent demain : pas de nouveaux mots maintenant
+03a35a76	{0} de vos mots manqués aujourd'hui
+d02c9702	Objectif atteint ! La pratique les ancre
+0281950a	Aucune révision demain : place aux nouveaux mots
+795b9477	Une seule révision demain : place aux nouveaux mots
+954b6cde	Seulement {0} révisions demain : place aux nouveaux mots
+cbf3c250	{0} révisions demain : s'exercer suffit aujourd'hui
+852a5c01	Vos premiers mots pour jouer
+176cf935	Objectif du jour : 1 nouveau mot
+487fb8d0	Objectif du jour : {0} nouveaux mots
+0dc800e2	Objectif du jour : {0} révisions
+a5c213a7	Objectif du jour : {0} minutes
+5ad66297	Trouver de nouvelles cartes
+3cc3ff47	Dans les listes de mots
+0a27a9ef	Choisir dans un dossier
+fab260aa	Vos propres dossiers
+b8aac28b	Revoir les mêmes cartes
+430cb9dd	Des mots que vous connaissez
+20a5a86e	Pas encore d'objectif
+67e91806	Fixer un objectif
+915eac90	Idéal pour votre objectif
+c01e714d	Idéal pour aujourd'hui
+249bfcb2	{0} nouveaux
+885700fa	En jeu
+b4e70907	Déjà enregistrés : {0}
+27f4de0c	Vous êtes hors ligne. Les listes de mots ont besoin d'Internet.
+1a872caf	Chargement des listes de mots…
+722a4622	Pas encore de liste de mots pour cette langue.
+f92317e3	Chargement de la liste de mots… ({0} Mo)
+f81920f8	Chargement de la liste de mots…
+e6d90def	La suivante pour vous
+c5a041ec	{0} : {1} jusqu'ici
+608d2295	Objectif atteint !
+615c4657	Cet objectif est terminé
+6cc0b9f5	1 jour de retard
+39f13ee9	{0} jours de retard
+38350e8c	Dans les temps
+b52d89ad	Vous avez appris {0} nouveaux mots aujourd'hui. La pratique les ancre

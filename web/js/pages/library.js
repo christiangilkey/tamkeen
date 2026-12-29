@@ -26,7 +26,8 @@ import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
 import { courseIndex, coursePanel } from "../components/coursepanel.js";
 import { grammarFor, grammarIndex, grammarPanel } from "../components/grammarpanel.js";
-import { VARIETY_KEY, basicsId, dialectsOnly, dliCourseId, varietiesOffered, varietyChoice } from "../coursedata.js";
+import { VARIETY_KEY, basicsId, dliCourseId, varietyChoice } from "../coursedata.js";
+import { varietiesShown } from "../wordlistrule.js";
 import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { deckSource, dliWordsFor } from "../dliwords.js";
 import { wordsTip } from "../components/dlitips.js";
@@ -2128,8 +2129,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     coursesAsked = true;
     Promise.all([courseIndex(), grammarIndex(), kind === "grammar" ? null : dliWordsFor(courseLang)]).then(([courses, grammar, decks]) => {
       if (!root.isConnected) return;
-      const all = varietiesOffered(courseLang, courses, grammar);
-      const offered = dliStudent() && !feature("dli_words") ? dialectsOnly(all) : all;
+      const offered = varietiesShown(courseLang, courses, grammar, dliStudent()); // (the games' "Find new cards" keeps the same rule: wordlistrule.js)
       dliWords = decks;
       if (dliWords) { pickList(courses, grammar, offered); return; }
       if (dliStudent() && !offered.length) { // (no dialect published: nothing in Words or Grammar for a DLI student)

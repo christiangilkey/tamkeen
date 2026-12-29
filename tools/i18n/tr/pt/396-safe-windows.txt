@@ -1,0 +1,67 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Abrir o mapa
+57e7b048	Mostrar o mapa
+ab478f3e	Mapa
+8fbe8d14	Voltar ao combate
+1d249694	Essa expedição acabou. Comece outra em Batalha.
+5e1271c2	Procurar palavras novas?
+cd87cee7	Sua expedição está salva. Toque em “Voltar ao combate” quando tiver suas palavras.
+d23a24a6	Um raide não pode ser salvo. Os outros continuam lutando sem você.
+df80701d	Esta expedição não pode ser salva aqui. Ela termina se você sair agora.
+33025ab3	Esta batalha não pode ser salva. Sair conta como derrota.
+490db0f1	Esta batalha não pode ser salva. Ela termina se você sair agora, sem perder nada.
+5f220a07	Salvar e ir
+76a732cf	Encerrar e ir
+43de71dc	Todos os cartões feitos. Agora, prática.
+7a50e5af	Seu combate fica salvo até você voltar.
+cbbd2954	Ir para Conteúdo encerra esta batalha: ela não pode ser salva.
+d9da27af	Todos os cartões feitos
+4d91ec22	Adicionar 1 palavra e jogar
+6798ec88	Adicionar {0} palavras e jogar
+48ffe02b	Não foi possível carregar a lista de palavras.
+371d7500	Não foi possível adicionar as palavras. Tente de novo.
+a58850c4	Ocultar o mapa
+43d894e5	Escolha algumas palavras
+7b194839	Cerca de {0} revisões nos próximos 2 dias
+695034ca	Mais 1 palavra e você chega à meta de hoje
+25c770cb	Mais {0} palavras e você chega à meta de hoje
+1ecf5ab3	Você está 1 dia atrasado: palavras novas recuperam isso
+185e748d	Você está {0} dias atrasado: palavras novas recuperam isso
+d2f110c7	Amanhã vêm {0} revisões: nada de palavras novas agora
+03a35a76	Você errou {0} palavras hoje
+d02c9702	Meta alcançada! A prática fixa as palavras
+0281950a	Amanhã não há revisões: há espaço para palavras novas
+795b9477	Amanhã só 1 revisão: há espaço para palavras novas
+954b6cde	Amanhã só {0} revisões: há espaço para palavras novas
+cbf3c250	Amanhã, {0} revisões: hoje basta praticar
+852a5c01	Suas primeiras palavras para jogar
+176cf935	Meta de hoje: 1 palavra nova
+487fb8d0	Meta de hoje: {0} palavras novas
+0dc800e2	Meta de hoje: {0} revisões
+a5c213a7	Meta de hoje: {0} minutos
+5ad66297	Encontrar cartões novos
+3cc3ff47	Das listas de palavras
+0a27a9ef	Escolher de uma pasta
+fab260aa	Suas próprias pastas
+b8aac28b	Praticar os mesmos cartões
+430cb9dd	Palavras que você já sabe
+20a5a86e	Ainda sem meta
+67e91806	Definir uma meta
+915eac90	O melhor para a sua meta
+c01e714d	O melhor para hoje
+249bfcb2	{0} novas
+885700fa	Em jogo agora
+b4e70907	Já salvas: {0}
+27f4de0c	Você está offline. As listas de palavras precisam de internet.
+1a872caf	Carregando as listas de palavras…
+722a4622	Ainda não há lista de palavras para este idioma.
+f92317e3	Carregando a lista de palavras… ({0} MB)
+f81920f8	Carregando a lista de palavras…
+e6d90def	A próxima para você
+c5a041ec	{0}: {1} até agora
+608d2295	Meta alcançada!
+615c4657	Esta meta terminou
+6cc0b9f5	1 dia de atraso
+39f13ee9	{0} dias de atraso
+38350e8c	Em dia
+b52d89ad	Hoje você aprendeu {0} palavras novas. A prática fixa as palavras

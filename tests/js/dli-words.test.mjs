@@ -49,14 +49,15 @@ test("a saved deck word goes in the folder named after the chapter, with the dec
   assert.match(words, /folderName: \(unit\) => dli\.deckFolderName\(deck, chOf\.get\(unit\.id\)/);
   assert.match(words, /source: dli\.deckSource\(deck, chOf\.get\(w\.ch\)/);
   const panel = read("web/js/components/coursepanel.js");
-  assert.match(panel, /const folder = dli \? await namedFolder\(source\.folderName\(unit\)\) : await courseFolder\(course\);/);
+  assert.match(panel, /addListWords\(words, \{ course, source, unit, lang \}\)/);
+  assert.match(read("web/js/coursecards.js"), /const folder = source \? await namedFolder\(source\.folderName\(unit\), lang\) : await courseFolder\(course\);/);
   assert.match(panel, /folder: dli \? source\.folderName\(unit\) : ""/, "a word saved by tapping a deck's sentence goes there too");
 });
 
 test("a unit's folder that can't be made is an error, never words saved with no folder (a student's email, 2026-12)", async () => {
   const panel = read("web/js/components/coursepanel.js");
-  const body = /\n  async function namedFolder\(name\) \{[\s\S]*?\n  \}\n/.exec(panel)[0];
-  const namedFolder = (api) => new Function("api", "lang", `${body}; return namedFolder;`)(api, "ar");
+  const cards = read("web/js/coursecards.js"), body = /\nexport (async function namedFolder\(name, lang\) \{[\s\S]*?\n\}\n)/.exec(cards)[1];
+  const namedFolder = (api) => new Function("api", `${body}; return (name) => namedFolder(name, "ar");`)(api);
   const fail = async () => { throw new Error("no connection"); };
   await assert.rejects(namedFolder(fail)("DLI Arabic · Unit 1"), /no connection/);
   await assert.rejects(namedFolder(async (path, o) => (o ? fail() : []))("DLI Arabic · Unit 1"), /no connection/);
@@ -64,7 +65,7 @@ test("a unit's folder that can't be made is an error, never words saved with no 
   assert.equal(await ok("DLI Arabic · Unit 1"), "f1");
   assert.equal(await ok("DLI Arabic · Unit 2"), "new");
   // The folder comes before the cards, and `add` shows the error.
-  assert.ok(panel.indexOf("await namedFolder(source.folderName(unit))") < panel.indexOf("await makeCards(words"));
+  assert.ok(cards.indexOf("await namedFolder(source.folderName(unit), lang)") < cards.indexOf("await makeCards(words"));
   assert.match(panel, /catch \(e\) \{\s+toast\(e\.message \|\| String\(e\), \{ error: true \}\);/);
 });
 
@@ -74,7 +75,8 @@ test("it is a prototype; decks are no longer added whole while it is on; DLI stu
   assert.match(content, /const todo = feature\("dli_words"\) \? \[\] : deck\.chapters\.filter/);
   const lib = read("web/js/pages/library.js");
   assert.match(lib, /const noBasics = \(\) => dliStudent\(\) && studyLanguage\(\) !== "ar" && !feature\("dli_words"\);/);
-  assert.match(lib, /dliStudent\(\) && !feature\("dli_words"\) \? dialectsOnly\(all\) : all/);
+  assert.match(lib, /varietiesShown\(courseLang, courses, grammar, dliStudent\(\)\)/);
+  assert.match(read("web/js/wordlistrule.js"), /student && !feature\("dli_words"\) \? dialectsOnly\(all\) : all/);
   assert.match(lib, /<optgroup label="\$\{esc\(t\("DLI decks"\)\)\}">.*<optgroup label="\$\{esc\(t\("Frequency words"\)\)\}">/, "the decks first, then a labelled divider");
   assert.match(lib, /choose\(valid \? kept : `dli:\$\{dliWords\.decks\[0\]\.id\}`\)/, "Words opens on the first deck");
 });

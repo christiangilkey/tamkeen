@@ -230,7 +230,7 @@
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
   --copper: #6e2727; --copper-ink: #ffffff; /* (a reading check's papyrus card, prototype reading_in_games) */
-  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --wax: #c32454; --wax-2: #831c5d;
+  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --papyrus-bar: #0b8a8f; --papyrus-bar-2: #f9c22b; --wax: #c32454; --wax-2: #831c5d;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */
@@ -1871,6 +1871,18 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-mini { position: absolute; top: 8px; inset-inline-end: 8px; height: auto; border: 2px solid color-mix(in srgb, var(--game-black) 85%, transparent); border-radius: var(--r-s);
   background: var(--game-night-2); opacity: .9; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 .lb-mini[hidden] { display: none; }
+/* the map tapped (game/bigmap.js, prototype map_tap): big over the fight, or folded to an icon in its corner */
+.lb-map-tap, .lb-map-icon, .lb-map-x { position: absolute; z-index: 3; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lb-map-tap:hover:not(:disabled), .lb-map-icon:hover:not(:disabled) { background: none; }
+.lb-map-icon { display: grid; place-items: center; width: 44px; height: 44px; }
+.lb-map-icon { top: 4px; inset-inline-end: 4px; }
+.lb-map-tap[hidden], .lb-map-icon[hidden] { display: none; }
+.lb-map canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
+.lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 86%, transparent); cursor: pointer; }
+.lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
+.lb-map-foot { order: 2; display: flex; justify-content: center; gap: var(--s-16); }
+.lb-map-hide { opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+.lb-map-x { position: static; min-height: 44px; padding: 0 var(--s-8); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); }
 .lb-float { position: absolute; transform: translate(-50%, -50%); line-height: var(--lh-head); font-weight: 700; font-size: var(--fs-14); white-space: nowrap;
   text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); animation: lb-float 1.25s ease-out forwards; }
 .lb-float.failed { color: var(--alert); font-size: var(--fs-20); }

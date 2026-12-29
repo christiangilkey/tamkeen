@@ -13,7 +13,7 @@ de123dc8 Ang pinakamaganda sa dalawa
 08d535bc · kahulugan lang
 c9d88a87 Detalyado
 d2a971fe · ang buong paliwanag
-bb76090a Ituloy ang pag-play
+bb76090a Magpatuloy
 7ff42ff4 I-tap ang isang salita
 313b2975 I-tap ang kahit anong salita para makita ang kahulugan nito. Magbubukas ang isang popup na may kahulugan.
 d671ba14 Ilang salita nang sabay

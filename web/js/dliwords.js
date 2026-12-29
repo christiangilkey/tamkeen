@@ -87,8 +87,8 @@ export function deckSource(deck, lang, key) {
     kind: "dli",
     title: deck.title,
     id: dliCourseId(deck),
-    async load() {
-      const course = dliCourseOf(deck, await deckLists(deck, key), lang);
+    async load(onPart) {
+      const course = dliCourseOf(deck, await deckLists(deck, key, onPart), lang);
       // (every word has a Word and Sentence button: the chapter's recording, or this device's voice until it has one)
       for (const w of course.words) w.voiced = !!(chOf.get(w.ch) || {}).audio;
       return { ...course, voice: { name: "" } };

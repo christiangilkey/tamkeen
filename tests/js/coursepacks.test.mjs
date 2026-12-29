@@ -164,7 +164,7 @@ test("the screens use the packs, every version has them, and the web app's servi
   assert.match(cards, /export const coursePacks = \(\) => \(store \|\|= packStore\(\{ keep: platform !== "desktop" \}\)\);/);
   for (const src of [panel, cards]) assert.doesNotMatch(src, /^(export )?const \w+ = packStore\(/m);
   assert.match(cards, /saveVoice\(card\.id, await coursePacks\(\)\.clip\(w, /);
-  assert.match(panel, /await keepCourseVoice\(card, w, course\)/);
+  assert.match(cards, /await keepCourseVoice\(card, w, course\)/);
   assert.match(panel, /URL\.createObjectURL\(clip\)/);
   assert.match(panel, /packs\(\)\.warm\(unit\.words, audioUrl\)/);
   assert.doesNotMatch(panel, /w\.audio/, "no word's own file asked for directly");

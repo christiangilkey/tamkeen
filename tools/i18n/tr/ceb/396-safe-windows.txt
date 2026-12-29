@@ -1,0 +1,67 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Ablihi ang mapa
+57e7b048	Ipakita ang mapa
+ab478f3e	Mapa
+8fbe8d14	Balik sa imong away
+1d249694	Human na kadto nga biyahe. Pagsugod og bag-o gikan sa Sangka.
+5e1271c2	Mangita og bag-ong mga pulong?
+cd87cee7	Na-save ang imong biyahe. I-tap ang Balik sa imong away kung naa na ang imong mga pulong.
+d23a24a6	Dili ma-save ang raid. Magpadayon ang uban sa pagpakig-away nga wala ka.
+df80701d	Dili ma-save kining biyahe dinhi. Matapos kini kung molakaw ka karon.
+33025ab3	Dili ma-save kining sangka. Ang pagbiya niini maihap nga pildi.
+490db0f1	Dili ma-save kining sangka. Matapos kini kung molakaw ka karon, pero walay mawala.
+5f220a07	I-save ug lakaw
+76a732cf	Tapusa ug lakaw
+43de71dc	Human na ang tanang card. Praktis na karon.
+7a50e5af	Naka-save ang imong away hangtod mobalik ka.
+cbbd2954	Ang pag-adto sa Sulod motapos niining sangka: dili kini ma-save.
+d9da27af	Human na ang tanang card
+4d91ec22	Idugang ang 1 ka pulong ug dula
+6798ec88	Idugang ang {0} ka pulong ug dula
+48ffe02b	Dili ma-load ang listahan sa mga pulong.
+371d7500	Wala madugang ang mga pulong. Sulayi pag-usab.
+a58850c4	Itago ang mapa
+43d894e5	Pagpili og pipila ka pulong
+7b194839	Mga {0} ka pagrepaso sa sunod nga 2 ka adlaw
+695034ca	1 na lang ka pulong ug maabot ang tumong karong adlawa
+25c770cb	{0} pa ka pulong ug maabot ang tumong karong adlawa
+1ecf5ab3	Ulahi ka og 1 ka adlaw: makaapas ka sa bag-ong mga pulong
+185e748d	Ulahi ka og {0} ka adlaw: makaapas ka sa bag-ong mga pulong
+d2f110c7	{0} ka pagrepaso ugma, busa walay bag-ong pulong karon
+03a35a76	{0} ka pulong ang nasayop nimo karong adlawa
+d02c9702	Naabot ang tumong! Ang pagbansay magpalig-on niini
+0281950a	Walay pagrepaso ugma, busa naay luna para sa bag-ong mga pulong
+795b9477	1 ra ka pagrepaso ugma, busa naay luna para sa bag-ong mga pulong
+954b6cde	{0} ra ka pagrepaso ugma, busa naay luna para sa bag-ong mga pulong
+cbf3c250	{0} ka pagrepaso ugma, busa igo na ang pagbansay karon
+852a5c01	Imong unang mga pulong nga dulaan
+176cf935	Tumong karong adlawa: 1 ka bag-ong pulong
+487fb8d0	Tumong karong adlawa: {0} ka bag-ong pulong
+0dc800e2	Tumong karong adlawa: {0} ka pagrepaso
+a5c213a7	Tumong karong adlawa: {0} ka minuto
+5ad66297	Pangita og bag-ong mga kard
+3cc3ff47	Gikan sa mga listahan sa pulong
+0a27a9ef	Pagpili gikan sa folder
+fab260aa	Imong kaugalingong mga folder
+b8aac28b	Bansaya ang samang mga kard
+430cb9dd	Mga pulong nga nahibaloan na nimo
+20a5a86e	Wala pay tumong
+67e91806	Pagbutang og tumong
+915eac90	Labing maayo sa imong tumong
+c01e714d	Labing maayo karong adlawa
+249bfcb2	{0} ka bag-o
+885700fa	Gidula karon
+b4e70907	Natipigan na: {0}
+27f4de0c	Offline ka. Kinahanglan og internet ang mga listahan sa pulong.
+1a872caf	Gikarga ang mga listahan sa pulong…
+722a4622	Wala pay listahan sa pulong para niini nga pinulongan.
+f92317e3	Gikarga ang listahan sa pulong… ({0} MB)
+f81920f8	Gikarga ang listahan sa pulong…
+e6d90def	Sunod para nimo
+c5a041ec	{0}: {1} hangtod karon
+608d2295	Naabot ang tumong!
+615c4657	Nahuman na kini nga tumong
+6cc0b9f5	Ulahi og 1 ka adlaw
+39f13ee9	Ulahi og {0} ka adlaw
+38350e8c	Sakto sa plano
+b52d89ad	Nakakat-on ka og {0} ka bag-ong pulong karon. Ang pagbansay magpalig-on niini
