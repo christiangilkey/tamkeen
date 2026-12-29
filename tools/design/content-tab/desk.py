@@ -36,7 +36,7 @@ try:
                      path, status, 42 if status == "transcribing" else 0, error, now - i * 3600, f"u{i}", now, "es"))
     con.commit()
     con.close()
-    code = subprocess.call(["node", str(Path(__file__).with_name("desk.mjs")), sys.argv[1], port], cwd=repo)
+    code = subprocess.call(["node", str(Path(__file__).with_name("desk.mjs")), sys.argv[1], port, *sys.argv[2:]], cwd=repo)
 finally:
     server.terminate()
     server.wait(20)

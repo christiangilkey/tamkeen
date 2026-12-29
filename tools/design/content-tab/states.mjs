@@ -48,7 +48,7 @@ try {
     await b.size(c.size[0], c.size[1], c.size[0] < 900);
     await b.js(`location.hash = "#/about"; return 1;`); await sleep(350);
     await b.js(`location.hash = ${JSON.stringify(c.hash)}; return 1;`); await sleep(2200); await tidy(); await sleep(150);
-    await b.js(`document.documentElement.dataset.theme = "${c.o.includes("dark") ? "dark" : "light"}"; document.querySelectorAll(".modal-back").forEach((x) => x.remove()); return 1;`); await sleep(100);
+    await b.js(`document.documentElement.dataset.theme = "${c.o.includes("dark") ? "dark" : "light"}"; document.querySelectorAll(".modal-back").forEach((x) => x.remove()); return 1;`); await sleep(900);
     let said; if (c.js) { said = await b.js(c.js).catch((e) => `ERR ${e.message}`); await sleep(700); }
     console.log(c.name, JSON.stringify(await b.js(MEASURE)), said === undefined ? "" : JSON.stringify(said));
     await b.shot(join(out, `${c.name}.png`));
