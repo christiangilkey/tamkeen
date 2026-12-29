@@ -176,3 +176,11 @@ test("the finer cards: one and a half times the older ones in every size, so not
   for (const [name, [, , w, h]] of Object.entries(FINE)) if (SHEET[name] && /^(foe_|joined_|small_back|card_b)/.test(name)) { n++; const [, , a, b] = SHEET[name]; assert.ok(Math.abs(w - a * FINE_BY) <= 0.5 && h === b * FINE_BY, `${name} ${w}x${h} for ${a}x${b}`); }
   assert.ok(n >= 30, String(n));
 });
+
+test("paused: one sentence, the rest behind How to play; a group raid's names are half as tall while nobody is hit", () => {
+  const ui = read("web/js/game/livebattle-ui.js"), css = read("web/css/stone.css");
+  assert.match(ui, /STONE && !help \? t\("Walk with/); assert.match(ui, /p\.textContent = brief/);
+  assert.match(ui, /classList\.toggle\("calm", performance\.now\(\) - teamHit > 4000\)/);
+  const tall = Number(/\.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]), calm = Number(/\.calm \.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]);
+  assert.equal(calm * 2, tall);
+});

@@ -2315,7 +2315,7 @@ export function runLiveBattle(setup, vocab) {
   }
   /** (battle_stone, a group raid) The helpers' names and health on small tablets in the picture, and the seconds my shield
    *  still stands while my card is open. */
-  let teamEl = null, shieldEl = null;
+  let teamEl = null, shieldEl = null, teamHit = -1e9; // (teamHit: when a helper last lost health; long ago: their names are half as tall)
   function paintTeam(v) {
     if (!teamEl) {
       teamEl = h(`<div class="st-team"></div>`);
@@ -2331,6 +2331,8 @@ export function runLiveBattle(setup, vocab) {
       if (!row) { row = h(`<div class="st-mate" translate="no"><span></span><u><i></i></u></div>`); teamEl.append(row); }
       const pct = a.out || a.fainted ? 0 : Math.max(0, Math.min(100, Math.round((a.hp / a.max) * 100))), key = `${a.username}|${pct}|${a.out}`;
       if (row.dataset.key === key) return;
+      if (row.dataset.pct && pct < Number(row.dataset.pct)) teamHit = performance.now();
+      row.dataset.pct = String(pct);
       row.dataset.key = key;
       row.firstChild.textContent = a.username || "";
       row.title = `${a.username || ""} ${pct}%`;
@@ -2338,6 +2340,7 @@ export function runLiveBattle(setup, vocab) {
       row.classList.toggle("low", pct <= 25);
       row.classList.toggle("out", !pct);
     });
+    teamEl.classList.toggle("calm", performance.now() - teamHit > 4000);
     const left = Math.ceil(v.focus || 0), on = left > 0 && el.classList.contains("rp-on");
     if (shieldEl.hidden === on) shieldEl.hidden = !on;
     if (on && shieldEl.lastChild.textContent !== String(left)) shieldEl.lastChild.textContent = String(left);
@@ -3555,7 +3558,7 @@ export function runLiveBattle(setup, vocab) {
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined); // (not named leave: that is the X's function, called above)
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;
@@ -3573,7 +3576,7 @@ export function runLiveBattle(setup, vocab) {
   }
   let boxStop = () => {};
   /** The pause box: how to play, "Carry on" (highlighted) or leave. Resolves to true to leave. */
-  function pauseBox(title, text, words = null) {
+  function pauseBox(title, text, words = null, brief = "") { // (`brief`, battle_stone: only this much at first, all of it behind "How to play")
     return new Promise((resolve) => {
       let leave = false;
       const m = openModal({ title, onClose: () => resolve(leave) });
@@ -3584,6 +3587,13 @@ export function runLiveBattle(setup, vocab) {
       row.firstElementChild.onclick = () => { leave = true; m.close(); };
       row.lastElementChild.onclick = () => m.close();
       m.body.append(p, row);
+      if (brief) {
+        const all = h(`<button type="button" class="ghost st-more"></button>`);
+        all.textContent = t("How to play");
+        all.onclick = () => { p.textContent = text; p.tabIndex = -1; all.remove(); p.focus(); }; // (the stone under it follows by itself)
+        p.textContent = brief;
+        p.after(all);
+      }
       stoneBox(m.el);
       row.lastElementChild.focus();
     });
