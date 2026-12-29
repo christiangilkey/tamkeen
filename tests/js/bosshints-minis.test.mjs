@@ -43,3 +43,13 @@ test("the Kui: struck by its rings one is told, of the gap or of the jump; in th
   }
   assert.equal(ok, 3);
 });
+
+// ---------- the Dahu ----------
+test("the Dahu: staying in its ring one is told; out of the ring it falls over and lies open, and one isn't told", () => {
+  const G = open("dahu", 5), hit = blows(G, 1, 0.8, 4); play(G, 200, (t, ev) => { if (!G.f.adv || !G.f.adv.mode || G.f.adv.mode === "rest") go(G, (x, y) => far({ x, y }, G.f) < 90, G.f, 60); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  for (const seed of [5, 9, 20]) {
+    const R = open("dahu", seed), got = { up: [], down: [] }; let at = 0, sign = 0, wrong = 0;
+    play(R, 60, (t, ev) => { const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 90, f, 60); return; } f.hp = Math.max(f.hp, f.max * 0.7); if (R.H.view().open != null) { sign++; if (s.mode !== "down") wrong++; } if (s.mode === "lap" && t > 6) go(R, (x, y) => Math.hypot(x - s.c.x, (y - s.c.y) / 0.8) > s.r + 20, s.c, 80); if (t > at && s.mode !== "wait") { at = t + 0.7; (s.mode === "down" ? got.down : got.up).push(blow(R, ev)); } });
+    alone(R); assert.ok(sign && !wrong); assert.ok(Math.min(...got.down) > Math.max(...got.up) * 2);
+  }
+});

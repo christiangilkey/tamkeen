@@ -51,4 +51,16 @@ export const MINI_HINTS = {
     use(a, f, m) { const z = a.zones.find((q) => q.foe === f.id && q.move === "kui_ring" && q.gap); if (!z) return []; const d = Math.max(30, Math.hypot(m.x - z.x, m.y - 4 - z.y)); return spot({ x: z.x + Math.cos(z.gapAt) * d, y: z.y + 4 + Math.sin(z.gapAt) * d }, 16); },
     text(key, a) { return key === "3" ? (a.jumpOn ? "Jump as each ring reaches you. Then it rolls back and hurts it!" : "Each ring has a gap. Stand in the gap as the ring goes by. Then it rolls back and hurts it!") : null; },
   },
+  dahu: {
+    mini: true, name: "Dahu",
+    start: "Its legs are shorter on one side. Can it run both ways round?",
+    steps: ["It runs rings round you, always the same way.", "Once you are out of its ring, it has to turn.", "Run right out of its ring! It tries to turn and falls over. Then strike!"],
+    lost: "It ran rings round you. Next time, run right out of the ring.",
+    found: "When it has to turn, its short legs let it down.",
+    open: (f) => f.adv.mode === "down",
+    weak: (f) => f.adv.mode !== "down",
+    /** Made to turn (the slip it makes by itself doesn't count). */
+    after(f, e, was) { const s = f.adv; let q = 0; if (s.mode === "down" && was.mode !== "down" && !s.slip) q = 1; was.mode = s.mode; return q; },
+    use: () => [],
+  },
 };
