@@ -45,6 +45,7 @@ import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
+import { railTask } from "./railtask.js";
 import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
@@ -735,7 +736,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   a.seeing = () => seeingOf(windowNow(), canvas, [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]);
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
-  const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
+  // (prototype calm_finds: on the rail under the picture instead, over nothing: railtask.js)
+  const RAIL = feature("calm_finds") && wrap.classList.contains("stone");
+  const prog = !feature("adv_progress") ? null : RAIL ? railTask({ wrap }) : progressPop({ arena, canvas, wrap });
   // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
   // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
   // part-way is still asked after the next thing, in this area or the next)
@@ -765,6 +768,11 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function progress(v) {
     if (!prog) return;
     prog.show(P.taskOf(a));
+    if (RAIL) { // ("Step away" at the picture's foot, where Cancel stands under a fight's card)
+      show(away, canAway());
+      if (!away.hidden) { away.style.top = `${canvas.offsetTop + canvas.offsetHeight - away.offsetHeight - 6}px`; padAway(); }
+      return;
+    }
     if (!prog.side()) return; // (nothing open)
     const draw = pictures();
     const adv = v.adv, foe = adv.engaged != null ? (adv.foes || []).find((f) => f.id === adv.engaged) : null;

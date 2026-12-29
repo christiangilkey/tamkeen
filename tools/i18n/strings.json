@@ -30425,6 +30425,11 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "29877f37",
+  "k": "+{0} XP",
+  "f": "web/js/game/calmfinds.js"
+ },
+ {
   "id": "b53351fa",
   "k": "Plain papyrus",
   "f": "web/js/game/cardbacks.js"
@@ -30443,6 +30448,36 @@
   "id": "e368d0b9",
   "k": "Flames",
   "f": "web/js/game/cardbacks.js"
+ },
+ {
+  "id": "31d6c259",
+  "k": "The small card on a move: using it asks a flashcard.",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "e7b27f44",
+  "k": "A small card on a move means it asks a flashcard. Holding an attack asks one too.",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "e4db6580",
+  "k": "A small card on a move means it asks a flashcard. The others are free.",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "f3d91277",
+  "k": "Too far",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "f069c82e",
+  "k": "Asks {0} flashcards",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "d1931b32",
+  "k": "Asks a flashcard",
+  "f": "web/js/game/cardmarks.js"
  },
  {
   "id": "4c8f2396",
@@ -36240,6 +36275,16 @@
   "f": "web/js/game/fishspots.js"
  },
  {
+  "id": "dc7eb8d9",
+  "k": "What you found",
+  "f": "web/js/game/foundlist.js"
+ },
+ {
+  "id": "f2107ea0",
+  "k": "1 in {0}",
+  "f": "web/js/game/foundlist.js"
+ },
+ {
   "id": "c559bda3",
   "k": "Learning {0}: tap for more",
   "f": "web/js/game/friend-bar.js"
@@ -39060,11 +39105,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "29877f37",
-  "k": "+{0} XP",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "fa74591f",
   "k": "{0} right",
   "f": "web/js/game/livebattle-ui.js"
@@ -39277,11 +39317,6 @@
  {
   "id": "e63a895e",
   "k": "One of the rarest things to wear, and 50 gems",
-  "f": "web/js/game/luck.js"
- },
- {
-  "id": "f2107ea0",
-  "k": "1 in {0}",
   "f": "web/js/game/luck.js"
  },
  {

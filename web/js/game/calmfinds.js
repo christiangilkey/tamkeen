@@ -1,169 +1,174 @@
 // What an answer found, said quietly (prototype calm_finds; the owner, 2026-12-29: the pop-ups while answering cards "don't
 // really fit our new style at all" and are "kind of intrusive and they block things ... They should be smaller, maybe
-// somewhere else"). Nothing here is ever over the card, a button, the fight or a warning; nothing takes a tap or holds up
-// the next card. The rolls and what they pay are loot.js, unchanged.
+// somewhere else"; of the choices "Let's go with your picks", A). Nothing here is ever over the card, a button, the fight
+// or a warning; nothing takes a tap or holds up the next card. The rolls and what they pay are loot.js, unchanged.
 //
-//   Common, Uncommon  the thing drops into a pouch, with its number and the XP beside it; no box, no words: about a second
-//   Rare, Epic        a small plate: the thing, its rarity in words and colour, its name: about two seconds
-//   Legendary up      the same plate with a gold edge and a few sparks
-// One at a time, the next one after it; a small one that comes while another small one shows adds itself to it.
+//   Common, Uncommon  the thing slips into a pouch, with its number and the XP beside it; no box, no words
+//   Rare, Epic        a small plate: the thing, its name, its rarity in words and by the plate's rim: about two seconds
+//   Legendary up      the same plate with a gold rim and a soft glint; its big moment is in the list at the end
+//   a note            "5 in a row!", a streak shield used, too fast to roll: a line in the same place, no box
+// One at a time. A small one gives way to whatever comes next; at most three plates wait, the rest are in the list only.
 //
-// Where: in a battle on the lower rail of the picture's frame and the bare stone under it, a band that is there with a card
-// open and without one (placeOf). In the plain reviewer in the line over the card, where "Best today" stands (its words come
-// back after). A first working sketch for the owner's pick: fishing, the farm and the list at the end are not done.
+// Everything found is kept (haul.js) and shown at the end (foundlist.js), also where there is no place for it meanwhile:
+// the plain reviewer's Calm setting has no line over the card, so there the list is all.
+//
+// Where: in a battle the lower rail of the picture's frame and the bare stone under it, there with a card open and without
+// (stonelook.js gives the numbers; nothing is measured on the page). In the plain reviewer the line over the card, where
+// "Best today" stands (its words come back after), in that screen's own plain look.
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { LEGENDARY, RARE, TIERS } from "./loot.js";
 import { rewardView } from "./lootview.js";
+import { findArt, findPic, plateOf } from "./findpics.js";
+import { PLATE_MS, SMALL_MS, keep, lined, showFor } from "./haul.js";
 
-const ART = new URL("../../game-art/", import.meta.url).href;
-export const SMALL_MS = 1200, PLATE_MS = 2000, GOLD_MS = 2600;
-/** How long a find of this tier shows. */
-export const showFor = (tier) => (tier >= LEGENDARY ? GOLD_MS : tier >= RARE ? PLATE_MS : SMALL_MS);
-/** `plates` false: the owner's choice B, never a plate: everything drops into the pouch and is told at the end. */
-export const LOOK = { plates: true };
-/** The tiers' colours, from the game's 68. */
+/** The tiers' colours on a dark ground, from the game's 68. */
 export const INK = ["#c7dcd0", "#91db69", "#4d9be6", "#a884f3", "#f9c22b", "#f68181", "#30e1b9", "#8fd3ff", "#eaaded", "#ffffff"];
-
-// the pouch, a letter a pixel: its open mouth behind the thing, its front before it (drawn for this; not yet by the artist)
-const COLOURS = { o: "#2e222f", d: "#45293f", l: "#e6904e", m: "#cd683d", s: "#9e4539", y: "#f9c22b", g: "#fbb954" };
-const BACK = ["....oooooooooo....", "...oddddddddddo...", "..oddddddddddddo.."];
-const FRONT = ["..olllllllllmmso..", "...ommmmmmmmsso...", "...ogyyyyyyyygo...", "...ollmmmmmmsso...", "..ollmmmmmmmmsso..", ".ollmmmmmmmmmmsso.", ".olmmmmmmmmmmssso.", ".olmmmmmmmmmmssso.", ".ommmmmmmmmmsssso.", "..osmmmmmmssssso..", "...osssssssssso...", "....oooooooooo...."];
-const SPARK = ["..w..", "..y..", "wywyw", "..y..", "..w.."];
-const GOLD = ["...ooooooo...", "..owwwwwwyo..", ".owyyyyyyygo.", "owyeeeeeeeygo", "owyeffffffego", "owyeffffffego", "owyeffffffego", "owyeffffffego", "owyeffffffego", "oyyeeeeeeeego", ".oygggggggno.", "..ognnnnnno..", "...ooooooo..."];
-const made = new Map();
-function pic(rows, colours = COLOURS) {
-  if (!made.has(rows)) {
-    const c = Object.assign(document.createElement("canvas"), { width: rows[0].length, height: rows.length }), g = c.getContext("2d");
-    rows.forEach((r, y) => [...r].forEach((q, x) => { if (colours[q]) { g.fillStyle = colours[q]; g.fillRect(x, y, 1, 1); } }));
-    made.set(rows, c.toDataURL());
-  }
-  return made.get(rows);
-}
+/** The same on the plain screens' blue and teal. */
+export const PLAIN_INK = ["#ffffff", "#cddf6c", "#8fd3ff", "#eaaded", "#f9c22b", "#fdcbb0", "#8ff8e2", "#ffffff", "#eaaded", "#ffffff"];
+/** The same on the plate's papyrus. */
+const ON_PAPER = ["#45293f", "#165a4c", "#484a77", "#6b3e75", "#9e4539", "#831c5d", "#0b5e65", "#323353", "#6b3e75", "#2e222f"];
 
 const STYLE = `
-.cf { clip-path: inset(-24px -8px 0 -8px); position: absolute; z-index: 8; pointer-events: none; display: grid; place-items: center; font-family: var(--fun-font); color: #fff; image-rendering: pixelated; line-height: 1.1; }
-.cf * { pointer-events: none; }
-.cf-line { display: flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; white-space: nowrap; }
-.cf-pouch { position: relative; width: 36px; height: 30px; flex: none; }
-.cf-pouch > * { position: absolute; left: 0; width: 36px; background-size: 100% 100%; }
-.cf-back { top: 0; height: 6px; } .cf-front { top: 6px; height: 24px; }
-.cf-pouch > img { left: 2px; top: -8px; width: 32px; height: 32px; }
+.cf { position: absolute; z-index: 5; box-sizing: border-box; pointer-events: none; display: grid; place-items: center; overflow: hidden; line-height: 1.1; color: #fff; }
+.cf * { pointer-events: none; transition: none !important; /* (with less movement every change is a very short transition: a size measured at once would be the old one) */ } .cf img { image-rendering: pixelated; flex: none; }
+.cf-line { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; box-sizing: border-box; white-space: nowrap; }
 .cf-n { font-size: 16px; font-weight: 700; } .cf-xp { font-size: 12px; font-weight: 600; color: #c7dcd0; }
-.cf-n, .cf-xp { text-shadow: 2px 0 #2e222f, -2px 0 #2e222f, 0 2px #2e222f, 0 -2px #2e222f, 2px 2px #2e222f, -2px 2px #2e222f, 2px -2px #2e222f, -2px -2px #2e222f; }
-.cf-plate { position: relative; gap: 8px; height: 36px; padding-inline: 2px 6px; border: 4px solid transparent; border-image: var(--sp-tablet-raised-near) 4 fill / 8px stretch; }
-.cf-plate > img { flex: none; width: 32px; height: 32px; }
-.cf-words { min-width: 0; display: grid; } .cf-words b { font-size: 12px; font-weight: 700; } .cf-words span { font-size: 14px; font-weight: 600; }
-.cf-words.tight span { font-size: 12px; } .cf-words.tighter span { font-size: 12px; font-family: var(--ui-font); white-space: normal; line-height: 1; }
-.cf-plate.gold { border-image-source: var(--cf-gold); }
-.cf-spark { position: absolute; width: 10px; height: 10px; background-size: 100% 100%; opacity: 0; animation: cf-spark .7s steps(1) var(--at) 2; }
-@keyframes cf-spark { 0% { opacity: 1; } 45% { opacity: 0; } }
-.cf.plain { font-family: var(--ui-font); }
-.cf.plain :is(.cf-n, .cf-xp) { text-shadow: none; } .cf.plain .cf-n { font-size: 14px; } .cf.plain .cf-line > img.cf-tiny { width: 16px; height: 16px; }
-.cf.plain .cf-plate { height: 32px; border: 0; border-image: none; padding: 0; }
-.cf.plain .cf-plate.gold { padding-inline: 2px 10px; background: #2a1d00; box-shadow: inset 0 0 0 1px var(--gold); border-radius: 10px; }
-.cf.plain .cf-spark { display: none; }
-.rv-speedline.cf-says .rv-mid > * { visibility: hidden !important; }
+.cf-words { min-width: 0; }
+.cf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.live-wrap.stone .cf { left: var(--pic-x); width: var(--pic-w); height: calc(12 * var(--st)); top: min(calc(var(--frame-y) + var(--frame-h) - 5 * var(--st)), calc(100% - 12 * var(--st))); font-family: var(--fun-font); }
+.live-wrap.stone.rt-on .cf:not(.big) { width: calc(var(--pic-w) - 192px); } html:not([dir="rtl"]) .live-wrap.stone.rt-on .cf:not(.big) { left: calc(var(--pic-x) + 192px); }
+.live-wrap.stone:has(.lb-end:not([hidden])) .cf { display: none; }
+.live-wrap.stone .cf img { width: 32px; height: 32px; }
+.live-wrap.stone .cf :is(.cf-n, .cf-xp, .cf-words.bare) { text-shadow: 2px 0 #2e222f, -2px 0 #2e222f, 0 2px #2e222f, 0 -2px #2e222f, 2px 2px #2e222f, -2px 2px #2e222f, 2px -2px #2e222f, -2px -2px #2e222f; }
+.cf-pouch { position: relative; z-index: 1; flex: none; width: 36px; height: 30px; background: url("${findArt("pouch_small")}") 0 0 / 144px 30px no-repeat; image-rendering: pixelated; }
+.live-wrap.stone .cf-plate { width: max-content; height: 36px; padding: 0 16px 0 8px; gap: 4px; color: #2e222f; isolation: isolate; }
+[dir="rtl"] .live-wrap.stone .cf-plate { padding: 0 8px 0 16px; }
+.live-wrap.stone .cf-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 18px solid transparent; border-width: 18px 16px; border-image: var(--cf-plate) 9 8 fill / 18px 16px repeat stretch; image-rendering: pixelated; }
+.live-wrap.stone .cf-plate .cf-words { overflow: hidden; font-size: 14px; font-weight: 700; } .cf-plate .cf-words b { margin-inline-start: 8px; font-weight: 700; }
+.cf-glint { position: absolute; width: 32px; height: 32px; background: url("${findArt("sparkle_legendary")}") 0 0 / 128px 32px no-repeat; image-rendering: pixelated; opacity: 0; animation: cf-glint .6s steps(1) var(--at) 1; }
+@keyframes cf-glint { 0% { opacity: 1; background-position-x: 0; } 25% { opacity: 1; background-position-x: -32px; } 50% { opacity: 1; background-position-x: -64px; } 75% { opacity: 1; background-position-x: -96px; } 100% { opacity: 0; } }
+.cf.plain { inset: 0; overflow: visible; font-family: var(--ui-font); }
+.cf.plain img, .cf.plain :is(canvas, .farm-ico) { width: 32px; height: 32px; }
+.cf.plain .cf-line { justify-content: center; } .cf.plain .cf-n { font-size: 14px; }
+.cf.plain .cf-words { display: grid; font-size: 14px; font-weight: 600; } .cf.plain .cf-words b { margin: 0; font-size: 12px; font-weight: 700; }
+.cf-in { position: relative !important; } .cf-in > :not(.cf) { visibility: hidden !important; }
 `;
 function addStyle() {
-  if (document.getElementById("cf-style")) return;
-  document.head.append(Object.assign(document.createElement("style"), { id: "cf-style", textContent: STYLE }));
+  if (!document.getElementById("cf-style")) document.head.append(Object.assign(document.createElement("style"), { id: "cf-style", textContent: STYLE }));
 }
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The band of `wrap` (.live-wrap.stone) nothing lies on: from the picture's lower edge to the first row under it. */
-function placeOf(wrap) {
-  const arena = wrap.querySelector(".lb-arena"), w = wrap.getBoundingClientRect();
-  if (!arena) return null;
-  const a = arena.getBoundingClientRect();
-  const tops = [...wrap.querySelectorAll(".rp-dock .rv-top, .lb-side .adv-jump.bar, .lb-aimtog, .lbq-turn")].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.top >= a.bottom && r.left < a.right).map((r) => r.top);
-  const top = a.bottom - w.top, foot = (tops.length ? Math.min(...tops) : a.bottom + 36) - w.top;
-  return { left: a.left - w.left, width: a.width, top, height: foot - top };
+/** Which list a reviewer's or a game's finds go to (haul.js). */
+export const placeKey = (el) => (el.closest(".fish-wrap") ? "pond" : el.closest(".farm-wrap") ? "farm" : el.closest(".live-wrap") ? "battle" : "vocab");
+
+const tellers = new WeakMap(); // (a fight opens a new reviewer for every card: what they find goes through the fight's one)
+/** The teller for `el`: a reviewer (.rv, docked or not), or a game's screen. */
+export function calmFinds(el) {
+  const wrap = el.closest(".live-wrap") || el;
+  if (!tellers.has(wrap)) tellers.set(wrap, newTeller(wrap, placeKey(el)));
+  return tellers.get(wrap);
 }
 
-/** For the reviewer `rv` (.rv, docked or not). */
-export function calmFinds(rv) {
+function newTeller(wrap, place) {
   addStyle();
-  const wrap = rv.closest(".live-wrap.stone"), host = wrap || rv;
+  const stone = wrap.classList.contains("stone");
+  const spoken = h(`<div class="cf-sr" role="status" aria-live="polite" translate="no"></div>`); // (only what is worth it: one after every card would talk over the words)
+  wrap.append(spoken);
   let queue = [], now = null;
 
-  /** `el` in its place, for as long as it shows (a card opening or closing moves the picture's edge). */
-  function lay(el) {
-    let p = null;
-    if (wrap) p = placeOf(wrap);
-    else {
-      const line = rv.querySelector(".rv-speedline"), mid = line && line.querySelector(".rv-mid"), all = rv.getBoundingClientRect();
-      if (mid && !line.hidden) { const r = mid.getBoundingClientRect(), l = line.getBoundingClientRect(); p = { left: r.left - all.left, width: r.width, top: l.top - all.top, height: l.height }; line.classList.add("cf-says"); }
-    }
-    if (!p) { el.hidden = true; return; }
-    el.hidden = false;
-    for (const [k, v] of Object.entries(p)) el.style[k] = `${Math.round(v)}px`;
+  /** Where it goes: the battle itself, or the middle of the line over the card; null when there is no such line. */
+  function home() {
+    if (stone) return wrap;
+    const mid = wrap.querySelector(".rv-speedline:not([hidden]) .rv-mid");
+    return mid && mid.getClientRects().length ? mid : null;
   }
-  const image = (art, cls = "") => { const i = h(`<img alt="">`); i.src = `${ART}${art}.png`; if (cls) i.className = cls; return i; };
+  const picture = (x) => { if (x.make) return x.make(); const i = h(`<img alt="" draggable="false">`); i.src = findPic(x.art, stone ? 16 : 32); return i; };
   // (begun once it is on the page: Chrome keeps the first frame for good when an animation starts on an element not yet in it)
   const move = (el, frames, ms, steps, more = {}) => { if (!still() && el.animate) queueMicrotask(() => el.animate(frames, { duration: ms, easing: `steps(${steps})`, fill: "backwards", ...more })); };
+  const span = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
 
   function small(x) {
-    const line = h(`<div class="cf-line"></div>`);
-    if (wrap) {
-      const pouch = h(`<div class="cf-pouch"><i class="cf-back"></i><i class="cf-front"></i></div>`), img = image(x.art);
-      pouch.querySelector(".cf-back").style.backgroundImage = `url("${pic(BACK)}")`;
-      pouch.querySelector(".cf-front").style.backgroundImage = `url("${pic(FRONT)}")`;
-      pouch.querySelector(".cf-front").before(img);
-      line.append(pouch);
-      move(pouch, [{ transform: "translateY(16px)", opacity: 0 }, { transform: "none", opacity: 1 }], 140, 4);
-      // from the card's upper edge up into the pouch: up, over and in, in whole pixels (seen only from the row above the card on: .cf is cut off there)
-      if (!still()) img.style.opacity = "0"; // (gone into the pouch when it has landed)
-      move(img, [{ transform: "translateY(44px)", opacity: 1 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.55 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.7 }, { transform: "translateY(12px)", opacity: 1 }], 480, 14, { delay: 60 });
-    } else line.append(image(x.art, "cf-tiny"));
-    const n = h(`<span class="cf-n" dir="ltr" translate="no"></span>`), xp = h(`<span class="cf-xp" translate="no"></span>`);
-    n.textContent = x.n; xp.textContent = x.xp;
-    n.style.color = INK[x.tier];
-    line.append(...(x.n ? [n] : []), ...(x.xp ? [xp] : []));
-    for (const e of [n, xp]) move(e, [{ transform: "translateY(6px)", opacity: 0 }, { transform: "none", opacity: 1 }], 120, 3, { delay: wrap ? 420 : 0 });
+    const line = h(`<div class="cf-line"></div>`), img = picture(x);
+    line.append(img);
+    if (x.note) { const w = span("cf-words bare", x.text); w.dir = "auto"; line.append(w); if (x.sub) { const s = span("cf-xp", x.sub); s.dir = "auto"; line.append(s); } }
+    else {
+      const pouch = stone && x.n ? h(`<i class="cf-pouch"></i>`) : null, n = span("cf-n", x.n), xp = span("cf-xp", x.xp);
+      n.dir = "ltr"; n.style.color = (stone ? INK : PLAIN_INK)[x.tier];
+      if (pouch) {
+        line.append(pouch);
+        if (!still()) { // (beside it, then behind it, and it swallows; all in the strip's own height)
+          const far = document.documentElement.dir === "rtl" ? -42 : 42;
+          img.style.visibility = "hidden";
+          move(img, [{ visibility: "visible", transform: "none" }, { visibility: "visible", transform: "none", offset: 0.55 }, { visibility: "visible", transform: `translate(${far}px, 2px)` }], 420, 12, { easing: "steps(12)" });
+          move(pouch, [{ backgroundPositionX: "-36px" }, { backgroundPositionX: "-36px" }], 420, 1);
+          move(pouch, [{ backgroundPositionX: "-72px" }, { backgroundPositionX: "-72px" }], 120, 1, { delay: 420, fill: "none" });
+        }
+      }
+      line.append(...(x.n ? [n] : []), ...(x.xp ? [xp] : []));
+      for (const e of [n, xp]) move(e, [{ transform: "translateY(6px)", opacity: 0 }, { transform: "none", opacity: 1 }], 120, 3, { delay: pouch ? 420 : 0 });
+    }
     return line;
   }
   function plate(x) {
-    const line = h(`<div class="cf-line cf-plate"><div class="cf-words" dir="auto"><b></b><span></span></div></div>`);
-    line.prepend(image(x.art));
-    const b = line.querySelector("b"), s = line.querySelector("span");
-    b.textContent = t(TIERS[x.tier].name); b.style.color = INK[x.tier];
-    s.textContent = x.text;
-    if (x.tier >= LEGENDARY) {
-      line.classList.add("gold");
-      line.style.setProperty("--cf-gold", `url("${pic(GOLD, { o: "#2e222f", w: "#fbff86", y: "#f9c22b", g: "#f79617", n: "#cd683d", e: "#2e222f", f: "#3e3546" })}")`);
-      if (!still()) for (const [l, tp, at] of [["6%", "-6px", 0.1], ["94%", "2px", 0.3], ["70%", "-6px", 0.5], ["28%", "32px", 0.6]]) { const k = h(`<i class="cf-spark"></i>`); k.style.cssText = `left:${l};top:${tp};--at:${at}s;background-image:url("${pic(SPARK, { w: "#fbff86", y: "#ffffff" })}")`; line.append(k); }
-    }
+    const line = h(`<div class="cf-line cf-plate"><div class="cf-words" dir="auto"></div></div>`), w = line.firstChild;
+    line.prepend(picture(x));
+    const rank = document.createElement("b"), name = document.createElement("span");
+    rank.textContent = x.note ? x.sub || "" : [t(TIERS[x.tier].name), x.sub].filter(Boolean).join(" · ");
+    name.textContent = x.text;
+    if (stone) { w.append(name, ...(rank.textContent ? [rank] : [])); if (!x.note) rank.style.color = ON_PAPER[x.tier]; line.style.setProperty("--cf-plate", `url("${plateOf(x.note ? 0 : x.tier)}")`); }
+    else { w.append(...(rank.textContent ? [rank] : []), name); rank.style.color = x.note ? "" : PLAIN_INK[x.tier]; }
+    if (stone && x.tier >= LEGENDARY && !still()) for (const [l, tp, at] of [["calc(100% - 18px)", "-12px", 0.3], ["-14px", "14px", 0.8], ["calc(100% - 18px)", "14px", 1.3]]) { const g = h(`<i class="cf-glint"></i>`); g.style.cssText = `left:${l};top:${tp};--at:${at}s`; line.append(g); }
     move(line, [{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }], 180, 5);
     return line;
   }
+  /** The words smaller until all of them are in the strip: never cut. */
+  function fit(el, x) {
+    const line = el.firstChild, w = line.querySelector(".cf-words");
+    if (!w || x.n) { // (beside a task's tablet a long word for XP has no room: smaller, then left out; the number of the find stays)
+      const xp = line.querySelector(".cf-xp"), wide = () => line.scrollWidth > line.clientWidth + 1 || line.scrollWidth > el.clientWidth;
+      for (let s = 11; xp && wide() && s >= 9; s--) xp.style.fontSize = `${s}px`;
+      if (xp && wide()) xp.remove();
+      return;
+    }
+    const over = () => line.scrollWidth > line.clientWidth + 1 || w.scrollWidth > w.clientWidth + 1 || line.offsetWidth > el.clientWidth;
+    for (let s = 13; over() && s >= 7; s--) { w.style.fontSize = `${s}px`; if (s < 11) w.style.fontFamily = "var(--ui-font)"; for (const b of w.querySelectorAll("b")) b.style.fontSize = "1em"; }
+  }
   function next() {
     if (now || !queue.length) return;
-    const x = queue.shift(), big = LOOK.plates && x.tier >= RARE;
-    const el = h(`<div class="cf${wrap ? "" : " plain"}"></div>`);
-    if (big) { el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); } else el.setAttribute("aria-hidden", "true"); // (read out from Rare up: one after every card would talk over the words)
-    host.append(el);
-    lay(el);
-    el.append(big ? plate(x) : small(x));
-    if (big) { const w = el.querySelector(".cf-words"), line = el.firstChild; for (const c of ["tight", "tighter"]) if (line.scrollWidth > el.clientWidth) w.classList.add(c); }
-    const keep = setInterval(() => (el.isConnected ? lay(el) : clearInterval(keep)), 50);
-    now = { x, el, end: 0 };
-    const mine = now;
-    now.gone = () => { clearInterval(keep); el.remove(); const l = rv.querySelector(".cf-says"); if (l) l.classList.remove("cf-says"); if (now === mine) now = null; next(); };
-    now.end = setTimeout(mine.gone, showFor(x.tier));
+    const x = queue.shift(), at = home();
+    if (!at) { queue = []; return; }
+    const el = h(`<div class="cf${stone ? "" : " plain"}${x.plate ? " big" : ""}" aria-hidden="true" translate="no"></div>`);
+    el.append(x.plate ? plate(x) : small(x));
+    at.append(el);
+    if (!stone) at.classList.add("cf-in");
+    if (stone && x.plate) wrap.classList.add("cf-up"); // (the task's tablet makes room meanwhile: railtask.js)
+    fit(el, x);
+    if (x.plate) spoken.textContent = [x.text, x.note ? x.sub : t(TIERS[x.tier].name)].filter(Boolean).join(". ");
+    const mine = now = { x, end: 0, gone() { clearTimeout(mine.end); el.remove(); at.classList.remove("cf-in"); wrap.classList.remove("cf-up"); if (now === mine) now = null; next(); } };
+    mine.end = setTimeout(mine.gone, x.ms || showFor(x.tier));
   }
+  function show(x) {
+    queue = lined(queue, x);
+    if (now && !now.x.plate && !(x.after && now.x.after === x.after)) now.gone(); else next();
+  }
+  let turn = 0;
   return {
-    /** What `lucky` (loot.js rollAnswer) found, and the XP of the answer. */
-    find(lucky, xp) {
-      const rolled = lucky && lucky.rolled, v = rolled ? rewardView(lucky.reward) : null, tier = rolled ? lucky.tier : 0;
-      if (!rolled && !xp) return;
+    /** An answer: what `lucky` (loot.js rollAnswer) found, its XP, and `notes` [{art, text, sub, plate, list}] about it. */
+    find(lucky, xp, notes = []) {
+      const rolled = lucky && lucky.rolled, v = rolled ? rewardView(lucky.reward) : null, tier = rolled ? lucky.tier : 0, after = ++turn;
+      if (rolled) keep(place, { tier, grants: ((lucky.reward && lucky.reward.grants) || []).map((g) => ({ ...g })) });
+      for (const n of notes) if (n.list) keep(place, { note: true, art: n.art, text: n.text, sub: n.sub || "" });
       const g = rolled && lucky.reward && lucky.reward.grants[0];
-      const x = { tier, art: v && v.art ? v.art : "icon/xp", text: v ? v.text : "", n: g ? `+${(g.n || 1).toLocaleString()}` : "", xp: xp ? t("+{0} XP", xp) : "" };
-      queue = queue.filter((q) => q.tier >= RARE); // (small ones never pile up: the newest is the one shown)
-      queue.push(x);
-      if (now && now.x.tier < RARE) { clearTimeout(now.end); now.gone(); } else next();
+      if (rolled || (xp && !notes.length)) show({ tier, after, plate: tier >= RARE, art: (v && v.art) || "icon/xp", text: v ? v.lines.join(" · ") : "", n: g ? `+${(g.n || 1).toLocaleString()}` : "", xp: xp ? t("+{0} XP", xp) : "" });
+      for (const n of notes) show({ note: true, tier: 0, after, ms: n.plate ? PLATE_MS : SMALL_MS, ...n });
     },
-    stop() { queue = []; if (now) { clearTimeout(now.end); now.gone(); } },
+    /** A catch or a crop: `make()` gives its picture, 32 x 32; `sub` a line for the list, `news` a word or two of it for now. */
+    got({ tier, name, sub = "", news = "", make }) {
+      keep(place, { tier, name, sub, make });
+      show({ tier, after: ++turn, plate: true, ms: showFor(Math.max(RARE, tier)), text: name, sub: news, make });
+    },
+    place,
   };
 }

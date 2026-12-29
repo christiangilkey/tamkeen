@@ -41,6 +41,7 @@ import {
   REEL_LEN, UNTIL_TAPPED, catchHold, catchShow, reelLuck, reelPull, reelsFor,
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
+import { calmFinds } from "./calmfinds.js";
 import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
 import { shownCues } from "./cue.js";
 import { listOf, markCue, openCueBox, ringsFor } from "./cue-ui.js";
@@ -1046,13 +1047,13 @@ export function openPond(opts = {}) {
         await wait(700);
         if (closed) return;
       }
-      const whole = guard || got.fish.t >= EPIC;
+      const whole = guard || got.fish.t >= EPIC, told = feature("calm_finds"); // (calm_finds: the card under the pond says the catch, showCatch; nothing lies over it)
       // (a big one takes the whole pond, bar and all: on a phone the scene alone is too small for it)
-      const shown = reveal($(whole ? ".fish" : ".fish-stage"), { ...(roll && roll.rolled ? roll : {}), rolled: true, tier: got.fish.t, reward: null },
+      const shown = told ? null : reveal($(whole ? ".fish" : ".fish-stage"), { ...(roll && roll.rolled ? roll : {}), rolled: true, tier: got.fish.t, reward: null },
         { art: fishTile(got.fish.sp, got.fish.t), title: guard ? t("Pond guardian: {0}", t(fish.name)) : t(fish.name), text: [got.fish.cm.toLocaleString(), "cm"].join(" "), top: 10,
           ...(guard ? { mode: "show" } : {}) });
       lootOpen = shown;
-      await shown.landed;
+      if (shown) await shown.landed;
       fishSprite(got.fish.sp, got.fish.t).then((s) => { if (sc.fish) sc.fish.sprite = s; }); // (now in its tier's colours)
       if (whole) await shown; // (a big one holds the scene until it is tapped away)
       lootOpen = null;
@@ -1264,7 +1265,9 @@ export function openPond(opts = {}) {
       const what = got.newKind ? t("New fish!") : got.longest ? t("Your longest yet") : got.newTier ? t("New in your Fishdex") : "";
       const told = { art: fishTile(sp, tier), title: guard ? t("Pond guardian: {0}", t(fish.name)) : t(fish.name),
         text: [[got.fish.cm.toLocaleString(), "cm"].join(" "), what].filter(Boolean).join(" · "), top: 10, mode: "show" };
-      if (show === "whole") {
+      if (feature("calm_finds")) { // (said small beside the cards, never over the pond, and nothing waits for it: calmfinds.js; again in the list at the end)
+        calmFinds($(".fish-stage")).got({ tier, name: told.title, sub: told.text, news: what, make: () => fishTile(sp, tier) });
+      } else if (show === "whole") {
         if (rp.quiet) await rp.quiet(); // (a spot check being answered is finished first: the fish is held up meanwhile)
         if (closed) return null;
         const shown = reveal(wrap, { rolled: true, tier, reward: null }, { ...told, hold: UNTIL_TAPPED });

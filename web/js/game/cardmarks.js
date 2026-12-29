@@ -11,23 +11,7 @@
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
-import { FIN } from "./advcombat.js";
-
-/**
- * How many of the player's own cards pressing this move opens now: 0 for none.
- *   s      the move as the screen has it (livebattle.js movesView: kind, finish)
- *   fin    {got, need} while the foe aimed at is worn down, or null
- *   own    this battle asks the player's own cards (Adventure, the wild, champions, rentals, a raid of cards); a battle
- *          between people asks a question with four answers instead, and no card is promised there
- *   free   its attacks are free (Adventure's finishing moves are on)
- */
-export function cardsFor(s, { fin = null, own = false, free = false } = {}) {
-  if (!own) return 0;
-  if (fin && s.finish) return Math.max(1, fin.need - fin.got);
-  return free && s.kind === "attack" ? 0 : 1;
-}
-/** Where along the foe's bar it is worn down, 1 full to 0 empty: a guardian's breaks, another foe's one line. */
-export const linesOf = (foe) => (!foe || !foe.fin ? [] : foe.boss ? FIN.breaks : [foe.fin.line]);
+import { cardsFor, darkOf, linesOf } from "./cardrules.js";
 
 const C = { o: "#2e222f", p: "#d4ac6a", l: "#fdcbb0", s: "#ab947a", r: "#9e4539" };
 const CARD = ["ooooooooo", "ollllllpo", "olppppppo", "olprrrppo", "olpppppso", "olprrpppo", "olpppppso", "olppppsso", "opppsssso", "ooooooooo"];
@@ -49,19 +33,63 @@ const STYLE = `
 .cm-far { position: absolute; z-index: 4; left: calc(3 * var(--art)); right: calc(3 * var(--art)); top: calc(13 * var(--art)); display: none; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 700 14px/1 var(--fun-font); text-align: center; pointer-events: none; }
 .cm-far i { width: calc(12 * var(--art)); height: calc(9 * var(--art)); background: var(--cm-far) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cards-hand .cm-toofar .lh-card { translate: 0 calc(5 * var(--art)); }
-.cards-hand .cm-toofar .lh-card::after { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(46, 34, 47, .68); }
+/* (the card's own drawings in the palette's dark colours, no see-through layer over them: darken) */
+.cards-hand .lb-move.cm-toofar:not(.resting) .lh-card.lh-card { background-image: var(--cm-face, var(--lh-face)); }
+.cards-hand .cm-toofar:not(.resting) .lh-pic { background-image: var(--cm-pic, var(--lh-pic)); } .cards-hand .cm-toofar:not(.resting) .lh-seal { background-image: var(--cm-seal, var(--lh-seal)); }
+.cards-hand.cm-on .lb-move.cm-toofar.cm-toofar:not(.resting) .lh-card :is(strong, .lb-cd, .lh-rest) { color: #c7dcd0; }
+.cards-hand .cm-ask.held { display: none; } .cards-hand .cm-held .cm-ask.held { display: flex; }
 .cards-hand .cm-toofar .cm-far { display: flex; }
 .cards-hand .cm-toofar .cm-ask { display: none; }
 .cards-hand .resting :is(.cm-ask, .cm-far) { display: none; }
 .cards-hand .cm-finish .lh-card { translate: 0 calc(-3 * var(--art)); box-shadow: 0 0 0 var(--art) #2e222f, 0 0 0 calc(2 * var(--art)) #f9c22b, 0 0 0 calc(3 * var(--art)) #2e222f; }
 .cards-hand .cm-finish .lb-cd.lb-cd { color: var(--papyrus-ink); font-family: var(--fun-font); font-size: 14px !important; }
 /* (its strength stays ink: the card itself says it) */
-.cards-hand.cm-on .lb-move.far .lb-cd.lb-cd { color: var(--papyrus-ink); }
+.cards-hand.cm-on .lb-move.far:not(.cm-toofar) .lb-cd.lb-cd { color: var(--papyrus-ink); }
 .cm-bar { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .cm-bar u { position: absolute; top: calc(50% - 5 * var(--art)); width: calc(9 * var(--art)); height: calc(10 * var(--art)); margin-inline-start: calc(-4.5 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cm-bar u.past { opacity: .35; }
 .live-wrap.stone.stone.stone[data-boss="yes"].cm-on .lb-card.foe .hud-bar::after { display: none; }
 `;
+
+const shades = new Map(); // (picture -> its dark one, made once)
+function shade(css) {
+  const m = /url\(["']?(.*?)["']?\)/.exec(css || "");
+  if (!m) return Promise.resolve("");
+  if (!shades.has(m[1])) {
+    shades.set(m[1], new Promise((ok) => {
+      const i = new Image();
+      i.onload = () => {
+        const c = Object.assign(document.createElement("canvas"), { width: i.naturalWidth, height: i.naturalHeight }), g = c.getContext("2d"), seen = new Map();
+        g.drawImage(i, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (let k = 0; k < p.length; k += 4) if (p[k + 3]) { const q = (p[k] << 16) | (p[k + 1] << 8) | p[k + 2]; if (!seen.has(q)) seen.set(q, darkOf([p[k], p[k + 1], p[k + 2]])); [p[k], p[k + 1], p[k + 2]] = seen.get(q); }
+        g.putImageData(d, 0, 0);
+        ok(`url("${c.toDataURL()}")`);
+      };
+      i.onerror = () => ok("");
+      i.src = m[1];
+    }));
+  }
+  return shades.get(m[1]);
+}
+function darken(card) {
+  const s = getComputedStyle(card);
+  for (const k of ["face", "pic", "seal"]) {
+    const from = s.getPropertyValue(`--lh-${k}`);
+    if (card.dataset[`cm${k}`] === from.slice(-60)) continue;
+    card.dataset[`cm${k}`] = from.slice(-60);
+    shade(from).then((u) => { if (u) card.style.setProperty(`--cm-${k}`, u); });
+  }
+}
+/** Once on this device, in a fight's first quiet seconds: what the small card means. */
+let told = false;
+export function sayOnce(el, v, own) {
+  if (told || !own || !el.stSay) return;
+  told = true;
+  try { if (localStorage.getItem("tamkeenCardMarks")) return; localStorage.setItem("tamkeenCardMarks", "1"); } catch { return; }
+  const free = !!v.adv && "finish" in v.adv;
+  el.stSay(!free ? t("The small card on a move: using it asks a flashcard.") : v.adv.chosen ? t("A small card on a move means it asks a flashcard. Holding an attack asks one too.") : t("A small card on a move means it asks a flashcard. The others are free."), 6500);
+}
 
 /** For the battle's screen `el` (.live-wrap). paint(moves, v, facts): `moves` as livebattle-ui.js keeps them. */
 export function cardMarks(el) {
@@ -69,9 +97,14 @@ export function cardMarks(el) {
   el.classList.add("cm-on");
   el.style.setProperty("--cm-card", pic(CARD, C));
   el.style.setProperty("--cm-far", pic(FAR, { o: "#2e222f", w: "#ffffff", y: "#f9c22b" }));
-  let bars = "";
+  let bars = "", none = false;
   return {
+    /** No foe is about: no card warns, and none is held back. */
+    nobody: () => none,
+    /** An attack is being held down that asks a card once it is full (Adventure): its card wears the mark meanwhile. */
+    held: (btn, on) => btn.classList.toggle("cm-held", on),
     paint(moves, v, { own, nobody }) {
+      none = nobody;
       const fin = v.adv && v.adv.finish ? v.adv.finish : null, free = !!v.adv && "finish" in v.adv;
       for (const m of moves) {
         const s = m.id && v.moves.find((x) => x.id === m.id), card = m.btn.querySelector(".lh-card");
@@ -80,9 +113,10 @@ export function cardMarks(el) {
         if (m.marked === key && card.querySelector(".cm-far")) continue;
         m.marked = key;
         card.querySelector(".cm-ask")?.remove();
-        if (n) { const a = h(`<span class="cm-ask${n > 1 ? " many" : ""}"><i></i><b translate="no"></b></span>`); a.lastChild.textContent = `×${n}`; card.append(a); }
+        { const a = h(`<span class="cm-ask${n > 1 ? " many" : ""}${n ? "" : " held"}"><i></i><b translate="no"></b></span>`); a.lastChild.textContent = n > 1 ? `×${n}` : ""; card.append(a); }
         if (!card.querySelector(".cm-far")) { const f = h(`<span class="cm-far"><i></i><span></span></span>`); f.lastChild.textContent = t("Too far"); card.append(f); }
         m.btn.classList.toggle("cm-toofar", far);
+        if (far) darken(card);
         m.btn.classList.toggle("cm-finish", !!s.finish);
         m.btn.setAttribute("aria-description", [far ? t("Too far") : "", n ? (n > 1 ? t("Asks {0} flashcards", n) : t("Asks a flashcard")) : ""].filter(Boolean).join(". "));
       }

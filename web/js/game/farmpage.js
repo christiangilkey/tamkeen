@@ -24,6 +24,7 @@ import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { fitSteps, holdFigures, holdHeight } from "../components/steady.js";
+import { calmFinds } from "./calmfinds.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openFruitStall, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { orderBubble } from "./farmingame-ui.js";
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
@@ -459,6 +460,7 @@ export function openFarm({ changed = () => {} } = {}) {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
       // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
       const field = $(".farmp-field");
+      if (feature("calm_finds") && wrap.querySelector(".rv-docked")) { calmFinds(field).got({ tier: r.tier, name: `${t(crop.name)} ×${r.n}`, make: () => h(cropIcon(crop, 32)) }); paint(); return; } // (small, beside the cards: calmfinds.js)
       const shown = reveal(r.tier >= EPIC ? null : field, { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
       // (in the middle of the part of the field on screen: a wide field scrolls sideways, and the card with it)
       const card = r.tier >= EPIC ? null : field.querySelector(":scope > .loot:last-of-type");
