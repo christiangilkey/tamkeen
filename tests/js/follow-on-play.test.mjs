@@ -21,7 +21,7 @@ test("a reel's words follow the word being said again when it plays again", () =
 });
 
 test("the word popup's source menu keeps its height", () => {
-  assert.match(read("web/css/media.css"), /\.word-bubble > \.wb-srcmenu \{ flex: 0 0 auto; max-height: 75%; overflow-y: auto;/);
+  assert.match(read("web/css/media.css"), /\.wb-main > \.wb-srcmenu \{ flex: none; \}/);
 });
 
 test("a long run of words in the popup is cut to two lines, so its explanation always has room", () => {

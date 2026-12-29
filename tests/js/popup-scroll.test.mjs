@@ -10,23 +10,35 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
-test("the whole popup scrolls, its heading held at the top and its buttons at the bottom", () => {
+// The owner, 2026-12-28: "it doesn't scroll the bottom part where I can save ... they should scroll separately ... I should
+// still be able to scroll the bottom part". Two parts now: that card, and under it the buttons.
+test("two parts, each scrolling by itself: what it says, its heading held at the top, and the buttons, always there", () => {
   const css = read("web/css/media.css");
-  assert.match(css, /\.word-bubble \{ display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; \}/);
-  assert.match(css, /\.word-bubble > \.wb-head, \.word-bubble > \.wb-actions \{ flex: none; position: sticky; z-index: 1; background: var\(--surface\); \}/);
-  assert.match(css, /\.word-bubble > \.wb-head \{ top: 0; box-shadow: 0 -16px 0 var\(--surface\); \}/, "no text showing through above it");
-  assert.match(css, /\.word-bubble > \.wb-actions \{ bottom: 0; margin-top: auto; box-shadow: 0 16px 0 var\(--surface\); \}/, "nor below them");
-  assert.match(css, /\.word-bubble > \.wb-body \{ flex: 1 0 auto; \}/, "the definition is never squeezed away");
-  assert.doesNotMatch(css, /\.word-bubble > \.wb-body \{[^}]*overflow-y: auto/, "it no longer scrolls on its own");
-  assert.match(css, /\.word-bubble > \.wb-head:has\(\.wb-phrase\.open\) \{ position: static; \}/, "a long selection shown whole scrolls away");
+  assert.match(css, /\.word-bubble \{ display: flex; flex-direction: column; overflow: hidden; \}/);
+  assert.match(css, /\.wb-main, \.word-bubble > \.wb-actions \{ overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;/);
+  assert.match(css, /\.wb-main \{[^}]*flex: 0 9999 auto; min-height: var\(--wb-lines, 0px\);/, "the text gives way first, down to a few lines");
+  assert.match(css, /\.word-bubble > \.wb-actions \{ flex: 0 1 auto; min-height: 44px;/, "the buttons only after it, and never to nothing");
+  assert.match(css, /\.wb-main > \.wb-head \{ flex: none; position: sticky; top: 0;/);
+  assert.match(css, /\.wb-main > \.wb-body \{ flex: none; \}/, "the definition is never squeezed away");
+  assert.match(css, /\.wb-main > \.wb-head:has\(\.wb-phrase\.open\) \{ position: static; \}/, "a long selection shown whole scrolls away");
+  const bubble = read("web/js/components/wordbubble.js");
+  assert.match(bubble, /el\.append\(main, acts\);/, "the buttons are beside the scrolling part, not in it");
+  assert.match(bubble, /main\.append\(xpSlot\);/);
+});
+
+test("it is placed again when it grows and when the window changes", () => {
+  const bubble = read("web/js/components/wordbubble.js");
+  assert.match(bubble, /new ResizeObserver\(again\)\.observe\(el\)/);
+  assert.match(bubble, /addEventListener\("toggle", again, true\)/, "Sentence translation opened");
+  assert.match(bubble, /for \(const w of \[window, window\.visualViewport\]\) if \(w\) w\.addEventListener\("resize", onWindow\)/);
 });
 
 test("a reel's popup, short under the words, scrolls as a whole card, heading and all; its buttons strip stays", () => {
   const css = read("web/css/reels.css");
-  assert.match(css, /\.reel-pop \.word-bubble, \.reel-pop \.word-bubble\.sheet \{[^}]*display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto;/);
-  assert.match(css, /\.reel-pop \.word-bubble > \.wb-head \{ flex: none; padding: var\(--s-8\) var\(--s-12\) var\(--s-4\); position: static; box-shadow: none; \}/);
+  assert.match(css, /\.reel-pop \.wb-main \{ flex: 1 1 auto; min-height: 0; margin-inline: 0; padding-inline: 0; \}/);
+  assert.match(css, /\.reel-pop \.wb-main > \.wb-head \{ flex: none; padding: var\(--s-8\) var\(--s-12\) var\(--s-4\); position: static; box-shadow: none; \}/);
   assert.match(css, /background: var\(--media-2\); border-top: 1px solid var\(--media-line\);\n\s*box-shadow: none;/, "nothing painted over the reel's controls under the strip");
-  assert.match(css, /\.reel-pop \.word-bubble > \.wb-body \{ flex: 1 0 auto; padding: 0 var\(--s-12\) var\(--s-8\); \}/);
+  assert.match(css, /\.reel-pop \.wb-main > \.wb-body \{ flex: 1 0 auto; padding: 0 var\(--s-12\) var\(--s-8\); \}/);
   assert.match(css, /\.reel-pop \.wb-word\.wb-phrase \{ font-size: var\(--fs-16\); \}/, "a long selection's two lines a little smaller there");
   assert.match(css, /\.reel-pop \.word-bubble > \.wb-actions \{\n\s*position: absolute; left: 0; right: 0; bottom: 0;/);
 });
@@ -45,7 +57,7 @@ test("a long selection's heading is two lines at most, and a tap shows it all un
 test("a controller scrolls whichever part scrolls: the whole popup now", () => {
   const pad = read("web/js/gamepad.js");
   const fn = pad.slice(pad.indexOf("function popupScroll(dir)"), pad.indexOf("const POPUP = {"));
-  assert.match(fn, /\[b, b\.querySelector\("\.wb-body"\)\]\.find\(\(x\) => x && x\.scrollHeight > x\.clientHeight \+ 1\) \|\| b/);
+  assert.match(fn, /\[b\.querySelector\("\.wb-main"\), b, b\.querySelector\("\.wb-body"\)\]\.find\(\(x\) => x && x\.scrollHeight > x\.clientHeight \+ 1\) \|\| b/);
   // And the "Explain words with" menu is still scrolled into sight inside whichever part scrolls.
-  assert.match(read("web/js/components/wordbubble.js"), /const box = m && \[m\.closest\("\.wb-body"\), el\]\.find\(\(x\) => x\.scrollHeight > x\.clientHeight\);/);
+  assert.match(read("web/js/components/wordbubble.js"), /const box = m && main\.scrollHeight > main\.clientHeight \? main : null;/);
 });

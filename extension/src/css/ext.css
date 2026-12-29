@@ -33,7 +33,9 @@ body { font: var(--fs-14)/1.5 var(--ui-font); color: var(--ink); }
 .ln .w, .cap .w { cursor: pointer; border-radius: var(--r-s); padding: 0 .05em; transition: background-color .08s; }
 .ln .w:hover { background: var(--surface-2); }
 .ln .w.cur { background: var(--hl); color: var(--gold-ink); }
-.side-pop { flex: none; max-height: 62%; overflow: auto; }
+.side-pop { flex: none; max-height: 62%; overflow: hidden; display: flex; flex-direction: column; } /* (the popup's two parts scroll, not the whole: Save stays in reach) */
+.side-pop > * { flex: none; }
+.side-pop > .word-bubble { flex: 0 1 auto; min-height: 0; }
 .side-pop:empty { display: none; }
 .side-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--s-12); flex-wrap: wrap;
   padding: var(--s-8) var(--s-12); border-top: 1px solid var(--line); text-align: center; }
@@ -96,7 +98,7 @@ body { font: var(--fs-14)/1.5 var(--ui-font); color: var(--ink); }
 .word-bubble.docked, .tk .word-bubble { position: static; width: auto; max-width: none; max-height: none; box-shadow: none;
   animation: none; margin: 0; }
 .side-pop .word-bubble { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--surface); }
-.bar-pop .word-bubble { width: min(560px, 100%); max-height: 42vh; overflow: auto; border-radius: var(--r-s); background: var(--media-2);
+.bar-pop .word-bubble { width: min(560px, 100%); max-height: 42vh; border-radius: var(--r-s); background: var(--media-2);
   border: 1px solid var(--media-line); color: var(--media-ink); --surface: var(--media-2); --surface-2: var(--media-3); --ink: var(--media-ink); --ink-2: var(--media-ink-2); --line: var(--media-line); }
 
 /* ---------- messages ---------- */
