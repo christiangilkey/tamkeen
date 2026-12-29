@@ -23,3 +23,20 @@ c6c8308b	Anderer Ordner
 d9da27af	Alle Karten fertig
 034c2aad	Mit Übungskarten geht das Spiel weiter.
 b64c96c4	Lerne ein paar neue Wörter zum Spielen.
+e1dcac84	Noch {0} bis zum Tagesziel
+5b525e36	Du liegst etwas hinter deinem Ziel
+08682b36	Morgen warten {0} Wiederholungen
+18538d06	Einige Wörter waren heute schwer
+ab821795	Das Tagesziel ist geschafft
+f37868d1	Morgen ist ein leichter Tag
+0deaf113	Die neuen Wörter für heute sind geschafft
+33d9546f	Deine neuen Wörter stehen auf 0 pro Tag
+4d91ec22	1 Wort hinzufügen und spielen
+6798ec88	{0} Wörter hinzufügen und spielen
+200c75ac	Üben, was du kannst
+9f5a2d07	Weitere Wege
+242f4a1f	Deine nächsten Wörter werden gesucht …
+5bbf4f5e	Du bist offline. Deine eigenen Ordner gehen trotzdem.
+48ffe02b	Die Wortliste konnte nicht geladen werden.
+a0d0a9d8	Hier gibt es keine fertige Liste für dich.
+371d7500	Die Wörter konnten nicht hinzugefügt werden. Versuch es noch einmal.

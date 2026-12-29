@@ -51820,13 +51820,63 @@
   "f": "web/js/review/fillmissingview.js"
  },
  {
-  "id": "9e9ff4a7",
-  "k": "More words",
+  "id": "e1dcac84",
+  "k": "{0} left for today's goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "5b525e36",
+  "k": "You're a little behind your goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "08682b36",
+  "k": "Tomorrow has {0} reviews",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "18538d06",
+  "k": "Some words were hard today",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "ab821795",
+  "k": "Today's goal is done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "f37868d1",
+  "k": "Tomorrow is a light day",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0deaf113",
+  "k": "Today's new words are done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "33d9546f",
+  "k": "Your new words are set to 0 a day",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b64c96c4",
+  "k": "Learn a few new words to play with.",
   "f": "web/js/review/finishcard.js"
  },
  {
   "id": "7dd9aef5",
   "k": "Learn 1 new word",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "4d91ec22",
+  "k": "Add 1 word and play",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "6798ec88",
+  "k": "Add {0} words and play",
   "f": "web/js/review/finishcard.js"
  },
  {
@@ -51840,18 +51890,48 @@
   "f": "web/js/review/finishcard.js"
  },
  {
+  "id": "200c75ac",
+  "k": "Practice what you know",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "9f5a2d07",
+  "k": "More ways",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
   "id": "d9da27af",
   "k": "All cards done",
   "f": "web/js/review/finishcard.js"
  },
  {
-  "id": "034c2aad",
-  "k": "Practice cards keep the game going.",
+  "id": "242f4a1f",
+  "k": "Finding your next words…",
   "f": "web/js/review/finishcard.js"
  },
  {
-  "id": "b64c96c4",
-  "k": "Learn a few new words to play with.",
+  "id": "5bbf4f5e",
+  "k": "You're offline. Your own folders still work.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "48ffe02b",
+  "k": "The word list couldn't be loaded.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "a0d0a9d8",
+  "k": "There is no ready list for you here.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "69b2f5a2",
+  "k": "Adding the words…",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "371d7500",
+  "k": "The words couldn't be added. Try again.",
   "f": "web/js/review/finishcard.js"
  },
  {
@@ -52592,11 +52672,6 @@
  {
   "id": "a775ef48",
   "k": "Start with the 50 most common words",
-  "f": "web/js/review/startwords.js"
- },
- {
-  "id": "69b2f5a2",
-  "k": "Adding the words…",
   "f": "web/js/review/startwords.js"
  },
  {

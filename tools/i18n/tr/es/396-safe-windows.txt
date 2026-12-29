@@ -23,3 +23,20 @@ c6c8308b	Otra carpeta
 d9da27af	Todas las tarjetas hechas
 034c2aad	Con las tarjetas de práctica el juego sigue.
 b64c96c4	Aprende unas pocas palabras nuevas para jugar.
+e1dcac84	Faltan {0} para la meta de hoy
+5b525e36	Vas un poco por detrás de tu meta
+08682b36	Mañana hay {0} repasos
+18538d06	Hoy algunas palabras costaron
+ab821795	La meta de hoy está hecha
+f37868d1	Mañana es un día ligero
+0deaf113	Las palabras nuevas de hoy están hechas
+33d9546f	Tus palabras nuevas están en 0 al día
+4d91ec22	Añadir 1 palabra y jugar
+6798ec88	Añadir {0} palabras y jugar
+200c75ac	Practica lo que ya sabes
+9f5a2d07	Más formas
+242f4a1f	Buscando tus próximas palabras…
+5bbf4f5e	Estás sin conexión. Tus carpetas siguen funcionando.
+48ffe02b	No se pudo cargar la lista de palabras.
+a0d0a9d8	Aquí no hay una lista preparada para ti.
+371d7500	No se pudieron añadir las palabras. Inténtalo de nuevo.

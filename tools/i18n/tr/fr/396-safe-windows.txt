@@ -23,3 +23,20 @@ c6c8308b	Autre dossier
 d9da27af	Toutes les cartes sont faites
 034c2aad	Les cartes d'entraînement font durer le jeu.
 b64c96c4	Apprenez quelques nouveaux mots pour jouer.
+e1dcac84	Encore {0} pour l'objectif du jour
+5b525e36	Vous êtes un peu en retard sur votre objectif
+08682b36	Demain : {0} révisions
+18538d06	Certains mots étaient difficiles aujourd'hui
+ab821795	L'objectif du jour est atteint
+f37868d1	Demain est une journée légère
+0deaf113	Les nouveaux mots du jour sont faits
+33d9546f	Vos nouveaux mots sont réglés sur 0 par jour
+4d91ec22	Ajouter 1 mot et jouer
+6798ec88	Ajouter {0} mots et jouer
+200c75ac	Pratiquer ce que vous savez
+9f5a2d07	Autres façons
+242f4a1f	Recherche de vos prochains mots…
+5bbf4f5e	Vous êtes hors ligne. Vos dossiers fonctionnent toujours.
+48ffe02b	La liste de mots n'a pas pu être chargée.
+a0d0a9d8	Aucune liste prête pour vous ici.
+371d7500	Les mots n'ont pas pu être ajoutés. Réessayez.

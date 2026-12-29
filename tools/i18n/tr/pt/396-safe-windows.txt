@@ -23,3 +23,20 @@ c6c8308b	Outra pasta
 d9da27af	Todos os cartões feitos
 034c2aad	Com os cartões de prática o jogo continua.
 b64c96c4	Aprenda algumas palavras novas para jogar.
+e1dcac84	Faltam {0} para a meta de hoje
+5b525e36	Você está um pouco atrás da sua meta
+08682b36	Amanhã há {0} revisões
+18538d06	Algumas palavras foram difíceis hoje
+ab821795	A meta de hoje está cumprida
+f37868d1	Amanhã é um dia leve
+0deaf113	As palavras novas de hoje estão feitas
+33d9546f	Suas palavras novas estão em 0 por dia
+4d91ec22	Adicionar 1 palavra e jogar
+6798ec88	Adicionar {0} palavras e jogar
+200c75ac	Praticar o que você sabe
+9f5a2d07	Mais formas
+242f4a1f	Procurando suas próximas palavras…
+5bbf4f5e	Você está sem conexão. Suas pastas ainda funcionam.
+48ffe02b	Não foi possível carregar a lista de palavras.
+a0d0a9d8	Não há uma lista pronta para você aqui.
+371d7500	Não foi possível adicionar as palavras. Tente de novo.

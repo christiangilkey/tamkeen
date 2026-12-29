@@ -23,3 +23,20 @@ c6c8308b	Laing folder
 d9da27af	Human na ang tanang card
 034c2aad	Ang mga card sa praktis magpadayon sa dula.
 b64c96c4	Pagkat-on og pipila ka bag-ong pulong nga magamit sa dula.
+e1dcac84	{0} pa ang nahabilin sa tumong karong adlawa
+5b525e36	Naulahi ka og gamay sa imong tumong
+08682b36	Ugma adunay {0} ka pagrepaso
+18538d06	Lisod ang pipila ka pulong karong adlawa
+ab821795	Nahuman na ang tumong karong adlawa
+f37868d1	Gaan ang adlaw ugma
+0deaf113	Nahuman na ang bag-ong mga pulong karong adlawa
+33d9546f	0 kada adlaw ang imong bag-ong mga pulong
+4d91ec22	Idugang ang 1 ka pulong ug dula
+6798ec88	Idugang ang {0} ka pulong ug dula
+200c75ac	Praktisa ang imong nahibaloan
+9f5a2d07	Dugang mga paagi
+242f4a1f	Gipangita ang imong sunod nga mga pulong…
+5bbf4f5e	Offline ka. Mogana gihapon ang imong kaugalingong mga folder.
+48ffe02b	Dili ma-load ang listahan sa mga pulong.
+a0d0a9d8	Walay andam nga listahan para nimo dinhi.
+371d7500	Wala madugang ang mga pulong. Sulayi pag-usab.

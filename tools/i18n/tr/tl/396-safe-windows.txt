@@ -23,3 +23,20 @@ c6c8308b	Ibang folder
 d9da27af	Tapos na ang lahat ng card
 034c2aad	Itinutuloy ng mga card sa pagsasanay ang laro.
 b64c96c4	Matuto ng ilang bagong salita para makapaglaro.
+e1dcac84	{0} pa para sa layunin ngayong araw
+5b525e36	Medyo nahuhuli ka sa layunin mo
+08682b36	May {0} repaso bukas
+18538d06	May mahihirap na salita ngayong araw
+ab821795	Tapos na ang layunin ngayong araw
+f37868d1	Magaan ang araw bukas
+0deaf113	Tapos na ang mga bagong salita ngayong araw
+33d9546f	Nakatakda sa 0 bawat araw ang mga bagong salita mo
+4d91ec22	Magdagdag ng 1 salita at maglaro
+6798ec88	Magdagdag ng {0} salita at maglaro
+200c75ac	Sanayin ang alam mo na
+9f5a2d07	Iba pang paraan
+242f4a1f	Hinahanap ang mga susunod mong salita…
+5bbf4f5e	Offline ka. Gumagana pa rin ang sarili mong mga folder.
+48ffe02b	Hindi ma-load ang listahan ng salita.
+a0d0a9d8	Walang nakahandang listahan para sa iyo rito.
+371d7500	Hindi naidagdag ang mga salita. Subukan ulit.

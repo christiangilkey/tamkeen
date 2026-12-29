@@ -3627,7 +3627,7 @@ export function runLiveBattle(setup, vocab) {
     if (w.open && !windowUp) { held.clear(); if (pressing) stopHold(); pointer = null; } // (a key or a finger let go over the window is never told here)
     windowUp = w.open;
     // (all cards done: the picture above the card says that the fight waits; with others the shield's own sign is there)
-    const waits = w.open && ALONE && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
+    const waits = ALONE && !b.over && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
     if (waits !== !!pausedSign) {
       if (pausedSign) { pausedSign.remove(); pausedSign = null; } else {
         pausedSign = h(`<div class="lb-paused" role="status"><i aria-hidden="true"></i><span></span></div>`);

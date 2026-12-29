@@ -23,3 +23,20 @@ c6c8308b	Un'altra cartella
 d9da27af	Tutte le schede fatte
 034c2aad	Con le schede di esercizio il gioco continua.
 b64c96c4	Impara qualche parola nuova con cui giocare.
+e1dcac84	Ne mancano {0} per l'obiettivo di oggi
+5b525e36	Sei un po' indietro rispetto all'obiettivo
+08682b36	Domani ci sono {0} ripassi
+18538d06	Oggi alcune parole erano difficili
+ab821795	L'obiettivo di oggi è raggiunto
+f37868d1	Domani è una giornata leggera
+0deaf113	Le parole nuove di oggi sono finite
+33d9546f	Le parole nuove sono impostate a 0 al giorno
+4d91ec22	Aggiungi 1 parola e gioca
+6798ec88	Aggiungi {0} parole e gioca
+200c75ac	Esercitati su ciò che sai
+9f5a2d07	Altri modi
+242f4a1f	Cerco le tue prossime parole…
+5bbf4f5e	Sei offline. Le tue cartelle funzionano comunque.
+48ffe02b	Impossibile caricare l'elenco di parole.
+a0d0a9d8	Qui non c'è un elenco pronto per te.
+371d7500	Impossibile aggiungere le parole. Riprova.
