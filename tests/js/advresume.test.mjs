@@ -136,6 +136,7 @@ test("a guardian's own place (adv_boss_places): left on the way in, in the fight
     again(w.a, "armed");
     walkIn(w.a);
     run(w.a, (a) => a.place.state === "enter" && a.place.t > 0.8);
+    if (w.a.place.slim) { const b = again(w.a, "enter"); run(b, (x) => x.over); assert.ok(b.won, area); continue; } // (a hidden place without a boss: on the way on, and the area ends, won)
     run(again(w.a, "enter"), (a) => a.place.state === "arena" && a.foes.some((f) => f.id === a.guardian));
     run(w.a, (a) => a.place.state === "arena");
     for (let k = 0; k < 60; k++) { for (const f of w.a.inst.mine) f.hp = f.max; AB.step(w.a, 1 / 30); }
