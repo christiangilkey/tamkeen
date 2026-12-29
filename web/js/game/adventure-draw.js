@@ -307,8 +307,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       DRESS.ground(v, now, t); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
     }
   }
-  /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
-  function ground(v, now) {
+  /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. `cards()`: the battle's small
+   * cards that lie under the warnings, drawn once the floor of a boss's own place is down. */
+  function ground(v, now, cards = null) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
@@ -319,6 +320,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me); // (prototype adv_boss_places)
+    if (cards) cards();
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());

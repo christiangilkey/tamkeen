@@ -38,7 +38,7 @@ test("the dresser and the Hungry tag open the same sheets", () => {
 
 test("Dress up keeps the wearing rules: an egg a hat and a back item only, a winged creature nothing on its back", () => {
   assert.match(ui, /export const slotsFor = \(c\) => \(isEggNow\(c\) \? \["hat", "back"\] : ORDER\);/);
-  assert.match(ui, /return wearProblem\(c, anyBack\) === "wings" \? "wings" : "";/);
+  assert.match(ui, /return wearProblem\(c, \{ id: `\$\{slot\}\/x`, slot \}\);/, "a whole slot by the same rules (wings; no place for a shirt)");
   assert.match(ui, /const cant = worn \? "" : wearProblem\(c, it\);/, "every item is checked by rules.wearProblem");
   assert.match(ui, /reshape\(game, index, \{ variant: o\.id \}\);/, "colourings through rules.reshape");
 });

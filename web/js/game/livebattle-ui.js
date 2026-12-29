@@ -893,17 +893,21 @@ export function runLiveBattle(setup, vocab) {
     const lv = lightLevel(now);
     litNow = lv !== "off";
     const cardUnder = !!SHOWS && SHOWS.on() && warned() && overWarning(SHOWS.box()); // (never over a warning: where it stands on one it goes under; elsewhere it lies over the dark and the trees, in its own light)
-    if (cardUnder) smallCards();
     const foesUnder = !!FOECARDS && warned(); // (a foe's own warning too: its card never lies over one)
-    if (foesUnder) foeCards(now);
     const joinUnder = !!JOINS && JOINS.on() && warned();
-    if (joinUnder) JOINS.draw(ctx);
     const othersUnder = !!OTHERS && warned();
-    if (othersUnder) otherCards();
+    const cardsUnder = () => {
+      if (cardUnder) smallCards();
+      if (foesUnder) foeCards(now);
+      if (joinUnder) JOINS.draw(ctx);
+      if (othersUnder) otherCards();
+    };
+    const floored = !!(RAID && ADVDRAW && v.adv && v.adv.place); // (a boss's own place lays a floor of its own, Blank Page's white one: the cards lie on that, and still under what he marks on it)
+    if (!floored) cardsUnder();
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
-    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); }
+    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now, floored ? cardsUnder : null); ADVDRAW.slabs(v, now, seen); }
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (BELOW && v.adv) v.adv.shine = shineNow();
