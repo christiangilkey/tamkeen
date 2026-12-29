@@ -136,12 +136,12 @@ const LOOSE = new Set(["red_sand", "sand", "rubble", "scorched_floor"]), ONTO = 
 export function driftOver(plan, x0, y0, w, h, ground, put) {
   const { map, cols, rows, seed } = plan, id = (x, y) => map.tiles[Math.max(0, Math.min(rows - 1, y)) * cols + Math.max(0, Math.min(cols - 1, x))]; let any = false;
   for (let ty = y0 >> 4; ty * T < y0 + h; ty++) for (let tx = x0 >> 4; tx * T < x0 + w; tx++) {
-    if (!ONTO.has(id(tx, ty))) continue;
-    const paved = id(tx, ty) === "cobbles", by = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = id(tx + i, ty + j); if (paved ? q === "snow" : LOOSE.has(q)) by.push([i, j, q]); } if (!by.length) continue;
+    const own = id(tx, ty), mark = own === "scorched_floor"; if (!ONTO.has(own) && !mark) continue; // (a scorch mark lies on the flags: they run on under its own tile, groundjoin.js)
+    const paved = id(tx, ty) === "cobbles", by = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = id(tx + i, ty + j); if (paved ? q === "snow" : LOOSE.has(q) || (mark && q === "scorched_floor")) by.push([i, j, q]); } if (!by.length) continue;
     const at = (u, k) => { const t = u - k; return t <= -1.5 || t >= 1.5 ? 0 : t < -0.5 ? 0.5 * (1.5 + t) * (1.5 + t) : t <= 0.5 ? 0.75 - t * t : 0.5 * (1.5 - t) * (1.5 - t); };
     const lies = (X, Y) => { const u = (X + 0.5) / T - 0.5 - tx, v = (Y + 0.5) / T - 0.5 - ty; let k = 0; for (const [i, j] of by) k += at(u, i) * at(v, j); return k + (soft(seed + 131, X, Y, 9) - 0.5) * 0.14 + (soft(seed + 132, X, Y, 3) - 0.5) * 0.06 > 0.24; };
     for (let Y = Math.max(y0, ty * T); Y < Math.min(y0 + h, ty * T + T); Y++) for (let X = Math.max(x0, tx * T); X < Math.min(x0 + w, tx * T + T); X++) {
-      if (!lies(X, Y)) { if (lies(X, Y - 1)) { put(X, Y, null); any = true; } continue; } // (its thin shadow on the floor)
+      if (!lies(X, Y)) { if (!mark && lies(X, Y - 1) && !by.every((q) => q[2] === "scorched_floor")) { put(X, Y, null); any = true; } continue; } // (its thin shadow on the floor)
       let best = by[0], bk = -1; for (const q of by) { const k = at((X + 0.5) / T - 0.5 - tx, q[0]) * at((Y + 0.5) / T - 0.5 - ty, q[1]); if (k > bk) { bk = k; best = q; } }
       put(X, Y, ground(best[2], X, Y)); any = true;
     }

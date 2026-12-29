@@ -600,7 +600,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
         let im = null; const P = patches(p.seed, x0, y0, w, h);
         driftOver(p, x0, y0, w, h, (id, X, Y) => { const t = tex[id]; if (!t) return null; const q = texel(t, p.seed, X, Y, 0, P), d = t.img.data; return (d[q] << 16) | (d[q + 1] << 8) | d[q + 2]; }, (X, Y, c) => {
           if (!im) im = s.getImageData(0, 0, w, h); const o = ((Y - y0) * w + X - x0) * 4, d = im.data;
-          if (c === null) { const k = near(d[o] * 0.62, d[o + 1] * 0.6, d[o + 2] * 0.68); d[o] = k >> 16; d[o + 1] = (k >> 8) & 255; d[o + 2] = k & 255; } else { d[o] = c >> 16; d[o + 1] = (c >> 8) & 255; d[o + 2] = c & 255; }
+          if (c === null) { const k = nearest(d[o] * 0.62, d[o + 1] * 0.6, d[o + 2] * 0.68); d[o] = k >> 16; d[o + 1] = (k >> 8) & 255; d[o + 2] = k & 255; } else { d[o] = c >> 16; d[o + 1] = (c >> 8) & 255; d[o + 2] = c & 255; }
         });
         if (im) s.putImageData(im, 0, 0);
       }
