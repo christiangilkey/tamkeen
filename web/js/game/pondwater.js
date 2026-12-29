@@ -9,12 +9,13 @@
 
 import { feature } from "../prototype.js";
 import * as BM from "./battlemap.js";
-import { BITS, EDGE as RIM, SURFACES, grounds, needs, paint, patches, softPlan, surfaceOf, texture } from "./softground.js";
+import { TALL_TUFTS } from "./groundrules.js";
+import { BITS, EDGE as RIM, TALL, extras, grounds, isCave, needs, paint, patches, softPlan, surfacesOf, texture } from "./softground.js";
 import { FRAME_MS, LOOP, bake, banks, finish, ring, waterShow } from "./newwater.js";
 import { worldOf } from "./softwater.js";
 import { SPOT_H, SPOT_LIFT, SPOT_W } from "./pondscenes.js";
 
-/** The spots that have the new look. The other five wait for their own water colours and grounds. */
+/** The spots that have the new look with "fish_new_look" alone; "new_ground" gives it to all six. */
 export const WHERE = new Set(["tide"]);
 /** The spot's things that have a new picture of the same size (newprops.js; props_2 of 2026-12-28): today's -> the new one. */
 const WEARS = { "battle/terrain/prop_tree_birch.png": "battle/props/tree_birch.png", "battle/terrain/prop_bush_flower.png": "battle/props/bush_flower.png" };
@@ -23,7 +24,7 @@ const POSTS = [[5, 126], [38, 126], [74, 126]];
 const EDGE = { colour: "#8fd3ff", day: 0.6, night: 0.5 }; // (a fish shadow's thin light rim: so it shows on light and dark swells alike, and after dark)
 const GLOW = 0.6; // (how bright foam, glints and the line of light stay in the darkest night)
 
-export const newLookAt = (id) => WHERE.has(id) && feature("fish_new_look");
+export const newLookAt = (id) => feature("new_ground") || (WHERE.has(id) && feature("fish_new_look"));
 
 /** The spot with its new pictures, each thing where it stood. */
 export const dressed = (spot) => ({ ...spot, props: spot.props.map((q) => (WEARS[q.art] ? { ...q, art: WEARS[q.art] } : q)) });
@@ -31,10 +32,11 @@ export const dressed = (spot) => ({ ...spot, props: spot.props.map((q) => (WEARS
 /** The new look of spot `id`, whose ground is `map`; null: the spot is drawn as it was. */
 export function pondLook(id, map, spot) {
   if (!newLookAt(id)) return null;
-  const plan = softPlan(map, BM), files = [BITS];
+  const plan = softPlan(map, BM, true), files = [BITS], large = (t) => surfacesOf(t, isCave(map)), all = [...needs(plan), ...extras(plan)], tall = plan.ids.includes("tall_grass");
+  if (tall) files.push(...TALL_TUFTS);
   plan.dry = true; // (the water is newwater.js's: no foam or shore of the old one)
   plan.anim = plan.anim.map((a, k) => a && plan.fam[k] !== "water");
-  for (const t of needs(plan)) { if (SURFACES.has(t)) files.push(surfaceOf(t), surfaceOf(t, 2)); else files.push(BM.SHEETS[t].fill); }
+  for (const t of all) files.push(...(large(t) || [BM.SHEETS[t].fill]));
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   const show = waterShow({ canvas });
   let land = null, world = null, sea = null, seaRain = false, job = null, bad = false, fish = [], outline = [], hole = null, moon = null;
@@ -46,7 +48,8 @@ export function pondLook(id, map, spot) {
     try {
       if (!land) {
         const tex = { [BITS]: dataOf(img[BITS]) };
-        for (const t of needs(plan)) tex[t] = SURFACES.has(t) ? texture(t, { fill: dataOf(img[surfaceOf(t)]), two: dataOf(img[surfaceOf(t, 2)]), snap: true }) : texture(t, { fill: dataOf(img[BM.SHEETS[t].fill]), snap: true });
+        for (const t of all) { const l = large(t); tex[t] = l ? texture(t, { fill: dataOf(img[l[0]]), two: l[1] ? dataOf(img[l[1]]) : null, snap: true }) : texture(t, { fill: dataOf(img[BM.SHEETS[t].fill]), snap: true }); }
+        if (tall) tex[TALL] = TALL_TUFTS.map((f) => dataOf(img[f]));
         world = worldOf({ map, BM, plan, tex });
         world.bottom = world.under(patches(plan.seed, -2, SPOT_LIFT - 2, SPOT_W + 4, SPOT_H + 4));
         world.posts = [...POSTS, ...(spot.props || []).filter((q) => /mooring_post/.test(q.art)).map((q) => [q.x, q.y - 1])].map(([x, y]) => ({ x, y: y + SPOT_LIFT, r: 5 }));

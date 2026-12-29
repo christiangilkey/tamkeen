@@ -18,7 +18,7 @@ import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { describe, formOf } from "./genome.js";
 import { garden } from "./idle.js";
-import { artCache, composeCreature, icon } from "./render.js";
+import { artCache, composeCreature, icon, loadImage } from "./render.js";
 import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
@@ -38,6 +38,7 @@ import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { lawn, newLand } from "./landlook.js"; // (prototype new_ground)
 import { cleanSnow } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
 import { snowFlakes } from "./theme-ui.js";
@@ -50,6 +51,7 @@ const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", wint
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
 const EDGE = 8;             // grass round the field
 const pic = artCache(); // (asks again after a failed load)
+const lawnOf = lawn(loadImage);
 const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soil, four tiles: made once, not every frame)
 
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
@@ -278,7 +280,9 @@ export function openFarm({ changed = () => {} } = {}) {
     for (let i = 0; i < plots.length; i++) states[i] = plantState(game, plots[i].key);
     states.length = plots.length;
     ctx.clearRect(0, 0, SW, SH);
-    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, (snowy ? cleanSnow((x / 16 + y / 16) % 4) : (x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
+    const field = newLand() && lawnOf(SW, SH, snowy);
+    if (field) ctx.drawImage(field, 0, 0);
+    else if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, (snowy ? cleanSnow((x / 16 + y / 16) % 4) : (x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
     // the fence round the field (its posts and rails, the planks of the farm's gate)
     const [w, hh] = size();
     const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;

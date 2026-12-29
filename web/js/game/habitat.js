@@ -87,12 +87,14 @@ import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { appAway, drew } from "./away.js";
-import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
+import { ROOF_SNOW, cleanSnow, roofSnow, snowMap, snowOf } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
 import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp, villagerHat } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
+import { HOME, clearHome, fenceOver, landOf, newLand, smoke } from "./landlook.js"; // (prototype new_ground)
+import { drawPiece, pieceOf } from "./newprops.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
@@ -853,10 +855,26 @@ export function habitat() {
   }
   /** The ground: its still layers drawn once into their own canvas (again when a picture arrives), the water over them
    * every frame, only where the window shows. */
-  let groundOf = "";
+  let groundOf = "", newGround = null;
+  /** The ground in the new look (prototype new_ground, landlook.js): false until its pictures are in (the old one meanwhile). */
+  function drawLand(now) {
+    if (!newGround) {
+      let m = sceneMap(); if (inYard()) m = clearHome(m, COTTAGE, snowOut() ? "snow" : "grass");
+      const c = document.createElement("canvas"); c.width = m.width; c.height = H; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+      newGround = { c, g, on: false, ...landOf({ map: m, want: (f) => (SHEETS_HERE.test(f) ? yimg(f) : (noteArt(view, f), yget(f))), calm, snow: snowOut(), theme: inCave() ? "cave" : m.theme }) };
+    }
+    const n = newGround, left = cam(), v = { x: left, y: 0, w: W - 1, h: H - 1 };
+    if (!n.on) { if (!n.ready() || !n.drawer.paint(n.g)) { if (!(n.asked = n.asked || now) || now - n.asked < 4000) frameGate.miss(); return false; } n.on = true; }
+    n.drawer.step(v); ctx.drawImage(n.c, -left, 0);
+    ctx.save(); ctx.translate(-left, 0); n.drawer.moving(ctx, v, now); ctx.restore();
+    if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left);
+    return true;
+  }
+  const SHEETS_HERE = /^battle\/terrain\//;
   function drawYard(now = performance.now()) {
     const which = (inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`) + (snowy() ? "+snow" : "");
-    if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
+    if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; newGround = null; }
+    if (newLand() && !inHall() && drawLand(now)) return;
     if (!yardDirty && yardHoles.length) { // painted without some pictures: hold the frame until they are in, then paint again
       if (yardHoles.some((f) => artState(f) === "loading")) frameGate.miss(); else yardDirty = true;
     }
@@ -900,6 +918,8 @@ export function habitat() {
     }
     if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left); // (the waterfall over the ledge, the stream flowing past the bridge)
   }
+  /** The new cottage's picture, once it is in and the new ground lies (else today's walls and roof). */
+  const homePic = () => (newLand() && inYard() && newGround && newGround.on ? yget(snowOut() ? HOME.snow : HOME.file) : null);
   /** A roof (the cottage's thatch, the tavern's, the hall's), put together once from its 16x16 pieces (as livebattle-ui's
    * roofImage). */
   function yardRoof(r) {
@@ -938,7 +958,9 @@ export function habitat() {
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
-    if (inYard() && snowy()) lights.push(...paneLights()); // (winter: the cottage's and the tavern's windows)
+    const home = homePic(), old = (l) => !home || l[0] > (COTTAGE.x0 + COTTAGE.w) * TILE; // (the new cottage's windows and door lantern shine every night)
+    if (home) { for (const [x, y] of HOME.panes) glow(x, y, 15, 0.5); lights.push([...HOME.lantern, 18, 0.55, HOME.foot + 3]); }
+    if (inYard() && snowy()) lights.push(...paneLights().filter(old)); // (winter: the cottage's and the tavern's windows)
     if (inYard() && treeUp(themeNow())) lights.push(...treeLights()); // (the Christmas tree's bulbs and star)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
@@ -955,6 +977,8 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
+      const piece = pieceOf(p.id), pic = piece && !(snowOut() && snowOf(PROPS[p.id].art)) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
+      if (pic) { out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {
         ctx.save();
@@ -971,7 +995,12 @@ export function habitat() {
       const [ow, oh] = info.size;
       out.push({ y: o.y + oh - 1, draw: () => ctx.drawImage(img, ((o.v || 0) * info.frames + (calm() || info.frames < 2 ? 0 : Math.floor(now / 140) % info.frames)) * ow, 0, ow, oh, o.x, o.y, ow, oh) });
     }
-    for (const r of m.roofs) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
+    const home = homePic(); // (prototype new_ground: the creature's cottage as one picture, landlook.js HOME)
+    if (home) out.push({ y: (COTTAGE.y0 + COTTAGE.h) * TILE - 1, draw: () => {
+      ctx.drawImage(home, HOME.x, HOME.y); smoke(ctx, HOME.smoke[0], HOME.smoke[1], now, calm());
+      ctx.save(); ctx.translate(0, 0); fenceOver(ctx, m, yimg, 0, COTTAGE.y0 + COTTAGE.h, 0, snowOut()); ctx.restore();
+    } });
+    for (const r of m.roofs) if (!(home && r.x0 === COTTAGE.x0 && r.y0 === COTTAGE.y0)) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
       const pic = yardRoof(r);
       if (!pic) return;
       const top = r.y0 * TILE - 10;
@@ -1046,7 +1075,7 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
-    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()), only: homePic() ? (p) => p.x > (COTTAGE.x0 + COTTAGE.w) * TILE : null }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
     if (inYard() && treeUp(themeNow())) treeScene(out, { ctx, img: yimg, now }); // (the square's Christmas tree)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)

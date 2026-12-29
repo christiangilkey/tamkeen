@@ -98,12 +98,13 @@ export function snowSprite(file, base, get) {
 export const PANES = [19, 67, 83, 531, 579, 595].map((x) => ({ x, y: 58 }));
 const PANE_FOOT = 64; // (the row their walls stand on)
 /** The panes' warm light (`out`: as snowScene's), as far up as the night is (`share`, 0 to 1). */
-export function paneScene(out, { ctx, share }) {
+export function paneScene(out, { ctx, share, only = null }) {
   if (!(share > 0)) return;
   out.push({ y: PANE_FOOT - 0.5, draw: () => {
     ctx.save();
     ctx.globalAlpha *= Math.min(1, share * 1.5);
     for (const p of PANES) {
+      if (only && !only(p)) continue;
       ctx.fillStyle = "#ffcf74"; ctx.fillRect(p.x, p.y, 6, 6);
       ctx.fillStyle = "#fff0b8"; ctx.fillRect(p.x + 1, p.y + 1, 3, 3);
       ctx.fillStyle = "#e8963c"; ctx.fillRect(p.x, p.y + 5, 6, 1);
