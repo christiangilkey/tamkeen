@@ -29630,11 +29630,6 @@
   "f": "web/js/game/bigmap.js"
  },
  {
-  "id": "24397e84",
-  "k": "Fold the map away",
-  "f": "web/js/game/bigmap.js"
- },
- {
   "id": "57e7b048",
   "k": "Show the map",
   "f": "web/js/game/bigmap.js"
@@ -29647,6 +29642,11 @@
  {
   "id": "775cc35c",
   "k": "Tap to close",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "a58850c4",
+  "k": "Hide map",
   "f": "web/js/game/bigmap.js"
  },
  {
@@ -38935,6 +38935,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "20c7c552",
+  "k": "Ready",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "4d53d952",
   "k": "Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.",
   "f": "web/js/game/livebattle-ui.js"
@@ -47300,11 +47305,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "20c7c552",
-  "k": "Ready",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "1e3a826a",
   "k": "Sound saved on this computer",
   "f": "web/js/pages/library.js"
@@ -48827,6 +48827,31 @@
  {
   "id": "dce4bd3c",
   "k": "Coming back to you",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "c46ad027",
+  "k": "Open your DLI course",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "5bbf4f5e",
+  "k": "You're offline. Your own folders still work.",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "48ffe02b",
+  "k": "The word list couldn't be loaded.",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "a0d0a9d8",
+  "k": "There is no ready list for you here.",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "588674ee",
+  "k": "Ready list: {0}",
   "f": "web/js/pages/review.js"
  },
  {
@@ -51865,11 +51890,6 @@
   "f": "web/js/review/finishcard.js"
  },
  {
-  "id": "7dd9aef5",
-  "k": "Learn 1 new word",
-  "f": "web/js/review/finishcard.js"
- },
- {
   "id": "4d91ec22",
   "k": "Add 1 word and play",
   "f": "web/js/review/finishcard.js"
@@ -51880,13 +51900,8 @@
   "f": "web/js/review/finishcard.js"
  },
  {
-  "id": "c6c8308b",
-  "k": "Another folder",
-  "f": "web/js/review/finishcard.js"
- },
- {
-  "id": "2e8d257d",
-  "k": "Find in Content",
+  "id": "7db9cef9",
+  "k": "Add new words",
   "f": "web/js/review/finishcard.js"
  },
  {
@@ -51895,33 +51910,23 @@
   "f": "web/js/review/finishcard.js"
  },
  {
-  "id": "9f5a2d07",
-  "k": "More ways",
-  "f": "web/js/review/finishcard.js"
- },
- {
   "id": "d9da27af",
   "k": "All cards done",
   "f": "web/js/review/finishcard.js"
  },
  {
+  "id": "55748f1d",
+  "k": "Find words in Content",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "7c307b1e",
+  "k": "{0} new words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
   "id": "242f4a1f",
   "k": "Finding your next words…",
-  "f": "web/js/review/finishcard.js"
- },
- {
-  "id": "5bbf4f5e",
-  "k": "You're offline. Your own folders still work.",
-  "f": "web/js/review/finishcard.js"
- },
- {
-  "id": "48ffe02b",
-  "k": "The word list couldn't be loaded.",
-  "f": "web/js/review/finishcard.js"
- },
- {
-  "id": "a0d0a9d8",
-  "k": "There is no ready list for you here.",
   "f": "web/js/review/finishcard.js"
  },
  {
@@ -51932,6 +51937,16 @@
  {
   "id": "371d7500",
   "k": "The words couldn't be added. Try again.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "43d894e5",
+  "k": "Pick some words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "7b194839",
+  "k": "About {0} reviews in the next 2 days",
   "f": "web/js/review/finishcard.js"
  },
  {
@@ -52420,11 +52435,6 @@
   "f": "web/js/review/morewords.js"
  },
  {
-  "id": "55748f1d",
-  "k": "Find words in Content",
-  "f": "web/js/review/morewords.js"
- },
- {
   "id": "19146733",
   "k": "Look in the Frequency lists, native content or any of your uploads. Add the ones you want to learn.",
   "f": "web/js/review/morewords.js"
@@ -52663,11 +52673,6 @@
   "id": "debb4e44",
   "k": "There's no ready-made list for {0} yet. On Vocab, “Add words” takes your own.",
   "f": "web/js/review/startlist.js"
- },
- {
-  "id": "c46ad027",
-  "k": "Open your DLI course",
-  "f": "web/js/review/startwords.js"
  },
  {
   "id": "a775ef48",

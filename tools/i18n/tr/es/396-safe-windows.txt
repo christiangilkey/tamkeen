@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Abrir el mapa
-24397e84	Plegar el mapa
 57e7b048	Mostrar el mapa
 ab478f3e	Mapa
 8fbe8d14	Volver al combate
@@ -16,12 +15,7 @@ df80701d	Esta expedición no se puede guardar aquí. Termina si te vas ahora.
 43de71dc	Todas las tarjetas hechas. Ahora, práctica.
 7a50e5af	Tu combate queda guardado hasta que vuelvas.
 cbbd2954	Ir a Contenido termina esta batalla: no se puede guardar.
-9e9ff4a7	Más palabras
-7dd9aef5	Aprender 1 palabra nueva
-c6c8308b	Otra carpeta
-2e8d257d	Buscar en Contenido
 d9da27af	Todas las tarjetas hechas
-034c2aad	Con las tarjetas de práctica el juego sigue.
 b64c96c4	Aprende unas pocas palabras nuevas para jugar.
 e1dcac84	Faltan {0} para la meta de hoy
 5b525e36	Vas un poco por detrás de tu meta
@@ -34,9 +28,14 @@ f37868d1	Mañana es un día ligero
 4d91ec22	Añadir 1 palabra y jugar
 6798ec88	Añadir {0} palabras y jugar
 200c75ac	Practica lo que ya sabes
-9f5a2d07	Más formas
 242f4a1f	Buscando tus próximas palabras…
 5bbf4f5e	Estás sin conexión. Tus carpetas siguen funcionando.
 48ffe02b	No se pudo cargar la lista de palabras.
 a0d0a9d8	Aquí no hay una lista preparada para ti.
 371d7500	No se pudieron añadir las palabras. Inténtalo de nuevo.
+a58850c4	Ocultar el mapa
+588674ee	Lista preparada: {0}
+7db9cef9	Añadir palabras nuevas
+7c307b1e	{0} palabras nuevas
+43d894e5	Elige algunas palabras
+7b194839	Unos {0} repasos en los próximos 2 días

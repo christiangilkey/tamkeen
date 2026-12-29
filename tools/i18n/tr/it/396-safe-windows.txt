@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Apri la mappa
-24397e84	Riduci la mappa
 57e7b048	Mostra la mappa
 ab478f3e	Mappa
 8fbe8d14	Torna allo scontro
@@ -16,12 +15,7 @@ df80701d	Questa spedizione non si può salvare qui. Finisce se esci ora.
 43de71dc	Tutte le schede fatte. Ora esercizio.
 7a50e5af	Lo scontro resta salvato finché non torni.
 cbbd2954	Andare in Contenuti termina questa battaglia: non si può salvare.
-9e9ff4a7	Altre parole
-7dd9aef5	Impara 1 parola nuova
-c6c8308b	Un'altra cartella
-2e8d257d	Cerca in Contenuti
 d9da27af	Tutte le schede fatte
-034c2aad	Con le schede di esercizio il gioco continua.
 b64c96c4	Impara qualche parola nuova con cui giocare.
 e1dcac84	Ne mancano {0} per l'obiettivo di oggi
 5b525e36	Sei un po' indietro rispetto all'obiettivo
@@ -34,9 +28,14 @@ f37868d1	Domani è una giornata leggera
 4d91ec22	Aggiungi 1 parola e gioca
 6798ec88	Aggiungi {0} parole e gioca
 200c75ac	Esercitati su ciò che sai
-9f5a2d07	Altri modi
 242f4a1f	Cerco le tue prossime parole…
 5bbf4f5e	Sei offline. Le tue cartelle funzionano comunque.
 48ffe02b	Impossibile caricare l'elenco di parole.
 a0d0a9d8	Qui non c'è un elenco pronto per te.
 371d7500	Impossibile aggiungere le parole. Riprova.
+a58850c4	Nascondi la mappa
+588674ee	Elenco pronto: {0}
+7db9cef9	Aggiungi parole nuove
+7c307b1e	{0} parole nuove
+43d894e5	Scegli qualche parola
+7b194839	Circa {0} ripassi nei prossimi 2 giorni

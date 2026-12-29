@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Buksan ang mapa
-24397e84	Itiklop ang mapa
 57e7b048	Ipakita ang mapa
 ab478f3e	Mapa
 8fbe8d14	Bumalik sa laban
@@ -16,12 +15,7 @@ df80701d	Hindi mase-save ang lakbay na ito rito. Matatapos ito kung aalis ka nga
 43de71dc	Tapos na ang lahat ng card. Pagsasanay na ngayon.
 7a50e5af	Naka-save ang laban mo hanggang makabalik ka.
 cbbd2954	Matatapos ang labang ito kapag pumunta sa Nilalaman: hindi ito mase-save.
-9e9ff4a7	Higit pang salita
-7dd9aef5	Matuto ng 1 bagong salita
-c6c8308b	Ibang folder
-2e8d257d	Maghanap sa Nilalaman
 d9da27af	Tapos na ang lahat ng card
-034c2aad	Itinutuloy ng mga card sa pagsasanay ang laro.
 b64c96c4	Matuto ng ilang bagong salita para makapaglaro.
 e1dcac84	{0} pa para sa layunin ngayong araw
 5b525e36	Medyo nahuhuli ka sa layunin mo
@@ -34,9 +28,14 @@ f37868d1	Magaan ang araw bukas
 4d91ec22	Magdagdag ng 1 salita at maglaro
 6798ec88	Magdagdag ng {0} salita at maglaro
 200c75ac	Sanayin ang alam mo na
-9f5a2d07	Iba pang paraan
 242f4a1f	Hinahanap ang mga susunod mong salita…
 5bbf4f5e	Offline ka. Gumagana pa rin ang sarili mong mga folder.
 48ffe02b	Hindi ma-load ang listahan ng salita.
 a0d0a9d8	Walang nakahandang listahan para sa iyo rito.
 371d7500	Hindi naidagdag ang mga salita. Subukan ulit.
+a58850c4	Itago ang mapa
+588674ee	Handang listahan: {0}
+7db9cef9	Magdagdag ng mga bagong salita
+7c307b1e	{0} bagong salita
+43d894e5	Pumili ng ilang salita
+7b194839	Mga {0} repaso sa susunod na 2 araw

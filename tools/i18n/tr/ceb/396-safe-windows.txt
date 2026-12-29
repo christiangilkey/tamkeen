@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Ablihi ang mapa
-24397e84	Pil-a ang mapa
 57e7b048	Ipakita ang mapa
 ab478f3e	Mapa
 8fbe8d14	Balik sa imong away
@@ -16,12 +15,7 @@ df80701d	Dili ma-save kining biyahe dinhi. Matapos kini kung molakaw ka karon.
 43de71dc	Human na ang tanang card. Praktis na karon.
 7a50e5af	Naka-save ang imong away hangtod mobalik ka.
 cbbd2954	Ang pag-adto sa Sulod motapos niining sangka: dili kini ma-save.
-9e9ff4a7	Dugang mga pulong
-7dd9aef5	Pagkat-on og 1 ka bag-ong pulong
-c6c8308b	Laing folder
-2e8d257d	Pangitaa sa Sulod
 d9da27af	Human na ang tanang card
-034c2aad	Ang mga card sa praktis magpadayon sa dula.
 b64c96c4	Pagkat-on og pipila ka bag-ong pulong nga magamit sa dula.
 e1dcac84	{0} pa ang nahabilin sa tumong karong adlawa
 5b525e36	Naulahi ka og gamay sa imong tumong
@@ -34,9 +28,14 @@ f37868d1	Gaan ang adlaw ugma
 4d91ec22	Idugang ang 1 ka pulong ug dula
 6798ec88	Idugang ang {0} ka pulong ug dula
 200c75ac	Praktisa ang imong nahibaloan
-9f5a2d07	Dugang mga paagi
 242f4a1f	Gipangita ang imong sunod nga mga pulong…
 5bbf4f5e	Offline ka. Mogana gihapon ang imong kaugalingong mga folder.
 48ffe02b	Dili ma-load ang listahan sa mga pulong.
 a0d0a9d8	Walay andam nga listahan para nimo dinhi.
 371d7500	Wala madugang ang mga pulong. Sulayi pag-usab.
+a58850c4	Itago ang mapa
+588674ee	Andam nga listahan: {0}
+7db9cef9	Dugangi og bag-ong mga pulong
+7c307b1e	{0} ka bag-ong pulong
+43d894e5	Pagpili og pipila ka pulong
+7b194839	Mga {0} ka pagrepaso sa sunod nga 2 ka adlaw

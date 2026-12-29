@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Ouvrir la carte
-24397e84	Replier la carte
 57e7b048	Afficher la carte
 ab478f3e	Carte
 8fbe8d14	Retour au combat
@@ -16,12 +15,7 @@ df80701d	Cette expédition ne peut pas être enregistrée ici. Elle se termine s
 43de71dc	Toutes les cartes sont faites. Place à l'entraînement.
 7a50e5af	Votre combat reste enregistré jusqu'à votre retour.
 cbbd2954	Aller dans Contenu met fin à ce combat : il ne peut pas être enregistré.
-9e9ff4a7	Plus de mots
-7dd9aef5	Apprendre 1 nouveau mot
-c6c8308b	Autre dossier
-2e8d257d	Chercher dans Contenu
 d9da27af	Toutes les cartes sont faites
-034c2aad	Les cartes d'entraînement font durer le jeu.
 b64c96c4	Apprenez quelques nouveaux mots pour jouer.
 e1dcac84	Encore {0} pour l'objectif du jour
 5b525e36	Vous êtes un peu en retard sur votre objectif
@@ -34,9 +28,14 @@ f37868d1	Demain est une journée légère
 4d91ec22	Ajouter 1 mot et jouer
 6798ec88	Ajouter {0} mots et jouer
 200c75ac	Pratiquer ce que vous savez
-9f5a2d07	Autres façons
 242f4a1f	Recherche de vos prochains mots…
 5bbf4f5e	Vous êtes hors ligne. Vos dossiers fonctionnent toujours.
 48ffe02b	La liste de mots n'a pas pu être chargée.
 a0d0a9d8	Aucune liste prête pour vous ici.
 371d7500	Les mots n'ont pas pu être ajoutés. Réessayez.
+a58850c4	Masquer la carte
+588674ee	Liste prête : {0}
+7db9cef9	Ajouter de nouveaux mots
+7c307b1e	{0} nouveaux mots
+43d894e5	Choisissez quelques mots
+7b194839	Environ {0} révisions dans les 2 prochains jours

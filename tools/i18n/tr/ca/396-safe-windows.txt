@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Obre el mapa
-24397e84	Plega el mapa
 57e7b048	Mostra el mapa
 ab478f3e	Mapa
 8fbe8d14	Torna al combat
@@ -16,12 +15,7 @@ df80701d	Aquesta partida no es pot desar aquí. S'acaba si marxes ara.
 43de71dc	Totes les targetes fetes. Ara, pràctica.
 7a50e5af	El combat queda desat fins que tornis.
 cbbd2954	Anar a Contingut acaba aquesta batalla: no es pot desar.
-9e9ff4a7	Més paraules
-7dd9aef5	Aprèn 1 paraula nova
-c6c8308b	Una altra carpeta
-2e8d257d	Busca a Contingut
 d9da27af	Totes les targetes fetes
-034c2aad	Les targetes de pràctica fan que el joc continuï.
 b64c96c4	Aprèn unes quantes paraules noves per jugar.
 e1dcac84	En queden {0} per a l'objectiu d'avui
 5b525e36	Vas una mica endarrerit amb l'objectiu
@@ -34,9 +28,14 @@ f37868d1	Demà és un dia lleuger
 4d91ec22	Afegeix 1 paraula i juga
 6798ec88	Afegeix {0} paraules i juga
 200c75ac	Practica el que ja saps
-9f5a2d07	Més maneres
 242f4a1f	S'estan buscant les teves paraules següents…
 5bbf4f5e	No tens connexió. Les teves carpetes encara funcionen.
 48ffe02b	No s'ha pogut carregar la llista de paraules.
 a0d0a9d8	Aquí no hi ha cap llista preparada per a tu.
 371d7500	No s'han pogut afegir les paraules. Torna-ho a provar.
+a58850c4	Amaga el mapa
+588674ee	Llista preparada: {0}
+7db9cef9	Afegeix paraules noves
+7c307b1e	{0} paraules noves
+43d894e5	Tria algunes paraules
+7b194839	Uns {0} repassos en els pròxims 2 dies

@@ -1,6 +1,5 @@
 # All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
 6bc682cb	Karte öffnen
-24397e84	Karte einklappen
 57e7b048	Karte zeigen
 ab478f3e	Karte
 8fbe8d14	Zurück zum Kampf
@@ -16,12 +15,7 @@ df80701d	Dieser Lauf kann hier nicht gespeichert werden. Er endet, wenn du jetzt
 43de71dc	Alle Karten fertig. Jetzt Übung.
 7a50e5af	Dein Kampf bleibt gespeichert, bis du zurück bist.
 cbbd2954	Der Weg zu den Inhalten beendet diesen Kampf: Er kann nicht gespeichert werden.
-9e9ff4a7	Mehr Wörter
-7dd9aef5	1 neues Wort lernen
-c6c8308b	Anderer Ordner
-2e8d257d	In Inhalten suchen
 d9da27af	Alle Karten fertig
-034c2aad	Mit Übungskarten geht das Spiel weiter.
 b64c96c4	Lerne ein paar neue Wörter zum Spielen.
 e1dcac84	Noch {0} bis zum Tagesziel
 5b525e36	Du liegst etwas hinter deinem Ziel
@@ -34,9 +28,14 @@ f37868d1	Morgen ist ein leichter Tag
 4d91ec22	1 Wort hinzufügen und spielen
 6798ec88	{0} Wörter hinzufügen und spielen
 200c75ac	Üben, was du kannst
-9f5a2d07	Weitere Wege
 242f4a1f	Deine nächsten Wörter werden gesucht …
 5bbf4f5e	Du bist offline. Deine eigenen Ordner gehen trotzdem.
 48ffe02b	Die Wortliste konnte nicht geladen werden.
 a0d0a9d8	Hier gibt es keine fertige Liste für dich.
 371d7500	Die Wörter konnten nicht hinzugefügt werden. Versuch es noch einmal.
+a58850c4	Karte ausblenden
+588674ee	Fertige Liste: {0}
+7db9cef9	Neue Wörter hinzufügen
+7c307b1e	{0} neue Wörter
+43d894e5	Wähle ein paar Wörter
+7b194839	Etwa {0} Wiederholungen in den nächsten 2 Tagen
