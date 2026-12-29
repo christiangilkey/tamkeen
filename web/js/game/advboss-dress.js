@@ -1,7 +1,7 @@
 // How the guardians with one idea each are drawn (prototype "adv_boss_ideas"; the fights: advboss-tide.js, advboss-page.js,
 // advboss-ifrit.js). Made once a battle by adventure-draw.js. Each wears its own finished pictures (game-art/boss/); what
 // is painted by code here is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
-import { onPage, PAGE, rightToLeft } from "./advboss-page.js";
+import { PAGE, rightToLeft } from "./advboss-page.js";
 import { dressMore } from "./advboss-dress2.js";
 import { dressLast } from "./advboss-dress3.js";
 import { dressTale } from "./advboss-dress4.js";
@@ -11,7 +11,7 @@ import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
 import { nasnasDress } from "./advboss-nasnas-draw.js";
 import { staticDress } from "./advboss-static-draw.js";
-import { flow, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
+import { flow, freshTop, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -157,7 +157,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
         if (!q || !q.w) return;
         const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t; // the word itself, for a moment, large enough to read
         ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
-        const w = 118, bx = R(q.x - w / 2), by = R(Math.min(q.y - up - big - 12, s.page === "lies" && onPage(f, q.x, q.y, 40) ? f.y - 52 - big : 1e9)); // (over the lying strip: above it, clear of the words on it)
+        const w = 118, bx = R(q.x - w / 2), by = R(freshTop(f, q, up, big));
         ctx.lineJoin = "round";
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
         ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? "#f9c22b" : PALE });

@@ -13,7 +13,7 @@
 // down he has no bite and no lash: there he rears up, and the ground's own warning shows where, as always. He lies facing left.
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
-import { PAGE, rightToLeft } from "./advboss-page.js";
+import { onPage, PAGE, rightToLeft } from "./advboss-page.js";
 import { artPlayer, BOSS_ART, hides, HIT_GAP, lightAt, litOf } from "./bossart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.page.dir, TURN = Math.PI * 2;
@@ -63,6 +63,8 @@ export function flow(words, rows, pen) {
 }
 /** The lying strip's lines, from its place: on each lane, clear of its ends and of the neck. */
 export const LINES = PAGE.lanes.map((l, i) => ({ x: l.x + (i ? 7 : 14), y: l.y, w: l.w - (i ? 14 : 21) }));
+/** The top of the word just written, large for a moment: over whoever wrote it; at the lying strip above all of it, clear of the words there. */
+export const freshTop = (f, q, up, big) => Math.min(q.y - up - big - 12, f.show.page === "lies" && onPage(f, q.x, q.y, 80) ? f.y - 52 - big : Infinity);
 /** The words that can be read on the lanes now: not on the one being lifted (`lift`), nor on the one rubbed bare. */
 export const laneWords = (s, lift, pen) => flow(s.words, LINES, pen).filter((q) => q.row !== lift && !(s.clean && s.clean.lane === q.row));
 /** Lying: where his head is, from the middle lane. */
@@ -242,7 +244,7 @@ export function serpentDress({ ctx, want, base, ink, pen }) {
 const l = PAGE.lanes[c.lane]; for (let i = 0; i < 10; i++) { const side = i % 2 ? 1 : -1, ex = f.x + l.x + (l.w * (i + 0.5)) / 10, ey = f.y + l.y + side * 11; ctx.save(); ctx.translate(R(ex + ((i * 7) % 5) * 3 - 6), R(ey + side * 12 * t - (14 + (i % 3) * 7) * Math.sin(Math.PI * t))); if (i % 2) ctx.scale(-1, 1); if (i % 3 === 0) ctx.scale(1, -1); ctx.drawImage(img, (i % 4) * 16, 0, 16, 16, -8, -8, 16, 16); ctx.restore(); }
       }
       if (!q || !q.w) return; // the word itself, for a moment, large enough to read: letters with a dark edge, over whoever wrote it
-      const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t, w = 118, bx = R(q.x - w / 2), by = R(q.y - up - big - 12);
+      const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t, w = 118, bx = R(q.x - w / 2), by = R(freshTop(f, q, up, big));
       ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
       for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
       ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? GOLD : PALE }); ctx.restore();
