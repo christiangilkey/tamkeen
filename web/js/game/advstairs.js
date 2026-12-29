@@ -235,6 +235,23 @@ export function placeStairs(map, { n = 2, low, high, shift, test, clear = () => 
     if (!got) break;
     found.push(got);
   }
+  if (n > 1 && found.length === 1) { // (the best first one leaves no room for a second: the first pair that does have room for both)
+    const only = found[0];
+    for (const near of [true, false]) { // (then, once in a hundred maps, wells farther off their halls)
+      if (!near) list = pairs(...REACH[3], true);
+      const wells = new Set(); // (one try for each well: it is the wells that are rare)
+      for (const c of list) {
+        const key = c.well.ty * map.cols + c.well.tx;
+        found.length = 0;
+        if (wells.has(key) || !fits(c, 60, 1e9, 0)) continue;
+        wells.add(key); found.push(c);
+        const two = list.find((o) => o !== c && fits(o, 60, 1e9, 130));
+        if (two) { found.push(two); break; }
+      }
+      if (found.length > 1) break;
+    }
+    if (found.length < 2) { found.length = 0; found.push(only); }
+  }
   return found.map((c, i) => ({ up: flight("up", c.hall.tx, c.hall.ty, low.floor, i * 2 + 1), down: flight("down", c.well.tx, c.well.ty, high.floor, i * 2 + 2), out: c.hall.out, build: c.well.build, rock: [...(c.hall.rock || []), ...(c.well.rock || [])] }));
 }
 /** The tiles of a floor one walks to from the tile `from` (tile numbers). */

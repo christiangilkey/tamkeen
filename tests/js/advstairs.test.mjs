@@ -86,6 +86,9 @@ test("the steps' looks are mixed unevenly, and the same each time", () => {
   const rows = areas.slice(0, 20).map((a) => { const f = a.floors.flights[0]; return Array.from({ length: 8 }, (_, i) => stepLook(f, i)).join(""); });
   assert.ok(new Set(rows).size > 12, rows.join()); assert.ok(!rows.some((x) => /bb|cc/.test(x)));
 });
+test("every map of every area has its two stairways", () => {
+  for (const { a, s } of all) assert.equal(a.floors.flights.length, 4, s);
+});
 test("heights: one step at a time, up in the hall and down in the well", () => {
   const [up, down] = ends(areas[1]), x = (up.x0 + up.x1) / 2, h = (f, t) => SW.heightAt([f], { x: (f.x0 + f.x1) / 2, y: f.mouth + SW.through(f) * t });
   assert.equal(SW.heightAt([up], { x, y: up.mouth + 2 }), 0);

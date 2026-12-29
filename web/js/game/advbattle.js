@@ -459,11 +459,12 @@ function walkedStairs(a, plan, { open, heart, onSheet }) {
   const plain = (p) => p.kind === "satchel" && p.in == null && !p.hidden && !p.secret; // (may be put a few steps on, where there is no other place)
   const clear = (tx, ty, w, h, off) => !spots.some((p) => !(off < 0.5 && plain(p)) && p.x > (tx - 1.5 * off) * T && p.x < (tx + w + 1.5 * off) * T && p.y > (ty - off) * T && p.y < (ty + h + 1.5 * off) * T)
     && !rooms.some((r) => tx < r.x0 + r.w && tx + w > r.x0 && ty < r.y0 + r.h && ty + h > r.y0);
-  const look = (off) => SW.placeStairs(map, { n: plan.stairs, low, high, shift: up ? F[1].y0 - F[1].off : F[1].off - F[1].y0, test: { floor, walk, wall, land, rock, bare: (tx, ty) => { const i = ty * map.cols + tx; return !map.propTiles[i] || may.has(i); } }, rand: a.rand, build: cave ? "rock" : up && !!plan.lay,
+  const look = (off, rib = up && !!plan.lay) => SW.placeStairs(map, { n: plan.stairs, low, high, shift: up ? F[1].y0 - F[1].off : F[1].off - F[1].y0, test: { floor, walk, wall, land, rock, bare: (tx, ty) => { const i = ty * map.cols + tx; return !map.propTiles[i] || may.has(i); } }, rand: a.rand, build: cave ? "rock" : rib,
     clear: (tx, ty, w, h) => clear(tx, ty, w, h, off) && !a.things.some((s) => s.kind === "waystone" && Math.abs(s.x - (tx + w / 2) * T) < w * 8 + 72 && Math.abs(s.y - (ty + h / 2) * T) < h * 8 + 24), // (never on the Waystone's slab, 144 x 49)
     start: up ? { low: tile(start), high: null } : { low: null, high: tile(start) } });
   let places = look(1);
-  for (const off of [0.6, 0.3]) if (!places.length) places = look(off); // (a crowded map: nearer to a find, still never on one)
+  for (const off of [0.6, 0.3]) if (places.length < plan.stairs) { const more = look(off); if (more.length > places.length) places = more; } // (a crowded map: nearer to a find, still never on one)
+  if (!cave && !up && places.length < plan.stairs) for (const off of [1, 0.3]) { const more = look(off, true); if (more.length > places.length) places = more; } // (the last ones: a short wall built beside the well)
   const wallHere = map.tiles[(low.y0 + 1) * map.cols + 1];
   for (const p of places) {
     SW.digStairs(map, p, { rail: FL.WALL, wall: cave ? FL.WALL : wallHere, dry: (id) => (cave && battlemap.WATERY.has(id) || /pool/.test(id) ? "cave_floor" : id === "flooded_floor" ? (TR.dungeon_lower_floor ? "dungeon_lower_floor" : "stone_floor") : id) });
