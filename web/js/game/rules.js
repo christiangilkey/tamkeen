@@ -190,11 +190,12 @@ export function normalize(state) {
   if (!GOALS.includes(s.goal)) s.goal = 10;
   if (!["last100", "unlimited", "due", "folder"].includes(s.battleMode)) s.battleMode = "last100";
   if ("aim" in s && !(s.aim && typeof s.aim === "object" && AIM_STYLES.includes(s.aim.style))) delete s.aim; // (aimStyle)
-  // Wings put on a creature with wings of its own (before it was refused) go back in the bag.
+  // Wings put on a creature with wings of its own (before it was refused) go back in the bag. (A shirt on a creature
+  // whose new look has no place for one stays saved as it is: it just doesn't show.)
   for (const g of s.roster) {
     const on = g && g.equipped;
     if (!on || typeof on !== "object") continue;
-    for (const [slot, id] of Object.entries(on)) if (!fits(g, itemById(id))) delete on[slot];
+    for (const [slot, id] of Object.entries(on)) if (!["", "shirt"].includes(wearProblem(g, itemById(id)))) delete on[slot];
   }
   if (typeof s.battleFolder !== "string" || s.battleFolder.length > 64) s.battleFolder = "";
   s.battleFolders = pickList(Array.isArray(s.battleFolders) ? s.battleFolders : []); // (strings of up to 64, each once)
@@ -1499,13 +1500,13 @@ export function buy(state, id) {
 }
 
 /** Why creature `genome` can't wear item `it`: "egg" (an egg wears only a hat and things on its back:
- * data.eggCanWear), "wings" (a creature with wings of its own wears nothing on its back: data.canWear), or "" when
- * it can. */
+ * data.eggCanWear), "wings" (a creature with wings of its own wears nothing on its back: data.canWear), "shirt" (it has
+ * no place for a shirt: Amabie's new look), or "" when it can. */
 export function wearProblem(genome, it) {
   if (!it || it.slot === "decor") return "";
   try {
     if (stageOf(genome.growth).id === "egg") return eggCanWear(it) ? "" : "egg";
-    return canWear(beastOf(genome).id, it) ? "" : "wings";
+    return canWear(beastOf(genome).id, it) ? "" : it.slot === "shirt" ? "shirt" : "wings";
   } catch { return ""; }
 }
 /** Can creature `genome` wear item `it`? */

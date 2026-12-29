@@ -1,0 +1,16 @@
+[
+ {"id": "cat", "baby": false, "anim": "walk", "frame": 2, "shirt": "shirt/checked", "at": [0, 0]},
+ {"id": "cat", "baby": true, "anim": "attack", "frame": 4, "shirt": "shirt/striped", "at": [3, 3]},
+ {"id": "axolotl", "baby": false, "anim": "walk", "frame": 3, "shirt": "shirt/hearts", "at": [2, 4]},
+ {"id": "moon_wolf", "baby": false, "anim": "attack", "frame": 3, "shirt": "shirt/zigzag", "at": [1, 5]},
+ {"id": "dragon_whelp", "baby": false, "anim": "fly", "frame": 1, "shirt": "shirt/camo", "at": [1, 2]},
+ {"id": "dragon_whelp", "baby": false, "anim": "attack", "frame": 4, "shirt": "shirt/honeycomb", "at": [1, -7]},
+ {"id": "forest_deer", "baby": false, "anim": "idle", "frame": 0, "shirt": "shirt/galaxy", "at": [1, 1]},
+ {"id": "winged_fox", "baby": false, "anim": "walk_bare", "frame": 5, "shirt": "shirt/argyle", "at": [2, 2]},
+ {"id": "winged_fox", "baby": false, "anim": "walk", "frame": 5, "shirt": "shirt/cow", "at": [2, 2]},
+ {"id": "griffin", "baby": false, "anim": "walk", "frame": 6, "shirt": "shirt/leopard", "at": [1, -2]},
+ {"id": "bunny", "baby": true, "anim": "walk", "frame": 1, "shirt": "shirt/zigzag", "at": [6, 3]},
+ {"id": "seal", "baby": false, "anim": "attack", "frame": 5, "shirt": "shirt/star", "at": [3, 10]},
+ {"id": "fluffball", "baby": false, "anim": "attack", "frame": 4, "shirt": "shirt/cherries", "at": [1, 1]},
+ {"id": "rock_golem", "baby": true, "anim": "walk", "frame": 3, "shirt": "shirt/plain", "at": [11, 5]}
+]
