@@ -13309,3 +13309,19 @@ word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how 
 - **Paid plan:** `definerConfig()` may say `plan: true`; the sheet then says "From your plan's allowance". Nothing else is wired.
 - **To release:** `released: true`; the six `*-grammar.json.gz` files and `docs/lexicon/index.json` go out with the site.
 - **Not tried:** a real AI, a real phone, Safari.
+
+## A window over a fight, practice cards, all cards done, the map (2026-12-29; branch `safe-windows`)
+- **One rule keeps the creature safe while a window lies over a fight** (a bug fix, no switch): `web/js/game/safewindow.js`.
+  Deny by default: anything that came over the page since the fight began, takes taps and is large, or looks like a dialog,
+  counts. Alone the world stands still (0.6 s more after it closes); in a raid with others the creature stands under a
+  shield, 12 s in all until its next answered card (`crowdbattle.js` COVER_S), can't act, and the boss turns to the others.
+  None against a person. `tests/js/safewindow.test.mjs` fails when a new file adds itself to the page without being listed.
+- **Practice cards** (prototype `practice_cards`): `review/keepgoing.js`. With nothing due, learned words come as the same
+  cards; nothing is recorded. They take the reviewer's `practising` branch, before the log is written.
+- **All cards done, in a game** (the same switch): `review/finishcard.js` (the card), `review/recommend.js` (which way is
+  large: pure, its rules in `tests/js/recommend.test.mjs`), `longgoalview.js goalToday`. Shown the first time a day the
+  cards run out and again after new words were asked for; else a line says "Now practice" and "New words" opens it. New
+  words come from those saved; with none waiting `startwords.js suggestWords` offers the next of the learner's list, and only
+  the tap on "Add 5 words and play" adds them (`.rvf-finds` is the place kept for the list of finds).
+- **Back to your fight**: `game/fightback.js`. Only an Adventure run can be saved; other fights say so before they are left.
+- **The map** (prototype `map_tap`): `game/bigmap.js`.
