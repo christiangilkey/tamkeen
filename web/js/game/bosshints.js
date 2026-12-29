@@ -173,9 +173,9 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
     },
   };
 }
-/** The carved slabs (game-art/adventure/things/slab_<file>.png), each its own size in art px. A slab's middle lies where clueSpot says. */
+/** The carved slabs (game-art/adventure/things/slab_<file>.png), its size in art px. A slab's middle lies where clueSpot says. */
 export const SLABS = {
-  tide_leviathan: ["leviathan", 70, 43], silat: ["silat", 70, 43], ifrit: ["ifrit", 70, 43], marid: ["marid", 70, 43], geode_warden: ["geode", 70, 43], nasnas: ["nasnas", 80, 56],
+  tide_leviathan: ["leviathan", 70, 43], silat: ["silat", 70, 43], ifrit: ["ifrit", 70, 43], marid: ["marid", 70, 43], geode_warden: ["geode", 70, 43], nasnas: ["nasnas", 70, 43],
   mumbler: ["mumbler", 70, 43], static: ["static", 70, 43], blank_page: ["blank_page", 70, 43], stone_witness: ["testigo", 70, 43], word_collector: ["collector", 70, 43],
 };
 /** Where a map is too tight for a slab, this much room will do: its edge then lies under what stands there. */
