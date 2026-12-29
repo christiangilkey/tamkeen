@@ -42,10 +42,16 @@ export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || 
  * seen once); false: the picture isn't in, or the switch is off. */
 export function drawRune(g, want, file, { key, lit, cell, x, foot, now, still = false }) {
   if (!feature("new_ground")) return false;
-  const img = want(file), glow = want(glowOf(file)); if (!img) return false;
-  if (!lit) litAt.delete(key); else if (!litAt.has(key)) litAt.set(key, now);
+  const img = want(file), glow = still ? null : want(glowOf(file)); if (!img) return false;
+  if (!still) { if (!lit) litAt.delete(key); else if (!litAt.has(key)) litAt.set(key, now); }
   const k = lit && !still && glow ? Math.floor((now - litAt.get(key)) / 120) : 9;
   g.drawImage(k < 6 ? glow : img, (k < 6 ? k : cell) * 22, 0, 22, img.height, Math.round(x) - 11, Math.round(foot) + 2 - img.height, 22, img.height); return true;
+}
+/** The stone with a sign on it in the village, on the trail and on the elder's hilltop (cave/waystone.png): Chris's new word
+ * stone in its place, dark or lit as ever, its foot on (x, foot). Off, or until it is in: today's (two looks of 16 px: lit, dark). */
+export function signStone(g, img, { lit, x, foot }) {
+  if (drawRune(g, img, RUNES.word, { key: "sign", lit, cell: lit ? 1 : 0, x, foot, now: 0, still: true })) return;
+  const way = img("cave/waystone.png"); if (way) g.drawImage(way, lit ? 0 : 16, 0, 16, way.height, Math.round(x - 8), Math.round(foot) - way.height, 16, way.height);
 }
 /** How many rows of shadow lie under each one's foot: it is drawn that much lower, so its foot stands where today's does. */
 const UNDER = (id) => (id === "haystack" ? 0 : 2);

@@ -10,6 +10,7 @@
 import { feature } from "../prototype.js";
 import { calm, glows } from "./daylight-ui.js";
 import { NIGHT_DARK } from "./daylight.js";
+import { signStone } from "./newprops.js";
 import { FIRE, HUT, LOGS, MOMENT_MS, OVERLOOK_WAYSTONE, PERCHES, RING, STEPS, TELESCOPE, arriving, flyers, perchFrame,
   ringAt } from "./glyphrewards.js";
 
@@ -107,10 +108,10 @@ export function stepsScene(out, { ctx, img, now }) {
 /** The Overlook's pieces: the elder's hut, the telescope, the waystone at the top of the path (always lit). */
 export function overlookScene(out, { ctx, img, snow = false }) {
   const fresh = feature("new_ground") && img(`village/elder_house${snow ? "_snow" : ""}.png`); // (the approved house: 5 px of shadow under its foot)
-  const hut = fresh || img("glyph/hut.png"), scope = img("glyph/telescope.png"), way = img("cave/waystone.png");
+  const hut = fresh || img("glyph/hut.png"), scope = img("glyph/telescope.png");
   if (hut) out.push({ y: HUT.y - 1, draw: () => stand(ctx, hut, HUT.x, HUT.y + (fresh ? 7 : 2)) });
   if (scope) out.push({ y: TELESCOPE.y - 1, draw: () => stand(ctx, scope, TELESCOPE.x, TELESCOPE.y + 2) });
-  if (way) out.push({ y: OVERLOOK_WAYSTONE.y - 1, draw: () => stand(ctx, way, OVERLOOK_WAYSTONE.x, OVERLOOK_WAYSTONE.y, 0, 16) });
+  out.push({ y: OVERLOOK_WAYSTONE.y - 1, draw: () => signStone(ctx, img, { lit: true, x: OVERLOOK_WAYSTONE.x, foot: OVERLOOK_WAYSTONE.y }) });
 }
 /** The Overlook's lights after dark: the hut's two windows (warm) and the waystone's (blue). */
 export function overlookLights(ctx, dark) {

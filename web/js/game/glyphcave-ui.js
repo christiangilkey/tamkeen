@@ -13,6 +13,7 @@ import { TILE } from "./battlemap.js";
 import { NIGHT_DARK } from "./daylight.js";
 import { calm, glows } from "./daylight-ui.js";
 import { GOAL, tabletLook } from "./glyph.js";
+import { signStone } from "./newprops.js";
 import { CAVE_MOUTH, CAVE_PILLARS, GLYPH_SIGN, GLYPH_STONE, HILL_ROCKS, MINI_SPOTS, NORTH_WAYSTONE, NOTCHES, POOL, TABLET_COLS, TABLET_ROW,
   STREAM, TABLET_TILES, TRAIL_PILLARS, TRAIL_WAYSTONES, WALL_ROWS, WATERFALL, WAY_OUT, footSpot } from "./glyphcave.js";
 
@@ -31,16 +32,18 @@ function standing(out, ctx, pic, p, sx = 0, sw = pic && pic.width, depth = 0) {
   out.push({ y: s.y - 1 + depth, draw: () => ctx.drawImage(pic, sx, 0, sw, pic.height, Math.round(s.x - sw / 2), s.y - pic.height, sw, pic.height) });
 }
 
+/** A waystone by its foot tile, lit or dark (newprops.js signStone: today's picture or the new word stone). */
+const signAt = (out, ctx, img, p, lit) => { const s = footSpot(p); out.push({ y: s.y - 1, draw: () => signStone(ctx, img, { lit, x: s.x, foot: s.y }) }); };
+
 /** The village: the waystone at the corner of the path north (always lit: it shows the way). */
 export function northScene(out, { ctx, img }) {
-  standing(out, ctx, img("cave/waystone.png"), NORTH_WAYSTONE, 0, 16);
+  signAt(out, ctx, img, NORTH_WAYSTONE, true);
 }
 
 /** The trail: the four waystones (`lit`: how many are lit, in the path's order), the ruins' pillars, the cave mouth and
  * the rocks on the hill above it. */
 export function trailScene(out, { ctx, img, lit = 0 }) {
-  const way = img("cave/waystone.png");
-  TRAIL_WAYSTONES.forEach((p, k) => standing(out, ctx, way, p, k < lit ? 0 : 16, 16));
+  TRAIL_WAYSTONES.forEach((p, k) => signAt(out, ctx, img, p, k < lit));
   for (const p of TRAIL_PILLARS) standing(out, ctx, img("cave/pillar.png"), p);
   standing(out, ctx, img("cave/hill_rocks.png"), HILL_ROCKS);
   standing(out, ctx, img("cave/cave_mouth.png"), CAVE_MOUTH);
