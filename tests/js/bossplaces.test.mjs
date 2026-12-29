@@ -8,6 +8,7 @@ import * as A from "../../web/js/game/adventure.js";
 import * as AR from "../../web/js/game/advareas.js";
 import * as PL from "../../web/js/game/bossplaces.js";
 import * as SD from "../../web/js/game/advsealed.js";
+import { walkIn } from "./helpers-places.mjs";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -29,10 +30,10 @@ function cards(a, { remembered = true, close = true } = {}) {
   goTo(a, { x: w.x, y: w.y + 18 });
   assert.ok(AB.openSeal(a, w.id).ok, "the cards open at the way in");
   for (let k = 0; k < A.WAYSTONE_CARDS; k++) { assert.equal(a.place.state, "way", "not before the last card"); ev.push(...AB.sealAnswer(a, { remembered }, (clock += 9000))); }
-  if (close) ev.push(...AB.closeSeal(a));
+  if (close) { ev.push(...AB.closeSeal(a)); if (a.place) walkIn(a, ev); }
   return ev;
 }
-const toFight = (a) => { cards(a); return run(a, PL.ENTER.end + 0.1); };
+const toFight = (a) => { const ev = cards(a); for (let k = 0; k < 400 && a.place.state !== "arena"; k++) ev.push(...AB.step(a, DT)); return run(a, 0.1, ev); };
 const boss = (a) => a.foes.find((f) => f.guardian && !f.leave);
 const fell = (a) => { const g = boss(a), ev = []; AB.hurtFoe(a, g, g.max * 50, ev); return ev; };
 const thing = (a, kind) => a.things.find((t) => t.kind === kind);
@@ -98,7 +99,7 @@ test("the whole route: the same cards, the fall, his cave, the way out, the road
     run(a, 1);
     assert.equal(a.place.state, "armed", "it waits for the cards to be off the screen");
     AB.closeSeal(a);
-    const mins = a.run.minutes, t0 = a.inst.time, all = run(a, PL.ENTER.end + 0.05);
+    const all = walkIn(a), mins = a.run.minutes, t0 = a.inst.time; for (let k = 0; k < 400 && a.place.state !== "arena"; k++) all.push(...AB.step(a, DT));
     assert.equal(a.place.state, "arena");
     assert.ok(a.inst.time - t0 < 0.15 && a.run.minutes - mins < 0.01, "the world and the fog's clock stood still");
     for (const k of ["place-enter", "guardian", "place-land", "place-fight"]) assert.equal(all.filter((e) => e.kind === k).length, 1, k);
@@ -205,12 +206,12 @@ test("skipping: only once it has been seen, and it lands in the same fight", () 
 });
 
 test("nothing presses through while everyone falls, and a key let go meanwhile is let go", () => {
-  const a = make(16); cards(a); AB.input(a, { move: { x: 1, y: 0 } }); run(a, 0.5);
+  const a = make(16, { auto: false }); cards(a); AB.input(a, { move: { x: 1, y: 0 } }); run(a, 0.5);
   const at = { x: me(a).x, y: me(a).y };
   AB.input(a, { goTo: { x: at.x + 90, y: at.y }, attack: me(a).moves[0], jump: true });
   assert.equal(AB.canJump(a), false); assert.equal(AB.nearThing(a), null);
   run(a, 0.3); assert.deepEqual({ x: me(a).x, y: me(a).y }, at);
-  AB.input(a, { move: null }); run(a, 3);
+  AB.input(a, { move: null }); run(a, 1.6);
   const p = { x: me(a).x, y: me(a).y }; run(a, 0.3);
   assert.ok(Math.hypot(me(a).x - p.x, me(a).y - p.y) < 3);
 });

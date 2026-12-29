@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 De retour face au boss, avec tout ce que tu possèdes.
+2004360c Tu avais déjà vaincu le boss ici : en route vers les chemins.
+528e5793 Face au boss : {0}
+030b74a3 La mer se retire.
+14d7c164 Le sol se fissure sous tes pieds !
+99ca283a Saute quand tu veux.
+630af63d Sauter
+345daa86 Descends en courant quand tu veux.
+41af5030 Descendre en courant
+279ee068 Traverse le pont quand tu veux.
+6b87bbf4 Traverser
+ee5d54b2 Descends quand tu veux.
+6b3904d1 Descendre
+6f62bfd3 Passe quand tu veux.
+7b4710b6 Passer
+18688578 Suis-la quand tu veux.
+e735f83b Suivre la voix
+2438d2fc Monte dedans quand tu veux.
+504b366d Monter dedans

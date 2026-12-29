@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as A from "../../web/js/game/adventure.js";
+import { walkIn } from "./helpers-places.mjs";
 import * as PL from "../../web/js/game/bossplaces.js";
 import * as SD from "../../web/js/game/advsealed.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
@@ -32,9 +33,9 @@ function cards(a) {
   const w = thing(a, "waystone"); a.foes.length = 0; goTo(a, { x: w.x, y: w.y + 18 });
   assert.ok(AB.openSeal(a, w.id).ok);
   for (let k = 0; k < A.WAYSTONE_CARDS; k++) AB.sealAnswer(a, { remembered: k % 2 > 0 }, (clock += 9000));
-  AB.closeSeal(a);
+  AB.closeSeal(a); return walkIn(a);
 }
-const toFight = (a) => { cards(a); return run(a, PL.ENTER.end + 0.1); };
+const toFight = (a) => { const ev = cards(a); for (let k = 0; k < 400 && a.place.state !== "arena"; k++) ev.push(...AB.step(a, DT)); return run(a, 0.1, ev); };
 const fell = (a) => { const g = boss(a), ev = []; for (let k = 0; k < 3 && boss(a); k++) AB.hurtFoe(a, g, g.max * 50, ev, { self: k > 0 }); return ev; };
 const flood = (a, from) => { const r = SD.reachable(a.map.cols, a.map.rows, T, stand(a), from); return (p) => r[Math.floor(p.y / T) * a.map.cols + Math.floor(p.x / T)] === 1; };
 const tiles = (a, y0, rows) => { const out = []; for (let y = y0; y < y0 + rows; y++) for (let x = 0; x < a.map.cols; x++) if (stand(a)(x * T + 8, y * T + 8)) out.push({ x: x * T + 8, y: y * T + 8 }); return out; };
@@ -104,7 +105,7 @@ test("the tide: the map's own sea draws back for the player and shuts behind, an
   const a = make("shore", seed, joined ? TODAY : FULL), p = a.place, n = a.map.tiles.slice(), cols = a.map.cols, w = thing(a, "waystone");
   assert.equal(p.joined, joined); if (joined) { assert.equal(a.map.floors[0].rows, 50 + 26 + 10, "the area's own map goes on past its old edge");
   for (let i = p.ya * cols; i < (p.ya + 26) * cols; i++) assert.equal(n[i], "deep_water", "nothing of it is seen before"); }
-  cards(a); run(a, 1.4);
+  cards(a); run(a, 1.05);
   assert.equal(p.state, "enter"); assert.ok(Math.abs(me(a).y - w.y) > 40, "running down"); assert.equal((a.map.advTiles || a.map.tiles)[p.path[40]], "wet_sand");
   run(a, 2.2);
   p.path.forEach((i, k) => { assert.equal((a.map.advTiles || a.map.tiles)[i], p.was[k]); assert.ok(p.was[k] !== "wet_sand"); });
@@ -165,7 +166,7 @@ test("the Ifrit's lava cools into a bridge, a row for every few cards, and nobod
     if (seed > 4) continue;
     a.foes.length = 0; goTo(a, { x: w.x, y: w.y + 18 }); assert.ok(AB.openSeal(a, w.id).ok); const got = [];
     for (let k = 0; k < A.WAYSTONE_CARDS; k++) { AB.sealAnswer(a, { remembered: k % 2 > 0 }, (clock += 9000)); run(a, 0.1); got.push([0, 1, 2, 3].filter(row).length); }
-    assert.deepEqual(got, [0, 0, 1, 1, 2, 2, 2, 3, 3, 4]); AB.closeSeal(a); run(a, 1.2);
+    assert.deepEqual(got, [0, 0, 1, 1, 2, 2, 2, 3, 3, 4]); AB.closeSeal(a); walkIn(a); run(a, 1.0);
     assert.ok(me(a).y < w.y - 28, `over the bridge: ${me(a).y - w.y} ${p.state} ${p.t}`); run(a, 2.2); assert.equal(p.state, "arena");
   }
   assert.ok(lakes >= 48, `${lakes} of 60 maps have room for the lake`);
@@ -178,14 +179,14 @@ test("his name is called as he is seen, inside the three seconds, and the beaten
     const p = a.place, G = a.map.advTiles || a.map.tiles; run(a, 5); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } fell(a);
     for (const [x, y, to] of p.arena.dry || []) assert.equal(G[(y + p.ya) * a.map.cols + x], to);
   }
-  const s = make("fort", 9, FULL); cards(s); run(s, 1.9); const f = boss(s); assert.equal(f.show.on.length, 0); assert.equal(f.show.lying.length, 4, "his pieces lie in the heaps"); run(s, 0.35); run(s, 0.6); assert.equal(f.show.on.length, 4);
+  const s = make("fort", 9, FULL); cards(s); run(s, 1.55); const f = boss(s); assert.equal(f.show.on.length, 0); assert.equal(f.show.lying.length, 4, "his pieces lie in the heaps"); run(s, 0.35); run(s, 0.6); assert.equal(f.show.on.length, 4);
 });
 test("the Si'lat's clearing is the start's own ground the wrong way round; brambles hold the path till she is beaten; you stand there before she does", () => {
   for (const seed of [3, 9, 21]) {
     const a = make("willow", seed, FULL), p = a.place, m = p.arena.p, G = a.map.advTiles || a.map.tiles, s = { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, cx = Math.floor(m.cols / 2) - 2, cy = Math.floor(m.rows / 2);
     let same = 0, all = 0; for (let dy = -7; dy <= 7; dy++) for (let dx = -10; dx <= 8; dx++) { const g = G[(s.y + dy) * m.cols + s.x + dx], q = m.at(cx - 3 - dx, cy + 2 + dy); if (!/^(grass|moss_grass|flowers|dirt)$/.test(g)) continue; all++; if (q === g) same++; }
     assert.ok(all < 40 || same > all * 0.8, `${same}/${all}`);
-    cards(a); run(a, 2.05); const f = boss(a); assert.equal(f.show.silat, "you"); run(a, 1.2); assert.equal(a.place.state, "arena");
+    cards(a); run(a, 1.75); const f = boss(a); assert.equal(f.show.silat, "you"); run(a, 1.2); assert.equal(a.place.state, "arena");
     const shut = flood(a, me(a)), out = { x: p.arena.out.x, y: p.arena.out.y + p.ya * T }; assert.ok(!shut(out)); for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } fell(a); assert.ok(flood(a, me(a))(out));
   }
 });

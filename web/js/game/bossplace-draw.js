@@ -45,7 +45,7 @@ function crack(g, x, y, ang, len, k, lit) {
   }
 }
 
-const near = (more, t) => more && more.adv && more.adv.near && more.adv.near.thing === t.id;
+const near = (more, t) => more && more.adv && more.adv.near && more.adv.near.thing === t.id && !(t.way && more.adv.place && more.adv.place.ready); // (an open way in: its own line says where)
 /** The ways in, by PLACES way.look. */
 const WAY = {
   /** The great geode: the grotto's own picture, breathing with light; a shaft of its light stands over it, so it is seen from
@@ -154,20 +154,36 @@ function rimOf(img) {
 /** On the ground, under everything: the cracks round the way in, one more with every card (STAND-IN), and the floor going. */
 export function placeGround(g, p, now, want, me) {
   if (p) lookGround(g, p, now, want, me);
+  if (p && p.ready && p.enter !== "fall" && p.mouth) mouthLight(g, p.mouth, now);
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
-  const { x, y } = p.way, on = p.state === "enter" ? clamp(p.t / ENTER.fall) : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
+  const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes
-    const i = on ? (on < 0.5 ? 4 : 5) : Math.min(3, Math.floor((p.got / p.need) * 3.4));
+    const i = on ? 5 : open ? 3 : Math.min(3, Math.floor((p.got / p.need) * 3.4));
     const rim = i < 4 && rimOf(img); // (dark on a dark floor: a thin lighter edge under each crack)
     if (rim) g.drawImage(rim, i * 96, 0, 96, 96, R(x) - 48, R(y) + 34 - 47, 96, 96);
     g.drawImage(img, i * 96, 0, 96, 96, R(x) - 48, R(y) + 34 - 48, 96, 96);
   } else for (let i = 0; i < n; i++) crack(g, x + Math.cos(i * 2.4) * 30, y + 2 + Math.sin(i * 2.4) * 9, i * 2.4, 26 + (i % 3) * 14 + (calm ? 30 : on * 90), i, p.got >= p.need ? SKY : i % 2 ? null : BLUE);
-  if (on && !calm) for (let i = 0; i < 9; i++) { // bits of floor jumping
-    const a = i * 0.7, r = 34 + ((i * 29) % 50), up = Math.abs(Math.sin(now / 130 + i)) * 7 * on;
+  if (on === 1 && p.mouth && !p.down) mouthLight(g, p.mouth, now);
+  if (open && !p.broke && !calm) for (let i = 0; i < 9; i++) { // bits of floor jumping
+    const a = i * 0.7, r = 34 + ((i * 29) % 50), up = Math.abs(Math.sin(now / 130 + i)) * 5;
     g.fillStyle = INK; g.fillRect(R(x + Math.cos(a) * r) - 3, R(y + Math.sin(a) * r * 0.6 - up) - 3, 6, 5); g.fillStyle = i % 3 ? LIT : SKY; g.fillRect(R(x + Math.cos(a) * r) - 2, R(y + Math.sin(a) * r * 0.6 - up) - 2, 4, 3);
   }
 }
 
+/** An opening one can go into: light comes up out of it, and a thin line lies where it takes you, no wider and no narrower. */
+function mouthLight(g, z, now) {
+  const x = R(z.x), y = R(z.y), b = still() ? 0.8 : 0.7 + 0.3 * Math.sin(now / 700), w = z.r || z.hw, h = z.r ? z.r : 9;
+  if (z.r) { // a round hole: the light in it in three steps, strongest at the bottom, a beam that thins out over it, a rim of whole pixels
+    const wide = (dy, r) => Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+    for (let dy = -w + 1; dy < w; dy++) { const q = wide(dy, w - 1), k = dy < w * 0.1 ? 0 : dy < w * 0.45 ? 0.2 : dy < w * 0.75 ? 0.42 : 0.65; if (!k) continue; g.fillStyle = rgba(BLUE, k * b); g.fillRect(x - q, y + dy, q * 2 + 1, 1); }
+    for (let up = 0; up < 72; up += 4) { const q = w - 7 + Math.floor(up / 14); g.fillStyle = rgba(SKY, 0.15 * b * (1 - up / 72)); g.fillRect(x - q, y - up - 4, q * 2 + 1, 4); }
+    g.fillStyle = rgba(SKY, 0.45 + 0.4 * b);
+    for (let k = 0, last = ""; k < 200; k++) { const c = (k / 200) * TURN, px = R(x + Math.cos(c) * w), py = R(y + Math.sin(c) * w), at = `${px},${py}`; if (at !== last && k % 25 < 21) g.fillRect(px, py, 1, 1); last = at; }
+    if (!still()) for (let k = 0; k < 6; k++) { const u = (now / 1900 + k / 6) % 1; g.fillStyle = rgba(SKY, 0.8 * (1 - u)); g.fillRect(x + ((k * 11) % (w * 2 - 8)) - w + 4, R(y + 6 - u * 60), 2, 2); } // (dust going up in it)
+    return;
+  }
+  g.strokeStyle = rgba(GOLD, 0.5 + 0.4 * b); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TURN); g.stroke();
+}
 let veil = null;
 /** Over the world while it stands still: the floor gives and the dark closes over the creature; below, the dark opens again
  * from the boss outwards. `v`: the battle's picture. */
@@ -179,7 +195,7 @@ export function placeOver(g, v, now, calm, want = () => null, twin = null) {
   if (calm || typeof document === "undefined") { all(p.t < ENTER.drop ? (p.t - 0.7) / (ENTER.drop - 0.8) : 1 - (p.t - ENTER.drop) / 1.1); return; }
   if (p.grab != null && !p.down) { grabbed(g, v, p, now, want, twin, (a) => all(a, "#4c3e24")); return; }
   if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r)), want); return; }
-  if (!p.down) { // the hole opens under the creature
+  if (!p.down) { // over the hole now: down it goes, and the dark closes over it
     const k = clamp((p.t - ENTER.fall) / (ENTER.drop - ENTER.fall));
     if (!k) return;
     const r = 6 + 250 * k * k;
@@ -213,4 +229,4 @@ function jag(g, x, y, r, rough) {
   g.closePath();
 }
 /** The small map: the way out, and on the road the fire and the roads. */
-export const placeDots = (adv) => (adv.place && adv.place.crossed ? adv.things.filter((t) => t.kind === "way_out" || t.kind === "road" || t.kind === "sealed_door" || t.kind === "rest_fire").map((t) => ({ x: t.x, y: t.y, c: t.kind === "rest_fire" ? "#fb6b1d" : t.kind === "road" ? TEAL : t.kind === "sealed_door" ? VIOLET : "#ffffff" })) : []);
+export const placeDots = (adv) => (adv.place && adv.place.ready && adv.place.mouth ? [{ x: adv.place.mouth.x, y: adv.place.mouth.y, c: GOLD }] : adv.place && adv.place.crossed ? adv.things.filter((t) => t.kind === "way_out" || t.kind === "road" || t.kind === "sealed_door" || t.kind === "rest_fire").map((t) => ({ x: t.x, y: t.y, c: t.kind === "rest_fire" ? "#fb6b1d" : t.kind === "road" ? TEAL : t.kind === "sealed_door" ? VIOLET : "#ffffff" })) : []);

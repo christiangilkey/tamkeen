@@ -27025,8 +27025,23 @@
   "f": "web/js/game/advresume-ui.js"
  },
  {
+  "id": "347ff0f0",
+  "k": "Back at the boss, with everything you own.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "2004360c",
+  "k": "You had beaten the boss here: on to the roads.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
   "id": "397514b9",
   "k": "This run went on somewhere else. Continue it from Battle, under Adventure.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "528e5793",
+  "k": "At the boss: {0}",
   "f": "web/js/game/advresume-ui.js"
  },
  {
@@ -29650,6 +29665,16 @@
   "f": "web/js/game/bossplace-ui.js"
  },
  {
+  "id": "030b74a3",
+  "k": "The sea is pulling back.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "14d7c164",
+  "k": "The floor is cracking under you!",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
   "id": "13e56848",
   "k": "Press anything to skip.",
   "f": "web/js/game/bossplace-ui.js"
@@ -29707,6 +29732,16 @@
  {
   "id": "8e4c65fd",
   "k": "The floor is thin here. Once you fall, there is no way back up: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "99ca283a",
+  "k": "Jump in when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "630af63d",
+  "k": "Jump in",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29965,6 +30000,16 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "345daa86",
+  "k": "Run down when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "41af5030",
+  "k": "Run down",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "ab4e7b92",
   "k": "The sea is pulling back. Run!",
   "f": "web/js/game/bossplaces.js"
@@ -30047,6 +30092,16 @@
  {
   "id": "e3bbd63d",
   "k": "A bridge of cooled lava bears you once. It melts again behind you: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "279ee068",
+  "k": "Walk over the bridge when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6b87bbf4",
+  "k": "Walk over",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30135,6 +30190,16 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "ee5d54b2",
+  "k": "Go down when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6b3904d1",
+  "k": "Go down",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "f8132194",
   "k": "Down the stair. Quietly!",
   "f": "web/js/game/bossplaces.js"
@@ -30217,6 +30282,16 @@
  {
   "id": "44313dd8",
   "k": "The rope on this gate is worn through. Once it drops, it stays down: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6f62bfd3",
+  "k": "Go through when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7b4710b6",
+  "k": "Go through",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30305,6 +30380,16 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "18688578",
+  "k": "Follow it when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e735f83b",
+  "k": "Follow the voice",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "b7a8d4c8",
   "k": "This way! Come on!",
   "f": "web/js/game/bossplaces.js"
@@ -30387,6 +30472,16 @@
  {
   "id": "66e3c88d",
   "k": "This cart runs one way only, to a room that is gone from every map: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2438d2fc",
+  "k": "Climb in when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "504b366d",
+  "k": "Climb in",
   "f": "web/js/game/bossplaces.js"
  },
  {

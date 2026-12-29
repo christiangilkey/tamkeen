@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 De nou davant del cap, amb tot el que tens.
+2004360c Aquí ja havies vençut el cap: endavant cap als camins.
+528e5793 Davant del cap: {0}
+030b74a3 El mar es retira.
+14d7c164 El terra s'esquerda sota els teus peus!
+99ca283a Salta-hi quan vulguis.
+630af63d Salta-hi
+345daa86 Baixa corrent quan vulguis.
+41af5030 Baixa corrent
+279ee068 Travessa el pont quan vulguis.
+6b87bbf4 Travessa
+ee5d54b2 Baixa quan vulguis.
+6b3904d1 Baixa
+6f62bfd3 Passa-hi quan vulguis.
+7b4710b6 Passa-hi
+18688578 Segueix-la quan vulguis.
+e735f83b Segueix la veu
+2438d2fc Puja-hi quan vulguis.
+504b366d Puja-hi

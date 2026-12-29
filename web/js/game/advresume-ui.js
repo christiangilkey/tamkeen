@@ -9,6 +9,8 @@ import { GAME_SCREEN, gameBox } from "../gamelook.js";
 import { FORMAT } from "./advresume.js";
 import * as KEEP from "./advkeep.js";
 import { AREAS } from "./advareas.js";
+import { FOES, GUARDIANS } from "./advfoes.js";
+import { PLACES } from "./bossplaces.js";
 import { getGame, saveGame } from "./game.js";
 export { after, endHere, forgetHere, runToGoOn, teamLeft } from "./advkeep.js";
 
@@ -18,16 +20,21 @@ export const appVersion = () => String((app && app.status && app.status.version)
 export async function ready() { if (!appVersion()) try { built = (await import("../version.js")).APP_VERSION || ""; } catch { /* (no version: nothing is taken for later) */ } }
 export const SAVED_TOAST = "Run saved. Continue it from Battle, under Adventure.";
 export const AGAIN_TOAST = "This area couldn't be put back as you left it, so it starts again. You keep everything you own.";
+export const BOSS_TOAST = "Back at the boss, with everything you own.";
+export const WON_TOAST = "You had beaten the boss here: on to the roads.";
 export const ELSEWHERE_TOAST = "This run went on somewhere else. Continue it from Battle, under Adventure.";
 
 /** advkeep.js keeper, for this screen: the player's own game, saved the usual way. */
-export const keeper = (o) => KEEP.keeper({ game: getGame, saveGame, version: appVersion, ...o, again: () => o.say(t(AGAIN_TOAST)) });
+export const keeper = (o) => KEEP.keeper({ game: getGame, saveGame, version: appVersion, ...o, again: (at) => o.say(t(at === "boss" ? BOSS_TOAST : at === "won" ? WON_TOAST : AGAIN_TOAST)) });
 
 /** What the Battle screen says of a saved run: { area, line, letters, out } (`out`: the seed of the creature that was out). */
 export function whereOf(run) {
   const mid = run.mid && Number(run.mid.f) <= FORMAT ? run.mid : null;
   const way = mid && Array.isArray(mid.way) ? mid.way.map((n) => Math.max(0, Math.floor(Number(n) || 0))) : null;
+  const fight = mid && mid.fight, at = fight && (fight.mini ? Object.hasOwn(FOES, fight.mini) && FOES[fight.mini].name : Object.hasOwn(GUARDIANS, fight.boss) && GUARDIANS[fight.boss].name), door = mid && Object.hasOwn(PLACES, mid.door || "") ? PLACES[mid.door].way : null;
   const line = run.stage === "doors" ? t("On to the doors")
+    : at ? t("At the boss: {0}", t(at))
+    : door ? t(door.open)
     : mid && mid.phase === "guardian" ? t("The guardian is up")
     : mid && mid.phase === "cleared" ? t("On to the doors")
     : way ? t("Waystone {0}/{1}", way[0], way[1])

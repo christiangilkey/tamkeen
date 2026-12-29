@@ -1,0 +1,20 @@
+# back at the boss; stepping into his place (adv_resume, adv_boss_places)
+347ff0f0 Zurück beim Boss, mit allem, was du besitzt.
+2004360c Du hattest den Boss hier schon besiegt: weiter zu den Wegen.
+528e5793 Beim Boss: {0}
+030b74a3 Das Meer zieht sich zurück.
+14d7c164 Der Boden unter dir bekommt Risse!
+99ca283a Spring hinein, wenn du bereit bist.
+630af63d Hineinspringen
+345daa86 Lauf hinunter, wenn du bereit bist.
+41af5030 Hinunterlaufen
+279ee068 Geh über die Brücke, wenn du bereit bist.
+6b87bbf4 Hinübergehen
+ee5d54b2 Geh hinunter, wenn du bereit bist.
+6b3904d1 Hinuntergehen
+6f62bfd3 Geh hindurch, wenn du bereit bist.
+7b4710b6 Hindurchgehen
+18688578 Folge ihr, wenn du bereit bist.
+e735f83b Der Stimme folgen
+2438d2fc Steig ein, wenn du bereit bist.
+504b366d Einsteigen

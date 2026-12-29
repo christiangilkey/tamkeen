@@ -5,12 +5,12 @@ import { t } from "../i18n.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
 import { grabEye } from "./bossplace-grab.js";
-import { ENTER, SLIDE, PLACES, skip, calm as onRoad } from "./bossplaces.js";
+import { ENTER, SLIDE, STEPS, PLACES, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
 export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
 /** The button at the way out and at the fire. */
-export const buttonText = (a, near) => (near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
+export const buttonText = (a, near) => (near.kind === "enter" ? word(a, "go") : near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
 /** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
 export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
 /** What is said: {text, ms, sound} or null. `foot`: at the picture's foot, clear of the word being written above him. */
@@ -23,7 +23,10 @@ export function lineOf(a, e) {
     case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
     case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, foot: true, sound: "tick" };
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood" }[r.enter] || "break_stone" };
+    case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick" }[r.enter] || "break_stone" };
+    case "place-cracks": return { text: t("The floor is cracking under you!"), ms: 1600, sound: "tick" };
+    case "place-ready": return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
     case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
@@ -40,7 +43,7 @@ export function skipper(a) {
   const pad = () => { try { for (const p of pads()) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
   return {
     tick() {
-      const want = !!a.place && a.place.state === "enter" && a.place.seen;
+      const want = !!a.place && (a.place.state === "enter" || (a.place.state === "open" && !a.place.ready)) && a.place.seen;
       if (!want) { off(); was = true; return; }
       if (!on) { on = true; addEventListener("pointerdown", go, true); addEventListener("keydown", key, true); }
       const down = pad();
@@ -71,6 +74,7 @@ export function lightPlace(net, { area, look, sky }) {
     const v = was.view(), p = v && v.adv && v.adv.place;
     if (p && (p.state === "enter" || p.state === "climb")) Object.assign(v.adv, { shield: false, pop: 0, shell: 0, focus: 0 }); // (the shield's ring hid the creature it stands round: none while a scene plays)
     if (p && p.grab != null && !p.down) p.eye = grabEye(p, v.me); // (the view holds still on the whole scene, not on the creature in his hand)
+    if (p && v.me && p.state === "enter" && p.hop && !p.down && p.t < ENTER.fall && !still() && Math.hypot(p.hop.x - p.mouth.x, p.hop.y - p.mouth.y) >= 8) v.me = { ...v.me, air: { t: Math.max(0, Math.min(1, (p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go))), rise: 0.5, h: 22 } }; // (it hops over the hole, then drops)
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };
     if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)

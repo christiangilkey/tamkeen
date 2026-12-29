@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AB, RS, A, AR, rng, AREAS, ON, OFF, TEAM, make, newStart, leaveAndBack, dump, differ, player } from "./helpers-advresume.mjs";
+import { walkIn } from "./helpers-places.mjs";
 import { joinRuns } from "../../web/js/game/adventure.js";
 import {  } from "../../web/js/game/merge.js";
 import { settle } from "../../web/js/game/advbattle.js";
@@ -105,6 +106,7 @@ test("a guardian already awake keeps its health, and nothing attacks in the firs
   w.a.run.letters = 500; m.x = way.x; m.y = way.y + 8;
   AB.openSeal(w.a, way.id);
   for (let k = 0; k < 30 && w.a.seal; k++) { AB.sealAnswer(w.a, { remembered: true }, 1e6 + k * 5000); if (w.a.seal && w.a.seal.got >= w.a.seal.need) AB.closeSeal(w.a); }
+  walkIn(w.a);
   for (let k = 0; k < 30 || (w.a.place && w.a.place.state !== "arena" && k < 400); k++) AB.step(w.a, 1 / 30); // (adv_boss_places: down in its own place)
   assert.equal(w.a.phase, "guardian");
   const g = w.a.foes.find((f) => f.id === w.a.guardian);
@@ -132,6 +134,7 @@ test("a guardian's own place (adv_boss_places): left on the way in, in the fight
     const bases = new Map([[w.a, w.base]]);
     const again = (x, state) => { const b = leaveAndBack({ a: x, base: bases.get(x) }, start, HOW, ROADS); bases.set(b.a, b.base); assert.equal(b.a.place.state, state, area); assert.equal(b.a.map.rows, x.map.rows); return b.a; };
     again(w.a, "armed");
+    walkIn(w.a);
     run(w.a, (a) => a.place.state === "enter" && a.place.t > 0.8);
     run(again(w.a, "enter"), (a) => a.place.state === "arena" && a.foes.some((f) => f.id === a.guardian));
     run(w.a, (a) => a.place.state === "arena");
