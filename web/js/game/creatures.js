@@ -23,7 +23,7 @@ import { isHungry } from "./idle.js";
 import { hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } from "./talents-ui.js";
 import { livelyList, livingPlace } from "./creatures-lively.js";
-import { kindName, nameStory, namesNew } from "./beastnames.js";
+import { kindName, kindOrName, nameStory, namesNew } from "./beastnames.js";
 import { legendOf } from "./beastlegends.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -35,7 +35,7 @@ const STAT_TOP = Object.fromEntries(["hp", "atk", "def", "spd"].map((k) => [k, M
 const HATCH_AT = STAGES.find((s) => s.id === "hatchling").from;
 const isEgg = (g) => stageOf(g.growth).id === "egg";
 // (prototype "creature_names_new": the kind's name from folklore, beastnames.js; with it off, the old name as before)
-const titleOf = (g) => g.name || (isEgg(g) ? "Egg" : kindName(describe(g).beast));
+const titleOf = kindOrName;
 /** Whether a creature's title is a name (its owner's, or a kind's new one), which the page's translator leaves alone. */
 const isNamed = (g) => !!g.name || (namesNew() && !isEgg(g));
 

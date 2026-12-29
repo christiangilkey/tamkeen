@@ -18,7 +18,7 @@ import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
 import { steady } from "../components/steady.js";
 import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, liveNow, powerNow, said } from "./data.js";
-import { kindName } from "./beastnames.js";
+import { kindName, kindOrName } from "./beastnames.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
 import {
@@ -76,14 +76,16 @@ export const moveHelp = (m) => {
   return `${t(LIVE_STYLE_TEXT[m.style] || MOVE_STYLES[m.style].text)} ${t(LIVE_FORMS[form].name)}: ${t(LIVE_FORMS[form].text)}`;
 };
 
-/** A small picture of a creature (a canvas element). */
+/** A small picture of a creature (a canvas element), or of its egg until it has hatched: half as wide again as a creature's square
+ * would show it, for an egg is small (EGG_BOX: the part of the square that is shown, from its foot up). */
+const EGG_BOX = 64;
 export function portrait(genome, size = 72) {
-  const c = h(`<canvas class="portrait" width="${FRAME}" height="${FRAME}" style="width:${size}px;height:${size}px"></canvas>`);
-  const look = describe(genome);
+  const look = describe(genome), box = look.stage === "egg" ? EGG_BOX : FRAME;
+  const c = h(`<canvas class="portrait" width="${box}" height="${box}" style="width:${size}px;height:${size}px"></canvas>`);
   composeCreature(look, { eyes: "open", mouth: "smile" }).then((frame) => {
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    if (frame) ctx.drawImage(frame, 0, 0);
+    if (frame) ctx.drawImage(frame, (box - FRAME) / 2, box - FRAME);
     animatePortrait(c, frame, look); // (a colouring earned by a feat moves: its particles, ripple or shine)
   });
   return c;
@@ -640,7 +642,7 @@ function gateBlock(game, gate, ctx) {
 
 // ---------- your team ----------
 
-const nameOf = (g) => g.name || kindName(describe(g).beast); // (prototype "creature_names_new": beastnames.js)
+const nameOf = kindOrName; // (prototype "creature_names_new": beastnames.js)
 
 /** The creatures that fight for you, in a row like a party, numbered in the order they come out (the owner: switching
  * them was "really cumbersome and doesn't allow you to choose which order they come out"). Tap one to swap another

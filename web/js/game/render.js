@@ -858,7 +858,19 @@ function rimmed(frame) {
   return rims.get(frame);
 }
 
+/** An egg in a creature's own square, at the middle of its foot. What will hatch from it is never drawn (the owner, 2026-12-29: "Even
+ * though I have an egg, the creature still shows in words"), so composeCreature gives this for every look that is still an egg. */
+async function composeEgg(look) {
+  const pic = await loadImage(eggFile(look)).then((img) => dressEgg(img, look.equipped)), c = document.createElement("canvas");
+  c.width = c.height = FRAME;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  if (pic) ctx.drawImage(pic, Math.round((FRAME - pic.width) / 2), FRAME - pic.height);
+  return c;
+}
+
 export async function composeCreature(look, pose = {}) {
+  if (look.stage === "egg") return composeEgg(look);
   const b = drawingOf(look);
   const dir = b.dir;
   drawn.set(dir, b); // (for the colourings' layers: formLayer)

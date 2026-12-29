@@ -89,7 +89,7 @@ test("the spellings no source was found for are listed for a native speaker's lo
 
 test("names are never machine-translated, and nothing that is saved, synced or sent to friends sees one", () => {
   const src = read("web/js/game/beastnames.js");
-  assert.deepEqual([...src.matchAll(/^import [^\n]* from "([^"]+)";$/gm)].map((m) => m[1]).sort(), ["../i18n.js", "../prototype.js", "./data.js"]);
+  assert.deepEqual([...src.matchAll(/^import [^\n]* from "([^"]+)";$/gm)].map((m) => m[1]).sort(), ["../i18n.js", "../prototype.js", "./data.js", "./genome.js"]);
   assert.ok(!/t\(e\.name|t\(newName|t\(e\.local/.test(src), "a new name is not passed through t()");
   for (const file of ["rules.js", "genome.js", "battle.js", "remote.js", "friends-game.js", "merge.js", "game.js", "data.js", "beasts.js", "livebattle.js", "rankedlive.js", "partylive.js", "gyms.js"]) {
     assert.ok(!/beastnames/.test(read(`web/js/game/${file}`)), `${file}: the rules, saves and what is sent never hold a name`);
@@ -101,11 +101,11 @@ test("names are never machine-translated, and nothing that is saved, synced or s
 test("every place a kind's name shows asks the one module, and a player's own name for a creature comes first", () => {
   const dir = "web/js/game/";
   const sites = {
-    [`${dir}creatures.js`]: [/const titleOf = \(g\) => g\.name \|\| \(isEgg\(g\) \? "Egg" : kindName\(describe\(g\)\.beast\)\);/, /g\.name && !egg \? kindName\(describe\(g\)\.beast\) : ""/],
-    [`${dir}battle-ui.js`]: [/const nameOf = \(g\) => g\.name \|\| kindName\(describe\(g\)\.beast\);/, /textContent = kindName\(describe\(g\)\.beast\);/],
-    [`${dir}friend-bar.js`]: [/const creature = g\.name \|\| kindName\(look\.beast\);/],
-    [`${dir}hunger-ui.js`]: [/const nameOf = \(c\) => c\.name \|\| kindName\(describe\(c\)\.beast\);/],
-    [`${dir}tavern.js`]: [/const name = hit\.genome\.name \|\| kindName\(hit\.look\.beast\);/],
+    [`${dir}creatures.js`]: [/const titleOf = kindOrName;/, /g\.name && !egg \? kindName\(describe\(g\)\.beast\) : ""/],
+    [`${dir}battle-ui.js`]: [/const nameOf = kindOrName;/, /textContent = kindName\(describe\(g\)\.beast\);/],
+    [`${dir}friend-bar.js`]: [/const creature = kindOrName\(g\);/],
+    [`${dir}hunger-ui.js`]: [/const nameOf = kindOrName;/],
+    [`${dir}tavern.js`]: [/const name = kindOrName\(hit\.genome\);/],
     [`${dir}habitat.js`]: [/t\("\{0\} \{1\}", kind, kindNameInLine\(look\.beast, uiLanguage\(\)\)\)/],
     [`${dir}info.js`]: [/namesNew\(\) \? kindName\(look\.beast\) : beastById\(look\.beast\)\.name\.toLowerCase\(\)/],
     [`${dir}gifts.js`]: [/`\$\{kindNameSaid\(b\.id\)\} \(\$\{stageName\(c\.stage, t\)\}\)`/],

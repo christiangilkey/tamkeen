@@ -9,7 +9,7 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
 import * as social from "../social.js";
-import { kindName } from "./beastnames.js";
+import { kindOrName } from "./beastnames.js";
 import { describe } from "./genome.js";
 import { showcaseGenome } from "./battle.js";
 import { showcaseOf } from "./rules.js";
@@ -234,7 +234,7 @@ export function tavernScene(box, inside, guild, statuses) {
     const hit = cast.filter((c) => Math.abs(x - c.x) < 20 && y <= c.y + 4 && y >= c.y - beastHeight(c.look)).sort((a, b) => b.y - a.y)[0];
     if (!hit) { say.hidden = true; shown = null; return; }
     shown = hit;
-    const name = hit.genome.name || kindName(hit.look.beast); // (prototype "creature_names_new": beastnames.js)
+    const name = kindOrName(hit.genome); // (prototype "creature_names_new": beastnames.js)
     say.querySelector("b").textContent = hit.me ? `You · ${name}` : `${hit.username} · ${name}`;
     const line = hit.me ? "Your favourite creature" : studyingLine(status.get(hit.id)) || (hit.online ? "Online now" : "");
     say.querySelector("span").textContent = line;

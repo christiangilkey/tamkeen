@@ -16,6 +16,10 @@
 import { t, uiLanguage } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { beastById } from "./data.js";
+import { beastOf, formOf } from "./genome.js";
+
+/** A creature's name, or what it is when it has none; an egg is only ever "Egg": what will hatch from it stays a surprise. */
+export const kindOrName = (g) => g.name || (formOf(g).id === "egg" ? "Egg" : kindName(beastOf(g).id));
 
 /** Show `local` spellings in the interface languages that have them (false: the Latin name everywhere). */
 export const LOCAL_SPELLINGS = true;
