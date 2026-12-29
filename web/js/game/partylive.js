@@ -101,13 +101,16 @@ export function cleanInput(m, b, moves) {
  *   members   [{id, username}] the fighters, in joining order (the server's list)
  *   kind      "raid" | "class"; seed: the arena (the server's)
  *   team, cards, v2  my own team as sent to friends, my saved cards, the rebalanced moves on
+ *   ownCards  (prototype raid_cards) this app can fight with its player's own flashcards. Used only when every player's app
+ *             says so (`rc` in its hello, as `nm`): then the battle is made with `cardOpts` too. Else the
+ *             whole raid keeps its questions, on every device
  *   engine    the battle engine's calls (above); makeMap(seed): the arena; battleOpts: anything more for
  *             newCrowdBattle (a raid's boss: `bossSide`)
  *   handover  false: the host can't be replaced (a class game)
  *   rejoinS   seconds a quiet player keeps their place (raid.REJOIN_S)
  *   report(said)  tell the server: "won" | "lost" | "quit" | "broken"
  */
-export function partyLink({ me, host, members = [], kind = "raid", seed = 1, team = [], cards = 0, v2 = false, newMoves = feature("battle_moves_new"), transport, engine,
+export function partyLink({ me, host, members = [], kind = "raid", seed = 1, team = [], cards = 0, v2 = false, newMoves = feature("battle_moves_new"), ownCards = false, cardOpts = {}, transport, engine,
   makeMap, battleOpts = {}, handover = true, rejoinS = 30, minPlayers = 2, report = async () => {},
   now = () => performance.now() / 1000, rand = Math.random, online = () => (typeof navigator === "undefined" || navigator.onLine !== false) }) {
   const order = members.filter((m) => isObj(m) && isId(m.id)).slice(0, MAX_PLAYERS).map((m) => ({ id: m.id, username: String(m.username || "").slice(0, 40) }));
@@ -117,7 +120,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   const amHost = () => hostId === me;
   // (nm: this app has the attacks of prototype "battle_moves_new": used only when every player's app says so, else
   // every device takes them out of every team, as an app that has never heard of them does)
-  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2, nm: !!newMoves };
+  const mine = { team: Array.isArray(team) ? team : [], cards: cardsFrom(cards), v2: !!v2, nm: !!newMoves, rc: !!ownCards };
   const hellos = new Map();     // id -> {team, cards, v2, nm} (host: what each member sent)
   const heard = new Map();      // id -> when last heard
   let players = null;           // [{id, username, team (raw), cards, v2}] once the host has said who fights
@@ -130,14 +133,14 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
   let connected = null;
 
   const send = (msg) => { lastSent = now(); transport.send({ v: PROTOCOL, from: me, ...msg }); };
-  const startMsg = () => ({ t: "start", host: hostId, players: players.map((p) => ({ id: p.id, team: p.team, cards: p.cards, v2: p.v2, nm: p.nm })) });
+  const startMsg = () => ({ t: "start", host: hostId, players: players.map((p) => ({ id: p.id, team: p.team, cards: p.cards, v2: p.v2, nm: p.nm, ...(p.rc ? { rc: true } : {}) })) });
 
   transport.onMessage((m) => {
     if (!isObj(m) || done || m.v !== PROTOCOL || !isId(m.from)) return;
     if (!memberIds.has(m.from) && m.from !== hostId) return;        // only the party's own devices
     heard.set(m.from, now());
     if (m.t === "hello") {
-      if (memberIds.has(m.from) && !hellos.has(m.from)) hellos.set(m.from, { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true, nm: m.nm === true });
+      if (memberIds.has(m.from) && !hellos.has(m.from)) hellos.set(m.from, { team: Array.isArray(m.team) ? m.team.slice(0, 12) : [], cards: cardsFrom(m.cards), v2: m.v2 === true, nm: m.nm === true, rc: m.rc === true });
       if (amHost() && players) send(startMsg());                     // (a late or repeated hello: tell them again)
       if (connected) connected.check();
       return;
@@ -145,7 +148,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     if (m.t === "start") {
       if (m.from !== hostId || players || !Array.isArray(m.players)) return;
       players = m.players.filter((p) => isObj(p) && memberIds.has(p.id)).slice(0, MAX_PLAYERS)
-        .map((p) => ({ id: p.id, username: (order.find((o) => o.id === p.id) || {}).username || "", team: Array.isArray(p.team) ? p.team.slice(0, 12) : [], cards: cardsFrom(p.cards), v2: p.v2 === true, nm: p.nm === true }));
+        .map((p) => ({ id: p.id, username: (order.find((o) => o.id === p.id) || {}).username || "", team: Array.isArray(p.team) ? p.team.slice(0, 12) : [], cards: cardsFrom(p.cards), v2: p.v2 === true, nm: p.nm === true, rc: p.rc === true }));
       if (connected) connected.check();
       return;
     }
@@ -178,7 +181,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
           if (connected) connected.fail("timeout");
           return;
         }
-        if (amHost() && players) send(startMsg()); else send({ t: "hello", team: fighting ? mine.team : [], cards: mine.cards, v2: mine.v2, nm: mine.nm });
+        if (amHost() && players) send(startMsg()); else send({ t: "hello", team: fighting ? mine.team : [], cards: mine.cards, v2: mine.v2, nm: mine.nm, ...(mine.rc ? { rc: true } : {}) });
         if (connected) connected.check();
       };
       hello();
@@ -188,10 +191,12 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
 
   // ---------- the battle ----------
   const forBattle = (p) => ({ id: p.id, username: p.username, cards: p.cards, v2: p.v2, team: teamFrom(players.every((x) => x.nm) ? p.team : withoutNew(p.team)) });
+  /** Every player's app fights with their own cards (known once the players are). */
+  const withCards = () => !!players && players.length > 0 && players.every((p) => p.rc);
   function start({ ask = null, ...more } = {}) {
     if (!players) throw new Error("start_before_connect");
     b = engine.newCrowdBattle({ players: players.map(forBattle), map: makeMap(seed >>> 0), seed, mode: kind, ask, rand, remote: true,
-      v2: players.every((p) => p.v2), me: fighting ? me : null, ...battleOpts, ...more });
+      v2: players.every((p) => p.v2), me: fighting ? me : null, ...battleOpts, ...(withCards() ? cardOpts : {}), ...more });
     if (!b.quizzes) b.quizzes = {};
     if (!b.ask) b.ask = ask;
     lastSnap = now();
@@ -263,7 +268,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     const inBattle = players.filter((p) => !removed.has(p.id)).length;
     if (!b.over && fighting && !online()) { lost(); return events; }
     events = [...events, ...engine.step(b, dt)];
-    for (const e of events) host$.events.push(e);
+    for (const e of events) if (!String(e.kind).startsWith("card-")) host$.events.push(e); // (raid_cards: a card is its player's own; each device says what its own cards do)
     if (host$.events.length > MAX_EVENTS) host$.events.splice(0, host$.events.length - MAX_EVENTS);
     host$.hz = snapHzFor(Math.max(1, inBattle));
     const opened = events.some((e) => e.kind === "quiz" || e.kind === "end");
@@ -304,11 +309,20 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     const mineQ = b.quizzes[me];
     if (isObj(q) && Number.isInteger(q.id) && q.id > guest$.seen) {
       guest$.seen = q.id;
+      if (b.cardLive) { // (one of my own cards, on my own screen: nothing is asked and nothing runs out)
+        const role = q.role === "stone" ? "stone" : "attack";
+        b.quizzes[me] = { id: q.id, move: q.move, role, card: true, open: 0 };
+        guest$.events.push({ kind: "card-open", side: "me", player: me, move: q.move });
+        return;
+      }
       const question = b.ask ? b.ask(q.move, b) : null;
       if (question && Array.isArray(question.options) && question.options.length) {
         b.quizzes[me] = { id: q.id, move: q.move, role: q.role === "dodge" || q.role === "stone" ? q.role : "attack", q: question, timeLeft: QUIZ_S, total: QUIZ_S };
         guest$.events.push({ kind: "quiz", player: me, move: q.move, role: b.quizzes[me].role });
       } else send({ t: "ans", id: q.id, correct: false, fast: false }); // (no word to ask: as a wrong answer)
+    } else if (!q && mineQ && mineQ.card) { // the host closed it (the creature fell, the raid ended)
+      delete b.quizzes[me];
+      guest$.events.push({ kind: "card-cancel", side: "me", player: me, move: mineQ.move });
     } else if (!q && mineQ && mineQ.q) { // the host settled it (out of time on its clock)
       delete b.quizzes[me];
       guest$.events.push({ kind: "answer", player: me, move: mineQ.move, correct: false, plain: true, timeout: true });
@@ -324,6 +338,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     hostId = m.id;
     lastSnap = now();
     guest$.lastSeq = 0;
+    guest$.seen = 0; // (the new host numbers its questions from the start: they were taken for old ones, and not asked)
     // the new host never heard my Auto / Manual aim switch (it is sent only when it changes): send it once more
     for (const k of ["aimMoment", "aimWait"]) if (k in guest$.sentIn && !(k in guest$.pendingIn)) guest$.pendingIn[k] = guest$.sentIn[k];
     hooks.host(m.id);
@@ -356,7 +371,8 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     guestWatch();
     if (amHost()) return events;     // (I took over: the next step runs the battle here)
     const q = b.quizzes[me];
-    if (q && q.q) {
+    if (q && q.card) q.open += clamp(Number(dt) || 0, 0, 0.1);
+    else if (q && q.q) {
       q.timeLeft = Math.max(0, q.timeLeft - clamp(Number(dt) || 0, 0, 0.1));
       if (q.timeLeft <= 0) events.push(...guestAnswer(null));
     }
@@ -375,6 +391,15 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     const idk = choice === "idk" && qz.role === "attack"; // (prototype pve_focus: "I don't know"; the host keeps the chain)
     send({ t: "ans", id: qz.id, correct, fast, ...(idk ? { idk: true } : {}) });
     return [{ kind: "answer", player: me, move: qz.move, role: qz.role, uid: qz.q.uid, correct, fast, choice: picked, right: qz.q.answer, plain: true, ...(idk ? { idk: true } : {}) }];
+  }
+  /** (raid_cards) My open card marked, or put away: the host is told only that, never how it was marked or which word it was
+   *  (sent as an ordinary "right, not fast" or "wrong"). */
+  function guestCard(done) {
+    const qz = b.quizzes[me];
+    if (!qz || !qz.card) return [];
+    delete b.quizzes[me];
+    send({ t: "ans", id: qz.id, correct: done, fast: false });
+    return [{ kind: done ? "card-answer" : "card-cancel", side: "me", player: me, move: qz.move }];
   }
   function guestInput(cmd = {}) {
     const p = guest$.pendingIn;
@@ -404,6 +429,9 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     step: (bb, dt) => (amHost() ? hostStep(dt) : guestStep(dt)),
     answer: (bb, choice) => (amHost() ? engine.answer(b, me, choice) || [] : guestAnswer(choice)),
     input: (bb, cmd) => (amHost() ? engine.input(b, cmd, me) : guestInput(cmd)),
+    // (raid_cards; `ans` {remembered, ms}: a card marked too quickly is the screen's to turn down, livebattle.js CARD_FAST_MS)
+    cardAnswer: (bb, ans) => (amHost() ? engine.cardAnswer(b, ans) || [] : guestCard(true)),
+    cardCancel: () => (amHost() ? engine.cardCancel(b) || [] : guestCard(false)),
   };
 
   return {
@@ -411,6 +439,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     get battle() { return b; },
     get host() { return hostId; },
     isHost: amHost,
+    withCards,
     get snapHz() { return host$.hz; },
     get players() { return players ? players.map((p) => ({ id: p.id, username: p.username, out: removed.has(p.id) })) : []; },
     /** The screen's: banner(kind) "stall"; close(why) "lost"; host(id) someone else runs the battle now. */

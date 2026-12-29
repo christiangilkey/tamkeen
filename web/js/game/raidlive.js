@@ -9,6 +9,7 @@ import { partyLink } from "./partylive.js";
 import { REJOIN_S } from "./raid.js";
 import { generateMap } from "./battlemap.js";
 import { FOCUS_S, cancelWait } from "./livebattle.js";
+import { GROUP_TUNE } from "./battleform.js";
 
 /** The arena for a raid: a larger map (battlemap's default size), the same on every device from the server's seed. */
 export const raidMap = (seed) => generateMap(seed >>> 0);
@@ -19,8 +20,9 @@ export const raidMap = (seed) => generateMap(seed >>> 0);
  *   transport partylive.realtimeLink(client, raid.raid), or a stand-in
  *   report(said)  raidsync.report(raid, said); won(result): called once if the raid was won (the week's reward)
  */
-export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false, look = null, focus = false, elements = false, fair = false }) {
+export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false, look = null, focus = false, elements = false, fair = false, ownCards = false }) {
   const link = partyLink({
+    ownCards, cardOpts: { cardLive: true, ...GROUP_TUNE }, // (prototype raid_cards: the players' own flashcards, when every app in the raid has it)
     me, host: raid.opener, members: raid.members.map((m) => ({ id: m.id, username: m.username })), kind: "raid", seed: raid.seed,
     team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang, variants, look, focus, elements, fair }, // (focus: prototype pve_focus, the host's decides who the boss turns to)
     // (fair: whoever hosts sets the warnings' length, raid_fair)
@@ -45,8 +47,9 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
         if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true });
         if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" });
         const q = crowd.quizzes[me];
+        if (q && q.card && !link.isHost()) return Object.assign(q, { side: "me", stone: q.role === "stone" });
         if (q && q.q) return Object.assign(q, { side: q.role === "dodge" ? "foe" : "me", dodge: q.role === "dodge", stone: q.role === "stone" });
-        return inst.quiz && inst.quiz.q && !inst.quiz.q.far ? inst.quiz : null;
+        return inst.quiz && (inst.quiz.card || (inst.quiz.q && !inst.quiz.q.far)) ? inst.quiz : null;
       },
       get over() { return crowd.over; },
       get won() { return crowd.won; },
@@ -58,13 +61,15 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       get height() { return crowd.height; },
       get map() { return crowd.map; },
       get v2() { return inst.v2; },
-      get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
+      get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0, ...(crowd.cardLive ? { cards: r.cards || 0 } : {}) }; },
       get focus() { return !!crowd.focus; },
     };
   }
 
   return {
     raid: true,
+    /** Whether this raid is fought with everybody's own flashcards (known once the players have met: `connect`). */
+    get ownCards() { return link.withCards(); },
     connect: () => link.connect(),
     get guest() { return !link.isHost(); },
     get battle() { return crowd; },
@@ -76,6 +81,9 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
     engine: {
       step: (bb, dt) => forMe(link.engine.step(crowd, dt)),
       answer: (bb, choice) => forMe(link.engine.answer(crowd, choice)),
+      cardAnswer: (bb, ans) => forMe(link.engine.cardAnswer(crowd, ans)),
+      cardCancel: () => forMe(link.engine.cardCancel(crowd)),
+      cancelWait: () => { if (link.isHost()) cancelWait(mine().inst); }, // (a guest's: the host waits for it, crowdbattle.js remoteAnswer)
       input: (bb, cmd) => {
         if (!link.isHost() && cmd && "aim" in cmd) CB.input(crowd, { aim: cmd.aim }, me); // (my own aim, drawn here at once)
         return link.engine.input(crowd, cmd);
@@ -86,6 +94,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       const v = CB.view(crowd, me);
       const q = crowd.focus && !link.isHost() && crowd.quizzes && crowd.quizzes[me]; // (a guest: its card is in the host's list; the shield drawn from its clock)
       if (q && q.q && q.role === "attack") v.focus = Math.max(0, FOCUS_S - (q.total - q.timeLeft));
+      if (crowd.cardLive) v.focus = CB.cardShield(crowd, me, link.isHost() ? null : q);
       return v;
     },
     result: () => CB.result(crowd, me),

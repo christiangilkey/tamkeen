@@ -22,7 +22,11 @@ const LINES = { wild: "Wild encounter", gym: "Champion", rental: "Rental duel", 
 export const CARD_TUNE = { wild: 1, rental: 1.15, gym: 1, rowan: 1.15, hale: 1.3, mirage: 1.25, zenith: 1.4 };
 /** A practice raid of cards (crowdbattle.js cardMode): stronger attacks for fewer cards, stronger hits from the
  * boss for about as many wins as with questions (its warnings are the same, and none takes a creature out at once); measured with tools/game_sim/raid-cards.mjs. */
-export const RAID_TUNE = { cardPower: 3, zoneHit: 2 };
+export const RAID_TUNE = { cardPower: 3, zoneHit: 2, cardHp: 0.8 };
+/** ...and a group raid's (prototype raid_cards, crowdbattle.js cardLive): the boss's health times `cardHp` makes about 25 cards
+ * a player in 3 to 4 minutes (the owner's choice A, 2026-12-28) for 2, 3 and 8 players alike, at 7 s a card
+ * (tools/game_sim/raid-cards.mjs --group). Its attacks stay as they are, so people who read slower than the shield lasts still win. */
+export const GROUP_TUNE = { cardPower: 3, zoneHit: 1, cardHp: 2.4 };
 /** The strengths of a fight of cards of this kind (`leader`: the champion's id). */
 export const tuneOf = (kind, leader = null) => ({ cardPower: 1, foePower: (kind === "gym" && CARD_TUNE[leader]) || CARD_TUNE[kind] || 1 });
 
