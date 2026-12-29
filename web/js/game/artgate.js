@@ -94,6 +94,8 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
+/** The boss hints' sign (bosshints-draw.js). */
+const HINT_ART = { "adventure/fx": "open_sign" };
 /** The attack warnings where the ground stirs (groundwarn.js). */
 const WARN = {
   "adventure/warn": `
@@ -106,6 +108,7 @@ for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies
 wait(WARN, ["adv_ground_warn", "raid_boss_art"]);
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
+wait(HINT_ART, ["boss_hints"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */

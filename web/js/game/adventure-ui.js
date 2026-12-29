@@ -21,6 +21,7 @@ import { ART } from "./render.js";
 import { pads } from "./pads.js";
 import { advDrawer } from "./adventure-draw.js";
 import { runHints } from "./bosshints-ui.js"; // (prototype boss_hints)
+import { hintLights } from "./bosshints-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun, recordChains, cleanBook } from "./advbook.js";
 import { CHAINS } from "./advcombo.js";
@@ -416,6 +417,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);
       // (the Marid's rods, prototype adv_boss_ideas: their sparks light the dark round them, so they shine at night and still stand behind whoever is in front)
       for (const f of adv.foes || []) if (!f.leaving && f.show && f.show.storm) for (const r of f.show.rods || []) if (r.state === "up" && close(r)) out.push(r.called ? [r.x, r.y - 56, 62, 0.5 + 0.25 * share, undefined, [255, 246, 214]] : [r.x, r.y - 36, 40, 0.35 + 0.3 * share, undefined, [255, 252, 224]]);
+      out.push(...hintLights(adv.hint, performance.now(), share)); // (prototype boss_hints: the light on the thing to use)
       if (!look) return out;
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
       for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
