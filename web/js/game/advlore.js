@@ -14,6 +14,7 @@ export const FLAGS = [
   ...AREA_IDS.map((a) => `seen-${a}`), ...AREA_IDS.map((a) => `clear-${a}`), ...GUARDIAN_IDS.map((g) => `guardian-${g}`),
   ...GUARDIAN_IDS.map((g) => `met-${g}`), // (shown this guardian's trick once in words, prototype adv_boss_ideas; from then on the player finds it out)
   ...GUARDIAN_IDS.map((g) => `place-${g}`), // (the way into this guardian's own place has been seen whole, prototype adv_boss_places: it can be skipped from then on)
+  ...GUARDIAN_IDS.flatMap((g) => ["before", "start", "1", "2", "3", "turn", "4", "5", "6", "found", "lost"].map((k) => `hint-${g}-${k}`)), // (the hints heard about this guardian, prototype boss_hints: bosshints.js KEYS)
   "collector-1", "collector-3", "collector-10", "market", "lark", "steps",
   "lou-map", "names", "first-flame", "big-bell", "name-jar",
 ];

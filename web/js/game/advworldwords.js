@@ -14,6 +14,9 @@ export const WORLD_WORDS = {
   tree: ["tree", "شجرة", "árbol", "arbre", "albero", "árvore", "arbre", "Baum", "дерево", "puno", "kahoy", "درخت", "पेड़", "나무", "木", "树", "ต้นไม้", "arbor"],
   boat: ["boat", "قارب", "barco", "bateau", "barca", "barco", "barca", "Boot", "лодка", "bangka", "sakayan", "قایق", "नाव", "배", "船", "船", "เรือ", "navis"],
   water: ["water", "ماء", "agua", "eau", "acqua", "água", "aigua", "Wasser", "вода", "tubig", "tubig", "آب", "पानी", "물", "水", "水", "น้ำ", "aqua"],
+  // (the worn pictures on the way to a boss, prototype boss_hints)
+  sand: ["sand", "رمل", "arena", "sable", "sabbia", "areia", "sorra", "Sand", "песок", "buhangin", "balas", "شن", "रेत", "모래", "砂", "沙子", "ทราย", "harena"],
+  light: ["light", "ضوء", "luz", "lumière", "luce", "luz", "llum", "Licht", "свет", "liwanag", "kahayag", "نور", "रोशनी", "빛", "光", "光", "แสง", "lux"],
   stone: DOOR_WORDS.grotto,
   flower: DOOR_WORDS.willow,
 };
