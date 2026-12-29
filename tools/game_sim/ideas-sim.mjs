@@ -13,7 +13,7 @@ import { moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { wetAt } from "../../web/js/game/advboss-tide.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
-import { gapAt, onClean } from "../../web/js/game/advboss-page.js";
+import { gapAt, onClean, PAGE } from "../../web/js/game/advboss-page.js";
 import { litSpots } from "../../web/js/game/advboss-geode.js";
 import { HEAR, unheard } from "../../web/js/game/advboss-mumbler.js";
 import { PIECES, sideOf } from "../../web/js/game/advboss-static.js";
@@ -50,7 +50,7 @@ export const PLAN = {
   },
   mines(a, f, m) { // in a gap, or on the page as it lies there: on the side that isn't folding
     const s = f.adv || {};
-    if (s.mode === "lies") { const c = s.clean; return !c || onClean(f, s, m.x, m.y) ? { x: m.x, y: m.y } : { x: f.x + c.dx * 30, y: f.y + c.dy * 26 }; }
+    if (s.mode === "lies") { const c = s.clean; return !c || onClean(f, s, m.x, m.y) ? { x: m.x, y: m.y } : { x: f.x, y: f.y + PAGE.lanes[c.lane].y }; }
     const g = (s.gaps || []).map((q) => ({ ...q, d: Math.hypot(q.x - m.x, q.y - m.y) })).sort((p, q) => p.d - q.d)[0];
     return g ? (g.d < g.r - 8 ? { x: m.x, y: m.y } : { x: g.x, y: g.y }) : null;
   },

@@ -24,6 +24,7 @@ import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
+import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { propsDrawer } from "./newprops.js";
@@ -45,6 +46,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { leanTo } from "./advboss-page.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
 import { dangerZones, glowOf, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
@@ -156,9 +158,11 @@ const BODY_UP = 22; // a creature's body: this far above its feet
 /** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
+const BOSS_ART_ON = feature("adv_boss_art"); // the bosses' drawn pictures (bossart.js): the Nasnas's reed half wears that rim too
 const FOE_ART_ON = feature("adv_foe_art"); // the enemies' own pictures (advfoeart.js): dark ones with a rim on dark ground
 const GROUND_WARN = feature("adv_ground_warn"); // where an attack will land the ground itself stirs (groundwarn.js)
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
+const RAID_ART_ON = feature("raid_boss_art"); // The Forgetting's drawn pictures and warnings, in raids (raidforget-draw.js)
 const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 // How a held move's charge is drawn (prototype slim_moves): "fill", the button's own face fills from its round end; or
@@ -837,14 +841,16 @@ export function runLiveBattle(setup, vocab) {
   // (a boss whose body comes in parts: raidbody.js; the others keep their one picture)
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, edge: CLEAR ? WARN_EDGE : undefined }) : null;
-  const ours = (z) => !!GW && takesZone(z);
+  const FORG = RAID && !ADV && RAID_ART_ON && v.raid && v.raid.boss === "forgetting" ? forgettingDrawer({ ctx, want, calm, ground: () => ground, seed: map.seed || 0 }) : null; // (prototype raid_boss_art)
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, edge: CLEAR ? WARN_EDGE : undefined }) : FORG ? groundWarner({ ctx, want, calm, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
+  const ours = (z) => (FORG ? ownsZone(z) : !!GW && takesZone(z));
   // (with those, or in a boss's own place, a warning lies on the ground under every creature, and only its edge shows once more on top, faintly)
   const BELOW = ADV && (GROUND_WARN || feature("adv_boss_places"));
   let rbody = null;
   let fxAt = 0;
   function draw(now, dt) {
-    if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
+    if (FORG) FORG.update(v, dt, now);
+    if (RFX) { RFX.update(FORG ? FORG.rest(v) : v, dt, now - fxAt); fxAt = now; }
     if (groundDirty || (SOFTLY && SOFTLY.waiting)) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
@@ -901,8 +907,9 @@ export function runLiveBattle(setup, vocab) {
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (BELOW && v.adv) v.adv.shine = shineNow();
+    if (FORG) FORG.under(v, zoneView(), dimGround());
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
-    if (FOE_ART_ON && ADVDRAW && v.adv) v.adv.darkHere = CLEAR && CLEAR.on ? null : darkHereNow();
+    if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) { v.adv.darkBoss = darkHereNow(); v.adv.darkHere = CLEAR && CLEAR.on ? null : v.adv.darkBoss; } // (clearview.js puts its line on the foes itself, never on a boss: those still ask how dark it is)
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -923,6 +930,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW && !litNow && ADVDRAW.covered(v)) { ADVDRAW.warnings(v, now); drawZones(now); } // (a grotto's dark and Mistmere's fog never hide a warning, lighting on or off)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
+    if (FORG) FORG.over(v, zoneView());
     drawStanding();
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
@@ -1159,6 +1167,7 @@ export function runLiveBattle(setup, vocab) {
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
     if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    else if (GW && FORG && share > 0.05) for (const l of [...GW.lights(), ...FORG.lights(v)]) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     if (CLEAR && share > 0.05) { own.splice(0, own.length, ...nightGlow(own)); more.splice(0, more.length, ...nightGlow(more)); }
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || (CLEAR && sky.rain ? rainLight(sky.hour) : null), leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
@@ -1467,10 +1476,11 @@ export function runLiveBattle(setup, vocab) {
     const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
     let up = me.y - 24 + lead.y - viewport.h / 2;
     for (const b of (v.adv && v.adv.foes) || []) if (b.tall && !b.leaving && Math.abs(b.x - me.x) < 130 && me.y - b.y > -20 && me.y - b.y < 130) up = Math.min(up, Math.max(b.y - b.tall - 6, me.y + 34 - viewport.h)); // (a boss taller than the view, prototype adv_bosses_new: its face stays on the screen, and so does the creature)
-    const ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
-    if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
+    let tx1 = tx, ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
+    for (const b of (v.adv && v.adv.foes) || []) if (b.show && b.show.page) { const to = leanTo(b, me, { x: tx, y: ty }, viewport); if (to.x !== tx || to.y !== ty) { tx1 = inArena(to.x, viewport.w, 0, W); ty = inArena(to.y, viewport.h, floorTop() - TOP, floorFoot()); } } // (Blank Page lying down, prototype adv_boss_ideas: all of him stays in the picture)
+    if (!cam.ready) { cam.x = tx1; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
-    cam.x += (tx - cam.x) * f;
+    cam.x += (tx1 - cam.x) * f;
     cam.y += (ty - cam.y) * f;
   }
 
@@ -1638,6 +1648,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.stroke();
       ctx.restore();
     }
+    if (FORG && FORG.body(v)) return;
     if (!fr) {
       if (RAID && !ADV) { // its version isn't in yet (a slow network): a shape in the dark, never another boss
         ctx.fillStyle = "rgba(20, 10, 38, .7)";
@@ -2000,10 +2011,10 @@ export function runLiveBattle(setup, vocab) {
       }
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
-        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
+        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r), wave = FORG && ours(z) ? FORG.ring() : { edge: "#e5484d", core: look.hi, band: look.hi };
         ctx.lineCap = "butt";
-        ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(look.hi, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
-        for (const [w, col] of [[RFX ? 4 : 8, rgba("#e5484d", Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(look.hi, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
+        ctx.lineWidth = RING_EXTRA * 2; ctx.strokeStyle = rgba(wave.band, a * 0.35); ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); // (all it strikes now, faint: its body and the creature's)
+        for (const [w, col] of [[RFX ? 4 : 8, rgba(wave.edge, Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(wave.core, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
@@ -2087,7 +2098,7 @@ export function runLiveBattle(setup, vocab) {
    * is never hidden (raid_fx). */
   function drawRims(view) {
     for (const z of v.zones || []) {
-      if (z.landed || z.waiting || z.kind === "chain") continue;
+      if (z.landed || z.waiting || z.kind === "chain" || (FORG && ownsZone(z))) continue;
       const look = z.look || raidLook(z.move) || lookOf(z.move);
       ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view);
       ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, 0.75); ctx.stroke();
@@ -3164,13 +3175,13 @@ export function runLiveBattle(setup, vocab) {
           if (ev.side === "me") { v = viewNow(); buildMoves(); }
           break;
         }
-        case "end": setTimeout(end, 900); break;
+        case "end": setTimeout(end, FORG && ev.won ? 3000 : 900); break; // (raid_boss_art: his fog rolls away first)
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
         case "boss-hop": play("power", null, ev.x0, ev.y0 - 30); play("power", null, x, y - 30); sfx("surprise"); break; // (a Restless boss: raid_variants)
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           if (RFX) { shake = Math.max(shake, 0.14); break; } // (the attack's own landing: raidfx.js)
-          if (GW && takesMove(ev.move)) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js)
+          if (GW && (takesMove(ev.move) || (FORG && ownsZone(ev)))) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js; or the Forgetting's own)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });

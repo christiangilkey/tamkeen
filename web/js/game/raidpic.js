@@ -2,14 +2,19 @@
 // version you will fight (raid.js raidVersion), never the normal boss (the owner, 2026-12-19).
 import { loadImage } from "./render.js";
 import { raidSheets } from "./raidvariants.js";
+import { feature } from "../prototype.js";
+
+/** Blank Page is no raid boss any more, but an older raid can still name it: then the papyrus serpent stands there (prototype raid_boss_art). */
+const ALONE = { blank_page: "boss/papyrus_serpent/stand.png" };
 
 /** Put `boss` in its `version` into `el` (a .boss, .bt-kind-art or .gm-boss), standing and breathing, or lying beaten
  * (`down`: the last picture of its fall). Until the picture is in, and if it never comes, `el` shows a plain dark
  * shape. Returns `el`. */
 export function bossPicture(el, boss, version, down = false) {
-  const sheets = raidSheets(boss, version), sheet = sheets[down ? 3 : 0];
+  const alone = feature("raid_boss_art") && Object.hasOwn(ALONE, boss) ? ALONE[boss] : null, sheets = raidSheets(boss, version), sheet = alone || sheets[down ? 3 : 0];
   el.classList.add("boss-version", "waiting");
-  el.classList.toggle("down", down);
+  el.classList.toggle("down", down && !alone);
+  el.classList.toggle("alone", !!alone);
   el.dataset.boss = `${boss}/${version}`;
   if (sheet) loadImage(sheet).then((img) => {
     if (!img || el.dataset.boss !== `${boss}/${version}`) return;

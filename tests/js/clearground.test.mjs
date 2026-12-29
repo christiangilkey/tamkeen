@@ -35,7 +35,7 @@ test("behind the hidden switch: off, the rain, the wait and the lines are what t
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const CLEAR = SOFTLY && SOFTLY\.clear \? SOFTLY : null;/); assert.match(src("softground.js"), /files, clear: calm,/);
   for (const was of [/\(CLEAR \? clearRain : rainShade\)\(ctx/, /dark: CLEAR \? Math\.max\(share, RAIN_DROPS\) : share/, /haze: CLEAR && sky\.rain \? RAIN_HAZE : 1/, /sky\.ambient \|\| \(CLEAR && sky\.rain \? rainLight\(sky\.hour\) : null\)/,
-    /CLEAR \? ENTRY_MS : HOLD_MS/, /edge: CLEAR \? WARN_EDGE : undefined/, /CLEAR && CLEAR\.on \? null : darkHereNow\(\)/]) assert.match(ui, was);
+    /CLEAR \? ENTRY_MS : HOLD_MS/, /edge: CLEAR \? WARN_EDGE : undefined/, /CLEAR && CLEAR\.on \? null : v\.adv\.darkBoss/]) assert.match(ui, was);
   assert.match(src("adventure-draw.js"), /if \(soft && soft\.hill && !pic\.waits\)/); assert.match(src("softground.js"), /hill: calm \? /);
   for (const f of ["advbattle.js", "battlemap.js", "livebattle.js", "advareas.js", "advheight.js"]) assert.doesNotMatch(src(f), /clearview|softhill/, `${f}: rules don't read the picture`);
 });

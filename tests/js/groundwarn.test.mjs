@@ -152,13 +152,13 @@ test("which attacks: every one of a normal enemy's that hurts; none of a guardia
   for (const [kind, f] of Object.entries(FOES)) if (!f.fresh) for (const id of f.moves) {
     const m = foeMove(id); if (m.power === 0 || m.after === "heal") assert.ok(!G.takesMove(id), id); else assert.ok(G.takesMove(id), `${kind}: ${id}`);
   }
-  for (const id of ["golem_fist", "kui_ring", "tidal_slam", "erase", "moss_ring", "plant_banner"]) assert.ok(!G.takesMove(id), id);
+  for (const id of ["golem_fist", "kui_ring", "tidal_slam", "blank_out", "moss_ring", "plant_banner"]) assert.ok(!G.takesMove(id), id);
   assert.ok(!G.takesZone({ kind: "circle", move: "bolt", heal: true }));
   assert.ok(G.harmless({ move: "plant_banner" }) && !G.harmless({ move: "bolt" }) && !G.harmless({ move: "moss_ring", heal: true }));
   for (const id of G.GROUND_MOVES) assert.ok(FOE_MOVES.some((m) => m.id === id) && G.lookOfMove(id), id);
 });
 test("a boss joins by listing its move", () => {
-  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid|mumbler|nas)_/.test(id)), [], "El Testigo, the Marid, the Mumbler and the Nasnas are the only ones so far");
+  assert.deepEqual(Object.keys(G.BOSS_GROUND).filter((id) => !/^(witness|marid|mumbler|nas|junk|spark)_/.test(id)), ["page_fold", "margin_lines", "page_rub", "page_half", "erase"], "El Testigo, the Marid, the Mumbler, the Nasnas, Static and Blank Page are the only ones so far");
   G.BOSS_GROUND.tidal_slam = "ember";
   assert.ok(G.takesMove("tidal_slam")); assert.equal(G.lookOfMove("tidal_slam", "tide").id, "ember");
   delete G.BOSS_GROUND.tidal_slam;
@@ -217,12 +217,12 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   assert.deepEqual(waitingArt().filter((f) => f.startsWith("adventure/warn/")).sort(), files);
   const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set(gpl);
   for (const f of files) {
-    assert.deepEqual(artSwitches(f), ["adv_ground_warn"]); assert.ok(artWaits(f));
+    assert.deepEqual(artSwitches(f), ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
     const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
   }
   for (const L of Object.values(G.ELEMENTS)) for (const k of ["tone", "lite", "edge", "hot", "mark"]) assert.ok(pal.has(`${L[k] & 255},${(L[k] >> 8) & 255},${(L[k] >> 16) & 255}`), `${L.id} ${k}`);
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
-  assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => !!GW && takesZone\(z\);/);
+  assert.match(src, /const GW = ADV && GROUND_WARN \? groundWarner/); assert.match(src, /const ours = \(z\) => \(FORG \? ownsZone\(z\) : !!GW && takesZone\(z\)\);/);
   assert.match(src, /if \(GW\) warnOver\(now\);[^\n]*\n    ctx\.setTransform\(/, "the edge goes on while the canvas is still in the world's own places, after every effect");
   const at = (t) => { const i = src.indexOf(t); assert.ok(i > 0, t); return i; }, stand = at("drawThings(now, ox, oy, seen);"); // every warning's shape lies on the ground, before any creature; only its edge comes again
   assert.ok(at('if (BELOW) drawZones(now, "under");') < stand && at("GW.edges();") < stand && at("if (BELOW && !litNow && !ADVDRAW.covered(v)) drawZones(now);") > stand); assert.ok(G.EDGE_OVER <= 0.5);

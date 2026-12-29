@@ -739,7 +739,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   const PAPYRUS = feature("papyrus_cards");
   const BOSS_ART_ON = feature("adv_boss_art");
   function sayOffHead() {
-    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm || o.show.hears || (BOSS_ART_ON && o.show.halves)))));
+    const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm || o.show.hears || (BOSS_ART_ON && (o.show.halves || o.show.junk || (o.show.page && o.show.page !== "lies")))))));
     if (!b || dock || say.classList.contains("near") || say.classList.contains("low") || say.classList.contains("has-card")) return; // (with cards up the foot is Cancel's)
     const k = canvas.offsetWidth / w.w, x = canvas.offsetLeft + (b.x + (b.show && b.show.storm ? (b.face > 0 ? -30 : 30) : 0) - w.x) * k, y = canvas.offsetTop + (b.y - w.y) * k, mid = say.offsetLeft; // (its left is its middle: it is moved back by half)
     if (y - 126 * k < say.offsetTop + say.offsetHeight + 4 && y - 40 * k > say.offsetTop && Math.abs(x - mid) < say.offsetWidth / 2 + 44 * k) say.classList.add("low");
@@ -813,7 +813,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (JUMPS && !BAR) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
-    if (say.classList.contains("low") && !say.hidden) say.style.top = `${Math.max(0, over - 56 - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
+    if (say.classList.contains("low") && !say.hidden) say.style.top = say.classList.contains("foot") && dock ? "" : `${Math.max(0, over - (say.classList.contains("foot") && btn.hidden && (!JUMPS || BAR) ? 0 : 56) - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
     if (NEW_BOSSES) sayBesideMap();
     if (PAPYRUS) sayUnderCard();
@@ -868,7 +868,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -972,7 +972,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
-        case "foe-down": if (BOSS_ART_ON && e.guardian && a.foes.some((f) => f.id === e.foe && f.show && (f.show.storm || f.show.hears || f.show.halves || f.show.rig === "witness"))) blowEnds = Math.max(blowEnds, performance.now() + 1500); break; // (a drawn boss's going is seen first, then the card)
+        case "foe-down": if (BOSS_ART_ON && e.guardian && a.foes.some((f) => f.id === e.foe && f.show && (f.show.storm || f.show.hears || f.show.halves || f.show.junk || f.show.page || f.show.rig === "witness"))) blowEnds = Math.max(blowEnds, performance.now() + 1500); break; // (a drawn boss's going is seen first, then the card)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
@@ -983,7 +983,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
-        case "place-tell": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;

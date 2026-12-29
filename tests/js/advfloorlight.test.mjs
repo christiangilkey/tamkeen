@@ -28,7 +28,7 @@ test("only asked under adv_floors, in an area with a second floor; the other lev
   assert.match(lb, /const lined = !!\(img && side === "me" && NET && NET\.rim && !\(body && body\.hide\)\);[^\n]*\n\s*if \(lined\) NET\.rim\(ctx, img, FRAME\);/, "no rim unless the net has one");
   assert.match(src("adventure-draw.js"), /if \(adv\.glows\) floorGlows\(adv\.glows\);/);
   assert.match(hz, /rgba\(C\.ink, dark\.veil \|\| 0\.94\)/, "no veil given: the grotto's dark as it was");
-  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js", "advboss-draw.js", "advboss-marid-draw.js", "advboss-mumbler-draw.js", "advboss-nasnas-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
+  for (const f of fs.readdirSync(new URL("../../web/js/game/", import.meta.url))) if (/\.js$/.test(f) && !["adventure-ui.js", "advfloorlight.js", "adventure-draw.js", "advboss-draw.js", "advboss-marid-draw.js", "advboss-mumbler-draw.js", "advboss-nasnas-draw.js", "advboss-page-draw.js", "advboss-static-draw.js"].includes(f)) assert.ok(!src(f).includes("advfloorlight.js\""), f);
   const n = net(null), keep = { ...n };
   assert.equal(FT.lightFloors(n, { area: "willow", look: dark, sky: LT.lookSky }), n);
   for (const k of ["view", "look", "sky", "lights"]) assert.equal(n[k], keep[k], `willow: ${k}`);
@@ -106,7 +106,7 @@ test("a foe in these levels has the same pale line, always fainter than the play
 test("arriving near a floor's top edge, the line goes low, off the creature", () => {
   const ui = src("adventure-ui.js");
   assert.match(ui, /case "floor": speak\(.+ if \(FLOORS\.nearTop\(a\.map, e\.floor, e\.y\)\) \{ say\.classList\.add\("low"\); place\(\); \} break;/);
-  assert.match(ui, /classList\.remove\("has-card", "near", "low"\)/, "the next line is back at the top");
+  assert.match(ui, /classList\.remove\("has-card", "near", "low", "foot"\)/, "the next line is back at the top");
   let near = 0;
   for (let seed = 1; seed <= 20; seed++) { const m = area("mines", seed), F = m.map.floors; for (const l of m.floors.links) if (FL.nearTop(m.map, 1, l.down.y)) { near++; assert.ok(l.down.y - F[1].y0 * 16 < 144); } }
   assert.ok(near > 0, "it happens in Echo mines");

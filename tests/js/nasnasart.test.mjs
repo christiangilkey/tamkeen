@@ -12,7 +12,7 @@ globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext:
 const B = await import("../../web/js/game/bossart.js"), M = await import("../../web/js/game/advboss-nasnas-draw.js"), N = await import("../../web/js/game/advboss-nasnas.js");
 const { bossDress } = await import("../../web/js/game/advboss-dress.js"), { HIT_R, inside, HIT_UP } = await import("../../web/js/game/crowdbattle.js"), { restSleeper } = await import("../../web/js/game/advboss-moves.js");
 const DIR = "boss/nasnas_reed/", read = (f) => pngPixels(fs.readFileSync(new URL(`../../web/game-art/${DIR}${f}.png`, import.meta.url)));
-const FRAMES = { reed_idle: 8, reed_hop: 8, reed_warn: 5, reed_swipe: 8, reed_hurt: 7, fog_idle: 8, fog_hop: 8, fog_warn: 4, fog_leap: 4, fog_reach: 8, fog_hurt: 7, whole: 6, rise: 9 };
+const FRAMES = { reed_idle: 8, reed_hop: 8, reed_warn: 5, reed_swipe: 8, reed_hurt: 7, fog_idle: 8, fog_hop: 8, fog_warn: 4, fog_leap: 4, fog_reach: 8, fog_hurt: 7, whole: 6, join: 4, stuck: 8, rise: 9 };
 const move = (id) => N.HALVES_MOVES.find((m) => m.id === id);
 
 test("its strips are cut as the code reads them", () => {
@@ -26,7 +26,8 @@ test("a picture for every moment of both halves, in step with the warning", () =
     assert.match(M.halfPose({ fog, move: m, since: 1 }, 0).strip, /_idle$/);
   }
   assert.equal(M.halfPose({ fog: false, move: "nas_claw", since: 0 }, 0).strip, "reed_swipe"); assert.equal(M.halfPose({ fog: true, u: 0.99, move: "nas_leap" }, 0).strip, "fog_leap");
-  for (let t = 0; t < 4; t += 0.03) assert.ok(M.wholePose(t, 4 - t) < FRAMES.whole); assert.equal(M.wholePose(0.11, 4), 0); assert.ok(M.wholePose(0.35, 4) >= 3); assert.equal(M.wholePose(3.99, 0.01), 0, "it comes loose before it splits");
+  for (let t = 0; t < 4; t += 0.03) { const p = M.wholePose(t, 4 - t); assert.ok(p.i < FRAMES[p.strip]); }
+  assert.deepEqual([0.11, 0.18, 0.25, 0.32, 0.4].map((t) => { const p = M.wholePose(t, 4); return `${p.strip} ${p.i}`; }), ["join 0", "join 1", "join 2", "join 3", "stuck 0"], "the halves of its mask close, click, and are one"); assert.deepEqual(M.wholePose(3.99, 0.01), { strip: "whole", i: 0 }, "it comes loose before it splits");
 });
 test("the sweep of its arm stays inside what the claw hurts, whichever way it swings", () => {
   const z = move("nas_claw").zone; for (const n of ["sweep_reed", "sweep_fog"]) { const { px, w } = read(n); let seen = 0;
@@ -34,7 +35,7 @@ test("the sweep of its arm stays inside what the claw hurts, whichever way it sw
     assert.ok(seen > 20000); }
 });
 function screen(have = () => true) {
-  const size = { reed: 100, fog: 82, whole: 146, rise: 128 }, asked = new Set(), want = (f) => { asked.add(f); const n = f.split("/").pop().slice(0, -4); return have(f) ? { file: f, width: (FRAMES[n] || 1) * (size[n.split("_")[0]] || 100), height: 128 } : null; };
+  const size = { reed: 100, fog: 90, whole: 146, join: 146, stuck: 128, rise: 128 }, asked = new Set(), want = (f) => { asked.add(f); const n = f.split("/").pop().slice(0, -4); return have(f) ? { file: f, width: (FRAMES[n] || 1) * (size[n.split("_")[0]] || 100), height: 128 } : null; };
   return { asked, D: bossDress({ ctx: pen(), strip: () => null, want }) };
 }
 const reed = (o = {}, s = {}) => ({ id: 1, boss: "nasnas", x: 200, y: 200, face: -1, hp: 620, max: 620, act: null, show: { halves: "flesh", t: 0, came: 0, now: 5, side: 1, ...s }, ...o });
@@ -61,9 +62,10 @@ test("after a leap that meets nothing it comes down where the drawing took it, a
   for (let k = 1; k < xs.length; k++) assert.ok(Math.abs(xs[k] - xs[k - 1]) < 20 && xs[k] >= xs[k - 1] - 1, `${k}: ${xs[k - 1]} ${xs[k]}`); assert.ok(Math.abs(xs.at(-1) - 200) < 1);
 });
 test("whole: drawn as one, the way they met; then the halves come apart where they stood", () => {
-  const { D } = screen(), f = reed({}, { halves: "whole", t: 0.3, metAt: 4, met: null }); puts.length = 0; const fr = D.frame(f, 0); assert.equal(fr.kind, "whole"); assert.equal(D.picture(f, 0, fr, 200, 200), M.CELLS.whole.tall); assert.ok(puts.some(([n]) => n === `${DIR}whole.png`));
+  const { D } = screen(), f = reed({}, { halves: "whole", t: 0.3, metAt: 4, met: null }); puts.length = 0; const fr = D.frame(f, 0); assert.equal(fr.kind, "whole"); assert.equal(D.picture(f, 0, fr, 200, 200), M.CELLS.whole.tall); assert.ok(puts.some(([n]) => n === `${DIR}stuck.png`), "stuck and reeling, one split mask");
+  puts.length = 0; const m = reed({}, { halves: "whole", t: 0.05, metAt: 4.7, met: { at: 4.7 } }); D.picture(m, 0, D.frame(m, 0), 200, 200); const at = (n) => puts.findIndex(([q]) => q === `${DIR}${n}.png`); assert.ok(at("burst") >= 0 && at("join") > at("burst"), "the burst is behind them: the mask is seen to close");
   const s = reed({}, { halves: "splits", t: 0.99, metAt: 1 }), g = D.frame(s, 100); puts.length = 0; D.picture(s, 100, g, 200, 200); assert.ok(puts.some(([n]) => n === `${DIR}ropes.png`));
-  const [, b] = go(D, [reed(), fogHalf({ x: 198 })], [], 120); assert.ok(Math.abs(b.p.x - (200 - 2 - 52 * 0.99)) < 2, `it sets off from where it was torn away: ${b.p.x}`);
+  const [, b] = go(D, [reed(), fogHalf({ x: 198 })], [], 120); assert.ok(Math.abs(b.p.x - (200 - 10 - 44 * 0.99)) < 2, `it sets off from where it was torn away: ${b.p.x}`);
 });
 test("it comes up out of the marsh before it may attack; beaten, its two faces stay there side by side", () => {
   const { D } = screen(); assert.equal(D.frame(reed({}, { halves: "splits", came: undefined }), 0).i, 0); assert.equal(D.frame(reed({}, { halves: "splits", came: 4.7 }), 0).i, 3); assert.ok(B.SCENES.nasnas.in <= 0.6, "up as its halves part");
@@ -84,3 +86,7 @@ test("with less movement: it stands still, is where the rule has it, and nothing
   assert.deepEqual([r.p.i, f.p.i, f.p.x, f.p.lift, f.p.trail], [0, 0, 160, 0, null]);
 });
 test("till its pictures are in it is drawn as before", () => { const { D } = screen((f) => !f.includes("nasnas_reed")); const fr = D.frame(reed(), 0); assert.ok(!fr || !fr.own); });
+test("on dark ground the half of reeds, legs and all, wears the dark creatures' rim; the fog and light ground do not", () => {
+  const rims = (halves, night) => { const { D } = screen(), f = halves === "fog" ? fogHalf() : reed({}, { halves, metAt: 1, now: 5, t: 0.3 }), v = { me: { x: 0, y: 0 }, zones: [], adv: { area: "mistmere", foes: [f], darkBoss: () => night } }; D.marks(v, 0); D.ground(v, 0); const fr = D.frame(f, 0); puts.length = 0; D.picture(f, 0, fr, f.x, f.y); return puts.filter((p) => p.length === 9).length; };
+  assert.equal(rims("flesh", true), rims("flesh", false) + 1); assert.equal(rims("whole", true), rims("whole", false) + 1); assert.equal(rims("fog", true), rims("fog", false));
+});
