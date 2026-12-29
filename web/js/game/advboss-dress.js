@@ -20,6 +20,11 @@ const PAPER = "#c7dcd0", PALE = "#ffffff", INK = "#2e222f", EDGE = "#7f708a";
 const FOAM = "#c7dcd0", SEA = "#4d9be6"; // (Resurrect 64)
 export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tide", "page", "fire", "storm", "geode", "halves", "hears", "junk", "tale"].find((k) => f.show[k])) || null;
 
+/** His pictures (8 to 12 MB of memory) are asked for only once he can come: the creature is nearing the Waystone that calls him, at
+ * least 4 s of walking off, or he is there. */
+const CALL_R = 340;
+export const comingUp = (v) => (v.adv.foes || []).some((f) => f.boss) || !v.me || (v.adv.things || []).some((t) => t.kind === "waystone" && !t.way && Math.hypot(t.x - v.me.x, t.y - v.me.y) < CALL_R);
+
 export function bossDress({ ctx, strip, want = () => null }) {
   const cut = (file, i) => { const s = strip(file); return s ? { img: s.img, sx: Math.min(s.n - 1, i) * s.size, size: s.size } : null; };
   const { has, pic, paint } = sheets({ ctx, want }); // (every new strip: its size and its pictures, advboss-art.js)
@@ -279,7 +284,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.wet && d.wet(f)); },
-    ground(v, now, slab = null) { const E = v.adv && EARLY[v.adv.area]; if (E && E.early) E.early(); for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[rowOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
+    ground(v, now, slab = null) { const E = v.adv && EARLY[v.adv.area]; if (E && E.early && comingUp(v)) E.early(); for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[rowOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
     /** The area's hazards as they are drawn: Mistmere's fog comes back once the Nasnas is beaten, but not over the place where it lies. */
     clearFog(adv) { const hv = adv.hazard, to = halves.lies && hv.banks && hv.banks.length ? halves.lies(adv) : null; return to ? { ...hv, banks: hv.banks.map((b) => [b, Math.max(0, Math.min(1, (Math.hypot(b.x - to.x, b.y - to.y) - 90) / (Math.max(b.w, b.h) / 2)))]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ ...b, w: b.w * k, h: b.h * k })) } : hv; },
     /** What tells one attack from another, on the warnings' own ground and under whoever stands there. */

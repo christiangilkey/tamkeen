@@ -49,3 +49,7 @@ test("the drawn Marid inside his lamp and on it are the same size of picture", (
   for (const n of ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "turn"]) assert.deepEqual(size(`boss/marid_free/${n}.png`), size(`boss/marid_lamp/${n}.png`), n);
   assert.ok(pngPixels(fs.readFileSync(new URL("../../web/game-art/boss/marid_grab/hand_front.png", import.meta.url))).w === 216);
 });
+test("a boss's pictures are asked for once he can come, not as soon as his area opens", async () => {
+  const { comingUp } = await import("../../web/js/game/advboss-dress.js"), v = (x, foes = []) => ({ me: { x, y: 0 }, adv: { foes, things: [{ kind: "waystone", x: 1000, y: 0 }] } });
+  assert.equal(comingUp(v(0)), false); assert.equal(comingUp(v(700)), true); assert.equal(comingUp(v(0, [{ kind: "rat" }])), false); assert.equal(comingUp(v(0, [{ boss: "ifrit" }])), true);
+});
