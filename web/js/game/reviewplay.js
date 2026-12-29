@@ -134,11 +134,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // owner, 2026-12-29: "pick from a folder"). `deck`: those words; without the switch, or a choice, every word.
   const KEEP = feature("practice_cards"), deck = KEEP ? [] : vocab;
   let chosen = null;
-  const choose = () => {
+  const fillDeck = () => {
     chosen = KEEP || feature("practice_again") ? chosenSet(vocab, getGame(), folders) : null;
     if (deck !== vocab) { deck.length = 0; for (const v of chosen ? chosen.words : vocab) deck.push(v); }
   };
-  choose();
+  fillDeck();
   const p = plan(deck, states(log), dayNumber(), newPerDay());
   if (!wrap.isConnected || document.querySelector(".rv")) return null;
   const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
@@ -192,7 +192,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       if (closed || !Array.isArray(list)) return;
       const have = new Set(vocab.map((v) => String(v.uid || v.id)));
       for (const v of list) if (!have.has(String(v.uid || v.id))) vocab.push(v);
-      if (vocab.length > have.size) choose();
+      if (vocab.length > have.size) fillDeck();
     }).catch(() => {});
   }
   /** The folders the cards come from, for the end screen's "Pick from a folder": the same setting as Game words. */
@@ -203,7 +203,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       const game = getGame();
       if (id) { setBattlePicks(game, [id]); game.battleMode = "folder"; } else if (game.battleMode === "folder") game.battleMode = "last100"; // (the usual choice; the cards then come from every word)
       saveGame();
-      choose();
+      fillDeck();
       const cards = states(log), due = plan(deck, cards, dayNumber(), 0).due.length > 0;
       if (due) going.again();
       return due || deck.some((v) => cards.has(String(v.uid || v.id)));
@@ -212,7 +212,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     added(cards) {
       const game = getGame(), ids = cards.length ? cards[0].folders || [] : [];
       if (chosen && ids.length && !battlePicks(game).some((x) => ids.includes(x))) { setBattlePicks(game, [...battlePicks(game), ids[0]]); saveGame(); }
-      choose();
+      fillDeck();
       api("/vocab/folders").then((list) => { if (Array.isArray(list)) folders.splice(0, folders.length, ...sortFolders(list)); }).catch(() => {});
     },
   };
