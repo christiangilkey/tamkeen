@@ -229,3 +229,12 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   assert.match(src, /const BELOW = ADV && \(GROUND_WARN \|\| feature\("adv_boss_places"\)\);/); assert.match(src, /function drawZones\(now, part = BELOW \? "edge" : "all"\)/, "raids, and Adventure with both switches off: as it was");
   for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW \? GW\.lights\(\) : \[\];|const BELOW =|^\s+GW\.over\(now\);/, m[0]);
 });
+
+test("the thin dark rim (the hub, 2026-12-29: warnings were lost on sand and red rock): one dot, outside the coloured line, on the ground only, and what is coloured stays exactly what is struck", () => {
+  for (const z of [{ kind: "circle", x: 100, y: 100, r: 30 }, { kind: "cone", x: 60, y: 100, r: 70, half: 0.5, ...unit(0.3) }, { kind: "line", x: 40, y: 60, len: 120, w: 14, ...unit(0.7) }]) {
+    const zone = { id: 1, move: "tusk_rush", warn: 1, t: 0.3, ...z }, s = G.joined([zone], VIEW), plain = paint(s, "stone", { t: 0.3 }), got = paint(s, "stone", { t: 0.3, rim: true }), mine = new Set(s.at);
+    assert.deepEqual(got.top, plain.top, "nothing more over the creatures"); let rim = 0;
+    for (let i = 0; i < got.body.length; i++) if (got.body[i] !== plain.body[i]) { rim++; assert.ok(!mine.has(i), "never inside"); const x = i % s.w; assert.ok([x && i - 1, x < s.w - 1 && i + 1, i - s.w, i + s.w].some((q) => mine.has(q)), "one dot wide"); }
+    assert.ok(rim > 40, z.kind);
+  }
+});

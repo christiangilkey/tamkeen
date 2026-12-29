@@ -222,7 +222,7 @@ test("on Cíbola's red ground attacks, letters and red foes stay readable: white
   // orange foes, by the view's `rims`
   const dr = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8");
   assert.match(dr, /const arming = adv\.redGround \? "rgba\(255, 255, 255, 0\.9\)" : rgba\(R64\.red, 0\.8\);/);
-  assert.equal(dr.split("ctx.strokeStyle = arming;").length - 1, 3);
+  assert.equal(dr.split("armLine();").length - 1, 3); assert.match(dr, /ctx\.strokeStyle = arming; ctx\.stroke\(\); \};/); // (every ring in it, over a thin dark rim with the new grounds)
   assert.match(dr, /rimsOn = !!\(adv\.redGround && adv\.redGround\.rims\);/);
   assert.match(dr, /const rim = rimsOn && !f\.leaving && warm\(f\.kind\) \? rimmed\(art\) : null;/);
   assert.match(dr, /const rim = art && rimsOn \? rimmed\(art\) : null;/);

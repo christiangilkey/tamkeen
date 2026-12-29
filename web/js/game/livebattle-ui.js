@@ -886,7 +886,7 @@ export function runLiveBattle(setup, vocab) {
   const hotAt = NEWGROUND ? (x, y) => { const id = map.tiles[(y >> 4) * map.cols + (x >> 4)]; return id === "lava" || id === "coals"; } : null;
   const hotIn = (b) => { if (hotAt) for (let y = b.y0; y <= b.y1; y += 12) for (let x = b.x0; x <= b.x1; x += 12) if (hotAt(x, y)) return true; return false; };
   const darkLine = (w, a = 0.9) => { ctx.save(); ctx.lineWidth = w; ctx.strokeStyle = `rgba(46, 34, 47, ${a})`; ctx.stroke(); ctx.restore(); };
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, hot: hotAt, edge: CLEAR ? WARN_EDGE : undefined }) : FORG ? groundWarner({ ctx, want, calm, hot: hotAt, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, hot: hotAt, rim: NEWGROUND, edge: CLEAR ? WARN_EDGE : undefined }) : FORG ? groundWarner({ ctx, want, calm, hot: hotAt, rim: NEWGROUND, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
   const ours = (z) => (FORG ? ownsZone(z) : !!GW && takesZone(z));
   // (with those, or in a boss's own place, a warning lies on the ground under every creature, and only its edge shows once more on top, faintly)
   const BELOW = ADV && (GROUND_WARN || feature("adv_boss_places"));
@@ -1640,7 +1640,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.beginPath();
       if (cone) { ctx.moveTo(shape.x, shape.y); ctx.arc(shape.x, shape.y, r, ang - shape.half, ang + shape.half); ctx.closePath(); }
       else ctx.arc(shape.x, shape.y, r, 0, Math.PI * 2);
-      if (hot) darkLine(4, 0.8);
+      if (hotAt) darkLine(hot ? 4 : 3, 0.8);
       if (!marks && !cone) { ctx.fill(); if (edge) ctx.stroke(); return; }
       ctx.save();
       ctx.fillStyle = side === "me" ? `rgba(255, 213, 74, ${alpha * 0.4})` : `rgba(255, 64, 64, ${alpha * 0.4})`;
@@ -1666,7 +1666,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.save();
     ctx.translate(shape.x, shape.y);
     ctx.rotate(Math.atan2(dy, dx));
-    if (hot) { ctx.beginPath(); ctx.rect(0, -w / 2, shape.len, w); darkLine(4, 0.8); }
+    if (hotAt) { ctx.beginPath(); ctx.rect(0, -w / 2, shape.len, w); darkLine(hot ? 4 : 3, 0.8); }
     ctx.fillRect(0, -w / 2, shape.len, w);
     if (edge) ctx.strokeRect(0.5, -w / 2 + 0.5, shape.len - 1, w - 1);
     ctx.restore();
@@ -2062,7 +2062,7 @@ export function runLiveBattle(setup, vocab) {
       if (ours(z) && (warn || (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb"))) continue; // (groundwarn.js; a wave rolling or a ball flying is drawn here as ever)
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       if (GW && harmless(z)) {
-        if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
+        if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); if (hotAt) darkLine(3, 0.8); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
         continue;
       }
       const since = z.t - z.warn;
@@ -2092,7 +2092,7 @@ export function runLiveBattle(setup, vocab) {
       zonePath(z, warn, k, view);
       if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
       if (v.adv && v.adv.place && v.adv.place.paper && !z.heal) { const k2 = Math.min(1, a * 1.6); if (!(z.r <= 20)) { ctx.fillStyle = `rgba(46, 34, 47, ${0.2 * k2})`; ctx.fill("nonzero"); } ctx.lineWidth = 7; ctx.strokeStyle = `rgba(46, 34, 47, ${0.9 * k2})`; ctx.stroke(); } // (prototype adv_boss_places: on the Blank Page's pale paper a darker fill and a dark edge, warning and strike alike)
-      if (warn && hotAt && hotIn(zoneBox(z, view))) darkLine(7);
+      if (warn && hotAt) darkLine(hotIn(zoneBox(z, view)) ? 7 : 5); // (a thin dark rim outside the coloured line on every ground: sand and red rock swallowed it)
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       if (warn && RFX) RFX.hints(z, view); // (the ground stirs, in the boss's element)
@@ -2183,7 +2183,7 @@ export function runLiveBattle(setup, vocab) {
     for (const f of who) {
       const near = who.some((g) => g !== f && Math.hypot(g.x - f.x, g.y - f.y) <= z.r);
       ctx.beginPath(); ctx.arc(f.x, f.y, z.r / 2, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(near ? "#e5484d" : look.fill, a * (near ? 0.35 : 0.18)); ctx.fill();
+      ctx.fillStyle = rgba(near ? "#e5484d" : look.fill, a * (near ? 0.35 : 0.18)); ctx.fill(); if (hotAt) darkLine(4, 0.8);
       ctx.lineWidth = 2; ctx.strokeStyle = rgba(near ? "#e5484d" : look.hi, Math.min(1, a * 1.4)); ctx.stroke();
     }
     for (let i = 0; i < who.length; i++) for (let j = i + 1; j < who.length; j++) {

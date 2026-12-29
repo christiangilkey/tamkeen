@@ -14,6 +14,7 @@
 // ink_wave, falling_books, crossbow_bolt, fog_tile; things/steam_vent, iron_rod, water_gate, arrow_slit, runaway_cart.
 // Until a picture exists, a plain stand-in shape in the same place, so every hazard can be played and seen.
 
+import { feature } from "../prototype.js";
 import { drawCorners, SHEETS } from "./battlemap.js";
 import { SOFT } from "./softground.js";
 import { HURT_PAD } from "./advhazards.js";
@@ -83,12 +84,15 @@ export function foamRim(edge, foam, deep = 7) {
 /** The drawing helpers for one battle screen: `ctx` its canvas (in world pixels), `want(file)` its picture loader. */
 export function hazardDrawer({ ctx, want }) {
   const fx = (n) => want(`adventure/fx/${n}.png`);
+  const RIM = feature("new_ground");
   const thing = (n) => want(`adventure/things/${n}.png`);
   const frame = (img, i, w, h, x, y) => { const n = Math.max(1, Math.round(img.width / w)); ctx.drawImage(img, (i % n) * w, 0, w, h, Math.round(x), Math.round(y), w, h); };
   /** Frame `i` of one of FRAMES' pictures, its middle on (x, y); false when the picture isn't in. */
   const centred = (name, i, x, y) => { const img = fx(name); if (!img) return false; const w = Math.floor(img.width / FRAMES[name]), h = img.height; frame(img, i, w, h, x - w / 2, y - h / 2); return true; };
   for (const n of ["tide_foam", "steam_column", "strike_mark", "bolt", "rail_spark", "rockfall", "ink_wave", "falling_books", "crossbow_bolt", "fog_tile"]) fx(n);
 
+  /** The coloured line of the path at hand; with the new grounds over a thin dark rim, as every warning's (sand and red rock swallowed it). */
+  const rimmed = () => { if (RIM) { ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(46, 34, 47, 0.75)"; ctx.stroke(); ctx.restore(); } ctx.stroke(); };
   /** A warning: the ground that will hurt (hurtshape.js: the shape and a creature's own size round it), outlined and
    * filling as the moment nears (`k`, 0 to 1); red when it will hurt. A picture lies on it, never instead of it. */
   function warning(c, now, still = false) {
@@ -100,7 +104,7 @@ export function hazardDrawer({ ctx, want }) {
     ctx.strokeStyle = rgba(col, 0.9 * blink);
     ctx.fillStyle = rgba(col, 0.18 + 0.3 * k);
     if (s.kind === "circle") {
-      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); ctx.fill(); rimmed();
       const mark = c.part === "lightning" ? "strike_mark" : c.part === "rock" ? "rockfall" : null;
       if (mark === "rockfall") centred(mark, Math.min(1, Math.floor(k * 2)), s.x, s.y); // (its shadow grows; the stone itself is the landing's: acting)
       else if (mark) centred(mark, Math.min(3, Math.floor(k * 4)), s.x, s.y);
@@ -114,7 +118,7 @@ export function hazardDrawer({ ctx, want }) {
         }
       }
     } else if (s.kind === "line") {
-      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); ctx.stroke();
+      ctx.beginPath(); dangerPath(ctx, s, HURT_PAD); rimmed();
       ctx.beginPath(); dangerPath(ctx, { ...s, len: s.len * k }, HURT_PAD); ctx.fill();
     } else if (s.kind === "band") {
       // the ink tide: the floor darkens along the band's starting edge
@@ -230,7 +234,7 @@ export function hazardDrawer({ ctx, want }) {
       if (c.part === "tide" || c.what === "gate-open") continue;
       if (hv.reacts && !c.acted) { if (c.part === "rock" && c.k < 1) centred("rockfall", Math.min(1, Math.floor(c.k * 2)), c.shape.x, c.shape.y); continue; } // (the ground itself tells it: groundwarn.js; the rock's shadow still grows)
       if (!c.acted && c.k < 1) warning(c, now);
-      else if (c.acted && c.run < 1 && c.shape.line) { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.red, 0.8); ctx.beginPath(); dangerPath(ctx, c.shape, HURT_PAD); ctx.stroke(); ctx.restore(); }
+      else if (c.acted && c.run < 1 && c.shape.line) { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.red, 0.8); ctx.beginPath(); dangerPath(ctx, c.shape, HURT_PAD); rimmed(); ctx.restore(); }
     }
   }
   const covers = (hv) => !!hv && !!(hv.dark || (hv.banks && hv.banks.length));

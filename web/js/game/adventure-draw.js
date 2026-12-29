@@ -487,14 +487,15 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.restore();
     }
     const arming = adv.redGround ? "rgba(255, 255, 255, 0.9)" : rgba(R64.red, 0.8); // (red is lost on red ground: Cíbola's is white)
+    const armLine = () => { if (PLANKS) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(R64.ink, 0.75); ctx.stroke(); } ctx.lineWidth = 1; ctx.strokeStyle = arming; ctx.stroke(); }; // (new_ground: over a thin dark rim, as every warning)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
-      ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); ctx.stroke(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
+      ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); armLine(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
         const k = Math.floor(now / 90) % fly.n;
         ctx.drawImage(fly.img, k * fly.size, 0, fly.size, fly.size, Math.round(z.x - fly.size / 2), Math.round(z.y - fly.size / 2), fly.size, fly.size);
-        if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+        if (!z.landed) { ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); } // (still arming)
         continue;
       }
       const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
@@ -506,7 +507,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(x, y, z.r * 0.7, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
-      if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+      if (!z.landed) { ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); } // (still arming)
     }
     if (crew) crew.fx(adv, now, calm);
     const f = adv.falls;

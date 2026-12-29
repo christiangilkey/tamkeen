@@ -209,14 +209,18 @@ export const frontAt = (u, calm) => (calm ? Math.min(0.77, Math.floor(u * 4) / 4
 /** The warning at `t` s: `body` (on the ground, under whoever stands there) and `top` (over everything), one dot each per
  * place in the box of `s` (joined). `tile`: the element's 64x64 dots, or null until they are in; its middle lies on the
  * first part's. `night`: on dark ground, or the scene is darkened after the ground is drawn. */
-export function paintWarning(s, L, tile, { t, calm = false, night = false, hot = null }, body, top) { // (`hot(X, Y)`: lava or coals lie there: the dark line inside the edge stays all the while)
+export function paintWarning(s, L, tile, { t, calm = false, night = false, hot = null, rim = false }, body, top) { // (`hot(X, Y)`: lava or coals lie there: the dark line inside the edge stays all the while)
   body.fill(0); top.fill(0);
   if (t >= s.next) edge(s, t);
   const now = calm ? frontAt(Math.min(1, t / s.end), true) * s.end : t, wipe = calm ? 9 : t / 0.2 + 0.15, tone = night ? L.lite : L.tone, colours = [L.edge, L.hot, WHITE], mx = 32 - Math.round(s.zones[0].x), my = 32 - Math.round(s.zones[0].y);
   for (const p of s.at) {
     if (s.until[p] <= t) continue; // (struck, and not struck again: the mark is there)
     const X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0), r = s.rim[p], since = now - s.turn[p];
-    if (r === 1) { top[p] = colours[heatAt(t / s.first[p])]; continue; }
+    if (r === 1) {
+      top[p] = colours[heatAt(t / s.first[p])];
+      if (rim) { const x = p % s.w, dark = (q) => { if (s.until[q] <= t) body[q] = INK; }; if (x) dark(p - 1); if (x < s.w - 1) dark(p + 1); if (p >= s.w) dark(p - s.w); if (p < s.w * (s.h - 1)) dark(p + s.w); } // (one dark dot outside the line, on the ground: the line stands out on sand and red rock, and the coloured shape stays exactly what is struck)
+      continue;
+    }
     if (r === 2 && hot && hot(X, Y)) { body[p] = INK; continue; }
     if (since >= 0) { body[p] = (tile && tile[((Y + my) & 63) * 64 + ((X + mx) & 63)]) || L.tone; if (since < 1.2 * s.pace[p]) top[p] = WHITE; }
     else if (r === 2) body[p] = INK;
@@ -265,7 +269,7 @@ export function burstSpots(z, el, view) {
 // ---------- on the screen ----------
 /** Draws them all. `want(file)`: the screen's picture loader; `calm()`.
  * Each frame: under() once the ground is drawn, over() last of all. `takes(zone)`: whose warnings (a raid's: raidforget-draw.js); `quiet()`: no bursts; `as()`: a look for all of them (dyedLook), or null. */
-export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE_OVER, takes = takesZone, quiet = () => false, as = () => null, hot = null, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
+export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE_OVER, takes = takesZone, quiet = () => false, as = () => null, hot = null, rim = false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const live = new Set(), known = new Map(), marks = [], art = new Map(), thin = new Map();
   let asked = false, lastSwell = -1e9, fresh = null, lastNow = 0;
   const dots = (img, w, h) => { const g = canvas(w, h).getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); };
@@ -324,7 +328,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
       const px = g.s.w * g.s.h;
       if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : px > 9000 ? 30 : 0)) { // (a very big one: fewer times a second)
         g.at = now;
-        paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night, hot }, g.body.px, g.top.px);
+        paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night, hot, rim }, g.body.px, g.top.px);
         g.body.show(); g.top.show();
       }
       bodies.push(g);
