@@ -113,7 +113,8 @@ export const HEAR_TICK = {
   hears(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (!s.mode) { s.mode = "one"; v.came = T; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; if (!rattles(ctx, s) && me) sound(ctx, s, me.x, me.y, "step"); }
+    if (!s.mode) { s.mode = "one"; v.came = T; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; s.lookFor = T + SHOW.lookS; if (!rattles(ctx, s) && me) sound(ctx, s, me.x, me.y, "step"); }
+    else if (s.mode === "one" && T < s.lookFor && !s.two && !s.shows && !s.struck && !f.act && !pending(a, f)) rattles(ctx, s); // (no chain was on the screen as it woke: the first that comes into sight)
     listen(ctx, s);
     // its rush carries it along; whoever it touched it has found
     if (s.landed && T > s.landed.at + 0.1) {

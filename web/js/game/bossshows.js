@@ -10,6 +10,7 @@ export const SHOW = {
   rubS: 2.2, gapS: 30,        // Blank Page: its slow first warning; how long that gap waits at most (written from once, it lasts as long as any other)
   leapS: 2.4, waitS: 3,       // the Nasnas: its warning; how long it waits for the two to stand in line before it does something else (then it tries at its next leap)
   shakeS: 1.9, loose: 0.3,    // Static: it strikes nothing for so long; how loose the piece looks (its health as shown, 0 to 1)
+  lookS: 6,                   // and for so long it waits for one to come onto the screen
   away: 60,                   // the Mumbler: the chain that rattles hangs this far from you at least
 };
 /** Is it to be shown in this fight? `found`: whether this player has found the trick out; `level`: how many hints they want. */
