@@ -211,4 +211,27 @@ export const GUARDIAN_HINTS = {
       return null;
     },
   },
+  silat: {
+    name: "The Si'lat", word: "flower", picture: "twins",
+    before: "A worn picture: a creature, and the same creature again. Only one of them has a shadow.",
+    start: "She wears your shape. What has she learned from you?",
+    steps: ["She knows the attack you use most, and it hurts her less.", "After she sends your attack back, her own face shows for a moment.", "Change your attacks. When her own face shows, strike!"],
+    turn: "One of the two is only a bush. Watch them both.",
+    steps2: ["The bush keeps still. She can't.", "Thorns come up where she steps, and she has no shadow.", "Strike the one with no shadow!"],
+    lost: "She learned your attack. Next time, use different ones, and strike when her own face shows.",
+    found: "She has no shadow, and her own face shows after she copies you.",
+    part: (f) => (f.adv && f.adv.twoAt ? 1 : 0),
+    open: (f) => f.show.silat === "slip",
+    weak: (f, m, a) => f.show.silat === "you" && (!f.adv.fav || (!!a.myLast && a.myLast.id === f.adv.fav)),
+    /** A blow while her face shows, once each time; of the two, the bush struck. */
+    after(f, e, was) {
+      const s = f.adv, two = was.mode === "two"; let q = 0;
+      if (e.kind === "foe-hit" && e.foe === f.id && s.mode === "slip" && was.shown === "slip" && was.slip !== s.until) { was.slip = s.until; q = 1; }
+      if (two && s.mode === "you" && f.show.burst && f.show.burst.at === s.twoAt && f.nextAt > s.twoAt + 1) q = -1;
+      if (two && s.mode === "slip") { was.slip = s.until; q = 1; } // (found, of the two)
+      if (!e.kind || two) { was.mode = s.mode; was.shown = f.show.silat; }
+      return q;
+    },
+    use: () => [],
+  },
 };

@@ -105,7 +105,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       for (const e of events || []) {
         const ms = { "place-tell": 4.4, guardian: STUCK.start, say: 2.6, "place-enter": 1.4, "place-sea": 2.4 }[e.kind];
         if (ms) s.busy = Math.max(s.busy, T + ms);
-        if (e.kind === "say" && s.key && s.last != null && T - s.last < 3) s.again = s.key; // (the fight's own line took its place before it was read: once more, after it)
+        if (e.kind === "say" && s.key && s.last != null && s.last >= (s.partAt || 0) && T - s.last < 3) s.again = s.key; // (the fight's own line took its place before it was read: once more, after it)
         if (!f) continue;
         if (e.kind === "hit" && e.target === "me" && its(e.foe, f)) {
           const m = me();
@@ -125,7 +125,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       const f = awake(); if (!f || a.over) { s.use = []; return null; }
       if (s.at == null) s.at = s.partAt = T;
       const part = H.part ? H.part(f) : 0;
-      if (part !== s.part) { s.part = part; s.stuck = 0; s.partAt = T; s.turned = true; s.again = null; }
+      if (part !== s.part) { s.part = part; s.stuck = 0; s.partAt = T; s.turned = true; }
       if (!f.worn && !a.seal && !a.inst.quiz && !(a.place && a.place.state === "enter")) s.stuck += known() ? 0 : rate * h * STUCK.slow;
       // (lit: only once a hint has been needed, and until it has been found out)
       if (T - s.usedAt > 0.25) { s.usedAt = T; s.use = level !== "off" && step() > 0 && !known() && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }

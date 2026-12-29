@@ -153,3 +153,26 @@ test("the Word Collector: not answering his trick one is told, step by step, and
   assert.deepEqual(G.steps().slice(0, 6), ["1", "2", "3", "1", "2", "3"], G.keys().join()); const t0 = G.H.state.at, first = G.said.filter((s) => s.key === "3")[0]; assert.ok(first.at - t0 >= STUCK.plain && first.at - t0 < 170, String(first.at - t0));
   assert.match(G.said.filter((s) => s.key === "2")[0].text, /The Marid/); assert.match(G.said.filter((s) => s.key === "3").at(-1).text, /pen/);
 });
+
+// ---------- the Si'lat ----------
+test("the Si'lat: always the same attack, and never as her face shows, one is told; changing attacks and striking then, one isn't", () => {
+  const G = open("silat", 1); let at = 0; play(G, 170, (t, ev) => { const f = G.f; f.hp = Math.max(f.hp, f.max * 0.7); if (!f.show || f.show.silat !== "you" || t < at) return; at = t + 1; blow(G, ev); }); helped(G); assert.ok(!G.own.some((s) => /Try another one|Hit her now/.test(s)), G.own.join(" | "));
+  for (const seed of [1, 2, 3]) {
+    const R = open("silat", seed), mv = other(), got = { known: [], slip: [], fresh: [] }; let k = 0, next = 0, sign = 0, wrong = 0;
+    play(R, 60, (t, ev) => { const f = R.f; if (!f.show) return; f.hp = Math.max(f.hp, f.max * 0.7); if (R.H.view().open != null) { sign++; if (f.show.silat !== "slip") wrong++; } if (t < next) return; if (f.show.silat === "slip") { next = t + 0.7; got.slip.push(blow(R, ev, 10, mv())); } else if (f.show.silat === "you" && k++ % 30 === 0) got.fresh.push(blow(R, ev, 10, mv())); });
+    alone(R); assert.ok(sign && !wrong); const K = open("silat", seed); let n = 0; play(K, 14, (t, ev) => { if (K.f.show && K.f.show.silat === "you" && n++ % 20 === 0) got.known.push(blow(K, ev)); });
+    assert.ok(Math.min(...got.known) < Math.min(...got.fresh) && Math.min(...got.slip) > got.fresh[0], JSON.stringify(got));
+  }
+});
+test("the Si'lat, two of her: the bush keeps still, only she leaves thorns; striking the bush one is told, striking her one isn't", () => {
+  for (const right of [false, true]) for (const seed of [1, 2]) {
+    const G = open("silat", seed); let was = null, moved = 0, bushMoved = 0, at = 0, twos = 0;
+    play(G, right ? 90 : 230, (t, ev) => {
+      const f = G.f, s = f.adv; if (!s || !f.show) return; f.hp = f.max * 0.5; const b = G.a.foes.find((o) => o.of === f.id);
+      if (s.mode !== "two" || !b) { was = null; if (!right && s.mode === "you" && t > at) { at = t + 1; blow(G, ev, 4); } return; }
+      if (was) { moved += far(was.f, f); bushMoved += far(was.b, b); } else twos = t; was = { f: { x: f.x, y: f.y }, b: { x: b.x, y: b.y } };
+      if (t > twos + 1.5) blow(G, ev, 4, "ember", right ? f : b);
+    });
+    assert.ok(moved > 0 && bushMoved < 1, `${moved} ${bushMoved}`); if (right) alone(G); else if (seed === 1) helped(G, { start: false, steps: ["4", "5", "6"] });
+  }
+});
