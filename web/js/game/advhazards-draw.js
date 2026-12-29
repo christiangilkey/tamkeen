@@ -224,6 +224,7 @@ export function hazardDrawer({ ctx, want }) {
     }
     // the tide's foam before it comes in, then what is acting on the ground (a cart rolling, the ink washing, books spilling)
     for (const c of hv.cues) if (c.part === "tide" && !c.acted && c.k < 1) warning(c, now, hv.reacts); // (`reacts`, prototype adv_ground_warn: the foam comes up steadily, no blinking)
+    if (hv.tide && hv.tide.next) { const soft = SOFT.get(hv.tide.map); if (soft && soft.tideSoon) soft.tideSoon(hv.tide.next, now, view()); } // (the water after that foam, made while it runs)
     for (const c of hv.cues) if (c.acted && c.run < 1) acting(c, now, "ground");
   }
 

@@ -45,3 +45,11 @@ test("the battle's floating numbers rise with translate, not margin-top (which l
   assert.doesNotMatch(frames, /margin/);
   assert.match(frames, /translate: 0 var\(--s-8\)/);
 });
+
+test("a resting card doesn't ask the page for its width at every step of its wait (2026-12-29: seconds of lag after each attack)", () => {
+  const s = src("livebattle-ui.js"), fit = s.slice(s.indexOf("function sayFit("), s.indexOf("function sayMeasure("));
+  assert.ok(fit.indexOf("if (sayAsked.get(cd) === said) return;") < fit.indexOf("clientWidth"), "asked only when its words, its look or the room changed");
+  assert.match(s, /const fitAll = \(\) => requestAnimationFrame\(\(\) => \{[^\n]*\n\s*sayRooms\+\+;/, "a new size: measured again");
+  const paint = s.slice(s.indexOf("function paintMoves("), s.indexOf("const fitOne ="));
+  assert.equal((paint.match(/cd\.(innerHTML|textContent) = /g) || []).length, 2, "its words are written in one place, only when they change");
+});

@@ -619,7 +619,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
         (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
       }
       plan = next; onto = g; if (AQUA) AQUA.of(plan); job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
-      if (!SOFT.has(map)) SOFT.set(map, { tide, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
+      if (!SOFT.has(map)) SOFT.set(map, { tide, tideSoon, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
       if (map.high && !SOFT.has(map.high)) SOFT.set(map.high, SOFT.get(map)); // (the hills' drawer knows the hills alone)
       return true;
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
@@ -747,11 +747,14 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (AQUA) { AQUA.draw(ctx, wets(v), v, now); if (plan && plan.decks) DECKS.shadows(ctx, plan.decks, v); }
     for (const p of pieces) if (p && p.later.length && seen(p, v)) for (const m of p.later) for (const l of m.layers) layer(ctx, l, m.x, m.y, now);
   }
+  const tidePlan = (tiles, under) => { const wet = planOf({ ...map, tiles, under }); wet.seed = plan.seed; return textures(wet) ? wet : null; };
+  /** The tide's next water, while its foam still runs (new water only): made ahead, a few ms a frame. */
+  function tideSoon(low, now, view) { if (AQUA && plan && !broken) AQUA.soon(low, now, view, tidePlan); }
   /** Lantern bay's tide in the same hand (advhazards-draw.js tide): the low tiles as shallow water, its edge as any other
    * shore's; before it comes in, only the foam line. False: not this one's to draw. */
   function tide(ctx, t, now, alpha, water, view) {
     if (!plan || broken) return false;
-    if (AQUA) return AQUA.tide(ctx, t, now, alpha, water, view, (tiles, under) => { const wet = planOf({ ...map, tiles, under }); wet.seed = plan.seed; return textures(wet) ? wet : null; });
+    if (AQUA) return AQUA.tide(ctx, t, now, alpha, water, view, tidePlan);
     if (!tex.shallows) return false;
     let q = tides.get(t.low);
     if (!q) {

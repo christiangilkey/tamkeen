@@ -80,7 +80,7 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
 export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () => false, rain = () => false, theme = map.theme }) {
   const show = waterShow({ canvas }), stats = { ms: 0, worst: 0, bytes: 0, pieces: 0 }; let world = null, todo = null, tideNow = null;
   /** A new plan (the map's first, or after a wall broke): its water is its own shore, and holds still in the strips. */
-  function of(p) { p.dry = true; p.anim = p.anim.map((a, k) => a && p.fam[k] !== "water"); world = worldOf({ map, BM, plan: p, tex, rain: rain(), theme }); todo = null; return world; }
+  function of(p) { p.dry = true; p.anim = p.anim.map((a, k) => a && p.fam[k] !== "water"); world = worldOf({ map, BM, plan: p, tex, rain: rain(), theme }); todo = null; tides.clear(); shownTide = null; return world; }
   const withBottom = (w, x0, y0, W, H) => ({ ...w, bottom: w.under(patches(w.plan.seed, x0 - 2, y0 - 2, W + 4, H + 4)) });
   /** One piece's part in the ground being laid (softground.js laying): the bank's dark line, the floors' round edges,
    * what covers the water, then its first frame. */
@@ -139,41 +139,80 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   function draw(ctx, wets, v, now) { shown = wets.map((q) => q.at); show.draw(ctx, shown, now, { still: calm() }); }
 
   // ----- the tide -----
-  const tides = new Map();
-  /** Lantern bay's tide: the low tiles as shallows over the beach; before it comes, only its foam, creeping (no blinking). */
-  function tide(ctx, t, now, alpha, water, view, planOf) {
-    let q = tides.get(t.low);
-    if (!q) {
-      const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of t.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
-      const wet = planOf(tiles, under); if (!wet) return false;
-      q = { world: worldOf({ map: { ...map, tiles, under }, BM, plan: wet, tex, rain: rain(), theme }), got: new Map(), low: new Set(t.low) }; tides.clear(); tides.set(t.low, q);
+  /** Every shape the tide has had lately (its set of tiles -> what is made of it), the newest last. The Tide leviathan has
+   * three at once: the water that is in, the foam of what is coming, and that water itself, made while its foam runs. */
+  const tides = new Map(), TIDES = 4, TIDE_MS = 4, LATE_MS = 7, TIDE_AHEAD = 96; // (how many are kept; ms a frame for what will be seen, and for what is missing on screen; how far round the window, px)
+  const shapeOf = (low) => { let q = tides.get(low); if (q) tides.delete(low); else q = { low, got: new Map(), world: null, it: null }; tides.set(low, q); if (tides.size > TIDES) tides.delete(tides.keys().next().value); return q; };
+  /** The world with the tide in, a step at a time: its plan, how deep, its shores. */
+  function* making(q, planOf) {
+    const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of q.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
+    let plan = null; while (!(plan = planOf(tiles, under))) yield false; // (its pictures aren't in yet)
+    yield true; waterOf(plan); yield true;
+    q.world = worldOf({ map: { ...map, tiles, under }, BM, plan, tex, rain: rain(), theme });
+  }
+  /** The part of piece k where the tide changes the ground: round its tiles that are dry land without it. */
+  function changed(q, k) {
+    const X0 = (k % 1024) * PIECE, Y0 = Math.floor(k / 1024) * PIECE, X1 = Math.min(map.cols * T, X0 + PIECE), Y1 = Math.min(map.rows * T, Y0 + PIECE); let x0 = X1, y0 = Y1, x1 = X0, y1 = Y0;
+    if (!q.land) { const { low, fam } = world.plan; q.land = [...q.low].filter((i) => low[i] === 255 || fam[low[i]] !== "water"); }
+    for (const i of q.land) { const x = (i % map.cols) * T, y = Math.floor(i / map.cols) * T; if (x - T < X1 && x + 2 * T > X0 && y - T < Y1 && y + 2 * T > Y0) { x0 = Math.min(x0, Math.max(X0, x - T)); y0 = Math.min(y0, Math.max(Y0, y - T)); x1 = Math.max(x1, Math.min(X1, x + 2 * T)); y1 = Math.max(y1, Math.min(Y1, y + 2 * T)); } }
+    return x1 > x0 && y1 > y0 ? { x0, y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
+  /** Whether the water of two shapes is the very same in and round a box: then what was made for one serves the other. */
+  function alikeIn(p, q, r) {
+    const A = p.world.plan, B = q.world.plan, U = waterOf(A), V = waterOf(B), { cols, rows } = map, N = 5;
+    for (let y = Math.max(0, (r.y0 >> 4) - N), y1 = Math.min(rows - 1, ((r.y0 + r.h) >> 4) + N); y <= y1; y++) for (let x = Math.max(0, (r.x0 >> 4) - N), x1 = Math.min(cols - 1, ((r.x0 + r.w) >> 4) + N); x <= x1; x++) {
+      const c = y * cols + x; if (U.shore[c] !== V.shore[c] || A.ids[A.low[c]] !== B.ids[B.low[c]]) return false;
     }
-    const x0 = Number.isFinite(view.x0) ? view.x0 : 0, y0 = Number.isFinite(view.y0) ? view.y0 : 0, x1 = Math.min(map.cols * T, view.x1), y1 = Math.min(map.rows * T, view.y1), out = [];
-    for (let b = Math.max(0, Math.floor(y0 / PIECE)); b * PIECE < y1; b++) for (let a = Math.max(0, Math.floor(x0 / PIECE)); a * PIECE < x1; a++) {
-      const k = b * 1024 + a; if (!q.got.has(k)) q.got.set(k, flood(q, a * PIECE, b * PIECE));
-      const p = q.got.get(k); if (!p) continue;
-      if (p.it) { const r = p.it.next(); if (r.done) { p.it = null; const f = p.trim(r.value); p.water = f.water; p.foam = f.foam; } }
-      out.push(water ? p.water : p.foam);
-    }
-    if (water) tideNow = { at: now, low: q.low };
-    ctx.save(); ctx.globalAlpha = alpha; show.draw(ctx, out, now, { still: calm() }); ctx.restore();
-    if (water) shown = shown.concat(out.filter(Boolean));
     return true;
   }
-  function flood(q, x0, y0) {
-    const w = Math.min(PIECE, map.cols * T - x0), h = Math.min(PIECE, map.rows * T - y0), my = withBottom(q.world, x0, y0, w, h);
-    let any = false; for (const i of q.low) { const x = (i % map.cols) * T, y = Math.floor(i / map.cols) * T; if (x < x0 + w + T && x + 2 * T > x0 && y < y0 + h + T && y + 2 * T > y0) { any = true; break; } }
-    if (!any) return null;
-    const dry = world.codes(x0, y0, w, h), wet = my.codes(x0, y0, w, h);
-    /** Only what the tide covers (what was water stays as it is), and its foam alone for the warning. */
-    const trim = (p) => {
-      if (!p) return { water: null, foam: null }; const N = p.rows * p.w, foam = new Uint8Array(p.data.length);
-      for (let i = 0; i < N; i++) { const j = p.top * w + i; if (world.kinds[dry[j]].water || !my.kinds[wet[j]].water) { for (let t = 0; t < p.n; t++) p.data[t * N + i] = 0; continue; } for (let t = 0; t < p.n; t++) { const c = p.data[t * N + i]; if (c === FOAM) foam[t * N + i] = c; } }
-      return { water: p, foam: { ...p, data: foam } };
-    };
-    const it = bake(my, x0, y0, w, h, null, null, 1); let r = it.next(); while (!r.done) r = it.next();
-    return { ...trim(r.value), trim, it: r.value && !calm() ? bake(my, x0, y0, w, h, null, null, LOOP) : null };
+  /** Only what the tide covers (what was water stays as it is), and its foam alone for the warning. */
+  function trimmed(p, r, wet, my) {
+    const dry = world.codes(r.x0, r.y0, r.w, r.h), N = p.rows * p.w, foam = new Uint8Array(p.data.length);
+    for (let i = 0; i < N; i++) { const j = p.top * r.w + i; if (world.kinds[dry[j]].water || !my.kinds[wet[j]].water) { for (let t = 0; t < p.n; t++) p.data[t * N + i] = 0; continue; } for (let t = 0; t < p.n; t++) { const c = p.data[t * N + i]; if (c === FOAM) foam[t * N + i] = c; } }
+    return { water: p, foam: { ...p, data: foam } };
   }
+  const NONE = { water: null, foam: null };
+  /** One piece of it: its whole loop at once, a step at a time (that costs hardly more than its first frame). */
+  function* flooding(q, k) {
+    const r = changed(q, k); if (!r) return NONE;
+    for (const o of tides.values()) if (o !== q && o.world && o.got.has(k)) { const s = changed(o, k); if (s && s.x0 === r.x0 && s.y0 === r.y0 && s.w === r.w && s.h === r.h && alikeIn(o, q, r)) return o.got.get(k); }
+    yield true;
+    const my = withBottom(q.world, r.x0, r.y0, r.w, r.h), p = yield* bake(my, r.x0, r.y0, r.w, r.h, null, null, calm() ? 1 : LOOP); if (!p) return NONE;
+    yield true;
+    return trimmed(p, r, my.codes(r.x0, r.y0, r.w, r.h), my);
+  }
+  const spent = { at: -1, ms: 0 };
+  /** Works on shape `q` for the pieces `ks` while this frame has time left for the tide. */
+  function work(q, ks, now, planOf, most) {
+    if (spent.at !== now) { spent.at = now; spent.ms = 0; }
+    for (;;) {
+      if (!q.it) { if (!q.world) { q.it = making(q, planOf); q.k = -1; } else { const k = ks.find((k) => !q.got.has(k)); if (k === undefined) return; q.it = flooding(q, k); q.k = k; } }
+      if (spent.ms >= most) return;
+      const t0 = performance.now(), r = q.it.next(); spent.ms += performance.now() - t0;
+      if (r.done) { if (q.k >= 0) q.got.set(q.k, r.value); q.it = null; } else if ((q.bare = r.value === false)) return;
+    }
+  }
+  /** The numbers of the pieces a window touches, and `by` px round it. */
+  function piecesIn(view, by = 0) {
+    const x0 = Number.isFinite(view.x0) ? view.x0 - by : 0, y0 = Number.isFinite(view.y0) ? view.y0 - by : 0, x1 = Math.min(map.cols * T, view.x1 + by), y1 = Math.min(map.rows * T, view.y1 + by), out = [];
+    for (let b = Math.max(0, Math.floor(y0 / PIECE)); b * PIECE < y1; b++) for (let a = Math.max(0, Math.floor(x0 / PIECE)); a * PIECE < x1; a++) out.push(b * 1024 + a);
+    return out;
+  }
+  let shownTide = null; // (the water that was in last: it stays up, piece by piece, until the new shape's is made)
+  /** Lantern bay's tide: the low tiles as shallows over the beach; before it comes, only its foam, creeping (no blinking). */
+  function tide(ctx, t, now, alpha, water, view, planOf) {
+    const q = shapeOf(t.low), ks = piecesIn(view), old = water && shownTide !== q && shownTide && tides.has(shownTide.low) ? shownTide : null;
+    work(q, ks, now, planOf, LATE_MS); if (q.bare && !q.world && !old) return false; // (its pictures aren't in: today's way)
+    const all = !!q.world && ks.every((k) => q.got.has(k)), out = []; if (all) work(q, piecesIn(view, TIDE_AHEAD), now, planOf, TIDE_MS);
+    if (water && (all || !old)) shownTide = q;
+    for (const k of ks) { const p = (!all && old && old.got.get(k)) || q.got.get(k), m = p && (water ? p.water : p.foam); if (m) out.push(m); }
+    if (water) tideNow = { at: now, low: q.low };
+    ctx.save(); ctx.globalAlpha = alpha; show.draw(ctx, out, now, { still: calm() }); ctx.restore();
+    if (water) shown = shown.concat(out);
+    return true;
+  }
+  /** The water that comes in after the foam now on screen, made meanwhile: nothing is seen of it yet. */
+  function soon(low, now, view, planOf) { work(shapeOf(low), piecesIn(view, TIDE_AHEAD), now, planOf, TIDE_MS); }
 
   // ----- who stands in it -----
   /** How deep something at (x, y) stands: 0 dry, 5 or 8 px of it under water. */
@@ -233,6 +272,6 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
   /** A kind of water's colour on the small map: light where one walks, deep where one can't. */
   const mini = (id, deep) => { const q = WATERS[id] || {}, r = RAMPS[q.ramp || RAMP[theme] || "clear"]; return COLOURS[(q.spring ? RAMPS.mineral.beach[2] : deep ? r.deep[1] : r.beach[r.clear ? 3 : 2]) - 1]; };
-  return { of, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), things, glow, stats, show, depthAt, get world() { return world; } };
+  return { of, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), soon: safe(soon), things, glow, stats, show, depthAt, get world() { return world; } };
 }
 const FOAM = WHITE, PUFF = [[0, 0], [1, 0], [0, 1], [-1, 0], [1, 1]], THIN = [[0, 0], [0, 1]];
