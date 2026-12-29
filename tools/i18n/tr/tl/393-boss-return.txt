@@ -97,3 +97,36 @@ b4681aeb Hanapin ang mga huling baitang
 9e1a8a0d Lubog sa ulap ang mga huling baitang. Pinapawi ito ng mga salita mo.
 daaeb814 Umakyat kapag handa ka na.
 84a4e436 Umakyat sa mga baitang
+515bb2f5 Basagin ang mga selyo · 1 kard
+27e59397 Nakataas ang kalasag: sagutin ang 1 kard para basagin ang mga selyo.
+e2770674 Nakataas ang kalasag: sagutin ang 1 card para gisingin ang Batong Daan.
+66d089ee Gisingin ang Batong Daan · 1 card
+618fe0a4 Biyakin ang dakilang geode · 1 card
+d20d9803 Nakataas ang kalasag: sumagot ng 1 card para biyakin ang geode.
+319e448d Sindihan ang dakilang ilawan · 1 card
+28084057 Nakataas ang kalasag: sumagot ng 1 card para sindihan ang ilawan.
+8b40ac36 Tumawag sa hamog · 1 card
+5689d9b6 Nakataas ang kalasag: sumagot ng 1 card para tumawag sa hamog.
+c8e4935f Patunugin ang kampana ng tubig · 1 card
+166cc472 Nakataas ang kalasag: sumagot ng 1 card para patunugin ang kampana.
+1812e462 Palamigin ang lava · 1 card
+cd2d2eef Nakataas ang kalasag: sumagot ng 1 card para palamigin ang lava.
+8b0796dd Makinig sa hagdan · 1 card
+7b32a989 Nakataas ang kalasag: sumagot ng 1 card para marinig ang nasa ibaba.
+85e7f2e4 Itaas ang tarangkahan · 1 card
+00e9c6f1 Nakataas ang kalasag: sumagot ng 1 card para itaas ang tarangkahan.
+6dad7f80 Sundan ang boses · 1 card
+0fded820 Nakataas ang kalasag: sumagot ng 1 card para sundan ang boses.
+e291cb49 Luwagan ang preno · 1 card
+0f45a13f Nakataas ang kalasag: sumagot ng 1 card para luwagan ang preno.
+409fc28e Pailawin ang mga garapon · 1 card
+1fa1ff57 Nakataas ang kalasag: sumagot ng 1 card para pailawin ang mga garapon.
+f6a066e2 Buksan ang mga mata · 1 card
+2a527d6b Nakataas ang kalasag: sumagot ng 1 card para buksan ang mga matang bato.
+e9b3ba0d Biyakin ang yelo · 1 card
+3afb130e Nakataas ang kalasag: sumagot ng 1 card para biyakin ang yelo.
+6f355386 Sindihan ang mga parol · 1 card
+24dab746 Nakataas ang kalasag: sumagot ng 1 card para sindihan ang mga parol.
+eed7b550 Pawiin ang ulap · 1 card
+a39a3205 Nakataas ang kalasag: sumagot ng 1 card para pawiin ang ulap.
+ae1cdd61 Buksan ang malaking baul · {0} pang titik + 1 card

@@ -622,10 +622,9 @@ export const OVERS = {
     if (p.t > 0.4) front(g, "cart", 16, R(m.x), R(m.y) + 6, now, want); // (whoever rides sits in it)
     if (k > 0) { lamp("#1b1420", m.x, m.y - 14, 300 - 236 * k); for (let i = 0; i < 2; i++) { const u = clamp((p.t - 1.1 - i * 0.24) / 0.3); if (u > 0 && u < 1) for (const s of [-1, 1]) box(g, m.x + s * (18 + 70 * u) - 4, m.y - 40 - 50 * u, 6 + 5 * u, 60 + 90 * u, rgba("#694f62", 0.55 * k * (1 - u))); } }
   },
-  /** Into the light, and out of it: the study. */
+  /** Into the study: a quick fade through a dark warm brown (never a bright screen). */
   shelf(g, v, p, now, all) {
-    if (!p.down) glow(g, v.me.x, v.me.y - 20, 60 + 190 * clamp((p.t - 0.5) / 0.9), "#fbb954", 0.7 * clamp((p.t - 0.4) / 0.6));
-    all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.55) : clamp((p.t - 1.1) / 0.42), "#fbb954");
+    all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.35) : clamp((p.t - 1.25) / 0.3), "#4c3e24");
   },
   /** Up and through the arch, into the light. */
   upsteps(g, v, p, now, all) { all(clamp((p.t - 1.7) / 0.8), "#ffffff"); },

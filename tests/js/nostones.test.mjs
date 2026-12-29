@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { CALM, PLACES } from "../../web/js/game/bossplaces.js";
 import { NO_STONE, said } from "../../web/js/game/waywords.js";
+import { word } from "../../web/js/game/bossplace-ui.js";
 import * as PROTO from "../../web/js/prototype.js";
 
 const read = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8"), STONE = /waystone/i;
@@ -12,6 +13,8 @@ test("a way in names no Waystone in any of its lines, and has every line the scr
   for (const [id, r] of Object.entries({ ...PLACES, ...CALM })) {
     for (const [k, s] of Object.entries(r.way)) if (typeof s === "string") assert.doesNotMatch(s, STONE, `${id} ${k}`);
     for (const k of [...(CALM[id] ? [] : ["away"]), "title", "wake", "shield", "count", "line", "open", "find", "tell", "tellChests"]) assert.ok(r.way[k], `${id} ${k}`);
+    assert.equal(word({ place: { row: r } }, "wake", 1), r.way.wake.replace("{0} cards", "1 card")); assert.equal(word({ place: { row: r } }, "wake", 3), r.way.wake.replace("{0}", "3")); // (never "1 cards")
+    assert.match(word({ place: { row: r } }, "shield", 1), /answer a card/); assert.match(word({ place: { row: r } }, "shield", 2), /answer 2 cards/);
   }
 });
 test("every line that names a Waystone wherever one is has one without, and is the old one with the switch off", () => {

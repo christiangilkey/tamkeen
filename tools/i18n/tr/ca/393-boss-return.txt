@@ -97,3 +97,36 @@ b4681aeb Troba els últims esglaons
 9e1a8a0d Els últims esglaons són enfonsats en la boira. Les teves paraules l'aixequen.
 daaeb814 Puja els esglaons quan vulguis.
 84a4e436 Puja els esglaons
+515bb2f5 Trenca els segells · 1 carta
+27e59397 L'escut s'alça: respon 1 carta per trencar els segells.
+e2770674 L'escut és actiu: respon 1 targeta per despertar la Pedra del camí.
+66d089ee Desperta la Pedra del camí · 1 targeta
+618fe0a4 Trenca la gran geoda · 1 targeta
+d20d9803 L'escut és actiu: respon 1 targeta per trencar la geoda.
+319e448d Encén el gran fanal · 1 targeta
+28084057 L'escut és actiu: respon 1 targeta per encendre el fanal.
+8b40ac36 Crida dins la boira · 1 targeta
+5689d9b6 L'escut és actiu: respon 1 targeta per cridar dins la boira.
+c8e4935f Toca la campana de la marea · 1 targeta
+166cc472 L'escut és actiu: respon 1 targeta per tocar la campana.
+1812e462 Refreda la lava · 1 targeta
+cd2d2eef L'escut és actiu: respon 1 targeta per refredar la lava.
+8b0796dd Escolta a l'escala · 1 targeta
+7b32a989 L'escut és actiu: respon 1 targeta per sentir què hi ha a baix.
+85e7f2e4 Puja la porta · 1 targeta
+00e9c6f1 L'escut és actiu: respon 1 targeta per pujar la porta.
+6dad7f80 Segueix la veu · 1 targeta
+0fded820 L'escut és actiu: respon 1 targeta per seguir la veu.
+e291cb49 Afluixa el fre · 1 targeta
+0f45a13f L'escut és actiu: respon 1 targeta per afluixar el fre.
+409fc28e Encén els pots · 1 targeta
+1fa1ff57 L'escut és actiu: respon 1 targeta per encendre els pots.
+f6a066e2 Obre els ulls · 1 targeta
+2a527d6b L'escut és actiu: respon 1 targeta per obrir els ulls de pedra.
+e9b3ba0d Trenca el gel · 1 targeta
+3afb130e L'escut és actiu: respon 1 targeta per trencar el gel.
+6f355386 Encén els fanals · 1 targeta
+24dab746 L'escut és actiu: respon 1 targeta per encendre els fanals.
+eed7b550 Aixeca la boira · 1 targeta
+a39a3205 L'escut és actiu: respon 1 targeta per aixecar la boira.
+ae1cdd61 Obre el cofre gran · {0} lletres més + 1 targeta

@@ -97,3 +97,36 @@ b4681aeb Busca los últimos escalones
 9e1a8a0d Los últimos escalones están hundidos en la niebla. Tus palabras la levantan.
 daaeb814 Sube los escalones cuando quieras.
 84a4e436 Subir los escalones
+515bb2f5 Rompe los sellos · 1 tarjeta
+27e59397 El escudo está arriba: responde 1 tarjeta para romper los sellos.
+e2770674 El escudo está activo: responde 1 tarjeta para despertar la Piedra del Camino.
+66d089ee Despertar la Piedra del Camino · 1 tarjeta
+618fe0a4 Abrir la gran geoda · 1 tarjeta
+d20d9803 Hay escudo: responde 1 tarjeta para abrir la geoda.
+319e448d Encender el gran farol · 1 tarjeta
+28084057 Hay escudo: responde 1 tarjeta para encender el farol.
+8b40ac36 Llamar a la niebla · 1 tarjeta
+5689d9b6 Hay escudo: responde 1 tarjeta para llamar a la niebla.
+c8e4935f Tocar la campana de marea · 1 tarjeta
+166cc472 Hay escudo: responde 1 tarjeta para tocar la campana.
+1812e462 Enfriar la lava · 1 tarjeta
+cd2d2eef Hay escudo: responde 1 tarjeta para enfriar la lava.
+8b0796dd Escuchar en la escalera · 1 tarjeta
+7b32a989 Hay escudo: responde 1 tarjeta para oír lo que hay abajo.
+85e7f2e4 Subir la verja · 1 tarjeta
+00e9c6f1 Hay escudo: responde 1 tarjeta para subir la verja.
+6dad7f80 Seguir la voz · 1 tarjeta
+0fded820 Hay escudo: responde 1 tarjeta para seguir la voz.
+e291cb49 Soltar el freno · 1 tarjeta
+0f45a13f Hay escudo: responde 1 tarjeta para soltar el freno.
+409fc28e Encender los tarros · 1 tarjeta
+1fa1ff57 Hay escudo: responde 1 tarjeta para encender los tarros.
+f6a066e2 Abrir los ojos · 1 tarjeta
+2a527d6b Hay escudo: responde 1 tarjeta para abrir los ojos de piedra.
+e9b3ba0d Romper el hielo · 1 tarjeta
+3afb130e Hay escudo: responde 1 tarjeta para romper el hielo.
+6f355386 Encender los faroles · 1 tarjeta
+24dab746 Hay escudo: responde 1 tarjeta para encender los faroles.
+eed7b550 Levantar la niebla · 1 tarjeta
+a39a3205 Hay escudo: responde 1 tarjeta para levantar la niebla.
+ae1cdd61 Abrir el cofre grande · {0} letras más + 1 tarjeta

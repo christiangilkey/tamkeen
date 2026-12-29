@@ -97,3 +97,36 @@ b4681aeb Trouve les dernières marches
 9e1a8a0d Les dernières marches sont noyées dans le brouillard. Tes mots le lèvent.
 daaeb814 Monte les marches quand tu veux.
 84a4e436 Monter les marches
+515bb2f5 Briser les sceaux · 1 carte
+27e59397 Le bouclier est levé : réponds à 1 carte pour briser les sceaux.
+e2770674 Le bouclier est levé : réponds à 1 carte pour réveiller la Pierre du Chemin.
+66d089ee Réveiller la Pierre du Chemin · 1 carte
+618fe0a4 Fendre la grande géode · 1 carte
+d20d9803 Bouclier levé : réponds à 1 carte pour fendre la géode.
+319e448d Allumer la grande lampe · 1 carte
+28084057 Bouclier levé : réponds à 1 carte pour allumer la lampe.
+8b40ac36 Appeler le brouillard · 1 carte
+5689d9b6 Bouclier levé : réponds à 1 carte pour appeler dans le brouillard.
+c8e4935f Sonner la cloche des marées · 1 carte
+166cc472 Bouclier levé : réponds à 1 carte pour sonner la cloche.
+1812e462 Refroidir la lave · 1 carte
+cd2d2eef Bouclier levé : réponds à 1 carte pour refroidir la lave.
+8b0796dd Écouter à l'escalier · 1 carte
+7b32a989 Bouclier levé : réponds à 1 carte pour entendre ce qu'il y a en bas.
+85e7f2e4 Relever la grille · 1 carte
+00e9c6f1 Bouclier levé : réponds à 1 carte pour relever la grille.
+6dad7f80 Suivre la voix · 1 carte
+0fded820 Bouclier levé : réponds à 1 carte pour suivre la voix.
+e291cb49 Desserrer le frein · 1 carte
+0f45a13f Bouclier levé : réponds à 1 carte pour desserrer le frein.
+409fc28e Allumer les bocaux · 1 carte
+1fa1ff57 Bouclier levé : réponds à 1 carte pour allumer les bocaux.
+f6a066e2 Ouvrir les yeux · 1 carte
+2a527d6b Bouclier levé : réponds à 1 carte pour ouvrir les yeux de pierre.
+e9b3ba0d Briser la glace · 1 carte
+3afb130e Bouclier levé : réponds à 1 carte pour briser la glace.
+6f355386 Allumer les lanternes · 1 carte
+24dab746 Bouclier levé : réponds à 1 carte pour allumer les lanternes.
+eed7b550 Lever le brouillard · 1 carte
+a39a3205 Bouclier levé : réponds à 1 carte pour lever le brouillard.
+ae1cdd61 Ouvrir le grand coffre · encore {0} lettres + 1 carte

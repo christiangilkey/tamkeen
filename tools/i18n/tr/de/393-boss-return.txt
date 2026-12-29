@@ -97,3 +97,36 @@ b4681aeb Finde die letzten Stufen
 9e1a8a0d Die letzten Stufen liegen tief im Nebel. Deine Wörter lichten ihn.
 daaeb814 Steig hinauf, wenn du bereit bist.
 84a4e436 Stufen hinaufsteigen
+515bb2f5 Siegel brechen · 1 Karte
+27e59397 Der Schild ist oben: Beantworte 1 Karte, um die Siegel zu brechen.
+e2770674 Der Schild ist aktiv: Beantworte 1 Karte, um den Wegstein zu wecken.
+66d089ee Wegstein wecken · 1 Karte
+618fe0a4 Große Geode knacken · 1 Karte
+d20d9803 Der Schild ist aktiv: Beantworte 1 Karte, um die Geode zu knacken.
+319e448d Große Lampe entzünden · 1 Karte
+28084057 Der Schild ist aktiv: Beantworte 1 Karte, um die Lampe zu entzünden.
+8b40ac36 In den Nebel rufen · 1 Karte
+5689d9b6 Der Schild ist aktiv: Beantworte 1 Karte, um in den Nebel zu rufen.
+c8e4935f Gezeitenglocke läuten · 1 Karte
+166cc472 Der Schild ist aktiv: Beantworte 1 Karte, um die Glocke zu läuten.
+1812e462 Lava abkühlen · 1 Karte
+cd2d2eef Der Schild ist aktiv: Beantworte 1 Karte, um die Lava abzukühlen.
+8b0796dd An der Treppe lauschen · 1 Karte
+7b32a989 Der Schild ist aktiv: Beantworte 1 Karte, um zu hören, was da unten ist.
+85e7f2e4 Tor hochkurbeln · 1 Karte
+00e9c6f1 Der Schild ist aktiv: Beantworte 1 Karte, um das Tor hochzukurbeln.
+6dad7f80 Der Stimme folgen · 1 Karte
+0fded820 Der Schild ist aktiv: Beantworte 1 Karte, um der Stimme zu folgen.
+e291cb49 Bremse lösen · 1 Karte
+0f45a13f Der Schild ist aktiv: Beantworte 1 Karte, um die Bremse zu lösen.
+409fc28e Gläser zum Leuchten bringen · 1 Karte
+1fa1ff57 Der Schild ist aktiv: Beantworte 1 Karte, damit die Gläser leuchten.
+f6a066e2 Augen öffnen · 1 Karte
+2a527d6b Der Schild ist aktiv: Beantworte 1 Karte, um die Steinaugen zu öffnen.
+e9b3ba0d Eis aufbrechen · 1 Karte
+3afb130e Der Schild ist aktiv: Beantworte 1 Karte, um das Eis aufzubrechen.
+6f355386 Laternen anzünden · 1 Karte
+24dab746 Der Schild ist aktiv: Beantworte 1 Karte, um die Laternen anzuzünden.
+eed7b550 Nebel lichten · 1 Karte
+a39a3205 Der Schild ist aktiv: Beantworte 1 Karte, um den Nebel zu lichten.
+ae1cdd61 Große Truhe öffnen · noch {0} Buchstaben + 1 Karte

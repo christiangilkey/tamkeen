@@ -97,3 +97,36 @@ b4681aeb Pangitaa ang kataposang mga ang-ang
 9e1a8a0d Lunod sa gabon ang kataposang mga ang-ang. Mapapas kini sa imong mga pulong.
 daaeb814 Saka kon andam ka na.
 84a4e436 Saka sa mga ang-ang
+515bb2f5 Gubaa ang mga selyo · 1 ka kard
+27e59397 Nakataas ang taming: tubaga ang 1 ka kard aron gubaon ang mga selyo.
+e2770674 Nakaalsa ang taming: tubaga ang 1 ka card aron pukawon ang Bato sa Dalan.
+66d089ee Pukawa ang Bato sa Dalan · 1 ka card
+618fe0a4 Buaka ang dakong geode · 1 ka card
+d20d9803 Nakaalsa ang taming: tubaga ang 1 ka card aron mabuak ang geode.
+319e448d Dagkoti ang dakong suga · 1 ka card
+28084057 Nakaalsa ang taming: tubaga ang 1 ka card aron pasigaon ang suga.
+8b40ac36 Tawag sa gabon · 1 ka card
+5689d9b6 Nakaalsa ang taming: tubaga ang 1 ka card aron makatawag sa gabon.
+c8e4935f Pabagtinga ang kampana sa hunas · 1 ka card
+166cc472 Nakaalsa ang taming: tubaga ang 1 ka card aron pabagtingon ang kampana.
+1812e462 Pabugnawa ang lava · 1 ka card
+cd2d2eef Nakaalsa ang taming: tubaga ang 1 ka card aron mabugnaw ang lava.
+8b0796dd Paminaw sa hagdanan · 1 ka card
+7b32a989 Nakaalsa ang taming: tubaga ang 1 ka card aron madungog unsay naa sa ubos.
+85e7f2e4 Alsaha ang ganghaan · 1 ka card
+00e9c6f1 Nakaalsa ang taming: tubaga ang 1 ka card aron maalsa ang ganghaan.
+6dad7f80 Sunda ang tingog · 1 ka card
+0fded820 Nakaalsa ang taming: tubaga ang 1 ka card aron masunod ang tingog.
+e291cb49 Paluagi ang preno · 1 ka card
+0f45a13f Nakaalsa ang taming: tubaga ang 1 ka card aron mapaluag ang preno.
+409fc28e Pasigaa ang mga garapon · 1 ka card
+1fa1ff57 Nakaalsa ang taming: tubaga ang 1 ka card aron pasigaon ang mga garapon.
+f6a066e2 Ablihi ang mga mata · 1 ka card
+2a527d6b Nakaalsa ang taming: tubaga ang 1 ka card aron maablihan ang mga matang bato.
+e9b3ba0d Buaka ang yelo · 1 ka card
+3afb130e Nakaalsa ang taming: tubaga ang 1 ka card aron mabuak ang yelo.
+6f355386 Dagkoti ang mga parol · 1 ka card
+24dab746 Nakaalsa ang taming: tubaga ang 1 ka card aron dagkotan ang mga parol.
+eed7b550 Papasa ang gabon · 1 ka card
+a39a3205 Nakaalsa ang taming: tubaga ang 1 ka card aron mapapas ang gabon.
+ae1cdd61 Ablihi ang dakong kaban · {0} pa ka letra + 1 ka card

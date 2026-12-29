@@ -903,7 +903,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
     if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
-    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
+    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
     if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
@@ -1098,7 +1098,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     show(btn, near && !dock);
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || t("Wake the Waystone · {0} cards", near.cards) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
+      btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
       if (near.letters) btn.prepend(lettersIcon()); // (the same symbol as in the line: what the number there is for)
     }
     place(); // (again, with the line's new words and the buttons shown or hidden)

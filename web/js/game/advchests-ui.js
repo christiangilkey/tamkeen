@@ -15,7 +15,7 @@ export function buttonText(near, have = null) {
   const short = !near.can && near.why === "letters" && have !== null && n > have ? n - have : 0;
   if (short) {
     switch (near.kind) {
-      case "big": return t("Open the big chest · {0} more letters + {1} cards", short, near.cards);
+      case "big": return near.cards === 1 ? t("Open the big chest · {0} more letters + 1 card", short) : t("Open the big chest · {0} more letters + {1} cards", short, near.cards);
       case "cart": return t("Uncover the Muffle cart · {0} more letters", short);
       case "cloaked": return t("Open the cloaked chest · {0} more letters", short);
       default: return t("Open the satchel · {0} more letters", short);
@@ -33,7 +33,7 @@ export function buttonText(near, have = null) {
     case "capsule": return t("Open the letter capsule · 1 card"); // (advcapsule.js: letters, no item)
     case "altar": return t("Answer at the Fog altar · 1 card"); // (prototype adv_finds: a Fog-touched item)
     case "cracked_jar": return t("Open the cracked jar · 1 card"); // (prototype adv_finds: an Echo)
-    case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
+    case "sealed": return near.cards === 1 ? t("Break the seals · 1 card") : t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
     case "stall": return near.mat ? t("Sit down at the bowls") : t("Look at the stall"); // (prototype adv_shops, advworld-ui.js)
     case "walkon": return t("Walk on to the doors");
     case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
@@ -55,7 +55,7 @@ export function shieldLine(near) {
     case "capsule": return t("The shield is up: answer a card to open the capsule.");
     case "altar": return t("The shield is up: answer a card at the Fog altar.");
     case "cracked_jar": return t("The shield is up: answer a card to open the cracked jar.");
-    case "sealed": return t("The shield is up: answer {0} cards to break the seals.", near.cards);
+    case "sealed": return near.cards === 1 ? t("The shield is up: answer a card to break the seals.") : t("The shield is up: answer {0} cards to break the seals.", near.cards);
     case "stall": return t("Answer {0} cards, and it is yours.", near.cards);
     default: return near.cards === 1 ? t("The shield is up: answer a card to open the satchel.") : t("The shield is up: answer {0} cards to open the satchel.", near.cards);
   }

@@ -22225,6 +22225,11 @@
   "f": "web/js/game/advboss-tide.js"
  },
  {
+  "id": "ae1cdd61",
+  "k": "Open the big chest · {0} more letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "22c1509d",
   "k": "Open the big chest · {0} more letters + {1} cards",
   "f": "web/js/game/advchests-ui.js"
@@ -22337,6 +22342,11 @@
  {
   "id": "d93d21a3",
   "k": "Open the cracked jar · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "515bb2f5",
+  "k": "Break the seals · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22467,6 +22477,11 @@
  {
   "id": "4856514e",
   "k": "The shield is up: answer a card to open the cracked jar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "27e59397",
+  "k": "The shield is up: answer a card to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -23215,6 +23230,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "e2770674",
+  "k": "The shield is up: answer a card to wake the Waystone.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "d189abc2",
   "k": "The shield is up: answer {0} cards to wake the Waystone.",
   "f": "web/js/game/adventure-ui.js"
@@ -23397,6 +23417,11 @@
  {
   "id": "88c1fba4",
   "k": "Use {0}: {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "66d089ee",
+  "k": "Wake the Waystone · 1 card",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -29730,8 +29755,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "618fe0a4",
+  "k": "Crack the great geode · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "a5b42f86",
   "k": "The shield is up: answer {0} cards to crack the geode.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d20d9803",
+  "k": "The shield is up: answer a card to crack the geode.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29825,8 +29860,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "319e448d",
+  "k": "Light the great lamp · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "19f620d8",
   "k": "The shield is up: answer {0} cards to light the lamp.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "28084057",
+  "k": "The shield is up: answer a card to light the lamp.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29910,8 +29955,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "8b40ac36",
+  "k": "Call into the fog · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "3b3d2e74",
   "k": "The shield is up: answer {0} cards to call into the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5689d9b6",
+  "k": "The shield is up: answer a card to call into the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29995,8 +30050,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "c8e4935f",
+  "k": "Ring the tide bell · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "6fbdbba7",
   "k": "The shield is up: answer {0} cards to ring the bell.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "166cc472",
+  "k": "The shield is up: answer a card to ring the bell.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30090,8 +30155,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "1812e462",
+  "k": "Cool the lava · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "84df0588",
   "k": "The shield is up: answer {0} cards to cool the lava.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "cd2d2eef",
+  "k": "The shield is up: answer a card to cool the lava.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30185,8 +30260,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "8b0796dd",
+  "k": "Listen at the stair · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "415d3a5e",
   "k": "The shield is up: answer {0} cards to hear what is down there.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7b32a989",
+  "k": "The shield is up: answer a card to hear what is down there.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30280,8 +30365,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "85e7f2e4",
+  "k": "Wind up the gate · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "714f245c",
   "k": "The shield is up: answer {0} cards to wind up the gate.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "00e9c6f1",
+  "k": "The shield is up: answer a card to wind up the gate.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30375,8 +30470,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "6dad7f80",
+  "k": "Follow the voice · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "071eae51",
   "k": "The shield is up: answer {0} cards to follow the voice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0fded820",
+  "k": "The shield is up: answer a card to follow the voice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30470,8 +30575,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "e291cb49",
+  "k": "Loosen the brake · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "d3f36f0a",
   "k": "The shield is up: answer {0} cards to loosen the brake.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0f45a13f",
+  "k": "The shield is up: answer a card to loosen the brake.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30565,8 +30680,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "409fc28e",
+  "k": "Light the jars · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "9b4f0dbb",
   "k": "The shield is up: answer {0} cards to light the jars.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1fa1ff57",
+  "k": "The shield is up: answer a card to light the jars.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30645,8 +30770,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "f6a066e2",
+  "k": "Open the eyes · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "d66e5314",
   "k": "The shield is up: answer {0} cards to open the stone eyes.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2a527d6b",
+  "k": "The shield is up: answer a card to open the stone eyes.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30730,8 +30865,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "e9b3ba0d",
+  "k": "Crack the ice · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "97c0472b",
   "k": "The shield is up: answer {0} cards to crack the ice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3afb130e",
+  "k": "The shield is up: answer a card to crack the ice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30800,8 +30945,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "6f355386",
+  "k": "Light the lanterns · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "309f468f",
   "k": "The shield is up: answer {0} cards to light the lanterns.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "24dab746",
+  "k": "The shield is up: answer a card to light the lanterns.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30850,8 +31005,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "eed7b550",
+  "k": "Lift the fog · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "a65738ef",
   "k": "The shield is up: answer {0} cards to lift the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a39a3205",
+  "k": "The shield is up: answer a card to lift the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {

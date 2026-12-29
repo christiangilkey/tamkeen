@@ -97,3 +97,36 @@ b4681aeb Trova gli ultimi gradini
 9e1a8a0d Gli ultimi gradini sono sommersi dalla nebbia. Le tue parole la sollevano.
 daaeb814 Sali i gradini quando vuoi.
 84a4e436 Sali i gradini
+515bb2f5 Spezza i sigilli · 1 carta
+27e59397 Lo scudo è alzato: rispondi a 1 carta per spezzare i sigilli.
+e2770674 Lo scudo è attivo: rispondi a 1 carta per risvegliare la Pietra del Cammino.
+66d089ee Risveglia la Pietra del Cammino · 1 carta
+618fe0a4 Spacca il grande geode · 1 carta
+d20d9803 Lo scudo è attivo: rispondi a 1 carta per spaccare il geode.
+319e448d Accendi la grande lampada · 1 carta
+28084057 Lo scudo è attivo: rispondi a 1 carta per accendere la lampada.
+8b40ac36 Chiama nella nebbia · 1 carta
+5689d9b6 Lo scudo è attivo: rispondi a 1 carta per chiamare nella nebbia.
+c8e4935f Suona la campana di marea · 1 carta
+166cc472 Lo scudo è attivo: rispondi a 1 carta per suonare la campana.
+1812e462 Raffredda la lava · 1 carta
+cd2d2eef Lo scudo è attivo: rispondi a 1 carta per raffreddare la lava.
+8b0796dd Ascolta alla scala · 1 carta
+7b32a989 Lo scudo è attivo: rispondi a 1 carta per sentire cosa c'è laggiù.
+85e7f2e4 Alza il cancello · 1 carta
+00e9c6f1 Lo scudo è attivo: rispondi a 1 carta per alzare il cancello.
+6dad7f80 Segui la voce · 1 carta
+0fded820 Lo scudo è attivo: rispondi a 1 carta per seguire la voce.
+e291cb49 Allenta il freno · 1 carta
+0f45a13f Lo scudo è attivo: rispondi a 1 carta per allentare il freno.
+409fc28e Accendi i barattoli · 1 carta
+1fa1ff57 Lo scudo è attivo: rispondi a 1 carta per accendere i barattoli.
+f6a066e2 Apri gli occhi · 1 carta
+2a527d6b Lo scudo è attivo: rispondi a 1 carta per aprire gli occhi di pietra.
+e9b3ba0d Rompi il ghiaccio · 1 carta
+3afb130e Lo scudo è attivo: rispondi a 1 carta per rompere il ghiaccio.
+6f355386 Accendi le lanterne · 1 carta
+24dab746 Lo scudo è attivo: rispondi a 1 carta per accendere le lanterne.
+eed7b550 Solleva la nebbia · 1 carta
+a39a3205 Lo scudo è attivo: rispondi a 1 carta per sollevare la nebbia.
+ae1cdd61 Apri il forziere grande · altre {0} lettere + 1 carta

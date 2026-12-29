@@ -8,7 +8,7 @@ import { grabEye } from "./bossplace-grab.js";
 import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
-export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
+export const word = (a, key, ...args) => { const w = a.place && a.place.row.way; return w ? (args.length === 1 && args[0] === 1 && w[`${key}1`] ? t(w[`${key}1`]) : t(w[key], ...args)) : null; }; // (the last card: said as one)
 /** The button at the way out and at the fire. */
 export const buttonText = (a, near) => (near.kind === "enter" ? word(a, "go") : near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
 /** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */

@@ -97,3 +97,36 @@ b4681aeb Encontre os últimos degraus
 9e1a8a0d Os últimos degraus estão no fundo da névoa. Suas palavras a dissipam.
 daaeb814 Suba os degraus quando quiser.
 84a4e436 Subir os degraus
+515bb2f5 Quebre os selos · 1 cartão
+27e59397 O escudo está erguido: responda 1 cartão para quebrar os selos.
+e2770674 O escudo está ativo: responda 1 cartão para despertar a Pedra do Caminho.
+66d089ee Despertar a Pedra do Caminho · 1 cartão
+618fe0a4 Quebrar o grande geodo · 1 cartão
+d20d9803 O escudo está ativo: responda 1 cartão para quebrar o geodo.
+319e448d Acender a grande lâmpada · 1 cartão
+28084057 O escudo está ativo: responda 1 cartão para acender a lâmpada.
+8b40ac36 Chamar na névoa · 1 cartão
+5689d9b6 O escudo está ativo: responda 1 cartão para chamar na névoa.
+c8e4935f Tocar o sino da maré · 1 cartão
+166cc472 O escudo está ativo: responda 1 cartão para tocar o sino.
+1812e462 Esfriar a lava · 1 cartão
+cd2d2eef O escudo está ativo: responda 1 cartão para esfriar a lava.
+8b0796dd Escutar na escada · 1 cartão
+7b32a989 O escudo está ativo: responda 1 cartão para ouvir o que há lá embaixo.
+85e7f2e4 Erguer o portão · 1 cartão
+00e9c6f1 O escudo está ativo: responda 1 cartão para erguer o portão.
+6dad7f80 Seguir a voz · 1 cartão
+0fded820 O escudo está ativo: responda 1 cartão para seguir a voz.
+e291cb49 Soltar o freio · 1 cartão
+0f45a13f O escudo está ativo: responda 1 cartão para soltar o freio.
+409fc28e Acender os potes · 1 cartão
+1fa1ff57 O escudo está ativo: responda 1 cartão para acender os potes.
+f6a066e2 Abrir os olhos · 1 cartão
+2a527d6b O escudo está ativo: responda 1 cartão para abrir os olhos de pedra.
+e9b3ba0d Quebrar o gelo · 1 cartão
+3afb130e O escudo está ativo: responda 1 cartão para quebrar o gelo.
+6f355386 Acender as lanternas · 1 cartão
+24dab746 O escudo está ativo: responda 1 cartão para acender as lanternas.
+eed7b550 Dissipar a névoa · 1 cartão
+a39a3205 O escudo está ativo: responda 1 cartão para dissipar a névoa.
+ae1cdd61 Abrir o baú grande · mais {0} letras + 1 cartão
