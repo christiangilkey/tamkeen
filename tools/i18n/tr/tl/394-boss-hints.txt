@@ -93,7 +93,7 @@ de9d36ef	Pumupulupot ito sa liwanag para patayin iyon.
 572e5aca	Nakapulupot sa liwanag: tamaan nang dalawa! Mananatili ang liwanag, bitak ang talukab.
 05ca8b34	Binalot ng dilim ang sahig. Sa susunod, pumasok sa liwanag pagbuka nito.
 168d4e15	Tumitigil ang dilim sa liwanag. Pag walang nakita, mabibitak ang talukab.
-a10a7e7f	Lumang ukit: isang tainga, at malaking kamay na bumababa. Wala na ang nag-ingay.
+6967b939	Lumang ukit: malaking tainga, nakikinig sa isang panig. Papunta sa kabila ang maliliit na bakas.
 5e8b6702	Sst! Wala itong mata. Pero pag umatake ka, rinig nito kung nasaan ka.
 6388e791	Wala itong mata. Paano ka nito nakikita?
 24a4a591	Hinahampas nito kung saan ka narinig.
@@ -106,7 +106,7 @@ ab3e3d1e	Umatake, humakbang nang kaunti, saka ibang atake.
 3410a6ac	Narinig ka nito. Sa susunod, umatake, saka lumipat agad.
 b12f87a3	Di ka nito kita. Mas malakas ang tama mula sa di nito pinakikinggan.
 9fa1bbd0	Gumalaw lang. Naririnig nito kung nasaan ka kanina.
-4c6c44f5	Lumang ukit: mahabang papel, may isang malinis na parte. May nakatayo roon at sumusulat.
+210ee652	Lumang ukit: pahinang puno ng sulat, may isang malinis na parte. May maliit na nakatayo roon.
 770bea3e	Isinulat ko ang pangalan ko sa malinis na parte. Maya-maya, dalawa na.
 1db2f0dd	Binubura nito ang lahat. Ano'ng magagawa mo sa malinis na parte?
 d39ff8d4	Kung saan nito binura ang sahig, may puting puwang muna.
@@ -117,7 +117,7 @@ d39ff8d4	Kung saan nito binura ang sahig, may puting puwang muna.
 aa769a5e	Umalis sa tuping inaangat. Pagbaba, bumalik at umatake!
 bb58d8e7	Binura ka nito. Sa susunod, umatake mula sa mga puting puwang.
 3dc3d565	Bilang ulit ang tama mula sa malinis.
-2b0aafdd	Lumang ukit: tambak ng basura na may munting kislap sa loob. May umiikot dito.
+bbe7bed4	Lumang ukit: higanteng gawa sa basura. Hinampas ng isang maliit ang tagiliran, at may natanggal na piraso.
 c7ffc593	Inikot ko ang buong tambak. Iba ang itsura sa bawat gilid.
 b520ec13	Ang daming basura sa munting kislap. Kakapit ba lahat?
 81828ccd	Mahina ang tama sa hubad na gilid.
@@ -130,7 +130,7 @@ ae27939f	Pumunta sa gilid na may piraso pa at tamaan. Saka sa susunod!
 0e5697ec	Sinalo ng basura ang tama. Sa susunod, umikot at tanggalin isa-isa.
 2d7cf135	Natatanggal ang bawat piraso mula sa sariling gilid.
 358cbfc8	Wala na itong taguan. Umatake pag huminto para huminga!
-4b907431	Lumang ukit: dalawang hati ng katawan, nagtatalunan sa isa't isa. Umiiwas ang nasa gitna.
+6275ff9d	Lumang ukit: dalawang hati ng katawan. May maliit na naghihintay sa gitna.
 4a80bd68	Dalawang hati, tumatalon sa isa't isa. Huwag magtagal sa gitna!
 acda40ad	Hati rito, hati roon. Paano kung magsalpok sila?
 d4400e06	Tumatagos ang talon nito sa kinatatayuan mo.

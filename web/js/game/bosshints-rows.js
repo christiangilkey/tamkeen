@@ -95,7 +95,7 @@ export const GUARDIAN_HINTS = {
   },
   mumbler: {
     name: "The Mumbler", word: "name", picture: "ear",
-    before: "A worn picture: an ear, and a big hand coming down. Whoever made the noise is gone.",
+    before: "A worn picture: a big ear listens one way. Small footprints lead off the other way.",
     rumour: "Hush! It has no eyes. But when you strike, it hears where you are.",
     start: "It has no eyes. How does it find you?",
     steps: ["It strikes at the place where it heard you.", "Your blow counts for more while it listens somewhere else.", "Strike, walk a few steps, then strike with another attack."],
@@ -122,7 +122,7 @@ export const GUARDIAN_HINTS = {
   },
   blank_page: {
     name: "Blank Page", word: "word", picture: "page",
-    before: "A worn picture: a long sheet, and one clean spot on it. Someone stands there and writes.",
+    before: "A worn picture: a page full of writing, and one clean spot. Someone small stands in it.",
     rumour: "I wrote my name on a clean spot there. A moment later it was there twice.",
     start: "It rubs everything out. What can you do with a clean spot?",
     steps: ["Where it rubs the floor out, a white gap stays for a while.", "A blow struck from a white gap counts again.", "Step out of the circle, then back into the gap. Strike from there!"],
@@ -143,7 +143,7 @@ export const GUARDIAN_HINTS = {
   },
   static: {
     name: "Static", word: "wall", picture: "junk",
-    before: "A worn picture: a great heap of junk with a tiny spark inside. Someone walks round it.",
+    before: "A worn picture: a giant made of junk. Someone small strikes its side, and a piece comes off.",
     rumour: "I walked all the way round that heap. It looks different on every side.",
     start: "So much junk on one small spark. Does it all hold?",
     steps: ["Blows on a bare side do little.", "Each piece of junk hangs on its own side.", "Go to a side where a piece still hangs and strike there. Then on to the next!"],
@@ -172,7 +172,7 @@ export const GUARDIAN_HINTS = {
   },
   nasnas: {
     name: "The Nasnas", word: "moon", picture: "halves",
-    before: "A worn picture: two halves of one body jump at each other. The person between them steps away.",
+    before: "A worn picture: two halves of one body. Someone small stands between them, and waits.",
     rumour: "Two halves, and each jumps at the other. Don't stand between them for long!",
     start: "Half here, half there. What if the two halves met?",
     steps: ["It leaps right through the spot where you stand.", "Its other half waits on your far side.", "Stand between the halves. When one leaps, step aside. They crash: strike!"],

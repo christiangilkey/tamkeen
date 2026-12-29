@@ -1,10 +1,11 @@
 // What the boss hints draw in the world (prototype boss_hints; what and when: bosshints.js).
-//   ground  the worn picture on the way there (a STAND-IN drawn by code until its slabs come: bosshints.js SLAB), and the
+//   ground  the worn picture on the way there (a slab carved by the artist: bosshints.js SLABS; a STAND-IN drawn by code for the others), and the
 //           light on the thing to use. Under everybody and every warning
 //   light   the ground there grows slowly brighter, as under a lamp: no edge, no ring, no points, so it is never taken for a
 //           warning. By day it is laid on the ground here, in the dark it is one of the game's own lights (hintLights)
 //   sign    "open to attack", the same for every boss: a broken shield over its head. A shape, not only a colour
 import { calm } from "./daylight-ui.js";
+import { SLABS } from "./bosshints.js";
 
 const INK = "#2e222f", STONE = "#7f708a", LIT = "#9babb2", DARK = "#625565";
 const PICTURE = {
@@ -58,9 +59,14 @@ function soft(ctx, { x, y, r }, k) {
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 0.16; ctx.fillRect(-R, -R, 2 * R, 2 * R);
   ctx.restore();
 }
-export function hintGround(ctx, hint, now) {
+/** The slab in its own picture, a thick stone lying in the ground; the stand-in while there is none. */
+function carved(ctx, clue, want) {
+  const size = SLABS[clue.boss], img = size && want(`adventure/things/slab_${clue.boss}.png`);
+  if (img) ctx.drawImage(img, Math.round(clue.x - size[0] / 2), Math.round(clue.y - size[1] / 2), size[0], size[1]); else if (!size) slab(ctx, clue);
+}
+export function hintGround(ctx, hint, now, want) {
   if (!hint) return;
-  if (hint.clue) slab(ctx, hint.clue);
+  if (hint.clue) carved(ctx, hint.clue, want);
   if (hint.use && hint.use.length) { const k = lightNow(now); for (const u of hint.use) soft(ctx, u, k); }
 }
 /** The same lights for the dark (livebattle-ui.js lightArena): `share`: how dark it is, 0 to 1. */

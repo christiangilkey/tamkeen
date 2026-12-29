@@ -93,7 +93,7 @@ de9d36ef	S'enrosca en una llum per apagar-la.
 572e5aca	S'enrosca en una llum: pica dos cops! La llum queda i la closca es trenca.
 05ca8b34	La foscor ho cobreix tot. La pròxima, fica't en una llum quan s'obri.
 168d4e15	La foscor s'atura a les llums. Si no troba ningú, la closca es trenca.
-a10a7e7f	Un dibuix gastat: una orella i una mà gran que baixa. Qui ha fet soroll ja no hi és.
+6967b939	Un dibuix gastat: una orella gran escolta cap a un costat. Unes petjades petites van cap a l'altre.
 5e8b6702	Xst! No té ulls. Però quan piques, sent on ets.
 6388e791	No té ulls. Com et troba?
 24a4a591	Pica al lloc on t'ha sentit.
@@ -106,7 +106,7 @@ ab3e3d1e	Pica, fes unes passes i pica amb un altre atac.
 3410a6ac	T'ha sentit. La pròxima, pica i mou-te de seguida.
 b12f87a3	No et veu. Un cop des d'on no escolta compta més.
 9fa1bbd0	No t'aturis. Sent on eres fa un moment.
-4c6c44f5	Un dibuix gastat: un full llarg amb un sol lloc net. Algú hi és, escrivint.
+210ee652	Un dibuix gastat: una pàgina plena d'escriptura i un lloc net. Hi ha algú petit.
 770bea3e	Vaig escriure el meu nom en un lloc net. Al cap de poc hi era dos cops.
 1db2f0dd	Ho esborra tot. Què pots fer amb un lloc net?
 d39ff8d4	On esborra el terra, queda un buit blanc una estona.
@@ -117,7 +117,7 @@ d39ff8d4	On esborra el terra, queda un buit blanc una estona.
 aa769a5e	Surt del plec que aixeca. Quan caigui, torna-hi i pica!
 bb58d8e7	T'ha esborrat. La pròxima, pica des dels buits blancs que deixa.
 3dc3d565	Un cop des d'un lloc net torna a comptar.
-2b0aafdd	Un dibuix gastat: un gran munt de ferralla amb una espurneta dins. Algú el volta.
+bbe7bed4	Un dibuix gastat: un gegant de ferralla. Algú petit li pica un costat i cau una peça.
 c7ffc593	He voltat tot aquell munt. Es veu diferent per cada costat.
 b520ec13	Tanta ferralla sobre una espurneta. S'aguanta tot?
 81828ccd	Els cops en un costat nu fan poc.
@@ -130,7 +130,7 @@ ae27939f	Ves al costat on encara penja una peça i pica. Després, la següent!
 0e5697ec	La ferralla ha rebut els cops. La pròxima, volta'l i tomba les peces.
 2d7cf135	Cada peça de ferralla salta pel seu costat.
 358cbfc8	Ja no té on amagar-se. Pica'l quan pari a respirar!
-4b907431	Un dibuix gastat: dues meitats d'un cos salten l'una contra l'altra. Qui és al mig s'aparta.
+6275ff9d	Un dibuix gastat: dues meitats d'un cos. Algú petit espera entre elles.
 4a80bd68	Dues meitats que salten l'una cap a l'altra. No et quedis gaire al mig!
 acda40ad	Mig aquí, mig allà. I si les meitats topessin?
 d4400e06	Salta just a través d'on ets.

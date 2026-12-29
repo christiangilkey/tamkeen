@@ -94,8 +94,8 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
-/** The boss hints' sign (bosshints-draw.js). */
-const HINT_ART = { "adventure/fx": "open_sign" };
+/** The boss hints' sign and carved slabs (bosshints-draw.js). */
+const HINT_ART = { "adventure/fx": "open_sign", "adventure/things": "slab_mumbler slab_nasnas" };
 /** The attack warnings where the ground stirs (groundwarn.js). */
 const WARN = {
   "adventure/warn": `

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 let less = false;
 globalThis.matchMedia = () => ({ get matches() { return less; } });
 const { hintGround, hintLights, lightNow, openSign } = await import("../../web/js/game/bosshints-draw.js");
+const { SLABS } = await import("../../web/js/game/bosshints.js");
 const { artSwitches } = await import("../../web/js/game/artgate.js");
 
 /** A canvas that only notes what is asked of it. */
@@ -31,4 +32,13 @@ test("the light: comes up slowly, swells a little, fades to nothing at its rim, 
   assert.match(B.stops.at(-1)[1], /, 0\.000\)$/); assert.deepEqual(B.stops.map(([at]) => at), [0, 0.3, 0.55, 0.8, 1]);
   const [l] = hintLights(hint, 12016, 1); assert.deepEqual(l.slice(0, 3), [50, 60, 34]); assert.ok(l[3] > 0.4 && l[3] <= 0.7); assert.deepEqual(hintLights(null, 0, 1), []);
   assert.equal(lightNow(20000), 0, "gone a while: it comes up again");
+});
+
+test("the carved slabs: each in its own size, behind the switch, laid by their middle; a stand-in where there is none yet", () => {
+  for (const [boss, [w, h]] of Object.entries(SLABS)) {
+    const f = `adventure/things/slab_${boss}.png`, b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [w, h], boss); assert.ok(w <= 80 && h <= 56); assert.deepEqual(artSwitches(f), ["boss_hints"]);
+    const B = board(); hintGround(B.ctx, { clue: { x: 200, y: 100, boss, picture: "ear" }, use: [] }, 0, (q) => q); assert.deepEqual(B.log, [["drawImage", f, Math.round(200 - w / 2), Math.round(100 - h / 2), w, h]]);
+  }
+  const asked = [], B = board(); hintGround(B.ctx, { clue: { x: 200, y: 100, boss: "static", picture: "junk" }, use: [] }, 0, (q) => { asked.push(q); }); assert.ok(B.log.length > 20); assert.deepEqual(asked, []);
 });

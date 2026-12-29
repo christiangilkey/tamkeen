@@ -93,7 +93,7 @@ de9d36ef	Molikos siya sa suga aron palongon kini.
 572e5aca	Naglikos siya sa suga: igoa kaduha! Magpabilin ang suga, moliki ang kabhang.
 05ca8b34	Gitabonan sa kangitngit ang salog. Sunod, sulod sa kahayag inig-abli sa kabhang.
 168d4e15	Mohunong ang kangitngit sa mga kahayag. Kung way makit-an, moliki ang kabhang.
-a10a7e7f	Karaang hulagway: dalunggan, ug dakong kamot nga mikunsad. Wala na ang nag-saba.
+6967b939	Karaang hulagway: dakong dalunggan, naminaw sa usa ka kilid. Ang gagmayng tunob padulong sa pikas.
 5e8b6702	Hilom! Way mata siya. Pero inig-igo nimo, madunggan niya asa ka.
 6388e791	Way mata siya. Unsaon niya pagkaplag nimo?
 24a4a591	Moigo siya sa dapit nga nadunggan ka niya.
@@ -106,7 +106,7 @@ ab3e3d1e	Igo, lakaw og pipila ka lakang, dayon igo og laing atake.
 3410a6ac	Nadunggan niya asa ka. Sunod, igo dayon lihok.
 b12f87a3	Di ka niya makita. Mas kusog ang igo gikan sa wala niya paminawa.
 9fa1bbd0	Sigeg lihok. Ang nadunggan niya mao imong gibarogan ganina.
-4c6c44f5	Karaang hulagway: taas nga papel nga naay limpyong dapit. Naay nagbarog didto, nagsulat.
+210ee652	Karaang hulagway: panid nga puno sa sulat, naay usa ka limpyong dapit. Naay gamay nga nagbarog didto.
 770bea3e	Gisulat nako akong ngalan sa limpyong dapit. Kadiyot ra, kaduha na kini.
 1db2f0dd	Gipapas niya ang tanan. Unsay mahimo sa limpyong dapit?
 d39ff8d4	Diin niya papason ang salog, magpabilin og kadiyot ang puting buho.
@@ -117,7 +117,7 @@ d39ff8d4	Diin niya papason ang salog, magpabilin og kadiyot ang puting buho.
 aa769a5e	Likay sa pilo nga iyang giisa. Inigkunsad, balik ibabaw niini ug igo!
 bb58d8e7	Gipapas ka niya. Sunod, igo gikan sa mga puting buho.
 3dc3d565	Ang igo gikan sa limpyong dapit maihap og usab.
-2b0aafdd	Karaang hulagway: dakong tapok sa basura nga naay gamayng aligato sa sulod. Naay naglibot niini.
+bbe7bed4	Karaang hulagway: higante nga hinimo sa basura. Gibunalan sa usa ka gamay ang kilid, ug naay natangtang.
 c7ffc593	Gilibot nako tibuok ang tapok. Lahi ang hitsura sa matag kilid.
 b520ec13	Daghang basura sa usa ka gamayng aligato. Magkupot ba tanan?
 81828ccd	Huyang ang igo sa hubong kilid.
@@ -130,7 +130,7 @@ ae27939f	Adto sa kilid nga naa pay piraso ug igoa didto. Dayon sa sunod!
 0e5697ec	Ang basura ang nakadawat sa igo. Sunod, libota siya ug ipukan ang mga piraso tinagsa.
 2d7cf135	Matag piraso sa basura matangtang gikan sa iyang kilid.
 358cbfc8	Wala na siyay katagoan. Igoa inighunong niya aron moginhawa!
-4b907431	Karaang hulagway: duha ka katunga sa lawas nag-ambakay. Nilikay ang tawo sa tunga.
+6275ff9d	Karaang hulagway: duha ka katunga sa lawas. Naay gamay nga naghulat sa tunga.
 4a80bd68	Duha ka katunga, ambakan ang usag usa. Ayaw dugay sa tunga nila!
 acda40ad	Tunga diri, tunga didto. Unsa kaha kung magbanggaay sila?
 d4400e06	Moambak siya latas sa imong gibarogan.

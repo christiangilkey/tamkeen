@@ -93,7 +93,7 @@ de9d36ef	Ele se enrola numa luz para apagá-la.
 572e5aca	Ele se enrola numa luz: ataque duas vezes! A luz fica, e a casca racha.
 05ca8b34	A escuridão cobre o chão. Da próxima, entre numa luz quando a casca abrir.
 168d4e15	A escuridão para nas luzes. Se não achar ninguém, a casca racha.
-a10a7e7f	Uma figura gasta: uma orelha e uma mão enorme caindo. Quem fez barulho sumiu.
+6967b939	Uma figura gasta: uma orelha grande escuta para um lado. Pegadas pequenas vão para o outro.
 5e8b6702	Psiu! Ele não tem olhos. Mas quando você ataca, ele ouve onde você está.
 6388e791	Ele não tem olhos. Como acha você?
 24a4a591	Ele ataca o lugar onde ouviu você.
@@ -106,7 +106,7 @@ ab3e3d1e	Ataque, ande uns passos e use outro ataque.
 3410a6ac	Ele ouviu onde você estava. Da próxima, ataque e saia na hora.
 b12f87a3	Ele não vê você. Um golpe de onde ele não escuta vale mais.
 9fa1bbd0	Continue andando. Ele ouve onde você estava há pouco.
-4c6c44f5	Uma figura gasta: uma folha longa com um ponto limpo. Alguém de pé escreve ali.
+210ee652	Uma figura gasta: uma página cheia de escrita e um ponto limpo. Alguém pequeno está nele.
 770bea3e	Escrevi meu nome num ponto limpo. Logo depois, estava lá duas vezes.
 1db2f0dd	Ele apaga tudo. O que fazer com um ponto limpo?
 d39ff8d4	Onde ele apaga o chão, fica um vão branco por um tempo.
@@ -117,7 +117,7 @@ d39ff8d4	Onde ele apaga o chão, fica um vão branco por um tempo.
 aa769a5e	Saia da dobra que ele ergue. Quando baixar, volte nela e ataque!
 bb58d8e7	Ele apagou você. Da próxima, ataque dos vãos brancos que ele deixa.
 3dc3d565	Um golpe de um ponto limpo conta de novo.
-2b0aafdd	Uma figura gasta: um monte de sucata com uma faísca dentro. Alguém anda em volta.
+bbe7bed4	Uma figura gasta: um gigante de sucata. Alguém pequeno bate no lado dele e uma peça cai.
 c7ffc593	Dei a volta no monte todo. Cada lado é diferente.
 b520ec13	Tanta sucata numa faísca só. Será que tudo segura?
 81828ccd	Golpes num lado sem nada fazem pouco.
@@ -130,7 +130,7 @@ ae27939f	Vá a um lado onde ainda há uma peça e ataque ali. Depois a próxima!
 0e5697ec	A sucata levou os golpes. Da próxima, dê a volta e derrube as peças uma a uma.
 2d7cf135	Cada peça sai pelo seu próprio lado.
 358cbfc8	Ela não tem onde se esconder. Ataque quando parar para respirar!
-4b907431	Uma figura gasta: duas metades de um corpo pulam uma na outra. Quem está no meio desvia.
+6275ff9d	Uma figura gasta: duas metades de um corpo. Alguém pequeno espera entre elas.
 4a80bd68	Duas metades, cada uma pula na outra. Não fique muito no meio!
 acda40ad	Metade aqui, metade ali. E se as duas se encontrassem?
 d4400e06	Ele pula bem através de onde você está.

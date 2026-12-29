@@ -333,7 +333,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.canyon) cn().ground(adv, now, calmNow(), v);
     if (adv.high) hills(adv, v.me, win);
     STONE = GREY;
-    if (adv.hint) hintGround(ctx, adv.hint, now); // (prototype boss_hints)
+    if (adv.hint) hintGround(ctx, adv.hint, now, want); // (prototype boss_hints)
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);

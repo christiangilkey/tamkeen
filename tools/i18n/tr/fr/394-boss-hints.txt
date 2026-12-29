@@ -93,7 +93,7 @@ de9d36ef	Il s'enroule autour d'une lumière pour l'éteindre.
 572e5aca	Il s'enroule autour d'une lumière : frappe deux fois ! La lumière reste, la carapace craque.
 05ca8b34	Son noir couvre le sol. La prochaine fois, entre dans une lumière quand il s'ouvre.
 168d4e15	Son noir s'arrête aux lumières. S'il ne trouve personne, la carapace craque.
-a10a7e7f	Une image usée : une oreille et une grosse main qui tombe. Le bruyant a disparu.
+6967b939	Une image usée : une grande oreille écoute d'un côté. De petites traces partent de l'autre.
 5e8b6702	Chut ! Il n'a pas d'yeux. Mais quand tu frappes, il entend où tu es.
 6388e791	Il n'a pas d'yeux. Comment te trouve-t-il ?
 24a4a591	Il frappe là où il t'a entendu.
@@ -106,7 +106,7 @@ ab3e3d1e	Frappe, fais quelques pas, puis frappe avec une autre attaque.
 3410a6ac	Il t'a entendu. La prochaine fois, frappe et bouge aussitôt.
 b12f87a3	Il ne te voit pas. Un coup du côté qu'il n'écoute pas compte plus.
 9fa1bbd0	Bouge sans arrêt. Il entend où tu étais à l'instant.
-4c6c44f5	Une image usée : une longue feuille avec un coin propre. Quelqu'un y écrit, debout.
+210ee652	Une image usée : une page pleine d'écriture et un coin propre. Quelqu'un de petit s'y tient.
 770bea3e	J'ai écrit mon nom sur un coin propre. Peu après, il y était deux fois.
 1db2f0dd	Il efface tout. Que faire d'un coin propre ?
 d39ff8d4	Là où il efface le sol, un blanc reste un moment.
@@ -117,7 +117,7 @@ d39ff8d4	Là où il efface le sol, un blanc reste un moment.
 aa769a5e	Quitte le pli qu'il lève. Une fois baissé, remonte dessus et frappe !
 bb58d8e7	Il t'a effacé. La prochaine fois, frappe depuis les blancs qu'il laisse.
 3dc3d565	Un coup depuis un coin propre compte deux fois.
-2b0aafdd	Une image usée : un gros tas de ferraille, une petite étincelle dedans. Quelqu'un en fait le tour.
+bbe7bed4	Une image usée : un géant de ferraille. Un petit être frappe son côté, et une pièce tombe.
 c7ffc593	J'ai fait tout le tour du tas. Chaque côté est différent.
 b520ec13	Tant de ferraille sur une petite étincelle. Tout tient-il ?
 81828ccd	Les coups sur un côté nu font peu d'effet.
@@ -130,7 +130,7 @@ ae27939f	Va du côté où une pièce pend encore et frappe là. Puis la suivante
 0e5697ec	La ferraille a pris les coups. La prochaine fois, tourne autour et fais tomber les pièces.
 2d7cf135	Chaque pièce se détache de son côté.
 358cbfc8	Elle n'a plus de cachette. Frappe quand elle reprend son souffle !
-4b907431	Une image usée : deux moitiés d'un corps bondissent l'une sur l'autre. Au milieu, quelqu'un s'écarte.
+6275ff9d	Une image usée : deux moitiés d'un corps. Entre elles, un petit être attend.
 4a80bd68	Deux moitiés qui bondissent l'une sur l'autre. Ne reste pas entre elles !
 acda40ad	Moitié ici, moitié là. Et si les deux se rencontraient ?
 d4400e06	Il bondit à travers l'endroit où tu es.

@@ -93,7 +93,7 @@ de9d36ef	Es rollt sich um ein Licht, um es zu löschen.
 572e5aca	Es rollt sich um ein Licht: triff es zweimal! Das Licht bleibt, der Panzer reißt.
 05ca8b34	Das Dunkel deckt den Boden. Geh nächstes Mal ins Licht, wenn er aufgeht.
 168d4e15	Das Dunkel stoppt am Licht. Findet es niemanden, reißt der Panzer.
-a10a7e7f	Ein altes Bild: ein Ohr und eine große Hand von oben. Wer laut war, ist fort.
+6967b939	Ein altes Bild: Ein großes Ohr lauscht zur einen Seite. Kleine Spuren führen zur anderen.
 5e8b6702	Pst! Es hat keine Augen. Doch schlägst du zu, hört es, wo du bist.
 6388e791	Es hat keine Augen. Wie findet es dich?
 24a4a591	Es schlägt dorthin, wo es dich gehört hat.
@@ -106,7 +106,7 @@ ab3e3d1e	Schlag zu, geh ein paar Schritte, dann nimm einen anderen Angriff.
 3410a6ac	Es hörte, wo du warst. Schlag nächstes Mal zu und geh sofort weg.
 b12f87a3	Es sieht dich nicht. Ein Hieb, von wo es nicht horcht, zählt mehr.
 9fa1bbd0	Bleib in Bewegung. Es hört, wo du eben warst.
-4c6c44f5	Ein altes Bild: ein langes Blatt mit einer sauberen Stelle. Jemand steht da und schreibt.
+210ee652	Ein altes Bild: eine vollgeschriebene Seite mit einer sauberen Stelle. Darin steht jemand Kleines.
 770bea3e	Ich schrieb meinen Namen auf eine saubere Stelle. Gleich stand er zweimal da.
 1db2f0dd	Es radiert alles aus. Was tun mit einer sauberen Stelle?
 d39ff8d4	Wo es den Boden ausradiert, bleibt kurz eine weiße Lücke.
@@ -117,7 +117,7 @@ d39ff8d4	Wo es den Boden ausradiert, bleibt kurz eine weiße Lücke.
 aa769a5e	Runter von der Falte, die es hebt. Liegt sie, geh zurück und schlag zu!
 bb58d8e7	Es hat dich ausradiert. Schlag nächstes Mal aus den weißen Lücken.
 3dc3d565	Ein Hieb vom sauberen Fleck zählt noch einmal.
-2b0aafdd	Ein altes Bild: ein großer Schrotthaufen mit winzigem Funken darin. Jemand geht herum.
+bbe7bed4	Ein altes Bild: ein Riese aus Schrott. Jemand Kleines trifft seine Seite, und ein Stück fällt ab.
 c7ffc593	Ich ging um den ganzen Haufen. Jede Seite sieht anders aus.
 b520ec13	So viel Schrott auf einem kleinen Funken. Hält das alles?
 81828ccd	Hiebe auf kahle Seiten tun wenig.
@@ -130,7 +130,7 @@ ae27939f	Geh zu einer Seite, wo noch ein Teil hängt, und schlag zu. Dann zum n�
 0e5697ec	Der Schrott fing die Hiebe ab. Geh nächstes Mal herum und schlag die Teile ab.
 2d7cf135	Jedes Schrottteil geht von seiner Seite ab.
 358cbfc8	Kein Versteck mehr. Schlag zu, wenn er verschnauft!
-4b907431	Ein altes Bild: Zwei Körperhälften springen aufeinander zu. Wer dazwischen ist, geht weg.
+6275ff9d	Ein altes Bild: zwei Hälften eines Körpers. Dazwischen steht jemand Kleines und wartet.
 4a80bd68	Zwei Hälften springen aufeinander zu. Steh nicht lange dazwischen!
 acda40ad	Halb hier, halb da. Und wenn sich die Hälften treffen?
 d4400e06	Es springt mitten durch die Stelle, wo du stehst.

@@ -93,7 +93,7 @@ de9d36ef	Si arrotola intorno a una luce per spegnerla.
 572e5aca	Si arrotola su una luce: colpiscilo due volte! La luce resta e il guscio si crepa.
 05ca8b34	Il suo buio copre il suolo. La prossima volta, entra in una luce quando si apre.
 168d4e15	Il suo buio si ferma alle luci. Se non trova nessuno, il guscio si crepa.
-a10a7e7f	Un disegno consumato: un orecchio e una gran mano che cala. Chi fece rumore non c'è più.
+6967b939	Un disegno consumato: un grande orecchio ascolta da un lato. Piccole orme vanno dall'altro.
 5e8b6702	Zitto! Non ha occhi. Ma quando colpisci, sente dove sei.
 6388e791	Non ha occhi. Come fa a trovarti?
 24a4a591	Colpisce dove ti ha sentito.
@@ -106,7 +106,7 @@ ab3e3d1e	Colpisci, fa' qualche passo, poi usa un altro attacco.
 3410a6ac	Ha sentito dov'eri. La prossima volta, colpisci e spostati subito.
 b12f87a3	Non ti vede. Un colpo da dove non ascolta vale di più.
 9fa1bbd0	Continua a muoverti. Sente dov'eri un attimo fa.
-4c6c44f5	Un disegno consumato: un lungo foglio con un punto pulito. Uno sta lì e scrive.
+210ee652	Un disegno consumato: una pagina piena di scritte e un punto pulito. Lì sta qualcuno di piccolo.
 770bea3e	Scrissi il mio nome su un punto pulito. Poco dopo c'era due volte.
 1db2f0dd	Cancella tutto. Cosa puoi fare con un punto pulito?
 d39ff8d4	Dove cancella il suolo, resta un vuoto bianco per un po'.
@@ -117,7 +117,7 @@ d39ff8d4	Dove cancella il suolo, resta un vuoto bianco per un po'.
 aa769a5e	Scendi dalla piega che alza. Quando è giù, risali e colpisci!
 bb58d8e7	Ti ha cancellato. La prossima volta, colpisci dai vuoti bianchi.
 3dc3d565	Un colpo da un punto pulito conta di nuovo.
-2b0aafdd	Un disegno consumato: un gran mucchio di rottami con dentro una scintilla. Uno ci gira intorno.
+bbe7bed4	Un disegno consumato: un gigante di rottami. Qualcuno di piccolo gli colpisce un lato e cade un pezzo.
 c7ffc593	Ho girato tutto intorno al mucchio. Ogni lato è diverso.
 b520ec13	Tanti rottami su una piccola scintilla. Reggerà tutto?
 81828ccd	I colpi su un lato spoglio fanno poco.
@@ -130,7 +130,7 @@ ae27939f	Va' sul lato dove pende ancora un pezzo e colpisci lì. Poi il prossimo
 0e5697ec	I rottami hanno preso i colpi. La prossima volta, giragli intorno e stacca i pezzi.
 2d7cf135	Ogni pezzo si stacca dal suo lato.
 358cbfc8	Non ha più dove nascondersi. Colpiscila quando riprende fiato!
-4b907431	Un disegno consumato: due metà di un corpo si saltano addosso. Chi sta in mezzo si scansa.
+6275ff9d	Un disegno consumato: due metà di un corpo. In mezzo aspetta qualcuno di piccolo.
 4a80bd68	Due metà, e ognuna salta sull'altra. Non restare in mezzo a lungo!
 acda40ad	Metà qui, metà là. E se le due metà si scontrassero?
 d4400e06	Salta proprio attraverso il punto dove sei.

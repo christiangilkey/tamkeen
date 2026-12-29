@@ -93,7 +93,7 @@ de9d36ef	Se enrosca en una luz para apagarla.
 572e5aca	Se enrosca en una luz: ¡golpéalo dos veces! La luz se queda y su caparazón se agrieta.
 05ca8b34	Su oscuridad cubre el suelo. La próxima, métete en una luz cuando se abra.
 168d4e15	Su oscuridad se para ante las luces. Si no halla a nadie, el caparazón se agrieta.
-a10a7e7f	Un dibujo gastado: una oreja y una gran mano que cae. Quien hizo ruido ya no está.
+6967b939	Un dibujo gastado: una gran oreja escucha hacia un lado. Unas huellas pequeñas van hacia el otro.
 5e8b6702	¡Chist! No tiene ojos. Pero cuando golpeas, oye dónde estás.
 6388e791	No tiene ojos. ¿Cómo te encuentra?
 24a4a591	Ataca el sitio donde te oyó.
@@ -106,7 +106,7 @@ ab3e3d1e	Golpea, da unos pasos y golpea con otro ataque.
 3410a6ac	Oyó dónde estabas. La próxima, golpea y muévete al instante.
 b12f87a3	No puede verte. Un golpe por donde no escucha vale más.
 9fa1bbd0	Sigue moviéndote. Oye dónde estabas hace un momento.
-4c6c44f5	Un dibujo gastado: una larga hoja con un sitio limpio. Alguien escribe ahí de pie.
+210ee652	Un dibujo gastado: una página llena de escritura y un sitio limpio. Alguien pequeño está en él.
 770bea3e	Escribí mi nombre en un sitio limpio. Al momento estaba dos veces.
 1db2f0dd	Lo borra todo. ¿Qué puedes hacer con un sitio limpio?
 d39ff8d4	Donde borra el suelo, queda un hueco blanco un rato.
@@ -117,7 +117,7 @@ d39ff8d4	Donde borra el suelo, queda un hueco blanco un rato.
 aa769a5e	Sal del pliegue que levanta. Cuando caiga, vuelve a pisarlo y ¡golpea!
 bb58d8e7	Te borró. La próxima, golpea desde los huecos blancos que deja.
 3dc3d565	Un golpe desde un sitio limpio cuenta otra vez.
-2b0aafdd	Un dibujo gastado: un gran montón de chatarra con una chispita dentro. Alguien lo rodea.
+bbe7bed4	Un dibujo gastado: un gigante de chatarra. Alguien pequeño le golpea un lado y se cae una pieza.
 c7ffc593	Di toda la vuelta al montón. Se ve distinto por cada lado.
 b520ec13	Tanta chatarra sobre una chispita. ¿Se sostiene todo?
 81828ccd	Los golpes en un lado pelado hacen poco.
@@ -130,7 +130,7 @@ ae27939f	Ve a un lado donde aún cuelgue un trasto y golpea ahí. ¡Luego al sig
 0e5697ec	La chatarra paró los golpes. La próxima, rodéalo y tira los trastos uno a uno.
 2d7cf135	Cada trasto se suelta por su propio lado.
 358cbfc8	Ya no tiene dónde esconderse. ¡Golpéala cuando pare a respirar!
-4b907431	Un dibujo gastado: dos mitades de un cuerpo se lanzan una a otra. Quien está en medio se aparta.
+6275ff9d	Un dibujo gastado: dos mitades de un cuerpo. Alguien pequeño espera entre ellas.
 4a80bd68	Dos mitades, y cada una salta hacia la otra. ¡No te quedes mucho en medio!
 acda40ad	Media aquí, media allá. ¿Y si las dos mitades chocan?
 d4400e06	Salta justo a través del sitio donde estás.
