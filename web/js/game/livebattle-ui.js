@@ -49,8 +49,9 @@ import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { leanTo } from "./advboss-page.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
-import { dangerZones, glowOf, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
+import { burstSpots, dangerZones, frontAt, glowOf, groundWarner, harmless, lookOfMove, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
+import { BURSTS, OWN_FX, PATTERNED, attackRow, fxElement, groundOf, lookNameOf } from "./ownfx.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { attackDrawer } from "./drawnattack.js";
 import { hitWatch } from "./hitlook.js";
@@ -403,13 +404,14 @@ export function runLiveBattle(setup, vocab) {
   const want = (file) => { if (!art.has(file)) { art.set(file, undefined); loadImage(file).then((img) => { if (!img) { setTimeout(() => art.delete(file), FORGET_MS + 100); return; } art.set(file, img); if (file.includes("/terrain/")) groundDirty = true; }); } return art.get(file) || null; };
   /** An effect's picture: the new art when it is there, else the older one; with its frame count. */
   const fx = (kind, element = "plain") => {
-    const el2 = element && TYPES[element] ? element : "spark";
+    const el2 = element && TYPES[element] ? element : OWN_FX ? fxElement(element) : "spark";
     const img = want(PER_ELEMENT.has(kind) ? `battle/fx/${el2}_${kind}.png` : `battle/fx/${kind}.png`)
       || (FX_OLD[kind] ? want(FX_OLD[kind](el2)) : null);
     return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null;
   };
   for (const el of Object.keys(TYPES)) for (const k of NEW_FX) fx(k, el);
   fx("burrow");
+  if (OWN_FX && ADV) for (const b of Object.values(BURSTS)) for (const f of b.files) want(f); // (own_effects: ready before a fight begins)
   const fxFiles = new Set(art.keys()); // (the effects: not waited for)
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
   for (const id of [...ARENA_TERRAIN]) if (TERRAIN[id] && TERRAIN[id].under) ARENA_TERRAIN.add(TERRAIN[id].under);
@@ -1331,6 +1333,30 @@ export function runLiveBattle(setup, vocab) {
     else for (const th of things) one(th);
   }
 
+  /** A boss's own burst out of the ground (ownfx.js BURSTS); false once it is over. Less movement asked for: its fullest picture alone. */
+  function drawBurst(e) {
+    const b = e.burst; let ms = e.t * 1000, k = 0;
+    while (k < b.frames.length && ms >= b.frames[k][1]) ms -= b.frames[k++][1];
+    if (k >= b.frames.length) return false;
+    const still = calm() ? b.frames.reduce((m, f) => (f[1] > m[1] ? f : m))[0] : b.frames[k][0];
+    for (const f of b.files) { const img = want(f); if (img) ctx.drawImage(img, still * b.w, e.row * b.h, b.w, b.h, Math.round(e.x) - b.at[0], Math.round(e.y) - b.at[1], b.w, b.h); }
+    return true;
+  }
+  /** Where an attack lands with own_effects: what ownfx.js says for it, in its own element; nothing for one with a picture of its own. */
+  function landOwn(ev) {
+    const row = attackRow(ev.move), el = fxElement(lookNameOf(ev.move) || ev.element || (bossMove(ev.move) || {}).element), z = (v.zones || []).find((o) => o.id === ev.id) || { kind: "circle", x: ev.x, y: ev.y, r: 16 };
+    const land = bossArt(ev.move, "land");
+    if (land) { effects.push({ ...land, kind: "bossland", x: ev.x, y: ev.y, t: 0 }); return; }
+    if (row && (row.burst === "drawn" || row.burst === "wave")) return;
+    const own = row && BURSTS[row.burst], ready = own && own.files.every((f) => want(f));
+    if (ready) burstSpots(z, el, zoneView()).forEach((p, i) => effects.push({ burst: own, kind: "own", x: p.x, y: p.y, t: -0.04 * i, row: (i + Math.abs(Math.round(z.x))) % own.rows }));
+    else if (z.kind === "safe") { const f = fx("burst", el); if (f) for (const p of fxSpots(z).slice(0, 8)) effects.push({ ...f, kind: "burst", x: p.x, y: p.y, t: -p.delay }); }
+    else {
+      if (GW && !own && takesMove(ev.move)) return; // (groundwarn.js bursts it out of the ground)
+      play("burst", el, ev.x, ev.y);
+    }
+  }
+
   /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
   function drawEffects(now, dt) {
     for (let i = trails.length - 1; i >= 0; i--) {
@@ -1344,6 +1370,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i];
       e.t += dt;
+      if (e.burst) { if (e.t >= 0 && !drawBurst(e)) effects.splice(i, 1); continue; }
       if (e.t < 0) continue; // (waiting its turn: a foe effect's burst racing along a line)
       const info = FX_INFO[e.kind] || FX_INFO.impact;
       const [from, to] = e.range || [0, e.frames - 1];
@@ -2060,7 +2087,10 @@ export function runLiveBattle(setup, vocab) {
       if (z.waiting || (!z.landed && warnsOwn(z.move))) continue; // (its own drawer shows the warning, advboss-draw.js)
       const warn = !z.landed;
       if (ours(z) && (warn || (z.kind !== "ring" && z.kind !== "sweep" && z.kind !== "orb"))) continue; // (groundwarn.js; a wave rolling or a ball flying is drawn here as ever)
-      const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      const own = OWN_FX && ADV && !z.heal ? lookOfMove(z.move, z.element) : null; // (own_effects: in the attack's own element; the red edge and the signs as ever)
+      const look = own ? { fill: own.toneHex, hi: own.edgeHex } : z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      let laid = null;
+      if (GW && own && PATTERNED.has(z.kind) && groundOf(z.move, z.kind)) laid = GW.pattern(z);
       if (GW && harmless(z)) {
         if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); if (hotAt) darkLine(3, 0.8); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
         continue;
@@ -2078,6 +2108,7 @@ export function runLiveBattle(setup, vocab) {
         continue;
       }
       ctx.save();
+      if (laid && !warn && part !== "edge") { ctx.save(); ctx.globalAlpha = Math.min(1, a * 0.8); layGround(z, laid, view, z.kind === "ring" ? k : 1, false); ctx.restore(); }
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
         const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r), wave = FORG && ours(z) ? FORG.ring() : { edge: "#e5484d", core: look.hi, band: look.hi };
         ctx.lineCap = "butt";
@@ -2085,6 +2116,7 @@ export function runLiveBattle(setup, vocab) {
         for (const [w, col] of [[RFX ? 4 : 8, rgba(wave.edge, Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(wave.core, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
         }
+        if (own && part === "edge") rollOwn(z, r, gap, a, now, view);
         ctx.restore();
         continue;
       }
@@ -2095,6 +2127,7 @@ export function runLiveBattle(setup, vocab) {
       if (warn && hotAt) darkLine(hotIn(zoneBox(z, view)) ? 7 : 5); // (a thin dark rim outside the coloured line on every ground: sand and red rock swallowed it)
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
+      if (laid && warn) { layGround(z, laid, view, frontAt(z.warnT, calm()), true); ctx.beginPath(); zonePath(z, true, 0, view); }
       if (warn && RFX) RFX.hints(z, view); // (the ground stirs, in the boss's element)
       const marks = warn && !RFX ? bossArt(z.move, "mark") : null;
       if (warn && !RFX) { bossArt(z.move, "land"); bossArt(z.move, "hit"); foeArt(z.move, "land"); foeArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
@@ -2121,6 +2154,37 @@ export function runLiveBattle(setup, vocab) {
       if (warn && part === "all") zoneSigns(z, now, a);
       ctx.restore();
     }
+  }
+  /** (own_effects) The element's ground inside a warning that reaches across the window, as far as its line has come (`u`): a
+   * ring's from the middle out, "everywhere but here" closing in on the clear spot. One pattern fill a frame, cut to what is struck. */
+  function layGround(z, laid, view, u, line) {
+    ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.clip("nonzero");
+    const round = (x, y, R) => { ctx.moveTo(x + R, y); ctx.arc(x, y, R, 0, Math.PI * 2); }, fronts = [];
+    if (z.kind === "ring") {
+      const lo = Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA), hi = Math.max(z.r0, z.r1) + RING_EXTRA;
+      fronts.push([z.x, z.y, lo + (hi - lo) * u]); ctx.beginPath(); round(...fronts[0]);
+    } else {
+      for (const q of z.spots || [z]) {
+        const far = Math.max(...[[view.x0, view.y0], [view.x1, view.y0], [view.x0, view.y1], [view.x1, view.y1]].map(([x, y]) => Math.hypot(x - q.x, y - q.y)));
+        fronts.push([q.x, q.y, Math.max(q.r, far - (far - q.r) * u)]);
+        ctx.beginPath(); ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); round(...fronts[fronts.length - 1]); ctx.clip("evenodd");
+      }
+      ctx.beginPath(); ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64);
+    }
+    ctx.fillStyle = laid.fill; ctx.fill();
+    if (line) { ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.beginPath(); for (const f of fronts) round(...f); ctx.stroke(); }
+    ctx.restore();
+  }
+  /** (own_effects) The rolling wave's own pictures, its element's, along the line where it strikes now, none in its way through. */
+  function rollOwn(z, r, gap, a, now, view) {
+    const f = fx("wave", fxElement(lookNameOf(z.move) || z.element)); if (!f) return;
+    const n = Math.max(6, Math.round((2 * Math.PI * r) / 24)), frame = loopFrame("wave", f, now), from = z.gapAt + gap, all = 2 * (Math.PI - gap);
+    ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.6);
+    for (let i = 0; i < n; i++) {
+      const q = from + (all * (i + 0.5)) / n, c = Math.cos(q), s = Math.sin(q), x = z.x + c * r, y = z.y + s * r;
+      if (x > view.x0 - 16 && x < view.x1 + 16 && y > view.y0 - 16 && y < view.y1 + 16) drawTurned(f, "wave", frame, x, y, { x: c, y: s });
+    }
+    ctx.restore();
   }
   /** What a warning says besides where it lands, its shape being `ctx`'s path: whether a jump clears it, the way through a
    * ring, which hop comes first. */
@@ -2200,7 +2264,7 @@ export function runLiveBattle(setup, vocab) {
   /** A move's own art (raid.js BOSS_FX lists what is drawn; nothing else is asked for): its strip and frame count. */
   /** An Adventure foe move's family strip (advfoefx.js), once drawn; asked for only when first needed (a strip not drawn
    * yet must not hold the arena's first picture back). */
-  const foeArt = (move, part) => { const fam = ADV && FOE_FX ? familyOf(move) : null; const img = fam && want(fxFile(fam, part)); return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null; };
+  const foeArt = (move, part) => { const fam = ADV && FOE_FX && !OWN_FX ? familyOf(move) : null; const img = fam && want(fxFile(fam, part)); return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null; };
   const bossArt = (move, part) => { const n = BOSS_FX[move] && BOSS_FX[move][part]; if (!n) return null; const img = want(`boss/fx/${move}_${part}.png`); return img ? { img, frames: n } : null; };
   /** An attack's own drawing with raid_fx: in the colours of the version the boss comes in when it was drawn for that
    * (BOSS_FX `ramp`); the Marid's older ones, in lightning's own colours, only while he is lightning. */
@@ -3117,7 +3181,7 @@ export function runLiveBattle(setup, vocab) {
           const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
           else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });
-          else play("impact", RFX && ev.target === "me" && isBossMove(ev.move) ? raidElement() : ev.element, x, y - BODY_UP);
+          else play("impact", RFX && ev.target === "me" && isBossMove(ev.move) ? raidElement() : (OWN_FX && ADV && ev.target === "me" && lookNameOf(ev.move)) || ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
@@ -3260,7 +3324,8 @@ export function runLiveBattle(setup, vocab) {
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           if (RFX) { shake = Math.max(shake, 0.14); break; } // (the attack's own landing: raidfx.js)
-          if (GW && (takesMove(ev.move) || (FORG && ownsZone(ev)))) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js; or the Forgetting's own)
+          if (GW && (takesMove(ev.move) && !(OWN_FX && attackRow(ev.move)) || (FORG && ownsZone(ev)))) { shake = Math.max(shake, 0.12); break; } // (its landing: groundwarn.js; or the Forgetting's own)
+          if (OWN_FX && ADV) { landOwn(ev); shake = Math.max(shake, 0.12); break; }
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });

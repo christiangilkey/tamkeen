@@ -26,6 +26,9 @@ import { FOES } from "./advfoes.js";
 import { HURT_PAD, inShape, TILE } from "./advhazards.js";
 import { foeMove } from "./advfoemoves.js";
 import { drawsOwn, warnsOwn } from "./advfoefx.js";
+import { ATTACKS, LOOKS as OWN_LOOKS, OWN_FX, attackRow, groundOf, lookNameOf } from "./ownfx.js";
+import { bossMove } from "./raid.js";
+import { WAY_OF, motes, step as fillStep, weave } from "./warnfill.js";
 
 export const BRIGHT_SHARE = 0.25, SWELL_GAP = 1000, SWELL_S = 0.32, MARK_S = 1.7, BURST_S = 0.7, EDGE_OVER = 0.5;
 const LAST = 0.8; // (the last fifth)
@@ -43,7 +46,7 @@ const LOOKS = {
   tide: ["0b5e65", "0b8a8f", "30e1b9", "8ff8e2", "0b5e65"], ember: ["6e2727", "b33831", "fb6b1d", "f9c22b", "6e2727"],
   grove: ["2e222f", "676633", "91db69", "cddf6c", "4c3e24"], dusk: ["45293f", "905ea9", "a884f3", "eaaded", "6b3e75"],
 };
-const lookFrom = (id, [tone, lite, edge, hot, mark]) => ({ id, tone: rgb(tone), lite: rgb(lite), edge: rgb(edge), hot: rgb(hot), mark: rgb(mark), edgeHex: `#${edge}`, hotHex: `#${hot}` });
+const lookFrom = (id, [tone, lite, edge, hot, mark]) => ({ id, tone: rgb(tone), lite: rgb(lite), edge: rgb(edge), hot: rgb(hot), mark: rgb(mark), toneHex: `#${tone}`, edgeHex: `#${edge}`, hotHex: `#${hot}` });
 export const ELEMENTS = Object.fromEntries(Object.entries(LOOKS).map(([id, c]) => [id, lookFrom(id, c)]));
 /** An element's pictures in other colours (a raid boss's version): `dye` {hex: hex} for the pictures, `colours` as in LOOKS. */
 export const dyedLook = (id, key, colours, dye) => ({ ...lookFrom(id, colours), key: `${id}/${key}`, dye });
@@ -65,12 +68,23 @@ const OWN_LANDING = new Set(Object.keys(BOSS_GROUND));
 export const GROUND_MOVES = new Set([...Object.values(FOES).filter((f) => !f.fresh).flatMap((f) => f.moves), "spark_chain"] // (the last: the Spark-crowned elites')
   .filter((id) => { const m = foeMove(id); return m && m.power !== 0 && m.after !== "heal" && !drawsOwn(id) && !warnsOwn(id); }));
 /** Whether this zone's warning is drawn here. */
-export const takesMove = (id) => GROUND_MOVES.has(id) || id in BOSS_GROUND;
+export const takesMove = (id) => GROUND_MOVES.has(id) || id in BOSS_GROUND || OWN_MOVES.has(id);
+/** (prototype own_effects: every boss's, mini boss's and new enemy's that lands on the ground, ownfx.js) */
+const OWN_MOVES = new Set(OWN_FX ? Object.keys(ATTACKS).filter((id) => groundOf(id, ((foeMove(id) || bossMove(id) || {}).zone || {}).kind) === "dots") : []);
 export const takesZone = (z) => !!z.rule || !z.heal && z.kind !== "chain" && takesMove(z.move);
 /** One that hurts nobody (a banner being planted): only a thin line shows how far it reaches, no danger's red, no wash. */
 export const harmless = (z) => !z.heal && (foeMove(z.move) || {}).power === 0;
 /** The look of a move's warning. */
-export const lookOfMove = (id, element) => elementLook(BOSS_GROUND[id] || element || (foeMove(id) || {}).element);
+export const lookOfMove = (id, element) => (OWN_FX && ownLook(lookNameOf(id))) || elementLook(BOSS_GROUND[id] || element || (foeMove(id) || {}).element);
+const ownMade = new Map();
+/** A look of ownfx.js by its name, or an element's; null for neither. */
+export function ownLook(name) {
+  const o = OWN_LOOKS[name]; if (!o) return ELEMENTS[name] || null;
+  if (!ownMade.has(name)) ownMade.set(name, dyedLook(o.el, name, o.colours, o.dye));
+  return ownMade.get(name);
+}
+/** Whether something else than the element's burst shows where this one lands. */
+const landsOwn = (id) => { const row = OWN_FX && attackRow(id); return row ? row.burst !== "ground" : OWN_LANDING.has(id); };
 
 // ---------- an area's own dangers (advhazards.js) ----------
 /** Each one's element. The tide isn't here: its own foam runs up the sand (advhazards-draw.js). */
@@ -296,7 +310,9 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
     }
     return thin.get(key);
   };
-  const sheet = (s) => { const c = canvas(s.w, s.h), g = c.getContext("2d"), data = g.createImageData(s.w, s.h); return { c, px: new Uint32Array(data.data.buffer), show() { g.putImageData(data, 0, 0); } }; };
+  const sheet = (s) => { const c = canvas(s.w, s.h), g = c.getContext("2d"), data = g.createImageData(s.w, s.h); return { c, px: new Uint32Array(data.data.buffer), show(box) { if (box) g.putImageData(data, 0, 0, ...box); else g.putImageData(data, 0, 0); } }; };
+  /** The way this one fills, or null: parts that land in turn, and shapes without a way of their own, fill as the normal enemies' do. */
+  const filling = (g, parts) => { const way = (WAY_OF[lookNameOf(parts[0].move)] || {})[parts[0].kind]; return way && !g.s.wide && parts.every((o) => o.warn === parts[0].warn && o.kind === parts[0].kind) ? weave(g.s, way, parts) : null; };
   const within = (o, v) => v.x0 >= o.x0 && v.y0 >= o.y0 && v.x1 <= o.x1 && v.y1 <= o.y1;
 
   /** The ground's part: every warning and mark, under whoever stands there. `night`: the scene is darkened later. */
@@ -323,13 +339,19 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
         g.box = { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 };
         g.s = joined(parts, g.box); g.cut = g.s.wide || parts.some((o) => { const R = reach(o) + 8; return o.x - R < g.box.x0 || o.x + R > g.box.x1 || o.y - R < g.box.y0 || o.y + R > g.box.y1; });
         g.keys = new Map(parts.map((o, i) => [o.id, key.split(",")[i]])); g.L = lookFor(z); g.body = sheet(g.s); g.top = sheet(g.s); g.at = -1e9;
+        g.fill = OWN_MOVES.has(z.move) && !(z.move in BOSS_GROUND) && !z.track ? filling(g, parts) : null; // (own_effects: a way of its own to fill, warnfill.js)
       }
       g.t = z.t;
       const px = g.s.w * g.s.h;
       if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : px > 9000 ? 30 : 0)) { // (a very big one: fewer times a second)
         g.at = now;
+        if (g.fill) {
+          const box = fillStep(g.fill, g.s, g.L, tileOf(g.L), { now: frontAt(Math.min(1, z.t / g.s.end), still) * g.s.end, heat: heatAt(z.t / g.s.end), night, hot, rim }, g.body.px, g.top.px);
+          if (box) { g.body.show(box); g.top.show(box); }
+        } else {
         paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night, hot, rim }, g.body.px, g.top.px);
         g.body.show(); g.top.show();
+        }
       }
       bodies.push(g);
     }
@@ -338,12 +360,15 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
       const hits = landing.map(({ z, g }) => ({ z, L: g.L || lookFor(z), s: shapeOf(z, { x0: view.x0 - 64, y0: view.y0 - 64, x1: view.x1 + 64, y1: view.y1 + 64 }) }));
       const loud = hits.filter((e) => !e.z.quiet), swell = !still && loud.length > 0 && maySwell(loud.map((e) => e.s), bright, viewPx, now - lastSwell);
       if (swell) lastSwell = now;
-      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || quiet() || OWN_LANDING.has(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
+      for (const e of hits) marks.push({ s: e.s, L: e.L, body: sheet(e.s), at: now, swell: swell && !e.z.quiet, soft: e.s.n > BRIGHT_SHARE * viewPx, bursts: e.z.quiet || quiet() || landsOwn(e.z.move) ? [] : burstSpots(e.z, e.L.id, view) });
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);
     for (const m of marks) { if (!(now - m.drawn < (m.s.w * m.s.h > 9000 ? 30 : 0))) { m.drawn = now; paintMark(m.s, m.L, { h: (now - m.at) / 1000, swell: m.swell, soft: m.soft }, m.body.px); m.body.show(); } ctx.drawImage(m.body.c, m.s.x, m.s.y); }
-    for (const g of bodies) ctx.drawImage(g.body.c, g.s.x, g.s.y);
+    for (const g of bodies) {
+      ctx.drawImage(g.body.c, g.s.x, g.s.y);
+      if (g.fill && !still) for (const m of motes(g.fill, g.s, g.L, Math.min(1, g.t / g.s.end), now)) { ctx.fillStyle = m.c; ctx.fillRect(m.x, m.y, m.w, m.h); }
+    }
   }
   /** The light a warning throws on its own ground, for a dark scene: [{x, y, r, k: 0 to 1, up once as it starts}]. */
   function lights() {
@@ -366,5 +391,15 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
   }
   /** Every edge and front on the ground, under the creatures. */
   function edges() { for (const g of live) if (g.s) ctx.drawImage(g.top.c, g.s.x, g.s.y); }
-  return { edges, under: (zones, view, now, night) => { lastNow = now; under(zones, view, now, night); }, over, lights, live, marks };
+  /** The element's ground as a pattern, for a warning across the window (own_effects, livebattle-ui.js drawZones): {fill, L}, or null until its picture is in. */
+  const laid = new Map();
+  function pattern(z) {
+    const L = lookFor(z), key = L.key || L.id; if (laid.has(key)) return laid.get(key);
+    const tile = tileOf(L); if (!tile && !art.has(key)) return null;
+    const c = canvas(64, 64), g = c.getContext("2d"), data = g.createImageData(64, 64), px = new Uint32Array(data.data.buffer);
+    for (let i = 0; i < 4096; i++) px[i] = (tile && tile[i]) || L.tone;
+    g.putImageData(data, 0, 0);
+    laid.set(key, { fill: ctx.createPattern(c, "repeat"), L }); return laid.get(key);
+  }
+  return { pattern, edges, under: (zones, view, now, night) => { lastNow = now; under(zones, view, now, night); }, over, lights, live, marks };
 }
