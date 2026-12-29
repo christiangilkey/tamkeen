@@ -48,6 +48,9 @@ const TWIGS = [[[-2, -2, 0x855341], [-1, -1, 0x855341], [0, -1, 0x855341], [2, -
 const TURN = [[1, 0], [0.7071, 0.7071], [0, 1], [-0.7071, 0.7071], [-1, 0], [-0.7071, -0.7071], [0, -1], [0.7071, -0.7071]];
 const CELL = 40;
 
+/** The ice's own colours, each a step darker: the middle of frozen water, laid from the ice's picture (no picture of its own). */
+const DEEPER = new Map([[0xc2e0f2, 0x98c4e4], [0x98c4e4, 0x72a6d4]]);
+export const deeper = (c) => DEEPER.get(c) ?? c;
 /** Dresses w x h px from (x0, y0). `lows(x, y, w, h)`: which ground each pixel of a place shows (indexes into plan.ids);
  * `ice(X, Y)`, `deep(X, Y)`: the ice's own colours there; `get(x, y)`, `put(x, y, c)`: the picture's pixels, from (x0, y0). */
 export function winterOver(plan, x0, y0, w, h, { lows, deep, get, put }) {

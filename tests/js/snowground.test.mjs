@@ -53,13 +53,13 @@ test("two pieces side by side are the same picture as one", () => {
 
 test("distances: whole steps and diagonals", () => { const is = new Uint8Array(25); is[12] = 1; const d = away(is, 5, 5); assert.equal(d[10], 2); assert.ok(Math.abs(d[0] - 2.83) < 0.01); });
 
-test("what grows is left out of the snow, the ice asks for its dark picture, and all pictures are there", () => {
+test("what grows is left out of the snow, the ice asks for no picture beside its own, and all pictures are there", () => {
   const was = PROTOTYPES.new_ground.released; PROTOTYPES.new_ground.released = true;
   try {
     const m = { cols: 4, rows: 2, tiles: Array(8).fill("snow").with(7, "grass"), props: [], decals: ["tuft", "clover", "frost_grass", "snowdrift", "pebbles"].map((id) => ({ id, x: 16, y: 0 })) }, lies = groundDecals(m);
     for (const d of m.decals) assert.equal(lies.get(d), null, d.id); assert.ok(NOT_IN_SNOW.has("mushrooms"));
-    const y = snowMap(yardMap(false, false, true, true)), plan = softPlan(y, BM, true); assert.ok(plan.ids.includes("ice") && extras(plan).includes("ice_deep"), "the frozen pond");
-    for (const id of ["snow", "ice", "ice_deep"]) for (const f of surfacesOf(id)) { const u = new URL(`../../web/game-art/${f}`, import.meta.url); assert.ok(existsSync(u), f); assert.equal(readFileSync(u).readUInt32BE(16), 256); }
+    const y = snowMap(yardMap(false, false, true, true)), plan = softPlan(y, BM, true); assert.ok(plan.ids.includes("ice") && !extras(plan).includes("ice_deep"), "the frozen pond");
+    for (const id of ["snow", "ice"]) for (const f of surfacesOf(id)) { const u = new URL(`../../web/game-art/${f}`, import.meta.url); assert.ok(existsSync(u), f); assert.equal(readFileSync(u).readUInt32BE(16), 256); }
   } finally { PROTOTYPES.new_ground.released = was; }
 });
 
