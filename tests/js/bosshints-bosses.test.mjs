@@ -34,3 +34,34 @@ test("the Mumbler's second half: lost in it, one is told of the chains", () => {
   const G = open("mumbler", 1); play(G, 170, (t, ev) => { const s = G.f.adv; G.f.hp = G.f.max * 0.4; if (Math.round(t / DT) % 30 === 0 && s && s.ear) { const c = s.chains.find((q) => q.state === "hangs" && far(q, G.me()) < 24); if (c) go(G, (x, y) => s.chains.every((q) => far(q, { x, y }) > 26)); blow(G, ev, 4); } });
   helped(G, { start: false, steps: ["4", "5", "6"] }); assert.equal(G.keys().filter((k) => k === "turn").length, 1);
 });
+
+// ---------- Blank Page ----------
+test("Blank Page: striking from anywhere one is told of the white gaps; from a gap a blow counts again, and one isn't told", () => {
+  const G = open("blank_page", 1), hit = blows(G, 1, 0.7); play(G, 170, (t, ev) => { const s = G.f.adv; if (s && s.gaps) go(G, (x, y) => s.gaps.every((g) => far(g, { x, y }) > g.r + 6) && G.a.zones.every((z) => z.landed || z.move !== "page_rub" || Math.hypot(z.x - x, z.y + 4 - y) > 50)); hit(t, ev); });
+  helped(G);
+  for (const seed of [1, 2, 3]) {
+    const R = open("blank_page", seed), move = other(), took = { plain: [], gap: [] }; let at = 0, sign = 0;
+    play(R, 70, (t, ev) => {
+      const f = R.f, s = f.adv; if (!s || !f.show) return; f.hp = Math.max(f.hp, f.max * 0.7);
+      const z = R.a.zones.find((q) => q.move === "page_rub" && !q.landed), g = s.gaps[s.gaps.length - 1]; if (R.H.view().open != null) sign++;
+      if (z) go(R, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) > z.r + 16); else if (g) go(R, (x, y) => far({ x, y }, g) < 12, g, 0);
+      if (z || t < at) return; at = t + 1.5; const hp = f.hp, inGap = !!g; blow(R, ev, 10, move()); took.w = { hp, inGap, till: t + 1.1 };
+      }); alone(R); assert.ok(sign > 0);
+    const E = open("blank_page", seed); let done = null; play(E, 30, (t, ev) => { const s = E.f.adv, g = s && s.gaps[0]; if (done) return t > done.till; if (g && !E.a.zones.some((z) => !z.landed)) { place(E, g.x, g.y); done = { hp: E.f.hp, till: t + 1.2 }; done.first = blow(E, ev, 10); } }); assert.ok(done.hp - E.f.hp > done.first * 1.5, "it counts again");
+  }
+});
+test("Blank Page lying down: the fold it slapped is clean, and a blow from it counts again", () => {
+  const G = open("blank_page", 1), hit = blows(G, 1, 0.2, 2); play(G, 170, (t, ev) => { const s = G.f.adv; G.f.hp = G.f.max * 0.45; if (s && s.mode === "lies" && G.H.view().open != null) { const l = s.clean.lane, p = near(G, (x, y) => Math.abs(y - G.f.y) < 60 && !(Math.abs(y - G.f.y - [-31, 0, 31][l]) < 18), G.me(), 6, 90); if (p) place(G, p.x, p.y); } hit(t, ev); });
+  helped(G, { start: false, steps: ["4", "5", "6"] });
+  let ok = 0; for (const seed of [1, 2, 3]) {
+    const R = open("blank_page", seed), move = other(); let at = 0;
+    play(R, 70, (t, ev) => {
+      const f = R.f, s = f.adv; if (!s) return; f.hp = f.max * 0.45; if (s.mode !== "lies") return;
+      const z = R.a.zones.find((q) => q.move === "page_half" && !q.landed), Y = [-31, 0, 31];
+      if (z) { go(R, (x, y) => Math.abs(y - f.y - Y[z.lane]) > 22 && Math.abs(y - f.y) < 60 && Math.abs(x - f.x) < 60, f, 20); return; }
+      if (!s.clean) { go(R, (x, y) => Math.abs(y - f.y) < 40 && Math.abs(x - f.x) < 50, f, 4); return; }
+      go(R, (x, y) => Math.abs(y - f.y - Y[s.clean.lane]) < 8 && Math.abs(x - f.x) < 44, f, 4); if (t > at) { at = t + 1.2; blow(R, ev, 4, move()); }
+    }); if (R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.ok(ok >= 2, `${ok} of 3`);
+});

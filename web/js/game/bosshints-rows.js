@@ -10,6 +10,7 @@
 //   use(a, f, m)     what lies on the ground to be used now: [{x, y, r}], lit softly once a hint was needed
 //   text(key, a, f)  a line that depends on the fight (null: the row's own)
 import { wetAt } from "./advboss-tide.js";
+import { PAGE, gapAt, onClean } from "./advboss-page.js";
 
 const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const nearest = (list, m) => list.slice().sort((p, q) => far(p, m) - far(q, m))[0] || null;
@@ -97,5 +98,25 @@ export const GUARDIAN_HINTS = {
     /** The hanging chain nearest to it. */
     use(a, f) { const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18 }] : []; },
     text(key, a, f) { return key >= "4" && key <= "6" && !f.adv.chains.some((c) => c.state === "hangs") ? "Keep moving. It hears where you were a moment ago." : null; }, // (no chain left to rattle)
+  },
+  blank_page: {
+    name: "Blank Page", word: "word", picture: "page",
+    before: "A worn picture: a long sheet, and one clean spot on it. Someone stands there and writes.",
+    start: "It rubs everything out. What can you do with a clean spot?",
+    steps: ["Where it rubs the floor out, a white gap stays for a while.", "A blow struck from a white gap counts again.", "Step out of the circle, then back into the gap. Strike from there!"],
+    turn: "It lies down, and slaps its folds.",
+    steps2: ["The fold it slaps down is clean after.", "A blow struck from the clean fold counts again.", "Step off the fold it lifts. When it is down, step back on it and strike!"],
+    lost: "It rubbed you out. Next time, strike from the white gaps it leaves.",
+    found: "A blow from a clean spot counts again.",
+    part: (f) => (f.adv && f.adv.mode !== "stands" ? 1 : 0),
+    open: (f, m) => !!m && (f.adv.mode === "stands" ? !!gapAt(f.adv, m.x, m.y) : f.adv.mode === "lies" && onClean(f, f.adv, m.x, m.y)),
+    weak: (f, m) => (f.adv.mode === "stands" ? f.adv.gaps.length > 0 && !gapAt(f.adv, m.x, m.y) : !!f.adv.clean && !onClean(f, f.adv, m.x, m.y)),
+    after(f, e, was) { const w = f.show.fresh; if (w && w.echo && w.at !== was.echo) { was.echo = w.at; return 1; } return 0; },
+    /** The nearest gap; later on the fold it has just slapped down. */
+    use(a, f, m) {
+      const s = f.adv;
+      if (s.mode === "lies") { const l = s.clean && PAGE.lanes[s.clean.lane]; return l && !onClean(f, s, m.x, m.y) ? [{ x: Math.round(f.x + l.x + l.w / 2), y: Math.round(f.y + l.y), r: 22 }] : []; }
+      const g = nearest(s.gaps, m); return g && !gapAt(s, m.x, m.y) ? [{ x: g.x, y: g.y, r: 22 }] : [];
+    },
   },
 };
