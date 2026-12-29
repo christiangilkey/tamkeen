@@ -468,10 +468,10 @@ export function callTide(h, set, warn = 3) {
   const p = h && h.parts.tide;
   if (!p) return false;
   if (!p.own) p.own = p.low;
-  const wet = p.state === "flood" ? p.low : new Set(), fresh = new Set([...set].filter((i) => !wet.has(i)));
+  const wet = p.state === "flood" ? p.low : new Set(), fresh = wet.size ? new Set([...set].filter((i) => !wet.has(i))) : set;
   h.cues = h.cues.filter((c) => c.part !== "tide");
-  p.state = p.state === "flood" ? "flood" : "coming"; p.until = Infinity;
-  cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: fresh, map: h.map, x: 0, y: 0 }, warn, { onAct: () => { p.low = set; p.state = "flood"; } });
+  p.state = p.state === "flood" ? "flood" : "coming"; p.until = Infinity; p.coming = set; // (`coming`: the water to come, so the screen can make it ready)
+  cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: fresh, map: h.map, x: 0, y: 0 }, warn, { onAct: () => { p.low = set; p.coming = null; p.state = "flood"; } });
   return true;
 }
 export function letTide(h, after = 0, when = null) {
@@ -480,7 +480,7 @@ export function letTide(h, after = 0, when = null) {
   p.letting = after; p.when = when;
   if (p.letting) return true;
   h.cues = h.cues.filter((c) => c.part !== "tide");
-  p.low = p.own; p.own = null; p.state = "ebb"; p.until = h.n("tide").ebb;
+  p.low = p.own; p.own = null; p.coming = null; p.state = "ebb"; p.until = h.n("tide").ebb;
   return true;
 }
 /** The wait before it ebbs, counted even when the level is won and its dangers stand still. */
@@ -613,7 +613,7 @@ export function hazardView(h) {
   return {
     area: h.area, t: h.t, cols: h.cols,
     cues: h.cues.map((c) => ({ ...lean(c), t: c.t, k: clamp(c.t / c.warn, 0, 1), acted: c.acted, run: c.acted ? clamp((c.t - c.warn) / Math.max(0.01, c.lasts), 0, 1) : 0 })),
-    tide: P.tide ? { state: P.tide.state, low: P.tide.low, map: h.map, up: P.tide.up } : null,
+    tide: P.tide ? { state: P.tide.state, low: P.tide.low, next: P.tide.coming || null, map: h.map, up: P.tide.up } : null,
     vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet, ...(v.boss ? { boss: true } : {}) })) : null,
     rods: P.lightning ? P.lightning.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, charged: r.charge > 0 })) : null,
     calm: h.t < h.calmUntil,

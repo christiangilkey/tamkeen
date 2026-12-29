@@ -202,11 +202,11 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   }
   if (!any) return null;
   yield;
-  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near); yield; const ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2); yield; const dr = distance(rocky, W, H, 6), de = distance(soil, W, H, 6), dh = distance(hard, W, H, 6);
+  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near); yield; const ds = distance(sandy, W, H, M - 2); yield; const dg = distance(firm, W, H, M - 2); yield; const dr = distance(rocky, W, H, 6), de = distance(soil, W, H, 6); yield; const dh = distance(hard, W, H, 6);
   yield;
   const SD = world.step || STEP_DOWN; // (`step`: another one of STEPS, for a comparison)
   const dl = distance(wat, W, H, 8), dd = anyDeep ? distance(notDeep, W, H, 8) : null, d2 = anyDeep ? distance(deep, W, H, SD.soft ? 11 : 8) : null;
-  blur(mid, W, H, 9); const wide = widest(d, W, H);
+  yield; blur(mid, W, H, 9); yield; const wide = widest(d, W, H);
   yield;
   let r0 = h, r1 = -1; // (only the rows with water, or sand it wets)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + M) * W + x + M; if (wat[i] || (dl[i] <= 50 && K[code[i]] && K[code[i]].beach)) { if (y < r0) r0 = y; r1 = y; break; } }
@@ -342,7 +342,7 @@ const packed = (c) => (little ? (0xff000000 | ((c & 255) << 16) | (c & 0xff00) |
  * still: it steps down by itself where a new frame costs too much (an old phone). */
 export function waterShow({ canvas }) {
   const LUT = new Uint32Array(256), MOON = new Uint32Array(256), pale = packed(0xc7dcd0); COLOURS.forEach((c, k) => { LUT[k + 1] = LUT[k + 1 + BRIGHT] = packed(c); MOON[k + 1 + BRIGHT] = pale; });
-  const free = [], held = new Map(); let image = null, words = null, tick = 0;
+  const free = [], held = new Map(), images = new Map(); let tick = 0; // (images: one for each width of a piece, to fill in)
   const self = { cost: 0, pace: 1, draws: 0, spent: 0, draw, glow, wade, drop, frameAt };
   /** Which frame of the loop shows now. */
   function frameAt(now, still) { if (still || !self.pace) return 0; const t = Math.floor(now / FRAME_MS) % LOOP; return t - (t % self.pace); }
@@ -350,9 +350,9 @@ export function waterShow({ canvas }) {
     let h = held.get(p); if (!h) held.set(p, (h = {}));
     h.at = tick; let s = h[slot]; if (s && s.t === t && s.c.width >= p.w && s.c.height >= p.rows) return s.c;
     if (!s) { s = h[slot] = free.pop() || { c: canvas(p.w, p.h) }; s.t = -1; if (s.c.width < p.w || s.c.height < p.rows) { s.c.width = p.w; s.c.height = p.h; } s.g = s.c.getContext("2d"); }
-    if (!image || image.width !== p.w || image.height < p.rows) { image = new ImageData(p.w, Math.max(p.h, p.rows)); words = new Uint32Array(image.data.buffer); }
-    const N = p.rows * p.w, d = p.data, b = t * N; for (let i = 0; i < N; i++) words[i] = table[d[b + i]];
-    s.g.putImageData(image, 0, 0, 0, 0, p.w, p.rows); s.t = t; self.draws++; return s.c;
+    let im = images.get(p.w); if (!im || im.image.height < p.rows) { const image = new ImageData(p.w, Math.max(p.h, p.rows, im ? im.image.height : 0)); images.set(p.w, (im = { image, words: new Uint32Array(image.data.buffer) })); }
+    const N = p.rows * p.w, d = p.data, b = t * N; for (let i = 0; i < N; i++) im.words[i] = table[d[b + i]];
+    s.g.putImageData(im.image, 0, 0, 0, 0, p.w, p.rows); s.t = t; self.draws++; return s.c;
   }
   /** Draws the pieces (those in view) at the time `now`. */
   function draw(ctx, pieces, now, { still = false } = {}) {

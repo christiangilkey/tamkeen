@@ -576,10 +576,14 @@ export function runLiveBattle(setup, vocab) {
 
   /** The words on a card ("Out of range") made smaller till all of them show: never cut off, and the card stays its size. */
   const saySizes = new Map(); // (each words' size once found, by them and their room: every new measure lays the whole page out again; anew when a font comes in)
+  const sayAsked = new WeakMap(); let sayRooms = 0; // (what was last fitted on each card, and how often the rooms have changed: asking the page for a width lays all of it out again, and a card that rests changes some 17 times a second. The owner, 2026-12-29: "extremely laggy for like 5 seconds")
   function sayFit(btn, cd) {
-    const sub = cd.parentElement, text = sub && btn.classList.contains("says") ? `${cd.textContent}|${sub.clientWidth}` : "";
+    const sub = cd.parentElement, said = sub && btn.classList.contains("says") ? `${cd.textContent}|${btn.className}|${sayRooms}` : "";
+    if (sayAsked.get(cd) === said) return;
+    const wide = said ? sub.clientWidth : 0, text = said ? `${cd.textContent}|${wide}` : "";
+    if (said && !wide) sayAsked.delete(cd); else sayAsked.set(cd, said); // (not on screen yet: asked again)
     if (cd.dataset.fit === text) return; cd.dataset.fit = text; cd.style.cssText = "";
-    if (!text || !sub.clientWidth) return;
+    if (!text || !wide) return;
     const key = `${text}|${sub.clientHeight}`, had = saySizes.get(key);
     if (had !== undefined) { cd.style.cssText = had; return; }
     sayMeasure(sub, cd); saySizes.set(key, cd.style.cssText);
@@ -2691,6 +2695,7 @@ export function runLiveBattle(setup, vocab) {
       const vs = v.raid && v.raid.elements && m.element ? raidMatchup(m.element, v.raid.element) : 1; // (raid_elements: this move against this boss)
       const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}|${vs}${fin ? `|fin${fin.need - fin.got}` : ""}${s.ups ? `|${s.ups.join()}` : ""}${HAND ? `|${s.total}` : ""}`;
       if (key === m.last) continue;
+      if (!m.last || m.last === "holding") m.cdNow = null; // (a held button wrote its own words there)
       m.last = key;
       if (ADV) {
         m.btn.classList.toggle("finish", !!fin);
@@ -2713,13 +2718,13 @@ export function runLiveBattle(setup, vocab) {
       if (HAND) rest(m, s.why === "cooldown" && s.left > TURN_S);
       m.btn.classList.toggle("far", s.ready && s.inRange === false);
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
-      const cd = m.btn.querySelector(".lb-cd");
+      const cd = m.btn.querySelector(".lb-cd"), put = (words, clock = false) => { const now = `${clock}|${words}`; if (m.cdNow === now && m.cdIn === cd) return; m.cdNow = now; m.cdIn = cd; if (clock) cd.innerHTML = `${icon("clock")} ${words}`; else cd.textContent = words; }; // (written only when it changes: every write lays the page out again)
       const mv = moveById(m.id);
-      if (fin) cd.textContent = fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card");
-      else if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
-      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
-      else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
-        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
+      if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
+      else if (s.why === "cooldown") put(Math.ceil(s.left), true);
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) put(String(s.power ?? mv.power)); // (its power: the number alone)
+      else put(WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
+        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""); // (uses left: ×2)
       if (HAND) {
         const rests = m.btn.querySelector(".lh-rest"), secs = s.total > 0 ? String(Math.max(1, Math.round(s.total))) : "";
         if (rests.textContent !== secs) rests.textContent = secs;
@@ -2761,7 +2766,7 @@ export function runLiveBattle(setup, vocab) {
     for (const [face, min] of [["", 9], ["var(--ui-font)", 7]]) { s.style.fontFamily = face; for (let px = from; px >= min; px--) { tog.style.fontSize = px === from ? "" : `${px}px`; if (!over()) return; } }
   };
   const fitAll = () => requestAnimationFrame(() => { // (next frame: never inside the observer's own pass)
-    if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
+    sayRooms++; if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
     for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
     for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
     fitAim();
