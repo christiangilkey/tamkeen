@@ -134,3 +134,9 @@ test("all four cards are whole on a phone, leaning, ready or resting, and none h
   }
   assert.match(PART, /grid-template-columns: none;/, "four strips of one width: the buttons' own two columns are not kept");
 });
+
+test("a raised card lies over the Jump bar", () => {
+  const jump = /\.adv-jump \{[^}]*z-index: (\d+)/.exec(read("web/js/game/adventure-ui.js"));
+  const hand = /\.lb-side > \.lb-moves \{[^}]*position: relative; z-index: (\d+)/.exec(read("web/css/app.css"));
+  assert.ok(Number(hand[1]) > Number(jump[1]), `${hand[1]} over ${jump[1]}`);
+});

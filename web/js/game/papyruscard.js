@@ -61,6 +61,19 @@ export function clearSpot(x, foot, w, h, view, off = [], last = { dx: 0, dy: 0 }
   }
   return { dx: 0, dy: 0 };
 }
+/** Where one of the battlefield's words ("Strong hit!", `w` x `h` around `x`, `y`) goes so it never lies on the small card
+ *  (`box`): {dx, dy} beside it, on the side it is nearer to, or the other, or under it. `last`: where it went before, kept
+ *  while that is still free, so a word never hops back. */
+export const WORD_RISE = 16; // (a word comes from 8 px lower and leaves 16 px higher: app.css lb-float)
+export function wordSpot(x, y, w, h, box, view, last = { dx: 0, dy: 0 }) {
+  if (!box) return last;
+  const hits = (s) => x + s.dx - w / 2 < box.x + box.w && x + s.dx + w / 2 > box.x && y + s.dy - h / 2 - WORD_RISE < box.y + box.h && y + s.dy + h / 2 > box.y;
+  if (!hits(last)) return last;
+  const left = box.x - w / 2 - 2, right = box.x + box.w + w / 2 + 2;
+  const sides = x < box.x + box.w / 2 ? [left, right] : [right, left];
+  const at = sides.find((c) => c - w / 2 >= view.x && c + w / 2 <= view.x + view.w);
+  return at !== undefined ? { dx: at - x, dy: 0 } : { dx: 0, dy: box.y + box.h + h / 2 + WORD_RISE + 2 - y };
+}
 function freeBeside(x, foot, w, h, view, off, last) {
   const inside = (dx) => Math.max(view.x + w / 2 + 2, Math.min(view.x + view.w - w / 2 - 2, x + dx));
   const free = (dx) => { const l = inside(dx) - w / 2, top = foot - h; return !off.some((o) => l < o.x + o.w && l + w > o.x && top < o.y + o.h && foot > o.y); };
@@ -417,6 +430,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     },
     close() { show.end(); blaze = null; if (showing === show) showing = null; },
     on: () => cards.length > 0 || !!blaze,
+    /** Where the small cards stood as last drawn {x, y, w, h}, or null. */
+    box: () => spot && spot.box,
     /** The small cards on the battle's picture, over the creature's head. `at` {x, top, mid}: its feet's x, the top of its
      *  head, its middle (world), `head` the x of its head's topmost pixels, where a card in the creature's own pixels stands; `view` {x, y, w, h, off}: the part of the world on screen, and what the
      *  card keeps clear of. */
@@ -427,6 +442,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       const foot = Math.max(view.y + high + 4 * k, at.top - tiny_.gap * k);
       if (!blaze) beside = clearSpot(x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
       spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
+      spot.box = { x: spot.x - wide / 2 - 3 * k, y: spot.y - high - 3 * k, w: wide + 6 * k, h: high + 6 * k };
       if (fine()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
       if (blaze) drawBlaze(ctx, now);
       if (flight) steer();
