@@ -24,7 +24,7 @@ export function shorePlan(map, BM, plan) {
   const own = low.slice(), ids = plan.ids.slice(), at = {}, hall = ids.includes("hall_water"); let any = false;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const i = y * cols + x; if (low[i] !== 255) continue;
-    const chain = BM.cornerChains(map, x, y)[3], top = chain[chain.length - 1]; if (!FLOORS.has(top) && !(hall && top === "dungeon_wall")) continue;
+    const chain = BM.tileChain(map, x, y), top = chain[chain.length - 1]; if (!FLOORS.has(top) && !(hall && top === "dungeon_wall")) continue;
     let by = false; for (let j = -2; j <= 2 && !by; j++) for (let k = -2; k <= 2; k++) if (wet(x + k, y + j)) { by = true; break; }
     if (by) { own[i] = at[top] || (at[top] = ids.push(top) - 1); any = true; }
   }
@@ -146,7 +146,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   /** The world with the tide in, a step at a time: its plan, how deep, its shores. */
   function* making(q, planOf) {
     const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of q.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
-    let plan = null; while (!(plan = planOf(tiles, under))) yield false; // (its pictures aren't in yet)
+    let plan = null; for (;;) { const p = planOf(tiles, under); plan = p && p.next ? yield* p : p; if (plan) break; yield false; } // (a few rows a step; false: its pictures aren't in yet)
     yield true; waterOf(plan); yield true;
     q.world = worldOf({ map: { ...map, tiles, under }, BM, plan, tex, rain: rain(), theme });
   }
