@@ -91,3 +91,14 @@ test("the Berberoka: the fish left lying one is told; run over they fly into its
     alone(R); assert.ok(less < Math.max(...wide), `${less} ${Math.max(...wide)}`);
   }
 });
+
+// ---------- the Amphisbaena ----------
+test("the Amphisbaena: at its waking head one is told; at the sleeping one it bites itself, and one isn't told", () => {
+  const head = (G, way) => { const s = G.f.adv; return { x: s.c.x + Math.cos(s.ang) * 46 * way, y: s.c.y + Math.sin(s.ang) * 39 * way }; }, by = (G, way) => { const h = head(G, way), s = G.f.adv; go(G, (x, y) => far({ x, y }, h) < 26 && far({ x, y }, s.c) > 30 && far({ x, y }, h) + 12 < far({ x, y }, head(G, -way)), h, 4); };
+  const G = open("amphisbaena", 5), hit = blows(G, 1, 0.8, 4, { when: () => G.f.adv.mode === "up" && G.f.adv.on === 1 }); play(G, 200, (t, ev) => { const s = G.f.adv; if (!s || !s.mode || s.mode === "rest") { go(G, (x, y) => far({ x, y }, G.f) < 80, G.f, 40); return; } if (s.mode === "up") by(G, 1); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  for (const seed of [5, 9, 20]) {
+    const R = open("amphisbaena", seed); let at = 0, bites = 0, bit = null, hp = 0, sign = 0, wrong = 0;
+    play(R, 50, (t, ev) => { const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 80, f, 40); return; } if (f.show.bit && f.show.bit.at !== bit) { bit = f.show.bit.at; bites++; assert.ok(f.hp < hp || f.leave); } f.hp = Math.max(f.hp, f.max * 0.6); hp = f.hp; if (R.H.view().open != null) { sign++; if (s.on !== -1) wrong++; } if (s.mode !== "up") return; by(R, -1); if (t > at && s.on === -1) { at = t + 1.5; blow(R, ev, 4); hp = f.hp; } });
+    alone(R); assert.ok(bites >= 3 && sign && !wrong, `${bites} ${sign} ${wrong}`);
+  }
+});

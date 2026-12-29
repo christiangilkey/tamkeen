@@ -106,4 +106,16 @@ export const MINI_HINTS = {
     /** The fish nearest to you. */
     use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed), m), 14),
   },
+  amphisbaena: {
+    mini: true, name: "Amphisbaena",
+    start: "Two heads, and only one of them is awake. What if the other wakes up?",
+    steps: ["The waking head hardly feels a blow.", "The sleeping head wakes up cross, and bites the other one.", "Run round it to the head that sleeps, and strike that one!"],
+    lost: "Its waking head was ready for you. Next time, run round to the one that sleeps.",
+    found: "Strike the sleeping head: it wakes up and bites the other.",
+    open: (f) => f.adv.mode === "up" && f.adv.on === -1,
+    hold: () => false,
+    weak: (f) => f.adv.mode === "up" && f.adv.on === 1,
+    after(f, e, was) { const b = f.show.bit; if (b && b.at !== was.bit) { was.bit = b.at; return 1; } return 0; },
+    use: (a, f) => (f.show.sleeper ? spot(f.show.sleeper, 20) : []),
+  },
 };
