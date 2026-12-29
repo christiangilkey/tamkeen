@@ -6,6 +6,7 @@ import { t as tr } from "../i18n.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { moveById } from "./data.js";
 import { feature } from "../prototype.js";
+import { collectorArt } from "./collectorart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b"; // (Resurrect 64)
@@ -23,8 +24,10 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     else if (id === "static") { ctx.scale(size / 70, size / 70); piece("horn", 0, -54); piece("shield", 0, -22); spark(0, -38, 0, 7, true); }
     ctx.restore();
   }
+  const ROOM = feature("adv_collector_art") ? collectorArt({ ctx, want, ghost, wantsCalm }) : null; // (the room's drawn pieces)
   /** STAND-IN: one of the three jars, as tall as a creature. Shut it is dark, with a label; burst it lies in pieces and shines. */
   function jar(j, now, T) {
+    if (ROOM && ROOM.jar(j, now, T)) { if (j.state === "open" && T - j.at < 0.6) puff(R(j.x), R(j.y) - 74, 26 * ((T - j.at) / 0.6), VIOLET, 0.6 * (1 - (T - j.at) / 0.6)); return; }
     const x = R(j.x), y = R(j.y), calm = wantsCalm(), since = T - j.at;
     if (j.state === "burst") { for (let q = 0; q < 7; q++) { const a = q * 0.9, d = 8 + (q % 3) * 6; ctx.fillStyle = INK; ctx.fillRect(R(x + Math.cos(a) * d) - 3, R(y - 2 + Math.sin(a) * d * 0.5) - 2, 7, 6); ctx.fillStyle = q % 2 ? "#8fd3ff" : PAPER; ctx.fillRect(R(x + Math.cos(a) * d) - 2, R(y - 2 + Math.sin(a) * d * 0.5) - 1, 5, 4); } return; }
     const shake = j.state === "open" && !calm ? R(Math.sin(now / 60)) : 0, open = j.state === "open";
@@ -37,7 +40,8 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     if (open && since < 0.6) puff(x, y - 40, 26 * (since / 0.6), VIOLET, 0.6 * (1 - since / 0.6));
   }
   /** STAND-IN: one of his pens, stuck upright in the floor. */
-  function pen(x, y, lean, hot) {
+  function pen(x, y, lean, hot, now, born) {
+    if (ROOM && ROOM.pen(x, y, hot, now, born)) return;
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(x), R(y), 8, 3, 0, 0, TURN); ctx.fill();
     ctx.save(); ctx.translate(R(x), R(y)); ctx.rotate(lean);
     for (const [g, col] of [[2, INK], [0, hot ? GOLD : PAPER]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-1 - g, 1); ctx.lineTo(-7 - g, -24); ctx.quadraticCurveTo(-7 - g, -44 - g, 5 + g, -50 - g); ctx.quadraticCurveTo(9 + g, -26, 2 + g, 1); ctx.closePath(); ctx.fill(); }
@@ -51,7 +55,7 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
         for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? GOLD : "#fdcbb0", 0.035); // (its light stays in the hall)
         if (!k || f.leaving) return;
         const grow = clamp((T - k.began) / 0.4);
-        for (const p of k.pools || []) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), p.r * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), (p.r - 4) * grow, 0, TURN); ctx.fill(); ctx.fillStyle = VIOLET; for (let q = 0; q < 3; q++) ctx.fillRect(R(p.x - 12 + q * 9), R(p.y - 8 + q * 7 + (calm ? 0 : Math.sin(now / 300 + q) * 2)), 8, 1); }
+        for (const p of k.pools || []) { if (ROOM && ROOM.pool(p, grow, now)) continue; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), p.r * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), (p.r - 4) * grow, 0, TURN); ctx.fill(); ctx.fillStyle = VIOLET; for (let q = 0; q < 3; q++) ctx.fillRect(R(p.x - 12 + q * 9), R(p.y - 8 + q * 7 + (calm ? 0 : Math.sin(now / 300 + q) * 2)), 8, 1); }
         for (const w of k.wells || []) { ring(w.x, w.y, 17 * grow, PAPER, 2, []); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(w.x), R(w.y), 14 * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(w.x), R(w.y) + 1, 10 * grow, 0, TURN); ctx.fill(); }
         for (const l of k.lights || []) { puff(l.x, l.y, l.r * grow, GOLD, 0.2); ring(l.x, l.y, (l.r - 3) * grow, GOLD); }
         if (k.gap) { ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(R(k.gap.x), R(k.gap.y), k.gap.r, 0, TURN); ctx.fill(); ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(R(k.gap.x), R(k.gap.y), k.gap.r - 4, 0, TURN); ctx.fill(); ring(k.gap.x, k.gap.y, k.gap.r, PALE); }
@@ -61,7 +65,7 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
       },
       things(f) {
         const s = f.show, k = s.trick, now = s.now, out = s.jars.map((j) => ({ kind: "tale_jar", x: j.x, y: j.y, j, now }));
-        if (k && !f.leaving) { for (const p of k.pens || []) out.push({ kind: "tale_pen", x: p.x, y: p.y, hot: k.caught === p, now }); if (k.pen) out.push({ kind: "tale_pen", x: k.pen.x, y: k.pen.y, lean: 0.35, hot: true, now }); if (k.jarBehind) out.push({ kind: "tale_jar", x: k.jarBehind.x, y: k.jarBehind.y, j: { ...k.jarBehind, trick: "nasnas", state: "shut", at: k.began }, now }); }
+        if (k && !f.leaving) { for (const p of k.pens || []) out.push({ kind: "tale_pen", x: p.x, y: p.y, hot: k.caught === p, now, born: now - k.began }); if (k.pen) out.push({ kind: "tale_pen", x: k.pen.x, y: k.pen.y, lean: 0.35, hot: true, now }); if (k.jarBehind) out.push({ kind: "tale_jar", x: k.jarBehind.x, y: k.jarBehind.y, j: { ...k.jarBehind, trick: "nasnas", state: "shut", at: k.began }, now }); }
         return out;
       },
       keeps: true, // (the burst jars go on shining when he has fled)
@@ -80,7 +84,7 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     flying,
     thing(o, now) {
       if (o.kind === "tale_jar") { jar(o.j, now, o.now); return true; }
-      if (o.kind === "tale_pen") { pen(o.x, o.y, o.lean || 0, o.hot); return true; }
+      if (o.kind === "tale_pen") { pen(o.x, o.y, o.lean || 0, o.hot, now, o.born); return true; }
       return false;
     },
   };
