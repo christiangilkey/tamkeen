@@ -12,6 +12,7 @@ import { continueInto } from "../components/continuecard.js";
 import { habitat } from "../game/habitat.js";
 import { gameOn } from "../components/gameswitch.js";
 import { feature } from "../prototype.js";
+import { eggLocked } from "../game/firstegg-ui.js";
 import { creatorBar } from "../components/creatorbar.js";
 import { icon } from "../icons.js";
 import { firstVisitTour } from "../components/tour.js";
@@ -101,7 +102,7 @@ export async function render(view) {
   }).catch(() => {});
   // The creature's habitat lives at the bottom of Home (unless the game is switched off in Settings).
   if (gameOn()) view.querySelector("#habitat").append(habitat().el);
-  startBlock(view.querySelector("#first-words"));
+  if (!(gameOn() && eggLocked())) startBlock(view.querySelector("#first-words")); // (the first egg's box has the same button: prototype first_egg)
   // Above it, once: an older copy of the game in Google Drive has clearly more progress (lost before the sync
   // combined copies): a note offering to bring it back (game/oldgames-ui.js; a prototype).
   if (gameOn() && feature("old_games")) import("../game/oldgames-ui.js").then((m) => m.homeHint(view.querySelector("#home-oldgame"))).catch(() => {});
@@ -149,7 +150,7 @@ export async function render(view) {
     { target: ".habitat-scene", title: "Your creature", text: feature("one_streak") ? "It grows with the XP you earn while studying." // (one streak: no goal ring)
       : "It grows with the XP you earn while studying, and the ring round it fills toward today's goal." },
     { target: ".hud-actions", title: "Play",
-      text: "Battle and challenge friends, raise creatures, and spend what you earn in the shop and garden. A red dot means something is waiting." },
+      text: eggLocked() ? "These open when your egg hatches." : "Battle and challenge friends, raise creatures, and spend what you earn in the shop and garden. A red dot means something is waiting." },
     { target: ".top-search", anywhere: true, title: "Search",
       text: "Find a word in everything you've read or listened to." },
   ]);

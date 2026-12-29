@@ -1,0 +1,27 @@
+# The first egg's box and its locks (game/firstegg-ui.js), 2026-12-29
+1ad4afa3	Pusaa una ang imong itlog
+5735fabf	Hapit na mapusa ang imong itlog
+ba865e57	Tun-i ang mga flashcard
+6bda84f0	Pagkat-on og mga pulong aron mapusa ang itlog
+8d457e37	Igo na ang unang 50 ka pulong.
+88fc67e5	Matag pulong nga imong makat-onan magpaduol niini.
+bc78efb0	Tun-i ang mga kard aron mapusa ang itlog
+03d1d493	Mga 1 pa ka flashcard
+c2b10f7c	Mga {0} pa ka flashcard
+9885d17a	Ang mga kard karon mopusa sa itlog
+e87ebc47	1 ka flashcard ang nahibilin
+4dfd39b9	{0} ka flashcard ang nahibilin
+1ba3386b	Igo na tingali ang kataposang kard karon.
+7bf032b7	Igo na tingali ang {0} ka kard karon.
+0995eca5	Ang paghuman sa mga kard karon ang labing makatabang.
+24f28483	I-save ang mga pulong aron mapusa ang itlog
+1942ce31	1 ka bag-ong pulong, samtang nagbasa o naminaw
+b0fdd32c	{0} ka bag-ong pulong, samtang nagbasa o naminaw
+2275b61f	Pangita og mabasa
+d5ab38be	Mapusa ang imong itlog kon magtuon ka
+2512de87	Pangitaa ang kahulogan sa mga pulong samtang nagbasa o naminaw.
+1ba26110	{0}: maablihan inigkapusa sa imong itlog
+617a56db	Napusa na ang imong itlog!
+b15e54c1	Abli na ang imong mga dula.
+98e5cc8f	Andam na mapusa ang imong itlog. Tan-awa sa Mga dula.
+a46087b7	Maablihan kini inigkapusa sa imong itlog.

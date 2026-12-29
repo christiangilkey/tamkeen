@@ -35130,6 +35130,131 @@
   "f": "web/js/game/festival.js"
  },
  {
+  "id": "1ad4afa3",
+  "k": "Hatch your egg first",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "5735fabf",
+  "k": "Your egg is about to hatch",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "ba865e57",
+  "k": "Study flashcards",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "6bda84f0",
+  "k": "Learn words to hatch your egg",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "8d457e37",
+  "k": "The first 50 words are enough.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "88fc67e5",
+  "k": "Every word you learn brings it closer.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "bc78efb0",
+  "k": "Study cards to hatch your egg",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "03d1d493",
+  "k": "About 1 more flashcard",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "c2b10f7c",
+  "k": "About {0} more flashcards",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "9885d17a",
+  "k": "Today's cards hatch your egg",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "e87ebc47",
+  "k": "1 flashcard left",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "4dfd39b9",
+  "k": "{0} flashcards left",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "1ba3386b",
+  "k": "Today's last card should be enough.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "7bf032b7",
+  "k": "Today's {0} cards should be enough.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "0995eca5",
+  "k": "Finishing today's cards helps most.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "24f28483",
+  "k": "Save words to hatch your egg",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "1942ce31",
+  "k": "1 new word, as you read or listen",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "b0fdd32c",
+  "k": "{0} new words, as you read or listen",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "2275b61f",
+  "k": "Find something to read",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "d5ab38be",
+  "k": "Your egg hatches when you study",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "2512de87",
+  "k": "Look up words as you read or listen.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "1ba26110",
+  "k": "{0}: opens when your egg hatches",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "617a56db",
+  "k": "Your egg hatched!",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "b15e54c1",
+  "k": "Your games are open.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "98e5cc8f",
+  "k": "Your egg is ready to hatch. See it in Games.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
   "id": "94627c74",
   "k": "Neon lagoon",
   "f": "web/js/game/fishdata.js"
@@ -46572,6 +46697,11 @@
  {
   "id": "f7c5032d",
   "k": "It grows with the XP you earn while studying, and the ring round it fills toward today's goal.",
+  "f": "web/js/pages/home.js"
+ },
+ {
+  "id": "a46087b7",
+  "k": "These open when your egg hatches.",
   "f": "web/js/pages/home.js"
  },
  {

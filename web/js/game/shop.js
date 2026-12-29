@@ -27,6 +27,7 @@ import { openCurrency, openEarned, openEvolution } from "./info.js";
 import { basketPanel, fishdexPanel, fishingHelp, fishingPanel } from "./fishscreen.js";
 import { marketPanel, marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import {
   KIND, POCKETS, isOn, lockedShelf, pillsOf, pocketBlocks, pocketCounts, pocketOf, screenOf, sectionOf, shelves, wearing,
 } from "./sections.js";
@@ -45,6 +46,7 @@ let pocket = "wear"; // the bag's pocket last open (for as long as the app is op
  * puts a number on the switch ({friends: n}: gifts and challenges waiting), `opts.focus` = "gyms" scrolls to the gyms.
  */
 export function openShop(tab, changed = () => {}, opts = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   const counts = { ...(opts.counts || {}) };
   let focus = opts.focus || null;

@@ -1,0 +1,27 @@
+# The first egg's box and its locks (game/firstegg-ui.js), 2026-12-29
+1ad4afa3	Faites d'abord éclore votre œuf
+5735fabf	Votre œuf va bientôt éclore
+ba865e57	Étudier les cartes
+6bda84f0	Apprenez des mots pour faire éclore l'œuf
+8d457e37	Les 50 premiers mots suffisent.
+88fc67e5	Chaque mot appris le rapproche de l'éclosion.
+bc78efb0	Étudiez des cartes pour faire éclore l'œuf
+03d1d493	Encore 1 carte environ
+c2b10f7c	Encore {0} cartes environ
+9885d17a	Les cartes du jour font éclore l'œuf
+e87ebc47	Il reste 1 carte
+4dfd39b9	Il reste {0} cartes
+1ba3386b	La dernière carte du jour devrait suffire.
+7bf032b7	Les {0} cartes du jour devraient suffire.
+0995eca5	Finir les cartes du jour aide le plus.
+24f28483	Enregistrez des mots pour faire éclore l'œuf
+1942ce31	1 nouveau mot, en lisant ou en écoutant
+b0fdd32c	{0} nouveaux mots, en lisant ou en écoutant
+2275b61f	Trouver de quoi lire
+d5ab38be	Votre œuf éclot quand vous étudiez
+2512de87	Cherchez des mots en lisant ou en écoutant.
+1ba26110	{0} : s'ouvre quand votre œuf éclot
+617a56db	Votre œuf a éclos !
+b15e54c1	Vos jeux sont ouverts.
+98e5cc8f	Votre œuf est prêt à éclore. Regardez dans Jeux.
+a46087b7	Ils s'ouvrent quand votre œuf éclot.

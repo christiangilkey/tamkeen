@@ -32,6 +32,7 @@ import { LIMITS, cleanName, cleanProfile } from "./remote.js";
 import { FRAME, animatePortrait, composeCreature, eggFile, icon } from "./render.js";
 import { startWords } from "../review/startwords.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
 import { answerSwitch } from "./answersay.js";
@@ -215,6 +216,7 @@ export async function wordChoiceLine(game = getGame()) {
  * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
  * back on the game's Home. */
 export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
+  if (hatchFirst()) return;
   const game = getGame();
   const rows = feature("word_play");
   const scene = feature("game_menus"); // (the creature out in the arena, and one Play: gamemenus.js)
@@ -898,6 +900,7 @@ export function battleHelp(game, go, opts = {}) {
  * In an all-time battle each side is as strong as the cards its owner has saved.
  */
 export async function startFriendBattle(friend, row, { words = null, folder = null } = {}) {
+  if (hatchFirst()) return;
   const game = getGame();
   // Their team came from their device: only the checked copy fights (remote.js), whoever called this.
   const profile = cleanProfile(row) || cleanProfile({});

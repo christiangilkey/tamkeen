@@ -31,6 +31,7 @@ import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
 import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
 import { dockReview } from "./reviewplay.js";
@@ -56,6 +57,7 @@ const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soi
 
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
 export function openFarm({ changed = () => {} } = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   // (prototype "farm_in_game", farmingame.js: a Sell button at the top opens the fruit stall over the farm, and a
   // Muffle's bubble over the field fills one of today's orders with one tap, without leaving the cards)

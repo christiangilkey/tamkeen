@@ -30,7 +30,7 @@ const READING = /^#\/(episode|books\/|reels\/play)/;
 export function ordinaryScreen({ doc = document, hash = location.hash, reading = false } = {}) {
   if (WORK.test(hash) || (!reading && (READING.test(hash) || doc.body.classList.contains("in-player")))) return false;
   if (doc.hidden || busyScreen(doc)) return false;
-  if ([...doc.querySelectorAll(".first-lines")].some(drawn)) return false;
+  if ([...doc.querySelectorAll(".first-lines, .fe.hatching")].some(drawn)) return false;
   if ([...doc.querySelectorAll("audio, video")].some((m) => !m.paused && !m.ended)) return false;
   const at = doc.activeElement;
   return !(at && at !== doc.body && at.matches("input, textarea, select, [contenteditable]"));

@@ -3931,6 +3931,48 @@ html.sel-sheets select { pointer-events: none; }
 .hud-pop { animation: hud-pop .34s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes hud-pop { from { transform: scale(.86); } 55% { transform: scale(1.14); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hud-pop, .tile-plus.show { animation: none; } }
+/* The first egg (prototype first_egg, game/firstegg-ui.js): under the scene, how far it is and what to do next; the six
+   places wait dimmed, each behind a pixel lock, their names still readable. It sits on the page, like the rest: no box. */
+.fe { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; font-family: var(--fun-font); font-variant-ligatures: none; outline: none; }
+.habitat-hud .fe-bar { flex: none; width: 100%; height: 24px; }
+.habitat-hud .fe-bar i { min-width: 8px; background: var(--gold); border-bottom: 2px solid color-mix(in srgb, var(--gold) 65%, var(--game-black)); border-top: 2px solid color-mix(in srgb, var(--gold) 55%, var(--game-on)); box-sizing: border-box; }
+.habitat-hud .fe-bar.none i { display: none; }
+.fe-head { font-size: var(--fs-20); line-height: var(--lh-head); color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.fe-line { margin: 0; font-size: var(--fs-16); line-height: var(--lh-head); color: var(--ink-2); text-wrap: balance; }
+.fe-head.long { font-size: var(--fs-16); }
+.fe-line.long { font-size: var(--fs-14); }
+.fe-do { width: 100%; min-height: 48px; }
+.fe-do button { width: 100%; min-height: 48px; font-size: var(--fs-16); white-space: normal; }
+.fe-do .start-words { width: 100%; }
+.fe-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fe.done .fe-do { visibility: hidden; }
+/* "Hatch your egg first": over the places just tapped, pointing up at the egg's box. */
+.fe-nudge { position: absolute; z-index: 2; top: calc(100% + var(--s-8)); padding: var(--s-8) var(--s-12); background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-head); pointer-events: none; }
+.fe-nudge[hidden] { display: none; }
+.fe-nudge::before { content: ""; position: absolute; left: calc(50% - 8px); bottom: 100%; width: 16px; height: 8px; background: inherit;
+  clip-path: polygon(6px 0, 10px 0, 10px 2px, 12px 2px, 12px 4px, 14px 4px, 14px 6px, 16px 6px, 16px 100%, 0 100%, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+.fe.bump { animation: fe-bump .4s ease-out; }
+@keyframes fe-bump { 0%, 100% { transform: none; } 25% { transform: translateY(-6px); } 50% { transform: none; } 75% { transform: translateY(-3px); } }
+.tile-lock { display: none; }
+.habitat .hud-tile > .tile-lock { position: absolute; top: calc(var(--s-8) + 32px); left: calc(50% + 8px); align-self: auto; pointer-events: none; }
+.habitat.egg-first .hud-tile > .tile-lock { display: block; }
+.habitat.egg-first .hud-top, .habitat.egg-first .tile-dot, .habitat.egg-first .new-badge, .habitat.egg-first .hud-aq, .hud-wallet[hidden] { display: none; }
+.habitat.egg-first .hud-tile { color: var(--ink-2); cursor: default; }
+.habitat.egg-first .hud-tile:hover:not(:disabled) { background: none; }
+.habitat.egg-first .hud-tile > .px-icon:not(.tile-lock) { opacity: .4; filter: grayscale(.5) blur(1px); }
+/* It hatched: the locks drop off one after the other, and everything is itself again. */
+.habitat.egg-open .hud-top { display: none; }
+.habitat.egg-open .hud-tile > .px-icon:not(.tile-lock) { transition: opacity .3s, filter .3s; }
+.habitat.egg-open .hud-tile > .tile-lock { display: block; animation: fe-unlock .5s calc(var(--k) * 70ms) ease-in both; }
+@keyframes fe-unlock { 0% { transform: none; opacity: 1; } 30% { transform: translateY(-8px); opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
+@media (max-height: 720px) and (max-width: 600px) { /* (a small phone: the box and the places on one screen) */
+  .home:has(.egg-first, .egg-open) { padding-top: var(--s-12); padding-bottom: var(--s-12); }
+  .habitat:is(.egg-first, .egg-open) .habitat-hud { padding-top: var(--s-12); gap: var(--s-12); }
+  .habitat:is(.egg-first, .egg-open) .hud-tiles { gap: var(--s-4) var(--s-8); }
+  .habitat:is(.egg-first, .egg-open) .hud-tile { grid-template-rows: 32px auto; min-height: 60px; padding: var(--s-4); }
+  .habitat:is(.egg-first, .egg-open) .hud-tile > .tile-lock { top: calc(var(--s-4) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .fe.bump { animation: none; } .habitat.egg-open .hud-tile > .tile-lock { display: none; } .habitat.egg-open .hud-tile > .px-icon:not(.tile-lock) { transition: none; } }
 /* The "?" in a game sheet's head (the explanation behind that page), and the sheet it opens on top. */
 .game-sheet-wrap.over { z-index: 70; }
 .sheet-help[hidden] { display: none; }
