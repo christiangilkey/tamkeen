@@ -5769,6 +5769,19 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .hab-act:nth-child(3) { animation-delay: .08s; }
 @keyframes hab-act-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hab-act { animation: none; transition: none; } }
+/* The creature's rug (prototype creature_rug, game/creaturerug.js): the rug and its things are drawn in the scene; these are the
+   buttons over them, each with its word along the rug's near edge, cut out in the scene's dark line so it reads on the weave. */
+.habitat-scene .hab-acts.rug { inset: 0; display: block; pointer-events: none; }
+.habitat-scene .hab-acts.rug[hidden] { display: none; }
+.hab-thing { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 2.6cqw; border: 0; border-radius: 0; background: none; color: var(--game-on);
+  font: inherit; font-size: var(--fs-14); font-weight: 400; line-height: 1; text-align: center; cursor: pointer; pointer-events: auto; touch-action: manipulation; animation: hab-thing-in .1s .08s ease-out both; }
+.hab-acts.mats .hab-thing { align-items: flex-start; padding: 13.2cqw 0 0; } /* (a cloth for each: the word on the ground under it) */
+.hab-thing:hover:not(:disabled) { background: none; }
+.hab-thing span { white-space: normal; overflow-wrap: break-word; word-break: auto-phrase; text-shadow: 1px 0 var(--game-black), -1px 0 var(--game-black), 0 1px var(--game-black), 0 -1px var(--game-black), 1px 1px var(--game-black), -1px 1px var(--game-black), 1px -1px var(--game-black), -1px -1px var(--game-black); }
+.hab-thing:focus-visible { outline: 2px solid var(--game-on); outline-offset: -2px; }
+@keyframes hab-thing-in { from { opacity: 0; } to { opacity: 1; } }
+@container (min-width: 640px) { .hab-thing { font-size: var(--fs-20); } }
+@media (prefers-reduced-motion: reduce) { .hab-thing { animation: none; } }
 /* The Dress up sheet: the creature big in the middle with its slots on both sides, then what you own for the chosen slot. */
 .df-sheet { width: min(520px, 100%); }
 .df-stage { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; gap: var(--s-8); }

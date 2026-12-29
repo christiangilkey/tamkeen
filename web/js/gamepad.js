@@ -574,12 +574,14 @@ function visible(el, offscreen = false) {
 /** Where the highlight can go now: the box on top, else the review cards, else the page. */
 /** Is `el` a game's page with the reviewer docked in it (game/reviewplay.js)? */
 function dockedIn(el) { return el.classList.contains("live-wrap") && !!el.querySelector(".rv.rv-docked"); }
+/** The creature's rug while it lies open (game/habitat.js): the highlight stays among its things, B rolls it up. */
+const rugOut = () => document.querySelector(".hab-acts.rug:not([hidden])");
 /** Where the highlight moves: the box on top, else the reviewer (docked: the whole game page, its buttons too). */
 const padRoot = () => {
   const box = overlay();
   if (box) return box;
   const rv = document.querySelector(".rv");
-  return rv ? (rv.classList.contains("rv-docked") && rv.closest(".live-wrap")) || rv : document;
+  return rv ? (rv.classList.contains("rv-docked") && rv.closest(".live-wrap")) || rv : rugOut() || document;
 };
 
 /** A radio or tick box drawn as its label (Settings → Theme, the transcription choices): the label is what is pressed. */
@@ -795,6 +797,8 @@ function back() {
   const box = overlay();
   if (stopTyping(box)) return;
   if (box) { closeBox(box); return; }
+  const rug = rugOut();
+  if (rug) { rug.dispatchEvent(new Event("rugclose")); return; }
   const top = topArea();
   const screen = top || screenLayer(SCREEN_TOOLS);
   if (screen && typeof screen.handlers.back === "function" && screen.handlers.back()) return;
