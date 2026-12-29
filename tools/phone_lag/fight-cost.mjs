@@ -1,15 +1,15 @@
 /**
  * Plays a boss fight of Adventure by itself in a phone-sized browser and says where the time went:
- *   node tools/phone_lag/fight-cost.mjs <a phone test copy: the folder that holds app/> <name> [cpu=4] [secs=150] [pre=20] [words=48] [area=shore] [half=50] [most=8]
+ *   node tools/phone_lag/fight-cost.mjs <a phone test copy: the folder that holds app/> <name> [cpu=4] [secs=150] [pre=20] [words=48] [area=shore] [half=50] [most=70]
  * cpu: how many times slower; pre: seconds in the area before the boss wakes; half: the boss at 45% after so many seconds.
  * Prints the frames (longest, over 33 ms, slow spells) and the forced layouts: how often code asked the page for a size
- * that the browser first had to work out (over 0.6 ms), by the place in the code. Fails with over `most` of them a second.
+ * that the browser first had to work out (over 0.6 ms), by the place in the code. Fails when they take over `most` ms of every second (before 2026-12-29: 110 and more; since: 33 to 45, at cpu=4).
  * Then it leaves the fight and says whether the page under it is back as it was.
  * Its own server (port 8851), profile and words; everything (also a picture) in out/ of the folder it is started from.
  */
 import { spawn } from "node:child_process"; import { createServer } from "node:http"; import { mkdirSync, readFileSync, writeFileSync, appendFileSync, mkdtempSync, statSync, rmSync } from "node:fs";
 import { join, extname, normalize } from "node:path"; import { tmpdir } from "node:os";
-const [dir, tag, ...kv] = process.argv.slice(2), O = { cpu: 4, secs: 150, area: "shore", pre: 20, words: 48, prof: 0, net: 1, hold: 1, port: 8851, wake: 1, shots: 0, rec: 0, half: 50, most: 8, diag: 0, forced: 1, ...Object.fromEntries(kv.map((s) => s.split("="))) };
+const [dir, tag, ...kv] = process.argv.slice(2), O = { cpu: 4, secs: 150, area: "shore", pre: 20, words: 48, prof: 0, net: 1, hold: 1, port: 8851, wake: 1, shots: 0, rec: 0, half: 50, most: 70, diag: 0, forced: 1, ...Object.fromEntries(kv.map((s) => s.split("="))) };
 for (const k in O) if (k !== "area" && !isNaN(O[k])) O[k] = Number(O[k]);
 const T = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wasm": "application/wasm", ".webmanifest": "application/json" };
 mkdirSync("out", { recursive: true }); const reqs = []; const lag = join(process.cwd(), `out/${tag}.lag.log`);
@@ -73,10 +73,10 @@ try { console.log(new Date().toLocaleTimeString());
   const m1 = await met(), pages = Object.fromEntries(["LayoutCount", "RecalcStyleCount", "LayoutDuration", "RecalcStyleDuration", "ScriptDuration", "JSHeapUsedSize"].map((k) => [k, Math.round((m1[k] - m0[k]) * 10) / 10])); await send("Emulation.setCPUThrottlingRate", { rate: 1 }); await shot("end");
   const page = await js(`__fight.close(); await new Promise((r) => setTimeout(r, 600)); const v = document.querySelector("#view"), at = document.elementFromPoint(180, 350); return { before: __page, after: [v.scrollTop, v.scrollHeight], asleep: !!v.style.contentVisibility, shows: !!at && !!at.closest("#view") && at !== v }`); await shot("left");
   const h = await js("return JSON.stringify(__h)"), r = { O, pages, from, p0, taps, errs: errs.slice(0, 20), reqs, ...JSON.parse(h) }; writeFileSync(`out/${tag}.json`, JSON.stringify(r)); if (prof) writeFileSync(`out/${tag}.prof.json`, JSON.stringify(prof));
-  const f = r.f.filter((q) => q[0] >= from && q[0] - from < O.secs * 1000), over = f.filter((q) => q[1] > 33.5), spells = []; for (const q of over) { const l = spells.at(-1); if (l && q[0] - l.to < 1000) { l.to = q[0] + q[1]; l.slow += q[1]; } else spells.push({ at: q[0], to: q[0] + q[1], slow: q[1] }); }
-  const long = spells.filter((l) => l.to - l.at >= 1000 && l.slow >= (l.to - l.at) / 2), asks = Object.entries(r.asks).sort((x, y) => y[1][1] - x[1][1]), times = asks.reduce((m, q) => m + q[1][0], 0), rate = times / O.secs;
+  const f = r.f.filter((q) => q[0] >= from && q[0] - from < O.secs * 1000), over = f.filter((q) => q[1] > 33), spells = []; for (const q of over) { const l = spells.at(-1); if (l && q[0] - l.to < 400) { l.to = q[0] + q[1]; l.slow += q[1]; } else spells.push({ at: q[0], to: q[0] + q[1], slow: q[1] }); }
+  const long = spells.filter((l) => l.to - l.at >= 1000 && l.slow >= (l.to - l.at) / 2), asks = Object.entries(r.asks).sort((x, y) => y[1][1] - x[1][1]), times = asks.reduce((m, q) => m + q[1][0], 0), rate = asks.reduce((m, q) => m + q[1][1], 0) / O.secs;
   console.log(`${tag}: ${f.length} frames, longest ${Math.max(...f.map((q) => q[1]))} ms, over 33 ms ${over.length} (${(over.reduce((m, q) => m + q[1], 0) / 1000).toFixed(1)} s), slow spells ${long.map((l) => `${((l.at - from) / 1000).toFixed(0)} s for ${((l.to - l.at) / 1000).toFixed(1)} s`).join(", ") || "none"}`);
   console.log(`after leaving: scrolled to ${page.after[0]} of ${page.after[1]} (before the fight ${page.before[0]} of ${page.before[1]}), ${page.asleep ? "STILL ASLEEP" : "awake"}, ${page.shows ? "the page shows" : "NOTHING SHOWS"}`);
-  console.log(`forced layouts: ${times}, ${rate.toFixed(1)} a second (at most ${O.most})`); for (const [k, v] of asks.slice(0, 12)) console.log(`  ${v[0]}x ${Math.round(v[1])} ms, worst ${Math.round(v[2])}: ${k}`);
+  console.log(`forced layouts: ${times}, ${rate.toFixed(0)} ms of every second (at most ${O.most})`); for (const [k, v] of asks.slice(0, 12)) console.log(`  ${v[0]}x ${Math.round(v[1])} ms, worst ${Math.round(v[2])}: ${k}`);
   console.log(JSON.stringify(taps), "refused", refused, "errors", errs.length, errs.slice(0, 3).join("|").slice(0, 400)); await done(rate > O.most ? 3 : 0);
 } catch (e) { try { await shot("fail"); console.log((await js0("return document.body.innerText")).slice(0, 300)); } catch {} console.log("FAILED", e.stack.slice(0, 200), errs.slice(0, 3)); await done(1); }

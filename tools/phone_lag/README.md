@@ -29,4 +29,4 @@ doing. `notes`: saves and files loaded around it. `put`, `get`: pictures made an
 
 `node tools/phone_lag/fight-cost.mjs <phone test copy> <name> cpu=4 words=48 area=shore` plays a boss fight by itself in a
 phone-sized browser and prints the longest frame, the slow spells and the forced layouts by their place in the code (it
-fails when there are too many a second), and whether the page is back as it was after leaving. One browser run at a time.
+fails when they take too much of every second), and whether the page is back as it was after leaving. One browser run at a time.
