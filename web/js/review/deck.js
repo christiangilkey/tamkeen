@@ -242,7 +242,18 @@ export function prompt(v) {
   return { meaning, sentence: pieces };
 }
 
-export const reviewable = (v) => Boolean(v && !v.deleted && prompt(v));
+/** Whether a word can be asked at all (prompt). Kept for each word until its text, meaning or translation changes: the
+ * cards of a fight open anew for every attack, and working it out for a list of 2,500 words took 60 ms each time at a phone's
+ * speed, twice (2026-12-29). */
+const askable = new Map(); // uid -> [text, meaning, translation, the answer]
+export function reviewable(v) {
+  if (!v || v.deleted) return false;
+  const id = uidOf(v), had = id && askable.get(id);
+  if (had && had[0] === v.text && had[1] === v.meaning && had[2] === v.translation) return had[3];
+  const yes = Boolean(prompt(v));
+  if (id) { if (askable.size > 50000) askable.clear(); askable.set(id, [v.text, v.meaning, v.translation, yes]); }
+  return yes;
+}
 
 /** Every word's state now: Map of uid -> state (see fsrs.js `answer`), only for words answered. */
 export function states(log) {
