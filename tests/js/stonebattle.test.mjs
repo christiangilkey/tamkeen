@@ -184,3 +184,9 @@ test("paused: one sentence, the rest behind How to play; a group raid's names ar
   const tall = Number(/\.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]), calm = Number(/\.calm \.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]);
   assert.equal(calm * 2, tall);
 });
+
+test("a new card is measured only once the stone screen is laid out for it (seen in a film: it came in huge, from below)", () => {
+  const show = read("web/js/game/papyruscard.js"), at = show.indexOf("stLay?.()");
+  assert.ok(at > show.indexOf("    in(card, el = null) {") && at < show.indexOf("morph.start(dock, card"));
+  assert.match(read("web/js/game/livebattle-ui.js"), /if \(stone\) el\.stLay = stone\.lay;/);
+});

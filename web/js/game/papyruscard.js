@@ -333,6 +333,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       unclear();
       fresh(card);
       if (el) dock = el;
+      dock?.parentElement?.stLay?.(); // (battle_stone: the card's place on the slab first, or it is measured where it doesn't lie yet)
       dressCard(dock, { element: own, seal: element(quiz()), name: name(quiz()) });
       card.querySelector?.(".pc-seals")?.remove();
       const row = wax.length ? sealRow(quiz()) : null;

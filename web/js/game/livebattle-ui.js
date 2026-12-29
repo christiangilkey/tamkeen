@@ -345,6 +345,7 @@ export function runLiveBattle(setup, vocab) {
   }
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
   const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
+  if (stone) el.stLay = stone.lay; // (papyruscard.js: laid out before a new card is measured)
   if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
