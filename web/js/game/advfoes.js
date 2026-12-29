@@ -306,7 +306,7 @@ wireTraits();
 // Collector's jars) are unchanged.
 //
 // ROLE_HIT is one ordinary attack, as health x defence, BY THE RULES EVERYONE PLAYS (tools/game_sim/real-rules.mjs):
-// a normal tap (not a held one) of a line move (Tackle, or the creature's own element's first move: power 39 with the
+// a normal tap (not a held one) of a line move (Ram, or the creature's own element's first move: power 39 with the
 // rebalanced moves), by an ordinary creature (attack 20) of a player with 400 cards saved (creatures are x1 with no
 // cards, x1.4 with 400, x2 with 3000: livebattle.js cardScale; 400 is the player every Adventure number is tuned for,
 // and the middle of that range), in a card fight (foes' health x0.85, advbattle.js CARD_TUNE):

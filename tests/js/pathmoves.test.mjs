@@ -2,7 +2,7 @@
 // Six attacks whose user travels a path of its own (prototype "battle_moves_new", game/pathmoves.js; the owner,
 // 2026-12-23: "many of the moves in the battle mode are just like too static and boring. Like the player just stays
 // still and shoots a thing at somebody, or maybe lunges for them directly", then: "one that launches and circles
-// around the enemy then attacks it"): Blink Strike, Boomerang Dash, Zigzag Rush, Ring Around, Slingshot, Triple Hop.
+// around the enemy then attacks it"): Blink Strike, Boomerang Dash, Zigzag, Ring Around, Slingshot, Triple Hop.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -123,7 +123,7 @@ test("Boomerang Dash: out through the other creature and back through it in a lo
   assert.ok(far(miss.me, miss.start) < 2);
 });
 
-test("Zigzag Rush: in with two sharp turns, leaning one way then the other, and a knock back", () => {
+test("Zigzag: in with two sharp turns, leaning one way then the other, and a knock back", () => {
   const r = run("zigzag_rush", { gap: 8 });
   assert.equal(kinds(r).filter((k) => k === "turn").length, 2);
   assert.deepEqual(kinds(r).filter((k) => k === "hit" || k === "slam"), ["hit", "slam"]);
@@ -313,7 +313,7 @@ test("between two people: used only when both devices have them on; otherwise bo
       assert.deepEqual(movesOf(off.gb).foe, ["tackle", "guard"]);
       assert.deepEqual(movesOf(off.gb).me, ["tackle"]);
     }
-    // a creature left with no attack at all still gets Tackle, as any team checked on arrival does
+    // a creature left with no attack at all still gets Ram, as any team checked on arrival does
     assert.deepEqual(withoutNew([{ loadout: ["ring_around", "guard"] }, null, { x: 1 }]), [{ loadout: ["guard"] }, null, { x: 1 }]);
   } finally { protoOn(false); }
   // switched off on this device: a team arriving with them loses them on the way in, as a friend's team would

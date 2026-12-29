@@ -588,7 +588,7 @@ test("a creature's body plan reaches the motion: a round body hops, a floater dr
 
 // ---------- the starters' own bolts ----------
 
-test("the lunge (Tackle): out with its own blow as far as LUNGE_REACH, a faint copy left on its spot, and a spring back", () => {
+test("the lunge (Ram): out with its own blow as far as LUNGE_REACH, a faint copy left on its spot, and a spring back", () => {
   const run = (hitAt, { speed = 257.4, face = { x: 1, y: 0 } } = {}) => {
     const m = made("lunge"), at = { x: 100, y: 200 }, out = [];
     for (let u = 0; u < 2; u += DT) {
@@ -617,7 +617,7 @@ test("the lunge (Tackle): out with its own blow as far as LUNGE_REACH, a faint c
   // any direction, and a slow blow (a heavy one) is not waited for
   assert.ok(run(64, { face: { x: 0, y: -1 } }).some((p) => p.off && p.off.y < -50 && Math.abs(p.off.x) < 1e-9), "up the screen as well as across");
   assert.ok(run(300, { speed: 60 }).length * DT <= LUNGE_OUT_S + LUNGE_BACK_S + SETTLE_S + 3 * DT);
-  // quick enough for the quickest of them (Quick Jab can be used again after 1.4 s)
+  // quick enough for the quickest of them (Jab can be used again after 1.4 s)
   assert.ok(LUNGE_OUT_S + LUNGE_BACK_S + SETTLE_S < liveMove(moveById("quick_jab"), { v2: true }).cooldown / 2);
   // nothing known of its blow: no lunge, a small spring in place
   assert.ok(poses(made("lunge")).every((p) => !p.off || (p.off.x === 0 && p.off.y === 0)));

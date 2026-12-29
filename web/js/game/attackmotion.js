@@ -7,7 +7,7 @@
 // Every kind of attack has a way of moving, each made by moving the drawings a creature already has (no new art),
 // and attacks of one shape differ by the attack's element or the creature's body plan (motionFor):
 //   a bolt           by its element, since these are what a new player sees every fight:
-//                    plain (Tackle, Quick Jab, Trip)   lunge: the body goes out with its own blow, as far as
+//                    plain (Ram, Jab, Trip)   lunge: the body goes out with its own blow, as far as
 //                                                      LUNGE_REACH, and springs back
 //                    Ember   flip_shot: a back flip (a round body springs up, a floater swings back: hop_shot, drift_shot)
 //                    Grove   whip_shot: lashes forward like the end of a whip and springs back past its spot

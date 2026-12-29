@@ -392,19 +392,19 @@ const move = (id, name, style, power, extra = {}) => ({ id, name, style, kind: K
 const ICON = { attack: "move_attack", guard: "move_guard", boost: "move_boost", heal: "move_heal", terrain: "move_boost" };
 const shop = (id, name, style, power, price, extra = {}) => { const m = move(id, name, style, power, { price, ...extra }); return { icon: ICON[m.kind], ...m }; };
 export const MOVES = [
-  move("tackle", "Tackle", "strike", 40, { from: "all" }),
+  move("tackle", "Ram", "strike", 40, { from: "all" }),
   move("guard", "Guard", "guard", 50, { from: "all" }),
   // Two per element: the second is learned as a juvenile, and hits a wider area a little softer.
   move("cinder", "Cinder", "strike", 45, { element: "ember" }), move("wildfire", "Wildfire", "strike", 55, { element: "ember", stage: "juvenile", aim: "burst" }),
   move("vine", "Vine Whip", "strike", 45, { element: "grove" }), move("overgrowth", "Overgrowth", "strike", 55, { element: "grove", stage: "juvenile", aim: "burst" }),
   move("pebble", "Pebble Toss", "strike", 45, { element: "stone" }), move("rockslide", "Rockslide", "strike", 55, { element: "stone", stage: "juvenile", aim: "column" }),
-  move("zap", "Zap", "strike", 45, { element: "spark" }), move("thunderclap", "Thunderclap", "strike", 55, { element: "spark", stage: "juvenile", aim: "column" }),
+  move("zap", "Jolt", "strike", 45, { element: "spark" }), move("thunderclap", "Thunderclap", "strike", 55, { element: "spark", stage: "juvenile", aim: "column" }),
   move("splash", "Splash", "strike", 45, { element: "tide" }), move("riptide", "Riptide", "strike", 55, { element: "tide", stage: "juvenile", aim: "burst" }),
   move("shade", "Shade", "strike", 45, { element: "dusk" }), move("nightfall", "Nightfall", "strike", 55, { element: "dusk", stage: "juvenile", aim: "column" }),
   // One per body plan, learned as a juvenile.
   move("bounce_back", "Bounce Back", "heal", 30, { species: "blob", stage: "juvenile" }),
   move("focus", "Focus", "power", 30, { species: "biped", stage: "juvenile" }),
-  move("charge", "Charge", "charge", 80, { species: "quad", stage: "juvenile", cast: 0.6 }),
+  move("charge", "Stampede", "charge", 80, { species: "quad", stage: "juvenile", cast: 0.6 }),
   move("tailwind", "Tailwind", "power", 30, { species: "floater", stage: "juvenile", buff: "spd" }),
   // Earned by how you study or fight; any hatched creature can use them.
   move("night_strike", "Night Strike", "strike", 62, { element: "dusk", tag: "night_owl", aim: "column" }),
@@ -417,9 +417,9 @@ export const MOVES = [
   { ...move("resonance", "Resonance", "strike", 60, { price: 90, own: true, aim: "burst" }) },
   { ...move("insight", "Insight", "power", 40, { price: 60 }) },
   { ...move("hoard", "Hoard", "heal", 36, { price: 60 }) },
-  shop("quick_jab", "Quick Jab", "quick", 28, 40, { wait: 0.5 }),
+  shop("quick_jab", "Jab", "quick", 28, 40, { wait: 0.5 }),
   shop("pounce", "Pounce", "quick", 34, 55, { wait: 0.6, aim: "column" }),
-  shop("seeker", "Seeker", "strike", 32, 60, { aim: "homing" }),
+  shop("seeker", "Tracker", "strike", 32, 60, { aim: "homing" }),
   shop("iron_shell", "Iron Shell", "guard", 75, 60),
   shop("war_cry", "War Cry", "power", 45, 70),
   shop("haste", "Haste", "power", 35, 70, { buff: "spd" }),
@@ -453,7 +453,7 @@ export const MOVES = [
   // into a battle, while that prototype is on (NEW_MOVE_IDS below).
   shop("blink_strike", "Blink Strike", "strike", 50, 95, { own: true, proto: "battle_moves_new" }),
   shop("boomerang_dash", "Boomerang Dash", "strike", 46, 90, { own: true, proto: "battle_moves_new" }),
-  shop("zigzag_rush", "Zigzag Rush", "strike", 48, 85, { own: true, proto: "battle_moves_new" }),
+  shop("zigzag_rush", "Zigzag", "strike", 48, 85, { own: true, proto: "battle_moves_new" }),
   shop("ring_around", "Ring Around", "strike", 58, 100, { own: true, proto: "battle_moves_new" }),
   shop("slingshot", "Slingshot", "strike", 52, 90, { own: true, proto: "battle_moves_new" }),
   shop("triple_hop", "Triple Hop", "strike", 44, 95, { own: true, proto: "battle_moves_new" }),
@@ -664,7 +664,7 @@ export const HEAVY_TUNE = {
   sling: { power: 1.7, cooldown: 1.7 }, blink: { power: 1.7, cooldown: 1.5 }, hops: { power: 1.7, cooldown: 1.5 }, // (prototype "battle_moves_new")
 };
 /** Whether a move has a heavy version: attacks, but not the two there for what they do to the other creature (Trip slows
- * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Charge, Thunderhead, Meteor:
+ * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Stampede, Thunderhead, Meteor:
  * simulated, holding them first only lost). */
 export const hasHeavy = (m) => !!m && m.kind === "attack" && m.style !== "delay" && m.style !== "interrupt" && m.style !== "charge";
 // Moves that aren't attacks, with the rebalanced moves (by style): heals give back a little less, and the ground and

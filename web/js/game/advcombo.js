@@ -5,7 +5,7 @@
 // Three rules a player can find out by playing, not a table to learn:
 //   1. Your element's attack leaves its COAT on a foe (fire, wet, roots, charge, dust, oil), for COAT_S. A foe wears one
 //      at a time. By itself a coat does nothing: it waits.
-//   2. A plain attack (Tackle, Charge ...) SPLASHES the coat onto the foes close by, and some of it lies on the ground.
+//   2. A plain attack (Ram, Stampede ...) SPLASHES the coat onto the foes close by, and some of it lies on the ground.
 //   3. Two different coats that meet set each other off, whichever came first, on a foe or on the ground.
 // Every creature has an attack of its element and a plain one, so each can do rule 2 alone. The second coat comes from
 // the place (water wets, coals and lava burn, a broken barrel is full of lamp oil), another creature of the team, an

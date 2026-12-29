@@ -1,9 +1,9 @@
 // How many attacks one foe takes to fall, counted in the Adventure engine itself, one foe at a time.
 //
-// "One attack" here is what a player does most: a normal tap (not a held, heavy one) of a line move, Tackle or the
+// "One attack" here is what a player does most: a normal tap (not a held, heavy one) of a line move, Ram or the
 // creature's own element's first move (Cinder, Splash, Vine whip, Zap, Pebble, Shade: all the same strength), by an
 // ordinary creature as a new player has it (its kind's own numbers: no age, talents or farm food on top).
-//   neutral   Tackle: no element, so no foe resists it and none is weak to it
+//   neutral   Ram: no element, so no foe resists it and none is weak to it
 //   strong    the creature's own element's move against a foe weak to that element (x1.5, and x1.1 for its own element)
 //   resisted  the same move against a foe that resists that element (x0.67, and x1.1)
 // The far and close-up foes (advfoes.js ROLE_TUNE) are tuned with this, by the rules everyone plays (real-rules.mjs),
