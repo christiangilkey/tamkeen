@@ -24,3 +24,9 @@ means our code; far below it means the phone itself (graphics, heat, another app
 `parts`: where our work went (`water.tide 3100 ms x20`; a part inside another counts in both). `states`: what the fight was
 doing. `notes`: saves and files loaded around it. `put`, `get`: pictures made and read dot by dot [times, thousand dots].
 `heap`, `canvases`: memory in MB before and after. `long`: what the browser itself named.
+
+## The same fight, measured on this PC
+
+`node tools/phone_lag/fight-cost.mjs <phone test copy> <name> cpu=4 words=48 area=shore` plays a boss fight by itself in a
+phone-sized browser and prints the longest frame, the slow spells and the forced layouts by their place in the code (it
+fails when there are too many a second), and whether the page is back as it was after leaving. One browser run at a time.

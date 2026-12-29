@@ -45,7 +45,7 @@
   // ---------- what the game is doing ----------
   /** The battle hands itself over once as it opens (make.mjs puts the call in): `state()` a short line of what is going on. */
   function join(state, parts) { game = state; note("battle", "opens"); wrap(parts); }
-  function stateNow() { let s = ""; try { s = game ? game() : ""; } catch { s = "?"; } if (!s) s = (location.hash || "").replace(/[^#/a-z-].*$/, "").slice(0, 24); if (document.querySelector(".rv-show, .rv-show ~ *")) s += " card"; return s; }
+  function stateNow() { let s = ""; try { s = game ? game() : ""; } catch { s = "?"; } if (!s) s = (location.hash || "").replace(/[^#/a-z-].*$/, "").slice(0, 24); if (document.getElementsByClassName("rv-show").length) s += " card"; return s; }
   const heap = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0);
 
   // ---------- slow spells ----------
