@@ -48,7 +48,7 @@ export default {
     "h_asp": "le and la stay whole before this h",
     "m": "Masculine", "f": "Feminine", "n": "Neuter", "mf": "Masculine or feminine", "c": "Common gender",
     "going": "going on or repeated", "done_once": "done once, finished", "g1": "Group 1 (u-verb)", "g2": "Group 2 (ru-verb)",
-    "with_obj": "yes, with {0}", "no_obj": "no, with {0}", "splits": "The first part goes to the end: {0}", "stays": "doesn't change",
+    "i_adj": "い-adjective", "na_adj": "な-adjective", "with_obj": "yes, with {0}", "no_obj": "no, with {0}", "splits": "The first part goes to the end: {0}", "stays": "doesn't change",
     "focus_actor": "the doer", "focus_object": "the thing it is done to", "focus_locative": "the place", "focus_directional": "where it is going",
     "focus_benefactive": "who it is for", "focus_instrument": "the tool", "focus_local": "the place",
     "deponent": "looks passive, means active", "semi-deponent": "looks passive in the past, means active", "impersonal": "only used with it"

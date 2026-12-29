@@ -113,7 +113,9 @@ function fromTable(lang, kind, entry) {
     else if (how === "word") out[field] = shown + (reading ? ` {~${reading}}` : "");
     else if (how === "reading" && reading) out[field] = reading;
   }
-  const g = kind === "noun" ? genderOf(words) : "";
+  // (a noun with a feminine of its own, médico and médica, is the masculine; dentista, dentiste is said of both)
+  const both = { it: /^\p{L}+(ista|cida)$/u, pt: /^\p{L}+(ista|ante|ente|cida)$/u, ca: /^\p{L}+(ista|cida)$/u, fr: /^\p{L}+(iste|cide)$/u }[lang];
+  const g = kind !== "noun" ? "" : genderOf(words) || (["es", "fr", "it", "pt", "ca", "de"].includes(lang) && rows.some((r) => r[0] === "feminine") ? "m" : both && both.test(shown) ? "mf" : "");
   delete out.gender;
   if (g) out.gender = g;
   return { out, words, rows, root, reading };
@@ -121,6 +123,19 @@ function fromTable(lang, kind, entry) {
 const row = (rows, label) => { const r = rows.find(([l]) => l === label); return r ? r[1] : ""; };
 /** The form the file lists with a line that matches. */
 const formBy = (lines, re) => { const hits = [...new Set(lines.filter(([, l]) => re.test(l)).map(([f]) => f))]; return hits.length === 1 ? hits[0] : ""; };
+
+/** Up to two forms the file lists with a line that matches, as they are shown: "plurals, plurals". */
+const listed = (lines, re, n = 2) => [...new Set(lines.filter(([, l]) => re.test(l)).map(([f]) => f))].slice(0, n);
+/** A plural the entry itself doesn't give, from the file's list of forms ("maisons: plural of maison"). */
+const pluralFrom = (out, lines) => { if (!out.plural) { const p = listed(lines, /^plural of /, 2); if (p.length === 1) out.plural = p[0]; } };
+/** The same for an adjective: its feminine, and "grands, grandes". */
+function agreeing(out, lines, rows = []) {
+  const f = listed(lines, /^feminine singular of |^feminine of /, 2), mp = listed(lines, /^masculine plural of /, 2), fp = listed(lines, /^feminine plural of /, 2);
+  const both = listed(lines, /^(masculine and feminine |masculine\/feminine )?plural of /, 2);
+  if (!out.feminine && f.length === 1) out.feminine = f[0];
+  const m = row(rows, "masculine plural") || (mp.length === 1 ? mp[0] : ""), g = row(rows, "feminine plural") || (fp.length === 1 ? fp[0] : "");
+  if (m && g) out.plurals = `${m}, ${g}`; else if (!out.plurals && both.length === 1 && !m && !g) out.plurals = both[0];
+}
 
 // Romance verbs: only "regular" when every form the file gives is the regular one, by the endings below, spelling aside.
 const ROMANCE = {
@@ -170,15 +185,18 @@ const JA_A = { う: "わ", く: "か", ぐ: "が", す: "さ", つ: "た", ぬ: 
 
 const RULES = {
   ar: {
-    verb({ out, root }) {
+    verb({ out, root, shown }) {
       if (!/^[IVX]+$/.test(String(out.form || "").replace(/^form /, ""))) delete out.form; else out.form = out.form.replace(/^form /, "");
-      const r = root.split(/\s+/).filter(Boolean);
+      if (!out.present && !out.form && !/^لَيْسَ$/.test(shown.normalize("NFC"))) delete out.past; // (a word like لي, no verb)
+      const r = arabicRoot(root).split(" ").filter(Boolean), f = out.form || "I";
       if (r.length === 3) {
         const weak = (c) => /[ويا]/.test(c), t = [];
-        if (r[1] === r[2]) t.push("doubled");
-        if (weak(r[0])) t.push("weak_first");
+        // (in the forms with a doubled or long middle, II, III, V, VI, a weak middle letter is a full one: تَكَوَّنَ)
+        const loose = /^(I|IV|VII|VIII|X)$/.test(f);
+        if (r[1] === r[2] && loose) t.push("doubled");
+        if (weak(r[0]) && /^(I|VIII)$/.test(f)) t.push("weak_first");
         // (قوي: a middle و is a full letter when the last one is weak)
-        if (weak(r[1]) && !weak(r[2]) && r[1] !== r[2]) t.push("hollow");
+        if (loose && weak(r[1]) && !weak(r[2]) && r[1] !== r[2]) t.push("hollow");
         if (weak(r[2])) t.push("weak_last");
         if (t.length) out.type = t.join(" ");
       }
@@ -195,15 +213,17 @@ const RULES = {
       if (split && shown.startsWith(split[2])) out.separable = `${split[1]} … ${split[2]}`;
       if (third) out.third_person = `er ${third}`;
       if (out.past) out.past = `er ${out.past.split(",")[0]}`;
+      if (/^(haben|sein)$/.test(shown)) out.auxiliary = shown;
       const aux = (out.auxiliary || "").split(/,\s*/).filter(isUml);
       if (out.participle && aux.length) { out.participle = `${aux.map((a) => (a === "sein" ? "ist" : "hat")).join(" / ")} ${out.participle.split(",")[0]}`; delete out.auxiliary; }
       if (out.past_subjunctive) out.past_subjunctive = `er ${out.past_subjunctive.split(",")[0]}`;
     },
     noun({ out, words, shown }) {
       delete out.article; delete out.exception;
+      if (!out.gender && words.includes("plural")) { out.article = `die ${shown}`; out.exception = "{plural_only}"; delete out.genitive; }
       if (DE_ART[out.gender]) out.article = `${DE_ART[out.gender]} ${shown}`;
       if (out.plural) out.plural = out.plural.split(", ").map((p) => `die ${p}`).join(", ");
-      if (out.genitive && out.gender) out.genitive = `${out.gender === "f" ? "der" : "des"} ${out.genitive.split(", ")[0]}`;
+      if (out.genitive && out.gender !== "f") out.genitive = `des ${out.genitive.split(", ")[0]}`; else delete out.genitive; // (die Frau, der Frau: never changes)
       if (out.gender === "m" && words.includes("weak")) out.exception = "{weak_n}";
     },
     adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = out.compare.split(", ")[0] + (b ? `, ${b}` : ""); },
@@ -223,13 +243,21 @@ const RULES = {
       if (fut && type === "irr" && accentsOff(fut) !== `${accentsOff(shown).replace(/e$/, "")}ai`) out.future = `${vowel(fut) ? "j'" : "je "}${fut}`; else delete out.future;
       if (base === shown) delete out.type;
     },
-    noun({ out, shown, rows }) {
+    noun({ out, shown, rows, lines }) {
       delete out.article;
+      pluralFrom(out, lines);
+      if (!out.plural && out.gender && /[sxz]$/.test(shown)) out.plural = shown; // (le temps, les temps)
       if (out.gender) out.article = out.gender === "mf" ? `un ${shown}, une ${shown}` : `${out.gender === "f" ? "une" : "un"} ${shown}`;
       if (out.plural) out.plural = `des ${out.plural.split(", ")[0]}`;
       partner(out, rows, "un", "une");
     },
-    adj({ out, words, shown }) { if (!out.feminine && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`; },
+    adj({ out, words, shown, lines, rows }) {
+      const known = { bon: "meilleur, le meilleur", mauvais: "pire, le pire" }[shown];
+      if (out.compare) { if (known) out.compare = known; else delete out.compare; }
+      agreeing(out, lines, rows);
+      if (out.plurals && !/, /.test(out.plurals) && out.feminine && out.feminine !== shown) out.plurals += `, ${out.feminine}s`;
+      if (!out.feminine && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`;
+    },
   },
   it: {
     verb({ out, shown }) {
@@ -238,7 +266,7 @@ const RULES = {
       const type = romanceType("it", shown, { present: out.present, participle: out.participle, subjunctive: out.subjunctive, past: (out.past || "").split(",")[0], future: "" });
       if (type) out.type = type;
       const aux = (out.auxiliary || "").split(", ").filter((a) => /^(avere|essere)$/.test(a));
-      if (out.participle && aux.length) { out.participle = `${aux.map((a) => (a === "essere" ? "sono" : "ho")).join(" / ")} ${out.participle.split(", ")[0]}`; delete out.auxiliary; }
+      if (out.participle && aux.length) { out.participle = `${[...new Set(aux)].map((a) => (a === "essere" ? "sono" : "ho")).join(" / ")} ${out.participle.split(", ")[0]}`; delete out.auxiliary; }
       if (out.present) out.present = `${out.present.split(", ")[0]} {p1}`;
       if (out.subjunctive) out.subjunctive = `che io ${out.subjunctive.split(", ")[0]}`;
       if (out.past) out.past = `${out.past.split(", ")[0]} {p1}`;
@@ -247,17 +275,18 @@ const RULES = {
     noun({ out, shown, rows, lines }) {
       const fp = row(rows, "feminine plural"), g = out.gender;
       delete out.article;
+      if (!fp) pluralFrom(out, lines);
       const plural = (out.plural || "").split(", ")[0] || "";
       if (g && g !== "mf") out.article = italianArticle(g, shown);
       if (plural) out.plural = `${g === "f" ? "le " : g === "m" ? `${/^(lo |l')/.test(out.article) ? "gli" : "i"} ` : ""}${plural}`;
       else if (fp && g === "m") out.plural = `le ${fp}`;
       partner(out, rows, (w) => italianArticle("m", w), (w) => italianArticle("f", w));
-      void lines;
     },
-    adj({ out, rows, words, shown }) {
+    adj({ out, rows, words, shown, lines }) {
       const f = row(rows, "feminine"), mp = row(rows, "masculine plural") || row(rows, "plural"), fp = row(rows, "feminine plural");
       if (!f && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`;
       if (mp) out.plurals = fp ? `${mp}, ${fp}` : mp;
+      agreeing(out, lines, rows);
     },
   },
   pt: {
@@ -265,17 +294,17 @@ const RULES = {
       const type = romanceType("pt", shown, { present: out.present, participle: (out.participle || "").split(",")[0], subjunctive: out.subjunctive, past: out.past });
       if (type) out.type = type;
       const p3 = formBy(lines, /^third-person singular preterite/), ger = formBy(lines, /^gerund/), fs = formBy(lines, /^first\/third-person singular future subjunctive/);
+      const alike = !p3 && !!out.past && lines.some(([f, l]) => f === out.past && /^first\/third-person singular preterite/.test(l)); // (eu disse, ele disse)
       if (out.present) out.present += " {p1}";
-      if (out.past) out.past = p3 ? `${out.past}, ${p3} {p13}` : `${out.past} {p1}`;
+      if (out.past) out.past = p3 ? `${out.past}, ${p3} {p13}` : `${out.past} ${alike ? "{p13}" : "{p1}"}`;
       if (out.subjunctive) out.subjunctive = `que eu ${out.subjunctive}`;
       if (ger) out.gerund = ger; else delete out.gerund;
       if (fs) out.future_subjunctive = `quando eu ${fs}`; else delete out.future_subjunctive;
     },
-    noun({ out, shown, rows }) { article(out, shown, "o", "a", "os", "as"); partner(out, rows, "o", "a"); },
-    adj({ out, words, shown, rows }) {
+    noun({ out, shown, rows, lines }) { pluralFrom(out, lines); article(out, shown, "o", "a", "os", "as"); partner(out, rows, "o", "a"); },
+    adj({ out, words, shown, rows, lines }) {
+      agreeing(out, lines, rows);
       if (!out.feminine && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`;
-      const mp = row(rows, "masculine plural"), fp = row(rows, "feminine plural");
-      if (mp && fp) out.plurals = `${mp}, ${fp}`;
       if (out.compare && !/^(melhor|pior|maior|menor)/.test(out.compare)) delete out.compare;
     },
   },
@@ -289,29 +318,32 @@ const RULES = {
       if (out.subjunctive) out.subjunctive = `que jo ${out.subjunctive}`;
       if (out.past) out.past += " {p1}";
     },
-    noun({ out, shown, rows }) {
+    noun({ out, shown, rows, lines }) {
+      pluralFrom(out, lines);
       article(out, shown, "el", "la", "els", "les", (a, w) => (/^h?[aeiouàèéíòóú]/i.test(w) && !(a === "la" && /^h?[iu]/i.test(w)) ? "l'" : ""));
       partner(out, rows, "", "");
     },
-    adj({ out, words, shown, rows }) {
+    adj({ out, words, shown, rows, lines }) {
+      if (!row(rows, "masculine plural") && row(rows, "feminine plural")) delete out.plurals;
+      agreeing(out, lines, rows);
       if (!out.feminine && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`;
-      const mp = row(rows, "masculine plural"), fp = row(rows, "feminine plural");
-      if (mp && fp) out.plurals = `${mp}, ${fp}`; else if (!mp && fp) delete out.plurals;
     },
   },
   en: {
     verb({ out, lines, shown, rows }) {
+      if (shown === "be") { Object.assign(out, { type: "irr", present: "I am, he is, they are", past: "was, were", participle: "been" }); return; }
       const both = formBy(lines, /^simple past and past participle/);
       const past = row(rows, "past") || formBy(lines, /^simple past\b(?! and)/) || both, part = row(rows, "past participle") || formBy(lines, /^past participle\b/) || both || (row(rows, "past") && row(rows, "past"));
-      if (past) out.past = past; if (part && past) out.participle = part;
+      if (past) out.past = past; if (part && past && !MODAL.test(shown)) out.participle = part; else delete out.participle;
       if (past && part) out.type = past === part && plainPast(shown).includes(past) ? "reg" : "irr";
       const s = formBy(lines, /^third-person singular simple present/);
       if (s && s !== `${shown}s`) out.third_person = s; else delete out.third_person;
     },
-    adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = [out.compare.split(", ")[0], b.split(", ")[0]].filter(Boolean).join(", "); },
+    noun({ out, lines }) { if (!out.plural) { const p = listed(lines, /^plural of /, 2); if (p.length === 1) out.plural = p[0]; } },
+    adj({ out, rows }) { const b = row(rows, "superlative"); if (/ /.test(out.compare || "")) delete out.compare; if (out.compare) out.compare = [out.compare.split(", ")[0], b.split(", ")[0]].filter(Boolean).join(", "); },
   },
   ru: {
-    verb({ out, words, rows, lines }) {
+    verb({ out, words, rows, lines, entry }) {
       const pf = words.some((w) => /^perfective/.test(w)), ipf = words.some((w) => /^imperfective/.test(w));
       delete out.aspect; delete out.aspect_partner;
       if (pf !== ipf) out.aspect = pf ? "{done_once}" : "{going}";
@@ -321,16 +353,12 @@ const RULES = {
       if (i && you) out.present = `я ${i}, ты ${you}`; else delete out.present;
       const m = formBy(lines, /^masculine singular past/), f = formBy(lines, /^feminine singular past/);
       if (m && f && f !== `${m}а`) out.past = `${m}, ${f}`; else delete out.past;
-      if (cmd) out.command = cmd; else delete out.command;
+      if (cmd && !/^(мо́?чь|сто́?ить)$/.test(entry[0])) out.command = cmd; else delete out.command;
     },
-    noun({ out, words }) {
-      delete out.animate;
-      if (words.some((w) => /(^| )animate/.test(w))) out.animate = "animate"; // (said only for people and animals: it changes the accusative)
-      delete out.animate;
-    },
+    noun({ out }) { delete out.animate; },
     adj({ out, rows, lines }) {
       const c = row(rows, "comparative").replace(/\([^)]*\)/g, "").trim();
-      if (c) out.compare = c; else delete out.compare;
+      if (c && !/^of /.test(c)) out.compare = c; else delete out.compare;
       const m = formBy(lines, /^short masculine singular/), f = formBy(lines, /^short feminine singular/);
       if (m && f) out.short_form = `${m}, ${f}`; else delete out.short_form;
       delete out.feminine;
@@ -358,10 +386,10 @@ const RULES = {
       const i = /い$/.test(shown) && !!row(rows, "adverbial").endsWith("く"), na = /な$/.test(row(rows, "adnominal"));
       delete out.type;
       if (i) {
-        out.type = "い-adjective";
+        out.type = "i_adj";
         const s = /^(いい|良い)$/.test(shown) ? "よ" : shown.slice(0, -1);
         out.past = `${s}かった`; out.negative = `${s}くない`;
-      } else if (na) { out.type = "な-adjective"; }
+      } else if (na) { out.type = "na_adj"; }
     },
   },
   ko: {
@@ -369,14 +397,23 @@ const RULES = {
     noun({ out, extra }) { delete out.hanja; const h = String(extra || "").split("|").find((x) => /\p{Script=Han}/u.test(x)); if (h) out.hanja = h; },
   },
   fa: {
-    verb({ out, shown }) { if (/ن$/.test(shown) && !/ /.test(shown)) out.past_stem = shown.replace(/ن$/, ""); },
+    verb({ out, shown }) {
+      delete out.past_stem; delete out.present;
+      if (!/[دت]ن$/.test(shown) || / /.test(shown)) { delete out.present_stem; return; }
+      out.past_stem = shown.replace(/ن$/, "");
+      // "I do": می + the present stem + م; a stem that ends in a vowel (گو gu, آ) gets a ی first.
+      const [, stem = "", said = ""] = /^(\S+?)(?: \{~([^}]*)\})?(?:,|$)/.exec(out.present_stem || "") || [], bare = stem.replace(/[\u064b-\u0652]/g, "");
+      const own = { "داشتن": "دارم", "بودن": "هستم", "هستن": "هستم", "خواستن": "می‌خواهم" }[shown];
+      if (own) out.present = own;
+      else if (bare && (said || !/و$/.test(bare))) out.present = `می‌${bare}${/[uūoōâā]$/.test(said) || /[اآ]$/.test(bare) ? "ی" : ""}م`;
+    },
     noun({ out }) { if (out.plural) out.plural = out.plural.split(", ")[0]; },
     adj({ out, rows }) { const c = rows.filter(([l]) => l === "comparative").pop(), s = rows.filter(([l]) => l === "superlative").pop(); if (c) out.compare = [c, s].filter(Boolean).map((r) => noted([r[0], r[1], (r[2] || "").split("/").pop()])).join(", "); },
   },
   hi: {
-    verb({ out, lines }) { const m = formBy(lines, /^perfective direct masculine singular/), f = formBy(lines, /^perfective feminine singular/); if (m) out.past = f ? `${m}, ${f}` : m; const hm = formBy(lines, /^habitual direct masculine singular/), hf = formBy(lines, /^habitual feminine singular/); if (hm && hf) out.present = `${hm}, ${hf}`; },
-    noun({ out, lines, shown }) { const p = formBy(lines, /^direct plural/), o = formBy(lines, /^oblique singular/), op = formBy(lines, /^oblique plural/); if (p) out.plural = p; else delete out.plural; if (op) out.oblique = `${o || (p && out.gender === "m" && /ा$/.test(shown) ? p : shown)}, ${op}`; else delete out.oblique; },
-    adj({ out, lines, shown }) { const f = formBy(lines, /feminine singular$/), p = formBy(lines, /^direct masculine plural/); if (f && p) out.agrees = `${shown}, ${p}, ${f}`; },
+    verb({ out, lines, shown }) { if (shown === "जाना") { out.past = "गया, गई"; out.present = "जाता, जाती"; return; } const m = formBy(lines, /^perfective direct masculine singular/), f = formBy(lines, /^perfective feminine singular/); if (m) out.past = f ? `${m}, ${f}` : m; const hm = formBy(lines, /^habitual direct masculine singular/), hf = formBy(lines, /^habitual feminine singular/); if (hm && hf) out.present = `${hm}, ${hf}`; },
+    noun({ out, lines, shown }) { const p = formBy(lines, /^direct plural/) || (out.gender === "m" && !/[ाआ]$/.test(shown) && lines.some(([, l]) => /^oblique plural/.test(l)) ? `${shown} {same}` : ""), o = formBy(lines, /^oblique singular/), op = formBy(lines, /^oblique plural/); if (p) out.plural = p; else delete out.plural; if (op) out.oblique = `${o || (formBy(lines, /^direct plural/) && out.gender === "m" && /ा$/.test(shown) ? p : shown)}, ${op}`; else delete out.oblique; },
+    adj({ out, lines, shown }) { const f = formBy(lines, /^direct feminine singular/), p = formBy(lines, /^direct masculine plural/); if (f && p) out.agrees = `${shown}, ${p}, ${f}`; },
   },
   tl: {
     verb({ out, shown, words, rows }) {
@@ -387,6 +424,9 @@ const RULES = {
       const other = rows.filter(([l]) => / focus$/.test(l) && l !== f && l !== "locative focus").slice(0, 2);
       if (other.length) out.other_focus = other.map((r) => `${r[1]} {focus_${r[0].split(" ")[0]}}`).join(", "); else delete out.other_focus;
     },
+    noun({ out }) { delete out.root; },
+    // (maganda + ng, malalim + na: magandang babae, mataas na bahay)
+    adj({ out, shown }) { if (/^\p{L}+$/u.test(shown)) out.linking = /n$/i.test(shown) ? `${shown}g` : /[aeiouáàâéèêíìîóòôúùû]$/i.test(shown) ? `${shown}ng` : `${shown} na`; },
   },
   ceb: {
     verb({ out, rows, words }) {
@@ -396,30 +436,53 @@ const RULES = {
       if (object.length) out.other_focus = object.join(", ");
       delete out.type; void words;
     },
+    adj({ out, shown }) { out.linking = `${shown} nga`; },
   },
   th: {},
   la: {
     verb({ out, shown, rows, words }) {
       const p = ["present infinitive", "perfect active", "supine"].map((l) => row(rows, l)).filter(Boolean);
       if (p.length) out.parts = [shown, ...p].join(", "); else delete out.parts;
-      const c = words.find((w) => / conjugation$/.test(w)); if (c) out.conjugation = c.replace(/ conjugation$/, "");
+      const c = words.find((w) => / conjugation$/.test(w)); if (c) out.conjugation = ORDINAL[c.replace(/ conjugation$/, "")] || ""; if (!out.conjugation) delete out.conjugation;
       if (c === "irregular conjugation") { out.type = "irr"; delete out.conjugation; } else delete out.type;
       const d = words.find((w) => /^(semi-)?deponent$|^impersonal$/.test(w)); if (d) out.type = d;
     },
-    noun({ out, shown, rows }) { const g = row(rows, "genitive"); if (g) out.genitive = `${shown}, ${g}`; if (out.declension) out.declension = out.declension.replace(/ declension$/, ""); },
+    noun({ out, shown, rows }) { const g = row(rows, "genitive"); if (g) out.genitive = `${shown}, ${g}`; out.declension = ORDINAL[(out.declension || "").replace(/ declension$/, "")] || ""; if (!out.declension) delete out.declension; },
     adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = [out.compare.split(", ")[0], b].filter(Boolean).join(", "); },
   },
-  zh: {},
+  zh: {
+    // (個／个: as the card is written)
+    noun({ out, line, card, shown }) { if (out.measure && String(card.text || "").trim() !== shown && line === "") out.measure = out.measure.replace(/(\S+?)／(\S+?)(?=,|$)/g, "$2"); },
+  },
 };
+const ORDINAL = { first: "1", second: "2", third: "3", fourth: "4", fifth: "5" };
+const MODAL = /^(can|will|may|must|shall|might|could|would|should)$/;
+/** An Arabic root as three or four letters with spaces between, or "" (the file has a few that aren't one). */
+function arabicRoot(s) {
+  const l = [...String(s || "").replace(/[\s\u064b-\u0652]+/g, "")];
+  return (l.length === 3 || l.length === 4) && l.every((c) => /[\u0621-\u064a]/.test(c)) ? l.join(" ") : "";
+}
+/** Hindi forms in the file's list have lost their dots (लडके for लड़के): put back from the word itself. */
+function dotted(form, word) {
+  const w = [...String(word).normalize("NFD")], out = [];
+  let i = 0;
+  for (const ch of String(form).normalize("NFD")) {
+    if (i >= 0 && w[i] === ch) { out.push(ch); i++; if (w[i] === "\u093c") { out.push(w[i]); i++; } } else { out.push(ch); i = -1; }
+  }
+  return out.join("").normalize("NFC");
+}
 
 function koreanVerb({ out, shown, rows, entry }) {
+  // (to be, and not to be: their polite forms are their own)
+  const be = { "이다": ["이에요 / 예요", "이었어요 / 였어요", "인"], "아니다": ["아니에요", "아니었어요", "아닌"] }[shown];
   const inf = row(rows, "infinitive"), seq = row(rows, "sequential"), adj = entry[1] === "adj";
   for (const k of ["type", "polite", "past", "before_noun", "linking"]) delete out[k];
+  if (be) { Object.assign(out, { type: "irr", polite: be[0], past: be[1], before_noun: be[2] }); return; }
   if (!inf || !shown.endsWith("다")) return;
   const stem = shown.slice(0, -1), end = hangul(stem.slice(-1)), last = hangul(inf.slice(-1));
   if (!end || !last) return;
   const irr = /하$/.test(stem) || (end.t ? !inf.startsWith(stem) : /르$/.test(stem) && /[라러]$/.test(inf) && hangul(inf.slice(-2, -1)) && hangul(inf.slice(-2, -1)).t === 8);
-  out.type = irr ? `irr changes=${inf}` : "reg";
+  out.type = irr ? `irr changes=${inf}` : end.v === 18 && end.t === 0 ? `reg changes=${inf}` : "reg"; // (크다: 커)
   out.polite = `${inf}요`;
   const past = withFinal(inf, 20);
   if (past) out.past = `${past}어요`;
@@ -430,7 +493,7 @@ function koreanVerb({ out, shown, rows, entry }) {
 }
 const plainPast = (w) => [edPlain(w), `${w}${w.slice(-1)}ed`];
 const edPlain = (w) => (/e$/.test(w) ? `${w}d` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ied` : `${w}ed`);
-const italian = (w) => w.replace(/^(.+)(.)$/u, (_, a, b) => accentsOff(a) + b.normalize("NFC")).replace(/^(.)$/u, "$1");
+const italian = (w) => (/^(hò|sò|stò|dò|fò|vò|sù)$/.test(w) ? accentsOff(w) : w.replace(/^(.+)(.)$/u, (_, a, b) => accentsOff(a) + b.normalize("NFC")).replace(/^(.)$/u, "$1")); // (io ho, io so)
 const italianArticle = (g, w) => (/^h?[aeiou]/i.test(accentsOff(w)) ? `l'${w}` : g === "f" ? `la ${w}` : /^(s[^aeiou]|z|gn|ps|pn|x|y)/i.test(w) ? `lo ${w}` : `il ${w}`);
 function article(out, w, m, f, ms, fs, elide = () => "") {
   delete out.article;
@@ -485,10 +548,21 @@ export function factsOf(lang, entry, { lines = [], line = "", card = {}, plural 
     const kana = lang === "ja" && /^[ぁ-んー]+$/.test(shown) && /^(\p{Script=Han}+)([ぁ-ん]+)$/u.exec(String(card.text || "").trim());
     if (kana && shown.endsWith(kana[2]) && shown.length > kana[2].length) { got.reading = shown; shown = w = String(card.text).trim(); }
     const rule = (RULES[lang] || {})[k];
-    if (rule) rule({ ...got, lines, shown, entry, extra: entry[3], card });
+    const forms = lang === "hi" ? lines.map(([x, l]) => [dotted(x, shown), l]) : lines;
+    if (rule) rule({ ...got, lines: forms, line, shown, entry, extra: entry[3], card });
     t = got.out;
+    if (lang === "ar") {
+      let r = arabicRoot(got.root);
+      // (قَالَ has ق ي ل in the file, but يَقُولُ says ق و ل: the present shows a weak middle letter)
+      const now = k === "verb" && /^I?$/.test(t.form || "") && /^\S (\S) \S$/.exec(r) && /^ي\u064e?\S\S?([وي])\u0652?\S/.exec(String(t.present || "").normalize("NFC"));
+      if (now && /[وي]/.test(r[2]) && now[1] !== r[2]) r = r.slice(0, 2) + now[1] + r.slice(3); if (r) t.root = r; else delete t.root;
+    }
+    // (Wiktionary's own mark for an old or rare form: челове́ки^*)
+    for (const x of Object.keys(t)) t[x] = t[x].replace(/\^\*?/g, "");
   }
   if (matchKey(said, lang) === matchKey(w, lang) && !/^(plural|feminine)/.test(f)) f = "";
   const e = k === "verb" ? (String(card.meaning || "").trim() ? englishVerb(card.meaning) : englishVerb(...(entry[2] || []).slice(0, 2))) : ""; // (a card that says "I eat" already needs no more)
+  // A verb, a noun or an adjective nothing is known of isn't filled in: the AI may be asked, or the learner writes.
+  if (k !== "other" && !f && !Object.keys(t).length) return null;
   return cleanNotes({ v: 1, w, k, p: entry[1], ...(f ? { f } : {}), ...(f && e ? { e } : {}), t });
 }

@@ -11,7 +11,7 @@
 
 import { feature } from "./prototype.js";
 import { GRAMMAR_CHUNK, askItem, dictionarySays, estimateTokens, grammarPrompt, readGrammar } from "./grammarai.js";
-import { lacksNotes, wikiNotes } from "./grammarwiki.js";
+import { fillable, lacksNotes, wikiNotes } from "./grammarwiki.js";
 import { notesOf, refill, storeNotes } from "./lexicon/grammarrecord.js";
 import { kindOf } from "./lexicon/grammarfacts.js";
 import { inPicks } from "./review/folderpicks.js";
@@ -141,30 +141,37 @@ function keep() {
 }
 const kept = (store) => { try { const r = JSON.parse(store.getItem(RUN_KEY) || "null"); return r && r.v === 1 && Array.isArray(r.wiki) && Array.isArray(r.ai) && Array.isArray(r.failed) ? r : null; } catch { return null; } };
 
-/** The cards a run would do: those of the language being learned without grammar notes, in the folders picked ([]: all). */
-export const cardsFor = (cards, picks = []) => cards.filter((v) => lacksNotes(v) && (!picks.length || inPicks(v, picks)));
+/** The cards a run would do: those of the language being learned without grammar notes, in the folders picked ([]: all);
+ *  `more`: also those that have some, and that the AI was never asked about. */
+export const cardsFor = (cards, picks = [], { more = false } = {}) => cards.filter((v) => (lacksNotes(v) || (more && fillable(v) && askItem(v))) && (!picks.length || inPicks(v, picks)));
 
 /**
- * What a run would do, before it starts, worked out for real on this device: {cards, wiki, choose, ai, cents, tokens}.
+ * What a run would do, before it starts, worked out for real on this device: {cards, any, wiki, choose, ai, cents, tokens}.
+ * `any`: how many something would be tried for, with the AI.
  * `wiki`: how many the dictionary has; `ai`: how many the AI would be asked about; null when the dictionary isn't here.
  */
 export async function planRun(cards, lang, { onProgress = () => {}, stopped = () => false } = {}) {
   const p = await app();
   const cfg = p.config(), ctx = contextOf(lang, cfg);
-  const out = { cards: cards.length, noFile: false, wiki: 0, choose: 0, ai: 0, none: 0, cents: null, tokens: 0, plan: !!cfg.plan, ready: p.aiReady() };
+  const out = { cards: cards.length, noFile: false, any: 0, wiki: 0, choose: 0, ai: 0, none: 0, cents: null, tokens: 0, plan: !!cfg.plan, ready: p.aiReady() };
   const items = [], later = [];
   for (let i = 0; i < cards.length; i += WIKI_CHUNK) {
     if (stopped()) return null;
     const part = cards.slice(i, i + WIKI_CHUNK);
     const got = await p.wiki(part, lang, { pause: () => p.wait(0) });
-    if (!got) { out.noFile = true; items.push(...cards.map((c) => askItem(c, { lang })).filter(Boolean)); break; }
+    if (!got) { out.noFile = true; items.push(...cards.map((c) => askItem(c, { lang })).filter(Boolean)); out.any = items.length; break; }
     for (const g of got) {
-      if (g.grammar) { out.wiki++; const it = askItem({ ...g.card, grammar: g.grammar }, { lang }); if (it) items.push(it); }
-      else if (g.choices) { out.choose++; const ch = withKinds(g.choices); items.push(askItem(g.card, { choices: ch, lang }));
+      if (g.grammar) {
+        const it = askItem({ ...g.card, grammar: g.grammar }, { lang }), fresh = g.grammar !== (g.card.grammar || "");
+        if (fresh) out.wiki++;
+        if (it) items.push(it);
+        if (fresh || it) out.any++;
+      }
+      else if (g.choices) { out.choose++; out.any++; const ch = withKinds(g.choices); items.push(askItem(g.card, { choices: ch, lang }));
         // (and once it is known which word it is, what that one lacks: a second question, in the price too)
         const then = askItem({ ...g.card, grammar: storeNotes({ v: 1, w: ch[0].w, k: ch[0].k }) }, { lang });
         if (then) later.push(then); }
-      else { out.none++; items.push(askItem(g.card, { lang })); }
+      else { const it = askItem(g.card, { lang }); if (it) { items.push(it); out.any++; } if (!g.card.grammar) out.none++; }
     }
     onProgress(Math.min(cards.length, i + WIKI_CHUNK));
     await p.wait(0);

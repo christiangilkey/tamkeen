@@ -16,9 +16,9 @@ import { takeAutoNotes, vocabFromDefinition } from "./languages.js";
 const SKIP = new Set(["the", "and", "for", "with", "from", "into", "something", "someone", "one", "that", "this", "used", "sth", "to", "of", "a", "an", "be", "in", "on", "or", "i", "he", "she", "it", "you", "they", "we", "my"]);
 const PAST = { went: "go", was: "be", were: "be", is: "be", are: "be", am: "be", been: "be", had: "have", has: "have", did: "do", does: "do", said: "say", saw: "see", ate: "eat", came: "come", gave: "give", took: "take",
   made: "make", knew: "know", thought: "think", told: "tell", left: "leave", felt: "feel", brought: "bring", spoke: "speak", wrote: "write", got: "get", put: "put", heard: "hear", slept: "sleep", died: "die", could: "can" };
-const root = (w) => PAST[w] || (w.length > 4 ? w.replace(/(ied|ies)$/, "y").replace(/(ing|ed|es|s)$/, "") : w.replace(/s$/, ""));
+const root = (w) => (Object.hasOwn(PAST, w) ? PAST[w] : "") || (w.length > 4 ? w.replace(/(ied|ies)$/, "y").replace(/(ing|ed|es|s)$/, "") : w.replace(/s$/, ""));
 const wordsOf = (s) => new Set((String(s || "").toLowerCase().replace(/[⟦⟧]/g, "").match(/[a-z]+/g) || [])
-  .flatMap((w) => (w === "be" || PAST[w] === "be" ? ["be"] : SKIP.has(w) ? [] : [root(w)])).map((w) => w.replace(/(.)\1$/, "$1").replace(/e$/, "")));
+  .flatMap((w) => (w === "be" || (Object.hasOwn(PAST, w) && PAST[w] === "be") ? ["be"] : SKIP.has(w) ? [] : [root(w)])).map((w) => w.replace(/(.)\1$/, "$1").replace(/e$/, "")));
 
 /** How well an entry's meanings fit the card's: 0 not at all; 100 and up, its very words. */
 function fit(meaning, entry) {
@@ -30,7 +30,7 @@ function fit(meaning, entry) {
   const mine = wordsOf(m);
   if (!mine.size) return 0;
   // A part of the meaning that is the whole of a part of the entry's ("was", "to be (somewhere)"): surer than a shared word.
-  const parts = (s) => String(s || "").replace(/\([^)]*\)/g, "").split(/[;,/]/).map((p) => [...wordsOf(p)].sort().join(" ")).filter(Boolean);
+  const parts = (s) => String(s || "").replace(/\([^)]*\)/g, "").split(/[;,/.]/).map((p) => [...wordsOf(p)].sort().join(" ")).filter(Boolean);
   const my = new Set(parts(m));
   let best = 0;
   glosses.forEach((g, i) => { if (parts(g).some((p) => my.has(p))) best = Math.max(best, 50 - 2 * i); });
@@ -63,7 +63,9 @@ async function entriesFor(files, card, lang, table, candidates) {
   const key = found.key || matchKey(used, lang), mine = matchKey(used, lang);
   const file = files.find((d) => d && d.source === found.source) || files[0];
   const out = [], seen = new Set();
-  const add = (entry, k, line) => {
+  const add = (had, k, line) => {
+    // (a single Chinese character counted with a measure word is a noun: 書, 本)
+    const entry = had[1] === "character" && had[4] && (had[4][1] || []).some((r) => r[0] === "classifier") ? [had[0], "noun", ...had.slice(2)] : had;
     // (a person's or a tense's form is of the verb, never of a noun spelled the same: come is not el comer)
     if (line && entry[1] !== "verb" && /person|gerund|participle of|infinitive|imperative/.test(line)) return;
     if (line && entry[1] === "verb" && /^(feminine|masculine)?[ /]*(feminine )?(plural|singular)\b/.test(line)) return;
@@ -115,9 +117,21 @@ export function choose(list, card) {
   }
   if (!all.length) return {};
   const same = (a, b) => a.key === b.key && a.entry[0] === b.entry[0] && kindOf(a.entry[1]) === kindOf(b.entry[1]);
-  const scored = all.map((x, i) => ({ ...x, i, score: fit(card.meaning, x.entry) })).sort((a, b) => b.score - a.score || a.i - b.i);
+  // gut isn't das Gut: written small or with a capital, the card says which.
+  const cased = text.replace(/^(der|die|das) (?=\p{Lu})/u, ""), low = (s) => String(s).toLowerCase();
+  if (all.some((x) => x.entry[0] === cased)) all = all.filter((x) => x.entry[0] === cased || low(x.entry[0]) !== low(cased));
+  // (a word that is only part of a longer entry, aire of "aire acondicionado", isn't that one)
+  const short = all.filter((x) => String(x.entry[0]).split(/\s+/).length <= text.split(/\s+/).length);
+  if (short.length) all = short;
+  // "form, shape" isn't said of forma, "he forms": a verb's form has a meaning said as a verb's ("to form", "he forms", "came").
+  const said = String(card.meaning || "").trim().toLowerCase(), asVerb = /^(to|i|you|he|she|it|we|they|let's|let|don't)\b/.test(said) || Object.hasOwn(PAST, said) || /^\w+ed$/.test(said);
+  const lean = (x) => (said && x.line && x.entry[1] === "verb" && !asVerb ? -15 : 0) + (said && !x.line ? 4 : 0);
+  const scored = all.map((x, i) => ({ ...x, i, score: fit(card.meaning, x.entry) + (x.entry[1] === "verb" && /^to \w/.test(String(card.meaning || "").trim()) ? 45 : 0) }))
+    .map((x) => ({ ...x, score: x.score > 0 ? Math.max(1, x.score + lean(x)) : 0 })).sort((a, b) => b.score - a.score || a.i - b.i);
   const top = scored[0];
-  const rivals = scored.filter((x) => x.score >= top.score - (top.score >= 90 ? 0 : 2) && !same(x, top));
+  // (one word that is a noun and an adjective, both meaning what the card says: the dictionary's first)
+  const twin = (x) => top.score > 0 && x.key === top.key && x.entry[0] === top.entry[0];
+  const rivals = scored.filter((x) => x.score >= top.score - (top.score >= 90 ? 0 : 2) && !same(x, top) && !twin(x));
   // Nothing of the card's meaning is in the dictionary (or it has none): sure only when there is one word it can be.
   if (!rivals.length) return { pick: top };
   const kinds = [];
@@ -163,7 +177,7 @@ export const fillable = (card) => !!card && !card.deleted && !!String(card.text 
 /**
  * The Wiktionary record for each card of one language: [{card, grammar?, choices?}], `grammar` the text to keep (what was
  * typed or asked before is kept in it). `null` when the language's dictionary isn't on this device. `pickOf(card)`: the
- * learner's answer to the choices, {w, p}.
+ * learner's answer to the choices, {w, p, meaning?}.
  */
 export async function wikiNotes(cards, lang, { pickOf = null, pause = null, parts = null } = {}) {
   const app = parts || await appParts();
@@ -178,7 +192,8 @@ export async function wikiNotes(cards, lang, { pickOf = null, pause = null, part
     let list = [];
     try { list = fillable(card) ? await entriesFor(data, card, lang, table, app.candidates) : []; } catch (e) { console.warn("Grammar notes: a lookup failed", e); }
     const told = pickOf && pickOf(card);
-    const chosen = told ? { pick: list.find((x) => x.entry[0] === told.w && x.entry[1] === told.p) } : choose(list, card);
+    const chosen = told ? { pick: list.filter((x) => x.entry[0] === told.w && x.entry[1] === told.p)
+      .map((x) => ({ ...x, at: (told.meaning && String((x.entry[2] || [])[0] || "").startsWith(told.meaning) ? 200 : 0) + fit(card.meaning, x.entry) })).sort((a, b) => b.at - a.at)[0] } : choose(list, card);
     jobs.push({ card, list, ...chosen });
   }
   const lines = linesOf(data, new Set(jobs.filter((j) => j.pick).flatMap((j) => [j.pick.key, ...(/[aeí]rse$|irse$/.test(j.pick.key) && lang === "es" ? [j.pick.key.slice(0, -2)] : [])])));

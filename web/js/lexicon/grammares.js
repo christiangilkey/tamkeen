@@ -271,13 +271,17 @@ export function spanishPlural(w) {
   return `${s}es`;
 }
 
+// People whose word is one for men and women, el and la (the file leaves the gender of these out): -ista, -nte, -cida, -ota
+// and the ones the Academy names ("sustantivos comunes en cuanto al género").
+const EITHER = /^(\p{L}+(ista|ante|ente|iente|cida|crata|ópata)|atleta|colega|testigo|detective|idiota|patriota|compatriota|poeta|guía|soldado|sargento|piloto|rehén|pirata|nazi|cómplice|joven|juez|camarada|espía|astronauta|líder|portavoz|mártir|militar|rebelde|gimnasta|chófer|chofer|canciller|policía|imbécil|bebé|fan|menor|adolescente|homicida)$/u;
 /** A noun's facts: {gender, article, plural, exception?, partner?}. `isPlural(form)`: the file has it as this word's plural. */
 export function spanishNoun(w, words = [], rows = [], isPlural = () => false) {
   const out = {};
   const said = words.join(" ");
   const only = /^(masculine|feminine) plural$/.test(said);
   const both = /masculine or feminine|feminine or masculine/.test(said);
-  const g = both ? "mf" : /^masculine/.test(said) ? "m" : /^feminine/.test(said) ? "f" : "";
+  const she = rows.some(([l]) => l === "feminine");
+  const g = both ? "mf" : /^masculine/.test(said) ? "m" : /^feminine/.test(said) ? "f" : she ? "m" : EITHER.test(w) ? "mf" : ""; // (médico, médica)
   if (!g) return out;
   out.gender = g;
   const el = g === "f" && !only && stressedA(w);

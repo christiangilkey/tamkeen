@@ -102,12 +102,14 @@ const run = async (opts) => { await F.startRun(F.cardsFor(cards), "es", opts); a
 test("which cards: those without facts, whatever their own notes say; folders", () => {
   assert.deepEqual(F.cardsFor(cards).map((c) => c.id), [1, 2, 3, 4]);
   assert.deepEqual(F.cardsFor(cards, ["f"]).map((c) => c.id), [4]);
+  assert.deepEqual(F.cardsFor(cards, [], { more: true }).map((c) => c.id), [1, 2, 3, 4, 5], "and, when asked, those the AI can add to");
 });
 
 test("the plan says what is free and what the AI would cost, and changes nothing", async () => {
   const p = await F.planRun(F.cardsFor(cards), "es");
   assert.deepEqual([p.cards, p.wiki, p.choose, p.none], [4, 2, 1, 1]);
   assert.equal(p.ai, 3, "the preposition of tener, which word fue is, and zzz; nothing is asked about casa");
+  assert.equal(p.any, 4);
   assert.ok(p.cents > 0 && p.cents < 2, String(p.cents));
   assert.ok(cards.slice(0, 4).every((c) => !c.grammar));
   assert.equal(asks.length, 0);
