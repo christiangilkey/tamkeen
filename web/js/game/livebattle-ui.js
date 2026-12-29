@@ -2754,6 +2754,7 @@ export function runLiveBattle(setup, vocab) {
       for (const k of ["15px", "13px", "12px"]) { s.style.fontSize = k; if (whole()) return; }
       s.classList.add("wrap");
       if (whole()) return;
+      if (marks) for (const k of ["11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; } // (card_marks: every name in the pixel letters, a long one smaller)
       s.classList.add("slim");
       for (const k of ["12px", "11px", "10px"]) { s.style.fontSize = k; if (whole()) return; }
       return;

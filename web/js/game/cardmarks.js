@@ -19,8 +19,10 @@ const STYLE = `
 .cm-ask i { flex: none; width: calc(8 * var(--art)); height: calc(11 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cm-ask b { padding-inline: 3px 4px; background: #2e222f; color: #fbff86; font: 700 14px/22px var(--fun-font); }
 .cm-ask:not(.many) b { display: none; }
-.cm-far { position: absolute; z-index: 4; left: calc(3 * var(--art)); right: calc(3 * var(--art)); top: calc(11 * var(--art)); display: none; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 700 14px/1 var(--fun-font); text-align: center; pointer-events: none; }
+.cm-far { position: absolute; z-index: 4; left: 0; width: 100%; top: calc(11 * var(--art)); display: none; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 700 14px/1 var(--fun-font); text-align: center; pointer-events: none; }
 .cm-far i { width: calc(30 * var(--art)); height: calc(8 * var(--art)); background: var(--cm-far) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* (in the middle of what is seen of the card: up to the next one, which lies over its right side; right to left too) */
+.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .cm-far, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .cm-far { width: min(100%, calc(var(--st-fan, 100%) - var(--art))); }
 .cards-hand .cm-toofar .lh-card { translate: 0 calc(5 * var(--art)); }
 /* (the card's own drawings in the palette's dark colours, no see-through layer over them: darken) */
 .cards-hand .lb-move.cm-toofar:not(.resting) .lh-card.lh-card { background-image: var(--cm-face, var(--lh-face)); }
