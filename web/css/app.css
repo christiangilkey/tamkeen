@@ -1879,7 +1879,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-map canvas, .lb-map-fold canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
 .lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 72%, transparent); cursor: pointer; }
 .lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
-.lb-map-x { position: static; order: 2; min-height: 32px; color: var(--game-on); font-family: var(--ui-font); font-size: var(--fs-14); }
+.lb-map-x { position: static; order: 2; min-height: 32px; color: var(--game-on); font-family: var(--fun-font); font-size: var(--fs-14); }
 .lb-float { position: absolute; transform: translate(-50%, -50%); line-height: var(--lh-head); font-weight: 700; font-size: var(--fs-14); white-space: nowrap;
   text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); animation: lb-float 1.25s ease-out forwards; }
 .lb-float.failed { color: var(--alert); font-size: var(--fs-20); }

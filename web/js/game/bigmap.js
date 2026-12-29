@@ -15,16 +15,18 @@ export const LOW = 300;
 /** The largest whole number of device pixels to one of the picture's that fits the room, given back in screen px. */
 export function mapScale(w, h, roomW, roomH, dpr = 1) { return Math.max(1, Math.floor(Math.min((roomW * dpr) / w, (roomH * dpr) / h))) / dpr; }
 
-const INK = "#2e222f", ART = {
-  map: [["#fbb954", "#e6904e", "#b33831"], ["ooo.......ooo", "oaaoo...ooaao", "oaaabooobaaao", "oaaabbbbbaxao", "oaaabbbbbaaao", "oaxabbxbbaaao", "oaaabbbbbaaao", "oaaabbbbbaaao", "ooaabbbbbaaoo", "..oobooobbo..", "....o...oo..."]],
-  fold: [["#ffffff", "#ffffff", "#ffffff"], ["ooooooooo", "oaaaaaaao", "oaaaaaaao", "ooooooooo"]],
-};
-/** A small picture of whole pixels, drawn here: `o` the dark outline, a, b, x its colours. */
-function pixels(id) {
-  const [[a, b, x], rows] = ART[id], c = document.createElement("canvas"), g = c.getContext("2d");
-  c.width = rows[0].length; c.height = rows.length;
-  rows.forEach((row, y) => [...row].forEach((k, i) => { if (k === ".") return; g.fillStyle = { o: INK, a, b, x }[k]; g.fillRect(i, y, 1, 1); }));
-  c.style.width = `${c.width * 2}px`;
+// The two signs as small tiles of the battle's stone: bronze edge, dark face; a minus, and the folded map.
+const COLOURS = { o: "#2e222f", e: "#cd683d", f: "#3e3546", w: "#ffffff", a: "#fbb954", b: "#e6904e", x: "#b33831" };
+const MINUS = [".........", ".........", ".........", ".wwwwwww.", ".wwwwwww.", ".wwwwwww.", ".........", ".........", "........."];
+const MAP = ["aaa.......aaa", "aaaaabbbaaaaa", "aaaaabbbbaxaa", "aaaaabbbbaaaa", "aaaaabbbbaaaa", "aaxaabbxbaaaa", "aaaaabbbbaaaa", "aaaaabbbbaaaa", "aaaaabbbaaaaa", ".aaa.....aaa."];
+/** `rows` on a tile, in whole pixels, two screen px each. */
+function tile(rows) {
+  const w = rows[0].length + 4, h = rows.length + 4, c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = w; c.height = h;
+  const put = (k, x, y, a, b) => { g.fillStyle = COLOURS[k]; g.fillRect(x, y, a, b); };
+  put("o", 0, 0, w, h); put("e", 1, 1, w - 2, h - 2); put("f", 2, 2, w - 4, h - 4);
+  rows.forEach((row, y) => [...row].forEach((k, x) => { if (k !== ".") put(k, x + 2, y + 2, 1, 1); }));
+  c.style.width = `${w * 2}px`;
   c.setAttribute("aria-hidden", "true");
   return c;
 }
@@ -37,7 +39,7 @@ export function mapTap({ arena, mini, card = () => false }) {
   let folded = false, big = null, last = "";
   try { folded = localStorage.getItem(KEY) === "1"; } catch { /* (a browser that keeps nothing) */ }
   const over = h(`<button type="button" class="lb-map-tap" hidden></button>`), fold = h(`<button type="button" class="lb-map-fold" hidden></button>`), icon = h(`<button type="button" class="lb-map-icon" hidden></button>`);
-  for (const [b, words, pic] of [[over, t("Open the map")], [fold, t("Fold the map away"), "fold"], [icon, t("Show the map"), "map"]]) { b.title = words; b.setAttribute("aria-label", words); if (pic) b.append(pixels(pic)); }
+  for (const [b, words, pic] of [[over, t("Open the map")], [fold, t("Fold the map away"), MINUS], [icon, t("Show the map"), MAP]]) { b.title = words; b.setAttribute("aria-label", words); if (pic) b.append(tile(pic)); }
   arena.append(over, fold, icon);
   const keep = (on) => { folded = on; last = ""; sfx("tick"); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* for this fight only, then */ } };
   over.onclick = () => open();
