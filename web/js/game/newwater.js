@@ -46,11 +46,12 @@ const SPRING = ramp("92a984 0eaf9b 30e1b9 8ff8e2"); // (calm: the second of thes
 const LINE = { rim: 16, dots: 34, line: [5, 19], most: 0.6, sway: 0.22, off: 4 };
 /** The softer one (map-art-rest/FINAL/RULES-update-water-step-and-bridge.md, 22 to 25), clear water only: the walkable side
  * darkens in two bands (each [to, dotted to], tenths of px before the deep, `wave` px uneven, `from` px off land), the deep
- * is one blue whose first `rim` tenths break up into the dark teal, lighter marks (`marks`: always above, dotted above) rare. */
-const SOFT = { ...LINE, soft: true, rim: 36, bands: [[70, 90], [30, 46]], wave: 2.2, from: 3, marks: [2.3, 1.7], most: 0.8 };
+ * is one blue whose first `rim` tenths break up into the dark teal, lighter marks (`marks`: always above, dotted above) rare;
+ * `spots`: soft lighter places in it, dithered, `off` tenths of px inside; `lines`: a few still ripple lines. */
+const SOFT = { ...LINE, soft: true, rim: 36, bands: [[70, 90], [30, 46]], wave: 2.2, from: 3, marks: [2.3, 1.7], most: 0.8, spots: { cell: 26, fine: 9, from: 0.92, grows: 4.5, off: 60 }, lines: { every: 6, on: 2, from: 0.93, off: 78 } };
 export const STEPS = { line: LINE, soft: SOFT };
-/** The one in use. THE OWNER HASN'T CONFIRMED THE SOFT ONE YET: when he does, this word becomes STEPS.soft. */
-export const STEP_DOWN = STEPS.line;
+/** The one in use: the soft one (Chris, 2026-12-28). */
+export const STEP_DOWN = STEPS.soft;
 /** THE BANKS (Chris's shore stays: a wide see-through beach; inland the same water looked dry). Px of shore distance for one
  * step of colour: `beach` at a wide beach, `thin` everywhere else and in narrow water; `per` how the width of the water
  * makes it (its most px from land / per). */
@@ -188,7 +189,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + M) * W + x + M; if (wat[i] || (dl[i] <= 50 && K[code[i]] && K[code[i]].beach)) { if (y < r0) r0 = y; r1 = y; break; } }
   if (r1 < 0) return null;
   const rows = r1 - r0 + 1, N = rows * w, data = new Uint8Array(N * n16);
-  const FR = n16, n14 = noise(14, 5), n5 = noise(5, 31), n6 = noise(6, 8), n5b = noise(5, 4), n18 = noise(18, 51), n8 = noise(8, 21), n20 = noise(20, 41), n7 = noise(7, 9), n3 = noise(3, 2), n22 = noise(22, 61), nF = noise(16, 71), n7f = noise(7, 73);
+  const FR = n16, n14 = noise(14, 5), n5 = noise(5, 31), n6 = noise(6, 8), n5b = noise(5, 4), n18 = noise(18, 51), n8 = noise(8, 21), n20 = noise(20, 41), n7 = noise(7, 9), n3 = noise(3, 2), n26 = noise(26, 57), n9 = noise(9, 58), n40 = noise(40, 60), n22 = noise(22, 61), nF = noise(16, 71), n7f = noise(7, 73);
   const posts = world.posts.filter((p) => p.x > x0 - 40 && p.x < x0 + w + 40 && p.y > y0 - 40 && p.y < y0 + h + 40);
   for (let y = r0; y <= r1; y++) {
     if ((y - r0) % 24 === 23) yield;
@@ -225,6 +226,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       const soft = SD.soft && R.clear && !R.mist, bay = (BAYER[(Y & 3) * 4 + (X & 3)] + 0.5) / 16;
       const deepEdge = !q.deep ? false : soft ? dd[i] <= SD.rim && bay < 1 - dd[i] / SD.rim : dd[i] <= SD.rim || (dd[i] <= SD.dots && !odd);
       let band = -1; if (soft && !q.deep && d2 && D > SD.from) { const nd = d2[i] + 10 * SD.wave * (at(n8, X, Y) - 0.5); SD.bands.forEach(([a, b], k) => { if (nd <= a || (nd <= b && bay < 0.5)) band = line[4 + k]; }); }
+      let still2 = false; if (soft && q.deep) { const s = SD.spots, l = SD.lines, k = at(n26, X, Y) + 0.35 * at(n9, X, Y); still2 = (dd[i] > s.off && k > s.from && bay < (k - s.from) * s.grows) || (dd[i] > l.off && mod(Y, l.every) === l.on && roll(59, Math.floor(X / 3), Y) > l.from && at(n40, X, Y) > 0.45); }
       const lip = !q.deep && d2 && d2[i] > SD.line[0] && d2[i] <= SD.line[1] && D > SD.off, lipN = lip ? at(n8, X, Y) : 0, lipP = lip ? turns((X / 9 + Y / 7) * RAD) : 0;
       const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 1.3 && de[i] <= dh[i] + 10, lit = world.shoreline && D <= 1.3 && at(n7, X, Y) > 0.3;
       const ripples = R === RAMPS.clear && thin && !q.deep && !q.spring && !runs && D > 4 && roll(91, Math.floor(X / 5), Y) > 0.93 && roll(92, Math.floor(X / 5), Y >> 2) > 0.55;
@@ -248,7 +250,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         let c;
         if (q.deep) {
           if (deepEdge) c = R.edge;
-          else if (soft) { const v = SIN[(s1 - T) & m] + 0.55 * SIN[(s2 + T) & m] + blob * 1.5 + dn; c = v > SD.marks[0] || (v > SD.marks[1] && !odd && at(n5, X, Y) > 0.5) ? R.deep[2] : R.deep[1]; if (crest && SIN[(s1 - T) & m] >= 0.992) c = GLINT; }
+          else if (soft) { const v = SIN[(s1 - T) & m] + 0.55 * SIN[(s2 + T) & m] + blob * 1.5 + dn; c = v > SD.marks[0] || (v > SD.marks[1] && !odd && at(n5, X, Y) > 0.5) || still2 ? R.deep[2] : R.deep[1]; if (crest && SIN[(s1 - T) & m] >= 0.992) c = GLINT; }
           else if (R.calm) { // (few and wide: two long slow waves and a broad noise, their rims thinned out over some 10 px)
             const v = SIN[(turns((Y + 0.3 * X + 9 * sinOf(X / 41)) / 92) - T) & m] * 0.5 + SIN[(turns((X * 0.7 - Y * 0.4) / 118) + T) & m] * 0.45 + (at(n20, X, Y) - 0.5) * 0.35;
             c = v > 0.16 + BAYER[(Y & 3) * 4 + (X & 3)] * 0.022 ? R.deep[2] : R.deep[1];

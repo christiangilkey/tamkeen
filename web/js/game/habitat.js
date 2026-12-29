@@ -977,7 +977,7 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
-      const piece = pieceOf(p.id), pic = piece && !(snowOut() && snowOf(PROPS[p.id].art)) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
+      const piece = pieceOf(p.id, snowOut()), pic = piece && (piece.snowy || !(snowOut() && snowOf(PROPS[p.id].art))) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
       if (pic) { out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {

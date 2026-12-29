@@ -131,7 +131,7 @@ export function veilOver(plan, x0, y0, w, h) {
 
 // ---------- sand and rubble on a built floor ----------
 /** Loose ground that has drifted onto a floor lies on it in a soft outline (the floor's own edges stay straight). */
-const LOOSE = new Set(["red_sand", "sand", "rubble"]), ONTO = new Set(["cobbles", "court_flags", "temple_floor", "stone_floor", "dungeon_lower_floor"]);
+const LOOSE = new Set(["red_sand", "sand", "rubble", "scorched_floor"]), ONTO = new Set(["cobbles", "broken_flags", "court_flags", "temple_floor", "stone_floor", "dungeon_lower_floor"]);
 /** Lays it over w x h px from (x0, y0): `ground(id, X, Y)` its colour, `put(x, y, colour)`. False: none here. */
 export function driftOver(plan, x0, y0, w, h, ground, put) {
   const { map, cols, rows, seed } = plan, id = (x, y) => map.tiles[Math.max(0, Math.min(rows - 1, y)) * cols + Math.max(0, Math.min(cols - 1, x))]; let any = false;

@@ -26,7 +26,7 @@ test("a hidden switch of its own, and the rules never hear of it", () => {
 
 test("every picture is there, no taller than the prop it stands in for", () => {
   for (const f of NP.PICTURES) assert.ok(fs.existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
-  const mine = new Set([...NP.PICTURES, ...[...NP.PIECES].map((id) => `battle/props/${id}.png`)]);
+  const mine = new Set([...NP.PICTURES, ...NP.PIECE_FILES]);
   for (const f of mine) assert.ok(fs.existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
   assert.equal(mine.size, fs.readdirSync(new URL("../../web/game-art/battle/props/", import.meta.url)).length);
 });

@@ -25,11 +25,14 @@ export const WEAR_IDS = Object.keys(WEARS);
 /** The market's pieces and the rocks, crystals and dead wood Chris approved on 2026-12-28 (prototype "new_ground"), one
  * picture each, its shadow on the ground in it. Everywhere such a prop stands: fights, the yard, the village. */
 export const PIECES = new Set(("table counter shelf desk sign_tavern sign_bakery sign_potion sign_smith stall_bread vendor_cart barrel well crate haystack "
-  + "tree_bare_snowy tree_dead stump_big log_mossy driftwood_arch balanced_rock rock_big_sandstone boulder_ice rock_big_ice stalagmite crystal crystal_pink obsidian obsidian_big pillar pillar_fallen jar_stack mooring_post water_wheel").split(" "));
+  + "tree_bare_snowy tree_dead stump_big log_mossy driftwood_arch balanced_rock rock_big_sandstone boulder_ice rock_big_ice stalagmite crystal crystal_pink obsidian obsidian_big pillar pillar_fallen jar_stack mooring_post water_wheel mushroom mushroom_giant bush bush_flower").split(" "));
+/** Those whose file has a name of its own (adv_new_props has an earlier one under theirs), and the bush under snow. */
+const NAMED = { mushroom: "mushroom_violet", mushroom_giant: "mushroom_teal", bush: "bush_plain", bush_flower: "bush_blossom" }, SNOWED = { bush: "bush_snow" };
+export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED)])].map(at);
 /** How many rows of shadow lie under each one's foot: it is drawn that much lower, so its foot stands where today's does. */
 const UNDER = (id) => (id === "haystack" ? 0 : 2);
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
-export const pieceOf = (id) => (PIECES.has(id) && feature("new_ground") ? { file: at(id), under: UNDER(id) } : null);
+export const pieceOf = (id, snow = false) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]) } : null);
 /** Draws it, foot on (cx, bottom). */
 export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
   ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx), bottom + piece.under); if (flip) ctx.scale(-1, 1);
@@ -68,7 +71,7 @@ export const PICTURES = [...Object.keys(SHADE).map(at), ...Object.values(PADS)];
 
 /** The picture prop `p` ({id, x, y, w}, in tiles) wears on `map`: its name, or null (it keeps today's). */
 export function wears(map, p) {
-  const list = WEARS[p.id]; if (!list) return null;
+  const list = WEARS[p.id]; if (!list || (PIECES.has(p.id) && feature("new_ground"))) return null; // (a piece of its own then)
   const x = p.x | 0, y = p.y | 0, w = p.w || 1, i = y * map.cols + x, busy = (k) => !!(map.propTiles && map.propTiles[k]);
   const wide = w > 1 || (x > 0 && x < map.cols - 1 && !busy(i - 1) && !busy(i + 1)), sandy = SANDY.has(map.tiles[i]);
   const may = list.filter((n) => (!BIG.has(n) || wide) && (!SAND.has(n) || sandy));

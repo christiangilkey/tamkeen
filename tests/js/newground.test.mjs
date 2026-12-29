@@ -51,7 +51,7 @@ test("flower beds and mushroom groups lie only where a small thing lay, never mo
 }));
 
 test("the shallow-to-deep step has its numbers in one place", () => {
-  assert.equal(NW.STEP_DOWN, NW.STEPS.line, "the softer step waits for the owner's yes");
+  assert.equal(NW.STEP_DOWN, NW.STEPS.soft, "the softer step (Chris, 2026-12-28)");
   assert.ok(NW.STEPS.soft && NW.STEPS.soft !== NW.STEPS.line);
 });
 
