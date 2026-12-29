@@ -853,7 +853,11 @@ export function runLiveBattle(setup, vocab) {
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
   const FORG = RAID && !ADV && RAID_ART_ON && v.raid && v.raid.boss === "forgetting" ? forgettingDrawer({ ctx, want, calm, ground: () => ground, seed: map.seed || 0 }) : null; // (prototype raid_boss_art)
-  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, edge: CLEAR ? WARN_EDGE : undefined }) : FORG ? groundWarner({ ctx, want, calm, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
+  // (prototype new_ground: on lava and coals a warning wears a dark outline, so a red or orange one is as clear as on grass)
+  const hotAt = NEWGROUND ? (x, y) => { const id = map.tiles[(y >> 4) * map.cols + (x >> 4)]; return id === "lava" || id === "coals"; } : null;
+  const hotIn = (b) => { if (hotAt) for (let y = b.y0; y <= b.y1; y += 12) for (let x = b.x0; x <= b.x1; x += 12) if (hotAt(x, y)) return true; return false; };
+  const darkLine = (w, a = 0.9) => { ctx.save(); ctx.lineWidth = w; ctx.strokeStyle = `rgba(46, 34, 47, ${a})`; ctx.stroke(); ctx.restore(); };
+  const GW = ADV && GROUND_WARN ? groundWarner({ ctx, want, calm, hot: hotAt, edge: CLEAR ? WARN_EDGE : undefined }) : FORG ? groundWarner({ ctx, want, calm, hot: hotAt, takes: (z) => REACTS.has(z.move), quiet: () => !!RFX, as: () => FORG.look() }) : null;
   const ours = (z) => (FORG ? ownsZone(z) : !!GW && takesZone(z));
   // (with those, or in a boss's own place, a warning lies on the ground under every creature, and only its edge shows once more on top, faintly)
   const BELOW = ADV && (GROUND_WARN || feature("adv_boss_places"));
@@ -1588,13 +1592,14 @@ export function runLiveBattle(setup, vocab) {
     ctx.fillStyle = side === "me" ? `rgba(255, 213, 74, ${alpha})` : `rgba(255, 64, 64, ${alpha})`;
     if (edge) { ctx.strokeStyle = "rgba(20, 12, 40, .55)"; ctx.lineWidth = 1; }
     const marks = VARIETY && element ? fx("mark", element) : null;
-    const cone = shape.half > 0 && shape.len > 0;
+    const cone = shape.half > 0 && shape.len > 0, reachR = cone || !shape.r ? shape.len || 0 : shape.r, hot = !!hotAt && hotIn({ x0: shape.x - reachR, y0: shape.y - reachR, x1: shape.x + reachR, y1: shape.y + reachR }); // (on lava: a dark line round it)
     if ((shape.r && !shape.len) || cone) {
       const ang = cone ? Math.atan2(shape.dy ?? (shape.dir && shape.dir.y), shape.dx ?? (shape.dir && shape.dir.x)) : 0;
       const r = cone ? shape.len : shape.r;
       ctx.beginPath();
       if (cone) { ctx.moveTo(shape.x, shape.y); ctx.arc(shape.x, shape.y, r, ang - shape.half, ang + shape.half); ctx.closePath(); }
       else ctx.arc(shape.x, shape.y, r, 0, Math.PI * 2);
+      if (hot) darkLine(4, 0.8);
       if (!marks && !cone) { ctx.fill(); if (edge) ctx.stroke(); return; }
       ctx.save();
       ctx.fillStyle = side === "me" ? `rgba(255, 213, 74, ${alpha * 0.4})` : `rgba(255, 64, 64, ${alpha * 0.4})`;
@@ -1620,6 +1625,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.save();
     ctx.translate(shape.x, shape.y);
     ctx.rotate(Math.atan2(dy, dx));
+    if (hot) { ctx.beginPath(); ctx.rect(0, -w / 2, shape.len, w); darkLine(4, 0.8); }
     ctx.fillRect(0, -w / 2, shape.len, w);
     if (edge) ctx.strokeRect(0.5, -w / 2 + 0.5, shape.len - 1, w - 1);
     ctx.restore();
@@ -2042,6 +2048,7 @@ export function runLiveBattle(setup, vocab) {
       zonePath(z, warn, k, view);
       if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
       if (v.adv && v.adv.place && v.adv.place.paper && !z.heal) { const k2 = Math.min(1, a * 1.6); if (!(z.r <= 20)) { ctx.fillStyle = `rgba(46, 34, 47, ${0.2 * k2})`; ctx.fill("nonzero"); } ctx.lineWidth = 7; ctx.strokeStyle = `rgba(46, 34, 47, ${0.9 * k2})`; ctx.stroke(); } // (prototype adv_boss_places: on the Blank Page's pale paper a darker fill and a dark edge, warning and strike alike)
+      if (warn && hotAt && hotIn(zoneBox(z, view))) darkLine(7);
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       if (warn && RFX) RFX.hints(z, view); // (the ground stirs, in the boss's element)

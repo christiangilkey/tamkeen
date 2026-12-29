@@ -18,7 +18,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => ({}) }) };
 const art = (f) => new URL(`../../web/game-art/${f}`, import.meta.url), src = (f) => fs.readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
 const size = (f) => { const b = fs.readFileSync(art(f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const on = (f) => { const p = PROTOTYPES.new_ground; p.released = true; try { return f(); } finally { p.released = false; } };
-const THEMES = Object.keys(BM.THEMES || {}).length ? Object.keys(BM.THEMES) : ["meadow", "desert", "snow", "beach", "forest", "swamp", "cave", "volcano", "village", "ruins", "night", "dungeon", "fortress"];
+const THEMES = BM.THEME_IDS;
 const pal = [...SG.PALETTE];
 const pictures = (plan) => { const tex = {}; [...SG.needs(plan), ...SG.extras(plan), SG.BITS].forEach((id, k) => { const bits = id === SG.BITS, moves = !bits && !SG.surfacesOf(id) && BM.TERRAIN[id] && BM.TERRAIN[id].anim, w = bits ? 256 : 64, h = bits ? 48 : moves ? 64 : 16, data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { const c = pal[(k * 7 + (i % 11 ? 0 : 1 + (i % 3))) % pal.length]; data.set([c >> 16, (c >> 8) & 255, c & 255, bits && i % 3 ? 0 : 255], i * 4); } const im = { width: w, height: h, data }; tex[id] = bits ? im : SG.texture(id, moves ? { fill: im, anim: im } : { fill: im }); });
   const g = { width: 8, height: 8, data: new Uint8ClampedArray(256).fill(255) }; tex[SG.TALL] = Array(6).fill(g); return tex; };
