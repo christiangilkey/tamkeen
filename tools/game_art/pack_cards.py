@@ -2,6 +2,8 @@
 
     python tools/game_art/pack_cards.py <the artist's folder with final-B and hand in it> [--moves <folder>] [--over <folder>]
     python tools/game_art/pack_cards.py <a folder> --swap    only its move_<id>.png go into the sheet, each in its old one's place and size
+    python tools/game_art/pack_cards.py <a folder> --backs   the backs of the cards: hand/card_back_<element>.png (50 x 69) into game-art/battle/ui/cards.png,
+                                                             top/ the same names (33 x 46) into this sheet; again after either sheet was packed anew
 
 A move's own picture is <--moves>/<the move's id>.png: it becomes move_<id>, and cardart.js pictureFor takes it before the
 picture its kind of move shares. The card over a creature's head is <--over>/card_over_<element>_up, _hover, _burn and _cancel.png
@@ -57,6 +59,37 @@ def swap(folder: Path) -> None:
     few(sheet).save(out, optimize=True)
 
 
+def backs(folder: Path) -> None:
+    """The seven backs into both sheets: in their places where they have them, else in a new row under everything else."""
+    names = [f"card_back_{e}" for e in ("dusk", "ember", "grove", "plain", "spark", "stone", "tide")]
+    for sub, art, js, block, size in (("top", "cards/sheet.png", "cardsheet.js", "SHEET", (33, 46)), ("hand", "battle/ui/cards.png", "stonesheet.js", "FINE", (50, 69))):
+        out, code = HERE / "web" / "game-art" / art, HERE / "web" / "js" / "game" / js
+        text = code.read_text("utf-8")
+        head, body = text.split(f"export const {block} = {{\n")
+        body, tail = body.split("};\n", 1)
+        table = {m[1]: m[2] for m in re.finditer(r"^  (\w+): \[([\d, ]+)\],$", body, re.M)}
+        sheet = Image.open(out).convert("RGBA")
+        x, y = 0, sheet.height
+        for n in names:
+            im = Image.open(folder / sub / f"{n}.png").convert("RGBA")
+            assert im.size == size, f"{sub}/{n}: {im.size}"
+            if n in table:
+                sheet.paste(im, tuple(int(v) for v in table[n].split(",")[:2]))
+                continue
+            if x + size[0] > sheet.width:
+                x, y = 0, y + size[1]
+            if y + size[1] > sheet.height:
+                more = Image.new("RGBA", (sheet.width, y + size[1]))
+                more.paste(sheet, (0, 0))
+                sheet = more
+            sheet.paste(im, (x, y))
+            table[n] = f"{x}, {y}, {size[0]}, {size[1]}"
+            x += size[0]
+        few(sheet).save(out, optimize=True)
+        code.write_text(f"{head}export const {block} = {{\n" + "".join(f"  {n}: [{table[n]}],\n" for n in sorted(table)) + "};\n" + tail, encoding="utf-8", newline="\n")
+        print(art, sheet.size, out.stat().st_size, "bytes")
+
+
 def main(folder: Path, moves: Path, over: Path) -> None:
     parts = {n: Image.open(folder / "final-B" / f"{f}.png").convert("RGBA") for n, f in B.items()}
     parts |= {n: Image.open(folder / "hand" / f"{n}_neutral.png").convert("RGBA") for n in HAND}
@@ -101,5 +134,6 @@ if __name__ == "__main__":
     ask.add_argument("--moves", type=Path)
     ask.add_argument("--over", type=Path)
     ask.add_argument("--swap", action="store_true")
+    ask.add_argument("--backs", action="store_true")
     a = ask.parse_args()
-    swap(a.folder) if a.swap else main(a.folder, a.moves or a.folder / "moves", a.over or a.folder / "over")
+    swap(a.folder) if a.swap else backs(a.folder) if a.backs else main(a.folder, a.moves or a.folder / "moves", a.over or a.folder / "over")

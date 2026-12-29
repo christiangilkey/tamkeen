@@ -2713,7 +2713,7 @@ export function runLiveBattle(setup, vocab) {
   function dressHand(card, m, element, me) {
     if (!cardsLoaded()) { loadCards(loadImage).then((ok) => { if (ok && card.isConnected) dressHand(card, m, element, me); }); return; }
     const glow = element || (me && me.type) || "", own = backsOn() ? wornBack(getGame()).art : "";
-    const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: backName(glow, own), pic: [pictureFor(m, element)],
+    const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: backName(element, own, glow), pic: [pictureFor(m, element)],
       seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
     card.classList.toggle("lh-signed", !own && art.back[0] !== "card_blank_resting");
     for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");

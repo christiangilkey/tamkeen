@@ -153,7 +153,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
-  let face = "";         // its move's picture
+  let face = "", sort = ""; // its move's picture and own element (`own`: the one it shines in)
   let own = "", kind = "", tint = TINT.plain, back = -1, turnedAt = -1e9;
   let marked = null;     // the card just marked
   let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
@@ -290,7 +290,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     if (!from && origin && worldOf) from = worldOf(origin);
     const home = from && { x: from.x, y: Math.min(from.y + (OVER.h * k) / 2, edge + OVER.h * k) }; // (the hand lies under the picture: it comes in over its lower edge at once)
     const place = (i) => ({ x: spot.x + (i - (n - 1) / 2) * OVER.apart * k, y: spot.y });
-    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, from: home, card: { pic: face, own: blaze ? blaze.kind : kind }, paint, ...(sheet && { sheet }) });
+    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, from: home, card: { pic: face, kind: sort, own: blaze ? blaze.kind : kind }, paint, ...(sheet && { sheet }) });
     if (built && (blaze || back >= 0 || now >= built.until)) built = null;
     if (built && cards.length) { // (only what has arrived of it; it hovers from the first)
       const [across, down] = built.grid, w = (OVER.w * k) / across, h = (OVER.h * k) / down, out = 10 * k, x0 = place(0).x - (OVER.w * k) / 2, y0 = spot.y - OVER.h * k;
@@ -330,6 +330,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       own = glow(q);
       kind = worn();
       face = pic(q) || "";
+      sort = element(q) || "";
       tint = tintOf(own);
       wax = seals(q) || [];
       beside = { dx: 0, dy: 0 };

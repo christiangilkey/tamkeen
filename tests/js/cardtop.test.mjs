@@ -4,14 +4,17 @@ import assert from "node:assert/strict";
 import { TOP, backName, turnOver, wholeTo } from "../../web/js/game/cardtop.js";
 import { OVER, drawOver, flownTo, lastsMs } from "../../web/js/game/overcard.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
+import { FINE } from "../../web/js/game/stonesheet.js";
 
-test("one back for each kind of card, the same in the hand and over the head; the plain one tinted until it is drawn", () => {
-  assert.deepEqual(backName("ember", "", {}), ["card_blank_resting", "ember"]);
-  assert.deepEqual(backName("ember", "", { card_back_ember: [] }), ["card_back_ember", ""]);
-  assert.deepEqual(backName("", "", { card_back_plain: [] }), ["card_back_plain", ""]);
-  assert.deepEqual(backName("tide", "leaves", { card_back_tide: [] }), ["card_back_leaves", "tide"], "the player's own goes before it");
+test("one back for each kind of card, the same in the hand and over the head", () => {
+  assert.deepEqual(backName("ember", "", "ember", {}), ["card_blank_resting", "ember"]);
+  assert.deepEqual(backName("ember", "", "ember", { card_back_ember: [] }), ["card_back_ember", ""]);
+  assert.deepEqual(backName("", "", "grove", { card_back_plain: [] }), ["card_back_plain", ""]);
+  assert.deepEqual(backName("tide", "leaves", "tide", { card_back_tide: [] }), ["card_back_leaves", "tide"], "the player's own goes before it");
   for (const n of ["card_blank_resting", "card_blank_ready"]) assert.deepEqual(SHEET[n].slice(2, 4), [TOP.w, TOP.h]);
   assert.equal(TOP.low, OVER.low);
+  for (const e of ["ember", "tide", "grove", "spark", "stone", "dusk", "plain"]) assert.deepEqual([SHEET[`card_back_${e}`].slice(2), FINE[`card_back_${e}`].slice(2)], [[33, 46], [50, 69]], e);
+  assert.deepEqual(backName("spark"), ["card_back_spark", ""]); assert.deepEqual(backName("", "", "grove"), ["card_back_plain", ""], "a move without an element: the plain one");
 });
 
 test("it turns over once on its way up, and back on its way home, in whole pixels", () => {
