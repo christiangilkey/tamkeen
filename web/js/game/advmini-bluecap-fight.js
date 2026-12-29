@@ -6,7 +6,7 @@
 //   it there and that lamp goes dark and the flame flies to another. With one lamp left it has nowhere to go. Leave it be
 //   too long and it moves by itself, and lights a dark one again.
 //   In our world: it worked for fair wages and warned of falls. The count of what it is owed is gone, so it won't stop.
-import { hpOf, local, once, rest, row, say } from "./advmini-kit.js";
+import { answer, hpOf, local, once, rest, row, say } from "./advmini-kit.js";
 
 export const BLUECAP = {
   hits: 5.4, lamp: 0.7, caught: 1.4,     // ordinary attacks to fall; what one counts for on a lamp it can leave, and on the last
@@ -44,7 +44,7 @@ export default {
       if (!to) { s.mode = "caught"; s.until = T + BLUECAP.caughtS; return; }
       s.mode = "fly"; s.at = T; s.to = to.id; v.from = { x: f.x, y: f.y }; v.to = { x: to.x, y: to.y }; f.act = null; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y });
     };
-    if (rest(ctx, s, v, T, BLUECAP, () => { for (const t of lamps) { t.lit = true; t.blue = false; } s.lamp = 0; say(api, "The flame hides in the lamps. Hit the blue one, and that lamp goes out!"); fly(); })) { for (const t of lamps) { t.lit = true; t.blue = false; } return true; }
+    if (rest(ctx, s, v, T, BLUECAP, () => { for (const t of lamps) { t.lit = true; t.blue = false; } s.lamp = 0; answer(a, api, "The flame hides in the lamps. Hit the blue one, and that lamp goes out!"); fly(); })) { for (const t of lamps) { t.lit = true; t.blue = false; } return true; }
     if (s.mode === "fly") {
       v.k = (T - s.at) / BLUECAP.flyS;
       if (v.k < 1) return true;

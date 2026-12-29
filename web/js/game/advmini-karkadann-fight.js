@@ -7,7 +7,7 @@
 //   of its health. Nothing sticks and it never stands stunned: the falling stone is the blow. Its first charge it runs into
 //   one by itself. Half beaten, it turns and comes straight back, so think of the next stone as you step from the last.
 //   In our world: it kept the springs' grass for whoever asked. It has forgotten that anyone may ask.
-import { HIT_UP, away, hpOf, local, rest, row, runTo, say } from "./advmini-kit.js";
+import { HIT_UP, answer, away, hpOf, local, rest, row, runTo } from "./advmini-kit.js";
 
 export const KARKADANN = {
   hits: 10, hide: 0.5,                    // ordinary attacks to fall, at full worth; what one counts for on its hide
@@ -64,7 +64,7 @@ export default {
   tick: { karkadann(ctx) {
     const { f, me, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "karkadann", gone: [] }), T = api.time;
     v.now = T; v.up = !!s.mode && s.mode !== "rest";
-    if (rest(ctx, s, v, T, KARKADANN, () => { s.mode = "up"; say(api, "Bring the standing stones down on it: let it charge into them!"); })) return true;
+    if (rest(ctx, s, v, T, KARKADANN, () => { s.mode = "up"; answer(ctx.a, api, "Bring the standing stones down on it: let it charge into them!"); })) return true;
     if (s.mode === "shake") { v.pose = "shake"; if (T < s.until) return true; s.mode = "up"; v.pose = null; if (f.hp < f.max * 0.5 && s.stone) f.nextAt = T; else f.nextAt = Math.max(f.nextAt, T + 0.6); }
     if (Math.abs(me.x - f.x) > 6 && !f.act) f.face = me.x < f.x ? -1 : 1;
     return false;

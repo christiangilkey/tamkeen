@@ -11,6 +11,7 @@
 // A line comes only at a calm moment (`calmFor`), and buys a moment's quiet: the boss doesn't attack while it is read.
 // Pure: no screen code (bosshints-ui.js), no clock of its own (the run's). The texts are English, for t().
 // The rows, one for each boss: bosshints-rows.js and bosshints-minis.js.
+import { MINI_HINTS } from "./bosshints-minis.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
 /** What the meter goes by. A step is due as `stuck` reaches 1. (The hub, 2026-12-29: slower. Step 1 after about 25 s of
@@ -31,7 +32,7 @@ export function hintLevel(store = globalThis.localStorage) { try { const v = sto
 export function setHintLevel(v, store = globalThis.localStorage) { try { store.setItem(KEY, v); } catch { /* for this run only */ } }
 
 /** A row for each boss: the guardians' and the mini bosses'. */
-export const HINTS = { ...GUARDIAN_HINTS };
+export const HINTS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
 /** Every flag the save may keep of them. */
 export const hintFlag = (boss, key) => `hint-${boss}-${key}`;
 /** The text kept under `key`. */
@@ -64,7 +65,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   const me = () => a.inst.mine[a.inst.me];
   /** Is `id` this boss, or a part of it (the Nasnas's other half, the Si'lat's bush)? */
   const its = (id, f) => id === f.id || a.foes.some((o) => o.id === id && o.of === f.id);
-  const known = () => s.good[s.part] >= STUCK.sure;
+  const known = () => s.good[s.part] >= (H.sure || STUCK.sure);
   /** The step on now, in this half: 0 (none) to 3. */
   const step = () => s.step[s.part];
   /** Does this half have steps of its own? (The Word Collector's three acts ask for the same ones, about another trick.) */
