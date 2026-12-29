@@ -43,6 +43,33 @@ export function bluecapEnd(k) {
 /** The lamp's picture: blue only while the flame is in it. */
 export const lampFile = (t, home = true) => (!t.lit || (t.blue && !home) ? "lamp_dark" : t.blue ? "lamp_blue" : "lamp");
 
+// ---------- bodies drawn whole, one strip for each thing they do ----------
+/** For each pose of a fight (advboss-draw.js) its strip: [file, frames, s a frame, "loop" or "once" (its last frame stays)]. An attack:
+ * `warn` [file, first frame, frames], spread over its whole warning, and `go` [file, first, frames, s, loop?], from the hit on; it plays out though
+ * the fight has gone on. `faces`: which way they are drawn (-1 left); the other way they are mirrored. A row waits here until its
+ * files are in MINI_ART: till then its rig is drawn. */
+export const STRIP_BODY = {
+  alicanto: { faces: -1, stand: ["stand", 5, 0.16, "loop"], walk: ["walk", 8, 0.11, "loop"], eat: ["eat", 8, 0.12, "loop"], run: ["run", 8, 0.08, "loop"], drag: ["drag", 9, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"],
+    dash: { warn: ["dash", 0, 4], go: ["dash", 4, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 4], go: ["spit", 4, 4, 0.13] } },
+  karkadann: { faces: -1, stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], shake: ["shake", 6, 0.09, "once"], fall: ["fall", 8, 0.12, "once"],
+    charge: { warn: ["paw", 0, 8], go: ["charge", 0, 8, 0.08] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
+};
+/** Which frame it wears: {file, i}. `m`: what is kept of it from frame to frame (`{}` at first); `pose`, `u` (of an attack: 0 to 1 at the hit,
+ * more after), `moving`, `now` (ms). With less movement asked for: the frame that says most, held. */
+export function stripFrame(row, m, { pose = "stand", u = null, moving = false, now = 0, leaveT = null, calm = false }) {
+  const known = row[pose] ? pose : "stand", act = !Array.isArray(row[known]) && row[known];
+  if (act) {
+    if (u != null && u < 1) { m.go = null; m.pose = known; const [file, from, n] = act.warn; return { file, i: from + (calm ? n - 1 : Math.min(n - 1, Math.floor(Math.max(0, u) * n))) }; }
+    if (!m.go || m.go.pose !== known) m.go = { pose: known, at: now };
+  }
+  if (m.go && leaveT == null && (act || known === "stand")) { const [file, from, n, s] = row[m.go.pose].go, i = Math.floor((now - m.go.at) / 1000 / s); if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
+  m.go = null;
+  const name = known === "stand" && moving && row.walk ? "walk" : act ? "stand" : known; if (m.pose !== name) { m.pose = name; m.at = now; }
+  const [file, n, s, how] = row[name];
+  if (leaveT != null && how === "once") return { file, i: calm ? n - 1 : Math.min(n - 1, Math.floor(leaveT * 1.25 * n)) };
+  const i = Math.floor((now - (m.at || 0)) / 1000 / s); return { file, i: how === "loop" ? (calm ? 0 : i % n) : calm ? n - 1 : Math.min(n - 1, i) };
+}
+
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
 export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm()`: less movement asked for)
   const memos = new Map(), whole = new Set(), R = Math.round;
@@ -87,6 +114,15 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
       return MINI_ART.bluecap.tall - low;
     },
   };
+  const strips = new Map(); // (foe id -> what stripFrame keeps of it)
+  /** A body drawn whole. */
+  function wholeBody(id, f, now, inp) {
+    let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
+    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
+    const fr = stripFrame(row, m, { pose: inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm() });
+    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+    put(id, { ...fr, flip: m.face !== row.faces }, f.x, f.y); return MINI_ART[id].tall;
+  }
   /** Between two lamps: the flame streaks along, and its things come after it. */
   const HIDDEN = {
     bluecap(f, now, v) {
@@ -112,7 +148,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
     }],
   };
   return {
-    foe(f, now, inp, v) { const id = f.show && f.show.rig; return BODY[id] && ready(id) ? BODY[id](f, now, inp, v) : 0; },
+    foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
     thing(kind, t, v) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v); return true; },
     fx(z, k, left, calm) { const o = FX[z.move]; if (!o || !ready(o[0])) return false; o[1](z, k, left, calm); return true; },

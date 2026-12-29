@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { pngPixels } from "./pngpixels.mjs";
 const kept = new Map();
 globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
-const { MINI_ART, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
+const { MINI_ART, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, STRIP_BODY, stripFrame, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
 const { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const { PROTOTYPES } = await import("../../web/js/prototype.js");
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
@@ -42,4 +42,20 @@ test("on the canvas: every pose is drawn from inside the pictures; nothing at al
   assert.ok(M.thing("miner_lamp", { x: 1, y: 1, lit: true, blue: true }, v)); assert.equal(M.foe({ id: 2, x: 0, y: 0, show: { rig: "kui" } }, 0, { pose: "stand" }, v), 0);
   for (const [f, sx, sy, w, h] of drawn) assert.ok(sx >= 0 && sy === 0 && sx + w <= sizes[f].w && h === sizes[f].h, `${f} ${sx}`);
   assert.ok(v.adv.shine.every((s) => s.r > 0 && [s.x, s.y].every(Number.isFinite)));
+});
+test("bodies drawn whole: the warning's frames fill the warning, the hit comes on its own frame, the rest plays out; loops go round, a fall stays down", () => {
+  for (const [id, row] of Object.entries(STRIP_BODY)) for (const [pose, r] of Object.entries(row)) {
+    if (pose === "faces") continue; const m = {}, at = (o) => stripFrame(row, m, o);
+    if (!Array.isArray(r)) {
+      const warn = Array.from({ length: 100 }, (_, i) => at({ pose, u: i / 100, now: i * 10 })), [file, from, n] = r.warn, go = r.go;
+      assert.deepEqual([...new Set(warn.map((q) => q.i))], Array.from({ length: n }, (_, i) => from + i), `${id} ${pose}`); assert.ok(warn.every((q) => q.file === file));
+      assert.deepEqual(at({ pose, u: 1, now: 1000 }), { file: go[0], i: go[1] }, "the hit"); at({ pose, u: 1.2, now: 1100 });
+      assert.equal(at({ pose: "stand", now: 1000 + (go[2] - 0.5) * go[3] * 1000 }).file, go[0], "it plays out"); assert.equal(at({ pose: "stand", now: 1000 + (go[2] + 0.5) * go[3] * 1000 }).file, row.stand[0], "and is over");
+      assert.equal(stripFrame(row, {}, { pose, u: 0.2, calm: true }).i, from + n - 1);
+    } else {
+      const seen = Array.from({ length: 300 }, (_, i) => at({ pose, now: i * 20, moving: pose === "walk" })); if (pose !== "walk") assert.equal(seen[299].file, r[0]);
+      if (r[3] === "once") assert.equal(seen[299].i, r[1] - 1); else assert.equal(new Set(seen.map((q) => q.i)).size, r[1], `${id} ${pose}`);
+    }
+  }
+  assert.equal(stripFrame(STRIP_BODY.alicanto, {}, { pose: "fall", leaveT: 1 }).i, 7); assert.equal(stripFrame(STRIP_BODY.alicanto, {}, { pose: "stand", moving: true }).file, "walk");
 });
