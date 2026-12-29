@@ -37,6 +37,8 @@ export const RAMPS = {
   ink: { beach: ramp("625565 694f62 753c54 6b3e75 45293f 45293f"), deep: ramp("45293f 6b3e75 905ea9"), edge: C("45293f") }, // (nothing here is black: the owner's hub, 2026-12-28, "looks like tar")
   // (the flooded hall's basins: still and dark, no foam)
   hall: { beach: ramp("323353 323353 323353 323353 323353 323353"), deep: ramp("323353 323353 484a77"), edge: C("323353"), calm: true, bare: true },
+  // (the Nasnas's marsh, the causeway: a brown rim, dark green, darker where it is deep)
+  marsh: { beach: ramp("855341 676633 547e64 374e4a 165a4c 374e4a"), deep: ramp("313638 313638 374e4a"), edge: C("313638") },
   mineral: { beach: ramp("b2ba90 92a984 30e1b9 30e1b9 0eaf9b 0b8a8f"), deep: ramp("0b5e65 0b8a8f 0eaf9b"), edge: C("0b5e65") },
 };
 for (const r of Object.values(RAMPS)) r.bank = r.bank || r.beach;
@@ -63,7 +65,7 @@ export const WATERS = {
   shallows: { mid: 0.3 }, deep_water: { mid: 0.3, deep: true }, rock_pool: { mid: 0.08 }, river_stones: { mid: 0.12, stones: true }, spring: { mid: 0.35, spring: true },
   current_s: { mid: 0.5, flow: 1 }, current_e: { mid: 0.5, flow: 2 }, kelp_bed: { mid: 0.55, kelp: true }, falls_pool: { mid: 0.62, falls: true },
   mineral_pool: { mid: 0.35, spring: true }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "mist" }, black_shallows: { mid: 0.3, ramp: "mist" },
-  flooded_floor: { mid: 0.25 }, hall_water: { mid: 0.3, deep: true, dark: true, ramp: "hall" }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.5, flow: 1 }, seep_pool: { mid: 0.08 },
+  flooded_floor: { mid: 0.25 }, hall_water: { mid: 0.3, deep: true, dark: true, ramp: "hall" }, bog_water: { mid: 0.3, deep: true, ramp: "marsh" }, bog_shallows: { mid: 0.3, ramp: "marsh" }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.5, flow: 1 }, seep_pool: { mid: 0.08 },
 };
 
 // ---------- fixed numbers: noise and sines ----------

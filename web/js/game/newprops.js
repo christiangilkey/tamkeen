@@ -33,9 +33,18 @@ export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || 
 const UNDER = (id) => (id === "haystack" ? 0 : 2);
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
 export const pieceOf = (id, snow = false) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]) } : null);
+/** Inside the Marid's lamp (map.rooms, bossplaces.js) a hanging oil lamp stands where a stone post and its brazier did: in the
+ * middle of their two tiles, both of which stay solid. The prop's own piece there, `null` drawn as nothing; undefined: as ever. */
+export function lampPiece(map, p) {
+  const id = p.adv || p.id; if (id !== "carved_post" && id !== "temple_brazier") return undefined;
+  if (!feature("adv_ground_calm") || !(map.rooms || []).some((r) => r.id === "lamp_heart" && p.y >= r.y0 && p.y < r.y1)) return undefined;
+  return id === "temple_brazier" ? null : { file: at("brass_lamp"), under: 0, dx: 8, shade: [14, 5] };
+}
 /** Draws it, foot on (cx, bottom). */
 export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
-  ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx), bottom + piece.under); if (flip) ctx.scale(-1, 1);
+  ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx) + (piece.dx || 0), bottom + piece.under);
+  if (piece.shade) { const [r, h] = piece.shade; ctx.fillStyle = "rgba(20, 10, 38, .43)"; for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(-half, y - 2, half * 2, 1); } }
+  if (flip) ctx.scale(-1, 1);
   ctx.drawImage(img, -Math.round(img.width / 2), -img.height); ctx.restore();
 }
 

@@ -27,7 +27,7 @@ import { bodyDrawer } from "./raidbody-draw.js";
 import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
-import { drawPiece, groundDecals, pieceOf, propsDrawer } from "./newprops.js";
+import { drawPiece, groundDecals, lampPiece, pieceOf, propsDrawer } from "./newprops.js";
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
@@ -1550,7 +1550,8 @@ export function runLiveBattle(setup, vocab) {
   function drawProp(p, now) {
     if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null, now)) return;
     const info = PROPS[p.id];
-    const piece = pieceOf(p.id), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
+    const hung = map.rooms ? lampPiece(map, p) : undefined; if (hung === null) return; // (inside the Marid's lamp)
+    const piece = hung || pieceOf(p.id), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
     if (pic) { drawPiece(ctx, pic, piece, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, { flip: p.flip, alpha: p.fade ? crownAlpha(p, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, pic.width, pic.height) : 1 }); return; }
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;

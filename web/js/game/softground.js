@@ -24,6 +24,7 @@ import { paleShadows } from "./paleshadow.js";
 import { standOut } from "./clearview.js";
 import { HILL_TOP, softHill } from "./softhill.js";
 import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
+import { REEDS, REED_TO, ROOM_GROUND, clusterIn, lampOver, lampRoom, marshOver, marshRoom, reedsOf, roomAt } from "./softrooms.js"; // (the bosses' own rooms)
 import { DECK, deckDrawer, decksOf } from "./bridgedeck.js";
 import { GEMS, HOT_MS, TALL_TUFTS, cooled, deepIn, driftOver, gemLight, gemsOn, lavaPixels, rockDepth, smallThings, tallEdge, veilOver } from "./groundrules.js"; // (the approved grounds' own rules: lava, dusk's shade, small things in the grass, crystals)
 
@@ -37,9 +38,9 @@ export const FACE = 14;
 // ---------- the grounds' families, and how two meet ----------
 const FAM = {};
 for (const [fam, ids] of Object.entries({
-  water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor hall_water ink_pool thin_stream seep_pool",
-  hot: "lava coals", plant: "grass moss_grass forest_floor tall_grass flowers heather reed_bed glow_moss",
-  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
+  water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor hall_water bog_water bog_shallows ink_pool thin_stream seep_pool",
+  hot: "lava coals", plant: "grass moss_grass marsh_moss forest_floor tall_grass flowers heather reed_bed glow_moss",
+  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "lamp_floor lamp_wall shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
   raised: "high slate_shelf ore_rock cave_rock room_rock red_cave_wall", veil: "shadow",
 })) for (const id of ids.split(" ")) FAM[id] = fam;
 export const famOf = (id) => FAM[id] || "earth";
@@ -99,23 +100,25 @@ export const PAVED = new Set(["cobbles", "worn_steps", "broken_flags", "drain_gr
  * bosses' places there too (drawn as "cave_rock", an upright dark face, so it never looks like the high ground one can
  * climb). In a dungeon, a fort, the Archive, a village or a ruin it is built; Cíbola's canyon has cliffs of its own. */
 const BUILT_IN = new Set(["dungeon", "fortress", "village", "ruins"]), wildRock = (map) => !BUILT_IN.has(map.theme) && !map.canyon;
-const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor" };
+const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor", bog_water: "black_water", bog_shallows: "black_shallows", marsh_moss: "grass", lamp_floor: "temple_floor", lamp_wall: "temple_wall" };
 /** What stands behind a name of this file's own. */
 export const realOf = (id) => REAL[id] || id;
-/** Two boss rooms with a look of their own (map.rooms, bossplaces.js): the round one's dark rock, the hall's dark basins. */
-const OWN = { white_room: { cave_rock: "room_rock" }, flooded_hall: { flooded_floor: "hall_water" } };
+/** Inside the lamp nothing is laid in tiles: its floor and its wall are one picture (softrooms.js lampOver). */
+const LAMP = new Set(["lamp_floor", "lamp_wall"]);
 /** A natural cave: Echo mines, the Crystal grotto, the cave arena, the boss rooms in them. */
 export const isCave = (map) => map.theme === "cave";
 
+const NOTHING = {};
 /** The map's grounds, tile by tile: `low` the opaque ground there (an index into `ids`), `over` the see-through one on it
  * (0: none), 255 where a wall or a floor hides whatever is under it. `kept(cx, cy)`: a dual-grid cell's built layers.
  * `laid`: by the approved grounds' rules (prototypes adv_ground_calm, new_ground): paving is built, natural rock is no
  * wall of tiles, dusk's shadow is a soft shade over what lies there (`dark`) and crystals stand on the cave's floor (`gems`). */
 export function softPlan(map, BM, laid = false) {
   const { cols, rows } = map, n = cols * rows, ids = [null], at = {}, low = new Uint8Array(n), over = new Uint8Array(n);
-  const idx = (id) => at[id] || (at[id] = ids.push(id) - 1), cave = laid && wildRock(map), kind = (id) => (laid && FAM[id] === "raised" ? "raised" : KIND[id]), paved = (id) => laid && PAVED.has(id), decks = laid ? decksOf(map, (id) => FAM[id] === "water") : null, gone = (id) => laid && (id === "shadow" || id === "crystals" || (!!decks && (id === "bridge" || id === "bridge_v"))); // (a drawn bridge lies over the water, which runs on under it)
+  const idx = (id) => at[id] || (at[id] = ids.push(id) - 1), cave = laid && wildRock(map), kind = (id) => (laid && FAM[id] === "raised" ? "raised" : LAMP.has(id) ? "ground" : KIND[realOf(id)]), paved = (id) => laid && PAVED.has(id), decks = laid ? decksOf(map, (id) => FAM[id] === "water") : null, gone = (id) => laid && (id === "shadow" || id === "crystals" || (!!decks && (id === "bridge" || id === "bridge_v"))); // (a drawn bridge lies over the water, which runs on under it)
   const rock = (id) => (laid && ROCK[id] && (cave || id !== "dungeon_wall") ? ROCK[id] : id), firm = (id) => (SOLID.has(id) || paved(id)) && kind(id) !== "raised" && !gone(id), ter = (id) => BM.TERRAIN[REAL[id] || id];
-  const chainsAt = (x, y) => { const c = BM.cornerChains(map, x, y); return laid ? c.map((q) => q.map(rock)) : c; }, dark = new Uint8Array(n), gems = new Uint8Array(n);
+  const rooms = laid && map.rooms ? Array.from({ length: rows + 1 }, (_, y) => { const r = roomAt(map, y); return (r && ROOM_GROUND[r.id]) || NOTHING; }) : null, ownAt = (y) => (rooms && rooms[Math.max(0, Math.min(rows, y))]) || NOTHING; // (a boss's own room: its grounds look different there)
+  const chainsAt = (x, y) => { const c = BM.cornerChains(map, x, y); if (!laid) return c; const own = ownAt(y); return c.map((q) => q.map((id) => own[rock(id)] || rock(id))); }, dark = new Uint8Array(n), gems = new Uint8Array(n);
   const veiled = map.tiles.includes("shadow") && !map.tiles.some((id, i) => id === "shadow" && BM.cornerChains(map, i % cols, Math.floor(i / cols))[3].some((q) => SOLID.has(q))); // (dusk's shadow over a built floor stays in the floor's tiles, on the whole map)
   const lies = (id) => OVER.has(id) && !gone(id) && (id !== "shadow" || veiled);
   const isLow = (id, k) => !paved(id) && (kind(id) === "ground" || kind(id) === "raised" || (k === 0 && !SOLID.has(id))), isSoft = (id, k) => isLow(id, k) || lies(id) || gone(id);
@@ -127,7 +130,6 @@ export function softPlan(map, BM, laid = false) {
     low[i] = wall > g ? 255 : idx((decks && decks.at.get(i)) || chain[Math.max(0, g)]);
     over[i] = o > wall ? idx(chain[o]) : 0;
   }
-  for (const r of (laid && map.rooms) || []) if (OWN[r.id]) for (let i = Math.max(0, r.y0 - 5) * cols; i < Math.min(rows, r.y1 + 5) * cols; i++) { const to = low[i] !== 255 && OWN[r.id][ids[low[i]]]; if (to) low[i] = idx(to); }
   let seed = 2166136261; for (let i = 0; i < n; i++) seed = Math.imul(seed ^ low[i] ^ (over[i] << 8), 16777619); // (the same tiles, the same picture: on every device)
   const N = ids.length, pair = [], reachOf = new Uint8Array(N * N);
   for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); reachOf[a * N + b] = matters(ter(ids[a]), ter(ids[b])) ? REACH.hard : REACH.soft; }
@@ -135,7 +137,7 @@ export function softPlan(map, BM, laid = false) {
     const chains = chainsAt(cx, cy);
     if (!chains.some((c) => c.some((id, k) => !isSoft(id, k)))) return [];
     return BM.drawCorners(map, cx, cy).flatMap((l) => {
-      const id = rock(l.terrain); if (chains.every((c) => { const k = c.indexOf(id); return k < 0 || isSoft(id, k); })) return [];
+      const id = ownAt(cy)[rock(l.terrain)] || rock(l.terrain); if (chains.every((c) => { const k = c.indexOf(id); return k < 0 || isSoft(id, k); })) return [];
       let mask = l.mask; chains.forEach((c, q) => { const k = c.indexOf(id); if (k >= 0 && c.some((id, j) => j > k && isLow(id, j))) mask &= ~(1 << q); });
       return mask ? [mask === l.mask ? l : { ...l, mask }] : [];
     });
@@ -146,7 +148,7 @@ export const needs = (plan) => plan.ids.slice(1);
 
 // ---------- the water, for whoever draws it ----------
 /** How deep each water is: 1 a film to wade, 2 up to the knees or carried along, 3 too deep to walk. */
-const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor: 1, hall_water: 1, spring: 1, thin_stream: 1, river_stones: 1, rock_pool: 1, seep_pool: 1, mineral_pool: 2, still_pool: 2, kelp_bed: 2, falls_pool: 2, current_s: 2, current_e: 2, deep_water: 3, black_water: 3, ink_pool: 3 };
+const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor: 1, hall_water: 1, bog_shallows: 1, spring: 1, thin_stream: 1, river_stones: 1, rock_pool: 1, seep_pool: 1, mineral_pool: 2, still_pool: 2, kelp_bed: 2, falls_pool: 2, current_s: 2, current_e: 2, deep_water: 3, black_water: 3, bog_water: 3, ink_pool: 3 };
 /** THE HOOK FOR MOVING WATER: what one needs to draw a map's water, worked out once per map (kept on the plan; a wall that
  * falls makes a new plan) from the tiles alone, so every device agrees.
  *   kind[c]    0 no water, else k: plan.ids[k] is which water ("shallows", "current_s"...)
@@ -253,11 +255,13 @@ export function texel(t, seed, x, y, frame, P) {
  * Water has no picture here: newwater.js draws it. */
 export const SURFACES = new Set(["rubble", "scorched_floor", "ash", "cave_floor", "coals", "cooled_crust", "dirt", "flowers", "forest_floor", "grass", "high", "ice", "lava", "moss_grass", "mud", "red_cave_floor", "red_cave_wall", "red_earth", "red_earth_pale", "red_sand",
   "river_bed", "river_stones", "roots", "sand", "shingle", "slickrock", "snow", "tall_grass", "wet_sand"]);
-const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { room_rock: "cave/cave_wall", high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
+const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
+const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"] }; // (the bosses' rooms' own)
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
 export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`;
 /** Ground `id`'s large pictures ([first, second?]), or null: it has none. `cave`: in a natural cave. */
 export function surfacesOf(id, cave = false) {
+  if (NAMED[id]) return NAMED[id].map((n) => surfaceOf(n));
   const name = (cave && CAVE[id]) || (id === "cliff" || id === "cave_rock" ? CAVE.cliff : id === "lava" ? "lava_open" : id);
   return !SURFACES.has(id) && !CAVE[id] && !ONE.has(id) ? null : ONE.has(name) ? [surfaceOf(name)] : [surfaceOf(name), surfaceOf(name, 2)];
 }
@@ -537,9 +541,9 @@ export { EDGE };
 /** The soft ground of each map being drawn (the tide asks for it: advhazards-draw.js; water() is waterOf its plan). */
 export const SOFT = new WeakMap();
 const ANIM_MS = 200, FRAMES = 4;
-/** Laying: ROWS of a piece in one go; how many ms a frame for what lies ahead, for ground that changed in the window, and
+/** Laying: ROWS of a piece in one go; how many ms a frame for what lies ahead (less while nobody walks), for ground that changed in the window, and
  * before the arena shows; how far round the window (px) it is laid ahead; how many pieces (64 KB each, and their water) stay. */
-const ROWS = 32, STEP_MS = 2.5, CHANGE_MS = 8, START_MS = 24, AHEAD = 112, KEEP = 40;
+const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 8, START_MS = 24, AHEAD = 112, KEEP = 40;
 /**
  *   map, BM    the map and battlemap.js
  *   want       file -> picture or null; `ready()`: every picture of the arena is in
@@ -561,6 +565,16 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   const reader = canvas(1, 1), spent = new Set(), data = (img) => { reader.width = img.width; reader.height = img.height; const g = reader.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return g.getImageData(0, 0, img.width, img.height); };
   const tex = {}; let plan = null, onto = null, broken = false, marks = 0, tides = new Map(), scratch = null, sg = null;
   const stats = { ms: 0, pieces: 0, bytes: 0, worst: 0, dropped: 0 };
+  let reeds = null; // (the marsh's, a step lighter than they are drawn)
+  function paler(img) { const d = data(img), c = canvas(img.width, img.height); for (let i = 0; i < d.data.length; i += 4) { const to = REED_TO[((d.data[i] << 16) | (d.data[i + 1] << 8) | d.data[i + 2]).toString(16).padStart(6, "0")]; if (to && d.data[i + 3]) { const k = parseInt(to, 16); d.data[i] = k >> 16; d.data[i + 1] = (k >> 8) & 255; d.data[i + 2] = k & 255; } } c.getContext("2d").putImageData(d, 0, 0); return c; }
+  /** What a boss's own room has on its ground besides (softrooms.js), over a piece's pixels; and the reeds along the marsh. */
+  function dressRooms(p, g, S, x0, y0, w, h, out) {
+    const lit = p.ids.indexOf("lamp_floor"), wall = p.ids.indexOf("lamp_wall"), moss = p.ids.indexOf("marsh_moss"); if (wall < 0 && moss < 0) return;
+    const at = (x, y) => g.low[(y - y0 + EDGE) * S + x - x0 + EDGE], put = (x, y, c) => { const o = ((y - y0) * w + x - x0) * 4; out[o] = c >> 16; out[o + 1] = (c >> 8) & 255; out[o + 2] = c & 255; out[o + 3] = 255; };
+    if (wall > 0 && (g.low.includes(wall) || (lit > 0 && g.low.includes(lit)))) lampOver(p.lamp || (p.lamp = lampRoom(p, map.rooms.find((r) => r.id === "lamp_heart"))), x0, y0, w, h, { floorTex: tex.lamp_floor.img, bandTex: tex.lamp_wall.img, mine: (x, y) => { const k = at(x, y); return k === wall || k === lit; }, put });
+    if (moss > 0 && g.low.includes(moss)) { const M = p.marsh || (p.marsh = marshRoom(p, map.rooms.find((r) => r.id === "marsh_twice"))); for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (at(x, y) === moss) { const o = ((y - y0) * w + x - x0) * 4, c = (out[o] << 16) | (out[o + 1] << 8) | out[o + 2], k = marshOver(M, x, y, c); if (k !== c) put(x, y, k); } }
+  }
+  function reedsOn(c, p, x0, y0, w, h) { if (reeds && p.ids.includes("marsh_moss")) for (const q of reedsOf(p, map.rooms.find((r) => r.id === "marsh_twice"), x0, y0, w, h)) c.drawImage(reeds[q.n], q.x, q.y - reeds[q.n].height); }
   /** Every picture the plan asks for, read once; false while one isn't in. `slowly`: a few ms of them a call (the start). */
   function textures(p, slowly = false) {
     const t0 = performance.now();
@@ -573,13 +587,14 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (p.gems && GEMS.some((f) => !want(f))) return false;
     if (tallIn(p) && !tex[TALL]) { const l = TALL_TUFTS.map((f) => want(f)); if (l.some((q) => !q)) return false; tex[TALL] = l.map(data); TALL_TUFTS.forEach((f) => spent.add(f)); }
     if (p.decks && !want(DECK)) return false;
+    if (p.ids.includes("marsh_moss") && !reeds) { const l = REEDS.map((f) => want(f)); if (l.some((q) => !q)) return false; reeds = l.map(paler); REEDS.forEach((f) => spent.add(f)); }
     if (!tex[BITS]) { const b = want(BITS); if (!b) return false; tex[BITS] = data(b); spent.add(BITS); }
     reader.width = reader.height = 1; // (as large as the largest of them till now)
     return true;
   }
   /** Every picture the ground will ask for, so the level can wait for them (livebattle-ui.js): its own, the water's, `extra`. */
   function files() {
-    const out = new Set([BITS, ...extra]), p = planOf(map); if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) out.add(DECK); if (tallIn(p)) TALL_TUFTS.forEach((f) => out.add(f));
+    const out = new Set([BITS, ...extra]), p = planOf(map); if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) out.add(DECK); if (tallIn(p)) TALL_TUFTS.forEach((f) => out.add(f)); if (p.ids.includes("marsh_moss")) REEDS.forEach((f) => out.add(f));
     for (const id of [...needs(p), ...extras(p)]) for (const f of picsOf(id)) out.add(f);
     return [...out];
   }
@@ -634,6 +649,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (veil) yield;
     const frame = function* (f) {
       for (const b of bands) { paint(p, tex, x0, y0 + b.y, w, b.n, f, out.subarray(b.y * w * 4, (b.y + b.n) * w * 4), b.g, f > 0); yield; }
+      if (!f && p.laid && map.rooms) { dressRooms(p, g, S, x0, y0, w, h, out); yield; }
       const s = surface();
       if (aqua && !f) aqua.land(out); s.setTransform(1, 0, 0, 1, 0, 0); s.putImageData(new ImageData(out, w, h), 0, 0); s.setTransform(1, 0, 0, 1, -x0, -y0);
       for (const [l, x, y] of built) layer(s, l, x, y, 0);
@@ -649,13 +665,13 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
       if (p.gems) for (const q of gemsOn(p, x0, y0, w, h)) { gemLight(p, q, (x, y, c) => { if (p.low[clampTo(y >> 4, p.rows) * p.cols + clampTo(x >> 4, p.cols)] === 255) return; s.fillStyle = c; s.fillRect(x, y, 1, 1); }); if (q.n >= 0) { const im = want(GEMS[q.n]); s.drawImage(im, q.x - (im.width >> 1), q.y - im.height); } }
       if (p.decks) DECKS.draw(s, p.decks, { x: x0, y: y0, w, h });
       if (veil) { vg.putImageData(new ImageData(veil, w, h), 0, 0); s.drawImage(vg.canvas, 0, 0, w, h, x0, y0, w, h); }
-      decals(s, x0, y0, w, h);
+      decals(s, x0, y0, w, h); reedsOn(s, p, x0, y0, w, h);
       return scratch;
     };
     // (the scratch canvas is one for all pieces: from its first stroke to its copy nothing else is laid, frame() yields only before it)
     const st = stripsOf(p, g, w, h), still = own ? pool.pop() || canvas(PIECE, PIECE) : canvas(w, h), sc = still.getContext("2d");
     for (let f = 0; f < (st ? FRAMES : 1); f++) { const from = yield* frame(f); if (!f) { sc.globalCompositeOperation = "copy"; sc.drawImage(from, 0, 0, w, h, 0, 0, w, h); } if (st) addFrame(st, from, f); yield; }
-    let wet = null; if (aqua) { aqua.cover(built, p.decks ? (c, ...q) => { DECKS.draw(c, p.decks, { x: x0, y: y0, w, h }); decals(c, ...q); } : decals); yield; wet = yield* aqua.first(); }
+    let wet = null; if (aqua) { aqua.cover(built, (c, ...q) => { if (p.decks) DECKS.draw(c, p.decks, { x: x0, y: y0, w, h }); decals(c, ...q); reedsOn(c, p, x0, y0, w, h); }); yield; wet = yield* aqua.first(); }
     stats.pieces++;
     return { x0, y0, w, h, later, moving: st, wet, still };
   }
@@ -707,7 +723,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const cx = v.x + v.w / 2 + way.x * 60, cy = v.y + v.h / 2 + way.y * 60, far = (k) => Math.max(Math.abs((k % across + 0.5) * PIECE - cx) - v.w / 2, Math.abs((Math.floor(k / across) + 0.5) * PIECE - cy) - v.h / 2);
     const ring = inside(v, AHEAD); let best = job && ring.includes(job.k) ? job.k : -1;
     if (best < 0) { let bd = 1e9; for (const k of ring) { const p = pieces[k]; if (p && !p.old) continue; const d = far(k); if (d < bd) { bd = d; best = k; } } }
-    if (best >= 0) { const p = go(best, STEP_MS); if (p) place(best, p); return; }
+    if (best >= 0) { const p = go(best, Math.abs(way.x) + Math.abs(way.y) > 0.1 ? STEP_MS : REST_MS); if (p) place(best, p); return; }
     if (own) { // (what is far behind)
       let n = 0, worst = -1, wd = 0; for (let k = 0; k < pieces.length; k++) if (pieces[k]) { n++; const d = far(k); if (d > wd && !ring.includes(k)) { wd = d; worst = k; } }
       if (n > KEEP && worst >= 0) { gone(pieces[worst]); pieces[worst] = null; stats.dropped++; }

@@ -6,6 +6,7 @@
 //   veilOver      dusk's shadow: a soft shade over whatever lies there, floors too
 //   gemsOn        crystals: clusters standing on the cave's floor in a pool of light
 // The same place gives the same pixels on every device (whole-number noise from the map's seed), in whatever pieces it is laid.
+import { clusterIn } from "./softrooms.js";
 const T = 16;
 const hash = (s, x, y) => { let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
 const roll = (s, x, y) => hash(s, x, y) / 4294967296;
@@ -170,9 +171,9 @@ const GEM_SHARE = { grotto: 0.8, else: 0.42 }, GEM_W = 16, GEM_H = 19;
 /** The crystal clusters that touch w x h px from (x0, y0), back to front: [{x, y, n}], x its middle, y its foot, n which of
  * GEMS; n -1: a tile of theirs without one, only its light (so one sees where the ground is theirs). */
 export function gemsOn(plan, x0, y0, w, h) {
-  const { gems, cols, rows, seed, map } = plan, out = [], share = GEM_SHARE[map.area] || GEM_SHARE.else; if (!gems) return out;
+  const { gems, cols, rows, seed, map } = plan, out = [], ring = (map.rooms || []).find((r) => r.id === "geode_heart"), share = GEM_SHARE[map.area] || GEM_SHARE.else; if (!gems) return out;
   for (let ty = Math.max(0, (y0 >> 4) - 1); ty <= Math.min(rows - 1, (y0 + h + GEM_H) >> 4); ty++) for (let tx = Math.max(0, ((x0 - GEM_W) >> 4) - 1); tx <= Math.min(cols - 1, (x0 + w + GEM_W) >> 4); tx++) if (gems[ty * cols + tx]) {
-    const r = hash(seed + 81, tx, ty); out.push({ x: tx * T + 6 + ((r >>> 10) % 5), y: (ty + 1) * T - ((r >>> 14) & 3), n: (r & 1023) / 1024 < share ? (r >>> 18) % GEMS.length : -1 });
+    const r = hash(seed + 81, tx, ty); out.push({ x: tx * T + 6 + ((r >>> 10) % 5), y: (ty + 1) * T - ((r >>> 14) & 3), n: (ring && ty >= ring.y0 && ty < ring.y1 ? clusterIn(seed, tx, ty) : (r & 1023) / 1024 < share) ? (r >>> 18) % GEMS.length : -1 });
   }
   return out;
 }
