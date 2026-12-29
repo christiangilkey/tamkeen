@@ -227,7 +227,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
       if (!b) continue;
       for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) el.style.setProperty(`--${k}-${d}`, `${v * art}px`);
     }
-    if (L.hand) el.style.setProperty("--st-fan", `${handStep(art, (L.hand.w - 3) * st)}px`);
+    if (L.hand) { const fan = handStep(art, (L.hand.w - 3) * st); el.style.setProperty("--st-fan", `${fan}px`); el.classList.toggle("st-tight", fan < 43 * art); }
     if (A.progBar) { const b = A.progBar; for (const [k, v] of [["in", b.x - A.dock.x + 1], ["top", b.y - A.dock.y + 1], ["w", b.w - 2], ["h", b.h - 2]]) el.style.setProperty(`--prog-${k}`, `${v * art}px`); }
     if (A.answers) { const a = A.answers; el.style.setProperty("--ans-w", `${a[0].w * art}px`); el.style.setProperty("--ans-h", `${a[0].h * art}px`); el.style.setProperty("--ans-y", `${(a[0].y - A.dock.y) * art}px`); el.style.setProperty("--ans-gap", `${(a[2].y - a[0].y - a[0].h) * art}px`); }
     el.dataset.boss = L.notches.length ? "yes" : "no";

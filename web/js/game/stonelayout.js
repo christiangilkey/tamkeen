@@ -42,7 +42,7 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   const last = wide ? H - 7 : row;
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
-  const mid = boss ? 35 : Math.floor(Wl / 2) - 16, bar = boss ? 30 : Math.min(41, mid - 5);
+  const mid = boss ? (Wl > 170 ? 56 : 35) : Math.floor(Wl / 2) - 16, bar = Math.min(41, mid - 5);
   L.me = box(2, 2, mid + 9, 6); // (its team's dots end over the pause, which hangs a pixel lower than the artist's for them)
   L.meBar = box(2, 10, bar, 6);
   L.pause = pause ? box(mid, 9, 11, 9) : null;

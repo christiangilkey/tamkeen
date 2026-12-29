@@ -196,3 +196,10 @@ test("a card that turns takes its buttons out of sight first; the growing card s
   assert.ok(away > 0 && away < turn);
   assert.match(read("web/js/game/cardmorph-ui.js"), /\[!card\.closest\("\.says"\) && art\.sign/);
 });
+
+test("a tight hand ends its words before the next card; the end card lies over the hand", () => {
+  const css = read("web/css/stone.css");
+  assert.match(css, /st-tight \.lh-card \.lb-sub \{[^}]*right: calc\(53 \* var\(--art\) - var\(--st-fan\)\)/);
+  const end = Number(/\.lb-end:not\(\[hidden\]\) \{ z-index: (\d+)/.exec(css)[1]);
+  assert.ok(end > Math.max(...[...read("web/css/app.css").matchAll(/\.lb-moves[^{}]*\{[^}]*z-index: (\d+)/g)].map((m) => Number(m[1]))));
+});

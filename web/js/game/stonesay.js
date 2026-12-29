@@ -15,6 +15,7 @@ export const LEAST = 1800;
 /** Where a notice `high` px tall goes: "vine", "foot", or "" (it waits). */
 export const spotFor = ({ now, free, high, wide = 999 }) => (now === "fight" ? "vine" : wide >= 170 && 2 * CLEAR + high <= free ? "foot" : "");
 
+const SETTLE = 400;
 export function newSay(el, { free = () => 0, clock = () => performance.now() } = {}) {
   const box = h(`<div class="st-say" dir="auto" role="status" hidden></div>`), words = h(`<span></span>`);
   box.append(words);
@@ -25,8 +26,9 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
   function fit() {
     for (const s of ["", "small", "small slim"]) {
       box.className = `st-say at-${box.dataset.at}${s && ` ${s}`}`;
-      if (words.getClientRects().length && words.offsetHeight <= 2.2 * parseFloat(getComputedStyle(words).lineHeight)) return;
+      if (words.getClientRects().length && words.offsetHeight <= 2.2 * parseFloat(getComputedStyle(words).lineHeight)) return true;
     }
+    return false;
   }
   function put() {
     off();
@@ -44,14 +46,14 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
       wide = x1 - x0;
       box.style.left = `${Math.round((x0 + x1) / 2 - o.left)}px`; box.style.maxWidth = `${Math.floor(wide)}px`;
     }
-    fit();
-    const at = spotFor({ now, free: free(), high: box.offsetHeight, wide });
+    const two = fit();
+    const at = now === "fight" || two ? spotFor({ now, free: free(), high: box.offsetHeight, wide }) : ""; // (longer than two lines beside Cancel: it waits)
     if (!at) { box.hidden = true; return; }
     note.since = clock();
     timer = setTimeout(() => { note = null; box.hidden = true; }, note.left);
   }
   let was = el.dataset.stone || ""; // (a card opens or goes)
-  const seen = new MutationObserver(() => { const now = el.dataset.stone || ""; if (now !== was) { was = now; put(); } });
+  const seen = new MutationObserver(() => { const now = el.dataset.stone || ""; if (now === was) return; was = now; if (now === "fight") put(); else { off(); timer = setTimeout(put, SETTLE); } }); // (a card: once the picture has its new size and Cancel stands)
   seen.observe(el, { attributes: true, attributeFilter: ["data-stone"] });
   return {
     show(text, ms = 1800, icon = null) { note = { text, icon, left: ms, since: 0 }; put(); },

@@ -3713,7 +3713,7 @@ export function runLiveBattle(setup, vocab) {
       card.style.width = `${(W - 2 * n(2)) * st}px`;
       card.style.minHeight = "";
       card.style.maxHeight = `${Math.floor(full.h / st - foot - n(24)) * st}px`;
-      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.floor((full.h / st - high) / 2) : Math.floor(full.h / st) - foot - high) * st;
+      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(n(20), Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
       Object.assign(card.style, { left: `${x + n(2) * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
       Object.assign(canvas.style, { left: `${x}px`, top: `${y - n(20) * st}px` });
       const key = `${W}/${high}/${y}`;

@@ -169,7 +169,7 @@
 .live-wrap.stone.stone.stone .lb-arena > .lbq-cancel { left: calc(3 * var(--st)); bottom: calc(3 * var(--st)); }
 
 /* ----- the end: a slab at the foot of the screen, the vine over it, the light on both (stonelook.js endWall) ----- */
-.live-wrap.stone.stone.stone .lb-end:not([hidden]) { display: block; padding: 0; background: color-mix(in srgb, var(--st-dark) 60%, transparent); }
+.live-wrap.stone.stone.stone .lb-end:not([hidden]) { z-index: 7; display: block; padding: 0; background: color-mix(in srgb, var(--st-dark) 60%, transparent); }
 .live-wrap.stone.stone.stone .st-end { position: absolute; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .lb-end-card { position: absolute; box-sizing: border-box; display: flex; gap: var(--s-8); width: auto; padding: calc(5 * var(--st)) calc(6 * var(--st)) calc(6 * var(--st)); border-radius: 0; background: none; color: var(--st-ink); text-align: start; overflow: hidden; }
 .live-wrap.stone.stone.stone .lb-end-card h2 { flex: none; color: var(--st-won); font-family: var(--fun-font); font-size: var(--fs-26); font-weight: 600; line-height: var(--lh-head); text-align: center; }
@@ -218,6 +218,12 @@
 .live-wrap.stone.stone.stone .st-shield b { font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
 .live-wrap.stone.stone.stone .lb-arena:has(> .card-cancel:not([hidden])) > .st-shield { inset-inline: auto calc(3 * var(--st)); }
 .live-wrap.stone.stone.stone .lb-side .lb-dockside { position: static; }
+/* (a hand whose cards lie further over one another, on a small phone or one on its side: a name and its numbers end before the next card, --st-fan) */
+.live-wrap.stone.stone.stone.st-tight .lh-card strong { left: calc(4 * var(--art)); width: calc(var(--st-fan) - 7 * var(--art)); }
+.live-wrap.stone.stone.stone.st-tight .lh-card .lb-sub { left: calc(4 * var(--art)); right: calc(53 * var(--art) - var(--st-fan)); gap: 0; }
+.live-wrap.stone.stone.stone.st-tight .lh-card :is(.lb-cd, .lh-rest) { gap: 0; font-size: var(--fs-12); }
+.live-wrap.stone.stone.stone.st-tight .lb-move.resting .lb-sub { inset-inline: 0; }
+.live-wrap.stone.stone.stone.st-tight .lb-move.resting .lb-cd { font-size: var(--fs-26); }
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock:not([hidden]) { position: absolute; z-index: 3; inset: auto; left: var(--hand-x); top: var(--jump-y, var(--aim-y)); width: var(--hand-w); min-height: calc(var(--status-y) + var(--status-h) - var(--jump-y, var(--aim-y))); }
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq { width: 100%; border-radius: 0; border: calc(4 * var(--st)) solid transparent; border-image: var(--sp-slab) var(--cut-slab) fill / calc(var(--cut-slab) * var(--art)) stretch; background: none; color: var(--st-ink); image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq::before { content: none; }
