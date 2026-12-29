@@ -20,7 +20,7 @@ const hash = (i, s) => { let n = (Math.imul(i, 374761393) + Math.imul(s, 6682652
 /** A scene for spot `id` (pondscenes.js SPOTS): {spot, draw, glow, weather, drop}. `gone()`: true once the pond has
  * closed or moved on (pictures still arriving are then dropped). `snow`: with the winter's snow lying on it (pondsnow.js). */
 export function makeScene(id, plain, gone = () => false, snow = false) {
-  const bare = snow ? snowSpot(plain) : plain, spot = newLookAt(id) ? dressed(bare) : bare;
+  const bare = snow ? snowSpot(plain) : plain, spot = newLookAt(id) ? dressed(bare, snow) : bare;
   const map = snow ? snowSpotMap(id) : spotMap(id);
   const img = {};
   const LOOK = pondLook(id, map, spot); // (prototype "fish_new_look": Adventure's new ground and water, pondwater.js; null: as it was)

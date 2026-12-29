@@ -12,6 +12,7 @@ import * as BM from "./battlemap.js";
 import { TALL_TUFTS } from "./groundrules.js";
 import { BITS, EDGE as RIM, TALL, extras, grounds, isCave, needs, paint, patches, softPlan, surfacesOf, texture } from "./softground.js";
 import { pieceOf } from "./newprops.js";
+import { snowOf } from "./snowmap.js";
 import { FRAME_MS, LOOP, bake, banks, finish, ring, waterShow } from "./newwater.js";
 import { worldOf } from "./softwater.js";
 import { SPOT_H, SPOT_LIFT, SPOT_W } from "./pondscenes.js";
@@ -28,9 +29,9 @@ const GLOW = 0.6; // (how bright foam, glints and the line of light stay in the 
 export const newLookAt = (id) => feature("new_ground") || (WHERE.has(id) && feature("fish_new_look"));
 
 /** The spot with its new pictures, each thing where it stood. */
-export const dressed = (spot) => ({ ...spot, props: spot.props.map((q) => {
-  const id = (q.art.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], piece = id && !q.crop && !q.fw && !q.anim ? pieceOf(id) : null; // (prototype new_ground: the approved pieces, their foot where it was)
-  if (piece) return { ...q, art: piece.file, y: q.y + piece.under };
+export const dressed = (spot, snow = false) => ({ ...spot, props: spot.props.map((q) => {
+  const id = (q.art.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], piece = id && !q.crop && !q.fw && !q.anim ? pieceOf(id, snow) : null; // (prototype new_ground: the approved pieces, their foot where it was)
+  if (piece && (piece.snowy || !(snow && snowOf(q.art)))) return { ...q, art: piece.file, y: q.y + piece.under };
   return WEARS[q.art] ? { ...q, art: WEARS[q.art] } : q;
 }) });
 
