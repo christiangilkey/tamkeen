@@ -1177,8 +1177,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       actions.style.opacity = "";
       await flat;
     } finally {
-      actions.style.opacity = "";
       busy = false;
+      actions.style.opacity = "";
     }
     editHint();
   }
