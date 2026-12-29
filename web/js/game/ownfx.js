@@ -23,7 +23,7 @@ export const LOOKS = {
   // the leviathan: wet sand, pools and foam
   sea: { el: "tide", colours: ["966c6c", "ab947a", "30e1b9", "8ff8e2", "966c6c"], dye: {} },
   // the Geode warden: the cracks glow like its crystals, not like lava
-  crystal: { el: "stone", colours: ["484a77", "7f708a", "eaaded", "8fd3ff", "484a77"],
+  crystal: { el: "stone", colours: ["484a77", "7f708a", "eaaded", "8fd3ff", "4d65b4"],
     dye: { e83b3b: "4d9be6", f79617: "8fd3ff", fbff86: "ffffff", f9c22b: "eaaded", fb6b1d: "8fd3ff", b33831: "484a77", ae2334: "484a77", "6e2727": "323353", "7a3045": "484a77", "45293f": "323353" } },
   // wind (Alicanto's wings, the Dahu's charge): cracks full of pale dust
   wind: { el: "stone", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "625565"],
@@ -61,7 +61,7 @@ const A = {
   crackle: ["spark", "drawn"], spilled_words: ["spark", "ground"], stopper_slam: ["spark", "drawn"], bottled_storm: ["spark", "wave"],
   marid_bolt: ["spark", "drawn"], marid_call: ["spark", "drawn"], marid_throw: ["spark", "drawn"],
   // the Geode warden
-  crystal_rain: ["crystal", "crystals"], geode_slam: ["crystal", "drawn"], shard_spray: ["crystal", "crystals"], crystal_ring: ["crystal", "wave"], geode_sprout: ["crystal", "drawn"], geode_dark: ["crystal", "drawn"],
+  crystal_rain: ["crystal", "crystals"], geode_slam: ["crystal", "crystals"], shard_spray: ["crystal", "crystals"], crystal_ring: ["crystal", "wave"], geode_sprout: ["crystal", "drawn"], geode_dark: ["crystal", "drawn"],
   // the Nasnas: half of him is fog
   hop_crash: ["dusk", "ground"], half_shadow: ["dusk", "ground"], wisp_chase: ["dusk", "ground"], split_fog: ["dusk", "wave"], nas_leap: ["dusk", "drawn"], nas_claw: ["dusk", "drawn"], nas_drops: ["dusk", "drawn"],
   // the Mumbler: lost words

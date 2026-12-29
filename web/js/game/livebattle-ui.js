@@ -1349,7 +1349,7 @@ export function runLiveBattle(setup, vocab) {
     if (land) { effects.push({ ...land, kind: "bossland", x: ev.x, y: ev.y, t: 0 }); return; }
     if (row && (row.burst === "drawn" || row.burst === "wave")) return;
     const own = row && BURSTS[row.burst], ready = own && own.files.every((f) => want(f));
-    if (ready) burstSpots(z, el, zoneView()).forEach((p, i) => effects.push({ burst: own, kind: "own", x: p.x, y: p.y, t: -0.04 * i, row: (i + Math.abs(Math.round(z.x))) % own.rows }));
+    if (ready) (z.kind === "circle" && z.r > 34 ? [3.6, 5.8, 1.57].map((a) => ({ x: z.x + Math.cos(a) * z.r * 0.6, y: z.y + Math.sin(a) * z.r * 0.6 })) : burstSpots(z, el, zoneView())).forEach((p, i) => effects.push({ burst: own, kind: "own", x: p.x, y: p.y, t: -0.04 * i, row: (i + Math.abs(Math.round(z.x))) % own.rows }));
     else if (z.kind === "safe") { const f = fx("burst", el); if (f) for (const p of fxSpots(z).slice(0, 8)) effects.push({ ...f, kind: "burst", x: p.x, y: p.y, t: -p.delay }); }
     else {
       if (GW && !own && takesMove(ev.move)) return; // (groundwarn.js bursts it out of the ground)

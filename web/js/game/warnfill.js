@@ -18,7 +18,7 @@ export const WAYS = {
   /** Water, a round one: it wells up in the middle and spreads in lobes. */
   pool: { front: 0.055, at: (p) => p.d * (1 + 0.1 * Math.sin(p.a * 5 + 1) + 0.05 * Math.sin(p.a * 9)) },
   /** Water along a line: a crest runs up it, its middle ahead of its sides. */
-  crest: { front: 0.05, at: (p) => p.u + 0.1 * (p.w / p.half) ** 2 + 0.018 * Math.sin(p.w * 0.9) },
+  crest: { front: 0.035, at: (p) => p.u + 0.09 * (p.w / p.half) ** 2 + 0.022 * (1 - Math.abs(Math.sin(p.w * 0.26))) },
   /** Fire: cracks run in from the rim, the ground between them catches after. */
   cracks: { front: 0.035, at: (p) => 1 - p.d + 0.42 * Math.min(1, crack(p.x, p.y) / 4.5) },
   /** Fire along a line: the cracks run up it from whoever breathes it. */
