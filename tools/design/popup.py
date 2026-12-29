@@ -44,6 +44,14 @@ ANSWER = {"word": "x", "vocalized": "/ˈuna paˈtaða en las ˈweβas/", "lemma"
           "dialect_note": "'Huevas' for testicles is common in Mexico and much of Latin America (Mexico, Central America, Colombia, Venezuela, and elsewhere); in Spain 'huevos' or 'cojones' is used. Vulgar register, typical of casual speech between friends.",
           "msa_equivalent": "un golpe muy fuerte / un golpe emocional devastador", "sentence_translation": "When they told me, it was like ⟦a kick in the balls⟧, honestly.", "correction": ""}
 
+# "vi era" (two words), and what is asked about it.
+VI_ERA = {**ANSWER, "vocalized": "/ˈbi ˈeɾa/", "lemma": "ver; ser", "pos": "two verbs", "meaning": "(the one) I saw was", "dialect": "", "dialect_note": "", "msa_equivalent": "",
+          "morphology": "vi: I saw, preterite of ver. era: was, imperfect of ser.", "explanation": "Two verbs that happen to stand side by side: 'el que vi' (the one I saw) and then 'era' (was).",
+          "other_meanings": ["viera (one word: the imperfect subjunctive of ver)"], "sentence_translation": "The one ⟦I saw was⟧ from the shop on the corner, not from the other one."}
+VIERA = {"answer": "⟦vi era⟧ is two words: ⟦vi⟧ (I saw) and ⟦era⟧ (it was). ⟦viera⟧ is one word, the imperfect subjunctive of ⟦ver⟧: it is for something imagined or wished, often after ⟦si⟧. They sound almost the same, so the rest of the sentence tells you which one it is.",
+         "examples": [{"text": "Si viera a Ana, la saludaría.", "meaning": "If I saw Ana, I would say hello to her."}], "sure": True}
+FUE = {"answer": "Here ⟦era⟧ is the natural one: it describes where the thing was from. ⟦fue⟧ shows something as over and done, so it would sound odd in this sentence.", "examples": [], "sure": True}
+
 STUB = """
 window.__errs = []; window.addEventListener('error', (e) => window.__errs.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) => window.__errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -51,10 +59,14 @@ window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED
   constructor(where, o) { this.t = 7; this.s = 2; this.on = o.events || {}; setTimeout(() => this.on.onReady && this.on.onReady({ target: this }), 50); return new Proxy(this, { get: (me, k) => (k in me ? me[k] : () => undefined) }); }
   getCurrentTime() { return this.t; } getDuration() { return 130; } getPlayerState() { return this.s; } seekTo(t) { this.t = t; } getAvailablePlaybackRates() { return [1]; } getPlaybackRate() { return 1; } getVolume() { return 50; } isMuted() { return false; } getVideoData() { return {}; }
   playVideo() { this.s = 1; this.on.onStateChange && this.on.onStateChange({ data: 1, target: this }); } pauseVideo() { this.s = 2; this.on.onStateChange && this.on.onStateChange({ data: 2, target: this }); } } };
-window.__ai = { sent: [], wait: 60, answer: %s };
+window.__ai = { sent: [], wait: 60, answer: %s, asked: [], replies: [], status: 200 };
 const realFetch = window.fetch;
 window.fetch = async (url, opts) => { const u = String((url && url.url) || url);
   if (!u.includes('/llm/relay')) return realFetch(url, opts);
+  if (opts.body.includes('<question>')) { // (a question about the word: components/popupask.js)
+    __ai.asked.push(opts.body); await new Promise((r) => setTimeout(r, __ai.wait));
+    const said = { content: [{ type: 'text', text: JSON.stringify(__ai.replies.shift() || { answer: 'Yes.', examples: [], sure: false }) }], usage: { input_tokens: 1, output_tokens: 1 } };
+    return new Response(JSON.stringify({ status: __ai.status, text: JSON.stringify(__ai.status === 200 ? said : { error: { type: 'x', message: 'refused' } }) }), { headers: { 'Content-Type': 'application/json' } }); }
   __ai.sent.push(JSON.parse(opts.body)); await new Promise((r) => setTimeout(r, __ai.wait));
   return new Response(JSON.stringify({ status: 200, text: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(__ai.answer) }], usage: { input_tokens: 1, output_tokens: 1 } }) }), { headers: { 'Content-Type': 'application/json' } }); };
 """ % json.dumps(ANSWER, ensure_ascii=False)
@@ -289,6 +301,170 @@ async def phrase(page, address, first, last, down=0):
         await asyncio.sleep(0.04)
     await page.send("Input.dispatchMouseEvent", type="mouseReleased", x=a[1][0], y=a[1][1], button="left", clickCount=1)
     await asyncio.sleep(1.5)
+    if not await page.js("return [...document.querySelectorAll('.word-bubble')].some((x) => !x.hidden);"):
+        await page.shot(f"{TAG}-no-popup")
+
+
+LAST = OPEN + "const line = el.querySelector('.wb-ask'), input = line?.querySelector('textarea'), go = line?.querySelector('.wb-ask-go');"
+SEEN = "const seen = (b) => { const q = b.getBoundingClientRect(), v = visualViewport; return q.width > 0 && q.top >= -1 && q.bottom <= v.offsetTop + v.height + 1 && q.left >= -1 && q.right <= innerWidth + 1 && (b === line || b.contains(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2))); };"
+
+
+async def tap(page, find):
+    """Press the middle of what `find` (JavaScript, with el, main, line, input, go) gives."""
+    x, y = await page.js(LAST + f"const b = {find}; b.scrollIntoView({{ block: 'nearest' }}); const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2];")
+    await page.press(x, y)
+    await asyncio.sleep(0.25)
+
+
+async def type_in(page, text):
+    await page.send("Input.insertText", text=text)
+    await asyncio.sleep(0.15)
+
+
+async def key(page, name, code, shift=False):
+    more = {"text": "\r"} if name == "Enter" else {}
+    await page.send("Input.dispatchKeyEvent", type="keyDown", key=name, code=name, windowsVirtualKeyCode=code, modifiers=8 if shift else 0, **more)
+    await page.send("Input.dispatchKeyEvent", type="keyUp", key=name, code=name, windowsVirtualKeyCode=code)
+    await asyncio.sleep(0.2)
+
+
+async def asking(page, places):
+    """The line at the bottom of the popup, on a computer, on phones, with a phone's keyboard up; and its three steps for the picture."""
+    await page.js("localStorage.setItem('tamkeenPrototype', '1'); window.__ai.answer = %s; return 1;" % json.dumps(VI_ERA))
+    replies = lambda *a: page.js("__ai.replies = %s; return 1;" % json.dumps(a))
+    behind = "return JSON.stringify([scrollY, document.querySelector('.transcript').scrollTop, document.querySelector('audio')?.paused]);"
+    for name, w, h, phone in (("computer", 1280, 720, False), ("phone", 390, 800, True), ("small phone", 360, 640, True), ("phone on its side", 740, 360, True)):
+        if ARGS.get("--window", "") not in name:
+            continue
+        await page.window(w, h, 1, phone, 2)
+        await page.js("location.reload(); return 1;")  # (a new session: no conversations kept)
+        await asyncio.sleep(3)
+        await page.js("window.__ai.answer = %s; return 1;" % json.dumps(VI_ERA))
+        await page.js("__ai.asked = []; __ai.wait = 60; __ai.status = 200; const m = await import('/js/components/popupask.js'); return 1;")
+        # (the made-up episode has no sound file: its message is not what is looked at here; nor is know_about's line, which breaks the title bar of a phone on its side)
+        await page.js("const s = document.createElement('style'); s.textContent = '.player [class*=media-wait], .player [class*=mw-], .player .know-head { display: none !important; }'; document.head.append(s); return 1;")
+        await phrase(page, places["podcast"], "vi", "era", 40 if h > 400 else 2)
+        m = await page.js(LAST + SEEN + "return { save: seen(el.querySelector('[data-act=save]')), line: seen(line), chips: [...line.querySelectorAll('.wb-ask-chip')].map((x) => x.textContent), size: getComputedStyle(input).fontSize, box: el.getBoundingClientRect().toJSON(), win: innerHeight, inMain: line.parentNode === main };")
+        check(f"ask, {name}: Save shows at once, the line is there, its letters are 16 px, nothing was sent", m["save"] and (m["line"] or m["inMain"]) and m["size"] == "16px" and not await page.js("return __ai.asked.length;"), json.dumps(m))
+        check(f"ask, {name}: the questions offered fit", len(m["chips"]) == 3 and "viera" in m["chips"][1], str(m["chips"]))
+        await page.shot(f"{TAG}-ask-{name.replace(' ', '_')}-1")
+        was = await page.js(behind)
+        await replies(VIERA, FUE)
+        await page.js("__ai.wait = 1500; return 1;")
+        await tap(page, "line.querySelectorAll('.wb-ask-chip')[1]")
+        m = await page.js(LAST + "return { sent: __ai.asked.length, wait: !!el.querySelector('.wb-talk .spinner'), chips: line.querySelector('.wb-ask-chips').hidden, go: go.title };")
+        check(f"ask, {name}: a question offered is sent once, waits quietly, the others go away", m["sent"] == 1 and m["wait"] and m["chips"], json.dumps(m))
+        await page.shot(f"{TAG}-ask-{name.replace(' ', '_')}-2")
+        await asyncio.sleep(1.8)
+        m = await page.js(LAST + SEEN + "const a = el.querySelector('.wb-answer'); return { a: a && a.textContent, words: el.querySelectorAll('.wb-talk .tw').length, seen: a && seen(a.parentNode.querySelector('.wb-asked')), save: seen(el.querySelector('[data-act=save]')) };")
+        check(f"ask, {name}: the answer is there from its first line on, its words tappable, Save still in reach", m["a"] and m["words"] > 5 and m["seen"] and m["save"], json.dumps(m))
+        # typed: two quick taps on Send send once
+        await tap(page, "input")
+        if phone:  # (an Android app's page gets lower by its keyboard)
+            await page.window(w, h - (300 if h > 400 else 170), 1, True, 2)
+        await type_in(page, "Can I say fue instead of era?")
+        m = await page.js(LAST + SEEN + "const a = main.getBoundingClientRect(); return { on: document.activeElement === input, line: seen(input) && seen(go), answer: Math.round(a.height), win: innerHeight, box: el.getBoundingClientRect().toJSON() };")
+        check(f"ask, {name}: while typing the line shows whole, with some of the answer", m["on"] and m["line"] and m["answer"] > 40, json.dumps(m))
+        await page.shot(f"{TAG}-ask-{name.replace(' ', '_')}-3")
+        x, y = await page.js(LAST + "const q = go.getBoundingClientRect(); return [q.x + 22, q.y + 22];")
+        await page.press(x, y)
+        await page.js(LAST + "line.requestSubmit && 0; return 1;")
+        await asyncio.sleep(0.1)
+        m = await page.js(LAST + "return [__ai.asked.length, input.value, document.activeElement === input];")
+        check(f"ask, {name}: Send sends it once and empties the line", m[0] == 2 and m[1] == "", str(m))
+        if phone:
+            await page.window(w, h, 1, True, 2)
+        await asyncio.sleep(1.9)
+        m = await page.js(LAST + SEEN + "const q = [...el.querySelectorAll('.wb-qa')]; return { n: q.length, seen: seen(q[q.length - 1].querySelector('.wb-asked')), save: seen(el.querySelector('[data-act=save]')), before: __ai.asked[1].includes('Asked before') && __ai.asked[1].includes('viera') };")
+        check(f"ask, {name}: the follow-up carries what was asked before; its answer shows, Save too", m["n"] == 2 and m["seen"] and m["save"] and m["before"], json.dumps(m))
+        check(f"ask, {name}: the page behind stayed where it was, nothing plays", await page.js(behind) == was, f"{was} {await page.js(behind)}")
+        await page.shot(f"{TAG}-ask-{name.replace(' ', '_')}-4")
+        # a word of the answer, and back
+        await tap(page, "[...el.querySelectorAll('.wb-talk .tw')].find((x) => x.textContent === 'saludaría')")
+        await asyncio.sleep(1)
+        m = await page.js(LAST + "return [el.querySelector('.wb-word').textContent, !!el.querySelector('.wb-back'), el.querySelectorAll('.wb-qa').length];")
+        await page.js(OPEN + "el.querySelector('.wb-back').click(); await new Promise((r) => setTimeout(r, 400)); return 1;")
+        n = await page.js(LAST + "return [el.querySelector('.wb-word').textContent, !!el.querySelector('.wb-back'), el.querySelectorAll('.wb-qa').length];")
+        check(f"ask, {name}: a word of an answer is looked up, Back shows the conversation again", m == ["/ˈbi ˈeɾa/", True, 0] or m[1:] == [True, 0] and n[1:] == [False, 2], f"{m} {n}")
+        # Add to notes: twice tapped, once written; then the card's own note stays before the next
+        await tap(page, "el.querySelectorAll('.wb-note')[0]")
+        await asyncio.sleep(1.2)
+        await tap(page, "el.querySelectorAll('.wb-note')[0]")
+        await asyncio.sleep(0.5)
+        notes = "const { api } = await import('/js/app.js'); const v = (await api('/vocab?q=vi%20era')); const c = (v.words || v.items || v)[0]; return c ? [c.id, c.notes || ''] : null;"
+        a = await page.js(notes)
+        await tap(page, "el.querySelectorAll('.wb-note')[1]")
+        await asyncio.sleep(1)
+        b = await page.js(notes)
+        check(f"ask, {name}: Add to notes saves the word and writes after what is there, once", a and b and a[1].count("saludaría") == 1 and b[1].startswith(a[1]) and "over and done" in b[1], f"{a} {b}")
+        await page.js("const { api } = await import('/js/app.js'); await api('/vocab/%s', { method: 'DELETE' }); return 1;" % b[0])
+        if name != "computer":
+            continue
+        # errors, Stop, Enter, Shift+Enter, Esc, and the same words opened again
+        await page.js("__ai.wait = 30; __ai.status = 401; return 1;")
+        await tap(page, "input")
+        await type_in(page, "And seen?")
+        await key(page, "Enter", 13, True)
+        two = await page.js(LAST + "return input.value.includes('\\n') && __ai.asked.length === 2;")
+        await key(page, "Backspace", 8)
+        await key(page, "Enter", 13)
+        await asyncio.sleep(0.6)
+        m = await page.js(LAST + "return [el.querySelector('.wb-talk .wb-error')?.textContent, input.value, !!el.querySelector('.wb-talk .wb-again'), __ai.asked.length];")
+        check("ask: Shift+Enter is a new line, Enter sends; a refused key is said, the question is still in the line", two and m[0] and m[1].startswith("And seen?") and m[2] and m[3] == 3, f"{two} {m}")
+        await page.shot(f"{TAG}-ask-error")
+        await page.js("__ai.wait = 3000; __ai.status = 200; return 1;")
+        await tap(page, "el.querySelector('.wb-again')")
+        await tap(page, "go")
+        m = await page.js(LAST + "return [input.value, !!el.querySelector('.wb-talk .spinner'), go.title, el.querySelectorAll('.wb-qa').length];")
+        check("ask: Stop ends the wait and gives the question back", m[0].startswith("And seen?") and not m[1] and m[3] == 2, str(m))
+        await tap(page, "input")
+        await key(page, "Escape", 27)
+        shut = await page.js("return ![...document.querySelectorAll('.word-bubble')].some((x) => !x.hidden);")
+        await phrase(page, places["podcast"], "vi", "era", 40)
+        m = await page.js(LAST + "return [el.querySelectorAll('.wb-qa').length, input.value.trim(), __ai.asked.length];")
+        check("ask: Esc closes the popup; opened again, the conversation and the unsent question are there, nothing sent", shut and m == [2, "And seen?", 4], f"{shut} {m}")
+        await page.js("const m = await import('/js/app.js'); m.state.status.settings.__was = m.state.status.settings.definer_mode; m.state.status.settings.definer_mode = 'dictionary'; return 1;")
+        await page.look_up("top")
+        gone = await page.js(OPEN + "return el.querySelector('.wb-ask').hidden;")
+        await page.js("const m = await import('/js/app.js'); m.state.status.settings.definer_mode = m.state.status.settings.__was; return 1;")
+        check("ask: with no AI there is no line", gone)
+    # under a video on a phone: nothing of the popup over the picture, also with the keyboard up
+    for w, h in ((390, 800), (360, 640)):
+        if ARGS.get("--window", "") not in "video":
+            break
+        for keys in ("page", "over"):  # (the page gets lower: the Android app; the keyboard lies over it: a browser, iPhone)
+            await page.window(w, h, 1, True, 2)
+            await page.js(f"location.hash = '#/settings'; await new Promise((r) => setTimeout(r, 250)); location.hash = '{places['video']}'; await new Promise((r) => setTimeout(r, 1500)); return 1;")
+            await page.look_up("middle")
+            await page.js("__ai.replies = [%s]; __ai.wait = 50; return 1;" % json.dumps(VIERA))
+            await tap(page, "input")
+            if keys == "page":
+                await page.window(w, h - 300, 1, True, 2)
+            else:
+                await page.js("Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => %d }); visualViewport.dispatchEvent(new Event('resize')); return 1;" % (h - 300))
+            await type_in(page, "Why?")
+            await asyncio.sleep(0.6)
+            m = await page.js(LAST + SEEN + "const v = document.querySelector('.yt-col .screen, #screen').getBoundingClientRect(), q = el.getBoundingClientRect(); return { on: document.activeElement === input, line: seen(input) && seen(go), video: [v.top, v.bottom].map(Math.round), popup: [q.top, q.bottom].map(Math.round), main: main.clientHeight };")
+            check(f"ask, video {w}x{h}, keyboard ({keys}): the line shows, the picture isn't covered", m["on"] and m["line"] and m["popup"][0] >= m["video"][1] - 1, json.dumps(m))
+            await page.shot(f"{TAG}-ask-video-{w}-{keys}")
+            await key(page, "Enter", 13)
+            await page.js("delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); return 1;")
+            await page.window(w, h, 1, True, 2)
+            await asyncio.sleep(1)
+            m = await page.js(LAST + SEEN + "const q = [...el.querySelectorAll('.wb-asked')].pop(), top = document.querySelector('.topbar').getBoundingClientRect(); return [!!q && seen(q), seen(el.querySelector('[data-act=save]')), top.height > 20];")
+            check(f"ask, video {w}x{h}, keyboard gone ({keys}): the answer, Save and the top bar are there", all(m), str(m))
+            await page.shot(f"{TAG}-ask-video-{w}-{keys}-after")
+    # an iPhone's keyboard lies over the page: only what is seen of it gets lower
+    await page.window(390, 800, 1, True, 2)
+    await phrase(page, places["podcast"], "vi", "era", 40)
+    await page.js("const v = visualViewport; Object.defineProperty(v, 'height', { configurable: true, get: () => 480 }); return 1;")
+    await tap(page, "input")
+    await page.js("visualViewport.dispatchEvent(new Event('resize')); await new Promise((r) => setTimeout(r, 200)); return 1;")
+    m = await page.js(LAST + SEEN + "return [seen(input), Math.round(el.getBoundingClientRect().bottom), Math.round(el.getBoundingClientRect().top)];")
+    check("ask: over an iPhone's keyboard the popup stands on it", m[0] and m[1] == 480 and m[2] >= 0, str(m))
+    await page.js("delete visualViewport.height; document.activeElement.blur(); visualViewport.dispatchEvent(new Event('resize')); return 1;")
+    errs = await page.js("return JSON.stringify(window.__errs);")
+    check("no script errors", errs == "[]", errs)
 
 
 async def picture(page, places):
@@ -301,6 +477,9 @@ async def picture(page, places):
 
 
 async def drive(page, places):
+    if "--ask" in ARGS:
+        await asking(page, places)
+        return
     if "--picture" in ARGS:
         await picture(page, places)
         return

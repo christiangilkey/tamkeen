@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Pose une question…
+c67e26d0	Pourquoi ce temps ?
+fbaf5e0c	Pourquoi ce cas ?
+a1cc74fd	Que veut dire chaque mot ?
+4d9d13d1	Quelle différence avec {0} ?
+02cabc66	Où dit-on cela ?
+3066e73c	Est-ce irrégulier ?
+7e1638d3	Un autre exemple
+257a35a0	Aucune réponse n’est arrivée à temps. Vérifie ta connexion et touche Réessayer.
+2866308a	Ton IA n’a pas donné de réponse. Réessaie.
+57befff7	L’IA n’en est pas sûre.
+17e6a523	Dans tes notes
+2c769e19	Ajouter aux notes

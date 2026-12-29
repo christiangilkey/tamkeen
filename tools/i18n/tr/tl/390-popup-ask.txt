@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Magtanong tungkol dito…
+c67e26d0	Bakit ganitong panahunan?
+fbaf5e0c	Bakit ganitong kaso?
+a1cc74fd	Ano ang ibig sabihin ng bawat salita?
+4d9d13d1	Ano ang kaibhan nito sa {0}?
+02cabc66	Saan ito sinasabi ng mga tao?
+3066e73c	Hindi ba ito regular?
+7e1638d3	Isa pang halimbawa
+257a35a0	Walang dumating na sagot sa oras. Tingnan ang koneksyon mo at subukan ulit.
+2866308a	Walang ibinigay na sagot ang AI mo. Subukan ulit.
+57befff7	Hindi sigurado ang AI dito.
+17e6a523	Nasa mga tala mo
+2c769e19	Idagdag sa mga tala

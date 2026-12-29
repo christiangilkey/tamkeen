@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Pergunte sobre isto…
+c67e26d0	Por que este tempo verbal?
+fbaf5e0c	Por que este caso?
+a1cc74fd	O que significa cada palavra?
+4d9d13d1	Qual é a diferença para {0}?
+02cabc66	Onde se diz isso?
+3066e73c	É irregular?
+7e1638d3	Outro exemplo
+257a35a0	A resposta não chegou a tempo. Verifique sua conexão e toque em Tentar de novo.
+2866308a	Sua IA não deu resposta. Tente de novo.
+57befff7	A IA não tem certeza disso.
+17e6a523	Nas suas notas
+2c769e19	Adicionar às notas

@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Pangutana bahin niini…
+c67e26d0	Nganong kini nga panahon?
+fbaf5e0c	Nganong kini nga kaso?
+a1cc74fd	Unsay kahulogan sa matag pulong?
+4d9d13d1	Unsay kalainan niini sa {0}?
+02cabc66	Asa kini gisulti sa mga tawo?
+3066e73c	Dili ba kini regular?
+7e1638d3	Laing pananglitan
+257a35a0	Walay tubag nga miabot sa oras. Susiha ang imong koneksyon ug sulayi pag-usab.
+2866308a	Walay tubag nga gihatag ang imong AI. Sulayi pag-usab.
+57befff7	Dili sigurado ang AI niini.
+17e6a523	Naa sa imong mga nota
+2c769e19	Idugang sa mga nota

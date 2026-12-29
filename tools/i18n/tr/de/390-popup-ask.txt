@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Frag etwas dazu…
+c67e26d0	Warum diese Zeitform?
+fbaf5e0c	Warum dieser Fall?
+a1cc74fd	Was bedeutet jedes Wort?
+4d9d13d1	Was ist der Unterschied zu {0}?
+02cabc66	Wo sagt man das?
+3066e73c	Ist es unregelmäßig?
+7e1638d3	Noch ein Beispiel
+257a35a0	Es kam keine rechtzeitige Antwort. Prüfe deine Verbindung und tippe auf Noch einmal versuchen.
+2866308a	Deine KI hat keine Antwort gegeben. Versuch es noch einmal.
+57befff7	Die KI ist sich hier nicht sicher.
+17e6a523	In deinen Notizen
+2c769e19	Zu den Notizen hinzufügen

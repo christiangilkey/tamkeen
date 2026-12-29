@@ -40,6 +40,7 @@ export async function transport(req) {
   // answer". Long jobs, such as a whole transcript, send through here too; a word's popup gives up sooner: wordbubble.js.)
   const stop = new AbortController();
   const limit = setTimeout(() => stop.abort(), (req.timeout || 300) * 1000);
+  if (req.signal) { if (req.signal.aborted) stop.abort(); req.signal.addEventListener("abort", () => stop.abort(), { once: true }); }
   try {
     const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body), signal: stop.signal });
     return { status: r.status, text: await r.text() };
@@ -51,8 +52,9 @@ export async function transport(req) {
 /** The learner's key for `provider` ("gemini"…), whichever provider explains words. */
 export const aiKey = (provider) => String(settings[`llm_key_${provider}`] || "");
 
-/** A small JSON answer from the learner's AI (see definer.askJson), sent the same way as a lookup. */
-export const askAi = (prompt) => (noAi() ? aiOff() : askJson(definerConfig(), prompt, transport));
+/** A small JSON answer from the learner's AI (see definer.askJson), sent the same way as a lookup. `signal`: ends the
+ * request when the learner stops it (in a browser; the phone app's own sending can't be called back, its answer is dropped). */
+export const askAi = (prompt, { signal } = {}) => (noAi() ? aiOff() : askJson(definerConfig(), prompt, (req) => transport({ ...req, signal })));
 /** The same for the review card's Mnemonic maker, with its own model and thinking (Settings), and the
  * lookups' model when the key can't use the recommended one (definer.askMnemonicJson). */
 export const askMnemonic = (prompt) => (noAi() ? aiOff() : askMnemonicJson(definerConfig(), settings, prompt, transport));

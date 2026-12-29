@@ -28,6 +28,8 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   /web\/js\/convprompt\.js$/, /web\/js\/chatwords\.js$/,
   // (Conversations on rails: the scripts, in the language being learned with English meanings for now, and their engine)
   /web\/js\/rails\.js$/, /web\/js\/rails\//, /web\/js\/understand\.js$/,
+  // ("Ask about this…" in the word popup: what the AI is told; the screen is components/popupask.js)
+  /web\/js\/popupask\.js$/,
   // (voice calls: what the AI is told when a call starts or picks up again; the screen is components/voicecall.js)
   /web\/js\/voicecall\.js$/,
   // (what the AI is asked when it marks the learner's mistakes in a call; the screen is components/callscript.js)
