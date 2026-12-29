@@ -7,6 +7,7 @@
 // (web/game-art/battle/terrain/prop_<id>.png); the others (wheel, flag, arrow) and every found place are a small
 // stand-in until the asset chat draws them (game/adventure-areas-art-brief.md). Nothing is drawn once a secret is open
 // except its lit markers; what it held (a satchel) is the engine's own.
+import { calm } from "./daylight-ui.js";
 import { AREA_PROPS } from "./advareas.js";
 import { CHEST_DRAW } from "./advchests-draw.js";
 import { MOMENT_IDS, signOf } from "./advmoments.js";
@@ -251,7 +252,7 @@ const sealedDoor = {
  * soft glow in the road's light behind it and its label over it. Less motion asked for: one still frame each. */
 const LIGHT = { tide: "#4d9be6", grove: "#1ebc73", ember: "#fb6b1d", spark: "#f9c22b", stone: "#8fd3ff", dusk: "#a884f3" };
 const born = new Map(), entered = new Map(); // (when each road was first seen, and first seen taken: drawing only)
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 const road = {
   layer: "things",
   draw(g, t, now, want) {

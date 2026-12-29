@@ -89,18 +89,36 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** Tenths of px from every pixel to the nearest one `is` marks (10 a straight step, 14 a slanting one), at most `cap` px.
  * `src`: which code that nearest pixel has, when asked for (`codes`). */
 function distance(is, W, H, cap, codes = null, src = null) {
-  const top = cap * 10, d = new Uint16Array(W * H), n = W * H;
-  for (let i = 0; i < n; i++) { d[i] = is[i] ? 0 : top; if (src && is[i]) src[i] = codes[i]; }
-  const take = (i, j, c) => { const v = d[j] + c; if (v < d[i]) { d[i] = v; if (src) src[i] = src[j]; } };
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { if (!d[i]) continue; if (x) take(i, i - 1, 10); if (y) { take(i, i - W, 10); if (x) take(i, i - W - 1, 14); if (x < W - 1) take(i, i - W + 1, 14); } }
-  for (let y = H - 1, i = n - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--, i--) { if (!d[i]) continue; if (x < W - 1) take(i, i + 1, 10); if (y < H - 1) { take(i, i + W, 10); if (x < W - 1) take(i, i + W + 1, 14); if (x) take(i, i + W - 1, 14); } }
+  const top = cap * 10, n = W * H, d = new Uint16Array(n).fill(top); let some = false;
+  for (let i = 0; i < n; i++) if (is[i]) { d[i] = 0; some = true; if (src) src[i] = codes[i]; }
+  if (!some) return d; // (none of it here)
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    let v = d[i], from = -1, k; if (!v) continue;
+    if (x && (k = d[i - 1] + 10) < v) { v = k; from = i - 1; }
+    if (y) { if ((k = d[i - W] + 10) < v) { v = k; from = i - W; } if (x && (k = d[i - W - 1] + 14) < v) { v = k; from = i - W - 1; } if (x < W - 1 && (k = d[i - W + 1] + 14) < v) { v = k; from = i - W + 1; } }
+    if (from >= 0) { d[i] = v; if (src) src[i] = src[from]; }
+  }
+  for (let y = H - 1, i = n - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--, i--) {
+    let v = d[i], from = -1, k; if (!v) continue;
+    if (x < W - 1 && (k = d[i + 1] + 10) < v) { v = k; from = i + 1; }
+    if (y < H - 1) { if ((k = d[i + W] + 10) < v) { v = k; from = i + W; } if (x < W - 1 && (k = d[i + W + 1] + 14) < v) { v = k; from = i + W + 1; } if (x && (k = d[i + W - 1] + 14) < v) { v = k; from = i + W - 1; } }
+    if (from >= 0) { d[i] = v; if (src) src[i] = src[from]; }
+  }
   return d;
 }
 /** How wide the water is round each pixel: the most px to land (at most 14) of any within 10 px. */
 function widest(d, W, H) {
-  const a = new Uint8Array(W * H), b = new Uint8Array(W * H), R = 10;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = 0; for (let k = Math.max(0, x - R), e = Math.min(W - 1, x + R); k <= e; k++) { const v = d[y * W + k]; if (v > m) m = v; } a[y * W + x] = m > 140 ? 140 : m; }
-  for (let y = 0; y < H; y++) { const l = Math.max(0, y - R), e = Math.min(H - 1, y + R); for (let x = 0; x < W; x++) { let m = 0; for (let k = l; k <= e; k++) { const v = a[k * W + x]; if (v > m) m = v; } b[y * W + x] = m; } }
+  const a = new Uint8Array(W * H), b = new Uint8Array(W * H), R = 10; // (the greatest of the last 2 R + 1, kept up as it goes along: looked for afresh only when it falls out behind)
+  const along = (from, to, n, step, first, cap) => {
+    let m = -1, at = -1;
+    for (let k = 0; k < n; k++) {
+      const e = Math.min(n - 1, k + R);
+      if (at < k - R || at < 0) { m = -1; for (let j = Math.max(0, k - R); j <= e; j++) { const v = from[first + j * step]; if (v >= m) { m = v; at = j; } } } else if (k + R < n) { const v = from[first + e * step]; if (v >= m) { m = v; at = e; } }
+      to[first + k * step] = cap && m > 140 ? 140 : m;
+    }
+  };
+  for (let y = 0; y < H; y++) along(d, a, W, 1, y * W, true);
+  for (let x = 0; x < W; x++) along(a, b, H, W, x, false);
   return b;
 }
 /** A box blur, `r` px each way, three times over: soft steps. */

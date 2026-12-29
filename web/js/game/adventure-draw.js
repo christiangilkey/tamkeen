@@ -99,7 +99,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const SILAT = silatDrawer({ ctx, twin, want }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
-  const calmNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calmNow = stillOn; // (asked many times a frame: daylight-ui.js keeps the answer)
   const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || placeDraw(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' pictures (prototype adv_high_ground) ----------
@@ -223,15 +223,21 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     pic.waits = waits.size ? [...waits] : null;
     return pic;
   }
-  function hills(adv) {
+  // Each hill's picture is put together when somebody comes near it (HILL_NEAR px round the creature: more than the largest
+  // window shows), the next ones one a frame: all of an area's at once stopped a slow phone for a moment at the start.
+  const HILL_NEAR = 400, HILL_NEXT = 640;
+  function hills(adv, me = null) {
     const g = adv.high && adv.high.grid;
     if (!g || typeof document === "undefined") return;
     if (hillsOf !== g) { hillPics.clear(); hillsOf = g; hillParts = HG.hillPieces(g); } // (another area's hills: their pictures go)
+    let made = false;
     for (const h of g.hills) {
-      let pic = hillPics.get(h.id);
+      const x0 = h.x0 * g.T, y0 = h.y0 * g.T, off = me ? Math.max(x0 - me.x, me.x - x0 - (h.w + 1) * g.T, y0 - me.y, me.y - y0 - (h.h + 1) * g.T) : 0;
+      if (off > HILL_NEXT) { if (off > 2 * HILL_NEXT) hillPics.delete(h.id); continue; }
+      let pic = hillPics.get(h.id); if (!pic) { if (off > HILL_NEAR && made) continue; made = true; }
       if (!pic || (pic.waits && pic.waits.every((f) => want(f)))) { pic = hillPic(h, g); hillPics.set(h.id, pic); } // (drawn with stand-ins while its pictures are on their way: once more when they have come)
       const soft = SOFT.get(g); // (prototype adv_ground_calm: the same hill in the soft ground's hand, softhill.js; made once)
-      if (soft && soft.hill && !pic.waits) { if (!pic.soft) pic.soft = soft.hill(pic, { h, g, set: HG.cliffSetOf(g, h), kindOf: (tx, ty) => { const i = ty * g.cols + tx; return tx < 0 || ty < 0 || tx >= g.cols || ty >= g.rows || !g.kind[i] || g.level[i] < h.lv ? null : (hillParts.piece(tx, ty) || {}).name || "top"; } }); }
+      if (soft && soft.hill && !pic.waits) { if (!pic.soft) { pic.soft = soft.hill(pic, { h, g, set: HG.cliffSetOf(g, h), kindOf: (tx, ty) => { const i = ty * g.cols + tx; return tx < 0 || ty < 0 || tx >= g.cols || ty >= g.rows || !g.kind[i] || g.level[i] < h.lv ? null : (hillParts.piece(tx, ty) || {}).name || "top"; } }); if (pic.soft !== pic) pic.width = pic.height = 1; } } // (the picture it was made from is not drawn again)
       const im = pic.soft || pic, m = im.off || 0;
       ctx.drawImage(im, h.x0 * g.T - m, h.y0 * g.T - m);
     }
@@ -316,7 +322,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const adv = v.adv;
     if (!adv) return;
     if (adv.canyon) cn().ground(adv, now, calmNow(), v);
-    if (adv.high) hills(adv);
+    if (adv.high) hills(adv, v.me);
     STONE = GREY;
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);

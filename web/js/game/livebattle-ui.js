@@ -32,7 +32,7 @@ import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
 import { ENTRY_MS, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
-import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate, strideWatch } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -450,12 +450,12 @@ export function runLiveBattle(setup, vocab) {
   const NEWGROUND = feature("new_ground"), SOFTG = typeof arena.drawCorners === "function" && (NEWGROUND || (ADV && feature("adv_soft_ground"))), CALMG = SOFTG && (NEWGROUND || feature("adv_ground_calm")), WATERG = SOFTG && (NEWGROUND || feature("adv_new_water")), WAITS = CALMG && (ADV || !NET);
   const gate = sceneGate(canvas, WAITS ? ENTRY_MS : HOLD_MS);
   const arenaAsked = performance.now();
-  let arenaIn = false;
+  let arenaIn = false, rested = false;
 
   // ----- the ground: drawn once into its own canvas, the moving tiles (water, lava…) every frame -----
   const ground = document.createElement("canvas");
-  ground.width = W;
-  ground.height = H;
+  ground.width = ground.height = 1;
+  const wholeGround = () => { if (ground.width !== W || ground.height !== H) { ground.width = W; ground.height = H; } return ground.getContext("2d"); }; // (as large as the map only when it is painted: an Adventure's is 15 MB, and the new ground keeps pieces of its own round the window)
   let groundDirty = true;
   let moving = [];  // [{x, y, layers}] the tiles with a moving layer, from that layer up
   // Two ways the ground can be cut. The "dual grid" (battlemap.drawCorners, with art drawn for it): cells offset by
@@ -537,20 +537,21 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
-  const SOFTLY = SOFTG ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: CALMG, still: calm, water: WATERG ? { calm, theme: !ADV && map.theme === "night" ? "meadow" : map.theme, /* (Mistmere's mist is Mistmere's) */ rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
+  const OWN_PIECES = !RAID || !!ADV; // (a raid's small arena is one picture: the Forgetting reads the land off it)
+  const SOFTLY = SOFTG ? softDrawer({ own: OWN_PIECES, map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: CALMG, still: calm, water: WATERG ? { calm, theme: !ADV && map.theme === "night" ? "meadow" : map.theme, /* (Mistmere's mist is Mistmere's) */ rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
     light: () => shownLight(litNow ? skyNow() : null, LOOK ? LOOK.light : map.light, !!(ADVDRAW && ADVDRAW.covered(v))), extra: [...(map.high ? cliffFiles(map.high) : []), ...thingFiles] }) : null;
   const CLEAR = SOFTLY && SOFTLY.clear ? SOFTLY : null; // (prototype adv_ground_calm: lighter rain, a line round whoever is lost against the ground, clearview.js; and the level opens once its ground is in)
   const groundFiles = CLEAR ? CLEAR.files() : [];
   const skyNow = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
   const BARE_MS = 20000; let bare = 0, late = false; // (how long the plain colour waits for the new ground's pictures; since when it shows)
   function paintGround(now) {
-    const g = ground.getContext("2d");
-    if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; bare = 0; return; }
+    if (SOFTLY && SOFTLY.paint(OWN_PIECES ? null : wholeGround())) { miniBase = null; moving = []; groundDirty = false; bare = 0; return; }
     if (CLEAR && !CLEAR.on && !CLEAR.failed && !(bare && now - bare > BARE_MS)) { // (its pictures are still on their way: the ground's plain colour, painted once, never today's tiles for a moment)
-      if (!bare) { bare = now; moving = []; g.fillStyle = BEYOND; g.fillRect(0, 0, W, H); g.fillStyle = PLACEHOLDER[map.base] || BEYOND; g.fillRect(0, 0, map.cols * TILE, map.rows * TILE); }
+      if (!bare) { bare = now; moving = []; }
       groundDirty = false; return;
     }
     if (CLEAR && late && !groundDirty) return; late = true; // (they never came: today's ground, painted once)
+    const g = wholeGround();
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
     // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window
@@ -886,7 +887,7 @@ export function runLiveBattle(setup, vocab) {
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
     }
     const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
-    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h });
+    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h }, !arenaIn);
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -899,7 +900,9 @@ export function runLiveBattle(setup, vocab) {
       if (oy + viewport.h > gy + gh) ctx.fillRect(ox, gy + gh, viewport.w, oy + viewport.h - gy - gh);
       if (ox < gx) ctx.fillRect(ox, gy, gx - ox, gh);
       if (ox + viewport.w > gx + gw) ctx.fillRect(gx + gw, gy, ox + viewport.w - gx - gw, gh);
-      ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
+      if (SOFTLY && SOFTLY.on && OWN_PIECES) SOFTLY.draw(ctx, { x: ox, y: oy, w: viewport.w, h: viewport.h });
+      else if (bare && !late) { ctx.fillStyle = PLACEHOLDER[map.base] || BEYOND; ctx.fillRect(gx, gy, Math.min(gw, map.cols * TILE - gx), Math.min(gh, map.rows * TILE - gy)); ctx.fillStyle = BEYOND; }
+      else ctx.drawImage(ground, gx, gy, gw, gh, gx, gy, gw, gh);
     } else ctx.fillRect(ox, oy, viewport.w, viewport.h);
     if (SOFTLY && SOFTLY.on) SOFTLY.moving(ctx, { x: ox, y: oy, w: viewport.w, h: viewport.h }, now);
     for (const m of moving) if (m.x >= ox - TILE && m.x <= ox + viewport.w && m.y >= oy - TILE && m.y <= oy + viewport.h) for (const l of m.layers) drawLayer(ctx, l, m.x, m.y, now);
@@ -3880,7 +3883,7 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
     else if (!paused() && (arenaIn || NET) && !(!arenaIn && (WAITS || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
@@ -3909,7 +3912,7 @@ export function runLiveBattle(setup, vocab) {
     // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
     // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)
     const gated = !arenaIn || !gate.settled;
-    if (gated) { gate.begin("arena", now); if (!arenaIn) gate.miss(); }
+    if (gated) { gate.begin("arena", now); if (!arenaIn) gate.miss(); } else if (!rested) { rested = true; gate.rest(); if (SOFTLY && SOFTLY.on) { const read = SOFTLY.spent(); for (const f of read) art.delete(f); releaseArt(read); } } // (the arena shows for good: the gate's copy and the pictures the ground was read from are let go of)
     const t0 = performance.now();
     let whole = !gated;
     try { draw(now, paused() || held1 ? 0 : dt); } finally { if (gated) whole = gate.end(now); }

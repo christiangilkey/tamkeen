@@ -682,16 +682,17 @@ class Heap {
 function costGrid(map, creature) {
   const n = map.cols * map.rows;
   const ok = new Uint8Array(n), cost = new Float64Array(n);
-  const memo = {};
-  let minCost = Infinity;
+  const memo = new Map();
+  let minCost = Infinity, last = null, may = 0, takes = 0;
   for (let i = 0; i < n; i++) {
     const id = map.tiles[i];
-    if (!(id in memo)) {
-      const e = effectsFor(id, creature);
-      memo[id] = [canEnter(id, creature) ? 1 : 0, 1 / Math.max(0.2, e.speed) + e.burn * 25 + TERRAIN[id].spikes * 40];
+    if (id !== last) { // (mostly the same as its neighbour)
+      let m = memo.get(id);
+      if (!m) { const e = effectsFor(id, creature); memo.set(id, (m = [canEnter(id, creature) ? 1 : 0, 1 / Math.max(0.2, e.speed) + e.burn * 25 + TERRAIN[id].spikes * 40])); }
+      last = id; may = m[0]; takes = m[1];
     }
-    ok[i] = map.propTiles[i] ? 0 : memo[id][0];
-    cost[i] = memo[id][1];
+    ok[i] = map.propTiles[i] ? 0 : may;
+    cost[i] = takes;
     if (ok[i] && cost[i] < minCost) minCost = cost[i];
   }
   return { ok, cost, minCost: minCost === Infinity ? 1 : minCost };
@@ -856,10 +857,11 @@ export { Heap, clearLine, costGrid, nearestTile };
 /**
  * A good place to put a creature near a point (world px): the centre of the nearest tile it can stand on that
  * doesn't burn, has no prop, has room round it (its four neighbours are standable too) and, when `from` is given,
- * can be walked to from there. null if there is none.
+ * can be walked to from there. null if there is none. `kept`: an object the caller hands in again while it asks for
+ * several spots on a map that does not change meanwhile (the tiles are then looked over once).
  */
-export function safeSpotNear(map, x, y, creature, { from = null } = {}) {
-  const grid = costGrid(map, creature);
+export function safeSpotNear(map, x, y, creature, { from = null, kept = null } = {}) {
+  const grid = (kept && kept.grid) || costGrid(map, creature); if (kept) kept.grid = grid;
   const region = regionsOf(map, grid, creature);
   let want = -1;
   if (from) {
@@ -996,7 +998,7 @@ const symRand = (ctx, key, i) => hash01(ctx.salt, key, canon(ctx, i));
 const tileRand = (ctx, key, i) => (ctx.w[i] >= 1 ? symRand(ctx, key, i) : hash01(ctx.salt, key, i, 7));
 const N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const N8 = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
-const around = (ctx, i, dirs = N8) => dirs.map(([dx, dy]) => at(ctx, X(ctx, i) + dx, Y(ctx, i) + dy)).filter((j) => j >= 0);
+const around = (ctx, i, dirs = N8) => { const out = [], x = X(ctx, i), y = Y(ctx, i); for (let k = 0; k < dirs.length; k++) { const j = at(ctx, x + dirs[k][0], y + dirs[k][1]); if (j >= 0) out.push(j); } return out; };
 const harmful = (id) => !TERRAIN[id].walk || TERRAIN[id].burn > 0 || TERRAIN[id].spikes > 0;
 /** Ground a patch, road or landmark may paint over: walkable, not water, not a bridge or a wall. */
 const paintable = (id) => TERRAIN[id].walk && !TERRAIN[id].fixed && !WATERY.has(id);
@@ -1594,14 +1596,15 @@ function walkTimes(ctx, from) {
   const t = new Float64Array(ctx.n).fill(Infinity);
   t[from] = 0;
   const heap = new Heap(); heap.push(0, from);
-  const cost = (i) => 1 / TERRAIN[ctx.tiles[i]].speed + TERRAIN[ctx.tiles[i]].burn * 25 + TERRAIN[ctx.tiles[i]].spikes * 40;
+  const each = new Float64Array(ctx.n), memo = new Map(); // (what crossing each tile costs, worked out once)
+  for (let i = 0; i < ctx.n; i++) { const id = ctx.tiles[i]; let c = memo.get(id); if (c === undefined) memo.set(id, (c = 1 / TERRAIN[id].speed + TERRAIN[id].burn * 25 + TERRAIN[id].spikes * 40)); each[i] = c; }
   while (heap.size) {
     const i = heap.pop();
     const d = heap.lastKey;
     if (d > t[i]) continue;
     for (const j of around(ctx, i, N4)) {
       if (!walkerOk(ctx, j)) continue;
-      const nd = d + (cost(i) + cost(j)) / 2;
+      const nd = d + (each[i] + each[j]) / 2;
       if (nd < t[j]) { t[j] = nd; heap.push(nd, j); }
     }
   }
@@ -2751,7 +2754,13 @@ const PICK_IDS = THEME_IDS.filter((id) => THEMES[id].pick !== false);
  * ornaments, hazards, secrets (hidden rooms: { x0, y0, w, h, cracks: their walls' cracked tiles }), starts }
  * (`under`: per tile, the grounds a patch was painted over, bottom to top, or null; drawLayers reads it).
  */
+const READY = new Map(); // (maps made ahead, each for one taking: warmMap)
+/** Makes the map a battle is about to ask for, a moment before: half of what an Adventure area takes to begin, in a turn
+ * of its own, so a slow phone doesn't stop for all of it at once. The same map as ever, handed over by generateMap. */
+export function warmMap(seed, o = {}) { const key = mapKey(seed, o); if (!READY.has(key)) { if (READY.size > 2) READY.clear(); READY.set(key, generateMap(seed, o)); } }
+const mapKey = (seed, { theme = null, cols = 90, rows = 54 } = {}) => [typeof seed, seed, theme, cols, rows].join("|");
 export function generateMap(seed, { theme = null, cols = 90, rows = 54 } = {}) {
+  const key = mapKey(seed, { theme, cols, rows }), made = READY.get(key); if (made) { READY.delete(key); return made; }
   const seedNum = seedNumber(seed);
   const themeId = theme || PICK_IDS[hashN(seedNum, 0x7e3a) % PICK_IDS.length];
   if (!THEMES[themeId]) throw new Error("battlemap:unknown-theme:" + themeId);

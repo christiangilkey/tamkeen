@@ -85,8 +85,8 @@ export const afloat = (map, d) => !!WATERS[map.tiles[((d.y + 8) >> 4) * map.cols
 export function propsDrawer({ map, want, calm = () => false }) {
   const ask = new Set((map.props || []).flatMap((p) => WEARS[p.id] || [])); for (const n of ask) want(at(n));
   if ((map.decals || []).some((d) => d.id === "lily_pads")) want(PADS["battle/terrain/decal_lily_pads.png"]);
-  const got = new Map();
-  const nameOf = (p) => { const k = `${p.id},${p.x},${p.y}`; let n = got.get(k); if (n === undefined) got.set(k, (n = wears(map, p))); return n; };
+  const got = new Map(), known = new WeakMap(); // (by the place, however often the prop is handed over; and the very same prop at once)
+  const nameOf = (p) => { let n = known.get(p); if (n !== undefined) return n; const k = `${p.id},${p.x},${p.y}`; n = got.get(k); if (n === undefined) got.set(k, (n = wears(map, p))); known.set(p, n); return n; };
   /** The picture `p` wears now, or null: today's then. */
   const picture = (p) => { const n = nameOf(p); return n ? want(at(n)) : null; };
   const made = new Map(), blank = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; };
@@ -108,14 +108,20 @@ export function propsDrawer({ map, want, calm = () => false }) {
     for (let k = 0; k < 4; k++) for (let y = y0; y < y1; y++) { const r = (x1 - x0) / 2, u = Math.max(0, (y0 + 13 - y) / 13), half = Math.round(r * Math.sqrt(1 - u * u)), x = Math.round((x0 + x1) / 2) - half; if (half) g.drawImage(old, k * fw + x, y, half * 2, 1, k * fw + x, y, half * 2, 1); }
     made.set("open", c); return c;
   }
+  /** A shadow `r` px to each side and `h` up and down, made once (row by row: hard pixels, as today's shadows are). */
+  const shadows = new Map();
+  function shadowOf(r, h) {
+    let c = shadows.get(r); if (c) return c; let g; [c, g] = blank(2 * r, 2 * h + 1); g.fillStyle = "rgba(20, 10, 38, .43)";
+    for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); g.fillRect(r - half, h + y, half * 2, 1); }
+    shadows.set(r, c); return c;
+  }
   /** Draws `p` with its shadow; false when it keeps today's picture. `alpha(cx, bottom, w, h)`: how see-through it is (a crown over the player). */
   function draw(ctx, p, tile, alpha, now = 0) {
     let img = picture(p); if (!img) return false; if (p.alt && p.id === "great_falls") img = parted(img);
     const cx = Math.round(p.x * tile + (p.w * tile) / 2), bottom = (p.y + 1) * tile, shade = SHADE[nameOf(p)], n = FRAMES[nameOf(p)] || 1, fw = img.width / n;
     ctx.save(); if (alpha) ctx.globalAlpha = alpha(cx, bottom, fw, img.height);
     if (shade) {
-      const [r, off] = shade, h = Math.max(2, Math.round(r * 0.22)); ctx.fillStyle = "rgba(20, 10, 38, .43)"; // (row by row: hard pixels, as today's shadows are)
-      for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(cx + off - half, bottom - h - 1 + y, half * 2, 1); }
+      const [r, off] = shade, h = Math.max(2, Math.round(r * 0.22)); ctx.drawImage(shadowOf(r, h), cx + off - r, bottom - 2 * h - 1);
     }
     ctx.translate(cx, bottom); if (p.flip) ctx.scale(-1, 1);
     ctx.drawImage(img, (n > 1 ? propFrame(p, now, calm()) : 0) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); ctx.restore();

@@ -168,6 +168,9 @@ export function loadImage(file, ahead = false) {
 export function warmArt(files) {
   for (const f of files) if (f && !images.has(f)) loadImage(f, true);
 }
+/** Let go of pictures whose pixels have been read and that nothing draws any more (the new ground's large pictures: they
+ * were some 4 MB a fight, kept until the app was closed). Whoever asks for one again has it fetched anew. */
+export function releaseArt(files) { for (const f of files) { const file = shownFile(f); if (settled.get(file)) { images.delete(file); settled.delete(file); } } }
 /** True once every one of `files` has loaded (or been given up on), asking for any not asked for yet. */
 export function artReady(files) {
   let ok = true;
@@ -228,6 +231,8 @@ export function sceneGate(canvas, holdMs = HOLD_MS) {
     /** The scene has shown whole and any fade in is over: if no frame of it can miss again, the caller may stop asking
      * the gate (and save its copy of every frame). */
     get settled() { return scene !== null && shown === scene && !fade; },
+    /** Its copy of the last whole frame is let go of: for a caller that won't ask it again. */
+    rest() { if (kept.width > 1) { kept.width = kept.height = 1; have = false; } },
     end(now = performance.now()) {
       const g = canvas.getContext("2d");
       g.save();

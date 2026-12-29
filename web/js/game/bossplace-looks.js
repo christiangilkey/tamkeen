@@ -7,6 +7,7 @@
 //
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
+import { calm } from "./daylight-ui.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { feature } from "../prototype.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
@@ -14,7 +15,7 @@ import { KINDS as MUFFLES } from "./advcrew.js";
 const INK = "#2e222f", BRASS = "#f79617", BRASSHI = "#f9c22b", SLATE = "#625565", SLATEHI = "#7f708a", SLATELO = "#3e3546", WOOD = "#966c6c", WOODHI = "#ab947a", ROPE = "#fdcbb0", FOAM = "#ffffff", FOG = "#c7dcd0", FOGLO = "#9babb2", SMOKE = "#7f708a", SMOKEHI = "#9babb2", FIRE = "#fb6b1d", GLOWC = "#fbb954", TEAL = "#0eaf9b", SEA = "#4d65b4", VIOLET = "#a884f3";
 const R = Math.round, TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v));
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 const glow = (g, x, y, r, col, a) => { const h = g.createRadialGradient(x, y, 2, x, y, r); h.addColorStop(0, rgba(col, a)); h.addColorStop(1, rgba(col, 0)); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); };
 const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), R(w), R(h)); };
 const near = (more, t) => more && more.adv && more.adv.near && more.adv.near.thing === t.id;

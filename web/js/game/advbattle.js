@@ -156,7 +156,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [] } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -202,6 +202,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.routesLater = !!routesLater; // (the ways that jump are looked for just after: readyRoutes)
   a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
@@ -659,10 +660,10 @@ function parkSpot(a, floor = 0, from = a.inst.starts.me) {
 /** A spot on the map someone can walk to from the start: `near` it if given, else somewhere at random between `min`
  * and `max` px from the player's start. */
 function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30 } = {}) {
-  const from = a.inst.starts.me;
+  const from = a.inst.starts.me, kept = {};
   for (let k = 0; k < tries; k++) {
     const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * ((a.map.canyon ? a.map.floors[0].rows * battlemap.TILE : a.place ? a.place.h0 : a.height) - 48) }; // (a laid-out area: outdoors, never in the band of rock over its insides)
-    const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y, walker(type), { from }) : p;
+    const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y, walker(type), { from, kept }) : p;
     if (!s || (!near && a.pits && PT.inPit(a.pits, s.x, s.y, 8))) continue; // (nothing is put in a sand pit's reach)
     const d = dist(s, from);
     if (d >= min && d <= max) return s;
@@ -2050,7 +2051,15 @@ function routesOn(a) {
     return RT.planRoute(routesFor(a, m), from, goal, { speed, save, bar: a.hopBar && now < a.hopBar.until ? a.hopBar : null,
       danger: (x, y, l) => landingBad(a, x, y, dist(l, from) / speed) }).path;
   };
-  RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
+  if (!a.routesLater) RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
+}
+/** The links, for whoever made the area with `routesLater`: in a turn of its own right after (adventure-ui.js). */
+export function readyRoutes(a) { if (a.routes && !a.over) RT.linksOf(routesFor(a, me(a))); }
+/** Makes the maps newArea is about to ask for, each in a turn of its own (`turn()`: waits for one), before it is called with the same words. */
+export async function warmArea({ area = "willow", seed = 0, big = false, floors = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
+  const info = AREAS[area] || AREAS.willow, plan = floors ? FL.FLOOR_AREAS[area] : null; if (info.layout === "canyon") return;
+  await turn(); battlemap.warmMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); await turn();
+  if (plan && !plan.layout) { battlemap.warmMap((seed ^ 0xf100d5) >>> 0, { theme: info.theme, cols: info.cols, rows: plan.rows }); await turn(); }
 }
 /** Where the jump it is on comes down. */
 function landsAt(a, m) {

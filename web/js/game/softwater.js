@@ -115,9 +115,10 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
         const d = g.getImageData(0, 0, w, h).data; cover = new Uint8Array(w * h); let any = false; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 40) { cover[i] = 1; any = true; }
         if (!any) cover = null;
       },
-      /** Its first frame now, the whole loop later (more): so nothing waits for it. */
+      /** Its whole loop at once: that costs hardly more than its first frame (nearly all of the work is where the water is
+       * and how deep). Only the first frame while less movement is asked for; the loop then comes later (more). */
       *first() {
-        const got = yield* bake(my, x0, y0, w, h, land, cover, 1); if (!got) return null;
+        const got = yield* bake({ ...my, rain: rain() }, x0, y0, w, h, land, cover, calm() ? 1 : LOOP); if (!got) return null; stats.bytes += got.data.length;
         stats.pieces++; return { at: got, x0, y0, w, h, moves: () => bake({ ...my, rain: rain() }, x0, y0, w, h, land, cover, LOOP) };
       },
     };

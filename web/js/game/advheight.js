@@ -370,6 +370,25 @@ export function layHigh(map, start, open, plan, T = 16, opts = null) {
     return seen;
   };
   let reach = o.walk ? reachNow() : null;
+  // (the spots tried for a hill are many and the map stays as it is between them: its shape and which tiles are open are
+  // each worked out once)
+  const shapes = new Map();
+  const shapeOf = (entry, W, H, flipX) => { let l = shapes.get(entry); if (!l) shapes.set(entry, (l = [])); const k = flipX ? 1 : 0; return l[k] || (l[k] = cellsAt(gridOf(entry, W, H, flipX), W, H, 0, 0)); };
+  let said = [new Int8Array(n), new Int8Array(n)];
+  const forget = () => { said = [new Int8Array(n), new Int8Array(n)]; };
+  /** fits() for a shape's tiles moved by (x0, y0), at the first level. */
+  const fitsAt = (cells, x0, y0, entry) => {
+    const soft = entry.soft && o.soft, may = soft ? o.soft : open, m = said[soft ? 1 : 0];
+    for (const [cx, cy] of cells) {
+      const x = x0 + cx, y = y0 + cy;
+      if (x < 3 || y < 3 || x >= cols - 3 || y >= rows - 3) return false;
+      for (let j = at(x, y) - cols - 1, r = 0; r < 3; r++, j += cols - 3) for (let k = 0; k < 3; k++, j++) if (level[j] || ramp[j]) return false;
+      const i = at(x, y); if (!m[i]) m[i] = may(x, y) ? 1 : 2;
+      if (m[i] === 2 || Math.max(Math.abs(x - sx), Math.abs(y - sy)) < 6) return false;
+      if (entry.away && fromWater(i) < entry.away) return false;
+    }
+    return true;
+  };
   const cellsAt = (g, W, H, x0, y0) => { const out = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y * W + x]) out.push([x0 + x, y0 + y]); return out; };
   const fits = (cells, lv, entry) => {
     const may = entry.soft && o.soft ? o.soft : open;
@@ -431,16 +450,16 @@ export function layHigh(map, start, open, plan, T = 16, opts = null) {
           if (x0 < 3 || y0 < 3 || x0 + W > cols - 3 || y0 + H > rows - 3) continue;
           if (!hills.every((p) => p.lv !== 1 || x0 > p.x0 + p.w + 2 || p.x0 > x0 + W + 2 || y0 > p.y0 + p.h + 2 || p.y0 > y0 + H + 2)) continue;
           for (const flipX of entry.flip === false ? [false] : [false, true]) {
-            if (!fits(cellsAt(gridOf(entry, W, H, flipX), W, H, x0, y0), 1, entry)) continue;
+            if (!fitsAt(shapeOf(entry, W, H, flipX), x0, y0, entry)) continue;
             // a place it fits: build it, and keep it only if it is whole and cuts nothing off
-            const keep = save();
+            const keep = save(); forget();
             let good = build(entry, W, H, x0, y0, flipX, 1, null), after = null;
             if (good && reach) {
               after = reachNow();
               for (let j = 0; j < n && good; j++) if (reach[j] && !after[j] && !(tiles[j] === CLIFF && owner[j] > keep.hills)) good = false;
             }
             if (good) { if (after) reach = after; done = true; break; }
-            back(keep);
+            back(keep); forget();
             tries++;
           }
           if (done) break;

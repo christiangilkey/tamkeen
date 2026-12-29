@@ -1,4 +1,6 @@
 // The words, presses, light and saving of a boss's own place (bossplaces.js, prototype adv_boss_places). adventure-ui.js calls it.
+import { pads } from "./pads.js";
+import { calm } from "./daylight-ui.js";
 import { t } from "../i18n.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
@@ -34,7 +36,7 @@ export function skipper(a) {
   let on = false, was = true; // (`was`: a button already down as it begins is not a press)
   const go = () => { skip(a); }, off = () => { if (!on) return; on = false; removeEventListener("pointerdown", go, true); removeEventListener("keydown", key, true); };
   const key = (e) => { if (!e.repeat) go(); };
-  const pad = () => { try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
+  const pad = () => { try { for (const p of pads()) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
   return {
     tick() {
       const want = !!a.place && a.place.state === "enter" && a.place.seen;
@@ -48,7 +50,7 @@ export function skipper(a) {
   };
 }
 
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 /** The light of his place: `net` as adventureNet made it. The cave keeps the level's own light; out on the road it is
  * evening, in the open. And the creature comes down from above as it lands. `look`: the look the area wears; `sky(map, look)`:
  * advlight.js lookSky. */
@@ -70,7 +72,7 @@ export function lightPlace(net, { area, look, sky }) {
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };
     if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)
-    if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !still()) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
     if (p && p.state === "enter" && p.down && (p.enter === "ebb" || (!p.hailed && ["gate", "voice", "cart"].includes(p.enter)))) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || (f.show && p.enter !== "ebb")).map((f) => (f.id === net.battle.guardian ? { ...f, unnamed: true } : f)); // (it is still in the sea; and in their older fights Static, the Si'lat and the Blank Page have no picture of coming: there when the name is called)

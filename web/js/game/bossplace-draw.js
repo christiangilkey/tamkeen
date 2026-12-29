@@ -6,6 +6,7 @@
 // place has grass round it).
 //
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
+import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { doorLabel } from "./advsecrets-draw.js";
 import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
@@ -13,7 +14,7 @@ import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // 
 const INK = "#2e222f", DARK = "#3e3546", STONE = "#625565", LIT = "#7f708a", PALE = "#9babb2", SKY = "#8fd3ff", BLUE = "#4d9be6", ROSE = "#f68181", VIOLET = "#a884f3", GOLD = "#f9c22b", WOOD = "#966c6c", WOODHI = "#ab947a", WOODLO = "#694f62", SAND = "#fdcbb0", TEAL = "#30e1b9";
 const R = Math.round, TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v));
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 /** The pictures it asks for: `file` under game-art/, its frame in px, how many frames and how long
  * each stays (ms); `mid`: drawn round its middle, not on its foot. The geode itself is the grotto's own landmark. */
 export const PLACE_ART = {

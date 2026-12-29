@@ -8,11 +8,14 @@ import { halos } from "./lighting-ui.js";
 /** The browser's "reduce motion": then the rain hangs still instead of falling. Asked by every scene on every frame
  * (60 times a frame in a battle): the browser's answer object is kept and read, as it changes with the setting, rather
  * than asked for anew each time (a new object and a fresh look at the page's media each call). */
-let calmAsk = null, calmList = null;
+let calmAsk = null, calmList = null, calmSays = null; // (`calmSays`: its last word, where it tells of a change itself: reading it 1,000 times a second was dear on a phone)
 export const calm = () => {
   if (typeof matchMedia !== "function") return false;
-  if (calmAsk !== matchMedia) { calmAsk = matchMedia; calmList = matchMedia("(prefers-reduced-motion: reduce)"); }
-  return !!(calmList && calmList.matches);
+  if (calmAsk !== matchMedia) {
+    calmAsk = matchMedia; calmList = matchMedia("(prefers-reduced-motion: reduce)"); calmSays = null;
+    if (calmList && typeof calmList.addEventListener === "function") { const list = calmList; calmSays = !!list.matches; list.addEventListener("change", () => { if (list === calmList) calmSays = !!list.matches; }); }
+  }
+  return calmSays !== null ? calmSays : !!(calmList && calmList.matches);
 };
 
 /** The night's shade over a rectangle, at strength `dark` (daylight.js darkAt). */
@@ -56,7 +59,8 @@ export function rainDrops(ctx, img, x, y, w, h, now, opts = {}) {
   const still = calm(), t = still ? 0 : now / 1000;
   const { surface = null, splash = true, lights = [], dark = 0 } = opts;
   const dim = 1 - Math.min(1, dark) * 0.35, area = (w * h) / (320 * 144);
-  const near = (px, py) => { for (const [lx, ly, r, s] of lights) { const d = Math.hypot(px - lx, py - ly); if (d < r * 1.3 && s > 0.05) return Math.min(1, s * 1.6) * (1 - d / (r * 1.3)); } return 0; };
+  const lit = lights.filter(([lx, ly, r, s]) => s > 0.05 && lx + r * 1.3 > x - 16 && lx - r * 1.3 < x + w + 16 && ly + r * 1.3 > y - 40 && ly - r * 1.3 < y + h + 40); // (only those whose light reaches the picture)
+  const near = (px, py) => { for (const [lx, ly, r, s] of lit) { const d = Math.hypot(px - lx, py - ly); if (d < r * 1.3 && s > 0.05) return Math.min(1, s * 1.6) * (1 - d / (r * 1.3)); } return 0; };
   ctx.save();
   RAIN_LAYERS.forEach((L, li) => {
     const n = Math.round(L.n * area), span = w + 24, fallSpan = h + L.len + 8;
@@ -65,7 +69,7 @@ export function rainDrops(ctx, img, x, y, w, h, now, opts = {}) {
       const fx = ((hashOf(i, li * 7 + 1) * span - x * L.par - t * L.speed / SLANT) % span + span) % span - 12;
       const fy = (hashOf(i, li * 7 + 2) * fallSpan + t * L.speed * (0.85 + hashOf(i, li * 7 + 3) * 0.3)) % fallSpan - L.len - 4;
       const px = Math.round(x + fx), py = Math.round(y + fy);
-      const warm = lights.length ? near(px, py) : 0;
+      const warm = lit.length ? near(px, py) : 0;
       ctx.fillStyle = warm ? `rgba(${L.rgb.map((c, k) => Math.round(c + ([255, 214, 160][k] - c) * warm)).join(",")}, ${Math.min(0.9, L.a * dim + warm * 0.35)})` : plain;
       for (let j = 0; j < L.len; j += SLANT) ctx.fillRect(px - j / SLANT, py + j, 1, Math.min(SLANT, L.len - j)); // (stepped: crisp)
     }

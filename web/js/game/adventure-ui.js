@@ -18,6 +18,7 @@ import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
 import * as FLOORS from "./advfloors.js";
 import { ART } from "./render.js";
+import { pads } from "./pads.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun, recordChains, cleanBook } from "./advbook.js";
@@ -265,6 +266,7 @@ async function playArea(vocab, run) {
     const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
     return doors.map((d, i) => ({ ...d, label: labels[i] }));
   };
+  await AB.warmArea({ area: run.area, seed: A.areaSeed(run), big: feature("adv_big_areas"), floors: feature("adv_floors") }); // (its maps, each in a turn of its own)
   const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads, seeds: order.map((i) => game.roster[i].seed) });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
@@ -376,7 +378,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
-        keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+        routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
@@ -646,7 +648,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   let padDown = false;
   const padJump = () => {
     let down = false;
-    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[7] && p.buttons[7].pressed) down = true; } catch { /* no controllers here */ }
+    try { for (const p of pads()) if (p && p.buttons[7] && p.buttons[7].pressed) down = true; } catch { /* no controllers here */ }
     if (down && !padDown) doJump();
     if (!down && padDown) letGo();
     padDown = down;
@@ -693,7 +695,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   };
   const padAway = () => {
     let down = false;
-    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[1] && p.buttons[1].pressed) down = true; } catch { /* no controllers here */ }
+    try { for (const p of pads()) if (p && p.buttons[1] && p.buttons[1].pressed) down = true; } catch { /* no controllers here */ }
     if (down && !padAwayDown) doAway();
     padAwayDown = down;
   };

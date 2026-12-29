@@ -6,6 +6,7 @@
 // EVERY PICTURE HERE IS A STAND-IN from the game's own art, or a few palette pixels, until the art chat draws its own
 // (adventure-big-art-brief.md in the notes, "World"). With reduced motion asked for nothing blinks, drifts or runs: each
 // thing has one still look.
+import { calm } from "./daylight-ui.js";
 import { drawTell, drawTells, wobbleOf, FAR } from "./advworldtells.js";
 import { NEED } from "./advsecrets2.js";
 import { onlyThere } from "./advboss-moves.js";
@@ -16,7 +17,7 @@ import { studyLanguage } from "../languages.js";
 
 // Resurrect 64
 const C = { ink: "#2e222f", stone: "#9babb2", stoneLo: "#7f708a", stoneDark: "#625565", tan: "#ab947a", soil: "#966c6c", soilDark: "#694f62", teal: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b", glow: "#fbb954", white: "#ffffff", chalk: "#c7dcd0", wood: "#9e4539", woodDark: "#6e2727", leaf: "#91db69", leafLo: "#1ebc73", leafDark: "#165a4c", pink: "#f68181", pinkLo: "#c32454", violet: "#a884f3", blue: "#4d9be6" };
-const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
 const near = (p, m, x = 260, y = 340) => Math.abs(p.x - m.x) < x && Math.abs(p.y - m.y) < y; // (what can be on screen at all)
 const shadow = (g, x, y, rx, ry = 3) => { g.fillStyle = "rgba(20, 10, 38, .25)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
 /** A Muffle standing (muffle/<id>.png, 40 px frames: 0 front, 3 side, 13 and 14 pointing or waving). */
