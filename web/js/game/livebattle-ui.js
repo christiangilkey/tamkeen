@@ -71,14 +71,13 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
-import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./papyruscard.js";
+import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
-import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
 import { endWall, stoneLook } from "./stonelook.js";
@@ -954,12 +953,10 @@ export function runLiveBattle(setup, vocab) {
     const lv = lightLevel(now);
     litNow = lv !== "off";
     const cardUnder = !!SHOWS && SHOWS.on() && warned() && overWarning(SHOWS.box()); // (never over a warning: where it stands on one it goes under; elsewhere it lies over the dark and the trees, in its own light)
-    const foesUnder = !!FOECARDS && warned(); // (a foe's own warning too: its card never lies over one)
     const joinUnder = !!JOINS && JOINS.on() && warned();
     const othersUnder = !!OTHERS && warned();
     const cardsUnder = () => {
       if (cardUnder) smallCards();
-      if (foesUnder) foeCards(now);
       if (joinUnder) JOINS.draw(ctx);
       if (othersUnder) otherCards();
     };
@@ -990,7 +987,6 @@ export function runLiveBattle(setup, vocab) {
     else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (SHOWS && SHOWS.on() && !cardUnder) smallCards();
     if (OTHERS && !othersUnder) otherCards();
-    if (FOECARDS && !foesUnder) foeCards(now);
     if (JOINS && !joinUnder) JOINS.draw(ctx);
     if (SOFTLY && SOFTLY.on) SOFTLY.glow(ctx, litNow ? glowNow : 0); // (the moon on the water, over the dark)
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (inDark || !litNow) drawZones(now, inDark ? "all" : undefined); } // (its warnings stay seen in the dark)
@@ -1100,8 +1096,6 @@ export function runLiveBattle(setup, vocab) {
     if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
   const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
-  const FOECARDS = ADV && ADVDRAW && ADVDRAW.headOf && feature("cards_foe") && feature("papyrus_cards") ? newFoeCards({ calm }) : null; // (prototype) a strong foe's next attack on a small dark card (cardfoe.js)
-  const foeCards = (now) => FOECARDS.draw(ctx, v.adv && v.adv.foes, (f) => { const h = ADVDRAW.headOf(f, now); return h && foeCardAt(h, v.me, smallSize()); });
   const tops = new Map(); // a creature's look -> how high the topmost row of its picture is over its feet, and how far before its middle that row's own is
   const headTop = (f, i) => headAt(f, i).up;
   function headAt(f, i) {

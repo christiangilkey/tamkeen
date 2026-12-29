@@ -228,7 +228,7 @@ test("the papyrus: every ink on both sheets at 7 to 1 or more", () => {
 test("the artist's sheet: every picture asked for is in it, its three greys become each element's colours, and a card of any size is whole", () => {
   const png = readFileSync(new URL("../../web/game-art/cards/sheet.png", import.meta.url)), W = png.readUInt32BE(16), H = png.readUInt32BE(20);
   for (const [n, [x, y, w, h]] of Object.entries(SHEET)) assert.ok(x >= 0 && y >= 0 && x + w <= W && y + h <= H, n);
-  for (const f of ["papyruscard", "cardart", "cardpaper", "cardjoin", "cardfoe"]) for (const m of read(`web/js/game/${f}.js`).matchAll(/"((?:small|frame_front|name_band|button|joined|foe)_[a-z_]*[a-z])"/g)) assert.ok(SHEET[m[1]] || m[1] === "frame_front", `${f}: ${m[1]}`);
+  for (const f of ["papyruscard", "cardart", "cardpaper", "cardjoin"]) for (const m of read(`web/js/game/${f}.js`).matchAll(/"((?:small|frame_front|name_band|button|joined|foe)_[a-z_]*[a-z])"/g)) assert.ok(SHEET[m[1]] || m[1] === "frame_front", `${f}: ${m[1]}`);
   for (const e of Object.keys(GLOW)) { assert.ok(SHEET[`seal_${e}`] && SHEET[`miniseal_${e}`]); assert.equal(swapOf(e).size, 3); }
   assert.equal(swapOf("").size, 0);
   assert.equal(swapOf("tide", "plain").size, 6, "the other half of a joined card is never left red");

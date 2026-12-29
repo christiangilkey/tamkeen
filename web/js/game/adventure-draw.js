@@ -57,7 +57,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
-  const heads = new Map(); // foe id -> beside its bar, as last drawn
+  const heads = new Map(); // foe id -> its head and the place beside its bar, as last drawn
   const JOIN = feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
   const MAGIC = feature("magic_shield"), FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
@@ -713,7 +713,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.dazed && !f.leaving) dazzle(x, y - tall - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
-    heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (prototype cards_foe: where its card stands, beside its bar)
+    heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (where its head and bar are: the small cards keep clear of them)
     if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); foeCoat(x - 19, y - tall - lift - 1, f.coat, now); } // (prototype adv_combos)
     const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();

@@ -126,7 +126,7 @@ export function placeOf(el, styleOf = (e) => getComputedStyle(e)) {
 let showing = null;
 /** The battle's show, for whoever opens an attack's card (battlecard.js openFightCard); null: none, cards as before. */
 export const cardShow = () => showing;
-/** How many world pixels one of a small card's is on this screen: for the other small cards (cardjoin.js, cardfoe.js) too. */
+/** How many world pixels one of a small card's is on this screen: for the other small cards (cardjoin.js) too. */
 export const smallSize = () => (showing ? showing.size() : 1);
 /** Whether a marked card is burning, or cancelled cards are going back: no Cancel then. */
 export const cardsBusy = () => !!showing && (showing.marking() || showing.leaving());

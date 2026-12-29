@@ -1,4 +1,4 @@
-// The battle cards' pictures (prototypes papyrus_cards, cards_hand, cards_seals, cards_join, cards_foe, cards_backs; the
+// The battle cards' pictures (prototypes papyrus_cards, cards_hand, cards_seals, cards_join, cards_backs; the
 // owner's pick B, 2026-12-28: magic papyrus, a dark rim and a border glowing in the attack's element). One sheet of neutral
 // pictures (cardsheet.js, made by tools/game_art/pack_cards.py); each element's colours are put in here, once.
 //
