@@ -1,0 +1,2 @@
+7a9880fd	Deine Kampfkarten
+b374651c	So sehen deine Karten im Kampf aus. Besiege einen Boss, um ein neues Design zu bekommen.

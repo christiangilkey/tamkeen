@@ -5873,6 +5873,11 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-back { image-rendering: pixelated; }
 .df-colour.locked .df-colour-pic > :first-child { opacity: .5; }
 .df-lock { position: absolute; inset-inline-end: 0; bottom: 0; }
+/* "Your battle cards": not the creature's clothes, so a line and room above it; each card one third of a phone's width, its boss under it. */
+.df-cards { display: grid; gap: var(--s-8); margin-top: var(--s-16); padding-top: var(--s-24); border-top: 1px solid var(--line); }
+.df-cards .df-colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); margin-top: var(--s-8); }
+.df-cards .df-colour { padding-inline: var(--s-4); justify-content: flex-start; }
+.df-boss { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); line-height: var(--lh-head); overflow-wrap: anywhere; }
 .df-more { justify-content: center; }
 /* The Feed sheet: the creature, its hearts and today's meals, then every food in one grid, the favourites starred. */
 .df-feedtop { display: flex; align-items: center; gap: var(--s-16); }

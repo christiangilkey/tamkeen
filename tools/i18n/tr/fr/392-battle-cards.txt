@@ -1,0 +1,2 @@
+7a9880fd	Tes cartes de combat
+b374651c	Voici l’aspect de tes cartes en combat. Bats un boss pour gagner un nouveau motif.

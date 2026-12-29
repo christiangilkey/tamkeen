@@ -10,6 +10,7 @@
 
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
+import { icon as lineIcon } from "../icons.js";
 import { FOODS, itemById, prizeOf } from "./data.js";
 import { formOf } from "./genome.js";
 import { FEEDS_PER_DAY, feed, hearts, isHungry } from "./idle.js";
@@ -153,7 +154,7 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
     }
 
     // the back of its battle cards (prototype cards_backs): the player's, whichever creature is dressed
-    if (backsOn()) body.append(...cardBacksRow(game, () => { changed(); paint(); }));
+    if (backsOn()) body.append(cardBacksRow(game, () => { changed(); paint(); }));
 
     // more things to wear
     const more = h(`<div class="row df-more"><button type="button">${icon("market")}<span></span></button></div>`);
@@ -172,10 +173,13 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
   return close;
 }
 
-/** "Card backs": the plain one and the bosses' (cardbacks.js), as the colourings are shown; one not won yet says whose it is. */
+/** "Your battle cards" (the owner, 2026-12-29, of its old heading "Card backs": "I don't understand that card backs here, like what the
+ * purpose of these are"): a part of its own under a line, with what it is for; the plain one and the bosses' (cardbacks.js), each not won
+ * yet with a lock and whose it is under it. */
 function cardBacksRow(game, done) {
-  const head = h(`<div class="df-head"><span class="df-label"></span></div>`), row = h(`<div class="df-colours"></div>`);
-  head.querySelector(".df-label").textContent = t("Card backs");
+  const box = h(`<section class="df-cards"><div class="df-label"></div><p class="df-note"></p><div class="df-colours"></div></section>`), row = box.lastElementChild;
+  box.querySelector(".df-label").textContent = t("Your battle cards");
+  box.querySelector(".df-note").textContent = t("How your cards look in battle. Beat a boss to win a new design.");
   const picture = (b, px) => {
     const c = Object.assign(document.createElement("canvas"), { width: 33, height: 46, className: "df-back" });
     c.style.width = `${33 * px}px`;
@@ -186,8 +190,12 @@ function cardBacksRow(game, done) {
     const open = hasBack(game, b), now = wornBack(game) === b;
     const btn = h(`<button type="button" class="df-colour${now ? " picked" : ""}${open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
     btn.querySelector(".df-colour-pic").append(picture(b, 2));
-    if (!open) btn.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
     btn.querySelector(".df-colour-word").textContent = t(b.name);
+    if (!open) {
+      const who = h(`<span class="df-boss">${lineIcon("lock", 16)}<span></span></span>`);
+      who.lastElementChild.textContent = t(b.of);
+      btn.append(who);
+    }
     btn.setAttribute("aria-pressed", now ? "true" : "false");
     btn.onclick = () => {
       if (now) return;
@@ -197,7 +205,7 @@ function cardBacksRow(game, done) {
     };
     row.append(btn);
   }
-  return [head, row];
+  return box;
 }
 
 const note = (text) => Object.assign(h(`<p class="df-note"></p>`), { textContent: t(text) });

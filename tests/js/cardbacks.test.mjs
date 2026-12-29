@@ -35,6 +35,14 @@ test("two devices: the later choice, in the app and on the desktop alike", () =>
   assert.match(read("app/sync/gamemerge.py"), /out\["cardBack"\] = back_b/);
 });
 
+test("Dress up says what they are for (the owner: \"I don't understand that card backs here\"), and under each not won yet a lock and whose it is", () => {
+  const ui = read("web/js/game/dressfeed-ui.js"), row = ui.slice(ui.indexOf("function cardBacksRow"), ui.indexOf("const note = "));
+  for (const s of ["Your battle cards", "How your cards look in battle. Beat a boss to win a new design.", "Beat {0} in Adventure to earn it."]) assert.ok(row.includes(`t("${s}"`), s);
+  assert.ok(!ui.includes('t("Card backs")')); assert.match(row, /if \(!open\) \{\n\s+const who = h\(`<span class="df-boss">\$\{lineIcon\("lock", 16\)\}/); assert.match(row, /t\(b\.of\)/);
+  assert.match(ui, /import \{ icon as lineIcon \} from "\.\.\/icons\.js";/);
+  assert.match(read("web/css/app.css"), /\.df-cards \{[^}]*border-top:/, "a part of its own");
+});
+
 test("hidden, and the fight never asks for it", () => {
   assert.equal(PROTOTYPES.cards_backs.released, false);
   assert.ok(!/cardbacks|cardBack/.test(read("web/js/game/livebattle.js") + read("web/js/game/advbattle.js") + read("web/js/game/rules.js")));

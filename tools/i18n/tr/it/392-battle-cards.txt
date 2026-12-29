@@ -1,0 +1,2 @@
+7a9880fd	Le tue carte da battaglia
+b374651c	Ecco come appaiono le tue carte in battaglia. Batti un boss per ottenere un nuovo disegno.

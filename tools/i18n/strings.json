@@ -29310,6 +29310,11 @@
   "f": "web/js/game/beastlegends.js"
  },
  {
+  "id": "32c9bcb1",
+  "k": "Egg",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
   "id": "07425bec",
   "k": "Huma",
   "f": "web/js/game/beastnames.js"
@@ -30798,11 +30803,6 @@
   "id": "7a29e59f",
   "k": "Your creatures",
   "f": "web/js/game/creatures-lively.js"
- },
- {
-  "id": "32c9bcb1",
-  "k": "Egg",
-  "f": "web/js/game/creatures.js"
  },
  {
   "id": "9c0c49c5",
@@ -33505,8 +33505,13 @@
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
-  "id": "5be8cce8",
-  "k": "Card backs",
+  "id": "7a9880fd",
+  "k": "Your battle cards",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "b374651c",
+  "k": "How your cards look in battle. Beat a boss to win a new design.",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {

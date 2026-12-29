@@ -1,0 +1,2 @@
+7a9880fd	Suas cartas de batalha
+b374651c	É assim que suas cartas aparecem na batalha. Vença um chefe para ganhar um novo visual.
