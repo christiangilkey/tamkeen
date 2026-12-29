@@ -10,7 +10,7 @@
 //                 and the rod stands where it stuck, good for one bolt. You choose where he puts them
 // He sends the first bolt into a rod by himself, so the fight shows this once. He is the storm here: while he fights, no
 // lightning falls from the sky but his. No card, no jump. No screen code. Drawing: advboss-dress2.js. Today's: `storm`.
-import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
+import { HIT_UP, answer, away, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const STORM = {
@@ -115,7 +115,7 @@ export const STORM_AFTER = {
     v.back = { x0: r.x, y0: r.y - 34, x1: f.x, y1: f.y - 40, at: T };
     s.back++;
     api.pass(f, Math.min(f.max * (s.back > 1 ? STORM.back : STORM.back1), Math.max(0, f.hp - 1))); // (the last blow is yours, never his own)
-    once(s, "toldOut", () => { if (!a.met.has("marid")) api.event({ kind: "say", text: "The rod threw his bolt back! Get behind another.", taught: "marid" }); });
+    once(s, "toldOut", () => { if (!a.met.has("marid")) answer(a, api, "The rod threw his bolt back! Get behind another.", "The rod threw his bolt back!", { taught: "marid" }); });
   } },
   /** The rod sticks where it came down. */
   marid_throw: { landed(ctx) {

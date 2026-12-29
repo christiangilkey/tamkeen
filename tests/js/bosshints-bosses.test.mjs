@@ -203,3 +203,21 @@ test("the Ifrit's second half: his leap onto a vent puts him out; anywhere else 
   }
   assert.ok(ok >= 3, `${ok} of 4`);
 });
+
+// ---------- the Marid ----------
+const bolt = (G) => G.a.zones.find((q) => q.move === "marid_bolt" && !q.landed);
+/** Behind the rod that is easiest to get behind. */
+const behind = (G) => { const f = G.f; for (const r of f.adv.rods.filter((o) => o.state === "up").sort((p, q) => far(p, f) - far(q, f))) { const n = far(r, f) || 1, x = r.x + ((r.x - f.x) / n) * 24, y = r.y + ((r.y - f.y) / n) * 24; if (n > 24 && stands(G, x, y)) { go(G, (u, v) => far({ x: u, y: v }, { x, y }) < 4, { x, y }, 0); return r; } } return null; };
+const bare = (G) => go(G, (x, y) => { const f = G.f, n = far({ x, y }, f); return n > 50 && n < 110 && G.f.adv.rods.every((r) => { const u = (x - f.x) / n, v = (y - f.y) / n; return Math.abs((r.x - f.x) * v - (r.y - f.y) * u) > 22 || (r.x - f.x) * u + (r.y - f.y) * v < 0; }); });
+test("the Marid: out in the open one is told of the rods; behind one his bolt comes back at him, and one isn't told", () => {
+  for (const second of [false, true]) {
+    const G = open("marid", 1), hit = blows(G, 1, 0.3, 4); play(G, 210, (t, ev) => { const f = G.f; if (!f.adv || !f.show) return; f.hp = f.max * (second ? 0.45 : 0.9); if (!bolt(G)) bare(G); hit(t, ev); });
+    helped(G, second ? { start: false, steps: ["4", "5", "6"] } : {}); assert.ok(!G.own.some((s) => /Get behind another/.test(s)));
+    let ok = 0; for (const seed of [1, 2, 3, 4]) {
+      const R = open("marid", seed); let was = 0, hp = 0, big = 1e9, one = 0; R.f.x += 0;
+      play(R, 90, (t, ev) => { const f = R.f, s = f.adv; if (!s || !f.show) return; if (s.back > was) { if (was) big = Math.min(big, hp - f.hp); was = s.back; } f.hp = f.max * (second && s.back ? 0.45 : 0.9); hp = f.hp; if (!bolt(R)) { const z = R.a.zones.find((q) => q.foe === f.id && !q.landed); if (z) go(R, (x, y) => R.a.zones.every((q) => q.landed || !q.r || Math.hypot(q.x - x, q.y + 4 - y) > q.r + 16)); else behind(R); } if (!one) one = blow(R, ev, 10); });
+      if (R.H.state.good[second ? 1 : 0] >= 2 && R.steps().length <= (second ? 1 : 0)) ok++; assert.ok(big > one * 3, `${big} against ${one}`);
+    }
+    assert.ok(ok >= 3, `${ok} of 4, ${second}`);
+  }
+});

@@ -257,4 +257,29 @@ export const GUARDIAN_HINTS = {
     /** The vent nearest to you that is ready. */
     use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22 }] : []; },
   },
+  marid: {
+    name: "The Marid", word: "rain", picture: "rod",
+    before: "A worn picture: lightning strikes an iron rod and flies back. Someone small stands behind the rod.",
+    start: "He throws lightning. What does lightning look for?",
+    steps: ["Look at the iron rods. One of them can catch his bolt.", "A rod between you and him throws the bolt back at him.", "Stand behind an upright rod, in line with him, and wait for his bolt!"],
+    turn: "He tears out the rods, and throws them!",
+    steps2: ["A rod he throws stays standing where it lands.", "It can catch one more bolt.", "Step aside from the rod he throws. Then get behind it and wait for his bolt!"],
+    lost: "His lightning found you. Next time, keep a rod between you and him.",
+    found: "A rod between you and him throws his bolt back. That hurts him more than any blow.",
+    part: (f) => (f.adv && f.adv.act2 ? 1 : 0),
+    open: () => false, // (his own bolt is the blow: there is no moment to strike in)
+    hold: () => false,
+    weak: () => true,
+    /** His bolt thrown back, but for the first, which he throws at a rod by himself; his bolt in you. */
+    after(f, e, was) {
+      const n = f.adv.back || 0;
+      if (n > (was.back || 0)) { was.back = n; return n > 1 ? 1 : 0; }
+      return e.kind === "hit" && e.target === "me" && e.move === "marid_bolt" ? -1 : 0;
+    },
+    /** The nearest rod that stands, and the ground behind it. */
+    use(a, f, m) {
+      const r = nearest(f.adv.rods.filter((q) => q.state === "up" && far(q, f) > 24), m); if (!r) return [];
+      const n = far(r, f) || 1; return [{ x: Math.round(r.x + ((r.x - f.x) / n) * 24), y: Math.round(r.y + ((r.y - f.y) / n) * 24), r: 18 }];
+    },
+  },
 };
