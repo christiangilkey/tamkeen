@@ -17,7 +17,7 @@ const KNOWN = {
   back: ["notes", "rv-paste", "memo", "rv-trash", "rv-no", "rv-yes"],
   lines: ["rv-word", "rv-ans-meaning", "rv-ans-sentence", "rv-ans-trans", "rv-trans-ask", "rv-pic", "rv-pic-tip", "rv-listen", "rv-tools", "rv-tool-panel", "rv-source"],
   listen: ["play-word", "play-sent"],
-  top: ["rv-x", "rv-streak", "rv-undo", "rv-gear"],
+  top: ["rv-x", "rv-newwords", "rv-streak", "rv-undo", "rv-gear"],
   tools: ["mnemonic", "sentence", "record", "folders", "important"],
 };
 const body = (name) => { const i = REVIEW.indexOf(`  function ${name}(v) {`); return REVIEW.slice(i, REVIEW.indexOf("\n  }\n", i)); };

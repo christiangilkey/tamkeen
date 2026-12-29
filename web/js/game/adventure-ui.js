@@ -946,7 +946,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
    *  own cards, due ones first, practice when none are; any answer fires the move the same, and the card closes. */
   async function fightCard() {
-    if (dock || opening || stopped || a.over) { if (!a.over && !stopped && a.inst.quiz && a.inst.quiz.card && !wrap.classList.contains("adv-fight")) events(AB.cardCancel(a, { drop: true })); return; } // (a chest's cards were up first: this one isn't asked, and holds nothing)
+    if (dock || opening || stopped || a.over) { if (!a.over && !stopped && a.inst.quiz && a.inst.quiz.card && !wrap.classList.contains("adv-fight")) events(AB.cardCancel(a, { drop: true })); return; } // (a chest's cards were up first: this one isn't asked, and the world goes on)
     opening = true;
     wrap.classList.add("adv-fight");
     // (done as soon as no card of the fight waits any more, whatever became of it: the owner, 2026-12-29, was left with cards

@@ -1870,6 +1870,16 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-mini { position: absolute; top: 8px; inset-inline-end: 8px; height: auto; border: 2px solid color-mix(in srgb, var(--game-black) 85%, transparent); border-radius: var(--r-s);
   background: var(--game-night-2); opacity: .9; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 .lb-mini[hidden] { display: none; }
+/* the map tapped (game/bigmap.js, prototype map_tap): big over the fight, or folded to an icon in its corner */
+.lb-map-tap, .lb-map-fold, .lb-map-icon, .lb-map-x { position: absolute; z-index: 3; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lb-map-tap:hover:not(:disabled), .lb-map-fold:hover:not(:disabled), .lb-map-icon:hover:not(:disabled) { background: none; }
+.lb-map-fold, .lb-map-icon { display: grid; place-items: center; width: 44px; height: 44px; }
+.lb-map-icon { top: 4px; inset-inline-end: 4px; }
+.lb-map-tap[hidden], .lb-map-fold[hidden], .lb-map-icon[hidden] { display: none; }
+.lb-map canvas, .lb-map-fold canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
+.lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 72%, transparent); cursor: pointer; }
+.lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
+.lb-map-x { position: static; order: 2; min-height: 32px; color: var(--game-on); font-family: var(--ui-font); font-size: var(--fs-14); }
 .lb-float { position: absolute; transform: translate(-50%, -50%); line-height: var(--lh-head); font-weight: 700; font-size: var(--fs-14); white-space: nowrap;
   text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); animation: lb-float 1.25s ease-out forwards; }
 .lb-float.failed { color: var(--alert); font-size: var(--fs-20); }
@@ -6583,13 +6593,3 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
   .cards-hand .lh-card, .cards-hand:not(.rp-on) .lh-card { transition: none; animation: none; }
   .cards-hand .lb-move:is(.lifted, .holding, .full, :hover, :focus-visible):not(.resting) .lh-card { transform: translateY(var(--low)) rotate(var(--lean)); background-image: var(--lh-lit); }
 }
-/* the map tapped (game/bigmap.js, prototype map_tap): big over the fight, or folded to an icon in its corner */
-.lb-map-tap, .lb-map-fold, .lb-map-icon, .lb-map-x { position: absolute; z-index: 3; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.lb-map-tap:hover:not(:disabled), .lb-map-fold:hover:not(:disabled), .lb-map-icon:hover:not(:disabled) { background: none; }
-.lb-map-fold, .lb-map-icon { display: grid; place-items: center; width: 44px; height: 44px; }
-.lb-map-icon { top: 4px; inset-inline-end: 4px; }
-.lb-map-tap[hidden], .lb-map-fold[hidden], .lb-map-icon[hidden] { display: none; }
-.lb-map canvas, .lb-map-fold canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
-.lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 72%, transparent); cursor: pointer; }
-.lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
-.lb-map-x { position: static; order: 2; min-height: 32px; color: #fff; font-family: var(--ui-font); font-size: var(--fs-14); }
