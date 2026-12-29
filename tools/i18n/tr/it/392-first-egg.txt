@@ -3,20 +3,8 @@
 5735fabf	Il tuo uovo sta per schiudersi
 ba865e57	Studia le carte
 6bda84f0	Impara parole per far schiudere l'uovo
-8d457e37	Bastano le prime 50 parole.
-88fc67e5	Ogni parola che impari lo avvicina.
 bc78efb0	Studia le carte per far schiudere l'uovo
-03d1d493	Ancora 1 carta circa
-c2b10f7c	Ancora {0} carte circa
-9885d17a	Le carte di oggi fanno schiudere l'uovo
-e87ebc47	Manca 1 carta
-4dfd39b9	Mancano {0} carte
-1ba3386b	L'ultima carta di oggi dovrebbe bastare.
-7bf032b7	Le {0} carte di oggi dovrebbero bastare.
-0995eca5	Finire le carte di oggi aiuta di più.
 24f28483	Salva parole per far schiudere l'uovo
-1942ce31	1 parola nuova, mentre leggi o ascolti
-b0fdd32c	{0} parole nuove, mentre leggi o ascolti
 2275b61f	Trova qualcosa da leggere
 d5ab38be	Il tuo uovo si schiude quando studi
 2512de87	Cerca le parole mentre leggi o ascolti.
@@ -25,3 +13,10 @@ d5ab38be	Il tuo uovo si schiude quando studi
 b15e54c1	I tuoi giochi sono aperti.
 98e5cc8f	Il tuo uovo è pronto a schiudersi. Guardalo in Giochi.
 a46087b7	Si aprono quando il tuo uovo si schiude.
+581ac4d6	Manca solo 1 carta.
+bdd724a3	Mancano solo {0} carte.
+9ad72406	Voglio le mie prime parole
+6b146611	Manca 1 carta
+3bdd3e7c	Mancano {0} carte
+335348cf	Manca 1 parola nuova, mentre leggi o ascolti
+82b5ec25	Mancano {0} parole nuove, mentre leggi o ascolti

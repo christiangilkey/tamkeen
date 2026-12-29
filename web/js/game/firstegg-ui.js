@@ -10,7 +10,7 @@ import { startWords } from "../review/startwords.js";
 import { dliStart } from "../review/startlist.js";
 import { studyLanguage } from "../languages.js";
 import { t } from "../i18n.js";
-import { eggFirst, eggShare, everHatched, keepOpen, nextStep } from "./firstegg.js";
+import { cardsLeft, eggFirst, eggShare, everHatched, keepOpen, nextStep } from "./firstegg.js";
 import { getGame, onGame, saveGame, sfx } from "./game.js";
 import { iconEl } from "./render.js";
 import { appAway } from "./away.js";
@@ -27,6 +27,7 @@ const SAID_MS = 3800;   // and the box gives its place to the level
 /** Whether the games wait for the first egg now. */
 export const eggLocked = () => feature("first_egg") && gameOn() && eggFirst(getGame());
 
+let studying = false; // (the box's own flashcards are open: they close by themselves when it hatches)
 let box = null; // the one on the screen (Games), or null
 /** For everything that opens one of the six places: true (and the answer is given) while the first egg is still to hatch. */
 export function hatchFirst() {
@@ -37,18 +38,15 @@ export function hatchFirst() {
   return true;
 }
 
-/** What the box says for a step (firstegg.js nextStep): [heading, line, button]. `list`: the ready-made words are on offer. */
-export function wordsFor(step, list = true) {
+/** What the box says for a step (firstegg.js nextStep): [heading, line, button]. The number is always what is still needed,
+ * never the size of a list or of the day's pile (the owner, 2026-12-29). */
+export function wordsFor(step) {
   const one = step.n === 1, n = step.n;
   const near = step.near ? t("Your egg is about to hatch") : "";
-  const cards = t("Study flashcards");
   switch (step.id) {
-    case "words": return [t("Learn words to hatch your egg"), list ? t("The first 50 words are enough.") : t("Every word you learn brings it closer."), ""];
-    case "cards": return [near || t("Study cards to hatch your egg"), one ? t("About 1 more flashcard") : t("About {0} more flashcards", n), cards];
-    case "finish": return [near || t("Today's cards hatch your egg"), one ? t("1 flashcard left") : t("{0} flashcards left", n), cards];
-    case "likely": return [near || t("Study cards to hatch your egg"), one ? t("Today's last card should be enough.") : t("Today's {0} cards should be enough.", n), cards];
-    case "part": return [near || t("Study cards to hatch your egg"), t("Finishing today's cards helps most."), cards];
-    case "save": return [near || t("Save words to hatch your egg"), one ? t("1 new word, as you read or listen") : t("{0} new words, as you read or listen", n), t("Find something to read")];
+    case "words": return [t("Learn words to hatch your egg"), one ? t("Just 1 flashcard to go.") : t("Just {0} flashcards to go.", n), t("Get my first words")];
+    case "cards": return [near || t("Study cards to hatch your egg"), one ? t("1 flashcard to go") : t("{0} flashcards to go", n), t("Study flashcards")];
+    case "save": return [near || t("Save words to hatch your egg"), one ? t("1 new word to go, as you read or listen") : t("{0} new words to go, as you read or listen", n), t("Find something to read")];
     default: return [near || t("Your egg hatches when you study"), t("Look up words as you read or listen."), t("Find something to read")];
   }
 }
@@ -103,11 +101,19 @@ export function mountFirstEgg({ el, hud, hatch, repaint }) {
     bar.setAttribute("aria-valuenow", String(Math.min(99, Math.floor(share * 100))));
   }
   const goTo = (hash) => { location.hash = hash; };
-  const study = () => import("../review/reviewhere.js").then((m) => m.reviewHere({ onClose: () => { if (!gone) refresh(); } }));
+  // The flashcards it still needs, then back here (review/reviewhere.js `egg`).
+  const study = async () => {
+    studying = true;
+    const done = () => { studying = false; if (!gone) refresh(); };
+    const { reviewHere } = await import("../review/reviewhere.js");
+    const open = await reviewHere({ onClose: done, egg: () => (eggFirst(game) ? cardsLeft(game) : 0) });
+    if (!open) done();
+  };
+  let list = true; // (a ready-made list is on offer here)
 
   function say(step) {
-    const lang = studyLanguage(), dli = dliStart(lang, (app.status && app.status.settings) || {});
-    const [a, b, c] = wordsFor(step, !dli);
+    const lang = studyLanguage();
+    const [a, b, c] = wordsFor(step);
     head.textContent = a;
     line.textContent = b;
     fit();
@@ -116,8 +122,9 @@ export function mountFirstEgg({ el, hud, hatch, repaint }) {
     shown = key;
     if (step.id === "words") {
       act.replaceChildren(startWords({
-        onStart: () => { if (eggLocked()) study(); else refresh(); }, // (the words alone hatch it: seen first, no cards over it)
-        onNone: () => { line.textContent = wordsFor(step, false)[1]; },
+        text: c,
+        onStart: () => study(),
+        onNone: () => { if (list) { list = false; refresh(); } },
       }));
       return;
     }
@@ -143,11 +150,12 @@ export function mountFirstEgg({ el, hud, hatch, repaint }) {
       const [words, log, review] = await Promise.all([api("/vocab"), api("/reviews").then((r) => (r && r.reviews) || {}), import("../pages/review.js")]);
       if (gone || ready) return;
       const o = review.overview(words, log);
-      const cards = o.due + o.fresh, pays = () => feature("one_streak") && !game.day.done;
+      const cards = o.due + o.waiting; // (new words the day's allowance holds back too: review/deck.js eggCards opens them for this)
       // (just finished: the day's payout comes a moment after the last card, review/flame.js; it is asked for now, so the
       // box never asks for more when that hatches it)
-      if (!cards && pays() && game.day.cards > 0) { await (await import("../review/flame.js")).myStreak().catch(() => {}); if (gone || ready) return; }
-      say(nextStep(game, { words: words.length, cards, pays: pays() }));
+      if (!cards && feature("one_streak") && !game.day.done && game.day.cards > 0) { await (await import("../review/flame.js")).myStreak().catch(() => {}); if (gone || ready) return; }
+      const dli = dliStart(studyLanguage(), (app.status && app.status.settings) || {});
+      say(nextStep(game, { words: words.length, list: list && !dli, cards }));
     } catch {
       if (!gone && !shown) { // (they couldn't be read: still true, and still a way on)
         head.textContent = t("Your egg hatches when you study");
@@ -230,6 +238,7 @@ export function mountFirstEgg({ el, hud, hatch, repaint }) {
   }
   function dispose() {
     gone = true;
+    studying = false;
     for (const x of timers) clearTimeout(x);
     clearTimeout(nudgeT);
     hud.querySelector(".hud-wallet").hidden = false;
@@ -250,7 +259,7 @@ export function mountFirstEgg({ el, hud, hatch, repaint }) {
 
 // It hatched while the cards (or another page) were in front: said once, so nobody misses it. (The Games screen shows it.)
 onGame((result) => {
-  if (result.stage !== "hatchling" || !feature("first_egg") || !marked()) return;
+  if (result.stage !== "hatchling" || !feature("first_egg") || !marked() || studying) return;
   if (box && box.shown() && !busyScreen()) return;
   const here = /^#?\/?$/.test(location.hash);
   toast(t("Your egg is ready to hatch. See it in Games."), here ? {} : { action: { label: t("Show me"), run: () => { location.hash = "#/"; } } });

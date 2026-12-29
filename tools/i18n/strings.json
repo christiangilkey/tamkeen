@@ -35140,23 +35140,23 @@
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "ba865e57",
-  "k": "Study flashcards",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
   "id": "6bda84f0",
   "k": "Learn words to hatch your egg",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "8d457e37",
-  "k": "The first 50 words are enough.",
+  "id": "581ac4d6",
+  "k": "Just 1 flashcard to go.",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "88fc67e5",
-  "k": "Every word you learn brings it closer.",
+  "id": "bdd724a3",
+  "k": "Just {0} flashcards to go.",
+  "f": "web/js/game/firstegg-ui.js"
+ },
+ {
+  "id": "9ad72406",
+  "k": "Get my first words",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
@@ -35165,43 +35165,18 @@
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "03d1d493",
-  "k": "About 1 more flashcard",
+  "id": "6b146611",
+  "k": "1 flashcard to go",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "c2b10f7c",
-  "k": "About {0} more flashcards",
+  "id": "3bdd3e7c",
+  "k": "{0} flashcards to go",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "9885d17a",
-  "k": "Today's cards hatch your egg",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
-  "id": "e87ebc47",
-  "k": "1 flashcard left",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
-  "id": "4dfd39b9",
-  "k": "{0} flashcards left",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
-  "id": "1ba3386b",
-  "k": "Today's last card should be enough.",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
-  "id": "7bf032b7",
-  "k": "Today's {0} cards should be enough.",
-  "f": "web/js/game/firstegg-ui.js"
- },
- {
-  "id": "0995eca5",
-  "k": "Finishing today's cards helps most.",
+  "id": "ba865e57",
+  "k": "Study flashcards",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
@@ -35210,13 +35185,13 @@
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "1942ce31",
-  "k": "1 new word, as you read or listen",
+  "id": "335348cf",
+  "k": "1 new word to go, as you read or listen",
   "f": "web/js/game/firstegg-ui.js"
  },
  {
-  "id": "b0fdd32c",
-  "k": "{0} new words, as you read or listen",
+  "id": "82b5ec25",
+  "k": "{0} new words to go, as you read or listen",
   "f": "web/js/game/firstegg-ui.js"
  },
  {

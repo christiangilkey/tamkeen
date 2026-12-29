@@ -3,20 +3,8 @@
 5735fabf	Tu huevo está a punto de abrirse
 ba865e57	Estudiar tarjetas
 6bda84f0	Aprende palabras para abrir tu huevo
-8d457e37	Las primeras 50 palabras bastan.
-88fc67e5	Cada palabra que aprendes lo acerca más.
 bc78efb0	Estudia tarjetas para abrir tu huevo
-03d1d493	Aproximadamente 1 tarjeta más
-c2b10f7c	Aproximadamente {0} tarjetas más
-9885d17a	Las tarjetas de hoy abren tu huevo
-e87ebc47	Queda 1 tarjeta
-4dfd39b9	Quedan {0} tarjetas
-1ba3386b	La última tarjeta de hoy debería bastar.
-7bf032b7	Las {0} tarjetas de hoy deberían bastar.
-0995eca5	Terminar las tarjetas de hoy es lo que más ayuda.
 24f28483	Guarda palabras para abrir tu huevo
-1942ce31	1 palabra nueva, mientras lees o escuchas
-b0fdd32c	{0} palabras nuevas, mientras lees o escuchas
 2275b61f	Buscar algo para leer
 d5ab38be	Tu huevo se abre cuando estudias
 2512de87	Busca palabras mientras lees o escuchas.
@@ -25,3 +13,10 @@ d5ab38be	Tu huevo se abre cuando estudias
 b15e54c1	Tus juegos están abiertos.
 98e5cc8f	Tu huevo está listo para abrirse. Míralo en Juegos.
 a46087b7	Se abren cuando nace tu huevo.
+581ac4d6	Solo falta 1 tarjeta.
+bdd724a3	Solo faltan {0} tarjetas.
+9ad72406	Quiero mis primeras palabras
+6b146611	Falta 1 tarjeta
+3bdd3e7c	Faltan {0} tarjetas
+335348cf	Falta 1 palabra nueva, mientras lees o escuchas
+82b5ec25	Faltan {0} palabras nuevas, mientras lees o escuchas

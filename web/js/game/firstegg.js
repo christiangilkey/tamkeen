@@ -5,21 +5,25 @@
 // like super confused as to what they can do. Like, they need to hatch the egg first. And there should be a clear progress
 // bar showing when the egg's about to hatch. And how to hatch it".
 //
-// What makes an egg grow (rules.js): all XP that studying earns grows the creature that is out, and an egg hatches at
-// HATCH_XP of it. A word from a ready-made list 5 (50 a day), a word saved while reading or listening 20 (the day's first
-// 15), a flashcard about 7 (at least 1, remembered or not), the day's flashcards finished 120, once a day.
+// Then, the same day, of "The first 50 words are enough.": "that's a big number and will be intimidating to new players,
+// have it show the actual number needed". So a first egg is counted in flashcards. It hatches at HATCH_XP of growth, and
+// while it waits every flashcard fills CARD_FILLS of it, the same whatever the answer and whatever the card rolled. A
+// ready-made list fills it only as far as LIST_FILLS: LIST_CARDS flashcards are left then, never more. A word saved while
+// reading or listening gives it as much as a card (its 20 XP), and all other studying what it earns, as for any creature.
+// The player's own XP, level, coins and rolls are what they always were (rules.js grow).
 
 import { STAGES } from "./data.js";
 import { stageOf } from "./genome.js";
 import { hadScene, markScene } from "./intro.js";
-import { ADULT_XP, DAILY_COMPLETE_XP, fade } from "./rules.js";
+import { ADULT_XP, fade } from "./rules.js"; // (used inside functions only: rules.js uses this file too)
 
 const HATCH_AT = STAGES.find((s) => s.id === "hatchling").from;
-/** The XP that hatches an egg (240). */
-export const HATCH_XP = Math.round(HATCH_AT * ADULT_XP);
-/** What one flashcard gives an egg: at least 1, and 6.8 on average (measured against rules.earn in the tests). */
-export const CARD_LEAST = 1;
-export const CARD_XP = 6.8;
+/** The XP that hatches an egg: HATCH_AT of rules.js ADULT_XP (a number here, as the two files load each other). */
+export const HATCH_XP = 240;
+/** What one flashcard fills of a first egg, and how many are left after a ready-made list. */
+export const CARD_FILLS = 20;
+export const LIST_CARDS = 10;
+export const LIST_FILLS = HATCH_XP - LIST_CARDS * CARD_FILLS;
 export const SAVE_XP = 20;
 /** Kept in `game.scenes` (joined from both copies by merge.js, never taken out): the games are open for good. */
 export const OPEN = "games_open";
@@ -58,16 +62,14 @@ export const eggShare = (game) => Math.max(0, Math.min(1, (Number((outNow(game) 
 /** The XP it still needs (0: it hatches). */
 export const xpLeft = (game) => Math.max(0, Math.ceil(HATCH_XP - (Number((outNow(game) || {}).growth) || 0) * ADULT_XP - 1e-6));
 
-/** How many flashcards, at the average, give `xp` (`done`: how many were answered today: they fade after 50). */
-export function cardsFor(xp, done = 0) {
-  let n = 0;
-  for (let left = xp; left > 1e-6; n++) {
-    const each = CARD_XP * fade(done + n, 50, 150);
-    if (!each) return Infinity;
-    left -= each;
-  }
-  return n;
+/** Fill a first egg by `xp`. (Ten cards are exactly ten: a rounding error never asks for one more.) */
+export function fillEgg(egg, xp) {
+  const to = (Number(egg.growth) || 0) * ADULT_XP + Math.max(0, xp);
+  egg.growth = to >= HATCH_XP - 1e-6 ? Math.min(1, Math.max(HATCH_AT, to / ADULT_XP)) : to / ADULT_XP;
 }
+
+/** How many flashcards still hatch it: exactly this many, whatever the answers, or fewer when something else helps. */
+export const cardsLeft = (game) => Math.ceil(xpLeft(game) / CARD_FILLS);
 /** How many saved words give `xp` for certain (`done`: saved today already), or Infinity when today's can't. */
 export function savesFor(xp, done = 0) {
   let n = 0;
@@ -79,32 +81,23 @@ export function savesFor(xp, done = 0) {
   return n;
 }
 
-/** Near enough that the box says so. */
-export const NEARLY = 0.85;
-const LIKELY = 0.7; // (a promise of "should": kept even when the cards pay a good deal less than usual)
+/** This many flashcards from hatching, the box says it is about to. */
+export const NEARLY = 2;
 
 /**
- * What to do next: {id, n, share, near}. `words`: how many the player has; `cards`: flashcards left today; `pays`: the
- * day's payout for finishing them is still to come.
- *   words   no words yet: the ready-made list
- *   finish  finishing today's `n` flashcards hatches it for certain
- *   cards   about `n` more flashcards
- *   likely  today's `n` flashcards should be enough
- *   part    today's `n` flashcards bring it closer, finishing them most of all
- *   save    no flashcards waiting: `n` words saved while reading or listening are enough
- *   later   nor that today: tomorrow's flashcards
+ * What to do next: {id, n, share, near}, `n` always what is still needed. `words`: how many the player has; `list`: a
+ * ready-made list is on offer to one with none; `cards`: flashcards there are to do (reviewhere.js can open words the
+ * day's allowance holds back, for this).
+ *   words   no words yet: the ready-made list, then `n` flashcards
+ *   cards   `n` flashcards
+ *   save    no flashcards to do: `n` words saved while reading or listening
+ *   later   not that today either: tomorrow's flashcards
  */
-export function nextStep(game, { words = 0, cards = 0, pays = true } = {}) {
-  const share = eggShare(game), left = xpLeft(game), day = obj(game.day);
-  const out = (id, n = 0) => ({ id, n, share, near: share >= NEARLY });
-  if (!words) return out("words");
-  if (cards > 0) {
-    const need = cardsFor(left, Number(day.cards) || 0), bonus = pays ? DAILY_COMPLETE_XP : 0;
-    if (need <= cards) return out("cards", Math.max(1, need));
-    if (left < bonus + cards * CARD_LEAST) return out("finish", cards);
-    if (left <= bonus + cards * CARD_XP * LIKELY) return out("likely", cards);
-    return out("part", cards);
-  }
-  const n = savesFor(left, Number(day.saves) || 0);
-  return Number.isFinite(n) ? out("save", Math.max(1, n)) : out("later");
+export function nextStep(game, { words = 0, list = true, cards = 0 } = {}) {
+  const share = eggShare(game), n = Math.max(1, cardsLeft(game));
+  const out = (id, k = n) => ({ id, n: k, share, near: n <= NEARLY });
+  if (!words) return out("words", list ? Math.min(n, LIST_CARDS) : n);
+  if (cards > 0) return out("cards");
+  const saves = savesFor(xpLeft(game), Number(obj(game.day).saves) || 0);
+  return Number.isFinite(saves) ? out("save", Math.max(1, saves)) : out("later");
 }

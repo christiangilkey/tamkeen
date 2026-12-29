@@ -3,20 +3,8 @@
 5735fabf	Seu ovo está quase chocando
 ba865e57	Estudar cartões
 6bda84f0	Aprenda palavras para chocar seu ovo
-8d457e37	As primeiras 50 palavras bastam.
-88fc67e5	Cada palavra que você aprende ajuda.
 bc78efb0	Estude cartões para chocar seu ovo
-03d1d493	Cerca de mais 1 cartão
-c2b10f7c	Cerca de mais {0} cartões
-9885d17a	Os cartões de hoje chocam seu ovo
-e87ebc47	Falta 1 cartão
-4dfd39b9	Faltam {0} cartões
-1ba3386b	O último cartão de hoje deve bastar.
-7bf032b7	Os {0} cartões de hoje devem bastar.
-0995eca5	Terminar os cartões de hoje é o que mais ajuda.
 24f28483	Salve palavras para chocar seu ovo
-1942ce31	1 palavra nova, enquanto lê ou ouve
-b0fdd32c	{0} palavras novas, enquanto lê ou ouve
 2275b61f	Encontrar algo para ler
 d5ab38be	Seu ovo choca quando você estuda
 2512de87	Procure palavras enquanto lê ou ouve.
@@ -25,3 +13,10 @@ d5ab38be	Seu ovo choca quando você estuda
 b15e54c1	Seus jogos estão abertos.
 98e5cc8f	Seu ovo está pronto para chocar. Veja em Jogos.
 a46087b7	Eles abrem quando seu ovo chocar.
+581ac4d6	Só falta 1 cartão.
+bdd724a3	Só faltam {0} cartões.
+9ad72406	Quero minhas primeiras palavras
+6b146611	Falta 1 cartão
+3bdd3e7c	Faltam {0} cartões
+335348cf	Falta 1 palavra nova, enquanto lê ou ouve
+82b5ec25	Faltam {0} palavras novas, enquanto lê ou ouve

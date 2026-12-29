@@ -6,11 +6,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { rng } from "../../web/js/game/genome.js";
-import { ADULT_XP, checkBadges, earn, flameDay, newState, normalize } from "../../web/js/game/rules.js";
+import { ADULT_XP, checkBadges, earn, flameDay, levelOf, newState, normalize } from "../../web/js/game/rules.js";
 import { combine } from "../../web/js/game/merge.js";
-import { CARD_LEAST, CARD_XP, HATCH_XP, OPEN, cardsFor, eggFirst, eggShare, everHatched, inUse, keepOpen, nextStep, savesFor, xpLeft } from "../../web/js/game/firstegg.js";
+import { STAGES } from "../../web/js/game/data.js";
+import { eggCards } from "../../web/js/review/deck.js";
+import { CARD_FILLS, HATCH_XP, LIST_CARDS, LIST_FILLS, OPEN, SAVE_XP, cardsLeft, eggFirst, eggShare, everHatched, inUse, keepOpen, nextStep, savesFor, xpLeft } from "../../web/js/game/firstegg.js";
 
 PROTOTYPES.one_streak.released = true;
+const first = (on) => { PROTOTYPES.first_egg.released = on; };
+first(true);
 const NOW = new Date("2026-12-29T10:00:00");
 const copy = (s) => normalize(JSON.parse(JSON.stringify(s)));
 const egg = (seed = 7) => newState(seed);
@@ -23,7 +27,7 @@ test("a new player waits for the egg; hatching it opens the games, for good", ()
   assert.equal(eggFirst(s), true);
   s.creature.growth = 240 / ADULT_XP;
   assert.equal(eggFirst(s), false);
-  assert.equal(HATCH_XP, 240);
+  assert.equal(HATCH_XP, Math.round(STAGES.find((x) => x.id === "hatchling").from * ADULT_XP));
 });
 
 test("a new egg never locks somebody who has hatched one: in the roster, released, by the badge, by a battle", () => {
@@ -79,26 +83,111 @@ test("once open it stays open through a save, a join and an older copy", () => {
   assert.equal(everHatched(s), false);
 });
 
-test("a flashcard gives what the box counts with: at least 1, about 6.8", () => {
-  const s = egg(), rand = rng(5); let sum = 0, least = 99; const n = 20000;
-  for (let i = 0; i < n; i++) { s.day.key = "2026-12-29"; s.day.cards = 0; const r = earn(s, { type: "review" }, { rand, now: NOW }); sum += r.xp; least = Math.min(least, r.xp); }
-  assert.ok(Math.abs(sum / n - CARD_XP) < 0.4, `${sum / n}`);
-  assert.equal(least, CARD_LEAST);
-  assert.equal(cardsFor(68), 10);
-  assert.equal(cardsFor(0), 0);
-  assert.equal(cardsFor(1e6), Infinity);
+const LIST = { type: "basics", keys: Array.from({ length: 50 }, (_, i) => `ar:${i}`) };
+const rolls = { least: () => 0, most: () => 0.999999, mixed: rng(5) };
+const xpOf = (s) => s.creature.growth * ADULT_XP;
+
+test("after the ready-made list it is 10 flashcards, exactly, whatever they roll and whatever is answered", () => {
+  for (const [name, rand] of Object.entries(rolls)) {
+    const s = egg();
+    assert.equal(nextStep(s, { words: 0 }).n, 10, "the number shown before the list");
+    earn(s, LIST, { now: NOW });
+    assert.equal(eggFirst(s), true, "the list doesn't hatch it");
+    for (let left = 10; left > 0; left--) {
+      assert.equal(cardsLeft(s), left, `${name}: ${left} to go`);
+      assert.deepEqual([nextStep(s, { words: 50, cards: 50 }).id, nextStep(s, { words: 50, cards: 50 }).n], ["cards", left]);
+      earn(s, { type: "study", seconds: 5, mode: "read", cards: true }, { now: NOW }); // (the time on the cards moves nothing)
+      earn(s, { type: "review", fresh: true }, { rand, now: NOW });
+    }
+    assert.equal(cardsLeft(s), 0);
+    assert.equal(eggFirst(s), false, `${name}: the tenth hatches it`);
+    assert.ok(s.badges.includes("first_hatch"));
+  }
 });
 
-test("the first 50 ready-made words hatch it, on every ready-made list", () => {
-  const s = egg();
-  earn(s, { type: "basics", keys: Array.from({ length: 50 }, (_, i) => `ar:${i}`) }, { now: NOW });
+test("never more than 10 after the list, whatever the egg had; and the list never takes growth away", () => {
+  for (const had of [0, 3, 20, 39, 40, 41, 110, 199, 239]) {
+    const s = withXp(had), before = nextStep(s, { words: 0 }).n;
+    earn(s, LIST, { now: NOW });
+    assert.ok(xpOf(s) >= had - 1e-6, `${had}: kept`);
+    assert.ok(cardsLeft(s) <= LIST_CARDS && cardsLeft(s) === before, `${had}: ${before} shown, ${cardsLeft(s)} left`);
+    let n = 0;
+    while (eggFirst(s)) { earn(s, { type: "review" }, { rand: () => 0, now: NOW }); n++; }
+    assert.equal(n, before);
+  }
+  const twice = egg();
+  earn(twice, LIST, { now: NOW });
+  earn(twice, { type: "basics", keys: ["es:1", "es:2"] }, { now: new Date("2026-12-30T10:00:00") });
+  assert.equal(Math.round(xpOf(twice)), LIST_FILLS, "a second list: no further");
+});
+
+test("cards long past the day's fading still count", () => {
+  const s = withXp(LIST_FILLS);
+  s.day = { ...s.day, key: "2026-12-29", cards: 400 };
+  for (let i = 0; i < 10; i++) earn(s, { type: "review" }, { rand: () => 0, now: NOW });
   assert.equal(eggFirst(s), false);
+});
+
+test("the player's own XP, level and coins are what they are with the switch off", () => {
+  const run = (on) => {
+    first(on);
+    const s = egg(), rand = rng(9);
+    earn(s, LIST, { now: NOW });
+    for (let i = 0; i < 9; i++) earn(s, { type: "review", fresh: true }, { rand, now: NOW });
+    earn(s, { type: "save" }, { now: NOW });
+    earn(s, { type: "study", seconds: 60, mode: "read", cards: true }, { now: NOW });
+    first(true);
+    return [s.xp, levelOf(s.xp), s.coins, s.gems, s.day.xp, s.stats.cards];
+  };
+  assert.deepEqual(run(true), run(false));
+});
+
+test("only the first egg: a later egg, and any creature, grow by their XP; and with the switch off, all do", () => {
+  const later = egg(); later.badges.push("first_hatch");
+  earn(later, LIST, { now: NOW });
+  assert.equal(Math.round(xpOf(later)), 250);
+  first(false);
+  const off = egg();
+  const r = earn(off, { type: "review" }, { rand: rng(3), now: NOW });
+  assert.ok(Math.abs(xpOf(off) - r.xp) < 1e-6);
+  first(true);
+});
+
+test("two devices: joined, the egg keeps the further count, and no more is asked than either showed", () => {
+  const start = egg(); earn(start, LIST, { now: NOW });
+  const card = (s, n) => { for (let i = 0; i < n; i++) earn(s, { type: "review" }, { rand: () => 0, now: NOW }); return s; };
+  const a = card(copy(start), 3), b = card(copy(start), 6);
+  assert.deepEqual([cardsLeft(a), cardsLeft(b)], [7, 4]);
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const both = copy(combine(copy(x), copy(y)));
+    assert.equal(cardsLeft(both), 4);
+    assert.equal(eggFirst(card(both, 3)), true);
+    assert.equal(eggFirst(card(both, 1)), false);
+  }
+  // the list added on the second device too, after the first has gone on: nothing back, nothing hatched
+  const other = egg(); earn(other, LIST, { now: NOW });
+  const joined = copy(combine(copy(a), other));
+  earn(joined, LIST, { now: NOW });
+  assert.equal(cardsLeft(joined), 7);
+});
+
+test("every ready-made list has the ten cards it promises", () => {
   const courses = JSON.parse(readFileSync(new URL("../../docs/course/index.json", import.meta.url), "utf8")).courses;
   for (const id of Object.keys(courses)) {
     const c = JSON.parse(readFileSync(new URL(`../../docs/course/${id}/course.json`, import.meta.url), "utf8"));
-    const u = c.units[0], words = Array.isArray(u.ns) ? u.ns : c.words.filter((w) => w.n >= u.from && w.n <= u.to);
-    assert.ok(words.length * 5 >= HATCH_XP, `${id}: ${words.length} words`);
+    const u = c.units[0], n = (Array.isArray(u.ns) ? u.ns : c.words.filter((w) => w.n >= u.from && w.n <= u.to)).length;
+    const s = egg();
+    earn(s, { type: "basics", keys: Array.from({ length: n }, (_, i) => `${id}:${i}`) }, { now: NOW });
+    assert.ok(n >= 10 && cardsLeft(s) === 10, `${id}: ${n} words`);
   }
+});
+
+test("the cards opened for it: as many as it needs, past the day's allowance when that is smaller", () => {
+  const words = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, uid: `w${i}`, text: `w${i}`, meaning: "m", created_at: 100 - i }));
+  assert.deepEqual([eggCards(words, {}, 10, { today: 20000, perDay: 20 }).cards.length, eggCards(words, {}, 10, { today: 20000, perDay: 20 }).extra], [10, 0]);
+  assert.deepEqual([eggCards(words, {}, 10, { today: 20000, perDay: 3 }).cards.length, eggCards(words, {}, 10, { today: 20000, perDay: 3 }).extra], [10, 7]);
+  assert.deepEqual([eggCards(words, {}, 10, { today: 20000, perDay: 0 }).cards.length, eggCards(words, {}, 10, { today: 20000, perDay: 0 }).extra], [10, 10]);
+  assert.equal(eggCards(words.slice(0, 4), {}, 10, { today: 20000, perDay: 20 }).cards.length, 4);
 });
 
 test("the saved words it asks for are enough, exactly", () => {
@@ -112,28 +201,27 @@ test("the saved words it asks for are enough, exactly", () => {
   }
 });
 
-test("what to do next: every state has an honest step", () => {
-  const at = (xp, o) => nextStep(withXp(xp), o);
-  assert.equal(at(0, { words: 0 }).id, "words");
-  assert.deepEqual([at(0, { words: 60, cards: 40 }).id, at(0, { words: 60, cards: 40 }).n], ["cards", 36]);
-  assert.equal(at(0, { words: 60, cards: 20 }).id, "part");
-  assert.equal(at(60, { words: 60, cards: 20 }).id, "likely");
-  assert.equal(at(110, { words: 60, cards: 12 }).id, "finish");
-  assert.equal(at(110, { words: 60, cards: 12, pays: false }).id, "part");
-  assert.deepEqual([at(236, { words: 60, cards: 12 }).id, at(236, { words: 60, cards: 12 }).n, at(236, { words: 60, cards: 12 }).near], ["cards", 1, true]);
-  assert.deepEqual([at(160, { words: 60, cards: 0 }).id, at(160, { words: 60, cards: 0 }).n], ["save", 4]);
+test("what to do next: every state has an honest step, with what is still needed", () => {
+  const at = (xp, o) => { const x = nextStep(withXp(xp), o); return [x.id, x.n]; };
+  assert.deepEqual(at(0, { words: 0 }), ["words", 10]);
+  assert.deepEqual(at(180, { words: 0 }), ["words", 3]);
+  assert.deepEqual(at(0, { words: 0, list: false }), ["words", 12], "no list to help it on");
+  assert.deepEqual(at(0, { words: 5, cards: 5 }), ["cards", 12]);
+  assert.deepEqual(at(200, { words: 60, cards: 40 }), ["cards", 2], "never the size of the pile");
+  assert.equal(nextStep(withXp(200), { words: 60, cards: 40 }).near, true);
+  assert.equal(nextStep(withXp(170), { words: 60, cards: 40 }).near, false);
+  assert.deepEqual(at(160, { words: 60, cards: 0 }), ["save", 4]);
+  assert.equal(SAVE_XP, CARD_FILLS);
   const spent = withXp(200); spent.day.saves = 60;
   assert.equal(nextStep(spent, { words: 60 }).id, "later");
 });
 
-test("a promise kept: 'finish today' always hatches it, even with the poorest cards", () => {
-  for (const [xp, cards] of [[110, 12], [118, 3], [106, 15]]) {
-    const s = withXp(xp);
-    assert.equal(nextStep(s, { words: 60, cards }).id, "finish");
-    for (let i = 0; i < cards; i++) earn(s, { type: "review" }, { rand: () => 0, now: NOW });
-    flameDay(s, { days: 1, met: true }, NOW);
-    assert.equal(eggFirst(s), false, `${xp} XP, ${cards} cards`);
-  }
+test("listening, a lesson or the day's payout only ever bring the number down", () => {
+  const s = withXp(LIST_FILLS); let was = cardsLeft(s);
+  for (let i = 0; i < 6; i++) { earn(s, { type: "study", seconds: 60, mode: "listen" }, { now: NOW }); assert.ok(cardsLeft(s) <= was); was = cardsLeft(s); }
+  assert.ok(was < 10);
+  flameDay(s, { days: 1, met: true }, NOW);
+  assert.ok(cardsLeft(s) < was);
 });
 
 test("everything that opens one of the six places asks first, and nothing on the study side does", () => {
@@ -145,5 +233,5 @@ test("everything that opens one of the six places asks first, and nothing on the
     assert.match(s.slice(at, at + 420), /hatchFirst\(\)/, `${f} ${name}`);
   }
   for (const f of ["pages/vocab.js", "pages/library.js", "pages/friends.js", "pages/settings.js", "pages/review.js"]) assert.doesNotMatch(read(f), /hatchFirst|eggLocked/, f);
-  assert.equal(PROTOTYPES.first_egg.released, false);
+  assert.match(read("prototype.js"), /first_egg: \{[^\n]*released: false/);
 });
