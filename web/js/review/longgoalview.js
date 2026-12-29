@@ -93,12 +93,12 @@ export function goalOffer(words, log, langWords = words) {
 }
 
 /** Today's part of the goal, for the suggestion when a game's cards are done (recommend.js): {kind: "learned" or another
- * measure, active, left, behind}, or null with no goal. `words`: the language's words. */
+ * measure, active (or reached already: nothing left to do for it), left, behind}, or null with no goal. `words`: the language's words. */
 export function goalToday(words, log) {
   const goal = currentGoal();
   if (!goal) return null;
   const p = progress(goal, dailyAmounts(langLog(log, words), goal.measure), dayNumber());
-  return { kind: goal.measure, active: p.status === "active", left: Math.ceil(p.todayLeft), behind: p.behind > 0 };
+  return { kind: goal.measure, active: p.status === "active" || p.status === "reached", left: Math.ceil(p.todayLeft), behind: p.behind > 0 };
 }
 
 /** The goal in a few words, for the Vocab page's strip (prototype vocab_top): how far it has got and how long is left,
