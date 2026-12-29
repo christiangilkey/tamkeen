@@ -33,6 +33,8 @@ import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
 import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
+import { RUG_ART, RUG_H, TWO_LINES, CLOSE_MS, drawRug, openness, placeRug, rugThings, stepAside, tapBox, thingArt } from "./creaturerug.js";
+import { highlightOn, padInUse } from "../gamepad.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
@@ -718,7 +720,7 @@ export function habitat() {
     // in the same frame, every frame, and never set off: roomWalk's getting up against tick's lying back down)
   }
   function goThrough(to) {
-    closeActs();
+    closeActs(true);
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
     const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
     // whatever it was carrying is put down where it stood, on this side of the door
@@ -767,6 +769,7 @@ export function habitat() {
   }
   /** One step of walking in the room: along its way, or (with nowhere to go) a wander now and then. */
   function roomWalk(dt, look, asleep) {
+    if (rug && rug.to) dt *= 2.2; // (briskly onto its rug)
     pet.moving = false;
     if (look.stage === "egg") return;
     if (pet.leaving > 0) { if ((pet.leaving -= dt) <= 0) goThrough(inRoom() ? "yard" : "room"); return; }
@@ -1228,6 +1231,7 @@ export function habitat() {
   /** The Muffle at a point outside, or null. */
   const muffleAt = (x, y) => folkHere().find((f) => Math.abs(x - f.x) < 8 && y <= f.y + 2 && y >= f.y - 24) || null;
   let pressedMuffle = null; // (the Muffle under the finger when the press began: only it can answer the tap)
+  let keyTap = false; // (the tap being handled was made with E or Enter)
   let keyMuffle = null; // (E / Enter beside a Muffle: the tap is for it, though the creature stands over the spot)
   /** A Muffle says something: its words you know show, the rest in its forgotten script (the owner's rule). */
   async function muffleSpeak(f, given = null, note = "") {
@@ -1320,10 +1324,20 @@ export function habitat() {
     else if (id === "north") go("trail", STEPS_FOOT);
     else if (id === "awaken") go("cave", GLYPH_FRONT);
   }
+  /** A villager steps off the rug's place and waits there, then goes back to where it stood. True while it does. */
+  function asideStep(f, dt) {
+    const out = rug && !rug.closing, to = out ? f.aside.to : f.aside.home;
+    const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy), step = 40 * dt;
+    if (d <= step) { f.x = to.x; f.y = to.y; f.mv = null; if (!out) { f.aside = null; return false; } return true; }
+    f.x += (dx / d) * step; f.y += (dy / d) * step; f.mv = f.frames ? null : { dx, dy }; // (the elder has no walking pictures: he shuffles over as he stands)
+    if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
+    return true;
+  }
   /** The Muffles' moment: the two who walk about, a word as the creature passes, the bubble kept over its speaker. */
   function folkTick(dt) {
     const circle = storiesOn() && evening(hourOf()) && !festOn(); // (the Story Circle's evening: two listeners at the fire)
     for (const f of folkHere()) {
+      if (f.aside && asideStep(f, dt)) continue; // (off the creature's rug, and back again after)
       if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; f.mv = null; continue; }
       if (LISTENERS[f.id] && f.home && !festOn()) { f.x = f.home.x; f.y = f.home.y; f.dir = 1; } // (back at the stall)
       const spot = festOn() ? festivalSpot(f.id) : null; // (on a festival day the host keeps the table and the guests come to the square)
@@ -1434,6 +1448,7 @@ export function habitat() {
   // three boxes to the right of it showing Feed, Dress up and Pat"): on its right, or on its left where the scene ends
   // there. An egg has two (eggs don't eat). A tap anywhere else, Escape or going through a door puts them away.
   const acts = $(".hab-acts");
+  let rug = null; // (the rug while it is out or rolling up: prototype "creature_rug", below)
   function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
   function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
   function patNow() { // (a pat says one of your words over its head, in every scene, the owner, 2026-11-30: "I think
@@ -1446,6 +1461,8 @@ export function habitat() {
     if (!outside()) showAbout();
   }
   function openActs(byKey = false) {
+    if (rugOn()) { openRug(byKey); return; }
+    acts.classList.remove("rug");
     acts.replaceChildren();
     for (const a of actionsFor(game.creature)) {
       const b = h(`<button type="button" class="hab-act" role="menuitem">${icon(a.pic, 16)}<span></span></button>`);
@@ -1459,7 +1476,7 @@ export function habitat() {
     placeActs();
     if (byKey) acts.querySelector("button")?.focus();
   }
-  function closeActs() { if (acts) acts.hidden = true; }
+  function closeActs(atOnce = false) { if (acts) acts.hidden = true; if (rug) closeRug(atOnce); }
   function placeActs() {
     const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
     const w = acts.offsetWidth * px, tall = acts.offsetHeight * px;
@@ -1472,6 +1489,129 @@ export function habitat() {
     acts.style.left = `${(left / W) * 100}%`;
     acts.style.top = `${(top / H) * 100}%`;
   }
+
+  // The same three as things on a woven rug that rolls out under the creature (prototype "creature_rug", creaturerug.js; the
+  // owner, 2026-12-28: "the popup menu for clicking on your creature needs to be remade its boring", "I like the rug option").
+  // The rug and its things are drawn in the scene, in their place behind and before what stands there; over them lie
+  // `acts`' real buttons with the words. The camera holds still while it is out, so nothing slides from under a finger.
+  const rugOn = () => feature("creature_rug") && roomOn();
+  // (the words' letters fetched ahead: a word measured before its letters have come would lie on its neighbour)
+  if (rugOn() && document.fonts) document.fonts.load(`14px "Pixelify Sans"`, ["Feed", "Dress up", "Pat"].map((w) => t(w)).join("")).catch(() => {});
+  /** What stands here (field pixels), as strips 4 high along each thing's true outline: everything is drawn once more, only
+   * onto a small sheet of its own (the window's size, never shown), and read off that. */
+  let sheet = null;
+  function standingBoxes() {
+    if (inRoom()) return furniture().map((d) => { const pic = decorArt[d.id] || { dresser: art.dresser, tank: art.tank }[d.id], w = pieceWidth(d.id) || (pic && pic.width) || 32, tall = (pic && pic.height) || 34; return { x: d.x - w / 2, y: d.y - tall, w, h: tall + 2 }; });
+    if (!sheet) { const c = document.createElement("canvas"); c.width = W; c.height = H; sheet = c.getContext("2d", { willReadFrequently: true }); }
+    const left = Math.round(cam()), aside = folkHere().filter(mayStep), back = ctx.getTransform().inverse(), out = [];
+    sheet.setTransform(1, 0, 0, 1, 0, 0); sheet.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); // (nothing shows)
+    let mine = false; // (a villager who may step aside is no obstacle)
+    ctx.drawImage = (...a) => {
+      if (mine || ctx.globalAlpha < 0.2) return;
+      sheet.setTransform(new DOMMatrix([1, 0, 0, 1, -left, 0]).multiply(back).multiply(ctx.getTransform()));
+      try { sheet.drawImage(...a); } catch { /* a picture still on its way */ }
+    };
+    try {
+      for (const it of yardScene(performance.now(), 0)) {
+        mine = aside.some((f) => it.y === f.y || it.y === f.y + 0.5);
+        ctx.save(); try { it.draw(); } catch { /* one that can't be read is left out */ } ctx.restore();
+      }
+    } finally { delete ctx.drawImage; ctx.restore(); }
+    const px = sheet.getImageData(0, 0, W, H).data;
+    for (let y = 0; y < H; y += 4) {
+      let from = -1;
+      for (let x = 0; x <= W; x += 4) {
+        let n = 0;
+        if (x < W) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (px[((y + j) * W + x + i) * 4 + 3] > 150) n++;
+        if (n > 5) { if (from < 0) from = x; } else if (from >= 0) { out.push({ x: left + from, y, w: x - from, h: 4 }); from = -1; }
+      }
+    }
+    return out;
+  }
+  /** The villagers who may step off the rug's place: those out for a walk, and the elder when he isn't telling a story. */
+  const mayStep = (f) => !f.act && !!(f.walk || f.id === "elder");
+  function openRug(byKey) {
+    acts.replaceChildren();
+    acts.classList.add("rug");
+    const type = game.creature.type, list = actionsFor(game.creature);
+    const buttons = list.map((a, i) => {
+      const b = h(`<button type="button" class="hab-thing" role="menuitem"><span></span></button>`);
+      b.firstElementChild.textContent = t(a.word);
+      const look = () => { if (rug && !rug.closing) { rug.lit = i; if (!pet.path.length) facing(i); } };
+      const off = () => { if (rug && !rug.closing && rug.lit === i) { rug.lit = null; rug.pressed = false; } };
+      b.onpointerenter = look; b.onpointerleave = off; b.onblur = off;
+      b.onfocus = look;
+      b.onpointerdown = () => { look(); if (rug) rug.pressed = true; };
+      b.onclick = (e) => {
+        e.stopPropagation();
+        if (!rug || rug.closing) return;
+        look(); facing(i); rug.pressed = true;
+        closeActs();
+        if (a.id === "feed") feedSheet(); else if (a.id === "dress") dressSheet(); else patNow();
+      };
+      acts.append(b);
+      return b;
+    });
+    acts.hidden = false;
+    // how wide a thing's place is: its word on one line, or a long one on two; never smaller than a fingertip
+    const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
+    const words = buttons.map((b) => b.firstElementChild);
+    for (const s of words) s.style.whiteSpace = "nowrap";
+    const whole = words.map((s) => s.offsetWidth * px);
+    for (const s of words) { s.style.whiteSpace = ""; s.style.width = "min-content"; }
+    const slots = words.map((s, i) => 2 * Math.ceil(Math.max(50, 45 * px, s.offsetWidth * px + 6, Math.min(whole[i] + 6, 74)) / 2));
+    const tall = words.map((s, i) => { s.style.width = `${slots[i] / px}px`; const v = s.offsetHeight; s.style.width = ""; return v; });
+    const area = walkArea(), egg = isEgg(), k = creatureScale(), view = { x: cam(), y: inRoom() ? ROOM.floorTop + 1 : Math.max(2, area.y0 - 10), w: W, h: H - (inRoom() ? 0 : 1) - (inRoom() ? ROOM.floorTop + 1 : Math.max(2, area.y0 - 10)) };
+    const at = { x: egg ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: feetNow() };
+    const cells = blocked(), boxes = standingBoxes(), folkNow = outside() ? folkHere().filter(mayStep) : [];
+    const spots = [...cells].map((c) => { const [cx, cy] = c.split(","); return { x: area.x0 + cx * 6, y: area.y0 + cy * 6 }; });
+    const ask = (h1) => placeRug({ at, body: egg ? 40 : Math.round(62 * k) + 6, tallBody: egg ? 36 : Math.round(beastHeight(describe(game.creature)) * k), slots, word, h: h1, view, boxes, spots,
+      rtl: document.documentElement.dir === "rtl", soft: folkNow.map((f) => ({ x: f.x - 8, y: f.y - 24, w: 16, h: 26 })), still: egg,
+      reach: (p) => { const path = findPath({ x: pet.x, y: pet.y }, p, cells, area), end = path[path.length - 1]; return !end || Math.hypot(end.x - p.x, end.y - p.y) < 7; } });
+    const two = whole.some((w, i) => w + 4 > slots[i]), word = Math.ceil(Math.max(...tall) * px) + 2;
+    const place = ask(two ? RUG_H + TWO_LINES : RUG_H);
+    rug = { ...place, at: place.to || at, lit: null, pressed: false, opened: performance.now(), closing: 0, from: 1 };
+    rug.things.forEach((g, i) => { g.art = thingArt(list[i].id, type); });
+    const pc = (v, of) => `${(v / of) * 100}%`;
+    acts.classList.toggle("mats", rug.form === "mats" || rug.form === "over");
+    buttons.forEach((b, i) => {
+      const o = tapBox(rug.things[i], word);
+      Object.assign(b.style, { left: pc(o.x - cam(), W), top: pc(o.y, H), width: pc(o.w, W), height: pc(o.h, H) });
+    });
+    pet.path = []; pet.after = null; pet.wait = Math.max(pet.wait, 2); // (no stroll of its own now)
+    if (rug.to && !egg && Math.hypot(rug.to.x - pet.x, rug.to.y - pet.y) > 2) walkTo(rug.to);
+    for (const f of folkNow) { const to = stepAside(f, rug.rects, view); if (to) f.aside = { to, home: { x: f.x, y: f.y } }; }
+    sfx("tick");
+    if (byKey) { if (padInUse()) highlightOn(buttons[0]); else buttons[0].focus({ preventScroll: true }); }
+  }
+  /** The creature turns to the thing that is pressed (or that the keys are on). */
+  function facing(i) { const g = rug && rug.things[i]; if (g && !isEgg() && Math.abs(g.x - pet.x) > 6) pet.dir = g.x > pet.x ? 1 : -1; }
+  function closeRug(atOnce = false) {
+    if (atOnce) { rug = null; return; }
+    if (!rug || rug.closing) return;
+    rug.from = openness(rug, performance.now(), calm());
+    rug.closing = performance.now();
+    if (acts.contains(document.activeElement)) canvas.focus({ preventScroll: true });
+  }
+  /** Each frame: it goes once it has rolled up; while it is out the creature stays with it. */
+  function rugTick(now) {
+    if (!rug) return;
+    if (rug.closing && (calm() || now - rug.closing > CLOSE_MS)) { rug = null; return; }
+    if (!rug.closing) pet.wait = pet.path.length ? pet.wait : Math.max(pet.wait, 2);
+  }
+  acts.addEventListener("rugclose", () => closeActs()); // (a controller's B: gamepad.js back)
+  acts.addEventListener("keydown", (e) => { // (the arrows go from thing to thing, as they lie)
+    if (rug && /^Key[WASD]$/.test(e.code)) { closeActs(); return; } // (walking off)
+    if (!rug || !/^(Arrow(Left|Right|Up|Down)|Home|End|Escape)$/.test(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape") { closeActs(); return; }
+    const list = [...acts.children].map((b, i) => ({ b, x: rug.things[i].x })).sort((a, b) => a.x - b.x).map((o) => o.b);
+    const i = list.indexOf(document.activeElement), n = list.length;
+    const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : i < 0 ? 0 : (i + (/Right|Down/.test(e.key) ? 1 : n - 1)) % n;
+    list[to].focus({ preventScroll: true });
+  });
 
   function refreshLook() {
     const look = describe(game.creature);
@@ -1561,7 +1701,7 @@ export function habitat() {
     const dark = darkAt(hour);
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
       const want = inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(pet.x) : inCove() ? coveCamera(pet.x) : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
-      camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
+      if (!rug) camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want; // (still while the creature's rug is out)
       camReady = true;
     } else camReady = false;
     frameGate.begin(view, now);
@@ -1614,6 +1754,9 @@ export function habitat() {
     ctx.translate(-cam(), 0); // (outside: everything on the field is drawn where it is on it)
     const sparkle = Math.floor(now / 170) % FX_FRAMES.ready; // the "ready" twinkle over things to collect
 
+    rugTick(now);
+    const rugOpen = rug ? openness(rug, now, calm()) : 0, onRug = rug ? rugThings(ctx, yget, rug, rugOpen, now, calm()) : []; // (prototype "creature_rug")
+    if (rug) drawRug(ctx, yget, rug, rugOpen); // (on the ground, under all that stands)
     // The room's furniture: what stands behind the creature now, then (after it) what stands in front.
     const feet = feetNow();
     const pieces = inRoom() ? furniture() : [];
@@ -1655,6 +1798,7 @@ export function habitat() {
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
     for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
+    for (const it of onRug) if (it.y <= feet) it.draw();
     const scale = inRoom() ? depthScale(feet) : 1;
 
     // The goal ring round the creature's feet: its back half behind the creature, its front half in front.
@@ -1754,7 +1898,11 @@ export function habitat() {
     }
     if (!oneStreak) ctx.drawImage(ringPic.front, rx0, ry0);
     ctx.restore();
-    for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
+    const near = onRug.filter((it) => it.y > feet), edge = near.length ? Math.max(...near.map((it) => it.front)) : 0; // (what lies on the rug in front of it; `edge`: what stands beyond the rug comes first)
+    for (const d of pieces) if (d.y > feet && d.y <= edge) drawPiece(d);
+    if (edge) yardItems.splice(0, yardItems.length, ...yardItems.filter((it) => { const beyond = it.y > feet && it.y <= edge; if (beyond) it.draw(); return !beyond; }));
+    for (const it of near) it.draw();
+    for (const d of pieces) if (d.y > feet && d.y > edge) drawPiece(d); // (the furniture in front of it)
     decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
     if (inRoom()) decorAfter(ctx, game, now, dark, indoorLv(now) === "off"); // (lit inside: its candles are lights in the light map instead)
     for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
@@ -1808,7 +1956,7 @@ export function habitat() {
     // its feet takes a tap; the owner, "the 0/10 min thing under my creature ... I accidentally click on it all the time")
 
     if (!say.hidden) placeSay(look);
-    if (!acts.hidden) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
+    if (!acts.hidden && !rug) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.t += dt;
@@ -1835,7 +1983,7 @@ export function habitat() {
         if (disposed) return;
         let moves = []; // (and the creature's own other moves: its walk, its wing beat)
         try { const me = drawingOf(describe(game.creature)); moves = Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`); } catch { /* none to add */ }
-        warmArt([...moves, ...placesArt(), ...learntArt()]);
+        warmArt([...moves, ...placesArt(), ...learntArt(), ...(rugOn() ? RUG_ART : [])]);
         // (the web app: its service worker keeps a copy of every picture of this build, webapp/sw.js "keep-art")
         try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
       }, 500);
@@ -2293,6 +2441,7 @@ export function habitat() {
     if (KEY_DIR[e.code]) {
       if (!keysOnScene() || isEgg()) return;
       e.preventDefault();
+      if (rug) closeActs(); // (walking off: the rug rolls up)
       if (!keysHeld.has(e.code)) keyStuck = 0;
       keysHeld.add(e.code);
     } else if ((e.code === "KeyE" || e.key === "Enter") && !e.repeat && keysOnScene()) {
@@ -2315,12 +2464,12 @@ export function habitat() {
     const y = by ? by.f.y - 10 : isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
     const r = canvas.getBoundingClientRect();
     const at = { clientX: r.left + ((x - cam()) / W) * r.width, clientY: r.top + (y / H) * r.height, bubbles: true, button: 0 };
-    keyMuffle = by ? by.f.id : null;
+    keyMuffle = by ? by.f.id : null; keyTap = true;
     try {
       canvas.dispatchEvent(new PointerEvent("pointerdown", at));
       canvas.dispatchEvent(new PointerEvent("pointerup", at));
       canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
-    } finally { keyMuffle = null; }
+    } finally { keyMuffle = null; keyTap = false; }
   }
   /** One frame of walking by the keys held. False when no key is held (it walks its own way). */
   function keyWalk(dt, look) {
@@ -2392,7 +2541,7 @@ export function habitat() {
     if (heldDown) { heldDown = false; return; }
     if (intro) return; // (the knock's scene: a tap can't cut it short; the Skip button can)
     if (!acts.hidden) { closeActs(); return; } // (a tap anywhere else puts the boxes away: prototype "dress_feed")
-    const pressed = e.detail === 0 && !e.clientX && !e.clientY;
+    const pressed = e.detail === 0 && !e.clientX && !e.clientY, byKey = keyTap;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
     if (msayFor) hideSay(!(story && !pressed && outside() && (muffleAt(p.x, p.y) || {}).id === "elder"));
@@ -2410,7 +2559,7 @@ export function habitat() {
     // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
     if (dressFeedOn() && (pressed || onBody(x, y)) && !keyMuffle && !(inRoom() && !pressed && tapIn(x, y) === "door")
       && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
-      openActs(pressed);
+      openActs(pressed || (byKey && rugOn()));
       return;
     }
     // On the farm, the field comes first: a tap in it (or a near miss) is for its nearest spot, whatever wanders or
