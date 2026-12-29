@@ -542,9 +542,15 @@ export function runLiveBattle(setup, vocab) {
   const CLEAR = SOFTLY && SOFTLY.clear ? SOFTLY : null; // (prototype adv_ground_calm: lighter rain, a line round whoever is lost against the ground, clearview.js; and the level opens once its ground is in)
   const groundFiles = CLEAR ? CLEAR.files() : [];
   const skyNow = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
+  const BARE_MS = 20000; let bare = 0, late = false; // (how long the plain colour waits for the new ground's pictures; since when it shows)
   function paintGround(now) {
     const g = ground.getContext("2d");
-    if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; return; }
+    if (SOFTLY && SOFTLY.paint(g)) { miniBase = null; moving = []; groundDirty = false; bare = 0; return; }
+    if (CLEAR && !CLEAR.on && !CLEAR.failed && !(bare && now - bare > BARE_MS)) { // (its pictures are still on their way: the ground's plain colour, painted once, never today's tiles for a moment)
+      if (!bare) { bare = now; moving = []; g.fillStyle = BEYOND; g.fillRect(0, 0, W, H); g.fillStyle = PLACEHOLDER[map.base] || BEYOND; g.fillRect(0, 0, map.cols * TILE, map.rows * TILE); }
+      groundDirty = false; return;
+    }
+    if (CLEAR && late && !groundDirty) return; late = true; // (they never came: today's ground, painted once)
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
     // (under it all the colour beyond the arena's edges, as the window is filled with before the ground: so the window

@@ -552,6 +552,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function paintAll(g) {
     if (broken || !ready()) return false;
     try {
+      if (!plan && (asked || (asked = files())).some((f) => !want(f))) return false; // (a slow phone asks this every frame while its pictures come in: only the list, not the whole plan)
       const next = planOf(map);
       if (!textures(next)) return false;
       if (plan) { // (a wall broken open, a ground changed by a move: only the pieces near it)
@@ -566,7 +567,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
   }
   const AQUA = water ? waterLayer({ ...water, map, BM, want, tex, canvas, layer, plan: () => plan }) : null; // (prototype adv_new_water)
-  let was = null, job = null; // (`job`: the piece being laid step by step)
+  let asked = null, was = null, job = null; // (`job`: the piece being laid step by step)
   function near(x, y) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const px = Math.floor(((x + i) * T) / PIECE), py = Math.floor(((y + j) * T) / PIECE); if (px >= 0 && py >= 0 && px < across && py < down) pieces[py * across + px] = null; } }
   function surface() { if (!scratch) { scratch = canvas(PIECE, PIECE); sg = scratch.getContext("2d", { willReadFrequently: true }); sg.imageSmoothingEnabled = false; } return sg; }
   /** One piece's strips of moving ground: a row of cells as one strip, its four frames one under another. */
@@ -712,5 +713,5 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     return means.get(key);
   }
   const pale = calm ? paleShadows({ canvas, groundAt }) : null, under = calm ? standOut({ canvas, groundOf, light, pale }) : null, things = (ctx, v, list, one, now, view) => { const each = under ? (th) => under(ctx, v, th, one, now) : one; if (AQUA && plan) AQUA.things(ctx, v, list, each, now, view); else list.forEach((th) => each(th)); }, glow = (ctx, share) => { if (AQUA && plan) AQUA.glow(ctx, share); };
-  return { paint: paintAll, files, clear: calm, step, moving, stats, things, glow, mini, aqua: AQUA, get on() { return !!plan && !broken; }, get waiting() { return !plan && !broken && ready(); } };
+  return { paint: paintAll, files, clear: calm, step, moving, stats, things, glow, mini, aqua: AQUA, get on() { return !!plan && !broken; }, get failed() { return broken; }, get waiting() { return !plan && !broken && ready(); } };
 }
