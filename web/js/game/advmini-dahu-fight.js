@@ -5,7 +5,7 @@
 //   The trick: BREAK OUT OF ITS RING. It runs rings round you, always the same way, kicking stones in, and ends each ring
 //   with a charge through the middle. Run right out of the ring and it has to turn after you: it topples, and lies kicking.
 //   In our world: it walked the ledge ringing its bell so climbers knew the path. It has forgotten the way back round.
-import { away, hpOf, incoming, local, once, rest, row, say, runTo } from "./advmini-kit.js";
+import { answer, away, hpOf, incoming, local, once, rest, row, runTo, say } from "./advmini-kit.js";
 
 export const DAHU = {
   hits: 8, strong: 0.55, open: 1.35,      // ordinary attacks to fall; what one counts for on its feet, and toppled
@@ -32,7 +32,7 @@ export default {
   tick: { dahu(ctx) {
     const { a, f, me, api } = ctx, h = a.h || 1 / 30, s = f.adv || (f.adv = {}), v = f.show || (f.show = { rig: "dahu", side: 1, gone: [] }), T = api.time;
     v.now = T; v.air = -1; v.dizzy = false;
-    if (rest(ctx, s, v, T, DAHU, () => { s.mode = "wait"; s.at = T; say(api, "It can't turn round. Run right out of its ring!"); })) return true;
+    if (rest(ctx, s, v, T, DAHU, () => { s.mode = "wait"; s.at = T; answer(a, api, "It can't turn round. Run right out of its ring!"); })) return true;
     const low = f.hp < f.max * 0.5;
     if (s.mode === "wait") { v.pose = null; if (T > s.at + 0.7) { f.act = null; lap(s, f, me, T); } return !f.act; }
     if (s.mode === "charge") { v.pose = null; if (!f.act && T > s.at + 2) { s.mode = "wait"; s.at = T; } return false; }

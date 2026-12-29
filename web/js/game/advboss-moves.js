@@ -15,6 +15,7 @@
 //   the last     no limb left to strike with: it bows its head and does nothing more. The last words are on its chest.
 //                Read them, and it has been listened to: it is a pillar again, and all the stones round it are lit
 // Hitting it always hurts it, and folds its limbs too as its health goes, only slower. It is never stunned.
+import { answer } from "./advmini-kit.js";
 import { LIMB_ORDER, limbFor } from "./advboss-witness.js";
 import { MEANS2, NAMES2 } from "./advfoes2.js";
 import { junkLeft } from "./advboss-static.js";
@@ -171,7 +172,7 @@ export const BOSS_TICK = {
       if (!a.things.some((t) => t.slab && t.of === f.id && !t.secret) && T >= s.lightAt && me) {
         const seen = (q) => (Math.abs(q.x - me.x) < 104 && Math.abs(q.y - me.y) < 84 ? 0 : 1); // (one a phone shows from where you stand, if there is one)
         const t = a.things.filter((q) => q.slab && q.of === f.id && !q.heard).sort((p, q) => seen(p) - seen(q) || (seen(p) ? far(p, me) - far(q, me) : far(q, me) - far(p, me)))[0];
-        if (t) { t.secret = false; t.at = T; if (!s.told) { s.told = true; if (!a.met.has("stone_witness")) api.event({ kind: "say", text: "The old words light up. Go and read them to it!", taught: "stone_witness" }); } }
+        if (t) { t.secret = false; t.at = T; if (!s.told) { s.told = true; if (!a.met.has("stone_witness")) answer(a, api, "The old words light up. Go and read them to it!", "", { taught: "stone_witness" }); } }
       }
     } else for (const t of a.things) if (t.slab && t.of === f.id && !t.heard) t.secret = true;
     if (s.stuck && T >= s.stuck.until) letGo(ctx);

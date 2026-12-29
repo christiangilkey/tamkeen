@@ -1,0 +1,3 @@
+311f6b56	Edita una targeta
+6deeecc8	Toca qualsevol text per editar-lo. Mantén premuda una paraula de la frase per ressaltar-la.
+8b589581	Toca qualsevol text del revers per editar-lo. Mantén premuda una paraula de la frase per destacar-la.

@@ -28,12 +28,16 @@ import { addReadings } from "../lexicon/readings.js";
 import { getGame, reward, rollCard, trackStudy } from "../game/game.js";
 import { BOSS_TIER, DUE_LUCK, EPIC, GOLDEN_LUCK, GOLDEN_MS, STREAK_STEPS, TIERS, golden, isBoss, lootState, luckFor } from "../game/loot.js";
 import { centreSlot, cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
+import { calmFinds, placeKey } from "../game/calmfinds.js";
+import { foundList } from "../game/foundlist.js";
+import { clear as clearFinds } from "../game/haul.js";
 import { clock as luckClock, openLuck } from "../game/luck.js";
 import { gameOn } from "../components/gameswitch.js";
 import { icon as gameIcon } from "../game/render.js";
 import { vowelCard } from "../vowels.js";
 import { AGAIN, GOOD, dayNumber, nextWait } from "../review/fsrs.js";
 import { recordAnswer, regradeAnswer } from "../review/answerstep.js";
+import { tipNow } from "../review/edittip.js";
 import { controllerArea, highlightMove, highlightOn, highlightedEl, padInUse, padMenu, pressHighlighted } from "../gamepad.js";
 import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf } from "../review/deck.js";
 import { seeIt } from "../review/seeit.js";
@@ -388,6 +392,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   const finds = TIERS.map(() => 0);  // what this session's rolls found, by tier
   let carryMs = 0;                   // the time already spent on a card whose answer was taken back
   let showing = null;                // a big reveal in progress: the next card waits for it
+  const CALM = feature("calm_finds"); // (what was found shows beside the card and holds nothing up: game/calmfinds.js; all of it at the end: game/foundlist.js)
+  let listed = null;                 // (its finds the summary has shown: forgotten as the reviewer closes)
   // What an answer earned is shown in the one place on a card that is always empty: its top corner on the far
   // side from the status badge, level with the badge (the owner: "so they do not cover any information on the
   // screen"). One chip at a time, each after the last. Turning the card puts them all away: the back has no
@@ -1152,11 +1158,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
   }
 
-  /** The first time a back is shown on this device: a word on what can be done with it (the app's
-   * page guides, components/tour.js: once per device, "Show the guides again" in Settings). */
+  /** Once on this device, on a back: a word on what can be done with it (the app's page guides, components/tour.js:
+   * "Show the guides again" in Settings). Only while a back is there, and not among the first cards (review/edittip.js). */
   function editHint() {
-    firstVisitTour("review", el, [{ target: ".rv-answer", title: "Put a card right as you go",
-      text: "Tap any text to edit it. Hold a word in the sentence to highlight it." }]);
+    firstVisitTour("review", el, [{ target: ".rv-answer", title: "Edit a card",
+      text: "Tap any text to change it. Hold a word in the sentence to highlight it." }],
+      { when: () => !closed && tipNow({ flipped, busy, log }) });
   }
 
   /** Put todo[0] on the table (its back, when an answer has just been taken back). */
@@ -1374,6 +1381,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       await showing;
       showing = null;
     }
+    if (told.quietly) told.quietly();
     if (lucky && lucky.golden && !closed) goldenHour();
     if (!todo.length && told.main && !closed) {
       // The session's last card: what it earned shows where the card was for a moment, then the summary.
@@ -1497,6 +1505,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** A roll has started a Golden hour: the table turns gold and the top bar's chip counts it down (what says
    * so in words is one of chipsFor's). */
   function goldenHour() {
+    if (CALM) { paintLuck(); return; }
     const r = el.getBoundingClientRect();
     burst(r.width / 2, r.height * 0.3, 60, ["#ffb11f", "#ffe9a8", "#ffd54a", "#ffffff"], 320);
     SOUND.cheer();
@@ -1511,6 +1520,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    *         show it on}: a run of right answers, a Golden hour begun, the day's cards cleared
    */
   function chipsFor(remembered, earned, lucky) {
+    if (CALM) { const teller = calmFinds(el), notes = notesFor(remembered, earned, lucky); return { big: false, main: null, more: [], quietly: () => teller.find(lucky, earned && earned.xp, notes) }; }
     const xp = earned && earned.xp ? t("+{0} XP", earned.xp) : "";
     const note = (art, name, text, colour, more = {}) => (place) => notice(lootHost, { art, name, text, colour, ...more, ...place });
     const out = { big: !!(lucky && lucky.rolled && lucky.tier >= EPIC), main: null, more: [] };
@@ -1542,6 +1552,26 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (earned.both) out.more.push({ chip: null, shout: `Battle and cards both done today: +${earned.both.xp} XP, +${earned.both.coins} coins` });
     }
     out.more = out.more.filter((m) => m.chip || !todo.length);  // (the both-done line is said by the cleared chip on a card)
+    return out;
+  }
+
+  /** (prototype calm_finds) What there is to say about an answer besides its find, as calmfinds.js shows it: the same
+   * things chipsFor says. `plate`: said on a plate; `list`: said again in the list at the end. */
+  function notesFor(remembered, earned, lucky) {
+    const out = [], say = (art, text, sub = "", more = {}) => out.push({ art: `icon/${art}`, text, sub, ...more });
+    if (lucky && lucky.shielded) say("streak_shield", t("Streak shield used"), t("{0} in a row kept", lucky.streak), { list: true });
+    else if (lucky && lucky.why === "wrong" && lucky.lost >= STREAK_STEPS[0][0]) say("combo", t("Run ended"), t("{0} in a row", lucky.lost));
+    else if (lucky && lucky.why === "fast") say("clock", t("Too fast: no roll"));
+    else if (lucky && lucky.why === "spent") say("clock", t("Extra rolls used up"), t("More tomorrow"));
+    if (remembered) {
+      const run = lucky ? lucky.streak : session.streak, step = lucky && lucky.rolled ? STREAK_STEPS.find(([n]) => n === run) : null;
+      if (step || (run >= 5 && run % 5 === 0 && (!lucky || lucky.rolled))) say("combo", t("{0} in a row!", run), step ? `${t("Luck")} ×${step[1]}` : "");
+    }
+    if (lucky && lucky.golden) say("luck", t("Luck charm"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, { plate: true, list: true });
+    if (earned && earned.cleared) {
+      const both = earned.both, glow = earned.glow || 0;
+      say("glow", t("Today's cards cleared!"), [glow ? t("+{0} glow", glow.toLocaleString()) : "", both ? t("+{0} XP", both.xp) : "", both ? t("+{0} coins", both.coins) : ""].filter(Boolean).join(" · "), { plate: true, list: true });
+    }
     return out;
   }
 
@@ -1733,17 +1763,17 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     } else {
       SOUND.yes(session.streak - 1);
       buzz("tick");
-      burst(x, y, 14 + Math.min(session.streak, 10) * 2, ["#f1cf7b", "#2ed597", "#7fe0ea", "#ffffff"]);
+      if (!CALM) burst(x, y, 14 + Math.min(session.streak, 10) * 2, ["#f1cf7b", "#2ed597", "#7fe0ea", "#ffffff"]);
       const streak = $(".rv-streak");
       streak.classList.remove("pop"); void streak.offsetWidth; streak.classList.add("pop");
       // The run of right answers: the game's own count when it is on (it raises the luck at 10, 25 and 50).
       const run = lucky ? lucky.streak : session.streak;
       const step = lucky && lucky.rolled ? STREAK_STEPS.find(([n]) => n === run) : null;
       if (!runs) { /* (a reading check: no run of right answers) */ } else if (step) {
-        burst(x, y, 60, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 260);
+        if (!CALM) burst(x, y, 60, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 260); // (calm_finds: nothing flies over the card)
         SOUND.cheer();
       } else if (run >= 5 && run % 5 === 0 && (!lucky || lucky.rolled)) {
-        burst(x, y, 44, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 230);
+        if (!CALM) burst(x, y, 44, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 230);
         SOUND.cheer();
       }
     }
@@ -1791,7 +1821,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? t("best run") : t("new words waiting")}</span></div>
         <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? t("XP") : t("words in review")}</span></div>
       </div>
-      ${studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
+      ${CALM ? `<div class="rv-found"></div>` : studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
       <div class="rv-coming">Coming back to you</div>
       <div class="rv-forecast">${ahead.map((n, i) => `<div class="${n ? "" : "none"}"><b>${n || ""}</b><i style="height:${Math.round((n / top) * 100)}%;animation-delay:${i * 60}ms"></i><span>${dayName(i + 1)}</span></div>`).join("")}</div>
       </div>
@@ -1816,6 +1846,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       inGame: Boolean(dock),
       findWords: () => leaveFor(CONTENT_WORDS),
     });
+    const quietly = panel.querySelector(".rv-found"); // (in a battle the end card has the list: game/livebattle-ui.js)
+    if (quietly && placeKey(el) !== "battle") listed = foundList(placeKey(el), quietly, { keepIt: true }) || listed;
     const found = panel.querySelector(".rv-finds");
     if (found) {
       for (let i = TIERS.length - 1; i >= 0; i--) {
@@ -2234,6 +2266,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
+    if (listed) clearFinds(placeKey(el), listed);
     if (grammar) grammar.close();
     clearChips();
     for (const r of lootHost.querySelectorAll(".loot")) if (r.lootEnd) r.lootEnd();  // (a big reveal still playing goes with it)
@@ -2276,7 +2309,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     { target: ".rv-card", title: "A card", text: "The word you're learning. Try to remember what it means, then turn the card." },
     { target: ".rv-show", title: "Turn the card", text: "Show the meaning and the sentence. The space bar does it too." },
     { target: ".rv-listen", title: "Listen", text: "Hear the word, or its whole sentence." },
-    { target: ".rv-answer", title: "Put a card right", text: "Tap any text on the back to edit it. Hold a word in the sentence to highlight it." },
+    { target: ".rv-answer", title: "Edit a card", text: "Tap any text on the back to change it. Hold a word in the sentence to highlight it." },
     { target: ".rv-no", title: "Not remembered", text: "It comes back in a few cards. Swiping the card left does the same." },
     { target: ".rv-yes", title: "Remembered", text: "It comes back later, a little later each time you remember it. Swiping the card right does the same." },
     { target: ".rv-tools", title: "Memory hooks and sentences", text: "Make a sound-alike to help the word stick, get a new example sentence, or put the word in a folder." },

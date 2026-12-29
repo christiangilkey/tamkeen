@@ -20,6 +20,8 @@ import * as FLOORS from "./advfloors.js";
 import { ART } from "./render.js";
 import { pads } from "./pads.js";
 import { advDrawer } from "./adventure-draw.js";
+import { runHints } from "./bosshints-ui.js"; // (prototype boss_hints)
+import { hintLights } from "./bosshints-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun, recordChains, cleanBook } from "./advbook.js";
 import { CHAINS } from "./advcombo.js";
@@ -46,6 +48,7 @@ import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
+import { railTask } from "./railtask.js";
 import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
@@ -356,6 +359,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
+  let hints = null; // (prototype boss_hints: bosshints-ui.js)
   const onEvents = (events) => {
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
@@ -366,6 +370,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (e.kind === "place-won" || e.kind === "place-road") keepWin();
     }
     if (hud) hud.events(events);
+    if (hints) hints.hear(events); // (prototype boss_hints: after the lines of the run itself)
     return events;
   };
   const net = {
@@ -385,7 +390,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       flag("enter", area);
       if (keep) a.heard = keep.heard;
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); }, 0); // (once the screen is in the page)
+      if (feature("boss_hints")) hints = runHints(a, { boss: (GUARDIANS[AB.guardianKey(area, a.bossesNew)] || {}).boss, game: getGame, save: saveGame }); // (a.bossIdeas: the same boss, fought with its one idea)
+      setTimeout(() => { hud = makeHud(a, () => pictures, () => (net.window ? net.window() : null)); if (hints && hud) hints.bind(hud.speak); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -399,7 +405,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       input: (bb, cmd) => { if (a.quietUntil && cmd && cmd.attack) AB.endQuiet(a); AB.input(a, cmd); },
       fire: () => { AB.input(a, { fire: true }); return []; },
     },
-    view: () => { const v = AB.view(a); if (a.quietUntil - a.inst.time > AB.POP_S && a.popUntil === a.quietUntil) v.adv.shield = true; if (hud) hud.paint(v); return v; },
+    view: () => { const v = AB.view(a); if (a.quietUntil - a.inst.time > AB.POP_S && a.popUntil === a.quietUntil) v.adv.shield = true; if (hints) hints.view(v); if (hud) hud.paint(v); return v; },
     // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
     look: () => look,
     sky: () => (look && a ? LT.lookSky(a.map, look, { inside: !!(a.map.canyon && a.floors && a.floors.at > 0) }) : null),
@@ -413,6 +419,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);
       // (the Marid's rods, prototype adv_boss_ideas: their sparks light the dark round them, so they shine at night and still stand behind whoever is in front)
       for (const f of adv.foes || []) if (!f.leaving && f.show && f.show.storm) for (const r of f.show.rods || []) if (r.state === "up" && close(r)) out.push(r.called ? [r.x, r.y - 56, 62, 0.5 + 0.25 * share, undefined, [255, 246, 214]] : [r.x, r.y - 36, 40, 0.35 + 0.3 * share, undefined, [255, 252, 224]]);
+      out.push(...hintLights(adv.hint, performance.now(), share)); // (prototype boss_hints: the light on the thing to use)
       if (!look) return out;
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
       for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
@@ -446,8 +453,10 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     finish: async (won, lines) => {
       record();
       if (hud) hud.stop();
-      if (lines) summary(a, lines);
+      if (lines) summary(a, lines, !won && hints ? hints.lost() : "");
     },
+    /** (prototype boss_hints) What the pause box says more here. */
+    pauseMore: (body) => { if (hints) hints.pause(body); },
     stop: () => { if (keep) keep.stop(); if (hud) hud.stop(); }, // (saved before the cards close with the screen)
     /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
      * the next area at once (the owner's correction to decision 18). The area is recorded here. */
@@ -522,12 +531,13 @@ export function endFacts(cards, foes, letters) {
 }
 
 /** The end card's Adventure lines: letters, items found, foes met, real cards answered. */
-function summary(a, lines) {
+function summary(a, lines, lost = "") { // (`lost`, prototype boss_hints: what beat you, and what to try)
   const r = AB.result(a);
   const p = document.createElement("div");
   p.textContent = r.won ? t("{0} is clear.", t(a.name)) : t("The run ends here.");
   p.className = "st-over";
   lines.prepend(p);
+  if (lost) { const q = document.createElement("div"); q.className = "bh-lost"; q.dir = "auto"; q.textContent = lost; p.after(q); }
   const news = skinLine();
   if (news) {
     const s = document.createElement("div");
@@ -736,7 +746,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   a.seeing = () => seeingOf(windowNow(), canvas, [btn, relic, jumpBtn, arena.querySelector(".lb-mini")]);
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
-  const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
+  // (prototype calm_finds: on the rail under the picture instead, over nothing: railtask.js)
+  const RAIL = feature("calm_finds") && wrap.classList.contains("stone");
+  const prog = !feature("adv_progress") ? null : RAIL ? railTask({ wrap }) : progressPop({ arena, canvas, wrap });
   // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
   // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
   // part-way is still asked after the next thing, in this area or the next)
@@ -766,6 +778,11 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function progress(v) {
     if (!prog) return;
     prog.show(P.taskOf(a));
+    if (RAIL) { // ("Step away" at the picture's foot, where Cancel stands under a fight's card)
+      show(away, canAway());
+      if (!away.hidden) { away.style.top = `${canvas.offsetTop + canvas.offsetHeight - away.offsetHeight - 6}px`; padAway(); }
+      return;
+    }
     if (!prog.side()) return; // (nothing open)
     const draw = pictures();
     const adv = v.adv, foe = adv.engaged != null ? (adv.foes || []).find((f) => f.id === adv.engaged) : null;
@@ -1106,7 +1123,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
 
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
-    paint, events,
+    paint, events, speak,
     stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

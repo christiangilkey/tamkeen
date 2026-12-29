@@ -17,7 +17,7 @@
 //   back into its own drum and takes a piece of its health. Its hide is a drum: blows count for less.
 //   In our world: its step was the village's rain drum. The fog took the count, and it can't stop.
 
-import { HIT_UP as UP, away, hpOf, local, pending, rest, row, say } from "./advmini-kit.js";
+import { HIT_UP as UP, answer, away, hpOf, local, pending, rest, row } from "./advmini-kit.js";
 
 export const NAMES_MINI2 = { dokkaebi: "Dokkaebi", kui: "Kui" };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at full worth. */
@@ -106,7 +106,7 @@ export const MINI2_TICK = {
   dokkaebi(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "dokkaebi", side: -1, gone: [] }), T = api.time;
     v.side = -1; v.now = T;
-    if (rest(ctx, s, v, T, DOKKAEBI, () => { s.hats = 0; hatOn(ctx, s, v); say(api, "Step on its newest print, dodge, and take its hat!"); })) {
+    if (rest(ctx, s, v, T, DOKKAEBI, () => { s.hats = 0; hatOn(ctx, s, v); answer(a, api, "Step on its newest print, dodge, and take its hat!"); })) {
       v.unseen = false; if (s.hats || s.fake) { s.hats = 0; s.fake = null; } a.things = a.things.filter((t) => t.kind !== "magic_hat" || t.of !== f.id);
       return true;
     }
@@ -160,7 +160,7 @@ export const MINI2_TICK = {
   kui(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "kui", glow: 1, gone: [] }), T = api.time;
     v.now = T; v.at = { x: f.x, y: f.y };
-    if (rest(ctx, s, v, T, KUI, () => { s.mode = "beat"; s.n = 0; s.kept = 0; s.bars = 0; say(api, a.jumpOn ? "Its step is thunder. Be in the air as each ring comes!" : "Its step is thunder. Slip through the gap in each ring!"); })) { v.glow = 1; v.air = -1; v.back = null; return true; }
+    if (rest(ctx, s, v, T, KUI, () => { s.mode = "beat"; s.n = 0; s.kept = 0; s.bars = 0; answer(a, api, a.jumpOn ? "Its step is thunder. Be in the air as each ring comes!" : "Its step is thunder. Slip through the gap in each ring!"); })) { v.glow = 1; v.air = -1; v.back = null; return true; }
     const ring = a.zones.find((z) => z.foe === f.id && z.move === "kui_ring"); // (a beat is kept when its ring goes by and never strikes: under your feet, or through its gap; not by standing beneath the ox)
     if (ring && ring.id !== s.counted) {
       const rolled = ring.r0 + (ring.r1 - ring.r0) * Math.max(0, (ring.t - ring.warn) / KUI.waveS); // (how far out it is)

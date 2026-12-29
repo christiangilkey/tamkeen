@@ -1,0 +1,7 @@
+31d6c259	La targeta petita d'un moviment: fer-lo servir demana una targeta d'estudi.
+e7b27f44	Una targeta petita en un moviment vol dir que demana una targeta d'estudi. Mantenir premut un atac també en demana una.
+e4db6580	Una targeta petita en un moviment vol dir que demana una targeta d'estudi. Els altres són gratis.
+f3d91277	Massa lluny
+f069c82e	Demana {0} targetes d'estudi
+d1931b32	Demana una targeta d'estudi
+dc7eb8d9	El que has trobat

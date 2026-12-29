@@ -6,7 +6,7 @@
 //   one and it is kicked down that throat: it chokes, loses a piece of its health, and spills some of the water. Then get
 //   off the bed, for what is left all comes out again. Stand still and you are drawn in, and washed away.
 //   In our world: it emptied pools and filled them again by the season's name. The name is gone, so it does both at once.
-import { floorBy, hpOf, incoming, local, once, rest, row, say } from "./advmini-kit.js";
+import { answer, floorBy, hpOf, incoming, local, once, rest, row } from "./advmini-kit.js";
 
 export const BERBEROKA = {
   hits: 13, swirl: 0.4, full: 0.9, shut: 0.7, empty: 1, // ordinary attacks to fall; what one counts for in its first drink, all water about it; while it drinks again; on its mud; and just after it has poured
@@ -26,7 +26,7 @@ function drinkUp({ a, f, me, api }) {
     const g = to + (i - (B.fishN - 1) / 2) * 1.15, p = floorBy(api, Math.round(f.x + Math.cos(g) * B.fishR), Math.round(f.y + 4 + Math.sin(g) * B.fishR));
     if (p) a.things.push({ id: ++a.seq, kind: "bait_fish", of: f.id, ...p, n: i, secret: true, open: false, told: false });
   }
-  once(s, "drank", () => say(api, "Kick the fish into its mouth, then get off the bed!"));
+  once(s, "drank", () => answer(a, api, "Kick the fish into its mouth, then get off the bed!"));
 }
 
 export default {

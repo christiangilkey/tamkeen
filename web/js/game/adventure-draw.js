@@ -42,6 +42,7 @@ import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
 import { DECK, crossingDrawer } from "./bridgedeck.js";
+import { hintGround, openSign } from "./bosshints-draw.js"; // (prototype boss_hints)
 
 const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
@@ -57,7 +58,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
-  const heads = new Map(); // foe id -> beside its bar, as last drawn
+  const heads = new Map(); // foe id -> its head and the place beside its bar, as last drawn
   const JOIN = feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
   const MAGIC = feature("magic_shield"), FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
@@ -335,6 +336,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.canyon) cn().ground(adv, now, calmNow(), v);
     if (adv.high) hills(adv, v.me, win);
     STONE = GREY;
+    if (adv.hint) hintGround(ctx, adv.hint, now, want); // (prototype boss_hints)
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
@@ -713,7 +715,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.dazed && !f.leaving) dazzle(x, y - tall - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
-    heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (prototype cards_foe: where its card stands, beside its bar)
+    heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (where its head and bar are: the small cards keep clear of them)
     if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); foeCoat(x - 19, y - tall - lift - 1, f.coat, now); } // (prototype adv_combos)
     const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();
@@ -813,6 +815,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
       if (f.leaving) return;
       if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
+      if (f.open) openSign(ctx, x, top - 6, want, now); // (prototype boss_hints)
       heads.set(f.id, { x: x + 33, mid: x, y: top, now });
       if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
@@ -844,6 +847,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
     else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
+    if (f.open && !f.leaving) openSign(ctx, hx, y - tall + 2, want, now); // (prototype boss_hints: open to attack, the same sign for every boss)
     heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)

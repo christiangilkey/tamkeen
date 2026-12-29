@@ -9,7 +9,7 @@
 //   In our world: one head watched while the other slept, and they told each other what they saw. They have no word now
 //   for "your turn".
 //   The foe the game knows (what is aimed at and hit) stands at whichever head is nearer you; its body lies about `mid`.
-import { hpOf, incoming, local, rest, row, say } from "./advmini-kit.js";
+import { answer, hpOf, incoming, local, rest, row } from "./advmini-kit.js";
 
 export const AMPHISBAENA = {
   hits: 11, asleep: 1, awake: 0.4,          // ordinary attacks to fall; what one counts for on the sleeping head, and on the waking one
@@ -87,7 +87,7 @@ export default {
     if (!s.c || (s.mode && s.mode !== "rest" && Math.hypot(me.x - s.c.x, me.y - s.c.y) > AMPHISBAENA.leash)) { // (its sleeping head lies on its own spot, its body beside it, on the side there is room)
       const lies = [0, Math.PI, 0.6, -0.6, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2].map((ang) => { const c = armsAt(f.home, ang, 1), h2 = armsAt(c, ang, 1); return { ang, c, room: (api.canStand(c.x, c.y) ? 2 : 0) + (api.canStand(h2.x, h2.y) ? 1 : 0) }; });
       const best = lies.find((q) => q.room === 3) || lies.find((q) => q.room === 2) || lies[0]; s.c = best.c; s.ang = best.ang; s.end = 1; v.mid = null; if (s.mode) { s.mode = null; f.hp = f.max; } }
-    if (rest({ ...ctx, d: Math.hypot(me.x - s.c.x, me.y - s.c.y) }, s, v, T, { ...AMPHISBAENA, leash: 1e9 }, () => { s.mode = "up"; s.rollAt = T + 2; s.on = 1; s.lie = 0; say(api, "Run round and hit the sleeping head: it wakes and bites the other!"); })) { v.pose = "rest"; v.awake = false; v.mid = { ...s.c }; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; f.x = f.home.x; f.y = f.home.y; return true; }
+    if (rest({ ...ctx, d: Math.hypot(me.x - s.c.x, me.y - s.c.y) }, s, v, T, { ...AMPHISBAENA, leash: 1e9 }, () => { s.mode = "up"; s.rollAt = T + 2; s.on = 1; s.lie = 0; answer(a, api, "Run round and hit the sleeping head: it wakes and bites the other!"); })) { v.pose = "rest"; v.awake = false; v.mid = { ...s.c }; v.ang = (s.ang * 180) / Math.PI; v.end = s.end; f.x = f.home.x; f.y = f.home.y; return true; }
     const mx = me.x - s.c.x, my = me.y - s.c.y, m = Math.hypot(mx, my);
     if (m < AMPHISBAENA.coils && m > 0.5 && s.mode !== "roll" && !me.dash && !me.air && !(a.jump && a.jump.who === me)) { const x = s.c.x + (mx / m) * AMPHISBAENA.coils, y = s.c.y + (my / m) * AMPHISBAENA.coils; if (api.canStand(x, y)) { me.x = x; me.y = y; } }
     v.awake = true; v.dizzy = false; v.pose = null; v.sleeper = headAt(s, -1, api);

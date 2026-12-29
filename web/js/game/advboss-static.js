@@ -11,7 +11,7 @@
 //                  nothing left to hide in it can only run in circles
 //   the same blow twice running it has braced for (as the spark: it hops aside), and it does less
 // Nothing here stuns it, nothing grows back. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's: `fort`.
-import { away, floorBy, once, pending, row } from "./advmini-kit.js";
+import { answer, away, floorBy, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const JUNK = {
@@ -69,7 +69,7 @@ function dropPiece(ctx, s, p) {
   s.lying.push({ id: p.id, x: to.x, y: to.y, at: api.time, from: { x: f.x + Math.cos(def.at) * 22, y: f.y - 30 + Math.sin(def.at) * 22 } });
   s.last = null; s.gone = p.id; f.home = { x: f.home.x, y: f.home.y };
   if (f.act && f.act.move === def.move) { f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); } // (the attack goes with it, even half made)
-  if (me && s.on.length === 3) once(s, "told", () => { if (!a.met.has("static")) api.event({ kind: "say", text: "One piece off! Go round to the next.", taught: "static" }); });
+  if (me && s.on.length === 3) once(s, "told", () => { if (!a.met.has("static")) answer(a, api, "One piece off! Go round to the next.", "One piece off!", { taught: "static" }); });
 }
 
 export const JUNK_ROLES = {

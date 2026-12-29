@@ -13,7 +13,7 @@
 //                        a few seconds she attacks, and that gives her away too
 // No screen code, and nothing imported from the battle or the foes' tables. Her drawing: advboss-silat-draw.js.
 
-import { HIT_UP, away, once, pending, row, say } from "./advmini-kit.js";
+import { HIT_UP, answer, away, once, pending, row, say } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/silat-sim.mjs measures them). */
 export const SILAT = {
@@ -127,7 +127,7 @@ export const SILAT_TICK = {
     const mine = a.myLast;
     if (mine && mine.n !== s.seen) { s.seen = mine.n; s.used.push(mine.id); if (s.used.length > SILAT.memory) s.used.shift(); }
     s.fav = known(s.used); v.knows = !!s.fav;
-    if (s.fav) once(s, "toldKnows", () => say(api, "She knows that attack by heart now. Try another one."));
+    if (s.fav) once(s, "toldKnows", () => answer(a, api, "She knows that attack by heart now. Try another one.", "She knows that attack by heart now."));
     // the thorns that come up where she steps (never where the bush stands)
     v.now = T;
     while (v.steps.length && T - v.steps[0].at > SILAT.stepS) v.steps.shift();
@@ -158,7 +158,7 @@ export const SILAT_TICK = {
       api.teleport(spots[0].x, spots[0].y);
       Object.assign(b, { x: spots[1].x, y: spots[1].y, of: f.id, hp: f.hp, max: f.max, level: f.level, face: spots[1].x > me.x ? -1 : 1, state: "chase", show: { silat: "bush" } });
       s.mode = "two"; s.at = T; s.home = { x: f.x, y: f.y }; s.step = null; s.paceAt = T + 0.3; s.paceTo = null; s.found = null; v.silat = "two";
-      once(s, "toldTwo", () => (a.met.has("silat") ? say(api, "There are two of you!") : api.event({ kind: "say", text: "There are two of you! Only the bush has a shadow. The other one is her.", taught: "silat" }))); // (the whole hint once ever; after that, finding her is the player's own)
+      once(s, "toldTwo", () => (a.met.has("silat") ? say(api, "There are two of you!") : answer(a, api, "There are two of you! Only the bush has a shadow. The other one is her.", "There are two of you!", { taught: "silat" }))); // (the whole hint once ever; after that, finding her is the player's own)
       return true;
     }
     if (s.mode === "two") {
@@ -167,7 +167,7 @@ export const SILAT_TICK = {
       if (b && a.picked == null) { const db = away(b, me), other = a.engaged === f.id ? db + 8 < d : a.engaged === b.id ? d + 8 < db : true; if (other) a.engaged = db < d ? b.id : f.id; } // (the aim goes to the one you walk up to; a tap picks one, as always)
       if (b) { b.hp = f.hp; b.max = f.max; b.face = me.x < b.x ? -1 : 1; }
       if (s.found === "her") { dropBush(ctx); s.found = null; s.twoAt = T; slip(ctx, s, SILAT.foundS); once(s, "toldFound", () => say(api, "You found her! Now, while she reels!")); return true; }
-      if (s.found === "bush") { dropBush(ctx, { thorns: true }); s.found = null; s.twoAt = T; s.mode = "you"; f.nextAt = T + 1.9; once(s, "toldBush", () => say(api, "Only a bush! She is the one with no shadow, where thorns come up.")); return true; }
+      if (s.found === "bush") { dropBush(ctx, { thorns: true }); s.found = null; s.twoAt = T; s.mode = "you"; f.nextAt = T + 1.9; once(s, "toldBush", () => answer(a, api, "Only a bush! She is the one with no shadow, where thorns come up.", "Only a bush!")); return true; }
       if (!b) { s.twoAt = T; s.mode = "you"; f.nextAt = Math.max(f.nextAt, T + 0.4); return false; }
       if (T > s.at + SILAT.twoS) { s.twoAt = T; dropBush(ctx); s.mode = "you"; f.nextAt = T; return false; } // (tired of waiting, she comes at you)
       if (T > s.paceAt) { s.paceAt = T + SILAT.paceEvery; s.paceTo = { x: s.home.x + (away(f, s.home) > 5 ? 0 : (api.rand() < 0.5 ? -1 : 1) * SILAT.pace), y: s.home.y + (api.rand() - 0.5) * 8 }; if (!paceOk(api, s.paceTo.x, s.paceTo.y)) s.paceTo = { x: s.home.x * 2 - s.paceTo.x, y: s.home.y }; if (!paceOk(api, s.paceTo.x, s.paceTo.y)) s.paceTo = { ...s.home }; } // (never a step behind a tree)
@@ -177,7 +177,7 @@ export const SILAT_TICK = {
     }
     // she is you
     v.silat = "you";
-    if (s.struck && T > s.struckAt + 0.12) { const hit = s.struck.hit; s.struck = null; slip(ctx, s, hit ? SILAT.slipS : SILAT.slipMissS); once(s, "toldSlip", () => say(api, "Her own face slipped out. Hit her now!")); return true; }
+    if (s.struck && T > s.struckAt + 0.12) { const hit = s.struck.hit; s.struck = null; slip(ctx, s, hit ? SILAT.slipS : SILAT.slipMissS); once(s, "toldSlip", () => answer(a, api, "Her own face slipped out. Hit her now!", "Her own face slipped out.")); return true; }
     if (f.hp <= f.max * SILAT.two && !f.act && !pending(a, f) && !api.shielded() && d < 200 && T > (s.twoAt ? s.twoAt + SILAT.twoEvery : 0)) {
       s.mode = "hide"; s.at = T; s.twoAt = T; v.silat = "hide"; v.t = 0; v.burst = null; api.hide(true);
       return true;

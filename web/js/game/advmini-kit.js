@@ -11,6 +11,9 @@ export const local = (id, name, area, o) => ({ name, family: "local", area, role
 export const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const away = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 export const say = (api, text) => api.event({ kind: "say", text });
+/** A line that gives a trick away. With the boss hints on (prototype boss_hints: `a.bossHints`) it waits for them: they begin
+ * with a question and come to the answer only for whoever is stuck (bosshints-minis.js). `short`: what is said then instead. */
+export const answer = (a, api, text, short = "", more = {}) => { if (!a.bossHints) api.event({ kind: "say", text, ...more }); else if (short) say(api, short); };
 export const once = (s, k, fn) => { if (!s[k]) { s[k] = true; fn(); } };
 /** Has it an attack on the ground that hasn't landed? */
 export const pending = (a, f) => a.zones.some((z) => z.foe === f.id && !z.landed);

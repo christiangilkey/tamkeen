@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	La tige lui a renvoyé sa foudre !
+a574cb2d	Elle connaît cette attaque par cœur.
+9bd22d79	Juste un buisson !
+88b7ae8d	Son vrai visage s'est montré.
+28b53860	Une pièce en moins !
+5190ee04	Il est maigre et affamé. Et s'il mangeait à sa faim ?
+895b8b12	Affamé, il sent à peine les coups.
+cc5e9a4b	Il veut son or. Un coup l'écarte de son repas.
+5d2d6f0f	Éloigne-toi de l'or et laisse-le manger. Quand il marche à peine, frappe !
+b08e0c6d	Il est resté affamé et vif. La prochaine fois, laisse-le manger d'abord.
+21de596b	Plein d'or, il marche à peine, et chaque coup compte plus.
+effcee77	On ne voit que ses traces. Comment attraper l'invisible ?
+a1771a38	Il a une jambe faible. Marche sur sa dernière trace : il trébuche.
+ea0fb4ea	Il saisit là où il est. S'il ne prend rien, il tombe, et son chapeau roule.
+67f59730	Marche sur sa dernière trace, sors du cercle, puis cours prendre son chapeau !
+3efd80b3	Il s'est caché sous son chapeau. La prochaine fois, fais-le tomber et prends-le.
+63beaf30	Son chapeau le cache. Chaque chapeau pris lui coûte cher.
+3afe4af7	Une seule jambe, et chaque pas tonne. Sais-tu suivre son rythme ?
+be277fd4	Chaque fois qu'il retombe, un anneau de tonnerre court au sol.
+dee60a54	Un anneau qui passe sans te toucher revient et le blesse.
+8f0b26f6	Laisse passer chaque anneau sans te faire toucher. Il revient et le blesse !
+c25ddc7a	Son tonnerre t'a eu. La prochaine fois, évite les anneaux.
+21b68e17	Saute quand un anneau t'atteint. Il revient et le blesse !
+0ba28bc4	Chaque anneau a une brèche. Tiens-toi dedans au passage. Il revient et le blesse !
+89eb5a90	Ses pattes sont plus courtes d'un côté. Peut-il tourner dans les deux sens ?
+a17e4545	Il tourne autour de toi, toujours dans le même sens.
+1122ec33	Si tu sors de son cercle, il doit faire demi-tour.
+5f20ea94	Sors de son cercle ! Il veut tourner et tombe. Alors frappe !
+07e68e75	Il a tourné autour de toi. La prochaine fois, sors vite du cercle.
+54148e76	Quand il doit tourner, ses pattes courtes le trahissent.
+418a3082	Son cuir est épais. Qu'y a-t-il ici de plus dur ?
+20a2c3ad	Il charge loin et droit, et ne peut pas s'arrêter.
+6c55ccdd	S'il percute une pierre levée, elle lui tombe sur le dos.
+b572c6f9	Mets une pierre levée derrière toi. Quand il charge, écarte-toi : il la percute !
+5acfe30e	Son cuir est épais. La prochaine fois, fais-le percuter les pierres levées.
+adcbb374	Percuter une pierre le blesse plus que tout coup.
+b07d9fc9	Plus de pierres. Sors de sa ligne et frappe après chaque charge !
+a5963c9d	Pas de corps, juste une flamme bleue dans une lampe. Où peut-il aller ?
+a8ee04c4	Frappe la lampe qui brûle bleu, et elle s'éteint.
+e6b0dc2c	La flamme file dans une autre lampe. Traîne trop, et elle en rallume une.
+5edd5240	Éteins la lampe bleue chaque fois qu'il bouge. À la dernière, il est pris : frappe !
+9886e0f6	Il lui restait toujours une lampe. La prochaine fois, éteins-les vite, à la suite.
+f6b3a951	Avec une seule lampe, il n'a nulle part où aller.
+c51a5517	Il boit tout le bassin. Que reste-t-il au fond ?
+a4770ec5	Quand l'eau baisse, des poissons restent au sol.
+eef55c5f	Un poisson dans son gosier le blesse, et il recrache moins d'eau.
+1f86234a	Pendant qu'il boit, cours sur les poissons : ils volent dans sa gueule. Puis sors du fond !
+6db487e4	Toute l'eau est revenue d'un coup. La prochaine fois, envoie-lui d'abord les poissons.
+d007b0f6	Chaque poisson dans son gosier le blesse.
+5c9ef7ef	Deux têtes, et une seule est éveillée. Et si l'autre se réveille ?
+0150cd6e	La tête éveillée sent à peine les coups.
+cb2b7c18	La tête endormie se réveille fâchée et mord l'autre.
+dea2abd9	Contourne-le jusqu'à la tête qui dort et frappe-la !
+6b2bb6e4	La tête éveillée t'attendait. La prochaine fois, va vers celle qui dort.
+117f3473	Frappe la tête endormie : elle se réveille et mord l'autre.
+350e228d	Tiens-toi hors de l'encre. Quand il bondit, sors du cercle !
+11b13d35	Il a noté ta dernière attaque. Change !
+7529e75c	Il te suit. Mène-le sur un puits d'encre froide !
+e34828c7	Mets une plume dressée entre lui et toi !
+268df679	L'encre monte sur le sol. Entre dans une lumière !
+d7001922	Il pose une jarre derrière toi. Quand il fonce dessus, écarte-toi !
+654fee54	Sors du cercle, puis reviens dans la brèche. Frappe de là !
+f42e3df4	Il te guette à l'oreille. Va ailleurs, puis frappe !
+c362891c	Son manteau bâille d'un côté. Frappe-le par là !
+1e93e8eb	Il a posé une jarre pleine près de lui.
+339b92e4	Casse la jarre qu'il a posée !
+97f1f5a7	La plume qu'il lance se plante dans le sol.
+37b84e63	Écarte-toi de sa plume. Puis arrache-la du sol !
+7e02de9d	L'encre laisse un seul coin libre.
+5e9e0380	Gagne le coin libre avant que l'encre arrive !
+e9c85d18	Une image usée : une grande bête de mer sur le sable sec, hors de l'eau. Un petit être est tout près.
+c74302b8	Mon cousin a vu le grand poisson. Il gisait sur le sable, sans bouger.
+823ea44d	La mer le porte. Qu'est-il sans l'eau ?
+cd462571	Dans l'eau, il sent moins chaque coup.
+2509dde2	Il bondit là où tu es. Quel sol le blesserait ?
+de1f512d	Va sur le sable sec. Quand le cercle apparaît, sors. Puis frappe !
+78d8a01b	La mer monte. Cherche du sable sec !
+211bffa6	Là où il est tombé, la mer couvre le sable un moment.
+5916588b	Il bondit encore sur toi. Trouve un autre coin sec.
+578913d4	Va sur un coin sec. Quand le cercle apparaît, sors. Puis frappe !
+e76d9232	Dans l'eau, il est fort. La prochaine fois, fais-le bondir sur le sable sec et sors du cercle.
+ae53bb32	Échoué sur le sable sec, il ne peut pas riposter.
+14ad1939	Une image usée : un petit être à l'abri dans un rond de lumière. Le reste est noir.
+d4bce382	Quand la grotte s'éteint, cours à une lumière. Les vieux mineurs le faisaient.
+92022221	Sa carapace est dure. Mais regarde ce qui en tombe.
+56eda7c5	Chaque cristal tombé laisse une lumière au sol.
+504e29ff	Quand sa carapace s'ouvre, le noir sort. Il s'arrête aux lumières.
+31de358f	Sa carapace s'ouvre : entre dans une lumière ! Si le noir ne trouve personne, elle craque.
+77d6ed7d	Maintenant, il veut éteindre tes lumières.
+de9d36ef	Il s'enroule autour d'une lumière pour l'éteindre.
+144a214c	Enroulé, on peut le faire tomber de la lumière.
+572e5aca	Il s'enroule autour d'une lumière : frappe deux fois ! La lumière reste, la carapace craque.
+05ca8b34	Son noir couvre le sol. La prochaine fois, entre dans une lumière quand il s'ouvre.
+168d4e15	Son noir s'arrête aux lumières. S'il ne trouve personne, la carapace craque.
+6967b939	Une image usée : une grande oreille écoute d'un côté. De petites traces partent de l'autre.
+5e8b6702	Chut ! Il n'a pas d'yeux. Mais quand tu frappes, il entend où tu es.
+6388e791	Il n'a pas d'yeux. Comment te trouve-t-il ?
+24a4a591	Il frappe là où il t'a entendu.
+c4891cbc	Ton coup compte plus quand il écoute ailleurs.
+ab3e3d1e	Frappe, fais quelques pas, puis frappe avec une autre attaque.
+28eb8b34	Maintenant, il entend aussi tes pas.
+112e09d7	Des chaînes pendent ici. Elles tintent si tu les frôles.
+0004488d	Une chaîne qui tinte près de ses oreilles le blesse.
+252e562b	Laisse-le approcher d'une chaîne. Puis frôle-la !
+3410a6ac	Il t'a entendu. La prochaine fois, frappe et bouge aussitôt.
+b12f87a3	Il ne te voit pas. Un coup du côté qu'il n'écoute pas compte plus.
+9fa1bbd0	Bouge sans arrêt. Il entend où tu étais à l'instant.
+210ee652	Une image usée : une page pleine d'écriture et un coin propre. Quelqu'un de petit s'y tient.
+770bea3e	J'ai écrit mon nom sur un coin propre. Peu après, il y était deux fois.
+1db2f0dd	Il efface tout. Que faire d'un coin propre ?
+d39ff8d4	Là où il efface le sol, un blanc reste un moment.
+16d78546	Un coup donné depuis un blanc compte deux fois.
+6751e6b7	Il se couche et claque ses plis.
+191a0698	Le pli qu'il claque reste propre.
+740167c8	Un coup depuis le pli propre compte deux fois.
+aa769a5e	Quitte le pli qu'il lève. Une fois baissé, remonte dessus et frappe !
+bb58d8e7	Il t'a effacé. La prochaine fois, frappe depuis les blancs qu'il laisse.
+3dc3d565	Un coup depuis un coin propre compte deux fois.
+bbe7bed4	Une image usée : un géant de ferraille. Un petit être frappe son côté, et une pièce tombe.
+c7ffc593	J'ai fait tout le tour du tas. Chaque côté est différent.
+b520ec13	Tant de ferraille sur une petite étincelle. Tout tient-il ?
+81828ccd	Les coups sur un côté nu font peu d'effet.
+b6ced261	Chaque pièce pend de son propre côté.
+ae27939f	Va du côté où une pièce pend encore et frappe là. Puis la suivante !
+3981dbdd	L'étincelle est sortie ! Elle se cache dans sa ferraille.
+0ab501a0	Elle file d'un débris à l'autre.
+19ff3d23	Frappe-la cachée dans une pièce, et la pièce casse.
+43a5a90d	Regarde où elle se glisse. Frappe-la là, avant qu'elle file !
+0e5697ec	La ferraille a pris les coups. La prochaine fois, tourne autour et fais tomber les pièces.
+2d7cf135	Chaque pièce se détache de son côté.
+358cbfc8	Elle n'a plus de cachette. Frappe quand elle reprend son souffle !
+6275ff9d	Une image usée : deux moitiés d'un corps. Entre elles, un petit être attend.
+4a80bd68	Deux moitiés qui bondissent l'une sur l'autre. Ne reste pas entre elles !
+acda40ad	Moitié ici, moitié là. Et si les deux se rencontraient ?
+d4400e06	Il bondit à travers l'endroit où tu es.
+61eabbad	Son autre moitié attend de l'autre côté de toi.
+80ee1146	Tiens-toi entre les moitiés. Quand l'une bondit, écarte-toi. Choc : frappe !
+31e6d773	Maintenant, la moitié de brume reste loin de toi.
+534ff559	L'autre moitié bondit encore là où tu es.
+2bf345d7	Et si elle bondissait dans la moitié de brume ?
+bb247a89	Reste près de la moitié de brume. Quand l'autre bondit, écarte-toi. Choc : frappe !
+1d415216	Ses moitiés sont restées loin. La prochaine fois, mets-toi entre et écarte-toi au bond.
+7d30c879	Quand ses moitiés se heurtent, il ne peut riposter un moment.
+a33a42d5	Une image usée : une haute silhouette avec une grande plume et trois bocaux. Un petit être est devant lui.
+dfeef145	Il a pris les ruses des autres, dit-on. Sais-tu encore ce qui les a battus ?
+ef4e8a87	Trois jarres, une ruse dans chacune. L'as-tu déjà vue ?
+995715c3	Il use d'une ruse de la jarre ouverte. Regarde ce qu'il met au sol.
+2551c0ad	C'est une ruse que tu sais contrer.
+a8250973	Contre la ruse : un mot rentre chez lui. C'est ce qui le blesse le plus.
+33d2783e	Il se bat avec des ruses volées. La prochaine fois, refais ce qui les a battues.
+bb5591b7	Chaque ruse contrée renvoie un mot chez lui, et l'affaiblit pour de bon.
+c31210c6	Tu connais cette ruse : {0}. Qu'est-ce qui l'a battue ?
+7c9c3d4f	Une image usée : une créature, et la même encore. Une seule a une ombre.
+1bb1e27d	Je me suis croisé sur la route. L'autre n'avait pas d'ombre.
+96a9a6f6	Elle porte ta forme. Qu'a-t-elle appris de toi ?
+73a3e3b2	Elle connaît ton attaque habituelle, qui la blesse moins.
+702dc77e	Après avoir renvoyé ton attaque, elle montre un instant son vrai visage.
+98db4ea0	Varie tes attaques. Quand son visage paraît, frappe !
+c4642d91	L'une des deux n'est qu'un buisson. Observe-les.
+e13a6cd1	Le buisson ne bouge pas. Elle, si.
+293024cc	Des épines poussent sous ses pas, et elle n'a pas d'ombre.
+80339dd3	Frappe celle qui n'a pas d'ombre !
+edcb89b6	Elle a appris ton attaque. La prochaine fois, varie, et frappe quand son visage paraît.
+145f352f	Elle n'a pas d'ombre, et montre son visage après t'avoir copié.
+6ea54598	Une image usée : un géant en feu et un petit être. Entre eux, le sol fendu fume.
+4c6e61db	Il brûle jour et nuit. Mais là où le sol fume, je n'ai jamais vu de flamme.
+85d66624	Il est tout feu. Qu'est-ce qui éteint un feu ?
+3e913869	Des évents se sont ouverts. L'un bout quand il approche.
+d729fe9c	Un évent qui éclate sous lui éteint son feu.
+8cc21860	Mets un évent entre lui et toi. Il te suit dessus, l'évent éclate. Frappe !
+ef25461f	Maintenant, il contourne les évents.
+ea8a4858	Mais il bondit là où tu es.
+79362a9c	Et s'il retombait sur un évent ?
+1b2b0f41	Va sur un évent. Au cercle, sors. Il retombe dessus, ça éclate. Frappe !
+387351aa	Son feu ne s'est presque pas éteint. La prochaine fois, mène-le sur les évents.
+b64e781b	La vapeur éteint son feu, et chaque coup compte plus.
+f5f4cbfa	Une image usée : la foudre frappe une tige de fer et repart. Un petit être se tient derrière.
+154dda07	On a planté ces tiges il y a longtemps. La foudre les préfère à nous.
+514f8924	Il lance la foudre. Que cherche la foudre ?
+f9af9606	Regarde les tiges de fer. L'une peut attraper sa foudre.
+d71bc39c	Une tige entre vous lui renvoie sa foudre.
+61191708	Mets-toi derrière une tige dressée, face à lui, et attends sa foudre !
+51d3b5d6	Il arrache les tiges et les jette !
+5a977008	La tige qu'il jette reste debout là où elle tombe.
+89e569f5	Elle peut attraper encore un éclair.
+37924d80	Évite la tige qu'il jette. Puis passe derrière et attends sa foudre !
+a3f361e8	Sa foudre t'a trouvé. La prochaine fois, garde une tige entre vous.
+4b9bb5c8	Une tige entre vous renvoie sa foudre. Ça le blesse plus que tout coup.
+071b584f	Une image usée : une grande figure de pierre écoute. Un petit être lui lit une pierre allumée.
+90d425be	Il n'est pas fâché. Il est triste que plus personne ne lui lise rien.
+f8adb7a5	Il attend ici depuis longtemps. Qu'attend-il ?
+fde8fb54	Une des vieilles pierres autour s'allume.
+246e4d14	Il veut réentendre ses vieux mots.
+06366baa	Va à la pierre allumée et lis-la. Juste ou faux, il écoute !
+92688d52	Il ne peut plus marcher. Ses mains frappent encore.
+47626796	Quand sa main s'abat, elle reste un instant au sol.
+4e90b6be	Il y a de vieux mots sur cette main.
+9cdee51a	Écarte-toi de sa main. Une fois au sol, reviens la lire !
+2aaa5ba5	Personne ne lui a lu. La prochaine fois, va à la pierre qui s'allume.
+4a316f72	Il veut juste réentendre ses vieux mots. Lis-les-lui.
+3507c9d9	Le Muffle chuchote : « {0} »
+2f5638fc	Le plus douloureux : {0}.
+406c52d3	Un indice plus clair
+0edcf6fd	Indices en combat :
+cd48285e	Gardiens
+7cf39881	Son point faible : pas encore trouvé.
+b6679536	Tu veux la réponse ? Mets en pause et appuie sur Indice.

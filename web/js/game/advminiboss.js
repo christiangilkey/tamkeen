@@ -17,6 +17,7 @@
 //   along the ground and every hit counts for more, until it has coughed the ore up at you and is hungry again.
 //   In our world: the gold of Cíbola's stories went somewhere. This is where.
 
+import { answer } from "./advmini-kit.js";
 import { KEYS2, MINI2_AFTER, MINI2_FOES, MINI2_HURT, MINI2_MOVES, MINI2_ROLES, MINI2_TICK, MINIBOSSES2, NAMES_MINI2 } from "./advmini2.js";
 import DAHU from "./advmini-dahu-fight.js";
 import KARKADANN from "./advmini-karkadann-fight.js";
@@ -125,7 +126,7 @@ export const MINI_TICK = {
       v.pose = "eat"; v.glow = 3; v.eyes = null;
       if (d > ALICANTO.wake && !s.hit) return true;
       s.mode = "hungry"; s.at = T; s.darkAt = T; f.state = "chase"; f.nextAt = Math.max(f.nextAt, T + 1.1);
-      api.event({ kind: "say", text: "It is hungry. Let it eat till it can hardly walk!" });
+      answer(a, api, "It is hungry. Let it eat till it can hardly walk!");
       s.first = true; s.at = T - ALICANTO.hungryS + ALICANTO.firstS;
       const l = lumps(a, f)[0], to = Math.atan2(f.y - me.y, f.x - me.x); // (its first lump: in plain sight, between it and you and to one side)
       if (l) for (const k of [0.9, -0.9, 1.3, -1.3, 0.5, -0.5, 1.8, -1.8]) { const x = Math.round(me.x + Math.cos(to + k) * ALICANTO.near), y = Math.round(me.y + Math.sin(to + k) * ALICANTO.near); if (api.canStand(x, y) && !api.blocked(me.x, me.y, x, y) && !api.blocked(f.x, f.y, x, y)) { l.x = x; l.y = y; break; } }

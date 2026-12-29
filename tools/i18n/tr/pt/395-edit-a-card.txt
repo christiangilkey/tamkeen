@@ -1,0 +1,3 @@
+311f6b56	Editar um cartão
+6deeecc8	Toque em qualquer texto para editá-lo. Mantenha pressionada uma palavra da frase para destacá-la.
+8b589581	Toque em qualquer texto do verso para editá-lo. Segure uma palavra da frase para destacá-la.

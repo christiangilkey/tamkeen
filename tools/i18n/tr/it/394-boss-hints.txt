@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	L'asta gli ha ributtato il fulmine!
+a574cb2d	Ormai sa quell'attacco a memoria.
+9bd22d79	Solo un cespuglio!
+88b7ae8d	Le è sfuggito il suo vero viso.
+28b53860	Un pezzo in meno!
+5190ee04	È magro e affamato. E se mangiasse a sazietà?
+895b8b12	Finché ha fame, quasi non sente i colpi.
+cc5e9a4b	Vuole il suo oro. Un colpo lo allontana dal cibo.
+5d2d6f0f	Sta' lontano dall'oro e fallo mangiare. Quando quasi non cammina, colpisci!
+b08e0c6d	È rimasto affamato e svelto. La prossima volta, prima fallo mangiare.
+21de596b	Pieno d'oro quasi non cammina, e ogni colpo vale di più.
+effcee77	Si vedono solo le impronte. Come prendi ciò che non vedi?
+a1771a38	Ha una gamba malata. Pesta la sua ultima impronta e inciampa.
+ea0fb4ea	Afferra dove si trova. Se non prende nulla, cade e il cappello rotola.
+67f59730	Pesta l'ultima impronta, esci dal cerchio, poi corri a prendergli il cappello!
+3efd80b3	Si è nascosto sotto il cappello. La prossima volta, fallo cadere e prendilo.
+63beaf30	Il cappello lo nasconde. Ogni cappello che gli togli gli costa caro.
+3afe4af7	Una gamba sola, e ogni passo è un tuono. Sai tenere il suo ritmo?
+be277fd4	Ogni volta che atterra, manda un anello di tuono sul terreno.
+dee60a54	Un anello che passa senza toccarti torna indietro e lo ferisce.
+8f0b26f6	Fa' passare ogni anello senza farti toccare. Poi torna e lo ferisce!
+c25ddc7a	Il suo tuono ti ha preso. La prossima volta, non farti toccare.
+21b68e17	Salta quando arriva ogni anello. Poi torna e lo ferisce!
+0ba28bc4	Ogni anello ha un varco. Stai nel varco mentre passa. Poi torna e lo ferisce!
+89eb5a90	Ha le zampe più corte da un lato. Sa correre nei due sensi?
+a17e4545	Ti corre intorno, sempre nello stesso verso.
+1122ec33	Se esci dal suo cerchio, deve girarsi.
+5f20ea94	Esci dal suo cerchio! Prova a girarsi e cade. Poi colpisci!
+07e68e75	Ti ha girato intorno. La prossima volta, esci subito dal cerchio.
+54148e76	Quando deve girarsi, le zampe corte lo tradiscono.
+418a3082	Ha la pelle spessa. Cosa c'è qui di più duro?
+20a2c3ad	Carica a lungo e dritto, e non sa fermarsi.
+6c55ccdd	Se urta una pietra eretta, gli cade sulla schiena.
+b572c6f9	Metti una pietra dietro di te. Quando carica, scansati: ci va contro!
+5acfe30e	Ha la pelle spessa. La prossima volta, fallo sbattere contro le pietre.
+adcbb374	Sbattere su una pietra lo ferisce più di ogni colpo.
+b07d9fc9	Niente più pietre. Togliti dalla sua linea e colpiscilo dopo ogni carica!
+a5963c9d	Niente corpo, solo una fiamma blu in una lampada. Dove può andare?
+a8ee04c4	Colpisci la lampada che brucia blu, e si spegne.
+e6b0dc2c	La fiamma vola in un'altra lampada. Se tardi, ne riaccende una spenta.
+5edd5240	Spegni la lampada blu a ogni mossa. All'ultima è in trappola: colpisci!
+9886e0f6	Gli restava sempre una lampada. La prossima volta, spegnile in fretta.
+f6b3a951	Con una sola lampada, non sa dove andare.
+c51a5517	Si beve tutta la pozza. Cosa resta lì per terra?
+a4770ec5	Quando l'acqua va via, restano pesci per terra.
+eef55c5f	Un pesce in gola lo ferisce, e poi risputa meno acqua.
+1f86234a	Mentre beve, corri sui pesci: gli volano in bocca. Poi esci dal fondo!
+6db487e4	L'acqua è tornata tutta. La prossima volta, prima calciagli i pesci in bocca.
+d007b0f6	Ogni pesce in gola lo ferisce.
+5c9ef7ef	Due teste, e una sola è sveglia. E se l'altra si sveglia?
+0150cd6e	La testa sveglia quasi non sente i colpi.
+cb2b7c18	La testa che dorme si sveglia storta e morde l'altra.
+dea2abd9	Giragli intorno fino alla testa che dorme e colpiscila!
+6b2bb6e4	La testa sveglia ti aspettava. La prossima volta, va' da quella che dorme.
+117f3473	Colpisci la testa che dorme: si sveglia e morde l'altra.
+350e228d	Stai dove non c'è inchiostro. Quando salta, esci dal cerchio!
+11b13d35	Ha annotato il tuo ultimo attacco. Usane un altro!
+7529e75c	Ti viene dietro. Portalo sopra un pozzo d'inchiostro freddo!
+e34828c7	Metti una delle penne piantate tra te e lui!
+268df679	L'inchiostro sale. Entra in una delle luci!
+d7001922	Ti posa un vaso alle spalle. Quando ci corre, scansati!
+654fee54	Esci dal cerchio, poi torna nel varco. Colpisci da lì!
+f42e3df4	Ti sta ascoltando. Spostati, poi colpisci!
+c362891c	Ha il mantello lento da un lato. Colpiscilo da lì!
+1e93e8eb	Ha posato un vaso pieno accanto a sé.
+339b92e4	Rompi il vaso che ha posato!
+97f1f5a7	La penna che lancia si pianta a terra.
+37b84e63	Togliti dalla linea della penna. Poi strappala da terra!
+7e02de9d	L'inchiostro lascia un punto libero.
+5e9e0380	Raggiungi il punto libero prima dell'inchiostro!
+e9c85d18	Un disegno consumato: una gran bestia marina sulla sabbia asciutta, fuori dall'acqua. Vicino, qualcuno di piccolo.
+c74302b8	Mio cugino vide il grande pesce. Stava sulla sabbia, del tutto fermo.
+823ea44d	Il mare lo porta. Cos'è senza l'acqua?
+cd462571	In acqua sente meno ogni colpo.
+2509dde2	Salta dove sei tu. Quale terreno gli farebbe male?
+de1f512d	Stai sulla sabbia asciutta. Quando appare il cerchio, esci. Poi colpisci!
+78d8a01b	Sale il mare. Cerca sabbia asciutta!
+211bffa6	Dove si è schiantato, il mare copre la sabbia per un po'.
+5916588b	Ti salta ancora addosso. Trova un altro punto asciutto.
+578913d4	Stai su un punto asciutto. Quando appare il cerchio, esci. Poi colpisci!
+e76d9232	In acqua è forte. La prossima volta, fallo saltare sulla sabbia asciutta ed esci dal cerchio.
+ae53bb32	Arenato sulla sabbia asciutta, non può reagire.
+14ad1939	Un disegno consumato: un piccolo, salvo in un cerchio di luce. Il resto è buio.
+d4bce382	Se la grotta si fa buia, corri a una luce. I vecchi minatori facevano così.
+92022221	Il guscio è duro. Ma guarda cosa ne cade.
+56eda7c5	Ogni cristallo che cade lascia una luce a terra.
+504e29ff	Quando il guscio si apre, esce il buio. Si ferma alle luci.
+31de358f	Il guscio si apre: entra in una luce! Se il buio non trova nessuno, si crepa.
+77d6ed7d	Ora vuole spegnere le tue luci.
+de9d36ef	Si arrotola intorno a una luce per spegnerla.
+144a214c	Così arrotolato, si può buttare via dalla luce.
+572e5aca	Si arrotola su una luce: colpiscilo due volte! La luce resta e il guscio si crepa.
+05ca8b34	Il suo buio copre il suolo. La prossima volta, entra in una luce quando si apre.
+168d4e15	Il suo buio si ferma alle luci. Se non trova nessuno, il guscio si crepa.
+6967b939	Un disegno consumato: un grande orecchio ascolta da un lato. Piccole orme vanno dall'altro.
+5e8b6702	Zitto! Non ha occhi. Ma quando colpisci, sente dove sei.
+6388e791	Non ha occhi. Come fa a trovarti?
+24a4a591	Colpisce dove ti ha sentito.
+c4891cbc	Il tuo colpo vale di più mentre ascolta altrove.
+ab3e3d1e	Colpisci, fa' qualche passo, poi usa un altro attacco.
+28eb8b34	Ora sente anche i tuoi passi.
+112e09d7	Qui pendono catene. Tintinnano se le sfiori.
+0004488d	Una catena che suona vicino alle orecchie lo ferisce.
+252e562b	Fallo avvicinare a una catena. Poi sfiorala!
+3410a6ac	Ha sentito dov'eri. La prossima volta, colpisci e spostati subito.
+b12f87a3	Non ti vede. Un colpo da dove non ascolta vale di più.
+9fa1bbd0	Continua a muoverti. Sente dov'eri un attimo fa.
+210ee652	Un disegno consumato: una pagina piena di scritte e un punto pulito. Lì sta qualcuno di piccolo.
+770bea3e	Scrissi il mio nome su un punto pulito. Poco dopo c'era due volte.
+1db2f0dd	Cancella tutto. Cosa puoi fare con un punto pulito?
+d39ff8d4	Dove cancella il suolo, resta un vuoto bianco per un po'.
+16d78546	Un colpo dato da un vuoto bianco conta di nuovo.
+6751e6b7	Si stende e sbatte le sue pieghe.
+191a0698	La piega che sbatte resta pulita.
+740167c8	Un colpo dalla piega pulita conta di nuovo.
+aa769a5e	Scendi dalla piega che alza. Quando è giù, risali e colpisci!
+bb58d8e7	Ti ha cancellato. La prossima volta, colpisci dai vuoti bianchi.
+3dc3d565	Un colpo da un punto pulito conta di nuovo.
+bbe7bed4	Un disegno consumato: un gigante di rottami. Qualcuno di piccolo gli colpisce un lato e cade un pezzo.
+c7ffc593	Ho girato tutto intorno al mucchio. Ogni lato è diverso.
+b520ec13	Tanti rottami su una piccola scintilla. Reggerà tutto?
+81828ccd	I colpi su un lato spoglio fanno poco.
+b6ced261	Ogni pezzo pende dal suo lato.
+ae27939f	Va' sul lato dove pende ancora un pezzo e colpisci lì. Poi il prossimo!
+3981dbdd	La scintilla è uscita! Si nasconde tra i suoi rottami.
+0ab501a0	Corre da un rottame all'altro.
+19ff3d23	Colpiscila mentre è in un pezzo, e il pezzo si rompe.
+43a5a90d	Guarda in quale pezzo si infila. Colpiscila lì, prima che scappi!
+0e5697ec	I rottami hanno preso i colpi. La prossima volta, giragli intorno e stacca i pezzi.
+2d7cf135	Ogni pezzo si stacca dal suo lato.
+358cbfc8	Non ha più dove nascondersi. Colpiscila quando riprende fiato!
+6275ff9d	Un disegno consumato: due metà di un corpo. In mezzo aspetta qualcuno di piccolo.
+4a80bd68	Due metà, e ognuna salta sull'altra. Non restare in mezzo a lungo!
+acda40ad	Metà qui, metà là. E se le due metà si scontrassero?
+d4400e06	Salta proprio attraverso il punto dove sei.
+61eabbad	L'altra metà aspetta dall'altro tuo lato.
+80ee1146	Stai tra le due metà. Quando una salta, scansati. Si schiantano: colpisci!
+31e6d773	Ora la metà di nebbia ti sta lontana.
+534ff559	L'altra metà salta ancora dove sei.
+2bf345d7	E se saltasse dentro la metà di nebbia?
+bb247a89	Stai vicino alla metà di nebbia. Quando l'altra salta, scansati. Si schiantano: colpisci!
+1d415216	Le metà sono rimaste separate. La prossima volta, stai in mezzo e scansati al salto.
+7d30c879	Quando le metà si scontrano, per un po' non può reagire.
+a33a42d5	Un disegno consumato: una figura alta con una gran penna e tre vasi. Davanti a lui, qualcuno di piccolo.
+dfeef145	Dicono che ha preso i trucchi altrui. Ricordi cosa li batté?
+ef4e8a87	Tre vasi, un trucco in ognuno. L'hai già visto?
+995715c3	Usa un trucco del vaso aperto. Guarda cosa mette a terra.
+2551c0ad	È un trucco a cui sai rispondere.
+a8250973	Rispondi al trucco e una parola torna a casa. È ciò che gli fa più male.
+33d2783e	Combatte con trucchi rubati. La prossima volta, fa' ciò che li batté.
+bb5591b7	Ogni trucco a cui rispondi rimanda a casa una parola, e lui resta più debole.
+c31210c6	Conosci questo trucco: {0}. Cosa lo batté allora?
+7c9c3d4f	Un disegno consumato: una creatura, e di nuovo la stessa. Solo una ha l'ombra.
+1bb1e27d	Ho incontrato me stesso per strada. L'altro non aveva ombra.
+96a9a6f6	Ha preso la tua forma. Cosa ha imparato da te?
+73a3e3b2	Conosce il tuo attacco più usato, e le fa meno male.
+702dc77e	Dopo aver rimandato il tuo attacco, mostra un attimo il suo viso.
+98db4ea0	Cambia attacchi. Quando appare il suo viso, colpisci!
+c4642d91	Una delle due è solo un cespuglio. Guardale entrambe.
+e13a6cd1	Il cespuglio sta fermo. Lei non ci riesce.
+293024cc	Dove passa spuntano spine, e non ha ombra.
+80339dd3	Colpisci quella senza ombra!
+edcb89b6	Ha imparato il tuo attacco. La prossima volta, cambia e colpisci quando appare il suo viso.
+145f352f	Non ha ombra, e il suo viso appare dopo che ti copia.
+6ea54598	Un disegno consumato: un gigante in fiamme e qualcuno di piccolo. Tra loro il suolo è spaccato e fuma.
+4c6e61db	Brucia giorno e notte. Ma dove il suolo fuma, mai visto una fiamma.
+85d66624	È tutto fuoco. Cosa spegne un fuoco?
+3e913869	Si sono aperti soffioni a terra. Uno bolle quando lui si avvicina.
+d729fe9c	Un soffione che scoppia sotto di lui spegne il fuoco.
+8cc21860	Metti un soffione tra te e lui. Ti segue lì sopra e scoppia. Poi colpisci!
+ef25461f	Ora gira intorno ai soffioni.
+ea8a4858	Ma salta dove sei tu.
+79362a9c	E se atterrasse su un soffione?
+1b2b0f41	Stai su un soffione. Al cerchio, esci. Lui ci atterra e scoppia. Poi colpisci!
+387351aa	Il fuoco non si è quasi spento. La prossima volta, portalo sui soffioni.
+b64e781b	Il vapore spegne il fuoco, e allora ogni colpo vale di più.
+f5f4cbfa	Un disegno consumato: un fulmine colpisce un'asta di ferro e torna. Dietro c'è un piccolo.
+154dda07	Mettemmo quelle aste tanto tempo fa. I fulmini le preferiscono a noi.
+514f8924	Lancia fulmini. Cosa cerca un fulmine?
+f9af9606	Guarda le aste di ferro. Una può catturare il suo fulmine.
+d71bc39c	Un'asta tra voi gli ributta il fulmine.
+61191708	Stai dietro un'asta dritta, in linea con lui, e aspetta il fulmine!
+51d3b5d6	Strappa le aste e le lancia!
+5a977008	L'asta che lancia resta in piedi dove cade.
+89e569f5	Può catturare ancora un fulmine.
+37924d80	Scansa l'asta che lancia. Poi mettiti dietro e aspetta il fulmine!
+a3f361e8	Il fulmine ti ha trovato. La prossima volta, tieni un'asta tra voi.
+4b9bb5c8	Un'asta tra voi gli ributta il fulmine. Lo ferisce più di ogni colpo.
+071b584f	Un disegno consumato: una grande figura di pietra ascolta. Qualcuno di piccolo le legge una pietra accesa.
+90d425be	Non è arrabbiato. È solo triste che nessuno gli legga più.
+f8adb7a5	Aspetta qui da tanto. Cosa aspetta?
+fde8fb54	Una delle vecchie pietre intorno si illumina.
+246e4d14	Vuole risentire le sue antiche parole.
+06366baa	Va' alla pietra accesa e leggila. Giusto o sbagliato, ascolta!
+92688d52	Non può più camminare. Le mani colpiscono ancora.
+47626796	Quando la mano cala, resta un attimo a terra.
+4e90b6be	Su quella mano ci sono parole antiche.
+9cdee51a	Scansa la mano. Quando è a terra, torna a leggerla!
+2aaa5ba5	Nessuno gli ha letto. La prossima volta, va' alla pietra che si illumina.
+4a316f72	Vuole solo risentire le sue antiche parole. Leggigliele.
+3507c9d9	Il Muffle sussurra: «{0}»
+2f5638fc	Ciò che ha fatto più male: {0}.
+406c52d3	Un aiuto più chiaro
+0edcf6fd	Suggerimenti in lotta:
+cd48285e	Guardiani
+7cf39881	Punto debole: non ancora scoperto.
+b6679536	Vuoi la risposta chiara? Metti in pausa e premi Suggerimento.
