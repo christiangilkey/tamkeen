@@ -4,10 +4,11 @@
 // own sockets.
 
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
-import { eggArt, newDir, newLook } from "./creatureart.js";
+import { eggArt, newDir, newLook, shirtsFit } from "./creatureart.js";
 import { beastOf } from "./genome.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
-import { finishSkin, paintSkin, readMap, skinAlive } from "./skins.js";
+import { PALETTE, finishSkin, paintSkin, readMap, skinAlive } from "./skins.js";
+import { clothOf, layShirt } from "./shirtfit.js";
 import { DARK_SHARE, darkShare, rimPixels } from "./darkrim.js";
 import { hitRim, lightenBody } from "./hitlook.js";
 import { appAway } from "./away.js";
@@ -529,6 +530,28 @@ async function shirtedFrames(sheet, name, form, look) {
   return c;
 }
 
+/** The fabric of the shirt a new look wears cut to fit (shirtfit.js; prototype "creature_shirts"), or null: then it wears
+ * it as before (shirtedFrames), or has none on. */
+const fittedCloth = (form, look) => (form.shirt && form.key.startsWith("new/") && shirtsFit() ? clothOf(look.equipped && look.equipped.shirt) : null);
+
+/** Animation `name`'s frames (`sheet`, kept under `id`) in the shirt cut to fit them. The creature's mane, wings and
+ * near legs are left free by the mask itself, so nothing is drawn again on top. */
+async function fittedFrames(sheet, name, form, look, id) {
+  if (!sheet) return sheet;
+  const key = `${id}|fit|${look.equipped.shirt}`, kept = keptSkin(key);
+  if (kept) return kept;
+  const map = await loadImage(`${form.dir}${name}_fit_shirt.png`), ch = form.anims.cell[1];
+  if (!map || map.width !== sheet.width || map.height !== ch * 3) return sheet;
+  const c = document.createElement("canvas");
+  c.width = sheet.width; c.height = sheet.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(sheet, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  layShirt(data.data, c.width, ch, pixelsOf(map), clothOf(look.equipped.shirt), PALETTE);
+  ctx.putImageData(data, 0, 0);
+  return keepSkin(key, c);
+}
+
 // A drawing that carries things of its own (Minairó: a needle in the paw, a case on the back) makes room for what it is
 // given to hold or to wear there: <name>_cuts.png marks, in three colours (tools/game_art/anim.py CUTS), what goes when
 // it holds something, what goes when it wears something on its back, and what that hangs in front of (its tail).
@@ -844,7 +867,8 @@ export async function composeCreature(look, pose = {}) {
   const name = neck && b.anims[`${act}_bare`] ? `${act}_bare` : act;
   const anim = b.anims[name];
   const frame = Number.isInteger(pose.frame) && act === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
-  const whole = await shirtedFrames(await sheetOf(b, name, look), name, b, look);
+  const cloth = fittedCloth(b, look), bare = await sheetOf(b, name, look);
+  const whole = cloth ? bare : await shirtedFrames(bare, name, b, look);
   const worn = {};
   for (const slot of Object.keys(SLOTS)) {
     const id = look.equipped && look.equipped[slot];
@@ -857,7 +881,10 @@ export async function composeCreature(look, pose = {}) {
 
   // (its own needle, case... make room for what it is given: only a drawing that says so has a cuts picture)
   const cuts = b.cuts && whole && (worn.held || worn.back) ? await loadImage(`${dir}${name}_cuts.png`) : null;
-  const sheet = cuts ? cutFrames(whole, cuts, ["held", "back"].filter((s) => worn[s]), `${dir}${name}|${JSON.stringify([tint, b.shirt && look.equipped.shirt])}`, skinOf(look)) : whole;
+  const gone = ["held", "back"].filter((s) => worn[s]), id = `${dir}${name}|${JSON.stringify([tint, !cloth && b.shirt && look.equipped.shirt])}`;
+  const free = cuts ? cutFrames(whole, cuts, gone, id, skinOf(look)) : whole;
+  // (a shirt cut to fit goes on last: it covers what has made room, and no hole is cut in it)
+  const sheet = cloth ? await fittedFrames(free, name, b, look, `${id}|${cuts ? gone.join() : ""}`) : free;
 
   const [ox1, oy0] = beastOrigin(b);
   // (a blow that reaches beyond the frame gets a wider one, by as much on both sides: its middle stays where it was)

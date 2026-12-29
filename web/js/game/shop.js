@@ -225,6 +225,7 @@ function itemToBuy(game, it, changed, repaint) {
     text: it.slot === "decor" ? "For looks only. It goes out in the habitat straight away."
       : wearProblem(game.creature, it) === "wings" ? "For looks only. Your creature has wings of its own, so it can't wear things on its back. It goes in your bag for another creature."
       : wearProblem(game.creature, it) === "egg" ? "For looks only. Eggs only wear hats and things on the back, so it goes in your bag until your egg hatches."
+      : wearProblem(game.creature, it) === "shirt" ? "For looks only. Your creature has no place for a shirt. It goes in your bag for another creature."
       : "For looks only. It goes on straight away.",
     note: needCoins(game, it.price),
     buttons: [
@@ -366,6 +367,7 @@ function itemInBag(game, it, changed, repaint) {
       title: it.name, ...itemPic(game, it),
       facts: [fact("Kind", KIND[it.slot]), fact("Now", decor ? (on ? "Out in the habitat" : "Put away") : on ? "Wearing" : "In your bag")],
       note: cant === "wings" ? "Your creature has wings of its own, so it can't wear things on its back. Another of your creatures can."
+        : cant === "shirt" ? "Your creature has no place for a shirt. Another of your creatures can wear it."
         : cant === "egg" ? "Eggs only wear hats and things on the back. Your creature can wear this once it hatches." : "",
       buttons: [
         { word: "Give", pic: icon("gift"), run: () => { d.close(); gift("item", it.id, () => { changed(); repaint(); }); } },

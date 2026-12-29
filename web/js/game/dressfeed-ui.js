@@ -41,13 +41,16 @@ const SLOT_WORD = { hat: "Hat", face: "Face", neck: "Neck", held: "Held", back: 
 const isEggNow = (c) => formOf(c).id === "egg";
 /** Which slots this creature uses: an egg only the hat and the back. */
 export const slotsFor = (c) => (isEggNow(c) ? ["hat", "back"] : ORDER);
-/** Why it can't wear anything in `slot` at all: "wings" for the back of a creature with wings of its own, else "". */
+/** Why it can't wear anything in `slot` at all: "wings" for the back of a creature with wings of its own, "shirt" for
+ * one with no place for a shirt, else "". */
 export function slotProblem(c, slot) {
-  if (slot !== "back" || isEggNow(c)) return "";
-  // (any back item tells: rules.wearProblem says "wings" for every one of them on a winged creature)
-  const anyBack = { id: "back/x", slot: "back" };
-  return wearProblem(c, anyBack) === "wings" ? "wings" : "";
+  if ((slot !== "back" && slot !== "shirt") || isEggNow(c)) return "";
+  // (any item of the slot tells: rules.wearProblem says the same for every one of them)
+  return wearProblem(c, { id: `${slot}/x`, slot });
 }
+/** The same in words: under the slot, and in full. */
+const NO_WORD = { wings: "Own wings", shirt: "No shirts" };
+const NO_TEXT = { wings: "It has wings of its own, so nothing goes on its back.", shirt: "It has no place for a shirt." };
 
 /** The picture of the creature out, as big as the sheet has room for. */
 const bigPicture = (c, size) => (isEggNow(c) ? eggPicture(c, Math.round(size * 0.55), "px-icon") : portrait(c, size));
@@ -74,11 +77,11 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       const it = on[s] ? itemById(on[s]) : null;
       const b = h(`<button type="button" class="df-slot${it ? " worn" : ""}${s === lastSlot ? " picked" : ""}${no ? " no" : ""}">
         <span class="df-slot-pic">${no ? icon("ui/slot_empty", 24) : it ? art(it, 40) : icon("ui/slot_empty", 24)}</span><span class="df-slot-word"></span></button>`);
-      b.querySelector(".df-slot-word").textContent = no ? t("Own wings") : t(SLOT_WORD[s]);
+      b.querySelector(".df-slot-word").textContent = no ? t(NO_WORD[no]) : t(SLOT_WORD[s]);
       b.setAttribute("aria-pressed", s === lastSlot ? "true" : "false");
-      if (no) b.title = t("It has wings of its own, so nothing goes on its back.");
+      if (no) b.title = t(NO_TEXT[no]);
       b.onclick = () => {
-        if (no) { toast(t("It has wings of its own, so nothing goes on its back.")); return; }
+        if (no) { toast(t(NO_TEXT[no])); return; }
         lastSlot = s; sfx("tick"); paint();
       };
       (i < half ? left : right).append(b);
@@ -244,11 +247,11 @@ export function lockedColouring(c, o) {
   });
 }
 
-/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", or wings of its own. */
+/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", wings of its own, or no place for a shirt. */
 function cantWear(c, it, why) {
   popup(t(it.name), h(art(it, 96)), (body) => {
     body.append(note(why === "egg" ? "Eggs wear a hat and something on the back. Everything else waits until it hatches."
-      : "It has wings of its own, so nothing goes on its back."));
+      : NO_TEXT[why]));
   });
 }
 

@@ -7,7 +7,7 @@
 
 import { BEASTS } from "./beasts.js";
 import { NEW_LOOKS } from "./beasts_new.js";
-import { newDir, newLook } from "./creatureart.js";
+import { newDir, newLook, noShirt } from "./creatureart.js";
 import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arenaArtFiles } from "./battlemap.js";
 import { FISH, FISH_ART, REMADE_FISH, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
@@ -72,7 +72,8 @@ export const beastLayers = (look) => {
   return [...names.map((n) => [n, [cw * look.anims[n].frames, ch * 2]]),
     ...(look.marks ? names.map((n) => [`${n}_skin`, [cw * look.anims[n].frames, ch * 6]]) : []), // (what a skin is painted by: skins.js)
     ...(look.cuts ? names.map((n) => [`${n}_cuts`, [cw * look.anims[n].frames, ch]]) : []),
-    ...(look.shirt ? names.map((n) => [`${n}_shirt`, [cw * look.anims[n].frames, ch]]) : [])];
+    ...(look.shirt ? names.map((n) => [`${n}_shirt`, [cw * look.anims[n].frames, ch]]) : []),
+    ...(look.shirt && look.marks ? names.map((n) => [`${n}_fit_shirt`, [cw * look.anims[n].frames, ch * 3]]) : [])]; // (a new look's shirt, cut to fit: shirtfit.js)
 };
 
 // Body plans: they set a creature's battle stats and one move. (`legs`/`arms`/`wings`/`hover` were for the
@@ -218,7 +219,8 @@ const WEARABLES = {
 // (The wings among the back items are marked `wings: true` above: an egg wears them as a pair, render.dressEgg.)
 /** Can a creature of kind `beastId` (beasts.js) wear item `it`? Everything, except on its back when it has wings. */
 // (Its new look, prototype "creatures_new_art", may have lost its wings.)
-export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && (newLook(b.id) || b).wings));
+export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && (newLook(b.id) || b).wings))
+  && !(it && it.slot === "shirt" && noShirt(beastId)); // (and no shirt on one with no place for it: Amabie)
 /** Can an egg wear item `it`? A hat and anything on the back (the owner: "because that's funny"). */
 export const eggCanWear = (it) => !!it && (it.slot === "hat" || it.slot === "back");
 export const ITEMS = Object.entries(WEARABLES).flatMap(([slot, list]) =>
