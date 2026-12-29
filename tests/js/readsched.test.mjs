@@ -12,7 +12,7 @@ import { states, uidOf } from "../../web/js/review/deck.js";
 import { learner } from "../../tools/reading_sim.mjs";
 
 const { candidates, emptyStore, noteAnswer, noteTap, readStore, trimStore, MAX_WORDS } = readcheck;
-const { FROM_LEVEL, SHARE_MAX, SHARE_STEP, checksFor, cleanShare, isOwed, noteReading, owedAfter, perCard, readingPlan, readingState } = readsched;
+const { DEFAULT_SHARE, FROM_LEVEL, SHARE_MAX, SHARE_STEP, checksFor, cleanShare, isOwed, noteReading, owedAfter, perCard, readingPlan, readingState } = readsched;
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const DAY = 86400000;
 const word = (uid) => ({ uid, id: uid, text: uid, meaning: `meaning of ${uid}`, sentence: `the ${uid} here`, translation: "" });
@@ -28,17 +28,28 @@ test("two prototypes with dates, each with its own switch; the two they took the
 });
 
 // ---------- how many ----------
-test("the share: whole steps of 5 from 0 to 50%, and the old setting kept at about the rate it had", () => {
+test("the share: whole steps of 5 from 0 to 50%, 30% until the learner chooses, and More often kept at about the rate it had", () => {
   assert.deepEqual([SHARE_MAX, SHARE_STEP], [50, 5]);
   assert.deepEqual([0, "15", 12, 13, 50, 51, 100, -5].map((x) => cleanShare(x)), [0, 15, 10, 15, 50, 50, 50, 0]);
   assert.deepEqual([null, "", "x", undefined, NaN].map((x) => cleanShare(x, 15)), [15, 15, 15, 15, 15]);
-  assert.deepEqual(FROM_LEVEL, { off: 0, few: 5, more: 15 });
+  assert.equal(DEFAULT_SHARE, 30, "the owner, 2026-12-28");
+  assert.equal(cleanShare(null), 30);
+  assert.deepEqual(FROM_LEVEL, { off: 0, few: 30, more: 15 });
   assert.deepEqual(Object.keys(FROM_LEVEL), Object.keys(readcheck.LEVELS));
-  for (const [level, share] of Object.entries(FROM_LEVEL)) {
-    const was = readcheck.LEVELS[level] ? 1 / readcheck.LEVELS[level] : 0;
-    assert.ok(Math.abs(perCard(share) - was) < 0.02, level);
-  }
+  assert.ok(Math.abs(perCard(FROM_LEVEL.more) - 1 / readcheck.LEVELS.more) < 0.02);
   assert.deepEqual([5, 10, 15, 20, 30, 50].map((x) => checksFor(x, 20)), [1, 2, 4, 5, 9, 20], "what the setting says of 20 cards");
+});
+
+test("the default reaches those who never chose; a moved slider, Off and More often stay as they were", () => {
+  const had = globalThis.localStorage, kept = new Map();
+  globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+  try {
+    const share = (level, slider) => { kept.clear(); if (level) readcheck.setReadingLevel(level); if (slider !== undefined) readsched.setReadingShare(slider); return readsched.readingShare(); };
+    assert.equal(share(), 30);
+    assert.equal(kept.size, 0, "reading it writes nothing: the default stays a default");
+    assert.deepEqual([share("off"), share("more"), share("few")], [0, 15, 30]);
+    assert.deepEqual([share(null, 5), share("few", 10), share("more", 0), share("off", 50)], [5, 10, 0, 50]);
+  } finally { globalThis.localStorage = had; }
 });
 
 /** `days` sessions of `n` cards at `share`: the answers after which a check came, day by day. `ready`: is there a word? */

@@ -26,15 +26,18 @@ export const SHARE_KEY = "reviewReadingShare";
 export const OWED_KEY = "tamkeenReadingOwed";
 export const SHARE_MAX = 50;   // (never more than half: the normal cards are what the schedule is made from)
 export const SHARE_STEP = 5;
-/** What the setting before it becomes: about as many as it gave (1 in 16 cards, and 1 in 7). */
-export const FROM_LEVEL = { off: 0, few: 5, more: 15 };
+/** Until the learner chooses one (the owner, 2026-12-28; it was 5): about 9 on top of every 20 normal cards. */
+export const DEFAULT_SHARE = 30;
+/** What the setting before it becomes. "A few" was what everybody had, so it is today's default; whoever chose Off or
+ * More often keeps that (More often: about as many as it gave, 1 in 7). */
+export const FROM_LEVEL = { off: 0, few: DEFAULT_SHARE, more: 15 };
 
 /** The learner's calendar day now, as the review log counts days. */
 export const readingDay = () => dayNumber();
 
 // ---------- how many ----------
 /** A share as it is kept, in whole steps from 0 to SHARE_MAX; `other` for anything that isn't a number. */
-export function cleanShare(raw, other = FROM_LEVEL.few) {
+export function cleanShare(raw, other = DEFAULT_SHARE) {
   if (raw === null || raw === "" || !Number.isFinite(Number(raw))) return other;
   return Math.min(SHARE_MAX, Math.max(0, Math.round(Number(raw) / SHARE_STEP) * SHARE_STEP));
 }
@@ -51,7 +54,7 @@ export const owedAfter = (owed, share) => Math.min(1, Math.max(0, owed)) + perCa
 /** Is a whole check earned? (19 cards at 5% make one: the sum is rounded.) */
 export const isOwed = (owed, share) => share > 0 && owed > 1 - 1e-6;
 
-/** The learner's share on this device; until they choose one, what their old setting comes to. */
+/** The learner's share on this device; until they choose one, what their old setting comes to (DEFAULT_SHARE without one). */
 export function readingShare() {
   const old = FROM_LEVEL[readingLevel()];
   try { return cleanShare(localStorage.getItem(SHARE_KEY), old); } catch { return old; }
