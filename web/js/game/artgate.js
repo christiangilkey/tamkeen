@@ -10,6 +10,8 @@
 // A new level picture: put its name here. tests/js/artgate.test.mjs fails until it is here, or in the list of today's live
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
+import { roomArtFiles } from "./collectorart.js";
+import { miniArtFiles } from "./advmini-art.js";
 import { feature } from "../prototype.js";
 import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
@@ -146,6 +148,8 @@ wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bu
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
 for (const f of ["marid", "ifrit", "silat"].flatMap((id) => bossArtFiles(id))) WAITS.set(f, ["adv_boss_art", "raid_boss_art"]); // (raid bosses as well: raidstrips-draw.js)
+for (const f of roomArtFiles()) WAITS.set(f, ["adv_collector_room"]); // (the Word Collector's jar, quill and ink: collectorart.js)
+for (const f of miniArtFiles()) WAITS.set(f, ["adv_mini_art"]); // (the mini bosses' drawn pictures: advmini-art.js)
 for (const f of raidArtFiles()) WAITS.set(f, ["raid_boss_art"]); // (raidbossart.js)
 WAITS.set("boss/papyrus_serpent/stand.png", ["adv_boss_art", "raid_boss_art"]); // (his one picture for the lists: raidpic.js)
 for (const f of HELD) WAITS.set(f, []);

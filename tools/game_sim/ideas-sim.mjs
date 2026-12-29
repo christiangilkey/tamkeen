@@ -121,7 +121,7 @@ const BEATEN = args.includes("--beaten") ? args[args.indexOf("--beaten") + 1].sp
 /** What the run has beaten before the Archive: as asked, else three of the nine, others with each seed. */
 const beatenBy = (seed) => Object.fromEntries((BEATEN || [0, 1, 2].map((k) => NINE[(seed * 4 + k * (1 + (seed % 2))) % NINE.length])).map((k) => [k, 1]));
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
-  const on = { bossIdeas: ideas, ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on), ...(AREA === "archive" ? { run: { beaten: beatenBy(seed) } } : {}) });
+  const on = { bossIdeas: ideas, ...(ideas && args.includes("--showings") ? { showings: true } : {}), ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on), ...(AREA === "archive" ? { run: { beaten: beatenBy(seed) } } : {}) });
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
   let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
   for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {

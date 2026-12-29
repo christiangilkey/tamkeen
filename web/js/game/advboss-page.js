@@ -12,6 +12,7 @@
 // Few cards: the same word may be written again and again, and counts the same. No card (a free attack, a burn): a pen
 // stroke. No screen code. Drawing: advboss-dress.js. Today's fight stays in advfoes.js (`mines`).
 import { HIT_UP, once, pending, row } from "./advmini-kit.js";
+import { SHOW, showing, toShow } from "./bossshows.js";
 
 const HIT_R = 5; // (crowdbattle.js HIT_R: how far round a creature's middle it is hit)
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
@@ -118,14 +119,15 @@ export const PAGE_ROLES = {
     // it rubs out the floor every other time; between, ruled lines or a fold
     const rest = ["margin_lines", "page_fold"], id = s.last !== "page_rub" ? "page_rub" : rest[(s.n = (s.n || 0) + 1) % 2];
     s.last = id; api.attack(id);
+    if (id === "page_rub" && toShow(a, s)) showing(a, f, s, SHOW.rubS);
   } },
 };
 export const PAGE_AFTER = {
   /** Where it rubbed, the floor is blank for a while. */
   page_rub: { landed({ f, z, api }) {
     const s = mem(f);
-    s.gaps.push({ id: z.id, x: z.x, y: z.y + HIT_UP, r: PAGE.gapR, at: api.time, until: api.time + PAGE.gapS, left: PAGE.holds });
-    if (s.gaps.length > PAGE.gaps) s.gaps.shift();
+    s.gaps.push({ id: z.id, x: z.x, y: z.y + HIT_UP, r: PAGE.gapR, at: api.time, until: api.time + (z.shows ? SHOW.gapS : PAGE.gapS), left: PAGE.holds, ...(z.shows ? { waits: true } : {}) });
+    if (s.gaps.length > PAGE.gaps) s.gaps.splice(s.gaps.findIndex((g) => !g.waits), 1);
   } },
   page_half: { landed({ f, z, api }) {
     const s = mem(f);
@@ -177,6 +179,7 @@ export const PAGE_HURT = {
     fill(f, f.hp - ctx.dmg, word, false);
     if (!(g || lies) || f.hp <= ctx.dmg) return;
     s.echoes.push({ at: T + PAGE.echoAt, dmg: ctx.dmg * PAGE.echo, w: word, x: me.x, y: me.y });
+    if (g && g.waits) { g.waits = false; g.until = T + PAGE.gapS; }
     if (lies && --s.clean.left <= 0) s.clean = null;
     if (g && --g.left <= 0) { v.floor.push({ x: g.x, y: g.y, w: word, at: T }); if (v.floor.length > 8) v.floor.shift(); } // (the floor is back, with the word on it)
     once(s, "toldEcho", () => { if (!a.met.has("blank_page")) api.event({ kind: "say", text: "Your word echoes, and is written twice!", taught: "blank_page" }); });

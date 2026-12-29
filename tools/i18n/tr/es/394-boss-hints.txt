@@ -163,7 +163,7 @@ e13a6cd1	El arbusto se queda quieto. Ella no puede.
 80339dd3	¡Golpea a la que no tiene sombra!
 edcb89b6	Aprendió tu ataque. La próxima, usa otros y golpea cuando se vea su cara.
 145f352f	No tiene sombra, y su cara se ve después de copiarte.
-6ea54598	Un dibujo gastado: un gigante en llamas y alguien pequeño. Entre ellos, el suelo agrietado echa vapor.
+2af9b036	Un dibujo gastado: un gigante en llamas, alguien pequeño y una grieta que echa vapor entre ellos. Sobre la grieta, su fuego se apaga.
 4c6e61db	Arde día y noche. Pero donde el suelo humea, nunca vi llamas.
 85d66624	Es puro fuego. ¿Qué apaga un fuego?
 3e913869	Se han abierto respiraderos en el suelo. Uno hierve cuando él se acerca.
