@@ -127,7 +127,11 @@ const formBy = (lines, re) => { const hits = [...new Set(lines.filter(([, l]) =>
 /** Up to two forms the file lists with a line that matches, as they are shown: "plurals, plurals". */
 const listed = (lines, re, n = 2) => [...new Set(lines.filter(([, l]) => re.test(l)).map(([f]) => f))].slice(0, n);
 /** A plural the entry itself doesn't give, from the file's list of forms ("maisons: plural of maison"). */
-const pluralFrom = (out, lines) => { if (!out.plural) { const p = listed(lines, /^plural of /, 2); if (p.length === 1) out.plural = p[0]; } };
+const pluralFrom = (out, lines, shown = "") => {
+  // (the entry names only an unusual one: Catalan home, hòmens; the ordinary one, homes, first)
+  if (out.plural && shown && !out.plural.includes(`${shown}s`) && lines.some(([f, l]) => f === `${shown}s` && /^plural of /.test(l))) out.plural = `${shown}s, ${out.plural.split(", ")[0]}`;
+  if (!out.plural) { const p = listed(lines, /^plural of /, 2); if (p.length === 1) out.plural = p[0]; }
+};
 /** The same for an adjective: its feminine, and "grands, grandes". */
 function agreeing(out, lines, rows = []) {
   const f = listed(lines, /^feminine singular of |^feminine of /, 2), mp = listed(lines, /^masculine plural of /, 2), fp = listed(lines, /^feminine plural of /, 2);
@@ -185,6 +189,8 @@ const JA_A = { う: "わ", く: "か", ぐ: "が", す: "さ", つ: "た", ぬ: 
 
 const RULES = {
   ar: {
+    // (كِبَار is what people say; كُبَرَاء after it)
+    adj({ out, rows }) { const all = [...rows.filter((r) => r[0] === "common plural"), ...rows.filter((r) => r[0] === "masculine plural")]; if (all.length) out.plural = all.slice(0, 2).map(noted).join(", "); },
     verb({ out, root, shown, rows }) {
       const does = rows.find((r) => r[0] === "active participle"), done = rows.find((r) => r[0] === "passive participle");
       if (does || done) out.agent = [does, done].filter(Boolean).map(noted).join(", ");
@@ -205,7 +211,7 @@ const RULES = {
     },
   },
   de: {
-    verb({ out, words, shown }) {
+    verb({ out, words, shown, card }) {
       const strong = words.some((w) => /strong|irregular|preterite-present/.test(w));
       delete out.type;
       if (strong) out.type = "irr"; else if (words.includes("weak")) out.type = out.past && !/te( |$)/.test(out.past) ? "irr" : "reg";
@@ -219,6 +225,11 @@ const RULES = {
       const aux = (out.auxiliary || "").split(/,\s*/).filter(isUml);
       if (out.participle && aux.length) { out.participle = `${aux.map((a) => (a === "sein" ? "ist" : "hat")).join(" / ")} ${out.participle.split(",")[0]}`; delete out.auxiliary; }
       if (out.past_subjunctive) out.past_subjunctive = `er ${out.past_subjunctive.split(",")[0]}`;
+      // (a card with sich, sich freuen: er freut sich, hat sich gefreut)
+      if (/^sich\s/i.test(String(card.text || "").trim())) {
+        for (const x of ["third_person", "past", "past_subjunctive"]) if (out[x]) out[x] = out[x].replace(/^(er \S+)/, "$1 sich");
+        if (out.participle) out.participle = /^(hat|ist)/.test(out.participle) ? out.participle.replace(/^(hat|ist)( \/ (hat|ist))?/, "hat sich") : out.participle;
+      }
     },
     noun({ out, words, shown }) {
       delete out.article; delete out.exception;
@@ -231,7 +242,9 @@ const RULES = {
     adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = out.compare.split(", ")[0] + (b ? `, ${b}` : ""); },
   },
   fr: {
-    verb({ out, lines, shown, rows }) {
+    verb({ out, lines, shown, rows, card }) {
+      // (a card with se or s', se souvenir: je me souviens, je me suis souvenu)
+      const self = /^(se\s|s['’])/i.test(String(card.text || "").trim());
       const p1 = row(rows, "present (je)") || formBy(lines, /^first(\/(second|third))?-person singular present indicative/), part = row(rows, "past participle") || formBy(lines, /^past participle/);
       const nous = row(rows, "present (nous)") || formBy(lines, /^first-person plural present indicative/), fut = row(rows, "future (je)") || formBy(lines, /^first-person singular future/);
       const sub = row(rows, "present subjunctive (je)");
@@ -239,12 +252,13 @@ const RULES = {
       const type = romanceType("fr", shown, { present: p1, participle: part, subjunctive: sub, future: fut });
       if (type) out.type = type;
       const base = shown.replace(/(er|ir|re|oir)$/, "");
-      if (p1) out.present = `${vowel(p1) ? "j'" : "je "}${p1}${nous && !nous.startsWith(p1.replace(/[est]+$/, "")) ? `, nous ${nous}` : ""}`;
+      const je = (x) => (self ? `je ${vowel(x) ? "m'" : "me "}${x}` : `${vowel(x) ? "j'" : "je "}${x}`);
+      if (p1) out.present = `${je(p1)}${nous && !nous.startsWith(p1.replace(/[est]+$/, "")) ? `, nous ${self ? "nous " : ""}${nous}` : ""}`;
       delete out.auxiliary;
       const aux = row(rows, "auxiliary");
-      if (part) out.participle = aux && !/^s('|e )/.test(shown) ? `${aux === "être" ? "je suis" : "j'ai"} ${part}` : part; else delete out.participle;
-      if (sub) out.subjunctive = `que ${vowel(sub) ? "j'" : "je "}${sub}`;
-      if (fut && type === "irr" && accentsOff(fut) !== `${accentsOff(shown).replace(/e$/, "")}ai`) out.future = `${vowel(fut) ? "j'" : "je "}${fut}`; else delete out.future;
+      if (part) out.participle = self ? `je me suis ${part}` : aux && !/^s('|e )/.test(shown) ? `${aux === "être" ? "je suis" : "j'ai"} ${part}` : part; else delete out.participle;
+      if (sub) out.subjunctive = `que ${je(sub)}`;
+      if (fut && type === "irr" && accentsOff(fut) !== `${accentsOff(shown).replace(/e$/, "")}ai`) out.future = je(fut); else delete out.future;
       if (base === shown) delete out.type;
     },
     noun({ out, shown, rows, lines }) {
@@ -291,6 +305,9 @@ const RULES = {
       if (!f && words.includes("masculine or feminine")) out.feminine = `${shown} {same}`;
       if (mp) out.plurals = fp ? `${mp}, ${fp}` : mp;
       agreeing(out, lines, rows);
+      if (!out.feminine && /e$/.test(shown) && out.plurals === shown.replace(/e$/, "i")) out.feminine = `${shown} {same}`;
+      const own = { bello: ["bel, bell', bei, begli", "belli, belle"], quello: ["quel, quell', quei, quegli", "quelli, quelle"], buono: ["buon, buon'", ""], grande: ["gran", ""], santo: ["san, sant'", ""] }[shown];
+      if (own) { out.short = own[0]; if (own[1]) out.plurals = own[1]; }
     },
   },
   pt: {
@@ -323,7 +340,7 @@ const RULES = {
       if (out.past) out.past += " {p1}";
     },
     noun({ out, shown, rows, lines }) {
-      pluralFrom(out, lines);
+      pluralFrom(out, lines, shown);
       article(out, shown, "el", "la", "els", "les", (a, w) => (/^h?[aeiouàèéíòóú]/i.test(w) && !(a === "la" && /^h?[iu]/i.test(w)) ? "l'" : ""));
       partner(out, rows, "", "");
     },
@@ -440,7 +457,8 @@ const RULES = {
       if (object.length) out.other_focus = object.join(", ");
       delete out.type; void words;
     },
-    adj({ out, shown }) { out.linking = `${shown} nga`; },
+    // (Wolff marks the stress, dakò; nobody writes it)
+    adj({ out, shown }) { out.linking = `${accentsOff(shown)} nga`; },
   },
   th: {},
   la: {
@@ -455,7 +473,10 @@ const RULES = {
     adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = [out.compare.split(", ")[0], b].filter(Boolean).join(", "); },
   },
   zh: {
-    verb({ out, words, shown }) { if (words.includes("verb-object") && [...shown].length === 2) out.splits = [...shown].join(" … "); },
+    verb({ out, words, shown, card }) {
+      const w = String(card.text || "").trim();
+      if (words.includes("verb-object") && [...shown].length === 2) out.splits = [...(/^\p{Script=Han}{2}$/u.test(w) ? w : shown)].join(" … ");
+    },
     // (個／个: as the card is written)
     noun({ out, line, card, shown }) { if (out.measure && String(card.text || "").trim() !== shown && line === "") out.measure = out.measure.replace(/(\S+?)／(\S+?)(?=,|$)/g, "$2"); },
   },

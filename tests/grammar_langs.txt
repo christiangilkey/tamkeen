@@ -1,0 +1,87 @@
+# Grammar notes in every language but Spanish (tests/js/grammarlangs.test.mjs): the card's word = its meaning > what the
+# notes say, from the real files. Read through by hand, 2026-12-29; a second list agreed (GRAMMAR-NOTES.md, coverage).
+de
+das Haus=house > Neuter noun • Article: das Haus • Plural: die Häuser • Genitive: des Hauses
+fahren=to drive > Irregular verb • He / she: er fährt • Past: er fuhr • Past participle: hat / ist gefahren • Past subjunctive: er führe
+anfangen=to begin > Irregular verb • He / she: er fängt an • Past: er fing an • Past participle: hat angefangen • Splits up: fängt … an
+Herr=gentleman > Masculine noun • Article: der Herr • Plural: die Herren • Watch out: Adds -n or -en except as the subject • Genitive: des Herrn
+gut=good > Adjective • More, most: besser, am besten
+sich freuen=to be glad > Regular verb • He / she: er freut sich • Past: er freute sich • Past participle: hat sich gefreut
+die Leute=people > Noun • Article: die Leute • Watch out: Only used in the plural
+machen=to do > Regular verb • He / she: er macht • Past: er machte • Past participle: hat gemacht
+fr
+prendre=to take > Irregular verb • Present: je prends, nous prenons • Past participle: j'ai pris • Subjunctive: que je prenne
+aller=to go > Irregular verb • Present: je vais, nous allons • Past participle: je suis allé • Subjunctive: que j'aille • Goes with: aller à • Future: j'irai
+manger=to eat > Regular verb • Present: je mange • Past participle: j'ai mangé • Subjunctive: que je mange
+se souvenir=to remember > Verb • Present: je me souviens, nous nous souvenons • Past participle: je me suis souvenu • Goes with: souvenir de
+cheval=horse > Masculine noun • Article: un cheval • Plural: des chevaux • Male / female: une jument
+temps=time > Masculine noun • Article: un temps • Plural: des temps
+élève=pupil > Masculine or feminine noun • Article: un élève, une élève • Plural: des élèves
+beau=handsome > Adjective • Feminine: belle • Before a noun: bel • Plurals: beaux, belles
+maisons=houses > Feminine noun • Form: plural of maison • Article: une maison • Plural: des maisons
+it
+andare=to go > Irregular verb • Present: vado • Past participle: sono andato • Subjunctive: che io vada • Goes with: andare a • Past: andai
+capire=to understand > Regular verb: adds -isc- • Present: capisco • Past participle: ho capito • Subjunctive: che io capisca • Past: capii
+essere=to be > Irregular verb • Present: sono • Past participle: stato • Subjunctive: che io sia • Past: fui
+uovo=egg > Masculine noun • Article: l'uovo • Plural: le uova
+amico=friend > Masculine noun • Article: l'amico • Plural: gli amici • Male / female: l'amica
+bello=nice > Adjective • Feminine: bella • Plurals: belli, belle • Before a noun: bel, bell', bei, begli
+pt
+fazer=to do > Irregular verb • Present: faço • Past: fiz, fez • Subjunctive: que eu faça • Past participle: feito • -ing form: fazendo • Future subjunctive: quando eu fizer
+disse=said > Irregular verb • Form: past of dizer, eu; ele, ela, você • Present: digo • Past: disse • Subjunctive: que eu diga • Past participle: dito • -ing form: dizendo • Future subjunctive: quando eu disser
+cidade=city > Feminine noun • Article: a cidade • Plural: as cidades
+ca
+tenir=to have > Irregular verb • Present: tinc • Past participle: tingut • Subjunctive: que jo tingui • -ing form: tenint • Past: tinguí
+home=man > Masculine noun • Article: l'home • Plural: els homes
+any=year > Masculine noun • Article: l'any • Plural: els anys
+ru
+писать=to write > Verb • Going on or done: going on or repeated • Its partner: написа́ть
+дом=house > Masculine noun • Genitive: до́ма • Plural: дома́, до́мы • Genitive plural: домо́в
+хороший=good > Adjective • More, most: лу́чше • Short form: хорош, хороша
+ja
+食べる=to eat > Verb • Verb group: Group 2 (ru-verb) • Te-form: 食べて • Polite form: 食べます • Negative: 食べない • Needs an object: yes, with を
+帰る=to return > Verb • Verb group: Group 1 (u-verb) • Te-form: 帰って • Polite form: 帰ります • Negative: 帰らない • Needs an object: no, with が
+高い=high > Adjective: い-adjective • Past: 高かった • Negative: 高くない • How it's done: 高く
+静か=quiet > Adjective: な-adjective • Joined to a noun: 静かな • How it's done: 静かに
+猫=cat > Noun • Counted with: 匹
+ko
+듣다=to listen > Irregular verb: changes to 들어 • Polite form: 들어요 • Past: 들었어요 • Before a noun: 듣는
+춥다=cold > Adjective: changes to 추워 • Polite form: 추워요 • Before a noun: 추운 • Past: 추웠어요
+아니다=to not be > Adjective • Polite form: 아니에요 • Before a noun: 아닌 • Past: 아니었어요
+zh
+书=book > Noun • Measure word: 本, 部
+公司=company > Noun • Measure word: 個／个, 家
+见面=to meet > Verb • Splits up: 见 … 面
+fa
+گفتن=to say > Verb • Present stem: گو (gu), گوی (guy) • Past stem: گفت • Present: می‌گویم
+رفتن=to go > Verb • Present stem: رو (rav) • Past stem: رفت • Present: می‌روم
+داشتن=to have > Verb • Present stem: دار (dār) • Past stem: داشت • Present: دارم
+hi
+किताब=book > Feminine noun • Plural: किताबें • Before a small word: किताब, किताबों
+लड़का=boy > Masculine noun • Plural: लड़के • Before a small word: लड़के, लड़कों
+जाना=to go > Verb • Past: गया, गई • Present: जाता, जाती
+बड़ा=big > Adjective • Changes with the noun: बड़ा, बड़े, बड़ी
+tl
+kumain=to eat > Verb • Root: kain • ang goes with: the doer • Prefix or ending: -um- • Done: kumain • Doing: kumakain • Not yet begun: kakain • With another ang: kainin (the thing it is done to), kainan (where it is going)
+maganda=beautiful > Adjective • Joined to a noun: magandang • Plural: magaganda
+mataas=tall > Adjective • Joined to a noun: mataas na • Plural: matataas
+ceb
+kaon=to eat > Verb • Not yet begun: mokaon • Done: mikaon • With another ang: kan-on, gikaon
+dako=big > Adjective • Joined to a noun: dako nga
+th
+กิน=to eat > Verb • As a noun: การกิน
+หมา=dog > Noun • Measure word: ตัว
+la
+amo=to love > Verb • Main parts: amō, amāre, amāvī, amātum • Conjugation: 1
+rosa=rose > Feminine noun • Genitive: rosa, rosae • Declension: 1
+en
+go=to move > Irregular verb • Past: went • Past participle: gone • He / she: goes
+child=young person > Noun • Plural: children
+be=to exist > Irregular verb • Past: was, were • Past participle: been • Present: I am, he is, they are
+ar
+قال=to say > Verb, form I: middle root letter is weak • Past: قَالَ (qāla) • Present: يَقُولُ (yaqūlu) • Verbal noun: قَوْل (qawl), مَقَال (maqāl) • Root: ق و ل • The doer, the done: قَائِل (qāʔil), مَقُول (maqūl)
+كتاب=book > Masculine noun • Plural: كُتُب (kutub) • Root: ك ت ب
+شمس=sun > Feminine noun • Plural: شُمُوس (šumūs) • Root: ش م س
+كبير=big > Adjective • Feminine: كَبِيرَة (kabīra) • Plural: كِبَار (kibār), كُبَرَاء (kubarāʔ) • More, most: أَكْبَر (ʔakbar) • Root: ك ب ر
+استعمل=to use > Verb, form X • Past: اِسْتَعْمَلَ (istaʕmala) • Present: يَسْتَعْمِلُ (yastaʕmilu) • Verbal noun: اِسْتِعْمَال (istiʕmāl) • Root: ع م ل • The doer, the done: مُسْتَعْمِل (mustaʕmil), مُسْتَعْمَل (mustaʕmal)
+بحث=to search > Verb, form I • Past: بَحَثَ (baḥaṯa) • Present: يَبْحَثُ (yabḥaṯu) • Verbal noun: بَحْث (baḥṯ) • Root: ب ح ث • Goes with: بَحَثَ فِي • The doer, the done: بَاحِث (bāḥiṯ), مَبْحُوث (mabḥūṯ)

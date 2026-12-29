@@ -12,9 +12,16 @@ import { factOf, notesOf, pieces } from "../web/js/lexicon/grammarrecord.js";
 import { keyedTables, matchKey, ordinary, wordKeys } from "../web/js/lexicon/meaningdata.js";
 import { LemmaTable } from "../web/js/lexicon/romance.js";
 import { lexemeOf } from "../web/js/lexicon/words.js";
-import { koreanKeys } from "../web/js/lexicon/korean.js";
+import { KoreanWords, koreanKeys } from "../web/js/lexicon/korean.js";
+import { JapaneseDictionary } from "../web/js/lexicon/kuromoji.js";
+import { Dictionary, matchForm } from "../web/js/lexicon/arabic.js";
 
 const root = new URL("../", import.meta.url);
+// The second list of the languages without a <lang>-lemmas: Arabic the CAMeL tables (GPL: read here, on this computer, only
+// to check; never copied into the app's data), Japanese IPADIC, Korean mecab-ko's words, Tagalog and Bisaya their root tables.
+const OTHER = { ar: ["ar-msa.json.gz"], ja: ["ja-ipadic.bin.gz"], ko: ["ko-words.json.gz"], tl: ["tl-roots.json.gz"], ceb: ["ceb-roots.json.gz"] };
+const dictionaryOf = (lang, at) => { const raw = gunzipSync(readFileSync(at));
+  return lang === "ja" ? new JapaneseDictionary(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)) : lang === "ko" ? new KoreanWords(JSON.parse(raw)) : lang === "ar" ? new Dictionary(JSON.parse(raw)) : new LemmaTable(JSON.parse(raw)); };
 const gz = (p) => JSON.parse(gunzipSync(readFileSync(p)));
 const args = process.argv.slice(2), say = args.includes("--say"), json = args.includes("--json");
 const own = Object.fromEntries(args.filter((a) => a.includes("=") && !a.startsWith("--")).map((a) => [a.slice(0, a.indexOf("=")), a.slice(a.indexOf("=") + 1)]));
@@ -28,6 +35,7 @@ for (const lang of langs.length ? langs : Object.keys(TABLE.languages)) {
   const second = new URL(`docs/lexicon/${lang}-lemmas.json.gz`, root);
   let tables = null;
   if (existsSync(second)) { try { tables = [new LemmaTable(gz(second))]; } catch { /* another shape: Russian's */ } }
+  if (OTHER[lang]) tables = OTHER[lang].map((n) => dictionaryOf(lang, new URL(`docs/lexicon/${n}`, root)));
   const lemma = (f) => { try { const x = lexemeOf(f, lang, tables); return x && x.lemma; } catch { return null; } };
   const at = more ? new URL(`${lang}-grammar.json.gz`, more === true ? new URL("docs/lexicon/", root) : pathToFileURL(more.slice(7) + "/")) : null;
   const extra = at && existsSync(at) ? gz(at) : null;
@@ -65,9 +73,17 @@ for (const lang of langs.length ? langs : Object.keys(TABLE.languages)) {
         if (f in row) row[f]++;
         const { list: ps } = pieces(x);
         line.push(`${f}=${x.text}`);
-        if (["type", "gender", "form", "exception", "root", "auxiliary", "compare", "group"].includes(f)) continue;
+        if (["type", "gender", "form", "exception", "root", "affix", "auxiliary", "compare", "group"].includes(f)) continue;
         for (const w of ps.filter((p) => p.t !== "note").map((p) => p.s).join("").split(/[,;/] ?/).flatMap((s) => s.trim().split(/\s+/).slice(-1))) {
+          if (lang === "ar") { // (written without vowels a form has several readings: one of them must be of the card's word)
+            const mine = tables[0].readings(matchForm(card.text)), got = w ? tables[0].readings(matchForm(w)) : [];
+            if (!mine.length || !got.length) continue;
+            checked++;
+            if (!got.some((r) => mine.some((m) => m.lemma === r.lemma || (m.root && m.root === r.root)))) wrong.push(`${w} (${card.text})`);
+            continue;
+          }
           const l = w && lemma(w);
+          if (l && rec.t && rec.t.root && matchKey(l, lang) === matchKey(rec.t.root, lang)) { checked++; continue; } // (Tagalog's list gives the root)
           if (!l || l === matchKey(w, lang) && l !== matchKey(card.text, lang)) continue; // (unknown there, or a word of its own too)
           checked++;
           if (matchKey(l, lang) !== matchKey(card.text, lang)) wrong.push(`${w}→${l} (${card.text})`);

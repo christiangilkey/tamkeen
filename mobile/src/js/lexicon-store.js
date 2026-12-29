@@ -22,7 +22,7 @@ const EXAMPLES = Object.fromEntries(Object.keys(LANGUAGES).filter((l) => l !== "
 // (and the free Mnemonic maker's keywords in the app languages that have them, as app/lexicon.py OWN_KEYWORDS)
 const KEYWORDS = { en: ["kw-en"], ...Object.fromEntries(["es", "fr", "de", "it", "pt", "ru", "ca"].map((l) => [l, [`kw-${l}`]])) };
 // Grammar notes' small second files (as app/lexicon.py GRAMMAR).
-const GRAMMAR = Object.fromEntries(["ar", "fr", "it", "ja", "ko", "th", "zh"].map((l) => [l, [`gram-${l}`]]));
+const GRAMMAR = Object.fromEntries(["ar", "fr", "it", "ja", "th", "zh"].map((l) => [l, [`gram-${l}`]]));
 const KINDS = { words: LANGUAGES, meanings: MEANINGS, examples: EXAMPLES, keywords: KEYWORDS, grammar: GRAMMAR };
 const EXAMPLE_ESTIMATE = 2500000;
 // Reading the text in a photo ("Add words" → Scan, web/js/ocr.js): Tesseract and each language's trained

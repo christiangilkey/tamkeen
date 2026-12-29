@@ -5,9 +5,9 @@
 docs/lexicon/<lang>-meanings.json.gz (tools/build_meanings.py) holds of a word's grammar what the dictionary popup shows.
 This makes a small second file, docs/lexicon/<lang>-grammar.json.gz, with only what is missing there and a card's grammar
 notes need (web/js/lexicon/grammarfacts.js): the helper verb of French and Italian and their irregular forms, the gender
-Wiktionary gives with a meaning and not with the word, the measure words of Chinese, Korean, Japanese and Thai, the Arabic
-participles, the preposition a verb takes. Only for the common words of the language (the app's own list,
-web/js/wordlists, and its course), so that the file stays small on a phone; `--all` takes them all.
+Wiktionary gives with a meaning and not with the word, the measure words of Chinese, Japanese and Thai, the Arabic participles,
+the preposition a verb takes. Without `--all` only for the common words (the app's own list, web/js/wordlists, and the
+course); the files there are made with `--all`. (Korean gains nothing: four words.)
 
 Source: English Wiktionary by way of kaikki.org (Wiktextract), CC BY-SA 4.0, as the meanings files; read from a file saved
 before (this never downloads). Each entry is matched to its meaning by key, written form, part of speech and place among
@@ -157,8 +157,20 @@ def common(lang: str) -> set[str]:
     return {bm.key(w, lang) for w in words}
 
 
+def register(lang: str, packed: bytes, words: int) -> None:
+    """The file's line in docs/lexicon/index.json: its size and checksum, which the app checks before it keeps the file."""
+    path = bm.OUT / "index.json"
+    index = json.loads(path.read_text(encoding="utf-8"))
+    index["files"][f"gram-{lang}"] = {
+        "file": f"{lang}-grammar.json.gz", "bytes": len(packed), "sha256": hashlib.sha256(packed).hexdigest(),
+        "title": f"{bm.NAMES[lang]} grammar", "db": "English Wiktionary (Wiktextract, kaikki.org)", "license": "CC-BY-SA-4.0", "words": words}
+    index["files"] = dict(sorted(index["files"].items()))
+    path.write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def build(lang: str, source: str, out: Path, every: bool) -> None:
-    data = json.loads(gzip.decompress((bm.OUT / f"{lang}-meanings.json.gz").read_bytes()))["words"]
+    main_file = json.loads(gzip.decompress((bm.OUT / f"{lang}-meanings.json.gz").read_bytes()))
+    data, forms = main_file["words"], main_file["forms"]
     wanted = None if every else common(lang)
     seen: dict[tuple, int] = {}
     words: dict[str, list] = {}
@@ -188,12 +200,16 @@ def build(lang: str, source: str, out: Path, every: bool) -> None:
             ws = [w for w in dict.fromkeys(base[0] + w2) if not any(w == x or w in x.split() for x in had[0])]
             labels = {r[0] for r in had[1]}
             rs = [r for i, r in enumerate(base[1] + r2) if r[0] not in labels and r not in (base[1] + r2)[:i]]
+            if pos in ("noun", "adj"):  # (a plural the file's list of forms has already: "maisons: plural of maison")
+                rs = [r for r in rs if not any(f[0] == k for f in forms.get(bm.key(r[1], lang)) or [])]
             if ws or rs:
                 words.setdefault(k, []).append([shown, pos, nth, ws, rs])
                 kept += 1
     packed = gzip.compress(json.dumps({"format": 1, "kind": "grammar", "lang": lang, "source": "English Wiktionary (Wiktextract, kaikki.org)",
                                        "license": "CC-BY-SA-4.0", "words": words}, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
     (out / f"{lang}-grammar.json.gz").write_bytes(packed)
+    if out == bm.OUT:
+        register(lang, packed, len(words))
     print(f"{lang}: {kept} entries, {len(packed):,} bytes, sha256 {hashlib.sha256(packed).hexdigest()[:12]}", flush=True)
 
 

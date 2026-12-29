@@ -312,6 +312,60 @@
    "stems": 11073,
    "lexemes": 6300
   },
+  "gram-ar": {
+   "file": "ar-grammar.json.gz",
+   "bytes": 171369,
+   "sha256": "57fe2b0049d0cb91713163c9be9a2ec5e4679410d5f69005b043514ff2a07332",
+   "title": "Arabic grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 5508
+  },
+  "gram-fr": {
+   "file": "fr-grammar.json.gz",
+   "bytes": 359975,
+   "sha256": "21ee3fc3e1b8279b751b8afa0fbe6ac3265b2286fbf478c3ade265518a13ab7d",
+   "title": "French grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 20372
+  },
+  "gram-it": {
+   "file": "it-grammar.json.gz",
+   "bytes": 46527,
+   "sha256": "45c94d4e339954c91e2eabd4aa8b1a41812fa7a986c9545b8a5409e8cbe4ff41",
+   "title": "Italian grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 4803
+  },
+  "gram-ja": {
+   "file": "ja-grammar.json.gz",
+   "bytes": 57736,
+   "sha256": "8eadc373061302dd3760891346c025a03ca9f4a911dd306fd2d5932702515b46",
+   "title": "Japanese grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 6134
+  },
+  "gram-th": {
+   "file": "th-grammar.json.gz",
+   "bytes": 2087,
+   "sha256": "bb031afef996f941ae131bcc92910ec66ce844c2d06f8a2acb9c72bcb9947aab",
+   "title": "Thai grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 132
+  },
+  "gram-zh": {
+   "file": "zh-grammar.json.gz",
+   "bytes": 27389,
+   "sha256": "85336ac18c274102a865300c1af124c58251342757d48da16a88ae6e0ad79bd7",
+   "title": "Chinese grammar",
+   "db": "English Wiktionary (Wiktextract, kaikki.org)",
+   "license": "CC-BY-SA-4.0",
+   "words": 2956
+  },
   "hi": {
    "file": "hi-lemmas.json.gz",
    "bytes": 402421,

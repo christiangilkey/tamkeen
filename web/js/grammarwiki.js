@@ -57,7 +57,9 @@ function withMore(extra, file, key, entry) {
 
 /** Everything the dictionary has for the card's word: [{entry, key, line, file}], best guess first. */
 async function entriesFor(files, card, lang, table, candidates, extra) {
-  const word = String(card.text || "").trim();
+  let word = String(card.text || "").trim();
+  if (lang === "fr") word = word.replace(/^(se\s+|s['’])(?=\S+(er|ir|re)$)/i, ""); // (se souvenir, sich freuen: under the plain verb)
+  if (lang === "de") word = word.replace(/^sich\s+(?=\S+n$)/i, "");
   const phrase = /\s/.test(word) && !/^(el|la|los|las|un|una|le|les|l'|der|die|das|il|lo|i|gli|o|a|os|as|els|to|the|an?)\s+\S+$/i.test(word);
   const bare = phrase ? word : word.replace(/^(el|la|los|las|un|una|le|les|der|die|das|il|lo|gli|els|to|the|an?)\s+(?=\S+$)/i, "").replace(/^l['’]/i, "");
   const find = async (w) => {
