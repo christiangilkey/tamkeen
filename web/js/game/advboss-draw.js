@@ -11,6 +11,8 @@ import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
 import { ALICANTO_RIG, alicantoPicture, goldLump } from "./advmini-alicanto.js";
 import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, hatShape, jellyBowl, magicHat } from "./advmini-dokkaebi.js";
+import { OWN_FX } from "./ownfx.js";
+import { HIT_R } from "./crowdbattle.js";
 import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint, thunderHome } from "./advmini-kui.js";
 import DAHU from "./advmini-dahu.js";
 import KARKADANN from "./advmini-karkadann.js";
@@ -373,6 +375,18 @@ export function rigDrawer({ ctx, want }) {
     for (const f of adv.foes) { const b = f.show && !f.leaving && BODIES.find((q) => q.id === f.show.rig); if (b && b.marks) b.marks(ctx, f.show, now, calm); }
     for (const t of adv.things) if (t.kind === "magic_hat") { if (!(MINI && MINI.over(t, now, calm, adv.time || 0))) magicHat(ctx, t, adv.time || 0, now, calm); } else { const d = THINGS[t.kind]; if (d && d.over && !(MINI && MINI.over(t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show))) d.over(ctx, t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show); }
   }
+  /** (own_effects) The crack that will run on from the stamp (advboss-moves.js BOSS_AFTER.witness_stamp), while the foot is
+   * still up: its five places as thin rounds, and splinters of the ground running out along them, again and again. */
+  function crackToCome(v, z, calm) {
+    const f = ((v.adv && v.adv.foes) || []).find((o) => o.id === z.foe) || ((v.adv && v.adv.foes) || []).find((o) => o.show && o.show.rig === "witness"); if (!f) return;
+    const d = Math.hypot(z.x - f.x, z.y - f.y) || 1, ux = (z.x - f.x) / d, uy = (z.y - f.y) / d, u = clamp01(z.t / z.warn), run = calm ? 1 : (z.t / 0.6) % 1;
+    for (let i = 1; i <= 5; i++) {
+      const x = z.x + ux * (18 + i * 21), y = z.y + uy * (18 + i * 21); if (u * 6 < i * 0.5) continue; // (one after the other, all there by half-way)
+      for (let q = 0; q < 18; q++) { const a = (q / 18) * Math.PI * 2, px = Math.round(x + Math.cos(a) * (13 + HIT_R)), py = Math.round(y + Math.sin(a) * (13 + HIT_R)); // (all it strikes, as its own warning)
+        ctx.fillStyle = LINE; ctx.fillRect(px - 2, py - 2, 4, 4); ctx.fillStyle = "#e5484d"; ctx.fillRect(px - 1, py - 1, 2, 2); }
+    }
+    for (let s = 24; s < 24 + 112 * run; s += 6) { const off = ((s * 7) % 11) - 5, x = Math.round(z.x + ux * s - uy * off), y = Math.round(z.y + uy * s + ux * off); ctx.fillStyle = LINE; ctx.fillRect(x - 2, y - 2, 5, 4); ctx.fillStyle = s > 24 + 112 * run - 14 ? "#ffffff" : ROCK[5]; ctx.fillRect(x - 1, y - 1, 3, 2); }
+  }
   function fx(v, now) {
     const calm = wantsCalm();
     marks(v, now);
@@ -384,6 +398,7 @@ export function rigDrawer({ ctx, want }) {
         if (left > 0 && left < 0.5 && !calm) { const u = left / 0.5, x = z.x - q.ux * u * 46, y = z.y + 8 - q.uy * u * 46 - Math.round(Math.sin(Math.PI * Math.min(1, u * 1.15)) * (34 - size * 8) + u * u * 60); shade(z.x - q.ux * u * 46, z.y + 6 - q.uy * u * 46, 13 - size * 3, 4); if (!DRAWN.witness || !ART.falling(z, u, x, y)) blit(falling[size], x, y); }
         else if (left <= 0 && !(DRAWN.witness && ART.landed(z, calm))) { const k = clamp01(-left / 0.55); ctx.globalAlpha = 1 - k * k; if (k < 0.45) blit(falling[size], z.x, z.y + 8); for (let i = 0; i < 6; i++) { const a = i * 1.05 + z.id, r = z.r * (0.4 + 0.9 * k), b = 5 - size - Math.round(k * 2); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9) - 1, b + 2, b + 2); ctx.fillStyle = i % 2 ? "#fdcbb0" : "#ab947a"; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + 4 + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 9), b, b); } ctx.globalAlpha = 1; }
       }
+      if (OWN_FX && z.move === "witness_stamp" && !z.landed && !z.waiting) crackToCome(v, z, calm);
       if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist" || z.move === "golem_throw" || z.move === "chip_hop") && z.landed && !(DRAWN.witness && ART.landed(z, calm))) { // the ground splits
         const k = clamp01((z.t - z.warn) / 0.5); ctx.globalAlpha = 1 - k; ctx.fillStyle = LINE;
         const n = z.move === "witness_crack" ? 4 : 7;

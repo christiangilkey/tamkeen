@@ -37,6 +37,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
   const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind))
     .map((e) => (e.player === "boss" && e.kind === "end" ? { ...e, side: undefined } : e));
 
+  let covered = false; // (a window lies over my fight: safewindow.js)
   function facade() {
     const p = mine();
     const inst = p.inst;
@@ -85,6 +86,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       cardCancel: () => forMe(link.engine.cardCancel(crowd)),
       cancelWait: () => { if (link.isHost()) cancelWait(mine().inst); }, // (a guest's: the host waits for it, crowdbattle.js remoteAnswer)
       input: (bb, cmd) => {
+        if (cmd && typeof cmd.cover === "boolean") covered = cmd.cover;
         if (!link.isHost() && cmd && "aim" in cmd) CB.input(crowd, { aim: cmd.aim }, me); // (my own aim, drawn here at once)
         return link.engine.input(crowd, cmd);
       },
@@ -95,6 +97,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       const q = crowd.focus && !link.isHost() && crowd.quizzes && crowd.quizzes[me]; // (a guest: its card is in the host's list; the shield drawn from its clock)
       if (q && q.q && q.role === "attack") v.focus = Math.max(0, FOCUS_S - (q.total - q.timeLeft));
       if (crowd.cardLive) v.focus = CB.cardShield(crowd, me, link.isHost() ? null : q);
+      if (covered) v.focus = link.isHost() ? CB.cardShield(crowd, me, null) : crowd.byId.get(me).shieldLeft || 0; // (a window is open: what is left of its shield)
       return v;
     },
     result: () => CB.result(crowd, me),

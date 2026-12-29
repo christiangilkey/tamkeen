@@ -190,4 +190,4 @@
   .reel-getcard .row { flex-wrap: wrap; }
   .reel-logline .why { display: none; }
 }
-body.in-player:has(.reelplay) .topbar { display: none; }
+body.in-player.page-reel .topbar { display: none; }

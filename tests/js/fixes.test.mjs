@@ -342,10 +342,10 @@ test("every message has an X and can be swiped away sideways or towards its edge
 test("in the reel and video players messages sit at the top, under the player's bar (the owner's pick B)", () => {
   const media = read("web/css/media.css"), mobile = read("mobile/src/css/mobile.css");
   assert.match(media, /\.reel-top, \.player-head \{ anchor-name: --tk-player-top; \}/, "the player's top bar is the anchor");
-  assert.match(media, /body:has\(\.reelplay, \.player\.video\) \.toasts \{ bottom: auto; top: [^;]+; top: calc\(anchor\(--tk-player-top bottom, [^)]+\) \+ var\(--s-8\)\); \}/,
+  assert.match(media, /body\.page-video\.page-video \.toasts \{ bottom: auto; top: [^;]+; top: calc\(anchor\(--tk-player-top bottom, [^)]+\) \+ var\(--s-8\)\); \}/,
     "just under the bar, with a fixed place first for a browser without anchors");
-  assert.match(media, /body:has\(\.reelplay, \.player\.video\) \.toasts \{ align-items: flex-start; \}/, "on a computer, over the video, not the transcript");
-  assert.match(mobile, /body:has\(\.reelplay, \.player\.video\) \.toasts \{ top: calc\([^;]*safe-area-inset-top\)\);\s+top: calc\(anchor\(--tk-player-top bottom/,
+  assert.match(media, /body\.page-video\.page-video \.toasts \{ align-items: flex-start; \}/, "on a computer, over the video, not the transcript");
+  assert.match(mobile, /body\.page-video\.page-video \.toasts \{ top: calc\([^;]*safe-area-inset-top\)\);\s+top: calc\(anchor\(--tk-player-top bottom/,
     "the phone: below the status bar when anchors are missing");
   // Everywhere else they stay at the bottom.
   assert.match(read("web/css/app.css"), /\.toasts \{ position: fixed; bottom: 16px;/);

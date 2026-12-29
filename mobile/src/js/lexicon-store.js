@@ -3,7 +3,8 @@
 // in the phone's storage. web/js/lexicon/ explains what they are for.
 
 import { kv } from "./store.js";
-import { gunzipJson } from "./drive.js";
+import { gunzipText } from "./drive.js";
+import { parseInTurns } from "./slowjson.js";
 import { OCR_BYTES, OCR_CORES, ocrNames } from "./scanwords.js";
 
 const BASE_URL = "https://christiangilkey.github.io/tamkeen/lexicon/";
@@ -153,5 +154,5 @@ export async function lexiconData(name) {
   const blob = await kv.get(`lexicon:${name}`);
   if (!blob) return null;
   if (name === "ja" || name.startsWith("ocr-")) return new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  return gunzipJson(blob);
+  return parseInTurns(await gunzipText(blob)); // (several MB: read a little at a time)
 }

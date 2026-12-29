@@ -16,11 +16,18 @@
 // (tools/fonts/pixel-c.json); the C is opened three pixels on the right (its rounded ends stay), the c its whole right
 // side between its bars, which run flat to the right edge (as the 5's top), so no gap opens after it ("c harm").
 //
-// All four are in one small font a weight; web/css/app.css loads it as the same family, for U+0032, U+0035, U+0043 and
+// All five are in one small font a weight; web/css/app.css loads it as the same family, for U+0032, U+0033, U+0035, U+0043 and
 // U+0063 only, and Pixelify's own faces leave those out.
 //
+// And our own 3 (2026-12-29, the reading checks' "30%" read "90%"): Pixelify's is its 9 with a small gap on the left. Its top
+// bar is flat and square now, without the hook, and its middle bar begins further in (tools/fonts/pixel-three.json).
+//
+// And our own B (2026-12-29, a move card's "Gody Slam"): its left corners filled, its middle bar joined to the upright
+// (tools/fonts/pixel-b.json). In a font of its own, for the names on move cards only (web/js/game/cardmarks.js).
+//
 // No packages: TrueType tables written by hand, packed as WOFF with Node's zlib.
-//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2, 5, C and c)
+//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2, 3, 5, C and c)
+//                                               web/fonts/TamkeenPixelB-700.woff (the B)
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
@@ -29,6 +36,8 @@ const here = new URL(".", import.meta.url);
 const data = JSON.parse(readFileSync(new URL("pixel-two.json", here), "utf8"));
 const five = JSON.parse(readFileSync(new URL("pixel-five.json", here), "utf8"));
 const letters = JSON.parse(readFileSync(new URL("pixel-c.json", here), "utf8"));
+const three = JSON.parse(readFileSync(new URL("pixel-three.json", here), "utf8"));
+const bee = JSON.parse(readFileSync(new URL("pixel-b.json", here), "utf8"));
 const UPM = 1000;
 
 const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16BE(n & 0xffff); return b; };
@@ -83,9 +92,10 @@ function reshape(rects, fill, drop) {
   return out;
 }
 
-function nameTable(weight) {
-  const recs = [[1, "Tamkeen Pixel Two"], [2, "Regular"], [3, `Tamkeen Pixel Two ${weight}`], [4, `Tamkeen Pixel Two ${weight}`], [5, "Version 1.0"], [6, `TamkeenPixelTwo-${weight}`],
-    [0, "The 2, 5, C and c of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, the C and c open on the right, for Tamkeen."],
+const ABOUT = "The 2, 3, 5, C and c of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, the C and c open on the right, for Tamkeen.";
+function nameTable(weight, called = "Two", about = ABOUT) {
+  const recs = [[1, `Tamkeen Pixel ${called}`], [2, "Regular"], [3, `Tamkeen Pixel ${called} ${weight}`], [4, `Tamkeen Pixel ${called} ${weight}`], [5, "Version 1.0"], [6, `TamkeenPixel${called}-${weight}`],
+    [0, about],
     [13, "This Font Software is licensed under the SIL Open Font License, Version 1.1."]];
   const strs = recs.map(([, s]) => Buffer.from(s, "utf16le").swap16());
   let off = 0;
@@ -94,10 +104,9 @@ function nameTable(weight) {
 }
 
 /** The font of one weight: `w` Pixelify's 2 (its metrics too), `f` the 5, `lt` the letters' rows for this weight. */
-function font(weight, w, f, lt) {
+function font(weight, w, f, lt, names) {
   const gs = [ // [code point, glyph, advance], in code point order
-    [0x32, glyph(w.rects), w.adv],
-    [0x35, glyph(reshape(f.rects, f.fill, f.drop)), f.adv],
+    ...(f ? [[0x32, glyph(w.rects), w.adv], [0x35, glyph(reshape(f.rects, f.fill, f.drop)), f.adv]] : []),
     ...lt.map(([code, l]) => [code, glyph(reshape(l.rects, l.fill, l.drop)), l.adv]),
   ].sort((p, q) => p[0] - q[0]);
   const G = gs.map((x) => x[1]), n = gs.length + 1; // (glyph 0, .notdef, is empty)
@@ -122,7 +131,7 @@ function font(weight, w, f, lt) {
     i16(0), Buffer.alloc(10), u32(1), u32(0), u32(0), u32(0), Buffer.from("TMKN"), u16(weight >= 700 ? 0x20 : 0x40), u16(gs[0][0]), u16(gs[gs.length - 1][0]),
     i16(w.asc), i16(-w.desc), i16(0), u16(w.asc), u16(w.desc), u32(1), u32(0), i16(Math.round(UPM * 0.5)), i16(Math.round(UPM * 0.7)), u16(0), u16(0x20), u16(0));
   const post = cat(u32(0x00030000), u32(0), i16(-100), i16(50), u32(0), u32(0), u32(0), u32(0), u32(0));
-  const tables = { OS2: os2, cmap, glyf, head, hhea, hmtx, loca, maxp, name: nameTable(weight), post };
+  const tables = { OS2: os2, cmap, glyf, head, hhea, hmtx, loca, maxp, name: nameTable(weight, ...(names || [])), post };
   const tags = { OS2: "OS/2" };
   return Object.entries(tables).map(([k, b]) => ({ tag: tags[k] || k, data: b })).sort((a, b) => (a.tag < b.tag ? -1 : 1));
 }
@@ -157,8 +166,13 @@ function pack(tables) {
 
 for (const [weight, w] of Object.entries(data.weights)) {
   const out = new URL(`../../web/fonts/TamkeenPixelTwo-${weight}.woff`, here);
-  const lt = Object.values(letters.glyphs).map((l) => [l.code, l.weights[weight]]);
+  const lt = [...Object.values(letters.glyphs), three].map((l) => [l.code, l.weights[weight]]);
   const buf = pack(font(Number(weight), w, five.weights[weight], lt));
   writeFileSync(out, buf);
   console.log(`web/fonts/TamkeenPixelTwo-${weight}.woff`, buf.length, "bytes");
+}
+{
+  const buf = pack(font(700, bee, null, [[0x42, bee]], ["B", "The B of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): its left corners squared, its middle bar joined, for Tamkeen."]));
+  writeFileSync(new URL("../../web/fonts/TamkeenPixelB-700.woff", here), buf);
+  console.log("web/fonts/TamkeenPixelB-700.woff", buf.length, "bytes");
 }

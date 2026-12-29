@@ -25,12 +25,13 @@ export const SAME_CARD = { uid: "" };
  *   answer({remembered, word, ms})  a card marked, `ms` after it was turned up; returns true when the attack has its
  *                                   card (the cards then close), false for one more (marked too quickly, a finishing move)
  *   ended()                         the cards have gone, marked or not
+ *   say(text)                       the fight's own place for a line (dockReview's)
  *   same                            SAME_CARD, where an attack can be cancelled
  * Resolves to the dock ({close, cancel: closed by the player, the cards back into the button first}), or null when the
  * words couldn't be loaded. With prototype papyrus_cards the card is dealt, burnt and drawn over the creature by the
  * battle's show (papyruscard.js): the engine hears of the marking when that is over, with the time the word was looked at.
  */
-export async function openFightCard({ wrap, foot, same = null, answer, ended }) {
+export async function openFightCard({ wrap, foot, same = null, answer, ended, say = null }) {
   const { dockReview } = await import("./reviewplay.js");
   let shownAt = 0, dock = null, gone = false;
   const show = cardShow();
@@ -48,7 +49,7 @@ export async function openFightCard({ wrap, foot, same = null, answer, ended }) 
     return { text: "" };
   };
   dock = await dockReview({
-    wrap, foot, kind: "adventure", same,
+    wrap, foot, kind: "adventure", same, say,
     evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
     look: feature("papyrus_cards") ? "papyrus" : "",
     moves: show && { in: show.in, out: (card, from) => show.mark(from).gone, wait: show.waits },
@@ -105,8 +106,8 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   const waiting = () => !!(b.quiz && b.quiz.card);
   function answer(ans) {
     if (ans.ms < CARD_FAST_MS) { speak(t("Too quick to count: take a moment with each card."), 2000); return false; }
-    tell(engine.cardAnswer(b, ans));
-    return !waiting();
+    try { tell(engine.cardAnswer(b, ans)); } catch (err) { console.error("Battle: a card's attack went wrong:", err); }
+    return !waiting(); // (gone, whatever became of the attack: the cards go too)
   }
   function ended() {
     dock = null;
@@ -121,7 +122,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
     opening = true;
     wrap.classList.add("card-fight");
     let d = null;
-    try { d = await openFightCard({ wrap, foot, same: CANCEL ? SAME_CARD : null, answer, ended }); } catch { d = null; }
+    try { d = await openFightCard({ wrap, foot, same: CANCEL ? SAME_CARD : null, answer, ended, say: (text) => speak(text, 2600) }); } catch { d = null; }
     opening = false;
     if (stopped) { if (d) d.close(); return; }
     dock = d;

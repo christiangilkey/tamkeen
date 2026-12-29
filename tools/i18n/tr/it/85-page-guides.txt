@@ -13,7 +13,7 @@ de123dc8 Il meglio dei due
 08d535bc · solo il significato
 c9d88a87 Dettagliata
 d2a971fe · la spiegazione completa
-bb76090a Continua a riprodurre
+bb76090a Continua
 7ff42ff4 Tocca una parola
 313b2975 Tocca qualsiasi parola per vedere cosa significa. Si apre un riquadro con il suo significato.
 d671ba14 Più parole insieme

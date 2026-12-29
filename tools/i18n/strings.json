@@ -29720,6 +29720,31 @@
   "f": "web/js/game/beastnames.js"
  },
  {
+  "id": "6bc682cb",
+  "k": "Open the map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "57e7b048",
+  "k": "Show the map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "ab478f3e",
+  "k": "Map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "775cc35c",
+  "k": "Tap to close",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "a58850c4",
+  "k": "Hide map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
   "id": "5190ee04",
   "k": "It is thin and hungry. What if it ate its fill?",
   "f": "web/js/game/bosshints-minis.js"
@@ -32118,6 +32143,11 @@
   "id": "e368d0b9",
   "k": "Flames",
   "f": "web/js/game/cardbacks.js"
+ },
+ {
+  "id": "a39907c0",
+  "k": "You can also drag a card into the fight.",
+  "f": "web/js/game/carddrag.js"
  },
  {
   "id": "31d6c259",
@@ -36830,6 +36860,16 @@
   "f": "web/js/game/festival.js"
  },
  {
+  "id": "8fbe8d14",
+  "k": "Back to your fight",
+  "f": "web/js/game/fightback.js"
+ },
+ {
+  "id": "1d249694",
+  "k": "That run is over. Start a new one from Battle.",
+  "f": "web/js/game/fightback.js"
+ },
+ {
   "id": "1ad4afa3",
   "k": "Hatch your egg first",
   "f": "web/js/game/firstegg-ui.js"
@@ -40705,6 +40745,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "20c7c552",
+  "k": "Ready",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "4d53d952",
   "k": "Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.",
   "f": "web/js/game/livebattle-ui.js"
@@ -40772,6 +40817,46 @@
  {
   "id": "6050ab40",
   "k": "The battle ends here, with no reward and nothing lost. The answers you gave still count for your words.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5e1271c2",
+  "k": "Find new words?",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "cd87cee7",
+  "k": "Your run is saved. Tap Back to your fight when you have your words.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "d23a24a6",
+  "k": "A raid can't be saved. The others fight on without you.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "df80701d",
+  "k": "This run can't be saved here. It ends if you go now.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "33025ab3",
+  "k": "This battle can't be saved. Leaving it counts as a loss.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "490db0f1",
+  "k": "This battle can't be saved. It ends if you go now, with nothing lost.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5f220a07",
+  "k": "Save and go",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "76a732cf",
+  "k": "End it and go",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -43110,6 +43195,21 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
+  "id": "43de71dc",
+  "k": "All cards done. Now practice.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "7a50e5af",
+  "k": "Your fight is saved until you are back.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "cbbd2954",
+  "k": "Content ends this battle: it can't be saved.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
   "id": "e7e321e3",
   "k": "Spot checks test the words you mark Remembered. The more you get right, the more luck you have on every catch and harvest (up to ×{0}).",
   "f": "web/js/game/reviewplay.js"
@@ -43592,11 +43692,6 @@
  {
   "id": "ee02dbd6",
   "k": "Day {0} of 7",
-  "f": "web/js/game/stamps-ui.js"
- },
- {
-  "id": "775cc35c",
-  "k": "Tap to close",
   "f": "web/js/game/stamps-ui.js"
  },
  {
@@ -49045,11 +49140,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "20c7c552",
-  "k": "Ready",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "1e3a826a",
   "k": "Sound saved on this computer",
   "f": "web/js/pages/library.js"
@@ -50115,6 +50205,11 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "9788af96",
+  "k": "Other cards",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "7d146544",
   "k": "Review your vocab",
   "f": "web/js/pages/review.js"
@@ -50575,6 +50670,11 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "7e6e65f7",
+  "k": "All words",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "d9e3909a",
   "k": "No words yet",
   "f": "web/js/pages/review.js"
@@ -50602,11 +50702,6 @@
  {
   "id": "4ba1130b",
   "k": "Go again",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "9788af96",
-  "k": "Other cards",
   "f": "web/js/pages/review.js"
  },
  {
@@ -51482,11 +51577,6 @@
  {
   "id": "639b9d4f",
   "k": "The words in it are kept.",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "7e6e65f7",
-  "k": "All words",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -53560,6 +53650,236 @@
   "f": "web/js/review/fillmissingview.js"
  },
  {
+  "id": "695034ca",
+  "k": "1 more word reaches today's goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "25c770cb",
+  "k": "{0} more words reach today's goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "1ecf5ab3",
+  "k": "You're 1 day behind: new words catch you up",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "185e748d",
+  "k": "You're {0} days behind: new words catch you up",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "d2f110c7",
+  "k": "{0} reviews are coming tomorrow, so no new words now",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "03a35a76",
+  "k": "You missed {0} of your words today",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "d02c9702",
+  "k": "Goal reached! Practice makes them stick",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0281950a",
+  "k": "No reviews tomorrow, so there's room for new words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "795b9477",
+  "k": "Only 1 review tomorrow, so there's room for new words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "954b6cde",
+  "k": "Only {0} reviews tomorrow, so there's room for new words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "cbf3c250",
+  "k": "{0} reviews tomorrow, so practice is enough today",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b52d89ad",
+  "k": "You learned {0} new words today. Practice makes them stick",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "852a5c01",
+  "k": "Your first words to play with",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "176cf935",
+  "k": "Today's goal: 1 new word",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "487fb8d0",
+  "k": "Today's goal: {0} new words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0dc800e2",
+  "k": "Today's goal: {0} reviews",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "a5c213a7",
+  "k": "Today's goal: {0} minutes",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "4d91ec22",
+  "k": "Add 1 word and play",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "6798ec88",
+  "k": "Add {0} words and play",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "5ad66297",
+  "k": "Find new cards",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "3cc3ff47",
+  "k": "From the word lists",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0a27a9ef",
+  "k": "Pick from a folder",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "fab260aa",
+  "k": "Your own folders",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b8aac28b",
+  "k": "Practice same cards",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "430cb9dd",
+  "k": "Words you already know",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "20a5a86e",
+  "k": "No goal yet",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "67e91806",
+  "k": "Set a goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "d9da27af",
+  "k": "All cards done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "915eac90",
+  "k": "Best for your goal",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "c01e714d",
+  "k": "Best for today",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "249bfcb2",
+  "k": "{0} new",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "885700fa",
+  "k": "Playing now",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b4e70907",
+  "k": "Already saved: {0}",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "884466c4",
+  "k": "Learn {0}",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "55748f1d",
+  "k": "Find words in Content",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "27f4de0c",
+  "k": "You're offline. The word lists need the internet.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "48ffe02b",
+  "k": "The word list couldn't be loaded.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "1a872caf",
+  "k": "Loading the word lists…",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "722a4622",
+  "k": "There's no word list for this language yet.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "f92317e3",
+  "k": "Loading the word list… ({0} MB)",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "f81920f8",
+  "k": "Loading the word list…",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "e6d90def",
+  "k": "Next for you",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "69b2f5a2",
+  "k": "Adding the words…",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "371d7500",
+  "k": "The words couldn't be added. Try again.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "43d894e5",
+  "k": "Pick some words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "7b194839",
+  "k": "About {0} reviews in the next 2 days",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
   "id": "45bb7a2d",
   "k": "Under a minute",
   "f": "web/js/review/goal.js"
@@ -53890,6 +54210,41 @@
   "f": "web/js/review/longgoalview.js"
  },
  {
+  "id": "c5a041ec",
+  "k": "{0}: {1} so far",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "608d2295",
+  "k": "Goal reached!",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "615c4657",
+  "k": "This goal has ended",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "38cb1840",
+  "k": "Starts {0}",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "6cc0b9f5",
+  "k": "1 day behind",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "39f13ee9",
+  "k": "{0} days behind",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
+  "id": "38350e8c",
+  "k": "On track",
+  "f": "web/js/review/longgoalview.js"
+ },
+ {
   "id": "2a177256",
   "k": "Last day",
   "f": "web/js/review/longgoalview.js"
@@ -53897,11 +54252,6 @@
  {
   "id": "5a316ee5",
   "k": "{0} days left",
-  "f": "web/js/review/longgoalview.js"
- },
- {
-  "id": "38cb1840",
-  "k": "Starts {0}",
   "f": "web/js/review/longgoalview.js"
  },
  {
@@ -54042,11 +54392,6 @@
  {
   "id": "5f1d8843",
   "k": "Review the words in a different folder.",
-  "f": "web/js/review/morewords.js"
- },
- {
-  "id": "55748f1d",
-  "k": "Find words in Content",
   "f": "web/js/review/morewords.js"
  },
  {
@@ -54297,11 +54642,6 @@
  {
   "id": "a775ef48",
   "k": "Start with the 50 most common words",
-  "f": "web/js/review/startwords.js"
- },
- {
-  "id": "69b2f5a2",
-  "k": "Adding the words…",
   "f": "web/js/review/startwords.js"
  },
  {
@@ -58052,11 +58392,6 @@
  {
   "id": "a2e22daa",
   "k": "Popular now",
-  "f": "web/js/youtube-home.js"
- },
- {
-  "id": "884466c4",
-  "k": "Learn {0}",
   "f": "web/js/youtube-home.js"
  },
  {

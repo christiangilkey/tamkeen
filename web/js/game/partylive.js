@@ -91,6 +91,7 @@ export function cleanInput(m, b, moves) {
   // the guest's own Auto / Manual aim switch (the owner: "on all adventure, battles, raids"): the aim moment off or on,
   // and how long it lasts (the engine caps these again: livebattle.js input, AIM_WAIT_MAX)
   if (typeof m.aimMoment === "boolean") cmd.aimMoment = m.aimMoment;
+  if (typeof m.cover === "boolean") cmd.cover = m.cover; // (a window over their fight: crowdbattle.js COVER_S, counted here)
   if (finite(m.aimWait)) cmd.aimWait = clamp(m.aimWait, 0.75, 6);
   return cmd;
 }
@@ -411,6 +412,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
       if (same(v, k in p ? p[k] : guest$.sentIn[k] === undefined ? null : guest$.sentIn[k])) continue; // (only what changed is sent)
       p[k] = v;
     }
+    if (typeof cmd.cover === "boolean") { p.cover = cmd.cover; flushInput(true); }
     if (cmd.attack) { p.attack = cmd.attack; if (cmd.heavy) p.heavy = true; flushInput(true); }
     if (cmd.fire === true) { p.fire = true; flushInput(true); } // (with the aim just set: they go together)
   }
