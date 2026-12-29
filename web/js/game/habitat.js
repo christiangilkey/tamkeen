@@ -966,7 +966,7 @@ export function habitat() {
     }
     const road = litRoad(), post = road && yimg(PROPS.lamp_post.art);
     if (post) for (const l of lanternsOf(road, !!shrineTier(game))) glow(l.x * TILE + TILE / 2, (l.y + 1) * TILE - post.height + 5, 26, 0.55, (l.y + 1) * TILE - 1);
-    if (road && wispAt && WISP.file && wispShown) glows(ctx, [[wispAt.x, wispAt.y, 20, 0.5 * wispShown]], dark, [140, 255, 220]);
+    if (road && wispAt && WISP.file && wispShown) glows(ctx, [[wispAt.x, wispAt.y, 24, 0.26 * wispShown]], dark, [140, 255, 220]);
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)

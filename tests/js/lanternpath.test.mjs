@@ -1,7 +1,7 @@
 // The way to the first Adventure (prototype "lantern_path", web/js/game/lanternpath.js), and the word stones at the roads.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import * as L from "../../web/js/game/lanternpath.js";
 import * as NP from "../../web/js/game/newprops.js";
@@ -39,10 +39,14 @@ test("the light floats ahead of the creature toward the gate, waits at the end, 
   const s = [0, 500, 3000].map((t) => L.newWisp().at("yard", { x: 60 + t / 10, y: 88 }, t, true)); assert.deepEqual(s[0], s[1]); assert.deepEqual(s[1], s[2]);
 });
 
-test("the light has no approved picture yet: nothing is asked for or drawn in its place", () => {
-  if (L.WISP.file) { assert.ok(existsSync(new URL(`../../web/game-art/${L.WISP.file}`, import.meta.url))); return; }
-  const out = [], asked = []; L.pathScene(out, { ctx: {}, img: (f) => { asked.push(f); return null; }, lamp: { width: 16, height: 48 }, place: "yard", wisp: { x: 1, y: 1, foot: 1, f: 0 } });
-  assert.equal(out.length, 3); assert.deepEqual(asked, []);
+test("the light is the owner's pick (option B): six frames, its tail behind it both ways, before everything; out while the rug lies there", () => {
+  const png = readFileSync(new URL(`../../web/game-art/${L.WISP.file}`, import.meta.url)); assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [L.WISP.w * L.WISP.frames, L.WISP.h]);
+  const w = L.newWisp(), f = new Set(); for (let t = 0; t < 1000; t += 60) f.add(w.at("yard", { x: 60, y: 88 }, t, false).f); assert.equal(f.size, 6);
+  assert.equal(L.newWisp().at("yard", { x: 60, y: 88 }, 0, false).left, false, "to the right, from the cottage"); assert.equal(L.newWisp().at("yard", { x: 600, y: 92 }, 0, false).left, true, "to the left, from the village");
+  const t = L.newWisp(); let p = t.at("yard", { x: 100, y: 88 }, 0, false); for (let n = 16; n < 3000; n += 16) p = t.at("yard", { x: 100, y: 88 }, n, false); const x = p.x; for (let n = 3000; n < 9000; n += 16) p = t.at("yard", { x: 100, y: 88 }, n, false); assert.equal(p.x, x, "it waits for the creature");
+  const scene = (wisp, shown) => { const out = [], did = []; L.pathScene(out, { ctx: { globalAlpha: 1, save() {}, restore() {}, translate() {}, scale: (sx) => did.push(sx), drawImage() { did.push("drawn"); } }, img: () => ({}), lamp: null, place: "yard", wisp, shown }); out.forEach((o) => o.draw()); return [out, did]; };
+  const at = { x: 100, y: 80, foot: 90, f: 2 }; assert.deepEqual(scene({ ...at, left: true }, 1)[1], [-1, "drawn"]); assert.deepEqual(scene({ ...at, left: false }, 1)[1], ["drawn"]);
+  assert.ok(scene(at, 1)[0][0].y > 300, "never behind a house"); assert.equal(scene(at, 0)[0].length, 0, "the rug is out");
 });
 
 test("the stones at the roads: the new word stone, dark or lit; today's with the switch off", () => {

@@ -17,9 +17,9 @@ export const ROADS = {
 };
 /** Where the light waits with "reduce motion". */
 const STILL = { yard: [216, 116], cove: [80, 112] };
-/** The light's picture (a strip of `frames`, each `w` x `h`), or null while it has none: then nothing is drawn in its place.
- * The art session's sketch (map-art-rest/village/wisp.png, 4 frames of 23 x 19) is not accepted yet. */
-export const WISP = { file: null, w: 23, h: 19, frames: 4, ms: 180 };
+/** The light's picture (a strip of `frames`, each `w` x `h`): the owner's pick of 2026-12-29, "The guiding Wisp, option B". It looks to
+ * the right with its tail behind it, and is mirrored on its way to the left. `mid`: the middle of its light in a frame. */
+export const WISP = { file: "village/wisp.png", w: 24, h: 24, frames: 6, ms: 120, mid: [15, 10] };
 const AHEAD = 44, HIGH = 16;
 
 /** Whether this player has never been out: no run finished, none under way or saved. */
@@ -45,16 +45,19 @@ export function alongRoad(road, x, y, by = 0) {
   return { x, y, off: 0 };
 }
 
-/** The light of one Home screen: at(place, pet, now, calm) = where it floats ({x, y} its middle, `foot` for the drawing order, `f` its frame). */
+/** The light of one Home screen: at(place, pet, now, calm) = where it floats ({x, y} its middle, `foot` for the drawing order, `f` its frame,
+ * `left`: it is on its way to the left). */
 export function newWisp() {
-  let was = null;
+  let was = null, left = false;
   return { at(place, pet, now, calm) {
-    if (calm) { was = null; const [x, y] = STILL[place]; return { x, y: y - HIGH, foot: y, f: 0 }; }
-    const near = ROADS[place].map((r) => alongRoad(r, pet.x, pet.y, AHEAD)).sort((a, b) => a.off - b.off)[0];
-    if (!was || was.place !== place) was = { place, x: near.x, y: near.y, now };
+    if (calm) { was = null; const [x, y] = STILL[place]; return { x, y: y - HIGH, foot: y, f: 0, left: false }; }
+    const near = ROADS[place].map((r) => ({ ...alongRoad(r, pet.x, pet.y, AHEAD), road: r })).sort((a, b) => a.off - b.off)[0];
+    if (!was || was.place !== place) { was = { place, x: near.x, y: near.y, now }; }
+    if (Math.abs(near.x - was.x) > 3) left = near.x < was.x; // (it looks where it flies; waiting, where the road goes on)
+    else { const on = alongRoad(near.road, near.x, near.y, AHEAD).x - near.x; if (Math.abs(on) > 4) left = on < 0; }
     const k = 1 - Math.exp(-Math.min(200, Math.max(0, now - was.now)) / 420); // (it drifts after its spot, never jumps)
     was.x += (near.x - was.x) * k; was.y += (near.y - was.y) * k; was.now = now;
-    return { x: Math.round(was.x), y: Math.round(was.y) - HIGH + Math.round(2 * Math.sin(now / 700)), foot: was.y, f: Math.floor(now / WISP.ms) % WISP.frames };
+    return { x: Math.round(was.x), y: Math.round(was.y) - HIGH + Math.round(2 * Math.sin(now / 700)), foot: was.y, f: Math.floor(now / WISP.ms) % WISP.frames, left };
   } };
 }
 /** Puts the lanterns and the light into a scene's list. `lamp`: the lamp post's picture; `shown`: how bright the light is (0: out, while
@@ -62,5 +65,8 @@ export function newWisp() {
 export function pathScene(out, { ctx, img, lamp, place, shrine, wisp, shown = 1 }) {
   if (lamp) for (const l of lanternsOf(place, shrine)) { const foot = (l.y + 1) * T; out.push({ y: foot - 1, draw: () => ctx.drawImage(lamp, Math.round(l.x * T + T / 2 - lamp.width / 2), foot - lamp.height) }); }
   const pic = wisp && shown > 0 && WISP.file && img(WISP.file);
-  if (pic) out.push({ y: wisp.foot, draw: () => { const was = ctx.globalAlpha; ctx.globalAlpha = was * shown; ctx.drawImage(pic, wisp.f * WISP.w, 0, WISP.w, WISP.h, wisp.x - (WISP.w >> 1), wisp.y - (WISP.h >> 1), WISP.w, WISP.h); ctx.globalAlpha = was; } });
+  if (pic) out.push({ y: wisp.foot + 400, draw: () => { // (a light in the air: before all that stands there, never behind a house or a tree)
+    ctx.save(); ctx.globalAlpha *= shown; ctx.translate(wisp.x, wisp.y - WISP.mid[1]); if (wisp.left) ctx.scale(-1, 1);
+    ctx.drawImage(pic, wisp.f * WISP.w, 0, WISP.w, WISP.h, -WISP.mid[0], 0, WISP.w, WISP.h); ctx.restore();
+  } });
 }
