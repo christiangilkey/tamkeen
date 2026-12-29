@@ -40,8 +40,9 @@ export function hintGround(ctx, hint, now, want) {
 /** The same lights for the dark (livebattle-ui.js lightArena): `share`: how dark it is, 0 to 1. */
 export const hintLights = (hint, now, share) => (hint && hint.use && hint.use.length ? hint.use.map((u) => [Math.round(u.x), Math.round(u.y), Math.round(u.r * 1.7), 0.7 * share * lightNow(now), undefined, [255, 246, 214]]) : []);
 const SIGN = { file: "adventure/fx/open_sign.png", w: 25, h: 18, each: 520 };
-/** Over the health bar whose middle is at (x, y), and over the arrow of the one aimed at. Two pictures: the halves draw apart. */
-export function openSign(ctx, x, y, want, now) {
-  const img = want(SIGN.file); if (!img) return;
-  ctx.drawImage(img, calm() ? 0 : (Math.floor(now / SIGN.each) % 2) * SIGN.w, 0, SIGN.w, SIGN.h, Math.round(x) - 12, Math.round(y) - 36, SIGN.w, SIGN.h);
+/** Over the health bar whose middle is at (x, y), and over the arrow of the one aimed at. Two pictures: the halves draw apart.
+ * `top`: the upper edge of what is seen of the world: with no room under it for the sign (a tall boss), it stands beside the bar. */
+export function openSign(ctx, x, y, want, now, top = null) {
+  const img = want(SIGN.file), over = top == null || y - 36 >= top + 1; if (!img) return;
+  ctx.drawImage(img, calm() ? 0 : (Math.floor(now / SIGN.each) % 2) * SIGN.w, 0, SIGN.w, SIGN.h, Math.round(x) + (over ? -12 : 26), over ? Math.round(y) - 36 : Math.max(Math.round(y) - 9, Math.round(top) + 1), SIGN.w, SIGN.h);
 }
