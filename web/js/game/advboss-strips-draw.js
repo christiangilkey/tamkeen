@@ -5,6 +5,7 @@
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose } from "./bossstrips.js";
 import { stripPlayer } from "./stripart.js";
+import { OWN_FX } from "./ownfx.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), LEV = "tide_leviathan";
 /** The strips of the body as it fights on land: only today's fight needs them. */
@@ -172,7 +173,7 @@ export function stripDress({ ctx, want, base }) {
       return fr.tall;
     },
     /** The splash as it slides back in, comes up, or comes down in the water. */
-    over(f) { const s = f.show, b = s && s.splash; if (!b || s.leap) return; const i = Math.floor(((s.now - b.at) * 1000) / 120); if (i >= 0 && i < 5) { fx("splash_small", i, b.x, b.y, { side: "back" }); fx("splash_small", i, b.x, b.y, { side: "front" }); } },
+    over(f) { const s = f.show, b = s && s.splash; if (!b || s.leap || OWN_FX) return; /* (own_effects: geysers behind it, livebattle-ui.js crests) */ const i = Math.floor(((s.now - b.at) * 1000) / 120); if (i >= 0 && i < 5) { fx("splash_small", i, b.x, b.y, { side: "back" }); fx("splash_small", i, b.x, b.y, { side: "front" }); } },
   });
   return { fire, silat, tale, tide, turning };
 }

@@ -56,7 +56,7 @@ function crack(x, y) {
 export const WAY_OF = {
   sea: { circle: "pool", line: "crest", cone: "crest" }, tide: { circle: "pool", line: "crest", cone: "crest" },
   ember: { circle: "cracks", line: "fissure", cone: "fissure" }, stone: { circle: "slabs", line: "steps", cone: "steps" }, crystal: { circle: "slabs", line: "steps", cone: "steps" },
-  grove: { circle: "coil", line: "roots", cone: "roots" }, spark: { circle: "arcs", line: "bolt", cone: "bolt" },
+  grove: { circle: "coil", line: "roots", cone: "roots" }, thicket: { circle: "coil", line: "roots", cone: "roots" }, spark: { circle: "arcs", line: "bolt", cone: "bolt" },
   dusk: { circle: "gather", line: "billow", cone: "billow" }, shade: { circle: "gather", line: "billow", cone: "billow" }, paper: {}, wind: { circle: "whirl", line: "gust", cone: "gust" },
 };
 
@@ -84,6 +84,7 @@ const INK = 0xff2f222e, WHITE = 0xffffffff;
 /** Paint what has turned since the last step: `body` (the ground) and `top` (over everything), as groundwarn.js
  * paintWarning. `now`: s, stepped with less movement; `heat` 0 to 2 the edge's. The box of what changed: [x, y, w, h], or null. */
 export function step(w, s, L, tile, { now, heat, night = false, hot = null, rim = false }, body, top) {
+  const wrap = tile && tile.length > 4096 ? 127 : 63;
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   const mark = (p) => { const X = p % s.w, Y = (p / s.w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; };
   const mx = 32 - Math.round(s.zones[0].x), my = 32 - Math.round(s.zones[0].y);
@@ -102,7 +103,7 @@ export function step(w, s, L, tile, { now, heat, night = false, hot = null, rim 
   for (; w.b < w.a && (w.when[w.b] <= now - w.front || now >= w.T); w.b++) {
     const p = w.at[w.b]; if (keep(p)) continue;
     const X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0);
-    body[p] = (tile && tile[((Y + my) & 63) * 64 + ((X + mx) & 63)]) || L.tone; top[p] = 0; mark(p);
+    body[p] = (tile && tile[((Y + my) & wrap) * (wrap + 1) + ((X + mx) & wrap)]) || L.tone; top[p] = 0; mark(p);
   }
   return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 }

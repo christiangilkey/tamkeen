@@ -17,34 +17,47 @@ import { feature } from "../prototype.js";
 export const OWN_FX = feature("own_effects");
 
 /** The looks besides the six elements' own. `el`: the element whose pictures serve (warn/, and battle/fx's impact, burst,
- * wave); `colours` as groundwarn.js LOOKS: tone, its light one, edge, hottest, mark; `dye`: those pictures' dots in other
- * colours of the 68. `fx`: the element of the battle/fx pictures, when it isn't `el`. */
+ * wave); `colours` as groundwarn.js LOOKS: tone, its light one, edge, hottest, mark, and the hit's glow (none: the hottest); `dye`: those pictures' dots in other
+ * colours of the 68; `tile`, `puff`: its own ground (64 or 128 square) and burst (warn/<name>_ground, _burst), as drawn, no dye. `fx`: the element of the battle/fx pictures, when it isn't `el`. */
 export const LOOKS = {
   // the leviathan: wet sand, pools and foam
-  sea: { el: "tide", colours: ["966c6c", "ab947a", "30e1b9", "8ff8e2", "966c6c"], dye: {} },
+  sea: { el: "tide", tile: "sea", colours: ["966c6c", "ab947a", "30e1b9", "8ff8e2", "966c6c", "0eaf9b"], dye: {} },
+  // the Si'lat, and the Dokkaebi: bark and leaves, no yellow
+  thicket: { el: "grove", colours: ["2e222f", "676633", "91db69", "cddf6c", "4c3e24", "239063"], dye: {} },
   // the Geode warden: the cracks glow like its crystals, not like lava
-  crystal: { el: "stone", colours: ["484a77", "7f708a", "eaaded", "8fd3ff", "4d65b4"],
-    dye: { e83b3b: "4d9be6", f79617: "8fd3ff", fbff86: "ffffff", f9c22b: "eaaded", fb6b1d: "8fd3ff", b33831: "484a77", ae2334: "484a77", "6e2727": "323353", "7a3045": "484a77", "45293f": "323353" } },
-  // wind (Alicanto's wings, the Dahu's charge): cracks full of pale dust
-  wind: { el: "stone", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "625565"],
+  crystal: { el: "stone", tile: "crystal", colours: ["323353", "7f708a", "eaaded", "8fd3ff", "323353", "4d9be6"],
+    dye: { e83b3b: "8fd3ff", f79617: "eaaded", fbff86: "ffffff", f9c22b: "eaaded", fb6b1d: "8fd3ff", b33831: "4d9be6", ae2334: "4d9be6", "6e2727": "4d65b4", "7a3045": "4d65b4", "45293f": "2e222f" } },
+  // wind (Alicanto's wings, the Dahu's charge): blown dust and bent grass
+  wind: { el: "stone", tile: "gale", puff: "gale", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "625565"],
     dye: { e83b3b: "9babb2", f79617: "c7dcd0", fbff86: "ffffff", f9c22b: "ffffff", fb6b1d: "c7dcd0", b33831: "7f708a", ae2334: "7f708a", "6e2727": "625565", "7a3045": "625565", "45293f": "3e3546" } },
   // paper and rubbing out (Blank Page, paper darts): pale scraps, no fog
-  paper: { el: "dusk", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "9babb2"], dye: { "905ea9": "9babb2", a884f3: "c7dcd0", eaaded: "ffffff", "9babb2": "7f708a", "6b3e75": "625565" } },
+  paper: { el: "dusk", tile: "paper", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "9babb2"], dye: { "905ea9": "9babb2", a884f3: "c7dcd0", eaaded: "ffffff", "9babb2": "7f708a", "6b3e75": "625565" } },
   // beasts of the dark that aren't fog (rats, bats, moth dust, the Amphisbaena): grey dust
   shade: { el: "dusk", colours: ["3e3546", "7f708a", "9babb2", "c7dcd0", "3e3546"], dye: { "905ea9": "625565", a884f3: "7f708a", eaaded: "9babb2", "9babb2": "3e3546", "6b3e75": "2e222f", ffffff: "c7dcd0" } },
 };
 /** The element whose battle/fx pictures stand for each (impact, burst, wave, trail): said for every one there is. "plain"
  * is a bodily hit: stones and dust. */
-export const FX_ELEMENT = { ember: "ember", tide: "tide", grove: "grove", spark: "spark", stone: "stone", dusk: "dusk", plain: "stone", gale: "stone", sea: "tide", crystal: "stone", wind: "stone", paper: "stone", shade: "stone" };
+export const FX_ELEMENT = { ember: "ember", tide: "tide", grove: "grove", spark: "spark", stone: "stone", dusk: "dusk", plain: "stone", gale: "stone", sea: "tide", thicket: "grove", crystal: "stone", wind: "stone", paper: "stone", shade: "stone" };
 export const fxElement = (el) => FX_ELEMENT[el] || "stone";
 
 /** What comes out of the ground: strips drawn for one boss. A cell of `w` x `h`, `at` its point on the spot, `frames`
- * [picture, ms], `files` drawn one over the other, `rows` how many kinds side by side down the sheet. */
+ * [picture, ms], `files` drawn one over the other, `rows` how many kinds down the sheet, `still` the one
+ * picture shown where less movement is asked for (none: the longest), `small` the same for a small spot. */
 export const BURSTS = {
-  splash: { files: ["boss/lantern_eel/fx/splash_small_back.png", "boss/lantern_eel/fx/splash_small_front.png"], w: 96, h: 64, at: [48, 48], rows: 1, frames: [[0, 80], [1, 90], [2, 150], [3, 120], [4, 140]] },
+  splash: { files: ["adventure/warn/sea_geyser.png"], still: 4, w: 64, h: 80, at: [32, 72], rows: 1, frames: [[0, 70], [1, 70], [2, 80], [3, 100], [4, 100], [5, 100], [6, 110], [7, 120]],
+    small: { files: ["adventure/warn/sea_geyser_small.png"], w: 32, h: 48, at: [16, 42] } },
   crystals: { files: ["adventure/fx/geode_sprout.png"], w: 48, h: 64, at: [24, 56], rows: 3, frames: [[1, 40], [2, 40], [3, 50], [4, 60], [5, 260], [4, 60], [3, 50], [2, 50], [1, 50]] },
   ink: { files: ["adventure/fx/ink_puddle.png"], w: 32, h: 32, at: [16, 18], rows: 1, frames: [[0, 90], [1, 130], [2, 260], [3, 160]] },
 };
+
+/** The leviathan's crest of foam, facing right: one long piece of `h`, joining on itself; `ms` a frame. */
+export const CREST = { file: "adventure/warn/sea_wave_long.png", w: 28, h: 174, frames: 4, ms: 110 };
+
+/** The Geode warden's front of crystals, facing right: three clusters, 4 frames of 32 each (tips, half, full, a glint). */
+export const SHARDS = ["a", "b", "c"].map((k) => `adventure/warn/crystal_wave_${k}.png`);
+
+/** A hit with a body, no element in it: a white star and dust, 6 frames of 32. */
+export const PLAIN_HIT = "adventure/warn/plain_impact.png";
 
 /** Every attack: [its look or element, what bursts out where it lands, why the ground does not change].
  * Burst: a name of BURSTS; "ground": the element's own out of the ground (groundwarn.js); "drawn": the boss's drawer or
@@ -53,8 +66,8 @@ const A = {
   // the Tide leviathan
   tidal_slam: ["sea", "splash"], undertow: ["sea", "splash"], spray_volley: ["sea", "splash"], whirlpool: ["sea", "wave"], lev_leap: ["sea", "drawn"],
   // the Si'lat, and she as you
-  thorn_lash: ["grove", "ground"], bramble_snare: ["grove", "ground"], borrowed_voice: ["grove", "ground"], thicket_ring: ["grove", "wave"],
-  silat_line: ["grove", "ground"], silat_rush: ["grove", "ground"], silat_near: ["grove", "ground"], silat_leap: ["grove", "ground"], silat_thorns: ["grove", "ground"],
+  thorn_lash: ["thicket", "ground"], bramble_snare: ["thicket", "ground"], borrowed_voice: ["thicket", "ground"], thicket_ring: ["thicket", "wave"],
+  silat_line: ["thicket", "ground"], silat_rush: ["thicket", "ground"], silat_near: ["thicket", "ground"], silat_leap: ["thicket", "ground"], silat_thorns: ["thicket", "ground"],
   // the Ifrit
   smoke_breath: ["ember", "ground"], ember_spit: ["ember", "ground"], ash_fall: ["ember", "ground"], flare: ["ember", "wave"], fire_cinders: ["ember", "ground"], fire_leap: ["ember", "ground"],
   // the Marid
@@ -78,8 +91,8 @@ const A = {
   // El Testigo
   witness_stamp: ["stone", "drawn"], witness_crack: ["stone", "drawn"], witness_sweep: ["stone", "drawn"], witness_disc: ["stone", "drawn"], witness_disc_back: ["stone", "drawn"], witness_rocks: ["stone", "drawn"],
   // the mini bosses, and the new enemies of Cíbola
-  alicanto_dash: ["wind", "drawn"], alicanto_beat: ["wind", "drawn"], alicanto_spit: ["ember", "drawn"],
-  dokkaebi_grab: ["grove", "drawn"], dokkaebi_stones: ["stone", "drawn"], dokkaebi_slam: ["grove", "drawn"],
+  alicanto_dash: ["wind", "drawn"], alicanto_beat: ["wind", "ground"], alicanto_spit: ["ember", "drawn"],
+  dokkaebi_grab: ["thicket", "drawn"], dokkaebi_stones: ["stone", "drawn"], dokkaebi_slam: ["thicket", "drawn"],
   kui_hop: ["spark", "drawn"], kui_bellow: ["tide", "drawn"], kui_rain: ["spark", "drawn"],
   kui_ring: ["spark", "drawn", "It drums three times a bar with a warning of its own: a warning across the whole floor each time would hide the fight"],
   dahu_charge: ["wind", "drawn"], dahu_stones: ["stone", "drawn"],

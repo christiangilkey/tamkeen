@@ -76,6 +76,13 @@ test("the pictures are there, and every colour is one of the 68", () => {
   for (const r of Object.values(O.ATTACKS)) assert.ok(O.BURSTS[r.burst] || ["ground", "drawn", "wave"].includes(r.burst), r.burst);
 });
 
+test("at the hit: a thin glow and a light mark, no dense net; the ones that were good stay as they are", () => {
+  const z = { id: 1, move: "tidal_slam", kind: "circle", x: 110, y: 100, r: 44, t: 1, warn: 1 }, s = G.joined([z], { x0: 0, y0: 0, x1: 240, y1: 240 }), L = G.ownLook("sea");
+  const share = (o, c) => { const px = new Uint32Array(s.w * s.h); G.paintMark(s, L, { swell: true, ...o }, px); return s.at.reduce((n, p) => n + (px[p] === c), 0) / s.n; };
+  assert.ok(share({ h: 0.16, gentle: true }, L.glow) < 0.25); assert.ok(share({ h: 0.16 }, L.hot) > 0.45);
+  assert.ok(share({ h: 0.5, gentle: true }, L.mark) > 0.3, "the mark tells where it was");
+});
+
 const unit = (a) => ({ dx: Math.cos(a), dy: Math.sin(a) }), VIEW = { x0: 0, y0: 0, x1: 240, y1: 240 };
 const SHAPES = [{ kind: "circle", x: 110, y: 100, r: 20 }, { kind: "circle", x: 110, y: 100, r: 44 }, { kind: "line", x: 40, y: 60, len: 130, w: 24, ...unit(0.5) }, { kind: "cone", x: 50, y: 110, r: 90, half: 0.7, ...unit(0.1) }];
 test("a way to fill: all of the area from the start, only what is struck, more and more, full exactly at the hit, each dot once white", () => {
