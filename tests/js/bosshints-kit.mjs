@@ -46,7 +46,7 @@ export const near = (G, ok, c, from = 10, to = 170) => { for (let r = from; r <=
 export function go(G, ok, c = G.me(), from = 6, to = 170) { const m = G.me(); if (ok(m.x, m.y)) return true; const p = near(G, ok, c, from, to); if (p) place(G, p.x, p.y); return !!p; }
 /** What a lost player must have been given: the start line and the three steps, in their own time, each at a calm moment. */
 export function helped(G, { start = true, steps = ["1", "2", "3"] } = {}) {
-  const name = `${G.boss} ${G.seed}: ${JSON.stringify(G.said.map((s) => [s.key, Math.round(s.at)]))}`, got = G.said.filter((s) => steps.includes(s.key)), t0 = G.H.state.at;
+  const name = `${G.boss} ${G.seed}: ${JSON.stringify(G.said.map((s) => [s.key, Math.round(s.at)]))} ${JSON.stringify([G.H.state.stuck, G.H.state.good, G.H.state.part, [...G.kept]])}`, got = G.said.filter((s) => steps.includes(s.key)), t0 = G.H.state.at;
   if (start) assert.equal(G.said[0] && G.said[0].key, "start", name);
   assert.deepEqual([...new Set(got.map((s) => s.key))], steps, name); assert.ok(!G.kept.has("found"), name); assert.ok(G.said.every((s) => s.calm), name);
   const first = got.find((s) => s.key === steps[0]).at - t0, plain = got.find((s) => s.key === steps[2]).at - t0;

@@ -70,17 +70,27 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   /** Does this half have steps of its own? (The Word Collector's three acts ask for the same ones, about another trick.) */
   const second = () => !!(s.part && H.steps2);
   const words = (key, f) => { const w = (H.text && f && H.text(key, a, f)) || textOf(boss, key); return Array.isArray(w) ? tr(...w) : tr(w); };
+  /** It begins nothing new for so many seconds. */
+  function wait(f, secs) {
+    const T = a.inst.time + secs;
+    for (const o of a.foes) if (its(o.id, f)) o.nextAt = Math.max(o.nextAt || 0, T);
+    if (f.adv && f.adv.turnAt != null) f.adv.turnAt = Math.max(f.adv.turnAt, T);
+  }
   function line(key, f) {
     const T = a.inst.time;
     s.told.add(key); keep(key); s.last = T; s.key = key; s.again = null; s.busy = T + STUCK.say / 1000;
     if (f) { // (nobody has to read and dodge at once)
-      for (const o of a.foes) if (its(o.id, f)) o.nextAt = Math.max(o.nextAt || 0, T + STUCK.quiet);
-      if (f.adv && f.adv.turnAt != null) f.adv.turnAt = Math.max(f.adv.turnAt, T + STUCK.quiet);
+      wait(f, STUCK.quiet);
       if (H.mini && !(a.popUntil > T)) a.quietUntil = a.popUntil = T + STUCK.quiet; // (they go by clocks of their own: nothing can hurt meanwhile, till the player strikes; advbattle.js endQuiet)
     }
     say(words(key, f), key);
     return key;
   }
+  /** Is the next step due? */
+  const stepDue = (T) => level === "all" && !known() && step() < 3 && s.stuck >= 1 && !(s.last != null && T - s.last < (tries ? STUCK.again : STUCK.gap))
+    && (tries > 0 || (T - s.partAt >= STUCK.first && !(step() === 2 && T - s.at < STUCK.plain)));
+  /** Is there any line to say, as soon as there is a calm moment? */
+  const due = (T, part) => stepDue(T) || (!beaten && ((!s.told.has("start") && T - s.at > 0.3 && !part) || (s.turned && H.turn && !s.told.has("turn"))));
   /** One step on: its key, or the last one again. */
   function plainer() { s.stuck = 0; s.step[s.part] = Math.min(3, step() + 1); return String(step() + (second() ? 3 : 0)); }
   return {
@@ -119,7 +129,9 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       if (!f.worn && !a.seal && !a.inst.quiz && !(a.place && a.place.state === "enter")) s.stuck += known() ? 0 : rate * h * STUCK.slow;
       // (lit: only once a hint has been needed, and until it has been found out)
       if (T - s.usedAt > 0.25) { s.usedAt = T; s.use = level !== "off" && step() > 0 && !known() && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
-      if (level === "off" || T < s.busy || f.worn || (H.hold ? H.hold(f) : H.open(f, me(), a)) || !calmFor(a, T)) return null;
+      if (level === "off" || T < s.busy || f.worn || (H.hold ? H.hold(f) : H.open(f, me(), a))) return null;
+      const calm = calmFor(a, T); if (!calm && !due(T, part)) return null;
+      if (!calm) { if (!a.zones.some((z) => !z.landed)) wait(f, 1); return null; } // (one that attacks again at once leaves no moment for a line: it waits for this one)
       if (s.again) { const k = s.again; s.again = null; if (k === "offer" || k === "turn" || (k === "start" && !part) || (k >= "1" && k <= "6" && !known() && (k > "3") === second())) return line(k, f); }
       if (!beaten && !s.told.has("start") && T - s.at > 0.3 && !part) {
         if (tries > 1) { s.told.add("start"); s.step = [2, 2, 2]; return line("offer", f); } // (the third try: the next one asked for, or due, is the plain answer)
@@ -127,9 +139,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
         return line("start", f);
       }
       if (s.turned && H.turn && !s.told.has("turn")) { if (!beaten) return line("turn", f); s.told.add("turn"); }
-      if (level !== "all" || known() || step() >= 3 || s.stuck < 1 || (s.last != null && T - s.last < (tries ? STUCK.again : STUCK.gap))) return null;
-      if (!tries && (T - s.partAt < STUCK.first || (step() === 2 && T - s.at < STUCK.plain))) return null;
-      return line(plainer(), f);
+      return stepDue(T) ? line(plainer(), f) : null;
     },
     /** Asked for: one step on. Before the fight, what is told on the way there. */
     ask() {

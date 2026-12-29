@@ -17,6 +17,7 @@ const SHIELD = [ // (k outline, p pale, t teal, d deep; two halves apart)
   "........kpk...kdk........", ".........k.....k.........",
 ];
 const PICTURE = {
+  halves: [".xx...............xx.", "xxx...............xxx", ".xx.......x.......xx.", "xxx......xxx......xxx", "xxx.xxx...x...xxx.xxx", "xxx...xx.xxx.xx...xxx", ".xx...............xx.", ".xx......x.x......xx.", ".x.................x.", "xx.................xx"],
   junk: [".....xxxxxxxxx.......", "...xxxxx.xxxxxxx.....", "..xxx.x.....x.xxx....", "..xxxx...x...xxxx..x.", "..xxx...xxx...xxx.xxx", "..xxxx...x...xxxx..x.", "..xxx.x.....x.xxx.xxx", "..xxxxxx.xxxxxxxx.x.x", "...xxxxxxxxxxxxx.....", "x..x..x..x..x..x..x.."],
   page: ["..xxxxxxxxxxxxxxxxx..", ".xx...............xx.", ".x....xxxx.........x.", ".x...x....x..x.x.x.x.", ".x...x.xx.x........x.", ".x...x.xx.x..x.x.x.x.", ".x....xxxx.........x.", ".xx...............xx.", "..xxxxxxxxxxxxxxxxx..", "....................."],
   fish: ["......xx..x..xx......", ".....x..xxxxx..x.....", "x...xxxxxxxxxxxxx....", "xx.xxxxxxxxxxxxxxx...", "xxxxxxxxxxxxxxx.xxx..", "xx.xxxxxxxxxxxxxxxx..", "x....xxxxxxxxxxxx....", ".....................", "x..x.x..x..x.x..x..x.", ".x..x.x..x..x.x..x..x"],

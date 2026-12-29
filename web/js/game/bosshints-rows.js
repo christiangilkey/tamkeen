@@ -148,4 +148,24 @@ export const GUARDIAN_HINTS = {
     },
     text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
   },
+  nasnas: {
+    name: "The Nasnas", word: "moon", picture: "halves",
+    before: "A worn picture: two halves of one body jump at each other. The person between them steps away.",
+    start: "Half here, half there. What if the two halves met?",
+    steps: ["It leaps right through the spot where you stand.", "Its other half waits on your far side.", "Stand between the halves. When one leaps, step aside. They crash: strike!"],
+    turn: "Now the fog half stays away from you.",
+    steps2: ["The other half still leaps at the spot where you stand.", "What if it leaped into the fog half?", "Stand close beside the fog half. When the other leaps, step aside. They crash: strike!"],
+    lost: "Its halves stayed apart. Next time, stand between them and step aside as one leaps.",
+    found: "When its halves run into each other, it can't fight back for a moment.",
+    part: (f) => (f.adv && f.adv.act2 ? 1 : 0),
+    open: (f) => f.show.halves === "whole",
+    weak: (f) => f.show.halves === "flesh",
+    after(f, e, was) {
+      if (e.kind === "hit" && e.target === "me" && e.move === "nas_leap") return -1;
+      if (f.adv.mode === "whole" && f.adv.at !== was.whole) { was.whole = f.adv.at; return 1; }
+      return 0;
+    },
+    /** Later on: the fog half, to stand beside. */
+    use(a, f) { const b = f.adv.act2 && f.adv.mode === "apart" && a.foes.find((o) => o.of === f.id && !o.leave); return b ? [{ x: Math.round(b.x), y: Math.round(b.y), r: 30 }] : []; },
+  },
 };

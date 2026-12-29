@@ -88,3 +88,29 @@ test("Static's spark: struck in the piece it hides in, that piece breaks; struck
   const R = open("static", 3); let ready = false, n = 0; play(R, 60, (t, ev) => { const s = R.f.adv; if (t > 1 && !ready) { ready = true; strip(R); } if (!ready || s.mode !== "spark") return; if (s.hid) { const left = s.lying.length; blow(R, ev, 2, mv()); assert.equal(s.lying.length, left - 1); n++; } });
   assert.equal(n, 4); alone(R);
 });
+
+// ---------- the Nasnas ----------
+/** Somebody who doesn't get out of its leap. */
+const inIts = (G) => { const z = leapOf(G), m = G.me(); if (z && Math.abs((m.x - z.x) * z.dy - (m.y - 4 - z.y) * z.dx) > 8) { const p = near(G, (x, y) => { const u = x - z.x, v = y - 4 - z.y; return Math.abs(u * z.dy - v * z.dx) < 5 && u * z.dx + v * z.dy > 20 && u * z.dx + v * z.dy < z.len - 10; }, m, 0, 90); if (p) place(G, p.x, p.y); } };
+const leapOf = (G) => G.a.zones.find((z) => z.move === "nas_leap" && !z.landed);
+test("the Nasnas: struck by its leap again and again one is told; stepping aside as it leaps they crash, it lies open, and one isn't told", () => {
+  const G = open("nasnas", 1), hit = blows(G, 1, 0.7); play(G, 170, (t, ev) => { inIts(G); hit(t, ev); }); helped(G);
+  for (const seed of [1, 2, 3]) {
+    const R = open("nasnas", seed), got = { apart: [], whole: [] }; let at = 0, sign = 0, wrong = 0;
+    play(R, 80, (t, ev) => {
+      const f = R.f, z = leapOf(R); if (!f.show) return; f.hp = Math.max(f.hp, f.max * 0.7); if (R.H.view().open != null) { sign++; if (f.adv.mode !== "whole") wrong++; }
+      if (z) go(R, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16, R.me());
+      if (t < at) return; at = t + 0.7; if (f.show.halves === "whole") got.whole.push(blow(R, ev)); else if (f.show.halves === "flesh") got.apart.push(blow(R, ev));
+    });
+    alone(R); assert.ok(sign && !wrong); assert.ok(Math.min(...got.whole) > Math.max(...got.apart));
+  }
+});
+test("the Nasnas's second half: beside the fog half, the other's leap runs into it; away from it one is told", () => {
+  const second = (G) => { if (G.f.adv && G.f.adv.mode === "apart" && !G.f.adv.act2) G.f.hp = G.f.max * 0.45; return !!(G.f.adv && G.f.adv.act2); };
+  const G = open("nasnas", 1), hit = blows(G, 1, 0.3, 3); play(G, 190, (t, ev) => { if (!second(G)) return; const b = G.a.foes.find((o) => o.of === G.f.id), z = leapOf(G); if (b && !z && far(b, G.me()) < 70) go(G, (x, y) => far(b, { x, y }) > 80 && far(b, { x, y }) < 120); inIts(G); hit(t, ev); }); helped(G, { start: false, steps: ["4", "5", "6"] });
+  let ok = 0; for (const seed of [1, 2, 3, 4]) {
+    const R = open("nasnas", seed); let till = 0; play(R, 90, () => { if (!second(R)) return; R.f.hp = R.f.max * 0.45; const b = R.a.foes.find((o) => o.of === R.f.id), z = leapOf(R); if (!b) return; if (z) { till = R.a.inst.time + 0.35; go(R, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16); } else if (R.a.inst.time > till) go(R, (x, y) => far(b, { x, y }) < 34 && far(b, { x, y }) > 18, b, 20); });
+    if (R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.equal(ok, 4);
+});
