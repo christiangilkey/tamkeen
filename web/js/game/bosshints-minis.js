@@ -78,4 +78,20 @@ export const MINI_HINTS = {
     use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2), m), 20),
     text(key, a, f) { return key >= "1" && key <= "3" && !a.things.some((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2) ? "No stone is left. Step off its line, and strike it after each charge!" : null; },
   },
+  bluecap: {
+    mini: true, name: "Bluecap", sure: 1,
+    start: "No body, only a blue flame in a lamp. Where can it go?",
+    steps: ["Strike the lamp that burns blue, and that lamp goes out.", "The flame flies to another lamp. Wait too long, and it lights a dark one again.", "Put out the blue lamp each time it moves. At the last lamp it is caught: strike!"],
+    lost: "It always had a lamp left. Next time, put them out quickly, one after the other.",
+    found: "With only one lamp left, it has nowhere to go.",
+    open: (f) => f.adv.mode === "caught",
+    weak: () => false,
+    /** Caught at the last lamp; flown on by itself. */
+    after(f, e, was, a) {
+      const s = f.adv, lit = a.things.filter((t) => t.kind === "miner_lamp" && t.of === f.id && t.lit).length; let q = 0;
+      if (s.mode === "caught" && was.mode !== "caught") q = 1; else if (s.mode === "fly" && was.mode === "in" && lit >= was.lit) q = -1;
+      was.mode = s.mode; was.lit = lit; return q;
+    },
+    use: (a, f) => (f.adv.mode === "in" ? spot(a.things.find((t) => t.kind === "miner_lamp" && t.of === f.id && t.blue), 20) : []),
+  },
 };

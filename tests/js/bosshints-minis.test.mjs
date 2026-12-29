@@ -70,3 +70,13 @@ test("the Karkadann: away from the stones one is told; with a stone behind you i
   }
   assert.ok(ok >= 3 && fell >= 5, `${ok} of 4, ${fell} stones`);
 });
+
+// ---------- the Bluecap ----------
+test("the Bluecap: left to fly on one is told; its lamp struck each time it is caught at the last, and one isn't told", () => {
+  const G = open("bluecap", 5); play(G, 200, () => { const f = G.f; if (!f.adv || !f.adv.mode || f.adv.mode === "rest") go(G, (x, y) => far({ x, y }, f) < 80, f, 50); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  for (const seed of [5, 9, 20]) {
+    const R = open("bluecap", seed); let at = 0, dark = 0, sign = 0, wrong = 0;
+    play(R, 40, (t, ev) => { const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 80, f, 50); return; } f.hp = Math.max(f.hp, f.max * 0.5); if (R.H.view().open != null) { sign++; if (s.mode !== "caught") wrong++; } if (s.mode === "in" && t > at) { at = t + 1.2; const l = R.a.things.find((q) => q.id === s.lamp); assert.ok(l.blue); blow(R, ev, 4); R.next = l; } if (R.next && s.mode === "fly") { if (!R.next.lit) dark++; R.next = null; } });
+    alone(R); assert.ok(sign && !wrong && dark >= 3, `${sign} ${wrong} ${dark}`);
+  }
+});
