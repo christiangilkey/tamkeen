@@ -16,6 +16,7 @@
 import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import * as FL from "./advfloors.js";
+import { stairsDrawer } from "./advstairs-draw.js";
 import { outlineOf } from "./advfloorlight.js";
 import { ALWAYS, RIMMED } from "./foerim.js";
 import { RIM, rimWatch } from "./darkrim.js";
@@ -263,6 +264,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     return true;
   }
   /** The soft light on the ground under what glows in a level with a second floor (advfloorlight.js `glows`). */
+  const STAIRS = stairsDrawer({ ctx, want, still: stillOn });
   const floorLit = new Map();
   function floorGlows(list) {
     for (const g of list) {
@@ -279,8 +281,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   }
   function floorLinks(adv, now) {
     const fl = adv.floors, art = fl.art || "";
+    if (fl.flights) { STAIRS.ground(fl, now); floorGlows(fl.flights.filter((f) => f.dir === "up").map((f) => ({ x: (f.x0 + f.x1) / 2, y: f.mouth - 40, r: 58, rgb: "249, 194, 43", paint: 0.3 }))); } // (prototype walk_stairs)
     for (const l of fl.links) {
-      if (l.look) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
+      if (l.look || l.walk) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
       const p = fl.at === 0 ? l.up : l.down, look = FL.linkLook(l, fl.at, fl.up);
       if (!linkPic(look, art, p.x, p.y, now)) {
         if (l.kind === "stairs") {
@@ -528,6 +531,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
     if (adv.canyon) cn().things(adv, put, seen);
+    if (adv.floors && adv.floors.flights) STAIRS.stand(adv.floors, (y, o) => put(y, 15, o));
     rimsOn = !!(adv.redGround && adv.redGround.rims);
     foeRim = adv.foeRim || 0;
     darkHere = adv.darkHere || null;
@@ -543,6 +547,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     else if (k === 11) thing(o, now, v);
     else if (k === 12) drop(o, now);
     else if (k === 13) nest(o);
+    else if (k === 15) STAIRS.draw(o, now);
   }
   /** A paper nest in its willow (still, shaking) with the pages pinned to the trunk; fallen, at the tree's foot. */
   function nest(n) {
@@ -1084,8 +1089,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
-    if (adv && adv.floors && adv.floors.fade > 0 && v.me) { // (prototype adv_floors: just come to another floor, the picture fades in from the dark)
-      ctx.fillStyle = `rgba(27, 20, 32, ${Math.min(1, adv.floors.fade).toFixed(2)})`;
+    if (adv && adv.floors && (adv.floors.fade > 0 || adv.floors.dark > 0) && v.me) { // (prototype adv_floors: just come to another floor, the picture fades in from the dark)
+      ctx.fillStyle = `rgba(27, 20, 32, ${Math.min(1, Math.max(adv.floors.fade, adv.floors.dark || 0)).toFixed(2)})`;
       ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;

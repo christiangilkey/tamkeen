@@ -1286,7 +1286,7 @@ export function runLiveBattle(setup, vocab) {
   }
   function drawThings(now, ox, oy, seen) {
     let n = 0;
-    const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
+    const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); const at = o === "me" ? v.me : o === "foe" ? v.foe : o; t.y = at && at.sortY !== undefined ? at.sortY + y - at.y : y; t.k = k; t.o = o; things[n++] = t; }; // (`sortY`: shown higher or lower than where it is, on Adventure's stairs)
     for (const p of propsNear(ox, oy)) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
       if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h) continue; // out of the window
@@ -1311,6 +1311,14 @@ export function runLiveBattle(setup, vocab) {
     things.length = n;
     things.sort(byY);
     const one = (th) => {
+      const at = th.o === "me" ? v.me : th.o === "foe" ? v.foe : th.o;
+      if (!at || !at.cut) { draw1(th); return; }
+      ctx.save(); // (going down Adventure's stairs: under this line the floor's edge hides it)
+      ctx.beginPath(); ctx.rect(ox - 8, oy - 200, viewport.w + 16, at.cut - oy + 200); ctx.clip();
+      draw1(th);
+      ctx.restore();
+    };
+    const draw1 = (th) => {
       const o = th.o;
       switch (th.k) {
         case 0: drawProp(o, now); break;
@@ -1322,7 +1330,7 @@ export function runLiveBattle(setup, vocab) {
         case 6: drawAxe(o); break;
         case 8: drawAlly(o, now); break;
         case 9: drawStone(o, now); break;
-        case 10: case 11: case 12: case 13: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
+        case 10: case 11: case 12: case 13: case 15: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
         case 14: drawBreaking(o, now); break;
         default: drawFlying(o, now);
       }

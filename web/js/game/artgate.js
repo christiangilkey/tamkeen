@@ -101,6 +101,7 @@ const WARN = {
     spark_ground spark_small stone_burst stone_ground tide_burst tide_ground tide_small`,
 };
 wait(DEEP, ["adv_level_art", "adv_floors"]);
+wait({ "adventure/stairs": "archive_step archive_mat archive_side_w archive_side_e archive_rail_w archive_rail_e archive_post_w archive_post_e archive_front archive_arch fog_door fog_hole" }, ["walk_stairs"]); // (stairs one really walks: advstairs-draw.js)
 wait(LEVELS, ["adv_level_art"]);
 for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
 wait(WARN, ["adv_ground_warn", "raid_boss_art"]);

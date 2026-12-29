@@ -130,7 +130,7 @@ export function above(map, p, T = 16) {
 /** The stairway under a creature standing at `p` on floor `floor`: {link, to: its other end}, else null. */
 export function onStairs(links, floor, p, r = STAIR_R) {
   for (const l of links || []) {
-    if (l.kind !== "stairs") continue;
+    if (l.kind !== "stairs" || l.walk) continue; // (`walk`: walked step by step, advstairs.js)
     const here = floor === 0 ? l.up : l.down, to = floor === 0 ? l.down : l.up;
     if (Math.hypot(p.x - here.x, p.y - here.y) <= r) return { link: l, to, here };
   }
