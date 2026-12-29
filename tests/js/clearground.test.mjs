@@ -33,7 +33,7 @@ const MOSS = [84, 126, 100], SOIL = [76, 62, 36], CAVE = [40, 36, 52], SNOW = [2
 test("behind the hidden switch: off, the rain, the wait and the lines are what they were", () => {
   assert.equal(PROTOTYPES.adv_ground_calm.released, false);
   const ui = src("livebattle-ui.js");
-  assert.match(ui, /const CLEAR = SOFTLY && SOFTLY\.clear \? SOFTLY : null;/); assert.match(src("softground.js"), /files, clear: calm,/);
+  assert.match(ui, /const CLEAR = SOFTLY && SOFTLY\.clear \? SOFTLY : null;/); assert.match(src("softground.js"), /paint: paintAll, files, [^\n]*clear: calm,/);
   for (const was of [/\(CLEAR \? clearRain : rainShade\)\(ctx/, /dark: CLEAR \? Math\.max\(share, RAIN_DROPS\) : share/, /haze: CLEAR && sky\.rain \? RAIN_HAZE : 1/, /sky\.ambient \|\| \(CLEAR && sky\.rain \? rainLight\(sky\.hour\) : null\)/,
     /WAITS \? ENTRY_MS : HOLD_MS/, /edge: CLEAR \? WARN_EDGE : undefined/, /CLEAR && CLEAR\.on \? null : v\.adv\.darkBoss/]) assert.match(ui, was);
   assert.match(src("adventure-draw.js"), /if \(soft && soft\.hill && !pic\.waits\)/); assert.match(src("softground.js"), /hill: calm \? /);
