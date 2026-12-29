@@ -228,10 +228,20 @@ export function createWordBubble(host, actions) {
   }
 
   const FEW_LINES = 124; // the heading and about three lines of the answer: never less, where the answer has them
+  /** Where the page itself sets the popup's height (a phone's sheet between a video and its controls): fewer lines rather
+   *  than buttons cut off at its foot. */
+  function fewerLines() {
+    const s = getComputedStyle(el), a = getComputedStyle(acts);
+    const left = el.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - acts.scrollHeight - parseFloat(a.marginTop) - parseFloat(a.marginBottom);
+    el.classList.toggle("wb-low", left < FEW_LINES && main.scrollHeight > left); // (the heading scrolls away then, for a line more)
+    if (left < Math.min(FEW_LINES, main.scrollHeight)) el.style.setProperty("--wb-lines", `${Math.max(48, Math.floor(left))}px`);
+  }
   let side = "";         // the side of the word the popup stands on
+  let brought = "";      // the state it was last brought into sight in (docked)
   let outside = false, boxed = ""; // whether the word was out of its box already when that box was last this size
   function position() {
     if (el.hidden || !anchor) return;
+    el.classList.remove("wb-low");
     el.style.setProperty("--wb-lines", "0px");
     el.style.setProperty("--wb-lines", `${Math.min(FEW_LINES, main.scrollHeight)}px`);
     const phone = window.matchMedia("(max-width: 640px)").matches;
@@ -240,12 +250,17 @@ export function createWordBubble(host, actions) {
       el.classList.add("sheet");
       el.classList.remove("wb-over");
       el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
+      fewerLines();
       return;
     }
     el.classList.remove("sheet");
     if (docked) {
       el.classList.remove("wb-over");
       el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
+      fewerLines();
+      // (Under a video in a very low window it starts below what is seen: brought into sight as it opens, and with its answer.)
+      if (brought !== current.state && el.getBoundingClientRect().bottom > window.innerHeight + 1) el.scrollIntoView({ block: "end" });
+      brought = current.state;
       return;
     }
     const hr = host.getBoundingClientRect();
@@ -702,7 +717,7 @@ export function createWordBubble(host, actions) {
     fixInfo = false;
     menuOpen = false;
     phraseOpen = false;
-    side = "";
+    side = brought = "";
     boxed = "";
     main.scrollTop = acts.scrollTop = 0;
     saved = !!opts.saved;

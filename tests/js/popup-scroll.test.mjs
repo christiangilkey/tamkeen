@@ -20,7 +20,7 @@ test("two parts, each scrolling by itself: what it says, its heading held at the
   assert.match(css, /\.word-bubble > \.wb-actions \{ flex: 0 1 auto; min-height: 44px;/, "the buttons only after it, and never to nothing");
   assert.match(css, /\.wb-main > \.wb-head \{ flex: none; position: sticky; top: 0;/);
   assert.match(css, /\.wb-main > \.wb-body \{ flex: none; \}/, "the definition is never squeezed away");
-  assert.match(css, /\.wb-main > \.wb-head:has\(\.wb-phrase\.open\) \{ position: static; \}/, "a long selection shown whole scrolls away");
+  assert.match(css, /\.wb-main > \.wb-head:has\(\.wb-phrase\.open\), \.wb-low > \.wb-main > \.wb-head \{ position: static; \}/, "a long selection shown whole scrolls away");
   const bubble = read("web/js/components/wordbubble.js");
   assert.match(bubble, /el\.append\(main, acts\);/, "the buttons are beside the scrolling part, not in it");
   assert.match(bubble, /main\.append\(xpSlot\);/);
@@ -60,4 +60,13 @@ test("a controller scrolls whichever part scrolls: the whole popup now", () => {
   assert.match(fn, /\[b\.querySelector\("\.wb-main"\), b, b\.querySelector\("\.wb-body"\)\]\.find\(\(x\) => x && x\.scrollHeight > x\.clientHeight \+ 1\) \|\| b/);
   // And the "Explain words with" menu is still scrolled into sight inside whichever part scrolls.
   assert.match(read("web/js/components/wordbubble.js"), /const box = m && main\.scrollHeight > main\.clientHeight \? main : null;/);
+});
+
+test("where the page sets the popup's height (a small phone under a video), the answer gives way before the buttons are cut off", () => {
+  const bubble = read("web/js/components/wordbubble.js"), css = read("web/css/media.css");
+  assert.match(bubble, /if \(left < Math\.min\(FEW_LINES, main\.scrollHeight\)\) el\.style\.setProperty\("--wb-lines"/);
+  const position = bubble.slice(bubble.indexOf("  function position() {"), bubble.indexOf("// The popup grew"));
+  assert.equal(position.match(/fewerLines\(\);\n/g).length, 2, "a phone's sheet, and the bar under a video");
+  assert.match(position, /if \(brought !== current\.state && el\.getBoundingClientRect\(\)\.bottom > window\.innerHeight \+ 1\) el\.scrollIntoView/);
+  assert.match(css, /\.player\.yt \.word-bubble\.docked \{\n\s*position: static; width: auto; flex: none; max-height: clamp\(min\(220px, 60vh\), 40vh, 360px\);/);
 });

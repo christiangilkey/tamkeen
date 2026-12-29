@@ -445,7 +445,7 @@ body.in-player:has(.player.yt) .topbar { display: none; }
    same black bar, directly under them (it may not be drawn over YouTube's player, so the video
    gets shorter while it is open). player.js docks it there; see wordbubble.js. */
 .player.yt .word-bubble.docked {
-  position: static; width: auto; flex: none; max-height: min(40vh, 360px);
+  position: static; width: auto; flex: none; max-height: clamp(min(220px, 60vh), 40vh, 360px);
   border: 0; border-top: 1px solid var(--media-line-2); border-radius: 0; box-shadow: none; animation: none;
   padding: var(--s-8) var(--s-16) var(--s-12); background: var(--media-1); color: var(--media-ink);
   --surface: var(--media-1); --surface-2: var(--media-3); --ink: var(--media-ink); --ink-2: var(--media-ink-2); --line: var(--media-line);
@@ -466,7 +466,8 @@ body.in-player:has(.player.yt) .topbar { display: none; }
 .wb-main { display: flex; flex-direction: column; flex: 0 9999 auto; min-height: var(--wb-lines, 0px); scroll-padding-top: var(--s-64); }
 .word-bubble > .wb-actions { flex: 0 1 auto; min-height: 44px; margin-bottom: calc(-1 * var(--s-4)); padding-bottom: var(--s-4); scroll-padding-block: var(--s-4); }
 .wb-main > .wb-head { flex: none; position: sticky; top: 0; z-index: 1; background: var(--surface); }
-.wb-main > .wb-head:has(.wb-phrase.open) { position: static; } /* (a whole long selection: it scrolls away) */
+.wb-main > .wb-head:has(.wb-phrase.open), .wb-low > .wb-main > .wb-head { position: static; } /* (a whole long selection, or hardly any room: it scrolls away) */
+.wb-low > .wb-main { scroll-padding-top: 0; }
 .wb-main > .wb-body { flex: none; }
 /* The "Explain words with" menu keeps its full height: it scrolls with the rest of the upper part. */
 .wb-main > .wb-srcmenu { flex: none; }
