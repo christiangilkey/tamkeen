@@ -29625,6 +29625,31 @@
   "f": "web/js/game/beastnames.js"
  },
  {
+  "id": "6bc682cb",
+  "k": "Open the map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "24397e84",
+  "k": "Fold the map away",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "57e7b048",
+  "k": "Show the map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "ab478f3e",
+  "k": "Map",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
+  "id": "775cc35c",
+  "k": "Tap to close",
+  "f": "web/js/game/bigmap.js"
+ },
+ {
   "id": "870749a3",
   "k": "Rest by the fire",
   "f": "web/js/game/bossplace-ui.js"
@@ -35135,6 +35160,16 @@
   "f": "web/js/game/festival.js"
  },
  {
+  "id": "8fbe8d14",
+  "k": "Back to your fight",
+  "f": "web/js/game/fightback.js"
+ },
+ {
+  "id": "1d249694",
+  "k": "That run is over. Start a new one from Battle.",
+  "f": "web/js/game/fightback.js"
+ },
+ {
   "id": "94627c74",
   "k": "Neon lagoon",
   "f": "web/js/game/fishdata.js"
@@ -38970,6 +39005,46 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "5e1271c2",
+  "k": "Find new words?",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "cd87cee7",
+  "k": "Your run is saved. Tap Back to your fight when you have your words.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "d23a24a6",
+  "k": "A raid can't be saved. The others fight on without you.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "df80701d",
+  "k": "This run can't be saved here. It ends if you go now.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "33025ab3",
+  "k": "This battle can't be saved. Leaving it counts as a loss.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "490db0f1",
+  "k": "This battle can't be saved. It ends if you go now, with nothing lost.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "5f220a07",
+  "k": "Save and go",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "76a732cf",
+  "k": "End it and go",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "0639028d",
   "k": "Couldn't tell {0}: {1}",
   "f": "web/js/game/livebattle-ui.js"
@@ -41315,6 +41390,21 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
+  "id": "43de71dc",
+  "k": "All cards done. Now practice.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "7a50e5af",
+  "k": "Your fight is saved until you are back.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "cbbd2954",
+  "k": "Content ends this battle: it can't be saved.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
   "id": "e7e321e3",
   "k": "Spot checks test the words you mark Remembered. The more you get right, the more luck you have on every catch and harvest (up to ×{0}).",
   "f": "web/js/game/reviewplay.js"
@@ -41797,11 +41887,6 @@
  {
   "id": "ee02dbd6",
   "k": "Day {0} of 7",
-  "f": "web/js/game/stamps-ui.js"
- },
- {
-  "id": "775cc35c",
-  "k": "Tap to close",
   "f": "web/js/game/stamps-ui.js"
  },
  {
@@ -51733,6 +51818,41 @@
   "id": "f6737348",
   "k": "Looking at the cards…",
   "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "9e9ff4a7",
+  "k": "More words",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "7dd9aef5",
+  "k": "Learn 1 new word",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "c6c8308b",
+  "k": "Another folder",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "2e8d257d",
+  "k": "Find in Content",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "d9da27af",
+  "k": "All cards done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "034c2aad",
+  "k": "Practice cards keep the game going.",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b64c96c4",
+  "k": "Learn a few new words to play with.",
+  "f": "web/js/review/finishcard.js"
  },
  {
   "id": "45bb7a2d",

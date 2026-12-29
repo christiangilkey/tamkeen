@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Buksan ang mapa
+24397e84	Itiklop ang mapa
+57e7b048	Ipakita ang mapa
+ab478f3e	Mapa
+8fbe8d14	Bumalik sa laban
+1d249694	Tapos na ang lakbay na iyon. Magsimula ng bago mula sa Laban.
+5e1271c2	Maghanap ng bagong salita?
+cd87cee7	Naka-save ang lakbay mo. I-tap ang Bumalik sa laban kapag may mga salita ka na.
+d23a24a6	Hindi mase-save ang raid. Itutuloy ng iba ang laban nang wala ka.
+df80701d	Hindi mase-save ang lakbay na ito rito. Matatapos ito kung aalis ka ngayon.
+33025ab3	Hindi mase-save ang labang ito. Bibilangin na talo ang pag-alis.
+490db0f1	Hindi mase-save ang labang ito. Matatapos ito kung aalis ka ngayon, pero walang mawawala.
+5f220a07	I-save at pumunta
+76a732cf	Tapusin at pumunta
+43de71dc	Tapos na ang lahat ng card. Pagsasanay na ngayon.
+7a50e5af	Naka-save ang laban mo hanggang makabalik ka.
+cbbd2954	Matatapos ang labang ito kapag pumunta sa Nilalaman: hindi ito mase-save.
+9e9ff4a7	Higit pang salita
+7dd9aef5	Matuto ng 1 bagong salita
+c6c8308b	Ibang folder
+2e8d257d	Maghanap sa Nilalaman
+d9da27af	Tapos na ang lahat ng card
+034c2aad	Itinutuloy ng mga card sa pagsasanay ang laro.
+b64c96c4	Matuto ng ilang bagong salita para makapaglaro.

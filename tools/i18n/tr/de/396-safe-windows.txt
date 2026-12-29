@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Karte öffnen
+24397e84	Karte einklappen
+57e7b048	Karte zeigen
+ab478f3e	Karte
+8fbe8d14	Zurück zum Kampf
+1d249694	Dieser Lauf ist vorbei. Starte unter Kampf einen neuen.
+5e1271c2	Neue Wörter suchen?
+cd87cee7	Dein Lauf ist gespeichert. Tippe auf „Zurück zum Kampf“, wenn du deine Wörter hast.
+d23a24a6	Ein Raid kann nicht gespeichert werden. Die anderen kämpfen ohne dich weiter.
+df80701d	Dieser Lauf kann hier nicht gespeichert werden. Er endet, wenn du jetzt gehst.
+33025ab3	Dieser Kampf kann nicht gespeichert werden. Wer ihn verlässt, verliert.
+490db0f1	Dieser Kampf kann nicht gespeichert werden. Er endet, wenn du jetzt gehst, aber du verlierst nichts.
+5f220a07	Speichern und gehen
+76a732cf	Beenden und gehen
+43de71dc	Alle Karten fertig. Jetzt Übung.
+7a50e5af	Dein Kampf bleibt gespeichert, bis du zurück bist.
+cbbd2954	Der Weg zu den Inhalten beendet diesen Kampf: Er kann nicht gespeichert werden.
+9e9ff4a7	Mehr Wörter
+7dd9aef5	1 neues Wort lernen
+c6c8308b	Anderer Ordner
+2e8d257d	In Inhalten suchen
+d9da27af	Alle Karten fertig
+034c2aad	Mit Übungskarten geht das Spiel weiter.
+b64c96c4	Lerne ein paar neue Wörter zum Spielen.

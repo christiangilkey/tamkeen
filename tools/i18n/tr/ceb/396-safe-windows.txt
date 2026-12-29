@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Ablihi ang mapa
+24397e84	Pil-a ang mapa
+57e7b048	Ipakita ang mapa
+ab478f3e	Mapa
+8fbe8d14	Balik sa imong away
+1d249694	Human na kadto nga biyahe. Pagsugod og bag-o gikan sa Sangka.
+5e1271c2	Mangita og bag-ong mga pulong?
+cd87cee7	Na-save ang imong biyahe. I-tap ang Balik sa imong away kung naa na ang imong mga pulong.
+d23a24a6	Dili ma-save ang raid. Magpadayon ang uban sa pagpakig-away nga wala ka.
+df80701d	Dili ma-save kining biyahe dinhi. Matapos kini kung molakaw ka karon.
+33025ab3	Dili ma-save kining sangka. Ang pagbiya niini maihap nga pildi.
+490db0f1	Dili ma-save kining sangka. Matapos kini kung molakaw ka karon, pero walay mawala.
+5f220a07	I-save ug lakaw
+76a732cf	Tapusa ug lakaw
+43de71dc	Human na ang tanang card. Praktis na karon.
+7a50e5af	Naka-save ang imong away hangtod mobalik ka.
+cbbd2954	Ang pag-adto sa Sulod motapos niining sangka: dili kini ma-save.
+9e9ff4a7	Dugang mga pulong
+7dd9aef5	Pagkat-on og 1 ka bag-ong pulong
+c6c8308b	Laing folder
+2e8d257d	Pangitaa sa Sulod
+d9da27af	Human na ang tanang card
+034c2aad	Ang mga card sa praktis magpadayon sa dula.
+b64c96c4	Pagkat-on og pipila ka bag-ong pulong nga magamit sa dula.

@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Obre el mapa
+24397e84	Plega el mapa
+57e7b048	Mostra el mapa
+ab478f3e	Mapa
+8fbe8d14	Torna al combat
+1d249694	Aquella partida s'ha acabat. Comença'n una de nova des de Batalla.
+5e1271c2	Vols buscar paraules noves?
+cd87cee7	La partida està desada. Toca «Torna al combat» quan tinguis les paraules.
+d23a24a6	Una incursió no es pot desar. Els altres continuen lluitant sense tu.
+df80701d	Aquesta partida no es pot desar aquí. S'acaba si marxes ara.
+33025ab3	Aquesta batalla no es pot desar. Si en surts, compta com a derrota.
+490db0f1	Aquesta batalla no es pot desar. S'acaba si marxes ara, sense perdre res.
+5f220a07	Desa i ves-hi
+76a732cf	Acaba-la i ves-hi
+43de71dc	Totes les targetes fetes. Ara, pràctica.
+7a50e5af	El combat queda desat fins que tornis.
+cbbd2954	Anar a Contingut acaba aquesta batalla: no es pot desar.
+9e9ff4a7	Més paraules
+7dd9aef5	Aprèn 1 paraula nova
+c6c8308b	Una altra carpeta
+2e8d257d	Busca a Contingut
+d9da27af	Totes les targetes fetes
+034c2aad	Les targetes de pràctica fan que el joc continuï.
+b64c96c4	Aprèn unes quantes paraules noves per jugar.

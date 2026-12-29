@@ -13,7 +13,7 @@ de123dc8 Ang labing maayo sa duha
 08d535bc · kahulogan ra
 c9d88a87 Detalyado
 d2a971fe · ang tibuok pagpasabot
-bb76090a Ipadayon ang pag-play
+bb76090a Padayon
 7ff42ff4 I-tap ang usa ka pulong
 313b2975 I-tap ang bisan unsang pulong aron makita ang kahulogan niini. Moabli ang usa ka popup nga adunay kahulogan.
 d671ba14 Pipila ka pulong dungan

@@ -13,7 +13,7 @@ de123dc8 El millor de tots dos
 08d535bc · només el significat
 c9d88a87 Detallada
 d2a971fe · l'explicació completa
-bb76090a Continuar reproduint
+bb76090a Continua
 7ff42ff4 Toca una paraula
 313b2975 Toca qualsevol paraula per veure què vol dir. S'obre una finestra amb el seu significat.
 d671ba14 Diverses paraules alhora

@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Abrir o mapa
+24397e84	Recolher o mapa
+57e7b048	Mostrar o mapa
+ab478f3e	Mapa
+8fbe8d14	Voltar ao combate
+1d249694	Essa expedição acabou. Comece outra em Batalha.
+5e1271c2	Procurar palavras novas?
+cd87cee7	Sua expedição está salva. Toque em “Voltar ao combate” quando tiver suas palavras.
+d23a24a6	Um raide não pode ser salvo. Os outros continuam lutando sem você.
+df80701d	Esta expedição não pode ser salva aqui. Ela termina se você sair agora.
+33025ab3	Esta batalha não pode ser salva. Sair conta como derrota.
+490db0f1	Esta batalha não pode ser salva. Ela termina se você sair agora, sem perder nada.
+5f220a07	Salvar e ir
+76a732cf	Encerrar e ir
+43de71dc	Todos os cartões feitos. Agora, prática.
+7a50e5af	Seu combate fica salvo até você voltar.
+cbbd2954	Ir para Conteúdo encerra esta batalha: ela não pode ser salva.
+9e9ff4a7	Mais palavras
+7dd9aef5	Aprender 1 palavra nova
+c6c8308b	Outra pasta
+2e8d257d	Procurar em Conteúdo
+d9da27af	Todos os cartões feitos
+034c2aad	Com os cartões de prática o jogo continua.
+b64c96c4	Aprenda algumas palavras novas para jogar.

@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Apri la mappa
+24397e84	Riduci la mappa
+57e7b048	Mostra la mappa
+ab478f3e	Mappa
+8fbe8d14	Torna allo scontro
+1d249694	Quella spedizione è finita. Iniziane una nuova da Battaglia.
+5e1271c2	Cercare parole nuove?
+cd87cee7	La spedizione è salvata. Tocca «Torna allo scontro» quando hai le tue parole.
+d23a24a6	Un raid non si può salvare. Gli altri continuano a combattere senza di te.
+df80701d	Questa spedizione non si può salvare qui. Finisce se esci ora.
+33025ab3	Questa battaglia non si può salvare. Uscire conta come sconfitta.
+490db0f1	Questa battaglia non si può salvare. Finisce se esci ora, senza perdere nulla.
+5f220a07	Salva e vai
+76a732cf	Termina e vai
+43de71dc	Tutte le schede fatte. Ora esercizio.
+7a50e5af	Lo scontro resta salvato finché non torni.
+cbbd2954	Andare in Contenuti termina questa battaglia: non si può salvare.
+9e9ff4a7	Altre parole
+7dd9aef5	Impara 1 parola nuova
+c6c8308b	Un'altra cartella
+2e8d257d	Cerca in Contenuti
+d9da27af	Tutte le schede fatte
+034c2aad	Con le schede di esercizio il gioco continua.
+b64c96c4	Impara qualche parola nuova con cui giocare.

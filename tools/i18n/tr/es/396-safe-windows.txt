@@ -1,0 +1,25 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Abrir el mapa
+24397e84	Plegar el mapa
+57e7b048	Mostrar el mapa
+ab478f3e	Mapa
+8fbe8d14	Volver al combate
+1d249694	Esa expedición ha terminado. Empieza otra desde Batalla.
+5e1271c2	¿Buscar palabras nuevas?
+cd87cee7	Tu expedición está guardada. Toca «Volver al combate» cuando tengas tus palabras.
+d23a24a6	Una incursión no se puede guardar. Los demás siguen luchando sin ti.
+df80701d	Esta expedición no se puede guardar aquí. Termina si te vas ahora.
+33025ab3	Esta batalla no se puede guardar. Salir cuenta como derrota.
+490db0f1	Esta batalla no se puede guardar. Termina si te vas ahora, sin perder nada.
+5f220a07	Guardar e ir
+76a732cf	Terminar e ir
+43de71dc	Todas las tarjetas hechas. Ahora, práctica.
+7a50e5af	Tu combate queda guardado hasta que vuelvas.
+cbbd2954	Ir a Contenido termina esta batalla: no se puede guardar.
+9e9ff4a7	Más palabras
+7dd9aef5	Aprender 1 palabra nueva
+c6c8308b	Otra carpeta
+2e8d257d	Buscar en Contenido
+d9da27af	Todas las tarjetas hechas
+034c2aad	Con las tarjetas de práctica el juego sigue.
+b64c96c4	Aprende unas pocas palabras nuevas para jugar.
