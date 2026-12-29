@@ -10,7 +10,7 @@ const library = read("web/js/pages/library.js");
 const kindsText = library.slice(library.indexOf("const KINDS = ["), library.indexOf("];", library.indexOf("const KINDS = [")));
 const kinds = [...kindsText.matchAll(/key: "(\w+)"/g)].map((m) => m[1]);
 
-test("content_doors is a prototype until the owner says otherwise", () => assert.equal(PROTOTYPES.content_doors.released, false));
+test("content_doors is out for everyone", () => assert.equal(PROTOTYPES.content_doors.released, true));
 
 test("every section of Content is behind exactly one door, and every door leads to sections there are", () => {
   for (const k of kinds) {
