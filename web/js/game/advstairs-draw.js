@@ -1,27 +1,40 @@
 // The walked stairs' pictures (prototype walk_stairs; the rules: advstairs.js). Each flight is put together from small
 // pieces (web/game-art/adventure/stairs/<area>_<piece>.png), so its width can grow by repeating the middle ones:
-//   step 48 x 10    one step: 6 px of tread, 4 px of riser. 16 px left end, 16 px that repeats, 16 px right end
+//   step_a, _b, _c 48 x 10    one step: 6 px of tread, 4 px of riser; three looks of it. 16 px left end, 16 px that repeats,
+//                   16 px right end.   step_lit: the top ones, lit from the doorway   step_d1..d4: going down into the dark
 //   mat 48 x 9      what lies on the floor before the first step: the same three parts
 //   side_w, side_e 16 x 10    a hall's side beside one step: hand rail and stringer, the steps to its inside
 //   rail_w, rail_e 16 x 16    a well's side, one tile of it          post_w, post_e 6 x 20    the posts
-//   front 48 x 20   a well's front rail: left end, middle, right end
-//   arch 80 x 52    a hall's doorway, open inside: 32 px left, 16 px that repeats, 32 px right
+//   front 48 x 20   a well's front rail: left end, middle, right end; shaft 16 x 16, 3 depths: the dark seen through it
+//   arch 80 x 52    a hall's doorway, open inside (64 x 42): 32 px left, 16 px that repeats, 32 px right
+//   glow 64 x 42    the inside of that doorway, lit and warm         lamp_w, lamp_e 12 x 20, 4 frames: beside it
+//   ladder 16 x 44  (the library) a ladder leaning on a shelf front, its feet 6 px below the shelf's foot
 //   fog_door 52 x 31, fog_hole 56 x 32 (4 frames each)    the fog that holds a way shut
+// The library's and the dungeon's are the artist's; the caves' are stand-ins (tools/game-art/stairs_standins.py).
 // What lies in front of whoever is on the stairs (the doorway's arch, the rails, the well's front edge) is drawn with
 // the things that stand, back to front; the rest is ground.
 
 import { CLIMB, RUN, STEP, RISE } from "./advstairs.js";
 
 const DARK = "#2e222f", TALL = STEP + RISE;
-const ART = "archive"; // (the only area with walked stairs so far)
-const PIECES = ["step", "mat", "side_w", "side_e", "rail_w", "rail_e", "post_w", "post_e", "front", "arch"];
-export const stairFile = (piece, area = ART) => `adventure/stairs/${/^fog/.test(piece) ? piece : `${area}_${piece}`}.png`;
-export const stairFiles = (area = ART) => [...PIECES, "fog_door", "fog_hole"].map((p) => stairFile(p, area));
-/** How much darker each step of a well is than the one above it. */
-const DEEP = [0, 0.14, 0.32, 0.52, 0.7];
+const PIECES = ["step_a", "step_b", "step_c", "step_lit", "step_d1", "step_d2", "step_d3", "step_d4", "mat", "side_w", "side_e", "rail_w", "rail_e", "post_w", "post_e", "front", "arch", "glow", "lamp_w", "lamp_e", "shaft"];
+export const stairFile = (piece, area) => `adventure/stairs/${/^fog/.test(piece) ? piece : `${area}_${piece}`}.png`;
+export const stairFiles = (area) => [...PIECES, ...(area === "archive" ? ["ladder"] : []), "fog_door", "fog_hole"].map((p) => stairFile(p, area));
+/** The game's own dark over each step of a well, on top of its darker picture (the hub, 2026-12-29: "it reads flat"). */
+const DEEP = [0.04, 0.32, 0.66, 0.85];
+/** The light at the back of a hall's passage: how much of its picture shows through, and the soft light laid over it. */
+const SOFT = { archive: { pic: 0.55, light: 0.42, rgb: "230, 144, 78" }, dungeon: { pic: 0.3, light: 0.26, rgb: "205, 104, 61" }, mines: { pic: 0.6, light: 0.25, rgb: "230, 144, 78" }, grotto: { pic: 0.6, light: 0.16, rgb: "143, 211, 255" } };
+/** Which look step `i` of a flight has: plain mostly, a crack or a stain now and then, never two alike of those in a row. */
+export function stepLook(f, i) {
+  const roll = (k) => { let h = Math.imul(f.tx * 73 + f.ty * 151 + f.floor * 37 + k * 977 + 11, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) % 100; };
+  const of = (k) => { const r = roll(k); return r < 48 ? "a" : r < 76 ? "b" : "c"; };
+  const own = of(i);
+  return i > 0 && own !== "a" && own === of(i - 1) ? "a" : own;
+}
 
 export function stairsDrawer({ ctx, want, still = () => false }) {
-  const pic = (p) => want(stairFile(p));
+  let asked = false, area = "archive"; // (whose pieces: set at the start of every picture)
+  const pic = (p) => want(stairFile(p, area));
   /** A piece of three parts laid `w` px wide: its ends once, its middle as often as it takes. */
   function wide(name, end, x, y, w, sy = 0, h = null) {
     const im = pic(name);
@@ -43,27 +56,34 @@ export function stairsDrawer({ ctx, want, still = () => false }) {
     const fw = im.width / n, i = still() ? 0 : Math.floor(now / 500) % n;
     ctx.drawImage(im, i * fw, 0, fw, im.height, Math.round(x + w / 2 - fw / 2), y + h - im.height + 4, fw, im.height);
   }
-  function ground(fl, now) {
+  function ground(fl, id, now) {
+    if (area !== id || !asked) { asked = true; area = id; for (const f of stairFiles(id)) want(f); } // (all of them at once: else the stairs upstairs come in piece by piece as one arrives)
+    for (const l of fl.ladders || []) at("ladder", l.x - 8, l.y - 38);
     for (const f of fl.flights) {
       const w = f.x1 - f.x0;
       if (f.dir === "up") {
         const d = doorAt(f);
         ctx.fillStyle = DARK; ctx.fillRect(f.x0, d - 42, w, 44);
-        for (let i = 0; i < RUN / STEP; i++) wide("step", 16, f.x0, f.mouth - TALL * (i + 1), w);
-        shade(0.3, f.x0, d, w, 3); shade(0.16, f.x0, d + 3, w, 5); // (in the doorway's shadow)
+        const soft = SOFT[area] || SOFT.archive, cx = f.x0 + w / 2;
+        ctx.globalAlpha = soft.pic; at("glow", f.x0, d - 40); ctx.globalAlpha = 1;
+        const g = ctx.createRadialGradient(cx, d - 20, 2, cx, d - 20, 42); // (the light itself is the game's: soft, over the side walls too, no lit square)
+        for (const [k, a] of [[0, 1], [0.35, 0.72], [0.7, 0.3], [1, 0]]) g.addColorStop(k, `rgba(${soft.rgb}, ${(a * soft.light).toFixed(3)})`);
+        ctx.fillStyle = g; ctx.fillRect(f.x0, d - 42, w, 42);
+        for (let i = 0; i < RUN / STEP; i++) wide(i >= RUN / STEP - 2 ? "step_lit" : `step_${stepLook(f, i)}`, 16, f.x0, f.mouth - TALL * (i + 1), w);
+        for (const [a, y, h] of [[0.2, 0, 10], [0.13, 10, 10], [0.06, 20, 10]]) { ctx.fillStyle = `rgba(251, 185, 84, ${a})`; ctx.fillRect(f.x0, d + y, w, h); } // (its light falls on the top steps)
         shade(0.2, f.x0, d, 3, CLIMB + RUN); // (the light comes from the left: the west side throws a line of shade)
         wide("mat", 16, f.x0, f.mouth, w);
       } else {
         ctx.save();
         ctx.beginPath(); ctx.rect(f.x0, f.mouth, w, f.end - f.mouth); ctx.clip();
         ctx.fillStyle = DARK; ctx.fillRect(f.x0, f.mouth, w, f.end - f.mouth);
-        wide("step", 16, f.x0, f.mouth, w, STEP, RISE); // (the floor's own edge)
+        wide("step_a", 16, f.x0, f.mouth, w, STEP, RISE); // (the floor's own edge)
         for (let i = 0; i < DEEP.length; i++) {
           const y = f.mouth + RISE + TALL * i;
-          wide("step", 16, f.x0, y, w);
+          wide(`step_d${i + 1}`, 16, f.x0, y, w);
           if (DEEP[i]) shade(DEEP[i], f.x0, y, w, TALL);
         }
-        shade(0.35, f.x0, f.mouth, 4, f.end - f.mouth); shade(0.18, f.x0 + 4, f.mouth, 4, f.end - f.mouth);
+        shade(0.4, f.x0, f.mouth, 4, f.end - f.mouth); shade(0.2, f.x0 + 4, f.mouth, 4, f.end - f.mouth); shade(0.2, f.x1 - 3, f.mouth, 3, f.end - f.mouth);
         ctx.restore();
         wide("mat", 16, f.x0, f.mouth - 9, w);
       }
@@ -80,20 +100,24 @@ export function stairsDrawer({ ctx, want, still = () => false }) {
     const w = f.x1 - f.x0;
     if (part === "arch") {
       const d = doorAt(f), im = pic("arch");
-      shade(0.35, f.x0, d - 42, w, 44); // (the dark of the passage lies over whoever is in it)
       if (shut) haze(f.x0, d - 42, w, 44, "fog_door", now, f.id);
       if (im) wide("arch", 32, f.x0 - 8, d - im.height + 2, w + 16);
+      const k = still() ? 0 : Math.floor(now / 150) % 4;
+      for (const [p, x] of [["lamp_w", f.x0 - 23], ["lamp_e", f.x1 + 11]]) { const l = pic(p); if (l) ctx.drawImage(l, k * 12, 0, 12, 20, x, d - 36, 12, 20); }
     } else if (part === "sides") {
       for (let i = 0; i < RUN / STEP; i++) { const y = f.mouth - TALL * (i + 1); at("side_w", f.x0 - 16, y); at("side_e", f.x1, y); }
       at("post_w", f.x0 - 11, f.mouth - 17); at("post_e", f.x1 + 5, f.mouth - 17);
     } else if (part === "posts") {
       at("post_w", f.x0 - 11, f.mouth - 19); at("post_e", f.x1 + 5, f.mouth - 19);
     } else if (part === "deep") {
-      const h = f.end - f.mouth; // (the dark at the bottom: over the steps and over whoever goes down there)
-      shade(0.25, f.x0, f.end - 24, w, 8); shade(0.45, f.x0, f.end - 16, w, 8); shade(0.7, f.x0, f.end - 8, w, 8);
+      const h = f.end - f.mouth;
       if (shut) haze(f.x0, f.mouth + 4, w, h - 4, "fog_hole", now, f.id);
       for (let y = f.mouth; y < f.end; y += 16) { at("rail_w", f.x0 - 16, y - 12); at("rail_e", f.x1, y - 12); }
-    } else wide("front", 16, f.x0 - 16, f.end - 14, w + 32);
+      // (the dark at the bottom: over the steps, the shaft's sides and whoever goes down there)
+      for (const [a, up] of [[0.12, 36], [0.24, 28], [0.4, 20]]) shade(a, f.x0 - 6, f.end - up, w + 12, 8);
+      shade(0.55, f.x0 - 6, f.end - 12, w + 12, 6);
+    } else if (pic("shaft")) { for (let x = f.x0 - 16; x < f.x1 + 16; x += 16) ctx.drawImage(pic("shaft"), x < f.x0 || x >= f.x1 ? 16 : 32, 0, 16, 16, x, f.end - 12, 16, 16); wide("front", 16, f.x0 - 16, f.end - 14, w + 32); } // (what is seen through its bars: the shaft, nearly black)
+    else wide("front", 16, f.x0 - 16, f.end - 14, w + 32);
   }
   return { ground, stand, draw, doorAt };
 }

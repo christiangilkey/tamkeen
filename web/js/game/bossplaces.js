@@ -34,6 +34,7 @@
 // runs down to it in plain sight, and the sea closes behind). "crater", "stair" and "gate" are walked in plain sight too
 // (`line`), then the dark, then the room.
 import { registerGround, registerProps, AREA_PROPS, GROUND } from "./advareas.js";
+import { inKeep } from "./advstairs.js";
 import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
 import * as CW from "./advcrew.js";
@@ -763,7 +764,8 @@ export function begin(a, boss, api) {
 function siteFor(a, way, [half, up], solid) {
   const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let over = false, reach = REACH, wide = 1, shove = false; // (shove: foes and lying satchels are moved out of its way)
   // (over: small props don't count; wide: how much air round it)
-  const free = (x, y) => x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === high[y0 * cols + x0]);
+  const steps = a.floors && a.floors.flights; // (prototype walk_stairs: nothing stands before a stairway, advstairs.js)
+  const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === high[y0 * cols + x0]);
   const light = [...a.foes, ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.things.filter((t) => t !== way && t.kind !== "satchel"), me(a)];
   const fits = (x, y) => {
     for (let v = y - up; v <= y + 2; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false;
