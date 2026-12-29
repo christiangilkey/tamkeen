@@ -136,6 +136,7 @@ downloaded only then.
 | File | Made from | Licence |
 |---|---|---|
 | `<lang>-meanings.json.gz` (ar, es, fr, it, ru, en, tl, ja, zh, pt, ca, ceb, th, ko, la) | The English [Wiktionary](https://en.wiktionary.org) as extracted by [Wiktextract](https://github.com/tatuylonen/wiktextract) ([kaikki.org](https://kaikki.org)): each word's part of speech, its first few definitions, its full spelling (Arabic vowels, Russian stress), reading (kana, pinyin), Arabic root or Korean Hanja, and which word each form belongs to. Arabic includes Wiktionary's Egyptian, Levantine, Gulf, Hijazi, Moroccan and Tunisian words; English keeps only common words and phrases made of them | Creative Commons Attribution-ShareAlike 4.0: `LICENSE-CC-BY-SA-4.0.txt` |
+| `<language>-grammar.json.gz` (ar, fr, it, ja, th, zh; for Grammar notes only, by `tools/build_grammar.py`) | English Wiktionary, extracted by kaikki.org: helper verbs, measure words, prepositions, participles | CC BY-SA 4.0 |
 
 Each meanings file also has words its language's own entries lack, from the translation tables of Wiktionary's English entries (the English word, with the sense it translates, as their meaning), and `english`: those tables turned round (English word: the language's words, main sense first), added by `tools/build_meanings.py --english` in one reading of the English file. Same source and licence.
 
