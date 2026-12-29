@@ -21,6 +21,8 @@ const STYLE = `
 .cards-hand .lb-moves .lb-move.cd-held.resting .lh-card { background-image: var(--lh-back); }
 .cards-hand .lb-moves .lb-move.cd-over .lh-card { opacity: .75; }
 .cards-hand .lb-moves .lb-move.cd-over:is(.cm-toofar, .resting) .lh-card { opacity: .88; } /* (what it says is why it can't go: read first) */
+/* (while anything warns of a blow, the ground is read through it) */
+.cards-hand .lb-moves.cd-warn.cd-warn .lb-move.cd-over .lh-card { opacity: .5; }
 .cards-hand .lb-moves .lb-move.cd-over:not(.resting, .cm-toofar) .lh-card { box-shadow: 0 0 0 var(--art, 2px) #2e222f, 0 0 0 calc(2 * var(--art, 2px)) #fbff86; }
 .cd-edge { position: absolute; z-index: 3; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 var(--art, 2px) #f9c22b, inset 0 0 0 calc(2 * var(--art, 2px)) #2e222f; opacity: 0; transition: opacity .12s linear; }
 .cd-edge.on { opacity: 1; }
@@ -50,6 +52,7 @@ export function newDrag({ box, arena, cardOf, calm }) {
   };
   return {
     on: () => held.size > 0,
+    warn: (on) => { if (held.size) box.classList.toggle("cd-warn", on); },
     over: (id) => !!(held.get(id) && held.get(id).over),
     start(i, id, x, y, x0 = x, y0 = y) {
       const card = cardOf(i), btn = card && card.closest(".lb-move");
