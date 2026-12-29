@@ -538,7 +538,7 @@ export const ROOMS = {
     for (const [dx, dy] of [[14, -7], [4, -7], [-16, -3], [16, -4], [-16, 4], [16, 5], [-10, 7], [10, 7], [-6, 10], [6, 10]]) p.lights.push({ ...px(cx + dx, cy + dy), r: 56 });
     close(p, cx - 3, cy);
     for (let x = cx + 18; x <= cx + 25; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 22 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "ink_boards"]);
-    return { p, dry, land: px(cx - 3, cy), boss: px(cx + 2, cy - 1), out: px(cx + 23, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 9 * T } };
+    return { p, dry, land: px(cx - 3, cy), boss: px(cx + 2, cy + 1), out: px(cx + 23, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 9 * T } };
   },
   /** Along the brook under the falls: moss and willows, water on every side. */
   brook_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
