@@ -234,6 +234,10 @@ export function saveStore(store) {
 export function readingLevel() {
   try { const v = localStorage.getItem(LEVEL_KEY); return level(v === null ? DEFAULT_LEVEL : JSON.parse(v)); } catch { return DEFAULT_LEVEL; }
 }
+/** The same as the learner set it themselves, or null when they never did. */
+export function chosenLevel() {
+  try { const v = JSON.parse(localStorage.getItem(LEVEL_KEY)); return level(v) === v ? v : null; } catch { return null; }
+}
 export function setReadingLevel(raw) {
   try { localStorage.setItem(LEVEL_KEY, JSON.stringify(level(raw))); } catch { /* storage unavailable */ }
 }
