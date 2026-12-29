@@ -22,6 +22,7 @@ import { icon as lineIcon } from "../icons.js";
 import { ordersToday } from "./farmuses.js";
 import { questsNow } from "./quests.js";
 import { saveGame } from "./game.js";
+import { DECORATE_HIDDEN } from "./cottage.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 
@@ -60,7 +61,7 @@ const FOLK_NAME = { grocer: "The grocer", baker: "The baker", barkeep: "The bark
 
 /** The stalls open now (the farm's only with the farm; the Orders stall also for the Muffles' quests, prototype
  * muffle_quests, which need no farm). */
-export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => (!s.cottage || feature("cottage_decor")) && (!s.farm || on || (s.id === "orders" && feature("muffle_quests"))));
+export const stallsOpen = (on = feature("farm")) => STALLS.filter((s) => (!s.cottage || (feature("cottage_decor") && !DECORATE_HIDDEN)) && (!s.farm || on || (s.id === "orders" && feature("muffle_quests"))));
 
 let stall = null; // the stall open (null: the whole Market), for as long as the app is open
 /** Open the Market on a stall next time it is drawn (the village's stalls: habitat.js openStation). */

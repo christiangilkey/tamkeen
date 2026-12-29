@@ -18,7 +18,7 @@ import { placeDecor } from "./rules.js";
 import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
 import { shelfHeight, shelfTiers } from "./trophyshelf.js";
 import { STYLE, flicker } from "./indoorlight.js";
-import { CHAPTER_GIFTS, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
+import { CHAPTER_GIFTS, DECORATE_HIDDEN, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
   fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -524,7 +524,7 @@ export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, c
   return {
     /** Each frame: the button shows in the cottage only, and never while decorating. */
     tick() {
-      const show = decorOn() && inRoom() && !editing;
+      const show = !DECORATE_HIDDEN && decorOn() && inRoom() && !editing;
       if (open.hidden === show) open.hidden = !show;
       if (show && refocus) { refocus = false; open.focus(); }
       if (editing && !inRoom()) close(true);
