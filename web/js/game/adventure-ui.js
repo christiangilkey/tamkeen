@@ -386,7 +386,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), showings: feature("boss_hints") && wantsShowing((GUARDIANS[AB.guardianKey(area, feature("adv_bosses_new"))] || {}).boss, getGame()), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
-      a.roomArt = feature("adv_collector_art"); // (the ink counts where its drawn pools are: collectorart.js)
+      a.roomArt = feature("adv_collector_room"); // (the ink counts where its drawn pools are: collectorart.js)
       a.miniArt = feature("adv_mini_art"); // (the Alicanto stands beside its gold to eat, its beak on it: advminiboss.js)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);

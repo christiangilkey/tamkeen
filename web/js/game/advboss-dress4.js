@@ -24,7 +24,7 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     else if (id === "static") { ctx.scale(size / 70, size / 70); piece("horn", 0, -54); piece("shield", 0, -22); spark(0, -38, 0, 7, true); }
     ctx.restore();
   }
-  const ROOM = feature("adv_collector_art") ? collectorArt({ ctx, want, ghost, wantsCalm }) : null; // (the room's drawn pieces)
+  const ROOM = feature("adv_collector_room") ? collectorArt({ ctx, want, ghost, wantsCalm }) : null; // (the room's drawn pieces)
   /** STAND-IN: one of the three jars, as tall as a creature. Shut it is dark, with a label; burst it lies in pieces and shines. */
   function jar(j, now, T) {
     if (ROOM && ROOM.jar(j, now, T)) { if (j.state === "open" && T - j.at < 0.6) puff(R(j.x), R(j.y) - 74, 26 * ((T - j.at) / 0.6), VIOLET, 0.6 * (1 - (T - j.at) / 0.6)); return; }

@@ -1,5 +1,5 @@
 // The Word Collector's room in its drawn pieces (the owner, 2026-12-29: "the new ones for the word collector's room are better";
-// prototype "adv_collector_art"): the great jar, his quill and the pools of ink, in place of what advboss-dress4.js painted by code.
+// prototype "adv_collector_room"): the great jar, his quill and the pools of ink, in place of what advboss-dress4.js painted by code.
 // Till a picture is in, or with the switch off, that draws them as before. Facts, small sums, and the canvas handed in.
 export const ROOM_DIR = "boss/collector_room/";
 export const ROOM_ART = {

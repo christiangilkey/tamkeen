@@ -1,4 +1,4 @@
-// The Word Collector's room in its drawn pieces (prototype adv_collector_art; web/js/game/collectorart.js): the files, the gate, the
+// The Word Collector's room in its drawn pieces (prototype adv_collector_room; web/js/game/collectorart.js): the files, the gate, the
 // colours; no question mark; and the ink counts where its picture is, no further.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,9 +11,9 @@ const { artSwitches, artWaits } = await import("../../web/js/game/artgate.js"), 
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
 
 test("every file is there, is listed, waits for its switch, is whole cells, and has only the palette's colours", () => {
-  assert.equal(PROTOTYPES.adv_collector_art.released, false); assert.deepEqual(fs.readdirSync(new URL(ROOM_DIR, ART)).map((f) => ROOM_DIR + f).sort(), roomArtFiles().sort());
+  assert.equal(PROTOTYPES.adv_collector_room.released, false); assert.deepEqual(fs.readdirSync(new URL(ROOM_DIR, ART)).map((f) => ROOM_DIR + f).sort(), roomArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
-  for (const [n, A] of Object.entries(ROOM_ART)) { const f = `${ROOM_DIR}${n}.png`, p = read(f), odd = new Set(); assert.deepEqual(artSwitches(f), ["adv_collector_art"]); assert.ok(artWaits(f)); assert.equal(p.h, A.h); assert.equal(p.w, A.w * { great_jar: 5, great_jar_own_mark: 1, great_quill: 3, ink_pool: 4 }[n]);
+  for (const [n, A] of Object.entries(ROOM_ART)) { const f = `${ROOM_DIR}${n}.png`, p = read(f), odd = new Set(); assert.deepEqual(artSwitches(f), ["adv_collector_room"]); assert.ok(artWaits(f)); assert.equal(p.h, A.h); assert.equal(p.w, A.w * { great_jar: 5, great_jar_own_mark: 1, great_quill: 3, ink_pool: 4 }[n]);
     for (let i = 0; i < p.px.length; i += 4) if (p.px[i + 3]) { assert.equal(p.px[i + 3], 255); if (!pal.has([...p.px.slice(i, i + 3)].join())) odd.add([...p.px.slice(i, i + 3)].join()); } assert.deepEqual([...odd], [], f); }
 });
 test("the ink counts where it is seen: the picture and the place agree, and nowhere is it wet beyond the picture's edge", () => {
