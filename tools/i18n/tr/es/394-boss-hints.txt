@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	¡La vara le devolvió el rayo!
+a574cb2d	Ya se sabe ese ataque de memoria.
+9bd22d79	¡Solo un arbusto!
+88b7ae8d	Se le escapó su propia cara.
+28b53860	¡Una pieza menos!
+5190ee04	Está flaco y con hambre. ¿Y si comiera hasta hartarse?
+895b8b12	Con hambre casi no siente los golpes.
+cc5e9a4b	Quiere su oro. Un golpe lo aparta de su comida.
+5d2d6f0f	Aléjate del oro y deja que coma. Cuando casi no pueda andar, ¡golpea!
+b08e0c6d	Se quedó con hambre y veloz. La próxima, deja que coma antes.
+21de596b	Lleno de oro casi no puede andar, y cada golpe duele más.
+effcee77	Solo se ven sus huellas. ¿Cómo atrapar lo que no ves?
+a1771a38	Tiene una pata mala. Pisa su huella más nueva, y tropieza.
+ea0fb4ea	Agarra donde está. Si no agarra nada, se cae y rueda su sombrero.
+67f59730	Pisa su última huella, sal del anillo, ¡corre y quítale el sombrero!
+3efd80b3	Se escondió bajo su sombrero. La próxima, hazlo caer y quítaselo.
+63beaf30	Su sombrero lo oculta. Cada sombrero que le quitas le cuesta caro.
+3afe4af7	Una pata, y cada paso es un trueno. ¿Puedes seguirle el ritmo?
+be277fd4	Cada vez que cae, un anillo de trueno corre por el suelo.
+dee60a54	Un anillo que pasa sin tocarte vuelve y le hace daño.
+8f0b26f6	Deja pasar cada anillo sin tocarte. ¡Luego vuelve y le hace daño!
+c25ddc7a	Su trueno te alcanzó. La próxima, que los anillos no te toquen.
+21b68e17	Salta cuando llegue cada anillo. ¡Luego vuelve y le hace daño!
+0ba28bc4	Cada anillo tiene un hueco. Ponte en él cuando pase. ¡Luego vuelve y le hace daño!
+89eb5a90	Tiene las patas más cortas de un lado. ¿Puede correr en los dos sentidos?
+a17e4545	Corre en círculos a tu alrededor, siempre igual.
+1122ec33	Si sales de su círculo, tiene que girar.
+5f20ea94	¡Sal de su círculo! Intenta girar y se cae. ¡Entonces golpea!
+07e68e75	Te rodeó sin parar. La próxima, sal del círculo.
+54148e76	Cuando tiene que girar, sus patas cortas le fallan.
+418a3082	Su piel es gruesa. ¿Qué hay aquí más duro que ella?
+20a2c3ad	Embiste largo y recto, y no puede frenar.
+6c55ccdd	Si choca con una piedra erguida, se le cae encima.
+b572c6f9	Ponte delante de una piedra. Cuando embista, apártate, ¡y chocará!
+5acfe30e	Su piel es gruesa. La próxima, deja que choque con las piedras erguidas.
+adcbb374	Chocar con una piedra le duele más que cualquier golpe.
+b07d9fc9	No quedan piedras. ¡Sal de su camino y golpéalo tras cada embestida!
+a5963c9d	Sin cuerpo, solo una llama azul en una lámpara. ¿Adónde puede ir?
+a8ee04c4	Golpea la lámpara que arde en azul, y se apaga.
+e6b0dc2c	La llama vuela a otra lámpara. Si tardas, vuelve a encender una apagada.
+5edd5240	Apaga la lámpara azul cada vez que se mueva. En la última, está atrapado: ¡golpea!
+9886e0f6	Siempre le quedaba una. La próxima, apágalas rápido, una tras otra.
+f6b3a951	Con una sola lámpara, no tiene adónde ir.
+c51a5517	Se bebe toda la charca. ¿Qué queda en el fondo?
+a4770ec5	Al bajar el agua, quedan peces en el suelo.
+eef55c5f	Un pez en su garganta le hace daño, y luego devuelve menos agua.
+1f86234a	Mientras bebe, corre sobre los peces: vuelan a su boca. ¡Luego sal del fondo!
+6db487e4	Toda el agua volvió de golpe. La próxima, antes mándale peces a la boca.
+d007b0f6	Cada pez en su garganta le hace daño.
+5c9ef7ef	Dos cabezas, y solo una está despierta. ¿Y si despierta la otra?
+0150cd6e	La cabeza despierta casi no siente los golpes.
+cb2b7c18	La cabeza dormida despierta de mal humor y muerde a la otra.
+dea2abd9	¡Rodéalo hasta la cabeza que duerme y golpéala!
+6b2bb6e4	La cabeza despierta te esperaba. La próxima, ve a la que duerme.
+117f3473	Golpea la cabeza dormida: despierta y muerde a la otra.
+350e228d	Ponte donde no haya tinta. Cuando salte, ¡sal del círculo!
+11b13d35	Anotó tu último ataque. ¡Usa otro!
+7529e75c	Camina tras de ti. ¡Llévalo sobre un pozo de tinta fría!
+e34828c7	¡Pon una de las plumas clavadas entre él y tú!
+268df679	La tinta cubre el suelo. ¡Métete en una de las luces!
+d7001922	Deja un tarro detrás de ti. Cuando corra hacia él, ¡apártate!
+654fee54	Sal del círculo y vuelve al hueco. ¡Golpea desde ahí!
+f42e3df4	Te está escuchando. ¡Vete a otro sitio y golpea!
+c362891c	Su abrigo está suelto de un lado. ¡Golpéalo por ahí!
+1e93e8eb	Puso un tarro lleno a su lado.
+339b92e4	¡Rompe el tarro que puso!
+97f1f5a7	La pluma que lanza se clava en el suelo.
+37b84e63	Sal de la línea de su pluma. ¡Luego arráncala del suelo!
+7e02de9d	La tinta deja un sitio libre.
+5e9e0380	¡Llega al único sitio libre antes que la tinta!
+e9c85d18	Un dibujo gastado: una gran bestia marina en arena seca, fuera del agua. Alguien pequeño está cerca.
+c74302b8	Mi primo vio el gran pez una vez. Estaba en la arena, muy quieto.
+823ea44d	El mar lo sostiene. ¿Qué es sin el agua?
+cd462571	En el agua siente menos cada golpe.
+2509dde2	Salta adonde estás. ¿Qué suelo le haría daño?
+de1f512d	Ponte en arena seca. Cuando veas el círculo, sal. ¡Y golpea!
+78d8a01b	Sube el mar. ¡Busca arena seca!
+211bffa6	Donde cayó, el mar cubre la arena un rato.
+5916588b	Aún salta sobre ti. Busca otra zona seca.
+578913d4	Ponte en una zona seca. Cuando veas el círculo, sal. ¡Y golpea!
+e76d9232	En el agua es fuerte. La próxima, deja que salte sobre arena seca y sal del círculo.
+ae53bb32	Varado en arena seca, no puede defenderse.
+14ad1939	Un dibujo gastado: alguien pequeño, a salvo en un círculo de luz. El resto, oscuro.
+d4bce382	Cuando la cueva se oscurezca, corre a una luz. Así hacían los mineros.
+92022221	Su caparazón es duro. Pero mira lo que cae de él.
+56eda7c5	Cada cristal que cae deja una luz en el suelo.
+504e29ff	Cuando se abre el caparazón, sale la oscuridad. Se para ante las luces.
+31de358f	Se abre su caparazón: ¡métete en una luz! Si la oscuridad no halla a nadie, se agrieta.
+77d6ed7d	Ahora quiere apagar tus luces.
+de9d36ef	Se enrosca en una luz para apagarla.
+144a214c	Enroscado, puedes echarlo de la luz.
+572e5aca	Se enrosca en una luz: ¡golpéalo dos veces! La luz se queda y su caparazón se agrieta.
+05ca8b34	Su oscuridad cubre el suelo. La próxima, métete en una luz cuando se abra.
+168d4e15	Su oscuridad se para ante las luces. Si no halla a nadie, el caparazón se agrieta.
+6967b939	Un dibujo gastado: una gran oreja escucha hacia un lado. Unas huellas pequeñas van hacia el otro.
+5e8b6702	¡Chist! No tiene ojos. Pero cuando golpeas, oye dónde estás.
+6388e791	No tiene ojos. ¿Cómo te encuentra?
+24a4a591	Ataca el sitio donde te oyó.
+c4891cbc	Tu golpe vale más si él escucha hacia otro lado.
+ab3e3d1e	Golpea, da unos pasos y golpea con otro ataque.
+28eb8b34	Ahora también oye tus pasos.
+112e09d7	Aquí cuelgan cadenas. Suenan si las rozas.
+0004488d	Una cadena que suena junto a sus orejas le hace daño.
+252e562b	Deja que se acerque a una cadena. ¡Entonces rózala!
+3410a6ac	Oyó dónde estabas. La próxima, golpea y muévete al instante.
+b12f87a3	No puede verte. Un golpe por donde no escucha vale más.
+9fa1bbd0	Sigue moviéndote. Oye dónde estabas hace un momento.
+210ee652	Un dibujo gastado: una página llena de escritura y un sitio limpio. Alguien pequeño está en él.
+770bea3e	Escribí mi nombre en un sitio limpio. Al momento estaba dos veces.
+1db2f0dd	Lo borra todo. ¿Qué puedes hacer con un sitio limpio?
+d39ff8d4	Donde borra el suelo, queda un hueco blanco un rato.
+16d78546	Un golpe desde un hueco blanco cuenta otra vez.
+6751e6b7	Se acuesta y golpea con sus pliegues.
+191a0698	El pliegue que golpea queda limpio.
+740167c8	Un golpe desde el pliegue limpio cuenta otra vez.
+aa769a5e	Sal del pliegue que levanta. Cuando caiga, vuelve a pisarlo y ¡golpea!
+bb58d8e7	Te borró. La próxima, golpea desde los huecos blancos que deja.
+3dc3d565	Un golpe desde un sitio limpio cuenta otra vez.
+bbe7bed4	Un dibujo gastado: un gigante de chatarra. Alguien pequeño le golpea un lado y se cae una pieza.
+c7ffc593	Di toda la vuelta al montón. Se ve distinto por cada lado.
+b520ec13	Tanta chatarra sobre una chispita. ¿Se sostiene todo?
+81828ccd	Los golpes en un lado pelado hacen poco.
+b6ced261	Cada trasto cuelga de su propio lado.
+ae27939f	Ve a un lado donde aún cuelgue un trasto y golpea ahí. ¡Luego al siguiente!
+3981dbdd	¡La chispa salió! Se esconde en su chatarra.
+0ab501a0	Corre de un trasto a otro.
+19ff3d23	Golpéala mientras se esconde en un trasto, y el trasto se rompe.
+43a5a90d	Mira en qué trasto se mete. ¡Golpéala ahí antes de que escape!
+0e5697ec	La chatarra paró los golpes. La próxima, rodéalo y tira los trastos uno a uno.
+2d7cf135	Cada trasto se suelta por su propio lado.
+358cbfc8	Ya no tiene dónde esconderse. ¡Golpéala cuando pare a respirar!
+6275ff9d	Un dibujo gastado: dos mitades de un cuerpo. Alguien pequeño espera entre ellas.
+4a80bd68	Dos mitades, y cada una salta hacia la otra. ¡No te quedes mucho en medio!
+acda40ad	Media aquí, media allá. ¿Y si las dos mitades chocan?
+d4400e06	Salta justo a través del sitio donde estás.
+61eabbad	Su otra mitad espera al otro lado de ti.
+80ee1146	Ponte entre las mitades. Cuando una salte, apártate. ¡Chocan: golpea!
+31e6d773	Ahora la mitad de niebla se queda lejos.
+534ff559	La otra mitad aún salta adonde estás.
+2bf345d7	¿Y si saltara contra la mitad de niebla?
+bb247a89	Pégate a la mitad de niebla. Cuando la otra salte, apártate. ¡Chocan: golpea!
+1d415216	Las mitades no se tocaron. La próxima, ponte en medio y apártate cuando salte una.
+7d30c879	Cuando sus mitades chocan, no puede defenderse un momento.
+a33a42d5	Un dibujo gastado: una figura alta con una gran pluma y tres frascos. Alguien pequeño está ante él.
+dfeef145	Dicen que robó los trucos de otros. ¿Aún sabes qué los venció?
+ef4e8a87	Tres tarros, y un truco en cada uno. ¿Lo has visto antes?
+995715c3	Pelea con un truco del tarro abierto. Mira qué pone en el suelo.
+2551c0ad	Es un truco que sabes responder.
+a8250973	Responde al truco y una palabra vuelve a casa. Eso es lo que más le duele.
+33d2783e	Pelea con trucos robados. La próxima, haz lo que venció a cada uno.
+bb5591b7	Cada truco que respondes devuelve una palabra, y él queda más débil para siempre.
+c31210c6	Conoces este truco: {0}. ¿Qué lo venció entonces?
+7c9c3d4f	Un dibujo gastado: una criatura, y otra vez la misma. Solo una tiene sombra.
+1bb1e27d	Me encontré conmigo por el camino. La otra no tenía sombra.
+96a9a6f6	Lleva tu forma. ¿Qué ha aprendido de ti?
+73a3e3b2	Conoce tu ataque favorito, y le duele menos.
+702dc77e	Tras devolverte tu ataque, su cara se ve un momento.
+98db4ea0	Cambia de ataque. Cuando se vea su cara, ¡golpea!
+c4642d91	Una de las dos es solo un arbusto. Mira bien a ambas.
+e13a6cd1	El arbusto se queda quieto. Ella no puede.
+293024cc	Salen espinas donde pisa, y no tiene sombra.
+80339dd3	¡Golpea a la que no tiene sombra!
+edcb89b6	Aprendió tu ataque. La próxima, usa otros y golpea cuando se vea su cara.
+145f352f	No tiene sombra, y su cara se ve después de copiarte.
+6ea54598	Un dibujo gastado: un gigante en llamas y alguien pequeño. Entre ellos, el suelo agrietado echa vapor.
+4c6e61db	Arde día y noche. Pero donde el suelo humea, nunca vi llamas.
+85d66624	Es puro fuego. ¿Qué apaga un fuego?
+3e913869	Se han abierto respiraderos en el suelo. Uno hierve cuando él se acerca.
+d729fe9c	Un respiradero que estalla bajo él apaga su fuego.
+8cc21860	Deja un respiradero entre él y tú. Te seguirá encima, y estallará. ¡Golpea!
+ef25461f	Ahora rodea los respiraderos.
+ea8a4858	Pero salta adonde estás.
+79362a9c	¿Y si cayera sobre un respiradero?
+1b2b0f41	Ponte en un respiradero. Cuando veas el círculo, sal. Cae ahí y estalla. ¡Golpea!
+387351aa	Su fuego casi nunca se apagó. La próxima, llévalo a los respiraderos.
+b64e781b	El vapor apaga su fuego, y entonces cada golpe vale más.
+f5f4cbfa	Un dibujo gastado: un rayo da en una vara de hierro y rebota. Alguien pequeño está detrás.
+154dda07	Pusimos esas varas hace mucho. Los rayos las prefieren a nosotros.
+514f8924	Lanza rayos. ¿Qué busca un rayo?
+f9af9606	Mira las varas de hierro. Una puede atrapar su rayo.
+d71bc39c	Una vara entre él y tú le devuelve el rayo.
+61191708	¡Ponte tras una vara en pie, en línea con él, y espera su rayo!
+51d3b5d6	¡Arranca las varas y las lanza!
+5a977008	La vara que lanza queda en pie donde cae.
+89e569f5	Puede atrapar un rayo más.
+37924d80	Esquiva la vara que lanza. ¡Luego ponte detrás y espera su rayo!
+a3f361e8	Su rayo te encontró. La próxima, deja una vara entre él y tú.
+4b9bb5c8	Una vara entre él y tú le devuelve el rayo. Eso le duele más que cualquier golpe.
+071b584f	Un dibujo gastado: una gran figura de piedra escucha. Alguien pequeño le lee desde una piedra encendida.
+90d425be	No está enfadado. Solo está triste porque ya nadie le lee.
+f8adb7a5	Lleva mucho esperando aquí. ¿Qué espera?
+fde8fb54	Se enciende una de las piedras antiguas de alrededor.
+246e4d14	Quiere oír otra vez sus viejas palabras.
+06366baa	Ve a la piedra encendida y léela. ¡Bien o mal, te escucha!
+92688d52	Ya no puede andar. Sus manos aún golpean.
+47626796	Cuando baja la mano, se queda un momento en el suelo.
+4e90b6be	Hay palabras antiguas en esa mano.
+9cdee51a	Aléjate de su mano. Cuando esté en el suelo, ¡vuelve y léela!
+2aaa5ba5	Nadie le leyó. La próxima, ve a la piedra que se enciende.
+4a316f72	Solo quiere oír sus viejas palabras. Léeselas.
+3507c9d9	El Muffle susurra: «{0}»
+2f5638fc	Lo que más dolió: {0}.
+406c52d3	Una pista más clara
+0edcf6fd	Pistas en los combates:
+cd48285e	Guardianes
+7cf39881	Su punto débil: aún sin descubrir.
+b6679536	¿Quieres la respuesta clara? Pon pausa y pulsa Pista.

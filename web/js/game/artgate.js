@@ -95,6 +95,8 @@ const BOSSES = {
   "adventure/fx": "ifrit_steam storm_rod_fly",
   "adventure/things": "ifrit_vent storm_rod storm_rod_bent",
 };
+/** The boss hints' sign and carved slabs (bosshints-draw.js). */
+const HINT_ART = { "adventure/fx": "open_sign", "adventure/things": "slab_blank_page slab_collector slab_geode slab_ifrit slab_leviathan slab_marid slab_mumbler slab_nasnas slab_silat slab_static slab_testigo" };
 /** The attack warnings where the ground stirs (groundwarn.js). */
 const WARN = {
   "adventure/warn": `
@@ -109,6 +111,7 @@ wait(WARN, ["adv_ground_warn", "raid_boss_art"]);
 wait({ "adventure/warn": "crystal_ground crystal_wave_a crystal_wave_b crystal_wave_c gale_burst gale_ground paper_ground plain_impact sea_geyser sea_geyser_small sea_ground sea_wave_long" }, ["own_effects"]); // (ownfx.js)
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
+wait(HINT_ART, ["boss_hints"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */

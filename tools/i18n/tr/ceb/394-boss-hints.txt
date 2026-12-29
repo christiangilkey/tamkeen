@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	Gibalik sa puthaw ang iyang kilat!
+a574cb2d	Saulado na niya kanang atakeha.
+9bd22d79	Sagbot ra diay!
+88b7ae8d	Nigawas ang tinuod niyang nawong.
+28b53860	Usa ka piraso off!
+5190ee04	Niwang ug gutom siya. Unsa kaha kung mabusog siya?
+895b8b12	Samtang gutom, halos di siya mabati og igo.
+cc5e9a4b	Gusto niya ang iyang bulawan. Ang igo makapalayo niya sa pagkaon.
+5d2d6f0f	Palayo sa bulawan ug pakan-a siya. Kung halos di na makalakaw, igoa!
+b08e0c6d	Nagpabilin siyang gutom ug paspas. Sunod, pakan-a usa.
+21de596b	Puno og bulawan, halos di makalakaw, ug mas sakit ang matag igo.
+effcee77	Tunob ra ang makita. Unsaon pagdakop sa di makita?
+a1771a38	Daot ang usa niya ka tiil. Tumbi ang bag-ong tunob, ug mapandol siya.
+ea0fb4ea	Mosakmit siya diin nagbarog. Kung way masakmit, matumba ug moligid ang kalo.
+67f59730	Tumbi ang bag-ong tunob, gawas sa lingin, dayon dagan ug kuhaa ang kalo!
+3efd80b3	Nitago siya ilalom sa kalo. Sunod, patumbaha ug kuhaa ang kalo.
+63beaf30	Ang kalo makatago niya. Matag kalo nga makuha, dako niyang danyos.
+3afe4af7	Usa ka tiil, ug dalugdog ang matag lakang. Makasunod ka ba?
+be277fd4	Matag tugpa, naay lingin nga dalugdog sa yuta.
+dee60a54	Ang lingin nga molabay nga di ka matandog, mobalik ug makaigo niya.
+8f0b26f6	Palabya ang matag lingin nga di ka matandog. Mobalik kini ug makaigo niya!
+c25ddc7a	Naigo ka sa dalugdog. Sunod, ayaw patandog sa mga lingin.
+21b68e17	Lukso inig-abot sa matag lingin. Mobalik kini ug makaigo niya!
+0ba28bc4	Naay buho ang matag lingin. Barog sa buho inig-agi. Mobalik kini ug makaigo niya!
+89eb5a90	Mubo ang tiil sa usa ka kilid. Makadagan ba siya sa duha ka direksyon?
+a17e4545	Magtuyok siya kanimo, kanunay sa samang direksyon.
+1122ec33	Gawas sa iyang lingin, mapugos siyag liko.
+5f20ea94	Dagan gawas sa iyang lingin! Moliko siya ug matumba. Dayon igoa!
+07e68e75	Gituyokan ka niya. Sunod, dagan gawas sa lingin.
+54148e76	Kung moliko, di kaya sa mubo niyang tiil.
+418a3082	Baga ang iyang panit. Unsa diri ang mas gahi pa?
+20a2c3ad	Modasmag siya og layo ug tul-id, ug di makahunong.
+6c55ccdd	Kung mabangga siya sa batong nagbarog, matumba kini sa iyang likod.
+b572c6f9	Ibutang ang batong nagbarog sa imong likod. Inig-dasmag, likay, ug mabangga siya!
+5acfe30e	Baga ang iyang panit. Sunod, pabangga siya sa mga bato.
+adcbb374	Mas sakit ang pagbangga sa bato kaysa bisan unsang igo.
+b07d9fc9	Wala nay bato. Likay sa iyang agianan, ug igoa human sa matag dasmag!
+a5963c9d	Walay lawas, asul nga siga ra sa suga. Asa man siya moadto?
+a8ee04c4	Igoa ang suga nga asul og siga, ug mapalong kana.
+e6b0dc2c	Molupad ang siga sa laing suga. Kung dugay ka, sigaan niya balik ang palong.
+5edd5240	Palonga ang asul nga suga kada balhin niya. Sa katapusan nga suga, dakop na: igoa!
+9886e0f6	Kanunay siyang naay nabiling suga. Sunod, sunod-sunora dayon og palong.
+f6b3a951	Usa na lang ka suga, wala na siyay kaadtoan.
+c51a5517	Imnon niya ang tibuok linaw. Unsa may mahibilin didto?
+a4770ec5	Inighubas sa tubig, mahibilin ang mga isda sa yuta.
+eef55c5f	Ang isda sa iyang tutunlan makasakit niya, ug gamay ra ang tubig nga mobalik.
+1f86234a	Samtang nag-inom siya, daganan ang mga isda: molupad sila sa iyang baba. Dayon gawas sa linaw!
+6db487e4	Kalit nibalik ang tanang tubig. Sunod, sipaa usa ang isda sa iyang baba.
+d007b0f6	Matag isda sa iyang tutunlan makasakit niya.
+5c9ef7ef	Duha ka ulo, usa ra ang gising. Unsa kaha kung mamata ang usa?
+0150cd6e	Halos di mabati sa gising nga ulo ang igo.
+cb2b7c18	Momata nga suko ang natulog nga ulo, ug mopaak sa usa.
+dea2abd9	Libot ngadto sa natulog nga ulo, ug igoa kana!
+6b2bb6e4	Andam ang gising nga ulo. Sunod, libot sa natulog.
+117f3473	Igoa ang natulog nga ulo: momata siya ug paakon ang usa.
+350e228d	Barog diin way tinta. Inig-ambak niya, gawas sa lingin!
+11b13d35	Gisulat niya ang imong ulahing atake. Gamit og lain!
+7529e75c	Magsunod siya nimo. Dad-a siya latas sa atabay sa bugnaw nga tinta!
+e34828c7	Ibutang ang usa sa nagbarog nga pluma sa tunga ninyo!
+268df679	Nisaka ang tinta sa salog. Sulod sa usa ka kahayag!
+d7001922	Magbutang siyag banga sa imong likod. Inigdagan niya niini, likay!
+654fee54	Gawas sa lingin, dayon balik sa buho. Didto igo!
+f42e3df4	Naminaw siya nimo. Adto sa laing dapit, dayon igo!
+c362891c	Luag ang iyang kupo sa usa ka kilid. Igoa sa maong kilid!
+1e93e8eb	Nagbutang siyag punong banga sa kiliran.
+339b92e4	Buaka ang banga nga gibutang niya!
+97f1f5a7	Mosukip sa salog ang pluma nga iyang ilabay.
+37b84e63	Likay sa agi sa iyang pluma. Dayon ibton ang pluma sa salog!
+7e02de9d	Usa ra ka dapit ang way tinta.
+5e9e0380	Adto sa limpyong dapit sa dili pa moabot ang tinta!
+e9c85d18	Karaang hulagway: dakong mananap sa dagat sa mala nga balas, wala sa tubig. Naay gamay sa duol.
+c74302b8	Nakakita kaha akong ig-agaw sa dakong isda. Naghigda sa balas, way lihok.
+823ea44d	Gidala siya sa dagat. Unsa siya kung way tubig?
+cd462571	Sa tubig, gamay ra iyang mabati sa matag igo.
+2509dde2	Moambak siya sa imong gibarogan. Unsang yutaa ang makasakit niya?
+de1f512d	Barog sa ugang balas. Inigtungha sa lingin, gawas. Dayon igo!
+78d8a01b	Nisaka ang dagat. Pangita og ugang balas!
+211bffa6	Diin siya nahagbong, lunopan sa dagat og kadiyot.
+5916588b	Moambak gihapon siya nimo. Pangita og laing ugang dapit.
+578913d4	Barog sa ugang dapit. Inigtungha sa lingin, gawas. Dayon igo!
+e76d9232	Kusgan siya sa tubig. Sunod, paambaka siya sa ugang balas, ug gawas sa lingin.
+ae53bb32	Nasangit sa ugang balas, di siya makabalos.
+14ad1939	Karaang hulagway: gamayng tawo, luwas sa lingin sa kahayag. Ngitngit ang uban.
+d4bce382	Kung mongitngit ang langob, dagan sa kahayag. Mao nay buhat sa karaang minero.
+92022221	Gahi ang iyang kabhang. Pero tan-awa ang nahulog niini.
+56eda7c5	Matag kristal nga mahulog magbilin og kahayag sa salog.
+504e29ff	Inig-abli sa kabhang, mogawas ang kangitngit. Mohunong kini sa mga kahayag.
+31de358f	Niabli ang kabhang: sulod sa kahayag! Kung way makit-an ang kangitngit, moliki ang kabhang.
+77d6ed7d	Karon palongon niya ang imong mga suga.
+de9d36ef	Molikos siya sa suga aron palongon kini.
+144a214c	Samtang naglikos, mahulog siya gikan sa suga.
+572e5aca	Naglikos siya sa suga: igoa kaduha! Magpabilin ang suga, moliki ang kabhang.
+05ca8b34	Gitabonan sa kangitngit ang salog. Sunod, sulod sa kahayag inig-abli sa kabhang.
+168d4e15	Mohunong ang kangitngit sa mga kahayag. Kung way makit-an, moliki ang kabhang.
+6967b939	Karaang hulagway: dakong dalunggan, naminaw sa usa ka kilid. Ang gagmayng tunob padulong sa pikas.
+5e8b6702	Hilom! Way mata siya. Pero inig-igo nimo, madunggan niya asa ka.
+6388e791	Way mata siya. Unsaon niya pagkaplag nimo?
+24a4a591	Moigo siya sa dapit nga nadunggan ka niya.
+c4891cbc	Mas kusog ang imong igo kung sa lain siya naminaw.
+ab3e3d1e	Igo, lakaw og pipila ka lakang, dayon igo og laing atake.
+28eb8b34	Madunggan na pod imong lakang.
+112e09d7	Naay kadena diri. Mokagingking kung masagiran.
+0004488d	Makasakit niya ang kadena nga mokagingking duol sa dalunggan.
+252e562b	Paduola siya sa nagbitay nga kadena. Dayon sagiri ang kadena!
+3410a6ac	Nadunggan niya asa ka. Sunod, igo dayon lihok.
+b12f87a3	Di ka niya makita. Mas kusog ang igo gikan sa wala niya paminawa.
+9fa1bbd0	Sigeg lihok. Ang nadunggan niya mao imong gibarogan ganina.
+210ee652	Karaang hulagway: panid nga puno sa sulat, naay usa ka limpyong dapit. Naay gamay nga nagbarog didto.
+770bea3e	Gisulat nako akong ngalan sa limpyong dapit. Kadiyot ra, kaduha na kini.
+1db2f0dd	Gipapas niya ang tanan. Unsay mahimo sa limpyong dapit?
+d39ff8d4	Diin niya papason ang salog, magpabilin og kadiyot ang puting buho.
+16d78546	Ang igo gikan sa puting buho maihap og usab.
+6751e6b7	Mohigda siya ug ihapak ang iyang pilo.
+191a0698	Limpyo human ang pilo nga iyang gihapak.
+740167c8	Ang igo gikan sa limpyong pilo maihap og usab.
+aa769a5e	Likay sa pilo nga iyang giisa. Inigkunsad, balik ibabaw niini ug igo!
+bb58d8e7	Gipapas ka niya. Sunod, igo gikan sa mga puting buho.
+3dc3d565	Ang igo gikan sa limpyong dapit maihap og usab.
+bbe7bed4	Karaang hulagway: higante nga hinimo sa basura. Gibunalan sa usa ka gamay ang kilid, ug naay natangtang.
+c7ffc593	Gilibot nako tibuok ang tapok. Lahi ang hitsura sa matag kilid.
+b520ec13	Daghang basura sa usa ka gamayng aligato. Magkupot ba tanan?
+81828ccd	Huyang ang igo sa hubong kilid.
+b6ced261	Matag piraso sa basura nagbitay sa iyang kilid.
+ae27939f	Adto sa kilid nga naa pay piraso ug igoa didto. Dayon sa sunod!
+3981dbdd	Nigawas ang aligato! Nagtago siya sa iyang basura.
+0ab501a0	Nagdagan siya gikan sa usa ka piraso ngadto sa lain.
+19ff3d23	Igoa samtang nagtago sa piraso, ug maguba kana.
+43a5a90d	Tan-awa asa siya mosulod. Igoa didto, sa dili pa modagan!
+0e5697ec	Ang basura ang nakadawat sa igo. Sunod, libota siya ug ipukan ang mga piraso tinagsa.
+2d7cf135	Matag piraso sa basura matangtang gikan sa iyang kilid.
+358cbfc8	Wala na siyay katagoan. Igoa inighunong niya aron moginhawa!
+6275ff9d	Karaang hulagway: duha ka katunga sa lawas. Naay gamay nga naghulat sa tunga.
+4a80bd68	Duha ka katunga, ambakan ang usag usa. Ayaw dugay sa tunga nila!
+acda40ad	Tunga diri, tunga didto. Unsa kaha kung magbanggaay sila?
+d4400e06	Moambak siya latas sa imong gibarogan.
+61eabbad	Naghulat ang usa niyang katunga sa pikas nimo.
+80ee1146	Barog tunga sa duha. Inig-ambak sa usa, likay. Magbangga sila: igo!
+31e6d773	Karon magpalayo nimo ang katunga nga gabon.
+534ff559	Ang pikas katunga moambak gihapon sa imong gibarogan.
+2bf345d7	Unsa kung moambak siya sa katunga nga gabon?
+bb247a89	Barog duol sa katunga nga gabon. Inig-ambak sa usa, likay. Magbangga sila: igo!
+1d415216	Nagbulag ang iyang katunga. Sunod, barog sa tunga ug likay inig-ambak sa usa.
+7d30c879	Kung magbangga ang iyang katunga, di siya makabalos og kadiyot.
+a33a42d5	Karaang hulagway: taas nga tawo nga naay dakong dagang, ug tulo ka garapon. Naay gamay sa iyang atubangan.
+dfeef145	Gikuha kuno niya ang mga lansis sa uban. Kahibalo ka pa ba unsay nakapildi niini?
+ef4e8a87	Tulo ka banga, tag-usa ka lansis. Nakakita ka na ba niini?
+995715c3	Lansis gikan sa ablihang banga ang gamit niya. Tan-awa unsay ibutang niya sa salog.
+2551c0ad	Lansis kini nga kaya nimong tubagon.
+a8250973	Tubaga ang lansis, ug mouli ang usa ka pulong. Mao ni ang labing sakit niya.
+33d2783e	Kinawat nga lansis ang gamit niya. Sunod, buhata ang nakapildi sa matag usa kaniadto.
+bb5591b7	Matag lansis nga matubag magpauli og pulong, ug maluya siya hangtod sa hangtod.
+c31210c6	Kaila ka ani: {0}. Unsay nakapildi niini kaniadto?
+7c9c3d4f	Karaang hulagway: usa ka linalang, ug mao gihapon. Usa ra ang naay anino.
+1bb1e27d	Nasugatan nako akong kaugalingon sa dalan. Way anino ang usa.
+96a9a6f6	Nisundog siya sa imong hitsura. Unsay iyang nakat-onan nimo?
+73a3e3b2	Kabalo siya sa imong kanunayng atake, ug dili kaayo siya masakitan.
+702dc77e	Human niya ibalik ang imong atake, makita kadiyot ang iyang nawong.
+98db4ea0	Ilis-ilisi ang atake. Inigtungha sa iyang nawong, igoa!
+c4642d91	Sagbot ra ang usa sa duha. Bantayi silang duha.
+e13a6cd1	Di molihok ang sagbot. Siya, molihok.
+293024cc	Moturok ang tunok diin siya motunob, ug way anino siya.
+80339dd3	Igoa ang way anino!
+edcb89b6	Nakat-onan niya ang imong atake. Sunod, gamit og lain-lain, ug igo inigtungha sa nawong.
+145f352f	Way anino siya, ug makita ang iyang nawong human ka niya sundoga.
+6ea54598	Karaang hulagway: nagdilaab nga higante ug usa ka gamay. Sa tunga nila, liki ang yuta ug nag-aso.
+4c6e61db	Adlaw ug gabii siya magdilaab. Pero sa nag-alisngaw nga yuta, way siga akong nakita.
+85d66624	Puro siya kalayo. Unsay makapalong sa kalayo?
+3e913869	Niabli ang mga buho sa alisngaw. Mobukal ang usa inigduol niya.
+d729fe9c	Ang buho nga mobuto ilalom niya makapalong sa iyang kalayo.
+8cc21860	Barog aron naa ang buho sa tunga ninyo. Mosunod siya ibabaw niini ug mobuto. Dayon igo!
+ef25461f	Karon molibot na siya sa mga buho.
+ea8a4858	Pero moambak siya sa imong gibarogan.
+79362a9c	Unsa kaha kung motugpa siya sa buho?
+1b2b0f41	Barog sa buho. Inigtungha sa lingin, gawas. Motugpa siya niini ug mobuto. Dayon igo!
+387351aa	Halos wala mapalong ang iyang kalayo. Sunod, dad-a siya sa mga buho.
+b64e781b	Palongon sa alisngaw ang iyang kalayo, dayon mas sakit ang matag igo.
+f5f4cbfa	Karaang hulagway: kilat miigo sa puthaw ug mibalik. Naay gamayng tawo sa luyo sa puthaw.
+154dda07	Dugay na namong gipatindog ang mga puthaw. Mas ganahan ang kilat nila kaysa namo.
+514f8924	Mangitsa siyag kilat. Unsay pangitaon sa kilat?
+f9af9606	Tan-awa ang mga puthaw. Usa niini makasalo sa iyang kilat.
+d71bc39c	Ang puthaw sa tunga ninyo mobalik sa kilat ngadto niya.
+61191708	Barog sa luyo sa nagtindog nga puthaw, tul-id niya, ug hulata ang kilat!
+51d3b5d6	Ibton niya ang mga puthaw, ug ilabay!
+5a977008	Magpabiling nagtindog ang puthaw diin kini motugdon.
+89e569f5	Makasalo pa kini og usa ka kilat.
+37924d80	Likay sa puthaw nga iyang ilabay. Dayon adto sa luyo ug hulata ang kilat!
+a3f361e8	Naigo ka sa iyang kilat. Sunod, pabilini ang puthaw sa tunga ninyo.
+4b9bb5c8	Ang puthaw sa tunga ninyo mobalik sa iyang kilat. Mas sakit kana kaysa bisan unsang igo.
+071b584f	Karaang hulagway: naminaw ang dakong tawo nga bato. Naay gamay nga nagbasa niini gikan sa batong nagsiga.
+90d425be	Di siya suko. Naguol ra siya kay wala nay mobasa para niya.
+f8adb7a5	Dugay na siyang naghulat diri. Unsay iyang gihulat?
+fde8fb54	Misiga ang usa sa karaang bato duol niya.
+246e4d14	Gusto niyang madungog balik ang karaang pulong.
+06366baa	Adto sa nagsigang bato ug basaha. Sakto man o sayop, maminaw siya!
+92688d52	Di na siya makalakaw. Mohapak gihapon ang iyang kamot.
+47626796	Inigkunsad sa iyang kamot, magpabilin kadiyot sa yuta.
+4e90b6be	Naay karaang pulong sa maong kamot.
+9cdee51a	Palayo sa iyang kamot. Kung naa na sa yuta, balik ug basaha!
+2aaa5ba5	Walay mibasa niya. Sunod, adto sa nagsigang bato.
+4a316f72	Gusto ra niyang madungog balik ang iyang karaang pulong. Basaha para niya.
+3507c9d9	Mihunghong ang Muffle: "{0}"
+2f5638fc	Ang labing nakasakit: {0}.
+406c52d3	Mas klarong timaan
+0edcf6fd	Mga timaan sa away:
+cd48285e	Mga bantay
+7cf39881	Kahuyangan: wala pa mahibaloi.
+b6679536	Gusto og tubag? I-pause, ug pislita ang Timaan.

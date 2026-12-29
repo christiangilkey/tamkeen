@@ -16,6 +16,7 @@ import { icon as lineIcon } from "../icons.js";
 import { sheet } from "./info.js";
 import { cardOf as cardOfItem, itemById, relicById, iconOf, TIERS } from "./advitems.js";
 import { bookPages, cleanBook } from "./advbook.js";
+import { hintPage } from "./bosshints-ui.js"; // (prototype boss_hints)
 import { CHAINS, inPlay as chainsInPlay } from "./advcombo.js";
 
 const cardOf = (id) => cardOfItem(id, { cards: feature("adv_cards") }); // (the card fights' own lines for Glyph chalk, the jar)
@@ -194,6 +195,7 @@ export function openItemBook(game, { back = null } = {}) {
     body.append(head, grid);
   }
   if (feature("adv_combos")) chainPage(body, book);
+  if (feature("boss_hints")) hintPage(body, game);
   if (first) show(...first);
   else { const p = h(`<p class="ab-sub" dir="auto"></p>`); p.textContent = t("Items you find on an Adventure run are kept here, with a line of their story."); slot.append(p); }
   return close;

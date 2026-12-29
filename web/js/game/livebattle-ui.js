@@ -3872,6 +3872,7 @@ export function runLiveBattle(setup, vocab) {
         p.textContent = brief;
         p.after(all);
       }
+      if (brief && NET && NET.pauseMore) NET.pauseMore(m.body); // (prototype boss_hints: Hint, and how many of them)
       stoneBox(m.el);
       row.lastElementChild.focus();
     });

@@ -1,0 +1,208 @@
+# Boss hints, the lines in the fights and by the road (prototype boss_hints), 2026-12-29 (machine-made)
+a6946368	Der Stab warf seinen Blitz zurück!
+a574cb2d	Sie kennt den Angriff jetzt auswendig.
+9bd22d79	Nur ein Busch!
+88b7ae8d	Ihr eigenes Gesicht kam durch.
+28b53860	Ein Teil ist ab!
+5190ee04	Es ist dünn und hungrig. Und wenn es sich satt frisst?
+895b8b12	Solange es Hunger hat, spürt es kaum einen Hieb.
+cc5e9a4b	Es will sein Gold. Ein Hieb treibt es vom Futter weg.
+5d2d6f0f	Weg vom Gold, lass es fressen. Wenn es kaum noch laufen kann: schlag zu!
+b08e0c6d	Es blieb hungrig und flink. Lass es nächstes Mal erst fressen.
+21de596b	Voll mit Gold kann es kaum laufen, und jeder Hieb zählt mehr.
+effcee77	Nur die Spuren sind zu sehen. Wie fängt man, was man nicht sieht?
+a1771a38	Ein Bein ist schlecht. Tritt auf die neuste Spur, dann stolpert es.
+ea0fb4ea	Es greift, wo es steht. Greift es nichts, fällt es, und der Hut rollt weg.
+67f59730	Tritt auf die neuste Spur, raus aus dem Kreis, dann hol den Hut!
+3efd80b3	Es blieb unterm Hut. Bring es nächstes Mal zu Fall und nimm den Hut.
+63beaf30	Sein Hut versteckt es. Jeder Hut, den du nimmst, trifft es hart.
+3afe4af7	Ein Bein, und jeder Schritt ist Donner. Hältst du den Takt?
+be277fd4	Jede Landung schickt einen Donnerring über den Boden.
+dee60a54	Ein Ring, der dich nicht berührt, rollt zurück und trifft es.
+8f0b26f6	Lass jeden Ring vorbei, ohne Berührung. Dann rollt er zurück und trifft es!
+c25ddc7a	Der Donner traf dich. Lass dich nächstes Mal von keinem Ring berühren.
+21b68e17	Spring, wenn ein Ring kommt. Dann rollt er zurück und trifft es!
+0ba28bc4	Jeder Ring hat eine Lücke. Stell dich hinein. Dann rollt er zurück und trifft es!
+89eb5a90	Auf einer Seite sind die Beine kürzer. Kann es in beide Richtungen laufen?
+a17e4545	Es läuft Kreise um dich, immer in dieselbe Richtung.
+1122ec33	Bist du aus seinem Kreis raus, muss es wenden.
+5f20ea94	Lauf raus aus dem Kreis! Es will wenden und kippt um. Dann schlag zu!
+07e68e75	Es lief Kreise um dich. Lauf nächstes Mal aus dem Kreis.
+54148e76	Muss es wenden, lassen die kurzen Beine es im Stich.
+418a3082	Seine Haut ist dick. Was ist hier härter als sie?
+20a2c3ad	Es stürmt weit geradeaus und kann nicht bremsen.
+6c55ccdd	Rennt es in einen Menhir, fällt er auf seinen Rücken.
+b572c6f9	Stell dich vor einen Menhir. Stürmt es, weich aus, und es rennt hinein!
+5acfe30e	Die Haut ist dick. Lass es nächstes Mal in die Menhire rennen.
+adcbb374	Ein Stein, in den es rennt, tut mehr weh als jeder Hieb.
+b07d9fc9	Kein Stein mehr. Raus aus der Bahn, und schlag nach jedem Ansturm zu!
+a5963c9d	Kein Körper, nur eine blaue Flamme in einer Lampe. Wohin kann sie?
+a8ee04c4	Schlag die blau brennende Lampe, dann geht sie aus.
+e6b0dc2c	Die Flamme fliegt weiter. Zögerst du, zündet sie eine dunkle wieder an.
+5edd5240	Lösch jedes Mal die blaue Lampe. In der letzten sitzt sie fest: schlag zu!
+9886e0f6	Es blieb immer eine Lampe. Lösch sie nächstes Mal schnell nacheinander.
+f6b3a951	Mit nur einer Lampe kann es nirgends hin.
+c51a5517	Es trinkt das ganze Becken leer. Was bleibt da liegen?
+a4770ec5	Wenn das Wasser geht, bleiben Fische am Boden.
+eef55c5f	Ein Fisch im Hals tut ihm weh, und dann kommt weniger Wasser zurück.
+1f86234a	Während es trinkt, lauf über die Fische: Sie fliegen ihm ins Maul. Dann raus!
+6db487e4	Alles Wasser kam zurück. Kick ihm nächstes Mal erst die Fische ins Maul.
+d007b0f6	Jeder Fisch im Hals tut ihm weh.
+5c9ef7ef	Zwei Köpfe, nur einer ist wach. Und wenn der andere aufwacht?
+0150cd6e	Der wache Kopf spürt kaum einen Hieb.
+cb2b7c18	Der schlafende Kopf wacht böse auf und beißt den anderen.
+dea2abd9	Lauf herum zum schlafenden Kopf und schlag den!
+6b2bb6e4	Der wache Kopf war bereit. Lauf nächstes Mal zum schlafenden.
+117f3473	Schlag den schlafenden Kopf: Er wacht auf und beißt den anderen.
+350e228d	Steh, wo keine Tinte ist. Wenn er springt, raus aus dem Kreis!
+11b13d35	Er hat deinen letzten Angriff notiert. Nimm einen anderen!
+7529e75c	Er geht dir nach. Führ ihn über einen Brunnen mit kalter Tinte!
+e34828c7	Bring eine der steckenden Federn zwischen dich und ihn!
+268df679	Die Tinte steigt über den Boden. Geh in eines der Lichter!
+d7001922	Er stellt ein Glas hinter dich. Rennt er darauf zu, weich aus!
+654fee54	Raus aus dem Kreis, dann zurück in die Lücke. Schlag von dort!
+f42e3df4	Er horcht nach dir. Geh woandershin und schlag zu!
+c362891c	Sein Mantel ist an einer Seite lose. Schlag von dieser Seite!
+1e93e8eb	Er stellt ein volles Glas neben sich.
+339b92e4	Zerbrich sein Glas!
+97f1f5a7	Die geworfene Feder steckt im Boden.
+37b84e63	Weg von der Bahn der Feder. Dann zieh sie aus dem Boden!
+7e02de9d	Die Tinte lässt eine Stelle frei.
+5e9e0380	Lauf zur freien Stelle, bevor die Tinte kommt!
+e9c85d18	Ein altes Bild: ein großes Meerestier auf trockenem Sand, weg vom Wasser. Jemand Kleines steht dabei.
+c74302b8	Mein Vetter sah den großen Fisch. Er lag auf dem Sand, ganz still.
+823ea44d	Das Meer trägt es. Was ist es ohne Wasser?
+cd462571	Im Wasser spürt es jeden Hieb weniger.
+2509dde2	Es springt dahin, wo du stehst. Welcher Boden täte ihm weh?
+de1f512d	Steh auf trockenem Sand. Kommt der Kreis, geh raus. Dann schlag zu!
+78d8a01b	Das Meer kommt. Such trockenen Sand!
+211bffa6	Wo es aufschlug, holt sich das Meer kurz den Sand.
+5916588b	Es springt immer noch. Such eine neue trockene Stelle.
+578913d4	Steh auf trockenem Grund. Kommt der Kreis, geh raus. Dann schlag zu!
+e76d9232	Im Wasser ist es stark. Lass es nächstes Mal auf trockenen Sand springen.
+ae53bb32	Auf trockenem Sand ist es wehrlos.
+14ad1939	Ein altes Bild: jemand Kleines, sicher im Lichtkreis. Der Rest ist dunkel.
+d4bce382	Wird die Höhle dunkel, lauf zu einem Licht. So machten es die alten Bergleute.
+92022221	Sein Panzer ist hart. Aber sieh, was davon abfällt.
+56eda7c5	Jeder fallende Kristall lässt ein Licht am Boden.
+504e29ff	Öffnet sich der Panzer, kommt das Dunkel. An den Lichtern stoppt es.
+31de358f	Der Panzer geht auf: ins Licht! Findet das Dunkel niemanden, reißt er.
+77d6ed7d	Jetzt will es deine Lichter löschen.
+de9d36ef	Es rollt sich um ein Licht, um es zu löschen.
+144a214c	Eingerollt kann man es vom Licht stoßen.
+572e5aca	Es rollt sich um ein Licht: triff es zweimal! Das Licht bleibt, der Panzer reißt.
+05ca8b34	Das Dunkel deckt den Boden. Geh nächstes Mal ins Licht, wenn er aufgeht.
+168d4e15	Das Dunkel stoppt am Licht. Findet es niemanden, reißt der Panzer.
+6967b939	Ein altes Bild: Ein großes Ohr lauscht zur einen Seite. Kleine Spuren führen zur anderen.
+5e8b6702	Pst! Es hat keine Augen. Doch schlägst du zu, hört es, wo du bist.
+6388e791	Es hat keine Augen. Wie findet es dich?
+24a4a591	Es schlägt dorthin, wo es dich gehört hat.
+c4891cbc	Dein Hieb zählt mehr, während es woandershin horcht.
+ab3e3d1e	Schlag zu, geh ein paar Schritte, dann nimm einen anderen Angriff.
+28eb8b34	Jetzt hört es auch deine Schritte.
+112e09d7	Hier hängen Ketten. Sie rasseln, wenn du sie streifst.
+0004488d	Eine Kette, die nah an seinen Ohren rasselt, tut ihm weh.
+252e562b	Lass es nah an eine Kette kommen. Dann streif sie!
+3410a6ac	Es hörte, wo du warst. Schlag nächstes Mal zu und geh sofort weg.
+b12f87a3	Es sieht dich nicht. Ein Hieb, von wo es nicht horcht, zählt mehr.
+9fa1bbd0	Bleib in Bewegung. Es hört, wo du eben warst.
+210ee652	Ein altes Bild: eine vollgeschriebene Seite mit einer sauberen Stelle. Darin steht jemand Kleines.
+770bea3e	Ich schrieb meinen Namen auf eine saubere Stelle. Gleich stand er zweimal da.
+1db2f0dd	Es radiert alles aus. Was tun mit einer sauberen Stelle?
+d39ff8d4	Wo es den Boden ausradiert, bleibt kurz eine weiße Lücke.
+16d78546	Ein Hieb aus einer weißen Lücke zählt noch einmal.
+6751e6b7	Es legt sich und klatscht die Falten.
+191a0698	Die Falte, die es zuschlägt, ist danach sauber.
+740167c8	Ein Hieb von der sauberen Falte zählt noch einmal.
+aa769a5e	Runter von der Falte, die es hebt. Liegt sie, geh zurück und schlag zu!
+bb58d8e7	Es hat dich ausradiert. Schlag nächstes Mal aus den weißen Lücken.
+3dc3d565	Ein Hieb vom sauberen Fleck zählt noch einmal.
+bbe7bed4	Ein altes Bild: ein Riese aus Schrott. Jemand Kleines trifft seine Seite, und ein Stück fällt ab.
+c7ffc593	Ich ging um den ganzen Haufen. Jede Seite sieht anders aus.
+b520ec13	So viel Schrott auf einem kleinen Funken. Hält das alles?
+81828ccd	Hiebe auf kahle Seiten tun wenig.
+b6ced261	Jedes Schrottteil hängt an seiner Seite.
+ae27939f	Geh zu einer Seite, wo noch ein Teil hängt, und schlag zu. Dann zum nächsten!
+3981dbdd	Der Funke ist raus! Er steckt im eigenen Schrott.
+0ab501a0	Er rennt von einem Schrottteil zum nächsten.
+19ff3d23	Triff ihn in seinem Versteck, und das Teil zerbricht.
+43a5a90d	Sieh, in welches Teil er schlüpft. Schlag dort zu, bevor er weiterrennt!
+0e5697ec	Der Schrott fing die Hiebe ab. Geh nächstes Mal herum und schlag die Teile ab.
+2d7cf135	Jedes Schrottteil geht von seiner Seite ab.
+358cbfc8	Kein Versteck mehr. Schlag zu, wenn er verschnauft!
+6275ff9d	Ein altes Bild: zwei Hälften eines Körpers. Dazwischen steht jemand Kleines und wartet.
+4a80bd68	Zwei Hälften springen aufeinander zu. Steh nicht lange dazwischen!
+acda40ad	Halb hier, halb da. Und wenn sich die Hälften treffen?
+d4400e06	Es springt mitten durch die Stelle, wo du stehst.
+61eabbad	Die andere Hälfte lauert gegenüber.
+80ee1146	Steh dazwischen. Springt eine, weich aus. Sie krachen: schlag zu!
+31e6d773	Jetzt bleibt die Nebelhälfte dir fern.
+534ff559	Die andere Hälfte springt noch dahin, wo du stehst.
+2bf345d7	Und wenn sie in die Nebelhälfte springt?
+bb247a89	Steh dicht an der Nebelhälfte. Springt die andere, weich aus. Krach: schlag zu!
+1d415216	Die Hälften trafen sich nicht. Steh nächstes Mal dazwischen und weich aus.
+7d30c879	Krachen die Hälften zusammen, ist es kurz wehrlos.
+a33a42d5	Ein altes Bild: eine hohe Gestalt mit großer Feder und drei Gläser. Vor ihm steht jemand Kleines.
+dfeef145	Er nahm die Tricks der anderen, heißt es. Weißt du noch, was sie besiegte?
+ef4e8a87	Drei Gläser, in jedem ein Trick. Kennst du ihn schon?
+995715c3	Er kämpft mit einem Trick aus dem offenen Glas. Sieh, was er hinstellt.
+2551c0ad	Darauf hast du eine Antwort.
+a8250973	Kontere den Trick, und ein Wort fliegt heim. Das trifft ihn am härtesten.
+33d2783e	Er nutzt geraubte Tricks. Tu nächstes Mal, was jeden schon besiegt hat.
+bb5591b7	Jeder gekonterte Trick schickt ein Wort heim, und er bleibt schwächer.
+c31210c6	Du kennst den Trick: {0}. Was hat ihn besiegt?
+7c9c3d4f	Ein altes Bild: ein Wesen und noch einmal dasselbe. Nur eines hat einen Schatten.
+1bb1e27d	Ich traf mich selbst auf dem Weg. Der andere hatte keinen Schatten.
+96a9a6f6	Sie trägt deine Gestalt. Was hat sie von dir gelernt?
+73a3e3b2	Sie kennt deinen häufigsten Angriff, er tut ihr weniger weh.
+702dc77e	Schickt sie den Angriff zurück, zeigt sich kurz ihr Gesicht.
+98db4ea0	Wechsle die Angriffe. Zeigt sich ihr Gesicht, schlag zu!
+c4642d91	Eine von beiden ist nur ein Busch. Schau genau hin.
+e13a6cd1	Der Busch hält still. Sie nicht.
+293024cc	Wo sie tritt, wachsen Dornen, und sie hat keinen Schatten.
+80339dd3	Schlag die ohne Schatten!
+edcb89b6	Sie lernte deinen Angriff. Wechsle nächstes Mal und triff, wenn ihr Gesicht kommt.
+145f352f	Sie hat keinen Schatten, und nach dem Kopieren zeigt sich ihr Gesicht.
+6ea54598	Ein altes Bild: ein brennender Riese und jemand Kleines. Dazwischen ist der Boden rissig und dampft.
+4c6e61db	Er brennt Tag und Nacht. Doch wo der Boden dampft, sah ich nie eine Flamme.
+85d66624	Er ist ganz Feuer. Was löscht Feuer?
+3e913869	Im Boden sind Dampflöcher offen. Eins brodelt, wenn er naht.
+d729fe9c	Ein Dampfloch, das unter ihm platzt, löscht sein Feuer.
+8cc21860	Lass ein Dampfloch zwischen euch. Er folgt dir drauf, es platzt. Dann schlag zu!
+ef25461f	Jetzt umgeht er die Dampflöcher.
+ea8a4858	Aber er springt dahin, wo du stehst.
+79362a9c	Und wenn er auf ein Dampfloch fällt?
+1b2b0f41	Steh auf einem Dampfloch. Kommt der Kreis, geh raus. Er landet, es platzt. Schlag zu!
+387351aa	Sein Feuer war fast nie aus. Führ ihn nächstes Mal auf die Dampflöcher.
+b64e781b	Dampf löscht sein Feuer, dann zählt jeder Hieb mehr.
+f5f4cbfa	Ein altes Bild: Ein Blitz trifft einen Eisenstab und fliegt zurück. Dahinter steht jemand.
+154dda07	Die Eisenstäbe stellten wir vor langer Zeit auf. Blitze mögen sie lieber als uns.
+514f8924	Er wirft Blitze. Was sucht sich ein Blitz?
+f9af9606	Sieh die Eisenstäbe. Einer kann seinen Blitz fangen.
+d71bc39c	Ein Stab zwischen euch wirft den Blitz auf ihn zurück.
+61191708	Stell dich hinter einen Stab, in einer Linie mit ihm, und warte auf den Blitz!
+51d3b5d6	Er reißt die Stäbe raus und wirft sie!
+5a977008	Ein geworfener Stab bleibt stehen, wo er landet.
+89e569f5	Er kann noch einen Blitz fangen.
+37924d80	Weich dem geworfenen Stab aus. Dann dahinter und auf den Blitz warten!
+a3f361e8	Sein Blitz traf dich. Lass nächstes Mal einen Stab zwischen euch.
+4b9bb5c8	Ein Stab zwischen euch wirft den Blitz zurück. Das tut mehr weh als jeder Hieb.
+071b584f	Ein altes Bild: Eine große Steinfigur hört zu. Jemand Kleines liest ihr von einem hellen Stein vor.
+90d425be	Es ist nicht böse. Nur traurig, weil ihm keiner mehr vorliest.
+f8adb7a5	Es wartet hier schon lange. Worauf?
+fde8fb54	Einer der alten Steine ringsum leuchtet auf.
+246e4d14	Es will seine alten Worte wieder hören.
+06366baa	Geh zum leuchtenden Stein und lies. Richtig oder falsch, es horcht!
+92688d52	Es kann nicht mehr laufen. Die Hände schlagen noch.
+47626796	Schlägt seine Hand auf, bleibt sie kurz im Boden.
+4e90b6be	Auf der Hand stehen alte Worte.
+9cdee51a	Weg von der Hand. Steckt sie im Boden, geh zurück und lies sie!
+2aaa5ba5	Niemand las ihm vor. Geh nächstes Mal zum leuchtenden Stein.
+4a316f72	Es will nur seine alten Worte wieder hören. Lies sie ihm vor.
+3507c9d9	Der Muffle flüstert: „{0}“
+2f5638fc	Am meisten weh tat: {0}.
+406c52d3	Ein klarerer Tipp
+0edcf6fd	Tipps im Kampf:
+cd48285e	Wächter
+7cf39881	Schwachpunkt: noch nicht entdeckt.
+b6679536	Willst du Klartext? Pausiere und tippe auf Tipp.
