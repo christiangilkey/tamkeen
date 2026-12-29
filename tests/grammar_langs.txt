@@ -36,6 +36,7 @@ home=man > Masculine noun • Article: l'home • Plural: els homes
 any=year > Masculine noun • Article: l'any • Plural: els anys
 ru
 писать=to write > Verb • Going on or done: going on or repeated • Its partner: написа́ть
+сказать=to say > Verb • Going on or done: done once, finished • Its partner: говори́ть • Future: я скажу, ты скажешь • Command: скажи
 дом=house > Masculine noun • Genitive: до́ма • Plural: дома́, до́мы • Genitive plural: домо́в
 хороший=good > Adjective • More, most: лу́чше • Short form: хорош, хороша
 ja
@@ -77,6 +78,8 @@ rosa=rose > Feminine noun • Genitive: rosa, rosae • Declension: 1
 en
 go=to move > Irregular verb • Past: went • Past participle: gone • He / she: goes
 child=young person > Noun • Plural: children
+was=be > Irregular verb • Form: past of be, I • Past: was, were • Past participle: been • Present: I am, he is, they are
+work=to do a job > Regular verb • Past: worked • Past participle: worked
 be=to exist > Irregular verb • Past: was, were • Past participle: been • Present: I am, he is, they are
 ar
 قال=to say > Verb, form I: middle root letter is weak • Past: قَالَ (qāla) • Present: يَقُولُ (yaqūlu) • Verbal noun: قَوْل (qawl), مَقَال (maqāl) • Root: ق و ل • The doer, the done: قَائِل (qāʔil), مَقُول (maqūl)
@@ -85,3 +88,4 @@ ar
 كبير=big > Adjective • Feminine: كَبِيرَة (kabīra) • Plural: كِبَار (kibār), كُبَرَاء (kubarāʔ) • More, most: أَكْبَر (ʔakbar) • Root: ك ب ر
 استعمل=to use > Verb, form X • Past: اِسْتَعْمَلَ (istaʕmala) • Present: يَسْتَعْمِلُ (yastaʕmilu) • Verbal noun: اِسْتِعْمَال (istiʕmāl) • Root: ع م ل • The doer, the done: مُسْتَعْمِل (mustaʕmil), مُسْتَعْمَل (mustaʕmal)
 بحث=to search > Verb, form I • Past: بَحَثَ (baḥaṯa) • Present: يَبْحَثُ (yabḥaṯu) • Verbal noun: بَحْث (baḥṯ) • Root: ب ح ث • Goes with: بَحَثَ فِي • The doer, the done: بَاحِث (bāḥiṯ), مَبْحُوث (mabḥūṯ)
+يجب=must > Verb, form I: first root letter is weak • Form: present of وَجَبَ • Past: وَجَبَ (wajaba) • Present: يَجِبُ (yajibu) • Verbal noun: وُجُوب (wujūb) • Root: و ج ب • The doer, the done: وَاجِب (wājib)

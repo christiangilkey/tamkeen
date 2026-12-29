@@ -209,3 +209,4 @@ a1cb6c89	La teva clau d'IA no funciona o no té saldo. Revisa-la a Configuració
 4ac9ac84	Tanca l'app i continuarà la pròxima vegada.
 b98bee05	Torna a provar aquestes
 4319a1b9	Continua
+4ee7e7ed	Les teves notes de gramàtica

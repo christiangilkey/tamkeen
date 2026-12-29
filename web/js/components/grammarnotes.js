@@ -17,7 +17,8 @@ import { plainEnglish } from "../lexicon/grammarfacts.js";
 import { cardRows, factOf, formText, heading, notesOf, pieces, rowsFor } from "../lexicon/grammarrecord.js";
 import TABLE from "../grammarfields.js";
 
-const say = (s, ...values) => t(s, ...values);
+// (in a right-to-left language "tuv-" keeps its hyphen at its end: each value between marks of its own)
+const say = (s, ...values) => t(s, ...values.map((x) => (document.documentElement.dir === "rtl" ? `\u2068${x}\u2069` : x)));
 const PAGE = (w) => `https://en.wiktionary.org/wiki/${encodeURIComponent(String(w).normalize("NFD").replace(/[\u064b-\u0652\u0301]/g, "").normalize("NFC"))}`;
 
 /** A fact's value as it can be typed over: its words, without the marks. */

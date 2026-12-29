@@ -289,7 +289,8 @@ export default {
       "verb": [
         ["aspect", "must", "words:imperfective|perfective", "In plain words: going on or repeated; done once"],
         ["aspect_partner", "must", "pack:perfective|imperfective", "Verbs are learned in pairs"],
-        ["present", "must", "form:first-person singular", "я and ты with stress: from these two all forms and the stress pattern follow. For a perfective they mean the future"],
+        ["present", "must", "form:first-person singular", "я and ты with stress: from these two all forms and the stress pattern follow. Of an imperfective"],
+        ["future", "must", "form:first-person singular", "The same two of a perfective, which has no present"],
         ["past", "must", "form:masculine singular past", "Only when irregular or the stress moves: шёл, шла"],
         ["case", "must", "ai", "помогать + dative, ждать + genitive"],
         ["command", "more", "form:second-person singular imperative", "пиши, дай"]

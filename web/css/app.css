@@ -4103,7 +4103,8 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .gfill-plan .gfill-row { border-top: 1px solid var(--line); }
 .gfill-row > strong { text-align: end; }
 .gfill-row > small { grid-column: 1 / -1; font-size: var(--fs-14); color: var(--ink-2); }
-.gfill-row select { max-width: 200px; min-height: 44px; }
+label.gfill-row { grid-template-columns: minmax(5.5em, auto) minmax(0, 1fr); }
+.gfill-row select { width: 100%; min-height: 44px; }
 .gfill-ai { margin-top: 0; justify-content: space-between; font-size: var(--fs-16); color: var(--ink); }
 .gfill-hint { font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .gfill-count { font-size: var(--fs-26); font-weight: 700; }

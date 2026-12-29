@@ -1034,7 +1034,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       </div>
       <div class="rv-details">
         <div class="rv-grammar" hidden></div>
-        <label class="rv-field"><span>Grammar notes</span><textarea class="notes" rows="1" placeholder="Root, grammar, usage…"></textarea></label>
+        <label class="rv-field"><span>${feature("grammar_notes") ? "Your grammar notes" : "Grammar notes"}</span><textarea class="notes" rows="1" placeholder="Root, grammar, usage…"></textarea></label>
         <div class="rv-field">
           <div class="rv-field-head"><span>Memorization notes</span><button type="button" class="rv-paste" title="Paste what you copied into Memorization notes">${ICON.paste} Paste</button></div>
           <textarea class="memo" rows="1" aria-label="Memorization notes"></textarea>

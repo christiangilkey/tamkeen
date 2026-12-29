@@ -354,7 +354,14 @@ const RULES = {
     verb({ out, lines, shown, rows }) {
       if (shown === "be") { Object.assign(out, { type: "irr", present: "I am, he is, they are", past: "was, were", participle: "been" }); return; }
       const both = formBy(lines, /^simple past and past participle/);
-      const past = row(rows, "past") || formBy(lines, /^simple past\b(?! and)/) || both, part = row(rows, "past participle") || formBy(lines, /^past participle\b/) || both || (row(rows, "past") && row(rows, "past"));
+      if (MODAL.test(shown)) { // (could, never "canned")
+        for (const x of ["past", "participle", "type", "third_person"]) delete out[x];
+        const was = { can: "could", will: "would", may: "might", shall: "should" }[shown];
+        if (was) Object.assign(out, { type: "irr", past: was });
+        return;
+      }
+      const own = lines.filter(([, l]) => /^simple past and past participle/.test(l)).map(([f]) => f), plainOne = own.find((f) => plainPast(shown).includes(f)); // (worked before wrought)
+      const past = row(rows, "past") || formBy(lines, /^simple past\b(?! and)/) || both || plainOne, part = row(rows, "past participle") || formBy(lines, /^past participle\b/) || both || plainOne || (row(rows, "past") && row(rows, "past"));
       if (past) out.past = past; if (part && past && !MODAL.test(shown)) out.participle = part; else delete out.participle;
       if (past && part) out.type = past === part && plainPast(shown).includes(past) ? "reg" : "irr";
       const s = formBy(lines, /^third-person singular simple present/);
@@ -371,7 +378,9 @@ const RULES = {
       const pair = rows.filter(([l]) => l === (pf ? "imperfective" : "perfective")).map((r) => r[1]).slice(0, 2);
       if (pair.length && pf !== ipf) out.aspect_partner = pair.join(", ");
       const i = formBy(lines, /^first-person singular (present|future)/), you = formBy(lines, /^second-person singular (present|future)/), cmd = formBy(lines, /^second-person singular imperative/);
-      if (i && you) out.present = `я ${i}, ты ${you}`; else delete out.present;
+      // (a verb done once has no present: its я and ты forms are the future)
+      delete out.present;
+      if (i && you) out[pf && !ipf ? "future" : "present"] = `я ${i}, ты ${you}`;
       const m = formBy(lines, /^masculine singular past/), f = formBy(lines, /^feminine singular past/);
       if (m && f && f !== `${m}а`) out.past = `${m}, ${f}`; else delete out.past;
       if (cmd && !/^(мо́?чь|сто́?ить)$/.test(entry[0])) out.command = cmd; else delete out.command;

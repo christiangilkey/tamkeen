@@ -86,13 +86,13 @@ for (const lang of langs.length ? langs : Object.keys(TABLE.languages)) {
           if (l && rec.t && rec.t.root && matchKey(l, lang) === matchKey(rec.t.root, lang)) { checked++; continue; } // (Tagalog's list gives the root)
           if (!l || l === matchKey(w, lang) && l !== matchKey(card.text, lang)) continue; // (unknown there, or a word of its own too)
           checked++;
-          if (matchKey(l, lang) !== matchKey(card.text, lang)) wrong.push(`${w}→${l} (${card.text})`);
+          if (matchKey(l, lang) !== matchKey(card.text, lang) && matchKey(l, lang) !== matchKey(rec.w, lang)) wrong.push(`${w}→${l} (${card.text})`);
         }
       }
       if (say) console.log(`   ${card.text}: ${line.join(" | ")}`);
     }
     all[lang][kind] = { ...row, checked, other: wrong.length };
-    if (!json) console.log(lang, kind, Object.entries(row).map(([k, v]) => `${k} ${v}`).join(", "), tables ? `| second list: ${checked - wrong.length} of ${checked} agree${wrong.length ? `; not: ${wrong.slice(0, 12).join(", ")}` : ""}` : "| no second list");
+    if (!json) console.log(lang, kind, Object.entries(row).map(([k, v]) => `${k} ${v}`).join(", "), tables ? `| second list: ${checked - wrong.length} of ${checked} agree${wrong.length ? `; not: ${wrong.slice(0, say ? 99 : 12).join(", ")}` : ""}` : "| no second list");
   }
 }
 if (json) console.log(JSON.stringify(all));

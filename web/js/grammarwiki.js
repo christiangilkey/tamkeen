@@ -30,7 +30,7 @@ function fit(meaning, entry) {
   const mine = wordsOf(m);
   if (!mine.size) return 0;
   // A part of the meaning that is the whole of a part of the entry's ("was", "to be (somewhere)"): surer than a shared word.
-  const parts = (s) => String(s || "").replace(/\([^)]*\)/g, "").split(/[;,/.]/).map((p) => [...wordsOf(p)].sort().join(" ")).filter(Boolean);
+  const parts = (s) => String(s || "").replace(/\([^)]*\)/g, "").split(/[;,/.:]/).map((p) => [...wordsOf(p)].sort().join(" ")).filter(Boolean);
   const my = new Set(parts(m));
   let best = 0;
   glosses.forEach((g, i) => { if (parts(g).some((p) => my.has(p))) best = Math.max(best, 50 - 2 * i); });
@@ -55,6 +55,20 @@ function withMore(extra, file, key, entry) {
   return [entry[0], entry[1], entry[2], entry[3] || "", [[...words, ...more[3]], [...rows, ...more[4]]]];
 }
 
+/** Arabic verbs by their present, يَجِبُ, which the file lists with the verb and not among its forms: [[entry, key], ...]. */
+const presents = new WeakMap();
+function presentsOf(file, key) {
+  if (!presents.has(file)) {
+    const all = new Map();
+    for (const k in file.words) for (const g of file.words[k]) {
+      if (g[1] !== "verb" || String(g[3] || "").split("|")[2]) continue; // (the standard language's)
+      for (const r of (g[4] && g[4][1]) || []) if (r[0] === "non-past") { const p = matchKey(r[1], "ar"); if (!all.has(p)) all.set(p, []); all.get(p).push([g, k]); }
+    }
+    presents.set(file, all);
+  }
+  return presents.get(file).get(key) || [];
+}
+
 /** Everything the dictionary has for the card's word: [{entry, key, line, file}], best guess first. */
 async function entriesFor(files, card, lang, table, candidates, extra) {
   let word = String(card.text || "").trim();
@@ -72,7 +86,8 @@ async function entriesFor(files, card, lang, table, candidates, extra) {
   if ((!found || !found.groups.length || found.parts) && !phrase) {
     for (const alt of respellings(files, bare, lang)) { const hit = await find(alt); if (hit && hit.groups.length && !hit.parts) { found = hit; used = alt; break; } }
   }
-  if (!found || found.parts || !found.groups.length) return [];
+  const byPresent = () => presentsOf(files[0], matchKey(bare, lang)).map(([g, k]) => ({ entry: withMore(extra, files[0], k, g), key: k, line: `third-person masculine singular present of ${g[0]}`, file: files[0] }));
+  if (!found || found.parts || !found.groups.length) return lang === "ar" && !phrase ? byPresent() : [];
   const key = found.key || matchKey(used, lang), mine = matchKey(used, lang);
   const file = files.find((d) => d && d.source === found.source) || files[0];
   const out = [], seen = new Set();
@@ -81,7 +96,7 @@ async function entriesFor(files, card, lang, table, candidates, extra) {
     // (a single Chinese character counted with a measure word is a noun: 書, 本)
     const entry = had[1] === "character" && had[4] && (had[4][1] || []).some((r) => r[0] === "classifier") ? [had[0], "noun", ...had.slice(2)] : had;
     // (a person's or a tense's form is of the verb, never of a noun spelled the same: come is not el comer)
-    if (line && entry[1] !== "verb" && /person|gerund|participle of|infinitive|imperative/.test(line)) return;
+    if (line && entry[1] !== "verb" && /person|gerund|participle of|infinitive|imperative|\bpast\b/.test(line)) return;
     if (line && entry[1] === "verb" && /^(feminine|masculine)?[ /]*(feminine )?(plural|singular)\b/.test(line)) return;
     const id = `${entry[0]}|${entry[1]}|${JSON.stringify(entry[4] || "")}|${k}`;
     if (seen.has(id) || !kindOf(entry[1])) return;
@@ -97,6 +112,7 @@ async function entriesFor(files, card, lang, table, candidates, extra) {
     add(real, k, k === mine ? "" : r ? r[1] : "");
   }
   for (const [l, line] of formRows) for (const g of (file.words || {})[l] || []) if (g[1] !== "name") add(g, l, l === mine ? "" : line);
+  if (lang === "ar" && !phrase && !out.some((x) => x.entry[4])) out.push(...byPresent()); // (يقول has an entry that says nothing: قال's facts)
   // An entry that is only a form's (habla "speech" keeps its own; comiendo "eating") gives way to the word it is a form of.
   return out;
 }
@@ -211,19 +227,27 @@ export async function wikiNotes(cards, lang, { pickOf = null, pause = null, part
       .map((x) => ({ ...x, at: (told.meaning && String((x.entry[2] || [])[0] || "").startsWith(told.meaning) ? 200 : 0) + fit(card.meaning, x.entry) })).sort((a, b) => b.at - a.at)[0] } : choose(list, card);
     jobs.push({ card, list, ...chosen });
   }
-  const lines = linesOf(data, new Set(jobs.filter((j) => j.pick).flatMap((j) => [j.pick.key, ...(/[aeí]rse$|irse$/.test(j.pick.key) && lang === "es" ? [j.pick.key.slice(0, -2)] : [])])));
+  const lines = linesOf(data, new Set(jobs.filter((j) => j.pick).flatMap((j) => [j.pick.key, ...(lang === "en" || lang === "ar" ? j.list.filter((x) => x.line).map((x) => x.key) : []), ...(/[aeí]rse$|irse$/.test(j.pick.key) && lang === "es" ? [j.pick.key.slice(0, -2)] : [])])));
   return jobs.map(({ card, list, pick, choices }) => {
     if (choices) return { card, choices: choices.map((x) => ({ w: x.entry[0], p: x.entry[1], meaning: String((x.entry[2] || [])[0] || "") })) };
     if (!pick) return { card };
     const at = matchKey(String(card.text), lang);
-    const own = lines.get(pick.key) || [], base = lang === "es" && /rse$/.test(pick.key) ? lines.get(pick.key.slice(0, -2)) || [] : [];
-    const rec = factsOf(lang, pick.entry, { lines: [...own, ...base], line: pick.line, card,
-      plural: (f) => own.some(([x, l]) => x === matchKey(f, lang) && /\bplural\b/.test(l)) || at === matchKey(f, lang) && /\bplural\b/.test(pick.line) });
+    let rec = facts(card, pick, at);
+    // (had and was have an entry of their own with no facts: those of the verb they are a form of)
+    if (!rec) { 
+      const other = list.filter((x) => x.line && x.key !== pick.key && x.entry[1] === pick.entry[1]).map((x) => ({ ...x, at: fit(card.meaning, x.entry) })).sort((a, b) => b.at - a.at);
+      if (other.length && (other.length === 1 || other[0].at > other[1].at)) rec = facts(card, other[0], at);
+    }
     if (!rec) return { card };
     const old = autoNotes(card, list, lang);
     if (old) Object.assign(rec, old);
     return { card, grammar: storeNotes(refill(card.grammar, rec)) };
   });
+  function facts(card, pick, at) {
+    const own = lines.get(pick.key) || [], base = lang === "es" && /rse$/.test(pick.key) ? lines.get(pick.key.slice(0, -2)) || [] : [];
+    return factsOf(lang, pick.entry, { lines: [...own, ...base], line: pick.line, card,
+      plural: (f) => own.some(([x, l]) => x === matchKey(f, lang) && /\bplural\b/.test(l)) || at === matchKey(f, lang) && /\bplural\b/.test(pick.line) });
+  }
 }
 
 /** Has the card no grammar facts yet? (Its own typed notes don't count: facts go beside them.) */

@@ -43,6 +43,7 @@ import { notesMic } from "./notesmic.js";
 import { otherSound } from "../micturn.js";
 import { offerFix } from "./fixit.js";
 import { stopSaying } from "../saytext.js";
+import { feature } from "../prototype.js";
 import { translateCardSentence } from "../review/sentencetranslate.js";
 
 /** The notes, typed over as a whole (several lines). */
@@ -87,11 +88,13 @@ export function openWordEditor(el, v, deps) {
     <div class="sentence vi-edit" data-f="sentence" role="button" tabindex="0"></div>
     <div class="vi-trans vi-edit" data-f="translation" role="button" tabindex="0" translate="no"></div>
     <div class="vi-quick" hidden></div>`;
+  // (beside the facts, "Grammar", the notes box is said to be the person's own)
+  const ownNotesLabel = () => (feature("grammar_notes") ? t("Your grammar notes") : t("Grammar notes"));
   const body = h(`<div class="vi-body">
     <div class="vi-pic" hidden></div>
     <div class="vi-adds" hidden></div>
     <div class="vi-grammar" hidden></div>
-    <div class="vi-note" data-note="notes" hidden><span class="vi-note-label">Grammar notes</span><div class="vi-note-text vi-edit" data-f="notes" role="button" tabindex="0" translate="no"></div></div>
+    <div class="vi-note" data-note="notes" hidden><span class="vi-note-label">${ownNotesLabel()}</span><div class="vi-note-text vi-edit" data-f="notes" role="button" tabindex="0" translate="no"></div></div>
     <div class="vi-note" data-note="memo" hidden><span class="vi-note-label">Memorization notes</span><div class="vi-note-text vi-edit" data-f="memo" role="button" tabindex="0" translate="no"></div></div>
     <div class="vi-tools" role="toolbar" aria-label="Tools for this word"></div>
     <div class="vi-panel" hidden></div>
@@ -155,7 +158,8 @@ export function openWordEditor(el, v, deps) {
   function paintAdds() {
     const adds = $(".vi-adds");
     const missing = missingParts({ ...v, notes: ownNotes(v) }).filter((f) => !isEditing(f));
-    adds.innerHTML = ADDS.filter(([f]) => missing.includes(f)).map(([f, label]) => {
+    adds.innerHTML = ADDS.filter(([f]) => missing.includes(f)).map(([f, name]) => {
+      const label = f === "notes" ? ownNotesLabel() : name;
       const add = `<button type="button" class="vi-add" data-add="${f}">${icon("plus", 14)}<span>${label}</span></button>`;
       // Beside "+ Sentence translation", "Generate": the learner's AI translates the sentence (the owner, 2026-11-27).
       return f !== "translation" ? add : `<span class="vi-add-pair">${add}<button type="button" class="vi-add vi-gen" data-gen="translation"

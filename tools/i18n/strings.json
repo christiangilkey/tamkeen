@@ -17525,6 +17525,11 @@
   "f": "web/js/components/wordchoice.js"
  },
  {
+  "id": "4ee7e7ed",
+  "k": "Your grammar notes",
+  "f": "web/js/components/wordeditor.js"
+ },
+ {
   "id": "c420e532",
   "k": "Grammar notes",
   "f": "web/js/components/wordeditor.js"

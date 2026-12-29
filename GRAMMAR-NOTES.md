@@ -1,6 +1,6 @@
 # Grammar notes on the vocab cards
 
-Design, not built yet (step 4 waits for the owner's yes). Branch `grammar-notes`. The table the app, the Wiktionary reader
+Built on branch `grammar-notes` behind the switch `grammar_notes` (off, 2026-12-29). The table the app, the Wiktionary reader
 and the AI prompt all use is `web/js/grammarfields.js`; the tables below are written from it by
 `python tools/grammar_notes.py`. Change the table, never the text between the markers.
 
@@ -33,21 +33,41 @@ first "Note:" are cut out of `notes` (app/exporters.py, mobile/src/js/shared-log
 (app/anki_sync.py, mobile/src/js/anki-sync.js). **Versions:** everything in web/js is shared by the computer app, Android, iPhone and
 web app; storing, syncing and exporting exist twice (Python and mobile/src/js) and must change together.
 
-## The design
+## How it works
 
-1. **One order, always.** First what this form is, in plain words, only when the card holds another form: "he, she or you
-   (usted) wanted", "past of querer". Then a heading: "Irregular verb", "Feminine noun", "Verb, form I". Then the "at once"
-   rows. The rest under More. Type, form and gender are read in the heading, not repeated as rows.
-2. **Irregular says how**, with the changed letters bold: "Irregular: ends in -go with I, past changes: tuv-". A change of spelling
-   only (busqué, saqué) is called regular with a spelling change, as grammars do.
-3. **Unknown rows aren't shown.** Editing shows them empty, to fill in.
-4. **Kept apart.** Facts go in a field of their own (`grammar`, small JSON: the word, the kind, each fact with who said it: wiki, AI
-   or you). `notes` stays the person's. Old auto text is replaced only if it is, letter for letter, what the old code
-   writes for that word; anything else stays.
-5. **Older apps** don't know the field, leave it out, and the newer ones keep theirs, as was done for card pictures.
-6. **Wiki first.** From the installed file, with no request at all. The AI gets only what is missing, with the card's
-   sentence and meaning. The AI's facts say "AI", small. What a person typed is never changed by either.
-7. **Credit:** "Wiktionary, CC BY-SA" under the facts.
+1. **One order, always.** First what this form is, in plain words, only when the card holds another form: "wanted", "past of
+   querer". Then a heading: "Irregular verb", "Feminine noun", "Verb, form I". Then the "at once" rows. The rest under More.
+   Type, form and gender are read in the heading, not repeated as rows.
+2. **Irregular says how**, with the changed letters bold and underlined: "ends in -go with I · past changes: tuv-". A change of
+   spelling only (busqué, saqué) is called regular.
+3. **Unknown rows aren't shown.** Editing shows them empty, to fill in. Two words that fit equally (fue): "Which word is it?".
+4. **Kept apart.** The card's field `grammar` is a short JSON text (`lexicon/grammarrecord.js`, twin `app/grammar_notes.py`, the same
+   answers from both: `tests/grammar_examples.json`): `w` the word, `k` the kind, `p` its part of speech, `f` which form, `t` facts from
+   Wiktionary, `a` from the AI, `y` typed by the person ("" = taken off), `d` the AI was asked. Shown: `y`, else `t`, else `a`.
+   Neither the wiki nor the AI ever writes `y`.
+5. **The person's notes aren't touched, not even the old automatic text.** `n` is a fingerprint of `notes` when every piece of it is,
+   letter for letter, what the old code writes for that word. While the notes still have that fingerprint they are not shown a second
+   time; one letter changed and they are shown as the person's own.
+6. **Older apps** don't know the field, leave it out, and the newer ones keep theirs. Two devices: the newer record wins, but
+   what was typed on either stays.
+7. **Export:** Anki and the table get the facts as one line after the person's notes, and reading an Anki card back never
+   turns them into notes.
+
+**Where facts come from.** No request is made to Wikimedia, ever: the facts are read from the dictionary file the app
+downloads for its built-in meanings (`docs/lexicon/<lang>-meanings.json.gz`) and, for Arabic, French, Italian, Japanese, Thai and
+Chinese, a small second file (`<lang>-grammar.json.gz`, `tools/build_grammar.py`, 2 to 360 KB). Both are English Wiktionary by way of
+kaikki.org, CC BY-SA 4.0; "Wiktionary, CC BY-SA" stands under the facts. The GPL Arabic tables are not used for facts, only
+by the coverage tool on this computer to check them. New cards fill themselves in (`cardsSaved`); old ones with "Fill in" on the
+card or Vocab, ⋯, "Fill in grammar notes".
+
+**The AI** (`grammarai.js`) gets eight words a request, each with its meaning, its sentence, the word it was found to be and only the
+fields still empty. It answers in JSON. Thrown away: a word it isn't sure of, a kind or field that isn't in the table, a value too long or
+in the wrong script, a form the dictionary gives to another word, an answer that contradicts a wiki fact. The rest is marked "AI".
+
+**The mass fill** (`grammarfill.js`, `components/grammarsheet.js`) counts first (how many cards, how many from Wiktionary, how
+many are left for AI and what that costs), then runs: pause, stop, try the failed ones again. The run is kept in localStorage
+(`tk_grammar_run`) and goes on when the app is opened again. A key that doesn't work or has no credit stops it; no connection
+makes it wait. `definerConfig()` may say `plan: true` (branch `pro-plan`): then the sheet says "From your plan's allowance".
 
 **How irregular is found (Spanish).** The file lists every form of a verb. The regular forms are built from the infinitive and
 compared; what differs names the pattern (e to ie, o to ue, e to i, -go, -zco, a changed past (tuv-), future stem, participle). No list
@@ -251,10 +271,11 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |---|---|---|---|---|---|
 | Verb | 1 | Going on or done | at once | In plain words: going on or repeated; done once | file |
 |  | 2 | Its partner | at once | Verbs are learned in pairs | file |
-|  | 3 | Present | at once | я and ты with stress: from these two all forms and the stress pattern follow. For a perfective they mean the future | file, form list |
-|  | 4 | Past | at once | Only when irregular or the stress moves: шёл, шла | file, form list |
-|  | 5 | Takes | at once | помогать + dative, ждать + genitive | AI or by hand |
-|  | 6 | Command | under More | пиши, дай | file, form list |
+|  | 3 | Present | at once | я and ты with stress: from these two all forms and the stress pattern follow. Of an imperfective | file, form list |
+|  | 4 | Future | at once | The same two of a perfective, which has no present | file, form list |
+|  | 5 | Past | at once | Only when irregular or the stress moves: шёл, шла | file, form list |
+|  | 6 | Takes | at once | помогать + dative, ждать + genitive | AI or by hand |
+|  | 7 | Command | under More | пиши, дай | file, form list |
 | Noun | 1 | Gender | at once | Said clearly for words in -ь | file |
 |  | 2 | Genitive | at once | Shows the pattern, the stress and a dropped vowel: день, дня | file |
 |  | 3 | Plural | at once | With stress: города | file |
@@ -413,38 +434,44 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 
 <!-- tables: end -->
 
-## What the installed files hold (first count)
+## How well each language is covered
 
-The commonest words of each kind in the app's own common-word lists: 50 for Spanish, 20 for the others. It counts whether the file has
-the fact, **not** whether it is right; the check against a second source belongs to step 4. The files leave out regular plurals
-and feminines, so those rows look low although the rule fills them.
+`node tools/grammar_coverage.mjs --more [--say]`, 2026-12-29: the commonest words of each kind in the app's own lists, 50 for Spanish,
+20 for the others. Bold: how many get any fact; then how many have each fact that should always show. The lists count
+"was", "son" or "hecho" as words of their own, so 20 of 20 is not always possible.
 
-| Language | Verb | Noun | Adjective |
-|---|---|---|---|
-| Spanish | present 49, past 49, subjunctive 49, past participle 49, -ing form 49 (of 50) | gender 48, plural 2 (of 50) | feminine 27, plurals 22, before a noun 2 (of 50) |
-| Arabic and its dialects | present 18, verbal noun 18, verb form 18, root 18 (of 20) | plural 15, gender 20, root 19 (of 20) | feminine 14, plural 13, compared 3 (of 20) |
-| German | type 15, he / she 20, past 20, past participle 20, helper verb 18 (of 20) | gender 19, plural 12, watch out 0 (of 20) | compared 12 (of 20) |
-| French | present 6, past participle 16, subjunctive 19 (of 20) | gender 18, plural 0 (of 20) | feminine 13, before a noun 1 (of 20) |
-| Italian | present 19, past participle 17, helper verb 6, subjunctive 19 (of 20) | gender 20, plural 14 (of 20) | feminine 11, plurals 15 (of 20) |
-| Brazilian Portuguese | present 18, past 18, subjunctive 18, past participle 18, -ing form 18 (of 20) | gender 19, plural 0 (of 20) | feminine 8, plurals 5 (of 20) |
-| Catalan | present 20, past participle 20, subjunctive 20, -ing form 20 (of 20) | gender 20, plural 6 (of 20) | feminine 13, plurals 18 (of 20) |
-| English | past 9, past participle 7 (of 20) | plural 2 (of 20) | compared 9 (of 20) |
-| Russian | aspect 17, aspect partner 14, present 17, past 17 (of 20) | gender 20, genitive 15, plural 14 (of 20) | feminine 11, compared 8 (of 20) |
-| Japanese | verb group 7, needs an object 6 (of 20) | counted with 0 (of 20) | joined to a noun 8 (of 20) |
-| Chinese | - | measure word 2 (of 20) | - |
-| Korean | type 0 (of 20) | counted with 0 (of 20) | type 3 (of 20) |
-| Persian | present stem 14 (of 20) | plural 11 (of 20) | compared 7 (of 20) |
-| Hindi | past 20 (of 20) | gender 18, plural 19, before a small word 19 (of 20) | - |
-| Tagalog | root 16, focus 11, prefix or ending 11, done 9, doing 13, not yet begun 13 (of 20) | - | plural 4 (of 20) |
-| Bisaya | not yet begun 17, other focus forms 16 (of 20) | - | - |
-| Thai | - | measure word 1 (of 20) | - |
-| Latin (reading) | main parts 20, conjugation 8, type 0 (of 20) | genitive 18, gender 20, declension 19 (of 20) | feminine 14, neuter 18 (of 20) |
+**The second list** doesn't come from Wiktionary: Lemmatization lists (Romance languages, German, English, Hindi, Persian), OpenRussian, the
+CAMeL tables, IPADIC, mecab-ko, the Tagalog and Bisaya root lists. Every form shown was looked up there; "agree" means the list gives it
+to the same word. All the others were read one by one: they are spellings of two words (fui: ser and ir; été: être and the summer) or,
+in Russian, a partner verb the list puts under the first one.
 
-**Good enough to fill from the wiki alone:** Spanish, Portuguese, Italian and Catalan verbs; German verbs; Standard Arabic; Russian;
-Latin; gender in every language that has it. **Partly:** German plurals (12 of 20), French (past tense helper missing), Persian, Hindi, Tagalog, Bisaya,
-Japanese (verb group found for 7 of 20), English (countable or not isn't in the file). **Thin:** Chinese measure words (2 of 20), Thai
-classifiers (1 of 20), Korean counters and irregular marks, Arabic dialect verbal nouns and plurals. **Nowhere in the files:** which
-preposition a verb takes, ser or estar, Chinese splitting verbs, the case a German or Russian verb takes.
+| Language | Verbs | Nouns | Adjectives | Forms that agree |
+|---|---|---|---|---|
+| Spanish | **50/50** type 50, present 50, past 50, subjunctive 50, participle 50, gerund 50 | **50/50** article 50, plural 50 | **49/50** feminine 49, plurals 49 | 572 of 609 |
+| Arabic | **18/20** past 18, present 17, masdar 17, form 17, root 17, type 9 | **20/20** plural 15, gender 20, root 16 | **20/20** feminine 14, plural 13, compare 3 | 123 of 130 |
+| German | **20/20** type 20, third person 20, past 20, participle 20 | **20/20** article 20, plural 12 | **12/20** compare 12 | 96 of 109 |
+| French | **20/20** type 19, present 19, participle 20, subjunctive 19 | **19/20** article 19, plural 16 | **18/20** feminine 13 | 134 of 148 |
+| Italian | **19/20** type 19, present 19, participle 19, subjunctive 19 | **20/20** article 20, plural 14 | **18/20** feminine 17, plurals 18 | 132 of 155 |
+| Brazilian Portuguese | **19/20** type 19, present 19, past 19, subjunctive 19, participle 19, gerund 19 | **20/20** article 20, plural 17 | **19/20** feminine 19, plurals 16 | 182 of 199 |
+| Catalan | **20/20** type 20, present 20, participle 20, subjunctive 20, gerund 19 | **20/20** article 20, plural 14 | **19/20** feminine 18, plurals 16 | 160 of 176 |
+| English | **18/20** type 18, past 18, participle 15 | **18/20** plural 18 | **3/20** compare 3 | 69 of 69 |
+| Russian | **18/20** aspect 18, aspect partner 14, present 11, future 5, past 3 | **20/20** gender 20, genitive 15, plural 14 | **9/20** compare 9 | 92 of 115 |
+| Japanese | **14/20** group 12, te 14, polite 14, negative 14, transitive 10 | 0 | **17/20** type 17, linking 8, past 9, negative 9 | 60 of 66 |
+| Chinese | 0 | **6/20** measure 6 | 0 | none |
+| Korean | **20/20** type 20, polite 20, past 20, before noun 20 | **5/20** | **20/20** type 20, polite 20, before noun 20 | 116 of 116 |
+| Persian | **15/20** present stem 15, past stem 15, present 15 | **11/20** plural 11 | **7/20** compare 7 | 37 of 42 |
+| Hindi | **20/20** past 19, present 20 | **20/20** gender 19, plural 18, oblique 19 | **4/20** agrees 4 | 134 of 146 |
+| Tagalog | **16/20** root 16, focus 11, affix 11, done 13, doing 13, will 13 | 0 | **20/20** linking 20, plural 4 | 53 of 65 |
+| Bisaya | **10/20** will 9, done 9, other focus 8 | 0 | **8/20** linking 8 | 23 of 29 |
+| Thai | **18/20** | **2/20** measure 2 | **12/20** | none |
+| Latin (reading) | **20/20** parts 20, conjugation 8 | **20/20** genitive 18, gender 20, declension 19 | **18/20** feminine 14, neuter 18 | 133 of 138 |
+
+Spanish was also checked against the Academy's model verbs: 56 common irregular verbs, 56 regular ones and the traps in
+`tests/js/grammarnotes.test.mjs` all come out right. The other languages have fixed examples in `tests/grammar_langs.txt`.
+
+**Well filled:** Spanish, Portuguese, Italian, Catalan, French, German, Russian, Arabic, Korean verbs, Hindi, Latin. **Partly:** English (countable or not
+isn't in the data), Persian, Japanese (nouns: hardly any counters), Tagalog, Bisaya. **Thin, so mostly AI:** Chinese (measure words for about
+one noun in seven of the course), Thai. **Nowhere in the data:** ser or estar, the case a verb takes, the preposition for most verbs.
 
 ## Sources
 

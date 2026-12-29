@@ -179,9 +179,9 @@ db981dbb	Pagdugang una og AI key sa Settings.
 a10b5042	Gipangutana ang AI…
 0c764cb7	Dili sigurado ang AI, mao nga walay gipuno.
 0b1f3d77	Walay ikadugang ang AI.
-b564af37	Pun-a ang mga nota sa gramatika
+b564af37	Pun-a ang mga note sa grammar
 0f830bc2	Mga card
-b0fb123d	Walay nota sa gramatika
+b0fb123d	Walay note sa grammar
 4cea31cb	Apil ang madugangan sa AI
 b956f9e5	Gamita ang AI sa kulang
 39392f68	Magpabilin ang imong kaugalingong mga nota.
@@ -209,3 +209,4 @@ a1cb6c89	Dili mogana ang imong AI key o wala na kini credit. Tan-awa sa Settings
 4ac9ac84	Isira ang app ug mopadayon kini sa sunod.
 b98bee05	Sulayi og usab kadto
 4319a1b9	Padayon
+4ee7e7ed	Imong mga note sa grammar

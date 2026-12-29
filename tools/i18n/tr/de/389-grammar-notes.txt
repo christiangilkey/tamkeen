@@ -209,3 +209,4 @@ a1cb6c89	Dein KI-Schlüssel funktioniert nicht oder hat kein Guthaben mehr. Prü
 4ac9ac84	Schließ die App, und es geht beim nächsten Mal weiter.
 b98bee05	Diese noch einmal versuchen
 4319a1b9	Weitermachen
+4ee7e7ed	Deine Grammatiknotizen

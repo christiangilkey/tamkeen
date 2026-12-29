@@ -179,9 +179,9 @@ db981dbb	Aggiungi prima una chiave IA nelle Impostazioni.
 a10b5042	Sto chiedendo all'IA…
 0c764cb7	L'IA non era sicura, quindi non è stato compilato nulla.
 0b1f3d77	L'IA non aveva nulla da aggiungere.
-b564af37	Compila le note di grammatica
+b564af37	Compila le note grammaticali
 0f830bc2	Carte
-b0fb123d	Senza note di grammatica
+b0fb123d	Senza note grammaticali
 4cea31cb	Anche quelle che l'IA può completare
 b956f9e5	Usa l'IA per ciò che manca
 39392f68	Le tue note restano come sono.
@@ -209,3 +209,4 @@ a1cb6c89	La tua chiave IA non funziona o non ha più credito. Controllala nelle 
 4ac9ac84	Chiudi l'app e riprenderà la prossima volta.
 b98bee05	Riprova quelle
 4319a1b9	Continua
+4ee7e7ed	Le tue note grammaticali
