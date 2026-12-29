@@ -37,4 +37,18 @@ export const MINI_HINTS = {
     /** Its hat, once it has rolled off; else its newest print, the limping row's. */
     use(a, f) { const h = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id); return h ? spot(h, 16) : f.adv.mode === "hat" ? spot((f.show.prints || []).find((p) => p.last && !p.row), 13) : []; },
   },
+  kui: {
+    mini: true, name: "Kui",
+    start: "One leg, and every step is thunder. Can you keep time with it?",
+    steps: ["Each landing sends a ring of thunder out along the ground.", "A ring that goes by and never touches you rolls back, and hurts it.", "Let each ring go by without touching you. Then it rolls back and hurts it!"],
+    lost: "Its thunder caught you. Next time, don't let the rings touch you.",
+    found: "A ring that goes by and never touches you rolls back, and hurts it.",
+    open: () => false, // (its own thunder is the blow)
+    hold: () => false,
+    weak: () => true,
+    after(f, e, was) { const b = f.show.back; if (hurtBy(e, "kui_ring")) return -1; if (b && b.at !== was.back) { was.back = b.at; return 1; } return 0; },
+    /** The gap in the ring on its way, as far out as you are. */
+    use(a, f, m) { const z = a.zones.find((q) => q.foe === f.id && q.move === "kui_ring" && q.gap); if (!z) return []; const d = Math.max(30, Math.hypot(m.x - z.x, m.y - 4 - z.y)); return spot({ x: z.x + Math.cos(z.gapAt) * d, y: z.y + 4 + Math.sin(z.gapAt) * d }, 16); },
+    text(key, a) { return key === "3" ? (a.jumpOn ? "Jump as each ring reaches you. Then it rolls back and hurts it!" : "Each ring has a gap. Stand in the gap as the ring goes by. Then it rolls back and hurts it!") : null; },
+  },
 };

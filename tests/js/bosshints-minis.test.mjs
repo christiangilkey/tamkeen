@@ -29,3 +29,17 @@ test("the Dokkaebi: standing in its arms one is told; treading on its print, out
   }
   assert.equal(ok, 3);
 });
+
+// ---------- the Kui ----------
+test("the Kui: struck by its rings one is told, of the gap or of the jump; in the gap its thunder rolls back and hurts it, and one isn't told", () => {
+  const ring = (G) => G.a.zones.find((q) => q.move === "kui_ring"), out = (z, x, y) => { const g = Math.atan2(y - 4 - z.y, x - z.x) - z.gapAt; return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))); };
+  for (const jump of [false, true]) {
+    const G = open("kui", 5, { jump }), hit = blows(G, 1, 0.8, 4); play(G, 200, (t, ev) => { const f = G.f, z = ring(G); if (far(G.me(), f) > 110) go(G, (x, y) => far({ x, y }, f) < 90 && far({ x, y }, f) > 50, f, 60); if (z && z.gap && out(z, G.me().x, G.me().y) < 1.2) go(G, (x, y) => out(z, x, y) > 1.6 && far({ x, y }, f) < 100 && far({ x, y }, f) > 45, f, 50); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s))); assert.match(G.said.find((s) => s.key === "3").text, jump ? /^Jump as/ : /has a gap/);
+  }
+  let ok = 0; for (const seed of [5, 9, 20]) {
+    const R = open("kui", seed); let last = 0, back = null, took = 0, lit = 0;
+    play(R, 60, () => { const f = R.f, z = ring(R); if (f.show && f.show.back && f.show.back.at !== back) { back = f.show.back.at; took++; } if (took > 0) last = Math.max(last, f.max - f.hp); if (z && z.gap) { go(R, (x, y) => out(z, x, y) < 0.12 && far({ x, y }, f) > 60 && far({ x, y }, f) < 100, f, 62); for (const u of HINTS.kui.use(R.a, f, R.me())) { lit++; assert.ok(out(z, u.x, u.y) < 0.1); } } else { const w = R.a.zones.find((q) => q.foe === f.id && !q.landed && q.r); if (w) go(R, (x, y) => Math.hypot(x - w.x, y - 4 - w.y) > w.r + 20 && far({ x, y }, f) < 110); else if (far(R.me(), f) > 100) go(R, (x, y) => far({ x, y }, f) < 90, f, 60); } });
+    assert.ok(lit); if (took >= 2 && last > 0 && R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.equal(ok, 3);
+});
