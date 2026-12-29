@@ -111,6 +111,21 @@ export async function grammarFiles(lang) {
   return load(lang);
 }
 
+const extras = new Map(); // lang -> Promise<data|null>
+/** The language's small second file for Grammar notes (tools/build_grammar.py: helper verbs, measure words), or null.
+ * About a hundred kilobytes, so it comes by itself, once, beside a dictionary that is here already. */
+export function grammarExtra(lang) {
+  if (!extras.has(lang)) {
+    extras.set(lang, (async () => {
+      let st = await api(`/lexicon/status?lang=${lang}&kind=grammar`);
+      if (!st.names.length) return null;
+      if (!st.installed) st = await api("/lexicon/download", { method: "POST", body: { lang, kind: "grammar" } });
+      return st.installed ? await api(`/lexicon/data/${st.names[0]}`) : null;
+    })().catch(() => null).then((d) => { if (!d) setTimeout(() => extras.delete(lang), 60000); return d; })); // (no connection: asked again later)
+  }
+  return extras.get(lang);
+}
+
 // ---------- finding a word ----------
 /** Keys to try for a word, best first, and how common each word of the language's word list is (Bisaya). */
 export async function candidates(word, lang) {

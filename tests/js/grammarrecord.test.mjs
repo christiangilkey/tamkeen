@@ -48,3 +48,11 @@ test("old automatic text is hidden only while it is exactly that text", () => {
 test("every code a fact can have is in the table with its words", () => {
   for (const id of Object.keys(TABLE.codes)) assert.ok(sayCode(TABLE.codes[id].includes("{0}") ? `${id}=x` : id), id);
 });
+
+test("every label, code and heading is among the texts the translators get", async () => {
+  const { HEAD_TEXTS } = await import("../../web/js/lexicon/grammarrecord.js");
+  const known = new Set(JSON.parse(readFileSync(new URL("../../tools/i18n/strings.json", import.meta.url), "utf8")).map((s) => s.k));
+  const all = [...Object.values(TABLE.labels), ...Object.values(TABLE.codes), ...Object.values(TABLE.forms), ...Object.values(TABLE.kinds), ...HEAD_TEXTS]
+    .filter((s) => /\p{L}{2}/u.test(s.replace(/\{\d\}/g, "")));
+  assert.deepEqual(all.filter((s) => !known.has(s)), []);
+});

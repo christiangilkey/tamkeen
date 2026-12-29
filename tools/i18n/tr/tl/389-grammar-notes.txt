@@ -1,0 +1,211 @@
+# Grammar notes on the vocab cards (prototype grammar_notes), 2026-12-29.
+3deb7456	Uri
+006f1c33	Ano ang di-regular
+4e9f7a31	Kasalukuyan
+405c12fb	Nakaraan
+03983c4e	Subjunctive
+726c5537	Past participle
+5fe3de5b	Anyong -ing
+047ca540	Hinaharap
+8901895f	Pautos
+67756e7c	Imperfect
+b515dde9	Subjunctive na nakaraan
+ebafd63a	Subjunctive na hinaharap
+c67b4654	Pantulong na pandiwa
+1ce9155c	Kasama ng
+62cdd474	May “sarili”
+8a754c61	Kasarian
+4ef87766	Maramihan
+58e199b6	Mag-ingat
+e97ebe82	Panlalaki / pambabae
+c2722f61	Pambabae
+fa28bc69	Mga maramihan
+0e4d1aa8	Bago ang pangngalan
+6410fa3e	Maikling anyo
+8599c374	Genitive na maramihan
+13ac21f6	Ser o estar
+a25cf9a7	Mas, pinaka
+c32a0147	Lugar
+d11af99e	Ano ang kasunod
+59149cf8	Binubuo ng
+b261c7c8	Paano ginagamit
+3416af67	Pangngalang-diwa
+42ebfed5	Anyo ng pandiwa
+8af88eca	Ang gumagawa, ang ginawa
+07df9da4	Genitive
+46d6c649	Naghihiwalay
+4cea3ddc	Kailangan ng
+2baed6cb	Ginagawa pa o tapos na
+1aea75ce	Ang kapareha nito
+bad33342	Diin
+582f41aa	Grupo ng pandiwa
+c32cee05	Anyong te
+c70827c6	Pananggi
+bcbca137	Magalang na anyo
+d4cce0dc	Kailangan ng layon
+1e4625e4	Kaparehang pandiwa
+806f06d9	Binibilang gamit ang
+77cbe2fb	Paano ginagawa
+ee85143c	Nakakabit sa pangngalan
+4062201a	Salitang panukat
+16c516c7	Karaniwang hulihan
+f1d02ee0	Inuulit
+b6c15015	May 很
+48a36d6f	Ugat
+85ee8ead	Ugat ng nakaraan
+01248b11	Ugat ng kasalukuyan
+c2b5ab54	Bago ang maikling salita
+6700ff06	Nakaraan na may ने
+4063e92d	Nagbabago ayon sa pangngalan
+c2fc2f5d	Ang ang ay para sa
+950e3448	Unlapi o hulapi
+9f1ffa41	Ginagawa
+5ce975b4	Hindi pa nasisimulan
+9ef7c863	Sa ibang ang
+653e2382	Nabibilang
+9a952be6	Siya
+d0bd40e2	Gaano kapormal
+62741489	Bilang pangngalan
+e7665b3f	Mga pangunahing anyo
+f883526b	Declension
+58372a8a	Conjugation
+a54631a9	Walang kasarian
+856e01fd	May buhay o wala
+dd7d94f5	Minamarkahan ng
+8d4e4ef3	Regular
+25d870d7	Di-regular
+bd80fc74	ang e ay nagiging ie
+a1fbc81c	ang o ay nagiging ue
+1038415c	ang e ay nagiging i
+c6961533	ang u ay nagiging ue
+5b46556a	ang i ay nagiging ie
+e2def755	nagtatapos sa -go kapag “ako”
+c3c8b12e	nagtatapos sa -zco kapag “ako”
+39bbd5ee	nagtatapos sa -oy kapag “ako”
+eb337d3b	nagdaragdag ng y
+264290ff	kapag “ako”: {0}
+4830168a	nagbabago ang nakaraan: {0}
+57c4d86c	nagbabago ang nakaraan kapag siya at sila: {0}
+2e645a34	nagbabago ang subjunctive: {0}
+031d659a	past participle: {0}
+a96617f6	nagbabago ang hinaharap: {0}
+90aea3f3	nagbabago ang imperfect: {0}
+637643fe	maikling utos: {0}
+4428f995	baybay lang ang nagbabago: {0}
+0a8f4404	lumilipat ang diin: {0}
+43c49692	ginagamit lang sa ikatlong panauhan
+7baa9d3e	nagiging {0}
+d55a10f6	nagdaragdag ng -isc-
+9473569f	nagdaragdag ng -eix-
+3aea700a	mahina ang gitnang titik ng ugat
+297477af	mahina ang huling titik ng ugat
+bd03bce1	mahina ang unang titik ng ugat
+982744ac	ugat na may dobleng titik
+df9d7a29	siya, ito
+855f24ed	ako; siya
+8af56de6	ikaw
+b20ff33d	sa isang tao
+ca8698da	mayroon
+51fb53bd	hindi nagbabago
+ecf12a96	bago ang pangngalang panlalaki
+293d8027	bago ang alinmang kasarian
+b1a54bd0	Gumagamit ng el dahil nagsisimula sa a na may diin. Pambabae pa rin: esta, las
+757e66bd	Nagtatapos sa -a pero panlalaki
+b9a690d7	Nagtatapos sa -o pero pambabae
+e62f368c	Ginagamit lang sa maramihan
+502ba0a7	Nagdaragdag ng -n o -en maliban kapag simuno
+d090ba29	Buo ang le at la bago ang h na ito
+f8b3c83f	Panlalaki
+db14d6b6	Panlalaki o pambabae
+86239c2b	Karaniwang kasarian
+88f10918	ginagawa pa o inuulit
+1588a24a	minsang ginawa, tapos na
+1db38e9d	Grupo 1 (pandiwang u)
+3a604d48	Grupo 2 (pandiwang ru)
+59f00573	pang-uring い
+99e4705a	pang-uring な
+5299f3b7	oo, may {0}
+478664f9	hindi, may {0}
+4c51ba58	Napupunta sa dulo ang unang bahagi: {0}
+37f294f1	ang gumagawa
+30acbb98	ang ginagawan ng kilos
+c249049a	ang lugar
+6e3ecd48	kung saan papunta
+bb1fef05	kung para kanino
+1d4555e5	ang kasangkapan
+ef877fdf	mukhang passive, pero active ang kahulugan
+5910f497	mukhang passive sa nakaraan, pero active ang kahulugan
+8be4f8b9	kasalukuyan ng {0}
+05d4e27c	nakaraan ng {0}
+8310f362	kasalukuyan o nakaraan ng {0}
+fcc7e4dc	imperfect ng {0}
+2ab96409	hinaharap ng {0}
+b95a7c6d	conditional ng {0}
+1fed8c59	subjunctive ng {0}
+aa836383	subjunctive na nakaraan ng {0}
+b74d5485	subjunctive na hinaharap ng {0}
+4d2e5e3c	pautos ng {0}
+c5ba4a6b	past participle ng {0}
+6cfa13c7	anyong -ing ng {0}
+cfd99c94	{0} na may kabit na maikling salita
+a009474d	maramihan ng {0}
+53b533e8	pambabae ng {0}
+553847b4	pambabaeng maramihan ng {0}
+1c43eba1	maikling anyo ng {0}
+6dcccd08	mas o pinaka ng {0}
+e95cbf64	pangngalan mula sa {0}
+4b3ef982	isang anyo ng {0}
+2c7fe0cc	Iba pang salita
+c0f62d6a	Pangngalang panlalaki
+feb58e23	Pangngalang pambabae
+7f0ad547	Pangngalang walang kasarian
+3623d388	Pangngalang panlalaki o pambabae
+6e3f7375	Pangngalang may karaniwang kasarian
+46787096	Postposition
+092fbbf4	Pinaikling pagsasama
+2ab7ac13	Regular na pandiwa
+386591ae	Di-regular na pandiwa
+32be9ebe	Pandiwa, anyo {0}
+7719091e	Mula sa AI: pindutin ang I-edit para itama
+5301648d	I-edit
+526cb742	Mas kaunti
+c94e7f8a	Itanong sa AI ang natitira
+46e981cd	Aling salita ito?
+29c2a2eb	Galing ang impormasyon sa diksyunaryong {0}, na wala pa sa device na ito.
+8dbaeb8e	Itanong sa AI
+db981dbb	Magdagdag muna ng AI key sa Settings.
+8b6e21ee	Walang laman ang diksyunaryo tungkol sa salitang ito.
+9e0e2efb	Walang diksyunaryo para sa wikang ito.
+a10b5042	Tinatanong ang AI…
+0c764cb7	Hindi sigurado ang AI, kaya walang pinunan.
+0b1f3d77	Walang maidagdag ang AI.
+b564af37	Punan ang mga tala sa gramatika
+0f830bc2	Mga card
+b0fb123d	Walang tala sa gramatika
+4cea31cb	Pati ang madadagdagan ng AI
+b956f9e5	Gamitin ang AI sa kulang
+39392f68	Mananatili ang sarili mong mga tala.
+5a3bbbe1	Lahat ng folder
+63d0abc6	Punan ang {0}
+5f71ec4c	Walang pupunan
+a90d0242	Tinitingnan kung ano ang nasa diksyunaryo…
+d1634f6e	Mula sa Wiktionary
+b4c86d7b	Mula sa laan ng plan mo
+6246f87e	Mga {0} token
+ef2d4a71	Wala pang 0.1¢ sa key mo
+5f82a0a0	Mga {0} sa key mo
+75210490	May natira para sa AI
+1732217f	Kailangan ng AI key (Settings)
+ff7833b1	Wala pa sa device na ito ang diksyunaryong {0}. Kapag nandito na, libre ang karamihan nito.
+38c74603	Mula sa AI
+d5e62731	Maaaring dalawang salita
+17d61244	Buksan ang card para pumili
+475c8486	Hindi nahanap
+43e83858	Hindi gumana
+a1cb6c89	Hindi gumagana ang AI key mo o wala na itong credit. Tingnan sa Settings, saka magpatuloy.
+870c2c48	Walang koneksyon. Naghihintay ito rito.
+2597fc3c	Magpapatuloy ito kapag {0} ang wikang pinag-aaralan mo.
+7a5f2aad	Naka-pause.
+4ac9ac84	Isara ang app at magpapatuloy ito sa susunod.
+b98bee05	Subukan ulit ang mga iyon
+4319a1b9	Magpatuloy

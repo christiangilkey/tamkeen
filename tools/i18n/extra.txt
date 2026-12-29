@@ -90,3 +90,187 @@ Sort: {0}
 # game/gamemenus.js: Game words, "54 words", the number and its word apart
 word
 words
+# Grammar notes (js/grammarfields.js: labels, what is irregular, the forms; lexicon/grammarrecord.js HEAD_TEXTS), prototype grammar_notes
+Type
+What's irregular
+Present
+Past
+Subjunctive
+Past participle
+-ing form
+Future
+Command
+Imperfect
+Past subjunctive
+Future subjunctive
+Helped by
+Goes with
+With -self
+Gender
+Article
+Plural
+Watch out
+Male / female
+Feminine
+Plurals
+Before a noun
+Short form
+Genitive plural
+Ser or estar
+More, most
+Place
+What follows
+Made of
+How it's used
+Verbal noun
+Verb form
+Root
+The doer, the done
+Genitive
+Splits up
+Takes
+Going on or done
+Its partner
+Stress
+Verb group
+Te-form
+Negative
+Polite form
+Needs an object
+Partner verb
+Counted with
+How it's done
+Joined to a noun
+Measure word
+Common endings
+Doubled
+With 很
+Stem
+Past stem
+Present stem
+Before a small word
+Past with ने
+Changes with the noun
+ang goes with
+Prefix or ending
+Done
+Doing
+Not yet begun
+With another ang
+Countable
+He / she
+How formal
+As a noun
+Main parts
+Declension
+Conjugation
+Neuter
+Living or not
+Chinese characters
+Marked with
+Regular
+Irregular
+e changes to ie
+o changes to ue
+e changes to i
+u changes to ue
+i changes to ie
+ends in -go with I
+ends in -zco with I
+ends in -oy with I
+adds a y
+with I: {0}
+past changes: {0}
+past changes with he, she and they: {0}
+subjunctive changes: {0}
+past participle: {0}
+future changes: {0}
+imperfect changes: {0}
+short command: {0}
+only the spelling changes: {0}
+the accent moves: {0}
+only used with it
+changes to {0}
+adds -isc-
+adds -eix-
+middle root letter is weak
+last root letter is weak
+first root letter is weak
+doubled root
+he, she, it
+I; he, she
+you
+to one person
+there is, there are
+doesn't change
+before a masculine noun
+before both
+Takes el because it starts with a stressed a. Still feminine: esta, las
+Ends in -a but is masculine
+Ends in -o but is feminine
+Only used in the plural
+Adds -n or -en except as the subject
+le and la stay whole before this h
+Masculine
+Masculine or feminine
+Common gender
+going on or repeated
+done once, finished
+Group 1 (u-verb)
+Group 2 (ru-verb)
+い-adjective
+な-adjective
+yes, with {0}
+no, with {0}
+The first part goes to the end: {0}
+the doer
+the thing it is done to
+the place
+where it is going
+who it is for
+the tool
+looks passive, means active
+looks passive in the past, means active
+present of {0}
+past of {0}
+present or past of {0}
+imperfect of {0}
+future of {0}
+conditional (would) of {0}
+subjunctive of {0}
+past subjunctive of {0}
+future subjunctive of {0}
+command form of {0}
+past participle of {0}
+-ing form of {0}
+{0} with a small word joined on
+plural of {0}
+feminine of {0}
+feminine plural of {0}
+short form of {0}
+more or most of {0}
+noun made from {0}
+a form of {0}
+Verb
+Noun
+Adjective
+Other words
+Masculine noun
+Feminine noun
+Neuter noun
+Masculine or feminine noun
+Common gender noun
+Adverb
+Preposition
+Conjunction
+Pronoun
+Determiner
+Number
+Exclamation
+Particle
+Postposition
+Phrase
+Contraction
+Regular verb
+Irregular verb
+Verb, form {0}

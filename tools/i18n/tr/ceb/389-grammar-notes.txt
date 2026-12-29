@@ -1,0 +1,211 @@
+# Grammar notes on the vocab cards (prototype grammar_notes), 2026-12-29.
+3deb7456	Matang
+006f1c33	Unsa ang dili regular
+4e9f7a31	Karon
+405c12fb	Nangagi
+03983c4e	Subjunctive
+726c5537	Past participle
+5fe3de5b	Porma nga -ing
+047ca540	Umaabot
+8901895f	Pasugo
+67756e7c	Imperfect
+b515dde9	Subjunctive nga nangagi
+ebafd63a	Subjunctive nga umaabot
+c67b4654	Katabang nga berbo
+1ce9155c	Kauban sa
+62cdd474	Uban sa “kaugalingon”
+8a754c61	Gender
+4ef87766	Daghanan
+58e199b6	Pagbantay
+e97ebe82	Lalaki / babaye
+c2722f61	Babaye
+fa28bc69	Mga daghanan
+0e4d1aa8	Una sa nombre
+6410fa3e	Mubo nga porma
+8599c374	Genitive nga daghanan
+13ac21f6	Ser o estar
+a25cf9a7	Mas, labing
+c32a0147	Dapit
+d11af99e	Unsay mosunod
+59149cf8	Gama sa
+b261c7c8	Unsaon paggamit
+3416af67	Nombre gikan sa berbo
+42ebfed5	Porma sa berbo
+8af88eca	Ang nagbuhat, ang nabuhat
+07df9da4	Genitive
+46d6c649	Mobulag
+4cea3ddc	Nagkinahanglan og
+2baed6cb	Nagpadayon o nahuman
+1aea75ce	Ang kapares niini
+bad33342	Tul-id
+582f41aa	Grupo sa berbo
+c32cee05	Porma nga te
+c70827c6	Pagdumili
+bcbca137	Matinahuron nga porma
+d4cce0dc	Nagkinahanglan og tumong
+1e4625e4	Kapares nga berbo
+806f06d9	Giihap gamit ang
+77cbe2fb	Giunsa pagbuhat
+ee85143c	Gidugtong sa nombre
+4062201a	Pulong nga pang-ihap
+16c516c7	Kasagarang katapusan
+f1d02ee0	Gisubli
+b6c15015	Uban sa 很
+48a36d6f	Lintunganay
+85ee8ead	Lintunganay sa nangagi
+01248b11	Lintunganay sa karon
+c2b5ab54	Una sa mubong pulong
+6700ff06	Nangagi nga may ने
+4063e92d	Mausab sumala sa nombre
+c2fc2f5d	Ang ang para sa
+950e3448	Unlapi o hulapi
+9f1ffa41	Nagpadayon
+5ce975b4	Wala pa masugdi
+9ef7c863	Uban sa laing ang
+653e2382	Maihap
+9a952be6	Siya
+d0bd40e2	Unsa ka pormal
+62741489	Isip nombre
+e7665b3f	Mga pangunang porma
+f883526b	Declension
+58372a8a	Conjugation
+a54631a9	Walay gender
+856e01fd	Buhi o dili
+dd7d94f5	Gimarkahan og
+8d4e4ef3	Regular
+25d870d7	Dili regular
+bd80fc74	ang e mahimong ie
+a1fbc81c	ang o mahimong ue
+1038415c	ang e mahimong i
+c6961533	ang u mahimong ue
+5b46556a	ang i mahimong ie
+e2def755	motapos sa -go kon “ako”
+c3c8b12e	motapos sa -zco kon “ako”
+39bbd5ee	motapos sa -oy kon “ako”
+eb337d3b	modugang og y
+264290ff	kon “ako”: {0}
+4830168a	mausab ang nangagi: {0}
+57c4d86c	mausab ang nangagi kon siya ug sila: {0}
+2e645a34	mausab ang subjunctive: {0}
+031d659a	past participle: {0}
+a96617f6	mausab ang umaabot: {0}
+90aea3f3	mausab ang imperfect: {0}
+637643fe	mubo nga sugo: {0}
+4428f995	ang spelling ra ang mausab: {0}
+0a8f4404	mobalhin ang tul-id: {0}
+43c49692	gamiton lang sa ikatulong persona
+7baa9d3e	mahimong {0}
+d55a10f6	modugang og -isc-
+9473569f	modugang og -eix-
+3aea700a	huyang ang tunga nga letra sa lintunganay
+297477af	huyang ang kataposang letra sa lintunganay
+bd03bce1	huyang ang unang letra sa lintunganay
+982744ac	lintunganay nga doble og letra
+df9d7a29	siya, kini
+855f24ed	ako; siya
+8af56de6	ikaw
+b20ff33d	ngadto sa usa ka tawo
+ca8698da	adunay
+51fb53bd	dili mausab
+ecf12a96	una sa nombre nga lalaki
+293d8027	una sa bisan asang gender
+b1a54bd0	Mogamit og el kay nagsugod sa a nga may tul-id. Babaye gihapon: esta, las
+757e66bd	Motapos sa -a pero lalaki
+b9a690d7	Motapos sa -o pero babaye
+e62f368c	Gamiton lang sa daghanan
+502ba0a7	Modugang og -n o -en gawas kon subject
+d090ba29	Dili moubo ang le ug la una niining h
+f8b3c83f	Lalaki
+db14d6b6	Lalaki o babaye
+86239c2b	Komon nga gender
+88f10918	nagpadayon o gisubli
+1588a24a	nahimo kausa, nahuman
+1db38e9d	Grupo 1 (berbo nga u)
+3a604d48	Grupo 2 (berbo nga ru)
+59f00573	adhetibo nga い
+99e4705a	adhetibo nga な
+5299f3b7	oo, uban sa {0}
+478664f9	dili, uban sa {0}
+4c51ba58	Moadto sa katapusan ang unang bahin: {0}
+37f294f1	ang nagbuhat
+30acbb98	ang gibuhatan
+c249049a	ang dapit
+6e3ecd48	kon asa paingon
+bb1fef05	kon para kang kinsa
+1d4555e5	ang himan
+ef877fdf	morag passive, pero active ang kahulogan
+5910f497	morag passive sa nangagi, pero active ang kahulogan
+8be4f8b9	karon nga porma sa {0}
+05d4e27c	nangagi nga porma sa {0}
+8310f362	karon o nangagi nga porma sa {0}
+fcc7e4dc	imperfect sa {0}
+2ab96409	umaabot nga porma sa {0}
+b95a7c6d	conditional sa {0}
+1fed8c59	subjunctive sa {0}
+aa836383	subjunctive nga nangagi sa {0}
+b74d5485	subjunctive nga umaabot sa {0}
+4d2e5e3c	pasugo sa {0}
+c5ba4a6b	past participle sa {0}
+6cfa13c7	porma nga -ing sa {0}
+cfd99c94	{0} nga may gidugtong nga mubong pulong
+a009474d	daghanan sa {0}
+53b533e8	babaye nga porma sa {0}
+553847b4	daghanan nga babaye sa {0}
+1c43eba1	mubo nga porma sa {0}
+6dcccd08	mas o labing sa {0}
+e95cbf64	nombre gikan sa {0}
+4b3ef982	usa ka porma sa {0}
+2c7fe0cc	Ubang mga pulong
+c0f62d6a	Nombre nga lalaki
+feb58e23	Nombre nga babaye
+7f0ad547	Nombre nga walay gender
+3623d388	Nombre nga lalaki o babaye
+6e3f7375	Nombre nga komon og gender
+46787096	Postposition
+092fbbf4	Pinamubo nga pagtapo
+2ab7ac13	Regular nga berbo
+386591ae	Dili regular nga berbo
+32be9ebe	Berbo, porma {0}
+7719091e	Gikan sa AI: pindota ang Usba aron matarong
+5301648d	Usba
+526cb742	Gamay ra
+c94e7f8a	Pangutan-a ang AI sa uban
+46e981cd	Asa nga pulong kini?
+29c2a2eb	Ang impormasyon gikan sa diksyonaryo nga {0}, nga wala pa niining device.
+8dbaeb8e	Pangutan-a ang AI
+db981dbb	Pagdugang una og AI key sa Settings.
+8b6e21ee	Walay sulod ang diksyonaryo bahin niining pulonga.
+9e0e2efb	Walay diksyonaryo para niining pinulongana.
+a10b5042	Gipangutana ang AI…
+0c764cb7	Dili sigurado ang AI, mao nga walay gipuno.
+0b1f3d77	Walay ikadugang ang AI.
+b564af37	Pun-a ang mga nota sa gramatika
+0f830bc2	Mga card
+b0fb123d	Walay nota sa gramatika
+4cea31cb	Apil ang madugangan sa AI
+b956f9e5	Gamita ang AI sa kulang
+39392f68	Magpabilin ang imong kaugalingong mga nota.
+5a3bbbe1	Tanang folder
+63d0abc6	Pun-a ang {0}
+5f71ec4c	Walay pun-on
+a90d0242	Gitan-aw kon unsay naa sa diksyonaryo…
+d1634f6e	Gikan sa Wiktionary
+b4c86d7b	Gikan sa gahin sa imong plan
+6246f87e	Mga {0} ka token
+ef2d4a71	Wala pay 0.1¢ sa imong key
+5f82a0a0	Mga {0} sa imong key
+75210490	Naay nahibilin para sa AI
+1732217f	Nagkinahanglan og AI key (Settings)
+ff7833b1	Wala pa niining device ang diksyonaryo nga {0}. Kon naa na, libre ang kadaghanan niini.
+38c74603	Gikan sa AI
+d5e62731	Posibleng duha ka pulong
+17d61244	Ablihi ang card aron makapili
+475c8486	Wala makit-i
+43e83858	Wala molampos
+a1cb6c89	Dili mogana ang imong AI key o wala na kini credit. Tan-awa sa Settings, dayon padayon.
+870c2c48	Walay koneksyon. Naghulat kini dinhi.
+2597fc3c	Mopadayon kini kon {0} ang pinulongan nga imong gitun-an.
+7a5f2aad	Gihunong una.
+4ac9ac84	Isira ang app ug mopadayon kini sa sunod.
+b98bee05	Sulayi og usab kadto
+4319a1b9	Padayon

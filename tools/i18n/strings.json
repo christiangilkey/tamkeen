@@ -22,7 +22,7 @@
  {
   "id": "e96857c5",
   "k": "Root",
-  "f": "web/js/languages.js"
+  "f": "tools/i18n/extra.txt"
  },
  {
   "id": "3132844d",
@@ -487,6 +487,916 @@
  {
   "id": "efb89361",
   "k": "words",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "3deb7456",
+  "k": "Type",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "006f1c33",
+  "k": "What's irregular",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4e9f7a31",
+  "k": "Present",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "405c12fb",
+  "k": "Past",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "03983c4e",
+  "k": "Subjunctive",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "726c5537",
+  "k": "Past participle",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5fe3de5b",
+  "k": "-ing form",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "047ca540",
+  "k": "Future",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8901895f",
+  "k": "Command",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "67756e7c",
+  "k": "Imperfect",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b515dde9",
+  "k": "Past subjunctive",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ebafd63a",
+  "k": "Future subjunctive",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c67b4654",
+  "k": "Helped by",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1ce9155c",
+  "k": "Goes with",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "62cdd474",
+  "k": "With -self",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8a754c61",
+  "k": "Gender",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4360c2dc",
+  "k": "Article",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4ef87766",
+  "k": "Plural",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "58e199b6",
+  "k": "Watch out",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e97ebe82",
+  "k": "Male / female",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c2722f61",
+  "k": "Feminine",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "fa28bc69",
+  "k": "Plurals",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "0e4d1aa8",
+  "k": "Before a noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6410fa3e",
+  "k": "Short form",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8599c374",
+  "k": "Genitive plural",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "13ac21f6",
+  "k": "Ser or estar",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a25cf9a7",
+  "k": "More, most",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c32a0147",
+  "k": "Place",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "d11af99e",
+  "k": "What follows",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "59149cf8",
+  "k": "Made of",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b261c7c8",
+  "k": "How it's used",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "3416af67",
+  "k": "Verbal noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "42ebfed5",
+  "k": "Verb form",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8af88eca",
+  "k": "The doer, the done",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "07df9da4",
+  "k": "Genitive",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "46d6c649",
+  "k": "Splits up",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4cea3ddc",
+  "k": "Takes",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2baed6cb",
+  "k": "Going on or done",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1aea75ce",
+  "k": "Its partner",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "bad33342",
+  "k": "Stress",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "582f41aa",
+  "k": "Verb group",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c32cee05",
+  "k": "Te-form",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c70827c6",
+  "k": "Negative",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "bcbca137",
+  "k": "Polite form",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "d4cce0dc",
+  "k": "Needs an object",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1e4625e4",
+  "k": "Partner verb",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "806f06d9",
+  "k": "Counted with",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "77cbe2fb",
+  "k": "How it's done",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ee85143c",
+  "k": "Joined to a noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4062201a",
+  "k": "Measure word",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "16c516c7",
+  "k": "Common endings",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "f1d02ee0",
+  "k": "Doubled",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b6c15015",
+  "k": "With 很",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "48a36d6f",
+  "k": "Stem",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "85ee8ead",
+  "k": "Past stem",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "01248b11",
+  "k": "Present stem",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c2b5ab54",
+  "k": "Before a small word",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6700ff06",
+  "k": "Past with ने",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4063e92d",
+  "k": "Changes with the noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c2fc2f5d",
+  "k": "ang goes with",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "950e3448",
+  "k": "Prefix or ending",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e9b450d1",
+  "k": "Done",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "9f1ffa41",
+  "k": "Doing",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5ce975b4",
+  "k": "Not yet begun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "9ef7c863",
+  "k": "With another ang",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "653e2382",
+  "k": "Countable",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "9a952be6",
+  "k": "He / she",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "d0bd40e2",
+  "k": "How formal",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "62741489",
+  "k": "As a noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e7665b3f",
+  "k": "Main parts",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "f883526b",
+  "k": "Declension",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "58372a8a",
+  "k": "Conjugation",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a54631a9",
+  "k": "Neuter",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "856e01fd",
+  "k": "Living or not",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "fcfd569a",
+  "k": "Chinese characters",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "dd7d94f5",
+  "k": "Marked with",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8d4e4ef3",
+  "k": "Regular",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "25d870d7",
+  "k": "Irregular",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "bd80fc74",
+  "k": "e changes to ie",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a1fbc81c",
+  "k": "o changes to ue",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1038415c",
+  "k": "e changes to i",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c6961533",
+  "k": "u changes to ue",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5b46556a",
+  "k": "i changes to ie",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e2def755",
+  "k": "ends in -go with I",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c3c8b12e",
+  "k": "ends in -zco with I",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "39bbd5ee",
+  "k": "ends in -oy with I",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "eb337d3b",
+  "k": "adds a y",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "264290ff",
+  "k": "with I: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4830168a",
+  "k": "past changes: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "57c4d86c",
+  "k": "past changes with he, she and they: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2e645a34",
+  "k": "subjunctive changes: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "031d659a",
+  "k": "past participle: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a96617f6",
+  "k": "future changes: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "90aea3f3",
+  "k": "imperfect changes: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "637643fe",
+  "k": "short command: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4428f995",
+  "k": "only the spelling changes: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "0a8f4404",
+  "k": "the accent moves: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "43c49692",
+  "k": "only used with it",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "7baa9d3e",
+  "k": "changes to {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "d55a10f6",
+  "k": "adds -isc-",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "9473569f",
+  "k": "adds -eix-",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "3aea700a",
+  "k": "middle root letter is weak",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "297477af",
+  "k": "last root letter is weak",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "bd03bce1",
+  "k": "first root letter is weak",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "982744ac",
+  "k": "doubled root",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "df9d7a29",
+  "k": "he, she, it",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "855f24ed",
+  "k": "I; he, she",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8af56de6",
+  "k": "you",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b20ff33d",
+  "k": "to one person",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ca8698da",
+  "k": "there is, there are",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "51fb53bd",
+  "k": "doesn't change",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ecf12a96",
+  "k": "before a masculine noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "293d8027",
+  "k": "before both",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b1a54bd0",
+  "k": "Takes el because it starts with a stressed a. Still feminine: esta, las",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "757e66bd",
+  "k": "Ends in -a but is masculine",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b9a690d7",
+  "k": "Ends in -o but is feminine",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e62f368c",
+  "k": "Only used in the plural",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "502ba0a7",
+  "k": "Adds -n or -en except as the subject",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "d090ba29",
+  "k": "le and la stay whole before this h",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "f8b3c83f",
+  "k": "Masculine",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "db14d6b6",
+  "k": "Masculine or feminine",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "86239c2b",
+  "k": "Common gender",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "88f10918",
+  "k": "going on or repeated",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1588a24a",
+  "k": "done once, finished",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1db38e9d",
+  "k": "Group 1 (u-verb)",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "3a604d48",
+  "k": "Group 2 (ru-verb)",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "59f00573",
+  "k": "い-adjective",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "99e4705a",
+  "k": "な-adjective",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5299f3b7",
+  "k": "yes, with {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "478664f9",
+  "k": "no, with {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4c51ba58",
+  "k": "The first part goes to the end: {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "37f294f1",
+  "k": "the doer",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "30acbb98",
+  "k": "the thing it is done to",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c249049a",
+  "k": "the place",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6e3ecd48",
+  "k": "where it is going",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "bb1fef05",
+  "k": "who it is for",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1d4555e5",
+  "k": "the tool",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ef877fdf",
+  "k": "looks passive, means active",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "5910f497",
+  "k": "looks passive in the past, means active",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8be4f8b9",
+  "k": "present of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "05d4e27c",
+  "k": "past of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8310f362",
+  "k": "present or past of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "fcc7e4dc",
+  "k": "imperfect of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2ab96409",
+  "k": "future of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b95a7c6d",
+  "k": "conditional (would) of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1fed8c59",
+  "k": "subjunctive of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "aa836383",
+  "k": "past subjunctive of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b74d5485",
+  "k": "future subjunctive of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4d2e5e3c",
+  "k": "command form of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c5ba4a6b",
+  "k": "past participle of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6cfa13c7",
+  "k": "-ing form of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "cfd99c94",
+  "k": "{0} with a small word joined on",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a009474d",
+  "k": "plural of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "53b533e8",
+  "k": "feminine of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "553847b4",
+  "k": "feminine plural of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "1c43eba1",
+  "k": "short form of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6dcccd08",
+  "k": "more or most of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "e95cbf64",
+  "k": "noun made from {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4b3ef982",
+  "k": "a form of {0}",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "33817a63",
+  "k": "Verb",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "4ac73437",
+  "k": "Noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "39e85465",
+  "k": "Adjective",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2c7fe0cc",
+  "k": "Other words",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c0f62d6a",
+  "k": "Masculine noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "feb58e23",
+  "k": "Feminine noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "7f0ad547",
+  "k": "Neuter noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "3623d388",
+  "k": "Masculine or feminine noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "6e3f7375",
+  "k": "Common gender noun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "7915daba",
+  "k": "Adverb",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ad3287cc",
+  "k": "Preposition",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "8458445d",
+  "k": "Conjunction",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "f01f76f5",
+  "k": "Pronoun",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c79ca7ec",
+  "k": "Determiner",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "b7baa1d4",
+  "k": "Number",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "c31466ff",
+  "k": "Exclamation",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "ba1dd0b6",
+  "k": "Particle",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "46787096",
+  "k": "Postposition",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "25eaeaa8",
+  "k": "Phrase",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "092fbbf4",
+  "k": "Contraction",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "2ab7ac13",
+  "k": "Regular verb",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "386591ae",
+  "k": "Irregular verb",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "32be9ebe",
+  "k": "Verb, form {0}",
   "f": "tools/i18n/extra.txt"
  },
  {
@@ -3937,11 +4847,6 @@
  {
   "id": "f871b6f0",
   "k": "These words go to Google, the folder names don't.",
-  "f": "web/js/components/callfolders.js"
- },
- {
-  "id": "e9b450d1",
-  "k": "Done",
   "f": "web/js/components/callfolders.js"
  },
  {
@@ -9520,6 +10425,96 @@
   "f": "web/js/components/giftpanel.js"
  },
  {
+  "id": "7719091e",
+  "k": "From the AI: tap Edit to put it right",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "560040c5",
+  "k": "AI",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "5301648d",
+  "k": "Edit",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "526cb742",
+  "k": "Less",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "c94e7f8a",
+  "k": "Ask AI for the rest",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "382f42b1",
+  "k": "Wiktionary",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "46e981cd",
+  "k": "Which word is it?",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "29c2a2eb",
+  "k": "The facts come from the {0} dictionary, which isn't on this device yet.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "3a719e9b",
+  "k": "Download ({0} MB)",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "d20fc7ca",
+  "k": "Fill in",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "8dbaeb8e",
+  "k": "Ask AI",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "db981dbb",
+  "k": "Add an AI key in Settings first.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "99f5118f",
+  "k": "Looking it up…",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "8b6e21ee",
+  "k": "The dictionary has nothing on this word.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "9e0e2efb",
+  "k": "There is no dictionary for this language.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "a10b5042",
+  "k": "Asking the AI…",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "0c764cb7",
+  "k": "The AI wasn't sure, so nothing was filled in.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
+  "id": "0b1f3d77",
+  "k": "The AI had nothing to add.",
+  "f": "web/js/components/grammarnotes.js"
+ },
+ {
   "id": "f23039b8",
   "k": "The grammar lessons couldn't be loaded. Check your connection and try again.",
   "f": "web/js/components/grammarpanel.js"
@@ -9825,9 +10820,174 @@
   "f": "web/js/components/grammarpanel.js"
  },
  {
-  "id": "560040c5",
-  "k": "AI",
-  "f": "web/js/components/guideart.js"
+  "id": "41ce3c6e",
+  "k": "1 card",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "b564af37",
+  "k": "Fill in grammar notes",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "0f830bc2",
+  "k": "Cards",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "b0fb123d",
+  "k": "Without grammar notes",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "4cea31cb",
+  "k": "Also those AI can add to",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "b956f9e5",
+  "k": "Use AI for what's missing",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "39392f68",
+  "k": "Your own notes stay as they are.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "5a3bbbe1",
+  "k": "All folders",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "63d0abc6",
+  "k": "Fill in {0}",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "5f71ec4c",
+  "k": "Nothing to fill in",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "a90d0242",
+  "k": "Checking what the dictionary has…",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "d1634f6e",
+  "k": "From Wiktionary",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "75f52718",
+  "k": "Free",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "b4c86d7b",
+  "k": "From your plan's allowance",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "6246f87e",
+  "k": "About {0} tokens",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "ef2d4a71",
+  "k": "Less than 0.1¢ on your key",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "5f82a0a0",
+  "k": "About {0} on your key",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "75210490",
+  "k": "Something left for AI",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "1732217f",
+  "k": "Needs an AI key (Settings)",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "ff7833b1",
+  "k": "The {0} dictionary isn't on this device yet. With it, most of this is free.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "38c74603",
+  "k": "From AI",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "d5e62731",
+  "k": "Could be two words",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "17d61244",
+  "k": "Open the card to choose",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "475c8486",
+  "k": "Not found",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "43e83858",
+  "k": "Didn't work",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "a1cb6c89",
+  "k": "Your AI key doesn't work or has no credit left. Check it in Settings, then go on.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "870c2c48",
+  "k": "No connection. It waits here.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "2597fc3c",
+  "k": "It goes on when {0} is the language you're learning.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "4244e822",
+  "k": "Something went wrong. Try again.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "7a5f2aad",
+  "k": "Paused.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "4ac9ac84",
+  "k": "Close the app and it carries on next time.",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "b98bee05",
+  "k": "Try those again",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "4319a1b9",
+  "k": "Go on",
+  "f": "web/js/components/grammarsheet.js"
+ },
+ {
+  "id": "781961bc",
+  "k": "Pause",
+  "f": "web/js/components/grammarsheet.js"
  },
  {
   "id": "1afbc4ae",
@@ -9922,11 +11082,6 @@
  {
   "id": "d2a971fe",
   "k": "· the full explanation",
-  "f": "web/js/components/guideart.js"
- },
- {
-  "id": "781961bc",
-  "k": "Pause",
   "f": "web/js/components/guideart.js"
  },
  {
@@ -12310,11 +13465,6 @@
   "f": "web/js/components/modeloffer.js"
  },
  {
-  "id": "3a719e9b",
-  "k": "Download ({0} MB)",
-  "f": "web/js/components/modeloffer.js"
- },
- {
   "id": "5f259991",
   "k": "Smaller download ({0} MB), less accurate",
   "f": "web/js/components/modeloffer.js"
@@ -13458,66 +14608,6 @@
   "id": "b819313b",
   "k": "It's in {0}, so it shows in Content while you're learning {1}.",
   "f": "web/js/components/sendmedia.js"
- },
- {
-  "id": "4ac73437",
-  "k": "Noun",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "33817a63",
-  "k": "Verb",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "39e85465",
-  "k": "Adjective",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "7915daba",
-  "k": "Adverb",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "f01f76f5",
-  "k": "Pronoun",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "c79ca7ec",
-  "k": "Determiner",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "ad3287cc",
-  "k": "Preposition",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "8458445d",
-  "k": "Conjunction",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "c31466ff",
-  "k": "Exclamation",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "ba1dd0b6",
-  "k": "Particle",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "25eaeaa8",
-  "k": "Phrase",
-  "f": "web/js/components/sensechoice.js"
- },
- {
-  "id": "b7baa1d4",
-  "k": "Number",
-  "f": "web/js/components/sensechoice.js"
  },
  {
   "id": "46bdef07",
@@ -14670,11 +15760,6 @@
   "f": "web/js/components/voiceask.js"
  },
  {
-  "id": "382f42b1",
-  "k": "Wiktionary",
-  "f": "web/js/components/voiceask.js"
- },
- {
   "id": "46cf8ce8",
   "k": "Ask for a word first, then say “add it”.",
   "f": "web/js/components/voiceask.js"
@@ -14682,11 +15767,6 @@
  {
   "id": "f0a9b666",
   "k": "I didn't catch a question. Try: “{0}”",
-  "f": "web/js/components/voiceask.js"
- },
- {
-  "id": "99f5118f",
-  "k": "Looking it up…",
   "f": "web/js/components/voiceask.js"
  },
  {
@@ -15077,11 +16157,6 @@
  {
   "id": "e6b3d051",
   "k": "{0} waiting",
-  "f": "web/js/components/voicesetup.js"
- },
- {
-  "id": "75f52718",
-  "k": "Free",
   "f": "web/js/components/voicesetup.js"
  },
  {
@@ -15747,11 +16822,6 @@
  {
   "id": "d8ba3111",
   "k": "Fill in the meanings and sentences now, to look them over before adding",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "d20fc7ca",
-  "k": "Fill in",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -38380,11 +39450,6 @@
   "f": "web/js/lexicon/readings.js"
  },
  {
-  "id": "fcfd569a",
-  "k": "Chinese characters",
-  "f": "web/js/lexicon/readings.js"
- },
- {
   "id": "c17ef03e",
   "k": "As written",
   "f": "web/js/lexicon/readings.js"
@@ -46600,11 +47665,6 @@
   "f": "web/js/review/morewords.js"
  },
  {
-  "id": "41ce3c6e",
-  "k": "1 card",
-  "f": "web/js/review/practicepick.js"
- },
- {
   "id": "f6e40bd9",
   "k": "Go over cards again, as often as you like. It doesn't change when they come due, and it earns nothing.",
   "f": "web/js/review/practicepick.js"
@@ -46923,11 +47983,6 @@
   "id": "4660a517",
   "k": "Today: new words {0} of {1}, reviews {2} of {3}. Open today's numbers, your goal and the review calendar",
   "f": "web/js/review/vocabstrip.js"
- },
- {
-  "id": "4360c2dc",
-  "k": "Article",
-  "f": "web/js/review/wordcore.js"
  },
  {
   "id": "4290a803",
@@ -54587,11 +55642,6 @@
  {
   "id": "3de61a20",
   "k": "Getting the captions…",
-  "f": "extension/src/content/youtube.js"
- },
- {
-  "id": "4244e822",
-  "k": "Something went wrong. Try again.",
   "f": "extension/src/content/youtube.js"
  },
  {

@@ -185,7 +185,9 @@ const JA_A = { う: "わ", く: "か", ぐ: "が", す: "さ", つ: "た", ぬ: 
 
 const RULES = {
   ar: {
-    verb({ out, root, shown }) {
+    verb({ out, root, shown, rows }) {
+      const does = rows.find((r) => r[0] === "active participle"), done = rows.find((r) => r[0] === "passive participle");
+      if (does || done) out.agent = [does, done].filter(Boolean).map(noted).join(", ");
       if (!/^[IVX]+$/.test(String(out.form || "").replace(/^form /, ""))) delete out.form; else out.form = out.form.replace(/^form /, "");
       if (!out.present && !out.form && !/^لَيْسَ$/.test(shown.normalize("NFC"))) delete out.past; // (a word like لي, no verb)
       const r = arabicRoot(root).split(" ").filter(Boolean), f = out.form || "I";
@@ -230,15 +232,17 @@ const RULES = {
   },
   fr: {
     verb({ out, lines, shown, rows }) {
-      const p1 = formBy(lines, /^first(\/(second|third))?-person singular present indicative/), part = formBy(lines, /^past participle/);
-      const nous = formBy(lines, /^first-person plural present indicative/), fut = formBy(lines, /^first-person singular future/);
+      const p1 = row(rows, "present (je)") || formBy(lines, /^first(\/(second|third))?-person singular present indicative/), part = row(rows, "past participle") || formBy(lines, /^past participle/);
+      const nous = row(rows, "present (nous)") || formBy(lines, /^first-person plural present indicative/), fut = row(rows, "future (je)") || formBy(lines, /^first-person singular future/);
       const sub = row(rows, "present subjunctive (je)");
       const vowel = (x) => /^[aeiouyhéèêâîœ]/i.test(x) && !/^(h[ae][iï]|hu[rm]l|hais)/.test(x);
       const type = romanceType("fr", shown, { present: p1, participle: part, subjunctive: sub, future: fut });
       if (type) out.type = type;
       const base = shown.replace(/(er|ir|re|oir)$/, "");
       if (p1) out.present = `${vowel(p1) ? "j'" : "je "}${p1}${nous && !nous.startsWith(p1.replace(/[est]+$/, "")) ? `, nous ${nous}` : ""}`;
-      if (part) out.participle = part; else delete out.participle;
+      delete out.auxiliary;
+      const aux = row(rows, "auxiliary");
+      if (part) out.participle = aux && !/^s('|e )/.test(shown) ? `${aux === "être" ? "je suis" : "j'ai"} ${part}` : part; else delete out.participle;
       if (sub) out.subjunctive = `que ${vowel(sub) ? "j'" : "je "}${sub}`;
       if (fut && type === "irr" && accentsOff(fut) !== `${accentsOff(shown).replace(/e$/, "")}ai`) out.future = `${vowel(fut) ? "j'" : "je "}${fut}`; else delete out.future;
       if (base === shown) delete out.type;
@@ -382,8 +386,8 @@ const RULES = {
       const tr = words.some((x) => /^transitive/.test(x)), intr = words.some((x) => /^intransitive/.test(x));
       if (tr !== intr) out.transitive = tr ? "{with_obj=を}" : "{no_obj=が}";
     },
-    adj({ out, rows, shown }) {
-      const i = /い$/.test(shown) && !!row(rows, "adverbial").endsWith("く"), na = /な$/.test(row(rows, "adnominal"));
+    adj({ out, rows, words, shown }) {
+      const i = /い$/.test(shown) && !!row(rows, "adverbial").endsWith("く"), na = /な$/.test(row(rows, "adnominal")) || words.includes("na-adjective");
       delete out.type;
       if (i) {
         out.type = "i_adj";
@@ -451,6 +455,7 @@ const RULES = {
     adj({ out, rows }) { const b = row(rows, "superlative"); if (out.compare) out.compare = [out.compare.split(", ")[0], b].filter(Boolean).join(", "); },
   },
   zh: {
+    verb({ out, words, shown }) { if (words.includes("verb-object") && [...shown].length === 2) out.splits = [...shown].join(" … "); },
     // (個／个: as the card is written)
     noun({ out, line, card, shown }) { if (out.measure && String(card.text || "").trim() !== shown && line === "") out.measure = out.measure.replace(/(\S+?)／(\S+?)(?=,|$)/g, "$2"); },
   },
@@ -557,6 +562,8 @@ export function factsOf(lang, entry, { lines = [], line = "", card = {}, plural 
       const now = k === "verb" && /^I?$/.test(t.form || "") && /^\S (\S) \S$/.exec(r) && /^ي\u064e?\S\S?([وي])\u0652?\S/.exec(String(t.present || "").normalize("NFC"));
       if (now && /[وي]/.test(r[2]) && now[1] !== r[2]) r = r.slice(0, 2) + now[1] + r.slice(3); if (r) t.root = r; else delete t.root;
     }
+    const with_ = ["fr", "it", "ar"].includes(lang) && k === "verb" ? got.rows.filter((r) => r[0] === "preposition").map((r) => `${shown} ${r[1]}`) : [];
+    if (with_.length) t.preposition = with_.join(", ");
     // (Wiktionary's own mark for an old or rare form: челове́ки^*)
     for (const x of Object.keys(t)) t[x] = t[x].replace(/\^\*?/g, "");
   }

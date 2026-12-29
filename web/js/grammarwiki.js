@@ -41,11 +41,22 @@ function fit(meaning, entry) {
 /** What it needs of the app, loaded when first used (the tests give their own): {candidates, files, tables}. */
 const appParts = async () => {
   const [m, seen] = await Promise.all([import("./meanings.js"), import("./lexicon/seen.js")]);
-  return { candidates: m.candidates, files: m.grammarFiles, tables: seen.dictionaries };
+  return { candidates: m.candidates, files: m.grammarFiles, extra: m.grammarExtra, tables: seen.dictionaries };
 };
 
+/** The entry with what the language's small second file adds to it (tools/build_grammar.py), or as it is. */
+function withMore(extra, file, key, entry) {
+  const list = extra && (extra.words || {})[key];
+  if (!list) return entry;
+  const alike = (((file.words || {})[key]) || []).filter((x) => x[0] === entry[0] && x[1] === entry[1]), nth = Math.max(0, alike.findIndex((x) => x === entry));
+  const more = list.find((x) => x[0] === entry[0] && x[1] === entry[1] && x[2] === nth);
+  if (!more) return entry;
+  const [words = [], rows = []] = entry[4] || [];
+  return [entry[0], entry[1], entry[2], entry[3] || "", [[...words, ...more[3]], [...rows, ...more[4]]]];
+}
+
 /** Everything the dictionary has for the card's word: [{entry, key, line, file}], best guess first. */
-async function entriesFor(files, card, lang, table, candidates) {
+async function entriesFor(files, card, lang, table, candidates, extra) {
   const word = String(card.text || "").trim();
   const phrase = /\s/.test(word) && !/^(el|la|los|las|un|una|le|les|l'|der|die|das|il|lo|i|gli|o|a|os|as|els|to|the|an?)\s+\S+$/i.test(word);
   const bare = phrase ? word : word.replace(/^(el|la|los|las|un|una|le|les|der|die|das|il|lo|gli|els|to|the|an?)\s+(?=\S+$)/i, "").replace(/^l['’]/i, "");
@@ -63,7 +74,8 @@ async function entriesFor(files, card, lang, table, candidates) {
   const key = found.key || matchKey(used, lang), mine = matchKey(used, lang);
   const file = files.find((d) => d && d.source === found.source) || files[0];
   const out = [], seen = new Set();
-  const add = (had, k, line) => {
+  const add = (plain, k, line) => {
+    const had = withMore(extra, file, k, plain);
     // (a single Chinese character counted with a measure word is a noun: 書, 本)
     const entry = had[1] === "character" && had[4] && (had[4][1] || []).some((r) => r[0] === "classifier") ? [had[0], "noun", ...had.slice(2)] : had;
     // (a person's or a tense's form is of the verb, never of a noun spelled the same: come is not el comer)
@@ -183,6 +195,7 @@ export async function wikiNotes(cards, lang, { pickOf = null, pause = null, part
   const app = parts || await appParts();
   const data = await app.files(lang);
   if (!data) return null;
+  const extra = app.extra ? await app.extra(lang).catch(() => null) : null;
   let tables = null;
   if (lang === "de") { try { tables = await app.tables(lang); } catch { /* the file's own forms */ } }
   const table = (tables || []).find((x) => x instanceof LemmaTable) || null;
@@ -190,7 +203,7 @@ export async function wikiNotes(cards, lang, { pickOf = null, pause = null, part
   for (const card of cards) {
     if (pause && jobs.length && jobs.length % 50 === 0) await pause();
     let list = [];
-    try { list = fillable(card) ? await entriesFor(data, card, lang, table, app.candidates) : []; } catch (e) { console.warn("Grammar notes: a lookup failed", e); }
+    try { list = fillable(card) ? await entriesFor(data, card, lang, table, app.candidates, extra) : []; } catch (e) { console.warn("Grammar notes: a lookup failed", e); }
     const told = pickOf && pickOf(card);
     const chosen = told ? { pick: list.filter((x) => x.entry[0] === told.w && x.entry[1] === told.p)
       .map((x) => ({ ...x, at: (told.meaning && String((x.entry[2] || [])[0] || "").startsWith(told.meaning) ? 200 : 0) + fit(card.meaning, x.entry) })).sort((a, b) => b.at - a.at)[0] } : choose(list, card);

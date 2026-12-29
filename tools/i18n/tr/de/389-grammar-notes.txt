@@ -1,0 +1,211 @@
+# Grammar notes on the vocab cards (prototype grammar_notes), 2026-12-29.
+3deb7456	Art
+006f1c33	Was unregelmäßig ist
+4e9f7a31	Präsens
+405c12fb	Vergangenheit
+03983c4e	Konjunktiv
+726c5537	Partizip II
+5fe3de5b	Verlaufsform
+047ca540	Futur
+8901895f	Befehlsform
+67756e7c	Imperfekt
+b515dde9	Konjunktiv der Vergangenheit
+ebafd63a	Konjunktiv der Zukunft
+c67b4654	Hilfsverb
+1ce9155c	Steht mit
+62cdd474	Mit „sich“
+8a754c61	Geschlecht
+4ef87766	Plural
+58e199b6	Achtung
+e97ebe82	Männlich / weiblich
+c2722f61	Weiblich
+fa28bc69	Pluralformen
+0e4d1aa8	Vor einem Substantiv
+6410fa3e	Kurzform
+8599c374	Genitiv Plural
+13ac21f6	Ser oder estar
+a25cf9a7	Mehr, am meisten
+c32a0147	Stellung
+d11af99e	Was darauf folgt
+59149cf8	Gebildet aus
+b261c7c8	So wird es benutzt
+3416af67	Verbalsubstantiv
+42ebfed5	Verbform
+8af88eca	Wer es tut, was getan wird
+07df9da4	Genitiv
+46d6c649	Trennbar
+4cea3ddc	Steht mit dem Fall
+2baed6cb	Im Gang oder fertig
+1aea75ce	Der Partner
+bad33342	Betonung
+582f41aa	Verbgruppe
+c32cee05	Te-Form
+c70827c6	Verneint
+bcbca137	Höfliche Form
+d4cce0dc	Braucht ein Objekt
+1e4625e4	Partnerverb
+806f06d9	Gezählt mit
+77cbe2fb	Wie man es tut
+ee85143c	Mit Substantiv verbunden
+4062201a	Zählwort
+16c516c7	Häufige Endungen
+f1d02ee0	Verdoppelt
+b6c15015	Mit 很
+48a36d6f	Stamm
+85ee8ead	Vergangenheitsstamm
+01248b11	Präsensstamm
+c2b5ab54	Vor einem kleinen Wort
+6700ff06	Vergangenheit mit ने
+4063e92d	Richtet sich nach dem Substantiv
+c2fc2f5d	ang steht bei
+950e3448	Vorsilbe oder Endung
+9f1ffa41	Im Gang
+5ce975b4	Noch nicht begonnen
+9ef7c863	Mit einem anderen ang
+653e2382	Zählbar
+9a952be6	Er / sie
+d0bd40e2	Wie förmlich
+62741489	Als Substantiv
+e7665b3f	Stammformen
+f883526b	Deklination
+58372a8a	Konjugation
+a54631a9	Sächlich
+856e01fd	Belebt oder nicht
+dd7d94f5	Markiert mit
+8d4e4ef3	Regelmäßig
+25d870d7	Unregelmäßig
+bd80fc74	e wird zu ie
+a1fbc81c	o wird zu ue
+1038415c	e wird zu i
+c6961533	u wird zu ue
+5b46556a	i wird zu ie
+e2def755	endet bei „ich“ auf -go
+c3c8b12e	endet bei „ich“ auf -zco
+39bbd5ee	endet bei „ich“ auf -oy
+eb337d3b	fügt ein y ein
+264290ff	bei „ich“: {0}
+4830168a	Vergangenheit ändert sich: {0}
+57c4d86c	Vergangenheit ändert sich bei „er, sie“ und „sie“ (Plural): {0}
+2e645a34	Konjunktiv ändert sich: {0}
+031d659a	Partizip: {0}
+a96617f6	Futur ändert sich: {0}
+90aea3f3	Imperfekt ändert sich: {0}
+637643fe	kurze Befehlsform: {0}
+4428f995	nur die Schreibung ändert sich: {0}
+0a8f4404	der Akzent wandert: {0}
+43c49692	nur mit „es“ benutzt
+7baa9d3e	wird zu {0}
+d55a10f6	fügt -isc- ein
+9473569f	fügt -eix- ein
+3aea700a	mittlerer Wurzelbuchstabe ist schwach
+297477af	letzter Wurzelbuchstabe ist schwach
+bd03bce1	erster Wurzelbuchstabe ist schwach
+982744ac	Wurzel mit doppeltem Buchstaben
+df9d7a29	er, sie, es
+855f24ed	ich; er, sie
+8af56de6	du
+b20ff33d	zu einer Person
+ca8698da	es gibt
+51fb53bd	ändert sich nicht
+ecf12a96	vor einem männlichen Substantiv
+293d8027	vor beiden Geschlechtern
+b1a54bd0	Hat el, weil es mit betontem a beginnt. Trotzdem weiblich: esta, las
+757e66bd	Endet auf -a, ist aber männlich
+b9a690d7	Endet auf -o, ist aber weiblich
+e62f368c	Nur im Plural benutzt
+502ba0a7	Bekommt -n oder -en, außer als Subjekt
+d090ba29	le und la bleiben vor diesem h ganz
+f8b3c83f	Männlich
+db14d6b6	Männlich oder weiblich
+86239c2b	Gemeinsames Geschlecht
+88f10918	im Gang oder wiederholt
+1588a24a	einmal getan, fertig
+1db38e9d	Gruppe 1 (u-Verb)
+3a604d48	Gruppe 2 (ru-Verb)
+59f00573	い-Adjektiv
+99e4705a	な-Adjektiv
+5299f3b7	ja, mit {0}
+478664f9	nein, mit {0}
+4c51ba58	Der erste Teil geht ans Ende: {0}
+37f294f1	wer es tut
+30acbb98	womit etwas getan wird
+c249049a	der Ort
+6e3ecd48	wohin es geht
+bb1fef05	für wen es ist
+1d4555e5	das Werkzeug
+ef877fdf	sieht passiv aus, ist aber aktiv
+5910f497	sieht in der Vergangenheit passiv aus, ist aber aktiv
+8be4f8b9	Präsens von {0}
+05d4e27c	Vergangenheit von {0}
+8310f362	Präsens oder Vergangenheit von {0}
+fcc7e4dc	Imperfekt von {0}
+2ab96409	Futur von {0}
+b95a7c6d	Konditional (würde) von {0}
+1fed8c59	Konjunktiv von {0}
+aa836383	Konjunktiv der Vergangenheit von {0}
+b74d5485	Konjunktiv der Zukunft von {0}
+4d2e5e3c	Befehlsform von {0}
+c5ba4a6b	Partizip II von {0}
+6cfa13c7	Verlaufsform von {0}
+cfd99c94	{0} mit angehängtem kleinen Wort
+a009474d	Plural von {0}
+53b533e8	weibliche Form von {0}
+553847b4	weiblicher Plural von {0}
+1c43eba1	Kurzform von {0}
+6dcccd08	Steigerungsform von {0}
+e95cbf64	Substantiv zu {0}
+4b3ef982	eine Form von {0}
+2c7fe0cc	Andere Wörter
+c0f62d6a	Männliches Substantiv
+feb58e23	Weibliches Substantiv
+7f0ad547	Sächliches Substantiv
+3623d388	Männliches oder weibliches Substantiv
+6e3f7375	Substantiv mit gemeinsamem Geschlecht
+46787096	Postposition
+092fbbf4	Verschmelzung
+2ab7ac13	Regelmäßiges Verb
+386591ae	Unregelmäßiges Verb
+32be9ebe	Verb, Form {0}
+7719091e	Von der KI: Tippe auf „Bearbeiten“, um es zu korrigieren
+5301648d	Bearbeiten
+526cb742	Weniger
+c94e7f8a	KI nach dem Rest fragen
+46e981cd	Welches Wort ist es?
+29c2a2eb	Die Angaben kommen aus dem Wörterbuch ({0}), das noch nicht auf diesem Gerät ist.
+8dbaeb8e	KI fragen
+db981dbb	Füge zuerst in den Einstellungen einen KI-Schlüssel hinzu.
+8b6e21ee	Das Wörterbuch hat nichts zu diesem Wort.
+9e0e2efb	Für diese Sprache gibt es kein Wörterbuch.
+a10b5042	Die KI wird gefragt…
+0c764cb7	Die KI war nicht sicher, daher wurde nichts ausgefüllt.
+0b1f3d77	Die KI hatte nichts hinzuzufügen.
+b564af37	Grammatiknotizen ausfüllen
+0f830bc2	Karten
+b0fb123d	Ohne Grammatiknotizen
+4cea31cb	Auch die, die KI ergänzen kann
+b956f9e5	KI für das Fehlende nutzen
+39392f68	Deine eigenen Notizen bleiben, wie sie sind.
+5a3bbbe1	Alle Ordner
+63d0abc6	{0} ausfüllen
+5f71ec4c	Nichts auszufüllen
+a90d0242	Es wird geprüft, was das Wörterbuch hat…
+d1634f6e	Aus Wiktionary
+b4c86d7b	Aus dem Kontingent deines Abos
+6246f87e	Etwa {0} Tokens
+ef2d4a71	Weniger als 0,1 ¢ über deinen Schlüssel
+5f82a0a0	Etwa {0} über deinen Schlüssel
+75210490	Etwas bleibt für die KI
+1732217f	Braucht einen KI-Schlüssel (Einstellungen)
+ff7833b1	Das Wörterbuch ({0}) ist noch nicht auf diesem Gerät. Damit ist das meiste kostenlos.
+38c74603	Von der KI
+d5e62731	Könnten zwei Wörter sein
+17d61244	Öffne die Karte, um zu wählen
+475c8486	Nicht gefunden
+43e83858	Hat nicht geklappt
+a1cb6c89	Dein KI-Schlüssel funktioniert nicht oder hat kein Guthaben mehr. Prüfe ihn in den Einstellungen und mach dann weiter.
+870c2c48	Keine Verbindung. Es wartet hier.
+2597fc3c	Es geht weiter, wenn {0} die Sprache ist, die du lernst.
+7a5f2aad	Pausiert.
+4ac9ac84	Schließ die App, und es geht beim nächsten Mal weiter.
+b98bee05	Diese noch einmal versuchen
+4319a1b9	Weitermachen
