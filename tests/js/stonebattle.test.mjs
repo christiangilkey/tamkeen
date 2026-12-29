@@ -190,3 +190,9 @@ test("a new card is measured only once the stone screen is laid out for it (seen
   assert.ok(at > show.indexOf("    in(card, el = null) {") && at < show.indexOf("morph.start(dock, card"));
   assert.match(read("web/js/game/livebattle-ui.js"), /if \(stone\) el\.stLay = stone\.lay;/);
 });
+
+test("a card that turns takes its buttons out of sight first; the growing card shows no sword beside words", () => {
+  const rv = read("web/js/pages/review.js"), away = rv.indexOf("await play(actions, [{ opacity: 1 }, { opacity: 0 }]"), turn = rv.indexOf('rotateY(0deg)" }, { transform: "rotateY(90deg)');
+  assert.ok(away > 0 && away < turn);
+  assert.match(read("web/js/game/cardmorph-ui.js"), /\[!card\.closest\("\.says"\) && art\.sign/);
+});

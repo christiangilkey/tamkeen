@@ -1160,6 +1160,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       const listening = bothOn() && listenBoth(v);  // (first, inside the tap: an iPhone plays only what a tap starts)
       if (onTurn) { try { onTurn(v); } catch { /* the game beside the cards must never stop them */ } }
       tilt(0, 0);
+      // (on the papyrus card the buttons lie on its paper: out of sight before it turns, back as it lies flat again)
+      const onPaper = !!card.querySelector(".pc-paper");
+      if (onPaper) { await play(actions, [{ opacity: 1 }, { opacity: 0 }], { duration: 60 }); actions.style.opacity = "0"; }
       await play(card, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 140, easing: "ease-in" });
       back(v);
       flipped = true;
@@ -1169,8 +1172,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       // With a game controller, the highlight starts on the main answer, as on Xbox: A answers Remembered.
       if (padInUse()) highlightOn(actions.querySelector(".rv-yes"));
       if (!listening && autoplay && hasWordAudio(v)) sayWord(v, true);
-      await play(card, [{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0deg)" }], { duration: 260, easing: "cubic-bezier(.2, 1.4, .4, 1)" });
+      const flat = play(card, [{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0deg)" }], { duration: 260, easing: "cubic-bezier(.2, 1.4, .4, 1)" });
+      if (onPaper) await play(actions, [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 260 });
+      actions.style.opacity = "";
+      await flat;
     } finally {
+      actions.style.opacity = "";
       busy = false;
     }
     editHint();

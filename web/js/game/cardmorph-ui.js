@@ -35,7 +35,7 @@ function faces(card, art, degs) {
     const pic = part(...art.pic), p = CARD.pic, at = pic && picIn(pic, pxOf(art.pic[0]));
     if (pic) pics.push([null, r.left + p.x * px, r.top + p.y * px, p.w, p.h], [pic, r.left + (p.x + (p.w - at.w) / 2) * px, r.top + (p.y + (p.h - at.h) / 2) * px, at.w, at.h]);
     pics.push([part(...art.seal), r.left, r.top, CARD.seal, CARD.seal]);
-    for (const [name, el] of [[art.sign, card.querySelector(".lb-cd")], [art.wait, card.querySelector(".lh-rest")]]) {
+    for (const [name, el] of [[!card.closest(".says") && art.sign, card.querySelector(".lb-cd")], [art.wait, card.querySelector(".lh-rest")]]) {
       const b = name && el && el.textContent && el.getBoundingClientRect();
       if (b && b.width) pics.push([part(name), b.left, b.top + b.height / 2 - (CARD.sign / 2) * px, CARD.sign, CARD.sign]);
     }
