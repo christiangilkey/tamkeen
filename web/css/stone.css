@@ -248,6 +248,7 @@
 .modal-back.st-box.st-box.st-box .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 .modal-back.st-box.st-box.st-box button:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }
 
+.live-wrap.stone.stone.stone .lb-paused { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; }
 /* ----- all cards done (review/finishcard.js): the stone buttons on the sheet ----- */
 .live-wrap.stone.stone.stone .rv-finish .rvf-go:is(button, :hover:not(:disabled)) { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; box-shadow: none; }
 .live-wrap.stone.stone.stone .rv-finish .rvf-go.main:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
