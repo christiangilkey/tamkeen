@@ -53,3 +53,20 @@ test("the Dahu: staying in its ring one is told; out of the ring it falls over a
     alone(R); assert.ok(sign && !wrong); assert.ok(Math.min(...got.down) > Math.max(...got.up) * 2);
   }
 });
+
+// ---------- the Karkadann ----------
+test("the Karkadann: away from the stones one is told; with a stone behind you it runs into it, and that hurts it more than blows do", () => {
+  const G = open("karkadann", 5), hit = blows(G, 1, 0.8, 4), stones = (R) => R.a.things.filter((t) => t.kind === "horn_stone" && t.of === R.f.id && t.hits < 2);
+  play(G, 200, (t, ev) => { const f = G.f; if (!f.adv || !f.adv.mode || f.adv.mode === "rest") { go(G, (x, y) => far({ x, y }, f) < 80, f, 60); return; } if (f.adv.stones && !G.a.zones.some((z) => z.foe === f.id && !z.landed)) go(G, (x, y) => { const d = far({ x, y }, f); return d > 40 && d < 100 && stones(G).every((q) => { const n = d || 1, u = (x - f.x) / n, v = (y - f.y) / n, al = (q.x - f.x) * u + (q.y - f.y) * v; return al < 0 || Math.abs((q.x - f.x) * v - (q.y - f.y) * u) > 40; }); }, f, 45); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  let ok = 0, fell = 0; for (const seed of [5, 9, 20, 30]) {
+    const R = open("karkadann", seed); let till = 0, hp = 0, n = 0, one = 0;
+    play(R, 60, (t, ev) => {
+      const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 80, f, 60); return; } if ((s.stones || 0) > n) { n = s.stones; if (n > 1) { fell++; assert.ok(hp - f.hp > one * 2 || f.leave, `${hp - f.hp} ${one}`); } } hp = f.hp; if (!stones(R).length) return true;
+      const z = R.a.zones.find((q) => q.foe === f.id && !q.landed); if (z) { till = R.a.inst.time + 0.5; if (z.kind === "line") { if (z.t > 0.2) go(R, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16); } else go(R, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) > z.r + 20); return; }
+      if (R.a.inst.time < till) return; if (!one) one = blow(R, ev, 10);
+      for (const q of stones(R).sort((p, o) => far(p, f) - far(o, f))) { const d = far(q, f) || 1, x = q.x + ((f.x - q.x) / d) * 26, y = q.y + ((f.y - q.y) / d) * 26; if (d > 90 && d < 200 && stands(R, x, y)) { go(R, (u, v) => far({ x: u, y: v }, { x, y }) < 5, { x, y }, 0); break; } }
+    });
+    if (R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.ok(ok >= 3 && fell >= 5, `${ok} of 4, ${fell} stones`);
+});

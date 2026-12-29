@@ -63,4 +63,19 @@ export const MINI_HINTS = {
     after(f, e, was) { const s = f.adv; let q = 0; if (s.mode === "down" && was.mode !== "down" && !s.slip) q = 1; was.mode = s.mode; return q; },
     use: () => [],
   },
+  karkadann: {
+    mini: true, name: "Karkadann",
+    start: "Its hide is thick. What here is harder than its hide?",
+    steps: ["It charges long and straight, and it can't stop.", "A standing stone it runs into comes down on its back.", "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!"],
+    lost: "Its hide is thick. Next time, let it run into the standing stones.",
+    found: "A stone it runs into hurts it more than any blow.",
+    open: () => false, // (the falling stone is the blow)
+    hold: () => false,
+    weak: () => true,
+    /** A stone brought down on it, but for the first, which it finds by itself; its horn in you. */
+    after(f, e, was) { const n = f.adv.stones || 0; if (hurtBy(e, "karkadann_charge")) return -1; if (n > (was.stones || 0)) { was.stones = n; return n > 1 ? 1 : 0; } return 0; },
+    /** The nearest stone that still stands. */
+    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2), m), 20),
+    text(key, a, f) { return key >= "1" && key <= "3" && !a.things.some((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2) ? "No stone is left. Step off its line, and strike it after each charge!" : null; },
+  },
 };
