@@ -1410,3 +1410,13 @@ body.rv-open { overflow: hidden; }
 .rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rc-sentence, .rc-meaning, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
 /* the attack's button lifts as its card is drawn from it */
 .lb-moves .lb-move.pc-lift { transform: translateY(calc(-1 * var(--s-8))); filter: brightness(1.12); }
+
+/* Practice under a game (prototype practice_cards): no count of cards left, the way to new words in its place. */
+.rv-newwords { flex: none; min-height: 0; padding: 0 var(--s-8); height: 32px; border: 0; border-radius: var(--r-s); background: rgba(255, 255, 255, .14); color: #fff; font-size: var(--fs-14); font-weight: 600; white-space: nowrap; position: relative; }
+.rv-newwords::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 100%; height: 44px; translate: -50% -50%; } /* (as tall as a finger) */
+.rv-newwords[hidden] { display: none; }
+/* "Back to your fight" (game/fightback.js): over every page while the player is away for words, above the tab bar. */
+.fight-back { position: fixed; z-index: 60; inset-inline: 0; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: var(--s-4); pointer-events: none; }
+.fight-back > button { pointer-events: auto; min-height: 48px; }
+.fight-back-go { display: flex; align-items: center; gap: var(--s-8); padding-inline: var(--s-16); }
+.fight-back-x { min-width: 48px; background: var(--surface); }

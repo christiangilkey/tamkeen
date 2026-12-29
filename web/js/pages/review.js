@@ -73,7 +73,7 @@ import { readingShareControl, readingShareOn } from "../components/readingshare.
 import { TRANSLATION_KEY, showTranslationOn, translationButton } from "../review/showtranslation.js";
 import { askAi, definerConfig } from "../define-service.js";
 
-const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
+export const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
 // (HOLD_MS, how long a word of the sentence is held to light it up, and EDIT_LABELS, what a screen reader
 // calls each text box a tap opens, are the shared card tools', review/cardtools.js.)
@@ -226,6 +226,9 @@ async function play(el, frames, options) {
  *   cardMoves    {in (card) => boolean, out (card, from) => Promise}: the game moves the card itself (an attack's card, prototype
  *                papyrus_cards, game/papyruscard.js): dealt in (false: laid as always), and taken off once marked, the same
  *                whatever the mark: then no stamp, no lean and no cheer or sigh of the reviewer's own either
+ *   keepGoing    (prototype practice_cards, review/keepgoing.js) with nothing left to do the cards go on with learned words
+ *                instead of the end screen, recording nothing; a card that comes due takes over by itself
+ *   leaveTo      (hash) => void: a fight's own way of being left for another page ("Find words in Content")
  *   first        a word's uid: its card comes first, if it is one of the session's (a card cancelled in a battle:
  *                game/reviewplay.js `same`)
  * Returns {close, regrade (word) => boolean, current () => the uid of the card on the table until it is marked, or "", el},
@@ -235,7 +238,8 @@ async function play(el, frames, options) {
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
-  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "", cardMoves = null }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "", cardMoves = null,
+  keepGoing = null, leaveTo = null }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -245,7 +249,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // Extra new words allowed this session: asked for at the end of a session ("Learn 10 more"), or by a
   // long-term "new words" goal (`extraNew`, review/longgoal.js goalNewWords). The setting is never changed.
   let bonus = Math.max(0, Math.floor(Number(extraNew) || 0));
-  const goalExtra = bonus;             // (a goal's words are today's own work: they don't roll as extras)
+  if (keepGoing) bonus += keepGoing.more;
+  const goalExtra = bonus - (keepGoing ? keepGoing.more : 0);             // (a goal's words are today's own work: they don't roll as extras)
   let autoplay = pref("reviewAutoplay", true);
   // Then the sentence too, and the time bar waits for both (prototype flip_audio_sequence: review/flipaudio.js).
   let autoplayBoth = pref("reviewAutoplayBoth", false) === true;
@@ -271,6 +276,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-progress" role="progressbar" aria-label="Session progress"><i></i></div>
       <span class="rv-clock" role="timer" title="Time in this session" aria-label="Time in this session" hidden>${ICON.clock}<span>0:00</span></span>
       <span class="rv-left" translate="no"></span>
+      ${keepGoing ? `<button type="button" class="rv-newwords" hidden>${t("New words")}</button>` : ""}
       <button type="button" class="rv-streak" title="Luck" aria-label="Luck" translate="no" hidden></button>
       <button type="button" class="rv-undo" title="Take back the last answer (Z)" aria-label="Undo the last answer" disabled>${ICON.undo}</button>
       <button type="button" class="rv-gear" title="Reviewer settings" aria-label="Reviewer settings">${ICON.gear}</button>
@@ -462,20 +468,45 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function begin() {
     sessionWatch.go();
     tick();
+    if (practising && practising.going) practising = null; // (worked out afresh: goOn)
     el.classList.toggle("rv-again", Boolean(practising));
     if (practising) {  // a practice round: its cards shuffled, each once (missed ones come back within it)
       todo = firstOf(practiceDeck(practising.words));
       if (todo.length) show(); else finish();
       return;
     }
-    const p = plan(words, cards, dayNumber(), perDay + bonus);
+    const p = dayPlan();
     markExtras(p.fresh);
     todo = firstOf(queue(p.due, p.fresh));
+    if (keepGoing && todo.length) keepGoing.due();
     if (todo.length) show(); else finish();
+  }
+  /** What there is to do now; under a game also the new words of a folder chosen there, whatever the day's number. */
+  function dayPlan() {
+    const p = plan(words, cards, dayNumber(), perDay + bonus);
+    if (keepGoing) for (const v of keepGoing.picks(cards)) if (!p.fresh.includes(v)) p.fresh.push(v);
+    return p;
+  }
+  /** (practice_cards) Nothing left to do: the next card. One that is due by now, else a learned word's. False: neither. */
+  let keptFirst = first;
+  function goOn() {
+    if (!keepGoing || closed) return false;
+    const p = dayPlan();
+    if (p.due.length || p.fresh.length) { begin(); return true; }
+    const v = keepGoing.next(cards, log, keptFirst);
+    keptFirst = "";
+    if (!v) return false;
+    practising = { title: "", words: [], going: true };
+    el.classList.add("rv-again");
+    keepGoing.started();
+    todo = [v];
+    show();
+    return true;
   }
 
   /** After the day's allowance changed: work out the rest of the session again around the card on the table. */
   function replan() {
+    if (practising && practising.going) { if ($(".rv-wrap").hidden) return; const p = dayPlan(); if (p.due.length || p.fresh.length) begin(); return; }  // (more new words a day: they take over)
     if (practising) { header(); return; }  // (a practice round's cards don't depend on the day's allowance)
     const current = $(".rv-wrap").hidden ? null : todo[0];
     const taken = current && !cards.has(uidOf(current)) ? 1 : 0;
@@ -490,6 +521,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     $(".rv-progress i").style.width = `${total ? (session.finished / total) * 100 : 100}%`;
     // ("N left" at the width of its widest figures, and never narrower within a session: at 10 → 9 it lost a
     // figure's width, and the bar beside it grew)
+    const going = Boolean(practising && practising.going), newWords = $(".rv-newwords"); // (practice under a game has no end to count down to: the way to new words stands there)
+    if (newWords) { newWords.hidden = !going || !panel.hidden; $(".rv-left").hidden = going; }
+    if (going) $(".rv-progress i").style.width = "100%";
     holdFigures($(".rv-left"), todo.length ? t("{0} left", todo.length) : "", { never: "narrower" });
     paintLuck();
     $(".rv-undo").disabled = !undo.length;
@@ -1148,6 +1182,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     actions.innerHTML = `
       <button type="button" class="rv-no"><span>${ICON.no} Not remembered</span><small>comes back in a moment <kbd>1</kbd></small></button>
       <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small translate="no">${esc(seeIt(wait))} <kbd>2</kbd></small></button>`;
+    if (practising && practising.going) for (const el of actions.querySelectorAll("small")) el.firstChild.data = `${t("practice")} `; // (its due date stays as it was)
     actions.querySelector(".rv-no").onclick = () => grade(AGAIN);
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
   }
@@ -1461,6 +1496,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     clearChips();
     header();
     const redo = retaken.delete(uid);
+    if (practising.going) { todo = []; keepGoing.practised(uid); } // (what comes next is worked out afresh: goOn)
     if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true }); } catch { /* the game must never stop the cards */ } }
     if (remembered && !cardMoves) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
     try {
@@ -1561,6 +1597,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       show(true);
       return;
     }
+    if (practising) { practising = null; el.classList.remove("rv-again"); } // (the last due card's answer, taken back from the practice after it)
     last.entry[1] = 0;                       // the log holds this same list: 0 means "taken back"
     send(uid, last.entry);
     forgetAnswer(last.entry[0]);
@@ -1581,7 +1618,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    * every device's sync keeps), and comes back a few cards on, or next when the session had ended. Nothing else
    * changes (the owner: "with no other penalty"): what its roll paid and its XP stay. Returns whether it changed. */
   function regrade(word) {
-    if (closed || practising) return false;  // (a practice round changes nothing, so a spot check has nothing to change)
+    if (closed || (practising && !practising.going)) return false;  // (a practice round changes nothing, so a spot check has nothing to change)
     const i = undo.map((s) => s.word).lastIndexOf(word);
     const step = undo[i];
     const uid = uidOf(word);
@@ -1595,7 +1632,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     session.finished = Math.max(0, session.finished - 1);
     if (step.firstTime) session.firstTry = Math.max(0, session.firstTry - 1);
     if (!word.deleted) {
-      if (todo.length) todo = [todo[0], ...requeue(todo.slice(1), word)];
+      if (practising) { /* (it is due again: goOn lays it after the card on the table) */ }
+      else if (todo.length) todo = [todo[0], ...requeue(todo.slice(1), word)];
       else {
         todo = [word];
         if (!busy) { sessionWatch.go(); show(); }  // (the summary was showing: one more card)
@@ -1752,8 +1790,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   // ----- the end of a session -----
   function finish() {
-    if (practising) { finishPractice(); return; }
+    if (goOn()) return;
+    if (practising && !practising.going) { finishPractice(); return; }
     if (!allWords.length && !session.answered) { finishEmpty(); return; }
+    if (keepGoing) { finishInGame(); return; }
     const today = dayNumber();
     const p = plan(words, cards, today, perDay + bonus);
     const ahead = forecast(words, cards, today, 7);
@@ -1846,6 +1886,37 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       const r = el.getBoundingClientRect();
       burst(r.width / 2, r.height * 0.3, 60, ["#f1cf7b", "#ffe9a8", "#2ed597", "#7fe0ea", "#d59bff", "#ffffff"], 300);
     }
+  }
+
+  /** (practice_cards) The end screen under a game: opened by "New words" while practising, and by itself only when no word was
+   *  ever learned. The ways on, the most useful first. (Its look waits for the owner's pick.) */
+  function finishInGame() {
+    const p = plan(words, cards, dayNumber(), perDay + bonus), more = Math.min(MORE_NEW, p.waiting);
+    const on = Boolean(keepGoing.next(cards, log)), find = moreWordsShown(feature("more_words"), false);
+    sessionWatch.stop();
+    cardWatch.stop();
+    tick();
+    $(".rv-wrap").hidden = true;
+    actions.hidden = true;
+    lean(0);
+    panel.hidden = false;
+    header();
+    panel.classList.add("rv-cta");
+    panel.innerHTML = `<div class="rv-panel-body">
+      <h2>${esc(t("All cards done"))}</h2>
+      <p>${esc(on ? t("Practice cards work like the others, and change nothing in your reviews.") : t("Learn a few new words to play with."))}</p>
+      </div>
+      <div class="rv-panel-actions">
+        ${on ? `<button type="button" class="rv-get rv-keep">${esc(t("Keep playing"))}</button><span class="rv-break"></span>` : ""}
+        ${more ? `<button type="button" class="${on ? "rv-more" : "rv-get rv-more"}">${esc(more === 1 ? t("Learn 1 more new word") : t("Learn {0} more new words", more))}</button>` : ""}
+        ${find ? `<button type="button" class="rv-find-more">${esc(t("Get more words"))}</button>` : ""}
+        <button type="button" class="rv-done">Done</button>
+      </div>`;
+    const press = (sel, fn) => { const b = panel.querySelector(sel); if (b) b.onclick = fn; };
+    press(".rv-done", () => close());
+    press(".rv-keep", () => begin());
+    press(".rv-more", () => { bonus += more; keepGoing.learnMore(more); begin(); });
+    press(".rv-find-more", () => openMoreWords({ chooseFolder: chooseFolder ? () => chooseFolder({ close: () => close() }) : null, inGame: true, findWords: () => leaveFor(CONTENT_WORDS) }));
   }
 
   /** The end of a practice round: how it went, and nothing about rewards or the schedule but that they didn't change.
@@ -2263,6 +2334,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** Put the reviewer away (docked: the game page under it closes with it) and open another page. Over the whole
    * screen its own history step becomes that page, so Back from there comes back to the page under the reviewer. */
   function leaveFor(hash) {
+    if (leaveTo) { leaveTo(hash); return; }
     const replace = inHistory;
     inHistory = false;  // (no history.back() as it closes: the step is replaced instead)
     close();
@@ -2270,6 +2342,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
   $(".rv-x").onclick = () => close();
   $(".rv-undo").onclick = takeBack;
+  if (keepGoing) $(".rv-newwords").onclick = () => { if (!busy && !hold()) { otherSound(); cutListen(true); finishInGame(); } };
   $(".rv-streak").onclick = () => { if (gameOn() && !busy) openLuck(getGame()); };
   // The reviewer covers the top bar, so it has its own "?" (components/tour.js).
   pageGuide("review", el, [
@@ -2300,5 +2373,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   el.tabIndex = -1;
   el.focus({ preventScroll: true });  // so keys go to the reviewer, not to the button that opened it
   begin();
-  return { close: () => close(), regrade, current: () => onTable, el };
+  return { close: () => close(), regrade, current: () => onTable, el,
+    /** (practice_cards) Work out the cards again: another choice of words was made over the game. */
+    again: () => { if (keepGoing && !closed && !busy) { flushEdits(); begin(); } } };
 }

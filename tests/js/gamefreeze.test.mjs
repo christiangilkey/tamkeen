@@ -54,7 +54,7 @@ test("no scene's frame loop asks the page whether it is hidden; only away.js and
     for (const a of allowed) js = js.replace(a, "");
     assert.doesNotMatch(js, /document\.hidden|visibilityState/, `${f} asks document.hidden outside the moment of hiding (use away.js appAway)`);
   }
-  assert.match(src("game/livebattle-ui.js"), /const paused = \(\) => pausedBy > 0;/, "the battle is held only by its own boxes");
+  assert.match(src("game/livebattle-ui.js"), /const paused = \(\) => pausedBy > 0 \|\| still;/, "the battle is held only by its own boxes and by a window over it (safewindow.js)");
 });
 
 test("the clocks and the keys ask away.js afresh", () => {
