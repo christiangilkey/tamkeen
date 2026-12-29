@@ -5,7 +5,7 @@
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose } from "./bossstrips.js";
 import { stripPlayer } from "./stripart.js";
-import { OWN_FX } from "./ownfx.js";
+import { LEAP_BURST, OWN_FX } from "./ownfx.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), LEV = "tide_leviathan";
 /** The strips of the body as it fights on land: only today's fight needs them. */
@@ -79,6 +79,12 @@ export function stripDress({ ctx, want, base }) {
     for (const [a, b] of spans || [[0, A.w]]) ctx.drawImage(img, i * A.w + a, 0, b - a, A.h, a - A.at[0], -A.at[1], b - a, A.h);
     ctx.restore();
   }
+  /** (own_effects) The water it throws up, `ms` into it, each picture `each` ms: its open middle on (x, y). */
+  function gush(ms, each, x, y) {
+    const i = Math.floor(ms / each), A = LEAP_BURST, img = i >= 0 && i < A.frames ? want(A.file) : null;
+    if (img) ctx.drawImage(img, i * A.w, 0, A.w, A.h, R(x) - A.at[0], R(y) - A.at[1], A.w, A.h);
+  }
+  const TAIL = 44; // px behind its middle: where the last of it leaves the water
   let reader = null;
   /** The dots of one picture of a strip, its first `h` rows; null: no reading a canvas here. */
   function dotsOf(img, i, h) {
@@ -163,13 +169,17 @@ export function stripDress({ ctx, want, base }) {
         fx("under", still && q.part === "under" ? 0 : q.i, x + (f.face > 0 ? -16 : 16), y, { face: f.face }); return 0;
       }
       const burst = Math.floor((L.t - (L.warn - LEAP.fly)) * 10);
-      if (burst < 6) fx("burst", burst, L.x1, L.y1, { side: "back", face: f.face });
+      if (OWN_FX) { // (behind it, where its tail leaves the water; then, quicker, where its head goes in)
+        const ms = (L.t - (L.warn - LEAP.fly)) * 1000; gush(ms, 100, L.x1 - (f.face > 0 ? TAIL : -TAIL), L.y1);
+        if (L.wet) gush(ms - LEAP.fly * 1000 + 200, 66, L.hx, L.hy);
+      } else if (burst < 6) fx("burst", burst, L.x1, L.y1, { side: "back", face: f.face });
+      if (OWN_FX && q.i < 3) fx(FOOT[q.i][0], FOOT[q.i][1], x, y, { side: "back", face: f.face });
       if (q.i < 3) P.cell(LEV, fr.strip, fr.i, x, y, { face: f.face, cut: 85 }); else {
         const up = q.i > 7 ? 10 : LIFT[q.i]; if (q.i > 3) shade(x, y, 34, 5, 0.3); onSand(f, fr.strip, fr.i, x, y, lowOf(fr.strip, fr.i), up);
         if (!still) for (const [n, dx, dy] of [[0, 30, 30], [2, 2, 60]]) fx("trail", (burst + n) % 4, x + (f.face > 0 ? -dx : dx), y - up - dy, { face: f.face });
       }
-      if (burst < 6) fx("burst", burst, L.x1, L.y1, { side: "front", face: f.face });
-      if (q.i < 3) { const [strip, i, spans] = FOOT[q.i]; fx(strip, i, x, y, { side: "front", face: f.face, spans }); } // (its tail and chest reach past the burst's own foam: more of it there, or the cut at the waterline shows as a straight edge)
+      if (burst < 6 && !OWN_FX) fx("burst", burst, L.x1, L.y1, { side: "front", face: f.face });
+      if (q.i < 3) { const [strip, i, spans] = FOOT[q.i]; fx(strip, i, x, y, { side: "front", face: f.face, spans: OWN_FX ? null : spans }); } // (its tail and chest reach past the burst's own foam: more of it there, or the cut at the waterline shows as a straight edge)
       return fr.tall;
     },
     /** The splash as it slides back in, comes up, or comes down in the water. */

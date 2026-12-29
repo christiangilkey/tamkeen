@@ -49,11 +49,11 @@ test("none wears another element: water is water, fire fire; purple is only for 
     const { look } = O.ATTACKS[id], el = moveOf(id).element, own = O.LOOKS[look], base = own ? own.el : look;
     assert.ok(own || TYPES[look], `${id}: ${look}`);
     assert.ok(base === el || NOT_ITS_OWN[id] || (el === "gale" && look === "wind"), `${id} is ${el}, looks ${look}`);
-    assert.equal(look === "dusk", FOGGY.test(id), `${id}: purple`);
+    assert.equal(look === "dusk" || look === "ink", FOGGY.test(id), `${id}: purple`);
     assert.equal(G.lookOfMove(id, el), G.ownLook(look), id);
   }
   for (const m of FOE_MOVES) assert.ok(O.FX_ELEMENT[m.element] && O.FX_ELEMENT[O.lookNameOf(m.id) || m.element], `${m.id}: ${m.element}`);
-  for (const [name, own] of Object.entries(O.LOOKS)) assert.ok(TYPES[own.el] && TYPES[O.FX_ELEMENT[name]] && O.FX_ELEMENT[name] !== "dusk", name);
+  for (const [name, own] of Object.entries(O.LOOKS)) assert.ok(TYPES[own.el] && TYPES[O.FX_ELEMENT[name]] && (O.FX_ELEMENT[name] === "dusk") === (name === "ink"), name);
   assert.equal(O.fxElement("plain"), "stone"); assert.equal(O.fxElement(undefined), "stone");
 });
 
@@ -65,6 +65,7 @@ test("the screen has no other element to fall back to", () => {
 });
 
 test("the pictures are there, and every colour is one of the 68", () => {
+  assert.ok(there(O.LEAP_BURST.file) && there(G.groundFile(O.FOG_TILE, "ground"))); for (const o of Object.values(O.LOOKS)) if (o.tile) assert.ok(there(G.groundFile(o.tile, "ground")), o.tile);
   const pal = new Set([...fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").matchAll(/^\s*(\d+)\s+(\d+)\s+(\d+)/gm)].map((m) => m.slice(1, 4).map((n) => (+n).toString(16).padStart(2, "0")).join("")));
   for (const c of ["d4ac6a", "855341", "2a6a3c", "3a8443"]) pal.add(c);
   for (const [name, b] of Object.entries(O.BURSTS)) for (const f of b.files) {

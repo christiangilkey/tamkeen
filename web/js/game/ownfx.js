@@ -32,12 +32,18 @@ export const LOOKS = {
     dye: { e83b3b: "9babb2", f79617: "c7dcd0", fbff86: "ffffff", f9c22b: "ffffff", fb6b1d: "c7dcd0", b33831: "7f708a", ae2334: "7f708a", "6e2727": "625565", "7a3045": "625565", "45293f": "3e3546" } },
   // paper and rubbing out (Blank Page, paper darts): pale scraps, no fog
   paper: { el: "dusk", tile: "paper", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "9babb2"], dye: { "905ea9": "9babb2", a884f3: "c7dcd0", eaaded: "ffffff", "9babb2": "7f708a", "6b3e75": "625565" } },
+  // the Word Collector's ink: black, with a violet rim
+  ink: { el: "dusk", tile: "ink", colours: ["2e222f", "625565", "a884f3", "eaaded", "2e222f", "6b3e75"], dye: {} },
   // beasts of the dark that aren't fog (rats, bats, moth dust, the Amphisbaena): grey dust
-  shade: { el: "dusk", colours: ["3e3546", "7f708a", "9babb2", "c7dcd0", "3e3546"], dye: { "905ea9": "625565", a884f3: "7f708a", eaaded: "9babb2", "9babb2": "3e3546", "6b3e75": "2e222f", ffffff: "c7dcd0" } },
+  shade: { el: "dusk", tile: "gale", colours: ["3e3546", "7f708a", "9babb2", "c7dcd0", "3e3546"], dye: { "905ea9": "625565", a884f3: "7f708a", eaaded: "9babb2", "9babb2": "3e3546", "6b3e75": "2e222f", ffffff: "c7dcd0" } },
 };
 /** The element whose battle/fx pictures stand for each (impact, burst, wave, trail): said for every one there is. "plain"
  * is a bodily hit: stones and dust. */
-export const FX_ELEMENT = { ember: "ember", tide: "tide", grove: "grove", spark: "spark", stone: "stone", dusk: "dusk", plain: "stone", gale: "stone", sea: "tide", thicket: "grove", crystal: "stone", wind: "stone", paper: "stone", shade: "stone" };
+export const FX_ELEMENT = { ember: "ember", tide: "tide", grove: "grove", spark: "spark", stone: "stone", dusk: "dusk", plain: "stone", gale: "stone", sea: "tide", thicket: "grove", crystal: "stone", wind: "stone", paper: "stone", shade: "stone", ink: "dusk" };
+/** The fog's own ground, in place of the curly clouds of warn/dusk_ground. */
+export const FOG_TILE = "fog";
+/** The water the leviathan throws up where it leaves the sea, and where its head goes in: open in the middle for its body. */
+export const LEAP_BURST = { file: "adventure/warn/leap_burst.png", w: 96, h: 64, at: [48, 60], frames: 6 };
 export const fxElement = (el) => FX_ELEMENT[el] || "stone";
 
 /** What comes out of the ground: strips drawn for one boss. A cell of `w` x `h`, `at` its point on the spot, `frames`
@@ -86,7 +92,7 @@ const A = {
   erase: ["paper", "drawn"], margin_lines: ["paper", "drawn"], page_fold: ["paper", "drawn"], page_rub: ["paper", "drawn"], page_half: ["paper", "drawn"],
   blank_out: ["paper", "drawn", "It wipes the whole page white but for one spot: the empty page is the attack, so nothing may be painted on it"],
   // the Word Collector: ink and purple fog, his borrowed tricks too
-  jar_toss: ["dusk", "ground"], quill_storm: ["dusk", "ink"], ink_tide: ["dusk", "ink"], the_collection: ["dusk", "ground"], coll_leap: ["dusk", "ink"], coll_bolt: ["dusk", "ink"], coll_dark: ["dusk", "drawn"],
+  jar_toss: ["dusk", "ground"], quill_storm: ["ink", "ink"], ink_tide: ["ink", "ink"], the_collection: ["dusk", "ground"], coll_leap: ["ink", "ink"], coll_bolt: ["ink", "ink"], coll_dark: ["dusk", "drawn"],
   set_jars: ["dusk", "ground", "It hurts nobody: he puts his jars down"], call_makings: ["dusk", "ground", "It hurts nobody: he calls his makings"],
   // El Testigo
   witness_stamp: ["stone", "drawn"], witness_crack: ["stone", "drawn"], witness_sweep: ["stone", "drawn"], witness_disc: ["stone", "drawn"], witness_disc_back: ["stone", "drawn"], witness_rocks: ["stone", "drawn"],
@@ -104,7 +110,7 @@ const A = {
 };
 export const ATTACKS = Object.fromEntries(Object.entries(A).map(([id, [look, burst, why]]) => [id, { look, burst, why: why || null }]));
 /** A normal enemy's attack whose look isn't simply its element's: paper is paper, a rat is no fog. */
-export const FOE_LOOK = { paper_cuts: "paper", dust_flick: "shade", hush_dust: "shade", bat_bite: "shade", shriek: "shade", rat_nip: "shade", rat_lunge: "shade", wing_clip: "shade", echo: "shade", wing_buffet: "shade" };
+export const FOE_LOOK = { area_ink: "ink", paper_cuts: "paper", dust_flick: "shade", hush_dust: "shade", bat_bite: "shade", shriek: "shade", rat_nip: "shade", rat_lunge: "shade", wing_clip: "shade", echo: "shade", wing_buffet: "shade" };
 
 /** An attack's row, or null (a normal enemy's, a creature's). */
 export const attackRow = (move) => (Object.prototype.hasOwnProperty.call(ATTACKS, move) ? ATTACKS[move] : null);
