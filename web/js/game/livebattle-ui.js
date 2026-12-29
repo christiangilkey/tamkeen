@@ -67,7 +67,7 @@ import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./p
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
-import { ART_PX, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
+import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
@@ -940,7 +940,7 @@ export function runLiveBattle(setup, vocab) {
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
-    sizeNow: () => cardSize(),
+    sizeNow: (over) => (STONE ? (over ? BODY() : FINE_BY) : cardSize()), // (stone: the card over the head in the creature's own pixels, the foe's and the joined ones in the ground's)
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
     ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), dot: WAX_DOT[id] || "dusk", hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
@@ -1041,11 +1041,10 @@ export function runLiveBattle(setup, vocab) {
     }
     return tops.get(f.look);
   }
-  /** (battle_stone) How many px at the picture's top are free for a notice while a card is open: over the creature and the card over its head; none while anything warns. */
+  /** (battle_stone) How many px at the picture's foot are free for a notice while a card is open: under the creature; none while anything warns. */
   function saysRoom() {
-    if (!v || !viewport.h || warned() || el.classList.contains("has-team")) return 0; // (a group raid has its names there)
-    const i = v.index.me, k = BODY(), high = v.me.y - headAt(team("me")[i], i).up * k - (OVER.gap + OVER.h + 2 * OVER.glow) * k - drawn.y;
-    return Math.max(0, (high * $(".lb-arena").clientHeight) / viewport.h);
+    if (!v || !viewport.h || warned() || el.classList.contains("has-team")) return 0; // (a group raid has its shield there)
+    return Math.max(0, ((drawn.y + viewport.h - v.me.y - 4) * $(".lb-arena").clientHeight) / viewport.h);
   }
   function smallCards() {
     const i = v.index.me, k = BODY(), head = headAt(team("me")[i], i), top = v.me.y - head.up * k;

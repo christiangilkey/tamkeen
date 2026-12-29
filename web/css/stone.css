@@ -47,14 +47,14 @@
 .live-wrap.stone.stone.stone :is(.adv-away, .adv-relic, .adv-act, .card-cancel, .lb-potion):active { transform: none; border-image-source: var(--sp-tablet-pressed-near); }
 .live-wrap.stone.stone.stone .adv-act:active { transform: translateX(-50%); }
 .live-wrap.stone.stone.stone .adv-act.cant, .live-wrap.stone.stone.stone .adv-relic.wait { color: var(--st-quiet); }
-/* a notice (stonesay.js): on the vine while fighting, at the top of the picture beside the little map while a card is open */
+/* a notice (stonesay.js): on the vine while fighting, at the picture's foot beside Cancel while a card is open */
 .live-wrap.stone.stone.stone .st-say { position: absolute; z-index: 6; box-sizing: border-box; display: grid; place-items: center; padding: 0 var(--s-8); border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.2; text-align: center; pointer-events: none; }
-.live-wrap.stone.stone.stone:has(.lb-end) .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
+.live-wrap.stone.stone.stone:has(.lb-end:not([hidden])) .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
 .live-wrap.stone.stone.stone .st-say.small { font-size: var(--fs-12); }
 .live-wrap.stone.stone.stone .st-say.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone .st-say .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: var(--s-4); vertical-align: -2px; background-repeat: no-repeat; }
 .live-wrap.stone.stone.stone .st-say.at-vine { left: var(--frieze-x); bottom: calc(100% - var(--frieze-y) - var(--frieze-h)); width: var(--frieze-w); min-height: var(--frieze-h); }
-.live-wrap.stone.stone.stone .st-say.at-top { inset-inline-start: calc(var(--pic-x) + 6px); top: calc(var(--pic-y) + 6px); width: max-content; max-width: min(calc(var(--pic-w) - 124px), 420px); padding-block: var(--s-4); }
+.live-wrap.stone.stone.stone .st-say.at-foot { bottom: calc(100% - var(--pic-y) - var(--pic-h) + var(--s-8)); translate: -50% 0; width: max-content; min-height: 44px; }
 /* the ground's own tablet: only where the ground does something, its name for two seconds, then its colour alone */
 .live-wrap.stone.stone.stone .lb-arena > .lb-ground { position: absolute; z-index: 3; left: auto; inset-inline-start: calc(3 * var(--st)); bottom: calc(3 * var(--st)); box-sizing: border-box; width: auto; max-width: calc(100% - 6 * var(--st)); height: calc(8 * var(--st)); padding: 0 var(--s-4); justify-content: flex-start;
   border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; font-size: var(--fs-14); font-weight: 600; line-height: 1; color: var(--st-ink); }

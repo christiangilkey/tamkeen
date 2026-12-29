@@ -60,8 +60,8 @@ def main(folder: Path) -> None:
     stone = pack(pieces(folder, 70), WIDE, ui / "stone.png")
     cards = pieces(folder / "cards", 20)
     # (the hand's card without the two pixels of shadow round it: the page lays things on the card itself)
-    cards["card_blank_ready"] = cards["card_blank_ready"].crop((2, 2, 52, 71))
-    fine = pack(cards, 128, ui / "cards.png")
+    cards |= {n: im.crop((2, 2, 52, 71)) for n, im in cards.items() if im.size == (54, 73)}
+    fine = pack(cards, 264, ui / "cards.png")
     lines = ["// Made by tools/game_art/pack_stone.py: where each piece lies in game-art/battle/ui/stone.png, [x, y, w, h]; FINE: the cards'", "// pieces of the same pixel size, in game-art/battle/ui/cards.png (cardart.js fineCards)."]
     for title, at in (("STONE", stone), ("FINE", fine)):
         lines += [f"export const {title} = {{"] + [f"  {n}: [{', '.join(map(str, at[n]))}]," for n in sorted(at)] + ["};"]

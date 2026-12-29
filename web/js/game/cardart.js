@@ -45,6 +45,8 @@ export const cardSet = { fine: false };
 let fine = null, fineAsked = null;
 /** Draw the cards with the finer pieces, or not: said as a battle begins. A lifted card is the finer blank with its glow a step lighter. */
 export function fineCards(on) { if (cardSet.fine !== !!on) { cardSet.fine = !!on; made = new Map(); urls = new Map(); } }
+/** How many of the finer pixels are one of the older ones. */
+export const FINE_BY = 1.5;
 const FINE_LIT = new Set(["card_blank_lifted", "card_blank_charging50"]);
 const fineName = (name) => (cardSet.fine && fine ? (FINE_LIT.has(name) ? "card_blank_ready" : FINE[name] ? name : "") : "");
 const loadFine = (loadImage) => (fineAsked = fineAsked || Promise.resolve(loadImage("battle/ui/cards.png")).then((img) => { fine = img || null; if (!fine) fineAsked = null; return !!fine; }, () => { fineAsked = null; return false; }));
@@ -97,6 +99,11 @@ export function part(name, element = "", second = "") {
 export function frame(ctx, name, element, i, w, x, y, second = "") {
   const c = part(name, element, second);
   if (!c) return false;
+  if (fineName(name)) { // (drawn one and a half times as fine: the same place and size, its own pixels whole)
+    const F = FINE_BY, W = w * F, n = Math.max(0, Math.min(Math.floor(c.width / W) - 1, i));
+    ctx.drawImage(c, n * W, 0, W, c.height, Math.round(x * F) / F, Math.round(y * F) / F, w, c.height / F);
+    return true;
+  }
   const n = Math.max(0, Math.min(Math.floor(c.width / w) - 1, i));
   ctx.drawImage(c, n * w, 0, w, c.height, Math.round(x), Math.round(y), w, c.height);
   return true;

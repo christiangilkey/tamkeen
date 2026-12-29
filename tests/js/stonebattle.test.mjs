@@ -158,14 +158,21 @@ test("the win's loose letters are their sign and a number", () => {
   for (const lang of ["ar", "de", "es", "fr"]) { const said = JSON.parse(read(`web/i18n/${lang}.json`)); const k = "{0} real cards answered · {1} foes beaten · {2} loose letters left", x = (said.strings || said)[k]; if (x) assert.equal(x.split("·").length, 3, lang); }
 });
 
-test("a notice covers nothing that matters: on the vine while fighting, beside the map only where there is room, else it waits", () => {
+test("a notice covers nothing that matters: on the vine while fighting, at the picture's foot only where there is room, else it waits", () => {
   const src = read("web/js/game/stonesay.js"), ui = read("web/js/game/livebattle-ui.js");
   const spotFor = new Function(`${/export const CLEAR = \d+;/.exec(src)[0].replace("export ", "")} return ${/spotFor = (\([\s\S]*?\));\n/.exec(src)[1]};`)();
-  assert.equal(spotFor({ now: "fight", free: 0, high: 42, down: 6 }), "vine");
-  assert.equal(spotFor({ now: "card", free: 73, high: 48, down: 6 }), "top");
-  assert.equal(spotFor({ now: "card", free: 60, high: 48, down: 6 }), "");
-  assert.equal(spotFor({ now: "choice", free: 0, high: 48, down: 6 }), "");
+  assert.equal(spotFor({ now: "fight", free: 0, high: 42 }), "vine");
+  assert.equal(spotFor({ now: "card", free: 100, high: 44 }), "foot");
+  assert.equal(spotFor({ now: "card", free: 50, high: 44 }), "");
+  assert.equal(spotFor({ now: "card", free: 100, high: 44, wide: 120 }), "");
   assert.match(ui, /if \(!v \|\| !viewport\.h \|\| warned\(\)/, "none while anything warns");
   for (const f of ["adventure-ui", "battlecard"]) assert.match(read(`web/js/game/${f}.js`), /const speak = [^\n]*wrap\.stSay\(/, f);
   for (const { L, name } of all()) if (L.now === "fight") assert.ok(L.frieze && L.frieze.h * UNIT >= 2 * 14 * 1.2 + 6, name);
+});
+
+test("the finer cards: one and a half times the older ones in every size, so nothing on the screen moves", async () => {
+  const { FINE } = await import("../../web/js/game/stonesheet.js"), { SHEET } = await import("../../web/js/game/cardsheet.js"), { FINE_BY } = await import("../../web/js/game/cardart.js");
+  let n = 0;
+  for (const [name, [, , w, h]] of Object.entries(FINE)) if (SHEET[name] && /^(foe_|joined_|small_back|card_b)/.test(name)) { n++; const [, , a, b] = SHEET[name]; assert.ok(Math.abs(w - a * FINE_BY) <= 0.5 && h === b * FINE_BY, `${name} ${w}x${h} for ${a}x${b}`); }
+  assert.ok(n >= 30, String(n));
 });
