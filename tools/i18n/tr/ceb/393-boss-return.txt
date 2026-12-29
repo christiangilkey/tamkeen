@@ -77,3 +77,13 @@ dc32a7b6 Ang lanaw ilalom sa yelo
 da2e91a5 Katkata ang niyebe
 50beece1 Sa pikas bahin sa agianan sa bukid
 aee5bfde Haliging yelo
+93ebd022 Gidagkotan ang mga parol ni Hollin
+1caca5ff Dagkoti ang mga parol · {0} ka card
+309f468f Nakaalsa ang taming: tubaga ang {0} ka card aron dagkotan ang mga parol.
+4da0475f Mga parol: {0} sa {1} ka card
+62c83855 Mga parol {0}/{1}
+147dceed Nagsiga na ang mga parol. Andam na si Hollin molakaw.
+dc2bdcd3 Pangitaa ang karomata ni Hollin
+1336b5fe Kahibalo ang karomata ni Hollin sa dalan pagawas sa gabon. Dagkoti ang mga parol niini ug sakay.
+8a53e2fd Sakay kon andam ka na.
+d283d067 Sakay

@@ -5,7 +5,7 @@ import { t } from "../i18n.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
 import { grabEye } from "./bossplace-grab.js";
-import { ENTER, SLIDE, STEPS, PLACES, skip, calm as onRoad } from "./bossplaces.js";
+import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
 export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...args) : null);
@@ -23,10 +23,10 @@ export function lineOf(a, e) {
     case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
     case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, foot: true, sound: "tick" };
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
-    case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick", shelf: "break_wood", follow: "break_stone", icefall: "break_stone" }[r.enter] || "break_stone" };
+    case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick", shelf: "break_wood", follow: "break_stone", icefall: "break_stone", ride: "lucky" }[r.enter] || "break_stone" };
     case "place-cracks": return { text: t("The floor is cracking under you!"), ms: 1600, sound: "tick" };
     case "place-ready": return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick" }[r.enter] || "break_stone" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
     case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
@@ -59,7 +59,7 @@ const still = calm; // (asked many times a frame: daylight-ui.js keeps the answe
  * evening, in the open. And the creature comes down from above as it lands. `look`: the look the area wears; `sky(map, look)`:
  * advlight.js lookSky. */
 export function lightPlace(net, { area, look, sky }) {
-  if (!look || !Object.values(PLACES).some((r) => r.area === area)) return net; // (no other area's light goes through here)
+  if (!look || !rowIn(area)) return net; // (no other area's light goes through here)
   const was = { sky: net.sky, look: net.look, view: net.view }, outside = () => { const a = net.battle, p = a && a.place; return !!p && (onRoad(a) || (p.state === "climb" && p.down)); };
   const worn = (was.look && was.look()) || look;
   net.look = () => ({ ...worn, get light() { return outside() ? "dusk" : worn.light; } }); // (the screen asks once and keeps it; without the lighting it tints by this)

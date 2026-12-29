@@ -77,3 +77,13 @@ dc32a7b6 El llac sota el gel
 da2e91a5 Enfila't per la neu
 50beece1 A l'altra banda del coll
 aee5bfde Pilar de gel
+93ebd022 Encenent els fanals de Hollin
+1caca5ff Encén els fanals · {0} targetes
+309f468f L'escut és actiu: respon {0} targetes per encendre els fanals.
+4da0475f Els fanals: {0} de {1} targetes
+62c83855 Els fanals {0}/{1}
+147dceed Els fanals brillen. Hollin ja és a punt de marxar.
+dc2bdcd3 Troba el carro de Hollin
+1336b5fe El carro de Hollin sap sortir de la boira. Encén-ne els fanals i viatja-hi.
+8a53e2fd Puja al carro quan vulguis.
+d283d067 Puja al carro

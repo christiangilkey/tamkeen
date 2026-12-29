@@ -77,3 +77,13 @@ dc32a7b6 Le lac sous la glace
 da2e91a5 Grimper sur la neige
 50beece1 De l'autre côté du col
 aee5bfde Pilier de glace
+93ebd022 Allumage des lanternes de Hollin
+1caca5ff Allumer les lanternes · {0} cartes
+309f468f Bouclier levé : réponds à {0} cartes pour allumer les lanternes.
+4da0475f Les lanternes : {0} cartes sur {1}
+62c83855 Les lanternes {0}/{1}
+147dceed Les lanternes brillent. Hollin est sur le départ.
+dc2bdcd3 Trouve le chariot de Hollin
+1336b5fe Le chariot de Hollin sait sortir du brouillard. Allume ses lanternes et fais le voyage avec lui.
+8a53e2fd Monte à bord quand tu veux.
+d283d067 Monter à bord

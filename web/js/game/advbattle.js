@@ -266,7 +266,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
-  if (places && !map && (!laid || bossesNew)) PL.begin(a, GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
 }
@@ -274,7 +274,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
 const guardianIdOf = (a) => { const g = guardianKey(a.area, a.bossesNew); return (a.bossIdeas && IDEA_ROWS[g]) || g; };
 /** What bossplaces.js asks of the engine. */
 const placeApi = (a) => ({
-  brighten: HZ.brighten, addItem: (id, events) => addItem(a, id, events), wake: (at) => wakeGuardian(a, at),
+  brighten: HZ.brighten, addItem: (id, events) => addItem(a, id, events), wake: (at) => wakeGuardian(a, at), finish: (events) => { a.phase = "cleared"; end(a, true, events); },
   halt: () => LB.input(a.inst, { goTo: null }, "me"),
   moveMe: (to) => { // (as changeFloor moves it)
     const m = me(a);
@@ -2862,7 +2862,7 @@ export function fightAgain(a) {
 export function toBoss(a, { hp = [], quiet = 3, door = false, mini = null } = {}) {
   const m = me(a), t = a.things.find((x) => x.kind === "waystone"), share = hp.map((v) => (v > 0 ? v : undefined));
   const beside = (p, r0) => { for (let r = r0; r < 170; r += 8) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(Math.PI / 2 + k * 0.3927) * r, y: p.y + Math.sin(Math.PI / 2 + k * 0.3927) * r }; if (a.ground.canStand(a.map, q.x, q.y, walker("grove")) && joined(a, p, q.x, q.y, (x, y) => a.ground.canStand(a.map, x, y, walker("grove")))) return q; } return a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y + r0, walker("grove")) : null; };
-  if (!m || a.calm) return false;
+  if (!m || (a.calm && !(door && a.place))) return false; // (a hidden place has no boss, but may have a way on standing open)
   if (mini) {
     const f = a.foes.find((o) => o.kind === mini && !o.leave), at = f && beside(f, 128);
     if (!at) return false;

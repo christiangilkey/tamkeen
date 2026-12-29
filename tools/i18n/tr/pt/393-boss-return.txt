@@ -77,3 +77,13 @@ dc32a7b6 O lago sob o gelo
 da2e91a5 Subir pela neve
 50beece1 Do outro lado da passagem
 aee5bfde Pilar de gelo
+93ebd022 Acendendo as lanternas de Hollin
+1caca5ff Acender as lanternas · {0} cartões
+309f468f O escudo está ativo: responda {0} cartões para acender as lanternas.
+4da0475f As lanternas: {0} de {1} cartões
+62c83855 As lanternas {0}/{1}
+147dceed As lanternas estão acesas. Hollin já vai partir.
+dc2bdcd3 Encontre a carroça de Hollin
+1336b5fe A carroça de Hollin sabe sair da névoa. Acenda as lanternas dela e vá junto.
+8a53e2fd Suba na carroça quando quiser.
+d283d067 Subir na carroça

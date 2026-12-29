@@ -70,6 +70,7 @@ export const STEPS = {
   voice: { s: 0.7, go: 0.3 },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
   follow: { s: LEAVES.off, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
+  ride: { s: 0.7, go: 0.3, free: [[1, 0], [2, 0]] },
   icefall: { s: 1.1, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
   shelf: { s: 1.5, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
 };
@@ -346,6 +347,25 @@ function builds(s, k, f, heaps) {
 }
 /** The row for a guardian in an area, or null. */
 export const placeFor = (boss, area) => { const id = placeIdFor(boss, area); return id ? PLACES[id] : null; };
+/** The hidden places without a boss (the owner, 2026-12-28: "Yeah, the other ideas are cool"): what stands there instead of the
+ * Waystone, by area. Rows as in PLACES, but there is nobody to meet: whoever steps in is on the way on, and the area ends as it
+ * always did there. `ends`: how long that takes (s). */
+export const CALM = {
+  // The caravan's own wagon: a lantern lights with every card, and with the last one Hollin drives you out of the fog.
+  market: {
+    area: "market", ends: 2.7, enter: "ride", arena: {}, road: {}, out: { dark: "#c7dcd0" },
+    way: {
+      look: "hollin_wagon", room: [3, 3], solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "hollin_wagon",
+      title: "Lighting Hollin's lanterns", wake: "Light the lanterns · {0} cards", shield: "The shield is up: answer {0} cards to light the lanterns.", count: "The lanterns: {0} of {1} cards",
+      line: "The lanterns {0}/{1}", open: "The lanterns are lit. Hollin is ready to go.", find: "Find Hollin's wagon",
+      tell: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.", tellChests: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
+      ready: "Climb on when you're ready.", go: "Climb on",
+    },
+  },
+};
+/** Whatever stands in an area in the Waystone's place, by the area; and by the name it is saved under. */
+export const rowIn = (area) => Object.values(PLACES).find((r) => r.area === area) || (Object.hasOwn(CALM, area || "") ? CALM[area] : null);
+export const rowOf = (id) => (Object.hasOwn(PLACES, id || "") ? PLACES[id] : Object.hasOwn(CALM, id || "") ? CALM[id] : null);
 /** Its row's own name: the boss's, but for one a second area borrows (`boss` in the row says whose it is). */
 export const placeIdFor = (boss, area) => (boss && Object.keys(PLACES).find((id) => (PLACES[id].boss || id) === boss && PLACES[id].area === area)) || null;
 
@@ -875,14 +895,15 @@ const walker = { type: "grove", species: null };
 /** The area is made: does its guardian have a place of his own? Then his room and the road are laid under the map, and the
  * Waystone becomes his way in (its cards, its shield and what it pays stay as they are). */
 export function begin(a, boss, api) {
-  const row = placeFor(boss, a.area), way = a.things.find((t) => t.kind === "waystone");
-  if (!row || !way || a.calm || !Array.isArray(a.map.tiles)) return null;
+  const row = a.calm ? (Object.hasOwn(CALM, a.area) ? CALM[a.area] : null) : placeFor(boss, a.area), way = a.things.find((t) => t.kind === "waystone");
+  if (!row || !way || !Array.isArray(a.map.tiles)) return null;
   registerGround(a.ground, true); registerProps(a.ground, true); // (the grounds and props his place is made of; an area without the new art still shows none of them, advareas.js dressMap)
   const spot = row.way.at === "sea" ? bySea(a, way) : null;
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
   if (row.way.room) siteFor(a, way, row.way.room, row.way.solid);
+  if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
   if (spot) Object.assign(way, { x: spot.x, y: spot.y });
@@ -929,6 +950,18 @@ export function begin(a, boss, api) {
     if (row.way.light) a.hazard.lights.push({ x: way.x, y: way.y - 18, r: row.way.light, until: Infinity });
     for (const l of arena.p.lights) a.hazard.lights.push({ ...down(l, ya), r: l.r, until: Infinity });
   }
+  return a.place;
+}
+/** A place without a boss: only its way on, no rooms under the map. */
+function calmBegin(a, way, row) {
+  const map = a.map, gone = (map.props || []).filter((q) => q.adv === row.way.clear && q.landmark), here = { x: way.x, y: way.y };
+  if (gone.length) {
+    map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < q.w; k++) map.propTiles[q.y * map.cols + q.x + k] = null;
+    map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q));
+  }
+  way.way = row.way.look;
+  a.place = { row, boss: a.area, state: "way", t: 0, h0: a.height, floor0: map.floors ? map.floors.length : 1, arena: { p: {}, land: here, boss: here }, road: {}, ya: 0, yr: 0, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined: false, slim: true };
+  block(a, way, row.way.solid);
   return a.place;
 }
 /** A wide way in on the nearest clear ground to the Waystone's own spot that one can walk to from there: `half` tiles each side
@@ -1064,6 +1097,7 @@ function enter(a, t, events) {
 function mouthOf(a) {
   const p = a.place, w = a.things.find((t) => t.kind === "waystone"), ty = Math.floor((w.y - 6) / T);
   switch (p.row.enter) {
+    case "ride": return { x: w.x + 20, y: ty * T + 8, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "fall": return { x: w.x + HOLE.x, y: w.y + HOLE.y, r: HOLE.r, to: null };
     case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }
     case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
@@ -1180,6 +1214,15 @@ export function tick(a, h, events, api) {
     return true;
   }
   if (p.state === "open") return standsOpen(a, h, events, api);
+  if (p.state === "enter" && p.slim) { // (nobody to meet: on the way on, and the area ends)
+    if (!p.from) p.from = { x: m.x, y: m.y };
+    p.t = p.skip ? p.row.ends : p.t + h;
+    const q = along([p.from, { x: p.mouth.x, y: p.mouth.y + 2 }, { x: p.mouth.x, y: p.mouth.y - (p.row.climbs || 10) }], (p.t - STEPS[p.row.enter].go) / (p.row.walks || 0.6));
+    if (Math.abs(q.x - m.x) > 0.5) m.face = q.x < m.x ? -1 : 1;
+    m.x = q.x; m.y = q.y;
+    if (p.t >= p.row.ends && !p.done) { p.done = true; events.push({ kind: "place-fight", boss: p.boss }); api.finish(events); }
+    return true;
+  }
   if (p.state === "enter") {
     if (p.grabs && !p.skip && (p.g || 0) < GRAB.ends) { p.g = (p.g || 0) + h; if (p.g >= GRAB.ends) p.t = GRAB.on; return true; }
     const was = p.t, tide = !!p.path, late = tide ? SLIDE.more : 0;

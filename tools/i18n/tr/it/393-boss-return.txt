@@ -77,3 +77,13 @@ dc32a7b6 Il lago sotto il ghiaccio
 da2e91a5 Arrampicati sulla neve
 50beece1 Oltre il passo
 aee5bfde Pilastro di ghiaccio
+93ebd022 Accendendo le lanterne di Hollin
+1caca5ff Accendi le lanterne · {0} carte
+309f468f Lo scudo è attivo: rispondi a {0} carte per accendere le lanterne.
+4da0475f Le lanterne: {0} carte su {1}
+62c83855 Le lanterne {0}/{1}
+147dceed Le lanterne sono accese. Hollin è pronto a partire.
+dc2bdcd3 Trova il carro di Hollin
+1336b5fe Il carro di Hollin sa come uscire dalla nebbia. Accendi le sue lanterne e viaggia con lui.
+8a53e2fd Sali sul carro quando vuoi.
+d283d067 Sali sul carro

@@ -52,6 +52,7 @@ export const LOOK_ART = {
   tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1, foot: [48, 79] }, // (its mouth black, no cart in it)
   cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1, foot: [24, 38] }, // (empty, seen from behind)
   cartside: { file: "adventure/things/ride_cart_side.png", w: 48, h: 32, n: 1, foot: [23, 30] },
+  wagon: { file: "battle/terrain/prop_hollin_wagon.png", w: 64, h: 64, n: 4, ms: 240, foot: [32, 57] },
   icefall: { file: "adventure/things/ice_fall.png", w: 112, h: 112, n: 6, foot: [56, 106] }, // (whole, three of cracking, broken, open)
   roofhole: { file: "adventure/things/ice_roof_hole.png", w: 64, h: 96, n: 1, foot: [32, 90] },
   shelf: { file: "adventure/things/jar_shelf.png", w: 160, h: 104, n: 7, foot: [80, 100] }, // (shut and dark, shut and lit, three of sliding, two of standing open)
@@ -128,6 +129,12 @@ export const WAYS = {
     const p = more && more.adv && more.adv.place; if (!p || p.crossed || !p.guide) return;
     if (!p.open && p.state !== "enter" && near(more, t)) ring(g, R(t.x), R(t.y) + 6, now, 48);
   },
+  /** Hollin's wagon: a lantern lights with every card. Open it lies under whoever climbs on (lookGround). */
+  hollin_wagon(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place;
+    if (!(p && (p.open || p.state === "enter"))) wagon(g, x, y, clamp(t.got / Math.max(1, t.need)), now, want, more);
+    if (near(more, t)) ring(g, x, y + 3, now, 38);
+  },
   /** The frozen waterfall: cracked further with every third card. Open it lies under whoever walks in (lookGround). */
   ice_fall(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
@@ -156,6 +163,21 @@ function jarShelf(g, x, y, k, now, want, o = null) {
   if (!pic(g, "shelf", x, y, now, want, o == null ? 0 : o < 0.3 ? 1 : o < 1.5 ? 2 + Math.min(2, Math.floor((o - 0.3) / 0.4)) : 5 + (still() ? 0 : Math.floor(now / 520) % 2)) || o != null) return;
   const light = ([jx, jy, w = 13, h = 13], i) => { glow(g, x0 + jx + w / 2, y0 + jy + h / 2, w + 2, GLOWC, 0.3 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); g.drawImage(img, a.w + jx, jy, w, h, x0 + jx, y0 + jy, w, h); };
   JARS.slice(0, n).forEach(light); if (k >= 1) light(GREAT, 0);
+}
+/** The ten lanterns on Hollin's wagon as [x, y, w, h] in a frame of its picture, in the order they light. */
+const LANTERNS = [[0, 25, 7, 8], [57, 25, 7, 8], [9, 26, 9, 7], [50, 27, 4, 5], [17, 24, 6, 7], [42, 24, 6, 7], [23, 27, 4, 5], [36, 26, 6, 8], [29, 24, 6, 7], [0, 5, 10, 9]];
+const unlit = new WeakMap(), DARKER = { "255,255,255": [171, 148, 122], "251,255,134": [150, 108, 108], "249,194,43": [98, 85, 101], "247,150,23": [76, 62, 36], "251,185,84": [98, 85, 101], "230,144,78": [76, 62, 36] };
+function unlitOf(img) {
+  let c = unlit.get(img); if (c || typeof document === "undefined") return c;
+  c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const d = c.getContext("2d", { willReadFrequently: true }); d.drawImage(img, 0, 0);
+  for (let f = 0; f * 64 < img.width; f++) for (const [x, y, w, h] of LANTERNS) { const q = d.getImageData(f * 64 + x, y, w, h), D = q.data; for (let i = 0; i < D.length; i += 4) { const to = D[i + 3] && DARKER[`${D[i]},${D[i + 1]},${D[i + 2]}`]; if (to) [D[i], D[i + 1], D[i + 2]] = to; } d.putImageData(q, f * 64 + x, y); }
+  unlit.set(img, c); return c;
+}
+function wagon(g, x, y, k, now, want, more = null) {
+  const a = LOOK_ART.wagon, img = want(a.file); if (!img) return; const f = still() ? 0 : Math.floor(now / a.ms) % a.n, x0 = x - a.foot[0], y0 = y - a.foot[1], n = R(k * LANTERNS.length);
+  g.drawImage(n < LANTERNS.length ? unlitOf(img) || img : img, f * 64, 0, 64, 64, x0, y0, 64, 64);
+  LANTERNS.slice(0, n).forEach(([lx, ly, w, h], i) => { if (n < LANTERNS.length) g.drawImage(img, f * 64 + lx, ly, w, h, x0 + lx, y0 + ly, w, h); glow(g, x0 + lx + w / 2, y0 + ly + h / 2, 13, GLOWC, 0.32 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); });
+  if (n && more && more.adv && more.adv.shine) more.adv.shine.push({ x, y: y - 26, r: 30 + n * 6, k: 0.2 + 0.05 * n });
 }
 /** The frozen waterfall's picture `i`; with `o` (s since it began to break) its pieces come down. */
 function iceFall(g, x, y, i, now, want, o = null) {
@@ -433,6 +455,10 @@ export function lookGround(g, p, now, want, me) {
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
+  if (p.enter === "ride" && (p.open || p.state === "enter")) { // (whoever climbs on goes in at its door; then it rolls off into the fog)
+    const u = p.state === "enter" ? clamp((p.t - 1.05) / 1.6) : 0, dx = 210 * u * u; if (u && !still()) for (let i = 0; i < 6; i++) puff(g, p.way.x + dx - 26 - i * 9, p.way.y - 2 - (i % 3) * 2, 4 + i, FOG, 0.35 * (1 - i / 7));
+    wagon(g, R(p.way.x + dx), R(p.way.y) - (u && !still() ? Math.floor(now / 130) % 2 : 0), 1, now, want);
+  }
   if (p.enter === "icefall" && (p.open || p.state === "enter") && !p.crossed) { const o = p.open && p.state !== "enter" ? p.o : 9; iceFall(g, R(p.way.x), R(p.way.y), o < 0.3 ? 3 : o < 0.85 ? 4 : 5, now, want, o); }
   if (p.enter === "shelf" && (p.open || p.state === "enter") && !p.crossed) { const o = p.open && p.state !== "enter" ? p.o : 9; doorLight(g, R(p.way.x), R(p.way.y), clamp((o - 0.5) / 1)); jarShelf(g, R(p.way.x), R(p.way.y), 1, now, want, o); }
   if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
@@ -586,6 +612,11 @@ export const OVERS = {
     if (!p.down) glow(g, v.me.x, v.me.y - 20, 60 + 190 * clamp((p.t - 0.5) / 0.9), "#fbb954", 0.7 * clamp((p.t - 0.4) / 0.6));
     all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.55) : clamp((p.t - 1.1) / 0.42), "#fbb954");
   },
+  /** Hollin's wagon goes, and the fog closes behind it. */
+  ride(g, v, p, now, all) {
+    const k = clamp((p.t - 1.3) / 1.2); for (let i = 0; i < 18; i++) { const a = i * 2.4, r = 190 - 120 * k + (i % 5) * 16; soft(g, p.way.x + Math.cos(a) * r, p.way.y - 20 + Math.sin(a) * r * 0.8, 60 + (i % 3) * 20, FOG, 0.5 * k); }
+    all(clamp((p.t - 1.9) / 0.7), FOG);
+  },
   /** Into the dark behind the ice; blue as one comes out at the lake. */
   icefall(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.5) : clamp((p.t - 1.05) / 0.45), "#323353"); },
   /** After it, round the temple: its dust, and the dark between the rocks. */
@@ -618,6 +649,7 @@ export const OVERS = {
 };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
+  if (p.enter === "ride" && p.state === "enter") { const k = clamp((p.t - 0.7) / 0.3); return k ? { x: me.x, y: me.y, shrink: { k: 1 - 0.3 * k, a: 1 - k } } : null; } // (in at the wagon's door)
   if (p.climb && p.climb.into && !still()) { // (a hole narrower than a creature: it gets smaller and fades into it, and out of it on the other side)
     const [dx, dy] = p.climb.into, go = (from, to, k) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, shrink: { k: 1 - 0.6 * k, a: clamp(1 - (k - 0.45) / 0.45) } });
     if (!p.down) return go(me, { x: p.climb.at.x + dx, y: p.climb.at.y + dy }, clamp(p.t / (CLIMB.mid * 0.9)));

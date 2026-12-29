@@ -77,3 +77,13 @@ dc32a7b6 Ang lawa sa ilalim ng yelo
 da2e91a5 Akyatin ang niyebe
 50beece1 Sa kabila ng daanang-bundok
 aee5bfde Haliging yelo
+93ebd022 Sinisindihan ang mga parol ni Hollin
+1caca5ff Sindihan ang mga parol · {0} card
+309f468f Nakataas ang kalasag: sumagot ng {0} card para sindihan ang mga parol.
+4da0475f Mga parol: {0} sa {1} card
+62c83855 Mga parol {0}/{1}
+147dceed May sindi na ang mga parol. Handa nang umalis si Hollin.
+dc2bdcd3 Hanapin ang kariton ni Hollin
+1336b5fe Alam ng kariton ni Hollin ang daan palabas ng ulap. Sindihan ang mga parol nito at sumabay.
+8a53e2fd Sumakay kapag handa ka na.
+d283d067 Sumakay

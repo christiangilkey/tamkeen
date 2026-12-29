@@ -11,7 +11,7 @@ import { FORMAT } from "./advresume.js";
 import * as KEEP from "./advkeep.js";
 import { AREAS } from "./advareas.js";
 import { FOES, GUARDIANS } from "./advfoes.js";
-import { PLACES } from "./bossplaces.js";
+import { rowIn, rowOf } from "./bossplaces.js";
 import { getGame, saveGame } from "./game.js";
 export { after, endHere, forgetHere, runToGoOn, teamLeft } from "./advkeep.js";
 
@@ -32,8 +32,8 @@ export const keeper = (o) => KEEP.keeper({ game: getGame, saveGame, version: app
 export function whereOf(run) {
   const mid = run.mid && Number(run.mid.f) <= FORMAT ? run.mid : null;
   const way = mid && Array.isArray(mid.way) ? mid.way.map((n) => Math.max(0, Math.floor(Number(n) || 0))) : null;
-  const fight = mid && mid.fight, at = fight && (fight.mini ? Object.hasOwn(FOES, fight.mini) && FOES[fight.mini].name : Object.hasOwn(GUARDIANS, fight.boss) && GUARDIANS[fight.boss].name), door = mid && Object.hasOwn(PLACES, mid.door || "") ? PLACES[mid.door].way : null;
-  const row = feature("adv_boss_places") ? Object.values(PLACES).find((r) => r.area === run.area) : null; // (no Waystone there: its way in, in its own words)
+  const fight = mid && mid.fight, at = fight && (fight.mini ? Object.hasOwn(FOES, fight.mini) && FOES[fight.mini].name : Object.hasOwn(GUARDIANS, fight.boss) && GUARDIANS[fight.boss].name), door = mid && rowOf(mid.door) ? rowOf(mid.door).way : null;
+  const row = feature("adv_boss_places") ? rowIn(run.area) : null; // (no Waystone there: its way in, in its own words)
   const line = run.stage === "doors" ? t("On to the doors")
     : at ? t("At the boss: {0}", t(at))
     : door ? t(door.open)

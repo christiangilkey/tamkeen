@@ -30790,6 +30790,56 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "93ebd022",
+  "k": "Lighting Hollin's lanterns",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1caca5ff",
+  "k": "Light the lanterns · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "309f468f",
+  "k": "The shield is up: answer {0} cards to light the lanterns.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4da0475f",
+  "k": "The lanterns: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "62c83855",
+  "k": "The lanterns {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "147dceed",
+  "k": "The lanterns are lit. Hollin is ready to go.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dc2bdcd3",
+  "k": "Find Hollin's wagon",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1336b5fe",
+  "k": "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8a53e2fd",
+  "k": "Climb on when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d283d067",
+  "k": "Climb on",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "b53351fa",
   "k": "Plain papyrus",
   "f": "web/js/game/cardbacks.js"
