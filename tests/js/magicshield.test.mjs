@@ -35,5 +35,7 @@ test("behind its hidden switch: off, the teal ring, the raid's circle and the gu
   const ui = src("livebattle-ui.js"); assert.match(ui, /const DOMES = feature\("magic_shield"\) \? magicShields/); assert.match(ui, /if \(DOMES\) return;/); assert.match(ui, /const guard = !DOMES && has\("guard"\)/); assert.match(ui, /if \(DOMES\) domes\(now, put\);/);
   assert.match(src("adventure-draw.js"), /v\.me\.fainted \|\| MAGIC\) return;/);
   assert.match(ui, /cardOpen = !RAID && !b\.cardLive && /, "where the world goes on round a card the dome keeps to the shield's own seconds");
+  const things = ui.slice(ui.indexOf("function drawThings("), ui.indexOf("default: drawFlying(")), kinds = [...things.matchAll(/case (\d+):/g)].map((m) => m[1]);
+  assert.ok(kinds.length > 12); assert.deepEqual(kinds, [...new Set(kinds)], "each kind of thing has a number of its own (two branches once took 15: whoever was drawn after it vanished)");
   for (const f of ["battle.js", "livebattle.js", "advbattle.js", "crowdbattle.js"]) assert.doesNotMatch(src(f), /magicshield/, `${f}: no rule reads the picture`);
 });

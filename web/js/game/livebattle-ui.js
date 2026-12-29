@@ -1310,7 +1310,7 @@ export function runLiveBattle(setup, vocab) {
   const guards = (c) => !!c.statuses && c.statuses.some((s) => s.id === "guard");
   let domesAsked = "";
   function domes(now, put) {
-    const adv = v.adv, tell = (who, c, look, on, hit = false, right = false) => { const type = c.type || (look && look.type); DOMES.tell(who, { on, element: type, size: on ? domeSize(look) : "", hit, right }, now); if (DOMES.shows(who, now)) { put(c.y - 0.01, 15, { who, c }); put(c.y + 0.01, 16, { who, c }); } };
+    const adv = v.adv, tell = (who, c, look, on, hit = false, right = false) => { const type = c.type || (look && look.type); DOMES.tell(who, { on, element: type, size: on ? domeSize(look) : "", hit, right }, now); if (DOMES.shows(who, now)) { put(c.y - 0.01, 17, { who, c }); put(c.y + 0.01, 18, { who, c }); } };
     const cardOpen = !RAID && !b.cardLive && !!(v.quiz && v.quiz.card && v.quiz.side === "me"); // (alone, the world stands still round an open card: nothing can hit it)
     const mine = team("me"), f = mine[v.index.me], key = mine.map((q) => q.type).join(); if (domesAsked !== key) { domesAsked = key; for (const q of mine) DOMES.ahead(q.type, domeSize(q.look)); }
     if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
@@ -1366,7 +1366,7 @@ export function runLiveBattle(setup, vocab) {
         case 9: drawStone(o, now); break;
         case 10: case 11: case 12: case 13: case 15: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
         case 14: drawBreaking(o, now); break;
-        case 15: case 16: DOMES.draw(ctx, o.who, th.k === 15 ? "back" : "front", o.c.x, o.c.y, now, { k: BODY() }); break;
+        case 17: case 18: DOMES.draw(ctx, o.who, th.k === 17 ? "back" : "front", o.c.x, o.c.y, now, { k: BODY() }); break;
         default: drawFlying(o, now);
       }
     };
