@@ -12,7 +12,7 @@ globalThis.__lexiconTestKv = { get: async (k) => kvData.get(k), set: async (k, v
 const stub = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 const STUBS = {
   "./store.js": stub("export const kv = globalThis.__lexiconTestKv;"),
-  "./drive.js": stub("export async function gunzipJson(b) { return JSON.parse(new TextDecoder().decode(b)); }"),
+  "./drive.js": stub("export async function gunzipText(b) { return new TextDecoder().decode(b); }"),
   "./scanwords.js": stub("export const OCR_BYTES = {}; export const OCR_CORES = {}; export const ocrNames = () => [];"),
 };
 register(stub(`const S = ${JSON.stringify(STUBS)};
