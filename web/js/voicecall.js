@@ -93,8 +93,9 @@ export function fromPcm(bytes) {
   return out;
 }
 
-/** What a message from the AI holds: {ready, audio: [bytes], said, heard, interrupted, done, handle, leaving}. `heard`: the
- *  learner's own words, when the call asked for them. */
+/** What a message from the AI holds: {ready, audio: [bytes], said, heard, interrupted, written, done, handle, leaving}.
+ *  `heard`: the learner's own words, when the call asked for them. `written`: all the words of its turn have come (none come
+ *  after it); `done` follows only when the voice would have finished saying them. */
 export function readMessage(raw) {
   let m = raw;
   if (typeof raw === "string") { try { m = JSON.parse(raw); } catch { return null; } }
@@ -112,6 +113,7 @@ export function readMessage(raw) {
     said: String((c.outputTranscription && c.outputTranscription.text) || ""),
     heard: String((c.inputTranscription && c.inputTranscription.text) || ""),
     interrupted: !!c.interrupted,
+    written: !!c.generationComplete,
     done: !!c.turnComplete,
     handle: r && r.resumable !== false && r.newHandle ? String(r.newHandle) : "",
     leaving: !!m.goAway,
@@ -186,7 +188,7 @@ export function echoGate({ times = 2.2, floor = 0.03, keep = 4, hold = 8 } = {})
 
 /**
  * One call. `on`: what happens, for the screen: state(name) with "connecting", "talking", "lost" (trying again) or
- * "ended"; audio(bytes); said(text); interrupted(); turn() when the AI has finished a turn; usage(u); failed(kind); and with
+ * "ended"; audio(bytes); said(text); interrupted(); written() when all the words of a turn are here; turn() when the AI has finished saying it; usage(u); failed(kind); and with
  * `mine`, heard(text): what the learner said, in pieces, in no promised order with the rest (Google's reference says so).
  * `allowed`: the age check (callage.js), asked before every connection, the reconnecting ones too: without a yes there is
  * no connection, and the call fails with "age". It, `Socket`, `wait` and `stop` are the real ones unless a test gives others.
@@ -252,6 +254,7 @@ export function makeCall({ key, lang, prompt, mine = false, on = {}, allowed = c
     if (m.heard && mine) tell("heard", m.heard);
     if (m.said) { line += m.said; tell("said", m.said); }
     for (const a of m.audio) tell("audio", a);
+    if (m.written) tell("written");
     if (m.done) { tries = 0; endLine(); tell("turn"); } // (only now: a connection that opens and drops at once isn't tried for ever)
     if (m.leaving) leaving = true;
     if (leaving && (m.done || m.interrupted || m.leaving && !line)) changeOver();

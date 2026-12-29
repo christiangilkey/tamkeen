@@ -11965,11 +11965,6 @@
   "f": "web/js/components/livehelper.js"
  },
  {
-  "id": "31ed1264",
-  "k": "No ideas this time. They come again when your AI speaks.",
-  "f": "web/js/components/livehelper.js"
- },
- {
   "id": "0e768ec9",
   "k": "Your AI didn't answer ({0}), so these are Tamkeen's own ideas.",
   "f": "web/js/components/livehelper.js"
@@ -14892,6 +14887,11 @@
  {
   "id": "bc8c4128",
   "k": "Your words: {0}",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "31ed1264",
+  "k": "No ideas this time. They come again when your AI speaks.",
   "f": "web/js/components/voicecall.js"
  },
  {
