@@ -1,0 +1,864 @@
+# Adventure, creatures' legends, bosses, moves, card backs, fill-in: the lines of the big update, 2026-12-29 (machine-made)
+a729dfc1	Basa nga salog sa langob
+758500d2	Ngitngit nga mabaw
+8493a7f5	Basa nga lapad nga bato
+9653842e	Pula nga yuta
+4a5364fe	Danlog nga bato
+75a2217c	Uga nga suba
+e19e68fb	Nipis nga sapa
+9d194d88	Pula nga balas
+c947e94a	Salog nga bato sa hawanan
+696e7970	Salog sa templo
+9dd0136f	Salog sa pula nga langob
+d49a3fa3	Tubod nga linaw
+5d42c24d	Bungbong sa templo
+757afd86	Bungbong sa pula nga langob
+de28e4d0	Hawan nga yuta
+27dac88f	Koral nga natabonan og niyebe
+cf616674	Bandera nga may numero
+cbc03933	Pana nga tisa
+01e833e2	Kahoy sa kanyon
+f110fea5	Batan-ong kahoy sa kanyon
+f8865a98	Nalubag nga kahoy
+e81d7363	Sagbot nga sage
+e7df4172	Uga nga sagbot
+c74e299e	Tunokon nga tanom
+9eb867ad	Uga nga tikog
+5b738bc5	Hait nga bato
+c4b35235	Mga hait nga bato
+89993efa	Nagbalanse nga bato
+cfa805d6	Arko nga bato
+d28c9785	Pula nga dakong bato
+de6e9751	Pula nga bato
+730d0d4f	Ubos nga pula nga bato
+c6d67e61	Ugsok nga pasidaan
+c5043e3c	Karaang mga bukog
+747c7d53	Guba nga karomata
+3caae3b8	Ligid sa karomata
+e2f5e65c	Pundok nga bato sa dalan
+84cfd0ca	Pula nga estalagmita
+4d573114	Nahulog nga atop nga bato
+d435e12f	Uga nga mga gamot
+3772e22c	Kinulit nga poste
+f0149be5	Yahong-suga
+e451721e	Nahulog nga bloke
+20b768dc	Naputol nga haligi
+0cfc8f27	Dugay nang bugnaw nga kampo
+d4cbadf5	Dabokan sa templo
+4a8f1e63	Kulon nga lapok
+46672fcc	Bangko nga bato
+905c5221	Ang altar sa templo
+103d0b0a	Poste sa dalan
+57421536	Pundok nga bato sa niyebe
+a30ffae7	Bato nga timaan, napapas na ang ngalan
+8312ffdd	Ang timaan sa agianan
+6ac16b78	Bato nga may niyebe sa tumoy
+57033862	Bato nga pangpang nga may niyebe
+5a02e1ee	Dakong bato nga may niyebe
+76ce5b46	Nagyelo nga sagbot
+045dcd26	Pino nga may yelo
+5f82f1df	Sprus nga may yelo
+51b89bf0	Nalubong nga abeto
+34534d2c	Kahoy nga giputos og yelo
+96343d78	Batan-ong kahoy nga may yelo
+b49ab4fd	Troso nga may yelo
+420c8573	Cíbola
+0e4b248e	ang siyudad nga ilang gipangita apan wala makit-i
+2871d365	hangin sa kanyon, nipis nga sapa ibabaw sa mga bato
+df904d33	Taas nga agianan
+48eb92b4	ang dalan nga gikanaogan sa gabon
+7033737a	hangin sa agianan, niyebe nga midalin-as sa sanga
+e39f9c57	Sunod-sunod nga epekto
+b885e31b	Pagbilin og marka sa usa ka lihok, unya pabuthi gamit ang lain.
+43192410	Hinulaman nga Lukso
+cfde09e1	Mohulog siya sa sabwag sa tinta diha nimo. Gawas sa lingin, ug hunahunaa kinsay nagbuhat ani kaniadto.
+6197a658	Hinulaman nga Pana
+efc30683	Ang tinta molupad sa linya padulong nimo. Likay, o hinumdumi unsay makapugong sa pana.
+7bbd0834	Palong ang Suga
+775513d2	Mosaka ang tinta sa tibuok hawanan, gawas sa may banga pang nagsiga. Adto sa kahayag niini.
+64ffe99a	Kabalo ka ato. Milupad pauli ang usa ka pulong!
+40b07998	Nanurok nga Kristal
+08255c6d	Manurok ang kristal sa linya padulong nimo. Likay, o ambaki.
+babc3885	Buhii ang Kangitngit
+c05b1a9c	Maabli ang kabhang ug tabonan sa kangitngit ang salog, gawas sa palibot sa suga. Adto sa suga.
+16458543	Luwas sa kahayag, ug naliki ang kabhang niini!
+46419853	Nagdilaab nga Lukso
+b75d6820	Molukso siya diha nimo. Gawas sa lingin: tindog una sa alisngaw, ug didto siya mohulog.
+38ac421d	Nangahulog nga Baga
+b2f4cf8b	Ang baga mahulog nga lingin palibot nimo. Halin.
+8f27db0f	Gipalong sa alisngaw ang iyang kalayo. Karon na!
+8d4296fa	Pana sa Suga
+2b9c9eb3	Molabay siya og pana sa linya. Saloon kini sa sungkod ug ibalik kaniya: tindog sa luyo niini.
+900d54ab	Gitawag nga Kilat
+037c420e	Ang kilat mohulog nga lingin, usa diha nimo. Halin.
+eedda964	Gilabay nga Sungkod
+8c07c7f7	Molabay siya og puthaw nga sungkod diha nimo. Likay: magpabilin kining nagtindog ug mosalo sa pana.
+c4bfe22f	Gibalik sa sungkod ang iyang pana! Adto sa luyo sa lain.
+67d4ec79	Bug-at nga Tamak
+19c03050	Iisa niini ang taas nga tiil ibabaw nimo, unya ihulog. Gawas sa marka, ug bantayi ang liki nga molapas.
+d8de8fb5	Liki sa Yuta
+49dd44d8	May liki nga modagan gikan sa tamak. Ambaki, o likay sa kilid.
+a59d2574	Taas nga Silhig
+9186579d	Iatras niini ang usa ka bukton ug iguyod nga ubos sa atubangan. Ambaki, o atras.
+c0e3f1f3	Nagligid nga Plato
+dcdda23d	Tangtangon niini ang plato sa dughan ug paligiron sa linya. Ambaki o likay: mobalik kini sa samang dalan.
+0ab9a8de	Balik sa Plato
+a6739c7c	Mobalik ang plato sa iyang giagian. Layo sa linya.
+e85d0427	Nagligid nga Hagdan
+5ccb33fd	Duha ka hagdan ang mabugto ug moligid, dagkong bloke una. Tindog sa tunga, o gawas gyud.
+d8f5dc26	Misiga ang karaang mga pulong. Basaha kini ngadto kaniya!
+c9d56f22	Nadungog niya ang matag pulong. Makapahulay na siya.
+a8727fa2	Makapahulay na siya.
+058c0f46	Buta nga Hampak
+60456217	Mohulog kini diin ka niya kataposang nadungog. Ayaw na didto.
+b476f2de	Buta nga Daro
+d6e83bbd	Modasmag kini sa linya padulong sa kataposang tingog nga nadungog. Likay, o ambaki.
+a279230f	Nangitang Hunghong
+156818c5	Nawala ka niya, busa usa ka singsing sa mga pulong ang mokatap aron hikapon ka. Agi sa lungag, o ambaki.
+7a5c32f8	Dili ka niya makita, madungog ra. Atake, unya layo!
+f4722da4	Lukso sa Katunga
+78e1efdb	Molukso kini lapas nimo padulong sa iyang katunga. Gawas sa tunga nila ug magbanggaay sila.
+f1479de8	Usa ka Taas nga Bukton
+35983447	Hampak sa taas niyang bukton. Atras, o liko palibot.
+857bdf47	Tulo sa Gabon
+580492e6	Ang gabon mohulog sa dagkong tulo, usa diha nimo. Halin.
+c861c0a4	Nagbanggaay sila. Karon na!
+6e9d7fe5	Papasa
+495b28ee	Papason niini ang salog nga imong gitindogan. Gawas, unya balik sa lungag: molanog ang imong isulat didto.
+30830284	Hapak Paubos
+4e9173b0	Alsahon niini ang pilo nga imong gitindogan ug ihapak. Balhin sa laing pilo, unya sulat sa iyang gipapas.
+973df7a2	Milanog ang imong pulong, ug nasulat kaduha!
+9195f0fa	Imong Kaugalingong Tira
+ffbe56f5	Ibalik niya ang imong atake sa usa ka linya. Likay.
+3f17721b	Imong Kaugalingong Daro
+1d3f7f02	Modaro siya nimo sama sa imong pagdaro. Gawas sa linya.
+5017bb2b	Imong Kaugalingong Silhig
+0f681819	Mohampak siya sa atubangan sama nimo. Atras, o adto sa iyang luyo.
+67db5928	Imong Kaugalingong Lukso
+50621ea9	Molukso siya diha nimo. Gawas sa lingin.
+db48a4e1	Sampinit nga Tunokon
+a6c66bc6	Sampinit ra diay, ug mibuto og mga tunok. Gawas sa lingin.
+373fab37	Kabisado na niya kanang atake. Sulayi ang lain.
+df06cf5a	Gitan-aw ka niya, ug nahimong ikaw!
+f0d2f672	Duha na mo!
+fb44a779	Duha na mo! Ang sampinit ra ang may anino. Ang lain mao siya.
+1f548ef4	Nakit-an nimo siya! Karon, samtang nalipong!
+d21e46ab	Sampinit ra! Siya ang walay anino, diin manurok ang mga tunok.
+d6c30192	Migawas ang tinuod niyang nawong. Igoa na!
+a08ed478	Gihapak nga Pultahan
+00642bb3	Alsahon niini ang pultahan ug ihapak diha nimo. Gawas sa lingin.
+a64a0b49	Nagligid nga Baril
+3c1c616c	May baril nga moligid sa linya padulong nimo. Likay, o ambaki.
+bdac0887	Duso sa Taming
+dd5d4299	Iduso niini ang taming sa atubangan. Atras, o liko.
+2b3cec73	Guba nga Alarma
+b18c2591	Mobuga og saba ang budyong sa atubangan. Likay sa kilid.
+bef070cc	Nanabsik nga Aligato
+af9a782c	Manabsik ang aligato nga lingin, usa diha nimo. Halin.
+5c7e9cbc	Kahadlok nga Pagbuto
+2ac53fe4	Sa kahadlok, mobuto kini. Gawas sa lingin, o ambak.
+8cc39da8	Natangtang ang usa! Sunod na pud.
+e3d3e9bb	Lukso sa Baybayon
+500bfe38	Mosalom kini, unya molukso diha nimo. Tindog sa uga nga balas ug gawas sa lingin: dili kini makabalik nga mag-inusara.
+c28dd86c	Nasangyad kini sa balas. Karon na!
+8b89778f	Ablihi ang dakong kaban · {0} ka letra + 1 ka card
+8d48862e	Bungkaga ang selyo sa bodega · 1 ka card
+b64e856d	Tubag sa altar sa pulong · 1 ka card
+e33aab41	Basaha ang karaang sinulat · 1 ka card
+da5bd307	Lingkod sa mga yahong
+1d234920	Tan-awa ang puwesto
+31c6e4fe	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang dakong kaban.
+04316324	Nakaalsa ang taming: tubaga ang usa ka card aron mabungkag ang selyo sa bodega.
+33ac6ff3	Nakaalsa ang taming: tubaga ang usa ka card sa altar sa pulong.
+aa828649	Nakaalsa ang taming: basaha kaniya ang mga pulong.
+f8720593	Tubaga ang {0} ka card, ug imo na.
+d3fba343	Puwesto: tubaga ang {0} ka card
+0384d608	Puwesto: {0} sa {1}
+ea4f8264	Moduko kini aron madunggan ka.
+78baebfc	Kalayo
+4d78ec7d	Gamot
+45bfc012	Aligato
+f43978bd	Lana
+2baefb43	Ang yano nga atake mokatag sa anaa sa kaaway ngadto sa ubang duol.
+7ff440de	Dilaab
+dddd8df1	Lana ug kalayo: mobuto ang siga, ug padayon nga mosunog.
+67498295	Kuryente
+3c60cf60	Tubig ug aligato: nalisang, ug molukso sa matag basa nga kaaway nga duol.
+dfe39b5b	Tubig ug kalayo: panganod. Ang mga kaaway sa sulod dili makaigo sa sunod nga atake.
+d64aa207	Abog ug tubig: lapok nga makapahinay sa moagi.
+745b5a48	Bildo
+bcf7adbf	Abog ug kalayo: brital. Ang sunod nga igo mas kusog og tunga.
+2a88a40d	Gamot ug tubig: pugngan sa gamot ang matag kaaway nga duol.
+3cc9f244	Sunog sa sagbot
+fb853403	Gamot ug kalayo: mokatay sa duha ka pinakaduol nga kaaway.
+b6248223	Silaw
+393b075a	Lana ug aligato: masilaw ang mga kaaway nga duol.
+2c7e55c8	Alkitran
+e335ac8c	Lana ug abog: papilit nga dapit nga pinakadugay magsiga.
+35780b1b	Tabangi si {0} makahinumdom · 1 ka card
+6fc9c61a	Tabangi si {0} makahinumdom · {1} ka card
+3a738cc1	Nakaalsa ang taming: matag card nga imong tubagon mouli og usa ka pulong kang {0}.
+8cc282e0	Tubaga ang {0} ka card aron mauli ang mga pulong.
+3cbbb4ba	{0} sa {1} ka pulong ang nakabalik
+463208b5	Kauban nimo si {0}: modagan ug mobunal og pala sa pan.
+7b1e05bf	Kauban nimo si {0}: molambuyog og bato gikan sa imong luyo.
+64946c1f	Kauban nimo si {0}: ang hayag nga parol makapasipyat sa kaaway ug mopakita sa tinago.
+692652e3	May nanuktok ilalom sa yuta. Hunong ibabaw aron magkalot.
+ca472271	Usa ka Muffle sa tangkal.
+cc70d0de	Usa ka Muffle sa tangkal. Pildiha ang mga guwardiya.
+ac935ac8	Si {0} ni, apan nawala na ang mga pulong.
+cba7a889	Wala na ang mga guwardiya. Nakalimot si {0} sa pulong nga moabli sa tangkal.
+285e9afd	Nahinumdom si {0} sa dalan pauli, ug gibilinan ka og {1} ka nagkatag nga letra.
+88c83aa4	Till
+a6d41fac	Biel
+7d2eea36	Siraj
+4dfb5ceb	Bag-ong likod sa imong battle card: {0}. Isul-ob sa Bisti-i.
+fac54525	1 ka tinuod nga card ang natubag
+027e5c2c	1 ka kaaway ang napildi
+fe017c7a	1 na lang ka nagkatag nga letra
+bebe2fd8	1 ka nagkatag nga letra
+bbba8413	Nakit-an
+45ca0355	Atake gihapon
+fbef767d	Palayo
+46c3c73c	Asa nga atake ni ibutang?
+a7e1acca	Magpabilin ni niining puwestoha kon mag-ilis ka og linalang.
+e34edbcc	May gamayng suga nga miabot. Sunda.
+5325cf8e	Dili pa: kadiyot lang.
+2c257b65	Nasilaw: sipyat!
+328a0ad9	Kanaog sa salog sa ubos.
+2d048bc6	Saka pag-usab.
+b5adcf26	Gitak-opan sa gabon ang dalan.
+a360f883	Miabot na si {0}, “{1}”!
+c9b95815	Bag-ong sunod-sunod nga epekto: {0}
+95c05077	Andam?
+cb8e4bf7	Pangitaa ang Bato sa Dalan
+ce934f81	Ang ubos nga galeriya
+32266e23	Ang linaw sa ubos
+d49156dc	Kanaog sa linaw sa ubos.
+bc22d980	Ang nalunopan nga hawanan
+e4003b8f	Kanaog sa nalunopan nga hawanan.
+e2233d17	Ang galeriya sa pagbasa
+805ef84c	Saka sa galeriya sa pagbasa.
+15803d9d	Kanaog balik.
+67e29020	Naa sa salog sa taas ang Bato sa Dalan.
+574a6121	Naa sa salog sa ubos ang Bato sa Dalan.
+be53ed60	Cantero
+fe26c166	Canto
+db9e375d	El Testigo
+0b2f02d3	ang saksi
+dc9f7d8c	ang kantero
+dfd05375	usa ka pidaso sa bato, o usa ka awit
+cc1aa9cd	Kumo nga Bato
+4bab07d9	Ihapak niini ang dakong bukton sa atubangan. Ambaki, o atras.
+29cc3dd6	Gilabay nga Bukton
+ba95e6f6	Ibton niini ang kaugalingong bukton ug ilabay nimo. Gawas sa marka; unya tindog tupad sa bukton, aron dili niya mabawi.
+ca1a432a	Hulog-Lawas
+2be01f1e	Wala nay bukton, busa moambak ug mohulog nga hapa. Ambak inig landing, o layo.
+24db0f6f	Lukso sa Tipik
+60e4474a	Usa ka naputol nga tipik ang molukso nimo. Likay.
+22ca08d8	Pabug-at nga tingga
+9b9a80bb	Usa ka atake ang 25% mas kusog
+e8aeac26	Gikan sa pukot sa pantalan. Kon asa gihigot, didto moigo.
+5d24be45	Nalikos nga spring
+15f7ee26	Usa ka atake ang 25% mas dali maandam pag-usab
+78932cf9	hulat × 0.75 matag kopya
+4a7f0b29	Gikan sa karaang orasan sa kuta. Dili pud kini makahulat.
+f7a4b23b	Lana sa suga
+47ec0a12	Usa ka atake ang mobilin og lana sa kaaway. Kalayo ang mopasiga
+7e36da59	Ang nahibilin sa lata sa tigdagkot. Dugay na kining naghulat og siga.
+dff9006c	Taga
+ae2ccba1	Usa ka atake ang mobira sa duol nga mga kaaway padulong sa naigo
+1160f552	Gibawog nga letrang J. Dili gyud kini maayo sa pangisda.
+8ba451b3	Matag tugpa mobilin og suga sulod sa 4 s; ang kaaway nga nagtindog niini masipyat sa sunod nga atake
+448ca961	Kopa ni Jamshid
+f9a37e98	Ang mga butang nga magamit mapadayag gikan sa doble kalayo, ug makita sa gamayng mapa ang duol nga mga sekreto
+307ac430	Ang tigulang hari sa mga sugilanong Persiano mitan-aw sa iyang kopa ug nakakita sa tibuok kalibotan. Kini mga usa ra ka milya ang kaya.
+4409ba82	Taklob sa suga sa Marid
+ef6b0ee2	Naminaw gihapon ang unos sa sulod.
+cafc2e2b	Pultahan nga bato tali sa duha ka poste. Asul nga suga ang nagsiga sa usa. Nawala ang suga sa lain.
+b7231b44	Nagsiga na og asul ang duha ka suga, ug naabli ang pultahan nga bato.
+71f9da0e	Poste nga may walay sulod nga kaw-it, diin dati may kampana. May agi sa kuko pasaka sa bato sa luyo.
+c325548b	Mibagting ang kampana. Sa pangpang sa taas, midalin-as ang niyebe gikan sa gamayng pultahan!
+3a674ea4	Mga yahong nga gilingin, nag-aso pa. Walay tawo dinhi. May nagkatawa.
+850ac413	Kon magsul-ob ka sa kalo, makita nimo sila! Gusto silang makigbaylo.
+fe0ae116	Tubod nga nahimong ngitngit ug pait. May kurba nga lungag sa ngilit.
+cd2f9d2e	Haom ang sungay, ug mitin-aw ang tubig. Miinom ang tibuok team ug nabag-ohan.
+0c5e1ae4	Dakong bayanan sa tambol nga walay panit, sa lingin sa mga nasunog nga bato.
+280e4872	Midahunog ang tambol, ug mitubag ang dalugdog. May mikanaog sa lingin!
+97d2c73b	Mihilayo ang dalugdog. Duha ka dakong kaban ang nagtindog diin kini miigo!
+8e2840b7	Lingin nga linaw nga walay hunong og puno: may tubig nga mosulod sa lungag sa kilid.
+f268367e	Haom ang tapon. Milubog ang tubig, ug puno og nagkatag nga letra ang ilalom!
+698d3ef9	Ubos nga pultahan nga puthaw nga may duha ka buslot sa yawi, usa sa matag tumoy.
+7cfea989	Dungan nga milisang ang duha ka tumoy. Sa luyo, may dalan nga nagpadayon: hulaton ka niini human sa Bato sa Dalan.
+dfa8116c	Dungan nga milisang ang duha ka tumoy. Sa luyo sa pultahan: usa ka karaang bodega!
+1c675a8e	Ang siyudad nga ilang gipangita.
+c36524d8	Ang dalan nga gikanaogan sa gabon.
+c9ce63a7	Amphisbaena
+6778e728	Doble nga yawi
+813f0880	Berde nga yawi nga may ngipon sa duha ka tumoy! May ablihan kini nga duha ang trangka.
+4bb65a98	Dasmag
+1382196c	Modiretso og tuka ang gising nga ulo. Likay, o lukso.
+14b34a5d	Silhig sa Likos
+b3162e47	Mokisikisi ang tunga niini. Layo sa mga likos samtang moagi.
+2f4d0c00	Bugnaw nga Lala
+c1ba2aa9	Moluwa ang gising nga ulo. Halin sa mga marka.
+48fa575b	Ligid-Singsing
+a1e299a8	Paakon niini ang kaugalingong liog ug moligid. Gawas sa linya: mohunong kini nga duol nimo ang natulog nga ulo.
+b948eed1	Libot ug igoa ang natulog nga ulo: momata kini ug paakon ang lain!
+98e9e5fc	Sipaa ang isda ngadto sa baba niini, unya gawas sa salog sa linaw!
+aeeb81ca	Berberoka
+77f663f0	Tapon nga tikog
+ec237196	Tapon nga hinabol nga tikog, nagtulo pa! Haom sa lingin nga lungag.
+ce449257	Sagpa sa Lapok
+31d18b67	Mohulog ang taas ug basa nga bukton tupad niini. Atras, o lukso.
+342f6b95	Labay sa Lapok
+93399619	Molabay kini og lapok. Halin sa mga marka.
+77daeceb	Ang Baha
+24592723	Ibuga niini ang tanang tubig nga giinom sa salog sa linaw. Gawas didto; lukso kon naulahi ka.
+f9042d96	Bluecap
+6569d845	Asul nga parol
+277c0612	Suga nga asul ang siga! Gusto niini motupad sa parehas niya.
+468fa3ec	Dagan sa Batya
+86a89a59	May puno nga batya nga moligid gikan sa suga. Gawas sa linya, o ambaki.
+cb129b08	Labay-Piko
+9ff5ca8b	Manglupad nga nagtuyok ang mga piko. Halin sa mga marka.
+cf2af0a5	Manuktok una kini: kanunay kining mopasidaan. Unya mahulog ang atop sa mga marka.
+afddf095	Nagtago ang siga sa mga suga. Igoa ang asul, ug mapalong kana nga suga!
+11bced93	Ngitngit na ang tanang laing suga. Wala na kiniy kaadtoan. Karon na!
+a0e30490	Dahu
+24b44fba	Kampana sa pangpang
+60507800	Napislat nga kampana sa kanding! Ibitay sa saktong dapit ug motingog pag-usab.
+2de0419f	Daro-Singsing
+f3c2c976	Biyaan niini ang lingin ug modagan sa tunga. Gawas sa linya, o ambaki.
+abb67afc	Sipa-Bato
+ae2224cd	Manipa kini og bato pasulod samtang nagdagan. Halin sa mga marka.
+5650f6a8	Dili kini makaliko. Dagan pagawas sa lingin niya!
+3912d1b0	Misulay pagliko, ug gibudhian sa mubo nga mga tiil. Karon na!
+ff30710d	Karkadann
+0feebb74	Naputol nga sungay
+0454d978	Tumoy sa dakong sungay! Matud pa, makalimpyo sa hugaw nga tubig.
+223df404	Daro-Sungay
+a52aeafa	Iduko niini ang sungay ug modasmag og taas ug diretso. Likay nga may nagtindog nga bato sa imong luyo.
+af94a3b4	Motindog kini ug mohapak og kusog. Atras, o lukso.
+0abedf7a	Kaykay-Yuta
+98eed2a3	Iguyod niini ang sungay ug molabay og init nga bato sa atubangan. Adto sa kilid niya.
+8fa098ae	Ipahulog niya ang nagtindog nga mga bato: padasmaga siya niini!
+ae60d41c	Dokkaebi
+17ad4dd7	Kui
+153e4609	Katingad-an nga kalo
+00dda935	Katingad-an nga daang kalo! Isul-ob, ug makita nimo kinsa pay nagtago.
+3761ad0e	Tambol nga panit
+467a4ee0	Tambol nga abohon-asul nga panit! Tubagon kini sa dalugdog sa usa ka dapit.
+0573713b	Labay nga Dili Makita
+8b79eca2	Moabot nimo ang iyang mga agi ug manggunit. Gawas sa lingin: matumba kini, ug moligid ang kalo.
+a95c9e43	Tawag-Bato
+60f2ce42	Manuktok kini sa yuta, ug mangambak ang mga bato. Halin sa mga marka.
+689675a0	Hapak-Bunal
+d8e2618e	Ihapak niini ang bunal sa bisan kinsa nga naa sa taliwala niya ug sa kalo. Gawas sa lingin.
+18f6ae66	Lukso-Dalugdog
+ec43e037	Molukso kini sa marka. Gawas, ug andam sa pag-ambak inig tugpa niini.
+d9b431b5	Singsing-Tambol
+165a922a	Matag tugpa mopadala og dalugdog sa yuta. Ayaw pahikap.
+a760edc5	Ngulob sa Ulan
+1992267b	Pun-on niini ang dughan ug mongulob og ulan. Ambaki, o adto sa kilid niya.
+51c193e9	Tawag-Ulan
+85c63ef2	Tawagon niini ang unos. Halin sa mga marka.
+6cd8186c	Tamaki ang pinakabag-o niyang agi, likay, ug kuhaa ang kalo!
+6b057eb1	Dalugdog ang iyang tunob. Kinahanglan naa ka sa hangin inig abot sa matag singsing!
+09005a9a	Dalugdog ang iyang tunob. Lusot sa lungag sa matag singsing!
+44a6ea04	Alicanto
+a07d2b2b	Bulawan nga balhibo
+7fe5c784	Bulawan nga balhibo! Mas mosidlak kini duol sa butang nga natago sa bato.
+5f7d6c51	Daro-Bulawan
+dfe2f240	Iduko niini ang ulo ug modagan diretso nimo, gibukhad ang pako. Ambaki o gawas sa linya.
+598bb3e3	Kapakapa
+9fc98e9b	Ikapakapa niini ang duha ka pako ug ilabay ka. Ambaki, o adto sa luyo.
+62f0c81a	Luwa-Mina
+1ccc4f9e	Sa sobrang busog, moubo kini og init nga mina sa hangin. Halin sa mga marka, unya igoa samtang nagkamang.
+a4bddeb4	Gigutom kini. Pasagdi nga mokaon hangtod halos dili makalakaw!
+cf2876bf	Sobra ra ang gikaon aron makadagan. Karon na!
+7b41122e	Nakugang nimo kini palayo sa bulawan. Pakan-a!
+2c055121	Nagbayad sa puwesto
+57ad440e	Gi-uli ang mga pulong sa Muffle
+463d4550	Nabaligya na!
+a90cf3d3	Nakabalik na ang mga pulong.
+c6298ff8	Na-save ang run. Ipadayon sa Sangka, ilalom sa Panimpalad.
+48479bfa	Dili mabalik kining dapita sama sa imong gibilin, busa magsugod pag-usab. Imo gihapon ang tanan.
+397514b9	Gipadayon sa laing dapit kining run. Ipadayon sa Sangka, ilalom sa Panimpalad.
+2d058b25	Mata na ang tigbantay
+fd267fba	Sa sinugdanan niini
+2aac3bfc	Na-save na. Makabalik ka ug makapadayon bisan kanus-a.
+3b60b11d	Biya ug i-save
+21eb7eff	Tapusa ang run
+86c68c1c	Tapuson ang run?
+e8325aea	Dili na ni mapadayon. Naa gihapon sa Libro sa mga Butang ang imong nakit-an, ug maihap gihapon sa imong mga pulong ang mga card nga imong natubag.
+3ad8e363	Magsugod og bag-ong run?
+2ae024ae	Matapos ang imong na-save nga run.
+b60f391b	Ipadayon ang run
+fbe66179	Na-save sa mas bag-ong bersyon
+7a0d4664	Na-save kining run sa mas bag-ong bersyon sa Tamkeen. I-update ang app aron makapadayon.
+bab4a71a	Sugdi pag-usab kining dapita dala ang tanan nimong butang
+3e8e0342	Upat ka selyo nga bato, ug bato nga gikulitan sa ilang han-ay. Hikapa sumala sa han-ay.
+d0d2fa1c	Misiga ang selyo nga bato.
+98251cc8	Dili pa kana ang sunod. Tan-awa ang bato ug sulayi ang lain.
+b8908abc	Misiga na ang upat ka selyo. Migaling ang bato, ug abli na ang pultahan sa bodega.
+d8068756	Bugnaw nga kampo, dugay na gibiyaan. Dunay nangita niining dapita.
+1496a295	Ilalom sa habol: usa ka bag, ug mapa nga may marka sa templo.
+1cd1e580	Pultahan nga may lungag nga porma og balhibo. May kinahanglan ibutang didto.
+e63b16b6	Haom ang bulawan nga balhibo. Naabli ang pultahan.
+28832c8b	May mga gull nga nagsugod og libot ibabaw sa usa ka dapit sa baybayon.
+3488f03c	Naglibot ang mga gull gyud sa imong ibabaw.
+fbd897c4	Nagkatag ang mga gull. Bag diay ang ilang gilibotan.
+850e0634	May nagdagkot og suga sa baybayon.
+17d1e47c	Malinawon nga nagsiga ang suga. May butang ilalom niini.
+f7895d93	Tupad sa suga: usa ka bag, gibilin para sa moabot.
+6ba161aa	May mga petalo nga nangahulog nga lingin sa tanaman.
+f0895927	Mangahulog ang mga petalo palibot niining dapita.
+3624a2ba	Sa tunga sa lingin sa mga petalo: usa ka bag.
+0b9ff37c	May mga baki nga nagsugod og kanta sa tanaman.
+f671443d	Kusog ang mga baki dinhi.
+9c4fff22	Mihilom ang mga baki. Naglingkod diay sila palibot sa usa ka bag.
+48d0b87a	May suga nga misiga sa agianan: senyas sa magpapanaw.
+bd8a5414	Nag-ugoy sa hangin ang suga. May butang ilalom niini.
+fd91dfb5	Ilalom sa suga: usa ka bag, gibilin para sa sunod.
+7457ada8	May naglihok ilalom sa niyebe sa agianan.
+65fac51b	Naglihok ang niyebe dinhi.
+b44cbd07	Nahulog ang niyebe gikan sa nalubong nga bag.
+b16b08c0	Misidlak ang bulawan sa atop sa templo. Ang kahayag miigo sa kanyon.
+ec031c64	Hayag ang yuta dinhi sa bulawan nga kahayag.
+118a14d6	Diin miigo ang bulawan nga kahayag: usa ka bag.
+5ee53c79	Anino sa dakong langgam ang naglibot sa usa ka dapit sa kanyon.
+beef67b1	Miagi ang anino gyud sa imong ibabaw.
+a4d84e25	Midalin-as palayo ang anino. May bag diin kini naglibot.
+59f9c56d	Milingi ang ulo sa karaang estatwa. Unsay iyang gitan-aw?
+7db774b0	Mao ni ang gibantayan sa estatwa: usa ka bag!
+fc6c2157	Lingin sa mga tunob, lalom. May naglibot niining batoha, balik-balik.
+0560357f	Mosiga ang mga tunob samtang maglakaw ka.
+9bf05375	Tulo ka libot, ug gihatag sa bato ang iyang bag.
+fd0deab5	Usa ka puyot nga piot kaayo. Murag maminaw kon motubag ka og card.
+6e7bb002	Mibukhad pa gamay ang puyot.
+8801c3e0	Mibukhad ang puyot: may bag sa sulod!
+f971dc8a	Migaling pakilid ang bato. May lawak sa luyo!
+e9f8dc32	Karaang karatula nga may pala, ug usa ka pulong.
+7653eec5	Sakto ang pala: may bag nga nalubong dinhi!
+30c0ed67	Puwesto sa Dokkaebi
+9555b58c	Naa ra: ang Bato sa Dalan!
+c59dc99b	Karaang mga bato sa dalan. Nagdagan sa unahan ang ilang kahayag.
+d25df6e8	Mikusog ang hagong sa Bato sa Dalan. Sunda ang tingog.
+f988386c	Naa na sa imong mapa ang Bato sa Dalan.
+a1d0b978	"{0}!" Gitudlo sa Muffle ang dalan.
+1e45429a	"{0}!" ({1}) Gitudlo sa Muffle ang dalan.
+2d2b547e	Walay naa dinhi. Ingon ang karatula: {0}.
+16a96d1d	Walay naa dinhi. Ang {0} nagpasabot og {1}.
+7ce3a942	May natulog diay didto!
+c68c458c	May pulong nga gikulit sa bungbong: {0}.
+6336598b	May pulong nga gikulit sa bungbong: {0}. Buot ipasabot, {1}.
+4aa42c8d	Puwesto nga gisirad-an. May tawo sa sulod, apan walay motubag.
+7d76cc1e	Sa puwesto, mikalagkag pasaka ang tabil.
+7a8a358a	Sa imong luyo, may tabil nga mikalagkag pasaka.
+6a516674	Init nga sabaw: nabag-ohan ang tibuok team.
+edd1574a	Baylo
+ad5a3e80	Kuhaon nila ang usa sa imo ug hatagan ka og lain. Usa ka baylo, unya mobiya sila.
+bd5b9829	Tag-usa. Aduna kay {0} ka nagkatag nga letra.
+91bb622f	Init nga sabaw
+37f4bdae	Mobalik dayon ang {0}% sa kusog sa tibuok team
+915a9fad	Para sa imong {0} + {1} ka card
+c0a12043	{0} ka letra + {1} ka card · kulang pa og {2} ka letra
+862e637d	{0} ka letra + {1} ka card
+d2eb596f	Tira nga latigo
+13515d20	Tira nga tamak
+30e76f8b	Tira nga kuryente
+a7297562	Tira nga balod
+f625f8d8	Tira nga hanaw
+ab2fca2c	Tira nga lukso
+13b2586a	Tira nga anod
+f958f54b	Labay-tuyok
+404a9bcd	Tigom-bola
+3312426f	Alsa-bola
+0cb9f29d	Tawag-langit
+c6acb7f9	Bunal sa yuta
+bf2a2c5d	Atras-dalin
+88fafc4b	Silhig-paypay
+1142c25d	Silhig-huyop
+8bf13cba	Buto pataas
+537612eb	Tugpa
+d0b7d9c9	Ipadayon ang run · {0}
+0fb032e2	May libreng atake nga naghulat
+d4ae2846	1 ka card ang natubag sa away
+b964eafe	Persia, ang Iran karon
+ba3e296b	Ang huma mao ang pinakaswerte nga langgam sa karaang mga sugilanong Persiano. Dili gyud kini motugpa: tibuok kinabuhi kini sa taas kaayo nga walay makakita og tarong. Kon moagi nimo ang iyang anino, padulong ang swerte, ug sumala sa usa ka sugilanon, mahimo pa kang hari. Sa ubang bersyon, maabo kini matag pipila ka gatos ka tuig, unya mobangon sama sa bag-o.
+edfb99d7	Ang imong Huma naa usab sa kalayo gikan sa maong mga sugilanon. Dili sama sa langgam sa istorya, motugpa kini para nimo.
+07b147c4	Ang Pyrenees, Catalonia ug Andorra
+e713af61	Gagmay kaayo ang mga minairon, linibo ang masulod sa usa ka sudlanan og dagom. Ablihi ang taklob ug mangagawas sila nga nagsinggit: unsay among buhaton, unsay among isulti? Kinahanglan andam ang trabaho, kay kon wala, batokan nila ang tag-iya. Sumala sa usa ka sugilanon, may nakuyawan ug gisugo sila pagtapok sa tanang bato, mao nga may dagkong pundok sa bato sa ubang bahin sa Pyrenees.
+5425ceb1	Ang imo nag-ilis na sa sudlanan og dagom og headphones, apan nangita gihapon og buhaton.
+8badc8f9	Asturias, amihanang Spain
+84fe2f15	Ang cuélebre usa ka bitin nga may pako nga nagpuyo sa mga langob ug tubod ug nagbantay sa tinagong bulawan. Samtang motigulang, mobaga ang himbis, hangtod ang tutunlan na lang ang masamdan. Magbilin og pagkaon ang mga tawo nga duol aron dili kini masuko. Sumala sa usa ka sugilanon, kon tigulang na kaayo, molupad kini sa layong dagat ug magbantay sa bahandi sa ilalom.
+4ef4f7ae	Ang mga pako ug taas nga nagkurikong nga lawas sama gyud sa giingon sa karaang mga sugilanon.
+fd5baf70	Ang Walog sa Mexico
+2709a601	Tinuod kining usa. Ang axolotl gikan sa karaang mga linaw diin nagtindog karon ang Mexico City, ug Nahuatl ang ngalan niini, ang pinulongan sa mga Aztec. Kadaghanan sa salamander modako ug molakaw sa yuta, apan ang axolotl magpabilin sa hasang sa pagkabata ug magpuyo sa tubig tibuok kinabuhi. Makapatubo pa gani kini pag-usab sa naputol nga tiil. Diyutay na lang ang nahibilin sa ihalas, sa mga kanal sa Xochimilco.
+8abb1611	Tinuod usab ang balhiboon nga hasang. Ang gahom ra niini sa away ang hinimo-himo.
+0e5b1a9e	Orkney ug Shetland, Scotland
+b59703bd	Sa dagat, poka ang selkie. Sa yuta, mahimo niining huboon ang panit ug mosayaw sa balas isip tawo. Sumala sa usa ka sugilanon, may lalaki nga nagtago sa panit sa usa ka selkie, mao nga napugos siya pagpabilin, ug nagpuyo uban kaniya sulod sa daghang tuig. Unya nakit-an kini sa usa sa mga bata. Midagan siya sa baybayon, ug wala madugay, usa na lang ka poka sa mga balod.
+e27639dd	Ang imo nagsul-ob sa iyang panit sa poka, busa makabalik kini sa dagat bisan kanus-a.
+d3258433	Kumamoto, habagatang Japan
+ec160a95	Sa tingpamulak sa 1846, gabii-gabii may suga sa dagat sa habagatang Japan. Miadto ang usa ka opisyal aron tan-awon, ug mitungha ang linalang nga may taas nga buhok ug sungo. Amabie daw ang iyang ngalan, ug gitagna niya nga unom ka tuig nga abunda ang ani. Kon moabot ang sakit, ingon niya, idrowing ang iyang hulagway ug ipakita sa uban. Gikatag sa usa ka mantalaan ang istorya, ug sa 2020, gidrowing siya pag-usab sa mga taga-Japan.
+4c42c341	Gikan sa istorya ang sungo. Among ideya ang dikya.
+edf7b21f	Amihanang India ug ang Himalayas
+211a2b1a	Tinuod nga butang ang kasturi: pulong nga Hindi alang sa musk, kusog ug tam-is nga kahumot nga gihimo sa musk deer sa Himalayas. Naa ang istorya sa usa ka inila nga karaang balak. Nakasimhot ang usa og humot kaayo ug gipangita kini sa tibuok lasang. Wala gyud niya mahibaloi nga gikan diay kini sa iyang kaugalingong lawas.
+cf13deac	Ang imo mao kanang usa. Bisan unsay iyang gipangita, lagmit naa na niya.
+7d56f258	Tan-awa ang ngitngit nga mga dapit sa takdol nga bulan ug basin makakita ka og koneho nga taas og dalunggan. Sa China, siya si Yutu, ang Jade Rabbit, ug duha ka libo ka tuig na ang milabay, may mga magbabalak nang nagsulat bahin sa koneho sa bulan. Matud pa, tibuok gabii siyang nagtrabaho didto, naghimo sa tambal sa taas nga kinabuhi. Pagpadala sa China og gamayng rover sa bulan niadtong 2013, mibotar ang mga tawo nga Yutu ang ingalan.
+84c335e1	Ang imo mao ang koneho nga jade, nagpahulay una sa paghimo og tambal.
+decbb173	Usa ka karaang libro sa Arabo bahin sa mga katingalahan
+f5589b7a	Sa 1200s, usa ka eskolar nga si al-Qazwini misulat og libro bahin sa tanang katingalahan sa kalibotan, ug apil niini kining mananapa. Ang iyang bugtong sungay may kap-atan ug duha ka haw-ang nga sanga. Kon mohuros ang hangin, motukar kini nga nindot kaayo mao nga moduol ug molingkod ang ubang mananap aron maminaw. Ang ingon niini nga sungay gihatag sa mga hari: kon gunitan sa usa ka paagi, lipay ang tunog; sa lain, masulub-on kaayo nga mohilak ang mga tawo.
+c98b42ae	Haw-ang kanang dakong sungay, sama sa libro. Paminaw kon mokusog ang hangin.
+c20d4abc	Luzon, Pilipinas
+d92cff6f	Ang alitaptap mao ang pulong sa Tagalog alang sa aninipot, ug tinuod ang mga aninipot. Ang sugilanon bahin sa ilang sinugdanan. Sumala sa usa ka istorya, si Alitaptap usa ka dalaga nga may masilaw nga bituon sa agtang. Nasuko ang iyang amahan kay dili siya magpakasal, ug ang espada niini miigo sa bituon. Mibuto kini, manglupad ang mga tipik sa kangitngit, ug sukad niadto nagsiga na didto.
+93425d7f	Ang suga nga iyang dala mao ang iyang pidaso sa bituon.
+fb810864	Ang habagatan sa France
+f0ea08ef	Ang matagot usa ka mahika nga iring nga mopadato sa tag-iya. Aron makakuha, tintala kini og tambok nga manok ug dad-a pauli nga dili molingi, bisan kausa. Sukad niadto, siya ang una nga mokaon sa matag pagkaon. Sumala sa usa ka istorya, mogawas kini sa gabii ug mopauli sa kaadlawon nga may bulawan, apan kalimti ang iyang panihapon ug magbasol ka.
+b48632ac	Nadala na sa imo ang iyang unang bulawan nga sensilyo. Ayaw kalimti kinsay unang mokaon.
+4b048917	Ang Kraisorn usa ka karaang ngalan sa Thai sa liyon, apan dili kini ordinaryong liyon. Gipuno sa mga pintor nga Thai ang Himmapan, lasang sa sugilanon sa layong kabukiran, og katingad-an nga sagol-sagol nga mananap. May mga liyon nga may ulo sa elepante ug isda nga tunga dragon. Usa niini, ang Kraisorn Paksa, may lawas sa liyon ug ulo ug pako sa langgam.
+2164a2a2	Lawas sa liyon, ulo sa langgam, pako sa langgam: kompleto ang imo.
+31197d1b	Tarascon, Provence, France
+d2df99c1	Mga 800 ka tuig ang milabay, may istorya bahin sa mananapa sa suba sa Rhône. May ulo kini sa liyon ug lawas nga may taming sama sa pawikan, ug nagpaunlod og sakayan ug nangaon sa mga sakay. Sa kataposan, ingon ang istorya, napaamo kini ug gidala sa lungsod nga may bakos nga gihigot sa liog. Tarascon gihapon ang tawag sa lungsod hangtod karon, ug matag ting-init, iparada ang higanteng Tarasque sa kadalanan.
+8c2c2b83	Gikan gyud sa karaang istorya ang ulo sa liyon ug bug-at nga taming.
+4accf856	South Tyrol, sa Alps
+b32d9e7f	Si Laurin hari sa mga unano ug nagpuyo sa palasyo nga kristal sulod sa bukid. May kapa siya nga makapahanaw kaniya, ug tanaman sa rosas nga usa ka hilo ra ang koral. Bugtoa ang hilo ug makig-away ka niya. Sumala sa usa ka istorya, nawala ang iyang tanaman ug gitunglo niya kini, aron walay makakita sa mga rosas adlaw man o gabii. Nakalimot siya sa kaadlawon ug kilumkilom, mao nga mopula gihapon kanang mga bukid nianang mga orasa.
+391ba62b	Hari nga kristal, sama sa iyang palasyo. Kon mahanaw ang imo, nakit-an na niya ang kapa.
+4e8bd047	Korea
+c355a1dd	Kapin sa 600 ka tuig ang milabay, sumala sa usa ka istorya, may mongheng nagtago nga nag-umol og gamayng mananap gikan sa mga lugas sa bugas. Mikaon kini og dagom. Unya gikaon ang tanang puthaw sa balay, apil ang mga gamit sa uma, ug sa matag paak midako. Dili kini mapugngan sa espada ug pana. Kasagaran gipasabot nga "dili mapatay" ang ngalan niini, apan gikulit usab kini sa mga bungbong ug tsimeneya aron abogon ang dautang damgo.
+f2ed679b	Klaro nga nangaon pud og bulawan ang imo.
+b24ff084	Si Renart mao ang milo sa daghang sugilanong Pranses nga kapin 800 ka tuig na, ug makalusot siya sa bisan unsa pinaagi sa sulti. Kausa, gitudloan niya ang usa ka lobo pagpangisda gamit ang ikog sa buslot sa yelo, unya gibiyaan hangtod nagyelo. Sikat kaayo ang mga sugilanon mao nga gipulihan sa iyang ngalan ang karaang pulong sa Pranses alang sa milo, goupil. Renard na ang tawag sa matag milo sa France.
+269182c5	Murag milo ang imo nga bag-o lang nakalusot sa kalokohan.
+76436569	Ang Bayun murag "tig-istorya". Sa mga sugilanong Ruso, naglingkod kining iring ibabaw sa taas nga haligi ug nagsulti, ug moabot og milya-milya ang tingog. Makatulog og tarong ang maminaw, ug diha mogawas ang iyang puthaw nga kuko. Usa ka bayani misul-ob og tulo ka puthaw nga kalo sa wala pa moduol. Apan dakpa siya ug swerte ka: makaayo sa masakiton ang iyang mga istorya.
+d362f830	Sinaw, itom ug hilom kaayo. Kon magsugod og istorya ang imo, ayaw katulog.
+f904f3f1	Tungang Amerika
+8e989d92	Mouli og gabii sa mingaw nga dalan sa Tungang Amerika ug basin makadungog ka og tunob sa kuko sa imong luyo. Ang cadejo kana, dako ug balhiboon nga iro nga may kuko sa kanding ug nagsidlak nga mata. Matud sa daghan, duha sila. Ang puti magbantay sa magpapanaw hangtod makauli; ang itom ang angayng kabalak-an. Bisan asa niini, ingon sa mga istorya, ayaw talikdi ug ayaw istoryaha.
+aba6e618	Ang buotan ang imo: ania kini aron ihatod ka pauli.
+07425bec	Huma
+35d34c1e	Ang pinakaswerte nga langgam sa Persia, taas kaayo molupad nga walay makakita nga motugpa. Kon maigo ka daw sa iyang anino, magsul-ob ka og korona unya.
+b887c558	Minairó
+d509e9ca	Sa Pyrenees, ang mga minairon gagmay nga katabang sa sudlanan og dagom. Ablihi ug dungan silang mosinggit: unsay among buhaton, unsay among isulti? Hatagi dayon og trabaho, kay dili sila ganahan nga walay buhat.
+7f5b051a	Cuélebre
+ede475ed	Asturiano (Spain)
+d7826adb	Dragon sa mga langob sa Asturias, sa amihanan sa Spain, naglikos sa tinagong bahandi. Modako ang iyang pako nga sama sa kabog samtang motigulang, ug kon tigulang na kaayo, molupad kini tabok sa dagat.
+67135c71	Kasagaran basahon sa Iningles og AK-suh-lot-ul
+d6e9afed	Nahuatl, Mexico
+f9fb20d5	Nahuatl, espeling sa mga eskolar
+8c6f2a85	Gikan kini sa karaang mga linaw sa Walog sa Mexico, ug ang ngalan niini mao gihapon ang gihatag sa mga tawo didto sa Nahuatl. Dili gyud kini hingpit nga modako: naa pa ang hasang ug nagpuyo sa tubig tibuok kinabuhi.
+32fc11d3	Scots (Orkney ug Shetland)
+b509ee72	Sa mga isla sa amihanan sa Scotland, may istorya bahin sa mga poka nga maghubo sa panit ug mosayaw sa baybayon isip tawo. Tagoi ang panit ug dili makauli ang selkie; iuli ug wala na kini pagkabuntag.
+a52ab31f	Amabie
+4711e1d2	Niadtong 1846, gabii-gabii may nagsidlak sa dagat sa habagatang Japan. Pag-adto sa usa ka opisyal, gisultihan siya sa moabot, ug gihangyo nga idrowing kini ug ipakita sa tanan.
+9d2ea024	Kasturi
+60aa60b7	Ang kasturi mao ang musk, ang tam-is nga kahumot nga dala sa musk deer. Matud sa karaang balak nga Hindi, modagan ang usa sa tibuok lasang aron pangitaon ang humot, wala kahibalo nga iya diay gyud kini.
+5c0550b0	Yutu
+7b34207a	Tan-awa ang takdol nga bulan ug makakita ka og koneho. Sa China, siya ang Jade Rabbit, abalang nagdukdok sa tambal sa taas nga kinabuhi.
+b3676a32	Shadavar
+7421caba	May karaang libro sa Arabo bahin sa mananap nga may haw-ang ug sanga-sanga nga sungay. Kon mohuros ang hangin, motukar kini nga nindot kaayo mao nga magtapok ang ubang mananap aron maminaw.
+f63c44f7	Alitaptap
+2062bf7c	Karaang mga letrang Baybayin
+6397158e	Ang alitaptap pulong sa Tagalog alang sa aninipot. Sumala sa usa ka istorya, dalaga siya nga may bituon sa agtang: pagkabuak niini, manglupad ang mga tipik ug sukad niadto nagsiga sa kangitngit.
+137450bf	Matagot
+9d595af2	Pranses (sa habagatan)
+31159a5c	Sa habagatan sa France, ang matagot usa ka iring nga magdala og bulawan pauli sa kaadlawon. Ang iya rang pangayoon mao ang unang paak sa matag pagkaon.
+2d0f48c3	Kraisorn
+bcfa0035	Tibuok ngalan sa mananapa: ไกรสรปักษา
+314cb93b	Ang Kraisorn karaang pulong sa Thai alang sa liyon. Gipuno sa mga pintor nga Thai ang usa ka layong lasang og katingad-an nga sagol nga mananap, ug usa niini may lawas sa liyon ug ulo ug pako sa langgam.
+bf8ea9dd	Tarasque
+4fff1a2d	Pranses (Provence)
+0bfa0b93	Dakong mananapa nga may kabhang nga nagpuyo sa suba sa Rhône, sa habagatan sa France. Tarascon ang ngalan sa lungsod nga iyang gisamok, ug giparada gihapon ang higanteng Tarasque sa kadalanan.
+c4505407	Laurin
+ae7c4d86	LOW, sama sa "cow" sa Iningles
+9f8849bf	Si Laurin ang hari sa mga unano sa usa ka karaang balak nga Aleman. Naa sa sulod sa bukid ang iyang palasyo nga nagsidlak nga kwarts, ug may kapa siya nga motago kaniya gikan sa tanan.
+7a1b6841	Bulgasari
+7c941ac9	Gamayng porma nga hinimo sa mga lugas sa bugas nga nagsugod og kaon sa mga dagom. Unya mikaon og kandado, daro ug espada, ug samtang modaghan ang puthaw nga gikaon, modako kini, hangtod wala nay makapugong.
+6fafc2d7	Renart
+f0c50d2e	Ang milo sa paboritong karaang mga istorya sa France, nga makalusot sa tanan pinaagi sa sulti. Sikat kaayo nga gisalikway sa Pranses ang karaang pulong sa milo, goupil, ug renard na ang tawag sa matag milo.
+08412f8b	Bayun
+fd70c195	Ang tig-istorya nga iring sa mga sugilanong Ruso; ang ngalan gikan sa karaang pulong sa pag-istorya. Makatulog ang magpapanaw nga maminaw, apan ang magpabiling mata ug makadakop niya may istorya nga makatambal.
+84da5459	Cadejo
+3f166262	Espanyol (Tungang Amerika)
+8db5671a	Sa mga dalan sa gabii sa Tungang Amerika, usahay may dakong iro nga nagsidlak og mata nga mokuyog nimo. Ihatod sa puti nga cadejo nga luwas ang mga magpapanaw.
+870749a3	Pahulay tupad sa dabok
+331d1129	Naghulat pa si {0} og tabang dinhi sa taas.
+5473e6ee	Mikuyog si {0}, ug naghulat tupad sa dabok sa dalan.
+894b3802	Mas daghan pa ang napapas niini sa lawak.
+697ed4f5	Gibawi sa dagat ang ngilit sa balas.
+13e56848	Pindot bisan unsa aron laktawan.
+0fdfdec0	Nakapahulay. Nabag-ohan ang tanan.
+bf1f8471	Gibuak ang dakong geode
+6cc301cf	Naa sa salog sa taas ang dakong geode.
+a51025e6	Buaka ang dakong geode · {0} ka card
+a5b42f86	Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang geode.
+10093e64	Ang geode: {0} sa {1} ka card
+010c5dcd	Geode {0}/{1}
+19043818	Nabuak na ang geode.
+c2153db2	Pangitaa ang dakong geode
+38d5c523	Nipis ang salog dinhi. Kon mahulog ka, wala nay dalan pasaka.
+8e4c65fd	Nipis ang salog dinhi. Kon mahulog ka, wala nay dalan pasaka: ablihi una ang mga baul.
+7b1b7d29	Nabuak ang salog!
+40d4073e	Ang kasingkasing sa geode
+96109d62	Giablihan sa nabuak niyang kabhang ang dalan pasaka. Katkat pagawas.
+db09617b	Katkat pagawas
+de9c6c6f	Ang dalan sa bungtod
+abb3165a	Presko nga hangin. Duha ka dalan.
+4002a3d6	Presko nga hangin. Padayon ang dalan.
+051f6ac0	Gidagkotan ang dakong suga
+0414c170	Naa sa salog sa taas ang dakong suga.
+e24be1b7	Dagkoti ang dakong suga · {0} ka card
+19f620d8	Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang suga.
+1593fd44	Suga: {0} sa {1} ka card
+cb7f93fa	Suga {0}/{1}
+8eaf6eb6	Siga na ang suga.
+3f1a81b6	Pangitaa ang dakong suga
+027f9b30	Suyopon sa suga ang magdagkot. Dili ka niya pagawson sa imong giagian.
+5ab8a0f4	Suyopon sa suga ang magdagkot. Dili ka niya pagawson sa imong giagian: ablihi una ang mga baul.
+1424b1f8	Nakuptan ka sa aso!
+2df377a3	Sulod sa suga
+77b2f297	Wala na ang aso sa nguso. Gawas na!
+351a849c	Gawas agi sa nguso
+af39d1fb	Ang dalan sa linaw sa bukid
+890620ef	Human na ang unos. Duha ka dalan.
+572ffaa9	Human na ang unos. Padayon ang dalan.
+02725e16	Nagtawag ngadto sa gabon
+d4598125	Naa sa salog sa taas ang tunga nga arko.
+269fcce1	Tawag sa gabon · {0} ka card
+3b3d2e74	Nakaalsa ang taming: tubaga ang {0} ka card aron makatawag sa gabon.
+e771cdf1	Tunga nga arko: {0} sa {1} ka card
+4e7c5789	Tunga nga arko {0}/{1}
+d829bc7b	May mitubag.
+64f43fcd	Pangitaa ang tunga nga arko
+d2ed3fae	Naminaw ang gabon dinhi. Kon motubag, motak-op kini sa imong luyo.
+69d78dd6	Naminaw ang gabon dinhi. Kon motubag, motak-op kini sa imong luyo: ablihi una ang mga baul.
+0decb2bd	Nagtak-op ang gabon!
+839114f1	Ang kalapokan, kaduha
+d943321b	Nakit-an sa arko ang iyang katunga. Agi.
+a01f01c5	Agi sa arko
+6db8db4e	Ang dalan-tulay
+2ac64505	Mialsa ang gabon. Duha ka dalan.
+ff092476	Mialsa ang gabon. Padayon ang dalan-tulay.
+ae58d3a9	Gipabagting ang kampana sa hunas
+e816950b	Naa sa salog sa taas ang kampana sa hunas.
+4374564a	Pabagtinga ang kampana sa hunas · {0} ka card
+6fbdbba7	Nakaalsa ang taming: tubaga ang {0} ka card aron pabagtingon ang kampana.
+52922e24	Kampana sa hunas: {0} sa {1} ka card
+a066c127	Kampana sa hunas {0}/{1}
+38f124b8	Nadungog sa dagat ang kampana.
+ced7cd48	Pangitaa ang kampana sa hunas
+48da2d83	Abogon sa kampana ang dagat, apan kadiyot ra. Mobalik kini sa imong luyo.
+99cb6660	Abogon sa kampana ang dagat, apan kadiyot ra. Mobalik kini sa imong luyo: ablihi una ang mga baul.
+ab4e7b92	Nag-atras ang dagat. Dagan!
+2697bf0d	Ang hawan nga salog sa dagat
+8cc4cb33	May balsa nga gidala sa taob. Sakay!
+4f796dc9	Layag pagawas
+4a4ae49e	Ang taas nga tumoy sa balas
+0a0fa328	Yuta na pud. Duha ka dalan.
+b3e547d3	Yuta na pud. Padayon ang dalan.
+456dbd4d	Gipabugnaw ang lava
+9f5834d3	Naa sa salog sa taas ang buho sa bulkan.
+d9b32212	Pabugnawa ang lava · {0} ka card
+84df0588	Nakaalsa ang taming: tubaga ang {0} ka card aron mabugnaw ang lava.
+73c97ec9	Tulay: {0} sa {1} ka card
+48c816e3	Tulay {0}/{1}
+3afc0abd	Lig-on na ang tulay.
+df85538f	Pangitaa ang buho sa bulkan
+457f8d80	Kausa ra ka madala sa tulay nga bugnaw nga lava. Matunaw kini pag-usab sa imong luyo.
+e3bbd63d	Kausa ra ka madala sa tulay nga bugnaw nga lava. Matunaw kini pag-usab sa imong luyo: ablihi una ang mga baul.
+cbb0aefc	Tabok sa tulay, sa dili pa matunaw!
+f57b4e40	Sulod sa buho sa bulkan
+d3983489	Palong na ang iyang kalayo, ug migahi ang lava. Lakaw pagawas.
+437fdd57	Gawas sa buho
+142ae102	Ang bakilid nga abo
+5890987a	Bugnaw nga hangin. Duha ka dalan.
+310065ff	Bugnaw nga hangin. Padayon ang dalan.
+474e1fa6	Naminaw sa hagdanan
+70b5e3d6	Naa sa salog sa taas ang naghunghong nga hagdanan.
+be138818	Paminaw sa hagdanan · {0} ka card
+415d3a5e	Nakaalsa ang taming: tubaga ang {0} ka card aron madungog unsay naa sa ubos.
+9b0176cf	Hagdanan: {0} sa {1} ka card
+f6043cce	Hagdanan {0}/{1}
+38cb871f	Kaila na nimo ang mga hunghong.
+d93df484	Pangitaa ang naghunghong nga hagdanan
+05780bde	Ingon ang mga hunghong: kanaog. Wala silay gisulti bahin sa pagsaka balik.
+205a969e	Ingon ang mga hunghong: kanaog. Wala silay gisulti bahin sa pagsaka balik: ablihi una ang mga baul.
+f8132194	Kanaog sa hagdanan. Hinay-hinay!
+1043ae2b	Ang hawanan sa mga ngalan
+b9f59611	Hilom na ang mga ngalan, ug nagpagawas ang tubig. Sunda kini.
+53e2c262	Sunda ang tubig pagawas
+5a1b2ed9	Ang pangpang sa suba
+275d325b	Kahayag sa adlaw. Duha ka dalan.
+1283e44c	Kahayag sa adlaw. Padayon ang dalan.
+bc6082b7	Gialsa ang ganghaan
+01faef34	Naa sa salog sa taas ang ganghaan sa tugkaran.
+3ce053a6	Alsaha ang ganghaan · {0} ka card
+714f245c	Nakaalsa ang taming: tubaga ang {0} ka card aron maalsa ang ganghaan.
+0292c13b	Ganghaan: {0} sa {1} ka card
+f66ac939	Ganghaan {0}/{1}
+c0a981a2	Naalsa na ang ganghaan.
+6457cc43	Pangitaa ang ganghaan sa tugkaran
+0c121d9c	Gabok na ang pisi sa ganghaan. Kon mahulog, dili na mosaka.
+44313dd8	Gabok na ang pisi sa ganghaan. Kon mahulog, dili na mosaka: ablihi una ang mga baul.
+93348b8a	Nagdalin-as ang ganghaan. Dagan!
+21b9564a	Ang basurahan sa puthaw
+e872534e	Nahugno ang basura, apil ang usa ka bahin sa bungbong. Katkat agi didto.
+6a4e0b29	Katkat lapas sa bungbong
+7c70e9aa	Ang dalan sa senyas
+6cd121b8	Hilom na gyud. Duha ka dalan.
+ae5aae0f	Hilom na gyud. Padayon ang dalan.
+4689228f	Gisunod ang tingog
+f75d2eb1	Naa sa salog sa taas ang tingog.
+29268f4a	Sunda ang tingog · {0} ka card
+071eae51	Nakaalsa ang taming: tubaga ang {0} ka card aron masunod ang tingog.
+53464b96	Tingog: {0} sa {1} ka card
+9ee303b6	Tingog {0}/{1}
+b1e56da0	Duol na ang tingog.
+9d57161b	Pangitaa diin gikan ang tingog
+4b7efb2b	May nagtawag nimo taliwala sa mga willow, ug kaparehas sa imong tingog. Motak-op ang kakahoyan sa luyo sa mosunod.
+f4b37ef4	May nagtawag nimo taliwala sa mga willow, ug kaparehas sa imong tingog. Motak-op ang kakahoyan sa luyo sa mosunod: ablihi una ang mga baul.
+b7a8d4c8	Diri! Dali!
+b8127674	Ang sayop nga hawan
+57e1fc8e	Gibuhian ka sa kakahoyan. Mao ni ang tinuod nga gawasanan.
+5f1e1036	Gawas sa kakahoyan
+9baef740	Ang agianan sa sapa
+50544d1a	Ang tinuod nga kakahoyan pag-usab. Duha ka dalan.
+7e2df7ff	Ang tinuod nga kakahoyan pag-usab. Padayon ang agianan.
+fa76478b	Gipaluag ang preno
+3278e584	Naa sa salog sa taas ang karaang kariton sa mina.
+d90b23ac	Paluagi ang preno · {0} ka card
+d3f36f0a	Nakaalsa ang taming: tubaga ang {0} ka card aron mapaluag ang preno.
+6d2fd62b	Preno: {0} sa {1} ka card
+c72578ed	Preno {0}/{1}
+aa9f9e53	Buhi na ang preno.
+cb974bd2	Pangitaa ang karaang kariton sa mina
+232e949f	Usa ra ka direksyon kining kariton, ngadto sa lawak nga nawala sa tanang mapa.
+66e3c88d	Usa ra ka direksyon kining kariton, ngadto sa lawak nga nawala sa tanang mapa: ablihi una ang mga baul.
+317ab79e	Kupot og tarong!
+b066c009	Ang napapas nga lawak
+26a822ae	Nadrowing pag-usab ang lawak, apil ang riles. Sakay na!
+ed971b06	Sakay pagawas
+b5193926	Ang pundok sa yuta
+13658ea7	Naa na sa gawas. Duha ka dalan.
+dbae01f2	Naa na sa gawas. Padayon ang dalan.
+b53351fa	Yano nga papiro
+726f517f	Mga balod
+84c10220	Mga dahon
+e368d0b9	Mga siga
+72c10d47	Diin gikan ang ngalan
+ef8f44ec	Unsaon paglitok: {0}
+83a736c6	Ang istorya sa luyo niini
+c06b0878	Sungag
+b138aeb9	Kuryente
+c88bcbc3	Stampede
+72206001	Dunggab
+c15771fc	Tigsubay
+c871394a	Kidlap-Tira
+1bad279d	Daro-Bumerang
+f4b2df96	Sigsag
+46245fa2	Libot
+7973466b	Tirador
+aa31a944	Tulo ka Lukso
+694c6d32	Bumerang
+99793a0b	Modagan ang naggamit lapas sa laing linalang, moliko ug mobalik. Gawas sa linya, kaduha.
+2c114cd6	Modasmag ang naggamit nga may duha ka kalit nga liko, nagsunod sa lain. Ayaw hunong.
+cb3965ec	Libotan sa naggamit ang laing linalang, unya mosulod. Gawas sa dili pa motak-op ang lingin.
+dae000e0	Molukso paatras ang naggamit, unya modagan lapas kaayo sa lain. Likay sa kilid.
+2e7b5639	Kidlap
+568459e3	Mahanaw ang naggamit, motungha sa luyo sa lain ug modasmag pabalik. Bantayi ang kidlap.
+d260994f	Lukso-lukso
+fd649577	Tulo ka paspas nga lukso sa lain, lapas sa mga tira ug silaw. Maigo sa matag tugpa ang naa sa ilalom: ayaw didto.
+14119e47	Walay sinina
+3da0498e	Walay butanganan og sinina.
+5be8cce8	Likod sa card
+006f2055	Pildiha si {0} sa Panimpalad aron makuha.
+b9a6c134	Gamita ang lihok sa iyang button: mogawas ang usa sa imong flashcard ug maghulat ang away. Markahi nga matinud-anon: modayon ang lihok bisan unsa. Likay kon moatake ang pikas.
+f5d4865e	Nakadaog nga nagtindog ang tanang linalang: abli na ang kolor nga Kampeon ug ang lihok nga Hingpit nga Porma.
+93d8af3a	Pagpili og libreng atake
+a43c1ca9	Para sa imong unang daog batok sa kampeon
+01f9c7eb	Pindota ang atake aron mapili
+59ffe76c	Kuhaa ang {0}
+61a0f580	Imo na ang {0}. Magamit sa bisan kinsa nimong linalang.
+3b5dfa57	{0} karon
+e0a231d0	Kusog ang igo: {0}
+c086cffe	Kilat gikan sa suga moigo sa tibuok arena. Pangita og lungag.
+dfd9a197	Ihapak niini ang taklob sa suga sa dapit sa usa ka magdudula. Gawas sa lingin.
+51d59b92	Unos sa Suga
+619f846a	Pukot sa Kilat
+1b54dec4	Suyop sa Suga
+13e14953	Mobalik ang unos sa suga isip nagkagamayng singsing. Agi sa lungag.
+140fff68	Nagtago si {0} sa suga: dungan mo pagtubag aron selyohan!
+12967134	Selyohi ang suga
+283781d4	Midalin-as pasira ang taklob!
+8a3d1879	Gipanalipdan sa suga
+09706dd3	Ulahi na: mibuto pabukas ang suga!
+28513f2e	Sa tunga sa iyang kusog, motago ang Marid sa suga. Tindog tupad sa suga ug tubaga ang mga pulong, tanan dungan: kon igo ang saktong tubag sa oras, maselyohan ug malipong ang Marid. Kon hinay, mobuto ang unos.
+c3f768cc	Pampaguwapa ra. Walay butanganan og sinina ang imong linalang. Ibutang sa bag para sa laing linalang.
+ce6a680d	Walay butanganan og sinina ang imong linalang. Mahimo nga isul-ob sa lain nimong linalang.
+056d592c	Pun-a ang kulang sa mga card nga may tsek
+e56338bd	Pun-a ang kulang
+a0be9f88	Offline ka: kinahanglan ang internet niining bahina.
+89955b58	Azure ang gipiling tingog sa imong card, apan wala pa ang key niini.
+b133be7f	ang pinulongan
+18343738	Wala sa built-in nga diksyonaryo.
+ea56a70b	Wala pa niining device ang built-in nga diksyonaryo. I-download sa Settings → Kahulogan sa pulong.
+abc5c5ab	Walay nakit-an nga pananglitan nga sentence.
+7e973efb	Walay gibalik ang AI para niining card.
+b8912cf7	Walay tingog para sa pinulongan niining card.
+b87f6b9b	Wala kini maabot niining higayona.
+a26ae13e	Mihangyo ang AI nga maghinay: maghulat og kadiyot, unya sulayi pag-usab.
+b8c9b062	Naproblema ang AI: sulayi pa kausa.
+78ac50a6	Mihangyo ang serbisyo sa tingog nga maghinay: maghulat og kadiyot, unya sulayi pag-usab.
+dc77941a	Wala molihok niining higayona.
+ea99f81c	Gikan sa built-in nga diksyonaryo. Dili kinahanglan og key.
+8c97ee05	Built-in nga diksyonaryo una, unya ang imong AI alang sa mga pulong nga wala didto.
+fe9bdc6a	Gisulat sa imong AI.
+d297ee14	Tinuod nga sentence nga naggamit sa pulong, gikan sa Tatoeba, Wiktionary o sa imong kaugalingong library, uban ang hubad kon naa. Dili kinahanglan og key.
+281f29cf	Gikan sa Wikimedia Commons, usa ka card matag pipila ka segundo. Tipigan ra ang litrato kon klaro nga nagpakita sa pulong, mao nga daghang card ang walay makuha. Dili kinahanglan og key.
+af8a0e97	Hinimo sa mga tingog niining computer ug gitipigan uban sa card. Dili kinahanglan og key.
+cf52808d	Ang kaugalingong tingog niining device ang mobasa sa imong card samtang i-play, busa walay kinahanglan himoon.
+d48dcefa	Ang imong computer mismo maghimo sa tingog sa mga card; moabot niining device inig sync.
+fabe2249	Hinimo gamit ang imong Azure voice key ug gitipigan uban sa card: mga {0} ka character sa imong allowance.
+2c8d4a06	Gisulat sa imong AI, uban ang hubad.
+c967601d	Gihubad sa imong AI.
+32a0bb43	Gihunong: {0} sa {1} ka card ang nahuman. Natipigan ang napuno.
+9e8f585c	Walay kulang
+a870886b	Walay kulang niining card.
+f63943d3	Walay kulang niining {0} ka card.
+5ed65957	1 ka card ang gipili. Ang blangko ra ang pun-on: walay usbon sa imong gisulat.
+536f693e	{0} ka card ang gipili. Ang blangko ra ang pun-on: walay usbon sa imong gisulat.
+d2858285	Pun-a ang 1 ka card
+df93893c	Pun-a ang {0} ka card
+9ff03ca1	Walay mapuno dinhi niining device karon.
+8f1a5a07	imong AI
+f3d354c5	Magpadala kini og 1 ka request sa {0} gamit ang imong kaugalingong key.
+f9657053	Magpadala kini og mga {0} ka request sa {1} gamit ang imong key, tinagsa-tagsa ({2} ka card matag usa).
+85a1b9fc	Magpadala kini og labing daghan 1 ka request sa {0} gamit ang imong key (wala kon naa sa diksyonaryo ang mga pulong).
+89eb8269	Magpadala kini og labing daghan {0} ka request sa {1} gamit ang imong key, tinagsa-tagsa (mas gamay kon naa sa diksyonaryo ang mga pulong).
+bb43e5ea	Wala pay 0.1¢ ang gasto ana.
+831b9781	Mga {0} ang gasto ana.
+b392b315	Walay gitsekan nga naggamit og AI key.
+7b883185	Ang mga tingog mogamit sa imong Azure allowance.
+a3ed8837	Tseki ang gusto nimong pun-on.
+15c90bab	Gipangita ang mga pulong sa built-in nga diksyonaryo…
+edc5653c	Nangita og tinuod nga pananglitan nga sentence…
+5728092b	Gihimo ang mga tingog…
+e936795e	Gihatag ang mga card sa tigpangita og litrato…
+90218af7	Gitapos na…
+32f22fef	Mohunong human niining lakang. Matipigan ang napuno.
+3a536223	Gihunong. {0} sa {1} ka card ang nahuman.
+0e28f114	{0} sa {1} ka card ang nahuman.
+47ac6538	Kausa gipangutana ang imong AI.
+0bf81d4d	{0} ka beses gipangutana ang imong AI.
+324ab1bf	Wala pay 0.1¢ ang nagasto.
+9f49ded3	Mga {0} ang nagasto.
+b1f7de39	Mga litrato: gihunong. Gipangita ang {0}, {1} ang nadugang.
+8f624e26	Mga litrato: gipangita ang {0}, {1} ang nadugang.
+ef208ffe	Mga litrato: {0} sa {1} na ang gipangita, {2} ang nadugang. Padayon samtang abli ang Tamkeen.
+3f9efc68	Mga litrato: nangita para sa {0}, pipila ka segundo ang gintang. Padayon samtang abli ang Tamkeen.
+8871ba48	Mga litrato: walay card dinhi nga mapangitaan (kinahanglan og kahulogan nga mapakita sa litrato).
+8114c20c	Walay napuno niining higayona.
+6b052cc1	1 ka card ang wala maabot. Sama gihapon sa kaniadto.
+116b197c	{0} ka card ang wala maabot. Sama gihapon sa kaniadto.
+0d050e77	Hunonga ang pagpangita
+e4e2e9f3	Wala mapuno
+f6737348	Gitan-aw ang mga card…

@@ -1,0 +1,864 @@
+# Adventure, creatures' legends, bosses, moves, card backs, fill-in: the lines of the big update, 2026-12-29 (machine-made)
+a729dfc1	Terra de cova mullat
+758500d2	Baixos foscos
+8493a7f5	Lloses mullades
+9653842e	Terra vermella
+4a5364fe	Roca llisa
+75a2217c	Llit de riu sec
+e19e68fb	Rierol prim
+9d194d88	Sorra vermella
+c947e94a	Lloses del pati
+696e7970	Terra del temple
+9dd0136f	Terra de cova vermell
+d49a3fa3	Bassa de filtració
+5d42c24d	Mur del temple
+757afd86	Paret de cova vermella
+de28e4d0	Terra pelada
+27dac88f	Tanca nevada
+cf616674	Banderí numerat
+cbc03933	Fletxa de guix
+01e833e2	Arbre del canyó
+f110fea5	Arbre jove del canyó
+f8865a98	Arbre retorçat
+e81d7363	Matoll de sàlvia
+e7df4172	Matoll sec
+c74e299e	Planta de punxes
+9eb867ad	Canyes seques
+5b738bc5	Agulla de roca
+c4b35235	Agulles de roca
+89993efa	Roca en equilibri
+cfa805d6	Arc de roca
+d28c9785	Bloc vermell
+de6e9751	Roca vermella
+730d0d4f	Roca vermella baixa
+c6d67e61	Estaca d'avís
+c5043e3c	Ossos vells
+747c7d53	Carro trencat
+3caae3b8	Roda de carro
+e2f5e65c	Fita del camí
+84cfd0ca	Estalagmita vermella
+4d573114	Lloses caigudes del sostre
+d435e12f	Arrels seques
+3772e22c	Pal tallat
+f0149be5	Bol de llum
+e451721e	Bloc caigut
+20b768dc	Columna trencada
+0cfc8f27	Un campament fred de fa temps
+d4cbadf5	Braser del temple
+4a8f1e63	Gerra de fang
+46672fcc	Banc de pedra
+905c5221	El santuari sobre el temple
+103d0b0a	Pal indicador
+57421536	Fita de neu
+a30ffae7	Mil·liari amb el nom esborrat
+8312ffdd	El senyal del coll
+6ac16b78	Roca nevada
+57033862	Cornisa de roca nevada
+5a02e1ee	Bloc nevat
+76ce5b46	Matoll gelat
+045dcd26	Pi gebrat
+5f82f1df	Avet gebrat
+51b89bf0	Avet enterrat
+34534d2c	Arbre de gebre
+96343d78	Arbret gebrat
+b49ab4fd	Tronc gebrat
+420c8573	Cíbola
+0e4b248e	la ciutat que venien a buscar i no van trobar mai
+2871d365	vent al canyó, un rierol prim sobre les pedres
+df904d33	Coll alt
+48eb92b4	el camí per on va baixar la boira
+7033737a	vent al coll, neu que rellisca d'una branca
+e39f9c57	Efectes en cadena
+b885e31b	Deixa alguna cosa amb un moviment i fes-la esclatar amb un altre.
+43192410	Salt manllevat
+cfde09e1	Cau on ets amb un esquitx de tinta. Surt del cercle i pensa qui ho feia abans.
+6197a658	Llamp manllevat
+efc30683	La tinta vola cap a tu en línia. Aparta't, o recorda què atura un llamp.
+7bbd0834	Llums fora
+775513d2	La tinta inunda tota la sala, però no on una gerra encara brilla. Posa't a la seva llum.
+64ffe99a	Aquella la sabies. Una paraula torna a casa!
+40b07998	Cristalls que broten
+08255c6d	Broten cristalls pel terra en línia cap a tu. Aparta't o salta'ls.
+babc3885	Deixa anar la foscor
+c05b1a9c	Obre la closca i la foscor cobreix el terra, però no vora les llums. Posa't a la llum.
+16458543	Fora de perill a la llum, i se li esquerda la closca!
+46419853	Salt de foc
+b75d6820	Salta on ets. Surt del cercle: posa't abans sobre una sortida de vapor i hi caurà.
+38ac421d	Brases que cauen
+b2f4cf8b	Cauen brases en cercles al teu voltant. Surt-ne.
+8f27db0f	El vapor li ha apagat el foc. Ara!
+8d4296fa	Llamp de llum
+2b9c9eb3	Et llança un llamp en línia. Un parallamps a la línia l'atrapa i li'l torna: posa-t'hi al darrere.
+900d54ab	Llamps cridats
+037c420e	Cauen llamps en cercles, un damunt teu. Surt-ne.
+eedda964	Barra llançada
+8c07c7f7	Llança una barra de ferro on ets. Aparta't: s'hi queda dreta i atrapa un llamp.
+c4bfe22f	La barra li ha tornat el llamp! Posa't darrere d'una altra.
+67d4ec79	Trepitjada forta
+19c03050	Aixeca una pota llarga sobre teu i la deixa caure. Surt de la marca i vigila l'esquerda que continua.
+d8de8fb5	Esquerda
+49dd44d8	Una esquerda corre pel terra des de la trepitjada. Salta-la o fes-te a un costat.
+a59d2574	Escombrada llarga
+9186579d	Tira una pota enrere i l'arrossega arran de terra. Salta-la o retira't.
+c0e3f1f3	Disc rodant
+dcdda23d	Es treu el disc del pit i el fa rodar en línia. Salta'l o aparta't: torna pel mateix camí.
+0ab9a8de	El disc torna
+a6739c7c	El disc torna per on ha vingut. No et posis a la línia.
+e85d0427	Graons que rodolen
+5ccb33fd	Dos trams d'escala es trenquen i baixen rodolant, primer els blocs grossos. Queda't al carril del mig o surt-ne del tot.
+d8f5dc26	Les paraules antigues s'il·luminen. Vés a llegir-les-hi!
+c9d56f22	Ha sentit cada paraula. Ara pot descansar.
+a8727fa2	Ara pot descansar.
+058c0f46	Cop a cegues
+60456217	Cau on t'ha sentit per última vegada. No hi siguis.
+b476f2de	Envestida a cegues
+d6e83bbd	Es llança en línia cap a l'últim so que ha sentit. Aparta't o salta.
+a279230f	Murmuri que busca
+156818c5	T'ha perdut, i un anell de paraules surt a palpar-te. Passa pel forat o salta'l.
+7a5c32f8	No et veu, només et sent. Pica i aparta't!
+f4722da4	Salt cap a l'altra meitat
+78e1efdb	Salta a través d'on ets cap a l'altra meitat. Surt d'enmig i xocaran.
+f1479de8	Un braç llarg
+35983447	Una manotada amb l'únic braç llarg. Retira't o rodeja'l.
+857bdf47	Gotes de boira
+580492e6	Cauen gotes grosses de boira, una damunt teu. Surt-ne.
+c861c0a4	Han xocat. Ara!
+6e9d7fe5	Esborrar
+495b28ee	Esborra el terra on ets. Surt i torna al buit: el que hi escriguis farà eco.
+30830284	Plantofada
+4e9173b0	Aixeca el plec on ets i el pica. Passa a un altre plec i escriu al que ha deixat en blanc.
+973df7a2	La teva paraula fa eco i s'escriu dues vegades!
+9195f0fa	El teu propi tret
+ffbe56f5	Et torna el teu atac en línia. Aparta't.
+3f17721b	La teva pròpia envestida
+1d3f7f02	Se't tira al damunt com tu a ella. Surt de la línia.
+5017bb2b	La teva pròpia escombrada
+0f681819	Pica davant seu com tu. Retira't o posa't al darrere.
+67db5928	El teu propi salt
+50621ea9	Salta on ets. Surt del cercle.
+db48a4e1	Matoll d'espines
+a6c66bc6	Només era un matoll, i esclata en espines. Surt de l'anell.
+373fab37	Aquest atac ja se'l sap de memòria. Prova'n un altre.
+df06cf5a	Et mira de dalt a baix i es converteix en tu!
+f0d2f672	Sou dos!
+fb44a779	Sou dos! Només el matoll fa ombra. L'altre és ella.
+1f548ef4	L'has trobada! Ara, que trontolla!
+d21e46ab	Només un matoll! Ella és la que no fa ombra, on surten les espines.
+d6c30192	Se li ha escapat la cara de veritat. Pica ara!
+a08ed478	Cop de porta
+00642bb3	Aixeca la porta i la fa caure on ets. Surt del cercle.
+a64a0b49	Barril rodant
+3c1c616c	Un barril roda en línia cap a tu. Aparta't o salta'l.
+bdac0887	Empenta d'escut
+dd5d4299	Empeny l'escut endavant. Retira't o rodeja'l.
+2b3cec73	Alarma espatllada
+b18c2591	La botzina etziba soroll cap endavant. Surt cap a un costat.
+bef070cc	Espurnes que salten
+af9a782c	Salten espurnes i cauen en cercles, una damunt teu. Surt-ne.
+5c7e9cbc	Espetec espantat
+2ac53fe4	Està tan espantat que esclata. Surt de l'anell que l'envolta o salta.
+8cc39da8	Una peça fora! Vés a la següent.
+e3d3e9bb	Salt de platja
+500bfe38	Se submergeix i salta on eres. Posa't a la sorra seca i surt del cercle: no pot tornar sol.
+c28dd86c	S'ha quedat encallat a la sorra. Ara!
+8b89778f	Obre el cofre gran · {0} lletres + 1 targeta
+8d48862e	Trenca el segell de paraula de la volta · 1 targeta
+b64e856d	Respon al santuari de paraules · 1 targeta
+e33aab41	Llegeix l'escrit antic · 1 targeta
+da5bd307	Seu als bols
+1d234920	Mira la parada
+31c6e4fe	L'escut és actiu: respon una targeta per obrir el cofre gran.
+04316324	L'escut és actiu: respon una targeta per trencar el segell de paraula de la volta.
+33ac6ff3	L'escut és actiu: respon una targeta al santuari de paraules.
+aa828649	L'escut és actiu: llegeix-li les paraules.
+f8720593	Respon {0} targetes i és teu.
+d3fba343	La parada: respon {0} targetes
+0384d608	La parada: {0} de {1}
+ea4f8264	S'ajup per sentir-te.
+78baebfc	Foc
+4d78ec7d	Arrels
+45bfc012	Espurnes
+f43978bd	Oli
+2baefb43	Un atac normal escampa el que té un enemic sobre els de la vora.
+7ff440de	Flamarada
+dddd8df1	Oli i foc: una explosió de flames, i continua cremant.
+67498295	Descàrrega
+3c60cf60	Aigua i espurnes: atordit, i salta a tots els enemics mullats de la vora.
+dfe39b5b	Aigua i foc: un núvol. Els enemics de dins fallen el següent atac.
+d64aa207	Pols i aigua: un bassal que alenteix qui hi camina.
+745b5a48	Vidre
+bcf7adbf	Pols i foc: fràgil. El cop següent fa un 50 % més.
+2a88a40d	Arrels i aigua: les arrels aguanten tots els enemics de la vora.
+3cc9f244	Foc de matolls
+fb853403	Arrels i foc: corre cap als dos enemics més propers.
+b6248223	Fogonada
+393b075a	Oli i espurnes: els enemics de la vora queden enlluernats.
+2c7e55c8	Quitrà
+e335ac8c	Oli i pols: una taca enganxosa que crema més que cap.
+35780b1b	Ajuda {0} a recordar · 1 targeta
+6fc9c61a	Ajuda {0} a recordar · {1} targetes
+3a738cc1	L'escut és actiu: cada targeta que responguis torna una paraula a {0}.
+8cc282e0	Respon {0} targetes per tornar les paraules.
+3cbbb4ba	Han tornat {0} de {1} paraules
+463208b5	{0} va amb tu: s'hi llança i pica amb una pala de pa.
+7b1e05bf	{0} va amb tu: llança pedres des de darrere teu.
+64946c1f	{0} va amb tu: un fanal brillant fa fallar els enemics i mostra coses amagades.
+692652e3	Alguna cosa pica sota terra. Queda't quiet al damunt per excavar.
+ca472271	Un Muffle en una gàbia.
+cc70d0de	Un Muffle en una gàbia. Venç els guardes.
+ac935ac8	És {0}, però les paraules han marxat.
+cba7a889	Els guardes han caigut. {0} ha oblidat la paraula que obre la gàbia.
+285e9afd	{0} recorda el camí a casa i et deixa {1} lletres soltes.
+88c83aa4	Till
+a6d41fac	Biel
+7d2eea36	Siraj
+4dfb5ceb	Un revers nou per a les teves targetes de batalla: {0}. Posa-l'hi a Vesteix-lo.
+fac54525	1 targeta de veritat resposta
+027e5c2c	1 enemic vençut
+fe017c7a	queda 1 lletra solta
+bebe2fd8	1 lletra solta
+bbba8413	Trobat
+45ca0355	Ataca igualment
+fbef767d	Aparta't
+46c3c73c	A quin atac va?
+a7e1acca	Es queda aquest lloc quan canvies de criatura.
+e34edbcc	Ve una llumeta. Segueix-la.
+5325cf8e	Encara no: espera un moment.
+2c257b65	Enlluernat: ha fallat!
+328a0ad9	Cap al pis de sota.
+2d048bc6	Torna a pujar.
+b5adcf26	La boira barra el pas.
+a360f883	Ha arribat {0}, “{1}”!
+c9b95815	Nou efecte en cadena: {0}
+95c05077	A punt?
+cb8e4bf7	Troba la Pedra del camí
+ce934f81	La galeria de baix
+32266e23	El llac de sota
+d49156dc	Cap al llac de sota.
+bc22d980	La sala negada
+e4003b8f	Cap a la sala negada.
+e2233d17	La galeria de lectura
+805ef84c	Puja a la galeria de lectura.
+15803d9d	Torna a baixar.
+67e29020	La Pedra del camí és al pis de dalt.
+574a6121	La Pedra del camí és al pis de sota.
+be53ed60	Cantero
+fe26c166	Canto
+db9e375d	El Testigo
+0b2f02d3	el testimoni
+dc9f7d8c	el picapedrer
+dfd05375	un tros de pedra, o una cançó
+cc1aa9cd	Puny de roca
+4bab07d9	Branda un braç enorme cap avall. Salta'l o retira't.
+29cc3dd6	Braç llançat
+ba95e6f6	S'arrenca el braç i te'l llança. Surt de la marca; després posa't vora el braç i no el podrà recuperar.
+ca1a432a	Caiguda de cos
+2be01f1e	Sense braços, salta i cau de pla. Salta quan aterri o aparta't.
+24db0f6f	Saltiró de pedra
+60e4474a	Un tros trencat salta cap a tu. Aparta't.
+22ca08d8	Plom de pescar
+9b9a80bb	Un atac pica un 25 % més fort
+e8aeac26	D'una xarxa del moll. Allò on el lliguis, cau.
+5d24be45	Molla enrotllada
+15f7ee26	Un atac torna a estar a punt un 25 % abans
+78932cf9	espera × 0,75 per còpia
+4a7f0b29	Del vell rellotge del fort. Tampoc no pot esperar.
+f7a4b23b	Oli de llàntia
+47ec0a12	Un atac deixa oli sobre l'enemic. El foc l'encén
+7e36da59	El fons del bidó del fanaler. Ha esperat molt una flama.
+dff9006c	Ham
+ae2ccba1	Un atac atrau els enemics de la vora cap al que toca
+1160f552	Fet d'una lletra J doblegada. Mai no va pescar gaire.
+8ba451b3	Cada aterratge deixa una llum 4 s; l'enemic que hi sigui falla el següent atac
+448ca961	La copa de Jamshid
+f9a37e98	Les coses que pots fer servir es delaten des del doble de lluny, i els secrets propers surten al mapa petit
+307ac430	El vell rei dels contes perses mirava la copa i veia el món sencer. Aquesta arriba a un parell de quilòmetres.
+4409ba82	Tapa de la llàntia del Marid
+ef6b0ee2	La tempesta de dins encara escolta.
+cafc2e2b	Una porta de pedra entre dos pals. En un crema un fanal blau. L'altre l'ha perdut.
+b7231b44	Els dos fanals cremen blaus i la porta de pedra s'obre.
+71f9da0e	Un pal amb un ganxo buit, on abans penjava una campana. Unes petjades de peülla pugen per la roca del darrere.
+c325548b	Sona la campana. Dalt a la cornisa, la neu rellisca d'una porteta!
+3a674ea4	Bols posats en rotllana, encara fumejant. No hi ha ningú. Algú riu.
+850ac413	Amb el barret els pots veure! Volen fer un canvi.
+fe0ae116	Una font fosca i amarga. A la vora hi ha un forat corbat.
+cd2f9d2e	La banya hi encaixa i l'aigua surt clara. Tot l'equip beu i se sent nou.
+0c5e1ae4	Un gran bastidor de tambor sense pell, en un cercle de pedres socarrimades.
+280e4872	El tambor retruny i el tro respon. Alguna cosa cau dins el cercle!
+97d2c73b	El tro s'allunya. Hi ha dos cofres grans on ha caigut!
+8e2840b7	Una bassa rodona que no para d'omplir-se: l'aigua entra per un forat del costat.
+f268367e	El tap encaixa. L'aigua baixa i el fons és ple de lletres soltes!
+698d3ef9	Una porta baixa de ferro amb dos panys, un a cada punta.
+7cfea989	Les dues puntes giren alhora. Darrere la porta continua un camí: t'espera després de la Pedra del camí.
+dfa8116c	Les dues puntes giren alhora. Darrere la porta: un magatzem antic!
+1c675a8e	La ciutat que venien a buscar.
+c36524d8	El camí per on va baixar la boira.
+c9ce63a7	Amfisbena
+6778e728	Clau doble
+813f0880	Una clau verda amb dents a les dues puntes! Obre alguna cosa amb dos panys.
+4bb65a98	Mossegada ràpida
+1382196c	El cap despert ataca recte. Aparta't o fes un saltiró.
+14b34a5d	Escombrada d'anelles
+b3162e47	El cos es regira. No t'acostis a les anelles quan passis.
+2f4d0c00	Verí fred
+c1ba2aa9	El cap despert escup. Surt de les marques.
+48fa575b	Roda
+a1e299a8	Es mossega el coll i roda. Surt de la línia: s'atura amb el cap adormit vora teu.
+b948eed1	Fes la volta i pica el cap adormit: es desperta i mossega l'altre!
+98e9e5fc	Fes-li entrar el peix a la boca d'un cop de peu i surt del llit!
+aeeb81ca	Berberoka
+77f663f0	Tap de canyes
+ec237196	Un tap de canyes trenades, encara regalimant! Encaixaria en un forat rodó.
+ce449257	Bufetada de fang
+31d18b67	Un braç llarg i moll cau al seu costat. Retira't o salta.
+342f6b95	Llançament de fang
+93399619	Llança fang. Surt de les marques.
+77daeceb	La riuada
+24592723	Tota l'aigua que ha begut surt pel llit de la bassa. Surt del llit; salta-la si vas tard.
+f9042d96	Bluecap
+6569d845	Fanal blau
+277c0612	Un fanal que crema blau! Vol estar al costat d'un altre igual.
+468fa3ec	Vagoneta llançada
+86a89a59	Una vagoneta plena baixa rodant des del fanal. Aparta't o salta-la.
+cb129b08	Llançament de pics
+9ff5ca8b	Vénen pics donant voltes. Surt de les marques.
+cf2af0a5	Primer pica: sempre avisava. Després el sostre cau sobre les marques.
+afddf095	La flama s'amaga als fanals. Pica el blau i el fanal s'apagarà!
+11bced93	Tots els altres fanals són foscos. No té on anar. Ara!
+a0e30490	Dahu
+24b44fba	Campana de la cornisa
+60507800	Una esquella abonyegada! Penjada al lloc just, tornarà a sonar.
+2de0419f	Càrrega a l'anell
+f3c2c976	Deixa l'anell i el travessa corrent. Aparta't o salta.
+abb67afc	Coces de pedres
+ae2224cd	Dona coces a les pedres mentre corre. Surt de les marques.
+5650f6a8	No pot girar. Surt corrent del seu anell!
+3912d1b0	Ha provat de girar i les potes curtes l'han traït. Ara!
+ff30710d	Karkadann
+0feebb74	Banya trencada
+0454d978	La punta d'una gran banya! Diuen que neteja l'aigua dolenta.
+223df404	Envestida de banya
+a52aeafa	Abaixa la banya i envesteix, lluny i recte. Aparta't amb un menhir a l'esquena.
+af94a3b4	S'alça i cau amb força. Retira't o salta.
+0abedf7a	Rascada de terra
+98eed2a3	Arrossega la banya i llança pedres calentes endavant. Posa't al costat.
+8fa098ae	Tomba-li els menhirs al damunt: fes que hi envesteixi!
+ae60d41c	Dokkaebi
+17ad4dd7	Kui
+153e4609	Barret estrany
+00dda935	Un barret vell i estrany! Posa-te'l i veuràs qui més s'amaga.
+3761ad0e	Pell de tambor
+467a4ee0	Un tambor de pell blau grisenca! En algun lloc el tro li respon.
+0573713b	Llançament invisible
+8b79eca2	Les seves petjades t'arriben i t'agafa. Surt de l'anell: caurà i li rodolarà el barret.
+a95c9e43	Crida de pedres
+60f2ce42	Pica a terra i salten pedres. Surt de les marques.
+689675a0	Cop de maça
+d8e2618e	Branda la maça contra qui s'interposa entre ell i el barret. Surt de l'anell.
+18f6ae66	Salt del tro
+ec43e037	Salta a la marca. Surt-ne i prepara't per saltar quan aterri.
+d9b431b5	Anell de tambor
+165a922a	Cada aterratge envia un tro arran de terra. Que no et toqui.
+a760edc5	Bram de pluja
+1992267b	Omple el pit i brama pluja. Salta-la o posa't al costat.
+51c193e9	Crida de pluja
+85c63ef2	Crida la tempesta. Surt de les marques.
+6cd8186c	Trepitja la petjada més nova, esquiva i pren-li el barret!
+6b057eb1	El seu pas és un tro. Sigues a l'aire quan arribi cada anell!
+09005a9a	El seu pas és un tro. Passa pel forat de cada anell!
+44a6ea04	Alicanto
+a07d2b2b	Ploma d'or
+7fe5c784	Una ploma d'or! Brilla més vora una cosa amagada a la roca.
+5f7d6c51	Carrera daurada
+dfe2f240	Abaixa el cap i et passa per sobre amb les ales obertes. Salta o surt de la línia.
+598bb3e3	Cop d'ales
+9fc98e9b	Bat les ales i t'empeny enrere. Salta o posa't al darrere.
+62f0c81a	Escopida de mineral
+1ccc4f9e	Massa ple, tus mineral calent a l'aire. Surt de les marques i pica'l mentre s'arrossega.
+a4bddeb4	Té gana. Deixa'l menjar fins que gairebé no pugui caminar!
+cf2876bf	Ha menjat massa per córrer. Ara!
+7b41122e	L'has espantat del seu or. Deixa'l menjar!
+2c055121	Pagant a la parada
+57ad440e	Tornant les paraules a un Muffle
+463d4550	Venut!
+a90cf3d3	Les paraules han tornat.
+c6298ff8	Partida desada. Continua-la des de Batalla, a Aventura.
+48479bfa	Aquesta zona no s'ha pogut recuperar tal com la vas deixar i torna a començar. Conserves tot el que tens.
+397514b9	Aquesta partida ha continuat en un altre lloc. Continua-la des de Batalla, a Aventura.
+2d058b25	Ha sortit el guardià
+fd267fba	Al principi
+2aac3bfc	Està desada. Pots tornar i continuar quan vulguis.
+3b60b11d	Surt i desa
+21eb7eff	Acaba la partida
+86c68c1c	Acabar la partida?
+e8325aea	Després no es podrà continuar. El Llibre d'objectes guarda el que has trobat, i les targetes respostes compten per a les teves paraules.
+3ad8e363	Comences una partida nova?
+2ae024ae	La partida desada s'acaba.
+b60f391b	Continua la partida
+fbe66179	Desada amb una versió més nova
+7a0d4664	Aquesta partida es va desar amb una versió més nova de Tamkeen. Actualitza l'app per continuar on ho vas deixar.
+bab4a71a	Torna a començar aquesta zona amb tot el que tens
+3e8e0342	Quatre pedres segell i una llosa amb el seu ordre. Toca-les en aquest ordre.
+d0d2fa1c	La pedra segell s'il·lumina.
+98251cc8	Aquesta pedra no toca. Mira la llosa i prova'n una altra.
+b8908abc	Els quatre segells són encesos. La pedra grinyola i la porta de la volta queda oberta.
+d8068756	Un campament fred, abandonat fa temps. Algú venia a buscar aquest lloc.
+1496a295	Sota la manta: un sarró i un mapa amb el temple marcat.
+1cd1e580	Una porta amb un buit en forma de ploma. Hi falta alguna cosa.
+e63b16b6	La ploma d'or encaixa al buit. La porta s'obre cap endins.
+28832c8b	Les gavines volen en cercle sobre un punt de la riba.
+3488f03c	Les gavines giren just sobre teu.
+fbd897c4	Les gavines s'escampen. Volaven sobre un sarró.
+850e0634	Algú ha encès un fanal a la riba.
+17d1e47c	El fanal crema ferm. Hi ha alguna cosa a sota.
+f7895d93	Al costat del fanal: un sarró, deixat per a qui vingués.
+6ba161aa	Cauen pètals en cercle en algun lloc del jardí.
+f0895927	Cauen pètals tot al voltant d'aquest punt.
+3624a2ba	Enmig del cercle de pètals: un sarró.
+0b9ff37c	Les granotes han començat a cantar en algun lloc del jardí.
+f671443d	Aquí les granotes se senten fort.
+9c4fff22	Les granotes callen. Estaven al voltant d'un sarró.
+48d0b87a	S'ha encès un fanal al coll: un senyal de viatger.
+bd8a5414	El fanal es gronxa al vent. Hi ha alguna cosa a sota.
+fd91dfb5	Sota el fanal: un sarró, deixat per a qui passés després.
+7457ada8	Alguna cosa es mou sota la neu del coll.
+65fac51b	La neu es mou aquí.
+b44cbd07	La neu cau i descobreix un sarró enterrat.
+b16b08c0	L'or llampega al sostre del temple. La llum cau en algun lloc del canyó.
+ec031c64	El terra brilla amb llum daurada aquí.
+118a14d6	On va caure la llum daurada: un sarró.
+5ee53c79	L'ombra d'un gran ocell volta sobre un punt del canyó.
+beef67b1	L'ombra et passa just per sobre.
+a4d84e25	L'ombra se'n va. Hi ha un sarró on voltava.
+59f9c56d	L'estàtua antiga gira el cap. Què mira?
+7db774b0	Això és el que mirava l'estàtua: un sarró!
+fc6c2157	Un cercle de petjades molt marcades. Algú va donar voltes i més voltes a aquesta pedra.
+0560357f	Les petjades s'il·luminen quan camines.
+9bf05375	Tres voltes, i la pedra et dona el sarró.
+fd0deab5	Una poncella ben tancada. Sembla que escolta quan respons targetes.
+6e7bb002	La poncella s'obre una mica més.
+8801c3e0	La poncella s'ha obert: a dins hi ha un sarró!
+f971dc8a	La roca s'aparta grinyolant. Hi ha una cambra al darrere!
+e9f8dc32	Un rètol vell amb una pala i una paraula.
+7653eec5	La pala tenia raó: un sarró enterrat aquí!
+30c0ed67	La parada dels Dokkaebi
+9555b58c	Allà és: la Pedra del camí!
+c59dc99b	Pedres de camí antigues. La seva llum corre endavant.
+d25df6e8	La Pedra del camí brunz més fort. Vés cap al so.
+f988386c	La Pedra del camí ja surt al mapa.
+a1d0b978	"{0}!" El Muffle assenyala el camí.
+1e45429a	"{0}!" ({1}) El Muffle assenyala el camí.
+2d2b547e	Aquí no hi ha res. El rètol diu: {0}.
+16a96d1d	Aquí no hi ha res. {0} vol dir {1}.
+7ce3a942	Aquí dins hi dormia algú!
+c68c458c	Hi ha una paraula gratada a la paret: {0}.
+6336598b	Hi ha una paraula gratada a la paret: {0}. Vol dir {1}.
+4aa42c8d	Una parada amb la persiana abaixada. Dins hi ha algú, però ningú no respon.
+7d76cc1e	A la parada, la persiana puja amb soroll.
+7a8a358a	En algun lloc darrere teu puja una persiana.
+6a516674	Sopa calenta: tot l'equip es troba millor.
+edd1574a	Un canvi
+ad5a3e80	Se'n queden un dels teus i te'n donen un altre. Un canvi i se'n van.
+bd5b9829	Un de cada. Tens {0} lletres soltes.
+91bb622f	Sopa calenta
+37f4bdae	Tot l'equip recupera un {0} % de salut, ara
+915a9fad	Per les teves {0} + {1} targetes
+c0a12043	{0} lletres + {1} targetes · calen {2} lletres més
+862e637d	{0} lletres + {1} targetes
+d2eb596f	Tret de fuet
+13515d20	Tret de trepitjada
+30e76f8b	Tret de sacsejada
+a7297562	Tret de surf
+f625f8d8	Tret esvaït
+ab2fca2c	Tret amb saltiró
+13b2586a	Tret a la deriva
+f958f54b	Llançament amb gir
+404a9bcd	Aplegar l'orbe
+3312426f	Llançar l'orbe
+0cb9f29d	Crida del cel
+c6acb7f9	Cop a terra
+bf2a2c5d	Reculada
+88fafc4b	Ventada en ventall
+1142c25d	Bufada escombradora
+8bf13cba	Sortida amunt
+537612eb	Aterratge
+d0b7d9c9	Continua la partida · {0}
+0fb032e2	T'espera un atac gratis
+d4ae2846	1 targeta resposta en combat
+b964eafe	Pèrsia, l'Iran d'avui
+ba3e296b	L'huma és l'ocell més afortunat dels contes perses antics. No aterra mai: passa la vida tan amunt que ningú no el pot veure bé. Si la seva ombra et passa per sobre, la sort ve cap a tu, i un conte diu que fins i tot seràs rei. En algunes versions es torna cendra cada uns quants segles i després s'aixeca com nou.
+edfb99d7	El teu Huma té el foc d'aquelles versions. A diferència de l'ocell dels contes, aterra per a tu.
+07b147c4	Els Pirineus, Catalunya i Andorra
+e713af61	Els minairons són tan petits que n'hi caben milers en un canut d'agulles. Obre'l i surten a doll cridant: què farem, què direm? Val més tenir-los una feina a punt, perquè sense feina es giren contra l'amo. Un conte diu que algú es va espantar i els va manar apilar totes les pedres, i per això hi ha parts dels Pirineus amb grans munts de roca.
+5425ceb1	El teu ha canviat el canut per uns auriculars, però encara vol alguna cosa per fer.
+8badc8f9	Astúries, al nord d'Espanya
+84fe2f15	El cuélebre és una serp alada que viu en coves i fonts i guarda or amagat. Com més vell, més gruixudes són les escates, fins que només se'l pot ferir al coll. La gent que vivia a prop li deixava menjar perquè estigués tranquil. Un conte diu que, quan és massa vell per a la terra, vola a un mar llunyà i guarda el tresor del fons.
+4ef4f7ae	Les ales i el cos llarg i enroscat són tal com expliquen els contes.
+fd5baf70	La vall de Mèxic
+2709a601	Aquest és de veritat. Els axolots vénen dels llacs antics on avui hi ha la Ciutat de Mèxic, i el nom és nàhuatl, la llengua dels asteques. La majoria de salamandres creixen i surten a terra, però l'axolot conserva les brànquies de cria i viu sempre a l'aigua. Fins i tot li pot tornar a créixer una pota. En queden molt pocs en llibertat, als canals de Xochimilco.
+8abb1611	Les brànquies plomoses també són reals. Només els poders de combat són inventats.
+0e5b1a9e	Òrcades i Shetland, Escòcia
+b59703bd	Al mar, una selkie és una foca. A terra pot treure's la pell i ballar a la sorra com una persona. Un conte diu que un home va amagar la pell d'una selkie, ella s'hagué de quedar i va viure amb ell anys. Un dia un dels fills la va trobar. Ella va córrer a la riba, i al cap d'un moment només hi havia una foca entre les onades.
+e27639dd	La teva porta la pell de foca, així que pot tornar al mar quan vulgui.
+d3258433	Kumamoto, al sud del Japó
+ec160a95	A la primavera del 1846, una llum brillava al mar del sud del Japó nit rere nit. Un funcionari hi va anar a mirar i va sortir una criatura amb cabells llargs i bec. Va dir que es deia Amabie i va anunciar sis anys de bones collites. Si venia una malaltia, va dir, la gent havia de dibuixar la seva imatge i ensenyar-la. Un full de notícies imprès va escampar la història, i el 2020 la gent del Japó tornava a dibuixar-la.
+4c42c341	El bec és del conte. La medusa és idea nostra.
+edf7b21f	El nord de l'Índia i l'Himàlaia
+211a2b1a	Kasturi és una cosa real: és la paraula hindi per al mesc, una olor forta i dolça que fa el cérvol mesquer de l'Himàlaia. El conte surt d'un vers antic i famós. Un cérvol sent una olor meravellosa i la busca per tot el bosc. No arriba a saber mai que venia del seu propi cos.
+cf13deac	La teva és aquest cérvol. Sigui què busqui, probablement ja ho té.
+7d56f258	Mira les taques fosques de la lluna plena i potser hi veuràs una llebre d'orelles llargues. A la Xina és Yutu, el Conill de Jade, i els poetes ja escrivien sobre una llebre a la lluna fa dos mil anys. Els contes diuen que hi treballa tota la nit fent la medicina de la llarga vida. Quan la Xina va enviar un petit vehicle a la lluna el 2013, la gent va votar que es digués Yutu.
+84c335e1	La teva és la llebre de jade, que s'agafa una nit lliure de fer medicina.
+decbb173	Un llibre àrab medieval de meravelles
+f5589b7a	Als anys 1200, un savi anomenat al-Qazwini va escriure un llibre sobre totes les meravelles del món, i aquesta bèstia hi és. La seva única banya té quaranta-dues branques buides. Quan el vent hi bufa, sonen tan bé que els altres animals vénen i seuen a escoltar. Es donaven banyes així als reis: agafades d'una manera sonaven alegres, i d'una altra, tan tristes que la gent plorava.
+c98b42ae	Aquesta banya enorme és buida, com al llibre. Escolta quan s'aixeca el vent.
+c20d4abc	Luzon, Filipines
+d92cff6f	Alitaptap és simplement la paraula tagal per a lluerna, i les lluernes són reals. La llegenda explica com van començar. Un conte diu que Alitaptap era una noia amb una estrella brillant al front. El pare es va enfurismar perquè no es volia casar, i la seva espasa va tocar l'estrella. Va esclatar, els trossos van volar a la foscor i hi brillen des d'aleshores.
+93425d7f	La llum que porta és el seu tros de l'estrella.
+fb810864	El sud de França
+f0ea08ef	Un matagot és un gat màgic que fa ric l'amo. Per aconseguir-ne un, el temptes amb un pollastre gras i te'l portes a casa sense mirar enrere, ni una sola vegada. A partir d'aleshores ha de tenir el primer mos de cada àpat. Un conte diu que surt de nit i torna a trenc d'alba amb or, però oblida't del seu sopar i ho lamentaràs.
+b48632ac	El teu ja ha portat la primera moneda d'or. No oblidis qui té el primer mos.
+4b048917	Kraisorn és un nom tailandès antic per a lleó, però aquest no és un lleó qualsevol. Els artistes tailandesos van omplir Himmapan, un bosc de llegenda en muntanyes llunyanes, de bèsties barrejades meravelloses. Hi ha lleons amb cap d'elefant i peixos mig dracs. Un d'ells, el Kraisorn Paksa, té cos de lleó i cap i ales d'ocell.
+2164a2a2	Cos de lleó, cap d'ocell, ales d'ocell: el teu ho té tot.
+31197d1b	Tarascó, Provença, França
+d2df99c1	Fa uns 800 anys es parlava d'un monstre al riu Roine. Tenia cap de lleó i un cos blindat com una tortuga, i enfonsava barques i es menjava la gent. Al final, diu el conte, el van calmar i el van portar a la vila amb un cinturó lligat al coll. La vila encara es diu Tarascó, i cada estiu hi passegen una Tarasca gegant pels carrers.
+8c2c2b83	El cap de lleó i l'armadura pesada vénen directament del conte antic.
+4accf856	Tirol del Sud, als Alps
+b32d9e7f	Laurin és el rei dels nans i viu en un palau de cristall dins una muntanya. Té una capa que el fa invisible i un roserar amb un sol fil per tanca. Si trenques el fil, has de lluitar amb ell. Un conte diu que va perdre el jardí i el va maleir perquè ningú no veiés les roses ni de dia ni de nit. Se'n va oblidar de l'alba i el capvespre, i per això aquestes muntanyes encara es tornen roses.
+391ba62b	Un rei de cristall, com el seu palau. Si el teu desapareix, és que ha trobat la capa.
+4e8bd047	Corea
+c355a1dd	Fa més de 600 anys, diu un conte, un monjo amagat va fer un animalet amb grans d'arròs. Es va menjar una agulla. Després tot el ferro de la casa, després les eines de fora, i amb cada mos creixia. Ni espases ni fletxes el podien aturar. El nom s'explica sovint com «el que no es pot matar», però la gent també el gravava a parets i xemeneies per allunyar els malsons.
+f2ed679b	El teu és clar que també ha menjat or.
+b24ff084	Renart és la guineu d'un munt de contes francesos de fa més de 800 anys, i amb la llengua surt de tot. Un cop va ensenyar un llop a pescar amb la cua dins un forat al gel i el va deixar allà fins que es va glaçar. Els contes van ser tan populars que el francès va canviar la paraula antiga per guineu, goupil, pel seu nom. Avui totes les guineus de França són «renard».
+269182c5	El teu fa cara de guineu que acaba de sortir-se'n.
+76436569	Baiun vol dir una cosa com contista. Als contes russos, aquest gat seu dalt d'una columna alta i parla, i la seva veu arriba quilòmetres. Qui l'escolta s'adorm profundament, i llavors surten les urpes de ferro. Un heroi es va posar tres barrets de ferro abans d'acostar-s'hi. Però si l'agafes tens sort: els seus contes curen els malalts.
+d362f830	Llustrós, fosc i molt callat. Si el teu comença a explicar-te un conte, no t'adormis.
+f904f3f1	Amèrica Central
+8e989d92	Torna a casa tard per un camí solitari d'Amèrica Central i potser sentiràs peülles darrere teu. És el cadejo, un gos gran i pelut amb peülles de cabra i ulls brillants. Molts diuen que n'hi ha dos. El blanc protegeix els viatgers fins a casa; el negre és el que fa por. Sigui quin sigui, diuen els contes, no li donis l'esquena ni li parlis.
+aba6e618	El teu és el bo: és aquí per acompanyar-te a casa.
+07425bec	Huma
+35d34c1e	L'ocell més afortunat de Pèrsia, que vola tan amunt que ningú no el veu aterrar. Deien que si la seva ombra et tocava, un dia portaries corona.
+b887c558	Minairó
+d509e9ca	Als Pirineus, els minairons eren petits ajudants guardats en un canut d'agulles. Obre'l i tots criden alhora: què farem, què direm? Dona'ls feina de pressa, perquè no suporten estar-se quiets.
+7f5b051a	Cuélebre
+ede475ed	Asturià (Espanya)
+d7826adb	Un drac de les coves d'Astúries, al nord d'Espanya, enroscat al voltant d'un tresor amagat. Les ales de ratpenat li creixen amb l'edat i, quan és molt vell, vola per sobre del mar.
+67135c71	Els anglesos sovint diuen AK-suh-lot-ul
+d6e9afed	Nàhuatl, Mèxic
+f9fb20d5	Nàhuatl, grafia dels estudiosos
+8c6f2a85	Ve dels llacs antics de la vall de Mèxic, i el nom encara és el que li donaven allà en nàhuatl. No acaba de créixer mai: conserva les brànquies plomoses i viu sempre a l'aigua.
+32fc11d3	Escocès (Òrcades i Shetland)
+b509ee72	A les illes del nord d'Escòcia parlen de foques que es treuen la pell i ballen a la riba com persones. Amaga la pell i la selkie no pot tornar a casa; torna-li-la i al matí ja no hi serà.
+a52ab31f	Amabie
+4711e1d2	El 1846 alguna cosa brillava al mar del sud del Japó, nit rere nit. Quan un funcionari hi va anar, li va dir què vindria i li va demanar que la dibuixés i ensenyés la imatge a tothom.
+9d2ea024	Kasturi
+60aa60b7	Kasturi és el mesc, l'olor dolça que porta el cérvol mesquer. Un vers hindi antic diu que el cérvol corre per tot el bosc buscant-la, sense saber que era seva.
+5c0550b0	Yutu
+7b34207a	Mira la lluna plena i hi trobaràs una llebre. A la Xina és el Conill de Jade, ocupat picant la medicina de la llarga vida.
+b3676a32	Shadavar
+7421caba	Un llibre àrab medieval de meravelles parla d'una bèstia amb una banya buida i ramificada. Quan hi bufa el vent, toca una música tan bonica que els altres animals s'apleguen a escoltar.
+f63c44f7	Alitaptap
+2062bf7c	Lletres baybayin antigues
+6397158e	Alitaptap és la paraula tagal per a lluerna. Un conte diu que era una noia amb una estrella al front: quan es va trencar, els trossos van volar i brillen a la foscor des d'aleshores.
+137450bf	Matagot
+9d595af2	Francès (del sud)
+31159a5c	Al sud de França, un matagot és un gat que porta or a casa a trenc d'alba. L'únic que demana és el primer mos de cada àpat.
+2d0f48c3	Kraisorn
+bcfa0035	El nom sencer de la bèstia: ไกรสรปักษา
+314cb93b	Kraisorn és una paraula tailandesa antiga per a lleó. Els pintors tailandesos van omplir un bosc llunyà de bèsties barrejades meravelloses, i una té cos de lleó i cap i ales d'ocell.
+bf8ea9dd	Tarasca
+4fff1a2d	Francès (Provença)
+0bfa0b93	Una gran bèstia amb closca que vivia al riu Roine, al sud de França. La vila que turmentava es diu Tarascó, i encara passeja una Tarasca enorme pels carrers.
+c4505407	Laurin
+ae7c4d86	LAU com a «blau»
+9f8849bf	Laurin és el rei nan d'un antic poema alemany. El seu palau de quars brillant és dins una muntanya, i té una capa que l'amaga de tothom.
+7a1b6841	Bulgasari
+7c941ac9	Una figureta de grans d'arròs que va començar menjant agulles. Després panys, arades i espases, i com més ferro menjava, més gran es feia, fins que ningú no el va poder aturar.
+6fafc2d7	Renart
+f0c50d2e	La guineu dels contes antics preferits de França, que amb la llengua surt de tot. Es va fer tan famosa que el francès va llençar la paraula antiga per guineu, goupil, i des d'aleshores en diu renard.
+08412f8b	Baiun
+fd70c195	El gat contista dels contes russos; el nom ve d'una paraula antiga per explicar. Els viatgers que l'escolten s'adormen, però qui es manté despert i l'atrapa té els seus contes com a medicina.
+84da5459	Cadejo
+3f166262	Espanyol (Amèrica Central)
+8db5671a	Als camins de nit d'Amèrica Central, un gos gran d'ulls brillants de vegades camina al teu costat. El cadejo blanc porta els viatgers sans i estalvis a casa.
+870749a3	Descansa vora el foc
+331d1129	{0} encara espera ajuda aquí dalt.
+5473e6ee	{0} ha vingut i espera vora el foc del camí.
+894b3802	Ha esborrat més tros de la sala.
+697ed4f5	El mar es torna a menjar la vora de la sorra.
+13e56848	Prem qualsevol cosa per saltar-ho.
+0fdfdec0	Descansats. Tothom es troba millor.
+bf1f8471	Trencant la gran geoda
+6cc301cf	La gran geoda és al pis de dalt.
+a51025e6	Trenca la gran geoda · {0} targetes
+a5b42f86	L'escut és actiu: respon {0} targetes per trencar la geoda.
+10093e64	La geoda: {0} de {1} targetes
+010c5dcd	La geoda {0}/{1}
+19043818	La geoda s'ha trencat.
+c2153db2	Troba la gran geoda
+38d5c523	Aquí el terra és prim. Si caus, no podràs tornar a pujar.
+8e4c65fd	Aquí el terra és prim. Si caus, no podràs tornar a pujar: obre abans els cofres.
+7b1b7d29	El terra s'està trencant!
+40d4073e	El cor de la geoda
+96109d62	La seva closca ha obert una sortida amunt. Puja.
+db09617b	Puja i surt
+de9c6c6f	El camí del turó
+abb3165a	Aire fresc. Dos camins.
+4002a3d6	Aire fresc. El camí continua.
+051f6ac0	Encenent el gran fanal
+0414c170	El gran fanal és al pis de dalt.
+e24be1b7	Encén el gran fanal · {0} targetes
+19f620d8	L'escut és actiu: respon {0} targetes per encendre el fanal.
+1593fd44	El fanal: {0} de {1} targetes
+cb7f93fa	El fanal {0}/{1}
+8eaf6eb6	El fanal està encès.
+3f1a81b6	Troba el gran fanal
+027f9b30	El fanal xucla qui l'encén. No et deixarà sortir per on has vingut.
+5ab8a0f4	El fanal xucla qui l'encén. No et deixarà sortir per on has vingut: obre abans els cofres.
+1424b1f8	El fum t'ha atrapat!
+2df377a3	Dins la llàntia
+77b2f297	El fum ha sortit del broc. Fora!
+351a849c	Surt pel broc
+af39d1fb	El camí de l'estanyol
+890620ef	S'ha acabat la tempesta. Dos camins.
+572ffaa9	S'ha acabat la tempesta. El camí continua.
+02725e16	Cridant dins la boira
+d4598125	El mig arc és al pis de dalt.
+269fcce1	Crida dins la boira · {0} targetes
+3b3d2e74	L'escut és actiu: respon {0} targetes per cridar dins la boira.
+e771cdf1	El mig arc: {0} de {1} targetes
+4e7c5789	El mig arc {0}/{1}
+d829bc7b	Alguna cosa ha respost.
+64f43fcd	Troba el mig arc
+d2ed3fae	La boira escolta. Si respon, es tanca darrere teu.
+69d78dd6	La boira escolta. Si respon, es tanca darrere teu: obre abans els cofres.
+0decb2bd	La boira es tanca!
+839114f1	L'aiguamoll, dues vegades
+d943321b	L'arc ha trobat l'altra meitat. Passa-hi.
+a01f01c5	Passa per l'arc
+6db8db4e	La calçada
+2ac64505	S'aixeca la boira. Dos camins.
+ff092476	S'aixeca la boira. La calçada continua.
+ae58d3a9	Tocant la campana de la marea
+e816950b	La campana de la marea és al pis de dalt.
+4374564a	Toca la campana de la marea · {0} targetes
+6fbdbba7	L'escut és actiu: respon {0} targetes per tocar la campana.
+52922e24	La campana de la marea: {0} de {1} targetes
+a066c127	La campana de la marea {0}/{1}
+38f124b8	El mar ha sentit la campana.
+ced7cd48	Troba la campana de la marea
+48da2d83	La campana fa fugir el mar, però no gaire temps. Torna darrere teu.
+99cb6660	La campana fa fugir el mar, però no gaire temps. Torna darrere teu: obre abans els cofres.
+ab4e7b92	El mar es retira. Corre!
+2697bf0d	El fons del mar al descobert
+8cc4cb33	La marea ha portat un rai. Puja-hi!
+4f796dc9	Fes-te a la mar
+4a4ae49e	La llarga llengua de sorra
+0a0fa328	Terra ferma. Dos camins.
+b3e547d3	Terra ferma. El camí continua.
+456dbd4d	Refredant la lava
+9f5834d3	El cràter és al pis de dalt.
+d9b32212	Refreda la lava · {0} targetes
+84df0588	L'escut és actiu: respon {0} targetes per refredar la lava.
+73c97ec9	El pont: {0} de {1} targetes
+48c816e3	El pont {0}/{1}
+3afc0abd	El pont aguantarà.
+df85538f	Troba el cràter
+457f8d80	Un pont de lava refredada t'aguanta un cop. Es torna a fondre darrere teu.
+e3bbd63d	Un pont de lava refredada t'aguanta un cop. Es torna a fondre darrere teu: obre abans els cofres.
+cbb0aefc	Passa el pont abans que es fongui!
+f57b4e40	Dins el cràter
+d3983489	El foc s'ha apagat i la lava s'ha endurit. Camina-hi per sobre.
+437fdd57	Surt del cràter
+142ae102	El vessant de cendra
+5890987a	Aire fresc. Dos camins.
+310065ff	Aire fresc. El camí continua.
+474e1fa6	Escoltant a l'escala
+70b5e3d6	L'escala que xiuxiueja és al pis de dalt.
+be138818	Escolta a l'escala · {0} targetes
+415d3a5e	L'escut és actiu: respon {0} targetes per sentir què hi ha a baix.
+9b0176cf	L'escala: {0} de {1} targetes
+f6043cce	L'escala {0}/{1}
+38cb871f	Ara els xiuxiueigs et coneixen.
+d93df484	Troba l'escala que xiuxiueja
+05780bde	Els xiuxiueigs diuen: baixa. No diuen res de tornar a pujar.
+205a969e	Els xiuxiueigs diuen: baixa. No diuen res de tornar a pujar: obre abans els cofres.
+f8132194	Baixa l'escala. En silenci!
+1043ae2b	La sala dels noms
+b9f59611	Els noms callen i l'aigua se'n va. Segueix-la.
+53e2c262	Segueix l'aigua cap a fora
+5a1b2ed9	La riba del riu
+275d325b	Llum de dia. Dos camins.
+1283e44c	Llum de dia. El camí continua.
+bc6082b7	Pujant la porta amb el torn
+01faef34	La porta del pati és al pis de dalt.
+3ce053a6	Puja la porta · {0} targetes
+714f245c	L'escut és actiu: respon {0} targetes per pujar la porta.
+0292c13b	La porta: {0} de {1} targetes
+f66ac939	La porta {0}/{1}
+c0a981a2	La porta és amunt.
+6457cc43	Troba la porta del pati
+0c121d9c	La corda d'aquesta porta està gastada. Quan caigui, no tornarà a pujar.
+44313dd8	La corda d'aquesta porta està gastada. Quan caigui, no tornarà a pujar: obre abans els cofres.
+93348b8a	La porta rellisca. Corre!
+21b9564a	La ferralleria
+e872534e	La ferralla ha caigut, i un tros de mur també. Enfila-t'hi i passa.
+6a4e0b29	Passa per sobre el mur
+7c70e9aa	El camí dels senyals
+6cd121b8	Per fi silenci. Dos camins.
+ae5aae0f	Per fi silenci. El camí continua.
+4689228f	Seguint la veu
+f75d2eb1	La veu és al pis de dalt.
+29268f4a	Segueix la veu · {0} targetes
+071eae51	L'escut és actiu: respon {0} targetes per seguir la veu.
+53464b96	La veu: {0} de {1} targetes
+9ee303b6	La veu {0}/{1}
+b1e56da0	La veu ja és a prop.
+9d57161b	Troba d'on ve la veu
+4b7efb2b	Algú et crida d'entre els salzes, i sona com tu. El bosc es tanca darrere qui el segueix.
+f4b37ef4	Algú et crida d'entre els salzes, i sona com tu. El bosc es tanca darrere qui el segueix: obre abans els cofres.
+b7a8d4c8	Per aquí! Vinga!
+b8127674	La clariana equivocada
+57e1fc8e	El bosc et deixa anar. Aquesta és la sortida de veritat.
+5f1e1036	Surt del bosc
+9baef740	El camí del rierol
+50544d1a	Un altre cop el bosc de veritat. Dos camins.
+7e2df7ff	Un altre cop el bosc de veritat. El camí continua.
+fa76478b	Afluixant el fre
+3278e584	La vagoneta vella és al pis de dalt.
+d90b23ac	Afluixa el fre · {0} targetes
+d3f36f0a	L'escut és actiu: respon {0} targetes per afluixar el fre.
+6d2fd62b	El fre: {0} de {1} targetes
+c72578ed	El fre {0}/{1}
+aa9f9e53	El fre està tret.
+cb974bd2	Troba la vagoneta vella
+232e949f	Aquesta vagoneta només va en una direcció, a una sala que no surt en cap mapa.
+66e3c88d	Aquesta vagoneta només va en una direcció, a una sala que no surt en cap mapa: obre abans els cofres.
+317ab79e	Agafa't fort!
+b066c009	La sala esborrada
+26a822ae	La sala torna a estar dibuixada, i les vies també. Tots a bord!
+ed971b06	Surt sobre rodes
+b5193926	El munt de runa
+13658ea7	A l'aire lliure. Dos camins.
+dbae01f2	A l'aire lliure. El camí continua.
+b53351fa	Papir llis
+726f517f	Ones
+84c10220	Fulles
+e368d0b9	Flames
+72c10d47	D'on ve el nom
+ef8f44ec	Com es diu: {0}
+83a736c6	La història que hi ha darrere
+c06b0878	Envestida de cap
+b138aeb9	Sacsejada
+c88bcbc3	Estampida
+72206001	Punxada
+c15771fc	Rastrejador
+c871394a	Cop llampec
+1bad279d	Envestida bumerang
+f4b2df96	Ziga-zaga
+46245fa2	Al voltant
+7973466b	Fona
+aa31a944	Triple salt
+694c6d32	Bumerang
+99793a0b	Surt disparat a través de l'altra criatura, gira i torna travessant-la. Surt de la seva línia dues vegades.
+2c114cd6	S'hi llança amb dos girs bruscos, seguint l'altra criatura. No paris de moure't.
+cb3965ec	Fa una volta sencera al voltant de l'altra criatura i hi entra. Fuig abans que es tanqui el cercle.
+dae000e0	Fa un saltiró enrere, travessa l'altra criatura i passa de llarg. Esquiva'l de costat.
+2e7b5639	Desaparició
+568459e3	Desapareix, surt just darrere l'altra criatura i la travessa tornant. Vigila la tremolor de l'aire.
+d260994f	Saltirons
+fd649577	Tres saltirons ràpids cap a l'altra criatura, per sobre de trets i rajos. Cada aterratge toca el que té a sota: no t'hi posis.
+14119e47	Sense samarretes
+3da0498e	No té lloc per a una samarreta.
+5be8cce8	Reversos de targeta
+006f2055	Venç {0} a Aventura per guanyar-lo.
+b9a6c134	Fes un moviment amb el seu botó: surt una de les teves targetes i la batalla espera. Puntua-la amb sinceritat: el moviment surt igualment. Aparta't quan l'altre ataca.
+f5d4865e	Has guanyat amb totes les criatures dretes: ja tens la coloració Campió i el moviment Forma Perfecta.
+93d8af3a	Tria un atac gratis
+a43c1ca9	Per la teva primera victòria contra un campió
+01f9c7eb	Toca un atac per triar-lo
+59ffe76c	Agafa {0}
+61a0f580	{0} és teu. Qualsevol de les teves criatures el pot fer servir.
+3b5dfa57	{0} aquesta vegada
+e0a231d0	El pica fort: {0}
+c086cffe	Els llamps de la llàntia cauen per tota l'arena. Troba un forat.
+dfd9a197	Llança la tapa de la llàntia on és un jugador. Surt de sota el cercle.
+51d59b92	Tempesta de la llàntia
+619f846a	Graella de llamps
+1b54dec4	Xuclada de la llàntia
+13e14953	La tempesta torna a la llàntia en un anell que es tanca. Passa pel forat.
+140fff68	{0} s'amaga a la llàntia: responeu plegats per segellar-la!
+12967134	Segella la llàntia
+283781d4	La tapa es tanca!
+8a3d1879	La llàntia el protegeix
+09706dd3	Massa lents: la llàntia esclata!
+28513f2e	A la meitat de la salut, el Marid s'amaga a la llàntia. Poseu-vos al costat i responeu paraules, tots junts: prou encerts a temps la segellen i el Marid queda atordit. Si no, surt una tempesta.
+c3f768cc	Només per fer bonic. La teva criatura no té lloc per a una samarreta. Va a la motxilla per a una altra.
+ce6a680d	La teva criatura no té lloc per a una samarreta. La pot portar una altra criatura teva.
+056d592c	Omple el que falta a les targetes marcades
+e56338bd	Omple el que falta
+a0be9f88	No tens connexió: aquesta part necessita internet.
+89955b58	Has triat Azure per a la veu de les targetes, però encara no hi ha la clau.
+b133be7f	l'idioma
+18343738	No és al diccionari integrat.
+ea56a70b	El diccionari integrat encara no és en aquest dispositiu. Baixa'l a Configuració → Definicions de paraules.
+abc5c5ab	No s'ha trobat cap frase d'exemple.
+7e973efb	La IA no ha tornat res per a aquesta targeta.
+b8912cf7	No hi ha cap veu per a l'idioma d'aquesta targeta.
+b87f6b9b	Aquesta vegada no s'hi ha arribat.
+a26ae13e	La IA ha demanat anar més a poc a poc: esperem una mica i ho tornem a provar.
+b8c9b062	La IA ha tingut un problema: ho provem un cop més.
+78ac50a6	El servei de veu ha demanat anar més a poc a poc: esperem una mica i ho tornem a provar.
+dc77941a	Aquesta vegada no ha funcionat.
+ea99f81c	Del diccionari integrat. No cal clau.
+8c97ee05	Primer del diccionari integrat, i després la teva IA per a les paraules que no té.
+fe9bdc6a	Escrit per la teva IA.
+d297ee14	Una frase real que fa servir la paraula, de Tatoeba, Wiktionary o la teva biblioteca, amb traducció si en té. No cal clau.
+281f29cf	De Wikimedia Commons, una targeta cada pocs segons. Només es guarda una foto si mostra clarament la paraula, així que moltes targetes no en tenen. No cal clau.
+af8a0e97	Feta amb les veus d'aquest ordinador i desada amb la targeta. No cal clau.
+cf52808d	La veu d'aquest dispositiu llegeix les targetes mentre les fas, així que no cal crear res.
+d48dcefa	L'ordinador fa les veus de les targetes tot sol; arriben a aquest dispositiu quan se sincronitza.
+fabe2249	Feta amb la teva clau de veu d'Azure i desada amb la targeta: uns {0} caràcters de la teva quota.
+2c8d4a06	Escrit per la teva IA, amb traducció.
+c967601d	Traduït per la teva IA.
+32a0bb43	Aturat: s'han fet {0} de {1} targetes. El que s'ha omplert es conserva.
+9e8f585c	No en falta cap
+a870886b	En aquesta targeta no hi falta res.
+f63943d3	En aquestes {0} targetes no hi falta res.
+5ed65957	1 targeta seleccionada. Només s'omplen les parts buides: no es canvia res del que has escrit.
+536f693e	{0} targetes seleccionades. Només s'omplen les parts buides: no es canvia res del que has escrit.
+d2858285	Omple 1 targeta
+df93893c	Omple {0} targetes
+9ff03ca1	Ara mateix aquí no es pot omplir res en aquest dispositiu.
+8f1a5a07	la teva IA
+f3d354c5	Això envia 1 petició a {0} amb la teva clau.
+f9657053	Això envia unes {0} peticions a {1} amb la teva clau, una a una ({2} targetes cadascuna).
+85a1b9fc	Això envia com a màxim 1 petició a {0} amb la teva clau (cap si el diccionari té les paraules).
+89eb8269	Això envia com a màxim {0} peticions a {1} amb la teva clau, una a una (menys si el diccionari té les paraules).
+bb43e5ea	Això costa menys de 0,1¢.
+831b9781	Això costa aproximadament {0}.
+b392b315	Res del que has marcat fa servir una clau d'IA.
+7b883185	Les veus fan servir la teva quota d'Azure.
+a3ed8837	Marca què vols omplir.
+15c90bab	Buscant les paraules al diccionari integrat…
+edc5653c	Buscant frases d'exemple reals…
+5728092b	Fent les veus…
+e936795e	Passant les targetes al cercador d'imatges…
+90218af7	Acabant…
+32f22fef	S'atura després d'aquest pas. El que s'ha omplert es conserva.
+3a536223	Aturat. {0} de {1} targetes fetes.
+0e28f114	{0} de {1} targetes fetes.
+47ac6538	S'ha preguntat a la teva IA una vegada.
+0bf81d4d	S'ha preguntat a la teva IA {0} vegades.
+324ab1bf	Ha costat menys de 0,1¢.
+9f49ded3	Ha costat uns {0}.
+b1f7de39	Imatges: aturat. S'han buscat {0}, afegides {1}.
+8f624e26	Imatges: s'han buscat {0}, afegides {1}.
+ef208ffe	Imatges: {0} de {1} buscades, {2} afegides. Continua mentre Tamkeen estigui obert.
+3f9efc68	Imatges: buscant-ne {0}, amb uns segons entre elles. Continua mentre Tamkeen estigui obert.
+8871ba48	Imatges: no es pot buscar per a cap d'aquestes targetes (cal un significat que una foto pugui mostrar).
+8114c20c	Aquesta vegada no s'ha pogut omplir res.
+6b052cc1	No s'ha arribat a 1 targeta. Està com estava.
+116b197c	No s'ha arribat a {0} targetes. Estan com estaven.
+0d050e77	Deixa de buscar
+e4e2e9f3	No s'ha pogut omplir
+f6737348	Mirant les targetes…

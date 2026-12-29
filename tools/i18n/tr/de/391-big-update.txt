@@ -1,0 +1,864 @@
+# Adventure, creatures' legends, bosses, moves, card backs, fill-in: the lines of the big update, 2026-12-29 (machine-made)
+a729dfc1	Nasser Höhlenboden
+758500d2	Dunkle Untiefen
+8493a7f5	Nasse Steinplatten
+9653842e	Rote Erde
+4a5364fe	Glatter Fels
+75a2217c	Trockenes Flussbett
+e19e68fb	Dünner Bach
+9d194d88	Roter Sand
+c947e94a	Hofpflaster
+696e7970	Tempelboden
+9dd0136f	Roter Höhlenboden
+d49a3fa3	Sickertümpel
+5d42c24d	Tempelmauer
+757afd86	Rote Höhlenwand
+de28e4d0	Kahler Boden
+27dac88f	Verschneiter Zaun
+cf616674	Nummerierter Wimpel
+cbc03933	Kreidepfeil
+01e833e2	Canyonbaum
+f110fea5	Junger Canyonbaum
+f8865a98	Krummer Baum
+e81d7363	Salbeibusch
+e7df4172	Dürres Gestrüpp
+c74e299e	Stachelpflanze
+9eb867ad	Dürres Schilf
+5b738bc5	Felsnadel
+c4b35235	Felsnadeln
+89993efa	Wackelfels
+cfa805d6	Felsbogen
+d28c9785	Roter Brocken
+de6e9751	Roter Fels
+730d0d4f	Flacher roter Fels
+c6d67e61	Warnpfahl
+c5043e3c	Alte Knochen
+747c7d53	Wagenwrack
+3caae3b8	Wagenrad
+e2f5e65c	Wegmännchen
+84cfd0ca	Roter Stalagmit
+4d573114	Herabgestürzte Deckenplatten
+d435e12f	Dürre Wurzeln
+3772e22c	Geschnitzter Pfahl
+f0149be5	Lampenschale
+e451721e	Herabgestürzter Block
+20b768dc	Zerbrochene Säule
+0cfc8f27	Ein längst kaltes Lager
+d4cbadf5	Tempelfeuerschale
+4a8f1e63	Tonkrug
+46672fcc	Steinbank
+905c5221	Der Schrein auf dem Tempel
+103d0b0a	Wegpfahl
+57421536	Schneesteinhaufen
+a30ffae7	Meilenstein, der Name abgewetzt
+8312ffdd	Die Passmarke
+6ac16b78	Verschneiter Fels
+57033862	Verwehter Felsabsatz
+5a02e1ee	Verschneiter Brocken
+76ce5b46	Gefrorenes Gestrüpp
+045dcd26	Bereifte Kiefer
+5f82f1df	Bereifte Fichte
+51b89bf0	Verschneite Tanne
+34534d2c	Raureifbaum
+96343d78	Bereiftes Bäumchen
+b49ab4fd	Bereifter Stamm
+420c8573	Cíbola
+0e4b248e	die Stadt, die sie suchten und nie fanden
+2871d365	Wind im Canyon, ein dünner Bach über Steinen
+df904d33	Hoher Pass
+48eb92b4	der Weg, den der Nebel herabkam
+7033737a	Wind über dem Pass, Schnee rutscht von einem Ast
+e39f9c57	Ketteneffekte
+b885e31b	Lass mit einem Zug etwas zurück und zünde es mit einem anderen.
+43192410	Geborgter Sprung
+cfde09e1	Er landet mit Tintenspritzern, wo du stehst. Raus aus dem Kreis! Wer konnte das schon?
+6197a658	Geborgter Blitz
+efc30683	Tinte fliegt in einer Linie auf dich. Geh zur Seite, oder denk dran, was Blitze stoppt.
+7bbd0834	Lichter aus
+775513d2	Die Tinte füllt die ganze Halle, nur nicht, wo ein Krug noch leuchtet. Ins Licht!
+64ffe99a	Das wusstest du. Ein Wort fliegt heim!
+40b07998	Sprießende Kristalle
+08255c6d	Kristalle sprießen in einer Linie auf dich zu. Geh weg oder spring drüber.
+babc3885	Raus mit dem Dunkel
+c05b1a9c	Es öffnet die Schale, Dunkel bedeckt den Boden, nur nicht bei den Lichtern. Ins Licht!
+16458543	Im Licht sicher, und seine Schale knackt!
+46419853	Glutsprung
+b75d6820	Er springt auf dich. Raus aus dem Kreis! Stell dich vorher auf eine Dampfdüse, dann landet er dort.
+38ac421d	Glutregen
+b2f4cf8b	Glut fällt in Kreisen um dich. Weg da.
+8f27db0f	Der Dampf hat sein Feuer gelöscht. Jetzt!
+8d4296fa	Lampenblitz
+2b9c9eb3	Er wirft einen Blitz in einer Linie auf dich. Ein Stab in der Linie fängt ihn und schickt ihn zurück: Stell dich dahinter.
+900d54ab	Gerufene Blitze
+037c420e	Blitze schlagen in Kreisen ein, einer auf dir. Weg da.
+eedda964	Wurfstab
+8c07c7f7	Er schleudert einen Eisenstab auf dich. Weich aus: Er bleibt stehen und fängt einen Blitz.
+c4bfe22f	Der Stab hat seinen Blitz zurückgeworfen! Hinter den nächsten.
+67d4ec79	Schwerer Stampfer
+19c03050	Er hebt ein langes Bein über dich und stampft. Weg von der Markierung, und Vorsicht vor dem Riss dahinter.
+d8de8fb5	Bodenriss
+49dd44d8	Vom Stampfer läuft ein Riss über den Boden. Spring drüber oder geh zur Seite.
+a59d2574	Langer Feger
+9186579d	Er holt aus und zieht ein Bein tief über den Boden. Spring oder geh zurück.
+c0e3f1f3	Rollende Scheibe
+dcdda23d	Er nimmt die Scheibe von der Brust und kegelt sie los. Spring oder geh weg: Sie rollt denselben Weg zurück.
+0ab9a8de	Scheibe zurück
+a6739c7c	Die Scheibe rollt denselben Weg zurück. Bleib aus der Linie.
+e85d0427	Purzelnde Stufen
+5ccb33fd	Zwei Treppen brechen ab und purzeln vorbei, große Blöcke zuerst. Bleib in der Gasse dazwischen oder geh ganz raus.
+d8f5dc26	Die alten Worte leuchten. Lies sie ihm vor!
+c9d56f22	Er hat jedes Wort gehört. Jetzt kann er ruhen.
+a8727fa2	Jetzt kann er ruhen.
+058c0f46	Blinder Schlag
+60456217	Er schlägt dort ein, wo er dich zuletzt gehört hat. Sei nicht mehr da.
+b476f2de	Blinder Ansturm
+d6e83bbd	Er stürzt in einer Linie zum letzten Geräusch. Geh weg oder spring.
+a279230f	Suchendes Raunen
+156818c5	Er hat dich verloren, und ein Ring aus Worten tastet nach dir. Durch die Lücke oder drüber!
+7a5c32f8	Er sieht dich nicht, er hört dich nur. Schlag zu und geh weg!
+f4722da4	Sprung zur anderen Hälfte
+78e1efdb	Es springt durch deinen Platz zur anderen Hälfte. Geh dazwischen raus, dann prallen sie zusammen.
+f1479de8	Ein langer Arm
+35983447	Ein Hieb mit dem einen langen Arm. Zurück oder drum herum.
+857bdf47	Nebeltropfen
+580492e6	Nebel fällt in dicken Tropfen, einer auf dich. Weg da.
+c861c0a4	Sie sind zusammengeprallt. Jetzt!
+6e9d7fe5	Ausradieren
+495b28ee	Er radiert den Boden unter dir aus. Raus, dann zurück in die Lücke: Was du dort schreibst, hallt nach.
+30830284	Klatscher
+4e9173b0	Er hebt die Falte, auf der du stehst, und klatscht sie runter. Geh auf eine andere und schreib auf die leere.
+973df7a2	Dein Wort hallt nach und wird zweimal geschrieben!
+9195f0fa	Dein eigener Schuss
+ffbe56f5	Sie schickt deinen Angriff in einer Linie zurück. Weg da.
+3f17721b	Dein eigener Ansturm
+1d3f7f02	Sie stürmt auf dich wie du auf sie. Geh aus der Linie.
+5017bb2b	Dein eigener Feger
+0f681819	Sie schlägt nach vorn wie du. Zurück oder hinter sie.
+67db5928	Dein eigener Sprung
+50621ea9	Sie springt, wo du stehst. Raus aus dem Kreis.
+db48a4e1	Dornenbusch
+a6c66bc6	Es war nur ein Busch, und er platzt in Dornen. Raus aus dem Ring.
+373fab37	Den Angriff kennt sie jetzt auswendig. Nimm einen anderen.
+df06cf5a	Sie mustert dich und verwandelt sich in dich!
+f0d2f672	Es gibt dich zweimal!
+fb44a779	Es gibt dich zweimal! Nur der Busch hat einen Schatten. Die andere ist sie.
+1f548ef4	Gefunden! Jetzt, während sie taumelt!
+d21e46ab	Nur ein Busch! Sie ist die ohne Schatten, wo Dornen wachsen.
+d6c30192	Ihr eigenes Gesicht ist durchgerutscht. Schlag jetzt zu!
+a08ed478	Türknall
+00642bb3	Es schwingt seine Tür hoch und knallt sie auf deinen Platz. Raus aus dem Kreis.
+a64a0b49	Rollfass
+3c1c616c	Ein Fass rollt auf dich zu. Geh aus der Linie oder spring.
+bdac0887	Schildstoß
+dd5d4299	Er stößt den Schild nach vorn. Zurück oder drum herum.
+2b3cec73	Kaputter Alarm
+b18c2591	Das Horn dröhnt nach vorn. Geh zur Seite.
+bef070cc	Sprühfunken
+af9a782c	Funken springen raus und landen in Kreisen, einer auf dir. Weg da.
+5c7e9cbc	Angstknistern
+2ac53fe4	Es hat solche Angst, dass es losgeht. Raus aus dem Ring oder spring.
+8cc39da8	Ein Teil ist ab! Weiter zum nächsten.
+e3d3e9bb	Strandsprung
+500bfe38	Er taucht und springt auf deinen Platz. Stell dich auf trockenen Sand und raus aus dem Kreis: Allein kommt er nicht zurück.
+c28dd86c	Er ist am Strand gestrandet. Jetzt!
+8b89778f	Große Truhe öffnen · {0} Buchstaben + 1 Karte
+8d48862e	Wortsiegel des Gewölbes brechen · 1 Karte
+b64e856d	Am Wortschrein antworten · 1 Karte
+e33aab41	Alte Schrift lesen · 1 Karte
+da5bd307	Zu den Schalen setzen
+1d234920	Stand ansehen
+31c6e4fe	Der Schild ist aktiv: Beantworte eine Karte, um die große Truhe zu öffnen.
+04316324	Der Schild ist aktiv: Beantworte eine Karte, um das Wortsiegel des Gewölbes zu brechen.
+33ac6ff3	Der Schild ist aktiv: Beantworte eine Karte am Wortschrein.
+aa828649	Der Schild ist aktiv: Lies ihm die Worte vor.
+f8720593	Beantworte {0} Karten, und es gehört dir.
+d3fba343	Der Stand: {0} Karten beantworten
+0384d608	Der Stand: {0} von {1}
+ea4f8264	Es beugt sich herab, um dich zu hören.
+78baebfc	Feuer
+4d78ec7d	Wurzeln
+45bfc012	Funken
+f43978bd	Öl
+2baefb43	Ein normaler Angriff schleudert, was auf einem Gegner ist, auf die nahen.
+7ff440de	Lohe
+dddd8df1	Öl und Feuer: eine Stichflamme, und er brennt weiter.
+67498295	Schock
+3c60cf60	Wasser und Funken: betäubt, und es springt auf alle nassen Gegner in der Nähe.
+dfe39b5b	Wasser und Feuer: eine Wolke. Gegner darin verfehlen den nächsten Angriff.
+d64aa207	Staub und Wasser: eine Pfütze, die jeden bremst.
+745b5a48	Glas
+bcf7adbf	Staub und Feuer: spröde. Der nächste Treffer ist um die Hälfte stärker.
+2a88a40d	Wurzeln und Wasser: Wurzeln halten alle nahen Gegner fest.
+3cc9f244	Buschbrand
+fb853403	Wurzeln und Feuer: Es läuft zu den zwei nächsten Gegnern.
+b6248223	Blitzlicht
+393b075a	Öl und Funken: Nahe Gegner sind geblendet.
+2c7e55c8	Teer
+e335ac8c	Öl und Staub: ein klebriger Fleck, der am längsten brennt.
+35780b1b	Hilf {0} beim Erinnern · 1 Karte
+6fc9c61a	Hilf {0} beim Erinnern · {1} Karten
+3a738cc1	Der Schild ist aktiv: Jede Karte gibt {0} ein Wort zurück.
+8cc282e0	Beantworte {0} Karten, um die Worte zurückzugeben.
+3cbbb4ba	{0} von {1} Wörtern sind zurück
+463208b5	{0} begleitet dich: rennt los und haut mit dem Brotschieber zu.
+7b1e05bf	{0} begleitet dich: schleudert Steine hinter dir hervor.
+64946c1f	{0} begleitet dich: Eine helle Laterne lässt Gegner danebenhauen und zeigt Verstecktes.
+692652e3	Unter der Erde klopft etwas. Bleib darauf stehen, um zu graben.
+ca472271	Ein Muffle im Käfig.
+cc70d0de	Ein Muffle im Käfig. Besiege die Wachen.
+ac935ac8	Es ist {0}, aber die Worte sind weg.
+cba7a889	Die Wachen sind weg. {0} hat das Wort vergessen, das den Käfig öffnet.
+285e9afd	{0} weiß wieder den Heimweg und lässt dir {1} lose Buchstaben da.
+88c83aa4	Till
+a6d41fac	Biel
+7d2eea36	Siraj
+4dfb5ceb	Eine neue Rückseite für deine Kampfkarten: {0}. Leg sie unter „Anziehen“ an.
+fac54525	1 echte Karte beantwortet
+027e5c2c	1 Gegner besiegt
+fe017c7a	1 loser Buchstabe übrig
+bebe2fd8	1 loser Buchstabe
+bbba8413	Gefunden
+45ca0355	Trotzdem angreifen
+fbef767d	Geh weg
+46c3c73c	Auf welchen Angriff?
+a7e1acca	Es behält diesen Platz, wenn du Wesen tauschst.
+e34edbcc	Ein kleines Licht kommt. Folge ihm.
+5325cf8e	Noch nicht: Warte kurz.
+2c257b65	Geblendet: daneben!
+328a0ad9	Runter ins nächste Stockwerk.
+2d048bc6	Wieder rauf.
+b5adcf26	Der Nebel versperrt den Weg.
+a360f883	{0}, „{1}“, ist da!
+c9b95815	Neuer Ketteneffekt: {0}
+95c05077	Bereit?
+cb8e4bf7	Finde den Wegstein
+ce934f81	Die untere Galerie
+32266e23	Der See darunter
+d49156dc	Runter zum See.
+bc22d980	Die versunkene Halle
+e4003b8f	Runter in die versunkene Halle.
+e2233d17	Die Lesegalerie
+805ef84c	Rauf in die Lesegalerie.
+15803d9d	Wieder runter.
+67e29020	Der Wegstein ist ein Stockwerk höher.
+574a6121	Der Wegstein ist ein Stockwerk tiefer.
+be53ed60	Cantero
+fe26c166	Canto
+db9e375d	El Testigo
+0b2f02d3	der Zeuge
+dc9f7d8c	der Steinmetz
+dfd05375	ein Stück Stein oder ein Lied
+cc1aa9cd	Felsfaust
+4bab07d9	Er schwingt einen mächtigen Arm nach unten. Spring oder geh zurück.
+29cc3dd6	Wurfarm
+ba95e6f6	Er reißt sich den Arm ab und wirft ihn. Weg von der Markierung; dann bleib beim Arm, so kriegt er ihn nicht zurück.
+ca1a432a	Bauchklatscher
+2be01f1e	Ohne Arme springt er und klatscht flach auf. Spring, wenn er landet, oder geh weg.
+24db0f6f	Splitterhüpfer
+60e4474a	Ein Bruchstück hüpft auf dich zu. Weich aus.
+22ca08d8	Angelblei
+9b9a80bb	Ein Angriff trifft 25 % härter
+e8aeac26	Von einem Netz am Steg. Woran es hängt, das landet.
+5d24be45	Gespannte Feder
+15f7ee26	Ein Angriff ist 25 % früher bereit
+78932cf9	Wartezeit × 0,75 je Stück
+4a7f0b29	Aus der alten Uhr der Festung. Warten kann sie auch nicht.
+f7a4b23b	Lampenöl
+47ec0a12	Ein Angriff lässt Öl auf dem Gegner. Feuer zündet es
+7e36da59	Der Rest aus der Kanne des Laternenanzünders. Er wartet schon lange auf eine Flamme.
+dff9006c	Angelhaken
+ae2ccba1	Ein Angriff zieht nahe Gegner zum Getroffenen
+1160f552	Aus einem J gebogen. Fische fing es nie gut.
+8ba451b3	Jede Landung lässt 4 s ein Licht; ein Gegner darin verfehlt den nächsten Angriff
+448ca961	Dschamschids Becher
+f9a37e98	Nutzbare Dinge verraten sich doppelt so weit, nahe Geheimnisse erscheinen auf der kleinen Karte
+307ac430	Der alte König der persischen Sagen sah in seinem Becher die ganze Welt. Dieser schafft etwa eine Meile.
+4409ba82	Deckel der Marid-Lampe
+ef6b0ee2	Der Sturm darin lauscht noch.
+cafc2e2b	Eine Steintür zwischen zwei Pfosten. Auf einem brennt eine blaue Lampe. Dem anderen fehlt sie.
+b7231b44	Beide Lampen brennen blau, und die Steintür schwingt auf.
+71f9da0e	Ein Pfosten mit leerem Haken, wo einst eine Glocke hing. Hufspuren führen dahinter den Fels hinauf.
+c325548b	Die Glocke läutet. Oben auf dem Sims rutscht der Schnee von einer kleinen Tür!
+3a674ea4	Schalen im Kreis, noch dampfend. Niemand da. Jemand lacht.
+850ac413	Mit dem Hut kannst du sie sehen! Sie möchten tauschen.
+fe0ae116	Eine dunkle, bittere Quelle. Im Rand ist ein gebogenes Loch.
+cd2f9d2e	Das Horn passt, und das Wasser wird klar. Das ganze Team trinkt und fühlt sich wie neu.
+0c5e1ae4	Ein großer Trommelrahmen ohne Fell, in einem Ring versengter Steine.
+280e4872	Die Trommel dröhnt, der Donner antwortet. Etwas fällt in den Ring!
+97d2c73b	Der Donner zieht ab. Wo er einschlug, stehen zwei große Truhen!
+8e2840b7	Ein runder Teich, der sich immer füllt: Durch ein Loch an der Seite strömt Wasser.
+f268367e	Der Stöpsel passt. Das Wasser sinkt, und der Grund ist voller loser Buchstaben!
+698d3ef9	Eine niedrige Eisentür mit zwei Schlüssellöchern, eins an jedem Ende.
+7cfea989	Beide Enden drehen sich zugleich. Hinter der Tür führt ein Weg weiter: Er wartet nach dem Wegstein auf dich.
+dfa8116c	Beide Enden drehen sich zugleich. Hinter der Tür: eine alte Vorratskammer!
+1c675a8e	Die Stadt, die sie suchten.
+c36524d8	Der Weg, den der Nebel herabkam.
+c9ce63a7	Amphisbaena
+6778e728	Doppelschlüssel
+813f0880	Ein grüner Schlüssel mit Bart an beiden Enden! Er öffnet etwas mit zwei Schlössern.
+4bb65a98	Vorstoß
+1382196c	Der wache Kopf stößt geradeaus. Weich aus oder hüpf.
+14b34a5d	Ringelfeger
+b3162e47	Ihr Mittelteil schlägt um sich. Halt Abstand von den Windungen.
+2f4d0c00	Kaltes Gift
+c1ba2aa9	Der wache Kopf spuckt. Weg von den Markierungen.
+48fa575b	Reifenrolle
+a1e299a8	Sie beißt sich in den Hals und rollt. Weg aus der Bahn: Sie hält mit dem schlafenden Kopf bei dir.
+b948eed1	Lauf herum und triff den schlafenden Kopf: Er wacht auf und beißt den anderen!
+98e9e5fc	Kick den Fisch in ihr Maul, dann raus aus dem Bett!
+aeeb81ca	Berberoka
+77f663f0	Schilfstöpsel
+ec237196	Ein Pfropfen aus Schilfgeflecht, noch tropfend! Er passt in ein rundes Loch.
+ce449257	Schlammklatscher
+31d18b67	Ein langer nasser Arm klatscht neben ihm nieder. Zurück oder hüpf.
+342f6b95	Schlammwurf
+93399619	Er schleudert Schlamm. Weg von den Markierungen.
+77daeceb	Die Flut
+24592723	Alles getrunkene Wasser strömt über das Teichbett. Raus da; hüpf, wenn du spät dran bist.
+f9042d96	Blaukappe
+6569d845	Blaue Laterne
+277c0612	Eine blau brennende Lampe! Sie will neben einer gleichen stehen.
+468fa3ec	Lorenstoß
+86a89a59	Eine volle Lore rollt von der Lampe her. Geh aus der Bahn oder spring.
+cb129b08	Pickenwurf
+9ff5ca8b	Picken wirbeln heran. Weg von den Markierungen.
+cf2af0a5	Erst klopft er: Er hat immer gewarnt. Dann fällt die Decke auf die Markierungen.
+afddf095	Die Flamme versteckt sich in den Lampen. Triff die blaue, und die Lampe geht aus!
+11bced93	Alle anderen Lampen sind dunkel. Er kann nirgends hin. Jetzt!
+a0e30490	Dahu
+24b44fba	Simsglocke
+60507800	Eine verbeulte Ziegenglocke! Am richtigen Platz läutet sie wieder.
+2de0419f	Ringsturm
+f3c2c976	Er verlässt den Ring und rennt mitten durch. Geh weg oder spring.
+abb67afc	Steine kicken
+ae2224cd	Er kickt im Laufen Steine herein. Weg von den Markierungen.
+5650f6a8	Er kann nicht wenden. Lauf raus aus seinem Ring!
+3912d1b0	Er wollte wenden, und die kurzen Beine ließen ihn im Stich. Jetzt!
+ff30710d	Karkadann
+0feebb74	Abgebrochenes Horn
+0454d978	Die Spitze eines großen Horns! Es soll schlechtes Wasser reinigen.
+223df404	Hornsturm
+a52aeafa	Er senkt das Horn und stürmt weit geradeaus. Weich aus, mit einem Menhir im Rücken.
+af94a3b4	Er bäumt sich auf und kracht nieder. Zurück oder hüpf.
+0abedf7a	Bodenharke
+98eed2a3	Er zieht das Horn und wirft heiße Steine nach vorn. Komm an die Seite.
+8fa098ae	Wirf die Menhire auf ihn: Lass ihn hineinrennen!
+ae60d41c	Dokkaebi
+17ad4dd7	Kui
+153e4609	Seltsamer Hut
+00dda935	Ein seltsamer alter Hut! Setz ihn auf und sieh, wer sich noch versteckt.
+3761ad0e	Trommelfell
+467a4ee0	Eine blaugraue Trommelhaut! Irgendwo antwortet ihr der Donner.
+0573713b	Unsichtbarer Wurf
+8b79eca2	Seine Spuren erreichen dich, und er packt zu. Raus aus dem Ring: Er fällt um, und sein Hut rollt weg.
+a95c9e43	Steinruf
+60f2ce42	Er klopft auf den Boden, Steine springen hoch. Weg von den Markierungen.
+689675a0	Keulenschlag
+d8e2618e	Er schlägt nach allem zwischen sich und seinem Hut. Raus aus dem Ring.
+18f6ae66	Donnersprung
+ec43e037	Er springt auf die Markierung. Weg da, und spring, wenn er landet.
+d9b431b5	Trommelring
+165a922a	Jede Landung schickt Donner über den Boden. Lass dich nicht berühren.
+a760edc5	Regengebrüll
+1992267b	Er füllt die Brust und brüllt Regen. Spring oder geh an die Seite.
+51c193e9	Regenruf
+85c63ef2	Er ruft den Sturm herab. Weg von den Markierungen.
+6cd8186c	Tritt auf seine frischeste Spur, weich aus und nimm seinen Hut!
+6b057eb1	Sein Schritt ist Donner. Sei in der Luft, wenn jeder Ring kommt!
+09005a9a	Sein Schritt ist Donner. Durch die Lücke in jedem Ring!
+44a6ea04	Alicanto
+a07d2b2b	Goldfeder
+7fe5c784	Eine Goldfeder! Nahe Verstecktem im Fels glänzt sie heller.
+5f7d6c51	Goldspurt
+dfe2f240	Er senkt den Kopf und rennt mit ausgebreiteten Flügeln durch dich. Spring oder geh weg.
+598bb3e3	Flügelschlag
+9fc98e9b	Er schlägt mit beiden Flügeln und wirft dich zurück. Spring oder geh hinter ihn.
+62f0c81a	Erzspucker
+1ccc4f9e	Zu voll: Er hustet heißes Erz in die Luft. Weg von den Markierungen, dann hau zu, während er sich schleppt.
+a4bddeb4	Er hat Hunger. Lass ihn fressen, bis er kaum laufen kann!
+cf2876bf	Zu voll zum Rennen. Jetzt!
+7b41122e	Du hast ihn vom Gold aufgescheucht. Lass ihn fressen!
+2c055121	Bezahlen am Stand
+57ad440e	Einem Muffle seine Worte zurückgeben
+463d4550	Verkauft!
+a90cf3d3	Die Worte sind zurück.
+c6298ff8	Lauf gespeichert. Setz ihn unter Kampf → Abenteuer fort.
+48479bfa	Dieses Gebiet ließ sich nicht wiederherstellen und beginnt neu. Du behältst alles, was du hast.
+397514b9	Dieser Lauf ging woanders weiter. Setz ihn unter Kampf → Abenteuer fort.
+2d058b25	Der Wächter ist da
+fd267fba	Am Anfang
+2aac3bfc	Gespeichert. Du kannst jederzeit weitermachen.
+3b60b11d	Speichern und raus
+21eb7eff	Lauf beenden
+86c68c1c	Lauf beenden?
+e8325aea	Danach kann er nicht fortgesetzt werden. Das Gegenstandsbuch behält deine Funde, und beantwortete Karten zählen weiter für deine Wörter.
+3ad8e363	Neuen Lauf starten?
+2ae024ae	Dein gespeicherter Lauf endet.
+b60f391b	Lauf fortsetzen
+fbe66179	Mit neuerer Version gespeichert
+7a0d4664	Dieser Lauf wurde mit einer neueren Version von Tamkeen gespeichert. Aktualisiere die App, um weiterzumachen.
+bab4a71a	Gebiet mit allem, was du hast, neu starten
+3e8e0342	Vier Siegelsteine und eine Platte mit ihrer Reihenfolge. Berühr sie in dieser Folge.
+d0d2fa1c	Der Siegelstein leuchtet.
+98251cc8	Dieser Stein ist nicht dran. Schau auf die Platte und nimm einen anderen.
+b8908abc	Alle vier Siegel leuchten. Stein knirscht, und die Tür des Gewölbes steht offen.
+d8068756	Ein kaltes, lange verlassenes Lager. Jemand hat diesen Ort gesucht.
+1496a295	Unter der Decke: eine Tasche und eine Karte mit dem markierten Tempel.
+1cd1e580	Eine Tür mit einer Mulde in Federform. Da fehlt etwas.
+e63b16b6	Die Goldfeder passt. Die Tür schwingt nach innen.
+28832c8b	Möwen kreisen über einer Stelle am Ufer.
+3488f03c	Die Möwen kreisen direkt über dir.
+fbd897c4	Die Möwen stieben auf. Sie kreisten über einer Tasche.
+850e0634	Jemand hat am Ufer eine Lampe angezündet.
+17d1e47c	Die Lampe brennt ruhig. Darunter liegt etwas.
+f7895d93	Bei der Lampe: eine Tasche, für den, der kommt.
+6ba161aa	Irgendwo im Garten fallen Blütenblätter im Kreis.
+f0895927	Rings um diese Stelle rieseln Blütenblätter.
+3624a2ba	Mitten im Blütenkreis: eine Tasche.
+0b9ff37c	Irgendwo im Garten quaken jetzt Frösche.
+f671443d	Hier quaken die Frösche laut.
+9c4fff22	Die Frösche verstummen. Sie saßen um eine Tasche.
+48d0b87a	Auf dem Pass brennt eine Lampe: ein Wanderzeichen.
+bd8a5414	Die Lampe schwankt im Wind. Darunter liegt etwas.
+fd91dfb5	Unter der Lampe: eine Tasche, für den Nächsten.
+7457ada8	Unter dem Schnee auf dem Pass regt sich etwas.
+65fac51b	Hier bewegt sich der Schnee.
+b44cbd07	Der Schnee fällt von einer vergrabenen Tasche.
+b16b08c0	Gold blitzt auf dem Tempeldach. Sein Licht fällt irgendwo in den Canyon.
+ec031c64	Hier leuchtet der Boden golden.
+118a14d6	Wo das goldene Licht hinfiel: eine Tasche.
+5ee53c79	Der Schatten eines großen Vogels kreist über einer Stelle im Canyon.
+beef67b1	Der Schatten zieht direkt über dich.
+a4d84e25	Der Schatten gleitet fort. Wo er kreiste, liegt eine Tasche.
+59f9c56d	Die alte Statue dreht den Kopf. Was sieht sie an?
+7db774b0	Das hat die Statue beobachtet: eine Tasche!
+fc6c2157	Ein Ring tiefer Fußspuren. Jemand lief immer wieder um diesen Stein.
+0560357f	Die Spuren leuchten auf, während du gehst.
+9bf05375	Dreimal rum, und der Stein gibt seine Tasche her.
+fd0deab5	Eine fest geschlossene Knospe. Sie scheint zu lauschen, wenn du Karten beantwortest.
+6e7bb002	Die Knospe öffnet sich ein Stück.
+8801c3e0	Die Knospe ist offen: Darin liegt eine Tasche!
+f971dc8a	Der Fels knirscht zur Seite. Dahinter ist ein Raum!
+e9f8dc32	Ein altes Schild mit einem Spaten und einem Wort.
+7653eec5	Der Spaten hatte recht: Hier lag eine Tasche vergraben!
+30c0ed67	Der Dokkaebi-Stand
+9555b58c	Da ist er: der Wegstein!
+c59dc99b	Alte Wegsteine. Ihr Licht läuft voraus.
+d25df6e8	Der Wegstein summt lauter. Geh dem Klang nach.
+f988386c	Der Wegstein ist jetzt auf deiner Karte.
+a1d0b978	„{0}!“ Der Muffle zeigt den Weg.
+1e45429a	„{0}!“ ({1}) Der Muffle zeigt den Weg.
+2d2b547e	Hier ist nichts. Auf dem Schild steht: {0}.
+16a96d1d	Hier ist nichts. {0} heißt {1}.
+7ce3a942	Da drin hat jemand geschlafen!
+c68c458c	An der Wand ist ein Wort eingeritzt: {0}.
+6336598b	An der Wand ist ein Wort eingeritzt: {0}. Es heißt {1}.
+4aa42c8d	Ein Stand mit heruntergelassenem Laden. Jemand ist drin, aber niemand antwortet.
+7d76cc1e	Am Stand rattert der Laden hoch.
+7a8a358a	Irgendwo hinter dir rattert ein Laden hoch.
+6a516674	Heiße Suppe: Dem ganzen Team geht es besser.
+edd1574a	Ein Tausch
+ad5a3e80	Sie nehmen eins von dir und geben dir ein anderes. Ein Tausch, dann sind sie weg.
+bd5b9829	Je eins davon. Du hast {0} lose Buchstaben.
+91bb622f	Heiße Suppe
+37f4bdae	Das ganze Team bekommt jetzt {0} % Gesundheit zurück
+915a9fad	Für deine {0} + {1} Karten
+c0a12043	{0} Buchstaben + {1} Karten · noch {2} Buchstaben nötig
+862e637d	{0} Buchstaben + {1} Karten
+d2eb596f	Peitschenschuss
+13515d20	Stampfschuss
+30e76f8b	Ruckschuss
+a7297562	Surfschuss
+f625f8d8	Schwindeschuss
+ab2fca2c	Hüpfschuss
+13b2586a	Driftschuss
+f958f54b	Wirbelwurf
+404a9bcd	Kugel sammeln
+3312426f	Kugel wuchten
+0cb9f29d	Himmelsruf
+c6acb7f9	Bodenstampfer
+bf2a2c5d	Rückstoß
+88fafc4b	Fächerfeger
+1142c25d	Pustefeger
+8bf13cba	Hochschießen
+537612eb	Aufsetzen
+d0b7d9c9	Lauf fortsetzen · {0}
+0fb032e2	Ein freier Angriff wartet
+d4ae2846	1 Karte im Kampf beantwortet
+b964eafe	Persien, der heutige Iran
+ba3e296b	Der Huma ist der größte Glücksvogel der alten persischen Geschichten. Er landet nie: Er lebt so hoch oben, dass ihn niemand richtig sieht. Gleitet sein Schatten über dich, kommt Glück, und eine Geschichte sagt, du wirst sogar König. In manchen Fassungen verbrennt er alle paar hundert Jahre zu Asche und steht dann wie neu wieder auf.
+edfb99d7	Dein Huma hat das Feuer aus diesen Fassungen. Anders als der Vogel der Sagen landet er für dich.
+07b147c4	Die Pyrenäen, Katalonien und Andorra
+e713af61	Minairons sind so winzig, dass Tausende in ein Nadelbüchslein passen. Öffne den Deckel, und sie strömen heraus und rufen: Was sollen wir tun, was sollen wir sagen? Hab besser eine Aufgabe parat, sonst wenden sie sich gegen ihren Besitzer. Eine Geschichte sagt, jemand geriet in Panik und ließ sie alle Steine stapeln, und so bekamen Teile der Pyrenäen ihre riesigen Felshaufen.
+5425ceb1	Deiner hat das Büchslein gegen Kopfhörer getauscht, will aber immer noch etwas zu tun.
+8badc8f9	Asturien, Nordspanien
+84fe2f15	Der Cuélebre ist eine geflügelte Schlange, die in Höhlen und Quellen verstecktes Gold bewacht. Je älter er wird, desto dicker werden seine Schuppen, bis man nur noch seine Kehle verletzen kann. Die Leute in der Nähe stellten ihm Essen hin, damit er ruhig blieb. Eine Geschichte sagt: Wird er zu alt für das Land, fliegt er zu einem fernen Meer und hütet den Schatz am Grund.
+4ef4f7ae	Flügel und langer, geringelter Körper sind genau wie in den alten Geschichten.
+fd5baf70	Das Tal von Mexiko
+2709a601	Dieser hier ist echt. Axolotl stammen aus den alten Seen, wo heute Mexiko-Stadt steht, und ihr Name ist Nahuatl, die Sprache der Azteken. Die meisten Salamander wachsen heran und gehen an Land, aber ein Axolotl behält seine Jugendkiemen und bleibt sein Leben lang im Wasser. Sogar ein verlorenes Bein wächst nach. In freier Natur gibt es nur noch sehr wenige, in den Kanälen von Xochimilco.
+8abb1611	Die fedrigen Kiemen sind auch echt. Nur die Kampfkräfte sind erfunden.
+0e5b1a9e	Orkney und Shetland, Schottland
+b59703bd	Im Meer ist eine Selkie ein Seehund. An Land kann sie ihr Fell abstreifen und als Mensch im Sand tanzen. Eine Geschichte sagt, ein Mann versteckte das Fell einer Selkie, sodass sie bleiben musste, und sie lebte jahrelang bei ihm. Dann fand eines der Kinder es. Sie lief zum Ufer, und kurz darauf war nur noch ein Seehund in den Wellen.
+e27639dd	Deine trägt ihr Seehundfell, sie kann also jederzeit ins Meer zurück.
+d3258433	Kumamoto, Südjapan
+ec160a95	Im Frühling 1846 leuchtete Nacht für Nacht ein Licht im Meer vor Südjapan. Ein Beamter ging nachsehen, und ein Wesen mit langem Haar und Schnabel tauchte auf. Es sagte, es heiße Amabie, und sagte sechs Jahre guter Ernten voraus. Komme eine Krankheit, solle man sein Bild malen und herumzeigen. Ein gedrucktes Nachrichtenblatt verbreitete die Geschichte, und 2020 malten die Menschen in Japan es wieder.
+4c42c341	Der Schnabel stammt aus der Sage. Die Qualle ist unsere Idee.
+edf7b21f	Nordindien und der Himalaya
+211a2b1a	Kasturi gibt es wirklich: Es ist das Hindi-Wort für Moschus, einen starken, süßen Duft, den das Moschustier im Himalaya bildet. Die Geschichte steht in einem berühmten alten Vers. Ein Tier riecht etwas Wunderbares und sucht den ganzen Wald danach ab. Es merkt nie, dass der Duft die ganze Zeit aus seinem eigenen Körper kam.
+cf13deac	Deins ist dieses Tier. Was es auch sucht, hat es vermutlich schon.
+7d56f258	Schau auf die dunklen Flecken im Vollmond, vielleicht siehst du einen Hasen mit langen Ohren. In China ist er Yutu, der Jadehase, und schon vor zweitausend Jahren schrieben Dichter über einen Hasen im Mond. Die Sagen erzählen, er mische dort die ganze Nacht die Medizin des langen Lebens. Als China 2013 ein kleines Fahrzeug zum Mond schickte, stimmten die Leute dafür, es Yutu zu nennen.
+84c335e1	Deiner ist der Jadehase, der mal eine Nacht vom Medizinmischen freihat.
+decbb173	Ein arabisches Wunderbuch aus dem Mittelalter
+f5589b7a	Im 13. Jahrhundert schrieb ein Gelehrter namens al-Qazwini ein Buch über alle Wunder der Welt, und dieses Tier steht darin. Sein einziges Horn hat zweiundvierzig hohle Äste. Weht der Wind hindurch, spielen sie so schön, dass andere Tiere sich hinsetzen und lauschen. Solche Hörner schenkte man Königen: Hielt man sie so, klangen sie fröhlich, andersherum so traurig, dass alle weinten.
+c98b42ae	Das riesige Horn ist hohl, wie im Buch. Hör hin, wenn der Wind auffrischt.
+c20d4abc	Luzon, Philippinen
+d92cff6f	Alitaptap ist einfach das Tagalog-Wort für Glühwürmchen, und die gibt es wirklich. Die Sage erzählt, wie sie entstanden. Alitaptap war ein Mädchen mit einem hellen Stern auf der Stirn. Ihr Vater geriet in Wut, weil sie nicht heiraten wollte, und sein Schwert traf den Stern. Er zersprang, die Stücke flogen ins Dunkel und leuchten dort seither.
+93425d7f	Das Licht, das er trägt, ist sein eigenes Stück vom Stern.
+fb810864	Südfrankreich
+f0ea08ef	Ein Matagot ist eine Zauberkatze, die ihren Besitzer reich macht. Du lockst sie mit einem dicken Huhn und trägst sie heim, ohne dich auch nur einmal umzusehen. Von da an bekommt sie bei jedem Essen den ersten Bissen. Es heißt, sie geht nachts fort und bringt im Morgengrauen Gold, aber vergiss ihr Essen, und du wirst es bereuen.
+b48632ac	Deine hat schon die erste Goldmünze gebracht. Vergiss nicht, wem der erste Bissen gehört.
+4b048917	Kraisorn ist ein alter thailändischer Name für Löwe, aber dies ist kein gewöhnlicher. Thai-Künstler füllten Himmapan, einen Sagenwald in fernen Bergen, mit herrlich gemischten Wesen. Es gibt Löwen mit Elefantenkopf und Fische, die halb Drache sind. Einer davon, der Kraisorn Paksa, hat den Körper eines Löwen und Kopf und Flügel eines Vogels.
+2164a2a2	Löwenkörper, Vogelkopf, Vogelflügel: Deiner hat alles.
+31197d1b	Tarascon, Provence, Frankreich
+d2df99c1	Vor etwa 800 Jahren erzählte man von einem Ungeheuer in der Rhône. Es hatte einen Löwenkopf und war gepanzert wie eine Schildkröte, versenkte Boote und fraß die Menschen darin. Am Ende, so die Sage, wurde es besänftigt und mit einem Gürtel um den Hals in die Stadt geführt. Sie heißt bis heute Tarascon, und jeden Sommer zieht eine riesige Tarasque durch die Straßen.
+8c2c2b83	Löwenkopf und schwerer Panzer stammen direkt aus der alten Sage.
+4accf856	Südtirol, in den Alpen
+b32d9e7f	Laurin ist König der Zwerge und wohnt in einem Kristallpalast im Berg. Er besitzt einen Mantel, der unsichtbar macht, und einen Rosengarten mit nur einem Faden als Zaun. Wer den Faden zerreißt, muss gegen ihn kämpfen. Es heißt, er verlor den Garten und verfluchte ihn, damit niemand die Rosen bei Tag oder Nacht sehe. Die Dämmerung vergaß er, und darum glühen die Berge dann noch rosa.
+391ba62b	Ein König aus Kristall, wie sein Palast. Falls deiner je verschwindet, hat er den Mantel gefunden.
+4e8bd047	Korea
+c355a1dd	Vor über 600 Jahren, so eine Geschichte, formte ein versteckter Mönch ein Tierchen aus Reiskörnern. Es fraß eine Nadel. Dann alles Eisen im Haus, dann die Geräte draußen, und mit jedem Bissen wuchs es. Schwerter und Pfeile hielten es nicht auf. Sein Name wird oft als „kann nicht getötet werden“ erklärt, doch man ritzte es auch auf Mauern und Schornsteine, um böse Träume fernzuhalten.
+f2ed679b	Deiner hat offenbar auch Gold gefressen.
+b24ff084	Renart ist der Fuchs aus vielen französischen Geschichten, über 800 Jahre alt, und er redet sich aus allem heraus. Einmal lehrte er einen Wolf, mit dem Schwanz durch ein Eisloch zu fischen, und ließ ihn dort, bis er festfror. Die Geschichten waren so beliebt, dass das Französische sein altes Wort für Fuchs, goupil, durch seinen Namen ersetzte. Jeder Fuchs in Frankreich ist heute ein renard.
+269182c5	Deiner guckt wie ein Fuchs, der gerade davongekommen ist.
+76436569	Bajun heißt etwa Geschichtenerzähler. In russischen Märchen sitzt dieser Kater auf einer hohen Säule und redet, und seine Stimme reicht meilenweit. Wer zuhört, schläft tief ein, und dann kommen seine Eisenkrallen. Ein Held setzte drei Eisenhelme auf, bevor er sich näher wagte. Fängt man ihn aber, hat man Glück: Seine Geschichten machen Kranke gesund.
+d362f830	Schlank, dunkel und sehr still. Erzählt dir deiner eine Geschichte, bleib wach.
+f904f3f1	Mittelamerika
+8e989d92	Geh spät eine einsame Straße in Mittelamerika heim, und vielleicht hörst du Hufe hinter dir. Das ist der Cadejo, ein großer zottiger Hund mit Ziegenhufen und leuchtenden Augen. Viele sagen, es gibt zwei. Der weiße beschützt Reisende bis nach Hause; vor dem schwarzen muss man sich hüten. Welcher auch kommt, heißt es: Kehr ihm nicht den Rücken und sprich nicht mit ihm.
+aba6e618	Deiner ist der gute: Er bringt dich heim.
+07425bec	Huma
+35d34c1e	Persiens größter Glücksvogel, so hoch oben, dass ihn nie jemand landen sieht. Wer in seinen Schatten gerät, so hieß es, trägt eines Tages eine Krone.
+b887c558	Minairó
+d509e9ca	In den Pyrenäen waren Minairons winzige Helfer in einem Nadelbüchslein. Öffne es, und alle rufen zugleich: Was sollen wir tun, was sollen wir sagen? Gib ihnen schnell Arbeit, denn Nichtstun ertragen sie nicht.
+7f5b051a	Cuélebre
+ede475ed	Asturisch (Spanien)
+d7826adb	Ein Drache aus den Höhlen Asturiens in Nordspanien, um einen verborgenen Schatz geringelt. Seine Fledermausflügel wachsen mit dem Alter, und ist er sehr alt, fliegt er übers Meer davon.
+67135c71	Auf Englisch sagt man oft AK-suh-lot-ul
+d6e9afed	Nahuatl, Mexiko
+f9fb20d5	Nahuatl, Schreibweise der Forschung
+8c6f2a85	Er stammt aus den alten Seen im Tal von Mexiko und heißt noch so, wie man ihn dort auf Nahuatl nannte. Richtig erwachsen wird er nie: Er behält seine fedrigen Kiemen und bleibt sein Leben lang im Wasser.
+32fc11d3	Scots (Orkney und Shetland)
+b509ee72	Auf den Inseln nördlich von Schottland erzählt man von Seehunden, die ihr Fell abstreifen und als Menschen am Ufer tanzen. Versteck das Fell, und die Selkie kann nicht heim; gib es zurück, und am Morgen ist sie fort.
+a52ab31f	Amabie
+4711e1d2	1846 leuchtete Nacht für Nacht etwas im Meer vor Südjapan. Als ein Beamter nachsehen ging, sagte es ihm, was kommen würde, und bat ihn, sein Bild zu malen und allen zu zeigen.
+9d2ea024	Kasturi
+60aa60b7	Kasturi ist Moschus, der süße Duft des Moschustiers. Ein alter Hindi-Vers sagt, das Tier renne auf der Suche danach durch den ganzen Wald und wisse nicht, dass es sein eigener ist.
+5c0550b0	Yutu
+7b34207a	Schau in den Vollmond, und du findest einen Hasen darin. In China ist er der Jadehase, der fleißig die Medizin des langen Lebens stampft.
+b3676a32	Shadavar
+7421caba	Ein arabisches Wunderbuch aus dem Mittelalter erzählt von einem Tier mit hohlem, verzweigtem Horn. Weht der Wind hindurch, erklingt so liebliche Musik, dass die anderen Tiere lauschen kommen.
+f63c44f7	Alitaptap
+2062bf7c	Alte Baybayin-Schrift
+6397158e	Alitaptap ist das Tagalog-Wort für Glühwürmchen. Eine Geschichte sagt, sie war ein Mädchen mit einem Stern auf der Stirn: Als er zerbrach, flogen die Stücke davon und leuchten seither im Dunkeln.
+137450bf	Matagot
+9d595af2	Französisch (Süden)
+31159a5c	In Südfrankreich ist ein Matagot eine Katze, die im Morgengrauen Gold heimbringt. Sie will nur den ersten Bissen jeder Mahlzeit.
+2d0f48c3	Kraisorn
+bcfa0035	Der ganze Name des Wesens: ไกรสรปักษา
+314cb93b	Kraisorn ist ein altes thailändisches Wort für Löwe. Thai-Maler füllten einen fernen Wald mit wunderbaren Mischwesen, und eines hat den Körper eines Löwen und Kopf und Flügel eines Vogels.
+bf8ea9dd	Tarasque
+4fff1a2d	Französisch (Provence)
+0bfa0b93	Ein großes Panzertier, das in der Rhône in Südfrankreich lebte. Die Stadt, die es plagte, heißt Tarascon und führt noch heute eine riesige Tarasque durch die Straßen.
+c4505407	Laurin
+ae7c4d86	LAU wie in „blau“
+9f8849bf	Laurin ist der Zwergenkönig eines alten deutschen Gedichts. Sein Palast aus glänzendem Quarz liegt im Berg, und ein Mantel verbirgt ihn vor allen.
+7a1b6841	Bulgasari
+7c941ac9	Ein Figürchen aus Reiskörnern, das erst Nadeln fraß. Dann Schlösser, Pflüge und Schwerter, und je mehr Eisen es fraß, desto größer wurde es, bis niemand es aufhalten konnte.
+6fafc2d7	Renart
+f0c50d2e	Der Fuchs aus Frankreichs liebsten alten Geschichten, der sich aus allem herausredet. Er wurde so berühmt, dass das Französische sein altes Wort für Fuchs, goupil, wegwarf und jeden Fuchs seither renard nennt.
+08412f8b	Bajun
+fd70c195	Der Erzählkater der russischen Märchen; sein Name kommt von einem alten Wort für Erzählen. Wer zuhört, schläft ein, doch wer wach bleibt und ihn fängt, hat seine Geschichten als Medizin.
+84da5459	Cadejo
+3f166262	Spanisch (Mittelamerika)
+8db5671a	Auf Mittelamerikas nächtlichen Straßen läuft manchmal ein großer Hund mit leuchtenden Augen neben dir. Der weiße Cadejo bringt Reisende sicher heim.
+870749a3	Am Feuer rasten
+331d1129	{0} wartet hier oben noch auf Hilfe.
+5473e6ee	{0} ist mitgekommen und wartet am Feuer am Weg.
+894b3802	Er hat mehr vom Raum ausradiert.
+697ed4f5	Das Meer holt sich den Rand des Sands zurück.
+13e56848	Drück irgendwas zum Überspringen.
+0fdfdec0	Ausgeruht. Allen geht es besser.
+bf1f8471	Die große Geode knacken
+6cc301cf	Die große Geode ist ein Stockwerk höher.
+a51025e6	Große Geode knacken · {0} Karten
+a5b42f86	Der Schild ist aktiv: Beantworte {0} Karten, um die Geode zu knacken.
+10093e64	Die Geode: {0} von {1} Karten
+010c5dcd	Die Geode {0}/{1}
+19043818	Die Geode ist geknackt.
+c2153db2	Finde die große Geode
+38d5c523	Hier ist der Boden dünn. Fällst du, gibt es kein Zurück nach oben.
+8e4c65fd	Hier ist der Boden dünn. Fällst du, gibt es kein Zurück nach oben: Öffne erst deine Truhen.
+7b1b7d29	Der Boden bricht!
+40d4073e	Das Herz der Geode
+96109d62	Seine Schale hat einen Weg nach oben aufgebrochen. Klettre raus.
+db09617b	Rausklettern
+de9c6c6f	Der Hügelweg
+abb3165a	Frische Luft. Zwei Wege.
+4002a3d6	Frische Luft. Der Weg geht weiter.
+051f6ac0	Die große Lampe entzünden
+0414c170	Die große Lampe ist ein Stockwerk höher.
+e24be1b7	Große Lampe entzünden · {0} Karten
+19f620d8	Der Schild ist aktiv: Beantworte {0} Karten, um die Lampe zu entzünden.
+1593fd44	Die Lampe: {0} von {1} Karten
+cb7f93fa	Die Lampe {0}/{1}
+8eaf6eb6	Die Lampe brennt.
+3f1a81b6	Finde die große Lampe
+027f9b30	Die Lampe saugt ein, wer sie entzündet. Zurück kommst du nicht.
+5ab8a0f4	Die Lampe saugt ein, wer sie entzündet. Zurück kommst du nicht: Öffne erst deine Truhen.
+1424b1f8	Der Rauch hat dich!
+2df377a3	In der Lampe
+77b2f297	Der Rauch ist aus der Tülle. Raus mit dir!
+351a849c	Raus durch die Tülle
+af39d1fb	Der Bergseeweg
+890620ef	Der Sturm ist vorbei. Zwei Wege.
+572ffaa9	Der Sturm ist vorbei. Der Weg geht weiter.
+02725e16	In den Nebel rufen
+d4598125	Der halbe Bogen ist ein Stockwerk höher.
+269fcce1	In den Nebel rufen · {0} Karten
+3b3d2e74	Der Schild ist aktiv: Beantworte {0} Karten, um in den Nebel zu rufen.
+e771cdf1	Der halbe Bogen: {0} von {1} Karten
+4e7c5789	Der halbe Bogen {0}/{1}
+d829bc7b	Etwas hat geantwortet.
+64f43fcd	Finde den halben Bogen
+d2ed3fae	Der Nebel lauscht. Antwortet er, schließt er sich hinter dir.
+69d78dd6	Der Nebel lauscht. Antwortet er, schließt er sich hinter dir: Öffne erst deine Truhen.
+0decb2bd	Der Nebel schließt sich!
+839114f1	Der Sumpf, zweimal
+d943321b	Der Bogen hat seine andere Hälfte. Geh durch.
+a01f01c5	Durch den Bogen gehen
+6db8db4e	Der Dammweg
+2ac64505	Der Nebel hebt sich. Zwei Wege.
+ff092476	Der Nebel hebt sich. Der Damm führt weiter.
+ae58d3a9	Die Gezeitenglocke läuten
+e816950b	Die Gezeitenglocke ist ein Stockwerk höher.
+4374564a	Gezeitenglocke läuten · {0} Karten
+6fbdbba7	Der Schild ist aktiv: Beantworte {0} Karten, um die Glocke zu läuten.
+52922e24	Die Gezeitenglocke: {0} von {1} Karten
+a066c127	Die Gezeitenglocke {0}/{1}
+38f124b8	Das Meer hat die Glocke gehört.
+ced7cd48	Finde die Gezeitenglocke
+48da2d83	Die Glocke vertreibt das Meer, aber nicht lange. Hinter dir kommt es zurück.
+99cb6660	Die Glocke vertreibt das Meer, aber nicht lange. Hinter dir kommt es zurück: Öffne erst deine Truhen.
+ab4e7b92	Das Meer zieht sich zurück. Lauf!
+2697bf0d	Der nackte Meeresgrund
+8cc4cb33	Die Flut hat ein Floß gebracht. Steig auf!
+4f796dc9	Losfahren
+4a4ae49e	Die lange Sandzunge
+0a0fa328	Wieder Land. Zwei Wege.
+b3e547d3	Wieder Land. Der Weg geht weiter.
+456dbd4d	Die Lava abkühlen
+9f5834d3	Der Krater ist ein Stockwerk höher.
+d9b32212	Lava abkühlen · {0} Karten
+84df0588	Der Schild ist aktiv: Beantworte {0} Karten, um die Lava abzukühlen.
+73c97ec9	Die Brücke: {0} von {1} Karten
+48c816e3	Die Brücke {0}/{1}
+3afc0abd	Die Brücke wird halten.
+df85538f	Finde den Krater
+457f8d80	Eine Brücke aus erkalteter Lava trägt dich einmal. Hinter dir schmilzt sie wieder.
+e3bbd63d	Eine Brücke aus erkalteter Lava trägt dich einmal. Hinter dir schmilzt sie wieder: Öffne erst deine Truhen.
+cbb0aefc	Über die Brücke, bevor sie schmilzt!
+f57b4e40	Im Krater
+d3983489	Sein Feuer ist aus, die Lava ist hart. Geh darüber hinaus.
+437fdd57	Aus dem Krater gehen
+142ae102	Der Aschehang
+5890987a	Kühle Luft. Zwei Wege.
+310065ff	Kühle Luft. Der Weg geht weiter.
+474e1fa6	An der Treppe lauschen
+70b5e3d6	Die Flüstertreppe ist ein Stockwerk höher.
+be138818	An der Treppe lauschen · {0} Karten
+415d3a5e	Der Schild ist aktiv: Beantworte {0} Karten, um zu hören, was da unten ist.
+9b0176cf	Die Treppe: {0} von {1} Karten
+f6043cce	Die Treppe {0}/{1}
+38cb871f	Jetzt kennt dich das Flüstern.
+d93df484	Finde die Flüstertreppe
+05780bde	Das Flüstern sagt: Komm runter. Vom Zurückkommen sagt es nichts.
+205a969e	Das Flüstern sagt: Komm runter. Vom Zurückkommen sagt es nichts: Öffne erst deine Truhen.
+f8132194	Die Treppe runter. Leise!
+1043ae2b	Die Halle der Namen
+b9f59611	Die Namen sind still, und das Wasser läuft ab. Folge ihm.
+53e2c262	Dem Wasser hinaus folgen
+5a1b2ed9	Das Flussufer
+275d325b	Tageslicht. Zwei Wege.
+1283e44c	Tageslicht. Der Weg geht weiter.
+bc6082b7	Das Tor hochkurbeln
+01faef34	Das Hoftor ist ein Stockwerk höher.
+3ce053a6	Tor hochkurbeln · {0} Karten
+714f245c	Der Schild ist aktiv: Beantworte {0} Karten, um das Tor hochzukurbeln.
+0292c13b	Das Tor: {0} von {1} Karten
+f66ac939	Das Tor {0}/{1}
+c0a981a2	Das Tor ist oben.
+6457cc43	Finde das Hoftor
+0c121d9c	Das Seil am Tor ist durchgescheuert. Fällt es, bleibt es unten.
+44313dd8	Das Seil am Tor ist durchgescheuert. Fällt es, bleibt es unten: Öffne erst deine Truhen.
+93348b8a	Das Tor rutscht. Lauf!
+21b9564a	Der Schrottplatz
+e872534e	Der Schrott ist unten, ein Stück Mauer auch. Klettre durch.
+6a4e0b29	Durch die Mauer klettern
+7c70e9aa	Der Signalweg
+6cd121b8	Endlich Ruhe. Zwei Wege.
+ae5aae0f	Endlich Ruhe. Der Weg geht weiter.
+4689228f	Der Stimme folgen
+f75d2eb1	Die Stimme ist ein Stockwerk höher.
+29268f4a	Der Stimme folgen · {0} Karten
+071eae51	Der Schild ist aktiv: Beantworte {0} Karten, um der Stimme zu folgen.
+53464b96	Die Stimme: {0} von {1} Karten
+9ee303b6	Die Stimme {0}/{1}
+b1e56da0	Die Stimme ist jetzt nah.
+9d57161b	Finde heraus, woher die Stimme kommt
+4b7efb2b	Jemand ruft dich zwischen den Weiden, und es klingt wie du. Der Wald schließt sich hinter jedem, der folgt.
+f4b37ef4	Jemand ruft dich zwischen den Weiden, und es klingt wie du. Der Wald schließt sich hinter jedem, der folgt: Öffne erst deine Truhen.
+b7a8d4c8	Hier lang! Komm schon!
+b8127674	Die falsche Lichtung
+57e1fc8e	Der Wald lässt los. Das ist der echte Ausgang.
+5f1e1036	Aus dem Wald gehen
+9baef740	Der Bachpfad
+50544d1a	Wieder der echte Wald. Zwei Wege.
+7e2df7ff	Wieder der echte Wald. Der Pfad geht weiter.
+fa76478b	Die Bremse lösen
+3278e584	Die alte Lore ist ein Stockwerk höher.
+d90b23ac	Bremse lösen · {0} Karten
+d3f36f0a	Der Schild ist aktiv: Beantworte {0} Karten, um die Bremse zu lösen.
+6d2fd62b	Die Bremse: {0} von {1} Karten
+c72578ed	Die Bremse {0}/{1}
+aa9f9e53	Die Bremse ist los.
+cb974bd2	Finde die alte Lore
+232e949f	Diese Lore fährt nur in eine Richtung, zu einem Raum, der auf keiner Karte steht.
+66e3c88d	Diese Lore fährt nur in eine Richtung, zu einem Raum, der auf keiner Karte steht: Öffne erst deine Truhen.
+317ab79e	Gut festhalten!
+b066c009	Der ausradierte Raum
+26a822ae	Der Raum ist wieder gezeichnet, die Schienen auch. Alle einsteigen!
+ed971b06	Losrollen
+b5193926	Die Abraumhalde
+13658ea7	Im Freien. Zwei Wege.
+dbae01f2	Im Freien. Der Weg geht weiter.
+b53351fa	Schlichter Papyrus
+726f517f	Wellen
+84c10220	Blätter
+e368d0b9	Flammen
+72c10d47	Woher der Name kommt
+ef8f44ec	So spricht man es: {0}
+83a736c6	Die Geschichte dahinter
+c06b0878	Rammen
+b138aeb9	Ruck
+c88bcbc3	Stampede
+72206001	Stich
+c15771fc	Verfolger
+c871394a	Blitzhieb
+1bad279d	Bumerangsprint
+f4b2df96	Zickzack
+46245fa2	Umkreisen
+7973466b	Schleuder
+aa31a944	Dreisprung
+694c6d32	Bumerang
+99793a0b	Stürmt durch das andere Wesen, schwenkt herum und kommt zurück. Geh zweimal aus der Linie.
+2c114cd6	Stürmt mit zwei scharfen Haken dem anderen Wesen nach. Bleib in Bewegung.
+cb3965ec	Läuft einen vollen Kreis um das andere Wesen und schneidet hinein. Weg, bevor er sich schließt.
+dae000e0	Hüpft zurück und schießt durch das andere Wesen weit hinaus. Weich seitlich aus.
+2e7b5639	Blinzeln
+568459e3	Verschwindet, taucht direkt hinter dem anderen Wesen auf und schneidet zurück durch. Achte auf das Flimmern.
+d260994f	Hüpfer
+fd649577	Drei schnelle Hüpfer auf das andere Wesen, über Schüsse und Strahlen. Jede Landung trifft, was darunter ist: Bleib nicht drunter.
+14119e47	Keine Shirts
+3da0498e	Hat keinen Platz für ein Shirt.
+5be8cce8	Kartenrückseiten
+006f2055	Besiege {0} im Abenteuer, um es zu verdienen.
+b9a6c134	Nutze einen Zug mit seinem Knopf: Eine deiner Karten erscheint, und der Kampf wartet. Bewerte ehrlich: Der Zug klappt so oder so. Geh weg, wenn die Gegenseite angreift.
+f5d4865e	Mit allen Wesen noch stehend gewonnen: Die Champion-Färbung und der Zug „Perfekte Form“ sind jetzt freigeschaltet.
+93d8af3a	Wähle einen freien Angriff
+a43c1ca9	Für deinen ersten Sieg gegen einen Champion
+01f9c7eb	Tippe auf einen Angriff, um ihn zu wählen
+59ffe76c	{0} nehmen
+61a0f580	{0} gehört dir. Jedes deiner Wesen kann ihn nutzen.
+3b5dfa57	Diesmal {0}
+e0a231d0	Trifft hart: {0}
+c086cffe	Blitze aus der Lampe schlagen überall in der Arena ein. Such eine Lücke.
+dfd9a197	Er schleudert den Lampendeckel auf einen Spieler. Raus aus dem Kreis.
+51d59b92	Sturm der Lampe
+619f846a	Blitzgitter
+1b54dec4	Sog der Lampe
+13e14953	Der Sturm zieht in einem sich schließenden Ring zurück. Durch die Lücke!
+140fff68	{0} versteckt sich in der Lampe: Antwortet zusammen, um sie zu versiegeln!
+12967134	Lampe versiegeln
+283781d4	Der Deckel schließt sich!
+8a3d1879	Die Lampe schützt ihn
+09706dd3	Zu langsam: Die Lampe platzt auf!
+28513f2e	Bei halber Gesundheit versteckt sich der Marid in seiner Lampe. Stellt euch dazu und beantwortet Wörter, alle zusammen: Genug richtige Antworten rechtzeitig versiegeln sie, und der Marid ist betäubt. Sonst bricht ein Sturm los.
+c3f768cc	Nur fürs Aussehen. Dein Wesen hat keinen Platz für ein Shirt. Es kommt in deine Tasche für ein anderes.
+ce6a680d	Dein Wesen hat keinen Platz für ein Shirt. Ein anderes kann es tragen.
+056d592c	Fehlendes auf den angehakten Karten ergänzen
+e56338bd	Fehlendes ergänzen
+a0be9f88	Du bist offline: Dieser Teil braucht Internet.
+89955b58	Azure ist als Kartenstimme gewählt, aber der Schlüssel fehlt noch.
+b133be7f	die Sprache
+18343738	Nicht im eingebauten Wörterbuch.
+ea56a70b	Das eingebaute Wörterbuch ist noch nicht auf diesem Gerät. Lade es unter Einstellungen → Worterklärungen.
+abc5c5ab	Kein Beispielsatz gefunden.
+7e973efb	Die KI hat für diese Karte nichts geliefert.
+b8912cf7	Für die Sprache dieser Karte gibt es keine Stimme.
+b87f6b9b	Diesmal wurde sie nicht erreicht.
+a26ae13e	Die KI bat, langsamer zu machen: kurz warten, dann nochmal.
+b8c9b062	Die KI hatte ein Problem: noch ein Versuch.
+78ac50a6	Der Sprachdienst bat, langsamer zu machen: kurz warten, dann nochmal.
+dc77941a	Diesmal hat es nicht geklappt.
+ea99f81c	Aus dem eingebauten Wörterbuch. Kein Schlüssel nötig.
+8c97ee05	Zuerst aus dem eingebauten Wörterbuch, dann von deiner KI für fehlende Wörter.
+fe9bdc6a	Von deiner KI geschrieben.
+d297ee14	Ein echter Satz mit dem Wort, aus Tatoeba, Wiktionary oder deiner Bibliothek, mit Übersetzung, falls vorhanden. Kein Schlüssel nötig.
+281f29cf	Von Wikimedia Commons, alle paar Sekunden eine Karte. Ein Foto bleibt nur, wenn es das Wort klar zeigt, daher bekommen viele keins. Kein Schlüssel nötig.
+af8a0e97	Von den Stimmen dieses Computers erzeugt und bei der Karte gespeichert. Kein Schlüssel nötig.
+cf52808d	Die Stimme dieses Geräts spricht deine Karten beim Lernen, es gibt nichts zu erzeugen.
+d48dcefa	Dein Computer erzeugt die Stimmen selbst; sie kommen beim Synchronisieren auf dieses Gerät.
+fabe2249	Mit deinem Azure-Sprachschlüssel erzeugt und bei der Karte gespeichert: etwa {0} Zeichen deines Kontingents.
+2c8d4a06	Von deiner KI geschrieben, mit Übersetzung.
+c967601d	Von deiner KI übersetzt.
+32a0bb43	Gestoppt: {0} von {1} Karten fertig. Ergänztes bleibt.
+9e8f585c	Nichts fehlt
+a870886b	Auf dieser Karte fehlt nichts.
+f63943d3	Auf diesen {0} Karten fehlt nichts.
+5ed65957	1 Karte ausgewählt. Nur leere Felder werden gefüllt: Nichts von dir wird geändert.
+536f693e	{0} Karten ausgewählt. Nur leere Felder werden gefüllt: Nichts von dir wird geändert.
+d2858285	1 Karte ergänzen
+df93893c	{0} Karten ergänzen
+9ff03ca1	Hier lässt sich auf diesem Gerät gerade nichts ergänzen.
+8f1a5a07	deine KI
+f3d354c5	Das sendet 1 Anfrage an {0} mit deinem eigenen Schlüssel.
+f9657053	Das sendet etwa {0} Anfragen an {1} mit deinem eigenen Schlüssel, nacheinander (je {2} Karten).
+85a1b9fc	Das sendet höchstens 1 Anfrage an {0} mit deinem eigenen Schlüssel (keine, falls das Wörterbuch die Wörter hat).
+89eb8269	Das sendet höchstens {0} Anfragen an {1} mit deinem eigenen Schlüssel, nacheinander (weniger, falls das Wörterbuch die Wörter hat).
+bb43e5ea	Das kostet weniger als 0,1¢.
+831b9781	Das kostet ungefähr {0}.
+b392b315	Nichts Angehaktes braucht einen KI-Schlüssel.
+7b883185	Die Stimmen nutzen dein Azure-Kontingent.
+a3ed8837	Hake an, was ergänzt werden soll.
+15c90bab	Wörter im eingebauten Wörterbuch nachschlagen…
+edc5653c	Echte Beispielsätze suchen…
+5728092b	Stimmen erzeugen…
+e936795e	Karten an die Bildersuche übergeben…
+90218af7	Wird abgeschlossen…
+32f22fef	Stoppt nach diesem Schritt. Ergänztes bleibt.
+3a536223	Gestoppt. {0} von {1} Karten fertig.
+0e28f114	{0} von {1} Karten fertig.
+47ac6538	Deine KI wurde einmal gefragt.
+0bf81d4d	Deine KI wurde {0}-mal gefragt.
+324ab1bf	Gekostet hat es weniger als 0,1¢.
+9f49ded3	Gekostet hat es etwa {0}.
+b1f7de39	Bilder: gestoppt. {0} gesucht, {1} hinzugefügt.
+8f624e26	Bilder: {0} gesucht, {1} hinzugefügt.
+ef208ffe	Bilder: {0} von {1} gesucht, {2} hinzugefügt. Läuft weiter, solange Tamkeen offen ist.
+3f9efc68	Bilder: suche {0}, mit ein paar Sekunden Abstand. Läuft weiter, solange Tamkeen offen ist.
+8871ba48	Bilder: Für keine dieser Karten lässt sich eins suchen (dafür braucht es eine Bedeutung, die ein Foto zeigen kann).
+8114c20c	Diesmal ließ sich nichts ergänzen.
+6b052cc1	1 Karte wurde nicht erreicht. Sie ist wie vorher.
+116b197c	{0} Karten wurden nicht erreicht. Sie sind wie vorher.
+0d050e77	Suche stoppen
+e4e2e9f3	Konnte nicht ergänzt werden
+f6737348	Karten werden angesehen…

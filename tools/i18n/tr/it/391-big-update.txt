@@ -1,0 +1,864 @@
+# Adventure, creatures' legends, bosses, moves, card backs, fill-in: the lines of the big update, 2026-12-29 (machine-made)
+a729dfc1	Fondo di grotta bagnato
+758500d2	Acque basse scure
+8493a7f5	Lastre bagnate
+9653842e	Terra rossa
+4a5364fe	Roccia liscia
+75a2217c	Letto di fiume secco
+e19e68fb	Rigagnolo
+9d194d88	Sabbia rossa
+c947e94a	Lastre del cortile
+696e7970	Pavimento del tempio
+9dd0136f	Fondo di grotta rosso
+d49a3fa3	Pozza di sorgiva
+5d42c24d	Muro del tempio
+757afd86	Parete di grotta rossa
+de28e4d0	Terra nuda
+27dac88f	Steccato innevato
+cf616674	Stendardo numerato
+cbc03933	Freccia di gesso
+01e833e2	Albero del canyon
+f110fea5	Alberello del canyon
+f8865a98	Albero contorto
+e81d7363	Cespuglio di salvia
+e7df4172	Sterpaglia secca
+c74e299e	Pianta spinosa
+9eb867ad	Canne secche
+5b738bc5	Guglia di roccia
+c4b35235	Guglie di roccia
+89993efa	Roccia in bilico
+cfa805d6	Arco di roccia
+d28c9785	Masso rosso
+de6e9751	Roccia rossa
+730d0d4f	Roccia rossa bassa
+c6d67e61	Paletto d'allarme
+c5043e3c	Vecchie ossa
+747c7d53	Carro sfasciato
+3caae3b8	Ruota di carro
+e2f5e65c	Ometto del sentiero
+84cfd0ca	Stalagmite rossa
+4d573114	Lastre di volta crollate
+d435e12f	Radici secche
+3772e22c	Palo intagliato
+f0149be5	Coppa da lume
+e451721e	Blocco caduto
+20b768dc	Colonna spezzata
+0cfc8f27	Un campo freddo da tempo
+d4cbadf5	Braciere del tempio
+4a8f1e63	Giara d'argilla
+46672fcc	Panca di pietra
+905c5221	Il sacello sul tempio
+103d0b0a	Palo segnavia
+57421536	Ometto di neve
+a30ffae7	Pietra miliare, il nome consumato
+8312ffdd	Il segnale del passo
+6ac16b78	Roccia incappucciata di neve
+57033862	Ripiano coperto di neve
+5a02e1ee	Masso innevato
+76ce5b46	Cespuglio gelato
+045dcd26	Pino brinato
+5f82f1df	Abete rosso brinato
+51b89bf0	Abete sepolto
+34534d2c	Albero di galaverna
+96343d78	Alberello brinato
+b49ab4fd	Tronco brinato
+420c8573	Cíbola
+0e4b248e	la città che cercavano, e mai trovata
+2871d365	vento nel canyon, un rigagnolo tra i sassi
+df904d33	Alto passo
+48eb92b4	la strada da cui scese la nebbia
+7033737a	vento sul passo, neve che scivola da un ramo
+e39f9c57	Effetti a catena
+b885e31b	Lascia qualcosa con una mossa, poi innescalo con un'altra.
+43192410	Salto preso in prestito
+cfde09e1	Piomba dove sei in uno schizzo d'inchiostro. Esci dal cerchio, e pensa a chi l'ha già fatto.
+6197a658	Fulmine in prestito
+efc30683	L'inchiostro vola in linea verso di te. Scansati, o ricorda cosa ferma un fulmine.
+7bbd0834	Buio totale
+775513d2	L'inchiostro sale su tutta la sala, ma non dove splende ancora una giara. Mettiti nella sua luce.
+64ffe99a	Quella la sapevi. Una parola vola a casa!
+40b07998	Cristalli che spuntano
+08255c6d	Spuntano cristalli in linea verso di te. Scansati o saltali.
+babc3885	Libera il buio
+c05b1a9c	Apre il guscio e il buio copre il suolo, ma non attorno alle luci. Vai nella luce.
+16458543	Salvo nella luce, e il suo guscio si crepa!
+46419853	Salto di fuoco
+b75d6820	Salta dove sei. Esci dal cerchio: se prima stavi su un soffione di vapore, ci atterra sopra.
+38ac421d	Cenere ardente
+b2f4cf8b	Tizzoni cadono in cerchi attorno a te. Spostati.
+8f27db0f	Il vapore gli ha spento il fuoco. Ora!
+8d4296fa	Fulmine di lampada
+2b9c9eb3	Ti lancia un fulmine in linea. Un parafulmine lo cattura e lo rimanda a lui: stai dietro a uno.
+900d54ab	Fulmine evocato
+037c420e	Fulmini cadono in cerchi, uno su di te. Spostati.
+eedda964	Asta lanciata
+8c07c7f7	Scaglia un'asta di ferro su di te. Scansati: resta piantata lì e cattura un fulmine.
+c4bfe22f	L'asta gli ha rimandato il fulmine! Mettiti dietro un'altra.
+67d4ec79	Pestone pesante
+19c03050	Alza una lunga zampa su di te e la abbatte. Lascia il segno, e occhio alla crepa che corre oltre.
+d8de8fb5	Crepa nel suolo
+49dd44d8	Una crepa corre dal pestone. Saltala o spostati di lato.
+a59d2574	Spazzata lunga
+9186579d	Tira indietro una zampa e la trascina bassa davanti a sé. Saltala o indietreggia.
+c0e3f1f3	Disco rotolante
+dcdda23d	Si toglie il disco dal petto e lo fa rotolare in linea. Saltalo o scansati: torna per la stessa via.
+0ab9a8de	Ritorno del disco
+a6739c7c	Il disco torna per dove è venuto. Stai fuori dalla sua linea.
+e85d0427	Gradini che franano
+5ccb33fd	Due rampe si staccano e rotolano giù, prima i blocchi grossi. Stai nel corridoio tra loro, o esci del tutto.
+d8f5dc26	Le antiche parole si illuminano. Va' a leggergliele!
+c9d56f22	Ha sentito ogni parola. Ora può riposare.
+a8727fa2	Ora può riposare.
+058c0f46	Schianto cieco
+60456217	Si abbatte dove ti ha sentito l'ultima volta. Non farti trovare lì.
+b476f2de	Carica cieca
+d6e83bbd	Si lancia in linea verso l'ultimo suono sentito. Scansati o saltalo.
+a279230f	Mormorio che cerca
+156818c5	Ti ha perso, e un anello di parole si allarga per trovarti. Passa dal varco, o saltalo.
+7a5c32f8	Non ti vede, ti sente soltanto. Colpisci e allontanati!
+f4722da4	Salto verso l'altra metà
+78e1efdb	Salta attraverso di te verso l'altra metà. Togliti di mezzo e si scontrano.
+f1479de8	Un lungo braccio
+35983447	Una manata del suo unico lungo braccio. Indietreggia o giragli intorno.
+857bdf47	Gocce di nebbia
+580492e6	La nebbia cade in gocce pesanti, una su di te. Spostati.
+c861c0a4	Si sono scontrati. Ora!
+6e9d7fe5	Cancella
+495b28ee	Cancella il suolo sotto di te. Esci, poi rientra nel vuoto: ciò che scrivi lì riecheggia.
+30830284	Manrovescio
+4e9173b0	Solleva la piega dove stai e la sbatte giù. Passa su un'altra, poi scrivi su quella che ha cancellato.
+973df7a2	La tua parola riecheggia ed è scritta due volte!
+9195f0fa	Il tuo colpo
+ffbe56f5	Ti rimanda il tuo stesso attacco in linea. Scansati.
+3f17721b	La tua carica
+1d3f7f02	Ti carica come tu carichi lei. Togliti dalla linea.
+5017bb2b	La tua spazzata
+0f681819	Colpisce davanti a sé come fai tu. Indietreggia o passale dietro.
+67db5928	Il tuo salto
+50621ea9	Salta dove sei. Esci dal cerchio.
+db48a4e1	Cespuglio di spine
+a6c66bc6	Era solo un cespuglio, ed esplode in spine. Esci dall'anello.
+373fab37	Ormai quell'attacco lo sa a memoria. Provane un altro.
+df06cf5a	Ti squadra, e diventa te!
+f0d2f672	Ce ne sono due di te!
+fb44a779	Ce ne sono due di te! Solo il cespuglio ha l'ombra. L'altro è lei.
+1f548ef4	L'hai trovata! Ora, mentre barcolla!
+d21e46ab	Solo un cespuglio! Lei è quella senza ombra, dove spuntano spine.
+d6c30192	È scappato fuori il suo vero volto. Colpiscila ora!
+a08ed478	Porta sbattuta
+00642bb3	Alza la sua porta e la abbatte dove sei. Esci dal cerchio.
+a64a0b49	Barile rotolante
+3c1c616c	Un barile rotola in linea verso di te. Scansati o saltalo.
+bdac0887	Spinta di scudo
+dd5d4299	Spinge lo scudo in avanti. Indietreggia o giragli intorno.
+2b3cec73	Allarme rotto
+b18c2591	La tromba strombazza davanti a sé. Spostati di lato.
+bef070cc	Sputascintille
+af9a782c	Scintille saltano fuori e cadono in cerchi, uno su di te. Spostati.
+5c7e9cbc	Crepitio di paura
+2ac53fe4	È così spaventato che scoppia. Esci dall'anello attorno, o salta.
+8cc39da8	Un pezzo è andato! Passa al prossimo.
+e3d3e9bb	Salto sulla spiaggia
+500bfe38	Si tuffa, poi salta dove eri. Stai sulla sabbia asciutta ed esci dal cerchio: da solo non sa tornare.
+c28dd86c	Si è arenato sulla sabbia. Ora!
+8b89778f	Apri il forziere grande · {0} lettere + 1 carta
+8d48862e	Spezza il sigillo di parola della cripta · 1 carta
+b64e856d	Rispondi al santuario delle parole · 1 carta
+e33aab41	Leggi l'antica scritta · 1 carta
+da5bd307	Siediti alle ciotole
+1d234920	Guarda la bancarella
+31c6e4fe	Lo scudo è attivo: rispondi a una carta per aprire il forziere grande.
+04316324	Lo scudo è attivo: rispondi a una carta per spezzare il sigillo di parola della cripta.
+33ac6ff3	Lo scudo è attivo: rispondi a una carta al santuario delle parole.
+aa828649	Lo scudo è attivo: leggigli le parole.
+f8720593	Rispondi a {0} carte, ed è tuo.
+d3fba343	La bancarella: rispondi a {0} carte
+0384d608	La bancarella: {0} su {1}
+ea4f8264	Si china per sentirti.
+78baebfc	Fuoco
+4d78ec7d	Radici
+45bfc012	Scintille
+f43978bd	Olio
+2baefb43	Un attacco semplice scaglia ciò che ha addosso un nemico sugli altri vicini.
+7ff440de	Vampata
+dddd8df1	Olio e fuoco: una fiammata, e continua a bruciare.
+67498295	Scossa
+3c60cf60	Acqua e scintille: stordito, e salta a ogni nemico bagnato vicino.
+dfe39b5b	Acqua e fuoco: una nube. I nemici dentro mancano il prossimo attacco.
+d64aa207	Polvere e acqua: una pozza che rallenta chi ci cammina.
+745b5a48	Vetro
+bcf7adbf	Polvere e fuoco: fragile. Il prossimo colpo fa il 50% in più.
+2a88a40d	Radici e acqua: le radici trattengono ogni nemico vicino.
+3cc9f244	Incendio di sterpi
+fb853403	Radici e fuoco: corre ai due nemici più vicini.
+b6248223	Lampo
+393b075a	Olio e scintille: i nemici vicini restano abbagliati.
+2c7e55c8	Catrame
+e335ac8c	Olio e polvere: una chiazza appiccicosa che brucia più a lungo di tutte.
+35780b1b	Aiuta {0} a ricordare · 1 carta
+6fc9c61a	Aiuta {0} a ricordare · {1} carte
+3a738cc1	Lo scudo è attivo: ogni carta a cui rispondi ridà una parola a {0}.
+8cc282e0	Rispondi a {0} carte per ridare le parole.
+3cbbb4ba	{0} parole su {1} sono tornate
+463208b5	{0} viene con te: corre avanti e colpisce con una pala da pane.
+7b1e05bf	{0} viene con te: tira sassi con la fionda alle tue spalle.
+64946c1f	{0} viene con te: una lanterna forte fa sbagliare i nemici e mostra le cose nascoste.
+692652e3	Qualcosa bussa sottoterra. Stai fermo lì sopra per scavare.
+ca472271	Un Muffle in gabbia.
+cc70d0de	Un Muffle in gabbia. Sconfiggi le guardie.
+ac935ac8	È {0}, ma le parole sono sparite.
+cba7a889	Le guardie sono andate. {0} ha dimenticato la parola che apre la gabbia.
+285e9afd	{0} ricorda la via di casa, e ti lascia {1} lettere sparse.
+88c83aa4	Till
+a6d41fac	Biel
+7d2eea36	Siraj
+4dfb5ceb	Un nuovo dorso per le carte di battaglia: {0}. Mettilo in Vestilo.
+fac54525	1 carta vera risposta
+027e5c2c	1 nemico sconfitto
+fe017c7a	resta 1 lettera sparsa
+bebe2fd8	1 lettera sparsa
+bbba8413	Trovato
+45ca0355	Attacca lo stesso
+fbef767d	Allontanati
+46c3c73c	Su quale attacco va?
+a7e1acca	Tiene questo posto quando cambi creatura.
+e34edbcc	Arriva una piccola luce. Seguila.
+5325cf8e	Non ancora: aspetta un momento.
+2c257b65	Abbagliato: ha mancato!
+328a0ad9	Giù al piano di sotto.
+2d048bc6	Risali.
+b5adcf26	La nebbia tiene chiusa la via.
+a360f883	È arrivata {0}, «{1}»!
+c9b95815	Nuovo effetto a catena: {0}
+95c05077	Pronti?
+cb8e4bf7	Trova la Pietra del Cammino
+ce934f81	La galleria bassa
+32266e23	Il lago di sotto
+d49156dc	Giù al lago di sotto.
+bc22d980	La sala sommersa
+e4003b8f	Giù alla sala sommersa.
+e2233d17	La galleria di lettura
+805ef84c	Su alla galleria di lettura.
+15803d9d	Torna giù.
+67e29020	La Pietra del Cammino è al piano di sopra.
+574a6121	La Pietra del Cammino è al piano di sotto.
+be53ed60	Cantero
+fe26c166	Canto
+db9e375d	El Testigo
+0b2f02d3	il testimone
+dc9f7d8c	lo scalpellino
+dfd05375	un pezzo di pietra, o un canto
+cc1aa9cd	Pugno di roccia
+4bab07d9	Abbatte un grande braccio davanti a sé. Saltalo o indietreggia.
+29cc3dd6	Braccio lanciato
+ba95e6f6	Si stacca un braccio e te lo lancia. Lascia il segno, poi stai accanto al braccio: non può riprenderlo.
+ca1a432a	Tonfo a corpo
+2be01f1e	Senza braccia salta e ricade di piatto. Salta quando atterra, o allontanati.
+24db0f6f	Salto di scheggia
+60e4474a	Un pezzo rotto saltella verso di te. Scansati.
+22ca08d8	Piombino
+9b9a80bb	Un attacco colpisce del 25% più forte
+e8aeac26	Da una rete sul molo. Ciò a cui è legato, va a segno.
+5d24be45	Molla carica
+15f7ee26	Un attacco torna pronto il 25% prima
+78932cf9	la sua attesa × 0,75 a copia
+4a7f0b29	Dal vecchio orologio del forte. Neanche lui sa aspettare.
+f7a4b23b	Olio da lampada
+47ec0a12	Un attacco lascia olio sul nemico. Il fuoco lo accende
+7e36da59	Il fondo della latta del lampionaio. Aspetta una fiamma da tanto.
+dff9006c	Amo da pesca
+ae2ccba1	Un attacco tira i nemici vicini verso quello colpito
+1160f552	Piegato da una lettera J. Per i pesci non è mai servito.
+8ba451b3	Ogni atterraggio lascia una luce per 4 s; un nemico che ci sta manca il prossimo attacco
+448ca961	La coppa di Jamshid
+f9a37e98	Le cose usabili si notano da due volte più lontano, e i segreti vicini appaiono sulla mappa piccola
+307ac430	L'antico re delle leggende persiane guardava nella coppa e vedeva il mondo intero. Questa arriva a un miglio.
+4409ba82	Coperchio della lampada del Marid
+ef6b0ee2	La tempesta dentro è ancora in ascolto.
+cafc2e2b	Una porta di pietra tra due pali. Su uno arde una lampada blu. L'altro ha perso la sua.
+b7231b44	Le due lampade tornano a splendere di blu, e la porta di pietra si apre.
+71f9da0e	Un palo con un gancio vuoto, dove pendeva una campana. Orme di zoccoli salgono sulla roccia.
+c325548b	La campana suona. Sulla cengia la neve scivola via da una porticina!
+3a674ea4	Ciotole in cerchio, ancora fumanti. Non c'è nessuno. Qualcuno ride.
+850ac413	Col cappello riesci a vederli! Vorrebbero fare uno scambio.
+fe0ae116	Una sorgente scura e amara. Sul bordo c'è un foro ricurvo.
+cd2f9d2e	Il corno si incastra e l'acqua torna limpida. Tutta la squadra beve e si sente nuova.
+0c5e1ae4	Un grande tamburo senza pelle, in un cerchio di pietre bruciate.
+280e4872	Il tamburo rimbomba e il tuono risponde. Qualcosa scende nel cerchio!
+97d2c73b	Il tuono si allontana. Due forzieri grandi dove ha colpito!
+8e2840b7	Una pozza rotonda che non smette di riempirsi: l'acqua entra da un foro sul fianco.
+f268367e	Il tappo entra. L'acqua scende, e il fondo è coperto di lettere sparse!
+698d3ef9	Una porta di ferro bassa con due serrature, una per lato.
+7cfea989	Entrambi i lati girano insieme. Dietro la porta c'è una strada: ti aspetta dopo la Pietra del Cammino.
+dfa8116c	Entrambi i lati girano insieme. Dietro la porta: un vecchio magazzino!
+1c675a8e	La città che cercavano.
+c36524d8	La strada da cui scese la nebbia.
+c9ce63a7	Anfisbena
+6778e728	Chiave doppia
+813f0880	Una chiave verde coi denti alle due estremità! Apre qualcosa con due serrature.
+4bb65a98	Affondo
+1382196c	La testa sveglia scatta dritta. Scansati, o salta.
+14b34a5d	Spazzata di spire
+b3162e47	Il corpo si dimena. Passando, stai lontano dalle spire.
+2f4d0c00	Veleno freddo
+c1ba2aa9	La testa sveglia sputa. Lascia i segni.
+48fa575b	Rotolata a cerchio
+a1e299a8	Si morde il collo e rotola. Togliti dalla linea: si ferma con la testa addormentata da te.
+b948eed1	Fai il giro e colpisci la testa che dorme: si sveglia e morde l'altra!
+98e9e5fc	Calcia il pesce nella bocca, poi esci dal fondale!
+aeeb81ca	Berberoka
+77f663f0	Tappo di canne
+ec237196	Un tappo di canne intrecciate, ancora gocciolante! Entrerebbe in un foro rotondo.
+ce449257	Schiaffo di fango
+31d18b67	Un lungo braccio bagnato si abbatte accanto. Indietreggia, o salta.
+342f6b95	Lancio di fango
+93399619	Scaglia fango. Lascia i segni.
+77daeceb	La piena
+24592723	Tutta l'acqua bevuta esce sul fondo della pozza. Esci dal fondale; se è tardi, saltala.
+f9042d96	Bluecap
+6569d845	Lanterna blu
+277c0612	Una lampada che arde blu! Vuole stare accanto a una come lei.
+468fa3ec	Carrellata
+86a89a59	Un carrello carico rotola dalla lampada. Lascia la sua linea, o saltalo.
+cb129b08	Lancio di picconi
+9ff5ca8b	Arrivano picconi volteggianti. Lascia i segni.
+cf2af0a5	Prima bussa: avvisava sempre. Poi il tetto crolla sui segni.
+afddf095	La fiamma si nasconde nelle lampade. Colpisci la blu, e quella si spegne!
+11bced93	Tutte le altre lampade sono spente. Non ha dove andare. Ora!
+a0e30490	Dahu
+24b44fba	Campana da cengia
+60507800	Un campanaccio ammaccato! Appeso al posto giusto, suonerà ancora.
+2de0419f	Carica nell'anello
+f3c2c976	Lascia l'anello e lo attraversa. Togliti dalla linea, o saltalo.
+abb67afc	Calci ai sassi
+ae2224cd	Correndo scalcia sassi. Lascia i segni.
+5650f6a8	Non sa girarsi. Corri fuori dal suo anello!
+3912d1b0	Ha provato a girarsi e le zampe corte l'hanno tradito. Ora!
+ff30710d	Karkadann
+0feebb74	Corno spezzato
+0454d978	La punta di un grande corno! Dicono che purifichi l'acqua.
+223df404	Carica col corno
+a52aeafa	Abbassa il corno e carica dritto e a lungo. Scansati con una pietra eretta alle spalle.
+af94a3b4	Si impenna e ricade forte. Indietreggia, o salta.
+0abedf7a	Rastrellata
+98eed2a3	Trascina il corno e lancia sassi roventi davanti a sé. Vai sul suo fianco.
+8fa098ae	Fagli crollare addosso le pietre erette: fallo caricare contro!
+ae60d41c	Dokkaebi
+17ad4dd7	Kui
+153e4609	Cappello strano
+00dda935	Un vecchio cappello strano! Indossalo e vedrai chi altro si nasconde.
+3761ad0e	Tamburo di pelle
+467a4ee0	Un tamburo di pelle grigio-blu! Da qualche parte il tuono gli risponde.
+0573713b	Lancio invisibile
+8b79eca2	Le sue orme ti raggiungono e ti afferra. Esci dall'anello: cade, e il cappello rotola via.
+a95c9e43	Richiamo dei sassi
+60f2ce42	Bussa a terra e i sassi schizzano su. Lascia i segni.
+689675a0	Mazzata
+d8e2618e	Mena la clava contro chi sta tra lui e il cappello. Esci dall'anello.
+18f6ae66	Salto del tuono
+ec43e037	Salta sul segno. Lascialo, e preparati a saltare quando atterra.
+d9b431b5	Anello di tamburo
+165a922a	Ogni atterraggio manda un tuono lungo il suolo. Non farti toccare.
+a760edc5	Muggito di pioggia
+1992267b	Gonfia il petto e muggisce pioggia. Saltala, o vai sul fianco.
+51c193e9	Chiama pioggia
+85c63ef2	Chiama la tempesta. Lascia i segni.
+6cd8186c	Calpesta l'orma più fresca, schiva, e prendigli il cappello!
+6b057eb1	Il suo passo è un tuono. Sii in aria quando arriva ogni anello!
+09005a9a	Il suo passo è un tuono. Infilati nel varco di ogni anello!
+44a6ea04	Alicanto
+a07d2b2b	Piuma d'oro
+7fe5c784	Una piuma d'oro! Brilla di più vicino a qualcosa nascosto nella roccia.
+5f7d6c51	Scatto d'oro
+dfe2f240	Abbassa la testa e ti corre addosso ad ali spiegate. Saltalo o togliti dalla linea.
+598bb3e3	Colpo d'ali
+9fc98e9b	Sbatte le ali e ti scaglia indietro. Saltalo, o vagli dietro.
+62f0c81a	Sputo di minerale
+1ccc4f9e	Troppo pieno, tossisce minerale rovente in aria. Lascia i segni, poi colpiscilo mentre si trascina.
+a4bddeb4	Ha fame. Lascialo mangiare finché non cammina quasi più!
+cf2876bf	Ha mangiato troppo per correre. Ora!
+7b41122e	L'hai spaventato dal suo oro. Lascialo mangiare!
+2c055121	Pagamento alla bancarella
+57ad440e	Ridai le parole a un Muffle
+463d4550	Venduto!
+a90cf3d3	Le parole sono tornate.
+c6298ff8	Spedizione salvata. Continuala da Battaglia, in Avventura.
+48479bfa	Non è stato possibile ripristinare quest'area, quindi ricomincia. Tieni tutto ciò che hai.
+397514b9	Questa spedizione è continuata altrove. Riprendila da Battaglia, in Avventura.
+2d058b25	Il guardiano è in piedi
+fd267fba	Al suo inizio
+2aac3bfc	Salvata. Puoi tornare a continuare quando vuoi.
+3b60b11d	Esci e salva
+21eb7eff	Termina la spedizione
+86c68c1c	Terminare la spedizione?
+e8325aea	Dopo non si può continuare. Il Libro degli oggetti conserva ciò che hai trovato, e le carte risposte contano ancora per le tue parole.
+3ad8e363	Iniziare una nuova spedizione?
+2ae024ae	La spedizione salvata finisce.
+b60f391b	Continua spedizione
+fbe66179	Salvata da una versione più nuova
+7a0d4664	Questa spedizione è stata salvata da una versione più nuova di Tamkeen. Aggiorna l'app per continuare da dove eri.
+bab4a71a	Ricomincia quest'area con tutto ciò che hai
+3e8e0342	Quattro pietre sigillo e una lastra con il loro ordine. Toccale in quell'ordine.
+d0d2fa1c	La pietra sigillo si accende.
+98251cc8	Non è la prossima. Guarda la lastra e provane un'altra.
+b8908abc	Tutti e quattro i sigilli sono accesi. La pietra stride, e la porta della cripta è aperta.
+d8068756	Un campo freddo, abbandonato da tempo. Qualcuno venne a cercare questo posto.
+1496a295	Sotto la coperta: una bisaccia e una mappa con il tempio segnato.
+1cd1e580	Una porta con un incavo a forma di piuma. Lì va messo qualcosa.
+e63b16b6	La piuma d'oro entra nell'incavo. La porta si apre.
+28832c8b	I gabbiani volteggiano su un punto della riva.
+3488f03c	I gabbiani girano proprio sopra di te.
+fbd897c4	I gabbiani si disperdono. Giravano sopra una bisaccia.
+850e0634	Qualcuno ha acceso una lampada sulla riva.
+17d1e47c	La lampada arde ferma. Sotto c'è qualcosa.
+f7895d93	Accanto alla lampada: una bisaccia, lasciata per chi arriva.
+6ba161aa	Petali cadono in cerchio da qualche parte nel giardino.
+f0895927	I petali scendono tutto intorno a questo punto.
+3624a2ba	In mezzo al cerchio di petali: una bisaccia.
+0b9ff37c	Le rane si sono messe a cantare da qualche parte nel giardino.
+f671443d	Qui le rane fanno un gran chiasso.
+9c4fff22	Le rane tacciono. Stavano attorno a una bisaccia.
+48d0b87a	Sul passo si è accesa una lampada: un segno per viandanti.
+bd8a5414	La lampada dondola al vento. Sotto c'è qualcosa.
+fd91dfb5	Sotto la lampada: una bisaccia, lasciata per il prossimo.
+7457ada8	Qualcosa si muove sotto la neve del passo.
+65fac51b	Qui la neve si sposta.
+b44cbd07	La neve scivola via da una bisaccia sepolta.
+b16b08c0	Un lampo d'oro sul tetto del tempio. La sua luce cade da qualche parte nel canyon.
+ec031c64	Qui il suolo brilla di luce d'oro.
+118a14d6	Dove è caduta la luce d'oro: una bisaccia.
+5ee53c79	L'ombra di un grande uccello gira su un punto del canyon.
+beef67b1	L'ombra ti passa proprio sopra.
+a4d84e25	L'ombra scivola via. C'è una bisaccia dove girava.
+59f9c56d	La vecchia statua volta la testa. Cosa guarda?
+7db774b0	Ecco cosa guardava la statua: una bisaccia!
+fc6c2157	Un cerchio di orme profonde. Qualcuno ha girato attorno a questa pietra, e ancora.
+0560357f	Le orme si illuminano mentre cammini.
+9bf05375	Tre giri, e la pietra cede la sua bisaccia.
+fd0deab5	Un bocciolo ben chiuso. Sembra ascoltare quando rispondi alle carte.
+6e7bb002	Il bocciolo si apre ancora un po'.
+8801c3e0	Il bocciolo è aperto: dentro c'è una bisaccia!
+f971dc8a	La roccia si sposta stridendo. Dietro c'è una stanza!
+e9f8dc32	Un vecchio cartello con una vanga e una parola.
+7653eec5	La vanga aveva ragione: una bisaccia sepolta qui!
+30c0ed67	La bancarella dei Dokkaebi
+9555b58c	Eccola: la Pietra del Cammino!
+c59dc99b	Vecchie pietre stradali. La loro luce corre avanti.
+d25df6e8	La Pietra del Cammino ronza più forte. Va' verso il suono.
+f988386c	La Pietra del Cammino è ora sulla mappa.
+a1d0b978	«{0}!» Il Muffle indica la via.
+1e45429a	«{0}!» ({1}) Il Muffle indica la via.
+2d2b547e	Niente qui. Il cartello dice: {0}.
+16a96d1d	Niente qui. {0} significa {1}.
+7ce3a942	Lì dentro qualcuno dormiva!
+c68c458c	Sul muro è graffita una parola: {0}.
+6336598b	Sul muro è graffita una parola: {0}. Significa {1}.
+4aa42c8d	Una bancarella con la serranda abbassata. Dentro c'è qualcuno, ma non risponde.
+7d76cc1e	Alla bancarella la serranda si alza sferragliando.
+7a8a358a	Da qualche parte dietro di te si alza una serranda.
+6a516674	Zuppa calda: tutta la squadra sta meglio.
+edd1574a	Uno scambio
+ad5a3e80	Ne prendono uno dei tuoi e te ne danno un altro. Uno scambio, poi spariscono.
+bd5b9829	Uno di ciascuno. Hai {0} lettere sparse.
+91bb622f	Zuppa calda
+37f4bdae	Tutta la squadra recupera il {0}% di salute, subito
+915a9fad	Per le tue {0} + {1} carte
+c0a12043	{0} lettere + {1} carte · servono altre {2} lettere
+862e637d	{0} lettere + {1} carte
+d2eb596f	Colpo di frusta
+13515d20	Colpo di pestone
+30e76f8b	Colpo di scossa
+a7297562	Colpo in surf
+f625f8d8	Colpo in dissolvenza
+ab2fca2c	Colpo saltellante
+13b2586a	Colpo in deriva
+f958f54b	Lancio piroetta
+404a9bcd	Raccolta della sfera
+3312426f	Scaglia la sfera
+0cb9f29d	Richiamo dal cielo
+c6acb7f9	Colpo a terra
+bf2a2c5d	Rinculo
+88fafc4b	Spazzata a ventaglio
+1142c25d	Spazzata a sbuffo
+8bf13cba	Scoppio in su
+537612eb	Atterraggio
+d0b7d9c9	Continua spedizione · {0}
+0fb032e2	Un attacco gratis ti aspetta
+d4ae2846	1 carta risposta in battaglia
+b964eafe	Persia, l'Iran di oggi
+ba3e296b	L'huma è l'uccello più fortunato delle antiche storie persiane. Non atterra mai: passa la vita così in alto che nessuno riesce a vederlo bene. Se la sua ombra ti scivola addosso, arriva la buona sorte, e una storia dice che diventerai perfino re. In alcuni racconti ogni qualche secolo brucia fino a farsi cenere, poi si rialza come nuovo.
+edfb99d7	Il tuo Huma ha il fuoco di quei racconti. A differenza dell'uccello delle storie, per te atterra.
+07b147c4	I Pirenei, Catalogna e Andorra
+e713af61	I minairons sono così piccoli che migliaia stanno in un agoraio. Apri il coperchio ed escono tutti, gridando: che facciamo, che diciamo? Meglio avere un lavoro pronto, perché senza si rivoltano contro il padrone. Una storia dice che qualcuno, nel panico, ordinò loro di ammucchiare tutte le pietre lì intorno, ed è così che parte dei Pirenei ha avuto i suoi grandi cumuli di roccia.
+5425ceb1	Il tuo ha scambiato l'agoraio con le cuffie, ma vuole sempre qualcosa da fare.
+8badc8f9	Asturie, nord della Spagna
+84fe2f15	Il cuélebre è un serpente alato che vive in grotte e sorgenti e custodisce oro nascosto. Più invecchia, più le scaglie si ispessiscono, finché solo la gola si può ferire. Chi viveva vicino a uno gli lasciava del cibo per tenerlo calmo. Una storia dice che quando diventa troppo vecchio per la terra, vola via verso un mare lontano e custodisce il tesoro sul fondo.
+4ef4f7ae	Le ali e il lungo corpo a spire sono proprio come le raccontano le vecchie storie.
+fd5baf70	La Valle del Messico
+2709a601	Questo è vero. Gli axolotl vengono dai vecchi laghi dove oggi sorge Città del Messico, e il loro nome è nahuatl, la lingua degli Aztechi. La maggior parte delle salamandre cresce ed esce sulla terra, ma l'axolotl tiene le branchie da piccolo e resta in acqua tutta la vita. Può persino far ricrescere una zampa persa. In natura ne restano pochissimi, nei canali di Xochimilco.
+8abb1611	Anche le branchie piumose sono vere. Solo i suoi poteri in battaglia sono inventati.
+0e5b1a9e	Orcadi e Shetland, Scozia
+b59703bd	In mare un selkie è una foca. A terra può sfilarsi la pelle e ballare sulla sabbia come una persona. Una storia dice che un uomo nascose la pelle di una selkie, così lei dovette restare, e visse con lui per anni. Poi uno dei bambini la trovò. Lei corse alla riva, e un attimo dopo c'era solo una foca tra le onde.
+e27639dd	Il tuo indossa la pelle di foca, così può tornare al mare quando vuole.
+d3258433	Kumamoto, Giappone del sud
+ec160a95	Nella primavera del 1846, una luce brillò in mare al largo del Giappone del sud, notte dopo notte. Un funzionario andò a vedere, e uscì una creatura con lunghi capelli e un becco. Disse di chiamarsi Amabie e predisse sei anni di buoni raccolti. Se fosse arrivata una malattia, disse, la gente doveva disegnare il suo ritratto e mostrarlo. Un foglio di notizie stampato diffuse la storia, e nel 2020 in Giappone la disegnavano di nuovo.
+4c42c341	Il becco viene dalla storia. La medusa è una nostra idea.
+edf7b21f	India del nord e Himalaya
+211a2b1a	Kasturi è una cosa vera: è la parola hindi per muschio, un profumo forte e dolce prodotto dal cervo muschiato dell'Himalaya. La storia sta in un antico verso famoso. Un cervo sente un odore meraviglioso e cerca per tutta la foresta. Non scopre mai che il profumo veniva dal suo stesso corpo.
+cf13deac	Il tuo è quel cervo. Qualunque cosa cerchi, probabilmente ce l'ha già.
+7d56f258	Guarda le macchie scure sulla luna piena e forse vedrai una lepre con lunghe orecchie. In Cina è Yutu, il Coniglio di Giada, e i poeti scrivevano di una lepre sulla luna già duemila anni fa. Le storie dicono che lavora lassù tutta la notte, preparando la medicina della lunga vita. Quando la Cina mandò un piccolo rover sulla luna nel 2013, la gente votò di chiamarlo Yutu.
+84c335e1	Il tuo è la lepre di giada, che per una notte non prepara medicine.
+decbb173	Un libro arabo medievale di meraviglie
+f5589b7a	Nel 1200 un dotto di nome al-Qazwini scrisse un libro su tutte le meraviglie del mondo, e questa bestia c'è. Il suo unico corno ha quarantadue rami cavi. Quando il vento li attraversa suonano, così bene che altri animali vengono a sedersi ad ascoltare. Corni così venivano donati ai re: tenuti in un verso suonavano allegri, nell'altro così tristi che la gente piangeva.
+c98b42ae	Quel corno enorme è cavo, come nel libro. Ascolta quando si alza il vento.
+c20d4abc	Luzon, Filippine
+d92cff6f	Alitaptap è semplicemente la parola tagalog per lucciola, e le lucciole sono vere. La leggenda racconta come sono nate. Una storia dice che Alitaptap era una ragazza con una stella luminosa sulla fronte. Il padre perse la calma quando lei non volle sposarsi, e la sua spada colpì la stella. Si spaccò, i pezzi volarono nel buio, e da allora brillano là.
+93425d7f	La luce che porta è il suo pezzetto di stella.
+fb810864	Il sud della Francia
+f0ea08ef	Un matagot è un gatto magico che arricchisce il padrone. Per averne uno, lo attiri con un pollo grasso e lo porti a casa senza mai voltarti, neanche una volta. Da allora deve avere il primo boccone di ogni pasto. Una storia dice che esce di notte e torna all'alba con dell'oro, ma dimentica la sua cena e te ne pentirai.
+b48632ac	Il tuo ha già portato a casa la prima moneta d'oro. Non dimenticare chi ha il primo boccone.
+4b048917	Kraisorn è un antico nome thai per leone, ma questo non è un leone qualunque. Gli artisti thai riempivano Himmapan, una foresta leggendaria su monti lontani, di bestie mescolate in modo meraviglioso. Ci sono leoni con la testa di elefante e pesci mezzo drago. Uno di loro, il Kraisorn Paksa, ha corpo di leone e testa e ali di uccello.
+2164a2a2	Corpo di leone, testa di uccello, ali di uccello: il tuo ha tutti e tre.
+31197d1b	Tarascona, Provenza, Francia
+d2df99c1	Circa 800 anni fa si parlava di un mostro nel fiume Rodano. Aveva testa di leone e corpo corazzato come una tartaruga, affondava le barche e mangiava chi c'era dentro. Alla fine, dice la storia, fu calmato e portato in paese con una cintura legata al collo. La città si chiama ancora oggi Tarascona, e ogni estate una Tarasca gigante sfila per le strade.
+8c2c2b83	La testa di leone e la corazza pesante vengono dritte dall'antica storia.
+4accf856	Alto Adige, sulle Alpi
+b32d9e7f	Laurin è il re dei nani e vive in un palazzo di cristallo dentro una montagna. Ha un mantello che lo rende invisibile e un giardino di rose con un solo filo come recinto. Spezza il filo e devi combatterlo. Una storia dice che perse il giardino e lo maledisse, perché nessuno vedesse le rose né di giorno né di notte. Dimenticò l'alba e il tramonto, ed è allora che quei monti si tingono ancora di rosa.
+391ba62b	Un re di cristallo, come il suo palazzo. Se il tuo sparisce, ha trovato il mantello.
+4e8bd047	Corea
+c355a1dd	Più di 600 anni fa, racconta una storia, un monaco in fuga modellò un animaletto con chicchi di riso. Mangiò un ago. Poi mangiò tutto il ferro di casa, poi gli attrezzi nei campi, e a ogni morso cresceva. Spade e frecce non lo fermavano. Il nome si spiega spesso come «non si può uccidere», eppure lo si scolpiva su muri e camini per scacciare i brutti sogni.
+f2ed679b	Il tuo ha chiaramente mangiato anche dell'oro.
+b24ff084	Renart è la volpe di un sacco di racconti francesi di oltre 800 anni fa, e sa cavarsela a parole in ogni situazione. Una volta insegnò a un lupo a pescare tenendo la coda in un buco nel ghiaccio, poi lo lasciò lì finché si congelò. I racconti erano così popolari che il francese sostituì la vecchia parola per volpe, goupil, col suo nome. Oggi ogni volpe in Francia è un renard.
+269182c5	Il tuo ha l'aria di una volpe che l'ha appena fatta franca.
+76436569	Bayun significa qualcosa come narratore. Nelle fiabe russe questo gatto siede in cima a un alto pilastro e parla, e la sua voce arriva per miglia. Chi ascolta si addormenta di colpo, ed è allora che escono i suoi artigli di ferro. Un eroe si mise tre berretti di ferro prima di osare avvicinarsi. Ma se lo catturi sei fortunato: le sue storie guariscono i malati.
+d362f830	Lucido, scuro e silenziosissimo. Se il tuo inizia a raccontarti una storia, resta sveglio.
+f904f3f1	America centrale
+8e989d92	Torna a casa tardi su una strada solitaria in America centrale e potresti sentire zoccoli dietro di te. È il cadejo, un grosso cane peloso con zoccoli di capra e occhi lucenti. Molti dicono che sono due. Quello bianco protegge i viandanti fino a casa; quello nero è quello da temere. Qualunque sia, dicono le storie, non voltargli le spalle e non parlargli.
+aba6e618	Il tuo è quello buono: è qui per accompagnarti a casa.
+07425bec	Huma
+35d34c1e	L'uccello più fortunato di Persia, vola così in alto che nessuno lo vede mai atterrare. Si diceva che se la sua ombra ti cadeva addosso, un giorno avresti portato una corona.
+b887c558	Minairó
+d509e9ca	Nei Pirenei i minairons erano piccoli aiutanti chiusi in un agoraio. Aprilo e gridano tutti insieme: che facciamo, che diciamo? Dagli subito da lavorare, perché non sopportano di stare fermi.
+7f5b051a	Cuélebre
+ede475ed	Asturiano (Spagna)
+d7826adb	Un drago delle grotte delle Asturie, nel nord della Spagna, arrotolato attorno a un tesoro nascosto. Le ali da pipistrello crescono con l'età, e da molto vecchio vola via oltre il mare.
+67135c71	Gli inglesi spesso dicono AK-suh-lot-ul
+d6e9afed	Nahuatl, Messico
+f9fb20d5	Nahuatl, grafia degli studiosi
+8c6f2a85	Viene dai vecchi laghi della Valle del Messico, e il suo nome è ancora quello che gli davano lì in nahuatl. Non cresce mai del tutto: tiene le branchie piumose e resta in acqua tutta la vita.
+32fc11d3	Scots (Orcadi e Shetland)
+b509ee72	Nelle isole a nord della Scozia si racconta di foche che si tolgono la pelle e ballano sulla riva come persone. Nascondi la pelle e il selkie non può tornare a casa; restituiscila e al mattino è sparito.
+a52ab31f	Amabie
+4711e1d2	Nel 1846 qualcosa brillava nel mare del Giappone del sud, notte dopo notte. Quando un funzionario andò a vedere, gli disse cosa stava per succedere e gli chiese di disegnarla e mostrarla a tutti.
+9d2ea024	Kasturi
+60aa60b7	Kasturi è il muschio, il profumo dolce del cervo muschiato. Un antico verso hindi dice che il cervo corre per tutta la foresta cercando quel profumo, senza sapere che era il suo.
+5c0550b0	Yutu
+7b34207a	Guarda la luna piena e ci troverai una lepre. In Cina è il Coniglio di Giada, intento a pestare la medicina della lunga vita.
+b3676a32	Shadavar
+7421caba	Un libro arabo medievale di meraviglie parla di una bestia con un corno cavo e ramificato. Quando il vento lo attraversa, suona una musica così bella che gli altri animali si radunano ad ascoltare.
+f63c44f7	Alitaptap
+2062bf7c	Antiche lettere baybayin
+6397158e	Alitaptap è la parola tagalog per lucciola. Una storia dice che era una ragazza con una stella in fronte: quando si ruppe, i pezzi volarono via e da allora brillano nel buio.
+137450bf	Matagot
+9d595af2	Francese (il sud)
+31159a5c	Nel sud della Francia, un matagot è un gatto che all'alba porta a casa oro. Chiede solo il primo boccone di ogni pasto.
+2d0f48c3	Kraisorn
+bcfa0035	Il nome intero della bestia: ไกรสรปักษา
+314cb93b	Kraisorn è un'antica parola thai per leone. I pittori thai riempirono una foresta lontana di meravigliose bestie miste, e una ha corpo di leone con testa e ali di uccello.
+bf8ea9dd	Tarasca
+4fff1a2d	Francese (Provenza)
+0bfa0b93	Una grande bestia col guscio che viveva nel Rodano, nel sud della Francia. La città che tormentava si chiama Tarascona, e fa ancora sfilare un'enorme Tarasca per le strade.
+c4505407	Laurin
+ae7c4d86	LAU come in «auto»
+9f8849bf	Laurin è il re dei nani di un antico poema tedesco. Il suo palazzo di quarzo lucente sta dentro una montagna, e ha un mantello che lo nasconde a tutti.
+7a1b6841	Bulgasari
+7c941ac9	Una figurina di chicchi di riso che iniziò mangiando aghi. Poi mangiò serrature, aratri e spade, e più ferro mangiava, più cresceva, finché nessuno poté fermarla.
+6fafc2d7	Renart
+f0c50d2e	La volpe delle storie più amate di Francia, che se la cava sempre a parole. Diventò così famosa che il francese buttò la vecchia parola per volpe, goupil, e da allora chiama ogni volpe renard.
+08412f8b	Bayun
+fd70c195	Il gatto narratore delle fiabe russe; il nome viene da un'antica parola per raccontare. I viandanti che ascoltano si addormentano, ma chi resta sveglio e lo cattura ha le sue storie come medicina.
+84da5459	Cadejo
+3f166262	Spagnolo (America centrale)
+8db5671a	Sulle strade notturne dell'America centrale, a volte un grosso cane dagli occhi lucenti ti cammina accanto. Il cadejo bianco accompagna i viandanti a casa sani e salvi.
+870749a3	Riposa accanto al fuoco
+331d1129	{0} aspetta ancora aiuto quassù.
+5473e6ee	{0} è venuto con te, e aspetta accanto al fuoco sulla strada.
+894b3802	Ha cancellato altra parte della stanza.
+697ed4f5	Il mare si riprende il bordo della sabbia.
+13e56848	Premi un tasto per saltare.
+0fdfdec0	Riposati. Stanno tutti meglio.
+bf1f8471	Rottura del grande geode
+6cc301cf	Il grande geode è al piano di sopra.
+a51025e6	Spacca il grande geode · {0} carte
+a5b42f86	Lo scudo è attivo: rispondi a {0} carte per spaccare il geode.
+10093e64	Il geode: {0} carte su {1}
+010c5dcd	Geode {0}/{1}
+19043818	Il geode è spaccato.
+c2153db2	Trova il grande geode
+38d5c523	Qui il pavimento è sottile. Se cadi, non si torna su.
+8e4c65fd	Qui il pavimento è sottile. Se cadi, non si torna su: apri prima i forzieri.
+7b1b7d29	Il pavimento si rompe!
+40d4073e	Il cuore del geode
+96109d62	Il suo guscio ha aperto una via in su. Arrampicati.
+db09617b	Esci arrampicandoti
+de9c6c6f	La strada di collina
+abb3165a	Aria fresca. Due vie avanti.
+4002a3d6	Aria fresca. La strada continua.
+051f6ac0	Accensione della grande lampada
+0414c170	La grande lampada è al piano di sopra.
+e24be1b7	Accendi la grande lampada · {0} carte
+19f620d8	Lo scudo è attivo: rispondi a {0} carte per accendere la lampada.
+1593fd44	La lampada: {0} carte su {1}
+cb7f93fa	Lampada {0}/{1}
+8eaf6eb6	La lampada è accesa.
+3f1a81b6	Trova la grande lampada
+027f9b30	La lampada risucchia chi la accende. Non ti lascia uscire da dove sei entrato.
+5ab8a0f4	La lampada risucchia chi la accende. Non ti lascia uscire da dove sei entrato: apri prima i forzieri.
+1424b1f8	Il fumo ti ha preso!
+2df377a3	Dentro la lampada
+77b2f297	Il fumo è uscito dal beccuccio. Fuori!
+351a849c	Fuori dal beccuccio
+af39d1fb	La strada del laghetto
+890620ef	La tempesta è finita. Due vie avanti.
+572ffaa9	La tempesta è finita. La strada continua.
+02725e16	Richiamo nella nebbia
+d4598125	Il mezzo arco è al piano di sopra.
+269fcce1	Chiama nella nebbia · {0} carte
+3b3d2e74	Lo scudo è attivo: rispondi a {0} carte per chiamare nella nebbia.
+e771cdf1	Il mezzo arco: {0} carte su {1}
+4e7c5789	Mezzo arco {0}/{1}
+d829bc7b	Qualcosa ha risposto.
+64f43fcd	Trova il mezzo arco
+d2ed3fae	Qui la nebbia ascolta. Se risponde, si chiude dietro di te.
+69d78dd6	Qui la nebbia ascolta. Se risponde, si chiude dietro di te: apri prima i forzieri.
+0decb2bd	La nebbia si chiude!
+839114f1	La palude, due volte
+d943321b	L'arco ha trovato l'altra metà. Attraversalo.
+a01f01c5	Attraversa l'arco
+6db8db4e	La strada rialzata
+2ac64505	La nebbia si alza. Due vie avanti.
+ff092476	La nebbia si alza. La strada rialzata continua.
+ae58d3a9	Rintocco della campana di marea
+e816950b	La campana di marea è al piano di sopra.
+4374564a	Suona la campana di marea · {0} carte
+6fbdbba7	Lo scudo è attivo: rispondi a {0} carte per suonare la campana.
+52922e24	La campana di marea: {0} carte su {1}
+a066c127	Campana di marea {0}/{1}
+38f124b8	Il mare ha sentito la campana.
+ced7cd48	Trova la campana di marea
+48da2d83	La campana scaccia il mare, ma non per molto. Torna dietro di te.
+99cb6660	La campana scaccia il mare, ma non per molto. Torna dietro di te: apri prima i forzieri.
+ab4e7b92	Il mare si ritira. Corri!
+2697bf0d	Il fondale scoperto
+8cc4cb33	La marea ha portato una zattera. Sali!
+4f796dc9	Salpa
+4a4ae49e	La lunga lingua di sabbia
+0a0fa328	Di nuovo a terra. Due vie avanti.
+b3e547d3	Di nuovo a terra. La strada continua.
+456dbd4d	Raffreddamento della lava
+9f5834d3	Il cratere è al piano di sopra.
+d9b32212	Raffredda la lava · {0} carte
+84df0588	Lo scudo è attivo: rispondi a {0} carte per raffreddare la lava.
+73c97ec9	Il ponte: {0} carte su {1}
+48c816e3	Ponte {0}/{1}
+3afc0abd	Il ponte reggerà.
+df85538f	Trova il cratere
+457f8d80	Un ponte di lava fredda ti regge una volta. Dietro di te si rifonde.
+e3bbd63d	Un ponte di lava fredda ti regge una volta. Dietro di te si rifonde: apri prima i forzieri.
+cbb0aefc	Sul ponte, prima che si sciolga!
+f57b4e40	Dentro il cratere
+d3983489	Il suo fuoco è spento e la lava si è indurita. Attraversala.
+437fdd57	Esci dal cratere
+142ae102	Il pendio di cenere
+5890987a	Aria fresca. Due vie avanti.
+310065ff	Aria fresca. La strada continua.
+474e1fa6	In ascolto alla scala
+70b5e3d6	La scala che sussurra è al piano di sopra.
+be138818	Ascolta alla scala · {0} carte
+415d3a5e	Lo scudo è attivo: rispondi a {0} carte per sentire cosa c'è laggiù.
+9b0176cf	La scala: {0} carte su {1}
+f6043cce	Scala {0}/{1}
+38cb871f	Ora i sussurri ti conoscono.
+d93df484	Trova la scala che sussurra
+05780bde	I sussurri dicono: scendi. Non dicono niente sul risalire.
+205a969e	I sussurri dicono: scendi. Non dicono niente sul risalire: apri prima i forzieri.
+f8132194	Giù per la scala. Piano!
+1043ae2b	La sala dei nomi
+b9f59611	I nomi tacciono e l'acqua se ne va. Seguila.
+53e2c262	Segui l'acqua fuori
+5a1b2ed9	La riva del fiume
+275d325b	Luce del giorno. Due vie avanti.
+1283e44c	Luce del giorno. La strada continua.
+bc6082b7	Argano del cancello
+01faef34	Il cancello del cortile è al piano di sopra.
+3ce053a6	Alza il cancello · {0} carte
+714f245c	Lo scudo è attivo: rispondi a {0} carte per alzare il cancello.
+0292c13b	Il cancello: {0} carte su {1}
+f66ac939	Cancello {0}/{1}
+c0a981a2	Il cancello è alzato.
+6457cc43	Trova il cancello del cortile
+0c121d9c	La corda del cancello è consumata. Una volta caduto, resta giù.
+44313dd8	La corda del cancello è consumata. Una volta caduto, resta giù: apri prima i forzieri.
+93348b8a	Il cancello sta cedendo. Corri!
+21b9564a	Lo sfasciacarrozze
+e872534e	I rottami sono crollati, e un pezzo di muro con loro. Passa attraverso.
+6a4e0b29	Passa oltre il muro
+7c70e9aa	La strada dei segnali
+6cd121b8	Finalmente silenzio. Due vie avanti.
+ae5aae0f	Finalmente silenzio. La strada continua.
+4689228f	Seguire la voce
+f75d2eb1	La voce è al piano di sopra.
+29268f4a	Segui la voce · {0} carte
+071eae51	Lo scudo è attivo: rispondi a {0} carte per seguire la voce.
+53464b96	La voce: {0} carte su {1}
+9ee303b6	Voce {0}/{1}
+b1e56da0	La voce è vicina.
+9d57161b	Trova da dove viene la voce
+4b7efb2b	Qualcuno ti chiama tra i salici, e la voce sembra la tua. Il bosco si chiude dietro chi la segue.
+f4b37ef4	Qualcuno ti chiama tra i salici, e la voce sembra la tua. Il bosco si chiude dietro chi la segue: apri prima i forzieri.
+b7a8d4c8	Di qua! Vieni!
+b8127674	La radura sbagliata
+57e1fc8e	Il bosco molla la presa. Questa è la vera uscita.
+5f1e1036	Esci dal bosco
+9baef740	Il sentiero del ruscello
+50544d1a	Di nuovo il bosco vero. Due vie avanti.
+7e2df7ff	Di nuovo il bosco vero. Il sentiero continua.
+fa76478b	Allentare il freno
+3278e584	Il vecchio carrello da miniera è al piano di sopra.
+d90b23ac	Allenta il freno · {0} carte
+d3f36f0a	Lo scudo è attivo: rispondi a {0} carte per allentare il freno.
+6d2fd62b	Il freno: {0} carte su {1}
+c72578ed	Freno {0}/{1}
+aa9f9e53	Il freno è libero.
+cb974bd2	Trova il vecchio carrello
+232e949f	Questo carrello va in un solo verso, fino a una stanza sparita da ogni mappa.
+66e3c88d	Questo carrello va in un solo verso, fino a una stanza sparita da ogni mappa: apri prima i forzieri.
+317ab79e	Tieniti forte!
+b066c009	La stanza cancellata
+26a822ae	La stanza è ridisegnata, e i binari con lei. In carrozza!
+ed971b06	Parti
+b5193926	Il cumulo di sterro
+13658ea7	All'aperto. Due vie avanti.
+dbae01f2	All'aperto. La strada continua.
+b53351fa	Papiro semplice
+726f517f	Onde
+84c10220	Foglie
+e368d0b9	Fiamme
+72c10d47	Da dove viene il nome
+ef8f44ec	Come si dice: {0}
+83a736c6	La storia dietro
+c06b0878	Ariete
+b138aeb9	Scossa
+c88bcbc3	Carica in massa
+72206001	Stoccata
+c15771fc	Segugio
+c871394a	Colpo lampo
+1bad279d	Scatto boomerang
+f4b2df96	Zigzag
+46245fa2	Girotondo
+7973466b	Fionda
+aa31a944	Triplo salto
+694c6d32	Boomerang
+99793a0b	Chi la usa si lancia oltre l'altra creatura, gira e torna attraversandola. Lascia la sua linea, due volte.
+2c114cd6	Chi la usa carica con due svolte secche, inseguendo l'altra creatura. Continua a muoverti.
+cb3965ec	Chi la usa fa un giro completo attorno all'altra creatura, poi taglia dentro. Scappa prima che il cerchio si chiuda.
+dae000e0	Chi la usa salta indietro, poi sfreccia attraverso l'altra creatura e ben oltre. Scansati di lato.
+2e7b5639	Guizzo
+568459e3	Chi la usa sparisce, riappare dietro l'altra creatura e la attraversa. Occhio al luccichio.
+d260994f	Salti
+fd649577	Tre salti rapidi verso l'altra creatura, sopra colpi e raggi. Ogni atterraggio colpisce ciò che sta sotto: non starci.
+14119e47	Niente magliette
+3da0498e	Non ha dove mettere una maglietta.
+5be8cce8	Dorsi delle carte
+006f2055	Sconfiggi {0} in Avventura per ottenerlo.
+b9a6c134	Usa una mossa col suo pulsante: esce una tua carta e la battaglia aspetta. Valutala con onestà: la mossa parte comunque. Scansati quando attacca l'altro.
+f5d4865e	Vittoria con tutte le creature in piedi: ora sono disponibili la colorazione Campione e la mossa Forma Perfetta.
+93d8af3a	Scegli un attacco gratis
+a43c1ca9	Per la tua prima vittoria contro un campione
+01f9c7eb	Tocca un attacco per sceglierlo
+59ffe76c	Prendi {0}
+61a0f580	{0} è tuo. Lo può usare ogni tua creatura.
+3b5dfa57	Stavolta: {0}
+e0a231d0	Lo colpisce forte: {0}
+c086cffe	Fulmini dalla lampada colpiscono tutta l'arena. Trova un varco.
+dfd9a197	Scaglia il coperchio della lampada dove sta un giocatore. Esci da sotto il cerchio.
+51d59b92	Tempesta della lampada
+619f846a	Griglia di fulmini
+1b54dec4	Risucchio della lampada
+13e14953	La tempesta rientra nella lampada in un anello che si stringe. Passa dal varco.
+140fff68	{0} si nasconde nella lampada: rispondete insieme per sigillarla!
+12967134	Sigillate la lampada
+283781d4	Il coperchio si chiude!
+8a3d1879	La lampada lo protegge
+09706dd3	Troppo tardi: la lampada esplode!
+28513f2e	A metà salute il Marid si nasconde nella lampada. State accanto alla lampada e rispondete tutti insieme: abbastanza risposte giuste in tempo la sigillano e il Marid resta stordito. Troppo lenti, e scoppia una tempesta.
+c3f768cc	Solo estetica. La tua creatura non ha dove mettere una maglietta. Va nella borsa per un'altra creatura.
+ce6a680d	La tua creatura non ha dove mettere una maglietta. Può indossarla un'altra.
+056d592c	Compila ciò che manca nelle carte spuntate
+e56338bd	Compila ciò che manca
+a0be9f88	Sei offline: questa parte richiede internet.
+89955b58	Hai scelto Azure come voce delle carte, ma manca la chiave.
+b133be7f	la lingua
+18343738	Non è nel dizionario integrato.
+ea56a70b	Il dizionario integrato non è ancora su questo dispositivo. Scaricalo in Impostazioni → Definizioni delle parole.
+abc5c5ab	Nessuna frase d'esempio trovata.
+7e973efb	L'IA non ha restituito nulla per questa carta.
+b8912cf7	Non c'è una voce per la lingua di questa carta.
+b87f6b9b	Stavolta non ci siamo arrivati.
+a26ae13e	L'IA ha chiesto di rallentare: aspetto un po' e riprovo.
+b8c9b062	L'IA ha avuto un problema: riprovo.
+78ac50a6	Il servizio vocale ha chiesto di rallentare: aspetto un po' e riprovo.
+dc77941a	Stavolta non ha funzionato.
+ea99f81c	Dal dizionario integrato. Senza chiave.
+8c97ee05	Prima dal dizionario integrato, poi la tua IA per le parole che mancano.
+fe9bdc6a	Scritto dalla tua IA.
+d297ee14	Una frase vera che usa la parola, da Tatoeba, Wiktionary o dalla tua libreria, con traduzione se c'è. Senza chiave.
+281f29cf	Da Wikimedia Commons, una carta ogni pochi secondi. La foto si tiene solo se mostra chiaramente la parola, quindi molte carte non ne hanno. Senza chiave.
+af8a0e97	Creata dalle voci di questo computer e salvata con la carta. Senza chiave.
+cf52808d	La voce del dispositivo legge le carte quando le riproduci, quindi non c'è nulla da creare.
+d48dcefa	Il computer crea da sé le voci delle carte; arrivano su questo dispositivo con la sincronizzazione.
+fabe2249	Creata con la tua chiave vocale Azure e salvata con la carta: circa {0} caratteri della tua quota.
+2c8d4a06	Scritta dalla tua IA, con traduzione.
+c967601d	Tradotta dalla tua IA.
+32a0bb43	Interrotto: fatte {0} carte su {1}. Ciò che è compilato resta.
+9e8f585c	Nessuna manca
+a870886b	A questa carta non manca nulla.
+f63943d3	A queste {0} carte non manca nulla.
+5ed65957	1 carta selezionata. Si compilano solo le parti vuote: ciò che hai scritto non cambia.
+536f693e	{0} carte selezionate. Si compilano solo le parti vuote: ciò che hai scritto non cambia.
+d2858285	Compila 1 carta
+df93893c	Compila {0} carte
+9ff03ca1	Ora su questo dispositivo non si può compilare nulla qui.
+8f1a5a07	la tua IA
+f3d354c5	Invia 1 richiesta a {0} con la tua chiave.
+f9657053	Invia circa {0} richieste a {1} con la tua chiave, una alla volta ({2} carte ciascuna).
+85a1b9fc	Invia al massimo 1 richiesta a {0} con la tua chiave (nessuna se il dizionario ha le parole).
+89eb8269	Invia al massimo {0} richieste a {1} con la tua chiave, una alla volta (meno se il dizionario ha le parole).
+bb43e5ea	Costa meno di 0,1¢.
+831b9781	Costa circa {0}.
+b392b315	Nulla di spuntato usa una chiave IA.
+7b883185	Le voci usano la tua quota Azure.
+a3ed8837	Spunta cosa vuoi compilare.
+15c90bab	Cerco le parole nel dizionario integrato…
+edc5653c	Cerco frasi d'esempio vere…
+5728092b	Creo le voci…
+e936795e	Passo le carte al cercatore di immagini…
+90218af7	Finisco…
+32f22fef	Mi fermo dopo questo passaggio. Ciò che è compilato resta.
+3a536223	Interrotto. {0} carte su {1} fatte.
+0e28f114	{0} carte su {1} fatte.
+47ac6538	La tua IA è stata interpellata una volta.
+0bf81d4d	La tua IA è stata interpellata {0} volte.
+324ab1bf	È costato meno di 0,1¢.
+9f49ded3	È costato circa {0}.
+b1f7de39	Immagini: interrotto. Cercate {0}, aggiunte {1}.
+8f624e26	Immagini: cercate {0}, aggiunte {1}.
+ef208ffe	Immagini: cercate {0} di {1}, aggiunte {2}. Continua finché Tamkeen è aperto.
+3f9efc68	Immagini: ne cerco {0}, a pochi secondi l'una. Continua finché Tamkeen è aperto.
+8871ba48	Immagini: per queste carte non si può cercare (serve un significato che una foto possa mostrare).
+8114c20c	Stavolta non si è potuto compilare nulla.
+6b052cc1	1 carta non è stata raggiunta. È com'era.
+116b197c	{0} carte non sono state raggiunte. Sono come prima.
+0d050e77	Smetti di cercare
+e4e2e9f3	Non compilabili
+f6737348	Guardo le carte…

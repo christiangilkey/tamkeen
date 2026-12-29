@@ -20645,6 +20645,11 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "a729dfc1",
+  "k": "Wet cave floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "222ef363",
   "k": "Marsh",
   "f": "web/js/game/advareas.js"
@@ -20665,6 +20670,11 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "758500d2",
+  "k": "Dark shallows",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "fbd1e9a8",
   "k": "Flooded floor",
   "f": "web/js/game/advareas.js"
@@ -20672,6 +20682,11 @@
  {
   "id": "f41eb773",
   "k": "Drain grate",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8493a7f5",
+  "k": "Wet flagstones",
   "f": "web/js/game/advareas.js"
  },
  {
@@ -20727,6 +20742,71 @@
  {
   "id": "9c4cd273",
   "k": "Shelves",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9653842e",
+  "k": "Red earth",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4a5364fe",
+  "k": "Slickrock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "75a2217c",
+  "k": "Dry river bed",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e19e68fb",
+  "k": "Thin stream",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9d194d88",
+  "k": "Red sand",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c947e94a",
+  "k": "Court flagstones",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "696e7970",
+  "k": "Temple floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9dd0136f",
+  "k": "Red cave floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d49a3fa3",
+  "k": "Seep pool",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5d42c24d",
+  "k": "Temple wall",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "757afd86",
+  "k": "Red cave wall",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "de28e4d0",
+  "k": "Bare ground",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "27dac88f",
+  "k": "Snowed-in fence",
   "f": "web/js/game/advareas.js"
  },
  {
@@ -20995,6 +21075,16 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "cf616674",
+  "k": "Numbered pennant",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "cbc03933",
+  "k": "Chalk arrow",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "0bf3d1de",
   "k": "Ladder",
   "f": "web/js/game/advareas.js"
@@ -21032,6 +21122,231 @@
  {
   "id": "d7fb72d3",
   "k": "The Collector's desk",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "01e833e2",
+  "k": "Canyon tree",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f110fea5",
+  "k": "Young canyon tree",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f8865a98",
+  "k": "Twisted tree",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e81d7363",
+  "k": "Sage brush",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e7df4172",
+  "k": "Dry brush",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c74e299e",
+  "k": "Spike plant",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9eb867ad",
+  "k": "Dry reeds",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5b738bc5",
+  "k": "Rock spire",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c4b35235",
+  "k": "Rock spires",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "89993efa",
+  "k": "Balanced rock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "cfa805d6",
+  "k": "Rock arch",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d28c9785",
+  "k": "Red boulder",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "de6e9751",
+  "k": "Red rock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "730d0d4f",
+  "k": "Low red rock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c6d67e61",
+  "k": "Warning stake",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c5043e3c",
+  "k": "Old bones",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "747c7d53",
+  "k": "Wagon wreck",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3caae3b8",
+  "k": "Wagon wheel",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e2f5e65c",
+  "k": "Trail cairn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "84cfd0ca",
+  "k": "Red stalagmite",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4d573114",
+  "k": "Fallen roof slabs",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d435e12f",
+  "k": "Dry roots",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3772e22c",
+  "k": "Carved post",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f0149be5",
+  "k": "Lamp bowl",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e451721e",
+  "k": "Fallen block",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "20b768dc",
+  "k": "Broken column",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0cfc8f27",
+  "k": "A long-cold camp",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d4cbadf5",
+  "k": "Temple brazier",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4a8f1e63",
+  "k": "Clay jar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "46672fcc",
+  "k": "Stone bench",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "905c5221",
+  "k": "The shrine on the temple",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "103d0b0a",
+  "k": "Way post",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "57421536",
+  "k": "Snow cairn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a30ffae7",
+  "k": "Milestone, its name worn off",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8312ffdd",
+  "k": "The pass marker",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "6ac16b78",
+  "k": "Snow-capped rock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "57033862",
+  "k": "Drifted rock shelf",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5a02e1ee",
+  "k": "Snowy boulder",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "76ce5b46",
+  "k": "Frozen brush",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "045dcd26",
+  "k": "Frosted pine",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5f82f1df",
+  "k": "Frosted spruce",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "51b89bf0",
+  "k": "Buried fir",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "34534d2c",
+  "k": "Hoarfrost tree",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "96343d78",
+  "k": "Frosted sapling",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "b49ab4fd",
+  "k": "Frosted log",
   "f": "web/js/game/advareas.js"
  },
  {
@@ -21092,6 +21407,36 @@
  {
   "id": "0643efee",
   "k": "the falls' roar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "420c8573",
+  "k": "Cíbola",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0e4b248e",
+  "k": "the city they came looking for, and never found",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2871d365",
+  "k": "wind in the canyon, a thin stream over stones",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "df904d33",
+  "k": "High pass",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "48eb92b4",
+  "k": "the road the fog came down",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7033737a",
+  "k": "wind over the pass, snow sliding off a branch",
   "f": "web/js/game/advareas.js"
  },
  {
@@ -21285,6 +21630,16 @@
   "f": "web/js/game/advbook-ui.js"
  },
  {
+  "id": "e39f9c57",
+  "k": "Chain effects",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "b885e31b",
+  "k": "Leave something behind with one move, then set it off with another.",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
   "id": "8140ca84",
   "k": "Item book",
   "f": "web/js/game/advbook-ui.js"
@@ -21330,6 +21685,531 @@
   "f": "web/js/game/advbook-ui.js"
  },
  {
+  "id": "43192410",
+  "k": "Borrowed Leap",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "cfde09e1",
+  "k": "He comes down in a splash of ink where you stand. Leave the circle, and think who did this before.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "6197a658",
+  "k": "Borrowed Bolt",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "efc30683",
+  "k": "Ink flies down a line at you. Step off it, or remember what stops a bolt.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "7bbd0834",
+  "k": "Lights Out",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "775513d2",
+  "k": "The ink rises over the whole hall, but not where a jar still glows. Get into its light.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "82ccb5d8",
+  "k": "The Word Collector",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "ef837c03",
+  "k": "Every word that's lost comes to me in the end.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "d0ae436e",
+  "k": "You'd scatter them again? Then I'll gather faster.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "6e7707e4",
+  "k": "Stay, then. Be one more word on my shelves.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "64ffe99a",
+  "k": "You knew that one. A word flies home!",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "40b07998",
+  "k": "Sprouting Crystals",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "08255c6d",
+  "k": "Crystals sprout along the floor in a line at you. Step off it, or jump over them.",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "babc3885",
+  "k": "Let the Dark Out",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "c05b1a9c",
+  "k": "It opens its shell and the dark covers the floor, but not round the lights. Get into a light.",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "bf46cf61",
+  "k": "The Geode warden",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "16458543",
+  "k": "Safe in the light, and its shell cracks!",
+  "f": "web/js/game/advboss-geode.js"
+ },
+ {
+  "id": "46419853",
+  "k": "Blazing Leap",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "b75d6820",
+  "k": "He leaps at the spot where you stand. Step out of the circle: stand on a steam vent first, and he lands on it.",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "38ac421d",
+  "k": "Falling Cinders",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "b2f4cf8b",
+  "k": "Cinders come down in circles round you. Move off them.",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "e0f3416f",
+  "k": "The Ifrit",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "8f27db0f",
+  "k": "The steam put his fire out. Now!",
+  "f": "web/js/game/advboss-ifrit.js"
+ },
+ {
+  "id": "8d4296fa",
+  "k": "Lamp Bolt",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "2b9c9eb3",
+  "k": "He throws a bolt down a line at you. A rod on the line catches it and sends it back to him: stand behind one.",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "900d54ab",
+  "k": "Called Lightning",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "037c420e",
+  "k": "Lightning comes down in circles, one of them on you. Move off it.",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "eedda964",
+  "k": "Thrown Rod",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "8c07c7f7",
+  "k": "He hurls an iron rod at your spot. Step aside: it stays standing there, and catches a bolt.",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "bc5374a9",
+  "k": "The Marid",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "c4bfe22f",
+  "k": "The rod threw his bolt back! Get behind another.",
+  "f": "web/js/game/advboss-marid.js"
+ },
+ {
+  "id": "67d4ec79",
+  "k": "Heavy Stamp",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "19c03050",
+  "k": "It lifts one long limb over you, then brings it down. Leave the mark, and mind the crack that runs on past it.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "d8de8fb5",
+  "k": "Ground Crack",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "49dd44d8",
+  "k": "A crack runs along the ground from the stamp. Jump it, or step to the side.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a59d2574",
+  "k": "Long Sweep",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "9186579d",
+  "k": "It draws one limb back and drags it low across the ground in front of it. Jump it, or get back.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "c0e3f1f3",
+  "k": "Rolling Disc",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "dcdda23d",
+  "k": "It takes the disc off its chest and bowls it along a line. Jump it or step off the line: it rolls back the same way.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "0ab9a8de",
+  "k": "Disc Back",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a6739c7c",
+  "k": "The disc rolls back the way it came. Stay off its line.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "e85d0427",
+  "k": "Tumbling Steps",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "5ccb33fd",
+  "k": "Two flights of steps break off and come tumbling past, big blocks first. Stand in the lane between them, or step right out.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "d8f5dc26",
+  "k": "The old words light up. Go and read them to it!",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "c9d56f22",
+  "k": "It heard every word. Now it can rest.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a8727fa2",
+  "k": "Now it can rest.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "058c0f46",
+  "k": "Blind Slam",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "60456217",
+  "k": "It comes down on the place where it last heard you. Don't be there any more.",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "b476f2de",
+  "k": "Blind Rush",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "d6e83bbd",
+  "k": "It throws itself along a line at the last sound it heard. Step off the line, or jump it.",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "a279230f",
+  "k": "Searching Murmur",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "156818c5",
+  "k": "It has lost you, and a ring of words rolls out to feel for you. Go through the gap, or jump it.",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "3d02ef52",
+  "k": "The Mumbler",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "7a5c32f8",
+  "k": "It can't see you, only hear you. Strike, then step away!",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "f4722da4",
+  "k": "Leap for the Other Half",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "78e1efdb",
+  "k": "It leaps through your spot toward its other half. Step out from between them and they run into each other.",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "f1479de8",
+  "k": "One Long Arm",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "35983447",
+  "k": "A swipe of its one long arm. Get back, or round it.",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "857bdf47",
+  "k": "Drops of Fog",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "580492e6",
+  "k": "Fog comes down in heavy drops, one on you. Move off it.",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "8a220242",
+  "k": "The Nasnas",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "c861c0a4",
+  "k": "They ran into each other. Now!",
+  "f": "web/js/game/advboss-nasnas.js"
+ },
+ {
+  "id": "6e9d7fe5",
+  "k": "Rub Out",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "495b28ee",
+  "k": "It rubs out the floor where you stand. Step out, then back into the gap: what you write there echoes.",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "30830284",
+  "k": "Slap Down",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "4e9173b0",
+  "k": "It lifts the fold you stand on and slaps it down. Step onto another fold, then write on the one it rubbed clean.",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "7c4bb41e",
+  "k": "Blank Page",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "973df7a2",
+  "k": "Your word echoes, and is written twice!",
+  "f": "web/js/game/advboss-page.js"
+ },
+ {
+  "id": "9195f0fa",
+  "k": "Your Own Shot",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "ffbe56f5",
+  "k": "She sends your own attack back along a line. Step off it.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "3f17721b",
+  "k": "Your Own Rush",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "1d3f7f02",
+  "k": "She comes at you as you come at her. Step off the line.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "5017bb2b",
+  "k": "Your Own Sweep",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "0f681819",
+  "k": "She strikes in front of her as you do. Get back, or round behind her.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "67db5928",
+  "k": "Your Own Leap",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "50621ea9",
+  "k": "She leaps where you stand. Leave the circle.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "db48a4e1",
+  "k": "Bush of Thorns",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "a6c66bc6",
+  "k": "It was only a bush, and it goes up in thorns. Get out of the ring.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "9a1e6362",
+  "k": "The Si'lat",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "373fab37",
+  "k": "She knows that attack by heart now. Try another one.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "df06cf5a",
+  "k": "She looks you over, and turns into you!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "f0d2f672",
+  "k": "There are two of you!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "fb44a779",
+  "k": "There are two of you! Only the bush has a shadow. The other one is her.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "1f548ef4",
+  "k": "You found her! Now, while she reels!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "d21e46ab",
+  "k": "Only a bush! She is the one with no shadow, where thorns come up.",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "d6c30192",
+  "k": "Her own face slipped out. Hit her now!",
+  "f": "web/js/game/advboss-silat.js"
+ },
+ {
+  "id": "a08ed478",
+  "k": "Slammed Door",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "00642bb3",
+  "k": "It swings its door up and brings it down where you stand. Leave the circle.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "a64a0b49",
+  "k": "Rolling Barrel",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "3c1c616c",
+  "k": "A barrel rolls along a line at you. Step off the line, or jump it.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "bdac0887",
+  "k": "Shield Shove",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "dd5d4299",
+  "k": "It shoves its shield out in front of it. Get back, or go round.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "2b3cec73",
+  "k": "Broken Alarm",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "b18c2591",
+  "k": "The horn blares noise in front of it. Step out to the side.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "bef070cc",
+  "k": "Spitting Sparks",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "af9a782c",
+  "k": "Sparks jump out and come down in circles, one of them on you. Move off it.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "5c7e9cbc",
+  "k": "Frightened Crackle",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "2ac53fe4",
+  "k": "It is so frightened that it goes off. Get out of the ring round it, or jump.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "af92969a",
+  "k": "Static",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "8cc39da8",
+  "k": "One piece off! Go round to the next.",
+  "f": "web/js/game/advboss-static.js"
+ },
+ {
+  "id": "e3d3e9bb",
+  "k": "Beach Leap",
+  "f": "web/js/game/advboss-tide.js"
+ },
+ {
+  "id": "500bfe38",
+  "k": "It dives, then leaps at the spot where you stood. Stand on dry sand and step out of the circle: it can't get back by itself.",
+  "f": "web/js/game/advboss-tide.js"
+ },
+ {
+  "id": "ffc3f92a",
+  "k": "The Tide leviathan",
+  "f": "web/js/game/advboss-tide.js"
+ },
+ {
+  "id": "c28dd86c",
+  "k": "It has stranded itself on the sand. Now!",
+  "f": "web/js/game/advboss-tide.js"
+ },
+ {
   "id": "22c1509d",
   "k": "Open the big chest · {0} more letters + {1} cards",
   "f": "web/js/game/advchests-ui.js"
@@ -21350,8 +22230,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "8b89778f",
+  "k": "Open the big chest · {0} letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ccd28f43",
   "k": "Open the big chest · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8d48862e",
+  "k": "Break the vault's word seal · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21385,6 +22275,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b64e856d",
+  "k": "Answer at the word shrine · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ff08b7ae",
   "k": "Answer at the word shrine · {0} cards",
   "f": "web/js/game/advchests-ui.js"
@@ -21397,6 +22292,11 @@
  {
   "id": "d2890c7b",
   "k": "Open the cloaked chest · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e33aab41",
+  "k": "Read the old writing · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21427,6 +22327,16 @@
  {
   "id": "cf978c56",
   "k": "Break the seals · {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "da5bd307",
+  "k": "Sit down at the bowls",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1d234920",
+  "k": "Look at the stall",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21465,8 +22375,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "31c6e4fe",
+  "k": "The shield is up: answer a card to open the big chest.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "c899fda6",
   "k": "The shield is up: answer {0} cards to open the big chest.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "04316324",
+  "k": "The shield is up: answer a card to break the vault's word seal.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21495,8 +22415,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "33ac6ff3",
+  "k": "The shield is up: answer a card at the word shrine.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "1468e576",
   "k": "The shield is up: answer {0} cards at the word shrine.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "aa828649",
+  "k": "The shield is up: read it the words.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21527,6 +22457,11 @@
  {
   "id": "1faad2eb",
   "k": "The shield is up: answer {0} cards to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "f8720593",
+  "k": "Answer {0} cards, and it is yours.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21605,6 +22540,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "d3fba343",
+  "k": "The stall: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ea6abcce",
   "k": "Satchel: answer a card",
   "f": "web/js/game/advchests-ui.js"
@@ -21670,6 +22610,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "0384d608",
+  "k": "The stall: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "3236feec",
   "k": "Satchel: {0} of {1}",
   "f": "web/js/game/advchests-ui.js"
@@ -21697,6 +22642,11 @@
  {
   "id": "63b8945d",
   "k": "The next roads rise. Walk into one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ea4f8264",
+  "k": "It bends down to hear you.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -21755,13 +22705,223 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "0a858c95",
-  "k": "Rain",
-  "f": "web/js/game/advdoors-ui.js"
+  "id": "78baebfc",
+  "k": "Fire",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "de9b1be4",
+  "k": "Water",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "4d78ec7d",
+  "k": "Roots",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "45bfc012",
+  "k": "Sparks",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "f596e606",
+  "k": "Dust",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "f43978bd",
+  "k": "Oil",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "76ce312e",
+  "k": "Splash",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "2baefb43",
+  "k": "A plain attack throws what is on a foe over the others close by.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "7ff440de",
+  "k": "Blaze",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "dddd8df1",
+  "k": "Oil and fire: a burst of flame, and it goes on burning.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "67498295",
+  "k": "Shock",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "3c60cf60",
+  "k": "Water and sparks: stunned, and it jumps to every wet foe close by.",
+  "f": "web/js/game/advcombo.js"
  },
  {
   "id": "4ebc1824",
   "k": "Steam",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "dfe39b5b",
+  "k": "Water and fire: a cloud. Foes in it miss their next attack.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "eaff7cfc",
+  "k": "Mud",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "d64aa207",
+  "k": "Dust and water: a pool that slows whoever walks in it.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "745b5a48",
+  "k": "Glass",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "bcf7adbf",
+  "k": "Dust and fire: brittle. The next hit is half as hard again.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "7c390204",
+  "k": "Overgrowth",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "2a88a40d",
+  "k": "Roots and water: roots hold every foe close by.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "3cc9f244",
+  "k": "Brush fire",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "fb853403",
+  "k": "Roots and fire: it runs on to the two nearest foes.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "b6248223",
+  "k": "Flash",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "393b075a",
+  "k": "Oil and sparks: foes close by are dazzled.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "2c7e55c8",
+  "k": "Tar",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "e335ac8c",
+  "k": "Oil and dust: a sticky patch that burns longest of all.",
+  "f": "web/js/game/advcombo.js"
+ },
+ {
+  "id": "35780b1b",
+  "k": "Help {0} remember · 1 card",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "6fc9c61a",
+  "k": "Help {0} remember · {1} cards",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "3a738cc1",
+  "k": "The shield is up: each card you answer gives {0} a word back.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "8cc282e0",
+  "k": "Answer {0} cards to give the words back.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "3cbbb4ba",
+  "k": "{0} of {1} words are back",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "463208b5",
+  "k": "{0} walks with you: runs in and hits with a bread paddle.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "7b1e05bf",
+  "k": "{0} walks with you: slings stones from behind you.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "64946c1f",
+  "k": "{0} walks with you: a bright lantern makes foes miss and shows hidden things.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "692652e3",
+  "k": "Something taps under the ground. Stand still on it to dig.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "ca472271",
+  "k": "A Muffle in a cage.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "cc70d0de",
+  "k": "A Muffle in a cage. Beat the guards.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "ac935ac8",
+  "k": "It's {0}, but the words are gone.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "cba7a889",
+  "k": "The guards are gone. {0} has forgotten the word that opens the cage.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "285e9afd",
+  "k": "{0} remembers the way home, and leaves you {1} loose letters.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "88c83aa4",
+  "k": "Till",
+  "f": "web/js/game/advcrew.js"
+ },
+ {
+  "id": "a6d41fac",
+  "k": "Biel",
+  "f": "web/js/game/advcrew.js"
+ },
+ {
+  "id": "7d2eea36",
+  "k": "Siraj",
+  "f": "web/js/game/advcrew.js"
+ },
+ {
+  "id": "0a858c95",
+  "k": "Rain",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -21782,11 +22942,6 @@
  {
   "id": "142b5758",
   "k": "Wind",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "f596e606",
-  "k": "Dust",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -21925,6 +23080,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "4dfb5ceb",
+  "k": "A new back for your battle cards: {0}. Put it on in Dress up.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "625330d9",
   "k": "You beat the Word Collector: choose a skin for your creatures in their colourings.",
   "f": "web/js/game/adventure-ui.js"
@@ -21932,6 +23092,26 @@
  {
   "id": "230595f7",
   "k": "A new skin for your creatures: {0}. Put it on in their colourings.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "04268c60",
+  "k": "{0} real cards answered · {1} foes beaten · {2} loose letters left",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "fac54525",
+  "k": "1 real card answered",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "027e5c2c",
+  "k": "1 foe beaten",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "fe017c7a",
+  "k": "1 loose letter left",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -21945,13 +23125,18 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "04268c60",
-  "k": "{0} real cards answered · {1} foes beaten · {2} loose letters left",
+  "id": "bebe2fd8",
+  "k": "1 loose letter",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "3266b120",
-  "k": "{0} cards answered in fights",
+  "id": "384fbcae",
+  "k": "{0} loose letters",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "bbba8413",
+  "k": "Found",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -21965,13 +23150,53 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "6d8c9b12",
+  "k": "Space",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "45ca0355",
+  "k": "Attack anyway",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "5370a695",
+  "k": "Skip the card",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "fbef767d",
+  "k": "Step away",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "2abcb6db",
   "k": "Show your items",
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "46c3c73c",
+  "k": "Which attack does it go on?",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "a7e1acca",
+  "k": "It keeps this place when you swap creatures.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "e34edbcc",
+  "k": "A small light comes. Follow it.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "48490d75",
   "k": "{0} more loose letters needed: beat foes to find more.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "5325cf8e",
+  "k": "Not yet: give it a moment.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -21985,6 +23210,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "23c8832d",
+  "k": "Twice as strong, however you answer.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "2c35d520",
   "k": "Too far to jump.",
   "f": "web/js/game/adventure-ui.js"
@@ -21992,6 +23222,26 @@
  {
   "id": "dd61009b",
   "k": "Jumped over it!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2c257b65",
+  "k": "Dazzled: it missed!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "328a0ad9",
+  "k": "Down to the floor below.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2d048bc6",
+  "k": "Back up.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "b5adcf26",
+  "k": "The fog holds the way shut.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -22035,6 +23285,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "a360f883",
+  "k": "{0}, “{1}”, has come!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "a87b0456",
   "k": "{0} has come!",
   "f": "web/js/game/adventure-ui.js"
@@ -22047,6 +23302,11 @@
  {
   "id": "c5f0ba6f",
   "k": "It hit a tree: dizzy!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "c9b95815",
+  "k": "New chain effect: {0}",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -22085,13 +23345,18 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "95c05077",
+  "k": "Ready?",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "c6e54b84",
   "k": "{0} · foe level {1}",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "384fbcae",
-  "k": "{0} loose letters",
+  "id": "cb8e4bf7",
+  "k": "Find the Waystone",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -22125,16 +23390,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "5370a695",
-  "k": "Skip the card",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "23c8832d",
-  "k": "Twice as strong, however you answer.",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "609d7298",
   "k": "Mist",
   "f": "web/js/game/adventure.js"
@@ -22163,6 +23418,56 @@
   "id": "47e17523",
   "k": "The Forgetting",
   "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "ce934f81",
+  "k": "The lower gallery",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "32266e23",
+  "k": "The lake below",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "d49156dc",
+  "k": "Down to the lake below.",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "bc22d980",
+  "k": "The drowned hall",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "e4003b8f",
+  "k": "Down to the drowned hall.",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "e2233d17",
+  "k": "The reading gallery",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "805ef84c",
+  "k": "Up to the reading gallery.",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "15803d9d",
+  "k": "Back down.",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "67e29020",
+  "k": "The Waystone is on the floor above.",
+  "f": "web/js/game/advfloors.js"
+ },
+ {
+  "id": "574a6121",
+  "k": "The Waystone is on the floor below.",
+  "f": "web/js/game/advfloors.js"
  },
  {
   "id": "d8877f6e",
@@ -23235,8 +24540,8 @@
   "f": "web/js/game/advfoes.js"
  },
  {
-  "id": "f9c7fea0",
-  "k": "Glow bat",
+  "id": "db51ad29",
+  "k": "Rat Penat",
   "f": "web/js/game/advfoes.js"
  },
  {
@@ -23315,74 +24620,74 @@
   "f": "web/js/game/advfoes.js"
  },
  {
-  "id": "ffc3f92a",
-  "k": "The Tide leviathan",
-  "f": "web/js/game/advfoes.js"
+  "id": "be53ed60",
+  "k": "Cantero",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "9a1e6362",
-  "k": "The Si'lat",
-  "f": "web/js/game/advfoes.js"
+  "id": "fe26c166",
+  "k": "Canto",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "e0f3416f",
-  "k": "The Ifrit",
-  "f": "web/js/game/advfoes.js"
+  "id": "db9e375d",
+  "k": "El Testigo",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "bc5374a9",
-  "k": "The Marid",
-  "f": "web/js/game/advfoes.js"
+  "id": "0b2f02d3",
+  "k": "the witness",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "bf46cf61",
-  "k": "The Geode warden",
-  "f": "web/js/game/advfoes.js"
+  "id": "dc9f7d8c",
+  "k": "the stonemason",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "8a220242",
-  "k": "The Nasnas",
-  "f": "web/js/game/advfoes.js"
+  "id": "dfd05375",
+  "k": "a piece of stone, or a song",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "3d02ef52",
-  "k": "The Mumbler",
-  "f": "web/js/game/advfoes.js"
+  "id": "cc1aa9cd",
+  "k": "Rock Fist",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "af92969a",
-  "k": "Static",
-  "f": "web/js/game/advfoes.js"
+  "id": "4bab07d9",
+  "k": "It swings one great arm down in front of it. Jump it, or step back.",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "7c4bb41e",
-  "k": "Blank Page",
-  "f": "web/js/game/advfoes.js"
+  "id": "29cc3dd6",
+  "k": "Thrown Arm",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "82ccb5d8",
-  "k": "The Word Collector",
-  "f": "web/js/game/advfoes.js"
+  "id": "ba95e6f6",
+  "k": "It pulls its own arm off and lobs it at you. Leave the mark; then stand by the arm, and it can't have it back.",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
-  "f": "web/js/game/advfoes.js"
+  "id": "ca1a432a",
+  "k": "Body Drop",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "ef837c03",
-  "k": "Every word that's lost comes to me in the end.",
-  "f": "web/js/game/advfoes.js"
+  "id": "2be01f1e",
+  "k": "With no arms left it jumps and comes down flat. Jump as it lands, or get clear.",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "d0ae436e",
-  "k": "You'd scatter them again? Then I'll gather faster.",
-  "f": "web/js/game/advfoes.js"
+  "id": "24db0f6f",
+  "k": "Chip Hop",
+  "f": "web/js/game/advfoes2.js"
  },
  {
-  "id": "6e7707e4",
-  "k": "Stay, then. Be one more word on my shelves.",
-  "f": "web/js/game/advfoes.js"
+  "id": "60e4474a",
+  "k": "A broken piece hops at you. Step aside.",
+  "f": "web/js/game/advfoes2.js"
  },
  {
   "id": "7de90a65",
@@ -23637,6 +24942,46 @@
  {
   "id": "e6b67da5",
   "k": "Drawn by Lou, long ago, before he stopped walking.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "22ca08d8",
+  "k": "Lead sinker",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9b9a80bb",
+  "k": "One attack hits 25% harder",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c8197155",
+  "k": "+25% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e8aeac26",
+  "k": "Off a net at the pier. Whatever it's tied to, lands.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "5d24be45",
+  "k": "Coiled spring",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "15f7ee26",
+  "k": "One attack is ready again 25% sooner",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "78932cf9",
+  "k": "its wait × 0.75 a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4a7f0b29",
+  "k": "Out of the fort's old clock. It can't wait either.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -23915,6 +25260,36 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "f7a4b23b",
+  "k": "Lamp oil",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "47ec0a12",
+  "k": "One attack leaves oil on the foe. Fire sets it off",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7e36da59",
+  "k": "The last of the lamplighter's can. It has waited a long time for a flame.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dff9006c",
+  "k": "Fish hook",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ae2ccba1",
+  "k": "One attack pulls the foes close by in towards the one it hits",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1160f552",
+  "k": "Bent from a letter J. It was never much good for fish.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "f264ab48",
   "k": "Static coil",
   "f": "web/js/game/advitems.js"
@@ -24030,13 +25405,28 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "65d56edf",
-  "k": "Each landing leaves a light for 4 s; foes in it walk 20% slower",
+  "id": "8ba451b3",
+  "k": "Each landing leaves a light for 4 s; a foe standing in it misses its next attack",
   "f": "web/js/game/advitems.js"
  },
  {
   "id": "ca101c42",
   "k": "The lamplighter walked the village every dusk. The wick still wants to.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "448ca961",
+  "k": "Jamshid's cup",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f9a37e98",
+  "k": "Things you can use give themselves away from twice as far, and secrets nearby show on the small map",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "307ac430",
+  "k": "The old king of the Persian tales looked into his cup and saw the whole world. This one manages about a mile.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -24285,6 +25675,11 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "4409ba82",
+  "k": "Lid of the Marid's lamp",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "907ab672",
   "k": "Held hits stun the foe briefly",
   "f": "web/js/game/advitems.js"
@@ -24297,6 +25692,11 @@
  {
   "id": "94635b70",
   "k": "The bottle's stopper. The storm inside is listening.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ef6b0ee2",
+  "k": "The storm inside is still listening.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -24690,6 +26090,86 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "cafc2e2b",
+  "k": "A stone door between two posts. A blue lamp burns on one. The other has lost its lamp.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "b7231b44",
+  "k": "Both lamps burn blue again, and the stone door swings open.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "71f9da0e",
+  "k": "A post with an empty hook, where a bell once hung. Hoof marks go up the rock behind it.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "c325548b",
+  "k": "The bell rings. Up on the ledge the snow slides off a little door!",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "3a674ea4",
+  "k": "Bowls set out in a ring, still steaming. Nobody is here. Somebody laughs.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "850ac413",
+  "k": "With the hat on you can see them! They would like to swap.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "fe0ae116",
+  "k": "A spring gone dark and bitter. There is a curved hole in its rim.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "cd2f9d2e",
+  "k": "The horn fits, and the water runs clear. The whole team drinks and feels new.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "0c5e1ae4",
+  "k": "A great drum frame with no skin, in a ring of scorched stones.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "280e4872",
+  "k": "The drum booms, and the thunder answers. Something comes down in the ring!",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "97d2c73b",
+  "k": "The thunder rolls away. Two big chests stand where it struck!",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "8e2840b7",
+  "k": "A round pool that never stops filling: water pours in at a hole in its side.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "f268367e",
+  "k": "The plug fits. The water sinks, and the bottom is covered in loose letters!",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "698d3ef9",
+  "k": "A low iron door with two keyholes, one at each end.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "7cfea989",
+  "k": "Both ends turn at once. Behind the door a road goes on: it waits for you after the Waystone.",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
+  "id": "dfa8116c",
+  "k": "Both ends turn at once. Behind the door: an old store room!",
+  "f": "web/js/game/advlocks.js"
+ },
+ {
   "id": "54b91daf",
   "k": "The coast the light can't reach.",
   "f": "web/js/game/advlore.js"
@@ -24747,6 +26227,16 @@
  {
   "id": "ce677481",
   "k": "The road beyond the Overlook. Wisps sit on every step.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1c675a8e",
+  "k": "The city they came looking for.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "c36524d8",
+  "k": "The road the fog came down.",
   "f": "web/js/game/advlore.js"
  },
  {
@@ -24925,6 +26415,431 @@
   "f": "web/js/game/advlore.js"
  },
  {
+  "id": "c9ce63a7",
+  "k": "Amphisbaena",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "6778e728",
+  "k": "Double key",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "813f0880",
+  "k": "A green key with teeth at both ends! It opens something that has two locks.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "4bb65a98",
+  "k": "Lunge",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "1382196c",
+  "k": "The waking head strikes straight out. Step aside, or hop.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "14b34a5d",
+  "k": "Coil Sweep",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "b3162e47",
+  "k": "Its middle thrashes round. Keep off the coils as you go by.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "2f4d0c00",
+  "k": "Cold Venom",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "c1ba2aa9",
+  "k": "The waking head spits. Move off the marks.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "48fa575b",
+  "k": "Hoop Roll",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "a1e299a8",
+  "k": "It bites its own neck and rolls. Get off its line: it stops with its sleeping head by you.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "b948eed1",
+  "k": "Run round and hit the sleeping head: it wakes and bites the other!",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
+  "id": "98e9e5fc",
+  "k": "Kick the fish into its mouth, then get off the bed!",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "aeeb81ca",
+  "k": "Berberoka",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "77f663f0",
+  "k": "Reed plug",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "ec237196",
+  "k": "A stopper of woven reeds, still dripping! It would fit a round hole.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "ce449257",
+  "k": "Mud Slap",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "31d18b67",
+  "k": "A long wet arm comes down beside it. Step back, or hop.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "342f6b95",
+  "k": "Mud Throw",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "93399619",
+  "k": "It slings mud. Move off the marks.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "77daeceb",
+  "k": "The Flood",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "24592723",
+  "k": "All the water it drank comes out over the pool's bed. Get off the bed; hop it if you are late.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "f9042d96",
+  "k": "Bluecap",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "6569d845",
+  "k": "Blue lantern",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "277c0612",
+  "k": "A lamp that burns blue! It wants to stand beside another like it.",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "468fa3ec",
+  "k": "Tub Run",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "86a89a59",
+  "k": "A loaded tub comes rolling from the lamp. Step off its line, or jump it.",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "cb129b08",
+  "k": "Pick Throw",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "9ff5ca8b",
+  "k": "Picks come spinning over. Move off the marks.",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "cf2af0a5",
+  "k": "It knocks first: it always gave warning. Then the roof comes down on the marks.",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "afddf095",
+  "k": "The flame hides in the lamps. Hit the blue one, and that lamp goes out!",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "11bced93",
+  "k": "Every other lamp is dark. It has nowhere to go. Now!",
+  "f": "web/js/game/advmini-bluecap-fight.js"
+ },
+ {
+  "id": "a0e30490",
+  "k": "Dahu",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "24b44fba",
+  "k": "Ledge bell",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "60507800",
+  "k": "A dented goat bell! Hung in the right place, it will ring again.",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "2de0419f",
+  "k": "Ring Charge",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "f3c2c976",
+  "k": "It leaves its ring and runs through the middle. Step off the line, or jump it.",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "abb67afc",
+  "k": "Kick Stones",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "ae2224cd",
+  "k": "It kicks stones in as it runs. Move off the marks.",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "5650f6a8",
+  "k": "It can't turn round. Run right out of its ring!",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "3912d1b0",
+  "k": "It tried to turn round, and its short legs let it down. Now!",
+  "f": "web/js/game/advmini-dahu-fight.js"
+ },
+ {
+  "id": "ff30710d",
+  "k": "Karkadann",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "0feebb74",
+  "k": "Broken horn",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "0454d978",
+  "k": "The tip of a great horn! They say it makes bad water clean.",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "223df404",
+  "k": "Horn Charge",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "a52aeafa",
+  "k": "It lowers its horn and charges, long and straight. Step aside with a standing stone behind you.",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "af94a3b4",
+  "k": "It rears and comes down hard. Step back, or hop.",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "0abedf7a",
+  "k": "Ground Rake",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "98eed2a3",
+  "k": "It drags its horn and throws up hot stones in front of it. Get round to its side.",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "8fa098ae",
+  "k": "Bring the standing stones down on it: let it charge into them!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "ae60d41c",
+  "k": "Dokkaebi",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "17ad4dd7",
+  "k": "Kui",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "153e4609",
+  "k": "Odd hat",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "00dda935",
+  "k": "An odd old hat! Put it on, and you can see who else is hiding.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "3761ad0e",
+  "k": "Hide drum",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "467a4ee0",
+  "k": "A drum of blue-grey hide! Somewhere the thunder answers it.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "0573713b",
+  "k": "Unseen Throw",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "8b79eca2",
+  "k": "Its prints reach you and it grabs. Get out of the ring: it falls over, and its hat rolls off.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "a95c9e43",
+  "k": "Stone Call",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "60f2ce42",
+  "k": "It knocks on the ground, and stones jump up. Move off the marks.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "689675a0",
+  "k": "Club Slam",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "d8e2618e",
+  "k": "It swings its club at whoever stands between it and its hat. Step out of the ring.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "18f6ae66",
+  "k": "Thunder Leap",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "ec43e037",
+  "k": "It leaps at the mark. Leave it, and be ready to jump as it lands.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "d9b431b5",
+  "k": "Drum Ring",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "165a922a",
+  "k": "Each landing sends thunder out along the ground. Don't let it touch you.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "a760edc5",
+  "k": "Rain Bellow",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "1992267b",
+  "k": "It fills its chest and bellows rain. Jump it, or get to its side.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "51c193e9",
+  "k": "Rain Call",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "85c63ef2",
+  "k": "It calls the storm down. Move off the marks.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "6cd8186c",
+  "k": "Step on its newest print, dodge, and take its hat!",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "6b057eb1",
+  "k": "Its step is thunder. Be in the air as each ring comes!",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "09005a9a",
+  "k": "Its step is thunder. Slip through the gap in each ring!",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "44a6ea04",
+  "k": "Alicanto",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "a07d2b2b",
+  "k": "Gold feather",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "7fe5c784",
+  "k": "A gold feather! It shines brighter near something hidden in the rock.",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "5f7d6c51",
+  "k": "Gold Dash",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "dfe2f240",
+  "k": "It lowers its head and runs straight through you, wings spread. Jump it or step off the line.",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "598bb3e3",
+  "k": "Wing Beat",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "9fc98e9b",
+  "k": "It beats both wings and throws you back. Jump it, or get behind.",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "62f0c81a",
+  "k": "Ore Spit",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "1ccc4f9e",
+  "k": "Too full, it coughs hot ore up into the air. Move off the marks, then hit it while it drags itself.",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "a4bddeb4",
+  "k": "It is hungry. Let it eat till it can hardly walk!",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "cf2876bf",
+  "k": "It ate too much to run. Now!",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
+  "id": "7b41122e",
+  "k": "You startled it off its gold. Let it eat!",
+  "f": "web/js/game/advminiboss.js"
+ },
+ {
   "id": "9138c0d0",
   "k": "Waking the Waystone",
   "f": "web/js/game/advprogress.js"
@@ -24995,6 +26910,21 @@
   "f": "web/js/game/advprogress.js"
  },
  {
+  "id": "57249e2e",
+  "k": "Worn down: finish it!",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "2c055121",
+  "k": "Paying at the stall",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "57ad440e",
+  "k": "Giving a Muffle its words back",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
   "id": "df489eb5",
   "k": "Opening the satchel",
   "f": "web/js/game/advprogress.js"
@@ -25060,6 +26990,11 @@
   "f": "web/js/game/advprogress.js"
  },
  {
+  "id": "463d4550",
+  "k": "Sold!",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
   "id": "02af73b9",
   "k": "The Fog altar answers.",
   "f": "web/js/game/advprogress.js"
@@ -25070,9 +27005,99 @@
   "f": "web/js/game/advprogress.js"
  },
  {
+  "id": "a90cf3d3",
+  "k": "The words are back.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
   "id": "c6fa2305",
   "k": "The satchel opens.",
   "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "c6298ff8",
+  "k": "Run saved. Continue it from Battle, under Adventure.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "48479bfa",
+  "k": "This area couldn't be put back as you left it, so it starts again. You keep everything you own.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "397514b9",
+  "k": "This run went on somewhere else. Continue it from Battle, under Adventure.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "2d058b25",
+  "k": "The guardian is up",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "fd267fba",
+  "k": "At its start",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "0a4142ee",
+  "k": "Leave the run?",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "2aac3bfc",
+  "k": "It's saved. You can come back and continue any time.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "3b60b11d",
+  "k": "Leave and save",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "21eb7eff",
+  "k": "End this run",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "86c68c1c",
+  "k": "End this run?",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "e8325aea",
+  "k": "It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "3ad8e363",
+  "k": "Start a new run?",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "2ae024ae",
+  "k": "Your saved run ends.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "b60f391b",
+  "k": "Continue run",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "fbe66179",
+  "k": "Saved by a newer version",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "7a0d4664",
+  "k": "This run was saved by a newer version of Tamkeen. Update the app to continue where you left off.",
+  "f": "web/js/game/advresume-ui.js"
+ },
+ {
+  "id": "bab4a71a",
+  "k": "Start this area again with everything you own",
+  "f": "web/js/game/advresume-ui.js"
  },
  {
   "id": "babc90dd",
@@ -25400,6 +27425,341 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
+  "id": "3e8e0342",
+  "k": "Four seal stones, and a slab carved with their order. Touch them in that order.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "d0d2fa1c",
+  "k": "The seal stone lights.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "98251cc8",
+  "k": "That stone isn't next. Look at the slab and try another.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "b8908abc",
+  "k": "All four seals are lit. Stone grinds, and the vault's door stands open.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "d8068756",
+  "k": "A cold camp, long left. Someone came looking for this place.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "1496a295",
+  "k": "Under the blanket: a satchel, and a map with the temple marked on it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "1cd1e580",
+  "k": "A door with a hollow in it, the shape of a feather. Something belongs there.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "e63b16b6",
+  "k": "The gold feather fits the hollow. The door swings in.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "28832c8b",
+  "k": "Gulls have started circling over one spot on the shore.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "3488f03c",
+  "k": "The gulls wheel right overhead.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "fbd897c4",
+  "k": "The gulls scatter. They were circling a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "850e0634",
+  "k": "Someone has lit a lamp along the shore.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "17d1e47c",
+  "k": "The lamp burns steady. Something lies under it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f7895d93",
+  "k": "By the lamp: a satchel, left for whoever came.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "6ba161aa",
+  "k": "Petals are falling in a ring somewhere in the garden.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f0895927",
+  "k": "Petals drift down all round this spot.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "3624a2ba",
+  "k": "In the middle of the ring of petals: a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "0b9ff37c",
+  "k": "Frogs have started singing somewhere in the garden.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f671443d",
+  "k": "The frogs are loud here.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "9c4fff22",
+  "k": "The frogs go quiet. They were sitting round a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "48d0b87a",
+  "k": "A lamp has lit on the pass: a traveller's sign.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "bd8a5414",
+  "k": "The lamp swings in the wind. Something lies under it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "fd91dfb5",
+  "k": "Under the lamp: a satchel, left for the next one through.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "7457ada8",
+  "k": "Something is stirring under the snow on the pass.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "65fac51b",
+  "k": "The snow shifts here.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "b44cbd07",
+  "k": "The snow falls away from a buried satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "b16b08c0",
+  "k": "Gold flashes on the temple's roof. Its light falls somewhere in the canyon.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "ec031c64",
+  "k": "The ground is bright with gold light here.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "118a14d6",
+  "k": "Where the gold light fell: a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "5ee53c79",
+  "k": "A great bird's shadow circles over one spot in the canyon.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "beef67b1",
+  "k": "The shadow passes right over you.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "a4d84e25",
+  "k": "The shadow slides away. A satchel lies where it circled.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "59f9c56d",
+  "k": "The old statue turns its head. What is it looking at?",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "7db774b0",
+  "k": "This is what the statue was watching: a satchel!",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "fc6c2157",
+  "k": "A ring of footprints, worn deep. Somebody walked round this stone, and round it again.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "0560357f",
+  "k": "The footprints light up as you walk.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "9bf05375",
+  "k": "Three times round, and the stone gives up its satchel.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "fd0deab5",
+  "k": "A bud, shut tight. It seems to listen when you answer cards.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "6e7bb002",
+  "k": "The bud opens a little more.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "8801c3e0",
+  "k": "The bud is open: a satchel lies inside!",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "f971dc8a",
+  "k": "The rock grinds aside. There is a room behind it!",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "e9f8dc32",
+  "k": "An old sign with a spade on it, and one word.",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "7653eec5",
+  "k": "The spade was right: a satchel, buried here!",
+  "f": "web/js/game/advsecrets2.js"
+ },
+ {
+  "id": "30c0ed67",
+  "k": "The Dokkaebi stall",
+  "f": "web/js/game/advshop.js"
+ },
+ {
+  "id": "9555b58c",
+  "k": "There it is: the Waystone!",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "c59dc99b",
+  "k": "Old road stones. The light in them runs on ahead.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "d25df6e8",
+  "k": "The Waystone hums louder. Go toward the sound.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "f988386c",
+  "k": "The Waystone is on your map now.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "a1d0b978",
+  "k": "\"{0}!\" The Muffle points the way.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "1e45429a",
+  "k": "\"{0}!\" ({1}) The Muffle points the way.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "2d2b547e",
+  "k": "Nothing here. The sign says: {0}.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "16a96d1d",
+  "k": "Nothing here. {0} means {1}.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "7ce3a942",
+  "k": "Somebody was asleep in there!",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "c68c458c",
+  "k": "A word is scratched on the wall: {0}.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "6336598b",
+  "k": "A word is scratched on the wall: {0}. It means {1}.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "4aa42c8d",
+  "k": "A stall with its shutter down. Somebody is in there, but nobody answers.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "7d76cc1e",
+  "k": "Back at the stall, the shutter rattles up.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "7a8a358a",
+  "k": "Somewhere behind you a shutter rattles up.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "6a516674",
+  "k": "Hot soup: the whole team feels better.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "edd1574a",
+  "k": "A swap",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "ad5a3e80",
+  "k": "They take one of yours and give you another. One swap, then they are gone.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "bd5b9829",
+  "k": "One of each. You have {0} loose letters.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "91bb622f",
+  "k": "Hot soup",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "37f4bdae",
+  "k": "The whole team gets back {0}% of its health, now",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "915a9fad",
+  "k": "For your {0} + {1} cards",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "c0a12043",
+  "k": "{0} letters + {1} cards · {2} more letters needed",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "862e637d",
+  "k": "{0} letters + {1} cards",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
   "id": "cce79970",
   "k": "Hear answers in a sentence",
   "f": "web/js/game/answersay.js"
@@ -25415,8 +27775,63 @@
   "f": "web/js/game/attackmotion.js"
  },
  {
+  "id": "d2eb596f",
+  "k": "Whip shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "13515d20",
+  "k": "Stomp shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "30e76f8b",
+  "k": "Jolt shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "a7297562",
+  "k": "Surf shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "f625f8d8",
+  "k": "Fade shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "ab2fca2c",
+  "k": "Hop shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "13b2586a",
+  "k": "Drift shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "f958f54b",
+  "k": "Twirl toss",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "404a9bcd",
+  "k": "Orb gather",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "3312426f",
+  "k": "Orb heave",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
   "id": "f02a21f3",
   "k": "Stomp call",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "0cb9f29d",
+  "k": "Sky call",
   "f": "web/js/game/attackmotion.js"
  },
  {
@@ -25425,8 +27840,43 @@
   "f": "web/js/game/attackmotion.js"
  },
  {
+  "id": "c6acb7f9",
+  "k": "Ground pound",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "bf2a2c5d",
+  "k": "Recoil skid",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "88fafc4b",
+  "k": "Fan sweep",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "1142c25d",
+  "k": "Puff sweep",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
   "id": "371eee3d",
   "k": "Cannonball",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "ac4792cf",
+  "k": "Streak",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "8bf13cba",
+  "k": "Burst up",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "537612eb",
+  "k": "Touch down",
   "f": "web/js/game/attackmotion.js"
  },
  {
@@ -25640,6 +28090,11 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "d0b7d9c9",
+  "k": "Continue run · {0}",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "afcd570d",
   "k": "Carry on from the last Waystone",
   "f": "web/js/game/battle-ui.js"
@@ -25662,6 +28117,11 @@
  {
   "id": "c1f8abfc",
   "k": "Champions",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "0fb032e2",
+  "k": "A free attack is waiting",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -25985,6 +28445,31 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "d4ae2846",
+  "k": "1 card answered in fights",
+  "f": "web/js/game/battlecard.js"
+ },
+ {
+  "id": "3266b120",
+  "k": "{0} cards answered in fights",
+  "f": "web/js/game/battlecard.js"
+ },
+ {
+  "id": "7881bf71",
+  "k": "Champion",
+  "f": "web/js/game/battleform.js"
+ },
+ {
+  "id": "bc9d7400",
+  "k": "Practice rival",
+  "f": "web/js/game/battleform.js"
+ },
+ {
+  "id": "be66989a",
+  "k": "Raid",
+  "f": "web/js/game/battleform.js"
+ },
+ {
   "id": "db9e513d",
   "k": "No effect.",
   "f": "web/js/game/battlemap.js"
@@ -26047,11 +28532,6 @@
  {
   "id": "58d15fca",
   "k": "Defence +20%, slower. Grove creatures move freely and defend even better.",
-  "f": "web/js/game/battlemap.js"
- },
- {
-  "id": "eaff7cfc",
-  "k": "Mud",
   "f": "web/js/game/battlemap.js"
  },
  {
@@ -26565,89 +29045,1399 @@
   "f": "web/js/game/battlemap.js"
  },
  {
+  "id": "b964eafe",
+  "k": "Persia, today's Iran",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "ba3e296b",
+  "k": "The huma is the luckiest bird in the old Persian stories. It never lands: it spends its whole life so high up that nobody ever gets a good look at it. If its shadow slides over you, good luck is on its way, and one story says you will even be king. In some tellings it burns to ash every few hundred years, then gets up again as good as new.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "edfb99d7",
+  "k": "Your Huma has the fire from those tellings. Unlike the bird in the stories, it lands for you.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "07b147c4",
+  "k": "The Pyrenees, Catalonia and Andorra",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "e713af61",
+  "k": "Minairons are so tiny that thousands of them fit in one needle case. Open the lid and out they pour, all shouting: what shall we do, what shall we say? You had better have a job ready, because without one they turn on their owner. One story says somebody panicked and told them to pile up every stone around, and that is how parts of the Pyrenees got their great heaps of rock.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "5425ceb1",
+  "k": "Yours has swapped the needle case for headphones, but it still wants something to do.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "8badc8f9",
+  "k": "Asturias, northern Spain",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "84fe2f15",
+  "k": "The cuélebre is a winged serpent that lives in caves and springs and guards hidden gold. The older it gets, the thicker its scales grow, until only its throat can be hurt. People who lived near one left food out to keep it calm. One story says that when it grows too old for the land, it flies away to a distant sea and guards the treasure at the bottom.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "4ef4f7ae",
+  "k": "The wings and the long, coiling body are just as the old stories tell it.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "fd5baf70",
+  "k": "The Valley of Mexico",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "2709a601",
+  "k": "This one is real. Axolotls come from the old lakes where Mexico City stands today, and their name is Nahuatl, the language of the Aztecs. Most salamanders grow up and walk out onto land, but an axolotl keeps its baby gills and stays in the water all its life. It can even grow back a lost leg. Very few are left in the wild, in the canals of Xochimilco.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "8abb1611",
+  "k": "The feathery gills are real too. Only its powers in battle are made up.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "0e5b1a9e",
+  "k": "Orkney and Shetland, Scotland",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "b59703bd",
+  "k": "In the sea, a selkie is a seal. On land it can slip off its skin and dance on the sand as a person. One story says a man hid a selkie's skin, so she had to stay, and she lived with him for years. Then one of the children found it. She ran down to the shore, and a moment later there was only a seal in the waves.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "e27639dd",
+  "k": "Yours is wearing its seal skin, so it can go back to the sea whenever it likes.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "d3258433",
+  "k": "Kumamoto, southern Japan",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "ec160a95",
+  "k": "In the spring of 1846, a light shone in the sea off southern Japan night after night. An official went to look, and up came a creature with long hair and a beak. It said its name was Amabie and foretold six years of good harvests. If sickness came, it said, people should draw its picture and show it around. A printed news sheet spread the story, and in 2020 people in Japan were drawing it again.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "4c42c341",
+  "k": "The beak is from the story. The jellyfish is our idea.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "edf7b21f",
+  "k": "Northern India and the Himalayas",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "211a2b1a",
+  "k": "Kasturi is a real thing: it is the Hindi word for musk, a strong, sweet scent made by the musk deer of the Himalayas. The story is in a famous old verse. A deer smells something wonderful and searches the whole forest for it. It never finds out that the scent was coming from its own body all along.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "cf13deac",
+  "k": "Yours is that deer. Whatever it is looking for, it probably has already.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "d2eaf2aa",
+  "k": "China",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "7d56f258",
+  "k": "Look at the dark patches on a full moon and you may see a hare with long ears. In China it is Yutu, the Jade Rabbit, and poets were already writing about a hare on the moon two thousand years ago. The stories say it works up there all night, making the medicine of long life. When China sent a small rover to the moon in 2013, people voted to name it Yutu.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "84c335e1",
+  "k": "Yours is the hare of jade, taking a night off from making medicine.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "decbb173",
+  "k": "A medieval Arabic book of wonders",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "f5589b7a",
+  "k": "In the 1200s a scholar named al-Qazwini wrote a book about all the wonders of the world, and this beast is in it. Its one horn has forty-two hollow branches. When the wind blows through them they play, so beautifully that other animals come and sit down to listen. Horns like that were given to kings: held one way they sounded cheerful, held the other way so sad that people cried.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "c98b42ae",
+  "k": "That huge horn is hollow, as in the book. Listen when the wind gets up.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "c20d4abc",
+  "k": "Luzon, the Philippines",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "d92cff6f",
+  "k": "Alitaptap is simply the Tagalog word for firefly, and fireflies are real. The legend is about how they began. One story says Alitaptap was a girl with a bright star on her forehead. Her father lost his temper when she would not marry, and his sword struck the star. It burst, the pieces flew off into the dark, and they have been glowing there ever since.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "93425d7f",
+  "k": "The light it carries is its own piece of the star.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "fb810864",
+  "k": "The south of France",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "f0ea08ef",
+  "k": "A matagot is a magic cat that makes its owner rich. To get one, you tempt it with a plump chicken and carry it home without looking back, not even once. From then on it must have the first bite of every meal. One story says it goes out at night and comes home at dawn with gold, but forget its dinner and you will be sorry.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "b48632ac",
+  "k": "Yours has already brought home its first gold coin. Don't forget who gets the first bite.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "a2b7c120",
+  "k": "Thailand",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "4b048917",
+  "k": "Kraisorn is an old Thai name for a lion, but this is no ordinary lion. Thai artists filled Himmapan, a forest of legend in faraway mountains, with wonderfully mixed-up beasts. There are lions with an elephant's head and fish that are half dragon. One of them, the Kraisorn Paksa, has the body of a lion and the head and wings of a bird.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "2164a2a2",
+  "k": "Lion's body, bird's head, bird's wings: yours has all three.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "31197d1b",
+  "k": "Tarascon, Provence, France",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "d2df99c1",
+  "k": "About 800 years ago, people told of a monster in the river Rhône. It had a lion's head and a body armoured like a turtle's, and it sank boats and ate the people in them. In the end, the story says, it was calmed and led into town with a belt tied round its neck. The town is called Tarascon to this day, and every summer a giant Tarasque is paraded through its streets.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "8c2c2b83",
+  "k": "The lion's head and the heavy armour come straight from the old story.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "4accf856",
+  "k": "South Tyrol, in the Alps",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "b32d9e7f",
+  "k": "Laurin is king of the dwarfs and lives in a palace of crystal inside a mountain. He owns a cloak that makes him invisible, and a rose garden with a single thread for a fence. Break the thread and you have to fight him. One story says he lost his garden and cursed it, so that nobody would see the roses by day or by night. He forgot about dawn and dusk, and that is when those mountains still glow pink.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "391ba62b",
+  "k": "A king of crystal, like his palace. If yours ever vanishes, it has found the cloak.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "4e8bd047",
+  "k": "Korea",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "c355a1dd",
+  "k": "More than 600 years ago, one story says, a monk in hiding shaped a little animal out of grains of rice. It ate a needle. Then it ate every bit of iron in the house, then the farm tools outside, and with each bite it grew. Swords and arrows could not stop it. Its name is often explained as \"cannot be killed\", yet people also carved it on walls and chimneys to keep bad dreams away.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "f2ed679b",
+  "k": "Yours has clearly been eating gold as well.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "b24ff084",
+  "k": "Renart is the fox in a heap of French tales more than 800 years old, and he can talk his way out of anything. Once he taught a wolf to fish by hanging his tail through a hole in the ice, then left him there until it froze in. The tales were so popular that French swapped its old word for fox, goupil, for his name. Every fox in France is a renard now.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "269182c5",
+  "k": "Yours has the look of a fox that just got away with something.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "6754fe3c",
+  "k": "Russia",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "76436569",
+  "k": "Bayun means something like storyteller. In Russian fairy tales this cat sits on top of a tall pillar and talks, and his voice carries for miles. Whoever listens falls fast asleep, and that is when his iron claws come out. One hero put on three iron caps before he dared to go near. But catch him and you are in luck: his stories can make sick people well.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "d362f830",
+  "k": "Sleek, dark and very quiet. If yours starts telling you a story, stay awake.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "f904f3f1",
+  "k": "Central America",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "8e989d92",
+  "k": "Walk home late on a lonely road in Central America and you may hear hooves behind you. It is the cadejo, a big shaggy dog with the hooves of a goat and shining eyes. Many people say there are two of them. The white one keeps travellers safe all the way home; the black one is the one to worry about. Whichever it is, the stories say, don't turn your back on it and don't talk to it.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "aba6e618",
+  "k": "Yours is the good one: it is here to walk you home.",
+  "f": "web/js/game/beastlegends.js"
+ },
+ {
+  "id": "07425bec",
+  "k": "Huma",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
   "id": "ae8298e9",
   "k": "Phoenix chick",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "35d34c1e",
+  "k": "The luckiest bird in Persia, flying so high that nobody ever sees it land. People said that if its shadow fell on you, you would wear a crown one day.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "b887c558",
+  "k": "Minairó",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "b74453f1",
   "k": "Fluffball",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "d509e9ca",
+  "k": "In the Pyrenees, minairons were tiny helpers kept in a needle case. Open it and they all cry at once: what shall we do, what shall we say? Give them work quickly, because they cannot bear to be idle.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "7f5b051a",
+  "k": "Cuélebre",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "03bc195e",
   "k": "Dragon whelp",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "ede475ed",
+  "k": "Asturian (Spain)",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "d7826adb",
+  "k": "A dragon of the caves of Asturias, in the north of Spain, curled round a hidden treasure. Its bat wings grow as it ages, and when it is very old it flies away over the sea.",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "7b7d2d4b",
   "k": "Axolotl",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "67135c71",
+  "k": "English readers often say AK-suh-lot-ul",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "d6e9afed",
+  "k": "Nahuatl, Mexico",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "f9fb20d5",
+  "k": "Nahuatl, scholars' spelling",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "8c6f2a85",
+  "k": "It comes from the old lakes of the Valley of Mexico, and its name is still the one people gave it there in Nahuatl. It never quite grows up: it keeps its feathery gills and stays in the water all its life.",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "2e66501f",
   "k": "Selkie",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "32fc11d3",
+  "k": "Scots (Orkney and Shetland)",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "b509ee72",
+  "k": "On the islands north of Scotland they tell of seals who slip off their skins and dance on the shore as people. Hide the skin and the selkie cannot go home; give it back and it is gone by morning.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "a52ab31f",
+  "k": "Amabie",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "e0941ab5",
   "k": "Jellyfish",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "4711e1d2",
+  "k": "In 1846 something shone in the sea off southern Japan, night after night. When an official went to look, it told him what was coming, and asked him to draw its picture and show it to everyone.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "9d2ea024",
+  "k": "Kasturi",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "1ece25ad",
   "k": "Leaf fawn",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "60aa60b7",
+  "k": "Kasturi is musk, the sweet scent a musk deer carries. An old Hindi verse says the deer runs through the whole forest looking for that scent, not knowing it was its own all along.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "5c0550b0",
+  "k": "Yutu",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "61406f54",
   "k": "Clover hare",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "7b34207a",
+  "k": "Look at the full moon and you can find a hare in it. In China it is the Jade Rabbit, busy pounding the medicine of long life.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "b3676a32",
+  "k": "Shadavar",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "1141c31e",
   "k": "Forest stag",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "7421caba",
+  "k": "A medieval Arabic book of wonders tells of a beast with a hollow, branching horn. When the wind blows through it, it plays music so lovely that the other animals gather to listen.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "f63c44f7",
+  "k": "Alitaptap",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "11fdc95c",
   "k": "Firefly beetle",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "2062bf7c",
+  "k": "Old Baybayin letters",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "6397158e",
+  "k": "Alitaptap is the Tagalog word for firefly. One story says she was a girl with a star on her forehead: when it broke, the pieces flew off and have been glowing in the dark ever since.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "137450bf",
+  "k": "Matagot",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "9d595af2",
+  "k": "French (the south)",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "31159a5c",
+  "k": "In the south of France, a matagot is a cat that brings gold home at dawn. All it asks is the first bite of every meal.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "2d0f48c3",
+  "k": "Kraisorn",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "1fb4c375",
   "k": "Thunder griffin",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "bcfa0035",
+  "k": "The whole name of the beast: ไกรสรปักษา",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "314cb93b",
+  "k": "Kraisorn is an old Thai word for a lion. Thai painters filled a far-off forest with wonderful mixed beasts, and one of them has a lion's body with the head and wings of a bird.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "bf8ea9dd",
+  "k": "Tarasque",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "1688d471",
   "k": "Moss boulder",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "4fff1a2d",
+  "k": "French (Provence)",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "0bfa0b93",
+  "k": "A great shelled beast that lived in the river Rhône, in the south of France. The town it troubled is named Tarascon, and it still parades a huge Tarasque through the streets.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "c4505407",
+  "k": "Laurin",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "fdb9b61f",
   "k": "Crystal golem",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "ae7c4d86",
+  "k": "LOW as in cow",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "9f8849bf",
+  "k": "Laurin is the dwarf king of an old German poem. His palace of shining quartz lies inside a mountain, and he has a cloak that hides him from everyone.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "7a1b6841",
+  "k": "Bulgasari",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "090745ec",
   "k": "Treasure golem",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "7c941ac9",
+  "k": "A little figure made of rice grains that began by eating needles. Then it ate locks, ploughs and swords, and the more iron it ate, the bigger it grew, until nobody could stop it.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "6fafc2d7",
+  "k": "Renart",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "30c06839",
   "k": "Winged fox",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "f0c50d2e",
+  "k": "The fox of France's favourite old stories, who talks his way out of everything. He became so famous that French threw out its old word for fox, goupil, and has called every fox renard since.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "08412f8b",
+  "k": "Bayun",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "3bd6b579",
   "k": "Rune cat",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "fd70c195",
+  "k": "The storyteller cat of the Russian tales; his name comes from an old word for telling. Travellers who listen fall fast asleep, but whoever stays awake and catches him has his stories for medicine.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "84da5459",
+  "k": "Cadejo",
+  "f": "web/js/game/beastnames.js"
  },
  {
   "id": "b0cc90b7",
   "k": "Moon wolf",
-  "f": "web/js/game/beasts.js"
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "3f166262",
+  "k": "Spanish (Central America)",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "8db5671a",
+  "k": "On the night roads of Central America, a big dog with shining eyes sometimes walks beside you. The white cadejo sees travellers safely home.",
+  "f": "web/js/game/beastnames.js"
+ },
+ {
+  "id": "870749a3",
+  "k": "Rest by the fire",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "331d1129",
+  "k": "{0} is still waiting for help up here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "5473e6ee",
+  "k": "{0} came along, and waits by the fire on the road.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "894b3802",
+  "k": "It has rubbed out more of the room.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "697ed4f5",
+  "k": "The sea is taking the edge of the sand back.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "13e56848",
+  "k": "Press anything to skip.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "0fdfdec0",
+  "k": "Rested. Everyone feels better.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "bf1f8471",
+  "k": "Cracking the great geode",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6cc301cf",
+  "k": "The great geode is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a51025e6",
+  "k": "Crack the great geode · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a5b42f86",
+  "k": "The shield is up: answer {0} cards to crack the geode.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "10093e64",
+  "k": "The geode: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "010c5dcd",
+  "k": "The geode {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "19043818",
+  "k": "The geode is cracked.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "c2153db2",
+  "k": "Find the great geode",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "38d5c523",
+  "k": "The floor is thin here. Once you fall, there is no way back up.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8e4c65fd",
+  "k": "The floor is thin here. Once you fall, there is no way back up: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7b1b7d29",
+  "k": "The floor is breaking!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "40d4073e",
+  "k": "The heart of the geode",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "96109d62",
+  "k": "His shell has broken open a way up. Climb out.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "db09617b",
+  "k": "Climb out",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "de9c6c6f",
+  "k": "The hill road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "abb3165a",
+  "k": "Fresh air. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4002a3d6",
+  "k": "Fresh air. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "051f6ac0",
+  "k": "Lighting the great lamp",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0414c170",
+  "k": "The great lamp is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e24be1b7",
+  "k": "Light the great lamp · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "19f620d8",
+  "k": "The shield is up: answer {0} cards to light the lamp.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1593fd44",
+  "k": "The lamp: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "cb7f93fa",
+  "k": "The lamp {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8eaf6eb6",
+  "k": "The lamp is lit.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3f1a81b6",
+  "k": "Find the great lamp",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "027f9b30",
+  "k": "The lamp pulls in whoever lights it. It won't let you out the way you came.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5ab8a0f4",
+  "k": "The lamp pulls in whoever lights it. It won't let you out the way you came: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1424b1f8",
+  "k": "The smoke has hold of you!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2df377a3",
+  "k": "Inside the lamp",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "77b2f297",
+  "k": "The smoke is gone from the spout. Out with you!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "351a849c",
+  "k": "Out through the spout",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "af39d1fb",
+  "k": "The tarn road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "890620ef",
+  "k": "The storm is over. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "572ffaa9",
+  "k": "The storm is over. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "02725e16",
+  "k": "Calling into the fog",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d4598125",
+  "k": "The half arch is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "269fcce1",
+  "k": "Call into the fog · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3b3d2e74",
+  "k": "The shield is up: answer {0} cards to call into the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e771cdf1",
+  "k": "The half arch: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4e7c5789",
+  "k": "The half arch {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d829bc7b",
+  "k": "Something has answered.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "64f43fcd",
+  "k": "Find the half arch",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d2ed3fae",
+  "k": "The fog is listening here. If it answers, it closes behind you.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "69d78dd6",
+  "k": "The fog is listening here. If it answers, it closes behind you: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0decb2bd",
+  "k": "The fog is closing in!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "839114f1",
+  "k": "The marsh, twice over",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d943321b",
+  "k": "The arch has found its other half. Walk through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a01f01c5",
+  "k": "Walk through the arch",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6db8db4e",
+  "k": "The causeway",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2ac64505",
+  "k": "The fog lifts. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ff092476",
+  "k": "The fog lifts. The causeway goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ae58d3a9",
+  "k": "Ringing the tide bell",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e816950b",
+  "k": "The tide bell is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4374564a",
+  "k": "Ring the tide bell · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6fbdbba7",
+  "k": "The shield is up: answer {0} cards to ring the bell.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "52922e24",
+  "k": "The tide bell: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a066c127",
+  "k": "The tide bell {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "38f124b8",
+  "k": "The sea has heard the bell.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ced7cd48",
+  "k": "Find the tide bell",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "48da2d83",
+  "k": "The bell sends the sea away, but not for long. It comes back behind you.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "99cb6660",
+  "k": "The bell sends the sea away, but not for long. It comes back behind you: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ab4e7b92",
+  "k": "The sea is pulling back. Run!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2697bf0d",
+  "k": "The bare seabed",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8cc4cb33",
+  "k": "The tide has brought a raft. Get on!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4f796dc9",
+  "k": "Sail out",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4a4ae49e",
+  "k": "The long spit",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0a0fa328",
+  "k": "Land again. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b3e547d3",
+  "k": "Land again. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "456dbd4d",
+  "k": "Cooling the lava",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9f5834d3",
+  "k": "The crater is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d9b32212",
+  "k": "Cool the lava · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "84df0588",
+  "k": "The shield is up: answer {0} cards to cool the lava.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "73c97ec9",
+  "k": "The bridge: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "48c816e3",
+  "k": "The bridge {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3afc0abd",
+  "k": "The bridge will hold.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "df85538f",
+  "k": "Find the crater",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "457f8d80",
+  "k": "A bridge of cooled lava bears you once. It melts again behind you.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e3bbd63d",
+  "k": "A bridge of cooled lava bears you once. It melts again behind you: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "cbb0aefc",
+  "k": "Over the bridge, before it melts!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f57b4e40",
+  "k": "Inside the crater",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d3983489",
+  "k": "His fire is out, and the lava has gone hard. Walk out over it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "437fdd57",
+  "k": "Walk out of the crater",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "142ae102",
+  "k": "The ash slope",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5890987a",
+  "k": "Cool air. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "310065ff",
+  "k": "Cool air. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "474e1fa6",
+  "k": "Listening at the stair",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "70b5e3d6",
+  "k": "The whispering stair is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "be138818",
+  "k": "Listen at the stair · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "415d3a5e",
+  "k": "The shield is up: answer {0} cards to hear what is down there.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9b0176cf",
+  "k": "The stair: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f6043cce",
+  "k": "The stair {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "38cb871f",
+  "k": "The whispers know you now.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d93df484",
+  "k": "Find the whispering stair",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "05780bde",
+  "k": "The whispers say: come down. They don't say anything about coming back up.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "205a969e",
+  "k": "The whispers say: come down. They don't say anything about coming back up: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f8132194",
+  "k": "Down the stair. Quietly!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1043ae2b",
+  "k": "The hall of names",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b9f59611",
+  "k": "The names are quiet, and the water is running out. Follow it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "53e2c262",
+  "k": "Follow the water out",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5a1b2ed9",
+  "k": "The river bank",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "275d325b",
+  "k": "Daylight. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1283e44c",
+  "k": "Daylight. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "bc6082b7",
+  "k": "Winding up the gate",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "01faef34",
+  "k": "The yard gate is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3ce053a6",
+  "k": "Wind up the gate · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "714f245c",
+  "k": "The shield is up: answer {0} cards to wind up the gate.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0292c13b",
+  "k": "The gate: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f66ac939",
+  "k": "The gate {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "c0a981a2",
+  "k": "The gate is up.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6457cc43",
+  "k": "Find the yard gate",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0c121d9c",
+  "k": "The rope on this gate is worn through. Once it drops, it stays down.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "44313dd8",
+  "k": "The rope on this gate is worn through. Once it drops, it stays down: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "93348b8a",
+  "k": "The gate is slipping. Run!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "21b9564a",
+  "k": "The junkyard",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e872534e",
+  "k": "The junk is down, and a piece of the wall with it. Climb through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6a4e0b29",
+  "k": "Climb through the wall",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7c70e9aa",
+  "k": "The signal road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6cd121b8",
+  "k": "Quiet at last. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ae5aae0f",
+  "k": "Quiet at last. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4689228f",
+  "k": "Following the voice",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f75d2eb1",
+  "k": "The voice is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "29268f4a",
+  "k": "Follow the voice · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "071eae51",
+  "k": "The shield is up: answer {0} cards to follow the voice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "53464b96",
+  "k": "The voice: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9ee303b6",
+  "k": "The voice {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b1e56da0",
+  "k": "The voice is close now.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9d57161b",
+  "k": "Find where the voice comes from",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4b7efb2b",
+  "k": "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f4b37ef4",
+  "k": "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b7a8d4c8",
+  "k": "This way! Come on!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b8127674",
+  "k": "The wrong clearing",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "57e1fc8e",
+  "k": "The wood lets go. This is the real way out.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5f1e1036",
+  "k": "Walk out of the wood",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9baef740",
+  "k": "The brook path",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "50544d1a",
+  "k": "The real wood again. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7e2df7ff",
+  "k": "The real wood again. The path goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "fa76478b",
+  "k": "Loosening the brake",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3278e584",
+  "k": "The old mine cart is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d90b23ac",
+  "k": "Loosen the brake · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d3f36f0a",
+  "k": "The shield is up: answer {0} cards to loosen the brake.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6d2fd62b",
+  "k": "The brake: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "c72578ed",
+  "k": "The brake {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "aa9f9e53",
+  "k": "The brake is off.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "cb974bd2",
+  "k": "Find the old mine cart",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "232e949f",
+  "k": "This cart runs one way only, to a room that is gone from every map.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "66e3c88d",
+  "k": "This cart runs one way only, to a room that is gone from every map: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "317ab79e",
+  "k": "Hold on tight!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b066c009",
+  "k": "The rubbed-out room",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "26a822ae",
+  "k": "The room is drawn in again, and the rails with it. All aboard!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ed971b06",
+  "k": "Ride out",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b5193926",
+  "k": "The spoil bank",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "13658ea7",
+  "k": "Out in the open. Two ways on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dbae01f2",
+  "k": "Out in the open. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b53351fa",
+  "k": "Plain papyrus",
+  "f": "web/js/game/cardbacks.js"
+ },
+ {
+  "id": "726f517f",
+  "k": "Waves",
+  "f": "web/js/game/cardbacks.js"
+ },
+ {
+  "id": "84c10220",
+  "k": "Leaves",
+  "f": "web/js/game/cardbacks.js"
+ },
+ {
+  "id": "e368d0b9",
+  "k": "Flames",
+  "f": "web/js/game/cardbacks.js"
  },
  {
   "id": "4c8f2396",
@@ -26990,6 +30780,26 @@
   "f": "web/js/game/cottage.js"
  },
  {
+  "id": "4c62aad0",
+  "k": "Hatching",
+  "f": "web/js/game/creatures-lively.js"
+ },
+ {
+  "id": "f3b21e04",
+  "k": "Growth",
+  "f": "web/js/game/creatures-lively.js"
+ },
+ {
+  "id": "b9f2cfaa",
+  "k": "In the habitat",
+  "f": "web/js/game/creatures-lively.js"
+ },
+ {
+  "id": "7a29e59f",
+  "k": "Your creatures",
+  "f": "web/js/game/creatures-lively.js"
+ },
+ {
   "id": "32c9bcb1",
   "k": "Egg",
   "f": "web/js/game/creatures.js"
@@ -27030,28 +30840,23 @@
   "f": "web/js/game/creatures.js"
  },
  {
-  "id": "7a29e59f",
-  "k": "Your creatures",
-  "f": "web/js/game/creatures.js"
- },
- {
-  "id": "b9f2cfaa",
-  "k": "In the habitat",
-  "f": "web/js/game/creatures.js"
- },
- {
   "id": "3ad63cd1",
   "k": "All creatures",
   "f": "web/js/game/creatures.js"
  },
  {
-  "id": "4c62aad0",
-  "k": "Hatching",
+  "id": "72c10d47",
+  "k": "Where its name comes from",
   "f": "web/js/game/creatures.js"
  },
  {
-  "id": "f3b21e04",
-  "k": "Growth",
+  "id": "ef8f44ec",
+  "k": "How to say it: {0}",
+  "f": "web/js/game/creatures.js"
+ },
+ {
+  "id": "83a736c6",
+  "k": "The story behind it",
   "f": "web/js/game/creatures.js"
  },
  {
@@ -28300,11 +32105,6 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "7881bf71",
-  "k": "Champion",
-  "f": "web/js/game/data.js"
- },
- {
   "id": "bba9c7c9",
   "k": "Win a battle from the brink, or without a single wrong answer",
   "f": "web/js/game/data.js"
@@ -28635,8 +32435,8 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "13b10e8c",
-  "k": "Tackle",
+  "id": "c06b0878",
+  "k": "Ram",
   "f": "web/js/game/data.js"
  },
  {
@@ -28655,11 +32455,6 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "7c390204",
-  "k": "Overgrowth",
-  "f": "web/js/game/data.js"
- },
- {
   "id": "789c7773",
   "k": "Pebble Toss",
   "f": "web/js/game/data.js"
@@ -28670,18 +32465,13 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "d735dc4a",
-  "k": "Zap",
+  "id": "b138aeb9",
+  "k": "Jolt",
   "f": "web/js/game/data.js"
  },
  {
   "id": "9ab63902",
   "k": "Thunderclap",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "76ce312e",
-  "k": "Splash",
   "f": "web/js/game/data.js"
  },
  {
@@ -28707,6 +32497,11 @@
  {
   "id": "fe7f55b8",
   "k": "Focus",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "c88bcbc3",
+  "k": "Stampede",
   "f": "web/js/game/data.js"
  },
  {
@@ -28755,8 +32550,8 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "d6f450b6",
-  "k": "Quick Jab",
+  "id": "72206001",
+  "k": "Jab",
   "f": "web/js/game/data.js"
  },
  {
@@ -28765,8 +32560,8 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "f0b57cd8",
-  "k": "Seeker",
+  "id": "c15771fc",
+  "k": "Tracker",
   "f": "web/js/game/data.js"
  },
  {
@@ -28882,6 +32677,36 @@
  {
   "id": "f2ab0eab",
   "k": "Sky Orb",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "c871394a",
+  "k": "Blink Strike",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "1bad279d",
+  "k": "Boomerang Dash",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "f4b2df96",
+  "k": "Zigzag",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "46245fa2",
+  "k": "Ring Around",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "7973466b",
+  "k": "Slingshot",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "aa31a944",
+  "k": "Triple Hop",
   "f": "web/js/game/data.js"
  },
  {
@@ -29002,6 +32827,51 @@
  {
   "id": "31ae2452",
   "k": "The user gathers a ball of energy, then sends it slowly forward; it bursts on whatever it meets.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "694c6d32",
+  "k": "Boomerang",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "99793a0b",
+  "k": "The user rushes out through the other creature, swings round and comes back through it. Step off its line, twice.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "2c114cd6",
+  "k": "The user rushes in with two sharp turns, following the other creature. Keep moving.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "cb3965ec",
+  "k": "The user runs a full circle round the other creature, then cuts in. Get away before the circle closes.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "dae000e0",
+  "k": "The user hops back, then shoots straight through the other creature and far past it. Sidestep it.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "2e7b5639",
+  "k": "Blink",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "568459e3",
+  "k": "The user vanishes, comes out just behind the other creature and cuts back through it. Watch for the shimmer.",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "d260994f",
+  "k": "Hops",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "fd649577",
+  "k": "Three quick hops at the other creature, over shots and beams. Each landing hits what is under it: keep out from under them.",
   "f": "web/js/game/data.js"
  },
  {
@@ -29520,11 +33390,6 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "be66989a",
-  "k": "Raid",
-  "f": "web/js/game/data.js"
- },
- {
   "id": "b231ceba",
   "k": "Help defeat a weekly boss",
   "f": "web/js/game/data.js"
@@ -29580,18 +33445,28 @@
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
-  "id": "0de51940",
-  "k": "Dress up",
-  "f": "web/js/game/dressfeed-ui.js"
- },
- {
   "id": "b179e2e7",
   "k": "Own wings",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
+  "id": "14119e47",
+  "k": "No shirts",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
   "id": "3d9f232d",
   "k": "It has wings of its own, so nothing goes on its back.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "3da0498e",
+  "k": "It has no place for a shirt.",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "0de51940",
+  "k": "Dress up",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
@@ -29627,6 +33502,16 @@
  {
   "id": "128d8c0b",
   "k": "More at the tailor",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "5be8cce8",
+  "k": "Card backs",
+  "f": "web/js/game/dressfeed-ui.js"
+ },
+ {
+  "id": "006f2055",
+  "k": "Beat {0} in Adventure to earn it.",
   "f": "web/js/game/dressfeed-ui.js"
  },
  {
@@ -30032,11 +33917,6 @@
  {
   "id": "1b665f2b",
   "k": "Harvest",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "de9b1be4",
-  "k": "Water",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -34645,11 +38525,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "bc9d7400",
-  "k": "Practice rival",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "3a0e2f39",
   "k": "Hungry: −{0}%",
   "f": "web/js/game/livebattle-ui.js"
@@ -34890,6 +38765,31 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "24af9a80",
+  "k": "Worn down",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "a878bea2",
+  "k": "It got its breath back",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "e61d3805",
+  "k": "It staggers!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "b0e63b0a",
+  "k": "Finished {0} at once!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "d49792c5",
+  "k": "Finished!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "09fef5d8",
   "k": "Failed",
   "f": "web/js/game/livebattle-ui.js"
@@ -35015,6 +38915,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "b9a6c134",
+  "k": "Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "ad670bfc",
   "k": "The ground matters: look under your creature to see what it does.",
   "f": "web/js/game/livebattle-ui.js"
@@ -35027,11 +38932,6 @@
  {
   "id": "0d450809",
   "k": "After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "0a4142ee",
-  "k": "Leave the run?",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -35095,6 +38995,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "f5d4865e",
+  "k": "Won with every creature standing: the Champion colouring and the move Perfect Form are now open.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "7e9a3898",
   "k": "Not one wrong answer: the Champion colouring and the move Perfect Form are now open.",
   "f": "web/js/game/livebattle-ui.js"
@@ -35150,6 +39055,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "29877f37",
+  "k": "+{0} XP",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "fa74591f",
   "k": "{0} right",
   "f": "web/js/game/livebattle-ui.js"
@@ -35177,36 +39087,6 @@
  {
   "id": "149d7ab3",
   "k": "Go!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "24af9a80",
-  "k": "Worn down",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "d49792c5",
-  "k": "Finished!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "b0e63b0a",
-  "k": "Finished {0} at once!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "e61d3805",
-  "k": "It staggers!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "a878bea2",
-  "k": "It got its breath back",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -35292,11 +39172,6 @@
  {
   "id": "2613fc96",
   "k": "Extra",
-  "f": "web/js/game/lootview.js"
- },
- {
-  "id": "ac4792cf",
-  "k": "Streak",
   "f": "web/js/game/lootview.js"
  },
  {
@@ -35675,6 +39550,36 @@
   "f": "web/js/game/market.js"
  },
  {
+  "id": "34dbd5c4",
+  "k": "Wait",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
+  "id": "93d8af3a",
+  "k": "Pick a free attack",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
+  "id": "a43c1ca9",
+  "k": "For your first win against a champion",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
+  "id": "01f9c7eb",
+  "k": "Tap an attack to choose it",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
+  "id": "59ffe76c",
+  "k": "Take {0}",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
+  "id": "61a0f580",
+  "k": "{0} is yours. Any of your creatures can use it.",
+  "f": "web/js/game/movegift-ui.js"
+ },
+ {
   "id": "7548ab52",
   "k": "Power",
   "f": "web/js/game/movepick.js"
@@ -35762,11 +39667,6 @@
  {
   "id": "e00ac23f",
   "k": "Kind",
-  "f": "web/js/game/movesui.js"
- },
- {
-  "id": "34dbd5c4",
-  "k": "Wait",
   "f": "web/js/game/movesui.js"
  },
  {
@@ -36265,6 +40165,16 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
+  "id": "3b5dfa57",
+  "k": "{0} this time",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "e0a231d0",
+  "k": "Hits it hard: {0}",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
   "id": "1867fad0",
   "k": "Practice with helpers",
   "f": "web/js/game/raid-ui.js"
@@ -36460,6 +40370,11 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "c086cffe",
+  "k": "Lightning from the lamp strikes all over the arena. Find a gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "deed09d0",
   "k": "Spilled Words",
   "f": "web/js/game/raid.js"
@@ -36475,13 +40390,28 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "269713a7",
+  "k": "Lid Slam",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "3c34c92c",
   "k": "It hurls the bottle's stopper down on one player's spot. Get out from under the circle.",
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "dfd9a197",
+  "k": "It hurls the lid of its lamp down on one player's spot. Get out from under the circle.",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "26e99bc1",
   "k": "Bottled Storm",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "51d59b92",
+  "k": "Storm of the Lamp",
   "f": "web/js/game/raid.js"
  },
  {
@@ -36665,6 +40595,11 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "619f846a",
+  "k": "Lightning Grid",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "8964a29b",
   "k": "Bolts strike a grid of lines, then the grid shifts. Stand inside a square.",
   "f": "web/js/game/raid.js"
@@ -36805,8 +40740,18 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "1b54dec4",
+  "k": "Pull of the Lamp",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "ba63d1a1",
   "k": "The storm draws back into the bottle in a closing ring. Step through its gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "13e14953",
+  "k": "The storm draws back into the lamp in a closing ring. Step through its gap.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -37005,8 +40950,18 @@
   "f": "web/js/game/raidvariants.js"
  },
  {
+  "id": "140fff68",
+  "k": "{0} hides in its lamp: answer together to seal it!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
   "id": "54b0ffe7",
   "k": "Seal the bottle",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "12967134",
+  "k": "Seal the lamp",
   "f": "web/js/game/raidvariants.js"
  },
  {
@@ -37015,8 +40970,18 @@
   "f": "web/js/game/raidvariants.js"
  },
  {
+  "id": "283781d4",
+  "k": "The lid slides shut!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
   "id": "2f8288a3",
   "k": "The bottle shields it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "8a3d1879",
+  "k": "The lamp shields it",
   "f": "web/js/game/raidvariants.js"
  },
  {
@@ -37025,8 +40990,18 @@
   "f": "web/js/game/raidvariants.js"
  },
  {
+  "id": "09706dd3",
+  "k": "Too slow: the lamp bursts open!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
   "id": "5a621397",
   "k": "At half its health the Marid hides in its bottle. Stand by the bottle and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "28513f2e",
+  "k": "At half its health the Marid hides in its lamp. Stand by the lamp and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out.",
   "f": "web/js/game/raidvariants.js"
  },
  {
@@ -37635,6 +41610,11 @@
   "f": "web/js/game/shop.js"
  },
  {
+  "id": "c3f768cc",
+  "k": "For looks only. Your creature has no place for a shirt. It goes in your bag for another creature.",
+  "f": "web/js/game/shop.js"
+ },
+ {
   "id": "ef4da3ac",
   "k": "For looks only. It goes on straight away.",
   "f": "web/js/game/shop.js"
@@ -37687,6 +41667,11 @@
  {
   "id": "0850a40c",
   "k": "Your creature has wings of its own, so it can't wear things on its back. Another of your creatures can.",
+  "f": "web/js/game/shop.js"
+ },
+ {
+  "id": "ce6a680d",
+  "k": "Your creature has no place for a shirt. Another of your creatures can wear it.",
   "f": "web/js/game/shop.js"
  },
  {
@@ -38207,11 +42192,6 @@
  {
   "id": "f21e440a",
   "k": "Already looked up today",
-  "f": "web/js/game/xpline.js"
- },
- {
-  "id": "29877f37",
-  "k": "+{0} XP",
   "f": "web/js/game/xpline.js"
  },
  {
@@ -44500,6 +48480,21 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "5a636758",
+  "k": "Missed it",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "26fb2268",
+  "k": "Knew it",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "8e785964",
+  "k": "Show the meaning",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "d956b856",
   "k": "Root, grammar, usage…",
   "f": "web/js/pages/review.js"
@@ -45577,6 +49572,16 @@
  {
   "id": "62a03440",
   "k": "Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "056d592c",
+  "k": "Fill in what's missing on the ticked cards",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "e56338bd",
+  "k": "Fill in what's missing",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -47390,6 +51395,341 @@
   "f": "web/js/review/eventtime.js"
  },
  {
+  "id": "a0be9f88",
+  "k": "You're offline: this part needs the internet.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "89955b58",
+  "k": "Azure is chosen as your card voice, but its key isn't in yet.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "b133be7f",
+  "k": "the language",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "18343738",
+  "k": "Not in the built-in dictionary.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "ea56a70b",
+  "k": "The built-in dictionary isn't on this device yet. Download it in Settings → Word definitions.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "abc5c5ab",
+  "k": "No example sentence was found.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "7e973efb",
+  "k": "The AI sent nothing back for this card.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "b8912cf7",
+  "k": "There's no voice for this card's language.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "b87f6b9b",
+  "k": "It wasn't reached this time.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "a26ae13e",
+  "k": "The AI asked to slow down: waiting a little, then trying again.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "b8c9b062",
+  "k": "The AI had a problem: trying once more.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "78ac50a6",
+  "k": "The voice service asked to slow down: waiting a little, then trying again.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "dc77941a",
+  "k": "It didn't work this time.",
+  "f": "web/js/review/fillmissing.js"
+ },
+ {
+  "id": "ea99f81c",
+  "k": "From the built-in dictionary. No key needed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "8c97ee05",
+  "k": "From the built-in dictionary first, then your AI for the words it doesn't have.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "fe9bdc6a",
+  "k": "Written by your AI.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "d297ee14",
+  "k": "A real sentence that uses the word, from Tatoeba, Wiktionary or your own library, with its translation when it has one. No key needed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "281f29cf",
+  "k": "From Wikimedia Commons, one card every few seconds. A photo is kept only when it clearly shows the word, so many cards get none. No key needed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "af8a0e97",
+  "k": "Made by this computer's own voices and kept with the card. No key needed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "cf52808d",
+  "k": "This device's own voice says your cards as you play them, so there is nothing to make.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "d48dcefa",
+  "k": "Your computer makes your cards' voices by itself; they reach this device when it syncs.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "fabe2249",
+  "k": "Made with your Azure voice key and kept with the card: about {0} characters of your allowance.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "2c8d4a06",
+  "k": "Written by your AI, with its translation.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "c967601d",
+  "k": "Translated by your AI.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "32a0bb43",
+  "k": "Stopped: {0} of {1} cards were done. What was filled in is kept.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "9e8f585c",
+  "k": "None missing",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "a870886b",
+  "k": "Nothing is missing on this card.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "f63943d3",
+  "k": "Nothing is missing on these {0} cards.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "5ed65957",
+  "k": "1 card selected. Only empty parts are filled in: nothing you wrote is changed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "536f693e",
+  "k": "{0} cards selected. Only empty parts are filled in: nothing you wrote is changed.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "d2858285",
+  "k": "Fill in 1 card",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "df93893c",
+  "k": "Fill in {0} cards",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "9ff03ca1",
+  "k": "Nothing here can be filled in on this device right now.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "8f1a5a07",
+  "k": "your AI",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "f3d354c5",
+  "k": "This sends 1 request to {0} with your own key.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "f9657053",
+  "k": "This sends about {0} requests to {1} with your own key, one at a time ({2} cards in each).",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "85a1b9fc",
+  "k": "This sends at most 1 request to {0} with your own key (none if the dictionary has the words).",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "89eb8269",
+  "k": "This sends at most {0} requests to {1} with your own key, one at a time (fewer if the dictionary has the words).",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "bb43e5ea",
+  "k": "That costs less than 0.1¢.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "831b9781",
+  "k": "That costs roughly {0}.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "b392b315",
+  "k": "Nothing ticked uses an AI key.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "7b883185",
+  "k": "The voices use your Azure allowance.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "a3ed8837",
+  "k": "Tick what you want filled in.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "e5f58095",
+  "k": "Starting…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "15c90bab",
+  "k": "Looking the words up in the built-in dictionary…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "edc5653c",
+  "k": "Finding real example sentences…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "5728092b",
+  "k": "Making the voices…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "e936795e",
+  "k": "Handing the cards to the picture finder…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "90218af7",
+  "k": "Finishing…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "32f22fef",
+  "k": "Stopping after this step. What is filled in is kept.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "3a536223",
+  "k": "Stopped. {0} of {1} cards done.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "0e28f114",
+  "k": "{0} of {1} cards done.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "47ac6538",
+  "k": "Your AI was asked once.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "0bf81d4d",
+  "k": "Your AI was asked {0} times.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "324ab1bf",
+  "k": "It cost less than 0.1¢.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "9f49ded3",
+  "k": "It cost about {0}.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "b1f7de39",
+  "k": "Pictures: stopped. Looked for {0}, added {1}.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "8f624e26",
+  "k": "Pictures: looked for {0}, added {1}.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "ef208ffe",
+  "k": "Pictures: {0} of {1} looked for, {2} added. It carries on while Tamkeen is open.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "3f9efc68",
+  "k": "Pictures: looking for {0}, a few seconds apart. It carries on while Tamkeen is open.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "8871ba48",
+  "k": "Pictures: none of these cards can have one looked for (a picture needs a meaning a photo can show).",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "8114c20c",
+  "k": "Nothing could be filled in this time.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "6b052cc1",
+  "k": "1 card wasn't reached. It is as it was.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "116b197c",
+  "k": "{0} cards weren't reached. They are as they were.",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "0d050e77",
+  "k": "Stop looking",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "e4e2e9f3",
+  "k": "Couldn't be filled in",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
+  "id": "f6737348",
+  "k": "Looking at the cards…",
+  "f": "web/js/review/fillmissingview.js"
+ },
+ {
   "id": "45bb7a2d",
   "k": "Under a minute",
   "f": "web/js/review/goal.js"
@@ -47917,26 +52257,6 @@
  {
   "id": "8f0d090c",
   "k": "What does the underlined word mean?",
-  "f": "web/js/review/readcheckview.js"
- },
- {
-  "id": "8e785964",
-  "k": "Show the meaning",
-  "f": "web/js/review/readcheckview.js"
- },
- {
-  "id": "6d8c9b12",
-  "k": "Space",
-  "f": "web/js/review/readcheckview.js"
- },
- {
-  "id": "5a636758",
-  "k": "Missed it",
-  "f": "web/js/review/readcheckview.js"
- },
- {
-  "id": "26fb2268",
-  "k": "Knew it",
   "f": "web/js/review/readcheckview.js"
  },
  {
@@ -49180,18 +53500,8 @@
   "f": "web/js/trending.js"
  },
  {
-  "id": "d2eaf2aa",
-  "k": "China",
-  "f": "web/js/trending.js"
- },
- {
   "id": "094d515b",
   "k": "Taiwan",
-  "f": "web/js/trending.js"
- },
- {
-  "id": "6754fe3c",
-  "k": "Russia",
   "f": "web/js/trending.js"
  },
  {
@@ -49222,11 +53532,6 @@
  {
   "id": "37497aa5",
   "k": "Brazil",
-  "f": "web/js/trending.js"
- },
- {
-  "id": "a2b7c120",
-  "k": "Thailand",
   "f": "web/js/trending.js"
  },
  {
@@ -53847,11 +58152,6 @@
  {
   "id": "c6ff8ff1",
   "k": "Busy with Instagram already. Try again when that has finished.",
-  "f": "mobile/src/js/reels-phone.js"
- },
- {
-  "id": "e5f58095",
-  "k": "Starting…",
   "f": "mobile/src/js/reels-phone.js"
  },
  {

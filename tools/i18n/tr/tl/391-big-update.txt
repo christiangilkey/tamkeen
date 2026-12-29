@@ -1,0 +1,864 @@
+# Adventure, creatures' legends, bosses, moves, card backs, fill-in: the lines of the big update, 2026-12-29 (machine-made)
+a729dfc1	Basang sahig ng kuweba
+758500d2	Madilim na babaw
+8493a7f5	Basang lapidang sahig
+9653842e	Pulang lupa
+4a5364fe	Makinis na bato
+75a2217c	Tuyong ilog
+e19e68fb	Manipis na sapa
+9d194d88	Pulang buhangin
+c947e94a	Lapida ng patyo
+696e7970	Sahig ng templo
+9dd0136f	Sahig ng pulang kuweba
+d49a3fa3	Tagas na lawa-lawaan
+5d42c24d	Pader ng templo
+757afd86	Pader ng pulang kuweba
+de28e4d0	Hubad na lupa
+27dac88f	Bakod na natabunan ng niyebe
+cf616674	Bandilang may numero
+cbc03933	Palasong tisa
+01e833e2	Puno sa bangin
+f110fea5	Batang puno sa bangin
+f8865a98	Pilipit na puno
+e81d7363	Palumpong ng sage
+e7df4172	Tuyong palumpong
+c74e299e	Matinik na halaman
+9eb867ad	Tuyong tambo
+5b738bc5	Tulis na bato
+c4b35235	Mga tulis na bato
+89993efa	Batong nakabalanse
+cfa805d6	Arkong bato
+d28c9785	Pulang malaking bato
+de6e9751	Pulang bato
+730d0d4f	Mababang pulang bato
+c6d67e61	Tulos ng babala
+c5043e3c	Lumang buto
+747c7d53	Sirang bagon
+3caae3b8	Gulong ng bagon
+e2f5e65c	Tumpok-bato sa daan
+84cfd0ca	Pulang estalagmita
+4d573114	Bumagsak na bubong-bato
+d435e12f	Tuyong ugat
+3772e22c	Inukit na poste
+f0149be5	Mangkok-ilawan
+e451721e	Bumagsak na bloke
+20b768dc	Putol na haligi
+0cfc8f27	Matagal nang malamig na kampo
+d4cbadf5	Siga ng templo
+4a8f1e63	Bangang luad
+46672fcc	Upuang bato
+905c5221	Ang dambana sa templo
+103d0b0a	Poste sa daan
+57421536	Tumpok-bato sa niyebe
+a30ffae7	Batong-pananda, burado na ang pangalan
+8312ffdd	Ang pananda ng daanan
+6ac16b78	Batong may niyebe sa tuktok
+57033862	Batong istante na may niyebe
+5a02e1ee	Malaking batong may niyebe
+76ce5b46	Nagyelong palumpong
+045dcd26	Pinong may yelo
+5f82f1df	Sprus na may yelo
+51b89bf0	Nabaong abeto
+34534d2c	Punong balot ng yelo
+96343d78	Batang punong may yelo
+b49ab4fd	Trosong may yelo
+420c8573	Cíbola
+0e4b248e	ang lungsod na hinanap nila pero hindi natagpuan
+2871d365	hangin sa bangin, manipis na sapa sa mga bato
+df904d33	Mataas na daanan
+48eb92b4	ang daang binabaan ng hamog
+7033737a	hangin sa daanan, niyebeng dumudulas sa sanga
+e39f9c57	Sunod-sunod na epekto
+b885e31b	Mag-iwan ng bakas sa isang galaw, saka pasabugin gamit ang iba.
+43192410	Hiniram na Lundag
+cfde09e1	Babagsak siya sa tilamsik ng tinta sa puwesto mo. Umalis sa bilog, at isipin kung sino ang gumawa nito dati.
+6197a658	Hiniram na Palaso
+efc30683	Lumilipad ang tinta sa linya papunta sa iyo. Umalis, o alalahanin kung ano ang pumipigil sa palaso.
+7bbd0834	Patay Ilaw
+775513d2	Umaapaw ang tinta sa buong bulwagan, maliban sa may banga pang nagliliwanag. Pumunta sa liwanag nito.
+64ffe99a	Alam mo iyon. Lumipad pauwi ang isang salita!
+40b07998	Tumutubong Kristal
+08255c6d	Tumutubo ang kristal sa linya papunta sa iyo. Umalis, o talunan.
+babc3885	Pakawalan ang Dilim
+c05b1a9c	Bumubukas ang talukab at tinatakpan ng dilim ang sahig, maliban sa paligid ng ilaw. Pumunta sa ilaw.
+16458543	Ligtas sa liwanag, at nabibiyak ang talukab nito!
+46419853	Nagliliyab na Lundag
+b75d6820	Lulundag siya sa puwesto mo. Umalis sa bilog: tumayo muna sa singaw, at doon siya babagsak.
+38ac421d	Nahuhulog na Baga
+b2f4cf8b	Bumabagsak ang baga nang pabilog sa paligid mo. Umalis sa mga ito.
+8f27db0f	Pinatay ng singaw ang apoy niya. Ngayon na!
+8d4296fa	Palaso ng Ilawan
+2b9c9eb3	Maghahagis siya ng palaso sa linya. Sasaluhin ito ng tungkod at ibabalik sa kanya: tumayo sa likod nito.
+900d54ab	Tinawag na Kidlat
+037c420e	Bumabagsak ang kidlat nang pabilog, isa sa iyo. Umalis.
+eedda964	Inihagis na Tungkod
+8c07c7f7	Maghahagis siya ng tungkod na bakal sa puwesto mo. Umiwas: mananatili itong nakatayo at sasalo ng palaso.
+c4bfe22f	Ibinalik ng tungkod ang palaso niya! Pumunta sa likod ng iba.
+67d4ec79	Mabigat na Padyak
+19c03050	Itataas nito ang mahabang biyas sa ibabaw mo, saka ibabagsak. Umalis sa marka, at mag-ingat sa bitak na lampas dito.
+d8de8fb5	Bitak sa Lupa
+49dd44d8	May bitak na tumatakbo mula sa padyak. Talunan, o umiwas sa gilid.
+a59d2574	Mahabang Walis
+9186579d	Iaatras nito ang isang biyas at hahatakin nang mababa sa harap nito. Talunan, o umatras.
+c0e3f1f3	Gumugulong na Plato
+dcdda23d	Tatanggalin nito ang plato sa dibdib at pagugulungin sa linya. Talunan o umalis: babalik din ito sa parehong daan.
+0ab9a8de	Balik ng Plato
+a6739c7c	Bumabalik ang plato sa dinaanan nito. Lumayo sa linya.
+e85d0427	Gumugulong na Hagdan
+5ccb33fd	Dalawang hagdan ang mapuputol at gugulong, malalaking bloke muna. Tumayo sa pagitan, o lumabas nang tuluyan.
+d8f5dc26	Lumiwanag ang mga lumang salita. Basahin mo ang mga ito sa kanya!
+c9d56f22	Narinig niya ang bawat salita. Makakapagpahinga na siya.
+a8727fa2	Makakapagpahinga na siya.
+058c0f46	Bulag na Bagsak
+60456217	Babagsak ito kung saan ka huling narinig. Huwag ka nang nandoon.
+b476f2de	Bulag na Sugod
+d6e83bbd	Susugod ito sa linya papunta sa huling tunog na narinig. Umalis sa linya, o talunan.
+a279230f	Naghahanap na Bulong
+156818c5	Nawala ka nito, kaya may singsing ng salitang kumakalat para kapain ka. Dumaan sa puwang, o talunan.
+7a5c32f8	Hindi ka nito nakikita, naririnig lang. Umatake, saka lumayo!
+f4722da4	Lundag sa Kalahati
+78e1efdb	Lulundag ito lampas sa iyo papunta sa kabiyak. Umalis sa gitna nila at magkakabanggaan sila.
+f1479de8	Isang Mahabang Bisig
+35983447	Hampas ng mahaba nitong bisig. Umatras, o umikot.
+857bdf47	Patak ng Hamog
+580492e6	Bumabagsak ang hamog sa malalaking patak, isa sa iyo. Umalis.
+c861c0a4	Nagkabanggaan sila. Ngayon na!
+6e9d7fe5	Burahin
+495b28ee	Binubura nito ang sahig na kinatatayuan mo. Umalis, saka bumalik sa puwang: aalingawngaw ang isusulat mo roon.
+30830284	Hampas-Pababa
+4e9173b0	Iaangat nito ang tiklop na kinatatayuan mo at ihahampas. Lumipat sa ibang tiklop, saka sumulat sa binura nito.
+973df7a2	Umaalingawngaw ang salita mo, at nasulat nang dalawang beses!
+9195f0fa	Sarili Mong Tira
+ffbe56f5	Ibinabalik niya ang atake mo sa isang linya. Umalis.
+3f17721b	Sarili Mong Sugod
+1d3f7f02	Sumusugod siya gaya ng pagsugod mo. Umalis sa linya.
+5017bb2b	Sarili Mong Walis
+0f681819	Humahampas siya sa harap gaya mo. Umatras, o pumunta sa likod niya.
+67db5928	Sarili Mong Lundag
+50621ea9	Lulundag siya sa puwesto mo. Umalis sa bilog.
+db48a4e1	Matinik na Palumpong
+a6c66bc6	Palumpong lang pala, at sumasabog ng tinik. Lumabas sa bilog.
+373fab37	Kabisado na niya ang atakeng iyan. Sumubok ng iba.
+df06cf5a	Tinitigan ka niya, at naging ikaw!
+f0d2f672	Dalawa na kayo!
+fb44a779	Dalawa na kayo! Ang palumpong lang ang may anino. Siya ang isa pa.
+1f548ef4	Nahanap mo siya! Ngayon, habang nahihilo!
+d21e46ab	Palumpong lang! Siya ang walang anino, at may tutubong tinik.
+d6c30192	Lumabas ang tunay niyang mukha. Tirahin na!
+a08ed478	Binagsak na Pinto
+00642bb3	Iaangat nito ang pinto at ibabagsak sa puwesto mo. Umalis sa bilog.
+a64a0b49	Gumugulong na Bariles
+3c1c616c	May bariles na gumugulong sa linya papunta sa iyo. Umalis, o talunan.
+bdac0887	Tulak-Kalasag
+dd5d4299	Itinutulak nito ang kalasag sa harap. Umatras, o umikot.
+2b3cec73	Sirang Alarma
+b18c2591	Bumubuga ng ingay ang busina sa harap. Umiwas sa gilid.
+bef070cc	Tumatalsik na Kislap
+af9a782c	Tumatalsik ang kislap nang pabilog, isa sa iyo. Umalis.
+5c7e9cbc	Takot na Pagputok
+2ac53fe4	Sa sobrang takot, puputok ito. Lumabas sa bilog, o tumalon.
+8cc39da8	Natanggal ang isa! Sa susunod naman.
+e3d3e9bb	Lundag sa Dalampasigan
+500bfe38	Sisisid ito, saka lulundag sa puwesto mo. Tumayo sa tuyong buhangin at umalis sa bilog: hindi ito makababalik nang mag-isa.
+c28dd86c	Napadpad ito sa buhangin. Ngayon na!
+8b89778f	Buksan ang malaking baul · {0} titik + 1 card
+8d48862e	Basagin ang selyo ng silid-yaman · 1 card
+b64e856d	Sumagot sa dambana ng salita · 1 card
+e33aab41	Basahin ang lumang sulat · 1 card
+da5bd307	Umupo sa mga mangkok
+1d234920	Tingnan ang puwesto
+31c6e4fe	Nakataas ang kalasag: sumagot ng isang card para buksan ang malaking baul.
+04316324	Nakataas ang kalasag: sumagot ng isang card para basagin ang selyo ng silid-yaman.
+33ac6ff3	Nakataas ang kalasag: sumagot ng isang card sa dambana ng salita.
+aa828649	Nakataas ang kalasag: basahin sa kanya ang mga salita.
+f8720593	Sumagot ng {0} card, at sa iyo na.
+d3fba343	Puwesto: sumagot ng {0} card
+0384d608	Puwesto: {0} sa {1}
+ea4f8264	Yumuyuko ito para marinig ka.
+78baebfc	Apoy
+4d78ec7d	Ugat
+45bfc012	Kislap
+f43978bd	Langis
+2baefb43	Ang simpleng atake ay ikinakalat ang nasa kalaban sa iba pang malapit.
+7ff440de	Liyab
+dddd8df1	Langis at apoy: sumasabog ang apoy, at tuloy ang pagsunog.
+67498295	Kuryente
+3c60cf60	Tubig at kislap: tulala, at tumatalon sa bawat basang kalaban sa malapit.
+dfe39b5b	Tubig at apoy: ulap. Ang mga kalabang nasa loob ay sasablay sa susunod na atake.
+d64aa207	Alikabok at tubig: putikang nagpapabagal sa dumadaan.
+745b5a48	Salamin
+bcf7adbf	Alikabok at apoy: marupok. Mas malakas nang kalahati ang susunod na tama.
+2a88a40d	Ugat at tubig: pinipigil ng ugat ang bawat kalaban sa malapit.
+3cc9f244	Sunog sa damuhan
+fb853403	Ugat at apoy: tumatawid sa dalawang pinakamalapit na kalaban.
+b6248223	Silaw
+393b075a	Langis at kislap: nasisilaw ang mga kalaban sa malapit.
+2c7e55c8	Alkitran
+e335ac8c	Langis at alikabok: malagkit na tagpi na pinakamatagal magliyab.
+35780b1b	Tulungang makaalala si {0} · 1 card
+6fc9c61a	Tulungang makaalala si {0} · {1} card
+3a738cc1	Nakataas ang kalasag: bawat card na sagutin mo ay nagbabalik ng isang salita kay {0}.
+8cc282e0	Sumagot ng {0} card para ibalik ang mga salita.
+3cbbb4ba	{0} sa {1} salita ang nakabalik
+463208b5	Kasama mo si {0}: sumusugod at nanghahampas ng sagwan ng tinapay.
+7b1e05bf	Kasama mo si {0}: tumitirador ng bato mula sa likod mo.
+64946c1f	Kasama mo si {0}: ang maliwanag na parol ay nagpapasablay sa kalaban at nagpapakita ng nakatago.
+692652e3	May kumakatok sa ilalim ng lupa. Tumigil sa ibabaw nito para humukay.
+ca472271	Isang Muffle sa hawla.
+cc70d0de	Isang Muffle sa hawla. Talunin ang mga bantay.
+ac935ac8	Si {0} ito, pero wala na ang mga salita.
+cba7a889	Wala na ang mga bantay. Nalimutan ni {0} ang salitang nagbubukas sa hawla.
+285e9afd	Naalala ni {0} ang daan pauwi, at iniwanan ka ng {1} nakalas na titik.
+88c83aa4	Till
+a6d41fac	Biel
+7d2eea36	Siraj
+4dfb5ceb	Bagong likod para sa mga battle card mo: {0}. Isuot sa Bihisan.
+fac54525	1 totoong card ang nasagot
+027e5c2c	1 kalaban ang natalo
+fe017c7a	1 nakalas na titik na lang
+bebe2fd8	1 nakalas na titik
+bbba8413	Natagpuan
+45ca0355	Umatake pa rin
+fbef767d	Lumayo
+46c3c73c	Saang atake ito ilalagay?
+a7e1acca	Nananatili ito sa puwestong ito kapag nagpalit ka ng nilalang.
+e34edbcc	May dumating na munting ilaw. Sundan ito.
+5325cf8e	Hindi pa: sandali lang.
+2c257b65	Nasilaw: sumablay!
+328a0ad9	Pababa sa palapag sa ibaba.
+2d048bc6	Paakyat ulit.
+b5adcf26	Sinasara ng hamog ang daan.
+a360f883	Dumating na si {0}, “{1}”!
+c9b95815	Bagong sunod-sunod na epekto: {0}
+95c05077	Handa?
+cb8e4bf7	Hanapin ang Batong Daan
+ce934f81	Ang ibabang galeriya
+32266e23	Ang lawa sa ibaba
+d49156dc	Pababa sa lawa sa ibaba.
+bc22d980	Ang lubog na bulwagan
+e4003b8f	Pababa sa lubog na bulwagan.
+e2233d17	Ang galeriya ng pagbasa
+805ef84c	Paakyat sa galeriya ng pagbasa.
+15803d9d	Pababa ulit.
+67e29020	Nasa palapag sa itaas ang Batong Daan.
+574a6121	Nasa palapag sa ibaba ang Batong Daan.
+be53ed60	Cantero
+fe26c166	Canto
+db9e375d	El Testigo
+0b2f02d3	ang saksi
+dc9f7d8c	ang kantero
+dfd05375	piraso ng bato, o isang awit
+cc1aa9cd	Kamaong Bato
+4bab07d9	Iwinawasiwas nito ang malaking bisig sa harap. Talunan, o umatras.
+29cc3dd6	Inihagis na Bisig
+ba95e6f6	Hinuhugot nito ang sariling bisig at ihahagis sa iyo. Umalis sa marka; saka tumabi sa bisig, para hindi na niya mabawi.
+ca1a432a	Bagsak-Katawan
+2be01f1e	Wala nang bisig kaya tatalon at babagsak nang dapa. Tumalon pagbagsak nito, o lumayo.
+24db0f6f	Lukso ng Piraso
+60e4474a	Lumulukso sa iyo ang putol na piraso. Umiwas.
+22ca08d8	Pabigat na tingga
+9b9a80bb	Isang atake ang 25% mas malakas
+e8aeac26	Galing sa lambat sa pantalan. Kung saan nakatali, doon tatama.
+5d24be45	Nakapulupot na spring
+15f7ee26	Isang atake ang 25% mas mabilis maging handa ulit
+78932cf9	hintay × 0.75 bawat kopya
+4a7f0b29	Galing sa lumang orasan ng kuta. Hindi rin ito makapaghintay.
+f7a4b23b	Langis ng ilawan
+47ec0a12	Isang atake ang nag-iiwan ng langis sa kalaban. Apoy ang magpapasiklab
+7e36da59	Huling laman ng lata ng tagasindi. Matagal na itong naghihintay ng apoy.
+dff9006c	Kawil
+ae2ccba1	Isang atake ang humihila sa mga kalaban sa malapit papunta sa tinamaan
+1160f552	Binaluktot na letrang J. Hindi ito naging magaling sa pangingisda.
+8ba451b3	Bawat lapag ay nag-iiwan ng ilaw nang 4 s; sasablay ang susunod na atake ng kalabang nakatayo rito
+448ca961	Kopa ni Jamshid
+f9a37e98	Mas malayo nang doble bago magparamdam ang mga gamit, at lumalabas sa maliit na mapa ang mga lihim sa malapit
+307ac430	Tumingin sa kopa niya ang matandang hari ng mga kuwentong Persiano at nakita ang buong mundo. Mga isang milya lang ang kaya nito.
+4409ba82	Takip ng ilawan ni Marid
+ef6b0ee2	Nakikinig pa rin ang bagyong nasa loob.
+cafc2e2b	Pintong bato sa pagitan ng dalawang poste. May asul na ilawang nagniningas sa isa. Nawala ang ilawan ng isa.
+b7231b44	Nagniningas na ulit nang asul ang dalawang ilawan, at bumukas ang pintong bato.
+71f9da0e	Posteng may walang lamang kawit, dating may kampana. May bakas ng kuko paakyat sa bato sa likod.
+c325548b	Tumunog ang kampana. Sa gilid sa itaas, dumulas ang niyebe sa isang maliit na pinto!
+3a674ea4	Mga mangkok na nakapabilog, umuusok pa. Walang tao rito. May tumatawa.
+850ac413	Kapag suot mo ang sombrero, nakikita mo sila! Gusto nilang makipagpalit.
+fe0ae116	Bukal na naging madilim at mapait. May kurbadong butas sa gilid nito.
+cd2f9d2e	Kasya ang sungay, at lumiwanag ang tubig. Uminom ang buong team at gumaan ang pakiramdam.
+0c5e1ae4	Malaking balangkas ng tambol na walang balat, sa bilog ng mga sunog na bato.
+280e4872	Dumagundong ang tambol, at sumagot ang kulog. May bumababa sa bilog!
+97d2c73b	Lumayo ang kulog. Dalawang malaking baul ang nakatayo sa tinamaan!
+8e2840b7	Bilog na lawa-lawaan na walang tigil sa pagpuno: may tubig na pumapasok sa butas sa gilid.
+f268367e	Kasya ang pasak. Lumubog ang tubig, at puno ng nakalas na titik ang ilalim!
+698d3ef9	Mababang pintong bakal na may dalawang susian, isa sa bawat dulo.
+7cfea989	Sabay na umikot ang dalawang dulo. Sa likod ng pinto, may daang tuloy: hihintayin ka nito pagkatapos ng Batong Daan.
+dfa8116c	Sabay na umikot ang dalawang dulo. Sa likod ng pinto: isang lumang bodega!
+1c675a8e	Ang lungsod na hinanap nila.
+c36524d8	Ang daang binabaan ng hamog.
+c9ce63a7	Amphisbaena
+6778e728	Dobleng susi
+813f0880	Berdeng susing may ngipin sa magkabilang dulo! May binubuksan itong may dalawang kandado.
+4bb65a98	Daluhong
+1382196c	Tuwirang tutuklaw ang gising na ulo. Umiwas, o lumukso.
+14b34a5d	Walis ng Ikid
+b3162e47	Nagwawala ang gitna nito. Lumayo sa mga ikid habang dumadaan.
+2f4d0c00	Malamig na Kamandag
+c1ba2aa9	Dumudura ang gising na ulo. Umalis sa mga marka.
+48fa575b	Gulong-Singsing
+a1e299a8	Kinakagat nito ang sariling leeg at gumugulong. Umalis sa linya: hihinto ito na ang tulog na ulo ay nasa tabi mo.
+b948eed1	Umikot at tirahin ang tulog na ulo: magigising ito at kakagatin ang isa!
+98e9e5fc	Sipain ang isda sa bibig nito, saka umalis sa sahig ng lawa!
+aeeb81ca	Berberoka
+77f663f0	Pasak na tambo
+ec237196	Pasak na hinabing tambo, tumutulo pa! Kakasya sa bilog na butas.
+ce449257	Sampal ng Putik
+31d18b67	Bumababa ang mahaba at basang bisig sa tabi nito. Umatras, o lumukso.
+342f6b95	Hagis ng Putik
+93399619	Naghahagis ito ng putik. Umalis sa mga marka.
+77daeceb	Ang Baha
+24592723	Bumubuga ang lahat ng tubig na ininom nito sa sahig ng lawa. Umalis doon; lumukso kung huli ka na.
+f9042d96	Bluecap
+6569d845	Asul na parol
+277c0612	Ilawang asul ang ningas! Gusto nitong tumabi sa kauri nito.
+468fa3ec	Takbo ng Batya
+86a89a59	May punong batyang gumugulong mula sa ilawan. Umalis sa linya, o talunan.
+cb129b08	Hagis-Piko
+9ff5ca8b	Umiikot na lumilipad ang mga piko. Umalis sa mga marka.
+cf2af0a5	Kumakatok muna ito: lagi itong nagbibigay ng babala. Saka babagsak ang bubong sa mga marka.
+afddf095	Nagtatago ang apoy sa mga ilawan. Tamaan ang asul, at mamamatay ang ilawang iyon!
+11bced93	Madilim na ang lahat ng ibang ilawan. Wala na itong mapupuntahan. Ngayon na!
+a0e30490	Dahu
+24b44fba	Kampana sa gilid
+60507800	Yuping kampana ng kambing! Isabit sa tamang lugar at tutunog ulit.
+2de0419f	Sugod-Singsing
+f3c2c976	Iiwan nito ang bilog at tatakbo sa gitna. Umalis sa linya, o talunan.
+abb67afc	Sipa-Bato
+ae2224cd	Sumisipa ito ng bato papasok habang tumatakbo. Umalis sa mga marka.
+5650f6a8	Hindi ito makaliko. Tumakbo palabas ng bilog niya!
+3912d1b0	Sinubukang lumiko, at binigo ng maiikling binti. Ngayon na!
+ff30710d	Karkadann
+0feebb74	Putol na sungay
+0454d978	Dulo ng malaking sungay! Nililinis daw nito ang maruming tubig.
+223df404	Sugod-Sungay
+a52aeafa	Ibinababa ang sungay at sumusugod nang mahaba at tuwid. Umiwas na may nakatayong bato sa likod mo.
+af94a3b4	Tatayo ito at babagsak nang malakas. Umatras, o lumukso.
+0abedf7a	Kayod-Lupa
+98eed2a3	Kinakaladkad ang sungay at naghahagis ng mainit na bato sa harap. Pumunta sa tagiliran niya.
+8fa098ae	Pabagsakin sa kanya ang mga nakatayong bato: pasugurin siya sa mga ito!
+ae60d41c	Dokkaebi
+17ad4dd7	Kui
+153e4609	Kakaibang sombrero
+00dda935	Kakaibang lumang sombrero! Isuot mo, at makikita mo kung sino pa ang nagtatago.
+3761ad0e	Tambol na balat
+467a4ee0	Tambol na balat na abuhing asul! Sinasagot ito ng kulog kung saan.
+0573713b	Hagis na Di-Kita
+8b79eca2	Umaabot sa iyo ang bakas nito at nanggagagap. Lumabas sa bilog: matutumba ito, at gugulong ang sombrero.
+a95c9e43	Tawag-Bato
+60f2ce42	Kumakatok ito sa lupa, at tumatalon ang mga bato. Umalis sa mga marka.
+689675a0	Hampas-Pamalo
+d8e2618e	Hinahampas nito ang sinumang nasa pagitan niya at ng sombrero. Lumabas sa bilog.
+18f6ae66	Lundag-Kulog
+ec43e037	Lulundag ito sa marka. Umalis, at maghandang tumalon pagbagsak nito.
+d9b431b5	Singsing-Tambol
+165a922a	Bawat lapag ay nagpapadala ng kulog sa lupa. Huwag padikit.
+a760edc5	Atungal ng Ulan
+1992267b	Pinupuno nito ang dibdib at umaatungal ng ulan. Talunan, o pumunta sa gilid niya.
+51c193e9	Tawag-Ulan
+85c63ef2	Tinatawag nito ang bagyo. Umalis sa mga marka.
+6cd8186c	Apakan ang pinakabago nitong bakas, umiwas, at kunin ang sombrero!
+6b057eb1	Kulog ang hakbang nito. Dapat nasa ere ka tuwing darating ang singsing!
+09005a9a	Kulog ang hakbang nito. Lumusot sa puwang ng bawat singsing!
+44a6ea04	Alicanto
+a07d2b2b	Gintong balahibo
+7fe5c784	Gintong balahibo! Mas kumikinang ito malapit sa nakatago sa bato.
+5f7d6c51	Sugod-Ginto
+dfe2f240	Ibinababa ang ulo at tuwid na sumusugod sa iyo, nakabuka ang pakpak. Talunan o umalis sa linya.
+598bb3e3	Pagaspas
+9fc98e9b	Pinapagaspas ang dalawang pakpak at itinatapon ka. Talunan, o pumunta sa likod.
+62f0c81a	Dura-Mina
+1ccc4f9e	Sa sobrang busog, umuubo ito ng mainit na mina sa ere. Umalis sa mga marka, saka tirahin habang gumagapang.
+a4bddeb4	Gutom ito. Hayaang kumain hanggang halos hindi makalakad!
+cf2876bf	Sobrang dami ng kinain para makatakbo. Ngayon na!
+7b41122e	Ginulat mo ito palayo sa ginto. Hayaang kumain!
+2c055121	Nagbabayad sa puwesto
+57ad440e	Ibinabalik ang mga salita ng Muffle
+463d4550	Nabili na!
+a90cf3d3	Nakabalik na ang mga salita.
+c6298ff8	Na-save ang run. Ituloy sa Labanan, sa ilalim ng Pakikipagsapalaran.
+48479bfa	Hindi maibalik ang lugar na ito gaya ng iniwan mo, kaya uulit mula simula. Sa iyo pa rin ang lahat.
+397514b9	Itinuloy sa ibang lugar ang run na ito. Ituloy ito sa Labanan, sa ilalim ng Pakikipagsapalaran.
+2d058b25	Gising na ang bantay
+fd267fba	Sa simula nito
+2aac3bfc	Na-save na. Puwede kang bumalik at magpatuloy kahit kailan.
+3b60b11d	Umalis at i-save
+21eb7eff	Tapusin ang run
+86c68c1c	Tapusin ang run?
+e8325aea	Hindi na ito maitutuloy. Nasa Aklat ng Item pa rin ang nakita mo, at bilang pa rin sa mga salita mo ang mga card na sinagot mo.
+3ad8e363	Magsimula ng bagong run?
+2ae024ae	Matatapos ang naka-save mong run.
+b60f391b	Ituloy ang run
+fbe66179	Na-save ng mas bagong bersyon
+7a0d4664	Na-save ang run na ito ng mas bagong bersyon ng Tamkeen. I-update ang app para maituloy.
+bab4a71a	Ulitin ang lugar na ito dala ang lahat ng gamit mo
+3e8e0342	Apat na batong selyo, at lapidang nakaukit ang ayos. Hipuin sa ayos na iyon.
+d0d2fa1c	Umilaw ang batong selyo.
+98251cc8	Hindi pa iyan ang susunod. Tingnan ang lapida at sumubok ng iba.
+b8908abc	Umilaw na ang apat na selyo. Gumiling ang bato, at bukas na ang pinto ng silid-yaman.
+d8068756	Malamig na kampo, matagal nang iniwan. May naghanap sa lugar na ito.
+1496a295	Sa ilalim ng kumot: isang bayong, at mapang may marka ng templo.
+1cd1e580	Pintong may hukay na hugis balahibo. May dapat ilagay roon.
+e63b16b6	Kasya ang gintong balahibo. Bumukas ang pinto.
+28832c8b	May mga tagak na umiikot sa isang puwesto sa dalampasigan.
+3488f03c	Umiikot ang mga tagak sa mismong itaas mo.
+fbd897c4	Nagkalat ang mga tagak. Bayong pala ang iniikutan nila.
+850e0634	May nagsindi ng ilawan sa dalampasigan.
+17d1e47c	Tahimik na nagniningas ang ilawan. May nasa ilalim.
+f7895d93	Sa tabi ng ilawan: isang bayong, iniwan para sa darating.
+6ba161aa	May talulot na pabilog na nalalaglag sa hardin.
+f0895927	Nalalaglag ang talulot sa paligid ng puwestong ito.
+3624a2ba	Sa gitna ng bilog ng talulot: isang bayong.
+0b9ff37c	May mga palakang nagsimulang kumanta sa hardin.
+f671443d	Ang ingay ng mga palaka rito.
+9c4fff22	Tumahimik ang mga palaka. Nakapaligid pala sila sa isang bayong.
+48d0b87a	May ilawang sumindi sa daanan: senyas ng manlalakbay.
+bd8a5414	Umuugoy sa hangin ang ilawan. May nasa ilalim.
+fd91dfb5	Sa ilalim ng ilawan: isang bayong, iniwan para sa susunod.
+7457ada8	May gumagalaw sa ilalim ng niyebe sa daanan.
+65fac51b	Gumagalaw ang niyebe rito.
+b44cbd07	Nalaglag ang niyebe sa nakabaong bayong.
+b16b08c0	Kumislap ang ginto sa bubong ng templo. Tumama ang liwanag sa bangin.
+ec031c64	Maliwanag sa gintong ilaw ang lupa rito.
+118a14d6	Kung saan tumama ang gintong ilaw: isang bayong.
+5ee53c79	Anino ng malaking ibon ang umiikot sa isang puwesto sa bangin.
+beef67b1	Dumaan ang anino sa mismong itaas mo.
+a4d84e25	Dumulas palayo ang anino. May bayong sa iniikutan nito.
+59f9c56d	Ibinaling ng lumang estatwa ang ulo. Ano ang tinitingnan nito?
+7db774b0	Ito ang binabantayan ng estatwa: isang bayong!
+fc6c2157	Bilog ng mga bakas, malalim. May umikot sa batong ito, nang paulit-ulit.
+0560357f	Umiilaw ang mga bakas habang naglalakad ka.
+9bf05375	Tatlong ikot, at ibinigay ng bato ang bayong nito.
+fd0deab5	Isang buko, saradong-sarado. Parang nakikinig kapag sumasagot ka ng card.
+6e7bb002	Bumuka pa nang kaunti ang buko.
+8801c3e0	Bumukadkad ang buko: may bayong sa loob!
+f971dc8a	Gumiling pagilid ang bato. May silid sa likod!
+e9f8dc32	Lumang karatulang may pala, at isang salita.
+7653eec5	Tama ang pala: may bayong na nakabaon dito!
+30c0ed67	Puwesto ng Dokkaebi
+9555b58c	Ayun: ang Batong Daan!
+c59dc99b	Lumang mga bato sa daan. Tumatakbo sa unahan ang liwanag nila.
+d25df6e8	Lumalakas ang ugong ng Batong Daan. Sundan ang tunog.
+f988386c	Nasa mapa mo na ang Batong Daan.
+a1d0b978	"{0}!" Itinuturo ng Muffle ang daan.
+1e45429a	"{0}!" ({1}) Itinuturo ng Muffle ang daan.
+2d2b547e	Wala rito. Sabi ng karatula: {0}.
+16a96d1d	Wala rito. Ang {0} ay {1}.
+7ce3a942	May natutulog pala roon!
+c68c458c	May salitang nakakayod sa pader: {0}.
+6336598b	May salitang nakakayod sa pader: {0}. Ibig sabihin, {1}.
+4aa42c8d	Puwestong nakababa ang takip. May tao sa loob, pero walang sumasagot.
+7d76cc1e	Sa puwesto, kumalampag paakyat ang takip.
+7a8a358a	Sa likuran mo, may takip na kumalampag paakyat.
+6a516674	Mainit na sabaw: gumaan ang pakiramdam ng buong team.
+edd1574a	Palitan
+ad5a3e80	Kukuha sila ng isa sa iyo at bibigyan ka ng iba. Isang palit, saka sila aalis.
+bd5b9829	Tig-isa. May {0} kang nakalas na titik.
+91bb622f	Mainit na sabaw
+37f4bdae	Babalik agad ang {0}% ng buhay ng buong team
+915a9fad	Para sa {0} + {1} card mo
+c0a12043	{0} titik + {1} card · kulang pa ng {2} titik
+862e637d	{0} titik + {1} card
+d2eb596f	Tirang latigo
+13515d20	Tirang padyak
+30e76f8b	Tirang kuryente
+a7297562	Tirang alon
+f625f8d8	Tirang laho
+ab2fca2c	Tirang lukso
+13b2586a	Tirang anod
+f958f54b	Hagis-ikot
+404a9bcd	Ipon-bola
+3312426f	Buhat-bola
+0cb9f29d	Tawag-langit
+c6acb7f9	Bayo sa lupa
+bf2a2c5d	Atras-dulas
+88fafc4b	Walis-pamaypay
+1142c25d	Walis-buga
+8bf13cba	Sambulat
+537612eb	Lapag
+d0b7d9c9	Ituloy ang run · {0}
+0fb032e2	May libreng atakeng naghihintay
+d4ae2846	1 card ang nasagot sa laban
+b964eafe	Persia, ang Iran ngayon
+ba3e296b	Ang huma ang pinakamapalad na ibon sa mga lumang kuwentong Persiano. Hindi ito lumalapag: buong buhay ito sa napakataas kaya walang nakakakita nang malinaw. Kapag dumaan sa iyo ang anino nito, paparating ang suwerte, at ayon sa isang kuwento, magiging hari ka pa. Sa ilang bersyon, nagiging abo ito tuwing ilang daang taon, saka bumabangon na parang bago.
+edfb99d7	Taglay ng Huma mo ang apoy mula sa mga kuwentong iyon. Di gaya ng ibon sa kuwento, lumalapag ito para sa iyo.
+07b147c4	Ang Pyrenees, Catalonia at Andorra
+e713af61	Sobrang liit ng mga minairon, libo-libo ang kasya sa isang lalagyan ng karayom. Buksan mo at lalabas silang sumisigaw: ano ang gagawin namin, ano ang sasabihin namin? Dapat may nakahanda kang trabaho, dahil kung wala, babalingan nila ang may-ari. Ayon sa isang kuwento, may nataranta at inutos na itambak ang lahat ng bato, kaya may malalaking tumpok ng bato sa ilang bahagi ng Pyrenees.
+5425ceb1	Ipinagpalit na ng sa iyo ang lalagyan ng karayom sa headphones, pero naghahanap pa rin ng gagawin.
+8badc8f9	Asturias, hilagang Spain
+84fe2f15	Ang cuélebre ay may pakpak na ahas na nakatira sa mga kuweba at bukal at nagbabantay ng nakatagong ginto. Habang tumatanda, kumakapal ang kaliskis, hanggang lalamunan na lang ang puwedeng masaktan. Nag-iiwan ng pagkain ang mga taong malapit para hindi ito magalit. Ayon sa isang kuwento, kapag sobrang tanda na, lumilipad ito sa malayong dagat at binabantayan ang kayamanan sa ilalim.
+4ef4f7ae	Ang mga pakpak at mahabang pulupot na katawan ay gaya mismo ng sinasabi sa mga lumang kuwento.
+fd5baf70	Ang Lambak ng Mexico
+2709a601	Totoo ang isang ito. Galing ang axolotl sa mga lumang lawa kung saan nakatayo ngayon ang Mexico City, at Nahuatl ang pangalan nito, ang wika ng mga Aztec. Karamihan ng salamander ay lumalaki at lumalakad sa lupa, pero ang axolotl ay pinananatili ang hasang ng pagkabata at sa tubig nakatira habang buhay. Kaya pa nitong patubuin ulit ang naputol na paa. Kakaunti na lang ang ligaw, sa mga kanal ng Xochimilco.
+8abb1611	Totoo rin ang mabalahibong hasang. Imbento lang ang kapangyarihan nito sa laban.
+0e5b1a9e	Orkney at Shetland, Scotland
+b59703bd	Sa dagat, poka ang selkie. Sa lupa, puwede nitong hubarin ang balat at sumayaw sa buhangin bilang tao. Ayon sa isang kuwento, may lalaking nagtago ng balat ng isang selkie, kaya napilitan siyang manatili, at nanirahan siya rito nang maraming taon. Isang araw, nakita ito ng isa sa mga anak. Tumakbo siya sa dalampasigan, at maya-maya, isang poka na lang sa mga alon.
+e27639dd	Suot ng sa iyo ang balat-poka nito, kaya makababalik ito sa dagat kahit kailan.
+d3258433	Kumamoto, timog Japan
+ec160a95	Noong tagsibol ng 1846, gabi-gabing may liwanag sa dagat sa timog Japan. Pumunta ang isang opisyal para tingnan, at umahon ang nilalang na may mahabang buhok at tuka. Amabie raw ang pangalan niya, at hinulaan niyang anim na taong masagana ang ani. Kapag may sakit na dumating, sabi niya, iguhit ang larawan niya at ipakita sa iba. Ikinalat ng isang pahayagan ang kuwento, at noong 2020, iginuhit siya ulit ng mga tao sa Japan.
+4c42c341	Galing sa kuwento ang tuka. Ideya namin ang dikya.
+edf7b21f	Hilagang India at ang Himalayas
+211a2b1a	Totoong bagay ang kasturi: salitang Hindi ito para sa musk, matapang at matamis na bangong gawa ng musk deer sa Himalayas. Nasa isang sikat na lumang tula ang kuwento. Nakaamoy ang usa ng napakabango at hinanap ito sa buong gubat. Hindi niya nalaman na galing pala ito sa sarili niyang katawan.
+cf13deac	Ang sa iyo ang usang iyon. Anuman ang hinahanap niya, malamang nasa kanya na.
+7d56f258	Tingnan ang madidilim na bahagi ng kabilugan ng buwan at baka makakita ka ng kunehong mahaba ang tenga. Sa China, siya si Yutu, ang Jade Rabbit, at dalawang libong taon na ang nakararaan ay may mga makata nang sumusulat tungkol sa kuneho sa buwan. Buong gabi raw siyang nagtatrabaho roon, gumagawa ng gamot ng mahabang buhay. Nang magpadala ang China ng maliit na rover sa buwan noong 2013, bumoto ang mga tao na Yutu ang ipangalan.
+84c335e1	Ang sa iyo ang kunehong jade, nagpapahinga muna sa paggawa ng gamot.
+decbb173	Isang lumang aklat-Arabe ng mga kababalaghan
+f5589b7a	Noong 1200s, sumulat ang iskolar na si al-Qazwini ng aklat tungkol sa lahat ng kababalaghan ng mundo, at nandoon ang halimaw na ito. May apatnapu't dalawang hungkag na sanga ang nag-iisang sungay nito. Kapag hinipan ng hangin, tumutugtog ang mga ito nang napakaganda kaya lumalapit at umuupo ang ibang hayop para makinig. Ibinibigay sa mga hari ang ganitong sungay: kapag hinawakan sa isang paraan, masaya ang tunog; sa kabila, sobrang lungkot kaya umiiyak ang mga tao.
+c98b42ae	Hungkag ang malaking sungay na iyan, gaya sa aklat. Makinig kapag lumakas ang hangin.
+c20d4abc	Luzon, ang Pilipinas
+d92cff6f	Ang alitaptap ay salitang Tagalog para sa firefly, at totoo ang mga alitaptap. Ang alamat ay tungkol sa kung paano sila nagsimula. Ayon sa isang kuwento, si Alitaptap ay dalagang may maningning na bituin sa noo. Nagalit ang ama niya nang ayaw niyang magpakasal, at tinamaan ng espada nito ang bituin. Sumabog ito, lumipad sa dilim ang mga piraso, at mula noon ay kumikinang na roon.
+93425d7f	Sariling piraso ng bituin ang dala niyang ilaw.
+fb810864	Ang timog ng France
+f0ea08ef	Ang matagot ay mahikang pusa na nagpapayaman sa amo. Para makakuha, tuksuhin mo ito ng matabang manok at iuwi nang hindi lumilingon, kahit minsan. Mula noon, siya dapat ang unang susubo sa bawat kain. Ayon sa isang kuwento, lumalabas ito sa gabi at umuuwi sa bukang-liwayway na may ginto, pero kalimutan mo ang hapunan niya at magsisisi ka.
+b48632ac	Naiuwi na ng sa iyo ang una nitong gintong barya. Huwag kalimutan kung sino ang unang susubo.
+4b048917	Ang Kraisorn ay lumang pangalang Thai ng leon, pero hindi ito karaniwang leon. Pinuno ng mga Thai na pintor ang Himmapan, gubat ng alamat sa malayong kabundukan, ng kakaibang halo-halong hayop. May mga leong may ulo ng elepante at isdang kalahating dragon. Isa sa mga ito, ang Kraisorn Paksa, ay may katawan ng leon at ulo at pakpak ng ibon.
+2164a2a2	Katawan ng leon, ulo ng ibon, pakpak ng ibon: kumpleto ang sa iyo.
+31197d1b	Tarascon, Provence, France
+d2df99c1	Mga 800 taon na ang nakararaan, may kuwento ng halimaw sa ilog Rhône. May ulo itong leon at katawang may baluti gaya ng pagong, at nagpapalubog ng bangka at kumakain ng sakay. Sa huli, sabi ng kuwento, napaamo ito at inakay sa bayan na may sinturong nakatali sa leeg. Tarascon pa rin ang tawag sa bayan hanggang ngayon, at tuwing tag-init, ipinaparada ang higanteng Tarasque sa mga kalye.
+8c2c2b83	Galing mismo sa lumang kuwento ang ulo ng leon at mabigat na baluti.
+4accf856	South Tyrol, sa Alps
+b32d9e7f	Si Laurin ay hari ng mga duwende at nakatira sa palasyong kristal sa loob ng bundok. May balabal siyang nagpapalaho sa kanya, at hardin ng rosas na isang sinulid lang ang bakod. Putulin ang sinulid at lalabanan mo siya. Ayon sa isang kuwento, nawala ang hardin niya at isinumpa niya ito, para walang makakita ng mga rosas sa araw o gabi. Nalimutan niya ang bukang-liwayway at takipsilim, kaya namumula pa rin ang mga bundok na iyon tuwing ganoong oras.
+391ba62b	Haring kristal, gaya ng palasyo niya. Kung mawala man ang sa iyo, nahanap na nito ang balabal.
+4e8bd047	Korea
+c355a1dd	Mahigit 600 taon na ang nakararaan, ayon sa isang kuwento, may mongheng nagtatago na humubog ng maliit na hayop mula sa butil ng bigas. Kumain ito ng karayom. Saka kinain ang lahat ng bakal sa bahay, pati mga gamit sa bukid, at sa bawat kagat ay lumalaki. Hindi ito mapigil ng espada at palaso. Madalas ipaliwanag na "hindi mapapatay" ang pangalan nito, pero inuukit din ito sa mga pader at tsimenea para itaboy ang masasamang panaginip.
+f2ed679b	Halatang kumakain din ng ginto ang sa iyo.
+b24ff084	Si Renart ang soro sa napakaraming kuwentong Pranses na mahigit 800 taon na, at kaya niyang lusutan ang kahit ano gamit ang salita. Minsan, tinuruan niya ang isang lobong mangisda gamit ang buntot sa butas ng yelo, saka iniwan hanggang magyelo ito. Sobrang sikat ng mga kuwento kaya pinalitan ng pangalan niya ang lumang salitang Pranses para sa soro, goupil. Renard na ang tawag sa bawat soro sa France.
+269182c5	Mukhang soro ang sa iyo na kakalusot lang sa kalokohan.
+76436569	Ang Bayun ay parang "tagakuwento". Sa mga engkantong Ruso, nakaupo ang pusang ito sa tuktok ng mataas na haligi at nagsasalita, at umaabot nang milya-milya ang boses. Nakakatulog nang mahimbing ang nakikinig, at doon lumalabas ang bakal niyang kuko. May bayaning nagsuot ng tatlong sombrerong bakal bago lumapit. Pero hulihin mo at suwerte ka: nakapagpapagaling ng maysakit ang mga kuwento niya.
+d362f830	Makintab, maitim at napakatahimik. Kapag nagsimulang magkuwento ang sa iyo, huwag matulog.
+f904f3f1	Central America
+8e989d92	Umuwi nang gabi sa ilang na daan sa Central America at baka may marinig kang yabag ng kuko sa likod mo. Ang cadejo iyon, malaking balbong aso na may kuko ng kambing at kumikinang na mata. Sabi ng marami, dalawa sila. Ang puti ay binabantayan ang manlalakbay hanggang makauwi; ang itim ang dapat ikabahala. Alinman, sabi ng mga kuwento, huwag mo itong talikuran at huwag kausapin.
+aba6e618	Ang mabait ang sa iyo: nandito ito para ihatid ka pauwi.
+07425bec	Huma
+35d34c1e	Ang pinakamapalad na ibon sa Persia, sa sobrang taas lumipad ay walang nakakakitang lumapag. Kapag natamaan ka raw ng anino nito, magsusuot ka ng korona balang araw.
+b887c558	Minairó
+d509e9ca	Sa Pyrenees, ang mga minairon ay maliliit na katulong sa lalagyan ng karayom. Buksan at sabay-sabay silang sisigaw: ano ang gagawin namin, ano ang sasabihin namin? Bigyan agad ng trabaho, dahil ayaw nilang walang ginagawa.
+7f5b051a	Cuélebre
+ede475ed	Asturiano (Spain)
+d7826adb	Dragon sa mga kuweba ng Asturias, sa hilaga ng Spain, nakapulupot sa nakatagong kayamanan. Lumalaki ang pakpak-paniki nito habang tumatanda, at kapag napakatanda na, lumilipad ito sa kabila ng dagat.
+67135c71	Madalas basahin sa Ingles na AK-suh-lot-ul
+d6e9afed	Nahuatl, Mexico
+f9fb20d5	Nahuatl, baybay ng mga iskolar
+8c6f2a85	Galing ito sa mga lumang lawa ng Lambak ng Mexico, at ang pangalan nito ay ang ibinigay pa rin ng mga tao roon sa Nahuatl. Hindi ito lubusang lumalaki: may hasang pa rin at sa tubig nakatira habang buhay.
+32fc11d3	Scots (Orkney at Shetland)
+b509ee72	Sa mga isla sa hilaga ng Scotland, may kuwento ng mga pokang naghuhubad ng balat at sumasayaw sa dalampasigan bilang tao. Itago ang balat at hindi makauuwi ang selkie; ibalik at wala na ito kinaumagahan.
+a52ab31f	Amabie
+4711e1d2	Noong 1846, gabi-gabing may kumikinang sa dagat sa timog Japan. Nang tingnan ng isang opisyal, sinabi nito ang darating, at pinaguhit siya ng larawan nito para ipakita sa lahat.
+9d2ea024	Kasturi
+60aa60b7	Ang kasturi ay musk, ang matamis na bangong dala ng musk deer. Sabi ng lumang tulang Hindi, tumatakbo ang usa sa buong gubat para hanapin ang bango, hindi alam na sa kanya pala galing.
+5c0550b0	Yutu
+7b34207a	Tingnan ang kabilugan ng buwan at may makikita kang kuneho. Sa China, siya ang Jade Rabbit, abalang nagdidikdik ng gamot ng mahabang buhay.
+b3676a32	Shadavar
+7421caba	May lumang aklat-Arabe ng kababalaghan tungkol sa hayop na may hungkag at sanga-sangang sungay. Kapag hinipan ng hangin, tumutugtog ito nang napakaganda kaya nagtitipon ang ibang hayop para makinig.
+f63c44f7	Alitaptap
+2062bf7c	Lumang titik Baybayin
+6397158e	Ang alitaptap ay salitang Tagalog para sa firefly. Ayon sa isang kuwento, dalaga siyang may bituin sa noo: nang mabasag, lumipad ang mga piraso at kumikinang na sa dilim mula noon.
+137450bf	Matagot
+9d595af2	Pranses (sa timog)
+31159a5c	Sa timog ng France, ang matagot ay pusang nag-uuwi ng ginto sa bukang-liwayway. Ang hinihingi lang nito ay ang unang subo ng bawat kain.
+2d0f48c3	Kraisorn
+bcfa0035	Buong pangalan ng halimaw: ไกรสรปักษา
+314cb93b	Ang Kraisorn ay lumang salitang Thai para sa leon. Pinuno ng mga Thai na pintor ang isang malayong gubat ng kakaibang halo-halong hayop, at isa roon ay may katawan ng leon at ulo at pakpak ng ibon.
+bf8ea9dd	Tarasque
+4fff1a2d	Pranses (Provence)
+0bfa0b93	Malaking halimaw na may talukab na nakatira sa ilog Rhône, sa timog ng France. Tarascon ang pangalan ng bayang ginulo nito, at ipinaparada pa rin ang higanteng Tarasque sa mga kalye.
+c4505407	Laurin
+ae7c4d86	LOW, parang "cow" sa Ingles
+9f8849bf	Si Laurin ang haring duwende sa isang lumang tulang Aleman. Nasa loob ng bundok ang palasyo niyang kumikinang na kuwarts, at may balabal siyang nagtatago sa kanya sa lahat.
+7a1b6841	Bulgasari
+7c941ac9	Maliit na pigurang gawa sa butil ng bigas na nagsimulang kumain ng karayom. Saka kumain ng kandado, araro at espada, at habang dumarami ang kinakaing bakal, lumalaki ito, hanggang wala nang makapigil.
+6fafc2d7	Renart
+f0c50d2e	Ang soro ng paboritong lumang kuwento ng France, na nakakalusot sa lahat gamit ang salita. Sa sobrang sikat, itinapon ng Pranses ang lumang salita para sa soro, goupil, at renard na ang tawag sa bawat soro.
+08412f8b	Bayun
+fd70c195	Ang pusang tagakuwento ng mga kuwentong Ruso; galing ang pangalan sa lumang salita para sa pagkukuwento. Nakakatulog ang manlalakbay na nakikinig, pero ang mananatiling gising at makahuhuli sa kanya ay may kuwentong panggamot.
+84da5459	Cadejo
+3f166262	Espanyol (Central America)
+8db5671a	Sa mga daan sa gabi ng Central America, may malaking asong kumikinang ang mata na minsan sumasabay sa iyo. Inihahatid ng puting cadejo ang manlalakbay nang ligtas.
+870749a3	Magpahinga sa tabi ng siga
+331d1129	Naghihintay pa si {0} ng tulong dito sa itaas.
+5473e6ee	Sumama si {0}, at naghihintay sa tabi ng siga sa daan.
+894b3802	Mas marami pa sa silid ang nabura nito.
+697ed4f5	Binabawi ng dagat ang gilid ng buhangin.
+13e56848	Pumindot ng kahit ano para laktawan.
+0fdfdec0	Nakapahinga. Gumaan ang pakiramdam ng lahat.
+bf1f8471	Binibiyak ang dakilang geode
+6cc301cf	Nasa palapag sa itaas ang dakilang geode.
+a51025e6	Biyakin ang dakilang geode · {0} card
+a5b42f86	Nakataas ang kalasag: sumagot ng {0} card para biyakin ang geode.
+10093e64	Ang geode: {0} sa {1} card
+010c5dcd	Geode {0}/{1}
+19043818	Biyak na ang geode.
+c2153db2	Hanapin ang dakilang geode
+38d5c523	Manipis ang sahig dito. Kapag nahulog ka, wala nang daan paakyat.
+8e4c65fd	Manipis ang sahig dito. Kapag nahulog ka, wala nang daan paakyat: buksan muna ang mga baul.
+7b1b7d29	Nabibiyak ang sahig!
+40d4073e	Ang puso ng geode
+96109d62	Nabuksan ng nabasag niyang talukab ang daan paakyat. Umakyat palabas.
+db09617b	Umakyat palabas
+de9c6c6f	Ang daan sa burol
+abb3165a	Sariwang hangin. Dalawang daan.
+4002a3d6	Sariwang hangin. Tuloy ang daan.
+051f6ac0	Sinisindihan ang dakilang ilawan
+0414c170	Nasa palapag sa itaas ang dakilang ilawan.
+e24be1b7	Sindihan ang dakilang ilawan · {0} card
+19f620d8	Nakataas ang kalasag: sumagot ng {0} card para sindihan ang ilawan.
+1593fd44	Ilawan: {0} sa {1} card
+cb7f93fa	Ilawan {0}/{1}
+8eaf6eb6	Sindi na ang ilawan.
+3f1a81b6	Hanapin ang dakilang ilawan
+027f9b30	Hinihigop ng ilawan ang magsisindi. Hindi ka palalabasin sa dinaanan mo.
+5ab8a0f4	Hinihigop ng ilawan ang magsisindi. Hindi ka palalabasin sa dinaanan mo: buksan muna ang mga baul.
+1424b1f8	Hawak ka ng usok!
+2df377a3	Sa loob ng ilawan
+77b2f297	Wala na ang usok sa nguso. Labas na!
+351a849c	Palabas sa nguso
+af39d1fb	Ang daan sa lawang-bundok
+890620ef	Tapos na ang bagyo. Dalawang daan.
+572ffaa9	Tapos na ang bagyo. Tuloy ang daan.
+02725e16	Tumatawag sa hamog
+d4598125	Nasa palapag sa itaas ang kalahating arko.
+269fcce1	Tumawag sa hamog · {0} card
+3b3d2e74	Nakataas ang kalasag: sumagot ng {0} card para tumawag sa hamog.
+e771cdf1	Kalahating arko: {0} sa {1} card
+4e7c5789	Kalahating arko {0}/{1}
+d829bc7b	May sumagot.
+64f43fcd	Hanapin ang kalahating arko
+d2ed3fae	Nakikinig ang hamog dito. Kapag sumagot, magsasara sa likod mo.
+69d78dd6	Nakikinig ang hamog dito. Kapag sumagot, magsasara sa likod mo: buksan muna ang mga baul.
+0decb2bd	Sumasara ang hamog!
+839114f1	Ang latian, dalawang beses
+d943321b	Nahanap ng arko ang kabiyak. Dumaan.
+a01f01c5	Dumaan sa arko
+6db8db4e	Ang daang-tulay
+2ac64505	Umangat ang hamog. Dalawang daan.
+ff092476	Umangat ang hamog. Tuloy ang daang-tulay.
+ae58d3a9	Pinatutunog ang kampana ng tubig
+e816950b	Nasa palapag sa itaas ang kampana ng tubig.
+4374564a	Patunugin ang kampana ng tubig · {0} card
+6fbdbba7	Nakataas ang kalasag: sumagot ng {0} card para patunugin ang kampana.
+52922e24	Kampana ng tubig: {0} sa {1} card
+a066c127	Kampana ng tubig {0}/{1}
+38f124b8	Narinig ng dagat ang kampana.
+ced7cd48	Hanapin ang kampana ng tubig
+48da2d83	Itinataboy ng kampana ang dagat, pero sandali lang. Babalik ito sa likod mo.
+99cb6660	Itinataboy ng kampana ang dagat, pero sandali lang. Babalik ito sa likod mo: buksan muna ang mga baul.
+ab4e7b92	Umuurong ang dagat. Takbo!
+2697bf0d	Ang hubad na sahig-dagat
+8cc4cb33	May balsang dala ng tubig. Sakay!
+4f796dc9	Maglayag palabas
+4a4ae49e	Ang mahabang dila ng buhangin
+0a0fa328	Lupa na ulit. Dalawang daan.
+b3e547d3	Lupa na ulit. Tuloy ang daan.
+456dbd4d	Pinalalamig ang lava
+9f5834d3	Nasa palapag sa itaas ang bunganga ng bulkan.
+d9b32212	Palamigin ang lava · {0} card
+84df0588	Nakataas ang kalasag: sumagot ng {0} card para palamigin ang lava.
+73c97ec9	Tulay: {0} sa {1} card
+48c816e3	Tulay {0}/{1}
+3afc0abd	Matibay na ang tulay.
+df85538f	Hanapin ang bunganga
+457f8d80	Minsan ka lang kakayanin ng tulay na lumamig na lava. Matutunaw ulit sa likod mo.
+e3bbd63d	Minsan ka lang kakayanin ng tulay na lumamig na lava. Matutunaw ulit sa likod mo: buksan muna ang mga baul.
+cbb0aefc	Tawid sa tulay, bago matunaw!
+f57b4e40	Sa loob ng bunganga
+d3983489	Patay na ang apoy niya, at tumigas ang lava. Lumakad palabas.
+437fdd57	Lumabas sa bunganga
+142ae102	Ang dalisdis ng abo
+5890987a	Malamig na hangin. Dalawang daan.
+310065ff	Malamig na hangin. Tuloy ang daan.
+474e1fa6	Nakikinig sa hagdan
+70b5e3d6	Nasa palapag sa itaas ang bumubulong na hagdan.
+be138818	Makinig sa hagdan · {0} card
+415d3a5e	Nakataas ang kalasag: sumagot ng {0} card para marinig ang nasa ibaba.
+9b0176cf	Hagdan: {0} sa {1} card
+f6043cce	Hagdan {0}/{1}
+38cb871f	Kilala ka na ng mga bulong.
+d93df484	Hanapin ang bumubulong na hagdan
+05780bde	Sabi ng mga bulong: bumaba ka. Wala silang sinasabi tungkol sa pag-akyat.
+205a969e	Sabi ng mga bulong: bumaba ka. Wala silang sinasabi tungkol sa pag-akyat: buksan muna ang mga baul.
+f8132194	Pababa sa hagdan. Dahan-dahan!
+1043ae2b	Ang bulwagan ng mga pangalan
+b9f59611	Tahimik na ang mga pangalan, at umaagos palabas ang tubig. Sundan ito.
+53e2c262	Sundan ang tubig palabas
+5a1b2ed9	Ang pampang ng ilog
+275d325b	Liwanag ng araw. Dalawang daan.
+1283e44c	Liwanag ng araw. Tuloy ang daan.
+bc6082b7	Itinataas ang tarangkahan
+01faef34	Nasa palapag sa itaas ang tarangkahan ng bakuran.
+3ce053a6	Itaas ang tarangkahan · {0} card
+714f245c	Nakataas ang kalasag: sumagot ng {0} card para itaas ang tarangkahan.
+0292c13b	Tarangkahan: {0} sa {1} card
+f66ac939	Tarangkahan {0}/{1}
+c0a981a2	Nakataas na ang tarangkahan.
+6457cc43	Hanapin ang tarangkahan ng bakuran
+0c121d9c	Gasgas na ang lubid ng tarangkahan. Kapag bumagsak, hindi na aangat.
+44313dd8	Gasgas na ang lubid ng tarangkahan. Kapag bumagsak, hindi na aangat: buksan muna ang mga baul.
+93348b8a	Dumudulas ang tarangkahan. Takbo!
+21b9564a	Ang tambakan
+e872534e	Gumuho ang tambak, pati bahagi ng pader. Umakyat ka roon.
+6a4e0b29	Umakyat lampas ng pader
+7c70e9aa	Ang daan ng senyas
+6cd121b8	Tahimik na sa wakas. Dalawang daan.
+ae5aae0f	Tahimik na sa wakas. Tuloy ang daan.
+4689228f	Sinusundan ang boses
+f75d2eb1	Nasa palapag sa itaas ang boses.
+29268f4a	Sundan ang boses · {0} card
+071eae51	Nakataas ang kalasag: sumagot ng {0} card para sundan ang boses.
+53464b96	Boses: {0} sa {1} card
+9ee303b6	Boses {0}/{1}
+b1e56da0	Malapit na ang boses.
+9d57161b	Hanapin kung saan galing ang boses
+4b7efb2b	May tumatawag sa iyo sa gitna ng mga sauce, at kaboses mo. Magsasara ang gubat sa likod ng susunod.
+f4b37ef4	May tumatawag sa iyo sa gitna ng mga sauce, at kaboses mo. Magsasara ang gubat sa likod ng susunod: buksan muna ang mga baul.
+b7a8d4c8	Dito! Halika na!
+b8127674	Ang maling hawan
+57e1fc8e	Binitawan ka ng gubat. Ito ang totoong labasan.
+5f1e1036	Lumabas sa gubat
+9baef740	Ang landas sa sapa
+50544d1a	Ang totoong gubat ulit. Dalawang daan.
+7e2df7ff	Ang totoong gubat ulit. Tuloy ang landas.
+fa76478b	Niluluwagan ang preno
+3278e584	Nasa palapag sa itaas ang lumang kariton ng mina.
+d90b23ac	Luwagan ang preno · {0} card
+d3f36f0a	Nakataas ang kalasag: sumagot ng {0} card para luwagan ang preno.
+6d2fd62b	Preno: {0} sa {1} card
+c72578ed	Preno {0}/{1}
+aa9f9e53	Bitaw na ang preno.
+cb974bd2	Hanapin ang lumang kariton ng mina
+232e949f	Iisa lang ang direksyon ng karitong ito, sa silid na nawala sa lahat ng mapa.
+66e3c88d	Iisa lang ang direksyon ng karitong ito, sa silid na nawala sa lahat ng mapa: buksan muna ang mga baul.
+317ab79e	Kumapit nang mahigpit!
+b066c009	Ang binurang silid
+26a822ae	Naiguhit ulit ang silid, pati ang riles. Sakay na!
+ed971b06	Umalis sakay
+b5193926	Ang tambak ng lupa
+13658ea7	Nasa labas na. Dalawang daan.
+dbae01f2	Nasa labas na. Tuloy ang daan.
+b53351fa	Simpleng papiro
+726f517f	Alon
+84c10220	Dahon
+e368d0b9	Liyab
+72c10d47	Saan galing ang pangalan
+ef8f44ec	Paano bigkasin: {0}
+83a736c6	Ang kuwento sa likod nito
+c06b0878	Suwag
+b138aeb9	Kuryente
+c88bcbc3	Stampede
+72206001	Duro
+c15771fc	Tagatugis
+c871394a	Kisap-Tira
+1bad279d	Sugod-Bumerang
+f4b2df96	Sigsag
+46245fa2	Paikot
+7973466b	Tirador
+aa31a944	Tatlong Lukso
+694c6d32	Bumerang
+99793a0b	Lalampas ang gumagamit sa kabilang nilalang, iikot at babalik. Umalis sa linya, dalawang beses.
+2c114cd6	Susugod ang gumagamit nang may dalawang biglang liko, sinusundan ang kabila. Huwag tumigil.
+cb3965ec	Iikutan ng gumagamit ang kabilang nilalang, saka papasok. Lumabas bago magsara ang bilog.
+dae000e0	Luluksong paatras ang gumagamit, saka susugod nang lampas sa kabila. Umiwas sa gilid.
+2e7b5639	Kisap
+568459e3	Maglalaho ang gumagamit, lilitaw sa likod ng kabila at susugod pabalik. Abangan ang kislap.
+d260994f	Lukso-lukso
+fd649577	Tatlong mabilis na lukso sa kabila, lampas sa mga tira at sinag. Tinatamaan ng bawat lapag ang nasa ilalim: huwag doon.
+14119e47	Walang damit
+3da0498e	Wala itong paglalagyan ng damit.
+5be8cce8	Likod ng card
+006f2055	Talunin si {0} sa Pakikipagsapalaran para makuha.
+b9a6c134	Gamitin ang galaw sa button nito: lalabas ang isang flashcard mo at maghihintay ang laban. Markahan nang tapat: tutuloy ang galaw alinman. Umiwas kapag umaatake ang kabila.
+f5d4865e	Nanalo nang nakatayo ang lahat ng nilalang: bukas na ang kulay na Kampeon at ang galaw na Perpektong Anyo.
+93d8af3a	Pumili ng libreng atake
+a43c1ca9	Para sa una mong panalo laban sa kampeon
+01f9c7eb	Pindutin ang atake para piliin
+59ffe76c	Kunin ang {0}
+61a0f580	Sa iyo na ang {0}. Magagamit ng kahit sinong nilalang mo.
+3b5dfa57	{0} sa ngayon
+e0a231d0	Malakas ang tama: {0}
+c086cffe	Kidlat mula sa ilawan ang tumatama sa buong arena. Humanap ng puwang.
+dfd9a197	Ibinabagsak nito ang takip ng ilawan sa puwesto ng isang manlalaro. Lumabas sa bilog.
+51d59b92	Bagyo ng Ilawan
+619f846a	Lambat ng Kidlat
+1b54dec4	Higop ng Ilawan
+13e14953	Bumabalik ang bagyo sa ilawan bilang lumiliit na singsing. Dumaan sa puwang.
+140fff68	Nagtatago si {0} sa ilawan: sabay-sabay na sumagot para iselyo!
+12967134	Iselyo ang ilawan
+283781d4	Dumulas pasara ang takip!
+8a3d1879	Pinoprotektahan ng ilawan
+09706dd3	Huli na: sumabog pabukas ang ilawan!
+28513f2e	Sa kalahating buhay, nagtatago si Marid sa ilawan. Tumayo sa tabi nito at sumagot ng mga salita, lahat: kapag sapat ang tamang sagot sa oras, naiselyo at tulala si Marid. Kapag mabagal, sasabog ang bagyo.
+c3f768cc	Pampaganda lang. Walang paglalagyan ng damit ang nilalang mo. Ilalagay sa bag para sa iba.
+ce6a680d	Walang paglalagyan ng damit ang nilalang mo. Puwedeng isuot ng iba mong nilalang.
+056d592c	Punan ang kulang sa mga may tsek na card
+e56338bd	Punan ang kulang
+a0be9f88	Offline ka: kailangan ng internet ang bahaging ito.
+89955b58	Azure ang napiling boses ng card mo, pero wala pa ang key nito.
+b133be7f	ang wika
+18343738	Wala sa built-in na diksyunaryo.
+ea56a70b	Wala pa sa device na ito ang built-in na diksyunaryo. I-download sa Settings → Kahulugan ng salita.
+abc5c5ab	Walang nakitang halimbawang pangungusap.
+7e973efb	Walang ibinalik ang AI para sa card na ito.
+b8912cf7	Walang boses para sa wika ng card na ito.
+b87f6b9b	Hindi ito naabot sa pagkakataong ito.
+a26ae13e	Humiling ang AI na magdahan-dahan: maghihintay sandali, saka uulit.
+b8c9b062	Nagkaproblema ang AI: uulit pa ng isa.
+78ac50a6	Humiling ang serbisyo ng boses na magdahan-dahan: maghihintay sandali, saka uulit.
+dc77941a	Hindi gumana sa pagkakataong ito.
+ea99f81c	Mula sa built-in na diksyunaryo. Hindi kailangan ng key.
+8c97ee05	Built-in na diksyunaryo muna, saka ang AI mo para sa mga salitang wala roon.
+fe9bdc6a	Isinulat ng AI mo.
+d297ee14	Totoong pangungusap na gumagamit ng salita, mula sa Tatoeba, Wiktionary o sarili mong library, kasama ang salin kung meron. Hindi kailangan ng key.
+281f29cf	Mula sa Wikimedia Commons, isang card bawat ilang segundo. Itinatago lang ang litrato kapag malinaw na ipinapakita ang salita, kaya maraming card ang wala. Hindi kailangan ng key.
+af8a0e97	Gawa ng mga boses ng computer na ito at itinatago kasama ng card. Hindi kailangan ng key.
+cf52808d	Sariling boses ng device na ito ang bumabasa ng card habang nagpe-play, kaya walang kailangang gawin.
+d48dcefa	Kusang gumagawa ang computer mo ng boses ng mga card; darating sa device na ito pag nag-sync.
+fabe2249	Gawa gamit ang Azure voice key mo at itinatago kasama ng card: mga {0} character ng allowance mo.
+2c8d4a06	Isinulat ng AI mo, kasama ang salin.
+c967601d	Isinalin ng AI mo.
+32a0bb43	Inihinto: {0} sa {1} card ang natapos. Nakatabi ang napunan.
+9e8f585c	Walang kulang
+a870886b	Walang kulang sa card na ito.
+f63943d3	Walang kulang sa {0} card na ito.
+5ed65957	1 card ang pinili. Mga bakanteng bahagi lang ang pupunan: walang babaguhin sa isinulat mo.
+536f693e	{0} card ang pinili. Mga bakanteng bahagi lang ang pupunan: walang babaguhin sa isinulat mo.
+d2858285	Punan ang 1 card
+df93893c	Punan ang {0} card
+9ff03ca1	Wala pang mapupunan dito sa device na ito ngayon.
+8f1a5a07	AI mo
+f3d354c5	Magpapadala ito ng 1 request sa {0} gamit ang sarili mong key.
+f9657053	Magpapadala ito ng mga {0} request sa {1} gamit ang sarili mong key, isa-isa ({2} card bawat isa).
+85a1b9fc	Magpapadala ito ng hanggang 1 request sa {0} gamit ang sarili mong key (wala kung nasa diksyunaryo ang mga salita).
+89eb8269	Magpapadala ito ng hanggang {0} request sa {1} gamit ang sarili mong key, isa-isa (mas kaunti kung nasa diksyunaryo ang mga salita).
+bb43e5ea	Wala pang 0.1¢ ang gastos niyan.
+831b9781	Mga {0} ang gastos niyan.
+b392b315	Walang may tsek na gumagamit ng AI key.
+7b883185	Ginagamit ng mga boses ang Azure allowance mo.
+a3ed8837	Lagyan ng tsek ang gusto mong punan.
+15c90bab	Hinahanap ang mga salita sa built-in na diksyunaryo…
+edc5653c	Naghahanap ng totoong halimbawang pangungusap…
+5728092b	Ginagawa ang mga boses…
+e936795e	Ibinibigay ang mga card sa tagahanap ng litrato…
+90218af7	Tinatapos…
+32f22fef	Hihinto pagkatapos ng hakbang na ito. Nakatabi ang napunan.
+3a536223	Inihinto. {0} sa {1} card ang tapos.
+0e28f114	{0} sa {1} card ang tapos.
+47ac6538	Isang beses tinanong ang AI mo.
+0bf81d4d	{0} beses tinanong ang AI mo.
+324ab1bf	Wala pang 0.1¢ ang nagastos.
+9f49ded3	Mga {0} ang nagastos.
+b1f7de39	Mga litrato: inihinto. Hinanap ang {0}, {1} ang naidagdag.
+8f624e26	Mga litrato: hinanap ang {0}, {1} ang naidagdag.
+ef208ffe	Mga litrato: {0} sa {1} na ang hinanap, {2} ang naidagdag. Tuloy habang bukas ang Tamkeen.
+3f9efc68	Mga litrato: naghahanap para sa {0}, pagitan ng ilang segundo. Tuloy habang bukas ang Tamkeen.
+8871ba48	Mga litrato: walang card dito na puwedeng hanapan (kailangan ng kahulugang maipapakita sa litrato).
+8114c20c	Walang napunan sa pagkakataong ito.
+6b052cc1	1 card ang hindi naabot. Gaya pa rin ng dati.
+116b197c	{0} card ang hindi naabot. Gaya pa rin ng dati.
+0d050e77	Itigil ang paghahanap
+e4e2e9f3	Hindi napunan
+f6737348	Tinitingnan ang mga card…
