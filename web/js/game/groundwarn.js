@@ -270,6 +270,7 @@ export function glowOf(z) {
 export function burstSpots(z, el, view) {
   const out = [];
   if (z.kind === "circle") out.push({ x: z.x, y: z.y + Math.min(6, z.r * 0.3), small: z.r <= 22 });
+  else if (z.kind === "cone" && z.r < 70 && OWN_FX && lookNameOf(z.move) === "wind") for (const t of [-0.6, 0, 0.6]) { const c = Math.cos(t * z.half), s = Math.sin(t * z.half); out.push({ x: z.x + (z.dx * c - z.dy * s) * z.r * 0.75, y: z.y + (z.dy * c + z.dx * s) * z.r * 0.75, small: false }); } // (whirls side by side: one behind another they would stand on each other)
   else if (z.kind === "cone") for (const k of [0.35, 0.65, 0.9]) out.push({ x: z.x + z.dx * z.r * k, y: z.y + z.dy * z.r * k, small: z.r < 80 });
   else if (z.kind === "line") { const n = Math.max(1, Math.round(z.len / 55)); for (let i = 0; i < n; i++) out.push({ x: z.x + (z.dx * z.len * (i + 0.6)) / n, y: z.y + (z.dy * z.len * (i + 0.6)) / n, small: true }); }
   else if (z.kind === "ring" || z.kind === "orb" || z.kind === "sweep") return []; // (a wave or a ball that has only just set off: it is its own picture)
