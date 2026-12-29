@@ -433,7 +433,7 @@ function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
   const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img && !fresh) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, fresh ? (img === low ? "#0b8a8f" : "#4d65b4") : SEA); g.globalAlpha = 1; };
-  const fresh = feature("new_ground"), set = fresh && new Set(path.map(([i]) => i)), room = fresh && p.run && p.run.joined ? (x, y) => y >= y0 && floor.adv[(y - y0) * cols + x] !== undefined : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
+  const fresh = feature("new_ground"), set = fresh && new Set(path.map(([i]) => i)), room = fresh && p.run && p.run.joined && !(inn > 0) ? (x, y) => y >= y0 && (floor.adv[(y - y0) * cols + x] || floor.fill) !== floor.fill : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
   const sea = (x, y, a) => {
     const on = (i, j) => set.has((y + j) * cols + x + i) || room(x + i, y + j), L = !on(-1, 0), R = !on(1, 0), U = !on(0, -1), D = !on(0, 1), wave = (k, n) => 4 + 3 * Math.sin(k * 0.31 + n) + 2 * Math.sin(k * 0.83 + n * 2); g.globalAlpha = a; g.fillStyle = img === low ? "#0b8a8f" : "#4d65b4";
     if (!(L || R || U || D)) g.fillRect(x * T, y * T, T, T);
