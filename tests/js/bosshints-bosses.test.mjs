@@ -65,3 +65,26 @@ test("Blank Page lying down: the fold it slapped is clean, and a blow from it co
   }
   assert.ok(ok >= 2, `${ok} of 3`);
 });
+
+// ---------- Static ----------
+test("Static: always from the same side one is told to go round; from each piece's own side the pieces come off and one isn't told", () => {
+  const G = open("static", 1), move = other(), hit = blows(G, 1.5, 0.05, 7, { move }); play(G, 170, (t, ev) => { const f = G.f; if (!f.show) return; const x = f.x - 44, y = f.y + 4; if (stands(G, x, y)) place(G, x, y); for (const p of f.adv.on || []) if (p.id !== "door") p.left = Math.max(p.left, p.full * 0.5); f.hp = Math.max(f.hp, f.max * 0.6); hit(t, ev); });
+  assert.ok(G.kept.has("1"), G.keys().join()); helped(G);
+  for (const seed of [1, 2, 3]) {
+    const R = open("static", seed), mv = other(), got = { on: [], bare: [] }; let at = 0;
+    play(R, 60, (t, ev) => {
+      const f = R.f, s = f.adv; if (!s || s.mode !== "whole") return s && s.mode === "spark"; const p = s.on[0], ang = { door: Math.PI, barrel: 0, shield: Math.PI / 2, horn: -Math.PI / 2 }[p.id];
+      const ok = [40, 48, 34, 56, 28, 64].map((r) => ({ x: f.x + Math.cos(ang) * r, y: f.y + Math.sin(ang) * r })).find((q) => stands(R, q.x, q.y)); if (ok) place(R, ok.x, ok.y);
+      if (t < at || !ok) return; at = t + 1; got.on.push(blow(R, ev, 20, mv())); assert.equal(f.show.struck.bare, false);
+    });
+    alone(R); assert.ok(R.f.adv.lying.length >= 2);
+  }
+  const B = open("static", 2); play(B, 1, () => {}); const f = B.f; const on = (() => { place(B, f.x - 44, f.y); return blow(B, [], 10, "tackle"); })(); f.adv.on = f.adv.on.filter((p) => p.id !== "door"); assert.ok(blow(B, [], 10, "ember") < on * 0.5, "a bare side does little");
+});
+test("Static's spark: struck in the piece it hides in, that piece breaks; struck only in the open one is told", () => {
+  const strip = (G) => { let k = 0; while (G.f.adv.on.length && k++ < 200) { const s = [[-44, 4], [-40, 0], [-52, 2]].map(([u, v]) => ({ x: G.f.x + u, y: G.f.y + v })).find((q) => stands(G, q.x, q.y)); if (s) place(G, s.x, s.y); blow(G, [], 20, k % 2 ? "tackle" : "ember"); } }; // (all from one side: the bare side wears the rest down too)
+  const G = open("static", 2), mv = other(); let stripped = false, at = 0;
+  play(G, 170, (t, ev) => { const f = G.f, s = f.adv; if (t > 1 && !stripped) { stripped = true; strip(G); } if (!stripped || s.mode !== "spark") return; f.hp = Math.max(f.hp, f.max * 0.3); if (!s.hid && t > at) { at = t + 1; blow(G, ev, 2, mv()); } }); helped(G, { start: false, steps: ["4", "5", "6"] });
+  const R = open("static", 3); let ready = false, n = 0; play(R, 60, (t, ev) => { const s = R.f.adv; if (t > 1 && !ready) { ready = true; strip(R); } if (!ready || s.mode !== "spark") return; if (s.hid) { const left = s.lying.length; blow(R, ev, 2, mv()); assert.equal(s.lying.length, left - 1); n++; } });
+  assert.equal(n, 4); alone(R);
+});

@@ -11,6 +11,7 @@
 //   text(key, a, f)  a line that depends on the fight (null: the row's own)
 import { wetAt } from "./advboss-tide.js";
 import { PAGE, gapAt, onClean } from "./advboss-page.js";
+import { PIECES, sideOf } from "./advboss-static.js";
 
 const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const nearest = (list, m) => list.slice().sort((p, q) => far(p, m) - far(q, m))[0] || null;
@@ -118,5 +119,33 @@ export const GUARDIAN_HINTS = {
       if (s.mode === "lies") { const l = s.clean && PAGE.lanes[s.clean.lane]; return l && !onClean(f, s, m.x, m.y) ? [{ x: Math.round(f.x + l.x + l.w / 2), y: Math.round(f.y + l.y), r: 22 }] : []; }
       const g = nearest(s.gaps, m); return g && !gapAt(s, m.x, m.y) ? [{ x: g.x, y: g.y, r: 22 }] : [];
     },
+  },
+  static: {
+    name: "Static", word: "wall", picture: "junk",
+    before: "A worn picture: a great heap of junk with a tiny spark inside. Someone walks round it.",
+    start: "So much junk on one small spark. Does it all hold?",
+    steps: ["Blows on a bare side do little.", "Each piece of junk hangs on its own side.", "Go to a side where a piece still hangs and strike there. Then on to the next!"],
+    turn: "The spark is out! It hides in its own scrap.",
+    steps2: ["It runs from one piece of scrap to the next.", "Strike it while it hides in a piece, and that piece breaks.", "Watch which piece it slips into. Strike it there, before it runs on!"],
+    lost: "Its junk took the blows. Next time, go round it and knock the pieces off one by one.",
+    found: "Each piece of junk comes off from its own side.",
+    part: (f) => (f.adv && f.adv.mode && f.adv.mode !== "whole" ? 1 : 0),
+    open: (f, m) => !!m && (f.adv.mode === "whole" ? f.adv.on.some((p) => p.id === sideOf(f, m.x, m.y)) : !!f.adv.hid),
+    hold: (f) => !!f.adv.hid,
+    weak(f, m, a) { const v = f.show; return f.adv.mode === "whole" ? !!v.struck && v.struck.bare : f.adv.mode === "spark" && f.adv.lying.length > 0 && !(v.smash && a.inst.time - v.smash.at < 0.05); },
+    /** A piece knocked off by a blow from its own side (a bare side wears them down too, only slower); a piece smashed with the spark in it. */
+    after(f, e, was) {
+      const n = f.adv.lying ? f.adv.lying.length : 0, v = f.show; let q = 0;
+      if (f.adv.mode === "whole" && n > (was.n || 0) && v.struck && !v.struck.bare) q = 1;
+      if (v.smash && v.smash.at !== was.smash) { was.smash = v.smash.at; q = 1; }
+      was.n = n; return q;
+    },
+    /** The ground beside the nearest piece that still hangs; later on the piece it hides in. */
+    use(a, f, m) {
+      const s = f.adv;
+      if (s.mode === "whole") { if (s.on.some((p) => p.id === sideOf(f, m.x, m.y))) return []; const p = nearest(PIECES.filter((q) => s.on.some((o) => o.id === q.id)).map((q) => ({ x: Math.round(f.x + Math.cos(q.at) * 44), y: Math.round(f.y + Math.sin(q.at) * 44) })), m); return p ? [{ ...p, r: 16 }] : []; }
+      const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22 }] : [];
+    },
+    text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
   },
 };
