@@ -282,4 +282,21 @@ export const GUARDIAN_HINTS = {
       const n = far(r, f) || 1; return [{ x: Math.round(r.x + ((r.x - f.x) / n) * 24), y: Math.round(r.y + ((r.y - f.y) / n) * 24), r: 18 }];
     },
   },
+  stone_witness: {
+    name: "El Testigo", word: "stone", picture: "reader",
+    before: "A worn picture: a great stone figure bends down. Someone small reads to it from a lit stone.",
+    start: "It has waited here a long time. What is it waiting for?",
+    steps: ["One of the old stones round it lights up.", "It wants to hear its old words again.", "Go to the stone that is lit, and read it. Right or wrong, it listens!"],
+    turn: "It can't walk any more. Its hands still strike.",
+    steps2: ["When its hand comes down, it stays in the ground for a moment.", "There are old words on that hand.", "Step away from its hand. Once it is in the ground, go back and read it!"],
+    lost: "Nobody read to it. Next time, go to the stone that lights up.",
+    found: "It only wants to hear its old words again. Read them to it.",
+    part: (f) => (f.show.still && f.show.still.length >= 2 ? 1 : 0),
+    open: () => false, // (reading, not striking, is what it waits for: the writing is lit instead)
+    hold: (f) => !!(f.adv && f.adv.bowed),
+    weak: () => true,
+    after(f, e, was) { const n = (f.adv && f.adv.reads) || 0; if (n > (was.reads || 0)) { was.reads = n; return 1; } return 0; },
+    /** The writing that can be read now. */
+    use(a, f) { const t = a.things.find((q) => q.kind === "stone" && q.of === f.id && !q.secret && !q.lit); return t ? [{ x: t.x, y: t.y, r: 20 }] : []; },
+  },
 };

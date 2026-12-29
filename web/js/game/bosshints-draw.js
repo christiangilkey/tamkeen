@@ -17,6 +17,7 @@ const SHIELD = [ // (k outline, p pale, t teal, d deep; two halves apart)
   "........kpk...kdk........", ".........k.....k.........",
 ];
 const PICTURE = {
+  reader: ["....xxxxx............", "....x.x.x............", "....xxxxx............", "...xxxxxxx....x.x.x..", "..xx.xxx.xx....xxx...", "..x..xxx..x...xxxxx..", "..x..xxx..x.x.xx.xx..", "..x..x.x..x.x.xxxxx..", "..x..x.x..x.x.xx.xx..", ".xx.xx.xx.xxx.xxxxx.."],
   rod: ["xxx.........x........", ".xx........xxx.......", "xxxx........x....xx..", "..xx.x......x....xx..", "...xxxx.....x...xxxx.", ".....xx.xx..x...xxxx.", "......xxxxx.x....xx..", "........xxxxx....xx..", "............x...x..x.", "..........xxxxx......"],
   steam: ["....x..x....x..x.....", "...x..x..xxx..x..x...", "....x..x.xxx.x..x....", ".........xxx.........", ".......xxxxxxx.......", "......x.xxxxx.x......", "........xx.xx........", "........x...x........", "xxxxxxxx..x..xxxxxxxx", "......xx.x.x.xx......"],
   twins: ["...xx.........xx.....", "..xxxx.......xxxx....", "..xxxx.......xxxx....", "...xx.........xx.....", ".xxxxxx.....xxxxxx...", ".x.xx.x.....x.xx.x...", "...xx.........xx.....", "..x..x.......x..x....", "............xxxxxxxxx", "...........xxxxxxxxx."],

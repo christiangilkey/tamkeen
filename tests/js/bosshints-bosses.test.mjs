@@ -221,3 +221,19 @@ test("the Marid: out in the open one is told of the rods; behind one his bolt co
     assert.ok(ok >= 3, `${ok} of 4, ${second}`);
   }
 });
+
+// ---------- El Testigo ----------
+const writing = (G) => G.a.things.find((t) => t.of === G.f.id && t.kind === "stone" && !t.secret && !t.lit);
+let clock = Date.now() + 1e9;
+/** Reads out what is lit, right or wrong. */
+function readOut(G, remembered) { const t = writing(G); place(G, t.x, t.y + 6); if (!AB.openSeal(G.a, t.id).ok) return false; AB.sealAnswer(G.a, { remembered, ms: 2500, uid: "w", word: { uid: "w", text: "w" } }, (clock += 1e7)); AB.closeSeal(G.a); return true; }
+test("El Testigo: never read to, one is told where the words are; read to, right or wrong, it listens, and one isn't told", () => {
+  for (const second of [false, true]) {
+    const G = open("stone_witness", 1), hit = blows(G, 1, 0.3, 4); play(G, 210, (t, ev) => { G.f.hp = G.f.max * (second ? 0.4 : 0.9); hit(t, ev); }); helped(G, second ? { start: false, steps: ["4", "5", "6"] } : {}); assert.ok(!G.own.some((s) => /Go and read them/.test(s)));
+    for (const seed of [1, 2, 3]) {
+      const R = open("stone_witness", seed); let reads = 0, lit = 0, hands = 0;
+      play(R, 90, () => { const f = R.f; if (!f.adv || f.leave || f.adv.bowed) return; if (!second && R.H.state.part) return true; if (second && f.adv.wakeAt != null && !reads) f.hp = f.max * 0.4; if (writing(R) && !R.a.seal && f.show.pose !== "listen" && (!second || writing(R).hand)) { const u = HINTS.stone_witness.use(R.a, f, R.me())[0]; if (u && Math.hypot(u.x - writing(R).x, u.y - writing(R).y) < 2) lit++; if (writing(R).hand) hands++; if (readOut(R, reads % 2 === 0)) reads++; } else if (second && f.show.still && f.show.still.length >= 2 && !writing(R)) go(R, (x, y) => { const d = far({ x, y }, f); return d > 45 && d < 80 && y > f.y; }, f, 46); });
+      assert.ok(reads >= 2 && lit >= 2 && R.f.adv.reads === reads, `${reads} ${lit} ${R.f.adv.reads}`); if (second) assert.ok(hands >= 1); alone(R);
+    }
+  }
+});
