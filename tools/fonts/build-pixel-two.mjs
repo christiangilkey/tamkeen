@@ -16,14 +16,17 @@
 // (tools/fonts/pixel-c.json); the C is opened three pixels on the right (its rounded ends stay), the c its whole right
 // side between its bars, which run flat to the right edge (as the 5's top), so no gap opens after it ("c harm").
 //
-// All four are in one small font a weight; web/css/app.css loads it as the same family, for U+0032, U+0035, U+0043 and
+// All five are in one small font a weight; web/css/app.css loads it as the same family, for U+0032, U+0033, U+0035, U+0043 and
 // U+0063 only, and Pixelify's own faces leave those out.
+//
+// And our own 3 (2026-12-29, the reading checks' "30%" read "90%"): Pixelify's is its 9 with a small gap on the left. Its top
+// bar is flat and square now, without the hook, and its middle bar begins further in (tools/fonts/pixel-three.json).
 //
 // And our own B (2026-12-29, a move card's "Gody Slam"): its left corners filled, its middle bar joined to the upright
 // (tools/fonts/pixel-b.json). In a font of its own, for the names on move cards only (web/js/game/cardmarks.js).
 //
 // No packages: TrueType tables written by hand, packed as WOFF with Node's zlib.
-//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2, 5, C and c)
+//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2, 3, 5, C and c)
 //                                               web/fonts/TamkeenPixelB-700.woff (the B)
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -33,6 +36,7 @@ const here = new URL(".", import.meta.url);
 const data = JSON.parse(readFileSync(new URL("pixel-two.json", here), "utf8"));
 const five = JSON.parse(readFileSync(new URL("pixel-five.json", here), "utf8"));
 const letters = JSON.parse(readFileSync(new URL("pixel-c.json", here), "utf8"));
+const three = JSON.parse(readFileSync(new URL("pixel-three.json", here), "utf8"));
 const bee = JSON.parse(readFileSync(new URL("pixel-b.json", here), "utf8"));
 const UPM = 1000;
 
@@ -88,7 +92,7 @@ function reshape(rects, fill, drop) {
   return out;
 }
 
-const ABOUT = "The 2, 5, C and c of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, the C and c open on the right, for Tamkeen.";
+const ABOUT = "The 2, 3, 5, C and c of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, the C and c open on the right, for Tamkeen.";
 function nameTable(weight, called = "Two", about = ABOUT) {
   const recs = [[1, `Tamkeen Pixel ${called}`], [2, "Regular"], [3, `Tamkeen Pixel ${called} ${weight}`], [4, `Tamkeen Pixel ${called} ${weight}`], [5, "Version 1.0"], [6, `TamkeenPixel${called}-${weight}`],
     [0, about],
@@ -162,7 +166,7 @@ function pack(tables) {
 
 for (const [weight, w] of Object.entries(data.weights)) {
   const out = new URL(`../../web/fonts/TamkeenPixelTwo-${weight}.woff`, here);
-  const lt = Object.values(letters.glyphs).map((l) => [l.code, l.weights[weight]]);
+  const lt = [...Object.values(letters.glyphs), three].map((l) => [l.code, l.weights[weight]]);
   const buf = pack(font(Number(weight), w, five.weights[weight], lt));
   writeFileSync(out, buf);
   console.log(`web/fonts/TamkeenPixelTwo-${weight}.woff`, buf.length, "bytes");
