@@ -90,17 +90,17 @@ const A = {
   junk_door: ["stone", "drawn"], junk_barrel: ["stone", "drawn"], junk_shove: ["stone", "drawn"], junk_horn: ["spark", "drawn"], spark_spits: ["spark", "drawn"], spark_pop: ["spark", "drawn"],
   // Blank Page
   erase: ["paper", "drawn"], margin_lines: ["paper", "drawn"], page_fold: ["paper", "drawn"], page_rub: ["paper", "drawn"], page_half: ["paper", "drawn"],
-  blank_out: ["paper", "drawn", "It wipes the whole page white but for one spot: the empty page is the attack, so nothing may be painted on it"],
+  blank_out: ["paper", "drawn"],
   // the Word Collector: ink and purple fog, his borrowed tricks too
   jar_toss: ["dusk", "ground"], quill_storm: ["ink", "ink"], ink_tide: ["ink", "ink"], the_collection: ["dusk", "ground"], coll_leap: ["ink", "ink"], coll_bolt: ["ink", "ink"], coll_dark: ["dusk", "drawn"],
-  set_jars: ["dusk", "ground", "It hurts nobody: he puts his jars down"], call_makings: ["dusk", "ground", "It hurts nobody: he calls his makings"],
+  set_jars: ["dusk", "ground", "It hurts nobody: a sign at his feet (livebattle-ui.js atFeet)"], call_makings: ["dusk", "ground", "It hurts nobody: a sign at his feet (livebattle-ui.js atFeet)"],
   // El Testigo
   witness_stamp: ["stone", "drawn"], witness_crack: ["stone", "drawn"], witness_sweep: ["stone", "drawn"], witness_disc: ["stone", "drawn"], witness_disc_back: ["stone", "drawn"], witness_rocks: ["stone", "drawn"],
   // the mini bosses, and the new enemies of Cíbola
   alicanto_dash: ["wind", "drawn"], alicanto_beat: ["wind", "ground"], alicanto_spit: ["ember", "drawn"],
   dokkaebi_grab: ["thicket", "drawn"], dokkaebi_stones: ["stone", "drawn"], dokkaebi_slam: ["thicket", "drawn"],
   kui_hop: ["spark", "drawn"], kui_bellow: ["tide", "drawn"], kui_rain: ["spark", "drawn"],
-  kui_ring: ["spark", "drawn", "It drums three times a bar with a warning of its own: a warning across the whole floor each time would hide the fight"],
+  kui_ring: ["spark", "drawn", "It drums three times a bar with 0.3 s of warning: a whole floor changing each time would hide the fight, so rings of dots run out along its way instead (advmini-kui.js)"],
   dahu_charge: ["wind", "drawn"], dahu_stones: ["stone", "drawn"],
   karkadann_charge: ["ember", "drawn"], karkadann_stamp: ["stone", "drawn"], karkadann_rake: ["ember", "drawn"],
   bluecap_tub: ["stone", "drawn"], bluecap_picks: ["stone", "drawn"], bluecap_fall: ["stone", "drawn"],

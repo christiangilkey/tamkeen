@@ -7,6 +7,7 @@ import { RING_EXTRA } from "./hurtshape.js";
 import { stone, box, recolour, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 import { gapHalf } from "./ringshape.js";
+import { OWN_FX } from "./ownfx.js";
 
 const HIDE = [
   ["#323353", "#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff"], ["#323353", "#484a77", "#4d65b4", "#4d65b4", "#8fd3ff", "#c7dcd0"],
@@ -72,6 +73,16 @@ export function kuiPicture(it, o = {}) {
   return p;
 }
 
+/** (own_effects) Three thin rings of dots running out the way its thunder will go, `u` 0 to 1 of the way. */
+function runners(ctx, z, r0, r1, u) {
+  for (const back of [0, 14, 28]) {
+    const r = r0 + (r1 - r0) * u - back, n = Math.round(r * 0.8), gap = z.gap ? gapHalf(z.gap, r) : 0; if (r < r0) continue;
+    ctx.fillStyle = back ? "#4d9be6" : "#ffffff";
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; if (gap && Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))) < gap) continue; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + Math.sin(a) * r) - 1, 3, 2); }
+  }
+}
+/** How long before its leap lands the ring that follows is shown (s), and the time from there till the ring's own warning (advmini2.js KUI.slide). */
+export const RING_EARLY = 0.6, RING_SLIDE = 0.25;
 /** Its attacks' landings (stand-ins): thunder running out along the ground, rain driven slantwise, a bolt. */
 export function kuiFx(ctx, z, k, left, calm) {
   const R = Math.round;
@@ -83,11 +94,17 @@ export function kuiFx(ctx, z, k, left, calm) {
     ctx.globalAlpha = 1;
     return;
   }
+  if (OWN_FX && z.move === "kui_hop" && left < RING_EARLY && left > -RING_SLIDE) { // the ring its landing sends out, shown while it leaps: how far it reaches, and the way it runs
+    const reach = 140 + RING_EXTRA;
+    ctx.fillStyle = "#8fd3ff"; for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2; ctx.fillRect(R(z.x + Math.cos(a) * reach) - 1, R(z.y + Math.sin(a) * reach), 3, 2); }
+    if (!calm) runners(ctx, z, 14, 140, (RING_EARLY - left) / (RING_EARLY + RING_SLIDE));
+  }
   if (z.move === "kui_ring" && left > 0) { // its warning: how far it will roll, in dots, and the ground jumping at its foot
     for (const [r, n, c] of [[z.r1 + RING_EXTRA, 64, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2; if (z.gap && Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))) < gapHalf(z.gap, r)) continue;
       ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r > z.r1 ? 0 : i % 3), 3, 2);
     }
+    if (OWN_FX && !calm) runners(ctx, z, z.r0, z.r1, Math.min(1, z.t / z.warn));
     return;
   }
   if (left > 0) return;

@@ -2103,6 +2103,7 @@ export function runLiveBattle(setup, vocab) {
       let laid = null;
       if (GW && own && PATTERNED.has(z.kind) && groundOf(z.move, z.kind)) laid = GW.pattern(z);
       if (LAY && warn && z.kind !== "chain") laid = raidGround();
+      if (OWN_FX && ADV && warn && part !== "edge" && (z.heal || harmless(z))) atFeet(z, now);
       if (GW && harmless(z)) {
         if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); if (hotAt) darkLine(3, 0.8); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
         continue;
@@ -2165,6 +2166,18 @@ export function runLiveBattle(setup, vocab) {
       if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
       if (warn && part === "all") zoneSigns(z, now, a);
       ctx.restore();
+    }
+  }
+  /** (own_effects) What hurts nobody (a heal, a banner, jars, a call for help): a sign at the foe's feet, never a danger's
+   * red and never a filled ground: a ring closing round them as it comes, and pieces of its element drawn in to them. */
+  function atFeet(z, now) {
+    const L = lookOfMove(z.move, z.element), u = Math.max(0, Math.min(1, z.t / z.warn)), wide = Math.max(34, Math.min(64, z.r * 0.72)), n = Math.round(wide * 0.8);
+    const dot = (x, y, w, h, c) => { ctx.fillStyle = "#2e222f"; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2); ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    for (let i = 0; i < u * n; i++) { const a = (i / n) * Math.PI * 2 + Math.PI / 2; dot(z.x + Math.cos(a) * wide - 2, z.y + Math.sin(a) * wide * 0.5 - 1, 4, 2, L.hotHex); }
+    if (calm()) return;
+    for (let i = 0; i < 14; i++) {
+      const k = (now / 900 + ((i * 5) % 14) / 14) % 1, a = i * 0.449 + k * 0.9, r = wide * (1.6 - k);
+      dot(z.x + Math.cos(a) * r - 1, z.y + Math.sin(a) * r * 0.5 - 1, 3, 3, i % 3 ? L.edgeHex : L.hotHex);
     }
   }
   /** (own_effects) In a raid: the ground of the element its boss's version is, in that version's colours, as a pattern; null until its picture is in. */

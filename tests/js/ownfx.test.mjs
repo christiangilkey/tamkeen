@@ -39,7 +39,9 @@ test("each changes the ground, or says why not", () => {
     if (row.why) { none.push(id); assert.ok(row.why.length > 20 && !how, id); continue; }
     assert.ok(how === "dots" ? G.takesMove(id) : how === "pattern" && O.PATTERNED.has(kind), id);
   }
-  assert.deepEqual(none.sort(), ["blank_out", "call_makings", "kui_ring", "set_jars"]);
+  assert.deepEqual(none.sort(), ["call_makings", "kui_ring", "set_jars"]);
+  const LIVE = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"), KUI = fs.readFileSync(new URL("../../web/js/game/advmini-kui.js", import.meta.url), "utf8"); // (each of those has a moving sign of its own all the same)
+  assert.match(LIVE, /if \(OWN_FX && ADV && warn && part !== "edge" && \(z\.heal \|\| harmless\(z\)\)\) atFeet\(z, now\);/); assert.match(KUI, /if \(OWN_FX && !calm\) runners\(/);
 });
 
 test("none wears another element: water is water, fire fire; purple is only for fog and ink", () => {
@@ -106,4 +108,13 @@ test("a way to fill: all of the area from the start, only what is struck, more a
     for (const u of [0, 0.3, 0.9]) for (const m of F.motes(w, s, L, u, 1234)) assert.ok(on.has((m.y - s.y) * s.w + m.x - s.x), `${name}: what moves stays inside`);
   }
   for (const by of Object.values(F.WAY_OF)) for (const way of Object.values(by)) assert.ok(F.WAYS[way], way);
+});
+
+test("seen in time: Kui's ring and the Witness's crack show at least 0.8 s before they strike, their own numbers unchanged", async () => {
+  const K = await import("../../web/js/game/advmini-kui.js"), { KUI } = await import("../../web/js/game/advmini2.js"), { foeMove } = await import("../../web/js/game/advfoes.js");
+  assert.equal(K.RING_SLIDE, KUI.slide); assert.equal(foeMove("kui_ring").warn, 0.3); assert.equal(foeMove("witness_crack").warn, 0.5);
+  assert.ok(K.RING_EARLY + K.RING_SLIDE + foeMove("kui_ring").warn >= 0.8 && foeMove("kui_hop").warn >= K.RING_EARLY);
+  assert.ok(foeMove("witness_stamp").warn / 2 + foeMove("witness_crack").warn >= 0.8);
+  const ring = foeMove("kui_ring").zone; assert.match(fs.readFileSync(new URL("../../web/js/game/advmini-kui.js", import.meta.url), "utf8"), new RegExp(`runners\\(ctx, z, ${ring.r0}, ${ring.r1}, \\(RING_EARLY`));
+  assert.match(fs.readFileSync(new URL("../../web/js/game/advboss-draw.js", import.meta.url), "utf8"), /if \(OWN_FX && z\.move === "witness_stamp" && !z\.landed && !z\.waiting\) crackToCome\(v, z, calm\);/);
 });
