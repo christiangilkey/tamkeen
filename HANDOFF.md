@@ -13318,10 +13318,13 @@ word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how 
   None against a person. `tests/js/safewindow.test.mjs` fails when a new file adds itself to the page without being listed.
 - **Practice cards** (prototype `practice_cards`): `review/keepgoing.js`. With nothing due, learned words come as the same
   cards; nothing is recorded. They take the reviewer's `practising` branch, before the log is written.
-- **All cards done, in a game** (the same switch): `review/finishcard.js` (the card), `review/recommend.js` (which way is
-  large: pure, its rules in `tests/js/recommend.test.mjs`), `longgoalview.js goalToday`. Shown the first time a day the
-  cards run out and again after new words were asked for; else a line says "Now practice" and "New words" opens it. "Add
-  new words": which folder (or the ready list, `startwords.js readyList`), then as many words as one wants; only
-  the tap on "Add 5 words and play" adds or deals them (`.rvf-finds` is the place kept for the list of finds).
+- **All cards done, in a game** (the same switch): `review/finishcard.js` (the card). On top the goal and how far it is
+  (`longgoalview.js goalToday`, else the new words a day); under it three choices, always these names: "Find new cards", "Pick from
+  a folder", "Practice same cards". Which is large, and why: `review/recommend.js` (pure; `tests/js/recommend.test.mjs`).
+  Shown the first time a day the cards run out and again after new words were asked for; else a line says "Now practice" and
+  "New words" opens it. Find new cards shows Content's own lists (`wordlists.js`, the rules in `wordlistrule.js`; Content's
+  picker asks the same rule) and adds words the way Content does (`coursecards.js addListWords`); only the tap on "Add 12
+  words and play" adds any. Pick from a folder is the Game words setting: with this switch on, the cards under a game
+  come from the folders chosen (`game/reviewplay.js` deck). `.rvf-finds` is the place kept for the list of finds.
 - **Back to your fight**: `game/fightback.js`. Only an Adventure run can be saved; other fights say so before they are left.
 - **The map** (prototype `map_tap`): `game/bigmap.js`.
