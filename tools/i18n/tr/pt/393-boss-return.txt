@@ -18,3 +18,29 @@ ee5d54b2 Desça quando quiser.
 e735f83b Seguir a voz
 2438d2fc Entre no carrinho quando quiser.
 504b366d Entrar no carrinho
+eb87c0fe Ali está!
+18d07a8f Algo zumbe mais à frente. Siga o som.
+d7e46d0f O caminho adiante agora está no seu mapa.
+b880e1e6 Acendendo os potes
+6434af38 A grande estante de potes está no andar de cima.
+c5524d27 Acender os potes · {0} cartões
+9b4f0dbb O escudo está ativo: responda {0} cartões para acender os potes.
+030bc5eb Os potes: {0} de {1} cartões
+799d1462 Os potes {0}/{1}
+f9422334 Todos os potes brilham, e a estante está se mexendo.
+211246cc Encontre a grande estante de potes
+e2029a01 Passa um vento entre estes potes. Há uma sala atrás deles, e ela se fecha atrás de quem entra.
+179f00d0 Passa um vento entre estes potes. Há uma sala atrás deles, e ela se fecha atrás de quem entra: abra os baús antes.
+2127fa4f Entre quando quiser.
+3f6bf2c6 Entrar
+b9d5d614 O escritório secreto dele!
+9aedd36c O escritório secreto
+9c8835c1 Os potes estouraram, e a parede do fundo com eles. Passe por ali.
+138d784b Atrás da biblioteca
+45484114 O mapa mostra as bolsinhas e o caminho até o chefe
+7fe98527 As duas pontas giram juntas. Atrás da porta segue uma estrada: ela espera por você no fim desta área.
+4e6405f5 O portal desperta. No fim desta área, abre-se um caminho para Os Degraus Perdidos.
+6bc3e7ca A estrada vai lembrar onde você parou.
+297248fe Acendendo potes de palavras
+710eded6 Continue de onde parou
+d4807fbf De onde você parou

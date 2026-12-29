@@ -18,3 +18,29 @@ ee5d54b2 Kanaog kon andam ka na.
 e735f83b Sunda ang tingog
 2438d2fc Sakay kon andam ka na.
 504b366d Sakay
+eb87c0fe Tua ra!
+18d07a8f Naay naghagong sa unahan. Sunda ang tingog.
+d7e46d0f Naa na sa imong mapa ang dalan padayon.
+b880e1e6 Gipasiga ang mga garapon
+6434af38 Naa sa salog sa taas ang dakong estante sa mga garapon.
+c5524d27 Pasigaa ang mga garapon · {0} ka card
+9b4f0dbb Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang mga garapon.
+030bc5eb Mga garapon: {0} sa {1} ka card
+799d1462 Mga garapon {0}/{1}
+f9422334 Nagsiga na ang tanang garapon, ug naglihok ang estante.
+211246cc Pangitaa ang dakong estante sa mga garapon
+e2029a01 Naay hangin nga molusot taliwala niining mga garapon. Naay lawak sa luyo, ug mosira kini luyo sa mosulod.
+179f00d0 Naay hangin nga molusot taliwala niining mga garapon. Naay lawak sa luyo, ug mosira kini luyo sa mosulod: ablihi una ang mga baul.
+2127fa4f Sulod kon andam ka na.
+3f6bf2c6 Sulod
+b9d5d614 Ang iyang tago nga lawak-tun-anan!
+9aedd36c Ang tago nga lawak-tun-anan
+9c8835c1 Mibuto ang mga garapon, apil ang bungbong sa luyo. Agi didto.
+138d784b Sa luyo sa librarya
+45484114 Gipakita sa mapa ang mga bag ug ang dalan paingon sa boss
+7fe98527 Dungan nga milisang ang duha ka tumoy. Sa luyo, may dalan nga nagpadayon: hulaton ka niini sa katapusan niining dapita.
+4e6405f5 Nahigmata ang ganghaan. Sa katapusan niining dapita, maablihan ang dalan padulong sa Nawala nga mga Ang-ang.
+6bc3e7ca Mahinumdom ang dalan kon asa ka mihunong.
+297248fe Gipasiga ang mga garapon sa pulong
+710eded6 Padayon kon asa ka mihunong
+d4807fbf Gikan kon asa ka mihunong

@@ -109,7 +109,8 @@ wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
-wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side shop_place signpost tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
+wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side shop_place signpost tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
+wait({ "battle/terrain": "prop_study_candles prop_study_desk prop_study_shelf" }, ["adv_boss_places"]);
 /** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
 const PLACES = {
   "battle/terrain": `
@@ -123,7 +124,8 @@ const PLACES = {
     red_cave_wall red_cave_wall_fill dungeon_lower_floor dungeon_lower_floor_fill flooded_floor flooded_floor_anim flooded_floor_fill flooded_floor_fill_anim
     prop_name_wall prop_gargoyle_spout prop_drowned_candles broken_flags broken_flags_fill rubble rubble_fill scorched_floor scorched_floor_fill
     prop_collector_banner prop_signal_horn prop_jar_cart prop_straw_target prop_broken_gate
-    rails rails_fill timber_floor timber_floor_fill prop_mine_cart prop_ore_heap prop_timber_prop prop_hook_lantern prop_winch prop_cave_roots`,
+    rails rails_fill timber_floor timber_floor_fill prop_mine_cart prop_ore_heap prop_timber_prop prop_hook_lantern prop_winch prop_cave_roots
+    ink_boards ink_boards_fill parchment_floor parchment_floor_fill shelf_wall shelf_wall_fill prop_book_stack prop_tall_clock prop_giant_quill prop_word_jar`,
 };
 for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
 wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground", "fish_new_look", "new_ground"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)

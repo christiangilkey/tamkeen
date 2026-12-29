@@ -21125,6 +21125,16 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "0d88689c",
+  "k": "Bookshelf",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "1d3148f2",
+  "k": "Candle stand",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "01e833e2",
   "k": "Canyon tree",
   "f": "web/js/game/advareas.js"
@@ -27660,6 +27670,11 @@
   "f": "web/js/game/advshop.js"
  },
  {
+  "id": "eb87c0fe",
+  "k": "There it is!",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
   "id": "9555b58c",
   "k": "There it is: the Waystone!",
   "f": "web/js/game/advworld-ui.js"
@@ -27670,8 +27685,18 @@
   "f": "web/js/game/advworld-ui.js"
  },
  {
+  "id": "18d07a8f",
+  "k": "Something hums ahead. Go toward the sound.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
   "id": "d25df6e8",
   "k": "The Waystone hums louder. Go toward the sound.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "d7e46d0f",
+  "k": "The way on is on your map now.",
   "f": "web/js/game/advworld-ui.js"
  },
  {
@@ -30520,6 +30545,86 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "b880e1e6",
+  "k": "Lighting the jars",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6434af38",
+  "k": "The great jar shelf is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "c5524d27",
+  "k": "Light the jars · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9b4f0dbb",
+  "k": "The shield is up: answer {0} cards to light the jars.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "030bc5eb",
+  "k": "The jars: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "799d1462",
+  "k": "The jars {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f9422334",
+  "k": "Every jar is lit, and the shelf is moving.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "211246cc",
+  "k": "Find the great jar shelf",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e2029a01",
+  "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "179f00d0",
+  "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2127fa4f",
+  "k": "Walk in when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3f6bf2c6",
+  "k": "Walk in",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b9d5d614",
+  "k": "His secret study!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9aedd36c",
+  "k": "The secret study",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9c8835c1",
+  "k": "The jars have burst, and the back wall with them. Climb through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "138d784b",
+  "k": "Behind the library",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "b53351fa",
   "k": "Plain papyrus",
   "f": "web/js/game/cardbacks.js"
@@ -30792,11 +30897,6 @@
  {
   "id": "6bd50f97",
   "k": "Potted fern",
-  "f": "web/js/game/cottage.js"
- },
- {
-  "id": "1d3148f2",
-  "k": "Candle stand",
   "f": "web/js/game/cottage.js"
  },
  {
@@ -32072,11 +32172,6 @@
  {
   "id": "8d1cb4ea",
   "k": "Toy ball",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "0d88689c",
-  "k": "Bookshelf",
   "f": "web/js/game/data.js"
  },
  {
@@ -42348,6 +42443,41 @@
   "id": "e0858790",
   "k": "The board shows when you're online and signed in.",
   "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "45484114",
+  "k": "The map shows satchels and the way to the boss",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "7fe98527",
+  "k": "Both ends turn at once. Behind the door a road goes on: it waits for you at the end of this area.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "4e6405f5",
+  "k": "The portal wakes. At the end of this area, a road to the Lost Steps opens.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "6bc3e7ca",
+  "k": "The road will remember where you stopped.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "297248fe",
+  "k": "Lighting word jars",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "710eded6",
+  "k": "Carry on where you stopped",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "d4807fbf",
+  "k": "From where you stopped",
+  "f": "web/js/game/waywords.js"
  },
  {
   "id": "5428d235",

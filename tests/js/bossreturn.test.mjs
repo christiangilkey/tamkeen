@@ -15,7 +15,7 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const KEEP = await import("../../web/js/game/advkeep.js");
 const json = (v) => JSON.parse(JSON.stringify(v)), DT = 1 / 30, W = { type: "grove", species: null };
-const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines"], CAUGHT = ["storm", "mistmere"];
+const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive"], CAUGHT = ["storm", "mistmere"];
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), boss = (a) => a.foes.find((f) => f.id === a.guardian && !f.leave);
 const run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };
 let clock = Date.now() + 1e5;

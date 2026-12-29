@@ -18,3 +18,29 @@ ee5d54b2 Geh hinunter, wenn du bereit bist.
 e735f83b Der Stimme folgen
 2438d2fc Steig ein, wenn du bereit bist.
 504b366d Einsteigen
+eb87c0fe Da ist es!
+18d07a8f Weiter vorn summt etwas. Geh dem Klang nach.
+d7e46d0f Der Weg nach vorn ist jetzt auf deiner Karte.
+b880e1e6 Die Gläser zum Leuchten bringen
+6434af38 Das große Gläserregal ist ein Stockwerk höher.
+c5524d27 Gläser zum Leuchten bringen · {0} Karten
+9b4f0dbb Der Schild ist aktiv: Beantworte {0} Karten, damit die Gläser leuchten.
+030bc5eb Die Gläser: {0} von {1} Karten
+799d1462 Die Gläser {0}/{1}
+f9422334 Alle Gläser leuchten, und das Regal bewegt sich.
+211246cc Finde das große Gläserregal
+e2029a01 Zwischen diesen Gläsern zieht es. Dahinter liegt ein Raum, und er schließt sich hinter jedem, der hineingeht.
+179f00d0 Zwischen diesen Gläsern zieht es. Dahinter liegt ein Raum, und er schließt sich hinter jedem, der hineingeht: Öffne erst deine Truhen.
+2127fa4f Geh hinein, wenn du bereit bist.
+3f6bf2c6 Hineingehen
+b9d5d614 Sein geheimes Arbeitszimmer!
+9aedd36c Das geheime Arbeitszimmer
+9c8835c1 Die Gläser sind zersprungen und die Rückwand mit ihnen. Klettere hindurch.
+138d784b Hinter der Bibliothek
+45484114 Die Wanderkarte zeigt Taschen und den Weg zum Boss
+7fe98527 Beide Enden drehen sich zugleich. Hinter der Tür führt ein Weg weiter: Er wartet am Ende dieses Gebiets auf dich.
+4e6405f5 Das Tor erwacht. Am Ende dieses Gebiets öffnet sich ein Weg zu den Verlorenen Stufen.
+6bc3e7ca Der Weg merkt sich, wo du angehalten hast.
+297248fe Wörtergläser leuchten auf
+710eded6 Weiter, wo du aufgehört hast
+d4807fbf Von da, wo du aufgehört hast

@@ -27,16 +27,17 @@ function addStyle() {
 </style>`));
 }
 
-/** The line the creature speaks for one of the world's events: {text, ms}, or null (a sound only). */
-export function lineOf(e) {
+/** The line the creature speaks for one of the world's events: {text, ms}, or null (a sound only). `place`: the way on is a boss's
+ * own way in, no Waystone (bossplaces.js). */
+export function lineOf(e, place = false) {
   // (the learned word set apart, and the line led by the app's own direction: an Arabic word first in an English line
   // would otherwise turn the whole line round)
   const word = (id) => { const w = worldWord(id, studyLanguage(), uiLanguage()); return w ? { ...w, word: `\u2068${w.word}\u2069` } : { word: "", meaning: "", same: true }; };
   const lead = (s) => ((typeof document !== "undefined" && document.documentElement.dir) === "rtl" ? "\u200F" : "\u200E") + s;
   switch (e.kind) {
-    case "way-seen": return { text: t("There it is: the Waystone!"), ms: 2200 };
+    case "way-seen": return { text: place ? t("There it is!") : t("There it is: the Waystone!"), ms: 2200 };
     case "way-road": return { text: t("Old road stones. The light in them runs on ahead."), ms: 2600 };
-    case "way-help": return { text: e.stage === 1 ? t("The Waystone hums louder. Go toward the sound.") : e.stage === 2 ? t("A small light comes. Follow it.") : t("The Waystone is on your map now."), ms: 2600 };
+    case "way-help": return { text: e.stage === 1 ? (place ? t("Something hums ahead. Go toward the sound.") : t("The Waystone hums louder. Go toward the sound.")) : e.stage === 2 ? t("A small light comes. Follow it.") : place ? t("The way on is on your map now.") : t("The Waystone is on your map now."), ms: 2600 };
     case "wayfarer": {
       if (e.seen) return null;
       const w = word(e.way); // (the word first; its meaning beside it, so a new word is learnt and not guessed at)

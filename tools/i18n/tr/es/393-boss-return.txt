@@ -18,3 +18,29 @@ ee5d54b2 Baja cuando quieras.
 e735f83b Seguir la voz
 2438d2fc Sube cuando quieras.
 504b366d Subir
+eb87c0fe ¡Ahí está!
+18d07a8f Algo zumba más adelante. Ve hacia el sonido.
+d7e46d0f El camino para seguir ya está en tu mapa.
+b880e1e6 Encendiendo los tarros
+6434af38 El gran estante de tarros está en el piso de arriba.
+c5524d27 Encender los tarros · {0} tarjetas
+9b4f0dbb Hay escudo: responde {0} tarjetas para encender los tarros.
+030bc5eb Los tarros: {0} de {1} tarjetas
+799d1462 Los tarros {0}/{1}
+f9422334 Todos los tarros brillan y el estante se mueve.
+211246cc Busca el gran estante de tarros
+e2029a01 Entre estos tarros pasa el aire. Detrás hay una sala, y se cierra tras quien entra.
+179f00d0 Entre estos tarros pasa el aire. Detrás hay una sala, y se cierra tras quien entra: abre antes tus cofres.
+2127fa4f Entra cuando quieras.
+3f6bf2c6 Entrar
+b9d5d614 ¡Su estudio secreto!
+9aedd36c El estudio secreto
+9c8835c1 Los tarros han estallado, y con ellos la pared del fondo. Sal por ahí.
+138d784b Detrás de la biblioteca
+45484114 El mapa muestra los morrales y el camino al jefe
+7fe98527 Los dos extremos giran a la vez. Tras la puerta sigue un camino: te espera al final de esta zona.
+4e6405f5 El portal despierta. Al final de esta zona, se abre un camino a Los Escalones Perdidos.
+6bc3e7ca El camino recordará dónde paraste.
+297248fe Encendiendo tarros de palabras
+710eded6 Sigue donde lo dejaste
+d4807fbf Desde donde lo dejaste

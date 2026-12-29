@@ -18,3 +18,29 @@ ee5d54b2 Descends quand tu veux.
 e735f83b Suivre la voix
 2438d2fc Monte dedans quand tu veux.
 504b366d Monter dedans
+eb87c0fe La voilà !
+18d07a8f Quelque chose bourdonne plus loin. Va vers le son.
+d7e46d0f La suite du chemin est sur ta carte.
+b880e1e6 Allumage des bocaux
+6434af38 La grande étagère à bocaux est à l'étage du dessus.
+c5524d27 Allumer les bocaux · {0} cartes
+9b4f0dbb Bouclier levé : réponds à {0} cartes pour allumer les bocaux.
+030bc5eb Les bocaux : {0} cartes sur {1}
+799d1462 Les bocaux {0}/{1}
+f9422334 Tous les bocaux brillent, et l'étagère bouge.
+211246cc Trouve la grande étagère à bocaux
+e2029a01 Un courant d'air passe entre ces bocaux. Il y a une pièce derrière, et elle se referme sur qui y entre.
+179f00d0 Un courant d'air passe entre ces bocaux. Il y a une pièce derrière, et elle se referme sur qui y entre : ouvre d'abord tes coffres.
+2127fa4f Entre quand tu veux.
+3f6bf2c6 Entrer
+b9d5d614 Son cabinet secret !
+9aedd36c Le cabinet secret
+9c8835c1 Les bocaux ont éclaté, et le mur du fond avec eux. Passe par là.
+138d784b Derrière la bibliothèque
+45484114 Le plan montre les besaces et le chemin du boss
+7fe98527 Les deux bouts tournent en même temps. Derrière, une route continue : elle t'attend à la fin de cette zone.
+4e6405f5 Le portail s'éveille. À la fin de cette zone, une route s'ouvre vers les Marches perdues.
+6bc3e7ca La route se souviendra d'où tu t'es arrêté.
+297248fe Allumage des bocaux à mots
+710eded6 Reprendre là où tu t'es arrêté
+d4807fbf Là où tu t'es arrêté

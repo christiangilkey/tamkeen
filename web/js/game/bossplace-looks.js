@@ -52,6 +52,7 @@ export const LOOK_ART = {
   tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1, foot: [48, 79] }, // (its mouth black, no cart in it)
   cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1, foot: [24, 38] }, // (empty, seen from behind)
   cartside: { file: "adventure/things/ride_cart_side.png", w: 48, h: 32, n: 1, foot: [23, 30] },
+  shelf: { file: "adventure/things/jar_shelf.png", w: 160, h: 104, n: 7, foot: [80, 100] }, // (shut and dark, shut and lit, three of sliding, two of standing open)
 };
 const DRAWN = new Set(Object.keys(LOOK_ART));
 /** `frame`: that one of its frames, not the one whose time it is. */
@@ -120,6 +121,12 @@ export const WAYS = {
     if (!off) rideCart(g, x + (still() || !k ? 0 : R(Math.sin(now / 45) * k * 1.2)), y + 4, now, want); // (it shakes harder with every card)
     if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
+  /** The great shelf: a jar lights with every card. Sliding and open it lies under whoever walks in (lookGround). */
+  jar_shelf(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
+    if (!(p && (p.open || p.state === "enter")) || gone) jarShelf(g, x, y, gone ? 1 : k, now, want);
+    if (near(more, t)) ring(g, x, y + 5, now, 40);
+  },
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && (p.state === "enter" || p.open);
     gate(g, x, y, gone ? 0 : p && p.open ? 0.8 + 0.2 * clamp(p.o / 0.6) : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
@@ -127,6 +134,18 @@ export const WAYS = {
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };
+/** The shelf's ten small jars as [x, y] in a frame of its picture (each with its light 13 by 13), in the order they light: the
+ * lowest first, left and right by turns; the great one in the middle lights with the last card. */
+const JARS = [[41, 81], [112, 80], [46, 65], [117, 65], [30, 49], [103, 50], [44, 33], [118, 36], [41, 10], [109, 9]], GREAT = [66, 50, 28, 30];
+/** The shelf shut, `k` of its jars lit; with `o` (s since it began to open) sliding apart to the lit doorway. */
+function jarShelf(g, x, y, k, now, want, o = null) {
+  const a = LOOK_ART.shelf, img = want(a.file), n = R(k * JARS.length), x0 = x - a.foot[0], y0 = y - a.foot[1];
+  if (!pic(g, "shelf", x, y, now, want, o == null ? 0 : o < 0.3 ? 1 : o < 1.5 ? 2 + Math.min(2, Math.floor((o - 0.3) / 0.4)) : 5 + (still() ? 0 : Math.floor(now / 520) % 2)) || o != null) return;
+  const light = ([jx, jy, w = 13, h = 13], i) => { glow(g, x0 + jx + w / 2, y0 + jy + h / 2, w + 2, GLOWC, 0.3 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); g.drawImage(img, a.w + jx, jy, w, h, x0 + jx, y0 + jy, w, h); };
+  JARS.slice(0, n).forEach(light); if (k >= 1) light(GREAT, 0);
+}
+/** The light that falls out of the open door onto the boards. */
+function doorLight(g, x, y, u) { if (u <= 0) return; const sh = g.createLinearGradient(0, y - 4, 0, y + 78); sh.addColorStop(0, rgba("#fbb954", 0.4 * u)); sh.addColorStop(1, rgba("#fbb954", 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 24, y - 2); g.lineTo(x - 52, y + 78); g.lineTo(x + 52, y + 78); g.lineTo(x + 24, y - 2); g.closePath(); g.fill(); }
 const willowArt = () => (pieceOf("tree_willow") || { file: "battle/terrain/prop_tree_willow.png" }).file; // (prototype new_ground)
 const willow = (g, x, y, want, flip) => { const img = want(willowArt()); if (!img) { box(g, x - 5, y - 30, 10, 30, INK); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(img, -24, -64); g.restore(); };
 /** STAND-IN: a tunnel's mouth in a mound of rock, two pit props and a beam; its foot at (x, y). */
@@ -380,6 +399,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
+  if (p.enter === "shelf" && (p.open || p.state === "enter") && !p.crossed) { const o = p.open && p.state !== "enter" ? p.o : 9; doorLight(g, R(p.way.x), R(p.way.y), clamp((o - 0.5) / 1)); jarShelf(g, R(p.way.x), R(p.way.y), 1, now, want, o); }
   if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
   if (p.afloat) raftOut(g, p.afloat, now, p.afloat.time, want);
   if (p.climb && !p.down && p.climb.into) { const { x, y } = p.climb.at; if (p.climb.look === "breach") wallGap(g, R(x), R(y), now, want); else pic(g, "spout", R(x), R(y) - 2, now, want); }
@@ -525,6 +545,11 @@ export const OVERS = {
     const k = clamp((p.t - 0.95) / 0.35);
     if (p.t > 0.4) front(g, "cart", 16, R(m.x), R(m.y) + 6, now, want); // (whoever rides sits in it)
     if (k > 0) { lamp("#1b1420", m.x, m.y - 14, 300 - 236 * k); for (let i = 0; i < 2; i++) { const u = clamp((p.t - 1.1 - i * 0.24) / 0.3); if (u > 0 && u < 1) for (const s of [-1, 1]) box(g, m.x + s * (18 + 70 * u) - 4, m.y - 40 - 50 * u, 6 + 5 * u, 60 + 90 * u, rgba("#694f62", 0.55 * k * (1 - u))); } }
+  },
+  /** Into the light, and out of it: the study. */
+  shelf(g, v, p, now, all) {
+    if (!p.down) glow(g, v.me.x, v.me.y - 20, 60 + 190 * clamp((p.t - 0.5) / 0.9), "#fbb954", 0.7 * clamp((p.t - 0.4) / 0.6));
+    all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.55) : clamp((p.t - 1.1) / 0.42), "#fbb954");
   },
   gate(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.3) : clamp((p.t - 1.2) / 0.36), INK); },
   lamp(g, v, p, now, all, open) {

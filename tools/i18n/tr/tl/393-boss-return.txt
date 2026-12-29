@@ -18,3 +18,29 @@ ee5d54b2 Bumaba ka kapag handa ka na.
 e735f83b Sundan ang boses
 2438d2fc Sumakay ka kapag handa ka na.
 504b366d Sumakay
+eb87c0fe Ayun!
+18d07a8f May umuugong sa unahan. Sundan ang tunog.
+d7e46d0f Nasa mapa mo na ang daan pasulong.
+b880e1e6 Pinapailaw ang mga garapon
+6434af38 Nasa palapag sa itaas ang malaking estante ng garapon.
+c5524d27 Pailawin ang mga garapon · {0} card
+9b4f0dbb Nakataas ang kalasag: sumagot ng {0} card para pailawin ang mga garapon.
+030bc5eb Mga garapon: {0} sa {1} card
+799d1462 Mga garapon {0}/{1}
+f9422334 Umiilaw na lahat ng garapon, at gumagalaw ang estante.
+211246cc Hanapin ang malaking estante ng garapon
+e2029a01 May hanging lumulusot sa mga garapong ito. May silid sa likod, at sumasara ito sa likuran ng pumapasok.
+179f00d0 May hanging lumulusot sa mga garapong ito. May silid sa likod, at sumasara ito sa likuran ng pumapasok: buksan muna ang mga baul.
+2127fa4f Pumasok kapag handa ka na.
+3f6bf2c6 Pumasok
+b9d5d614 Ang lihim niyang silid-aralan!
+9aedd36c Ang lihim na silid-aralan
+9c8835c1 Sumabog ang mga garapon, pati ang pader sa likod. Dumaan doon.
+138d784b Sa likod ng aklatan
+45484114 Ipinapakita ng mapa ang mga bayong at ang daan papunta sa boss
+7fe98527 Sabay na umikot ang dalawang dulo. Sa likod ng pinto, may daang tuloy: hihintayin ka nito sa dulo ng lugar na ito.
+4e6405f5 Nagising ang pintuan. Sa dulo ng lugar na ito, magbubukas ang daan papunta sa Nawawalang Baitang.
+6bc3e7ca Maaalala ng daan kung saan ka huminto.
+297248fe Pinapailaw ang mga garapon ng salita
+710eded6 Magpatuloy kung saan ka huminto
+d4807fbf Mula kung saan ka huminto

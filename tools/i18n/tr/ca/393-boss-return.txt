@@ -18,3 +18,29 @@ ee5d54b2 Baixa quan vulguis.
 e735f83b Segueix la veu
 2438d2fc Puja-hi quan vulguis.
 504b366d Puja-hi
+eb87c0fe Aquí està!
+18d07a8f Alguna cosa brunz més endavant. Vés cap al so.
+d7e46d0f El camí per seguir ja surt al mapa.
+b880e1e6 Encenent els pots
+6434af38 El gran prestatge de pots és al pis de dalt.
+c5524d27 Encén els pots · {0} targetes
+9b4f0dbb L'escut és actiu: respon {0} targetes per encendre els pots.
+030bc5eb Els pots: {0} de {1} targetes
+799d1462 Els pots {0}/{1}
+f9422334 Tots els pots brillen i el prestatge es mou.
+211246cc Troba el gran prestatge de pots
+e2029a01 Entre aquests pots passa l'aire. Al darrere hi ha una sala, i es tanca rere qui hi entra.
+179f00d0 Entre aquests pots passa l'aire. Al darrere hi ha una sala, i es tanca rere qui hi entra: obre abans els cofres.
+2127fa4f Entra quan vulguis.
+3f6bf2c6 Entra
+b9d5d614 El seu estudi secret!
+9aedd36c L'estudi secret
+9c8835c1 Els pots han esclatat, i la paret del fons amb ells. Surt per allà.
+138d784b Darrere la biblioteca
+45484114 El mapa mostra els sarrons i el camí cap al cap
+7fe98527 Les dues puntes giren alhora. Darrere la porta continua un camí: t'espera al final d'aquesta zona.
+4e6405f5 El portal es desperta. Al final d'aquesta zona, s'obre un camí cap als Esglaons Perduts.
+6bc3e7ca El camí recordarà on et vas aturar.
+297248fe Encenent pots de paraules
+710eded6 Continua on ho vas deixar
+d4807fbf Des d'on ho vas deixar

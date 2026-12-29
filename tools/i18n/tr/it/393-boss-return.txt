@@ -18,3 +18,29 @@ ee5d54b2 Scendi quando vuoi.
 e735f83b Segui la voce
 2438d2fc Sali quando vuoi.
 504b366d Sali
+eb87c0fe Eccolo!
+18d07a8f Qualcosa ronza più avanti. Va' verso il suono.
+d7e46d0f La via per proseguire è ora sulla mappa.
+b880e1e6 Accendendo i barattoli
+6434af38 Il grande scaffale dei barattoli è al piano di sopra.
+c5524d27 Accendi i barattoli · {0} carte
+9b4f0dbb Lo scudo è attivo: rispondi a {0} carte per accendere i barattoli.
+030bc5eb I barattoli: {0} carte su {1}
+799d1462 I barattoli {0}/{1}
+f9422334 Tutti i barattoli brillano e lo scaffale si muove.
+211246cc Trova il grande scaffale dei barattoli
+e2029a01 Tra questi barattoli passa l'aria. Dietro c'è una stanza, e si chiude alle spalle di chi entra.
+179f00d0 Tra questi barattoli passa l'aria. Dietro c'è una stanza, e si chiude alle spalle di chi entra: apri prima i forzieri.
+2127fa4f Entra quando vuoi.
+3f6bf2c6 Entra
+b9d5d614 Il suo studio segreto!
+9aedd36c Lo studio segreto
+9c8835c1 I barattoli sono scoppiati, e con loro la parete in fondo. Passa di lì.
+138d784b Dietro la biblioteca
+45484114 La mappa mostra le bisacce e la via per il boss
+7fe98527 Entrambi i lati girano insieme. Dietro la porta c'è una strada: ti aspetta alla fine di questa zona.
+4e6405f5 Il portale si risveglia. Alla fine di questa zona si apre una strada verso I Gradini Perduti.
+6bc3e7ca La strada ricorderà dove ti sei fermato.
+297248fe Accendendo barattoli di parole
+710eded6 Continua da dove eri rimasto
+d4807fbf Da dove eri rimasto

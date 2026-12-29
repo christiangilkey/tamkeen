@@ -66,6 +66,7 @@ export const STEPS = {
   gate: { s: 0.7, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
   voice: { s: 0.7, go: 0.3 },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
+  shelf: { s: 1.5, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
 };
 /** The hole in the geode's floor, from the way in's own spot: where the drawn opening is (floor_break.png, its last picture). */
 export const HOLE = { x: -1, y: 32, r: 20 };
@@ -261,6 +262,28 @@ Object.assign(PLACES, {
     arena: { room: "white_room", rows: 30, name: "The rubbed-out room", light: "dim", air: false, calm: true, rubs: [0.7, 0.35], still: { page: "falls", t: 1, now: 0, words: [], gaps: [], floor: [], fold: null, fresh: null }, stir: (s, k) => { s.page = k < 1 ? "falls" : "stands"; s.t = 1 - k; } },
     out: { look: "cart_out", say: "The room is drawn in again, and the rails with it. All aboard!", button: "Ride out", dark: "#313638" },
     road: { room: "tip_road", rows: 24, from: "adit", name: "The spoil bank", hour: 13, say: "Out in the open. Two ways on.", sayOne: "Out in the open. The road goes on." },
+  },
+});
+Object.assign(PLACES, {
+  // The Word Collector's secret door (the owner, 2026-12-29: "I think A is better"): the great shelf of jars. Every card gives a
+  // jar its light back; with the last one the shelf slides apart. Behind it is the room nobody was to see: his desk, and on it
+  // the jar with his own name. His fight, its strength and the run's end after it are as ever; the way out and the road are
+  // only for a run with a sealed road still to come.
+  word_collector: {
+    area: "archive",
+    way: {
+      look: "jar_shelf", room: [4, 2], solid: [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], light: 90, clear: "reading_hall",
+      title: "Lighting the jars", away: "The great jar shelf is on the floor above.",
+      wake: "Light the jars · {0} cards", shield: "The shield is up: answer {0} cards to light the jars.", count: "The jars: {0} of {1} cards",
+      line: "The jars {0}/{1}", open: "Every jar is lit, and the shelf is moving.", find: "Find the great jar shelf",
+      tell: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in.", tellChests: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
+      ready: "Walk in when you're ready.", go: "Walk in",
+      woke: "His secret study!",
+    },
+    enter: "shelf", hail: 2.5,
+    arena: { room: "secret_study", rows: 28, name: "The secret study", light: "dim", see: 150, veil: 0.4, still: { tale: "stands", act: 0, jars: [], trick: null, home: [] } },
+    out: { look: "breach", say: "The jars have burst, and the back wall with them. Climb through.", button: "Climb through the wall", dark: "#3e3546", into: [0, -22] },
+    road: { room: "hill_road", rows: 24, from: "breach", name: "Behind the library", hour: 17.5, say: "Fresh air. Two ways on.", sayOne: "Fresh air. The road goes on." },
   },
 });
 /** She is seen as you, leaves whirl up, and she stands there as herself. */
@@ -497,6 +520,25 @@ export const ROOMS = {
     close(p, cx - 4, cy + 2);
     for (let x = cx + 14; x <= cx + 25; x++) for (let y = cy + 1; y <= cy + 3; y++) if (p.at(x, y) === p.fill) dry.push([x, y, y === cy + 2 ? "rails" : "cave_floor"]);
     return { p, dry, rubs, ringOf, land: px(cx - 4, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy + 2), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+  },
+  /** The Word Collector's study: boards, a great carpet of old pages, shelves for walls. The middle is bare (his jars stand round him
+   * there); four stacks to stand behind; at the back wall the desk. `dry`: the piece of wall that bursts with his jars. */
+  secret_study(cols, rows) {
+    const p = paper(cols, rows, "shelf_wall"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2), top = cy - 8, dry = [];
+    for (let y = top; y <= cy + 11; y++) for (let x = cx - 17; x <= cx + 17; x++) {
+      const u = Math.abs(x - cx), v = Math.abs(y - cy - 2); if (u > 15 && (y < top + 2 || y > cy + 9)) continue; // (its corners cut)
+      p.set(x, y, u <= 11 && v <= 6 ? "parchment_floor" : "ink_boards");
+    }
+    for (const [dx, dy, a, b] of [[-11, -2, "tall_clock", "book_stack"], [10, -2, "book_stack", "giant_quill"], [-11, 7, "book_stack", "word_jar"], [10, 7, "word_jar", "book_stack"]]) { p.put(a, cx + dx, cy + dy, { solid: true }); p.put(b, cx + dx + 1, cy + dy, { solid: true }); }
+    p.put("study_desk", cx - 7, top + 2, { solid: true }); for (const dx of [-9, -2]) p.put("study_candles", cx + dx, top + 2, { solid: true });
+    for (const dx of [-14, -1, 3, 7, 11]) p.put("study_shelf", cx + dx, top, { solid: true });
+    for (const [dx, dy] of [[-16, -3], [16, -4], [-16, 4], [16, 5]]) p.put(dx * dy > 0 ? "study_candles" : "word_jar", cx + dx, cy + dy, { solid: true });
+    for (const dx of [-9, -3, 3, 9]) p.put("book_stack", cx + dx, cy + 11, { solid: true });
+    p.lights.push({ ...px(cx - 5, top + 1), r: 84 });
+    for (const [dx, dy] of [[14, -7], [4, -7], [-16, -3], [16, -4], [-16, 4], [16, 5], [-10, 7], [10, 7], [-6, 10], [6, 10]]) p.lights.push({ ...px(cx + dx, cy + dy), r: 56 });
+    close(p, cx - 3, cy);
+    for (let x = cx + 18; x <= cx + 25; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 22 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "ink_boards"]);
+    return { p, dry, land: px(cx - 3, cy), boss: px(cx + 2, cy - 1), out: px(cx + 23, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 9 * T } };
   },
   /** Along the brook under the falls: moss and willows, water on every side. */
   brook_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
@@ -778,7 +820,7 @@ export function begin(a, boss, api) {
   if (row.enter === "stair") a.place.line = [{ x: way.x, y: way.y - 4 }, { x: way.x, y: way.y - 58 }];
   if (row.enter === "voice") a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - 40 }];
   if (row.enter === "cart") a.place.line = [{ x: way.x, y: way.y + 2 }, { x: way.x, y: way.y + 2 }, { x: way.x, y: way.y - 40 }];
-  if (row.enter === "gate") a.place.line = [{ x: way.x, y: way.y + 6 }, { x: way.x, y: way.y - 34 }];
+  if (row.enter === "gate" || row.enter === "shelf") a.place.line = [{ x: way.x, y: way.y + 6 }, { x: way.x, y: way.y - 34 }];
   for (const d of a.drops) d.laid = true; // (what the map itself lays out: not earned, so it is not brought along)
   block(a, way, row.way.solid);
   if (a.hazard && a.hazard.parts && a.hazard.parts.dark) { // (seen from far off in the dark, and the room's own edge)
@@ -924,6 +966,7 @@ function mouthOf(a) {
     case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }
     case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
     case "gate": return { x: w.x, y: ty * T + 8, hw: 34, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
+    case "shelf": return { x: w.x, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
     case "cart": return { x: w.x, y: ty * T + 9, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "stair": return { x: w.x, y: ty * T + 6, hw: 30, y1: ty * T - 2, y2: ty * T + 9, to: { x: 0, y: -1 } };
     default: return { x: w.x, y: ty * T + 5, hw: 20, y1: ty * T - 6, y2: ty * T + 8, to: { x: 0, y: -1 } };
