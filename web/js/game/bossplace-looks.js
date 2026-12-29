@@ -8,8 +8,10 @@
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
 import { calm } from "./daylight-ui.js";
+import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { feature } from "../prototype.js";
+import { STRIPS, WATER_FX, fxFile, stripFile } from "./bossstrips.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 
 const INK = "#2e222f", BRASS = "#f79617", BRASSHI = "#f9c22b", SLATE = "#625565", SLATEHI = "#7f708a", SLATELO = "#3e3546", WOOD = "#966c6c", WOODHI = "#ab947a", ROPE = "#fdcbb0", FOAM = "#ffffff", FOG = "#c7dcd0", FOGLO = "#9babb2", SMOKE = "#7f708a", SMOKEHI = "#9babb2", FIRE = "#fb6b1d", GLOWC = "#fbb954", TEAL = "#0eaf9b", SEA = "#4d65b4", VIOLET = "#a884f3";
@@ -72,7 +74,8 @@ export const WAYS = {
       sh.addColorStop(0, rgba(GLOWC, 0.3 * b + 0.15 * k)); sh.addColorStop(1, rgba(GLOWC, 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 12, y - 44); g.lineTo(x - 30, y - 190); g.lineTo(x + 30, y - 190); g.lineTo(x + 12, y - 44); g.closePath(); g.fill();
       if (k > 0) glow(g, x + SPOUT.x, y + SPOUT.y, 14 + 26 * k, GLOWC, 0.55); // (the mouth of the spout warms with every card)
     }
-    const lit = p && p.state === "enter" && p.t > 0.22; // (the bolt lights it: a small flame first, then the full one)
+    if (!gone && feature("adv_boss_art")) for (const f of GRAB_FILES) want(f); // (he comes up out of it: bossplace-grab.js)
+    const lit = p && p.state === "enter" && (p.grab != null ? p.grab > 0.05 && p.grab < 0.45 : p.t > 0.22); // (the bolt lights it: a small flame first, then the full one)
     pic(g, "lamp", x, y, now, want, lit ? (p.t < 0.45 || still() ? 1 : 1 + (Math.floor(now / 260) % 3)) : 0);
     if (near(more, t)) ring(g, x, y + 4, now, 38);
   },
@@ -228,8 +231,25 @@ function bars(g, b, want) {
   const img = want("adventure/things/water_gate.png"); if (!img) return;
   if (b.open) g.drawImage(img, 0, 22, 80, 10, b.x - 40, b.y - 62, 80, 10); else g.drawImage(img, b.x - 40, b.y - 26);
 }
+/** The same in its new pictures (bossstrips.js): rings, its shape and its lantern under the water, then it is there, foam round it, and under again. */
+function riseEel(g, r, now, want) {
+  const x = R(r.x), y = R(r.y), t = r.t, B = STRIPS.tide_leviathan, calmly = still();
+  const cell = (file, i, w, h, at, px = x) => { const img = want(file); if (img) g.drawImage(img, i * w, 0, w, h, px - at[0], y - at[1], w, h); };
+  const body = (strip, i) => { cell(fxFile(`${strip}_wake`, "back"), i, 128, 128, B.at); const img = want(stripFile("tide_leviathan", strip)); if (img) g.drawImage(img, i * 128, 0, 128, 85, x - B.at[0], y - B.at[1], 128, 85); cell(fxFile(`${strip}_wake`, "front"), i, 128, 128, B.at); };
+  if (calmly) { g.save(); g.globalAlpha *= clamp((t - RISE.stirs) / 0.5) * clamp((RISE.gone - t) / 0.4); body("swim", 0); g.restore(); return; }
+  const U = WATER_FX.under;
+  if (t > RISE.crosses && t < RISE.up) { const c = clamp((t - RISE.crosses) / (RISE.up - RISE.crosses)); g.save(); g.globalAlpha *= Math.min(1, c * 5); cell(fxFile("under"), Math.floor(now / 130) % 4, U.w, U.h, U.at, x + 16 + R(150 * (1 - c * (2 - c)))); g.restore(); }
+  if (t >= RISE.up && t < RISE.gone) {
+    const d = (t - RISE.dives) / (RISE.gone - RISE.dives), sp = Math.floor((t - RISE.up) * 10), b = WATER_FX.burst;
+    if (sp < 6) cell(fxFile("burst", "back"), sp, b.w, b.h, b.at);
+    if (d >= 0) body("dive", Math.min(7, Math.floor(d * 8))); else if (sp >= 1) body("swim", Math.floor(now / 150) % 8);
+    if (sp < 6) cell(fxFile("burst", "front"), sp, b.w, b.h, b.at);
+  }
+  const q = WATER_FX.rings, ring = t < RISE.crosses ? Math.floor(((t - RISE.stirs) / 0.4) * 6) : Math.floor((t - RISE.gone) * 1000 / 110); if (ring >= 0 && ring < 6) cell(fxFile("rings"), ring, q.w, q.h, q.at);
+}
 /** The Tide leviathan shows itself at the shut shore: the water trembles, a fin crosses toward you, the head comes up. */
 function rise(g, r, now, want) {
+  if (feature("adv_boss_art")) { riseEel(g, r, now, want); return; }
   const x = R(r.x), y = R(r.y), t = r.t, L = "boss/tide_leviathan/", wake = want(`${L}wake.png`);
   const cut = (file, i, w = 128, h = 96) => { const img = want(`${L}${file}.png`); if (img) g.drawImage(img, i * w, 0, w, h, x - w / 2, y + 2 - h, w, h); };
   if (still()) { g.save(); g.globalAlpha *= clamp((t - RISE.stirs) / 0.5) * clamp((RISE.gone - t) / 0.4); cut("swim", 0); g.restore(); return; }
@@ -354,7 +374,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
-  if (p.room && p.room.plinth) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
+  if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && p.state === "enter" && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
@@ -537,6 +557,7 @@ export function carried(p, me) {
   }
   if (p.enter === "cart" && p.state === "enter" && p.down && p.t < ENTER.drop + RIDE && p.landed) { const [x] = ridden(p); return { x: x + 4, y: me.y }; } // (rolling in along the rails)
   if (p.enter !== "lamp" || p.down || p.state !== "enter") return null;
+  if (p.grab != null) return grabCarries(p, me); // (his hand has it: bossplace-grab.js)
   const k = clamp((p.t - 0.8) / (ENTER.drop - 0.85)) ** 1.6;
   return k ? { x: me.x + (p.way.x + SPOUT.x - me.x) * k, y: me.y + (p.way.y + SPOUT.y + 16 - me.y) * k } : null;
 }

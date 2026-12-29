@@ -13,6 +13,7 @@
 import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 import { TERRAIN, TILE, WATERY } from "./battlemap.js";
 import { levelAt } from "./advheight.js";
+import { LEAP } from "./bossstrips.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const TIDE = {
@@ -34,6 +35,22 @@ export const TIDE_ROW = {
   moves: ["lev_leap", "spray_volley", "undertow"], choose: "guardian", phases: [{ at: 1, moves: ["lev_leap", "spray_volley", "undertow"] }],
   role: "lev", tick: "lev", hurt: "lev", fair: true, art: "new",
 };
+
+/** With its new pictures (prototype adv_boss_art, `a.drawn`) the leap is seen whole, so it takes as long as they do: more
+ * time to step out of the same circle, the same blow, the same time on the sand. How far along its flight it is, each 100 ms. */
+const LONGER = LEAP.warn - 1.7, DRAWN_BACK = 0.96, FLOWN = [0, 0, 0.04, 0.13, 0.28, 0.46, 0.64, 0.79, 0.9, 1], NOSE = 40, SLIDES = 21; // (its head comes down on the spot, this far ahead of its middle; then it slides on this far)
+const flown = (t) => { const q = Math.max(0, Math.min(9, (t / LEAP.fly) * 9.1)), i = Math.min(8, Math.floor(q)); return FLOWN[i] + (FLOWN[i + 1] - FLOWN[i]) * Math.min(1, q - i); };
+/** Where it comes up for a leap at (x, y): in the water, on its own side of it, as far off as it leaps in its pictures;
+ * where there is no such water, nearer to where it dived, or right there. The whole way there is water too. */
+function comesUp({ a, api }, s, f, x, y) {
+  const side = f.x >= x ? 1 : -1, gx = x + side * (78 + NOSE), gy = y - 18;
+  for (const k of [1, 0.75, 0.5, 0.25]) {
+    const px = f.x + (gx - f.x) * k, py = f.y + (gy - f.y) * k; let ok = api.canStand(px, py) && length(a, s, px, py) >= LONG;
+    for (let q = 1; ok && q <= 8; q++) ok = wetAt(a, s, f.x + (px - f.x) * (q / 8), f.y + (py - f.y) * (q / 8));
+    if (ok) return { x: px, y: py };
+  }
+  return { x: f.x, y: f.y };
+}
 
 const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, set: null, washed: [], last: null });
 const show = (f) => f.show || (f.show = { tide: "gone", t: 0 });
@@ -164,7 +181,15 @@ function ashore({ a, api }, s, x, y) {
 export const TIDE_AFTER = {
   /** It comes down where you stood: on sand it lies there; in the water it is back at home at once. */
   lev_leap: { landed(ctx) {
-    const { a, f, z, api } = ctx, s = mem(f), x = z.x, y = z.y + HIT_UP;
+    const { a, f, z, api } = ctx, s = mem(f), x = z.x, y = z.y + HIT_UP, L = show(f).leap; show(f).leap = null;
+    if (L && !wetAt(a, s, x, y) && s.fly && s.fly.go) { // (its middle lies behind its head; whether it is stranded goes by the spot itself, as ever)
+      const side = L.x1 >= x ? 1 : -1, was = { x: x + side * NOSE, y }, lie = { x: x + side * (NOSE - SLIDES), y }, on = api.canStand(lie.x, lie.y) && !wetAt(a, s, lie.x, lie.y) ? lie : { x, y };
+      s.fly = show(f).fly = null; s.mode = "dry"; s.at = api.time; s.hits = 0; f.act = null;
+      const up = ashore(ctx, s, on.x, on.y); api.moveTo(up.x, up.y); f.face = -side; show(f).slide = { dx: was.x - f.x, dy: was.y - f.y, at: api.time };
+      f.nextAt = Math.max(f.nextAt, api.time + TIDE.strandS + DRAWN_BACK + 0.6);
+      once(s, "toldDry", () => { if (!a.met.has("tide_leviathan")) api.event({ kind: "say", text: "It has stranded itself on the sand. Now!", taught: "tide_leviathan" }); });
+      return;
+    }
     if (s.fly ? s.fly.go : api.canStand(x, y)) api.moveTo(x, y, { slide: !s.fly });
     s.fly = show(f).fly = null;
     s.mode = wetAt(a, s, f.x, f.y) ? "swim" : "dry"; s.at = api.time; s.hits = 0; f.act = null;
@@ -208,20 +233,33 @@ export const TIDE_TICK = {
       s.to = waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
     }
     if (s.mode === "back") { // it heaves itself off
-      const k = Math.min(1, (T - s.at) / TIDE.backS);
+      const k = Math.min(1, (T - s.at) / (a.drawn ? DRAWN_BACK : TIDE.backS));
       v.tide = "back"; v.t = k; f.face = s.to.x < s.from.x ? -1 : 1;
       const x = s.from.x + (s.to.x - s.from.x) * k, y = s.from.y + (s.to.y - s.from.y) * k;
       api.teleport(x, y);
+      const sea = v.sea; v.sea = !!a.drawn && wetAt(a, s, f.x, f.y); if (v.sea && !sea) v.splash = { x: f.x, y: f.y, at: T }; // (over water from here on: it slides in)
       if (k < 1) return true;
-      s.mode = "swim"; v.splash = { x: f.x, y: f.y, at: T };
+      s.mode = "swim"; if (!v.sea) v.splash = { x: f.x, y: f.y, at: T }; v.sea = false;
     }
     v.tide = "swim";
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
-    const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null;
-    v.under = z ? { t: z.t, till: z.warn - TIDE.flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
-    if (z && left <= TIDE.flyS) { // out of the water, and over: its body is where it is drawn
-      if (!s.fly) { s.mode = "leaps"; const x = z.x, y = z.y + HIT_UP; s.fly = { x0: f.x, y0: f.y, x, y, go: api.canStand(x, y) }; v.splash = { x: f.x, y: f.y, at: T }; if (s.fly.go) f.face = x < f.x ? -1 : 1; }
-      v.fly = Math.max(0, Math.min(1, 1 - left / TIDE.flyS));
+    const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null, flyS = a.drawn ? LEAP.fly : TIDE.flyS;
+    if (z && a.drawn) { // seen whole: under the water to where it will come up, its body where its shape is
+      if (!v.leap || v.leap.z !== z.id) {
+        z.warn += LONGER; if (f.act) { f.act.warn += LONGER; f.act.dur += LONGER; } f.nextAt += LONGER;
+        const x0 = f.x + (v.nudge || 0), at = wetAt(a, s, x0, f.y) && api.canStand(x0, f.y) ? x0 : f.x; api.teleport(at, f.y); s.nudge = v.nudge = 0;
+        const up = comesUp(ctx, s, f, z.x, z.y + HIT_UP); v.leap = { z: z.id, t: 0, warn: z.warn, x0: f.x, y0: f.y, x1: up.x, y1: up.y }; f.face = z.x < up.x ? -1 : 1;
+      }
+      const L = v.leap; L.t = z.t; L.warn = z.warn; v.splash = null;
+      const k = Math.max(0, Math.min(1, (z.t - LEAP.dive) / Math.max(0.1, z.warn - LEAP.fly - LEAP.swell - LEAP.dive)));
+      api.teleport(L.x0 + (L.x1 - L.x0) * k, L.y0 + (L.y1 - L.y0) * k);
+      if (z.warn - z.t > flyS) return true;
+    } else if (v.leap && !z) v.leap = null;
+    v.under = z ? { t: z.t, till: z.warn - flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
+    if (z && left <= flyS) { // out of the water, and over: its body is where it is drawn
+      if (!s.fly) { s.mode = "leaps"; const x = z.x, y = z.y + HIT_UP; s.fly = { x0: f.x, y0: f.y, x, y, go: api.canStand(x, y) }; if (!a.drawn) v.splash = { x: f.x, y: f.y, at: T }; if (s.fly.go) f.face = x < f.x ? -1 : 1; }
+      v.fly = Math.max(0, Math.min(1, 1 - left / flyS));
+      if (a.drawn) { const p = s.fly, side = v.leap.x1 >= p.x ? 1 : -1, k = p.go ? flown(flyS - left) : 0; api.teleport(p.x0 + (p.x + side * NOSE - p.x0) * k, p.y0 + (p.y - p.y0) * k); return true; }
       const p = s.fly, k = p.go ? Math.max(0, (v.fly - 0.3) / 0.7) : 0;
       api.teleport(p.x0 + (p.x - p.x0) * k, p.y0 + (p.y - p.y0) * k);
       return true;

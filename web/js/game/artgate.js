@@ -136,6 +136,7 @@ wait({ "battle/things": "mushrooms_3 mushrooms_50 mushrooms_55 small_daisy_51 sm
 wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bush_dry bush_flower great_falls lily_pad lily_pad_big mushroom mushroom_b mushroom_giant palm palm_b palm_small pine pine_tall reeds reeds_b rock_big rock_big_cluster rock_big_flat tree_birch tree_round tree_round_b tree_round_c tree_twisted tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
+for (const f of ["marid", "ifrit", "silat"].flatMap((id) => bossArtFiles(id))) WAITS.set(f, ["adv_boss_art", "raid_boss_art"]); // (raid bosses as well: raidstrips-draw.js)
 for (const f of raidArtFiles()) WAITS.set(f, ["raid_boss_art"]); // (raidbossart.js)
 WAITS.set("boss/papyrus_serpent/stand.png", ["adv_boss_art", "raid_boss_art"]); // (his one picture for the lists: raidpic.js)
 for (const f of HELD) WAITS.set(f, []);

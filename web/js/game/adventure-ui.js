@@ -35,6 +35,7 @@ import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
+import { calm as lessMotion } from "./daylight-ui.js";
 import { shrinkLine } from "./gamemenus.js";
 import { SECRET2_LINES } from "./advsecrets2.js";
 import { LOCK_LINES } from "./advlocks.js";
@@ -377,9 +378,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
-      if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"); // (prototype adv_boss_places: seen before, his entrance can be skipped)
+      if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
       const inst = a.inst;

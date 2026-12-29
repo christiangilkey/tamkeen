@@ -9,6 +9,7 @@
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { doorLabel } from "./advsecrets-draw.js";
+import { grabbed } from "./bossplace-grab.js";
 import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
 
 const INK = "#2e222f", DARK = "#3e3546", STONE = "#625565", LIT = "#7f708a", PALE = "#9babb2", SKY = "#8fd3ff", BLUE = "#4d9be6", ROSE = "#f68181", VIOLET = "#a884f3", GOLD = "#f9c22b", WOOD = "#966c6c", WOODHI = "#ab947a", WOODLO = "#694f62", SAND = "#fdcbb0", TEAL = "#30e1b9";
@@ -170,12 +171,13 @@ export function placeGround(g, p, now, want, me) {
 let veil = null;
 /** Over the world while it stands still: the floor gives and the dark closes over the creature; below, the dark opens again
  * from the boss outwards. `v`: the battle's picture. */
-export function placeOver(g, v, now, calm, want = () => null) {
+export function placeOver(g, v, now, calm, want = () => null, twin = null) {
   const p = v.adv && v.adv.place, m = v.me;
   if (!p || !m || (p.state !== "enter" && p.state !== "climb")) return;
   const all = (a, col = p.dark || "#1b1420") => { if (a > 0) { g.fillStyle = rgba(col, Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
   if (p.state === "climb") { all(p.t < CLIMB.mid ? (p.climb && p.climb.into && !calm ? (p.t - CLIMB.mid * 0.6) / (CLIMB.mid * 0.4) : p.t / CLIMB.mid) : 1 - (p.t - CLIMB.mid) / (CLIMB.end - CLIMB.mid)); return; }
   if (calm || typeof document === "undefined") { all(p.t < ENTER.drop ? (p.t - 0.7) / (ENTER.drop - 0.8) : 1 - (p.t - ENTER.drop) / 1.1); return; }
+  if (p.grab != null && !p.down) { grabbed(g, v, p, now, want, twin, (a) => all(a, "#4c3e24")); return; }
   if (OVERS[p.enter]) { OVERS[p.enter](g, v, p, now, all, (col) => opens(g, p, m, col), (col, x, y, r) => dark(g, col, (hole) => hole(x, y, r)), want); return; }
   if (!p.down) { // the hole opens under the creature
     const k = clamp((p.t - ENTER.fall) / (ENTER.drop - ENTER.fall));

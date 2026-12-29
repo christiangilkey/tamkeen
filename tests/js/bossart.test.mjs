@@ -29,7 +29,7 @@ test("every file is there, is listed, waits for its switch, and has only the pal
   assert.deepEqual(there.sort(), [...listed].sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const f of listed) {
-    assert.deepEqual(artSwitches(f), f === "boss/papyrus_serpent/stand.png" ? ["adv_boss_art", "raid_boss_art"] : ["adv_boss_art"], f); assert.ok(artWaits(f), f);
+    assert.deepEqual(artSwitches(f), f === "boss/papyrus_serpent/stand.png" || /^boss\/(marid_lamp|ifrit_mane|silat_willow)\//.test(f) ? ["adv_boss_art", "raid_boss_art"] : ["adv_boss_art"], f); assert.ok(artWaits(f), f);
     const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
   }
 });

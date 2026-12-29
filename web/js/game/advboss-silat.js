@@ -121,8 +121,8 @@ export const SILAT_AFTER = {
 };
 export const SILAT_TICK = {
   silat(ctx) {
-    const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time;
-    if (s.at == null) { s.at = T; f.nextAt = T + SILAT.arriveS + SILAT.turnS + 1; }
+    const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time, turnS = a.drawn ? 1.3 : SILAT.turnS; // (in her new pictures the curtain takes that long to shut: prototype adv_boss_art)
+    if (s.at == null) { s.at = T; f.nextAt = T + SILAT.arriveS + turnS + 1; }
     // what she has seen you do
     const mine = a.myLast;
     if (mine && mine.n !== s.seen) { s.seen = mine.n; s.used.push(mine.id); if (s.used.length > SILAT.memory) s.used.shift(); }
@@ -139,7 +139,7 @@ export const SILAT_TICK = {
       if (T < s.at + SILAT.arriveS) return true;
       s.mode = "turn"; s.at = T; say(api, "She looks you over, and turns into you!");
     }
-    if (s.mode === "turn") { v.silat = "turn"; v.t = (T - s.at) / SILAT.turnS; if (v.t < 1) return true; s.mode = "you"; }
+    if (s.mode === "turn") { v.silat = "turn"; v.t = (T - s.at) / turnS; if (v.t < 1) return true; s.mode = "you"; }
     if (s.mode === "slip") {
       v.silat = "slip"; f.dizzy = Math.max(f.dizzy || 0, 0.12);
       if (T < s.until) return true;

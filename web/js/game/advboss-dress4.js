@@ -9,13 +9,14 @@ import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b"; // (Resurrect 64)
+const NEW = feature("adv_boss_art"), row0 = (img) => (img ? { img, sx: 0, size: 127 } : null); // (the Marid's strip has a row for each state of wear)
 /** The picture each guardian comes out of its jar in (the Geode warden has none yet, and Static's is an old one). */
-const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", nasnas: "boss/nasnas/idle.png", blank_page: feature("adv_boss_art") ? "boss/papyrus_serpent/stand.png" : "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
+const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", ...(feature("adv_boss_art") ? { tide_leviathan: "boss/lantern_eel/idle.png", silat: "boss/silat_willow/idle.png", ifrit: "boss/ifrit_mane/idle.png", marid: "boss/marid_free/idle.png" } : {}), nasnas: "boss/nasnas/idle.png", blank_page: feature("adv_boss_art") ? "boss/papyrus_serpent/stand.png" : "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
 
-export function dressTale({ ctx, cut, puff, ink, shade, piece, spark, shard, ripples, earMark }) {
+export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece, spark, shard, ripples, earMark }) {
   /** A guardian's ghost, in ink with a pale line round it, `size` px tall, its feet at (x, y). */
   function ghost(id, x, y, size, alpha = 1) {
-    const fr = FACE[id] && cut(FACE[id], 0), body = fr && shade(fr, "rgba(107, 62, 117, .72)"), rim = fr && shade(fr, VIOLET);
+    const fr = FACE[id] && (id === "marid" && NEW ? row0(want(FACE.marid)) : cut(FACE[id], 0)), body = fr && shade(fr, "rgba(107, 62, 117, .72)"), rim = fr && shade(fr, VIOLET);
     ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(R(x), R(y));
     if (body && rim) { const k = size / fr.size; ctx.scale(k, k); for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) ctx.drawImage(rim, -fr.size / 2 + dx, -fr.size + dy); ctx.drawImage(body, -fr.size / 2, -fr.size); }
     else if (id === "geode_warden") { ctx.scale(size / 60, size / 60); ctx.fillStyle = VIOLET; ctx.beginPath(); ctx.ellipse(0, -4, 30, 26, 0, Math.PI, TURN); ctx.fill(); ctx.fillStyle = PLUM; ctx.beginPath(); ctx.ellipse(0, -4, 27, 23, 0, Math.PI, TURN); ctx.fill(); for (const [dx, dy, l] of [[-14, -18, -0.4], [0, -24, 0], [14, -18, 0.4]]) shard(dx, dy + 6, dx === 0, 0.9, l); }

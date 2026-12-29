@@ -4,6 +4,7 @@ import { calm } from "./daylight-ui.js";
 import { t } from "../i18n.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
+import { grabEye } from "./bossplace-grab.js";
 import { ENTER, SLIDE, PLACES, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
@@ -69,6 +70,7 @@ export function lightPlace(net, { area, look, sky }) {
   net.view = () => {
     const v = was.view(), p = v && v.adv && v.adv.place;
     if (p && (p.state === "enter" || p.state === "climb")) Object.assign(v.adv, { shield: false, pop: 0, shell: 0, focus: 0 }); // (the shield's ring hid the creature it stands round: none while a scene plays)
+    if (p && p.grab != null && !p.down) p.eye = grabEye(p, v.me); // (the view holds still on the whole scene, not on the creature in his hand)
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };
     if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)

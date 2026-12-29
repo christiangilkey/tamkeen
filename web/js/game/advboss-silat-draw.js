@@ -10,7 +10,7 @@ const LEAF = ["#239063", "#91db69", "#165a4c", "#cddf6c"], R = Math.round; // (R
 /** Which of her pictures a foe wants from here: null for today's own (herself, and while her face shows). */
 export const drawnAs = (f) => (f && f.show && ["turn", "you", "two", "bush", "hide"].includes(f.show.silat) ? f.show.silat : null);
 
-export function silatDrawer({ ctx, twin, want = () => null }) {
+export function silatDrawer({ ctx, twin, want = () => null, turning = null }) { // (`turning`: her new pictures' curtain, advboss-strips-draw.js)
   function leaves(x, y, t, calm, wide = 1) { // a whirl of leaves round a spot, `t` 0 to 1
     const thick = Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
     for (let i = 0; i < 34; i++) {
@@ -45,7 +45,8 @@ export function silatDrawer({ ctx, twin, want = () => null }) {
   function foe(f, now, shadow) {
     const s = f.show, calm = wantsCalm(), as = drawnAs(f), x = R(f.x), y = R(f.y);
     if (as === "hide") { leaves(x, y, 0.35 + s.t * 0.65, calm, 1 + s.t); return 48; }
-    if (as === "turn") { if (s.t > 0.5) body(f, now, false, true); leaves(x, y, s.t, calm, 1.5); return 60; }
+    if (as === "turn" && turning && s.t < 0.88 && turning(f, x, y, s.t, now)) { if (s.t > 0.74) leaves(x, y - 20, (s.t - 0.74) * 2, calm, 2.4); return 110; }
+    if (as === "turn") { if (s.t > 0.5) body(f, now, false, true); leaves(x, y, turning ? 0.5 + (s.t - 0.88) * 4 : s.t, calm, turning ? 2.2 : 1.5); return 60; }
     if (as === "bush") { // a big plain shadow, and not a hair of it moves
       shadow(x, y, 23, 8); shadow(x, y, 19, 6);
       return body(f, now, false, true);

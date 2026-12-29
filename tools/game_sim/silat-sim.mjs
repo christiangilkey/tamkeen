@@ -18,7 +18,7 @@ const rules = (o) => startRules(REAL, { jump: false, ...o });
 if (!REAL) console.log(oldRulesNote(REAL));
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 function fight(seed, { ideas, one, sees, dodge }) {
-  const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
+  const on = { bossIdeas: ideas }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, drawn: ideas && args.includes("--drawn"), ...rules(on) });
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0);
   let t = 0, at = 0, hits = 0, cards = 0, know = 0, guess = null, was = null, move = null, seen = new Set(), lost = 0; const hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), modes = {}, n = {};
   for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {

@@ -11,6 +11,7 @@ import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
 import { nasnasDress } from "./advboss-nasnas-draw.js";
 import { staticDress } from "./advboss-static-draw.js";
+import { stripDress } from "./advboss-strips-draw.js";
 import { flow, freshSpot, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
 import { feature } from "../prototype.js";
 
@@ -74,12 +75,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
     ctx.restore();
     return fr.tall;
   }
+  const NEW = feature("adv_boss_art"); // (the strips of 2026-12-28: advboss-strips-draw.js)
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
       ground(f, now, v, slab = null) { // (`slab`: once more on the Waystone's slab, and only there: never over a warning beside it)
         const calm = wantsCalm(), s = f.show, vent = want(VENT), after = (s.now || 0) - (s.outAt || 0), steam = pic(STEAM, (n) => (after / STEAM_S) * n);
-        want(FLARE); // (ready for his first flare-up)
+        if (!NEW) want(FLARE); // (ready for his first flare-up)
         ctx.save();
         if (slab) { ctx.beginPath(); ctx.rect(R(slab.x) - 72, R(slab.y) - 24, 144, 49); ctx.clip(); }
         if (vent) for (const o of s.vents) paint(pic(VENT, !o.ready ? 3 : o.boils ? 2 : calm ? 0 : Math.floor(now / 200) % 2), R(o.x), R(o.y)); // ready (two, breathing), boiling, dry
@@ -117,7 +119,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
         const s = f.show, calm = wantsCalm(), T = s.now || 0;
         if (!want(VENT)) for (const o of s.vents) if (o.ready && !o.boils) for (let q = 0; q < 3; q++) { const t = calm ? 0.3 + q * 0.2 : (T * 0.45 + q / 3 + o.x * 0.01) % 1; puff(o.x + Math.sin(q * 2 + t * 4) * 4, o.y - 4 - t * 30, 3 + t * 5, "#ffffff", 0.85 * (1 - t)); }
         if (s.fire === "out" && s.t < 0.12 && !want(STEAM)) for (let q = 0; q < 14; q++) { const a = q * 0.449, t = s.t / 0.12; puff(f.x + Math.cos(a) * 40 * t, f.y - 6 + Math.sin(a) * 16 * t - 10 * t, 9 * (1 - t) + 3, "#ffffff", 0.8 * (1 - t * 0.7)); }
-        if (s.fire === "flares" && !want(FLARE)) for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
+        if (s.fire === "flares" && !NEW && !want(FLARE)) for (let q = 0; q < 16; q++) { const a = q * 0.3927 + (calm ? 0 : T * 3), r = 14 + 22 * s.t, up = (q % 4) * 5 * s.t; ctx.fillStyle = q % 3 ? "#fb6b1d" : "#f9c22b"; ctx.fillRect(R(f.x + Math.cos(a) * r) - 2, R(f.y - 4 + Math.sin(a) * r * 0.4 - up), 4, 6); }
       },
     },
     page: {
@@ -241,12 +243,13 @@ export function bossDress({ ctx, strip, want = () => null }) {
   const storm = feature("adv_boss_art") ? maridDress({ ctx, want, base: more.storm, flying: more.tools.flying, jag: more.tools.jag }) : more.storm;
   Object.assign(DRESS, { storm, geode: more.geode, halves: more.halves }); // (advboss-dress2.js)
   const last = dressLast({ ctx, want, puff, ...more.tools });
-  const tale = dressTale({ ctx, cut, puff, ink, ...more.tools, ...last.tools });
+  const tale = dressTale({ ctx, want, cut, puff, ink, ...more.tools, ...last.tools });
   const serpent = feature("adv_boss_art") ? serpentDress({ ctx, want, base: DRESS.page, ink, pen }) : null; // (Blank Page: `page` in his own fight, `scroll` in today's)
-  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, OWN = { storm, hears, halves, junk, ...(serpent || {}) }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk, mines: serpent && serpent.page } : {}; // (drawn whole, bossart.js; asked for as their area opens)
-  Object.assign(DRESS, { hears, halves, junk, tale: tale.tale, ...(serpent || {}) }); // (advboss-dress3.js, advboss-dress4.js)
-  const rowOf = (f) => dressOf(f) || (serpent && f && f.boss === "blank_page" && !f.show ? "scroll" : null);
+  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, strips = NEW ? stripDress({ ctx, want, base: { fire: DRESS.fire, tide: DRESS.tide, tale: tale.tale } }) : null, STRIP = strips ? { fire: strips.fire, tide: strips.tide, tale: strips.tale, silat: strips.silat } : {}, OWN = { storm, hears, halves, junk, ...STRIP, ...(serpent || {}) }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk, mines: serpent && serpent.page, ember: STRIP.fire, shore: STRIP.tide, willow: STRIP.silat, archive: STRIP.tale } : {}; // (drawn whole, bossart.js; asked for as their area opens)
+  Object.assign(DRESS, { hears, halves, junk, tale: tale.tale, ...STRIP, ...(serpent || {}) }); // (advboss-dress3.js, advboss-dress4.js)
+  const rowOf = (f) => dressOf(f) || (serpent && f && f.boss === "blank_page" && !f.show ? "scroll" : strips && f && f.boss && Object.hasOwn(BY_BOSS, f.boss) ? BY_BOSS[f.boss] : null), BY_BOSS = { ifrit: "fire", silat: "silat", word_collector: "tale", tide_leviathan: "tide" };
   return {
+    turning: strips && strips.turning,
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[rowOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */

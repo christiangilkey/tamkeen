@@ -4,6 +4,7 @@
 //
 // A new boss: list its files in BOSS_ART, and in ATTACK_ART one row for each attack that has a picture of its own. A row's
 // picture is never wider than the place that hurts (tests/js/bossart.test.mjs measures each one against its attack).
+import { STRIPS, stripFiles } from "./bossstrips.js";
 export const BOSS_ART = {
   witness: { dir: "boss/stone_witness/", files: ["parts/block_base", "parts/block_cap", "parts/block_chest", "parts/block_head", "parts/limb_foot", "parts/limb_lower", "parts/limb_upper", "parts/limb_upper_lit", "parts/limb_lower_lit",
     "disc", "stamp_burst", "crack", "sweep_dust", "disc_dust", "steps", "court_stone", "hand_words", "fold_dust", "wake_dust", "plinth"] },
@@ -12,10 +13,13 @@ export const BOSS_ART = {
   nasnas: { dir: "boss/nasnas_reed/", files: ["reed_idle", "reed_hop", "reed_warn", "reed_swipe", "reed_hurt", "fog_idle", "fog_hop", "fog_warn", "fog_leap", "fog_reach", "fog_hurt", "whole", "join", "stuck", "rise", "edge_reed", "edge_fog", "ropes", "burst", "glow", "drop", "splat", "sweep_reed", "sweep_fog", "trail_reed", "trail_fog"] },
   static: { dir: "boss/static_junk/", files: ["idle", "move", "warn", "push", "hurt", "door", "barrel", "shield", "horn", "ground", "roll", "bits", "piles", "fall", "spark", "eyes", "fly", "crackle", "noise", "dust"] },
   page: { dir: "boss/papyrus_serpent/", files: ["idle", "attack", "cast", "hit", "entrance", "beaten", "stand", "slap", "idle_r", "attack_r", "cast_r", "hit_r", "slap_r", "glide", "glide_r", "lie", "lie_rest", "lie_fall", "lie_lift0", "lie_lift1", "lie_lift2", "gap", "scraps", "wear_frayed", "wear_torn", "wear_torn_cut"] },
+  marid_free: { dir: "boss/marid_free/", files: ["idle", "move", "warn", "attack_bolt", "attack_call", "attack_rod", "tear_rods", "hurt", "turn"] }, // (inside his lamp: the same strips without it)
+  marid_grab: { dir: "boss/marid_grab/", files: ["grab", "hand_back", "hand_front", "smoke", "puff"] }, // (the way in: bossplace-looks.js)
   lamp: { dir: "boss/lamp_words/", files: ["bottle", "marid_stopper", "marid_stopper_big", "stopper_slam_mark", "stopper_slam_hit", "stopper_slam_land", "lamp_plinth"] }, // (his bottle and its stopper, elsewhere in the game, as a lamp and its lid: LAMP_FOR; the plinth is for the place inside the lamp, not asked for yet)
 };
 /** An old picture of his bottle -> the one shown instead with these pictures on (artgate.js shownFile). */
 export const LAMP_FOR = Object.fromEntries(["boss/bottle", "adventure/items/marid_stopper", "adventure/items/marid_stopper_big", "boss/fx/stopper_slam_mark", "boss/fx/stopper_slam_hit", "boss/fx/stopper_slam_land"].map((f) => [`${f}.png`, `boss/lamp_words/${f.split("/").pop()}.png`]));
+for (const id of ["ifrit", "silat", "word_collector", "tide_leviathan"]) BOSS_ART[id] = { dir: STRIPS[id].dir, files: stripFiles(id).map((f) => f.slice(STRIPS[id].dir.length, -4)) }; // (drawn as strips: bossstrips.js)
 export const bossArtFiles = (id = null) => Object.values(id ? { [id]: BOSS_ART[id] } : BOSS_ART).flatMap((b) => b.files.map((f) => `${b.dir}${f}.png`));
 /** Whether this file is one of them: only these are ever asked for. */
 const ALL = new Set(bossArtFiles());

@@ -96,7 +96,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
   if (WORLD) for (const f of WDRAW.FILES) want(f);
-  const SILAT = silatDrawer({ ctx, twin, want }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
+  const SILAT = silatDrawer({ ctx, twin, want, turning: DRESS.turning }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
   const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = stillOn; // (asked many times a frame: daylight-ui.js keeps the answer)
@@ -635,7 +635,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
-    if (drawnAs(f)) { silat(f, now, v); return; }
+    if (drawnAs(f) && !(DRESS.turning && f.leaving && f.boss)) { silat(f, now, v); return; } // (beaten she is herself again, and wilts: her new pictures)
     if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
@@ -1081,7 +1081,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
-    if (adv && adv.place) placeOver(ctx, v, now, calm, want); // (prototype adv_boss_places: the floor gives, and he is seen below)
+    if (adv && adv.place) placeOver(ctx, v, now, calm, want, twin); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;

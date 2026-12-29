@@ -24,6 +24,7 @@ import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
 import { solveRig } from "./bossrig.js";
 import { bodyDrawer } from "./raidbody-draw.js";
+import { drawsRaid, raidStrips } from "./raidstrips-draw.js";
 import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
@@ -573,7 +574,6 @@ export function runLiveBattle(setup, vocab) {
     groundDirty = false;
   }
 
-  // ----- creatures: each pose composed once, then kept -----
   /** The words on a card ("Out of range") made smaller till all of them show: never cut off, and the card stays its size. */
   function sayFit(btn, cd) {
     const sub = cd.parentElement, text = sub && btn.classList.contains("says") ? `${cd.textContent}|${sub.clientWidth}` : "";
@@ -586,6 +586,7 @@ export function runLiveBattle(setup, vocab) {
     cd.style.whiteSpace = "normal"; cd.style.flex = ""; cd.style.lineHeight = "1"; cd.style.translate = "0 -3px"; for (px = full; px > 7 && tall(); ) cd.style.fontSize = `${--px}px`; // (a long one: two lines)
   }
 
+  // ----- creatures: each pose composed once, then kept -----
   const frames = new Map();
   const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}${pose.hit ? `|${pose.hit}` : ""}`;
   function creatureFrame(side, f, i, pose) {
@@ -872,6 +873,7 @@ export function runLiveBattle(setup, vocab) {
   const RBODY = RFX ? bodyDrawer({ ctx, want, ramp: () => rampOf(raidElement(), v && v.raid ? `${v.raid.boss}/${v.raid.look}` : "") }) : null;
   // (Adventure's warnings on the ground, prototype "adv_ground_warn": takesZone says which are drawn there and not in drawZones)
   const FORG = RAID && !ADV && RAID_ART_ON && v.raid && v.raid.boss === "forgetting" ? forgettingDrawer({ ctx, want, calm, ground: () => ground, seed: map.seed || 0 }) : null; // (prototype raid_boss_art)
+  const RSTRIP = RAID && !ADV && RAID_ART_ON && v.raid && drawsRaid(v.raid.boss) ? raidStrips({ ctx, want, calm, boss: v.raid.boss }) : null; // (the Marid, the Ifrit, the Si'lat: raidstrips-draw.js)
   // (prototype new_ground: on lava and coals a warning wears a dark outline, so a red or orange one is as clear as on grass)
   const hotAt = NEWGROUND ? (x, y) => { const id = map.tiles[(y >> 4) * map.cols + (x >> 4)]; return id === "lava" || id === "coals"; } : null;
   const hotIn = (b) => { if (hotAt) for (let y = b.y0; y <= b.y1; y += 12) for (let x = b.x0; x <= b.x1; x += 12) if (hotAt(x, y)) return true; return false; };
@@ -1497,7 +1499,7 @@ export function runLiveBattle(setup, vocab) {
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
-    const me = MD ? MD.eye(v.me) : v.me; // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.place && v.adv.place.eye) || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
@@ -1676,10 +1678,10 @@ export function runLiveBattle(setup, vocab) {
   function drawBoss(now) {
     const bv = v.foe;
     const pose = RFX && !bv.fainted && !bv.stunned ? RFX.pose(bv) : null;
-    const fr = bossFrame(bv, now, pose);
+    const fr = RSTRIP ? { size: RSTRIP.tall + 6 } : bossFrame(bv, now, pose);
     const x = Math.round(bv.x), y = Math.round(bv.y);
     // its shadow, and a red glow under it in a rage
-    ctx.fillStyle = bv.rage ? `rgba(229, 72, 77, ${0.25 + 0.1 * Math.sin(now / 120)})` : "rgba(20, 10, 38, .43)";
+    ctx.fillStyle = RSTRIP && !RSTRIP.shadow && !bv.rage ? "transparent" : bv.rage ? `rgba(229, 72, 77, ${0.25 + 0.1 * Math.sin(now / 120)})` : "rgba(20, 10, 38, .43)";
     ctx.beginPath();
     ctx.ellipse(x + 2, y + 1, 30, 8, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1695,7 +1697,8 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
     if (FORG && FORG.body(v)) return;
-    if (!fr) {
+    const strip = RSTRIP && RSTRIP.body(v, now);
+    if (!fr || (RSTRIP && !strip)) {
       if (RAID && !ADV) { // its version isn't in yet (a slow network): a shape in the dark, never another boss
         ctx.fillStyle = "rgba(20, 10, 38, .7)";
         ctx.beginPath();
@@ -1706,6 +1709,7 @@ export function runLiveBattle(setup, vocab) {
     }
     const lunge = bv.act && bv.act.kind === "attack" && !(RAID && !ADV) && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
+    if (!strip) {
     if (RBODY && !rbody) rbody = { body: bodyOf(bv.id, { seed: map.seed || 0, calm }) };
     if (rbody && rbody.body && RBODY.ready(bv.id, v.raid.look)) {
       RBODY.draw(bv.id, v.raid.look, solveRig(rbody.body.update(v)), { x, flip: bv.face > 0, time: clockOf(v), alpha: bv.fainted && !(bv.act && bv.act.kind === "faint") ? 0.7 : 1 });
@@ -1717,6 +1721,7 @@ export function runLiveBattle(setup, vocab) {
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
     ctx.restore();
+    }
     }
     if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit (or its own trick's colour: raid_variants)
       const r = Math.round(fr.size / 2) + 4, cy = y - Math.round(fr.size / 2) + 6;
@@ -2702,12 +2707,12 @@ export function runLiveBattle(setup, vocab) {
         const rests = m.btn.querySelector(".lh-rest"), secs = s.total > 0 ? String(Math.max(1, Math.round(s.total))) : "";
         if (rests.textContent !== secs) rests.textContent = secs;
         m.btn.classList.toggle("says", !!cd.textContent && !/^\d+$/.test(cd.textContent)); // (words instead of numbers: why it can't be used now)
+        sayFit(m.btn, cd);
       }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
     }
   }
-        sayFit(m.btn, cd);
 
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
    * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
@@ -2733,12 +2738,12 @@ export function runLiveBattle(setup, vocab) {
     if (!fits()) s.classList.add("wrap");
   };
   const fitAll = () => requestAnimationFrame(() => { // (next frame: never inside the observer's own pass)
+    if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
     for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
     for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
   });
   // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
-    if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
   let namesAt = 0;
@@ -2826,8 +2831,9 @@ export function runLiveBattle(setup, vocab) {
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
       const drawIt = (tries) => {
-        const fr = bossFrame(fighterNow, performance.now());
-        if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+        const own = RSTRIP && RSTRIP.stand(v), fr = RSTRIP ? null : bossFrame(fighterNow, performance.now());
+        if (own) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(own, 0, 0, own.width, own.width, 0, 0, FRAME, FRAME); }
+        else if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
         else if (tries) setTimeout(() => { if (pic.isConnected) drawIt(tries - 1); }, 250); // (not in yet)
       };
       drawIt(20);
