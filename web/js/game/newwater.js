@@ -165,6 +165,7 @@ function puff(f, k, t, put) {
   }
 }
 
+const ROWS = 6; // (rows of water worked out in one go: a slow phone shows a frame in between)
 /** The frames of w x h pixels from (x0, y0). `land`: the picture of the ground there (RGBA), for the sand that darkens;
  * `cover`: one byte a pixel, 1 where something lies over the water (a bridge, a leaf): left alone. Returns null without
  * water, else { x0, y0, w, h, top, rows, n, data } : data[(t * rows + row) * w + x], a palette place (+128: bright), 0 none.
@@ -181,7 +182,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   }
   if (!any) return null;
   yield;
-  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near), ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2), dr = distance(rocky, W, H, 6), de = distance(soil, W, H, 6), dh = distance(hard, W, H, 6);
+  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near); yield; const ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2); yield; const dr = distance(rocky, W, H, 6), de = distance(soil, W, H, 6), dh = distance(hard, W, H, 6);
   yield;
   const SD = world.step || STEP_DOWN; // (`step`: another one of STEPS, for a comparison)
   const dl = distance(wat, W, H, 8), dd = anyDeep ? distance(notDeep, W, H, 8) : null, d2 = anyDeep ? distance(deep, W, H, SD.soft ? 11 : 8) : null;
@@ -194,7 +195,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   const FR = n16, n14 = noise(14, 5), n5 = noise(5, 31), n6 = noise(6, 8), n5b = noise(5, 4), n18 = noise(18, 51), n8 = noise(8, 21), n20 = noise(20, 41), n7 = noise(7, 9), n3 = noise(3, 2), n26 = noise(26, 57), n9 = noise(9, 58), n40 = noise(40, 60), n22 = noise(22, 61), nF = noise(16, 71), n7f = noise(7, 73);
   const posts = world.posts.filter((p) => p.x > x0 - 40 && p.x < x0 + w + 40 && p.y > y0 - 40 && p.y < y0 + h + 40);
   for (let y = r0; y <= r1; y++) {
-    if ((y - r0) % 24 === 23) yield;
+    if ((y - r0) % ROWS === ROWS - 1) yield;
     for (let x = 0; x < w; x++) {
       const o = (y - r0) * w + x; if (cover && cover[y * w + x]) continue;
       const i = (y + M) * W + x + M, X = x0 + x, Y = y0 + y, kind = K[code[i]], shoreN = at(n14, X, Y), runP = turns(shoreN * 5 * RAD);
