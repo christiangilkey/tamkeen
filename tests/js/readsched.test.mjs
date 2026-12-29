@@ -254,7 +254,7 @@ test("in the reviewer, reading_schedule: the answers are recorded, a missed word
 test("a check pays nothing, right or missed, and the round on Vocab feeds the record the same way", () => {
   const view = read("web/js/review/readcheckview.js");
   assert.doesNotMatch(view + read("web/js/review/readsched.js"), /\breward\(|rollCard|cheer\(/);
-  assert.equal(view.match(/keepAnswer\(store, uidOf\((?:pick\.)?word\), (?:right|got)\);/g).length, 2);
+  assert.equal(view.match(/keepAnswer\(store, uidOf\((?:pick\.)?word\), (?:right|got)\);/g).length, 3); // (the third: a check in a game, readgames.test.mjs)
 });
 
 test("simulated: the record never adds checks beyond the share, and brings a missed word back", () => {

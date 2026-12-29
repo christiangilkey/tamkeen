@@ -1289,6 +1289,24 @@ body.rv-open { overflow: hidden; }
   .rv-wash > .rv-bg { transition-duration: .2s; }
 }
 
+/* A reading check in a game (prototype reading_in_games) lies on the reviewer's own card, in copper: the card's fill, its
+   frame, and on an attack's papyrus card the sheet itself (game/cardart.js CHECK). Its letters are all counted by --rc-k,
+   which review/readcheckview.js fitCheck makes smaller until a long sentence is wholly on the card. */
+.rc-in { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12px * var(--rc-k, 1)); padding: var(--s-32) var(--s-16) var(--s-12); text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rc-in .rc-sentence { font-size: calc(26px * var(--rc-k, 1)); line-height: 1.5; }
+.rc-in.rc-turned .rc-sentence { font-size: calc(20px * var(--rc-k, 1)); }
+.rc-in .rc-ask { font-size: max(12px, calc(14px * var(--rc-k, 1))); opacity: 1; }
+.rc-in .rc-back { gap: calc(6px * var(--rc-k, 1)); padding-top: calc(12px * var(--rc-k, 1)); }
+.rc-in .rc-meaning { font-size: calc(30px * var(--rc-k, 1)); }
+.rc-in .rc-word { font-size: calc(24px * var(--rc-k, 1)); opacity: 1; }
+.rc-in .rc-tr { font-size: max(12px, calc(14px * var(--rc-k, 1))); opacity: 1; }
+.rc-in .rc-tag { display: inline-flex; align-items: center; gap: var(--s-4); background: var(--rev-edge); color: var(--rev-on-edge); }
+.rc-in .rc-tag svg { rotate: 90deg; }
+.rv-checking .rv-stamp { visibility: hidden; } /* (its answers have words of their own, on the buttons) */
+.rv-docked .rv-card.rv-checking { border: 12px solid var(--rev-edge); border-image: none; background: var(--rev-card); color: var(--rev-ink); clip-path: var(--px-step); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card.rv-checking { --surface: var(--copper); --ink: var(--copper-ink); --ink-2: var(--copper-ink); border: 0; background: none; color: var(--copper-ink); clip-path: none; }
+.live-wrap .rp-dock.papyrus .rc-in { padding: var(--s-8) var(--s-8) var(--s-12); }
+
 /* ---------- a new learner's first words (review/startwords.js) ---------- */
 /* "Start with the 50 most common words", the one main button wherever there is nothing to do without words: Games, Battle,
    the pond, Vocab and the reviewer itself. The button keeps its screen's own look; only the room round it is here. */
@@ -1384,6 +1402,6 @@ body.rv-open { overflow: hidden; }
 .rp-dock.pc-fly > .rp-check { z-index: 7; }
 .rp-dock.pc-fly .rv-stage { position: relative; z-index: 3; } /* (over the reviewer's own top row) */
 /* marked: the ink glows (the same whatever the mark) */
-.rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
+.rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rc-sentence, .rc-meaning, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
 /* the attack's button lifts as its card is drawn from it */
 .lb-moves .lb-move.pc-lift { transform: translateY(calc(-1 * var(--s-8))); filter: brightness(1.12); }

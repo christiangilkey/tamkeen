@@ -139,11 +139,12 @@ test("the store reads back safely and stays small", () => {
   assert.equal(big.words.u1, undefined, "the least recently touched go");
 });
 
-test("wired in: between the reviewer's cards (not practice rounds, not docked), the setting, taps, Vocab, all versions", () => {
+test("wired in: between the reviewer's cards (not practice rounds; in the games tests/js/readgames.test.mjs), the setting, taps, Vocab, all versions", () => {
   const review = read("web/js/pages/review.js");
-  assert.match(review, /const reading = feature\("reading_checks"\) && !dock \? readingChecks\(\{ words: allWords, cards \}\) : null;/);
+  assert.match(review, /const reading = !inGame \? \(feature\("reading_checks"\) \? readingChecks\(\{ words: allWords, cards \}\) : null\)/);
   // (grade() only: a practice answer returns to practiseAnswer before it, which never counts or checks)
-  assert.match(review, /if \(reading\) \{\n\s+reading\.answered\(\);\n\s+if \(todo\.length && !closed && reading\.due\(\)\) await reading\.turn\(\{ wrap: \$\("\.rv-wrap"\), card, actions \}\);/);
+  assert.match(review, /if \(reading && !inGame && todo\.length && !closed && reading\.due\(\)\) await reading\.turn\(\{ wrap: \$\("\.rv-wrap"\), card, actions \}\);/);
+  assert.match(review, /if \(reading\) reading\.answered\(\);/);
   assert.ok(review.indexOf("if (practising) return practiseAnswer(rating, from);") < review.indexOf("reading.answered();"));
   assert.match(review, /if \(reading\) reading\.cancel\(\);/);
   assert.match(review, /data-reading="off">Off<\/button><button type="button" data-reading="few">A few<\/button><button type="button" data-reading="more">More often<\/button>/);

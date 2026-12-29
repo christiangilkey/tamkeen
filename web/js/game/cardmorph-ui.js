@@ -9,7 +9,7 @@
 // a controller stands for. Cancel and Esc are heard: they cancel.
 
 import { INK, MORPH, linesOf, paintLines, readsLeft, runMorph, wordPicture } from "./cardmorph.js";
-import { GLOW, HAND_ART, PLAIN, paper, part, partUrl, picIn, pxOf } from "./cardart.js";
+import { CHECK, COPPER, GLOW, HAND_ART, PLAIN, paper, part, partUrl, picIn, pxOf } from "./cardart.js";
 import { scaleOf } from "./cardpaper.js";
 
 const CARD = HAND_ART, AIR = 12; // (room round a card for its lean, in its own pixels)
@@ -92,16 +92,16 @@ export function newMorph({ clock = () => performance.now(), pads = () => () => {
     const sheet = card && card.querySelector(".pc-paper"), wrap = dock && dock.parentElement, box = sheet && sheet.getBoundingClientRect();
     if (!wrap || !box || !box.width) return null;
     const s = scaleOf(dock.clientWidth, dock.clientHeight), w = Math.round(box.width / s), h = Math.round(box.height / s), k = dprOf();
-    const pic = paper(w, h, glow, { seal, rtl: getComputedStyle(dock).direction === "rtl" });
+    const check = card.classList.contains("rv-checking"), pic = paper(w, h, check ? CHECK : glow, { seal, rtl: getComputedStyle(dock).direction === "rtl" });
     if (!pic) return null;
-    const big = card.querySelector(".rv-back .rv-word, .rv-front .rv-meaning"), word = big && wordPicture(big, box, k);
+    const big = card.querySelector(".rv-back .rv-word, .rv-front .rv-meaning, .rc-in .rc-meaning, .rc-in .rc-sentence b"), word = big && wordPicture(big, box, k);
     wipe();
     canvas = Object.assign(document.createElement("canvas"), { className: "pc-morph" });
     canvas.setAttribute("aria-hidden", "true");
     wrap.append(canvas);
     const c = canvas.getBoundingClientRect();
     canvas.width = Math.round(c.width * k); canvas.height = Math.round(c.height * k);
-    return { box, c, k, at: { x: box.left - c.left, y: box.top - c.top }, to: { w, h, s, paper: pic, word, rtl: !!word && readsLeft(word.letters) } };
+    return { box, c, k, at: { x: box.left - c.left, y: box.top - c.top }, to: { w, h, s, paper: pic, word, rtl: !!word && readsLeft(word.letters), ...(check ? { ink: COPPER[2], colours: COPPER } : {}) } };
   }
   /** The other three, going down behind it (or, cancelled, coming up). */
   const others = (c, k) => (t) => {
@@ -114,7 +114,7 @@ export function newMorph({ clock = () => performance.now(), pads = () => () => {
   };
   const go = (t, more) => {
     const { box, c, k, at, to } = t, me = hand.me;
-    run = runMorph({ canvas, at, to, colours: GLOW[hand.glow] || PLAIN, real, clock, from: { x: me.x - box.left, y: me.y - box.top, s: me.s, turn: me.turn, leans: me.faces, pic: part(...hand.art.pic), px: pxOf(hand.art.pic[0]) }, each: others(c, k), ...more });
+    run = runMorph({ canvas, at, to, colours: to.colours || GLOW[hand.glow] || PLAIN, real, clock, from: { x: me.x - box.left, y: me.y - box.top, s: me.s, turn: me.turn, leans: me.faces, pic: part(...hand.art.pic), px: pxOf(hand.art.pic[0]) }, each: others(c, k), ...more });
   };
 
   return {

@@ -2,7 +2,7 @@
 // lies in the reviewer's own card, so it flies, turns and is dragged with it, and reaches down under the answer buttons,
 // which stand on it. Only looks: every part of the reviewer stays where and what it is.
 
-import { ART_PX, cardSet, paper, partUrl, urlOf } from "./cardart.js";
+import { ART_PX, CHECK, cardSet, paper, partUrl, urlOf } from "./cardart.js";
 
 /** How many screen pixels a game pixel of the card is: ART_PX, and 2 at the most where there is little room (a small phone, one on its side). */
 export const scaleOf = (w, h) => (!cardSet.fine && w >= 330 && h >= 370 ? ART_PX : Math.min(2, ART_PX));
@@ -28,7 +28,8 @@ export const moreBelow = (face) => face.scrollHeight - face.clientHeight - face.
 
 const watch = new WeakMap();
 /** Dress the dock `el` for an attack called `name`, the border in the colours of `element`, `seal` its own element's ("" none for
- *  either); again for its next card. */
+ *  either); again for its next card. A reading check on the card (pages/review.js, rv-checking) lies on a copper sheet, its attack's seal
+ *  still at its head. */
 export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
   const card = el && el.querySelector && el.querySelector(".rv-card");
   if (!card || !card.append) return;
@@ -45,9 +46,9 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     down.setAttribute("aria-hidden", "true");
     card.append(band, down);
   }
-  const kind = card.querySelector(".rv-kind");
   band.firstChild.textContent = name;
-  if (kind) band.lastChild.textContent = kind.textContent; // (new word, review: the reviewer's own word for it, up in the band)
+  const called = () => { const kind = card.querySelector(".rv-kind"); if (kind && band.lastChild.textContent !== kind.textContent) band.lastChild.textContent = kind.textContent; }; // (new word, review, reading check: the reviewer's own word for it, up in the band)
+  called();
   band.classList.toggle("sealed", !!seal);
   for (const [k, v] of [["show", "button_show"], ["no", "button_no"], ["yes", "button_yes"]]) el.style.setProperty(`--pc-${k}`, partUrl(v));
   const fit = () => { for (const x of el.querySelectorAll(".rv-actions button > :is(span, small)")) fitLabel(x); };
@@ -61,12 +62,12 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     const end = actions.offsetHeight ? actions.offsetTop + actions.offsetHeight - (parseFloat(getComputedStyle(actions).paddingBottom) || 0) + (cardSet.fine ? 13 : 9) * s : 0;
     const foot = Math.max(0, Math.round(end - (stage.offsetTop + wrap.offsetTop + card.offsetTop + card.offsetHeight)));
     const { w, h } = sheetOf(card.offsetWidth, card.offsetHeight, foot, s), rtl = getComputedStyle(el).direction === "rtl";
-    const key = `paper/${w}/${h}/${element}/${seal}/${rtl}/${s}`;
+    const tone = card.classList.contains("rv-checking") ? CHECK : element, key = `paper/${w}/${h}/${tone}/${seal}/${rtl}/${s}`;
     el.style.setProperty("--pc-foot", `${foot}px`);
     sheet.style.width = `${w * s}px`;
     sheet.style.height = `${h * s}px`;
     if (sheet.dataset.key === key) return;
-    const c = paper(w, h, element, { seal, rtl });
+    const c = paper(w, h, tone, { seal, rtl });
     if (!c) return;
     sheet.dataset.key = key;
     sheet.style.backgroundImage = urlOf(c, key);
@@ -81,7 +82,7 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     // (the answers come into the same place as Show the word: nothing changes its size, so new buttons are watched for)
     const buttons = el.querySelector(".rv-actions"), m = buttons && typeof MutationObserver !== "undefined" && new MutationObserver(fit);
     if (m) m.observe(buttons, { childList: true });
-    const size = new ResizeObserver(below), sides = m && face && new MutationObserver(() => { size.disconnect(); for (const x of [face, face.firstElementChild]) if (x) size.observe(x); below(); });
+    const size = new ResizeObserver(below), sides = m && face && new MutationObserver(() => { size.disconnect(); for (const x of [face, face.firstElementChild]) if (x) size.observe(x); below(); called(); lay(); });
     if (sides) { sides.observe(face, { childList: true }); size.observe(face); if (face.firstElementChild) size.observe(face.firstElementChild); face.addEventListener("scroll", below, { passive: true }); }
     watch.set(el, { disconnect() { o.disconnect(); size.disconnect(); if (m) m.disconnect(); if (sides) { sides.disconnect(); face.removeEventListener("scroll", below); } } });
   }

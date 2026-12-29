@@ -100,7 +100,7 @@ test("the reviewer and the battle share one marking, and a new card starts a new
 test("remembered and forgotten: nothing in the show knows the mark, and the reviewer adds nothing of its own", () => {
   const src = read("web/js/game/papyruscard.js").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(src, /remembered|rating|correct/);
-  assert.equal((REVIEW.match(/if \(cardMoves\) buzz\("tick"\); else cheer\(/g) || []).length, 2, "no cheer or sigh, in the day's cards and in a practice round");
+  assert.equal((REVIEW.match(/if \(cardMoves\) buzz\("tick"\); else cheer\(/g) || []).length, 3, "no cheer or sigh, in the day's cards, a reading check and a practice round");
   assert.equal((REVIEW.match(/if \(remembered && !cardMoves\)/g) || []).length, 2, "no bump of the progress line for one of them");
   assert.match(REVIEW, /if \(cardMoves\) await gameTakes\(from\);\n    else \{\n      const dir = remembered/);
   assert.match(REVIEW, /if \(cardMoves\) \{ await gameTakes\(from\);/);

@@ -7,7 +7,7 @@
 //   from    {x, y: its middle in css px from the SHEET's corner, s: css px to one of its pixels, turn: its lean in degrees,
 //           leans: [{deg, pic, w, h}] it as a picture with its words at a few leans from `turn` to 0, pic: the move's picture,
 //           px: css px to one of that picture's pixels in the art (cardart.js pxOf)}
-//   to      {w, h, s: the word card in its own pixels, paper: its blank sheet, word: wordPicture(its big text, ..), rtl}
+//   to      {w, h, s: the word card in its own pixels, paper: its blank sheet, word: wordPicture(its big text, ..), rtl, ink: its letters' colour}
 //
 // WHY THERE IS NO JUMP: the word card stays the page's own element. From GROWN on it lies underneath, and the canvas covers it
 // with blank papyrus. Each pixel that arrives cuts a hole, and the real letters show through. The last frame is an empty canvas.
@@ -181,6 +181,7 @@ export function planMorph(from, to, { colours }) {
 /** One picture of it, `t` ms after the press (0..MORPH.end). -> { real: the page's own card may lie underneath now, bits: pixels on their way } */
 export function morphFrame(t, p, pen) {
   const { from, to, colours, at, box, r } = p, { width: PW, height: PH } = from.pic, place0 = HAND_ART.pic;
+  const ink = to.ink || INK_2; // (light letters on a reading check's dark sheet)
   pen.wipe();
   if (t >= MORPH.end) return { real: true, bits: 0 };
   if (t < MORPH.lift) { rise(Math.max(0, t), p, pen); return { real: false, bits: 0 }; }
@@ -214,8 +215,8 @@ export function morphFrame(t, p, pen) {
     pen.rect(Math.round(sx), Math.round(sy - 9 * e * e), 1, 1, e < 0.4 ? q.c : e < 0.75 ? colours[1] : colours[0]);
   }
   const [bw, bh] = p.size;
-  for (const [q, e] of air) for (const back of [0.13, 0.065]) if (e > back) { const [a, c] = place(q, e - back); pen.rect(a, c, 1, 1, back > 0.1 ? colours[0] : INK_2); } // (a trail of two, dark enough for papyrus)
-  for (const [q, e] of air) { const [a, c] = place(q, e); bits++; pen.rect(a, c, bw, bh, e < 0.62 ? q.f.c : e < 0.82 ? colours[0] : INK_2); } // (its own colour turns to ink)
+  for (const [q, e] of air) for (const back of [0.13, 0.065]) if (e > back) { const [a, c] = place(q, e - back); pen.rect(a, c, 1, 1, back > 0.1 ? colours[0] : ink); } // (a trail of two, dark enough for papyrus)
+  for (const [q, e] of air) { const [a, c] = place(q, e); bits++; pen.rect(a, c, bw, bh, e < 0.62 ? q.f.c : e < 0.82 ? colours[0] : ink); } // (its own colour turns to ink)
 
   const g = span(t, ...C.glint);
   if (g > 0 && g < 1) { // (one quiet glint along the word)

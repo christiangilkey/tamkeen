@@ -29,10 +29,15 @@ export const GLOW = {
 export const PLAIN = ["#7f708a", "#9babb2", "#c7dcd0"];
 /** The other half of a card of two elements has greys of its own (reds). */
 const SECOND = ["#6e2727", "#ae2334", "#e83b3b"];
+/** A reading check's card (prototype reading_in_games): asked for as the element CHECK, a sheet of dark copper instead of
+ *  straw, its border in bright copper, so it is never taken for a normal card. All of the game's 68 colours. */
+export const CHECK = "check", COPPER = ["#cd683d", "#e6904e", "#fbb954"];
+const SHEET_TO = [["#d4ac6a", "#6e2727"], ["#ab947a", "#9e4539"], ["#855341", "#45293f"], ["#694f62", "#9e4539"]];
 const rgb = (hex) => parseInt(hex.slice(1), 16);
 /** What becomes what for an element, and for a second one: Map of colour -> colour, as numbers. */
 export function swapOf(element, second = "") {
   const m = new Map();
+  if (element === CHECK) { PLAIN.forEach((c, i) => m.set(rgb(c), rgb(COPPER[i]))); for (const [a, b] of SHEET_TO) m.set(rgb(a), rgb(b)); }
   if (GLOW[element]) PLAIN.forEach((c, i) => m.set(rgb(c), rgb(GLOW[element][i])));
   const two = GLOW[second] || (second ? PLAIN : null);
   if (two) SECOND.forEach((c, i) => m.set(rgb(c), rgb(two[i])));

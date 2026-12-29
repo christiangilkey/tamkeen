@@ -217,7 +217,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       }).catch((e) => stepFailed(kind, e)); // (a moment that went wrong never stops the cards; its cause goes to the console)
       // (`hold`, Adventure's prototype adv_progress: the cards are opening a thing, so a check is owed rather than asked
       // in the middle of them; at most one at a time, asked by settle() once the thing is done: spotcheck.js oweCheck)
-      if (a.remembered && wantsCheck()) { if (hold) oweCheck(hold.owed, a.word); else checks.push({ word: a.word, at: answers + CHECK_AFTER }); }
+      // (never of a reading check: a miss would change the word's schedule, which a reading check leaves alone)
+      if (a.remembered && !a.check && wantsCheck()) { if (hold) oweCheck(hold.owed, a.word); else checks.push({ word: a.word, at: answers + CHECK_AFTER }); }
     }
     if (!checking && !hold) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
   }
