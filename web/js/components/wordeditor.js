@@ -129,7 +129,7 @@ export function openWordEditor(el, v, deps) {
   // Its grammar facts, over the learner's own notes (components/grammarnotes.js, prototype grammar_notes).
   const grammar = grammarNotes(body.querySelector(".vi-grammar"), v, { lang: () => v.language || studyLang() });
   /** What the notes box shows and edits: the learner's own text (not the old automatic one the facts have replaced). */
-  const noteText = (field) => (field === "notes" ? ownNotes(v) : String(v[field] || ""));
+  const boxText = (field) => (field === "notes" ? ownNotes(v) : String(v[field] || ""));
   const isEditing = (field) => !!editing && editing.field === field;
 
   // ----- drawing -----
@@ -149,7 +149,7 @@ export function openWordEditor(el, v, deps) {
     for (const field of NOTES) {
       const block = body.querySelector(`[data-note="${field}"]`);
       if (isEditing(field)) { block.hidden = false; continue; }
-      const value = noteText(field).trim();
+      const value = boxText(field).trim();
       block.hidden = !value;
       lines[field].textContent = value;
       lines[field].dir = "auto";
@@ -244,7 +244,7 @@ export function openWordEditor(el, v, deps) {
     editing = me;
     paintAdds();  // (its "+" link goes while it is being typed)
     me.ed = textBox(line, {
-      value: multiline ? noteText(field) : editValue(v, field),
+      value: multiline ? boxText(field) : editValue(v, field),
       label: t(EDIT_LABELS[field]),
       multiline,
       focus: cursor,
@@ -263,7 +263,7 @@ export function openWordEditor(el, v, deps) {
         let change = null;
         if (save && multiline) {
           const value = typed.replace(/\s+$/, "");
-          change = value !== noteText(field).replace(/\s+$/, "") ? { [field]: value } : null;
+          change = value !== boxText(field).replace(/\s+$/, "") ? { [field]: value } : null;
         } else if (save) change = editPayload(v, field, typed);
         const memoBefore = String(v.memo || "");
         if (change) saveChange(change);
@@ -297,8 +297,8 @@ export function openWordEditor(el, v, deps) {
       late: (put) => {
         if (v.deleted) return;
         if (isEditing(field)) { editing.ed.box.value = put(editing.ed.box.value); editing.ed.box.dispatchEvent(new Event("input")); return; }
-        const value = put(noteText(field)).replace(/\s+$/, "");
-        if (value === noteText(field)) return;
+        const value = put(boxText(field)).replace(/\s+$/, "");
+        if (value === boxText(field)) return;
         saveChange({ [field]: value });
         if (!closed) paint();
       },

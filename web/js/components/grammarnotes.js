@@ -10,7 +10,7 @@ import { icon } from "../icons.js";
 import { t, uiLanguage } from "../i18n.js";
 import { langInfo, setLang } from "../languages.js";
 import { downloadMeanings, meaningsStatus } from "../meanings.js";
-import { hasKey, noAi } from "../define-service.js";
+import { definerConfig, noAi } from "../define-service.js";
 import { askItem } from "../grammarai.js";
 import { fillFromWiki, fillWithAi, grammarOn, typed } from "../grammarfill.js";
 import { plainEnglish } from "../lexicon/grammarfacts.js";
@@ -122,7 +122,7 @@ export function grammarNotes(host, v, { lang, onChange = () => {} } = {}) {
     onChange();
   }
 
-  const canAsk = () => hasKey() && !noAi();
+  const canAsk = () => { const c = definerConfig(); return !!(c.key || c.plan) && !noAi(); };
   /** What a card without facts gets: one button, or which of two words it is, or the dictionary to download. */
   function offer() {
     const box = h(`<div class="gn-acts"></div>`);

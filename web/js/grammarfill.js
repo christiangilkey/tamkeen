@@ -29,7 +29,7 @@ async function app() {
   if (parts) return parts;
   const [a, d, m, use, l] = await Promise.all([import("./app.js"), import("./define-service.js"), import("./meanings.js"), import("./tokenuse.js"), import("./languages.js")]);
   parts = {
-    api: a.api, askAi: d.askAi, config: d.definerConfig, aiReady: () => d.hasKey() && !d.noAi(), files: m.grammarFiles, wiki: wikiNotes,
+    api: a.api, askAi: d.askAi, config: d.definerConfig, aiReady: () => { const c = d.definerConfig(); return !!(c.key || c.plan) && !d.noAi(); }, files: m.grammarFiles, wiki: wikiNotes,
     cents: (u) => use.costCents(u), study: () => l.studyLanguage(), store: localStorage, wait: (ms) => new Promise((r) => setTimeout(r, ms)), online: () => navigator.onLine !== false,
   };
   return parts;
