@@ -2909,8 +2909,10 @@ export function runLiveBattle(setup, vocab) {
       m.btn.classList.toggle("far", s.ready && s.inRange === false);
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
       const cd = m.btn.querySelector(".lb-cd"), put = (words, clock = false) => { const now = `${clock}|${words}`; if (m.cdNow === now && m.cdIn === cd) return; m.cdNow = now; m.cdIn = cd; if (clock) cd.innerHTML = `${icon("clock")} ${words}`; else cd.textContent = words; }; // (written only when it changes: every write lays the page out again)
-      const mv = moveById(m.id);
-      if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
+      const mv = moveById(m.id), farOff = !!marks && s.inRange === false && !fin && s.ready; // (card_marks: the mark over the picture says "Too far", here stays its power)
+      if (marks && fin) put(t("Finish"));
+      else if (farOff) put(mv.power > 0 ? String(s.power ?? mv.power) : "");
+      else if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
       else if (s.why === "cooldown") put(Math.ceil(s.left), true);
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) put(String(s.power ?? mv.power)); // (its power: the number alone)
       else put(WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
@@ -2923,8 +2925,6 @@ export function runLiveBattle(setup, vocab) {
       }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
-      if (marks && s.inRange === false && !fin && s.ready) { cd.textContent = mv.power > 0 ? String(s.power ?? mv.power) : ""; m.btn.classList.remove("says"); sayFit(m.btn, cd); } // (the mark says it, over the picture)
-      if (marks && fin) cd.textContent = t("Finish");
     }
     if (marks) marks.paint(moveEls, v, { own: CARDS || (ADV && feature("adv_cards")), nobody: !!(v.foe && v.foe.none) && !(v.adv && v.adv.foes.some((f) => !f.hidden && !f.leaving && Math.abs(f.x - v.me.x) < 170 && Math.abs(f.y - v.me.y) < 150)) });
     if (marks && el.dataset.stone === "fight" && !b.quiz && v.time > 4) sayOnce(el, v, CARDS || (ADV && feature("adv_cards")));
