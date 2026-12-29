@@ -16,7 +16,7 @@ test("every file is there, is listed, waits for its switch, is a row of whole ce
   const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth|bait_fish|mud_|dry_pool/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
@@ -100,5 +100,8 @@ test("the Berberoka: its strips have the frames its row says; emptied while the 
   assert.ok(M.has("berberoka")); M.foe(f, 1000, { pose: "stand", dir: 1 }, v); assert.equal(scales.length, 0); M.foe(f, 1100, { pose: "slap", t: 0.5, at: 1, dir: -1 }, v); assert.equal(scales.length, 0); M.foe(f, 1200, { pose: "slap", t: 0.6, at: 1, dir: 1 }, v); assert.deepEqual(scales, [-1]);
   M.foe(f, 1300, { pose: "drink" }, v); assert.equal(file(), "drink.png"); f.show.choke = 5; f.show.now = 5.2; M.foe(f, 1400, { pose: "drink" }, v); assert.equal(file(), "choke.png"); f.show.now = 6; M.foe(f, 2300, { pose: "drink" }, v); assert.equal(file(), "drink.png");
   M.foe(f, 3000, { pose: "pour", t: 0.9, at: 1 }, v); assert.equal(file(), "pour.png"); const seen = []; for (let t = 3050; t < 4400; t += 50) { M.foe(f, t, { pose: "empty" }, v); if (seen[seen.length - 1] !== file()) seen.push(file()); } assert.deepEqual(seen, ["pour.png", "flow.png", "stand_empty.png"]);
-  M.foe({ ...f, hurt: true }, 5000, { pose: "stand" }, v); assert.ok(last()[1]); M.foe({ ...f, hurt: true }, 5200, { pose: "stand" }, v); assert.ok(!last()[1]); assert.ok(drawn.every((d) => d[5] === 128));
+  assert.ok(drawn.every((d) => d[5] === 128));
+  assert.ok(M.thing("bait_fish", { x: 5, y: 5, n: 1 }, v, 400)); assert.ok(M.thing("bait_fish", { x: 5, y: 5, n: 1, fed: { at: 0, x: 50, y: 50 } }, { adv: { time: 0.2 } }, 400)); assert.ok(M.thing("dry_pool", { x: 5, y: 5 }, v)); assert.equal(file(), "dry_pool_sign.png");
+  const mud = { id: 3, foe: 1, move: "berberoka_mud", x: 90, y: 90, warn: 1 }, w = { adv: { foes: [f] } }, q0 = drawn.length; assert.ok(M.fx(mud, 0, 0.6, false, w)); assert.equal(drawn.length, q0, "still in its hand"); assert.ok(M.fx(mud, 0, 0.1, false, w)); assert.equal(file(), "mud_ball.png"); assert.equal(M.fx(mud, 0.2, 0, false, w), false); assert.equal(file(), "mud_splat.png");
+  M.foe({ ...f, hurt: true }, 5000, { pose: "stand" }, v); assert.ok(last()[1]); M.foe({ ...f, hurt: true }, 5200, { pose: "stand" }, v); assert.ok(!last()[1]);
 });

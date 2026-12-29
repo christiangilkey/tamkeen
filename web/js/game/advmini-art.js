@@ -66,7 +66,7 @@ export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
 const FULL = ["eat", "drag", "spit", "fall"];
 MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
 MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
-MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall"] };
+MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall", "bait_fish", "mud_ball", "mud_splat", "dry_pool_sign"] };
 /** What a fight goes into while its blow still plays out: the pose, and the blow. */
 const LATE = { shake: "charge", empty: "pour" };
 /** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
@@ -183,6 +183,14 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     stone(t.hits < 2 ? STONES.whole : stoneFrame(since ?? 9), t.x, t.y);
   }];
   THINGS.scored_rock = ["karkadann", (t) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(t.x) + 2, R(t.y), 17, 5, 0, 0, Math.PI * 2); ctx.fill(); stone(STONES.scored, t.x, t.y); }];
+  /** The Berberoka's bait: a fish that hops on the bed, in its ring; kicked, it flies into the open mouth. And its sign. */
+  THINGS.bait_fish = ["berberoka", (t, v, now = 0) => {
+    const img = pic("berberoka", "bait_fish"), calm = wantsCalm(), k = t.fed && v && v.adv ? clamp(((v.adv.time || 0) - t.fed.at) / 0.35) : 0, up = t.fed ? Math.sin(Math.PI * k) * 22 : calm ? 0 : Math.max(0, Math.sin(now / 150 + (t.n || 0) * 2)) * 5;
+    const x = t.x + (t.fed ? (t.fed.x - t.x) * k : 0), y = t.y + (t.fed ? (t.fed.y - t.y) * k : 0); if (!img) return;
+    if (!t.fed) { ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(x), R(y), 11, 4, 0, 0, Math.PI * 2); ctx.fill(); ring(ctx, R(x), R(y), now, calm, { r: 17, up: 22 }); }
+    ctx.drawImage(img, (calm ? 0 : Math.floor(now / 120 + (t.n || 0) * 2) % 5) * 32, 0, 32, 16, R(x) - 16, R(y - up) - 12, 32, 16);
+  }];
+  THINGS.dry_pool = ["berberoka", (t) => { const img = pic("berberoka", "dry_pool_sign"); if (img) ctx.drawImage(img, R(t.x) - 16, R(t.y) - 12); }];
   /** Over the night: the stones still standing while it is awake, each in its ring; and a broken one's top, going over onto its back. */
   const OVER = {
     horn_stone: ["karkadann", (t, now, calm, time, show) => {
@@ -204,6 +212,12 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
       if (img && !calm) ctx.drawImage(img, R(x) - 8, R(y) - 14); return false;
     }],
     karkadann_charge: ["karkadann", () => true], karkadann_stamp: ["karkadann", () => true], // (the ground's own dust, as before)
+    berberoka_flood: ["berberoka", () => true], berberoka_slap: ["berberoka", () => true],
+    berberoka_mud: ["berberoka", (z, k, left, calm, v) => { // a ball of mud out of its hand onto each mark, and the splat it leaves
+      if (left <= 0) { const img = pic("berberoka", "mud_splat"); if (img && k < 1) { ctx.globalAlpha = 1 - k * k; ctx.drawImage(img, R(z.x) - 17, R(z.y) - 4); ctx.globalAlpha = 1; } return true; }
+      const f = ((v && v.adv && v.adv.foes) || []).find((o) => o.id === z.foe), u = 1 - left / (z.warn * (1 - STRIP_BODY.berberoka.sling.opens)), img = pic("berberoka", "mud_ball"); if (!f || u < 0 || !img || calm) return false;
+      const m = strips.get(f.id), x0 = f.x + 45 * (m && m.face > 0 ? -1 : 1), y0 = f.y - 92; ctx.drawImage(img, (z.id & 1) * 16, 0, 16, 16, R(x0 + (z.x - x0) * u) - 8, R(y0 + (z.y + 4 - y0) * u - Math.sin(Math.PI * u) * 24) - 10, 16, 16); return false;
+    }],
     karkadann_rake: ["karkadann", (z, k, left) => { // clods of earth, over the whole of what it rips up
       const img = pic("karkadann", "fx_earth"); if (left > 0 || k >= 1 || !img) return; const a0 = Math.atan2(z.dy, z.dx), i = Math.min(4, Math.floor(k * 5));
       for (const [a, d] of [[0, 0.35], [-0.62, 0.72], [0.62, 0.72], [0, 0.85]]) { const g = a0 + a * z.half; ctx.save(); ctx.translate(R(z.x + Math.cos(g) * z.r * d), R(z.y + 4 + Math.sin(g) * z.r * d)); if (z.dx > 0) ctx.scale(-1, 1); ctx.drawImage(img, i * 48, 0, 48, 48, -24, -44, 48, 48); ctx.restore(); }
@@ -218,7 +232,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     has: (id) => ready(id),
     foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp, v) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
-    thing(kind, t, v) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v); return true; },
+    thing(kind, t, v, now = 0) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v, now); return true; },
     over(t, now, calm, time, show) { const o = OVER[t.kind]; if (!o || !ready(o[0])) return false; o[1](t, now, calm, time, show); return true; },
     /** True: the stand-in's own pieces are not wanted (one that answers true wants them too). */
     fx(z, k, left, calm, v) { const o = FX[z.move]; return !!o && ready(o[0]) && o[1](z, k, left, calm, v) !== true; },
