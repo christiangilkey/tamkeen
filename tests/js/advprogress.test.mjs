@@ -352,7 +352,7 @@ test("on the run's screen: asked every frame, kept clear of the creature, the th
   assert.match(POP, /const y = side === "top" \? top0 \+ topY : top0 \+ hgt - mine - 6;/);
   // and neither switch needs the other: the jump's code never asks for the pop-up, nor the pop-up for the jump being on
   assert.match(UI, /const JUMPS = !!a\.jumpOn;/);
-  assert.match(UI, /window\.removeEventListener\("keydown", jumpKey\); [^\n]{0,160}jumpBtn\.remove\(\); if \(dock\) dock\.close\(\); if \(bag\) bag\.close\(\); if \(prog\) prog\.stop\(\);/);
+  assert.match(UI, /offSpace\(\); jumpBtn\.remove\(\); if \(dock\) dock\.close\(\); if \(bag\) bag\.close\(\); if \(prog\) prog\.stop\(\);/);
   assert.match(POP, /const topY = beside \? 6 : mini\.offsetTop - top0 \+ mini\.offsetHeight \+ 6;/);
 });
 

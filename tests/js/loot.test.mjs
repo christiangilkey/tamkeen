@@ -484,7 +484,7 @@ test("the reviewer's chip helper never takes the place of its `say` option (v0.5
   assert.doesNotMatch(js, /\bfunction say\s*\(/, "no function named `say` in the reviewer (it would replace the option everywhere)");
   assert.match(js, /function sayChips\(chips\)/);
   // And flip() always lets the answer buttons go, whatever goes wrong while the card turns.
-  assert.match(js, /async function flip\(\) \{[\s\S]*?try \{[\s\S]*?\} finally \{\s*busy = false;\s*\}/);
+  assert.match(js, /async function flip\(\) \{[\s\S]*?try \{[\s\S]*?\} finally \{\s*busy = false;\s*(?:actions\.style\.opacity = "";\s*)?\}/);
 });
 
 // ----- a big find comes from the top centre and plays in the card's place (the owner, 2026-11-30: "When a big hit
