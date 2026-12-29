@@ -122,6 +122,8 @@ export function stripDress({ ctx, want, base }) {
     fx(`${fr.strip}_wake`, fr.i, X, y, { ...o, side: "back" }); P.cell(LEV, fr.strip, fr.i, X + joltOf(f, fr.strip), y, { ...o, cut: 85 }); fx(`${fr.strip}_wake`, fr.i, X, y, { ...o, side: "front" });
     return STRIPS[LEV].tall;
   }
+  /** The foam where leap_up's first three pictures meet the water beyond the burst's: [strip, picture, its columns]. */
+  const FOOT = [["swim_wake", 0, [[18, 27], [97, 124]]], ["swim_wake", 1, [[18, 30], [88, 124]]], ["dive_wake", 5, [[107, 117]]]];
   /** On sand: its row `row` on the ground. `up`: px over it. */
   const onSand = (f, strip, i, x, y, row, up = 0) => P.cell(LEV, strip, i, x, y - up, { face: f.face, row });
   const tide = wrap(LEV, base.tide, (f, now) => {
@@ -166,6 +168,7 @@ export function stripDress({ ctx, want, base }) {
         if (!still) for (const [n, dx, dy] of [[0, 30, 30], [2, 2, 60]]) fx("trail", (burst + n) % 4, x + (f.face > 0 ? -dx : dx), y - up - dy, { face: f.face });
       }
       if (burst < 6) fx("burst", burst, L.x1, L.y1, { side: "front", face: f.face });
+      if (q.i < 3) { const [strip, i, spans] = FOOT[q.i]; fx(strip, i, x, y, { side: "front", face: f.face, spans }); } // (its tail and chest reach past the burst's own foam: more of it there, or the cut at the waterline shows as a straight edge)
       return fr.tall;
     },
     /** The splash as it slides back in, comes up, or comes down in the water. */

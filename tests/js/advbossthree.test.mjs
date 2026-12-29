@@ -68,6 +68,15 @@ test("the leviathan comes with the tide, foam first, and swims only where there 
     assert.ok(n > 100 && off <= n * 0.02, `seed ${seed}: out of the water ${off} of ${n}`); assert.equal(a.hazard.parts.tide.state, "flood");
   }
 });
+test("in its new pictures it slides off the sand as it lay, and turns to the sea only as it comes upright", () => {
+  let turned = 0;
+  for (const seed of [2, 3, 4, 5, 6]) {
+    const { a, f } = open("shore", seed, { drawn: true }); run(a, 4); if (!a.drawn) assert.fail("not drawn"); leapt(a, f, true);
+    let lay = 0, was = 0, bad = 0; run(a, 9, () => { const v = f.show; if (v.tide === "dry") lay = f.face; if (v.tide === "back") { if (v.t < 5 / 8 && f.face !== lay) bad++; if (was && was !== f.face) turned++; was = f.face; } return f.adv.mode === "swim"; });
+    assert.equal(bad, 0);
+  }
+  assert.ok(turned > 0, "some of them had to turn");
+});
 test("on sand it strands itself and every hit counts for more; in the water a hit still does some damage", () => {
   const { a, f } = open("shore", 2); run(a, 4);
   assert.ok(near(strike(a, f), 10 * TIDE.wet));

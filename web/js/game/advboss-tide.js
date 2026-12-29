@@ -38,7 +38,7 @@ export const TIDE_ROW = {
 
 /** With its new pictures (prototype adv_boss_art, `a.drawn`) the leap is seen whole, so it takes as long as they do: more
  * time to step out of the same circle, the same blow, the same time on the sand. How far along its flight it is, each 100 ms. */
-const LONGER = LEAP.warn - 1.7, DRAWN_BACK = 0.96, FLOWN = [0, 0, 0.04, 0.13, 0.28, 0.46, 0.64, 0.79, 0.9, 1], NOSE = 40, SLIDES = 21; // (its head comes down on the spot, this far ahead of its middle; then it slides on this far)
+const LONGER = LEAP.warn - 1.7, DRAWN_BACK = 0.96, UPRIGHT = 5 / 8, TURN_S = 0.4, FLOWN = [0, 0, 0.04, 0.13, 0.28, 0.46, 0.64, 0.79, 0.9, 1], NOSE = 40, SLIDES = 21; // (its head comes down on the spot, this far ahead of its middle; then it slides on this far)
 const flown = (t) => { const q = Math.max(0, Math.min(9, (t / LEAP.fly) * 9.1)), i = Math.min(8, Math.floor(q)); return FLOWN[i] + (FLOWN[i + 1] - FLOWN[i]) * Math.min(1, q - i); };
 /** Where it comes up for a leap at (x, y): in the water, on its own side of it, as far off as it leaps in its pictures;
  * where there is no such water, nearer to where it dived, or right there. The whole way there is water too. */
@@ -157,6 +157,7 @@ export const TIDE_ROLES = {
     const { a, f, me, d, api } = ctx, s = mem(f);
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     swim(ctx, s);
+    if (a.drawn && f.face !== s.faced) { if (api.time - (s.turned ?? -9) < TURN_S) f.face = s.faced; else { s.faced = f.face; s.turned = api.time; } } // (it never turns there and back within a picture or two)
     if (d > TIDE_ROW.reach || !api.canAttack() || pending(a, f)) return;
     // the leap comes every other time; between them the spray, and later the surge too. Never the same one twice running
     const others = s.act2 ? ["spray_volley", "undertow"] : ["spray_volley"];
@@ -229,17 +230,17 @@ export const TIDE_TICK = {
         s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
         pour(ctx, s, 0.6);
       }
-      s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y };
+      s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y }; s.lay = f.face;
       s.to = waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
     }
     if (s.mode === "back") { // it heaves itself off
       const k = Math.min(1, (T - s.at) / (a.drawn ? DRAWN_BACK : TIDE.backS));
-      v.tide = "back"; v.t = k; f.face = s.to.x < s.from.x ? -1 : 1;
+      v.tide = "back"; v.t = k; f.face = a.drawn && k < UPRIGHT ? s.lay : s.to.x < s.from.x ? -1 : 1; // (on its back it slides as it lay; it turns as it comes upright, not in one picture on its back)
       const x = s.from.x + (s.to.x - s.from.x) * k, y = s.from.y + (s.to.y - s.from.y) * k;
       api.teleport(x, y);
       const sea = v.sea; v.sea = !!a.drawn && wetAt(a, s, f.x, f.y); if (v.sea && !sea) v.splash = { x: f.x, y: f.y, at: T }; // (over water from here on: it slides in)
       if (k < 1) return true;
-      s.mode = "swim"; if (!v.sea) v.splash = { x: f.x, y: f.y, at: T }; v.sea = false;
+      s.mode = "swim"; if (!v.sea) v.splash = { x: f.x, y: f.y, at: T }; v.sea = false; s.faced = f.face; s.turned = T;
     }
     v.tide = "swim";
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
