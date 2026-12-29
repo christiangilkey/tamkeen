@@ -14,6 +14,7 @@ import { feature } from "../prototype.js";
 import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
 import { raidArtFiles } from "./raidbossart.js";
+import { PIECES } from "./newprops.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
 const DEEP = {
@@ -125,8 +126,11 @@ const PLACES = {
     rails rails_fill timber_floor timber_floor_fill prop_mine_cart prop_ore_heap prop_timber_prop prop_hook_lantern prop_winch prop_cave_roots`,
 };
 for (const [dir, list] of Object.entries(PLACES)) for (const n of list.trim().split(/\s+/)) { const f = `${dir}/${n}.png`; if (WAITS.has(f)) WAITS.set(f, [...WAITS.get(f), "adv_boss_places"]); }
-wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground", "fish_new_look"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)
-wait({ "battle/surface": "dirt dirt_2 flowers flowers_2 forest_floor forest_floor_2 grass grass_2 high high_2 moss_grass moss_grass_2 mud mud_2 roots roots_2 sand sand_2 shingle shingle_2 tall_grass tall_grass_2 wet_sand wet_sand_2" }, ["adv_ground_calm", "fish_new_look"]); // (its large ground pictures)
+wait({ "battle/surface": "edge_bits" }, ["adv_soft_ground", "fish_new_look", "new_ground"]); // (tufts, pebbles and foam along the borders of the soft ground, softground.js)
+wait({ "battle/surface": "flowers grass lava_crust lava_open moss_grass ash ash_2 cave_floor cave_floor_2 coals coals_2 cooled_crust cooled_crust_2 dirt dirt_2 forest_floor forest_floor_2 high high_2 ice ice_2 mud mud_2 red_cave_floor red_cave_floor_2 red_cave_wall red_cave_wall_2 red_earth red_earth_2 red_earth_pale red_earth_pale_2 red_sand red_sand_2 river_bed river_bed_2 river_stones river_stones_2 roots roots_2 sand sand_2 shingle shingle_2 slickrock slickrock_2 snow snow_2 tall_grass tall_grass_2 wet_sand wet_sand_2",
+  "battle/surface/cave": "cave_floor cave_floor_2 cliff cliff_2 high high_2", "battle/things": "tall_tuft_today_0 tall_tuft_today_1 tall_tuft_today_2 tall_tuft_today_3 tall_tuft_today_4 tall_tuft_today_5 crystal_cluster_21 crystal_cluster_32 crystal_cluster_45" }, ["adv_ground_calm", "fish_new_look", "new_ground"]); // (its large ground pictures, the caves' own, the crystals)
+wait({ "battle/things": "mushrooms_3 mushrooms_50 mushrooms_55 small_daisy_51 small_daisy_61 small_daisy_8 small_pink_33 small_pink_39 small_pink_56 small_poppy_13 small_poppy_36 small_poppy_48", "village": "cottage_A_thatch cottage_A_thatch_snow",
+  "battle/props": [...PIECES].join(" ") }, ["new_ground"]); // (flower beds and mushroom groups, the cottage, the new pieces: newprops.js)
 wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bush_dry bush_flower great_falls lily_pad lily_pad_big mushroom mushroom_b mushroom_giant palm palm_b palm_small pine pine_tall reeds reeds_b rock_big rock_big_cluster rock_big_flat tree_birch tree_round tree_round_b tree_round_c tree_twisted tree_willow tree_willow_b" }, ["adv_new_props"]); // (newprops.js)
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)

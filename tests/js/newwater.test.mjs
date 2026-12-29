@@ -26,7 +26,7 @@ const DEEP = new Set(["484a77", "4d65b4", "4d9be6"]), name = (k) => NW.COLOURS[(
 
 test("a hidden switch that needs the soft ground; the rules never hear of the picture", () => {
   assert.equal(PROTOTYPES.adv_new_water.released, false);
-  assert.match(src("livebattle-ui.js"), /water: feature\("adv_new_water"\) \? \{/);
+  assert.match(src("livebattle-ui.js"), /water: WATERG \? \{/); assert.match(src("livebattle-ui.js"), /WATERG = SOFTG && \(NEWGROUND \|\| feature\("adv_new_water"\)\)/);
   assert.match(src("softground.js"), /const AQUA = water \? waterLayer\(/);
   for (const f of ["advbattle.js", "battlemap.js", "advhazards.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /newwater|softwater/, f);
   assert.doesNotMatch(src("newwater.js"), /^import /m, "the module stands on its own");

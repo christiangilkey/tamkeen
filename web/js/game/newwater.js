@@ -26,6 +26,8 @@ const FOAM = WHITE, PALE = C("c7dcd0"), GLOW = C("8ff8e2"), GLINT = GLOW | BRIGH
 /** Water by its colours, light to dark: `beach` where sand lies beside it, `bank` elsewhere; `deep`: dark, main, light;
  * `edge`: where the deep begins. */
 export const RAMPS = {
+  // (snow and ice: a white rim one pixel wide, then clear cold blue)
+  snow: { beach: ramp("ffffff 8fd3ff 4d9be6 4d9be6 4d65b4 4d65b4"), deep: ramp("4d65b4 4d65b4 4d9be6"), edge: C("4d65b4") },
   clear: { beach: ramp("d4ac6a b2ba90 92a984 0eaf9b 0b8a8f 0b5e65"), bank: ramp("855341 547e64 92a984 0eaf9b 0b8a8f 0b5e65"), deep: ramp("484a77 4d65b4 4d9be6"), edge: C("0b5e65"), clear: true },
   // (a misty lake by moonlight, Mistmere: a pale green rim, one deep blue-teal, wide soft violet swells hardly lighter than it, thin mist drifting along its edge)
   mist: { beach: ramp("92a984 92a984 0b8a8f 0b8a8f 0b5e65 0b5e65"), deep: ramp("0b5e65 0b5e65 484a77"), edge: C("0b5e65"), clear: true, mist: true, calm: true },
@@ -36,13 +38,29 @@ export const RAMPS = {
   mineral: { beach: ramp("b2ba90 92a984 30e1b9 30e1b9 0eaf9b 0b8a8f"), deep: ramp("0b5e65 0b8a8f 0eaf9b"), edge: C("0b5e65") },
 };
 for (const r of Object.values(RAMPS)) r.bank = r.bank || r.beach;
-const SPRING = ramp("92a984 0eaf9b 30e1b9 8ff8e2 30e1b9 0eaf9b 0b8a8f 0b5e65");
+const SPRING = ramp("92a984 0eaf9b 30e1b9 8ff8e2"); // (calm: the second of these, a step lighter in its middle and on its rings)
+/** THE STEP FROM THE SHALLOW TO THE DEEP, all its numbers (the artist is softening it: change them here, nowhere else).
+ * `rim`: tenths of px into the deep that are the plain edge colour, `dots` how far that colour goes on in every other pixel;
+ * `line`: [from, to], tenths of px before the deep, where the broken line of light lies; `most`: how much of it there is
+ * (of 1, higher: less), `sway` how far it comes and goes; `off`: px from land it keeps. */
+const LINE = { rim: 16, dots: 34, line: [5, 19], most: 0.6, sway: 0.22, off: 4 };
+/** The softer one (map-art-rest/FINAL/RULES-update-water-step-and-bridge.md, 22 to 25), clear water only: the walkable side
+ * darkens in two bands (each [to, dotted to], tenths of px before the deep, `wave` px uneven, `from` px off land), the deep
+ * is one blue whose first `rim` tenths break up into the dark teal, lighter marks (`marks`: always above, dotted above) rare. */
+const SOFT = { ...LINE, soft: true, rim: 36, bands: [[70, 90], [30, 46]], wave: 2.2, from: 3, marks: [2.3, 1.7], most: 0.8 };
+export const STEPS = { line: LINE, soft: SOFT };
+/** The one in use. THE OWNER HASN'T CONFIRMED THE SOFT ONE YET: when he does, this word becomes STEPS.soft. */
+export const STEP_DOWN = STEPS.line;
+/** THE BANKS (Chris's shore stays: a wide see-through beach; inland the same water looked dry). Px of shore distance for one
+ * step of colour: `beach` at a wide beach, `thin` everywhere else and in narrow water; `per` how the width of the water
+ * makes it (its most px from land / per). */
+export const BANKS = { beach: 7.5, thin: 1.2, per: 4.4 };
 /** What each kind of water is: `mid` how deep it looks (0..1), `deep` whether it is too deep to walk, `flow` 1 south, 2 east. */
 export const WATERS = {
   shallows: { mid: 0.3 }, deep_water: { mid: 0.3, deep: true }, rock_pool: { mid: 0.08 }, river_stones: { mid: 0.12, stones: true }, spring: { mid: 0.35, spring: true },
   current_s: { mid: 0.5, flow: 1 }, current_e: { mid: 0.5, flow: 2 }, kelp_bed: { mid: 0.55, kelp: true }, falls_pool: { mid: 0.62, falls: true },
-  mineral_pool: { mid: 0.4, ramp: "mineral" }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "mist" }, black_shallows: { mid: 0.3, ramp: "mist" },
-  flooded_floor: { mid: 0.25 }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.2 }, seep_pool: { mid: 0.3 },
+  mineral_pool: { mid: 0.35, spring: true }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "mist" }, black_shallows: { mid: 0.3, ramp: "mist" },
+  flooded_floor: { mid: 0.25 }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.5, flow: 1 }, seep_pool: { mid: 0.08 },
 };
 
 // ---------- fixed numbers: noise and sines ----------
@@ -82,8 +100,6 @@ function widest(d, W, H) {
   for (let y = 0; y < H; y++) { const l = Math.max(0, y - R), e = Math.min(H - 1, y + R); for (let x = 0; x < W; x++) { let m = 0; for (let k = l; k <= e; k++) { const v = a[k * W + x]; if (v > m) m = v; } b[y * W + x] = m; } }
   return b;
 }
-/** How much sooner water `w` (tenths of px, widest) wide turns teal: the middle of a pool always does. */
-const narrow = (w) => (w >= 140 ? 1 : w >= 100 ? 1 + ((140 - w) / 40) * 1.55 : Math.min(9, 255 / Math.max(20, w)));
 /** A box blur, `r` px each way, three times over: soft steps. */
 function blur(a, W, H, r) {
   const n = 2 * r + 1; let b = new Float32Array(a.length);
@@ -102,14 +118,16 @@ function blur(a, W, H, r) {
  *   touches     (x0, y0, w, h) -> whether any water can lie there (cheap; optional)
  *   bottom      (code, x, y) -> the ground's own colour there, 0xrrggbb, or -1: seen through the water at the shore
  *   far         (x, y) -> px to the nearest shore, up to 128, coarse (optional): far out the sea has long swells
- *   falls       [{x, y}]: the foot of each waterfall; springs [{x, y}]: their middles
+ *   wide        (x, y) -> how wide the water is there: the most px from land of any water near by (optional)
+ *   shoreline   whether a broken line of light runs along the shore (caves: else dark water by dark rock is hard to see)
+ *   falls       [{x, y}]: the foot of each waterfall; springs [{x, y, r}]: their middles and half their width
  *   posts       [{x, y, r}]: what stands in the water (px, its foot): rings round it, the current bends past it
  *   rain        whether rings of rain fall on it; `ramp`: a name in RAMPS for all of it (a cave's), under the kinds' own
  */
-export function waterWorld(o) { return { falls: [], springs: [], posts: [], rain: false, ramp: null, bottom: () => -1, touches: () => true, far: null, ...o }; }
+export function waterWorld(o) { return { falls: [], springs: [], posts: [], rain: false, ramp: null, bottom: () => -1, touches: () => true, far: null, wide: null, shoreline: false, ...o }; }
 /** A world from a mask: `mask` one byte a pixel: 0 land, 1 water to wade in, 2 deep. */
 export function maskWorld({ w, h, mask, sand = true, bottom = () => -1, ...rest }) {
-  return waterWorld({ w, h, kinds: [{ sand, beach: sand }, { water: WATERS.shallows }, { water: WATERS.deep_water }], bottom, ...rest,
+  return waterWorld({ w, h, kinds: [{ sand, beach: sand, soft: !sand }, { water: WATERS.shallows }, { water: WATERS.deep_water }], bottom, ...rest,
     codes: (x0, y0, cw, ch) => { const out = new Uint8Array(cw * ch); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) out[y * cw + x] = mask[Math.min(h - 1, Math.max(0, y0 + y)) * w + Math.min(w - 1, Math.max(0, x0 + x))]; return out; } });
 }
 
@@ -151,18 +169,19 @@ function puff(f, k, t, put) {
 export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP) {
   const M = MARGIN, W = w + 2 * M, H = h + 2 * M, K = world.kinds;
   if (!world.touches(x0 - 3, y0 - 3, w + 6, h + 6)) return null;
-  const code = world.codes(x0 - M, y0 - M, W, H), n = W * H, wat = new Uint8Array(n), dry = new Uint8Array(n), sandy = new Uint8Array(n), firm = new Uint8Array(n), rocky = new Uint8Array(n), deep = new Uint8Array(n), notDeep = new Uint8Array(n), mid = new Float32Array(n);
+  const code = world.codes(x0 - M, y0 - M, W, H), n = W * H, wat = new Uint8Array(n), dry = new Uint8Array(n), sandy = new Uint8Array(n), firm = new Uint8Array(n), rocky = new Uint8Array(n), soil = new Uint8Array(n), hard = new Uint8Array(n), deep = new Uint8Array(n), notDeep = new Uint8Array(n), mid = new Float32Array(n);
   let any = false, anyDeep = false;
   for (let i = 0; i < n; i++) {
     const k = K[code[i]], q = k && k.water;
-    if (q) { wat[i] = 1; any = true; mid[i] = q.mid; if (q.deep) { deep[i] = 1; anyDeep = true; } } else { dry[i] = 1; if (k && k.sand) sandy[i] = 1; else firm[i] = 1; if (k && k.rock) rocky[i] = 1; }
+    if (q) { wat[i] = 1; any = true; mid[i] = q.mid; if (q.deep) { deep[i] = 1; anyDeep = true; } } else { dry[i] = 1; if (k && k.sand) sandy[i] = 1; else firm[i] = 1; if (k && k.rock) rocky[i] = 1; if (k && k.soft) soil[i] = 1; else hard[i] = 1; }
     if (!deep[i]) notDeep[i] = 1;
   }
   if (!any) return null;
   yield;
-  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near), ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2), dr = distance(rocky, W, H, 6);
+  const near = new Uint8Array(n), d = distance(dry, W, H, M - 2, code, near), ds = distance(sandy, W, H, M - 2), dg = distance(firm, W, H, M - 2), dr = distance(rocky, W, H, 6), de = distance(soil, W, H, 6), dh = distance(hard, W, H, 6);
   yield;
-  const dl = distance(wat, W, H, 8), dd = anyDeep ? distance(notDeep, W, H, 8) : null, d2 = anyDeep ? distance(deep, W, H, 8) : null;
+  const SD = world.step || STEP_DOWN; // (`step`: another one of STEPS, for a comparison)
+  const dl = distance(wat, W, H, 8), dd = anyDeep ? distance(notDeep, W, H, 8) : null, d2 = anyDeep ? distance(deep, W, H, SD.soft ? 11 : 8) : null;
   blur(mid, W, H, 9); const wide = widest(d, W, H);
   yield;
   let r0 = h, r1 = -1; // (only the rows with water, or sand it wets)
@@ -184,11 +203,12 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         continue;
       }
       const q = kind.water, R = RAMPS[q.ramp || world.ramp || "clear"], sand = ds[i] <= dg[i] + 20, bank = dg[i] < ds[i] - 20, line = sand ? R.beach : R.bank, D = d[i] / 10, odd = (X + Y) & 1;
+      const span = !sand ? 0 : world.wide ? world.wide(X, Y) : wide[i] >= 130 ? 99 : wide[i] / 10, step = sand ? Math.min(BANKS.beach, Math.max(BANKS.thin, span / BANKS.per)) : BANKS.thin, thin = step < BANKS.beach - 0.1, rough = Math.min(1, Math.max(0.15, step / BANKS.beach));
       // the slow light: three trains of waves
       const p1 = turns((X + 0.35 * Y) / 48), p2 = turns((0.4 * X - Y) / 32), p3 = turns((0.25 * X + 0.75 * Y) / 24 + 1.3 * RAD);
-      const noiseR = (shoreN - 0.5) * 1.3 + (at(n5, X, Y) - 0.5) * 0.7;
-      // (a small pool or a narrow stream turns teal sooner: else all of it would look like its own shore)
-      const shallow = Math.min(3.3, (D / 7.5) * narrow(wide[i])) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14) + 0.1, th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
+      const noiseR = ((shoreN - 0.5) * 1.3 + (at(n5, X, Y) - 0.5) * 0.7) * rough;
+      // (a thin bank, then flat teal, one step darker some px in: no dots there)
+      const shallow = (thin ? Math.min(3, D / step) + Math.min(1, Math.max(0, (D - 5) / 8)) : Math.min(3.3, D / step) + 0.1) + Math.min(1, Math.max(0, mid[i] - 0.3)) * 4.2 * Math.min(1, D / 14), th = Math.min(odd ? 0.72 : 0.5, BAYER[(Y & 3) * 4 + (X & 3)] < 3.2 ? 0.3 : 1), base = shallow + noiseR + 1 - th, last = line.length - 1;
       const glint = q.spring || shallow < 1 ? 0 : 1, runs = q.flow ? 1 : 0;
       let f1 = 0, f2 = 0; if (runs) { const along = q.flow === 1 ? Y : X, across = q.flow === 1 ? X : Y; f1 = across / 9; f2 = turns(along / 32); }
       const flowOff = runs ? turns((q.flow === 1 ? X : Y) * 0.7 * RAD) : 0;
@@ -202,11 +222,14 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       // the deep: broad swells, long broken crests far out
       let s1 = 0, s2 = 0, dn = 0, sea = 0, crest = false;
       if (q.deep) { s1 = turns((Y + 0.35 * X + 6 * sinOf(X / 37)) / 44); s2 = turns((X * 0.8 - Y * 0.3) / 61); dn = (at(n18, X, Y) - 0.5) * 0.8; sea = world.far && R.clear ? Math.min(1, Math.max(0, (world.far(X, Y) - 56) / 32)) : 0; crest = sea > 0.6 && at(n22, X, Y * 3) > 0.36; }
-      const deepEdge = q.deep ? dd[i] <= 16 || (dd[i] <= 34 && !odd) : false;
-      const lip = !q.deep && d2 && d2[i] > 5 && d2[i] <= 19 && D > 4, lipN = lip ? at(n8, X, Y) : 0, lipP = lip ? turns((X / 9 + Y / 7) * RAD) : 0;
-      const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 2.2;
+      const soft = SD.soft && R.clear && !R.mist, bay = (BAYER[(Y & 3) * 4 + (X & 3)] + 0.5) / 16;
+      const deepEdge = !q.deep ? false : soft ? dd[i] <= SD.rim && bay < 1 - dd[i] / SD.rim : dd[i] <= SD.rim || (dd[i] <= SD.dots && !odd);
+      let band = -1; if (soft && !q.deep && d2 && D > SD.from) { const nd = d2[i] + 10 * SD.wave * (at(n8, X, Y) - 0.5); SD.bands.forEach(([a, b], k) => { if (nd <= a || (nd <= b && bay < 0.5)) band = line[4 + k]; }); }
+      const lip = !q.deep && d2 && d2[i] > SD.line[0] && d2[i] <= SD.line[1] && D > SD.off, lipN = lip ? at(n8, X, Y) : 0, lipP = lip ? turns((X / 9 + Y / 7) * RAD) : 0;
+      const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 1.3 && de[i] <= dh[i] + 10, lit = world.shoreline && D <= 1.3 && at(n7, X, Y) > 0.3;
+      const ripples = R === RAMPS.clear && thin && !q.deep && !q.spring && !runs && D > 4 && roll(91, Math.floor(X / 5), Y) > 0.93 && roll(92, Math.floor(X / 5), Y >> 2) > 0.55;
       // a spring's rings; the current's lanes; the foot of the falls; weed
-      let sp = 0; if (q.spring) { let best = 1e9; for (const c of world.springs) { const e = Math.sqrt((X - c.x) ** 2 + ((Y - c.y) * 1.3) ** 2); if (e < best) best = e; } sp = turns((best < 1e9 ? best : 0) / 14); }
+      let heart = 0, ringAt = false; if (q.spring) { let best = 1e9, r = 1; for (const c of world.springs) { const e = Math.sqrt((X - c.x) ** 2 + ((Y - c.y) * 1.3) ** 2); if (e < best) { best = e; r = c.r || 12; } } heart = best <= r * 0.38 || (best <= r * 0.6 && odd) ? 1 : 0; ringAt = !heart && D > 5 && at(n6, X, Y) > 0.3; }
       let lane = 0, streak = 0, from = 0;
       if (runs) {
         let ax = X, ay = Y; for (const p of posts) { const e = Math.sqrt((X - p.x) ** 2 + (Y - p.y) ** 2); if (e < 40) { const k = 7 * Math.exp(-e / 11); ax += (k * (X - p.x)) / (e + 2); ay += (k * (Y - p.y)) / (e + 2); } }
@@ -225,6 +248,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
         let c;
         if (q.deep) {
           if (deepEdge) c = R.edge;
+          else if (soft) { const v = SIN[(s1 - T) & m] + 0.55 * SIN[(s2 + T) & m] + blob * 1.5 + dn; c = v > SD.marks[0] || (v > SD.marks[1] && !odd && at(n5, X, Y) > 0.5) ? R.deep[2] : R.deep[1]; if (crest && SIN[(s1 - T) & m] >= 0.992) c = GLINT; }
           else if (R.calm) { // (few and wide: two long slow waves and a broad noise, their rims thinned out over some 10 px)
             const v = SIN[(turns((Y + 0.3 * X + 9 * sinOf(X / 41)) / 92) - T) & m] * 0.5 + SIN[(turns((X * 0.7 - Y * 0.4) / 118) + T) & m] * 0.45 + (at(n20, X, Y) - 0.5) * 0.35;
             c = v > 0.16 + BAYER[(Y & 3) * 4 + (X & 3)] * 0.022 ? R.deep[2] : R.deep[1];
@@ -233,20 +257,21 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
             c = v < -0.75 || (v < -0.1 && !odd) ? R.deep[0] : sea < 0.6 && (v > 1.9 || (v > 1.1 && !odd)) ? R.deep[2] : R.deep[1];
             if (crest) { if (a >= 0.992) c = GLINT; else if (a >= 0.93 || (a > 0.8 && !odd)) c = R.deep[2]; }
           }
-        } else if (q.spring) c = SPRING[Math.min(7, Math.max(0, Math.floor(1.5 + 2.2 * SIN[(sp - T) & m] + D / 6)))];
+        } else if (q.spring) c = SPRING[1 + (heart || (ringAt && Math.abs(mod(D - (8 * t) / LOOP, 8) - 4) < 0.55) ? 1 : 0)]; // (its rings follow the shore and drift slowly inward)
         else {
-          let e = Math.floor(base - blob * 0.9); e = e < 0 ? 0 : e > last ? last : e;
-          c = peb && e <= 2 ? peb : ripple && e <= 1 ? line[e + 1] : e ? line[e] : c0;
-          if (lip && lipN + 0.22 * SIN[(lipP + T) & m] > 0.6) c = GLINT;
+          let e = Math.floor(base - blob * 0.9 * rough); e = e < 0 ? 0 : e > last ? last : e;
+          c = peb && e <= 2 ? peb : ripple && e <= 1 ? line[e + 1] : e ? line[e] : c0; if (band >= 0) c = band;
+          if (lip && lipN + SD.sway * SIN[(lipP + T) & m] > SD.most) c = GLINT;
         }
         if (q.kelp && D > 3 && at(n7, X + Math.round(1.2 * SIN[(turns((Y / 9) * RAD) + T) & m]), Y) > 0.56) c = at(n3, X, Y) > 0.6 ? WEED2 : WEED;
         if (stone) c = stone;
         if (glint && L > 2.2) { if (glintRow !== t >> 2) { glintRow = t >> 2; g1 = roll(90 + glintRow, Math.floor(X / 3), Y) > (R.calm ? 0.95 : 0.86); } if (g1) c = GLINT; }
         if (ringy && Math.abs(mod(fd - (22 * t) / LOOP, 22) - 11) > 10.3) c = GLOW;
+        if (ripples && (Y & 3) === (t >> 2)) c = STREAK;
         if (streak) { const pos = mod(from - 2 * t, 32); if (pos < streak) c = pos > streak - 4 ? GLOW : STREAK; }
         if (nearShore) {
           const run = 1.6 + 1.5 * SIN[(runP + T) & m], foam = foamOk && D <= run;
-          if (foam) c = FOAM; else if (trailOk && D > run && D <= run + 1.2) c = PALE; else if (shade) c = R.clear ? BANK : R.edge;
+          if (foam) c = FOAM; else if (trailOk && D > run && D <= run + 1.2) c = PALE; else if (shade) c = R.clear ? BANK : R.edge; else if (lit && !foam) c = GLOW;
         }
         if (veil && c !== FOAM && at(n22, X + Math.round(6 * SIN[(T + turns(Y / 60)) & m]), Y * 2) > 0.53 + D * 0.018) c = PALE;
         data[t * N + o] = c;
@@ -266,10 +291,10 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
   return { x0, y0, w, h, top: r0, rows, n: FR, data };
 }
 
-/** The dark line where a bank meets water (px of land, not sand, touching it), laid once into the ground's own picture. */
+/** The dark line where a soft bank meets water (px of grass or earth touching it; sand, snow, ice, rock and floors have none), laid once into the ground's own picture. */
 export function banks(world, x0, y0, w, h, out) {
   const W = w + 2, code = world.codes(x0 - 1, y0 - 1, W, h + 2), K = world.kinds, wet = (i) => K[code[i]] && K[code[i]].water;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + 1) * W + x + 1, k = K[code[i]]; if (!k || k.water || k.sand || k.built) continue; if (wet(i - 1) || wet(i + 1) || wet(i - W) || wet(i + W)) { const c = COLOURS[EDGE_LINE - 1], o = (y * w + x) * 4; out[o] = c >> 16; out[o + 1] = (c >> 8) & 255; out[o + 2] = c & 255; } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y + 1) * W + x + 1, k = K[code[i]]; if (!k || k.water || !k.soft) continue; if (wet(i - 1) || wet(i + 1) || wet(i - W) || wet(i + W)) { const c = COLOURS[EDGE_LINE - 1], o = (y * w + x) * 4; out[o] = c >> 16; out[o + 1] = (c >> 8) & 255; out[o + 2] = c & 255; } }
 }
 /** Lays one frame of a piece into an RGBA picture of the same place. */
 export function lay(p, t, out) {

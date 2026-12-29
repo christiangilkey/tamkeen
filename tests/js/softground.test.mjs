@@ -33,7 +33,8 @@ function pictures(plan) {
 test("two hidden switches; without the first nothing of it runs, and the engine never hears of it", () => {
   for (const id of ["adv_soft_ground", "adv_ground_calm"]) { assert.equal(PROTOTYPES[id].released, false); assert.match(PROTOTYPES[id].name, /the owner, 2026-12-27/); }
   const ui = src("livebattle-ui.js");
-  assert.match(ui, /const SOFTLY = ADV && DUAL && feature\("adv_soft_ground"\) \? softDrawer\(/);
+  assert.match(ui, /const SOFTLY = SOFTG \? softDrawer\(/); assert.equal(PROTOTYPES.new_ground.released, false);
+  assert.match(ui, /NEWGROUND = feature\("new_ground"\), SOFTG = typeof arena\.drawCorners === "function" && \(NEWGROUND \|\| \(ADV && feature\("adv_soft_ground"\)\)\)/); // (every fight with "new_ground", only Adventure without)
   for (const line of ui.split("\n").filter((l) => /SOFTLY\b/.test(l) && !/const SOFTLY/.test(l) && !/^\s*\/\//.test(l))) assert.match(line, /SOFTLY && SOFTLY\./, line.trim()); // (off: every hook is skipped)
   assert.match(src("advhazards-draw.js"), /const soft = SOFT\.get\(t\.map\); if \(soft && /);
   for (const f of ["advbattle.js", "battlemap.js", "advhazards.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /softground/, `${f}: rules don't read the picture`);
@@ -88,7 +89,7 @@ test("the shades of a border are on the palette even where a ground's own pictur
   const gpl = readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").match(/#[0-9a-f]{6}/g).map((c) => parseInt(c.slice(1), 16));
   assert.equal(gpl.length, 68); assert.deepEqual([...SG.PALETTE].sort(), gpl.sort(), "the drawing's palette is the game's palette file");
   // the calmer set: whatever picture comes in, it is laid on the palette, the original's moving water too
-  for (const id of ["shallows", "deep_water", "spring", ...SG.SURFACES]) { const im = SG.texture(id, { fill: { width: 16, height: 16, data }, snap: true }).img; for (let i = 0; i < im.data.length; i += 4) assert.ok(SG.PALETTE.has((im.data[i] << 16) | (im.data[i + 1] << 8) | im.data[i + 2])); }
+  for (const id of ["shallows", "deep_water", "spring"]) { const im = SG.texture(id, { fill: { width: 16, height: 16, data }, snap: true }).img; for (let i = 0; i < im.data.length; i += 4) assert.ok(SG.PALETTE.has((im.data[i] << 16) | (im.data[i + 1] << 8) | im.data[i + 2])); }
 });
 
 test("no tile line shows: along the sides of the tiles a border is no straighter than elsewhere", () => {
@@ -100,7 +101,8 @@ test("no tile line shows: along the sides of the tiles a border is no straighter
 test("bits: tufts on grass, stones by stone, foam on water; the pictures are in, each the size it is cut at", () => {
   const png = (f) => { const b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   assert.deepEqual(png(SG.BITS), [256, 48]);
-  for (const id of SG.SURFACES) for (const nth of [1, 2]) { const [w, h] = png(SG.surfaceOf(id, nth)); assert.ok(w >= 64 && h >= 64 && w % T === 0 && h % T === 0, id); assert.ok(!battlemap.TERRAIN[id].anim, `${id}: moving water keeps its frames`); }
+  for (const id of [...SG.SURFACES, "cliff", "lava_crust"]) for (const cave of [false, true]) for (const f of SG.surfacesOf(id, cave) || []) { const [w, h] = png(f); assert.ok(w >= 64 && h >= 64 && w % T === 0 && h % T === 0, f); }
+  for (const id of ["shallows", "deep_water", "spring"]) assert.ok(!SG.SURFACES.has(id), `${id}: moving water keeps its frames`);
   const m = area("shore", 8).map, plan = SG.softPlan(m, battlemap), bits = SG.bitsOf(plan, 0, 0, m.cols * T, m.rows * T), by = [0, 1, 2].map((r) => bits.filter((b) => b.row === r).length);
   assert.ok(by.every((n) => n > 20), by.join());
   for (const b of bits) assert.equal(SG.famOf(plan.ids[b.g]) === "water", b.row === 2);

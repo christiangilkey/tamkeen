@@ -27,7 +27,7 @@ import { bodyDrawer } from "./raidbody-draw.js";
 import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
-import { propsDrawer } from "./newprops.js";
+import { drawPiece, groundDecals, pieceOf, propsDrawer } from "./newprops.js";
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
@@ -422,6 +422,7 @@ export function runLiveBattle(setup, vocab) {
     if (tr.anim) { want(tr.art.edges.replace(".png", "_anim.png")); want(tr.art.fill.replace(".png", "_anim.png")); }
   }
   for (const p of map.props) if (PROPS[p.id]) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
+  for (const id of new Set(map.props.map((p) => p.id))) if (pieceOf(id)) want(pieceOf(id).file);
   for (const id of new Set((map.decals || []).map((d) => d.id))) if (arena.DECALS && arena.DECALS[id]) want(arena.DECALS[id].art);
   if (arena.DECALS && arena.DECALS.rubble && (map.secrets || []).length) want(arena.DECALS.rubble.art);
   for (const o of map.ornaments || []) if (ORNAMENTS[o.id]) want(ORNAMENTS[o.id].art);
@@ -444,7 +445,10 @@ export function runLiveBattle(setup, vocab) {
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
   const arenaFiles = [...art.keys()].filter((f) => !fxFiles.has(f));
-  const gate = sceneGate(canvas, ADV && feature("adv_soft_ground") && feature("adv_ground_calm") ? ENTRY_MS : HOLD_MS);
+  // (prototype new_ground: every fight's ground as Adventure's new one, softground.js; adv_soft_ground and its two companions: Adventure's alone.
+  // A battle against somebody on another device never waits for its ground longer than it did: the two must stay in step)
+  const NEWGROUND = feature("new_ground"), SOFTG = typeof arena.drawCorners === "function" && (NEWGROUND || (ADV && feature("adv_soft_ground"))), CALMG = SOFTG && (NEWGROUND || feature("adv_ground_calm")), WATERG = SOFTG && (NEWGROUND || feature("adv_new_water")), WAITS = CALMG && (ADV || !NET);
+  const gate = sceneGate(canvas, WAITS ? ENTRY_MS : HOLD_MS);
   const arenaAsked = performance.now();
   let arenaIn = false;
 
@@ -512,10 +516,17 @@ export function runLiveBattle(setup, vocab) {
       g.fillRect(x + inset(8), y + inset(1), TILE - inset(8) - inset(2), TILE - inset(1) - inset(4));
     }
   }
+  let laid = null, laidN = -1; const lies = () => { const n = (map.decals || []).length; if (!laid || n !== laidN) { laid = CALMG ? groundDecals(map) : new Map(); laidN = n; } return laid; };
+  const thingFiles = [...new Set([...lies().values()].filter(Boolean).map((n) => n.file))];
   /** The flat things lying on the ground (pebbles, leaves, shells...): map.decals, drawn after the ground. */
   function drawDecals(g, x0 = 0, y0 = 0, w0 = W, h0 = H) {
-    const kinds = arena.DECALS || {};
+    const kinds = arena.DECALS || {}, NEWD = lies();
     for (const d of map.decals || []) {
+      if (NEWD.has(d)) { // (prototype new_ground: a flower bed or a group of mushrooms where today's small one lay)
+        const n = NEWD.get(d), im = n && want(n.file);
+        if (im && n.cx + 16 > x0 && n.cx - 16 < x0 + w0 && n.foot > y0 && n.foot - 32 < y0 + h0) g.drawImage(im, n.cx - (im.width >> 1), n.foot - im.height);
+        if (!n || im) continue;
+      }
       if (d.x >= x0 + w0 || d.y >= y0 + h0 || d.x + 64 <= x0 || d.y + 64 <= y0) continue;
       const info = kinds[d.id];
       const img = info && ((NEWPROPS && NEWPROPS.swap(info.art, d)) || want(info.art));
@@ -526,8 +537,8 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   // (prototype adv_soft_ground: the same tiles drawn as one landscape, softground.js; until its pictures are in, and if it ever fails, as below)
-  const SOFTLY = ADV && DUAL && feature("adv_soft_ground") ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: feature("adv_ground_calm"), water: feature("adv_new_water") ? { calm, theme: map.theme, rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
-    light: () => shownLight(litNow ? skyNow() : null, LOOK ? LOOK.light : map.light, !!(ADVDRAW && ADVDRAW.covered(v))), extra: map.high ? cliffFiles(map.high) : [] }) : null;
+  const SOFTLY = SOFTG ? softDrawer({ map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: CALMG, still: calm, water: WATERG ? { calm, theme: !ADV && map.theme === "night" ? "meadow" : map.theme, /* (Mistmere's mist is Mistmere's) */ rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
+    light: () => shownLight(litNow ? skyNow() : null, LOOK ? LOOK.light : map.light, !!(ADVDRAW && ADVDRAW.covered(v))), extra: [...(map.high ? cliffFiles(map.high) : []), ...thingFiles] }) : null;
   const CLEAR = SOFTLY && SOFTLY.clear ? SOFTLY : null; // (prototype adv_ground_calm: lighter rain, a line round whoever is lost against the ground, clearview.js; and the level opens once its ground is in)
   const groundFiles = CLEAR ? CLEAR.files() : [];
   const skyNow = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
@@ -1200,7 +1211,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
       return;
     }
-    const info = PROPS[k.id], own = NEWPROPS && NEWPROPS.picture({ id: k.id, x: k.x / TILE - k.w / 2, y: k.y / TILE - 1, w: k.w }), img = own || (info && want(info.art));
+    const info = PROPS[k.id], own = (NEWPROPS && NEWPROPS.picture({ id: k.id, x: k.x / TILE - k.w / 2, y: k.y / TILE - 1, w: k.w })) || (pieceOf(k.id) && want(pieceOf(k.id).file)), img = own || (info && want(info.art));
     if (img) { // shake (a fifth of the time), then squash down into the ground and fade
       const fw = own ? img.width : img.width / ((info.frames || 1) * (info.variants || 1));
       const jig = calm() || u > 0.25 ? 0 : (Math.floor(s * 33) % 2 ? 1 : -1);
@@ -1526,6 +1537,8 @@ export function runLiveBattle(setup, vocab) {
   function drawProp(p, now) {
     if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null, now)) return;
     const info = PROPS[p.id];
+    const piece = pieceOf(p.id), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
+    if (pic) { drawPiece(ctx, pic, piece, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, { flip: p.flip, alpha: p.fade ? crownAlpha(p, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, pic.width, pic.height) : 1 }); return; }
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
     const cx = p.x * TILE + footW / 2;
@@ -3854,10 +3867,10 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (CLEAR ? ENTRY_MS : HOLD_MS);
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
-    else if (!paused() && (arenaIn || NET) && !(!arenaIn && (CLEAR || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
+    else if (!paused() && (arenaIn || NET) && !(!arenaIn && (WAITS || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();

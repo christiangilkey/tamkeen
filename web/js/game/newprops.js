@@ -2,6 +2,7 @@
 // 2026-12-28). DRAWING ONLY: a prop keeps its id, its place, the tiles it blocks and how it breaks; it only wears another
 // picture (web/game-art/battle/props/<name>.png, standing on the bottom edge of its tile as ever). Which of the pictures,
 // a small or a large one, is settled by where it stands: the same on every device, and no two neighbours alike by rule.
+import { feature } from "../prototype.js";
 import { propFrame } from "./battlemap.js";
 import { WATERS } from "./newwater.js";
 
@@ -20,6 +21,40 @@ const WEARS = {
   bush: ["bush", "bush_b", "bush"], mushroom: ["mushroom_b", "mushroom", "mushroom_b"],
 };
 export const WEAR_IDS = Object.keys(WEARS);
+
+/** The market's pieces and the rocks, crystals and dead wood Chris approved on 2026-12-28 (prototype "new_ground"), one
+ * picture each, its shadow on the ground in it. Everywhere such a prop stands: fights, the yard, the village. */
+export const PIECES = new Set(("table counter shelf desk sign_tavern sign_bakery sign_potion sign_smith stall_bread vendor_cart barrel well crate haystack "
+  + "tree_bare_snowy tree_dead stump_big log_mossy driftwood_arch balanced_rock rock_big_sandstone boulder_ice rock_big_ice stalagmite crystal crystal_pink obsidian obsidian_big pillar pillar_fallen jar_stack mooring_post water_wheel").split(" "));
+/** How many rows of shadow lie under each one's foot: it is drawn that much lower, so its foot stands where today's does. */
+const UNDER = (id) => (id === "haystack" ? 0 : 2);
+/** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
+export const pieceOf = (id) => (PIECES.has(id) && feature("new_ground") ? { file: at(id), under: UNDER(id) } : null);
+/** Draws it, foot on (cx, bottom). */
+export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
+  ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx), bottom + piece.under); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -Math.round(img.width / 2), -img.height); ctx.restore();
+}
+
+/** Flower beds and mushroom groups in the grass (the same switch): each stands where today's map has laid a small flower or
+ * mushroom, never more of them; `size` px it needs free round its foot. */
+const BEDS = { flowers: ["small_daisy_51", "small_poppy_48", "small_pink_56", "small_daisy_61", "small_poppy_36", "small_pink_39", "small_daisy_8", "small_poppy_13", "small_pink_33"], mushrooms: ["mushrooms_55", "mushrooms_50", "mushrooms_3"] };
+const GROWS = new Set(["grass", "moss_grass", "flowers"]);
+/** What lies on the ground of `map` in the new look: Map(decal -> { file } the picture it wears | null it is left out). */
+export function groundDecals(map) {
+  const out = new Map(); if (!feature("new_ground")) return out;
+  const T = 16, tile = (x, y) => map.tiles[(y >> 4) * map.cols + (x >> 4)], took = [];
+  (map.decals || []).forEach((d, k) => {
+    if (d.id === "pebbles" && k % 2 && GROWS.has(tile(d.x + 8, d.y + 8))) { out.set(d, null); return; } // (the grass has pebbles of its own now: half of today's)
+    const list = BEDS[d.id]; if (!list || !GROWS.has(tile(d.x + 8, d.y + 12))) return;
+    const half = d.id === "flowers" ? 13 : 9, tall = d.id === "flowers" ? 26 : 17, cx = d.x + 8, foot = d.y + 15, r = [cx - half, foot - tall, cx + half, foot]; if (r[0] < 0 || r[1] < 0 || r[2] >= map.cols * T || r[3] >= map.rows * T) return;
+    for (let y = r[1]; ; y = Math.min(r[3], y + 8)) { let ok = true; for (let x = r[0]; ; x = Math.min(r[2], x + 8)) { const i = (y >> 4) * map.cols + (x >> 4); if (!GROWS.has(map.tiles[i]) || (map.propTiles && map.propTiles[i])) ok = false; if (x === r[2]) break; } if (!ok) return; if (y === r[3]) break; } // (never on a path, in a pool or under a prop)
+    for (const p of map.props || []) { const px = p.x * T + (p.w || 1) * 8, py = (p.y + 1) * T; if (Math.abs(px - cx) < half + 10 + (p.w || 1) * 6 && py > r[1] - 4 && py < foot + 40) return; }
+    if (took.some((q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) { out.set(d, null); return; }
+    took.push(r); out.set(d, { file: `battle/things/${list[hash(d.x, d.y) % list.length]}.png`, cx, foot });
+  });
+  return out;
+}
 const BIG = new Set(["boulder_c", "bush_b", "mushroom_b"]), SAND = new Set(["rock_big"]), SANDY = new Set(["sand", "wet_sand", "red_sand"]);
 /** Each picture's shadow on the ground: half its width, and how far it falls to the right (px). */
 const SHADE = { palm: [15, 7], palm_b: [15, 7], palm_small: [10, 5], tree_willow: [18, 5], tree_willow_b: [18, 5], tree_round: [18, 5], rock_big: [14, 3], boulder: [7, 2], boulder_b: [7, 2], boulder_c: [13, 3], bush: [7, 1], bush_b: [13, 2], mushroom: [5, 2], mushroom_b: [9, 3] };

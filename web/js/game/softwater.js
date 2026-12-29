@@ -8,7 +8,9 @@ const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new 
 /** Built floors one walks on: where one meets water its edge is worn round as any shore, not cut along the tiles. */
 export const FLOORS = new Set(["stone_floor", "dungeon_lower_floor", "wood_floor", "timber_floor", "ink_boards", "temple_floor", "court_flags"]);
 /** An area whose water has its own colours (the kinds' own ramps else). */
-const RAMP = { cave: "cave", dungeon: "cave", night: "mist" };
+const RAMP = { night: "mist", snow: "snow" };
+/** Grass and earth: only there a bank is shaded and has a dark line. */
+const SOFT_BANK = new Set(["grass", "tall_grass", "flowers", "moss_grass", "dirt", "forest_floor", "roots", "mud", "heather", "reed_bed", "peat", "marsh", "bare_ground", "packed_earth"]);
 const FLOOR_DIP = 9; // (how far from the water a built floor's edge is laid anew, px)
 
 /** Mistmere's black water is a misty lake where it is wide (a river too, on under its bridges); a pool of fewer tiles than this is a muddy bog hole. */
@@ -44,7 +46,7 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
   const kinds = ids.map((id, k) => {
     if (!id) return { built: true };
     if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, ...(sp.bogs && k >= sp.bogs ? { ramp: "swamp" } : {}), deep: BM.TERRAIN[id].walk === false } }; }
-    return { sand: SANDY.has(id), beach: BEACH.has(id), rock: ROCKY.has(id), built: fam[k] === "floor", plant: fam[k] === "plant" };
+    return { sand: SANDY.has(id), beach: BEACH.has(id), rock: ROCKY.has(id), built: fam[k] === "floor", plant: fam[k] === "plant", soft: SOFT_BANK.has(id) };
   });
   const isWet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";
   const wetAt = (x, y) => isWet(Math.floor(x / T), Math.floor(y / T));
@@ -53,16 +55,19 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
     const x = Math.round(p.x * T + (p.w || 1) * 8), y = (p.y + 1) * T; if (p.id === "great_falls") { falls.push({ x, y }); continue; }
     const info = BM.PROPS[p.id]; if (info && wetAt(x, y - 3)) posts.push({ x, y: y - 3, r: Math.max(5, Math.min(30, Math.round(((info.size && info.size[0]) || 16) / 3))) });
   }
-  const seen = new Set(), sid = ids.indexOf("spring"); // (each spring's own middle)
-  if (sid > 0) for (let i = 0; i < low.length; i++) if (low[i] === sid && !seen.has(i)) {
+  const seen = new Set(); // (each spring's own middle)
+  for (const sid of ["spring", "mineral_pool"].map((id) => ids.indexOf(id))) if (sid > 0) for (let i = 0; i < low.length; i++) if (low[i] === sid && !seen.has(i)) {
     const pool = [i]; seen.add(i); let sx = 0, sy = 0; for (let q = 0; q < pool.length; q++) { const c = pool[q], x = c % cols; sx += x; sy += (c - x) / cols; for (const [d, ok] of [[1, x < cols - 1], [-1, x > 0], [cols, true], [-cols, true]]) if (ok && low[c + d] === sid && !seen.has(c + d)) { seen.add(c + d); pool.push(c + d); } }
-    springs.push({ x: (sx / pool.length + 0.5) * T, y: (sy / pool.length + 0.5) * T });
+    springs.push({ x: (sx / pool.length + 0.5) * T, y: (sy / pool.length + 0.5) * T, r: Math.sqrt(pool.length) * T * 0.5 });
   }
   const shore = (x, y) => (isWet(x, y) ? wt.shore[y * cols + x] : 0), cl = (v, m) => Math.max(0, Math.min(m - 1, v));
+  /** Tile by tile: how wide the water is, the most px from land of any water within two tiles (land: of the water beside it). */
+  let widths = null; const widthOf = () => { if (widths) return widths; widths = new Uint8Array(cols * rows); for (const c of wt.cells) { const x = c % cols, y = (c - x) / cols, s = wt.shore[c]; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < cols && Y < rows && s > widths[Y * cols + X]) widths[Y * cols + X] = s; } } return widths; };
+  const between = (of) => (X, Y) => { const u = X / T - 0.5, v = Y / T - 0.5, x = Math.floor(u), y = Math.floor(v), a = u - x, b = v - y, s = (i, j) => of(cl(x + i, cols), cl(y + j, rows)); return (s(0, 0) * (1 - a) + s(1, 0) * a) * (1 - b) + (s(0, 1) * (1 - a) + s(1, 1) * a) * b; };
   return waterWorld({ w: cols * T, h: rows * T, kinds, falls, posts, springs, rain, ramp: RAMP[theme] || null, plan: sp,
     codes: (x0, y0, w, h) => lows(sp, x0, y0, w, h),
     touches: (x0, y0, w, h) => { for (let y = Math.floor(y0 / T) - 1; y <= (y0 + h) / T + 1; y++) for (let x = Math.floor(x0 / T) - 1; x <= (x0 + w) / T + 1; x++) if (isWet(x, y)) return true; return false; },
-    far: (X, Y) => { const u = X / T - 0.5, v = Y / T - 0.5, x = Math.floor(u), y = Math.floor(v), a = u - x, b = v - y, s = (i, j) => shore(cl(x + i, cols), cl(y + j, rows)); return (s(0, 0) * (1 - a) + s(1, 0) * a) * (1 - b) + (s(0, 1) * (1 - a) + s(1, 1) * a) * b; },
+    far: between(shore), wide: between((x, y) => widthOf()[y * cols + x]), shoreline: theme === "cave",
     under: (P) => (code, X, Y) => { // the ground's own picture, seen through the water (a grassy bank's earth, not its grass)
       const k = kinds[code]; if (!k || k.plant) return -1;
       const t = tex[ids[code]]; if (!t) return -1;
@@ -193,7 +198,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
     try {
       for (const th of list) {
         const o = th.k === 2 ? v[th.o] : th.k === 8 || th.k === 10 ? th.o : null; let cut = 0;
-        if (o && !o.air && !o.under && !o.thrown && !o.fly && !o.hop && !o.boss && !o.guardian && !o.hidden && !o.mount) cut = depthAt(v, o.x, o.y, now);
+        if (o && !o.air && !o.under && !o.thrown && !o.fly && !o.hop && !o.boss && !o.guardian && !o.hidden && !o.mount && !(v.raid && th.k === 2 && th.o === "foe")) cut = depthAt(v, o.x, o.y, now);
         if (cut) show.wade(ctx, o.x, o.y, cut, now, () => one(th), wet, calm()); else one(th);
       }
       mist(ctx, now, view);

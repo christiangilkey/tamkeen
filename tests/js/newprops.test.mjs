@@ -26,7 +26,9 @@ test("a hidden switch of its own, and the rules never hear of it", () => {
 
 test("every picture is there, no taller than the prop it stands in for", () => {
   for (const f of NP.PICTURES) assert.ok(fs.existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
-  assert.equal(NP.PICTURES.length, fs.readdirSync(new URL("../../web/game-art/battle/props/", import.meta.url)).length);
+  const mine = new Set([...NP.PICTURES, ...[...NP.PIECES].map((id) => `battle/props/${id}.png`)]);
+  for (const f of mine) assert.ok(fs.existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
+  assert.equal(mine.size, fs.readdirSync(new URL("../../web/game-art/battle/props/", import.meta.url)).length);
 });
 
 test("in every area: the map is untouched, the choice is settled by the place, a wide one only where there is room, a sandy foot only on sand, and sizes are mixed", () => {

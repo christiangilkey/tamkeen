@@ -107,7 +107,7 @@ export function standOut({ canvas, groundOf, light, pale }) {
   const args = (img, a) => (a.length >= 8 ? a : [0, 0, img.width, img.height, a[0], a[1], a.length > 2 ? a[2] : img.width, a.length > 2 ? a[3] : img.height]);
   return function draw(ctx, v, th, one, now = 0) {
     const o = th.k === 2 ? v[th.o] : th.k === 8 || th.k === 10 ? th.o : null;
-    if (!o || o.boss || o.hidden || o.leaving || o.under || o.fainted || (th.k === 2 && th.o === "foe")) return pale(ctx, v, th, one);
+    if (!o || o.boss || o.hidden || o.leaving || o.under || o.fainted || (th.k === 2 && th.o === "foe" && (v.adv || v.raid))) return pale(ctx, v, th, one);
     const key = th.k === 2 ? `${th.o}${v.index ? v.index[th.o] : 0}` : th.k === 8 ? `a${o.id}` : o.kind, id = th.k === 10 ? `f${o.id}` : key, known = body.get(key), ground = behind(o.x, o.y);
     if (ground && !ground.wet && !o.air && !o.thrown) { // (where it touches the ground: soft, wide, under its own)
       const r = th.k === 10 ? (o.size || 32) * 0.42 : 16;
