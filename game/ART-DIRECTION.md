@@ -96,6 +96,10 @@ every overhang; round things shaded round, cloth in folds; two or three bright h
 brown shape with an outline is unfinished. The creatures' "large calm flat areas" do NOT hold for objects. Bar: at least the depth of
 the piece it replaces, side by side at the same scale.
 
+**Texture: you can tell what it feels like just by looking [C].** "Things should have depth and texture." Rough bark, smooth worn
+stone, cold metal with a hard glint, soft cloth, brittle straw, crusty bread, glazed clay: each material gets its own marks and its
+own kind of highlight. Test: cover the shape, look at a small square, and name the material and how it would feel to touch.
+
 **Trees, rocks, plants, props.** The approved set: soft willows, leaning palms, cracked boulders [C]. Several sizes, in groups, never in rows.
 
 **Places.** Adventure maps keep their layouts [C]. New levels need big shapes, their own danger, somewhere to go inside and
