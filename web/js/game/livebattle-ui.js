@@ -3,6 +3,7 @@
 // face button or a key for each move), the question that freezes the action when a move is used,
 // the HUD and the end of the battle. The rules are livebattle.js's and rules.js's; this only shows them.
 
+import { coverPage } from "./coverpage.js";
 import { iconOf, itemById } from "./advitems.js";
 import { blowSize } from "./advfinish-draw.js";
 import { CHAINS, COATS } from "./advcombo.js"; // (Adventure's chain effects)
@@ -337,6 +338,7 @@ export function runLiveBattle(setup, vocab) {
     <div class="lb-end" hidden></div>
   </div></div>`);
   document.body.append(el);
+  let uncover = () => {};
   const $ = (q) => el.querySelector(q);
   if (SLIM) el.classList.add("slim-moves", `charge-${CHARGE_LOOK}`); // (app.css "slimmer move buttons")
   if (SAME) el.classList.add("lb-same");
@@ -4027,6 +4029,7 @@ export function runLiveBattle(setup, vocab) {
     window.removeEventListener("blur", onBlur);
     document.removeEventListener("visibilitychange", onHide);
     if (AIMING) claimRightStick(false);
+    uncover();
     el.remove();
     if (NET) NET.stop();
   }
@@ -4051,6 +4054,7 @@ export function runLiveBattle(setup, vocab) {
   v = viewNow();
   moveCamera(0);
   banner(t("Go!"), 900);
+  uncover = coverPage(); // (the page under it sleeps while it runs: coverpage.js)
   requestAnimationFrame(frame);
   return { close, battle: b };
 }

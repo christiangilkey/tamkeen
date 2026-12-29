@@ -53,3 +53,26 @@ test("a resting card doesn't ask the page for its width at every step of its wai
   const paint = s.slice(s.indexOf("function paintMoves("), s.indexOf("const fitOne ="));
   assert.equal((paint.match(/cd\.(innerHTML|textContent) = /g) || []).length, 2, "its words are written in one place, only when they change");
 });
+
+test("the page under a fight sleeps while it is covered, and wakes as it was (coverpage.js)", async () => {
+  const { coverPage } = await import("../../web/js/game/coverpage.js");
+  const part = (top) => ({ clientWidth: 360, clientHeight: 600, scrollTop: top, firstElementChild: {}, style: { containIntrinsicSize: "", contentVisibility: "" } });
+  const view = part(420), bar = part(0), doc = { querySelectorAll: () => [bar, view] };
+  globalThis.getComputedStyle = () => ({ paddingLeft: "8px", paddingRight: "8px", paddingTop: "0px", paddingBottom: "0px" });
+  const one = coverPage(doc), two = coverPage(doc); // (the next fight opens before the last one has closed)
+  assert.equal(view.style.contentVisibility, "hidden");
+  assert.equal(view.style.containIntrinsicSize, "344px 600px", "it keeps its room");
+  view.scrollTop = 0; // (asleep, a page has no length)
+  one(); one();
+  assert.equal(view.style.contentVisibility, "hidden", "still covered by the second");
+  two();
+  assert.deepEqual([view.style.contentVisibility, view.style.containIntrinsicSize, view.scrollTop], ["", "", 420]);
+  const again = coverPage(doc);
+  view.firstElementChild = {}; view.scrollTop = 0; // (another page came in meanwhile)
+  again();
+  assert.equal(view.scrollTop, 0);
+  delete globalThis.getComputedStyle;
+  const s = src("livebattle-ui.js");
+  assert.match(s, /uncover = coverPage\(\);[^\n]*\n  requestAnimationFrame\(frame\);/, "asleep only once the fight runs");
+  assert.match(s, /uncover\(\);\n    el\.remove\(\);/, "awake before the fight's screen goes");
+});
