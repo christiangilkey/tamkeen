@@ -1,5 +1,8 @@
 # Tamkeen pixel art: how to match the original ground (2026-11-28)
 
+> **Older guide. Read [ART-DIRECTION.md](ART-DIRECTION.md) first: it wins wherever the two differ.** Still useful here: the
+> palette ramps and the drawing rules of 2026-12-04. The recipes and the speckled ground below are the old look.
+
 **In plain words.** The grass, dirt paths and water that Chris likes were never drawn freehand. They came from small
 Python "recipes" in `game/art-src/terrain/` that place every pixel by a few fixed rules. The newer pieces (the Lantern
 Cove houses and the festival treat cart) were typed out as pixel grids. They borrow the same colours, but they break
