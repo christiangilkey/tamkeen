@@ -574,6 +574,18 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- creatures: each pose composed once, then kept -----
+  /** The words on a card ("Out of range") made smaller till all of them show: never cut off, and the card stays its size. */
+  function sayFit(btn, cd) {
+    const sub = cd.parentElement, text = sub && btn.classList.contains("says") ? `${cd.textContent}|${sub.clientWidth}` : "";
+    if (cd.dataset.fit === text) return; cd.dataset.fit = text; cd.style.cssText = "";
+    if (!text || !sub.clientWidth) return;
+    const full = Math.floor(parseFloat(getComputedStyle(cd).fontSize)), wide = () => cd.scrollWidth > sub.clientWidth, tall = () => cd.offsetHeight > sub.clientHeight || wide();
+    cd.style.lineHeight = "1.3"; cd.style.whiteSpace = "nowrap"; cd.style.flex = "none"; cd.style.marginInline = "auto"; // (one line, a little smaller, reads best)
+    let px = full; for (; px > 9 && wide(); ) cd.style.fontSize = `${--px}px`;
+    if (!wide()) return;
+    cd.style.whiteSpace = "normal"; cd.style.flex = ""; cd.style.lineHeight = "1"; cd.style.translate = "0 -3px"; for (px = full; px > 7 && tall(); ) cd.style.fontSize = `${--px}px`; // (a long one: two lines)
+  }
+
   const frames = new Map();
   const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}${pose.hit ? `|${pose.hit}` : ""}`;
   function creatureFrame(side, f, i, pose) {
@@ -2620,7 +2632,7 @@ export function runLiveBattle(setup, vocab) {
       return { btn, id, place, element, last: "" };
     });
     paintKeys();
-    if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
+    if (nameRoom) for (const m of moveEls) { for (const q of m.btn.querySelectorAll(HAND ? ".lb-mt, .lb-sub" : ".lb-mt")) nameRoom.observe(q); } // (its room changes as the keys and the pill come in)
     fitAll();
   }
   /** (cards_hand) The pictures of move `m`'s card: its frame glows in its element, or its creature's where it has none. */
@@ -2695,6 +2707,7 @@ export function runLiveBattle(setup, vocab) {
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
     }
   }
+        sayFit(m.btn, cd);
 
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
    * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
@@ -2725,6 +2738,7 @@ export function runLiveBattle(setup, vocab) {
   });
   // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
+    if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
   let namesAt = 0;
