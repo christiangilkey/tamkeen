@@ -28,42 +28,50 @@ const STYLE = `
 `;
 function addStyle() { if (document.getElementById("bh-style")) return; const s = document.createElement("style"); s.id = "bh-style"; s.textContent = STYLE; document.head.append(s); }
 
-/** `game`: the save's own getter; `save()`. `boss`: this area's (its id, advlore.js GUARDIAN_IDS). */
+/** `game`: the save's own getter; `save()`. `boss`: this area's (its id, advlore.js GUARDIAN_IDS). One set of hints for it, and
+ * one for the mini boss there is one of; whichever is awake is the one that speaks. */
 export function runHints(a, { boss, game, save, from = null }) {
-  if (!a.bossIdeas || !HINTS[boss]) return null; // (the old fights have no trick to tell of)
-  const H = HINTS[boss], flags = flagsOf(game());
+  const H = (a.bossIdeas || (a.bossesNew && boss === "stone_witness")) && HINTS[boss] ? HINTS[boss] : null; // (the old fights have no trick to tell of)
+  const small = (a.foes.find((f) => HINTS[f.kind] && HINTS[f.kind].mini) || {}).kind;
+  if (!H && !small) return null;
   let speak = () => {};
-  const keep = (key) => { if (setFlag(game(), hintFlag(boss, key))) save(); };
-  const core = newHints(a, boss, { level: hintLevel(), has: (key) => flagsOf(game()).has(hintFlag(boss, key)), keep, beaten: flags.has(`guardian-${boss}`),
-    say: (text) => speak(t(text), 4600) });
+  const tr = (text, name) => (name ? t(text, t(name)) : t(text));
+  const make = (id) => newHints(a, id, { level: hintLevel(), has: (key) => flagsOf(game()).has(hintFlag(id, key)), keep: (key) => { if (setFlag(game(), hintFlag(id, key))) save(); },
+    beaten: flagsOf(game()).has(`guardian-${id}`) || (id === "word_collector" && flagsOf(game()).has("collector-1")), say: (text) => speak(text, 4600), tr });
+  const core = H && make(boss), mini = small ? make(small) : null, both = [mini, core].filter(Boolean);
+  const now = () => both.find((c) => c.on) || core;
   let clue = null, read = false, looked = false;
   /** What the worn picture says, and its one word in the language being learned. */
   const clueText = () => { const w = worldWord(H.word, studyLanguage(), uiLanguage()); return t(H.before) + (w && !w.same ? ` \u2068${w.word}\u2069 = \u2068${w.meaning}\u2069` : ""); };
   function onTheWay() {
     if (!looked) { looked = true; const w = a.things.find((q) => q.kind === "waystone"), m = from || a.inst.mine[a.inst.me]; const at = w && m && core.level !== "off" ? clueSpot(a, w, m, (x, y) => wetAt(a, {}, x, y)) : null; clue = at && { ...at, picture: H.picture }; }
     const m = a.inst.mine[a.inst.me];
-    if (!clue || read || !m || m.fainted || Math.hypot(m.x - clue.x, m.y - clue.y) > 40 || !core.calm()) return;
+    if (!clue || read || !m || m.fainted || Math.hypot(m.x - clue.x, m.y - clue.y) > 40 || !core.calm() || (mini && mini.on)) return;
     read = true; core.before(); speak(clueText(), 5200);
   }
   return {
-    core,
+    core, mini,
     bind(fn) { speak = fn; },
-    hear(events) { core.hear(events); if (a.phase === "explore" && !(a.place && a.place.state !== "way")) onTheWay(); core.tick(); },
-    view(v) { const w = core.view(); v.adv.hint = { ...w, clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null }; const f = w.open != null && v.adv.foes.find((q) => q.id === w.open); if (f) f.open = true; },
+    hear(events) { for (const c of both) c.hear(events); if (core && a.phase === "explore" && !(a.place && a.place.state !== "way")) onTheWay(); for (const c of both) c.tick(); },
+    view(v) {
+      const w = both.map((c) => c.view());
+      v.adv.hint = { use: w.flatMap((q) => q.use), clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };
+      for (const q of w) { const f = q.open != null && v.adv.foes.find((o) => o.id === q.open); if (f) f.open = true; }
+    },
     /** For the end card: what beat you, and what to try. */
-    lost() { const l = core.lost(); if (!l) return ""; const mv = l.move && (foeMove(l.move) || bossMove(l.move)); return (mv && mv.name ? `${t("What hurt most: {0}.", t(mv.name))} ` : "") + t(l.text); },
+    lost() { const c = now(), l = c && c.lost(); if (!l) return ""; const mv = l.move && (foeMove(l.move) || bossMove(l.move)); return (mv && mv.name ? `${t("What hurt most: {0}.", t(mv.name))} ` : "") + l.text; },
     /** The pause box's part: Hint (each press a plainer one), and how many hints come by themselves. */
     pause(body) {
-      addStyle();
+      const c = now(); addStyle();
       const box = h(`<div class="bh-box"><p class="bh-text" dir="auto" aria-live="polite" hidden></p><button type="button" class="ghost st-more bh-ask"></button><div class="bh-levels" role="group"><span></span></div></div>`);
       const p = box.querySelector(".bh-text"), ask = box.querySelector(".bh-ask"), row = box.querySelector(".bh-levels");
-      ask.textContent = t("Hint");
-      ask.onclick = () => { const s = core.ask(); if (!s) return; p.textContent = t(s); p.hidden = false; ask.textContent = t("A plainer hint"); if (core.plainest) ask.hidden = true; };
+      ask.textContent = t("Hint"); ask.hidden = !c;
+      ask.onclick = () => { const s = c.ask(); if (!s) return; p.textContent = s; p.hidden = false; ask.textContent = t("A plainer hint"); if (c.plainest) ask.hidden = true; };
       row.firstElementChild.textContent = t("Hints in fights:"); row.setAttribute("aria-label", t("Hints in fights:"));
-      const names = { all: t("All"), fewer: t("Fewer"), off: t("Off") };
+      const names = { all: t("All"), fewer: t("Fewer"), off: t("Off") }, level = both[0].level;
       for (const id of LEVELS) {
-        const b = h(`<button type="button" class="ghost"></button>`); b.textContent = names[id]; b.setAttribute("aria-pressed", String(core.level === id));
-        b.onclick = () => { core.level = id; setHintLevel(id); for (const q of row.querySelectorAll("button")) q.setAttribute("aria-pressed", String(q === b)); };
+        const b = h(`<button type="button" class="ghost"></button>`); b.textContent = names[id]; b.setAttribute("aria-pressed", String(level === id));
+        b.onclick = () => { for (const q of both) q.level = id; setHintLevel(id); for (const q of row.querySelectorAll("button")) q.setAttribute("aria-pressed", String(q === b)); };
         row.append(b);
       }
       const buttons = body.querySelector(".confirm-buttons");
@@ -75,7 +83,7 @@ export function runHints(a, { boss, game, save, from = null }) {
 /** Each boss met: its name and the lines heard or found out about it, in the order they are told; the rest a "?". */
 export function hintPage(body, game) {
   addStyle();
-  const has = flagsOf(game), ids = Object.keys(HINTS), known = (b) => KEYS.filter((k) => k !== "lost" && has.has(hintFlag(b, k)));
+  const has = flagsOf(game), ids = Object.keys(HINTS), known = (b) => KEYS.filter((k) => textOf(b, k) && k !== "lost" && has.has(hintFlag(b, k)));
   const head = h(`<div class="ab-tierhead"><span dir="auto"></span><small dir="auto"></small></div>`);
   head.querySelector("span").textContent = t("Guardians");
   head.querySelector("small").textContent = t("{0} of {1}", ids.filter((b) => has.has(hintFlag(b, "found"))).length, ids.length);
