@@ -226,7 +226,7 @@ export function createWordBubble(host, actions) {
     for (const f of d.forms || []) byLabel.set(f.label, [...(byLabel.get(f.label) || []), f]);
     const one = (f) => `<span class="ar" ${attrs()}>${esc(f.form)}</span>${f.said ? ` <span class="wb-said" translate="no">${esc(f.said)}</span>` : ""}`;
     return [...byLabel].map(([label, list]) => `<div class="wb-row wb-form"><span class="wb-label">${esc(label.charAt(0).toUpperCase() + label.slice(1))}</span>
-        ${list.map(one).join(`<span class="wb-said"> · </span>`)}</div>`).join("");
+        <span class="wb-val">${list.map(one).join(`<span class="wb-said"> · </span>`)}</span></div>`).join("");
   }
 
   let current = { state: "loading", message: "" };
@@ -357,8 +357,8 @@ export function createWordBubble(host, actions) {
     const n = teacherNote(fix ? fix.to : ctx.word);
     if (!n) return "";
     return `<div class="wb-teacher">${n.important ? `<span class="wb-teacher-imp">Important</span>` : ""}
-      ${n.meaning ? `<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-teacher-meaning">${esc(n.meaning)}</span></div>` : ""}
-      ${n.note ? `<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-teacher-note">${esc(n.note)}</span></div>` : ""}</div>`;
+      ${n.meaning ? `<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-val wb-teacher-meaning">${esc(n.meaning)}</span></div>` : ""}
+      ${n.note ? `<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-val wb-teacher-note">${esc(n.note)}</span></div>` : ""}</div>`;
   }
 
   function render(state, message = "") {
@@ -398,13 +398,13 @@ export function createWordBubble(host, actions) {
         ${d.explanation ? `<p class="wb-expl">${esc(d.explanation)}</p>` : ""}
         <div class="wb-chips">${chips(d)}</div>
         ${reading ? `<div class="wb-reading" ${attrs()}>${esc(reading)}</div>` : ""}
-        ${d.lemma && d.lemma !== d.vocalized && d.lemma !== word ? `<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="ar" ${attrs()}>${esc(d.lemma)}</span></div>` : ""}
-        ${d.root && L().root !== "Root" ? `<div class="wb-row"><span class="wb-label">${esc(L().root || "Root")}</span> <span class="ar" ${attrs()}>${esc(d.root)}</span></div>` : ""}
+        ${d.lemma && d.lemma !== d.vocalized && d.lemma !== word ? `<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="wb-val ar" ${attrs()}>${esc(d.lemma)}</span></div>` : ""}
+        ${d.root && L().root !== "Root" ? `<div class="wb-row"><span class="wb-label">${esc(L().root || "Root")}</span> <span class="wb-val ar" ${attrs()}>${esc(d.root)}</span></div>` : ""}
         ${formRows(d)}
-        ${d.morphology ?`<div class="wb-row"><span class="wb-label">Form</span> ${esc(d.morphology)}</div>` : ""}
-        ${d.other_meanings.length ? `<div class="wb-row"><span class="wb-label">Also</span> ${d.other_meanings.map(esc).join("; ")}</div>` : ""}
-        ${d.msa_equivalent ? `<div class="wb-row"><span class="wb-label">${esc(L().standard)}</span> <span class="ar" ${attrs()}>${esc(d.msa_equivalent)}</span></div>` : ""}
-        ${d.dialect_note ? `<div class="wb-row"><span class="wb-label">${esc(L().note)}</span> ${esc(d.dialect_note)}</div>` : ""}
+        ${d.morphology ?`<div class="wb-row"><span class="wb-label">Form</span> <span class="wb-val">${esc(d.morphology)}</span></div>` : ""}
+        ${d.other_meanings.length ? `<div class="wb-row"><span class="wb-label">Also</span> <span class="wb-val">${d.other_meanings.map(esc).join("; ")}</span></div>` : ""}
+        ${d.msa_equivalent ? `<div class="wb-row"><span class="wb-label">${esc(L().standard)}</span> <span class="wb-val ar" ${attrs()}>${esc(d.msa_equivalent)}</span></div>` : ""}
+        ${d.dialect_note ? `<div class="wb-row"><span class="wb-label">${esc(L().note)}</span> <span class="wb-val">${esc(d.dialect_note)}</span></div>` : ""}
         ${d.sentence_translation ? `<details class="wb-trans"><summary>Sentence translation</summary>${esc(d.sentence_translation)}</details>` : ""}
         ${downloadingNote()}`;
     }

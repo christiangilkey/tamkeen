@@ -982,7 +982,12 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .wb-srcopt-dl { flex: none; font-size: var(--fs-12); font-weight: 600; color: var(--plum-600); padding: 1px var(--s-8); border-radius: var(--r-pill); corner-shape: round; border: 1px solid currentColor; }
 .reelplay .wb-srcopt-dl { color: var(--media-new); } /* the reel player is always dark */
 .wb-srcmenu-foot { font-size: var(--fs-12); color: var(--ink-2); padding: var(--s-4) var(--s-8) var(--s-4); border-top: 1px solid var(--line); margin-top: var(--s-4); }
-.wb-row { margin: var(--s-4) 0; }
+/* A label and what it says, each in its own column, so a long text's next lines stay under its first (the owner's picture,
+   2026-12-28: they ran back under the label). On a narrow phone the label stands above its text, which has the whole width. */
+.wb-row { margin: var(--s-4) 0; display: grid; grid-template-columns: 108px minmax(0, 1fr); column-gap: var(--s-8); align-items: baseline; }
+.wb-row > .wb-label { min-width: 0; overflow-wrap: break-word; }
+.wb-row > .wb-val { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .wb-row { display: block; margin: var(--s-8) 0; } .wb-row > .wb-label, .wb-row > .wb-val { display: block; } }
 .wb-row .ar { font-family: var(--ar-font); font-size: var(--fs-20); }
 .wb-said { color: var(--ink-2); font-size: var(--fs-14); }
 .wb-label { display: inline-block; min-width: 108px; font-size: var(--fs-12); color: var(--ink-2); }
