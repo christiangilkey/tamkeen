@@ -90,6 +90,12 @@ brick wall [C]. Only what grew (grass, earth, water, rock) has uneven edges. Bar
 **Water.** Light and see-through where you can walk, deep blue where you can't, a thin line of light between; foam that runs
 up the shore and draws back [C]. No hard bands, no rows of dashes [C].
 
+**Depth in objects.** What makes a piece good is depth [C]. Furniture, signs, carts, lamps, barrels, banners, wells and buildings
+show it: a lit top face, a front face in middle tone, a dark side and underside; three to four tones per material; a shadow under
+every overhang; round things shaded round, cloth in folds; two or three bright highlights; the parts inside can be told apart. A flat
+brown shape with an outline is unfinished. The creatures' "large calm flat areas" do NOT hold for objects. Bar: at least the depth of
+the piece it replaces, side by side at the same scale.
+
 **Trees, rocks, plants, props.** The approved set: soft willows, leaning palms, cracked boulders [C]. Several sizes, in groups, never in rows.
 
 **Places.** Adventure maps keep their layouts [C]. New levels need big shapes, their own danger, somewhere to go inside and
@@ -164,3 +170,4 @@ Pictures in `decision-pictures/` beside the project:
 - 2026-12-28: skins work on all new creatures through one effect system (Chris).
 - 2026-12-28: one pixel size everywhere (Chris); battle screens, battle cards, clothes, boss colour versions, the paper serpent.
 - 2026-12-28: built floors are straight and structured, grown ground is organic (Chris, on the market).
+- 2026-12-28: depth in objects; Chris preferred today's bench, lamp, carts, table, barrel, banner and well to our flat new ones.
