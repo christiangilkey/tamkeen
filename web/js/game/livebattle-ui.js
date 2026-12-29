@@ -76,6 +76,8 @@ import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
+import { dragged, fightBegan, newDrag, teachOnce } from "./carddrag.js";
+import { newPixels } from "./cardpixels.js";
 import { foundList } from "./foundlist.js";
 import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
@@ -2755,12 +2757,49 @@ export function runLiveBattle(setup, vocab) {
   // The four moves, in their places. Built once a creature steps in; their wait and reach are kept up to date.
   let moveEls = [];
   const charging = new Set(); // (cards_hand) the fingers whose card charges, or did: letting go is no second press
+  // (prototype card_drag) a card dragged into the fight, and a played card's pixels going to the one over the creature
+  const DRAG = HAND && feature("card_drag") ? newDrag({ box: $(".lb-moves"), arena: $(".lb-arena"), calm, cardOf: (i) => moveEls[i] && moveEls[i].btn.querySelector(".lh-card") }) : null;
+  const PIXELS = DRAG ? newPixels({ wrap: el, calm, art: () => (STONE ? parseFloat(el.style.getPropertyValue("--art") || getComputedStyle(el).getPropertyValue("--art")) || 2 : ART_PX), build: (q) => { if (SHOWS) SHOWS.build(q); },
+    aim: () => {
+      if (!v || !viewport.w) return null;
+      const r = canvas.getBoundingClientRect(), px = r.width / viewport.w, i = v.index.me, k = BODY(), top = v.me.y - headAt(team("me")[i], i).up * k, box = SHOWS && SHOWS.on() ? SHOWS.box() : null;
+      const at = (x, y) => ({ x: r.left + (x - drawn.x) * px, y: r.top + (y - drawn.y) * px }), foot = box ? at(box.x + box.w / 2, box.y + box.h - 3 * k) : at(v.me.x, Math.max(drawn.y + 49 * k, top - 7 * k));
+      return { x: foot.x, foot: foot.y, w: 33 * k * px, h: 45 * k * px, body: at(v.me.x, v.me.y - BODY_UP * k).y, asks: !!b.quiz || !!box, there: !!box };
+    } }) : null;
+  if (DRAG) fightBegan();
+  /** Finger `id` let the card at `i` go: tapped, or (`far`) over the fight. Refused, a dragged one shakes its head and goes home. */
+  function playCard(i, id, far) {
+    const held = charging.delete(id), mine = pressing && pressing.pointer === id ? pressing : null, m = moveEls[i];
+    const heavy = !!(mine && mine.full), goes = !!m && (mine || !held) && canUse(m.place.slot);
+    if (far && !goes) { if (mine) stopHold(); DRAG.home(id, true); return; }
+    const card = m && m.btn.querySelector(".lh-card"), r = !far && goes ? card.getBoundingClientRect() : null, at = far ? DRAG.take(id) : r && { x: r.left + r.width / 2, y: r.top + r.height / 2, w: card.offsetWidth };
+    if (far) dragged();
+    if (mine) { stopHold(); use(mine.slot, heavy); } else if (!held && m) use(m.place.slot);
+    if (goes) PIXELS.go(card.pcArt, at, heavy ? "heavy" : far ? "drag" : "tap");
+  }
+  /** Whether a press of `slot` would set its move off now (use() has the last word). */
+  const canUse = (slot) => {
+    if (b.over || closed || b.quiz || b.aiming || quizShown || paused() || performance.now() < holdUntil) return false;
+    const s = v.moves.find((x) => x.id === b.mine[v.index.me].moves[slot]);
+    return !!s && s.ready && !tooFar(s);
+  };
+  const unheld = (id) => { const m = moveEls.find((x) => x.id === id); if (m && m.btn.classList.contains("holding")) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) marks.held(m.btn, false); } };
   const fingers = HAND ? handFingers({
     strips: () => moveEls.map((m) => { const r = m.btn.getBoundingClientRect(); return r.width ? r : { left: 1e6, right: 1e6, top: 0, bottom: 0 }; }), // (an empty place isn't in the hand)
     can: (i) => !!(moveEls[i] && moveEls[i].id),
+    drag: DRAG && {
+      start: (i, id, ...at) => {
+        if (charging.has(id) && !(pressing && pressing.pointer === id)) return false; // (held to the full in the hand: it has gone off)
+        if (!DRAG.start(i, id, ...at)) return false;
+        if (pressing && pressing.pointer === id) { pressing.drag = true; pressing.moved = performance.now(); unheld(pressing.id); }
+        return true;
+      },
+      move: (id, x, y) => { if (pressing && pressing.pointer === id && Math.hypot(x - (pressing.x || 0), y - (pressing.y || 0)) > 3) Object.assign(pressing, { x, y, moved: performance.now() }); DRAG.move(id, x, y); },
+      over: DRAG.over, home: DRAG.home,
+    },
     hold: (i, id) => { if (press(moveEls[i].place.slot, { pointer: id })) charging.add(id); },
     drop: (id) => { charging.delete(id); if (pressing && pressing.pointer === id) letGo(true); },
-    play: (i, id) => { const held = charging.delete(id); if (pressing && pressing.pointer === id) letGo(); else if (!held && moveEls[i]) use(moveEls[i].place.slot); },
+    play: DRAG ? (i, id, far) => playCard(i, id, far) : (i, id) => { const held = charging.delete(id); if (pressing && pressing.pointer === id) letGo(); else if (!held && moveEls[i]) use(moveEls[i].place.slot); },
     lift: (list) => moveEls.forEach((m, i) => m.btn.classList.toggle("lifted", list.includes(i))) || askSeals(list),
   }) : null;
   if (HAND) {
@@ -2772,7 +2811,7 @@ export function runLiveBattle(setup, vocab) {
       try { box.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
     });
     box.addEventListener("pointermove", (e) => fingers.move(e.pointerId, e.clientX, e.clientY, performance.now()));
-    box.addEventListener("pointerup", (e) => fingers.up(e.pointerId, e.clientX, e.clientY));
+    box.addEventListener("pointerup", (e) => fingers.up(e.pointerId, e.clientX, e.clientY, performance.now()));
     box.addEventListener("pointercancel", (e) => fingers.cancel(e.pointerId));
   }
   function buildMoves() {
@@ -2859,6 +2898,7 @@ export function runLiveBattle(setup, vocab) {
       seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
     for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");
     const pic = part(...art.pic), at = pic && picIn(pic, pxOf(art.pic[0]));
+    if (PIXELS) PIXELS.warm(art);
     if (at) card.style.setProperty("--lh-picsize", `calc(${at.w} * var(--lh-px)) calc(${at.h} * var(--lh-px))`);
   }
   /** (cards_hand) A card that rests lies face down, low in the hand, its seconds on its back; it rises and turns over as
@@ -2877,7 +2917,7 @@ export function runLiveBattle(setup, vocab) {
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
-      if (!m.id || m.full || (pressing && pressing.id === m.id)) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
+      if (!m.id || m.full || (pressing && pressing.id === m.id && !(pressing.drag && !pressing.full && !m.btn.classList.contains("holding")))) continue; // (a button held down says what it is charging: holdTick; one just filled, showFull)
       const s = v.moves.find((x) => x.id === m.id);
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
@@ -2911,8 +2951,10 @@ export function runLiveBattle(setup, vocab) {
       m.btn.classList.toggle("far", s.ready && s.inRange === false);
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
       const cd = m.btn.querySelector(".lb-cd"), put = (words, clock = false) => { const now = `${clock}|${words}`; if (m.cdNow === now && m.cdIn === cd) return; m.cdNow = now; m.cdIn = cd; if (clock) cd.innerHTML = `${icon("clock")} ${words}`; else cd.textContent = words; }; // (written only when it changes: every write lays the page out again)
-      const mv = moveById(m.id);
-      if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
+      const mv = moveById(m.id), farOff = !!marks && s.inRange === false && !fin && s.ready; // (card_marks: the mark over the picture says "Too far", here stays its power)
+      if (marks && fin) put(t("Finish"));
+      else if (farOff) put(mv.power > 0 ? String(s.power ?? mv.power) : "");
+      else if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
       else if (s.why === "cooldown") put(Math.ceil(s.left), true);
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) put(String(s.power ?? mv.power)); // (its power: the number alone)
       else put(WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
@@ -2925,8 +2967,6 @@ export function runLiveBattle(setup, vocab) {
       }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
-      if (marks && s.inRange === false && !fin && s.ready) { cd.textContent = mv.power > 0 ? String(s.power ?? mv.power) : ""; m.btn.classList.remove("says"); sayFit(m.btn, cd); } // (the mark says it, over the picture)
-      if (marks && fin) cd.textContent = t("Finish");
     }
     if (marks) marks.paint(moveEls, v, { own: CARDS || (ADV && feature("adv_cards")), nobody: !!(v.foe && v.foe.none) && !(v.adv && v.adv.foes.some((f) => !f.hidden && !f.leaving && Math.abs(f.x - v.me.x) < 170 && Math.abs(f.y - v.me.y) < 150)) });
     if (marks && el.dataset.stone === "fight" && !b.quiz && v.time > 4) sayOnce(el, v, CARDS || (ADV && feature("adv_cards")));
@@ -3692,11 +3732,18 @@ export function runLiveBattle(setup, vocab) {
     setTimeout(() => { m.full = false; m.last = ""; m.btn.classList.remove("full"); pill.textContent = own; }, FULL_MS);
   }
   /** Every frame: fill the held button; full, the heavy version goes; anything that stops the battle stops the hold. */
+  const STILL_MS = 120;
   function holdTick(now) {
     if (!pressing) return;
     if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
     if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
+    if (pressing.drag) { // (card_drag: it charges only while the card is held still over the fight, so a drag is a tap and a heavy one is meant; full, it stays full)
+      if (pressing.full) return;
+      if (now - pressing.moved < STILL_MS || !DRAG.over(pressing.pointer)) { pressing.at = now; unheld(pressing.id); return; }
+    }
     const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
+    if (k >= 1 && pressing.drag) { pressing.full = true; const m = moveEls.find((x) => x.id === pressing.id); if (m) m.btn.style.setProperty("--hold", "1"); sfx("tick"); return; } // (it waits for the finger)
+    if (k >= 1 && PIXELS && pressing.pointer !== undefined) { const c = moveEls.find((x) => x.id === pressing.id).btn.querySelector(".lh-card"), r = c.getBoundingClientRect(); if (canUse(pressing.slot)) PIXELS.go(c.pcArt, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: c.offsetWidth }, "heavy"); }
     if (k >= 1) { const p = stopHold(); if (SLIM) showFull(p.id); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;
@@ -3746,7 +3793,7 @@ export function runLiveBattle(setup, vocab) {
     if (e.key === "Escape" && !b.over) { e.preventDefault(); if (!cancelQuestion()) pause(); }
   };
   const onKeyUp = (e) => { held.delete(e.code); if (pressing && pressing.key === e.code) letGo(); };
-  const onBlur = () => { held.clear(); if (pressing) stopHold(); };
+  const onBlur = () => { held.clear(); if (pressing) stopHold(); if (DRAG && DRAG.on()) fingers.clear(); };
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
@@ -4140,6 +4187,8 @@ export function runLiveBattle(setup, vocab) {
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
+    if (DRAG && DRAG.on() && (paused() || b.quiz || b.over || b.aiming || (v && v.me.fainted))) fingers.clear(); // (whatever stops the fight sends a dragged card home)
+    else if (DRAG && DRAG.on()) DRAG.warn((v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me") || !!(v.adv && v.adv.hazard && dangerZones(v.adv.hazard.cues).length)); // (a mark on the ground now; a boss merely about is none)
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
     else if (!paused() && (arenaIn || NET) && !(!arenaIn && (WAITS || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {
@@ -4172,6 +4221,7 @@ export function runLiveBattle(setup, vocab) {
     const t0 = performance.now();
     let whole = !gated;
     try { draw(now, paused() || held1 ? 0 : dt); } finally { if (gated) whole = gate.end(now); }
+    if (PIXELS) PIXELS.tick(); // (before the page is written to: it asks where the picture stands)
     // (the lighting: a steady slow spell, drawing busily, steps it down; room to spare steps it back up; not judged while
     // the arena loads or the battle is paused)
     if (!whole || paused() || !arenaIn) lightWatch.rest();
@@ -4180,6 +4230,7 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
+    if (DRAG && !DRAG.on() && el.dataset.stone === "fight" && !b.quiz && v.time > 15) teachOnce(el);
     if (stone) stone.tick(now, v);
     if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();

@@ -15,6 +15,9 @@ import { findArt } from "./findpics.js";
 import { cardsFor, darkOf, linesOf } from "./cardrules.js";
 
 const STYLE = `
+/* (the pixel font's B reads as a G on a card, "Gody Slam": our own, on the names of moves only; tools/fonts/build-pixel-two.mjs) */
+@font-face { font-family: "Tamkeen Pixel B"; src: url("fonts/TamkeenPixelB-700.woff") format("woff"); font-weight: 400 700; font-display: swap; unicode-range: U+0042; }
+.live-wrap.cm-on.cm-on.cm-on.cm-on :is(.lh-card strong:not(.slim), .pc-band) { font-family: "Tamkeen Pixel B", var(--fun-font); }
 .cm-ask { position: absolute; z-index: 3; left: calc(-1 * var(--art)); top: calc(13 * var(--art)); display: flex; align-items: center; height: calc(11 * var(--art)); pointer-events: none; }
 .cm-ask i { flex: none; width: calc(8 * var(--art)); height: calc(11 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cm-ask b { padding-inline: 3px 4px; background: #2e222f; color: #fbff86; font: 700 14px/22px var(--fun-font); }
