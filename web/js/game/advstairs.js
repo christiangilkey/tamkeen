@@ -19,7 +19,7 @@
 //   tapped(flights, p): where a tap on the picture leads     inKeep(flights, tx, ty): no hole, no find here
 
 /** The areas whose stairs are walked so far. The other areas keep the flat ones until theirs are drawn. */
-export const WALK_AREAS = new Set(["archive"]);
+export const WALK_AREAS = new Set(["archive", "dungeon"]);
 const T = 16;
 /** Tiles: the steps' width inside; with the two sides; rows of steps. Px: a step's depth and height; the whole climb. */
 export const IN_W = 4, OUT_W = 6, ROWS = 3, STEP = 6, RISE = 4;
