@@ -48,7 +48,7 @@ export function rowsFor(n, top, viewH, rowH, extra = 4) {
   return [from, Math.min(n, Math.ceil((top + viewH) / rowH) + extra)];
 }
 
-const ROW = 56, LAST = "tamkeenAddFrom";
+const ROW = 48, LAST = "tamkeenAddFrom";
 /** A row's words as large as fit in it: the meaning on two lines at most, smaller before it is ever cut. */
 function fitRow(b) {
   const sense = b.lastElementChild, word = sense.previousElementSibling;
@@ -190,7 +190,7 @@ export function finishCard(panel, o) {
     list.append(room);
     list.addEventListener("scroll", draw, { passive: true });
     body.append(quick, list, says, add);
-    if (typeof ResizeObserver !== "undefined") { seen = new ResizeObserver(() => { drawn = ""; draw(); }); seen.observe(list); }
+    if (typeof ResizeObserver !== "undefined") { seen = new ResizeObserver(() => requestAnimationFrame(() => { if (list.isConnected) { drawn = ""; draw(); } })); seen.observe(list); }
     draw();
     count();
   }
