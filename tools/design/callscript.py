@@ -663,9 +663,9 @@ IDEAS1 = [{"text": "Somos cinco personas y trabajamos muy bien juntos.", "meanin
           {"text": A1, "meaning": "I am the coordinator and they are the specialists.", "kind": "answer"},
           {"text": "¿Quieres saber qué hace cada uno?", "meaning": "Do you want to know what each one does?", "kind": "question"}]
 IDEAS2 = [{"text": "Es buena, porque nos escuchan siempre.", "meaning": "It's good, because they always listen to us.", "kind": "answer"},
-          {"text": A1, "meaning": "I am the coordinator and they are the specialists.", "kind": "answer"},
           {"text": "Nos reunimos con ellos cada lunes.", "meaning": "We meet with them every Monday.", "kind": "answer"},
           {"text": "¿Y cómo es en tu trabajo?", "meaning": "And what is it like at your job?", "kind": "question"}]
+REPEATS = [IDEAS2[0], {"text": A1, "meaning": "I am the coordinator and they are the specialists.", "kind": "answer"}, IDEAS2[2]]
 
 
 async def play_ideas(page):
@@ -688,11 +688,12 @@ async def play_ideas(page):
         await line(first)
         await asyncio.sleep(0.5)
 
-    texts1, texts2 = [i["text"] for i in IDEAS1], [i["text"] for i in IDEAS2 if i["text"] != A1]
+    texts1, texts2 = [i["text"] for i in IDEAS1], [i["text"] for i in IDEAS2]
     usual = {"sobre ustedes": {"ideas": IDEAS1}, "los directivos": {"wait": 1500, "ideas": IDEAS2}}
     for w, h, name in ((390, 844, "390"), (360, 640, "360"), (1280, 800, "desktop")):
         await page.size(w, h, 2)
-        await begin(usual, name=name)
+        said = name != "390"  # (here the AI suggests what was just said)
+        await begin({**usual, "los directivos": {"wait": 1500, "ideas": REPEATS if said else IDEAS2}}, name=name)
         one = await see()
         check(f"{name}: the first question's ideas", one["ideas"] == texts1, one)
         await page.shot(f"ideas-{name}-1")
@@ -721,7 +722,7 @@ async def play_ideas(page):
             await page.shot(f"ideas-{name}-2")
             await asyncio.sleep(max(0, 2.2 - (time.time() - t0)))
             three = await see()
-            check(f"{name}: its own ideas, while the voice still talks, without what was just said", three["ideas"] == texts2 and not three["wait"], three)
+            check(f"{name}: its own ideas, while the voice still talks, without what was just said", three["ideas"] == (texts2[::2] if said else texts2) and not three["wait"], three)
             check(f"{name}: still nothing jumps", (three["box"], three["script"]) == (one["box"], one["script"]), [one, three])
             check(f"{name}: one request for each question, which names what was said", three["asks"] == 2 and A1 in await page.js("return __g.ideaTold.split('THE LEARNER HAS SAID')[1] || '';"))
             check(f"{name}: nothing sticks out", await page.js(WIDE) == 0)
