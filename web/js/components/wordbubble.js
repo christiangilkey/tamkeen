@@ -18,6 +18,8 @@ import { feature } from "../prototype.js";
 import { tipShown, wordTip } from "./firsttips.js";
 import { teacherNote } from "../classnotes.js";
 import { placePopup, popupRoom, tallest } from "../popupplace.js";
+import { answerWord, askLine } from "./popupask.js";
+import { withNote } from "../popupask.js";
 
 // ----- what happens after a tapped word has played: pause there, or keep playing -----
 // One choice for the whole app, remembered on this device. Pausing is how it has always worked.
@@ -93,12 +95,12 @@ function keepScroll(el) {
     return true;
   };
   el.addEventListener("wheel", (e) => { if (!e.ctrlKey && e.deltaY && stays(e.target, e.deltaY)) e.preventDefault(); }, { passive: false });
-  let y = 0;
-  el.addEventListener("touchstart", (e) => { y = e.touches[0].clientY; }, { passive: true });
+  let x = 0, y = 0;
+  el.addEventListener("touchstart", (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
   el.addEventListener("touchmove", (e) => {
     if (e.touches.length !== 1 || !e.cancelable) return;
     const by = y - e.touches[0].clientY;
-    if (by && stays(e.target, by)) e.preventDefault();
+    if (Math.abs(by) > Math.abs(x - e.touches[0].clientX) && stays(e.target, by)) e.preventDefault(); // (a swipe along a row is that row's)
   }, { passive: false });
   el.addEventListener("keydown", (e) => { if (["PageUp", "PageDown", " "].includes(e.key)) e.stopPropagation(); });
 }
@@ -159,6 +161,9 @@ export function createWordBubble(host, actions) {
   const xpSlot = document.createElement("div");
   xpSlot.className = "wb-xp";
   xpSlot.hidden = true;
+  // The line at the bottom to ask the AI more about the word (popupask.js, prototype "popup_ask").
+  const ask = askLine(el, main, { note: addNote, lookUp: lookUpAnswered });
+  const under = []; // words an answer's tapped word was opened over: Back shows them again
 
   // The folder button (components/savefolder.js): `target` the folder the next card goes in (remembered per language),
   // `folders` this language's folders, `card` the card they have already for this word (one card per word), `second`
@@ -250,10 +255,17 @@ export function createWordBubble(host, actions) {
       el.classList.add("sheet");
       el.classList.remove("wb-over");
       el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
+      // Typing with the keyboard over the page (iPhone, and the web app on Android): the popup stands on the keyboard.
+      const seen = seenWindow(), keys = ask.typing && window.innerHeight - (seen.bottom - seen.top) >= 120; // (less is the browser's own bar)
+      el.classList.toggle("wb-keys", keys);
+      if (keys) {
+        el.style.setProperty("--keys-bottom", `${Math.max(0, Math.round(window.innerHeight - seen.bottom))}px`);
+        el.style.setProperty("--keys-room", `${Math.round(seen.bottom - seen.top) - 8}px`);
+      }
       fewerLines();
       return;
     }
-    el.classList.remove("sheet");
+    el.classList.remove("sheet", "wb-keys");
     if (docked) {
       el.classList.remove("wb-over");
       el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
@@ -287,7 +299,7 @@ export function createWordBubble(host, actions) {
   // The popup grew (its answer came, "Sentence translation" was opened, the line of points appeared) or the window
   // changed: it is placed again.
   let placing = 0;
-  const again = () => { cancelAnimationFrame(placing); placing = requestAnimationFrame(position); };
+  const again = () => { cancelAnimationFrame(placing); placing = requestAnimationFrame(() => { position(); ask.place(); }); };
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(again).observe(el);
   el.addEventListener("toggle", again, true);
   const onWindow = () => {
@@ -449,6 +461,7 @@ export function createWordBubble(host, actions) {
 
   function render(state, message = "") {
     current = { state, message };
+    const typing = ask.typing;
     const word = fix ? fix.to : ctx.word;
     let body = "";
     if (state === "loading") {
@@ -499,6 +512,7 @@ export function createWordBubble(host, actions) {
     el.classList.toggle("quick", quick);
     main.innerHTML = `
       <div class="wb-head">
+        ${under.length ? `<button type="button" class="ghost icon wb-back" data-act="back" title="Back" aria-label="Back">${icon("chevron", 18)}</button>` : ""}
         ${actions.onPauseMode && !actions.noAudio ? modeSwitch() : ""}
         <div class="wb-word ar${phrase() ? ` wb-phrase${phraseOpen ? " open" : ""}` : ""}" ${attrs()}>${esc(shown)}</div>
         ${ipa ? `<span class="wb-ipa" translate="no" title="${ctx.lang === "th" ? "How it is said (Paiboon romanization, from Wiktionary)" : ctx.lang === "ko" ? "How it is said (Revised Romanization of Korean)" : "US pronunciation (CMU Pronouncing Dictionary)"}">${esc(ipa)}</span>` : ""}
@@ -520,6 +534,8 @@ export function createWordBubble(host, actions) {
         <button type="button" class="ghost icon wb-close wb-close-end" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button>`;
     paintSwitch(el.querySelector(".wb-mode"));
     main.append(xpSlot);
+    if (state === "ready") ask.show(ctx, def); else ask.hide();
+    if (typing) ask.focus();
     requestAnimationFrame(position);
   }
 
@@ -567,6 +583,7 @@ export function createWordBubble(host, actions) {
     if (!b) return;
     switch (b.dataset.act) {
       case "close": hide(); break;
+      case "back": goBack(); break;
       case "sense": {
         // A meaning bubble: that meaning is shown, and it is the one Save keeps.
         const i = Number(b.dataset.i);
@@ -690,6 +707,42 @@ export function createWordBubble(host, actions) {
     }
   }
 
+  /** "Add to notes" on an answer: after what the card's own notes say already, never over it. A word with no card yet is
+   *  saved first, as the ! button does. True once it is there. */
+  async function addNote(text) {
+    const forCtx = ctx;
+    try {
+      if (!haveCard() && !(await saveCard())) return false;
+      const lang = forCtx.lang || "ar";
+      const { card } = await folderState(forCtx.word, def ? vocabFromDefinition(def, forCtx.word, lang).text : forCtx.word, lang); // (as it is now)
+      if (!card) return false;
+      const notes = withNote(card.notes, text);
+      if (notes !== card.notes) await api(`/vocab/${card.id}`, { method: "PATCH", body: { notes } });
+      if (ctx === forCtx) shelf.card = { ...card, notes };
+      buzz("success");
+      return true;
+    } catch (err) { toast(err && err.message ? err.message : String(err), { error: true }); return false; }
+  }
+
+  /** A word of an answer was tapped: looked up in this same popup, with Back to where it was. */
+  function lookUpAnswered(word) {
+    under.push({ actions, ctx, def, ipa, fix, saved, quick, shelf: { ...shelf }, senses: { ...senses }, at: main.scrollTop });
+    actions = answerWord(word, actions);
+    open({ word: word.word, marked: word.marked, before: "", after: "", podcast: "", episode: "", lang: word.lang, noCorrect: true }, {});
+  }
+  function goBack() {
+    const was = under.pop();
+    if (!was) return;
+    token++;
+    ask.hide(true);
+    ({ actions, ctx, def, ipa, fix, saved, quick } = was);
+    Object.assign(shelf, was.shelf, { asked: shelf.asked + 1 });
+    Object.assign(senses, was.senses);
+    menuOpen = false;
+    render("ready");
+    main.scrollTop = was.at;
+  }
+
   /** The ! button: Important, yellow and pressed when the word's card is marked important (pages/vocab.js shows it
    * yellow; review/deck.js puts it first). Not in the extension, which has no cards of its own. */
   function importantButton() {
@@ -711,6 +764,14 @@ export function createWordBubble(host, actions) {
     if (el.parentNode !== host) host.append(el);
     docked = !!opts.docked;
     anchor = anchorEl;
+    if (under.length) { actions = under[0].actions; under.length = 0; }
+    xpSlot.wbAnchor = anchorEl; // (which word's reward goes in it)
+    open(context, opts);
+  }
+
+  /** Show this word: the popup starts afresh. */
+  function open(context, opts) {
+    ask.hide(true);
     ctx = context;
     def = null;
     fix = null;
@@ -726,7 +787,6 @@ export function createWordBubble(host, actions) {
     quick = typeof opts.quick === "boolean" ? opts.quick : lookupMode() === "quick";
     xpSlot.hidden = true;
     xpSlot.replaceChildren();
-    xpSlot.wbAnchor = anchorEl; // (which word's reward goes in it)
     el.hidden = false;
     ipa = "";
     const shownFor = context;
@@ -749,6 +809,7 @@ export function createWordBubble(host, actions) {
 
   function hide() {
     token++;
+    ask.hide(true);
     el.hidden = true;
     anchor = null;
   }

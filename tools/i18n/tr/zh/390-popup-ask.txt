@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	就此提问…
+c67e26d0	为什么用这个时态？
+fbaf5e0c	为什么用这个格？
+a1cc74fd	每个词是什么意思？
+4d9d13d1	它和{0}有什么不同？
+02cabc66	哪里的人这样说？
+3066e73c	它是不规则的吗？
+7e1638d3	再举一个例子
+257a35a0	没有及时收到回答。请检查网络连接，然后重试。
+2866308a	AI 没有给出回答。请重试。
+57befff7	AI 对此不太确定。
+17e6a523	已在笔记中
+2c769e19	添加到笔记

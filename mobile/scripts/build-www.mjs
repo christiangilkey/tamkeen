@@ -59,7 +59,7 @@ const SHARED = [
   "js/defsource.js",
   "js/meanings.js",
   "js/components/wordbubble.js",
-  "js/popupplace.js",
+  "js/popupplace.js", "js/popupask.js", "js/components/popupask.js",
   "js/components/lookupmode.js",
   "js/components/tapswitch.js",
   "js/components/account.js",

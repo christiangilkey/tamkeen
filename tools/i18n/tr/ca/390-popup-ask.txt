@@ -1,0 +1,14 @@
+# Asking the AI more about a word, at the bottom of its popup, 2026-12-28 (machine-made)
+99e97068	Pregunta sobre això…
+c67e26d0	Per què aquest temps verbal?
+fbaf5e0c	Per què aquest cas?
+a1cc74fd	Què vol dir cada paraula?
+4d9d13d1	En què es diferencia de {0}?
+02cabc66	On es diu això?
+3066e73c	És irregular?
+7e1638d3	Un altre exemple
+257a35a0	La resposta no ha arribat a temps. Comprova la connexió i toca Torna-ho a provar.
+2866308a	La teva IA no ha donat cap resposta. Torna-ho a provar.
+57befff7	La IA no n'està segura.
+17e6a523	A les teves notes
+2c769e19	Afegeix a les notes

@@ -12990,6 +12990,76 @@
   "f": "web/js/components/picturesettings.js"
  },
  {
+  "id": "c67e26d0",
+  "k": "Why this tense?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "fbaf5e0c",
+  "k": "Why this case?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "a1cc74fd",
+  "k": "What does each word mean?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "4d9d13d1",
+  "k": "How is it different from {0}?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "02cabc66",
+  "k": "Where do people say this?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "3066e73c",
+  "k": "Is it irregular?",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "7e1638d3",
+  "k": "Another example",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "257a35a0",
+  "k": "No answer came back in time. Check your connection and tap Try again.",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "2866308a",
+  "k": "Your AI gave no answer. Try again.",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "99e97068",
+  "k": "Ask about this…",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "57befff7",
+  "k": "The AI isn't sure about this one.",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "17e6a523",
+  "k": "In your notes",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "2c769e19",
+  "k": "Add to notes",
+  "f": "web/js/components/popupask.js"
+ },
+ {
+  "id": "7a1e17bc",
+  "k": "Troubleshoot",
+  "f": "web/js/components/popupask.js"
+ },
+ {
   "id": "1928f95c",
   "k": "Android",
   "f": "web/js/components/problemlink.js"
@@ -14568,11 +14638,6 @@
   "id": "fd7e4fe2",
   "k": "The whole episode is written down again, which uses your transcription allowance. Your corrections are replaced.",
   "f": "web/js/components/transcripteditor.js"
- },
- {
-  "id": "7a1e17bc",
-  "k": "Troubleshoot",
-  "f": "web/js/components/troubleshoot.js"
  },
  {
   "id": "9e3456c2",

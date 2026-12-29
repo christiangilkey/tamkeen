@@ -490,6 +490,49 @@ body.in-player:has(.player.yt) .topbar { display: none; }
   .player .word-bubble.sheet > .wb-actions button.wb-folder.set { flex: 1.7 1 0; max-width: 9em; gap: var(--s-4); }
 }
 
+/* ---------- word popup: "Ask about this…" (components/popupask.js, prototype popup_ask) ----------
+   The popup's last row, under its buttons: one line to type in, and the questions offered above it. The questions and
+   answers are the end of the upper part and scroll with it. Where the popup is too low for all of it the line is at the end
+   of the upper part too, so the buttons keep their place. */
+.wb-ask { flex: none; margin-top: var(--s-12); }
+.wb-ask[hidden], .wb-talk[hidden], .wb-ask-chips[hidden] { display: none; }
+.wb-ask-chips { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-bottom: var(--s-8); }
+.wb-ask-chips button.wb-ask-chip { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-pill); corner-shape: round; white-space: nowrap; }
+.wb-ask-row { display: flex; align-items: flex-end; gap: var(--s-8); }
+.wb-ask-row textarea.wb-ask-in { flex: 1; min-width: 0; min-height: 44px; max-height: 116px; padding: var(--s-8) var(--s-12); resize: none; overflow-y: auto; font: var(--fs-16)/var(--lh-text) var(--ui-font); }
+.wb-ask-row button.wb-ask-go { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; color: var(--teal); }
+.wb-ask-go[aria-disabled="true"] { color: var(--ink-2); }
+.wb-talk { display: flex; flex-direction: column; gap: var(--s-16); margin-top: var(--s-16); }
+.wb-asked { margin: 0 0 var(--s-8); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-answer .ar { font-size: 1.08em; }
+.wb-example { margin-top: var(--s-8); }
+.wb-example .ar { display: block; font-size: 1.1em; }
+.wb-example-means, .wb-unsure { display: block; margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+.wb-unsure { margin-top: var(--s-8); }
+.wb-qa button.wb-note { display: inline-flex; align-items: center; gap: var(--s-4); margin-top: var(--s-8); min-height: 40px; padding: var(--s-4) var(--s-12) var(--s-4) 0; font-size: var(--fs-14); color: var(--teal); }
+.wb-qa button.wb-note[aria-disabled="true"] { color: var(--ink-2); cursor: default; }
+.wb-back .ic { transform: scaleX(-1); }
+html[dir="rtl"] .wb-talk, html[dir="rtl"] .wb-ask { direction: rtl; text-align: start; }
+@media (max-width: 640px) {
+  /* one row of questions on a phone, swiped sideways */
+  .wb-ask-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-16)); padding-inline: var(--s-16); }
+  .wb-ask-chips button.wb-ask-chip { flex: none; }
+  .word-bubble.sheet.wb-keys { position: fixed; bottom: var(--keys-bottom, 0px); max-height: var(--keys-room); padding-bottom: var(--s-8); }
+}
+/* Typing where there is little height (a phone's keyboard is up): the line and what was said last come first. */
+@media (max-width: 640px), (max-height: 420px) {
+  .word-bubble.wb-asking > .wb-actions, .wb-asking .wb-ask-chips { display: none; }
+  .word-bubble.wb-asking { --wb-lines: 0px !important; }
+}
+@media (max-width: 640px) {
+  /* Under a YouTube video: nothing may lie over its picture, so the picture goes to the top of the screen and the popup takes
+     the room of the captions and of the play controls until the typing is done. */
+  html.wb-asks:has(.player.yt) :is(.topbar, .tabbar, .player-head, .yt-col > .captions, .yt-note) { display: none; }
+  html.wb-asks .player.yt .yt-col { flex: none; }
+  .player.yt .word-bubble.sheet.wb-asking:not(.wb-keys) { bottom: 0; }
+}
+
 /* ---------- word popup: the pause / keep-playing switch ----------
    Top left of the popup, no words: the knob shows a pause sign (a quiet grey track: a tapped word plays, then
    playback pauses) or a play sign (teal track: playback carries on). A switch, so pill-shaped (DESIGN.md). */

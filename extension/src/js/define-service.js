@@ -25,11 +25,11 @@ const aiOff = () => { throw new DefinerError("AI is turned off (Settings → Wor
 /** Send a provider request from the extension's page (Anthropic asks pages to say so explicitly). */
 export async function transport(req) {
   const headers = /anthropic\.com/.test(req.url) ? { ...req.headers, "anthropic-dangerous-direct-browser-access": "true" } : req.headers;
-  const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body) });
+  const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body), signal: req.signal });
   return { status: r.status, text: await r.text() };
 }
 
-export const askAi = (prompt) => (noAi() ? aiOff() : askJson(definerConfig(), prompt, transport));
+export const askAi = (prompt, { signal } = {}) => (noAi() ? aiOff() : askJson(definerConfig(), prompt, (req) => transport({ ...req, signal })));
 export const askMnemonic = (prompt) => (noAi() ? aiOff() : askJson(mnemonicConfig(definerConfig(), settings), prompt, transport));
 
 /** A word's meaning in its sentence (see the phone's define-service.js). */
