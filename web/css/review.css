@@ -1395,6 +1395,7 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-finds[hidden] { display: none; }
 @media (max-height: 700px) { .rv-panel .rv-finish { padding: 14px 18px; } .rv-finish .rvf-body { gap: var(--s-8); padding-top: var(--s-8); } .rv-finish .rvf-go.main { min-height: 56px; } .rv-finish .rvf-go { min-height: 46px; } }
 .lb-arena > .lb-paused { position: absolute; z-index: 6; bottom: var(--s-8); inset-inline-start: var(--s-8); display: flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); background: var(--papyrus-ink); color: var(--game-on); clip-path: var(--px-step); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; pointer-events: none; }
+.lb-arena > .lb-paused.ready { top: var(--s-8); bottom: auto; } /* (what can be done here has its button at the foot) */
 .lb-paused > i { box-sizing: border-box; width: 14px; height: 16px; border: solid var(--papyrus-name); border-width: 0 5px; }
 .lb-arena:has(> .lb-paused) > .card-cancel { display: none; } /* (the card's own ways lead on) */
 

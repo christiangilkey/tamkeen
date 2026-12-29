@@ -3634,7 +3634,7 @@ export function runLiveBattle(setup, vocab) {
     if (says !== (sign ? sign.lastElementChild.textContent : "")) {
       if (sign) { sign.remove(); sign = null; }
       if (says) {
-        sign = h(`<div class="lb-paused" role="status"><i aria-hidden="true"></i><span></span></div>`);
+        sign = h(`<div class="lb-paused${waits ? "" : " ready"}" role="status"><i aria-hidden="true"></i><span></span></div>`);
         sign.lastElementChild.textContent = says;
         $(".lb-arena").append(sign);
       }
