@@ -69,7 +69,7 @@ c362891c	O casaco está frouxo de um lado. Ataque desse lado!
 37b84e63	Saia da linha da pena. Depois arranque-a do chão!
 7e02de9d	A tinta deixa um ponto livre.
 5e9e0380	Chegue ao ponto livre antes da tinta!
-bcc5c87f	Uma figura gasta: um grande peixe na areia seca. Não consegue se mexer.
+e9c85d18	Uma figura gasta: uma grande fera do mar na areia seca, fora da água. Alguém pequeno está perto.
 c74302b8	Meu primo viu o grande peixe uma vez. Estava na areia, bem parado.
 823ea44d	O mar o carrega. O que ele é sem a água?
 cd462571	Na água, ele sente menos cada golpe.
@@ -142,7 +142,7 @@ d4400e06	Ele pula bem através de onde você está.
 bb247a89	Fique junto da metade de névoa. Quando a outra pular, desvie. Elas batem: ataque!
 1d415216	As metades não se tocaram. Da próxima, fique no meio e desvie quando uma pular.
 7d30c879	Quando as metades se batem, ele não revida por um instante.
-7435b9fe	Uma figura gasta: três jarros e um vulto alto que abre um depois do outro.
+a33a42d5	Uma figura gasta: uma figura alta com uma grande pena e três potes. Alguém pequeno está diante dele.
 dfeef145	Dizem que ele pegou os truques dos outros. Lembra o que os venceu?
 ef4e8a87	Três jarros, um truque em cada. Já viu antes?
 995715c3	Ele luta com um truque do jarro aberto. Veja o que ele põe no chão.
@@ -163,7 +163,7 @@ e13a6cd1	O arbusto fica parado. Ela não consegue.
 80339dd3	Ataque a que não tem sombra!
 edcb89b6	Ela aprendeu seu ataque. Da próxima, varie e ataque quando o rosto dela aparecer.
 145f352f	Ela não tem sombra, e o rosto aparece depois de copiar você.
-950ede4b	Uma figura gasta: um gigante em chamas sobre uma fenda. Sobe vapor, e o fogo apaga.
+6ea54598	Uma figura gasta: um gigante em chamas e alguém pequeno. Entre eles, o chão rachado solta vapor.
 4c6e61db	Ele arde dia e noite. Mas onde o chão solta vapor, nunca vi chama.
 85d66624	Ele é puro fogo. O que apaga fogo?
 3e913869	Abriram-se saídas de vapor. Uma ferve quando ele chega perto.
@@ -187,7 +187,7 @@ d71bc39c	Uma haste entre vocês devolve o raio para ele.
 37924d80	Desvie da haste que ele joga. Depois fique atrás e espere o raio!
 a3f361e8	O raio achou você. Da próxima, deixe uma haste entre vocês.
 4b9bb5c8	Uma haste entre vocês devolve o raio. Isso o machuca mais que qualquer golpe.
-b33ca757	Uma figura gasta: um grande vulto de pedra se curva. Alguém pequeno lê para ele numa pedra acesa.
+071b584f	Uma figura gasta: uma grande figura de pedra escuta. Alguém pequeno lê para ela numa pedra acesa.
 90d425be	Ele não está bravo. Só está triste porque ninguém mais lê para ele.
 f8adb7a5	Ele espera aqui há muito tempo. O que ele espera?
 fde8fb54	Uma das pedras antigas em volta se acende.

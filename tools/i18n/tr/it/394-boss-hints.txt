@@ -69,7 +69,7 @@ c362891c	Ha il mantello lento da un lato. Colpiscilo da lì!
 37b84e63	Togliti dalla linea della penna. Poi strappala da terra!
 7e02de9d	L'inchiostro lascia un punto libero.
 5e9e0380	Raggiungi il punto libero prima dell'inchiostro!
-bcc5c87f	Un disegno consumato: un grande pesce sulla sabbia asciutta. Non si muove.
+e9c85d18	Un disegno consumato: una gran bestia marina sulla sabbia asciutta, fuori dall'acqua. Vicino, qualcuno di piccolo.
 c74302b8	Mio cugino vide il grande pesce. Stava sulla sabbia, del tutto fermo.
 823ea44d	Il mare lo porta. Cos'è senza l'acqua?
 cd462571	In acqua sente meno ogni colpo.
@@ -142,7 +142,7 @@ d4400e06	Salta proprio attraverso il punto dove sei.
 bb247a89	Stai vicino alla metà di nebbia. Quando l'altra salta, scansati. Si schiantano: colpisci!
 1d415216	Le metà sono rimaste separate. La prossima volta, stai in mezzo e scansati al salto.
 7d30c879	Quando le metà si scontrano, per un po' non può reagire.
-7435b9fe	Un disegno consumato: tre vasi e una figura alta che li apre uno dopo l'altro.
+a33a42d5	Un disegno consumato: una figura alta con una gran penna e tre vasi. Davanti a lui, qualcuno di piccolo.
 dfeef145	Dicono che ha preso i trucchi altrui. Ricordi cosa li batté?
 ef4e8a87	Tre vasi, un trucco in ognuno. L'hai già visto?
 995715c3	Usa un trucco del vaso aperto. Guarda cosa mette a terra.
@@ -163,7 +163,7 @@ e13a6cd1	Il cespuglio sta fermo. Lei non ci riesce.
 80339dd3	Colpisci quella senza ombra!
 edcb89b6	Ha imparato il tuo attacco. La prossima volta, cambia e colpisci quando appare il suo viso.
 145f352f	Non ha ombra, e il suo viso appare dopo che ti copia.
-950ede4b	Un disegno consumato: un gigante in fiamme su una crepa. Sale vapore e il fuoco si spegne.
+6ea54598	Un disegno consumato: un gigante in fiamme e qualcuno di piccolo. Tra loro il suolo è spaccato e fuma.
 4c6e61db	Brucia giorno e notte. Ma dove il suolo fuma, mai visto una fiamma.
 85d66624	È tutto fuoco. Cosa spegne un fuoco?
 3e913869	Si sono aperti soffioni a terra. Uno bolle quando lui si avvicina.
@@ -187,7 +187,7 @@ d71bc39c	Un'asta tra voi gli ributta il fulmine.
 37924d80	Scansa l'asta che lancia. Poi mettiti dietro e aspetta il fulmine!
 a3f361e8	Il fulmine ti ha trovato. La prossima volta, tieni un'asta tra voi.
 4b9bb5c8	Un'asta tra voi gli ributta il fulmine. Lo ferisce più di ogni colpo.
-b33ca757	Un disegno consumato: una gran figura di pietra si china. Un piccolo le legge una pietra accesa.
+071b584f	Un disegno consumato: una grande figura di pietra ascolta. Qualcuno di piccolo le legge una pietra accesa.
 90d425be	Non è arrabbiato. È solo triste che nessuno gli legga più.
 f8adb7a5	Aspetta qui da tanto. Cosa aspetta?
 fde8fb54	Una delle vecchie pietre intorno si illumina.

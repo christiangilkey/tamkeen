@@ -69,7 +69,7 @@ c362891c	Porta l'abric fluix d'un costat. Pica'l per allà!
 37b84e63	Surt de la línia de la ploma. Després arrenca-la de terra!
 7e02de9d	La tinta deixa un lloc net.
 5e9e0380	Ves a l'únic lloc net abans que arribi la tinta!
-bcc5c87f	Un dibuix gastat: un peix enorme a la sorra seca. No es pot moure.
+e9c85d18	Un dibuix gastat: una gran bèstia marina en sorra seca, fora de l'aigua. Algú petit és a prop.
 c74302b8	El meu cosí va veure el peix gegant. Jeia a la sorra, ben quiet.
 823ea44d	El mar el porta. Què és sense l'aigua?
 cd462571	Dins l'aigua nota menys tots els cops.
@@ -142,7 +142,7 @@ d4400e06	Salta just a través d'on ets.
 bb247a89	Posa't al costat de la meitat de boira. Quan l'altra salti, aparta't. Xoquen: pica!
 1d415216	Les meitats no s'han tocat. La pròxima, posa't al mig i aparta't quan salti.
 7d30c879	Quan les meitats xoquen, no es pot defensar un moment.
-7435b9fe	Un dibuix gastat: tres pots i una figura alta que els obre l'un rere l'altre.
+a33a42d5	Un dibuix gastat: una figura alta amb una gran ploma i tres pots. Algú petit és davant seu.
 dfeef145	Diuen que va prendre els trucs dels altres. Encara saps què els va vèncer?
 ef4e8a87	Tres pots, amb un truc a cada un. L'has vist abans?
 995715c3	Lluita amb un truc del pot obert. Mira què posa a terra.
@@ -163,7 +163,7 @@ e13a6cd1	El matoll no es mou. Ella no pot.
 80339dd3	Pica la que no fa ombra!
 edcb89b6	Ha après el teu atac. La pròxima, canvia'ls i pica quan es vegi la seva cara.
 145f352f	No fa ombra, i se li veu la cara després de copiar-te.
-950ede4b	Un dibuix gastat: un gegant en flames sobre una escletxa. Surt vapor i el foc s'apaga.
+6ea54598	Un dibuix gastat: un gegant en flames i algú petit. Entre ells, el terra esquerdat treu vapor.
 4c6e61db	Crema dia i nit. Però on el terra fumeja, mai no he vist flames.
 85d66624	És tot foc. Què apaga el foc?
 3e913869	S'han obert respiradors a terra. Un bull quan ell s'acosta.
@@ -187,7 +187,7 @@ d71bc39c	Una barra entre tu i ell li torna el llamp.
 37924d80	Aparta't de la barra que llança. Després posa-t'hi darrere i espera el llamp!
 a3f361e8	El llamp t'ha trobat. La pròxima, deixa una barra entre tu i ell.
 4b9bb5c8	Una barra entre tu i ell li torna el llamp. Li fa més mal que cap cop.
-b33ca757	Un dibuix gastat: una gran figura de pedra s'ajup. Algú petit li llegeix una pedra encesa.
+071b584f	Un dibuix gastat: una gran figura de pedra escolta. Algú petit li llegeix una pedra encesa.
 90d425be	No està enfadat. Només està trist perquè ja ningú no li llegeix.
 f8adb7a5	Fa molt que espera aquí. Què espera?
 fde8fb54	S'encén una de les pedres velles del voltant.

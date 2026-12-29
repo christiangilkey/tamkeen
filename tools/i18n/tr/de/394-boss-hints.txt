@@ -69,7 +69,7 @@ c362891c	Sein Mantel ist an einer Seite lose. Schlag von dieser Seite!
 37b84e63	Weg von der Bahn der Feder. Dann zieh sie aus dem Boden!
 7e02de9d	Die Tinte lässt eine Stelle frei.
 5e9e0380	Lauf zur freien Stelle, bevor die Tinte kommt!
-bcc5c87f	Ein altes Bild: großer Fisch auf trockenem Sand, hilflos.
+e9c85d18	Ein altes Bild: ein großes Meerestier auf trockenem Sand, weg vom Wasser. Jemand Kleines steht dabei.
 c74302b8	Mein Vetter sah den großen Fisch. Er lag auf dem Sand, ganz still.
 823ea44d	Das Meer trägt es. Was ist es ohne Wasser?
 cd462571	Im Wasser spürt es jeden Hieb weniger.
@@ -142,7 +142,7 @@ d4400e06	Es springt mitten durch die Stelle, wo du stehst.
 bb247a89	Steh dicht an der Nebelhälfte. Springt die andere, weich aus. Krach: schlag zu!
 1d415216	Die Hälften trafen sich nicht. Steh nächstes Mal dazwischen und weich aus.
 7d30c879	Krachen die Hälften zusammen, ist es kurz wehrlos.
-7435b9fe	Ein altes Bild: drei Gläser und eine große Gestalt, die eins nach dem anderen öffnet.
+a33a42d5	Ein altes Bild: eine hohe Gestalt mit großer Feder und drei Gläser. Vor ihm steht jemand Kleines.
 dfeef145	Er nahm die Tricks der anderen, heißt es. Weißt du noch, was sie besiegte?
 ef4e8a87	Drei Gläser, in jedem ein Trick. Kennst du ihn schon?
 995715c3	Er kämpft mit einem Trick aus dem offenen Glas. Sieh, was er hinstellt.
@@ -163,7 +163,7 @@ e13a6cd1	Der Busch hält still. Sie nicht.
 80339dd3	Schlag die ohne Schatten!
 edcb89b6	Sie lernte deinen Angriff. Wechsle nächstes Mal und triff, wenn ihr Gesicht kommt.
 145f352f	Sie hat keinen Schatten, und nach dem Kopieren zeigt sich ihr Gesicht.
-950ede4b	Ein altes Bild: ein brennender Riese über einem Spalt. Dampf steigt, sein Feuer ist aus.
+6ea54598	Ein altes Bild: ein brennender Riese und jemand Kleines. Dazwischen ist der Boden rissig und dampft.
 4c6e61db	Er brennt Tag und Nacht. Doch wo der Boden dampft, sah ich nie eine Flamme.
 85d66624	Er ist ganz Feuer. Was löscht Feuer?
 3e913869	Im Boden sind Dampflöcher offen. Eins brodelt, wenn er naht.
@@ -187,7 +187,7 @@ d71bc39c	Ein Stab zwischen euch wirft den Blitz auf ihn zurück.
 37924d80	Weich dem geworfenen Stab aus. Dann dahinter und auf den Blitz warten!
 a3f361e8	Sein Blitz traf dich. Lass nächstes Mal einen Stab zwischen euch.
 4b9bb5c8	Ein Stab zwischen euch wirft den Blitz zurück. Das tut mehr weh als jeder Hieb.
-b33ca757	Ein altes Bild: Eine große Steinfigur bückt sich. Jemand Kleines liest ihr vor.
+071b584f	Ein altes Bild: Eine große Steinfigur hört zu. Jemand Kleines liest ihr von einem hellen Stein vor.
 90d425be	Es ist nicht böse. Nur traurig, weil ihm keiner mehr vorliest.
 f8adb7a5	Es wartet hier schon lange. Worauf?
 fde8fb54	Einer der alten Steine ringsum leuchtet auf.

@@ -173,15 +173,17 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
     },
   };
 }
-/** The carved slabs that are drawn (game-art/adventure/things/slab_<boss>.png), each its own size in art px; the others are a stand-in
- * (bosshints-draw.js) until theirs is in. A slab's middle lies where clueSpot says. */
-export const SLABS = { mumbler: [70, 43], nasnas: [80, 56] };
-/** The room kept free for one: the largest a slab may be; where a map is too tight for that, a smaller room (the edge then lies under what stands there). */
-const ROOMS = [[80, 56], [56, 42]];
+/** The carved slabs (game-art/adventure/things/slab_<file>.png), each its own size in art px. A slab's middle lies where clueSpot says. */
+export const SLABS = {
+  tide_leviathan: ["leviathan", 70, 43], silat: ["silat", 70, 43], ifrit: ["ifrit", 70, 43], marid: ["marid", 70, 43], geode_warden: ["geode", 70, 43], nasnas: ["nasnas", 80, 56],
+  mumbler: ["mumbler", 70, 43], static: ["static", 70, 43], blank_page: ["blank_page", 70, 43], stone_witness: ["testigo", 70, 43], word_collector: ["collector", 70, 43],
+};
+/** Where a map is too tight for a slab, this much room will do: its edge then lies under what stands there. */
+const TIGHT = [56, 34];
 /** Where the worn picture lies: open, dry ground near the way in (`w`), rather on the side `from` comes from, and with as
  * little as can be standing or lying on it. Null where there is no room at all. */
-export function clueSpot(a, w, from, wet = () => false) {
-  for (const room of ROOMS) { const p = spotFor(a, w, from, wet, room); if (p) return p; }
+export function clueSpot(a, w, from, wet = () => false, size = [70, 43]) {
+  for (const room of [size, TIGHT]) { const p = spotFor(a, w, from, wet, room); if (p) return p; }
   return null;
 }
 function spotFor(a, w, from, wet, [wide, high]) {

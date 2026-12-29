@@ -7,7 +7,7 @@ import { AB, AREA, DT, assert, blow, blows, helped, near, open, place, play } fr
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { wetAt } from "../../web/js/game/advboss-tide.js";
-import { HINTS, KEYS, OFFER, STUCK, clueSpot, hintFlag, hintLevel, newHints, setHintLevel, textOf } from "../../web/js/game/bosshints.js";
+import { HINTS, KEYS, OFFER, SLABS, STUCK, clueSpot, hintFlag, hintLevel, newHints, setHintLevel, textOf } from "../../web/js/game/bosshints.js";
 import { FLAGS, HINT_IDS } from "../../web/js/game/advlore.js";
 import { WORLD_WORDS } from "../../web/js/game/advworldwords.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -107,9 +107,9 @@ test("the worn picture lies on open, dry ground by the way there, in the maps wi
   const src = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8"), call = src.slice(src.indexOf("a = newArea({ area, team"), src.indexOf("if (a.place) a.place.seen"));
   const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true])); assert.ok(ALL.big && ALL.places);
   for (const [boss, area] of Object.entries(AREA).filter(([b]) => HINTS[b])) for (let seed = 1; seed <= 8; seed++) {
-    const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL }), w = a.things.find((q) => q.kind === "waystone"), sea = boss === "tide_leviathan", p = clueSpot(a, w, a.inst.mine[a.inst.me], sea ? (x, y) => wetAt(a, {}, x, y) : undefined);
+    const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL }), w = a.things.find((q) => q.kind === "waystone"), sea = boss === "tide_leviathan", p = clueSpot(a, w, a.inst.mine[a.inst.me], sea ? (x, y) => wetAt(a, {}, x, y) : undefined, SLABS[boss].slice(1));
     assert.ok(p, `${boss} ${seed}`); assert.ok(!sea || !wetAt(a, {}, p.x, p.y)); const d = Math.hypot(p.x - w.x, p.y - w.y); assert.ok(d >= 78 && d <= 274);
-    assert.ok(!a.map.props.some((q) => (q.x + (q.w || 1)) * 16 > p.x - 28 && q.x * 16 < p.x + 28 && (q.y + (q.h || 1)) * 16 > p.y - 21 && q.y * 16 < p.y + 21), "nothing stands on it");
+    assert.ok(!a.map.props.some((q) => (q.x + (q.w || 1)) * 16 > p.x - 28 && q.x * 16 < p.x + 28 && (q.y + (q.h || 1)) * 16 > p.y - 17 && q.y * 16 < p.y + 17), "nothing stands on it");
   }
 });
 

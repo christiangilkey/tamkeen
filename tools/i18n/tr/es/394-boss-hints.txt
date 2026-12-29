@@ -69,7 +69,7 @@ c362891c	Su abrigo está suelto de un lado. ¡Golpéalo por ahí!
 37b84e63	Sal de la línea de su pluma. ¡Luego arráncala del suelo!
 7e02de9d	La tinta deja un sitio libre.
 5e9e0380	¡Llega al único sitio libre antes que la tinta!
-bcc5c87f	Un dibujo gastado: un gran pez en arena seca. No puede moverse.
+e9c85d18	Un dibujo gastado: una gran bestia marina en arena seca, fuera del agua. Alguien pequeño está cerca.
 c74302b8	Mi primo vio el gran pez una vez. Estaba en la arena, muy quieto.
 823ea44d	El mar lo sostiene. ¿Qué es sin el agua?
 cd462571	En el agua siente menos cada golpe.
@@ -142,7 +142,7 @@ d4400e06	Salta justo a través del sitio donde estás.
 bb247a89	Pégate a la mitad de niebla. Cuando la otra salte, apártate. ¡Chocan: golpea!
 1d415216	Las mitades no se tocaron. La próxima, ponte en medio y apártate cuando salte una.
 7d30c879	Cuando sus mitades chocan, no puede defenderse un momento.
-7435b9fe	Un dibujo gastado: tres tarros y una figura alta que los abre uno tras otro.
+a33a42d5	Un dibujo gastado: una figura alta con una gran pluma y tres frascos. Alguien pequeño está ante él.
 dfeef145	Dicen que robó los trucos de otros. ¿Aún sabes qué los venció?
 ef4e8a87	Tres tarros, y un truco en cada uno. ¿Lo has visto antes?
 995715c3	Pelea con un truco del tarro abierto. Mira qué pone en el suelo.
@@ -163,7 +163,7 @@ e13a6cd1	El arbusto se queda quieto. Ella no puede.
 80339dd3	¡Golpea a la que no tiene sombra!
 edcb89b6	Aprendió tu ataque. La próxima, usa otros y golpea cuando se vea su cara.
 145f352f	No tiene sombra, y su cara se ve después de copiarte.
-950ede4b	Un dibujo gastado: un gigante en llamas sobre una grieta. Sube vapor, y su fuego se apaga.
+6ea54598	Un dibujo gastado: un gigante en llamas y alguien pequeño. Entre ellos, el suelo agrietado echa vapor.
 4c6e61db	Arde día y noche. Pero donde el suelo humea, nunca vi llamas.
 85d66624	Es puro fuego. ¿Qué apaga un fuego?
 3e913869	Se han abierto respiraderos en el suelo. Uno hierve cuando él se acerca.
@@ -187,7 +187,7 @@ d71bc39c	Una vara entre él y tú le devuelve el rayo.
 37924d80	Esquiva la vara que lanza. ¡Luego ponte detrás y espera su rayo!
 a3f361e8	Su rayo te encontró. La próxima, deja una vara entre él y tú.
 4b9bb5c8	Una vara entre él y tú le devuelve el rayo. Eso le duele más que cualquier golpe.
-b33ca757	Un dibujo gastado: una gran figura de piedra se inclina. Alguien pequeño le lee una piedra encendida.
+071b584f	Un dibujo gastado: una gran figura de piedra escucha. Alguien pequeño le lee desde una piedra encendida.
 90d425be	No está enfadado. Solo está triste porque ya nadie le lee.
 f8adb7a5	Lleva mucho esperando aquí. ¿Qué espera?
 fde8fb54	Se enciende una de las piedras antiguas de alrededor.

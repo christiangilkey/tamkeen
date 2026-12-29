@@ -1,7 +1,7 @@
 // What the boss hints say and look at, a row for each guardian (prototype boss_hints; when a line comes: bosshints.js; the
 // mini bosses' rows: bosshints-minis.js). Pure. The texts are English, for t(). A row must be true of the fight's own code,
 // whatever moves the player has: tests/js/bosshints*.test.mjs play each fight, once lost and once doing it right.
-//   before, word, picture   the worn picture on the way there (bosshints-draw.js PICTURE) and its word (advworldwords.js)
+//   before, word            what the worn picture on the way there shows (its slab: bosshints.js SLABS) and its word (advworldwords.js)
 //   rumour                  what the Muffle by the road says of it (advworld.js, the wayfarer)
 //   start, steps, turn, steps2, lost, found   the lines, plainer from step to step
 //   part(f)          0, or 1 once its second half has changed the rule
@@ -35,8 +35,8 @@ const TRICK_STEPS = {
 };
 export const GUARDIAN_HINTS = {
   tide_leviathan: {
-    name: "The Tide leviathan", word: "sand", picture: "fish",
-    before: "A worn picture: a great fish on dry sand. It can't move.",
+    name: "The Tide leviathan", word: "sand",
+    before: "A worn picture: a great sea beast on dry sand, out of the water. Someone small stands close by.",
     rumour: "My cousin saw the great fish once. It lay on the sand, and it was quite still.",
     start: "The sea carries it. What is it without the water?",
     steps: ["In the water it feels less of every blow.", "It leaps at the spot where you stand. Which ground would hurt it?", "Stand on dry sand. When the circle shows, step out. Then strike!"],
@@ -66,7 +66,7 @@ export const GUARDIAN_HINTS = {
     },
   },
   geode_warden: {
-    name: "The Geode warden", word: "light", picture: "ring",
+    name: "The Geode warden", word: "light",
     before: "A worn picture: someone small, safe in a ring of light. The rest is dark.",
     rumour: "When the cave goes dark, run to a light. The old miners always did.",
     start: "Its shell is hard. But look what falls from it.",
@@ -94,7 +94,7 @@ export const GUARDIAN_HINTS = {
     },
   },
   mumbler: {
-    name: "The Mumbler", word: "name", picture: "ear",
+    name: "The Mumbler", word: "name",
     before: "A worn picture: a big ear listens one way. Small footprints lead off the other way.",
     rumour: "Hush! It has no eyes. But when you strike, it hears where you are.",
     start: "It has no eyes. How does it find you?",
@@ -121,7 +121,7 @@ export const GUARDIAN_HINTS = {
     text(key, a, f) { return key >= "4" && key <= "6" && !f.adv.chains.some((c) => c.state === "hangs") ? "Keep moving. It hears where you were a moment ago." : null; }, // (no chain left to rattle)
   },
   blank_page: {
-    name: "Blank Page", word: "word", picture: "page",
+    name: "Blank Page", word: "word",
     before: "A worn picture: a page full of writing, and one clean spot. Someone small stands in it.",
     rumour: "I wrote my name on a clean spot there. A moment later it was there twice.",
     start: "It rubs everything out. What can you do with a clean spot?",
@@ -142,7 +142,7 @@ export const GUARDIAN_HINTS = {
     },
   },
   static: {
-    name: "Static", word: "wall", picture: "junk",
+    name: "Static", word: "wall",
     before: "A worn picture: a giant made of junk. Someone small strikes its side, and a piece comes off.",
     rumour: "I walked all the way round that heap. It looks different on every side.",
     start: "So much junk on one small spark. Does it all hold?",
@@ -171,7 +171,7 @@ export const GUARDIAN_HINTS = {
     text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
   },
   nasnas: {
-    name: "The Nasnas", word: "moon", picture: "halves",
+    name: "The Nasnas", word: "moon",
     before: "A worn picture: two halves of one body. Someone small stands between them, and waits.",
     rumour: "Two halves, and each jumps at the other. Don't stand between them for long!",
     start: "Half here, half there. What if the two halves met?",
@@ -192,8 +192,8 @@ export const GUARDIAN_HINTS = {
     use(a, f) { const b = f.adv.act2 && f.adv.mode === "apart" && a.foes.find((o) => o.of === f.id && !o.leave); return b ? [{ x: Math.round(b.x), y: Math.round(b.y), r: 30 }] : []; },
   },
   word_collector: {
-    name: "The Word Collector", word: "word", picture: "jars",
-    before: "A worn picture: three jars, and a tall figure who opens one after the other.",
+    name: "The Word Collector", word: "word",
+    before: "A worn picture: a tall figure with a great pen, and three jars. Someone small stands before him.",
     rumour: "He took the others' tricks, they say. Do you still know what beat them?",
     start: "Three jars, and a trick in each. Have you seen it before?",
     steps: ["He fights with a trick from the open jar. Watch what he puts on the floor.", "It is a trick you can answer.", "Answer the trick, and a word flies home. That is what hurts him most."],
@@ -221,7 +221,7 @@ export const GUARDIAN_HINTS = {
     },
   },
   silat: {
-    name: "The Si'lat", word: "flower", picture: "twins",
+    name: "The Si'lat", word: "flower",
     before: "A worn picture: a creature, and the same creature again. Only one of them has a shadow.",
     rumour: "I met myself on the road. The other one had no shadow.",
     start: "She wears your shape. What has she learned from you?",
@@ -245,8 +245,8 @@ export const GUARDIAN_HINTS = {
     use: () => [],
   },
   ifrit: {
-    name: "The Ifrit", word: "fire", picture: "steam",
-    before: "A worn picture: a burning giant stands over a crack. Steam comes up, and his fire is out.",
+    name: "The Ifrit", word: "fire",
+    before: "A worn picture: a burning giant, and someone small. Between them the ground is cracked, and steams.",
     rumour: "He burns day and night. But where the ground steams, I never saw a flame.",
     start: "He is all fire. What puts out a fire?",
     steps: ["Vents have opened in the ground. One boils when he comes near.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],
@@ -268,7 +268,7 @@ export const GUARDIAN_HINTS = {
     use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22 }] : []; },
   },
   marid: {
-    name: "The Marid", word: "rain", picture: "rod",
+    name: "The Marid", word: "rain",
     before: "A worn picture: lightning strikes an iron rod and flies back. Someone small stands behind the rod.",
     rumour: "We put up those iron rods long ago. Lightning likes them better than us.",
     start: "He throws lightning. What does lightning look for?",
@@ -294,8 +294,8 @@ export const GUARDIAN_HINTS = {
     },
   },
   stone_witness: {
-    name: "El Testigo", word: "stone", picture: "reader",
-    before: "A worn picture: a great stone figure bends down. Someone small reads to it from a lit stone.",
+    name: "El Testigo", word: "stone",
+    before: "A worn picture: a great stone figure listens. Someone small reads to it from a lit stone.",
     rumour: "It isn't angry. It is only sad that nobody reads to it any more.",
     start: "It has waited here a long time. What is it waiting for?",
     steps: ["One of the old stones round it lights up.", "It wants to hear its old words again.", "Go to the stone that is lit, and read it. Right or wrong, it listens!"],

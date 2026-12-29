@@ -7,6 +7,7 @@ let less = false;
 globalThis.matchMedia = () => ({ get matches() { return less; } });
 const { hintGround, hintLights, lightNow, openSign } = await import("../../web/js/game/bosshints-draw.js");
 const { SLABS } = await import("../../web/js/game/bosshints.js");
+const { GUARDIAN_HINTS } = await import("../../web/js/game/bosshints-rows.js");
 const { artSwitches } = await import("../../web/js/game/artgate.js");
 
 /** A canvas that only notes what is asked of it. */
@@ -34,11 +35,11 @@ test("the light: comes up slowly, swells a little, fades to nothing at its rim, 
   assert.equal(lightNow(20000), 0, "gone a while: it comes up again");
 });
 
-test("the carved slabs: each in its own size, behind the switch, laid by their middle; a stand-in where there is none yet", () => {
-  for (const [boss, [w, h]] of Object.entries(SLABS)) {
-    const f = `adventure/things/slab_${boss}.png`, b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
+test("the carved slabs: each in its own size, behind the switch, laid by their middle", () => {
+  assert.deepEqual(Object.keys(SLABS).sort(), Object.keys(GUARDIAN_HINTS).sort());
+  for (const [boss, [file, w, h]] of Object.entries(SLABS)) {
+    const f = `adventure/things/slab_${file}.png`, b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
     assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [w, h], boss); assert.ok(w <= 80 && h <= 56); assert.deepEqual(artSwitches(f), ["boss_hints"]);
-    const B = board(); hintGround(B.ctx, { clue: { x: 200, y: 100, boss, picture: "ear" }, use: [] }, 0, (q) => q); assert.deepEqual(B.log, [["drawImage", f, Math.round(200 - w / 2), Math.round(100 - h / 2), w, h]]);
+    const B = board(); hintGround(B.ctx, { clue: { x: 200, y: 100, boss }, use: [] }, 0, (q) => q); assert.deepEqual(B.log, [["drawImage", f, Math.round(200 - w / 2), Math.round(100 - h / 2), w, h]]);
   }
-  const asked = [], B = board(); hintGround(B.ctx, { clue: { x: 200, y: 100, boss: "static", picture: "junk" }, use: [] }, 0, (q) => { asked.push(q); }); assert.ok(B.log.length > 20); assert.deepEqual(asked, []);
 });

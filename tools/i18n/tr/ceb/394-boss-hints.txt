@@ -69,7 +69,7 @@ c362891c	Luag ang iyang kupo sa usa ka kilid. Igoa sa maong kilid!
 37b84e63	Likay sa agi sa iyang pluma. Dayon ibton ang pluma sa salog!
 7e02de9d	Usa ra ka dapit ang way tinta.
 5e9e0380	Adto sa limpyong dapit sa dili pa moabot ang tinta!
-bcc5c87f	Karaang hulagway: dakong isda sa ugang balas. Di siya makalihok.
+e9c85d18	Karaang hulagway: dakong mananap sa dagat sa mala nga balas, wala sa tubig. Naay gamay sa duol.
 c74302b8	Nakakita kaha akong ig-agaw sa dakong isda. Naghigda sa balas, way lihok.
 823ea44d	Gidala siya sa dagat. Unsa siya kung way tubig?
 cd462571	Sa tubig, gamay ra iyang mabati sa matag igo.
@@ -142,7 +142,7 @@ d4400e06	Moambak siya latas sa imong gibarogan.
 bb247a89	Barog duol sa katunga nga gabon. Inig-ambak sa usa, likay. Magbangga sila: igo!
 1d415216	Nagbulag ang iyang katunga. Sunod, barog sa tunga ug likay inig-ambak sa usa.
 7d30c879	Kung magbangga ang iyang katunga, di siya makabalos og kadiyot.
-7435b9fe	Karaang hulagway: tulo ka banga, ug taas nga tawo nga nag-abli niini tagsa-tagsa.
+a33a42d5	Karaang hulagway: taas nga tawo nga naay dakong dagang, ug tulo ka garapon. Naay gamay sa iyang atubangan.
 dfeef145	Gikuha kuno niya ang mga lansis sa uban. Kahibalo ka pa ba unsay nakapildi niini?
 ef4e8a87	Tulo ka banga, tag-usa ka lansis. Nakakita ka na ba niini?
 995715c3	Lansis gikan sa ablihang banga ang gamit niya. Tan-awa unsay ibutang niya sa salog.
@@ -163,7 +163,7 @@ e13a6cd1	Di molihok ang sagbot. Siya, molihok.
 80339dd3	Igoa ang way anino!
 edcb89b6	Nakat-onan niya ang imong atake. Sunod, gamit og lain-lain, ug igo inigtungha sa nawong.
 145f352f	Way anino siya, ug makita ang iyang nawong human ka niya sundoga.
-950ede4b	Karaang hulagway: nagdilaab nga higante ibabaw sa liki. Niabot ang alisngaw, ug napalong ang kalayo.
+6ea54598	Karaang hulagway: nagdilaab nga higante ug usa ka gamay. Sa tunga nila, liki ang yuta ug nag-aso.
 4c6e61db	Adlaw ug gabii siya magdilaab. Pero sa nag-alisngaw nga yuta, way siga akong nakita.
 85d66624	Puro siya kalayo. Unsay makapalong sa kalayo?
 3e913869	Niabli ang mga buho sa alisngaw. Mobukal ang usa inigduol niya.
@@ -187,7 +187,7 @@ d71bc39c	Ang puthaw sa tunga ninyo mobalik sa kilat ngadto niya.
 37924d80	Likay sa puthaw nga iyang ilabay. Dayon adto sa luyo ug hulata ang kilat!
 a3f361e8	Naigo ka sa iyang kilat. Sunod, pabilini ang puthaw sa tunga ninyo.
 4b9bb5c8	Ang puthaw sa tunga ninyo mobalik sa iyang kilat. Mas sakit kana kaysa bisan unsang igo.
-b33ca757	Karaang hulagway: dakong tawong bato miduko. Gibasahan siya sa gamayng tawo gikan sa nagsiga nga bato.
+071b584f	Karaang hulagway: naminaw ang dakong tawo nga bato. Naay gamay nga nagbasa niini gikan sa batong nagsiga.
 90d425be	Di siya suko. Naguol ra siya kay wala nay mobasa para niya.
 f8adb7a5	Dugay na siyang naghulat diri. Unsay iyang gihulat?
 fde8fb54	Misiga ang usa sa karaang bato duol niya.

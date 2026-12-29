@@ -69,7 +69,7 @@ c362891c	Son manteau bâille d'un côté. Frappe-le par là !
 37b84e63	Écarte-toi de sa plume. Puis arrache-la du sol !
 7e02de9d	L'encre laisse un seul coin libre.
 5e9e0380	Gagne le coin libre avant que l'encre arrive !
-bcc5c87f	Une image usée : un grand poisson sur le sable sec. Il ne peut bouger.
+e9c85d18	Une image usée : une grande bête de mer sur le sable sec, hors de l'eau. Un petit être est tout près.
 c74302b8	Mon cousin a vu le grand poisson. Il gisait sur le sable, sans bouger.
 823ea44d	La mer le porte. Qu'est-il sans l'eau ?
 cd462571	Dans l'eau, il sent moins chaque coup.
@@ -142,7 +142,7 @@ d4400e06	Il bondit à travers l'endroit où tu es.
 bb247a89	Reste près de la moitié de brume. Quand l'autre bondit, écarte-toi. Choc : frappe !
 1d415216	Ses moitiés sont restées loin. La prochaine fois, mets-toi entre et écarte-toi au bond.
 7d30c879	Quand ses moitiés se heurtent, il ne peut riposter un moment.
-7435b9fe	Une image usée : trois jarres, et un grand être qui les ouvre tour à tour.
+a33a42d5	Une image usée : une haute silhouette avec une grande plume et trois bocaux. Un petit être est devant lui.
 dfeef145	Il a pris les ruses des autres, dit-on. Sais-tu encore ce qui les a battus ?
 ef4e8a87	Trois jarres, une ruse dans chacune. L'as-tu déjà vue ?
 995715c3	Il use d'une ruse de la jarre ouverte. Regarde ce qu'il met au sol.
@@ -163,7 +163,7 @@ e13a6cd1	Le buisson ne bouge pas. Elle, si.
 80339dd3	Frappe celle qui n'a pas d'ombre !
 edcb89b6	Elle a appris ton attaque. La prochaine fois, varie, et frappe quand son visage paraît.
 145f352f	Elle n'a pas d'ombre, et montre son visage après t'avoir copié.
-950ede4b	Une image usée : un géant en feu sur une fissure. La vapeur monte, son feu s'éteint.
+6ea54598	Une image usée : un géant en feu et un petit être. Entre eux, le sol fendu fume.
 4c6e61db	Il brûle jour et nuit. Mais là où le sol fume, je n'ai jamais vu de flamme.
 85d66624	Il est tout feu. Qu'est-ce qui éteint un feu ?
 3e913869	Des évents se sont ouverts. L'un bout quand il approche.
@@ -187,7 +187,7 @@ d71bc39c	Une tige entre vous lui renvoie sa foudre.
 37924d80	Évite la tige qu'il jette. Puis passe derrière et attends sa foudre !
 a3f361e8	Sa foudre t'a trouvé. La prochaine fois, garde une tige entre vous.
 4b9bb5c8	Une tige entre vous renvoie sa foudre. Ça le blesse plus que tout coup.
-b33ca757	Une image usée : un grand être de pierre se penche. Un petit lui lit une pierre allumée.
+071b584f	Une image usée : une grande figure de pierre écoute. Un petit être lui lit une pierre allumée.
 90d425be	Il n'est pas fâché. Il est triste que plus personne ne lui lise rien.
 f8adb7a5	Il attend ici depuis longtemps. Qu'attend-il ?
 fde8fb54	Une des vieilles pierres autour s'allume.
