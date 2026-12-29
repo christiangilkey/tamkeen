@@ -1376,12 +1376,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
     // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
     card.style.visibility = "hidden";
-    if (told.quietly) told.quietly();
     if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
       showing = reveal(lootHost, lucky, { ...(bigSlot() || {}) });
       await showing;
       showing = null;
     }
+    if (told.quietly) told.quietly();
     if (lucky && lucky.golden && !closed) goldenHour();
     if (!todo.length && told.main && !closed) {
       // The session's last card: what it earned shows where the card was for a moment, then the summary.

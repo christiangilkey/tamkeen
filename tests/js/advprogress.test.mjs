@@ -62,7 +62,7 @@ test("the switch: one hidden row, the owner's words and the date; off for everyo
 
 test("switch off: the screen is as it was (no pop-up made, the cards' own count line still shown and written)", () => {
   // the pop-up exists only behind the switch, and everything that uses it asks first
-  assert.match(UI, /const prog = feature\("adv_progress"\) \? progressPop\(\{ arena, canvas, wrap \}\) : null;/);
+  assert.match(UI, /const prog = !feature\("adv_progress"\) \? null : RAIL \? railTask\(\{ wrap \}\) : progressPop\(\{ arena, canvas, wrap \}\);/);
   const uses = UI.match(/\bprog\.[a-z]+\(/g) || [];
   const guarded = (UI.match(/if \(!prog\) return;/g) || []).length;
   assert.equal(guarded, 1, "progress() leaves at once without it");

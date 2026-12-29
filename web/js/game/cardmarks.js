@@ -11,27 +11,16 @@
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
+import { findArt } from "./findpics.js";
 import { cardsFor, darkOf, linesOf } from "./cardrules.js";
 
-const C = { o: "#2e222f", p: "#d4ac6a", l: "#fdcbb0", s: "#ab947a", r: "#9e4539" };
-const CARD = ["ooooooooo", "ollllllpo", "olppppppo", "olprrrppo", "olpppppso", "olprrpppo", "olpppppso", "olppppsso", "opppsssso", "ooooooooo"];
-const FAR = ["ooo......ooo", "owo..o...owo", "owo.oyo..owo", "owooyyoooowo", "owoyyyyyyowo", "owooyyoooowo", "owo.oyo..owo", "owo..o...owo", "ooo......ooo"];
-const urls = new Map();
-function pic(rows, c) {
-  if (!urls.has(rows)) {
-    const e = Object.assign(document.createElement("canvas"), { width: rows[0].length, height: rows.length }), g = e.getContext("2d");
-    rows.forEach((r, y) => [...r].forEach((q, x) => { if (c[q]) { g.fillStyle = c[q]; g.fillRect(x, y, 1, 1); } }));
-    urls.set(rows, `url("${e.toDataURL()}")`);
-  }
-  return urls.get(rows);
-}
 const STYLE = `
-.cm-ask { position: absolute; z-index: 3; left: calc(-1 * var(--art)); top: calc(13 * var(--art)); display: flex; align-items: center; height: calc(10 * var(--art)); pointer-events: none; }
-.cm-ask i { flex: none; width: calc(9 * var(--art)); height: calc(10 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
-.cm-ask b { padding-inline: 3px 4px; background: #2e222f; color: #fbff86; font: 700 14px/20px var(--fun-font); }
+.cm-ask { position: absolute; z-index: 3; left: calc(-1 * var(--art)); top: calc(13 * var(--art)); display: flex; align-items: center; height: calc(11 * var(--art)); pointer-events: none; }
+.cm-ask i { flex: none; width: calc(8 * var(--art)); height: calc(11 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
+.cm-ask b { padding-inline: 3px 4px; background: #2e222f; color: #fbff86; font: 700 14px/22px var(--fun-font); }
 .cm-ask:not(.many) b { display: none; }
-.cm-far { position: absolute; z-index: 4; left: calc(3 * var(--art)); right: calc(3 * var(--art)); top: calc(13 * var(--art)); display: none; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 700 14px/1 var(--fun-font); text-align: center; pointer-events: none; }
-.cm-far i { width: calc(12 * var(--art)); height: calc(9 * var(--art)); background: var(--cm-far) 0 0 / 100% 100%; image-rendering: pixelated; }
+.cm-far { position: absolute; z-index: 4; left: calc(3 * var(--art)); right: calc(3 * var(--art)); top: calc(11 * var(--art)); display: none; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 700 14px/1 var(--fun-font); text-align: center; pointer-events: none; }
+.cm-far i { width: calc(30 * var(--art)); height: calc(8 * var(--art)); background: var(--cm-far) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .cards-hand .cm-toofar .lh-card { translate: 0 calc(5 * var(--art)); }
 /* (the card's own drawings in the palette's dark colours, no see-through layer over them: darken) */
 .cards-hand .lb-move.cm-toofar:not(.resting) .lh-card.lh-card { background-image: var(--cm-face, var(--lh-face)); }
@@ -41,13 +30,19 @@ const STYLE = `
 .cards-hand .cm-toofar .cm-far { display: flex; }
 .cards-hand .cm-toofar .cm-ask { display: none; }
 .cards-hand .resting :is(.cm-ask, .cm-far) { display: none; }
+/* pressed too far away: it shakes its head, its words light up for a moment, and it stays ready */
+.cards-hand .cm-toofar.nope .lh-card { animation: cm-no .36s steps(1); }
+.cards-hand .cm-toofar.nope .cm-far { animation: cm-lit .7s steps(1); }
+@keyframes cm-no { 0%, 40%, 80% { translate: calc(-3 * var(--art)) calc(5 * var(--art)); } 20%, 60% { translate: calc(3 * var(--art)) calc(5 * var(--art)); } }
+@keyframes cm-lit { 0% { color: #f9c22b; } }
+@media (prefers-reduced-motion: reduce) { .cards-hand .cm-toofar.nope .lh-card { animation: none; } }
 .cards-hand .cm-finish .lh-card { translate: 0 calc(-3 * var(--art)); box-shadow: 0 0 0 var(--art) #2e222f, 0 0 0 calc(2 * var(--art)) #f9c22b, 0 0 0 calc(3 * var(--art)) #2e222f; }
 .cards-hand .cm-finish .lb-cd.lb-cd { color: var(--papyrus-ink); font-family: var(--fun-font); font-size: 14px !important; }
 /* (its strength stays ink: the card itself says it) */
 .cards-hand.cm-on .lb-move.far:not(.cm-toofar) .lb-cd.lb-cd { color: var(--papyrus-ink); }
 .cm-bar { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
-.cm-bar u { position: absolute; top: calc(50% - 5 * var(--art)); width: calc(9 * var(--art)); height: calc(10 * var(--art)); margin-inline-start: calc(-4.5 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
-.cm-bar u.past { opacity: .35; }
+.cm-bar u { position: absolute; top: calc(50% - 5.5 * var(--art)); width: calc(8 * var(--art)); height: calc(11 * var(--art)); margin-inline-start: calc(-4 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
+.cm-bar u.past { background-image: var(--cm-used); }
 .live-wrap.stone.stone.stone[data-boss="yes"].cm-on .lb-card.foe .hud-bar::after { display: none; }
 `;
 
@@ -95,8 +90,9 @@ export function sayOnce(el, v, own) {
 export function cardMarks(el) {
   if (!document.getElementById("cm-style")) document.head.append(Object.assign(document.createElement("style"), { id: "cm-style", textContent: STYLE }));
   el.classList.add("cm-on");
-  el.style.setProperty("--cm-card", pic(CARD, C));
-  el.style.setProperty("--cm-far", pic(FAR, { o: "#2e222f", w: "#ffffff", y: "#f9c22b" }));
+  el.style.setProperty("--cm-card", `url("${findArt("card_mark")}")`);
+  el.style.setProperty("--cm-used", `url("${findArt("card_mark_used")}")`);
+  el.style.setProperty("--cm-far", `url("${findArt("too_far")}")`);
   let bars = "", none = false;
   return {
     /** No foe is about: no card warns, and none is held back. */

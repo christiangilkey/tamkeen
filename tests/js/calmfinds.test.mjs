@@ -67,7 +67,7 @@ test("every picture that can be asked for is there", () => {
     for (const size of [16, 32]) there(findPic(`icon/${a}`, size));
   assert.equal(findPic("item/hat_anything", 16), findPic("icon/gift", 16));
   for (let i = 0; i < TIERS.length; i++) { there(plateOf(i)); there(plateOf(i, false)); }
-  for (const n of ["pouch_small", "sparkle_legendary"]) there(findArt(n));
+  for (const n of ["pouch_small", "sparkle_legendary", "card_mark", "card_mark_used", "too_far"]) there(findArt(n));
 });
 
 test("off, the reviewer, the pond, the farm and the battle say it as before", () => {

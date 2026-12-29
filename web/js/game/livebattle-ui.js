@@ -3510,6 +3510,7 @@ export function runLiveBattle(setup, vocab) {
       const paid = v.adv && v.adv.chosen && !(s && s.finish) ? v.adv.chosen.held : 0; if (marks && paid) marks.held(m.btn, true); // (Adventure, prototype adv_card_moments: a held attack asks a card and hits this many times as hard)
       if (paid) m.btn.querySelector(".lb-pill").textContent = t("1 card");
       numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy * (paid || 1) : "");
+      if (marks && s && s.heavy) m.btn.querySelector(".lb-cd").textContent = String(s.heavy * (paid || 1)); // (the word had no room on the card)
       m.last = "holding";
     }
   }

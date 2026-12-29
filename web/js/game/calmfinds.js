@@ -42,10 +42,12 @@ const STYLE = `
 .live-wrap.stone:has(.lb-end:not([hidden])) .cf { display: none; }
 .live-wrap.stone .cf img { width: 32px; height: 32px; }
 .live-wrap.stone .cf :is(.cf-n, .cf-xp, .cf-words.bare) { text-shadow: 2px 0 #2e222f, -2px 0 #2e222f, 0 2px #2e222f, 0 -2px #2e222f, 2px 2px #2e222f, -2px 2px #2e222f, 2px -2px #2e222f, -2px -2px #2e222f; }
-.cf-pouch { position: relative; z-index: 1; flex: none; width: 36px; height: 30px; background: url("${findArt("pouch_small")}") 0 0 / 144px 30px no-repeat; image-rendering: pixelated; }
-.live-wrap.stone .cf-plate { width: max-content; height: 36px; padding: 0 16px 0 8px; gap: 4px; color: #2e222f; isolation: isolate; }
-[dir="rtl"] .live-wrap.stone .cf-plate { padding: 0 8px 0 16px; }
-.live-wrap.stone .cf-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 18px solid transparent; border-width: 18px 16px; border-image: var(--cf-plate) 9 8 fill / 18px 16px repeat stretch; image-rendering: pixelated; }
+.cf-pouch { position: relative; z-index: 1; flex: none; width: 24px; height: 28px; background: url("${findArt("pouch_small")}") 0 0 / 96px 28px no-repeat; image-rendering: pixelated; }
+.live-wrap.stone .cf-plate { width: max-content; height: 36px; padding: 0 18px 0 12px; gap: 4px; color: #2e222f; isolation: isolate; }
+[dir="rtl"] .live-wrap.stone .cf-plate { padding: 0 12px 0 18px; }
+/* (the plain plate's rim is as dark as the stone: light falls on it) */
+.live-wrap.stone .cf-plate.low::before { filter: drop-shadow(0 -2px 0 #ab947a) drop-shadow(0 2px 0 #966c6c); }
+.live-wrap.stone .cf-plate::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 18px solid transparent; border-width: 18px 16px 18px 18px; border-image: var(--cf-plate) 9 8 9 9 fill / 18px 16px 18px 18px repeat stretch; /* (its left piece takes the one column with the notch: it is there once) */ image-rendering: pixelated; }
 .live-wrap.stone .cf-plate .cf-words { overflow: hidden; font-size: 14px; font-weight: 700; } .cf-plate .cf-words b { margin-inline-start: 8px; font-weight: 700; }
 .cf-glint { position: absolute; width: 32px; height: 32px; background: url("${findArt("sparkle_legendary")}") 0 0 / 128px 32px no-repeat; image-rendering: pixelated; opacity: 0; animation: cf-glint .6s steps(1) var(--at) 1; }
 @keyframes cf-glint { 0% { opacity: 1; background-position-x: 0; } 25% { opacity: 1; background-position-x: -32px; } 50% { opacity: 1; background-position-x: -64px; } 75% { opacity: 1; background-position-x: -96px; } 100% { opacity: 0; } }
@@ -99,11 +101,11 @@ function newTeller(wrap, place) {
       if (pouch) {
         line.append(pouch);
         if (!still()) { // (beside it, then behind it, and it swallows; all in the strip's own height)
-          const far = document.documentElement.dir === "rtl" ? -42 : 42;
+          const far = document.documentElement.dir === "rtl" ? -34 : 34; // (17 art pixels)
           img.style.visibility = "hidden";
-          move(img, [{ visibility: "visible", transform: "none" }, { visibility: "visible", transform: "none", offset: 0.55 }, { visibility: "visible", transform: `translate(${far}px, 2px)` }], 420, 12, { easing: "steps(12)" });
-          move(pouch, [{ backgroundPositionX: "-36px" }, { backgroundPositionX: "-36px" }], 420, 1);
-          move(pouch, [{ backgroundPositionX: "-72px" }, { backgroundPositionX: "-72px" }], 120, 1, { delay: 420, fill: "none" });
+          move(img, [{ visibility: "visible", transform: "none" }, { visibility: "visible", transform: "none", offset: 0.55, easing: "steps(17)" }, { visibility: "visible", transform: `translate(${far}px, 0)` }], 420, 12, { easing: "linear" });
+          move(pouch, [{ backgroundPositionX: "-24px" }, { backgroundPositionX: "-24px" }], 420, 1);
+          move(pouch, [{ backgroundPositionX: "-48px" }, { backgroundPositionX: "-48px" }], 120, 1, { delay: 420, fill: "none" });
         }
       }
       line.append(...(x.n ? [n] : []), ...(x.xp ? [xp] : []));
@@ -117,7 +119,7 @@ function newTeller(wrap, place) {
     const rank = document.createElement("b"), name = document.createElement("span");
     rank.textContent = x.note ? x.sub || "" : [t(TIERS[x.tier].name), x.sub].filter(Boolean).join(" · ");
     name.textContent = x.text;
-    if (stone) { w.append(name, ...(rank.textContent ? [rank] : [])); if (!x.note) rank.style.color = ON_PAPER[x.tier]; line.style.setProperty("--cf-plate", `url("${plateOf(x.note ? 0 : x.tier)}")`); }
+    if (stone) { w.append(name, ...(rank.textContent ? [rank] : [])); if (!x.note) rank.style.color = ON_PAPER[x.tier]; line.classList.toggle("low", !!x.note || x.tier < RARE); line.style.setProperty("--cf-plate", `url("${plateOf(x.note ? 0 : x.tier)}")`); }
     else { w.append(...(rank.textContent ? [rank] : []), name); rank.style.color = x.note ? "" : PLAIN_INK[x.tier]; }
     if (stone && x.tier >= LEGENDARY && !still()) for (const [l, tp, at] of [["calc(100% - 18px)", "-12px", 0.3], ["-14px", "14px", 0.8], ["calc(100% - 18px)", "14px", 1.3]]) { const g = h(`<i class="cf-glint"></i>`); g.style.cssText = `left:${l};top:${tp};--at:${at}s`; line.append(g); }
     move(line, [{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }], 180, 5);
