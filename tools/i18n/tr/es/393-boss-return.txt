@@ -87,3 +87,13 @@ dc2bdcd3 Busca el carro de Hollin
 1336b5fe El carro de Hollin sabe salir de la niebla. Enciende sus faroles y viaja con él.
 8a53e2fd Sube cuando quieras al carro.
 d283d067 Subir al carro
+eb97af83 Levantando la niebla
+f15b3d50 Levantar la niebla · {0} tarjetas
+a65738ef Hay escudo: responde {0} tarjetas para levantar la niebla.
+f7c1c2ae La niebla: {0} de {1} tarjetas
+d230bd9a La niebla {0}/{1}
+56090129 La niebla se ha levantado de los últimos escalones.
+b4681aeb Busca los últimos escalones
+9e1a8a0d Los últimos escalones están hundidos en la niebla. Tus palabras la levantan.
+daaeb814 Sube los escalones cuando quieras.
+84a4e436 Subir los escalones

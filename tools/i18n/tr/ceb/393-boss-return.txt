@@ -87,3 +87,13 @@ dc2bdcd3 Pangitaa ang karomata ni Hollin
 1336b5fe Kahibalo ang karomata ni Hollin sa dalan pagawas sa gabon. Dagkoti ang mga parol niini ug sakay.
 8a53e2fd Sakay kon andam ka na.
 d283d067 Sakay
+eb97af83 Gipapas ang gabon
+f15b3d50 Papasa ang gabon · {0} ka card
+a65738ef Nakaalsa ang taming: tubaga ang {0} ka card aron mapapas ang gabon.
+f7c1c2ae Gabon: {0} sa {1} ka card
+d230bd9a Gabon {0}/{1}
+56090129 Nawala na ang gabon sa kataposang mga ang-ang.
+b4681aeb Pangitaa ang kataposang mga ang-ang
+9e1a8a0d Lunod sa gabon ang kataposang mga ang-ang. Mapapas kini sa imong mga pulong.
+daaeb814 Saka kon andam ka na.
+84a4e436 Saka sa mga ang-ang

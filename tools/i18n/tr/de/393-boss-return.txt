@@ -87,3 +87,13 @@ dc2bdcd3 Finde Hollins Wagen
 1336b5fe Hollins Wagen kennt den Weg aus dem Nebel. Zünde seine Laternen an und fahr mit.
 8a53e2fd Steig auf, wenn du bereit bist.
 d283d067 Aufsteigen
+eb97af83 Den Nebel lichten
+f15b3d50 Nebel lichten · {0} Karten
+a65738ef Der Schild ist aktiv: Beantworte {0} Karten, um den Nebel zu lichten.
+f7c1c2ae Der Nebel: {0} von {1} Karten
+d230bd9a Der Nebel {0}/{1}
+56090129 Der Nebel über den letzten Stufen hat sich gelichtet.
+b4681aeb Finde die letzten Stufen
+9e1a8a0d Die letzten Stufen liegen tief im Nebel. Deine Wörter lichten ihn.
+daaeb814 Steig hinauf, wenn du bereit bist.
+84a4e436 Stufen hinaufsteigen

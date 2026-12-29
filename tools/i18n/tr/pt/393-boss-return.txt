@@ -87,3 +87,13 @@ dc2bdcd3 Encontre a carroça de Hollin
 1336b5fe A carroça de Hollin sabe sair da névoa. Acenda as lanternas dela e vá junto.
 8a53e2fd Suba na carroça quando quiser.
 d283d067 Subir na carroça
+eb97af83 Dissipando a névoa
+f15b3d50 Dissipar a névoa · {0} cartões
+a65738ef O escudo está ativo: responda {0} cartões para dissipar a névoa.
+f7c1c2ae A névoa: {0} de {1} cartões
+d230bd9a A névoa {0}/{1}
+56090129 A névoa saiu dos últimos degraus.
+b4681aeb Encontre os últimos degraus
+9e1a8a0d Os últimos degraus estão no fundo da névoa. Suas palavras a dissipam.
+daaeb814 Suba os degraus quando quiser.
+84a4e436 Subir os degraus

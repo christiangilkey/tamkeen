@@ -70,6 +70,7 @@ export const STEPS = {
   voice: { s: 0.7, go: 0.3 },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
   follow: { s: LEAVES.off, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
+  upsteps: { s: 1.2, go: 0.3, free: [[-1, 0], [0, 0]] },
   ride: { s: 0.7, go: 0.3, free: [[1, 0], [2, 0]] },
   icefall: { s: 1.1, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
   shelf: { s: 1.5, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
@@ -360,6 +361,17 @@ export const CALM = {
       line: "The lanterns {0}/{1}", open: "The lanterns are lit. Hollin is ready to go.", find: "Find Hollin's wagon",
       tell: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.", tellChests: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
       ready: "Climb on when you're ready.", go: "Climb on",
+    },
+  },
+  // The view over the mountains, lost in fog, and the last steps up to it: the fog thins with every card.
+  steps: {
+    area: "steps", ends: 2.6, enter: "upsteps", climbs: 34, walks: 1.5, arena: {}, road: {}, out: { dark: "#ffffff" },
+    way: {
+      look: "last_steps", room: [3, 4], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "fog_view",
+      title: "Lifting the fog", wake: "Lift the fog · {0} cards", shield: "The shield is up: answer {0} cards to lift the fog.", count: "The fog: {0} of {1} cards",
+      line: "The fog {0}/{1}", open: "The fog has lifted off the last steps.", find: "Find the last steps",
+      tell: "The last steps lie deep in fog. Your words lift it.", tellChests: "The last steps lie deep in fog. Your words lift it.",
+      ready: "Climb up when you're ready.", go: "Climb the steps",
     },
   },
 };
@@ -1097,6 +1109,7 @@ function enter(a, t, events) {
 function mouthOf(a) {
   const p = a.place, w = a.things.find((t) => t.kind === "waystone"), ty = Math.floor((w.y - 6) / T);
   switch (p.row.enter) {
+    case "upsteps": return { x: w.x - 8, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "ride": return { x: w.x + 20, y: ty * T + 8, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "fall": return { x: w.x + HOLE.x, y: w.y + HOLE.y, r: HOLE.r, to: null };
     case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }

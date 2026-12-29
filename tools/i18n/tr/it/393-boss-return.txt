@@ -87,3 +87,13 @@ dc2bdcd3 Trova il carro di Hollin
 1336b5fe Il carro di Hollin sa come uscire dalla nebbia. Accendi le sue lanterne e viaggia con lui.
 8a53e2fd Sali sul carro quando vuoi.
 d283d067 Sali sul carro
+eb97af83 Sollevando la nebbia
+f15b3d50 Solleva la nebbia · {0} carte
+a65738ef Lo scudo è attivo: rispondi a {0} carte per sollevare la nebbia.
+f7c1c2ae La nebbia: {0} carte su {1}
+d230bd9a La nebbia {0}/{1}
+56090129 La nebbia si è alzata dagli ultimi gradini.
+b4681aeb Trova gli ultimi gradini
+9e1a8a0d Gli ultimi gradini sono sommersi dalla nebbia. Le tue parole la sollevano.
+daaeb814 Sali i gradini quando vuoi.
+84a4e436 Sali i gradini

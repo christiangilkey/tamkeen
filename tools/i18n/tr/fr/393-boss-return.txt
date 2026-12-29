@@ -87,3 +87,13 @@ dc2bdcd3 Trouve le chariot de Hollin
 1336b5fe Le chariot de Hollin sait sortir du brouillard. Allume ses lanternes et fais le voyage avec lui.
 8a53e2fd Monte à bord quand tu veux.
 d283d067 Monter à bord
+eb97af83 Lever le brouillard
+f15b3d50 Lever le brouillard · {0} cartes
+a65738ef Bouclier levé : réponds à {0} cartes pour lever le brouillard.
+f7c1c2ae Le brouillard : {0} cartes sur {1}
+d230bd9a Le brouillard {0}/{1}
+56090129 Le brouillard a quitté les dernières marches.
+b4681aeb Trouve les dernières marches
+9e1a8a0d Les dernières marches sont noyées dans le brouillard. Tes mots le lèvent.
+daaeb814 Monte les marches quand tu veux.
+84a4e436 Monter les marches

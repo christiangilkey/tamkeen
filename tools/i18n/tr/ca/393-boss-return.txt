@@ -87,3 +87,13 @@ dc2bdcd3 Troba el carro de Hollin
 1336b5fe El carro de Hollin sap sortir de la boira. Encén-ne els fanals i viatja-hi.
 8a53e2fd Puja al carro quan vulguis.
 d283d067 Puja al carro
+eb97af83 Aixecant la boira
+f15b3d50 Aixeca la boira · {0} targetes
+a65738ef L'escut és actiu: respon {0} targetes per aixecar la boira.
+f7c1c2ae La boira: {0} de {1} targetes
+d230bd9a La boira {0}/{1}
+56090129 La boira s'ha aixecat dels últims esglaons.
+b4681aeb Troba els últims esglaons
+9e1a8a0d Els últims esglaons són enfonsats en la boira. Les teves paraules l'aixequen.
+daaeb814 Puja els esglaons quan vulguis.
+84a4e436 Puja els esglaons

@@ -30840,6 +30840,56 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "eb97af83",
+  "k": "Lifting the fog",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f15b3d50",
+  "k": "Lift the fog · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a65738ef",
+  "k": "The shield is up: answer {0} cards to lift the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f7c1c2ae",
+  "k": "The fog: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d230bd9a",
+  "k": "The fog {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "56090129",
+  "k": "The fog has lifted off the last steps.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b4681aeb",
+  "k": "Find the last steps",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9e1a8a0d",
+  "k": "The last steps lie deep in fog. Your words lift it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "daaeb814",
+  "k": "Climb up when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "84a4e436",
+  "k": "Climb the steps",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "b53351fa",
   "k": "Plain papyrus",
   "f": "web/js/game/cardbacks.js"
