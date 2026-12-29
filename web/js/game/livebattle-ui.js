@@ -55,7 +55,7 @@ import { leanTo } from "./advboss-page.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
 import { burstSpots, dangerZones, frontAt, glowOf, groundWarner, harmless, lookOfMove, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
-import { BURSTS, CREST, OWN_FX, PLAIN_HIT, SHARDS, PATTERNED, attackRow, fxElement, groundOf, lookNameOf } from "./ownfx.js";
+import { BURSTS, CREST, FOG_TILE, LEAP_BURST, OWN_FX, PLAIN_HIT, SHARDS, PATTERNED, attackRow, fxElement, groundOf, lookNameOf } from "./ownfx.js";
 import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn } from "./advfoefx.js";
 import { attackDrawer } from "./drawnattack.js";
 import { hitWatch } from "./hitlook.js";
@@ -419,7 +419,7 @@ export function runLiveBattle(setup, vocab) {
   for (const el of Object.keys(TYPES)) for (const k of NEW_FX) fx(k, el);
   fx("burrow");
   if (OWN_FX) want(PLAIN_HIT);
-  if (OWN_FX && ADV) for (const f of [CREST.file, ...SHARDS]) want(f);
+  if (OWN_FX && ADV) for (const f of [CREST.file, LEAP_BURST.file, ...SHARDS]) want(f);
   if (OWN_FX && ADV) for (const b of Object.values(BURSTS)) for (const f of [...b.files, ...(b.small ? b.small.files : [])]) want(f); // (own_effects: ready before a fight begins)
   const fxFiles = new Set(art.keys()); // (the effects: not waited for)
   const ARENA_TERRAIN = new Set([...map.tiles, map.base, "spring", "coals", "mud"]);
@@ -2132,6 +2132,7 @@ export function runLiveBattle(setup, vocab) {
       let laid = null;
       if (GW && own && PATTERNED.has(z.kind) && groundOf(z.move, z.kind)) laid = GW.pattern(z);
       if (LAY && warn && z.kind !== "chain") laid = raidGround();
+      if (OWN_FX && ADV && warn && part !== "edge" && (z.heal || harmless(z))) atFeet(z, now);
       if (GW && harmless(z)) {
         if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); if (hotAt) darkLine(3, 0.8); ctx.lineWidth = 1; ctx.strokeStyle = look.hi; ctx.stroke(); ctx.restore(); }
         continue;
@@ -2196,19 +2197,31 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
   }
+  /** (own_effects) What hurts nobody (a heal, a banner, jars, a call for help): a sign at the foe's feet, never a danger's
+   * red and never a filled ground: a ring closing round them as it comes, and pieces of its element drawn in to them. */
+  function atFeet(z, now) {
+    const L = lookOfMove(z.move, z.element), u = Math.max(0, Math.min(1, z.t / z.warn)), wide = Math.max(34, Math.min(64, z.r * 0.72)), n = Math.round(wide * 0.8);
+    const dot = (x, y, w, h, c) => { ctx.fillStyle = "#2e222f"; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2); ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    for (let i = 0; i < u * n; i++) { const a = (i / n) * Math.PI * 2 + Math.PI / 2; dot(z.x + Math.cos(a) * wide - 2, z.y + Math.sin(a) * wide * 0.5 - 1, 4, 2, L.hotHex); }
+    if (calm()) return;
+    for (let i = 0; i < 14; i++) {
+      const k = (now / 900 + ((i * 5) % 14) / 14) % 1, a = i * 0.449 + k * 0.9, r = wide * (1.6 - k);
+      dot(z.x + Math.cos(a) * r - 1, z.y + Math.sin(a) * r * 0.5 - 1, 3, 3, i % 3 ? L.edgeHex : L.hotHex);
+    }
+  }
   /** (own_effects) In a raid: the ground of the element its boss's version is, in that version's colours, as a pattern; null until its picture is in. */
   function raidGround() {
     const el = raidElement(), who = v.raid ? `${v.raid.boss}/${v.raid.look}` : "", key = `${el}|${who}`;
     if (LAY.has(key)) return LAY.get(key);
-    const img = want(groundFile(el, "ground")); if (!img) return null;
-    const c = document.createElement("canvas"); c.width = c.height = 64;
-    const g = c.getContext("2d", { willReadFrequently: true }), ramp = rampOf(el, who); g.fillStyle = ramp[1]; g.fillRect(0, 0, 64, 64); g.drawImage(img, 0, 0);
+    const img = want(groundFile(el === "dusk" ? FOG_TILE : el, "ground")); if (!img) return null;
+    const c = document.createElement("canvas"); c.width = c.height = img.width;
+    const g = c.getContext("2d", { willReadFrequently: true }), ramp = rampOf(el, who); g.fillStyle = ramp[1]; g.fillRect(0, 0, c.width, c.width); g.drawImage(img, 0, 0);
     dyeAll(g, ramp); // (in the version's own colours, and calm: fire blue, leaves red)
     LAY.set(key, { fill: ctx.createPattern(c, "repeat") }); return LAY.get(key);
   }
   /** A picture's dots laid on a ramp of six, darkest on darkest: most of it dark and quiet, a little of it bright, so whoever stands on it is seen. */
   function dyeAll(g, ramp) {
-    const d = g.getImageData(0, 0, 64, 64), p = d.data, light = (i) => p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11, all = []; for (let i = 0; i < p.length; i += 4) all.push(light(i));
+    const d = g.getImageData(0, 0, g.canvas.width, g.canvas.height), p = d.data, light = (i) => p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11, all = []; for (let i = 0; i < p.length; i += 4) all.push(light(i));
     const by = all.slice().sort((a, b) => a - b), to = new Map(); by.forEach((l, i) => { const k = (i + 1) / by.length; if (!to.has(l)) to.set(l, ramp[k < 0.3 ? 0 : k < 0.75 ? 1 : k < 0.94 ? 2 : 3]); });
     for (let i = 0; i < p.length; i += 4) { const h = to.get(all[i / 4]); for (let k = 0; k < 3; k++) p[i + k] = parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16); }
     g.putImageData(d, 0, 0);

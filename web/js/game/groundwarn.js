@@ -26,7 +26,7 @@ import { FOES } from "./advfoes.js";
 import { HURT_PAD, inShape, TILE } from "./advhazards.js";
 import { foeMove } from "./advfoemoves.js";
 import { drawsOwn, warnsOwn } from "./advfoefx.js";
-import { ATTACKS, LOOKS as OWN_LOOKS, OWN_FX, attackRow, groundOf, lookNameOf } from "./ownfx.js";
+import { ATTACKS, FOG_TILE, LOOKS as OWN_LOOKS, OWN_FX, attackRow, groundOf, lookNameOf } from "./ownfx.js";
 import { bossMove } from "./raid.js";
 import { WAY_OF, motes, step as fillStep, washOnly } from "./warnfill.js";
 
@@ -291,7 +291,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
   const lookFor = (z) => as() || lookOfMove(z.move, z.element);
   const tileOf = (L) => {
     const el = L.key || L.id; if (art.has(el)) return art.get(el);
-    const img = want(groundFile(L.tile || L.id, "ground")); if (!img) return null;
+    const img = want(groundFile(L.tile || (OWN_FX && L.id === "dusk" && !L.dye ? FOG_TILE : L.id), "ground")); if (!img) return null;
     let d = null; try { d = dots(img, img.width, img.height); if (L.dye && !L.tile) dyeDots(d, L.dye); } catch { /* (no reading a canvas here: the tone, edge and front alone) */ }
     art.set(el, d); return d;
   };
@@ -318,7 +318,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
 
   /** The ground's part: every warning and mark, under whoever stands there. `night`: the scene is darkened later. */
   function under(zones, view, now, night = false) {
-    if (!asked) { asked = true; for (const el of Object.keys(ELEMENTS)) for (const part of ["ground", "burst", ...(SMALL_TOO.has(el) ? ["small"] : [])]) want(groundFile(el, part)); if (OWN_FX) for (const o of Object.values(OWN_LOOKS)) { if (o.tile) want(groundFile(o.tile, "ground")); if (o.puff) want(groundFile(o.puff, "burst")); } }
+    if (!asked) { asked = true; for (const el of Object.keys(ELEMENTS)) for (const part of ["ground", "burst", ...(SMALL_TOO.has(el) ? ["small"] : [])]) want(groundFile(el, part)); if (OWN_FX) want(groundFile(FOG_TILE, "ground")); if (OWN_FX) for (const o of Object.values(OWN_LOOKS)) { if (o.tile) want(groundFile(o.tile, "ground")); if (o.puff) want(groundFile(o.puff, "burst")); } }
     const still = calm(), seen = new Set(), landing = [], bodies = [];
     for (const z of zones) if (!z.waiting && !z.landed && !known.has(z.id) && takes(z)) { // (the parts of one attack come down together, one after another in the list)
       const g = fresh && fresh.foe === z.foe && fresh.move === z.move && Math.abs(fresh.t - z.t) < 1e-6 ? fresh : (fresh = { foe: z.foe, move: z.move, t: z.t, parts: new Map() });
