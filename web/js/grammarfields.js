@@ -1,7 +1,10 @@
 // The one table of Grammar notes: for each language and kind of word, which facts a card shows, in which order, and where
 // each comes from. The app, the Wiktionary reader and the AI prompt all read this file, so they can't drift apart; the
-// tables in docs/GRAMMAR-NOTES.md are written from it (python tools/grammar_notes.py). Strict JSON after "export default",
+// tables in GRAMMAR-NOTES.md are written from it (python tools/grammar_notes.py). Strict JSON after "export default",
 // so Python reads it too.
+//
+// "labels", "codes" (short notes inside a fact, and what is irregular) and "forms" (what an inflected word is) are the
+// words on the card: plain English here, translated like every text of the app. "persons": the pronouns of the language.
 //
 // A row: [field, "must" | "more", source, why a learner needs it]. "must" shows at once, "more" behind More. A row's place
 // is its place on the card. Sources: "pack:<label>" the installed Wiktionary file's form row(s) with that label ("a|b":
@@ -13,27 +16,66 @@ export default {
   "labels": {
     "type": "Type", "irregular": "What's irregular", "present": "Present", "past": "Past", "subjunctive": "Subjunctive",
     "participle": "Past participle", "gerund": "-ing form", "future": "Future", "command": "Command", "imperfect": "Imperfect",
-    "past_subjunctive": "Past subjunctive", "future_subjunctive": "Future subjunctive", "auxiliary": "Helper verb",
+    "past_subjunctive": "Past subjunctive", "future_subjunctive": "Future subjunctive", "auxiliary": "Helped by",
     "preposition": "Goes with", "reflexive": "With -self", "gender": "Gender", "article": "Article", "plural": "Plural", "exception": "Watch out",
-    "partner": "Male / female", "feminine": "Feminine", "plurals": "Plurals", "short": "Before a noun",
-    "ser_estar": "Ser or estar", "compare": "Compared", "position": "Place", "mood": "What follows", "contracts": "Joins up as",
-    "usage": "How it's used", "masdar": "Verbal noun", "form": "Verb form", "root": "Root", "agent": "Doer / done",
-    "genitive": "Genitive", "separable": "Splits up", "case": "Takes", "aspect": "Aspect", "aspect_partner": "Aspect partner",
+    "partner": "Male / female", "feminine": "Feminine", "plurals": "Plurals", "short": "Before a noun", "short_form": "Short form", "genitive_plural": "Genitive plural",
+    "ser_estar": "Ser or estar", "compare": "More, most", "position": "Place", "mood": "What follows", "contracts": "Made of",
+    "usage": "How it's used", "masdar": "Verbal noun", "form": "Verb form", "root": "Root", "agent": "The doer, the done",
+    "genitive": "Genitive", "separable": "Splits up", "case": "Takes", "aspect": "Going on or done", "aspect_partner": "Its partner",
     "stress": "Stress", "group": "Verb group", "te": "Te-form", "negative": "Negative", "polite": "Polite form",
-    "transitive": "Needs an object", "pair": "Partner verb", "counter": "Counted with", "adverb": "As an adverb",
+    "transitive": "Needs an object", "pair": "Partner verb", "counter": "Counted with", "adverb": "How it's done",
     "linking": "Joined to a noun", "before_noun": "Before a noun", "measure": "Measure word", "splits": "Splits up",
     "complement": "Common endings", "double": "Doubled", "degree": "With 很", "stem": "Stem", "past_stem": "Past stem",
     "present_stem": "Present stem", "oblique": "Before a small word", "ne": "Past with ने", "agrees": "Changes with the noun",
-    "focus": "Focus", "affix": "Prefix or ending", "done": "Done", "doing": "Doing", "will": "Not yet begun",
-    "other_focus": "Other focus forms", "countable": "Countable", "third_person": "He / she", "register": "Politeness",
+    "focus": "ang goes with", "affix": "Prefix or ending", "done": "Done", "doing": "Doing", "will": "Not yet begun",
+    "other_focus": "With another ang", "countable": "Countable", "third_person": "He / she", "register": "How formal",
     "noun_from": "As a noun", "parts": "Main parts", "declension": "Declension", "conjugation": "Conjugation",
     "neuter": "Neuter", "animate": "Living or not", "hanja": "Chinese characters", "particle": "Marked with"
+  },
+  "codes": {
+    "reg": "Regular", "irr": "Irregular", "ie": "e changes to ie", "ue": "o changes to ue", "i": "e changes to i",
+    "uue": "u changes to ue", "iie": "i changes to ie", "go": "ends in -go with I", "zco": "ends in -zco with I",
+    "oy": "ends in -oy with I", "y": "adds a y", "yo": "with I: {0}", "past": "past changes: {0}",
+    "past3": "past changes with he, she and they: {0}", "subj": "subjunctive changes: {0}", "part": "past participle: {0}",
+    "fut": "future changes: {0}", "imp": "imperfect changes: {0}", "cmd": "short command: {0}",
+    "spell": "only the spelling changes: {0}", "accent": "the accent moves: {0}", "only3": "only used with it",
+    "changes": "changes to {0}", "isc": "adds -isc-", "eix": "adds -eix-", "hollow": "middle root letter is weak",
+    "weak_last": "last root letter is weak", "weak_first": "first root letter is weak", "doubled": "doubled root",
+    "p1": "I", "p3": "he, she, it", "p13": "I; he, she", "p2": "you", "tu": "to one person", "there_is": "there is, there are",
+    "same": "doesn't change", "masc": "before a masculine noun", "both_genders": "before both",
+    "el_a": "Takes el because it starts with a stressed a. Still feminine: esta, las", "m_a": "Ends in -a but is masculine",
+    "f_o": "Ends in -o but is feminine", "plural_only": "Only used in the plural", "weak_n": "Adds -n or -en except as the subject",
+    "h_asp": "le and la stay whole before this h",
+    "m": "Masculine", "f": "Feminine", "n": "Neuter", "mf": "Masculine or feminine", "c": "Common gender",
+    "going": "going on or repeated", "done_once": "done once, finished", "g1": "Group 1 (u-verb)", "g2": "Group 2 (ru-verb)",
+    "with_obj": "yes, with {0}", "no_obj": "no, with {0}", "splits": "The first part goes to the end: {0}", "stays": "doesn't change",
+    "focus_actor": "the doer", "focus_object": "the thing it is done to", "focus_locative": "the place", "focus_directional": "where it is going",
+    "focus_benefactive": "who it is for", "focus_instrument": "the tool", "focus_local": "the place",
+    "deponent": "looks passive, means active", "semi-deponent": "looks passive in the past, means active", "impersonal": "only used with it"
+  },
+  "forms": {
+    "present": "present of {0}", "past": "past of {0}", "present_past": "present or past of {0}", "imperfect": "imperfect of {0}", "future": "future of {0}",
+    "conditional": "conditional (would) of {0}", "subjunctive": "subjunctive of {0}", "past_subjunctive": "past subjunctive of {0}",
+    "future_subjunctive": "future subjunctive of {0}", "command": "command form of {0}", "participle": "past participle of {0}",
+    "gerund": "-ing form of {0}", "infinitive": "{0} with a small word joined on", "plural": "plural of {0}",
+    "feminine": "feminine of {0}", "feminine_plural": "feminine plural of {0}", "short": "short form of {0}",
+    "compared": "more or most of {0}", "masdar": "noun made from {0}", "form": "a form of {0}"
+  },
+  "persons": {
+    "es": { "p1": "yo", "p2": "tú", "p3": "él, ella, usted", "p13": "yo; él, ella, usted", "p4": "nosotros", "p5": "vosotros", "p6": "ellos, ustedes", "v": "vos" },
+    "fr": { "p1": "je", "p2": "tu", "p3": "il, elle", "p13": "je; il, elle", "p4": "nous", "p5": "vous", "p6": "ils, elles" },
+    "it": { "p1": "io", "p2": "tu", "p3": "lui, lei", "p13": "io; lui, lei", "p4": "noi", "p5": "voi", "p6": "loro" },
+    "pt": { "p1": "eu", "p2": "tu", "p3": "ele, ela, você", "p13": "eu; ele, ela, você", "p4": "nós", "p5": "vós", "p6": "eles, vocês" },
+    "ca": { "p1": "jo", "p2": "tu", "p3": "ell, ella", "p13": "jo; ell, ella", "p4": "nosaltres", "p5": "vosaltres", "p6": "ells, elles" },
+    "de": { "p1": "ich", "p2": "du", "p3": "er, sie, es", "p13": "ich; er, sie, es", "p4": "wir", "p5": "ihr", "p6": "sie, Sie" },
+    "ru": { "p1": "я", "p2": "ты", "p3": "он, она", "p4": "мы", "p5": "вы", "p6": "они" },
+    "en": { "p1": "I", "p2": "you", "p3": "he, she, it", "p4": "we", "p6": "they" }
   },
   "kinds": { "verb": "Verb", "noun": "Noun", "adj": "Adjective", "other": "Other words" },
   "languages": {
     "es": {
       "verb": [
-        ["type", "must", "rule", "Regular or not, first. Irregular says how: stem change, yo form in -go, own past stem. A change of spelling only (busqué) is still regular"],
+        ["type", "must", "rule", "Regular or not, first. Irregular says how: e changes to ie, ends in -go with I, past changes to tuv-. A change of spelling only (busqué) is still regular"],
         ["present", "must", "pack:first-person singular present", "yo; also he/she when the stem changes. Shows -go, -zco and the stem change"],
         ["past", "must", "pack:first-person singular preterite", "yo and he/she: the strong pasts (tuve) and e to i (pidió) show only here"],
         ["subjunctive", "must", "pack:present subjunctive (yo)", "Used in wishes, doubts and polite commands; the other persons follow from it"],
@@ -257,12 +299,12 @@ export default {
         ["genitive", "must", "pack:genitive", "Shows the pattern, the stress and a dropped vowel: день, дня"],
         ["plural", "must", "pack:nominative plural", "With stress: города"],
         ["animate", "more", "words:animate|inanimate|masculine animate|masculine inanimate", "Changes the accusative"],
-        ["plurals", "more", "pack:genitive plural", "After many and five: лет, книг"]
+        ["genitive_plural", "more", "pack:genitive plural", "After many and five: лет, книг"]
       ],
       "adj": [
         ["feminine", "must", "form:feminine", "With the neuter and plural when they are irregular"],
         ["compare", "must", "pack:comparative", "лучше, дороже"],
-        ["short", "more", "form:short", "готов, готова"]
+        ["short_form", "more", "form:short", "готов, готова"]
       ],
       "other": [["case", "must", "page", "без + genitive; в + two cases with two meanings"]]
     },
@@ -282,7 +324,8 @@ export default {
       "adj": [
         ["type", "must", "rule", "い-adjective or な-adjective: きれい is な"],
         ["linking", "must", "pack:adnominal", "静かな before a noun"],
-        ["past", "must", "rule", "With the negative: 高かった, 高くない; いい, よかった"],
+        ["past", "must", "rule", "高かった; いい, よかった"],
+        ["negative", "must", "rule", "高くない"],
         ["adverb", "more", "pack:adverbial", "早く"]
       ],
       "other": [["usage", "must", "ai", "What it is joined to and what it marks"]]
@@ -389,6 +432,7 @@ export default {
         ["root", "must", "rule", "kaon in mokaon"],
         ["focus", "must", "rule", "Which part of the sentence gets ang"],
         ["will", "must", "pack:actor focus", "mokaon, the doer's form; its past beside it"],
+        ["done", "must", "pack:actor focus", "mikaon: the doer's past form"],
         ["other_focus", "must", "pack:object focus|local focus|instrument focus", "kan-on, gikaon"],
         ["type", "more", "words:stative|mutual action", "A state, or something done to each other"]
       ],

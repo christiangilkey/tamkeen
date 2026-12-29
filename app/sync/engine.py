@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .. import (aikeys, arabic, audio, controller, db, events, grammar, languages, learning, listening, pages, paths, pictures, reels, studygoal,
+from .. import (aikeys, arabic, audio, controller, db, events, grammar, grammar_notes, languages, learning, listening, pages, paths, pictures, reels, studygoal,
                tashkeel, videos, youtube)
 from ..lessons import clean_state as clean_lessons, merge_state as merge_lessons
 from .. import filefolders, soundcopy
@@ -114,7 +114,7 @@ def snapshot(device_id: str) -> dict[str, Any]:
             "FROM episodes e JOIN feeds f ON f.id = e.feed_id WHERE f.deleted = 0 ORDER BY e.uid")]
         vocab = [{**dict(r), "folders": _folder_list(r["folders"])} for r in conn.execute(
             "SELECT uid, episode_uid, text, sentence, start, end, sent_start, sent_end, meaning, notes, translation, memo, important, "
-            "episode_title, folders, clip, language, voice, picture, deleted, created_at, updated_at FROM vocab ORDER BY uid")]
+            "episode_title, folders, clip, language, voice, picture, grammar, deleted, created_at, updated_at FROM vocab ORDER BY uid")]
         folders = [dict(r) for r in conn.execute(
             "SELECT uid, name, language, deleted, created_at, updated_at FROM vocab_folders ORDER BY uid")]
         defs = [{**dict(r), "data": json.loads(r["data"])} for r in conn.execute(
@@ -185,6 +185,16 @@ def keep_voice(remote: dict[str, Any], local: Any) -> dict[str, Any]:
     if local is None or not (local["voice"] or "") or remote.get("voice"):
         return remote
     return {**remote, "voice": local["voice"], "updated_at": round((remote.get("updated_at") or 0) + 0.001, 6)}
+
+
+def keep_typed(remote: dict[str, Any], local: Any) -> dict[str, Any]:
+    """Grammar facts typed here that the newer copy lacks are kept, and go back to the other device (as keep_voice)."""
+    if local is None or not (local["grammar"] or "") or remote.get("grammar") is None:
+        return remote
+    joined = grammar_notes.merge(remote["grammar"], local["grammar"])
+    if joined == grammar_notes.stored(remote["grammar"]) or not _newer(remote, local):
+        return remote
+    return {**remote, "grammar": joined, "updated_at": round((remote.get("updated_at") or 0) + 0.001, 6)}
 
 
 def merge(remote: dict[str, Any], result: Result) -> list[tuple[int, str, float]]:
@@ -266,20 +276,22 @@ def merge(remote: dict[str, Any], result: Result) -> list[tuple[int, str, float]
         ep_ids = {row["uid"]: row["id"] for row in conn.execute("SELECT id, uid FROM episodes")}
         for r in remote.get("vocab", []):
             local = conn.execute("SELECT * FROM vocab WHERE uid = ?", (r["uid"],)).fetchone()
-            r = keep_voice(r, local)
+            r = keep_typed(keep_voice(r, local), local)
             # A device with an older version sends no translation, memo, important mark or voice: keep the ones already known.
             important = None if r.get("important") is None else (1 if r.get("important") else 0)
             # (a picture with a licence or version that isn't allowed is dropped; an older app sends none: kept)
             picture = None if r.get("picture") is None else pictures.stored(r.get("picture"))
+            # (grammar notes: an older app sends none; what a person typed on either device is kept)
+            facts = grammar_notes.merge(r.get("grammar"), local["grammar"] if local is not None else None)
             values = (r["text"], arabic.normalize(r["text"]), r["sentence"], r["start"], r["end"], r["sent_start"],
                       r["sent_end"], r["meaning"], r["notes"], r.get("translation"), r.get("memo"), important, r["episode_title"], r["deleted"],
                       r["episode_uid"], ep_ids.get(r["episode_uid"]), json.dumps(_folder_list(r.get("folders") or [])),
-                      1 if r.get("clip") else 0, _language(r), r.get("voice"), picture, r["updated_at"])
+                      1 if r.get("clip") else 0, _language(r), r.get("voice"), picture, facts, r["updated_at"])
             if local is None:
                 conn.execute(
                     "INSERT INTO vocab(text, norm, sentence, start, end, sent_start, sent_end, meaning, notes, "
-                    "translation, memo, important, episode_title, deleted, episode_uid, episode_id, folders, clip, language, voice, picture, updated_at, "
-                    "uid, created_at) VALUES(?,?,?,?,?,?,?,?,?,COALESCE(?, ''),COALESCE(?, ''),COALESCE(?, 0),?,?,?,?,?,?,?,COALESCE(?, ''),COALESCE(?, ''),?,?,?)",
+                    "translation, memo, important, episode_title, deleted, episode_uid, episode_id, folders, clip, language, voice, picture, grammar, updated_at, "
+                    "uid, created_at) VALUES(?,?,?,?,?,?,?,?,?,COALESCE(?, ''),COALESCE(?, ''),COALESCE(?, 0),?,?,?,?,?,?,?,COALESCE(?, ''),COALESCE(?, ''),?,?,?,?)",
                     (*values, r["uid"], r["created_at"]))
                 result.merged["vocab"] += 1
             elif _newer(r, local):
@@ -287,7 +299,7 @@ def merge(remote: dict[str, Any], result: Result) -> list[tuple[int, str, float]
                     "UPDATE vocab SET text=?, norm=?, sentence=?, start=?, end=?, sent_start=?, sent_end=?, meaning=?, "
                     "notes=?, translation=COALESCE(?, translation), memo=COALESCE(?, memo), important=COALESCE(?, important), episode_title=?, deleted=?, episode_uid=?, "
                     "episode_id=?, folders=?, clip=?, language=COALESCE(?, language), voice=COALESCE(?, voice), "
-                    "picture=COALESCE(?, picture), updated_at=? WHERE id=?",
+                    "picture=COALESCE(?, picture), grammar=?, updated_at=? WHERE id=?",
                     (*values, local["id"]))
                 result.merged["vocab"] += 1
 

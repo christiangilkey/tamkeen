@@ -168,6 +168,7 @@ export async function api(path, { method = "GET", body } = {}) {
 /** New cards saved (any screen): with "Add a picture to new cards" on, they get one (picturebatch.js, loaded only then). */
 function cardsSaved(data) {
   import("./picturebatch.js").then((m) => m.cardsSaved(data)).catch(() => {});
+  import("./prototype.js").then(({ feature }) => (feature("grammar_notes") ? import("./grammarfill.js").then((m) => m.cardsSaved(data)) : null)).catch(() => {});  // (their grammar notes)
 }
 
 // ---------- helpers (identical to desktop) ----------

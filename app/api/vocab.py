@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from .. import anki_deck, arabic, audio, db, exporters, ids, languages, paths, pictures, sync
+from .. import anki_deck, arabic, audio, db, exporters, grammar_notes, ids, languages, paths, pictures, sync
 from ..sync import engine
 from . import reviews
 
@@ -76,6 +76,10 @@ class VocabPatch(BaseModel):
     translation: str | None = None
     # Marked important: first in reviews and among new words (web/js/review/deck.js plan).
     important: bool | None = None
+    # The grammar notes (app/grammar_notes.py), JSON text; "" takes them off. With `grammar_if`, only while the card's are
+    # still exactly that: something filled in slowly (the AI) never goes over what was typed meanwhile.
+    grammar: str | None = None
+    grammar_if: str | None = None
 
 
 class FolderIn(BaseModel):
@@ -227,6 +231,31 @@ def bulk_folders(body: BulkFolders) -> dict[str, int]:
     if changed:
         sync.request()
     return {"changed": changed}
+
+
+class GrammarItem(BaseModel):
+    id: int
+    grammar: str
+    before: str = ""  # what the card had when these were made: changed meanwhile, the card keeps its own
+
+
+class GrammarIn(BaseModel):
+    items: list[GrammarItem]
+
+
+@router.post("/grammar")
+def keep_grammar(body: GrammarIn) -> dict[str, list[int]]:
+    """Grammar notes filled in for many cards (web/js/grammarfill.js). Answers with the ids that took them."""
+    kept: list[int] = []
+    with db.session() as conn:
+        for item in body.items[:500]:
+            facts = grammar_notes.stored(item.grammar)
+            if facts and conn.execute("UPDATE vocab SET grammar = ? WHERE id = ? AND grammar = ? AND deleted = 0",
+                                      (facts, item.id, item.before)).rowcount:
+                kept.append(item.id)
+    if kept:
+        sync.request(delay=20)
+    return {"kept": kept}
 
 
 @router.post("")
@@ -584,6 +613,12 @@ def update_vocab(vocab_id: int, body: VocabPatch) -> dict[str, Any]:
             else:
                 conn.execute("UPDATE vocab SET sentence = ? WHERE id = ? AND sentence = ?",
                              (body.sentence[:2000], vocab_id, body.sentence_if))
+        if body.grammar is not None:
+            facts = grammar_notes.stored(body.grammar)
+            if body.grammar_if is None:
+                conn.execute("UPDATE vocab SET grammar = ? WHERE id = ?", (facts, vocab_id))
+            else:
+                conn.execute("UPDATE vocab SET grammar = ? WHERE id = ? AND grammar = ?", (facts, vocab_id, body.grammar_if))
         row = conn.execute("SELECT * FROM vocab WHERE id = ?", (vocab_id,)).fetchone()
     if row is None:
         raise HTTPException(404, "Not found.")

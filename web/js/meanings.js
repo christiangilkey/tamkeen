@@ -101,9 +101,19 @@ export async function wolffReading(text, meaning = "") {
   return data ? wolffSpelling(data, text, meaning) : "";
 }
 
+/** The language's meanings files for Grammar notes (grammarwiki.js), kept in memory like a lookup's; null when they
+ * aren't on this device. Never downloads anything. */
+export async function grammarFiles(lang) {
+  if (!loaded.has(lang)) {
+    const st = await meaningsStatus(lang).catch(() => null);
+    if (!st || !st.installed) return null;
+  }
+  return load(lang);
+}
+
 // ---------- finding a word ----------
 /** Keys to try for a word, best first, and how common each word of the language's word list is (Bisaya). */
-async function candidates(word, lang) {
+export async function candidates(word, lang) {
   let tables = null;
   try { tables = await dictionaries(lang); } catch { /* no tables: spelling only */ }
   // the dictionary form found by the language's own word tables

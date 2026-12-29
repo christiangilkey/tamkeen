@@ -38,7 +38,7 @@ web app; storing, syncing and exporting exist twice (Python and mobile/src/js) a
 1. **One order, always.** First what this form is, in plain words, only when the card holds another form: "he, she or you
    (usted) wanted", "past of querer". Then a heading: "Irregular verb", "Feminine noun", "Verb, form I". Then the "at once"
    rows. The rest under More. Type, form and gender are read in the heading, not repeated as rows.
-2. **Irregular says how**, with the changed letters bold: "Irregular: yo form in -go, own past stem". A change of spelling
+2. **Irregular says how**, with the changed letters bold: "Irregular: ends in -go with I, past changes: tuv-". A change of spelling
    only (busqué, saqué) is called regular with a spelling change, as grammars do.
 3. **Unknown rows aren't shown.** Editing shows them empty, to fill in.
 4. **Kept apart.** Facts go in a field of their own (`grammar`, small JSON: the word, the kind, each fact with who said it: wiki, AI
@@ -50,7 +50,7 @@ web app; storing, syncing and exporting exist twice (Python and mobile/src/js) a
 7. **Credit:** "Wiktionary, CC BY-SA" under the facts.
 
 **How irregular is found (Spanish).** The file lists every form of a verb. The regular forms are built from the infinitive and
-compared; what differs names the pattern (e to ie, o to ue, e to i, -go, -zco, own past stem, future stem, participle). No list
+compared; what differs names the pattern (e to ie, o to ue, e to i, -go, -zco, a changed past (tuv-), future stem, participle). No list
 to keep by hand and no guess: a verb whose forms aren't in the file says nothing.
 
 ## The facts, by language
@@ -63,7 +63,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 
 | Kind | # | Field | Shown | Why a learner needs it | Comes from |
 |---|---|---|---|---|---|
-| Verb | 1 | Type | at once | Regular or not, first. Irregular says how: stem change, yo form in -go, own past stem. A change of spelling only (busqué) is still regular | by rule |
+| Verb | 1 | Type | at once | Regular or not, first. Irregular says how: e changes to ie, ends in -go with I, past changes to tuv-. A change of spelling only (busqué) is still regular | by rule |
 |  | 2 | Present | at once | yo; also he/she when the stem changes. Shows -go, -zco and the stem change | file |
 |  | 3 | Past | at once | yo and he/she: the strong pasts (tuve) and e to i (pidió) show only here | file |
 |  | 4 | Subjunctive | at once | Used in wishes, doubts and polite commands; the other persons follow from it | file |
@@ -83,10 +83,10 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | Plurals | at once | Both, with spelling changes (feliz, felices) | file |
 |  | 3 | Before a noun | at once | buen, gran, primer: only the few that have one | file |
 |  | 4 | Ser or estar | at once | When the meaning changes: es listo is clever, está listo is ready | AI or by hand |
-|  | 5 | Compared | under More | Only when irregular: mejor, peor, mayor, menor | file |
+|  | 5 | More, most | under More | Only when irregular: mejor, peor, mayor, menor | file |
 |  | 6 | Place | under More | When the place changes the meaning: un gran hombre, un hombre grande | AI or by hand |
 | Other words | 1 | What follows | at once | Joining words that take the subjunctive: para que, antes de que, aunque | AI or by hand |
-|  | 2 | Joins up as | at once | al, del, conmigo | by rule |
+|  | 2 | Made of | at once | al, del, conmigo | by rule |
 |  | 3 | How it's used | under More | One line on the mix-up learners make: por or para, muy or mucho | AI or by hand |
 
 ### Arabic and its dialects
@@ -100,7 +100,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 5 | Root | at once | Links the word to its family | file |
 |  | 6 | Type | at once | Weak, hollow or doubled roots change their letters: said only when so | by rule |
 |  | 7 | Goes with | at once | بحث عن, رغب في: changes the meaning, must be learned with the verb | AI or by hand |
-|  | 8 | Doer / done | under More | كاتب, مكتوب: common words of their own | Wiktionary page, not in the file yet |
+|  | 8 | The doer, the done | under More | كاتب, مكتوب: common words of their own | Wiktionary page, not in the file yet |
 |  | 9 | Command | under More | For everyday speech, dialects above all | by rule |
 | Noun | 1 | Plural | at once | Broken plurals can't be guessed. Learned with the singular from the start | file |
 |  | 2 | Gender | at once | Said clearly when the ending misleads: شمس is feminine, خليفة masculine | file |
@@ -108,10 +108,10 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 4 | Watch out | under More | Plurals of things count as feminine singular; words without tanwin | by rule |
 | Adjective | 1 | Feminine | at once | Must match its noun; أحمر, حمراء is not by rule | file |
 |  | 2 | Plural | at once | For people: كبار; for things the feminine singular | file |
-|  | 3 | Compared | at once | أكبر: bigger, biggest | file |
+|  | 3 | More, most | at once | أكبر: bigger, biggest | file |
 |  | 4 | Root | under More | Links the word to its family | file |
 | Other words | 1 | How it's used | at once | What follows it: أنّ and a noun, أنْ and a verb | AI or by hand |
-|  | 2 | Politeness | under More | Standard or which dialect, and the other's word | AI or by hand |
+|  | 2 | How formal | under More | Standard or which dialect, and the other's word | AI or by hand |
 
 ### German
 
@@ -121,7 +121,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | He / she | at once | er fährt: the vowel change shows here | file |
 |  | 3 | Past | at once | fuhr | file |
 |  | 4 | Past participle | at once | Shown as people say it: ist gefahren, hat gegeben | file |
-|  | 5 | Helper verb | at once | haben or sein: joined to the participle on the card | file |
+|  | 5 | Helped by | at once | haben or sein: joined to the participle on the card | file |
 |  | 6 | Splits up | at once | fängt … an: only when it splits | by rule |
 |  | 7 | Goes with | at once | With its case: warten auf + accusative, helfen + dative | AI or by hand |
 |  | 8 | With -self | under More | sich freuen | AI or by hand |
@@ -130,7 +130,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | Plural | at once | Can't be guessed: Häuser, Hunde, Frauen | file |
 |  | 3 | Genitive | under More | des Hauses | file |
 |  | 4 | Watch out | at once | der Herr, den Herrn: only the nouns that add -n | file |
-| Adjective | 1 | Compared | at once | With the superlative: besser, am besten; älter | file |
+| Adjective | 1 | More, most | at once | With the superlative: besser, am besten; älter | file |
 |  | 2 | Goes with | at once | stolz auf, zufrieden mit | AI or by hand |
 |  | 3 | Watch out | under More | dunkel, dunkle; hoch, hohe | by rule |
 | Other words | 1 | Takes | at once | mit + dative, für + accusative, in + both | Wiktionary page, not in the file yet |
@@ -143,7 +143,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Verb | 1 | Type | at once | Regular -er, -ir, -re, or irregular and how | by rule |
 |  | 2 | Present | at once | je and nous (nous when the stem changes) | file, form list |
 |  | 3 | Past participle | at once | With its helper: j'ai pris, je suis allé | file, form list |
-|  | 4 | Helper verb | at once | avoir or être | Wiktionary page, not in the file yet |
+|  | 4 | Helped by | at once | avoir or être | Wiktionary page, not in the file yet |
 |  | 5 | Subjunctive | at once | que je fasse | file |
 |  | 6 | Future | under More | Only when irregular: j'irai | file, form list |
 |  | 7 | Goes with | at once | penser à, parler de | AI or by hand |
@@ -156,9 +156,9 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | Before a noun | at once | bel, nouvel, vieil | file |
 |  | 3 | Plurals | under More | Only when not just -s | file |
 |  | 4 | Place | at once | Short common ones go before the noun | AI or by hand |
-|  | 5 | Compared | under More | meilleur, pire | file |
+|  | 5 | More, most | under More | meilleur, pire | file |
 | Other words | 1 | What follows | at once | pour que, bien que + subjunctive | AI or by hand |
-|  | 2 | Joins up as | at once | au, du, aux, des | by rule |
+|  | 2 | Made of | at once | au, du, aux, des | by rule |
 
 ### Italian
 
@@ -167,7 +167,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Verb | 1 | Type | at once | Regular, -isc- (capisco), or irregular and how | by rule |
 |  | 2 | Present | at once | io | file |
 |  | 3 | Past participle | at once | With its helper: ho preso, sono andato | file |
-|  | 4 | Helper verb | at once | avere or essere | file |
+|  | 4 | Helped by | at once | avere or essere | file |
 |  | 5 | Subjunctive | at once | che io faccia | file |
 |  | 6 | Past | under More | Read in books, spoken in the south | file |
 |  | 7 | Future | under More | Only when irregular: andrò | file, form list |
@@ -179,8 +179,8 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Adjective | 1 | Feminine | at once | Four endings or two (grande) | file |
 |  | 2 | Plurals | at once | bianchi, bianche | file |
 |  | 3 | Before a noun | at once | bel, quel, buon | by rule |
-|  | 4 | Compared | under More | migliore, peggiore | file |
-| Other words | 1 | Joins up as | at once | nel, della, sul | by rule |
+|  | 4 | More, most | under More | migliore, peggiore | file |
+| Other words | 1 | Made of | at once | nel, della, sul | by rule |
 |  | 2 | What follows | at once | benché, prima che + subjunctive | AI or by hand |
 
 ### Brazilian Portuguese
@@ -202,8 +202,8 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Adjective | 1 | Feminine | at once | bom, boa | file |
 |  | 2 | Plurals | at once | fácil, fáceis | file |
 |  | 3 | Ser or estar | at once | ser or estar when the meaning changes | AI or by hand |
-|  | 4 | Compared | under More | Only when irregular: melhor | file |
-| Other words | 1 | Joins up as | at once | no, da, pelo | by rule |
+|  | 4 | More, most | under More | Only when irregular: melhor | file |
+| Other words | 1 | Made of | at once | no, da, pelo | by rule |
 |  | 2 | What follows | at once | para que, embora + subjunctive | AI or by hand |
 
 ### Catalan
@@ -224,7 +224,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Adjective | 1 | Feminine | at once | blau, blava | file |
 |  | 2 | Plurals | at once | blaus, blaves | file |
 |  | 3 | Before a noun | under More | bon, before a noun | AI or by hand |
-| Other words | 1 | Joins up as | at once | al, del, pel | by rule |
+| Other words | 1 | Made of | at once | al, del, pel | by rule |
 |  | 2 | How it's used | under More | per or per a | AI or by hand |
 
 ### English
@@ -240,7 +240,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Noun | 1 | Countable | at once | Decides a, many and much. The learner's dictionaries mark every noun | Wiktionary page, not in the file yet |
 |  | 2 | Plural | at once | Only when irregular: children | file |
 |  | 3 | Goes with | under More | a reason for | AI or by hand |
-| Adjective | 1 | Compared | at once | better, best; happier; or with more | file |
+| Adjective | 1 | More, most | at once | better, best; happier; or with more | file |
 |  | 2 | Goes with | at once | good at, afraid of | AI or by hand |
 |  | 3 | Place | under More | asleep, alone: never before the noun | AI or by hand |
 | Other words | 1 | How it's used | at once | The mix-up learners make: since or for | AI or by hand |
@@ -249,8 +249,8 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 
 | Kind | # | Field | Shown | Why a learner needs it | Comes from |
 |---|---|---|---|---|---|
-| Verb | 1 | Aspect | at once | In plain words: going on or repeated; done once | file |
-|  | 2 | Aspect partner | at once | Verbs are learned in pairs | file |
+| Verb | 1 | Going on or done | at once | In plain words: going on or repeated; done once | file |
+|  | 2 | Its partner | at once | Verbs are learned in pairs | file |
 |  | 3 | Present | at once | я and ты with stress: from these two all forms and the stress pattern follow. For a perfective they mean the future | file, form list |
 |  | 4 | Past | at once | Only when irregular or the stress moves: шёл, шла | file, form list |
 |  | 5 | Takes | at once | помогать + dative, ждать + genitive | AI or by hand |
@@ -259,10 +259,10 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | Genitive | at once | Shows the pattern, the stress and a dropped vowel: день, дня | file |
 |  | 3 | Plural | at once | With stress: города | file |
 |  | 4 | Living or not | under More | Changes the accusative | file |
-|  | 5 | Plurals | under More | After many and five: лет, книг | file |
+|  | 5 | Genitive plural | under More | After many and five: лет, книг | file |
 | Adjective | 1 | Feminine | at once | With the neuter and plural when they are irregular | file, form list |
-|  | 2 | Compared | at once | лучше, дороже | file |
-|  | 3 | Before a noun | under More | готов, готова | file, form list |
+|  | 2 | More, most | at once | лучше, дороже | file |
+|  | 3 | Short form | under More | готов, готова | file, form list |
 | Other words | 1 | Takes | at once | без + genitive; в + two cases with two meanings | Wiktionary page, not in the file yet |
 
 ### Japanese
@@ -279,8 +279,9 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | How it's used | under More | Whether it makes a verb with する, or a polite お / ご form | AI or by hand |
 | Adjective | 1 | Type | at once | い-adjective or な-adjective: きれい is な | by rule |
 |  | 2 | Joined to a noun | at once | 静かな before a noun | file |
-|  | 3 | Past | at once | With the negative: 高かった, 高くない; いい, よかった | by rule |
-|  | 4 | As an adverb | under More | 早く | file |
+|  | 3 | Past | at once | 高かった; いい, よかった | by rule |
+|  | 4 | Negative | at once | 高くない | by rule |
+|  | 5 | How it's done | under More | 早く | file |
 | Other words | 1 | How it's used | at once | What it is joined to and what it marks | AI or by hand |
 
 ### Chinese
@@ -327,7 +328,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 6 | Subjunctive | under More | بکنم | by rule |
 | Noun | 1 | Plural | at once | ها works for all; ان and Arabic plurals: کتب | file |
 |  | 2 | How it's used | under More | The spoken form when it differs: خانه, خونه | AI or by hand |
-| Adjective | 1 | Compared | at once | بهتر, بهترین | file |
+| Adjective | 1 | More, most | at once | بهتر, بهترین | file |
 |  | 2 | Joined to a noun | under More | After its noun, joined by -e | by rule |
 | Other words | 1 | How it's used | at once | What follows, and the spoken form | AI or by hand |
 
@@ -344,7 +345,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 2 | Plural | at once | लड़के, किताबें, or unchanged | file, form list |
 |  | 3 | Before a small word | at once | Before में, को, से: लड़के, लड़कों | file, form list |
 | Adjective | 1 | Changes with the noun | at once | -ा changes (बड़ा, बड़े, बड़ी); others never | by rule |
-|  | 2 | Compared | under More | से बड़ा | by rule |
+|  | 2 | More, most | under More | से बड़ा | by rule |
 | Other words | 1 | Before a small word | at once | Postpositions change the noun before them | by rule |
 
 ### Tagalog
@@ -352,17 +353,17 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Kind | # | Field | Shown | Why a learner needs it | Comes from |
 |---|---|---|---|---|---|
 | Verb | 1 | Root | at once | kain in kumain | file |
-|  | 2 | Focus | at once | Which part of the sentence gets ang: the doer, the thing | file |
+|  | 2 | ang goes with | at once | Which part of the sentence gets ang: the doer, the thing | file |
 |  | 3 | Prefix or ending | at once | Tells the pattern | file |
 |  | 4 | Done | at once | kumain | file |
 |  | 5 | Doing | at once | kumakain | file |
 |  | 6 | Not yet begun | at once | kakain | file |
-|  | 7 | Other focus forms | under More | kainin | file |
+|  | 7 | With another ang | under More | kainin | file |
 | Noun | 1 | Root | under More | For words made with affixes | file |
 |  | 2 | Male / female | under More | Loans such as Pilipino, Pilipina | file |
 | Adjective | 1 | Joined to a noun | at once | na or -ng between it and the noun | by rule |
 |  | 2 | Plural | at once | magaganda | file |
-|  | 3 | Compared | under More | mas, pinaka-, napaka- | by rule |
+|  | 3 | More, most | under More | mas, pinaka-, napaka- | by rule |
 | Other words | 1 | How it's used | at once | ang, ng, sa forms | AI or by hand |
 
 ### Bisaya
@@ -370,12 +371,13 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Kind | # | Field | Shown | Why a learner needs it | Comes from |
 |---|---|---|---|---|---|
 | Verb | 1 | Root | at once | kaon in mokaon | by rule |
-|  | 2 | Focus | at once | Which part of the sentence gets ang | by rule |
+|  | 2 | ang goes with | at once | Which part of the sentence gets ang | by rule |
 |  | 3 | Not yet begun | at once | mokaon, the doer's form; its past beside it | file |
-|  | 4 | Other focus forms | at once | kan-on, gikaon | file |
-|  | 5 | Type | under More | A state, or something done to each other | file |
+|  | 4 | Done | at once | mikaon: the doer's past form | file |
+|  | 5 | With another ang | at once | kan-on, gikaon | file |
+|  | 6 | Type | under More | A state, or something done to each other | file |
 | Noun | 1 | How it's used | under More | Plural with mga; the verb made from it | AI or by hand |
-| Adjective | 1 | Compared | at once | mas, kaayo, pinaka- | by rule |
+| Adjective | 1 | More, most | at once | mas, kaayo, pinaka- | by rule |
 |  | 2 | Joined to a noun | at once | nga or -ng between it and the noun | by rule |
 | Other words | 1 | How it's used | at once | ang, sa, og forms | AI or by hand |
 
@@ -386,9 +388,9 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 | Verb | 1 | Needs an object | at once | Needs an object or not | AI or by hand |
 |  | 2 | Common endings | at once | The result word: นอนหลับ, มองเห็น | AI or by hand |
 |  | 3 | As a noun | under More | การ + verb | file |
-|  | 4 | Politeness | at once | กิน everyday, ทาน polite, รับประทาน formal | AI or by hand |
+|  | 4 | How formal | at once | กิน everyday, ทาน polite, รับประทาน formal | AI or by hand |
 | Noun | 1 | Measure word | at once | Needed to count: หมาสองตัว | file |
-|  | 2 | Politeness | under More | Everyday or formal | AI or by hand |
+|  | 2 | How formal | under More | Everyday or formal | AI or by hand |
 | Adjective | 1 | With 很 | at once | Works as a verb by itself, no เป็น; after its noun | by rule |
 |  | 2 | As a noun | under More | ความ + adjective | file |
 | Other words | 1 | How it's used | at once | Where it stands in the sentence | AI or by hand |
@@ -406,7 +408,7 @@ to keep by hand and no guess: a verb whose forms aren't in the file says nothing
 |  | 3 | Declension | at once | Tells the endings | file |
 | Adjective | 1 | Feminine | at once | bonus, bona, bonum | file |
 |  | 2 | Neuter | at once | bonum | file |
-|  | 3 | Compared | under More | melior, optimus | file |
+|  | 3 | More, most | under More | melior, optimus | file |
 | Other words | 1 | Takes | at once | ad + accusative, cum + ablative | Wiktionary page, not in the file yet |
 
 <!-- tables: end -->

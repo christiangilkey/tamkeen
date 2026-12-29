@@ -37,6 +37,8 @@ import { practise, practiseButton } from "../review/pronounce.js";
 import { cardScoring } from "./pronresult.js";
 import { wordTools } from "./wordtools.js";
 import { cardPicture } from "./cardpic.js";
+import { grammarNotes } from "./grammarnotes.js";
+import { ownNotes } from "../lexicon/grammarrecord.js";
 import { notesMic } from "./notesmic.js";
 import { otherSound } from "../micturn.js";
 import { offerFix } from "./fixit.js";
@@ -88,6 +90,7 @@ export function openWordEditor(el, v, deps) {
   const body = h(`<div class="vi-body">
     <div class="vi-pic" hidden></div>
     <div class="vi-adds" hidden></div>
+    <div class="vi-grammar" hidden></div>
     <div class="vi-note" data-note="notes" hidden><span class="vi-note-label">Grammar notes</span><div class="vi-note-text vi-edit" data-f="notes" role="button" tabindex="0" translate="no"></div></div>
     <div class="vi-note" data-note="memo" hidden><span class="vi-note-label">Memorization notes</span><div class="vi-note-text vi-edit" data-f="memo" role="button" tabindex="0" translate="no"></div></div>
     <div class="vi-tools" role="toolbar" aria-label="Tools for this word"></div>
@@ -120,6 +123,10 @@ export function openWordEditor(el, v, deps) {
   for (const f of Object.keys(lines)) lines[f].setAttribute("aria-label", t(EDIT_LABELS[f]));
   // The picture on the card's back (components/cardpic.js, prototype card_pictures): a tap changes it.
   cardPicture(body.querySelector(".vi-pic"), v, { onChange: (card) => changed(v, { picture: card.picture || "" }) });
+  // Its grammar facts, over the learner's own notes (components/grammarnotes.js, prototype grammar_notes).
+  const grammar = grammarNotes(body.querySelector(".vi-grammar"), v, { lang: () => v.language || studyLang() });
+  /** What the notes box shows and edits: the learner's own text (not the old automatic one the facts have replaced). */
+  const noteText = (field) => (field === "notes" ? ownNotes(v) : String(v[field] || ""));
   const isEditing = (field) => !!editing && editing.field === field;
 
   // ----- drawing -----
@@ -139,7 +146,7 @@ export function openWordEditor(el, v, deps) {
     for (const field of NOTES) {
       const block = body.querySelector(`[data-note="${field}"]`);
       if (isEditing(field)) { block.hidden = false; continue; }
-      const value = String(v[field] || "").trim();
+      const value = noteText(field).trim();
       block.hidden = !value;
       lines[field].textContent = value;
       lines[field].dir = "auto";
@@ -147,7 +154,7 @@ export function openWordEditor(el, v, deps) {
   }
   function paintAdds() {
     const adds = $(".vi-adds");
-    const missing = missingParts(v).filter((f) => !isEditing(f));
+    const missing = missingParts({ ...v, notes: ownNotes(v) }).filter((f) => !isEditing(f));
     adds.innerHTML = ADDS.filter(([f]) => missing.includes(f)).map(([f, label]) => {
       const add = `<button type="button" class="vi-add" data-add="${f}">${icon("plus", 14)}<span>${label}</span></button>`;
       // Beside "+ Sentence translation", "Generate": the learner's AI translates the sentence (the owner, 2026-11-27).
@@ -233,7 +240,7 @@ export function openWordEditor(el, v, deps) {
     editing = me;
     paintAdds();  // (its "+" link goes while it is being typed)
     me.ed = textBox(line, {
-      value: multiline ? String(v[field] || "") : editValue(v, field),
+      value: multiline ? noteText(field) : editValue(v, field),
       label: t(EDIT_LABELS[field]),
       multiline,
       focus: cursor,
@@ -252,7 +259,7 @@ export function openWordEditor(el, v, deps) {
         let change = null;
         if (save && multiline) {
           const value = typed.replace(/\s+$/, "");
-          change = value !== String(v[field] || "") ? { [field]: value } : null;
+          change = value !== noteText(field).replace(/\s+$/, "") ? { [field]: value } : null;
         } else if (save) change = editPayload(v, field, typed);
         const memoBefore = String(v.memo || "");
         if (change) saveChange(change);
@@ -286,8 +293,8 @@ export function openWordEditor(el, v, deps) {
       late: (put) => {
         if (v.deleted) return;
         if (isEditing(field)) { editing.ed.box.value = put(editing.ed.box.value); editing.ed.box.dispatchEvent(new Event("input")); return; }
-        const value = put(String(v[field] || "")).replace(/\s+$/, "");
-        if (value === String(v[field] || "")) return;
+        const value = put(noteText(field)).replace(/\s+$/, "");
+        if (value === noteText(field)) return;
         saveChange({ [field]: value });
         if (!closed) paint();
       },
@@ -372,6 +379,7 @@ export function openWordEditor(el, v, deps) {
     if (editing) editing.ed.close(true);
     otherSound();
     tools.close();
+    grammar.close();
     closed = true;
     clearTimeout(savedTimer);
     stopHolding();

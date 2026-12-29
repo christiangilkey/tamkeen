@@ -383,6 +383,13 @@ const SHARED = [
   "js/picturecheck.js",
   "js/vendor/picturecheck",
   "js/picturebatch.js",
+  // Grammar notes (prototype grammar_notes)
+  "js/grammarfields.js",
+  "js/grammarwiki.js",
+  "js/grammarai.js",
+  "js/grammarfill.js",
+  "js/components/grammarnotes.js",
+  "js/components/grammarsheet.js",
   "js/picturereview.js",                // (Check my pictures: prototype picture_review)
   "js/components/picturereview.js",
   "js/components/cardpic.js",

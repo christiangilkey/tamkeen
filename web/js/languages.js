@@ -260,11 +260,22 @@ function markMeaning(translation, meaning) {
   return `${translation.slice(0, from)}⟦${translation.slice(from, to)}⟧${translation.slice(to)}`;
 }
 
+// The notes vocabFromDefinition wrote lately, and what of each the grammar facts don't say: so that Grammar notes
+// (grammarwiki.js) knows for sure that a new card's notes are this text and not the learner's own.
+const autoWritten = new Map();
+function keepAutoNotes(notes, rest) {
+  autoWritten.delete(notes);
+  autoWritten.set(notes, rest);
+  if (autoWritten.size > 300) autoWritten.delete(autoWritten.keys().next().value);
+}
+/** What is left of automatic notes `notes` beside the facts ("" for nothing), or null when they weren't written here. */
+export const takeAutoNotes = (notes) => (autoWritten.has(notes) ? autoWritten.get(notes) : null);
+
 /** What to store when a looked-up word is saved to vocab (`def` is the AI's answer, or null).
  * Arabic keeps the fully vowelled spelling as the word itself; other languages keep the word as
  * written and note how it is read. `translation` is the sentence in the learner's own language
  * with ⟦ ⟧ around the part that renders the word: the front of the word's Anki card. */
-export function vocabFromDefinition(def, word, code) {
+export function vocabFromDefinition(def, word, code, { keep = true } = {}) {
   if (!def) return { text: word, meaning: "", notes: "", translation: "" };
   const L = langInfo(code);
   const vowelled = code === "ar" && def.vocalized;
@@ -280,6 +291,7 @@ export function vocabFromDefinition(def, word, code) {
     def.save_gloss && def.save_gloss !== def.meaning && def.save_gloss,
     def.pos, def.dialect_note,
   ].filter(Boolean).join(" · ");
+  if (keep && notes) keepAutoNotes(notes, [def.save_gloss && def.save_gloss !== def.meaning && def.save_gloss, def.dialect_note].filter(Boolean).join(" · "));
   const plain = def.sentence_translation || "";
   const translation = def.translation_marked || markMeaning(plain, def.meaning || "") || plain;
   // (A misheard word is saved as the word that was said. `save_folders`: the folders the word popup's Save was told to

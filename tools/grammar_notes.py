@@ -1,4 +1,4 @@
-"""Write the tables of docs/GRAMMAR-NOTES.md from the one table of Grammar notes, web/js/grammarfields.js.
+"""Write the tables of GRAMMAR-NOTES.md from the one table of Grammar notes, web/js/grammarfields.js.
 
     python tools/grammar_notes.py          write them
     python tools/grammar_notes.py --check  say whether they are up to date (exit code 1 when not)
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "web" / "js" / "grammarfields.js"
-DOC = ROOT / "docs" / "GRAMMAR-NOTES.md"
+DOC = ROOT / "GRAMMAR-NOTES.md"
 START, END = "<!-- tables: start (tools/grammar_notes.py) -->", "<!-- tables: end -->"
 NAMES = {"es": "Spanish", "ar": "Arabic and its dialects", "de": "German", "fr": "French", "it": "Italian",
          "pt": "Brazilian Portuguese", "ca": "Catalan", "en": "English", "ru": "Russian", "ja": "Japanese",

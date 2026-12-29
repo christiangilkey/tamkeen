@@ -4062,6 +4062,53 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vi-note { display: flex; flex-direction: column; gap: var(--s-4); }
 .vi-note-label { font-size: var(--fs-12); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .vi-note-text { font-size: var(--fs-16); line-height: var(--lh-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A card's grammar facts (components/grammarnotes.js, prototype grammar_notes): plain on the card, a thin line between rows. */
+.gn { display: flex; flex-direction: column; gap: var(--s-8); text-align: start; }
+.gn[hidden] { display: none; }
+.gn p, .gn h4, .gn dl, .gn dd { margin: 0; }
+.gn-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.gn-btn, .gn-btn.gn-btn:hover:not(:disabled) { border: 0; background: none; color: var(--teal); }
+.gn-btn { min-height: 44px; padding: 0 var(--s-4); gap: var(--s-8); font-size: var(--fs-16); font-weight: 600; }
+.gn-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.gn-edit { font-size: var(--fs-14); }
+.gn-plain { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-text); color: var(--ink); overflow-wrap: anywhere; }
+.gn-of, .gn-why, .gn-note, .gn-ask { font-size: var(--fs-16); line-height: var(--lh-text); color: var(--ink-2); overflow-wrap: anywhere; }
+.gn-title h4 { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-text); color: var(--ink); }
+.gn-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-12); align-items: baseline; padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.gn-row dt { font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); overflow-wrap: anywhere; }
+.gn-row dt small { display: block; font-size: var(--fs-12); }
+.gn-row dd { min-width: 0; font-size: var(--fs-20); line-height: var(--lh-text); color: var(--ink); overflow-wrap: anywhere; }
+.gn-value { unicode-bidi: isolate; }
+.gn-value b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.gn-remark { font-family: var(--ui-font); font-size: var(--fs-14); color: var(--ink-2); }
+.gn-remark:not(:only-child) { margin-inline-start: var(--s-4); }
+.gn-remark:only-child { font-size: var(--fs-16); color: var(--ink); }
+.gn-ai { margin-inline-start: var(--s-8); font-family: var(--ui-font); font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); }
+.gn-acts { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-16); }
+.gn-foot { font-size: var(--fs-12); color: var(--ink-2); }
+.gn-foot a { color: inherit; text-decoration: underline; }
+.gn-choices { flex-direction: column; }
+.gn-choice { flex-direction: column; align-items: flex-start; gap: 0; min-height: 52px; padding: var(--s-8) var(--s-12); border: 0; background: var(--surface-2); color: var(--ink); text-align: start; white-space: normal; }
+.gn-choice b { font-size: var(--fs-20); }
+.gn-choice span { font-size: var(--fs-14); font-weight: 400; color: var(--ink-2); }
+.gn-form-edit { display: flex; flex-direction: column; gap: var(--s-12); }
+.gn-field { display: flex; flex-direction: column; gap: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.gn-field input { width: 100%; min-height: 44px; font-size: var(--fs-16); }
+/* Filling in many cards (components/grammarsheet.js) */
+.gs { display: flex; flex-direction: column; gap: var(--s-12); }
+.gs p { margin: 0; }
+.gs-plan { display: flex; flex-direction: column; }
+.gs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s-12); min-height: 48px; padding: var(--s-4) 0; font-size: var(--fs-16); }
+.gs-plan .gs-row { border-top: 1px solid var(--line); }
+.gs-row > strong { text-align: end; }
+.gs-row > small { grid-column: 1 / -1; font-size: var(--fs-14); color: var(--ink-2); }
+.gs-row select { max-width: 200px; min-height: 44px; }
+.gs-ai { margin-top: 0; justify-content: space-between; font-size: var(--fs-16); color: var(--ink); }
+.gs-hint { font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.gs-count { font-size: var(--fs-26); font-weight: 700; }
+.gs-go, .gs-acts button { min-height: 48px; }
+.gs-acts { display: flex; gap: var(--s-12); }
+.gs-acts button { flex: 1; }
 /* The microphone in the notes boxes (components/notesmic.js, prototype notes_mic): a review card's back, a word opened on
    the Vocab list, Add words. A plain line icon inside the box's end, always level with its first line; the text keeps clear
    of it. (Its side is the app's, not the text's: an Arabic note in an English app must not run under it.) */
