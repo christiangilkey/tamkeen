@@ -61,7 +61,7 @@ import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight } from "./battlecard.js";
-import { artPx, clearSpot, sealsOf, newCardShow, smallSize } from "./papyruscard.js";
+import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { ART_PX, cardsLoaded, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
@@ -2860,12 +2860,17 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
   }
   function placeFloats() {
-    const now = performance.now();
+    const now = performance.now(), box = SHOWS && SHOWS.on() ? SHOWS.box() : null; // (the small card over your creature: no word lies on it)
+    const per = box && floats.length ? viewport.w / ($(".lb-floats").clientWidth || viewport.w) : 1;
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       if (now > f.until) { f.el.remove(); floats.splice(i, 1); continue; }
-      f.el.style.left = `${((f.x - drawn.x) / viewport.w) * 100}%`;
-      f.el.style.top = `${((f.y - drawn.y) / viewport.h) * 100}%`;
+      if (box) {
+        f.size ||= { w: f.el.offsetWidth, h: f.el.offsetHeight };
+        f.off = wordSpot(f.x, f.y, f.size.w * per, f.size.h * per, box, { x: drawn.x, w: viewport.w }, f.off);
+      }
+      f.el.style.left = `${((f.x + (f.off ? f.off.dx : 0) - drawn.x) / viewport.w) * 100}%`;
+      f.el.style.top = `${((f.y + (f.off ? f.off.dy : 0) - drawn.y) / viewport.h) * 100}%`;
     }
   }
   let bannerTimer = 0;

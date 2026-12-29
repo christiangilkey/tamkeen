@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, fanSpot, lastCard, newCardShow, placeOf, tintOf, turnAt, turnFrame } from "../../web/js/game/papyruscard.js";
+import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, fanSpot, lastCard, newCardShow, placeOf, tintOf, turnAt, turnFrame, WORD_RISE, wordSpot } from "../../web/js/game/papyruscard.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
 import { GLOW, swapOf, tornAt } from "../../web/js/game/cardart.js";
 import { scaleOf, sheetOf } from "../../web/js/game/cardpaper.js";
@@ -185,6 +185,19 @@ test("less movement: no flying, no sparks, and it is over sooner", async () => {
   await go(SHOW.fade - 60);
   assert.equal(await settled(m.done), true);
   show.close();
+});
+
+test("the battlefield's words keep beside the small card, or under it, never on it", () => {
+  const view = { x: 0, w: 260 }, box = { x: 110, y: 40, w: 39, h: 51 };
+  const lies = (x, y, w, h, s) => x + s.dx - w / 2 < box.x + box.w && x + s.dx + w / 2 > box.x && y + s.dy - h / 2 - WORD_RISE < box.y + box.h && y + s.dy + h / 2 > box.y;
+  for (const w of [40, 90, 180]) for (let x = 60; x <= 200; x += 10) for (let y = 30; y <= 120; y += 10) assert.ok(!lies(x, y, w, 14, wordSpot(x, y, w, 14, box, view)), `${w} ${x} ${y}`);
+  assert.deepEqual(wordSpot(30, 60, 40, 14, box, view), { dx: 0, dy: 0 }); // (a word clear of it stays where it is)
+  assert.ok(wordSpot(125, 60, 60, 14, box, view).dx < 0 && wordSpot(135, 60, 60, 14, box, view).dx > 0); // (the nearer side)
+  assert.ok(wordSpot(130, 60, 200, 14, box, view).dy > 0); // (no room at either side: under it)
+  const went = wordSpot(125, 60, 60, 14, box, view);
+  assert.equal(wordSpot(125, 60, 60, 14, box, view, went), went); // (no hopping about)
+  assert.equal(wordSpot(125, 60, 60, 14, null, view, went), went); // (nor back once the card is gone)
+  assert.match(LIVE, /f\.off = wordSpot\(/);
 });
 
 test("the small card stays on the picture, and goes under every warning", () => {
