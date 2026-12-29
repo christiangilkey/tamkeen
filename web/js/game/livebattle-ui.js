@@ -70,6 +70,7 @@ import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./p
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
+import { cardMarks } from "./cardmarks.js";
 import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
@@ -2679,6 +2680,7 @@ export function runLiveBattle(setup, vocab) {
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
+  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el) : null; // (prototype card_marks: too far, asks a card, how far until then)
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
@@ -2728,7 +2730,10 @@ export function runLiveBattle(setup, vocab) {
       }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
+      if (marks && s.inRange === false && !fin && s.ready) { cd.textContent = mv.power > 0 ? String(s.power ?? mv.power) : ""; m.btn.classList.remove("says"); sayFit(m.btn, cd); } // (the mark says it, over the picture)
+      if (marks && fin) cd.textContent = t("Finish");
     }
+    if (marks) marks.paint(moveEls, v, { own: CARDS || (ADV && feature("adv_cards")), nobody: !!(v.foe && v.foe.none) && !(v.adv && v.adv.foes.some((f) => !f.hidden && !f.leaving && Math.abs(f.x - v.me.x) < 170 && Math.abs(f.y - v.me.y) < 150)) });
   }
 
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two

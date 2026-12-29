@@ -28,6 +28,7 @@ import { addReadings } from "../lexicon/readings.js";
 import { getGame, reward, rollCard, trackStudy } from "../game/game.js";
 import { BOSS_TIER, DUE_LUCK, EPIC, GOLDEN_LUCK, GOLDEN_MS, STREAK_STEPS, TIERS, golden, isBoss, lootState, luckFor } from "../game/loot.js";
 import { centreSlot, cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
+import { calmFinds } from "../game/calmfinds.js";
 import { clock as luckClock, openLuck } from "../game/luck.js";
 import { gameOn } from "../components/gameswitch.js";
 import { icon as gameIcon } from "../game/render.js";
@@ -388,6 +389,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   const finds = TIERS.map(() => 0);  // what this session's rolls found, by tier
   let carryMs = 0;                   // the time already spent on a card whose answer was taken back
   let showing = null;                // a big reveal in progress: the next card waits for it
+  let quiet = null;                  // (prototype calm_finds: what was found shows beside the card and holds nothing up: game/calmfinds.js)
   // What an answer earned is shown in the one place on a card that is always empty: its top corner on the far
   // side from the status badge, level with the badge (the owner: "so they do not cover any information on the
   // screen"). One chip at a time, each after the last. Turning the card puts them all away: the back has no
@@ -1369,6 +1371,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
     // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
     card.style.visibility = "hidden";
+    if (told.quietly && !closed) told.quietly();
     if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
       showing = reveal(lootHost, lucky, { ...(bigSlot() || {}) });
       await showing;
@@ -1497,6 +1500,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** A roll has started a Golden hour: the table turns gold and the top bar's chip counts it down (what says
    * so in words is one of chipsFor's). */
   function goldenHour() {
+    if (feature("calm_finds")) { paintLuck(); return; }
     const r = el.getBoundingClientRect();
     burst(r.width / 2, r.height * 0.3, 60, ["#ffb11f", "#ffe9a8", "#ffd54a", "#ffffff"], 320);
     SOUND.cheer();
@@ -1511,6 +1515,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    *         show it on}: a run of right answers, a Golden hour begun, the day's cards cleared
    */
   function chipsFor(remembered, earned, lucky) {
+    if (feature("calm_finds")) return { big: false, main: null, more: [], quietly: () => (quiet = quiet || calmFinds(el)).find(lucky, earned && earned.xp) };
     const xp = earned && earned.xp ? t("+{0} XP", earned.xp) : "";
     const note = (art, name, text, colour, more = {}) => (place) => notice(lootHost, { art, name, text, colour, ...more, ...place });
     const out = { big: !!(lucky && lucky.rolled && lucky.tier >= EPIC), main: null, more: [] };
