@@ -445,31 +445,32 @@ body.in-player:has(.player.yt) .topbar { display: none; }
    same black bar, directly under them (it may not be drawn over YouTube's player, so the video
    gets shorter while it is open). player.js docks it there; see wordbubble.js. */
 .player.yt .word-bubble.docked {
-  position: static; width: auto; flex: none; max-height: min(40vh, 360px);
+  position: static; width: auto; flex: none; max-height: clamp(min(220px, 60vh), 40vh, 360px);
   border: 0; border-top: 1px solid var(--media-line-2); border-radius: 0; box-shadow: none; animation: none;
   padding: var(--s-8) var(--s-16) var(--s-12); background: var(--media-1); color: var(--media-ink);
   --surface: var(--media-1); --surface-2: var(--media-3); --ink: var(--media-ink); --ink-2: var(--media-ink-2); --line: var(--media-line);
 }
 
-/* ---------- word popup: heading and buttons row pinned, everything between them scrolls ----------
-   The whole popup scrolls as one card (the owner, 2026-11-25: "just have the entire pop-up card scrollable"), while its
-   heading (the word, where the meaning came from, ✕) stays at the top and its row of buttons (Word, Sentence,
-   Continue, Save) at the bottom. Everything between them (the misheard-word pill, the definition, what the lookup
-   earned) scrolls together and is never squeezed away: before, only the definition scrolled, and in a short popup (a
-   reel's, a phone's under a YouTube video) a long selection's heading and the line of points took all the room, so no
-   definition showed at all. A long selection's heading is cut to two lines (app.css). */
-.word-bubble { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+/* ---------- word popup: what it says on top, its buttons under it, each scrolling by itself ----------
+   The owner, 2026-12-28: "they should scroll separately ... I should still be able to scroll the bottom part. Because as
+   of right now, I have no way of like actually clicking save". The upper part (.wb-main) is one card that scrolls, its
+   heading (the word, where the meaning came from, ✕) staying at its top: the misheard-word pill, the definition and what
+   the lookup earned, never squeezed away one by one (the owner, 2026-11-25: "just have the entire pop-up card
+   scrollable"). The lower part (Word, Sentence, Continue, Save…) is always there whole: only the upper part gives way,
+   down to a few lines (--wb-lines: wordbubble.js), and in a window too low even for that the buttons scroll too.
+   Where the popup stands and how high it may be: popupplace.js. */
+.word-bubble { display: flex; flex-direction: column; overflow: hidden; }
 .word-bubble[hidden] { display: none; }
-.word-bubble > .wb-head, .word-bubble > .wb-actions { flex: none; position: sticky; z-index: 1; background: var(--surface); }
-/* (held at the popup's inner edge: its own colour painted over the popup's padding beyond them, so no text shows
-   through there as it scrolls by) */
-.word-bubble > .wb-head { top: 0; box-shadow: 0 -16px 0 var(--surface); }
-.word-bubble > .wb-head:has(.wb-phrase.open) { position: static; } /* (a whole long selection: it scrolls away) */
-.word-bubble > .wb-body { flex: 1 0 auto; }  /* (as tall as it is: the popup scrolls, not the definition alone) */
-.word-bubble > .wb-actions { bottom: 0; margin-top: auto; box-shadow: 0 16px 0 var(--surface); }
-/* The "Explain words with" menu keeps its full height (the definition under it gives way), so a short
-   popup on a phone doesn't squash it down to its first choice; a very short one scrolls the menu. */
-.word-bubble > .wb-srcmenu { flex: 0 0 auto; max-height: 75%; overflow-y: auto; overscroll-behavior: contain; }
+.word-bubble.wb-over { position: fixed; }
+.wb-main, .word-bubble > .wb-actions { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--s-16)); padding-inline: var(--s-16); }
+.wb-main { display: flex; flex-direction: column; flex: 0 9999 auto; min-height: var(--wb-lines, 0px); scroll-padding-top: var(--s-64); }
+.word-bubble > .wb-actions { flex: 0 1 auto; min-height: 44px; margin-bottom: calc(-1 * var(--s-4)); padding-bottom: var(--s-4); scroll-padding-block: var(--s-4); }
+.wb-main > .wb-head { flex: none; position: sticky; top: 0; z-index: 1; background: var(--surface); }
+.wb-main > .wb-head:has(.wb-phrase.open), .wb-low > .wb-main > .wb-head { position: static; } /* (a whole long selection, or hardly any room: it scrolls away) */
+.wb-low > .wb-main { scroll-padding-top: 0; }
+.wb-main > .wb-body { flex: none; }
+/* The "Explain words with" menu keeps its full height: it scrolls with the rest of the upper part. */
+.wb-main > .wb-srcmenu { flex: none; }
 @media (max-width: 640px) {
   /* Phone, in a player: the popup stops just above the play controls, which stay in reach, so
      its buttons row rests right on top of them. player.js sets --dock-bottom. */

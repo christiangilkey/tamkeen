@@ -2895,6 +2895,11 @@
   "f": "web/js/components/addsheet.js"
  },
  {
+  "id": "ce506541",
+  "k": "Paste a YouTube link",
+  "f": "web/js/components/addsheet.js"
+ },
+ {
   "id": "d8228da5",
   "k": "Netflix, Prime Video and Disney+. Coming soon.",
   "f": "web/js/components/addsheet.js"
@@ -8580,6 +8585,16 @@
   "f": "web/js/components/dlitips.js"
  },
  {
+  "id": "af741c28",
+  "k": "Start with your first 50 words",
+  "f": "web/js/components/doorspage.js"
+ },
+ {
+  "id": "4f9be057",
+  "k": "Content",
+  "f": "web/js/components/doorspage.js"
+ },
+ {
   "id": "3d880774",
   "k": "Translation under each line (D)",
   "f": "web/js/components/dualline.js"
@@ -11965,11 +11980,6 @@
   "f": "web/js/components/livehelper.js"
  },
  {
-  "id": "31ed1264",
-  "k": "No ideas this time. They come again when your AI speaks.",
-  "f": "web/js/components/livehelper.js"
- },
- {
   "id": "0e768ec9",
   "k": "Your AI didn't answer ({0}), so these are Tamkeen's own ideas.",
   "f": "web/js/components/livehelper.js"
@@ -14892,6 +14902,11 @@
  {
   "id": "bc8c4128",
   "k": "Your words: {0}",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "31ed1264",
+  "k": "No ideas this time. They come again when your AI speaks.",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -19123,6 +19138,31 @@
   "id": "928a6947",
   "k": "DLI decks are in Content → Words while you study a DLI language.",
   "f": "web/js/dliwords.js"
+ },
+ {
+  "id": "b048378e",
+  "k": "Learn",
+  "f": "web/js/doors.js"
+ },
+ {
+  "id": "d91ebf58",
+  "k": "Watch",
+  "f": "web/js/doors.js"
+ },
+ {
+  "id": "7a817196",
+  "k": "Speak",
+  "f": "web/js/doors.js"
+ },
+ {
+  "id": "ebdb49e1",
+  "k": "From your class",
+  "f": "web/js/doors.js"
+ },
+ {
+  "id": "e6ccc0fd",
+  "k": "Favourites",
+  "f": "web/js/doors.js"
  },
  {
   "id": "a2211902",
@@ -41475,11 +41515,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "e6ccc0fd",
-  "k": "Favourites",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "4019c5e2",
   "k": "Add podcasts with the + button below.",
   "f": "web/js/pages/library.js"
@@ -41542,6 +41577,11 @@
  {
   "id": "c80a1cbd",
   "k": "Add audio of your own with the + button below.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "3f45278a",
+  "k": "Add something with the + button below.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -41660,6 +41700,11 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "d7decf1a",
+  "k": "Filter",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "d699a922",
   "k": "Check for new episodes and sync with Google Drive",
   "f": "web/js/pages/library.js"
@@ -41672,11 +41717,6 @@
  {
   "id": "5cef38c0",
   "k": "What to show, and in what order",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "d7decf1a",
-  "k": "Filter",
   "f": "web/js/pages/library.js"
  },
  {
@@ -41705,11 +41745,6 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "ce506541",
-  "k": "Paste a YouTube link",
-  "f": "web/js/pages/library.js"
- },
- {
   "id": "8e053003",
   "k": "Which Arabic to learn",
   "f": "web/js/pages/library.js"
@@ -41732,6 +41767,11 @@
  {
   "id": "aa5cbdeb",
   "k": "Paste a YouTube link first.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "45c6c45a",
+  "k": "Find a video or paste a link",
   "f": "web/js/pages/library.js"
  },
  {
@@ -42055,8 +42095,13 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "d91ebf58",
-  "k": "Watch",
+  "id": "20c7c552",
+  "k": "Ready",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "1e3a826a",
+  "k": "Sound saved on this computer",
   "f": "web/js/pages/library.js"
  },
  {
@@ -42112,6 +42157,11 @@
  {
   "id": "651e956c",
   "k": "Tap the heart at the top of anything you play or read, and it is kept here: reels, videos, podcasts, books, Movies/TV, webpages and your own files.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "9a38d620",
+  "k": "Tap the heart at the top of anything you play or read, and it is kept here.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -42282,6 +42332,66 @@
  {
   "id": "86995b1f",
   "k": "Drop videos, audio, or a lesson's PDF or Word file here.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "1157046e",
+  "k": "What you last played or read waits here. With nothing started yet, it is your next common word.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "7b52603b",
+  "k": "What would you like to do?",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "d59fa88f",
+  "k": "Learn has words and grammar. Watch, Listen and Read have your videos, podcasts, books and webpages. Speak is conversation practice. Your own files and favourites are below them.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "1a245ff2",
+  "k": "What your teacher shares with you, and your course.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "55e5053d",
+  "k": "One kind at a time",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "46708c20",
+  "k": "Tap a name to see only that kind.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "b7919862",
+  "k": "Show only some of the list, change its order, find a title, or tick several at once.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "2184b0c4",
+  "k": "Ready to read along?",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "6e549084",
+  "k": "Ready means its words are here to read and tap. If it says Transcribe, press it and Tamkeen writes them down first.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "1cec886b",
+  "k": "Test yourself, share, mark as finished, keep as a favourite, move or delete.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "5f5aaa66",
+  "k": "Add something new to learn from.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "829d1abf",
+  "k": "Help and sync are in here.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -47907,11 +48017,6 @@
  {
   "id": "398ed329",
   "k": "Games",
-  "f": "web/js/tabnames.js"
- },
- {
-  "id": "4f9be057",
-  "k": "Content",
   "f": "web/js/tabnames.js"
  },
  {

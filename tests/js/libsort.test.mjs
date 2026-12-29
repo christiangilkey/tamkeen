@@ -130,7 +130,7 @@ test("the chips' counts: what is in progress and new is not finished", () => {
 test("“Read” for a finished page or book is its own key, not the Read button's command (es Leído, not Leer)", () => {
   const lib = src("web/js/pages/library.js");
   assert.match(lib, /const readDone = \(\) => \{ const s = t\("Read \(finished\)"\); return s === "Read \(finished\)" \? "Read" : s; \};/);
-  assert.match(lib, /const doneWord = \(k\) => \(\["pages", "books"\]\.includes\(k\) \? readDone\(\) :/);
+  assert.match(lib, /const doneWord = \(k\) => \(\["pages", "books", "read"\]\.includes\(k\) \? readDone\(\) :/);
   for (const [code, word] of [["es", "Leído"], ["ar", "تمت القراءة"], ["de", "Gelesen"], ["fr", "Lu"]]) {
     const d = JSON.parse(src(`web/i18n/${code}.json`));
     assert.equal(d["Read (finished)"], word, code);

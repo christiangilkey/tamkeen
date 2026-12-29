@@ -44,6 +44,7 @@ import { courseWords, tappable } from "./coursewords.js";
 
 const SHOWN_LINES = 40;           // lines of the AI's speech kept on the screen
 const QUIET_CUT_MS = 650;         // a pause this long after speech ends a piece (so words aren't cut in half)
+const IDEAS_MS = 8000;            // an answer about what to say next is waited for this long, then Tamkeen's own ideas come
 const MIN_MS = PIECE_SECONDS * 500, MAX_MS = PIECE_SECONDS * 1500;
 
 /** A phone or tablet? (Then the AI is on another device: a phone can't listen to an app behind it.) */
@@ -227,6 +228,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   ideaNote.textContent = WAITING;
   function showIdeas(ideas) {
     const ul = $(".lvh-idealist");
+    ul.style.minHeight = `${Math.max(parseFloat(ul.style.minHeight) || 0, ul.offsetHeight)}px`; // (what is under it stays put)
     ul.innerHTML = "";
     for (const i of ideas) {
       const li = h(`<li class="lvh-idea"><span class="lvh-kind" aria-hidden="true">${icon(i.kind === "question" ? "question" : i.kind === "focus" ? "target" : i.kind === "help" ? "words" : "speak", 20)}</span><span class="cp-row-text"><span class="lvh-say"></span><small></small></span></li>`);
@@ -242,7 +244,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   let turn = 0;
   function builtIn(why = "") {
     const got = offlineIdeas({ lang, variety, topic: topicNow, heard, focus, turn: turn++ });
-    if (got.ideas.length) showIdeas(got.ideas);
+    showIdeas(got.ideas); // (also when there are none: the ones for an older line don't stay)
     const tip = got.tip ? t("Try to use: {0}", got.tip) : "";
     ideaNote.textContent = [why, got.ideas.length ? tip : WAITING].filter(Boolean).join(" ");
   }
@@ -251,19 +253,23 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     if (aiOff) { builtIn(); return; }
     if (asking) { again = true; if (pending) { pending.classList.remove("pending"); tappable(pending, lang, { source: t("Live helper") }); keepLines(fresh); } return; }
     asking = true;
+    if (!mixed) showIdeas([]); // (they were for the line before; a mixed piece may be the learner reading one of them out)
     ideaNote.textContent = t("Thinking of what you could say…");
     try {
       const prompt = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic: topicNow, heard, fresh, mixed, focus });
-      const answer = cleanHelp(await askAi(prompt));
+      const answer = cleanHelp(await inTime(askAi(prompt), IDEAS_MS));
+      if (closed) return;
       if (pending) {
         pending.remove();
         if (answer.partner) { addLine(answer.partner); keepLines(answer.partner); }
       }
       if (answer.ideas.length) { showIdeas(answer.ideas); ideaNote.textContent = ""; }
-      else ideaNote.textContent = t("No ideas this time. They come again when your AI speaks.");
+      else if (mixed && !answer.partner) ideaNote.textContent = ""; // (only the learner was heard: the ideas still fit)
+      else builtIn();
     } catch (e) {
+      if (closed) return;
       if (pending) { pending.classList.remove("pending"); tappable(pending, lang, { source: t("Live helper") }); keepLines(fresh); }
-      builtIn(t("Your AI didn't answer ({0}), so these are Tamkeen's own ideas.", (e && e.message) || t("no answer")));
+      builtIn(t("Your AI didn't answer ({0}), so these are Tamkeen's own ideas.", (e && e.kind !== "slow" && e.message) || t("no answer")));
     } finally {
       asking = false;
       if (again && !closed) { again = false; suggest({ fresh: "", mixed: false }); }

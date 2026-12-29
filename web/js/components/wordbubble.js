@@ -17,6 +17,7 @@ import { folderState, hasFolders, lastFolder, pickFolder } from "./savefolder.js
 import { feature } from "../prototype.js";
 import { tipShown, wordTip } from "./firsttips.js";
 import { teacherNote } from "../classnotes.js";
+import { placePopup, popupRoom, tallest } from "../popupplace.js";
 
 // ----- what happens after a tapped word has played: pause there, or keep playing -----
 // One choice for the whole app, remembered on this device. Pausing is how it has always worked.
@@ -66,6 +67,42 @@ export function pauseSwitch(onChange) {
   return b;
 }
 
+/** What is seen of the window: less of it with a phone's keyboard up. */
+function seenWindow() {
+  const v = window.visualViewport;
+  const all = { left: 0, top: 0, right: document.documentElement.clientWidth || window.innerWidth, bottom: window.innerHeight };
+  return v && v.scale <= 1.01 ? { ...all, top: v.offsetTop, bottom: Math.min(all.bottom, v.offsetTop + v.height) } : all;
+}
+/** The boxes round `host` (and itself) that cut off or scroll what goes past them. */
+function clipsRound(host) {
+  const out = [];
+  for (let p = host; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if (s.overflowX !== "visible" || s.overflowY !== "visible") out.push(p.getBoundingClientRect());
+  }
+  return out;
+}
+/** Scrolling over the popup scrolls the popup's part under it and nothing else: at that part's end, or on a part with
+ *  nothing to scroll, the page behind stays where it is. And Page Down, Page Up or a space on one of its buttons isn't the page's. */
+function keepScroll(el) {
+  const stays = (target, by) => {
+    for (let p = target; p && p !== el.parentNode; p = p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) continue;
+      if (by < 0 ? p.scrollTop > 0 : p.scrollTop + p.clientHeight < p.scrollHeight - 1) return false;
+    }
+    return true;
+  };
+  el.addEventListener("wheel", (e) => { if (!e.ctrlKey && e.deltaY && stays(e.target, e.deltaY)) e.preventDefault(); }, { passive: false });
+  let y = 0;
+  el.addEventListener("touchstart", (e) => { y = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (e.touches.length !== 1 || !e.cancelable) return;
+    const by = y - e.touches[0].clientY;
+    if (by && stays(e.target, by)) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener("keydown", (e) => { if (["PageUp", "PageDown", " "].includes(e.key)) e.stopPropagation(); });
+}
+
 /**
  * @param {HTMLElement} host positioned (relative) container the bubble lives in
  * @param {{
@@ -90,6 +127,14 @@ export function createWordBubble(host, actions) {
   el.hidden = true;
   el.setAttribute("role", "dialog");
   host.append(el);
+  // Two parts, each scrolling by itself (the owner, 2026-12-28: "they should scroll separately ... I should still be able to
+  // scroll the bottom part"): what the popup says, under its heading, and its buttons. The buttons show whole wherever
+  // there is room (media.css), so Save is always in reach however long the answer is.
+  const main = document.createElement("div");
+  main.className = "wb-main";
+  const acts = document.createElement("div");
+  acts.className = "wb-actions";
+  el.append(main, acts);
 
   let anchor = null;
   let ctx = null;
@@ -182,34 +227,75 @@ export function createWordBubble(host, actions) {
       aria-label="${esc(t("Folder: {0}", where))}">${icon("folder", 15)}${label ? `<span class="wb-fname" translate="no">${esc(label)}</span>` : `<span class="wb-fname wb-fnone">No folder</span>`}</button>`;
   }
 
+  const FEW_LINES = 124; // the heading and about three lines of the answer: never less, where the answer has them
+  /** Where the page itself sets the popup's height (a phone's sheet between a video and its controls): fewer lines rather
+   *  than buttons cut off at its foot. */
+  function fewerLines() {
+    const s = getComputedStyle(el), a = getComputedStyle(acts);
+    const left = el.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - acts.scrollHeight - parseFloat(a.marginTop) - parseFloat(a.marginBottom);
+    el.classList.toggle("wb-low", left < FEW_LINES && main.scrollHeight > left); // (the heading scrolls away then, for a line more)
+    if (left < Math.min(FEW_LINES, main.scrollHeight)) el.style.setProperty("--wb-lines", `${Math.max(48, Math.floor(left))}px`);
+  }
+  let side = "";         // the side of the word the popup stands on
+  let brought = "";      // the state it was last brought into sight in (docked)
+  let outside = false, boxed = ""; // whether the word was out of its box already when that box was last this size
   function position() {
     if (el.hidden || !anchor) return;
+    el.classList.remove("wb-low");
+    el.style.setProperty("--wb-lines", "0px");
+    el.style.setProperty("--wb-lines", `${Math.min(FEW_LINES, main.scrollHeight)}px`);
     const phone = window.matchMedia("(max-width: 640px)").matches;
     el.classList.toggle("docked", docked && !phone);
     if (phone) {
       el.classList.add("sheet");
-      el.style.left = el.style.top = "";
+      el.classList.remove("wb-over");
+      el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
+      fewerLines();
       return;
     }
     el.classList.remove("sheet");
     if (docked) {
-      el.style.left = el.style.top = el.style.visibility = "";
+      el.classList.remove("wb-over");
+      el.style.left = el.style.top = el.style.maxHeight = el.style.maxWidth = el.style.visibility = "";
+      fewerLines();
+      // (Under a video in a very low window it starts below what is seen: brought into sight as it opens, and with its answer.)
+      if (brought !== current.state && el.getBoundingClientRect().bottom > window.innerHeight + 1) el.scrollIntoView({ block: "end" });
+      brought = current.state;
       return;
     }
     const hr = host.getBoundingClientRect();
     const ar = anchor.getBoundingClientRect();
-    const bw = el.offsetWidth;
-    const bh = el.offsetHeight;
-    let left = ar.left + ar.width / 2 - hr.left - bw / 2;
-    left = Math.max(8, Math.min(left, hr.width - bw - 8));
-    const below = ar.bottom - hr.top + 8;
-    const above = ar.top - hr.top - bh - 8;
-    const top = below + bh <= hr.height - 8 || above < 8 ? below : above;
-    el.style.left = `${left}px`;
-    el.style.top = `${Math.max(8, top)}px`;
-    // Hide while the anchor word is scrolled out of view.
-    el.style.visibility = ar.bottom < hr.top || ar.top > hr.bottom ? "hidden" : "";
+    // (popupplace.js: always inside the window. `natural` is its height with nothing scrolled away.)
+    const natural = el.offsetHeight + main.scrollHeight - main.clientHeight + acts.scrollHeight - acts.clientHeight;
+    const screen = seenWindow(), cap = tallest(screen.bottom - screen.top);
+    const { room, over } = popupRoom({ screen, host: hr, clips: clipsRound(host), want: Math.min(natural, cap) });
+    el.classList.toggle("wb-over", over);
+    el.style.maxWidth = over ? `${room.right - room.left - 16}px` : "";
+    const at = placePopup({ word: ar, room, width: el.offsetWidth, natural, cap, side });
+    side = at.side === "over" ? "" : at.side;
+    el.style.maxHeight = `${Math.floor(at.height)}px`;
+    el.style.left = `${at.left - (over ? 0 : hr.left + host.clientLeft - host.scrollLeft)}px`;
+    el.style.top = `${at.top - (over ? 0 : hr.top + host.clientTop - host.scrollTop)}px`;
+    // Hide while the anchor word is scrolled out of view (not when its box is so low that it is outside without that: a
+    // window made smaller, a small one at a large zoom).
+    const out = ar.bottom < hr.top || ar.top > hr.bottom, size = `${Math.round(hr.width)} ${Math.round(hr.height)}`;
+    if (boxed !== size || !out) outside = out;
+    boxed = size;
+    el.style.visibility = out && !outside ? "hidden" : "";
   }
+
+  // The popup grew (its answer came, "Sentence translation" was opened, the line of points appeared) or the window
+  // changed: it is placed again.
+  let placing = 0;
+  const again = () => { cancelAnimationFrame(placing); placing = requestAnimationFrame(position); };
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(again).observe(el);
+  el.addEventListener("toggle", again, true);
+  const onWindow = () => {
+    if (el.isConnected) again();
+    else for (const w of [window, window.visualViewport]) if (w) w.removeEventListener("resize", onWindow); // its screen was left
+  };
+  for (const w of [window, window.visualViewport]) if (w) w.addEventListener("resize", onWindow);
+  keepScroll(el);
 
   function chips(d) {
     const items = [];
@@ -226,7 +312,7 @@ export function createWordBubble(host, actions) {
     for (const f of d.forms || []) byLabel.set(f.label, [...(byLabel.get(f.label) || []), f]);
     const one = (f) => `<span class="ar" ${attrs()}>${esc(f.form)}</span>${f.said ? ` <span class="wb-said" translate="no">${esc(f.said)}</span>` : ""}`;
     return [...byLabel].map(([label, list]) => `<div class="wb-row wb-form"><span class="wb-label">${esc(label.charAt(0).toUpperCase() + label.slice(1))}</span>
-        ${list.map(one).join(`<span class="wb-said"> · </span>`)}</div>`).join("");
+        <span class="wb-val">${list.map(one).join(`<span class="wb-said"> · </span>`)}</span></div>`).join("");
   }
 
   let current = { state: "loading", message: "" };
@@ -357,8 +443,8 @@ export function createWordBubble(host, actions) {
     const n = teacherNote(fix ? fix.to : ctx.word);
     if (!n) return "";
     return `<div class="wb-teacher">${n.important ? `<span class="wb-teacher-imp">Important</span>` : ""}
-      ${n.meaning ? `<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-teacher-meaning">${esc(n.meaning)}</span></div>` : ""}
-      ${n.note ? `<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-teacher-note">${esc(n.note)}</span></div>` : ""}</div>`;
+      ${n.meaning ? `<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-val wb-teacher-meaning">${esc(n.meaning)}</span></div>` : ""}
+      ${n.note ? `<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-val wb-teacher-note">${esc(n.note)}</span></div>` : ""}</div>`;
   }
 
   function render(state, message = "") {
@@ -398,20 +484,20 @@ export function createWordBubble(host, actions) {
         ${d.explanation ? `<p class="wb-expl">${esc(d.explanation)}</p>` : ""}
         <div class="wb-chips">${chips(d)}</div>
         ${reading ? `<div class="wb-reading" ${attrs()}>${esc(reading)}</div>` : ""}
-        ${d.lemma && d.lemma !== d.vocalized && d.lemma !== word ? `<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="ar" ${attrs()}>${esc(d.lemma)}</span></div>` : ""}
-        ${d.root && L().root !== "Root" ? `<div class="wb-row"><span class="wb-label">${esc(L().root || "Root")}</span> <span class="ar" ${attrs()}>${esc(d.root)}</span></div>` : ""}
+        ${d.lemma && d.lemma !== d.vocalized && d.lemma !== word ? `<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="wb-val ar" ${attrs()}>${esc(d.lemma)}</span></div>` : ""}
+        ${d.root && L().root !== "Root" ? `<div class="wb-row"><span class="wb-label">${esc(L().root || "Root")}</span> <span class="wb-val ar" ${attrs()}>${esc(d.root)}</span></div>` : ""}
         ${formRows(d)}
-        ${d.morphology ?`<div class="wb-row"><span class="wb-label">Form</span> ${esc(d.morphology)}</div>` : ""}
-        ${d.other_meanings.length ? `<div class="wb-row"><span class="wb-label">Also</span> ${d.other_meanings.map(esc).join("; ")}</div>` : ""}
-        ${d.msa_equivalent ? `<div class="wb-row"><span class="wb-label">${esc(L().standard)}</span> <span class="ar" ${attrs()}>${esc(d.msa_equivalent)}</span></div>` : ""}
-        ${d.dialect_note ? `<div class="wb-row"><span class="wb-label">${esc(L().note)}</span> ${esc(d.dialect_note)}</div>` : ""}
+        ${d.morphology ?`<div class="wb-row"><span class="wb-label">Form</span> <span class="wb-val">${esc(d.morphology)}</span></div>` : ""}
+        ${d.other_meanings.length ? `<div class="wb-row"><span class="wb-label">Also</span> <span class="wb-val">${d.other_meanings.map(esc).join("; ")}</span></div>` : ""}
+        ${d.msa_equivalent ? `<div class="wb-row"><span class="wb-label">${esc(L().standard)}</span> <span class="wb-val ar" ${attrs()}>${esc(d.msa_equivalent)}</span></div>` : ""}
+        ${d.dialect_note ? `<div class="wb-row"><span class="wb-label">${esc(L().note)}</span> <span class="wb-val">${esc(d.dialect_note)}</span></div>` : ""}
         ${d.sentence_translation ? `<details class="wb-trans"><summary>Sentence translation</summary>${esc(d.sentence_translation)}</details>` : ""}
         ${downloadingNote()}`;
     }
     if (tip && state === "ready") { body += `<p class="wb-muted wb-tip">${esc(t(tip.text))}</p>`; tipShown(tip); }
     const shown = def && state === "ready" && def.vocalized && L().reading === "replace" ? def.vocalized : word;
     el.classList.toggle("quick", quick);
-    el.innerHTML = `
+    main.innerHTML = `
       <div class="wb-head">
         ${actions.onPauseMode && !actions.noAudio ? modeSwitch() : ""}
         <div class="wb-word ar${phrase() ? ` wb-phrase${phraseOpen ? " open" : ""}` : ""}" ${attrs()}>${esc(shown)}</div>
@@ -421,8 +507,8 @@ export function createWordBubble(host, actions) {
       </div>
       ${sourceMenu()}
       ${fix ? fixPill() : ""}
-      <div class="wb-body">${teacherRows()}${body}</div>
-      <div class="wb-actions">
+      <div class="wb-body">${teacherRows()}${body}</div>`;
+    acts.innerHTML = `
         ${quick ? `<button type="button" data-act="more" title="${phrase() ? "Show the full explanation of this phrase" : "Show the full explanation of this word"}">${icon("target", 15)} <span class="wb-label">More</span></button>` : ""}
         ${actions.noAudio ? "" : `${phrase() ? `<button type="button" data-act="word" title="Play this phrase again" aria-label="Phrase">${icon("sound", 15)} <span class="wb-label">Phrase</span></button>` : `<button type="button" data-act="word" title="Play this word again" aria-label="Word">${icon("sound", 15)} <span class="wb-label">Word</span></button>`}
         <button type="button" data-act="sentence" title="Play the whole sentence" aria-label="Sentence">${icon("sentence", 15)} <span class="wb-label">Sentence</span></button>`}
@@ -431,10 +517,9 @@ export function createWordBubble(host, actions) {
         ${folderButton()}
         ${importantButton()}
         ${state === "ready" && !quick ? `<button type="button" class="ghost icon" data-act="refresh" title="Ask again" aria-label="Ask again">${icon("refresh", 15)}</button>` : ""}
-        <button type="button" class="ghost icon wb-close wb-close-end" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button>
-      </div>`;
+        <button type="button" class="ghost icon wb-close wb-close-end" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button>`;
     paintSwitch(el.querySelector(".wb-mode"));
-    el.querySelector(".wb-actions").before(xpSlot);
+    main.append(xpSlot);
     requestAnimationFrame(position);
   }
 
@@ -513,7 +598,7 @@ export function createWordBubble(host, actions) {
         render(current.state, current.message);
         if (menuOpen) requestAnimationFrame(() => { // the menu in view, scrolling only the popup's own text
           const m = el.querySelector(".wb-srcmenu");
-          const box = m && [m.closest(".wb-body"), el].find((x) => x.scrollHeight > x.clientHeight);
+          const box = m && main.scrollHeight > main.clientHeight ? main : null;
           if (box) box.scrollTop += Math.max(0, m.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 4);
         });
         break;
@@ -632,6 +717,9 @@ export function createWordBubble(host, actions) {
     fixInfo = false;
     menuOpen = false;
     phraseOpen = false;
+    side = brought = "";
+    boxed = "";
+    main.scrollTop = acts.scrollTop = 0;
     saved = !!opts.saved;
     tip = wordTip({ saved });
     Object.assign(shelf, { target: lastFolder(context.lang || "ar"), folders: [], card: null, second: false });

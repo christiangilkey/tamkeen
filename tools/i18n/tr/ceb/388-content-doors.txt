@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Sugdi sa imong unang 50 ka pulong
+b048378e	Pagkat-on
+7a817196	Pagsulti
+ebdb49e1	Gikan sa imong klase
+45c6c45a	Pangita og video o i-paste ang link
+20c7c552	Andam na
+1e3a826a	Natipigan ang tingog niining kompyutera
+9a38d620	I-tap ang kasingkasing sa ibabaw sa bisan unsang imong gipatokar o gibasa, ug matipigan kini dinhi.
+1157046e	Ang kataposan nimong gipatokar o gibasa naghulat dinhi. Kon wala ka pay nasugdan, ang imong sunod nga komon nga pulong ang makita.
+7b52603b	Unsay gusto nimong buhaton?
+d59fa88f	Ang Pagkat-on adunay mga pulong ug grammar. Ang Tan-awa, Paminaw ug Basaha adunay imong mga video, podcast, libro ug webpage. Ang Pagsulti kay praktis sa panag-istoryahanay. Naa sa ubos ang imong mga file ug paborito.
+1a245ff2	Ang gipaambit sa imong magtutudlo kanimo, ug ang imong kurso.
+55e5053d	Usa ka klase matag higayon
+46708c20	I-tap ang usa ka ngalan aron kana ra nga klase ang makita.
+b7919862	Ipakita ang pipila ra sa listahan, usba ang han-ay, pangita og titulo, o markahi ang daghan dungan.
+2184b0c4	Andam na bang basahon?
+6e549084	Ang Andam na nagpasabot nga naa na dinhi ang mga pulong aron basahon ug i-tap. Kon I-transcribe ang nakasulat, pinduta kini ug isulat una sa Tamkeen ang mga pulong.
+1cec886b	Sulayi ang imong kaugalingon, ipaambit, markahi nga nahuman, himoang paborito, ibalhin o papasa.
+5f5aaa66	Pagdugang og bag-o nga makat-onan.
+829d1abf	Naa dinhi ang tabang ug sync.
+3f45278a	Pagdugang og bisan unsa gamit ang + nga button sa ubos.

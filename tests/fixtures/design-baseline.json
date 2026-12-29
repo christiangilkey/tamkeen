@@ -2,7 +2,7 @@
   "about": "DESIGN.md's ratchet (tests/js/design.test.mjs): counts may only go down. Lower them when you fix things.",
   "colour": 0,
   "radius": 0,
-  "shadow": 10,
+  "shadow": 8,
   "fontSize": 32,
   "spacing": 3,
   "inline": 2,

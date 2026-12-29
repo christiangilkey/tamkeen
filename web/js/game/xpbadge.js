@@ -113,7 +113,7 @@ export function badgePoint() {
 /** The popup's slot for this reward: the open popup shown for `anchor` (the word looked up). A word saved
  * from a popup shown for another element (a video's captions) still finds the one open popup. */
 function slotFor(anchor, type) {
-  const slots = [...document.querySelectorAll(".word-bubble:not([hidden]) > .wb-xp")];
+  const slots = [...document.querySelectorAll(".word-bubble:not([hidden]) .wb-xp")];
   return slots.find((s) => anchor && s.wbAnchor === anchor) || (type === "save" && slots.length === 1 ? slots[0] : null);
 }
 

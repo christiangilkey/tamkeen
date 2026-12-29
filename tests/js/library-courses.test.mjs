@@ -25,7 +25,8 @@ test("Words and Grammar are the Library's first kinds", () => {
   // Lesson bundles (a panel of its own too, lessonpanel.js) are "My files", the last kind, after My videos and My audio
   // (the owner, 2026-11-17: "Lessons should be My Files and should be at the far right with my videos and my audios").
   // (After them, for DLI teachers and students only, the Classroom they share: prototype "classroom".)
-  assert.deepEqual(keys.filter((k) => k !== "classroom" && k !== "dli").slice(-3), ["videos", "audio", "lessons"]);
+  // (And last, each door's "All", which is no section of its own: prototype "content_doors", doors.test.mjs.)
+  assert.deepEqual(keys.filter((k) => !["classroom", "dli", "watch", "listen", "read"].includes(k)).slice(-3), ["videos", "audio", "lessons"]);
   assert.ok(kinds.includes('...(classroomShown() ? [{ key: "classroom"'), "the Classroom shows only to the people it is for");
   assert.match(kinds, /key: "lessons", label: "My files"/);
   assert.match(kinds, /key: "courses"[^}]*href: "#\/library\?show=courses"/);

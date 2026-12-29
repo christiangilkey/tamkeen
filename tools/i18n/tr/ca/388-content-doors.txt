@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Comença amb les teves primeres 50 paraules
+b048378e	Aprèn
+7a817196	Parla
+ebdb49e1	De la teva classe
+45c6c45a	Busca un vídeo o enganxa un enllaç
+20c7c552	A punt
+1e3a826a	So desat en aquest ordinador
+9a38d620	Toca el cor a la part de dalt de qualsevol cosa que reprodueixis o llegeixis i es desarà aquí.
+1157046e	Aquí t'espera l'últim que has reproduït o llegit. Si encara no has començat res, hi veuràs la teva pròxima paraula comuna.
+7b52603b	Què vols fer?
+d59fa88f	Aprèn té paraules i gramàtica. Mira, Escolta i Llegeix tenen els teus vídeos, pòdcasts, llibres i pàgines web. Parla és per practicar la conversa. Els teus fitxers i preferits són més avall.
+1a245ff2	El que el teu professor comparteix amb tu, i el teu curs.
+55e5053d	Un tipus cada vegada
+46708c20	Toca un nom per veure només aquell tipus.
+b7919862	Mostra només una part de la llista, canvia'n l'ordre, busca un títol o marca'n uns quants alhora.
+2184b0c4	A punt per seguir-ho llegint?
+6e549084	A punt vol dir que les paraules ja hi són per llegir-les i tocar-les. Si hi diu Transcriu, prem-ho i Tamkeen les escriurà primer.
+1cec886b	Posa't a prova, comparteix, marca-ho com a acabat, desa-ho a preferits, mou-ho o suprimeix-ho.
+5f5aaa66	Afegeix una cosa nova per aprendre.
+829d1abf	L'ajuda i la sincronització són aquí.
+3f45278a	Afegeix alguna cosa amb el botó + de baix.

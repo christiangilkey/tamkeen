@@ -78,7 +78,7 @@ test("nothing floats over the page: the chip is gone, the popup keeps a slot, th
   assert.doesNotMatch(css, /#game-chip|\.chip-combo|\.fx-label/);
   const bubble = read("web/js/components/wordbubble.js");
   assert.match(bubble, /xpSlot\.className = "wb-xp"/);
-  assert.match(bubble, /el\.querySelector\("\.wb-actions"\)\.before\(xpSlot\)/, "kept when the popup is drawn again");
+  assert.match(bubble, /main\.append\(xpSlot\)/, "kept when the popup is drawn again");
   assert.match(bubble, /xpSlot\.wbAnchor = anchorEl/);
   // (the owner, 2026-11-27: "the orange level circle isn't necessary to be there at all")
   for (const app of ["web/js/app.js", "mobile/src/js/app.js"]) {

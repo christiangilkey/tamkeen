@@ -21,7 +21,7 @@ export async function inProgress(limit = 3) {
     try {
       const ep = await api(`/episodes/${item.id}`);
       // (with a picture for a round cover: its own, else its podcast's or channel's; pages have none)
-      if (episodeLanguage(ep) === studyLanguage()) out.push({ ...item, cover: item.image || ep.image || ep.feed_image || "" });
+      if (episodeLanguage(ep) === studyLanguage()) out.push({ ...item, cover: item.image || ep.image || ep.feed_image || "", ep });
     } catch {
       forgetProgress(item.id);
     }

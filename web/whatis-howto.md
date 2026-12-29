@@ -64,8 +64,8 @@ Press the round **?** button in the top bar (or the ? key on a computer) and Tam
 ### Learn from real material
 
 **Content**
-- **One place for everything**: Content opens on a map of everything, with what you were last on at the top, and holds Basics, Podcasts, YouTube, Netflix, Reels, Audiobooks, Books, My webpages, My videos and My audio, and opens on the kind you looked at last.
-- **One + button**: the + button opens straight on the way to add the kind you're looking at, with "All the ways to add" for the full list, and an empty section points you to it.
+- **One place for everything**: Content opens on what you were last on, with a big Continue, and then a door for each thing you may want to do: Learn (words and grammar), Watch (YouTube, reels, your videos), Listen (podcasts, audiobooks, your audio), Read (books, webpages), Speak (conversation), From your class, My files and Favourites.
+- **One add button**: the button at the bottom of each door adds that kind of thing, and every row says whether its words are ready to read, still to be transcribed, being written or failed.
 - **Continue where you left off**: each kind remembers what you were watching, reading or hearing, so you can carry on.
 - **Delete selected**: tick items and delete them, whole episodes included, from all your devices at once.
 - **Send to a friend**: anything in Content (podcasts, videos, pages, books, reels) can be sent to a friend, and its transcript goes with it.

@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Mit deinen ersten 50 Wörtern anfangen
+b048378e	Lernen
+7a817196	Sprechen
+ebdb49e1	Aus deinem Kurs
+45c6c45a	Video finden oder Link einfügen
+20c7c552	Bereit
+1e3a826a	Ton auf diesem Computer gespeichert
+9a38d620	Tippe oben auf das Herz bei allem, was du abspielst oder liest, dann wird es hier aufbewahrt.
+1157046e	Hier wartet, was du zuletzt abgespielt oder gelesen hast. Hast du noch nichts angefangen, ist es dein nächstes häufiges Wort.
+7b52603b	Was möchtest du tun?
+d59fa88f	Unter Lernen findest du Wörter und Grammatik. Unter Ansehen, Anhören und Lesen sind deine Videos, Podcasts, Bücher und Webseiten. Sprechen ist zum Üben von Gesprächen. Deine eigenen Dateien und Favoriten stehen darunter.
+1a245ff2	Was deine Lehrkraft mit dir teilt, und dein Kurs.
+55e5053d	Eine Art auf einmal
+46708c20	Tippe auf einen Namen, um nur diese Art zu sehen.
+b7919862	Zeige nur einen Teil der Liste, ändere die Reihenfolge, suche einen Titel oder markiere mehrere auf einmal.
+2184b0c4	Bereit zum Mitlesen?
+6e549084	Bereit heißt: Die Wörter sind da, zum Lesen und Antippen. Steht dort Transkribieren, tippe darauf, dann schreibt Tamkeen sie zuerst auf.
+1cec886b	Teste dich, teile es, markiere es als fertig, mach es zum Favoriten, verschiebe oder lösche es.
+5f5aaa66	Füge etwas Neues zum Lernen hinzu.
+829d1abf	Hilfe und Synchronisierung findest du hier.
+3f45278a	Füge etwas mit dem +-Knopf unten hinzu.

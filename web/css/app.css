@@ -160,6 +160,11 @@
   /* The brand gradient: the splash screen and the review background only, never a button or a card. */
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
 
+  /* Content's doors (prototype content_doors; the owner's yes to a colour for each door, 2026-12-26), the same in both
+     themes, with white on them (5:1 or more): only for a door and the heading of the pages behind it. */
+  --door-learn: #0a7580; --door-watch: #8a2f6f; --door-listen: #2b5288; --door-read: #8f5316; --door-speak: #2c7449;
+  --door-class: #54489a; --door-files: #4b5a68; --door-saved: #a1323f; --door-ink: #ffffff;
+
   /* Text sizes: the only ones (section 4). */
   --fs-12: 12px;  /* captions */
   --fs-14: 14px;  /* supporting text */
@@ -845,8 +850,7 @@ mark { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s);
   position: absolute;
   z-index: 20;
   width: min(420px, calc(100% - 16px));
-  max-height: min(60vh, 520px);
-  overflow: auto;
+  max-height: min(60vh, 520px); /* (until wordbubble.js has placed it: popupplace.js) */
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-s);
@@ -885,7 +889,7 @@ mark { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s);
    there); touch screens and the phone sheet keep it at the top. */
 .wb-actions > .wb-close-end { display: none; margin-inline-start: auto; }
 @media (hover: hover) and (pointer: fine) {
-  .word-bubble:not(.sheet) > .wb-head > .wb-close { display: none; }
+  .word-bubble:not(.sheet) .wb-head > .wb-close { display: none; }
   .word-bubble:not(.sheet) > .wb-actions > .wb-close-end { display: inline-flex; }
 }
 .wb-meaning { font-size: var(--fs-20); font-weight: 600; margin: var(--s-4) 0 var(--s-4); }
@@ -957,7 +961,7 @@ html[dir="rtl"] .word-bubble.sheet .wb-senses { justify-content: flex-end; }  /*
 .bp-badge { display: inline-block; margin: 0 0 var(--s-4); margin-inline-start: 0; background: var(--ink); color: var(--paper); }
 .whatis-fold-body > .bp-back { display: block; margin: 0 0 var(--s-8); color: var(--teal); }
 .bp-ask p { margin: 0; }
-.wb-head > .wb-srcmenu, .word-bubble > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
+.wb-head > .wb-srcmenu, .wb-main > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
 /* the tag is a button: it opens the menu of sources (defsource.js) */
 button.wb-src { display: inline-flex; align-items: center; gap: var(--s-4); max-width: 100%; min-width: 0; min-height: 0; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-12); line-height: 18px; padding: 0 var(--s-8) 0 var(--s-8); border-radius: var(--r-pill); corner-shape: round;
@@ -980,7 +984,12 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .wb-srcopt-dl { flex: none; font-size: var(--fs-12); font-weight: 600; color: var(--plum-600); padding: 1px var(--s-8); border-radius: var(--r-pill); corner-shape: round; border: 1px solid currentColor; }
 .reelplay .wb-srcopt-dl { color: var(--media-new); } /* the reel player is always dark */
 .wb-srcmenu-foot { font-size: var(--fs-12); color: var(--ink-2); padding: var(--s-4) var(--s-8) var(--s-4); border-top: 1px solid var(--line); margin-top: var(--s-4); }
-.wb-row { margin: var(--s-4) 0; }
+/* A label and what it says, each in its own column, so a long text's next lines stay under its first (the owner's picture,
+   2026-12-28: they ran back under the label). On a narrow phone the label stands above its text, which has the whole width. */
+.wb-row { margin: var(--s-4) 0; display: grid; grid-template-columns: 108px minmax(0, 1fr); column-gap: var(--s-8); align-items: baseline; }
+.wb-row > .wb-label { min-width: 0; overflow-wrap: break-word; }
+.wb-row > .wb-val { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .wb-row { display: block; margin: var(--s-8) 0; } .wb-row > .wb-label, .wb-row > .wb-val { display: block; } }
 .wb-row .ar { font-family: var(--ar-font); font-size: var(--fs-20); }
 .wb-said { color: var(--ink-2); font-size: var(--fs-14); }
 .wb-label { display: inline-block; min-width: 108px; font-size: var(--fs-12); color: var(--ink-2); }
@@ -990,6 +999,7 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .wb-muted { color: var(--ink-2); }
 .wb-loading { display: flex; align-items: center; gap: var(--s-8); color: var(--ink-2); padding: var(--s-8) 0; }
 .wb-actions { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line); }
+.wb-actions .wb-label { min-width: 0; color: inherit; font-size: inherit; } /* (a button's word is as wide as it is, not a row's label) */
 .wb-actions button { min-height: 30px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .spinner {
   width: 16px; height: 16px; border-radius: 50%; corner-shape: round;
