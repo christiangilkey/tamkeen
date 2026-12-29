@@ -229,20 +229,22 @@ function device(game, { seeds = [1, 2, 3], version = "1.0.0" } = {}) {
   d.goOn = () => d.open(KEEP.runToGoOn(d.game));
   return d;
 }
+/** No fight on: a mini boss met by chance goes (a save during a fight is the run as that fight began, bossreturn.test.mjs). */
+const quiet = (a) => { for (let on; (on = AB.fightOn(a));) a.foes = a.foes.filter((f) => f.id !== on.foe); };
 const fresh = (seed = 77, area = "willow") => newStart(area, seed);
 
 test("saved as the area begins and as it is left; put back from there; the app killed: from the last automatic save", () => {
   store.clear();
   const d = device({ advRun: A.endedRun() }).open(fresh());
   assert.ok(A.cleanRun(d.game.advRun).mid, "a run is in the game save at once");
-  player(4, { tough: true, rich: true })(d.a, 12);
+  player(4, { tough: true, rich: true })(d.a, 12); quiet(d.a);
   const had = owned(d.a);
   assert.ok(d.keep.stop());
   const e = device(json(d.game)).goOn();
   assert.deepEqual(owned(e.a), had);
   assert.deepEqual(e.said, []);
   // killed later: the device's own copy is later than the game save, and is the one carried on
-  player(6, { tough: true, rich: true })(e.a, 12);
+  player(6, { tough: true, rich: true })(e.a, 12); quiet(e.a);
   const inGame = json(e.game);
   e.keep.save({ here: true });
   const then = owned(e.a);
