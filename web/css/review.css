@@ -1383,7 +1383,7 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-name > bdi { overflow-wrap: anywhere; }
 .rv-finish .rvf-name > small { padding: 0 var(--s-4); background: var(--papyrus-ink); color: var(--game-on); font-size: var(--fs-12); font-weight: 600; }
 .rv-finish .rvf-row > b { font-size: var(--fs-14); }
-.rv-finish select.rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; }
+.rv-docked .rv-panel .rv-finish select.rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; }
 .rv-finish .rvf-word:has(> small) { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto; }
 .rv-finish .rvf-word > small { font-size: var(--fs-12); font-weight: 600; }
 .rv-finish .rvf-word:disabled { opacity: .55; }
