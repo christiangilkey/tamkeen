@@ -1,0 +1,3 @@
+311f6b56	I-edit ang card
+6deeecc8	I-tap ang anumang teksto para i-edit ito. Pindutin nang matagal ang isang salita sa pangungusap para i-highlight ito.
+8b589581	I-tap ang kahit anong teksto sa likod para i-edit. Pindutin nang matagal ang isang salita sa pangungusap para i-highlight.

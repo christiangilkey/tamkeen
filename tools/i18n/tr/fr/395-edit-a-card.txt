@@ -1,0 +1,3 @@
+311f6b56	Modifier une carte
+6deeecc8	Touchez un texte pour le modifier. Maintenez le doigt sur un mot de la phrase pour le surligner.
+8b589581	Touchez n'importe quel texte au verso pour le modifier. Appuyez longuement sur un mot de la phrase pour le surligner.

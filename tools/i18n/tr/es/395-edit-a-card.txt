@@ -1,0 +1,3 @@
+311f6b56	Editar una tarjeta
+6deeecc8	Toca cualquier texto para editarlo. Mantén pulsada una palabra de la frase para resaltarla.
+8b589581	Toca cualquier texto del reverso para editarlo. Mantén pulsada una palabra de la frase para resaltarla.

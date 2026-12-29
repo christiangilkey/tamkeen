@@ -35,6 +35,7 @@ import { icon as gameIcon } from "../game/render.js";
 import { vowelCard } from "../vowels.js";
 import { AGAIN, GOOD, dayNumber, nextWait } from "../review/fsrs.js";
 import { recordAnswer, regradeAnswer } from "../review/answerstep.js";
+import { tipNow } from "../review/edittip.js";
 import { controllerArea, highlightMove, highlightOn, highlightedEl, padInUse, padMenu, pressHighlighted } from "../gamepad.js";
 import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf } from "../review/deck.js";
 import { seeIt } from "../review/seeit.js";
@@ -1154,11 +1155,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
   }
 
-  /** The first time a back is shown on this device: a word on what can be done with it (the app's
-   * page guides, components/tour.js: once per device, "Show the guides again" in Settings). */
+  /** Once on this device, on a back: a word on what can be done with it (the app's page guides, components/tour.js:
+   * "Show the guides again" in Settings). Only while a back is there, and not among the first cards (review/edittip.js). */
   function editHint() {
-    firstVisitTour("review", el, [{ target: ".rv-answer", title: "Put a card right as you go",
-      text: "Tap any text to edit it. Hold a word in the sentence to highlight it." }]);
+    firstVisitTour("review", el, [{ target: ".rv-answer", title: "Edit a card",
+      text: "Tap any text to change it. Hold a word in the sentence to highlight it." }],
+      { when: () => !closed && tipNow({ flipped, busy, log }) });
   }
 
   /** Put todo[0] on the table (its back, when an answer has just been taken back). */
@@ -2281,7 +2283,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     { target: ".rv-card", title: "A card", text: "The word you're learning. Try to remember what it means, then turn the card." },
     { target: ".rv-show", title: "Turn the card", text: "Show the meaning and the sentence. The space bar does it too." },
     { target: ".rv-listen", title: "Listen", text: "Hear the word, or its whole sentence." },
-    { target: ".rv-answer", title: "Put a card right", text: "Tap any text on the back to edit it. Hold a word in the sentence to highlight it." },
+    { target: ".rv-answer", title: "Edit a card", text: "Tap any text on the back to change it. Hold a word in the sentence to highlight it." },
     { target: ".rv-no", title: "Not remembered", text: "It comes back in a few cards. Swiping the card left does the same." },
     { target: ".rv-yes", title: "Remembered", text: "It comes back later, a little later each time you remember it. Swiping the card right does the same." },
     { target: ".rv-tools", title: "Memory hooks and sentences", text: "Make a sound-alike to help the word stick, get a new example sentence, or put the word in a folder." },

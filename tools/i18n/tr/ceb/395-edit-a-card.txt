@@ -1,0 +1,3 @@
+311f6b56	Usba ang card
+6deeecc8	I-tap ang bisan unsang teksto aron i-edit kini. Pindota og dugay ang usa ka pulong sa sentence aron i-highlight kini.
+8b589581	I-tap ang bisan unsang teksto sa likod aron i-edit. Pugngi og dugay ang usa ka pulong sa pangungusap aron i-highlight.

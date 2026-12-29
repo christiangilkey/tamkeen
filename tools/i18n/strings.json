@@ -48540,13 +48540,13 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "c6084b94",
-  "k": "Put a card right as you go",
+  "id": "311f6b56",
+  "k": "Edit a card",
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "7f4dcbb0",
-  "k": "Tap any text to edit it. Hold a word in the sentence to highlight it.",
+  "id": "6deeecc8",
+  "k": "Tap any text to change it. Hold a word in the sentence to highlight it.",
   "f": "web/js/pages/review.js"
  },
  {
@@ -48830,13 +48830,8 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "d3a47ea4",
-  "k": "Put a card right",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "bf30f10f",
-  "k": "Tap any text on the back to edit it. Hold a word in the sentence to highlight it.",
+  "id": "8b589581",
+  "k": "Tap any text on the back to change it. Hold a word in the sentence to highlight it.",
   "f": "web/js/pages/review.js"
  },
  {
