@@ -11,7 +11,7 @@ const view = read("web/js/review/readcheckview.js");
 
 // wearReverse is not exported (it is the view's own), so it is lifted out of the file and run on a stand-in for the page.
 function lift(on) {
-  const body = view.match(/function wearReverse\(host\) \{[\s\S]*?\n\}/)[0];
+  const body = view.match(/function wearReverse\(host, always = false\) \{[\s\S]*?\n\}/)[0];
   const later = [];
   const wear = new Function("feature", "h", "WASH", "WASH_MS", "setTimeout", `${body}\nreturn wearReverse;`)(
     (id) => on && id === "reverse_look", () => layer(), "", 800, (fn, ms) => later.push([fn, ms]));
@@ -79,7 +79,7 @@ test("every rule of the look needs .rv-reverse or its own layer, so a normal car
   const rules = css.split("}").filter((r) => /--rev-|rv-reverse|rv-wash/.test(r)).map((r) => r.split("{").slice(-2, -1)[0].trim());
   assert.ok(rules.length > 10);
   for (const selectors of rules) {
-    for (const s of selectors.split(",")) assert.match(s, /\.rv-(reverse|wash)\b/, s.trim());
+    for (const s of selectors.split(",")) assert.match(s, /\.rv-(reverse|wash|checking)\b|\.rc-in\b/, s.trim()); // (.rv-checking, .rc-in: a check on the card in a game, prototype reading_in_games)
   }
 });
 

@@ -1292,18 +1292,23 @@ body.rv-open { overflow: hidden; }
 /* A reading check in a game (prototype reading_in_games) lies on the reviewer's own card, in copper: the card's fill, its
    frame, and on an attack's papyrus card the sheet itself (game/cardart.js CHECK). Its letters are all counted by --rc-k,
    which review/readcheckview.js fitCheck makes smaller until a long sentence is wholly on the card. */
-.rc-in { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12px * var(--rc-k, 1)); padding: var(--s-32) var(--s-16) var(--s-12); text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.rc-in .rc-sentence { font-size: calc(26px * var(--rc-k, 1)); line-height: 1.5; }
-.rc-in.rc-turned .rc-sentence { font-size: calc(20px * var(--rc-k, 1)); }
-.rc-in .rc-ask { font-size: max(12px, calc(14px * var(--rc-k, 1))); opacity: 1; }
-.rc-in .rc-back { gap: calc(6px * var(--rc-k, 1)); padding-top: calc(12px * var(--rc-k, 1)); }
-.rc-in .rc-meaning { font-size: calc(30px * var(--rc-k, 1)); }
-.rc-in .rc-word { font-size: calc(24px * var(--rc-k, 1)); opacity: 1; }
-.rc-in .rc-tr { font-size: max(12px, calc(14px * var(--rc-k, 1))); opacity: 1; }
+.rc-in { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--s-12) * var(--rc-k, 1)); padding: var(--s-32) var(--s-16) var(--s-12); text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rc-in .rc-sentence { font-size: calc(var(--fs-26) * var(--rc-k, 1)); line-height: 1.5; }
+.rc-in.rc-turned .rc-sentence { font-size: calc(var(--fs-20) * var(--rc-k, 1)); }
+.rc-in .rc-ask { font-size: max(var(--fs-12), calc(var(--fs-14) * var(--rc-k, 1))); opacity: 1; }
+.rc-in .rc-back { gap: calc(var(--s-4) * var(--rc-k, 1)); padding-top: calc(var(--s-12) * var(--rc-k, 1)); }
+.rc-in .rc-meaning { font-size: calc(var(--fs-26) * var(--rc-k, 1)); }
+.rc-in .rc-word { font-size: calc(var(--fs-26) * var(--rc-k, 1)); opacity: 1; }
+.rc-in .rc-tr { font-size: max(var(--fs-12), calc(var(--fs-14) * var(--rc-k, 1))); opacity: 1; }
 .rc-in .rc-tag { display: inline-flex; align-items: center; gap: var(--s-4); background: var(--rev-edge); color: var(--rev-on-edge); }
 .rc-in .rc-tag svg { rotate: 90deg; }
+.rc-in.rc-short { gap: 0; padding: var(--s-24) var(--s-8) 0; justify-content: flex-start; }
+.rc-in.rc-short .rc-back { padding-top: 0; gap: 0; }
+.rc-in.rc-short .rc-word { display: none; }
+.rc-in.rc-short .rc-tag { top: 0; inset-inline-start: 0; clip-path: none; border-radius: 0; }
+.rv-speedline.resting { visibility: hidden; }
 .rv-checking .rv-stamp { visibility: hidden; } /* (its answers have words of their own, on the buttons) */
-.rv-docked .rv-card.rv-checking { border: 12px solid var(--rev-edge); border-image: none; background: var(--rev-card); color: var(--rev-ink); clip-path: var(--px-step); }
+.rv-docked.rv-docked .rv-card.rv-checking.rv-checking { border: 12px solid var(--rev-edge); border-image: none; background: var(--rev-card); color: var(--rev-ink); clip-path: var(--px-step); }
 .live-wrap .rp-dock.papyrus .rv-docked .rv-card.rv-checking { --surface: var(--copper); --ink: var(--copper-ink); --ink-2: var(--copper-ink); border: 0; background: none; color: var(--copper-ink); clip-path: none; }
 .live-wrap .rp-dock.papyrus .rc-in { padding: var(--s-8) var(--s-8) var(--s-12); }
 

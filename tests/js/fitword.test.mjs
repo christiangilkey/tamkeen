@@ -27,7 +27,7 @@ test("the review card fits its big word and its front's meaning, again on resize
   const src = read("web/js/pages/review.js");
   assert.match(src, /import \{ fitWidth \} from "\.\.\/review\/fitword\.js";/);
   assert.match(src, /addReadings\(word, studyOf\(v\)\);[^\n]*\n\s+fitWidth\(word\);/, "the back's word, after its readings");
-  assert.match(src, /const fitBig = \(\) => \{ for \(const big of face\.querySelectorAll\("\.rv-back \.rv-word, \.rv-front \.rv-meaning"\)\) fitWidth\(big\); \};/);
+  assert.match(src, /const fitBig = \(\) => \{ fitCheck\(face\); for \(const big of face\.querySelectorAll\("\.rv-back \.rv-word, \.rv-front \.rv-meaning"\)\) fitWidth\(big\); \};/);
   assert.match(src, /const onResize = \(\) => \{ fitBig\(\);/, "a resize or a phone turned");
   assert.match(src, /vowelled = shown; drawLit\(v, "sentence"\); fitBig\(\);/, "vowels added to the word");
   assert.match(src, /document\.fonts\.addEventListener\("loadingdone", onFonts\)/, "a font that arrived late");

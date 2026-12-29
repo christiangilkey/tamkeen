@@ -98,14 +98,19 @@ export function checkFace({ word, check }, turned = false) {
     </div>` : `<p class="rc-ask">${esc(t("What does the underlined word mean?"))}</p>`}
   </div>`;
 }
-/** A long sentence gets smaller letters until all of it is on the card, which keeps its size (the owner, 2026-12-18). At
- * the smallest that can still be read what is left over scrolls, so nothing is ever cut off. */
+/** A long sentence gets smaller letters until all of it is on the card, which keeps its size (the owner, 2026-12-18). On a
+ * card too short even for the smallest (a small phone beside the pond or the farm) the parts stand closer and the word by
+ * itself goes (`rc-short`: it is underlined in its sentence); what is still left over scrolls, so nothing is ever cut off. */
 export const CHECK_SIZES = [1, 0.9, 0.8, 0.72, 0.64, 0.56, 0.5];
 export function fitCheck(face) {
-  if (!face.querySelector(".rc-in")) return;
-  for (const k of CHECK_SIZES) {
-    face.style.setProperty("--rc-k", String(k));
-    if (face.scrollHeight <= face.clientHeight + 1 && face.scrollWidth <= face.clientWidth + 1) return;
+  const inner = face.querySelector(".rc-in");
+  if (!inner) return;
+  for (const short of [false, true]) {
+    inner.classList.toggle("rc-short", short);
+    for (const k of CHECK_SIZES) {
+      face.style.setProperty("--rc-k", String(k));
+      if (face.scrollHeight <= face.clientHeight + 1 && face.scrollWidth <= face.clientWidth + 1) return;
+    }
   }
 }
 

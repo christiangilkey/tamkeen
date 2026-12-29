@@ -555,7 +555,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
   bar.firstElementChild.addEventListener("animationend", () => { if (!counting()) bar.classList.add("over"); });
   /** The countdown is on: the bar shown and set to "Speed streak". */
-  const counting = () => !practising && !check && timers.bar && speed.mode === "speed";  // (a practice round: the calm bar only)
+  const streaking = () => !practising && timers.bar && speed.mode === "speed";
+  const counting = () => streaking() && !check;  // (a practice round: the calm bar only)
   /** The seconds the side on the table has: the card's time goal on the front, the chosen seconds on the back. */
   const sideSeconds = () => (flipped ? speed.back : goalNow()) + sideExtra;
   /** A side was put on the table (a new card, or the card turned): its countdown starts from full. */
@@ -635,7 +636,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** The line above the card: the speed streak, the best ones and the boosts banked. */
   function paintSpeed() {
     const line = $(".rv-speedline");
-    line.hidden = !counting() || $(".rv-wrap").hidden;
+    line.hidden = !streaking() || $(".rv-wrap").hidden;
+    line.classList.toggle("resting", !!check); // (a reading check isn't timed: the line's room stays, so the card keeps its size)
     el.classList.toggle("speed", !line.hidden);
     if (line.hidden) return;
     const today = todayBest(record, dayNumber());
@@ -806,7 +808,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // (docked beside a game, the card is short: its fade never starts above the meaning's last line, so the word and the
     // meaning always show clearly and only what follows fades; the owner, 2026-11-28. Only the docked rule reads it.)
     if (!dock) return;
-    const m = face.querySelector(".rv-back .rv-ans-meaning:not([hidden])");
+    const m = face.querySelector(".rv-back .rv-ans-meaning:not([hidden]), .rc-meaning");
     face.style.setProperty("--clear-to", m ? `${Math.max(0, Math.round(m.getBoundingClientRect().bottom - face.getBoundingClientRect().top + 6))}px` : "0px");
   };
   // A window resized, or a phone turned: the boxes wrap their text differently.
@@ -814,6 +816,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   const fitBig = () => { fitCheck(face); for (const big of face.querySelectorAll(".rv-back .rv-word, .rv-front .rv-meaning")) fitWidth(big); };
   const onResize = () => { fitBig(); if (!flipped || check) return; for (const box of face.querySelectorAll("textarea")) fit(box); more(); };
   window.addEventListener("resize", onResize);
+  // (a reading check is fitted to the card once the card has its size: it is laid before its sheet and its buttons are)
+  const checkRoom = new ResizeObserver(() => { if (check) { fitCheck(face); more(); } });
+  checkRoom.observe(face);
   // (measured in the card's own font: one that arrives after the card was drawn makes the words wider)
   const onFonts = () => { if (!closed) fitBig(); };
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", onFonts);
@@ -1034,8 +1039,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (editing) closeEditor(true);
     putToolsAway();
     transAsk = null;
-    face.classList.remove("more");
-    face.onscroll = null;
+    face.onscroll = more; // (what is still left over at the smallest size scrolls, and fades to say so)
     face.innerHTML = checkFace(check, turned);
     face.scrollTop = 0;
     const key = (n) => `<small><kbd>${n}</kbd></small>`;
@@ -1047,6 +1051,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
     } else actions.querySelector(".rv-show").onclick = flip;
     fitCheck(face);
+    more();
   }
 
   function back(v) {
@@ -2238,6 +2243,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     window.removeEventListener("popstate", onPop);
     window.removeEventListener("hashchange", onPop);
     window.removeEventListener("resize", onResize);
+    checkRoom.disconnect();
     if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", onFonts);
     document.body.classList.remove("rv-open");
     el.remove();

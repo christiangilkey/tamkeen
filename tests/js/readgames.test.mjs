@@ -169,11 +169,12 @@ test("the look: a copper sheet unlike every element's, its letters at 7 to 1, an
   assert.equal(COPPER.length, 3);
   const sizes = /export const CHECK_SIZES = (\[[^\]]+\]);/.exec(VIEW)[1];
   const fit = new Function("face", `const CHECK_SIZES = ${sizes};${/export function fitCheck\(face\) \{([\s\S]*?)\n\}/.exec(VIEW)[1]}`);
-  const face = (needs) => { let k = 1; const el = { clientHeight: 200, clientWidth: 300, scrollWidth: 300, querySelector: () => ({}), style: { setProperty: (_, v) => { k = Number(v); } }, get scrollHeight() { return needs * k; }, get k() { return k; } }; return el; };
+  const face = (needs) => { let k = 1; const el = { clientHeight: 200, clientWidth: 300, scrollWidth: 300, querySelector: () => ({ classList: { toggle: (_, on) => { el.short = on; } } }), style: { setProperty: (_, v) => { k = Number(v); } }, get scrollHeight() { return needs * k; }, get k() { return k; } }; return el; };
   const short = face(150), long = face(300), huge = face(900);
   for (const f of [short, long, huge]) fit(f);
   assert.equal(short.k, 1);
   assert.ok(long.k < 1 && long.scrollHeight <= 201);
+  assert.deepEqual([short.short, long.short, huge.short], [false, false, true]);
   assert.equal(huge.k, 0.5, "the smallest that can be read; the rest scrolls");
   assert.match(CSS, /\.rc-in \{ min-height: 100%;/, "never a height of its own");
 });

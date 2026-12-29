@@ -514,7 +514,7 @@ test("a spot check that falls due while a thing's cards are open is owed: one at
 
 test("the cards under a thing: held checks are never asked mid-way, and settle() asks the one owed before the cards close", () => {
   const answered = RP.slice(RP.indexOf("  function answered(a) {"), RP.indexOf("/** The time left on the box"));
-  assert.match(answered, /if \(a\.remembered && wantsCheck\(\)\) \{ if \(hold\) oweCheck\(hold\.owed, a\.word\); else checks\.push\(\{ word: a\.word, at: answers \+ CHECK_AFTER \}\); \}/);
+  assert.match(answered, /if \(a\.remembered && !a\.check && wantsCheck\(\)\) \{ if \(hold\) oweCheck\(hold\.owed, a\.word\); else checks\.push\(\{ word: a\.word, at: answers \+ CHECK_AFTER \}\); \}/);
   assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
   const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
   assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
