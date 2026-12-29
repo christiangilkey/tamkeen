@@ -547,16 +547,22 @@ function rubbed(g, q, want) {
 /** Where the cart rolls to a stop, from the room's side: [x, y]. */
 const RIDE = 0.55;
 function ridden(p) { const l = p.landed, u = clamp((p.t - ENTER.drop) / RIDE); return [l.x - 150 * (1 - u) ** 2 - 4, l.y + 8]; }
+/** Of a bare way (its tiles stay the same list all through): their numbers, and the uneven edges of its water, tile by tile. */
+const SETS = new WeakMap(), EDGES = new WeakMap(), setOf = (path) => { let s = SETS.get(path); if (!s) SETS.set(path, (s = new Set(path.map(([i]) => i)))); return s; }, edgesOf = (path) => { let m = EDGES.get(path); if (!m) EDGES.set(path, (m = new Map())); return m; };
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = !p.open && p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
   const front = 1080 * clamp((p.o - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img && !fresh) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, fresh ? (img === low ? "#0b8a8f" : "#4d65b4") : SEA); g.globalAlpha = 1; };
-  const fresh = feature("new_ground"), set = fresh && new Set(path.map(([i]) => i)), room = fresh && p.run && p.run.joined && !(inn > 0) ? (x, y) => y >= y0 && (floor.adv[(y - y0) * cols + x] || floor.fill) !== floor.fill : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
-  const sea = (x, y, a) => {
+  const fresh = feature("new_ground"), set = fresh && setOf(path), room = fresh && p.run && p.run.joined && !(inn > 0) ? (x, y) => y >= y0 && (floor.adv[(y - y0) * cols + x] || floor.fill) !== floor.fill : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
+  const edges = edgesOf(path), sea = (x, y, a) => {
     const on = (i, j) => set.has((y + j) * cols + x + i) || room(x + i, y + j), L = !on(-1, 0), R = !on(1, 0), U = !on(0, -1), D = !on(0, 1), wave = (k, n) => 4 + 3 * Math.sin(k * 0.31 + n) + 2 * Math.sin(k * 0.83 + n * 2); g.globalAlpha = a; g.fillStyle = img === low ? "#0b8a8f" : "#4d65b4";
     if (!(L || R || U || D)) g.fillRect(x * T, y * T, T, T);
-    else for (let w = 0; w < T; w++) { const Y = y * T + w; let from = -1; for (let u = 0; u <= T; u++) { const X = x * T + u, wet = u < T && !((L && u < wave(Y, x)) || (R && T - 1 - u < wave(Y, x + 2)) || (U && w < wave(X, y)) || (D && T - 1 - w < wave(X, y + 2))); if (wet && from < 0) from = u; else if (!wet && from >= 0) { g.fillRect(x * T + from, Y, u - from, 1); from = -1; } } }
+    else {
+      const key = (y * cols + x) * 16 + (L ? 8 : 0) + (R ? 4 : 0) + (U ? 2 : 0) + (D ? 1 : 0); let runs = edges.get(key); // (worked out once a tile: every frame anew it was among the dearest things of the way in)
+      if (!runs) { runs = []; for (let w = 0; w < T; w++) { const Y = y * T + w; let from = -1; for (let u = 0; u <= T; u++) { const X = x * T + u, wet = u < T && !((L && u < wave(Y, x)) || (R && T - 1 - u < wave(Y, x + 2)) || (U && w < wave(X, y)) || (D && T - 1 - w < wave(X, y + 2))); if (wet && from < 0) from = u; else if (!wet && from >= 0) { runs.push(from, w, u - from); from = -1; } } } edges.set(key, runs); }
+      for (let k = 0; k < runs.length; k += 3) g.fillRect(x * T + runs[k], y * T + runs[k + 1], runs[k + 2], 1);
+    }
     g.globalAlpha = 1;
   };
   const draw = (x, y, isPath) => {

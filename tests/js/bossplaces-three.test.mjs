@@ -106,6 +106,7 @@ test("the tide: the map's own sea draws back for the player and shuts behind, an
   const a = make("shore", seed, joined ? TODAY : FULL), p = a.place, n = a.map.tiles.slice(), cols = a.map.cols, w = thing(a, "waystone");
   assert.equal(p.joined, joined); if (joined) { assert.equal(a.map.floors[0].rows, 50 + 26 + 10, "the area's own map goes on past its old edge");
   for (let i = p.ya * cols; i < (p.ya + 26) * cols; i++) assert.equal(n[i], "deep_water", "nothing of it is seen before"); }
+  if (!joined) { const G = a.map.advTiles || a.map.tiles, inRoom = p.path.filter((i) => i >= p.ya * cols); assert.ok(inRoom.length > 0 && inRoom.every((i) => G[i] === "wet_sand"), "bare in its own room already"); assert.ok(p.path.some((i) => i < p.ya * cols) && p.path.every((i, k) => i >= p.ya * cols || G[i] === p.was[k]), "the beach as it was"); }
   cards(a); run(a, 1.05);
   assert.equal(p.state, "enter"); assert.ok(Math.abs(me(a).y - w.y) > 40, "running down"); assert.equal((a.map.advTiles || a.map.tiles)[p.path[40]], "wet_sand");
   run(a, 2.2);

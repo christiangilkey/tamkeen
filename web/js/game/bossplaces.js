@@ -843,6 +843,7 @@ function pathDown(a, spot) {
   const all = new Map(p.path.map((i, k) => [i, p.was[k]])); // (the sea as it is drawn while it goes and comes, bossplace-looks.js tide: the bare way, and the water beside it, where the sand's ragged edge would show)
   for (const i of p.path) for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -1 - cols]) if (!all.has(i + d) && /water|shallows/.test(G[i + d] || "") && (i + d < p.ya * cols || p.arena.p.adv[i + d - p.ya * cols] === p.arena.p.fill)) all.set(i + d, G[i + d]);
   p.cover = [...all];
+  if (!p.joined) change(a, p.path.filter((i) => i >= p.ya * cols).map((i) => [i, "wet_sand"])); // (in its own room, which nobody sees yet, the way lies bare from the start: that ground is then laid well ahead, softground.js step)
 }
 /** The crater stands in a lake of lava, the way in at the lake's south shore: laid over open ground near where the Waystone was, the
  * props on it gone, never over a thing, a landmark, another height, or the only way to somewhere. `p.lake`: {x, foot} px where the
