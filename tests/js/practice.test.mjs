@@ -98,7 +98,7 @@ test("a practice answer sends nothing, moves no memory state and pays nothing (p
   // no study-time pay, no luck chip, no speed streak, no boss cards, no spot check regrade in a round
   assert.match(src, /trackStudy\("read", \(\) => panel\.hidden && !practising/);
   assert.match(body(src, "paintLuck"), /if \(practising\) \{ chip\.hidden = true; return; \}/);
-  assert.match(src, /const counting = \(\) => !practising &&/);
+  assert.match(src, /const streaking = \(\) => !practising &&[^\n]*\n  const counting = \(\) => streaking\(\) && !check;/);
   assert.match(src, /const bossWord = \(v\) => !practising &&/);
   assert.match(body(src, "regrade"), /closed \|\| practising/);
   // its summary has no cheer, burst or XP
