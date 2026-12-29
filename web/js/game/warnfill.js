@@ -75,18 +75,22 @@ export function weave(s, name, parts, HIT = 8) {
   const B = 512, count = new Int32Array(B + 1), bin = new Uint16Array(n); // (put in order by counting: no sort of tens of thousands)
   for (let i = 0; i < n; i++) { const k = own[i]; bin[i] = Math.min(B - 1, ((raw[i] - lo[k]) / Math.max(1e-6, hi[k] - lo[k]) * B) | 0); count[bin[i] + 1]++; }
   for (let i = 0; i < B; i++) count[i + 1] += count[i];
-  const at = new Int32Array(n), when = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const q = count[bin[i]]++; at[q] = s.at[i]; when[q] = (bin[i] / B) * T; }
-  return { name, T, at, when, front: way.front * T, a: 0, b: 0, heat: -1, parts };
+  const at = new Int32Array(n), when = new Float32Array(n), who = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const q = count[bin[i]]++; at[q] = s.at[i]; who[q] = own[i]; when[q] = (bin[i] / B) * T; }
+  return { name, T, at, when, who, front: way.front * T, a: 0, b: 0, heat: -1, parts };
 }
+
+/** A warning's first picture, its wash and edge, before its order is worked out (`make`: that, for the next picture: two smaller pieces of work instead of one). */
+export const washOnly = (s, name, parts) => ({ name, T: s.end, at: [], when: [], who: [], front: 0, a: 0, b: 0, heat: -1, parts, make() { return Object.assign(weave(s, name, parts), { heat: this.heat }); } });
 
 const INK = 0xff2f222e, WHITE = 0xffffffff;
 /** Paint what has turned since the last step: `body` (the ground) and `top` (over everything), as groundwarn.js
- * paintWarning. `now`: s, stepped with less movement; `heat` 0 to 2 the edge's. The box of what changed: [x, y, w, h], or null. */
+ * paintWarning. `now`: s, stepped with less movement; `heat` 0 to 2 the edge's. The boxes of what changed, [x, y, w, h],
+ * one for each of its zones (five small circles far apart are not one big sheet), or null. */
 export function step(w, s, L, tile, { now, heat, night = false, hot = null, rim = false }, body, top) {
   const wrap = tile && tile.length > 4096 ? 127 : 63;
-  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-  const mark = (p) => { const X = p % s.w, Y = (p / s.w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; };
+  const box = w.parts.map(() => [1e9, 1e9, -1, -1]); let all = false;
+  const mark = (p, k) => { const X = p % s.w, Y = (p / s.w) | 0, b = box[k]; if (X < b[0]) b[0] = X; if (X > b[2]) b[2] = X; if (Y < b[1]) b[1] = Y; if (Y > b[3]) b[3] = Y; };
   const mx = 32 - Math.round(s.zones[0].x), my = 32 - Math.round(s.zones[0].y);
   if (w.heat < 0) { // (the first time: the wash over all of it at once)
     const tone = night ? L.lite : L.tone;
@@ -95,17 +99,19 @@ export function step(w, s, L, tile, { now, heat, night = false, hot = null, rim 
       if (r === 2) body[p] = INK; else if (r !== 1 && ((X + Y) & 1)) body[p] = tone;
       if (r === 1 && rim) { const x = p % s.w, dark = (q) => { if (!s.until[q]) body[q] = INK; }; if (x) dark(p - 1); if (x < s.w - 1) dark(p + 1); if (p >= s.w) dark(p - s.w); if (p < s.w * (s.h - 1)) dark(p + s.w); }
     }
-    x0 = 0; y0 = 0; x1 = s.w - 1; y1 = s.h - 1;
+    all = true;
   }
-  if (heat !== w.heat) { const c = [L.edge, L.hot, WHITE][heat]; for (let i = 0; i < s.n; i++) if (s.rim[s.at[i]] === 1) { top[s.at[i]] = c; mark(s.at[i]); } w.heat = heat; }
+  if (heat !== w.heat) { const c = [L.edge, L.hot, WHITE][heat]; for (let i = 0; i < s.n; i++) if (s.rim[s.at[i]] === 1) top[s.at[i]] = c; all = true; w.heat = heat; }
   const keep = (p) => s.rim[p] === 1 || (s.rim[p] === 2 && hot && hot(s.x + (p % s.w), s.y + ((p / s.w) | 0)));
-  for (; w.a < w.at.length && w.when[w.a] <= now; w.a++) { const p = w.at[w.a]; if (keep(p)) continue; body[p] = WHITE; if (s.rim[p] !== 1) top[p] = WHITE; mark(p); }
+  for (; w.a < w.at.length && w.when[w.a] <= now; w.a++) { const p = w.at[w.a]; if (keep(p)) continue; body[p] = WHITE; if (s.rim[p] !== 1) top[p] = WHITE; mark(p, w.who[w.a]); }
   for (; w.b < w.a && (w.when[w.b] <= now - w.front || now >= w.T); w.b++) {
     const p = w.at[w.b]; if (keep(p)) continue;
     const X = s.x + (p % s.w), Y = s.y + ((p / s.w) | 0);
-    body[p] = (tile && tile[((Y + my) & wrap) * (wrap + 1) + ((X + mx) & wrap)]) || L.tone; top[p] = 0; mark(p);
+    body[p] = (tile && tile[((Y + my) & wrap) * (wrap + 1) + ((X + mx) & wrap)]) || L.tone; top[p] = 0; mark(p, w.who[w.b]);
   }
-  return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  if (all) return [[0, 0, s.w, s.h]];
+  const out = box.filter((b) => b[2] >= 0).map(([x0, y0, x1, y1]) => [x0, y0, x1 - x0 + 1, y1 - y0 + 1]);
+  return out.length ? out : null;
 }
 
 const LETTERS = [[4, 10, 31, 17, 17], [30, 17, 30, 17, 30], [1, 17, 17, 30, 4], [14, 1, 2, 4, 31], [31, 4, 4, 4, 4]]; // (small lost letters, 5 dots wide, a number a row)

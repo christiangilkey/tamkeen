@@ -28,7 +28,7 @@ import { foeMove } from "./advfoemoves.js";
 import { drawsOwn, warnsOwn } from "./advfoefx.js";
 import { ATTACKS, LOOKS as OWN_LOOKS, OWN_FX, attackRow, groundOf, lookNameOf } from "./ownfx.js";
 import { bossMove } from "./raid.js";
-import { WAY_OF, motes, step as fillStep, weave } from "./warnfill.js";
+import { WAY_OF, motes, step as fillStep, washOnly } from "./warnfill.js";
 
 export const BRIGHT_SHARE = 0.25, SWELL_GAP = 1000, SWELL_S = 0.32, MARK_S = 1.7, BURST_S = 0.7, EDGE_OVER = 0.5;
 const LAST = 0.8; // (the last fifth)
@@ -313,7 +313,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
   };
   const sheet = (s) => { const c = canvas(s.w, s.h), g = c.getContext("2d"), data = g.createImageData(s.w, s.h); return { c, px: new Uint32Array(data.data.buffer), show(box) { if (box) g.putImageData(data, 0, 0, ...box); else g.putImageData(data, 0, 0); } }; };
   /** The way this one fills, or null: parts that land in turn, and shapes without a way of their own, fill as the normal enemies' do. */
-  const filling = (g, parts) => { const way = (WAY_OF[lookNameOf(parts[0].move) || parts[0].element] || {})[parts[0].kind]; return way && !g.s.wide && parts.every((o) => o.warn === parts[0].warn && o.kind === parts[0].kind) ? weave(g.s, way, parts) : null; };
+  const filling = (g, parts) => { const way = (WAY_OF[lookNameOf(parts[0].move) || parts[0].element] || {})[parts[0].kind]; return way && !g.s.wide && parts.every((o) => o.warn === parts[0].warn && o.kind === parts[0].kind) ? washOnly(g.s, way, parts) : null; };
   const within = (o, v) => v.x0 >= o.x0 && v.y0 >= o.y0 && v.x1 <= o.x1 && v.y1 <= o.y1;
 
   /** The ground's part: every warning and mark, under whoever stands there. `night`: the scene is darkened later. */
@@ -347,8 +347,9 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
       if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : px > 9000 ? 30 : 0)) { // (a very big one: fewer times a second)
         g.at = now;
         if (g.fill) {
-          const box = fillStep(g.fill, g.s, g.L, tileOf(g.L), { now: frontAt(Math.min(1, z.t / g.s.end), still) * g.s.end, heat: heatAt(z.t / g.s.end), night, hot, rim }, g.body.px, g.top.px);
-          if (box) { g.body.show(box); g.top.show(box); }
+          if (g.fill.make && g.fill.heat >= 0) g.fill = g.fill.make();
+          const boxes = fillStep(g.fill, g.s, g.L, tileOf(g.L), { now: frontAt(Math.min(1, z.t / g.s.end), still) * g.s.end, heat: heatAt(z.t / g.s.end), night, hot, rim }, g.body.px, g.top.px);
+          for (const box of boxes || []) { g.body.show(box); g.top.show(box); }
         } else {
         paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night, hot, rim }, g.body.px, g.top.px);
         g.body.show(); g.top.show();
