@@ -152,7 +152,7 @@ export function driftOver(plan, x0, y0, w, h, ground, put) {
 // ---------- the depth of the rock ----------
 /** Tile by tile how far into natural rock it is (0 none, 1 at its edge ... 4 deep inside), or null: no such rock. */
 export function rockDepth(plan) {
-  const { cols, rows, low, ids } = plan, rock = new Set(["cave_rock", "red_cave_wall"].map((id) => ids.indexOf(id)).filter((k) => k > 0)); if (!rock.size) return null;
+  const { cols, rows, low, ids } = plan, rock = new Set(["cave_rock", "room_rock", "red_cave_wall"].map((id) => ids.indexOf(id)).filter((k) => k > 0)); if (!rock.size) return null;
   const d = new Uint8Array(cols * rows); for (let i = 0; i < d.length; i++) if (rock.has(low[i])) d[i] = 1;
   for (let k = 1; k < 4; k++) for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const i = y * cols + x; if (d[i] !== k) continue; let all = true; for (let b = -1; b <= 1 && all; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < cols && Y < rows && d[Y * cols + X] < k) { all = false; break; } } if (all) d[i] = k + 1; }
   return d;

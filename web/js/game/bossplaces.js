@@ -737,6 +737,7 @@ export function begin(a, boss, api) {
   }
   const joined = !!row.arena.join && !!spot && spot.dir > 0 && !map.floors; // (the sea to the south, and nothing under the map yet: the seabed is the map itself going on)
   const ya = lay(map, arena, a.ground, { join: joined, hidden: joined, foot: joined ? PAD : 0 }), yr = lay(map, road, a.ground, { foot: PAD, above: arena.p.fill });
+  map.rooms = [{ id: row.arena.room, y0: ya, y1: ya + arena.p.rows }]; // (softground.js: the room's own look; drawing only)
   Object.assign(map.floors[map.floors.length - 1], { noMini: true }); // (the road is seen whole, and the small map lay over the roads' words)
   a.height = a.inst.height = map.height;
   way.way = row.way.look;

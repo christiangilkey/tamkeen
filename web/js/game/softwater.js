@@ -1,7 +1,7 @@
 // The new water (newwater.js) on Adventure's own maps (softground.js): prototype "adv_new_water". This file says what the
 // water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
 // ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
-import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, texel, waterOf } from "./softground.js";
+import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, realOf, texel, waterOf } from "./softground.js";
 import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, waterShow, waterWorld } from "./newwater.js";
 
 const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
@@ -21,10 +21,10 @@ const BLACK = new Set(["black_water", "black_shallows"]);
 export function shorePlan(map, BM, plan) {
   if (plan.shore) return plan.shore;
   const { cols, rows, low, fam } = plan, wet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";
-  const own = low.slice(), ids = plan.ids.slice(), at = {}; let any = false;
+  const own = low.slice(), ids = plan.ids.slice(), at = {}, hall = ids.includes("hall_water"); let any = false;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const i = y * cols + x; if (low[i] !== 255) continue;
-    const chain = BM.cornerChains(map, x, y)[3], top = chain[chain.length - 1]; if (!FLOORS.has(top)) continue;
+    const chain = BM.cornerChains(map, x, y)[3], top = chain[chain.length - 1]; if (!FLOORS.has(top) && !(hall && top === "dungeon_wall")) continue;
     let by = false; for (let j = -2; j <= 2 && !by; j++) for (let k = -2; k <= 2; k++) if (wet(x + k, y + j)) { by = true; break; }
     if (by) { own[i] = at[top] || (at[top] = ids.push(top) - 1); any = true; }
   }
@@ -37,7 +37,8 @@ export function shorePlan(map, BM, plan) {
   if (!any) return (plan.shore = Object.assign(Object.create(plan), { floors: false }));
   const N = ids.length, pair = [], reachOf = new Uint8Array(N * N).fill(5), first = ids.map((id) => plan.ids.indexOf(id)); // (a floor is always another thing to stand on than water: at most 5 px)
   for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); if (first[a] > 0 && first[b] > 0) reachOf[a * N + b] = plan.reachOf[first[a] * plan.ids.length + first[b]]; }
-  return (plan.shore = Object.assign(Object.create(plan), { floors: ids.some((id) => FLOORS.has(id)), bogs: from, ids, low: own, sameLow: alike(own, cols, rows, false), liftLow: lifted(own, cols, rows), pair, reachOf, rank: ids.map((id, k) => (first[k] >= 0 ? plan.rank[first[k]] : 880)), fam: ids.map((id) => (id ? (FLOORS.has(id) ? "floor" : famOf(id)) : "")), alone: ids.map((id) => (id ? meet(id, "grass") : null)) }));
+  const basin = ids.indexOf("hall_water"); if (basin > 0) for (let a = 1; a < N; a++) if (ids[a] === "dungeon_wall" || FLOORS.has(ids[a])) reachOf[a * N + basin] = reachOf[basin * N + a] = 0; // (built basins: straight)
+  return (plan.shore = Object.assign(Object.create(plan), { floors: ids.some((id) => FLOORS.has(id)), bogs: from, ids, low: own, sameLow: alike(own, cols, rows, false), liftLow: lifted(own, cols, rows), pair, reachOf, rank: ids.map((id, k) => (first[k] >= 0 ? plan.rank[first[k]] : 880)), fam: ids.map((id) => (id ? (FLOORS.has(id) || id === "dungeon_wall" ? "floor" : famOf(id)) : "")), alone: ids.map((id) => (id ? meet(id, "grass") : null)) }));
 }
 
 /** What the module needs to know of the water on a map. */
@@ -45,7 +46,7 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
   const sp = shorePlan(map, BM, plan), { cols, rows, low, fam, ids } = sp, wt = waterOf(plan);
   const kinds = ids.map((id, k) => {
     if (!id) return { built: true };
-    if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, ...(sp.bogs && k >= sp.bogs ? { ramp: "swamp" } : {}), deep: BM.TERRAIN[id].walk === false } }; }
+    if (fam[k] === "water") { const q = WATERS[id] || WATERS.shallows; return { water: { ...q, ...(sp.bogs && k >= sp.bogs ? { ramp: "swamp" } : {}), deep: q.dark || BM.TERRAIN[realOf(id)].walk === false } }; }
     return { sand: SANDY.has(id), beach: BEACH.has(id), rock: ROCKY.has(id), built: fam[k] === "floor", plant: fam[k] === "plant", soft: SOFT_BANK.has(id) };
   });
   const isWet = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && low[y * cols + x] !== 255 && fam[low[y * cols + x]] === "water";
@@ -91,7 +92,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
       floors(g) { // (where a floor's old straight edge, or water, shows and the worn edge has floor: the floor)
         if (!my.plan.floors) return;
         const M = FLOOR_DIP, W = w + 2 * M, code = my.codes(x0 - M, y0 - M, W, h + 2 * M), wet = (i) => my.kinds[code[i]].water, fill = new Map(); let hit = false;
-        const im = g.getImageData(0, 0, w, h), d = im.data;
+        const im = g.getImageData(0, 0, w, h), d = im.data, own = my.plan.ids.indexOf("hall_water"); let rimUp = false; const basin = (code, i, W) => { if (own < 0) return false; const at = (k) => code[k] === own; rimUp = at(i + W) || at(i + 2 * W) || at(i + 1) || at(i + 2) || at(i + W + 1) || at(i + 2 * W + 2); return rimUp || at(i - W) || at(i - 1) || at(i - 2 * W) || at(i - 2) || at(i - W - 1); }; // (the hall's basins: a rim of stone, light above and left, dark below and right)
         const near = new Uint8Array(W * (h + 2 * M)); for (let y = 0, i = 0; y < h + 2 * M; y++) for (let x = 0; x < W; x++, i++) if (wet(i)) near[i] = M + 1;
         for (let k = M; k > 0; k--) for (let i = W; i < near.length - W; i++) if (!near[i] && (near[i - 1] === k + 1 || near[i + 1] === k + 1 || near[i - W] === k + 1 || near[i + W] === k + 1)) near[i] = k;
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -101,7 +102,8 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
           if (!tex[id]) { const f = want(sh.fill); if (!f) continue; const c = canvas(f.width, f.height), q = c.getContext("2d"); q.drawImage(f, 0, 0); tex[id] = { img: q.getImageData(0, 0, f.width, f.height), n: Math.max(1, f.width / T), pattern: true }; }
           if (!fill.has(key)) { const l = BM.drawCorners(map, cx, cy).find((q) => q.terrain === id); fill.set(key, l ? l.fill : 0); }
           const t = tex[id].img, s = (((Y + 8) % T) * t.width + (fill.get(key) % tex[id].n) * T + ((X + 8) % T)) * 4, o = (y * w + x) * 4; let a = t.data[s], b = t.data[s + 1], c = t.data[s + 2];
-          if (near[i] === M) { a = 0x2e; b = 0x22; c = 0x2f; } else if (near[i] === M - 1 && wet(Math.max(0, i - 2 * W)) === undefined) { a = 0x3e; b = 0x35; c = 0x46; } // (its lip over the water)
+          if (basin(code, i, W)) { const c2 = near[i] === M ? (rimUp ? 0x9babb2 : 0x2e222f) : near[i] === M - 1 && rimUp ? 0x7f708a : -1; if (c2 >= 0) { a = c2 >> 16; b = (c2 >> 8) & 255; c = c2 & 255; } }
+          else if (near[i] === M) { a = 0x2e; b = 0x22; c = 0x2f; } else if (near[i] === M - 1 && wet(Math.max(0, i - 2 * W)) === undefined) { a = 0x3e; b = 0x35; c = 0x46; } // (its lip over the water)
           d[o] = a; d[o + 1] = b; d[o + 2] = c; d[o + 3] = 255; hit = true;
         }
         if (hit) g.putImageData(im, 0, 0);
@@ -180,7 +182,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
     for (const t of (a && a.things) || []) if (t.kind === "waystone" && !t.hidden && Math.abs(X - t.x) < 72 && Math.abs(Y - t.y) < 24) return 0;
     if (tideNow && now - tideNow.at < 200 && tideNow.low.has(i)) return 5;
     if (!natural(map.tiles[i])) return 0; // (on a bridge, a boardwalk, a floor)
-    const k = world.codes(X, Y - 1, 1, 1)[0], q = world.kinds[k].water; if (!q || q.deep) return 0;
+    const k = world.codes(X, Y - 1, 1, 1)[0], q = world.kinds[k].water; if (!q || (q.deep && !q.dark)) return 0;
     return (WATERS[world.plan.ids[k]] || q).mid >= 0.4 ? 8 : 5;
   }
   const holes = { c: null, g: null, on: false }; let night = 0;

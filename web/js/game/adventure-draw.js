@@ -40,6 +40,7 @@ import { bossDress, dressOf } from "./advboss-dress.js";
 import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
+import { DECK, crossingDrawer } from "./bridgedeck.js";
 
 const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
@@ -86,6 +87,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
+  const PLANKS = feature("new_ground") ? crossingDrawer(() => want(DECK)) : null; if (PLANKS) want(DECK); // (the approved bridge: bridgedeck.js)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
   for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
   for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow", "firefly"]) want(`adventure/fx/${p}.png`);
@@ -335,7 +337,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (log) ctx.drawImage(log, fi * 32, 0, 32, 16, Math.round(g.x - 16), Math.round(g.y - 8), 32, 16);
       else { ctx.fillStyle = "#6e4c30"; ctx.fillRect(Math.round(g.x - 14), Math.round(g.y - 4), 28, 8); }
     }
-    for (const c of adv.crossings || []) { // footbridges (a rocking frame), the log bridge, big lily pads (tipping left or right)
+    for (const c of adv.crossings || []) { if (PLANKS && PLANKS(ctx, c)) continue; // footbridges (a rocking frame), the log bridge, big lily pads (tipping left or right)
       const [file, w, h, fi] = c.kind === "pad" ? ["lily_pad_big", 24, 16, c.tip < 0 ? 1 : c.tip > 0 ? 2 : 0]
         : c.kind === "bridge_v" ? ["footbridge_v", 16, 48, c.rock ? 1 : 0] : c.kind === "log" ? ["log_bridge", 64, 16, 0] : ["footbridge", 48, 16, c.rock ? 1 : 0];
       const img = want(`battle/terrain/prop_${file}.png`);

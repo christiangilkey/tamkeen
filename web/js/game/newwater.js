@@ -35,6 +35,8 @@ export const RAMPS = {
   swamp: { beach: ramp("855341 966c6c 92a984 547e64 676633 547e64"), deep: ramp("4c3e24 676633 547e64"), edge: C("4c3e24") },
   cave: { beach: ramp("625565 484a77 4d65b4 484a77 484a77 323353"), deep: ramp("323353 484a77 4d65b4"), edge: C("323353") },
   ink: { beach: ramp("625565 694f62 753c54 6b3e75 45293f 45293f"), deep: ramp("45293f 6b3e75 905ea9"), edge: C("45293f") }, // (nothing here is black: the owner's hub, 2026-12-28, "looks like tar")
+  // (the flooded hall's basins: still and dark, no foam)
+  hall: { beach: ramp("323353 323353 323353 323353 323353 323353"), deep: ramp("323353 323353 484a77"), edge: C("323353"), calm: true, bare: true },
   mineral: { beach: ramp("b2ba90 92a984 30e1b9 30e1b9 0eaf9b 0b8a8f"), deep: ramp("0b5e65 0b8a8f 0eaf9b"), edge: C("0b5e65") },
 };
 for (const r of Object.values(RAMPS)) r.bank = r.bank || r.beach;
@@ -61,7 +63,7 @@ export const WATERS = {
   shallows: { mid: 0.3 }, deep_water: { mid: 0.3, deep: true }, rock_pool: { mid: 0.08 }, river_stones: { mid: 0.12, stones: true }, spring: { mid: 0.35, spring: true },
   current_s: { mid: 0.5, flow: 1 }, current_e: { mid: 0.5, flow: 2 }, kelp_bed: { mid: 0.55, kelp: true }, falls_pool: { mid: 0.62, falls: true },
   mineral_pool: { mid: 0.35, spring: true }, tarn_shallows: { mid: 0.3 }, still_pool: { mid: 0.45 }, black_water: { mid: 0.3, deep: true, ramp: "mist" }, black_shallows: { mid: 0.3, ramp: "mist" },
-  flooded_floor: { mid: 0.25 }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.5, flow: 1 }, seep_pool: { mid: 0.08 },
+  flooded_floor: { mid: 0.25 }, hall_water: { mid: 0.3, deep: true, dark: true, ramp: "hall" }, ink_pool: { mid: 0.3, deep: true, ramp: "ink" }, thin_stream: { mid: 0.5, flow: 1 }, seep_pool: { mid: 0.08 },
 };
 
 // ---------- fixed numbers: noise and sines ----------
@@ -228,7 +230,7 @@ export function* bake(world, x0, y0, w, h, land = null, cover = null, n16 = LOOP
       let band = -1; if (soft && !q.deep && d2 && D > SD.from) { const nd = d2[i] + 10 * SD.wave * (at(n8, X, Y) - 0.5); SD.bands.forEach(([a, b], k) => { if (nd <= a || (nd <= b && bay < 0.5)) band = line[4 + k]; }); }
       let still2 = false; if (soft && q.deep) { const s = SD.spots, l = SD.lines, k = at(n26, X, Y) + 0.35 * at(n9, X, Y); still2 = (dd[i] > s.off && k > s.from && bay < (k - s.from) * s.grows) || (dd[i] > l.off && mod(Y, l.every) === l.on && roll(59, Math.floor(X / 3), Y) > l.from && at(n40, X, Y) > 0.45); }
       const lip = !q.deep && d2 && d2[i] > SD.line[0] && d2[i] <= SD.line[1] && D > SD.off, lipN = lip ? at(n8, X, Y) : 0, lipP = lip ? turns((X / 9 + Y / 7) * RAD) : 0;
-      const nearShore = D <= 4.4, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 1.3 && de[i] <= dh[i] + 10, lit = world.shoreline && D <= 1.3 && at(n7, X, Y) > 0.3;
+      const nearShore = D <= 4.4 && !R.bare, foamOk = nearShore && at(n6, X, Y) > (wide[i] < 70 ? 0.55 : 0.22) && (!bank || dr[i] < 40), trailOk = nearShore && !bank && at(n5b, X, Y) > 0.55, shade = bank && D <= 1.3 && de[i] <= dh[i] + 10, lit = world.shoreline && D <= 1.3 && at(n7, X, Y) > 0.3;
       const ripples = R === RAMPS.clear && thin && !q.deep && !q.spring && !runs && D > 4 && roll(91, Math.floor(X / 5), Y) > 0.93 && roll(92, Math.floor(X / 5), Y >> 2) > 0.55;
       // a spring's rings; the current's lanes; the foot of the falls; weed
       let heart = 0, ringAt = false; if (q.spring) { let best = 1e9, r = 1; for (const c of world.springs) { const e = Math.sqrt((X - c.x) ** 2 + ((Y - c.y) * 1.3) ** 2); if (e < best) { best = e; r = c.r || 12; } } heart = best <= r * 0.38 || (best <= r * 0.6 && odd) ? 1 : 0; ringAt = !heart && D > 5 && at(n6, X, Y) > 0.3; }

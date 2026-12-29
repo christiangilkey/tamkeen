@@ -58,3 +58,14 @@ export function deckDrawer({ image, canvas }) {
     shadows(g, decks, v) { g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = SHADE; for (const d of decks.list) { const b = boxOf(d); if (inView(b, v)) { if (d.up) g.fillRect(b.x + b.w, b.y + 2, WIDE, b.h - 2); else g.fillRect(b.x + 2, b.y + b.h, b.w - 2, WIDE); } } g.restore(); },
   };
 }
+
+/** Adventure's footbridges (three tiles long, one wide) from the same piece; rocking, it lies a pixel lower. (ctx, c) -> whether it drew `c`. */
+export function crossingDrawer(image) {
+  const made = {}, canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }, drawer = deckDrawer({ image, canvas });
+  return (ctx, c) => {
+    if (c.kind === "pad" || c.kind === "log" || !image()) return false;
+    const up = c.kind === "bridge_v", d = made[up] || (made[up] = { x: 0, y: 0, w: up ? 1 : 3, h: up ? 3 : 1, up }), b = boxOf(d), one = { list: [d] }, view = { x: -99, y: -99, w: 999, h: 999 };
+    ctx.save(); ctx.translate(Math.round(c.x) - b.w / 2 - b.x, Math.round(c.y) - b.h / 2 - b.y + (c.rock ? 1 : 0)); drawer.shadows(ctx, one, view); drawer.draw(ctx, one, view); ctx.restore();
+    return true;
+  };
+}

@@ -37,10 +37,10 @@ export const FACE = 14;
 // ---------- the grounds' families, and how two meet ----------
 const FAM = {};
 for (const [fam, ids] of Object.entries({
-  water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor ink_pool thin_stream seep_pool",
+  water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor hall_water ink_pool thin_stream seep_pool",
   hot: "lava coals", plant: "grass moss_grass forest_floor tall_grass flowers heather reed_bed glow_moss",
   sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
-  raised: "high slate_shelf ore_rock cave_rock red_cave_wall", veil: "shadow",
+  raised: "high slate_shelf ore_rock cave_rock room_rock red_cave_wall", veil: "shadow",
 })) for (const id of ids.split(" ")) FAM[id] = fam;
 export const famOf = (id) => FAM[id] || "earth";
 /** The see-through grounds drawn softly too, each over what lies under it. */
@@ -90,7 +90,11 @@ export const PAVED = new Set(["cobbles", "worn_steps", "broken_flags", "drain_gr
  * bosses' places there too (drawn as "cave_rock", an upright dark face, so it never looks like the high ground one can
  * climb). In a dungeon, a fort, the Archive, a village or a ruin it is built; Cíbola's canyon has cliffs of its own. */
 const BUILT_IN = new Set(["dungeon", "fortress", "village", "ruins"]), wildRock = (map) => !BUILT_IN.has(map.theme) && !map.canyon;
-const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall" };
+const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor" };
+/** What stands behind a name of this file's own. */
+export const realOf = (id) => REAL[id] || id;
+/** Two boss rooms with a look of their own (map.rooms, bossplaces.js): the round one's dark rock, the hall's dark basins. */
+const OWN = { white_room: { cave_rock: "room_rock" }, flooded_hall: { flooded_floor: "hall_water" } };
 /** A natural cave: Echo mines, the Crystal grotto, the cave arena, the boss rooms in them. */
 export const isCave = (map) => map.theme === "cave";
 
@@ -114,6 +118,7 @@ export function softPlan(map, BM, laid = false) {
     low[i] = wall > g ? 255 : idx((decks && decks.at.get(i)) || chain[Math.max(0, g)]);
     over[i] = o > wall ? idx(chain[o]) : 0;
   }
+  for (const r of (laid && map.rooms) || []) if (OWN[r.id]) for (let i = Math.max(0, r.y0 - 5) * cols; i < Math.min(rows, r.y1 + 5) * cols; i++) { const to = low[i] !== 255 && OWN[r.id][ids[low[i]]]; if (to) low[i] = idx(to); }
   let seed = 2166136261; for (let i = 0; i < n; i++) seed = Math.imul(seed ^ low[i] ^ (over[i] << 8), 16777619); // (the same tiles, the same picture: on every device)
   const N = ids.length, pair = [], reachOf = new Uint8Array(N * N);
   for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); reachOf[a * N + b] = matters(ter(ids[a]), ter(ids[b])) ? REACH.hard : REACH.soft; }
@@ -132,7 +137,7 @@ export const needs = (plan) => plan.ids.slice(1);
 
 // ---------- the water, for whoever draws it ----------
 /** How deep each water is: 1 a film to wade, 2 up to the knees or carried along, 3 too deep to walk. */
-const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor: 1, spring: 1, thin_stream: 1, river_stones: 1, rock_pool: 1, seep_pool: 1, mineral_pool: 2, still_pool: 2, kelp_bed: 2, falls_pool: 2, current_s: 2, current_e: 2, deep_water: 3, black_water: 3, ink_pool: 3 };
+const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor: 1, hall_water: 1, spring: 1, thin_stream: 1, river_stones: 1, rock_pool: 1, seep_pool: 1, mineral_pool: 2, still_pool: 2, kelp_bed: 2, falls_pool: 2, current_s: 2, current_e: 2, deep_water: 3, black_water: 3, ink_pool: 3 };
 /** THE HOOK FOR MOVING WATER: what one needs to draw a map's water, worked out once per map (kept on the plan; a wall that
  * falls makes a new plan) from the tiles alone, so every device agrees.
  *   kind[c]    0 no water, else k: plan.ids[k] is which water ("shallows", "current_s"...)
@@ -238,7 +243,7 @@ export function texel(t, seed, x, y, frame, P) {
  * Water has no picture here: newwater.js draws it. */
 export const SURFACES = new Set(["rubble", "scorched_floor", "ash", "cave_floor", "coals", "cooled_crust", "dirt", "flowers", "forest_floor", "grass", "high", "ice", "lava", "moss_grass", "mud", "red_cave_floor", "red_cave_wall", "red_earth", "red_earth_pale", "red_sand",
   "river_bed", "river_stones", "roots", "sand", "shingle", "slickrock", "snow", "tall_grass", "wet_sand"]);
-const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
+const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { room_rock: "cave/cave_wall", high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
 export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`;
 /** Ground `id`'s large pictures ([first, second?]), or null: it has none. `cave`: in a natural cave. */
@@ -515,7 +520,7 @@ const ANIM_MS = 200, FRAMES = 4;
  * shows now and one step of the next piece a frame, so nothing is worked out in one long stop.
  */
 export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, still = () => false, water = null, light = () => [1, 1, 1], extra = [] }) {
-  const cave = calm && isCave(map), large = (id) => (calm ? surfacesOf(id, cave) : null), sheet = (id) => BM.SHEETS[id] || null, planOf = (m) => softPlan(m, BM, calm);
+  const cave = calm && isCave(map), large = (id) => (calm ? surfacesOf(id, cave) : null), sheet = (id) => BM.SHEETS[realOf(id)] || null, planOf = (m) => softPlan(m, BM, calm);
   /** The pictures ground `id` is laid from: its large ones, else its tiles (and their moving frames). */
   const picsOf = (id) => { const l = large(id), sh = sheet(id); return l || !sh ? l || [] : sh.anim && !(water && famOf(id) === "water") ? [sh.fill, sh.fill.replace(".png", "_anim.png")] : [sh.fill]; };
   const W = map.cols * T, H = map.rows * T, across = Math.ceil(W / PIECE), down = Math.ceil(H / PIECE), pieces = Array.from({ length: across * down }, () => null);
@@ -688,7 +693,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function groundAt(x, y) { const X = Math.round(x), Y = Math.round(y); if (!plan || X < 0 || Y < 0 || X >= W || Y >= H || !natural(map.tiles[(Y >> 4) * map.cols + (X >> 4)])) return -1; const k = lows(plan, X, Y, 1, 1)[0], t = k && plan.fam[k] !== "water" && tex[plan.ids[k]]; return t ? lum(t.flat) / 10 : -1; }
   /** What colour a tile has on the small map ("#rrggbb"), or null for the one it always had. */
   function mini(id) {
-    const wet = AQUA && famOf(id) === "water" ? AQUA.mini(id, BM.TERRAIN[id].walk === false) : null, t = large(id) && tex[id], c = wet != null ? wet : t ? t.flat : -1;
+    const wet = AQUA && famOf(id) === "water" ? AQUA.mini(id, BM.TERRAIN[realOf(id)].walk === false) : null, t = large(id) && tex[id], c = wet != null ? wet : t ? t.flat : -1;
     return c < 0 ? null : `#${c.toString(16).padStart(6, "0")}`;
   }
   /** Adventure's things drawn over new water: what wades, what the moon must not shine through (softwater.js); else as ever. */
@@ -699,7 +704,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const i = ty * map.cols + tx, k = plan.over[i] && plan.fam[plan.over[i]] !== "veil" ? plan.over[i] : plan.low[i], up = map.high && map.high.level[i] && HILL_TOP[map.high.set], id = up || (k === 255 || !k || (plan.decks && map.tiles[i] === "bridge") ? map.tiles[i] : plan.ids[k]), key = !up && plan.over[i] && plan.fam[plan.over[i]] === "veil" ? `${id}~` : id;
     if (!means.has(key)) {
       const wet = famOf(id) === "water", t = tex[id], sh = BM.SHEETS[id]; let c = null;
-      if (wet && AQUA) { const m = AQUA.mini(id, BM.TERRAIN[id].walk === false); c = m == null ? null : rgbOf(m); } else if (t && t.flat !== undefined) c = rgbOf(t.flat);
+      if (wet && AQUA) { const m = AQUA.mini(id, BM.TERRAIN[realOf(id)].walk === false); c = m == null ? null : rgbOf(m); } else if (t && t.flat !== undefined) c = rgbOf(t.flat);
       else if (sh) { const im = want(sh.fill); if (!im) return null; c = rgbOf(texture(id, { fill: data(im) }).flat); }
       if (c && key !== id) c = [c[0] * 0.5, c[1] * 0.62, c[2] * 0.68];
       if (c) c.wet = wet; means.set(key, c);
