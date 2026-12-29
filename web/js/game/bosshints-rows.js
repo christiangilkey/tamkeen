@@ -10,6 +10,7 @@
 //   use(a, f, m)     what lies on the ground to be used now: [{x, y, r}], lit softly once a hint was needed
 //   text(key, a, f)  a line that depends on the fight (null: the row's own)
 import { wetAt } from "./advboss-tide.js";
+import { readyVents } from "./advboss-ifrit.js";
 import { PAGE, gapAt, onClean } from "./advboss-page.js";
 import { PIECES, sideOf } from "./advboss-static.js";
 
@@ -233,5 +234,27 @@ export const GUARDIAN_HINTS = {
       return q;
     },
     use: () => [],
+  },
+  ifrit: {
+    name: "The Ifrit", word: "fire", picture: "steam",
+    before: "A worn picture: a burning giant stands over a crack. Steam comes up, and his fire is out.",
+    start: "He is all fire. What puts out a fire?",
+    steps: ["Vents have opened in the ground. One boils when he comes near.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],
+    turn: "Now he goes round the vents.",
+    steps2: ["But he leaps at the spot where you stand.", "What if he came down on a vent?", "Stand on a vent. When the circle shows, step out. He lands on it, and it bursts. Then strike!"],
+    lost: "His fire was hardly ever out. Next time, lead him onto the vents.",
+    found: "Steam puts his fire out, and then every blow counts for more.",
+    part: (f) => (f.adv && f.adv.act2 ? 1 : 0),
+    open: (f) => f.show.fire === "out",
+    weak: (f) => f.show.fire === "burns",
+    /** Put out, but for the first time, which he does by himself; his leap landed on no vent. */
+    after(f, e, was) {
+      const at = f.show.outAt;
+      if (at != null && at !== was.out) { was.out = at; return f.adv.back || was.own ? 1 : ((was.own = true), 0); }
+      if (e.kind === "zone" && e.move === "fire_leap" && f.adv.mode === "burns" && !(f.show.vents || []).some((v) => v.boils)) return -1;
+      return 0;
+    },
+    /** The vent nearest to you that is ready. */
+    use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22 }] : []; },
   },
 };

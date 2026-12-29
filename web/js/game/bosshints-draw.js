@@ -17,6 +17,7 @@ const SHIELD = [ // (k outline, p pale, t teal, d deep; two halves apart)
   "........kpk...kdk........", ".........k.....k.........",
 ];
 const PICTURE = {
+  steam: ["....x..x....x..x.....", "...x..x..xxx..x..x...", "....x..x.xxx.x..x....", ".........xxx.........", ".......xxxxxxx.......", "......x.xxxxx.x......", "........xx.xx........", "........x...x........", "xxxxxxxx..x..xxxxxxxx", "......xx.x.x.xx......"],
   twins: ["...xx.........xx.....", "..xxxx.......xxxx....", "..xxxx.......xxxx....", "...xx.........xx.....", ".xxxxxx.....xxxxxx...", ".x.xx.x.....x.xx.x...", "...xx.........xx.....", "..x..x.......x..x....", "............xxxxxxxxx", "...........xxxxxxxxx."],
   jars: ["...........xx........", "...........xx........", "..xxx.....xxxx....xxx", "...x......x..x.....x.", "..xxx....xxxxxx...xxx", ".xxxxx...x.xx.x..xxxx", ".xxxxx...xxxxxx..xxxx", ".xxxxx....xxxx...xxxx", "..xxx.....x..x....xxx", "....................."],
   halves: [".xx...............xx.", "xxx...............xxx", ".xx.......x.......xx.", "xxx......xxx......xxx", "xxx.xxx...x...xxx.xxx", "xxx...xx.xxx.xx...xxx", ".xx...............xx.", ".xx......x.x......xx.", ".x.................x.", "xx.................xx"],

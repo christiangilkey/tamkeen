@@ -3,6 +3,7 @@
 // What a line says of the fight is measured beside it.
 import test from "node:test";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
+import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { TRICKS } from "../../web/js/game/advboss-collector.js";
 import { AB, DT, HINTS, STUCK, alone, assert, blow, blows, far, go, helped, near, open, place, play, stands } from "./bosshints-kit.mjs";
 
@@ -175,4 +176,30 @@ test("the Si'lat, two of her: the bush keeps still, only she leaves thorns; stri
     });
     assert.ok(moved > 0 && bushMoved < 1, `${moved} ${bushMoved}`); if (right) alone(G); else if (seed === 1) helped(G, { start: false, steps: ["4", "5", "6"] });
   }
+});
+
+// ---------- the Ifrit ----------
+const vents = (G) => { const s = G.f.adv; return s && s.vents ? readyVents(G.a, s, G.me().x, G.me().y) : []; };
+test("the Ifrit: away from the vents one is told; with a vent between you and him it bursts under him, he is open, and one isn't told", () => {
+  const G = open("ifrit", 1), hit = blows(G, 1, 0.7); play(G, 170, (t, ev) => { const f = G.f, s = f.adv; if (!s || !s.back) return; if (s.mode === "burns") for (const v of vents(G)) if (far(v, f) < 40) { f.x += (f.x < v.x ? -1 : 1) * 3; } hit(t, ev); }); helped(G);
+  let ok = 0; for (const seed of [1, 2, 3, 4]) {
+    const R = open("ifrit", seed), got = { burns: [], out: [] }; let at = 0, sign = 0, wrong = 0, outs = 0, was = null;
+    play(R, 80, (t, ev) => {
+      const f = R.f, s = f.adv; if (!s || !f.show) return; f.hp = Math.max(f.hp, f.max * 0.7); if (R.H.view().open != null) { sign++; if (s.mode !== "out") wrong++; } if (f.show.outAt !== was) { was = f.show.outAt; outs++; }
+      if (s.mode === "burns" && s.back) { const v = vents(R).sort((p, q) => far(p, f) - far(q, f))[0]; if (v) { const n = far(v, f) || 1, T = { x: v.x + ((v.x - f.x) / n) * 46, y: v.y + ((v.y - f.y) / n) * 46 }; if (n > 12) go(R, (x, y) => far({ x, y }, T) < 14, T, 0); } }
+      if (t > at) { at = t + 0.8; const k = f.show.fire; if (got[k]) got[k].push(blow(R, ev)); }
+    });
+    assert.ok(sign && !wrong); assert.ok(Math.min(...got.out) > Math.max(...got.burns)); if (outs >= 3 && R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.ok(ok >= 3, `${ok} of 4`);
+});
+test("the Ifrit's second half: his leap onto a vent puts him out; anywhere else one is told", () => {
+  const half = (G) => { const s = G.f.adv; if (!s || !s.back) return false; G.f.hp = G.f.max * 0.45; return !!s.act2; };
+  const G = open("ifrit", 1), hit = blows(G, 1, 0.3, 3); play(G, 190, (t, ev) => { if (!half(G)) return; const all = vents(G); go(G, (x, y) => all.every((v) => far(v, { x, y }) > 50)); hit(t, ev); }); helped(G, { start: false, steps: ["4", "5", "6"] });
+  let ok = 0; for (const seed of [1, 2, 3, 4]) {
+    const R = open("ifrit", seed); let till = 0;
+    play(R, 110, () => { if (!half(R)) return; const z = R.a.zones.find((q) => q.move === "fire_leap" && !q.landed); if (z) till = R.a.inst.time + 2.2; if (R.a.inst.time < till) { const p = z || R.f; if (!z || z.t > 0.3) go(R, (x, y) => far({ x, y }, p) > 60, R.me(), 10); return; } const v = vents(R)[0]; if (v && far(v, R.f) > 30) go(R, (x, y) => far({ x, y }, v) < 6, v, 0); });
+    if (R.kept.has("found") && R.H.state.good[1] >= 2 && !R.steps().length) ok++; else console.log("ifrit", seed, R.H.state.good, R.keys().join());
+  }
+  assert.ok(ok >= 3, `${ok} of 4`);
 });
