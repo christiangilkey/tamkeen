@@ -246,7 +246,7 @@ export const GUARDIAN_HINTS = {
   },
   ifrit: {
     name: "The Ifrit", word: "fire",
-    before: "A worn picture: a burning giant, and someone small. Between them the ground is cracked, and steams.",
+    before: "A worn picture: a giant on fire, and someone small. Where the ground steams, his fire goes out.",
     rumour: "He burns day and night. But where the ground steams, I never saw a flame.",
     start: "He is all fire. What puts out a fire?",
     steps: ["Vents have opened in the ground. One boils when he comes near.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],

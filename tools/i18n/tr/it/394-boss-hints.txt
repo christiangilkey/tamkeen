@@ -163,7 +163,7 @@ e13a6cd1	Il cespuglio sta fermo. Lei non ci riesce.
 80339dd3	Colpisci quella senza ombra!
 edcb89b6	Ha imparato il tuo attacco. La prossima volta, cambia e colpisci quando appare il suo viso.
 145f352f	Non ha ombra, e il suo viso appare dopo che ti copia.
-6ea54598	Un disegno consumato: un gigante in fiamme e qualcuno di piccolo. Tra loro il suolo è spaccato e fuma.
+2af9b036	Un disegno consumato: un gigante in fiamme, qualcuno di piccolo e tra loro una crepa che fuma. Sopra la crepa il suo fuoco si spegne.
 4c6e61db	Brucia giorno e notte. Ma dove il suolo fuma, mai visto una fiamma.
 85d66624	È tutto fuoco. Cosa spegne un fuoco?
 3e913869	Si sono aperti soffioni a terra. Uno bolle quando lui si avvicina.
