@@ -199,7 +199,7 @@ test("the phone keeps, sends and fetches pictures like the computer", () => {
   for (const name of ["upload_pictures(drive, files)", "fetch_pictures(drive, files)", "remove_old_pictures(drive, files)"]) {
     assert.ok(engine.includes(name), name);
   }
-  assert.ok(engine.includes("voice, picture, deleted, created_at, updated_at FROM vocab"), "the computer's snapshot has it");
+  assert.ok(engine.includes("voice, picture, grammar, deleted, created_at, updated_at FROM vocab"), "the computer's snapshot has it");
 });
 
 test("every version gets the files", () => {
