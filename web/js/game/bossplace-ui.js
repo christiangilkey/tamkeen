@@ -10,7 +10,7 @@ export const word = (a, key, ...args) => (a.place ? t(a.place.row.way[key], ...a
 export const buttonText = (a, near) => (near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
 /** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
 export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
-/** What is said: {text, ms, sound} or null. */
+/** What is said: {text, ms, sound} or null. `foot`: at the picture's foot, clear of the word being written above him. */
 export function lineOf(a, e) {
   const r = a.place && a.place.row, muffle = (id) => (MUFFLES[id] ? MUFFLES[id].name : "");
   if (!r) return null;
@@ -18,7 +18,7 @@ export function lineOf(a, e) {
     case "place-tell": return { text: t(e.chests ? r.way.tellChests : r.way.tell) + (e.who && muffle(e.who) ? ` ${t("{0} is still waiting for help up here.", muffle(e.who))}` : ""), ms: e.who ? 5600 : 4200, sound: "tick", low: e.low }; // (`low`: down over the buttons, where it covers neither the player nor the way in above them)
     case "place-murmur": return { text: "", sound: "babble" }; // (three times, one running into the other)
     case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
-    case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, sound: "tick" };
+    case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, foot: true, sound: "tick" };
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
     case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : t(r.way.woke), ms: 1300, sound: { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };

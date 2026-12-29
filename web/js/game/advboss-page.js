@@ -56,6 +56,23 @@ export const laneAt = (f, y) => PAGE.lanes.reduce((b, l, i) => (Math.abs(y - f.y
 export const onLane = (f, i, x, y, pad = 0) => { const l = PAGE.lanes[i]; return x - f.x >= l.x - pad && x - f.x <= l.x + l.w + pad && Math.abs(y - f.y - l.y) <= PAGE.deep / 2 + pad; };
 /** Whether (x, y) is on the lane it has just rubbed clean. */
 export const onClean = (f, s, x, y) => !!(s && s.clean) && onLane(f, s.clean.lane, x, y, PAGE.edge);
+// what must be seen, round his place: him lying, head, arrow and rod; a lane with its arch. And round the player's feet
+const SEEN = { body: [-156, 88, -68, 60], lane: (l) => [l.x - 8, l.x + l.w + 8, l.y - 44, l.y + 20], me: [-30, 30, -46, 26] };
+/** The camera while he lies: `win` {x, y}, its top left as it follows the player, moved just far enough that all of him is in
+ * the picture too. Where both don't fit, the lane with the warning comes before his head, and the player before everything;
+ * from someone walking away it lets go little by little. `size` {w, h}: of the picture. Gives {x, y}. */
+export function leanTo(f, me, win, size) {
+  const s = f.show, on = !s || f.leaving ? 0 : s.page === "lies" ? 1 : s.page === "falls" ? s.t : 0;
+  if (!on) return win;
+  const ax = [[size.w, f.x, me.x], [size.h, f.y, me.y]], out = [win.x, win.y], cut = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const box = (b, at) => ax.map((q, i) => [q[at] + b[i * 2], q[at] + b[i * 2 + 1]]), who = box(SEEN.me, 2);
+  const pull = (b, share) => b.forEach(([lo, hi], i) => { if (hi - lo <= ax[i][0]) out[i] += (cut(out[i], hi - ax[i][0], lo) - out[i]) * share; });
+  const hold = (b) => Math.min(...b.map(([lo, hi], i) => cut(1 - (Math.max(hi, who[i][1]) - Math.min(lo, who[i][0]) - ax[i][0]) / 120, 0, 1)));
+  const body = box(SEEN.body, 1); pull(body, on * hold(body));
+  if (f.act && f.act.move === "page_half" && s.half) { const lane = box(SEEN.lane(PAGE.lanes[s.half.lane]), 1); pull(lane, hold(lane)); }
+  pull(who, 1);
+  return { x: out[0], y: out[1] };
+}
 /** Where lane `i` hurts as it comes down: the rule adds a creature's own width all round, so with feet on the lane one is hit, with feet beside it one is not. */
 export const laneZone = (f, i) => { const l = PAGE.lanes[i]; return { x: f.x + l.x + HIT_R, y: f.y + l.y - HIT_UP, dx: 1, dy: 0, w: PAGE.deep - 2 * HIT_R, len: l.w - 2 * HIT_R, blocked: false }; };
 /** The gap someone stands in. */

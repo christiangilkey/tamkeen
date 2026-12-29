@@ -772,7 +772,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (JUMPS && !BAR) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
-    if (say.classList.contains("low") && !say.hidden) say.style.top = `${Math.max(0, over - 56 - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
+    if (say.classList.contains("low") && !say.hidden) say.style.top = say.classList.contains("foot") && dock ? "" : `${Math.max(0, over - (say.classList.contains("foot") && btn.hidden && (!JUMPS || BAR) ? 0 : 56) - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
     if (NEW_BOSSES) sayBesideMap();
   }
@@ -817,7 +817,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -931,7 +931,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
-        case "place-tell": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;

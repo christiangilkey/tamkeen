@@ -44,6 +44,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { leanTo } from "./advboss-page.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
 import { dangerZones, glowOf, groundWarner, harmless, takesMove, takesZone } from "./groundwarn.js";
 import { darkGround } from "./foerim.js";
@@ -1273,10 +1274,11 @@ export function runLiveBattle(setup, vocab) {
     const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
     let up = me.y - 24 + lead.y - viewport.h / 2;
     for (const b of (v.adv && v.adv.foes) || []) if (b.tall && !b.leaving && Math.abs(b.x - me.x) < 130 && me.y - b.y > -20 && me.y - b.y < 130) up = Math.min(up, Math.max(b.y - b.tall - 6, me.y + 34 - viewport.h)); // (a boss taller than the view, prototype adv_bosses_new: its face stays on the screen, and so does the creature)
-    const ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
-    if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
+    let tx1 = tx, ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
+    for (const b of (v.adv && v.adv.foes) || []) if (b.show && b.show.page) { const to = leanTo(b, me, { x: tx, y: ty }, viewport); if (to.x !== tx || to.y !== ty) { tx1 = inArena(to.x, viewport.w, 0, W); ty = inArena(to.y, viewport.h, floorTop() - TOP, floorFoot()); } } // (Blank Page lying down, prototype adv_boss_ideas: all of him stays in the picture)
+    if (!cam.ready) { cam.x = tx1; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
-    cam.x += (tx - cam.x) * f;
+    cam.x += (tx1 - cam.x) * f;
     cam.y += (ty - cam.y) * f;
   }
 
