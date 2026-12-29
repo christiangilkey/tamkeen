@@ -58,7 +58,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   let lay = null;
   const heads = new Map(); // foe id -> beside its bar, as last drawn
   const JOIN = feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
-  const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
+  const MAGIC = feature("magic_shield"), FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
   // The Word Collector's drawn pictures (boss/word_collector/: calm, change strips, acts) wait for the owner's yes:
   // prototype adv_collector_art. Until then players keep his stand-in, even when some of his files are in.
@@ -85,7 +85,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const EARLY = feature("adv_level_art") || NEW_FOES, early = new Set();
   const askLeave = (f) => { if (!EARLY || early.has(f.kind) || !strip(`adventure/foes/${f.kind}/idle.png`)) return; early.add(f.kind); want(`adventure/foes/${f.kind}/leave.png`); }; // (none for a foe with no pictures at all yet)
   want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
-  for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
+  if (!MAGIC) for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   const PLANKS = feature("new_ground") ? crossingDrawer(() => want(DECK)) : null; if (PLANKS) want(DECK); // (the approved bridge: bridgedeck.js)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
@@ -1091,7 +1091,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
     if (adv && adv.place) placeOver(ctx, v, now, calm, want, twin); // (prototype adv_boss_places: the floor gives, and he is seen below)
-    if (!adv || !v.me || v.me.fainted) return;
+    if (!adv || !v.me || v.me.fainted || MAGIC) return; // (prototype magic_shield: the dome is drawn with the creature, livebattle-ui.js domes)
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;
     const on = adv.shield || focusOnly, pop = adv.pop, shell = adv.shell;

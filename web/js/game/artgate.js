@@ -15,6 +15,7 @@ import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
 import { raidArtFiles } from "./raidbossart.js";
 import { PIECE_FILES } from "./newprops.js";
+import { SHIELD_FILES } from "./magicshield.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
 const DEEP = {
@@ -149,6 +150,7 @@ const CLIFFS = /^adventure\/cliffs\/(willow|meadow|shore|snow|volcanic|marsh|ram
 export const artSwitches = (file) => WAITS.get(file) || (CLIFFS.test(file) ? ["adv_high_ground"] : CANYON.test(file) ? ["adv_starts"] : null);
 /** Whether a picture must not show for this player yet. */
 export const artWaits = (file) => { const any = artSwitches(file); return !!any && !any.some((id) => feature(id)); };
+for (const f of SHIELD_FILES) WAITS.set(f, ["magic_shield"]); // (the magic shield: magicshield.js)
 /** Every picture listed by name (for the tests). */
 export const waitingArt = () => [...WAITS.keys()];
 

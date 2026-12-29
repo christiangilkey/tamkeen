@@ -12,6 +12,7 @@ import { openModal } from "../components/modal.js";
 import { actionHeld, claimRightStick, controllerArea, controllerSetting, onPadInput, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
 import { readingShareLine } from "../components/readingshare.js";
+import { magicShields, sizesOf } from "./magicshield.js"; // (prototype magic_shield)
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
@@ -1289,6 +1290,20 @@ export function runLiveBattle(setup, vocab) {
     nearList = map.props.filter((p) => { const px = p.x * TILE, py = (p.y + 1) * TILE; return !(px > ox + viewport.w + 32 + NEAR_PX || px + p.w * TILE < ox - 32 - NEAR_PX || py < oy - NEAR_PX || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h + NEAR_PX); });
     return nearList;
   }
+  // The magic shield (prototype magic_shield, magicshield.js): the dome round whoever answers a card in its shield's
+  // seconds, or guards; its two layers are things of their own, just behind and just before the creature.
+  const DOMES = feature("magic_shield") ? magicShields({ want, calm }) : null;
+  const domeSize = sizesOf(drawingOf);
+  const guards = (c) => !!c.statuses && c.statuses.some((s) => s.id === "guard");
+  let domesAsked = "";
+  function domes(now, put) {
+    const adv = v.adv, tell = (who, c, look, on, hit = false, right = false) => { const type = c.type || (look && look.type); DOMES.tell(who, { on, element: type, size: on ? domeSize(look) : "", hit, right }, now); if (DOMES.shows(who, now)) { put(c.y - 0.01, 15, { who, c }); put(c.y + 0.01, 16, { who, c }); } };
+    const cardOpen = !RAID && !b.cardLive && !!(v.quiz && v.quiz.card && v.quiz.side === "me"); // (alone, the world stands still round an open card: nothing can hit it)
+    const mine = team("me"), f = mine[v.index.me], key = mine.map((q) => q.type).join(); if (domesAsked !== key) { domesAsked = key; for (const q of mine) DOMES.ahead(q.type, domeSize(q.look)); }
+    if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
+    const foe = !RAID && !ADV && team("foe")[v.index.foe]; if (foe) tell("foe", v.foe, foe.look, !v.foe.fainted && guards(v.foe));
+    if (RAID) for (const a of v.allies || []) if (!a.out) tell(`ally:${a.id}`, a, a.look, !a.fainted && a.focus > 0);
+  }
   function drawThings(now, ox, oy, seen) {
     let n = 0;
     const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
@@ -1301,6 +1316,7 @@ export function runLiveBattle(setup, vocab) {
     for (const p of v.pickups || []) if (seen(p.x - 12, p.y - 32, p.x + 12, p.y + 4)) put(p.y, 1, p);
     put(v.me.y, 2, "me");
     put(v.foe.y, 2, "foe");
+    if (DOMES) domes(now, put);
     if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
     if (RAID) for (const st of v.stones || []) if (seen(st.x - 40, st.y - 80, st.x + 40, st.y + 4)) put(st.y, 9, st); // (a shadow or a half: the boss's size)
     if (ADVDRAW) ADVDRAW.things(v, put, seen);
@@ -1329,6 +1345,7 @@ export function runLiveBattle(setup, vocab) {
         case 9: drawStone(o, now); break;
         case 10: case 11: case 12: case 13: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
         case 14: drawBreaking(o, now); break;
+        case 15: case 16: DOMES.draw(ctx, o.who, th.k === 15 ? "back" : "front", o.c.x, o.c.y, now, { k: BODY() }); break;
         default: drawFlying(o, now);
       }
     };
@@ -1995,6 +2012,7 @@ export function runLiveBattle(setup, vocab) {
   /** The focus shield in a raid (prototype pve_focus): a teal bubble round each creature whose card's shield is up (mine,
    * and the others'), fading in its last moments. Adventure draws its own (adventure-draw.js, its shield's pictures). */
   function focusBubbles(v, now) {
+    if (DOMES) return; // (prototype magic_shield)
     const who = [v.me && { f: v.me, left: v.focus }, ...(v.allies || []).map((a) => ({ f: a, left: a.focus }))];
     for (const w of who) {
       if (!w || !(w.left > 0) || w.f.fainted || w.f.out) continue;
@@ -2315,7 +2333,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.globalAlpha = 1;
     }
     const has = (id) => c.statuses.some((s) => s.id === id);
-    const guard = has("guard") && fx("guard");
+    const guard = !DOMES && has("guard") && fx("guard");
     if (guard) drawFx(guard, "guard", loopFrame("guard", guard, now, 2, 3), c.x, c.y - up); // the bubble holds while the guard lasts
     const slow = has("slow") && fx("delay");
     if (slow) drawFx(slow, "delay", loopFrame("delay", slow, now), c.x, c.y - 70 * k);
@@ -3125,7 +3143,8 @@ export function runLiveBattle(setup, vocab) {
           else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });
           else play("impact", RFX && ev.target === "me" && isBossMove(ev.move) ? raidElement() : ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
-          if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
+          if (ev.guarded && DOMES) DOMES.struck(ev.target, v[ev.target === "me" ? "foe" : "me"].x > x, performance.now());
+          else if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
@@ -3206,7 +3225,7 @@ export function runLiveBattle(setup, vocab) {
           break;
         case "refused": nope(ev.move); break;
         case "heal": play("heal", null, x, y); numbers.push({ text: `+${ev.amount}`, x, y: y - 46, t: 0, color: "#7dffb0" }); break;
-        case "guard": play("guard", null, x, y - BODY_UP, { range: [0, 1] }); break; // it forms; it holds while the guard lasts
+        case "guard": if (!DOMES) play("guard", null, x, y - BODY_UP, { range: [0, 1] }); break; // it forms; it holds while the guard lasts
         case "boost": play("power", null, x, y); break;
         case "interrupt": play("interrupt", null, x, y - BODY_UP); float(t("Cut short!"), x, y - 58, "strong"); break;
         case "terrain-change":
