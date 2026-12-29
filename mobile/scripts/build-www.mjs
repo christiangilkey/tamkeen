@@ -259,6 +259,7 @@ const SHARED = [
   "js/grammarladder.js",             // (speaking and grammar points per language: prototype grammar_ladder)
   "js/hearcheck.js",                 // (does the transcription key work? asked before the live helper listens)
   "js/callage.js",                   // (voice calls: only for learners who answered 18 or older)
+  "js/callideas.js",                 // (which ideas for what to say stand on the call's screen, and when)
   "js/callscript.js",                // (what both sides of a call say, and the learner's mistakes: prototype call_script)
   "js/callwords.js",                 // (the learner's own words in a call's suggestions: prototype call_folder_words)
   "js/voicecall.js",                 // (a voice call with an AI: prototype voice_call; its sound and its microphone)
