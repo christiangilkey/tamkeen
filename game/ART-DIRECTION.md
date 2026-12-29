@@ -83,6 +83,10 @@ A 48 px square without a label must be recognisable.
 
 **Edges.** Tiles count underneath, but nobody sees them: curved, uneven borders where one ground grows into the next [C].
 
+**What people built is straight.** Paving, planks, tiles, carpets and walls follow the map's tiles: straight edges, square
+corners, stones and boards in rows, a border or frame round them [C, on the market]. Big, warm, worn flagstones, not a pale
+brick wall [C]. Only what grew (grass, earth, water, rock) has uneven edges. Bare earth gets a quiet texture, no blotches [C].
+
 **Water.** Light and see-through where you can walk, deep blue where you can't, a thin line of light between; foam that runs
 up the shore and draws back [C]. No hard bands, no rows of dashes [C].
 
@@ -159,3 +163,4 @@ Pictures in `decision-pictures/` beside the project:
 - 2026-12-28: fishing and farming share the new water, ground and assets (Chris).
 - 2026-12-28: skins work on all new creatures through one effect system (Chris).
 - 2026-12-28: one pixel size everywhere (Chris); battle screens, battle cards, clothes, boss colour versions, the paper serpent.
+- 2026-12-28: built floors are straight and structured, grown ground is organic (Chris, on the market).
