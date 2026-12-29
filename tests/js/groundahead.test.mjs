@@ -49,3 +49,8 @@ test("a map that changes every frame for a while still gets its ground: each pla
   let taken = 0; for (let k = 0; k < 400; k++) { map.tiles[i + (k % 6)] = k % 2 ? "grass" : "sand"; d.paint(null); if (d.step(v)) taken++; } assert.ok(taken > 5, `${taken} plans`);
   const made = d.stats.pieces; for (let k = 0; k < 600; k++) d.step(v); assert.ok(d.stats.pieces > made); for (let k = 0; k < 50; k++) assert.equal(d.step(v), false); assert.equal(d.stats.late, 0);
 });
+
+test("where the water is, worked out a few rows a step, is the same as in one go, and no step is long", () => {
+  const a = SG.softPlan(map, BM), b = SG.softPlan(map, BM), all = SG.waterOf(a); let steps = 0; for (const it = SG.waters(b); !it.next().done;) { steps++; assert.equal(b.water, undefined, "not before it is whole"); }
+  assert.ok(steps >= Math.floor(map.rows / 2)); for (const k of ["kind", "depth", "shore", "land", "touch", "flow", "cells"]) assert.deepEqual(b.water[k], all[k], k); assert.equal(SG.waterOf(b), b.water);
+});

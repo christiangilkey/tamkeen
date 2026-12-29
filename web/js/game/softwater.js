@@ -1,7 +1,7 @@
 // The new water (newwater.js) on Adventure's own maps (softground.js): prototype "adv_new_water". This file says what the
 // water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
 // ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
-import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, realOf, texel, waterOf } from "./softground.js";
+import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, realOf, texel, waterOf, waters } from "./softground.js";
 import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, brightOf, waterShow, waterWorld } from "./newwater.js";
 
 const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
@@ -147,7 +147,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   function* making(q, planOf) {
     const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of q.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
     let plan = null; for (;;) { const p = planOf(tiles, under); plan = p && p.next ? yield* p : p; if (plan) break; yield false; } // (a few rows a step; false: its pictures aren't in yet)
-    yield true; waterOf(plan); yield true;
+    yield true; yield* waters(plan); yield true;
     q.world = worldOf({ map: { ...map, tiles, under }, BM, plan, tex, rain: rain(), theme });
   }
   /** The part of piece k where the tide changes the ground: round its tiles that are dry land without it. */

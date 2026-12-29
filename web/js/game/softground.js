@@ -166,13 +166,16 @@ const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor:
  *   cells      the water tiles, in order; `at(x, y)` the water DRAWN at a world pixel (the bent border: 0 or its kind)
  * c = y * cols + x. */
 export const SHORE_FAR = 128;
-export function waterOf(plan) {
-  if (plan.water) return plan.water;
-  const { cols, rows, low, fam, ids } = plan, n = cols * rows, wet = (c) => low[c] !== 255 && fam[low[c]] === "water";
+export function waterOf(plan) { if (!plan.water) { const it = waters(plan); while (!it.next().done); } return plan.water; }
+/** The same a few rows a step, for a map that changes in the middle of a fight. */
+export function* waters(plan) {
+  if (plan.water) return;
+  const { cols, rows, low, fam, ids } = plan, n = cols * rows, is = Uint8Array.from(low, (k) => (k !== 255 && fam[k] === "water" ? 1 : 0)), wet = (c) => is[c] === 1;
   const w = { cols, rows, kind: new Uint8Array(n), depth: new Uint8Array(n), shore: new Uint8Array(n), land: new Uint8Array(n), touch: new Uint8Array(n), flow: new Uint8Array(n), cells: [],
     at: (x, y) => { const k = pick(plan, low, x, y, false); return fam[k] === "water" ? k : 0; } };
   const ROUND = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], reach = SHORE_FAR / T;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!x && y % 2 === 1) yield true;
     const c = y * cols + x; if (!wet(c)) continue;
     const k = low[c]; w.cells.push(c); w.kind[c] = k; w.depth[c] = DEPTH[ids[k]] || 2; w.flow[c] = ids[k] === "current_s" ? 1 : ids[k] === "current_e" ? 2 : 0;
     ROUND.forEach(([i, j], b) => { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < cols && Y < rows && !wet(Y * cols + X)) w.touch[c] |= 1 << b; });
@@ -184,7 +187,7 @@ export function waterOf(plan) {
     }
     w.shore[c] = Math.round(best);
   }
-  return (plan.water = w);
+  plan.water = w;
 }
 
 // ---------- pictures ----------
@@ -665,7 +668,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function* redoing() {
     const tiles = map.tiles.slice(), next = yield* planning({ ...map, tiles, under: map.under ? map.under.slice() : map.under }, BM, calm);
     while (!textures(next, HURRY_MS)) yield false; yield true;
-    if (AQUA) { waterOf(next); yield true; AQUA.early(next); yield true; }
+    if (AQUA) { yield* waters(next); yield true; AQUA.early(next); yield true; }
     next.seed = plan.seed; next.map = map;
     for (let i = 0; i < next.low.length; i++) if (tiles[i] !== was[i]) stale(i % map.cols, Math.floor(i / map.cols));
     (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
