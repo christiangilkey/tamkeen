@@ -19,6 +19,7 @@ export const WORLD_WORDS = {
   light: ["light", "ضوء", "luz", "lumière", "luce", "luz", "llum", "Licht", "свет", "liwanag", "kahayag", "نور", "रोशनी", "빛", "光", "光", "แสง", "lux"],
   stone: DOOR_WORDS.grotto,
   flower: DOOR_WORDS.willow,
+  fire: DOOR_WORDS.ember, rain: DOOR_WORDS.storm, moon: DOOR_WORDS.mistmere, name: DOOR_WORDS.dungeon, wall: DOOR_WORDS.fort, word: DOOR_WORDS.archive,
 };
 
 /** Word `id` in the language being learned, and what it means in the app's language (English when that has none); a

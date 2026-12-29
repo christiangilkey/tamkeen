@@ -12,7 +12,7 @@
 //   half beaten    its ears open wide. Now it hears your steps too, wherever you walk, so never stand still. But a chain
 //                  rattled right beside those ears HURTS it, and falls: have it follow you to one
 // Nothing here stuns it. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's fight: advfoes.js `dungeon`.
-import { HIT_UP, away, offAxe, once, pending, row } from "./advmini-kit.js";
+import { HIT_UP, answer, away, offAxe, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const HEAR = {
@@ -142,7 +142,7 @@ export const HEAR_TICK = {
   },
 };
 /** The one line, once ever: after two blows it never heard, or after three it did (for whoever hasn't found it out). */
-const tell = ({ a, api }, s) => once(s, "told", () => { if (!a.met.has("mumbler")) api.event({ kind: "say", text: "It can't see you, only hear you. Strike, then step away!", taught: "mumbler" }); });
+const tell = ({ a, api }, s) => once(s, "told", () => { if (!a.met.has("mumbler")) answer(a, api, "It can't see you, only hear you. Strike, then step away!", "", { taught: "mumbler" }); });
 export const HEAR_HURT = {
   hears(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f);

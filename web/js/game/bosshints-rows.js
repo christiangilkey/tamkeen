@@ -72,4 +72,30 @@ export const GUARDIAN_HINTS = {
       return l ? [{ x: l.x, y: l.y, r: 28 }] : [];
     },
   },
+  mumbler: {
+    name: "The Mumbler", word: "name", picture: "ear",
+    before: "A worn picture: an ear, and a big hand coming down. Whoever made the noise is gone.",
+    start: "It has no eyes. How does it find you?",
+    steps: ["It strikes at the place where it heard you.", "Your blow counts for more while it listens somewhere else.", "Strike, walk a few steps, then strike with another attack."],
+    turn: "Now it hears your steps too.",
+    steps2: ["Chains hang here. They rattle when you brush past.", "A chain that rattles close to its ears hurts it.", "Let it come close to a hanging chain. Then brush past that chain!"],
+    lost: "It heard where you were. Next time, strike, then move at once.",
+    found: "It can't see you. A blow from where it isn't listening counts for more.",
+    part: (f) => (f.adv && f.adv.two ? 1 : 0),
+    open: (f) => !!f.show.free,
+    hold: () => false,
+    weak: (f) => !!f.show.last && !f.show.last.ok,
+    /** Two blows running that it never heard. Later on: a chain in its ears. */
+    after(f, e, was) {
+      const v = f.show, l = v.last;
+      if (v.ache && v.ache.at !== was.ache) { was.ache = v.ache.at; return 1; }
+      if (f.adv.two || !l || l.at === was.last) return 0;
+      was.last = l.at; was.ok = l.ok ? (was.ok || 0) + 1 : 0;
+      if (was.ok < 2) return 0;
+      was.ok = 0; return 1;
+    },
+    /** The hanging chain nearest to it. */
+    use(a, f) { const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18 }] : []; },
+    text(key, a, f) { return key >= "4" && key <= "6" && !f.adv.chains.some((c) => c.state === "hangs") ? "Keep moving. It hears where you were a moment ago." : null; }, // (no chain left to rattle)
+  },
 };

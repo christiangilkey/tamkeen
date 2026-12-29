@@ -18,6 +18,7 @@ const SHIELD = [ // (k outline, p pale, t teal, d deep; two halves apart)
 ];
 const PICTURE = {
   fish: ["......xx..x..xx......", ".....x..xxxxx..x.....", "x...xxxxxxxxxxxxx....", "xx.xxxxxxxxxxxxxxx...", "xxxxxxxxxxxxxxx.xxx..", "xx.xxxxxxxxxxxxxxxx..", "x....xxxxxxxxxxxx....", ".....................", "x..x.x..x..x.x..x..x.", ".x..x.x..x..x.x..x..x"],
+  ear: [".....................", "...xxxxx.......x.x.x.", "..x.....x......x.x.x.", ".x..xxx..x....xxxxxxx", ".x.x...x.x....xxxxxxx", ".x...xx..x.....xxxxx.", "..x.x...x............", "...x..xx.......x...x.", "...x.x..........x.x..", "....x..........x...x."],
   ring: [".......xxxxxxx.......", ".....xx.......xx.....", "...xx.....x.....xx...", "..x......xxx......x..", "..x.......x.......x..", "..x......xxx......x..", "..x......x.x......x..", "...xx...........xx...", ".....xx.......xx.....", ".......xxxxxxx......."],
 };
 const COLOUR = { k: INK, p: PALE, t: TEAL, d: DEEP };

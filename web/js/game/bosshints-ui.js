@@ -44,7 +44,7 @@ export function runHints(a, { boss, game, save, from = null }) {
   /** What the worn picture says, and its one word in the language being learned. */
   const clueText = () => { const w = worldWord(H.word, studyLanguage(), uiLanguage()); return t(H.before) + (w && !w.same ? ` \u2068${w.word}\u2069 = \u2068${w.meaning}\u2069` : ""); };
   function onTheWay() {
-    if (!looked) { looked = true; const w = a.things.find((q) => q.kind === "waystone"), m = from || a.inst.mine[a.inst.me]; const at = w && m && core.level !== "off" ? clueSpot(a, w, m, (x, y) => wetAt(a, {}, x, y)) : null; clue = at && { ...at, picture: H.picture }; }
+    if (!looked) { looked = true; const w = a.things.find((q) => q.kind === "waystone"), m = from || a.inst.mine[a.inst.me]; const at = w && m && core.level !== "off" ? clueSpot(a, w, m, boss === "tide_leviathan" ? (x, y) => wetAt(a, {}, x, y) : undefined) : null; clue = at && { ...at, picture: H.picture }; }
     const m = a.inst.mine[a.inst.me];
     if (!clue || read || !m || m.fainted || Math.hypot(m.x - clue.x, m.y - clue.y) > 40 || !core.calm() || (mini && mini.on)) return;
     read = true; core.before(); speak(clueText(), 5200);

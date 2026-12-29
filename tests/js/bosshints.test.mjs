@@ -107,8 +107,8 @@ test("the worn picture lies on open, dry ground by the way there, in the maps wi
   const src = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8"), call = src.slice(src.indexOf("a = newArea({ area, team"), src.indexOf("if (a.place) a.place.seen"));
   const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true])); assert.ok(ALL.big && ALL.places);
   for (const [boss, area] of Object.entries(AREA).filter(([b]) => HINTS[b])) for (let seed = 1; seed <= 8; seed++) {
-    const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL }), w = a.things.find((q) => q.kind === "waystone"), p = clueSpot(a, w, a.inst.mine[a.inst.me], (x, y) => wetAt(a, {}, x, y));
-    assert.ok(p, `${boss} ${seed}`); assert.ok(!wetAt(a, {}, p.x, p.y)); const d = Math.hypot(p.x - w.x, p.y - w.y); assert.ok(d >= 78 && d <= 194);
+    const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL }), w = a.things.find((q) => q.kind === "waystone"), sea = boss === "tide_leviathan", p = clueSpot(a, w, a.inst.mine[a.inst.me], sea ? (x, y) => wetAt(a, {}, x, y) : undefined);
+    assert.ok(p, `${boss} ${seed}`); assert.ok(!sea || !wetAt(a, {}, p.x, p.y)); const d = Math.hypot(p.x - w.x, p.y - w.y); assert.ok(d >= 78 && d <= 194);
     assert.ok(!a.map.props.some((q) => (q.x + (q.w || 1)) * 16 > p.x - 18 && q.x * 16 < p.x + 18 && (q.y + (q.h || 1)) * 16 > p.y - 11 && q.y * 16 < p.y + 11), "nothing stands on it");
   }
 });
