@@ -3,7 +3,7 @@
 // said by classes instead (web/js/pagefacts.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { watchPage } from "../../web/js/pagefacts.js";
 
 const root = new URL("../../", import.meta.url), read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -35,4 +35,10 @@ test("the classes follow what the page holds, and a box over it", () => {
 test("both apps watch the page, and the attacks' place says by class that a question covers it", () => {
   for (const f of ["web/js/app.js", "mobile/src/js/app.js"]) assert.match(read(f), /import "\.\/pagefacts\.js";/, f);
   const ui = read("web/js/game/livebattle-ui.js"); assert.match(ui, /classList\.add\("asking"\)/); assert.match(ui, /classList\.remove\("asking"\)/); assert.match(ui, /el\.classList\.add\("over"\)/);
+});
+
+test("the phone's build has every file its app.js asks for at the start (a missing one, and the app never opens)", () => {
+  const build = read("mobile/scripts/build-www.mjs"), shared = [...build.slice(build.indexOf("const SHARED"), build.indexOf("];", build.indexOf("const SHARED"))).matchAll(/^\s*"([^"]+)"/gm)].map((m) => m[1]);
+  const asks = [...read("mobile/src/js/app.js").matchAll(/^import\s[^"]*"\.\/([^"]+\.js)"/gm)].map((m) => m[1]); assert.ok(asks.length > 40); assert.ok(asks.includes("pagefacts.js"), "the bare ones too");
+  for (const f of asks) assert.ok(existsSync(new URL(`mobile/src/js/${f}`, root)) || shared.some((q) => `js/${f}` === q || `js/${f}`.startsWith(`${q.replace(/\/$/, "")}/`)), f);
 });
