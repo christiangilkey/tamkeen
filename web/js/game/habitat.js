@@ -81,6 +81,7 @@ import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_W
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
 import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, STALL_FRONT, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
 import { gateScene } from "./covegate-ui.js";
+import { WISP, lanternsOf, newWisp, pathOn, pathScene } from "./lanternpath.js"; // (prototype lantern_path)
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
@@ -567,6 +568,10 @@ export function habitat() {
   const lighthouseOn = () => coveOn() && hasChapter(game, "lighthouse");
   // (prototype "adventure": the village gate on the cove's south side, by its low wall: the way out to a run; Bix by it)
   const gateOn = () => coveOn() && feature("adventure");
+  /** (prototype "lantern_path") The place whose road to the gate is lit for a player who has never been on a run, or null. */
+  const litRoad = () => { const place = inYard() ? "yard" : inCove() ? "cove" : ""; return pathOn(game, { place, gate: gateOn(), egg: isEgg() }) ? place : null; };
+  const wisp = newWisp();
+  let wispAt = null; // (where it floats in this frame)
   let gateOpened = null; // (when its leaves began to swing open: the creature going out)
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
   if (view === "cove" && !coveOn()) view = "yard";
@@ -958,6 +963,9 @@ export function habitat() {
       const cx = p.x * TILE + (p.w * TILE) / 2, top = (p.y + 1) * TILE - img.height;
       glow(cx, top + 5, 26, 0.55, (p.y + 1) * TILE - 1); // (+ its foot: the pool of light on the ground, prototype "hd_lighting")
     }
+    const road = litRoad(), post = road && yimg(PROPS.lamp_post.art);
+    if (post) for (const l of lanternsOf(road, !!shrineTier(game))) glow(l.x * TILE + TILE / 2, (l.y + 1) * TILE - post.height + 5, 26, 0.55, (l.y + 1) * TILE - 1);
+    if (road && wispAt && WISP.file) glows(ctx, [[wispAt.x, wispAt.y, 20, 0.5]], dark, [140, 255, 220]);
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
@@ -1095,6 +1103,8 @@ export function habitat() {
     if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
+    const road = litRoad(); // (prototype lantern_path)
+    if (road) { wispAt = wisp.at(road, pet, performance.now(), calm()); pathScene(out, { ctx, img: yget, lamp: yimg(PROPS.lamp_post.art), place: road, shrine: !!shrineTier(game), wisp: wispAt }); }
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
       if (pic) out.push({ y: SHRINE.y, draw: () => {
