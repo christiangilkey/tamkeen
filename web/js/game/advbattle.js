@@ -1894,6 +1894,7 @@ function foeCtx(a, f, extra = {}) {
   const api = {
     walkTo: (pt, share = 1) => walkTo(a, f, pt, a.h, share),
     follow: (pt, share = 1) => followPath(a, f, pt, a.h, share),
+    route: (pt) => (a.ground.findPath ? a.ground.findPath(a.map, { x: f.x, y: f.y }, pt, walker(f.type)) : [{ x: pt.x, y: pt.y }]), // (the way there round what stands between, corner by corner, for one that runs by its own rules; null: none)
     backOff: (share = 0.7) => (m ? walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, a.h, share) : false),
     hold() {},
     canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f),
