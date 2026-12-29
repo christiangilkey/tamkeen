@@ -24,6 +24,7 @@ import { paleShadows } from "./paleshadow.js";
 import { standOut } from "./clearview.js";
 import { HILL_TOP, softHill } from "./softhill.js";
 import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
+import { WINTRY, winterOver } from "./snowground.js"; // (the snow over a path's edge, frozen water)
 import { REEDS, REED_TO, ROOM_GROUND, clusterIn, lampOver, lampRoom, marshOver, marshRoom, reedsOf, roomAt } from "./softrooms.js"; // (the bosses' own rooms)
 import { DECK, deckDrawer, decksOf } from "./bridgedeck.js";
 import { GEMS, HOT_MS, TALL_TUFTS, cooled, deepIn, driftOver, gemLight, gemsOn, lavaPixels, rockDepth, smallThings, tallEdge, veilOver } from "./groundrules.js"; // (the approved grounds' own rules: lava, dusk's shade, small things in the grass, crystals)
@@ -255,7 +256,7 @@ export function texel(t, seed, x, y, frame, P) {
  * Water has no picture here: newwater.js draws it. */
 export const SURFACES = new Set(["rubble", "scorched_floor", "ash", "cave_floor", "coals", "cooled_crust", "dirt", "flowers", "forest_floor", "grass", "high", "ice", "lava", "moss_grass", "mud", "red_cave_floor", "red_cave_wall", "red_earth", "red_earth_pale", "red_sand",
   "river_bed", "river_stones", "roots", "sand", "shingle", "slickrock", "snow", "tall_grass", "wet_sand"]);
-const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
+const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust", "ice_deep"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
 const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"] }; // (the bosses' rooms' own)
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
 export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`;
@@ -266,7 +267,7 @@ export function surfacesOf(id, cave = false) {
   return !SURFACES.has(id) && !CAVE[id] && !ONE.has(id) ? null : ONE.has(name) ? [surfaceOf(name)] : [surfaceOf(name), surfaceOf(name, 2)];
 }
 /** What a laid plan wants besides its grounds: the rock's face, the lava's crust. */
-export const extras = (plan) => (plan.laid ? [...(plan.fam.includes("raised") ? ["cliff"] : []), ...(plan.ids.includes("lava") ? ["lava_crust"] : [])] : []);
+export const extras = (plan) => (plan.laid ? [...(plan.fam.includes("raised") ? ["cliff"] : []), ...(plan.ids.includes("lava") ? ["lava_crust"] : []), ...(plan.ids.includes("ice") ? ["ice_deep"] : [])] : []);
 
 // ---------- loose bits along the borders ----------
 /** Tufts, pebbles and foam (16 of each, 16 px cells, a row a kind) scattered where grounds meet. */
@@ -462,6 +463,10 @@ export function paint(plan, tex, x0, y0, w, h, frame = 0, out = new Uint8Clamped
       if (over[i + W] !== ov) put(o, v.shade); else if (over[i - W] !== ov) put(o, v.light); else if (over[i + 2 * W] !== ov && (X + Y) & 1) put(o, v.shade);
     } else if (over[i - W] && tx[over[i - W]] && fam[over[i - W]] !== "veil" && plan.ids[over[i - W]] !== "flowers") put(o, t.shade);
   }
+  if (plan.laid && !again) { // (snow and ice: snowground.js)
+    const dp = tex.ice_deep; winterOver(plan, x0, y0, w, h, { lows: (X, Y, a, b) => lows(plan, X, Y, a, b), deep: (X, Y) => { const q = texel(dp, seed, X, Y, 0, P), d = dp.img.data; return (d[q] << 16) | (d[q + 1] << 8) | d[q + 2]; },
+      get: (x, y) => { const o = (y * w + x) * 4; return (out[o] << 16) | (out[o + 1] << 8) | out[o + 2]; }, put: (x, y, c) => put((y * w + x) * 4, c) });
+  }
   if (hot && !again) hot.glow((x, y) => { const k = low[(y + EDGE) * W + x + EDGE]; return k && fam[k] !== "water"; }, (x, y, c) => put((y * w + x) * 4, c), w, h);
   if (plan.laid && !again) smallThings(plan, x0, y0, w, h, (x, y) => { const i = (y - y0 + EDGE) * W + x - x0 + EDGE; return !over[i] && MEADOW.has(plan.ids[low[i]]); }, (x, y, c) => put(((y - y0) * w + x - x0) * 4, c));
   if (tex[TALL] && !again) { const k = plan.ids.indexOf("tall_grass"), at = (X, Y) => low[(Y - y0 + EDGE) * W + X - x0 + EDGE]; if (k > 0 && low.includes(k)) tallEdge(plan, x0, y0, w, h, (X, Y) => at(X, Y) === k, (X, Y) => { const f = fam[at(X, Y)]; return f === "plant" || f === "earth"; }, tex[TALL], (X, Y, c) => put(((Y - y0) * w + X - x0) * 4, c)); }
@@ -483,6 +488,7 @@ export function paint(plan, tex, x0, y0, w, h, frame = 0, out = new Uint8Clamped
   }
   function edge(L, i, o, X, Y, me, t) {
     const f = fam[me], n = to(L, i, -W, 3), nb = hit, s = to(L, i, W, 4), sb = hit, e = to(L, i, 1, 2), eb = hit, z = to(L, i, -1, 2), zb = hit;
+    if (plan.laid && WINTRY.has(plan.ids[me]) && [n < 99 && nb, s < 99 && sb, e < 99 && eb, z < 99 && zb].every((k) => !k || WINTRY.has(plan.ids[k])) && (plan.ids[me] === "snow" || plan.ids[me] === "ice" || [n < 99 && nb, s < 99 && sb, e < 99 && eb, z < 99 && zb].some((k) => k && (plan.ids[k] === "snow" || plan.ids[k] === "ice")))) return; // (no line where snow meets a path or ice)
     const up = (k) => k && R[me] > R[k], bits = hash(seed + 51, X >> 1, Y >> 1) & 7;
     if (f === "raised" && cliff && plan.ids[me] !== "cave_rock") { // (the approved rock: a flat top, its dark face only under the lower edge, up to FACE px; on a narrow one less)
       const low2 = s > 4 ? to(L, i, W, FACE + 1) : s, sb2 = hit, up2 = low2 <= FACE + 1 && up(sb2) ? to(L, i, -W, FACE) : 99, tall = up2 + low2 < 26 ? Math.round((up2 + low2) * 0.5) : FACE;

@@ -8,10 +8,10 @@
 // The same place gives the same pixels on every device (whole-number noise from the map's seed), in whatever pieces it is laid.
 import { clusterIn } from "./softrooms.js";
 const T = 16;
-const hash = (s, x, y) => { let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
-const roll = (s, x, y) => hash(s, x, y) / 4294967296;
+export const hash = (s, x, y) => { let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
+export const roll = (s, x, y) => hash(s, x, y) / 4294967296;
 /** 0..1, changing smoothly over `size` px. */
-function soft(s, x, y, size) {
+export function soft(s, x, y, size) {
   const gx = x / size, gy = y / size, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
   return (roll(s, x0, y0) * (1 - u) + roll(s, x0 + 1, y0) * u) * (1 - v) + (roll(s, x0, y0 + 1) * (1 - u) + roll(s, x0 + 1, y0 + 1) * u) * v;
 }

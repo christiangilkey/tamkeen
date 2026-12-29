@@ -12,7 +12,7 @@ const T = 16;
 /** Room round the picture for sides that wander outward. */
 export const HILL_M = 6;
 /** Which ground each set of cliffs has on top (the others' tops are see-through: the soft ground itself shows). */
-export const HILL_TOP = { willow: "moss_grass", meadow: "grass", shore: "sand" };
+export const HILL_TOP = { willow: "moss_grass", meadow: "grass", shore: "sand", snow: "snow" };
 /** Built ones: their sides are straight. */
 const BUILT = new Set(["rampart", "temple", "canyon"]);
 const PLANT = new Set(["moss_grass", "grass"]);
@@ -38,13 +38,15 @@ export function* hillWork(src, { cell, x0, y0, t = null, plant = false, straight
   const rampRow = [], rampCol = []; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (at(x, y) === 3) { rampRow[y] = true; rampCol[x] = true; }
   const ease = (list, u) => { let d = 99; for (let k = 0; k < list.length; k++) if (list[k]) d = Math.min(d, u < k * T ? k * T - u : u >= (k + 1) * T ? u - (k + 1) * T + 1 : 0); return Math.min(1, d / 28); };
   const bx = Array.from({ length: H }, (_, y) => (straight ? 0 : Math.round(sway(seed + 81, y0 + y - M) * ease(rampRow, y - M)))), by = Array.from({ length: W }, (_, x) => (straight ? 0 : Math.round(sway(seed + 91, x0 + x - M) * ease(rampCol, x - M))));
-  const green = (r, g, b) => g > r + 8 && g > b + 4, sandy = (r, g, b) => r > 190 && g > 150 && b > 90 && r > b + 40;
+  const green = (r, g, b) => g > r + 8 && g > b + 4, white = (r, g, b) => r > 190 && b > 225, sandy = (r, g, b) => r > 190 && g > 150 && b > 90 && r > b + 40;
   for (let y = 0; y < H; y++) { if (!(y & 15)) yield; for (let x = 0; x < W; x++) {
     const X = x - M + bx[y], Y = y - M + by[x]; if (X < 0 || Y < 0 || X >= src.width || Y >= src.height) continue;
     const q = (Y * src.width + X) * 4, o = (y * W + x) * 4, a = src.data[q + 3]; if (!a) continue;
     const r = src.data[q], g = src.data[q + 1], b = src.data[q + 2]; out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = a;
+    if (t && a < 250 && t.id === "snow" && white(r, g, b)) { top[y * W + x] = 1; continue; } // (the snow rims and the banks of the stairs are see-through inside: a pale frame, and the tiles under them, would show)
     if (!t || a < 250) continue;
     const kind = at(X >> 4, Y >> 4);
+    if (t.id === "snow") { if (white(r, g, b) ? kind !== 3 && (kind === 1 || (Y & 15) < 9) : kind === 1 && !inRim(X, Y)) top[y * W + x] = 1; else if (kind === 3) stair[y * W + x] = 1; continue; } // (the snow of the cliffs' own upper edge is the ground's snow)
     if (kind === 1 ? plant ? green(r, g, b) || !inRim(X, Y) : sandy(r, g, b) || !inRim(X, Y) : kind === 2 && (plant ? green(r, g, b) : sandy(r, g, b) && (Y & 15) < 6) || (kind === 3 && plant && green(r, g, b))) top[y * W + x] = 1; else if (kind === 3) stair[y * W + x] = 1; // (nothing hangs over a stair, or shades it)
   } }
   /** Within the outer pixels of a side piece: what is not the top's own colour is rock there, a leaf or a tuft elsewhere. */

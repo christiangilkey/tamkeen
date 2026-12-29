@@ -4,6 +4,7 @@
 // a small or a large one, is settled by where it stands: the same on every device, and no two neighbours alike by rule.
 import { feature } from "../prototype.js";
 import { propFrame } from "./battlemap.js";
+import { NOT_IN_SNOW } from "./snowground.js";
 import { snowOf } from "./snowmap.js";
 import { WATERS } from "./newwater.js";
 
@@ -35,7 +36,7 @@ const NAMED = { mushroom: "mushroom_violet", mushroom_giant: "mushroom_teal", bu
   SNOWED = { bush: "bush_snow", stall: "stall_snow", stall_cloth: "stall_cloth_snow", stall_bread: "stall_bread_snow" };
 /** Pieces with a second picture, by where they stand: standing stones of two shapes, so that a pair is never twins; a birch in
  * every two already yellow, on the maps that have autumn trees. */
-const OTHER = { tree_round: (p) => ["tree_leafy", "tree_leafy_b", "tree_leafy_c"][hash(p.x, p.y) % 3], tree_willow: (p) => (hash(p.x, p.y) & 1 ? "tree_weeping_b" : null),
+const OTHER = { tree: (p) => (p.theme === "snow" ? "tree_bare_snowy" : null), tree_round: (p) => ["tree_leafy", "tree_leafy_b", "tree_leafy_c"][hash(p.x, p.y) % 3], tree_willow: (p) => (hash(p.x, p.y) & 1 ? "tree_weeping_b" : null),
   standing_stone: (p) => (((p.x + (p.y >> 2)) & 1) !== (p.flip ? 1 : 0) ? "standing_stone_2" : null), tree_birch: (p) => (AUTUMN.has(p.theme) && hash(p.x, p.y) & 1 ? "birch_autumn" : null) }, AUTUMN = new Set(["forest", "ruins"]);
 /** Strips: how many looks; the second is the lit one (a prop that is `alt`). */
 const LOOKS = { standing_stone: 2 };
@@ -63,7 +64,7 @@ const UNDER = (id) => FOOT[id] ?? 2, FOOT = { haystack: 0, stall: 3, stall_cloth
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
 /** `p`: the prop itself ({x, y, alt, theme}), where a piece has more than one picture. */
 export const pieceOf = (id, snow = false, p = null) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || (p && OTHER[id] && OTHER[id](p)) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]), looks: LOOKS[id] || 1, look: LOOKS[id] && p && p.alt ? 1 : 0 } : null);
-const MORE = { tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
+const MORE = { tree: ["tree_bare_snowy"], tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
 /** The files pieces of prop `id` may ask for. */
 export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
 /** Inside the Marid's lamp (map.rooms, bossplaces.js) a hanging oil lamp stands where a stone post and its brazier did: in the
@@ -97,6 +98,7 @@ export function groundDecals(map) {
   const out = new Map(); if (!feature("new_ground")) return out;
   const T = 16, tile = (x, y) => map.tiles[(y >> 4) * map.cols + (x >> 4)], took = [];
   (map.decals || []).forEach((d, k) => {
+    if (NOT_IN_SNOW.has(d.id) && tile(d.x + 8, d.y + 8) === "snow") { out.set(d, null); return; } // (nothing green pokes out of the snow)
     if (d.id === "pebbles" && k % 2 && GROWS.has(tile(d.x + 8, d.y + 8))) { out.set(d, null); return; } // (the grass has pebbles of its own now: half of today's)
     const list = BEDS[d.id]; if (!list || !GROWS.has(tile(d.x + 8, d.y + 12))) return;
     const half = d.id === "flowers" ? 13 : 9, tall = d.id === "flowers" ? 26 : 17, cx = d.x + 8, foot = d.y + 15, r = [cx - half, foot - tall, cx + half, foot]; if (r[0] < 0 || r[1] < 0 || r[2] >= map.cols * T || r[3] >= map.rows * T) return;
