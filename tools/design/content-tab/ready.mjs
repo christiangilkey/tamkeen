@@ -16,6 +16,7 @@ writeFileSync(join(extra, "js/prototype.js"), proto.replace(/(content_doors: \{.
 writeFileSync(join(extra, "js/transcribe-service.js"), readFileSync(join(www, "js/transcribe-service.js"), "utf8") + "\nwindow.__jobs = jobs;\n");
 /** The browser on that app. Its close() also deletes the files made here. */
 export async function openApp() {
+  await dliCourse(join(extra, "dli"));
   const b = await openBrowser([extra, www, join(repo, "docs/app"), join(repo, "docs")]);
   return { ...b, close: async () => { await b.close(); rmSync(extra, { recursive: true, force: true }); } };
 }
@@ -32,3 +33,18 @@ export const MORE = `const s = await import("/js/store.js"); const e = (id) => s
   }
   const J = window.__jobs; J.set("e3", { status: "transcribing", progress: 42, step: null, waiting: "Writing 8:00–10:00 on this device · about 12 min left" }); J.set("e6", { status: "failed", progress: 0, error: "Groq didn't accept the key. Check it in Settings, then try again." });
   s.saveLibrary(); await s.flushLibrary(); return s.lib.episodes.length;`;
+
+/** A made-up DLI course for `code`, sealed with the made-up key states.mjs sets (32 zero bytes): never the real material. */
+async function dliCourse(folder, code = "es") {
+  const dli = await import("../../../web/js/dli.js"), key = "A".repeat(43) + "=";
+  mkdirSync(folder, { recursive: true });
+  const hex = (n) => n.toString(16).padStart(32, "0");
+  const words = [["la reunión", "meeting"], ["el informe", "report"], ["la frontera", "border"], ["el acuerdo", "agreement"]];
+  const chapters = ["At work", "In the news", "On the road", "Family", "Health", "The weather"].map((title, i) => ({ id: `c${String(i + 1).padStart(3, "0")}`, title, words: words.length, file: hex(i + 1) }));
+  for (const c of chapters) writeFileSync(join(folder, `${c.file}.bin`), await dli.sealJson(key, { id: c.id, words: words.map(([text, meaning], i) => ({ n: i + 1, text, meaning, in: [c.id] })) }, { name: c.file }));
+  const sheet = hex(99);
+  writeFileSync(join(folder, `${sheet}.bin`), await dli.sealBytes(key, new TextEncoder().encode("Ejemplo"), { name: sheet }));
+  const index = { v: 1, made: 1, content: { [code]: [{ kind: "deck", id: `${code}-example`, title: "Example vocabulary", short: "Example", words: chapters.length * words.length, chapters },
+    { kind: "file", id: sheet, title: "Example worksheet", name: "worksheet.txt", type: "text/plain", size: 7, group: "Worksheets" }] } };
+  writeFileSync(join(folder, "index.bin"), await dli.sealJson(key, index, { name: "index" }));
+}
