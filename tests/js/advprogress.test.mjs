@@ -77,7 +77,7 @@ test("switch off: the screen is as it was (no pop-up made, the cards' own count 
   assert.match(DRAW, /export function advDrawer\(\{ ctx, want, bossFrame, twin = null, foes = null, spot = false \}\)/);
   // the old line under the arena is still written, word for word; only the pop-up's own class on the page hides it
   assert.ok(UI.includes('const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);'));
-  assert.ok(UI.includes('speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);'));
+  assert.ok(UI.includes('speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);'));
   assert.match(POP, /\.live-wrap\.advp-on \.rp-bar \{ display: none !important; \}/);
   assert.equal((POP.match(/classList\.add\("advp-on"\)/g) || []).length, 1);
   assert.match(POP, /stop\(\) \{ stopped = true; if \(sized\) sized\.disconnect\(\); gone\(\); el\.remove\(\); if \(wrap\) wrap\.classList\.remove\("advp-on"\); \}/);

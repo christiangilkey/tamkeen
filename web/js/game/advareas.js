@@ -191,6 +191,11 @@ export const AREA_PROPS = {
   tall_clock: P("Tall clock", 16, 48, 1, "pillar", { soon: true, frames: 2 }),
   reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { soon: true, landmark: true }),
   collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { soon: true, area: "archive", secret: "desk" }),
+  // his secret study (prototype adv_boss_places, bossplaces.js): nowhere else
+  study_desk: P("The Collector's desk", 64, 48, 4, "crate", { soon: true }),
+  study_shelf: P("Bookshelf", 48, 64, 3, "shelf_books", { soon: true, variants: 2 }),
+  ice_pillar: P("Ice pillar", 32, 64, 2, "rock_big_ice", { soon: true, variants: 2 }),
+  study_candles: P("Candle stand", 16, 32, 1, "lamp_post", { soon: true, frames: 4 }),
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
   // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)

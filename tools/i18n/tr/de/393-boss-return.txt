@@ -18,3 +18,115 @@ ee5d54b2 Geh hinunter, wenn du bereit bist.
 e735f83b Der Stimme folgen
 2438d2fc Steig ein, wenn du bereit bist.
 504b366d Einsteigen
+eb87c0fe Da ist es!
+18d07a8f Weiter vorn summt etwas. Geh dem Klang nach.
+d7e46d0f Der Weg nach vorn ist jetzt auf deiner Karte.
+b880e1e6 Die Gläser zum Leuchten bringen
+6434af38 Das große Gläserregal ist ein Stockwerk höher.
+c5524d27 Gläser zum Leuchten bringen · {0} Karten
+9b4f0dbb Der Schild ist aktiv: Beantworte {0} Karten, damit die Gläser leuchten.
+030bc5eb Die Gläser: {0} von {1} Karten
+799d1462 Die Gläser {0}/{1}
+f9422334 Alle Gläser leuchten, und das Regal bewegt sich.
+211246cc Finde das große Gläserregal
+e2029a01 Zwischen diesen Gläsern zieht es. Dahinter liegt ein Raum, und er schließt sich hinter jedem, der hineingeht.
+179f00d0 Zwischen diesen Gläsern zieht es. Dahinter liegt ein Raum, und er schließt sich hinter jedem, der hineingeht: Öffne erst deine Truhen.
+2127fa4f Geh hinein, wenn du bereit bist.
+3f6bf2c6 Hineingehen
+b9d5d614 Sein geheimes Arbeitszimmer!
+9aedd36c Das geheime Arbeitszimmer
+9c8835c1 Die Gläser sind zersprungen und die Rückwand mit ihnen. Klettere hindurch.
+138d784b Hinter der Bibliothek
+45484114 Die Wanderkarte zeigt Taschen und den Weg zum Boss
+7fe98527 Beide Enden drehen sich zugleich. Hinter der Tür führt ein Weg weiter: Er wartet am Ende dieses Gebiets auf dich.
+4e6405f5 Das Tor erwacht. Am Ende dieses Gebiets öffnet sich ein Weg zu den Verlorenen Stufen.
+6bc3e7ca Der Weg merkt sich, wo du angehalten hast.
+297248fe Wörtergläser leuchten auf
+710eded6 Weiter, wo du aufgehört hast
+d4807fbf Von da, wo du aufgehört hast
+0f49b295 Die Steinaugen öffnen
+50ee5462 Augen öffnen · {0} Karten
+d66e5314 Der Schild ist aktiv: Beantworte {0} Karten, um die Steinaugen zu öffnen.
+664c9828 Die Augen: {0} von {1} Karten
+0800451a Die Augen {0}/{1}
+b19588de Die Steinfigur ist ein Stockwerk höher.
+8920b374 Alle Augen sind offen. Die Figur steht auf und geht davon.
+d91438ac Finde die Steinfigur
+607129ea Ihre gemeißelten Augen sind zu. Sie wird heim in ihren Hof hinter dem Tempel gehen, und von dort führt kein Weg zurück.
+afaac9fe Ihre gemeißelten Augen sind zu. Sie wird heim in ihren Hof hinter dem Tempel gehen, und von dort führt kein Weg zurück: Öffne erst deine Truhen.
+d7e1f125 Folge ihr, wenn du bereit bist!
+4e95590a Ihr folgen
+b27763c6 In ihren Hof!
+922257eb Der Hof hinter dem Tempel
+8248877f Sie steht wieder still, und die alte Hoftür ist offen. Geh hindurch.
+8e9e9c1d Durch die Tür gehen
+539a88a4 Die Straße durch die Schlucht
+297ce5be Den gefrorenen Wasserfall aufbrechen
+5cbce2c5 Der gefrorene Wasserfall ist ein Stockwerk höher.
+56250592 Eis aufbrechen · {0} Karten
+97c0472b Der Schild ist aktiv: Beantworte {0} Karten, um das Eis aufzubrechen.
+ac33f947 Das Eis: {0} von {1} Karten
+fb180deb Das Eis {0}/{1}
+19257654 Das Eis ist gebrochen. Dahinter geht es hinein.
+f7650be5 Finde den gefrorenen Wasserfall
+9ca4259a Hinter diesem Eis schwimmt etwas. Wer hineingeht, kommt nicht auf demselben Weg zurück.
+012fdb93 Hinter diesem Eis schwimmt etwas. Wer hineingeht, kommt nicht auf demselben Weg zurück: Öffne erst deine Truhen.
+dac36389 Unter das Eis!
+dc32a7b6 Der See unter dem Eis
+7d3ba42c Die Decke ist eingebrochen. Klettere über den Schnee hinauf ins Tageslicht.
+da2e91a5 Den Schnee hinaufklettern
+50beece1 Über den Pass
+aee5bfde Eissäule
+93ebd022 Hollins Laternen anzünden
+1caca5ff Laternen anzünden · {0} Karten
+309f468f Der Schild ist aktiv: Beantworte {0} Karten, um die Laternen anzuzünden.
+4da0475f Die Laternen: {0} von {1} Karten
+62c83855 Die Laternen {0}/{1}
+147dceed Die Laternen brennen. Hollin ist startbereit.
+dc2bdcd3 Finde Hollins Wagen
+1336b5fe Hollins Wagen kennt den Weg aus dem Nebel. Zünde seine Laternen an und fahr mit.
+8a53e2fd Steig auf, wenn du bereit bist.
+d283d067 Aufsteigen
+eb97af83 Den Nebel lichten
+f15b3d50 Nebel lichten · {0} Karten
+a65738ef Der Schild ist aktiv: Beantworte {0} Karten, um den Nebel zu lichten.
+f7c1c2ae Der Nebel: {0} von {1} Karten
+d230bd9a Der Nebel {0}/{1}
+56090129 Der Nebel über den letzten Stufen hat sich gelichtet.
+b4681aeb Finde die letzten Stufen
+9e1a8a0d Die letzten Stufen liegen tief im Nebel. Deine Wörter lichten ihn.
+daaeb814 Steig hinauf, wenn du bereit bist.
+84a4e436 Stufen hinaufsteigen
+515bb2f5 Siegel brechen · 1 Karte
+27e59397 Der Schild ist oben: Beantworte 1 Karte, um die Siegel zu brechen.
+e2770674 Der Schild ist aktiv: Beantworte 1 Karte, um den Wegstein zu wecken.
+66d089ee Wegstein wecken · 1 Karte
+618fe0a4 Große Geode knacken · 1 Karte
+d20d9803 Der Schild ist aktiv: Beantworte 1 Karte, um die Geode zu knacken.
+319e448d Große Lampe entzünden · 1 Karte
+28084057 Der Schild ist aktiv: Beantworte 1 Karte, um die Lampe zu entzünden.
+8b40ac36 In den Nebel rufen · 1 Karte
+5689d9b6 Der Schild ist aktiv: Beantworte 1 Karte, um in den Nebel zu rufen.
+c8e4935f Gezeitenglocke läuten · 1 Karte
+166cc472 Der Schild ist aktiv: Beantworte 1 Karte, um die Glocke zu läuten.
+1812e462 Lava abkühlen · 1 Karte
+cd2d2eef Der Schild ist aktiv: Beantworte 1 Karte, um die Lava abzukühlen.
+8b0796dd An der Treppe lauschen · 1 Karte
+7b32a989 Der Schild ist aktiv: Beantworte 1 Karte, um zu hören, was da unten ist.
+85e7f2e4 Tor hochkurbeln · 1 Karte
+00e9c6f1 Der Schild ist aktiv: Beantworte 1 Karte, um das Tor hochzukurbeln.
+6dad7f80 Der Stimme folgen · 1 Karte
+0fded820 Der Schild ist aktiv: Beantworte 1 Karte, um der Stimme zu folgen.
+e291cb49 Bremse lösen · 1 Karte
+0f45a13f Der Schild ist aktiv: Beantworte 1 Karte, um die Bremse zu lösen.
+409fc28e Gläser zum Leuchten bringen · 1 Karte
+1fa1ff57 Der Schild ist aktiv: Beantworte 1 Karte, damit die Gläser leuchten.
+f6a066e2 Augen öffnen · 1 Karte
+2a527d6b Der Schild ist aktiv: Beantworte 1 Karte, um die Steinaugen zu öffnen.
+e9b3ba0d Eis aufbrechen · 1 Karte
+3afb130e Der Schild ist aktiv: Beantworte 1 Karte, um das Eis aufzubrechen.
+6f355386 Laternen anzünden · 1 Karte
+24dab746 Der Schild ist aktiv: Beantworte 1 Karte, um die Laternen anzuzünden.
+eed7b550 Nebel lichten · 1 Karte
+a39a3205 Der Schild ist aktiv: Beantworte 1 Karte, um den Nebel zu lichten.
+ae1cdd61 Große Truhe öffnen · noch {0} Buchstaben + 1 Karte

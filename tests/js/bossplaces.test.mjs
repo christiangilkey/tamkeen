@@ -44,7 +44,7 @@ const inBand = (a, y0, rows, p) => p.y >= y0 * T && p.y < (y0 + rows) * T;
 test("the switch is hidden, and only bosses with a row have a place", () => {
   assert.equal(PROTOTYPES.adv_boss_places.released, false);
   for (const [boss2, row] of Object.entries(PL.PLACES)) {
-    assert.ok(Object.values(GUARDIANS).some((g) => g.boss === boss2), boss2);
+    assert.ok(Object.values(GUARDIANS).some((g) => g.boss === (row.boss || boss2)), boss2);
     assert.ok(AR.AREAS[row.area] && PL.ROOMS[row.arena.room] && PL.ROOMS[row.road.room]);
     for (const k of ["wake", "shield", "count", "line", "open", "tell", "tellChests", "woke"]) assert.ok(row.way[k], `${boss2}: ${k}`);
   }
@@ -62,7 +62,7 @@ test("off, the area is the game as before; a boss without a place is met at the 
     assert.ok(boss(off), "he comes at once, as ever");
     assert.equal(off.phase, "guardian");
   }
-  for (const area of AR.AREA_IDS.filter((id) => !Object.values(PL.PLACES).some((r) => r.area === id))) {
+  for (const area of AR.AREA_IDS.filter((id) => !PL.rowIn(id))) {
     const same = (places) => { const rand = rng(5); return AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 5, auto: true, places }); };
     const p = same(true);
     assert.equal(p.place, undefined, area);

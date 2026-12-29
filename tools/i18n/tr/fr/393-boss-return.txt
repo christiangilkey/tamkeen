@@ -18,3 +18,115 @@ ee5d54b2 Descends quand tu veux.
 e735f83b Suivre la voix
 2438d2fc Monte dedans quand tu veux.
 504b366d Monter dedans
+eb87c0fe La voilà !
+18d07a8f Quelque chose bourdonne plus loin. Va vers le son.
+d7e46d0f La suite du chemin est sur ta carte.
+b880e1e6 Allumage des bocaux
+6434af38 La grande étagère à bocaux est à l'étage du dessus.
+c5524d27 Allumer les bocaux · {0} cartes
+9b4f0dbb Bouclier levé : réponds à {0} cartes pour allumer les bocaux.
+030bc5eb Les bocaux : {0} cartes sur {1}
+799d1462 Les bocaux {0}/{1}
+f9422334 Tous les bocaux brillent, et l'étagère bouge.
+211246cc Trouve la grande étagère à bocaux
+e2029a01 Un courant d'air passe entre ces bocaux. Il y a une pièce derrière, et elle se referme sur qui y entre.
+179f00d0 Un courant d'air passe entre ces bocaux. Il y a une pièce derrière, et elle se referme sur qui y entre : ouvre d'abord tes coffres.
+2127fa4f Entre quand tu veux.
+3f6bf2c6 Entrer
+b9d5d614 Son cabinet secret !
+9aedd36c Le cabinet secret
+9c8835c1 Les bocaux ont éclaté, et le mur du fond avec eux. Passe par là.
+138d784b Derrière la bibliothèque
+45484114 Le plan montre les besaces et le chemin du boss
+7fe98527 Les deux bouts tournent en même temps. Derrière, une route continue : elle t'attend à la fin de cette zone.
+4e6405f5 Le portail s'éveille. À la fin de cette zone, une route s'ouvre vers les Marches perdues.
+6bc3e7ca La route se souviendra d'où tu t'es arrêté.
+297248fe Allumage des bocaux à mots
+710eded6 Reprendre là où tu t'es arrêté
+d4807fbf Là où tu t'es arrêté
+0f49b295 Ouvrir les yeux de pierre
+50ee5462 Ouvrir les yeux · {0} cartes
+d66e5314 Bouclier levé : réponds à {0} cartes pour ouvrir les yeux de pierre.
+664c9828 Les yeux : {0} cartes sur {1}
+0800451a Les yeux {0}/{1}
+b19588de La statue de pierre est à l'étage du dessus.
+8920b374 Tous les yeux sont ouverts. La statue se lève et s'en va.
+d91438ac Trouve la statue de pierre
+607129ea Ses yeux sculptés sont fermés. Elle rentrera dans sa cour, derrière le temple, et on n'en revient pas.
+afaac9fe Ses yeux sculptés sont fermés. Elle rentrera dans sa cour, derrière le temple, et on n'en revient pas : ouvre d'abord tes coffres.
+d7e1f125 Suis-la quand tu veux !
+4e95590a La suivre
+b27763c6 Dans sa cour !
+922257eb La cour derrière le temple
+8248877f Elle ne bouge plus, et la vieille porte de la cour est ouverte. Passe-la.
+8e9e9c1d Passer la porte
+539a88a4 La route du canyon
+297ce5be Briser la cascade gelée
+5cbce2c5 La cascade gelée est à l'étage du dessus.
+56250592 Briser la glace · {0} cartes
+97c0472b Bouclier levé : réponds à {0} cartes pour briser la glace.
+ac33f947 La glace : {0} cartes sur {1}
+fb180deb La glace {0}/{1}
+19257654 La glace a cédé. Il y a un passage derrière.
+f7650be5 Trouve la cascade gelée
+9ca4259a Quelque chose nage derrière cette glace. Qui entre ne peut pas revenir par là.
+012fdb93 Quelque chose nage derrière cette glace. Qui entre ne peut pas revenir par là : ouvre d'abord tes coffres.
+dac36389 Sous la glace !
+dc32a7b6 Le lac sous la glace
+7d3ba42c Le plafond s'est effondré. Grimpe sur la neige jusqu'à la lumière du jour.
+da2e91a5 Grimper sur la neige
+50beece1 De l'autre côté du col
+aee5bfde Pilier de glace
+93ebd022 Allumage des lanternes de Hollin
+1caca5ff Allumer les lanternes · {0} cartes
+309f468f Bouclier levé : réponds à {0} cartes pour allumer les lanternes.
+4da0475f Les lanternes : {0} cartes sur {1}
+62c83855 Les lanternes {0}/{1}
+147dceed Les lanternes brillent. Hollin est sur le départ.
+dc2bdcd3 Trouve le chariot de Hollin
+1336b5fe Le chariot de Hollin sait sortir du brouillard. Allume ses lanternes et fais le voyage avec lui.
+8a53e2fd Monte à bord quand tu veux.
+d283d067 Monter à bord
+eb97af83 Lever le brouillard
+f15b3d50 Lever le brouillard · {0} cartes
+a65738ef Bouclier levé : réponds à {0} cartes pour lever le brouillard.
+f7c1c2ae Le brouillard : {0} cartes sur {1}
+d230bd9a Le brouillard {0}/{1}
+56090129 Le brouillard a quitté les dernières marches.
+b4681aeb Trouve les dernières marches
+9e1a8a0d Les dernières marches sont noyées dans le brouillard. Tes mots le lèvent.
+daaeb814 Monte les marches quand tu veux.
+84a4e436 Monter les marches
+515bb2f5 Briser les sceaux · 1 carte
+27e59397 Le bouclier est levé : réponds à 1 carte pour briser les sceaux.
+e2770674 Le bouclier est levé : réponds à 1 carte pour réveiller la Pierre du Chemin.
+66d089ee Réveiller la Pierre du Chemin · 1 carte
+618fe0a4 Fendre la grande géode · 1 carte
+d20d9803 Bouclier levé : réponds à 1 carte pour fendre la géode.
+319e448d Allumer la grande lampe · 1 carte
+28084057 Bouclier levé : réponds à 1 carte pour allumer la lampe.
+8b40ac36 Appeler le brouillard · 1 carte
+5689d9b6 Bouclier levé : réponds à 1 carte pour appeler dans le brouillard.
+c8e4935f Sonner la cloche des marées · 1 carte
+166cc472 Bouclier levé : réponds à 1 carte pour sonner la cloche.
+1812e462 Refroidir la lave · 1 carte
+cd2d2eef Bouclier levé : réponds à 1 carte pour refroidir la lave.
+8b0796dd Écouter à l'escalier · 1 carte
+7b32a989 Bouclier levé : réponds à 1 carte pour entendre ce qu'il y a en bas.
+85e7f2e4 Relever la grille · 1 carte
+00e9c6f1 Bouclier levé : réponds à 1 carte pour relever la grille.
+6dad7f80 Suivre la voix · 1 carte
+0fded820 Bouclier levé : réponds à 1 carte pour suivre la voix.
+e291cb49 Desserrer le frein · 1 carte
+0f45a13f Bouclier levé : réponds à 1 carte pour desserrer le frein.
+409fc28e Allumer les bocaux · 1 carte
+1fa1ff57 Bouclier levé : réponds à 1 carte pour allumer les bocaux.
+f6a066e2 Ouvrir les yeux · 1 carte
+2a527d6b Bouclier levé : réponds à 1 carte pour ouvrir les yeux de pierre.
+e9b3ba0d Briser la glace · 1 carte
+3afb130e Bouclier levé : réponds à 1 carte pour briser la glace.
+6f355386 Allumer les lanternes · 1 carte
+24dab746 Bouclier levé : réponds à 1 carte pour allumer les lanternes.
+eed7b550 Lever le brouillard · 1 carte
+a39a3205 Bouclier levé : réponds à 1 carte pour lever le brouillard.
+ae1cdd61 Ouvrir le grand coffre · encore {0} lettres + 1 carte

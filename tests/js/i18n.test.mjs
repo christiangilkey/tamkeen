@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { UI_LANGUAGES, UI_LANGUAGE_CODES, SPEAK_QUESTION, lookup, setDictionary, t, norm } from "../../web/js/i18n.js";
+import { UI_LANGUAGES, UI_LANGUAGE_CODES, SPEAK_QUESTION, arabicCards, lookup, setDictionary, t, norm } from "../../web/js/i18n.js";
 import { LANGUAGE_CODES } from "../../web/js/languages.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -67,4 +67,14 @@ test("every dictionary keeps each translation's tags and values, and covers ever
     const missing = strings.filter((s) => !(s.k in d)).map((s) => s.k);
     assert.deepEqual(missing.slice(0, 5), [], `${code}: ${missing.length} strings not translated (run tools/i18n/build.mjs --todo ${code})`);
   }
+});
+
+test("one card is said as one card, in every language, and Arabic counts its cards by the number", () => {
+  const one = strings.map((s) => s.k).filter((k) => /(^|[ +·] )1 card$|answer a card/.test(k)), many = strings.map((s) => s.k).filter((k) => / · \{0\} cards$/.test(k));
+  assert.ok(many.length > 15); for (const k of many) assert.ok(one.includes(k.replace("{0} cards", "1 card")), `${k} has a line for one card`);
+  for (const code of UI_LANGUAGE_CODES.filter((c) => c !== "en")) { const d = dictionary(code); for (const k of one) assert.ok(d[k], `${code}: ${k}`); }
+  assert.equal(dictionary("ru")["Light the jars · 1 card"], "Зажечь банки · 1 карточка"); assert.equal(dictionary("de")["Light the jars · 1 card"], "Gläser zum Leuchten bringen · 1 Karte");
+  assert.equal(arabicCards("أضئ الجِرار · 2 بطاقة"), "أضئ الجِرار · بطاقتان"); assert.equal(arabicCards("أجب عن 2 بطاقة لفتح"), "أجب عن بطاقتين لفتح");
+  assert.equal(arabicCards("الجِرار: 3 من 8 بطاقة"), "الجِرار: 3 من 8 بطاقات"); assert.equal(arabicCards("1 بطاقة"), "بطاقة واحدة");
+  for (const same of ["12 بطاقة", "100 بطاقة", "1,002 بطاقة", "بطاقة واحدة"]) assert.equal(arabicCards(same), same);
 });

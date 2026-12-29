@@ -260,6 +260,12 @@ export function lookup(key) {
 /** Translate a string written in the code: t("Saved {0} words", 3). Returns the English when
  * there is no translation. Values replace {0}, {1}… in order. */
 export function t(english, ...values) {
+  const s = said(english, values);
+  return current === "ar" ? arabicCards(s) : s;
+}
+/** Arabic counts by the number: one card, two cards (after a preposition in its other form), 3 to 10 in the plural, then the singular again. */
+export const arabicCards = (s) => s.replace(/((?:^|\s)(?:عن|على|إلى|من|في) )?(?<![\d.,/])(\d+) بطاقة(?![\p{L}\p{M}])/gu, (all, by = "", n) => (n === "1" ? `${by}بطاقة واحدة` : n === "2" ? `${by}${by ? "بطاقتين" : "بطاقتان"}` : n % 100 >= 3 && n % 100 <= 10 ? `${by}${n} بطاقات` : all));
+function said(english, values) {
   // A template asked for as it is ("{0} is out.") is found as it is, so its "{0:lower}" marks survive.
   const key = norm(english);
   const out = (values.length && templates && templates[key]) || lookup(key) || english;

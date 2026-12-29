@@ -37,6 +37,7 @@
 // Every number is a starting point, tuned by simulation (tools/game_sim/adventure-sim.mjs --run).
 
 import { lamp } from "./lampwords.js";
+import { said } from "./waywords.js";
 import { feature } from "../prototype.js"; // (items behind a prototype: inPlay)
 
 // ---------- tiers ----------
@@ -638,7 +639,7 @@ export function cardOf(id, { cards = false } = {}) {
   const tier = item.tier ? TIERS[item.tier] : null;
   // (a "less" item's line shows what 1, 2 and 3 copies give, worked out from its own number, so tuning keeps it true)
   const perArgs = item.stack === "less" ? [1, 2, 3].map((k) => String(Math.round(100 * (1 - 1 / (1 + item.n * k))))) : [];
-  return { id, name: item.name, text: item.text, per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
+  return { id, name: item.name, text: said(item.text), per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
            tierName: tier ? tier.name : "Relic", colour: tier ? tier.colour : "#30e1b9", partner: item.partner ? itemById(item.partner).name : "" };
 }
 

@@ -21125,6 +21125,21 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "0d88689c",
+  "k": "Bookshelf",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "aee5bfde",
+  "k": "Ice pillar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "1d3148f2",
+  "k": "Candle stand",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "01e833e2",
   "k": "Canyon tree",
   "f": "web/js/game/advareas.js"
@@ -22210,6 +22225,11 @@
   "f": "web/js/game/advboss-tide.js"
  },
  {
+  "id": "ae1cdd61",
+  "k": "Open the big chest · {0} more letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "22c1509d",
   "k": "Open the big chest · {0} more letters + {1} cards",
   "f": "web/js/game/advchests-ui.js"
@@ -22322,6 +22342,11 @@
  {
   "id": "d93d21a3",
   "k": "Open the cracked jar · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "515bb2f5",
+  "k": "Break the seals · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22452,6 +22477,11 @@
  {
   "id": "4856514e",
   "k": "The shield is up: answer a card to open the cracked jar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "27e59397",
+  "k": "The shield is up: answer a card to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -23200,6 +23230,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "e2770674",
+  "k": "The shield is up: answer a card to wake the Waystone.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "d189abc2",
   "k": "The shield is up: answer {0} cards to wake the Waystone.",
   "f": "web/js/game/adventure-ui.js"
@@ -23382,6 +23417,11 @@
  {
   "id": "88c1fba4",
   "k": "Use {0}: {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "66d089ee",
+  "k": "Wake the Waystone · 1 card",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -27660,6 +27700,11 @@
   "f": "web/js/game/advshop.js"
  },
  {
+  "id": "eb87c0fe",
+  "k": "There it is!",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
   "id": "9555b58c",
   "k": "There it is: the Waystone!",
   "f": "web/js/game/advworld-ui.js"
@@ -27670,8 +27715,18 @@
   "f": "web/js/game/advworld-ui.js"
  },
  {
+  "id": "18d07a8f",
+  "k": "Something hums ahead. Go toward the sound.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
   "id": "d25df6e8",
   "k": "The Waystone hums louder. Go toward the sound.",
+  "f": "web/js/game/advworld-ui.js"
+ },
+ {
+  "id": "d7e46d0f",
+  "k": "The way on is on your map now.",
   "f": "web/js/game/advworld-ui.js"
  },
  {
@@ -29700,8 +29755,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "618fe0a4",
+  "k": "Crack the great geode · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "a5b42f86",
   "k": "The shield is up: answer {0} cards to crack the geode.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d20d9803",
+  "k": "The shield is up: answer a card to crack the geode.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29795,8 +29860,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "319e448d",
+  "k": "Light the great lamp · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "19f620d8",
   "k": "The shield is up: answer {0} cards to light the lamp.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "28084057",
+  "k": "The shield is up: answer a card to light the lamp.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29880,8 +29955,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "8b40ac36",
+  "k": "Call into the fog · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "3b3d2e74",
   "k": "The shield is up: answer {0} cards to call into the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5689d9b6",
+  "k": "The shield is up: answer a card to call into the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -29965,8 +30050,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "c8e4935f",
+  "k": "Ring the tide bell · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "6fbdbba7",
   "k": "The shield is up: answer {0} cards to ring the bell.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "166cc472",
+  "k": "The shield is up: answer a card to ring the bell.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30060,8 +30155,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "1812e462",
+  "k": "Cool the lava · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "84df0588",
   "k": "The shield is up: answer {0} cards to cool the lava.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "cd2d2eef",
+  "k": "The shield is up: answer a card to cool the lava.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30155,8 +30260,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "8b0796dd",
+  "k": "Listen at the stair · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "415d3a5e",
   "k": "The shield is up: answer {0} cards to hear what is down there.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7b32a989",
+  "k": "The shield is up: answer a card to hear what is down there.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30250,8 +30365,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "85e7f2e4",
+  "k": "Wind up the gate · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "714f245c",
   "k": "The shield is up: answer {0} cards to wind up the gate.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "00e9c6f1",
+  "k": "The shield is up: answer a card to wind up the gate.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30345,8 +30470,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "6dad7f80",
+  "k": "Follow the voice · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "071eae51",
   "k": "The shield is up: answer {0} cards to follow the voice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0fded820",
+  "k": "The shield is up: answer a card to follow the voice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30440,8 +30575,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "e291cb49",
+  "k": "Loosen the brake · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "d3f36f0a",
   "k": "The shield is up: answer {0} cards to loosen the brake.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0f45a13f",
+  "k": "The shield is up: answer a card to loosen the brake.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30517,6 +30662,396 @@
  {
   "id": "dbae01f2",
   "k": "Out in the open. The road goes on.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b880e1e6",
+  "k": "Lighting the jars",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6434af38",
+  "k": "The great jar shelf is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "c5524d27",
+  "k": "Light the jars · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "409fc28e",
+  "k": "Light the jars · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9b4f0dbb",
+  "k": "The shield is up: answer {0} cards to light the jars.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1fa1ff57",
+  "k": "The shield is up: answer a card to light the jars.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "030bc5eb",
+  "k": "The jars: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "799d1462",
+  "k": "The jars {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f9422334",
+  "k": "Every jar is lit, and the shelf is moving.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "211246cc",
+  "k": "Find the great jar shelf",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e2029a01",
+  "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "179f00d0",
+  "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2127fa4f",
+  "k": "Walk in when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3f6bf2c6",
+  "k": "Walk in",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b9d5d614",
+  "k": "His secret study!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9aedd36c",
+  "k": "The secret study",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9c8835c1",
+  "k": "The jars have burst, and the back wall with them. Climb through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "138d784b",
+  "k": "Behind the library",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0f49b295",
+  "k": "Opening the stone eyes",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b19588de",
+  "k": "The stone figure is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "50ee5462",
+  "k": "Open the eyes · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f6a066e2",
+  "k": "Open the eyes · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d66e5314",
+  "k": "The shield is up: answer {0} cards to open the stone eyes.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "2a527d6b",
+  "k": "The shield is up: answer a card to open the stone eyes.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "664c9828",
+  "k": "The eyes: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0800451a",
+  "k": "The eyes {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8920b374",
+  "k": "Every eye is open. The figure gets up and walks away.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d91438ac",
+  "k": "Find the stone figure",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "607129ea",
+  "k": "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "afaac9fe",
+  "k": "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d7e1f125",
+  "k": "Follow it when you're ready!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4e95590a",
+  "k": "Follow it",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b27763c6",
+  "k": "Into its court!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "922257eb",
+  "k": "The court behind the temple",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8248877f",
+  "k": "It stands still again, and the court's old door is open. Go through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8e9e9c1d",
+  "k": "Go through the door",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "539a88a4",
+  "k": "The canyon road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "297ce5be",
+  "k": "Cracking the frozen waterfall",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5cbce2c5",
+  "k": "The frozen waterfall is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "56250592",
+  "k": "Crack the ice · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "e9b3ba0d",
+  "k": "Crack the ice · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "97c0472b",
+  "k": "The shield is up: answer {0} cards to crack the ice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "3afb130e",
+  "k": "The shield is up: answer a card to crack the ice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ac33f947",
+  "k": "The ice: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "fb180deb",
+  "k": "The ice {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "19257654",
+  "k": "The ice has broken. There's a way in behind it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f7650be5",
+  "k": "Find the frozen waterfall",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9ca4259a",
+  "k": "Something swims behind this ice. Whoever goes in can't come back the same way.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "012fdb93",
+  "k": "Something swims behind this ice. Whoever goes in can't come back the same way: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dac36389",
+  "k": "Under the ice!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dc32a7b6",
+  "k": "The lake under the ice",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7d3ba42c",
+  "k": "The roof has broken in. Climb the snow, up into the daylight.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "da2e91a5",
+  "k": "Climb the snow",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "50beece1",
+  "k": "Over the pass",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "93ebd022",
+  "k": "Lighting Hollin's lanterns",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1caca5ff",
+  "k": "Light the lanterns · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6f355386",
+  "k": "Light the lanterns · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "309f468f",
+  "k": "The shield is up: answer {0} cards to light the lanterns.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "24dab746",
+  "k": "The shield is up: answer a card to light the lanterns.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4da0475f",
+  "k": "The lanterns: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "62c83855",
+  "k": "The lanterns {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "147dceed",
+  "k": "The lanterns are lit. Hollin is ready to go.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dc2bdcd3",
+  "k": "Find Hollin's wagon",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "1336b5fe",
+  "k": "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8a53e2fd",
+  "k": "Climb on when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d283d067",
+  "k": "Climb on",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "eb97af83",
+  "k": "Lifting the fog",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f15b3d50",
+  "k": "Lift the fog · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "eed7b550",
+  "k": "Lift the fog · 1 card",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a65738ef",
+  "k": "The shield is up: answer {0} cards to lift the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "a39a3205",
+  "k": "The shield is up: answer a card to lift the fog.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f7c1c2ae",
+  "k": "The fog: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d230bd9a",
+  "k": "The fog {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "56090129",
+  "k": "The fog has lifted off the last steps.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b4681aeb",
+  "k": "Find the last steps",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9e1a8a0d",
+  "k": "The last steps lie deep in fog. Your words lift it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "daaeb814",
+  "k": "Climb up when you're ready.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "84a4e436",
+  "k": "Climb the steps",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -30792,11 +31327,6 @@
  {
   "id": "6bd50f97",
   "k": "Potted fern",
-  "f": "web/js/game/cottage.js"
- },
- {
-  "id": "1d3148f2",
-  "k": "Candle stand",
   "f": "web/js/game/cottage.js"
  },
  {
@@ -32072,11 +32602,6 @@
  {
   "id": "8d1cb4ea",
   "k": "Toy ball",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "0d88689c",
-  "k": "Bookshelf",
   "f": "web/js/game/data.js"
  },
  {
@@ -42348,6 +42873,41 @@
   "id": "e0858790",
   "k": "The board shows when you're online and signed in.",
   "f": "web/js/game/trophy-ui.js"
+ },
+ {
+  "id": "45484114",
+  "k": "The map shows satchels and the way to the boss",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "7fe98527",
+  "k": "Both ends turn at once. Behind the door a road goes on: it waits for you at the end of this area.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "4e6405f5",
+  "k": "The portal wakes. At the end of this area, a road to the Lost Steps opens.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "6bc3e7ca",
+  "k": "The road will remember where you stopped.",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "297248fe",
+  "k": "Lighting word jars",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "710eded6",
+  "k": "Carry on where you stopped",
+  "f": "web/js/game/waywords.js"
+ },
+ {
+  "id": "d4807fbf",
+  "k": "From where you stopped",
+  "f": "web/js/game/waywords.js"
  },
  {
   "id": "5428d235",

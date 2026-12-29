@@ -18,3 +18,115 @@ ee5d54b2 Baixa quan vulguis.
 e735f83b Segueix la veu
 2438d2fc Puja-hi quan vulguis.
 504b366d Puja-hi
+eb87c0fe Aquí està!
+18d07a8f Alguna cosa brunz més endavant. Vés cap al so.
+d7e46d0f El camí per seguir ja surt al mapa.
+b880e1e6 Encenent els pots
+6434af38 El gran prestatge de pots és al pis de dalt.
+c5524d27 Encén els pots · {0} targetes
+9b4f0dbb L'escut és actiu: respon {0} targetes per encendre els pots.
+030bc5eb Els pots: {0} de {1} targetes
+799d1462 Els pots {0}/{1}
+f9422334 Tots els pots brillen i el prestatge es mou.
+211246cc Troba el gran prestatge de pots
+e2029a01 Entre aquests pots passa l'aire. Al darrere hi ha una sala, i es tanca rere qui hi entra.
+179f00d0 Entre aquests pots passa l'aire. Al darrere hi ha una sala, i es tanca rere qui hi entra: obre abans els cofres.
+2127fa4f Entra quan vulguis.
+3f6bf2c6 Entra
+b9d5d614 El seu estudi secret!
+9aedd36c L'estudi secret
+9c8835c1 Els pots han esclatat, i la paret del fons amb ells. Surt per allà.
+138d784b Darrere la biblioteca
+45484114 El mapa mostra els sarrons i el camí cap al cap
+7fe98527 Les dues puntes giren alhora. Darrere la porta continua un camí: t'espera al final d'aquesta zona.
+4e6405f5 El portal es desperta. Al final d'aquesta zona, s'obre un camí cap als Esglaons Perduts.
+6bc3e7ca El camí recordarà on et vas aturar.
+297248fe Encenent pots de paraules
+710eded6 Continua on ho vas deixar
+d4807fbf Des d'on ho vas deixar
+0f49b295 Obrint els ulls de pedra
+50ee5462 Obre els ulls · {0} targetes
+d66e5314 L'escut és actiu: respon {0} targetes per obrir els ulls de pedra.
+664c9828 Els ulls: {0} de {1} targetes
+0800451a Els ulls {0}/{1}
+b19588de La figura de pedra és al pis de dalt.
+8920b374 Tots els ulls són oberts. La figura s'aixeca i se'n va caminant.
+d91438ac Troba la figura de pedra
+607129ea Els seus ulls tallats són tancats. Tornarà al seu pati, darrere el temple, i d'allà no es pot tornar.
+afaac9fe Els seus ulls tallats són tancats. Tornarà al seu pati, darrere el temple, i d'allà no es pot tornar: obre abans els cofres.
+d7e1f125 Segueix-la quan vulguis!
+4e95590a Segueix-la
+b27763c6 Cap al seu pati!
+922257eb El pati darrere el temple
+8248877f Torna a estar quieta, i la vella porta del pati és oberta. Passa-hi.
+8e9e9c1d Passa per la porta
+539a88a4 El camí del canyó
+297ce5be Trencant la cascada glaçada
+5cbce2c5 La cascada glaçada és al pis de dalt.
+56250592 Trenca el gel · {0} targetes
+97c0472b L'escut és actiu: respon {0} targetes per trencar el gel.
+ac33f947 El gel: {0} de {1} targetes
+fb180deb El gel {0}/{1}
+19257654 El gel s'ha trencat. Al darrere hi ha una entrada.
+f7650be5 Troba la cascada glaçada
+9ca4259a Alguna cosa neda darrere aquest gel. Qui hi entra no pot tornar pel mateix camí.
+012fdb93 Alguna cosa neda darrere aquest gel. Qui hi entra no pot tornar pel mateix camí: obre abans els cofres.
+dac36389 Sota el gel!
+dc32a7b6 El llac sota el gel
+7d3ba42c El sostre s'ha enfonsat. Enfila't per la neu fins a la llum del dia.
+da2e91a5 Enfila't per la neu
+50beece1 A l'altra banda del coll
+aee5bfde Pilar de gel
+93ebd022 Encenent els fanals de Hollin
+1caca5ff Encén els fanals · {0} targetes
+309f468f L'escut és actiu: respon {0} targetes per encendre els fanals.
+4da0475f Els fanals: {0} de {1} targetes
+62c83855 Els fanals {0}/{1}
+147dceed Els fanals brillen. Hollin ja és a punt de marxar.
+dc2bdcd3 Troba el carro de Hollin
+1336b5fe El carro de Hollin sap sortir de la boira. Encén-ne els fanals i viatja-hi.
+8a53e2fd Puja al carro quan vulguis.
+d283d067 Puja al carro
+eb97af83 Aixecant la boira
+f15b3d50 Aixeca la boira · {0} targetes
+a65738ef L'escut és actiu: respon {0} targetes per aixecar la boira.
+f7c1c2ae La boira: {0} de {1} targetes
+d230bd9a La boira {0}/{1}
+56090129 La boira s'ha aixecat dels últims esglaons.
+b4681aeb Troba els últims esglaons
+9e1a8a0d Els últims esglaons són enfonsats en la boira. Les teves paraules l'aixequen.
+daaeb814 Puja els esglaons quan vulguis.
+84a4e436 Puja els esglaons
+515bb2f5 Trenca els segells · 1 carta
+27e59397 L'escut s'alça: respon 1 carta per trencar els segells.
+e2770674 L'escut és actiu: respon 1 targeta per despertar la Pedra del camí.
+66d089ee Desperta la Pedra del camí · 1 targeta
+618fe0a4 Trenca la gran geoda · 1 targeta
+d20d9803 L'escut és actiu: respon 1 targeta per trencar la geoda.
+319e448d Encén el gran fanal · 1 targeta
+28084057 L'escut és actiu: respon 1 targeta per encendre el fanal.
+8b40ac36 Crida dins la boira · 1 targeta
+5689d9b6 L'escut és actiu: respon 1 targeta per cridar dins la boira.
+c8e4935f Toca la campana de la marea · 1 targeta
+166cc472 L'escut és actiu: respon 1 targeta per tocar la campana.
+1812e462 Refreda la lava · 1 targeta
+cd2d2eef L'escut és actiu: respon 1 targeta per refredar la lava.
+8b0796dd Escolta a l'escala · 1 targeta
+7b32a989 L'escut és actiu: respon 1 targeta per sentir què hi ha a baix.
+85e7f2e4 Puja la porta · 1 targeta
+00e9c6f1 L'escut és actiu: respon 1 targeta per pujar la porta.
+6dad7f80 Segueix la veu · 1 targeta
+0fded820 L'escut és actiu: respon 1 targeta per seguir la veu.
+e291cb49 Afluixa el fre · 1 targeta
+0f45a13f L'escut és actiu: respon 1 targeta per afluixar el fre.
+409fc28e Encén els pots · 1 targeta
+1fa1ff57 L'escut és actiu: respon 1 targeta per encendre els pots.
+f6a066e2 Obre els ulls · 1 targeta
+2a527d6b L'escut és actiu: respon 1 targeta per obrir els ulls de pedra.
+e9b3ba0d Trenca el gel · 1 targeta
+3afb130e L'escut és actiu: respon 1 targeta per trencar el gel.
+6f355386 Encén els fanals · 1 targeta
+24dab746 L'escut és actiu: respon 1 targeta per encendre els fanals.
+eed7b550 Aixeca la boira · 1 targeta
+a39a3205 L'escut és actiu: respon 1 targeta per aixecar la boira.
+ae1cdd61 Obre el cofre gran · {0} lletres més + 1 targeta

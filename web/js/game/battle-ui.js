@@ -32,6 +32,8 @@ import { LIMITS, cleanName, cleanProfile } from "./remote.js";
 import { FRAME, animatePortrait, composeCreature, eggFile, icon } from "./render.js";
 import { startWords } from "../review/startwords.js";
 import { feature } from "../prototype.js";
+import { said as onward } from "./waywords.js";
+import { loadImage } from "./render.js";
 import { hatchFirst } from "./firstegg-ui.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
@@ -555,8 +557,9 @@ function kindsBlock(game, show) {
     b.append(r);
   };
   if (feature("adventure")) {
-    add("adventure", `<span class="bt-kind-art bt-kind-waystone"></span>`, "Adventure",
-      feature("adv_resume") && savedRun() ? t("Continue run · {0}", whereOf(savedRun()).area) : savedRun() ? t("Carry on from the last Waystone") : t("A run through the fog"));
+    add("adventure", `<span class="bt-kind-art ${feature("adv_boss_places") ? "bt-kind-road" : "bt-kind-waystone"}"></span>`, "Adventure",
+      feature("adv_resume") && savedRun() ? t("Continue run · {0}", whereOf(savedRun()).area) : savedRun() ? t(onward("Carry on from the last Waystone")) : t("A run through the fog"));
+    const road = b.querySelector(".bt-kind-road"); if (road) loadImage("adventure/things/signpost.png").then((img) => { if (img) road.append(img.cloneNode()); }); // (prototype adv_boss_places: a signpost, no Waystone)
   }
   add("quick", portrait(wildTeam(Math.random, 1)[0], 48), "Quick battles", t("A wild encounter or a rental duel"));
   const { beaten } = gymProgress(game);
@@ -756,7 +759,7 @@ function adventureBlock(vocab, close) {
     g.prepend(continueTile(saved, () => startAdventure(vocab, { close, resume: true })));
     run.onclick = async () => { const go = await newRunBox(); if (go) startAdventure(vocab, { close, resume: go === "go" }); };
   } else if (saved) { // (stopped at a Waystone: carry on from there)
-    const on = tile({ pic: "", name: "Carry on", sub: "From the last Waystone", open: () => startAdventure(vocab, { close, resume: true }) });
+    const on = tile({ pic: "", name: "Carry on", sub: onward("From the last Waystone"), open: () => startAdventure(vocab, { close, resume: true }) });
     on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
     g.prepend(on);
   }

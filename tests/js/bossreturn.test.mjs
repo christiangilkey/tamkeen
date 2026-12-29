@@ -15,8 +15,10 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const KEEP = await import("../../web/js/game/advkeep.js");
 const json = (v) => JSON.parse(JSON.stringify(v)), DT = 1 / 30, W = { type: "grove", species: null };
-const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines"], CAUGHT = ["storm", "mistmere"];
+const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive", "wells", "pass"], CAUGHT = ["storm", "mistmere"];
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), boss = (a) => a.foes.find((f) => f.id === a.guardian && !f.leave);
+/** The stone figure of Cíbola walks off: whoever follows it stands where it went. */
+const follow = (a) => { const p = a.place; if (p && p.guide) Object.assign(me(a), { x: p.mouth.x, y: p.mouth.y + 40, vx: 0, vy: 0 }); };
 const run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };
 let clock = Date.now() + 1e5;
 /** A device: its game, and a run on it, played through advkeep.js as adventure-ui.js does. */
@@ -86,7 +88,7 @@ test("an app update, a made-up start, another team: made afresh, and still at th
 test("called but not met: back beside the open way in, on the same map and on one made afresh", () => {
   for (const area of STEP_IN) for (const afresh of [false, true]) {
     const d = begin(area, 91); wake(d.a, { x: 0, y: 22 }); for (let k = 0; k < 300 && !PL.openNow(d.a); k++) { if (PL.openNow(d.a)) break; Object.assign(me(d.a), { x: way(d.a).x - 0, y: way(d.a).y + 66 }); tick(d, DT); }
-    tick(d, 0.5); d.keep.stop(); store.clear();
+    follow(d.a); tick(d, 0.5); d.keep.stop(); store.clear();
     const g = json(d.game); assert.equal(g.advRun.mid.door, d.a.place.boss, area); assert.ok(!g.advRun.mid.fight);
     if (afresh) g.advRun.mid.print = "1.1";
     const e = device(g).goOn(), p = e.a.place;
@@ -124,7 +126,7 @@ test("what the Battle screen says of it", () => {
 
 // ---------- stepping in ----------
 const dist0 = (a) => Math.round(Math.hypot(me(a).x - way(a).x, me(a).y - way(a).y));
-const open = (area, seed, from) => { const a = make(newStart(area, seed), ON).a; if (!a.place) return null; wake(a, from); for (let k = 0; k < 200 && !a.place.ready; k++) AB.step(a, DT); return a; };
+const open = (area, seed, from) => { const a = make(newStart(area, seed), ON).a; if (!a.place) return null; wake(a, from); for (let k = 0; k < 200 && !a.place.ready; k++) AB.step(a, DT); follow(a); return a; };
 test("nobody is taken in without stepping in: the way in opens and waits, for as long as it takes", () => {
   for (const area of STEP_IN) for (const seed of [3, 8]) {
     const a = open(area, seed, { x: 0, y: 40 }); assert.equal(a.place.state, "open", area);

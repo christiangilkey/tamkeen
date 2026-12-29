@@ -12,6 +12,7 @@
 //   loreHolder()      the same line in a page (the Games tab while its code arrives). Returns { el, done }.
 import { feature } from "../prototype.js";
 import { t } from "../i18n.js";
+import { said } from "./waywords.js";
 
 /** The owner's eight (2026-12-12; some in his own words, kept as he wrote them). */
 export const LORE_LINES = ["Waking up Muffles", "Conjuring lost words", "Shooing the gulls", "Blowing purple fog away",
@@ -26,7 +27,7 @@ export function pickLine(rand = Math.random) {
   let i = Math.floor(rand() * LORE_LINES.length) % LORE_LINES.length;
   if (i === last) i = (i + 1) % LORE_LINES.length;
   last = i;
-  return LORE_LINES[i];
+  return said(LORE_LINES[i]);
 }
 
 // (asked at most once a second: sceneGate asks on every held frame, 30-55 a second, so switched off it costs nothing)

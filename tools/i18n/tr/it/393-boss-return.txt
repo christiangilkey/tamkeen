@@ -18,3 +18,115 @@ ee5d54b2 Scendi quando vuoi.
 e735f83b Segui la voce
 2438d2fc Sali quando vuoi.
 504b366d Sali
+eb87c0fe Eccolo!
+18d07a8f Qualcosa ronza più avanti. Va' verso il suono.
+d7e46d0f La via per proseguire è ora sulla mappa.
+b880e1e6 Accendendo i barattoli
+6434af38 Il grande scaffale dei barattoli è al piano di sopra.
+c5524d27 Accendi i barattoli · {0} carte
+9b4f0dbb Lo scudo è attivo: rispondi a {0} carte per accendere i barattoli.
+030bc5eb I barattoli: {0} carte su {1}
+799d1462 I barattoli {0}/{1}
+f9422334 Tutti i barattoli brillano e lo scaffale si muove.
+211246cc Trova il grande scaffale dei barattoli
+e2029a01 Tra questi barattoli passa l'aria. Dietro c'è una stanza, e si chiude alle spalle di chi entra.
+179f00d0 Tra questi barattoli passa l'aria. Dietro c'è una stanza, e si chiude alle spalle di chi entra: apri prima i forzieri.
+2127fa4f Entra quando vuoi.
+3f6bf2c6 Entra
+b9d5d614 Il suo studio segreto!
+9aedd36c Lo studio segreto
+9c8835c1 I barattoli sono scoppiati, e con loro la parete in fondo. Passa di lì.
+138d784b Dietro la biblioteca
+45484114 La mappa mostra le bisacce e la via per il boss
+7fe98527 Entrambi i lati girano insieme. Dietro la porta c'è una strada: ti aspetta alla fine di questa zona.
+4e6405f5 Il portale si risveglia. Alla fine di questa zona si apre una strada verso I Gradini Perduti.
+6bc3e7ca La strada ricorderà dove ti sei fermato.
+297248fe Accendendo barattoli di parole
+710eded6 Continua da dove eri rimasto
+d4807fbf Da dove eri rimasto
+0f49b295 Aprendo gli occhi di pietra
+50ee5462 Apri gli occhi · {0} carte
+d66e5314 Lo scudo è attivo: rispondi a {0} carte per aprire gli occhi di pietra.
+664c9828 Gli occhi: {0} carte su {1}
+0800451a Gli occhi {0}/{1}
+b19588de La figura di pietra è al piano di sopra.
+8920b374 Tutti gli occhi sono aperti. La figura si alza e se ne va.
+d91438ac Trova la figura di pietra
+607129ea I suoi occhi scolpiti sono chiusi. Tornerà nel suo cortile dietro il tempio, e da lì non si torna indietro.
+afaac9fe I suoi occhi scolpiti sono chiusi. Tornerà nel suo cortile dietro il tempio, e da lì non si torna indietro: apri prima i forzieri.
+d7e1f125 Seguila quando vuoi!
+4e95590a Seguila
+b27763c6 Nel suo cortile!
+922257eb Il cortile dietro il tempio
+8248877f È di nuovo immobile, e la vecchia porta del cortile è aperta. Attraversala.
+8e9e9c1d Attraversa la porta
+539a88a4 La strada del canyon
+297ce5be Rompendo la cascata ghiacciata
+5cbce2c5 La cascata ghiacciata è al piano di sopra.
+56250592 Rompi il ghiaccio · {0} carte
+97c0472b Lo scudo è attivo: rispondi a {0} carte per rompere il ghiaccio.
+ac33f947 Il ghiaccio: {0} carte su {1}
+fb180deb Il ghiaccio {0}/{1}
+19257654 Il ghiaccio si è rotto. Dietro c'è un passaggio.
+f7650be5 Trova la cascata ghiacciata
+9ca4259a Qualcosa nuota dietro questo ghiaccio. Chi entra non può tornare per la stessa via.
+012fdb93 Qualcosa nuota dietro questo ghiaccio. Chi entra non può tornare per la stessa via: apri prima i forzieri.
+dac36389 Sotto il ghiaccio!
+dc32a7b6 Il lago sotto il ghiaccio
+7d3ba42c Il soffitto è crollato. Arrampicati sulla neve fino alla luce del giorno.
+da2e91a5 Arrampicati sulla neve
+50beece1 Oltre il passo
+aee5bfde Pilastro di ghiaccio
+93ebd022 Accendendo le lanterne di Hollin
+1caca5ff Accendi le lanterne · {0} carte
+309f468f Lo scudo è attivo: rispondi a {0} carte per accendere le lanterne.
+4da0475f Le lanterne: {0} carte su {1}
+62c83855 Le lanterne {0}/{1}
+147dceed Le lanterne sono accese. Hollin è pronto a partire.
+dc2bdcd3 Trova il carro di Hollin
+1336b5fe Il carro di Hollin sa come uscire dalla nebbia. Accendi le sue lanterne e viaggia con lui.
+8a53e2fd Sali sul carro quando vuoi.
+d283d067 Sali sul carro
+eb97af83 Sollevando la nebbia
+f15b3d50 Solleva la nebbia · {0} carte
+a65738ef Lo scudo è attivo: rispondi a {0} carte per sollevare la nebbia.
+f7c1c2ae La nebbia: {0} carte su {1}
+d230bd9a La nebbia {0}/{1}
+56090129 La nebbia si è alzata dagli ultimi gradini.
+b4681aeb Trova gli ultimi gradini
+9e1a8a0d Gli ultimi gradini sono sommersi dalla nebbia. Le tue parole la sollevano.
+daaeb814 Sali i gradini quando vuoi.
+84a4e436 Sali i gradini
+515bb2f5 Spezza i sigilli · 1 carta
+27e59397 Lo scudo è alzato: rispondi a 1 carta per spezzare i sigilli.
+e2770674 Lo scudo è attivo: rispondi a 1 carta per risvegliare la Pietra del Cammino.
+66d089ee Risveglia la Pietra del Cammino · 1 carta
+618fe0a4 Spacca il grande geode · 1 carta
+d20d9803 Lo scudo è attivo: rispondi a 1 carta per spaccare il geode.
+319e448d Accendi la grande lampada · 1 carta
+28084057 Lo scudo è attivo: rispondi a 1 carta per accendere la lampada.
+8b40ac36 Chiama nella nebbia · 1 carta
+5689d9b6 Lo scudo è attivo: rispondi a 1 carta per chiamare nella nebbia.
+c8e4935f Suona la campana di marea · 1 carta
+166cc472 Lo scudo è attivo: rispondi a 1 carta per suonare la campana.
+1812e462 Raffredda la lava · 1 carta
+cd2d2eef Lo scudo è attivo: rispondi a 1 carta per raffreddare la lava.
+8b0796dd Ascolta alla scala · 1 carta
+7b32a989 Lo scudo è attivo: rispondi a 1 carta per sentire cosa c'è laggiù.
+85e7f2e4 Alza il cancello · 1 carta
+00e9c6f1 Lo scudo è attivo: rispondi a 1 carta per alzare il cancello.
+6dad7f80 Segui la voce · 1 carta
+0fded820 Lo scudo è attivo: rispondi a 1 carta per seguire la voce.
+e291cb49 Allenta il freno · 1 carta
+0f45a13f Lo scudo è attivo: rispondi a 1 carta per allentare il freno.
+409fc28e Accendi i barattoli · 1 carta
+1fa1ff57 Lo scudo è attivo: rispondi a 1 carta per accendere i barattoli.
+f6a066e2 Apri gli occhi · 1 carta
+2a527d6b Lo scudo è attivo: rispondi a 1 carta per aprire gli occhi di pietra.
+e9b3ba0d Rompi il ghiaccio · 1 carta
+3afb130e Lo scudo è attivo: rispondi a 1 carta per rompere il ghiaccio.
+6f355386 Accendi le lanterne · 1 carta
+24dab746 Lo scudo è attivo: rispondi a 1 carta per accendere le lanterne.
+eed7b550 Solleva la nebbia · 1 carta
+a39a3205 Lo scudo è attivo: rispondi a 1 carta per sollevare la nebbia.
+ae1cdd61 Apri il forziere grande · altre {0} lettere + 1 carta

@@ -18,3 +18,115 @@ ee5d54b2 Desça quando quiser.
 e735f83b Seguir a voz
 2438d2fc Entre no carrinho quando quiser.
 504b366d Entrar no carrinho
+eb87c0fe Ali está!
+18d07a8f Algo zumbe mais à frente. Siga o som.
+d7e46d0f O caminho adiante agora está no seu mapa.
+b880e1e6 Acendendo os potes
+6434af38 A grande estante de potes está no andar de cima.
+c5524d27 Acender os potes · {0} cartões
+9b4f0dbb O escudo está ativo: responda {0} cartões para acender os potes.
+030bc5eb Os potes: {0} de {1} cartões
+799d1462 Os potes {0}/{1}
+f9422334 Todos os potes brilham, e a estante está se mexendo.
+211246cc Encontre a grande estante de potes
+e2029a01 Passa um vento entre estes potes. Há uma sala atrás deles, e ela se fecha atrás de quem entra.
+179f00d0 Passa um vento entre estes potes. Há uma sala atrás deles, e ela se fecha atrás de quem entra: abra os baús antes.
+2127fa4f Entre quando quiser.
+3f6bf2c6 Entrar
+b9d5d614 O escritório secreto dele!
+9aedd36c O escritório secreto
+9c8835c1 Os potes estouraram, e a parede do fundo com eles. Passe por ali.
+138d784b Atrás da biblioteca
+45484114 O mapa mostra as bolsinhas e o caminho até o chefe
+7fe98527 As duas pontas giram juntas. Atrás da porta segue uma estrada: ela espera por você no fim desta área.
+4e6405f5 O portal desperta. No fim desta área, abre-se um caminho para Os Degraus Perdidos.
+6bc3e7ca A estrada vai lembrar onde você parou.
+297248fe Acendendo potes de palavras
+710eded6 Continue de onde parou
+d4807fbf De onde você parou
+0f49b295 Abrindo os olhos de pedra
+50ee5462 Abrir os olhos · {0} cartões
+d66e5314 O escudo está ativo: responda {0} cartões para abrir os olhos de pedra.
+664c9828 Os olhos: {0} de {1} cartões
+0800451a Os olhos {0}/{1}
+b19588de A figura de pedra está no andar de cima.
+8920b374 Todos os olhos estão abertos. A figura se levanta e vai embora.
+d91438ac Encontre a figura de pedra
+607129ea Os olhos esculpidos dela estão fechados. Ela vai voltar ao pátio atrás do templo, e de lá não há volta.
+afaac9fe Os olhos esculpidos dela estão fechados. Ela vai voltar ao pátio atrás do templo, e de lá não há volta: abra os baús antes.
+d7e1f125 Vá atrás dela quando quiser!
+4e95590a Ir atrás dela
+b27763c6 Para o pátio dela!
+922257eb O pátio atrás do templo
+8248877f Ela está imóvel de novo, e a velha porta do pátio está aberta. Passe por ela.
+8e9e9c1d Passar pela porta
+539a88a4 A estrada do cânion
+297ce5be Quebrando a cachoeira congelada
+5cbce2c5 A cachoeira congelada está no andar de cima.
+56250592 Quebrar o gelo · {0} cartões
+97c0472b O escudo está ativo: responda {0} cartões para quebrar o gelo.
+ac33f947 O gelo: {0} de {1} cartões
+fb180deb O gelo {0}/{1}
+19257654 O gelo se partiu. Há uma entrada atrás dele.
+f7650be5 Encontre a cachoeira congelada
+9ca4259a Algo nada atrás deste gelo. Quem entra não consegue voltar pelo mesmo caminho.
+012fdb93 Algo nada atrás deste gelo. Quem entra não consegue voltar pelo mesmo caminho: abra os baús antes.
+dac36389 Para debaixo do gelo!
+dc32a7b6 O lago sob o gelo
+7d3ba42c O teto desabou. Suba pela neve até a luz do dia.
+da2e91a5 Subir pela neve
+50beece1 Do outro lado da passagem
+aee5bfde Pilar de gelo
+93ebd022 Acendendo as lanternas de Hollin
+1caca5ff Acender as lanternas · {0} cartões
+309f468f O escudo está ativo: responda {0} cartões para acender as lanternas.
+4da0475f As lanternas: {0} de {1} cartões
+62c83855 As lanternas {0}/{1}
+147dceed As lanternas estão acesas. Hollin já vai partir.
+dc2bdcd3 Encontre a carroça de Hollin
+1336b5fe A carroça de Hollin sabe sair da névoa. Acenda as lanternas dela e vá junto.
+8a53e2fd Suba na carroça quando quiser.
+d283d067 Subir na carroça
+eb97af83 Dissipando a névoa
+f15b3d50 Dissipar a névoa · {0} cartões
+a65738ef O escudo está ativo: responda {0} cartões para dissipar a névoa.
+f7c1c2ae A névoa: {0} de {1} cartões
+d230bd9a A névoa {0}/{1}
+56090129 A névoa saiu dos últimos degraus.
+b4681aeb Encontre os últimos degraus
+9e1a8a0d Os últimos degraus estão no fundo da névoa. Suas palavras a dissipam.
+daaeb814 Suba os degraus quando quiser.
+84a4e436 Subir os degraus
+515bb2f5 Quebre os selos · 1 cartão
+27e59397 O escudo está erguido: responda 1 cartão para quebrar os selos.
+e2770674 O escudo está ativo: responda 1 cartão para despertar a Pedra do Caminho.
+66d089ee Despertar a Pedra do Caminho · 1 cartão
+618fe0a4 Quebrar o grande geodo · 1 cartão
+d20d9803 O escudo está ativo: responda 1 cartão para quebrar o geodo.
+319e448d Acender a grande lâmpada · 1 cartão
+28084057 O escudo está ativo: responda 1 cartão para acender a lâmpada.
+8b40ac36 Chamar na névoa · 1 cartão
+5689d9b6 O escudo está ativo: responda 1 cartão para chamar na névoa.
+c8e4935f Tocar o sino da maré · 1 cartão
+166cc472 O escudo está ativo: responda 1 cartão para tocar o sino.
+1812e462 Esfriar a lava · 1 cartão
+cd2d2eef O escudo está ativo: responda 1 cartão para esfriar a lava.
+8b0796dd Escutar na escada · 1 cartão
+7b32a989 O escudo está ativo: responda 1 cartão para ouvir o que há lá embaixo.
+85e7f2e4 Erguer o portão · 1 cartão
+00e9c6f1 O escudo está ativo: responda 1 cartão para erguer o portão.
+6dad7f80 Seguir a voz · 1 cartão
+0fded820 O escudo está ativo: responda 1 cartão para seguir a voz.
+e291cb49 Soltar o freio · 1 cartão
+0f45a13f O escudo está ativo: responda 1 cartão para soltar o freio.
+409fc28e Acender os potes · 1 cartão
+1fa1ff57 O escudo está ativo: responda 1 cartão para acender os potes.
+f6a066e2 Abrir os olhos · 1 cartão
+2a527d6b O escudo está ativo: responda 1 cartão para abrir os olhos de pedra.
+e9b3ba0d Quebrar o gelo · 1 cartão
+3afb130e O escudo está ativo: responda 1 cartão para quebrar o gelo.
+6f355386 Acender as lanternas · 1 cartão
+24dab746 O escudo está ativo: responda 1 cartão para acender as lanternas.
+eed7b550 Dissipar a névoa · 1 cartão
+a39a3205 O escudo está ativo: responda 1 cartão para dissipar a névoa.
+ae1cdd61 Abrir o baú grande · mais {0} letras + 1 cartão

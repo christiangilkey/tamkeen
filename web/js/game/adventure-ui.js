@@ -39,6 +39,7 @@ import { calm as lessMotion } from "./daylight-ui.js";
 import { shrinkLine } from "./gamemenus.js";
 import { SECRET2_LINES } from "./advsecrets2.js";
 import { LOCK_LINES } from "./advlocks.js";
+import { said } from "./waywords.js"; // (prototype adv_boss_places: no Waystone named where there is none)
 import * as WUI from "./advworld-ui.js";
 const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
@@ -284,7 +285,7 @@ export async function wordsNext(vocab, run) { // (exported for the phone checks)
   const { wordsBetween } = await import("./advdoors-ui.js");
   wordsBetween(run.area, {
     go: (v) => playArea(v || vocab, run),
-    rest: () => toast(t(L.SAVED_LINE)), // (saved already, at the next area: record)
+    rest: () => toast(t(said(L.SAVED_LINE))), // (saved already, at the next area: record)
   });
 }
 
@@ -332,7 +333,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
     const { openWordChoice } = await import("./battle-ui.js");
     openWordChoice({ changed: async () => { const m = await import("./battle-ui.js"); if (m.loadWords) vocab = await m.loadWords(getGame()); } });
   };
-  const rest = () => { game.advRun = A.cleanRun(run); saveGame(); toast(t(L.SAVED_LINE)); }; // (stop here: carry on later)
+  const rest = () => { game.advRun = A.cleanRun(run); saveGame(); toast(t(said(L.SAVED_LINE))); }; // (stop here: carry on later)
   const { showDoors } = await import("./advdoors-ui.js");
   showDoors(document.body, { doors, sealed }, { lookup: () => null, lang: studyLanguage(), appLang: uiLanguage(), onPick: go, words, rest });
 }
@@ -902,7 +903,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
     if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
-    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
+    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
     if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
@@ -972,7 +973,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       switch (e.kind) {
         case "card-open": fightCard(); break;
         case "way-seen": case "way-help": case "way-road": case "way-hum": case "wayfarer": case "secret-sign": case "rock-hoard": case "rock-writing": case "shop-open": case "shop-shut": case "shop-sold": { // (advworld-ui.js)
-          const w = WUI.lineOf(e);
+          const w = WUI.lineOf(e, !!a.place);
           if (w) speak(w.text, w.ms);
           if (e.kind !== "way-hum") sfx(e.kind === "shop-sold" ? "lucky" : e.kind === "way-seen" || e.kind === "shop-open" ? "surprise" : "tick");
           break;
@@ -1000,7 +1001,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
-        case "secret": if (LINES[e.what]) { speak(t(LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
+        case "secret": if (LINES[e.what]) { speak(t(said(LINES[e.what].open)), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); if (PUI.sayLow(a, e)) { say.classList.add("low"); place(); } break; } // (`means`: a name that stays as it is, with its meaning)
         case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
@@ -1070,7 +1071,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const wayEl = line.querySelector(".adv-way");
     show(wayEl, way);
     if (a.world) wayEl.classList.toggle("find", hunt);
-    if (way) wayEl.textContent = hunt ? t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
+    if (way) wayEl.textContent = hunt ? PUI.word(a, "find") || t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
@@ -1097,7 +1098,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     show(btn, near && !dock);
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || t("Wake the Waystone · {0} cards", near.cards) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
+      btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
       if (near.letters) btn.prepend(lettersIcon()); // (the same symbol as in the line: what the number there is for)
     }
     place(); // (again, with the line's new words and the buttons shown or hidden)

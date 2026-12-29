@@ -18,3 +18,115 @@ ee5d54b2 Baja cuando quieras.
 e735f83b Seguir la voz
 2438d2fc Sube cuando quieras.
 504b366d Subir
+eb87c0fe ¡Ahí está!
+18d07a8f Algo zumba más adelante. Ve hacia el sonido.
+d7e46d0f El camino para seguir ya está en tu mapa.
+b880e1e6 Encendiendo los tarros
+6434af38 El gran estante de tarros está en el piso de arriba.
+c5524d27 Encender los tarros · {0} tarjetas
+9b4f0dbb Hay escudo: responde {0} tarjetas para encender los tarros.
+030bc5eb Los tarros: {0} de {1} tarjetas
+799d1462 Los tarros {0}/{1}
+f9422334 Todos los tarros brillan y el estante se mueve.
+211246cc Busca el gran estante de tarros
+e2029a01 Entre estos tarros pasa el aire. Detrás hay una sala, y se cierra tras quien entra.
+179f00d0 Entre estos tarros pasa el aire. Detrás hay una sala, y se cierra tras quien entra: abre antes tus cofres.
+2127fa4f Entra cuando quieras.
+3f6bf2c6 Entrar
+b9d5d614 ¡Su estudio secreto!
+9aedd36c El estudio secreto
+9c8835c1 Los tarros han estallado, y con ellos la pared del fondo. Sal por ahí.
+138d784b Detrás de la biblioteca
+45484114 El mapa muestra los morrales y el camino al jefe
+7fe98527 Los dos extremos giran a la vez. Tras la puerta sigue un camino: te espera al final de esta zona.
+4e6405f5 El portal despierta. Al final de esta zona, se abre un camino a Los Escalones Perdidos.
+6bc3e7ca El camino recordará dónde paraste.
+297248fe Encendiendo tarros de palabras
+710eded6 Sigue donde lo dejaste
+d4807fbf Desde donde lo dejaste
+0f49b295 Abriendo los ojos de piedra
+50ee5462 Abrir los ojos · {0} tarjetas
+d66e5314 Hay escudo: responde {0} tarjetas para abrir los ojos de piedra.
+664c9828 Los ojos: {0} de {1} tarjetas
+0800451a Los ojos {0}/{1}
+b19588de La figura de piedra está en el piso de arriba.
+8920b374 Todos los ojos están abiertos. La figura se levanta y se va andando.
+d91438ac Busca la figura de piedra
+607129ea Sus ojos tallados están cerrados. Volverá a su patio, detrás del templo, y de allí no se puede volver.
+afaac9fe Sus ojos tallados están cerrados. Volverá a su patio, detrás del templo, y de allí no se puede volver: abre antes tus cofres.
+d7e1f125 ¡Síguela cuando estés listo!
+4e95590a Seguirla
+b27763c6 ¡A su patio!
+922257eb El patio detrás del templo
+8248877f Vuelve a estar quieta, y la vieja puerta del patio está abierta. Pasa.
+8e9e9c1d Pasar por la puerta
+539a88a4 El camino del cañón
+297ce5be Rompiendo la cascada helada
+5cbce2c5 La cascada helada está en el piso de arriba.
+56250592 Romper el hielo · {0} tarjetas
+97c0472b Hay escudo: responde {0} tarjetas para romper el hielo.
+ac33f947 El hielo: {0} de {1} tarjetas
+fb180deb El hielo {0}/{1}
+19257654 El hielo se ha roto. Detrás hay una entrada.
+f7650be5 Busca la cascada helada
+9ca4259a Algo nada detrás de este hielo. Quien entra no puede volver por el mismo camino.
+012fdb93 Algo nada detrás de este hielo. Quien entra no puede volver por el mismo camino: abre antes tus cofres.
+dac36389 ¡Bajo el hielo!
+dc32a7b6 El lago bajo el hielo
+7d3ba42c El techo se ha hundido. Trepa por la nieve hasta la luz del día.
+da2e91a5 Trepar por la nieve
+50beece1 Al otro lado del puerto
+aee5bfde Pilar de hielo
+93ebd022 Encendiendo los faroles de Hollin
+1caca5ff Encender los faroles · {0} tarjetas
+309f468f Hay escudo: responde {0} tarjetas para encender los faroles.
+4da0475f Los faroles: {0} de {1} tarjetas
+62c83855 Los faroles {0}/{1}
+147dceed Los faroles brillan. Hollin está a punto de salir.
+dc2bdcd3 Busca el carro de Hollin
+1336b5fe El carro de Hollin sabe salir de la niebla. Enciende sus faroles y viaja con él.
+8a53e2fd Sube cuando quieras al carro.
+d283d067 Subir al carro
+eb97af83 Levantando la niebla
+f15b3d50 Levantar la niebla · {0} tarjetas
+a65738ef Hay escudo: responde {0} tarjetas para levantar la niebla.
+f7c1c2ae La niebla: {0} de {1} tarjetas
+d230bd9a La niebla {0}/{1}
+56090129 La niebla se ha levantado de los últimos escalones.
+b4681aeb Busca los últimos escalones
+9e1a8a0d Los últimos escalones están hundidos en la niebla. Tus palabras la levantan.
+daaeb814 Sube los escalones cuando quieras.
+84a4e436 Subir los escalones
+515bb2f5 Rompe los sellos · 1 tarjeta
+27e59397 El escudo está arriba: responde 1 tarjeta para romper los sellos.
+e2770674 El escudo está activo: responde 1 tarjeta para despertar la Piedra del Camino.
+66d089ee Despertar la Piedra del Camino · 1 tarjeta
+618fe0a4 Abrir la gran geoda · 1 tarjeta
+d20d9803 Hay escudo: responde 1 tarjeta para abrir la geoda.
+319e448d Encender el gran farol · 1 tarjeta
+28084057 Hay escudo: responde 1 tarjeta para encender el farol.
+8b40ac36 Llamar a la niebla · 1 tarjeta
+5689d9b6 Hay escudo: responde 1 tarjeta para llamar a la niebla.
+c8e4935f Tocar la campana de marea · 1 tarjeta
+166cc472 Hay escudo: responde 1 tarjeta para tocar la campana.
+1812e462 Enfriar la lava · 1 tarjeta
+cd2d2eef Hay escudo: responde 1 tarjeta para enfriar la lava.
+8b0796dd Escuchar en la escalera · 1 tarjeta
+7b32a989 Hay escudo: responde 1 tarjeta para oír lo que hay abajo.
+85e7f2e4 Subir la verja · 1 tarjeta
+00e9c6f1 Hay escudo: responde 1 tarjeta para subir la verja.
+6dad7f80 Seguir la voz · 1 tarjeta
+0fded820 Hay escudo: responde 1 tarjeta para seguir la voz.
+e291cb49 Soltar el freno · 1 tarjeta
+0f45a13f Hay escudo: responde 1 tarjeta para soltar el freno.
+409fc28e Encender los tarros · 1 tarjeta
+1fa1ff57 Hay escudo: responde 1 tarjeta para encender los tarros.
+f6a066e2 Abrir los ojos · 1 tarjeta
+2a527d6b Hay escudo: responde 1 tarjeta para abrir los ojos de piedra.
+e9b3ba0d Romper el hielo · 1 tarjeta
+3afb130e Hay escudo: responde 1 tarjeta para romper el hielo.
+6f355386 Encender los faroles · 1 tarjeta
+24dab746 Hay escudo: responde 1 tarjeta para encender los faroles.
+eed7b550 Levantar la niebla · 1 tarjeta
+a39a3205 Hay escudo: responde 1 tarjeta para levantar la niebla.
+ae1cdd61 Abrir el cofre grande · {0} letras más + 1 tarjeta
