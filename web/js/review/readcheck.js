@@ -212,7 +212,8 @@ export function candidates({ words, cards, store, now = Date.now(), skip = new S
 
 /** The next word to check, or null. */
 export function pickCheck(opts) {
-  return candidates(opts)[0] || null;
+  // (its sentence looked for one word at a time, best first: finding it for thousands would hold a fight up)
+  return candidates({ ...opts, withoutSentence: true }).find(({ word }) => opts.withoutSentence || sentenceFor(word, opts.store.words[uidOf(word)])) || null;
 }
 
 /** "Reading practice": the words that need it (with a sentence), the most missed first, at most PRACTICE_MAX. */
