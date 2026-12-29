@@ -66,13 +66,16 @@ import { cardFight } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
-import { ART_PX, cardsLoaded, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
+import { newSay } from "./stonesay.js";
+import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
-import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
+import { endWall, stoneLook } from "./stonelook.js";
+import { ART as STONE_PX } from "./stonelayout.js";
+import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -273,6 +276,7 @@ export function runLiveBattle(setup, vocab) {
   const HOLDS = !NET || ADV || (SAME && FORM.pause); // (the battle can be held still: against people it can't; a raid with helpers only, with battle_same)
   const HAND = feature("cards_hand") && feature("papyrus_cards") && (SAME || ADV); // (prototype) the four moves as a fanned hand of cards (cardhand.js; app.css "a hand of cards")
   const SEALS = HAND && ADV && feature("cards_seals"); // (prototype) an attack's upgrades as wax seals on its card (papyruscard.js)
+  const STONE = SAME && feature("papyrus_cards") && feature("battle_stone"); // (prototype) carved stone and bronze: stonelook.js, css/stone.css
   const SLIM = SAME || feature("slim_moves"); // (prototype) lower move buttons, the charge drawn inside their outline (app.css "slimmer move buttons")
   let pressing = null;  // {slot, id, at, pointer | key | pad}: an attack's button held down (see press())
   let pressEnded = 0;   // when a finger or the mouse last let go of one
@@ -313,7 +317,7 @@ export function runLiveBattle(setup, vocab) {
       <button type="button" class="ghost icon lb-exit" title="Leave the battle" aria-label="Leave the battle">${lineIcon("close")}</button>
     </div>
     <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas>
-      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span></div>
+      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span><span class="lb-walkspace" aria-hidden="true" hidden><b></b><span></span></span></div>
       <div class="lb-floats" aria-hidden="true"></div>
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
@@ -339,13 +343,40 @@ export function runLiveBattle(setup, vocab) {
     $(".lb-arena").append($(".lb-extra")); // (the potion: over the picture's corner, where Adventure's relic is)
     if (!ADV) $(".lb-side").classList.add("no-jump");
   }
+  const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
+  const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
+  if (stone) el.stLay = stone.lay; // (papyruscard.js: laid out before a new card is measured)
+  if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
+  if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
   if (DOCKED) { $(".lb-quiz").classList.add("rp-dock", "lb-choice"); el.append($(".lb-quiz")); }
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
+  // (in a battle with a jump, prototype adv_jump: a wide Space key beside them, which comes and goes for itself)
+  let jumpTip = null;
+  const spaceToo = () => {
+    if (jumpTip || !walkTip) return;
+    jumpTip = jumpHint();
+    const box = $(".lb-walkspace");
+    box.firstElementChild.textContent = t("Space");
+    box.lastElementChild.textContent = t("Jump");
+    box.hidden = false;
+    walkEl.classList.add("two");
+    el.lbJumped = (bySpace) => jumpTip.walked(bySpace); // (adventure-ui.js doJump)
+    walkEl.setAttribute("role", "note");
+    sayWalk([...$(".lb-walkkeys").children].map((k) => k.textContent));
+  };
+  /** The hint each frame: the four keys, and Space beside them, each while it has something to say. */
+  const tipFrame = (dt, can) => {
+    if (v.adv && v.adv.jump) spaceToo();
+    const walk = walkTip.frame(dt, can), jump = !!jumpTip && jumpTip.frame(dt, can);
+    walkEl.classList.toggle("on", walk || jump);
+    if (jumpTip && (walk || jump)) { walkEl.classList.toggle("no-walk", !walk); walkEl.classList.toggle("no-jump", !jump); } // (fading out, it stays as it was)
+  };
   const sayWalk = (keys) => {
     $(".lb-walksay").textContent = walkSay(t("Press W A S D to move"), keys);
+    if (jumpTip) walkEl.setAttribute("aria-label", `${walkSay(t("Press W A S D to move"), keys)}, ${t("Space")}: ${t("Jump")}`); // (one sentence for a screen reader)
     $(".lb-walkkeys").querySelectorAll("b").forEach((b, i) => { b.textContent = keys[i]; });
   };
   sayWalk(WASD);
@@ -357,7 +388,7 @@ export function runLiveBattle(setup, vocab) {
     tag.title = t("Raids are new. Found a problem?");
     (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
   }
-  const canvas = $("canvas");
+  const canvas = $(".lb-arena canvas");
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
 
@@ -901,6 +932,7 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
+  fineCards(STONE); // (one pixel size on the stone screen)
   if (feature("papyrus_cards")) loadCards(loadImage);
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),
@@ -909,7 +941,7 @@ export function runLiveBattle(setup, vocab) {
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
-    sizeNow: () => cardSize(),
+    sizeNow: (over) => (STONE ? (over ? BODY() : FINE_BY) : cardSize()), // (stone: the card over the head in the creature's own pixels, the foe's and the joined ones in the ground's)
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
     worldOf: (p) => toWorld({ clientX: p.x, clientY: p.y }),
     ...(SEALS ? { seals: (q) => upsOf(q && q.move).map((id) => ({ img: sealFile(id), dot: WAX_DOT[id] || "dusk", hits: !itemById(id).up.cd })), sealRow: (q) => waxRow(upsOf(q && q.move), true) } : {}),
@@ -1009,6 +1041,11 @@ export function runLiveBattle(setup, vocab) {
       tops.set(f.look, { up: FRAME * (1 - row / img.height), on });
     }
     return tops.get(f.look);
+  }
+  /** (battle_stone) How many px at the picture's foot are free for a notice while a card is open: under the creature; none while anything warns. */
+  function saysRoom() {
+    if (!v || !viewport.h || warned() || el.classList.contains("has-team")) return 0; // (a group raid has its shield there)
+    return Math.max(0, ((drawn.y + viewport.h - v.me.y - 4) * $(".lb-arena").clientHeight) / viewport.h);
   }
   function smallCards() {
     const i = v.index.me, k = BODY(), head = headAt(team("me")[i], i), top = v.me.y - head.up * k;
@@ -2277,6 +2314,38 @@ export function runLiveBattle(setup, vocab) {
     const f = hud.foe === null ? null : v.adv.foes.find((x) => x.id === hud.foe && !x.leaving);
     return f ? { hp: f.hp, max: f.max } : { hp: 0, max: 1 };
   }
+  /** (battle_stone, a group raid) The helpers' names and health on small tablets in the picture, and the seconds my shield
+   *  still stands while my card is open. */
+  let teamEl = null, shieldEl = null, teamHit = -1e9; // (teamHit: when a helper last lost health; long ago: their names are half as tall)
+  function paintTeam(v) {
+    if (!teamEl) {
+      teamEl = h(`<div class="st-team"></div>`);
+      shieldEl = h(`<div class="st-shield" hidden><i aria-hidden="true"></i><span></span><b></b></div>`);
+      shieldEl.children[1].textContent = t("Shield");
+      $(".lb-arena").append(teamEl, shieldEl);
+      el.classList.add("has-team");
+    }
+    const who = v.allies || [];
+    while (teamEl.children.length > who.length) teamEl.lastChild.remove();
+    who.forEach((a, i) => {
+      let row = teamEl.children[i];
+      if (!row) { row = h(`<div class="st-mate" translate="no"><span></span><u><i></i></u></div>`); teamEl.append(row); }
+      const pct = a.out || a.fainted ? 0 : Math.max(0, Math.min(100, Math.round((a.hp / a.max) * 100))), key = `${a.username}|${pct}|${a.out}`;
+      if (row.dataset.key === key) return;
+      if (row.dataset.pct && pct < Number(row.dataset.pct)) teamHit = performance.now();
+      row.dataset.pct = String(pct);
+      row.dataset.key = key;
+      row.firstChild.textContent = a.username || "";
+      row.title = `${a.username || ""} ${pct}%`;
+      row.lastChild.firstChild.style.width = `${pct}%`;
+      row.classList.toggle("low", pct <= 25);
+      row.classList.toggle("out", !pct);
+    });
+    teamEl.classList.toggle("calm", performance.now() - teamHit > 4000);
+    const left = Math.ceil(v.focus || 0), on = left > 0 && el.classList.contains("rp-on");
+    if (shieldEl.hidden === on) shieldEl.hidden = !on;
+    if (on && shieldEl.lastChild.textContent !== String(left)) shieldEl.lastChild.textContent = String(left);
+  }
   function paintHud() {
     for (const side of ["me", "foe"]) {
       const c = v[side];
@@ -2290,8 +2359,9 @@ export function runLiveBattle(setup, vocab) {
       const whose = ADV && side === "foe" ? hud.foe : "";
       bar.style.transition = card.dataset.whose === String(whose) ? "" : "none";
       card.dataset.whose = String(whose);
-      bar.style.width = `${pct}%`;
-      card.classList.toggle("low", pct <= 20);
+      const wide = stone ? stone.fill(side, hp > 0 ? Math.max(0.02, hp / max) : 0) : `${pct}%`;
+      if (bar.style.width !== wide) bar.style.width = wide;
+      card.classList.toggle("low", pct <= (STONE ? 25 : 20));
       if (ADV && side === "foe") card.classList.toggle("nobody", hud.foe === null); // (nobody met yet: no name and no empty bar)
       const key = `${v.index[side]}|${c.type}${ADV ? `|${f.name}` : ""}`; // (Adventure: the foe fought changes)
       if (card.dataset.key !== key) {
@@ -2327,10 +2397,11 @@ export function runLiveBattle(setup, vocab) {
       const pk = alive.join();
       if (pips.dataset.k !== pk) {
         pips.dataset.k = pk;
-        pips.innerHTML = alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
+        pips.innerHTML = STONE ? alive.map((up) => `<i class="sb-dot${up ? "" : " out"}"></i>`).join("") : alive.map((up) => icon(up ? "ui/pip_on" : "ui/pip_off", 16)).join("");
         pips.title = t("{0} of {1} still standing", alive.filter(Boolean).length, alive.length);
       }
     }
+    if (STONE && RAID && !ADV) paintTeam(v);
     // The ground under the player's creature, and what it does: always two lines high (the full text in its
     // title), so the arena above never changes size as the creature walks from one ground to another.
     const here = TERRAIN[v.me.terrain], tr = here && here.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed ? { ...here, id: "rails_still", text: "No effect." } : here; // (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
@@ -2367,7 +2438,8 @@ export function runLiveBattle(setup, vocab) {
         what.textContent = short;
         line.append(what);
         box.append(line);
-        const more = short !== full;
+        const more = short !== full || STONE;
+        if (STONE) groundTablet(box, tr);
         box.classList.toggle("more", more);
         box.classList.remove("open");
         if (more) {
@@ -2395,6 +2467,15 @@ export function runLiveBattle(setup, vocab) {
       cards.title = t("Hint ({0})", v.hints);
     }
     paintMoves();
+  }
+
+  /** (battle_stone) The ground's tablet: only where the ground does something. Its name for two seconds, then its colour alone. */
+  let groundTimer = 0;
+  function groundTablet(box, tr) {
+    clearTimeout(groundTimer);
+    box.classList.toggle("none", !tr.text || tr.text === "No effect.");
+    box.classList.remove("small");
+    groundTimer = setTimeout(() => box.classList.add("small"), 2000);
   }
 
   // The four moves, in their places. Built once a creature steps in; their wait and reach are kept up to date.
@@ -2631,6 +2712,7 @@ export function runLiveBattle(setup, vocab) {
     return "";
   }
   function paintKeys() {
+    el.dataset.device = device; // (the Jump bar shows its key by it: css/stone.css)
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
     // (no help paragraph under the moves: the owner, 2026-12-12, "All this text at the bottom is unnecessary and feels
@@ -2702,6 +2784,7 @@ export function runLiveBattle(setup, vocab) {
     const prompt = panel.querySelector(".lbq-prompt");
     prompt.textContent = q.prompt;
     setLang(prompt, detectLanguage(q.prompt));
+    if (STONE) panel.classList.toggle("asks-word", !!q.reverse); // (battle_stone: the meaning in the card's own letters, as on its front)
     panel.querySelector(".lbq-sentence").textContent = q.sentence || "";
     panel.querySelector(".lbq-sentence").title = q.sentence || ""; // (its place is two lines: the rare longer one in full)
     quizButtons = PLACES.map((place, i) => {
@@ -2753,9 +2836,11 @@ export function runLiveBattle(setup, vocab) {
       $(".lbq-cancel")?.remove();
       (DOCKED ? $(".lb-arena") : panel).append(cancel); // (docked: at the picture's foot, where Adventure's is)
     }
-    if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); el.classList.add("rp-on"); }
+    if (STONE && DOCKED) { const m2 = h(`<span class="lbq-match"></span>`); m2.textContent = t(FORM.line); panel.querySelector(".lbq-move").append(m2); }
+    if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); if (!STONE) el.classList.add("rp-on"); }
     box.append(panel);
     box.hidden = false;
+    if (STONE && DOCKED) { el.classList.add("rp-on"); stone.lay(); } // (the slab's place, before the words are fitted into it)
     holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
     // One layout for every question, on your turn and on the rival's (app.css): long text steps down a size in its
     // place instead of making the box taller; who attacks and the move's name each keep to one line.
@@ -2893,12 +2978,13 @@ export function runLiveBattle(setup, vocab) {
     tag.textContent = t(m.name);
     tag.title = t(m.line, bossName() || t("The boss"));
     tag.style.borderColor = m.colour;
-    tag.style.color = m.colour;
+    if (!STONE) tag.style.color = m.colour;
     (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
     setTimeout(() => { if (!closed) banner(t(m.line, bossName() || t("The boss")), 3600, { stay: true }); }, 1000); // (after "Go!")
   }
   function banner(text, ms = 1400, { stay = false } = {}) {
     if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
+    if (says && ms > 900) { says.show(text, Math.max(ms, 1800)); return; } // ("Go!" stays the big word it is)
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
@@ -3134,7 +3220,8 @@ export function runLiveBattle(setup, vocab) {
     if (tog) {
       tog.hidden = !AIM_SWITCH;
       tog.innerHTML = `${lineIcon(manualAim ? "target" : "bolt", 16)}<span></span>`;
-      tog.querySelector("span").textContent = manualAim ? t("Manual aim") : t("Auto aim");
+      tog.querySelector("span").textContent = STONE ? t("Auto") : manualAim ? t("Manual aim") : t("Auto aim");
+      if (STONE) { tog.setAttribute("aria-label", manualAim ? t("Manual aim") : t("Auto aim")); stone.aim(!manualAim); }
       tog.setAttribute("aria-pressed", manualAim ? "true" : "false");
       tog.title = manualAim ? t("You aim each attack. Tap to let the game aim for you.") : t("Your attacks go at the foe by themselves. Tap to aim them yourself.");
     }
@@ -3465,14 +3552,14 @@ export function runLiveBattle(setup, vocab) {
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
-    const text = CARDS ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
+    const text = CARDS || (STONE && ADV) ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : RAID && !ADV ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : race ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined); // (not named leave: that is the X's function, called above)
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;
@@ -3480,8 +3567,17 @@ export function runLiveBattle(setup, vocab) {
     saveGame(); // (the answers so far still count)
     close();
   }
+  /** (battle_stone) A box of a few words and buttons in the same stone. */
+  function stoneBox(back) {
+    if (!stone || !stone.loaded()) return;
+    back.classList.add("st-box");
+    stone.dress(back);
+    boxStop();
+    boxStop = slabUnder(back, back.querySelector(".modal-box"), "");
+  }
+  let boxStop = () => {};
   /** The pause box: how to play, "Carry on" (highlighted) or leave. Resolves to true to leave. */
-  function pauseBox(title, text, words = null) {
+  function pauseBox(title, text, words = null, brief = "") { // (`brief`, battle_stone: only this much at first, all of it behind "How to play")
     return new Promise((resolve) => {
       let leave = false;
       const m = openModal({ title, onClose: () => resolve(leave) });
@@ -3492,6 +3588,14 @@ export function runLiveBattle(setup, vocab) {
       row.firstElementChild.onclick = () => { leave = true; m.close(); };
       row.lastElementChild.onclick = () => m.close();
       m.body.append(p, row);
+      if (brief) {
+        const all = h(`<button type="button" class="ghost st-more"></button>`);
+        all.textContent = t("How to play");
+        all.onclick = () => { p.textContent = text; p.tabIndex = -1; all.remove(); p.focus(); }; // (the stone under it follows by itself)
+        p.textContent = brief;
+        p.after(all);
+      }
+      stoneBox(m.el);
       row.lastElementChild.focus();
     });
   }
@@ -3513,7 +3617,7 @@ export function runLiveBattle(setup, vocab) {
     held.clear();
     const unhide = holds ? hideQuiz() : () => {};
     if (ADV && NET.leaving) { // (prototype adv_resume: leave and save, keep playing, or end the run)
-      const way = await NET.leaving.ask();
+      const way = await NET.leaving.ask(stoneBox);
       pausedBy--;
       unhide();
       if (way === "stay" || closed || b.over) return;
@@ -3560,7 +3664,8 @@ export function runLiveBattle(setup, vocab) {
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
-      CARDS ? t("{0} cards answered in fights", answers.cards || 0) : `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
+      STONE && ADV ? "" : CARDS ? t("{0} cards answered in fights", answers.cards || 0) : // (Adventure says its cards itself, below)
+        `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
       pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",
       pay.tags.includes("comeback") ? icon("trophy") + " Won from the brink: the Champion colouring and the move Second Wind are now open." : "",
@@ -3587,7 +3692,42 @@ export function runLiveBattle(setup, vocab) {
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
     if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
+    if (STONE) endSlab(box, card, result.won, pay);
   }
+  /** (battle_stone) The end on its slab at the foot of the screen (in the middle beside a wide picture), the wall lit behind it. */
+  function endSlab(box, card, won, pay) {
+    box.classList.toggle("lost", !won);
+    const first = card.querySelector(".lb-end-lines").firstElementChild && [...card.querySelectorAll(".lb-end-lines > div")].find((d) => d.textContent.startsWith("+"));
+    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${pay.coins} coins</span>` : ""}`; }
+    endStop = slabUnder(box, card, won ? "win" : "lose");
+  }
+  /** The slab, the vine and their light under `card`, which stands at the foot of `box` (in its middle on a wide screen): the
+   *  end, the pause and the box that asks before leaving. Returns the way to stop. */
+  function slabUnder(box, card, mood) {
+    const canvas = h(`<canvas class="st-end" aria-hidden="true"></canvas>`);
+    box.prepend(canvas);
+    let was = "", light = () => {};
+    const lay = () => {
+      const st = stone.step(), n = (v) => Math.round((v * 3) / STONE_PX), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
+      const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(n(3), Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
+      card.style.width = `${(W - 2 * n(2)) * st}px`;
+      card.style.minHeight = "";
+      card.style.maxHeight = `${Math.floor(full.h / st - foot - n(24)) * st}px`;
+      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(n(20), Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
+      Object.assign(card.style, { left: `${x + n(2) * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
+      Object.assign(canvas.style, { left: `${x}px`, top: `${y - n(20) * st}px` });
+      const key = `${W}/${high}/${y}`;
+      if (key === was) return;
+      was = key;
+      light();
+      light = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
+    };
+    lay();
+    const seen = new ResizeObserver(lay);
+    for (const n of [box, ...card.children]) seen.observe(n);
+    return () => { seen.disconnect(); light(); };
+  }
+  let endStop = () => {};
 
   /** A won raid: every player's creature side by side, with their username (from their device: text only) and their
    * right answers; those whose creatures fainted too, those who left not. */
@@ -3644,6 +3784,9 @@ export function runLiveBattle(setup, vocab) {
           zoom = px;
         }
       }
+      // (the stone frame takes some of the picture's room: the ground is still drawn as large as without it, and never finer
+      // than a pixel of the screen. The rule above goes by the picture's size alone, and on a small phone it came to half of one.)
+      if (STONE) zoom = Math.max(zoom, Math.round(1.4 * dpr));
     }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
@@ -3719,7 +3862,7 @@ export function runLiveBattle(setup, vocab) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
-    if (walkTip) walkEl.classList.toggle("on", walkTip.frame(dt, canWalkByKeys()));
+    if (walkTip) tipFrame(dt, canWalkByKeys());
     paintQuizTimer();
     // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
     // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)
@@ -3736,6 +3879,7 @@ export function runLiveBattle(setup, vocab) {
     placeFloats();
     if (Math.floor(now / 50) !== Math.floor((now - dt * 1000) / 50) || !miniBase) paintMini();
     paintHud();
+    if (stone) stone.tick(now, v);
     if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
@@ -3745,6 +3889,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed) return;
     closed = true;
     if (cards) cards.stop();
+    if (stone) { stone.stop(); says.stop(); endStop(); boxStop(); clearTimeout(groundTimer); }
     if (SHOWS) SHOWS.close();
     player.stop();
     stopDevice();
@@ -3777,6 +3922,7 @@ export function runLiveBattle(setup, vocab) {
   if (!RAID) warmUp("foe", 0);
   buildMoves();
   paintHud();
+  if (stone) stone.lay(); // (its picture has its own size before the zoom is picked)
   fit();
   v = viewNow();
   moveCamera(0);

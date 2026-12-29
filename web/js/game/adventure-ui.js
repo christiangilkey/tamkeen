@@ -58,6 +58,7 @@ import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
 import { seeingOf } from "./advsight.js";
+import { jumpKeys } from "./jumpkey.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -514,6 +515,7 @@ function summary(a, lines) {
   const r = AB.result(a);
   const p = document.createElement("div");
   p.textContent = r.won ? t("{0} is clear.", t(a.name)) : t("The run ends here.");
+  p.className = "st-over";
   lines.prepend(p);
   const news = skinLine();
   if (news) {
@@ -526,6 +528,16 @@ function summary(a, lines) {
   facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
     Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
   lines.append(facts);
+  // (prototype battle_stone, the owner: the loose letters as their sign and a number, as in the line under the fight)
+  if (lines.closest(".stone")) {
+    const parts = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards, Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), "\u0001").split("·").map((x) => x.trim());
+    const words = t("{0} loose letters", r.letters), pair = h(`<span class="adv-pair adv-lettersp" role="img"><span class="adv-i adv-lettersi" aria-hidden="true"></span><b class="adv-letters"></b></span>`);
+    pair.lastChild.textContent = String(r.letters);
+    pair.title = words;
+    pair.setAttribute("aria-label", words);
+    facts.className = "st-facts";
+    facts.replaceChildren(...parts.filter((x) => !x.includes("\u0001")).map((x) => Object.assign(document.createElement("span"), { textContent: x })), pair);
+  }
   if (a.cardMode) { // (prototype adv_cards)
     const f = document.createElement("div");
     f.textContent = t("{0} cards answered in fights", r.fightCards || 0);
@@ -534,9 +546,16 @@ function summary(a, lines) {
   const ids = Object.keys(r.items);
   if (ids.length) {
     const list = h(`<div class="adv-end-list"></div>`);
-    for (const id of ids) { const s = document.createElement("span"); const it = A.itemById(id); s.append(itemIcon(id), `${t(it.name)}${r.items[id] > 1 ? ` ×${r.items[id]}` : ""}`); list.append(s); }
+    const slots = !!lines.closest(".stone"); // (prototype battle_stone: each in its own small case, its name under a mouse and for a screen reader)
+    for (const id of ids) {
+      const s = document.createElement("span"), it = A.itemById(id), n = r.items[id];
+      if (slots) { s.append(itemIcon(id, true)); s.title = t(it.name); s.setAttribute("role", "img"); s.setAttribute("aria-label", `${t(it.name)}${n > 1 ? ` ×${n}` : ""}`); s.classList.toggle("rare", ["legendary", "guardian", "echo"].includes(it.tier)); if (n > 1) { const b = document.createElement("b"); b.textContent = n; s.append(b); } }
+      else s.append(itemIcon(id), `${t(it.name)}${n > 1 ? ` ×${n}` : ""}`);
+      list.append(s);
+    }
     const head = document.createElement("div");
-    head.textContent = t("Items this run (they stay in the run; the Item book remembers them):");
+    head.className = "st-found";
+    head.textContent = slots ? t("Found") : t("Items this run (they stay in the run; the Item book remembers them):");
     lines.append(head, list);
   }
 }
@@ -599,24 +618,25 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const word = document.createElement("span");
     word.textContent = t("Jump");
     jumpBtn.querySelector("svg").after(word);
+    if (wrap.classList.contains("stone")) { const key = h(`<span class="st-key" aria-hidden="true"><b class="pl-key"></b></span>`); key.firstChild.textContent = t("Space"); jumpBtn.append(key); } // (on a keyboard only: css/stone.css)
     jumpBtn.classList.add("bar");
     jumpBtn.hidden = false;
     wrap.querySelector(".lb-moves").before(jumpBtn);
   }
-  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
+  const doJump = (bySpace = false) => {
+    if (!JUMPS || stopped || dock || a.over) return;
+    if (wrap.lbJumped && !jumpBtn.classList.contains("wait")) wrap.lbJumped(bySpace); // (the key hint has said it: walkhint.js)
+    AB.input(a, { jump: true, jumpHold: true });
+  };
   // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
   const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
   pressNow(jumpBtn, doJump);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpBtn.addEventListener(ev, letGo);
   const jumpKeyUp = (e) => { if (e.code === "Space") letGo(); };
   if (JUMPS) { window.addEventListener("keyup", jumpKeyUp); window.addEventListener("blur", letGo); }
-  const jumpKey = (e) => {
-    if (e.code !== "Space" || e.repeat || stopped || dock || a.inst.aiming || document.querySelector(".modal-back")) return;
-    if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, [contenteditable]")) return; // (Space presses a focused button, types in a box)
-    e.preventDefault();
-    doJump();
-  };
-  if (JUMPS) window.addEventListener("keydown", jumpKey);
+  const dialogUp = () => !!document.querySelector(".modal-back, .game-sheet-wrap, .tour");
+  const offSpace = JUMPS ? jumpKeys({ win: window, wrap, jump: () => doJump(true), active: () => document.activeElement, // (Space: jumpkey.js)
+    off: () => !!(stopped || dock || opening || a.over || dialogUp()), busy: () => !!a.inst.aiming }) : () => {};
   let padDown = false;
   const padJump = () => {
     let down = false;
@@ -848,7 +868,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -1074,6 +1094,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

@@ -22,6 +22,7 @@ const SHARED = [
   "css/convprompt.css",
   "css/picturereview.css",
   "css/gamelook.css",
+  "css/stone.css", // (the battles' stone and bronze look, prototype battle_stone)
   "fonts",
   "anki-card",
   "icons",

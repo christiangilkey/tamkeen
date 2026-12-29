@@ -1326,7 +1326,7 @@ body.rv-open { overflow: hidden; }
 .live-wrap .rp-dock.papyrus .pc-paper { position: absolute; z-index: -1; top: 0; left: 50%; translate: -50% 0; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
 /* the band at its head: the attack's name beside its seal, and what the card is (a new word, a review) */
 .live-wrap .rp-dock.papyrus .pc-band { position: absolute; z-index: 1; top: calc(9 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(14 * var(--pc-s)); display: flex; align-items: center; justify-content: space-between; gap: var(--s-8);
-  color: var(--papyrus-name); font-family: var(--fun-font); font-size: var(--fs-14); line-height: 1; pointer-events: none; }
+  color: var(--papyrus-name); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 1; pointer-events: none; }
 .live-wrap .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(27 * var(--pc-s)); }
 .live-wrap .rp-dock.papyrus .pc-band strong { flex: 0 1 auto; min-width: 0; font-weight: 700; }
 .live-wrap .rp-dock.papyrus .pc-band > span { flex: none; margin-inline-start: auto; font-size: var(--fs-12); }

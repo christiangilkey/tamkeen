@@ -1881,6 +1881,12 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-walkkeys b:first-child { grid-column: 2; }
 .lb-walkkeys b:nth-child(2) { grid-column: 1; }
 .lb-walksay { text-align: center; word-spacing: .2em; font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
+/* (a battle with a jump: a wide Space key beside the four, in the same drawing; each half goes for itself) */
+.lb-walk.two { grid-auto-flow: column; grid-template-rows: auto auto; justify-content: center; align-items: end; column-gap: var(--s-24); }
+.lb-walkspace { grid-row: 1 / 3; display: grid; justify-items: center; gap: var(--s-8); font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
+.lb-walkspace[hidden] { display: none; }
+.lb-walkspace > b { display: grid; place-items: center; box-sizing: border-box; min-width: 156px; height: 36px; padding: 0 var(--s-12); border: 2px solid var(--game-on); border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 55%, transparent); text-shadow: none; }
+.lb-walk.two.no-walk > :is(.lb-walkkeys, .lb-walksay), .lb-walk.two.no-jump > .lb-walkspace { display: none; }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
 /* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
 /* (kept inside the arena: on one line it ran past both sides of a phone's screen, cutting off the word asked; a long
