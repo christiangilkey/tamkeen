@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { forget, keepGoing, nextCard } from "../../web/js/review/keepgoing.js";
+import { finishRows } from "../../web/js/review/finishcard.js";
 import { states, uidOf } from "../../web/js/review/deck.js";
 import { dayNumber } from "../../web/js/review/fsrs.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -91,4 +92,25 @@ test("leaving for Content: Adventure is saved and offered back, any other fight 
   assert.ok(l.indexOf("pauseBox(") < l.indexOf("NET.leaving.save()"));
   assert.ok(l.indexOf("NET.leaving.save()") < l.indexOf("offerBack()"));
   assert.match(l, /can't be saved/);
+});
+test("the end screen asks once before practice, again after new words were asked for, and the line isn't said on top of it", () => {
+  forget();
+  let said = 0;
+  const list = words("a"), open = () => keepGoing({ words: () => list, began: () => said++ });
+  assert.equal(open().asks(), true);
+  open().started();
+  assert.equal(open().asks(), false);
+  assert.equal(said, 0);
+  open().learnMore(10);
+  assert.equal(open().asks(), true);
+  const r = read("web/js/pages/review.js"), g = r.slice(r.indexOf("function goOn()"), r.indexOf("function replan()"));
+  assert.ok(g.indexOf("p.due.length") < g.indexOf("keepGoing.asks()"), "due and new cards come before it");
+});
+test("the end screen: Keep playing first and large; with nothing to practise More words, and always a way out", () => {
+  const ways = (view, o) => finishRows(view, o).map((w) => w[0]);
+  assert.deepEqual(ways("done", { canPlay: true }), ["play", "more"]);
+  assert.deepEqual(ways("done", { canPlay: false }), ["more", "leave"]);
+  assert.deepEqual(ways("more", { left: 10 }), ["learn", "folder", "content"]);
+  assert.deepEqual(ways("more", { left: 0 }), ["folder", "content"]);
+  assert.deepEqual(ways("more", { left: 0, empty: true }), ["start", "content"]);
 });

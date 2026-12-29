@@ -176,7 +176,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let turnedAt = 0;       // when the card on the table was turned up
   let pool = null;        // (practice_cards) the words picked with Play since it docked, by uid
   const going = KEEP ? keepGoing({ words: () => vocab, pool: () => (pool ? vocab.filter((v) => pool.has(String(v.uid || v.id))) : chosen ? chosen.words : null),
-    began: () => { const line = t("All cards done. Now practice."); if (sayLine) sayLine(line); else doing(line); } }) : null;
+    began: () => { const line = t("All cards done. Now practice."); if (sayLine) sayLine(line); else doing(line); },
+    note: kind === "adventure" ? t("Your fight is saved until you are back.") : wrap.lbLeaveTo ? t("Content ends this battle: it can't be saved.") : "" }) : null;
   /** Another choice of words, made over the game: its learned words are the practice now; with none learned yet, its new ones come. */
   function playWords(uids) {
     if (!uids || !uids.length) { handle.again(); return; }

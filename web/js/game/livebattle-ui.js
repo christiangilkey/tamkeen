@@ -3621,11 +3621,20 @@ export function runLiveBattle(setup, vocab) {
   const ALONE = HOLDS || !!NET.practice; // (nobody else is in it: a window stands the world still)
   // (any window over the fight, and the moment after it: safewindow.js, one rule for all of them; asked once a frame)
   const windows = windowWatch(el);
-  let windowUp = false, still = false, covered = false;
+  let windowUp = false, still = false, covered = false, pausedSign = null;
   function readWindows(now) {
     const w = windows.read(now, { cardOpen: !!(b.quiz && b.quiz.card), sealed: !!(NET && NET.sealed && NET.sealed()), over: b.over });
     if (w.open && !windowUp) { held.clear(); if (pressing) stopHold(); pointer = null; } // (a key or a finger let go over the window is never told here)
     windowUp = w.open;
+    // (all cards done: the picture above the card says that the fight waits; with others the shield's own sign is there)
+    const waits = w.open && ALONE && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
+    if (waits !== !!pausedSign) {
+      if (pausedSign) { pausedSign.remove(); pausedSign = null; } else {
+        pausedSign = h(`<div class="lb-paused" role="status"><i aria-hidden="true"></i><span></span></div>`);
+        pausedSign.lastElementChild.textContent = t("Paused");
+        $(".lb-arena").append(pausedSign);
+      }
+    }
     still = ALONE && w.still;
     if (!ALONE && RAID && covered !== w.open) { covered = w.open; E.input(b, { cover: covered }); }
   }

@@ -63,6 +63,7 @@ import { cardDialect } from "../voiceplay.js";
 import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
+import { finishCard } from "../review/finishcard.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 import { startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
@@ -493,9 +494,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (!keepGoing || closed) return false;
     const p = dayPlan();
     if (p.due.length || p.fresh.length) { begin(); return true; }
+    if (!keepGoing.next(cards, log)) return false;
+    if (keepGoing.asks()) { finishInGame(); return true; } // (the way on is the player's choice, once)
     const v = keepGoing.next(cards, log, keptFirst);
     keptFirst = "";
-    if (!v) return false;
     practising = { title: "", words: [], going: true };
     el.classList.add("rv-again");
     keepGoing.started();
@@ -1792,8 +1794,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function finish() {
     if (goOn()) return;
     if (practising && !practising.going) { finishPractice(); return; }
-    if (!allWords.length && !session.answered) { finishEmpty(); return; }
     if (keepGoing) { finishInGame(); return; }
+    if (!allWords.length && !session.answered) { finishEmpty(); return; }
     const today = dayNumber();
     const p = plan(words, cards, today, perDay + bonus);
     const ahead = forecast(words, cards, today, 7);
@@ -1888,11 +1890,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
   }
 
-  /** (practice_cards) The end screen under a game: opened by "New words" while practising, and by itself only when no word was
-   *  ever learned. The ways on, the most useful first. (Its look waits for the owner's pick.) */
+  /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "New
+   *  words" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
-    const p = plan(words, cards, dayNumber(), perDay + bonus), more = Math.min(MORE_NEW, p.waiting);
-    const on = Boolean(keepGoing.next(cards, log)), find = moreWordsShown(feature("more_words"), false);
+    const p = plan(words, cards, dayNumber(), perDay + bonus), more = Math.min(MORE_NEW, p.waiting), empty = !allWords.length;
     sessionWatch.stop();
     cardWatch.stop();
     tick();
@@ -1900,23 +1901,18 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     actions.hidden = true;
     lean(0);
     panel.hidden = false;
+    panel.classList.remove("rv-cta");
     header();
-    panel.classList.add("rv-cta");
-    panel.innerHTML = `<div class="rv-panel-body">
-      <h2>${esc(t("All cards done"))}</h2>
-      <p>${esc(on ? t("Practice cards work like the others, and change nothing in your reviews.") : t("Learn a few new words to play with."))}</p>
-      </div>
-      <div class="rv-panel-actions">
-        ${on ? `<button type="button" class="rv-get rv-keep">${esc(t("Keep playing"))}</button><span class="rv-break"></span>` : ""}
-        ${more ? `<button type="button" class="${on ? "rv-more" : "rv-get rv-more"}">${esc(more === 1 ? t("Learn 1 more new word") : t("Learn {0} more new words", more))}</button>` : ""}
-        ${find ? `<button type="button" class="rv-find-more">${esc(t("Get more words"))}</button>` : ""}
-        <button type="button" class="rv-done">Done</button>
-      </div>`;
-    const press = (sel, fn) => { const b = panel.querySelector(sel); if (b) b.onclick = fn; };
-    press(".rv-done", () => close());
-    press(".rv-keep", () => begin());
-    press(".rv-more", () => { bonus += more; keepGoing.learnMore(more); begin(); });
-    press(".rv-find-more", () => openMoreWords({ chooseFolder: chooseFolder ? () => chooseFolder({ close: () => close() }) : null, inGame: true, findWords: () => leaveFor(CONTENT_WORDS) }));
+    const learned = (made) => { if (closed) return; words.push(...made); if (allWords !== words) allWords.push(...made); begin(); };
+    finishCard(panel, {
+      canPlay: Boolean(keepGoing.next(cards, log)), left: more, empty, folder: Boolean(chooseFolder), note: keepGoing.note,
+      start: empty ? startWords({ cls: "rvf-go main", leave: leaveFor, onStart: learned }) : null,
+      play: () => begin(),
+      learn: () => { bonus += more; keepGoing.learnMore(more); begin(); },
+      folderPick: () => chooseFolder({ close: () => close() }),
+      content: () => leaveFor(CONTENT_WORDS),
+      leave: () => close(),
+    });
   }
 
   /** The end of a practice round: how it went, and nothing about rewards or the schedule but that they didn't change.

@@ -248,6 +248,10 @@
 .modal-back.st-box.st-box.st-box .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 .modal-back.st-box.st-box.st-box button:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }
 
+/* ----- all cards done (review/finishcard.js): the stone buttons on the sheet ----- */
+.live-wrap.stone.stone.stone .rv-finish .rvf-go:is(button, :hover:not(:disabled)) { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; box-shadow: none; }
+.live-wrap.stone.stone.stone .rv-finish .rvf-go.main:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
+
 /* ----- the word card's sheet in the same pixels (cardart.js finePaper): a corner of 10, the band 19 high ----- */
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-card { padding: calc(31 * var(--pc-s)) calc(13 * var(--pc-s)) 0; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .pc-band { height: calc(19 * var(--pc-s)); inset-inline: calc(15 * var(--pc-s)); }

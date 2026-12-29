@@ -39,10 +39,10 @@ export function nextCard(words, { cards, log = {}, asked = new Map(), first = ""
 
 /** What outlives one opening of the cards (a fight opens them anew for every attack): who had their turn, the new words
  *  asked for today, and whether the line "All cards done" was said. */
-const kept = { asked: new Map(), day: 0, more: 0, picked: new Set(), said: false };
+const kept = { asked: new Map(), day: 0, more: 0, picked: new Set(), said: false, shown: false };
 function today() {
   const d = dayNumber();
-  if (kept.day !== d) { kept.day = d; kept.more = 0; kept.picked = new Set(); kept.said = false; }
+  if (kept.day !== d) { kept.day = d; kept.more = 0; kept.picked = new Set(); kept.said = false; kept.shown = false; }
   return d;
 }
 
@@ -50,14 +50,19 @@ function today() {
  * For one opening of the cards. `words()`: every word; `pool()`: the words the player chose for the games (null: all);
  * `began()`: told once when the last due card is done and practice starts, and not again until cards were due in between.
  */
-export function keepGoing({ words, pool = () => null, began = () => {} }) {
+export function keepGoing({ words, pool = () => null, began = () => {}, note = "" }) {
   return {
+    /** What becomes of the game when the player goes to look for words (finishcard.js). */
+    note,
+    /** Is the end screen to be shown now, before practice begins? Once a day, and once more after new words were asked for;
+     *  it says what the line would, so that isn't said as well. */
+    asks() { today(); if (kept.shown) return false; kept.shown = kept.said = true; return true; },
     /** New words asked for today beyond the day's number ("Learn 10 more"): still there at the next attack. */
     get more() { today(); return kept.more; },
-    learnMore(n) { today(); kept.more += n; },
+    learnMore(n) { today(); kept.more += n; kept.shown = false; },
     /** New words of a folder the player chose: they come though the day's number is reached. */
     picks(cards) { today(); return words().filter((v) => reviewable(v) && kept.picked.has(uidOf(v)) && !cards.has(uidOf(v))); },
-    pick(uids) { today(); for (const u of uids) kept.picked.add(String(u)); },
+    pick(uids) { today(); kept.shown = false; for (const u of uids) kept.picked.add(String(u)); },
     next(cards, log, first = "") {
       const own = pool(), o = { cards, log, asked: kept.asked, first, today: today() };
       return (own && nextCard(own, o)) || nextCard(words(), o);
@@ -68,4 +73,4 @@ export function keepGoing({ words, pool = () => null, began = () => {} }) {
   };
 }
 /** (tests) As on the first day. */
-export function forget() { kept.asked = new Map(); kept.day = 0; }
+export function forget() { kept.asked = new Map(); kept.day = 0; kept.shown = false; }
