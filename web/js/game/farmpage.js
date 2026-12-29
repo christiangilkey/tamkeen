@@ -458,9 +458,9 @@ export function openFarm({ changed = () => {} } = {}) {
     } else if (kind === "dig") { moments.push({ kind: "dig", key, t0: now, crop: crop.id, stage: r.stage }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 450); }
     else if (kind === "harvest") {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
+      if (feature("calm_finds") && wrap.querySelector(".rv-docked")) { calmFinds($(".farmp-field")).got({ tier: r.tier, name: `${t(crop.name)} ×${r.n}`, make: () => h(cropIcon(crop, 32)) }); paint(); return; } // (small, beside the cards: calmfinds.js)
       // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
       const field = $(".farmp-field");
-      if (feature("calm_finds") && wrap.querySelector(".rv-docked")) { calmFinds(field).got({ tier: r.tier, name: `${t(crop.name)} ×${r.n}`, make: () => h(cropIcon(crop, 32)) }); paint(); return; } // (small, beside the cards: calmfinds.js)
       const shown = reveal(r.tier >= EPIC ? null : field, { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
       // (in the middle of the part of the field on screen: a wide field scrolls sideways, and the card with it)
       const card = r.tier >= EPIC ? null : field.querySelector(":scope > .loot:last-of-type");
