@@ -6,6 +6,7 @@ import { explainMediaProblem, looksLikeMedia, videoCodec } from "./mediaproblem.
 // (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
 // so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
 import "./dliclass.js";
+import "./pagefacts.js";
 import "./game/boat.js";
 import "./game/pondscenes.js";
 import { webReelSurface } from "./web-reels.js";

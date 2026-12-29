@@ -629,15 +629,16 @@ export function drawCorners(map, cx, cy) {
 
 /** The four corner stacks of dual-grid cell (cx, cy), NW NE SW SE, each bottom to top: what drawCorners reads. */
 export function cornerChains(map, cx, cy) {
-  const clampX = (x) => Math.max(0, Math.min(map.cols - 1, x)), clampY = (y) => Math.max(0, Math.min(map.rows - 1, y));
-  return [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => {
-    const tx = clampX(x), ty = clampY(y);
-    const chain = chainAt(map, tx, ty);
-    // a bridge is drawn by the way its deck runs
-    if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
-    if (chain[chain.length - 1] === "boardwalk" && bridgeAxis(map, tx, ty, "boardwalk", "black_water") === "v") chain.push("boardwalk_v");
-    return chain;
-  });
+  return [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => tileChain(map, x, y));
+}
+/** What lies at one tile, from the bottom up (the last of a cell's four corners). */
+export function tileChain(map, x, y) {
+  const tx = Math.max(0, Math.min(map.cols - 1, x)), ty = Math.max(0, Math.min(map.rows - 1, y));
+  const chain = chainAt(map, tx, ty);
+  // a bridge is drawn by the way its deck runs
+  if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
+  if (chain[chain.length - 1] === "boardwalk" && bridgeAxis(map, tx, ty, "boardwalk", "black_water") === "v") chain.push("boardwalk_v");
+  return chain;
 }
 
 // ---------- finding a way ----------

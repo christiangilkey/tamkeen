@@ -197,6 +197,7 @@ const SHARED = [
   "js/courseknowndata.js",
   "js/libraryhome.js",
   "js/tabnames.js",
+  "js/pagefacts.js",
   "js/listening.js",
   "js/listensync.js",
   "js/reelcover.js",

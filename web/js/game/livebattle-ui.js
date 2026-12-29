@@ -925,7 +925,7 @@ export function runLiveBattle(setup, vocab) {
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
     }
     const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
-    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h }, !arenaIn);
+    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h }, !arenaIn, thenAt());
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -1578,6 +1578,12 @@ export function runLiveBattle(setup, vocab) {
 
   /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
+  /** The window as it will stand when the player comes to the boss's own room, until they are there (its ground is laid ahead: softground.js step). */
+  function thenAt() {
+    const p = v.adv && v.adv.place, l = p && !p.down && !p.crossed && p.landed, f = l && map.floors && map.floors.find((q) => l.y >= q.y0 * TILE && l.y < (q.y0 + q.rows) * TILE);
+    if (!f || f === floorNow) return null;
+    return { x: inArena(l.x - viewport.w / 2, viewport.w, 0, W), y: inArena(l.y - 24 - viewport.h / 2, viewport.h, f.y0 * TILE - TOP, (f.y0 + f.rows) * TILE), w: viewport.w, h: viewport.h, soon: p.state === "enter" || p.state === "open" };
+  }
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = (v.adv && v.adv.place && v.adv.place.eye) || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
@@ -2894,6 +2900,7 @@ export function runLiveBattle(setup, vocab) {
             if (!SEALS) for (const id of s.ups) { const im = h(`<img alt="">`); im.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}.png`)}`; im.alt = im.title = t(itemById(id).name); row.append(im); }
             (m.btn.querySelector(".lh-card") || m.btn).append(row);
           }
+          m.btn.classList.toggle("has-ups", !!m.btn.querySelector(":scope > .lb-ups"));
         }
       }
       m.btn.style.setProperty("--cd", String(share));
@@ -3010,7 +3017,7 @@ export function runLiveBattle(setup, vocab) {
   // whole (over the bottom of the arena rather than off the screen).
   /** The question's box put away (battle_same: the picture has the whole place again). */
   function shutQuiz() {
-    $(".lb-quiz").hidden = true;
+    $(".lb-quiz").hidden = true; $(".lb-side").classList.remove("asking");
     if (DOCKED) { el.classList.remove("rp-on"); $(".lbq-cancel")?.remove(); }
   }
   function showQuiz(quiz) {
@@ -3122,7 +3129,7 @@ export function runLiveBattle(setup, vocab) {
     if (STONE && DOCKED) { const m2 = h(`<span class="lbq-match"></span>`); m2.textContent = t(FORM.line); panel.querySelector(".lbq-move").append(m2); }
     if (DOCKED) { box.append(h(`<div class="rv-bg" aria-hidden="true"></div>`)); if (!STONE) el.classList.add("rp-on"); }
     box.append(panel);
-    box.hidden = false;
+    box.hidden = false; if (WALK) $(".lb-side").classList.add("asking"); // (what it covers is out of sight: by class, as a :has() rule made every change in the fight dear)
     if (STONE && DOCKED) { el.classList.add("rp-on"); stone.lay(); } // (the slab's place, before the words are fitted into it)
     holdHeight(panel.querySelector(".lbq-foot")); // (the Hint button leaves this row when it is used: the row keeps its height)
     // One layout for every question, on your turn and on the rival's (app.css): long text steps down a size in its
@@ -3976,7 +3983,7 @@ export function runLiveBattle(setup, vocab) {
       card.querySelector(".lb-end-buttons").before(note);
     }
     box.append(card);
-    box.hidden = false;
+    box.hidden = false; el.classList.add("over");
     card.querySelector("#lb-done").onclick = close;
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
     if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)

@@ -59,6 +59,8 @@ test("the front of a card is the meaning with the translated sentence under it",
   assert.equal(prompt({ uid: "a", text: " ", meaning: "book" }), null);
   assert.equal(reviewable(word("a")), true);
   assert.equal(reviewable(word("a", { deleted: 1 })), false);
+  // (kept for each word, until what it goes by changes)
+  const w = word("a"); assert.equal(reviewable(w), true); w.meaning = ""; w.translation = ""; assert.equal(reviewable(w), false); w.meaning = "house"; assert.equal(reviewable(w), true); w.text = ""; assert.equal(reviewable(w), false);
 });
 
 test("the front of a card never gives the word away, whatever its saved meaning says", () => {
