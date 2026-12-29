@@ -1,0 +1,7 @@
+31d6c259	La petite carte sur une attaque : l'utiliser fait apparaître une carte à réviser.
+e7b27f44	Une petite carte sur une attaque veut dire : une carte à réviser. Maintenir une attaque en demande une aussi.
+e4db6580	Une petite carte sur une attaque veut dire : une carte à réviser. Les autres sont gratuites.
+f3d91277	Trop loin
+f069c82e	Demande {0} cartes à réviser
+d1931b32	Demande une carte à réviser
+dc7eb8d9	Vos trouvailles

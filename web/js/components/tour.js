@@ -89,15 +89,17 @@ export function showGuide() {
  * @param {string} page "home" | "library" | "vocab" | "friends" | "review"
  * @param {HTMLElement} root
  * @param {object[]} steps as for pageGuide
+ * @param {{when?: () => boolean}} [more] `when`: may it show this moment? Asked now and again as it is about to show;
+ *   if not, nothing is marked as seen, and the next call tries again
  */
-export function firstVisitTour(page, root, steps) {
+export function firstVisitTour(page, root, steps, { when = () => true } = {}) {
   if (!guides.some((g) => g.root === root)) pageGuide(page, root, steps); // (a fuller guide given to the same screen stays)
-  if (seen()[page] || open) return;
+  if (seen()[page] || open || !when()) return;
   // With the three lines on the first visit (prototype "first_lines", firstlines.js) these pages wait for their "?".
   if (QUIET_START.includes(page) && feature("first_lines")) return;
   // A moment later: the computer builds a page off screen and then moves it on (route() in app.js).
   setTimeout(() => {
-    if (seen()[page] || open || !root.isConnected) return; // (left the page already)
+    if (seen()[page] || open || !root.isConnected || !when()) return; // (left the page already, or its moment has passed)
     // Not over another popup or the first-run screens: next visit instead.
     if (document.querySelector(".modal-back")) return;
     const list = usable(root, steps).filter((s) => s.target); // (the pictures wait for the "?")
@@ -209,6 +211,9 @@ function show(root, list) {
     at = i;
     const s = list[at];
     const el = target();
+    const one = list.length === 1; // (a guide of one step is a tip: no "1 of 1", nothing to skip, one button)
+    layer.querySelector(".tour-count").hidden = one;
+    layer.querySelector(".tour-skip").hidden = one;
     if (s.target && !el) { // gone since the guide began: skip it
       list.splice(at, 1);
       if (!list.length) return close();
@@ -221,7 +226,7 @@ function show(root, list) {
     art.hidden = !s.art;
     art.innerHTML = s.art ? s.art(root) : "";
     back.hidden = at === 0;
-    next.textContent = at === list.length - 1 ? "Done" : "Next";
+    next.textContent = one ? "Got it" : at === list.length - 1 ? "Done" : "Next";
     place();
     requestAnimationFrame(place); // (once the translated words and the scroll have settled)
     next.focus({ preventScroll: true });

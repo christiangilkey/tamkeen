@@ -1,0 +1,3 @@
+311f6b56	Modificare una scheda
+6deeecc8	Tocca un testo per modificarlo. Tieni premuta una parola della frase per evidenziarla.
+8b589581	Tocca qualsiasi testo sul retro per modificarlo. Tieni premuta una parola della frase per evidenziarla.

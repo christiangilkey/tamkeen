@@ -75,6 +75,8 @@ import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
+import { cardMarks, sayOnce } from "./cardmarks.js";
+import { foundList } from "./foundlist.js";
 import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
@@ -2850,6 +2852,7 @@ export function runLiveBattle(setup, vocab) {
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
+  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el) : null; // (prototype card_marks: too far, asks a card, how far until then)
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
@@ -2900,7 +2903,11 @@ export function runLiveBattle(setup, vocab) {
       }
       m.btn.classList.toggle("vs-strong", vs > 1 && mv.kind === "attack");
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
+      if (marks && s.inRange === false && !fin && s.ready) { cd.textContent = mv.power > 0 ? String(s.power ?? mv.power) : ""; m.btn.classList.remove("says"); sayFit(m.btn, cd); } // (the mark says it, over the picture)
+      if (marks && fin) cd.textContent = t("Finish");
     }
+    if (marks) marks.paint(moveEls, v, { own: CARDS || (ADV && feature("adv_cards")), nobody: !!(v.foe && v.foe.none) && !(v.adv && v.adv.foes.some((f) => !f.hidden && !f.leaving && Math.abs(f.x - v.me.x) < 170 && Math.abs(f.y - v.me.y) < 150)) });
+    if (marks && el.dataset.stone === "fight" && !b.quiz && v.time > 4) sayOnce(el, v, CARDS || (ADV && feature("adv_cards")));
   }
 
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
@@ -2919,6 +2926,7 @@ export function runLiveBattle(setup, vocab) {
       for (const k of ["15px", "13px", "12px"]) { s.style.fontSize = k; if (whole()) return; }
       s.classList.add("wrap");
       if (whole()) return;
+      if (marks) for (const k of ["11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; } // (card_marks: every name in the pixel letters, a long one smaller)
       s.classList.add("slim");
       for (const k of ["12px", "11px", "10px"]) { s.style.fontSize = k; if (whole()) return; }
       return;
@@ -3618,6 +3626,9 @@ export function runLiveBattle(setup, vocab) {
     return p;
   }
 
+  /** (prototype card_marks; the owner's pick, 2026-12-29) A move that would not reach the foe: nothing goes off and nothing is
+   * used up, the card shakes its head and stays ready. With no foe about, a press swings as ever. */
+  const tooFar = (s) => !!(marks && s.ready && s.inRange === false && !marks.nobody());
   function nope(id) { const m = moveEls.find((x) => x.id === id); if (!m) return; m.btn.classList.remove("nope"); void m.btn.offsetWidth; m.btn.classList.add("nope"); }
 
   // ----- holding a move for its heavy version (the rebalanced moves) -----
@@ -3627,7 +3638,7 @@ export function runLiveBattle(setup, vocab) {
     if (!HOLDING || pressing || b.over || closed || b.quiz || b.aiming || quizShown || performance.now() < holdUntil) return false;
     const id = b.mine[v.index.me].moves[slot];
     const s = id && v.moves.find((x) => x.id === id);
-    if (!s || !s.heavy || !s.ready) return false;
+    if (!s || !s.heavy || !s.ready || tooFar(s)) return false;
     pressing = { slot, id, at: performance.now(), ...via };
     E.input(b, { hold: id });
     return true;
@@ -3638,7 +3649,7 @@ export function runLiveBattle(setup, vocab) {
     if (!p) return null;
     E.input(b, { hold: null });
     const m = moveEls.find((x) => x.id === p.id);
-    if (m) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; }
+    if (m) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) marks.held(m.btn, false); }
     return p;
   }
   /** Let go before the button filled: the normal version (or nothing, `cancel`). */
@@ -3671,9 +3682,10 @@ export function runLiveBattle(setup, vocab) {
     if (!m.btn.classList.contains("holding")) {
       m.btn.classList.add("holding");
       const s = v.moves.find((x) => x.id === pressing.id);
-      const paid = v.adv && v.adv.chosen && !(s && s.finish) ? v.adv.chosen.held : 0; // (Adventure, prototype adv_card_moments: a held attack asks a card and hits this many times as hard)
+      const paid = v.adv && v.adv.chosen && !(s && s.finish) ? v.adv.chosen.held : 0; if (marks && paid) marks.held(m.btn, true); // (Adventure, prototype adv_card_moments: a held attack asks a card and hits this many times as hard)
       if (paid) m.btn.querySelector(".lb-pill").textContent = t("1 card");
       numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy * (paid || 1) : "");
+      if (marks && s && s.heavy) m.btn.querySelector(".lb-cd").textContent = String(s.heavy * (paid || 1)); // (the word had no room on the card)
       m.last = "holding";
     }
   }
@@ -3690,7 +3702,7 @@ export function runLiveBattle(setup, vocab) {
     const id = b.mine[v.index.me].moves[slot];
     if (!id) return;
     const s = v.moves.find((x) => x.id === id);
-    if (s && !s.ready) { nope(id); return; }
+    if (s && (!s.ready || tooFar(s))) { nope(id); return; }
     E.input(b, heavy ? { attack: id, heavy: true } : { attack: id });
   }
   const onKey = (e) => {
@@ -3956,6 +3968,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
+    if (feature("calm_finds")) foundList("battle", card.querySelector(".lb-end-lines"), { game: STONE });
     if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
     if (STONE) endSlab(box, card, result.won, pay);
   }

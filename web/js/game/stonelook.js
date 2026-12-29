@@ -222,7 +222,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     el.dataset.stone = now;
     el.dataset.hints = L.hints ? "yes" : "no";
     dress(el);
-    for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time", "frieze"]) {
+    for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time", "frieze"]) {
       const b = M[k];
       if (!b) continue;
       for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) el.style.setProperty(`--${k}-${d}`, `${v * art}px`);

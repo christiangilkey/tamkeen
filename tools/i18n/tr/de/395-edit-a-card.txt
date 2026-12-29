@@ -1,0 +1,3 @@
+311f6b56	Eine Karte bearbeiten
+6deeecc8	Tippe auf einen Text, um ihn zu bearbeiten. Halte ein Wort im Satz gedrückt, um es hervorzuheben.
+8b589581	Tippe auf einen Text auf der Rückseite, um ihn zu bearbeiten. Halte ein Wort im Satz gedrückt, um es hervorzuheben.
