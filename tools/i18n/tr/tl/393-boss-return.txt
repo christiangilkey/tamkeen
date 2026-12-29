@@ -61,3 +61,19 @@ b27763c6 Sa patyo nito!
 8248877f Hindi na ulit ito gumagalaw, at bukas ang lumang pinto ng patyo. Dumaan doon.
 8e9e9c1d Dumaan sa pinto
 539a88a4 Ang daan sa bangin
+297ce5be Binibiyak ang nagyelong talon
+5cbce2c5 Nasa palapag sa itaas ang nagyelong talon.
+56250592 Biyakin ang yelo · {0} card
+97c0472b Nakataas ang kalasag: sumagot ng {0} card para biyakin ang yelo.
+ac33f947 Yelo: {0} sa {1} card
+fb180deb Yelo {0}/{1}
+19257654 Nabiyak na ang yelo. May pasukan sa likod nito.
+f7650be5 Hanapin ang nagyelong talon
+9ca4259a May lumalangoy sa likod ng yelong ito. Hindi na makababalik sa parehong daan ang papasok.
+012fdb93 May lumalangoy sa likod ng yelong ito. Hindi na makababalik sa parehong daan ang papasok: buksan muna ang mga baul.
+dac36389 Sa ilalim ng yelo!
+dc32a7b6 Ang lawa sa ilalim ng yelo
+7d3ba42c Gumuho ang bubong. Akyatin ang niyebe pataas sa liwanag ng araw.
+da2e91a5 Akyatin ang niyebe
+50beece1 Sa kabila ng daanang-bundok
+aee5bfde Haliging yelo

@@ -61,3 +61,19 @@ b27763c6 ¡A su patio!
 8248877f Vuelve a estar quieta, y la vieja puerta del patio está abierta. Pasa.
 8e9e9c1d Pasar por la puerta
 539a88a4 El camino del cañón
+297ce5be Rompiendo la cascada helada
+5cbce2c5 La cascada helada está en el piso de arriba.
+56250592 Romper el hielo · {0} tarjetas
+97c0472b Hay escudo: responde {0} tarjetas para romper el hielo.
+ac33f947 El hielo: {0} de {1} tarjetas
+fb180deb El hielo {0}/{1}
+19257654 El hielo se ha roto. Detrás hay una entrada.
+f7650be5 Busca la cascada helada
+9ca4259a Algo nada detrás de este hielo. Quien entra no puede volver por el mismo camino.
+012fdb93 Algo nada detrás de este hielo. Quien entra no puede volver por el mismo camino: abre antes tus cofres.
+dac36389 ¡Bajo el hielo!
+dc32a7b6 El lago bajo el hielo
+7d3ba42c El techo se ha hundido. Trepa por la nieve hasta la luz del día.
+da2e91a5 Trepar por la nieve
+50beece1 Al otro lado del puerto
+aee5bfde Pilar de hielo

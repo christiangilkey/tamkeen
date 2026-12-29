@@ -109,8 +109,8 @@ wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
-wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side shop_place signpost tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
-wait({ "battle/terrain": "prop_study_candles prop_study_desk prop_study_shelf" }, ["adv_boss_places"]);
+wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side shop_place signpost tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
+wait({ "battle/terrain": "prop_ice_pillar prop_study_candles prop_study_desk prop_study_shelf" }, ["adv_boss_places"]);
 /** What a boss's own place is made of besides (prototype adv_boss_places): each shows with that switch too. */
 const PLACES = {
   "battle/terrain": `

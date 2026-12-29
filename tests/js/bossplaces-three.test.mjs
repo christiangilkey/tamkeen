@@ -15,7 +15,7 @@ import { tried } from "../../tools/game_sim/walkout.mjs";
 
 const T = battlemap.TILE, DT = 1 / 30, W = { type: "grove", species: null };
 const SOUTH = 3 * 7919, NORTH = 7919; // (which side of the shore its sea lies on)
-const THREE = { marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", silat: "willow", blank_page: "mines", word_collector: "archive", stone_witness: "wells" };
+const THREE = { marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", silat: "willow", blank_page: "mines", word_collector: "archive", stone_witness: "wells", pass_leviathan: "pass" };
 /** The wide rings: up to 160 px out, made to be jumped or got under. Walked, as here with no jump, some always catch a slow
  * creature (in the area above one in eight to one in four; in these rooms fewer). */
 const RINGS = new Set(["flare", "mumble_wave", "mumbler_ring", "white_noise"]);
@@ -48,7 +48,7 @@ for (const [id, area] of Object.entries(THREE)) {
       assert.equal(a.place.row, row); assert.equal(w.need, A.WAYSTONE_CARDS); assert.equal(w.way, row.way.look);
       const ev = toFight(a), p = a.place, g = boss(a);
       for (const k of ["place-enter", "guardian", "place-land", "place-fight"]) assert.equal(ev.filter((e) => e.kind === k).length, 1, k);
-      assert.equal(p.state, "arena"); assert.equal(g.boss, id);
+      assert.equal(p.state, "arena"); assert.equal(g.boss, row.boss || id);
       for (const q of [g, me(a)]) assert.ok(q.y >= p.ya * T && q.y < (p.ya + p.arena.p.rows) * T);
       run(a, 6); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
       const won = fell(a); assert.ok(won.some((e) => e.kind === "place-won"), "beaten in there"); assert.equal(a.over, false);
@@ -139,7 +139,7 @@ test("a Muffle whose cards are half answered comes along to the road and can be 
   }
 });
 test("losing, leaving and skipping, in each of them; and the area above is the one it was, but for the way in", () => {
-  for (const [area, seeds] of [["storm", [5]], ["mistmere", [5]], ["shore", [SOUTH, NORTH]], ["ember", [5, 9]], ["dungeon", [5]], ["fort", [5]], ["willow", [5]], ["mines", [5]], ["archive", [5]], ["wells", [5]]]) for (const seed of seeds) {
+  for (const [area, seeds] of [["storm", [5]], ["mistmere", [5]], ["shore", [SOUTH, NORTH]], ["ember", [5, 9]], ["dungeon", [5]], ["fort", [5]], ["willow", [5]], ["mines", [5]], ["archive", [5]], ["wells", [5]], ["pass", [5]]]) for (const seed of seeds) {
     const mk = () => make(area, seed, FULL), rest = (a) => { for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
     const lose = mk(); toFight(lose); for (const f of lose.inst.mine) { f.hp = 0; f.fainted = true; } lose.inst.over = true; lose.inst.won = false; run(lose, 0.2);
     assert.ok(lose.over && !AB.result(lose).won, area);
@@ -200,7 +200,7 @@ test("the Blank Page's room loses its drawing at its shares of health, never its
 });
 test("a wide way in stands on clear ground, and its foot is shut but for its front", () => {
   let shut = 0, n = 0, all = 0;
-  for (const area of ["dungeon", "fort", "willow", "mines", "archive", "wells"]) for (let seed = 1; seed <= 30; seed++) {
+  for (const area of ["dungeon", "fort", "willow", "mines", "archive", "wells", "pass"]) for (let seed = 1; seed <= 30; seed++) {
     const a = make(area, seed * 7919, FULL), w = thing(a, "waystone"); if (!a.place) continue; n++; if (a.place.shut) shut++;
     if (flood(a, a.inst.starts.me)({ x: w.x, y: w.y + 20 })) all++;
   }

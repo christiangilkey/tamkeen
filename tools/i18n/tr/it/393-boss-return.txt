@@ -61,3 +61,19 @@ b27763c6 Nel suo cortile!
 8248877f È di nuovo immobile, e la vecchia porta del cortile è aperta. Attraversala.
 8e9e9c1d Attraversa la porta
 539a88a4 La strada del canyon
+297ce5be Rompendo la cascata ghiacciata
+5cbce2c5 La cascata ghiacciata è al piano di sopra.
+56250592 Rompi il ghiaccio · {0} carte
+97c0472b Lo scudo è attivo: rispondi a {0} carte per rompere il ghiaccio.
+ac33f947 Il ghiaccio: {0} carte su {1}
+fb180deb Il ghiaccio {0}/{1}
+19257654 Il ghiaccio si è rotto. Dietro c'è un passaggio.
+f7650be5 Trova la cascata ghiacciata
+9ca4259a Qualcosa nuota dietro questo ghiaccio. Chi entra non può tornare per la stessa via.
+012fdb93 Qualcosa nuota dietro questo ghiaccio. Chi entra non può tornare per la stessa via: apri prima i forzieri.
+dac36389 Sotto il ghiaccio!
+dc32a7b6 Il lago sotto il ghiaccio
+7d3ba42c Il soffitto è crollato. Arrampicati sulla neve fino alla luce del giorno.
+da2e91a5 Arrampicati sulla neve
+50beece1 Oltre il passo
+aee5bfde Pilastro di ghiaccio

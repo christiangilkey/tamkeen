@@ -61,3 +61,19 @@ b27763c6 Para o pátio dela!
 8248877f Ela está imóvel de novo, e a velha porta do pátio está aberta. Passe por ela.
 8e9e9c1d Passar pela porta
 539a88a4 A estrada do cânion
+297ce5be Quebrando a cachoeira congelada
+5cbce2c5 A cachoeira congelada está no andar de cima.
+56250592 Quebrar o gelo · {0} cartões
+97c0472b O escudo está ativo: responda {0} cartões para quebrar o gelo.
+ac33f947 O gelo: {0} de {1} cartões
+fb180deb O gelo {0}/{1}
+19257654 O gelo se partiu. Há uma entrada atrás dele.
+f7650be5 Encontre a cachoeira congelada
+9ca4259a Algo nada atrás deste gelo. Quem entra não consegue voltar pelo mesmo caminho.
+012fdb93 Algo nada atrás deste gelo. Quem entra não consegue voltar pelo mesmo caminho: abra os baús antes.
+dac36389 Para debaixo do gelo!
+dc32a7b6 O lago sob o gelo
+7d3ba42c O teto desabou. Suba pela neve até a luz do dia.
+da2e91a5 Subir pela neve
+50beece1 Do outro lado da passagem
+aee5bfde Pilar de gelo

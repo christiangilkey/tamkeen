@@ -23,10 +23,10 @@ export function lineOf(a, e) {
     case "place-brought": return muffle(e.who) ? { text: t("{0} came along, and waits by the fire on the road.", muffle(e.who)), ms: 3600, sound: "lucky" } : null;
     case "place-rub": return { text: t("It has rubbed out more of the room."), ms: 2400, foot: true, sound: "tick" };
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
-    case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick", shelf: "break_wood", follow: "break_stone" }[r.enter] || "break_stone" };
+    case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick", shelf: "break_wood", follow: "break_stone", icefall: "break_stone" }[r.enter] || "break_stone" };
     case "place-cracks": return { text: t("The floor is cracking under you!"), ms: 1600, sound: "tick" };
     case "place-ready": return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick" }[r.enter] || "break_stone" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
     case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
@@ -67,7 +67,7 @@ export function lightPlace(net, { area, look, sky }) {
     const a = net.battle, p = a && a.place;
     if (outside()) return { indoor: false, hour: p.row.road.hour, rain: false };
     if (p && p.crossed && p.row.arena.hour != null) return { indoor: false, hour: p.row.arena.hour, rain: false }; // (another hour in there than outside)
-    if (p && p.crossed && p.row.arena.light) return sky(a.map, look, { inside: true }); // (under a roof: neither the hour nor the rain comes in)
+    if (p && p.crossed && p.row.arena.light) { const s = sky(a.map, look, { inside: true }); return s && p.row.arena.ambient ? { ...s, ambient: p.row.arena.ambient } : s; } // (under a roof: neither the hour nor the rain comes in)
     return (was.sky && was.sky()) || (a && look ? sky(a.map, look) : null);
   };
   net.view = () => {
@@ -81,7 +81,7 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !still()) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };
     }
-    if (p && p.state === "enter" && p.down && (p.enter === "ebb" || (!p.hailed && ["gate", "voice", "cart"].includes(p.enter)))) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || (f.show && p.enter !== "ebb")).map((f) => (f.id === net.battle.guardian ? { ...f, unnamed: true } : f)); // (it is still in the sea; and in their older fights Static, the Si'lat and the Blank Page have no picture of coming: there when the name is called)
+    if (p && p.state === "enter" && p.down && (p.enter === "ebb" || p.enter === "icefall" || (!p.hailed && ["gate", "voice", "cart"].includes(p.enter)))) v.adv.foes = v.adv.foes.filter((f) => f.id !== net.battle.guardian || (f.show && p.enter !== "ebb" && p.enter !== "icefall")).map((f) => (f.id === net.battle.guardian ? { ...f, unnamed: true } : f)); // (it is still in the sea; and in their older fights Static, the Si'lat and the Blank Page have no picture of coming: there when the name is called)
     if (p && p.enter === "gate" && p.state === "enter" && still()) for (const f of v.adv.foes) if (f.show && f.show.junk) f.show = { ...f.show, lying: [], on: ["door", "barrel", "shield", "horn"].map((id) => ({ id, k: 1, at: 0 })) }; // (less motion: he stands there built)
     if (p && p.state === "enter" && p.down) for (const f of v.adv.foes) if (f.id === net.battle.guardian) f.rise = Math.max(0, Math.min(1, (p.t - ENTER.land) / (ENTER.end - ENTER.land))); // (a hill that gets up: for a boss with a picture of it)
     if (p && v.foe && (p.state === "enter" || p.state === "won" || p.state === "climb" || p.state === "road")) v.foe = { ...v.foe, fainted: true, act: null }; // (no arrow at the screen's edge toward him any more)

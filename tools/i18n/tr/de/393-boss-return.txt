@@ -61,3 +61,19 @@ b27763c6 In ihren Hof!
 8248877f Sie steht wieder still, und die alte Hoftür ist offen. Geh hindurch.
 8e9e9c1d Durch die Tür gehen
 539a88a4 Die Straße durch die Schlucht
+297ce5be Den gefrorenen Wasserfall aufbrechen
+5cbce2c5 Der gefrorene Wasserfall ist ein Stockwerk höher.
+56250592 Eis aufbrechen · {0} Karten
+97c0472b Der Schild ist aktiv: Beantworte {0} Karten, um das Eis aufzubrechen.
+ac33f947 Das Eis: {0} von {1} Karten
+fb180deb Das Eis {0}/{1}
+19257654 Das Eis ist gebrochen. Dahinter geht es hinein.
+f7650be5 Finde den gefrorenen Wasserfall
+9ca4259a Hinter diesem Eis schwimmt etwas. Wer hineingeht, kommt nicht auf demselben Weg zurück.
+012fdb93 Hinter diesem Eis schwimmt etwas. Wer hineingeht, kommt nicht auf demselben Weg zurück: Öffne erst deine Truhen.
+dac36389 Unter das Eis!
+dc32a7b6 Der See unter dem Eis
+7d3ba42c Die Decke ist eingebrochen. Klettere über den Schnee hinauf ins Tageslicht.
+da2e91a5 Den Schnee hinaufklettern
+50beece1 Über den Pass
+aee5bfde Eissäule

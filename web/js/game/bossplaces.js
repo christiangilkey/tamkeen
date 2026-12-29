@@ -70,6 +70,7 @@ export const STEPS = {
   voice: { s: 0.7, go: 0.3 },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
   follow: { s: LEAVES.off, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
+  icefall: { s: 1.1, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
   shelf: { s: 1.5, go: 0.35, free: [[-1, 0], [0, 0], [1, 0]] },
 };
 /** The hole in the geode's floor, from the way in's own spot: where the drawn opening is (floor_break.png, its last picture). */
@@ -311,6 +312,26 @@ Object.assign(PLACES, {
     road: { room: "canyon_road", rows: 24, from: "court_door", name: "The canyon road", hour: 15, say: "Fresh air. Two ways on.", sayOne: "Fresh air. The road goes on." },
   },
 });
+Object.assign(PLACES, {
+  // High pass has no boss of its own yet: the Tide leviathan, borrowed, comes here too. A frozen waterfall stands where one
+  // searches; every card cracks it further, and behind it lies a lake under the ice.
+  pass_leviathan: {
+    area: "pass", boss: "tide_leviathan",
+    way: {
+      look: "ice_fall", room: [3, 5], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]], light: 0, clear: "pass_marker",
+      title: "Cracking the frozen waterfall", away: "The frozen waterfall is on the floor above.",
+      wake: "Crack the ice · {0} cards", shield: "The shield is up: answer {0} cards to crack the ice.", count: "The ice: {0} of {1} cards",
+      line: "The ice {0}/{1}", open: "The ice has broken. There's a way in behind it.", find: "Find the frozen waterfall",
+      tell: "Something swims behind this ice. Whoever goes in can't come back the same way.", tellChests: "Something swims behind this ice. Whoever goes in can't come back the same way: open your chests first.",
+      ready: "Walk in when you're ready.", go: "Walk in",
+      woke: "Under the ice!",
+    },
+    enter: "icefall", hail: RISE.up,
+    arena: { room: "ice_lake", rows: 30, name: "The lake under the ice", light: "dim", ambient: [150, 172, 205], air: false, still: { tide: "gone", t: 0 } },
+    out: { look: "roof_hole", say: "The roof has broken in. Climb the snow, up into the daylight.", button: "Climb the snow", dark: "#c7dcd0" },
+    road: { room: "pass_road", rows: 24, from: "snow_hole", name: "Over the pass", hour: 13, say: "Daylight. Two ways on.", sayOne: "Daylight. The road goes on." },
+  },
+});
 /** She is seen as you, leaves whirl up, and she stands there as herself. */
 function unmasks(s, k) { s.silat = k < 0.5 ? "you" : k < 1 ? "turn" : "self"; s.t = k < 0.5 ? 0 : 1 - (k - 0.5) / 0.5; }
 /** The yard's junk comes together round the spark: a piece after the other slides out of its heap and onto him. */
@@ -324,7 +345,9 @@ function builds(s, k, f, heaps) {
   });
 }
 /** The row for a guardian in an area, or null. */
-export const placeFor = (boss, area) => { const r = Object.hasOwn(PLACES, boss || "") ? PLACES[boss] : null; return r && r.area === area ? r : null; };
+export const placeFor = (boss, area) => { const id = placeIdFor(boss, area); return id ? PLACES[id] : null; };
+/** Its row's own name: the boss's, but for one a second area borrows (`boss` in the row says whose it is). */
+export const placeIdFor = (boss, area) => (boss && Object.keys(PLACES).find((id) => (PLACES[id].boss || id) === boss && PLACES[id].area === area)) || null;
 
 // ---------- the rooms ----------
 function seeded(n) { let s = n >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -575,8 +598,28 @@ export const ROOMS = {
     for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
     return { p, gate, door: null, courtDoor: { x: cx * T + 8, y: top * T }, land: px(cx + 4, cy + 4), boss: px(cx, cy), out: px(cx, top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
   },
+  /** The lake under High pass: a shore of snow in a cave, the dark water along its back, four pillars of ice to stand behind. */
+  ice_lake(cols, rows, rand) {
+    const p = paper(cols, rows, WALL), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 1, rx = 19, ry = 12.6, a1 = rand() * 6.28, a2 = rand() * 6.28;
+    const shore = (x) => cy - 7 + Math.round(Math.sin(x * 0.42 + a1) * 0.8 + ((x - cx) / 13) ** 2 * -2);
+    for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
+      const th = Math.atan2((y - cy) / ry, (x - cx) / rx), d = Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.03 * Math.sin(3 * th + a1) + 0.02 * Math.sin(5 * th + a2)); if (d >= 1) continue;
+      const s = shore(x); p.set(x, y, y < s - 1 ? "deep_water" : y < s ? "shallows" : "snow");
+    }
+    for (let k = 0; k < 6; k++) { // bare ground here and there, off the middle
+      const th = 0.3 + rand() * 2.5, mx = cx + Math.cos(th) * rx * 0.66, my = cy + Math.sin(th) * ry * 0.66;
+      for (let y = Math.floor(my - 2); y <= my + 2; y++) for (let x = Math.floor(mx - 3); x <= mx + 3; x++) if (p.at(x, y) === "snow" && Math.hypot((x - mx) / 1.5, y - my) < 1.7) p.set(x, y, "bare_ground");
+    }
+    for (const [dx, dy] of [[-10, -3], [9, -3], [-11, 6], [9, 6]]) p.put("ice_pillar", cx + dx, cy + dy, { solid: true, flip: dx > 0 });
+    for (const [dx, dy] of [[-15, 2], [15, 2], [-5, 10], [6, 10]]) p.put("snow_boulder", cx + dx, cy + dy, { solid: true });
+    close(p, cx, cy + 2);
+    for (let y = 1; y < rows; y++) for (let x = 1; x < cols; x++) if (/water|shallows/.test(p.at(x, y) || "")) p.lights.push(...((x + y * 3) % 23 ? [] : [{ ...px(x, y), r: 56 }]));
+    return { p, land: px(cx - 3, shore(cx - 3) + 4), rise: px(cx + 1, shore(cx + 1) - 1), boss: px(cx, cy - 1), out: px(cx + 13, cy + 2), mid: px(cx, cy + 2), half: { x: rx * T, y: ry * T } };
+  },
+  /** Over the top: snow between frosted trees. */
+  pass_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "snow", path: "bare_ground", under: null, stands: ["snow_rock", "frost_sapling", "snow_cairn", "frost_pine", "snow_boulder", "frost_brush", "pass_post"], most: 14 }),
   /** The canyon beyond: red earth between its walls. */
-  canyon_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "dungeon_wall", ground: "red_earth", path: "court_flags", under: null, stands: ["carved_post", "slab_rock", "desert_brush"], most: 10, even: 4 }),
+  canyon_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "dungeon_wall", ground: "red_earth", path: "court_flags", under: null, stands: ["red_boulder", "sage_brush", "hoodoo", "red_rock_low", "dry_brush", "carved_post", "red_rock_big"], most: 10, even: 4 }),
   /** Along the brook under the falls: moss and willows, water on every side. */
   brook_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
   /** Outside the mine: the bank its carts are tipped on. */
@@ -862,7 +905,7 @@ export function begin(a, boss, api) {
   a.height = a.inst.height = map.height;
   way.way = row.way.look;
   if (row.way.wide) way.wide = row.way.wide;
-  a.place = { row, boss, state: "way", t: 0, h0, floor0, arena, road, ya, yr, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined };
+  a.place = { row, boss: placeIdFor(boss, a.area), state: "way", t: 0, h0, floor0, arena, road, ya, yr, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined };
   if (spot) pathDown(a, spot);
   if (statue) { // (it waits in its own court, its four stones round it; what stands at the temple's door is only its picture till it walks off)
     const C = map.canyon, at = down(arena.boss, ya), side = (C.flip ? C.temple.x0 + C.temple.w + 1 : C.temple.x0 - 1) * T;
@@ -879,7 +922,7 @@ export function begin(a, boss, api) {
   if (row.enter === "stair") a.place.line = [{ x: way.x, y: way.y - 4 }, { x: way.x, y: way.y - 58 }];
   if (row.enter === "voice") a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - 40 }];
   if (row.enter === "cart") a.place.line = [{ x: way.x, y: way.y + 2 }, { x: way.x, y: way.y + 2 }, { x: way.x, y: way.y - 40 }];
-  if (row.enter === "gate" || row.enter === "shelf") a.place.line = [{ x: way.x, y: way.y + 6 }, { x: way.x, y: way.y - 34 }];
+  if (row.enter === "gate" || row.enter === "shelf" || row.enter === "icefall") a.place.line = [{ x: way.x, y: way.y + 6 }, { x: way.x, y: way.y - 34 }];
   for (const d of a.drops) d.laid = true; // (what the map itself lays out: not earned, so it is not brought along)
   block(a, way, row.way.solid);
   if (a.hazard && a.hazard.parts && a.hazard.parts.dark) { // (seen from far off in the dark, and the room's own edge)
@@ -1026,7 +1069,7 @@ function mouthOf(a) {
     case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
     case "gate": return { x: w.x, y: ty * T + 8, hw: 34, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
     case "follow": { const g = p.guide.to; return { x: g.x, y: g.y - 8, hw: 15, y1: g.y - 40, y2: g.y + 2, to: { x: 0, y: -1 } }; }
-    case "shelf": return { x: w.x, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
+    case "icefall": case "shelf": return { x: w.x, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
     case "cart": return { x: w.x, y: ty * T + 9, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "stair": return { x: w.x, y: ty * T + 6, hw: 30, y1: ty * T - 2, y2: ty * T + 9, to: { x: 0, y: -1 } };
     default: return { x: w.x, y: ty * T + 5, hw: 20, y1: ty * T - 6, y2: ty * T + 8, to: { x: 0, y: -1 } };

@@ -21130,6 +21130,11 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "aee5bfde",
+  "k": "Ice pillar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "1d3148f2",
   "k": "Candle stand",
   "f": "web/js/game/advareas.js"
@@ -30707,6 +30712,81 @@
  {
   "id": "539a88a4",
   "k": "The canyon road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "297ce5be",
+  "k": "Cracking the frozen waterfall",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "5cbce2c5",
+  "k": "The frozen waterfall is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "56250592",
+  "k": "Crack the ice · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "97c0472b",
+  "k": "The shield is up: answer {0} cards to crack the ice.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "ac33f947",
+  "k": "The ice: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "fb180deb",
+  "k": "The ice {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "19257654",
+  "k": "The ice has broken. There's a way in behind it.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "f7650be5",
+  "k": "Find the frozen waterfall",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9ca4259a",
+  "k": "Something swims behind this ice. Whoever goes in can't come back the same way.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "012fdb93",
+  "k": "Something swims behind this ice. Whoever goes in can't come back the same way: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dac36389",
+  "k": "Under the ice!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "dc32a7b6",
+  "k": "The lake under the ice",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "7d3ba42c",
+  "k": "The roof has broken in. Climb the snow, up into the daylight.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "da2e91a5",
+  "k": "Climb the snow",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "50beece1",
+  "k": "Over the pass",
   "f": "web/js/game/bossplaces.js"
  },
  {

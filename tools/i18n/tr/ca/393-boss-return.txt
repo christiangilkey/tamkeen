@@ -61,3 +61,19 @@ b27763c6 Cap al seu pati!
 8248877f Torna a estar quieta, i la vella porta del pati és oberta. Passa-hi.
 8e9e9c1d Passa per la porta
 539a88a4 El camí del canyó
+297ce5be Trencant la cascada glaçada
+5cbce2c5 La cascada glaçada és al pis de dalt.
+56250592 Trenca el gel · {0} targetes
+97c0472b L'escut és actiu: respon {0} targetes per trencar el gel.
+ac33f947 El gel: {0} de {1} targetes
+fb180deb El gel {0}/{1}
+19257654 El gel s'ha trencat. Al darrere hi ha una entrada.
+f7650be5 Troba la cascada glaçada
+9ca4259a Alguna cosa neda darrere aquest gel. Qui hi entra no pot tornar pel mateix camí.
+012fdb93 Alguna cosa neda darrere aquest gel. Qui hi entra no pot tornar pel mateix camí: obre abans els cofres.
+dac36389 Sota el gel!
+dc32a7b6 El llac sota el gel
+7d3ba42c El sostre s'ha enfonsat. Enfila't per la neu fins a la llum del dia.
+da2e91a5 Enfila't per la neu
+50beece1 A l'altra banda del coll
+aee5bfde Pilar de gel

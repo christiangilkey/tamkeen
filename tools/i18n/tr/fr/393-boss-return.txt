@@ -61,3 +61,19 @@ b27763c6 Dans sa cour !
 8248877f Elle ne bouge plus, et la vieille porte de la cour est ouverte. Passe-la.
 8e9e9c1d Passer la porte
 539a88a4 La route du canyon
+297ce5be Briser la cascade gelée
+5cbce2c5 La cascade gelée est à l'étage du dessus.
+56250592 Briser la glace · {0} cartes
+97c0472b Bouclier levé : réponds à {0} cartes pour briser la glace.
+ac33f947 La glace : {0} cartes sur {1}
+fb180deb La glace {0}/{1}
+19257654 La glace a cédé. Il y a un passage derrière.
+f7650be5 Trouve la cascade gelée
+9ca4259a Quelque chose nage derrière cette glace. Qui entre ne peut pas revenir par là.
+012fdb93 Quelque chose nage derrière cette glace. Qui entre ne peut pas revenir par là : ouvre d'abord tes coffres.
+dac36389 Sous la glace !
+dc32a7b6 Le lac sous la glace
+7d3ba42c Le plafond s'est effondré. Grimpe sur la neige jusqu'à la lumière du jour.
+da2e91a5 Grimper sur la neige
+50beece1 De l'autre côté du col
+aee5bfde Pilier de glace

@@ -52,6 +52,8 @@ export const LOOK_ART = {
   tunnel: { file: "adventure/things/mine_tunnel.png", w: 96, h: 80, n: 1, foot: [48, 79] }, // (its mouth black, no cart in it)
   cart: { file: "adventure/things/ride_cart.png", w: 48, h: 40, n: 1, foot: [24, 38] }, // (empty, seen from behind)
   cartside: { file: "adventure/things/ride_cart_side.png", w: 48, h: 32, n: 1, foot: [23, 30] },
+  icefall: { file: "adventure/things/ice_fall.png", w: 112, h: 112, n: 6, foot: [56, 106] }, // (whole, three of cracking, broken, open)
+  roofhole: { file: "adventure/things/ice_roof_hole.png", w: 64, h: 96, n: 1, foot: [32, 90] },
   shelf: { file: "adventure/things/jar_shelf.png", w: 160, h: 104, n: 7, foot: [80, 100] }, // (shut and dark, shut and lit, three of sliding, two of standing open)
 };
 const DRAWN = new Set(Object.keys(LOOK_ART));
@@ -126,6 +128,12 @@ export const WAYS = {
     const p = more && more.adv && more.adv.place; if (!p || p.crossed || !p.guide) return;
     if (!p.open && p.state !== "enter" && near(more, t)) ring(g, R(t.x), R(t.y) + 6, now, 48);
   },
+  /** The frozen waterfall: cracked further with every third card. Open it lies under whoever walks in (lookGround). */
+  ice_fall(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
+    if (!(p && (p.open || p.state === "enter")) || gone) iceFall(g, x, y, gone ? 5 : Math.ceil(k * 3), now, want);
+    if (near(more, t)) ring(g, x, y + 5, now, 40);
+  },
   /** The great shelf: a jar lights with every card. Sliding and open it lies under whoever walks in (lookGround). */
   jar_shelf(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
@@ -148,6 +156,11 @@ function jarShelf(g, x, y, k, now, want, o = null) {
   if (!pic(g, "shelf", x, y, now, want, o == null ? 0 : o < 0.3 ? 1 : o < 1.5 ? 2 + Math.min(2, Math.floor((o - 0.3) / 0.4)) : 5 + (still() ? 0 : Math.floor(now / 520) % 2)) || o != null) return;
   const light = ([jx, jy, w = 13, h = 13], i) => { glow(g, x0 + jx + w / 2, y0 + jy + h / 2, w + 2, GLOWC, 0.3 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); g.drawImage(img, a.w + jx, jy, w, h, x0 + jx, y0 + jy, w, h); };
   JARS.slice(0, n).forEach(light); if (k >= 1) light(GREAT, 0);
+}
+/** The frozen waterfall's picture `i`; with `o` (s since it began to break) its pieces come down. */
+function iceFall(g, x, y, i, now, want, o = null) {
+  pic(g, "icefall", x, y, now, want, i);
+  if (o != null && o < 1.3 && !still()) for (let k = 0; k < 14; k++) { const u = clamp((o - 0.25 - (k % 4) * 0.06) / 0.6); if (u > 0 && u < 1) { const s = 2 + (k % 3); box(g, x - 20 + ((k * 13) % 41) + (k % 2 ? 9 : -9) * u, y - 46 + ((k * 17) % 30) * (1 - u) + 46 * u * u, s, s, k % 3 ? "#8fd3ff" : "#ffffff"); } }
 }
 /** The light that falls out of the open door onto the boards. */
 function doorLight(g, x, y, u) { if (u <= 0) return; const sh = g.createLinearGradient(0, y - 4, 0, y + 78); sh.addColorStop(0, rgba("#fbb954", 0.4 * u)); sh.addColorStop(1, rgba("#fbb954", 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 24, y - 2); g.lineTo(x - 52, y + 78); g.lineTo(x + 52, y + 78); g.lineTo(x + 24, y - 2); g.closePath(); g.fill(); }
@@ -303,6 +316,15 @@ const came = (t, more, s = 1.2) => (still() ? 1 : more && more.adv ? clamp((more
 /** Cíbola's old door (things/sealed_door.png: 48 by 48 a look, shut, sockets lighting, open). */
 const oldDoor = (g, x, y, open, want) => { const img = want("adventure/things/sealed_door.png"); if (img) g.drawImage(img, open ? 240 : 0, 0, 48, 48, R(x) - 24, R(y) - 44, 48, 48); };
 export const OUTS = {
+  /** The roof of ice has come down: snow in a heap, and daylight on it. */
+  roof_hole(g, t, now, want, more) {
+    const x = R(t.x), y = R(t.y), up = came(t, more, 0.9), a = LOOK_ART.roofhole, img = want(a.file); if (!img) { day(g, x, y, up, "#c7dcd0"); return; }
+    if (more && more.adv && more.adv.shine) more.adv.shine.push({ x, y: y - 20, r: 96, k: 0.9 * up }); glow(g, x, y - 10, 60, "#ffffff", 0.45 * up); const q = clamp((up - 0.25) / 0.45), h = R(q * 38); // (the shaft of light first, then the snow under it)
+    g.save(); g.globalAlpha *= 0.8 * up; g.drawImage(img, 0, 0, 64, 56, x - 32, y - 90, 64, 56); g.restore();
+    if (h) g.drawImage(img, 0, 94 - h, 64, h, x - 32, y + 4 - h, 64, h);
+    if (!still()) for (let i = 0; i < 7; i++) { const u = (now / 2600 + i / 7) % 1; box(g, x - 12 + ((i * 11) % 25), y - 84 + u * 60, 1, 1, rgba("#ffffff", up)); }
+    if (near(more, t)) ring(g, x, y + 5, now, 30);
+  },
   court_door(g, t, now, want, more) { const x = R(t.x), y = R(t.y) + 8; if (more && more.adv && more.adv.place && more.adv.place.climb) return; oldDoor(g, x, y, true, want); glow(g, x, y - 16, 40, GLOWC, 0.5); if (near(more, t)) ring(g, x, y + 6, now, 26); },
   /** The wood has opened: daylight at the end of a real path. */
   true_path(g, t, now, want, more) {
@@ -371,6 +393,8 @@ function raft(g, x, y, now, want, a = 1) {
 }
 /** What one came out of, on the road, by PLACES road.from. */
 export const FROMS = {
+  /** The hole in the ice, from above. */
+  snow_hole(g, t) { const x = R(t.x), y = R(t.y); for (const [rx, ry, dy, c] of [[31, 13, 0, "#9babb2"], [30, 12, -1, "#ffffff"], [26, 9, 0, "#8fd3ff"], [25, 8, 1, "#323353"], [20, 5, 2, INK]]) { g.fillStyle = c; for (let q = -ry; q <= ry; q++) { const w = R(rx * Math.sqrt(1 - (q / (ry + 0.5)) ** 2) + Math.sin(q * 1.9 + rx) * 1.5); g.fillRect(x - w, y + q + dy, w * 2, 1); } } },
   court_door(g, t, now, want) { oldDoor(g, t.x, R(t.y) + 8, true, want); },
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
@@ -409,6 +433,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
+  if (p.enter === "icefall" && (p.open || p.state === "enter") && !p.crossed) { const o = p.open && p.state !== "enter" ? p.o : 9; iceFall(g, R(p.way.x), R(p.way.y), o < 0.3 ? 3 : o < 0.85 ? 4 : 5, now, want, o); }
   if (p.enter === "shelf" && (p.open || p.state === "enter") && !p.crossed) { const o = p.open && p.state !== "enter" ? p.o : 9; doorLight(g, R(p.way.x), R(p.way.y), clamp((o - 0.5) / 1)); jarShelf(g, R(p.way.x), R(p.way.y), 1, now, want, o); }
   if (p.enter === "cart" && p.state === "enter" && !p.crossed) { tunnel(g, R(p.way.x), R(p.way.y) - 12, now, want); track(g, R(p.way.x), R(p.way.y) - 14, 34, want); if (p.t > 0.4 && me) rideCart(g, R(me.x), R(me.y) + 6, now, want); }
   if (p.afloat) raftOut(g, p.afloat, now, p.afloat.time, want);
@@ -561,6 +586,8 @@ export const OVERS = {
     if (!p.down) glow(g, v.me.x, v.me.y - 20, 60 + 190 * clamp((p.t - 0.5) / 0.9), "#fbb954", 0.7 * clamp((p.t - 0.4) / 0.6));
     all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.55) : clamp((p.t - 1.1) / 0.42), "#fbb954");
   },
+  /** Into the dark behind the ice; blue as one comes out at the lake. */
+  icefall(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.5) : clamp((p.t - 1.05) / 0.45), "#323353"); },
   /** After it, round the temple: its dust, and the dark between the rocks. */
   follow(g, v, p, now, all) {
     const m = v.me; if (!p.down) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = clamp((p.t - 0.35) / 1.1); soft(g, m.x + Math.cos(a) * (70 - 30 * q), m.y - 10 + Math.sin(a) * 40, 16 + (i % 4) * 7, i % 2 ? "#b33831" : "#cd683d", 0.4 * q); }

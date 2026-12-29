@@ -15,7 +15,7 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const KEEP = await import("../../web/js/game/advkeep.js");
 const json = (v) => JSON.parse(JSON.stringify(v)), DT = 1 / 30, W = { type: "grove", species: null };
-const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive", "wells"], CAUGHT = ["storm", "mistmere"];
+const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive", "wells", "pass"], CAUGHT = ["storm", "mistmere"];
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), boss = (a) => a.foes.find((f) => f.id === a.guardian && !f.leave);
 /** The stone figure of Cíbola walks off: whoever follows it stands where it went. */
 const follow = (a) => { const p = a.place; if (p && p.guide) Object.assign(me(a), { x: p.mouth.x, y: p.mouth.y + 40, vx: 0, vy: 0 }); };

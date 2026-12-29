@@ -61,3 +61,19 @@ b27763c6 Sa iyang sawang!
 8248877f Wala na usab kini maglihok, ug abli ang karaang pultahan sa sawang. Agi didto.
 8e9e9c1d Agi sa pultahan
 539a88a4 Ang dalan sa pangpang
+297ce5be Gibuak ang nagyelo nga busay
+5cbce2c5 Naa sa salog sa taas ang nagyelo nga busay.
+56250592 Buaka ang yelo · {0} ka card
+97c0472b Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang yelo.
+ac33f947 Yelo: {0} sa {1} ka card
+fb180deb Yelo {0}/{1}
+19257654 Nabuak na ang yelo. Naay agianan pasulod sa luyo.
+f7650be5 Pangitaa ang nagyelo nga busay
+9ca4259a Naay naglangoy sa luyo niining yelo. Ang mosulod dili makabalik sa samang dalan.
+012fdb93 Naay naglangoy sa luyo niining yelo. Ang mosulod dili makabalik sa samang dalan: ablihi una ang mga baul.
+dac36389 Sa ilalom sa yelo!
+dc32a7b6 Ang lanaw ilalom sa yelo
+7d3ba42c Nahugno ang atop. Katkata ang niyebe pasaka sa kahayag sa adlaw.
+da2e91a5 Katkata ang niyebe
+50beece1 Sa pikas bahin sa agianan sa bukid
+aee5bfde Haliging yelo

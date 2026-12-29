@@ -44,7 +44,7 @@ const inBand = (a, y0, rows, p) => p.y >= y0 * T && p.y < (y0 + rows) * T;
 test("the switch is hidden, and only bosses with a row have a place", () => {
   assert.equal(PROTOTYPES.adv_boss_places.released, false);
   for (const [boss2, row] of Object.entries(PL.PLACES)) {
-    assert.ok(Object.values(GUARDIANS).some((g) => g.boss === boss2), boss2);
+    assert.ok(Object.values(GUARDIANS).some((g) => g.boss === (row.boss || boss2)), boss2);
     assert.ok(AR.AREAS[row.area] && PL.ROOMS[row.arena.room] && PL.ROOMS[row.road.room]);
     for (const k of ["wake", "shield", "count", "line", "open", "tell", "tellChests", "woke"]) assert.ok(row.way[k], `${boss2}: ${k}`);
   }

@@ -194,6 +194,7 @@ export const AREA_PROPS = {
   // his secret study (prototype adv_boss_places, bossplaces.js): nowhere else
   study_desk: P("The Collector's desk", 64, 48, 4, "crate", { soon: true }),
   study_shelf: P("Bookshelf", 48, 64, 3, "shelf_books", { soon: true, variants: 2 }),
+  ice_pillar: P("Ice pillar", 32, 64, 2, "rock_big_ice", { soon: true, variants: 2 }),
   study_candles: P("Candle stand", 16, 32, 1, "lamp_post", { soon: true, frames: 4 }),
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
