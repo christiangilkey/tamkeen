@@ -228,3 +228,9 @@ body:has(.library.as-doors) .topbar :is(.top-help, .top-install, .top-refresh:no
   .dr-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .door-chips { padding-top: var(--s-24); }
 }
+/* The computer app: podcasts, channels and audiobooks as the phone's strip of pictures (mobile.css .feed-list), so a long list of them never pushes the episodes down. */
+.as-doors.desk .sub-list { flex-direction: row; overflow-x: auto; gap: var(--s-8); margin: 0 0 var(--s-8); padding: 0 0 var(--s-4); border-top: 0; }
+.as-doors.desk .sub-list .feed-item { flex: none; flex-direction: column; width: 84px; gap: var(--s-4); padding: var(--s-4); text-align: center; }
+.as-doors.desk .sub-list .feed-item .t { font-size: var(--fs-12); }
+.as-doors.desk .sub-list .feed-item .small { display: none; }
+.as-doors.desk .sub-list .feed-item :is(img, .ph) { width: 56px; height: 56px; }
