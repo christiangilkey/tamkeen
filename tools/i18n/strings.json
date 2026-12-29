@@ -60290,11 +60290,6 @@
   "f": "mobile/src/js/shared-logic.js"
  },
  {
-  "id": "3b1ee92e",
-  "k": "not JSON",
-  "f": "mobile/src/js/slowjson.js"
- },
- {
   "id": "5969dbe4",
   "k": "Too many tables for one page.",
   "f": "mobile/src/js/sqlite-file.js"
