@@ -28,7 +28,7 @@ import { drawsRaid, raidStrips } from "./raidstrips-draw.js";
 import { REACTS, forgettingDrawer, ownsZone } from "./raidforget-draw.js";
 import { rampOf } from "./raidfxart.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
-import { drawPiece, groundDecals, lampPiece, pieceOf, propsDrawer } from "./newprops.js";
+import { drawPiece, groundDecals, lampPiece, pieceFiles, pieceOf, propsDrawer } from "./newprops.js";
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
@@ -423,7 +423,7 @@ export function runLiveBattle(setup, vocab) {
     if (tr.anim) { want(tr.art.edges.replace(".png", "_anim.png")); want(tr.art.fill.replace(".png", "_anim.png")); }
   }
   for (const p of map.props) if (PROPS[p.id]) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
-  for (const id of new Set(map.props.map((p) => p.id))) if (pieceOf(id)) want(pieceOf(id).file);
+  for (const id of new Set(map.props.map((p) => p.id))) for (const f of pieceFiles(id)) want(f);
   for (const id of new Set((map.decals || []).map((d) => d.id))) if (arena.DECALS && arena.DECALS[id]) want(arena.DECALS[id].art);
   if (arena.DECALS && arena.DECALS.rubble && (map.secrets || []).length) want(arena.DECALS.rubble.art);
   for (const o of map.ornaments || []) if (ORNAMENTS[o.id]) want(ORNAMENTS[o.id].art);
@@ -1565,8 +1565,8 @@ export function runLiveBattle(setup, vocab) {
     if (NEWPROPS && NEWPROPS.draw(ctx, p, TILE, p.fade ? (cx, bottom, w, h) => crownAlpha(p, cx, bottom, w, h) : null, now)) return;
     const info = PROPS[p.id];
     const hung = map.rooms ? lampPiece(map, p) : undefined; if (hung === null) return; // (inside the Marid's lamp)
-    const piece = hung || pieceOf(p.id), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
-    if (pic) { drawPiece(ctx, pic, piece, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, { flip: p.flip, alpha: p.fade ? crownAlpha(p, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, pic.width, pic.height) : 1 }); return; }
+    const piece = hung || pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && want(piece.file); // (prototype new_ground: the approved new pieces, newprops.js)
+    if (pic) { drawPiece(ctx, pic, piece, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, { flip: p.flip, alpha: p.fade ? crownAlpha(p, p.x * TILE + (p.w * TILE) / 2, (p.y + 1) * TILE, pic.width / (piece.looks || 1), pic.height) : 1 }); return; }
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
     const cx = p.x * TILE + footW / 2;

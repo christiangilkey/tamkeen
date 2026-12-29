@@ -977,7 +977,7 @@ export function habitat() {
       const img = PROPS[p.id] && yimg(PROPS[p.id].art);
       if (!img) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
-      const piece = pieceOf(p.id, snowOut()), pic = piece && (piece.snowy || !(snowOut() && snowOf(PROPS[p.id].art))) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
+      const piece = pieceOf(p.id, snowOut(), p), pic = piece && (piece.snowy || !(snowOut() && snowOf(PROPS[p.id].art))) && yget(piece.file); // (prototype new_ground; under snow a thing with snow drawn on it keeps it)
       if (pic) { out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
       out.push({ y: bottom - 1, draw: () => {
@@ -1088,7 +1088,7 @@ export function habitat() {
     if (inYard() && songsOn()) songScene(out, { ctx, img: yimg, now, width: sceneMap().width, musician: folk.find((f) => f.id === "musician") });
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
-    if (inOverlook()) overlookScene(out, { ctx, img: yimg });
+    if (inOverlook()) overlookScene(out, { ctx, img: yimg, snow: snowOut() });
     if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });

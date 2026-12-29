@@ -8,7 +8,7 @@ import { openModal } from "../components/modal.js";
 import { loadImage } from "./render.js";
 import { bossPicture } from "./raidpic.js";
 import { landPicture, newLand } from "./landlook.js";
-import { drawPiece, pieceOf } from "./newprops.js";
+import { drawPiece, pieceFiles, pieceOf } from "./newprops.js";
 import { drawCorners, generateMap, PROPS, SHEETS, DECALS, TILE } from "./battlemap.js";
 import { fmt } from "./screenparts.js";
 
@@ -102,7 +102,7 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
   g.imageSmoothingEnabled = false;
   g.translate(-x * TILE, -y * TILE);
   const laid = newLand() && await landPicture(g, map, x * TILE, y * TILE, canvas.width, canvas.height, loadImage); // (prototype new_ground)
-  if (laid) for (const p of props) if (pieceOf(p.id)) art.set(pieceOf(p.id).file, await loadImage(pieceOf(p.id).file));
+  if (laid) for (const p of props) for (const f of pieceFiles(p.id)) if (!art.has(f)) art.set(f, await loadImage(f));
   if (!laid)
   for (const [cx, cy, layers] of cells) for (const l of layers) {
     const s = SHEETS[l.terrain], whole = l.mask === 15;
@@ -122,7 +122,7 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
     g.restore();
   }
   for (const p of props) {
-    const piece = laid && pieceOf(p.id), pic = piece && art.get(piece.file);
+    const piece = laid && pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && art.get(piece.file);
     if (pic) { drawPiece(g, pic, piece, (p.x + p.w / 2) * TILE, (p.y + 1) * TILE, { flip: p.flip }); continue; }
     const info = PROPS[p.id], img = art.get(propArt(p));
     if (!img) continue;

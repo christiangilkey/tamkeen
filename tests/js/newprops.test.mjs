@@ -58,3 +58,22 @@ test("the second set (2026-12-28): round trees mixed evenly, the falls keep toda
 });
 
 test("only a pale creature on pale ground gets the darker shadow", () => { assert.ok(isPale(0.4, 174)); assert.ok(!isPale(0.4, 93)); assert.ok(!isPale(0.04, 174)); assert.ok(!isPale(0.4, -1)); });
+
+test("the hilltop pieces (new_ground, 2026-12-28): cut as they are drawn, standing stones never twins side by side, yellow birches only among autumn trees", () => {
+  const was = PROTOTYPES.new_ground.released; PROTOTYPES.new_ground.released = true;
+  try {
+    for (const [n, k] of [["standing_stone", 2], ["standing_stone_2", 2], ["standing_stone_glow", 6], ["standing_stone_2_glow", 6]]) assert.deepEqual(size(n), [22 * k, 50], n);
+    assert.deepEqual(size("word_stone"), [66, 33]); assert.deepEqual(size("word_stone_glow"), [132, 33]);
+    const at = (id, x, y, more = {}) => NP.pieceOf(id, false, { x, y, ...more });
+    for (let x = 0; x < 20; x++) assert.notEqual(at("standing_stone", x, 3).file, at("standing_stone", x + 1, 3).file);
+    assert.notEqual(at("standing_stone", 27, 88).file, at("standing_stone", 57, 88, { flip: true }).file); // (the Nasnas's marsh: the two of a pair)
+    assert.equal(at("standing_stone", 1, 1, { alt: true }).look, 1); assert.equal(at("standing_stone", 1, 1).look, 0); assert.equal(at("pine", 1, 1).looks, 1);
+    let y = 0; for (let x = 0; x < 400; x++) y += /autumn/.test(at("tree_birch", x, 7, { theme: "forest" }).file); assert.ok(y > 140 && y < 260, String(y));
+    for (let x = 0; x < 99; x++) assert.doesNotMatch(at("tree_birch", x, 7, { theme: "meadow" }).file, /autumn/);
+    for (const id of ["standing_stone", "tree_birch", "pine", "pine_tall", "pine_snowy"]) for (const f of NP.pieceFiles(id)) assert.ok(NP.PIECE_FILES.includes(f), f);
+    const drawn = [], g = { drawImage: (img, sx) => drawn.push(sx) }, want = (f) => ({ file: f, height: 33 }), rune = (o) => NP.drawRune(g, want, NP.RUNES.word, { key: "k", cell: o.lit ? 1 : 0, x: 5, foot: 9, ...o });
+    rune({ lit: false, now: 0 }); for (const now of [10, 140, 260, 600, 740]) rune({ lit: true, now }); rune({ lit: true, now: 10, still: true, key: "j" });
+    assert.deepEqual(drawn, [0, 0, 22, 44, 88, 22, 22]);
+  } finally { PROTOTYPES.new_ground.released = was; }
+  assert.equal(NP.pieceOf("pine"), null); assert.equal(NP.drawRune({}, () => null, "x", {}), false);
+});

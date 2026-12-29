@@ -10,6 +10,7 @@
 import { calm } from "./daylight-ui.js";
 import { AREA_PROPS } from "./advareas.js";
 import { CHEST_DRAW } from "./advchests-draw.js";
+import { RUNES, drawRune } from "./newprops.js";
 import { MOMENT_IDS, signOf } from "./advmoments.js";
 import { t as tr } from "../i18n.js";
 
@@ -19,6 +20,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** A marker of a chain at (x, y) (its feet): the prop's picture, or a stand-in shape for its kind. */
 function marker(g, mark, m, now, want) {
+  if (mark === "standing_stone" && drawRune(g, want, (m.x >> 4) & 1 ? RUNES.stone2 : RUNES.stone, { key: `s${Math.round(m.x)},${Math.round(m.y)}`, lit: !!m.lit, cell: m.lit ? 1 : 0, x: m.x, foot: m.y, now, still: calm() })) return; // (prototype new_ground)
   const info = AREA_PROPS[mark];
   const img = info ? want(`battle/terrain/prop_${mark}.png`) : null;
   if (img && info) {
