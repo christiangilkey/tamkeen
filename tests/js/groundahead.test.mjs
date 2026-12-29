@@ -24,7 +24,7 @@ const settle = (d, v, next, n = 4000) => { for (let i = 0; i < n; i++) d.step(v,
 
 test("a room one is taken to is ready before one is there; without a word of it, it is laid as one arrives", (t) => {
   const here = window_(40, 40), there = window_(map.cols * 16 - 300, map.rows * 16 - 280);
-  const a = drawer(t); settle(a, here, { ...there, soon: true }); assert.equal(a.stats.late, 0); a.step(there); assert.equal(a.stats.late, 0, "nothing left to lay");
+  const a = drawer(t); settle(a, here, [{ ...there, soon: true }]); assert.equal(a.stats.late, 0); a.step(there); assert.equal(a.stats.late, 0, "nothing left to lay");
   const b = drawer(t); settle(b, here, null); b.step(there); assert.ok(b.stats.late > 3, "(the measure tells the difference)");
 });
 
@@ -32,4 +32,20 @@ test("walking on, the ground stays ahead of the window, a few ms a frame", (t) =
   const d = drawer(t); settle(d, window_(40, 200), null, 1500);
   for (let x = 40; x < map.cols * 16 - 300; x += 0.75) d.step(window_(Math.round(x), 200));
   assert.equal(d.stats.late, 0);
+});
+
+test("a change of the map is worked out a few rows a frame, and then only the pieces near it are laid anew", (t) => {
+  const d = drawer(t), v = window_(200, 200); settle(d, v, null); const made = d.stats.pieces, i = 20 * map.cols + 20, was = map.tiles[i];
+  t.after(() => { map.tiles[i] = was; }); map.tiles[i] = was === "sand" ? "grass" : "sand";
+  assert.equal(d.paint(null), true, "the ground on screen stays");
+  let frames = 0; while (!d.step(v) && frames < 500) frames++; assert.ok(frames < 500, "taken in, and said so once"); assert.equal(d.stats.pieces, made, "nothing laid before that");
+  for (let k = 0; k < 400; k++) assert.equal(d.step(v), false);
+  const n = d.stats.pieces - made; assert.ok(n >= 1 && n <= 9, `${n} pieces`); assert.equal(d.stats.late, 0); assert.ok(d.on);
+});
+
+test("a map that changes every frame for a while still gets its ground: each plan is finished, the last one too", (t) => {
+  const d = drawer(t), v = window_(200, 200); settle(d, v, null); const i = 20 * map.cols + 20, was = map.tiles.slice(i, i + 40);
+  t.after(() => { was.forEach((q, k) => { map.tiles[i + k] = q; }); });
+  let taken = 0; for (let k = 0; k < 400; k++) { map.tiles[i + (k % 6)] = k % 2 ? "grass" : "sand"; d.paint(null); if (d.step(v)) taken++; } assert.ok(taken > 5, `${taken} plans`);
+  const made = d.stats.pieces; for (let k = 0; k < 600; k++) d.step(v); assert.ok(d.stats.pieces > made); for (let k = 0; k < 50; k++) assert.equal(d.step(v), false); assert.equal(d.stats.late, 0);
 });

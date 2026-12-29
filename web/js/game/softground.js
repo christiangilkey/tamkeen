@@ -570,7 +570,7 @@ export const SOFT = new WeakMap();
 const ANIM_MS = 200, FRAMES = 4;
 /** Laying: ROWS of a piece in one go; how many ms a frame for what lies ahead (less while nobody walks), for ground that changed in the window, and
  * before the arena shows; how far round the window (px) it is laid ahead; how many pieces (64 KB each, and their water) stay. */
-const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 8, HURRY_MS = 4, START_MS = 24, AHEAD = 112, KEEP = 40;
+const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 6, HURRY_MS = 4, START_MS = 24, AHEAD = 112, KEEP = 40;
 /**
  *   map, BM    the map and battlemap.js
  *   want       file -> picture or null; `ready()`: every picture of the arena is in
@@ -620,7 +620,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     for (const id of [...needs(p), ...extras(p)]) {
       if (tex[id]) continue;
       const l = large(id), files = picsOf(id), pics = files.map((f) => want(f)); if (!pics.length || pics.some((q) => !q)) return false;
-      if (slowly && performance.now() - t0 > START_MS) return false;
+      if (slowly && performance.now() - t0 > (slowly === true ? START_MS : slowly)) return false;
       tex[id] = texture(id, { fill: data(pics[0]), two: l && pics[1] ? data(pics[1]) : null, anim: !l && pics[1] ? data(pics[1]) : null, snap: calm }); if (l) files.forEach((f) => spent.add(f)); // (a ground without a large picture yet stays today's)
     }
     if (p.gems && GEMS.some((f) => !want(f))) return false;
@@ -642,6 +642,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function paintAll(g) {
     if (broken || !ready()) return false;
     try {
+      if (plan && own) { if (redo) again = true; else redo = redoing(); return true; } // (step() works it out, a few ms a frame; the ground stays as it is until then)
       if (!plan && (asked || (asked = files())).some((f) => !want(f))) return false; // (a slow phone asks this every frame while its pictures come in: only the list, not the whole plan)
       if (!plan && early && early.tiles.some((id, i) => id !== map.tiles[i])) early = null; // (the map changed while its pictures were read)
       const next = plan ? planOf(map) : (early = early || { p: planOf(map), tiles: map.tiles.slice() }).p;
@@ -659,6 +660,22 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
   }
   const AQUA = water ? waterLayer({ ...water, map, BM, want, tex, canvas, layer, plan: () => plan }) : null; // (prototype adv_new_water)
+  /** The plan anew after a change of the map, a little at a time: until it is worked out the old one stays in force. */
+  let redo = null, again = false; // (`again`: it changed once more meanwhile. This plan is finished first: a sea drawing back changes it many times in a row)
+  function* redoing() {
+    const tiles = map.tiles.slice(), next = yield* planning({ ...map, tiles, under: map.under ? map.under.slice() : map.under }, BM, calm);
+    while (!textures(next, HURRY_MS)) yield false; yield true;
+    if (AQUA) { waterOf(next); yield true; AQUA.early(next); yield true; }
+    next.seed = plan.seed; next.map = map;
+    for (let i = 0; i < next.low.length; i++) if (tiles[i] !== was[i]) stale(i % map.cols, Math.floor(i / map.cols));
+    (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
+    plan = next; if (AQUA) AQUA.of(plan); job = null; was = tiles; marks = (map.decals || []).length;
+  }
+  /** Some ms of it; true when the new plan is in. */
+  function replan() {
+    const t0 = performance.now();
+    try { for (;;) { const r = redo.next(); if (r.done) { redo = again ? redoing() : null; again = false; return true; } if (r.value === false || performance.now() - t0 >= HURRY_MS) return false; } } catch (e) { redo = null; broken = true; console.warn("soft ground:", e); return false; }
+  }
   let asked = null, early = null, was = null, job = null; // (`job`: the piece being laid step by step)
   /** The pieces round tile (x, y) are out of date: they stay up until the new ones are laid. */
   function stale(x, y) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const px = Math.floor(((x + i) * T) / PIECE), py = Math.floor(((y + j) * T) / PIECE); if (px >= 0 && py >= 0 && px < across && py < down) { const p = pieces[py * across + px]; if (p) { p.old = true; p.next = null; } } } }
@@ -753,11 +770,15 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   /**
    * Lays what the window shows, then what lies just round it, the side it moves towards first; the rest of the map waits
    * until somebody goes there, and what is far behind is given back. A few ms a frame. `patient`: the arena is not on
-   * screen yet, so what the window shows is laid in short turns too, and nothing stands still for it. `next`: the window
-   * somewhere else that the player will be taken to (a boss's own room), made ready while there is nothing nearer to do.
+   * screen yet, so what the window shows is laid in short turns too, and nothing stands still for it. `next`: the windows
+   * somewhere else that the player will be taken to (a boss's own room), made ready while there is nothing nearer to do. True when a change of the map has just been taken in.
    */
   function step(v, patient = false, next = null) {
-    if (!plan) return;
+    if (!plan) return false;
+    const t0 = performance.now(), anew = !!redo && replan(), busy = !!redo || anew; if (broken) return false;
+    lay(v, patient, next, busy); if (AQUA) AQUA.took(performance.now() - t0); return anew;
+  }
+  function lay(v, patient, next, busy) {
     const hop = !!from && Math.abs(v.x - from.x) + Math.abs(v.y - from.y) > 64; // (there all at once: nobody is to see its ground change)
     const now = inside(v), miss = now.filter((k) => !pieces[k] || (hop && pieces[k].old));
     if (from) { way.x += (v.x - from.x - way.x) * 0.1; way.y += (v.y - from.y - way.y) * 0.1; } from = { x: v.x, y: v.y };
@@ -767,9 +788,10 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
       const t0 = performance.now(); for (const k of job && miss.includes(job.k) ? [job.k, ...miss.filter((q) => q !== job.k)] : miss) { const left = START_MS - (performance.now() - t0); if (left <= 0) return; const p = go(k, left); if (p) place(k, p); }
       return;
     }
+    if (busy) return;
     const old = now.filter((k) => pieces[k].old); // (changed ground in the window: laid beside it, then all of it shows at once)
     if (old.length) {
-      const k = old.find((q) => !pieces[q].next); if (k !== undefined) { const p = go(k, CHANGE_MS); if (p) pieces[k].next = p; }
+      const k = old.find((q) => !pieces[q].next); if (k !== undefined) { const p = go(k, AQUA && AQUA.late() ? HURRY_MS : CHANGE_MS); if (p) pieces[k].next = p; }
       if (old.every((q) => pieces[q].next)) for (const q of old) place(q, pieces[q].next);
       return;
     }
@@ -778,8 +800,8 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const ring = inside(v, AHEAD); let best = job && ring.includes(job.k) ? job.k : -1;
     if (best < 0) { let bd = 1e9; for (const k of ring) { const p = pieces[k]; if (p && !p.old) continue; const d = far(k); if (d < bd) { bd = d; best = k; } } }
     if (best >= 0) { const p = go(best, pace(v, ring)); if (p) place(best, p); return; }
-    const then = next ? inside(next, 16) : []; // (where one is taken next)
-    if (next) { const k = job && then.includes(job.k) ? job.k : then.find((q) => !pieces[q] || pieces[q].old); if (k !== undefined) { const p = go(k, next.soon ? HURRY_MS : REST_MS); if (p) place(k, p); return; } }
+    const then = next ? [...new Set(next.flatMap((q) => inside(q, 16)))] : []; // (where one is taken next)
+    if (next) { const k = job && then.includes(job.k) ? job.k : then.find((q) => !pieces[q] || pieces[q].old); if (k !== undefined) { const p = go(k, next[0].soon ? HURRY_MS : REST_MS); if (p) place(k, p); return; } }
     if (own) { // (what is far behind)
       let n = 0, worst = -1, wd = 0; for (let k = 0; k < pieces.length; k++) if (pieces[k]) { n++; const d = far(k); if (d > wd && !ring.includes(k) && !then.includes(k)) { wd = d; worst = k; } }
       if (n > KEEP && worst >= 0) { gone(pieces[worst]); pieces[worst] = null; stats.dropped++; }

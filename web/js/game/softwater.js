@@ -80,7 +80,7 @@ export function worldOf({ map, BM, plan, tex, rain = false, theme = map.theme })
 export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () => false, rain = () => false, theme = map.theme }) {
   const show = waterShow({ canvas }), stats = { ms: 0, worst: 0, bytes: 0, pieces: 0 }; let world = null, todo = null, tideNow = null;
   /** A new plan (the map's first, or after a wall broke): its water is its own shore, and holds still in the strips. */
-  function of(p) { p.dry = true; p.anim = p.anim.map((a, k) => a && p.fam[k] !== "water"); world = worldOf({ map, BM, plan: p, tex, rain: rain(), theme }); todo = null; tides.clear(); shownTide = null; return world; }
+  function of(p) { p.dry = true; p.anim = p.anim.map((a, k) => a && p.fam[k] !== "water"); world = worldOf({ map, BM, plan: p, tex, rain: rain(), theme }); todo = null; before = new Map([...before, ...tides].slice(-TIDES)); tides.clear(); shownTide = null; return world; }
   const withBottom = (w, x0, y0, W, H) => ({ ...w, bottom: w.under(patches(w.plan.seed, x0 - 2, y0 - 2, W + 4, H + 4)) });
   /** One piece's part in the ground being laid (softground.js laying): the bank's dark line, the floors' round edges,
    * what covers the water, then its first frame. */
@@ -141,7 +141,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   // ----- the tide -----
   /** Every shape the tide has had lately (its set of tiles -> what is made of it), the newest last. The Tide leviathan has
    * three at once: the water that is in, the foam of what is coming, and that water itself, made while its foam runs. */
-  const tides = new Map(), TIDES = 4, TIDE_MS = 4, LATE_MS = 7, TIDE_AHEAD = 96; // (how many are kept; ms a frame for what will be seen, and for what is missing on screen; how far round the window, px)
+  const tides = new Map(), TIDES = 4, TIDE_MS = 4, LATE_MS = 7, LEAST_MS = 1.5, LEAST_LATE = 3, TIDE_AHEAD = 96; // (how many are kept; ms a frame for what will be seen, and for what is missing on screen; how far round the window, px)
   const shapeOf = (low) => { let q = tides.get(low); if (q) tides.delete(low); else q = { low, got: new Map(), world: null, it: null }; tides.set(low, q); if (tides.size > TIDES) tides.delete(tides.keys().next().value); return q; };
   /** The world with the tide in, a step at a time: its plan, how deep, its shores. */
   function* making(q, planOf) {
@@ -182,9 +182,14 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
     return trimmed(p, r, my.codes(r.x0, r.y0, r.w, r.h), my);
   }
   const spent = { at: -1, ms: 0 };
+  /** What laying the ground has taken of this frame: the tide takes that much less, though never less than LEAST_MS, or LEAST_LATE for what is missing on screen (both at once
+   * made every frame of a boss's arrival a long one). */
+  let ground = 0, lateAt = -1e9; const late = () => performance.now() - lateAt < 100; // (late: some of the tide on screen was still missing)
+  const took = (ms) => { ground = ms; };
   /** Works on shape `q` for the pieces `ks` while this frame has time left for the tide. */
   function work(q, ks, now, planOf, most) {
     if (spent.at !== now) { spent.at = now; spent.ms = 0; }
+    most = Math.max(most === LATE_MS ? LEAST_LATE : LEAST_MS, most - ground);
     for (;;) {
       if (!q.it) { if (!q.world) { q.it = making(q, planOf); q.k = -1; } else { const k = ks.find((k) => !q.got.has(k)); if (k === undefined) return; q.it = flooding(q, k); q.k = k; } }
       if (spent.ms >= most) return;
@@ -198,14 +203,15 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
     for (let b = Math.max(0, Math.floor(y0 / PIECE)); b * PIECE < y1; b++) for (let a = Math.max(0, Math.floor(x0 / PIECE)); a * PIECE < x1; a++) out.push(b * 1024 + a);
     return out;
   }
+  let before = new Map(); // (the shapes as they were before the map last changed: they stay up until they are made anew)
   let shownTide = null; // (the water that was in last: it stays up, piece by piece, until the new shape's is made)
   /** Lantern bay's tide: the low tiles as shallows over the beach; before it comes, only its foam, creeping (no blinking). */
   function tide(ctx, t, now, alpha, water, view, planOf) {
-    const q = shapeOf(t.low), ks = piecesIn(view), old = water && shownTide !== q && shownTide && tides.has(shownTide.low) ? shownTide : null;
-    work(q, ks, now, planOf, LATE_MS); if (q.bare && !q.world && !old) return false; // (its pictures aren't in: today's way)
-    const all = !!q.world && ks.every((k) => q.got.has(k)), out = []; if (all) work(q, piecesIn(view, TIDE_AHEAD), now, planOf, TIDE_MS);
+    const q = shapeOf(t.low), ks = piecesIn(view), old = water && shownTide !== q && shownTide && tides.has(shownTide.low) ? shownTide : null, was = before.get(t.low);
+    work(q, ks, now, planOf, LATE_MS); if (q.bare && !q.world && !old && !was) return false; // (its pictures aren't in: today's way)
+    const all = !!q.world && ks.every((k) => q.got.has(k)), out = []; if (all) { if (was) before.delete(t.low); work(q, piecesIn(view, TIDE_AHEAD), now, planOf, TIDE_MS); } else lateAt = performance.now();
     if (water && (all || !old)) shownTide = q;
-    for (const k of ks) { const p = (!all && old && old.got.get(k)) || q.got.get(k), m = p && (water ? p.water : p.foam); if (m) out.push(m); }
+    for (const k of ks) { const p = (!all && old && old.got.get(k)) || q.got.get(k) || (!all && was && was.got.get(k)), m = p && (water ? p.water : p.foam); if (m) out.push(m); }
     if (water) tideNow = { at: now, low: q.low };
     ctx.save(); ctx.globalAlpha = alpha; show.draw(ctx, out, now, { still: calm() }); ctx.restore();
     if (water) shown = shown.concat(out);
@@ -272,6 +278,6 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
   /** A kind of water's colour on the small map: light where one walks, deep where one can't. */
   const mini = (id, deep) => { const q = WATERS[id] || {}, r = RAMPS[q.ramp || RAMP[theme] || "clear"]; return COLOURS[(q.spring ? RAMPS.mineral.beach[2] : deep ? r.deep[1] : r.beach[r.clear ? 3 : 2]) - 1]; };
-  return { of, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), soon: safe(soon), things, glow, stats, show, depthAt, get world() { return world; } };
+  return { of, took, late, /** The dearest part of of(), ahead of it. */ early: (p) => { shorePlan(map, BM, p); }, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), soon: safe(soon), things, glow, stats, show, depthAt, get world() { return world; } };
 }
 const FOAM = WHITE, PUFF = [[0, 0], [1, 0], [0, 1], [-1, 0], [1, 1]], THIN = [[0, 0], [0, 1]];
