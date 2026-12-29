@@ -14,3 +14,18 @@ test("the Alicanto: struck at its food it stays hungry and one is told; left to 
     alone(R); assert.ok(sign && !wrong); const K = open("alicanto", seed); play(K, 1, (t, ev) => { go(K, (x, y) => far({ x, y }, K.f) < 80, K.f, 60); if (t > 0.5 && !got.hungry.length) got.hungry.push(blow(K, ev)); }); assert.ok(got.hungry[0] < Math.min(...got.full) * 0.5, JSON.stringify(got));
   }
 });
+
+// ---------- the Dokkaebi ----------
+test("the Dokkaebi: standing in its arms one is told; treading on its print, out of the ring and at its hat, one isn't", () => {
+  const G = open("dokkaebi", 5); play(G, 200, (t, ev) => { const f = G.f, z = G.a.zones.find((q) => q.move === "dokkaebi_grab" && !q.landed); if (!f.adv || !f.adv.mode || f.adv.mode === "rest") go(G, (x, y) => far({ x, y }, f) < 70, f, 50); if (z) go(G, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) < 12, { x: z.x, y: z.y }, 0); f.hp = f.max; }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  let ok = 0; for (const seed of [5, 8, 20]) {
+    const R = open("dokkaebi", seed); let trod = 0, tripped = 0, sign = 0;
+    play(R, 60, () => {
+      const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 80, f, 60); return; } if (s.mode === "race" && R.H.view().open != null) sign++;
+      const z = R.a.zones.find((q) => q.foe === f.id && !q.landed), hat = R.a.things.find((q) => q.kind === "magic_hat"), p = (f.show.prints || []).find((q) => q.last && !q.row);
+      if (z) go(R, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) > z.r + 16); else if (hat && s.mode === "race" && R.a.inst.time > s.at + 0.6) go(R, (x, y) => far({ x, y }, hat) < 10, hat, 0); else if (s.mode === "hat" && p && R.a.inst.time > s.at + 0.6 && far(p, R.me()) < 60) { place(R, p.x, p.y); trod++; } if (s.mode === "grab" && s.trip) tripped++;
+    });
+    assert.ok(trod && tripped && sign, `${trod} ${tripped} ${sign}`); if (R.kept.has("found") && !R.steps().length) ok++;
+  }
+  assert.equal(ok, 3);
+});

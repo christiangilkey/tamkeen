@@ -25,4 +25,16 @@ export const MINI_HINTS = {
     },
     use: () => [],
   },
+  dokkaebi: {
+    mini: true, name: "Dokkaebi",
+    start: "Only its footprints show. How do you catch what you can't see?",
+    steps: ["One of its legs is bad. Step on its newest print, and it trips.", "It grabs where it stands. If it grabs nothing it falls, and its hat rolls off.", "Step on its newest print, get out of the ring, then run and take its hat!"],
+    lost: "It hid under its hat. Next time, make it fall and take the hat.",
+    found: "Its hat hides it. Each hat you take costs it dearly.",
+    open: (f) => f.adv.mode === "race",
+    weak: (f) => !!f.show.unseen,
+    after(f, e, was) { const n = f.adv.hats || 0; if (hurtBy(e, "dokkaebi_grab")) return -1; if (n > (was.hats || 0)) { was.hats = n; return 1; } was.hats = n; return 0; },
+    /** Its hat, once it has rolled off; else its newest print, the limping row's. */
+    use(a, f) { const h = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id); return h ? spot(h, 16) : f.adv.mode === "hat" ? spot((f.show.prints || []).find((p) => p.last && !p.row), 13) : []; },
+  },
 };
