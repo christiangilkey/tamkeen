@@ -145,7 +145,7 @@ export function rigDrawer({ ctx, want }) {
     const inp = { x: f.x, y: f.y, calm, t: S.t || 0, side: S.side, air: S.air ?? -1, show: S };
     let fly = null;
     if (f.leaving) inp.pose = S.rig === "witness" ? "rest" : "fall";
-    else if (S.pose) { inp.pose = S.pose; if (S.limb) inp.limb = S.limb; if (S.pose === "listen" && v.me) inp.target = { x: v.me.x, y: v.me.y }; }
+    else if (S.pose && !(MINI && f.act && MINI.acts(S.rig, f.act.move))) { inp.pose = S.pose; if (S.limb) inp.limb = S.limb; if (S.pose === "listen" && v.me) inp.target = { x: v.me.x, y: v.me.y }; }
     else if (f.act && (WITNESS_POSE[f.act.move] || GOLEM_POSE[f.act.move])) {
       if (e.key !== f.act.move || f.act.t < e.was) { // (a new attack: its limb is chosen once)
         e.key = f.act.move; e.target = aimOf(f, v); e.dir = e.target && e.target.x < f.x ? -1 : 1;
@@ -394,8 +394,8 @@ export function rigDrawer({ ctx, want }) {
       }
     }
     if (DRAWN.witness) ART.trails(now);
-    for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
-    for (const z of v.zones || []) if (!z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm))) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
+    for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) alicantoFx(z, calm); // (its own three)
+    for (const z of v.zones || []) if (!z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
     for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }

@@ -44,30 +44,41 @@ export function bluecapEnd(k) {
 export const lampFile = (t, home = true) => (!t.lit || (t.blue && !home) ? "lamp_dark" : t.blue ? "lamp_blue" : "lamp");
 
 // ---------- bodies drawn whole, one strip for each thing they do ----------
-/** For each pose of a fight (advboss-draw.js) its strip: [file, frames, s a frame, "loop" or "once" (its last frame stays)]. An attack:
- * `warn` [file, first frame, frames], spread over its whole warning, and `go` [file, first, frames, s, loop?], from the hit on; it plays out though
- * the fight has gone on. `faces`: which way they are drawn (-1 left); the other way they are mirrored. A row waits here until its
- * files are in MINI_ART: till then its rig is drawn. */
+/** For each pose of a fight (advboss-draw.js) its strip: [file, frames, s a frame, "loop" or "once" (its last frame stays), the frame its loop
+ * goes back to, its first frame in the file]. An attack: `warn` [file, first frame, frames], spread over its whole warning, and `go` [file, first,
+ * frames, s], from the hit on; it plays out though the fight has gone on (`opens`: from this share of the warning on, for one whose
+ * shot is in the air before it lands). `rare`: now and then instead of `stand`. `hurt`: a flinch, only as it stands or walks. `faces`: which way
+ * they are drawn (-1 left); the other way they are mirrored. `sets`: a folder of its own for each step of its glow, and `only` what is in
+ * them. A row waits here until its files are in MINI_ART: till then its rig is drawn. */
 export const STRIP_BODY = {
-  alicanto: { faces: -1, stand: ["stand", 5, 0.16, "loop"], walk: ["walk", 8, 0.11, "loop"], eat: ["eat", 8, 0.12, "loop"], run: ["run", 8, 0.08, "loop"], drag: ["drag", 9, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"],
-    dash: { warn: ["dash", 0, 4], go: ["dash", 4, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 4], go: ["spit", 4, 4, 0.13] } },
+  alicanto: { faces: -1, sets: ["hungry/", "waking/", "", "blazing/"], stand: ["stand", 5, 0.22, "loop"], rare: ["stand2", 5, 0.16, "once"], walk: ["walk", 8, 0.11, "loop"], hurt: ["hurt", 4, 0.09, "once"], eat: ["eat", 8, 0.12, "loop", 4], doze: ["eat", 1, 1, "once", 0, 3],
+    run: ["run", 8, 0.08, "loop"], drag: ["drag", 9, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"],
+    dash: { warn: ["dash", 0, 3], go: ["dash", 3, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 3], go: ["spit", 3, 5, 0.13], opens: 0.5 } },
   karkadann: { faces: -1, stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], shake: ["shake", 6, 0.09, "once"], fall: ["fall", 8, 0.12, "once"],
     charge: { warn: ["paw", 0, 8], go: ["charge", 0, 8, 0.08] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
 };
+/** The Alicanto's: its beak on the gold is so far in front of its feet (px); its eyes, seen when its light is out; its open beak. */
+export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
+/** The strips of the Alicanto by colour: only what it can wear in each (hungry it fights; from its first bite on it eats, drags itself and spits). */
+const FULL = ["eat", "drag", "spit", "fall"];
+MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
 /** Which frame it wears: {file, i}. `m`: what is kept of it from frame to frame (`{}` at first); `pose`, `u` (of an attack: 0 to 1 at the hit,
  * more after), `moving`, `now` (ms). With less movement asked for: the frame that says most, held. */
-export function stripFrame(row, m, { pose = "stand", u = null, moving = false, now = 0, leaveT = null, calm = false }) {
+export function stripFrame(row, m, { pose = "stand", u = null, moving = false, now = 0, leaveT = null, calm = false, hurt = false }) {
   const known = row[pose] ? pose : "stand", act = !Array.isArray(row[known]) && row[known];
   if (act) {
-    if (u != null && u < 1) { m.go = null; m.pose = known; const [file, from, n] = act.warn; return { file, i: from + (calm ? n - 1 : Math.min(n - 1, Math.floor(Math.max(0, u) * n))) }; }
+    const k = u == null ? null : u / (act.opens || 1); if (k != null && k < 1) { m.go = null; m.pose = known; const [file, from, n] = act.warn; return { file, i: from + (calm ? n - 1 : Math.min(n - 1, Math.floor(Math.max(0, k) * n))) }; }
     if (!m.go || m.go.pose !== known) m.go = { pose: known, at: now };
   }
   if (m.go && leaveT == null && (act || known === "stand")) { const [file, from, n, s] = row[m.go.pose].go, i = Math.floor((now - m.go.at) / 1000 / s); if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
   m.go = null;
+  if (hurt && !m.hurt && row.hurt && known === "stand" && !calm && now - (m.hurtAt ?? -1e9) > 900) m.hurtAt = now; m.hurt = hurt;
+  if (row.hurt && known === "stand" && now - (m.hurtAt ?? -1e9) < row.hurt[1] * row.hurt[2] * 1000) return { file: row.hurt[0], i: Math.floor((now - m.hurtAt) / 1000 / row.hurt[2]) };
   const name = known === "stand" && moving && row.walk ? "walk" : act ? "stand" : known; if (m.pose !== name) { m.pose = name; m.at = now; }
-  const [file, n, s, how] = row[name];
+  const [file, n, s, how, again = 0, first = 0] = row[name], since = (now - (m.at || 0)) / 1000;
+  if (name === "stand" && row.rare && !calm && since % 7 > 7 - row.rare[1] * row.rare[2]) return { file: row.rare[0], i: Math.min(row.rare[1] - 1, Math.floor((since % 7 - 7 + row.rare[1] * row.rare[2]) / row.rare[2])) };
   if (leaveT != null && how === "once") return { file, i: calm ? n - 1 : Math.min(n - 1, Math.floor(leaveT * 1.25 * n)) };
-  const i = Math.floor((now - (m.at || 0)) / 1000 / s); return { file, i: how === "loop" ? (calm ? 0 : i % n) : calm ? n - 1 : Math.min(n - 1, i) };
+  const i = Math.floor(since / s); return { file, i: first + (how === "loop" ? (calm ? again : i < n ? i : again + ((i - again) % (n - again))) : calm ? n - 1 : Math.min(n - 1, i)) };
 }
 
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
@@ -116,12 +127,14 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
   };
   const strips = new Map(); // (foe id -> what stripFrame keeps of it)
   /** A body drawn whole. */
-  function wholeBody(id, f, now, inp) {
+  function wholeBody(id, f, now, inp, v) {
     let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
     const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
-    const fr = stripFrame(row, m, { pose: inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm() });
+    const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
+    if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), 26, 7, 0, 0, Math.PI * 2); ctx.fill();
-    put(id, { ...fr, flip: m.face !== row.faces }, f.x, f.y); return MINI_ART[id].tall;
+    put(id, { ...fr, flip: m.face !== row.faces }, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    return MINI_ART[id].tall;
   }
   /** Between two lamps: the flame streaks along, and its things come after it. */
   const HIDDEN = {
@@ -133,6 +146,11 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
     },
   };
   const THINGS = {
+    /** A lump of its gold: whole, bitten, eaten. */
+    gold_lump: ["alicanto", (t) => {
+      const img = pic("alicanto", "gold_lump"), i = t.eaten ? 2 : t.bitten ? 1 : 0; if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(R(t.x), R(t.y), 22, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (img) ctx.drawImage(img, i * 32, 0, 32, 24, R(t.x) - 16, R(t.y) - 21, 32, 24);
+    }],
     miner_lamp: ["bluecap", (t, v) => {
       const home = !v || !v.adv || v.adv.foes.some((f) => f.show && f.show.rig === "bluecap" && !(f.leaving && f.leaveT > 0.58)), file = lampFile(t, home), x = R(t.x), y = R(t.y);
       if (file !== "lamp_dark") { ctx.fillStyle = file === "lamp_blue" ? "rgba(77, 155, 230, .16)" : "rgba(249, 194, 43, .12)"; for (const r of [30, 19]) { ctx.beginPath(); ctx.ellipse(x, y + 1, r, r * 0.45, 0, 0, Math.PI * 2); ctx.fill(); } }
@@ -140,17 +158,29 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
       put("bluecap", { file }, x, y); if (file === "lamp") shine(v, x, y - 20, 44, 0.45);
     }],
   };
+  HIDDEN.alicanto = (f) => { // (its light out: two pale eyes, as high as they are in its head)
+    const e = f.show.eyes; if (!e) return;
+    for (const dx of [-4, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(R(e.x) + dx - 1, R(e.y) + EYES[1], 3, 3); ctx.fillStyle = "#ffffff"; ctx.fillRect(R(e.x) + dx, R(e.y) + EYES[1], 1, 1); }
+  };
   /** An attack's own pieces: `k` 0 to 1 after it landed, `left`: s till it does. */
   const FX = {
+    alicanto_spit: ["alicanto", (z, k, left, calm, v) => { // its ore, thrown up out of its beak and down onto each mark; as it lands the stand-in's sparks fly
+      const f = ((v && v.adv && v.adv.foes) || []).find((o) => o.id === z.foe), u = 1 - left / (z.warn * (1 - STRIP_BODY.alicanto.spit.opens)); if (left <= 0) return true;
+      if (u < 0 || !f) return false; const m = strips.get(f.id), side = m && m.face > 0 ? -1 : 1, x0 = f.x + SPITS[0] * side, y0 = f.y + SPITS[1], x = x0 + (z.x - x0) * u, y = y0 + (z.y + 4 - y0) * u - Math.sin(Math.PI * u) * 46, img = pic("alicanto", "ore");
+      if (img && !calm) ctx.drawImage(img, R(x) - 8, R(y) - 14); return false;
+    }],
     bluecap_picks: ["bluecap", (z, k, left, calm) => { // the pick, spinning down onto each mark
       if (left > 0.35 || k >= 0.5) return;
       const A = MINI_ART.bluecap; if (left <= 0) ctx.globalAlpha = 1 - k * 2; put("bluecap", { file: "pick_spin", i: left > 0 && !calm ? Math.floor(left / 0.055) % 16 : BLUECAP_ART.lie }, z.x + A.at[0] - 97, z.y + 2 + A.at[1] - 40 - (left > 0 ? left * 230 : 0)); ctx.globalAlpha = 1;
     }],
   };
   return {
-    foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp) : 0; },
+    foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp, v) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
     thing(kind, t, v) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v); return true; },
-    fx(z, k, left, calm) { const o = FX[z.move]; if (!o || !ready(o[0])) return false; o[1](z, k, left, calm); return true; },
+    /** True: the stand-in's own pieces are not wanted (one that answers true wants them too). */
+    fx(z, k, left, calm, v) { const o = FX[z.move]; return !!o && ready(o[0]) && o[1](z, k, left, calm, v) !== true; },
+    /** Does it wear this attack though its fight has a pose of its own for the while (the Alicanto spits as it drags itself)? */
+    acts: (id, move) => move === "alicanto_spit" && ready(id),
   };
 }

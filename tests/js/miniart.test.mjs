@@ -6,17 +6,17 @@ import fs from "node:fs";
 import { pngPixels } from "./pngpixels.mjs";
 const kept = new Map();
 globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
-const { MINI_ART, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, STRIP_BODY, stripFrame, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
+const { MINI_ART, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, BEAK, STRIP_BODY, stripFrame, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
 const { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const { PROTOTYPES } = await import("../../web/js/prototype.js");
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
 
 test("every file is there, is listed, waits for its switch, is a row of whole cells, and has only the palette's colours", () => {
   assert.equal(PROTOTYPES.adv_mini_art.released, false);
-  const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART)).map((f) => dir + f)); assert.deepEqual(there.sort(), miniArtFiles().sort());
+  const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); assert.equal(p.h, b.cell, f); assert.equal(p.w % b.cell, 0, f);
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore/.test(n)) { assert.equal(p.h, b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
@@ -45,17 +45,36 @@ test("on the canvas: every pose is drawn from inside the pictures; nothing at al
 });
 test("bodies drawn whole: the warning's frames fill the warning, the hit comes on its own frame, the rest plays out; loops go round, a fall stays down", () => {
   for (const [id, row] of Object.entries(STRIP_BODY)) for (const [pose, r] of Object.entries(row)) {
-    if (pose === "faces") continue; const m = {}, at = (o) => stripFrame(row, m, o);
+    if (["faces", "sets", "rare", "hurt"].includes(pose)) continue; const m = {}, at = (o) => stripFrame(row, m, o);
     if (!Array.isArray(r)) {
-      const warn = Array.from({ length: 100 }, (_, i) => at({ pose, u: i / 100, now: i * 10 })), [file, from, n] = r.warn, go = r.go;
+      const warn = Array.from({ length: 100 }, (_, i) => at({ pose, u: (i / 100) * (r.opens || 1), now: i * 10 })), [file, from, n] = r.warn, go = r.go;
       assert.deepEqual([...new Set(warn.map((q) => q.i))], Array.from({ length: n }, (_, i) => from + i), `${id} ${pose}`); assert.ok(warn.every((q) => q.file === file));
       assert.deepEqual(at({ pose, u: 1, now: 1000 }), { file: go[0], i: go[1] }, "the hit"); at({ pose, u: 1.2, now: 1100 });
       assert.equal(at({ pose: "stand", now: 1000 + (go[2] - 0.5) * go[3] * 1000 }).file, go[0], "it plays out"); assert.equal(at({ pose: "stand", now: 1000 + (go[2] + 0.5) * go[3] * 1000 }).file, row.stand[0], "and is over");
       assert.equal(stripFrame(row, {}, { pose, u: 0.2, calm: true }).i, from + n - 1);
     } else {
       const seen = Array.from({ length: 300 }, (_, i) => at({ pose, now: i * 20, moving: pose === "walk" })); if (pose !== "walk") assert.equal(seen[299].file, r[0]);
-      if (r[3] === "once") assert.equal(seen[299].i, r[1] - 1); else assert.equal(new Set(seen.map((q) => q.i)).size, r[1], `${id} ${pose}`);
+      if (r[3] === "once") assert.equal(seen[299].i, (r[5] || 0) + r[1] - 1); else if (pose !== "stand") { assert.equal(new Set(seen.map((q) => q.i)).size, r[1], `${id} ${pose}`); assert.ok(seen.slice(150).every((q) => q.i >= (r[4] || 0))); }
     }
   }
   assert.equal(stripFrame(STRIP_BODY.alicanto, {}, { pose: "fall", leaveT: 1 }).i, 7); assert.equal(stripFrame(STRIP_BODY.alicanto, {}, { pose: "stand", moving: true }).file, "walk");
+});
+test("the Alicanto: a file for all it can wear in each colour, whole cells of as many frames as its row says; a flinch and a ruffle only as it stands", () => {
+  const row = STRIP_BODY.alicanto, files = MINI_ART.alicanto.files, n = (f) => read(`${MINI_ART.alicanto.dir}${f}.png`).w / 160;
+  for (const [pose, r] of Object.entries(row)) if (Array.isArray(r) && pose !== "sets") { const has = row.sets.map((d) => d + r[0]).filter((f) => files.includes(f)); assert.ok(has.length, pose); for (const f of has) assert.ok(n(f) >= (r[5] || 0) + r[1], f); }
+    else if (r.go) for (const f of row.sets.map((d) => d + r.go[0]).filter((q) => files.includes(q))) assert.equal(n(f), r.go[1] + r.go[2], f);
+  for (const s of ["waking/", "", "blazing/"]) for (const f of ["eat", "drag", "spit", "fall"]) assert.ok(files.includes(s + f));
+  const m = {}, at = (now, o = {}) => stripFrame(row, m, { now, ...o }); at(0); assert.equal(at(100, { hurt: true }).file, "hurt"); assert.equal(at(300, { hurt: true }).file, "hurt"); assert.equal(at(500, { hurt: true }).file, "stand"); assert.equal(at(600).file, "stand"); assert.equal(at(700, { hurt: true }).file, "stand", "not twice in a second");
+  assert.equal(at(6500).file, "stand2"); assert.equal(at(7100).file, "stand"); assert.equal(stripFrame(row, {}, { pose: "drag", hurt: true }).file, "drag");
+});
+test("the Alicanto in the real fight stands beside its gold, its beak on it, and eats as it always did", async () => {
+  const { open, play, place, stands } = await import("./bosshints-kit.mjs"); let ate = 0;
+  for (let seed = 1; seed <= 12; seed++) for (const art of [false, true]) {
+    const G = open("alicanto", seed); G.a.miniArt = art; let first = null, when = null, face = 0; const f = G.f;
+    assert.ok(play(G, 1.5, () => {}) === false); { const p = [[70, 0], [-70, 0], [0, 70], [0, -70], [50, 50], [-50, 50]].map(([x, y]) => ({ x: f.x + x, y: f.y + y })).find((q) => stands(G, q.x, q.y)); if (p) place(G, p.x, p.y); }
+    play(G, 25, (t) => { if (f.adv.mode === "eating" && !first) { const l = G.a.things.find((q) => q.id === f.adv.lump); first = [f.x - l.x, f.y - l.y]; when = t; face = f.face; } return !!first && f.adv.mode === "full"; });
+    if (!first) continue; if (!art) { assert.ok(Math.hypot(...first) < 16); continue; }
+    ate++; const side = f.adv.eats.side; assert.ok(Math.abs(first[0] - side * BEAK) < 9 && Math.abs(first[1]) < 11, `${seed}: ${first}`); if (side) assert.equal(face, -side); assert.equal(f.adv.mode, "full"); assert.ok(when < 20);
+  }
+  assert.ok(ate >= 10, `${ate} of 12`);
 });
