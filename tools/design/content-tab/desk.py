@@ -23,6 +23,8 @@ try:
     feed = lambda url, title: con.execute("INSERT INTO feeds(url,title,description,created_at,uid,updated_at,language) VALUES(?,?,?,?,?,?,?)",
                                           (url, title, "Una historia corta con cada café." if url.startswith("http") else "", now, title, now, "es")).lastrowid
     pod, vids = feed("https://example.test/cafe.xml", "Café con historia"), feed("local:videos", "My videos")
+    for i in range(24):  # (somebody who follows many: they must not push the episodes down)
+        feed(f"https://example.test/{i}.xml", f"Podcast de ejemplo {i + 1}")
     sound = data / "sound.mp3"
     sound.write_bytes(b"0")
     rows = [(pod, "El café que cambió una ciudad", "done", None, None), (pod, "La carta que nunca llegó", "done", None, str(sound)),
