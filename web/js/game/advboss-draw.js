@@ -23,6 +23,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, RESTS, SCENES } from "./bossart.js";
 import { feature } from "../prototype.js";
+import { miniArt } from "./advmini-art.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
@@ -43,7 +44,7 @@ const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
 export function rigDrawer({ ctx, want }) {
   const live = new Map();   // foe id -> { rig, at, key, target, limb, dir }
-  const canvases = new WeakMap(), ART = artPlayer({ ctx, want });
+  const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm }) : null; // (the mini bosses' drawn pictures)
   let dust = [];            // { x, y, dx, up, at, big }
   const canvasOf = (p) => {
     let c = canvases.get(p);
@@ -160,6 +161,11 @@ export function rigDrawer({ ctx, want }) {
       }
     } else { e.key = null; inp.pose = "stand"; }
     if (f.hop) inp.t = 1;
+    if (MINI) {
+      ctx.save(); if (f.leaving) ctx.globalAlpha = 1 - Math.max(0, f.leaveT - 0.8) * 5; if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
+      const h = MINI.foe(f, now, { ...inp, dir: e.dir }, v); ctx.restore();
+      if (h) return h + (f.hop || 0);
+    }
     for (const ev of stepTo(rig, now / 1000, inp)) if (!calm && (ev.hard || !R.small) && !(DRAWN.witness && S.rig === "witness" && S.still.includes(ev.limb))) puff(ev.x, ev.y, ev.hard ? 10 : 3, ev.hard ? 20 : 9, now);
     if (inp.pose === "wake" && !calm && !(DRAWN.witness && S.rig === "witness") && Math.floor(now / 90) !== e.sand) { e.sand = Math.floor(now / 90); if (S.t < 0.7) dust.push({ x: f.x + (((e.sand * 37) % 50) - 25) * (R.small ? 0.6 : 1), y: f.y - (R.small ? 14 : 46) - ((e.sand * 13) % 30), up: -34, at: now, big: e.sand % 2 === 0 }); } // (sand pouring off its ledges)
     const me = v.me, dx = me ? me.x - f.x : 0, still = inp.pose === "statue" || inp.pose === "boulder" || f.leaving;
@@ -195,7 +201,7 @@ export function rigDrawer({ ctx, want }) {
   }
 
   /** The Alicanto with its light out: two pale eyes going round you, nothing else. */
-  function eyesOnly(f) { const own = f.show && RIGS[f.show.rig]; if (own && own.hidden) { own.hidden(ctx, f.show, wantsCalm()); live.delete(f.id); return true; } if (f.show && f.show.prints) { live.delete(f.id); return true; } const e = f.show && f.show.eyes; if (!e) return false; for (const dx of [-3, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(Math.round(e.x) + dx - 1, Math.round(e.y) - 38, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(e.x) + dx, Math.round(e.y) - 38, 1, 1); } live.delete(f.id); return true; }
+  function eyesOnly(f, now = 0, v = null) { if (MINI && MINI.hidden(f, now, v)) { live.delete(f.id); return true; } const own = f.show && RIGS[f.show.rig]; if (own && own.hidden) { own.hidden(ctx, f.show, wantsCalm()); live.delete(f.id); return true; } if (f.show && f.show.prints) { live.delete(f.id); return true; } const e = f.show && f.show.eyes; if (!e) return false; for (const dx of [-3, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(Math.round(e.x) + dx - 1, Math.round(e.y) - 38, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(e.x) + dx, Math.round(e.y) - 38, 1, 1); } live.delete(f.id); return true; }
 
   /** What stands in the area because of a boss: its statue asleep (or at rest), its plinth, a broken limb to read. */
   const statues = new Map();
@@ -241,7 +247,7 @@ export function rigDrawer({ ctx, want }) {
     } },
     gold_lump: { layer: "things", over(g, t, now, calm) { if (!t.first) return; for (let i = 0; i < 4; i++) { const u = calm ? 0.5 : (now / 900 + i / 4) % 1, q = Math.round(Math.sin(Math.PI * u) * (i % 2 ? 5 : 8)), x = Math.round(t.x + [-13, 9, 15, -4][i]), y = Math.round(t.y + [-8, -17, -3, -22][i]); ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }, draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
     gold_fleck: { layer: "under", draw(g, t, now) { const on = wantsCalm() || Math.floor(now / 170 + t.id * 3) % 12 < 2; ctx.fillStyle = "#9e4539"; ctx.fillRect(t.x - 1, t.y + 1, 4, 1); ctx.fillStyle = on ? "#fbff86" : "#f9c22b"; ctx.fillRect(t.x, t.y - 1, 2, 2); if (t.look !== 1) ctx.fillRect(t.x + 4, t.y + 2, 1, 1); if (t.look === 2) ctx.fillRect(t.x - 4, t.y, 2, 1); if (on) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x, t.y - 3, 1, 5); ctx.fillRect(t.x - 2, t.y - 1, 5, 1); } } }, // (the sign it is about: what it dropped on its way)
-    ...Object.fromEntries(BODIES.flatMap((b) => Object.entries(b.things)).map(([k, d]) => [k, { ...d, draw: (g, t, now, w, v) => d.draw(g, t, now, wantsCalm(), v && v.adv ? v.adv.time : 0) }])),
+    ...Object.fromEntries(BODIES.flatMap((b) => Object.entries(b.things)).map(([k, d]) => [k, { ...d, draw: (g, t, now, w, v) => (MINI && MINI.thing(k, t, v)) || d.draw(g, t, now, wantsCalm(), v && v.adv ? v.adv.time : 0) }])),
     jelly_bowl: { layer: "things", draw(g, t, now) { jellyBowl(ctx, t, wantsCalm() ? -1 : Math.floor(now / 260 + t.id)); } }, // (the Dokkaebi's sign)
     magic_hat: { layer: "things", draw(g, t, now, w, v) { magicHat(ctx, t, v && v.adv ? v.adv.time : 0, now, wantsCalm()); } },
     one_print: { layer: "under", draw(g, t, now) { onePrint(ctx, t, wantsCalm() ? -1 : Math.floor(now / 200 + t.id * 3)); } }, // (the Kui's)
@@ -389,7 +395,7 @@ export function rigDrawer({ ctx, want }) {
     }
     if (DRAWN.witness) ART.trails(now);
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
-    for (const z of v.zones || []) if (!z.waiting) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
+    for (const z of v.zones || []) if (!z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm))) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
     for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
