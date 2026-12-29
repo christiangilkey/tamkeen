@@ -44,3 +44,20 @@ b9d5d614 O escritório secreto dele!
 297248fe Acendendo potes de palavras
 710eded6 Continue de onde parou
 d4807fbf De onde você parou
+0f49b295 Abrindo os olhos de pedra
+50ee5462 Abrir os olhos · {0} cartões
+d66e5314 O escudo está ativo: responda {0} cartões para abrir os olhos de pedra.
+664c9828 Os olhos: {0} de {1} cartões
+0800451a Os olhos {0}/{1}
+b19588de A figura de pedra está no andar de cima.
+8920b374 Todos os olhos estão abertos. A figura se levanta e vai embora.
+d91438ac Encontre a figura de pedra
+607129ea Os olhos esculpidos dela estão fechados. Ela vai voltar ao pátio atrás do templo, e de lá não há volta.
+afaac9fe Os olhos esculpidos dela estão fechados. Ela vai voltar ao pátio atrás do templo, e de lá não há volta: abra os baús antes.
+d7e1f125 Vá atrás dela quando quiser!
+4e95590a Ir atrás dela
+b27763c6 Para o pátio dela!
+922257eb O pátio atrás do templo
+8248877f Ela está imóvel de novo, e a velha porta do pátio está aberta. Passe por ela.
+8e9e9c1d Passar pela porta
+539a88a4 A estrada do cânion

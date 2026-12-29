@@ -44,3 +44,20 @@ b9d5d614 El seu estudi secret!
 297248fe Encenent pots de paraules
 710eded6 Continua on ho vas deixar
 d4807fbf Des d'on ho vas deixar
+0f49b295 Obrint els ulls de pedra
+50ee5462 Obre els ulls · {0} targetes
+d66e5314 L'escut és actiu: respon {0} targetes per obrir els ulls de pedra.
+664c9828 Els ulls: {0} de {1} targetes
+0800451a Els ulls {0}/{1}
+b19588de La figura de pedra és al pis de dalt.
+8920b374 Tots els ulls són oberts. La figura s'aixeca i se'n va caminant.
+d91438ac Troba la figura de pedra
+607129ea Els seus ulls tallats són tancats. Tornarà al seu pati, darrere el temple, i d'allà no es pot tornar.
+afaac9fe Els seus ulls tallats són tancats. Tornarà al seu pati, darrere el temple, i d'allà no es pot tornar: obre abans els cofres.
+d7e1f125 Segueix-la quan vulguis!
+4e95590a Segueix-la
+b27763c6 Cap al seu pati!
+922257eb El pati darrere el temple
+8248877f Torna a estar quieta, i la vella porta del pati és oberta. Passa-hi.
+8e9e9c1d Passa per la porta
+539a88a4 El camí del canyó

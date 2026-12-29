@@ -44,3 +44,20 @@ b9d5d614 Ang iyang tago nga lawak-tun-anan!
 297248fe Gipasiga ang mga garapon sa pulong
 710eded6 Padayon kon asa ka mihunong
 d4807fbf Gikan kon asa ka mihunong
+0f49b295 Giablihan ang mga matang bato
+50ee5462 Ablihi ang mga mata · {0} ka card
+d66e5314 Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang mga matang bato.
+664c9828 Mga mata: {0} sa {1} ka card
+0800451a Mga mata {0}/{1}
+b19588de Naa sa salog sa taas ang estatwang bato.
+8920b374 Abli na ang tanang mata. Mibarog ang estatwa ug milakaw palayo.
+d91438ac Pangitaa ang estatwang bato
+607129ea Nakapiyong ang kinulit nga mga mata niini. Mopauli kini sa iyang sawang luyo sa templo, ug wala nay dalan pabalik gikan didto.
+afaac9fe Nakapiyong ang kinulit nga mga mata niini. Mopauli kini sa iyang sawang luyo sa templo, ug wala nay dalan pabalik gikan didto: ablihi una ang mga baul.
+d7e1f125 Sunda kini kon andam ka na!
+4e95590a Sunda kini
+b27763c6 Sa iyang sawang!
+922257eb Ang sawang luyo sa templo
+8248877f Wala na usab kini maglihok, ug abli ang karaang pultahan sa sawang. Agi didto.
+8e9e9c1d Agi sa pultahan
+539a88a4 Ang dalan sa pangpang

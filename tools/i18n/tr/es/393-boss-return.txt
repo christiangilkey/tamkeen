@@ -44,3 +44,20 @@ b9d5d614 ¡Su estudio secreto!
 297248fe Encendiendo tarros de palabras
 710eded6 Sigue donde lo dejaste
 d4807fbf Desde donde lo dejaste
+0f49b295 Abriendo los ojos de piedra
+50ee5462 Abrir los ojos · {0} tarjetas
+d66e5314 Hay escudo: responde {0} tarjetas para abrir los ojos de piedra.
+664c9828 Los ojos: {0} de {1} tarjetas
+0800451a Los ojos {0}/{1}
+b19588de La figura de piedra está en el piso de arriba.
+8920b374 Todos los ojos están abiertos. La figura se levanta y se va andando.
+d91438ac Busca la figura de piedra
+607129ea Sus ojos tallados están cerrados. Volverá a su patio, detrás del templo, y de allí no se puede volver.
+afaac9fe Sus ojos tallados están cerrados. Volverá a su patio, detrás del templo, y de allí no se puede volver: abre antes tus cofres.
+d7e1f125 ¡Síguela cuando estés listo!
+4e95590a Seguirla
+b27763c6 ¡A su patio!
+922257eb El patio detrás del templo
+8248877f Vuelve a estar quieta, y la vieja puerta del patio está abierta. Pasa.
+8e9e9c1d Pasar por la puerta
+539a88a4 El camino del cañón

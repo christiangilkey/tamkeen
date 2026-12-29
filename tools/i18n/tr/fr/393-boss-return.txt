@@ -44,3 +44,20 @@ b9d5d614 Son cabinet secret !
 297248fe Allumage des bocaux à mots
 710eded6 Reprendre là où tu t'es arrêté
 d4807fbf Là où tu t'es arrêté
+0f49b295 Ouvrir les yeux de pierre
+50ee5462 Ouvrir les yeux · {0} cartes
+d66e5314 Bouclier levé : réponds à {0} cartes pour ouvrir les yeux de pierre.
+664c9828 Les yeux : {0} cartes sur {1}
+0800451a Les yeux {0}/{1}
+b19588de La statue de pierre est à l'étage du dessus.
+8920b374 Tous les yeux sont ouverts. La statue se lève et s'en va.
+d91438ac Trouve la statue de pierre
+607129ea Ses yeux sculptés sont fermés. Elle rentrera dans sa cour, derrière le temple, et on n'en revient pas.
+afaac9fe Ses yeux sculptés sont fermés. Elle rentrera dans sa cour, derrière le temple, et on n'en revient pas : ouvre d'abord tes coffres.
+d7e1f125 Suis-la quand tu veux !
+4e95590a La suivre
+b27763c6 Dans sa cour !
+922257eb La cour derrière le temple
+8248877f Elle ne bouge plus, et la vieille porte de la cour est ouverte. Passe-la.
+8e9e9c1d Passer la porte
+539a88a4 La route du canyon

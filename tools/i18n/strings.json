@@ -30625,6 +30625,91 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "0f49b295",
+  "k": "Opening the stone eyes",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b19588de",
+  "k": "The stone figure is on the floor above.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "50ee5462",
+  "k": "Open the eyes · {0} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d66e5314",
+  "k": "The shield is up: answer {0} cards to open the stone eyes.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "664c9828",
+  "k": "The eyes: {0} of {1} cards",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "0800451a",
+  "k": "The eyes {0}/{1}",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8920b374",
+  "k": "Every eye is open. The figure gets up and walks away.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d91438ac",
+  "k": "Find the stone figure",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "607129ea",
+  "k": "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "afaac9fe",
+  "k": "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there: open your chests first.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "d7e1f125",
+  "k": "Follow it when you're ready!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "4e95590a",
+  "k": "Follow it",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "b27763c6",
+  "k": "Into its court!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "922257eb",
+  "k": "The court behind the temple",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8248877f",
+  "k": "It stands still again, and the court's old door is open. Go through.",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "8e9e9c1d",
+  "k": "Go through the door",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "539a88a4",
+  "k": "The canyon road",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "b53351fa",
   "k": "Plain papyrus",
   "f": "web/js/game/cardbacks.js"

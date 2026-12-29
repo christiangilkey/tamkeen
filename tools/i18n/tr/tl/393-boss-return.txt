@@ -44,3 +44,20 @@ b9d5d614 Ang lihim niyang silid-aralan!
 297248fe Pinapailaw ang mga garapon ng salita
 710eded6 Magpatuloy kung saan ka huminto
 d4807fbf Mula kung saan ka huminto
+0f49b295 Binubuksan ang mga matang bato
+50ee5462 Buksan ang mga mata · {0} card
+d66e5314 Nakataas ang kalasag: sumagot ng {0} card para buksan ang mga matang bato.
+664c9828 Mga mata: {0} sa {1} card
+0800451a Mga mata {0}/{1}
+b19588de Nasa palapag sa itaas ang rebultong bato.
+8920b374 Bukas na ang lahat ng mata. Tumayo ang rebulto at lumakad palayo.
+d91438ac Hanapin ang rebultong bato
+607129ea Nakapikit ang mga inukit nitong mata. Uuwi ito sa patyo nito sa likod ng templo, at wala nang daan pabalik mula roon.
+afaac9fe Nakapikit ang mga inukit nitong mata. Uuwi ito sa patyo nito sa likod ng templo, at wala nang daan pabalik mula roon: buksan muna ang mga baul.
+d7e1f125 Sundan ito kapag handa ka na!
+4e95590a Sundan ito
+b27763c6 Sa patyo nito!
+922257eb Ang patyo sa likod ng templo
+8248877f Hindi na ulit ito gumagalaw, at bukas ang lumang pinto ng patyo. Dumaan doon.
+8e9e9c1d Dumaan sa pinto
+539a88a4 Ang daan sa bangin

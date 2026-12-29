@@ -266,7 +266,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
-  if (places && !map && !laid) PL.begin(a, GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (places && !map && (!laid || bossesNew)) PL.begin(a, GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
 }
@@ -2886,6 +2886,7 @@ export function toBoss(a, { hp = [], quiet = 3, door = false, mini = null } = {}
     p.seen = seen; p.skip = false;
     if (!done()) { if (!(door && p.state === "arena")) return false; } // (one of the two that come for the player: no door to stand before)
   }
+  if (door && a.place && a.place.guide) { const q = beside({ x: a.place.mouth.x, y: a.place.mouth.y + 30 }, 0); if (q) placeApi(a).moveMe(q); } // (it walked off: beside where it went)
   settle(a, { hp: share, quiet });
   fightAgain(a);
   a.fired = ev.filter((e) => ["guardian", "place-fight", "place-ready"].includes(e.kind));

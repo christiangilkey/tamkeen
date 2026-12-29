@@ -121,6 +121,11 @@ export const WAYS = {
     if (!off) rideCart(g, x + (still() || !k ? 0 : R(Math.sin(now / 45) * k * 1.2)), y + 4, now, want); // (it shakes harder with every card)
     if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
+  /** The figure itself is drawn as the monument it is (advboss-draw.js stone_guide): here its eyes, one opening with every card. */
+  stone_eyes(g, t, now, want, more) {
+    const p = more && more.adv && more.adv.place; if (!p || p.crossed || !p.guide) return;
+    if (!p.open && p.state !== "enter" && near(more, t)) ring(g, R(t.x), R(t.y) + 6, now, 48);
+  },
   /** The great shelf: a jar lights with every card. Sliding and open it lies under whoever walks in (lookGround). */
   jar_shelf(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
@@ -295,7 +300,10 @@ function rise(g, r, now, want) {
 const day = (g, x, y, up, col) => { const sh = g.createLinearGradient(0, y - 74, 0, y + 12); sh.addColorStop(0, rgba(col, 0)); sh.addColorStop(0.4, rgba(col, 0.55 * up)); sh.addColorStop(1, rgba(col, 0.08 * up)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 16, y - 74); g.lineTo(x + 16, y - 74); g.lineTo(x + 32, y + 10); g.lineTo(x - 32, y + 10); g.closePath(); g.fill(); glow(g, x, y - 12, 54, col, 0.45 * up); };
 const came = (t, more, s = 1.2) => (still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / s) : 1);
 /** The ways out, by PLACES out.look. */
+/** Cíbola's old door (things/sealed_door.png: 48 by 48 a look, shut, sockets lighting, open). */
+const oldDoor = (g, x, y, open, want) => { const img = want("adventure/things/sealed_door.png"); if (img) g.drawImage(img, open ? 240 : 0, 0, 48, 48, R(x) - 24, R(y) - 44, 48, 48); };
 export const OUTS = {
+  court_door(g, t, now, want, more) { const x = R(t.x), y = R(t.y) + 8; if (more && more.adv && more.adv.place && more.adv.place.climb) return; oldDoor(g, x, y, true, want); glow(g, x, y - 16, 40, GLOWC, 0.5); if (near(more, t)) ring(g, x, y + 6, now, 26); },
   /** The wood has opened: daylight at the end of a real path. */
   true_path(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86");
@@ -363,6 +371,7 @@ function raft(g, x, y, now, want, a = 1) {
 }
 /** What one came out of, on the road, by PLACES road.from. */
 export const FROMS = {
+  court_door(g, t, now, want) { oldDoor(g, t.x, R(t.y) + 8, true, want); },
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
   crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; const own = want(LOOK_ART.crater.file); if (own) g.drawImage(cooled(own), x - 64, y - 95); else cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
@@ -393,6 +402,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.id === "crater_heart") cracks(g, p.room, now, p.state !== "arena" && p.state !== "enter");
   if (p.enter === "cart" && p.down && p.state === "enter" && !still()) { g.save(); g.globalAlpha *= clamp((ENTER.end - p.t) / 0.3); rideCart(g, ...ridden(p), now, want, true); g.restore(); } // (it goes with the drawing)
   if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
+  else if (p.room && p.room.courtDoor) { if (p.state !== "won" || p.climb) oldDoor(g, p.room.courtDoor.x, p.room.courtDoor.y, !!p.climb, want); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
@@ -550,6 +560,11 @@ export const OVERS = {
   shelf(g, v, p, now, all) {
     if (!p.down) glow(g, v.me.x, v.me.y - 20, 60 + 190 * clamp((p.t - 0.5) / 0.9), "#fbb954", 0.7 * clamp((p.t - 0.4) / 0.6));
     all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.55) : clamp((p.t - 1.1) / 0.42), "#fbb954");
+  },
+  /** After it, round the temple: its dust, and the dark between the rocks. */
+  follow(g, v, p, now, all) {
+    const m = v.me; if (!p.down) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = clamp((p.t - 0.35) / 1.1); soft(g, m.x + Math.cos(a) * (70 - 30 * q), m.y - 10 + Math.sin(a) * 40, 16 + (i % 4) * 7, i % 2 ? "#b33831" : "#cd683d", 0.4 * q); }
+    all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.5) : clamp((p.t - 1.05) / 0.45), "#45293f");
   },
   gate(g, v, p, now, all) { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.3) : clamp((p.t - 1.2) / 0.36), INK); },
   lamp(g, v, p, now, all, open) {

@@ -17,6 +17,7 @@ import KARKADANN from "./advmini-karkadann.js";
 import BLUECAP from "./advmini-bluecap.js";
 import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
+import { LEAVES } from "./bossplaces.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
@@ -200,6 +201,14 @@ export function rigDrawer({ ctx, want }) {
   const statues = new Map();
   const plinth = () => { const k = "plinth"; let p = statues.get(k); if (!p) { p = temple(block({ w: 88, h: 20, top: 11, seed: 83, steps: [[8, 10], [0, 10]] })); statues.set(k, p); } return p; };
   const slab = (t) => { if (!piece("plinth", 0, 96, 48, 48, 26, t.x, t.y)) blit(plinth(), t.x, t.y + 9); };
+  /** Ten eyes cut into the stack, shut but for `n` of them: in the order they open, two and two, from below. */
+  const EYES = [[-10, -22], [10, -22], [0, -31], [-12, -41], [12, -41], [0, -50], [-9, -60], [9, -60], [-7, -74], [7, -74]];
+  const eyes = (x, y, n, now, calm) => EYES.forEach(([dx, dy], i) => {
+    const X = Math.round(x) + dx, Y = Math.round(y) + dy;
+    if (i >= n) { ctx.fillStyle = "#45293f"; ctx.fillRect(X - 4, Y, 9, 1); ctx.fillRect(X - 2, Y + 1, 5, 1); return; }
+    const l = ctx.createRadialGradient(X, Y, 1, X, Y, 11); l.addColorStop(0, rgba("#fbb954", calm ? 0.5 : 0.42 + 0.12 * Math.sin(now / 400 + i))); l.addColorStop(1, rgba("#fbb954", 0)); ctx.fillStyle = l; ctx.fillRect(X - 11, Y - 11, 22, 22);
+    ctx.fillStyle = "#2e222f"; ctx.fillRect(X - 5, Y - 2, 11, 5); ctx.fillStyle = "#fbb954"; ctx.fillRect(X - 4, Y - 1, 9, 3); ctx.fillStyle = "#fbff86"; ctx.fillRect(X - 2, Y - 2, 5, 5); ctx.fillStyle = "#6e2727"; ctx.fillRect(X, Y - 1, 1, 3);
+  });
   const THINGS = {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {
       if (t.from && v && v.adv && v.adv.time < t.from) return; // (the witness itself is still folding up there)
@@ -209,6 +218,26 @@ export function rigDrawer({ ctx, want }) {
       if (!t.from) slab(t);
       paint(rig, RIGS.witness, { lit: false, turn: 0, bowed: !!t.peace, gold: t.peace ? { fl: 4, fr: 4 } : null });
       if (t.peace) { cutLight(rig, { still: ["bl", "br", "fl", "fr"] }, 9, true); if (t.word) wordAt(t.word, t.x, t.y - 9, 50, 15, GOLD_LIT); } // (listened to: the last word stays on its chest)
+    } },
+    /** The figure at the temple's door as the way in to its own court (bossplaces.js stone_witness): an eye opens with every card;
+     * then it gets up, walks off round the temple, and leaves its tracks. */
+    stone_guide: { layer: "things", draw(g, t, now, w, v) {
+      const p = v && v.adv && v.adv.place; if (!p || p.crossed || !p.guide) return;
+      askAll();
+      const { from, to } = p.guide, on = p.open || p.state === "enter", o = p.state === "enter" ? LEAVES.off : on ? p.o : 0, k = clamp01((o - LEAVES.up) / (LEAVES.off - LEAVES.up)), calm = wantsCalm();
+      const x = from.x + (to.x - from.x) * Math.min(1, k * 1.15), y = from.y + (to.y - from.y) * Math.max(0, k * 1.3 - 0.3);
+      slab({ x: from.x, y: from.y });
+      if (on && k > 0) for (let i = 1; i < 11; i++) { const q = i / 11; if (q > k) break; const tx = from.x + (to.x - from.x) * Math.min(1, q * 1.15), ty = from.y + (to.y - from.y) * Math.max(0, q * 1.3 - 0.3); ctx.fillStyle = "rgba(69, 41, 63, 0.5)"; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(Math.round(tx), Math.round(ty) + s * 13 + (i % 2) * 4, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); } }
+      if (k >= 1) return;
+      let rig = statues.get(t.id);
+      if (!rig) { rig = newRig(RIGS.witness.def, { x: from.x, y: from.y, pose: "statue" }); statues.set(t.id, rig); }
+      const pose = !on || o < LEAVES.wake ? "statue" : o < LEAVES.up ? "wake" : "stand";
+      for (const ev of stepTo(rig, now / 1000, { x, y, calm, pose, t: clamp01((o - LEAVES.wake) / (LEAVES.up - LEAVES.wake)), side: -1 })) if (!calm && ev.hard) puff(ev.x, ev.y, 6, 14, now);
+      ctx.save(); if (k > 0.8) ctx.globalAlpha *= (1 - k) / 0.2;
+      if (pose !== "statue") shade(x, y, 40, 10);
+      paint(rig, RIGS.witness, { lit: on, turn: 0, bowed: false });
+      if (pose === "statue") eyes(x, y, Math.round((10 * p.got) / Math.max(1, p.need)), now, calm);
+      ctx.restore();
     } },
     gold_lump: { layer: "things", over(g, t, now, calm) { if (!t.first) return; for (let i = 0; i < 4; i++) { const u = calm ? 0.5 : (now / 900 + i / 4) % 1, q = Math.round(Math.sin(Math.PI * u) * (i % 2 ? 5 : 8)), x = Math.round(t.x + [-13, 9, 15, -4][i]), y = Math.round(t.y + [-8, -17, -3, -22][i]); ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }, draw(g, t, now) { if (!t.eaten) { ctx.fillStyle = "rgba(249, 194, 43, .14)"; ctx.beginPath(); ctx.ellipse(t.x, t.y, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); } blit(goldLump(t.eaten), t.x, t.y); if (!t.eaten && (wantsCalm() || Math.floor(now / 160 + t.id * 5) % 14 === 0)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x - 3, t.y - 10, 1, 3); ctx.fillRect(t.x - 4, t.y - 9, 3, 1); } } },
     gold_fleck: { layer: "under", draw(g, t, now) { const on = wantsCalm() || Math.floor(now / 170 + t.id * 3) % 12 < 2; ctx.fillStyle = "#9e4539"; ctx.fillRect(t.x - 1, t.y + 1, 4, 1); ctx.fillStyle = on ? "#fbff86" : "#f9c22b"; ctx.fillRect(t.x, t.y - 1, 2, 2); if (t.look !== 1) ctx.fillRect(t.x + 4, t.y + 2, 1, 1); if (t.look === 2) ctx.fillRect(t.x - 4, t.y, 2, 1); if (on) { ctx.fillStyle = "#ffffff"; ctx.fillRect(t.x, t.y - 3, 1, 5); ctx.fillRect(t.x - 2, t.y - 1, 5, 1); } } }, // (the sign it is about: what it dropped on its way)

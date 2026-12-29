@@ -44,3 +44,20 @@ b9d5d614 Sein geheimes Arbeitszimmer!
 297248fe Wörtergläser leuchten auf
 710eded6 Weiter, wo du aufgehört hast
 d4807fbf Von da, wo du aufgehört hast
+0f49b295 Die Steinaugen öffnen
+50ee5462 Augen öffnen · {0} Karten
+d66e5314 Der Schild ist aktiv: Beantworte {0} Karten, um die Steinaugen zu öffnen.
+664c9828 Die Augen: {0} von {1} Karten
+0800451a Die Augen {0}/{1}
+b19588de Die Steinfigur ist ein Stockwerk höher.
+8920b374 Alle Augen sind offen. Die Figur steht auf und geht davon.
+d91438ac Finde die Steinfigur
+607129ea Ihre gemeißelten Augen sind zu. Sie wird heim in ihren Hof hinter dem Tempel gehen, und von dort führt kein Weg zurück.
+afaac9fe Ihre gemeißelten Augen sind zu. Sie wird heim in ihren Hof hinter dem Tempel gehen, und von dort führt kein Weg zurück: Öffne erst deine Truhen.
+d7e1f125 Folge ihr, wenn du bereit bist!
+4e95590a Ihr folgen
+b27763c6 In ihren Hof!
+922257eb Der Hof hinter dem Tempel
+8248877f Sie steht wieder still, und die alte Hoftür ist offen. Geh hindurch.
+8e9e9c1d Durch die Tür gehen
+539a88a4 Die Straße durch die Schlucht

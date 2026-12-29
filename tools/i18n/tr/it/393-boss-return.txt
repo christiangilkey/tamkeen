@@ -44,3 +44,20 @@ b9d5d614 Il suo studio segreto!
 297248fe Accendendo barattoli di parole
 710eded6 Continua da dove eri rimasto
 d4807fbf Da dove eri rimasto
+0f49b295 Aprendo gli occhi di pietra
+50ee5462 Apri gli occhi · {0} carte
+d66e5314 Lo scudo è attivo: rispondi a {0} carte per aprire gli occhi di pietra.
+664c9828 Gli occhi: {0} carte su {1}
+0800451a Gli occhi {0}/{1}
+b19588de La figura di pietra è al piano di sopra.
+8920b374 Tutti gli occhi sono aperti. La figura si alza e se ne va.
+d91438ac Trova la figura di pietra
+607129ea I suoi occhi scolpiti sono chiusi. Tornerà nel suo cortile dietro il tempio, e da lì non si torna indietro.
+afaac9fe I suoi occhi scolpiti sono chiusi. Tornerà nel suo cortile dietro il tempio, e da lì non si torna indietro: apri prima i forzieri.
+d7e1f125 Seguila quando vuoi!
+4e95590a Seguila
+b27763c6 Nel suo cortile!
+922257eb Il cortile dietro il tempio
+8248877f È di nuovo immobile, e la vecchia porta del cortile è aperta. Attraversala.
+8e9e9c1d Attraversa la porta
+539a88a4 La strada del canyon
