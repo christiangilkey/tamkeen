@@ -1002,6 +1002,7 @@ export function runLiveBattle(setup, vocab) {
     drawStanding();
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
+    if (ADVDRAW) isleMark(now);
     drawEffects(now, dt);
     if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
@@ -1501,7 +1502,7 @@ export function runLiveBattle(setup, vocab) {
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
-    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle"); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
     mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
@@ -1578,9 +1579,24 @@ export function runLiveBattle(setup, vocab) {
 
   /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
+  /** On the leviathan's island (prototype adv_leviathan_island) the view leans to where it is under the water, so that both are seen. */
+  function isleEye() {
+    const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.tide && q.boss && !q.leaving && (q.show.isle || q.show.leap)); if (!f || !(v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle")) return null;
+    const m = MD ? MD.eye(v.me) : v.me, to = calm() ? v.adv.place.room : f, lean = (d, most) => Math.max(-most, Math.min(most, d * 0.5));
+    return { x: m.x + lean(to.x - m.x, viewport.w / 2 - 44), y: m.y + lean(to.y - m.y, viewport.h / 2 - 80) };
+  }
+  /** Where it will come up, when that is outside the picture: a small lantern at the edge, pointing there. */
+  function isleMark(now) {
+    const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.isle && q.show.isle.part === "tell"); if (!f) return;
+    const at = f.show.isle, x0 = drawn.x + 14, y0 = drawn.y + 14, x1 = drawn.x + viewport.w - 14, y1 = drawn.y + viewport.h - 14, x = Math.round(Math.max(x0, Math.min(x1, at.x))), y = Math.round(Math.max(y0, Math.min(y1, at.y)));
+    if (Math.hypot(at.x - x, at.y - y) < 20) return;
+    const r = calm() || Math.floor(now / 250) % 2 ? 5 : 4, dx = Math.sign(Math.round((at.x - x) / 20)), dy = dx ? 0 : Math.sign(at.y - y);
+    for (const [q, col] of [[r + 1, "#2e222f"], [r, "#f79617"], [r - 2, "#f9c22b"]]) { ctx.fillStyle = col; for (let i = -q; i <= q; i++) { const w = Math.floor(Math.sqrt(q * q - i * i)); ctx.fillRect(x - w, y + i, w * 2 + 1, 1); } }
+    ctx.fillStyle = "#f9c22b"; for (let i = 0; i < 4; i++) { const n = 3 - i; if (dx) ctx.fillRect(x + dx * (r + 3 + i), y - n, 1, n * 2 + 1); else ctx.fillRect(x - n, y + dy * (r + 3 + i), n * 2 + 1, 1); }
+  }
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
-    const me = (v.adv && v.adv.place && v.adv.place.eye) || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
