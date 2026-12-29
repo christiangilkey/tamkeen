@@ -284,7 +284,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       <div class="rv-progress" role="progressbar" aria-label="Session progress"><i></i></div>
       <span class="rv-clock" role="timer" title="Time in this session" aria-label="Time in this session" hidden>${ICON.clock}<span>0:00</span></span>
       <span class="rv-left" translate="no"></span>
-      ${keepGoing ? `<button type="button" class="rv-newwords" hidden>${t("New words")}</button>` : ""}
+      ${keepGoing ? `<button type="button" class="rv-newwords" hidden>${t("Other cards")}</button>` : ""}
       <button type="button" class="rv-streak" title="Luck" aria-label="Luck" translate="no" hidden></button>
       <button type="button" class="rv-undo" title="Take back the last answer (Z)" aria-label="Undo the last answer" disabled>${ICON.undo}</button>
       <button type="button" class="rv-gear" title="Reviewer settings" aria-label="Reviewer settings">${ICON.gear}</button>
@@ -1899,8 +1899,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** (a goal set from the end screen: it comes back with it) */
   const goalSet = () => { if (!closed && panel.querySelector(".rv-finish")) finishInGame(); };
-  /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "New
-   *  words" while practising, and whenever there is nothing to practise. */
+  /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "Other
+   *  cards" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
     const today = dayNumber(), canPlay = Boolean(keepGoing.next(cards, log)), empty = !allWords.length;
     const aim = goalToday(allWords, log), all = [...new Set([...words, ...allWords])], started = plan([], cards, today, perDay).startedToday;
