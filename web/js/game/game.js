@@ -336,7 +336,7 @@ export function trackStudy(mode, active, source = null, dli = mode) {
   const timer = setInterval(() => {
     if (appAway() || !active()) return; // (asked afresh, game/away.js: a phone stuck on "hidden" counted no study time)
     if (dli) noteStudy(dli, 5);
-    if (paid) reward({ type: "study", seconds: 5, mode });
+    if (paid) reward({ type: "study", seconds: 5, mode, ...(dli === null ? { cards: true } : {}) }); // (`cards`: time on flashcards)
   }, 5000);
   return () => clearInterval(timer);
 }

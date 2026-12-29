@@ -280,6 +280,18 @@ export function plan(words, cards, today, newPerDay = NEW_PER_DAY) {
   return { due, fresh: unseen.slice(0, allowance), waiting: unseen.length, startedToday };
 }
 
+/** The day's cards for a first egg (prototype first_egg: `need`, game/firstegg.js cardsLeft): the first `need` there are, and how
+ * many new words that takes past the day's allowance (`extra`), so the number the box on Games promises is always there. */
+export function eggCards(words, log, need, { today, perDay = NEW_PER_DAY } = {}) {
+  const cards = states(log);
+  const p = plan(words, cards, today, perDay);
+  const extra = Math.max(0, Math.min(p.waiting - p.fresh.length, need - p.due.length - p.fresh.length));
+  // (`over`: the words already started today may be past the allowance: what must be added for `extra` to come)
+  const over = extra ? Math.max(0, p.startedToday - perDay) : 0;
+  const all = extra ? plan(words, cards, today, perDay + over + extra) : p;
+  return { cards: [...all.due, ...all.fresh].slice(0, need), extra: extra + over };
+}
+
 /** One session's order: the due words with the new ones spread evenly among them; important ones first. */
 export function queue(due, fresh) {
   const imp = (v) => Boolean(v && v.important);

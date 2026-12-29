@@ -7,6 +7,7 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
+import { eggLocked } from "./firstegg-ui.js";
 import { onlineStatus } from "../onlineage.js";
 import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
@@ -33,6 +34,7 @@ const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));
 
 /** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
 function notReady(game, vocab) {
+  if (eggLocked()) return t("Hatch your egg first"); // (prototype first_egg)
   if (vocab.length < BATTLE_UNLOCK_WORDS) return t("Battles unlock at {0} saved words. You have {1}.", BATTLE_UNLOCK_WORDS, vocab.length);
   if (!pickQuestion(game, raidWords(vocab))) return t("Your words need meanings before they can be asked. Fill some in on the Vocab page.");
   if (!publicProfile(game, null).team.length) return t("You need a hatched creature in your team to battle.");

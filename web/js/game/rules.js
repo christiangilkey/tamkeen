@@ -12,6 +12,7 @@
 import { beastOf, bodyHue, featCount, formOf, isGrown, newGenome, rng, stageOf, weightedPick } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feature } from "../prototype.js";
+import { LIST_FILLS, CARD_FILLS, eggFirst, fillEgg } from "./firstegg.js"; // (its rules; the two files use each other only inside functions)
 import { BADGES, CATALOG, FEATS, SHOP_MOVES, TYPES, VARIANTS, WEEKLY_RULES, canWear, eggCanWear, featVariant, itemById, prizeOf } from "./data.js";
 import { LEADERS } from "./gyms.js";
 import { cleanName, isType } from "./remote.js";
@@ -327,14 +328,16 @@ function grant(state, tag) {
 
 /** Give XP to the player and the creature in the habitat. Returns the stage it reached, if it
  * changed: "hatchling", "juvenile", or "grown" (fully grown: it pays FULLY_GROWN_COINS and leaves
- * a new egg, once). */
-function grow(state, xp, trait) {
+ * a new egg, once). `egg`: what it gives a player's first egg instead (prototype first_egg: firstegg.js), when that
+ * isn't the XP itself. */
+function grow(state, xp, trait, egg = null) {
   const c = state.creature;
   state.xp += xp;
   state.day.xp += xp;
   const before = formOf(c).id;
   const stew = state.farm && state.farm.buffs && state.farm.buffs.stew === dayKey() ? 1.5 : 1; // (a Growing stew today: the farm's Cookbook)
-  c.growth = Math.min(1, c.growth + (xp * stew) / ADULT_XP);
+  if (feature("first_egg") && eggFirst(state)) fillEgg(c, egg === null ? xp * stew : egg);
+  else c.growth = Math.min(1, c.growth + (xp * stew) / ADULT_XP);
   // An egg in the incubator grows at half speed alongside, until it hatches.
   if (state.incubating != null) {
     const egg = state.roster.find((g) => g.seed === state.incubating && g !== c);
@@ -510,7 +513,7 @@ function payBoth(state) {
  *   {type, xp, tier, item, combo, stage, levelUp, goalDone, badges}  (+ base, mult for a word)
  * Events: {type: "word", key}            a word was looked up (key identifies the word)
  *         {type: "save"}                 a word was saved to vocab
- *         {type: "study", seconds, mode, source} time spent listening ("listen") or reading ("read");
+ *         {type: "study", seconds, mode, source, cards} time spent listening ("listen") or reading ("read"; `cards`: on flashcards);
  *                                        `source` "youtube" earns nothing (UNPAID_TIME)
  *         {type: "review", cleared, fresh} a card was answered in the vocab reviewer (`cleared`: none is left due; `fresh`: its first answer ever)
  *         {type: "grammar", key, right, of, first}  a grammar lesson's practice was finished (`first`: never
@@ -572,7 +575,8 @@ export function earn(state, event, ctx = {}) {
     const goal = (feature("one_streak") ? 10 : state.goal) * 60;
     const rate = before < goal ? 0.25 : before < goal * 3 ? 0.08 : 0;
     out.xp = Math.round(seconds * rate);
-    out.stage = grow(state, out.xp, event.mode === "read" ? "reader" : "listener");
+    // (the time spent on the cards themselves gives a first egg nothing more: each card fills its own share)
+    out.stage = grow(state, out.xp, event.mode === "read" ? "reader" : "listener", event.cards ? 0 : null);
     if (!day.done && day.seconds >= goal && !feature("one_streak")) { // (one streak: finishing the flashcards pays the day, flameDay)
       reachGoal(state, now, out);
     }
@@ -596,8 +600,9 @@ export function earn(state, event, ctx = {}) {
     const clearedNow = Boolean(event.cleared) && !day.cardsCleared && day.cards >= REVIEW_CLEAR_CARDS;
     if (clearedNow) day.cardsCleared = true;
     out.cleared = clearedNow;
-    if (!out.xp && !clearedNow) return onlyColouring(state, out, now);
-    if (out.xp) out.stage = grow(state, out.xp, "collector");
+    const first = feature("first_egg") && eggFirst(state); // (each card fills the same share of a first egg, whatever it rolled)
+    if (!out.xp && !clearedNow && !first) return onlyColouring(state, out, now);
+    if (out.xp || first) out.stage = grow(state, out.xp, "collector", CARD_FILLS);
     const both = clearedNow ? payBoth(state) : null; // the cards were the second half of the day's pair
     if (both) { out.both = both; out.xp += both.xp; out.stage = out.stage || both.stage; }
   } else if (event.type === "grammar") {
@@ -654,7 +659,8 @@ export function earn(state, event, ctx = {}) {
     out.tier = paid >= 10 ? "lucky" : "common"; // (a whole unit gets the bigger fountain)
     out.xp = Math.round(paid * BASICS_XP * boost(state, now));
     state.stats.basics = (state.stats.basics || 0) + paid;
-    out.stage = grow(state, out.xp, "collector");
+    // (a list never hatches a first egg: it fills it as far as LIST_FILLS, the rest is flashcards)
+    out.stage = grow(state, out.xp, "collector", Math.max(0, Math.min(out.xp, LIST_FILLS - state.creature.growth * ADULT_XP)));
   } else if (event.type === "conversation") {
     // A conversation finished in Content → Conversation (prototype conversations_v2; the owner, 2026-11-29: "a
     // little XP", earned by studying): each conversation pays once, only after three replies or more (real

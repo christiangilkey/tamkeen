@@ -5,9 +5,11 @@
 import { api, toast } from "../app.js";
 import { askName } from "../components/modal.js";
 import { t } from "../i18n.js";
-import { loadLog, openReview } from "../pages/review.js";
+import { loadLog, newPerDay, openReview } from "../pages/review.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
+import { eggCards } from "./deck.js";
+import { dayNumber } from "./fsrs.js";
 import { sortFolders } from "./vocabedit.js";
 
 /** Run `fn` once the closed reviewer's own step in the browser's history is gone (it goes a moment later, and would
@@ -25,8 +27,9 @@ function backHere(page, fn) {
   setTimeout(run, 400); // (closed by the phone's Back button: that step is gone already)
 }
 
-/** Open them. `onClose`: run when they are closed and this page is in front again. Resolves to the reviewer's handle, or null when it couldn't open (said in a toast). */
-export async function reviewHere({ onClose = null } = {}) {
+/** Open them. `egg`: () => how many flashcards a first egg still needs (0: hatched): only those are laid out, and the
+ * cards close by themselves once it hatches, back to the page under them. `onClose`: run when they are closed and this page is in front again. Resolves to the reviewer's handle, or null when it couldn't open (said in a toast). */
+export async function reviewHere({ onClose = null, egg = null } = {}) {
   let words, log, folders;
   try {
     [words, log, folders] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]);
@@ -37,8 +40,19 @@ export async function reviewHere({ onClose = null } = {}) {
   folders = sortFolders(folders);
   const player = snippetPlayer();
   const page = location.hash;
-  return openReview({
-    words, allWords: words, log, playSnippet: player.playSnippet, say: cardSayer(player.playSnippet),
+  const some = egg && egg() > 0 ? eggCards(words, log, egg(), { today: dayNumber(), perDay: newPerDay() }) : null;
+  let ending = 0;
+  const hatched = () => { // (the last card flies off, and a big find has its moment, before they close)
+    if (ending || egg() > 0) return;
+    const by = Date.now() + 8000;
+    ending = setInterval(() => {
+      if (document.querySelector(".rv .loot") && Date.now() < by) return;
+      clearInterval(ending);
+      if (view) view.close();
+    }, 1100);
+  };
+  const view = openReview({
+    words: some ? some.cards : words, allWords: words, log, extraNew: some ? some.extra : 0, onAnswer: some ? hatched : null, playSnippet: player.playSnippet, say: cardSayer(player.playSnippet),
     stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
     onDelete: (v) => { const i = words.indexOf(v); if (i >= 0) words.splice(i, 1); },
     folders: () => folders,
@@ -63,4 +77,5 @@ export async function reviewHere({ onClose = null } = {}) {
     },
     onClose: () => { try { player.stop(); } catch { /* nothing playing */ } if (onClose) backHere(page, onClose); },
   });
+  return view;
 }

@@ -116,12 +116,13 @@ async function thanks({ course, words, cards, audio }, anchor) {
 /**
  * The button, with room under it for the line that says why nothing was added.
  *   cls        the button's own look on this screen ("primary", "rv-get", "game-cta")
+ *   text       other words on it ("" for "Start with the 50 most common words")
  *   onStart    (cards) => …: there are words now; the screen goes on with them
  *   leave      (hash) => …: go to another page (Vocab when there is no list, a DLI student's course), closing this screen
  *   onVocab    this is the Vocab page already: no "Open Vocab" button
  *   onNone     there is no list for this language (the Vocab page gives "Add words" its colour back)
  */
-export function startWords({ cls = "primary", onStart, leave = (hash) => { location.hash = hash; }, onVocab = false, onNone = () => {} }) {
+export function startWords({ cls = "primary", text = "", onStart, leave = (hash) => { location.hash = hash; }, onVocab = false, onNone = () => {} }) {
   const el = h(`<div class="start-words">
     <button type="button" class="${cls} start-words-go"></button>
     <p class="start-words-note" role="status" hidden></p>
@@ -134,12 +135,13 @@ export function startWords({ cls = "primary", onStart, leave = (hash) => { locat
     return el;
   }
   const label = t("Start with the 50 most common words");
-  go.textContent = label;
+  const name = text || label;
+  go.textContent = name;
 
   const say = (state) => {
     note.textContent = startNote(state, studyLanguage());
     note.hidden = !note.textContent;
-    if (state !== "none") { go.textContent = state ? t("Try again") : label; return; }
+    if (state !== "none") { go.textContent = state ? t("Try again") : name; return; }
     onNone();
     if (!onVocab) { go.textContent = t("Open Vocab"); go.onclick = () => leave("#/vocab"); } else go.hidden = true;
   };
@@ -153,7 +155,7 @@ export function startWords({ cls = "primary", onStart, leave = (hash) => { locat
     go.disabled = false;
     go.removeAttribute("aria-busy");
     if (r.state !== "added" && r.state !== "have") { say(r.state); return; }
-    go.textContent = label;
+    go.textContent = name;
     if (r.state === "added") await thanks(r, go.isConnected ? go : null); // (its XP first: it can hatch the egg a battle needs)
     window.dispatchEvent(new CustomEvent(ADDED_EVENT));
     onStart(r.cards);

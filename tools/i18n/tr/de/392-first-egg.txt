@@ -1,0 +1,22 @@
+# The first egg's box and its locks (game/firstegg-ui.js), 2026-12-29
+1ad4afa3	Brüte zuerst dein Ei aus
+5735fabf	Dein Ei schlüpft gleich
+ba865e57	Karteikarten lernen
+6bda84f0	Lerne Wörter, damit dein Ei schlüpft
+bc78efb0	Lerne Karten, damit dein Ei schlüpft
+24f28483	Speichere Wörter, damit dein Ei schlüpft
+2275b61f	Etwas zum Lesen finden
+d5ab38be	Dein Ei schlüpft, wenn du lernst
+2512de87	Schlag beim Lesen oder Hören Wörter nach.
+1ba26110	{0}: öffnet sich, wenn dein Ei schlüpft
+617a56db	Dein Ei ist geschlüpft!
+b15e54c1	Deine Spiele sind offen.
+98e5cc8f	Dein Ei ist bereit zu schlüpfen. Sieh es dir unter Spiele an.
+a46087b7	Diese öffnen sich, wenn dein Ei schlüpft.
+581ac4d6	Nur noch 1 Karteikarte.
+bdd724a3	Nur noch {0} Karteikarten.
+9ad72406	Meine ersten Wörter holen
+6b146611	Noch 1 Karteikarte
+3bdd3e7c	Noch {0} Karteikarten
+335348cf	Noch 1 neues Wort, beim Lesen oder Hören
+82b5ec25	Noch {0} neue Wörter, beim Lesen oder Hören

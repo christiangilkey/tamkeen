@@ -1,0 +1,22 @@
+# The first egg's box and its locks (game/firstegg-ui.js), 2026-12-29
+1ad4afa3	Pisain muna ang itlog mo
+5735fabf	Malapit nang mapisa ang itlog mo
+ba865e57	Aralin ang mga flashcard
+6bda84f0	Mag-aral ng mga salita para mapisa ang itlog
+bc78efb0	Aralin ang mga card para mapisa ang itlog
+24f28483	Mag-save ng mga salita para mapisa ang itlog
+2275b61f	Maghanap ng mababasa
+d5ab38be	Napipisa ang itlog mo kapag nag-aaral ka
+2512de87	Tingnan ang kahulugan ng mga salita habang nagbabasa o nakikinig.
+1ba26110	{0}: magbubukas kapag napisa ang itlog mo
+617a56db	Napisa na ang itlog mo!
+b15e54c1	Bukas na ang mga laro mo.
+98e5cc8f	Handa nang mapisa ang itlog mo. Tingnan sa Mga laro.
+a46087b7	Magbubukas ang mga ito kapag napisa ang itlog mo.
+581ac4d6	1 flashcard na lang.
+bdd724a3	{0} flashcard na lang.
+9ad72406	Kunin ang mga unang salita ko
+6b146611	1 flashcard na lang
+3bdd3e7c	{0} flashcard na lang
+335348cf	1 bagong salita na lang, habang nagbabasa o nakikinig
+82b5ec25	{0} bagong salita na lang, habang nagbabasa o nakikinig

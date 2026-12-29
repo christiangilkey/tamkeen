@@ -1,0 +1,22 @@
+# The first egg's box and its locks (game/firstegg-ui.js), 2026-12-29
+1ad4afa3	Primeiro choque seu ovo
+5735fabf	Seu ovo está quase chocando
+ba865e57	Estudar cartões
+6bda84f0	Aprenda palavras para chocar seu ovo
+bc78efb0	Estude cartões para chocar seu ovo
+24f28483	Salve palavras para chocar seu ovo
+2275b61f	Encontrar algo para ler
+d5ab38be	Seu ovo choca quando você estuda
+2512de87	Procure palavras enquanto lê ou ouve.
+1ba26110	{0}: abre quando seu ovo chocar
+617a56db	Seu ovo chocou!
+b15e54c1	Seus jogos estão abertos.
+98e5cc8f	Seu ovo está pronto para chocar. Veja em Jogos.
+a46087b7	Eles abrem quando seu ovo chocar.
+581ac4d6	Só falta 1 cartão.
+bdd724a3	Só faltam {0} cartões.
+9ad72406	Quero minhas primeiras palavras
+6b146611	Falta 1 cartão
+3bdd3e7c	Faltam {0} cartões
+335348cf	Falta 1 palavra nova, enquanto lê ou ouve
+82b5ec25	Faltam {0} palavras novas, enquanto lê ou ouve

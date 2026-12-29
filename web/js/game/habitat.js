@@ -100,6 +100,8 @@ import { HOME, clearHome, fenceOver, landOf, newLand, smoke } from "./landlook.j
 import { drawPiece, standIn } from "./newprops.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
+import { eggLean } from "./creatureplaces.js";
+import { eggLocked, hatchFirst, mountFirstEgg } from "./firstegg-ui.js"; // (prototype first_egg)
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
 
 const [W, H] = HABITAT.size;
@@ -203,6 +205,7 @@ export function habitat() {
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
   const isEgg = () => stageOf(game.creature.growth).id === "egg";
+  let firstEgg = null; // (prototype first_egg, firstegg-ui.js: the box under the scene while the first egg is still to hatch)
   let online = { gifts: [], battles: 0 };  // from the online service (friends' gifts and challenges), when signed in
   let things = [];                          // what can be tapped in the scene (homecard.collectables)
 
@@ -216,7 +219,7 @@ export function habitat() {
   let pending = false;
   let live = false; // nothing flies before the card is on screen (a moment after it opens)
   // Where each lands (and bounces): the level's "Lv", the two counters, the Garden tile's picture.
-  const TARGET = { xp: "#g-lv .hud-lv-n", coins: "#g-coins", gems: "#g-gems", glow: "#g-garden .px-icon" };
+  const TARGET = { get xp() { return firstEgg && firstEgg.active() ? ".fe-bar" : "#g-lv .hud-lv-n"; }, coins: "#g-coins", gems: "#g-gems", glow: "#g-garden .px-icon" };
   const PIC = { xp: "xp", coins: "coin", gems: "gem", glow: "glow" };
 
   function paintCounters(animate = false) {
@@ -253,6 +256,7 @@ export function habitat() {
     pending = false;
     const now = wallet(game);
     for (const k of KINDS) if (now[k] < shown[k]) shown[k] = now[k]; // spent: at once
+    if (firstEgg && firstEgg.active()) shown.glow = now.glow; // (the farm waits for the egg: glow is counted quietly)
     for (const { kind, amount } of gains(shown, now)) {
       if (inFlight.has(kind)) continue; // the one in the air takes the newest number when it lands
       inFlight.add(kind);
@@ -313,8 +317,9 @@ export function habitat() {
     const stage = formOf(game.creature);
     const name = $(".habitat-name");
     name.hidden = roomOn() && !inRoom(); // (the owner: only in the cottage, not outside)
-    name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
-    if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
+    const eggYet = stage.id === "egg" || !!(firstEgg && firstEgg.holding()); // (prototype first_egg: not seen to hatch yet)
+    name.textContent = game.creature.name || (eggYet ? "Your egg" : "Name me ");
+    if (!game.creature.name && !eggYet) name.append(h(icon("edit")));
     const streak = $("#g-streak");
     const freezes = game.items.freeze || 0; // (said in its label and its sheet, not on the flame: the owner, 2026-11-30)
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
@@ -329,6 +334,7 @@ export function habitat() {
     const dots = tileDots(game, { online: { gifts: online.gifts.length, battles: online.battles }, seen: store.get(SHOP_SEEN_KEY) });
     for (const [id, on] of Object.entries(dots)) $(`#g-${id} .tile-dot`).hidden = !on;
     paintAquarium();
+    if (firstEgg) firstEgg.update(); // (prototype first_egg: the box, and its hatching)
     settle();
   }
   /** The bar's streak with one streak: the flashcard streak (its number, then its flame, as beside friends' names), the
@@ -525,7 +531,7 @@ export function habitat() {
   // The room (prototype "habitat_room", room.js): the habitat window is the creature's room, and its door leads out to
   // the outdoor scene (the village to come). `view` is which side of the door it is on (this device only).
   const roomOn = () => feature("habitat_room");
-  let view = savedView();
+  let view = eggLocked() ? "room" : savedView();
   const inRoom = () => roomOn() && view === "room";
   // Outside its door, with the room: the yard seen from above like the battles' arenas (yard.js; the owner, 2026-11-25:
   // "I want outside the house to look like the over head battles where they walk around a playing field").
@@ -726,6 +732,7 @@ export function habitat() {
     // in the same frame, every frame, and never set off: roomWalk's getting up against tick's lying back down)
   }
   function goThrough(to) {
+    if (to !== "room" && hatchFirst()) return; // (prototype first_egg: outside waits for the first creature)
     closeActs(true);
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
     const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
@@ -1661,7 +1668,9 @@ export function habitat() {
   });
 
   function refreshLook() {
-    const look = describe(game.creature);
+    // (prototype first_egg: hatched while something covered the scene, it is still an egg until it is seen to hatch)
+    const held = firstEgg && firstEgg.holding();
+    const look = describe(held ? { ...game.creature, growth: STAGES[1].from * 0.999, show: null } : game.creature);
     const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped]);
     if (key === lookKey) return look;
     lookKey = key;
@@ -1873,11 +1882,15 @@ export function habitat() {
     if (look.stage === "egg") {
       // Near hatching it shakes harder and twinkles: something is about to happen.
       const near = game.creature.growth / STAGES[1].from >= 0.85;
-      const wobble = Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
+      // (prototype first_egg: it rocks about its base, harder and more often as it nears hatching, as on the Creatures page)
+      const rocks = !!(firstEgg && firstEgg.active()), held = rocks && firstEgg.holding();
+      const lean = !rocks || calm() ? 0 : Math.round((held ? Math.sin(now / 70) * 0.24 : eggLean(game.creature.growth / STAGES[1].from, now / 1000, game.creature.seed)) * 60) / 60;
+      const wobble = rocks ? 0 : Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
       if (!egg) frameGate.miss(); // (its picture still on its way)
       if (egg) {
         ctx.save();
         ctx.translate(Math.round(cx + wobble), feet);
+        if (lean) ctx.rotate(lean);
         ctx.drawImage(egg, -egg.width / 2, -egg.height - Math.round(pet.hop)); // (a dressed egg is bigger: hat and wings)
         // Cracks spread as the egg nears hatching.
         const n = Math.min(2, Math.floor((game.creature.growth / STAGES[1].from) * 4) - 1);
@@ -2248,6 +2261,7 @@ export function habitat() {
    * stays where it is, told so (as "New run" tells it). */
   const onGoGate = (e) => {
     if (!gateOn() || !e.detail) return;
+    if (eggLocked()) { e.detail.handled = true; hatchFirst(); return; } // (prototype first_egg)
     e.detail.handled = true;
     if (isEgg()) { toast(t("Hatch a creature first: it walks the run.")); return; }
     if (!inCove()) goThrough("cove");
@@ -2806,11 +2820,22 @@ export function habitat() {
     else if (outside() && !isEgg()) walkTo(clampToFloor({ x, y }, YARD_WALK_NOW())); // anywhere else outside: it walks there
   });
 
+  /** The first egg breaks open in the room (prototype first_egg): the hatching every egg has, where it stands. */
+  function hatchNow() {
+    pet.x = ROOM.egg.x; pet.y = ROOM.egg.y; pet.dir = 1; pet.wait = 6; pet.path = []; pet.after = null;
+    paintHud();
+    sfx("jackpot");
+    if (calm()) return;
+    bursts.push({ id: "hatch", x: pet.x, y: pet.y - 16, t: 0 });
+    cheer("jackpot");
+  }
+
   const stop = onGame((result) => {
     if (result.type === "sync") { Object.assign(shown, wallet(game)); paintCounters(); paintHud(); return; } // a newer save arrived from another device
     paintHud();
     for (const id of result.badges || []) badgeToast(id);
     if (result.stage === "grown") toast(t("Your creature is fully grown! It left you a new egg and {0} coins.", FULLY_GROWN_COINS)).prepend(h(icon("egg")), " ");
+    if (result.stage === "hatchling" && firstEgg && firstEgg.active()) return; // (prototype first_egg: it hatches when it is seen, hatchNow)
     if (result.stage) {
       const x = result.stage === "hatchling" ? W / 2 : pet.x;
       bursts.push({ id: { hatchling: "hatch", grown: "evolve" }[result.stage] || "levelup", x, y: HABITAT.ground - 30, t: 0 });
@@ -2825,6 +2850,7 @@ export function habitat() {
 
   function dispose() {
     disposed = true;
+    if (firstEgg) firstEgg.dispose();
     document.removeEventListener("keydown", onKeyDown);
     document.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", keysLetGo);
@@ -2842,6 +2868,7 @@ export function habitat() {
     store.set(`${SEEN_KEY}.ring`, { day: game.day.key, frac: goalRing(game).frac });
     stop();
   }
+  firstEgg = mountFirstEgg({ el, hud: $(".habitat-hud"), hatch: hatchNow, repaint: () => { firstEgg = null; paintCounters(); paintHud(); } });
   paintCounters();
   paintHud();
   // What came in while the card was away flies in once it is on screen.

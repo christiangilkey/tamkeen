@@ -35,6 +35,7 @@ import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
 import { reveal } from "./reveal.js";
 import { RODS, SHADOWS, isGuardian } from "./fishdata.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import {
   canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, kindOdds, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
   questionFor, record, roundOf, tierOfRoll, turnTaken, PONDS,
@@ -141,6 +142,7 @@ function waterArt(pond, look = "night") {
  * Returns close().
  */
 export function openPond(opts = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   const F = fishingOf(game);
   const changed = opts.changed || (() => {});
