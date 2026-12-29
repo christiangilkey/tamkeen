@@ -10,7 +10,7 @@
 //   glow 64 x 42    the inside of that doorway, lit and warm         lamp_w, lamp_e 12 x 20, 4 frames: beside it
 //   ladder 16 x 44  (the library) a ladder leaning on a shelf front, its feet 6 px below the shelf's foot
 //   fog_door 52 x 31, fog_hole 56 x 32 (4 frames each)    the fog that holds a way shut
-// The library's and the dungeon's are the artist's; the caves' are stand-ins (tools/game-art/stairs_standins.py).
+// The library's, the dungeon's and the mines' are the artist's; the grotto's are stand-ins (tools/game-art/stairs_standins.py).
 // What lies in front of whoever is on the stairs (the doorway's arch, the rails, the well's front edge) is drawn with
 // the things that stand, back to front; the rest is ground.
 
@@ -23,7 +23,7 @@ export const stairFiles = (area) => [...PIECES, ...(area === "archive" ? ["ladde
 /** The game's own dark over each step of a well, on top of its darker picture (the hub, 2026-12-29: "it reads flat"). */
 const DEEP = [0.04, 0.32, 0.66, 0.85];
 /** The light at the back of a hall's passage: how much of its picture shows through, and the soft light laid over it. */
-const SOFT = { archive: { pic: 0.55, light: 0.42, rgb: "230, 144, 78" }, dungeon: { pic: 0.3, light: 0.26, rgb: "205, 104, 61" }, mines: { pic: 0.6, light: 0.25, rgb: "230, 144, 78" }, grotto: { pic: 0.6, light: 0.16, rgb: "143, 211, 255" } };
+export const SOFT = { archive: { pic: 0.55, light: 0.42, rgb: "230, 144, 78" }, dungeon: { pic: 0.3, light: 0.26, rgb: "205, 104, 61" }, mines: { pic: 0.6, light: 0.25, rgb: "230, 144, 78" }, grotto: { pic: 0.6, light: 0.16, rgb: "143, 211, 255" } };
 /** Which look step `i` of a flight has: plain mostly, a crack or a stain now and then, never two alike of those in a row. */
 export function stepLook(f, i) {
   const roll = (k) => { let h = Math.imul(f.tx * 73 + f.ty * 151 + f.floor * 37 + k * 977 + 11, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) % 100; };
@@ -70,7 +70,7 @@ export function stairsDrawer({ ctx, want, still = () => false }) {
         for (const [k, a] of [[0, 1], [0.35, 0.72], [0.7, 0.3], [1, 0]]) g.addColorStop(k, `rgba(${soft.rgb}, ${(a * soft.light).toFixed(3)})`);
         ctx.fillStyle = g; ctx.fillRect(f.x0, d - 42, w, 42);
         for (let i = 0; i < RUN / STEP; i++) wide(i >= RUN / STEP - 2 ? "step_lit" : `step_${stepLook(f, i)}`, 16, f.x0, f.mouth - TALL * (i + 1), w);
-        for (const [a, y, h] of [[0.2, 0, 10], [0.13, 10, 10], [0.06, 20, 10]]) { ctx.fillStyle = `rgba(251, 185, 84, ${a})`; ctx.fillRect(f.x0, d + y, w, h); } // (its light falls on the top steps)
+        for (const [a, y, h] of [[0.2, 0, 10], [0.13, 10, 10], [0.06, 20, 10]]) { ctx.fillStyle = `rgba(${soft.rgb}, ${a})`; ctx.fillRect(f.x0, d + y, w, h); } // (its light falls on the top steps)
         shade(0.2, f.x0, d, 3, CLIMB + RUN); // (the light comes from the left: the west side throws a line of shade)
         wide("mat", 16, f.x0, f.mouth, w);
       } else {

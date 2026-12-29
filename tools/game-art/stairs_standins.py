@@ -1,5 +1,5 @@
-"""STAND-INS for the walked stairs of the CAVES, the mines and the grotto (prototype walk_stairs; the library's and the
-dungeon's are drawn: map-art-rest/FINAL/walk-stairs): cuts and joins the pieces the game tiles together from the
+"""STAND-INS for the walked stairs of the GROTTO (prototype walk_stairs; the library's, the dungeon's and the
+mines' are drawn: map-art-rest/FINAL/walk-stairs): cuts and joins the pieces the game tiles together from the
 approved pictures <area>_stairs_up.png, at their own pixel size and with the 68 colours only. The pixel artist's real pieces
 replace the files one by one (same names, same sizes; the list: advstairs-draw.js's head comment).
 
@@ -138,5 +138,4 @@ def cave(area, S, frame):
 
 
 S = Image.open(SRC / "mines_stairs_up.png").convert("RGBA")
-cave("mines", S, True)
 cave("grotto", S, False)

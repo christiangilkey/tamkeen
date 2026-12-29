@@ -16,7 +16,7 @@
 import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import * as FL from "./advfloors.js";
-import { stairsDrawer } from "./advstairs-draw.js";
+import { SOFT as STAIR_LIGHT, stairsDrawer } from "./advstairs-draw.js";
 import { outlineOf } from "./advfloorlight.js";
 import { ALWAYS, RIMMED } from "./foerim.js";
 import { RIM, rimWatch } from "./darkrim.js";
@@ -281,7 +281,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   }
   function floorLinks(adv, now) {
     const fl = adv.floors, art = fl.art || "";
-    if (fl.flights) { STAIRS.ground(fl, adv.area, now); floorGlows(fl.flights.filter((f) => f.dir === "up").map((f) => ({ x: (f.x0 + f.x1) / 2, y: f.mouth - 84, r: 70, rgb: "251, 185, 84", paint: 0.34 }))); } // (prototype walk_stairs)
+    if (fl.flights) { STAIRS.ground(fl, adv.area, now); floorGlows(fl.flights.filter((f) => f.dir === "up").map((f) => ({ x: (f.x0 + f.x1) / 2, y: f.mouth - 84, r: 70, rgb: adv.area === "grotto" ? STAIR_LIGHT.grotto.rgb : "251, 185, 84", paint: 0.34 }))); } // (prototype walk_stairs)
     for (const l of fl.links) {
       if (l.look || l.walk) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
       const p = fl.at === 0 ? l.up : l.down, look = FL.linkLook(l, fl.at, fl.up);
