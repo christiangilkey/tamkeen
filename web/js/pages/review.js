@@ -220,6 +220,9 @@ async function play(el, frames, options) {
  *                no keys, and the time bar holds
  *   evenLuck     true: a missed card rolls for luck as a remembered one, with no streak (game/loot.js LUCK; Adventure's
  *                fights, prototype adv_cards)
+ *   cardMoves    {in (card) => boolean, out (card, from) => Promise}: the game moves the card itself (an attack's card, prototype
+ *                papyrus_cards, game/papyruscard.js): dealt in (false: laid as always), and taken off once marked, the same
+ *                whatever the mark: then no stamp, no lean and no cheer or sigh of the reviewer's own either
  *   first        a word's uid: its card comes first, if it is one of the session's (a card cancelled in a battle:
  *                game/reviewplay.js `same`)
  * Returns {close, regrade (word) => boolean, current () => the uid of the card on the table until it is marked, or "", el},
@@ -229,7 +232,7 @@ async function play(el, frames, options) {
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
-  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "" }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "", cardMoves = null }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -789,7 +792,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function fit(box) {
     if (box.tagName !== "TEXTAREA" || !box.scrollHeight) return;
     box.style.height = "auto";
-    box.style.height = `${box.scrollHeight + 2}px`;
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`; // (and its edges: one too short scrolls a pixel or two itself, and takes the card's own scrolling)
   }
   /** Is there more of the back below the card's edge? (The card then fades out at the bottom.) */
   const more = () => {
@@ -1140,6 +1143,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardOut = false;
     startSide();
     header();
+    if (cardMoves && cardMoves.in(card)) return;
     play(card, [{ transform: "translateY(20px) scale(.93)", opacity: 0 }, { transform: "none", opacity: 1 }],
          { duration: 280, easing: "cubic-bezier(.2, 1.35, .4, 1)" });
   }
@@ -1259,7 +1263,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
     const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
     step.lucky = lucky;
-    cheer(remembered, earned, lucky);
+    if (cardMoves) buzz("tick"); else cheer(remembered, earned, lucky);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
     const told = chipsFor(remembered, earned, lucky);
     clearChips();  // (the last card's, if it was answered this quickly)
@@ -1268,17 +1272,20 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const redo = retaken.delete(uid);
     // (`last`: no card is left after this one, so a game finishes what it has under way: the pond lands its fish)
     if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length }); } catch { /* the game must never stop the cards */ } }
-    if (remembered) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
+    if (remembered && !cardMoves) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
 
-    const dir = remembered ? 1 : -1;
-    const stamp = $(`.rv-stamp.${remembered ? "yes" : "no"}`);
-    stamp.style.opacity = "1";
-    lean(dir);
-    await play(card, [{ transform: from || "none", opacity: 1 }, { transform: `translateX(${dir * 115}vw) rotate(${dir * 22}deg)`, opacity: 0.3 }],
-               { duration: 300, easing: "cubic-bezier(.5, 0, .9, .5)" });
-    card.style.transform = "";
-    card.classList.remove("dragging");
-    stamp.style.opacity = "";
+    if (cardMoves) await gameTakes(from);
+    else {
+      const dir = remembered ? 1 : -1;
+      const stamp = $(`.rv-stamp.${remembered ? "yes" : "no"}`);
+      stamp.style.opacity = "1";
+      lean(dir);
+      await play(card, [{ transform: from || "none", opacity: 1 }, { transform: `translateX(${dir * 115}vw) rotate(${dir * 22}deg)`, opacity: 0.3 }],
+                 { duration: 300, easing: "cubic-bezier(.5, 0, .9, .5)" });
+      card.style.transform = "";
+      card.classList.remove("dragging");
+      stamp.style.opacity = "";
+    }
     // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
     card.style.visibility = "hidden";
     if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
@@ -1313,9 +1320,19 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
   }
 
+  /** The game takes the marked card off the table (`cardMoves`): a card dragged there goes from where it was let go. */
+  async function gameTakes(from) {
+    lean(0);
+    for (const s of el.querySelectorAll(".rv-stamp")) s.style.opacity = "";
+    await cardMoves.out(card, from || "none");
+    card.style.transform = "";
+    card.classList.remove("dragging");
+  }
+
   /** A practice answer's card flies off the table as grade's does, right for "Remembered", left for "Not remembered".
    * Until the next one is drawn the table is empty (the card's box stays, unseen: `visibility` is put back after). */
   async function flyOff(remembered, from = "") {
+    if (cardMoves) { await gameTakes(from); card.style.visibility = "hidden"; return; }
     const dir = remembered ? 1 : -1;
     const stamp = $(`.rv-stamp.${remembered ? "yes" : "no"}`);
     stamp.style.opacity = "1";
@@ -1360,12 +1377,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       session.streak = 0;
       todo = practiceAgain(todo.slice(1), word);
     }
-    cheer(remembered, null, null);
+    if (cardMoves) buzz("tick"); else cheer(remembered, null, null);
     clearChips();
     header();
     const redo = retaken.delete(uid);
     if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true }); } catch { /* the game must never stop the cards */ } }
-    if (remembered) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
+    if (remembered && !cardMoves) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
     try {
       await flyOff(remembered, from);
     } finally {

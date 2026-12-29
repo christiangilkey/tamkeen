@@ -11,6 +11,7 @@ import { feature } from "../prototype.js";
 import { topBox } from "../gamepad.js";
 import { CARD_FAST_MS, cancelWait, cardAnswer, cardCancel } from "./livebattle.js";
 import { sfx } from "./game.js";
+import { cardShow, cardsBusy } from "./papyruscard.js";
 
 /** The card of an attack that was cancelled (prototype cancel_card): the next attack brings it back until it is marked,
  *  in whichever battle that is. */
@@ -22,25 +23,48 @@ export const SAME_CARD = { uid: "" };
  *                                   card (the cards then close), false for one more (marked too quickly, a finishing move)
  *   ended()                         the cards have gone, marked or not
  *   same                            SAME_CARD, where an attack can be cancelled
- * Resolves to the dock ({close}), or null when the words couldn't be loaded.
+ * Resolves to the dock ({close, cancel: closed by the player, the cards back into the button first}), or null when the
+ * words couldn't be loaded. With prototype papyrus_cards the card is dealt, burnt and drawn over the creature by the
+ * battle's show (papyruscard.js): the engine hears of the marking when that is over, with the time the word was looked at.
  */
 export async function openFightCard({ wrap, foot, same = null, answer, ended }) {
   const { dockReview } = await import("./reviewplay.js");
-  let shownAt = 0, dock = null;
+  let shownAt = 0, dock = null, gone = false;
+  const show = cardShow();
+  if (show) show.open();
+  /** (papyrus_cards) As `tell` below once the show is over; the reviewer lays its next card, or is gone, after `over`. */
+  const told = async (ans, m) => {
+    await m.done;
+    if (gone || !answer({ remembered: !!ans.remembered, word: ans.word, ms: m.ms })) m.over();
+    else setTimeout(() => { if (dock) dock.close(); m.over(); }, 0);
+    return { text: "" };
+  };
   const tell = (ans) => {
+    if (show) return told(ans, show.mark());
     if (answer({ remembered: !!ans.remembered, word: ans.word, ms: performance.now() - shownAt })) setTimeout(() => { if (dock) dock.close(); }, 0);
     return { text: "" };
   };
   dock = await dockReview({
     wrap, foot, kind: "adventure", same,
     evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
-    turn: () => { shownAt = performance.now(); return ""; },
+    look: feature("papyrus_cards") ? "papyrus" : "",
+    moves: show && { in: show.in, out: (card, from) => show.mark(from).gone, wait: show.waits },
+    turn: () => { shownAt = performance.now(); if (show) show.turn(); return ""; },
     act: async (ans) => tell(ans),
     again: async (ans) => tell(ans),
     practiceAct: async (p) => tell({ remembered: !!(p && p.right), word: p && p.word }),
-    ended,
+    ended: () => { gone = true; if (show) show.end(); ended(); },
   });
-  return dock;
+  if (!show) return dock && { ...dock, cancel: dock.close };
+  if (!dock) { show.end(); return null; }
+  if (!gone) show.docked(wrap.querySelector(".rp-dock"));
+  const cancel = () => {
+    if (cardsBusy()) return;
+    const away = show.back();
+    dock.cover(away); // (nothing on the card can be pressed on its way back)
+    away.then(() => dock.close());
+  };
+  return { ...dock, cancel };
 }
 
 /**
@@ -59,7 +83,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   arena.append(say, cancel);
   const put = () => { if (dock) dock.close(); }; // (closing it unmarked cancels: `ended`)
   let pressedAt = -1e9;
-  const press = () => { if (cancel.hidden || !dock) return; cancel.hidden = true; sfx("tick"); put(); };
+  const press = () => { if (cancel.hidden || !dock || cardsBusy()) return; cancel.hidden = true; sfx("tick"); dock.cancel(); };
   cancel.addEventListener("pointerdown", (e) => { if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); pressedAt = performance.now(); press(); });
   cancel.addEventListener("click", () => { if (performance.now() - pressedAt > 700) press(); });
 
@@ -106,7 +130,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   }
   /** Cancel at the foot of the picture while a card is up (the picture can be shorter than its box). */
   function place() {
-    const hide = !(CANCEL && dock && waiting() && !over());
+    const hide = !(CANCEL && dock && waiting() && !over() && !cardsBusy());
     if (cancel.hidden !== hide) cancel.hidden = hide;
     if (hide) return;
     const top = `${Math.max(0, canvas.offsetTop + canvas.offsetHeight - cancel.offsetHeight - 6)}px`;

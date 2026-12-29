@@ -1306,3 +1306,84 @@ body.rv-open { overflow: hidden; }
 .empty .start-words { margin: var(--s-16) 0 var(--s-24); }
 /* "Add words" steps back to an outline while it is the first words that want pressing (pages/vocab.js). */
 .vocab-add.quiet, .vocab-add.quiet:hover:not(:disabled) { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+
+/* ---------- an attack's card as a papyrus card (prototype "papyrus_cards"; the owner, 2026-12-28: "a papyrus card look
+   (all the same functionalities remain)") ---------- */
+/* Only the dock that asks for it (game/battlecard.js, `look`): the Vocab screen's reviewer, the pond's and the farm's keep
+   theirs. The sheet is one picture made to the card's size (game/cardpaper.js: .pc-paper, --pc-s px to a game pixel, --pc-foot
+   how far it reaches under the buttons), the border glowing in the attack's element. It lies in the card, so it flies, turns
+   and is dragged with it; the answer buttons stand on it. Straw edge to edge under the words, whatever the theme, all of them
+   at 7 to 1 or more (tests/js/papyruscards.test.mjs measures the colours). */
+.live-wrap .rp-dock.papyrus { --pc-s: 3px; --pc-w: 100%; --pc-foot: 0px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-stage { padding-inline: var(--s-8); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card {
+  --surface: var(--papyrus); --surface-2: var(--papyrus-2); --line: var(--papyrus-ink-2); --ink: var(--papyrus-ink); --ink-2: var(--papyrus-ink);
+  --teal: var(--papyrus-teal); --teal-ink: var(--game-on); --teal-tint: var(--papyrus-2); --danger: var(--papyrus-red); --danger-tint: var(--papyrus-2);
+  --plum-600: var(--papyrus-ink); --important-word: var(--papyrus-red); --muted: var(--papyrus-ink); --text: var(--papyrus-ink);
+  isolation: isolate; box-sizing: border-box; color: var(--ink); color-scheme: light; background: none; border: 0; border-image: none; outline: 0; box-shadow: none;
+  padding: calc(24 * var(--pc-s)) calc(10 * var(--pc-s)) 0;
+}
+.live-wrap .rp-dock.papyrus .pc-paper { position: absolute; z-index: -1; top: 0; left: 50%; translate: -50% 0; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+/* the band at its head: the attack's name beside its seal, and what the card is (a new word, a review) */
+.live-wrap .rp-dock.papyrus .pc-band { position: absolute; z-index: 1; top: calc(9 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(14 * var(--pc-s)); display: flex; align-items: center; justify-content: space-between; gap: var(--s-8);
+  color: var(--papyrus-name); font-family: var(--fun-font); font-size: var(--fs-14); line-height: 1; pointer-events: none; }
+.live-wrap .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(27 * var(--pc-s)); }
+.live-wrap .rp-dock.papyrus .pc-band strong { flex: 0 1 auto; min-width: 0; font-weight: 700; }
+.live-wrap .rp-dock.papyrus .pc-band > span { flex: none; margin-inline-start: auto; font-size: var(--fs-12); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card .rv-kind { display: none; } /* (in the band) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-timer { top: calc(23 * var(--pc-s)); inset-inline: calc(12 * var(--pc-s)); height: 4px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-front { padding-top: var(--s-12); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-tip { opacity: 1; } /* (7 to 1 too) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-answer { padding-top: var(--s-16); } /* (a letter's high marks clear of the time bar) */
+/* its tools further down keep the ink's 7 to 1 too: nothing half see-through, the lit words on pale straw, a finger's 44 px */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card { --hl: var(--papyrus-2); --gold-ink: var(--papyrus-ink); --alert: var(--papyrus-red); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-ans-trans b { background: var(--papyrus-2); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(.rv-ans-trans, .rv-ans-meaning.empty, .rv-trans-btn:disabled, .rv-mnemo-go:disabled, .say-it[data-state="ready"], .vi-btn:disabled, .folder-chip:disabled) { opacity: 1; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(textarea, input)::placeholder { color: var(--papyrus-ink); opacity: 1; }
+.live-wrap .rp-dock.papyrus .rv-docked .say-it[data-state="rec"], .live-wrap .rp-dock.papyrus .rv-docked .say-it[data-state="rec"]:hover:not(:disabled) { background: var(--papyrus-red); color: var(--game-on); }
+.live-wrap .rp-dock.papyrus .rv-docked .say-it:is([data-state="word"], [data-state="you"]) { color: var(--game-on); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(.rv-mn-use, .rv-mn-btn, .rv-edit-copy, .cp-tip-ok, .vi-link) { min-width: 44px; min-height: 44px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card .vi-link { display: inline-flex; align-items: center; justify-content: center; }
+/* (the ends one drags to pick part of a word: "the blue ends", as the maker calls them) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle, .live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle::before { background: var(--el-tide); }
+/* a sideways push is the card's own (Remembered, Not remembered): without this a phone takes it for scrolling and cancels it */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-scroll { touch-action: pan-y; }
+/* (a notes box is made as tall as its words with 1 px edges: with the game's 2 px it could scroll 2 px itself, and a finger's push that began on it moved nothing else) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-field textarea { border-width: 1px; }
+/* the frame takes room from the words: the sides give some back, and on a phone held upright the fight, which stands still */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-back { padding-inline: var(--s-8); }
+.live-wrap .rp-dock.papyrus .rv-docked .vi-tools { margin-inline: calc(-1 * var(--s-8)); }
+@media (max-width: 899px) and (orientation: portrait) { .live-wrap.rp-on > .rp-dock.papyrus { flex-grow: 1.25; } }
+/* there is more of this side below: a dark tab with an arrow at the sheet's foot, gone at the end (cardpaper.js) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card > .pc-down { position: absolute; z-index: 2; bottom: 0; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 44px; height: 20px; color: var(--papyrus-name); background: var(--papyrus-ink); clip-path: var(--px-notch); pointer-events: none; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card > .pc-down[hidden] { display: none; }
+/* the answers stand on the sheet, a game pixel clear of its glow */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions { box-sizing: border-box; width: min(100%, var(--pc-w)); margin-inline: auto; gap: var(--s-8);
+  padding: var(--s-4) calc(11 * var(--pc-s)) max(calc(10 * var(--pc-s) + var(--s-4)), calc(9 * var(--pc-s) + env(safe-area-inset-bottom))); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions button { --cut: var(--pc-show); max-width: none; min-height: 48px; border-radius: 0; clip-path: none; box-shadow: none; color: var(--game-on);
+  border: 2px solid transparent; padding: var(--s-4) var(--s-8); background: none; border-image: var(--cut) 6 fill / 12px stretch; image-rendering: pixelated; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-no { --cut: var(--pc-no); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-yes { --cut: var(--pc-yes); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions button small { opacity: 1; }
+@media (max-width: 380px) { .live-wrap .rp-dock.papyrus .rv-docked .rv-actions button svg { display: none; } } /* (words before icons, as on a very narrow phone: one line less) */
+/* typing, the keyboard up: the box one writes in is never under the fade or the arrow, and the answers are one line high */
+.live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-scroll { -webkit-mask-image: none; mask-image: none; }
+.live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-card > .pc-down, .live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-actions small { display: none; }
+/* the hand's card becomes this one (prototype cards_morph, cardmorph-ui.js): one canvas over the battle, and the card itself not seen until it lies under it */
+.pc-morph { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.live-wrap .rp-dock.papyrus.pc-wait .rv-docked :is(.rv-stage, .rv-actions) { opacity: 0; }
+/* marked and on its way: nothing is left to press but the skipping (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-away .rv-docked .rv-actions { visibility: hidden; }
+/* the last card has left the table: the battle has its screen back, and only the card is seen on its way up (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-gone { z-index: 6; flex: none; margin: 0; pointer-events: none; }
+.rp-dock.papyrus.pc-gone, .rp-dock.papyrus.pc-gone * { visibility: hidden; }
+.rp-dock.papyrus.pc-gone .pc-flown { visibility: visible; }
+.rp-dock.papyrus.pc-gone .pc-flown * { visibility: inherit; }
+/* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
+.rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
+.rp-dock.pc-fly > .rp-check { z-index: 7; }
+.rp-dock.pc-fly .rv-stage { position: relative; z-index: 3; } /* (over the reviewer's own top row) */
+/* marked: the ink glows (the same whatever the mark) */
+.rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
+/* the attack's button lifts as its card is drawn from it */
+.lb-moves .lb-move.pc-lift { transform: translateY(calc(-1 * var(--s-8))); filter: brightness(1.12); }
