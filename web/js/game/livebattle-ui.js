@@ -3621,18 +3621,22 @@ export function runLiveBattle(setup, vocab) {
   const ALONE = HOLDS || !!NET.practice; // (nobody else is in it: a window stands the world still)
   // (any window over the fight, and the moment after it: safewindow.js, one rule for all of them; asked once a frame)
   const windows = windowWatch(el);
-  let windowUp = false, still = false, covered = false, pausedSign = null;
+  let windowUp = false, still = false, covered = false, waited = false, sign = null;
   function readWindows(now) {
     const w = windows.read(now, { cardOpen: !!(b.quiz && b.quiz.card), sealed: !!(NET && NET.sealed && NET.sealed()), over: b.over });
     if (w.open && !windowUp) { held.clear(); if (pressing) stopHold(); pointer = null; } // (a key or a finger let go over the window is never told here)
     windowUp = w.open;
     // (all cards done: the picture above the card says that the fight waits; with others the shield's own sign is there)
     const waits = ALONE && !b.over && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
-    if (waits !== !!pausedSign) {
-      if (pausedSign) { pausedSign.remove(); pausedSign = null; } else {
-        pausedSign = h(`<div class="lb-paused" role="status"><i aria-hidden="true"></i><span></span></div>`);
-        pausedSign.lastElementChild.textContent = t("Paused");
-        $(".lb-arena").append(pausedSign);
+    if (waits) waited = true;
+    else if (waited && !(b.quiz && b.quiz.card) && !el.querySelector(":scope > .rp-dock")) { waited = false; windows.rest(now); w.still = true; } // (after so long away from the fight: a moment before anything on its way lands)
+    const says = !ALONE || b.over ? "" : waits ? t("Paused") : w.still && !w.open ? t("Ready") : "";
+    if (says !== (sign ? sign.lastElementChild.textContent : "")) {
+      if (sign) { sign.remove(); sign = null; }
+      if (says) {
+        sign = h(`<div class="lb-paused" role="status"><i aria-hidden="true"></i><span></span></div>`);
+        sign.lastElementChild.textContent = says;
+        $(".lb-arena").append(sign);
       }
     }
     still = ALONE && w.still;

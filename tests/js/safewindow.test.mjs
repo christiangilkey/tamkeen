@@ -69,6 +69,12 @@ test("a window that says nothing of itself holds the fight: it takes the taps an
   assert.equal(p.run(200).still, false, "and on it goes");
 });
 
+test("the moment can be asked for: after \"All cards done\" nothing on its way lands at once", () => {
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /if \(waits\) waited = true;\s*else if \(waited && [^\n]*windows\.rest\(now\)/);
+  assert.equal(SW.SETTLE_S, 1);
+});
+
 test("every way a window is made here counts, however small, over the fight or inside it", () => {
   for (const o of [{ cls: "modal-back" }, { cls: "game-sheet-wrap" }, { cls: "tour" }, { cls: "cue-box" }, { cls: "sel-sheet-back" }, { role: "dialog" }, { role: "alertdialog" }, { modal: true }, { tag: "dialog" }]) {
     const p = page();
@@ -112,7 +118,7 @@ test("a blink between two cards costs no moment; coming back from the background
   p.body.take(w);
   assert.equal(p.at().still, false);
   assert.equal(p.at(60000).still, true, "the phone was asleep");
-  assert.equal(p.run(800).still, false);
+  assert.equal(p.run(SW.SETTLE_S * 1000 + 100).still, false);
 });
 
 test("the fight has ended: its last pictures play, whatever is open", () => {

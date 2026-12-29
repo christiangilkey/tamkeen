@@ -14,7 +14,7 @@
 // shield holds the world: their "All cards done", a practice question, a card nobody waits for any more.
 
 /** After the last window: the world stands still this long, so that nobody is hit while finding the place again (s). */
-export const SETTLE_S = 0.6;
+export const SETTLE_S = 1;
 /** A window shorter than this (one that opens and closes by itself between two cards) needs no such moment (ms). */
 export const BLINK_MS = 250;
 /** No frame for this long: the app was away, or the phone asleep. Coming back is like a window closing (ms). */
@@ -82,5 +82,7 @@ export function windowWatch(wrap, { body = () => [document.body, document.fullsc
       if (back) until = Math.max(until, now + SETTLE_S * 1000);
       return { open, still: open || now < until };
     },
+    /** The same moment once more, asked for: the cards have gone after "All cards done" (livebattle-ui.js). */
+    rest(now) { until = now + SETTLE_S * 1000; },
   };
 }

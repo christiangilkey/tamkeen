@@ -13313,7 +13313,7 @@ word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how 
 ## A window over a fight, practice cards, all cards done, the map (2026-12-29; branch `safe-windows`)
 - **One rule keeps the creature safe while a window lies over a fight** (a bug fix, no switch): `web/js/game/safewindow.js`.
   Deny by default: anything that came over the page since the fight began, takes taps and is large, or looks like a dialog,
-  counts. Alone the world stands still (0.6 s more after it closes); in a raid with others the creature stands under a
+  counts. Alone the world stands still (1 s more after it closes, with a "Ready" sign); in a raid with others the creature stands under a
   shield, 12 s in all until its next answered card (`crowdbattle.js` COVER_S), can't act, and the boss turns to the others.
   None against a person. `tests/js/safewindow.test.mjs` fails when a new file adds itself to the page without being listed.
 - **Practice cards** (prototype `practice_cards`): `review/keepgoing.js`. With nothing due, learned words come as the same

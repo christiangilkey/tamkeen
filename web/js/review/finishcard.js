@@ -126,7 +126,13 @@ export function finishCard(panel, o) {
       says.hidden = false;
     };
     count();
+    // (two beside each other only while the meanings are short; more of them below: the foot of the list fades)
+    list.classList.toggle("two", r.words.every((w) => String(w.meaning || "").length <= 24 && String(w.word).length <= 12));
+    const below = () => list.classList.toggle("on", list.scrollHeight - list.clientHeight - list.scrollTop > 6);
+    list.addEventListener("scroll", below, { passive: true });
     body.append(list, go, says);
+    below();
+    requestAnimationFrame(below);
     go.focus({ preventScroll: true });
   }
 
