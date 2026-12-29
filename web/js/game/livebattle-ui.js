@@ -2954,7 +2954,7 @@ export function runLiveBattle(setup, vocab) {
     tag.textContent = t(m.name);
     tag.title = t(m.line, bossName() || t("The boss"));
     tag.style.borderColor = m.colour;
-    tag.style.color = m.colour;
+    if (!STONE) tag.style.color = m.colour;
     (lineEl ? lineEl.firstElementChild : $(".lb-card.foe .lb-name")).append(tag);
     setTimeout(() => { if (!closed) banner(t(m.line, bossName() || t("The boss")), 3600, { stay: true }); }, 1000); // (after "Go!")
   }
@@ -3528,7 +3528,7 @@ export function runLiveBattle(setup, vocab) {
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
-    const text = CARDS ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
+    const text = CARDS || (STONE && ADV) ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : RAID && !ADV ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : race ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
       : AIMING

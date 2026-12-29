@@ -20,6 +20,8 @@
 .live-wrap.stone.stone.stone .lb-card .lb-pips { flex: none; gap: calc(2 * var(--st)); height: auto; margin-top: 0; }
 .live-wrap.stone.stone.stone .lb-card.foe .lb-pips { order: -1; margin-inline-start: auto; }
 .live-wrap.stone.stone.stone .lb-card.foe .lb-name { flex: 0 1 auto; }
+.live-wrap.stone.stone.stone[data-roomy="yes"] .lb-card .lb-name { flex: 0 1 auto; }
+.live-wrap.stone.stone.stone[data-roomy="yes"] .lb-card.me .lb-pips { margin-inline-start: calc(4 * var(--st)); }
 .live-wrap.stone.stone.stone .sb-dot { flex: none; display: block; width: var(--sw-team-dot); height: var(--sh-team-dot); background: var(--sp-team-dot) 0 0 / 100% 100%; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .sb-dot.out { background-image: var(--sp-team-dot-out); }
 .live-wrap.stone.stone.stone .lb-card .hud-bar { position: absolute; top: calc(var(--meBar-y) - var(--me-y) - var(--st) / 3 + var(--art)); left: calc(var(--meBar-x) - var(--me-x) + var(--art)); width: calc(var(--meBar-w) - 2 * var(--art)); height: calc(var(--meBar-h) - 2 * var(--art)); border: 0; border-image: none; background: none; }
@@ -109,6 +111,7 @@
 .live-wrap.stone.stone.stone .adv-hud .adv-lettersi { width: var(--sw-sign-letters); height: var(--sh-sign-letters); margin: 0; background: var(--sp-sign-letters) 0 0 / 100% 100%; }
 .live-wrap.stone.stone.stone .adv-hud .adv-letters { color: var(--st-ink); }
 .live-wrap.stone.stone.stone .lb-line > strong { color: var(--st-ink); font-weight: 600; }
+.live-wrap.stone.stone.stone .lb-line .pill.pill { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--st-ink); font-size: var(--fs-12); font-weight: 600; } /* (words on the stone, no pills) */
 
 /* ----- an open card: one row of tablets over it ----- */
 .live-wrap.stone.stone.stone.rp-on > .rp-dock:not(.pc-gone) { position: absolute; left: var(--dock-x); top: var(--dock-y); width: var(--dock-w); height: var(--dock-h); min-width: 0; margin: 0; flex: none; }
