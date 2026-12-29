@@ -3,16 +3,17 @@
 // magical and then burns up, then commences an attack"; as large as before, and nothing flying from it to the foe). Four strips
 // of each element by the artist, one after the other as the fight says:
 //
-//   over_up      the card is opened: it shoots up out of the creature
-//   over_hover   it is open: it hovers there, round and round
+//   over_up      the card is opened: it comes up to over the creature
+//   over_hover   it is open: it hovers there
 //   over_burn    answered: it burns up, its last frames as the attack begins (papyruscard.js SHOW.wait: no later than before)
-//   over_back    cancelled: it sinks back into the creature
+//   over_back    cancelled: it goes home
+// Since 2026-12-29 it is the hand's own card turned over that does this (cardtop.js); of the strips only the fire is painted.
 //
 // Every frame of a strip is as large as the others, the card in the middle of it, its foot `low` rows over the lower edge, in
 // the element's own colours (over_up_ember ... over_back_plain). They come in with tools/game_art/pack_cards.py; an element
 // whose four aren't in the sheet yet keeps the card as it was (papyruscard.js smallCard). Only pictures here: no rule of the fight.
 
-import { frame } from "./cardart.js";
+import { paintTop } from "./cardtop.js";
 import { SHEET } from "./cardsheet.js";
 
 /** Of each strip: how many frames, and ms for one. The card itself is `w` x `h` creature pixels, `glow` round it. */
@@ -46,16 +47,25 @@ export function calmAt(c, now) {
 /** Where its foot stands: `x`, `y` moved to whole pixels of the creature, which stands at (`cx`, `cy`) and is drawn at `k`. */
 export const onGrid = (x, y, cx, cy, k) => ({ x: Math.round(cx) + Math.round((x - Math.round(cx)) / k) * k, y: Math.round(cy) + Math.round((y - Math.round(cy)) / k) * k });
 
-/** One card, its foot at `at` {x, y}, `k` world pixels to one of its own, for a creature at `me` {x, y}. */
-export function drawOver(ctx, c, now, { at, k, element, me = at, calm = false, paint = frame, sheet = SHEET }) {
+/** How far on its way, 0..1: up to its place, or home again. */
+export const wayAt = (c, now) => (c.lit ? 1 : Math.max(0, Math.min(1, c.back ? (now - c.back) / lastsMs("back") : (now - c.at) / lastsMs("up"))));
+/** Where its foot is then, `from` where it comes from and goes (world; null: it turns where it stands), `at` its place. */
+export function flownTo(c, now, from, at) {
+  const p = wayAt(c, now), k = c.back ? 1 - p * p : 1 - (1 - p) ** 2;
+  return !from || k >= 1 ? at : { x: from.x + (at.x - from.x) * k, y: from.y + (at.y - from.y) * k };
+}
+
+/** One card, its foot at `at` {x, y}, `k` world pixels to one of its own, for a creature at `me` {x, y}; `from`: where the hand's card lies, `card`: what it shows (cardtop.js). */
+export function drawOver(ctx, c, now, { at, k, element, me = at, calm = false, paint = paintTop, sheet = SHEET, from = null, card = null }) {
   const still = calm && calmAt(c, now), s = calm ? still && { stage: "hover", i: 0 } : overAt(c, now);
   if (!s) return false;
-  const name = overName(s.stage, element), [, , wide, high] = sheet[name], w = Math.round(wide / OVER[s.stage].n), p = onGrid(at.x, at.y, me.x, me.y, k);
+  const name = overName(s.stage, element), [, , wide, high] = sheet[name], w = Math.round(wide / OVER[s.stage].n), foot = calm ? at : flownTo(c, now, from, at), p = onGrid(foot.x, foot.y, me.x, me.y, k), up = s.stage === "hover" && !still && s.i > 2 ? -1 : 0; // (it hovers: a pixel up, a pixel down)
   ctx.save();
   if (still) ctx.globalAlpha *= still.alpha;
   ctx.translate(p.x, p.y);
   ctx.scale(k, k);
-  paint(ctx, name, "", s.i, w, -Math.floor(w / 2), OVER.low - high);
+  if (up) ctx.translate(0, up);
+  paint(ctx, name, "", s.i, w, -Math.floor(w / 2), OVER.low - high, "", { ...card, element, stage: s.stage, p: wayAt(c, now), frames: OVER[s.stage].n });
   ctx.restore();
   return true;
 }
@@ -65,7 +75,7 @@ export function drawOver(ctx, c, now, { at, k, element, me = at, calm = false, p
  * between players. `who` each frame: [{id, open: its card is open now, acts: it attacks now, element, place(): where its foot
  * stands, me: the creature's feet}].
  */
-export function newOvers({ clock = () => performance.now(), calm = () => false, paint = frame, sheet = SHEET } = {}) {
+export function newOvers({ clock = () => performance.now(), calm = () => false, paint = paintTop, sheet = SHEET } = {}) {
   const held = new Map();
   return {
     draw(ctx, who, k) {

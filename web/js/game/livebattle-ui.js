@@ -71,12 +71,14 @@ import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
+import { cardsFor } from "./cardrules.js";
 import { dragged, fightBegan, newDrag, teachOnce } from "./carddrag.js";
 import { newPixels } from "./cardpixels.js";
 import { foundList } from "./foundlist.js";
 import { ART_PX, FINE_BY, cardsLoaded, fineCards, loadCards, part, partUrl, picIn, pictureFor, pxOf } from "./cardart.js";
 import { handFingers, turnOver } from "./cardhand.js";
 import { newJoins } from "./cardjoin.js";
+import { backName } from "./cardtop.js";
 import { foeCardAt, newFoeCards } from "./cardfoe.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
@@ -1003,6 +1005,7 @@ export function runLiveBattle(setup, vocab) {
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput, morph: HAND && feature("cards_morph") ? newMorph({ pads: onPadInput }) : null,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
     glow: (q) => { const e = q && moveEls.find((x) => x.id === q.move), m = b.mine[v.index.me]; return (e && e.element) || (q && m && m.type) || ""; },
+    pic: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return q && q.move ? pictureFor(moveById(q.move), (e && e.element) || "") : ""; },
     button: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return e ? e.btn.querySelector(".lh-card") || e.btn : null; },
     sizeNow: (over) => (STONE ? (over ? BODY() : FINE_BY) : cardSize()), // (stone: the card over the head in the creature's own pixels, the foe's and the joined ones in the ground's)
     screenOf: (at) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((at.x - drawn.x) / viewport.w) * r.width, y: r.top + ((at.y - drawn.y) / viewport.h) * r.height, px: r.width / viewport.w }; },
@@ -2580,10 +2583,18 @@ export function runLiveBattle(setup, vocab) {
     const held = charging.delete(id), mine = pressing && pressing.pointer === id ? pressing : null, m = moveEls[i];
     const heavy = !!(mine && mine.full), goes = !!m && (mine || !held) && canUse(m.place.slot);
     if (far && !goes) { if (mine) stopHold(); DRAG.home(id, true); return; }
+    const flies = !far && goes && fliesUp(mine ? mine.slot : m.place.slot, heavy); // (asked before the move is used)
     const card = m && m.btn.querySelector(".lh-card"), r = !far && goes ? card.getBoundingClientRect() : null, at = far ? DRAG.take(id) : r && { x: r.left + r.width / 2, y: r.top + r.height / 2, w: card.offsetWidth };
     if (far) dragged();
     if (mine) { stopHold(); use(mine.slot, heavy); } else if (!held && m) use(m.place.slot);
-    if (goes) PIXELS.go(card.pcArt, at, heavy ? "heavy" : far ? "drag" : "tap");
+    if (goes && !flies) PIXELS.go(card.pcArt, at, heavy ? "heavy" : far ? "drag" : "tap");
+  }
+  /** Whether this press opens a word card: the hand's card then flies up over the creature itself (cardtop.js), and no pixels leave it. */
+  function fliesUp(slot, heavy) {
+    if (!SHOWS || calm()) return false;
+    if (heavy) return true;
+    const s = v.moves.find((x) => x.id === b.mine[v.index.me].moves[slot]);
+    return !!s && cardsFor(s, { fin: (v.adv && v.adv.finish) || null, own: CARDS || (ADV && feature("adv_cards")), free: !!v.adv && "finish" in v.adv }) > 0;
   }
   /** Whether a press of `slot` would set its move off now (use() has the last word). */
   const canUse = (slot) => {
@@ -2702,8 +2713,9 @@ export function runLiveBattle(setup, vocab) {
   function dressHand(card, m, element, me) {
     if (!cardsLoaded()) { loadCards(loadImage).then((ok) => { if (ok && card.isConnected) dressHand(card, m, element, me); }); return; }
     const glow = element || (me && me.type) || "", own = backsOn() ? wornBack(getGame()).art : "";
-    const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: [own ? `card_back_${own}` : "card_blank_resting", glow], pic: [pictureFor(m, element)],
+    const art = card.pcArt = { face: ["card_blank_ready", glow], lit: ["card_blank_lifted", glow], back: backName(glow, own), pic: [pictureFor(m, element)],
       seal: [`miniseal_${element || "none"}`], sign: m.power > 0 ? (m.kind === "guard" ? "sign_block" : "sign_hit") : "", wait: "sign_rest" }; // (cardmorph-ui.js draws it from these)
+    card.classList.toggle("lh-signed", !own && art.back[0] !== "card_blank_resting");
     for (const [k, v] of Object.entries(art)) card.style.setProperty(`--lh-${k}`, v ? partUrl(...[].concat(v)) : "none");
     const pic = part(...art.pic), at = pic && picIn(pic, pxOf(art.pic[0]));
     if (PIXELS) PIXELS.warm(art);
@@ -3547,7 +3559,7 @@ export function runLiveBattle(setup, vocab) {
     }
     const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
     if (k >= 1 && pressing.drag) { pressing.full = true; const m = moveEls.find((x) => x.id === pressing.id); if (m) m.btn.style.setProperty("--hold", "1"); sfx("tick"); return; } // (it waits for the finger)
-    if (k >= 1 && PIXELS && pressing.pointer !== undefined) { const c = moveEls.find((x) => x.id === pressing.id).btn.querySelector(".lh-card"), r = c.getBoundingClientRect(); if (canUse(pressing.slot)) PIXELS.go(c.pcArt, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: c.offsetWidth }, "heavy"); }
+    if (k >= 1 && PIXELS && pressing.pointer !== undefined && !fliesUp(pressing.slot, true)) { const c = moveEls.find((x) => x.id === pressing.id).btn.querySelector(".lh-card"), r = c.getBoundingClientRect(); if (canUse(pressing.slot)) PIXELS.go(c.pcArt, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: c.offsetWidth }, "heavy"); }
     if (k >= 1) { const p = stopHold(); if (SLIM) showFull(p.id); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;

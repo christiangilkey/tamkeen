@@ -33,6 +33,7 @@ const SECOND = ["#6e2727", "#ae2334", "#e83b3b"];
  *  straw, its border in bright copper, so it is never taken for a normal card. All of the game's 68 colours. */
 export const CHECK = "check", COPPER = ["#cd683d", "#e6904e", "#fbb954"];
 const SHEET_TO = [["#d4ac6a", "#6e2727"], ["#ab947a", "#9e4539"], ["#855341", "#45293f"], ["#694f62", "#9e4539"]];
+const BACK_TO = [["#d4ac6a", "#45293f"], ["#ab947a", "#6b3e75"]];
 const rgb = (hex) => parseInt(hex.slice(1), 16);
 /** What becomes what for an element, and for a second one: Map of colour -> colour, as numbers. */
 export function swapOf(element, second = "") {
@@ -80,14 +81,16 @@ export function loadCards(loadImage) {
 }
 const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
-export function part(name, element = "", second = "") {
-  const own = fineName(name), at = own ? FINE[own] : SHEET[name];
+/** `coarse`: the older pixels though the stone screen has finer ones (cardtop.js); `dark`: its papyrus in the colours of a card's back. */
+export function part(name, element = "", second = "", { coarse = false, dark = false } = {}) {
+  const own = coarse ? "" : fineName(name), at = own ? FINE[own] : SHEET[name];
   if (!sheet || !at) return null;
-  const key = `${name}/${element}/${second}`;
+  const key = `${name}/${element}/${second}${coarse ? "/coarse" : ""}${dark ? "/dark" : ""}`;
   if (made.has(key)) return made.get(key);
   const [x, y, w, h] = at, c = canvasOf(w, h), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(own ? fine : sheet, x, y, w, h, 0, 0, w, h);
   const swap = swapOf(element, second);
+  if (dark) for (const [a, b] of BACK_TO) swap.set(rgb(a), rgb(b));
   if (own && FINE_LIT.has(name)) { const s = GLOW[element] || PLAIN; PLAIN.forEach((p, i) => swap.set(rgb(p), rgb(s[Math.min(2, i + 1)]))); }
   if (swap.size) {
     const d = g.getImageData(0, 0, w, h), p = d.data;
@@ -101,8 +104,8 @@ export function part(name, element = "", second = "") {
   return c;
 }
 /** Frame `i` of a strip `name` whose frames are `w` wide, onto `ctx` at (x, y) in whole pixels. False: not there yet. */
-export function frame(ctx, name, element, i, w, x, y, second = "") {
-  const c = part(name, element, second);
+export function frame(ctx, name, element, i, w, x, y, second = "", look = undefined) {
+  const c = part(name, element, second, look);
   if (!c) return false;
   if (fineName(name)) { // (drawn one and a half times as fine: the same place and size, its own pixels whole)
     const F = FINE_BY, W = w * F, n = Math.max(0, Math.min(Math.floor(c.width / W) - 1, i));

@@ -6563,6 +6563,7 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
 .cards-hand .lb-move.resting .lh-card { transform: translateY(calc(var(--low) + var(--s-8))) rotate(var(--lean)); background-image: var(--lh-back); }
 .cards-hand .lb-move.resting :is(.lh-pic, .lh-seal, strong, .lh-rest, .lb-ups, .lb-charge, .lb-cd .icon, .lb-cd img) { display: none; }
 .cards-hand .lb-move.resting .lb-sub { top: calc(23 * var(--lh-px)); justify-content: center; }
+.cards-hand .lb-move.resting .lh-signed .lb-sub { top: calc(33 * var(--lh-px)); } /* (a back with its element's sign over them: cardtop.js) */
 .cards-hand .lb-move.resting .lb-cd { color: var(--papyrus-name); font-size: var(--fs-26); }
 /* held: the card's bright border rises from its foot */
 .cards-hand .lb-moves .lb-move .lh-card .lb-charge { inset: 0; z-index: -1; width: auto; height: auto; border-radius: 0; background: var(--lh-lit) center / 100% 100% no-repeat; clip-path: inset(calc((1 - var(--hold, 0)) * 100%) 0 0 0); }
