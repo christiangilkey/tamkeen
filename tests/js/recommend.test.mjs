@@ -33,11 +33,12 @@ test("the day's number reached: one small batch on a light day, then practice", 
 test("no goal at all: tomorrow's reviews decide, and are the reason", () => {
   assert.equal(is({ perDay: 0, started: 0, tomorrow: 4 }, "new", "light", 5).n, 4);
   assert.equal(is({ perDay: 0, started: 0, tomorrow: 45 }, "practice", "tomorrow").n, 45);
-  is({ perDay: 0, started: 5, tomorrow: 4 }, "practice", "tomorrow");
+  is({ perDay: 0, started: 12, tomorrow: 0 }, "new", "light");
+  assert.equal(is({ perDay: 0, started: 30, tomorrow: 4 }, "practice", "enough").n, 30);
 });
 test("nothing to practise: new words", () => { is({ canPlay: false, perDay: 0, tomorrow: 500 }, "new", "start"); });
 test("every reason says its number, also when it is one", () => {
-  for (const why of ["today", "behind", "heavy", "hard", "light", "tomorrow"]) assert.match(reasonText({ why, n: 7 }), /\b7\b/, why);
+  for (const why of ["today", "behind", "heavy", "hard", "light", "tomorrow", "enough"]) assert.match(reasonText({ why, n: 7 }), /\b7\b/, why);
   for (const why of ["today", "behind", "light"]) assert.doesNotMatch(reasonText({ why, n: 1 }), /words reach|days|reviews/, why);
   assert.match(reasonText({ why: "done" }), /Goal reached/);
 });

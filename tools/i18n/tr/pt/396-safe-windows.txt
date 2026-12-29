@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} até agora
 6cc0b9f5	1 dia de atraso
 39f13ee9	{0} dias de atraso
 38350e8c	Em dia
+b52d89ad	Hoje você aprendeu {0} palavras novas. A prática fixa as palavras

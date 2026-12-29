@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} hasta ahora
 6cc0b9f5	1 día por detrás
 39f13ee9	{0} días por detrás
 38350e8c	Al día
+b52d89ad	Hoy aprendiste {0} palabras nuevas. La práctica las fija

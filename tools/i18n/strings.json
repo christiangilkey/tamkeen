@@ -48370,6 +48370,11 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "9788af96",
+  "k": "Other cards",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "7d146544",
   "k": "Review your vocab",
   "f": "web/js/pages/review.js"
@@ -48862,11 +48867,6 @@
  {
   "id": "4ba1130b",
   "k": "Go again",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "9788af96",
-  "k": "Other cards",
   "f": "web/js/pages/review.js"
  },
  {
@@ -51872,6 +51872,11 @@
  {
   "id": "cbf3c250",
   "k": "{0} reviews tomorrow, so practice is enough today",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "b52d89ad",
+  "k": "You learned {0} new words today. Practice makes them stick",
   "f": "web/js/review/finishcard.js"
  },
  {

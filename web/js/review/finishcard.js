@@ -29,6 +29,7 @@ export function reasonText({ why, n = 0 }) {
   if (why === "done") return t("Goal reached! Practice makes them stick");
   if (why === "light") return n === 0 ? t("No reviews tomorrow, so there's room for new words") : n === 1 ? t("Only 1 review tomorrow, so there's room for new words") : t("Only {0} reviews tomorrow, so there's room for new words", n);
   if (why === "tomorrow") return t("{0} reviews tomorrow, so practice is enough today", n);
+  if (why === "enough") return t("You learned {0} new words today. Practice makes them stick", n);
   return t("Your first words to play with");
 }
 const GOAL = { learned: (n) => (n === 1 ? t("Today's goal: 1 new word") : t("Today's goal: {0} new words", n)), reviews: (n) => t("Today's goal: {0} reviews", n), minutes: (n) => t("Today's goal: {0} minutes", n) };
@@ -291,7 +292,7 @@ export function finishCard(panel, o) {
     list.append(room);
     list.addEventListener("scroll", draw, { passive: true });
     body.append(quick, list, says, add);
-    if (free.length && free[0]) list.scrollTop = free[0] * ROW - ROW / 2; // (past those already added)
+    if (free.length && free[0]) list.scrollTop = free[0] * ROW; // (past those already added)
     if (typeof ResizeObserver !== "undefined") { seen = new ResizeObserver(() => requestAnimationFrame(() => { if (list.isConnected) { drawn = ""; draw(); } })); seen.observe(list); }
     draw();
     count();

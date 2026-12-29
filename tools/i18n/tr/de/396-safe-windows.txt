@@ -64,3 +64,4 @@ c5a041ec	{0}: bisher {1}
 6cc0b9f5	1 Tag zurück
 39f13ee9	{0} Tage zurück
 38350e8c	Im Plan
+b52d89ad	Heute hast du {0} neue Wörter gelernt. Üben festigt sie

@@ -46,6 +46,8 @@ function suggest({ perDay = 0, started = 0, goal = null, goalOther = false, tomo
   if (missed >= HARD.least && missed >= asked * HARD.share) return practice("hard", missed);
   if (left) return goal && goal.days > 0 ? fresh("behind", goal.days, left) : fresh("today", left, left);
   if (goal) return practice("done");
+  // (no goal at all: tomorrow decides, today's new words counted in, as they come back)
+  if (!any && !goalOther) return tomorrow + started + BATCH <= limit / 2 ? fresh("light", tomorrow, BATCH) : started >= tomorrow ? practice("enough", started) : practice("tomorrow", tomorrow);
   // (no long-term goal: a few more on a light day, once; then what is known)
   if (!goalOther && started < perDay + BATCH && tomorrow + BATCH <= limit / 2) return fresh("light", tomorrow, BATCH);
   return any ? practice("done") : practice("tomorrow", tomorrow);

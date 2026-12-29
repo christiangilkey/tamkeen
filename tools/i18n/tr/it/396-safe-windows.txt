@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} finora
 6cc0b9f5	Indietro di 1 giorno
 39f13ee9	Indietro di {0} giorni
 38350e8c	In linea
+b52d89ad	Oggi hai imparato {0} parole nuove. La pratica le fissa

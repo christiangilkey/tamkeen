@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} hangtod karon
 6cc0b9f5	Ulahi og 1 ka adlaw
 39f13ee9	Ulahi og {0} ka adlaw
 38350e8c	Sakto sa plano
+b52d89ad	Nakakat-on ka og {0} ka bag-ong pulong karon. Ang pagbansay magpalig-on niini

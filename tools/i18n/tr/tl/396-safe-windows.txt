@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} sa ngayon
 6cc0b9f5	1 araw na huli
 39f13ee9	{0} araw na huli
 38350e8c	Nasa plano
+b52d89ad	Natuto ka ng {0} bagong salita ngayon. Pinatitibay ito ng pagsasanay

@@ -64,3 +64,4 @@ c5a041ec	{0}: {1} fins ara
 6cc0b9f5	1 dia de retard
 39f13ee9	{0} dies de retard
 38350e8c	Al dia
+b52d89ad	Avui has après {0} paraules noves. La pràctica les fixa
