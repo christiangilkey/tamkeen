@@ -49,19 +49,12 @@ export function runHints(a, { boss, game, save, from = null }) {
     if (!clue || read || !m || m.fainted || Math.hypot(m.x - clue.x, m.y - clue.y) > 40 || !core.calm() || (mini && mini.on)) return;
     read = true; core.before(); speak(clueText(), 5200);
   }
-  /** The Muffle by the road (advworld.js, the wayfarer) points the way, and then has heard something of the boss: once a run,
-   * at a calm moment, till it has been beaten. */
-  let heard = null;
-  function rumour(events) {
-    const T = a.inst.time;
-    if (heard == null && !core.beaten && core.level !== "off") for (const e of events || []) if (e.kind === "wayfarer") heard = T + (e.seen ? 0.2 : 3.8);
-    if (!heard || T < heard || !core.calm() || (mini && mini.on)) return;
-    heard = 0; core.state.busy = T + 5.2; speak(t("The Muffle whispers: \"{0}\"", t(H.rumour)), 5200);
-  }
+  /** A Muffle met on the way has heard something of the boss (when: bosshints.js `rumour`). */
+  function whisper(events) { if (!(mini && mini.on) && core.rumour(events)) speak(t("The Muffle whispers: \"{0}\"", t(H.rumour)), 5200); }
   return {
     core, mini,
     bind(fn) { speak = fn; },
-    hear(events) { for (const c of both) c.hear(events); if (core && a.phase === "explore" && !(a.place && a.place.state !== "way")) { onTheWay(); rumour(events); } for (const c of both) c.tick(); },
+    hear(events) { for (const c of both) c.hear(events); if (core && a.phase === "explore" && !(a.place && a.place.state !== "way")) { onTheWay(); whisper(events); } for (const c of both) c.tick(); },
     view(v) {
       const w = both.map((c) => c.view());
       v.adv.hint = { use: w.flatMap((q) => q.use), clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };

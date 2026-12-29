@@ -154,6 +154,14 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
     get plainest() { return step() >= 3; },
     before: () => line("before", null),
     calm: () => a.inst.time >= s.busy && calmFor(a),
+    /** A Muffle on the way: the one resting by the road (advworld.js), or one just freed (advcrew.js), has said its own line; then
+     * it whispers what it has heard of the boss. True when it is time: once a run, at a calm moment, till the boss has been beaten. */
+    rumour(events) {
+      const T = a.inst.time;
+      if (s.heard == null && !beaten && level !== "off") for (const e of events || []) if (e.kind === "wayfarer" || e.kind === "crew-joined" || e.kind === "crew-home") s.heard = T + (e.kind === "wayfarer" && e.seen ? 0.2 : 3.8);
+      if (!s.heard || T < s.heard || T < s.busy || !calmFor(a)) return false;
+      s.heard = 0; s.busy = T + 5.2; return true;
+    },
     /** For the picture: whether it is open to attack now (the same sign for every boss), and what to light. */
     view() { const f = awake(); return { open: f && !f.hidden && !f.worn && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.use }; },
     /** After a defeat by it: {move: what hurt most, text} or null. */

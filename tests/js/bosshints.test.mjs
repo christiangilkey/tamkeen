@@ -118,3 +118,12 @@ test("a line of the fight's own that takes a hint's place: the hint comes again 
   play(G, 20, () => { if (!n && G.said.length === 1) { n = 1; G.H.hear([{ kind: "say", text: "x" }]); } });
   assert.deepEqual(G.said.map((s) => s.key).slice(0, 2), ["start", "start"]); assert.ok(G.said[1].at - G.said[0].at >= 2.5); assert.equal(G.said.filter((s) => s.key === "start").length, 2);
 });
+
+test("a Muffle met on the way whispers once, after its own line, at a calm moment; not of a boss beaten, nor with the hints off", () => {
+  const all = (G, ev) => { let n = 0; for (let k = 0; k < 200; k++) { G.a.inst.time += 0.1; if (G.H.rumour(k === 5 || k === 90 ? ev : [])) { n++; assert.ok(k > 5); } } return n; };
+  for (const kind of ["wayfarer", "crew-joined", "crew-home"]) {
+    const G = open("mumbler", 5); G.a.foes = []; assert.equal(all(G, [{ kind }]), 1, kind);
+  }
+  for (const o of [{ beaten: true }, { level: "off" }]) { const G = open("mumbler", 5, o); G.a.foes = []; assert.equal(all(G, [{ kind: "wayfarer" }]), 0); }
+  const G = open("mumbler", 5); G.a.foes = []; assert.equal(all(G, [{ kind: "letters" }]), 0);
+});
