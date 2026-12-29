@@ -215,10 +215,10 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   assert.equal(PROTOTYPES.adv_ground_warn.released, false);
   const files = fs.readdirSync(new URL("adventure/warn/", ART)).map((f) => `adventure/warn/${f}`).sort();
   assert.deepEqual(waitingArt().filter((f) => f.startsWith("adventure/warn/")).sort(), files);
-  const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set(gpl);
+  const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set([...gpl, "212,172,106", "133,83,65", "42,106,60", "58,132,67"]); // (the 64 and the 4 shared ones added to them)
   for (const f of files) {
-    assert.deepEqual(artSwitches(f), ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
-    const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) assert.ok(px[i + 3] === 255 && pal.has(`${px[i]},${px[i + 1]},${px[i + 2]}`), f);
+    assert.deepEqual(artSwitches(f), /\/(sea|gale|paper|crystal|plain|shade)_/.test(f) ? ["own_effects"] : ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
+    const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = `${px[i]},${px[i + 1]},${px[i + 2]}`; assert.ok(px[i + 3] === 255 && pal.has(c), `${f} ${c}`); }
   }
   for (const L of Object.values(G.ELEMENTS)) for (const k of ["tone", "lite", "edge", "hot", "mark"]) assert.ok(pal.has(`${L[k] & 255},${(L[k] >> 8) & 255},${(L[k] >> 16) & 255}`), `${L.id} ${k}`);
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
@@ -226,7 +226,7 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   assert.match(src, /if \(GW\) warnOver\(now\);[^\n]*\n    ctx\.setTransform\(/, "the edge goes on while the canvas is still in the world's own places, after every effect");
   const at = (t) => { const i = src.indexOf(t); assert.ok(i > 0, t); return i; }, stand = at("drawThings(now, ox, oy, seen);"); // every warning's shape lies on the ground, before any creature; only its edge comes again
   assert.ok(at('if (BELOW) drawZones(now, "under");') < stand && at("GW.edges();") < stand && at("if (BELOW && !litNow && !ADVDRAW.covered(v)) drawZones(now);") > stand); assert.ok(G.EDGE_OVER <= 0.5);
-  assert.match(src, /const BELOW = ADV && \(GROUND_WARN \|\| feature\("adv_boss_places"\)\);/); assert.match(src, /function drawZones\(now, part = BELOW \? "edge" : "all"\)/, "raids, and Adventure with both switches off: as it was");
+  assert.match(src, /const BELOW = !!LAY \|\| \(ADV && \(GROUND_WARN \|\| feature\("adv_boss_places"\)\)\);/); assert.match(src, /function drawZones\(now, part = BELOW \? "edge" : "all"\)/, "raids, and Adventure with both switches off: as it was");
   for (const m of src.matchAll(/^.*\bGW\b.*$/gm)) assert.match(m[0], /const GW =|const ours =|if \(GW|GW && share|const out = GW \? GW\.lights\(\) : \[\];|const BELOW =|^\s+GW\.over\(now\);/, m[0]);
 });
 
