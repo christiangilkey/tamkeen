@@ -156,6 +156,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
   let marked = null;     // the card just marked
   let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
   let big = null, dock = null, lifted = null, spot = null, wake = null, skipped = false;
+  let built = null;      // (prototype card_drag) the small card is being built from a played card's pixels: {grid, got(i), until}
   let flight = null;     // the big card on its way into the small one: {el, at, from, own}, moved by `draw`
   let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax}; it outlives the cards
   let gone = null;       // the dock taken out of the way: {dock, wrap}
@@ -286,6 +287,15 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     const n = blaze ? blaze.n : cards.length, k = size, calmly = calm(), me = { x: at.x, y: at.foot ?? at.mid };
     const place = (i) => ({ x: spot.x + (i - (n - 1) / 2) * OVER.apart * k, y: spot.y });
     const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, paint, ...(sheet && { sheet }) });
+    if (built && (blaze || back >= 0 || now >= built.until)) built = null;
+    if (built && cards.length) { // (only what has arrived of it; it hovers from the first)
+      const [across, down] = built.grid, w = (OVER.w * k) / across, h = (OVER.h * k) / down, out = 10 * k, x0 = place(0).x - (OVER.w * k) / 2, y0 = spot.y - OVER.h * k;
+      for (const c of cards) c.at = now - lastsMs("up");
+      ctx.save(); ctx.beginPath();
+      for (let i = 0; i < across * down; i++) if (built.got(i)) { const c = i % across, r = Math.floor(i / across), l = c ? 0 : out, u = r ? 0 : out; ctx.rect(x0 + c * w - l, y0 + r * h - u, w + l + (c === across - 1 ? out : 0), h + u + (r === down - 1 ? out : 0)); }
+      ctx.clip(); one({ at: cards[0].at, back: 0 }, 0, own); ctx.restore();
+      return;
+    }
     if (!blaze) { cards.forEach((c, i) => one({ at: c.at, back: Math.max(0, back) }, i, own)); return; }
     let left = false;
     for (let i = 0; i < blaze.n; i++) left = one({ at: 0, lit: blaze.lit }, i, blaze.own) || left;
@@ -383,6 +393,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       return m;
     },
     size: () => sizeNow(false),
+    /** (prototype card_drag) The next small card is built up from the pixels of the card just played (cardpixels.js). */
+    build(b) { built = b; },
     marking: () => !!marked,
     /** The word card isn't there yet (cards_morph): a press only skips to it. */
     waits: () => !!morph && morph.waits(),

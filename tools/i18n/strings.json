@@ -32120,6 +32120,11 @@
   "f": "web/js/game/cardbacks.js"
  },
  {
+  "id": "a39907c0",
+  "k": "You can also drag a card into the fight.",
+  "f": "web/js/game/carddrag.js"
+ },
+ {
   "id": "31d6c259",
   "k": "The small card on a move: using it asks a flashcard.",
   "f": "web/js/game/cardmarks.js"

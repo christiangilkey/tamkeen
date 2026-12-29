@@ -15,6 +15,8 @@ export const CROSS_PX = 10;
 export const FLICK_PX = 36, FLICK_MS = 350;
 /** Let go under this share of the hand's height after sliding, the card goes back. */
 export const LOW = 2 / 3;
+/** (prototype card_drag) So far up (px), and more up than sideways: the card leaves the hand with the finger. */
+export const DRAG_PX = 12;
 
 /**
  * The hand's fingers. The page gives the strips and what the battle can do; nothing here knows the DOM.
@@ -24,9 +26,12 @@ export const LOW = 2 / 3;
  *   drop(id)      that finger no longer charges anything (nothing goes off)
  *   play(i, id)   finger `id` let go of the card, or flicked it: it goes (charged or not, the page knows)
  *   lift(list)    the cards under a finger now, by place
+ *   drag          (prototype card_drag) null, or the card in the finger's hand: start(i, id, x, y, x0, y0) true when it can be
+ *                 lifted; move(id, x, y); over(id) it is over the fight; home(id) back to its place. Let go over the fight it is
+ *                 played, play(i, id, true); a flick is one let go within FLICK_MS, wherever it got to.
  * Several fingers at once are each their own (two thumbs).
  */
-export function handFingers({ strips, can = () => true, hold, drop, play, lift = () => {} }) {
+export function handFingers({ strips, can = () => true, hold, drop, play, lift = () => {}, drag = null }) {
   const fingers = new Map();
   const at = (x, was = -1) => {
     const list = strips();
@@ -48,7 +53,9 @@ export function handFingers({ strips, can = () => true, hold, drop, play, lift =
     move(id, x, y, now) {
       const f = fingers.get(id);
       if (!f) return;
-      if (f.y0 - y >= FLICK_PX && now - f.t0 <= FLICK_MS && Math.abs(x - f.x0) < f.y0 - y) { fingers.delete(id); play(f.i, id); show(); return; }
+      if (f.drag) { drag.move(id, x, y); return; }
+      if (drag && !f.stays && f.y0 - y >= DRAG_PX && Math.abs(x - f.x0) < f.y0 - y) { if (drag.start(f.i, id, x, y, f.x0, f.y0)) { f.drag = true; return; } f.stays = true; }
+      if (!drag && f.y0 - y >= FLICK_PX && now - f.t0 <= FLICK_MS && Math.abs(x - f.x0) < f.y0 - y) { fingers.delete(id); play(f.i, id); show(); return; }
       const i = at(x, f.i);
       if (i === f.i || !can(i)) return;
       drop(id);
@@ -56,16 +63,21 @@ export function handFingers({ strips, can = () => true, hold, drop, play, lift =
       hold(i, id);
       show();
     },
-    up(id, x, y) {
+    up(id, x, y, now = Infinity) {
       const f = fingers.get(id);
       if (!f) return;
       fingers.delete(id);
+      if (f.drag) {
+        if (drag.over(id) || (f.y0 - y >= FLICK_PX && now - f.t0 <= FLICK_MS)) play(f.i, id, true); else { drop(id); drag.home(id); }
+        show();
+        return;
+      }
       const s = strips()[f.i];
       if (f.slid && s && y > s.top + (s.bottom - s.top) * LOW) drop(id); else play(f.i, id);
       show();
     },
-    cancel(id) { if (fingers.delete(id)) { drop(id); show(); } },
-    clear() { for (const id of [...fingers.keys()]) { fingers.delete(id); drop(id); } show(); },
+    cancel(id) { const f = fingers.get(id); if (!f) return; fingers.delete(id); drop(id); if (f.drag) drag.home(id); show(); },
+    clear() { for (const [id, f] of [...fingers]) { fingers.delete(id); drop(id); if (f.drag) drag.home(id); } show(); },
     on: (id) => fingers.has(id),
   };
 }
