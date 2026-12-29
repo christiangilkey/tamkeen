@@ -887,6 +887,8 @@ export function habitat() {
     return true;
   }
   const SHEETS_HERE = /^battle\/terrain\//;
+  /** Draws whoever stands at (x, y) on the field, the tall grass there before its legs (groundmeets.js legHider). */
+  function inTallGrass(x, y, half, off, draw) { const legs = !off && outside() && newGround && newGround.on && newGround.drawer.legs; if (legs) legs(ctx, x, y, half, draw); else draw(); }
   function drawYard(now = performance.now()) {
     const which = (inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`) + (snowy() ? "+snow" : "");
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; newGround = null; }
@@ -1917,7 +1919,7 @@ export function habitat() {
       const body = pet.x - pet.dir * 3; // the body sits 3px behind the middle of its frame (the head leans forward)
       const shadow = art.shadow_m; // (the creatures are all one size now)
       if (frame && shadow) ctx.drawImage(shadow, Math.round(body - shadow.width / 2), feet - Math.floor(shadow.height / 2)); // stays on the ground through a hop
-      if (frame) {
+      if (frame) inTallGrass(pet.x, feet, 24, pet.hop > 0 || pet.air > 0, () => {
         ctx.save();
         ctx.translate(Math.round(pet.x), feet - Math.round(pet.hop) + sink);
         if (pet.dir < 0) ctx.scale(-1, 1);
@@ -1928,7 +1930,7 @@ export function habitat() {
         drawLiving(ctx, frame, look, now, rim(ground, now)); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
         ctx.filter = "none";
         ctx.restore();
-      }
+      });
       // (higher while it stands up to walk; a flight rises by its own reckoning: FLY_UP)
       let top = feet - Math.round(beastHeight(look, pose.anim === "fly" ? null : pose.anim) * scale) - Math.round(pet.hop) - Math.round(pet.air * FLY_UP);
       pet.head = feet - (feet - top) * k; // (the top of its head on the field: the knock scene's "?" box sits there)

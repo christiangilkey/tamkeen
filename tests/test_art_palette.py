@@ -160,8 +160,7 @@ def test_gate_the_ground_colours_are_for_hills_and_grounds_only(world) -> None:
 
 def test_gate_ten_live_grounds_large_pictures_keep_their_own_tiles_colours_and_nothing_else_does(world) -> None:
     # Chris approved these grounds in the game's own live colours (December 2026); why: palette_gate.LIVE_LOOK.
-    assert sorted(G.LIVE_LOOK) == sorted([f"battle/surface/{g}{n}.png" for g in "ash coals dirt forest_floor high ice mud sand snow tall_grass".split() for n in ("", "_2")]
-                                         + [f"battle/things/tall_tuft_today_{n}.png" for n in range(6)])
+    assert sorted(G.LIVE_LOOK) == sorted([f"battle/surface/{g}{n}.png" for g in "ash coals dirt forest_floor high ice mud sand snow tall_grass".split() for n in ("", "_2")])
     art, gate = world
     mud, ash = (0x2A, 0x1C, 0x1C), (0x14, 0x10, 0x18)
     tiles = {f"battle/terrain/{g}_fill.png": png(art / "battle" / "terrain" / f"{g}_fill.png", c) for g, c in (("mud", mud), ("ash", ash))}

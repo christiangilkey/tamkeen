@@ -89,9 +89,9 @@ test("a hill: every colour the game's, its stairs where they were, its sides nea
   assert.equal(old, 0, "none of the old grass is left"); assert.equal(moved, 0);
 });
 
-test("the forest floor, the roots and the shingle are about as busy as they were or calmer (the approved pictures of 2026-12-28), and none is flat", () => {
+test("the forest floor, the roots and the shingle are about as busy as they were or calmer (the approved pictures of 2026-12-28 and 29), and none is flat", () => {
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1;
-  for (const [id, was, most] of [["forest_floor", 14, 13], ["roots", 17, 20], ["shingle", 18.7, 19]]) for (const n of [1, 2]) {
+  for (const [id, was, most] of [["forest_floor", 14, 14.6], ["roots", 17, 20], ["shingle", 18.7, 19]]) for (const n of [1, 2]) {
     const im = png(art(SG.surfaceOf(id, n))); let jump = 0, k = 0; const seen = new Map();
     for (let y = 0; y < im.height; y++) for (let x = 1; x < im.width; x++) { const i = (y * im.width + x) * 4; jump += Math.abs(light(im.data, i) - light(im.data, i - 4)); k++; const c = (im.data[i] << 16) | (im.data[i + 1] << 8) | im.data[i + 2]; seen.set(c, (seen.get(c) || 0) + 1); }
     assert.ok(jump / k < most && jump / k > 3, `${id} ${n}: ${(jump / k).toFixed(1)} (was ${was})`); assert.ok(seen.size >= 4);

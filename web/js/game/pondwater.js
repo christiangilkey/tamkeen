@@ -9,8 +9,7 @@
 
 import { feature } from "../prototype.js";
 import * as BM from "./battlemap.js";
-import { TALL_TUFTS } from "./groundrules.js";
-import { BITS, EDGE as RIM, TALL, extras, grounds, isCave, needs, paint, patches, softPlan, surfacesOf, texture } from "./softground.js";
+import { BITS, EDGE as RIM, TALL, extras, grounds, isCave, needs, paint, patches, softPlan, surfacesOf, texture, tuftsFor } from "./softground.js";
 import { standIn } from "./newprops.js";
 import { FRAME_MS, LOOP, bake, banks, finish, ring, waterShow } from "./newwater.js";
 import { worldOf } from "./softwater.js";
@@ -39,8 +38,8 @@ export const dressed = (spot, snow = false) => ({ ...spot, props: spot.props.map
 export function pondLook(id, map, spot) {
   if (!newLookAt(id)) return null;
   if (id === "stone") map = { ...map, theme: "cave" }; // (the Crystal grotto: its walls are natural rock)
-  const plan = softPlan(map, BM, true), files = [BITS], large = (t) => surfacesOf(t, isCave(map)), all = [...needs(plan), ...extras(plan)], tall = plan.ids.includes("tall_grass");
-  if (tall) files.push(...TALL_TUFTS);
+  const plan = softPlan(map, BM, true), files = [BITS], large = (t) => surfacesOf(t, isCave(map)), all = [...needs(plan), ...extras(plan)], tufts = tuftsFor(plan);
+  files.push(...tufts);
   plan.dry = true; // (the water is newwater.js's: no foam or shore of the old one)
   plan.anim = plan.anim.map((a, k) => a && plan.fam[k] !== "water");
   for (const t of all) files.push(...(large(t) || [BM.SHEETS[t].fill]));
@@ -56,7 +55,7 @@ export function pondLook(id, map, spot) {
       if (!land) {
         const tex = { [BITS]: dataOf(img[BITS]) };
         for (const t of all) { const l = large(t); tex[t] = l ? texture(t, { fill: dataOf(img[l[0]]), two: l[1] ? dataOf(img[l[1]]) : null, snap: true }) : texture(t, { fill: dataOf(img[BM.SHEETS[t].fill]), snap: true }); }
-        if (tall) tex[TALL] = TALL_TUFTS.map((f) => dataOf(img[f]));
+        if (tufts.length) tex[TALL] = Object.fromEntries(tufts.map((f) => [f.match(/tufts_(\w+)/)[1], dataOf(img[f])]));
         world = worldOf({ map, BM, plan, tex });
         world.bottom = world.under(patches(plan.seed, -2, SPOT_LIFT - 2, SPOT_W + 4, SPOT_H + 4));
         world.posts = [...POSTS, ...(spot.props || []).filter((q) => /mooring_post/.test(q.art)).map((q) => [q.x, q.y - 1])].map(([x, y]) => ({ x, y: y + SPOT_LIFT, r: 5 }));

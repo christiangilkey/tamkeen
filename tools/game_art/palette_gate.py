@@ -2,7 +2,7 @@
 
 The rule is game/ART-STYLE.md's: "Palette: Resurrect 64 plus 4, and nothing else" (the owner, 2026-12-27), read here from the one palette file,
 game/palette-resurrect64.gpl. A picture passes when every fully opaque pixel is one of those colours. Nothing else
-passes, except what the four lists in game/art-gate/ name and the 26 pictures of LIVE_LOOK below. Those lists were written once (2026-12-25) and may only
+passes, except what the four lists in game/art-gate/ name and the 20 pictures of LIVE_LOOK below. Those lists were written once (2026-12-25) and may only
 get shorter; nobody may add to them, and no one may grant an exception (the owner: "That should never happen").
 
   old-art.txt          the art from before the rule, each file with a fingerprint of its bytes. An old picture stays
@@ -103,11 +103,10 @@ def is_mask(cols) -> bool:
 
 # The large pictures of ten grounds the game already had (the big update, switch new_ground) keep the colours of the live
 # tiles they stand in for, on purpose: Chris looked at them in the game (December 2026) and approved exactly that look,
-# and in the nearest of the 68 earth turns pink and snow turns green-white. So each of these 26 files, and no other, may
+# and in the nearest of the 68 earth turns pink and snow turns green-white. So each of these 20 files, and no other, may
 # also use the opaque colours of ITS OWN live ground's tiles. Those tiles are pinned by fingerprint
 # (original-ground.txt), so nobody can add a colour to them either.
 LIVE_LOOK = {f"battle/surface/{g}{two}.png": g for g in ("ash", "coals", "dirt", "forest_floor", "high", "ice", "mud", "sand", "snow", "tall_grass") for two in ("", "_2")}
-LIVE_LOOK.update({f"battle/things/tall_tuft_today_{n}.png": "tall_grass" for n in range(6)})
 
 
 def live_colours(rel: str, art: Path, ground: dict[str, str]) -> frozenset[tuple[int, int, int]]:

@@ -54,20 +54,6 @@ export function smallThings(plan, x0, y0, w, h, ok, put) {
   }
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (roll(s + 110, x, y) < LONE && ok(x, y)) put(x, y, hash(s + 111, x, y) & 1 ? 0xffffff : 0xf9c22b);
 }
-/** Tall grass: blades of its own along its edge, inside and out, so it stands out of the grass round it. */
-export const TALL_TUFTS = [0, 1, 2, 3, 4, 5].map((n) => `battle/things/tall_tuft_today_${n}.png`);
-/** `tall(x, y)`: tall grass there (asked up to 14 px outside), `bare`: ground a blade may stand on; `pics` TALL_TUFTS as pixels, foot in the middle of the lowest row. */
-export function tallEdge(plan, x0, y0, w, h, tall, bare, pics, put) {
-  const s = plan.seed, x1 = x0 + w, y1 = y0 + h;
-  for (let j = Math.floor(y0 / 4) - 1; j * 4 < y1 + 9; j++) for (let i = Math.floor((x0 - 6) / 5) - 1; i * 5 < x1 + 7; i++) {
-    const r = hash(s + 121, i, j); if ((r & 1023) / 1024 > 0.62) continue;
-    const x = i * 5 + ((r >>> 10) % 5), y = j * 4 + ((r >>> 14) & 3); if (x < x0 - 6 || x > x1 + 6 || y < y0 || y > y1 + 9) continue;
-    const me = tall(x, y); let edge = false; for (const [a, b] of AROUND) if (tall(Math.round(x + a * 4), Math.round(y + b * 4)) !== me) { edge = true; break; }
-    if (!edge || (!me && !bare(x, y))) continue;
-    const im = pics[(r >>> 18) % pics.length], L = x - (im.width >> 1), U = y - im.height + 1;
-    for (let v = 0; v < im.height; v++) for (let u = 0; u < im.width; u++) { const X = L + u, Y = U + v, q = (v * im.width + u) * 4; if (im.data[q + 3] > 128 && X >= x0 && Y >= y0 && X < x1 && Y < y1) put(X, Y, (im.data[q] << 16) | (im.data[q + 1] << 8) | im.data[q + 2]); }
-  }
-}
 const AROUND = [[1, 0], [0.7071, 0.7071], [0, 1], [-0.7071, 0.7071], [-1, 0], [-0.7071, -0.7071], [0, -1], [0.7071, -0.7071]]; // (eight points of a circle: no sines, the same on every device)
 
 // ---------- lava and coals ----------
@@ -167,13 +153,13 @@ export function deepIn(plan, d, x, y) {
 // ---------- crystals ----------
 /** The clusters' pictures (battle/things), each foot at its picture's bottom edge. */
 export const GEMS = ["21", "32", "45"].map((n) => `battle/things/crystal_cluster_${n}.png`);
-const GEM_SHARE = { grotto: 0.8, else: 0.42 }, GEM_W = 16, GEM_H = 19;
+const GEM_W = 16, GEM_H = 19;
 /** The crystal clusters that touch w x h px from (x0, y0), back to front: [{x, y, n}], x its middle, y its foot, n which of
  * GEMS; n -1: a tile of theirs without one, only its light (so one sees where the ground is theirs). */
 export function gemsOn(plan, x0, y0, w, h) {
-  const { gems, cols, rows, seed, map } = plan, out = [], ring = (map.rooms || []).find((r) => r.id === "geode_heart"), share = GEM_SHARE[map.area] || GEM_SHARE.else; if (!gems) return out;
+  const { gems, cols, rows, seed, map } = plan, out = [], ring = (map.rooms || []).find((r) => r.id === "geode_heart"); if (!gems) return out;
   for (let ty = Math.max(0, (y0 >> 4) - 1); ty <= Math.min(rows - 1, (y0 + h + GEM_H) >> 4); ty++) for (let tx = Math.max(0, ((x0 - GEM_W) >> 4) - 1); tx <= Math.min(cols - 1, (x0 + w + GEM_W) >> 4); tx++) if (gems[ty * cols + tx]) {
-    const r = hash(seed + 81, tx, ty); out.push({ x: tx * T + 6 + ((r >>> 10) % 5), y: (ty + 1) * T - ((r >>> 14) & 3), n: (ring && ty >= ring.y0 && ty < ring.y1 ? clusterIn(seed, tx, ty) : (r & 1023) / 1024 < share) ? (r >>> 18) % GEMS.length : -1 });
+    const r = hash(seed + 81, tx, ty); out.push({ x: tx * T + 6 + ((r >>> 10) % 5), y: (ty + 1) * T - ((r >>> 14) & 3), n: ring && ty >= ring.y0 && ty < ring.y1 && clusterIn(seed, tx, ty) ? (r >>> 18) % GEMS.length : -1 });
   }
   return out;
 }

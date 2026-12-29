@@ -23,13 +23,25 @@ export const FAR = 24;
 
 /** Each pixel's distance to the nearest one where `is`, at most FAR (whole steps and diagonals: the same however the map is cut up). */
 export function away(is, w, h) {
-  const d = new Float32Array(w * h).fill(FAR), D = 1.4142;
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
-    if (is[i]) { d[i] = 0; continue; }
-    let v = d[i]; if (x) v = Math.min(v, d[i - 1] + 1); if (y) { v = Math.min(v, d[i - w] + 1); if (x) v = Math.min(v, d[i - w - 1] + D); if (x < w - 1) v = Math.min(v, d[i - w + 1] + D); } d[i] = v;
+  const n = w * h, D = 1.4142, d = new Float32Array(n).fill(FAR); let any = false;
+  for (let y = 0, i = 0; y < h; y++) {
+    let left = FAR; // (the one before, kept: a row runs through without reading it back)
+    for (let x = 0; x < w; x++, i++) {
+      let v = left + 1;
+      if (is[i]) { v = 0; any = true; } else {
+        if (y) { const u = i - w; let q = d[u] + 1; if (q < v) v = q; if (x && (q = d[u - 1] + D) < v) v = q; if (x < w - 1 && (q = d[u + 1] + D) < v) v = q; }
+        if (v > FAR) v = FAR;
+      }
+      d[i] = left = v;
+    }
   }
-  for (let y = h - 1, i = w * h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--, i--) {
-    let v = d[i]; if (x < w - 1) v = Math.min(v, d[i + 1] + 1); if (y < h - 1) { v = Math.min(v, d[i + w] + 1); if (x < w - 1) v = Math.min(v, d[i + w + 1] + D); if (x) v = Math.min(v, d[i + w - 1] + D); } d[i] = v;
+  if (!any) return d;
+  for (let y = h - 1, i = n - 1; y >= 0; y--) {
+    let right = FAR;
+    for (let x = w - 1; x >= 0; x--, i--) {
+      let v = d[i]; if (v > 0) { if (right + 1 < v) v = right + 1; if (y < h - 1) { const u = i + w; let q = d[u] + 1; if (q < v) v = q; if (x < w - 1 && (q = d[u + 1] + D) < v) v = q; if (x && (q = d[u - 1] + D) < v) v = q; } d[i] = v; }
+      right = v;
+    }
   }
   return d;
 }
