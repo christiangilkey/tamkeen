@@ -146,7 +146,7 @@ test("sync: what is owned is joined, and the arrangement changed later wins whol
 test("Dory's stall only with the prototype, kept by the boatbuilder", () => {
   const src = readFileSync(new URL("../../web/js/game/market.js", import.meta.url), "utf8"); // (market.js needs a page)
   assert.match(src, /id: "carpenter", job: "boatbuilder".*cottage: true/);
-  assert.match(src, /!s\.cottage \|\| feature\("cottage_decor"\)/);
+  assert.match(src, /!s\.cottage \|\| \(feature\("cottage_decor"\) && !DECORATE_HIDDEN\)/);
 });
 
 test("every piece's and style's picture is there, the size the rules say", () => {
@@ -155,4 +155,14 @@ test("every piece's and style's picture is there, the size the rules say", () =>
   for (const part of Object.keys(STYLES)) for (const s of STYLES[part]) if (s.file) assert.ok(existsSync(new URL(`../../web/game-art/cottage/${s.file}`, import.meta.url)), s.file);
   for (const f of ["room_shell", "room_wall", "room_floor"]) assert.deepEqual(size(`${f}.png`), [320, 144], f);
   assert.equal(footprint("rug_runner", 100, 120).y1, 120);
+});
+
+test("Decorating is put away for now: no button, no stall, no cottage prizes, but what is placed stays (the owner, 2026-12-28)", async () => {
+  const { DECORATE_HIDDEN } = await import("../../web/js/game/cottage.js");
+  const read = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
+  assert.equal(DECORATE_HIDDEN, true);
+  assert.match(read("cottage-ui.js"), /const show = !DECORATE_HIDDEN && decorOn\(\)/);
+  assert.match(read("market.js"), /feature\("cottage_decor"\) && !DECORATE_HIDDEN/);
+  assert.match(read("stamps-ui.js"), /cottageOn = \(\) => feature\("cottage_decor"\) && !DECORATE_HIDDEN/);
+  assert.match(read("cottage-ui.js"), /export const decorOn = \(\) => feature\("cottage_decor"\) && feature\("habitat_room"\);/); // (the room still shows what is placed)
 });

@@ -21,6 +21,7 @@ import { icon } from "./render.js";
 import { art } from "./screenparts.js";
 import { sheet } from "./info.js";
 import { itemById } from "./data.js";
+import { DECORATE_HIDDEN } from "./cottage.js";
 import { equip, fits } from "./rules.js";
 import { onGame, saveGame } from "./game.js";
 
@@ -37,7 +38,7 @@ function noteSeen() { try { localStorage.setItem(SEEN_KEY, String(noteTime(seenH
 const card = (game) => cardAt(game, new Date(), seenHere());
 const on = () => gameOn() && feature("daily_stamps");
 const calm = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const cottageOn = () => feature("cottage_decor");
+const cottageOn = () => feature("cottage_decor") && !DECORATE_HIDDEN;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- pictures ----------
