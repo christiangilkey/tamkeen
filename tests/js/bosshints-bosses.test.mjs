@@ -2,6 +2,8 @@
 // somebody lost, who must be helped, and by somebody who does what step 3 says, who must find it out and be left alone.
 // What a line says of the fight is measured beside it.
 import test from "node:test";
+import { GUARDIANS } from "../../web/js/game/advfoes.js";
+import { TRICKS } from "../../web/js/game/advboss-collector.js";
 import { AB, DT, HINTS, STUCK, alone, assert, blow, blows, far, go, helped, near, open, place, play, stands } from "./bosshints-kit.mjs";
 
 const other = () => { let n = 0; return () => (n++ % 2 ? "tackle" : "ember"); };
@@ -113,4 +115,41 @@ test("the Nasnas's second half: beside the fog half, the other's leap runs into 
     if (R.kept.has("found") && !R.steps().length) ok++;
   }
   assert.equal(ok, 4);
+});
+
+// ---------- the Word Collector ----------
+const AREA_OF = Object.fromEntries(Object.entries(GUARDIANS).map(([k, g]) => [g.boss, k]));
+const ALL9 = Object.keys(TRICKS).filter((k) => !k.startsWith("own_"));
+/** Doing what the third step says about each of his tricks. */
+const ANSWER = {
+  tide_leviathan(G, t) { const z = G.a.zones.find((q) => q.id === t.cast); go(G, (x, y) => t.pools.every((q) => far(q, { x, y }) > q.r + 8) && (!z || z.t < 0.3 || Math.hypot(x - z.x, y - 4 - z.y) > z.r + 16)); },
+  silat(G, t, ev, hit) { hit(t.wrote === "ember" ? "tackle" : "ember"); },
+  ifrit(G, t) { const f = G.f, w = t.wells[0], n = far(w, f) || 1; go(G, (x, y) => far({ x, y }, { x: w.x + ((w.x - f.x) / n) * 26, y: w.y + ((w.y - f.y) / n) * 26 }) < 7); },
+  marid(G, t) { if (t.cast) return; const f = G.f, w = t.pens[0], n = far(w, f) || 1; go(G, (x, y) => far({ x, y }, { x: w.x + ((w.x - f.x) / n) * 18, y: w.y + ((w.y - f.y) / n) * 18 }) < 6); },
+  geode_warden(G, t) { go(G, (x, y) => far({ x, y }, t.lights[0]) < 10); },
+  nasnas(G, t) { const z = G.a.zones.find((q) => q.id === t.cast); if (z && z.t > 0.3) go(G, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16); },
+  blank_page(G, t, ev, hit) { const z = G.a.zones.find((q) => q.id === t.cast && !q.landed); if (z) go(G, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) > z.r + 16); else if (t.gap && G.a.inst.time > t.at + 0.4) { go(G, (x, y) => far({ x, y }, t.gap) < 10); hit("tackle"); } },
+  mumbler(G, t, ev, hit) { go(G, (x, y) => far({ x, y }, t.ear) > 50 && far({ x, y }, G.f) < 100, G.f, 40); hit("tackle"); },
+  static(G, t, ev, hit) { const s = { x: G.f.x + Math.cos(t.side) * 44, y: G.f.y + Math.sin(t.side) * 44 }; if (go(G, (x, y) => far({ x, y }, s) < 12)) hit("tackle"); },
+  own_jar(G, t, ev) { const j = G.a.foes.find((o) => o.id === t.jar); if (j && !j.leave) AB.hurtFoe(G.a, j, 50, ev); },
+  own_pen(G, t) { const z = G.a.zones.find((q) => q.id === t.cast && !q.landed); if (z) go(G, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16); else if (t.pen && G.a.inst.time > t.at + 0.4) go(G, (x, y) => far({ x, y }, t.pen) < 12); },
+  own_flood(G, t) { if (t.lights) go(G, (x, y) => far({ x, y }, t.lights[0]) < 10); },
+};
+test("the Word Collector: every trick has its steps, the second says whose it is, and doing what the third says sends words home and is never told", () => {
+  for (const id of Object.keys(TRICKS)) {
+    const G = open("word_collector", 3, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let at = 0;
+    play(G, 60, (t, ev) => {
+      const f = G.f, s = f.adv; if (!s || !s.tricks.length) return; if (s.tricks[0] !== id) { s.tricks = [id, id, id]; for (const j of s.jars) j.trick = id; } f.hp = f.max;
+      if (!s.trick) { go(G, (x, y) => far({ x, y }, f) < 80 && far({ x, y }, f) > 40, f, 45); return; }
+      ANSWER[id](G, s.trick, ev, (move) => { if (t < at) return; at = t + 1; blow(G, ev, 2, move); });
+    });
+    assert.ok((G.f.adv.won || 0) >= 2, `${id}: ${G.f.adv.log}`); alone(G);
+    const said = [G.H.ask(), G.H.ask(), G.H.ask()]; assert.equal(new Set(said).size, 3); if (!id.startsWith("own_")) assert.ok(said[1].includes(GUARDIANS[AREA_OF[id]].name), said[1]); for (const s of said) assert.ok(s.length <= 100 && !/[\u2013\u2014{]/.test(s), s);
+  }
+});
+test("the Word Collector: not answering his trick one is told, step by step, and again from the start in the next act", () => {
+  const G = open("word_collector", 3, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let act = 0;
+  play(G, 260, (t, ev) => { const f = G.f, s = f.adv; if (!s || !s.tricks.length) return; const id = ["marid", "own_pen", "own_pen"]; if (s.tricks[0] !== "marid") { s.tricks = id; s.jars.forEach((j, i) => (j.trick = id[i])); } if (G.steps().length >= 3) act = 1; f.hp = f.max * (act ? 0.6 : 0.9); const k = s.trick; if (k && k.pens) go(G, (x, y) => k.pens.every((p) => far(p, { x, y }) > 60) && far(f, { x, y }) < 110); if (k && k.pen) go(G, (x, y) => far(k.pen, { x, y }) > 30); });
+  assert.deepEqual(G.steps().slice(0, 6), ["1", "2", "3", "1", "2", "3"], G.keys().join()); const t0 = G.H.state.at, first = G.said.filter((s) => s.key === "3")[0]; assert.ok(first.at - t0 >= STUCK.plain && first.at - t0 < 170, String(first.at - t0));
+  assert.match(G.said.filter((s) => s.key === "2")[0].text, /The Marid/); assert.match(G.said.filter((s) => s.key === "3").at(-1).text, /pen/);
 });

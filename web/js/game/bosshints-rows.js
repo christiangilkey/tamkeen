@@ -16,6 +16,21 @@ import { PIECES, sideOf } from "./advboss-static.js";
 const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const nearest = (list, m) => list.slice().sort((p, q) => far(p, m) - far(q, m))[0] || null;
 
+/** The Word Collector's tricks (advboss-collector.js TRICKS): the second step where a trick is his own, the third, and whose it was. */
+const TRICK_STEPS = {
+  tide_leviathan: ["", "Stand where there is no ink. When he leaps, step out of the circle!", "The Tide leviathan"],
+  silat: ["", "He wrote down your last attack. Use another one!", "The Si'lat"],
+  ifrit: ["", "He walks after you. Lead him over a well of cold ink!", "The Ifrit"],
+  marid: ["", "Get one of the standing pens between you and him!", "The Marid"],
+  geode_warden: ["", "The ink rises over the floor. Get into one of the lights!", "The Geode warden"],
+  nasnas: ["", "He puts a jar down behind you. When he runs at it, step aside!", "The Nasnas"],
+  blank_page: ["", "Step out of the circle, then back into the gap. Strike from there!", "Blank Page"],
+  mumbler: ["", "He listens for you. Go somewhere else, then strike!", "The Mumbler"],
+  static: ["", "His coat is loose on one side. Strike him from that side!", "Static"],
+  own_jar: ["He put a full jar down beside him.", "Break the jar he put down!"],
+  own_pen: ["The pen he throws sticks in the floor.", "Step off the line of his pen. Then take the pen out of the floor!"],
+  own_flood: ["The ink leaves one spot clear.", "Get to the one clear spot before the ink comes!"],
+};
 export const GUARDIAN_HINTS = {
   tide_leviathan: {
     name: "The Tide leviathan", word: "sand", picture: "fish",
@@ -167,5 +182,33 @@ export const GUARDIAN_HINTS = {
     },
     /** Later on: the fog half, to stand beside. */
     use(a, f) { const b = f.adv.act2 && f.adv.mode === "apart" && a.foes.find((o) => o.of === f.id && !o.leave); return b ? [{ x: Math.round(b.x), y: Math.round(b.y), r: 30 }] : []; },
+  },
+  word_collector: {
+    name: "The Word Collector", word: "word", picture: "jars",
+    before: "A worn picture: three jars, and a tall figure who opens one after the other.",
+    start: "Three jars, and a trick in each. Have you seen it before?",
+    steps: ["He fights with a trick from the open jar. Watch what he puts on the floor.", "It is a trick you can answer.", "Answer the trick, and a word flies home. That is what hurts him most."],
+    lost: "He fights with tricks he took. Next time, do what beat each of them before.",
+    found: "Each trick you answer sends a word home, and he is weaker for good.",
+    part: (f) => Math.max(0, Math.min(2, (f.adv && f.adv.act) || 0)), // (each act is another trick, with the steps from the start)
+    open: () => false,
+    weak: (f) => !!f.adv.trick,
+    after(f, e, was) {
+      const n = f.adv.won || 0, l = f.adv.log ? f.adv.log.length : 0; let q = 0;
+      if (n > (was.won || 0)) q = 1; else if (l > (was.log || 0) && f.show.over && f.show.over.how === "no") q = -1;
+      was.won = n; was.log = l; return q;
+    },
+    /** What his trick has put down for you. */
+    use(a, f, m) {
+      const t = f.adv.trick; if (!t) return [];
+      const spots = t.wells || t.pens || t.lights || (t.gap ? [t.gap] : t.pen ? [t.pen] : t.side != null ? [{ x: f.x + Math.cos(t.side) * 44, y: f.y + Math.sin(t.side) * 44 }] : t.jar ? a.foes.filter((o) => o.id === t.jar && !o.leave) : []);
+      return spots.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), r: 20 }));
+    },
+    text(key, a, f) {
+      const id = f.adv.tricks && f.adv.tricks[Math.max(0, f.adv.act)], T = TRICK_STEPS[id]; if (!T) return null;
+      if (key === "3" || key === "lost") return T[1];
+      if (key === "2") return T[0] || ["You know this trick: {0}. What beat it then?", T[2]];
+      return null;
+    },
   },
 };
