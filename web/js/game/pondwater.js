@@ -38,6 +38,7 @@ export const dressed = (spot, snow = false) => ({ ...spot, props: spot.props.map
 /** The new look of spot `id`, whose ground is `map`; null: the spot is drawn as it was. */
 export function pondLook(id, map, spot) {
   if (!newLookAt(id)) return null;
+  if (id === "stone") map = { ...map, theme: "cave" }; // (the Crystal grotto: its walls are natural rock)
   const plan = softPlan(map, BM, true), files = [BITS], large = (t) => surfacesOf(t, isCave(map)), all = [...needs(plan), ...extras(plan)], tall = plan.ids.includes("tall_grass");
   if (tall) files.push(...TALL_TUFTS);
   plan.dry = true; // (the water is newwater.js's: no foam or shore of the old one)
@@ -119,5 +120,5 @@ export function pondLook(id, map, spot) {
       for (const [dx, dy, part] of ring(5 + k * 0.6)) if (k < 6 || (k < 9 ? part % 3 : part & 1)) ctx.fillRect(Math.round(x) + dx, Math.round(y) + 1 + dy, 1, 1);
     }
   }
-  return { files, ground, water, seen, rims, after, float, show, get loop() { return sea ? sea.n : 0; }, get world() { return world; } };
+  return { plan, files, ground, water, seen, rims, after, float, show, get loop() { return sea ? sea.n : 0; }, get world() { return world; } };
 }

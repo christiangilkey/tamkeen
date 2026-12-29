@@ -8,6 +8,7 @@
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
+import { feature } from "../prototype.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 
 const INK = "#2e222f", BRASS = "#f79617", BRASSHI = "#f9c22b", SLATE = "#625565", SLATEHI = "#7f708a", SLATELO = "#3e3546", WOOD = "#966c6c", WOODHI = "#ab947a", ROPE = "#fdcbb0", FOAM = "#ffffff", FOG = "#c7dcd0", FOGLO = "#9babb2", SMOKE = "#7f708a", SMOKEHI = "#9babb2", FIRE = "#fb6b1d", GLOWC = "#fbb954", TEAL = "#0eaf9b", SEA = "#4d65b4", VIOLET = "#a884f3";
@@ -431,14 +432,21 @@ function ridden(p) { const l = p.landed, u = clamp((p.t - ENTER.drop) / RIDE); r
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
   const front = 1080 * clamp((p.t - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
-  const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, SEA); g.globalAlpha = 1; };
+  const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img && !fresh) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, fresh ? (img === low ? "#0b8a8f" : "#4d65b4") : SEA); g.globalAlpha = 1; };
+  const fresh = feature("new_ground"), set = fresh && new Set(path.map(([i]) => i)), room = fresh && p.run && p.run.joined ? (x, y) => y >= y0 && floor.adv[(y - y0) * cols + x] !== undefined : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
+  const sea = (x, y, a) => {
+    const on = (i, j) => set.has((y + j) * cols + x + i) || room(x + i, y + j), L = !on(-1, 0), R = !on(1, 0), U = !on(0, -1), D = !on(0, 1), wave = (k, n) => 4 + 3 * Math.sin(k * 0.31 + n) + 2 * Math.sin(k * 0.83 + n * 2); g.globalAlpha = a; g.fillStyle = img === low ? "#0b8a8f" : "#4d65b4";
+    if (!(L || R || U || D)) g.fillRect(x * T, y * T, T, T);
+    else for (let w = 0; w < T; w++) { const Y = y * T + w; let from = -1; for (let u = 0; u <= T; u++) { const X = x * T + u, wet = u < T && !((L && u < wave(Y, x)) || (R && T - 1 - u < wave(Y, x + 2)) || (U && w < wave(X, y)) || (D && T - 1 - w < wave(X, y + 2))); if (wet && from < 0) from = u; else if (!wet && from >= 0) { g.fillRect(x * T + from, Y, u - from, 1); from = -1; } } }
+    g.globalAlpha = 1;
+  };
   const draw = (x, y, isPath) => {
     if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
-    if (inn > 0 && isPath) { bit(x, y, 0, 0, T, inn); return; }
+    if (inn > 0 && isPath) { if (fresh) sea(x, y, inn); else bit(x, y, 0, 0, T, inn); return; }
     if (p.run && p.run.cut) return;
     const far = (px, py) => Math.hypot(px - wx, py - wy) + Math.sin(px * 0.09) * 6 + Math.sin(px * 0.037 + 2) * 7 - front, d = far(x * T + 8, y * T + 8);
     if (d < -24) return;
-    if (d > 40) { bit(x, y, 0, 0, T, 1); return; }
+    if (d > 40) { if (fresh) sea(x, y, 1); else bit(x, y, 0, 0, T, 1); return; }
     for (let u = 0; u < T; u += 4) for (let w = 0; w < T; w += 4) { // the water's edge, in small steps: thin over the sand, a line of foam at its lip
       const e = far(x * T + u + 2, y * T + w + 2); if (e <= 0) continue;
       bit(x, y, u, w, 4, clamp(0.45 + e / 40)); if (e < 5) box(g, x * T + u, y * T + w, 4, 2, FOAM);

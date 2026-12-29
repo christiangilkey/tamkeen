@@ -60,6 +60,7 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
     g.clearRect(0, 0, SPOT_W, SPOT_H);
     over = null;
     if (LOOK && LOOK.ground(g, img)) {
+      for (let cy = 0; cy <= SPOT_ROWS; cy++) for (let cx = 0; cx <= SPOT_COLS; cx++) for (const l of LOOK.plan.kept(cx, cy)) tile(g, l, cx * TILE - TILE / 2, cy * TILE - TILE / 2 - SPOT_LIFT); // (what is built there keeps its own tiles)
       over = document.createElement("canvas"); over.width = SPOT_W; over.height = SPOT_H;
       const o = over.getContext("2d"); o.imageSmoothingEnabled = false;
       for (const q of spot.flat || []) prop(o, q);
