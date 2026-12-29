@@ -504,7 +504,7 @@ const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
 const baseAt = (map, ty) => (map.lowBase && ty >= map.lowBase.y0 ? map.lowBase.id : map.base);
 function chainAt(map, tx, ty) {
   const base = baseAt(map, ty);
-  const id = tileAt(map, tx, ty);
+  const id = (map.bare && map.bare[ty * map.cols + tx]) || tileAt(map, tx, ty); // (`bare`: the ground shown on a tile that is something else, under a stairway's rail: advstairs.js)
   const own = map.under && map.under[ty * map.cols + tx];
   let chain;
   if (own && own.length) chain = [...own, id];

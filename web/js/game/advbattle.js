@@ -41,6 +41,7 @@ import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
 import * as RT from "./advroute.js";
 import * as FL from "./advfloors.js";
+import * as SW from "./advstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
@@ -156,7 +157,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -223,6 +224,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
     : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
+  if (walkStairs && a.floors && SW.WALK_AREAS.has(area)) a.floors.flights = []; // (prototype walk_stairs: stairs that are part of the building, walked step by step; advstairs.js)
   a.high = hills || (laid && shared.high) || null; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
   a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
@@ -247,6 +249,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, a.floors && a.floors.plan.hazard === "first" ? FL.firstFloor(shared) : shared, rand) : null; // (prototype adv_floors: some areas' hazard is on floor 1 only)
+  if (a.hazard && a.hazard.parts.shelves && flightsOf(a)) a.hazard.parts.shelves.faces = a.hazard.parts.shelves.faces.filter((f) => !SW.inKeep(a.floors.flights, Math.floor(f.x / battlemap.TILE), Math.floor(f.y / battlemap.TILE), 1)); // (no shelf topples over a stairway)
   if (a.hazard && a.hazard.parts.dark && floorPlan && floorPlan.lay) for (const l of floorPlan.lay.lights) a.hazard.lights.push({ x: l.x, y: l.y + shared.floors[1].y0 * battlemap.TILE, r: l.r, until: Infinity, moss: true }); // (the lake's own light in the dark)
   if (a.bossesNew) BM.placeSleeper(a, GUARDIANS[guardianKey(area, true)], (x, y) => ground.canStand(shared, x, y, walker("stone"))); // (a boss that sleeps is there from the start)
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
@@ -254,7 +257,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
-  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
+  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -290,13 +293,15 @@ const placeApi = (a) => ({
 export const usePlaceThing = (a, thingId) => { const near = nearThing(a); return near && near.thing === thingId ? PL.use(a, thingId, placeApi(a)) : []; };
 
 // ---------- floors above floors (prototype adv_floors; advfloors.js has the rules and the one-sheet idea) ----------
+/** Not before a walked stairway (prototype walk_stairs). */
+const offSteps = (fl, s) => !SW.inKeep(fl.flights, Math.floor(s.x / battlemap.TILE), Math.floor(s.y / battlemap.TILE));
 /** A spot on floor 2 someone can walk to from its stairs, `far` px clear of the links' lower ends and of every find. */
 function lowSpot(a, far = 110, tries = 40) {
   const fl = a.floors, F = a.map.floors[1], T = battlemap.TILE;
   for (let k = 0; k < tries; k++) {
     const p = { x: 24 + a.rand() * (a.width - 48), y: (F.y0 + 1) * T + a.rand() * (F.rows - 2) * T };
     const s = a.ground.safeSpotNear(a.map, p.x, p.y, walker("grove"), { from: fl.anchor });
-    if (s && FL.floorAt(a.map, s.y) === 1 && a.things.every((t) => dist(t, s) > far) && fl.links.every((l) => dist(l.down, s) > Math.min(far, 70))) return s;
+    if (s && FL.floorAt(a.map, s.y) === 1 && a.things.every((t) => dist(t, s) > far) && fl.links.every((l) => dist(l.down, s) > Math.min(far, 70)) && offSteps(fl, s)) return s;
   }
   return null;
 }
@@ -306,7 +311,7 @@ function findSpot(a, places) {
   const fl = a.floors;
   while (places.length) {
     const p = places.shift(), s = a.ground.safeSpotNear(a.map, p.x, p.y, walker("grove"), { from: fl.anchor });
-    if (s && FL.floorAt(a.map, s.y) === 1 && dist(s, p) < 64 && a.things.every((t) => dist(t, s) > 90) && fl.links.every((l) => dist(l.down, s) > 60)) return s;
+    if (s && FL.floorAt(a.map, s.y) === 1 && dist(s, p) < 64 && a.things.every((t) => dist(t, s) > 90) && fl.links.every((l) => dist(l.down, s) > 60) && offSteps(fl, s)) return s;
   }
   return lowSpot(a, 110);
 }
@@ -335,9 +340,9 @@ function layFloors(a, plan, seed) {
       return n >= all * 0.6;
     };
     const TR = (a.ground && a.ground.TERRAIN) || battlemap.TERRAIN;
-    const open = (tx, ty) => { // plain open floor: walked on, dry, nothing on it, nothing that burns, flows or carries
+    const open = (tx, ty, under = false) => { // plain open floor (`under`: whatever stands on it): walked on, dry, nothing on it, nothing that burns, flows or carries
       const t = TR[map.tiles[ty * map.cols + tx]];
-      return !!t && t.walk && !t.fixed && !t.burn && !t.flow && !t.spikes && !t.heal && !battlemap.WATERY.has(t.id) && !(GROUND[t.id] && GROUND[t.id].watery) && !/rail|bridge/.test(t.id) && a.ground.canStand(map, tx * T + 8, ty * T + 8, W);
+      return !!t && t.walk && !t.fixed && !t.burn && !t.flow && !t.spikes && !t.heal && !battlemap.WATERY.has(t.id) && !(GROUND[t.id] && GROUND[t.id].watery) && !/rail|bridge/.test(t.id) && (under || a.ground.canStand(map, tx * T + 8, ty * T + 8, W));
     };
     const openAt = (p) => open(Math.floor(p.x / T), Math.floor(p.y / T));
     const slab = (p, w = 90, h = 48) => !!lay && a.things.some((t) => t.kind === "waystone" && Math.abs(t.x - p.x) < w && Math.abs(t.y - p.y) < h); // (never on the Waystone's slab, 144 x 49)
@@ -362,7 +367,8 @@ function layFloors(a, plan, seed) {
       const half = (FL.HOLE_TILES * T) / 2 + 6;
       if (Array.isArray(map.decals)) map.decals = map.decals.filter((d) => Math.abs(d.x - at.x) > half || Math.abs(d.y - at.y) > half);
     };
-    for (let n = 0; n < plan.stairs; n++) for (let k = 0; k < (lay ? 300 : 90); k++) { // (the first 60 tries: dry floor at both ends, the stairways well apart; a laid-out floor, under corridors, tries on, closer together)
+    if (fl.flights) walkedStairs(a, plan, { open, heart, onSheet });
+    for (let n = fl.links.length ? plan.stairs : 0; n < plan.stairs; n++) for (let k = 0; k < (lay ? 300 : 90); k++) { // (the first 60 tries: dry floor at both ends, the stairways well apart; a laid-out floor, under corridors, tries on, closer together)
       const up = spotAt(a, null, n === 0 ? { min: 120, max: 420 } : { min: k < 60 ? 320 : k < 90 ? 220 : 160 });
       if (!up || !feet(up) || slab(up) || !clearUp(up, 80) || fl.links.some((l) => dist(l.up, up) < (k < 60 ? 360 : k < 90 ? 240 : 170)) || (k < 60 && !openAt(up))) continue;
       const under = FL.below(map, up);
@@ -395,6 +401,7 @@ function layFloors(a, plan, seed) {
       spots.sort((p, q) => p.wet - q.wet || p.roll - q.roll); // (dry at both ends in open floor first; then a wet landing, then beside a wall, then a hole in shallow water)
       const near = (p, q, far) => dist(p, q) <= far;
       const lays = (s, far, off = 140) => { // (`far` from finds and other ways, `off` from where the team steps in)
+        if (fl.flights && [s.hole, s.land].some((p) => SW.inKeep(fl.flights, Math.floor(p.x / T), Math.floor(p.y / T), 1))) return false; // (no hole at the foot of a stair)
         if (slab(s.hole, 104, 56) || slab(s.land) || a.things.some((t) => near(t, s.hole, far) || near(t, s.land, Math.min(70, far))) || near(s.hole, start, off) || (heart && near(hi ? s.hole : s.land, heart, 80))) return false;
         if (fl.links.some((l) => near(end(l, hi), s.hole, far) || near(end(l, lo), s.land, Math.min(70, far)))) return false;
         const r = a.ground.safeSpotNear(map, s.hole.x, s.hole.y, W, { from: fromHi }), g = a.ground.safeSpotNear(map, s.land.x, s.land.y, W, { from: fromLo });
@@ -411,6 +418,7 @@ function layFloors(a, plan, seed) {
       let ok = ty > 3 && ty < F[0].rows - 4 && clearUp(up, 110) && dist(up, a.inst.starts.me) > 140;
       for (let dy = -2; dy <= 2 && ok; dy++) for (let dx = -2; dx <= 2 && ok; dx++) ok = open(tx + dx, ty + dy); // (the hole and a ring of open floor round it: a way round stays)
       const under = ok ? FL.below(map, up) : null;
+      if (under && fl.flights && [up, under].some((p) => SW.inKeep(fl.flights, Math.floor(p.x / T), Math.floor(p.y / T), 1))) continue; // (no hole at the foot of a stair)
       if (!under || !feet(under) || !clearDown(under, 70) || (k < 320 && !openAt(under))) continue; // (a dry landing, while one can be found)
       const reach = a.ground.safeSpotNear(map, up.x, up.y, W, { from: a.inst.starts.me }), down = a.ground.safeSpotNear(map, under.x, under.y, W, { from: fl.anchor });
       if (!reach || dist(reach, up) > 2 || !down || dist(down, under) > 2) continue; // (the team can walk to the hole, and from the landing to the stairs)
@@ -431,23 +439,71 @@ function layFloors(a, plan, seed) {
     }
   } finally { a.rand = own; }
 }
+/** (prototype walk_stairs) The area's walked stairways, dug into its own copy of the map: a hall in a wall of the lower
+ * storey and, over it, a well in the floor of the upper one (advstairs.js finds the places). Where only one
+ * finds a place there is one; where none does, the flat ones are laid as before. */
+function walkedStairs(a, plan, { open, heart, onSheet }) {
+  const fl = a.floors, map = a.map, T = battlemap.TILE, F = map.floors, TR = (a.ground && a.ground.TERRAIN) || battlemap.TERRAIN, W = walker("grove"), up = !!plan.up;
+  const low = { ...F[up ? 0 : 1], floor: up ? 0 : 1 }, high = { ...F[up ? 1 : 0], floor: up ? 1 : 0 };
+  const start = a.inst.starts.me, tile = (p) => ({ tx: Math.floor(p.x / T), ty: Math.floor(p.y / T) });
+  const walk = (tx, ty) => a.ground.canStand(map, tx * T + 8, ty * T + 8, W);
+  const wall = (tx, ty) => { const i = ty * map.cols + tx, t = TR[map.tiles[i]]; return !!t && !t.walk && !t.shots && (!map.propTiles[i] || may.has(i)) && t.id !== "cracked_wall"; };
+  const may = new Set(); // (tiles with a thing on them that may be cleared away)
+  for (const p of map.props) if (SW.loose(p)) for (let k = 0; k < (p.w || 1); k++) may.add(p.y * map.cols + p.x + k);
+  const floor = (tx, ty) => { const i = ty * map.cols + tx; return open(tx, ty) || (may.has(i) && open(tx, ty, true)); };
+  const wet = plan.layout === "hall", cave = !wet && !up; // (the drowned hall: its stairs rise out of the shallow water; the caves have no walls: advstairs.js spurs)
+  const land = (tx, ty) => floor(tx, ty) || ((wet ? map.tiles[ty * map.cols + tx] === "flooded_floor" : cave && /^(shallows|still_pool|rock_pool)$/.test(map.tiles[ty * map.cols + tx])) && (walk(tx, ty) || may.has(ty * map.cols + tx)));
+  const rock = (tx, ty) => { const i = ty * map.cols + tx, t = TR[map.tiles[i]]; return tx >= 0 && tx < map.cols && !!t && !/rail|bridge/.test(t.id) && t.id !== FL.HOLE && (!map.propTiles[i] || may.has(i)) && !(map.high && map.high.level[i]); };
+  const rooms = [...(map.secrets || []), ...(map.roofs || [])].filter((r) => Number.isFinite(r.x0));
+  const spots = [...a.things, ...(a.jumpSpots || []), start, ...(heart ? [heart] : []), ...(a.crew || [])];
+  const plain = (p) => p.kind === "satchel" && p.in == null && !p.hidden && !p.secret; // (may be put a few steps on, where there is no other place)
+  const clear = (tx, ty, w, h, off) => !spots.some((p) => !(off < 0.5 && plain(p)) && p.x > (tx - 1.5 * off) * T && p.x < (tx + w + 1.5 * off) * T && p.y > (ty - off) * T && p.y < (ty + h + 1.5 * off) * T)
+    && !rooms.some((r) => tx < r.x0 + r.w && tx + w > r.x0 && ty < r.y0 + r.h && ty + h > r.y0);
+  const look = (off, rib = up && !!plan.lay) => SW.placeStairs(map, { n: plan.stairs, low, high, shift: up ? F[1].y0 - F[1].off : F[1].off - F[1].y0, test: { floor, walk, wall, land, rock, bare: (tx, ty) => { const i = ty * map.cols + tx; return !map.propTiles[i] || may.has(i); } }, rand: a.rand, build: cave ? "rock" : rib,
+    clear: (tx, ty, w, h) => clear(tx, ty, w, h, off) && !a.things.some((s) => s.kind === "waystone" && Math.abs(s.x - (tx + w / 2) * T) < w * 8 + 72 && Math.abs(s.y - (ty + h / 2) * T) < h * 8 + 24), // (never on the Waystone's slab, 144 x 49)
+    start: up ? { low: tile(start), high: null } : { low: null, high: tile(start) } });
+  let places = look(1);
+  for (const off of [0.6, 0.3]) if (places.length < plan.stairs) { const more = look(off); if (more.length > places.length) places = more; } // (a crowded map: nearer to a find, still never on one)
+  if (!cave && !up && places.length < plan.stairs) for (const off of [1, 0.3]) { const more = look(off, true); if (more.length > places.length) places = more; } // (the last ones: a short wall built beside the well)
+  const wallHere = map.tiles[(low.y0 + 1) * map.cols + 1];
+  for (const p of places) {
+    SW.digStairs(map, p, { rail: FL.WALL, wall: cave ? FL.WALL : wallHere, dry: (id) => (cave && battlemap.WATERY.has(id) || /pool/.test(id) ? "cave_floor" : id === "flooded_floor" ? (TR.dungeon_lower_floor ? "dungeon_lower_floor" : "stone_floor") : id) });
+    const link = { id: fl.links.length + 1, kind: "stairs", walk: true, up: SW.middle(up ? p.up : p.down), down: SW.middle(up ? p.down : p.up) };
+    for (const f of [p.up, p.down]) { f.link = link.id; fl.flights.push(f); }
+    map.flights = fl.flights; // (for the air: no drop falls on them)
+    fl.links.push(link);
+    if (!fl.anchor) fl.anchor = SW.landing(up ? p.down : p.up);
+  }
+  for (const t of a.things) if (plain(t) && fl.flights.length) { // (such a satchel: to the nearest open spot beside the stairs)
+    const { tx, ty } = tile(t);
+    if (!SW.inKeep(fl.flights, tx, ty) && a.ground.canStand(map, t.x, t.y, W)) continue;
+    let best = null;
+    for (let y = ty - 9; y <= ty + 9; y++) for (let x = tx - 9; x <= tx + 9; x++) { const q = { x: x * T + 8, y: y * T + 8 }, d = dist(q, t); if ((!best || d < best.d) && FL.floorAt(map, q.y) === FL.floorAt(map, t.y) && x > 0 && x < map.cols && open(x, y) && !SW.inKeep(fl.flights, x, y) && a.things.every((o) => o === t || dist(o, q) > 40)) { const s = a.ground.safeSpotNear(map, q.x, q.y, W, { from: FL.floorAt(map, q.y) === 0 ? start : fl.anchor }); if (s && dist(s, q) < 2) best = { ...q, d }; } }
+    if (best) { t.x = best.x; t.y = best.y; }
+  }
+  if (places.length) { const lean = SW.leanLadders(map, fl.flights, (tx, ty) => floor(tx, ty)); if (lean.length) fl.ladders = lean; }
+}
+/** The area's walked flights, if it has any; the flight at the other end of `f`; those on one floor. */
+const flightsOf = (a) => (a.floors && a.floors.flights && a.floors.flights.length ? a.floors.flights : null);
+const onSteps = (a, p) => !!flightsOf(a) && !!SW.flightAt(a.floors.flights, p);
+const otherEnd = (a, f) => a.floors.flights.find((o) => o.link === f.link && o !== f);
 /** Which floor someone stands on (0 or 1); an area without floors: 0. */
 export const floorOf = (a, p) => (a.floors && p ? Math.max(0, FL.floorAt(a.map, p.y)) : 0);
 /** The nearest stairway's end on the floor `p` is on ({x, y}), for something that wants the other floor; null without. */
 export function stairsFrom(a, p) {
   if (!a.floors) return null;
   const fl = floorOf(a, p);
-  const ends = a.floors.links.filter((l) => l.kind === "stairs").map((l) => (fl === 0 ? l.up : l.down));
+  const ends = a.floors.links.filter((l) => l.kind === "stairs").map((l) => { const f = l.walk && a.floors.flights.find((o) => o.link === l.id && o.floor === fl); return f ? SW.tapped([f], { x: (f.x0 + f.x1) / 2, y: f.mouth + SW.through(f) }) : fl === 0 ? l.up : l.down; });
   return ends.sort((x, y) => dist(x, p) - dist(y, p))[0] || null;
 }
 /** The creature is on another floor now: at `to`. The attacks that were on their way are left behind, whatever it was
  * aiming at is let go, and the screen fades in. By the stairs, the foes that were after it close by come too, a moment
  * later, one after another (never a guardian, a mini boss, nor one that is rooted). */
-function changeFloor(a, to, by, events, from = null) {
-  const fl = a.floors, m = me(a);
+function changeFloor(a, to, by, events, from = null, walked = null) {
+  const fl = a.floors, m = me(a), c = a.inst.ctl && a.inst.ctl.me, held = walked && c && c.move ? { ...c.move } : null; // (`walked`: the flight one comes out on, prototype walk_stairs)
   if (by === "stairs" && from) {
     let k = 0;
-    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !(FOES[f.kind] || {}).mini && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y };
+    for (const f of a.foes) if (f.state === "chase" && !f.guardian && !(FOES[f.kind] || {}).mini && !f.leave && !f.hidden && !statsOf(f).rooted && dist(f, from) <= FL.FOLLOW_R) f.follow = { at: a.inst.time + FL.FOLLOW_S + 0.35 * k++, x: to.x, y: to.y, ...(walked ? { flight: walked.id } : {}) };
   }
   Object.assign(m, { x: to.x, y: to.y, vx: 0, vy: 0 });
   if (m.air && m.air.jump) m.air = null;
@@ -461,6 +517,43 @@ function changeFloor(a, to, by, events, from = null) {
   const asleep = fl.at > 0 && a.phase === "explore" && a.things.some((t) => t.kind === "waystone" && !t.awake); // (so nobody searches this floor for the Waystone: said the first time, and after a fall)
   events.push({ kind: "floor", by, floor: fl.at, x: m.x, y: m.y, ...(fl.plan.there ? { say: fl.at > 0 ? fl.plan.there : fl.plan.back } : {}), ...(asleep && (by === "drop" || !fl.wayTold) ? { way: fl.plan.up ? "below" : "above" } : {}) });
   if (asleep) fl.wayTold = true;
+  if (!walked) return;
+  // (still walking: the stick or the keys go on as they are held; after a tap it walks off the stairs by itself. Nothing on
+  // this floor begins an attack in the first moment, while the picture is still coming up)
+  fl.cool = null; fl.coming = walked.id;
+  LB.input(a.inst, held ? { move: held } : { goTo: SW.landing(walked, to.x) }, "me");
+  for (const f of a.foes) if (!f.leave && dist(f, to) < 260) f.nextAt = Math.max(f.nextAt, a.inst.time + STAIR_CALM_S);
+}
+/** Seconds after coming out of a walked stairway before a foe there begins an attack. */
+const STAIR_CALM_S = 0.8;
+/** (prototype walk_stairs) The creature on a flight: walking on through its far end it is on the other floor, still
+ * walking. Only its own steps do that: never a knock, a jump or an attack's dash. While the guardian is up the fog stands
+ * half way and turns it back. `dark`: how dark the picture is, 0..1, as it nears the end. */
+function flightTick(a, h, events, m) {
+  const fl = a.floors, f = SW.flightAt(fl.flights, m), c = a.inst.ctl && a.inst.ctl.me;
+  let want = 0;
+  if (!f) fl.coming = null;
+  if (f) {
+    const way = c && c.move ? c.move.y : c && c.dest && c.path && c.path.length ? c.path[0].y - m.y : 0, on = way * SW.through(f) > 0.01, left = SW.leftIn(f, m);
+    if (a.phase === "guardian") {
+      const most = f.mouth + SW.through(f) * (Math.abs(f.end - f.mouth) * SW.SHUT_AT);
+      if ((m.y - most) * SW.through(f) > 0) {
+        m.y = most; m.vy = 0;
+        if (on && a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); }
+        if (c && c.dest) LB.input(a.inst, { goTo: null }, "me");
+      }
+    } else if (on && !m.dash && !m.thrown && !m.air && !m.under && !(m.stun > 0)) {
+      if (fl.coming === f.id && left > SW.TURN_AT + SW.DARK_RUN) fl.coming = null;
+      want = Math.max(0, Math.min(1, 1 - (left - SW.TURN_AT) / SW.DARK_RUN));
+      if (left <= SW.TURN_AT) {
+        const to = otherEnd(a, f);
+        fl.dark = 0;
+        changeFloor(a, SW.comeIn(to, (m.x - f.x0) / (f.x1 - f.x0)), "stairs", events, { x: m.x, y: m.y }, to);
+        return;
+      }
+    }
+  }
+  fl.dark = want > (fl.dark || 0) ? want : Math.max(want, (fl.dark || 0) - h * 5);
 }
 /** Whether a point is on a floor the area's hazard doesn't reach (FLOOR_AREAS `hazard`: "first"). */
 const hazardFree = (a, p) => !!a.floors && a.floors.plan.hazard === "first" && !!p && FL.floorAt(a.map, p.y) !== 0;
@@ -474,16 +567,18 @@ function floorsTick(a, h, events) {
     if (!f.follow || a.inst.time < f.follow.at) continue;
     const to = f.follow;
     f.follow = null;
+    const fly = to.flight && SW.comeIn(fl.flights.find((o) => o.id === to.flight), a.rand()); // (up or down the steps after it)
     if (f.leave || !m || m.fainted || FL.floorAt(a.map, m.y) !== FL.floorAt(a.map, to.y)) continue; // (the creature went back: it stays where it is)
-    const s = a.ground.safeSpotNear(a.map, to.x + (a.rand() - 0.5) * 36, to.y + (a.rand() - 0.5) * 36, walker(f.type), { from: to });
+    const s = fly || a.ground.safeSpotNear(a.map, to.x + (a.rand() - 0.5) * 36, to.y + (a.rand() - 0.5) * 36, walker(f.type), { from: to });
     if (!s) continue;
-    Object.assign(f, { x: s.x, y: s.y, home: { x: s.x, y: s.y }, path: null, wanderTo: null, state: "chase" });
+    Object.assign(f, { x: s.x, y: s.y, home: fly ? SW.landing(fl.flights.find((o) => o.id === to.flight)) : { x: s.x, y: s.y }, path: null, wanderTo: null, state: "chase" });
     f.nextAt = Math.max(f.nextAt, a.inst.time + 0.8);
     events.push({ kind: "floor-foe", foe: f.id, x: s.x, y: s.y });
   }
   if (!m || m.fainted) return;
   fl.at = Math.max(0, FL.floorAt(a.map, m.y));
-  if (a.jump || shielded(a)) { fl.dwell = 0; return; }
+  if (a.jump || shielded(a)) { fl.dwell = 0; if (fl.dark) fl.dark = Math.max(0, fl.dark - h * 5); return; }
+  if (fl.flights && fl.flights.length) flightTick(a, h, events, m);
   const st = FL.onStairs(fl.links, fl.at, m);
   if (!st) { fl.dwell = 0; if (fl.cool && dist(m, fl.cool) > FL.STAIR_OFF) fl.cool = null; return; }
   if (fl.cool && dist(st.here, fl.cool) < 2) return;
@@ -952,8 +1047,8 @@ function hazardTick(a, h, events) {
   if (!a.hazard || a.phase === "cleared") return; // (the guardian down: nothing hurts on the way to the doors)
   const m = me(a);
   const who = [], away = hazardFree(a, m);
-  if (m && !m.fainted && !away) who.push({ id: "me", x: m.x, y: m.y, safe: shielded(a) || m.grace > 0 || !!m.steady });
-  for (const f of a.foes) if (!f.leave && !f.fly && !hazardFree(a, f)) who.push({ id: f.id, x: f.x, y: f.y, safe: false });
+  if (m && !m.fainted && !away) who.push({ id: "me", x: m.x, y: m.y, safe: shielded(a) || m.grace > 0 || !!m.steady || onSteps(a, m) }); // (onSteps: ink and falling shelves stay on the floor)
+  for (const f of a.foes) if (!f.leave && !f.fly && !hazardFree(a, f) && !onSteps(a, f)) who.push({ id: f.id, x: f.x, y: f.y, safe: false });
   for (const e of HZ.stepHazard(a.hazard, h, who)) {
     if (e.what !== "hurt") { if (!away) events.push(e); continue; } // (its bell or its rumble on the other floor is not told)
     const target = e.target === "me" ? m : a.foes.find((f) => f.id === e.target);
@@ -989,6 +1084,7 @@ function spawn(a, kind, start = false, place = null, elite = null) {
     const led = HG.ledgeNear(a.high, a.map, at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element)) && (!m || dist({ x, y }, m) > 200) && !a.foes.some((o) => dist(o, { x, y }) < 28));
     if (led) { at = { x: led.x, y: led.y }; perch = led.hill; }
   }
+  if (onSteps(a, at)) { const o = SW.flightAt(a.floors.flights, at), p = SW.landing(o, at.x); if (a.ground.canStand(a.map, p.x, p.y, walker(info.element))) at = p; } // (prototype walk_stairs: no new foe on the steps, a narrow way with no other way out)
   const el = elite && FM.ELITES[elite] ? FM.ELITES[elite] : null;
   const k = A.foeScale(fog(a)) * (el ? el.hp || 1 : 1);
   const base = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { hp: 1, atk: 1 }; // (prototype adv_cards)
@@ -1063,7 +1159,7 @@ function walkTo(a, f, to, h, share = 1, settle = false) {
   const info = statsOf(f);
   if (f.rootUntil > a.inst.time) return false; // (rooted by an item: it can't move)
   const ground = a.hazard && HZ.hazardAt && !hazardFree(a, f) ? HZ.hazardAt(a.hazard, f.x, f.y) : null;
-  const top = LB.speedOf(info.spd) * (info.speed ?? 0.7) * share * h * (f.slowUntil > a.inst.time ? f.slowK : 1) * (ground && ground.speed ? ground.speed : 1);
+  const top = LB.speedOf(info.spd) * (info.speed ?? 0.7) * share * h * (!f.fly && flightsOf(a) && SW.flightAt(a.floors.flights, f) ? SW.PACE : 1) * (f.slowUntil > a.inst.time ? f.slowK : 1) * (ground && ground.speed ? ground.speed : 1);
   const d = dist(f, to);
   if (d < 1) return true;
   const u = unit(to.x - f.x, to.y - f.y), s = Math.min(top, d);
@@ -1923,6 +2019,7 @@ export function input(a, cmd = {}) {
   // a tap on a foe (prototype adventure_target): it is the one aimed at, and the creature walks over to it; any other
   // walking (a tap or drag elsewhere, the keys, the stick) lets it go again
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
+  if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
   if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
@@ -2579,6 +2676,7 @@ export function step(a, dt) {
       if (k !== 1) m.spd = ((60 + 2.5 * m.spd) * k - 60) / 2.5; // (livebattle.js speedOf, turned round: the walk itself × k)
       if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
     }
+    if (flightsOf(a) && !a.jump && SW.flightAt(a.floors.flights, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype walk_stairs: a little slower on steps; livebattle.js speedOf turned round, as above)
     if (a.hazard && HZ.hazardAt && !hazardFree(a, m)) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
@@ -2616,6 +2714,8 @@ export function step(a, dt) {
   a.foes = a.foes.filter((f) => !(f.leave && f.leave > CB.leaveS(f, LEAVE_S)));
   director(a, h);
   if (inst.over && !inst.won && !a.over) end(a, false, events);
+  if (flightsOf(a)) for (let k = events.length - 1; k >= 0; k--) if (events[k] && events[k].kind === "step") { const f = SW.flightAt(a.floors.flights, events[k]); if (f && f.dir === "down" && SW.deepIn(f, events[k]) > 0.4) events.splice(k, 1); } // (no dust before the rail of one who is behind it)
+  if (flightsOf(a)) for (const e of events) if (e && Number.isFinite(e.x) && Number.isFinite(e.y)) e.y -= SW.heightAt(a.floors.flights, e); // (prototype walk_stairs: dust, hits and numbers show on the step they happen on, as stairsView)
   return events;
 }
 
@@ -2791,6 +2891,7 @@ export function view(a) {
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
+  if (flightsOf(a) && !PL.away(a)) stairsView(a, v);
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
     if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };
@@ -2802,6 +2903,31 @@ export function view(a) {
   v.over = a.over;
   v.won = a.won;
   return v;
+}
+/** How high a warning's picture lies, as it was when it was first seen (kept beside the zones, never in the save). */
+const zoneLift = new WeakMap();
+/** (prototype walk_stairs) Whoever and whatever is on a stairway is SHOWN as high or low as its step: the picture's `y`
+ * moves, the world's stays (`sortY`: where it is in the world, for what is drawn before what; `cut`: under this line the
+ * floor's edge hides it, in a well; `under`: at or behind the doorway, so its arch is drawn over it). An attack aimed at
+ * the creature up there is shown at the creature's own height, all of it, from its first moment: so its mark lies round
+ * the feet it will hit. */
+function stairsView(a, v) {
+  const S = a.floors.flights, m = me(a);
+  const lift = (o) => {
+    if (!o || !Number.isFinite(o.x)) return;
+    const f = SW.flightAt(S, o);
+    if (!f) return;
+    o.sortY = o.y;
+    if (f.dir === "down") o.cut = f.end;
+    o.y -= SW.heightAt(S, o);
+  };
+  lift(v.me);
+  if (v.foe && !v.foe.none) lift(v.foe);
+  for (const list of [v.adv.foes, v.adv.drops, v.fx, v.adv.crew && v.adv.crew.list]) for (const o of list || []) lift(o);
+  const h = m && !a.jump ? SW.heightAt(S, m) : 0;
+  for (const z of a.zones) if (!zoneLift.has(z)) zoneLift.set(z, h);
+  v.zones.forEach((z, i) => { const d = zoneLift.get(a.zones[i]); if (d) z.y -= d; });
+  Object.assign(v.adv.floors, { flights: S.filter((f) => f.floor === a.floors.at), dark: a.floors.dark || 0, ladders: a.floors.ladders || [] });
 }
 /** For rules.finishBattle once the run is over: mode "adventure" (no rating), won = the guardian beaten. */
 export function result(a) {

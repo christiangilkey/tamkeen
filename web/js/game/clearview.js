@@ -109,7 +109,7 @@ export function standOut({ canvas, groundOf, light, pale }) {
     const o = th.k === 2 ? v[th.o] : th.k === 8 || th.k === 10 ? th.o : null;
     if (!o || o.boss || o.hidden || o.leaving || o.under || o.fainted || (th.k === 2 && th.o === "foe" && (v.adv || v.raid))) return pale(ctx, v, th, one);
     const key = th.k === 2 ? `${th.o}${v.index ? v.index[th.o] : 0}` : th.k === 8 ? `a${o.id}` : o.kind, id = th.k === 10 ? `f${o.id}` : key, known = body.get(key), ground = behind(o.x, o.y);
-    if (ground && !ground.wet && !o.air && !o.thrown) { // (where it touches the ground: soft, wide, under its own)
+    if (ground && !ground.wet && !o.air && !o.thrown && !o.cut) { // (`cut`: going down Adventure's stairs, its feet are under the floor) // (where it touches the ground: soft, wide, under its own)
       const r = th.k === 10 ? (o.size || 32) * 0.42 : 16;
       for (const [f, a] of [[1, 0.16], [0.78, 0.2]]) { ctx.fillStyle = `rgba(20, 10, 38, ${a})`; ctx.beginPath(); ctx.ellipse(Math.round(o.x), Math.round(o.y), r * f, Math.max(3, r * f * 0.4), 0, 0, Math.PI * 2); ctx.fill(); }
     }

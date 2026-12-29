@@ -9,6 +9,7 @@
 // game's palette in the same place.
 import { AREAS, openSea } from "./advareas.js";
 import { airOn } from "./advlight.js";
+import { onStairs } from "./advstairs.js";
 
 const TILE = 16;
 const C = { ink: "#2e222f", gold: "#f9c22b", orange: "#fb6b1d", amber: "#e6904e", pale: "#c7dcd0", grey: "#9babb2", stone: "#625565",
@@ -185,6 +186,7 @@ export function airDrawer({ ctx, want, map, look = null }) {
       const img = fx("drips");
       for (let i = 0; i < 8; i++) {
         const p = { x: v.x + hash(i + 300) * v.w, y: v.y + hash(i + 400) * v.h };
+        if (map.flights && onStairs(map.flights, p.x, p.y)) continue; // (prototype walk_stairs: under their own roof)
         const k = ((t / 1.6 + hash(i)) % 1);
         if (img) cell(img, Math.floor(k * 4), 8, 16, p.x - 4, p.y - 12);
         else dot(p.x, p.y - 12 + k * 12, C.sky, 0.7, k > 0.85 ? 2 : 1);
