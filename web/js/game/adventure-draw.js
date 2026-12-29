@@ -31,6 +31,7 @@ import { iconOf } from "./advitems.js";
 import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
+import { drawSteam } from "./steamcloud.js";
 import { waitingHalf } from "./cardjoin.js"; // (prototype cards_join)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
@@ -307,9 +308,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       DRESS.ground(v, now, t); // (Blank Page's gaps and the Ifrit's vents show on the stone too)
     }
   }
-  /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. `cards()`: the battle's small
-   * cards that lie under the warnings, drawn once the floor of a boss's own place is down. */
-  function ground(v, now, cards = null) {
+  /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
+  function ground(v, now) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
@@ -320,7 +320,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me); // (prototype adv_boss_places)
-    if (cards) cards();
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());
@@ -450,7 +449,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const adv = v.adv;
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
-    for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
+    for (const m of (adv.combos && adv.combos.mists) || []) drawSteam(ctx, m, now, calm); // (prototype adv_combos)
     RIG.fx(v, now); SILAT.fx(v); DRESS.fx(v, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
@@ -953,13 +952,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillRect(Math.round(p.x + Math.cos(ang) * rr), Math.round(p.y + Math.sin(ang) * rr * 0.6), tw === 2 ? 3 : 2, 1);
     }
     if (p.k > 0.6) coatMark(p.x, p.y, p.id);
-  }
-  function steam(m, now, calm) {
-    for (let i = 0; i < 7; i++) {
-      const ang = (i / 7) * Math.PI * 2 + m.n, drift = calm ? 0 : Math.sin(now / 500 + i) * 3;
-      ctx.fillStyle = rgba(i % 2 ? "#ffffff" : R64.sand, 0.3 * m.k);
-      ctx.beginPath(); ctx.arc(Math.round(m.x + Math.cos(ang) * m.r * 0.55 + drift), Math.round(m.y - 12 + Math.sin(ang) * m.r * 0.35), m.r * (0.3 + (i % 3) * 0.06), 0, Math.PI * 2); ctx.fill();
-    }
   }
   /** (prototype adv_finishers) A worn-down foe sags and sways where it stands. A stand-in: its own strip is the art chat's. */
   function slump(now, id) {

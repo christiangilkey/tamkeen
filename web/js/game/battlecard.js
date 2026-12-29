@@ -13,6 +13,9 @@ import { CARD_FAST_MS, cancelWait, cardAnswer, cardCancel } from "./livebattle.j
 import { sfx } from "./game.js";
 import { cardShow, cardsBusy } from "./papyruscard.js";
 
+/** The win screens' line of how many of them there were. */
+export const cardsInFights = (n) => (n === 1 ? t("1 card answered in fights") : t("{0} cards answered in fights", n));
+
 /** The card of an attack that was cancelled (prototype cancel_card): the next attack brings it back until it is marked,
  *  in whichever battle that is. */
 export const SAME_CARD = { uid: "" };

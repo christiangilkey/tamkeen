@@ -349,7 +349,7 @@ test("the docked card's back: the word and its meaning clear, only what follows 
   // "the word to learn on the front clear and the definition clear, and the purple text shows but faded, so the user
   // knows they can scroll down"
   const r = src("js/pages/review.js");
-  assert.match(r, /if \(!dock\) return;\n {4}const m = face\.querySelector\("\.rv-back \.rv-ans-meaning:not\(\[hidden\]\)"\);\n {4}face\.style\.setProperty\("--clear-to"/, "docked only");
+  assert.match(r, /if \(!dock\) return;\n {4}const m = face\.querySelector\("\.rv-back \.rv-ans-meaning:not\(\[hidden\]\), \.rc-meaning"\);\n {4}face\.style\.setProperty\("--clear-to"/, "docked only");
   const css = src("css/review.css");
   assert.match(css, /\.rv-docked \.rv-scroll\.more \{ -webkit-mask-image: linear-gradient\(#000 max\(calc\(100% - 44px\), var\(--clear-to, 0px\)\)/, "the fade starts after the meaning");
   assert.match(css, /\.rv-docked \.rv-word \{ font-size: clamp\(28px, 22cqh, 76px\);/, "the word sized to the card's height");

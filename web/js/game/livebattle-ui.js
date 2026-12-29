@@ -64,7 +64,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
-import { cardFight } from "./battlecard.js";
+import { cardFight, cardsInFights } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, smallSize, wordSpot } from "./papyruscard.js";
 import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
@@ -902,12 +902,12 @@ export function runLiveBattle(setup, vocab) {
       if (joinUnder) JOINS.draw(ctx);
       if (othersUnder) otherCards();
     };
-    const floored = !!(RAID && ADVDRAW && v.adv && v.adv.place); // (a boss's own place lays a floor of its own, Blank Page's white one: the cards lie on that, and still under what he marks on it)
+    const floored = !!(RAID && ADVDRAW && v.adv && v.adv.place); // (a boss's own place lays a floor of its own, Blank Page's white one, and Blank Page lies down on it himself: the cards lie on both, never behind his folds; every warning still lies over them)
     if (!floored) cardsUnder();
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
-    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now, floored ? cardsUnder : null); ADVDRAW.slabs(v, now, seen); }
+    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); if (floored) cardsUnder(); }
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (BELOW && v.adv) v.adv.shine = shineNow();
@@ -919,6 +919,7 @@ export function runLiveBattle(setup, vocab) {
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
     if (AIR && !(v.adv && v.adv.place && v.adv.place.noAir)) AIR.draw(now, calm()); // (prototype adv_boss_places: none of the area's weather inside a lamp, or on the road after)
+    if (ADVDRAW && v.adv) v.adv.cardBox = SHOWS && SHOWS.on() && SHOWS.box() ? { ...SHOWS.box(), view: { x: ox, y: oy, w: viewport.w } } : null; // (what a boss writes over your creature keeps clear of its small card)
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
@@ -3679,7 +3680,7 @@ export function runLiveBattle(setup, vocab) {
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
-      STONE && ADV ? "" : CARDS ? t("{0} cards answered in fights", answers.cards || 0) : // (Adventure says its cards itself, below)
+      STONE && ADV ? "" : CARDS ? cardsInFights(answers.cards || 0) : // (Adventure says its cards itself, below)
         `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
       pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",

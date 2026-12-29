@@ -48,7 +48,7 @@ import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { topBox } from "../gamepad.js";
-import { SAME_CARD, openFightCard } from "./battlecard.js";
+import { SAME_CARD, cardsInFights, openFightCard } from "./battlecard.js";
 import { cardsBusy } from "./papyruscard.js";
 import { dressCard } from "./cardpaper.js";
 import { backsOn, newBack } from "./cardbacks.js";
@@ -510,6 +510,13 @@ function skinsLine(n) {
     : n.given.length ? t("A new skin for your creatures: {0}. Put it on in their colourings.", n.given.map((id) => t(VARIANTS[id].name)).join(", ")) : "";
 }
 
+/** The end card's three facts, each for one or for more: [real cards answered, foes beaten, loose letters left]. */
+export function endFacts(cards, foes, letters) {
+  const n = [cards, foes, letters], many = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
+  const one = [t("1 real card answered"), t("1 foe beaten"), t("1 loose letter left")];
+  return many.length === 3 ? many.map((x, i) => (n[i] === 1 ? one[i] : x)) : many;
+}
+
 /** The end card's Adventure lines: letters, items found, foes met, real cards answered. */
 function summary(a, lines) {
   const r = AB.result(a);
@@ -525,22 +532,21 @@ function summary(a, lines) {
     p.after(s);
   }
   const facts = document.createElement("div");
-  facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
-    Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
+  const beaten = Object.values(r.beaten).reduce((s, n) => s + n, 0), told = endFacts(r.cards, beaten, r.letters);
+  facts.textContent = told.join(" · ");
   lines.append(facts);
   // (prototype battle_stone, the owner: the loose letters as their sign and a number, as in the line under the fight)
   if (lines.closest(".stone")) {
-    const parts = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards, Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), "\u0001").split("·").map((x) => x.trim());
-    const words = t("{0} loose letters", r.letters), pair = h(`<span class="adv-pair adv-lettersp" role="img"><span class="adv-i adv-lettersi" aria-hidden="true"></span><b class="adv-letters"></b></span>`);
+    const words = r.letters === 1 ? t("1 loose letter") : t("{0} loose letters", r.letters), pair = h(`<span class="adv-pair adv-lettersp" role="img"><span class="adv-i adv-lettersi" aria-hidden="true"></span><b class="adv-letters"></b></span>`);
     pair.lastChild.textContent = String(r.letters);
     pair.title = words;
     pair.setAttribute("aria-label", words);
     facts.className = "st-facts";
-    facts.replaceChildren(...parts.filter((x) => !x.includes("\u0001")).map((x) => Object.assign(document.createElement("span"), { textContent: x })), pair);
+    facts.replaceChildren(...told.slice(0, -1).map((x) => Object.assign(document.createElement("span"), { textContent: x })), pair);
   }
   if (a.cardMode) { // (prototype adv_cards)
     const f = document.createElement("div");
-    f.textContent = t("{0} cards answered in fights", r.fightCards || 0);
+    f.textContent = cardsInFights(r.fightCards || 0);
     lines.append(f);
   }
   const ids = Object.keys(r.items);

@@ -6471,7 +6471,7 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
 .cards-hand .lb-move.says .lb-cd { flex: 1; justify-content: center; font-size: var(--fs-12); text-align: center; white-space: normal; }
 .cards-hand .lb-move.far .lb-cd, .cards-hand .lb-move.vs-weak .lb-cd::after { color: var(--papyrus-red); }
 .cards-hand .lb-move.vs-strong .lb-cd::after { color: var(--papyrus-teal); }
-.cards-hand .lh-card .lb-key { position: absolute; top: calc(-1 * var(--s-8)); left: auto; right: calc(-1 * var(--s-4)); }
+.cards-hand .lh-card .lb-key { position: absolute; top: calc(-1 * var(--s-12)); left: 50%; right: auto; translate: -50% 0; } /* (in the middle of its top edge: at the corner the next card's seal lay over the letter in a narrow window) */
 .cards-hand .lh-card .lb-ups { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 0; top: calc(4 * var(--lh-px)); bottom: auto; left: auto; right: 0; width: calc(5 * var(--lh-px)); }
 .cards-hand .lb-move.waiting:not(.resting) .lh-card { filter: saturate(.5) brightness(.85); }
 /* its upgrades as wax seals (prototype cards_seals), and what they do while a card is held */

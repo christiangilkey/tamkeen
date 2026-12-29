@@ -65,6 +65,19 @@ export function flow(words, rows, pen) {
 export const LINES = PAGE.lanes.map((l, i) => ({ x: l.x + (i ? 7 : 14), y: l.y, w: l.w - (i ? 14 : 21) }));
 /** The top of the word just written, large for a moment: over whoever wrote it; at the lying strip above all of it, clear of the words there. */
 export const freshTop = (f, q, up, big) => Math.min(q.y - up - big - 12, f.show.page === "lies" && onPage(f, q.x, q.y, 80) ? f.y - 52 - big : Infinity);
+/** The middle and the top of that word, `w` px long, clear of the small card over your creature (`card` {x, y, w, h, view}, or
+ * null): over the card, beside it where the picture ends above it, or under it. */
+export const FRESH_UP = [26, 42];
+export function freshSpot(f, q, up, big, w, card) {
+  const top = freshTop(f, q, up, big), spot = { x: q.x, y: top };
+  if (!card) return spot;
+  const all = [...FRESH_UP, up].map((u) => freshTop(f, q, u, big)), lo = Math.min(...all), hi = Math.max(...all) + big; // (all of its way up, so it never hops as it rises)
+  if (q.x + w / 2 + 3 <= card.x || q.x - w / 2 - 3 >= card.x + card.w || hi + 3 <= card.y || lo - 3 >= card.y + card.h) return spot;
+  const over = card.y - big - 6, V = card.view, x = Math.max(V.x + w / 2 + 2, Math.min(V.x + V.w - w / 2 - 2, card.x + card.w / 2));
+  if (over >= V.y + 4) return { x, y: over };
+  const sides = [card.x - w / 2 - 6, card.x + card.w + w / 2 + 6].filter((c) => c - w / 2 >= V.x && c + w / 2 <= V.x + V.w);
+  return sides.length ? { x: sides.sort((a, b) => Math.abs(a - q.x) - Math.abs(b - q.x))[0], y: card.y } : { x, y: card.y + card.h + 4 };
+}
 /** The words that can be read on the lanes now: not on the one being lifted (`lift`), nor on the one rubbed bare. */
 export const laneWords = (s, lift, pen) => flow(s.words, LINES, pen).filter((q) => q.row !== lift && !(s.clean && s.clean.lane === q.row));
 /** Lying: where his head is, from the middle lane. */
@@ -244,7 +257,7 @@ export function serpentDress({ ctx, want, base, ink, pen }) {
 const l = PAGE.lanes[c.lane]; for (let i = 0; i < 10; i++) { const side = i % 2 ? 1 : -1, ex = f.x + l.x + (l.w * (i + 0.5)) / 10, ey = f.y + l.y + side * 11; ctx.save(); ctx.translate(R(ex + ((i * 7) % 5) * 3 - 6), R(ey + side * 12 * t - (14 + (i % 3) * 7) * Math.sin(Math.PI * t))); if (i % 2) ctx.scale(-1, 1); if (i % 3 === 0) ctx.scale(1, -1); ctx.drawImage(img, (i % 4) * 16, 0, 16, 16, -8, -8, 16, 16); ctx.restore(); }
       }
       if (!q || !q.w) return; // the word itself, for a moment, large enough to read: letters with a dark edge, over whoever wrote it
-      const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t, w = 118, bx = R(q.x - w / 2), by = R(freshTop(f, q, up, big));
+      const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t, w = 118, at = freshSpot(f, q, up, big, w, v && v.adv && v.adv.cardBox), bx = R(at.x - w / 2), by = R(at.y);
       ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
       for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
       ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? GOLD : PALE }); ctx.restore();

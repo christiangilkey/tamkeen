@@ -112,5 +112,5 @@ test("the lifted lane's arch hides the word behind it, and the word just written
     const f = foe({ page: "lies" }), top = S.freshTop(f, { x: f.x + x, y: f.y + y }, up, big) - f.y, low = top + big, half = PAGE.deep / 2;
     assert.ok(PAGE.lanes.every((l) => low < l.y - half || top > l.y + half), `written from ${x},${y}: ${top} to ${low}`);
   }
-  assert.equal(S.freshTop(foe({}), { x: 200, y: 200 }, 26, 15), 147); for (const n of ["advboss-dress", "advboss-page-draw"]) assert.equal(fs.readFileSync(new URL(`../../web/js/game/${n}.js`, import.meta.url), "utf8").split("by = R(freshTop(f, q, up, big))").length, 2, n);
+  assert.equal(S.freshTop(foe({}), { x: 200, y: 200 }, 26, 15), 147); for (const n of ["advboss-dress", "advboss-page-draw"]) assert.equal(fs.readFileSync(new URL(`../../web/js/game/${n}.js`, import.meta.url), "utf8").split("at = freshSpot(f, q, up, big, w, v && v.adv && v.adv.cardBox)").length, 2, n);
 });

@@ -11,7 +11,7 @@ import { maridDress } from "./advboss-marid-draw.js";
 import { mumblerDress } from "./advboss-mumbler-draw.js";
 import { nasnasDress } from "./advboss-nasnas-draw.js";
 import { staticDress } from "./advboss-static-draw.js";
-import { flow, freshTop, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
+import { flow, freshSpot, laneWords, serpentDress, WORD } from "./advboss-page-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -148,7 +148,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
         ctx.restore();
         return R(fr.size * k) - 6;
       },
-      over(f, now) {
+      over(f, now, v) {
         const s = f.show, q = s.fresh;
         if (s.fold && s.fold.t < 0.25) { // the slap: scraps of paper fly from its edge
           const t = s.fold.t / 0.25, c = s.fold;
@@ -157,7 +157,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
         if (!q || !q.w) return;
         const t = clamp((s.now - q.at) / 0.9), big = q.echo ? 22 : 15, up = wantsCalm() ? 34 : 26 + 16 * t; // the word itself, for a moment, large enough to read
         ctx.save(); ctx.globalAlpha = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
-        const w = 118, bx = R(q.x - w / 2), by = R(freshTop(f, q, up, big));
+        const w = 118, at = freshSpot(f, q, up, big, w, v && v.adv && v.adv.cardBox), bx = R(at.x - w / 2), by = R(at.y);
         ctx.lineJoin = "round";
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(q.w, bx + ox, by + oy, w, big, { mid: true });
         ink(q.w, bx, by, w, big, { mid: true, colour: q.echo ? "#f9c22b" : PALE });
