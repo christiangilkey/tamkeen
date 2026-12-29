@@ -13320,8 +13320,8 @@ word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how 
   cards; nothing is recorded. They take the reviewer's `practising` branch, before the log is written.
 - **All cards done, in a game** (the same switch): `review/finishcard.js` (the card), `review/recommend.js` (which way is
   large: pure, its rules in `tests/js/recommend.test.mjs`), `longgoalview.js goalToday`. Shown the first time a day the
-  cards run out and again after new words were asked for; else a line says "Now practice" and "New words" opens it. New
-  words come from those saved; with none waiting `startwords.js suggestWords` offers the next of the learner's list, and only
-  the tap on "Add 5 words and play" adds them (`.rvf-finds` is the place kept for the list of finds).
+  cards run out and again after new words were asked for; else a line says "Now practice" and "New words" opens it. "Add
+  new words": which folder (or the ready list, `startwords.js readyList`), then as many words as one wants; only
+  the tap on "Add 5 words and play" adds or deals them (`.rvf-finds` is the place kept for the list of finds).
 - **Back to your fight**: `game/fightback.js`. Only an Adventure run can be saved; other fights say so before they are left.
 - **The map** (prototype `map_tap`): `game/bigmap.js`.

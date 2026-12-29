@@ -30,7 +30,7 @@ import { fitSteps } from "../components/steady.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
-import { MORE_NEW, loadLog, newPerDay, openReview, reviewAutoplay } from "../pages/review.js";
+import { loadLog, newPerDay, openReview, reviewAutoplay } from "../pages/review.js";
 import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
@@ -174,18 +174,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let moments = Promise.resolve(); // the game's moments, one after another
   let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
   let turnedAt = 0;       // when the card on the table was turned up
-  let pool = null;        // (practice_cards) the words picked with Play since it docked, by uid
-  const going = KEEP ? keepGoing({ words: () => vocab, pool: () => (pool ? vocab.filter((v) => pool.has(String(v.uid || v.id))) : chosen ? chosen.words : null),
+  const going = KEEP ? keepGoing({ words: () => vocab, pool: () => (chosen ? chosen.words : null),
     began: () => { const line = t("All cards done. Now practice."); if (sayLine) sayLine(line); else doing(line); },
     note: kind === "adventure" ? t("Your fight is saved until you are back.") : wrap.lbLeaveTo ? t("Content ends this battle: it can't be saved.") : "" }) : null;
-  /** Another choice of words, made over the game: its learned words are the practice now; with none learned yet, its new ones come. */
-  function playWords(uids) {
-    if (!uids || !uids.length) { handle.again(); return; }
-    pool = new Set(uids.map(String));
-    const st = states(log), own = vocab.filter((v) => pool.has(String(v.uid || v.id)));
-    if (!own.some((v) => st.has(String(v.uid || v.id)))) going.pick(practiceDeck(own, () => 0.999).slice(0, MORE_NEW).map((v) => String(v.uid || v.id)));
-    handle.again();
-  }
   /** Words that came in meanwhile (synced from another device, added in another window): looked for now and then in practice. */
   let looked = 0;
   function lookForWords() {
@@ -575,7 +566,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     // ("Get more words" on "All caught up", prototype "more_words": the games' word choice opens over the game, which
     // stays; battle-ui.js loaded when asked for, so this file doesn't pull in the battle screens)
     // (prototype "word_play": each choice has a Play, which starts the practice round on that choice's words)
-    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice({ play: (uids) => { if (!closed) { if (KEEP) playWords(uids); else startPractice(uids); } } }); }).catch(() => {}); },
+    chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice({ play: (uids) => { if (!closed) startPractice(uids); } }); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
   paintCalls();

@@ -86,24 +86,23 @@ async function addWords(course, words, wait = VOICE_WAIT) {
   return { cards: made.map(([c]) => c), audio: withAudio.length > 0 };
 }
 
-/** The next `n` words of the learner's list that aren't among their cards, for a game's "learn new words" when none are
- *  waiting (finishcard.js): {state, course, words}. Nothing is added by asking. A DLI student's list is their course: "none". */
-export async function suggestWords(n) {
+/** The learner's ready list, for a game's "Add new words" (finishcard.js): {state, course, words: those not among their cards,
+ *  in the list's order}. Nothing is added by asking. {state: "dli", hash}: a DLI student's list is their course, opened there. */
+export async function readyList() {
   try {
-    const course = dliHere(); // (their course is the list, opened from Content)
-    if (course) return { state: "none", words: [] };
+    const dli = dliHere();
+    if (dli) return { state: "dli", hash: await dliCourseHash(studyLanguage()), words: [] };
     const r = await courseHere(studyLanguage());
     if (r.state !== "ok") return { ...r, words: [] };
     const { have } = progress(r.course, await api("/vocab"));
-    const words = unitsOf(r.course).filter((u) => u.ready !== false).flatMap((u) => u.words).filter((w) => !have.has(w.n)).slice(0, n);
-    return { state: words.length ? "ok" : "none", course: r.course, words };
+    return { state: "ok", course: r.course, words: unitsOf(r.course).filter((u) => u.ready !== false).flatMap((u) => u.words).filter((w) => !have.has(w.n)) };
   } catch { return { state: offline() ? "offline" : "failed", words: [] }; }
 }
-/** Add the suggested words the player left ticked. Resolves to the cards ([] when it failed). The same thanks as in Content. */
-export async function addSuggested(course, words) {
+/** Add the words the player ticked. Resolves to the cards ([] when it failed). The same thanks as in Content. */
+export async function addTicked(course, words) {
   try {
     const { cards } = await addWords(course, words, 1500);
-    if (cards.length) await credit({ course, words, cards }, null);
+    if (cards.length) { await credit({ course, words, cards }, null); window.dispatchEvent(new CustomEvent(ADDED_EVENT)); }
     return cards;
   } catch { return []; }
 }

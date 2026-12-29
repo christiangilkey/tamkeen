@@ -2,7 +2,8 @@
 // map on the top right to minimize it or make it bigger"). A tap on it lays it big over the fight, in whole pixels: the
 // very same picture (livebattle-ui.js paintMini), so it shows nothing the small one doesn't. That is a window like any
 // other: alone the world waits, in a raid the shield is up, between two people the battle goes on (safewindow.js). A tap
-// anywhere puts it back. The small button at its corner folds it to an icon in the same corner, remembered on this device.
+// anywhere puts it back; "Hide map" under it leaves only an icon in the corner, remembered on this device. Nothing lies on
+// the small map itself (the owner, the same day: "the mini map shouldn't have a minus button on it").
 // While a card is up and the fight's picture is low, the small map steps aside by itself: it stood over the boss there.
 
 import { h } from "../app.js";
@@ -15,9 +16,8 @@ export const LOW = 300;
 /** The largest whole number of device pixels to one of the picture's that fits the room, given back in screen px. */
 export function mapScale(w, h, roomW, roomH, dpr = 1) { return Math.max(1, Math.floor(Math.min((roomW * dpr) / w, (roomH * dpr) / h))) / dpr; }
 
-// The two signs as small tiles of the battle's stone: bronze edge, dark face; a minus, and the folded map.
-const COLOURS = { o: "#2e222f", e: "#cd683d", f: "#3e3546", w: "#ffffff", a: "#fbb954", b: "#e6904e", x: "#b33831" };
-const MINUS = [".........", ".........", ".........", ".wwwwwww.", ".wwwwwww.", ".wwwwwww.", ".........", ".........", "........."];
+// The hidden map's sign, a small tile of the battle's stone: bronze edge, dark face, the folded map.
+const COLOURS = { o: "#2e222f", e: "#cd683d", f: "#3e3546", a: "#fbb954", b: "#e6904e", x: "#b33831" };
 const MAP = ["aaa.......aaa", "aaaaabbbaaaaa", "aaaaabbbbaxaa", "aaaaabbbbaaaa", "aaaaabbbbaaaa", "aaxaabbxbaaaa", "aaaaabbbbaaaa", "aaaaabbbbaaaa", "aaaaabbbaaaaa", ".aaa.....aaa."];
 /** `rows` on a tile, in whole pixels, two screen px each. */
 function tile(rows) {
@@ -38,21 +38,23 @@ function tile(rows) {
 export function mapTap({ arena, mini, card = () => false }) {
   let folded = false, big = null, last = "";
   try { folded = localStorage.getItem(KEY) === "1"; } catch { /* (a browser that keeps nothing) */ }
-  const over = h(`<button type="button" class="lb-map-tap" hidden></button>`), fold = h(`<button type="button" class="lb-map-fold" hidden></button>`), icon = h(`<button type="button" class="lb-map-icon" hidden></button>`);
-  for (const [b, words, pic] of [[over, t("Open the map")], [fold, t("Fold the map away"), MINUS], [icon, t("Show the map"), MAP]]) { b.title = words; b.setAttribute("aria-label", words); if (pic) b.append(tile(pic)); }
-  arena.append(over, fold, icon);
+  const over = h(`<button type="button" class="lb-map-tap" hidden></button>`), icon = h(`<button type="button" class="lb-map-icon" hidden></button>`);
+  for (const [b, words, pic] of [[over, t("Open the map")], [icon, t("Show the map"), MAP]]) { b.title = words; b.setAttribute("aria-label", words); if (pic) b.append(tile(pic)); }
+  arena.append(over, icon);
   const keep = (on) => { folded = on; last = ""; sfx("tick"); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* for this fight only, then */ } };
   over.onclick = () => open();
-  fold.onclick = () => keep(true);
   icon.onclick = () => keep(false);
 
   function open() {
     if (big) return;
     const c = document.createElement("canvas");
-    big = { c, el: h(`<div class="lb-map" role="dialog"><button type="button" class="lb-map-x" data-close></button></div>`) };
+    big = { c, el: h(`<div class="lb-map" role="dialog"><div class="lb-map-foot"><button type="button" class="lb-map-x" data-close></button><button type="button" class="lb-map-x lb-map-hide"></button></div></div>`) };
     big.el.setAttribute("aria-label", t("Map"));
     const x = big.el.querySelector(".lb-map-x");
     x.textContent = t("Tap to close");
+    const hide = big.el.querySelector(".lb-map-hide");
+    hide.textContent = t("Hide map");
+    hide.onclick = () => keep(true); // (and the tap closes the big one, as anywhere on it)
     big.el.append(c);
     big.el.addEventListener("click", close);
     arena.append(big.el);
@@ -67,7 +69,7 @@ export function mapTap({ arena, mini, card = () => false }) {
     const g = c.getContext("2d");
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(mini, 0, 0);
-    const k = mapScale(c.width, c.height, el.clientWidth - 24, el.clientHeight - 56, window.devicePixelRatio || 1);
+    const k = mapScale(c.width, c.height, el.clientWidth - 24, el.clientHeight - 72, window.devicePixelRatio || 1);
     c.style.width = `${c.width * k}px`;
     c.style.height = `${c.height * k}px`;
   }
@@ -81,12 +83,11 @@ export function mapTap({ arena, mini, card = () => false }) {
       const key = at + mini.offsetWidth + mini.offsetHeight + arena.clientWidth;
       if (key === last) return;
       last = key;
-      over.hidden = fold.hidden = at !== "map";
+      over.hidden = at !== "map";
       icon.hidden = at !== "icon";
       if (at !== "map") return;
-      const m = mini.getBoundingClientRect(), a = arena.getBoundingClientRect(), rtl = getComputedStyle(arena).direction === "rtl";
+      const m = mini.getBoundingClientRect(), a = arena.getBoundingClientRect();
       Object.assign(over.style, { left: `${m.left - a.left}px`, top: `${m.top - a.top}px`, width: `${m.width}px`, height: `${m.height}px` });
-      Object.assign(fold.style, { left: `${(rtl ? m.right : m.left) - a.left - 22}px`, top: `${m.bottom - a.top - 22}px` });
     },
     key(e) {
       if (big && (e.key === "Escape" || e.key.toLowerCase() === "m")) { close(); return true; }

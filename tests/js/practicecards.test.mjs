@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { forget, keepGoing, nextCard } from "../../web/js/review/keepgoing.js";
-import { finishRows } from "../../web/js/review/finishcard.js";
+import { finishRows, folderOrder, quickPicks, rowsFor } from "../../web/js/review/finishcard.js";
 import { states, uidOf } from "../../web/js/review/deck.js";
 import { dayNumber } from "../../web/js/review/fsrs.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -104,21 +104,31 @@ test("the end screen asks once before practice, again after new words were asked
   const r = read("web/js/pages/review.js"), g = r.slice(r.indexOf("function goOn()"), r.indexOf("function replan()"));
   assert.ok(g.indexOf("p.due.length") < g.indexOf("keepGoing.asks()"), "due and new cards come before it");
 });
-test("the end screen: the suggestion first, the other choice second; new words waiting are dealt, else some are offered", () => {
-  const ways = (view, o) => finishRows(view, o).map((w) => w[0]);
-  const fresh = { pick: "new", count: 5 }, known = { pick: "practice", count: 5 };
-  assert.deepEqual(ways("done", { advice: fresh, waiting: 12 }), ["learn", "play"]);
-  assert.deepEqual(ways("done", { advice: known, waiting: 12 }), ["play", "learn"]);
-  assert.deepEqual(ways("done", { advice: known, waiting: 0 }), ["play", "suggest"]);
-  assert.deepEqual(ways("done", { advice: fresh, waiting: 0, canPlay: false }), ["suggest"], "no practice offered with nothing to practise");
-  assert.deepEqual(ways("done", { empty: true }), ["start"]);
-  assert.deepEqual(ways("more", {}), ["folder", "content"]);
-  assert.match(finishRows("done", { advice: fresh, waiting: 3 })[0][2], /3/, "never more than are waiting");
+test("the end screen: the suggestion first, the other choice second", () => {
+  const ways = (o) => finishRows(o).map((w) => w[0]);
+  assert.deepEqual(ways({ advice: { pick: "new" } }), ["add", "play"]);
+  assert.deepEqual(ways({ advice: { pick: "practice" } }), ["play", "add"]);
+  assert.deepEqual(ways({ advice: { pick: "new" }, canPlay: false }), ["add"], "no practice offered with nothing to practise");
 });
-test("no word is added but by the tap on the list", () => {
+test("the folders: the one used last on top, those with nothing new at the end, else the learner's order", () => {
+  const f = (id, count) => ({ id, count });
+  assert.deepEqual(folderOrder([f("a", 0), f("b", 3), f("c", 9), f("d", 0), f("e", 1)], "e").map((x) => x.id), ["e", "b", "c", "a", "d"]);
+  assert.deepEqual(folderOrder([f("a", 0), f("b", 3)], "a").map((x) => x.id), ["b", "a"], "used last but empty: at the end all the same");
+});
+test("as many as one wants: the quick choices end with all", () => {
+  assert.deepEqual(quickPicks(3), [3]);
+  assert.deepEqual(quickPicks(10), [5, 10]);
+  assert.deepEqual(quickPicks(4000), [5, 10, 20, 4000]);
+});
+test("a folder of thousands: only the rows in sight are drawn, the last one too", () => {
+  assert.deepEqual(rowsFor(5000, 0, 220, 56), [0, 8]);
+  for (const top of [0, 1000, 5000 * 56 - 220]) { const [a, b] = rowsFor(5000, top, 220, 56); assert.ok(b - a <= 13 && a * 56 <= top && b * 56 >= Math.min(5000 * 56, top + 220)); }
+  assert.deepEqual(rowsFor(3, 0, 220, 56), [0, 3]);
+  assert.deepEqual(rowsFor(0, 0, 220, 56), [0, 0]);
+});
+test("no word is added but by the tap under the list", () => {
   const f = read("web/js/review/finishcard.js");
   assert.equal(f.match(/o\.add\(/g).length, 1);
-  assert.ok(f.lastIndexOf("go.onclick = async", f.indexOf("o.add(")) > 0);
-  const s = read("web/js/review/startwords.js"), g = s.slice(s.indexOf("export async function suggestWords"), s.indexOf("/** Add the suggested words"));
+  const s = read("web/js/review/startwords.js"), g = s.slice(s.indexOf("export async function readyList"), s.indexOf("/** Add the words the player ticked"));
   assert.doesNotMatch(g, /addWords|makeCards|POST/);
 });

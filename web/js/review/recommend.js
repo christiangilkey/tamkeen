@@ -22,9 +22,10 @@ export function habits(all, today) {
   return { usual: days.size ? sum / days.size : 0, asked, missed };
 }
 
+const limitOf = (usual = 0) => Math.min(LOAD.most, Math.max(LOAD.least, Math.round(usual * LOAD.over)));
 /**
- * What to suggest: {pick: "new" | "practice", why, n, count}. `count`: how many new words either button offers (0: the
- * load has no room for any); `why` the reason's kind, with its number `n`.
+ * What to suggest: {pick: "new" | "practice", why, n, count, limit}. `count`: how many new words are ticked to begin with
+ * (the player may take any number); `limit`: the reviews a day that are a lot; `why` the reason's kind, with its number `n`.
  *   perDay, started   the new-words-a-day setting, and those started today
  *   goal              null, or {active, left, behind}: a long-term "new words" goal, what it still wants today
  *   goalOther         a goal of another kind (reviews, minutes) is running and today's part isn't done
@@ -32,8 +33,9 @@ export function habits(all, today) {
  *   usual, asked, missed   habits()
  *   canPlay           there is a learned word to practise
  */
-export function recommendNext({ perDay = 0, started = 0, goal = null, goalOther = false, tomorrow = 0, usual = 0, asked = 0, missed = 0, canPlay = true }) {
-  const limit = Math.min(LOAD.most, Math.max(LOAD.least, Math.round(usual * LOAD.over)));
+export const recommendNext = (f = {}) => ({ ...suggest(f), limit: limitOf(f.usual) });
+function suggest({ perDay = 0, started = 0, goal = null, goalOther = false, tomorrow = 0, usual = 0, asked = 0, missed = 0, canPlay = true }) {
+  const limit = limitOf(usual);
   const room = Math.max(0, limit - tomorrow);          // (a word learned today is asked again tomorrow)
   const batch = (want) => Math.min(BATCH, MOST, Math.max(1, want), room);
   const dayLeft = Math.max(0, perDay - started), goalLeft = goal && goal.active ? Math.max(0, goal.left) : 0;
