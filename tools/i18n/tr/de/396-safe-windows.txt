@@ -16,26 +16,51 @@ df80701d	Dieser Lauf kann hier nicht gespeichert werden. Er endet, wenn du jetzt
 7a50e5af	Dein Kampf bleibt gespeichert, bis du zurück bist.
 cbbd2954	Der Weg zu den Inhalten beendet diesen Kampf: Er kann nicht gespeichert werden.
 d9da27af	Alle Karten fertig
-b64c96c4	Lerne ein paar neue Wörter zum Spielen.
-e1dcac84	Noch {0} bis zum Tagesziel
-5b525e36	Du liegst etwas hinter deinem Ziel
-08682b36	Morgen warten {0} Wiederholungen
-18538d06	Einige Wörter waren heute schwer
-ab821795	Das Tagesziel ist geschafft
-f37868d1	Morgen ist ein leichter Tag
-0deaf113	Die neuen Wörter für heute sind geschafft
-33d9546f	Deine neuen Wörter stehen auf 0 pro Tag
 4d91ec22	1 Wort hinzufügen und spielen
 6798ec88	{0} Wörter hinzufügen und spielen
-200c75ac	Üben, was du kannst
-242f4a1f	Deine nächsten Wörter werden gesucht …
-5bbf4f5e	Du bist offline. Deine eigenen Ordner gehen trotzdem.
 48ffe02b	Die Wortliste konnte nicht geladen werden.
-a0d0a9d8	Hier gibt es keine fertige Liste für dich.
 371d7500	Die Wörter konnten nicht hinzugefügt werden. Versuch es noch einmal.
 a58850c4	Karte ausblenden
-588674ee	Fertige Liste: {0}
-7db9cef9	Neue Wörter hinzufügen
-7c307b1e	{0} neue Wörter
 43d894e5	Wähle ein paar Wörter
 7b194839	Etwa {0} Wiederholungen in den nächsten 2 Tagen
+695034ca	Noch 1 Wort bis zum Tagesziel
+25c770cb	Noch {0} Wörter bis zum Tagesziel
+1ecf5ab3	Du liegst 1 Tag zurück: Neue Wörter holen das auf
+185e748d	Du liegst {0} Tage zurück: Neue Wörter holen das auf
+d2f110c7	Morgen kommen {0} Wiederholungen, also jetzt keine neuen Wörter
+03a35a76	Heute {0} deiner Wörter nicht gewusst
+d02c9702	Ziel erreicht! Üben festigt sie
+0281950a	Morgen keine Wiederholungen, also Platz für neue Wörter
+795b9477	Morgen nur 1 Wiederholung, also Platz für neue Wörter
+954b6cde	Morgen nur {0} Wiederholungen, also Platz für neue Wörter
+cbf3c250	Morgen {0} Wiederholungen, also reicht heute Üben
+852a5c01	Deine ersten Wörter zum Spielen
+176cf935	Tagesziel: 1 neues Wort
+487fb8d0	Tagesziel: {0} neue Wörter
+0dc800e2	Tagesziel: {0} Wiederholungen
+a5c213a7	Tagesziel: {0} Minuten
+5ad66297	Neue Karten finden
+3cc3ff47	Aus den Wortlisten
+0a27a9ef	Aus einem Ordner wählen
+fab260aa	Deine eigenen Ordner
+b8aac28b	Gleiche Karten üben
+430cb9dd	Wörter, die du schon kennst
+20a5a86e	Noch kein Ziel
+67e91806	Ziel setzen
+915eac90	Am besten für dein Ziel
+c01e714d	Am besten für heute
+249bfcb2	{0} neu
+885700fa	Wird gerade gespielt
+b4e70907	Schon gespeichert: {0}
+27f4de0c	Du bist offline. Die Wortlisten brauchen Internet.
+1a872caf	Wortlisten werden geladen…
+722a4622	Für diese Sprache gibt es noch keine Wortliste.
+f92317e3	Wortliste wird geladen… ({0} MB)
+f81920f8	Wortliste wird geladen…
+e6d90def	Als Nächstes für dich
+c5a041ec	{0}: bisher {1}
+608d2295	Ziel erreicht!
+615c4657	Dieses Ziel ist beendet
+6cc0b9f5	1 Tag zurück
+39f13ee9	{0} Tage zurück
+38350e8c	Im Plan

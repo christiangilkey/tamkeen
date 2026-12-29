@@ -16,26 +16,51 @@ df80701d	Hindi mase-save ang lakbay na ito rito. Matatapos ito kung aalis ka nga
 7a50e5af	Naka-save ang laban mo hanggang makabalik ka.
 cbbd2954	Matatapos ang labang ito kapag pumunta sa Nilalaman: hindi ito mase-save.
 d9da27af	Tapos na ang lahat ng card
-b64c96c4	Matuto ng ilang bagong salita para makapaglaro.
-e1dcac84	{0} pa para sa layunin ngayong araw
-5b525e36	Medyo nahuhuli ka sa layunin mo
-08682b36	May {0} repaso bukas
-18538d06	May mahihirap na salita ngayong araw
-ab821795	Tapos na ang layunin ngayong araw
-f37868d1	Magaan ang araw bukas
-0deaf113	Tapos na ang mga bagong salita ngayong araw
-33d9546f	Nakatakda sa 0 bawat araw ang mga bagong salita mo
 4d91ec22	Magdagdag ng 1 salita at maglaro
 6798ec88	Magdagdag ng {0} salita at maglaro
-200c75ac	Sanayin ang alam mo na
-242f4a1f	Hinahanap ang mga susunod mong salita…
-5bbf4f5e	Offline ka. Gumagana pa rin ang sarili mong mga folder.
 48ffe02b	Hindi ma-load ang listahan ng salita.
-a0d0a9d8	Walang nakahandang listahan para sa iyo rito.
 371d7500	Hindi naidagdag ang mga salita. Subukan ulit.
 a58850c4	Itago ang mapa
-588674ee	Handang listahan: {0}
-7db9cef9	Magdagdag ng mga bagong salita
-7c307b1e	{0} bagong salita
 43d894e5	Pumili ng ilang salita
 7b194839	Mga {0} repaso sa susunod na 2 araw
+695034ca	1 salita na lang para sa layunin ngayon
+25c770cb	{0} salita na lang para sa layunin ngayon
+1ecf5ab3	1 araw kang huli: hahabol ka sa mga bagong salita
+185e748d	{0} araw kang huli: hahabol ka sa mga bagong salita
+d2f110c7	{0} repaso ang darating bukas, kaya walang bagong salita ngayon
+03a35a76	{0} salita mo ang hindi mo natandaan ngayon
+d02c9702	Naabot ang layunin! Pinatitibay ito ng pagsasanay
+0281950a	Walang repaso bukas, kaya may lugar para sa mga bagong salita
+795b9477	1 repaso lang bukas, kaya may lugar para sa mga bagong salita
+954b6cde	{0} repaso lang bukas, kaya may lugar para sa mga bagong salita
+cbf3c250	{0} repaso bukas, kaya sapat na ang pagsasanay ngayon
+852a5c01	Ang una mong mga salitang ilalaro
+176cf935	Layunin ngayon: 1 bagong salita
+487fb8d0	Layunin ngayon: {0} bagong salita
+0dc800e2	Layunin ngayon: {0} repaso
+a5c213a7	Layunin ngayon: {0} minuto
+5ad66297	Maghanap ng mga bagong card
+3cc3ff47	Mula sa mga listahan ng salita
+0a27a9ef	Pumili mula sa folder
+fab260aa	Sarili mong mga folder
+b8aac28b	Sanayin ang parehong mga card
+430cb9dd	Mga salitang alam mo na
+20a5a86e	Wala pang layunin
+67e91806	Magtakda ng layunin
+915eac90	Pinakamainam para sa layunin mo
+c01e714d	Pinakamainam ngayon
+249bfcb2	{0} bago
+885700fa	Nilalaro ngayon
+b4e70907	Naka-save na: {0}
+27f4de0c	Offline ka. Kailangan ng internet ng mga listahan ng salita.
+1a872caf	Nilo-load ang mga listahan ng salita…
+722a4622	Wala pang listahan ng salita para sa wikang ito.
+f92317e3	Nilo-load ang listahan ng salita… ({0} MB)
+f81920f8	Nilo-load ang listahan ng salita…
+e6d90def	Susunod para sa iyo
+c5a041ec	{0}: {1} sa ngayon
+608d2295	Naabot ang layunin!
+615c4657	Tapos na ang layuning ito
+6cc0b9f5	1 araw na huli
+39f13ee9	{0} araw na huli
+38350e8c	Nasa plano

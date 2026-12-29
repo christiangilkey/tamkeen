@@ -16,26 +16,51 @@ df80701d	Questa spedizione non si può salvare qui. Finisce se esci ora.
 7a50e5af	Lo scontro resta salvato finché non torni.
 cbbd2954	Andare in Contenuti termina questa battaglia: non si può salvare.
 d9da27af	Tutte le schede fatte
-b64c96c4	Impara qualche parola nuova con cui giocare.
-e1dcac84	Ne mancano {0} per l'obiettivo di oggi
-5b525e36	Sei un po' indietro rispetto all'obiettivo
-08682b36	Domani ci sono {0} ripassi
-18538d06	Oggi alcune parole erano difficili
-ab821795	L'obiettivo di oggi è raggiunto
-f37868d1	Domani è una giornata leggera
-0deaf113	Le parole nuove di oggi sono finite
-33d9546f	Le parole nuove sono impostate a 0 al giorno
 4d91ec22	Aggiungi 1 parola e gioca
 6798ec88	Aggiungi {0} parole e gioca
-200c75ac	Esercitati su ciò che sai
-242f4a1f	Cerco le tue prossime parole…
-5bbf4f5e	Sei offline. Le tue cartelle funzionano comunque.
 48ffe02b	Impossibile caricare l'elenco di parole.
-a0d0a9d8	Qui non c'è un elenco pronto per te.
 371d7500	Impossibile aggiungere le parole. Riprova.
 a58850c4	Nascondi la mappa
-588674ee	Elenco pronto: {0}
-7db9cef9	Aggiungi parole nuove
-7c307b1e	{0} parole nuove
 43d894e5	Scegli qualche parola
 7b194839	Circa {0} ripassi nei prossimi 2 giorni
+695034ca	Ancora 1 parola per l'obiettivo di oggi
+25c770cb	Ancora {0} parole per l'obiettivo di oggi
+1ecf5ab3	Sei indietro di 1 giorno: le parole nuove lo recuperano
+185e748d	Sei indietro di {0} giorni: le parole nuove li recuperano
+d2f110c7	Domani arrivano {0} ripassi: niente parole nuove ora
+03a35a76	Oggi hai sbagliato {0} parole
+d02c9702	Obiettivo raggiunto! La pratica le fissa
+0281950a	Domani nessun ripasso: c'è posto per parole nuove
+795b9477	Domani solo 1 ripasso: c'è posto per parole nuove
+954b6cde	Domani solo {0} ripassi: c'è posto per parole nuove
+cbf3c250	Domani {0} ripassi: oggi basta la pratica
+852a5c01	Le tue prime parole per giocare
+176cf935	Obiettivo di oggi: 1 parola nuova
+487fb8d0	Obiettivo di oggi: {0} parole nuove
+0dc800e2	Obiettivo di oggi: {0} ripassi
+a5c213a7	Obiettivo di oggi: {0} minuti
+5ad66297	Trova carte nuove
+3cc3ff47	Dagli elenchi di parole
+0a27a9ef	Scegli da una cartella
+fab260aa	Le tue cartelle
+b8aac28b	Ripeti le stesse carte
+430cb9dd	Parole che sai già
+20a5a86e	Ancora nessun obiettivo
+67e91806	Fissa un obiettivo
+915eac90	Il meglio per il tuo obiettivo
+c01e714d	Il meglio per oggi
+249bfcb2	{0} nuove
+885700fa	In gioco ora
+b4e70907	Già salvate: {0}
+27f4de0c	Sei offline. Gli elenchi di parole richiedono internet.
+1a872caf	Caricamento degli elenchi di parole…
+722a4622	Non c'è ancora un elenco di parole per questa lingua.
+f92317e3	Caricamento dell'elenco di parole… ({0} MB)
+f81920f8	Caricamento dell'elenco di parole…
+e6d90def	Il prossimo per te
+c5a041ec	{0}: {1} finora
+608d2295	Obiettivo raggiunto!
+615c4657	Questo obiettivo è finito
+6cc0b9f5	Indietro di 1 giorno
+39f13ee9	Indietro di {0} giorni
+38350e8c	In linea
