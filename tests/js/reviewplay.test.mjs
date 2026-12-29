@@ -169,7 +169,7 @@ test("spot checks: about 1 in 6 Remembered cards, a couple of cards later, four 
   assert.deepEqual(waiting, [{ word: "y", at: 4 }]);
   // the docked reviewer waits while one is open (openReview's hold), and there is no speech check anywhere
   const rp = src("js/game/reviewplay.js");
-  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice \|\| covers > 0,/); // (covers: a big catch has the screen)
+  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice \|\| covers > 0 \|\| !!\(moves && moves\.wait && moves\.wait\(\)\),/); // (covers: a big catch has the screen; moves.wait: a papyrus card not there yet)
   const r = src("js/pages/review.js");
   for (const f of ["  async function flip() {", "  async function grade(rating, from = \"\") {", "  function takeBack() {"]) assert.match(fn(r, f, "\n  }\n"), /hold\(\)/, f);
   assert.doesNotMatch(src("js/game/spotcheck.js") + rp, /SpeechRecognition|hearmic|listenrec|getUserMedia/, "the owner's 4: no voice checks");
