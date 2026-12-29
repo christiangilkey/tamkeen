@@ -23,13 +23,13 @@ export const LOOKS = {
   // the leviathan: wet sand, pools and foam
   sea: { el: "tide", colours: ["966c6c", "ab947a", "30e1b9", "8ff8e2", "966c6c"], dye: {} },
   // the Geode warden: the cracks glow like its crystals, not like lava
-  crystal: { el: "stone", colours: ["484a77", "7f708a", "eaaded", "ffffff", "484a77"],
-    dye: { e83b3b: "4d65b4", f79617: "4d9be6", fbff86: "ffffff", f9c22b: "eaaded", fb6b1d: "8fd3ff", b33831: "484a77", ae2334: "484a77", "6e2727": "323353", "7a3045": "484a77", "45293f": "323353" } },
+  crystal: { el: "stone", colours: ["484a77", "7f708a", "eaaded", "8fd3ff", "484a77"],
+    dye: { e83b3b: "4d9be6", f79617: "8fd3ff", fbff86: "ffffff", f9c22b: "eaaded", fb6b1d: "8fd3ff", b33831: "484a77", ae2334: "484a77", "6e2727": "323353", "7a3045": "484a77", "45293f": "323353" } },
   // wind (Alicanto's wings, the Dahu's charge): cracks full of pale dust
-  wind: { el: "stone", colours: ["625565", "9babb2", "c7dcd0", "ffffff", "625565"],
+  wind: { el: "stone", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "625565"],
     dye: { e83b3b: "9babb2", f79617: "c7dcd0", fbff86: "ffffff", f9c22b: "ffffff", fb6b1d: "c7dcd0", b33831: "7f708a", ae2334: "7f708a", "6e2727": "625565", "7a3045": "625565", "45293f": "3e3546" } },
   // paper and rubbing out (Blank Page, paper darts): pale scraps, no fog
-  paper: { el: "dusk", colours: ["625565", "9babb2", "c7dcd0", "ffffff", "9babb2"], dye: { "905ea9": "9babb2", a884f3: "c7dcd0", eaaded: "ffffff", "9babb2": "7f708a", "6b3e75": "625565" } },
+  paper: { el: "dusk", colours: ["625565", "9babb2", "c7dcd0", "c7dcd0", "9babb2"], dye: { "905ea9": "9babb2", a884f3: "c7dcd0", eaaded: "ffffff", "9babb2": "7f708a", "6b3e75": "625565" } },
   // beasts of the dark that aren't fog (rats, bats, moth dust, the Amphisbaena): grey dust
   shade: { el: "dusk", colours: ["3e3546", "7f708a", "9babb2", "c7dcd0", "3e3546"], dye: { "905ea9": "625565", a884f3: "7f708a", eaaded: "9babb2", "9babb2": "3e3546", "6b3e75": "2e222f", ffffff: "c7dcd0" } },
 };

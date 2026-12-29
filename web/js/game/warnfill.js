@@ -44,11 +44,13 @@ export const WAYS = {
   /** Wind: one line winding tighter to the middle. */
   whirl: { front: 0.04, at: (p) => 1 - p.d + 0.3 * mod(p.a + p.d * 5) / TAU },
 };
-/** Distance (px, about) to the nearest crack: the seams between cells 13 px wide, their middles shifted about. */
+/** Distance (px, about) to the nearest crack: the seams between cells 13 px wide, their middles shifted about (the same
+ * everywhere, 64 cells each way, worked out once). */
+const CELL = 13, SHIFT = Float32Array.from({ length: 4096 }, (_, k) => (0.2 + 0.6 * rnd(k & 63, k >> 6)) * CELL);
 function crack(x, y) {
-  const c = 13, i = Math.floor(x / c), j = Math.floor(y / c); let one = 1e9, two = 1e9;
-  for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const d = Math.hypot((i + q + 0.2 + 0.6 * rnd(i + q, j + r)) * c - x, (j + r + 0.2 + 0.6 * rnd(j + r, i + q)) * c - y); if (d < one) { two = one; one = d; } else if (d < two) two = d; }
-  return two - one;
+  const i = Math.floor(x / CELL), j = Math.floor(y / CELL); let one = 1e9, two = 1e9;
+  for (let q = i - 1; q < i + 2; q++) for (let r = j - 1; r < j + 2; r++) { const k = (q & 63) + ((r & 63) << 6), a = q * CELL + SHIFT[k] - x, b = r * CELL + SHIFT[k ^ 2145] - y, d = a * a + b * b; if (d < one) { two = one; one = d; } else if (d < two) two = d; }
+  return Math.sqrt(two) - Math.sqrt(one);
 }
 /** Which way a look's attack fills, by its shape. */
 export const WAY_OF = {
