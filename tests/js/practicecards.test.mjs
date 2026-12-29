@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { forget, keepGoing, nextCard } from "../../web/js/review/keepgoing.js";
-import { finishRows, folderOrder, quickPicks, rowsFor } from "../../web/js/review/finishcard.js";
+import { finishRows, quickPicks, rowsFor } from "../../web/js/review/finishcard.js";
 import { states, uidOf } from "../../web/js/review/deck.js";
 import { dayNumber } from "../../web/js/review/fsrs.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -104,16 +104,12 @@ test("the end screen asks once before practice, again after new words were asked
   const r = read("web/js/pages/review.js"), g = r.slice(r.indexOf("function goOn()"), r.indexOf("function replan()"));
   assert.ok(g.indexOf("p.due.length") < g.indexOf("keepGoing.asks()"), "due and new cards come before it");
 });
-test("the end screen: the suggestion first, the other choice second", () => {
+test("the end screen: three choices in the owner's words, the suggestion first, the others in one order", () => {
   const ways = (o) => finishRows(o).map((w) => w[0]);
-  assert.deepEqual(ways({ advice: { pick: "new" } }), ["add", "play"]);
-  assert.deepEqual(ways({ advice: { pick: "practice" } }), ["play", "add"]);
-  assert.deepEqual(ways({ advice: { pick: "new" }, canPlay: false }), ["add"], "no practice offered with nothing to practise");
-});
-test("the folders: the one used last on top, those with nothing new at the end, else the learner's order", () => {
-  const f = (id, count) => ({ id, count });
-  assert.deepEqual(folderOrder([f("a", 0), f("b", 3), f("c", 9), f("d", 0), f("e", 1)], "e").map((x) => x.id), ["e", "b", "c", "a", "d"]);
-  assert.deepEqual(folderOrder([f("a", 0), f("b", 3)], "a").map((x) => x.id), ["b", "a"], "used last but empty: at the end all the same");
+  assert.deepEqual(finishRows({ advice: { pick: "new" } }).map((w) => w[2]), ["Find new cards", "Pick from a folder", "Practice same cards"]);
+  assert.deepEqual(ways({ advice: { pick: "practice" } }), ["play", "find", "folder"]);
+  assert.deepEqual(ways({ advice: { pick: "practice" }, canPlay: false }), ["find", "folder"], "no practice offered with nothing to practise");
+  assert.deepEqual(ways({ advice: { pick: "new" }, folders: false }), ["find", "play"]);
 });
 test("as many as one wants: the quick choices end with all", () => {
   assert.deepEqual(quickPicks(3), [3]);
@@ -127,8 +123,12 @@ test("a folder of thousands: only the rows in sight are drawn, the last one too"
   assert.deepEqual(rowsFor(0, 0, 220, 56), [0, 0]);
 });
 test("no word is added but by the tap under the list", () => {
-  const f = read("web/js/review/finishcard.js");
-  assert.equal(f.match(/o\.add\(/g).length, 1);
-  const s = read("web/js/review/startwords.js"), g = s.slice(s.indexOf("export async function readyList"), s.indexOf("/** Add the words the player ticked"));
-  assert.doesNotMatch(g, /addWords|makeCards|POST/);
+  assert.equal(read("web/js/review/finishcard.js").match(/o\.add\(/g).length, 1);
+  assert.doesNotMatch(read("web/js/wordlists.js"), /addListWords|makeCards|POST/);
+});
+test("Pick from a folder is the games' own setting, and new cards made meanwhile stay among them", () => {
+  const f = read("web/js/game/reviewplay.js");
+  assert.match(f, /setBattlePicks\(game, \[id\]\); game\.battleMode = "folder";/);
+  assert.match(f, /setBattlePicks\(game, \[\.\.\.battlePicks\(game\), ids\[0\]\]\)/);
+  assert.match(f, /deck = KEEP \? \[\] : vocab/, "without the switch every word, as before");
 });

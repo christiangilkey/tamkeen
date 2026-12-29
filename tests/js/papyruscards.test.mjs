@@ -107,7 +107,7 @@ test("remembered and forgotten: nothing in the show knows the mark, and the revi
 });
 
 test("the Vocab screen, the pond and the farm: no card moves and no look are given, so the reviewer is as it was", () => {
-  assert.match(REVIEW, /first = "", cardMoves = null,\s*keepGoing = null, leaveTo = null \}\) \{/);
+  assert.match(REVIEW, /first = "", cardMoves = null,\s*keepGoing = null, leaveTo = null, pickFolder = null \}\) \{/);
   assert.doesNotMatch(read("web/js/pages/vocab.js"), /cardMoves|papyrus/);
   for (const f of ["web/js/game/fishing-ui.js", "web/js/game/farm-ui.js"]) { let s = ""; try { s = read(f); } catch { continue; } assert.doesNotMatch(s, /papyrus/); }
   const block = CSS.slice(CSS.indexOf("an attack's card as a papyrus card")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^\n]*\*\//, "");

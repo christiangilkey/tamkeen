@@ -11,8 +11,8 @@
 // (Latin: add your own on Vocab), no internet, and a list that doesn't load (Try again).
 
 import { api, h, state as app, toast } from "../app.js";
-import { VARIETY_KEY, cardOf, courseIdOf, progress, unitsOf } from "../coursedata.js";
-import { courseFileUrl, courseFolder, courseIndex, keepCourseVoice, keepVoices, makeCards } from "../coursecards.js";
+import { VARIETY_KEY, courseIdOf } from "../coursedata.js";
+import { addListWords, courseFileUrl, courseIndex } from "../coursecards.js";
 import { clipOf } from "../coursepacks.js";
 import { t } from "../i18n.js";
 import { studyLanguage } from "../languages.js";
@@ -75,34 +75,20 @@ async function courseHere(lang) {
 
 /** Put `words` of `course` in the cards, their audio after them (waited for `wait` ms at most). */
 async function addWords(course, words, wait = VOICE_WAIT) {
-  const folder = await courseFolder(course);
-  const made = await makeCards(words, (w) => cardOf(w, course, folder));
-  const withAudio = made.filter(([, w]) => clipOf(w));
-  const saving = keepVoices(withAudio, async (card, w) => {
-    const now = await keepCourseVoice(card, w, course);
-    if (now) { Object.assign(card, now); voiceSaved(card); }
-  });
+  const { made, saving } = await addListWords(words, { course, lang: studyLanguage(), voiced: (card, now) => { if (now) { Object.assign(card, now); voiceSaved(card); } } });
   await Promise.race([saving, new Promise((r) => setTimeout(r, wait))]);
-  return { cards: made.map(([c]) => c), audio: withAudio.length > 0 };
+  return { cards: made.map(([c]) => c), audio: made.some(([, w]) => clipOf(w)) };
 }
 
-/** The learner's ready list, for a game's "Add new words" (finishcard.js): {state, course, words: those not among their cards,
- *  in the list's order}. Nothing is added by asking. {state: "dli", hash}: a DLI student's list is their course, opened there. */
-export async function readyList() {
+/** Add words the player ticked in a game's "Find new cards", from an open list (wordlists.js openList) and one of its
+ * units. Resolves to the cards ([] when it failed). The same thanks as in Content, and no line over the game. */
+export async function addTicked({ course, source }, unit, words, lang) {
   try {
-    const dli = dliHere();
-    if (dli) return { state: "dli", hash: await dliCourseHash(studyLanguage()), words: [] };
-    const r = await courseHere(studyLanguage());
-    if (r.state !== "ok") return { ...r, words: [] };
-    const { have } = progress(r.course, await api("/vocab"));
-    return { state: "ok", course: r.course, words: unitsOf(r.course).filter((u) => u.ready !== false).flatMap((u) => u.words).filter((w) => !have.has(w.n)) };
-  } catch { return { state: offline() ? "offline" : "failed", words: [] }; }
-}
-/** Add the words the player ticked. Resolves to the cards ([] when it failed). The same thanks as in Content. */
-export async function addTicked(course, words) {
-  try {
-    const { cards } = await addWords(course, words, 1500);
-    if (cards.length) { await credit({ course, words, cards }, null); window.dispatchEvent(new CustomEvent(ADDED_EVENT)); }
+    const { made, saving } = await addListWords(words, { course, source, unit, lang, voiced: (card, now) => { if (now) { Object.assign(card, now); voiceSaved(card); } } });
+    saving.catch(() => {});
+    await Promise.race([saving, new Promise((r) => setTimeout(r, 1500))]);
+    const cards = made.map(([c]) => c);
+    if (cards.length) { await credit({ course, words, n: cards.length, cards: source ? [] : cards }, null); window.dispatchEvent(new CustomEvent(ADDED_EVENT)); }
     return cards;
   } catch { return []; }
 }
@@ -137,12 +123,11 @@ async function thanks({ course, words, cards, audio }, anchor) {
   toast(audio ? `${n} words added to your cards, with their audio.` : `${n} words added to your cards.`);
   await credit({ course, words, cards }, anchor);
 }
-async function credit({ course, words, cards }, anchor) {
-  const n = cards.length;
+async function credit({ course, words, cards, n = cards.length }, anchor) {
   try {
     const game = await import("../game/game.js");
     game.reward({ type: "basics", keys: words.slice(0, n).map((w) => `${courseIdOf(course)}:${w.n}`) }, anchor);
-    game.countCourseWords(cards);
+    if (cards.length) game.countCourseWords(cards); // (a DLI deck's words count through the Frequency words they share)
   } catch { /* the game is off */ }
 }
 

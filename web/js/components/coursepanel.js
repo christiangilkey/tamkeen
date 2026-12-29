@@ -13,16 +13,16 @@
 // a little XP in the creature game ("basics" in game/rules.js: the same for "Add all" as one by one, up
 // to a daily cap).
 
-import { api, esc, h, saveVoice, toast } from "../app.js";
+import { api, esc, h, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { knowSome } from "./knowsome.js";
 import { markedSentenceHtml } from "../cardtext.js";
-import { cardOf, courseIdOf, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
+import { courseIdOf, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
 import { courseTitle, courseVariety } from "../coursenames.js";
 import { courseWords, tappable } from "./coursewords.js";
 import { clipOf } from "../coursepacks.js";
-import { courseFileUrl as url, courseFolder, courseIndex, coursePacks as packs, keepCourseVoice, keepVoices, makeCards } from "../coursecards.js";
+import { addListWords, courseFileUrl as url, coursePacks as packs, courseIndex } from "../coursecards.js";
 import { dictationOn, dictationPanel } from "./dictation.js";
 import { appSound } from "../appvolume.js";
 import { sayText } from "../saytext.js";
@@ -459,31 +459,14 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     } catch { /* no game here */ }
   }
 
-  /** Put `words` in the learner's cards, in the course's folder (a DLI deck's: the folder of the chapter `unit` they were
-   *  added from), each with its audio. Resolves to how many. */
+  /** Put `words` in the learner's cards, each with its audio (coursecards.js addListWords). Resolves to how many. */
   async function addToCards(words, unit) {
-    const folder = dli ? await namedFolder(source.folderName(unit)) : await courseFolder(course);
-    const made = await makeCards(words, (w) => (dli ? source.cardOf(w, folder) : cardOf(w, course, folder)));
-    // Their audio, a few at a time. A word whose audio couldn't be kept is still a card (its voice
-    // then comes from Settings → Card voices, as for any card without one), as is a word of a course
-    // that has no audio.
-    // (a DLI deck's words: their chapters' recordings opened first, which tells which of them have audio: dliwords.js)
-    if (dli) await Promise.all(made.map(([, w]) => (w.voiced && !w.times ? source.clip(w).catch(() => null) : null)));
-    const failed = await keepVoices(made.filter(([, w]) => hasAudio(w)), async (card, w) => {
-      if (!dli) { await keepCourseVoice(card, w, course); return; }
-      const clip = await source.clip(w);
-      if (clip) await saveVoice(card.id, clip, w.times);
-    });
+    const { made, saving } = await addListWords(words, { course, source, unit, lang });
+    // A word whose audio couldn't be kept is still a card (its voice then comes from Settings → Card voices, as for any
+    // card without one), as is a word of a course that has no audio.
+    const failed = await saving;
     if (failed) toast(`${failed} of the new cards couldn't get their audio now; the card voice reads them.`);
     return made.length;
-  }
-
-  /** The folder named `name` among the language's folders (made the first time, in the language: dlicontent.js addDeck).
-   *  When it can't be had, the error goes to `add`, which says so and adds nothing: never words with no folder. */
-  async function namedFolder(name) {
-    const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
-    const have = folders.find((f) => f.name === name);
-    return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
   }
 
   /** A DLI chapter's name, as the deck calls it ("Unit 1", "Military & security · Level 1–1+"). */

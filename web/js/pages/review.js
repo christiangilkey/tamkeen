@@ -65,11 +65,14 @@ import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { finishCard } from "../review/finishcard.js";
 import { habits, recommendNext } from "../review/recommend.js";
-import { goalToday } from "../review/longgoalview.js";
+import { goalToday, openGoalEditor } from "../review/longgoalview.js";
 import { studyLanguage } from "../languages.js";
 import { folderShows } from "../folderlang.js";
+import { openList, wordLists } from "../wordlists.js";
+import { NONE } from "../review/folderpicks.js";
+import { langLog } from "../review/longgoal.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
-import { addTicked, readyList, startWords, voicesInto } from "../review/startwords.js";
+import { addTicked, startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { checkFace, fitCheck, readingChecks, readingInGames, wearReverse } from "../review/readcheckview.js";
@@ -234,6 +237,7 @@ async function play(el, frames, options) {
  *   keepGoing    (prototype practice_cards, review/keepgoing.js) with nothing left to do the cards go on with learned words
  *                instead of the end screen, recording nothing; a card that comes due takes over by itself
  *   leaveTo      (hash) => void: a fight's own way of being left for another page ("Find words in Content")
+ *   pickFolder   {now(), set(id), added(cards)}: the folders the games deal from (game/reviewplay.js), for the same end screen
  *   first        a word's uid: its card comes first, if it is one of the session's (a card cancelled in a battle:
  *                game/reviewplay.js `same`)
  * Returns {close, regrade (word) => boolean, current () => the uid of the card on the table until it is marked, or "", el},
@@ -244,7 +248,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
   dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "", cardMoves = null,
-  keepGoing = null, leaveTo = null }) {
+  keepGoing = null, leaveTo = null, pickFolder = null }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -1893,14 +1897,16 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
   }
 
+  /** (a goal set from the end screen: it comes back with it) */
+  const goalSet = () => { if (!closed && panel.querySelector(".rv-finish")) finishInGame(); };
   /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "New
    *  words" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
     const today = dayNumber(), canPlay = Boolean(keepGoing.next(cards, log)), empty = !allWords.length;
-    const goal = goalToday(allWords, log), all = [...new Set([...words, ...allWords])];
-    const advice = recommendNext({ perDay, started: plan([], cards, today, perDay).startedToday, canPlay,
-      goal: goal && goal.kind === "learned" ? goal : null, goalOther: Boolean(goal && goal.kind !== "learned" && goal.active && goal.left > 0),
-      tomorrow: forecast(all, cards, today, 1)[0], ...habits(looks(log), today) });
+    const aim = goalToday(allWords, log), all = [...new Set([...words, ...allWords])], started = plan([], cards, today, perDay).startedToday;
+    const mine = aim && aim.active && aim.kind === "learned" ? aim : null; // (it says today's number; else the new words a day do)
+    const advice = recommendNext({ perDay, started, canPlay, goal: mine, goalOther: Boolean(aim && aim.active && !mine && aim.left > 0), tomorrow: forecast(all, cards, today, 1)[0], ...habits(looks(log), today) });
+    const part = mine || (perDay > 0 ? { kind: "learned", done: started, target: perDay } : aim && aim.active ? aim : null);
     sessionWatch.stop();
     cardWatch.stop();
     tick();
@@ -1911,27 +1917,37 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.classList.remove("rv-cta");
     header();
     const deal = (list) => { keepGoing.pick(list.map(uidOf)); begin(); };
-    // the folders with words of this language, how many of each were never asked yet, important and newest first
-    const lang = studyLanguage(), unseen = plan(all, cards, today, 1e9).fresh, row = (v) => ({ word: v.text, get meaning() { return (prompt(v) || {}).meaning || v.meaning || ""; }, of: v });
-    const folderOf = (id, name, has) => { const list = unseen.filter(has); return { id, name, count: list.length, words: () => list.map(row) }; };
-    const used = new Set(all.flatMap((v) => v.folders || []));
-    const own = folders().filter((f) => used.has(f.uid) && folderShows(f, lang)).map((f) => folderOf(f.uid, f.name, (v) => (v.folders || []).includes(f.uid)));
-    const loose = folderOf("none", t("Not in a folder"), (v) => !(v.folders || []).length);
-    if (loose.count) own.push(loose);
-    const [one, two] = forecast(all, cards, today, 2);
+    // the folders with words of this language, and what is due and new in each; "" is every word
+    const lang = studyLanguage(), uids = (list) => new Set(list.map(uidOf)), whole = plan(all, cards, today, 1e9), due = uids(whole.due), fresh = uids(whole.fresh), now = pickFolder ? pickFolder.now() : [];
+    const by = new Map();
+    const tally = (id, v) => { const f = by.get(id) || { due: 0, fresh: 0, count: 0 }, u = uidOf(v); f.count++; if (due.has(u)) f.due++; if (fresh.has(u)) f.fresh++; by.set(id, f); };
+    for (const v of all) if (reviewable(v)) { tally("", v); for (const id of (v.folders || []).length ? v.folders : [NONE]) tally(id, v); }
+    const entry = (id, name, own = false) => ({ id, name, own, ...by.get(id), on: id ? now.includes(id) : !now.length });
+    const list = pickFolder ? [entry("", t("All words")), ...folders().filter((f) => by.has(f.uid) && folderShows(f, lang)).map((f) => entry(f.uid, f.name, true)), ...(by.has(NONE) ? [entry(NONE, t("Not in a folder"))] : [])] : [];
+    const waiting = plan(words, cards, today, 1e9).fresh, [one, two] = forecast(all, cards, today, 2);
     finishCard(panel, {
-      canPlay, advice, empty, lang, folders: own,
-      load: (n) => (one + two + n > advice.limit * 2 ? Math.round((one + two + n) / 10) * 10 : 0), // (a new word is asked again within two days)
-      ready: async () => {
-        const r = await readyList();
-        if (r.state === "dli") return { name: t("Open your DLI course"), go: () => leaveFor(r.hash) };
-        if (r.state !== "ok") return { note: r.state === "offline" ? t("You're offline. Your own folders still work.") : r.state === "failed" ? t("The word list couldn't be loaded.") : t("There is no ready list for you here.") };
-        return { id: "ready", name: t("Ready list: {0}", r.course.title), count: r.words.length, course: r.course, words: () => r.words.map((w) => ({ word: w.word, meaning: String(w.meaning || ""), of: w })) };
+      canPlay, advice, empty, lang, folders: list,
+      goal: part && { key: `${lang}/${today}/${part.kind}/${part.target}`, kind: part.kind, done: part.done, target: part.target },
+      long: aim && { text: aim.text, state: aim.state },
+      setGoal: () => {
+        window.removeEventListener("tamkeen:goal", goalSet);
+        window.addEventListener("tamkeen:goal", goalSet, { once: true });
+        openGoalEditor(null, langLog(log, allWords));
       },
-      add: async (from, list) => {
-        if (!from.course) { deal(list.map((w) => w.of)); return list.length; }
-        const made = await addTicked(from.course, list.map((w) => w.of));
-        if (made.length && !closed) { words.push(...made); if (allWords !== words) allWords.push(...made); deal(made); }
+      saved: waiting.length,
+      learn: () => deal(waiting.slice(0, Math.max(1, advice.count))),
+      folder: (id) => { if (pickFolder.set(id)) begin(); else deal(plan(words, cards, today, 1e9).fresh.slice(0, Math.max(1, advice.count))); }, // (nothing there but words never asked: the first of them)
+      load: (n) => (one + two + n > advice.limit * 2 ? Math.round((one + two + n) / 10) * 10 : 0), // (a new word is asked again within two days)
+      lists: () => wordLists(lang),
+      open: (l, onPart) => openList(l, lang, onPart),
+      add: async (from, section, chosen) => {
+        const made = await addTicked(from, section.unit, chosen, lang);
+        if (made.length && !closed) {
+          allWords.push(...made);
+          if (pickFolder) pickFolder.added(made);
+          if (!words.includes(made[0])) words.push(...made);
+          deal(made);
+        }
         return made.length;
       },
       play: () => begin(),

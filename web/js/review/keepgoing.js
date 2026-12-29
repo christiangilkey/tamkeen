@@ -57,7 +57,9 @@ export function keepGoing({ words, pool = () => null, began = () => {}, note = "
     /** Is the end screen to be shown now, before practice begins? Once a day, and once more after new words were asked for;
      *  it says what the line would, so that isn't said as well. */
     asks() { today(); if (kept.shown) return false; kept.shown = kept.said = true; return true; },
-    /** New words asked for ("Learn 5 new words", a folder the player chose): they come though the day's number is reached,
+    /** Other cards were chosen, some of them due: the end screen again when those are done. */
+    again() { today(); kept.shown = false; },
+    /** New words asked for: they come though the day's number is reached,
      *  and are still there at the next attack. */
     picks(cards) { today(); return words().filter((v) => reviewable(v) && kept.picked.has(uidOf(v)) && !cards.has(uidOf(v))); },
     pick(uids) { today(); kept.shown = false; for (const u of uids) kept.picked.add(String(u)); },

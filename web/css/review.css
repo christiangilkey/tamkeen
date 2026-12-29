@@ -1365,20 +1365,28 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-foot { flex: none; display: flex; justify-content: center; gap: var(--s-16); }
 .rv-finish .rvf-link { min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: 0; background: none; color: var(--papyrus-ink); font-family: var(--fun-font); font-size: var(--fs-14); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .rv-finish .rvf-link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
-/* (a list wants room: the card reaches up over the reviewer's own top row, which has nothing to say meanwhile) */
-.rv-panel .rv-finish:is([data-view="folders"], [data-view="words"]) { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
-.rv-docked .rv-stage:has(.rv-finish:is([data-view="folders"], [data-view="words"])) { z-index: 3; }
-.rv-docked:has(.rv-finish:is([data-view="folders"], [data-view="words"])) .rv-top { visibility: hidden; }
-.rv-docked .rv-panel:has(> .rv-finish:is([data-view="folders"], [data-view="words"])) { overflow: visible; }
-.rv-finish:is([data-view="folders"], [data-view="words"]) .rvf-head h2 { font-size: var(--fs-16); }
+/* (the card reaches up over the reviewer's own top row, which has nothing to say meanwhile) */
+.rv-panel .rv-finish { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
+.rv-docked .rv-stage:has(.rv-finish) { z-index: 3; }
+.rv-docked:has(.rv-finish) .rv-top { visibility: hidden; }
+.rv-docked .rv-panel:has(> .rv-finish) { overflow: visible; }
+.rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-head h2 { font-size: var(--fs-16); }
 /* (the folders, then the words of one: rows on the straw itself; only the list scrolls, the button stays) */
-.rv-finish:is([data-view="folders"], [data-view="words"]) .rvf-body { overflow: hidden; gap: var(--s-8); padding-top: var(--s-8); }
+.rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-body { overflow: hidden; gap: var(--s-8); padding-top: var(--s-8); }
 .rv-finish .rvf-body > .rvf-list { flex: 1 1 0; min-height: 100px; margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--papyrus-ink-2) transparent; }
 .rv-finish .rvf-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); width: 100%; min-height: 48px; padding: var(--s-4) var(--s-8); border: 0; border-bottom: 2px solid var(--papyrus-2); border-radius: 0; background: none; color: var(--papyrus-ink); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; text-align: start; }
 .rv-finish .rvf-row:last-child { border-bottom: 0; }
-.rv-finish .rvf-row > bdi { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
 .rv-finish .rvf-row > b { flex: none; font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
-.rv-finish .rvf-row:disabled { opacity: .55; }
+.rv-finish .rvf-row:is(:disabled, .dim) { opacity: .6; }
+.rv-finish .rvf-name { min-width: 0; display: grid; gap: 2px; line-height: 1.15; }
+.rv-finish .rvf-name > * { justify-self: start; }
+.rv-finish .rvf-name > bdi { overflow-wrap: anywhere; }
+.rv-finish .rvf-name > small { padding: 0 var(--s-4); background: var(--papyrus-ink); color: var(--game-on); font-size: var(--fs-12); font-weight: 600; }
+.rv-finish .rvf-row > b { font-size: var(--fs-14); }
+.rv-finish .rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; }
+.rv-finish .rvf-word:has(> small) { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto; }
+.rv-finish .rvf-word > small { font-size: var(--fs-12); font-weight: 600; }
+.rv-finish .rvf-word:disabled { opacity: .55; }
 .rv-finish :is(.rvf-row, .rvf-word):hover:not(:disabled) { background: var(--papyrus-2); }
 .rv-finish .rvf-list > .rvf-note { padding: var(--s-12) var(--s-8); }
 .rv-finish .rvf-quick { flex: none; display: flex; gap: var(--s-8); }
@@ -1393,8 +1401,24 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-word[aria-checked="true"] > .rvf-tick::after { content: ""; width: 14px; height: 10px; background: var(--papyrus-ink); clip-path: polygon(0 4px, 2px 4px, 2px 6px, 6px 6px, 6px 4px, 8px 4px, 8px 2px, 10px 2px, 10px 0, 14px 0, 14px 2px, 12px 2px, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 10px, 4px 10px, 4px 8px, 2px 8px, 2px 6px, 0 6px); }
 .rv-finish[data-view="words"] .rvf-body > .rvf-note:empty { display: none; }
 .rv-finish[data-view="words"] .rvf-go { min-height: 52px; margin: 0; font-size: var(--fs-16); }
+/* (the goal: its line, its bar, the long-term one's line) */
+.rv-finish .rvf-goal { flex: none; display: grid; gap: var(--s-4); }
+.rv-finish .rvf-goal > p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--s-12); font-size: var(--fs-16); font-weight: 600; line-height: 1.2; text-align: start; }
+.rv-finish .rvf-goal > .rvf-long { font-size: var(--fs-12); font-weight: 400; }
+.rv-finish .rvf-goal b { font-variant-numeric: tabular-nums; }
+.rv-finish .rvf-bar { height: 14px; box-sizing: border-box; border: 2px solid var(--papyrus-ink); background: var(--papyrus-2); }
+.rv-finish .rvf-bar > i { display: block; height: 100%; background: var(--papyrus-bar); transition: width .8s steps(24); }
+.rv-finish .rvf-bar.reached { animation: rvf-reached .5s steps(3) 1s 2 alternate; }
+@keyframes rvf-reached { to { background: var(--papyrus-bar-2); border-color: var(--papyrus-bar-2); } }
+@media (prefers-reduced-motion: reduce) { .rv-finish .rvf-bar > i { transition: none; } .rv-finish .rvf-bar.reached { animation: none; } }
+.rv-finish .rvf-says { flex: 0 1 auto; display: grid; gap: 1px; text-align: center; line-height: 1.15; }
+.rv-finish .rvf-says > * { min-width: 0; overflow-wrap: anywhere; }
+.rv-finish .rvf-says > strong { font-weight: 600; }
+.rv-finish .rvf-says > em { font-size: var(--fs-12); font-style: normal; color: var(--papyrus-name); }
+.rv-finish .rvf-says > small { font-size: var(--fs-12); font-weight: 400; color: inherit; }
+.rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-14); }
 .rv-finish .rvf-finds[hidden] { display: none; }
-@media (max-height: 700px) { .rv-panel .rv-finish { padding: 14px 18px; } .rv-finish .rvf-body { gap: var(--s-8); padding-top: var(--s-8); } .rv-finish .rvf-go.main { min-height: 56px; } .rv-finish .rvf-go { min-height: 46px; } }
+@media (max-height: 700px) { .rv-panel .rv-finish { padding: 14px 18px; } .rv-finish .rvf-body { gap: var(--s-8); padding-top: var(--s-8); } .rv-finish .rvf-go.main { min-height: 56px; } .rv-finish .rvf-go { min-height: 46px; } .rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-12); } }
 .lb-arena > .lb-paused { position: absolute; z-index: 6; bottom: var(--s-8); inset-inline-start: var(--s-8); display: flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); background: var(--papyrus-ink); color: var(--game-on); clip-path: var(--px-step); font-family: var(--fun-font); font-size: var(--fs-16); font-weight: 600; pointer-events: none; }
 .lb-arena > .lb-paused.ready { top: var(--s-8); bottom: auto; } /* (what can be done here has its button at the foot) */
 .lb-paused > i { box-sizing: border-box; width: 14px; height: 16px; border: solid var(--papyrus-name); border-width: 0 5px; }

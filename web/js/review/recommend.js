@@ -26,8 +26,8 @@ const limitOf = (usual = 0) => Math.min(LOAD.most, Math.max(LOAD.least, Math.rou
 /**
  * What to suggest: {pick: "new" | "practice", why, n, count, limit}. `count`: how many new words are ticked to begin with
  * (the player may take any number); `limit`: the reviews a day that are a lot; `why` the reason's kind, with its number `n`.
- *   perDay, started   the new-words-a-day setting, and those started today
- *   goal              null, or {active, left, behind}: a long-term "new words" goal, what it still wants today
+ *   perDay, started   the new-words-a-day setting, and those started today: today's goal when no long-term one says it
+ *   goal              null, or a running long-term "new words" goal: {left: of today's part, days: how many it is behind}
  *   goalOther         a goal of another kind (reviews, minutes) is running and today's part isn't done
  *   tomorrow          reviews due tomorrow
  *   usual, asked, missed   habits()
@@ -38,18 +38,15 @@ function suggest({ perDay = 0, started = 0, goal = null, goalOther = false, tomo
   const limit = limitOf(usual);
   const room = Math.max(0, limit - tomorrow);          // (a word learned today is asked again tomorrow)
   const batch = (want) => Math.min(BATCH, MOST, Math.max(1, want), room);
-  const dayLeft = Math.max(0, perDay - started), goalLeft = goal && goal.active ? Math.max(0, goal.left) : 0;
-  const own = batch(dayLeft || goalLeft || BATCH);     // (what the second button offers)
-  const practice = (why, n = 0) => ({ pick: "practice", why, n, count: Math.max(own, 1) });
+  const left = Math.max(0, goal ? goal.left : perDay - started), any = Boolean(goal) || perDay > 0; // (one number: the one the bar shows)
+  const practice = (why, n = 0) => ({ pick: "practice", why, n, count: Math.max(1, batch(left || BATCH)) });
   const fresh = (why, n, want) => ({ pick: "new", why, n, count: batch(want) });
-  if (!canPlay) return { pick: "new", why: "start", n: 0, count: Math.max(own, 1) };
-  if (perDay <= 0) return practice("off");
+  if (!canPlay) return { ...practice("start"), pick: "new" };
   if (room < 1) return practice("heavy", tomorrow);
-  if (missed >= HARD.least && missed >= asked * HARD.share) return practice("hard");
-  if (dayLeft) return fresh("today", dayLeft, dayLeft);
-  if (goalLeft) return goal.behind ? fresh("behind", goalLeft, goalLeft) : fresh("today", goalLeft, goalLeft);
-  if (goal && goal.active) return practice("done");
-  // (no goal for new words: a few more on a light day, once; then what is known)
+  if (missed >= HARD.least && missed >= asked * HARD.share) return practice("hard", missed);
+  if (left) return goal && goal.days > 0 ? fresh("behind", goal.days, left) : fresh("today", left, left);
+  if (goal) return practice("done");
+  // (no long-term goal: a few more on a light day, once; then what is known)
   if (!goalOther && started < perDay + BATCH && tomorrow + BATCH <= limit / 2) return fresh("light", tomorrow, BATCH);
-  return practice("newdone");
+  return any ? practice("done") : practice("tomorrow", tomorrow);
 }

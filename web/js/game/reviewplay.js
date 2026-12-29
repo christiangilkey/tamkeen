@@ -37,7 +37,7 @@ import { sortFolders } from "../review/vocabedit.js";
 import { practiceDeck } from "../review/practice.js";
 import { keepGoing } from "../review/keepgoing.js";
 import { picksName } from "../review/folderpicks.js";
-import { battlePicks, setWords } from "./rules.js";
+import { battlePicks, setBattlePicks, setWords } from "./rules.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, clockWhile, dueCheck, nextPractice, noteCall,
@@ -129,13 +129,20 @@ export function chosenSet(vocab, game, folders = []) {
 export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
-  const p = plan(vocab, states(log), dayNumber(), newPerDay());
+  const folders = sortFolders(Array.isArray(fl) ? fl : []);
+  // (practice_cards) With folders chosen as the games' words the cards come from them: due, new and practice alike (the
+  // owner, 2026-12-29: "pick from a folder"). `deck`: those words; without the switch, or a choice, every word.
+  const KEEP = feature("practice_cards"), deck = KEEP ? [] : vocab;
+  let chosen = null;
+  const choose = () => {
+    chosen = KEEP || feature("practice_again") ? chosenSet(vocab, getGame(), folders) : null;
+    if (deck !== vocab) { deck.length = 0; for (const v of chosen ? chosen.words : vocab) deck.push(v); }
+  };
+  choose();
+  const p = plan(deck, states(log), dayNumber(), newPerDay());
   if (!wrap.isConnected || document.querySelector(".rv")) return null;
   const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
-  const folders = sortFolders(Array.isArray(fl) ? fl : []);
   // The game's chosen folders (prototype "practice_again"): with nothing due, the cards keep to them as a practice round
-  const chosen = feature("practice_again") ? chosenSet(vocab, getGame(), folders) : null;
-  const KEEP = feature("practice_cards");
   const practiseChosen = Boolean(chosen && !waiting && !KEEP);
   const player = snippetPlayer();
   const say = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
@@ -185,8 +192,30 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       if (closed || !Array.isArray(list)) return;
       const have = new Set(vocab.map((v) => String(v.uid || v.id)));
       for (const v of list) if (!have.has(String(v.uid || v.id))) vocab.push(v);
+      if (vocab.length > have.size) choose();
     }).catch(() => {});
   }
+  /** The folders the cards come from, for the end screen's "Pick from a folder": the same setting as Game words. */
+  const pickFolder = {
+    now: () => (chosen ? battlePicks(getGame()) : []),
+    /** False: nothing in it is due or was ever learned, so its new words are what there is. */
+    set(id) {
+      const game = getGame();
+      if (id) { setBattlePicks(game, [id]); game.battleMode = "folder"; } else if (game.battleMode === "folder") game.battleMode = "last100"; // (the usual choice; the cards then come from every word)
+      saveGame();
+      choose();
+      const cards = states(log), due = plan(deck, cards, dayNumber(), 0).due.length > 0;
+      if (due) going.again();
+      return due || deck.some((v) => cards.has(String(v.uid || v.id)));
+    },
+    /** New cards made while folders are chosen: their folder is one of them from now on, or they would never come back. */
+    added(cards) {
+      const game = getGame(), ids = cards.length ? cards[0].folders || [] : [];
+      if (chosen && ids.length && !battlePicks(game).some((x) => ids.includes(x))) { setBattlePicks(game, [...battlePicks(game), ids[0]]); saveGame(); }
+      choose();
+      api("/vocab/folders").then((list) => { if (Array.isArray(list)) folders.splice(0, folders.length, ...sortFolders(list)); }).catch(() => {});
+    },
+  };
   let covers = 0;         // game moments that have the whole screen (a big catch): the cards and the spot checks wait under them
 
   /** What the game is doing, whole and in a place of one size: a longer line in smaller letters (review.css .rp-doing). */
@@ -527,9 +556,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
   handle = openReview({
-    dock, evenLuck, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
+    dock, evenLuck, words: deck, allWords: vocab, log, playSnippet: player.playSnippet, say,
     stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
-    onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); },
+    onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); const k = deck.indexOf(v); if (k >= 0) deck.splice(k, 1); },
     folders: () => folders,
     setFolder: async (w, uid, on) => { // (as the Vocab page's Folders tool: vocab.js applyFolder)
       try {
@@ -557,7 +586,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onTurn: (v) => { turnedAt = performance.now(); try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0 || !!(moves && moves.wait && moves.wait()),
-    keepGoing: going, leaveTo: KEEP && wrap.lbLeaveTo ? (hash) => wrap.lbLeaveTo(hash, () => handle.close()) : null,
+    keepGoing: going, pickFolder: KEEP ? pickFolder : null, leaveTo: KEEP && wrap.lbLeaveTo ? (hash) => wrap.lbLeaveTo(hash, () => handle.close()) : null,
     onPractice: feature("practice_round") && !KEEP ? () => startPractice() : null, // ("Keep playing" on the summary)
     // (prototype "practice_again": a practice round straight away on the chosen folders when nothing is due; and the
     // summary's Practise again offers them first)

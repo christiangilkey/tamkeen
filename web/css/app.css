@@ -229,7 +229,7 @@
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
   --copper: #6e2727; --copper-ink: #ffffff; /* (a reading check's papyrus card, prototype reading_in_games) */
-  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --wax: #c32454; --wax-2: #831c5d;
+  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --papyrus-bar: #0b8a8f; --papyrus-bar-2: #f9c22b; --wax: #c32454; --wax-2: #831c5d;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */

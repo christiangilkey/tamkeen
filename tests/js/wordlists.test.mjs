@@ -1,68 +1,38 @@
-// Run with: node --test tests/js/
-// The "1000 most common words" lists (web/js/wordlists/), and how they become seen words.
-import { test } from "node:test";
+// Content's word lists, as Content and the games' "Find new cards" both show them (web/js/wordlists.js, wordlistrule.js).
+import test from "node:test";
 import assert from "node:assert/strict";
-import { LANGUAGE_CODES, detectLanguage } from "../../web/js/languages.js";
-import { lexemesFor, needsDictionaries } from "../../web/js/lexicon/words.js";
+import { readFileSync } from "node:fs";
+import { listsOf, sectionsOf } from "../../web/js/wordlistrule.js";
 
-// Languages added since the lists were last built (tools/make_wordlists.py). Without a list the
-// "I've already started" step simply has no common words to add for them.
-const NOT_YET = [];
-const WITH_LISTS = LANGUAGE_CODES.filter((c) => !NOT_YET.includes(c));
-const lists = Object.fromEntries(await Promise.all(
-  WITH_LISTS.map(async (code) => [code, (await import(`../../web/js/wordlists/${code}.js`)).default])));
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const courses = JSON.parse(read("docs/course/index.json"));
+const found = { key: "k", decks: [{ id: "ar-basic", title: "DLI Arabic Basic Course" }, { id: "ar-icpt", title: "DLI Arabic ICPT" }] };
 
-test("every language the app teaches has a list of 1000 different words", () => {
-  for (const code of WITH_LISTS) {
-    const words = lists[code];
-    assert.equal(words.length, 1000, code);
-    assert.equal(new Set(words).size, 1000, `${code}: no repeats`);
-    for (const w of words) {
-      assert.ok(typeof w === "string" && w === w.trim() && w.length > 0, `${code}: "${w}"`);
-      assert.ok(!/\d/.test(w), `${code}: "${w}" has a number in it`);
-    }
-  }
+test("a language with one list: the Frequency words; none: none", () => {
+  const es = listsOf("es", courses, null, false);
+  assert.deepEqual([es.decks.length, es.freq.map((l) => l.id), es.first], [0, ["freq:"], "freq:"]);
+  assert.ok(es.freq[0].bytes > 1000, "its size is known before it is loaded");
+  assert.equal(listsOf("la", courses, null, false).first, "");
 });
-
-test("the lists are in the right writing: no English in the Arabic list, and so on", () => {
-  const expected = { es: "es", fr: "fr", ar: "ar", ru: "ru", zh: "zh", ja: "ja", en: "en", it: "it", tl: "tl", pt: "pt", ca: "ca",
-                     ceb: "ceb", th: "th", de: "de", fa: "fa", hi: "hi", ko: "ko", la: "la" };
-  for (const code of WITH_LISTS) {
-    assert.equal(detectLanguage(lists[code].join(" "), code), expected[code], code);
-  }
-  assert.ok(lists.ar.every((w) => /^[ء-ي]+$/.test(w)));
-  assert.ok(lists.ru.every((w) => /^[а-яё-]+$/.test(w)));
-  assert.ok(lists.zh.every((w) => /^\p{Script=Han}+$/u.test(w)));
-  assert.ok(lists.th.every((w) => /^[\u0E01-\u0E4E]+$/.test(w)), "Thai letters only");
-  assert.ok(!lists.ceb.some((w) => ["the", "and", "online", "video", "google"].includes(w)), "no English in the Bisaya list");
-  // German as German writes it (wordfreq counts it in small letters with ß as ss): nouns with their capital,
-  // today's ß, no spellings from before 1996 or Switzerland's.
-  for (const w of ["Zeit", "Straße", "weiß", "außerdem", "dass", "muss", "aber", "Spaß"]) assert.ok(lists.de.includes(w), `de: ${w}`);
-  for (const w of ["zeit", "strasse", "weiss", "daß", "muß", "Aber", "IM"]) assert.ok(!lists.de.includes(w), `de: not ${w}`);
-  assert.ok(lists.fa.every((w) => /^[ء-غفقل-وپچژکگی‌]+$/.test(w)),
-    "Persian letters only (ک ی, not the Arabic ك ي)");
-  assert.ok(!["ها", "های", "می"].some((w) => lists.fa.includes(w)), "no pieces of words in the Persian list");
-  assert.ok(lists.hi.every((w) => /^\p{Script=Devanagari}+$/u.test(w) && !/[।॥०-९]/u.test(w)), "Devanagari words only");
-  // Latin: dictionary forms with their macrons (amō, nōn), each word once whatever its spelling
-  for (const w of ["amō", "nōn", "rēs", "videō"]) assert.ok(lists.la.includes(w), `la: ${w}`);
-  assert.ok(lists.la.every((w) => /^[a-zāēīōūȳăĕĭŏŭäëïöüæœ]+$/.test(w)), "Latin letters only");
+test("Arabic: the kind chosen in Content opens first", () => {
+  const ar = listsOf("ar", courses, null, false, "lev");
+  assert.ok(ar.freq.length > 3 && ar.freq[0].id === "freq:");
+  assert.equal(ar.first, "freq:lev");
+  assert.equal(listsOf("ar", courses, null, false, "").first, "freq:");
 });
-
-test("the very common words are there", () => {
-  for (const [code, word] of [["es", "que"], ["fr", "est"], ["ar", "في"], ["ru", "что"], ["zh", "我们"], ["ja", "です"], ["en", "the"],
-    ["pt", "não"], ["ca", "amb"], ["ceb", "dili"], ["th", "ไม่"], ["fa", "است"], ["hi", "नहीं"], ["la", "et"], ["la", "sum"]]) {
-    assert.ok(lists[code].slice(0, 100).includes(word), `${code}: ${word}`);
-  }
+test("a DLI student: the decks first, the Frequency words under them; nobody else sees a deck", () => {
+  const l = listsOf("ar", courses, found, true);
+  assert.deepEqual(l.decks.map((d) => d.id), ["dli:ar-basic", "dli:ar-icpt"]);
+  assert.equal(l.first, "dli:ar-basic");
+  assert.ok(l.freq.length);
+  assert.match(read("web/js/wordlists.js"), /dliWordsFor\(lang\)/, "who sees the decks is dliwords.js's rule, as in Content");
+  assert.match(read("web/js/pages/library.js"), /varietiesShown\(/);
 });
-
-test("languages known by spelling turn nearly every list word into a seen-word key", () => {
-  for (const code of WITH_LISTS.filter((c) => !needsDictionaries(c))) {
-    const found = lexemesFor(lists[code], code).filter(Boolean);
-    assert.ok(found.length >= 990, `${code}: ${found.length}`);
-    assert.ok(found.every((x) => x.key.startsWith(`${code}|`) && x.key.split("|").length === 3), code);
-  }
-});
-
-test("Arabic has to wait for its dictionaries", () => {
-  assert.equal(lexemesFor(lists.ar, "ar", null), null);
+test("the next section to learn stands on top, the finished ones last; what is in the cards or known is counted", () => {
+  const course = { words: Array.from({ length: 6 }, (_, i) => ({ n: i + 1, word: `w${i + 1}` })), units: [1, 2, 3].map((n) => ({ n, from: n * 2 - 1, to: n * 2, ready: true })) };
+  const s = sectionsOf(course, new Set([1, 2, 3]), new Set([6]));
+  assert.deepEqual(s.map((x) => [x.n, x.done, x.count, x.next]), [[2, 1, 2, true], [3, 1, 2, false], [1, 2, 2, false]]);
+  assert.deepEqual(s[0].words.map((w) => w.state), ["added", ""]);
+  assert.equal(s[1].words[1].state, "known");
+  assert.deepEqual(sectionsOf({ ...course, units: [{ n: 1, from: 1, to: 2, ready: false }] }, new Set()), [], "sections still being made are left out");
 });

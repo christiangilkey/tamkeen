@@ -2,36 +2,50 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BATCH, LOAD, MOST, habits, recommendNext } from "../../web/js/review/recommend.js";
+import { reasonText } from "../../web/js/review/finishcard.js";
+import { daysBehind } from "../../web/js/review/longgoal.js";
 
 const on = { perDay: 20, started: 20, tomorrow: 40, usual: 60 };
 const is = (o, pick, why, count) => { const r = recommendNext({ ...on, ...o }); assert.deepEqual([r.pick, r.why], [pick, why]); if (count != null) assert.equal(r.count, count); return r; };
 
-test("today's new words not reached: a batch of five, or what is left of them", () => {
+test("today's goal not reached: a batch of five, or what is left of it", () => {
   assert.equal(is({ started: 5 }, "new", "today", 5).n, 15);
   is({ started: 17 }, "new", "today", 3);
 });
-test("the day's new words done, the long-term goal still behind: a few more, said kindly", () => {
-  is({ goal: { active: true, left: 12, behind: true } }, "new", "behind", 5);
-  is({ goal: { active: true, left: 2, behind: false } }, "new", "today", 2);
+test("a long-term goal says today's number, whatever the new words a day are: behind it counts the days, kindly", () => {
+  assert.equal(is({ goal: { left: 12, days: 3 } }, "new", "behind", 5).n, 3);
+  assert.equal(is({ goal: { left: 2, days: 0 } }, "new", "today", 2).n, 2);
+  is({ started: 0, goal: { left: 0, days: 0 } }, "practice", "done");
+  is({ perDay: 0, started: 0, goal: { left: 4, days: 0 } }, "new", "today", 4);
 });
-test("a heavy tomorrow or a hard day: practice, whatever the goal wants", () => {
-  assert.equal(is({ started: 0, tomorrow: 80, goal: { active: true, left: 12, behind: true } }, "practice", "heavy").n, 80);
-  is({ started: 0, asked: 20, missed: 8 }, "practice", "hard");
+test("a heavy tomorrow or a hard day: practice, whatever the goal wants, and the number why", () => {
+  assert.equal(is({ started: 0, tomorrow: 80, goal: { left: 12, days: 3 } }, "practice", "heavy").n, 80);
+  assert.equal(is({ started: 0, asked: 20, missed: 8 }, "practice", "hard").n, 8);
   is({ started: 0, asked: 60, missed: 8 }, "new", "today");
   is({ started: 0, asked: 4, missed: 4 }, "new", "today");
 });
-test("goal reached and on track: practice", () => { is({ goal: { active: true, left: 0, behind: false } }, "practice", "done"); });
-test("no goal: one small batch on a light day, then practice", () => {
-  is({ tomorrow: 10 }, "new", "light", 5);
-  is({ tomorrow: 10, started: 25 }, "practice", "newdone");
-  is({ tomorrow: 50 }, "practice", "newdone");
-  is({ tomorrow: 10, goalOther: true }, "practice", "newdone");
-  is({ tomorrow: 10, goal: { active: false, left: 0 } }, "new", "light");
+test("the day's number reached: one small batch on a light day, then practice", () => {
+  assert.equal(is({ tomorrow: 10 }, "new", "light", 5).n, 10);
+  is({ tomorrow: 10, started: 25 }, "practice", "done");
+  is({ tomorrow: 50 }, "practice", "done");
+  is({ tomorrow: 10, goalOther: true }, "practice", "done");
 });
-test("new words set to 0 a day: always practice, new words only as the other button", () => {
-  assert.ok(is({ perDay: 0, started: 0, tomorrow: 0 }, "practice", "off").count >= 1);
+test("no goal at all: tomorrow's reviews decide, and are the reason", () => {
+  assert.equal(is({ perDay: 0, started: 0, tomorrow: 4 }, "new", "light", 5).n, 4);
+  assert.equal(is({ perDay: 0, started: 0, tomorrow: 45 }, "practice", "tomorrow").n, 45);
+  is({ perDay: 0, started: 5, tomorrow: 4 }, "practice", "tomorrow");
 });
 test("nothing to practise: new words", () => { is({ canPlay: false, perDay: 0, tomorrow: 500 }, "new", "start"); });
+test("every reason says its number, also when it is one", () => {
+  for (const why of ["today", "behind", "heavy", "hard", "light", "tomorrow"]) assert.match(reasonText({ why, n: 7 }), /\b7\b/, why);
+  for (const why of ["today", "behind", "light"]) assert.doesNotMatch(reasonText({ why, n: 1 }), /words reach|days|reviews/, why);
+  assert.match(reasonText({ why: "done" }), /Goal reached/);
+});
+test("days behind: the goal's own steady pace, whole days", () => {
+  const goal = { target: 300, start: 0, end: 29 }; // (10 a day)
+  assert.equal(daysBehind(goal, { behind: 28 }), 3);
+  assert.equal(daysBehind(goal, { behind: 4 }), 0);
+});
 test("never past a sensible load: the batch fits under tomorrow's limit and is never more than ten", () => {
   assert.equal(is({ started: 0, tomorrow: 73 }, "new", "today").count, 2); // (60 a day: 75 is the limit)
   for (let tomorrow = 0; tomorrow < 200; tomorrow += 7) for (const usual of [0, 40, 90, 400]) for (const started of [0, 8, 20]) {

@@ -101,7 +101,7 @@ test("one card answered docked changes the card, XP, glow, goal and roll exactly
   // and the game beside the cards never records or pays a card itself: it only reacts
   const rp = src("js/game/reviewplay.js");
   for (const banned of [/reward\(/, /rollCard\(/, /rollAnswer\(/, /\bearn\(/, /recordAnswer\(/, /answerQuestion\(/, /"\/reviews"/]) assert.doesNotMatch(rp, banned, String(banned));
-  assert.match(rp, /handle = openReview\(\{\n {4}dock, (?:evenLuck, )?words: vocab, allWords: vocab, log, playSnippet: player\.playSnippet, say,/, "the Vocab page's own reviewer, docked");
+  assert.match(rp, /handle = openReview\(\{\n {4}dock, (?:evenLuck, )?words: deck, allWords: vocab, log, playSnippet: player\.playSnippet, say,/, "the Vocab page's own reviewer, docked");
   assert.match(rp, /folders: \(\) => folders,\n {4}setFolder:/, "with the Folders tool");
   assert.match(rp, /newFolder: async \(\) =>/);
 });
