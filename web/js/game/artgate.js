@@ -106,6 +106,7 @@ wait({ "adventure/stairs": "archive_step_a archive_step_b archive_step_c archive
 wait(LEVELS, ["adv_level_art"]);
 for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
 wait(WARN, ["adv_ground_warn", "raid_boss_art"]);
+wait({ "adventure/warn": "crystal_ground crystal_wave_a crystal_wave_b crystal_wave_c gale_burst gale_ground paper_ground plain_impact sea_geyser sea_geyser_small sea_ground sea_wave_long" }, ["own_effects"]); // (ownfx.js)
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
