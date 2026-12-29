@@ -75,6 +75,6 @@ test("off, the reviewer, the pond, the farm and the battle say it as before", ()
   assert.match(src, /const CALM = feature\("calm_finds"\);/);
   assert.match(src, /if \(!CALM\) burst\(x, y, 14/);
   assert.match(src, /told\.big && !closed/);
-  for (const [f, re] of [["fishing-ui", /if \(feature\("calm_finds"\)\) \{/], ["farmpage", /if \(feature\("calm_finds"\) && wrap\.querySelector\("\.rv-docked"\)\) \{ calmFinds\(field\)/], ["livebattle-ui", /if \(feature\("calm_finds"\)\) foundList\("battle"/], ["adventure-ui", /const RAIL = feature\("calm_finds"\)/]]) assert.match(read(`web/js/game/${f}.js`), re, f);
+  for (const [f, re] of [["fishing-ui", /if \(feature\("calm_finds"\)\) \{/], ["farmpage", /if \(feature\("calm_finds"\) && wrap\.querySelector\("\.rv-docked"\)\) \{ calmFinds\(\$\("\.farmp-field"\)\)/], ["livebattle-ui", /if \(feature\("calm_finds"\)\) foundList\("battle"/], ["adventure-ui", /const RAIL = feature\("calm_finds"\)/]]) assert.match(read(`web/js/game/${f}.js`), re, f);
   assert.match(read("web/js/game/calmfinds.js"), /\.cf \{[^}]*pointer-events: none/, "it takes no tap");
 });
