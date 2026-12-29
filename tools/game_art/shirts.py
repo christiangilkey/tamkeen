@@ -88,6 +88,10 @@ def take(masks: Path, points: Path | None) -> None:
             for r, a in enumerate(layers):
                 a[a[..., 3] == 0] = 0
                 sheet.paste(Image.fromarray(a, "RGBA"), (i * w, r * h))
+            if not f["neck"]:  # (only a few loose pixels of shirt in this frame: the pattern lies as in the nearest frame with a line)
+                near = min((j for j, g in enumerate(t["frame"]) if g["neck"]), key=lambda j: abs(j - i))
+                lines.append([*t["frame"][near]["neck"], *t["frame"][near]["hem"]])
+                continue
             line = [*f["neck"], *f["hem"]]
             p = (fine.get(strip) or [])[i:i + 1]
             if p and p[0]:  # (the unrounded points are on a square canvas: the frame in its middle, on its bottom)
