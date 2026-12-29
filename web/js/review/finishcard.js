@@ -36,7 +36,7 @@ export const addText = (n) => (n === 1 ? t("Add 1 word and play") : t("Add {0} w
 
 /** The ways on, the suggested one first, the others always in the same order: [what it does, its picture, its words, what that is]. */
 export function finishRows({ canPlay = true, folders = true, advice = { pick: "practice" } } = {}) {
-  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "bag", t("Pick from a folder"), t("Your own folders")], ["play", "battle", t("Practice same cards"), t("Words you already know")]]
+  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "folder", t("Pick from a folder"), t("Your own folders")], ["play", "battle", t("Practice same cards"), t("Words you already know")]]
     .filter(([act]) => (act === "play" ? canPlay : act === "folder" ? folders : true));
   const first = ways.find(([act]) => act === (canPlay && advice.pick !== "new" ? "play" : "find"));
   return [first, ...ways.filter((w) => w !== first)];
@@ -120,7 +120,7 @@ export function finishCard(panel, o) {
     const box = el("div", "rvf-goal"), { goal, long } = o;
     if (goal) {
       const line = el("p", "rvf-aim"), bar = el("div", "rvf-bar"), fill = el("i", ""), share = (n) => `${Math.min(100, (n / goal.target) * 100)}%`;
-      line.append(el("span", "", GOAL[goal.kind](goal.target)), el("b", "", t("{0} of {1}", goal.done, goal.target)));
+      line.append(el("span", "", GOAL[goal.kind](goal.target)), el("b", "", t("{0} of {1}", Math.min(goal.done, goal.target), goal.target)));
       for (const [k, v] of [["role", "progressbar"], ["aria-label", GOAL[goal.kind](goal.target)], ["aria-valuemin", 0], ["aria-valuemax", goal.target], ["aria-valuenow", Math.min(goal.done, goal.target)]]) bar.setAttribute(k, String(v));
       const was = barWas && barWas.key === goal.key ? Math.min(barWas.done, goal.done) : goal.done;
       barWas = { key: goal.key, done: goal.done };
