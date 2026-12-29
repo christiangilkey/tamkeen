@@ -94,4 +94,16 @@ export const MINI_HINTS = {
     },
     use: (a, f) => (f.adv.mode === "in" ? spot(a.things.find((t) => t.kind === "miner_lamp" && t.of === f.id && t.blue), 20) : []),
   },
+  berberoka: {
+    mini: true, name: "Berberoka",
+    start: "It drinks the whole pool dry. What is left lying there?",
+    steps: ["As the water goes, fish are left on the ground.", "A fish down its throat hurts it, and then less water comes back out.", "While it drinks, run over the fish: each one flies into its mouth. Then get off the bed!"],
+    lost: "All the water came back at once. Next time, kick the fish into its mouth first.",
+    found: "Each fish down its throat hurts it.",
+    open: (f) => f.adv.mode === "empty",
+    weak: (f) => f.adv.mode === "drink",
+    after(f, e, was) { const n = f.adv.took || 0; if (hurtBy(e, "berberoka_flood")) return -1; const q = n > (was.took || 0) ? 1 : 0; was.took = n; return q; },
+    /** The fish nearest to you. */
+    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed), m), 14),
+  },
 };

@@ -80,3 +80,14 @@ test("the Bluecap: left to fly on one is told; its lamp struck each time it is c
     alone(R); assert.ok(sign && !wrong && dark >= 3, `${sign} ${wrong} ${dark}`);
   }
 });
+
+// ---------- the Berberoka ----------
+test("the Berberoka: the fish left lying one is told; run over they fly into its mouth and hurt it, the flood is smaller, and one isn't told", () => {
+  const flood = (G) => G.a.zones.find((q) => q.move === "berberoka_flood" && !q.landed), wide = [];
+  const G = open("berberoka", 5), hit = blows(G, 1, 0.8, 4); play(G, 200, (t, ev) => { const f = G.f, fish = G.a.things.filter((q) => q.kind === "bait_fish"); if (!f.adv || !f.adv.mode || f.adv.mode === "rest") go(G, (x, y) => far({ x, y }, f) < 90, f, 60); else if (fish.length) go(G, (x, y) => fish.every((q) => far(q, { x, y }) > 26) && far({ x, y }, f) > 60 && far({ x, y }, f) < 120, f, 64); const z = flood(G); if (z) wide.push(z.r); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s)));
+  for (const seed of [5, 9, 20]) {
+    const R = open("berberoka", seed); let fed = 0, hp = 0, less = 1e9;
+    play(R, 50, () => { const f = R.f, s = f.adv; if (!s || !s.mode || s.mode === "rest") { go(R, (x, y) => far({ x, y }, f) < 90, f, 60); return; } if (s.took > fed) { assert.ok(f.hp < hp || f.leave); } fed = s.took || 0; f.hp = Math.max(f.hp, f.max * 0.7); hp = f.hp; const z = flood(R), q = R.a.things.find((o) => o.kind === "bait_fish" && !o.fed); if (z) { less = Math.min(less, z.r); go(R, (x, y) => far({ x, y }, f) > z.r + 24, f, 60); } else if (s.mode === "drink" && q && R.a.inst.time > s.at + 1) { const u = HINTS.berberoka.use(R.a, f, R.me())[0]; assert.ok(u && R.a.things.some((o) => o.kind === "bait_fish" && Math.hypot(o.x - u.x, o.y - u.y) < 2)); place(R, u.x, u.y); } });
+    alone(R); assert.ok(less < Math.max(...wide), `${less} ${Math.max(...wide)}`);
+  }
+});
