@@ -178,3 +178,9 @@ test("the look: a copper sheet unlike every element's, its letters at 7 to 1, an
   assert.equal(huge.k, 0.5, "the smallest that can be read; the rest scrolls");
   assert.match(CSS, /\.rc-in \{ min-height: 100%;/, "never a height of its own");
 });
+
+test("a fight's own menu has the share of reading checks: the same one value", () => {
+  const ui = read("web/js/components/readingshare.js"), at = ui.slice(ui.indexOf("export function readingShareLine"), ui.indexOf("/** Settings, Review cards: the control"));
+  assert.match(at, /feature\("reading_in_games"\)\) return null/); assert.match(at, /slider\.value = String\(readingShare\(\)\); slider\.oninput = \(\) => \{ setReadingShare\(slider\.value\)/);
+  assert.match(read("web/js/game/livebattle-ui.js"), /const share = CARDS \|\| ADV \? readingShareLine\(\) : null;/); assert.match(read("web/js/game/advresume-ui.js"), /"stay", dress, readingShareLine\(\)\)/);
+});

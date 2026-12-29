@@ -4,6 +4,7 @@
 
 import { h, state as app } from "../app.js";
 import { t } from "../i18n.js";
+import { readingShareLine } from "../components/readingshare.js";
 import { openModal } from "../components/modal.js";
 import { GAME_SCREEN, gameBox } from "../gamelook.js";
 import { FORMAT } from "./advresume.js";
@@ -46,7 +47,7 @@ export function whereOf(run) {
 /** A plain box with buttons under each other. `buttons`: [{ word, cls, value }]; resolves to the pressed one's value, or
  * `closed` when it is closed (✕, Escape, the phone's back button, a controller's B). The first button has the focus.
  * (Over an area it has the game's look by itself, prototype game_popups; over the Battle sheet gameBox gives it.) */
-function choose(title, text, buttons, closed, dress = null) {
+function choose(title, text, buttons, closed, dress = null, more = null) { // (`more`: something to set, over the buttons)
   return new Promise((resolve) => {
     let answer = closed, plain = () => {};
     const m = openModal({ title, onClose: () => { plain(); resolve(answer); } });
@@ -60,7 +61,7 @@ function choose(title, text, buttons, closed, dress = null) {
       el.onclick = () => { answer = b.value; m.close(); };
       col.append(el);
     }
-    m.body.append(p, col);
+    m.body.append(p, ...(more ? [more] : []), col);
     if (!document.querySelector(GAME_SCREEN)) plain = gameBox(m.el);
     if (dress) dress(m.el); // (prototype battle_stone: the battle's own stone)
     col.firstElementChild.focus();
@@ -72,7 +73,7 @@ export async function leaveBox(dress = null) {
     { word: t("Leave and save"), cls: "primary", value: "save" },
     { word: t("Keep playing"), value: "stay" },
     { word: t("End this run"), cls: "ghost", value: "end" },
-  ], "stay", dress);
+  ], "stay", dress, readingShareLine());
   if (go !== "end") return go;
   return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words."), [
     { word: t("Keep playing"), cls: "primary", value: "stay" },

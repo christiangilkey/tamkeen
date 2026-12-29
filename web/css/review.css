@@ -1245,6 +1245,10 @@ body.rv-open { overflow: hidden; }
 .rsh-two > span { display: flex; flex-direction: column; }
 .rsh-two > span + span { text-align: end; }
 .rsh-two b { font-size: var(--fs-26); line-height: var(--lh-head); color: var(--ink); font-variation-settings: "FLAR" var(--flair-num); }
+/* (in a fight's own menu: one line, its slider, one small line) */
+.rsh-line { flex: none; display: flex; flex-direction: column; font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-text); }
+.rsh-line > span { display: flex; justify-content: space-between; gap: var(--s-16); }
+.rsh-line input[type=range] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--teal); }
 .rsh .rsh-means { min-height: calc(3 * var(--lh-text) * 1em); }
 .vi-reading { font-size: var(--fs-12); color: var(--ink-2); }
 .rc-due { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }

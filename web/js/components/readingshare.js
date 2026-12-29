@@ -41,6 +41,19 @@ export function readingShareControl() {
   return el;
 }
 
+/** The same slider in one line, for a fight's own menu (prototype reading_in_games; Chris, 2026-12-29: "it's not in the
+ * game menu settings"): the same one value, so what is set here is set in the reviewer and in Settings too. Null: no
+ * reading checks in games. */
+export function readingShareLine() {
+  if (!readingShareOn() || !feature("reading_in_games")) return null;
+  const el = h(`<label class="rsh-line"><span><span>${esc(t("Reading checks"))}</span><b translate="no"></b></span>
+    <input type="range" min="0" max="${SHARE_MAX}" step="${SHARE_STEP}">
+    <small>${esc(t("A word you know, underlined in a sentence: you say what it means."))}</small></label>`);
+  const slider = el.querySelector("input"), paint = () => { const n = Number(slider.value), word = n ? t("{0}%", n) : t("Off"); el.querySelector("b").textContent = word; slider.setAttribute("aria-valuetext", word); };
+  slider.value = String(readingShare()); slider.oninput = () => { setReadingShare(slider.value); paint(); }; paint();
+  return el;
+}
+
 /** Settings, Review cards: the control as a card of the page (`body`: the section's place). */
 export function readingShareCard(body) {
   const card = h(`<section class="card set-card" data-find="readingshare"><h2>${esc(t("Reading checks"))}</h2></section>`);

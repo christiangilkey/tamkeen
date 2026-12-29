@@ -11,6 +11,7 @@ import { icon as lineIcon } from "../icons.js";
 import { openModal } from "../components/modal.js";
 import { actionHeld, claimRightStick, controllerArea, controllerSetting, onPadInput, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
+import { readingShareLine } from "../components/readingshare.js";
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
@@ -3682,7 +3683,8 @@ export function runLiveBattle(setup, vocab) {
       if (words) { row.firstElementChild.textContent = words.leave; row.lastElementChild.textContent = words.stay; }
       row.firstElementChild.onclick = () => { leave = true; m.close(); };
       row.lastElementChild.onclick = () => m.close();
-      m.body.append(p, row);
+      const share = CARDS || ADV ? readingShareLine() : null; // (where one's own flashcards come up: how many are reading checks)
+      m.body.append(p, ...(share ? [share] : []), row);
       if (brief) {
         const all = h(`<button type="button" class="ghost st-more"></button>`);
         all.textContent = t("How to play");
