@@ -203,3 +203,7 @@ test("a tight hand ends its words before the next card; the end card lies over t
   const end = Number(/\.lb-end:not\(\[hidden\]\) \{ z-index: (\d+)/.exec(css)[1]);
   assert.ok(end > Math.max(...[...read("web/css/app.css").matchAll(/\.lb-moves[^{}]*\{[^}]*z-index: (\d+)/g)].map((m) => Number(m[1]))));
 });
+
+test("Jump lets go of its old right edge: right to left, `left` would lose to it", () => {
+  assert.match(read("web/css/stone.css"), /\.adv-jump\.bar \{ position: absolute; right: auto; left: var\(--jump-x\)/);
+});

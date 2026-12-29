@@ -72,7 +72,7 @@
 .live-wrap.stone.stone.stone .lb-walk { bottom: calc(14 * var(--st)); } /* (over the ground's tablet) */
 
 /* ----- fighting: Jump and Auto aim, the hand, the line under it ----- */
-.live-wrap.stone.stone.stone .lb-side > .adv-jump.bar { position: absolute; left: var(--jump-x); top: var(--jump-y); width: var(--jump-w); height: var(--jump-h); min-height: 0; max-width: none; margin: 0; padding: 0; padding-inline-start: calc(7 * var(--st)); border: 0; border-radius: 0; clip-path: none; background: none; color: var(--st-ink); font-size: var(--fs-20); font-weight: 600; line-height: 1; }
+.live-wrap.stone.stone.stone .lb-side > .adv-jump.bar { position: absolute; right: auto; left: var(--jump-x); top: var(--jump-y); width: var(--jump-w); height: var(--jump-h); min-height: 0; max-width: none; margin: 0; padding: 0; padding-inline-start: calc(7 * var(--st)); border: 0; border-radius: 0; clip-path: none; background: none; color: var(--st-ink); font-size: var(--fs-20); font-weight: 600; line-height: 1; }
 .live-wrap.stone.stone.stone .adv-jump.bar > :is(svg, .adv-jump-n) { display: none; }
 .live-wrap.stone.stone.stone .adv-jump.bar:active { transform: none; }
 .live-wrap.stone.stone.stone .st-key { position: absolute; inset-inline-start: calc(10 * var(--st)); top: 50%; translate: 0 -50%; display: none; }
