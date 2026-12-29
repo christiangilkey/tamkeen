@@ -379,7 +379,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
-        routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+        routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
@@ -778,7 +778,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
     prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
     // "Step away": beside the pop-up, on its far side from the picture's edge (under it along the top, over it along the foot)
-    away.hidden = !canAway();
+    show(away, canAway());
     const box = away.hidden ? null : prog.box();
     if (box) away.style.top = `${Math.max(0, prog.side() === "top" ? box.bottom + 6 : box.top - away.offsetHeight - 6)}px`;
     if (!away.hidden) padAway();
@@ -800,17 +800,19 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   /** (prototype adv_card_moments) The way out of a card the player chose, at the picture's foot. */
   function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
-    leave.hidden = !qz || !qz.version || qz.finish != null;
+    show(leave, qz && qz.version && qz.finish == null);
     if (!leave.hidden) {
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
-    cancel.hidden = !canCancel();
+    show(cancel, canCancel());
     if (!cancel.hidden) { // (where "Step away" stands for a chest: at the picture's foot, or over the progress pop-up when that lies there)
       const box = prog && prog.side() && prog.side() !== "top" ? prog.box() : null;
       const foot = box ? box.top : canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
       cancel.style.top = `${Math.max(0, foot - cancel.offsetHeight - 6)}px`;
     }
   }
+  /** Shown or not, set only when it changes: set again every frame, even to the same, the page works out its styles anew each time. */
+  const show = (e, on) => { if (e.hidden === !!on) e.hidden = !on; };
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     if (JUMPS) fitUse(); // (before the buttons are placed: two lines make the use button taller)
@@ -1048,7 +1050,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
-      if (!BAR) jumpBtn.hidden = !!dock;
+      if (!BAR) show(jumpBtn, !dock);
       jumpBtn.classList.toggle("wait", !adv.jump.can);
       const left = adv.jump.of > 1 ? String(Math.max(0, adv.jump.of - adv.jump.n)) : "";
       const n = jumpBtn.querySelector(".adv-jump-n");
@@ -1066,7 +1068,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     countLetters(adv.letters);
     const wayEl = line.querySelector(".adv-way");
-    wayEl.hidden = !way;
+    show(wayEl, way);
     if (a.world) wayEl.classList.toggle("find", hunt);
     if (way) wayEl.textContent = hunt ? t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
@@ -1077,8 +1079,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       for (const [id, n] of Object.entries(adv.items)) { bag.append(itemIcon(id)); if (n > 1) { const c = document.createElement("small"); c.textContent = `×${n}`; bag.append(c); } }
       bagEl.append(...(CARDS ? [] : [" · "]), bag);
     }
+    if (line.closest(".stone")) shrinkLine(line, 8); // (the longest languages on the narrowest phones: whole, never cut at the frame)
     const rl = adv.relic ? relicById(adv.relic) : null;
-    relic.hidden = !rl || !!dock;
+    show(relic, rl && !dock);
     if (rl) {
       relic.classList.toggle("wait", wait > 0);
       relic.disabled = wait > 0;
@@ -1091,7 +1094,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
     }
     near = adv.near;
-    btn.hidden = !near || !!dock;
+    show(btn, near && !dock);
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || t("Wake the Waystone · {0} cards", near.cards) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);

@@ -69,6 +69,7 @@ export function lampPiece(map, p) {
 }
 /** Draws it, foot on (cx, bottom). */
 export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
+  if (!flip && alpha === 1 && !piece.shade) { const w = img.width / (piece.looks || 1); ctx.drawImage(img, (piece.look || 0) * w, 0, w, img.height, Math.round(cx) + (piece.dx || 0) - Math.round(w / 2), bottom + piece.under - img.height, w, img.height); return; } // (nearly all of them: nothing to set up and put back)
   ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx) + (piece.dx || 0), bottom + piece.under);
   if (piece.shade) { const [r, h] = piece.shade; ctx.fillStyle = "rgba(20, 10, 38, .43)"; for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(-half, y - 2, half * 2, 1); } }
   if (flip) ctx.scale(-1, 1);

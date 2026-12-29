@@ -2054,8 +2054,13 @@ function routesOn(a) {
   };
   if (!a.routesLater) RT.linksOf(routesFor(a, me(a))); // (worked out while the area loads, not at the first tap)
 }
-/** The links, for whoever made the area with `routesLater`: in a turn of its own right after (adventure-ui.js). */
-export function readyRoutes(a) { if (a.routes && !a.over) RT.linksOf(routesFor(a, me(a))); }
+/** The links, for whoever made the area with `routesLater`: right after it, in short turns of their own (adventure-ui.js;
+ * all at once they stopped a slow phone for a quarter of a second). `again(f)`: does `f` a moment later; none: all now. */
+export function readyRoutes(a, again = null) {
+  if (!a.routes || a.over) return; const r = routesFor(a, me(a));
+  if (again && !RT.linksAhead(r)) { again(() => readyRoutes(a, again)); return; }
+  RT.linksOf(r);
+}
 /** Makes the maps newArea is about to ask for, each in a turn of its own (`turn()`: waits for one), before it is called with the same words. */
 export async function warmArea({ area = "willow", seed = 0, big = false, floors = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
   const info = AREAS[area] || AREAS.willow, plan = floors ? FL.FLOOR_AREAS[area] : null; if (info.layout === "canyon") return;
@@ -2727,12 +2732,14 @@ function foeView(a, f) {
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   const w = CB.wornView(a, f, statsOf(f)); // (prototype adv_finishers)
   const coat = a.combos ? CO.coatNow(a, f) : null; // (prototype adv_combos)
-  return { ...(w ? { fin: w } : {}), ...(coat ? { coat } : {}), id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
+  const act = f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null; if (act && a.drawn) act.durS = f.act.dur;
+  const out = { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
-           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
-           leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, ...(f.fell && f.leave ? { fell: f.fell } : {}), making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           ...(f.show ? { show: f.show, tall: info.tall || 0 } : {}), // (one built from parts: what its joints are doing, advboss-draw.js)
-           moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move, ...(a.drawn ? { durS: f.act.dur } : {}) } : null };
+           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
+           moving: !f.act && !f.leave && f.state === "chase", act };
+  if (w) out.fin = w; if (coat) out.coat = coat; if (f.dazed) out.dazed = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
+  return out;
 }
 export function view(a) {
   const v = LB.view(a.inst);

@@ -326,6 +326,15 @@ export function lay(p, t, out) {
   const N = p.rows * p.w; for (let i = 0, o = p.top * p.w * 4; i < N; i++, o += 4) { const k = p.data[t * N + i]; if (k) { const c = COLOURS[(k & 127) - 1]; out[o] = c >> 16; out[o + 1] = (c >> 8) & 255; out[o + 2] = c & 255; out[o + 3] = 255; } }
 }
 
+const brights = new WeakMap();
+/** Where in the world a piece has anything that shines after dark (foam, glints), in any of its frames: {x0, y0, x1, y1}, or null. Looked for once. */
+export function brightOf(p) {
+  let b = brights.get(p); if (b !== undefined) return b;
+  let x0 = p.w, x1 = -1, y0 = p.rows, y1 = -1; const N = p.rows * p.w, d = p.data;
+  for (let i = 0; i < d.length; i++) if (d[i] > BRIGHT) { const j = i % N, x = j % p.w, y = (j - x) / p.w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  b = x1 < 0 ? null : { x0: p.x0 + x0, y0: p.y0 + p.top + y0, x1: p.x0 + x1 + 1, y1: p.y0 + p.top + y1 + 1 }; brights.set(p, b); return b;
+}
+
 // ---------- on the screen ----------
 const little = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 const packed = (c) => (little ? (0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16)) >>> 0 : ((c << 8) | 255) >>> 0);

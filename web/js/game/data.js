@@ -689,7 +689,12 @@ export function fitMoves(ids) {
 const MIN_COOLDOWN = 0.7;
 export const MAX_HIT_POWER = 130; // no one hit of any version stronger: about half a grown creature's health at most
 /** The rebalanced live form of a move (prototype "battle_moves_v2"): as liveMove, plus `power` (this version's). */
-function liveMoveV2(m, version) {
+function liveMoveV2(m, version) { // (worked out once for each; asked for several times a frame)
+  const key = `${m.id}|${version}`; let q = formsV2.get(key); if (!q || q.m !== m) formsV2.set(key, q = { m, form: formV2(m, version) });
+  return { ...q.form };
+}
+const formsV2 = new Map();
+function formV2(m, version) {
   const t = LIVE_V2[m.id];
   if (!t || m.kind !== "attack") {
     const base = liveMove(m), k = V2_SUPPORT[m.style] || {};

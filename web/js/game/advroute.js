@@ -75,6 +75,14 @@ function straight(a, b, fits) {
   return true;
 }
 
+/** Whether tile `i` can be stood on and has something to jump over beside it. */
+function byGap(r, sig, i) {
+  if (sig[i] !== 1) return false;
+  const { cols, rows } = r.env.map, x = i % cols, y = (i - x) / cols;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < cols && y + dy < rows && sig[i + dy * cols + dx] === 2) return true;
+  return false;
+}
+
 /** Bring the links up to date with the map as it is now (`grid`: its costGrid). */
 function refresh(r, grid) {
   const { map } = r.env, { cols, rows } = map, sig = signature(map, grid), n = sig.length;
@@ -88,16 +96,13 @@ function refresh(r, grid) {
     }
     if (!todo.size) return;
   }
+  const found = !todo && r.ahead && r.ahead.sig.length === n && r.ahead.sig.every((k, i) => k === sig[i]) ? r.ahead.got : null; r.ahead = null;
   r.sig = sig;
   if (!todo) r.links.clear();
   for (const i of todo || sig.keys()) {
     r.links.delete(i);
-    if (sig[i] !== 1) continue;
-    const x = i % cols, y = (i - x) / cols;
-    let near = false;
-    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < cols && y + dy < rows && sig[i + dy * cols + dx] === 2) { near = true; break; }
-    if (!near) continue;
-    const list = linksFrom(r, sig, i);
+    if (!byGap(r, sig, i)) continue;
+    const list = (found && found.get(i)) || linksFrom(r, sig, i);
     if (list.length) r.links.set(i, list);
   }
   // which patches of ground are walked between, and which a link joins (one way each)
@@ -119,6 +124,15 @@ function refresh(r, grid) {
     r.far = Math.max(r.far, Math.ceil(l.len / TILE) + 3);
     if (label[i] !== label[l.d]) { join(r.out, label[i], label[l.d]); join(r.back, label[l.d], label[i]); }
   }
+}
+/** The links of the whole map found ahead, for `ms` at a time: true when there is nothing left to find (linksOf then only
+ * joins them up). If the map changes on the way, what was found is thrown away and linksOf does it all, as ever. */
+export function linksAhead(r, ms = 6) {
+  if (r.sig) return true;
+  if (!r.ahead) { const sig = signature(r.env.map, costGrid(r.env.map, r.env.who)); r.ahead = { sig, at: 0, got: new Map() }; }
+  const t0 = performance.now(), { sig, got } = r.ahead;
+  while (r.ahead.at < sig.length) { const i = r.ahead.at++; if (byGap(r, sig, i)) { got.set(i, linksFrom(r, sig, i)); if (performance.now() - t0 >= ms) return false; } }
+  return true;
 }
 export function linksOf(r) { refresh(r, costGrid(r.env.map, r.env.who)); return r.n; }
 

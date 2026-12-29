@@ -72,13 +72,21 @@ function stoneOver(ctx, t, now, calm, time, show) {
   if (t.hits < 2) { if (show && show.up) { hornStone(ctx, t); goRing(ctx, x, y - 1, now, calm, { r: 21, up: 44 }); } return; }
   if (k < 0) return;
   const px = t.fell ? t.fell.x : x, py = t.fell ? t.fell.y - 30 : y; // (its back)
-  if (k < 1) { const u = calm ? 1 : k * k; ctx.save(); ctx.translate(R(x + (px - x) * u), R(y - 9 + (py - y + 9) * u - Math.sin(Math.PI * k) * 18)); ctx.rotate((px < x ? -1 : 1) * u * 1.5); slabOf(ctx, 0, 12, 25, false); ctx.restore(); return; }
+  if (k < 1) { const u = calm ? 1 : k * k; ctx.save(); ctx.translate(R(x + (px - x) * u), R(y - 9 + (py - y + 9) * u - Math.sin(Math.PI * k) * 18)); ctx.rotate((px < x ? -1 : 1) * u * 1.5); slabRows(ctx, 0, 12, 25, false); ctx.restore(); return; }
   const g = (k - 1) / 2; if (g >= 1) return;
   ctx.globalAlpha = 1 - g * g;
   for (let i = 0; i < 12; i++) { const a = i * 0.524 + 0.2, s = 9 - (i % 3) * 2, d = 6 + (calm ? 0.7 : g) * (28 + (i % 4) * 7), up = calm ? 0 : Math.sin(Math.PI * g) * (12 + (i % 3) * 8), X = R(px + Math.cos(a) * d), Y = R(py + Math.sin(a) * d * 0.6 + g * 26 - up); ctx.fillStyle = LINE; ctx.fillRect(X - 1, Y - 1, s + 2, s + 2); ctx.fillStyle = "#9babb2"; ctx.fillRect(X, Y, s, s); ctx.fillStyle = "#ffffff"; ctx.fillRect(X, Y, s - 2, 2); }
   ctx.globalAlpha = 1;
 }
+/** Each kind of stone's block is drawn once and kept (row by row, five rows of paint each: there are up to four in sight). */
+const slabs = new Map();
 function slabOf(ctx, x, y, h, jag) {
+  if (typeof document === "undefined") { slabRows(ctx, x, y, h, jag); return; }
+  const key = `${h}|${jag}`; let c = slabs.get(key);
+  if (!c) { c = document.createElement("canvas"); c.width = 32; c.height = h; slabRows(c.getContext("2d"), 16, h - 1, h, jag); slabs.set(key, c); }
+  ctx.drawImage(c, x - 16, y - h + 1);
+}
+function slabRows(ctx, x, y, h, jag) {
   for (let i = 0; i < h; i++) { const w = i < 4 ? 20 : 17 - Math.floor(i / 7) * 2, off = Math.round(Math.sin(i / 9) * 2), l = x - (w >> 1) + off, cut = jag && i > h - 4 ? (i % 2) * 6 : 0; ctx.fillStyle = LINE; ctx.fillRect(l - 2, y - i, w + 4, 1); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(l - 1, y - i, w + 2, 1); if (i >= h - 2) continue; ctx.fillStyle = "#7f708a"; ctx.fillRect(l, y - i, w - cut, 1); ctx.fillStyle = "#9babb2"; ctx.fillRect(l, y - i, Math.max(2, (w >> 1) - 2), 1); }
 }
 /** Its sign: a stone with one long fresh groove. */

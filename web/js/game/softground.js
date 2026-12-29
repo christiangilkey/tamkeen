@@ -594,7 +594,8 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   }
   /** Every picture the ground will ask for, so the level can wait for them (livebattle-ui.js): its own, the water's, `extra`. */
   function files() {
-    const out = new Set([BITS, ...extra]), p = planOf(map); if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) out.add(DECK); if (tallIn(p)) TALL_TUFTS.forEach((f) => out.add(f)); if (p.ids.includes("marsh_moss")) REEDS.forEach((f) => out.add(f));
+    if (!plan && !early) early = { p: planOf(map), tiles: map.tiles.slice() };
+    const out = new Set([BITS, ...extra]), p = plan ? planOf(map) : early.p; if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) out.add(DECK); if (tallIn(p)) TALL_TUFTS.forEach((f) => out.add(f)); if (p.ids.includes("marsh_moss")) REEDS.forEach((f) => out.add(f));
     for (const id of [...needs(p), ...extras(p)]) for (const f of picsOf(id)) out.add(f);
     return [...out];
   }

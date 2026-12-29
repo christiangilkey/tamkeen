@@ -32,6 +32,17 @@ export function bossDress({ ctx, strip, want = () => null }) {
    * hit with no card (no word) is a stroke of the pen. */
   function ink(word, x, y, w, h, { colour = INK, bold = 700, mid = false } = {}) {
     if (!word) { ctx.fillStyle = colour; for (let q = 0; q < w - 4; q += 2) ctx.fillRect(R(x + 2 + q), R(y + h / 2 + Math.sin(q * 0.9) * h * 0.22), 2, 1); return; }
+    const m = ctx.getTransform ? ctx.getTransform() : null, s = m && !m.b && !m.c ? m.a : 0;
+    if (s > 0 && m.d === s && typeof document !== "undefined") { // (kept as a picture, as sharp as the screen: setting its letters anew cost more than all the rest of a jar)
+      if (!inksOn) { inksOn = true; if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => inks.clear()); }
+      const key = `${word}|${w}|${h}|${colour}|${bold}|${mid}|${s}`; let c = inks.get(key);
+      if (!c) { c = document.createElement("canvas"); c.width = Math.ceil((w + 8) * s); c.height = Math.ceil((h * 1.6 + 8) * s); const g = c.getContext("2d"); g.scale(s, s); letters(g, word, 4, 4 + h * 0.3, w, h, colour, bold, mid); if (inks.size > 80) inks.clear(); inks.set(key, c); }
+      const X = Math.round((x - 4) * s + m.e), Y = Math.round((y - 4 - h * 0.3) * s + m.f); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, X, Y); ctx.restore(); return;
+    }
+    letters(ctx, word, x, y, w, h, colour, bold, mid);
+  }
+  const inks = new Map(); let inksOn = false;
+  function letters(ctx, word, x, y, w, h, colour, bold, mid) {
     const rtl = rightToLeft(word), size = h * 0.92;
     ctx.save();
     ctx.direction = rtl ? "rtl" : "ltr"; ctx.textBaseline = "middle"; ctx.fillStyle = colour;

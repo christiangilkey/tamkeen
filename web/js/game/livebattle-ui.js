@@ -542,7 +542,7 @@ export function runLiveBattle(setup, vocab) {
   const SOFTLY = SOFTG ? softDrawer({ own: OWN_PIECES, map, BM: arena, want, ready: () => artReady(arenaFiles), layer: drawLayer, decals: drawDecals, calm: CALMG, still: calm, water: WATERG ? { calm, theme: !ADV && map.theme === "night" ? "meadow" : map.theme, /* (Mistmere's mist is Mistmere's) */ rain: () => !!((LOOK && NET.sky && NET.sky()) || {}).rain } : null,
     light: () => shownLight(litNow ? skyNow() : null, LOOK ? LOOK.light : map.light, !!(ADVDRAW && ADVDRAW.covered(v))), extra: [...(map.high ? cliffFiles(map.high) : []), ...thingFiles] }) : null;
   const CLEAR = SOFTLY && SOFTLY.clear ? SOFTLY : null; // (prototype adv_ground_calm: lighter rain, a line round whoever is lost against the ground, clearview.js; and the level opens once its ground is in)
-  const groundFiles = CLEAR ? CLEAR.files() : [];
+  let groundFiles = CLEAR ? null : []; if (CLEAR) setTimeout(() => { groundFiles = closed ? [] : CLEAR.files(); }, 0); // (in a turn of its own: the whole plan of the ground is worked out for it)
   const skyNow = () => (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
   const BARE_MS = 20000; let bare = 0, late = false; // (how long the plain colour waits for the new ground's pictures; since when it shows)
   function paintGround(now) {
@@ -575,13 +575,21 @@ export function runLiveBattle(setup, vocab) {
   }
 
   /** The words on a card ("Out of range") made smaller till all of them show: never cut off, and the card stays its size. */
+  const saySizes = new Map(); // (each words' size once found, by them and their room: every new measure lays the whole page out again; anew when a font comes in)
   function sayFit(btn, cd) {
     const sub = cd.parentElement, text = sub && btn.classList.contains("says") ? `${cd.textContent}|${sub.clientWidth}` : "";
     if (cd.dataset.fit === text) return; cd.dataset.fit = text; cd.style.cssText = "";
     if (!text || !sub.clientWidth) return;
+    const key = `${text}|${sub.clientHeight}`, had = saySizes.get(key);
+    if (had !== undefined) { cd.style.cssText = had; return; }
+    sayMeasure(sub, cd); saySizes.set(key, cd.style.cssText);
+  }
+  function sayMeasure(sub, cd) {
     const full = Math.floor(parseFloat(getComputedStyle(cd).fontSize)), wide = () => cd.scrollWidth > sub.clientWidth, tall = () => cd.offsetHeight > sub.clientHeight || wide();
     cd.style.lineHeight = "1.3"; cd.style.whiteSpace = "nowrap"; cd.style.flex = "none"; cd.style.marginInline = "auto"; // (one line, a little smaller, reads best)
-    let px = full; for (; px > 9 && wide(); ) cd.style.fontSize = `${--px}px`;
+    if (!wide()) return;
+    const size = (k) => { cd.style.fontSize = `${k}px`; }; let px = Math.max(9, Math.min(full - 1, Math.ceil((full * sub.clientWidth) / cd.scrollWidth))); // (about there: then a step at a time, down or up)
+    size(px); if (wide()) { while (px > 9 && wide()) size(--px); } else { while (px < full - 1) { size(++px); if (wide()) { size(--px); break; } } }
     if (!wide()) return;
     cd.style.whiteSpace = "normal"; cd.style.flex = ""; cd.style.lineHeight = "1"; cd.style.translate = "0 -3px"; for (px = full; px > 7 && tall(); ) cd.style.fontSize = `${--px}px`; // (a long one: two lines)
   }
@@ -945,7 +953,7 @@ export function runLiveBattle(setup, vocab) {
     // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
     // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
     if (GW && v.adv && v.adv.hazard) v.adv.hazard.reacts = true;
-    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now); ADVDRAW.slabs(v, now, seen); if (floored) cardsUnder(); }
+    if (RAID && ADVDRAW) { ADVDRAW.ground(v, now, { x: ox, y: oy, w: viewport.w, h: viewport.h, hidden: !arenaIn }); ADVDRAW.slabs(v, now, seen); if (floored) cardsUnder(); }
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (BELOW && v.adv) v.adv.shine = shineNow();
@@ -1268,10 +1276,18 @@ export function runLiveBattle(setup, vocab) {
    * frame: the same things in the same order, a stable sort by y as before.) */
   const things = [], slots = [];
   const byY = (a, c) => a.y - c.y;
+  /** The props in and near the window (a big area has a thousand): looked for anew when it has moved on, or the props changed. */
+  const NEAR_PX = 48; let nearOf = null, nearN = 0, nearAt = null, nearList = [];
+  function propsNear(ox, oy) {
+    if (nearOf === map.props && nearN === map.props.length && nearAt && Math.abs(ox - nearAt.x) <= NEAR_PX && Math.abs(oy - nearAt.y) <= NEAR_PX && nearAt.w === viewport.w && nearAt.h === viewport.h) return nearList;
+    nearOf = map.props; nearN = map.props.length; nearAt = { x: ox, y: oy, w: viewport.w, h: viewport.h };
+    nearList = map.props.filter((p) => { const px = p.x * TILE, py = (p.y + 1) * TILE; return !(px > ox + viewport.w + 32 + NEAR_PX || px + p.w * TILE < ox - 32 - NEAR_PX || py < oy - NEAR_PX || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h + NEAR_PX); });
+    return nearList;
+  }
   function drawThings(now, ox, oy, seen) {
     let n = 0;
     const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
-    for (const p of map.props) {
+    for (const p of propsNear(ox, oy)) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
       if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h) continue; // out of the window
       if (secrets.some((sc) => !secretOpen(sc) && p.x >= sc.x0 && p.x < sc.x0 + sc.w && p.y >= sc.y0 && p.y < sc.y0 + sc.h)) continue; // (a tall one would peek over the rock)
@@ -2421,7 +2437,7 @@ export function runLiveBattle(setup, vocab) {
       // another foe's health is shown at once: the bar slides only for the same foe's own gains and losses
       const whose = ADV && side === "foe" ? hud.foe : "";
       bar.style.transition = card.dataset.whose === String(whose) ? "" : "none";
-      card.dataset.whose = String(whose);
+      if (card.dataset.whose !== String(whose)) card.dataset.whose = String(whose);
       const wide = stone ? stone.fill(side, hp > 0 ? Math.max(0.02, hp / max) : 0) : `${pct}%`;
       if (bar.style.width !== wide) bar.style.width = wide;
       card.classList.toggle("low", pct <= (STONE ? 25 : 20));
@@ -2737,15 +2753,22 @@ export function runLiveBattle(setup, vocab) {
     for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
     if (!fits()) s.classList.add("wrap");
   };
+  /** "Auto" in a long language (Automático) on its small button: the words get smaller till they fit. */
+  const fitAim = () => { // (its word whole on the button: smaller, and in the app's narrower letters before it gets too small to read)
+    const tog = $(".lb-aimtog"), s = tog && tog.querySelector("span"); if (!STONE || !s || !tog.clientWidth) return;
+    tog.style.fontSize = s.style.fontFamily = ""; const from = Math.floor(parseFloat(getComputedStyle(tog).fontSize)), over = () => s.getBoundingClientRect().width > tog.clientWidth - 4;
+    for (const [face, min] of [["", 9], ["var(--ui-font)", 7]]) { s.style.fontFamily = face; for (let px = from; px >= min; px--) { tog.style.fontSize = px === from ? "" : `${px}px`; if (!over()) return; } }
+  };
   const fitAll = () => requestAnimationFrame(() => { // (next frame: never inside the observer's own pass)
     if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
     for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
     for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
+    fitAim();
   });
   // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { saySizes.clear(); fitAll(); });
   let namesAt = 0;
   function fitName(who) {
     const card = who.closest(".lb-card");
@@ -3287,7 +3310,7 @@ export function runLiveBattle(setup, vocab) {
       tog.hidden = !AIM_SWITCH;
       tog.innerHTML = `${lineIcon(manualAim ? "target" : "bolt", 16)}<span></span>`;
       tog.querySelector("span").textContent = STONE ? t("Auto") : manualAim ? t("Manual aim") : t("Auto aim");
-      if (STONE) { tog.setAttribute("aria-label", manualAim ? t("Manual aim") : t("Auto aim")); stone.aim(!manualAim); }
+      if (STONE) { tog.setAttribute("aria-label", manualAim ? t("Manual aim") : t("Auto aim")); stone.aim(!manualAim); requestAnimationFrame(fitAim); }
       tog.setAttribute("aria-pressed", manualAim ? "true" : "false");
       tog.title = manualAim ? t("You aim each attack. Tap to let the game aim for you.") : t("Your attacks go at the foe by themselves. Tap to aim them yourself.");
     }
@@ -3904,7 +3927,7 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;
     else if (!paused() && (arenaIn || NET) && !(!arenaIn && (WAITS || (NET.waits && NET.waits()))) && (now >= holdUntil || WALK || (NET && NET.guest))) {

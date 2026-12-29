@@ -226,18 +226,24 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // Each hill's picture is put together when somebody comes near it (HILL_NEAR px round the creature: more than the largest
   // window shows), the next ones one a frame: all of an area's at once stopped a slow phone for a moment at the start.
   const HILL_NEAR = 400, HILL_NEXT = 640;
-  function hills(adv, me = null) {
+  // (`win`: what the window shows, {x, y, w, h, hidden: the arena isn't up yet}. A hill in it is worked over at once, the others, and all while it is hidden, a few ms a frame.)
+  const HILL_MS = 3;
+  function hills(adv, me = null, win = null) {
     const g = adv.high && adv.high.grid;
     if (!g || typeof document === "undefined") return;
     if (hillsOf !== g) { hillPics.clear(); hillsOf = g; hillParts = HG.hillPieces(g); } // (another area's hills: their pictures go)
-    let made = false;
+    let made = false, worked = false;
     for (const h of g.hills) {
       const x0 = h.x0 * g.T, y0 = h.y0 * g.T, off = me ? Math.max(x0 - me.x, me.x - x0 - (h.w + 1) * g.T, y0 - me.y, me.y - y0 - (h.h + 1) * g.T) : 0;
       if (off > HILL_NEXT) { if (off > 2 * HILL_NEXT) hillPics.delete(h.id); continue; }
       let pic = hillPics.get(h.id); if (!pic) { if (off > HILL_NEAR && made) continue; made = true; }
       if (!pic || (pic.waits && pic.waits.every((f) => want(f)))) { pic = hillPic(h, g); hillPics.set(h.id, pic); } // (drawn with stand-ins while its pictures are on their way: once more when they have come)
       const soft = SOFT.get(g); // (prototype adv_ground_calm: the same hill in the soft ground's hand, softhill.js; made once)
-      if (soft && soft.hill && !pic.waits) { if (!pic.soft) { pic.soft = soft.hill(pic, { h, g, set: HG.cliffSetOf(g, h), kindOf: (tx, ty) => { const i = ty * g.cols + tx; return tx < 0 || ty < 0 || tx >= g.cols || ty >= g.rows || !g.kind[i] || g.level[i] < h.lv ? null : (hillParts.piece(tx, ty) || {}).name || "top"; } }); if (pic.soft !== pic) pic.width = pic.height = 1; } } // (the picture it was made from is not drawn again)
+      if (soft && soft.hill && !pic.waits) { if (!pic.soft) {
+        if (!pic.work) pic.work = soft.hill(pic, { h, g, set: HG.cliffSetOf(g, h), kindOf: (tx, ty) => { const i = ty * g.cols + tx; return tx < 0 || ty < 0 || tx >= g.cols || ty >= g.rows || !g.kind[i] || g.level[i] < h.lv ? null : (hillParts.piece(tx, ty) || {}).name || "top"; } });
+        const now = !win || (!win.hidden && x0 < win.x + win.w + 24 && y0 < win.y + win.h + 24 && x0 + (h.w + 1) * g.T > win.x - 24 && y0 + (h.h + 1) * g.T > win.y - 24);
+        if (now || !worked) { const t0 = performance.now(); let r; do r = pic.work.next(); while (!r.done && (now || performance.now() - t0 < HILL_MS)); worked = true; if (r.done) { pic.soft = r.value; pic.work = null; if (pic.soft !== pic) pic.width = pic.height = 1; } }
+      } } // (the picture it was made from is not drawn again)
       const im = pic.soft || pic, m = im.off || 0;
       ctx.drawImage(im, h.x0 * g.T - m, h.y0 * g.T - m);
     }
@@ -257,12 +263,14 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     return true;
   }
   /** The soft light on the ground under what glows in a level with a second floor (advfloorlight.js `glows`). */
+  const floorLit = new Map();
   function floorGlows(list) {
     for (const g of list) {
-      const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r);
+      const key = `${g.rgb}|${g.r}|${g.paint}`; let gr = floorLit.get(key); // (kept: the same ones every frame)
+      if (!gr) { gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); if (floorLit.size > 60) floorLit.clear(); floorLit.set(key, gr);
       gr.addColorStop(0, `rgba(${g.rgb}, ${(g.paint * 0.75).toFixed(3)})`);
       gr.addColorStop(0.45, `rgba(${g.rgb}, ${(g.paint * 0.42).toFixed(3)})`);
-      gr.addColorStop(1, `rgba(${g.rgb}, 0)`);
+      gr.addColorStop(1, `rgba(${g.rgb}, 0)`); }
       ctx.save();
       ctx.translate(g.x, g.y + 4); ctx.scale(1, 0.7);
       ctx.fillStyle = gr; ctx.fillRect(-g.r, -g.r, g.r * 2, g.r * 2);
@@ -317,12 +325,12 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
   }
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
-  function ground(v, now) {
+  function ground(v, now, win = null) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
     if (adv.canyon) cn().ground(adv, now, calmNow(), v);
-    if (adv.high) hills(adv, v.me);
+    if (adv.high) hills(adv, v.me, win);
     STONE = GREY;
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);

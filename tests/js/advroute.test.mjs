@@ -329,6 +329,17 @@ test("a door opens or a fence comes: the ways follow the map", () => {
   assert.equal(RT.linksOf(old), RT.linksOf(fresh));
 });
 
+test("the links found ahead a few ms at a time are the ones found all at once; a map that changes meanwhile starts anew", () => {
+  const a = meadow({ fill: [FENCE] }); AB.input(a, { goTo: at(50, 25) }); const [old] = a.routes.values();
+  const whole = RT.newRoutes(old.env), bits = RT.newRoutes(old.env), late = RT.newRoutes(old.env); RT.linksOf(whole);
+  let turns = 0; while (!RT.linksAhead(bits, 0)) turns++;
+  assert.ok(turns > 20, "in many turns"); assert.equal(bits.links.size, 0); RT.linksOf(bits);
+  assert.deepEqual([...bits.links], [...whole.links]); assert.equal(RT.linksAhead(bits), true);
+  RT.linksAhead(late, 0); a.map.tiles[25 * a.map.cols + 40] = "grass"; a.map.propTiles = a.map.propTiles.slice();
+  const now = RT.newRoutes(old.env); RT.linksOf(late); RT.linksOf(now);
+  assert.deepEqual([...late.links], [...now.links]);
+});
+
 test("a tapped foe behind a fence: one jump on the way to it, none once it is near, no hopping after it", () => {
   const a = meadow({ fill: [FENCE] }), f = a.foes[0];
   Object.assign(f, { x: at(58, 25).x, y: at(58, 25).y, hidden: false });

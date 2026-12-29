@@ -2,7 +2,7 @@
 // water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
 // ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
 import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, realOf, texel, waterOf } from "./softground.js";
-import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, waterShow, waterWorld } from "./newwater.js";
+import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, brightOf, waterShow, waterWorld } from "./newwater.js";
 
 const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
 /** Built floors one walks on: where one meets water its edge is worn round as any shore, not cut along the tiles. */
@@ -190,12 +190,20 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   /** Adventure's things, back to front (`one` draws one of them): the creatures in the water stand in it; and by night a
    * picture of the bright water is kept with what stands before it cut out (glow lays it over the dark). */
   function things(ctx, v, list, one, now, view) {
-    const dark = night > 0.05 && shown.some(Boolean); holes.on = false; const plain = ctx.drawImage;
-    if (dark) {
-      const w = Math.ceil(view.w) + 2, h = Math.ceil(view.h) + 2, base = ctx.getTransform(); if (!holes.c || holes.c.width < w || holes.c.height < h) { holes.c = canvas(w, h); holes.g = holes.c.getContext("2d"); }
-      const g = holes.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, holes.c.width, holes.c.height); g.setTransform(1, 0, 0, 1, -view.x, -view.y);
-      show.glow(g, shown, 1); g.globalCompositeOperation = "destination-out"; holes.on = true; holes.x = view.x; holes.y = view.y;
-      ctx.drawImage = function (...a) { const m = ctx.getTransform(), k = 1 / base.a; g.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, (m.e - base.e) * k - view.x, (m.f - base.f) * k - view.y); g.globalAlpha = ctx.globalAlpha; g.drawImage(...a); return plain.apply(ctx, a); };
+    const lit = night > 0.05 ? shown.filter((p) => { const b = p && brightOf(p); return b && b.x0 < view.x + view.w && b.x1 > view.x && b.y0 < view.y + view.h && b.y1 > view.y; }) : [], dark = lit.length > 0, plain = ctx.drawImage; holes.on = false; // (only where water shines)
+    if (dark) { // (its canvas is only as large as the shining water in view)
+      const bs = lit.map(brightOf), X0 = Math.max(view.x, Math.floor(Math.min(...bs.map((b) => b.x0)))), Y0 = Math.max(view.y, Math.floor(Math.min(...bs.map((b) => b.y0)))), w = Math.ceil(Math.min(view.x + view.w + 2, Math.max(...bs.map((b) => b.x1))) - X0), h = Math.ceil(Math.min(view.y + view.h + 2, Math.max(...bs.map((b) => b.y1))) - Y0), base = ctx.getTransform();
+      if (!holes.c || holes.c.width < w || holes.c.height < h) { holes.c = canvas(Math.max(w, holes.c ? holes.c.width : 0), Math.max(h, holes.c ? holes.c.height : 0)); holes.g = holes.c.getContext("2d"); }
+      const g = holes.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.setTransform(1, 0, 0, 1, -X0, -Y0);
+      show.glow(g, lit, 1); g.globalCompositeOperation = "destination-out"; Object.assign(holes, { on: true, x: X0, y: Y0, w, h });
+      ctx.drawImage = function (...a) {
+        const m = ctx.getTransform(), k = 1 / base.a, n = a.length, dx = n > 5 ? a[5] : a[1], dy = n > 5 ? a[6] : a[2], dw = n > 5 ? a[7] : n > 3 ? a[3] : a[0].width, dh = n > 5 ? a[8] : n > 3 ? a[4] : a[0].height;
+        if (!m.b && !m.c) { // (what stands clear of the shining water has nothing to cut out)
+          const X = (m.a * dx + m.e - base.e) * k, Y = (m.d * dy + m.f - base.f) * k, X2 = X + m.a * dw * k, Y2 = Y + m.d * dh * k, l = Math.min(X, X2) - 1, r = Math.max(X, X2) + 1, t = Math.min(Y, Y2) - 1, b = Math.max(Y, Y2) + 1;
+          if (!bs.some((q) => l < q.x1 && r > q.x0 && t < q.y1 && b > q.y0)) return plain.apply(ctx, a);
+        }
+        g.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, (m.e - base.e) * k - X0, (m.f - base.f) * k - Y0); g.globalAlpha = ctx.globalAlpha; g.drawImage(...a); return plain.apply(ctx, a);
+      };
     }
     const wet = (x, y) => { const k = world.kinds[world.codes(x, y, 1, 1)[0]].water; return !!k || !!(tideNow && now - tideNow.at < 200 && tideNow.low.has((y >> 4) * map.cols + (x >> 4))); };
     try {
@@ -220,7 +228,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
     }
   }
   /** After the light: foam, glints and the line of light, pale over the dark. `share`: how dark it is (0 to 1). */
-  function glow(ctx, share) { if (share > 0.05 && holes.on) { ctx.save(); ctx.globalAlpha = 0.75 * Math.min(1, share); ctx.imageSmoothingEnabled = false; ctx.drawImage(holes.c, holes.x, holes.y); ctx.restore(); } night = share; }
+  function glow(ctx, share) { if (share > 0.05 && holes.on) { ctx.save(); ctx.globalAlpha = 0.75 * Math.min(1, share); ctx.imageSmoothingEnabled = false; ctx.drawImage(holes.c, 0, 0, holes.w, holes.h, holes.x, holes.y, holes.w, holes.h); ctx.restore(); } night = share; }
   /** Something wrong in the water never stops the battle: it is left out from then on (the ground's own water shows). */
   let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
   /** A kind of water's colour on the small map: light where one walks, deep where one can't. */

@@ -322,7 +322,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
       }
       g.t = z.t;
       const px = g.s.w * g.s.h;
-      if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : 0)) { // (a very big one: fewer times a second)
+      if (now < g.at || now - g.at >= (px > 200000 ? 95 : px > 60000 ? 45 : px > 9000 ? 30 : 0)) { // (a very big one: fewer times a second)
         g.at = now;
         paintWarning(g.s, g.L, tileOf(g.L), { t: z.t, calm: still, night, hot }, g.body.px, g.top.px);
         g.body.show(); g.top.show();
@@ -338,7 +338,7 @@ export function groundWarner({ ctx, want, calm = () => false, edge: over1 = EDGE
       if (marks.length > 24) marks.splice(0, marks.length - 24);
     }
     for (let i = marks.length - 1; i >= 0; i--) if (now - marks[i].at >= MARK_S * 1000 || now < marks[i].at) marks.splice(i, 1);
-    for (const m of marks) { paintMark(m.s, m.L, { h: (now - m.at) / 1000, swell: m.swell, soft: m.soft }, m.body.px); m.body.show(); ctx.drawImage(m.body.c, m.s.x, m.s.y); }
+    for (const m of marks) { if (!(now - m.drawn < (m.s.w * m.s.h > 9000 ? 30 : 0))) { m.drawn = now; paintMark(m.s, m.L, { h: (now - m.at) / 1000, swell: m.swell, soft: m.soft }, m.body.px); m.body.show(); } ctx.drawImage(m.body.c, m.s.x, m.s.y); }
     for (const g of bodies) ctx.drawImage(g.body.c, g.s.x, g.s.y);
   }
   /** The light a warning throws on its own ground, for a dark scene: [{x, y, r, k: 0 to 1, up once as it starts}]. */
