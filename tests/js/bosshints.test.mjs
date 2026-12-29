@@ -15,7 +15,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 test("off for everybody until the owner says so; every row whole, short, with no long dash, and kept in the save", () => {
   assert.equal(PROTOTYPES.boss_hints.released, false);
   for (const [boss, H] of Object.entries(HINTS)) {
-    assert.ok(HINT_IDS.includes(boss)); assert.ok(H.mini || WORLD_WORDS[H.word], H.word); assert.equal(H.steps.length, 3); assert.equal(!!H.steps2, !!H.turn); if (H.steps2) assert.equal(H.steps2.length, 3);
+    assert.ok(HINT_IDS.includes(boss)); assert.ok(H.mini || (WORLD_WORDS[H.word] && H.rumour.length <= 80 && !/[\u2013\u2014]/.test(H.rumour)), boss); assert.equal(H.steps.length, 3); assert.equal(!!H.steps2, !!H.turn); if (H.steps2) assert.equal(H.steps2.length, 3);
     for (const k of KEYS) {
       const s = textOf(boss, k); assert.ok(FLAGS.includes(hintFlag(boss, k)), hintFlag(boss, k)); if (["lost2", "won"].includes(k) || (H.mini && k === "before") || (!H.turn && /^(turn|[456])$/.test(k))) { assert.equal(s, ""); continue; }
       assert.ok(s && s.length <= 100, `${boss} ${k}: ${s.length}`); assert.ok(!/[\u2013\u2014]/.test(s), s);

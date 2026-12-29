@@ -95,7 +95,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   /** One step on: its key, or the last one again. */
   function plainer() { s.stuck = 0; s.step[s.part] = Math.min(3, step() + 1); return String(step() + (second() ? 3 : 0)); }
   return {
-    boss, state: s, step, tries,
+    boss, state: s, step, tries, beaten,
     set level(v) { level = v; a.bossHints = v !== "off"; }, get level() { return level; },
     /** Is it awake: is this the fight the hints are for now? */
     get on() { return !!awake(); },
@@ -104,7 +104,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       if (s.foe && s.foe.leave && !s.won) { s.won = true; keep("won"); }
       const f = awake(), T = a.inst.time; if (f) s.foe = f;
       for (const e of events || []) {
-        const ms = { "place-tell": 4.4, guardian: STUCK.start, say: 2.6, "place-enter": 1.4, "place-sea": 2.4 }[e.kind];
+        const ms = { "place-tell": 4.4, guardian: STUCK.start, say: 2.6, "place-enter": 1.4, "place-sea": 2.4, wayfarer: 3.6 }[e.kind];
         if (ms) s.busy = Math.max(s.busy, T + ms);
         if (e.kind === "say" && s.key && s.last != null && s.last >= (s.partAt || 0) && T - s.last < 3) s.again = s.key; // (the fight's own line took its place before it was read: once more, after it)
         if (!f) continue;
