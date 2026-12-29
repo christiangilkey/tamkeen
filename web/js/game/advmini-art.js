@@ -54,14 +54,19 @@ export const STRIP_BODY = {
   alicanto: { faces: -1, sets: ["hungry/", "waking/", "", "blazing/"], stand: ["stand", 5, 0.22, "loop"], rare: ["stand2", 5, 0.16, "once"], walk: ["walk", 8, 0.11, "loop"], hurt: ["hurt", 4, 0.09, "once"], eat: ["eat", 8, 0.12, "loop", 4], doze: ["eat", 1, 1, "once", 0, 3],
     run: ["run", 8, 0.08, "loop"], drag: ["drag", 9, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"],
     dash: { warn: ["dash", 0, 3], go: ["dash", 3, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 3], go: ["spit", 3, 5, 0.13], opens: 0.5 } },
-  karkadann: { faces: -1, stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], shake: ["shake", 6, 0.09, "once"], fall: ["fall", 8, 0.12, "once"],
-    charge: { warn: ["paw", 0, 8], go: ["charge", 0, 8, 0.08] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
+  karkadann: { faces: -1, shade: [46, 9], stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], fall: ["fall", 8, 0.12, "once"],
+    charge: { warn: ["paw", 0, 7], go: ["charge", 0, 6, 0.06] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
 };
 /** The Alicanto's: its beak on the gold is so far in front of its feet (px); its eyes, seen when its light is out; its open beak. */
 export const BEAK = 50, EYES = [-25, -68], SPITS = [-58, -89];
 /** The strips of the Alicanto by colour: only what it can wear in each (hungry it fights; from its first bite on it eats, drags itself and spits). */
 const FULL = ["eat", "drag", "spit", "fall"];
 MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
+MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
+/** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
+export const STONES = { whole: 0, scored: 1, cracked: 2, stump: 3, top: 4, rubble: 5 }, BACK = 62;
+/** Which stone is drawn, `since` s after it broke (null: it stands). */
+export const stoneFrame = (since) => (since == null ? STONES.whole : since < 0.07 ? STONES.cracked : STONES.stump);
 /** Which frame it wears: {file, i}. `m`: what is kept of it from frame to frame (`{}` at first); `pose`, `u` (of an attack: 0 to 1 at the hit,
  * more after), `moving`, `now` (ms). With less movement asked for: the frame that says most, held. */
 export function stripFrame(row, m, { pose = "stand", u = null, moving = false, now = 0, leaveT = null, calm = false, hurt = false }) {
@@ -72,6 +77,8 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
   }
   if (m.go && leaveT == null && (act || known === "stand")) { const [file, from, n, s] = row[m.go.pose].go, i = Math.floor((now - m.go.at) / 1000 / s); if (i < n || act) return { file, i: from + (calm ? 0 : Math.min(n - 1, i)) }; }
   m.go = null;
+  if (known === "rest" && m.pose === undefined) { m.pose = "rest"; m.at = now - 1e5; } // (come upon asleep: it lies there already)
+  if (row.rest && row.rest[0] === "rest" && leaveT == null) { const [file, n] = row.rest; if (known === "rest") m.lay = true; else if (m.lay) { m.lay = false; m.rose = now; } const i = Math.floor((now - (m.rose ?? -1e9)) / 60); if (known === "stand" && !calm && i < n - 1) return { file, i: n - 1 - i }; } // (and gets up the way it lay down)
   if (hurt && !m.hurt && row.hurt && known === "stand" && !calm && now - (m.hurtAt ?? -1e9) > 900) m.hurtAt = now; m.hurt = hurt;
   if (row.hurt && known === "stand" && now - (m.hurtAt ?? -1e9) < row.hurt[1] * row.hurt[2] * 1000) return { file: row.hurt[0], i: Math.floor((now - m.hurtAt) / 1000 / row.hurt[2]) };
   const name = known === "stand" && moving && row.walk ? "walk" : act ? "stand" : known; if (m.pose !== name) { m.pose = name; m.at = now; }
@@ -82,7 +89,7 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
 }
 
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
-export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm()`: less movement asked for)
+export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, ring = () => {} }) { // (`wantsCalm()`: less movement asked for; `puff`, `ring`: the battle's own dust, and its "stand here")
   const memos = new Map(), whole = new Set(), R = Math.round;
   const ready = (id) => { const b = MINI_ART[id]; if (!b) return false; if (whole.has(id)) return true; const got = b.files.map((n) => want(`${b.dir}${n}.png`)); if (!got.every(Boolean)) return false; whole.add(id); return true; };
   const pic = (id, n) => want(`${MINI_ART[id].dir}${n}.png`);
@@ -130,10 +137,13 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
   function wholeBody(id, f, now, inp, v) {
     let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
     const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
+    if (inp.pose === "shake" && !m.shook) { m.shook = now; if (m.pose === "charge") m.go = { pose: "charge", at: now }; } else if (inp.pose !== "shake") m.shook = null; // (a stone stopped its run: it still arrives at a gallop)
     const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
     if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
-    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), 26, 7, 0, 0, Math.PI * 2); ctx.fill();
-    put(id, { ...fr, flip: m.face !== row.faces }, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), ...(row.shade || [26, 7]), 0, 0, Math.PI * 2); ctx.fill();
+    if (id === "karkadann" && !wantsCalm()) { const beat = `${fr.file}${fr.i}`; if (beat !== m.beat && (fr.file === "charge" ? fr.i % 2 === 0 : (fr.file === "paw" && fr.i > 4) || (fr.file === "stamp" && fr.i === 5))) puff(f.x - (fr.file === "paw" ? -40 : fr.file === "stamp" ? -36 : 44) * m.face, f.y, fr.file === "stamp" ? 10 : 5, 16, now); m.beat = beat; } // (its hooves)
+    const quake = m.shook && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
+    put(id, { ...fr, flip: m.face !== row.faces }, f.x + quake, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
     return MINI_ART[id].tall;
   }
   /** Between two lamps: the flame streaks along, and its things come after it. */
@@ -158,6 +168,23 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
       put("bluecap", { file }, x, y); if (file === "lamp") shine(v, x, y - 20, 44, 0.45);
     }],
   };
+  const stone = (i, x, y) => { const img = pic("karkadann", "stones"); if (img) ctx.drawImage(img, i * 32, 0, 32, 64, R(x) - 16, R(y) - 62, 32, 64); };
+  /** The Karkadann's: a standing stone, whole or broken, with its top in pieces where it came down; and its sign, a stone it has scored. */
+  THINGS.horn_stone = ["karkadann", (t, v) => {
+    const since = t.fell && v && v.adv ? (v.adv.time || 0) - t.fell.at : null; ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(t.x) + 2, R(t.y), 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (since > 0.4) stone(STONES.rubble, t.fell.x + (t.fell.x < t.x ? -8 : 8), t.fell.y + 2);
+    stone(t.hits < 2 ? STONES.whole : stoneFrame(since ?? 9), t.x, t.y);
+  }];
+  THINGS.scored_rock = ["karkadann", (t) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(t.x) + 2, R(t.y), 17, 5, 0, 0, Math.PI * 2); ctx.fill(); stone(STONES.scored, t.x, t.y); }];
+  /** Over the night: the stones still standing while it is awake, each in its ring; and a broken one's top, going over onto its back. */
+  const OVER = {
+    horn_stone: ["karkadann", (t, now, calm, time, show) => {
+      if (t.hits < 2) { if (show && show.up) { stone(STONES.whole, t.x, t.y); ring(ctx, R(t.x), R(t.y) - 1, now, calm, { r: 21, up: 60 }); } return; }
+      const k = t.fell ? (time - t.fell.at - 0.07) / 0.33 : 9; if (k < 0 || k >= 1) return;
+      const u = calm ? 1 : k * k, img = pic("karkadann", "stones"), x = t.x + (t.fell.x - t.x) * u, y = t.y - 32 + (t.fell.y - BACK - t.y + 32) * u - Math.sin(Math.PI * k) * 14; if (!img) return;
+      ctx.save(); ctx.translate(R(x), R(y)); if (u > 0.35) ctx.rotate(((t.fell.x < t.x ? -1 : 1) * Math.PI) / 2); ctx.drawImage(img, STONES.top * 32, 11, 32, 39, -16, -20, 32, 39); ctx.restore(); // (in quarter turns, so its pixels stay square)
+    }],
+  };
   HIDDEN.alicanto = (f) => { // (its light out: two pale eyes, as high as they are in its head)
     const e = f.show.eyes; if (!e) return;
     for (const dx of [-4, 3]) { ctx.fillStyle = "#c7dcd0"; ctx.fillRect(R(e.x) + dx - 1, R(e.y) + EYES[1], 3, 3); ctx.fillStyle = "#ffffff"; ctx.fillRect(R(e.x) + dx, R(e.y) + EYES[1], 1, 1); }
@@ -169,6 +196,11 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
       if (u < 0 || !f) return false; const m = strips.get(f.id), side = m && m.face > 0 ? -1 : 1, x0 = f.x + SPITS[0] * side, y0 = f.y + SPITS[1], x = x0 + (z.x - x0) * u, y = y0 + (z.y + 4 - y0) * u - Math.sin(Math.PI * u) * 46, img = pic("alicanto", "ore");
       if (img && !calm) ctx.drawImage(img, R(x) - 8, R(y) - 14); return false;
     }],
+    karkadann_charge: ["karkadann", () => true], karkadann_stamp: ["karkadann", () => true], // (the ground's own dust, as before)
+    karkadann_rake: ["karkadann", (z, k, left) => { // clods of earth, over the whole of what it rips up
+      const img = pic("karkadann", "fx_earth"); if (left > 0 || k >= 1 || !img) return; const a0 = Math.atan2(z.dy, z.dx), i = Math.min(4, Math.floor(k * 5));
+      for (const [a, d] of [[0, 0.35], [-0.62, 0.72], [0.62, 0.72], [0, 0.85]]) { const g = a0 + a * z.half; ctx.save(); ctx.translate(R(z.x + Math.cos(g) * z.r * d), R(z.y + 4 + Math.sin(g) * z.r * d)); if (z.dx > 0) ctx.scale(-1, 1); ctx.drawImage(img, i * 48, 0, 48, 48, -24, -44, 48, 48); ctx.restore(); }
+    }],
     bluecap_picks: ["bluecap", (z, k, left, calm) => { // the pick, spinning down onto each mark
       if (left > 0.35 || k >= 0.5) return;
       const A = MINI_ART.bluecap; if (left <= 0) ctx.globalAlpha = 1 - k * 2; put("bluecap", { file: "pick_spin", i: left > 0 && !calm ? Math.floor(left / 0.055) % 16 : BLUECAP_ART.lie }, z.x + A.at[0] - 97, z.y + 2 + A.at[1] - 40 - (left > 0 ? left * 230 : 0)); ctx.globalAlpha = 1;
@@ -178,6 +210,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false }) { // (`wantsCalm
     foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp, v) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
     thing(kind, t, v) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v); return true; },
+    over(t, now, calm, time, show) { const o = OVER[t.kind]; if (!o || !ready(o[0])) return false; o[1](t, now, calm, time, show); return true; },
     /** True: the stand-in's own pieces are not wanted (one that answers true wants them too). */
     fx(z, k, left, calm, v) { const o = FX[z.move]; return !!o && ready(o[0]) && o[1](z, k, left, calm, v) !== true; },
     /** Does it wear this attack though its fight has a pose of its own for the while (the Alicanto spits as it drags itself)? */

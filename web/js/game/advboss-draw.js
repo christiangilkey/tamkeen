@@ -18,7 +18,7 @@ import BLUECAP from "./advmini-bluecap.js";
 import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { LEAVES } from "./bossplaces.js";
-import { block, temple, ROCK, LINE } from "./advboss-paint.js";
+import { block, goRing, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, bossArtFiles, hasArt, hides, HIT_GAP, lightAt, litOf, RESTS, SCENES } from "./bossart.js";
@@ -44,7 +44,7 @@ const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
 export function rigDrawer({ ctx, want }) {
   const live = new Map();   // foe id -> { rig, at, key, target, limb, dir }
-  const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm }) : null; // (the mini bosses' drawn pictures)
+  const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm, puff: (...n) => puff(...n), ring: goRing }) : null; // (the mini bosses' drawn pictures)
   let dust = [];            // { x, y, dx, up, at, big }
   const canvasOf = (p) => {
     let c = canvases.get(p);
@@ -368,7 +368,7 @@ export function rigDrawer({ ctx, want }) {
     const adv = v.adv, calm = wantsCalm(); if (!adv) return;
     for (const f of adv.foes) if (f.show && f.show.rig === "dokkaebi" && f.show.unseen && !f.leaving) hatPrints(ctx, f.show, f.show.now, calm);
     for (const f of adv.foes) { const b = f.show && !f.leaving && BODIES.find((q) => q.id === f.show.rig); if (b && b.marks) b.marks(ctx, f.show, now, calm); }
-    for (const t of adv.things) if (t.kind === "magic_hat") magicHat(ctx, t, adv.time || 0, now, calm); else { const d = THINGS[t.kind]; if (d && d.over) d.over(ctx, t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show); }
+    for (const t of adv.things) if (t.kind === "magic_hat") magicHat(ctx, t, adv.time || 0, now, calm); else { const d = THINGS[t.kind]; if (d && d.over && !(MINI && MINI.over(t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show))) d.over(ctx, t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show); }
   }
   function fx(v, now) {
     const calm = wantsCalm();

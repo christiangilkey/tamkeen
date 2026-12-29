@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { pngPixels } from "./pngpixels.mjs";
 const kept = new Map();
 globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
-const { MINI_ART, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, BEAK, STRIP_BODY, stripFrame, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
+const { MINI_ART, STONES, stoneFrame, BLUECAP_ART, bluecapEnd, bluecapGear, lampFile, miniArt, BEAK, STRIP_BODY, stripFrame, miniArtFiles } = await import("../../web/js/game/advmini-art.js");
 const { artSwitches, artWaits } = await import("../../web/js/game/artgate.js");
 const { PROTOTYPES } = await import("../../web/js/prototype.js");
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
@@ -16,7 +16,7 @@ test("every file is there, is listed, waits for its switch, is a row of whole ce
   const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore/.test(n)) { assert.equal(p.h, b.cell, f); assert.equal(p.w % b.cell, 0, f); }
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth/.test(n)) { assert.equal(p.h, b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
@@ -45,7 +45,7 @@ test("on the canvas: every pose is drawn from inside the pictures; nothing at al
 });
 test("bodies drawn whole: the warning's frames fill the warning, the hit comes on its own frame, the rest plays out; loops go round, a fall stays down", () => {
   for (const [id, row] of Object.entries(STRIP_BODY)) for (const [pose, r] of Object.entries(row)) {
-    if (["faces", "sets", "rare", "hurt"].includes(pose)) continue; const m = {}, at = (o) => stripFrame(row, m, o);
+    if (["faces", "sets", "rare", "hurt", "shade"].includes(pose)) continue; const m = {}, at = (o) => stripFrame(row, m, o);
     if (!Array.isArray(r)) {
       const warn = Array.from({ length: 100 }, (_, i) => at({ pose, u: (i / 100) * (r.opens || 1), now: i * 10 })), [file, from, n] = r.warn, go = r.go;
       assert.deepEqual([...new Set(warn.map((q) => q.i))], Array.from({ length: n }, (_, i) => from + i), `${id} ${pose}`); assert.ok(warn.every((q) => q.file === file));
@@ -77,4 +77,18 @@ test("the Alicanto in the real fight stands beside its gold, its beak on it, and
     ate++; const side = f.adv.eats.side; assert.ok(Math.abs(first[0] - side * BEAK) < 9 && Math.abs(first[1]) < 11, `${seed}: ${first}`); if (side) assert.equal(face, -side); assert.equal(f.adv.mode, "full"); assert.ok(when < 20);
   }
   assert.ok(ate >= 10, `${ate} of 12`);
+});
+test("the Karkadann: its strips have the frames its row says; it lies there when you come and gets up; a stone stops it at a gallop; the stones and the earth are drawn whole", () => {
+  const row = STRIP_BODY.karkadann, D = MINI_ART.karkadann.dir, n = (f) => read(`${D}${f}.png`).w / 160;
+  for (const [pose, r] of Object.entries(row)) if (Array.isArray(r) && pose !== "shade") assert.equal(n(r[0]), r[1], pose); else if (r.go) { assert.ok(n(r.go[0]) >= r.go[1] + r.go[2], pose); assert.ok(n(r.warn[0]) >= r.warn[1] + r.warn[2], pose); }
+  assert.equal(read(`${D}stones.png`).w, 32 * Object.keys(STONES).length); assert.equal(read(`${D}fx_earth.png`).w, 48 * 5); assert.deepEqual([null, 0, 0.1, 9].map(stoneFrame), [STONES.whole, STONES.cracked, STONES.stump, STONES.stump]);
+  const m = {}, at = (now, pose) => stripFrame(row, m, { pose, now }); assert.deepEqual(at(0, "rest"), { file: "rest", i: 7 }); assert.deepEqual([at(100, "stand"), at(300, "stand"), at(700, "stand")].map((q) => [q.file, q.i]), [["rest", 7], ["rest", 4], ["stand", 0]]);
+  const drawn = [], dust = [], rings = [], sizes = Object.fromEntries(miniArtFiles("karkadann").map((f) => [f, read(f)])), ctx = new Proxy({ drawImage: (img, ...q) => drawn.push([img.f, ...q]) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
+  const M = miniArt({ ctx, want: (f) => ({ f }), puff: (...q) => dust.push(q), ring: (...q) => rings.push(q) }), foe = { id: 1, x: 200, y: 100, face: 1, show: { rig: "karkadann" } }, v = { adv: { time: 5, foes: [], shine: [] } }, file = () => drawn[drawn.length - 1][0].split("/").pop();
+  for (let i = 0; i < 20; i++) M.foe(foe, 1000 + i * 45, { pose: "charge", t: i / 20, at: 1, dir: 1 }, v); assert.equal(file(), "paw.png"); assert.ok(dust.length); const d0 = dust.length;
+  M.foe(foe, 1950, { pose: "shake" }, v); assert.equal(file(), "charge.png"); for (let i = 1; i < 6; i++) M.foe(foe, 1950 + i * 60, { pose: "shake" }, v); assert.ok(dust.length > d0); M.foe(foe, 2500, { pose: "shake" }, v); assert.equal(file(), "stand.png");
+  const t = { kind: "horn_stone", x: 90, y: 90, hits: 0 }; assert.ok(M.thing("horn_stone", t, v)); assert.equal(drawn[drawn.length - 1][1], 0); assert.ok(M.over(t, 0, false, 5, { up: true })); assert.equal(rings.length, 1);
+  Object.assign(t, { hits: 2, fell: { at: 4.8, x: 60, y: 92 } }); const q0 = drawn.length; M.over(t, 0, false, 5, { up: true }); assert.equal(drawn[q0][1], STONES.top * 32); M.over(t, 0, false, 9, {}); assert.equal(drawn.length, q0 + 1);
+  assert.equal(M.fx({ move: "karkadann_charge" }, 0, 0, false, v), false); for (const k of [0, 0.5, 0.99]) assert.ok(M.fx({ move: "karkadann_rake", x: 0, y: 0, dx: -1, dy: 0, r: 86, half: 0.66 }, k, 0, false, v)); assert.equal(M.over({ kind: "gold_lump" }, 0), false);
+  for (const [f, sx, sy, w, h] of drawn) assert.ok(sx >= 0 && sy >= 0 && sx + w <= sizes[f].w && sy + h <= sizes[f].h, `${f} ${sx}`);
 });
