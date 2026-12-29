@@ -11,7 +11,7 @@
 // (Latin: add your own on Vocab), no internet, and a list that doesn't load (Try again).
 
 import { api, h, state as app, toast } from "../app.js";
-import { VARIETY_KEY, cardOf, courseIdOf } from "../coursedata.js";
+import { VARIETY_KEY, cardOf, courseIdOf, progress, unitsOf } from "../coursedata.js";
 import { courseFileUrl, courseFolder, courseIndex, keepCourseVoice, keepVoices, makeCards } from "../coursecards.js";
 import { clipOf } from "../coursepacks.js";
 import { t } from "../i18n.js";
@@ -63,31 +63,61 @@ function voiceSaved(card) {
 }
 
 // ----- adding them -----
-async function add() {
-  const have = await api("/vocab");
-  if (have.length) return { state: "have", cards: have };
+/** The learner's list for `lang`: {state: "ok", course}, or why there is none ("offline", "failed", "none"). */
+async function courseHere(lang) {
   const all = await lists();
   if (!all) return { state: offline() ? "offline" : "failed" };
-  const lang = studyLanguage();
   const id = startCourseId(lang, all.courses, dialectHere(lang));
   if (!id) return { state: "none" };
   const res = await fetch(courseFileUrl(`${id}/course.json`), { cache: "no-cache" });
-  if (!res.ok) return { state: "failed" };
-  const course = await res.json();
-  const words = firstWords(course);
-  if (!words.length) return { state: "none" };
+  return res.ok ? { state: "ok", course: await res.json() } : { state: "failed" };
+}
+
+/** Put `words` of `course` in the cards, their audio after them (waited for `wait` ms at most). */
+async function addWords(course, words, wait = VOICE_WAIT) {
   const folder = await courseFolder(course);
   const made = await makeCards(words, (w) => cardOf(w, course, folder));
-  if (!made.length) return { state: "failed" };
-  const cards = made.map(([c]) => c);
-
   const withAudio = made.filter(([, w]) => clipOf(w));
   const saving = keepVoices(withAudio, async (card, w) => {
     const now = await keepCourseVoice(card, w, course);
     if (now) { Object.assign(card, now); voiceSaved(card); }
   });
-  await Promise.race([saving, new Promise((r) => setTimeout(r, VOICE_WAIT))]);
-  return { state: "added", cards, course, words, audio: withAudio.length > 0 };
+  await Promise.race([saving, new Promise((r) => setTimeout(r, wait))]);
+  return { cards: made.map(([c]) => c), audio: withAudio.length > 0 };
+}
+
+/** The next `n` words of the learner's list that aren't among their cards, for a game's "learn new words" when none are
+ *  waiting (finishcard.js): {state, course, words}. Nothing is added by asking. A DLI student's list is their course: "none". */
+export async function suggestWords(n) {
+  try {
+    const course = dliHere(); // (their course is the list, opened from Content)
+    if (course) return { state: "none", words: [] };
+    const r = await courseHere(studyLanguage());
+    if (r.state !== "ok") return { ...r, words: [] };
+    const { have } = progress(r.course, await api("/vocab"));
+    const words = unitsOf(r.course).filter((u) => u.ready !== false).flatMap((u) => u.words).filter((w) => !have.has(w.n)).slice(0, n);
+    return { state: words.length ? "ok" : "none", course: r.course, words };
+  } catch { return { state: offline() ? "offline" : "failed", words: [] }; }
+}
+/** Add the suggested words the player left ticked. Resolves to the cards ([] when it failed). The same thanks as in Content. */
+export async function addSuggested(course, words) {
+  try {
+    const { cards } = await addWords(course, words, 1500);
+    if (cards.length) await credit({ course, words, cards }, null);
+    return cards;
+  } catch { return []; }
+}
+
+async function add() {
+  const have = await api("/vocab");
+  if (have.length) return { state: "have", cards: have };
+  const found = await courseHere(studyLanguage());
+  if (found.state !== "ok") return found;
+  const { course } = found, words = firstWords(course);
+  if (!words.length) return { state: "none" };
+  const { cards, audio } = await addWords(course, words);
+  if (!cards.length) return { state: "failed" };
+  return { state: "added", cards, course, words, audio };
 }
 
 /** Told to the window once the words are in: the same offer on the page underneath (Games, under Battle) goes away. */
@@ -106,6 +136,10 @@ export function addFirstWords() {
 async function thanks({ course, words, cards, audio }, anchor) {
   const n = cards.length;
   toast(audio ? `${n} words added to your cards, with their audio.` : `${n} words added to your cards.`);
+  await credit({ course, words, cards }, anchor);
+}
+async function credit({ course, words, cards }, anchor) {
+  const n = cards.length;
   try {
     const game = await import("../game/game.js");
     game.reward({ type: "basics", keys: words.slice(0, n).map((w) => `${courseIdOf(course)}:${w.n}`) }, anchor);

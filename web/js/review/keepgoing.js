@@ -39,10 +39,10 @@ export function nextCard(words, { cards, log = {}, asked = new Map(), first = ""
 
 /** What outlives one opening of the cards (a fight opens them anew for every attack): who had their turn, the new words
  *  asked for today, and whether the line "All cards done" was said. */
-const kept = { asked: new Map(), day: 0, more: 0, picked: new Set(), said: false, shown: false };
+const kept = { asked: new Map(), day: 0, picked: new Set(), said: false, shown: false };
 function today() {
   const d = dayNumber();
-  if (kept.day !== d) { kept.day = d; kept.more = 0; kept.picked = new Set(); kept.said = false; kept.shown = false; }
+  if (kept.day !== d) { kept.day = d; kept.picked = new Set(); kept.said = false; kept.shown = false; }
   return d;
 }
 
@@ -57,10 +57,8 @@ export function keepGoing({ words, pool = () => null, began = () => {}, note = "
     /** Is the end screen to be shown now, before practice begins? Once a day, and once more after new words were asked for;
      *  it says what the line would, so that isn't said as well. */
     asks() { today(); if (kept.shown) return false; kept.shown = kept.said = true; return true; },
-    /** New words asked for today beyond the day's number ("Learn 10 more"): still there at the next attack. */
-    get more() { today(); return kept.more; },
-    learnMore(n) { today(); kept.more += n; kept.shown = false; },
-    /** New words of a folder the player chose: they come though the day's number is reached. */
+    /** New words asked for ("Learn 5 new words", a folder the player chose): they come though the day's number is reached,
+     *  and are still there at the next attack. */
     picks(cards) { today(); return words().filter((v) => reviewable(v) && kept.picked.has(uidOf(v)) && !cards.has(uidOf(v))); },
     pick(uids) { today(); kept.shown = false; for (const u of uids) kept.picked.add(String(u)); },
     next(cards, log, first = "") {

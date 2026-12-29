@@ -53,8 +53,6 @@ test("the order, the extra new words and the one line outlive the opening of the
   assert.equal(said, 1);
   open().due(); open().started();
   assert.equal(said, 2, "said again once cards were due in between");
-  open().learnMore(10);
-  assert.equal(open().more, 10);
   open().pick(["n2", "a"]);
   assert.deepEqual(open().picks(cards).map(uidOf), ["n2"], "only the ones never answered");
 });
@@ -101,16 +99,26 @@ test("the end screen asks once before practice, again after new words were asked
   open().started();
   assert.equal(open().asks(), false);
   assert.equal(said, 0);
-  open().learnMore(10);
+  open().pick(["n9"]);
   assert.equal(open().asks(), true);
   const r = read("web/js/pages/review.js"), g = r.slice(r.indexOf("function goOn()"), r.indexOf("function replan()"));
   assert.ok(g.indexOf("p.due.length") < g.indexOf("keepGoing.asks()"), "due and new cards come before it");
 });
-test("the end screen: Keep playing first and large; with nothing to practise More words, and always a way out", () => {
+test("the end screen: the suggestion first, the other choice second; new words waiting are dealt, else some are offered", () => {
   const ways = (view, o) => finishRows(view, o).map((w) => w[0]);
-  assert.deepEqual(ways("done", { canPlay: true }), ["play", "more"]);
-  assert.deepEqual(ways("done", { canPlay: false }), ["more", "leave"]);
-  assert.deepEqual(ways("more", { left: 10 }), ["learn", "folder", "content"]);
-  assert.deepEqual(ways("more", { left: 0 }), ["folder", "content"]);
-  assert.deepEqual(ways("more", { left: 0, empty: true }), ["start", "content"]);
+  const fresh = { pick: "new", count: 5 }, known = { pick: "practice", count: 5 };
+  assert.deepEqual(ways("done", { advice: fresh, waiting: 12 }), ["learn", "play"]);
+  assert.deepEqual(ways("done", { advice: known, waiting: 12 }), ["play", "learn"]);
+  assert.deepEqual(ways("done", { advice: known, waiting: 0 }), ["play", "suggest"]);
+  assert.deepEqual(ways("done", { advice: fresh, waiting: 0, canPlay: false }), ["suggest"], "no practice offered with nothing to practise");
+  assert.deepEqual(ways("done", { empty: true }), ["start"]);
+  assert.deepEqual(ways("more", {}), ["folder", "content"]);
+  assert.match(finishRows("done", { advice: fresh, waiting: 3 })[0][2], /3/, "never more than are waiting");
+});
+test("no word is added but by the tap on the list", () => {
+  const f = read("web/js/review/finishcard.js");
+  assert.equal(f.match(/o\.add\(/g).length, 1);
+  assert.ok(f.lastIndexOf("go.onclick = async", f.indexOf("o.add(")) > 0);
+  const s = read("web/js/review/startwords.js"), g = s.slice(s.indexOf("export async function suggestWords"), s.indexOf("/** Add the suggested words"));
+  assert.doesNotMatch(g, /addWords|makeCards|POST/);
 });

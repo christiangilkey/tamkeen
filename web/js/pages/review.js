@@ -47,7 +47,7 @@ import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
 import { fitSteps, holdFigures } from "../components/steady.js";
-import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
+import { cardGoal, deviceTimes, forgetAnswer, looks, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
 import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, barState, loadRecord, saveRecord, setSpeed, speedSettings, timedOut,
@@ -64,8 +64,10 @@ import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { finishCard } from "../review/finishcard.js";
+import { habits, recommendNext } from "../review/recommend.js";
+import { goalToday } from "../review/longgoalview.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
-import { startWords, voicesInto } from "../review/startwords.js";
+import { addSuggested, startWords, suggestWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { checkFace, fitCheck, readingChecks, readingInGames, wearReverse } from "../review/readcheckview.js";
@@ -250,8 +252,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // Extra new words allowed this session: asked for at the end of a session ("Learn 10 more"), or by a
   // long-term "new words" goal (`extraNew`, review/longgoal.js goalNewWords). The setting is never changed.
   let bonus = Math.max(0, Math.floor(Number(extraNew) || 0));
-  if (keepGoing) bonus += keepGoing.more;
-  const goalExtra = bonus - (keepGoing ? keepGoing.more : 0);             // (a goal's words are today's own work: they don't roll as extras)
+  const goalExtra = bonus;             // (a goal's words are today's own work: they don't roll as extras)
   let autoplay = pref("reviewAutoplay", true);
   // Then the sentence too, and the time bar waits for both (prototype flip_audio_sequence: review/flipaudio.js).
   let autoplayBoth = pref("reviewAutoplayBoth", false) === true;
@@ -458,7 +459,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** New words past the day's number roll as extras: note which of `fresh` those are (`list`, `allowance`:
    * what the day's own number alone would have planned). */
   function markExtras(fresh, list = words, allowance = perDay + goalExtra) {
-    if (bonus <= goalExtra) return;
+    if (bonus <= goalExtra && !(keepGoing && keepGoing.picks(cards).length)) return;
     const within = new Set(plan(list, cards, dayNumber(), Math.max(0, allowance)).fresh.map(uidOf));
     for (const v of fresh) if (!within.has(uidOf(v))) extras.add(uidOf(v));
   }
@@ -1893,7 +1894,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "New
    *  words" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
-    const p = plan(words, cards, dayNumber(), perDay + bonus), more = Math.min(MORE_NEW, p.waiting), empty = !allWords.length;
+    const today = dayNumber(), canPlay = Boolean(keepGoing.next(cards, log)), empty = !allWords.length;
+    const goal = goalToday(allWords, log), all = [...new Set([...words, ...allWords])];
+    const advice = recommendNext({ perDay, started: plan([], cards, today, perDay).startedToday, canPlay,
+      goal: goal && goal.kind === "learned" ? goal : null, goalOther: Boolean(goal && goal.kind !== "learned" && goal.active && goal.left > 0),
+      tomorrow: forecast(all, cards, today, 1)[0], ...habits(looks(log), today) });
+    // (new words: those of the chosen folder first, then any others waiting; none of them added, all saved before)
+    const unseen = [...new Set([...plan(words, cards, today, 1e6).fresh, ...plan(all, cards, today, 1e6).fresh])];
     sessionWatch.stop();
     cardWatch.stop();
     tick();
@@ -1903,12 +1910,19 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.hidden = false;
     panel.classList.remove("rv-cta");
     header();
-    const learned = (made) => { if (closed) return; words.push(...made); if (allWords !== words) allWords.push(...made); begin(); };
+    const deal = (list) => { keepGoing.pick(list.map(uidOf)); begin(); };
+    const added = (made) => {
+      if (closed) return;
+      for (const v of made) { if (!words.includes(v)) words.push(v); if (!allWords.includes(v)) allWords.push(v); }
+      deal(made);
+    };
     finishCard(panel, {
-      canPlay: Boolean(keepGoing.next(cards, log)), left: more, empty, folder: Boolean(chooseFolder), note: keepGoing.note,
-      start: empty ? startWords({ cls: "rvf-go main", leave: leaveFor, onStart: learned }) : null,
+      canPlay, advice, waiting: unseen.length, empty, folder: Boolean(chooseFolder) && !empty, note: keepGoing.note,
+      start: empty ? startWords({ cls: "rvf-go main", leave: leaveFor, onStart: (made) => added(made.slice(0, 5)) }) : null,
       play: () => begin(),
-      learn: () => { bonus += more; keepGoing.learnMore(more); begin(); },
+      learn: () => deal(unseen.slice(0, advice.count)),
+      suggest: suggestWords,
+      add: async (course, list) => { const made = await addSuggested(course, list); if (made.length) added(made); return made.length; },
       folderPick: () => chooseFolder({ close: () => close() }),
       content: () => leaveFor(CONTENT_WORDS),
       leave: () => close(),
