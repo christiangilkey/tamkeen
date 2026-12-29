@@ -849,7 +849,7 @@ export function runLiveBattle(setup, vocab) {
 
     const lv = lightLevel(now);
     litNow = lv !== "off";
-    const cardUnder = !!SHOWS && SHOWS.on() && warned(); // (a warning somewhere: the small card goes under every one of them)
+    const cardUnder = !!SHOWS && SHOWS.on() && warned() && overWarning(SHOWS.box()); // (never over a warning: where it stands on one it goes under; elsewhere it lies over the dark and the trees, in its own light)
     if (cardUnder) smallCards();
     const foesUnder = !!FOECARDS && warned(); // (a foe's own warning too: its card never lies over one)
     if (foesUnder) foeCards(now);
@@ -962,7 +962,7 @@ export function runLiveBattle(setup, vocab) {
     const more = (v.allies || []).filter((a) => !a.fainted).map((a) => ({ x: a.x - 24, y: a.y - 56, w: 48, h: 36 }));
     const m = !mini.hidden && mini.offsetWidth ? mini.getBoundingClientRect() : null;
     if (m) { const a = toWorld({ clientX: m.left, clientY: m.top }), z = toWorld({ clientX: m.right, clientY: m.bottom }); more.push({ x: a.x - 2, y: a.y - 2, w: z.x - a.x + 4, h: z.y - a.y + 4 }); }
-    const foes = ADVDRAW && ADVDRAW.headOf ? (v.adv.foes || []).map((f) => { const h = ADVDRAW.headOf(f, performance.now()); return h && { x: h.mid - 38, y: h.y - 12, w: 60, h: 40 }; }).filter(Boolean) : [];
+    const foes = ADVDRAW && ADVDRAW.headOf ? (v.adv.foes || []).map((f) => { const h = ADVDRAW.headOf(f, performance.now()); const up = f.worn ? 26 : 0; return h && { x: h.mid - 38, y: h.y - 12 - up, w: 60, h: 40 + up }; }) /* (worn down: its skull and arrow too) */.filter(Boolean) : [];
     if (!foes.length && v.foe) foes.push({ x: v.foe.x - 16, y: v.foe.y - 44, w: 32, h: 40 });
     return [own, ...foes, ...more];
   }
@@ -1011,6 +1011,22 @@ export function runLiveBattle(setup, vocab) {
   /** Whether anything warns of a blow now, anywhere: a mark on the ground, a wind-up, a boss about. */
   const warned = () => (v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me")
     || !!(v.adv && ((v.adv.foes || []).some((f) => !f.hidden && (f.act || f.boss || f.guardian)) || (v.adv.hazard && dangerZones(v.adv.hazard.cues).length)));
+
+  /** Whether a warning may lie where the small card stands (`box` {x, y, w, h}, world; null: it isn't known yet). */
+  function overWarning(box) {
+    if (!box || v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me") || (v.adv && ((v.adv.foes || []).some((f) => !f.hidden && (f.boss || f.guardian)) || (v.adv.hazard && dangerZones(v.adv.hazard.cues).length)))) return true;
+    const view = zoneView();
+    return (v.zones || []).some((z) => {
+      if (z.landed || z.heal) return false;
+      if (z.kind === "chain") return true;
+      ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view);
+      const m = ctx.getTransform();
+      let on = false;
+      for (let i = 0; i <= 4 && !on; i++) for (let j = 0; j <= 5 && !on; j++) { const x = box.x + (box.w * i) / 4, y = box.y + (box.h * j) / 5; on = ctx.isPointInPath(m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f); }
+      ctx.restore();
+      return on;
+    });
+  }
 
   /** The marks on the ground: where something is about to land (a wind-up, a beam or an area warning: gold yours, red
    * theirs), the aim, the target ring. */

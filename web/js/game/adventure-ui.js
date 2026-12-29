@@ -715,6 +715,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
   /** A drawn boss's head (prototype adv_boss_art) is never under a line of words: where one would cover it, the line goes to
    * the picture's foot, over the buttons, and stays there till it is gone. */
+  const PAPYRUS = feature("papyrus_cards");
   const BOSS_ART_ON = feature("adv_boss_art");
   function sayOffHead() {
     const w = !say.hidden && canvas && windowNow(), b = w && [...a.foes, ...a.things].find((o) => !o.hidden && (!o.leave || o.show) && (o.kind === "sleeping_boss" || (o.show && (o.show.rig === "witness" || o.show.storm || o.show.hears || (BOSS_ART_ON && o.show.halves)))));
@@ -794,6 +795,16 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (say.classList.contains("low") && !say.hidden) say.style.top = `${Math.max(0, over - 56 - say.offsetHeight - 8)}px`; // (prototype adv_floors: just arrived near a floor's top edge, the creature stands where the line would be: it goes low, over the buttons)
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
     if (NEW_BOSSES) sayBesideMap();
+    if (PAPYRUS) sayUnderCard();
+  }
+  /** (prototype papyrus_cards) While an attack's card is open its small one stands over the creature's head: a line leaves it that
+   *  place and stands at the picture's foot, beside Cancel. */
+  function sayUnderCard() {
+    const st = say.style, wrap = !say.hidden && !say.classList.contains("near") && arena.closest(".live-wrap");
+    if (!wrap || !wrap.querySelector(":scope > .rp-dock.papyrus")) return;
+    const off = arena.querySelector(".card-cancel"), used = off && off.offsetHeight ? off : null, left = used && used.offsetLeft < arena.clientWidth / 2, x0 = used && left ? used.offsetLeft + used.offsetWidth + 8 : 8, x1 = used && !left ? used.offsetLeft - 8 : arena.clientWidth - 8;
+    st.left = `${Math.round((x0 + x1) / 2)}px`; st.maxWidth = `${x1 - x0}px`;
+    st.top = `${Math.max(0, arena.clientHeight - say.offsetHeight - 8)}px`;
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a

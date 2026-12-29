@@ -196,6 +196,7 @@ test("the small card stays on the picture, and goes under every warning", () => 
   assert.ok(under > 0 && under < LIVE.indexOf('if (BELOW) drawZones(now, "under");'));
   assert.ok(under < LIVE.indexOf("if (!litNow) drawMarks(now);"));
   assert.ok(over < LIVE.indexOf("if (litNow) drawMarks(now);"));
+  assert.match(LIVE, /const cardUnder = !!SHOWS && SHOWS\.on\(\) && warned\(\) && overWarning\(SHOWS\.box\(\)\);/); // (one far from it leaves it in its own light)
   assert.match(LIVE, /const warned = \(\) => \(v\.zones \|\| \[\]\)/);
 });
 

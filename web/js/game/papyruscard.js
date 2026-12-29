@@ -417,6 +417,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
     },
     close() { show.end(); blaze = null; if (showing === show) showing = null; },
     on: () => cards.length > 0 || !!blaze,
+    /** Where the small cards stood as last drawn {x, y, w, h}, or null. */
+    box: () => spot && spot.box,
     /** The small cards on the battle's picture, over the creature's head. `at` {x, top, mid}: its feet's x, the top of its
      *  head, its middle (world), `head` the x of its head's topmost pixels, where a card in the creature's own pixels stands; `view` {x, y, w, h, off}: the part of the world on screen, and what the
      *  card keeps clear of. */
@@ -427,6 +429,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       const foot = Math.max(view.y + high + 4 * k, at.top - tiny_.gap * k);
       if (!blaze) beside = clearSpot(x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
       spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
+      spot.box = { x: spot.x - wide / 2 - 3 * k, y: spot.y - high - 3 * k, w: wide + 6 * k, h: high + 6 * k };
       if (fine()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
       if (blaze) drawBlaze(ctx, now);
       if (flight) steer();
