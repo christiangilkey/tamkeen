@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Inizia con le tue prime 50 parole
+b048378e	Impara
+7a817196	Parla
+ebdb49e1	Dalla tua classe
+45c6c45a	Trova un video o incolla un link
+20c7c552	Pronto
+1e3a826a	Audio salvato su questo computer
+9a38d620	Tocca il cuore in alto su qualsiasi cosa riproduci o leggi e la ritroverai qui.
+1157046e	Qui ti aspetta l'ultima cosa che hai riprodotto o letto. Se non hai ancora iniziato nulla, trovi la tua prossima parola comune.
+7b52603b	Che cosa vuoi fare?
+d59fa88f	Impara contiene parole e grammatica. Guarda, Ascolta e Leggi contengono i tuoi video, podcast, libri e pagine web. Parla serve per esercitarti nella conversazione. I tuoi file e i preferiti sono più in basso.
+1a245ff2	Quello che il tuo insegnante condivide con te, e il tuo corso.
+55e5053d	Un tipo alla volta
+46708c20	Tocca un nome per vedere solo quel tipo.
+b7919862	Mostra solo una parte dell'elenco, cambia l'ordine, trova un titolo o selezionane diversi insieme.
+2184b0c4	Pronto da leggere?
+6e549084	Pronto vuol dire che le parole sono già qui da leggere e toccare. Se c'è scritto Trascrivi, premilo e Tamkeen prima le scrive.
+1cec886b	Mettiti alla prova, condividi, segna come finito, aggiungi ai preferiti, sposta o elimina.
+5f5aaa66	Aggiungi qualcosa di nuovo da cui imparare.
+829d1abf	Aiuto e sincronizzazione sono qui.
+3f45278a	Aggiungi qualcosa con il pulsante + in basso.

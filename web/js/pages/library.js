@@ -190,9 +190,9 @@ const KINDS = [
   // (Decided when the app opens, from what the online service last said: a new teacher or student sees it next time.)
   ...(classroomShown() ? [{ key: "classroom", label: "Classroom", icon: "folder", href: "#/library?show=classroom" }] : []),
   // Everything behind a door together (prototype "content_doors", doors.js): its first chip, "All".
-  { key: "watch", label: "All", icon: "video", href: "#/library?show=watch", when: () => doorsOn(), empty: "" },
-  { key: "listen", label: "All", icon: "podcast", href: "#/library?show=listen", when: () => doorsOn(), empty: "" },
-  { key: "read", label: "All", icon: "book", href: "#/library?show=read", when: () => doorsOn(), empty: "" },
+  { key: "watch", label: "All", icon: "video", href: "#/library?show=watch", when: () => doorsOn(), empty: "Add something with the + button below." },
+  { key: "listen", label: "All", icon: "podcast", href: "#/library?show=listen", when: () => doorsOn(), empty: "Add something with the + button below." },
+  { key: "read", label: "All", icon: "book", href: "#/library?show=read", when: () => doorsOn(), empty: "Add something with the + button below." },
 ];
 /** Content as doors (prototype "content_doors"; the owner, 2026-12-26: "I like the 5 doors idea"): the doors take the
  *  place of the map and of the strip of sections; a section shows under its door's name, with the door's sections as chips. */
@@ -701,7 +701,6 @@ export async function render(view, { feedId: routeFeed, query }) {
       <h2 class="le-title">Nothing here yet</h2>
       <p class="le-text">${k.empty}</p>
     </div>`);
-    if (!k.empty) el.querySelector(".le-text").remove();
     if (k.key === "books") el.append(bookButtons());
     if (k.key === "audio") { const row = listenRow(); if (row) el.append(row); }
     if (k.key === "netflix" && streamingPaused()) { // (switched off while it is finished: streaming.js)
@@ -812,6 +811,10 @@ export async function render(view, { feedId: routeFeed, query }) {
       ? KINDS.find((k) => k.key === kind) : null;
     markEmpty("head", !!emptyKind);
     root.classList.toggle("favourites-kind", kind === "favourites");
+    // (as doors: a built-in list's heading only says the door's or the chip's name again. A show's, a channel's and a
+    // folder's stay: nothing else on the page is their name)
+    const shown = feeds.find((x) => x.id === feedId);
+    root.classList.toggle("plain-head", doors && !channel && !query.get("folder") && (!shown || isLocalFeed(shown.url)));
     $("#add-fab").style.display = kind === "favourites" ? "none" : ""; // (nothing is added to Favourites: the heart marks things)
     if (kind === "courses" || kind === "grammar") { showCourses(); return; }
     if (kind === "conversation") { showConversation(); return; }
@@ -1102,6 +1105,14 @@ export async function render(view, { feedId: routeFeed, query }) {
   const readDone = () => { const s = t("Read (finished)"); return s === "Read (finished)" ? "Read" : s; };
   const doneWord = (k) => (["pages", "books", "read"].includes(k) ? readDone() :["podcasts", "audiobooks", "audio", "listen"].includes(k) ? t("Listened to") : t("Watched"));
   const notDoneWord = (k) => (["pages", "books", "read"].includes(k) ? t("Not read") : ["podcasts", "audiobooks", "audio", "listen"].includes(k) ? t("Not listened to") : t("Not watched"));
+  /** As doors, the line under a title: what is left of it, or its length (where the small picture doesn't carry it), then
+   *  where it is from and when it was added. A book's chapter: only its length, as in the book's own list. */
+  function doorSub(ep, from, going) {
+    const long = !["podcast", "audiobook", "audio", "reel"].includes(kindIcon(ep)) || !ep.duration ? "" : isReel(ep) && ep.duration < 60 ? `${Math.round(ep.duration)} s` : fmtDuration(ep.duration);
+    const parts = [going ? leftLabel(going) : long];
+    if (!(feedId && isAudiobookFeed(ep.feed_url))) parts.push(from, fmtDate(addedAt(ep)));
+    return parts.filter(Boolean).map(esc).join(" · ");
+  }
   function card(ep) {
     const yt = isYouTube(ep);
     const id = yt ? youTubeId(ep.audio_url) || ep.guid || "" : "";
@@ -1139,7 +1150,7 @@ export async function render(view, { feedId: routeFeed, query }) {
         ${round}
         <div class="info">
           <div class="title" dir="auto"></div>
-          <div class="sub" dir="auto">${from ? `${esc(from)} · ` : ""}${doors && state === "progress" && p ? esc(leftLabel(p)) : fmtDate(addedAt(ep))}</div>
+          <div class="sub" dir="auto">${doors ? doorSub(ep, from, state === "progress" && p) : `${from ? `${esc(from)} · ` : ""}${fmtDate(addedAt(ep))}`}</div>
         </div>
       </div>
       <div class="yt-actions"><input type="checkbox" class="sel" aria-label="Select episode"><div class="status"></div></div>
@@ -1357,10 +1368,63 @@ export async function render(view, { feedId: routeFeed, query }) {
     else if (canDelete(ep)) btn("Delete", "ghost danger", () => deleteItem(row));
   }
 
+  /** As doors: where an item stands with its words, always in the same place and of the same height (libraryhome.css
+   *  .dr-state): "Ready", a Transcribe button, the step it is at, or why it failed (the owner, 2026-12-28: it wasn't clear
+   *  "which are downloaded or not"). Send, Test, Move and Delete are in the row's own menu (yt-more).
+   *  "Ready" is about the words. The sound is another matter: only the computer keeps it, and only there is that said;
+   *  a phone and the web app play it from the internet each time. */
+  function paintState(row) {
+    const ep = row._ep, st = statusInfo(ep), box = row.querySelector(".status");
+    const state = ep.status === "done" ? "ready" : ep.status === "failed" ? "failed" : st.cls || "new";
+    const el = h(`<div class="dr-state" data-state="${state}"></div>`);
+    const button = (cls, label, fn) => { const b = h(`<button type="button" class="${cls}">${label}</button>`); b.onclick = fn; el.append(b); return b; };
+    const small = (text) => { const x = h(`<small dir="auto"></small>`); x.textContent = text; return x; };
+    if (state === "ready") {
+      const say = h(`<span class="ds-say"><b class="ds-ready"><i aria-hidden="true">${icon("check", 16)}</i><span></span></b></span>`);
+      say.querySelector("b > span").textContent = t("Ready");
+      if (platform === "desktop" && ep.has_audio) say.append(small(t("Sound saved on this computer")));
+      el.append(say);
+    } else if (state === "failed") {
+      const why = button("ghost ds-say ds-why", `<b>${icon("important", 16)}<span></span></b>`, () => explainFailed(ep));
+      why.querySelector("b > span").textContent = t("Failed");
+      if (ep.error) why.append(small(ep.error));
+      button("ghost ds-act", "Retry", () => transcribe([ep.id]));
+    } else if (state === "new") button("ghost ds-act", "Transcribe", () => transcribe([ep.id]));
+    else {
+      // Waiting or at work: the step and how far, a bar, and what it waits for or which minutes are being written.
+      const scanning = st.scan !== undefined && st.scan < 100;
+      const share = scanning ? st.scan : st.bar;
+      const say = st.scan === undefined ? h(`<span class="ds-say"></span>`)
+        : h(`<button type="button" class="ghost ds-say" title="${esc(t("Scanning finds where people speak; transcribing writes down what they say. Tap to learn more."))}"></button>`);
+      if (st.scan !== undefined) say.onclick = explainSteps;
+      const step = h(`<b><span></span></b>`);
+      step.firstElementChild.textContent = scanning ? "Scanning for speech" : st.label;
+      if (st.scan !== undefined && share) step.append(` ${share}%`);
+      say.append(step);
+      if (state === "active") say.append(progressBars(share ? { bar: share } : { busy: true }));
+      const note = progressNote(ep, st);
+      if (note) say.append(note);
+      el.append(say);
+      if (canWriteHere(ep)) button("ghost ds-act", "Write it here", () => transcribe([ep.id], { force: true }));
+      else button("ghost icon ds-stop", icon("close", 20), () => stopWriting(ep)).setAttribute("aria-label", t("Cancel"));
+    }
+    box.replaceChildren(el);
+  }
+  const stopWriting = (ep) => api(`/episodes/${ep.id}/cancel`, { method: "POST" }).then(() => scheduleReload(), (e) => toast(e.message, { error: true }));
+  /** Why it failed, whole (its row has one line of it), with what to check when the provider refused. */
+  function explainFailed(ep) {
+    const m = openModal({ title: t("Failed") });
+    const p = h(`<p></p>`);
+    p.textContent = ep.error || "";
+    m.body.append(p);
+    const fix = /\b(Groq|OpenAI)\b/.test(ep.error || "") ? troubleshootButton(ep.error, { service: "stt" }) : null;
+    if (fix) m.body.append(fix);
+  }
+
   function renderStatus(row) {
     const ep = row._ep;
     const card = row.classList.contains("yt-card"); // (its picture and title open it: no Watch button)
-    const compact = doors && card; // (as doors: Send, Test, Move and Delete are in the row's own menu, yt-more)
+    if (doors && card && !isNetflix(ep)) { paintState(row); return; }
     const st = statusInfo(ep);
     const box = row.querySelector(".status");
     box.innerHTML = "";
@@ -1418,11 +1482,10 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (isVideo(ep) && ep.status !== "done" && !card) btn("Watch", "ghost", () => (location.hash = `#/episode/${ep.id}`));
     // Send to a friend: every kind. The user's own files go as their words only, so once transcribed.
     const media = mediaFromEpisode(ep);
-    if (!compact && media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
-    if (!compact && feature("content_test")) line.append(testButton(() => row._ep)); // (prototype content_test: questions from the learner's own AI)
-    if (row._file && !compact) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
-    if (!compact) removeButton(row, btn);
-    if (doors) row.classList.toggle("has-acts", !!line.querySelector("button") || st.bar !== undefined || ep.status === "failed");
+    if (media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
+    if (feature("content_test")) line.append(testButton(() => row._ep)); // (prototype content_test: questions from the learner's own AI)
+    if (row._file) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
+    removeButton(row, btn);
     if (st.cls === "active") {
       // At work: the words change length as it goes, so they have a line of their own and never push the buttons about.
       const own = h(`<div class="row"></div>`);
@@ -1535,7 +1598,12 @@ export async function render(view, { feedId: routeFeed, query }) {
     root.classList.remove("cards-kind");
     $("#lib-filter").hidden = true;
     if (stopPreviews) { stopPreviews(); stopPreviews = null; }
-    for (const ep of items) listEl.append(epRow(ep));
+    if (doors) { // (a book's chapters: the doors' own rows, in the book's order)
+      progressNow = null;
+      reusable = new Map();
+      listEl.classList.add("yt-feed");
+    }
+    for (const ep of items) listEl.append(doors ? card(ep) : epRow(ep));
     offset += data.items.length;
     $("#more").hidden = offset >= data.total;
     // Nothing at all (not just nothing matching a filter): the kind's empty state, which takes the
@@ -1669,7 +1737,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
     if (!root.isConnected) return;
     const rank = new Map(ids.map((id, i) => [id, i]));
-    const all = found.filter((ep) => rank.has(String(ep.id))).sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+    const all = found.filter((ep) => rank.has(String(ep.id)) && !(doors && isNetflix(ep) && !has("netflix"))).sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
     const kindOf = (ep) => (ep.feed_url === LESSONS_FEED ? "lessons" : KIND_OF_ICON[kindIcon(ep)] || "podcasts");
     const q = titleQuery.toLowerCase();
     arranged = all.filter((ep) => (!favOf || kindOf(ep) === favOf) && (!q || (ep.title || "").toLowerCase().includes(q)));
@@ -1701,7 +1769,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     const group = h(`<div class="lc-group" role="group"></div>`);
     group.setAttribute("aria-label", t("Show only"));
     group.append(chip(t("All"), all.length, !favOf, ""));
-    for (const k of KINDS) if (counts.has(k.key)) group.append(chip(t(k.label), counts.get(k.key), favOf === k.key, k.key));
+    for (const k of KINDS) if (counts.has(k.key) && (!doors || has(k.key))) group.append(chip(t(k.label), counts.get(k.key), favOf === k.key, k.key));
     box.append(group);
     box.hidden = counts.size < 2 && !favOf; // (one kind only: nothing to choose between)
     if (!all.length) {
@@ -1710,6 +1778,7 @@ export async function render(view, { feedId: routeFeed, query }) {
         <h2 class="le-title">No favourites yet</h2>
         <p class="le-text">Tap the heart at the top of anything you play or read, and it is kept here: reels, videos, podcasts, books, Movies/TV, webpages and your own files.</p>
       </div>`));
+      if (doors) listEl.querySelector(".le-text").textContent = t("Tap the heart at the top of anything you play or read, and it is kept here.");
       $("#more").hidden = true;
       return;
     }
@@ -1717,7 +1786,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     for (const ep of arranged.slice(0, CARD_PAGE)) listEl.append(await favCard(ep));
     drawn = Math.min(arranged.length, CARD_PAGE);
     $("#more").hidden = drawn >= arranged.length;
-    if (!stopPreviews) stopPreviews = scrollPreviews(listEl);
+    if (!stopPreviews && !doors) stopPreviews = scrollPreviews(listEl);
   }
   /** A favourite's card: the Library's own card, with "Take out of favourites" in place of Delete (removeButton); a
    *  lesson's opens the lesson (My files). */
@@ -1837,7 +1906,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     for (const it of arranged.slice(0, CARD_PAGE)) listEl.append(fileCard(it));
     drawn = Math.min(arranged.length, CARD_PAGE);
     $("#more").hidden = drawn >= arranged.length;
-    if (!stopPreviews) stopPreviews = scrollPreviews(listEl);
+    if (!stopPreviews && !doors) stopPreviews = scrollPreviews(listEl);
   }
   /** A card in My files: the Library's own card, with Move; a lesson's opens the lesson and is removed as a lesson. */
   function fileCard(it) {
@@ -1859,8 +1928,14 @@ export async function render(view, { feedId: routeFeed, query }) {
     renderStatus(row);
     return row;
   }
-  /** The hold menu's own entries in My files: Move to a folder. */
-  const moreActions = (row) => [...(doors && feature("content_test") ? [{ label: t("Test yourself on this"), icon: "target", run: () => openContentTest(row._ep) }] : []),
+  /** The hold menu's own entries: Move to a folder (My files); as doors, also what a row there has no room for: Test (once
+   *  there are words to ask about), a video's channel, and Cancel where the row's button is "Write it here". */
+  const doorActions = (ep) => [
+    ...(feature("content_test") && ep.status === "done" && !isNetflix(ep) ? [{ label: t("Test yourself on this"), icon: "target", run: () => openContentTest(ep) }] : []),
+    ...(isYouTube(ep) && ep.description && ep.description !== channel ? [{ label: t("More from this channel"), icon: "video", run: () => { location.hash = channelHref("#/library?show=youtube", ep.description); } }] : []),
+    ...(canWriteHere(ep) ? [{ label: t("Cancel"), icon: "close", run: () => stopWriting(ep) }] : []),
+  ];
+  const moreActions = (row) => [...(doors ? doorActions(row._ep) : []),
     ...(row._file ? [{ label: t("Move to a folder"), icon: "folder", run: () => moveFile(row._file) }] : [])];
   async function moveFile(it) {
     await openMoveSheet(it.key, it.rec ? it.rec.title : it.ep.title, courseLang, it.folder);
@@ -1959,7 +2034,8 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (doors) {
       let variety = "";
       try { variety = courseLang === "ar" ? localStorage.getItem(VARIETY_KEY) || "" : ""; } catch { /* storage off */ }
-      await doorsPage($("#lib-home"), { doors: doorsFor(has), nameOf: (k) => t(KINDS.find((x) => x.key === k).label), lang: courseLang, variety });
+      await doorsPage($("#lib-home"), { doors: doorsFor(has), nameOf: (k) => t(KINDS.find((x) => x.key === k).label), lang: courseLang, variety,
+        dli: dliShown(courseLang), movies: has("netflix") });
       return;
     }
     const kinds = KINDS.filter((k) => k.key !== "home" && (!k.when || k.when()))
@@ -2363,6 +2439,7 @@ export async function render(view, { feedId: routeFeed, query }) {
   if (filesList) DROPS.lessons = { label: "Drop to add to My files", accept: myFilesAccept(), check: "some",
     hint: "Videos and audio of your own, or a lesson: a PDF or Word file with its MP3s.",
     wrongKind: "Drop videos, audio, or a lesson's PDF or Word file here.", onFiles: (files) => addFilesHere(files) };
+  if (doors) Object.assign(DROPS, { watch: DROPS.videos, listen: DROPS.audio, read: DROPS.books }); // (a door's "All": its own-file kind)
   // (single files: one at a time, as the + button takes them)
   for (const d of Object.values(DROPS)) if (d.multiple === false && !d.many) d.many = "Drop one file at a time here.";
   // (the list beside the kinds, not the kinds themselves: a drop on My videos while My audio shows would mislead)
@@ -2395,10 +2472,13 @@ export async function render(view, { feedId: routeFeed, query }) {
     if (kind === "favourites" || (kind === "lessons" && filesList)) { scheduleReload(); return; } // (its chips are its own: drawn with its list)
     clearTimeout(countsTimer);
     countsTimer = setTimeout(async () => {
-      const params = new URLSearchParams({ limit: 1 });
-      if (feedId) params.set("feed_id", feedId);
-      else params.set("scope", "podcasts");
-      countsNow = (await api(`/episodes?${params}`)).counts || {};
+      if (isDoorAll(kind)) countsNow = countsOf(await doorEpisodes()).counts; // (every section's, not only the podcasts')
+      else {
+        const params = new URLSearchParams({ limit: 1 });
+        if (feedId) params.set("feed_id", feedId);
+        else params.set("scope", "podcasts");
+        countsNow = (await api(`/episodes?${params}`)).counts || {};
+      }
       renderTabs(countsNow);
       if (!$("#lib-chips").hidden) paintChips();
       loadFeeds();
@@ -2435,7 +2515,19 @@ export async function render(view, { feedId: routeFeed, query }) {
     view.scrollTop = keepScroll;
     keepScroll = null;
   }
-  firstVisitTour("library", root, [
+  firstVisitTour("library", root, doors ? [
+    { target: ".dr-top", title: t("Carry on"), text: t("What you last played or read waits here. With nothing started yet, it is your next common word.") },
+    { target: ".doors", title: t("What would you like to do?"),
+      text: t("Learn has words and grammar. Watch, Listen and Read have your videos, podcasts, books and webpages. Speak is conversation practice. Your own files and favourites are below them.") },
+    { target: '[data-door="class"].door', title: t("From your class"), text: t("What your teacher shares with you, and your course.") },
+    { target: ".door-chips", title: t("One kind at a time"), text: t("Tap a name to see only that kind.") },
+    { target: "#door-tools", title: t("Filter"), text: t("Show only some of the list, change its order, find a title, or tick several at once.") },
+    { target: "#episodes .dr-state", title: t("Ready to read along?"),
+      text: t("Ready means its words are here to read and tap. If it says Transcribe, press it and Tamkeen writes them down first.") },
+    { target: "#episodes .yt-more", title: t("More options"), text: t("Test yourself, share, mark as finished, keep as a favourite, move or delete.") },
+    { target: "#add-fab", title: t("Add"), text: t("Add something new to learn from.") },
+    { target: ".top-more", anywhere: true, title: t("More"), text: t("Help and sync are in here.") },
+  ] : [
     { target: "#feed-list", title: "What to show",
       text: "Switch between Words, Grammar, podcasts, YouTube videos, webpages, books, audiobooks, reels and your own videos." },
     { target: "#lib-courses", title: "Words and Grammar, for a start",

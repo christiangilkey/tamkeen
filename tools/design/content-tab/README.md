@@ -130,8 +130,21 @@ as in the released web app. Build `mobile/www` first.
 Correction to the inventory above: the plus-on-a-phone icon in the top bar is "Add Tamkeen to your home screen", not
 "Add a word".
 
-New English texts (for `extract.mjs`, not run here): Learn, Speak, From your class, Find a video or paste a link,
-Start with your first 50 words. The prototype's own name in the switch list is not translated.
+## Phase 3: every door, ready to go out (branch content-release, 2026-12-28)
 
-Not as before with the switch on: YouTube's silent previews don't play in the list (its rules want a bigger player
-than a small row has); the channel's round picture isn't in the row.
+`states.mjs` photographs any page as an ordinary user has it (prototype mode off), in any app language, with every state;
+`flow.mjs` walks every door, link, menu and way of adding; `desk.py` does the computer app on a fresh data folder;
+`ready.mjs` is what they share. `browser.mjs` lets nothing out to the internet.
+
+- **Where an item stands with its words** (the owner, 2026-12-28: "its not supper clear which are doiwnlaoderd or not"):
+  one line of one height under every title (`paintState` in `pages/library.js`): a tick and Ready; a Transcribe button; the
+  step with its bar; or Failed with the reason (tap it for all of it). Test is in the row's ⋯ menu, only once the words are there.
+- **"Downloaded"** can only truthfully be said of the sound in the computer app, which keeps the files: there it says "Sound
+  saved on this computer" under Ready. The phones and the web app never keep the sound; they play it from the internet or
+  from the learner's Google Drive. (`has_audio` means a file on the computer in `app/api/episodes.py`, but a copy in Drive in
+  `mobile/src/js/backend.js`.) The words are kept on every device.
+- Somebody with a class or DLI material finds that door first (`doorsFor`); a DLI student gets no common words on top.
+- Translations: `tools/i18n/tr/*/388-content-doors.txt` (machine-made).
+
+Not as before: YouTube's silent previews don't play in the list (its rules want a bigger player than a small row has), and
+the channel's round picture isn't in the row: "More from this channel" is in the row's ⋯ menu.

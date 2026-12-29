@@ -193,7 +193,7 @@ test("every Library kind but Words, Grammar, Conversation, Lessons and DLI says 
   const library = read("web/js/pages/library.js");
   const kinds = library.slice(library.indexOf("const KINDS = ["), library.indexOf("];", library.indexOf("const KINDS = [")));
   const entries = kinds.split(/\n\s*\{ key: /).slice(1);
-  assert.equal(entries.length, 16); // (Grammar, split from Basics on 2026-11-28, the sixteenth) (Favourites, prototype favourites, the fifteenth: the heart marks things, nothing is added there) (Home, the bubble map, a fourteenth: nothing to add there either) (Audiobooks was the tenth; Conversation, which has nothing to add, the eleventh; Lessons, with its own Add button, the twelfth; DLI, a DLI student's own material, the thirteenth)
+  assert.equal(entries.length, 19); // (Watch, Listen and Read, a door's "All", prototype content_doors, the last three) (Grammar, split from Basics on 2026-11-28, the sixteenth) (Favourites, prototype favourites, the fifteenth: the heart marks things, nothing is added there) (Home, the bubble map, a fourteenth: nothing to add there either) (Audiobooks was the tenth; Conversation, which has nothing to add, the eleventh; Lessons, with its own Add button, the twelfth; DLI, a DLI student's own material, the thirteenth)
   for (const e of entries) {
     const key = /^"(\w+)"/.exec(e)[1];
     if (key === "home" || key === "favourites" || key === "courses" || key === "grammar" || key === "conversation" || key === "lessons" || key === "dli") { assert.doesNotMatch(e, /empty:/); continue; }

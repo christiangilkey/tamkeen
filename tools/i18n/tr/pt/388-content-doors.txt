@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Comece com suas primeiras 50 palavras
+b048378e	Aprender
+7a817196	Falar
+ebdb49e1	Da sua turma
+45c6c45a	Encontre um vídeo ou cole um link
+20c7c552	Pronto
+1e3a826a	Som salvo neste computador
+9a38d620	Toque no coração no topo de qualquer coisa que você reproduzir ou ler, e ela fica guardada aqui.
+1157046e	A última coisa que você reproduziu ou leu espera por você aqui. Se ainda não começou nada, é a sua próxima palavra comum.
+7b52603b	O que você quer fazer?
+d59fa88f	Aprender tem palavras e gramática. Assistir, Ouvir e Ler têm seus vídeos, podcasts, livros e páginas da web. Falar é para praticar conversação. Seus arquivos e favoritos ficam mais abaixo.
+1a245ff2	O que seu professor compartilha com você, e o seu curso.
+55e5053d	Um tipo de cada vez
+46708c20	Toque em um nome para ver só esse tipo.
+b7919862	Mostre só uma parte da lista, mude a ordem, encontre um título ou marque vários de uma vez.
+2184b0c4	Pronto para acompanhar lendo?
+6e549084	Pronto quer dizer que as palavras já estão aqui para ler e tocar. Se aparecer Transcrever, toque ali e o Tamkeen escreve as palavras primeiro.
+1cec886b	Teste-se, compartilhe, marque como concluído, guarde nos favoritos, mova ou exclua.
+5f5aaa66	Adicione algo novo para aprender.
+829d1abf	A ajuda e a sincronização ficam aqui.
+3f45278a	Adicione algo com o botão + abaixo.

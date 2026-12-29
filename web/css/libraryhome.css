@@ -158,7 +158,7 @@
 .door-head :is(.btn, button):hover:not(:disabled), .door-head button.on { background: color-mix(in srgb, var(--door-ink) 20%, transparent); }
 .door-head :is(.btn, button):focus-visible { outline: 2px solid var(--door-ink); outline-offset: -4px; }
 :root[dir="rtl"] .door-head .btn svg { transform: scaleX(-1); }
-.as-doors:is([data-kind="audiobooks"], .courses-kind) #door-tools { display: none; } /* (nothing to filter there) */
+.as-doors:is(.shelf-kind, .courses-kind) #door-tools { display: none; } /* (nothing to filter there) */
 .as-doors .door-chips { display: flex; flex-direction: row; gap: var(--s-8); overflow-x: auto; scrollbar-width: none; width: 100%; max-width: 1100px; margin-inline: auto; padding: var(--s-16) var(--s-16) 0; }
 .as-doors .door-chips[hidden] { display: none; }
 .door-chips .lc-chip { border: 1px solid var(--line); color: var(--ink); font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
@@ -166,10 +166,13 @@
 .as-doors:not(.tools-open) .lib-bar, .as-doors.home-kind .lib-bar { display: none; }
 .as-doors:not(.tools-open, .favourites-kind, .lessons-kind) .lib-chips { display: none; }
 .as-doors .lib-bar { position: static; margin: 0 0 var(--s-12); padding: 0; border: 0; }
-.as-doors .lib-head:not(.ab-head) :is(.video-ph, h1, .desc):has(~ *), .as-doors .lib-head .video-ph { display: none; }
+.as-doors .lib-head .video-ph, .plain-head .lib-head:not(.ab-head) :is(h1, .desc), .plain-head .lib-head:not(.ab-head, :has(.row)) { display: none; }
+.plain-head .lib-head .row { margin-top: 0; }
+.as-doors.cards-kind .lib-lessons:not(:has(.lsn-assigned:not([hidden]))) { display: none; } /* (My files with nothing from a teacher: no empty space) */
 .as-doors .episodes.yt-feed { gap: 0 var(--s-32); }
-.as-doors .yt-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-4) var(--s-12); padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
-.as-doors .yt-pic { width: 112px; min-height: 0; }
+.as-doors .yt-card { display: grid; grid-template: "pic info more" 1fr "pic state state" auto / auto minmax(0, 1fr) auto; align-items: start; gap: var(--s-4) var(--s-12); padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
+.as-doors.tools-open .yt-card { grid-template: "sel pic info more" 1fr "sel pic state state" auto / auto auto minmax(0, 1fr) auto; }
+.as-doors .yt-pic { grid-area: pic; width: 112px; min-height: 0; }
 .as-doors .yt-card:is([data-pic="podcast"], [data-pic="audiobook"], [data-pic="audio"]) .yt-pic { width: 64px; aspect-ratio: 1; }
 .as-doors .yt-card:is([data-pic="book"], [data-pic="reel"]) .yt-pic { width: 48px; aspect-ratio: 3 / 4; }
 .as-doors .yt-card:is([data-pic="podcast"], [data-pic="audiobook"], [data-pic="audio"], [data-pic="book"], [data-pic="reel"]) .yt-len { display: none; }
@@ -177,13 +180,28 @@
 .as-doors .yt-pic :is(.yt-len, .watched-pill) { inset-inline-end: var(--s-4); }
 .as-doors .yt-pic .yt-len { bottom: var(--s-8); }
 .as-doors .yt-pic .watched-pill { top: var(--s-4); }
-.as-doors .yt-meta { grid-template-columns: 1fr; }
+.as-doors .yt-meta { grid-area: info; grid-template-columns: minmax(0, 1fr); min-height: 60px; align-content: start; } /* (two lines of title and one below: every row the same) */
+.as-doors .yt-card .sub { margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-doors .yt-chan { display: none; } /* (a row is one thing to press; its channel or show has its own chip above) */
 .as-doors .yt-card .title { font-weight: 600; line-height: var(--lh-head); }
-.as-doors .yt-more { grid-area: 1 / 3; color: var(--ink-2); min-width: 44px; min-height: 44px; }
-.as-doors .yt-actions { grid-column: 1 / -1; padding: 0; }
-.as-doors:not(.tools-open) .yt-card:not(.has-acts) .yt-actions, .as-doors:not(.tools-open) .yt-actions > .sel { display: none; }
-.as-doors .yt-actions .pill:not(.queued, .active, .failed) { display: none; }
+.as-doors .yt-more { grid-area: more; color: var(--ink-2); min-width: 44px; min-height: 44px; }
+.as-doors .yt-actions { display: contents; }
+.as-doors .yt-actions > .sel { grid-area: sel; align-self: center; margin: 0; width: 24px; height: 24px; }
+.as-doors:not(.tools-open) .yt-actions > .sel { display: none; }
+.as-doors .yt-actions > .status { grid-area: state; min-width: 0; }
+/* Where it stands with its words: one place, one height, whatever it says (pages/library.js paintState). */
+.dr-state { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); height: 44px; }
+.ds-say { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; text-align: start; line-height: var(--lh-head); color: var(--ink-2); }
+.ds-say b { display: flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
+.ds-say :is(small, .waiting) { max-width: none; font-size: var(--fs-12); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-say .progress { height: 4px; margin: var(--s-4) 0; }
+.ds-ready i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink); }
+.dr-state button { min-height: 44px; }
+.dr-state .ds-act { flex: 0 1 auto; padding: 0 var(--s-12); white-space: normal; line-height: var(--lh-head); border: 1px solid var(--line); color: var(--teal); font-weight: 600; }
+.ds-say + .ds-act { max-width: 50%; } /* (a long language: the words on the button take two lines) */
+.dr-state button.ds-say { padding: 0; border: 0; background: none; place-content: center stretch; }
+.dr-state .ds-why b { color: var(--danger); }
+.dr-state .ds-stop { flex: none; min-width: 44px; color: var(--ink-2); }
 .as-doors .lib-done-head { margin: var(--s-24) 0 0; }
 .as-doors .lib-done-head:first-child { margin-top: 0; }
 /* The one way to add, at the bottom in thumb reach. */

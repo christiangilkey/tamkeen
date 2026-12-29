@@ -31,6 +31,26 @@ test("a door with nothing for this learner isn't shown (no class, no class door)
   assert.deepEqual(mine.find((d) => d.key === "watch").kinds, ["youtube", "reels", "videos"]);
 });
 
+test("somebody with a class or DLI material finds its door first; the others keep the owner's order", () => {
+  assert.deepEqual(doorsFor((k) => k !== "netflix").map((d) => d.key), ["class", "learn", "watch", "listen", "read", "speak", "files", "saved"]);
+  assert.deepEqual(doorsFor((k) => !["netflix", "dli", "classroom"].includes(k)).map((d) => d.key), ["learn", "watch", "listen", "read", "speak", "files", "saved"]);
+});
+
+// (the owner, 2026-12-28, of the podcasts list: "its not supper clear which are" ready)
+test("as doors, a row says where its words stand in one place of one height, and Test waits for them", () => {
+  const css = read("web/css/libraryhome.css"), paint = library.slice(library.indexOf("function paintState("), library.indexOf("const stopWriting"));
+  assert.match(css, /\.dr-state \{[^}]*height: 44px/);
+  for (const word of ["Ready", "Failed", "Transcribe", "Retry", "Write it here"]) assert.ok(paint.includes(`"${word}"`), word);
+  assert.match(paint, /platform === "desktop" && ep\.has_audio/); // (elsewhere has_audio only means a copy in Google Drive)
+  assert.match(library, /feature\("content_test"\) && ep\.status === "done"/);
+  assert.match(library, /if \(doors && card && !isNetflix\(ep\)\) \{ paintState\(row\); return; \}/);
+});
+
+test("Movies/TV, unfinished, is never offered by a door", () => {
+  assert.match(library, /key: "netflix",[^\n]*when: \(\) => feature\("movies_tv"\)/);
+  assert.match(library, /movies: has\("netflix"\)/);
+});
+
 test("old links show their section under its door", () => {
   assert.equal(doorOf("youtube").key, "watch");
   assert.equal(doorOf("watch").key, "watch");

@@ -14,6 +14,7 @@ import { courseFileUrl } from "../coursecards.js";
 import { knownOf } from "./courseknown.js";
 import { inProgress } from "./continuecard.js";
 import { openModal } from "./modal.js";
+import { isNetflix } from "../netflix.js";
 import { bigCover, doorHref, lineOf } from "../doors.js";
 
 /** One door: its icon, its name, and what is behind it. */
@@ -82,10 +83,11 @@ function wordsBand(w, lang) {
 
 /**
  * Draw the first screen into `box`. `doors`: the learner's doors (doors.js doorsFor), `nameOf(kind)`: a section's name,
- * `lang`: the language being learned, `variety`: the kind of Arabic chosen for Words.
+ * `lang`: the language being learned, `variety`: the kind of Arabic chosen for Words. `dli`: a DLI student's own language
+ * (their start is their course, whose door comes first: no common words on top). `movies`: Movies/TV is there to carry on.
  */
-export async function doorsPage(box, { doors, nameOf, lang, variety = "" }) {
-  const going = await inProgress(3).catch(() => []);
+export async function doorsPage(box, { doors, nameOf, lang, variety = "", dli = false, movies = true }) {
+  const going = (await inProgress(movies ? 3 : 12).catch(() => [])).filter((x) => movies || !isNetflix(x.ep)).slice(0, 3);
   const page = h(`<div class="dr-page"><div class="dr-top"></div><nav class="doors" aria-label="${t("Content")}"></nav></div>`);
   const top = page.querySelector(".dr-top");
   for (const d of doors) page.querySelector(".doors").append(doorLink(d, (d.holds || d.kinds).map(nameOf)));
@@ -97,7 +99,7 @@ export async function doorsPage(box, { doors, nameOf, lang, variety = "" }) {
       also.querySelector("div").append(...going.slice(1).map(alsoRow));
       top.append(also);
     }
-  } else top.classList.add("waiting"); // (the words' place is kept while they arrive, so the doors don't jump)
+  } else if (!dli) top.classList.add("waiting"); // (the words' place is kept while they arrive, so the doors don't jump)
   box.replaceChildren(page);
   const learn = page.querySelector('[data-door="learn"]');
   if (!learn && going.length) return;
@@ -110,7 +112,7 @@ export async function doorsPage(box, { doors, nameOf, lang, variety = "" }) {
   }
   if (!going.length) {
     top.classList.remove("waiting");
-    if (w && w.word) top.append(wordsBand(w, lang)); else top.remove();
+    if (w && w.word && !dli) top.append(wordsBand(w, lang)); else top.remove();
   }
 }
 
@@ -124,7 +126,8 @@ export function mountMore() {
     const box = openModal({ cls: "item-sheet-back", cross: false });
     const list = h(`<div class="is-acts" role="menu"></div>`);
     for (const [sel, ic] of [[".top-help", icon("question", 24)], [".top-refresh", icon("refresh", 24)], [".top-install", ""]]) {
-      const button = bar.querySelector(sel);
+      // (the computer app has no sync button at the top: it was under the side list, so the page's own is pressed)
+      const button = bar.querySelector(sel) || (sel === ".top-refresh" && document.querySelector(".library.as-doors #refresh"));
       if (!button) continue;
       const row = h(`<button type="button" role="menuitem" class="is-act">${ic || button.querySelector("svg")?.outerHTML || ""}<span></span></button>`);
       row.querySelector("span").textContent = button.getAttribute("aria-label") || button.title;

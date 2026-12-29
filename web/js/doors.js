@@ -25,8 +25,10 @@ export const DOORS = [
 export const doorOf = (kind) => DOORS.find((d) => d.kinds.includes(kind) || (d.all && d.key === kind)) || null;
 /** Is `kind` a door's "All"? */
 export const isDoorAll = (kind) => DOORS.some((d) => d.all && d.key === kind);
-/** The doors this learner has: those with at least one section `has(kind)` says is there. */
-export const doorsFor = (has) => DOORS.map((d) => ({ ...d, kinds: d.kinds.filter(has) })).filter((d) => d.kinds.length);
+/** The doors this learner has: those with at least one section `has(kind)` says is there. Somebody with a class (or DLI
+ *  material) finds its door first: it is what they open Content for, and further down it would be off a phone's screen. */
+export const doorsFor = (has) => DOORS.map((d) => ({ ...d, kinds: d.kinds.filter(has) })).filter((d) => d.kinds.length)
+  .sort((a, b) => (b.key === "class") - (a.key === "class"));
 /** Where a door opens: everything in it, or its first section. */
 export const doorHref = (d) => `#/library?show=${d.all ? d.key : d.kinds[0]}`;
 

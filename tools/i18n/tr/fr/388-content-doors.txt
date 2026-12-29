@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Commencez par vos 50 premiers mots
+b048378e	Apprendre
+7a817196	Parler
+ebdb49e1	De votre classe
+45c6c45a	Trouver une vidéo ou coller un lien
+20c7c552	Prêt
+1e3a826a	Son enregistré sur cet ordinateur
+9a38d620	Touchez le cœur en haut de ce que vous écoutez, regardez ou lisez : vous le retrouverez ici.
+1157046e	Ce que vous avez écouté, regardé ou lu en dernier vous attend ici. Si vous n'avez encore rien commencé, c'est votre prochain mot courant.
+7b52603b	Que voulez-vous faire ?
+d59fa88f	Apprendre contient les mots et la grammaire. Regarder, Écouter et Lire contiennent vos vidéos, podcasts, livres et pages web. Parler sert à pratiquer la conversation. Vos fichiers et vos favoris sont plus bas.
+1a245ff2	Ce que votre professeur partage avec vous, et votre cours.
+55e5053d	Un type à la fois
+46708c20	Touchez un nom pour ne voir que ce type.
+b7919862	Affichez une partie de la liste, changez l'ordre, cherchez un titre ou cochez-en plusieurs à la fois.
+2184b0c4	Prêt à lire en même temps ?
+6e549084	Prêt signifie que les mots sont là, à lire et à toucher. Si vous voyez Transcrire, appuyez dessus et Tamkeen les écrit d'abord.
+1cec886b	Testez-vous, partagez, marquez comme terminé, ajoutez aux favoris, déplacez ou supprimez.
+5f5aaa66	Ajoutez quelque chose de nouveau pour apprendre.
+829d1abf	L'aide et la synchronisation sont ici.
+3f45278a	Ajoutez quelque chose avec le bouton + en bas.

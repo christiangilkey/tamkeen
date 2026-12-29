@@ -1,0 +1,22 @@
+# Content as doors: the doors, where an item stands with its words, and the page's guide, 2026-12-28 (machine-made)
+af741c28	Magsimula sa unang 50 salita mo
+b048378e	Matuto
+7a817196	Magsalita
+ebdb49e1	Mula sa klase mo
+45c6c45a	Maghanap ng video o mag-paste ng link
+20c7c552	Handa na
+1e3a826a	Naka-save ang tunog sa computer na ito
+9a38d620	I-tap ang puso sa itaas ng anumang pinapatugtog o binabasa mo, at itatago ito rito.
+1157046e	Naghihintay dito ang huli mong pinatugtog o binasa. Kung wala ka pang nasisimulan, ang susunod mong karaniwang salita ang makikita rito.
+7b52603b	Ano ang gusto mong gawin?
+d59fa88f	Nasa Matuto ang mga salita at grammar. Nasa Panoorin, Pakinggan at Basahin ang mga video, podcast, libro at webpage mo. Ang Magsalita ay pagsasanay sa usapan. Nasa ibaba ang mga sarili mong file at paborito.
+1a245ff2	Ang ibinabahagi sa iyo ng guro mo, at ang kurso mo.
+55e5053d	Isang uri sa bawat pagkakataon
+46708c20	I-tap ang isang pangalan para iyon lang ang makita.
+b7919862	Ipakita ang ilan lang sa listahan, baguhin ang ayos, maghanap ng pamagat, o markahan ang ilan nang sabay.
+2184b0c4	Handa na bang basahin?
+6e549084	Ang Handa na ay nangangahulugang narito na ang mga salita para basahin at i-tap. Kung I-transcribe ang nakasulat, pindutin ito at isusulat muna ng Tamkeen ang mga salita.
+1cec886b	Subukin ang sarili, ibahagi, markahang tapos na, gawing paborito, ilipat o burahin.
+5f5aaa66	Magdagdag ng bagong mapag-aaralan.
+829d1abf	Nandito ang tulong at pag-sync.
+3f45278a	Magdagdag ng kahit ano gamit ang + na button sa ibaba.

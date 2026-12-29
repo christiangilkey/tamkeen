@@ -1,5 +1,5 @@
 // A hidden Edge for the Content tab mock-ups: opens one page at a time and photographs it. Every request for ORIGIN is
-// answered from the folders in `roots` (no server is started). Always end with close(): it shuts the browser itself.
+// answered from the folders in `roots` (no server is started) and nothing else gets out: any other address answers 404. Always end with close(): it shuts the browser itself.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -12,7 +12,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
   ".md": "text/markdown", ".wasm": "application/wasm", ".txt": "text/plain" };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function openBrowser(roots) {
+/** `through`: an address let through as it is (the computer app's own server, desk.mjs). */
+export async function openBrowser(roots, through = "") {
   const port = 9300 + Math.floor(Math.random() * 500);
   const profile = mkdtempSync(join(tmpdir(), "tk-content-"));
   const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
@@ -34,18 +35,22 @@ export async function openBrowser(roots) {
     if (m.method === "Runtime.exceptionThrown") logs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     if (m.method !== "Fetch.requestPaused") return;
     const url = new URL(m.params.request.url);
+    if (through && url.origin === through) { send("Fetch.continueRequest", { requestId: m.params.requestId }).catch(() => {}); return; }
     let path = decodeURIComponent(url.pathname);
+    const ours = url.origin === ORIGIN || url.hostname === "i.ytimg.com" || /^(christiangilkey\.github\.io|learntamkeen\.com)$/.test(url.hostname);
     if (url.hostname === "i.ytimg.com") path = `/test-art/${path.split("/")[2]}.svg`; // (a video's picture: ours, by its made-up id)
+    const site = url.origin !== ORIGIN && /(?:^|\/)(course|grammar|lexicon|books|audiobooks)\/.*$/.exec(path); // (the app's own downloads: ours, from docs/)
+    if (site) path = `/${site[0].replace(/^\//, "")}`;
     if (path.endsWith("/")) path += "index.html";
-    const file = roots.map((r) => join(r, path)).find((f) => existsSync(f) && statSync(f).isFile());
-    const headers = [{ name: "Cache-Control", value: "no-store" }];
+    const file = !ours ? null : roots.map((r) => join(r, path)).find((f) => existsSync(f) && statSync(f).isFile());
+    const headers = [{ name: "Cache-Control", value: "no-store" }, { name: "Access-Control-Allow-Origin", value: "*" }];
     if (file) headers.push({ name: "Content-Type", value: TYPES[extname(file)] || "application/octet-stream" });
     send("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: file ? 200 : 404, responseHeaders: headers,
       body: file ? readFileSync(file).toString("base64") : "" }).catch(() => {});
   });
   await send("Runtime.enable");
   await send("Page.enable");
-  await send("Fetch.enable", { patterns: [{ urlPattern: `${ORIGIN}/*` }, { urlPattern: "https://i.ytimg.com/*" }] });
+  await send("Fetch.enable", { patterns: [{ urlPattern: "http://*" }, { urlPattern: "https://*" }] });
   return {
     send, logs,
     size: (width, height, mobile = true, scale = 2) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile }),
