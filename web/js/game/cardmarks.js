@@ -72,6 +72,8 @@ const STYLE = `
 /* on the stone between the picture and the card: Cancel, and for a strong attack Skip flashcard (adventure-ui.js, battlecard.js) */
 .live-wrap.stone.stone.stone.stone > :is(.card-cancel, .adv-leave):is(button, button:hover:not(:disabled)) { position: absolute; z-index: 8; left: calc(var(--dock-x) + 2 * var(--st)); right: auto; top: var(--dock-y); width: calc(36 * var(--st)); max-width: none; height: calc(11 * var(--st)); min-height: 0; padding: 0 2px; font-family: var(--fun-font); font-variant-ligatures: none; line-height: 1; white-space: nowrap; }
 .live-wrap.stone.stone.stone.stone > .adv-leave:is(button, button:hover:not(:disabled)) { left: calc(var(--dock-x) + 41 * var(--st)); width: calc(47 * var(--st)); padding-top: var(--st); display: grid; align-content: center; justify-items: center; gap: 0; }
+.live-wrap.stone.stone.stone.stone > .card-cancel:is(button, button:hover:not(:disabled)):dir(rtl) { left: calc(var(--dock-x) + var(--dock-w) - 38 * var(--st)); }
+.live-wrap.stone.stone.stone.stone > .adv-leave:is(button, button:hover:not(:disabled)):dir(rtl) { left: calc(var(--dock-x) + var(--dock-w) - 88 * var(--st)); }
 .live-wrap.stone.stone.stone.stone > :is(.card-cancel, .adv-leave)[hidden] { display: none; }
 .live-wrap > .adv-leave small { font-size: 0.8em; line-height: 1; font-weight: 400; color: #c7dcd0; }
 .live-wrap > :is(.card-cancel, .adv-leave)::after { content: ""; position: absolute; inset: -8px 0; }

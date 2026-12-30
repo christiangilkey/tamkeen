@@ -10,6 +10,7 @@ import { t as tr } from "../i18n.js";
 
 const C = { ink: "#2e222f", rim: "#625565", gold: "#f9c22b", white: "#ffffff", chalk: "#c7dcd0" };
 const FACE = "Pixelify Sans, monospace";
+const ARABIC = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/; // (its own font: the pixel one has none of its letters)
 /** World px: how wide a line may be before it goes on in the next one; the gap to what it stands by. */
 const LINE_W = 118, GAP = 4;
 /** World px another way must be nearer by before the full sign goes over to it. */
@@ -33,7 +34,7 @@ export function nearestWay(ways, me, last = null) {
  * to stay clear of, `last` Map id -> the place it had. Returns [{id, full, x, y, w, h, at}], the nearest first.
  */
 export function placeSigns({ ways, nearest, me, view, keep = [], last = new Map() }) {
-  const taken = [{ x: me.x - 20, y: me.y - 40, w: 40, h: 44, k: 8 }, ...keep.map((o) => ({ ...o, k: 3 }))], out = []; // (`k`: how much it matters)
+  const taken = [{ x: me.x - 20, y: me.y - 40, w: 40, h: 44, k: 8 }, ...keep.map((o) => ({ ...o, k: 12 }))], out = []; // (`k`: how much it matters; the little map lies over the picture)
   const body = (w) => ({ x: w.x - 20, y: w.y - 54, w: 40, h: 60 });
   for (const w of [...ways].sort((a, b) => (b === nearest) - (a === nearest))) {
     const full = w === nearest, { w: W, h: H } = full ? w.full : w.small, b = body(w);
@@ -56,8 +57,10 @@ export function placeSigns({ ways, nearest, me, view, keep = [], last = new Map(
   return out;
 }
 
-/** `text` in lines no wider than `wide` (g's font is set); one word too long stays whole on its line. */
+/** `text` in lines no wider than `wide` (g's font is set), broken at its " · " first; one word too long stays whole on its line. */
 export function wrap(g, text, wide) {
+  const parts = String(text).split(" · ");
+  if (parts.length > 1 && g.measureText(text).width > wide) return parts.flatMap((x) => wrap(g, x, wide));
   const out = [];
   for (const word of String(text).split(" ")) {
     const line = out.length ? `${out[out.length - 1]} ${word}` : word;
@@ -76,11 +79,12 @@ function linesOf(g, L, icon) {
   if (made && made.icon === !!icon) return made;
   const first = { text: L.title, font: L.ar ? `20px ${arFont}` : L.word ? `17px ${FACE}` : `14px ${FACE}`, h: L.ar ? 22 : L.word ? 18 : 15, color: C.white };
   const full = [first], small = { ...first, ...(L.ar ? { font: `16px ${arFont}`, h: 18 } : { font: `12px ${FACE}`, h: 13 }) };
-  const add = (text, color) => { g.font = `12px ${FACE}`; for (const line of wrap(g, text, LINE_W)) full.push({ text: line, font: g.font, h: 13, color }); };
-  if (L.sub) add(L.sub, C.chalk);
+  const plain = (text) => (ARABIC.test(text) ? { font: `14px ${arFont}`, h: 17 } : { font: `12px ${FACE}`, h: 13 });
+  const add = (text, color) => { const p = plain(text); g.font = p.font; for (const line of wrap(g, text, LINE_W)) full.push({ text: line, ...p, color }); };
+  if (L.sub && L.sub !== L.title) add(L.sub, C.chalk);
   if (L.name) add(L.name, C.white);
   const chests = L.chests ? (L.chests === 1 ? tr("1 chest") : tr("{0} chests", L.chests)) : "";
-  if (chests || L.element) full.push({ text: chests, font: `12px ${FACE}`, h: 14, color: C.gold, icon: L.element || null });
+  if (chests || L.element) { const p = plain(chests); full.push({ text: chests, ...p, h: Math.max(14, p.h), color: C.gold, icon: L.element || null }); }
   const size = (list) => { let w = 0, h = 4; for (const l of list) { g.font = l.font; l.w = g.measureText(l.text).width + (l.icon ? 14 : 0); w = Math.max(w, l.w); h += l.h; } return { w: Math.ceil(w) + 10, h }; };
   const m = { icon: !!icon, full, small: [small], fullSize: size(full), smallSize: size([small]) };
   if (typeof document === "undefined" || !document.fonts || document.fonts.check(`12px ${FACE.split(",")[0]}`)) { if (cut.size > 40) cut.clear(); cut.set(L, m); }
@@ -97,7 +101,7 @@ export function drawSigns(g, v, now, want, map = null) {
   const view = { x: -T.e / T.a, y: -T.f / T.d, w: g.canvas.width / T.a, h: g.canvas.height / T.d };
   const seen = (t) => t.x > view.x - 10 && t.x < view.x + view.w + 10 && t.y > view.y && t.y < view.y + view.h + 40;
   const things = adv.things.filter((t) => t.label && !t.open && !t.hidden && seen(t));
-  if (!things.length) return;
+  if (!things.length || adv.things.some((t) => t.label && t.open)) return; // (one is walked into, or its seals break: no more to choose)
   g.save();
   const ways = things.map((t) => { const L = linesOf(g, t.label, t.label.element); return { id: `${t.id}:${Math.round(t.x)}`, x: t.x, y: t.y, L, full: L.fullSize, small: L.smallSize }; });
   const nearest = nearestWay(ways, v.me, lastNear);

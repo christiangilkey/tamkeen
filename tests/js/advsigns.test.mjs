@@ -50,5 +50,6 @@ test("three seals break one after the other, then the door opens", () => {
 test("a long line goes on in the next one, whole", () => {
   const g = { measureText: (s) => ({ width: s.length * 6 }) };
   assert.deepEqual(wrap(g, "You can't see where it leads", 118), ["You can't see where", "it leads"]);
+  assert.deepEqual(wrap(g, "Secret place · 1 flashcard", 118), ["Secret place", "1 flashcard"]);
   assert.deepEqual(wrap(g, "Geheimnisumwobenheitswort", 60), ["Geheimnisumwobenheitswort"]);
 });
