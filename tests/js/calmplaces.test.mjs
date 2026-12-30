@@ -49,7 +49,8 @@ for (const id of IDS) {
       Object.assign(me(a), { x: z.x, y: z.y2 + 24 }); run(a, 8); assert.equal(a.place.state, "open", "it waits"); assert.equal(AB.view(a).adv.near.kind, "enter");
       const ev = [];
       if (by === "button") ev.push(...AB.usePlaceThing(a, way(a).id)); else for (let k = 0; k < 200 && a.place.state === "open"; k++) { AB.input(a, by === "stick" ? { move: { x: 0, y: -1 } } : k ? {} : { goTo: { x: z.x, y: z.y } }); ev.push(...AB.step(a, DT)); }
-      assert.equal(a.place.state, "enter", by); AB.view(a); run(a, PL.CALM[id].ends - 0.6, ev); assert.equal(a.over, false); run(a, 0.7, ev);
+      if (by === "button") for (let k = 0; k < 90 && a.place.state === "open"; k++) ev.push(...AB.step(a, DT));
+      assert.equal(a.place.state, "enter", by); AB.view(a); run(a, 0.8, ev); assert.equal(a.over, false); run(a, 2.4, ev);
       assert.ok(a.over && AB.result(a).won); assert.equal(ev.filter((e) => e.kind === "over" || e.kind === "end").length <= 1, true); assert.ok(!ev.some((e) => e.kind === "guardian")); AB.view(a);
     }
   });

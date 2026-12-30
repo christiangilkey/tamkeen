@@ -9,6 +9,7 @@ import { eye as stairEye } from "./bossplace-stair.js";
 import { EXITS } from "./bossplace-exits.js";
 import { eye as seaEye } from "./bossplace-tide.js";
 import { eye as breachEye } from "./bossplace-breach.js";
+import { ARCH } from "./bossplace-ways.js";
 import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
@@ -108,6 +109,7 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && p.mid && !p.down && v.me && p.state === "climb") v.me = { ...v.me, moving: p.t < 0.75, speed: 70 };
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };
+    if (p && p.march && p.march.k > 0) v.adv.things = [...v.adv.things, { id: -9, kind: "way_front", x: p.way.x + ARCH.dx, y: p.way.y, sortY: p.way.y + 1 }]; // (in the opening: the arch is before it)
     if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)
     if (p && p.state === "enter" && (p.enter === "fall" || p.enter === "lamp") && p.down && p.t < ENTER.land && v.me && !still()) {
       v.me = { ...v.me, air: { t: 0.5 + (0.5 * (p.t - ENTER.drop)) / (ENTER.land - ENTER.drop), rise: 0.5, h: 90 } };

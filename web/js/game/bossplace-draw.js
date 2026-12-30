@@ -14,7 +14,7 @@ import { grabbed } from "./bossplace-grab.js";
 import { drawStairs, stairFiles } from "./bossplace-stair-draw.js"; // (prototypes ice_stairs, lava_stairs)
 import { coolFiles, cooling } from "./bossplace-cool-draw.js";
 import { EXITS } from "./bossplace-exits.js";
-import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
+import { FROMS, OUTS, OVERS, WAYS, archFront, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
 
 const INK = "#2e222f", DARK = "#3e3546", STONE = "#625565", LIT = "#7f708a", PALE = "#9babb2", SKY = "#8fd3ff", BLUE = "#4d9be6", ROSE = "#f68181", VIOLET = "#a884f3", GOLD = "#f9c22b", WOOD = "#966c6c", WOODHI = "#ab947a", WOODLO = "#694f62", SAND = "#fdcbb0", TEAL = "#30e1b9";
 const R = Math.round, TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -96,6 +96,7 @@ const OUT = {
   },
 };
 const THINGS = {
+  way_front: (g, t, now, want) => archFront(g, R(t.x), R(t.y), now, want), // (the arch before whoever is in it)
   way_out: (g, t, now, want, more) => !/_stairs$/.test(t.look || "") && (OUT[t.look] || OUTS[t.look] || OUT.crystal_steps)(g, t, now, want, more),
   rest_fire(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), img = want("adventure/things/camp_fire.png"), rested = more && more.adv && more.adv.place && more.adv.place.rested;
@@ -144,7 +145,7 @@ export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.cooling) cooling(g, p.cooling, now, want); // (prototype lava_stairs)
   if (p && p.stair) drawStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) { stairFiles(p.stairSoon).forEach(want); if (EXITS[p.stairSoon].cools) coolFiles().forEach(want); } // (its pictures are ready before the wall breaks)
-  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall") mouthLight(g, p.mouth, now); }
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes
