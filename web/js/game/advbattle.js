@@ -76,6 +76,8 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const PICK_KEEP = 600;      // px: a foe the player tapped stays the one aimed at while it is this near (adventure_target)
 const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapped foe is drawn again, as it moves
+/** A tap on a foe this large (px) from this near walks to the spot tapped, not to its middle: the bosses, the mini bosses. */
+export const BIG_FOE = 64, BIG_NEAR = 90;
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
@@ -2087,7 +2089,7 @@ export function input(a, cmd = {}) {
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
   if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
-  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
+  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; const big = (statsOf(tapped).size || 32) >= BIG_FOE && m && dist(m, tapped) <= BIG_NEAR; a.followAt = big ? Infinity : -1; if (!big) cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; } // (a big one fills half the picture: from close by the walk goes to the very spot tapped, from far off to it as ever. Walking to its middle, every tap round it left the creature where it stood: Chris's freeze in El Testigo's fight, 2026-12-30)
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }

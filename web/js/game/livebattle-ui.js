@@ -71,7 +71,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { windowWatch } from "./safewindow.js";
-import { mapTap } from "./bigmap.js";
+import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.js";
@@ -1511,7 +1511,7 @@ export function runLiveBattle(setup, vocab) {
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
   const mini = $(".lb-mini");
   const miniCtx = mini.getContext("2d");
-  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
+  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, picture: canvas, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
   const MINI = 2; // canvas px per tile
   // Adventure's floors (prototype adv_floors, advfloors.js): an area with floors is one tall sheet, floor under floor
   // with a band of wall between. The window and the minimap keep to the floor the creature is on (`floorNow`: its rows,
@@ -1530,10 +1530,17 @@ export function runLiveBattle(setup, vocab) {
     return boxNow;
   };
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
+  /** Something under the small map that the player must see or press: their creature, or a thing to use (bigmap.js). */
+  let mapGives = false;
+  function underMap() {
+    const box = bigMap && bigMap.box(); if (!box || !ADV || !v.adv) return false;
+    const view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, on = (q) => mapUnder(q, box, view, mapGives ? 6 : 0);
+    return on(v.me) || (v.adv.things || []).some((q) => !q.secret && !q.hidden && !q.open && !q.gone && on(q));
+  }
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
-    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle"); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
-    if (bigMap) bigMap.frame(show); else mini.hidden = !show;
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && ((v.adv.place && v.adv.place.room && (bigMap || v.adv.place.room.id === "isle")) || (bigMap && v.adv.guardian != null && (v.adv.foes || []).some((f) => f.id === v.adv.guardian && !f.leaving)))); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
+    if (bigMap) { mapGives = underMap(); bigMap.frame(show, { fight: !!v.adv && v.adv.engaged != null, gives: mapGives }); } else mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
       miniBase = document.createElement("canvas");
@@ -3690,6 +3697,16 @@ export function runLiveBattle(setup, vocab) {
     }
     return best;
   }
+  /** A thing to use under a tap (a stone to read, a chest): it goes before the foe whose arm lies over it. The spot at its foot, or null. */
+  function thingAt(p) {
+    let best = null, bd = Infinity;
+    for (const q of (v && v.adv && v.adv.things) || []) {
+      if (q.secret || q.hidden || q.open || q.gone || q.heard || Math.abs(p.x - q.x) > 28 || p.y > q.y + 12 || p.y < q.y - 40) continue;
+      const d = Math.hypot(p.x - q.x, p.y - (q.y - 14));
+      if (d < bd) { bd = d; best = { x: q.x, y: q.y + 10 }; }
+    }
+    return best;
+  }
   canvas.addEventListener("pointerdown", (e) => {
     if (AIMING && b.aiming && !paused()) { // the aim moment: point it; letting go fires
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -3717,9 +3734,10 @@ export function runLiveBattle(setup, vocab) {
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
     if (walkTip) walkTip.walked(false);
     target = clampWorld(toWorld(e));
-    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
+    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target), thing = tapped != null ? thingAt(target) : null;
+    if (thing) { target = thing; pointer.focus = true; } // (its foot, not the spot under a resting finger; a real drag walks on)
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
-    else if (tapped != null) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
+    else if (tapped != null && !thing) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
     else E.input(b, { goTo: target });
     e.preventDefault();
   });
