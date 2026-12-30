@@ -223,7 +223,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     }
     const W = Math.floor(w / st), H = Math.floor((h + 2) / st) - inset[0] - inset[1];
     const turn = el.querySelector(".lbq-turn"), now = nowOf();
-    L = layoutOf(W, H, { now, wide: isWide(w, h), jump: has(".adv-jump.bar"), aim: has(".lb-aimtog"), pause: el.dataset.pause !== "no", boss: state.boss, turn: turn && turn.classList.contains("foe") ? "foe" : "me", hints: now === "choice" && [...el.querySelectorAll(".lbq-hint")].some((b) => !b.hidden) });
+    L = layoutOf(W, H, { now, count: el.classList.contains("rp-count"), wide: isWide(w, h), jump: has(".adv-jump.bar"), aim: has(".lb-aimtog"), pause: el.dataset.pause !== "no", boss: state.boss, turn: turn && turn.classList.contains("foe") ? "foe" : "me", hints: now === "choice" && [...el.querySelectorAll(".lbq-hint")].some((b) => !b.hidden) });
     A = fitted(inArt(L, st / art));
     const M = rtl ? mirrored(A) : A, down = Math.round((inset[0] * st) / art);
     el.dataset.stone = now;
@@ -279,7 +279,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   const watch = new MutationObserver(() => { const k = shape(); if (k !== key) { key = k; lay(true); } });
   watch.observe(el, { attributes: true, attributeFilter: ["class"] });
   /** (the end card is up: the wall behind it stays as it was, whatever the battle takes away) */
-  const shape = () => (has(".lb-end") ? key : `${nowOf()}|${has(".adv-jump.bar")}|${has(".lb-aimtog")}|${state.boss}|${el.dataset.pause || ""}|${el.querySelector(".lbq-turn.foe") ? "foe" : ""}|${el.querySelector(".lbq") ? 1 : 0}`);
+  const shape = () => (has(".lb-end") ? key : `${nowOf()}|${el.classList.contains("rp-count")}|${has(".adv-jump.bar")}|${has(".lb-aimtog")}|${state.boss}|${el.dataset.pause || ""}|${el.querySelector(".lbq-turn.foe") ? "foe" : ""}|${el.querySelector(".lbq") ? 1 : 0}`);
   let beat = -1;
   return {
     lay, paint, dress, again: () => lay(true),

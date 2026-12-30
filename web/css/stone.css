@@ -61,7 +61,7 @@
 .live-wrap.stone.stone.stone .lb-arena > .lb-ground { position: absolute; z-index: 3; left: auto; inset-inline-start: calc(3 * var(--st)); bottom: calc(3 * var(--st)); box-sizing: border-box; width: auto; max-width: calc(100% - 6 * var(--st)); height: calc(8 * var(--st)); padding: 0 var(--s-4); justify-content: flex-start;
   border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; font-size: var(--fs-14); font-weight: 600; line-height: 1; color: var(--st-ink); }
 .live-wrap.stone.stone.stone .lb-arena > .lb-ground:is(.none, :empty) { display: none; }
-.live-wrap.stone.stone.stone .lb-arena > .lb-ground::after { content: ""; position: absolute; inset: 50% auto auto 0; min-width: 44px; width: 100%; height: 44px; translate: 0 -50%; }
+.live-wrap.stone.stone.stone .lb-arena > :is(.lb-ground, .lb-banner, .lb-combo, .lb-walk, .adv-say, .lb-floats) { pointer-events: none; } /* (in the window only the item's square and the small map take a tap: everywhere else it walks) */
 .live-wrap.stone.stone.stone .lb-ground .lb-ground-in { display: flex; align-items: center; gap: var(--s-4); white-space: nowrap; overflow: visible; }
 .live-wrap.stone.stone.stone .lb-ground .lb-ground-in > :not(:last-child) { margin: 0; }
 .live-wrap.stone.stone.stone .lb-ground .lb-swatch { box-sizing: border-box; width: calc(4 * var(--st)); height: calc(4 * var(--st)); border-radius: 0; }
@@ -111,7 +111,7 @@
 .live-wrap.stone.stone.stone .adv-foot > .adv-sack:active { transform: none; border-image-source: var(--sp-tablet-pressed-near); }
 /* the thing beside the creature (a chest, a cage, a door): its button lies in the vine's place, never over the game; what it does, over what it asks */
 .live-wrap.stone.stone.stone > .adv-act:is(button, button:hover:not(:disabled)) { position: absolute; z-index: 5; left: var(--frieze-x); top: var(--frieze-y); right: auto; box-sizing: border-box; width: var(--frieze-w); max-width: none; height: var(--frieze-h); min-height: 0; padding: 0 var(--s-8); transform: none; border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-raised-near) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; border-radius: 0; clip-path: none; background: none; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.15; white-space: nowrap; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-.live-wrap.stone.stone.stone > .adv-act[hidden], .live-wrap.stone.stone.stone:not([data-stone="fight"]) > .adv-act, .live-wrap.stone.stone.stone[data-told] > .adv-act, .live-wrap.stone.stone.stone.over > .adv-act { display: none !important; }
+.live-wrap.stone.stone.stone > .adv-act[hidden], .live-wrap.stone.stone.stone:not([data-stone="fight"]) > .adv-act, .live-wrap.stone.stone.stone.over > .adv-act { display: none !important; }
 .live-wrap.stone.stone.stone > .adv-act > span { display: block; max-width: 100%; line-height: 1.1; }
 .live-wrap.stone.stone.stone > .adv-act .adv-i { height: 10px; background-position: 0 -1px; vertical-align: -1px; }
 .live-wrap.stone.stone.stone > .adv-act > .adv-price { font-size: .86em; }
@@ -122,10 +122,10 @@
 .live-wrap.stone.stone.stone > .adv-act.cant { color: var(--st-quiet); }
 .live-wrap.stone.stone.stone > .adv-act.short { animation: adv-short-slot .36s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .live-wrap.stone.stone.stone > .adv-act.short { animation: none; } }
-/* the relic: as small as the ground's square, in the other corner; to the thumb 44 px */
+/* the relic: as small as the ground's square, in the other corner; it takes what one sees and 4 px round it */
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic:is(button, button:hover:not(:disabled)) { top: auto; right: auto; inset-inline-end: calc(3 * var(--st)); bottom: calc(3 * var(--st)); box-sizing: border-box; width: calc(8 * var(--st)); height: calc(8 * var(--st)); min-height: 0; padding: 0; }
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic[hidden] { display: none; }
-.live-wrap.stone.stone.stone .adv-relic::after { content: ""; position: absolute; inset: calc(50% - 22px); width: 44px; height: 44px; }
+.live-wrap.stone.stone.stone .adv-relic::after { content: ""; position: absolute; inset: calc(0px - var(--s-8)); clip-path: inset(var(--s-4)); }
 .live-wrap.stone.stone.stone .adv-relic-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .live-wrap.stone.stone.stone .adv-relic-ico { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%; display: grid; place-items: center; }
 .live-wrap.stone.stone.stone .adv-relic-ico .ab-frame { display: none; }

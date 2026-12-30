@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Karteikarte auslassen
+c8520e95	Finale:
+efcdc173	1 Karteikarte
+4fd559b9	Finale · Schlag {0} von {1}
+dc38fc3c	Finale
+1d19b024	Schwerer Angriff: {0}
+ac2a7f17	Es brennt! {0} trägt das Feuer zu den Gegnern in der Nähe.
+36a4a094	Durchnässt! {0} spritzt die Gegner in der Nähe nass.
+bbd4407e	Voller Wurzeln! {0} trägt sie zu den Gegnern in der Nähe.
+4ec815d4	Voller Funken! {0} trägt sie zu den Gegnern in der Nähe.
+6ea14e02	Voller Staub! {0} trägt ihn zu den Gegnern in der Nähe.
+fe870a9a	Voller Öl! {0} trägt es zu den Gegnern in der Nähe.
+17d2845d	Öl und Feuer: {0} lässt es in Flammen aufgehen.
+08e88de4	Wasser und Funken: {0} betäubt den Gegner.
+f5d5a4cd	Wasser und Feuer: {0} macht Dampf, und Gegner darin treffen nicht.
+852be94b	Jede Attacke bringt 1 Karteikarte.
+5d9d79d9	Erschöpft! 1 Karteikarte besiegt ihn.
+5da78361	Letzter Finalschlag: 1 Karteikarte.
+1701b81c	Erschöpft! {0} Finalschläge, je 1 Karteikarte.
+f5da60da	Angriffe sind frei. Schwäche ihn bis zur Marke, dann besiegt ihn 1 Karteikarte.
+2b27211a	Einen Angriff antippen ist frei. Gedrückt halten bringt 1 Karteikarte und trifft doppelt so hart.
+5c73cf3c	Gewusst oder nicht: Die Attacke wirkt genauso.
+8d3fb957	doppelt so hart
+a5214460	normaler Treffer
+3a5e284d	Deckung, Heilung, Verstärkung, Truhen und Fundstücke bringen je 1 Karteikarte. Den Boss zu wecken braucht {0}.
+0d10e908	Ein Gegner, der bis zur Marke an seinem Lebensbalken geschwächt ist, braucht ein Finale: 1 Karteikarte. Ein Boss braucht jedes Mal {0} davon, je 1 Karteikarte.
+f26dba35	Öffnen · {0} Buchstaben + 1 Karteikarte
+6e4ff117	Öffnen · 1 Karteikarte
+d4dacd98	Hilf {0} beim Erinnern · 1 Karteikarte
+13205b2a	Truhe öffnen
+2ed252fc	{0} beim Erinnern helfen
+f7c097be	Wortschrein
+2c7267b7	Versiegelte Tür
+78aceee8	Am Stand
