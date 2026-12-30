@@ -69,7 +69,7 @@ export { newBook, cleanBook as cleanAdventure, recordRun, joinBooks } from "./ad
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 
 // ---------- the run across areas (phase 2) ----------
-// A run: camp -> area -> Waystone and its guardian -> "Switch your words?" -> two doors -> the next area ... -> the
+// A run: camp -> area -> Waystone and its guardian -> "Change words" -> two doors -> the next area ... -> the
 // Archive (the plan, 3). The run is saved at every Waystone (game save `advRun`, a few hundred bytes; the plan, 10): an
 // area left in the middle goes back to the last Waystone. The fog clock (`minutes`) and the areas cleared carry on, so
 // the fog keeps thickening across the run, as in Risk of Rain 2.
