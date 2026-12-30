@@ -657,7 +657,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
         (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
       }
       plan = next; onto = g; if (AQUA) AQUA.of(plan); job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
-      if (!SOFT.has(map)) SOFT.set(map, { tide, tideSoon, sea, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
+      if (!SOFT.has(map)) SOFT.set(map, { tide, tideSoon, tideGone, sea, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
       if (map.high && !SOFT.has(map.high)) SOFT.set(map.high, SOFT.get(map)); // (the hills' drawer knows the hills alone)
       return true;
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
@@ -826,6 +826,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   }
   function* tidePlan(tiles, under) { const wet = yield* planning({ ...map, tiles, under }, BM, calm); wet.seed = plan.seed; return textures(wet) ? wet : null; }
   /** The tide's next water, while its foam still runs (new water only): made ahead, a few ms a frame. */
+  function tideGone(ctx, now, view) { if (AQUA && plan && !broken) AQUA.gone(ctx, now, view); }
   function tideSoon(low, now, view) { if (AQUA && plan && !broken) AQUA.soon(low, now, view, tidePlan); }
   /** The sea over a way that lies bare for a while (seacover.js); null: not this one's to draw. */
   function sea(ctx, w, now, view) {
