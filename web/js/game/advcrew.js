@@ -104,7 +104,7 @@ export function begin(a, seed, api) {
   } finally { a.rand = own; }
 }
 function join(a, id, at) {
-  const c = { kind: id, x: at.x - 6, y: at.y + 2, face: -1, go: null, at: null, state: "follow", t: 0, foe: null, nextAt: a.inst.time + 1.5, winded: 0, hold: 0, hop: null, zone: 0, v: 0, gait: newGait(-1) };
+  const c = { kind: id, x: at.x - 6, y: at.y + 2, face: -1, go: null, at: null, state: "follow", t: 0, foe: null, nextAt: a.inst.time + 1.5, winded: 0, hold: 0, hop: null, zone: 0, lag: 0, v: 0, gait: newGait(-1) };
   a.crew.push(c);
   return c;
 }
@@ -156,6 +156,7 @@ export function tick(a, h, events, api) {
   a.crewFx = a.crewFx.filter((x) => now < x.until);
   if (!a.crew.length || m.fainted) return;
   trailTick(a, m, h);
+  order(a);
   const foe = api.shielded() ? null : target(a, api);
   for (const c of a.crew) {
     const x = c.x, y = c.y;
@@ -187,6 +188,7 @@ function trailTick(a, m, h) {
   const tr = a.trail, last = tr.list[tr.list.length - 1];
   const gone = tr.me ? dist(tr.me, m) : 0; // (how fast the creature goes, smoothed: its Muffles keep that pace)
   if (h > 0) tr.v = (tr.v || 0) + ((gone > 30 ? 0 : gone / h) - (tr.v || 0)) * (1 - Math.exp(-h / 0.15));
+  tr.to = gone > 0 && gone <= 30 ? { x: (m.x - tr.me.x) / gone, y: (m.y - tr.me.y) / gone } : null; // (the way it goes now)
   tr.me = { x: m.x, y: m.y };
   if (last && dist(last, m) > 90) {
     tr.list.length = 0;
@@ -207,13 +209,25 @@ function wear(a, c, f, events, api) {
   const K = KINDS[c.kind], dmg = Math.min(f.max * (f.guardian ? K.guardShare : K.share), f.hp - floorOfFoe(f));
   if (dmg > 0) api.hurt(f, dmg, events, { crew: c.kind, from: { x: c.x, y: c.y } });
 }
-/** The Muffle walking before `c`: the kind that keeps closer to you (the one that joined first, when they are alike). */
-function before(a, c) {
-  const i = a.crew.indexOf(c), g = KINDS[c.kind].gap;
-  return a.crew.find((o, k) => o !== c && (KINDS[o.kind].gap < g || (KINDS[o.kind].gap === g && k < i))) || null;
+/** Who walks first behind you, then who: the kind that keeps closer; once you have walked back through them, whoever is nearer to
+ * you now, so that they never have to pass through each other. */
+function order(a) {
+  const key = (c) => KINDS[c.kind].gap, L = (a.crewOrder || []).filter((c) => a.crew.includes(c));
+  for (const c of a.crew) if (!L.includes(c)) { const at = L.findIndex((o) => key(o) > key(c)); L.splice(at < 0 ? L.length : at, 0, c); }
+  for (let i = 1; i < L.length; i++) {
+    const p = L[i - 1], c = L[i];
+    if (p.state === "follow" && c.state === "follow" && !p.hop && !c.hop && c.lag + 12 < p.lag) { L[i - 1] = c; L[i] = p; }
+  }
+  a.crewOrder = L;
 }
-/** Its place on your trail, px behind you: its own `gap`, and a body's room behind the one before it. */
-export function gapOf(a, c) { const o = before(a, c); return o ? Math.max(KINDS[c.kind].gap, gapOf(a, o) + ROOM) : KINDS[c.kind].gap; }
+/** The Muffle walking before `c`, or null. */
+const before = (a, c) => { const L = a.crewOrder || a.crew; return L[L.indexOf(c) - 1] || null; };
+/** Its place on your trail, px behind you: one alone keeps its own `gap`; of several the first keeps the closest one's, the next a
+ * body's room behind it. */
+export function gapOf(a, c) {
+  if (a.crew.length < 2) return KINDS[c.kind].gap;
+  return Math.min(...a.crew.map((o) => KINDS[o.kind].gap)) + ROOM * Math.max(0, (a.crewOrder || a.crew).indexOf(c));
+}
 const covers = (o, c) => Math.abs(o.x - c.x) < BODY.x && Math.abs(o.y - c.y) < BODY.y;
 /** Whether a Muffle may walk straight from `p` to `q`: ground it can stand on all the way, on one level. */
 const clear = (api, p, q) => {
@@ -361,6 +375,7 @@ function follow(a, c, m, h, api) {
   if (moving) { c.aside = false; c.went = null; }
   else if (c.aside) { aside(a, c, m, h, api); return false; } // (it stepped off the trail to be seen: it stays there until the creature walks on)
   const lag = (last - c.at) * STEP + dist(L[i], c) + dist(L[L.length - 1], m);
+  c.lag = lag;
   if (lag > LOST || dist(c, m) > LOST) { // (left far behind: it comes up at once, out of sight of nothing that matters)
     const p = L[Math.max(0, L.length - 1 - Math.round(gapOf(a, c) / STEP))];
     Object.assign(c, { x: p.x, y: p.y, at: p.n });
@@ -373,10 +388,12 @@ function follow(a, c, m, h, api) {
   // The creature's own pace, and a little more or less for the px it is off its place; gained and lost softly. (It used to go at a
   // pace of its own, faster than the creature, and stand each time it had caught up: up to 40 starts and stops a second.)
   const off = lag - gap, pace = a.trail.v || 0;
-  if (c.v <= 0 && off < START) return false;
-  const want = clamp(pace + off * 2.5, 0, 300);
+  // (the creature comes back toward it: it waits to be passed, rather than walk into the one between them)
+  const to = a.trail.to, near = dist(c, m), met = !!to && off < 90 && near < 130 && to.x * (c.x - m.x) + to.y * (c.y - m.y) > near * 0.5;
+  if (c.v <= 0 && (off < START || met)) return false;
+  const want = met ? 0 : clamp(pace + off * 2.5, 0, 300);
   c.v += clamp(want - c.v, -BRAKE * h, GAIN * h);
-  if (c.v < 4 && pace < 4) { c.v = 0; return false; }
+  if (c.v < 4 && (pace < 4 || met)) { c.v = 0; return false; }
   let left = c.v * h;
   for (let k = 0; k < 6 && left > 0 && c.at - first < L.length; k++) {
     const p = L[c.at - first], d = dist(c, p);
