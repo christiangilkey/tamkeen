@@ -4360,7 +4360,7 @@ export function runLiveBattle(setup, vocab) {
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cine && !cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
+    if (!zoom || (!cards && !cine && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
