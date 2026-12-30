@@ -25,7 +25,7 @@ b880e1e6 Encendiendo los tarros
 6434af38 El gran estante de tarros está en el piso de arriba.
 c5524d27 Encender los tarros · {0} tarjetas
 9b4f0dbb Hay escudo: responde {0} tarjetas para encender los tarros.
-030bc5eb Los tarros: {0} de {1} tarjetas
+3c70337a Los tarros: {0} de {1} tarjetas
 799d1462 Los tarros {0}/{1}
 f9422334 Todos los tarros brillan y el estante se mueve.
 211246cc Busca el gran estante de tarros
@@ -47,7 +47,7 @@ d4807fbf Desde donde lo dejaste
 0f49b295 Abriendo los ojos de piedra
 50ee5462 Abrir los ojos · {0} tarjetas
 d66e5314 Hay escudo: responde {0} tarjetas para abrir los ojos de piedra.
-664c9828 Los ojos: {0} de {1} tarjetas
+fb46b426 Los ojos: {0} de {1} tarjetas
 0800451a Los ojos {0}/{1}
 b19588de La figura de piedra está en el piso de arriba.
 8920b374 Todos los ojos están abiertos. La figura se levanta y se va andando.
@@ -65,7 +65,7 @@ b27763c6 ¡A su patio!
 5cbce2c5 La cascada helada está en el piso de arriba.
 56250592 Romper el hielo · {0} tarjetas
 97c0472b Hay escudo: responde {0} tarjetas para romper el hielo.
-ac33f947 El hielo: {0} de {1} tarjetas
+86f96370 El hielo: {0} de {1} tarjetas
 fb180deb El hielo {0}/{1}
 19257654 El hielo se ha roto. Detrás hay una entrada.
 f7650be5 Busca la cascada helada
@@ -80,7 +80,7 @@ aee5bfde Pilar de hielo
 93ebd022 Encendiendo los faroles de Hollin
 1caca5ff Encender los faroles · {0} tarjetas
 309f468f Hay escudo: responde {0} tarjetas para encender los faroles.
-4da0475f Los faroles: {0} de {1} tarjetas
+a270a3f8 Los faroles: {0} de {1} tarjetas
 62c83855 Los faroles {0}/{1}
 147dceed Los faroles brillan. Hollin está a punto de salir.
 dc2bdcd3 Busca el carro de Hollin
@@ -90,7 +90,7 @@ d283d067 Subir al carro
 eb97af83 Levantando la niebla
 f15b3d50 Levantar la niebla · {0} tarjetas
 a65738ef Hay escudo: responde {0} tarjetas para levantar la niebla.
-f7c1c2ae La niebla: {0} de {1} tarjetas
+744bc7b6 La niebla: {0} de {1} tarjetas
 d230bd9a La niebla {0}/{1}
 56090129 La niebla se ha levantado de los últimos escalones.
 b4681aeb Busca los últimos escalones

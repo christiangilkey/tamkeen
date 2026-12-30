@@ -154,7 +154,7 @@ export function paintWall(g, L, s) {
   if (L.frieze) paintVine(g, L.frieze, "", k);
   tablet(L.status); tablet(L.prog); tablet(L.clock);
   if (L.prog) rail(L.progBar);
-  tablet(L.turn, "raised"); tablet(L.match); tablet(L.secs);
+  tablet(L.head); tablet(L.turn, "raised"); tablet(L.match); tablet(L.secs);
   if (L.jump) {
     JUMP(g, `jump_${s.jump}`, L.jump);
     const o = s.jump === "pressed" ? 1 : 0, r = L.jump;
@@ -202,7 +202,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   const state = { jump: "normal", left: 0, pips: 0, aim: true, boss: false };
   const has = (q) => { const x = el.querySelector(q); return !!x && !x.hidden; };
   /** What the screen shows, in one word. */
-  const nowOf = () => (!el.classList.contains("rp-on") ? "fight" : el.querySelector(".lb-quiz.rp-dock:not([hidden]) .lbq") ? "choice" : "card");
+  const nowOf = () => (el.classList.contains("st-page") && !el.classList.contains("rp-on") ? "page" : !el.classList.contains("rp-on") ? "fight" : el.querySelector(".lb-quiz.rp-dock:not([hidden]) .lbq") ? "choice" : "card");
 
   const held = new Map();
   /** A value of the screen's own, set only when it is another one. */
@@ -243,7 +243,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     el.dataset.stone = now;
     el.dataset.hints = L.hints ? "yes" : "no";
     dress(el);
-    for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time", "frieze"]) {
+    for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time", "frieze", "head", "shut"]) {
       const b = M[k];
       if (!b) continue;
       for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) put(`--${k}-${d}`, `${v * art}px`);

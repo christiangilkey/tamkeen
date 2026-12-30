@@ -21645,6 +21645,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "01ccd648",
+  "k": "Your items",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
   "id": "b9881ac7",
   "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
@@ -21880,6 +21885,41 @@
   "f": "web/js/game/advboss-marid.js"
  },
  {
+  "id": "e79d27fb",
+  "k": "It heard you. One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "b81b77e3",
+  "k": "It heard you. 2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "d2a0ad81",
+  "k": "It heard you. One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "85470a65",
+  "k": "It bows its head. Read the last words on its chest.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "6015b13a",
+  "k": "One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a9a315bc",
+  "k": "2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "f3c9e73c",
+  "k": "One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
   "id": "67d4ec79",
   "k": "Heavy Stamp",
   "f": "web/js/game/advboss-moves.js"
@@ -21940,8 +21980,8 @@
   "f": "web/js/game/advboss-moves.js"
  },
  {
-  "id": "d8f5dc26",
-  "k": "The old words light up. Go and read them to it!",
+  "id": "765a21a4",
+  "k": "The old words light up. Each one you read turns a limb to stone!",
   "f": "web/js/game/advboss-moves.js"
  },
  {
@@ -22355,8 +22395,13 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e33aab41",
-  "k": "Read the old writing · 1 card",
+  "id": "1047576c",
+  "k": "Read its last words · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ea696d3c",
+  "k": "Read it: a limb turns to stone · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22495,8 +22540,8 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "aa828649",
-  "k": "The shield is up: read it the words.",
+  "id": "bd22413b",
+  "k": "The shield is up while you read.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -23290,11 +23335,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "01ccd648",
-  "k": "Your items",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "2abcb6db",
   "k": "Show your items",
   "f": "web/js/game/adventure-ui.js"
@@ -23335,8 +23375,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "af70edea",
-  "k": "Waystone: {0} of {1} cards",
+  "id": "2c38fe13",
+  "k": "Waystone: {0} of {1} flashcards",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23377,6 +23417,16 @@
  {
   "id": "b5adcf26",
   "k": "The fog holds the way shut.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "8cd30bba",
+  "k": "A quiet place. Nobody attacks you here.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "24a94deb",
+  "k": "The Lost Steps are quiet again.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23497,6 +23547,16 @@
  {
   "id": "474c9ec1",
   "k": "Waystone {0}/{1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "001884b8",
+  "k": "{0} left",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ddd305b1",
+  "k": "Way on is open",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -30950,8 +31010,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "10093e64",
-  "k": "The geode: {0} of {1} cards",
+  "id": "ddc9e8d9",
+  "k": "The geode: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31055,8 +31115,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "1593fd44",
-  "k": "The lamp: {0} of {1} cards",
+  "id": "88ed8417",
+  "k": "The lamp: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31150,8 +31210,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "e771cdf1",
-  "k": "The half arch: {0} of {1} cards",
+  "id": "9cb8fbc0",
+  "k": "The half arch: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31245,8 +31305,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "52922e24",
-  "k": "The tide bell: {0} of {1} cards",
+  "id": "c5b8ca0a",
+  "k": "The tide bell: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31355,8 +31415,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "73c97ec9",
-  "k": "The bridge: {0} of {1} cards",
+  "id": "ccfa5542",
+  "k": "The bridge: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31460,8 +31520,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "9b0176cf",
-  "k": "The stair: {0} of {1} cards",
+  "id": "0b114666",
+  "k": "The stair: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31565,8 +31625,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "0292c13b",
-  "k": "The gate: {0} of {1} cards",
+  "id": "0a0f8d5c",
+  "k": "The gate: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31670,8 +31730,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "53464b96",
-  "k": "The voice: {0} of {1} cards",
+  "id": "7b7640a3",
+  "k": "The voice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31775,8 +31835,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "6d2fd62b",
-  "k": "The brake: {0} of {1} cards",
+  "id": "e5da67ed",
+  "k": "The brake: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31880,8 +31940,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "030bc5eb",
-  "k": "The jars: {0} of {1} cards",
+  "id": "3c70337a",
+  "k": "The jars: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31970,8 +32030,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "664c9828",
-  "k": "The eyes: {0} of {1} cards",
+  "id": "fb46b426",
+  "k": "The eyes: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32065,8 +32125,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "ac33f947",
-  "k": "The ice: {0} of {1} cards",
+  "id": "86f96370",
+  "k": "The ice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32150,8 +32210,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "4da0475f",
-  "k": "The lanterns: {0} of {1} cards",
+  "id": "a270a3f8",
+  "k": "The lanterns: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32210,8 +32270,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "f7c1c2ae",
-  "k": "The fog: {0} of {1} cards",
+  "id": "744bc7b6",
+  "k": "The fog: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32312,6 +32372,11 @@
  {
   "id": "d1931b32",
   "k": "Asks a flashcard",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "12a7022f",
+  "k": "Limbs turned to stone: {0} of {1}",
   "f": "web/js/game/cardmarks.js"
  },
  {
@@ -50687,11 +50752,6 @@
  {
   "id": "fcd76105",
   "k": "Again",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "001884b8",
-  "k": "{0} left",
   "f": "web/js/pages/review.js"
  },
  {

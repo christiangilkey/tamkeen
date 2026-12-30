@@ -25,7 +25,7 @@ b880e1e6 Pinapailaw ang mga garapon
 6434af38 Nasa palapag sa itaas ang malaking estante ng garapon.
 c5524d27 Pailawin ang mga garapon · {0} card
 9b4f0dbb Nakataas ang kalasag: sumagot ng {0} card para pailawin ang mga garapon.
-030bc5eb Mga garapon: {0} sa {1} card
+3c70337a Mga garapon: {0} sa {1} card
 799d1462 Mga garapon {0}/{1}
 f9422334 Umiilaw na lahat ng garapon, at gumagalaw ang estante.
 211246cc Hanapin ang malaking estante ng garapon
@@ -47,7 +47,7 @@ d4807fbf Mula kung saan ka huminto
 0f49b295 Binubuksan ang mga matang bato
 50ee5462 Buksan ang mga mata · {0} card
 d66e5314 Nakataas ang kalasag: sumagot ng {0} card para buksan ang mga matang bato.
-664c9828 Mga mata: {0} sa {1} card
+fb46b426 Mga mata: {0} sa {1} card
 0800451a Mga mata {0}/{1}
 b19588de Nasa palapag sa itaas ang rebultong bato.
 8920b374 Bukas na ang lahat ng mata. Tumayo ang rebulto at lumakad palayo.
@@ -65,7 +65,7 @@ b27763c6 Sa patyo nito!
 5cbce2c5 Nasa palapag sa itaas ang nagyelong talon.
 56250592 Biyakin ang yelo · {0} card
 97c0472b Nakataas ang kalasag: sumagot ng {0} card para biyakin ang yelo.
-ac33f947 Yelo: {0} sa {1} card
+86f96370 Yelo: {0} sa {1} card
 fb180deb Yelo {0}/{1}
 19257654 Nabiyak na ang yelo. May pasukan sa likod nito.
 f7650be5 Hanapin ang nagyelong talon
@@ -80,7 +80,7 @@ aee5bfde Haliging yelo
 93ebd022 Sinisindihan ang mga parol ni Hollin
 1caca5ff Sindihan ang mga parol · {0} card
 309f468f Nakataas ang kalasag: sumagot ng {0} card para sindihan ang mga parol.
-4da0475f Mga parol: {0} sa {1} card
+a270a3f8 Mga parol: {0} sa {1} card
 62c83855 Mga parol {0}/{1}
 147dceed May sindi na ang mga parol. Handa nang umalis si Hollin.
 dc2bdcd3 Hanapin ang kariton ni Hollin
@@ -90,7 +90,7 @@ d283d067 Sumakay
 eb97af83 Pinapawi ang ulap
 f15b3d50 Pawiin ang ulap · {0} card
 a65738ef Nakataas ang kalasag: sumagot ng {0} card para pawiin ang ulap.
-f7c1c2ae Ulap: {0} sa {1} card
+744bc7b6 Ulap: {0} sa {1} card
 d230bd9a Ulap {0}/{1}
 56090129 Nawala na ang ulap sa mga huling baitang.
 b4681aeb Hanapin ang mga huling baitang

@@ -7,7 +7,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import { COMMON_FOES, FOES, FOE_IDS, GUARDIANS, ROLE_HIT } from "../../web/js/game/advfoes.js";
 import { AFTER, FOE_MOVES, TICK, attackHigh } from "../../web/js/game/advfoemoves.js";
 import { FOES2, FOES2_MOVES, GOLEM, NAMES2, NATIVES, wallSpot } from "../../web/js/game/advfoes2.js";
-import { BOSS_FOE_MOVES, BOSS_OF, SLABS, WITNESS_TUNE, canStamp } from "../../web/js/game/advboss-moves.js";
+import { BOSS_FOE_MOVES, BOSS_OF, SLABS, LIMB_SAYS, WITNESS_TUNE, canStamp } from "../../web/js/game/advboss-moves.js";
 import { ANGLE_STEP, newRig, setPart, solveLimb, solveRig, stepRig } from "../../web/js/game/bossrig.js";
 import { LIMB_ORDER, STRIPS, WITNESS, limbFor } from "../../web/js/game/advboss-witness.js";
 import { partPicture } from "../../web/js/game/advboss-parts.js";
@@ -154,7 +154,7 @@ test("the witness: read its old words to it and it folds up limb by limb; the la
     assert.ok(writing(a, g).slab && a.things.filter((t) => t.slab && !t.secret).length === 1);
     const hp = g.hp, cards = a.run.cards, t = readOut(a, g, "word" + n, n === 0);  // (remembered or not: it counts the same)
     assert.equal(a.run.cards, cards + 1);
-    more(run(a, 0.2));
+    more(run(a, WITNESS_TUNE.strikeS + 0.1));
     assert.ok(Math.abs(hp - g.hp - g.max * WITNESS_TUNE.read) < g.max * 0.06, `${hp - g.hp}`);
     assert.deepEqual([t.word, g.show.still.length, g.show.pose, !!g.dizzy], ["word" + n, n + 1, "listen", false]);
     assert.ok(!a.zones.some((z) => z.foe === g.id && !z.landed), "it stops to hear it");
@@ -165,7 +165,7 @@ test("the witness: read its old words to it and it folds up limb by limb; the la
     const t = writing(a, g), limb = g.show.stuck.limb;
     assert.ok(t.hand && !t.slab && !g.show.still.includes(limb));
     readOut(a, g, "word" + n);
-    more(run(a, 0.2));
+    more(run(a, WITNESS_TUNE.strikeS + 0.1));
     assert.ok(g.show.still.includes(limb) && !g.show.stuck);
   }
   assert.ok(Math.hypot(g.x - at.x, g.y - at.y) < 3, "it can't walk any more");
@@ -183,6 +183,22 @@ test("the witness: read its old words to it and it folds up limb by limb; the la
   const rest = a.things.find((t) => t.kind === "sleeping_boss"), l = a.things.filter((t) => t.slab);
   assert.deepEqual([rest.word, l.map((t) => t.word).sort(), l.every((t) => t.peace)], ["last", ["word0", "word1", "word2", "word3"], true]);
   assert.equal(said.filter((x) => /light up/.test(x)).length, 1, "one line of help, once");
+  assert.deepEqual(said.filter((x) => LIMB_SAYS.read.includes(x)), LIMB_SAYS.read, "each limb says what the word did, and how many are left");
+});
+
+test("the witness: a word takes its flight first: then the limb, the health and the word cut in it, all at one moment", () => {
+  const a = area({ bossesNew: true, auto: false }), g = wake(a);
+  run(a, WITNESS_TUNE.wakeS + 1);
+  assert.ok(until(a, g, () => writing(a, g)));
+  const hp = g.hp, side = writing(a, g).x < g.x ? "bl" : "br"; // (the leg on the side it is read from)
+  readOut(a, g, "word");
+  run(a, WITNESS_TUNE.strikeS / 2);
+  assert.deepEqual([g.show.still.length, g.show.heard.limb, g.hp], [0, side, hp], "on its way");
+  const ev = run(a, WITNESS_TUNE.strikeS / 2 + 0.1);
+  assert.deepEqual([g.show.still, g.show.struck.limb, g.show.cut[side]], [[side], side, "word"]);
+  assert.ok(g.hp < hp);
+  assert.equal(ev.find((e) => e.kind === "limb").dmg, Math.round(hp - g.hp), "its number comes with it");
+  for (const k of ["foe-hit", "limb"]) assert.equal(ev.filter((e) => e.kind === k).length, 1, k);
 });
 
 test("the witness: someone who only hits it folds its limbs too, and beats it", () => {

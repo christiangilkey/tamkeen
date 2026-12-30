@@ -6,7 +6,7 @@
 becbbc02	Il faut {0} lettres égarées : bats des ennemis pour en trouver d'autres.
 d189abc2	Le bouclier est levé : réponds à {0} cartes pour réveiller la Pierre du Chemin.
 8eeb2be3	Le bouclier est levé : réponds à une carte pour ouvrir la besace.
-af70edea	Pierre du Chemin : {0} cartes sur {1}
+2c38fe13	Pierre du Chemin : {0} cartes sur {1}
 3236feec	Besace : {0} sur {1}
 a644ec5d	Impossible de charger tes mots. Réessaie dans un instant.
 ea6abcce	Besace : réponds à une carte

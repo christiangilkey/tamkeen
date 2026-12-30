@@ -115,7 +115,10 @@ for (const [name, was] of Object.entries(WITNESS.poses)) WITNESS.poses[name] = (
   const p = was(rig, inp || {}), S = inp && inp.show;
   if (!S || !(S.still || []).length && !S.stuck) return p;
   const f = folded(rig), feet = { ...p.feet }, fold = { ...p.fold };
-  for (const id of S.still || []) { feet[id] = f[id]; fold[id] = 1; }
+  for (const id of S.still || []) { // (a front one folds against the pillar; one at the back turns to stone as it stands, where it can be seen: folded, he hides it)
+    const l = WITNESS.limbs[id], stiff = l.back && name !== "rest" && name !== "statue";
+    feet[id] = stiff ? [rig.x + l.side * 58, rig.y + l.home[1], 0] : f[id]; fold[id] = stiff ? 0 : 1;
+  }
   if (S.stuck) feet[S.stuck.limb] = [S.stuck.x, S.stuck.y, 0];
   return { ...p, feet, fold, lift: Math.min(p.lift ?? 22, HOLDS[(S.still || []).length] ?? 0) };
 };

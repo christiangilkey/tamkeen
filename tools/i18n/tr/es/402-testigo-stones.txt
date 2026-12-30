@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	Te ha oído. Una pierna se ha vuelto piedra, quedan 3.
+b81b77e3	Te ha oído. Quedan 2, y ya no puede caminar.
+d2a0ad81	Te ha oído. Un brazo se ha vuelto piedra, queda 1.
+85470a65	Inclina la cabeza. Lee las últimas palabras en su pecho.
+6015b13a	Una pierna se ha vuelto piedra, quedan 3.
+a9a315bc	Quedan 2, y ya no puede caminar.
+f3c9e73c	Un brazo se ha vuelto piedra, queda 1.
+765a21a4	Las viejas palabras se iluminan. ¡Cada una que lees vuelve piedra un brazo o una pierna!
+1047576c	Lee sus últimas palabras · 1 tarjeta
+ea696d3c	Lee: un brazo o pierna se vuelve piedra · 1 tarjeta
+12a7022f	Extremidades de piedra: {0} de {1}

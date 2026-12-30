@@ -34,6 +34,8 @@ function box({ cls = "", role = "", w = 390, h = 844, style = {}, modal = false,
   return el;
 }
 function one(el, s) {
+  const not = s.match(/^(.+):not\((.+)\)$/);
+  if (not) return one(el, not[1]) && !one(el, not[2]);
   if (s.startsWith(".")) return el.classes.includes(s.slice(1));
   const role = s.match(/^\[role="(.+)"\]$/);
   if (role) return el.role === role[1];
@@ -205,4 +207,13 @@ test("a guest's window reaches the host as a yes or no, and nothing else", () =>
 test("two people: no shield from a window, as with their questions", () => {
   const ui = read("web/js/game/livebattle-ui.js");
   assert.match(ui, /if \(!ALONE && RAID && covered !== w\.open\)/);
+});
+
+test("a battle's own four answers, in the cards' place, are no window: their seconds run and a tap answers", () => {
+  // (Found 2026-12-30: against a friend's or the practice rival's team the first "defend!" question held the battle still
+  // for good: the seconds stood, no answer was taken. Its box lies where the cards do, and counted as cards left open.)
+  const p = page(), quiz = p.wrap.add(box({ cls: "lb-quiz rp-dock lb-choice", h: 340 }));
+  assert.deepEqual(p.run(1500), { open: false, still: false });
+  p.wrap.take(quiz); assert.deepEqual(p.run(500), { open: false, still: false });
+  p.wrap.add(box({ cls: "rp-dock", h: 340 })); assert.equal(p.run(500).still, true, "cards left open still hold it");
 });

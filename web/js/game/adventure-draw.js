@@ -279,6 +279,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const floorLit = new Map();
   function floorGlows(list) {
     for (const g of list) {
+      if (!(g.paint > 0)) continue; // (the ice stairs' own, still there when a picture is drawn a second time)
       const key = `${g.rgb}|${g.r}|${g.paint}`; let gr = floorLit.get(key); // (kept: the same ones every frame)
       if (!gr) { gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); if (floorLit.size > 60) floorLit.clear(); floorLit.set(key, gr);
       gr.addColorStop(0, `rgba(${g.rgb}, ${(g.paint * 0.75).toFixed(3)})`);
@@ -353,7 +354,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.fork) forkGround(ctx, adv, now, want);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
-    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
+    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now, want);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
@@ -662,7 +663,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
-    if (drawnAs(f) && !(DRESS.turning && f.leaving && f.boss)) { silat(f, now, v); return; } // (beaten she is herself again, and wilts: her new pictures)
+    if (drawnAs(f) && !(DRESS.turning && f.boss && (f.leaving || (f.fin && (f.fin.worn != null || f.fin.up != null))))) { silat(f, now, v); return; } // (beaten or stunned she is herself again: her new pictures)
     if (f.hidden && RIG.eyesOnly(f, now, v)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
@@ -1204,6 +1205,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
+  return { ground, bright: (v, now) => RIG.bright(v, now), marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
     headOf: (f, now) => { const h = heads.get(f.id); return h && now - h.now < 500 ? h : null; } };
 }

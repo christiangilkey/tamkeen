@@ -9,7 +9,7 @@ export const STRIPS = {
   silat: { dir: "boss/silat_willow/", w: 128, h: 128, at: [64, 123], tall: 120, shade: 0, // (no shadow: that is her)
     s: { idle: [8, 130, "loop"], move: [8, 120, "loop"], warn: [8, 120], attack_lash: [7, 100], attack_snare: [8, 110], attack_voice: [8, 120], hit: [4, 100], close: [8, 120], closed: [4, 180, "loop"], faint: [8, 150] } },
   word_collector: { dir: "boss/collector_book/", w: 128, h: 128, at: [68, 123], tall: 112, shade: 42,
-    s: { idle: [8, 130, "loop"], move: [8, 120, "loop"], warn: [8, 110], attack_jar: [8, 110], attack_quill: [8, 110], attack_ink: [8, 120], hit: [4, 110], collect: [8, 130], change: [8, 150],
+    s: { idle: [8, 130, "loop"], move: [8, 120, "loop"], warn: [8, 110], attack_jar: [8, 110], attack_quill: [8, 110], attack_ink: [8, 120], hit: [4, 110], collect: [8, 130], change: [8, 150], down: [4, 900, "loop"],
       last_idle: [8, 120, "loop"], last_move: [8, 120, "loop"], last_warn: [8, 110], last_attack_jar: [7, 100], last_attack_quill: [7, 100], last_attack_ink: [8, 120], last_hit: [3, 110], last_faint: [8, 160] } },
   tide_leviathan: { dir: "boss/lantern_eel/", w: 128, h: 128, at: [62, 84], tall: 74, shade: 0, // (`at`: the waterline, in the water; on sand GROUND)
     s: { swim: [8, 150, "loop"], w_warn: [8, 120], w_attack_slam: [6, 120], w_attack_tail: [8, 110], w_attack_spit: [8, 110], w_hit: [3, 110], dive: [8, 120], leap_up: [8, 100], leap_land: [8, 110], strand: [8, 120], stranded: [4, 200, "loop"], faint: [4, 260],

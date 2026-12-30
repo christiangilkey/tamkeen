@@ -170,7 +170,7 @@ da5bd307	Siediti alle ciotole
 31c6e4fe	Lo scudo è attivo: rispondi a una carta per aprire il forziere grande.
 04316324	Lo scudo è attivo: rispondi a una carta per spezzare il sigillo di parola della cripta.
 33ac6ff3	Lo scudo è attivo: rispondi a una carta al santuario delle parole.
-aa828649	Lo scudo è attivo: leggigli le parole.
+bd22413b	Lo scudo è attivo mentre leggi.
 f8720593	Rispondi a {0} carte, ed è tuo.
 d3fba343	La bancarella: rispondi a {0} carte
 0384d608	La bancarella: {0} su {1}
@@ -591,7 +591,7 @@ bf1f8471	Rottura del grande geode
 6cc301cf	Il grande geode è al piano di sopra.
 a51025e6	Spacca il grande geode · {0} carte
 a5b42f86	Lo scudo è attivo: rispondi a {0} carte per spaccare il geode.
-10093e64	Il geode: {0} carte su {1}
+ddc9e8d9	Il geode: {0} carte su {1}
 010c5dcd	Geode {0}/{1}
 19043818	Il geode è spaccato.
 c2153db2	Trova il grande geode
@@ -608,7 +608,7 @@ abb3165a	Aria fresca. Due vie avanti.
 0414c170	La grande lampada è al piano di sopra.
 e24be1b7	Accendi la grande lampada · {0} carte
 19f620d8	Lo scudo è attivo: rispondi a {0} carte per accendere la lampada.
-1593fd44	La lampada: {0} carte su {1}
+88ed8417	La lampada: {0} carte su {1}
 cb7f93fa	Lampada {0}/{1}
 8eaf6eb6	La lampada è accesa.
 3f1a81b6	Trova la grande lampada
@@ -625,7 +625,7 @@ af39d1fb	La strada del laghetto
 d4598125	Il mezzo arco è al piano di sopra.
 269fcce1	Chiama nella nebbia · {0} carte
 3b3d2e74	Lo scudo è attivo: rispondi a {0} carte per chiamare nella nebbia.
-e771cdf1	Il mezzo arco: {0} carte su {1}
+9cb8fbc0	Il mezzo arco: {0} carte su {1}
 4e7c5789	Mezzo arco {0}/{1}
 d829bc7b	Qualcosa ha risposto.
 64f43fcd	Trova il mezzo arco
@@ -642,7 +642,7 @@ ae58d3a9	Rintocco della campana di marea
 e816950b	La campana di marea è al piano di sopra.
 4374564a	Suona la campana di marea · {0} carte
 6fbdbba7	Lo scudo è attivo: rispondi a {0} carte per suonare la campana.
-52922e24	La campana di marea: {0} carte su {1}
+c5b8ca0a	La campana di marea: {0} carte su {1}
 a066c127	Campana di marea {0}/{1}
 38f124b8	Il mare ha sentito la campana.
 ced7cd48	Trova la campana di marea
@@ -659,7 +659,7 @@ b3e547d3	Di nuovo a terra. La strada continua.
 9f5834d3	Il cratere è al piano di sopra.
 d9b32212	Raffredda la lava · {0} carte
 84df0588	Lo scudo è attivo: rispondi a {0} carte per raffreddare la lava.
-73c97ec9	Il ponte: {0} carte su {1}
+ccfa5542	Il ponte: {0} carte su {1}
 48c816e3	Ponte {0}/{1}
 3afc0abd	Il ponte reggerà.
 df85538f	Trova il cratere
@@ -676,7 +676,7 @@ d3983489	Il suo fuoco è spento e la lava si è indurita. Attraversala.
 70b5e3d6	La scala che sussurra è al piano di sopra.
 be138818	Ascolta alla scala · {0} carte
 415d3a5e	Lo scudo è attivo: rispondi a {0} carte per sentire cosa c'è laggiù.
-9b0176cf	La scala: {0} carte su {1}
+0b114666	La scala: {0} carte su {1}
 f6043cce	Scala {0}/{1}
 38cb871f	Ora i sussurri ti conoscono.
 d93df484	Trova la scala che sussurra
@@ -693,7 +693,7 @@ bc6082b7	Argano del cancello
 01faef34	Il cancello del cortile è al piano di sopra.
 3ce053a6	Alza il cancello · {0} carte
 714f245c	Lo scudo è attivo: rispondi a {0} carte per alzare il cancello.
-0292c13b	Il cancello: {0} carte su {1}
+0a0f8d5c	Il cancello: {0} carte su {1}
 f66ac939	Cancello {0}/{1}
 c0a981a2	Il cancello è alzato.
 6457cc43	Trova il cancello del cortile
@@ -710,7 +710,7 @@ ae5aae0f	Finalmente silenzio. La strada continua.
 f75d2eb1	La voce è al piano di sopra.
 29268f4a	Segui la voce · {0} carte
 071eae51	Lo scudo è attivo: rispondi a {0} carte per seguire la voce.
-53464b96	La voce: {0} carte su {1}
+7b7640a3	La voce: {0} carte su {1}
 9ee303b6	Voce {0}/{1}
 b1e56da0	La voce è vicina.
 9d57161b	Trova da dove viene la voce
@@ -727,7 +727,7 @@ fa76478b	Allentare il freno
 3278e584	Il vecchio carrello da miniera è al piano di sopra.
 d90b23ac	Allenta il freno · {0} carte
 d3f36f0a	Lo scudo è attivo: rispondi a {0} carte per allentare il freno.
-6d2fd62b	Il freno: {0} carte su {1}
+e5da67ed	Il freno: {0} carte su {1}
 c72578ed	Freno {0}/{1}
 aa9f9e53	Il freno è libero.
 cb974bd2	Trova il vecchio carrello

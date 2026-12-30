@@ -6,7 +6,7 @@
 becbbc02	Servono {0} lettere sparse: sconfiggi nemici per trovarne altre.
 d189abc2	Lo scudo è attivo: rispondi a {0} carte per risvegliare la Pietra del Cammino.
 8eeb2be3	Lo scudo è attivo: rispondi a una carta per aprire la bisaccia.
-af70edea	Pietra del Cammino: {0} carte su {1}
+2c38fe13	Pietra del Cammino: {0} carte su {1}
 3236feec	Bisaccia: {0} su {1}
 a644ec5d	Non è stato possibile caricare le tue parole. Riprova tra un momento.
 ea6abcce	Bisaccia: rispondi a una carta

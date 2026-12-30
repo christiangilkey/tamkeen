@@ -6,7 +6,7 @@
 becbbc02	Calen {0} lletres soltes: venç enemics per trobar-ne més.
 d189abc2	L'escut és actiu: respon {0} targetes per despertar la Pedra del camí.
 8eeb2be3	L'escut és actiu: respon una targeta per obrir el sarró.
-af70edea	Pedra del camí: {0} de {1} targetes
+2c38fe13	Pedra del camí: {0} de {1} targetes
 3236feec	Sarró: {0} de {1}
 a644ec5d	No s'han pogut carregar les teves paraules. Torna-ho a provar d'aquí a un moment.
 ea6abcce	Sarró: respon una targeta

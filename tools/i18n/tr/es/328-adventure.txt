@@ -6,7 +6,7 @@
 becbbc02	Hacen falta {0} letras sueltas: vence enemigos para encontrar más.
 d189abc2	El escudo está activo: responde {0} tarjetas para despertar la Piedra del Camino.
 8eeb2be3	El escudo está activo: responde una tarjeta para abrir el morral.
-af70edea	Piedra del Camino: {0} de {1} tarjetas
+2c38fe13	Piedra del Camino: {0} de {1} tarjetas
 3236feec	Morral: {0} de {1}
 a644ec5d	No se pudieron cargar tus palabras. Inténtalo de nuevo en un momento.
 ea6abcce	Morral: responde una tarjeta

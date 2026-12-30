@@ -30,7 +30,7 @@ export function buttonText(near, have = null) {
     case "pick": return near.chest === "shrine" ? t("Choose at the word shrine") : near.chest === "satchel" ? t("Choose your relic") : t("Choose from the Muffle cart");
     case "shrine": return near.cards === 1 ? t("Answer at the word shrine · 1 card") : t("Answer at the word shrine · {0} cards", near.cards);
     case "cloaked": return near.cards === 1 ? t("Open the cloaked chest · {0} letters + 1 card", n) : t("Open the cloaked chest · {0} letters + {1} cards", n, near.cards);
-    case "stone": return near.look === "limb" ? t("Read the old writing · 1 card") : t("Light the word stone · 1 card"); // (`look`: El Testigo's writing, prototype adv_bosses_new)
+    case "stone": return near.look === "limb" ? (near.last ? t("Read its last words · 1 card") : t("Read it: a limb turns to stone · 1 card")) : t("Light the word stone · 1 card"); // (`look`: El Testigo's writing, prototype adv_bosses_new)
     case "lantern": return t("Light the lantern · 1 card");
     case "capsule": return t("Open the letter capsule · 1 card"); // (advcapsule.js: letters, no item)
     case "altar": return t("Answer at the Fog altar · 1 card"); // (prototype adv_finds: a Fog-touched item)
@@ -53,7 +53,7 @@ export function shieldLine(near) {
     case "cart": return near.cards === 1 ? t("The shield is up: answer a flashcard to uncover the cart.") : t("The shield is up: answer {0} flashcards to uncover the cart.", near.cards);
     case "cloaked": return near.cards === 1 ? t("The shield is up: answer a flashcard to open the cloaked chest.") : t("The shield is up: answer {0} flashcards to open the cloaked chest.", near.cards);
     case "shrine": return near.cards === 1 ? t("The shield is up: answer a flashcard at the word shrine.") : t("The shield is up: answer {0} flashcards at the word shrine.", near.cards);
-    case "stone": return near.look === "limb" ? t("The shield is up: read it the words.") : t("The shield is up: answer a flashcard to light the word stone.");
+    case "stone": return near.look === "limb" ? t("The shield is up while you read.") : t("The shield is up: answer a flashcard to light the word stone.");
     case "lantern": return t("The shield is up: answer a flashcard to light the lantern.");
     case "capsule": return t("The shield is up: answer a flashcard to open the capsule.");
     case "altar": return t("The shield is up: answer a flashcard at the Fog altar.");
@@ -105,7 +105,7 @@ export function eventLine(e) {
   if (e.kind === "sealed-door") return t("A sealed door rises where the guardian fell. Break its seals, or walk on.");
   if (e.kind === "sealed-open") return t("The seals break, and the door swings open.");
   if (e.kind === "roads") return e.sealed ? t("The next roads rise, a sealed door among them. Walk into one.") : t("The next roads rise. Walk into one.");
-  if (e.kind === "lit" && e.look === "limb") return t("It bends down to hear you."); // (El Testigo, prototype adv_bosses_new)
+  if (e.kind === "lit" && e.look === "limb") return e.last ? t("It bends down to hear you.") : ""; // (El Testigo, prototype adv_bosses_new)
   if (e.kind === "lit") return e.chest === "lantern" ? t("The lantern is lit: {0} of {1}.", e.got, e.need) : t("The word stone lights up: {0} of {1}.", e.got, e.need);
   if (e.kind === "capsule") return t("The capsule pops open: +{0} loose letters.", e.n);
   if (e.kind === "guardian-item") return t("The guardian leaves something behind.");

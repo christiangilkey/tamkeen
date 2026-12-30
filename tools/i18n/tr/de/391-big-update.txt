@@ -170,7 +170,7 @@ da5bd307	Zu den Schalen setzen
 31c6e4fe	Der Schild ist aktiv: Beantworte eine Karte, um die große Truhe zu öffnen.
 04316324	Der Schild ist aktiv: Beantworte eine Karte, um das Wortsiegel des Gewölbes zu brechen.
 33ac6ff3	Der Schild ist aktiv: Beantworte eine Karte am Wortschrein.
-aa828649	Der Schild ist aktiv: Lies ihm die Worte vor.
+bd22413b	Der Schild ist aktiv, während du liest.
 f8720593	Beantworte {0} Karten, und es gehört dir.
 d3fba343	Der Stand: {0} Karten beantworten
 0384d608	Der Stand: {0} von {1}
@@ -591,7 +591,7 @@ bf1f8471	Die große Geode knacken
 6cc301cf	Die große Geode ist ein Stockwerk höher.
 a51025e6	Große Geode knacken · {0} Karten
 a5b42f86	Der Schild ist aktiv: Beantworte {0} Karten, um die Geode zu knacken.
-10093e64	Die Geode: {0} von {1} Karten
+ddc9e8d9	Die Geode: {0} von {1} Karten
 010c5dcd	Die Geode {0}/{1}
 19043818	Die Geode ist geknackt.
 c2153db2	Finde die große Geode
@@ -608,7 +608,7 @@ abb3165a	Frische Luft. Zwei Wege.
 0414c170	Die große Lampe ist ein Stockwerk höher.
 e24be1b7	Große Lampe entzünden · {0} Karten
 19f620d8	Der Schild ist aktiv: Beantworte {0} Karten, um die Lampe zu entzünden.
-1593fd44	Die Lampe: {0} von {1} Karten
+88ed8417	Die Lampe: {0} von {1} Karten
 cb7f93fa	Die Lampe {0}/{1}
 8eaf6eb6	Die Lampe brennt.
 3f1a81b6	Finde die große Lampe
@@ -625,7 +625,7 @@ af39d1fb	Der Bergseeweg
 d4598125	Der halbe Bogen ist ein Stockwerk höher.
 269fcce1	In den Nebel rufen · {0} Karten
 3b3d2e74	Der Schild ist aktiv: Beantworte {0} Karten, um in den Nebel zu rufen.
-e771cdf1	Der halbe Bogen: {0} von {1} Karten
+9cb8fbc0	Der halbe Bogen: {0} von {1} Karten
 4e7c5789	Der halbe Bogen {0}/{1}
 d829bc7b	Etwas hat geantwortet.
 64f43fcd	Finde den halben Bogen
@@ -642,7 +642,7 @@ ae58d3a9	Die Gezeitenglocke läuten
 e816950b	Die Gezeitenglocke ist ein Stockwerk höher.
 4374564a	Gezeitenglocke läuten · {0} Karten
 6fbdbba7	Der Schild ist aktiv: Beantworte {0} Karten, um die Glocke zu läuten.
-52922e24	Die Gezeitenglocke: {0} von {1} Karten
+c5b8ca0a	Die Gezeitenglocke: {0} von {1} Karten
 a066c127	Die Gezeitenglocke {0}/{1}
 38f124b8	Das Meer hat die Glocke gehört.
 ced7cd48	Finde die Gezeitenglocke
@@ -659,7 +659,7 @@ b3e547d3	Wieder Land. Der Weg geht weiter.
 9f5834d3	Der Krater ist ein Stockwerk höher.
 d9b32212	Lava abkühlen · {0} Karten
 84df0588	Der Schild ist aktiv: Beantworte {0} Karten, um die Lava abzukühlen.
-73c97ec9	Die Brücke: {0} von {1} Karten
+ccfa5542	Die Brücke: {0} von {1} Karten
 48c816e3	Die Brücke {0}/{1}
 3afc0abd	Die Brücke wird halten.
 df85538f	Finde den Krater
@@ -676,7 +676,7 @@ d3983489	Sein Feuer ist aus, die Lava ist hart. Geh darüber hinaus.
 70b5e3d6	Die Flüstertreppe ist ein Stockwerk höher.
 be138818	An der Treppe lauschen · {0} Karten
 415d3a5e	Der Schild ist aktiv: Beantworte {0} Karten, um zu hören, was da unten ist.
-9b0176cf	Die Treppe: {0} von {1} Karten
+0b114666	Die Treppe: {0} von {1} Karten
 f6043cce	Die Treppe {0}/{1}
 38cb871f	Jetzt kennt dich das Flüstern.
 d93df484	Finde die Flüstertreppe
@@ -693,7 +693,7 @@ bc6082b7	Das Tor hochkurbeln
 01faef34	Das Hoftor ist ein Stockwerk höher.
 3ce053a6	Tor hochkurbeln · {0} Karten
 714f245c	Der Schild ist aktiv: Beantworte {0} Karten, um das Tor hochzukurbeln.
-0292c13b	Das Tor: {0} von {1} Karten
+0a0f8d5c	Das Tor: {0} von {1} Karten
 f66ac939	Das Tor {0}/{1}
 c0a981a2	Das Tor ist oben.
 6457cc43	Finde das Hoftor
@@ -710,7 +710,7 @@ ae5aae0f	Endlich Ruhe. Der Weg geht weiter.
 f75d2eb1	Die Stimme ist ein Stockwerk höher.
 29268f4a	Der Stimme folgen · {0} Karten
 071eae51	Der Schild ist aktiv: Beantworte {0} Karten, um der Stimme zu folgen.
-53464b96	Die Stimme: {0} von {1} Karten
+7b7640a3	Die Stimme: {0} von {1} Karten
 9ee303b6	Die Stimme {0}/{1}
 b1e56da0	Die Stimme ist jetzt nah.
 9d57161b	Finde heraus, woher die Stimme kommt
@@ -727,7 +727,7 @@ fa76478b	Die Bremse lösen
 3278e584	Die alte Lore ist ein Stockwerk höher.
 d90b23ac	Bremse lösen · {0} Karten
 d3f36f0a	Der Schild ist aktiv: Beantworte {0} Karten, um die Bremse zu lösen.
-6d2fd62b	Die Bremse: {0} von {1} Karten
+e5da67ed	Die Bremse: {0} von {1} Karten
 c72578ed	Die Bremse {0}/{1}
 aa9f9e53	Die Bremse ist los.
 cb974bd2	Finde die alte Lore

@@ -133,14 +133,14 @@ export function comeIn(a, m, h, api) {
   s.why = T < s.restTill ? "rest" : near.length >= want && !late ? "full near" : null; s.seen = sight;
   if (s.why || T < s.tryAt) { if (!s.why) s.why = s.last || "try"; return null; }
   const gap = NEAR.between * Math.min(1.5, 2 / want);
-  if (sight ? T - s.cameAt < gap : s.alone < NEAR.alone || T - s.cameAt < NEAR.pair) { s.why = s.last = sight ? "in sight" : "just alone"; return null; }
+  if (sight ? T - s.cameAt < gap : s.alone < NEAR.alone || T - s.cameAt < NEAR.pair) { s.why = s.last = sight ? "sight" : "alone"; return null; }
   s.tryAt = T + 0.5; // (looked for twice a second at most)
   const mouth = boss && a.place ? a.place.mouth : null;
   if (mouth && dist(m, mouth) < NEAR.bossRoom) { s.why = s.last = "boss door"; return null; }
   const fit = (list) => apartFrom(a, list, 60).filter((p) => !mouth || dist(p, mouth) > NEAR.bossRoom * 0.6);
   let spots = fit(ringSpots(a, m, NEAR.ring, api));
   if (!spots.length && late) spots = fit(ringSpots(a, m, [NEAR.ring[0], NEAR.ring[1] * NEAR.wide[0]], api, NEAR.walk * NEAR.wide[1]));
-  if (!spots.length) { s.why = s.last = "no spot"; return null; }
+  if (!spots.length) { s.why = s.last = "nospot"; return null; }
   const v = Math.hypot(s.hx, s.hy), ahead = v > 12 ? spots.filter((p) => ((p.x - m.x) * s.hx + (p.y - m.y) * s.hy) / (v * dist(p, m)) > 0.72) : [];
   const at = oneOf(a, ahead.length && a.rand() < NEAR.ahead ? ahead : spots);
   const far = all.filter((f) => dist(f, m) > NEAR.far && f.state === "wander" && f.hp >= f.max && !f.act && api.may(f)).sort((p, q) => dist(q, m) - dist(p, m))[0] || null;

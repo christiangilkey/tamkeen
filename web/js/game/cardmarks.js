@@ -159,7 +159,7 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
   el.style.setProperty("--cm-card", `url("${findArt("card_mark")}")`);
   el.style.setProperty("--cm-used", `url("${findArt("card_mark_used")}")`);
   el.style.setProperty("--cm-far", `url("${findArt("too_far")}")`);
-  let bars = "", blows = "", none = false, letters = 0; // (`letters`: the pixel letters have come: a strip measured before that is measured again)
+  let bars = "", blows = "", none = false, limbsWere = -1, letters = 0; // (`letters`: the pixel letters have come: a strip measured before that is measured again)
   if (words && document.fonts) for (const n of [1, 2]) (n === 1 ? document.fonts.ready : document.fonts.load("700 12px 'Pixelify Sans'")).then(() => { letters++; }, () => {});
   let charge = null; // (the card held down now: {btn, stop, calm})
   const uncharge = () => { if (charge) { charge.stop(); charge.btn.style.removeProperty("--cw-jog"); charge.btn.classList.remove("cw-snap"); charge = null; } };
@@ -212,6 +212,19 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
           const row = h(`<span class="cm-blows" role="img"></span>`);
           row.setAttribute("aria-label", t("{0} of {1}", hits.got, hits.need));
           for (let i = 0; i < hits.need; i++) row.append(h(`<b${i < hits.got ? ` class="on"` : ""}></b>`));
+          at.style.overflow = "visible";
+          at.append(row);
+        }
+      }
+      // (El Testigo: a square for each limb, gold once it is stone; while finishing blows are counted, those are there)
+      const stone = !many && v.adv && v.adv.foes.find((f) => f.boss && f.show && f.show.rig === "witness" && !f.leaving && f.show.pose !== "statue"), limbs = stone ? stone.show.still.length : -1;
+      if (limbs !== limbsWere) {
+        limbsWere = limbs;
+        const at = el.querySelector(".lb-card.foe .hud-bar");
+        at.querySelector(".cm-limbs")?.remove();
+        if (limbs >= 0) {
+          const row = h(`<span class="cm-blows cm-limbs" role="img">${[0, 1, 2, 3].map((i) => `<b${i < limbs ? ` class="on"` : ""}></b>`).join("")}</span>`);
+          row.setAttribute("aria-label", t("Limbs turned to stone: {0} of {1}", limbs, 4));
           at.style.overflow = "visible";
           at.append(row);
         }

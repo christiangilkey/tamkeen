@@ -25,7 +25,7 @@ b880e1e6 Die Gläser zum Leuchten bringen
 6434af38 Das große Gläserregal ist ein Stockwerk höher.
 c5524d27 Gläser zum Leuchten bringen · {0} Karten
 9b4f0dbb Der Schild ist aktiv: Beantworte {0} Karten, damit die Gläser leuchten.
-030bc5eb Die Gläser: {0} von {1} Karten
+3c70337a Die Gläser: {0} von {1} Karten
 799d1462 Die Gläser {0}/{1}
 f9422334 Alle Gläser leuchten, und das Regal bewegt sich.
 211246cc Finde das große Gläserregal
@@ -47,7 +47,7 @@ d4807fbf Von da, wo du aufgehört hast
 0f49b295 Die Steinaugen öffnen
 50ee5462 Augen öffnen · {0} Karten
 d66e5314 Der Schild ist aktiv: Beantworte {0} Karten, um die Steinaugen zu öffnen.
-664c9828 Die Augen: {0} von {1} Karten
+fb46b426 Die Augen: {0} von {1} Karten
 0800451a Die Augen {0}/{1}
 b19588de Die Steinfigur ist ein Stockwerk höher.
 8920b374 Alle Augen sind offen. Die Figur steht auf und geht davon.
@@ -65,7 +65,7 @@ b27763c6 In ihren Hof!
 5cbce2c5 Der gefrorene Wasserfall ist ein Stockwerk höher.
 56250592 Eis aufbrechen · {0} Karten
 97c0472b Der Schild ist aktiv: Beantworte {0} Karten, um das Eis aufzubrechen.
-ac33f947 Das Eis: {0} von {1} Karten
+86f96370 Das Eis: {0} von {1} Karten
 fb180deb Das Eis {0}/{1}
 19257654 Das Eis ist gebrochen. Dahinter geht es hinein.
 f7650be5 Finde den gefrorenen Wasserfall
@@ -80,7 +80,7 @@ aee5bfde Eissäule
 93ebd022 Hollins Laternen anzünden
 1caca5ff Laternen anzünden · {0} Karten
 309f468f Der Schild ist aktiv: Beantworte {0} Karten, um die Laternen anzuzünden.
-4da0475f Die Laternen: {0} von {1} Karten
+a270a3f8 Die Laternen: {0} von {1} Karten
 62c83855 Die Laternen {0}/{1}
 147dceed Die Laternen brennen. Hollin ist startbereit.
 dc2bdcd3 Finde Hollins Wagen
@@ -90,7 +90,7 @@ d283d067 Aufsteigen
 eb97af83 Den Nebel lichten
 f15b3d50 Nebel lichten · {0} Karten
 a65738ef Der Schild ist aktiv: Beantworte {0} Karten, um den Nebel zu lichten.
-f7c1c2ae Der Nebel: {0} von {1} Karten
+744bc7b6 Der Nebel: {0} von {1} Karten
 d230bd9a Der Nebel {0}/{1}
 56090129 Der Nebel über den letzten Stufen hat sich gelichtet.
 b4681aeb Finde die letzten Stufen

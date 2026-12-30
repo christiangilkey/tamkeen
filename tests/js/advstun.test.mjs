@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { AB, ON, make, newStart } from "./helpers-advresume.mjs";
 import { walkIn } from "./helpers-places.mjs";
-import { LOW, STUN, lowPose, shakes, sunk } from "../../web/js/game/advstun.js";
+import { LOW, STUN, goesOn, lowOf, lowPose, shakes, sunk } from "../../web/js/game/advstun.js";
 import { STAR } from "../../web/js/game/stundraw.js";
 import { STRIPS } from "../../web/js/game/bossstrips.js";
 import { wetAt } from "../../web/js/game/advboss-tide.js";
@@ -26,10 +26,10 @@ const wearDown = (a) => { const f = boss(a); for (let k = 0; k < 900 && (f.under
 test("the star's picture and every strip named are there, with the pictures asked of them", () => {
   const size = (f) => { const b = readFileSync(`web/game-art/${f}`); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   assert.deepEqual(size(STAR.file), [32, 16]);
-  const dir = { marid: "boss/marid_free/", mumbler: "boss/mumbler_long/", geode_warden: "boss/geode_beast/" }, cell = { marid: 142, mumbler: 212, geode_warden: 128 };
+  const dir = { marid: "boss/marid_free/", mumbler: "boss/mumbler_long/", geode_warden: "boss/geode_beast/", static: "boss/static_junk/", blank_page: "boss/papyrus_serpent/", nasnas: "boss/nasnas_reed/", collector_book: "boss/collector_book/" }, cell = { marid: 142, mumbler: 212, geode_warden: 128, static: 128, blank_page: 248, nasnas: 128, collector_book: 128 };
   for (const [id, L] of Object.entries(LOW)) {
     const f = `${STRIPS[id] ? STRIPS[id].dir : dir[id]}${L.strip}.png`; assert.ok(existsSync(`web/game-art/${f}`), f);
-    const n = size(f)[0] / (STRIPS[id] ? 128 : cell[id]); assert.ok(Math.max(...L.fall, ...L.hold) < n, `${id}: ${n} pictures`);
+    const n = size(f)[0] / (STRIPS[id] ? 128 : cell[id]); assert.ok(Math.max(...L.fall.filter(Number.isInteger), ...L.hold) < n, `${id}: ${n} pictures`);
   }
 });
 
@@ -38,11 +38,20 @@ test("it goes down, never stands still while it is down, and gets up the way it 
     const seen = new Set(); for (let now = 0; now < 4000; now += 50) seen.add(lowPose(id, { worn: 0.5, down: 3 }, now).i);
     assert.equal(seen.size, new Set(LOW[id].hold).size, id);
     assert.equal(new Set([0, 300, 900].map((now) => lowPose(id, { worn: 0.5, down: 3 }, now, true).i)).size, 1, "less movement: still");
-    if (LOW[id].fall.length) { assert.equal(lowPose(id, { worn: 1, down: 0 }, 0).i, LOW[id].fall[0]); assert.equal(lowPose(id, { up: 0 }, 0).i, LOW[id].fall.at(-1)); }
+    if (LOW[id].fall.length) { assert.equal(lowPose(id, { worn: 1, down: 0 }, 0).i, [LOW[id].fall[0]].flat().at(-1)); assert.equal(lowPose(id, { up: 0 }, 0).i, [LOW[id].fall.at(-1)].flat().at(-1)); }
+    assert.ok(LOW[id].hold.length > 1 || LOW[id].breath, `${id}: it breathes`);
     assert.equal(lowPose(id, { up: 0.7 }, 0), null, "on its feet again"); assert.equal(lowPose(id, { line: 0.5 }, 0), null);
   }
   const k = [0, 400, 1200, 2000].map((now) => sunk({ worn: 0.5, down: 2 }, now).k); assert.ok(new Set(k).size > 2 && k.every((q) => q > 0.6 && q <= 1));
   assert.equal(sunk({ up: 0.9 }, 0).k, 0); assert.ok(shakes({ up: 0.6 }, 0) !== 0); assert.equal(shakes({ up: 0.6 }, 0, true), 0);
+});
+
+test("each boss has its own look for it in each of its shapes, but one that lies there already", () => {
+  const f = (boss, o = {}) => lowOf({ boss, fin: { worn: 1 }, ...o });
+  for (const id of ["ifrit", "silat", "marid", "mumbler", "geode_warden", "nasnas", "static", "blank_page", "tide_leviathan"]) assert.equal(f(id), LOW[id], id);
+  assert.equal(f("word_collector", { stage: 0 }), LOW.collector_book); assert.equal(f("word_collector", { stage: 2 }), LOW.word_collector);
+  assert.equal(f("static", { show: { junk: "spark" } }), null); assert.equal(f("blank_page", { show: { page: "lies" } }), null);
+  assert.deepEqual([0, 0.5, 1].map((t) => goesOn(t, 8, 5)), [5, 6, 7]); assert.equal(goesOn(0, 8), 0);
 });
 
 test("the leviathan is washed up at its island's edge, never on you; it heaves itself off and swims on", () => {

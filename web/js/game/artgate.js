@@ -110,6 +110,7 @@ wait({ "adventure/stairs": "archive_step_a archive_step_b archive_step_c archive
 wait(LEVELS, ["adv_level_art"]);
 for (const f of foeArtFiles()) WAITS.set(f, ["adv_foe_art"]); // (the 22 enemies drawn by code until now: advfoeart.js; four had waited for the level art, in older drawings)
 wait(WARN, ["adv_ground_warn", "raid_boss_art"]);
+wait({ "adventure/fx": "dizzy_star" }, ["adv_finishers"]); // (over a stunned boss: stundraw.js)
 wait({ "adventure/warn": "crystal_ground crystal_wave_a crystal_wave_b crystal_wave_c fog_ground gale_burst gale_ground ink_ground leap_burst paper_ground plain_impact sea_geyser sea_geyser_small sea_ground sea_wave_long" }, ["own_effects"]); // (ownfx.js)
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
@@ -119,7 +120,7 @@ wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adve
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
 wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side signpost word_board_wood tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
 /** The staircase out of the lake under High pass, and the stone stairs up the snow hills (PixelLab, 2026-12-29). */
-wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_step_up1 ice_step_up2 ice_step_up3 ice_step_up4 ice_step_up5 ice_step_up6 ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
+wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
 /** The wagon and the word board of the fork in the road (PixelLab, 2026-12-29). */
 wait({ "adventure/things": "wagon_roll wagon_roll_front wagon_turn_left wagon_turn_right word_board_wood" }, ["road_fork"]);
 wait({ "adventure/cliffs": "snow_stair_s2 snow_stair_s3 snow_stair_n" }, ["hill_stairs"]);
