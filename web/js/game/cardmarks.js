@@ -61,9 +61,9 @@ const STYLE = `
 /* (in the middle of what is seen of the card, as "Too far" is) */
 .cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .cw-cost, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .cw-cost { right: calc(50 * var(--art) - var(--st-fan, 100px)); }
 /* held down for the strong one: the same light round it as its flashcard will wear */
-.cw-on.cards-hand .cm-held .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-dim, #9babb2), 0 0 0 calc(2 * var(--art)) var(--cw-lit, #ffffff); animation: cw-lit .5s steps(1) infinite; }
+.cw-magic.cards-hand .cm-held .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-dim, #9babb2), 0 0 0 calc(2 * var(--art)) var(--cw-lit, #ffffff); animation: cw-lit .5s steps(1) infinite; }
 @keyframes cw-lit { 50% { box-shadow: 0 0 0 var(--art) var(--cw-lit, #ffffff), 0 0 0 calc(2 * var(--art)) var(--cw-dim, #9babb2); } }
-@media (prefers-reduced-motion: reduce) { .cw-on.cards-hand .cm-held .lh-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cw-magic.cards-hand .cm-held .lh-card { animation: none; } }
 /* (a lifted card lies over what is on the vine) */
 .live-wrap.cw-on.stone.stone.stone.stone:has(.lb-move:is(.holding, .full)) > :is(.adv-act, .st-say) { z-index: 0; }
 /* on the stone between the picture and the card: Cancel, and for a strong attack Skip flashcard (adventure-ui.js, battlecard.js) */
@@ -136,24 +136,26 @@ function strip(card, n, finish, held) {
   says.textContent = finish ? `${t("Finish:")}\n${costWords(n)}` : costWords(n);
   if (held && !finish) { const b = h(`<b dir="auto"></b>`); b.textContent = costWords(1); c.append(b); }
   card.append(c);
-  fitStrip(c);
 }
 /** Its words whole: smaller, then in the narrower letters. */
 function fitStrip(c) {
-  if (!c.clientWidth) return;
+  if (!c.clientWidth) return false;
   const over = () => [...c.children].some((b) => b.scrollWidth > c.clientWidth - 2);
-  for (const [face, size] of [["", ""], ["", "11px"], ["", "10px"], ["var(--ui-font)", "12px"], ["var(--ui-font)", "11px"], ["var(--ui-font)", "10px"], ["var(--ui-font)", "9px"]]) { c.style.fontFamily = face; c.style.fontSize = size; if (!over()) return; }
+  for (const [face, size] of [["", ""], ["", "11px"], ["", "10px"], ["var(--ui-font)", "12px"], ["var(--ui-font)", "11px"], ["var(--ui-font)", "10px"], ["var(--ui-font)", "9px"]]) { c.style.fontFamily = face; c.style.fontSize = size; if (!over()) break; }
+  return true;
 }
 
 /** For the battle's screen `el` (.live-wrap). paint(moves, v, facts): `moves` as livebattle-ui.js keeps them. */
-export function cardMarks(el, { words = false } = {}) {
+export function cardMarks(el, { words = false, magic = false } = {}) {
   if (!document.getElementById("cm-style")) document.head.append(Object.assign(document.createElement("style"), { id: "cm-style", textContent: STYLE }));
   el.classList.add("cm-on");
   if (words) el.classList.add("cw-on");
+  if (magic) el.classList.add("cw-magic");
   el.style.setProperty("--cm-card", `url("${findArt("card_mark")}")`);
   el.style.setProperty("--cm-used", `url("${findArt("card_mark_used")}")`);
   el.style.setProperty("--cm-far", `url("${findArt("too_far")}")`);
-  let bars = "", blows = "", none = false;
+  let bars = "", blows = "", none = false, letters = 0; // (`letters`: the pixel letters have come: a strip measured before that is measured again)
+  if (words && document.fonts) for (const n of [1, 2]) (n === 1 ? document.fonts.ready : document.fonts.load("700 12px 'Pixelify Sans'")).then(() => { letters++; }, () => {});
   return {
     /** No foe is about: no card warns, and none is held back. */
     nobody: () => none,
@@ -166,16 +168,18 @@ export function cardMarks(el, { words = false } = {}) {
       for (const m of moves) {
         const s = m.id && v.moves.find((x) => x.id === m.id), card = m.btn.querySelector(".lh-card");
         if (!s || !card) continue;
-        if (words) {
+        if (magic) {
           const coat = foeNow && foeNow.coat && !fin && s.kind === "attack" && setsOff(foeNow.coat, m.element) ? foeNow.coat : "";
           if (m.lit !== m.element) { m.lit = m.element; const L = lookOf(m.element || "plain").c; m.btn.style.setProperty("--cw-dim", L[2]); m.btn.style.setProperty("--cw-lit", L[4]); }
           if (m.chain !== coat) { m.chain = coat; m.btn.classList.toggle("cw-chain", !!coat); m.btn.style.setProperty("--cw-coat", coat ? COATS[coat].hi : ""); }
         }
+        if (words && m.fitted !== letters && !m.btn.classList.contains("resting")) { const c = card.querySelector(".cw-cost"); if (c && fitStrip(c)) m.fitted = letters; }
         const n = cardsFor(s, { fin, own, free }), far = s.ready && s.inRange === false && !nobody, quiet = nobody && s.inRange === false, key = `${n}|${far}|${quiet}|${!!s.finish}`;
         if (m.marked === key && card.querySelector(".cm-far")) { if (far && m.pale) m.pale = !darken(card); continue; }
         m.marked = key;
         card.querySelector(".cm-ask")?.remove();
         { const a = h(`<span class="cm-ask${n > 1 ? " many" : ""}${n ? "" : " held"}"><i></i><b translate="no"></b></span>`); a.lastChild.textContent = n > 1 ? `×${n}` : ""; card.append(a); }
+        m.fitted = -1;
         if (words) strip(card, own ? n : -1, !!(s.finish && fin), free && s.kind === "attack" && !!v.adv.chosen);
         if (!card.querySelector(".cm-far")) { const f = h(`<span class="cm-far"><i></i><span></span></span>`); f.lastChild.textContent = t("Too far"); card.append(f); }
         m.btn.classList.toggle("cm-toofar", far);

@@ -104,4 +104,4 @@ test("the border keeps to the palette and to whole pixels, near the frame", () =
   assert.equal(R.corner(12), 2);
 });
 
-test("released with the big update", () => assert.equal(PROTOTYPES.card_words.released, true));
+test("the words are released with the big update; the living border waits behind its own switch", () => { assert.equal(PROTOTYPES.card_words.released, true); assert.equal(PROTOTYPES.card_magic.released, false); });

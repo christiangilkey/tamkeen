@@ -81,7 +81,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   const say = h(`<div class="lb-say" dir="auto" hidden></div>`);
   const cancel = h(`<button type="button" class="card-cancel lb-cardcancel" hidden></button>`);
   cancel.textContent = t("Cancel");
-  const ROW = wrap.classList.contains("stone") && feature("card_words"); // (it lies on the stone, between the picture and the card)
+  const ROW = wrap.classList.contains("stone") && feature("card_words") && feature("card_magic"); // (it lies on the stone, between the picture and the card)
   arena.append(say);
   (ROW ? wrap : arena).append(cancel);
   const put = () => { if (dock) dock.close(); }; // (closing it unmarked cancels: `ended`)

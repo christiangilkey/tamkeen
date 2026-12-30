@@ -61,7 +61,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
   const heads = new Map(); // foe id -> its head and the place beside its bar, as last drawn
-  const COIN = feature("card_words") && feature("card_marks"); // what lies on a foe is a small round sign at its bar's end (cardwords.js)
+  const COIN = feature("card_magic") && feature("card_words") && feature("card_marks"); // what lies on a foe is a small round sign at its bar's end (cardwords.js)
   const JOIN = !COIN && feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
   const MAGIC = feature("magic_shield"), FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
