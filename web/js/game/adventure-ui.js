@@ -47,7 +47,7 @@ import * as WUI from "./advworld-ui.js";
 const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
-import { findHead, findWords } from "./cardwords.js";
+import { asksWords, findHead, findWords } from "./cardwords.js";
 import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
@@ -285,7 +285,7 @@ async function playArea(vocab, run) {
     const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
     return doors.map((d, i) => ({ ...d, label: labels[i] }));
   };
-  await AB.warmArea({ area: run.area, seed: A.areaSeed(run), big: feature("adv_big_areas"), floors: feature("adv_floors") }); // (its maps, each in a turn of its own)
+  await AB.warmArea({ area: run.area, seed: A.areaSeed(run), big: feature("adv_big_areas"), floors: feature("adv_floors"), tideWalk: run.mid && Array.isArray(run.mid.how) ? run.mid.how.includes("tideWalk") : feature("tide_walk") }); // (a saved area keeps the shore it was made with; its maps, each in a turn of its own)
   const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads, seeds: order.map((i) => game.roster[i].seed) });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
@@ -390,7 +390,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), tideWalk: feature("tide_walk"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -540,8 +540,8 @@ function skinsLine(n) {
 
 /** The end card's three facts, each for one or for more: [real cards answered, foes beaten, loose letters left]. */
 export function endFacts(cards, foes, letters) {
-  const n = [cards, foes, letters], many = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
-  const one = [t("1 real card answered"), t("1 foe beaten"), t("1 loose letter left")];
+  const n = [cards, foes, letters], many = t("{0} flashcards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
+  const one = [t("1 flashcard answered"), t("1 foe beaten"), t("1 loose letter left")];
   return many.length === 3 ? many.map((x, i) => (n[i] === 1 ? one[i] : x)) : many;
 }
 
@@ -806,7 +806,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
   function progress(v) {
     if (!prog) return;
-    prog.show(P.taskOf(a));
+    const task = P.taskOf(a);
+    prog.show(task && task.need === 1 && !task.group && feature("card_words") ? null : task); // (one flashcard: its head line says what it is for, and there is nothing to count)
     if (RAIL) { // ("Step away" at the picture's foot, where Cancel stands under a fight's card)
       show(away, canAway());
       if (!away.hidden) { away.style.top = `${canvas.offsetTop + canvas.offsetHeight - away.offsetHeight - 6}px`; padAway(); }
@@ -979,7 +980,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
     if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
-    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
+    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a flashcard to wake the Waystone.") : t("The shield is up: answer {0} flashcards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
     if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
     opening = true; // (no attack's card beside it while these load: the second one took the first one's place)
     const { dockReview } = await import("./reviewplay.js");
@@ -1010,7 +1011,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (stopped) { if (dock) dock.close(); return; }
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
     sealDock = true;
-    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"), feature("card_words") ? { name: () => { const s = a.seal, need = s ? s.need : 1, n = s ? Math.min(need, s.got + 1) : 1; return { text: kind === "waystone" ? PUI.word(a, "count", n, need) || t("Waystone: {0} of {1} cards", n, need) : (need === 1 && findHead(kind, near && near.who ? CWUI.nameOf(near.who) : "")) || CHUI.progress(kind, need > 1 ? n : null, need) }; } } : {});
+    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"), feature("card_words") ? { name: () => { const s = a.seal, need = s ? s.need : 1, n = s ? Math.min(need, s.got + 1) : 1; return { text: kind === "waystone" && s ? `${P.titleOf(P.taskOf(a))} · ${t("{0} of {1}", n, need)}` : (need === 1 && findHead(kind, near && near.who ? CWUI.nameOf(near.who) : "")) || CHUI.progress(kind, need > 1 ? n : null, need) }; } } : {});
     if (feature("adv_progress")) document.addEventListener("keydown", awayKey);
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
@@ -1191,6 +1192,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
+      if (feature("card_words")) btn.textContent = asksWords(btn.textContent, near);
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");

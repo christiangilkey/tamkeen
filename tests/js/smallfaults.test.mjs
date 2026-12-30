@@ -34,8 +34,8 @@ test("one card, many cards: each a sentence of its own, so every language can sa
   assert.equal(cardsInFights(0), "0 cards answered in fights");
   assert.equal(cardsInFights(12), "12 cards answered in fights");
   const endFacts = new Function("t", `${/export (function endFacts\([\s\S]*?\n\}\n)/.exec(ui)[1]} return endFacts;`)(t);
-  assert.deepEqual(endFacts(1, 1, 1), ["1 real card answered", "1 foe beaten", "1 loose letter left"]);
-  assert.deepEqual(endFacts(4, 1, 0), ["4 real cards answered", "1 foe beaten", "0 loose letters left"]);
+  assert.deepEqual(endFacts(1, 1, 1), ["1 flashcard answered", "1 foe beaten", "1 loose letter left"]);
+  assert.deepEqual(endFacts(4, 1, 0), ["4 flashcards answered", "1 foe beaten", "0 loose letters left"]);
 });
 
 test("the serpent's word goes over the small card, beside it or under it, never across it, all of its way up", () => {

@@ -7,6 +7,7 @@
 //
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
+import { coverOf, seaStands } from "./bossplace-tide-draw.js"; // (prototype tide_walk)
 import { calm } from "./daylight-ui.js";
 import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
@@ -465,7 +466,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.courtDoor) { if (p.state !== "won" || p.climb) oldDoor(g, p.room.courtDoor.x, p.room.courtDoor.y, !!p.climb, want); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
-  if (p.enter === "ebb" && p.bare) tide(g, p, now, want, me);
+  if (p.enter === "ebb" && p.bare) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
@@ -553,7 +554,7 @@ const SETS = new WeakMap(), EDGES = new WeakMap(), setOf = (path) => { let s = S
 /** The sea over the ground that is bare by now: it runs back from the beach, and later in again behind the runner. */
 function tide(g, p, now, want, me) {
   const { path, y0, floor, cols } = p.bare, end = ENTER.drop + SLIDE.more, inn = !p.open && p.run && (p.run.joined || p.run.cut) ? clamp((p.t - end + 0.15) / 0.5) : 0, T = 16;
-  const front = 1080 * clamp((p.o - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
+  const walk = p.walk ? coverOf(p.walk) : null, front = 1080 * clamp((p.o - 0.05) / 2.3) ** 1.7, { x: wx, y: wy } = p.way, deep = want("battle/terrain/deep_water_fill.png"), low = want("battle/terrain/shallows_fill.png"); let img = deep;
   const bit = (x, y, u, w, s, a) => { g.globalAlpha = a; if (img && !fresh) g.drawImage(img, ((x * 7 + y * 3) % 4) * T + u, w, s, s, x * T + u, y * T + w, s, s); else box(g, x * T + u, y * T + w, s, s, fresh ? (img === low ? "#0b8a8f" : "#4d65b4") : SEA); g.globalAlpha = 1; };
   const fresh = feature("new_ground"), set = fresh && setOf(path), room = fresh && p.run && p.run.joined && !(inn > 0) ? (x, y) => y >= y0 && (floor.adv[(y - y0) * cols + x] || floor.fill) !== floor.fill : () => false; // (prototype new_ground: in the new water's own colours, its edge uneven where sand lies beside it)
   const edges = edgesOf(path), sea = (x, y, a) => {
@@ -568,6 +569,14 @@ function tide(g, p, now, want, me) {
   };
   const draw = (x, y, isPath) => {
     if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
+    if (walk) { // (prototype tide_walk: along the way, not round the bell)
+      if (walk.idle) return;
+      const d = walk.at(x, y, x * T + 8, y * T + 8, isPath); if (d < -20) return;
+      if (d > 28) { if (fresh) sea(x, y, 1); else bit(x, y, 0, 0, T, 1); return; }
+      const dry = /sand|shingle/.test(p.walk.tiles[y * cols + x] || ""); // (foam only where the water runs over sand)
+      for (let u = 0; u < T; u += 2) for (let w = 0; w < T; w += 2) { const e = walk.at(x, y, x * T + u + 1, y * T + w + 1, isPath); if (e <= 0) continue; bit(x, y, u, w, 2, clamp(0.55 + e / 40)); if (dry && e < 3) box(g, x * T + u, y * T + w, 2, 2, FOAM); }
+      return;
+    }
     if (inn > 0 && isPath) { if (fresh) sea(x, y, inn); else bit(x, y, 0, 0, T, inn); return; }
     if (p.run && p.run.cut) return;
     const far = (px, py) => Math.hypot(px - wx, py - wy) + Math.sin(px * 0.09) * 6 + Math.sin(px * 0.037 + 2) * 7 - front, d = far(x * T + 8, y * T + 8);

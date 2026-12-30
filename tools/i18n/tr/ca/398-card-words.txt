@@ -33,3 +33,92 @@ d4dacd98	Ajuda {0} a recordar · 1 targeta
 f7c097be	Santuari de paraules
 2c7267b7	Porta segellada
 78aceee8	A la parada
+f4fd33bb	Lloc secret · 1 targeta
+e55b31e3	Lloc secret · {0} targetes
+76fb91dd	Camí sota la boira
+117a53de	No es veu on porta
+324b5db0	Un camí segellat. 1 targeta l'obre.
+d6eaac2e	Un camí segellat. {0} targetes l'obren.
+121cf85a	1 cofre
+ed488576	{0} targetes
+430545fc	L'escut és actiu: respon una targeta per obrir el cofre gran.
+d220a738	L'escut és actiu: respon {0} targetes per obrir el cofre gran.
+abbac738	L'escut és actiu: respon una targeta per trencar el segell de paraula de la volta.
+4e128a43	L'escut és actiu: respon {0} targetes per trencar el segell de paraula de la volta.
+a6d22911	L'escut és actiu: respon una targeta per destapar el carro.
+dea67b73	L'escut és actiu: respon {0} targetes per destapar el carro.
+92c89f75	L'escut és actiu: respon una targeta per obrir el cofre amagat.
+983ad2c8	L'escut és actiu: respon {0} targetes per obrir el cofre amagat.
+a32c0b1e	L'escut és actiu: respon una targeta al santuari de paraules.
+50a74c29	L'escut és actiu: respon {0} targetes al santuari de paraules.
+6ed4740e	L'escut és actiu: respon una targeta per encendre la pedra de paraules.
+cd261021	L'escut és actiu: respon una targeta per encendre el fanal.
+d16c3999	L'escut és alçat: respon una carta per obrir la càpsula.
+34db18e5	L'escut és alçat: respon una carta a l'altar de la boira.
+d6d7a221	L'escut és alçat: respon una carta per obrir la gerra esquerdada.
+b22de386	L'escut s'alça: respon 1 carta per trencar els segells.
+aff5a644	L'escut s'alça: respon {0} cartes per trencar els segells.
+796903ff	Respon una targeta i és teu.
+a41c0f9b	Respon {0} targetes i és teu.
+36a02112	L'escut és actiu: respon una targeta per obrir el sarró.
+17f82b93	L'escut és actiu: respon {0} targetes per obrir el sarró.
+444aabd0	Cofre gran: respon una targeta
+c1693351	Cofre gran: respon {0} targetes
+c1abec78	Volta: respon una targeta
+2a92c803	Volta: respon {0} targetes
+a578ac07	Carro dels Muffle: respon una targeta
+423e921e	Carro dels Muffle: respon {0} targetes
+c6d2ab02	Cofre amagat: respon una targeta
+91e89e31	Cofre amagat: respon {0} targetes
+98e66bc8	Santuari de paraules: respon una targeta
+00fc345a	Santuari de paraules: respon {0} targetes
+2fb90144	Pedra de paraules: respon una targeta
+a84cbb18	Fanal: respon una targeta
+cbe440ff	Càpsula de lletres: respon una carta
+774f447d	Altar de la boira: respon una carta
+f437e624	Gerra esquerdada: respon una carta
+1842f925	Respon una targeta per trencar els segells.
+ddfa34ab	Respon {0} targetes per trencar els segells.
+66fd6243	La parada: respon una targeta
+f3b02f74	La parada: respon {0} targetes
+67197cee	Sarró: respon una targeta
+cb649e3c	Sarró: respon {0} targetes
+fcae7f60	L'escut és actiu: cada targeta que responguis torna una paraula a {0}.
+23d718e6	Respon una targeta per tornar les paraules.
+e17ac5e7	Respon {0} targetes per tornar les paraules.
+062762cc	L'escut és actiu: respon 1 targeta per despertar la Pedra del camí.
+43acbde5	L'escut és actiu: respon {0} targetes per despertar la Pedra del camí.
+338adfc7	Després no es podrà continuar. El Llibre d'objectes guarda el que has trobat, i les targetes respostes compten per a les teves paraules.
+87aed59b	Quatre pedres de paraules s'alcen fosques al voltant d'un clot. Respon una targeta a cadascuna per encendre-la.
+62e316e8	Una poncella ben tancada. Sembla que escolta quan respons targetes.
+f688b6cd	L'escut és actiu: respon {0} targetes per trencar la geoda.
+2bf85871	L'escut és actiu: respon 1 targeta per trencar la geoda.
+975ffffb	L'escut és actiu: respon {0} targetes per encendre el fanal.
+e083eb20	L'escut és actiu: respon 1 targeta per encendre el fanal.
+2139a385	L'escut és actiu: respon {0} targetes per cridar dins la boira.
+a6684565	L'escut és actiu: respon 1 targeta per cridar dins la boira.
+986e1165	L'escut és actiu: respon {0} targetes per tocar la campana.
+af470d6f	L'escut és actiu: respon 1 targeta per tocar la campana.
+3ed2118c	L'escut és actiu: respon {0} targetes per refredar la lava.
+b257c737	L'escut és actiu: respon 1 targeta per refredar la lava.
+48677f26	L'escut és actiu: respon {0} targetes per sentir què hi ha a baix.
+ed558393	L'escut és actiu: respon 1 targeta per sentir què hi ha a baix.
+5d0fb855	L'escut és actiu: respon {0} targetes per pujar la porta.
+97f0551c	L'escut és actiu: respon 1 targeta per pujar la porta.
+70e77231	L'escut és actiu: respon {0} targetes per seguir la veu.
+3ebaadea	L'escut és actiu: respon 1 targeta per seguir la veu.
+2419be1d	L'escut és actiu: respon {0} targetes per afluixar el fre.
+3dc31031	L'escut és actiu: respon 1 targeta per afluixar el fre.
+a0c29fdf	L'escut és actiu: respon {0} targetes per encendre els pots.
+6c8a9a94	L'escut és actiu: respon 1 targeta per encendre els pots.
+85e32040	L'escut és actiu: respon {0} targetes per obrir els ulls de pedra.
+2e964585	L'escut és actiu: respon 1 targeta per obrir els ulls de pedra.
+f1107a9c	L'escut és actiu: respon {0} targetes per trencar el gel.
+357189e7	L'escut és actiu: respon 1 targeta per trencar el gel.
+1b27d87d	L'escut és actiu: respon {0} targetes per encendre els fanals.
+0f92e68b	L'escut és actiu: respon 1 targeta per encendre els fanals.
+cba85d8d	L'escut és actiu: respon {0} targetes per aixecar la boira.
+ee2d1c26	L'escut és actiu: respon 1 targeta per aixecar la boira.
+0970e44b	{0} targetes respostes · {1} enemics vençuts · queden {2} lletres soltes
+348a1e18	1 targeta resposta
+f2812983	Cada targeta que respons en aquesta partida: +2 % a totes les estadístiques (fins a 30 targetes)

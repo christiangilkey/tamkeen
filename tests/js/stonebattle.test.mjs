@@ -156,7 +156,7 @@ test("on a computer the height is used: larger answers, the carved panel over th
 test("the win's loose letters are their sign and a number", () => {
   const ui = read("web/js/game/adventure-ui.js"), i = ui.indexOf("st-facts");
   assert.ok(i > 0 && /aria-label", words/.test(ui.slice(i - 900, i)));
-  for (const lang of ["ar", "de", "es", "fr"]) { const said = JSON.parse(read(`web/i18n/${lang}.json`)); const k = "{0} real cards answered · {1} foes beaten · {2} loose letters left", x = (said.strings || said)[k]; if (x) assert.equal(x.split("·").length, 3, lang); }
+  for (const lang of ["ar", "de", "es", "fr"]) { const said = JSON.parse(read(`web/i18n/${lang}.json`)); const k = "{0} flashcards answered · {1} foes beaten · {2} loose letters left", x = (said.strings || said)[k]; if (x) assert.equal(x.split("·").length, 3, lang); }
 });
 
 test("a notice covers nothing that matters: on the vine while fighting, at the picture's foot only where there is room, else it waits", () => {
