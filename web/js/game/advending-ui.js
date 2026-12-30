@@ -12,13 +12,14 @@ const STYLE = `
 .live-wrap.end-on > :not(.lb, .end-bar), .live-wrap.end-on > .lb > :not(.lb-stage), .live-wrap.end-on .lb-stage .lb-arena > :not(canvas:first-child) { visibility: hidden !important; }
 .live-wrap.end-on :is(.lb-pause, .lb-exit, .lb-mini, .adv-act, .adv-jump, .st-say, .adv-say)::after { display: none; }
 .live-wrap.end-on.end-on.end-on.end-on > .lb > .lb-stage { position: absolute; left: calc(50% - var(--cine-w) / 2); top: var(--cine-y); width: var(--cine-w); height: var(--cine-h); visibility: visible; }
+.live-wrap.end-on.end-on.end-on > .lb > .lb-end:not([hidden]) { visibility: visible !important; }
 .live-wrap .end-bar { position: absolute; z-index: 31; left: 16px; right: 16px; top: calc(var(--cine-y) + var(--cine-h) + 12px); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; font: 13px/1.35 var(--fun-font); color: #c7dcd0; text-align: center; font-variant-ligatures: none; }
 .end-bar .end-line { min-height: 40px; display: grid; place-items: center; font-size: 16px; color: #fff; text-wrap: balance; }
 .end-bar i { display: block; width: 120px; height: 4px; background: #45293f; visibility: hidden; } .end-bar i.on { visibility: visible; } .end-bar i b { display: block; height: 100%; width: 0; background: #30e1b9; }
 .live-wrap .end-bar button { pointer-events: auto; min-height: 44px; min-width: 88px; font: inherit; }
 `;
-/** For the battle in `wrap`. `scene()`: the ending playing now, or null; `next()`, `skip()`: on, or to its end; `leaves(canvas)`: it is over, its last picture is still there. `tick()` at every picture, `off()` with the screen. */
-export function endingKeys({ wrap, scene, next, skip, leaves = null }) {
+/** For the battle in `wrap`. `stays()`: the picture stays as it is when it is over, under the end card (the way home: the fight's own screen never comes back). `scene()`: the ending playing now, or null; `next()`, `skip()`: on, or to its end; `leaves(canvas)`: it is over, its last picture is still there. `tick()` at every picture, `off()` with the screen. */
+export function endingKeys({ wrap, scene, next, skip, leaves = null, stays = null }) {
   let bar = null, down = null, began = 0, gone = false;
   const s = () => performance.now() / 1000, deaf = () => s() - began < DEAF_S;
   const press = (e) => { if (!bar || e.target.closest(".end-bar button")) return; e.preventDefault(); e.stopPropagation(); if (!deaf()) down = s(); };
@@ -35,7 +36,7 @@ export function endingKeys({ wrap, scene, next, skip, leaves = null }) {
     measure(); addEventListener("resize", measure); wrap.append(bar); wrap.classList.add("end-on"); addEventListener("pointerdown", press, true); addEventListener("pointerup", lift, true); addEventListener("pointercancel", cancel, true); addEventListener("keydown", key, true); addEventListener("keyup", keyup, true);
   };
   const cancel = () => { down = null; };
-  const off = (closing = false) => { if (!bar) return; if (!closing && leaves) leaves(wrap.querySelector(".lb-stage canvas")); bar.remove(); bar = null; wrap.classList.remove("end-on"); delete wrap.dataset.cine; removeEventListener("resize", measure); removeEventListener("pointerdown", press, true); removeEventListener("pointerup", lift, true); removeEventListener("pointercancel", cancel, true); removeEventListener("keydown", key, true); removeEventListener("keyup", keyup, true); };
+  const off = (closing = false) => { if (!bar) return; if (!closing && leaves) leaves(wrap.querySelector(".lb-stage canvas")); bar.remove(); bar = null; if (closing || !stays || !stays()) { wrap.classList.remove("end-on"); delete wrap.dataset.cine; } removeEventListener("resize", measure); removeEventListener("pointerdown", press, true); removeEventListener("pointerup", lift, true); removeEventListener("pointercancel", cancel, true); removeEventListener("keydown", key, true); removeEventListener("keyup", keyup, true); };
   return {
     /** What he says, under the picture. */
     line(text) { if (bar) bar.querySelector(".end-line").textContent = text; },

@@ -4239,18 +4239,19 @@ export function runLiveBattle(setup, vocab) {
     releasePad(); // the end card's buttons are moved between with the D-pad, as anywhere
     releasePad = () => {};
     const result = NET && NET.result ? NET.result() : battleResult(b);
-    const pay = finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
+    const paid = NET && NET.paid; // (the way home after the last boss: the fight before it was paid, its card says that pay, and nothing is paid twice)
+    const pay = paid || finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
     saveGame();
-    announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
+    if (!paid) announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
     if (setup.mode === "friend" && setup.rival && setup.rival.id) {
       social.reportBattle(setup.rival.id, result.won, { rating: game.rating, ...(setup.folder ? { folder: setup.folder } : {}) }).catch((e) => toast(t("Couldn't tell {0}: {1}", setup.rival.name, e.message), { error: true }));
     }
     import("./friends-game.js").then((m) => m.publishNow(true));
     sfx(result.won ? "jackpot" : "surprise");
-    for (const id of pay.badges) badgeToast(id);
+    if (!paid) for (const id of pay.badges) badgeToast(id);
     // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
     // decision 18, adventure-ui.js `through`)
-    if (ADV && NET.through && NET.through()) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
+    if (ADV && NET.through && NET.through(pay)) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,

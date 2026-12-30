@@ -137,3 +137,10 @@ test("he comes apart slowly enough to be seen: each picture has its time, the la
   const cell = (t) => Math.min(7, Math.floor((EN.fallShare(t) / 0.75) * 8)); for (let i = 0; i < 8; i++) assert.equal(cell(EN.COLLAPSE[i] + 0.01), i);
   assert.ok(EN.COLLAPSE[5] >= 2.4 && EN.BLOW.over > EN.COLLAPSE[7]); for (let i = 1; i < 8; i++) assert.ok(EN.COLLAPSE[i] - EN.COLLAPSE[i - 1] > 0.29);
 });
+
+test("the win is paid once: the way home's end card says the hall's pay, and the fight's screen never comes back", () => {
+  const read = (f) => fs.readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8"), live = read("livebattle-ui.js"), ui = read("adventure-ui.js");
+  assert.match(live, /const paid = NET && NET\.paid;/); assert.match(live, /const pay = paid \|\| finishBattle\(/); assert.match(live, /NET\.through && NET\.through\(pay\)/);
+  assert.match(ui, /homeReady\.go = true; homeReady\.pay = pay;/); assert.match(ui, /net\.paid = ready\.pay \|\| \{ xp: 0, coins: 0/);
+  assert.match(ui, /stays: \(\) => !!a\.home/); assert.match(read("advending-ui.js"), /end-on > \.lb > \.lb-end:not\(\[hidden\]\) \{ visibility: visible !important; \}/);
+});

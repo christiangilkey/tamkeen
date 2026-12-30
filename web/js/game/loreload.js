@@ -20,6 +20,7 @@ export const LORE_LINES = ["Waking up Muffles", "Conjuring lost words", "Shooing
   "Lighting Waystones", "Listening to Echoes", "Rubbing Lamps", "Summoning Ifrit"];
 export const LORE_DELAY = 300; // ms: a shorter wait shows nothing (decision 20 A)
 export const COVER_MAX = 8000; // ms: a cover nobody took over goes by itself (a battle that never opened, a module that never came)
+export const PICTURE_MAX = 20000; // ms: a held picture (lorePicture) whose next scene is still loading may stay this long, no longer
 const COVER_LOOK = 250; // ms: how often a cover looks whether the battle screen it waited for has closed again
 
 let last = -1;
@@ -90,7 +91,7 @@ export function loreWait(canvas) {
   if (waits.has(canvas) || !on()) return;
   const w = { line: cover ? cover.line : pickLine(), el: null, timer: 0, follow: 0 };
   waits.set(canvas, w);
-  if (cover && cover.picture && canvas.closest && canvas.closest(".live-wrap")) return; // (a still picture stays till the next scene's first whole frame: loreDone)
+  if (cover && cover.picture && canvas.closest && canvas.closest(".live-wrap")) { cover.next = canvas; return; } // (a still picture stays till the next scene's first whole frame: loreDone)
   if (cover && canvas.closest && canvas.closest(".live-wrap")) { // the battle screen takes the cover's place
     const shown = cover.shown;
     dropCover();
@@ -145,7 +146,8 @@ export function lorePicture(canvas, ground = "#2e222f") {
   const el = document.createElement("div"), c = { line: pickLine(), el, timer: 0, gone: 0, look: 0, shown: false, saw: true, picture: true }, q = document.createElement("canvas"), r = canvas.getBoundingClientRect();
   q.width = canvas.width; q.height = canvas.height; q.getContext("2d").drawImage(canvas, 0, 0);
   el.className = "lore-cover"; el.style.background = ground; q.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;image-rendering:pixelated`; el.append(q); document.body.append(el);
-  c.gone = setTimeout(() => { if (cover === c) dropCover(); }, COVER_MAX); cover = c;
+  const end = Date.now() + PICTURE_MAX, late = () => { if (cover !== c) return; if (Date.now() < end && c.next && c.next.isConnected && waits.has(c.next)) c.gone = setTimeout(late, COVER_LOOK); else dropCover(); }; // (a scene still loading keeps it, else there is a dark gap; its gate gives up by itself)
+  c.gone = setTimeout(late, COVER_MAX); cover = c;
 }
 
 /** The line inside a page that is still arriving (no dark panel: the page's own background). */
