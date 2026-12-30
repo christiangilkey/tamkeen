@@ -761,6 +761,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }
     if (!worn && (f.dizzy || f.confused)) stars(x, top - (LIES[f.kind] ? 14 : 2), now, f.confused && !f.dizzy ? "confused" : "stun", LIES[f.kind] ? 2 : 1); // (a big one's as big as a guardian's: they were lost over it)
+    if (f.dazed && !worn) dazzle(x, top - 2, now); // (its next attack will miss)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
     const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
     const put = over ? FIN.late : (draw) => draw();
