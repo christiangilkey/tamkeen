@@ -1436,7 +1436,8 @@ function attack(a, f, moveId, { again = false } = {}) {
     case "cone": put({ kind: "cone", x: f.x, y: f.y - HIT_UP, dx: dir.x, dy: dir.y, half: ((z.deg || 50) * Math.PI) / 360, r: z.r }); break;
     case "ring": { // (a wave to jump, or one with a wide bite out of it: advring.js)
       const gap = z.gap > 0 && !(a.jumpOn && RG.WAVES.has(mv.id)) ? RG.biteOf(z) : 0;
-      put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, roll: RG.rollOf(z), gap,
+      put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, roll: RG.rollOf(z), gap, first: (f.rung = (f.rung || 0) + 1) === 1, // (the first of a fight)
+           
             gapAt: RG.biteAt(z, gap, { ang: Math.atan2(dir.y, dir.x), d: dist(f, m) }, a.rand, { ok: (x, y) => feetFit(a, m, f.x + x, f.y + y) }) });
       break;
     }
@@ -1515,7 +1516,7 @@ function zonesTick(a, h, events) {
     const waves = z.kind === "ring" || z.kind === "sweep";
     const over = z.kind === "ring" && a.jumpOn && z.high === false; // (a ring to jump: early or a little late will do)
     if (over && !z.shows && !z.hit && m && !m.fainted && !upOut(m) && !m.under) {
-      if (!z.near) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.RING.near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, foe: z.foe, wave: !z.gap }); } }
+      if (!z.near) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.timesOf(z).near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, first: !!z.first, foe: z.foe, wave: !z.gap }); } }
       const j = a.jump && a.jump.who === m && !a.jump.dash ? a.jump : null, on = z.t <= z.warn + waveOf(z) && inside(z, m, a) && !(a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y)));
       const got = RG.meets(z, a.inst.time, { touch: on, up: !!j, down: a.downAt && a.downAt.who === m ? a.inst.time - a.downAt.at : Infinity });
       if (got === "over" && !z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }

@@ -2,12 +2,17 @@
 // out of it ... is not something you can feasibly dodge"). No screen code. Two kinds, and no thin lane in either:
 //   - a WAVE (Adventure, where there is a jump): whole all the way round, slow enough to follow. It is jumped as it comes,
 //     and far away it never arrives. The jump may be early or late: a wave that reaches a creature in the air, or down
-//     again for no more than `after`, has gone under it; one that reaches it standing waits `late` for the jump.
+//     again for no more than `after`, has gone under it; one that reaches it standing waits `late` for the jump. The first
+//     of a fight is the kindest (FIRST); after it, whoever taps Jump without looking is caught about four times in ten.
 //   - a BITE (raids, a chain swung round, wherever there is no jump): a good quarter of the circle is safe ground, its
 //     near edge only a few steps to one side of whoever it is aimed at.
 // The bite is sent as the lane always was (`gap` px, `gapAt`), so an older app in the same raid sees the same safe place.
 // Measured by tools/game_sim/ring-dodge.mjs.
-export const RING = { late: 0.12, after: 0.15, pace: 130, near: 0.55, say: 2600, edge: [10, 28] }; // s, s, px a second, s before it arrives, ms, degrees to the bite's near edge
+export const RING = { late: 0.02, after: 0, near: 0.48, pace: 130, say: 2600, edge: [10, 28] }; // s, s, s before it arrives (Jump lights up), px a second, ms, degrees to the bite's near edge
+/** The first ring of a fight. */
+export const FIRST = { late: 0.12, after: 0.15, near: 0.55 };
+/** What a ring gives you: the first of a fight more. */
+export const timesOf = (z) => (z.first ? FIRST : RING);
 /** The rings with no other way out than over them or away from them; all the rest that had a lane have a bite. */
 export const WAVES = new Set(["thunder_ring", "whirlpool", "mumble_wave", "mumbler_ring", "kui_ring"]);
 
@@ -45,7 +50,7 @@ export function arrives(z, d, wave, hit = 9) {
 export function meets(z, now, { touch, up, down }) {
   if (z.passed) return "over";
   if (!touch && z.touchAt == null) return null;
-  if (up || down <= RING.after) { z.passed = true; return "over"; }
+  if (up || down <= timesOf(z).after) { z.passed = true; return "over"; }
   if (z.touchAt == null) z.touchAt = now;
-  return now - z.touchAt < RING.late ? "wait" : "hit";
+  return now - z.touchAt < timesOf(z).late ? "wait" : "hit";
 }

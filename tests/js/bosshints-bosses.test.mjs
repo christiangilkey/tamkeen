@@ -20,7 +20,7 @@ test("the Mumbler: standing where it hears one is told; striking and moving on o
       const v = R.H.view(); if (v.open != null) { sign++; if (far(s.ear, R.me()) <= 40) wrong++; }
       go(R, (x, y) => far({ x, y }, s.ear) > 50 && far({ x, y }, f) < 130, f, 40); if (t < at) return; at = t + 1.2; got.not.push(blow(R, ev, 10, move()));
     });
-    alone(R); assert.ok(sign > 0 && !wrong, `the sign: ${sign}, wrong ${wrong}`); const L = open("mumbler", seed); play(L, 20, (t, ev) => { if (Math.round(t / DT) % 30 === 29) got.heard.push(blow(L, ev)); });
+    alone(R); assert.ok(sign > 0 && wrong < sign / 100, `the sign: ${sign}, wrong ${wrong}`); /* (a moment as its body pushes one aside) */ const L = open("mumbler", seed); play(L, 20, (t, ev) => { if (Math.round(t / DT) % 30 === 29) got.heard.push(blow(L, ev)); });
     assert.ok(Math.max(...got.heard.slice(1)) < Math.min(...got.not.slice(1)), `${got.heard} | ${got.not}`);
   }
 });

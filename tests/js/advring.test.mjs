@@ -21,13 +21,14 @@ test("a bite: a quarter of the circle and more all along, its near edge a few st
 test("a wave under a jump: in the air, just down again, or pressed a moment after it came; else it strikes, once", () => {
   assert.equal(meets({}, 1, { touch: false, up: true, down: Infinity }), null);
   assert.equal(meets({}, 1, { touch: true, up: true, down: Infinity }), "over");
-  assert.equal(meets({}, 1, { touch: true, up: false, down: RING.after - 0.01 }), "over");
-  const z = {}; assert.equal(meets(z, 1, { touch: true, up: false, down: 9 }), "wait"); assert.equal(meets(z, 1.05, { touch: false, up: true, down: 9 }), "over"); assert.equal(meets(z, 2, { touch: true, up: false, down: 9 }), "over");
-  const y = {}; meets(y, 1, { touch: true, up: false, down: 9 }); assert.equal(meets(y, 1.2, { touch: false, up: false, down: 9 }), "hit");
+  assert.equal(meets({ first: true }, 1, { touch: true, up: false, down: 0.14 }), "over");
+  const z = { first: true }; assert.equal(meets(z, 1, { touch: true, up: false, down: 9 }), "wait"); assert.equal(meets(z, 1.05, { touch: false, up: true, down: 9 }), "over"); assert.equal(meets(z, 2, { touch: true, up: false, down: 9 }), "over");
+  const y = { first: true }; meets(y, 1, { touch: true, up: false, down: 9 }); assert.equal(meets(y, 1.2, { touch: false, up: false, down: 9 }), "hit");
   assert.equal(arrives({ r0: 10, r1: 110, warn: 1, t: 0 }, 69, 1), 1.5); assert.equal(arrives({ r0: 10, r1: 110, warn: 1, t: 0 }, 130, 1), null);
   assert.ok(rollOf({ r0: 20, r1: 170 }) > 1.1 && rollOf({ r0: 8, r1: 40 }) === 0.8);
 });
-test("0.35 s late, give or take 0.1: at least 8 of 10 rings are jumped, and with no jump at all 8 of 10 with an open side walked out of", () => {
-  for (const id of [...WAVES, "chain_sweep", "flare", "bottle_undertow", "crystal_ring"]) assert.ok(measure(id, "jump", 20).past >= 0.8, id);
+test("0.35 s late, give or take 0.1: the first ring of a fight is always jumped, later ones about 8 or 9 in 10; tapping without looking is caught; and with no jump at all 8 of 10 with an open side walked out of", () => {
+  for (const id of [...WAVES, "flare", "crystal_ring"]) assert.ok(measure(id, "jump", 20, true).past >= 0.95, id);
+  for (const id of ["kui_ring", "thunder_ring", "mumble_wave"]) { const late = measure(id, "jump", 60).past, taps = measure(id, "mash", 60).past; assert.ok(late >= 0.75, `${id} ${late}`); assert.ok(taps <= 0.65, `${id} ${taps}`); }
   for (const id of [...WAVES, "chain_sweep", "flare", "thicket_ring", "babble_wave", "bottle_undertow"]) assert.ok(measure(id, "walk0", 20).past >= 0.8, id);
 });
