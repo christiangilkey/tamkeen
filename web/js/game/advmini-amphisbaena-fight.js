@@ -18,6 +18,7 @@ export const AMPHISBAENA = {
   coils: 24,                               // its middle is solid (px): go round it, or hop over
   room: 0.85, haul: 56, haulS: 2.5,          // the open floor it wants about it, a share; how fast it hauls itself there (px a second), and for how long at most
   climb: 0.5, climbS: 1.2,                 // drawn, it can lie across a doorway: lean on its coils this long and you climb over, for so long
+  whip: { x: 6, y: 10, r: 44 },            // drawn, its coil sweep reaches as far as that head is seen to: how far to its side, how far up, how wide
   bed: 170,                                // and it lies down where it fits, within this of its spot
   over: -0.5, turnS: 0.4, set: 0.8,         // drawn, it lies left or right only: it turns over once it would point this far to the other side (a cosine); how long that takes; and how long before it strikes again
   crawl: 26, near: 74, swapS: 0.7, rollEvery: 7, lieS: 1.2, wake: 112, leash: 420, // `lieS`: how long it lies there when it has rolled
@@ -82,6 +83,7 @@ export default {
     const z = a.zones.filter((q) => q.foe === f.id && q.move === id).pop(); if (!z) return;
     const from = id === "amphisbaena_lunge" ? headAt(s, 1, api) : s.c; // (from the waking head, or from its middle: not from the sleeper, where the game has it)
     z.x = from.x; z.y = from.y - 4;
+    if (id === "amphisbaena_coil" && s.flat != null) { z.x += AMPHISBAENA.whip.x * Math.cos(s.flat) * -s.end; z.y -= AMPHISBAENA.whip.y; z.r = AMPHISBAENA.whip.r; } // (drawn: the scarred head whips out low to its own side, then the body drops)
     if (z.kind === "line") { const u = Math.hypot(me.x - z.x, me.y - z.y) || 1; z.dx = (me.x - z.x) / u; z.dy = (me.y - z.y) / u; z.len = AMPHI_LEN[id]; let k = 12; while (k < z.len && !api.blocked(z.x, z.y, z.x + z.dx * k, z.y + z.dy * k)) k += 8; z.len = Math.min(z.len, Math.max(24, k)); }
     if (roll) { s.mode = "roll"; s.at = T; s.rollAt = T + AMPHISBAENA.rollEvery; }
   } } },

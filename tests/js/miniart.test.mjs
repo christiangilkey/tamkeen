@@ -143,3 +143,11 @@ test("the Amphisbaena, drawn: it lies down where it fits, never in a wall; lean 
   assert.ok(n > 10 && fits >= n - 1, `${fits} of ${n}`); assert.ok(over, "climbs over");
 });
 const T = (G) => G.a.inst.time;
+test("the Amphisbaena's coil sweep, drawn: its warning reaches as far as the scarred head is seen to whip, on whichever side that head is", async () => {
+  const { open, play, place, stands } = await import("./bosshints-kit.mjs"), seen = { 1: 0, "-1": 0 };
+  for (let seed = 1; seed <= 12 && !(seen[1] && seen[-1]); seed++) {
+    const G = open("amphisbaena", seed), f = G.f; G.a.miniArt = true; f.adv = null; f.show = null; const near = () => { const s = f.adv; if (s && s.c) for (const y of [30, -30]) if (stands(G, s.c.x, s.c.y + y)) return place(G, s.c.x, s.c.y + y); }; play(G, 0.1, () => {}); if (!f.adv || !f.adv.c) continue;
+    play(G, 30, () => { f.hp = f.max; near(); const s = f.adv, z = G.a.zones.find((q) => q.move === "amphisbaena_coil" && !q.landed); if (!z || !s.c || s.mode !== "up") return false; const scar = -s.end * Math.cos(s.flat), out = (z.x - s.c.x) * scar + z.r; assert.ok(out >= 48 && out < 58, `reach ${out}`); assert.ok(z.y - z.r < s.c.y - 45, "as high as the head"); seen[s.end]++; if (seen[1] && s.end === 1) { s.end = -1; f.act = null; G.a.zones = []; return false; } return !!(seen[1] && seen[-1]); });
+  }
+  assert.ok(seen[1] && seen[-1], JSON.stringify(seen));
+});
