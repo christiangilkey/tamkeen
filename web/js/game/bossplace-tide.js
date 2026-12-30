@@ -42,12 +42,14 @@ export function plan(line, isle) {
 }
 /** How far along the way the water has drawn back, `t` seconds in: a little ahead of the picture. */
 export const bareTo = (s, t) => (t >= s.there ? Infinity : (s.len + 160) * clamp01((t - BELL.parts) / (s.there - BELL.parts)) ** 1.15);
+/** Which side of the path's last stretch is open water: the one it doesn't come from (1 right, -1 left). */
+export const openSide = (line) => (line.length > 2 && line[line.length - 2].x < line[line.length - 3].x ? -1 : 1);
 /** What the picture keeps to: out along the way with the water, a look at the back, and home. Null once it is over. */
 export function eye(line, s, t, me) {
   if (t >= s.ends) return null;
-  const ease = (k) => { const u = clamp01(k); return u * u * (3 - 2 * u); }, far = pointAt(line, s, s.len), mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
+  const ease = (k) => { const u = clamp01(k); return u * u * (3 - 2 * u); }, end = pointAt(line, s, s.len), far = { x: end.x + openSide(line) * 62, y: end.y - 28 }, mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
   if (t < BELL.looks) return mix(me, line[0], ease(t / BELL.looks) * 0.6);
-  if (t < s.there) { const k = ease((t - BELL.looks) / (s.there - BELL.looks)); return mix(mix(me, line[0], 0.6), pointAt(line, s, s.len * k), Math.min(1, k * 4)); }
+  if (t < s.there) { const k = ease((t - BELL.looks) / (s.there - BELL.looks)); return mix(mix(mix(me, line[0], 0.6), pointAt(line, s, s.len * k), Math.min(1, k * 4)), far, ease((k - 0.7) / 0.3)); } // (at the end a little aside, to where the back will roll)
   if (t < s.back) return far;
   return mix(far, me, ease((t - s.back) / (s.ends - s.back)));
 }

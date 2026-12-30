@@ -573,7 +573,8 @@ function tide(g, p, now, want, me) {
       if (walk.idle) return;
       const d = walk.at(x, y, x * T + 8, y * T + 8, isPath); if (d < -20) return;
       if (d > 28) { if (fresh) sea(x, y, 1); else bit(x, y, 0, 0, T, 1); return; }
-      for (let u = 0; u < T; u += 4) for (let w = 0; w < T; w += 4) { const e = walk.at(x, y, x * T + u + 2, y * T + w + 2, isPath); if (e <= 0) continue; bit(x, y, u, w, 4, clamp(0.55 + e / 40)); if (e < 6) box(g, x * T + u, y * T + w, 4, 2, FOAM); }
+      const dry = /sand|shingle/.test(p.walk.tiles[y * cols + x] || ""); // (foam only where the water runs over sand)
+      for (let u = 0; u < T; u += 2) for (let w = 0; w < T; w += 2) { const e = walk.at(x, y, x * T + u + 1, y * T + w + 1, isPath); if (e <= 0) continue; bit(x, y, u, w, 2, clamp(0.55 + e / 40)); if (dry && e < 3) box(g, x * T + u, y * T + w, 2, 2, FOAM); }
       return;
     }
     if (inn > 0 && isPath) { if (fresh) sea(x, y, inn); else bit(x, y, 0, 0, T, inn); return; }

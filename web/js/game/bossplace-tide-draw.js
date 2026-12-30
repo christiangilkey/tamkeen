@@ -2,7 +2,7 @@
 // itself over the sand is bossplace-looks.js tide(), which asks `coverOf` how far it has drawn back or come in; here: the bell's
 // rings running out over the water, the sea standing on both sides of the path, and the long back that rolls through it once.
 import { calm as still } from "./daylight-ui.js";
-import { BELL, bareTo, onLine } from "./bossplace-tide.js";
+import { BELL, bareTo, onLine, openSide } from "./bossplace-tide.js";
 import { STRIPS, fxFile, stripFile } from "./bossstrips.js";
 
 const T = 16, R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), FOAM = "#ffffff", PALE = "#8fd3ff", DEEP = "#323353";
@@ -10,7 +10,7 @@ const alongs = new WeakMap(); // (how far along the way each tile lies, worked o
 const alongOf = (w, x, y) => { let m = alongs.get(w.line); if (!m) alongs.set(w.line, (m = new Map())); const k = y * 4096 + x; let s = m.get(k); if (s === undefined) m.set(k, (s = onLine(w.line, w.sea, { x: x * T + 8, y: y * T + 8 }).s)); return s; };
 /** Px of water over a spot of the path (over 0: covered), from where its edge is: drawing back, or coming in behind. */
 export function coverOf(w) {
-  const bare = still() || w.still ? Infinity : bareTo(w.sea, w.t), wave = (x, y) => Math.sin(x * 0.09) * 4 + Math.sin(y * 0.11 + 2) * 4;
+  const bare = still() || w.still ? Infinity : bareTo(w.sea, w.t), wave = (x, y) => Math.sin(x * 0.09) * 4 + Math.sin(y * 0.11 + 2) * 4 + Math.sin(x * 0.31 + 1) * 3 + Math.sin(x * 0.67 + y * 0.2) * 2;
   return { idle: bare === Infinity && w.shuts == null, at: (tx, ty, px, py, path) => {
     const s = alongOf(w, tx, ty) + (px - tx * T - 8) * 0 + (py - ty * T - 8), out = bare === Infinity ? -Infinity : s - bare, back = w.shuts != null && path ? w.shuts + 8 - s : -Infinity;
     return Math.max(out, back) + wave(px, py);
@@ -46,11 +46,11 @@ export function seaStands(g, p, now, want, at) {
   rolls(g, w, want);
 }
 const ROLL = [7, 6, 5, 4, 4, 5, 6, 7];
-/** Far out, once: two humps and a tail fin turn over in the deep water beside the island (his own drawn dive). */
+/** Far out, once: two humps and a tail fin turn over in the deep water beside the path, never over it (his own drawn dive). */
 function rolls(g, w, want) {
   const u = (w.t - w.sea.there + 0.25) / BELL.rolls, S = STRIPS.tide_leviathan, img = want(stripFile("tide_leviathan", "dive")), back = want(fxFile("dive_wake", "back")), front = want(fxFile("dive_wake", "front"));
   if (u <= 0 || u >= 1 || !img) return;
-  const i = ROLL[Math.min(7, Math.floor(u * 8))], x = R(w.isle.x + 40 - u * 96) - S.at[0], y = R(w.isle.y - w.isle.ry - 34) - S.at[1];
+  const i = ROLL[Math.min(7, Math.floor(u * 8))], o = openSide(w.line), x = R(w.line[w.line.length - 1].x + o * (108 + u * 34)) - S.at[0], y = R(w.isle.y - w.isle.ry - 34) - S.at[1];
   g.globalAlpha = Math.min(1, u * 6, (1 - u) * 6);
   if (back) g.drawImage(back, i * 128, 0, 128, 128, x, y, 128, 128);
   g.drawImage(img, i * 128, 0, 128, 85, x, y, 128, 85);
