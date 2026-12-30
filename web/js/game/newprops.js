@@ -198,7 +198,7 @@ export function propsDrawer({ map, want, calm = () => false }) {
   }
   /** Draws `p` with its shadow; false when it keeps today's picture. `alpha(cx, bottom, w, h)`: how see-through it is (a crown over the player). */
   function draw(ctx, p, tile, alpha, now = 0) {
-    let img = picture(p); if (!img) return false; if (p.alt && p.id === "great_falls") img = parted(img);
+    let img = picture(p); if (!img) return !!nameOf(p) && feature("new_ground"); /* (on its way: never the old one for a moment first) */ if (p.alt && p.id === "great_falls") img = parted(img);
     const cx = Math.round(p.x * tile + (p.w * tile) / 2), bottom = (p.y + 1) * tile, shade = SHADE[nameOf(p)], n = FRAMES[nameOf(p)] || 1, fw = img.width / n;
     ctx.save(); if (alpha) ctx.globalAlpha = alpha(cx, bottom, fw, img.height);
     if (shade) {
