@@ -32,6 +32,7 @@ export function drawWay(ctx, want, s, at, win, { now = 0, calm = false, box = nu
   const arrow = want(SIGN.arrow), sign = want(s.boss ? SIGN.boss : SIGN.calm); if (!arrow || !sign) return;
   const bob = calm ? 0 : Math.floor(now / 320) % 2, wx = s.way.x - win.x, wy = s.way.y - win.y, seen = wx > 14 && wx < win.w - 14 && wy > 20 && wy < win.h + 6;
   const put = (x, y, k) => { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); ctx.rotate((k * Math.PI * 2) / DIRS); ctx.drawImage(rimmed(arrow, 16), -9, -9); ctx.restore(); };
+  if (seen && s.out) { held.k = null; return; } // (the way out speaks for itself once it is in the picture)
   if (seen) { const y = Math.max(48, Math.round(wy - 62)) + bob; ctx.drawImage(rimmed(sign, 32), Math.round(wx) - 17, y - 43); put(Math.round(wx), y, 2); held.k = null; return; }
   const k = (held.k = turnTo(Math.atan2(s.to.y - at.y, s.to.x - at.x), held.k)), ang = (k * Math.PI * 2) / DIRS, p = edgeAt(ang, win, { box, other }), dx = Math.cos(ang), dy = Math.sin(ang);
   ctx.drawImage(rimmed(sign, 32), Math.round(p.x - dx * 25 - 17), Math.round(p.y - dy * 25 - 17)); put(p.x + Math.round(dx * bob), p.y + Math.round(dy * bob), k);

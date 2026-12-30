@@ -120,7 +120,7 @@ export const PLACES = {
   geode_warden: {
     area: "grotto",
     way: {
-      look: "geode", solid: 4, light: 104, clear: "geode_chamber",
+      look: "geode", solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 104, clear: "geode_chamber",
       title: "Cracking the great geode", away: "The great geode is on the floor above.",
       wake: "Crack the great geode · {0} cards", wake1: "Crack the great geode · 1 card", shield: "The shield is up: answer {0} flashcards to crack the geode.", shield1: "The shield is up: answer a flashcard to crack the geode.", count: "The geode: {0} of {1} flashcards",
       line: "The geode {0}/{1}", open: "The geode is cracked.", find: "Find the great geode",
@@ -139,7 +139,7 @@ export const PLACES = {
   marid: {
     area: "storm",
     way: {
-      look: "lamp", solid: 2, light: 0,
+      look: "lamp", solid: [[-1, 0], [0, 0], [1, 0]], light: 0,
       title: "Lighting the great lamp", away: "The great lamp is on the floor above.",
       wake: "Light the great lamp · {0} cards", wake1: "Light the great lamp · 1 card", shield: "The shield is up: answer {0} flashcards to light the lamp.", shield1: "The shield is up: answer a flashcard to light the lamp.", count: "The lamp: {0} of {1} flashcards",
       line: "The lamp {0}/{1}", open: "The lamp is lit.", find: "Find the great lamp",
@@ -155,7 +155,7 @@ export const PLACES = {
   nasnas: {
     area: "mistmere",
     way: {
-      look: "half_arch", wide: 34, solid: [[-3, 0], [1, 0], [2, 0], [3, 0]], light: 0,
+      look: "half_arch", wide: 34, solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]], light: 0,
       title: "Calling into the fog", away: "The half arch is on the floor above.",
       wake: "Call into the fog · {0} cards", wake1: "Call into the fog · 1 card", shield: "The shield is up: answer {0} flashcards to call into the fog.", shield1: "The shield is up: answer a flashcard to call into the fog.", count: "The half arch: {0} of {1} flashcards",
       line: "The half arch {0}/{1}", open: "Something has answered.", find: "Find the half arch",
@@ -248,7 +248,7 @@ Object.assign(PLACES, {
   silat: {
     area: "willow",
     way: {
-      look: "calling_trees", room: [4, 2], solid: [[-3, 0], [-2, 0], [2, 0], [3, 0]], light: 0,
+      look: "calling_trees", room: [4, 2], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]], light: 0,
       title: "Following the voice", away: "The voice is on the floor above.",
       wake: "Follow the voice · {0} cards", wake1: "Follow the voice · 1 card", shield: "The shield is up: answer {0} flashcards to follow the voice.", shield1: "The shield is up: answer a flashcard to follow the voice.", count: "The voice: {0} of {1} flashcards",
       line: "The voice {0}/{1}", open: "The voice is close now.", find: "Find where the voice comes from",
@@ -1284,6 +1284,37 @@ export function tapWay(a, cmd) {
   const f = cmd.goTo && faceNow(a); if (!f || !WAYS.inFace(f, cmd.goTo)) return null;
   p.wants = true; p.wantAt = a.inst.time;
   return inAt(p);
+}
+/** The way in before its flashcards (Chris, 2026-12-30: "it's just not obvious where to stand. I think instead it should be a solid thing
+ * that you can't walk through, and it should be a button that you press"): the tiles it stands on as a box in world px, or null. */
+function standsAt(a) {
+  const p = a.place; if (!p || !a.walkIn || p.crossed || p.state !== "way") return null;
+  const w = a.things.find((t) => t.kind === "waystone"), n = p.row.way.solid; if (!w || w.awake) return null;
+  if (!Array.isArray(n) || !n.length) { const h = n ? n * 8 : 34; return { way: w, x0: w.x - h, x1: w.x + h, y0: w.y - (n ? 20 : 30), y1: w.y + 2 }; }
+  const tx = Math.floor(w.x / T), ty = Math.floor((w.y - 6) / T), xs = n.map((q) => q[0]), ys = n.map((q) => q[1]);
+  return { way: w, x0: (tx + Math.min(...xs)) * T, x1: (tx + Math.max(...xs) + 1) * T, y0: (ty + Math.min(...ys)) * T, y1: (ty + Math.max(...ys) + 1) * T };
+}
+/** px: this near its front or its sides the button is there; `keep`: once there, till this many times as far; `tall`: a tap on its picture. */
+export const REACH = { px: 34, keep: 1.6, tall: 84 };
+/** How far the feet `m` are from it, px (its picture's back doesn't count: Infinity), or null when this isn't such a way in. */
+export function reachOf(a, t, m) {
+  const b = standsAt(a); if (!b || t !== b.way) return null;
+  if (m.y < b.y0 - 2 && m.x > b.x0 && m.x < b.x1) return Infinity;
+  return Math.hypot(Math.max(0, b.x0 - m.x, m.x - b.x1), Math.max(0, b.y0 - m.y, m.y - b.y1));
+}
+/** A tap on the thing itself: where to walk, and once there its flashcards open by themselves (advbattle.js step, "way-press"). */
+export function tapThing(a, cmd) {
+  const p = a.place; if (!p || !(cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y)))) return null;
+  p.asks = null; const b = cmd.goTo && !a.seal ? standsAt(a) : null, q = cmd.goTo; if (!b || q.x < b.x0 - 4 || q.x > b.x1 + 4 || q.y > b.y1 + 4 || q.y < b.y1 - REACH.tall) return null;
+  p.asks = a.inst.time; const at = a.ground.safeSpotNear(a.map, b.way.x, b.y1 + 14, walker, { from: me(a) }); return at ? { x: at.x, y: at.y } : null;
+}
+/** Asked for, and the creature is there: true once. */
+export function answersTap(a, near) {
+  const p = a.place; if (!p || p.asks == null) return false;
+  if (a.seal || a.over || a.inst.time - p.asks > 12 || p.state !== "way") { p.asks = null; return false; }
+  if (!near || near.kind !== "waystone") return false;
+  const b = standsAt(a), m = me(a); if (!b || (Math.hypot(m.vx || 0, m.vy || 0) > 8 && Math.hypot(m.x - b.way.x, m.y - b.y1 - 14) > 12)) return false; // (it walks to its front first)
+  p.asks = null; return true;
 }
 /** The button beside it: the same. */
 export function wantIn(a) { const p = a.place; if (!faceNow(a) || a.seal || a.over) return null; p.wants = true; p.wantAt = a.inst.time; return inAt(p); }

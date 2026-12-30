@@ -4,6 +4,7 @@
 //               shut (nothing steps then), and it is saved with the run (`a.sign`, a plain part of the area)
 //   the arrow   comes after COMES seconds, never during a boss's or a mini boss's fight, and goes for good once one has been at
 //               the way in; it points along the ground one can walk on, not through walls
+//   the way out once the boss is beaten and it is out of the picture: the same arrow at once, with a star, along the walk to it
 //   the map     shows the same sign from then on, or from the moment the way in is found, whichever is first
 import { downhill, walkField } from "./advworld.js";
 
@@ -19,6 +20,8 @@ export const begin = (a) => { a.sign = { t: 0, on: false, met: false, seen: fals
 const wayOf = (a) => a.things.find((t) => t.kind === "waystone");
 /** Whether there is still a way in to look for. */
 const wanted = (a) => !!(a.sign && a.place && !a.place.crossed && a.place.state === "way" && !a.over);
+/** The boss is beaten: what one leaves by (a cart, a raft, a stair), or null. */
+const outOf = (a) => (a.sign && a.place && a.place.crossed && a.place.state === "won" && !a.over ? a.things.find((t) => t.kind === "way_out") || null : null);
 /** One step; `fighting`: a boss or a mini boss is up. */
 export function tick(a, h, events, fighting = false) {
   const s = a.sign, m = a.inst.mine[a.inst.me]; if (!s || !m) return;
@@ -31,10 +34,10 @@ export function tick(a, h, events, fighting = false) {
   if (s.on && !s.told && !a.seal && !(a.inst.quiz && a.inst.quiz.card)) { s.told = true; if (a.world) a.world.stage = 3; events.push({ kind: "way-arrow", x: w.x, y: w.y }); }
 }
 /** The walk to the way in from everywhere: made when asked for, and again every few seconds, as a door may have opened. */
-function road(a, w) {
+function road(a, w, rows = Math.floor(a.place.h0 / T)) {
   const now = a.inst.time, old = roads.get(a);
   if (old && old.x === w.x && old.y === w.y && now - old.at < NEAR.fresh && now >= old.at) return old;
-  const cols = a.map.cols, rows = Math.floor(a.place.h0 / T), stand = (x, y) => y < rows * T && a.ground.canStand(a.map, x, y, W); let from = null;
+  const cols = a.map.cols, stand = (x, y) => y < rows * T && a.ground.canStand(a.map, x, y, W); let from = null;
   for (let r = 0; r <= 6 && !from; r++) for (let dy = r; dy >= -r && !from; dy--) for (let dx = -r; dx <= r && !from; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && stand(w.x + dx * T, w.y + dy * T)) from = { x: w.x + dx * T, y: w.y + dy * T };
   const out = { x: w.x, y: w.y, at: now, cols, rows, field: from ? walkField(cols, rows, stand, from) : null, look: null }; roads.set(a, out); return out;
 }
@@ -42,7 +45,10 @@ function road(a, w) {
 export function aim(a) {
   const w = wayOf(a), m = a.inst.mine[a.inst.me]; if (!w || !m) return null;
   if (a.floors && m.y >= a.place.h0) { const F = a.map.floors.find((f) => m.y >= f.y0 * T && m.y < (f.y0 + f.rows) * T), ups = (a.floors.links || []).filter((l) => l.kind === "stairs" && l.down && F && l.down.y >= F.y0 * T && l.down.y < (F.y0 + F.rows) * T).map((l) => l.down).sort((p, q) => dist(p, m) - dist(q, m)); return ups.length ? { x: ups[0].x, y: ups[0].y } : null; }
-  const R = road(a, w), now = a.inst.time; if (!R.field) return { x: w.x, y: w.y };
+  return along(a, road(a, w), w, m);
+}
+function along(a, R, w, m) {
+  const now = a.inst.time; if (!R.field) return { x: w.x, y: w.y };
   if (R.look && now - R.look.at < NEAR.again && now >= R.look.at) return R.look.to;
   const mx = Math.floor(m.x / T), my = Math.floor(m.y / T); let at = -1;
   for (let r = 0; r < 20 && at < 0; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = mx + dx, y = my + dy, i = y * R.cols + x; if (x >= 0 && y >= 0 && x < R.cols && y < R.rows && R.field[i] < Infinity && (at < 0 || R.field[i] < R.field[at])) at = i; } // (in the water, or up on a hill: from the nearest shore)
@@ -52,6 +58,7 @@ export function aim(a) {
 }
 /** What the screen needs, or null: `on` the arrow, `map` the sign on both maps, `way` where it is, `to` where to point, `boss`. */
 export function view(a) {
+  const o = outOf(a), me = a.inst.mine[a.inst.me]; if (o && me) return { on: true, map: false, out: true, way: { x: o.x, y: o.y }, to: along(a, road(a, o, a.map.rows), o, me), boss: false };
   const s = a.sign; if (!wanted(a) || !(s.on || s.told || s.seen || s.met)) return null;
   const w = wayOf(a); return w ? { on: s.on, map: true, way: { x: w.x, y: w.y }, to: s.on ? aim(a) : null, boss: !a.calm } : null;
 }

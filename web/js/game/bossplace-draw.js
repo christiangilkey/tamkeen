@@ -69,7 +69,6 @@ const WAY = {
       if (eyes) g.drawImage(eyes, i * 16, 0, 16, 8, x - 6, y - 51, 16, 8);
       else { g.fillStyle = rgba(VIOLET, a); g.fillRect(x - 6, y - 49, 5, 3); g.fillRect(x + 5, y - 49, 5, 3); }
     }
-    if (near(more, t)) ring(g, x, y + 4, now, 40);
   },
 };
 /** The ways out, by PLACES out.look. */
@@ -90,7 +89,6 @@ const OUT = {
       g.fillStyle = "#ffffff"; g.fillRect(x - w / 2 + 3 + i * 2, top - h + 1, 4, 1);
       g.fillStyle = ROSE; g.fillRect(x + w / 2 - 6, top - h + 3, 3, Math.max(0, h - 3));
     }
-    if (near(more, t)) ring(g, x, y + 3, now, 24);
   },
 };
 const THINGS = {
@@ -142,7 +140,7 @@ function rimOf(img) {
 export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.stair) iceStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) iceFiles().forEach(want); // (its pictures are ready before the roof breaks)
-  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (!p.lit && p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes

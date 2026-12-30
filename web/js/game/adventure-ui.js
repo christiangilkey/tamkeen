@@ -1087,6 +1087,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
           if (e.kind !== "way-hum") sfx(e.kind === "shop-sold" ? "lucky" : e.kind === "way-seen" || e.kind === "shop-open" ? "surprise" : "tick");
           break;
         }
+        case "way-press": setTimeout(() => { if (!stopped && near && near.kind === "waystone") use(); }, 60); break; // (a tap on the way in itself: as its button)
         case "way-arrow": speak(PUI.word(a, "find") || t("Find the Waystone"), 3200); sfx("surprise"); break; // (prototype way_arrow)
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
