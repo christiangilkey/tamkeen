@@ -207,3 +207,11 @@ test("the screen tells what the player can see: its window, less the buttons, th
   assert.equal(spawnSync(process.execPath, ["--check", "--input-type=module"], { input: src }).status, 0, "the file can be read by the browser at all");
   assert.match(hud, /a\.seeing = /); assert.doesNotMatch(hud, /\bnet\b[.\s]/);
 });
+
+test("stunned, the Si'lat loses your shape: she turns into you again once she is up", () => {
+  const { a, f } = silat(4, "you", 1, { finish: true }); assert.equal(f.show.silat, "you"); a.points = -1e9;
+  for (let k = 0; k < 60 && !f.worn; k++) AB.hurtFoe(a, f, f.max * 0.1, a.fired); assert.ok(f.worn);
+  const step = (s, till) => { for (let t = 0; t < s && !till(); t += 1 / 30) { for (const c of a.inst.mine) c.hp = c.max; AB.step(a, 1 / 30); } };
+  f.worn.until = a.inst.time; step(2, () => !f.worn && f.upAt == null); assert.equal(f.show.silat, "turn"); assert.ok(f.show.t < 0.1);
+  step(3, () => f.show.silat === "you"); assert.equal(f.show.silat, "you"); assert.equal(f.act, null, "no attack out of the turn");
+});

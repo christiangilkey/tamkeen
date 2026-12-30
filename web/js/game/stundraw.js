@@ -1,7 +1,7 @@
 // How a stunned boss looks beside its own pictures (advstun.js): the stars round its head, the ring round its skull that
 // says how much of its time is left, the white of the blow, the shake as it gets up, and, for one with no picture of its own
 // for it, its usual picture sunk and hanging its head: whole rows moved by whole pixels, so its pixels stay as they are.
-import { STUN, shakes, sunk } from "./advstun.js";
+import { STUN, lowOf, shakes, sunk } from "./advstun.js";
 
 const R = Math.round, INK = "#2e222f", GOLD = "#f9c22b", BONE = "#ffffff", DARK = "#45293f";
 /** fx/dizzy_star.png (PixelLab, 2026-12-29): two cells of 16 x 16, the near star and the far one. */
@@ -33,7 +33,9 @@ export function stunDrawer({ ctx, want, still }) {
       const white = !calm && FILTERS && fin.worn != null && fin.down < STUN.flash, dx = shakes(fin, now, calm), q = sink ? sunk(fin, now, calm) : { k: 0, lean: 0 };
       ctx.save(); if (white) ctx.filter = "brightness(4) saturate(0)"; if (dx) ctx.translate(dx, 0);
       let r = null;
-      if (q.k <= 0) r = draw(); else {
+      const L = sink ? null : lowOf(f), out = L && L.breath && !calm && fin.worn != null && fin.down >= STUN.fall && Math.floor(now / 900) % 2 ? R(y - L.breath) : null;
+      if (out != null) for (const [top, tall, by] of [[out - 300, 301, 1], [out + 1, 400, 0]]) { ctx.save(); ctx.beginPath(); ctx.rect(x - 200, top, 400, tall); ctx.clip(); ctx.translate(0, by); r = draw(); ctx.restore(); } // (breathes out: its upper part a dot lower)
+      else if (q.k <= 0) r = draw(); else {
         for (let top = 168; top > -24; top -= BAND) { // from its head down, each lower one over the one above
           const at = top - BAND, up = Math.max(0, at), down = R(up * DEEP * q.k), lean = R(q.lean * Math.max(0, up - 40) * 0.05);
           ctx.save(); ctx.beginPath(); ctx.rect(x - WIDE, y - top + down, WIDE * 2, top > 0 && at < 0 ? 40 : BAND + 3); ctx.clip(); ctx.translate(lean, down); const got = draw(); ctx.restore();

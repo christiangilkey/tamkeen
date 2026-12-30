@@ -4,7 +4,7 @@
 // pictures: the fights are advboss-ifrit.js, -silat.js, -collector.js, -tide.js, and with those off today's in advfoes.js.
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose } from "./bossstrips.js";
-import { STUN, lowPose } from "./advstun.js";
+import { LOW, STUN, goesOn, lowPose } from "./advstun.js";
 import { stripPlayer } from "./stripart.js";
 import { LEAP_BURST, OWN_FX } from "./ownfx.js";
 
@@ -33,10 +33,10 @@ export function stripDress({ ctx, want, base }) {
     P.cell(fr.boss, fr.strip, fr.i, x + jolt, y, { face, rim: f.leaving ? 0 : 0.8 });
     return fr.tall;
   }
-  const fall = (boss, strip, f) => as(boss, { strip, i: Math.min(STRIPS[boss].s[strip][0] - 1, Math.floor(clamp(f.leaveT / 0.75) * STRIPS[boss].s[strip][0])) }, 60);
+  const fall = (boss, strip, f) => as(boss, { strip, i: goesOn(f.leaveT / 0.75, STRIPS[boss].s[strip][0], memo(f).low ? Math.max(...LOW[boss].hold.filter((q) => q < 6)) : 0) }, 60);
   const askFor = (boss) => P.ask(boss, (n) => boss !== LEV || !LAND.test(n));
   /** Stunned, or getting up from it (advstun.js). */
-  const low = (boss, f, now) => { const p = lowPose(boss, f.fin, now, wantsCalm()); return p && as(boss, p, 60); };
+  const low = (boss, f, now, key = boss) => { const p = lowPose(key, f.fin, now, wantsCalm()); if (f.fin) memo(f).low = f.fin.worn != null; return p && as(boss, p, 60); };
   const wrap = (boss, row, frame, more = {}) => ({
     ...row, early: () => askFor(boss),
     ground(f, now, v, slab) { askFor(boss); if (row && row.ground && f.show) row.ground(f, now, v, slab); },
@@ -71,7 +71,7 @@ export function stripDress({ ctx, want, base }) {
   const tale = wrap("word_collector", base.tale, (f, now) => {
     const act = Number.isInteger(f.stage) ? f.stage : -1, last = act >= 2, s = f.show && f.show.tale, d = doing(f, now, act), t = now - d.m.at;
     if (f.leaving) return fall("word_collector", "last_faint", f);
-    const L = last && low("word_collector", f, now); if (L) return L;
+    const L = low("word_collector", f, now, last ? "word_collector" : "collector_book"); if (L) return L;
     if (last && d.m.before != null && t < lasts("word_collector", "change")) return as("word_collector", { strip: "change", i: wantsCalm() ? 7 : cellAt("word_collector", "change", t) });
     if (s === "opens" && !last && t < lasts("word_collector", "collect")) return as("word_collector", { strip: "collect", i: cellAt("word_collector", "collect", t) }); // (he takes the jar he opens)
     return as("word_collector", pose("word_collector", { ...d, pre: last ? "last_" : "" }, wantsCalm()));

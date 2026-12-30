@@ -660,7 +660,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
-    if (drawnAs(f) && !(DRESS.turning && f.leaving && f.boss)) { silat(f, now, v); return; } // (beaten she is herself again, and wilts: her new pictures)
+    if (drawnAs(f) && !(DRESS.turning && f.boss && (f.leaving || (f.fin && (f.fin.worn != null || f.fin.up != null))))) { silat(f, now, v); return; } // (beaten or stunned she is herself again: her new pictures)
     if (f.hidden && RIG.eyesOnly(f, now, v)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)

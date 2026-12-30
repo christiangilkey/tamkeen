@@ -88,7 +88,7 @@ export function take(a, f, row, dmg, events, { quiet = false, hurtS = 0.3 } = {}
 /** Up again (its breath back, or a guardian's part of the fight over): for STUN.up seconds it only shakes itself, so that nobody
  * is struck out of the blue. Its next attack waited longer than that already. */
 function gettingUp(a, f, events) {
-  f.upAt = a.inst.time + STUN.up;
+  f.upAt = a.inst.time + STUN.up; f.rose = (f.rose || 0) + 1;
   events.push({ kind: "foe-up", foe: f.id, x: f.x, y: f.y, guardian: !!f.guardian });
 }
 function wear(a, f, events) {
