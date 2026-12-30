@@ -127,14 +127,14 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
 }
 
 const cracks = new WeakMap();
-/** Of a picture of the Karkadann only the ember lines in its hide, hot and a dot wider: laid over it while that is broken. */
+/** Of a picture of the Karkadann only the ember lines in its hide, hot, a yellow core in orange: laid over it while that is broken. */
 function cracksOf(img) {
   if (cracks.has(img)) return cracks.get(img);
   if (typeof document === "undefined" || !img.width) return null;
   const c = document.createElement("canvas"), w = (c.width = img.width), h = (c.height = img.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, w, h), p = d.data, hot = new Uint8Array(w * h), out = g.createImageData(w, h);
   for (let i = 0; i < w * h; i++) hot[i] = p[i * 4 + 3] > 200 && p[i * 4] > 150 && p[i * 4 + 2] < 90 && p[i * 4] - p[i * 4 + 2] > 100 ? 1 : 0;
-  for (let i = w; i < w * (h - 1); i++) { if (!p[i * 4 + 3]) continue; const near = hot[i - 1] || hot[i + 1] || hot[i - w] || hot[i + w]; if (!hot[i] && !near) continue; out.data.set(hot[i] ? [251, 255, 134, 255] : [247, 150, 23, 255], i * 4); }
+  for (let i = w; i < w * (h - 1); i++) { if (!p[i * 4 + 3]) continue; if (!hot[i]) continue; const n = hot[i - 1] + hot[i + 1] + hot[i - w] + hot[i + w]; out.data.set(n >= 3 ? [249, 194, 43, 255] : n === 2 ? [247, 150, 23, 255] : [251, 107, 29, 255], i * 4); }
   g.putImageData(out, 0, 0); cracks.set(img, c); return c;
 }
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
