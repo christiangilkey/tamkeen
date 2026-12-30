@@ -2,7 +2,7 @@
 // besides (Chris's arenas, 2026-12-28; the artist's list: map-art-rest/FINAL/LIST.md). DRAWING ONLY: the tiles, where one can
 // walk and what each does are the room's own as ever (bossplaces.js ROOMS); map.rooms says which rows are which room's.
 //
-//   ROOM_GROUND   room -> { ground: the look it wears there }
+//   ROOM_GROUND   room (or its `look`) -> { ground: the look it wears there }; a floor's art is one word here and its picture in softground.js NAMED
 //   lampOver      inside the Marid's lamp: a round brass wall without steps, the engraved band, the light from the spout
 //   marshOver     the Nasnas's marsh: a lighter middle, wet patches that shine a little, pale plants
 //   reedsOf       the reeds along its water
@@ -12,6 +12,7 @@ const ROCKY = { cave_rock: "room_rock" };
 export const ROOM_GROUND = {
   white_room: ROCKY, flooded_hall: { flooded_floor: "hall_water" }, hill_road: ROCKY, tip_road: ROCKY, ash_road: ROCKY,
   geode_heart: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass" },
+  geode_hall: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass", cave_floor: "geode_floor" }, // (the same room with the wall that opens: bossplaces.js `look`)
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
   marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
   lamp_heart: { temple_wall: "lamp_wall", temple_floor: "lamp_floor", court_flags: "lamp_floor" },
@@ -20,8 +21,8 @@ export const ROOM_GROUND = {
 const ROUND = 10;
 /** Which room's look tile row `y` wears: { id, y0, y1 } or null. */
 export function roomAt(map, y) {
-  for (const r of map.rooms || []) if (ROOM_GROUND[r.id] && y >= r.y0 && y < r.y1) return r;
-  let best = null, bd = ROUND + 1; for (const r of map.rooms || []) if (ROOM_GROUND[r.id]) { const d = y < r.y0 ? r.y0 - y : y - r.y1 + 1; if (d < bd) { bd = d; best = r; } }
+  for (const r of map.rooms || []) if (ROOM_GROUND[r.look || r.id] && y >= r.y0 && y < r.y1) return r;
+  let best = null, bd = ROUND + 1; for (const r of map.rooms || []) if (ROOM_GROUND[r.look || r.id]) { const d = y < r.y0 ? r.y0 - y : y - r.y1 + 1; if (d < bd) { bd = d; best = r; } }
   return best;
 }
 

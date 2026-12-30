@@ -107,7 +107,7 @@ function falls(g, s, t, x, pic, A, L) {
     if (y < to) { if (im) g.drawImage(im, px - 8, R(y) - 8); }
     else { const q = u - Math.sqrt((to - from) / 210); if (q < 0.35) for (let k = 0; k < 6; k++) { g.fillStyle = L.spray[k % 2]; g.fillRect(R(px + (k - 2.5) * 26 * q), R(to - 50 * q + 170 * q * q - (k % 3) * 2), 2, 2); } }
   }
-  for (let k = 0; k < s.n; k++) { // every step throws up snow and water
+  if (!A.hall || !A.hall.stages) for (let k = 0; k < s.n; k++) { // every step throws up snow and water
     const u = t - beginsAt(k, s.n) - 0.05;
     if (u < 0 || u > 0.5) continue;
     for (let i = 0; i < 14; i++) {

@@ -8,7 +8,7 @@ import * as PL from "../../web/js/game/bossplaces.js";
 import * as ST from "../../web/js/game/bossplace-stair.js";
 import * as RS from "../../web/js/game/advresume.js";
 import { EXITS } from "../../web/js/game/bossplace-exits.js";
-import { drawHall, hallFiles, openAt } from "../../web/js/game/bossplace-hall-draw.js";
+import { drawHall, hallFiles, stageOf } from "../../web/js/game/bossplace-hall-draw.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { walkIn } from "./helpers-places.mjs";
@@ -38,7 +38,7 @@ test("shut all through the fight and nobody passes; beaten, it opens over the st
     Object.assign(m, { x: s.x + 20, y: s.y + 24 }); run(a, 0.2); let least = 1;
     if (how === "tap") AB.input(a, { goTo: { x: s.x, y: s.top - 30 } }); else if (how === "stick") AB.input(a, { move: { x: 0, y: -1 } }); else { const near = AB.view(a).adv.near; assert.equal(near && near.kind, "climb"); AB.usePlaceThing(a, near.thing); }
     for (let k = 0; k < 400 && a.place.state === "won"; k++) { AB.step(a, DT); const v = AB.view(a).me; if (v.shrink) { assert.ok(v.shrink.k <= least + 1e-9, "only ever smaller on the way up"); least = v.shrink.k; } }
-    run(a, 3); assert.equal(a.place.state, "road", how); assert.ok(least < 0.8 && least > 0.7, `${least}`);
+    run(a, 3); assert.equal(a.place.state, "road", how); assert.equal(least, 0.55);
   }
 });
 test("less movement: open at once; left while it opens: open when one comes back; the switch off: the heap of crystal steps", () => {
@@ -48,8 +48,8 @@ test("less movement: open at once; left while it opens: open when one comes back
   const o = make(2, { geodeHall: false }); toFight(o); beat(o); run(o, 2); assert.equal(o.things.find((t) => t.kind === "way_out").look, "crystal_steps"); assert.ok(!AB.view(o).adv.place.hall);
 });
 test("its pictures are there, all on one canvas; it opens slowly and all the way, and every moment can be drawn", () => {
-  const H = EXITS.geode.art.hall; for (const f of hallFiles(H)) { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [H.w, H.h], f); }
-  assert.equal(H.steps.length, ST.shapeOf({ look: "geode" }).n); assert.equal(H.rows.length, H.steps.length);
-  let was = 0; for (let t = 0; t < 4; t += 0.02) { const k = openAt(t); assert.ok(k >= was && k <= 1); was = k; } assert.equal(was, 1); assert.equal(openAt(0), 0);
-  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length >= 3); }
+  const H = EXITS.geode.art.hall, size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const f of hallFiles(H)) assert.deepEqual(size(f), /apron/.test(f) ? [208, 48] : [H.w, H.h], f);
+  let was = 0; for (let t = 0; t <= ST.RISES.roof; t += 0.02) { const k = stageOf(H.stages.length, t); assert.ok(k === was || k === was + 1, "never a stage left out"); was = k; } assert.equal(stageOf(H.stages.length, -1), 0); assert.equal(stageOf(H.stages.length, ST.RISES.roof), H.stages.length - 1);
+  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length === 2 && /geode_wall/.test(n[0])); if (!s) assert.match(n[0], /shut/); if (s && s.st === "up") assert.match(n[0], /open/); }
 });

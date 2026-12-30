@@ -64,6 +64,8 @@ export function plan({ spot, mid, y0, clear = [], free, reach, look = "ice" }) {
   for (const { s } of list.slice(0, 12)) if (reach(shut(s))(Math.floor(s.x / T), s.y / T - 1)) return s;
   return null;
 }
+/** When picture `k` (1 ..) of the `n` a wall opens in shows, `there`: its steps stand there from the start. The last: it is open. */
+export const stageAt = (k, n) => RISES.first + 0.5 + ((RISES.roof - RISES.first - 0.5) * (k - 1)) / Math.max(1, n - 1);
 /** One that has its place in the room's back wall (bossplace-hall-draw.js): `at` is the middle of its foot. */
 export function stands(at, look) { const S = shapeOf({ look }); return { look, x: at.x, y: at.y, top: at.y - S.edges[S.n], n: S.n }; }
 /** The tiles of the steps and of the first bit of floor in the opening, walkable whatever lies under them (snow, or the lake's edge). */
@@ -113,7 +115,7 @@ export function liftAt(s, p) {
   return ((ICE.lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
 }
 /** A staircase whose drawing narrows, as a way with depth; null: it is as wide at the top as at its foot. */
-const depthOf = (s) => { const S = shapeOf(s); return S.narrow ? { x: s.x, foot: s.y, top: s.top, wide: 2 * S.half, narrow: S.narrow, n: s.n } : null; };
+const depthOf = (s) => { const S = shapeOf(s); return S.narrow ? { x: s.x, foot: s.y, top: s.top, wide: S.across || 2 * S.half, narrow: S.narrow, n: s.n } : null; };
 /** How large whoever stands there is shown, and how fast it goes. */
 export const sizeOn = (s, p) => { const w = p.y < s.y && Math.abs(p.x - s.x) < shapeOf(s).half && depthOf(s); return w ? sizeAt(w, p.y) : 1; }; // (through the opening too: it stays as small as at the top)
 /** On a narrow one: how far to its middle it is led within `h` seconds, so that no foot stands on what is beside the steps. */

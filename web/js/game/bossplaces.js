@@ -134,7 +134,7 @@ export const PLACES = {
     arena: { room: "geode_heart", rows: 26, name: "The heart of the geode", see: 124, veil: 0.6,
       still: { geode: "stands", t: 0, lights: [], left: 9, r: 37 } }, // (how his own fight, advboss-geode.js, draws him before its first step)
     out: { look: "crystal_steps", say: "His shell has broken open a way up. Climb out.", button: "Climb out" },
-    hall: { arena: { rows: 40 }, out: { exit: "geode", stair: "His shell has broken open a way up. Climb out.", climb: "Climb out", dark: "#c7dcd0" } }, // (prototype geode_hall: the same floor, fourteen rows more over it for the wall that opens)
+    hall: { arena: { rows: 40, look: "geode_hall" }, out: { exit: "geode", stair: "His shell has broken open a way up. Climb out.", climb: "Climb out", dark: "#c7dcd0" } }, // (prototype geode_hall: the same floor, fourteen rows more over it for the wall that opens)
     road: { room: "hill_road", rows: 24, from: "hole", name: "The hill road", hour: 17.5, say: "Fresh air. Two ways on.", sayOne: "Fresh air. The road goes on." },
   },
   // Somewhere new: inside the lamp. A round brass floor in smoke, four pillars that stop a bolt, and the spout, stopped up
@@ -995,7 +995,7 @@ export function begin(a, boss, api) {
   const joined = !!row.arena.join && !!spot && spot.dir > 0 && !map.floors; // (the sea to the south, and nothing under the map yet: the seabed is the map itself going on)
   const ya = lay(map, arena, a.ground, { join: joined, hidden: joined, foot: joined ? PAD : 0 }), yr = lay(map, road, a.ground, { foot: PAD, above: arena.p.fill });
   if (a.wagonOn) pave(map, road, yr, 1, a.ground); // (one wagon, one road: known from the start)
-  map.rooms = [{ id: row.arena.room, y0: ya, y1: ya + arena.p.rows }, { id: row.road.room, y0: yr, y1: yr + road.p.rows }]; // (softground.js: the room's own look; drawing only)
+  map.rooms = [{ id: row.arena.room, ...(row.arena.look ? { look: row.arena.look } : {}), y0: ya, y1: ya + arena.p.rows }, { id: row.road.room, y0: yr, y1: yr + road.p.rows }]; // (softground.js: the room's own look; drawing only)
   Object.assign(map.floors[map.floors.length - 1], { noMini: true }); // (the road is seen whole, and the small map lay over the roads' words)
   a.height = a.inst.height = map.height;
   way.way = row.way.look;
@@ -1614,7 +1614,8 @@ function stairTick(a, h, events, api) {
   }
   if (s.st === "rises") {
     const was = s.t; s.t += h;
-    for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
+    if (ICE.shapeOf(s).there) { const n = EXITS[p.row.out.exit].art.hall.stages.length - 1; for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
+    else for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
     if (was < ICE.RISES.roof && s.t >= ICE.RISES.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
     if (was < ICE.RISES.glint && s.t >= ICE.RISES.glint) events.push({ kind: "place-glint", x: s.x, y: s.top });
     if (s.t < ICE.RISES.ends) return true;
