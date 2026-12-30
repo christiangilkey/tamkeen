@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Gi-update ang disenyo sa mga binuhat base sa sugilanong-bayan nga ilang gigikanan (naa sa kard sa matag binuhat ang impormasyon niini).
+5388aac0	Mas nindot na kaayo tan-awon ang tab nga Sulod.
+05a0f7f2	Gitukod og usab ang tibuok sistema sa away.
+0ccc221e	Awtomatiko nang mapuno ang mga note sa grammar sa mga kard ug mas maayo na kaayo (madugangan pud ang daang mga kard nga tinapok).
+25492b51	Ang popup naa nay bahin nga Pangutan-a ang AI kung gusto ka og dugang katin-awan (kinahanglan og API key).
+251cec18	Usa ka tinuod ug kompleto nga main game nga naay 12 ka talagsaong boss nga lahi-lahi ang paagi, 8 ka mini boss, ug daghan kaayong bag-ong kaaway.
+ac1c350f	Gihimo og usab ang tanang 10 ka lugar ug gidugangan og 2 ka bag-o.
+10b4b0d2	Usa ka bungtod sa bag-ong mga texture.
+b394e063	Gihimo og usab ang screen sa padayon nga pagdula kung mahutdan ka og kard.
+b7686456	Nagkalain-laing pag-ayo sa disenyo sa mga menu.
+39399271	Dako kaayo ang kausaban sa tab nga Panag-istoryahanay (sulayi, makabuang sa kanindot).
+6ea0ca5a	Usa ka milyon nga pag-ayo sa mga bug.

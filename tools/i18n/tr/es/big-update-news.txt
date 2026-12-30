@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Diseños de criaturas actualizados según el folclore del que vienen (hay información de cada una en su ficha).
+5388aac0	Pestaña Contenido mucho más bonita.
+05a0f7f2	Sistema de combate rehecho por completo.
+0ccc221e	Las notas gramaticales de las tarjetas se rellenan solas y son mucho mejores (a las tarjetas antiguas se les pueden añadir por grupos).
+25492b51	La ventana emergente tiene un apartado para preguntar a la IA cuando quieres más aclaraciones (requiere clave de API).
+251cec18	Un juego principal de verdad y completo, con 12 jefes únicos, todos con mecánicas distintas, 8 minijefes y montones de enemigos nuevos.
+ac1c350f	Las 10 zonas rehechas por completo y 2 zonas nuevas.
+10b4b0d2	Una montaña de texturas nuevas.
+b394e063	Pantalla para seguir jugando rehecha, para cuando te quedas sin tarjetas.
+b7686456	Varios arreglos en el diseño de los menús.
+39399271	La pestaña Conversación ha tenido una renovación enorme (vale la pena probarla, es una locura).
+6ea0ca5a	Un millón de errores corregidos.

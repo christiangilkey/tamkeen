@@ -56225,6 +56225,66 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "4b9f0551",
+  "k": "Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "5388aac0",
+  "k": "Much more aesthetically pleasing Content tab.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "05a0f7f2",
+  "k": "Completely rebuilt combat system.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "0ccc221e",
+  "k": "Grammar notes on cards fill in automatically and are significantly better (old cards can have these added in groups).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "25492b51",
+  "k": "Popup includes an Ask AI section for when you want further clarification (requires API key).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "251cec18",
+  "k": "A true fully built main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ac1c350f",
+  "k": "All 10 zones completely remade and 2 new zones added.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "10b4b0d2",
+  "k": "A mountain of new textures.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "b394e063",
+  "k": "Rebuilt the keep playing screen for when you run out of cards.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "b7686456",
+  "k": "Various menu design fixes.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "39399271",
+  "k": "Conversations tab has had a huge overhaul (worth trying out, it's insane).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6ea0ca5a",
+  "k": "A million bug fixes.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "243f2fba",
   "k": "Podcast transcripts stay in step with the audio, even when the podcast changes its ads.",
   "f": "web/js/whatsnew.js"

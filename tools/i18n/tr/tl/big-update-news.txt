@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Binago ang disenyo ng mga nilalang ayon sa alamat na pinagmulan nila (nasa kard ng bawat nilalang ang impormasyon tungkol dito).
+5388aac0	Mas magandang tingnan ang tab na Nilalaman.
+05a0f7f2	Ganap na binuong muli ang sistema ng labanan.
+0ccc221e	Kusang napupunan ang mga tala sa gramatika sa mga kard at mas mahusay na ang mga ito (maidaragdag din sa mga lumang kard nang grupo-grupo).
+25492b51	May bahaging Itanong sa AI ang popup kapag gusto mo ng dagdag na paliwanag (kailangan ng API key).
+251cec18	Isang tunay at buong pangunahing laro na may 12 natatanging boss na iba-iba ang mekanika, 8 mini boss, at sangkaterbang bagong kalaban.
+ac1c350f	Ganap na ginawang muli ang lahat ng 10 lugar at nagdagdag ng 2 bagong lugar.
+10b4b0d2	Bundok ng mga bagong texture.
+b394e063	Binuong muli ang screen para magpatuloy sa paglalaro kapag naubusan ka ng kard.
+b7686456	Iba't ibang pag-aayos sa disenyo ng mga menu.
+39399271	Malaki ang ipinagbago ng tab na Usapan (sulit subukan, grabe).
+6ea0ca5a	Isang milyong inayos na bug.
