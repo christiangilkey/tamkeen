@@ -1426,9 +1426,9 @@ body.rv-open { overflow: hidden; }
 .rv-finish[data-view="words"] .rvf-go { min-height: 52px; margin: 0; font-size: var(--fs-16); }
 /* (the goal: its line, its bar, the long-term one's line) */
 .rv-finish .rvf-goal { flex: none; display: grid; gap: var(--s-4); }
-.rv-finish .rvf-goal > p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--s-12); font-size: var(--fs-16); font-weight: 600; line-height: 1.2; text-align: start; }
+.rv-finish .rvf-goal > p { display: flex; align-items: baseline; justify-content: space-between; column-gap: var(--s-12); font-size: var(--fs-16); font-weight: 600; line-height: 1.2; text-align: start; }
 .rv-finish .rvf-goal > .rvf-long { font-size: var(--fs-12); font-weight: 400; }
-.rv-finish .rvf-goal b { font-variant-numeric: tabular-nums; }
+.rv-finish .rvf-goal b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rv-finish .rvf-bar { height: 14px; box-sizing: border-box; border: 2px solid var(--papyrus-ink); background: var(--papyrus-2); }
 .rv-finish .rvf-bar > i { display: block; height: 100%; background: var(--papyrus-bar); transition: width .8s steps(24); }
 .rv-finish .rvf-bar.reached { animation: rvf-reached .5s steps(3) 1s 2 alternate; }

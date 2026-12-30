@@ -4033,18 +4033,21 @@ export function runLiveBattle(setup, vocab) {
     pausedBy++;
     held.clear();
     const unhide = hideQuiz();
+    const byHand = device === "touch"; // (a phone is told what a finger does, nothing of keys and sticks)
+    const walks = byHand ? t("Tap where your creature should go, or drag your finger over the picture.") : t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.");
+    const walks1 = byHand ? walks : t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.");
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
-    const text = CARDS || (STONE && ADV) ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
-      : RAID && !ADV ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${t("The ground matters: look under your creature to see what it does.")}`
-      : race ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
+    const text = CARDS || (STONE && ADV) ? `${walks} ${t("Use a move with its button: one of your flashcards comes up and the battle waits. Mark it honestly: the move goes either way. Step out of the way when the other side attacks.")} ${t("The ground matters: look under your creature to see what it does.")}`
+      : RAID && !ADV ? `${walks} ${t("The ground matters: look under your creature to see what it does.")}`
+      : race ? `${walks} ${within}${race} ${t("The ground matters: look under your creature to see what it does.")}`
       : AIMING
-      ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
-      : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
+      ? `${walks1} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
+      : `${walks} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
+    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [walks, ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? walks : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;

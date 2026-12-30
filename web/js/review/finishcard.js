@@ -60,6 +60,14 @@ function fitRow(b) {
   for (const size of ["", "16px", "14px", "12px"]) { word.style.fontSize = size; if (word.scrollHeight <= ROW - 4 && word.scrollWidth <= word.clientWidth + 1) break; }
 }
 
+/** The goal and its count on one line, smaller where they need it; two lines only for the longest at the smallest. */
+function fitGoal(line) {
+  const says = line.firstElementChild;
+  says.style.whiteSpace = "nowrap";
+  for (const size of ["", "15px", "14px", "13px", "12px"]) { line.style.fontSize = size; if (line.scrollWidth <= line.clientWidth) return; }
+  says.style.whiteSpace = "";
+}
+
 /**
  * Lay the card in `panel`. `o`:
  *   icon                         the game's picture (swords in a fight, a rod at the pond)
@@ -134,6 +142,7 @@ export function finishCard(panel, o) {
       if (was < goal.done) setTimeout(() => { fill.style.width = share(goal.done); if (was < goal.target && goal.done >= goal.target) bar.classList.add("reached"); }, 350); // (seen as it was, then it moves on)
       bar.append(fill);
       box.append(line, bar);
+      requestAnimationFrame(() => fitGoal(line));
     }
     if (long) { const line = el("p", "rvf-long"); line.append(el("span", "", long.text), el("b", "", long.state)); box.append(line); }
     if (!goal && !long) { const line = el("p", "rvf-aim"); line.append(el("span", "", t("No goal yet")), link(t("Set a goal"), o.setGoal)); box.append(line); }

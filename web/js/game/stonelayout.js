@@ -24,7 +24,7 @@ export const isWide = (w, h) => w >= 900 || (w > h && h <= 560);
 const box = (x, y, w, h) => ({ x, y, w, h });
 export const flip = (r, W) => (r ? { ...r, x: W - r.x - r.w } : r);
 
-/** `W` by `H` game pixels, `step` px each. `now`: "fight", "card" (one of the player's own is open) or "choice" (four answers in its
+/** `W` by `H` game pixels, `step` px each. `now`: "fight", "page" (a page of the run), "card" (one of the player's own is open) or "choice" (four answers in its
  *  place). `jump`, `aim`: are there these buttons; `pause`; `boss`: the foe's bar is the long one; `turn`: "foe" when the other
  *  side attacks; `hints`: the question has buttons of its own. Left to right; see `mirrored`. */
 export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, count = true, step = 3 } = {}) {
@@ -38,7 +38,7 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   }
   const X = wide ? W - cw : 0, Wl = wide ? X - GAP : W; // (the column's left edge; the picture side's width)
   const L = { W, H, wide, now, X, cw, pic: null, frieze: null, hand: null };
-  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy, count }) : choice(L, { roomy, turn, hints });
+  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "page" ? page(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy, count }) : choice(L, { roomy, turn, hints });
   const last = wide ? H - 7 : row;
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
@@ -86,6 +86,18 @@ function fight(L, { jump, aim, roomy }) {
   return row - 8;
 }
 
+/** A page of the run (its items): the picture stays where it is in a fight, and in place of the hand and its row lie the page's
+ *  name, a slab to read and one button to go on playing. */
+function page(L, o) {
+  const last = fight(L, o), { X, cw } = L, y = (L.jump || L.frieze).y, end = L.status.y + L.status.h;
+  for (const k of ["jump", "aim", "frieze", "hand", "status"]) delete L[k];
+  L.head = box(X + 2, y, cw - 4, 11);
+  L.shut = box(X + 2, end - 20, cw - 4, 17); // (clear of the edge of the screen)
+  L.slab = box(X + 2, y + 11 + GAP, cw - 4, L.shut.y - y - 11 - 2 * GAP);
+  L.lamp = box(X + 4, L.slab.y, cw - 8, L.slab.h);
+  return last;
+}
+
 /** An open card, one row over it. */
 function card(L, { roomy, count = true }) {
   const { X, cw, H, wide, W } = L;
@@ -129,7 +141,7 @@ function choice(L, { roomy, turn, hints }) {
   return y - 8;
 }
 
-const RECTS = ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "dock", "turn", "match", "secs", "hints", "slab", "time"];
+const RECTS = ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "dock", "turn", "match", "secs", "hints", "slab", "time", "head", "shut"];
 /** The same for a language written from the right: the whole screen turned round (the cards of the hand keep their order). */
 export function mirrored(L) {
   const M = { ...L };

@@ -52,7 +52,7 @@ import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
-import { openBag } from "./advbag-ui.js";
+import { openBag, openBagPage } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -756,7 +756,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       if (bag) { bag.close(); return; }
       line.setAttribute("aria-expanded", "true");
       sack.classList.remove("new");
-      const m = openBag({ items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
+      const inFrame = feature("run_pages") && wrap.classList.contains("st-in"); // (Chris, 2026-12-29: "it should stay in our game screen")
+      const m = (inFrame ? openBagPage : openBag)({ wrap, items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
         onClose: () => { bag = null; line.setAttribute("aria-expanded", "false"); } });
       bag = m;
     };
