@@ -75,3 +75,12 @@ test("beside a creature that stands between walls it does not go to and fro", as
   }
   assert.ok(Math.max(...back) <= 1, `turned back ${back} times in 3 s`); // (before: nearly every frame)
 });
+
+test("two behind you never read as one body: a body's room between them, walking and standing", async () => {
+  for (const kinds of [["till", "siraj"], ["siraj", "till"], ["biel", "siraj"]]) for (const v of [60, 95]) {
+    const { frames } = await measure(root, { v, kinds });
+    let over = 0, run = 0, longest = 0;
+    for (const { list: [p, q] } of frames) { const o = Math.abs(p.rx - q.rx) < 22 && Math.abs(p.ry - q.ry) < 26; over += o; run = o ? run + 1 : 0; longest = Math.max(longest, run); }
+    assert.ok(over / frames.length < 0.25 && longest < 90, `${kinds} at ${v}: ${Math.round((100 * over) / frames.length)}% of the time, ${longest} frames on end`); // (only as you walk back through them; before: 99%)
+  }
+});
