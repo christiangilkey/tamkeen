@@ -33,3 +33,92 @@ d4dacd98	Hilf {0} beim Erinnern · 1 Karteikarte
 f7c097be	Wortschrein
 2c7267b7	Versiegelte Tür
 78aceee8	Am Stand
+f4fd33bb	Geheimer Ort · 1 Karteikarte
+e55b31e3	Geheimer Ort · {0} Karteikarten
+76fb91dd	Weg im Nebel
+117a53de	Man sieht nicht, wohin er führt
+324b5db0	Ein versiegelter Weg. 1 Karteikarte öffnet ihn.
+d6eaac2e	Ein versiegelter Weg. {0} Karteikarten öffnen ihn.
+121cf85a	1 Truhe
+ed488576	{0} Karteikarten
+430545fc	Der Schild ist aktiv: Beantworte eine Karte, um die große Truhe zu öffnen.
+d220a738	Der Schild ist aktiv: Beantworte {0} Karten, um die große Truhe zu öffnen.
+abbac738	Der Schild ist aktiv: Beantworte eine Karte, um das Wortsiegel des Gewölbes zu brechen.
+4e128a43	Der Schild ist aktiv: Beantworte {0} Karten, um das Wortsiegel des Gewölbes zu brechen.
+a6d22911	Der Schild ist aktiv: Beantworte eine Karte, um den Karren aufzudecken.
+dea67b73	Der Schild ist aktiv: Beantworte {0} Karten, um den Karren aufzudecken.
+92c89f75	Der Schild ist aktiv: Beantworte eine Karte, um die verhüllte Truhe zu öffnen.
+983ad2c8	Der Schild ist aktiv: Beantworte {0} Karten, um die verhüllte Truhe zu öffnen.
+a32c0b1e	Der Schild ist aktiv: Beantworte eine Karte am Wortschrein.
+50a74c29	Der Schild ist aktiv: Beantworte {0} Karten am Wortschrein.
+6ed4740e	Der Schild ist aktiv: Beantworte eine Karte, um den Wortstein zu entzünden.
+cd261021	Der Schild ist aktiv: Beantworte eine Karte, um die Laterne zu entzünden.
+d16c3999	Der Schild ist oben: Beantworte eine Karte, um die Kapsel zu öffnen.
+34db18e5	Der Schild ist oben: Beantworte eine Karte am Nebelaltar.
+d6d7a221	Der Schild ist oben: Beantworte eine Karte, um das gesprungene Glas zu öffnen.
+b22de386	Der Schild ist oben: Beantworte 1 Karte, um die Siegel zu brechen.
+aff5a644	Der Schild ist oben: Beantworte {0} Karten, um die Siegel zu brechen.
+796903ff	Beantworte eine Karte, und es gehört dir.
+a41c0f9b	Beantworte {0} Karten, und es gehört dir.
+36a02112	Der Schild ist aktiv: Beantworte eine Karte, um die Tasche zu öffnen.
+17f82b93	Der Schild ist aktiv: Beantworte {0} Karten, um die Tasche zu öffnen.
+444aabd0	Große Truhe: Beantworte eine Karte
+c1693351	Große Truhe: Beantworte {0} Karten
+c1abec78	Gewölbe: Beantworte eine Karte
+2a92c803	Gewölbe: Beantworte {0} Karten
+a578ac07	Muffle-Karren: Beantworte eine Karte
+423e921e	Muffle-Karren: Beantworte {0} Karten
+c6d2ab02	Verhüllte Truhe: Beantworte eine Karte
+91e89e31	Verhüllte Truhe: Beantworte {0} Karten
+98e66bc8	Wortschrein: Beantworte eine Karte
+00fc345a	Wortschrein: Beantworte {0} Karten
+2fb90144	Wortstein: Beantworte eine Karte
+a84cbb18	Laterne: Beantworte eine Karte
+cbe440ff	Buchstabenkapsel: Beantworte eine Karte
+774f447d	Nebelaltar: Beantworte eine Karte
+f437e624	Gesprungenes Glas: Beantworte eine Karte
+1842f925	Beantworte eine Karte, um die Siegel zu brechen.
+ddfa34ab	Beantworte {0} Karten, um die Siegel zu brechen.
+66fd6243	Der Stand: eine Karte beantworten
+f3b02f74	Der Stand: {0} Karten beantworten
+67197cee	Tasche: Beantworte eine Karte
+cb649e3c	Tasche: Beantworte {0} Karten
+fcae7f60	Der Schild ist aktiv: Jede Karte gibt {0} ein Wort zurück.
+23d718e6	Beantworte eine Karte, um die Worte zurückzugeben.
+e17ac5e7	Beantworte {0} Karten, um die Worte zurückzugeben.
+062762cc	Der Schild ist aktiv: Beantworte 1 Karte, um den Wegstein zu wecken.
+43acbde5	Der Schild ist aktiv: Beantworte {0} Karten, um den Wegstein zu wecken.
+338adfc7	Danach kann er nicht fortgesetzt werden. Das Gegenstandsbuch behält deine Funde, und beantwortete Karten zählen weiter für deine Wörter.
+87aed59b	Vier Wortsteine stehen dunkel um eine Mulde. Beantworte an jedem eine Karte, um ihn zu entzünden.
+62e316e8	Eine fest geschlossene Knospe. Sie scheint zu lauschen, wenn du Karten beantwortest.
+f688b6cd	Der Schild ist aktiv: Beantworte {0} Karten, um die Geode zu knacken.
+2bf85871	Der Schild ist aktiv: Beantworte 1 Karte, um die Geode zu knacken.
+975ffffb	Der Schild ist aktiv: Beantworte {0} Karten, um die Lampe zu entzünden.
+e083eb20	Der Schild ist aktiv: Beantworte 1 Karte, um die Lampe zu entzünden.
+2139a385	Der Schild ist aktiv: Beantworte {0} Karten, um in den Nebel zu rufen.
+a6684565	Der Schild ist aktiv: Beantworte 1 Karte, um in den Nebel zu rufen.
+986e1165	Der Schild ist aktiv: Beantworte {0} Karten, um die Glocke zu läuten.
+af470d6f	Der Schild ist aktiv: Beantworte 1 Karte, um die Glocke zu läuten.
+3ed2118c	Der Schild ist aktiv: Beantworte {0} Karten, um die Lava abzukühlen.
+b257c737	Der Schild ist aktiv: Beantworte 1 Karte, um die Lava abzukühlen.
+48677f26	Der Schild ist aktiv: Beantworte {0} Karten, um zu hören, was da unten ist.
+ed558393	Der Schild ist aktiv: Beantworte 1 Karte, um zu hören, was da unten ist.
+5d0fb855	Der Schild ist aktiv: Beantworte {0} Karten, um das Tor hochzukurbeln.
+97f0551c	Der Schild ist aktiv: Beantworte 1 Karte, um das Tor hochzukurbeln.
+70e77231	Der Schild ist aktiv: Beantworte {0} Karten, um der Stimme zu folgen.
+3ebaadea	Der Schild ist aktiv: Beantworte 1 Karte, um der Stimme zu folgen.
+2419be1d	Der Schild ist aktiv: Beantworte {0} Karten, um die Bremse zu lösen.
+3dc31031	Der Schild ist aktiv: Beantworte 1 Karte, um die Bremse zu lösen.
+a0c29fdf	Der Schild ist aktiv: Beantworte {0} Karten, damit die Gläser leuchten.
+6c8a9a94	Der Schild ist aktiv: Beantworte 1 Karte, damit die Gläser leuchten.
+85e32040	Der Schild ist aktiv: Beantworte {0} Karten, um die Steinaugen zu öffnen.
+2e964585	Der Schild ist aktiv: Beantworte 1 Karte, um die Steinaugen zu öffnen.
+f1107a9c	Der Schild ist aktiv: Beantworte {0} Karten, um das Eis aufzubrechen.
+357189e7	Der Schild ist aktiv: Beantworte 1 Karte, um das Eis aufzubrechen.
+1b27d87d	Der Schild ist aktiv: Beantworte {0} Karten, um die Laternen anzuzünden.
+0f92e68b	Der Schild ist aktiv: Beantworte 1 Karte, um die Laternen anzuzünden.
+cba85d8d	Der Schild ist aktiv: Beantworte {0} Karten, um den Nebel zu lichten.
+ee2d1c26	Der Schild ist aktiv: Beantworte 1 Karte, um den Nebel zu lichten.
+0970e44b	{0} Karteikarten beantwortet · {1} Gegner besiegt · {2} lose Buchstaben übrig
+348a1e18	1 Karteikarte beantwortet
+f2812983	Jede Karteikarte, die du in diesem Lauf beantwortest: +2 % auf alle Werte (bis zu 30 Karten)

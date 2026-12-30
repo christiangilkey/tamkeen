@@ -56,6 +56,10 @@ export const DAMAGE = 0.6;          // a move's power times this, times attack o
 export const RECOVER_S = 1.5;       // after any move, this long before another can start (any of the four)
 export const V2_RECOVER = 0.3;      // with the rebalanced moves (v2): every attack has only its own cooldown; this is the move's moment
 export const V2_DAMAGE = 0.6;       // ...and, as more attacks go off, each does this share of the damage: battles last about as long
+/** (prototype card_magic) How long a person holds it now (the owner, 2026-12-29: "should probably take like 50% longer, so that way
+ * it's more satisfying when it hits"). The computer's creatures keep HOLD_S, and so do both sides of a fight between two people:
+ * the other one's app may be older, and would charge faster. */
+export const PRESS_S = 0.6;
 export const HOLD_S = 0.4;          // (v2) a move's button held this long: its heavy version (the owner: "hold to make it stronger")
 export const GRACE_S = 0.8;         // a creature that has just stepped in can't be hit for this long
 export const FAINT_S = 0.9;         // a fainted creature's next steps in after this

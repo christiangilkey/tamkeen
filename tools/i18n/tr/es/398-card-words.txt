@@ -33,3 +33,92 @@ d4dacd98	Ayuda a {0} a recordar · 1 tarjeta
 f7c097be	Santuario de palabras
 2c7267b7	Puerta sellada
 78aceee8	En el puesto
+f4fd33bb	Lugar secreto · 1 tarjeta
+e55b31e3	Lugar secreto · {0} tarjetas
+76fb91dd	Camino en la niebla
+117a53de	No se ve adónde lleva
+324b5db0	Un camino sellado. 1 tarjeta lo abre.
+d6eaac2e	Un camino sellado. {0} tarjetas lo abren.
+121cf85a	1 cofre
+ed488576	{0} tarjetas
+430545fc	Hay escudo: responde una tarjeta para abrir el cofre grande.
+d220a738	El escudo está activo: responde {0} tarjetas para abrir el cofre grande.
+abbac738	Hay escudo: responde una tarjeta para romper el sello de palabra de la cámara.
+4e128a43	El escudo está activo: responde {0} tarjetas para romper el sello de palabra de la cámara.
+a6d22911	El escudo está activo: responde una tarjeta para destapar el carro.
+dea67b73	El escudo está activo: responde {0} tarjetas para destapar el carro.
+92c89f75	El escudo está activo: responde una tarjeta para abrir el cofre oculto.
+983ad2c8	El escudo está activo: responde {0} tarjetas para abrir el cofre oculto.
+a32c0b1e	Hay escudo: responde una tarjeta en el santuario de palabras.
+50a74c29	El escudo está activo: responde {0} tarjetas en el santuario de palabras.
+6ed4740e	El escudo está activo: responde una tarjeta para encender la piedra de palabras.
+cd261021	El escudo está activo: responde una tarjeta para encender el farol.
+d16c3999	El escudo está arriba: responde una carta para abrir la cápsula.
+34db18e5	El escudo está arriba: responde una carta en el altar de la niebla.
+d6d7a221	El escudo está arriba: responde una carta para abrir la jarra agrietada.
+b22de386	El escudo está arriba: responde 1 tarjeta para romper los sellos.
+aff5a644	El escudo está arriba: responde {0} tarjetas para romper los sellos.
+796903ff	Responde una tarjeta y es tuyo.
+a41c0f9b	Responde {0} tarjetas y es tuyo.
+36a02112	El escudo está activo: responde una tarjeta para abrir el morral.
+17f82b93	El escudo está activo: responde {0} tarjetas para abrir el morral.
+444aabd0	Cofre grande: responde una tarjeta
+c1693351	Cofre grande: responde {0} tarjetas
+c1abec78	Cámara: responde una tarjeta
+2a92c803	Cámara: responde {0} tarjetas
+a578ac07	Carro de los Muffle: responde una tarjeta
+423e921e	Carro de los Muffle: responde {0} tarjetas
+c6d2ab02	Cofre oculto: responde una tarjeta
+91e89e31	Cofre oculto: responde {0} tarjetas
+98e66bc8	Santuario de palabras: responde una tarjeta
+00fc345a	Santuario de palabras: responde {0} tarjetas
+2fb90144	Piedra de palabras: responde una tarjeta
+a84cbb18	Farol: responde una tarjeta
+cbe440ff	Cápsula de letras: responde una carta
+774f447d	Altar de la niebla: responde una carta
+f437e624	Jarra agrietada: responde una carta
+1842f925	Responde una tarjeta para romper los sellos.
+ddfa34ab	Responde {0} tarjetas para romper los sellos.
+66fd6243	El puesto: responde una tarjeta
+f3b02f74	El puesto: responde {0} tarjetas
+67197cee	Morral: responde una tarjeta
+cb649e3c	Morral: responde {0} tarjetas
+fcae7f60	Hay escudo: cada tarjeta que respondes devuelve una palabra a {0}.
+23d718e6	Responde una tarjeta para devolver las palabras.
+e17ac5e7	Responde {0} tarjetas para devolver las palabras.
+062762cc	El escudo está activo: responde 1 tarjeta para despertar la Piedra del Camino.
+43acbde5	El escudo está activo: responde {0} tarjetas para despertar la Piedra del Camino.
+338adfc7	Después no se podrá continuar. El Libro de objetos guarda lo que encontraste, y las tarjetas respondidas siguen contando para tus palabras.
+87aed59b	Cuatro piedras de palabras se alzan oscuras alrededor de un hoyo. Responde una tarjeta en cada una para encenderla.
+62e316e8	Un capullo bien cerrado. Parece escuchar cuando respondes tarjetas.
+f688b6cd	Hay escudo: responde {0} tarjetas para abrir la geoda.
+2bf85871	Hay escudo: responde 1 tarjeta para abrir la geoda.
+975ffffb	Hay escudo: responde {0} tarjetas para encender el farol.
+e083eb20	Hay escudo: responde 1 tarjeta para encender el farol.
+2139a385	Hay escudo: responde {0} tarjetas para llamar a la niebla.
+a6684565	Hay escudo: responde 1 tarjeta para llamar a la niebla.
+986e1165	Hay escudo: responde {0} tarjetas para tocar la campana.
+af470d6f	Hay escudo: responde 1 tarjeta para tocar la campana.
+3ed2118c	Hay escudo: responde {0} tarjetas para enfriar la lava.
+b257c737	Hay escudo: responde 1 tarjeta para enfriar la lava.
+48677f26	Hay escudo: responde {0} tarjetas para oír lo que hay abajo.
+ed558393	Hay escudo: responde 1 tarjeta para oír lo que hay abajo.
+5d0fb855	Hay escudo: responde {0} tarjetas para subir la verja.
+97f0551c	Hay escudo: responde 1 tarjeta para subir la verja.
+70e77231	Hay escudo: responde {0} tarjetas para seguir la voz.
+3ebaadea	Hay escudo: responde 1 tarjeta para seguir la voz.
+2419be1d	Hay escudo: responde {0} tarjetas para soltar el freno.
+3dc31031	Hay escudo: responde 1 tarjeta para soltar el freno.
+a0c29fdf	Hay escudo: responde {0} tarjetas para encender los tarros.
+6c8a9a94	Hay escudo: responde 1 tarjeta para encender los tarros.
+85e32040	Hay escudo: responde {0} tarjetas para abrir los ojos de piedra.
+2e964585	Hay escudo: responde 1 tarjeta para abrir los ojos de piedra.
+f1107a9c	Hay escudo: responde {0} tarjetas para romper el hielo.
+357189e7	Hay escudo: responde 1 tarjeta para romper el hielo.
+1b27d87d	Hay escudo: responde {0} tarjetas para encender los faroles.
+0f92e68b	Hay escudo: responde 1 tarjeta para encender los faroles.
+cba85d8d	Hay escudo: responde {0} tarjetas para levantar la niebla.
+ee2d1c26	Hay escudo: responde 1 tarjeta para levantar la niebla.
+0970e44b	{0} tarjetas respondidas · {1} enemigos vencidos · quedan {2} letras sueltas
+348a1e18	1 tarjeta respondida
+f2812983	Cada tarjeta que respondes en esta expedición: +2 % a todas las estadísticas (hasta 30 tarjetas)

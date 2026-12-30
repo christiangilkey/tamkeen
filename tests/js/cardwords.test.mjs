@@ -3,8 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { LOOKS, OUT_S, drawBorder, wayRound } from "../../web/js/game/cardstrong.js";
+import { LOOKS, OUT_S, drawBorder, jogAt, wayRound } from "../../web/js/game/cardstrong.js";
 import { TIMES, borderOf, costWords, findHead, findWords, headOf, helpLines, newLines, setsOff } from "../../web/js/game/cardwords.js";
+import { HOLD_S, PRESS_S } from "../../web/js/game/livebattle.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const shelf = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
@@ -104,4 +105,10 @@ test("the border keeps to the palette and to whole pixels, near the frame", () =
   assert.equal(R.corner(12), 2);
 });
 
-test("the words are released with the big update; the living border waits behind its own switch", () => { assert.equal(PROTOTYPES.card_words.released, true); assert.equal(PROTOTYPES.card_magic.released, false); });
+test("a held card is still at first and jogs more toward the end; a person's hold is half as long again, the computer's the same", () => {
+  assert.deepEqual([jogAt(0.3, 45), jogAt(0.6, 0), jogAt(0.6, 45), jogAt(0.95, 0), jogAt(0.95, 45)], [0, 0, 1, -1, 1]);
+  assert.equal(PRESS_S, 0.6);
+  assert.equal(HOLD_S, 0.4);
+});
+
+test("the words are released with the big update; so is the living border, on a switch of its own", () => { assert.equal(PROTOTYPES.card_words.released, true); assert.equal(PROTOTYPES.card_magic.released, true); });

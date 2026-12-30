@@ -33,3 +33,92 @@ d4dacd98	Aiuta {0} a ricordare · 1 scheda
 f7c097be	Santuario delle parole
 2c7267b7	Porta sigillata
 78aceee8	Alla bancarella
+f4fd33bb	Luogo segreto · 1 scheda
+e55b31e3	Luogo segreto · {0} schede
+76fb91dd	Strada nella nebbia
+117a53de	Non si vede dove porta
+324b5db0	Una strada sigillata. 1 scheda la apre.
+d6eaac2e	Una strada sigillata. {0} schede la aprono.
+121cf85a	1 forziere
+ed488576	{0} schede
+430545fc	Lo scudo è attivo: rispondi a una carta per aprire il forziere grande.
+d220a738	Lo scudo è attivo: rispondi a {0} carte per aprire il forziere grande.
+abbac738	Lo scudo è attivo: rispondi a una carta per spezzare il sigillo di parola della cripta.
+4e128a43	Lo scudo è attivo: rispondi a {0} carte per spezzare il sigillo di parola della cripta.
+a6d22911	Lo scudo è attivo: rispondi a una carta per scoprire il carretto.
+dea67b73	Lo scudo è attivo: rispondi a {0} carte per scoprire il carretto.
+92c89f75	Lo scudo è attivo: rispondi a una carta per aprire il forziere velato.
+983ad2c8	Lo scudo è attivo: rispondi a {0} carte per aprire il forziere velato.
+a32c0b1e	Lo scudo è attivo: rispondi a una carta al santuario delle parole.
+50a74c29	Lo scudo è attivo: rispondi a {0} carte al santuario delle parole.
+6ed4740e	Lo scudo è alzato: rispondi a una carta per accendere la pietra delle parole.
+cd261021	Lo scudo è alzato: rispondi a una carta per accendere la lanterna.
+d16c3999	Lo scudo è alzato: rispondi a una carta per aprire la capsula.
+34db18e5	Lo scudo è alzato: rispondi a una carta all'altare della nebbia.
+d6d7a221	Lo scudo è alzato: rispondi a una carta per aprire il vaso incrinato.
+b22de386	Lo scudo è alzato: rispondi a 1 carta per spezzare i sigilli.
+aff5a644	Lo scudo è alzato: rispondi a {0} carte per spezzare i sigilli.
+796903ff	Rispondi a una carta, ed è tuo.
+a41c0f9b	Rispondi a {0} carte, ed è tuo.
+36a02112	Lo scudo è attivo: rispondi a una carta per aprire la bisaccia.
+17f82b93	Lo scudo è attivo: rispondi a {0} carte per aprire la bisaccia.
+444aabd0	Forziere grande: rispondi a una carta
+c1693351	Forziere grande: rispondi a {0} carte
+c1abec78	Cripta: rispondi a una carta
+2a92c803	Cripta: rispondi a {0} carte
+a578ac07	Carretto dei Muffle: rispondi a una carta
+423e921e	Carretto dei Muffle: rispondi a {0} carte
+c6d2ab02	Forziere velato: rispondi a una carta
+91e89e31	Forziere velato: rispondi a {0} carte
+98e66bc8	Santuario delle parole: rispondi a una carta
+00fc345a	Santuario delle parole: rispondi a {0} carte
+2fb90144	Pietra delle parole: rispondi a una carta
+a84cbb18	Lanterna: rispondi a una carta
+cbe440ff	Capsula di lettere: rispondi a una carta
+774f447d	Altare della nebbia: rispondi a una carta
+f437e624	Vaso incrinato: rispondi a una carta
+1842f925	Rispondi a una carta per spezzare i sigilli.
+ddfa34ab	Rispondi a {0} carte per spezzare i sigilli.
+66fd6243	La bancarella: rispondi a una carta
+f3b02f74	La bancarella: rispondi a {0} carte
+67197cee	Bisaccia: rispondi a una carta
+cb649e3c	Bisaccia: rispondi a {0} carte
+fcae7f60	Lo scudo è attivo: ogni carta a cui rispondi ridà una parola a {0}.
+23d718e6	Rispondi a una carta per ridare le parole.
+e17ac5e7	Rispondi a {0} carte per ridare le parole.
+062762cc	Lo scudo è attivo: rispondi a 1 carta per risvegliare la Pietra del Cammino.
+43acbde5	Lo scudo è attivo: rispondi a {0} carte per risvegliare la Pietra del Cammino.
+338adfc7	Dopo non si può continuare. Il Libro degli oggetti conserva ciò che hai trovato, e le carte risposte contano ancora per le tue parole.
+87aed59b	Quattro pietre delle parole stanno spente attorno a una conca. Rispondi a una carta presso ciascuna per accenderla.
+62e316e8	Un bocciolo ben chiuso. Sembra ascoltare quando rispondi alle carte.
+f688b6cd	Lo scudo è attivo: rispondi a {0} carte per spaccare il geode.
+2bf85871	Lo scudo è attivo: rispondi a 1 carta per spaccare il geode.
+975ffffb	Lo scudo è attivo: rispondi a {0} carte per accendere la lampada.
+e083eb20	Lo scudo è attivo: rispondi a 1 carta per accendere la lampada.
+2139a385	Lo scudo è attivo: rispondi a {0} carte per chiamare nella nebbia.
+a6684565	Lo scudo è attivo: rispondi a 1 carta per chiamare nella nebbia.
+986e1165	Lo scudo è attivo: rispondi a {0} carte per suonare la campana.
+af470d6f	Lo scudo è attivo: rispondi a 1 carta per suonare la campana.
+3ed2118c	Lo scudo è attivo: rispondi a {0} carte per raffreddare la lava.
+b257c737	Lo scudo è attivo: rispondi a 1 carta per raffreddare la lava.
+48677f26	Lo scudo è attivo: rispondi a {0} carte per sentire cosa c'è laggiù.
+ed558393	Lo scudo è attivo: rispondi a 1 carta per sentire cosa c'è laggiù.
+5d0fb855	Lo scudo è attivo: rispondi a {0} carte per alzare il cancello.
+97f0551c	Lo scudo è attivo: rispondi a 1 carta per alzare il cancello.
+70e77231	Lo scudo è attivo: rispondi a {0} carte per seguire la voce.
+3ebaadea	Lo scudo è attivo: rispondi a 1 carta per seguire la voce.
+2419be1d	Lo scudo è attivo: rispondi a {0} carte per allentare il freno.
+3dc31031	Lo scudo è attivo: rispondi a 1 carta per allentare il freno.
+a0c29fdf	Lo scudo è attivo: rispondi a {0} carte per accendere i barattoli.
+6c8a9a94	Lo scudo è attivo: rispondi a 1 carta per accendere i barattoli.
+85e32040	Lo scudo è attivo: rispondi a {0} carte per aprire gli occhi di pietra.
+2e964585	Lo scudo è attivo: rispondi a 1 carta per aprire gli occhi di pietra.
+f1107a9c	Lo scudo è attivo: rispondi a {0} carte per rompere il ghiaccio.
+357189e7	Lo scudo è attivo: rispondi a 1 carta per rompere il ghiaccio.
+1b27d87d	Lo scudo è attivo: rispondi a {0} carte per accendere le lanterne.
+0f92e68b	Lo scudo è attivo: rispondi a 1 carta per accendere le lanterne.
+cba85d8d	Lo scudo è attivo: rispondi a {0} carte per sollevare la nebbia.
+ee2d1c26	Lo scudo è attivo: rispondi a 1 carta per sollevare la nebbia.
+0970e44b	{0} risposte alle tue schede · {1} nemici sconfitti · restano {2} lettere sparse
+348a1e18	1 scheda risposta
+f2812983	Ogni scheda a cui rispondi in questa spedizione: +2% a tutte le statistiche (fino a 30 carte)

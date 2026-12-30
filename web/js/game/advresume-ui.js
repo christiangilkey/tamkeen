@@ -77,7 +77,7 @@ export async function leaveBox(dress = null) {
     { word: t("End this run"), cls: "ghost", value: "end" },
   ], "stay", dress, readingShareLine());
   if (go !== "end") return go;
-  return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words."), [
+  return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the flashcards you answered still count for your words."), [
     { word: t("Keep playing"), cls: "primary", value: "stay" },
     { word: t("End this run"), cls: "danger", value: "end" },
   ], "stay", dress);
