@@ -1890,7 +1890,7 @@ function stairTick(a, h, events, api) {
   if (s.st === "rises") {
     const R = ICE.timesOf(s.look), was = s.t; s.t = s.skip ? R.ends : s.t + h;
     if (s.skip) { /* (a tap: straight to its end, without all its thuds at once) */ }
-    else if (ICE.shapeOf(s).there) { const n = EXITS[p.row.out.exit].art.hall.stages.length - 1; for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n, R); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
+    else if (ICE.shapeOf(s).there) { const H = EXITS[p.row.out.exit].art.hall, n = H.stages.length - 1; for (const [k, q] of (H.stones || []).entries()) { const t = q.at + 0.5; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k + 1, last: k === H.stones.length - 1, x: s.x, y: s.top }); } for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n, R); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
     else for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
     if (was < R.roof && s.t >= R.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
     if (was < R.glint && s.t >= R.glint && !s.skip) events.push({ kind: "place-glint", x: s.x, y: s.top });
