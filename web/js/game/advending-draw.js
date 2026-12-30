@@ -44,7 +44,7 @@ export function drawEnding(g, v, now, { want, ink, view }) {
   if (e.sun > 0) { // the daylight: through the window, then further and further over the floor of the room
     const wx = e.x, foot = e.y - 58, far = foot + 6 + 150 * e.sun, a = 0.3 * e.sun; g.save(); g.globalCompositeOperation = "lighter";
     const q = g.createRadialGradient(wx, foot - 50, 8, wx, foot - 50, 40 + 300 * e.sun); if (q) { q.addColorStop(0, `rgba(251, 185, 84, ${0.42 * e.sun})`); q.addColorStop(0.55, `rgba(205, 104, 61, ${0.26 * e.sun})`); q.addColorStop(1, "rgba(158, 69, 57, 0)"); fill(q); }
-    for (const [l, r] of [[-17, -2], [2, 17]]) { g.fillStyle = `rgba(251, 185, 84, ${a})`; g.beginPath(); g.moveTo(wx + l, foot - 66); g.lineTo(wx + r, foot - 66); g.lineTo(wx + r * 2.6 + 34 * e.sun, far); g.lineTo(wx + l * 2.6 + 34 * e.sun, far); g.closePath(); g.fill(); } // (two shafts, one for each half of the window)
+    for (const [l, r] of [[-13, -1], [1, 13]]) { g.fillStyle = `rgba(251, 185, 84, ${a})`; g.beginPath(); g.moveTo(wx + l, foot - 66); g.lineTo(wx + r, foot - 66); g.lineTo(wx + r * 2.6 + 34 * e.sun, far); g.lineTo(wx + l * 2.6 + 34 * e.sun, far); g.closePath(); g.fill(); } // (two shafts, one for each half of the window)
     g.restore();
   }
   for (const j of e.jars) if (j.since != null && j.since < 0.9) glow(g, j.x, j.y - 7, 14 + 30 * Math.min(1, j.since * 3), 0.9 * (1 - j.since / 0.9)); // (free: from violet to teal)

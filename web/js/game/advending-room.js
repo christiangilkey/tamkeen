@@ -3,15 +3,15 @@
 // the start of the fight; in the ending the jars burst where they stand and the fog behind the glass tears. The room's plan:
 // bossplaces.js secret_study. Violet is what is trapped, teal what is free. Rules and drawing; the light on the floor: advending-draw.js.
 const DIR = "adventure/ending/";
-/** STAND-INS until PixelLab's are in (same names). `n` pictures in a row; `at` the foot. */
+/** PixelLab's pictures (2026-12-30). `n` pictures in a row; `at` the foot. */
 export const STUDY = {
-  window: { file: `${DIR}study_window.png`, w: 48, h: 96, n: 5, at: [24, 96] },  // fog, three of it tearing, daylight
+  window: { file: `${DIR}study_window.png`, w: 48, h: 96, n: 5, at: [23, 96] },  // fog, three of it tearing, daylight
   case: { file: `${DIR}study_jar_case.png`, w: 48, h: 64, n: 2, at: [24, 64] },  // before, and with bits of glass on its boards
   jar: { file: `${DIR}word_jar_small.png`, w: 16, h: 20, n: 4, at: [8, 18] },    // whole, cracked, bursting, bits
 };
 export const STUDY_ART = Object.values(STUDY).map((s) => s.file);
-/** Where jars stand on a case, from its left upper corner. */
-export const PLACES = [12, 24, 36].flatMap((x) => [33, 49].map((y) => [x, y]));
+/** Where jars stand on a case, from its left upper corner: on its two empty boards. */
+export const PLACES = [12, 24, 36].flatMap((x) => [31, 44].map((y) => [x, y]));
 const T = 16, R = Math.round;
 
 /** Puts them into the study of `a`, in place of three of its bookshelves (whose ground stays as solid as it was). */
