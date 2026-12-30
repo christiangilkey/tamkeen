@@ -148,7 +148,7 @@ export const WAYS = {
   last_steps(g, t, now, want, more) {
     const x = R(t.x) - 8, y = R(t.y), p = more && more.adv && more.adv.place, on = p && (p.open || p.state === "enter"), k = clamp(t.got / Math.max(1, t.need));
     { const m = p && p.march, o = p && p.open ? clamp(p.o / 1.1) : on ? 1 : 0; lastSteps(g, x, y, now, want, on ? 1 - clamp(o * 1.6) : 1, m ? Math.max(0.55 * m.k, m.light) : o > 0 && o < 1 ? 0.85 * Math.sin(Math.PI * o) : 0); } // (shut to the last card; it wakes with light)
-    const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 1 - 0.65 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
+    const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 0.5 - 0.4 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
     if (left > 0) for (let i = 0; i < 22; i++) { const w = still() ? i * 1.7 : now / 2400 + i * 1.7; soft(g, x - 44 + ((i * 37) % 89) + Math.sin(w) * 6, y - 4 - ((i * 23) % 84) - up + Math.cos(w * 0.8) * 3, 20 + (i % 4) * 5, i % 3 ? "#ffffff" : FOG, left * 0.95); }
     if (near(more, t)) ring(g, x, y + 5, now, 42);
   },
