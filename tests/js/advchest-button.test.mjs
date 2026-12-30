@@ -14,7 +14,7 @@ const UI = read("adventure-ui.js"), CHUI = read("advchests-ui.js"), AB = read("a
 
 test("the grey chest button names how many more letters are needed, for every lettered chest", () => {
   // paint() hands the run's letters to the button text
-  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\);/);
+  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\)\)?;/);
   // the shortfall only when letters (not cards or a fight) are what's missing
   assert.match(CHUI, /export function buttonText\(near, have = null\)/);
   assert.match(CHUI, /const short = !near\.can && near\.why === "letters" && have !== null && n > have \? n - have : 0;/);

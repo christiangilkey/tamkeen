@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Salta la targeta
+c8520e95	Cop final:
+efcdc173	1 targeta
+4fd559b9	Cop final · {0} de {1}
+dc38fc3c	Cop final
+1d19b024	Atac pesat: {0}
+ac2a7f17	En flames! {0} les escampa als enemics propers.
+36a4a094	Xop! {0} esquitxa els enemics propers.
+bbd4407e	Cobert d'arrels! {0} les escampa als enemics propers.
+4ec815d4	Cobert d'espurnes! {0} les escampa als enemics propers.
+6ea14e02	Cobert de pols! {0} l'escampa als enemics propers.
+fe870a9a	Cobert d'oli! {0} l'escampa als enemics propers.
+17d2845d	Oli i foc: {0} el fa esclatar en flames.
+08e88de4	Aigua i espurnes: {0} l'atordeix.
+f5d5a4cd	Aigua i foc: {0} fa vapor, i els enemics que hi són fallen.
+852be94b	Cada moviment demana 1 targeta d'estudi.
+5d9d79d9	Esgotat! 1 targeta d'estudi el remata.
+5da78361	Últim cop final: 1 targeta d'estudi.
+1701b81c	Esgotat! {0} cops finals, 1 targeta d'estudi cadascun.
+f5da60da	Els atacs són gratis. Esgota'l fins a la marca i 1 targeta d'estudi el remata.
+2b27211a	Tocar un atac és gratis. Mantenir-lo premut demana 1 targeta d'estudi i pega el doble de fort.
+5c73cf3c	La recordis o no, el moviment surt igual.
+8d3fb957	el doble de fort
+a5214460	cop normal
+3a5e284d	La guàrdia, la curació, les millores, els cofres i les troballes demanen 1 targeta d'estudi cadascun. Despertar el cap en demana {0}.
+0d10e908	Un enemic esgotat fins a la marca de la barra de vida necessita un cop final: 1 targeta d'estudi. Un cap en necessita {0} cada vegada, 1 targeta cadascun.
+f26dba35	Obre · {0} lletres + 1 targeta
+6e4ff117	Obre · 1 targeta
+d4dacd98	Ajuda {0} a recordar · 1 targeta
+13205b2a	Obrint el cofre
+2ed252fc	Ajudant {0} a recordar
+f7c097be	Santuari de paraules
+2c7267b7	Porta segellada
+78aceee8	A la parada

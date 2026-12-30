@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Passer la carte
+c8520e95	Coup final :
+efcdc173	1 carte
+4fd559b9	Coup final · {0} sur {1}
+dc38fc3c	Coup final
+1d19b024	Attaque lourde : {0}
+ac2a7f17	En feu ! {0} propage les flammes aux ennemis proches.
+36a4a094	Trempé ! {0} éclabousse les ennemis proches.
+bbd4407e	Couvert de racines ! {0} les étend aux ennemis proches.
+4ec815d4	Couvert d'étincelles ! {0} les étend aux ennemis proches.
+6ea14e02	Couvert de poussière ! {0} l'étend aux ennemis proches.
+fe870a9a	Couvert d'huile ! {0} l'étend aux ennemis proches.
+17d2845d	Huile et feu : {0} le fait s'embraser.
+08e88de4	Eau et étincelles : {0} l'étourdit.
+f5d5a4cd	Eau et feu : {0} fait de la vapeur, et les ennemis dedans ratent.
+852be94b	Chaque attaque ou action demande 1 carte à réviser.
+5d9d79d9	À bout ! 1 carte à réviser l'achève.
+5da78361	Dernier coup final : 1 carte à réviser.
+1701b81c	À bout ! {0} coups finaux, 1 carte à réviser chacun.
+f5da60da	Les attaques sont gratuites. Affaiblis-le jusqu'à la marque, puis 1 carte à réviser l'achève.
+2b27211a	Toucher une attaque est gratuit. La maintenir demande 1 carte à réviser et frappe deux fois plus fort.
+5c73cf3c	Que tu t'en souviennes ou non, l'action part de la même façon.
+8d3fb957	deux fois plus fort
+a5214460	coup normal
+3a5e284d	La garde, les soins, les renforts, les coffres et les trouvailles demandent 1 carte à réviser chacun. Réveiller le boss en demande {0}.
+0d10e908	Un ennemi affaibli jusqu'à la marque de sa barre de vie demande un coup final : 1 carte à réviser. Un boss en demande {0} à chaque fois, 1 carte chacun.
+f26dba35	Ouvrir · {0} lettres + 1 carte
+6e4ff117	Ouvrir · 1 carte
+d4dacd98	Aide {0} à se souvenir · 1 carte
+13205b2a	Ouverture du coffre
+2ed252fc	{0} retrouve la mémoire
+f7c097be	Sanctuaire des mots
+2c7267b7	Porte scellée
+78aceee8	À l'étal

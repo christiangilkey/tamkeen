@@ -47,6 +47,7 @@ import * as WUI from "./advworld-ui.js";
 const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
+import { findHead, findWords } from "./cardwords.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
@@ -697,10 +698,13 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // (prototype cancel_card: with Cancel beside it, it says what the difference is: this one still attacks)
   const CANCEL = feature("cancel_card");
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
+  // (prototype card_words: both lie on the stone, in the row between the picture and the card: the window is the game's)
+  const ROW = SLOT && feature("card_words");
   leave.textContent = CANCEL ? t("Attack anyway") : t("Skip the card");
+  if (ROW) { leave.replaceChildren(h(`<span></span>`), h(`<small></small>`)); leave.firstChild.textContent = t("Skip flashcard"); leave.lastChild.textContent = t("normal hit"); }
   if (CANCEL) leave.classList.add("still");
   leave.onclick = () => { if (cardsBusy()) return; const d = dock; leave.hidden = true; a.cancelCards = false; if (d) d.close(); a.cancelCards = CANCEL; };
-  if (a.chosen) arena.append(leave);
+  if (a.chosen) (ROW ? wrap : arena).append(leave);
   // (prototype cancel_card; the owner, 2026-12-25: "leave the card viewer and go back to moving around") while an attack's
   // card is up and not marked: the card closes, the attack doesn't go off and isn't used up, and the fight goes on from
   // where it stood. The dock closing is what cancels (its `ended`, fightCard), so B on a controller does the same.
@@ -709,7 +713,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   a.cancelCards = CANCEL;
   const canCancel = () => !!(CANCEL && dock && !sealDock && a.inst.quiz && a.inst.quiz.card && !a.over && !stopped && !cardsBusy());
   pressNow(cancel, () => { if (!canCancel()) return; cancel.hidden = true; sfx("tick"); dock.cancel(); });
-  if (CANCEL) arena.append(cancel);
+  if (CANCEL) (ROW ? wrap : arena).append(cancel);
   const away = h(`<button type="button" class="adv-away" hidden></button>`);
   away.textContent = t("Step away");
   let sealDock = false, padAwayDown = false;
@@ -861,11 +865,21 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     shrinkLine(btn, 10);
     if (btn.scrollWidth > btn.clientWidth + 1) { btn.classList.add("two"); btn.style.fontSize = "11px"; } // (the longest languages: whole, on two lines)
   }
+  /** Its words whole in the row. */
+  const fitRow = (x) => { for (const [face, size] of [["", ""], ["", "13px"], ["", "12px"], ["var(--ui-font)", "13px"], ["var(--ui-font)", "12px"], ["var(--ui-font)", "11px"], ["var(--ui-font)", "10px"]]) { x.style.fontFamily = face; x.style.fontSize = size; if (x.scrollWidth <= x.clientWidth) return; } };
   /** (prototype adv_card_moments) The way out of a card the player chose, at the picture's foot. */
   function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
     show(leave, qz && qz.version && qz.finish == null);
     const ask = leaveAgain(`${leave.hidden}|${cancel.hidden}|${cancel.textContent}|${progSide()}|${canvas ? canvas.style.height + canvas.style.width : ""}|${!!dock}`) || (cancel.hidden && canCancel());
+    if (ROW) {
+      show(cancel, canCancel());
+      const row = cancel.hidden ? "" : leave.hidden ? "one" : "two";
+      if ((wrap.dataset.row || "") === row) return;
+      if (row) wrap.dataset.row = row; else delete wrap.dataset.row;
+      for (const x of [cancel, leave]) if (!x.hidden) fitRow(x);
+      return;
+    }
     if (!leave.hidden && ask) {
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
@@ -1005,7 +1019,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (stopped) { if (dock) dock.close(); return; }
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
     sealDock = true;
-    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"));
+    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"), feature("card_words") ? { name: () => { const s = a.seal, need = s ? s.need : 1, n = s ? Math.min(need, s.got + 1) : 1; return { text: kind === "waystone" ? PUI.word(a, "count", n, need) || t("Waystone: {0} of {1} cards", n, need) : (need === 1 && findHead(kind, near && near.who ? CWUI.nameOf(near.who) : "")) || CHUI.progress(kind, need > 1 ? n : null, need) }; } } : {});
     if (feature("adv_progress")) document.addEventListener("keydown", awayKey);
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
@@ -1026,7 +1040,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       return !(a.inst.quiz && a.inst.quiz.card);
     };
     const q = a.inst.quiz; // (prototype adv_card_moments: what this card is worth, said over the arena as it opens)
-    if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
+    if (a.chosen && q && q.version && q.finish == null && !(feature("card_words") && feature("papyrus_cards"))) speak(t("Twice as strong, however you answer."), 2200);
     let d = null;
     try {
       d = await openFightCard({
@@ -1184,7 +1198,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (SLOT) { const on = near && !dock ? "use" : ""; if ((wrap.dataset.slot || "") !== on) { if (on) wrap.dataset.slot = on; else delete wrap.dataset.slot; } }
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters);
+      btn.textContent = (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");
@@ -1201,6 +1215,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events, speak,
-    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); if (SLOT) { btn.remove(); delete wrap.dataset.slot; } leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; skips.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); delete wrap.dataset.row; delete wrap.dataset.slot; leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

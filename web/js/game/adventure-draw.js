@@ -34,6 +34,8 @@ import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { drawSteam } from "./steamcloud.js";
 import { waitingHalf } from "./cardjoin.js"; // (prototype cards_join)
+import { cardSet, part } from "./cardart.js";
+import { smallSize } from "./papyruscard.js";
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 import { rigDrawer } from "./advboss-draw.js";
 import { drawnAs, silatDrawer } from "./advboss-silat-draw.js";
@@ -59,7 +61,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
   const heads = new Map(); // foe id -> its head and the place beside its bar, as last drawn
-  const JOIN = feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
+  const COIN = feature("card_words") && feature("card_marks"); // what lies on a foe is a small round sign at its bar's end (cardwords.js)
+  const JOIN = !COIN && feature("cards_join") && feature("papyrus_cards"); // half a card over a foe that wears a coat (cardjoin.js)
   const MAGIC = feature("magic_shield"), FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
   // The Word Collector's drawn pictures (boss/word_collector/: calm, change strips, acts) wait for the owner's yes:
@@ -716,7 +719,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     else if (f.confused) stars(x, y - tall - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - tall - lift + 6, 3, 4); }
     heads.set(f.id, { x: x + 24, mid: x, y: y - tall - lift + 4, now }); // (where its head and bar are: the small cards keep clear of them)
-    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); foeCoat(x - 19, y - tall - lift - 1, f.coat, now); } // (prototype adv_combos)
+    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); foeCoat(x - 19, y - tall - lift - 1, f.coat, now, f, x + 14, y - tall - lift - 1); } // (prototype adv_combos)
     const over = f.fin && f.fin.worn != null && !f.leaving ? FIN.skull(x, y - tall - lift - 2, f, now) : 0; // (the skull; a crown sits on it, the arrow over both)
     const put = over ? FIN.late : (draw) => draw();
     if (f.elite && !f.leaving) put(() => crown(x, y - tall - lift - (over || (f.engaged ? 8 : 2)), now, f.tint));
@@ -742,7 +745,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const top = y - RIG.foe(f, now, v);
     if (f.leaving) return;
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
-    if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now); }
+    if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }
     if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
     const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
@@ -817,7 +820,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
       if (f.open) openSign(ctx, x, top - 6, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints)
       heads.set(f.id, { x: x + 33, mid: x, y: top, now });
-      if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now); }
+      if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now, f, x + 22, top - 5); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
       if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
       return;
@@ -850,7 +853,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
     if (f.open && !f.leaving) openSign(ctx, hx, y - tall + 2, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints: open to attack, the same sign for every boss)
     heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
-    if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now); } // (prototype adv_combos)
+    if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now, f, hx + 22, y - tall + 3); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(hx, y - tall - 22)); else aimArrow(hx, y - tall - 6); }
   }
@@ -946,8 +949,18 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     ctx.fillStyle = C.hi; ctx.fillRect(cx, cy, 9, 1); ctx.fillRect(cx, cy + 8, 9, 1); ctx.fillRect(cx, cy, 1, 9); ctx.fillRect(cx + 8, cy, 1, 9);
     COAT_SHAPE[id].forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === "#") { ctx.fillStyle = id === "oil" || j < 3 ? C.hi : C.colour; ctx.fillRect(cx + 2 + i, cy + 2 + j, 1, 1); } });
   }
+  /** The seal of its element, as in the corner of the move cards, going in four steps as it wears off. */
+  function coin(x, y, id, left) {
+    const pic = COATS[id] && part(`seal_${COATS[id].element}`);
+    if (!pic) { coatMark(x + 5, y, id); return; }
+    const k = cardSet.fine ? 1 : smallSize(), w = Math.round(pic.width * k), h = Math.round(pic.height * k);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, Math.ceil(left * 4) / 4 + 0.15);
+    ctx.drawImage(pic, Math.round(x), Math.round(y - h / 2), w, h);
+    ctx.restore();
+  }
   /** The coat's mark by a foe's bar; with cards_join on the half card that waits there for its other half. */
-  const foeCoat = (x, y, id, now) => (JOIN ? waitingHalf(ctx, x, y + 5, id, now, stillOn(), (mx, my) => coatMark(mx, my, id)) : coatMark(x, y, id));
+  const foeCoat = (x, y, id, now, f, cx, cy) => (COIN ? (f.fin && f.fin.worn != null ? null : coin(cx, cy, id, f.coatLeft ?? 1)) : JOIN ? waitingHalf(ctx, x, y + 5, id, now, stillOn(), (mx, my) => coatMark(mx, my, id)) : coatMark(x, y, id));
   /** At its feet, in the coat's colour: what a player sees first, at phone size. */
   function pool(x, y, r, id) {
     const C = COATS[id];

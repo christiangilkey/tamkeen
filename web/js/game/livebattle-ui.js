@@ -78,6 +78,9 @@ import { OVER, hasEvery, newOvers } from "./overcard.js";
 import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
+import { WAYSTONE_CARDS } from "./adventure.js";
+import { FIN } from "./advcombat.js";
+import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
 import { dragged, fightBegan, newDrag, teachOnce } from "./carddrag.js";
 import { newPixels } from "./cardpixels.js";
@@ -1020,8 +1023,10 @@ export function runLiveBattle(setup, vocab) {
   // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
   fineCards(STONE); // (one pixel size on the stone screen)
   if (feature("papyrus_cards")) loadCards(loadImage);
+  const WORDS = HAND && STONE && feature("card_marks") && feature("card_words"); // what a press asks, in words (cardwords.js)
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
-    name: (q) => (q && q.move ? t(moveById(q.move).name) : ""),
+    name: WORDS ? (q) => () => headOf(b.quiz || q, { adv: ADV, name: q && q.move ? t(moveById(q.move).name) : "" }) : (q) => (q && q.move ? t(moveById(q.move).name) : ""),
+    ...(WORDS ? { strong: (q) => borderOf(q, { adv: ADV, element: (moveEls.find((x) => q && x.id === q.move) || {}).element || "" }) } : {}),
     back: () => (backsOn() ? wornBack(getGame()).art : ""),
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput, morph: HAND && feature("cards_morph") ? newMorph({ pads: onPadInput }) : null,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
@@ -1108,7 +1113,7 @@ export function runLiveBattle(setup, vocab) {
     }
     if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
-  const JOINS = ADV && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
+  const JOINS = ADV && !WORDS && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const tops = new Map(); // a creature's look -> how high the topmost row of its picture is over its feet, and how far before its middle that row's own is
   const headTop = (f, i) => headAt(f, i).up;
   function headAt(f, i) {
@@ -2961,7 +2966,8 @@ export function runLiveBattle(setup, vocab) {
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
-  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el) : null; // (prototype card_marks: too far, asks a card, how far until then)
+  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el, { words: WORDS }) : null; // (prototype card_marks: too far, asks a card, how far until then)
+  const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
@@ -3000,8 +3006,8 @@ export function runLiveBattle(setup, vocab) {
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
       const cd = m.btn.querySelector(".lb-cd"), put = (words, clock = false) => { const now = `${clock}|${words}`; if (m.cdNow === now && m.cdIn === cd) return; m.cdNow = now; m.cdIn = cd; if (clock) cd.innerHTML = `${icon("clock")} ${words}`; else cd.textContent = words; }; // (written only when it changes: every write lays the page out again)
       const mv = moveById(m.id), farOff = !!marks && s.inRange === false && !fin && s.ready; // (card_marks: the mark over the picture says "Too far", here stays its power)
-      if (marks && fin) put(t("Finish"));
-      else if (farOff) put(mv.power > 0 ? String(s.power ?? mv.power) : "");
+      if (marks && fin && !WORDS) put(t("Finish"));
+      else if (farOff || (marks && fin)) put(mv.power > 0 ? String(s.power ?? mv.power) : "");
       else if (fin) put(t("1 card"));
       else if (s.why === "cooldown") put(Math.ceil(s.left), true);
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) put(String(s.power ?? mv.power)); // (its power: the number alone)
@@ -3017,7 +3023,8 @@ export function runLiveBattle(setup, vocab) {
       m.btn.classList.toggle("vs-weak", vs < 1 && mv.kind === "attack");
     }
     if (marks) marks.paint(moveEls, v, { own: CARDS || (ADV && feature("adv_cards")), nobody: !!(v.foe && v.foe.none) && !(v.adv && v.adv.foes.some((f) => !f.hidden && !f.leaving && Math.abs(f.x - v.me.x) < 170 && Math.abs(f.y - v.me.y) < 150)) });
-    if (marks && el.dataset.stone === "fight" && !b.quiz && v.time > 4) sayOnce(el, v, CARDS || (ADV && feature("adv_cards")));
+    if (marks && el.dataset.stone === "fight" && !b.quiz && v.time > 4 && !WORDS) sayOnce(el, v, CARDS || (ADV && feature("adv_cards")));
+    if (WORDS && el.stSay && el.dataset.stone === "fight" && !b.quiz && !paused()) LINES.tick(v, { own: CARDS || (ADV && feature("adv_cards")), free: !!v.adv && "finish" in v.adv, hand: moveEls.filter((m) => m.id && moveById(m.id).kind === "attack").map((m) => ({ name: t(moveById(m.id).name), element: m.element })) });
   }
 
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
@@ -3420,6 +3427,7 @@ export function runLiveBattle(setup, vocab) {
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
+          if (WORDS && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); } // (a strong one, paid with a flashcard, looks it)
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
@@ -3982,8 +3990,9 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
+    const says = WORDS && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), text, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;

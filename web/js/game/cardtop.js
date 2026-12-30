@@ -14,6 +14,7 @@
 
 import { part } from "./cardart.js";
 import { SHEET } from "./cardsheet.js";
+import { OUT_S, drawBorder, lookOf } from "./cardstrong.js";
 
 /** The card in the creature's own pixels, and its picture's window. */
 export const TOP = { w: 33, h: 46, pic: { x: 3, y: 3, w: 27, h: 15 }, low: 9 };
@@ -72,7 +73,7 @@ const burningOf = (name, element, own, frames, kind) => keep(`burn/${name}/${ele
 /** overcard.js's way to paint: frame `i` of the strip `name`, `w` wide, at (x, y); `card` {stage, p: how far on its way 0..1,
  *  frames, element (the colour it shines in), kind: its move's own element ("" none), pic: its move's picture, own: the player's back}. False: not there yet. */
 export function paintTop(ctx, name, _, i, w, x, y, _two, card) {
-  const { stage, p = 1, frames, element = "", kind = element, pic = "", own = "" } = card;
+  const { stage, p = 1, frames, element = "", kind = element, pic = "", own = "", bright = "" } = card;
   if (stage === "burn") {
     const c = burningOf(name, element, own, frames, kind);
     if (!c) return false;
@@ -82,5 +83,6 @@ export function paintTop(ctx, name, _, i, w, x, y, _two, card) {
   const t = turnOver(stage === "up" ? p : stage === "back" ? 1 - p : 1), c = t.face ? faceOf(element, pic) : backOf(kind, own, element);
   if (!c) return false;
   ctx.drawImage(c, 0, 0, TOP.w, TOP.h, -Math.ceil(t.wide / 2), -TOP.h, t.wide, TOP.h); // (its foot is where the strip's is)
+  if (bright && stage === "hover") drawBorder(ctx, -Math.floor(TOP.w / 2), -TOP.h, TOP.w - 1, TOP.h - 1, lookOf(bright), OUT_S + (card.calm ? 1 : (card.now || 0) / 1000), { small: true }); // (a strong attack's, as on the big card)
   return true;
 }
