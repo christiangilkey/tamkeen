@@ -64,6 +64,7 @@ import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
+import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -158,7 +159,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -259,6 +260,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || A.FIND_CARDS)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.near = near ? { guards: a.foes.length } : null; // (enemies come in round the player, as many as the run is far on and the player can handle: advnear.js; with the new foes, adv_foes_new)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
   if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
@@ -1079,7 +1081,8 @@ function pickFoe(a, first = false) {
 function spawn(a, kind, start = false, place = null, elite = null) {
   const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
-  let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
+  const early = start && !place && a.near ? NR.startSpot(a, a.foes.length - a.near.guards, a.inst.starts.me, nearApi(a)) : null; // (enemies nearer the player, advnear.js)
+  let at = place || early || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
   if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
@@ -1647,7 +1650,7 @@ function beaten(a, f, events) {
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
-  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
+  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1) * (a.near && !f.guardian ? NR.LETTERS : 1)));
   const free = a.finish && CB.isThing(info); // (prototype adv_finishers: a thing broken by free attacks pays nothing)
   const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
@@ -2777,11 +2780,43 @@ function pickUp(a, h, events) {
   a.drops = a.drops.filter((d) => !d.gone);
 }
 
+/** On a hill's ramp or stair, or a tile from one: a narrow way, nobody comes in there. */
+const onRamp = (a, p) => [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]].some(([x, y]) => HG.rampAt(a.high, p.x + x, p.y + y));
+/** What advnear.js asks of the engine. */
+const nearApi = (a) => ({
+  most: MAX_FOES, floor: (p) => (a.floors ? floorOf(a, p) : 0),
+  stand: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")),
+  room: (p) => p.x > 24 && p.y > 24 && p.x < a.width - 24 && p.y < (a.place ? a.place.h0 : a.height) - 24 && !(a.map.canyon && p.y > a.map.floors[0].rows * battlemap.TILE) && !(a.pits && PT.inPit(a.pits, p.x, p.y, 8)) && !onSteps(a, p)
+    && !(a.high && (!levelWith(a, me(a) || a.inst.starts.me, p) || onRamp(a, p))) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, p.x, p.y)),
+  may: (f) => { const i = statsOf(f) || {}, ro = FM.ROLES[i.role]; return !f.guard && !f.perch && !f.hidden && !f.of && !f.elite && !f.show && !i.rooted && !i.mini && !i.part && !i.byWall && !(ro && ro.idle) && f.id !== a.engaged && f.id !== a.picked; },
+});
+/** Who comes in round the player (advnear.js), paid from the director's points where it is a new one. The points come by
+ * how far the run is and what the player can handle, never by the clock (Chris, 2026-12-29). */
+function nearer(a, h) {
+  const m = me(a);
+  if (!m || m.fainted) return;
+  a.points = Math.min(40, a.points + h * NR.POINTS * NR.rateOf(a) * a.pace);
+  const c = NR.comeIn(a, m, h, nearApi(a));
+  a.run.hand = NR.handOf(a); // (it goes on into the next area)
+  if (!c) return;
+  let f = c.move;
+  if (!f) {
+    if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
+    const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
+    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
+    if (!f) return;
+    a.points -= cost; a.nextKind = null; a.nextElite = null;
+  }
+  if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
+  f.cameAt = a.inst.time; c.came();
+}
 /** The foe director (RoR2's): points every second, more as the fog thickens, spent on new foes while there is room. */
 function director(a, h) {
-  if (shielded(a) || a.phase !== "explore" || a.calm) return;
+  if (shielded(a) || a.calm || !(a.phase === "explore" || (a.near && a.phase === "guardian" && a.place && a.place.state === "open"))) return; // (the boss waits in his own place: a few still come where the player walks)
   const mf = a.floors ? floorOf(a, me(a)) : 0;
   if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
+  if (a.near) { nearer(a, h); return; }
   const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js, and the finishing moves')
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
