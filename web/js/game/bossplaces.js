@@ -39,6 +39,7 @@
 // changing ("ebb": the room lies in the area's own sea, past the map's old edge, under water until the tide draws back; one
 // runs down to it in plain sight, and the sea closes behind). "crater", "stair" and "gate" are walked in plain sight too
 // (`line`), then the dark, then the room.
+import { FARAWAY, walks } from "./bossplace-far.js";
 import * as WR from "./wagonride.js";
 import { registerGround, registerProps, AREA_PROPS, GROUND } from "./advareas.js";
 import { inKeep } from "./advstairs.js";
@@ -944,7 +945,7 @@ export function begin(a, boss, api) {
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
-  if (row.way.room) siteFor(a, way, row.way.room, row.way.solid);
+  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], row.way.solid || []); // (every way in, far from the start)
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
@@ -1062,11 +1063,12 @@ function siteFor(a, way, [half, up], solid) {
   const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), before = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
   const parts = (x, y) => { const was = map.propTiles; map.propTiles = was.slice(); for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
   const rest = (seen, line, x, y) => { const out = []; for (let v = y - up - 6; v <= y + 8; v++) for (let u = x - half - 6; u <= x + half + 6; u++) if (u > 0 && v > 0 && u < cols && v < map.rows && !seen.has(v * cols + u) && first[v * cols + u]) out.push([u, v]); return out; };
-  for ([over, reach, wide, shove = false] of [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]) { // (in the end anywhere on its floor)
+  const W = walks(a, Math.floor(a.height / T), walker), tries = FARAWAY.steps.flatMap((k) => (k ? [[false, 99, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]] : [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]).map((q) => [k * W.goal, ...q])); let goal = 0; // (never near the start: bossplace-far.js)
+  for ([goal, over, reach, wide, shove = false] of tries) { // (in the end anywhere on its floor)
     const seen = new Set([y0 * cols + x0]), line = [[x0, y0]]; // (walking out from where it stood: the first that fits is the nearest)
     for (let i = 0; i < line.length; i++) {
       const [x, y] = line[i];
-      if (fits(x, y) && !parts(x, y)) {
+      if ((!goal || (W.far(x, y + 1) >= goal && W.far(x, y + 1) < Infinity)) && fits(x, y) && !parts(x, y)) {
         const gone = (map.props || []).filter((q) => q.y >= y - up && q.y <= y + 2 && q.x + (q.w || 1) > x - half && q.x <= x + half);
         if (gone.length) {
           map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
