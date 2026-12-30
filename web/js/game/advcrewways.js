@@ -11,7 +11,7 @@ import { feature } from "../prototype.js";
 
 export const WAYS_ON = feature("muffle_ways");
 export const WAYS = {
-  bread: 0.06, breadGap: 60, least: 0.02, calm: 1.3, // of the health; s between two; what a fight must have cost; s after it
+  bread: 0.04, breadGap: 60, least: 0.02, calm: 1.3, // of the health; s between two; what a fight must have cost; s after it
   holdS: 0.7, hopS: 0.4,                     // the bread: held out, then over to you
   fetch: [48, 150], fetchGap: 3.5, flyS: 0.3, // Biel's finds: px from you; s between two; the stone's way
   still: 3, chest: 520, aimS: 1.8,           // s stood still; how far a chest is told of, px; how long the sling points

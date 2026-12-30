@@ -25,7 +25,7 @@ test("Till: bread after a fight that cost health, once a minute, never while a c
   const r = run("till"), fight = (cost) => { r.a.foes = [{ id: 1, state: "chase", x: 140, y: 100, hp: 5, max: 9 }]; r.a.engaged = 1; r.go(0.5); r.m.hp -= cost; r.a.foes = []; r.a.engaged = null; };
   fight(0); r.go(4); assert.equal(r.ev.length, 0);
   fight(30); r.shut(true); r.go(3); assert.equal(r.ev.length, 0, "the shield is up"); r.shut(false); r.go(4);
-  assert.deepEqual(r.ev.map((e) => e.kind), ["crew-bread"]); assert.equal(Math.round(r.m.hp), 76);
+  assert.deepEqual(r.ev.map((e) => e.kind), ["crew-bread"]); assert.equal(Math.round(r.m.hp), 70 + 100 * W.WAYS.bread);
   fight(20); r.go(6); assert.equal(r.ev.length, 1, "within the minute"); r.a.inst.time += 60; fight(20); r.go(6); assert.equal(r.ev.length, 2);
 });
 test("Biel: finds out of reach come flying, one every few seconds; the sling points once at each shut chest when you stand still", () => {
@@ -49,7 +49,7 @@ test("Till at a boss: its fish or hat is knocked over to you, once; elsewhere br
   const f = { ...boss("dokkaebi"), guardian: false, adv: {} }, r = run("till", { foes: [f], engaged: 7, things: [{ id: 9, kind: "magic_hat", of: 7, x: 250, y: 100 }] });
   Object.assign(r.a.crew[0], { state: "out", winded: 3 });
   r.go(0.2); assert.equal(Math.round(Math.hypot(r.a.things[0].x - 100, r.a.things[0].y - 100)), W.WAYS.gift); r.a.things[0].x = 260; r.go(1); assert.equal(r.a.things[0].x, 260, "once");
-  const q = run("till", { foes: [boss("ifrit")], engaged: 7 }); q.go(20); assert.equal(q.ev.length, 0); q.m.hp = 60; q.go(30); assert.equal(q.ev.length, 1); assert.equal(Math.round(q.m.hp), 66);
+  const q = run("till", { foes: [boss("ifrit")], engaged: 7 }); q.go(20); assert.equal(q.ev.length, 0); q.m.hp = 60; q.go(30); assert.equal(q.ev.length, 1); assert.equal(Math.round(q.m.hp), 60 + 100 * W.WAYS.bread);
 });
 test("Biel's stone marks the thing in place of the arrow, never both, and only when the arrow comes back for somebody stuck", () => {
   const r = run("biel"), h1 = { point: { x: 300, y: 90 }, again: false }, h2 = { point: { x: 300, y: 90 }, again: true }; W.biels(r.a, h1); assert.ok(h1.point && !h1.by); W.biels(r.a, h2); assert.ok(!h2.point && h2.by.x1 === 300);
