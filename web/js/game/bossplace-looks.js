@@ -45,7 +45,8 @@ export const LOOK_ART = {
   bell: { file: "adventure/things/tide_bell.png", w: 96, h: 112, n: 4, foot: [48, 108], ms: 220 }, // (middle, left, middle, right)
   half: { file: "adventure/things/marsh_arch_half.png", w: 128, h: 112, n: 1, foot: [64, 107] },
   arch: { file: "adventure/things/marsh_arch.png", w: 128, h: 112, n: 1, foot: [64, 107] }, // (the same place as the half)
-  gate: { file: "adventure/things/marsh_gate.png", w: 160, h: 128, n: 1, foot: [81, 120] }, // (prototype nasnas_hall: the same arch from its other side, planks through it)
+  cleft: { file: "adventure/things/geode_cleft.png", w: 128, h: 96, n: 1, foot: [62, 74] }, // (prototype geode_hall: out of the hillside)
+  water_gate: { file: "adventure/things/marsh_gate.png", w: 160, h: 128, n: 1, foot: [81, 120] }, // (prototype nasnas_hall: the same arch from its other side, planks through it)
   crater: { file: "adventure/things/crater.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   stair: { file: "adventure/things/whisper_stair.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   gate: { file: "adventure/things/yard_gate.png", w: 128, h: 96, n: 1, foot: [64, 95] }, // (its opening 72 by 41, empty: the bars hang in it)
@@ -442,6 +443,8 @@ export const FROMS = {
   court_door(g, t, now, want) { oldDoor(g, t.x, R(t.y) + 8, true, want); },
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
+  /** The cleft in the hillside, crystals in its stone. */
+  cleft(g, t, now, want) { pic(g, "cleft", R(t.x), R(t.y), now, want); },
   /** The arch out on the causeway: morning light and the marsh's fog in its opening, so that one doesn't look through at more marsh. */
   gate_arch(g, t, now, want) {
     const x = R(t.x), y = R(t.y), fog = want("adventure/fx/mist.png"), s = still() ? 0 : now / 3200;
@@ -449,7 +452,7 @@ export const FROMS = {
     const h = g.createLinearGradient(0, y - 96, 0, y - 20); h.addColorStop(0, "rgba(253, 203, 176, .95)"); h.addColorStop(0.6, "rgba(255, 244, 210, .95)"); h.addColorStop(1, "rgba(199, 220, 208, .8)"); g.fillStyle = h; g.fillRect(x - 26, y - 97, 52, 78);
     if (fog) for (let i = 0; i < 6; i++) { g.globalAlpha = 0.75; g.drawImage(fog, x - 32 + R(16 * Math.sin(s + i * 1.9)), y - 100 + i * 13); }
     g.restore();
-    if (!pic(g, "gate", x, y, now, want)) FROMS.arch(g, t, now, want); wisps(g, x, y - 2, now, 4, 46, 10, 0.22);
+    if (!pic(g, "water_gate", x, y, now, want)) FROMS.arch(g, t, now, want); wisps(g, x, y - 2, now, 4, 46, 10, 0.22);
   },
   crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; const own = want(LOOK_ART.crater.file); if (own) g.drawImage(cooled(own), x - 64, y - 95); else cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
   /** STAND-IN: the drain's mouth in its stone front, the sluice's bars half up. */

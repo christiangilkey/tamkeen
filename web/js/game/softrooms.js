@@ -10,13 +10,13 @@
 const T = 16;
 const ROCKY = { cave_rock: "room_rock" };
 export const ROOM_GROUND = {
-  white_room: ROCKY, flooded_hall: { flooded_floor: "hall_water" }, hill_road: ROCKY, tip_road: ROCKY, ash_road: ROCKY,
+  white_room: ROCKY, flooded_hall: { flooded_floor: "hall_water" }, hill_road: ROCKY, cleft_road: ROCKY, tip_road: ROCKY, ash_road: ROCKY,
   geode_heart: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass" },
   geode_hall: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass", cave_floor: "geode_floor" }, // (the same room with the wall that opens: bossplaces.js `look`)
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
   marsh_shore: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" }, // (the same island with the broken arch; one picture lies over it: bossplace-exits.js)
   river_road: { dungeon_wall: "high" }, // (the bank the drain comes out of: mossy slabs with a ragged edge and a rock face, not the dungeon's built wall)
-  marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
+  marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" }, marsh_gate_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
   yard_hall: { broken_flags: "yard_plate" }, // (Static's junkyard with the wall that breaks)
   names_hall: { flooded_floor: "hall_water" }, // (the Mumbler's hall with the grate; its floor is one picture: bossplace-exits.js)
   court_hall: { court_flags: "court_calm" }, // (El Testigo's court with the great door)
