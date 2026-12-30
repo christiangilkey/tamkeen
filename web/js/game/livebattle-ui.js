@@ -21,7 +21,7 @@ import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, SPIRAL_MAX, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { gapArrows, gapHalf, waveAlpha } from "./ringshape.js";
-import { HIT_R, WAVE_S } from "./crowdbattle.js";
+import { HIT_R, WAVE_S, waveOf } from "./crowdbattle.js";
 import { raidFxDrawer, recolour } from "./raidfx-draw.js";
 import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
@@ -2195,10 +2195,10 @@ export function runLiveBattle(setup, vocab) {
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
       if (RFX && !warn && z.kind === "chain") continue; // (its bolts: raidfx.js)
-      const a = RFX && !warn && z.kind !== "ring" && z.kind !== "sweep" ? RFX.glow(z) : warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, WAVE_S) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
+      const a = RFX && !warn && z.kind !== "ring" && z.kind !== "sweep" ? RFX.glow(z) : warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, waveOf(z)) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
       if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
-      const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
+      const k = warn ? 0 : Math.max(0, Math.min(1, since / waveOf(z))); // a ring's or sweep's wave, as it runs
       if (part === "edge" && (warn || z.kind !== "ring")) { // (whoever stands in it is seen whole)
         if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 2; ctx.strokeStyle = rgba(look.hi, 0.4); ctx.stroke(); zoneSigns(z, now, 0.5); ctx.restore(); }
         continue;

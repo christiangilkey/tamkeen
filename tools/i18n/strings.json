@@ -21980,8 +21980,8 @@
   "f": "web/js/game/advboss-mumbler.js"
  },
  {
-  "id": "156818c5",
-  "k": "It has lost you, and a ring of words rolls out to feel for you. Go through the gap, or jump it.",
+  "id": "76a0429f",
+  "k": "It has lost you, and a ring of words rolls out to feel for you. Jump over it, or stay far away.",
   "f": "web/js/game/advboss-mumbler.js"
  },
  {
@@ -23940,8 +23940,8 @@
   "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "682cf104",
-  "k": "It rears up, then a ring of lightning rolls outward with one gap. Run through the gap.",
+  "id": "e0093dcd",
+  "k": "It rears up, then a ring of lightning rolls outward. Jump over it, or stay far away.",
   "f": "web/js/game/advfoemoves.js"
  },
  {
@@ -24100,8 +24100,8 @@
   "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "a634b4e0",
-  "k": "It winds up, then sweeps its chain round in a circle with a gap. Step into the gap.",
+  "id": "979f0d3a",
+  "k": "It winds up, then sweeps its chain round. One side stays open: stand there, or jump it.",
   "f": "web/js/game/advfoemoves.js"
  },
  {
@@ -24350,8 +24350,8 @@
   "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "d5018068",
-  "k": "The sand turns to sea and a ring of water rolls out. Run through the gap.",
+  "id": "abe5eb0a",
+  "k": "The sand turns to sea and a ring of water rolls out. Jump over it.",
   "f": "web/js/game/advfoemoves.js"
  },
  {
@@ -24400,8 +24400,8 @@
   "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "991ff330",
-  "k": "A ring of mumbled words rolls out. Step through its gap.",
+  "id": "325899f5",
+  "k": "A ring of mumbled words rolls out. Jump over it, or stay far away.",
   "f": "web/js/game/advfoemoves.js"
  },
  {
@@ -26915,8 +26915,8 @@
   "f": "web/js/game/advmini2.js"
  },
  {
-  "id": "09005a9a",
-  "k": "Its step is thunder. Slip through the gap in each ring!",
+  "id": "b52ee330",
+  "k": "Its step is thunder. Stand where each ring is open!",
   "f": "web/js/game/advmini2.js"
  },
  {
@@ -29895,13 +29895,13 @@
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "21b68e17",
-  "k": "Jump as each ring reaches you. Then it rolls back and hurts it!",
+  "id": "c57abdd5",
+  "k": "Jump over the ring! Then it rolls back and hurts it!",
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "0ba28bc4",
-  "k": "Each ring has a gap. Stand in the gap as the ring goes by. Then it rolls back and hurts it!",
+  "id": "4461a4e6",
+  "k": "One side of each ring is open. Stand there as it goes by. Then it rolls back and hurts it!",
   "f": "web/js/game/bosshints-minis.js"
  },
  {
@@ -42475,8 +42475,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "bf5acfd0",
-  "k": "A ring of muddled words rolls out from The Forgetting. Step through its gap or stay far away.",
+  "id": "8db4d7eb",
+  "k": "A ring of muddled words rolls out from The Forgetting. One side stays open: stand there, or stay far away.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -42605,8 +42605,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "5ecf9b0d",
-  "k": "The stolen lantern flame bursts out as a ring of fire. Step through its gap.",
+  "id": "dc304f74",
+  "k": "The stolen lantern flame bursts out as a ring of fire. One side stays open: stand there.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -42645,8 +42645,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "1aec242f",
-  "k": "The thicket closes in round it as a ring. Step through its gap.",
+  "id": "712321cd",
+  "k": "The thicket closes in round it as a ring. One side stays open: stand there.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -42895,8 +42895,8 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "ba63d1a1",
-  "k": "The storm draws back into the bottle in a closing ring. Step through its gap.",
+  "id": "10fcabce",
+  "k": "The storm draws back into the bottle in a closing ring. One side stays open: stand there.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -43553,6 +43553,11 @@
   "id": "b8ba9414",
   "k": "Practice round: nothing is due, so these are your chosen words. Nothing is caught.",
   "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "e2734b00",
+  "k": "Jump over the ring!",
+  "f": "web/js/game/ringcue.js"
  },
  {
   "id": "d43b3e43",

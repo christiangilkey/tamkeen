@@ -28,7 +28,7 @@ export const HEAR = {
 export const HEAR_MOVES = [
   row("mumbler_slam", "Blind Slam", "dusk", 50, { kind: "circle", r: 36, at: "target" }, { warn: 1.35, after: "mumbler_hears", text: "It comes down on the place where it last heard you. Don't be there any more." }),
   row("mumbler_rush", "Blind Rush", "dusk", 46, { kind: "line", w: 34, len: 160 }, { warn: 1.35, after: "mumbler_hears", text: "It throws itself along a line at the last sound it heard. Step off the line, or jump it." }),
-  row("mumbler_ring", "Searching Murmur", "dusk", 30, { kind: "ring", r0: 24, r1: 150, gap: 44 }, { warn: 1.5, after: "mumbler_hears", text: "It has lost you, and a ring of words rolls out to feel for you. Go through the gap, or jump it." }),
+  row("mumbler_ring", "Searching Murmur", "dusk", 30, { kind: "ring", r0: 24, r1: 150, gap: 44 }, { warn: 1.5, after: "mumbler_hears", text: "It has lost you, and a ring of words rolls out to feel for you. Jump over it, or stay far away." }),
 ];
 export const HEAR_ROW = {
   boss: "mumbler", name: "The Mumbler", element: "dusk", hp: HEAR.hp, atk: HEAR.atk, def: HEAR.def, spd: 16, speed: 0.75, size: 96, reach: HEAR.reach, every: HEAR.every, letters: 60,

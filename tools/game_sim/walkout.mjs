@@ -5,7 +5,7 @@
 // Used by tests/js/advwalkout.test.mjs and by boss-floor.mjs (the audit's table). No screen code.
 import * as AB from "../../web/js/game/advbattle.js";
 import * as PL from "../../web/js/game/bossplaces.js";
-import { HIT_UP, WAVE_S, inside } from "../../web/js/game/crowdbattle.js";
+import { HIT_UP, inside, waveOf } from "../../web/js/game/crowdbattle.js";
 import * as LB from "../../web/js/game/livebattle.js";
 import { inShape } from "../../web/js/game/advhazards.js";
 
@@ -13,7 +13,7 @@ export const DT = 1 / 30, REACT = 0.3, MARGIN = 3; // (MARGIN: px further out th
 const SKIP = new Set(["orb"]); // (a ball that follows is outrun, not left: measured by itself)
 const compass = Array.from({ length: 32 }, (_, i) => [Math.cos((i * Math.PI) / 16), Math.sin((i * Math.PI) / 16)]);
 const waves = (z) => z.kind === "ring" || z.kind === "sweep";
-const endOf = (z) => z.warn + (waves(z) ? WAVE_S : 0.05) + (z.stay || 0);
+const endOf = (z) => z.warn + (waves(z) ? waveOf(z) : 0.05) + (z.stay || 0);
 
 /** The straight way out: {r, x, y, to: how long until it is safe} or null. `zones` as they are now; `coils`: a solid
  * middle to go round ({x, y, r}); `cues`: the area's own dangers now warning; `bend`: no straight way? then one with a

@@ -114,7 +114,7 @@ test("a way to fill: all of the area from the start, only what is struck, more a
 
 test("seen in time: Kui's ring and the Witness's crack show at least 0.8 s before they strike, their own numbers unchanged", async () => {
   const K = await import("../../web/js/game/advmini-kui.js"), { KUI } = await import("../../web/js/game/advmini2.js"), { foeMove } = await import("../../web/js/game/advfoes.js");
-  assert.equal(K.RING_SLIDE, KUI.slide); assert.equal(foeMove("kui_ring").warn, 0.3); assert.equal(foeMove("witness_crack").warn, 0.5);
+  assert.equal(K.RING_SLIDE, KUI.slide); assert.equal(foeMove("kui_ring").warn, KUI.warn); assert.equal(foeMove("witness_crack").warn, 0.5);
   assert.ok(K.RING_EARLY + K.RING_SLIDE + foeMove("kui_ring").warn >= 0.8 && foeMove("kui_hop").warn >= K.RING_EARLY);
   assert.ok(foeMove("witness_stamp").warn / 2 + foeMove("witness_crack").warn >= 0.8);
   const ring = foeMove("kui_ring").zone; assert.match(fs.readFileSync(new URL("../../web/js/game/advmini-kui.js", import.meta.url), "utf8"), new RegExp(`runners\\(ctx, z, ${ring.r0}, ${ring.r1}, \\(RING_EARLY`));

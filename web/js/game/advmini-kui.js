@@ -97,7 +97,7 @@ export function kuiFx(ctx, z, k, left, calm) {
   if (OWN_FX && z.move === "kui_hop" && left < RING_EARLY && left > -RING_SLIDE) { // the ring its landing sends out, shown while it leaps: how far it reaches, and the way it runs
     const reach = 140 + RING_EXTRA;
     ctx.fillStyle = "#8fd3ff"; for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2; ctx.fillRect(R(z.x + Math.cos(a) * reach) - 1, R(z.y + Math.sin(a) * reach), 3, 2); }
-    if (!calm) runners(ctx, z, 14, 140, (RING_EARLY - left) / (RING_EARLY + RING_SLIDE));
+    if (!calm) runners(ctx, z, 11, 140, (RING_EARLY - left) / (RING_EARLY + RING_SLIDE));
   }
   if (z.move === "kui_ring" && left > 0) { // its warning: how far it will roll, in dots, and the ground jumping at its foot
     for (const [r, n, c] of [[z.r1 + RING_EXTRA, 64, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
@@ -108,10 +108,11 @@ export function kuiFx(ctx, z, k, left, calm) {
     return;
   }
   if (left > 0) return;
-  if (z.move === "kui_ring") { // the whole wave, all the way round but for its gap, as it rolls (0.8 s, as the ring's own)
-    const w = Math.min(1, -left / 0.8), r = z.r0 + (z.r1 - z.r0) * w, gap = gapHalf(z.gap, r), n = Math.max(20, R(r / 3));
+  if (z.move === "kui_ring") { // the whole wave, all the way round but for its gap, as it rolls (in the ring's own time)
+    const w = Math.min(1, -left / (z.roll || 0.8)), r = z.r0 + (z.r1 - z.r0) * w, gap = gapHalf(z.gap, r), n = Math.max(20, R(r / 3));
     if (w >= 1) return;
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))); if (off < gap) continue; const h = calm ? 5 : 4 + ((i * 5 + R(w * 30)) % 9); ctx.fillStyle = i % 3 ? "#8fd3ff" : "#ffffff"; ctx.fillRect(R(z.x + Math.cos(a) * r), R(z.y + Math.sin(a) * r) - h, 2, h); }
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))); if (off < gap) continue; const h = (calm ? 5 : 4 + ((i * 5 + R(w * 30)) % 9)) + (z.near ? 3 : 0); ctx.fillStyle = i % 3 && !z.near ? "#8fd3ff" : "#ffffff"; // (nearly at you: it flashes white)
+      ctx.fillRect(R(z.x + Math.cos(a) * r), R(z.y + Math.sin(a) * r) - h, 2, h); }
     return;
   }
   if (k >= 1) return;
@@ -129,7 +130,7 @@ export function thunderHome(ctx, S, calm) {
     const r = Math.max(14, b.r * (1 - k)), n = Math.max(24, R(r * 1.3)), to = Math.atan2(b.y - S.at.y, b.x - S.at.x);
     for (let i = 0; i < n; i++) { const a = to + ((i / n) * 2 - 1) * Math.PI, x = R(S.at.x + Math.cos(a) * r), y = R(S.at.y + Math.sin(a) * r); const h = 8 + ((i * 5) % 4); ctx.fillStyle = "#f79617"; ctx.fillRect(x - 3, y, 7, 3); ctx.fillStyle = i % 3 ? "#fbff86" : "#ffffff"; ctx.fillRect(x - 2, y - h, 5, h); }
     for (let i = 0; i < 6; i++) { const a = to + i * 1.047, ux = Math.cos(a), uy = Math.sin(a), q = r + 8; for (const [c, w] of [[LINE, 5], ["#fbff86", 3]]) for (let j = 0; j < 7; j++) for (const s of [-1, 1]) { ctx.fillStyle = c; ctx.fillRect(R(S.at.x + ux * (q + j) - uy * s * j - w / 2), R(S.at.y - 4 + uy * (q + j) + ux * s * j - w / 2), w, w); } }
-  } else if (!calm) { const q = (k - 1) / 0.8; ctx.globalAlpha = 1 - q; for (let i = 0; i < 16; i++) { const a = i * 0.393, d = 26 + 20 * q; ctx.fillStyle = i % 2 ? "#fbff86" : "#ffffff"; ctx.fillRect(R(S.at.x + Math.cos(a) * d), R(S.at.y - 26 + Math.sin(a) * d), 4, 4); } ctx.globalAlpha = 1; }
+  } else if (!calm) { const q = (k - 1) / 0.8; ctx.globalAlpha = 1 - q; for (let i = 0; i < 16; i++) { const a = i * 0.393, d = 26 + 20 * q; ctx.fillStyle = i % 2 ? "#fbff86" : "#ffffff"; ctx.fillRect(R(S.at.x + Math.cos(a) * d), R(S.at.y - 21 + Math.sin(a) * d), 4, 4); } ctx.globalAlpha = 1; }
 }
 /** Its sign: one round, deep print with rain standing in it, and another far off. */
 export function onePrint(ctx, t, ripple) {
