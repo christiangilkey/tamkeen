@@ -785,7 +785,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const signs = [...spots.four, ...spots.two, ...spots.one]; // (nothing stands where a road's word is written, over its signpost)
   const clear = (x, y, w) => { for (let k = -1; k <= w; k++) { if (near(x + k, y, ways) < 3.2 || p.at(x + k, y) !== ground || p.at(x + k, y + 1) !== ground) return false; if (keep.some(([kx, ky]) => Math.abs(kx - x - k) < 4 && Math.abs(ky - y) < 3) || signs.some(([kx, ky]) => Math.abs(kx - x - k) < 5 && y > ky - 8 && y < ky + 3)) return false; } return true; };
   const stood = inland ? [[hx, my - 1], [hx, my - 4]] : [];
-  if (inland) for (const [id, x, y] of [["blue_caps", hx - 3, my + 1], ["crag", hx - 3, my - 2], ["cairn", hx + 3, my - 3]]) if (p.at(x, y) === ground && p.put(id, x, y, { solid: true })) stood.push([x, y]); // (it lies among things)
+  if (inland) for (const [id, x, y] of [["blue_caps", hx - 3, my + 1], ["crag", hx - 3, my - 2]]) if (p.at(x, y) === ground && p.put(id, x, y, { solid: true })) stood.push([x, y]); // (it lies among things)
   if (bank) for (const [id, x, y, flip] of [["bush", hx - 3, my - 6], ["bush", hx + 4, my - 6, true], ["boulder_mossy", hx + 6, my - 2], ["boulder_mossy", hx - 4, my - 2, true], ["reeds", x0, my + 1], ["reeds", x0 + 1, my - 3, true], ["reeds", x0 + 2, my + 3]]) if (p.at(x, y) !== fill && p.put(id, x, y, { solid: true, flip: !!flip })) stood.push([x, y]); // (what grows and lies about it hides where it begins)
   for (let k = 0, tries = 0; k < most && tries < 260; tries++) {
     const id = stands[k % stands.length], x = x0 + 1 + Math.floor(rand() * (x1 - x0 - 2)), y = 3 + Math.floor(rand() * (rows - 6)), w = footOf(id);
