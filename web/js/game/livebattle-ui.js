@@ -1592,7 +1592,7 @@ export function runLiveBattle(setup, vocab) {
   /** On the leviathan's island (prototype adv_leviathan_island) the view leans to where it is under the water, so that both are seen. */
   function isleEye() {
     const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.tide && q.boss && !q.leaving && (q.show.isle || q.show.leap)); if (!f || !(v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle")) return null;
-    const m = MD ? MD.eye(v.me) : v.me, L = f.show.leap, to = L && L.hx != null ? { x: L.hx, y: L.hy } : calm() ? v.adv.place.room : f, lean = (d, most) => Math.max(-most, Math.min(most, d * 0.5));
+    const m = MD ? MD.eye(v.me) : v.me, L = f.show.leap, to = L && L.hx != null ? { x: L.hx, y: L.hy } : calm() ? v.adv.place.room : f, lean = (d, most) => Math.max(-most, Math.min(most, d * (f.show.isle && f.show.isle.part === "under" ? 0.3 : 0.5)));
     return { x: m.x + lean(to.x - m.x, viewport.w / 2 - 44), y: m.y + lean(to.y - m.y, viewport.h / 2 - 80) };
   }
   /** Where it will come up, when that is outside the picture: a small lantern at the edge, pointing there. */

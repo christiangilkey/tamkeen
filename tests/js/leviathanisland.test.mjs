@@ -21,7 +21,7 @@ const ROADS = () => [{ area: "mistmere", label: { title: "moon" } }];
 function fight(seed, how = ON) {
   const a = make(newStart("shore", seed), how, { roads: ROADS }).a; wake(a); walkIn(a);
   for (let k = 0; k < 400 && a.place.state !== "arena"; k++) AB.step(a, DT);
-  run(a, 0.1); assert.ok(boss(a)); return a;
+  run(a, 1.4); assert.ok(boss(a)); return a;
 }
 const whole = (a) => { for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
 /** Stays at `spot(f)` and does nothing else, until `done`; the creatures are kept whole. */
@@ -47,7 +47,7 @@ test("the second half: the foam warns three seconds, one side stays dry, and the
     g.hp = g.max * 0.45; const mid = () => drySide(g.adv) || { x: o.x, y: o.y };
     let warned = 0, least = 1e9, sides = new Set(), strands = 0, was = null;
     const look = (f) => {
-      const n = dryTiles(a, f.adv).length; least = Math.min(least, n); if (f.adv.act2 && P.state === "coming") warned += DT;
+      const n = dryTiles(a, f.adv).length; least = Math.min(least, n); if (f.adv.act2 && P.coming && !f.adv.set) warned += DT;
       if (f.adv.act2) { sides.add(f.adv.dry); if (f.adv.set) assert.ok(f.adv.next || !wetAt(a, f.adv, mid().x, mid().y), `${seed}: the dry side is dry`); }
       if (f.adv.mode === "dry" && was !== "dry") strands++; was = f.adv.mode; return strands >= 3;
     };

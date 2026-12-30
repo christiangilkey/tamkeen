@@ -208,8 +208,10 @@ export const TIDE_TICK = {
     v.now = T;
     if (s.next && (s.isle && a.hazard && a.hazard.parts.tide ? !a.hazard.parts.tide.coming : T >= s.nextAt)) { s.set = s.next; s.next = null; } // (on the island exactly as it is drawn, however long a window was open)
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
+    if (!s.mode && isleOf(a) && a.place.state === "arena" && T - a.place.fightAt < 1.2) { v.tide = "gone"; f.under = true; f.nextAt = Math.max(f.nextAt, T + 1.2); return true; } // (the picture of it rising behind the island is still to be seen, bossplace-looks.js: never two of it)
     if (!s.mode && (s.isle = isleOf(a))) { // (prototype adv_leviathan_island: the sea is all round already)
-      lendTide(ctx); { const k = f.hp / f.max; f.max = Math.round(f.max * ISLE.hp); f.hp = f.max * k; }
+      lendTide(ctx); if (api.hz.callTide) api.hz.callTide(a.hazard, new Set(), 0); // (the beach's own tide rests meanwhile)
+      { const k = f.hp / f.max; f.max = Math.round(f.max * ISLE.hp); f.hp = f.max * k; }
       s.mode = "swim"; s.mid = { cx: s.isle.x, cy: s.isle.y - s.isle.ry - 40 }; s.base = new Set(); v.tide = "swim";
       api.teleport(s.mid.cx, s.mid.cy); goRound(ctx, s);
     }
