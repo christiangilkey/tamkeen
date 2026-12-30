@@ -10,7 +10,7 @@ const F = (n) => `adventure/things/${n}.png`, R = Math.round, clamp = (v) => Mat
 export const PICS = {
   big_willow: { shut: F("willow_way_shut"), open: F("willow_way_open"), w: 224, h: 192, foot: [111, 188], hole: [88, 35, 46, 127], light: { file: F("willow_way_light"), at: [79, 66], w: 64, h: 96, n: 8 }, dim: 0.85, glow: [111, 118, 78, "145, 219, 105"] },
   big_arch: { shut: F("arch_way_shut"), open: F("arch_way_open"), w: 192, h: 144, foot: [95, 136], hole: null, light: { file: F("arch_way_light"), at: [0, -26], w: 192, h: 144, n: 8 }, dim: 0.75, glow: [95, 52, 104, "199, 220, 208"] },
-  big_keep: { shut: F("keep_way_shut"), open: F("keep_way_open"), w: 144, h: 144, foot: [70, 139], hole: null, light: null, torches: { file: F("keep_torch"), w: 32, h: 48, n: 4, at: [[-22, 78], [133, 78]] }, dim: 1, glow: [70, 104, 70, "251, 185, 84"] },
+  big_keep: { shut: F("keep_way_shut"), open: F("keep_way_open"), w: 144, h: 144, foot: [70, 139], hole: null, light: null, torches: { file: F("keep_torch"), w: 32, h: 48, n: 4, at: [[4, 74], [106, 74, true]] }, dim: 1, glow: [70, 104, 70, "251, 185, 84"] },
 };
 export const HILL = { file: F("volcano"), fire: F("volcano_lava"), smoke: F("volcano_smoke") };
 export const STONES = [{ file: F("fog_stone_1"), w: 38, h: 92 }, { file: F("fog_stone_2"), w: 48, h: 89 }, { file: F("fog_stone_3"), w: 41, h: 83 }];
@@ -27,7 +27,7 @@ export function drawGrand(g, look, t, now, want, p, still) {
     g.drawImage(open, x, y);
   }
   if (o < 1 && shut) { g.save(); g.globalAlpha *= 1 - o; g.drawImage(shut, x, y); g.restore(); }
-  const tf = a.torches && want(a.torches.file); if (tf) for (const [i, [dx, dy]] of a.torches.at.entries()) g.drawImage(tf, (still ? 0 : (Math.floor(now / 130) + i * 2) % a.torches.n) * a.torches.w, 0, a.torches.w, a.torches.h, x + dx, y + dy, a.torches.w, a.torches.h);
+  const tf = a.torches && want(a.torches.file); if (tf) for (const [i, [dx, dy, turned]] of a.torches.at.entries()) { const q = a.torches; g.save(); g.translate(x + dx + (turned ? q.w : 0), y + dy); if (turned) g.scale(-1, 1); g.drawImage(tf, (still ? 0 : (Math.floor(now / 130) + i * 2) % q.n) * q.w, 0, q.w, q.h, 0, 0, q.w, q.h); g.restore(); }
 }
 /** The volcano on the ground, its foot at (l.x, l.foot): red light over it that reaches out of the picture's edge, the mountain, its fire
  * (4 pictures), smoke that rises and drifts far up, embers. With less movement all of it holds still. */

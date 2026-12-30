@@ -319,6 +319,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
       startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
     }
     else if (w) startClear(a, w, stays);
+    if (w && a.walkIn) PL.clearFinds(a, w);
     if (w) WD.relay(a, w, seed || 1);
   }
   if (sign && a.place && !fork) WA.begin(a); // (prototype way_arrow: after a while an arrow leads to the way in)
@@ -2527,7 +2528,7 @@ export function nearThing(a) {
   // Once offered, a thing stays offered till the creature is clearly away (KEEP_REACH times its reach): in a busy fight
   // it is nudged about, and the button blinked out from under the thumb, the tap walking the creature off instead (the
   // owner, v0.94.0: "3 out of 5 times it just won't work at all ... it'll just move the character or do nothing").
-  const secret = a.secretButtons && !a.endAt ? secretNear(a, m, best && usable(best) ? best : null, best ? far(best) : 0) : null; // (prototype secret_buttons: the nearest thing wins)
+  const secret = a.secretButtons && !a.endAt ? secretNear(a, m, best && usable(best) ? best : null, best ? (PL.reachOf(a, best, m) ?? far(best)) : 0) : null; // (prototype secret_buttons: the nearest thing wins)
   if (secret) { a.nearKeep = secret.key; return { thing: secret.thing, kind: "secret", act: secret.act, key: secret.key, ...(secret.info ? { info: secret.info } : {}), ...(secret.mark !== undefined ? { mark: secret.mark } : {}), ...(secret.patch !== undefined ? { patch: secret.patch } : {}), letters: 0, cards: 0, can: true, why: null }; }
   const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
   if (kept && usable(kept) && close(kept, KEEP_REACH)) best = kept;

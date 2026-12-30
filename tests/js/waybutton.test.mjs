@@ -37,3 +37,10 @@ test("one can't walk through it: pushed at from the front and the sides it holds
     const a = make(id, 7), w = way(a); for (const [x, y, mx, my] of [[0, 40, 0, -1], [-14, 40, 0, -1], [14, 40, 0, -1]]) { const s = a.ground.canStand(a.map, w.x + x, w.y + y, W); if (!s) continue; Object.assign(me(a), { x: w.x + x, y: w.y + y, vx: 0, vy: 0 }); AB.input(a, { goTo: null, move: { x: mx, y: my } }); step(a, 60); AB.input(a, { move: null }); assert.ok(me(a).y > w.y - 22, `${id}: from ${x} it came to ${Math.round(me(a).x - w.x)},${Math.round(me(a).y - w.y)}`); }
   }
 });
+test("no find lies beside a way in, and where a secret's own button is near, the way in wins before it", () => {
+  for (const id of ZONES) for (let seed = 1; seed <= 12; seed++) { // (100 maps of each looked at once, 2026-12-30)
+    const a = make(id, seed), w = way(a), at = `${id} ${seed}`;
+    for (const t of a.things) { if (t === w || t.secret || t.marks || t.patches || t.crate || t.slab || t.kind === "sleeping_boss" || t.kind === "stone_guide") continue; const r = PL.reachOf(a, w, t); assert.ok(r === null || r >= PL.FREE, `${at}: ${t.kind} ${Math.round(r)} px beside it`); }
+    const s = a.ground.safeSpotNear(a.map, w.x, w.y + 20, W, { from: { x: w.x, y: w.y + 26 } }); if (!s || PL.reachOf(a, w, s) > 24) continue; Object.assign(me(a), { x: s.x, y: s.y }); a.nearKeep = null; const n = AB.nearThing(a); assert.ok(n && n.thing === w.id, `${at}: ${JSON.stringify(n)}`);
+  }
+});

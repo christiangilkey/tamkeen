@@ -953,17 +953,19 @@ function volcano(a, way, lair = () => false) {
   const F = walks(a, end, walker), spots = [];
   for (let y = tall + V.bridge; y < end - 4; y++) for (let x = V.pool + 2; x < cols - V.pool - 2; x++) if (before[(y + 1) * cols + x] && F.far(x, y + 1) < Infinity) spots.push([x, y, F.far(x, y + 1)]);
   const most = Math.max(0, ...spots.map((s) => s[2])), good = (d) => (d >= 0.55 * most ? 1 : 0), near = (s) => Math.hypot(s[0] * T - way.x, s[1] * T - way.y); spots.sort((s, t) => good(t[2]) - good(s[2]) || near(s) - near(t));
-  const pool = (tx, ty) => { const lava = [], rim = []; for (let y = ty - V.bridge - 1; y <= ty; y++) for (let x = tx - V.pool; x <= tx + V.pool; x++) { const d = Math.hypot((x - tx) / (V.pool - 0.6), (y - ty + 3.2) / 3); if (d < 1 && y < ty) lava.push([x, y]); else if (d < 1.3) rim.push([x, y]); } return { lava, rim }; };
-  const lairs = a.foes.filter(lair); let tries = 0;
-  for (const [x, y] of spots) {
-    if (lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR || Math.hypot(q.x - x * T - 8, q.y - (y - 8) * T) < LAIR - 60)) continue;
+  const pool = (tx, ty) => { const lava = [], rim = []; for (let y = ty - V.bridge; y <= ty; y++) for (let x = tx - V.pool; x <= tx + V.pool; x++) { const d = Math.hypot((x - tx) / (V.pool - 0.6), (y - ty + 3.2) / 3); if (d < 1 && y < ty) lava.push([x, y]); else if (d < 1.3) rim.push([x, y]); } return { lava, rim }; };
+  const fixed = a.things.filter((t) => t !== way && rooted(t)), lairs = a.foes.filter(lair); let tries = 0;
+  for (const [x, y, , last] of [...spots, ...spots.map((q) => [q[0], q[1], q[2], true])]) { // (in the end near a mini boss's lair too)
+    if (last && !p.again) { p.again = true; tries = 0; }
+    if (!last && fixed.some((q) => q.x > (x - V.pool) * T - FREE && q.x < (x + V.pool + 1) * T + FREE && q.y > (y - V.bridge - tall) * T && q.y < (y + 1) * T + FREE)) continue;
+    if (!last && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR || Math.hypot(q.x - x * T - 8, q.y - (y - 8) * T) < LAIR - 60)) continue;
     const top = y - V.bridge - tall, x0 = x - V.pool - 1, x1 = x + V.pool + 1, box = (q, m = 0) => { const v = Math.floor(q.y / T), k = y - V.bridge - 1 - v; if (v < top - m || v > y + m) return false; const [l, r] = k < 0 ? [-V.pool, V.pool] : V.solid[Math.max(0, Math.min(tall - 1, k - 1))]; return q.x > (x + l - m) * T && q.x < (x + r + 1 + m) * T; };
     if (others.some((q) => box(q, 1)) || marks.some((q) => q.y <= y + 5 && Array.from({ length: q.w || 1 }, (_, k) => k).some((k) => box({ x: (q.x + k) * T + 8, y: Math.min(q.y, y) * T + 8 }, 0.5)))) continue;
     let ok = true; const lv = high ? high[y * cols + x] : 0;
     for (let v = y; v <= y + 3 && ok; v++) for (let u = x - 2; u <= x + 2; u++) if (/water|shallows|pool|lava/.test(G[v * cols + u]) || (high && high[v * cols + u] !== lv) || !(a.ground.canStand(map, u * T + 8, v * T + 8, walker) || map.propTiles[v * cols + u])) { ok = false; break; }
     if (!ok) continue;
     const s = pool(x, y), hill = V.solid.flatMap(([l, r], k) => Array.from({ length: r - l + 1 }, (_, i) => [x + l + i, y - V.bridge - 1 - k])), lane = [], on = new Set([...hill, ...s.lava, ...s.rim].map(([u, v]) => v * cols + u));
-    if (high && [...on].some((i) => high[i] !== lv)) continue; if (++tries > 90) break;
+    if (high && [...on].some((i) => high[i] !== lv)) continue; if (++tries > 90) { if (last) break; continue; }
     for (let k = 1; k <= V.lane.rows; k++) for (let d = -V.lane.half; d <= V.lane.half; d++) lane.push([x + d, y - V.bridge - k]);
     for (let v = y + 1; v <= y + 3; v++) for (let u = x - 2; u <= x + 2; u++) on.add(v * cols + u);
     const was = map.propTiles, gone = (map.props || []).filter((q) => Array.from({ length: q.w || 1 }, (_, k) => q.y * cols + q.x + k).some((i) => on.has(i)));
@@ -976,12 +978,13 @@ function volcano(a, way, lair = () => false) {
     if (Array.isArray(map.under)) map.under = map.under.slice();
     change(a, [...s.lava.map(([u, v]) => [v * cols + u, "lava"]), ...s.rim.map(([u, v]) => [v * cols + u, "cooled_crust"]), ...hill.filter(([u, v]) => !s.lava.some(([m, n]) => m === u && n === v)).map(([u, v]) => [v * cols + u, "cooled_crust"])]);
     map.props = (map.props || []).filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
-    if (hz && hz.list) hz.list = hz.list.filter((v) => !(v.x > (x0 - 1) * T && v.x < (x1 + 2) * T && v.y > top * T && v.y < (y + 2) * T)); // (no steam vent under it)
+    if (hz && hz.list) hz.list = hz.list.filter((v) => !(v.x > (x0 - 1) * T && v.x < (x1 + 2) * T && v.y > top * T && v.y < (y + 7) * T)); // (no steam vent under it)
     Object.assign(way, { x: x * T + 8, y: y * T + 12 });
     const foot = (y - V.bridge) * T + 2;
     p.lake = { x: way.x, foot, big: true, lane: lane.map(([u, v]) => [u - x, v - y]), rows: Array.from({ length: V.bridge }, (_, k) => [-1, 0, 1].map((dx) => (y - 1 - k) * cols + x + dx)) }; p.cooled = 0;
     const infront = (q) => Math.abs(q.x - way.x) < 56 && q.y > way.y - 24 && q.y < way.y + 70, off = (q) => box(q, 0.6) || infront(q), spare = []; if (light.some(off)) for (let i = 0; i < r.length; i++) { const q = { x: (i % cols) * T + 8, y: Math.floor(i / cols) * T + 8 }; if (r[i] && !box(q, 1.2) && !infront(q)) spare.push(q); }
     for (const q of light) if (off(q)) { const to = spare.filter((t) => ![...light, ...others].some((o) => o !== q && dist(o, t) < 24)).sort((m, n) => dist(m, q) - dist(n, q))[0]; if (to) Object.assign(q, { x: to.x, y: to.y }, q.home ? { home: { x: to.x, y: to.y } } : {}); }
+    delete p.again;
     p.line = [{ x: way.x, y: foot - V.up }, { x: way.x, y: foot - V.up - 14 }];
     return true;
   }
@@ -1131,11 +1134,12 @@ function siteFor(a, way, [half, up], solid, lair = () => false) {
   // (over: small props don't count; wide: how much air round it)
   const steps = a.floors && a.floors.flights; // (prototype walk_stairs: nothing stands before a stairway, advstairs.js)
   const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === (goal ? 0 : high[y0 * cols + x0]));
-  const lairs = a.foes.filter(lair), guards = a.foes.filter((f) => f.guard && !lair(f)), keeps = (f) => lair(f) || !!(f.show || f.of || f.hidden), light = [...a.foes.filter((f) => !keeps(f)), ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.foes.filter(keeps), ...a.things.filter((t) => t !== way && t.kind !== "satchel"), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])].filter((q) => q && Number.isFinite(q.x))), me(a)]; // (and what belongs to a secret and lies apart from it: its bells, its patches. A guard, a mini boss and its other half stay where they are; a guard steps aside only where there is no other spot)
+  const fixed = a.things.filter((t) => t !== way && rooted(t)), lairs = a.foes.filter(lair), guards = a.foes.filter((f) => f.guard && !lair(f)), keeps = (f) => lair(f) || !!(f.show || f.of || f.hidden), light = [...a.foes.filter((f) => !keeps(f)), ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.foes.filter(keeps), ...a.things.filter((t) => t !== way && t.kind !== "satchel"), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])].filter((q) => q && Number.isFinite(q.x))), me(a)]; // (and what belongs to a secret and lies apart from it: its bells, its patches. A guard, a mini boss and its other half stay where they are; a guard steps aside only where there is no other spot)
   const fits = (x, y) => {
     for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false; // (front: rows before it with nothing on them)
     const side = Math.max(1.5 * wide, 1.45), x1 = (x - half - side) * T, x2 = (x + half + 1 + side) * T, y1 = (y - up - 1.5 * wide) * T, y2 = (y + front + wide) * T;
     if (lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR)) return false;
+    if (wide === 1 && fixed.some((q) => q.x > (x - half) * T - FREE && q.x < (x + half + 1) * T + FREE && q.y > (y - up) * T - 20 && q.y < (y + 1) * T + FREE)) return false; // (a secret with a button of its own)
     return ![...heavy, ...(shove ? (goal ? guards : []) : light)].some((q) => q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64 * wide);
   };
   const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), all = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
@@ -1386,6 +1390,23 @@ function standsAt(a) {
 }
 /** px: this near its front or its sides the button is there; `keep`: once there, till this many times as far; `tall`: a tap on its picture. */
 export const REACH = { px: 34, keep: 1.6, tall: 84 };
+/** px round a way in where nothing else offers a button: its own reach, and as far as a find's. */
+export const FREE = 70;
+const rooted = (t) => !!(t.secret || t.marks || t.patches || t.crate || t.slab); // (it belongs to the very tiles it lies on)
+/** No find beside a way in (Chris, 2026-12-30: a satchel's button took the place of the way's): a satchel, a chest or a Muffle to be found
+ * there lies a few tiles further off. What belongs to its own ground stays: siteFor keeps clear of it. */
+export function clearFinds(a, way) {
+  const own = (t) => t === way || t.kind === "sleeping_boss" || t.kind === "stone_guide" || rooted(t), close = (q) => { const r = reachOf(a, way, q); return r !== null && r < FREE; };
+  for (const t of a.things) {
+    if (own(t) || !close(t)) continue; let best = null;
+    for (let r = 2; r <= 16 && !best; r++) for (let i = 0; i < 24; i++) {
+      const p = a.ground.safeSpotNear(a.map, t.x + Math.cos(i * 0.2618) * r * T, t.y + Math.sin(i * 0.2618) * r * T, walker, { from: a.inst.starts.me }); if (!p || p.y > a.place.h0 - 24 || dist(p, way) < FREE) continue;
+      const w = reachOf(a, way, p); if ((w !== null && w < FREE + 4) || dist(p, a.inst.starts.me) < 60 || a.things.some((o) => o !== t && dist(o, p) < 44) || (Math.abs(p.x - way.x) < 40 && p.y > way.y && p.y < way.y + 130)) continue;
+      if (!best || dist(p, t) < dist(best, t)) best = p;
+    }
+    if (best) Object.assign(t, { x: best.x, y: best.y });
+  }
+}
 /** How far the feet `m` are from it, px (its picture's back doesn't count: Infinity), or null when this isn't such a way in. */
 export function reachOf(a, t, m) {
   const b = standsAt(a); if (!b || t !== b.way) return null;
@@ -1430,7 +1451,7 @@ function standsOpen(a, h, events, api) {
     return false;
   }
   if (!m || m.fainted || a.over) return false;
-  const near = dist(z, m) < (z.r || z.hw) + CALM_R;
+  const near = dist(z, m) < (z.r || z.hw) + CALM_R || (!!p.lake && !!p.lake.big && Math.abs(m.x - z.x) < CALM_R && m.y > z.y && m.y < p.lake.foot + 70 + CALM_R); // (the volcano: from before its bridge all the way up)
   if (near) quietDown(a, m);
   if (fall && !p.broke) { p.hold -= h; if (!on) p.away = true; if (!on || p.hold <= 0) { p.broke = true; if (!on) events.push({ kind: "place-ready", boss: p.boss, x: z.x, y: z.y }); } else return false; }
   if (near !== !!p.nearIt) { p.nearIt = near; if (near && p.leftIt) events.push({ kind: "place-ready", boss: p.boss, again: true, x: z.x, y: z.y }); if (!near) p.leftIt = true; } // (back beside it: said again)
