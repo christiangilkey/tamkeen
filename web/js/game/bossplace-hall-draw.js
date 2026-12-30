@@ -23,7 +23,7 @@
 //   runs: s   the wall's second picture (its crack) comes from the top down in so many seconds
 //   bricks: [{ name, w, h, from: [x, y], to: [x, y], at }]   whole bricks on the wall's canvas: at second `at` one falls out of the wall
 //           from `from` (its middle, its foot), hops once at `to` and stays lying there
-//   dust: { name, w, h, n, puffs: [[at, x, y, rx, ry, how many] ..] }   clouds of `n` pictures that hide each change of the wall
+//   dust: { name, w, h, puffs: [[at, x, y, rx, ry, how many] ..] }   drifts of dust that hide each change of the wall
 //   light: [names]   the wall's light on the way from the last picture but one to the open one: each fades into the next, over `lit` s
 //   mist: { file, w, h, at: [[x, y, side, a, late] ..], px, from, for }   the zone's own fog on the wall's canvas, many small drifts of it (`late`: so many s after the others)
 //   own: true   its pictures fade out by themselves at their edges: no shadow is laid over them
@@ -55,15 +55,17 @@ export function brickAt(q, t) {
   if (u < 1) return { x: x + (hop - x) * u, y: y + (Y - y) * (u * u * 1.12 - u * 0.12), down: false };
   const v = Math.min(1, (u - 1) / 0.36); return { x: hop + (X - hop) * v, y: Y - 7 * 4 * v * (1 - v), down: v >= 1 };
 }
-/** The bricks, the one farther back first, and the dust: `at` seconds each burst starts, its clouds within a third of a second. */
+/** The dust (each burst starts at its second `at`, its clouds within a third of a second, thick at once, then thinner), and the
+ * bricks before it, the one farther back first. */
 function comesDown(g, H, x, y, t, want, still) {
-  for (const q of [...(H.bricks || [])].sort((a, b) => a.to[1] - b.to[1])) { const s = brickAt(q, still && t < 90 ? (q.at + 1 < t ? 99 : -1) : t), im = s && want(fileOf(q.name)); if (im) g.drawImage(im, x + R(s.x - q.w / 2), y + R(s.y) - q.h); }
-  const D = H.dust, im = D && !still && t < 90 && want(fileOf(D.name)); if (!im) return;
-  D.puffs.forEach(([at, cx, cy, rx, ry, many], b) => { for (let i = 0; i < many; i++) {
-    const a = (i * 137.5 + b * 40) * (Math.PI / 180), far = Math.sqrt((i + 0.5) / many), u = (t - at - far * 0.1 - (i % 3) * 0.03) / 0.85; if (u < 0 || u >= 1) continue;
-    const k = Math.min(D.n - 1, Math.floor(Math.max(0, u - 0.2) / 0.8 * D.n)), out = 1 + 0.3 * u;
-    g.drawImage(im, k * D.w, 0, D.w, D.h, x + R(cx + Math.cos(a) * rx * far * out - D.w / 2), y + R(cy + Math.sin(a) * ry * far * out + 14 * u * u - D.h / 2), D.w, D.h);
+  const D = H.dust, im = D && !still && t < 90 && want(fileOf(D.name)), was = g.globalAlpha;
+  if (im) D.puffs.forEach(([at, cx, cy, rx, ry, many], b) => { for (let i = 0; i < many; i++) {
+    const a = (i * 137.5 + b * 40) * (Math.PI / 180), far = Math.sqrt((i + 0.5) / many), u = (t - at - (i % 5) * 0.025) / (0.75 + (i % 4) * 0.12); if (u < 0 || u >= 1) continue;
+    const out = 0.75 + 0.45 * Math.sqrt(u); g.globalAlpha = was * 0.92 * clamp(u / 0.08) * clamp((1 - u) / 0.7);
+    g.drawImage(im, x + R(cx + Math.cos(a) * rx * far * out - D.w / 2), y + R(cy + Math.sin(a) * ry * far * out + 10 * u * u - D.h / 2));
   } });
+  g.globalAlpha = was;
+  for (const q of [...(H.bricks || [])].sort((a, b) => a.to[1] - b.to[1])) { const s = brickAt(q, still && t < 90 ? (q.at + 1 < t ? 99 : -1) : t), im = s && want(fileOf(q.name)); if (im) g.drawImage(im, x + R(s.x - q.w / 2), y + R(s.y) - q.h); }
 }
 /** Pictures that turn into one another: `all` in order, `lit` 0 .. 1 of the way. */
 function turned(g, all, lit, x, y) {
