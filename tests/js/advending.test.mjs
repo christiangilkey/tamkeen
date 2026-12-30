@@ -11,6 +11,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { furnish } from "../../web/js/game/advending-room.js";
 import { rng } from "../../web/js/game/genome.js";
 
+const { wordAt: at } = await import("../../web/js/game/advending-draw.js");
 const DT = 1 / 30;
 function hall({ on = true, still = false, words = 5, study = true } = {}) {
   const run = { ...A.newRun({ first: "archive" }), words: Array.from({ length: words }, (_, i) => ({ t: `w${i}`, m: `m${i}`, a: "willow" })) };
@@ -62,7 +63,6 @@ test("the blow throws him to the window in one move of the view, wherever he was
   const m = a.inst.mine[a.inst.me]; assert.ok(Math.abs(Math.abs(m.x - e.x) - 54) < 10 && Math.abs(m.y - e.y) < 12, `${m.x - e.x} ${m.y - e.y}`);
   play(a, e.lens[1] - 0.3); assert.equal(e.part, 1); assert.ok(e.sun > 0.9 && e.torn === 1 && e.jars.every((j) => j.burst)); assert.equal(AB.view(a).adv.study.jars.length, 14);
 });
-const { wordAt: at } = await import("../../web/js/game/advending-draw.js");
 test("a piece of every area can be cut out and laid by day, its middle clear", () => {
   const P = Object.keys(AREAS).map((area) => { const map = AB.newArea({ area, team: fighters(null, wildTeam(rng(6), 3)), cards: 20, seed: 7, run: A.newRun({ first: area }), levelArt: true, high: true, jump: true, floors: true }).map; return { map, at: bestPiece(map, BM) }; });
   const s = laySheet(P, P[0].map, BM); assert.equal(s.tiles.length, PIECE.cols * PIECE.rows * P.length); assert.equal(s.light, "day"); assert.ok(s.tiles.every(Boolean));
@@ -131,4 +131,9 @@ test("every flying piece has a picture that is really in its strip, flying and l
   const wide = (f) => fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)).readUInt32BE(16);
   for (const p of [...W.PIECES, ...W.rainAt(9).map((q) => q.p), ...W.trailAt(9, { x: 0, y: 0 }, { x: 50, y: 0 }, 1).map((q) => q.p)]) for (const lies of [false, true]) for (let ms = 0; ms < 4000; ms += 50) { const [a, i] = W.pictureOf(p, ms, lies); assert.ok(Number.isInteger(i) && i >= 0 && (i + 1) * a.size <= wide(a.file), `${p.kind} ${i}`); if (p.kind === "page" && !lies) kinds.add(i < 6 ? 0 : i < 14 ? 1 : i < 22 ? 2 : 3); }
   assert.equal(kinds.size, 4);
+});
+
+test("he comes apart slowly enough to be seen: each picture has its time, the last of him well after two seconds", () => {
+  const cell = (t) => Math.min(7, Math.floor((EN.fallShare(t) / 0.75) * 8)); for (let i = 0; i < 8; i++) assert.equal(cell(EN.COLLAPSE[i] + 0.01), i);
+  assert.ok(EN.COLLAPSE[5] >= 2.4 && EN.BLOW.over > EN.COLLAPSE[7]); for (let i = 1; i < 8; i++) assert.ok(EN.COLLAPSE[i] - EN.COLLAPSE[i - 1] > 0.29);
 });

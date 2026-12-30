@@ -17,8 +17,8 @@ const STYLE = `
 .end-bar i { display: block; width: 120px; height: 4px; background: #45293f; visibility: hidden; } .end-bar i.on { visibility: visible; } .end-bar i b { display: block; height: 100%; width: 0; background: #30e1b9; }
 .live-wrap .end-bar button { pointer-events: auto; min-height: 44px; min-width: 88px; font: inherit; }
 `;
-/** For the battle in `wrap`. `scene()`: the ending playing now, or null; `next()`, `skip()`: on, or to its end; `tick()` at every picture, `off()` with the screen. */
-export function endingKeys({ wrap, scene, next, skip }) {
+/** For the battle in `wrap`. `scene()`: the ending playing now, or null; `next()`, `skip()`: on, or to its end; `leaves(canvas)`: it is over, its last picture is still there. `tick()` at every picture, `off()` with the screen. */
+export function endingKeys({ wrap, scene, next, skip, leaves = null }) {
   let bar = null, down = null, began = 0, gone = false;
   const s = () => performance.now() / 1000, deaf = () => s() - began < DEAF_S;
   const press = (e) => { if (!bar || e.target.closest(".end-bar button")) return; e.preventDefault(); e.stopPropagation(); if (!deaf()) down = s(); };
@@ -35,7 +35,7 @@ export function endingKeys({ wrap, scene, next, skip }) {
     measure(); addEventListener("resize", measure); wrap.append(bar); wrap.classList.add("end-on"); addEventListener("pointerdown", press, true); addEventListener("pointerup", lift, true); addEventListener("pointercancel", cancel, true); addEventListener("keydown", key, true); addEventListener("keyup", keyup, true);
   };
   const cancel = () => { down = null; };
-  const off = () => { if (!bar) return; bar.remove(); bar = null; wrap.classList.remove("end-on"); delete wrap.dataset.cine; removeEventListener("resize", measure); removeEventListener("pointerdown", press, true); removeEventListener("pointerup", lift, true); removeEventListener("pointercancel", cancel, true); removeEventListener("keydown", key, true); removeEventListener("keyup", keyup, true); };
+  const off = (closing = false) => { if (!bar) return; if (!closing && leaves) leaves(wrap.querySelector(".lb-stage canvas")); bar.remove(); bar = null; wrap.classList.remove("end-on"); delete wrap.dataset.cine; removeEventListener("resize", measure); removeEventListener("pointerdown", press, true); removeEventListener("pointerup", lift, true); removeEventListener("pointercancel", cancel, true); removeEventListener("keydown", key, true); removeEventListener("keyup", keyup, true); };
   return {
     /** What he says, under the picture. */
     line(text) { if (bar) bar.querySelector(".end-line").textContent = text; },
@@ -45,6 +45,6 @@ export function endingKeys({ wrap, scene, next, skip }) {
       const i = bar.querySelector("i"), k = down == null ? 0 : Math.min(1, (s() - down) / HOLD_S); i.classList.toggle("on", k > 0.25); i.firstChild.style.width = `${Math.round(k * 100)}%`;
       if (k >= 1) all();
     },
-    off,
+    off: () => off(true),
   };
 }

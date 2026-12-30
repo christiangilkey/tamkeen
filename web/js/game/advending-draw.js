@@ -14,9 +14,9 @@ const HUE = { teal: "48, 225, 185", violet: "168, 132, 243", gold: "251, 185, 84
 /** A soft round of light. */
 function round(hue) { if (rounds[hue]) return rounds[hue]; const c = (rounds[hue] = document.createElement("canvas")); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); if (q) { q.addColorStop(0, `rgba(${HUE[hue]}, 1)`); q.addColorStop(0.5, `rgba(${HUE[hue]}, .4)`); q.addColorStop(1, `rgba(${HUE[hue]}, 0)`); g.fillStyle = q; g.fillRect(0, 0, 64, 64); } return c; }
 const glow = (g, x, y, r, a, hue = "teal") => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha *= Math.min(1, a); g.drawImage(round(hue), x - r, y - r, 2 * r, 2 * r); g.restore(); };
-/** The jars' faint light, all through the fight. */
+/** The jars' violet light, all through the fight (laid over them, not added: added to it the glass turned white). */
 export function studyGlow(g, v, now) {
-  const S = v.adv.study, e = v.adv.ending; S.jars.forEach((j, i) => { const q = e && e.jars.find((o) => o.x === j.x && o.y === j.y); if (q && q.since != null) return; glow(g, j.x, j.y - 6, j.big ? 15 : 12, 0.2 + 0.06 * Math.sin(now / 700 + i * 1.7), "violet"); });
+  const S = v.adv.study, e = v.adv.ending; S.jars.forEach((j, i) => { const q = e && e.jars.find((o) => o.x === j.x && o.y === j.y); if (q && q.since != null) return; const r = j.big ? 19 : 14; g.save(); g.globalAlpha *= 0.42 + 0.1 * Math.sin(now / 700 + i * 1.7); g.drawImage(round("violet"), j.x - r, j.y - (j.big ? 8 : 5) - r, 2 * r, 2 * r); g.restore(); });
 }
 /** Where word `w` (the `i`th) is, `t` s into its part, from the middle (`mid`) of the picture: null while it isn't there. Out of its
  * jar, to one of two columns, up and away, so that two words never lie over each other; with less movement they stand still. */
@@ -39,7 +39,9 @@ export function drawEnding(g, v, now, { want, ink, view }) {
   if (all > e.apart) for (const q of rainAt(all - e.apart, e.still)) drawPiece(g, want, q.p, now, e.x + q.x, e.y + q.y, q.lies);
   if (falls) {
     const quiet = ease(clamp((e.t - BLOW.holds) / 0.5)) * (1 - 0.6 * ease(clamp((e.t - e.apart) / BLOW.over))) * 0.5, q = g.createRadialGradient(e.x, e.y - 50, 50, e.x, e.y - 50, 190); if (q && !e.still) { q.addColorStop(0, `rgba(${DARK}, 0)`); q.addColorStop(1, `rgba(${DARK}, ${quiet})`); fill(q); } // (the picture closes round him)
-    const white = e.still ? 0 : Math.max(e.t < BLOW.holds ? 0.75 : 0.75 * (1 - (e.t - BLOW.holds) / 0.22), e.t > e.apart ? 0.4 * (1 - (e.t - e.apart) / 0.2) : 0); if (white > 0) fill(`rgba(255, 255, 255, ${white})`); // (the blow, and as he bursts)
+    const most = e.still ? 0.3 : 0.75, white = e.t < BLOW.holds ? most : most * (1 - (e.t - BLOW.holds) / (e.still ? 0.6 : 0.22)); // (one only, and soft with less movement)
+    const lamp = clamp((e.t - e.apart) / 0.3) * clamp((2.75 - (e.t - e.apart)) / 0.7); if (lamp > 0) glow(g, e.x, e.y - 30 + 12 * clamp((e.t - e.apart - 1.2) / 0.6), 34, 0.8 * lamp, "violet"); // (the light in his throat is the last of him to go out)
+     if (white > 0) fill(`rgba(255, 255, 255, ${white})`); // (the blow)
   }
   if (e.sun > 0) { // the daylight: through the window, then further and further over the floor of the room
     const wx = e.x, foot = e.y - 58, far = foot + 6 + 150 * e.sun, a = 0.24 * e.sun; g.save(); g.globalCompositeOperation = "lighter";

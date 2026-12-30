@@ -72,7 +72,7 @@ import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
-import { loreCover } from "./loreload.js";
+import { loreCover, lorePicture } from "./loreload.js";
 import { seeingOf } from "./advsight.js";
 import { jumpKeys } from "./jumpkey.js";
 
@@ -304,6 +304,8 @@ async function playArea(vocab, run) {
 // ---------- the way home (prototype last_ending) ----------
 /** What of it is ready: {net: the hall's, zones, pieces, go: the hall has ended, told(lines): its end card's lines}. */
 let homeReady = null;
+/** Does the way home follow this area? */
+const goesHome = (a) => !!(homeReady && homeReady.net && homeReady.net.battle === a && a.won);
 /** As the last boss falls: the pieces of the areas walked are cut, one a turn, while the hall's own part of the ending plays. */
 function homeSoon(run, words, net) {
   const zones = HM.zonesOf({ ...run, words: words || run.words || [] }), ready = (homeReady = { net, zones, pieces: [], go: false });
@@ -324,7 +326,7 @@ export async function playHome(vocab, run, mine = null) { // (exported for the p
     net.finish = async (won, lines) => { if (lines && ready.told) ready.told(lines); }; net.againLabel = () => t("New run");
     const { runLiveBattle } = await import("./livebattle-ui.js");
     runLiveBattle({ mode: "adventure", rival: { id: null, name: t("The road") }, net, again: () => startAdventure(vocab) }, vocab);
-  } catch (e) { console.error("Adventure: the way home couldn't be shown:", e); toast(t("The run is won: the fog lifts here.")); startAdventure(vocab); }
+  } catch (e) { console.error("Adventure: the way home couldn't be shown:", e); loreCover().done(); toast(t("The run is won: the fog lifts here.")); startAdventure(vocab); }
 }
 
 /** Stepped through a door in the world: the next area begins at once, with the words the games ask now (Chris, 2026-12-30;
@@ -1014,7 +1016,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   };
   const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { saidLater = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
-  const endKeys = endingKeys({ wrap, scene: () => (a.over ? null : a.ending || a.home), next: () => AB.endingOn(a), skip: () => AB.endingOn(a, true) }); // (prototype last_ending)
+  const endKeys = endingKeys({ wrap, scene: () => (a.over ? null : a.ending || a.home), next: () => AB.endingOn(a), skip: () => AB.endingOn(a, true), leaves: (canvas) => { if (canvas && a.endingSeen && goesHome(a)) lorePicture(canvas); } }); // (prototype last_ending)
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)

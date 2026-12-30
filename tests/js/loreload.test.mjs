@@ -62,14 +62,15 @@ test("a cover always comes off: taken over by the battle screen, gone with it if
   assert.ok(COVER_MAX <= 8000);
   const src = readFileSync(new URL("../../web/js/game/loreload.js", import.meta.url), "utf8");
   assert.match(src, /c\.gone = setTimeout\(/); // (the hard limit, whatever happens to the page)
+  assert.equal([...src.matchAll(/c\.gone = setTimeout\(\(\) => \{ if \(cover === c\) dropCover\(\); \}, COVER_MAX\)/g)].length, 2, "a held picture (lorePicture) has the same limit");
   assert.match(src, /c\.saw && cover === c\) dropCover\(\)/); // (the battle screen closed before its first frame)
   // only where the next screen is a battle, and only once a Connecting dialog has neither failed nor been cancelled
-  const calls = { "game/adventure-ui.js": 1, "game/ranked-ui.js": 1, "game/raid-ui.js": 1, "components/classbattle.js": 1 };
+  const calls = { "game/adventure-ui.js": 2, "game/ranked-ui.js": 1, "game/raid-ui.js": 1, "components/classbattle.js": 1 };
   for (const [f, n] of Object.entries(calls)) {
     const code = readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8");
     const at = [...code.matchAll(/loreCover\(\);/g)];
     assert.equal(at.length, n, f);
     if (f !== "game/adventure-ui.js") assert.match(code.slice(at[0].index - 120, at[0].index), /if \(cancelled\)/, `${f}: after the cancel check`);
-    else assert.match(code.slice(at[0].index - 60, at[0].index), /async function playArea/, "the area's own start: after the words popup");
+    else { assert.match(code.slice(at[0].index - 60, at[0].index), /async function playArea/, "the area's own start: after the words popup"), assert.match(code.slice(at[1].index - 260, at[1].index), /async function playHome/, "the way home after the last boss (prototype last_ending)"); assert.match(code, /loreCover\(\)\.done\(\); toast/, "couldn't be shown: it comes off"); }
   }
 });

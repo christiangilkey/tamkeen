@@ -9,6 +9,7 @@
 //   loreCover()       a dark full-screen panel at once, for a gap with nothing behind it (an Adventure area being
 //                     made, a "Connecting…" dialog closing before the battle screen); the battle screen's own wait
 //                     takes it over with the same line. Returns { done }.
+//   lorePicture(c) the last picture of a canvas instead of a dark panel, till the next battle screen is up.
 //   loreHolder()      the same line in a page (the Games tab while its code arrives). Returns { el, done }.
 import { feature } from "../prototype.js";
 import { t } from "../i18n.js";
@@ -89,6 +90,7 @@ export function loreWait(canvas) {
   if (waits.has(canvas) || !on()) return;
   const w = { line: cover ? cover.line : pickLine(), el: null, timer: 0, follow: 0 };
   waits.set(canvas, w);
+  if (cover && cover.picture && canvas.closest && canvas.closest(".live-wrap")) return; // (a still picture stays till the next scene's first whole frame: loreDone)
   if (cover && canvas.closest && canvas.closest(".live-wrap")) { // the battle screen takes the cover's place
     const shown = cover.shown;
     dropCover();
@@ -108,20 +110,21 @@ export function loreDone(canvas) {
     cancelAnimationFrame(w.follow);
     if (w.el) { const el = w.el; w.el = null; el.classList.add("lore-out"); setTimeout(() => el.remove(), 200); }
   }
-  if (cover && canvas.closest && canvas.closest(".live-wrap")) dropCover();
+  if (cover && canvas.closest && canvas.closest(".live-wrap")) dropCover(true);
 }
 
 // ---------- a full-screen cover over a gap ----------
-function dropCover() {
+function dropCover(softly = false) {
   if (!cover) return;
   const c = cover;
   cover = null;
   clearTimeout(c.timer); clearTimeout(c.gone); clearInterval(c.look);
-  c.el.remove();
+  if (softly && c.picture) { c.el.style.transition = "opacity .45s"; c.el.style.opacity = "0"; c.el.style.pointerEvents = "none"; setTimeout(() => c.el.remove(), 480); } else c.el.remove();
 }
 
 /** Dark at once (so the page underneath never flashes), the line after LORE_DELAY. */
 export function loreCover() {
+  if (cover && cover.picture) { const c = cover; return { done() { if (cover === c) dropCover(); } }; }
   if (!on()) return { done() {} };
   dropCover();
   const c = { line: pickLine(), el: null, timer: 0, gone: 0, look: 0, shown: false, saw: false };
@@ -133,6 +136,16 @@ export function loreCover() {
   c.look = setInterval(() => { if (document.querySelector(".live-wrap")) c.saw = true; else if (c.saw && cover === c) dropCover(); }, COVER_LOOK);
   cover = c;
   return { done() { if (cover === c) dropCover(); } };
+}
+
+/** The last picture of `canvas` held on the screen, on `ground` (a colour), with no line, until the next battle screen has its
+ * first whole frame; then it fades into that (prototype last_ending: from the study to the way home without a loading screen). */
+export function lorePicture(canvas, ground = "#2e222f") {
+  dropCover();
+  const el = document.createElement("div"), c = { line: pickLine(), el, timer: 0, gone: 0, look: 0, shown: false, saw: true, picture: true }, q = document.createElement("canvas"), r = canvas.getBoundingClientRect();
+  q.width = canvas.width; q.height = canvas.height; q.getContext("2d").drawImage(canvas, 0, 0);
+  el.className = "lore-cover"; el.style.background = ground; q.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;image-rendering:pixelated`; el.append(q); document.body.append(el);
+  c.gone = setTimeout(() => { if (cover === c) dropCover(); }, COVER_MAX); cover = c;
 }
 
 /** The line inside a page that is still arriving (no dark panel: the page's own background). */

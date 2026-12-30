@@ -10,10 +10,14 @@
 // to the next part, holding skips it all (advending-ui.js). No screen code here; the room: advending-room.js; the drawing: advending-draw.js.
 
 /** The parts, and how long each lasts at most, s (the ending's own `lens` say how long it is this time). */
-export const PARTS = [["falls", 4.8], ["bursts", 9], ["flees", 7.8]];
+export const PARTS = [["falls", 5.5], ["bursts", 9], ["flees", 7.8]];
 export const MOST_WORDS = 12;
 /** In `falls`: the blow holds; he flies (px a second, s at least and at most); then quiet; then he comes apart over so long. */
-export const BLOW = { holds: 0.14, speed: 420, least: 0.5, most: 1.1, quiet: 0.6, over: 2.2 };
+export const BLOW = { holds: 0.14, speed: 420, least: 0.5, most: 1.1, quiet: 0.6, over: 3.4 };
+/** When each of the eight pictures of his collapse comes, s: whole a while longer, the pages lose hold, the claws sink, the book falls open and goes dark, and the ink runs off. */
+export const COLLAPSE = [0, 0.4, 0.95, 1.5, 2.05, 2.5, 2.85, 3.15];
+/** The share of his fall at `t` s of it (his strips go by it, 0.75 at the end). */
+export const fallShare = (t) => { let i = 0; while (i < 7 && t >= COLLAPSE[i + 1]) i++; return t <= 0 ? 0 : t >= COLLAPSE[7] + 0.2 ? 0.76 : (0.75 * (i + 0.05)) / 8; };
 /** In `bursts`: the first jar, the times between them (from the first to the last); how far apart two words come at least, how
  * long one is there, how long it takes from its jar to where it can be read. After the last jar: how long the fog tears, how long the light spreads. */
 export const JARS = { from: 0.3, gaps: [0.62, 0.2], words: 0.4, lasts: 2.5, out: 0.6, tears: 0.7, light: 1.9 };
@@ -67,7 +71,7 @@ export function tick(a, h, events, { leaveS = 1.2, line = "", brighten = null } 
     const k = name !== "falls" || !e.fly ? 1 : clamp01((e.t - BLOW.holds) / e.fly), u = 1 - (1 - k) ** 2; f.x = e.from.x + (e.x - e.from.x) * u; f.y = e.from.y + (e.y - e.from.y) * u;
     if (f.show) { f.show.now = a.inst.time; if (k >= 1) for (const j of f.show.jars || []) if (j.pushed) { Object.assign(j, j.pushed); j.pushed = null; } }
     if (k >= 1 && !e.landed) { e.landed = true; if (e.fly) events.push({ kind: "ending-lands", x: e.x, y: e.y }); }
-    f.leave = leaveS * (name === "falls" && !e.still ? Math.max(1e-6, 0.76 * clamp01((e.t - e.apart) / BLOW.over)) : 0.76); // (0.76: his strip has come to its last picture, and he lies there)
+    f.leave = leaveS * (name === "falls" && !e.still ? Math.max(1e-6, fallShare(e.t - e.apart)) : 0.76); // (0.76: his strip has come to its last picture, and he lies there)
   }
   if (name === "falls" && at(e.apart)) events.push({ kind: "ending-apart", x: e.x, y: e.y });
   { const { from, to } = e.me, walk = Math.max(0.6, Math.hypot(to.x - from.x, to.y - from.y) / 110), k = name !== "falls" || e.still ? 1 : clamp01((e.t - BLOW.holds - 0.35) / Math.min(walk, e.lens[0] - 1)), x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k; Object.assign(m, { x, y, vx: 0, vy: 0, speed: k > 0 && k < 1 ? 80 : 0, face: k >= 1 ? (to.x > e.x ? -1 : 1) : to.x >= from.x ? 1 : -1 }); } // (your creature comes up to him)

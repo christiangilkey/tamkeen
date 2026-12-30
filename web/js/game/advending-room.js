@@ -7,7 +7,8 @@ const DIR = "adventure/ending/";
 export const STUDY = {
   window: { file: `${DIR}study_window.png`, w: 48, h: 96, n: 5, at: [23, 96] },  // fog, three of it tearing, daylight
   case: { file: `${DIR}study_jar_case.png`, w: 48, h: 64, n: 2, at: [24, 64] },  // before, and with bits of glass on its boards
-  jar: { file: `${DIR}word_jar_small.png`, w: 16, h: 20, n: 4, at: [8, 18] },    // whole, cracked, bursting, bits
+  jar: { file: `${DIR}word_jar_small.png`, w: 16, h: 20, n: 4, at: [8, 18] },    // whole, cracked, bursting, bits: the two on the floor
+  tiny: { file: `${DIR}word_jar_tiny.png`, w: 16, h: 20, n: 4, at: [8, 18] },    // the same, small enough for the boards
 };
 export const STUDY_ART = Object.values(STUDY).map((s) => s.file);
 /** Where jars stand on a case, from its left upper corner: on its two empty boards. */
@@ -35,8 +36,8 @@ export function studyThings(study, e, put) {
 /** Which picture a small jar wears: `left`: s until it bursts, `since`: s after. */
 export const jarCell = (since, left) => (since == null ? (left != null && left < 0.45 ? 1 : 0) : since < 0.22 ? 2 : 3);
 export function studyThing(g, t, want) {
-  const S = t.kind === "study_window" ? STUDY.window : t.kind === "study_case" ? STUDY.case : t.kind === "study_jar" ? STUDY.jar : null; if (!S) return false;
+  const S = t.kind === "study_window" ? STUDY.window : t.kind === "study_case" ? STUDY.case : t.kind === "study_jar" ? (t.big ? STUDY.jar : STUDY.tiny) : null; if (!S) return false;
   const img = want(S.file), i = S === STUDY.window ? Math.min(4, Math.floor(t.k * 4.99)) : S === STUDY.case ? (t.empty ? 1 : 0) : jarCell(t.since, t.left); if (!img) return true;
-  const shake = S === STUDY.jar && i === 1 ? (Math.floor(t.left * 24) % 2 ? 1 : 0) : 0;
+  const shake = t.kind === "study_jar" && i === 1 ? (Math.floor(t.left * 24) % 2 ? 1 : 0) : 0;
   g.drawImage(img, i * S.w, 0, S.w, S.h, R(t.x) - S.at[0] + shake, R(t.y) - S.at[1], S.w, S.h); return true;
 }
