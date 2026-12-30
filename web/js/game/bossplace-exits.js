@@ -36,9 +36,14 @@ export const EXITS = {
 /** The Geode warden's hall: his back wall is the way out (bossplace-hall-draw.js), its steps there from the start, shut above them.
  * `across`: how wide the lowest step is drawn, px. */
 EXITS.geode = {
+  // a ringing crack runs up the wall (`from`, `runs`), the cleft widens step by step, splinters fall, glitter hangs in the light, daylight down the stairs
+  times: { first: 0.35, last: 0.9, from: 0.95, roof: 3.05, glint: 3.2, back: 4.3, ends: 4.9 },
   on: "geodeHall", mark: "geode_stairs", lays: "cave_floor", shape: { wide: 4, half: 32, edges: [0, 30, 47, 61, 75, 87, 96, 107], n: 7, door: 120, flank: 1, narrow: 45, across: 87, flat: 13, there: true },
-  art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [269, 240], sides: [14, 16], stages: ["geode_wall_shut", "geode_wall_1", "geode_wall_2", "geode_wall_3", "geode_wall_open"], joins: [{ name: "geode_join_left", at: [122, 0] }, { name: "geode_join_right", at: [378, 0] }], ground: { at: [-320, 0], pieces: [{ name: "geode_ground", at: [0, 0], w: 640, h: 320 }] } } },
-  look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#f68181", "#ffffff"], drift: ["#fdcbb0", "#8fd3ff"], rises: false, beam: "143, 211, 255", warm: "255, 244, 210", blows: null, glow: [190, 225, 255], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3 },
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [269, 240], stages: ["geode_wall_shut", "geode_wall_1", "geode_wall_2", "geode_wall_3", "geode_wall_open"], runs: 0.6, up: true, blends: 0.4, back: { ink: "#2e222f", box: [-640, -380, 1280, 860] },
+    bricks: [{ name: "geode_shard_1", w: 16, h: 16, from: [262, 112], to: [214, 232], at: 1.55 }, { name: "geode_shard_2", w: 16, h: 16, from: [284, 70], to: [334, 228], at: 1.75 }, { name: "geode_shard_3", w: 16, h: 16, from: [258, 52], to: [202, 238], at: 2.15 }, { name: "geode_shard_4", w: 16, h: 16, from: [290, 104], to: [346, 236], at: 2.35 }, { name: "geode_shard_5", w: 16, h: 16, from: [266, 30], to: [222, 226], at: 2.9 }, { name: "geode_shard_6", w: 16, h: 16, from: [288, 44], to: [328, 238], at: 3.05 }],
+    floats: [{ file: "adventure/fx/crystal_glint.png", w: 8, h: 8, n: 4, many: 40, from: 1.2, for: 3.4, box: [214, 10, 116, 110], fall: 110, sway: 7 }],
+    ground: { at: [-320, 0], pieces: [{ name: "geode_ground", at: [0, 0], w: 640, h: 320 }] } } },
+  look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#f68181", "#ffffff"], drift: ["#fdcbb0", "#8fd3ff"], rises: false, beam: "143, 211, 255", warm: "255, 244, 210", blows: null, glow: [190, 225, 255], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3, clean: true, cone: { up: 112, down: 140, from: 20, to: 92 } },
   sounds: { thud: "ice_thud", last: "break_crystal", roof: "break_stone" },
 };
 /** The Marid's lamp: its mouth is in the back wall, shut by a lid that slides aside; steps up to it, clouds passing outside. */

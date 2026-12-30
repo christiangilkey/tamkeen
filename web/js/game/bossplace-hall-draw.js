@@ -24,6 +24,7 @@
 //   bricks: [{ name, w, h, from: [x, y], to: [x, y], at }]   whole bricks on the wall's canvas: at second `at` one falls out of the wall
 //           from `from` (its middle, its foot), hops once at `to` and stays lying there
 //   dust: { name, w, h, puffs: [[at, x, y, rx, ry, how many] ..] }   drifts of dust that hide each change of the wall
+//   up: true   ... from the bottom up
 //   blends: s   each picture of the wall fades into the next over so many seconds
 //   shivers: { from, for }   from second `from` a shiver runs through the shut wall, from its middle to both sides
 //   floats: [{ file, w, h, n, many, from, for, box: [x, y, w, h], fall, sway }]   leaves and small lights that drift down before the
@@ -158,8 +159,8 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   if (H.light && whole) turned(g, [...all.slice(-2, -1), ...H.light.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1])), i], lit, x, y);
   else {
-  const mix = H.blends && k && !still ? Math.min(1, since / H.blends) : H.fade && whole ? lit : 1, fades = mix < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);
-  if (running && all[0]) { g.drawImage(all[0], x, y); const h = R(H.h * soft(since / H.runs)); if (i && h > 0) g.drawImage(i, 0, 0, H.w, h, x, y, H.w, h); }
+  const mix = H.blends && k && !(H.runs && k === 1) && !still ? Math.min(1, since / H.blends) : H.fade && whole ? lit : 1, fades = mix < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);
+  if (running && all[0]) { g.drawImage(all[0], x, y); const h = R(H.h * soft(since / H.runs)); const y0 = H.up ? H.h - h : 0; if (i && h > 0) g.drawImage(i, 0, y0, H.w, h, x, y + y0, H.w, h); }
   else if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * mix; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
   }
   if (H.shivers && !still && t > H.shivers.from && t < H.shivers.from + H.shivers.for && i) shiver(g, i, H, x, y, t - H.shivers.from);
