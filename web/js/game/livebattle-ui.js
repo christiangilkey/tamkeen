@@ -60,7 +60,7 @@ import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots, warnsOwn }
 import { attackDrawer } from "./drawnattack.js";
 import { hitWatch } from "./hitlook.js";
 import { motionDrawer } from "./motiondraw.js";
-import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, PRESS_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, quizCancel, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { answerPart } from "./answersay.js";
 import { isChallengeWord } from "./challenge.js";
@@ -2836,7 +2836,7 @@ export function runLiveBattle(setup, vocab) {
     const s = v.moves.find((x) => x.id === b.mine[v.index.me].moves[slot]);
     return !!s && s.ready && !tooFar(s);
   };
-  const unheld = (id) => { const m = moveEls.find((x) => x.id === id); if (m && m.btn.classList.contains("holding")) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) marks.held(m.btn, false); } };
+  const unheld = (id) => { const m = moveEls.find((x) => x.id === id); if (m && m.btn.classList.contains("holding")) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) { marks.held(m.btn, false); marks.charging(m.btn, null); } } };
   const fingers = HAND ? handFingers({
     strips: () => moveEls.map((m) => { const r = m.btn.getBoundingClientRect(); return r.width ? r : { left: 1e6, right: 1e6, top: 0, bottom: 0 }; }), // (an empty place isn't in the hand)
     can: (i) => !!(moveEls[i] && moveEls[i].id),
@@ -3428,7 +3428,7 @@ export function runLiveBattle(setup, vocab) {
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
-          if (WORDS && MAGIC && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); } // (a strong one, paid with a flashcard, looks it)
+          if (WORDS && MAGIC && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); if (!calm()) { holdS = Math.max(holdS, 0.07); for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 18, y + Math.sin((j * Math.PI) / 2) * 9); } } // (a strong one, paid with a flashcard, looks it)
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
@@ -3760,7 +3760,7 @@ export function runLiveBattle(setup, vocab) {
   /** An attack's place pressed down (HOLDING): starts the hold, or false when the press is something else (an answer, a
    * move that isn't ready or isn't an attack: use() deals with it as before). */
   function press(slot, via) {
-    if (!HOLDING || pressing || b.over || closed || b.quiz || b.aiming || quizShown || performance.now() < holdUntil) return false;
+    if (!HOLDING || pressing || snap || b.over || closed || b.quiz || b.aiming || quizShown || performance.now() < holdUntil) return false;
     const id = b.mine[v.index.me].moves[slot];
     const s = id && v.moves.find((x) => x.id === id);
     if (!s || !s.heavy || !s.ready || tooFar(s)) return false;
@@ -3768,13 +3768,12 @@ export function runLiveBattle(setup, vocab) {
     E.input(b, { hold: id });
     return true;
   }
-  function stopHold() {
-    const p = pressing;
+  function stopHold(p = pressing) {
     pressing = null;
     if (!p) return null;
     E.input(b, { hold: null });
     const m = moveEls.find((x) => x.id === p.id);
-    if (m) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) marks.held(m.btn, false); }
+    if (m) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) { marks.held(m.btn, false); marks.charging(m.btn, null); } }
     return p;
   }
   /** Let go before the button filled: the normal version (or nothing, `cancel`). */
@@ -3796,7 +3795,20 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Every frame: fill the held button; full, the heavy version goes; anything that stops the battle stops the hold. */
   const STILL_MS = 120;
+  const HELD_S = WORDS && MAGIC && !(NET && !ADV && !RAID) ? PRESS_S : HOLD_S; // (between two people both hold as long as an older app asks)
+  const SNAP_MS = WORDS && MAGIC ? 90 : 0; // full, the card is bright for this long, and then it goes
+  let snap = null;
   function holdTick(now) {
+    if (snap) {
+      const p = snap;
+      if (b.quiz || b.over || v.me.fainted || paused()) { snap = null; stopHold(p); return; }
+      if (now - p.full < SNAP_MS) return;
+      snap = null;
+      stopHold(p);
+      if (SLIM) showFull(p.id);
+      use(p.slot, true);
+      return;
+    }
     if (!pressing) return;
     if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
     if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
@@ -3804,13 +3816,22 @@ export function runLiveBattle(setup, vocab) {
       if (pressing.full) return;
       if (now - pressing.moved < STILL_MS || !DRAG.over(pressing.pointer)) { pressing.at = now; unheld(pressing.id); return; }
     }
-    const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
-    if (k >= 1 && pressing.drag) { pressing.full = true; const m = moveEls.find((x) => x.id === pressing.id); if (m) m.btn.style.setProperty("--hold", "1"); sfx("tick"); return; } // (it waits for the finger)
+    const k = (now - pressing.at) / (HELD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
+    if (k >= 1 && pressing.drag) { pressing.full = true; const m = moveEls.find((x) => x.id === pressing.id); if (m) { m.btn.style.setProperty("--hold", "1"); if (marks) marks.charging(m.btn, 1, m.element, calm()); } sfx(SNAP_MS ? "charged" : "tick"); return; } // (it waits for the finger)
     if (k >= 1 && PIXELS && pressing.pointer !== undefined && !fliesUp(pressing.slot, true)) { const c = moveEls.find((x) => x.id === pressing.id).btn.querySelector(".lh-card"), r = c.getBoundingClientRect(); if (canUse(pressing.slot)) PIXELS.go(c.pcArt, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: c.offsetWidth }, "heavy"); }
+    if (k >= 1 && SNAP_MS) { // (from here it goes, let go or not)
+      const m = moveEls.find((x) => x.id === pressing.id);
+      snap = { ...pressing, full: now };
+      pressing = null;
+      if (m) { m.btn.style.setProperty("--hold", "1"); marks.charging(m.btn, 1, m.element, calm()); }
+      sfx("charged");
+      return;
+    }
     if (k >= 1) { const p = stopHold(); if (SLIM) showFull(p.id); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;
     m.btn.style.setProperty("--hold", k.toFixed(3));
+    if (marks) marks.charging(m.btn, k, m.element, calm());
     if (!m.btn.classList.contains("holding")) {
       m.btn.classList.add("holding");
       const s = v.moves.find((x) => x.id === pressing.id);
@@ -3822,12 +3843,12 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   /** How far the player's creature has charged a held move, 0..1, for its glow (the screen's own hold, or the engine's). */
-  const heldShare = (side) => (side === "me" && wind && v.time < wind.at + wind.s ? Math.max(0.2, (v.time - wind.at) / wind.s) : side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000)) : v[side].hold ? v[side].hold.t : 0);
+  const heldShare = (side) => (side === "me" && wind && v.time < wind.at + wind.s ? Math.max(0.2, (v.time - wind.at) / wind.s) : side === "me" && snap ? 1 : side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HELD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000)) : v[side].hold ? v[side].hold.t : 0);
 
   /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. `heavy`: it was
    * held (HOLDING), its heavy version. */
   function use(slot, heavy = false) {
-    if (b.over || closed) return;
+    if (b.over || closed || snap) return;
     if (b.quiz) { const i = PLACES.findIndex((p) => p.slot === slot); if (i >= 0) choose(i); return; }
     if (b.aiming) { aimNow(); shoot(); return; } // the aim moment: any move's button fires
     if (quizShown || performance.now() < holdUntil) return;

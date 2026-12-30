@@ -92,6 +92,34 @@ export function drawBorder(g, x0, y0, w, h, look, t, { small = false } = {}) {
   for (const x of [x0, x0 + w]) for (const y of [y0, y0 + h]) { g.fillStyle = c[1]; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = c[step3 === 2 ? 4 : 3]; g.fillRect(x - 4, y - 4, 8, 8); g.fillStyle = c[step3 % 2 ? 3 : 4]; g.fillRect(x - 2, y - 2, 4, 4); }
 }
 
+/** Art pixels of the hand's card, and what stands out over it. */
+const HELD_OUT = 4;
+/** How far a card held down jogs to the side (art pixels) at `k`, 0..1 of the hold: still at first, more toward the end. */
+export const jogAt = (k, ms) => (k < 0.5 ? 0 : Math.floor(ms / 45) % 2 ? 1 : k < 0.8 ? 0 : -1);
+/**
+ * Round the hand's card `card` while it is held down for a strong attack: the same border, rising from its foot as it charges
+ * (--hold, livebattle-ui.js). Returns stop().
+ */
+export function chargeBorder(card, name, { calm = false, clock = () => performance.now() } = {}) {
+  const art = 2, w = Math.round(card.offsetWidth / art), h = Math.round(card.offsetHeight / art);
+  if (!(w > 0 && h > 0)) return () => {};
+  const look = lookOf(name), c = document.createElement("canvas"), g = c.getContext("2d"), t0 = clock();
+  c.className = "cw-charge";
+  c.setAttribute("aria-hidden", "true");
+  c.width = w + 2 * HELD_OUT; c.height = h + 2 * HELD_OUT;
+  c.style.cssText = `width:${c.width * art}px;height:${c.height * art}px;left:${-HELD_OUT * art}px;top:${-HELD_OUT * art}px`;
+  card.append(c);
+  let timer = 0;
+  const tick = () => {
+    if (!c.isConnected) return;
+    g.clearRect(0, 0, c.width, c.height);
+    drawBorder(g, HELD_OUT, HELD_OUT, w - 1, h - 1, look, OUT_S + (calm ? 1 : (clock() - t0) / 1000), { small: true });
+    if (!calm) timer = setTimeout(tick, 1000 / PER_S);
+  };
+  tick();
+  return () => { clearTimeout(timer); c.remove(); };
+}
+
 /**
  * On the flashcard `card` (dressed: cardpaper.js). `name` its look, `calm` less movement. Returns stop(into): `into` true, the
  * light is drawn into the card, false it is gone at once.
