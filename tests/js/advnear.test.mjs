@@ -59,11 +59,23 @@ test("whoever comes in is out of view, on dry open ground, and never one that ke
 test("how many come goes by how far the run is, never by the clock", () => {
   const at = (cleared, minutes) => { const a = area("shore", 3, { cleared, minutes }); return [NR.wantOf(a), NR.rateOf(a)]; };
   for (const n of [0, 2, 5]) assert.deepEqual(at(n, 0), at(n, 90));
-  assert.deepEqual([0, 2, 4].map((n) => at(n, 0)[0]), [2, 3, 4]);
+  assert.deepEqual([0, 2, 4].map((n) => at(n, 0)[0]), [3, 3, 4]);
   assert.ok(at(30, 0)[0] <= AB.MAX_FOES);
   // the director's points, half an hour of clock apart: the same
   const pts = [0, 30].map((minutes) => { const a = area("shore", 3, { minutes }); a.points = -1000; for (let i = 0; i < 300; i++) AB.step(a, DT); return a.points; });
   assert.ok(Math.abs(pts[0] - pts[1]) < 1e-6, pts.join(" "));
+});
+
+test("nobody is left alone for long, not even with the points spent", () => {
+  assert.ok(NR.longOf({ run: { cleared: 0 } }) > NR.longOf({ run: { cleared: 3 } }), "later areas: sooner");
+  assert.equal(NR.longOf({ run: { cleared: 40 } }), NR.NEAR.long[2]);
+  for (const id of AREAS) {
+    const a = area(id, 23), s = a.inst.starts.me; let at = null;
+    a.foes = []; a.hazard = null; Object.assign(me(a), { x: s.x, y: s.y });
+    for (let i = 0; i < 20 / DT && at == null; i++) { a.points = -40; for (const c of a.inst.mine) c.hp = c.max; AB.step(a, DT); if (a.foes.some((f) => f.cameAt)) at = i * DT; }
+    assert.ok(at != null && at > NR.longOf(a) - 1 && at < NR.longOf(a) + 3, `${id}: somebody after ${at} s`);
+    assert.ok(a.points >= -NR.NEAR.debt * 2, `${id}: ${a.points} points owed at most`);
+  }
 });
 
 test("a slow reader meets exactly as many as a quick one", () => {
