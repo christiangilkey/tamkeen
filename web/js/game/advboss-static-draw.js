@@ -8,6 +8,7 @@
 //               eyes in the wheel look at the empty hook. Off for good: it lies there
 //   the change  with the last one off the frame falls in and the wheel rolls away; the spark runs out and hides in what lies there
 //   beaten      the spark sits down and goes out, and all of it stays lying as it fell
+import { isDown, lowPose } from "./advstun.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { HIT_UP } from "./crowdbattle.js";
 import { JUNK, junkLeft, PIECES } from "./advboss-static.js";
@@ -43,6 +44,7 @@ export const COME = { up: 0.55, first: 0.5, gap: 0.13, fly: 0.25 }, OFF_S = 0.35
 export const COME_S = COME.first + COME.gap * 3 + COME.fly;
 /** s before (-) and after a hit: the door is thrown, lies there, is hauled back; the barrel sets off, is out, is back. */
 export const THROW = { door: -0.28, lies: 0.45, home: 1 }, ROLL = { from: -0.18, out: 0.2, wait: 0.3, home: 0.8 };
+const BESIDE = { door: [-58, 14], barrel: [54, 16], shield: [-14, 22], horn: [34, 24] }; // (and where they drop as he sits stunned)
 const BEFORE = { door: [-66, 10], barrel: [62, 12], shield: [-24, 20], horn: [44, -22] }; // (where the four lie round the heap before he gets up)
 
 /** Which picture the frame wears: {strip, i}. `u`: how much of the warning is over (null: no attack); `since`: s since that attack
@@ -168,6 +170,15 @@ export function staticDress({ ctx, want, base }) {
     for (const [id, k] of air) if (k >= 0) { const j = IDS.indexOf(id) * 2, [bx, by] = BEFORE[id], hx = k0[j] - AT[0], hy = k0[j + 1] - AT[1]; hang(id, x + bx + (hx - bx) * k, y + by - 24 + (hy - by + 24) * k - Math.sin(k * Math.PI) * 18, 90 * (1 - k) * (id === "door" ? 1 : -0.6)); }
   }
 
+  /** Stunned: he sits slumped over his wheel, and what still hung on him lies beside him; `k` 0 on its hook, 1 on the ground. */
+  function slumps(fr, x, y) {
+    const k0 = HOOKS.idle[0], k = fr.k; shadow(x, y, 40); cut("down", 0, CELL, CELL, x - AT[0], y - AT[1]);
+    for (const id of fr.on) {
+      const j = IDS.indexOf(id) * 2, [bx, by] = BESIDE[id], hx = k0[j] - AT[0], hy = k0[j + 1] - AT[1]; if (k >= 1) { lying(id, x + bx, y + by); continue; }
+      hang(id, x + hx + (bx - hx) * k, y + hy + (by - 14 - hy) * k * k, 80 * k * (id === "door" ? 1 : -0.6));
+    }
+  }
+
   // ---------- the spark ----------
   function tint(img, n, col) { const key = `${img.width}|${col}`; let c = tints.get(key); if (!c) { const o = outlineOf(img, n); c = document.createElement("canvas"); c.width = o.width; c.height = o.height; const g = c.getContext("2d"); g.drawImage(o, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); tints.set(key, c); } return c; }
   function spark(i, x, y, flip, bright = true) {
@@ -222,14 +233,15 @@ export function staticDress({ ctx, want, base }) {
       if (!ready()) return base.frame ? base.frame(f, now) : null;
       const s = f.show, m = memo(f), calm = wantsCalm(), out = (kind, o = {}) => ({ own: true, name: "static", kind, img: want(file("fall")), size: 128, row: 0, mid: 0, ...o });
       if (m.mode !== s.junk) { if (s.junk === "spark") m.out = now; m.mode = s.junk; }
-      if (f.leaving) return out(s.junk === "spark" ? "goes" : "drops");
+      if (f.leaving) return out(s.junk === "spark" ? "goes" : "drops", { from: m.low ? 5 : 0 });
       if (s.junk === "falls") return out("falls", { i: 11 - Math.min(11, Math.floor((calm ? 1 : s.t) * 18)) });
       if (s.junk === "spark") {
         const a = f.act, u = a ? a.t / Math.max(0.01, a.warnEnd) : null; if (a && u < 1) m.act = { move: a.move, landed: null }; else if (m.act && m.act.landed == null) m.act.landed = now;
         if (s.smash && s.smash.at !== m.smashed) { m.smashed = s.smash.at; m.out = now; }
-        return out("spark", { hid: !!s.hid, i: sparkPose({ u: a && u < 1 ? u : null, move: m.act && m.act.move, since: m.act && m.act.landed != null ? (now - m.act.landed) / 1000 : null, moving: f.moving, out: m.out == null ? 9 : (now - m.out) / 1000, left: (s.lying || []).length }, now, calm) });
+        return out("spark", { hid: !!s.hid, i: sparkPose({ u: a && u < 1 && !isDown(f) ? u : null, move: m.act && m.act.move, since: m.act && m.act.landed != null ? (now - m.act.landed) / 1000 : null, moving: f.moving, out: m.out == null ? 9 : (now - m.out) / 1000, left: isDown(f) ? 0 : (s.lying || []).length }, now, calm) });
       }
-      const n = (s.on || []).length;
+      const n = (s.on || []).length, low = s.junk !== "spark" ? lowPose("static", f.fin, now, calm) : null; if (f.fin) m.low = f.fin.worn != null;
+      if (low) return out("slumps", { on: (s.on || []).map((q) => q.id), k: f.fin.worn != null ? (calm ? 1 : clamp((f.fin.down || 0) / 0.35)) : 1 - clamp(f.fin.up / 0.27) }); // (what hangs on him drops beside him, and jumps back on)
       if (s.came == null) { // not awake yet: the heap; or a place builds him before the fight (bossplaces.js): as far as it has got
         if (n === 4) m.built = true;
         if (!n) { const go = Math.max(0, ...(s.lying || []).map((q) => { const d = Math.hypot(f.x - q.from.x, f.y - q.from.y); return d > 1 ? Math.hypot(q.x - q.from.x, q.y - q.from.y) / d : 1; })); return out("falls", { i: Math.min(11, Math.floor(go * 12)) }); }
@@ -249,11 +261,12 @@ export function staticDress({ ctx, want, base }) {
       const to = !f.leaving && V && covers(x, y, V) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? to : m.see + Math.max(-dt / 500, Math.min(dt / 500, to - m.see)); m.seeAt = now; lamp(x, y - 55, 80, 0.25); // (torches light him already)
       see(m.see, () => {
         if (fr.kind === "comes") { comes(f, fr.t, x, y, now); return; }
-        if (fr.kind === "drops" || fr.kind === "falls") { const i = fr.kind === "falls" ? fr.i : 11 - Math.min(11, Math.floor((calm ? 1 : clamp((f.leaveT || 0) * 1.4)) * 12)); shadow(x, y, 20 + i); heap(x, y, i); if (fr.kind === "falls" && s.junk === "falls" && i < 2) eyes(x - 22, y - 12, 5, 1); return; }
+        if (fr.kind === "slumps") { slumps(fr, x, y); return; }
+        if (fr.kind === "drops" || fr.kind === "falls") { const i = fr.kind === "falls" ? fr.i : Math.max(0, 11 - (fr.from || 0) - Math.min(11, Math.floor((calm ? 1 : clamp((f.leaveT || 0) * 1.4)) * 12))); shadow(x, y, 20 + i); heap(x, y, i); if (fr.kind === "falls" && s.junk === "falls" && i < 2) eyes(x - 22, y - 12, 5, 1); return; }
         const off = new Set(); if (thrown(m) != null) off.add("door"); if (rolls(m) != null) off.add("barrel");
         shadow(x, y, 34); giant(fr.p, x, y, now, { off, spits: fr.p.move === "spark_spits" && fr.p.busy && fr.p.u > 0.15 });
       });
-      return fr.kind === "whole" ? (fr.p.on.has("horn") ? 124 : 112) : fr.kind === "comes" && fr.t > COME.up ? 116 : 60;
+      return fr.kind === "slumps" ? 72 : fr.kind === "whole" ? (fr.p.on.has("horn") ? 124 : 112) : fr.kind === "comes" && fr.t > COME.up ? 116 : 60;
     },
     things(f) {
       if (!ready()) return base.things(f);

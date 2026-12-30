@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	Nakadungog kini nimo. Usa ka tiil nahimong bato, 3 na lang.
+b81b77e3	Nakadungog kini nimo. 2 na lang, ug dili na kini makalakaw.
+d2a0ad81	Nakadungog kini nimo. Usa ka bukton nahimong bato, 1 na lang.
+85470a65	Miyukbo kini. Basaha ang kataposang mga pulong sa dughan niini.
+6015b13a	Usa ka tiil nahimong bato, 3 na lang.
+a9a315bc	2 na lang, ug dili na kini makalakaw.
+f3c9e73c	Usa ka bukton nahimong bato, 1 na lang.
+765a21a4	Misiga ang karaang mga pulong. Matag usa nga imong basahon himoong bato ang usa ka bukton o tiil!
+1047576c	Basaha ang kataposang mga pulong · 1 ka kard
+ea696d3c	Basaha: mahimong bato ang bukton o tiil · 1 ka kard
+12a7022f	Nahimong bato: {0} sa {1}

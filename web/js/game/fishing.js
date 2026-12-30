@@ -14,8 +14,8 @@
 // - What fish are for: the Fishdex (every fish at every tier), an aquarium in the habitat that friends see, food
 //   for the creature (hearts), coins, and pearls (inside the rarer ones) that buy better rods (more luck).
 // Rules kept on purpose: nothing here is bought with money or coins that makes a roll (rods are bought with pearls,
-// which only fishing finds); nothing adds strength in battles between people; an answer given too fast to have
-// been read doesn't roll (loot.js decides: a Common is all it lands), and a wrong one makes the creature re-bait.
+// which only fishing finds); nothing adds strength in battles between people; every right
+// answer rolls, however quick (Chris, 2026-12-29), and a wrong one makes the creature re-bait.
 
 import { FISH, FISH_ART, GUARDIAN_ODDS, HARD_LUCK, HOME_LUCK, KIND_WEIGHT, PEARLS, PONDS, RODS, SELL, SHADOWS, TANKS, TANK_SIZE, TIER_GROWTH, fishById, fishOf, pondById } from "./fishdata.js";
 import { answerQuestion, battleWordsFor, checkBadges, dayKey, dayNumber, fade, pickQuestion, quizzable, weekNumber } from "./rules.js";
@@ -336,16 +336,16 @@ export function questionFor(state, vocab, uid, { rand = Math.random, now = new D
 
 /**
  * Record one answer about word `uid`: as a review (rules.answerQuestion, the same as in battles) and as a roll
- * (loot.js rollAnswer, which also needs the wrong ones: they end the answer streak and make boss words). `ms`: how
- * long the answer took. Returns {review, roll}: answerQuestion's result and rollAnswer's. (`roller`: for tests.)
+ * (loot.js rollAnswer, which also needs the wrong ones: they end the answer streak and make boss words). However
+ * quick the answer. Returns {review, roll}: answerQuestion's result and rollAnswer's. (`roller`: for tests.)
  */
-export function record(state, { uid, correct, ms, due, extra, luck }, rand = Math.random, now = new Date(), roller = rollAnswer) {
+export function record(state, { uid, correct, due, extra, luck }, rand = Math.random, now = new Date(), roller = rollAnswer) {
   const review = answerQuestion(state, uid, !!correct, now);
-  const roll = roller(state, { source: "fish", correct: !!correct, ms: Math.max(0, Number(ms) || 0), uid, due: !!due, extra: !!extra, luck: luck || 1, pay: false }, rand, now);
+  const roll = roller(state, { source: "fish", correct: !!correct, ms: Infinity, uid, due: !!due, extra: !!extra, luck: luck || 1, pay: false }, rand, now);
   return { review, roll: roll || { rolled: false, why: "spent" } };
 }
 
-/** The tier a roll gives the fish: its tier, or a Common when it didn't roll (too fast, or spent). */
+/** The tier a roll gives the fish: its tier, or a Common when it didn't roll (spent for today). */
 export const tierOfRoll = (roll) => (roll && roll.rolled ? int(roll.tier, 0, TIERS_N - 1, 0) : 0);
 
 /** How many more right answers in a row a hooked fish of `tier` needs before it is landed: none below Legendary,

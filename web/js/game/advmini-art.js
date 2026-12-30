@@ -62,7 +62,7 @@ export const STRIP_BODY = {
   berberoka: { faces: 0, shade: [44, 9], turns: ["slap", "sling"], stand: ["stand", 5, 0.2, "loop"], rest: ["rest", 4, 0.22, "once"], drink: ["drink", 8, 0.13, "loop", 3], choke: ["choke", 8, 0.07, "once"], empty: ["stand_empty", 5, 0.2, "loop"], fall: ["fall", 8, 0.13, "once"],
     slap: { warn: ["slap", 0, 5], go: ["slap", 5, 3, 0.11] }, sling: { warn: ["sling", 0, 4], go: ["sling", 4, 4, 0.11], opens: 0.7 }, pour: { warn: ["pour", 0, 5], go: ["pour", 5, 3, 0.13], then: ["flow", 0, 5, 0.09] } },
   // (it only hops; its light in four steps. In the air it is lifted off its shadow by the code)
-  kui: { faces: 1, sets: ["glow0/", "glow1/", "", "glow3/"], shade: [24, 6], stand: ["stand", 6, 0.18, "loop"], walk: ["hop", 6, 0.09, "loop"], rest: ["rest", 6, 0.22, "loop"], wobble: ["wobble", 8, 0.11, "loop"], fall: ["fall", 6, 0.13, "once"],
+  kui: { faces: 1, sets: ["glow0/", "glow1/", "", "glow3/"], shade: [19, 5], stand: ["stand", 6, 0.18, "loop"], walk: ["hop", 6, 0.09, "loop"], rest: ["rest", 6, 0.22, "loop"], wobble: ["wobble", 8, 0.11, "loop"], fall: ["fall", 6, 0.13, "once"],
     hop: { warn: ["crouch", 0, 4], go: ["leap", 0, 5, 0.05] }, land: { warn: ["land", 0, 2], go: ["land", 2, 3, 0.11] }, bellow: { warn: ["bellow", 0, 4], go: ["bellow", 4, 4, 0.11] }, call: { warn: ["call", 0, 4], go: ["call", 4, 2, 0.25] } },
   // (`faces`: the side its WAKING head is drawn on. The crested one wakes here, the scarred one in `amphisbaena_b`)
   amphisbaena: { faces: -1, shade: [48, 9], stand: ["stand_a", 4, 0.2, "loop"], turn: ["hoop_in", 3, 0.07, "once"], bite: ["bite", 6, 0.11, "once"], ...COILS,
@@ -83,7 +83,7 @@ const FULL = ["eat", "drag", "spit", "fall"];
 MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall: 116, files: [...["stand", "stand2", "walk", "run", "dash", "beat", "hurt", "fall"].map((n) => `hungry/${n}`), ...FULL.map((n) => `waking/${n}`), ...FULL, ...FULL.map((n) => `blazing/${n}`), "gold_lump", "ore"] };
 MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
 MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall", "bait_fish", "mud_ball", "mud_splat", "dry_pool_sign"] };
-MINI_ART.kui = { dir: "boss/mini_kui/", cell: 192, h: 160, at: [96, 151], tall: 118, files: [...STRIP_BODY.kui.sets.flatMap((g) => ["stand", "rest", "hop", "crouch", "leap", "land", "bellow", "call", "wobble", "fall"].map((n) => g + n)), "hoof_print"] };
+MINI_ART.kui = { dir: "boss/mini_kui/", cell: 192, h: 160, at: [96, 151], tall: 95, files: [...STRIP_BODY.kui.sets.flatMap((g) => ["stand", "rest", "hop", "crouch", "leap", "land", "bellow", "call", "wobble", "fall"].map((n) => g + n)), "hoof_print"] };
 MINI_ART.dokkaebi = { dir: "boss/mini_dokkaebi/", cell: 160, at: [80, 151], tall: 104, files: ["stand", "walk", "rest", "slam", "grab", "tumble", "crawl", "laugh", "hat", "hat_roll", "jelly_sign", "prints"] };
 MINI_ART.amphisbaena = { dir: "boss/mini_amphisbaena/", cell: 160, h: 128, at: [80, 118], tall: 78, files: ["stand_a", "stand_b", "rest", "lunge_a", "lunge_b", "spit_a", "spit_b", "coil", "bite", "bite_b", "hoop_in", "hoop", "dizzy", "fall"] };
 MINI_ART.dahu = { dir: "boss/mini_dahu/", cell: 160, at: [80, 151], tall: 96, files: ["stand", "rest", "run", "charge", "kick", "down", "fall", "hoofprints", "track_sign"] };
@@ -92,7 +92,7 @@ export const HOOVES = [52, -120];
 /** Its open mouths, from its middle: the crested head's, the scarred one's (px, as drawn). */
 export const MOUTHS = { a: [-66, -72], b: [40, -73] };
 /** How high the Kui is in each picture of its small hop (px), and where the crown of the Dokkaebi's head is while it still wears its hat. */
-export const HOPS = [0, 0, 3, 9, 0, 0], CROWN = { rest: [[85, 54], [85, 67], [85, 60], [83, 56], [82, 54], [82, 54], [82, 56]], grab: [[87, 60], [85, 57], [83, 54], [83, 55], [82, 57], [81, 60], [82, 57], [81, 53]] };
+export const HOPS = [0, 0, 2, 7, 0, 0], CROWN = { rest: [[85, 54], [85, 67], [85, 60], [83, 56], [82, 54], [82, 54], [82, 56]], grab: [[87, 60], [85, 57], [83, 54], [83, 55], [82, 57], [81, 60], [82, 57], [81, 53]] };
 /** What is seen of a fight that its pose doesn't say: the Dokkaebi laughing, or on its knees after its hat. */
 const SEEN = { dahu: (pose, f) => (f.fin && f.fin.worn != null ? "down" : pose), amphisbaena: (pose, f) => (pose === "stand" && f.show.turnK != null ? "turn" : pose), dokkaebi: (pose, f, v) => (pose !== "stand" ? pose : f.show.laugh ? "laugh" : v && v.adv && (v.adv.things || []).some((t) => t.kind === "magic_hat" && t.of === f.id) ? "crawl" : pose) };
 /** The Dahu's kick: how far its stop runs on past its stones' coming down (DAHU.stopS to their warning). */
@@ -187,7 +187,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     if (id === "karkadann" && !wantsCalm()) { const beat = `${fr.file}${fr.i}`; if (beat !== m.beat && (fr.file === "charge" ? fr.i % 2 === 0 : (fr.file === "paw" && fr.i > 4) || (fr.file === "stamp" && fr.i === 5))) puff(f.x - (fr.file === "paw" ? -40 : fr.file === "stamp" ? -36 : 44) * m.face, f.y, fr.file === "stamp" ? 10 : 5, 16, now); m.beat = beat; } // (its hooves)
     const quake = inp.pose === "shake" && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
     if (f.hurt && !m.was) m.flash = now; m.was = !!f.hurt; // (one drawn without a flinch lights up a moment instead)
-    put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y - up); if (CROWN[fr.file] && id === "dokkaebi" && (fr.file !== "grab" || f.show.unseen || !f.leaving)) hatOn(CROWN[fr.file][fr.i], m.face > 0, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 50, 60 + 18 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y - up); if (CROWN[fr.file] && id === "dokkaebi" && (fr.file !== "grab" || f.show.unseen || !f.leaving)) hatOn(CROWN[fr.file][fr.i], m.face > 0, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 40, 48 + 14 * f.show.glow, 0.3 + 0.12 * f.show.glow);
     return MINI_ART[id].tall;
   }
   /** The Dokkaebi's hat, on its head: `at` the crown, in the body's picture. */
@@ -230,7 +230,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     ctx.drawImage(img, (calm ? 0 : Math.floor(now / 120 + (t.n || 0) * 2) % 5) * 32, 0, 32, 16, R(x) - 16, R(y - up) - 12, 32, 16);
   }];
   THINGS.lopsided_track = ["dahu", (t) => { const img = pic("dahu", "track_sign"); if (img) ctx.drawImage(img, R(t.x) - 16, R(t.y) - 12); }];
-  THINGS.one_print = ["kui", (t) => { const img = pic("kui", "hoof_print"); if (img) ctx.drawImage(img, R(t.x) - 13, R(t.y) - 10); }];
+  THINGS.one_print = ["kui", (t) => { const img = pic("kui", "hoof_print"); if (img) ctx.drawImage(img, R(t.x) - 10, R(t.y) - 8); }];
   THINGS.jelly_bowl = ["dokkaebi", (t) => { const img = pic("dokkaebi", "jelly_sign"); ctx.fillStyle = "rgba(20, 10, 38, .35)"; ctx.beginPath(); ctx.ellipse(R(t.x), R(t.y), 8, 3, 0, 0, Math.PI * 2); ctx.fill(); if (img) ctx.drawImage(img, R(t.x) - 8, R(t.y) - 13); }];
   /** Its hat: rolling away from it, then lying there in a ring, to be taken. */
   THINGS.magic_hat = ["dokkaebi", (t, v, now = 0) => {

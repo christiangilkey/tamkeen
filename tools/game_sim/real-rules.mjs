@@ -27,12 +27,12 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 /** newArea's option -> the switch that decides it in the real game. */
 export const AREA_SWITCHES = {
   v2: "battle_moves_v2", breakProps: "breakable_props", target: "adventure_target", finds: "adv_finds", focus: "pve_focus",
-  cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors", walkStairs: "walk_stairs", isle: "adv_leviathan_island",
+  cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors", walkStairs: "walk_stairs", isle: "adv_leviathan_island", hillStairs: "hill_stairs", iceStairs: "ice_stairs",
   keep: "adv_progress", moments: "adv_starts",
   big: "adv_big_areas", secrets2: "adv_secrets_new", shops: "adv_shops",
   finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups", cardMoments: "adv_card_moments",
   foesNew: "adv_foes_new", bossesNew: "adv_bosses_new", minibosses: "adv_minibosses", keys: "adv_minibosses", crew: "adv_crew", looks: "adv_looks", levelArt: "adv_level_art", bossIdeas: "adv_boss_ideas", showings: "boss_hints", drawn: "adv_boss_art", fairWarn: "adv_fair_warnings", echoes: "adv_echo_bat", places: "adv_boss_places",
-  hillStairs: "hill_stairs", iceStairs: "ice_stairs", tideWalk: "tide_walk", walkIn: "walk_in_ways",
+  hillStairs: "hill_stairs", iceStairs: "ice_stairs", tideWalk: "tide_walk", walkIn: "walk_in_ways", lost: "hidden_foes",
 };
 /** The published branch: what the players' app is built from. */
 export const PUBLISHED = "origin/main";

@@ -9,7 +9,7 @@
 // No screen code: the screen hands in its canvas. tests/js/hurtshape.test.mjs compares each with its rule, dot by dot.
 import { HIT_R } from "./crowdbattle.js";
 import { HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0 } from "./raid.js";
-import { gapSides, gapHalf } from "./ringshape.js";
+import { gapSides, gapHalf, solidFrom } from "./ringshape.js";
 
 /** How far outside (and inside) a ring's own edges it still strikes a creature's feet, px. */
 export const RING_EXTRA = 4 + HIT_R;
@@ -41,7 +41,7 @@ export function attackPath(ctx, z, view = null) {
       return true;
     }
     case "ring": {
-      const inner = Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA), outer = Math.max(z.r0, z.r1) + RING_EXTRA;
+      const outer = Math.max(z.r0, z.r1) + RING_EXTRA, inner = Math.max(0, Math.min(z.r0, z.r1) - RING_EXTRA, Math.min(outer, solidFrom(z.gap)));
       if (!(z.gap > 0)) {
         ctx.moveTo(z.x + outer, z.y); ctx.arc(z.x, z.y, outer, 0, FULL);
         if (inner > 0) { ctx.moveTo(z.x + inner, z.y); ctx.arc(z.x, z.y, inner, 0, FULL, true); }

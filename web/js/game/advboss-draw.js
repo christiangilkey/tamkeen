@@ -5,7 +5,7 @@
 //
 // The parts are stand-ins painted by code (advboss-parts.js, advfoes2-golem.js), kept as small canvases, so a frame is
 // a dozen or so small drawImage calls. DRAWN below switches a rig over to the art chat's strips once they are in.
-import { newRig, stepTo, solveRig, setPart, ANGLE_STEP } from "./bossrig.js";
+import { newRig, stepTo, solveRig, solveLimb, setPart, ANGLE_STEP } from "./bossrig.js";
 import { STRIPS, WITNESS, WITNESS_DRAWN, limbFor } from "./advboss-witness.js";
 import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
@@ -62,6 +62,23 @@ export function rigDrawer({ ctx, want }) {
   function shade(x, y, rx, ry) { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, Math.max(3, rx), Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill(); }
 
   const darker = new Map();
+  /** A limb turned to stone for good: its four reds as the greys of old stone, the gold in its seams kept (made once each). */
+  const STONE_OF = { cd683d: [155, 171, 178], "9e4539": [127, 112, 138], "6e2727": [98, 85, 101] }, stones = new Map();
+  function stoneOf(img) {
+    let c = stones.get(img);
+    if (!c) {
+      c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0); stones.set(img, c);
+      try { // (without it the limb only keeps its colour: a picture never stops the fight)
+        const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+        for (let i = 0; i < d.length; i += 4) { const to = d[i + 3] && STONE_OF[((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, "0")]; if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; } }
+        g.putImageData(im, 0, 0);
+      } catch { stones.set(img, img); return img; }
+    }
+    return c;
+  }
+  /** One strip a frame while he wakes, so that none is made in the moment a word strikes. */
+  function stonesReady() { for (const n of ["limb_upper", "limb_lower", "limb_foot", "limb_upper_lit", "limb_lower_lit"]) { const f = `boss/stone_witness/parts/${n}.png`, img = hasArt(f) && want(f); if (img && !stones.has(img)) { stoneOf(img); return; } } }
   /** A part from its drawn strip, or false while the strip isn't in. */
   function drawnPart(it, o, line = false) { // (`line`: only the pale line round it)
     const S = STRIPS[it.part];
@@ -69,7 +86,7 @@ export function rigDrawer({ ctx, want }) {
     const worn = it.state === "loose" || it.state === "cracked" ? `${it.part}_${it.state}` : it.part;
     // (a front limb folded away, its words read: gold in its own seams, filling once it lies against the pillar. The back ones are hidden: cutLight's strokes tell theirs)
     const lit = !line && !it.back && o.gold && it.limb in o.gold && it.part !== "limb_foot" && Math.abs(it.ang) === 90 && want(`boss/stone_witness/parts/${it.part}_lit.png`);
-    if (lit) { ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1); ctx.drawImage(lit, o.gold[it.limb] * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell); ctx.restore(); return true; }
+    if (lit) { ctx.save(); ctx.translate(it.x, it.y); if (it.flip) ctx.scale(-1, 1); ctx.drawImage(o.stone && o.stone.includes(it.limb) ? stoneOf(lit) : lit, o.gold[it.limb] * S.cell, 0, S.cell, S.cell, -S.at[0], -S.at[1], S.cell, S.cell); ctx.restore(); return true; }
     const file = [worn, it.part].map((n) => `boss/stone_witness/parts/${n}.png`).find(hasArt), img = file && want(file);
     if (!img) return false;
     let i = 0;
@@ -79,7 +96,9 @@ export function rigDrawer({ ctx, want }) {
     else if (it.part === "block_head") i = o.bowed ? 4 : o.lit ? 2 + (o.turn || 0) : 0;
     let src = img;
     if (o.pale && !it.back && !line) src = litOf(img); // (just hit: one step lighter)
-    if (it.back) { // (the two at the back, one shade darker: made once)
+    if (!line && o.flash === it.limb && it.limb) src = litOf(img);
+    else if (!line && it.limb && o.stone && o.stone.includes(it.limb)) src = stoneOf(img);
+    else if (it.back) { // (the two at the back, one shade darker: made once)
       src = darker.get(img);
       if (!src) { src = document.createElement("canvas"); src.width = img.width; src.height = img.height; const g = src.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(46, 34, 47, .3)"; g.fillRect(0, 0, src.width, src.height); darker.set(img, src); }
     }
@@ -183,6 +202,10 @@ export function rigDrawer({ ctx, want }) {
       if (S.foldAt != null && S.foldAt !== e.folded) { e.folded = S.foldAt; if (!calm && last && since < 0.5) { const l = R.def.limbs[last]; ART.once("fold", rig.x + l.side * (l.back ? 37 : 33), rig.y + (l.back ? -2 : 5), now); } }
       if (inp.pose === "wake" && !e.woke) { e.woke = true; if (!calm) ART.once("wake", f.x, f.y, now); }
       o.rim = Math.max(o.rim, inp.pose === "statue" ? 0 : 0.8 * (f.leaving ? Math.max(0, 1 - f.leaveT) : inp.pose === "wake" ? clamp01(S.t * 2) : 1)); // (red on red: a thin pale line round the whole of him while he is up)
+      if (S.pose === "wake") stonesReady();
+      const hit = S.struck ? (S.now || 0) - S.struck.at : 9;
+      o.stone = S.still; if (!calm ? hit < 0.12 : hit < 0.2) o.flash = S.struck.limb;
+      if (S.struck && S.struck.at !== e.struck) { e.struck = S.struck.at; if (hit < 0.5) e.struckAt = now; }
       o.stuck = S.stuck && S.stuck.limb; o.bowed = inp.pose === "bow" || !!S.peace;
       if (f.hurt && !e.hurt && !calm && now - (e.hitAt ?? -1e9) >= HIT_GAP) e.hitAt = now;
       e.hurt = f.hurt; o.pale = lightAt(now - (e.hitAt ?? -1e9));
@@ -196,11 +219,12 @@ export function rigDrawer({ ctx, want }) {
     ctx.save();
     if (f.leaving && S.rig !== "witness") ctx.globalAlpha = 1 - Math.max(0, f.leaveT - 0.5) * 2;
     if (f.hop) ctx.translate(0, -f.hop);
-    if (f.hurt && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
+    if ((f.hurt || now - (e.struckAt ?? -1e9) < 260) && !calm) ctx.translate(Math.floor(now / 40) % 2 ? 1 : -1, 0);
     const top = paint(rig, R, o);
     if (o.hand) { const q = rig.limbs[o.hand]; piece("disc", 0, 32, 32, 16, 16, q.x, q.y - q.z - 4); }
     ctx.restore();
     if (S.took && v.me) tookHat(S, v.me, calm);
+    if (S.rig === "witness" && !f.leaving) cutWords(rig, S, calm);
     if (S.rig === "witness" && !DRAWN.witness) cutLight(rig, S, f.leaving ? 9 : (S.now || 0) - (S.foldAt ?? -9), calm);
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
@@ -352,19 +376,44 @@ export function rigDrawer({ ctx, want }) {
   function cutLight(rig, S, age, calm) {
     (S.still || []).forEach((id, i, all) => {
       if (DRAWN.witness && !WITNESS.limbs[id].back) return; // (its own seams are lit)
+      if (DRAWN.witness && !S.peace && !(rig.limbs[id] && rig.limbs[id].fold > 0.5)) return; // (it stands beside him as grey stone, the word cut in it)
       const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * ((l.back ? 37 : 30) + (rig.def.foldOut || 0)));
       if (late < 0.35) return; // (once it is up against the pillar)
       // (the drawn body: closer together, clear of the word in a stone behind him)
       for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(DRAWN.witness ? rig.y - 12 - q * 6 : rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
     });
   }
-  /** A word on its way from where it was read to the witness's ear. */
-  function wordFlies(f, now) {
-    const h = f.show.heard, e0 = live.get(f.id); if (!h || !e0) return;
-    if (e0.word !== h.at) { e0.word = h.at; e0.wordAt = now; } // (by the screen's clock: the battle's stops with the last one)
-    const k = clamp01((now - e0.wordAt) / 800); if (k >= 1) return;
-    const e = k * k * (3 - 2 * k), x = h.x + (f.x - h.x) * e, y = h.y - 24 + (f.y - 84 - h.y + 24) * e - Math.sin(Math.PI * k) * 18;
-    if (h.word) wordAt(h.word, x, y, 60, 15 * (1 - 0.35 * k), "#fbff86"); else rows(Math.round(x), Math.round(y), 24, 2, "#fbff86");
+  /** Where a word is cut in a limb, and how it lies: along the thigh of one at the back, up the pillar's side for one folded there. */
+  function cutAt(rig, id) {
+    const l = WITNESS.limbs[id], f = rig.limbs[id];
+    if (!l.back) return { x: rig.x + l.side * 24, y: rig.y - 40, a: -Math.PI / 2, w: 24 };
+    const q = solveLimb(rig, id), a = Math.atan2(q.ky - q.hy, q.kx - q.hx);
+    return { x: q.hx + (q.kx - q.hx) * 0.82, y: q.hy + (q.ky - q.hy) * 0.82, a: f.fold > 0.5 ? -Math.PI / 2 : l.side < 0 ? a + Math.PI : a, w: 30 };
+  }
+  /** Where a limb is when a word strikes it: the hand still in the ground, or where the word will be cut. */
+  const limbAt = (f, id) => { const S = f.show, e = live.get(f.id); return S.stuck && S.stuck.limb === id ? { x: S.stuck.x, y: S.stuck.y - 24 } : e && e.rig && e.rig.limbs[id] ? cutAt(e.rig, id) : { x: f.x, y: f.y - 30 }; };
+  /** The words read to it, each cut in the limb it turned to stone. */
+  function cutWords(rig, S, calm) {
+    for (const [id, word] of Object.entries(S.cut || {})) {
+      if (!word || !S.still.includes(id)) continue;
+      const age = S.struck && S.struck.limb === id ? (S.now || 0) - S.struck.at : 9;
+      if (age < 0.35 && !calm) continue; // (once it is up against the pillar)
+      if (WITNESS.limbs[id].back && rig.limbs[id].fold > 0.5) continue; // (a pillar again: those two are behind him)
+      const c = cutAt(rig, id);
+      ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.a); wordAt(word, 0, 0, c.w, 10, GOLD_LIT, 9); ctx.restore();
+    }
+  }
+  /** A word on its way from where it was read to the limb it turns to stone, and the gold it breaks into there. */
+  function wordFlies(f) {
+    const S = f.show, h = S.heard, T = S.now || 0, calm = wantsCalm();
+    if (!calm && h && h.hit && T < h.hit) {
+      const to = limbAt(f, h.limb), k = clamp01((T - h.at) / (h.hit - h.at)), at = (q) => { const e = q * q * (3 - 2 * q); return [h.x + (to.x - h.x) * e, h.y - 24 + (to.y - h.y + 24) * e - Math.sin(Math.PI * q) * 22]; };
+      for (let i = 1; i < 8; i++) { const q = k - i * 0.05; if (q > 0) { const [x, y] = at(q); spark(x + ((i * 5) % 7) - 3, y + ((i * 3) % 5) - 2, i / 8, i < 4 ? 2 : 1); } }
+      const [x, y] = at(k);
+      if (h.word) wordAt(h.word, x, y, 60, 15, "#fbff86"); else rows(Math.round(x), Math.round(y), 24, 2, "#fbff86");
+    }
+    const k = S.struck ? (T - S.struck.at) / 0.45 : 1;
+    if (!calm && k >= 0 && k < 1) { const p = limbAt(f, S.struck.limb); for (let i = 0; i < 16; i++) { const a = i * 0.393 + 0.2, r = (i % 2 ? 30 : 19) * (1 - (1 - k) * (1 - k)); spark(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.8 + k * k * 10, k, k > 0.6 ? 1 : 2); } }
   }
 
   const GOLD = ["#fbff86", "#f9c22b", "#f79617", "#cd683d"], spark = (x, y, k, s = 2) => { ctx.fillStyle = GOLD[Math.min(3, Math.floor(k * 4))]; ctx.fillRect(Math.round(x), Math.round(y), s, s); };
@@ -431,9 +480,11 @@ export function rigDrawer({ ctx, want }) {
     if (DRAWN.witness) ART.trails(now);
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) alicantoFx(z, calm); // (its own three)
     for (const z of v.zones || []) if (!z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
-    for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
+    for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
   }
-  return { foe, thing, fx, marks, eyesOnly, has: hasRig };
+  /** Over the dark: the words on their way to the witness. */
+  const bright = (v) => { for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") wordFlies(f); };
+  return { foe, thing, fx, bright, marks, eyesOnly, has: hasRig };
 }

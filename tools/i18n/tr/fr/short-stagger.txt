@@ -1,0 +1,2 @@
+8f147190 Étourdi ! 1 coup final : 1 carte à réviser.
+d41ef445 Un ennemi affaibli jusqu'à la marque de sa barre de vie demande un coup final : 1 carte à réviser. Un boss en demande un à chaque marque et {0} à la dernière, 1 carte chacun.

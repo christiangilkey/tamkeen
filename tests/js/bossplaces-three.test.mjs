@@ -86,9 +86,12 @@ for (const [id, area] of Object.entries(THREE)) {
   test(`${id}: every attack can be walked out of in there, and nobody leaves the place`, () => {
     for (const o of [TODAY, FULL]) {
       const out = {};
-      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const a = make(area, seed, { ...o, auto: false, jump: false }); toFight(a); tried(a, boss(a), 60, out, { start: seed, reach: 130, cues: !!o.bossIdeas, parts: id === "nasnas" && !!o.bossIdeas }); }
+      const look = (from, to) => { for (let seed = from; seed <= to; seed++) { const a = make(area, seed, { ...o, auto: false, jump: false }); toFight(a); tried(a, boss(a), 60, out, { start: seed, reach: 130, cues: !!o.bossIdeas, parts: id === "nasnas" && !!o.bossIdeas }); } };
+      // (One in twenty may hit. In some 35 tries of a move two hits are chance: Static's bursts hit 1 in 40, measured over 400 rooms,
+      // and which rooms those are changes with anything that draws a random number. So whoever is over is looked at in 40 more rooms.)
+      const over = ([move, r]) => !HARMLESS.has(move) && (r.shut > 1 || r.hit > Math.max(1, r.n * (RINGS.has(move) ? 0.2 : 0.05))), more = (look(1, 8), Object.entries(out).some(over)); if (more) look(9, 48);
       assert.ok(Object.keys(out).length >= 2, Object.keys(out).join());
-      for (const [move, r] of Object.entries(out)) if (!HARMLESS.has(move)) assert.ok(r.shut <= 1 && r.hit <= Math.max(1, r.n * (RINGS.has(move) ? 0.2 : 0.05)), `${move}: ${JSON.stringify(r)}`); // (r.shut: one place in hundreds, as in the area above)
+      for (const [move, r] of Object.entries(out)) if (!HARMLESS.has(move)) assert.ok(r.shut <= (more ? 3 : 1) && r.hit <= Math.max(1, r.n * (RINGS.has(move) ? 0.2 : 0.05)), `${move}: ${JSON.stringify(r)}`); // (r.shut: one place in hundreds, as in the area above)
       const a = make(area, 9, o); toFight(a); const p = a.place, g = boss(a);
       for (let t = 0; t < 50; t += DT) {
         for (const f of a.inst.mine) f.hp = f.max;
@@ -124,12 +127,12 @@ test("the Nasnas's marsh is the same ground twice, the one half the other's mirr
     assert.ok(same > all * 0.99);
   }
 });
-test("a Muffle whose cards are half answered comes along to the road and can be finished there; one still guarded is spoken of", () => {
+test("a Muffle whose cards are half answered comes along to the road and can be finished there; one still buried is spoken of", () => {
   for (const [k, area] of Object.values(THREE).entries()) {
     const a = make(area, 11 + k, { ...FULL, crew: true });
     const mk = (who, o) => { const t = { id: 9500 + a.things.length, kind: "crew_cage", who, x: a.inst.starts.me.x + 30, y: a.inst.starts.me.y, secret: false, need: 5, got: 0, ready: false, done: false, dig: 0, ...o }; a.things.push(t); return t; };
     a.things = a.things.filter((t) => !/^crew_/.test(t.kind));
-    const half = mk("till", { ready: true, got: 2, kept: 2 }), alone = mk("biel", { told: true });
+    const half = mk("till", { ready: true, got: 2, kept: 2 }), alone = mk("biel", { kind: "crew_buried", told: true }); // (a cage nobody watches opens by itself, advcrew.js; one still buried stays)
     const w = thing(a, "waystone"); a.foes.length = 0; goTo(a, { x: w.x, y: w.y + 60 }); assert.equal(run(a, 0.2).find((e) => e.kind === "place-tell").who, "biel");
     const ev = toFight(a); assert.ok(ev.some((e) => e.kind === "place-brought" && e.who === "till"));
     fell(a); goTo(a, thing(a, "way_out")); AB.usePlaceThing(a, thing(a, "way_out").id); run(a, 2);

@@ -458,7 +458,7 @@ export const SECRET_LINES = {
   wash: { near: "Clear water runs over the washing shrine.", open: "The shrine washes the fog away, and leaves a satchel." },
   tide_gates: { near: "Sluice wheels, and a flooded cellar behind a gate. Turn every wheel.", step: "The wheel turns, and the water drops.", open: "The cellar drains: a satchel was waiting behind the gate." },
   plates: { near: "A loose crate, and a stone plate in the floor. Push the crate onto the plate.", wrong: "The crate slides back to where it started.", open: "The plate sinks with a clunk, and a satchel slides out." },
-  word_stones: { near: "Four word stones stand dark round a hollow. Answer a card at each to light it.", open: "All four stones shine: the hollow opens, and a satchel lies in it." },
+  word_stones: { near: "Four word stones stand dark round a hollow. Answer a flashcard at each to light it.", open: "All four stones shine: the hollow opens, and a satchel lies in it." },
   lantern_chain: { near: "A dark lantern on an old chain. Its brothers hang dark across this place: light every one.", open: "The last lantern catches: the chain glows from end to end, and a big chest shows at its heart." },
   portal: { near: "A ring of old stone, with fog turning in its middle. Walk into it.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
   seals: { near: "Four seal stones, and a slab carved with their order. Touch them in that order.", step: "The seal stone lights.", wrong: "That stone isn't next. Look at the slab and try another.", open: "All four seals are lit. Stone grinds, and the vault's door stands open." },

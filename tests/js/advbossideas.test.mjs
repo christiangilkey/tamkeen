@@ -7,7 +7,7 @@ import * as CB from "../../web/js/game/crowdbattle.js";
 import * as FM from "../../web/js/game/advfoemoves.js";
 import { CHOOSE, FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
-import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
+import { FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
 import { silatDrawer } from "../../web/js/game/advboss-silat-draw.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
@@ -108,7 +108,6 @@ test("on, every guardian's attacks can be walked out of, with no jump", () => {
       assert.ok(t.hit <= Math.max(2, t.n * 0.3), `${area} ${id}: struck ${t.hit} of ${t.n}`); // (rolling rings have one narrow way, and few are seen)
     }
   }
-  assert.ok(FAIR_GAP >= 40);
 });
 
 test("she turns into you, asks no card, and sends back the attack you use most", () => {
@@ -207,4 +206,12 @@ test("the screen tells what the player can see: its window, less the buttons, th
   const src = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8"), from = src.indexOf("function makeHud("), hud = src.slice(from, src.indexOf("\n}\n", from)).replace(/\/\/.*$/gm, "");
   assert.equal(spawnSync(process.execPath, ["--check", "--input-type=module"], { input: src }).status, 0, "the file can be read by the browser at all");
   assert.match(hud, /a\.seeing = /); assert.doesNotMatch(hud, /\bnet\b[.\s]/);
+});
+
+test("stunned, the Si'lat loses your shape: she turns into you again once she is up", () => {
+  const { a, f } = silat(4, "you", 1, { finish: true }); assert.equal(f.show.silat, "you"); a.points = -1e9;
+  for (let k = 0; k < 60 && !f.worn; k++) AB.hurtFoe(a, f, f.max * 0.1, a.fired); assert.ok(f.worn);
+  const step = (s, till) => { for (let t = 0; t < s && !till(); t += 1 / 30) { for (const c of a.inst.mine) c.hp = c.max; AB.step(a, 1 / 30); } };
+  f.worn.until = a.inst.time; step(2, () => !f.worn && f.upAt == null); assert.equal(f.show.silat, "turn"); assert.ok(f.show.t < 0.1);
+  step(3, () => f.show.silat === "you"); assert.equal(f.show.silat, "you"); assert.equal(f.act, null, "no attack out of the turn");
 });

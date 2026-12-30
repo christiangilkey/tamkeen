@@ -25,7 +25,7 @@ b880e1e6 Acendendo os potes
 6434af38 A grande estante de potes está no andar de cima.
 c5524d27 Acender os potes · {0} cartões
 9b4f0dbb O escudo está ativo: responda {0} cartões para acender os potes.
-030bc5eb Os potes: {0} de {1} cartões
+3c70337a Os potes: {0} de {1} cartões
 799d1462 Os potes {0}/{1}
 f9422334 Todos os potes brilham, e a estante está se mexendo.
 211246cc Encontre a grande estante de potes
@@ -47,7 +47,7 @@ d4807fbf De onde você parou
 0f49b295 Abrindo os olhos de pedra
 50ee5462 Abrir os olhos · {0} cartões
 d66e5314 O escudo está ativo: responda {0} cartões para abrir os olhos de pedra.
-664c9828 Os olhos: {0} de {1} cartões
+fb46b426 Os olhos: {0} de {1} cartões
 0800451a Os olhos {0}/{1}
 b19588de A figura de pedra está no andar de cima.
 8920b374 Todos os olhos estão abertos. A figura se levanta e vai embora.
@@ -65,7 +65,7 @@ b27763c6 Para o pátio dela!
 5cbce2c5 A cachoeira congelada está no andar de cima.
 56250592 Quebrar o gelo · {0} cartões
 97c0472b O escudo está ativo: responda {0} cartões para quebrar o gelo.
-ac33f947 O gelo: {0} de {1} cartões
+86f96370 O gelo: {0} de {1} cartões
 fb180deb O gelo {0}/{1}
 19257654 O gelo se partiu. Há uma entrada atrás dele.
 f7650be5 Encontre a cachoeira congelada
@@ -80,7 +80,7 @@ aee5bfde Pilar de gelo
 93ebd022 Acendendo as lanternas de Hollin
 1caca5ff Acender as lanternas · {0} cartões
 309f468f O escudo está ativo: responda {0} cartões para acender as lanternas.
-4da0475f As lanternas: {0} de {1} cartões
+a270a3f8 As lanternas: {0} de {1} cartões
 62c83855 As lanternas {0}/{1}
 147dceed As lanternas estão acesas. Hollin já vai partir.
 dc2bdcd3 Encontre a carroça de Hollin
@@ -90,7 +90,7 @@ d283d067 Subir na carroça
 eb97af83 Dissipando a névoa
 f15b3d50 Dissipar a névoa · {0} cartões
 a65738ef O escudo está ativo: responda {0} cartões para dissipar a névoa.
-f7c1c2ae A névoa: {0} de {1} cartões
+744bc7b6 A névoa: {0} de {1} cartões
 d230bd9a A névoa {0}/{1}
 56090129 A névoa saiu dos últimos degraus.
 b4681aeb Encontre os últimos degraus

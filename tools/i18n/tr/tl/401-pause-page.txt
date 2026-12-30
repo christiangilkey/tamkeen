@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Mag-tap o mag-drag para lumakad.
+292ea629	Lumakad gamit ang kaliwang stick o ang D-pad.
+b223d7fb	Lumakad gamit ang W A S D o ang mga arrow key, o mag-click kung saan pupunta.
+09b55b91	Dagdag na card: basahin ang salita sa pangungusap.
+57f3c959	Pahiwatig sa laban
+251d9978	Pahiwatig sa lugar na ito
+a60cd3ed	Ang lupa rito

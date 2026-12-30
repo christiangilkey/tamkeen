@@ -170,7 +170,7 @@ da5bd307	Umupo sa mga mangkok
 31c6e4fe	Nakataas ang kalasag: sumagot ng isang card para buksan ang malaking baul.
 04316324	Nakataas ang kalasag: sumagot ng isang card para basagin ang selyo ng silid-yaman.
 33ac6ff3	Nakataas ang kalasag: sumagot ng isang card sa dambana ng salita.
-aa828649	Nakataas ang kalasag: basahin sa kanya ang mga salita.
+bd22413b	Nakataas ang kalasag habang nagbabasa ka.
 f8720593	Sumagot ng {0} card, at sa iyo na.
 d3fba343	Puwesto: sumagot ng {0} card
 0384d608	Puwesto: {0} sa {1}
@@ -591,7 +591,7 @@ bf1f8471	Binibiyak ang dakilang geode
 6cc301cf	Nasa palapag sa itaas ang dakilang geode.
 a51025e6	Biyakin ang dakilang geode · {0} card
 a5b42f86	Nakataas ang kalasag: sumagot ng {0} card para biyakin ang geode.
-10093e64	Ang geode: {0} sa {1} card
+ddc9e8d9	Ang geode: {0} sa {1} card
 010c5dcd	Geode {0}/{1}
 19043818	Biyak na ang geode.
 c2153db2	Hanapin ang dakilang geode
@@ -608,7 +608,7 @@ abb3165a	Sariwang hangin. Dalawang daan.
 0414c170	Nasa palapag sa itaas ang dakilang ilawan.
 e24be1b7	Sindihan ang dakilang ilawan · {0} card
 19f620d8	Nakataas ang kalasag: sumagot ng {0} card para sindihan ang ilawan.
-1593fd44	Ilawan: {0} sa {1} card
+88ed8417	Ilawan: {0} sa {1} card
 cb7f93fa	Ilawan {0}/{1}
 8eaf6eb6	Sindi na ang ilawan.
 3f1a81b6	Hanapin ang dakilang ilawan
@@ -625,7 +625,7 @@ af39d1fb	Ang daan sa lawang-bundok
 d4598125	Nasa palapag sa itaas ang kalahating arko.
 269fcce1	Tumawag sa hamog · {0} card
 3b3d2e74	Nakataas ang kalasag: sumagot ng {0} card para tumawag sa hamog.
-e771cdf1	Kalahating arko: {0} sa {1} card
+9cb8fbc0	Kalahating arko: {0} sa {1} card
 4e7c5789	Kalahating arko {0}/{1}
 d829bc7b	May sumagot.
 64f43fcd	Hanapin ang kalahating arko
@@ -642,7 +642,7 @@ ae58d3a9	Pinatutunog ang kampana ng tubig
 e816950b	Nasa palapag sa itaas ang kampana ng tubig.
 4374564a	Patunugin ang kampana ng tubig · {0} card
 6fbdbba7	Nakataas ang kalasag: sumagot ng {0} card para patunugin ang kampana.
-52922e24	Kampana ng tubig: {0} sa {1} card
+c5b8ca0a	Kampana ng tubig: {0} sa {1} card
 a066c127	Kampana ng tubig {0}/{1}
 38f124b8	Narinig ng dagat ang kampana.
 ced7cd48	Hanapin ang kampana ng tubig
@@ -659,7 +659,7 @@ b3e547d3	Lupa na ulit. Tuloy ang daan.
 9f5834d3	Nasa palapag sa itaas ang bunganga ng bulkan.
 d9b32212	Palamigin ang lava · {0} card
 84df0588	Nakataas ang kalasag: sumagot ng {0} card para palamigin ang lava.
-73c97ec9	Tulay: {0} sa {1} card
+ccfa5542	Tulay: {0} sa {1} card
 48c816e3	Tulay {0}/{1}
 3afc0abd	Matibay na ang tulay.
 df85538f	Hanapin ang bunganga
@@ -676,7 +676,7 @@ d3983489	Patay na ang apoy niya, at tumigas ang lava. Lumakad palabas.
 70b5e3d6	Nasa palapag sa itaas ang bumubulong na hagdan.
 be138818	Makinig sa hagdan · {0} card
 415d3a5e	Nakataas ang kalasag: sumagot ng {0} card para marinig ang nasa ibaba.
-9b0176cf	Hagdan: {0} sa {1} card
+0b114666	Hagdan: {0} sa {1} card
 f6043cce	Hagdan {0}/{1}
 38cb871f	Kilala ka na ng mga bulong.
 d93df484	Hanapin ang bumubulong na hagdan
@@ -693,7 +693,7 @@ bc6082b7	Itinataas ang tarangkahan
 01faef34	Nasa palapag sa itaas ang tarangkahan ng bakuran.
 3ce053a6	Itaas ang tarangkahan · {0} card
 714f245c	Nakataas ang kalasag: sumagot ng {0} card para itaas ang tarangkahan.
-0292c13b	Tarangkahan: {0} sa {1} card
+0a0f8d5c	Tarangkahan: {0} sa {1} card
 f66ac939	Tarangkahan {0}/{1}
 c0a981a2	Nakataas na ang tarangkahan.
 6457cc43	Hanapin ang tarangkahan ng bakuran
@@ -710,7 +710,7 @@ ae5aae0f	Tahimik na sa wakas. Tuloy ang daan.
 f75d2eb1	Nasa palapag sa itaas ang boses.
 29268f4a	Sundan ang boses · {0} card
 071eae51	Nakataas ang kalasag: sumagot ng {0} card para sundan ang boses.
-53464b96	Boses: {0} sa {1} card
+7b7640a3	Boses: {0} sa {1} card
 9ee303b6	Boses {0}/{1}
 b1e56da0	Malapit na ang boses.
 9d57161b	Hanapin kung saan galing ang boses
@@ -727,7 +727,7 @@ fa76478b	Niluluwagan ang preno
 3278e584	Nasa palapag sa itaas ang lumang kariton ng mina.
 d90b23ac	Luwagan ang preno · {0} card
 d3f36f0a	Nakataas ang kalasag: sumagot ng {0} card para luwagan ang preno.
-6d2fd62b	Preno: {0} sa {1} card
+e5da67ed	Preno: {0} sa {1} card
 c72578ed	Preno {0}/{1}
 aa9f9e53	Bitaw na ang preno.
 cb974bd2	Hanapin ang lumang kariton ng mina

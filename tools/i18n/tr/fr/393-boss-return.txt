@@ -25,7 +25,7 @@ b880e1e6 Allumage des bocaux
 6434af38 La grande étagère à bocaux est à l'étage du dessus.
 c5524d27 Allumer les bocaux · {0} cartes
 9b4f0dbb Bouclier levé : réponds à {0} cartes pour allumer les bocaux.
-030bc5eb Les bocaux : {0} cartes sur {1}
+3c70337a Les bocaux : {0} cartes sur {1}
 799d1462 Les bocaux {0}/{1}
 f9422334 Tous les bocaux brillent, et l'étagère bouge.
 211246cc Trouve la grande étagère à bocaux
@@ -47,7 +47,7 @@ d4807fbf Là où tu t'es arrêté
 0f49b295 Ouvrir les yeux de pierre
 50ee5462 Ouvrir les yeux · {0} cartes
 d66e5314 Bouclier levé : réponds à {0} cartes pour ouvrir les yeux de pierre.
-664c9828 Les yeux : {0} cartes sur {1}
+fb46b426 Les yeux : {0} cartes sur {1}
 0800451a Les yeux {0}/{1}
 b19588de La statue de pierre est à l'étage du dessus.
 8920b374 Tous les yeux sont ouverts. La statue se lève et s'en va.
@@ -65,7 +65,7 @@ b27763c6 Dans sa cour !
 5cbce2c5 La cascade gelée est à l'étage du dessus.
 56250592 Briser la glace · {0} cartes
 97c0472b Bouclier levé : réponds à {0} cartes pour briser la glace.
-ac33f947 La glace : {0} cartes sur {1}
+86f96370 La glace : {0} cartes sur {1}
 fb180deb La glace {0}/{1}
 19257654 La glace a cédé. Il y a un passage derrière.
 f7650be5 Trouve la cascade gelée
@@ -80,7 +80,7 @@ aee5bfde Pilier de glace
 93ebd022 Allumage des lanternes de Hollin
 1caca5ff Allumer les lanternes · {0} cartes
 309f468f Bouclier levé : réponds à {0} cartes pour allumer les lanternes.
-4da0475f Les lanternes : {0} cartes sur {1}
+a270a3f8 Les lanternes : {0} cartes sur {1}
 62c83855 Les lanternes {0}/{1}
 147dceed Les lanternes brillent. Hollin est sur le départ.
 dc2bdcd3 Trouve le chariot de Hollin
@@ -90,7 +90,7 @@ d283d067 Monter à bord
 eb97af83 Lever le brouillard
 f15b3d50 Lever le brouillard · {0} cartes
 a65738ef Bouclier levé : réponds à {0} cartes pour lever le brouillard.
-f7c1c2ae Le brouillard : {0} cartes sur {1}
+744bc7b6 Le brouillard : {0} cartes sur {1}
 d230bd9a Le brouillard {0}/{1}
 56090129 Le brouillard a quitté les dernières marches.
 b4681aeb Trouve les dernières marches

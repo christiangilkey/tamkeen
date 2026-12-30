@@ -1,0 +1,2 @@
+8f147190 Stordito! 1 colpo finale: 1 scheda di studio.
+d41ef445 Un nemico sfinito fino al segno sulla barra della vita ha bisogno di un colpo finale: 1 scheda di studio. Un boss ne richiede uno a ogni segno e {0} all'ultimo, 1 scheda ciascuno.

@@ -119,7 +119,7 @@ export const PLACES = {
     way: {
       look: "geode", solid: 4, light: 104, clear: "geode_chamber",
       title: "Cracking the great geode", away: "The great geode is on the floor above.",
-      wake: "Crack the great geode · {0} cards", wake1: "Crack the great geode · 1 card", shield: "The shield is up: answer {0} cards to crack the geode.", shield1: "The shield is up: answer a card to crack the geode.", count: "The geode: {0} of {1} cards",
+      wake: "Crack the great geode · {0} cards", wake1: "Crack the great geode · 1 card", shield: "The shield is up: answer {0} flashcards to crack the geode.", shield1: "The shield is up: answer a flashcard to crack the geode.", count: "The geode: {0} of {1} flashcards",
       line: "The geode {0}/{1}", open: "The geode is cracked.", find: "Find the great geode",
       tell: "The floor is thin here. Once you fall, there is no way back up.", tellChests: "The floor is thin here. Once you fall, there is no way back up: open your chests first.",
       ready: "Jump in when you're ready.", go: "Jump in",
@@ -138,7 +138,7 @@ export const PLACES = {
     way: {
       look: "lamp", solid: 2, light: 0,
       title: "Lighting the great lamp", away: "The great lamp is on the floor above.",
-      wake: "Light the great lamp · {0} cards", wake1: "Light the great lamp · 1 card", shield: "The shield is up: answer {0} cards to light the lamp.", shield1: "The shield is up: answer a card to light the lamp.", count: "The lamp: {0} of {1} cards",
+      wake: "Light the great lamp · {0} cards", wake1: "Light the great lamp · 1 card", shield: "The shield is up: answer {0} flashcards to light the lamp.", shield1: "The shield is up: answer a flashcard to light the lamp.", count: "The lamp: {0} of {1} flashcards",
       line: "The lamp {0}/{1}", open: "The lamp is lit.", find: "Find the great lamp",
       tell: "The lamp pulls in whoever lights it. It won't let you out the way you came.", tellChests: "The lamp pulls in whoever lights it. It won't let you out the way you came: open your chests first.",
       woke: "The smoke has hold of you!",
@@ -154,7 +154,7 @@ export const PLACES = {
     way: {
       look: "half_arch", wide: 34, solid: [[-3, 0], [1, 0], [2, 0], [3, 0]], light: 0,
       title: "Calling into the fog", away: "The half arch is on the floor above.",
-      wake: "Call into the fog · {0} cards", wake1: "Call into the fog · 1 card", shield: "The shield is up: answer {0} cards to call into the fog.", shield1: "The shield is up: answer a card to call into the fog.", count: "The half arch: {0} of {1} cards",
+      wake: "Call into the fog · {0} cards", wake1: "Call into the fog · 1 card", shield: "The shield is up: answer {0} flashcards to call into the fog.", shield1: "The shield is up: answer a flashcard to call into the fog.", count: "The half arch: {0} of {1} flashcards",
       line: "The half arch {0}/{1}", open: "Something has answered.", find: "Find the half arch",
       tell: "The fog is listening here. If it answers, it closes behind you.", tellChests: "The fog is listening here. If it answers, it closes behind you: open your chests first.",
       woke: "The fog is closing in!",
@@ -171,7 +171,7 @@ export const PLACES = {
     way: {
       look: "tide_bell", wide: 42, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0, at: "sea",
       title: "Ringing the tide bell", away: "The tide bell is on the floor above.",
-      wake: "Ring the tide bell · {0} cards", wake1: "Ring the tide bell · 1 card", shield: "The shield is up: answer {0} cards to ring the bell.", shield1: "The shield is up: answer a card to ring the bell.", count: "The tide bell: {0} of {1} cards",
+      wake: "Ring the tide bell · {0} cards", wake1: "Ring the tide bell · 1 card", shield: "The shield is up: answer {0} flashcards to ring the bell.", shield1: "The shield is up: answer a flashcard to ring the bell.", count: "The tide bell: {0} of {1} flashcards",
       line: "The tide bell {0}/{1}", open: "The sea has heard the bell.", find: "Find the tide bell",
       tell: "The bell sends the sea away, but not for long. It comes back behind you.", tellChests: "The bell sends the sea away, but not for long. It comes back behind you: open your chests first.",
       ready: "Run down when you're ready.", go: "Run down",
@@ -192,7 +192,7 @@ Object.assign(PLACES, {
     way: {
       look: "crater", solid: 0, light: 90, at: "lava",
       title: "Cooling the lava", away: "The crater is on the floor above.",
-      wake: "Cool the lava · {0} cards", wake1: "Cool the lava · 1 card", shield: "The shield is up: answer {0} cards to cool the lava.", shield1: "The shield is up: answer a card to cool the lava.", count: "The bridge: {0} of {1} cards",
+      wake: "Cool the lava · {0} cards", wake1: "Cool the lava · 1 card", shield: "The shield is up: answer {0} flashcards to cool the lava.", shield1: "The shield is up: answer a flashcard to cool the lava.", count: "The bridge: {0} of {1} flashcards",
       line: "The bridge {0}/{1}", open: "The bridge will hold.", find: "Find the crater",
       tell: "A bridge of cooled lava bears you once. It melts again behind you.", tellChests: "A bridge of cooled lava bears you once. It melts again behind you: open your chests first.",
       ready: "Walk over the bridge when you're ready.", go: "Walk over",
@@ -210,7 +210,7 @@ Object.assign(PLACES, {
     way: {
       look: "stair", room: [3, 4], solid: [[-3, 0], [3, 0], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1], [-3, -2], [-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2], [3, -2], [-3, -3], [-2, -3], [-1, -3], [0, -3], [1, -3], [2, -3], [3, -3], [-3, -4], [-2, -4], [-1, -4], [0, -4], [1, -4], [2, -4], [3, -4]], light: 70,
       title: "Listening at the stair", away: "The whispering stair is on the floor above.",
-      wake: "Listen at the stair · {0} cards", wake1: "Listen at the stair · 1 card", shield: "The shield is up: answer {0} cards to hear what is down there.", shield1: "The shield is up: answer a card to hear what is down there.", count: "The stair: {0} of {1} cards",
+      wake: "Listen at the stair · {0} cards", wake1: "Listen at the stair · 1 card", shield: "The shield is up: answer {0} flashcards to hear what is down there.", shield1: "The shield is up: answer a flashcard to hear what is down there.", count: "The stair: {0} of {1} flashcards",
       line: "The stair {0}/{1}", open: "The whispers know you now.", find: "Find the whispering stair",
       tell: "The whispers say: come down. They don't say anything about coming back up.", tellChests: "The whispers say: come down. They don't say anything about coming back up: open your chests first.",
       ready: "Go down when you're ready.", go: "Go down",
@@ -227,7 +227,7 @@ Object.assign(PLACES, {
     way: {
       look: "fort_gate", room: [4, 2], solid: [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], light: 60,
       title: "Winding up the gate", away: "The yard gate is on the floor above.",
-      wake: "Wind up the gate · {0} cards", wake1: "Wind up the gate · 1 card", shield: "The shield is up: answer {0} cards to wind up the gate.", shield1: "The shield is up: answer a card to wind up the gate.", count: "The gate: {0} of {1} cards",
+      wake: "Wind up the gate · {0} cards", wake1: "Wind up the gate · 1 card", shield: "The shield is up: answer {0} flashcards to wind up the gate.", shield1: "The shield is up: answer a flashcard to wind up the gate.", count: "The gate: {0} of {1} flashcards",
       line: "The gate {0}/{1}", open: "The gate is up.", find: "Find the yard gate",
       tell: "The rope on this gate is worn through. Once it drops, it stays down.", tellChests: "The rope on this gate is worn through. Once it drops, it stays down: open your chests first.",
       ready: "Go through when you're ready.", go: "Go through",
@@ -247,7 +247,7 @@ Object.assign(PLACES, {
     way: {
       look: "calling_trees", room: [4, 2], solid: [[-3, 0], [-2, 0], [2, 0], [3, 0]], light: 0,
       title: "Following the voice", away: "The voice is on the floor above.",
-      wake: "Follow the voice · {0} cards", wake1: "Follow the voice · 1 card", shield: "The shield is up: answer {0} cards to follow the voice.", shield1: "The shield is up: answer a card to follow the voice.", count: "The voice: {0} of {1} cards",
+      wake: "Follow the voice · {0} cards", wake1: "Follow the voice · 1 card", shield: "The shield is up: answer {0} flashcards to follow the voice.", shield1: "The shield is up: answer a flashcard to follow the voice.", count: "The voice: {0} of {1} flashcards",
       line: "The voice {0}/{1}", open: "The voice is close now.", find: "Find where the voice comes from",
       tell: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows.", tellChests: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows: open your chests first.",
       ready: "Follow it when you're ready.", go: "Follow the voice",
@@ -265,7 +265,7 @@ Object.assign(PLACES, {
     way: {
       look: "mine_tunnel", room: [3, 4], solid: [[0, 0], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1]], light: 90,
       title: "Loosening the brake", away: "The old mine cart is on the floor above.",
-      wake: "Loosen the brake · {0} cards", wake1: "Loosen the brake · 1 card", shield: "The shield is up: answer {0} cards to loosen the brake.", shield1: "The shield is up: answer a card to loosen the brake.", count: "The brake: {0} of {1} cards",
+      wake: "Loosen the brake · {0} cards", wake1: "Loosen the brake · 1 card", shield: "The shield is up: answer {0} flashcards to loosen the brake.", shield1: "The shield is up: answer a flashcard to loosen the brake.", count: "The brake: {0} of {1} flashcards",
       line: "The brake {0}/{1}", open: "The brake is off.", find: "Find the old mine cart",
       tell: "This cart runs one way only, to a room that is gone from every map.", tellChests: "This cart runs one way only, to a room that is gone from every map: open your chests first.",
       ready: "Climb in when you're ready.", go: "Climb in",
@@ -287,7 +287,7 @@ Object.assign(PLACES, {
     way: {
       look: "jar_shelf", room: [4, 2], solid: [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], light: 90, clear: "reading_hall",
       title: "Lighting the jars", away: "The great jar shelf is on the floor above.",
-      wake: "Light the jars · {0} cards", wake1: "Light the jars · 1 card", shield: "The shield is up: answer {0} cards to light the jars.", shield1: "The shield is up: answer a card to light the jars.", count: "The jars: {0} of {1} cards",
+      wake: "Light the jars · {0} cards", wake1: "Light the jars · 1 card", shield: "The shield is up: answer {0} flashcards to light the jars.", shield1: "The shield is up: answer a flashcard to light the jars.", count: "The jars: {0} of {1} flashcards",
       line: "The jars {0}/{1}", open: "Every jar is lit, and the shelf is moving.", find: "Find the great jar shelf",
       tell: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in.", tellChests: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
       ready: "Walk in when you're ready.", go: "Walk in",
@@ -308,7 +308,7 @@ Object.assign(PLACES, {
     way: {
       look: "stone_eyes", at: "statue", wide: 40, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0,
       title: "Opening the stone eyes", away: "The stone figure is on the floor above.",
-      wake: "Open the eyes · {0} cards", wake1: "Open the eyes · 1 card", shield: "The shield is up: answer {0} cards to open the stone eyes.", shield1: "The shield is up: answer a card to open the stone eyes.", count: "The eyes: {0} of {1} cards",
+      wake: "Open the eyes · {0} cards", wake1: "Open the eyes · 1 card", shield: "The shield is up: answer {0} flashcards to open the stone eyes.", shield1: "The shield is up: answer a flashcard to open the stone eyes.", count: "The eyes: {0} of {1} flashcards",
       line: "The eyes {0}/{1}", open: "Every eye is open. The figure gets up and walks away.", find: "Find the stone figure",
       tell: "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there.", tellChests: "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there: open your chests first.",
       ready: "Follow it when you're ready!", go: "Follow it",
@@ -328,7 +328,7 @@ Object.assign(PLACES, {
     way: {
       look: "ice_fall", room: [3, 5], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]], light: 0, clear: "pass_marker",
       title: "Cracking the frozen waterfall", away: "The frozen waterfall is on the floor above.",
-      wake: "Crack the ice · {0} cards", wake1: "Crack the ice · 1 card", shield: "The shield is up: answer {0} cards to crack the ice.", shield1: "The shield is up: answer a card to crack the ice.", count: "The ice: {0} of {1} cards",
+      wake: "Crack the ice · {0} cards", wake1: "Crack the ice · 1 card", shield: "The shield is up: answer {0} flashcards to crack the ice.", shield1: "The shield is up: answer a flashcard to crack the ice.", count: "The ice: {0} of {1} flashcards",
       line: "The ice {0}/{1}", open: "The ice has broken. There's a way in behind it.", find: "Find the frozen waterfall",
       tell: "Something swims behind this ice. Whoever goes in can't come back the same way.", tellChests: "Something swims behind this ice. Whoever goes in can't come back the same way: open your chests first.",
       ready: "Walk in when you're ready.", go: "Walk in",
@@ -363,7 +363,7 @@ export const CALM = {
     area: "market", ends: 2.7, enter: "ride", arena: {}, road: {}, out: { dark: "#c7dcd0" },
     way: {
       look: "hollin_wagon", room: [3, 3], solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "hollin_wagon",
-      title: "Lighting Hollin's lanterns", wake: "Light the lanterns · {0} cards", wake1: "Light the lanterns · 1 card", shield: "The shield is up: answer {0} cards to light the lanterns.", shield1: "The shield is up: answer a card to light the lanterns.", count: "The lanterns: {0} of {1} cards",
+      title: "Lighting Hollin's lanterns", wake: "Light the lanterns · {0} cards", wake1: "Light the lanterns · 1 card", shield: "The shield is up: answer {0} flashcards to light the lanterns.", shield1: "The shield is up: answer a flashcard to light the lanterns.", count: "The lanterns: {0} of {1} flashcards",
       line: "The lanterns {0}/{1}", open: "The lanterns are lit. Hollin is ready to go.", find: "Find Hollin's wagon",
       tell: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.", tellChests: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
       ready: "Climb on when you're ready.", go: "Climb on",
@@ -374,7 +374,7 @@ export const CALM = {
     area: "steps", ends: 2.6, enter: "upsteps", climbs: 34, walks: 1.5, arena: {}, road: {}, out: { dark: "#ffffff" },
     way: {
       look: "last_steps", room: [3, 4], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "fog_view",
-      title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} cards to lift the fog.", shield1: "The shield is up: answer a card to lift the fog.", count: "The fog: {0} of {1} cards",
+      title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} flashcards to lift the fog.", shield1: "The shield is up: answer a flashcard to lift the fog.", count: "The fog: {0} of {1} flashcards",
       line: "The fog {0}/{1}", open: "The fog has lifted off the last steps.", find: "Find the last steps",
       tell: "The last steps lie deep in fog. Your words lift it.", tellChests: "The last steps lie deep in fog. Your words lift it.",
       ready: "Climb up when you're ready.", go: "Climb the steps",
@@ -1446,9 +1446,9 @@ function raise(a, events) {
   const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach });
   if (!s) { p.stair = null; oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
   p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99 };
-  const line = s.y / T - ICE.straight(s), over = ICE.shut(s).filter(([, y]) => y === line - 1 || y === line - 2); // (the light takes it over these two rows: no water there either)
-  const wet = [...ICE.walked(s), ...over].filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, "snow"]);
-  if (wet.length) { change(a, wet); events.push(repaint(m)); }
+  const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, "snow"]);
+  p.stair.wet = wet;
+  if (p.stair.st === "up") layGround(a, events); // (else once the steps lie over it: its snow would show before them)
   map.propTiles = map.propTiles.slice();
   for (const [x, y] of ICE.walked(s)) map.propTiles[y * cols + x] = null;
   for (const [x, y] of ICE.shut(s)) if (!map.propTiles[y * cols + x]) map.propTiles[y * cols + x] = "pillar"; // (nothing is drawn for it but the stair)
@@ -1456,8 +1456,9 @@ function raise(a, events) {
   for (const d of [...a.drops, ...a.things]) if (!d.gone && ICE.under(s, d, 2)) { d.x = s.x + (((k % 5) - 2) * 15); d.y = s.y + 14 + Math.floor(k / 5) * 10; k += 1; } // (what lay there lies before its foot now)
   a.things.push({ id: ++a.seq, kind: "way_out", look: "ice_stairs", x: s.x, y: s.y - 4, from, at: a.inst.time });
   if (p.stair.st === "up") events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
-  else events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
 }
+/** The floor under the staircase where there was water or wall. */
+function layGround(a, events) { const s = a.place.stair, wet = s.wet || []; s.wet = null; if (wet.length) { change(a, wet); events.push(repaint(me(a))); } }
 /** What is worth having and still lies in his room: "letters", "chest", or a Muffle's id. */
 function leftHere(a) {
   const p = a.place, here = (q) => q.y > p.ya * T && q.y < (p.ya + p.row.arena.rows) * T;
@@ -1480,9 +1481,10 @@ function stairTick(a, h, events, api) {
   if (s.st === "rises") {
     const was = s.t; s.t += h;
     for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
+    if (was < ICE.RISES.roof && s.t >= ICE.RISES.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
     if (was < ICE.RISES.glint && s.t >= ICE.RISES.glint) events.push({ kind: "place-glint", x: s.x, y: s.top });
     if (s.t < ICE.RISES.ends) return true;
-    s.st = "up"; s.at = a.inst.time;
+    s.st = "up"; s.at = a.inst.time; layGround(a, events);
     events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
     return false;
   }
@@ -1497,7 +1499,14 @@ function stairTick(a, h, events, api) {
   return true;
 }
 /** A saved run is put back: a staircase that was rising stands; the sea has parted. */
-export function settled(a) { const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; } const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
+export function settled(a) {
+  const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; }
+  const s = a.place && a.place.stair;
+  if (s && s.n && s.n !== (s.y - s.top) / ICE.ICE.step) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
+    a.things = a.things.filter((t) => t.look !== "ice_stairs"); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
+  }
+  if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }
+}
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
@@ -1511,7 +1520,6 @@ function comeOut(a, api, events) {
   a.hazard = null; // (open air)
   cross(a, down({ x: p.road.land.x, y: p.road.land.y + 6 }, p.yr), api);
   a.things.push({ id: ++a.seq, kind: "road_hole", look: p.row.road.from, ...down(p.road.hole, p.yr) }, { id: ++a.seq, kind: "rest_fire", ...down(p.road.fire, p.yr) });
-  if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", look: p.row.road.from, ...down(p.road.shop, p.yr) });
   doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
   if (sealed) { const q = at[doors.length]; a.things.push({ id: ++a.seq, kind: "sealed_door", x: q.x, y: q.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label }); }
   a.roadsUp = doors.length > 0; // (only the sealed door: "Walk on" is offered beside it, as ever)

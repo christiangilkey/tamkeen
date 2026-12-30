@@ -9,10 +9,13 @@
 /** Half the way through a ring at `r` px from its middle, as an angle: gap / 2 px along the circle, as the rule counts it. */
 export const gapHalf = (gap, r) => (gap > 0 ? Math.min(Math.PI, gap / 2 / Math.max(r, 1)) : 0);
 
+/** From how far out there is any ground a ring strikes: closer to the middle its way through goes all the way round. */
+export const solidFrom = (gap) => (gap > 0 ? gap / 2 / Math.PI : 0);
+
 /** A ring attack's edges, nearer the middle first (one that closes inwards starts at its outer end). */
 export const ringEdges = (z) => ({ inner: Math.max(0, Math.min(z.r0, z.r1)), outer: Math.max(z.r0, z.r1) });
 
-const STEPS = 8;
+const STEPS = 40; // (a wide bite curls round close to the middle)
 /** The two sides of the way through, each from the inner edge out: lists of [x, y]. */
 export function gapSides(z, inner = ringEdges(z).inner, outer = ringEdges(z).outer) {
   const side = (way) => Array.from({ length: STEPS + 1 }, (_, i) => {
@@ -24,7 +27,7 @@ export function gapSides(z, inner = ringEdges(z).inner, outer = ringEdges(z).out
 
 /** Put the ground a ring rolls over on `ctx`'s path: the whole band, less the way through when it has one. */
 export function ringPath(ctx, z) {
-  const { inner, outer } = ringEdges(z), full = Math.PI * 2;
+  const { inner: in0, outer } = ringEdges(z), inner = Math.max(in0, Math.min(outer, solidFrom(z.gap))), full = Math.PI * 2;
   if (!(z.gap > 0)) { // no way through: two whole circles (one line from the gap's place to itself drew a seam across)
     ctx.moveTo(z.x + outer, z.y); ctx.arc(z.x, z.y, outer, 0, full);
     if (inner > 0) { ctx.moveTo(z.x + inner, z.y); ctx.arc(z.x, z.y, inner, 0, full, true); }

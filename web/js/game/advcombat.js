@@ -10,18 +10,21 @@
 //     marked right or wrong the same blow lands and never misses. Only this pays what a beaten foe pays.
 //   - Left alone for FIN.wornS seconds it gets its breath back (FIN.breath of its health) and fights on.
 //   - The other worn-down foes close by (FIN.group px) go down with it, on the same card.
-//   - A guardian is worn down several times (FIN.breaks: shares of its health), each asking a few finishing blows. Each
+//   - A guardian is worn down several times (FIN.breaks: shares of its health): the first ones ask one finishing blow, the last a few. Each
 //     blow is a press of its own and one card (Chris, 2026-12-29: "no move should be more than one card ever"): the hand is
 //     back between them and the guardian stays down, its time to get its breath back beginning anew with every blow. A blow
 //     that landed is kept if it does get up. Between its breaks it fights on, no weaker.
 // So a foe can never be beaten without a card, however hard it is hit and whatever hits it (a trap, fire, a Muffle).
 //
 // No screen code, and no import of advbattle.js (which calls these with `kit`, its own functions: beaten, use).
+import { STUN } from "./advstun.js";
 
 /** The numbers, tuned by tools/game_sim/adventure-run-sim.mjs --real --finishers --study (--fin group=0,... to try one). */
 export const FIN = {
   worn: 0.2,          // the worn line: this share of its health
-  wornS: 10,          // s it stays worn down before it gets its breath back
+  // (Chris, 2026-12-29: "when bosses stagger, they stagger for far too long". It was 10; 6 is a walk up from across a boss's
+  // room at the slowest creature's pace, measured: tools/game_sim/stagger-walk.mjs)
+  wornS: 6,           // s it stays worn down before it gets its breath back
   breath: 0.5,        // ...and the health it has then
   group: 80,          // px: other worn-down foes this near the one finished go with it (0: each foe its own card)
   heavyCard: false,   // (a held attack asks a card too: one of the options measured)
@@ -32,8 +35,9 @@ export const FIN = {
   breaks: [0.75, 0.5, 0.25, 0], // a guardian is worn down at these shares of its health
   // The cards that free attacks take out of a run, asked for here instead (the owner, 2026-12-24: "Chests and bosses, ask a
   // few more, sure"). The chests ask one again since 2026-12-29 (adventure.js
-  // FIND_CARDS); breakCards: 3 puts the bosses back.
-  breakCards: 4,      // ...and each asks this many blows, one card each
+  // FIND_CARDS). The first three of a boss end with one hard blow, and it is up again in its next part; the last is the finale
+  // (2026-12-29, with wornS above; [4, 4, 4, 4] puts four back everywhere).
+  breakCards: [1, 1, 1, 4], // ...and each of them asks this many blows, one card each
   bossBreath: 0.08,   // a guardian left alone gets this share of its health back (never past the break before)
   // The blow, in seconds: the creature gathers itself, its move goes off, and the blow lands when the move hits, or at the
   // latest `hitS` after the card; the others of a group follow one by one, `beat` apart (never more than `allS` for them all).
@@ -58,8 +62,14 @@ export function lineOf(f, row) {
 }
 /** The finishing blows it takes, a press and a card each. */
 export const isBig = (row) => !!row && (row.hits || 0) >= (row.band === "far" ? 2 : 4);
-export const cardsOf = (f, row) => Math.max(1, Math.round(f.guardian ? (row && row.breakCards) || FIN.breakCards
+/** ...of a guardian, worn down for the `k`-th time (from 0). */
+export const breakBlows = (k, row = null) => { const n = (row && row.breakCards) || FIN.breakCards; return Array.isArray(n) ? n[Math.min(n.length - 1, k)] : n; };
+/** ...to beat it, all in all. */
+export const bossBlows = (row = null) => breaksOf(row).reduce((n, _, k) => n + breakBlows(k, row), 0);
+export const cardsOf = (f, row) => Math.max(1, Math.round(f.guardian ? breakBlows(f.brk || 0, row)
   : row && row.mini ? row.breakCards || FIN.miniCards : Math.max(f.elite ? FIN.crownCards : 1, isBig(row) ? FIN.bigCards : 1, row && row.band === "close" && row.hits > 1 ? FIN.closeCards : 1)));
+/** One of a guardian's openings that isn't the last: it fights on afterwards. */
+export const moreOf = (f, row) => !!f.guardian && (f.brk || 0) < breaksOf(row).length - 1;
 /** The foe the player's attacks would finish now: the one aimed at, worn down. */
 export const target = (a) => (a.finish ? a.foes.find((f) => f.id === a.engaged && f.worn && !f.leave) || null : null);
 
@@ -75,7 +85,14 @@ export function take(a, f, row, dmg, events, { quiet = false, hurtS = 0.3 } = {}
   else if (!quiet) events.push({ kind: "foe-hit", foe: f.id, dmg: Math.round(dmg), x: f.x, y: f.y });
   return true;
 }
+/** Up again (its breath back, or a guardian's part of the fight over): for STUN.up seconds it only shakes itself, so that nobody
+ * is struck out of the blue. Its next attack waited longer than that already. */
+function gettingUp(a, f, events) {
+  f.upAt = a.inst.time + STUN.up; f.rose = (f.rose || 0) + 1;
+  events.push({ kind: "foe-up", foe: f.id, x: f.x, y: f.y, guardian: !!f.guardian });
+}
 function wear(a, f, events) {
+  f.upAt = null;
   Object.assign(f, { worn: { at: a.inst.time, until: a.inst.time + FIN.wornS, got: 0 }, act: null, repeat: null, burn: null, confused: null, dizzy: 0, path: null });
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); // (its attack on the way is dropped)
   events.push({ kind: "foe-worn", foe: f.id, x: f.x, y: f.y, guardian: !!f.guardian });
@@ -91,6 +108,7 @@ export function wornTick(a, f, row, events) {
   if (f.guardian) { const b = breaksOf(row), k = f.brk || 0; f.hp = Math.min(Math.round(f.max * (k ? b[k - 1] : 1)), f.hp + Math.round(f.max * FIN.bossBreath)); }
   else f.hp = Math.max(f.hp, Math.round(f.max * FIN.breath));
   f.kept = got; // (the blows landed are kept)
+  gettingUp(a, f, events);
   f.nextAt = Math.max(f.nextAt, a.inst.time + 1);
   events.push({ kind: "foe-breath", foe: f.id, x: f.x, y: f.y });
   return false;
@@ -149,7 +167,7 @@ export function finishTick(a, rowOf, kit, events) {
     events.push({ kind: "finish-blow", foe: f.id, move: s.move, ...s.part, x: f.x, y: f.y });
     return;
   }
-  const row = rowOf(f), m = a.inst.mine[a.inst.me], more = f.guardian && (f.brk || 0) < breaksOf(row).length - 1; // (`more`: one of a guardian's openings, it isn't beaten yet)
+  const row = rowOf(f), m = a.inst.mine[a.inst.me], more = moreOf(f, row); // (`more`: one of a guardian's openings, it isn't beaten yet)
   const d = m ? Math.max(1, dist(m, f)) : 1, dir = m ? { x: (f.x - m.x) / d, y: (f.y - m.y) / d } : { x: 1, y: 0 }; // (away from the creature)
   s.done = (s.done || 0) + 1;
   events.push({ kind: "finish", foe: f.id, move: s.move, k: s.done - 1, n: s.foes.length, last: !a.finishing, dir, x: f.x, y: f.y, guardian: !!f.guardian, ...(row && row.mini ? { mini: true } : {}), ...(more ? { more: true } : {}) });
@@ -159,6 +177,7 @@ export function finishTick(a, rowOf, kit, events) {
     f.brk = (f.brk || 0) + 1;
     f.nextAt = Math.max(f.nextAt, a.inst.time + 1.2);
     f.hurt = 0.3;
+    gettingUp(a, f, events);
     return;
   }
   if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
@@ -171,6 +190,6 @@ export const leaveS = (f, usual) => (f.fell && !f.guardian ? FIN.leaveS : usual)
 /** What the screen needs of a foe: its worn line on the health bar, and while worn how much of its time is left. */
 export function wornView(a, f, row) {
   if (!a.finish || isThing(row)) return null;
-  const s = f.worn;
-  return { line: lineOf(f, row) / Math.max(1, f.max), ...(s ? { worn: Math.max(0, Math.min(1, (s.until - a.inst.time) / FIN.wornS)), got: s.got, need: cardsOf(f, row) } : {}) };
+  const s = f.worn, up = !s && f.upAt != null && f.upAt > a.inst.time ? 1 - (f.upAt - a.inst.time) / STUN.up : null;
+  return { line: lineOf(f, row) / Math.max(1, f.max), ...(s ? { worn: Math.max(0, Math.min(1, (s.until - a.inst.time) / FIN.wornS)), got: s.got, need: cardsOf(f, row), down: a.inst.time - s.at } : up != null ? { up } : {}) };
 }

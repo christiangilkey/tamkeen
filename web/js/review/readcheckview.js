@@ -240,7 +240,7 @@ export function readingChecks({ words, cards, inGame = false }) {
     due() {
       if (!feature("reading_checks")) return false;
       if (byShare ? !isOwed(owed, readingShare()) : !checkDue(since, readingLevel())) return false;
-      next = pickCheck({ words, cards, store, skip, plan: planNow() });
+      next = pickCheck({ words, cards, store, skip, plan: planNow(), today: readingDay() });
       return Boolean(next);
     },
     async turn({ wrap, card, actions }) {
@@ -279,7 +279,7 @@ export function readingChecks({ words, cards, inGame = false }) {
   };
 }
 
-/** With the learner's AI writing sentences: one asked for now for the next two words that would be checked but have no
+/** (No `today`: the many words known only for a short while are never paid for.) With the learner's AI writing sentences: one asked for now for the next two words that would be checked but have no
  * sentence yet, kept for next time (only when nothing better turns up: readcheck.js noteAiSentence). Quiet on failure. */
 function prefetch(words, cards, store) {
   if (!feature("reading_checks") || !aiWrites()) return;

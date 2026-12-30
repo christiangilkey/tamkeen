@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	Es hat dich gehört. Ein Bein ist zu Stein geworden, noch 3.
+b81b77e3	Es hat dich gehört. Noch 2, und es kann nicht mehr laufen.
+d2a0ad81	Es hat dich gehört. Ein Arm ist zu Stein geworden, noch 1.
+85470a65	Es senkt den Kopf. Lies die letzten Worte auf seiner Brust.
+6015b13a	Ein Bein ist zu Stein geworden, noch 3.
+a9a315bc	Noch 2, und es kann nicht mehr laufen.
+f3c9e73c	Ein Arm ist zu Stein geworden, noch 1.
+765a21a4	Die alten Worte leuchten auf. Jedes, das du liest, macht einen Arm oder ein Bein zu Stein!
+1047576c	Lies seine letzten Worte · 1 Karte
+ea696d3c	Lies: ein Arm oder Bein wird zu Stein · 1 Karte
+12a7022f	Zu Stein geworden: {0} von {1}

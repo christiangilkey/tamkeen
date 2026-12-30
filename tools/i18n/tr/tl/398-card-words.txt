@@ -33,3 +33,92 @@ d4dacd98	Tulungang makaalala si {0} · 1 flashcard
 f7c097be	Dambana ng salita
 2c7267b7	Selyadong pinto
 78aceee8	Sa puwesto
+f4fd33bb	Lihim na lugar · 1 flashcard
+e55b31e3	Lihim na lugar · {0} flashcard
+76fb91dd	Daan sa hamog
+117a53de	Hindi makita kung saan patungo
+324b5db0	Selyadong daan. 1 flashcard ang magbubukas.
+d6eaac2e	Selyadong daan. {0} flashcard ang magbubukas.
+121cf85a	1 baul
+ed488576	{0} flashcard
+430545fc	Nakataas ang kalasag: sumagot ng isang card para buksan ang malaking baul.
+d220a738	Nakataas ang kalasag: sumagot ng {0} card para buksan ang malaking baul.
+abbac738	Nakataas ang kalasag: sumagot ng isang card para basagin ang selyo ng silid-yaman.
+4e128a43	Nakataas ang kalasag: sumagot ng {0} card para basagin ang selyo ng salita ng silid-yaman.
+a6d22911	Nakataas ang kalasag: sumagot ng isang card para alisin ang takip ng kariton.
+dea67b73	Nakataas ang kalasag: sumagot ng {0} card para alisin ang takip ng kariton.
+92c89f75	Nakataas ang kalasag: sumagot ng isang card para buksan ang nakatagong baul.
+983ad2c8	Nakataas ang kalasag: sumagot ng {0} card para buksan ang nakatagong baul.
+a32c0b1e	Nakataas ang kalasag: sumagot ng isang card sa dambana ng salita.
+50a74c29	Nakataas ang kalasag: sumagot ng {0} card sa dambana ng salita.
+6ed4740e	Nakataas ang kalasag: sagutin ang isang card para sindihan ang bato ng salita.
+cd261021	Nakataas ang kalasag: sagutin ang isang card para sindihan ang parol.
+d16c3999	Nakataas ang kalasag: sagutin ang isang kard para mabuksan ang kapsula.
+34db18e5	Nakataas ang kalasag: sagutin ang isang kard sa altar ng ulap.
+d6d7a221	Nakataas ang kalasag: sagutin ang isang kard para mabuksan ang basag na banga.
+b22de386	Nakataas ang kalasag: sagutin ang 1 kard para basagin ang mga selyo.
+aff5a644	Nakataas ang kalasag: sagutin ang {0} kard para basagin ang mga selyo.
+796903ff	Sumagot ng isang card, at sa iyo na.
+a41c0f9b	Sumagot ng {0} card, at sa iyo na.
+36a02112	Nakataas ang kalasag: sumagot ng isang card para buksan ang bayong.
+17f82b93	Nakataas ang kalasag: sumagot ng {0} card para buksan ang bayong.
+444aabd0	Malaking baul: sumagot ng isang card
+c1693351	Malaking baul: sumagot ng {0} card
+c1abec78	Silid-yaman: sumagot ng isang card
+2a92c803	Silid-yaman: sumagot ng {0} card
+a578ac07	Kariton ng Muffle: sumagot ng isang card
+423e921e	Kariton ng Muffle: sumagot ng {0} card
+c6d2ab02	Nakatagong baul: sumagot ng isang card
+91e89e31	Nakatagong baul: sumagot ng {0} card
+98e66bc8	Dambana ng salita: sumagot ng isang card
+00fc345a	Dambana ng salita: sumagot ng {0} card
+2fb90144	Bato ng salita: sagutin ang isang card
+a84cbb18	Parol: sagutin ang isang card
+cbe440ff	Kapsula ng titik: sagutin ang isang kard
+774f447d	Altar ng ulap: sagutin ang isang kard
+f437e624	Basag na banga: sagutin ang isang kard
+1842f925	Sagutin ang isang card para sirain ang mga selyo.
+ddfa34ab	Sagutin ang {0} card para sirain ang mga selyo.
+66fd6243	Puwesto: sumagot ng isang card
+f3b02f74	Puwesto: sumagot ng {0} card
+67197cee	Bayong: sumagot ng isang card
+cb649e3c	Bayong: sumagot ng {0} card
+fcae7f60	Nakataas ang kalasag: bawat card na sagutin mo ay nagbabalik ng isang salita kay {0}.
+23d718e6	Sumagot ng isang card para ibalik ang mga salita.
+e17ac5e7	Sumagot ng {0} card para ibalik ang mga salita.
+062762cc	Nakataas ang kalasag: sagutin ang 1 card para gisingin ang Batong Daan.
+43acbde5	Nakataas ang kalasag: sagutin ang {0} card para gisingin ang Batong Daan.
+338adfc7	Hindi na ito maitutuloy. Nasa Aklat ng Item pa rin ang nakita mo, at bilang pa rin sa mga salita mo ang mga card na sinagot mo.
+87aed59b	Apat na madilim na bato ng salita ang nakatayo sa paligid ng isang hukay. Sagutin ang isang card sa bawat isa para sindihan ito.
+62e316e8	Isang buko, saradong-sarado. Parang nakikinig kapag sumasagot ka ng card.
+f688b6cd	Nakataas ang kalasag: sumagot ng {0} card para biyakin ang geode.
+2bf85871	Nakataas ang kalasag: sumagot ng 1 card para biyakin ang geode.
+975ffffb	Nakataas ang kalasag: sumagot ng {0} card para sindihan ang ilawan.
+e083eb20	Nakataas ang kalasag: sumagot ng 1 card para sindihan ang ilawan.
+2139a385	Nakataas ang kalasag: sumagot ng {0} card para tumawag sa hamog.
+a6684565	Nakataas ang kalasag: sumagot ng 1 card para tumawag sa hamog.
+986e1165	Nakataas ang kalasag: sumagot ng {0} card para patunugin ang kampana.
+af470d6f	Nakataas ang kalasag: sumagot ng 1 card para patunugin ang kampana.
+3ed2118c	Nakataas ang kalasag: sumagot ng {0} card para palamigin ang lava.
+b257c737	Nakataas ang kalasag: sumagot ng 1 card para palamigin ang lava.
+48677f26	Nakataas ang kalasag: sumagot ng {0} card para marinig ang nasa ibaba.
+ed558393	Nakataas ang kalasag: sumagot ng 1 card para marinig ang nasa ibaba.
+5d0fb855	Nakataas ang kalasag: sumagot ng {0} card para itaas ang tarangkahan.
+97f0551c	Nakataas ang kalasag: sumagot ng 1 card para itaas ang tarangkahan.
+70e77231	Nakataas ang kalasag: sumagot ng {0} card para sundan ang boses.
+3ebaadea	Nakataas ang kalasag: sumagot ng 1 card para sundan ang boses.
+2419be1d	Nakataas ang kalasag: sumagot ng {0} card para luwagan ang preno.
+3dc31031	Nakataas ang kalasag: sumagot ng 1 card para luwagan ang preno.
+a0c29fdf	Nakataas ang kalasag: sumagot ng {0} card para pailawin ang mga garapon.
+6c8a9a94	Nakataas ang kalasag: sumagot ng 1 card para pailawin ang mga garapon.
+85e32040	Nakataas ang kalasag: sumagot ng {0} card para buksan ang mga matang bato.
+2e964585	Nakataas ang kalasag: sumagot ng 1 card para buksan ang mga matang bato.
+f1107a9c	Nakataas ang kalasag: sumagot ng {0} card para biyakin ang yelo.
+357189e7	Nakataas ang kalasag: sumagot ng 1 card para biyakin ang yelo.
+1b27d87d	Nakataas ang kalasag: sumagot ng {0} card para sindihan ang mga parol.
+0f92e68b	Nakataas ang kalasag: sumagot ng 1 card para sindihan ang mga parol.
+cba85d8d	Nakataas ang kalasag: sumagot ng {0} card para pawiin ang ulap.
+ee2d1c26	Nakataas ang kalasag: sumagot ng 1 card para pawiin ang ulap.
+0970e44b	{0} flashcard ang nasagot · {1} kalaban ang natalo · {2} nakalas na titik ang natira
+348a1e18	1 flashcard ang nasagot
+f2812983	Bawat flashcard na nasagot mo sa lakbay na ito: +2% sa lahat ng stat (hanggang 30 card)

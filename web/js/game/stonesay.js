@@ -7,7 +7,7 @@
 //
 //   the slot is a thing's button's (el.dataset.slot, adventure-ui.js) or a card is open: at the picture's foot too
 //
-//   newSay(el, {free}) -> {show(text, ms, icon, short), up(), stop()}   `short`: said instead where the whole needs more than two lines
+//   newSay(el, {free}) -> {show(text, ms, icon, short), hush(text), holds(text), up(), stop()}   `short`: said instead where the whole needs more than two lines
 //     `el`: .live-wrap; `free()`: px of the picture's foot nothing important is in
 import { h } from "../app.js";
 
@@ -26,11 +26,14 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
   let note = null, timer = 0; // {text, icon, left: ms still to be shown, since: when it came up, or 0}
   const gone = () => { clearTimeout(timer); note = null; box.hidden = true; };
   const off = () => { clearTimeout(timer); box.hidden = true; if (note && note.since) { note.left = Math.max(LEAST, note.left - (clock() - note.since)); note.since = 0; } };
+  /** The vine's own height, px. */
+  const slot = () => parseFloat(getComputedStyle(box).minHeight) || 42;
+  const fill = (text) => { box.classList.toggle("has-icon", !!note.icon); if (note.icon) { note.icon.classList.add("st-ico"); if (note.icon.alt) note.icon.alt = ""; } box.replaceChildren(...(note.icon ? [note.icon] : []), words); words.textContent = text; };
   /** At the largest size that needs two lines at most. */
   function fit() {
     for (const s of ["", "small", "small slim", "small slim tiny"]) {
-      box.className = `st-say at-${box.dataset.at}${s && ` ${s}`}`;
-      if (words.getClientRects().length && words.offsetHeight <= 2.2 * parseFloat(getComputedStyle(words).lineHeight)) return true;
+      box.className = `st-say at-${box.dataset.at}${note.icon ? " has-icon" : ""}${s && ` ${s}`}`;
+      if (words.getClientRects().length && words.offsetHeight <= 2.2 * parseFloat(getComputedStyle(words).lineHeight) && (box.dataset.at !== "vine" || box.offsetHeight <= slot() + 2)) return true; // (as slim as the vine: never over Jump or the cards)
     }
     return false;
   }
@@ -38,7 +41,7 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
     off();
     if (!note) return;
     const now = el.dataset.stone === "fight" || !el.dataset.stone ? (el.dataset.slot ? "slot" : "fight") : el.dataset.stone;
-    words.replaceChildren(...(note.icon ? [note.icon] : []), note.text);
+    fill(note.text);
     box.hidden = false;
     box.dataset.at = now === "fight" ? "vine" : "foot";
     let wide = 999;
@@ -51,7 +54,7 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
       box.style.left = `${Math.round((x0 + x1) / 2 - o.left)}px`; box.style.maxWidth = `${Math.floor(wide)}px`;
     }
     let two = fit();
-    if (!two && note.short) { words.replaceChildren(...(note.icon ? [note.icon] : []), note.short); two = fit(); }
+    if (!two && note.short) { fill(note.short); two = fit(); }
     const tag = el.querySelector(".lb-arena > .lb-ground");
     if (tag) tag.classList.add("small"); // (one line at a time: the ground's name gives way)
     const at = now === "fight" || two ? spotFor({ now, free: free(), high: box.offsetHeight, wide }) : ""; // (longer than two lines beside Cancel: it waits)
@@ -66,6 +69,10 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
   return {
     show(text, ms = 1800, icon = null, short = "") { note = { text, icon, short, left: ms, since: 0 }; put(); },
     up: () => !box.hidden,
+    /** Is this what is said, or waits to be? */
+    holds: (text) => !!note && note.text === text,
+    /** Takes this one away, if it is still what is said (or waits). */
+    hush(text) { if (note && note.text === text) gone(); },
     stop() { gone(); seen.disconnect(); box.remove(); },
   };
 }

@@ -45,8 +45,10 @@ import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
 import { DECK, crossingDrawer } from "./bridgedeck.js";
+import { LIES, isDown, isUp, lowOf } from "./advstun.js";
 import { hintGround, openSign } from "./bosshints-draw.js"; // (prototype boss_hints)
 
+const STUN_IN = 52; // (px over a stunned boss's head: its stars, the ring of its time, the arrow)
 const BAR_IN = 18; // (px a guardian's health bar stays below the top of the picture, prototype adv_boss_art)
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -104,7 +106,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   if (WORLD) for (const f of WDRAW.filesNow()) want(f);
   const SILAT = silatDrawer({ ctx, twin, want, turning: DRESS.turning }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
-  const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
+  const crew = feature("adv_crew") ? crewDrawer({ ctx, want, fresh: feature("muffles_new") }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = stillOn; // (asked many times a frame: daylight-ui.js keeps the answer)
   const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || placeDraw(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
@@ -276,6 +278,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const floorLit = new Map();
   function floorGlows(list) {
     for (const g of list) {
+      if (!(g.paint > 0)) continue; // (the ice stairs' own, still there when a picture is drawn a second time)
       const key = `${g.rgb}|${g.r}|${g.paint}`; let gr = floorLit.get(key); // (kept: the same ones every frame)
       if (!gr) { gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); if (floorLit.size > 60) floorLit.clear(); floorLit.set(key, gr);
       gr.addColorStop(0, `rgba(${g.rgb}, ${(g.paint * 0.75).toFixed(3)})`);
@@ -349,7 +352,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.hazard) hz().ground(adv.hazard, now);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
-    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
+    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now, want);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
@@ -658,7 +661,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
-    if (drawnAs(f) && !(DRESS.turning && f.leaving && f.boss)) { silat(f, now, v); return; } // (beaten she is herself again, and wilts: her new pictures)
+    if (drawnAs(f) && !(DRESS.turning && f.boss && (f.leaving || (f.fin && (f.fin.worn != null || f.fin.up != null))))) { silat(f, now, v); return; } // (beaten or stunned she is herself again: her new pictures)
     if (f.hidden && RIG.eyesOnly(f, now, v)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
@@ -736,17 +739,17 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const x = Math.round(f.x), y = Math.round(f.y), aimed = f.engaged && !f.leaving && v && v.adv && v.adv.target, worn = !!f.fin && f.fin.worn != null;
     if (f.leaving) ctx.globalAlpha = Math.max(0, 1 - f.leaveT);
     if (aimed) aimRing(x, y, 20);
-    const top = y - SILAT.foe(f, now, shadow);
+    const top = y - FIN.stunned(f, now, x, y, true, () => SILAT.foe(f, now, shadow));
     ctx.globalAlpha = 1;
     if (f.leaving || f.hidden) return;
-    if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40);
-    if (aimed) aimArrow(x, top - 14);
+    const over = worn ? FIN.skull(x, top - 2, f, now, { w: 32 }) : 0; if (!worn) bar(x, top - 6, f, R64.red, 40);
+    if (aimed) { if (worn) FIN.late(() => aimArrow(x, top - 6 - over)); else aimArrow(x, top - 14); }
   }
   /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
   function rigFoe(f, x, y, now, v) {
     const worn = !!f.fin && f.fin.worn != null, size = f.size || 48;
     if (f.coat && !f.leaving) pool(x, y, size * 0.4, f.coat); // (prototype adv_combos)
-    const top = y - RIG.foe(f, now, v);
+    const stood = y - FIN.stunned(f, now, x, y, false, () => RIG.foe(f, now, v)), top = worn && LIES[f.kind] ? Math.max(stood, y - LIES[f.kind]) : stood; // (its marks over it as it lies there)
     if (f.leaving) return;
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }
@@ -819,14 +822,14 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(Math.round(f.x), Math.round(f.y), 44);
       const x = Math.round(f.x), y = Math.round(f.y), worn = !!f.fin && f.fin.worn != null;
       if (f.coat && !f.leaving) pool(x, y, 40, f.coat); // (prototype adv_combos)
-      const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
+      const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : FIN.stunned(f, now, x, y, false, () => RIG.foe(f, now, v))); // (struck white a moment; its own ending follows)
       if (f.leaving) return;
-      if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
-      if (f.open) openSign(ctx, x, top - 6, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints)
+      const over = worn ? FIN.skull(x, top - 2, f, now, { w: 40 }) : 0; if (!worn) bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
+      if (f.open && !worn) openSign(ctx, x, top - 6, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints)
       heads.set(f.id, { x: x + 33, mid: x, y: top, now });
       if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now, f, x + 22, top - 5); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
-      if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 30)); else aimArrow(x, top - 14); }
+      if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 6 - over)); else aimArrow(x, top - 14); }
       return;
     }
     if (f.leaving && DRESS.stays(f)) return;
@@ -836,8 +839,9 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (ringAt) aimRing(...ringAt); // (round its head, where one in the middle would cross what is written there)
     else if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     if (!DRESS.noShadow(f) || (f.leaving && !(fr && (fr.own || fr.name === "dive")))) shadow(x, y, 30, 8); // (none on the water it goes under in)
-    const own = !fr ? DRESS.body(f, now, x, y) : f.leaving && !fr.own && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
-    if (fr && own == null) {
+    const down = isDown(f), low = down || isUp(f) ? lowOf(f) : null, sinks = !low && !(fr && fr.lying); // (advstun.js: stunned, or getting up)
+    const own = down || isUp(f) ? FIN.stunned(f, now, x, y, sinks, () => (fr ? DRESS.picture(f, now, fr, x, y) : DRESS.body(f, now, x, y))) : !fr ? DRESS.body(f, now, x, y) : f.leaving && !fr.own && (!fr.parts || (f.fell && f.leaveT < 0.07)) ? null : DRESS.picture(f, now, fr, x, y); // (drawn its own way; how tall it stands. The leviathan goes under part by part, as it swam: none of it over sand)
+    if (fr && own == null) FIN.stunned(f, now, x, y, true, () => {
       ctx.save();
       ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
       if (f.face > 0) ctx.scale(-1, 1);
@@ -849,17 +853,19 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (struck) ctx.drawImage(struck, -mid, -row);
       else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -mid, -row, wide, fr.size);
       ctx.restore();
-    }
+    });
     if (f.under) return; // (on its way round its island, under the water: no bar, no marks; prototype adv_leviathan_island)
-    let tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now); const hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
+    let tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now); let hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
     if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
-    if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
-    else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
-    if (f.open && !f.leaving) openSign(ctx, hx, y - tall + 2, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints: open to attack, the same sign for every boss)
+    if (down && low) { hx = x + (f.face > 0 ? 1 : -1) * low.head[0]; tall = low.head[1]; }
+    if (down && v && v.adv && v.adv.viewTop != null) tall = Math.min(tall, Math.max(24, y - v.adv.viewTop - STUN_IN)); // (stars, ring and arrow stay in the picture)
+    const over = down ? FIN.skull(hx, y - tall + 2, f, now, { w: 40 }) : 0;
+    if (!down && !f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
+    if (f.open && !f.leaving && !down) openSign(ctx, hx, y - tall + 2, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints: open to attack, the same sign for every boss)
     heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now, f, hx + 22, y - tall + 3); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (f.fin && f.fin.worn != null) FIN.late(() => aimArrow(hx, y - tall - 22)); else aimArrow(hx, y - tall - 6); }
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (down) FIN.late(() => aimArrow(hx, y - tall - 2 - over)); else aimArrow(hx, y - tall - 6); }
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
@@ -1196,6 +1202,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
+  return { ground, bright: (v, now) => RIG.bright(v, now), marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
     headOf: (f, now) => { const h = heads.get(f.id); return h && now - h.now < 500 ? h : null; } };
 }

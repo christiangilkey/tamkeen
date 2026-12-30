@@ -11,3 +11,8 @@ a5636dcf	Dakong kaban: tubaga ang usa ka card
 b6add0b9	Tubaga ang usa ka card aron gubaon ang mga silyo.
 582a7adb	Puwesto: tubaga ang usa ka card
 8fdbe743	Tubaga ang usa ka card aron mauli ang mga pulong.
+2404c4bd	Walay kaaway nga makita
+6574c4f3	Agianan pagawas
+ddd305b1	Abli na ang dalan
+8cd30bba	Hilom nga dapit. Walay moataka nimo dinhi.
+24a94deb	Hilom na usab ang Nawala nga mga Ang-ang.

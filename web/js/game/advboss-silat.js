@@ -123,6 +123,7 @@ export const SILAT_TICK = {
   silat(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time, turnS = a.drawn ? 1.3 : SILAT.turnS; // (in her new pictures the curtain takes that long to shut: prototype adv_boss_art)
     if (s.at == null) { s.at = T; f.nextAt = T + SILAT.arriveS + turnS + 1; }
+    if ((f.rose || 0) !== (s.rose || 0)) { s.rose = f.rose; if (s.mode === "you" || s.mode === "turn") { s.mode = "turn"; s.at = T; f.nextAt = Math.max(f.nextAt, T + turnS + 0.6); } } // (she lay there as herself: once she is up she turns into you again)
     // what she has seen you do
     const mine = a.myLast;
     if (mine && mine.n !== s.seen) { s.seen = mine.n; s.used.push(mine.id); if (s.used.length > SILAT.memory) s.used.shift(); }

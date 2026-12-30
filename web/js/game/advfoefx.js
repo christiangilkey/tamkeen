@@ -114,7 +114,7 @@ export function fxSpots(z) {
           const a = (z.gapAt || 0) + Math.PI / n + (i * 2 * Math.PI) / n;
           const off = Math.abs(Math.atan2(Math.sin(a - (z.gapAt || 0)), Math.cos(a - (z.gapAt || 0))));
           if (gap && off < gap) continue;
-          add(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, delay);
+          add(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, (delay * (z.roll || 0.8)) / 0.8);
         }
       }
       break;

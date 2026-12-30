@@ -13,6 +13,7 @@ const { fighters, wildTeam } = await import("../../web/js/game/battle.js"), { mo
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { AREAS as REAL_AREAS } from "../../web/js/game/advareas.js";
 import { joined } from "../../web/js/game/advreach.js";
+import { CLUMSY, DODGE, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 const REAL = process.argv.includes("--real"), LEVELS = process.argv.includes("--levels"), IN = process.argv.includes("--in") ? process.argv[process.argv.indexOf("--in") + 1] : null, { DT, guardian, wayOut } = await import("./walkout.mjs");
 const AREAS = { witness: "wells", alicanto: "wells", dokkaebi: "willow", dahu: "pass", karkadann: "ember", kui: "storm", bluecap: "grotto", berberoka: "mistmere", amphisbaena: "fort" };
 for (const id of [...Object.values(AREAS), ...(IN ? [IN] : [])]) if (!REAL_AREAS[id]) throw new Error(`no such area: ${id}`); // (an unknown id would quietly be Willow falls)
@@ -36,21 +37,26 @@ export function fight(id, seed, { one, uses, dodge = 0.7 }) {
   if (a.floors) a.floors.links = []; // (the script would back down a staircase and stand there for good; a person comes up again)
   const me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set();
   if (id !== "witness") { let p = null; const at = { inst: a.inst, map: a.map, high: a.high }, by = { x: f.x, y: f.y }, can = (x, y) => a.ground.canStand(a.map, x, y, { type: me().type, species: me().species }); for (let r = 88; r < 150 && !p; r += 10) for (let q = 0; q < 16 && !p; q++) { const x = f.x + Math.cos(q * 0.393) * r, y = f.y + Math.sin(q * 0.393) * r; if (can(x, y) && joined(at, by, x, y, can)) p = { x, y }; } if (!p) return null; Object.assign(me(), p, { vx: 0, vy: 0 }); }
+  const W = watch(); let off = null;
   let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, start = null, wait = 0, saw = 0, reads = 0, clock = Date.now() + 1e7;
   for (; t < 180 && !a.over && f.hp > 0 && !f.leave; t += DT) {
     if (IDEA[id](f, f.adv || {})) saw = 1;
     const m = me(), q = a.inst.quiz; a.foes = a.foes.filter((o) => o === f || o.of === f.id);
     if (start == null && (f.hp < f.max || (f.adv && f.adv.mode && f.adv.mode !== "rest"))) start = t;
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
+    W.step(f, DT, !!(q && q.card));
     if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < 0.8, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }
     if (q) { if ((at += DT) > 2.5) { at = 0; cards++; AB.answer(a, rand() < 0.8 ? q.q.answer : (q.q.answer + 1) % 4); } AB.step(a, DT); continue; }
     if (a.inst.aiming) AB.fire(a);
     if (m.fainted) { const k = a.inst.mine.findIndex((c) => !c.fainted); if (k < 0) break; AB.input(a, { swap: k }); AB.step(a, DT); continue; }
-    const zs = a.zones.filter((z) => z.foe === f.id && !z.landed), fresh = zs.filter((z) => !seen.has(z.id) && z.t >= 0.3);
+    const zs = a.zones.filter((z) => z.foe === f.id && !z.landed), fresh = zs.filter((z) => !seen.has(z.id) && z.t >= SEES);
     if (fresh.length) { for (const z of fresh) seen.add(z.id); move = rand() < (uses && fresh.some((z) => z.move === "kui_ring") ? 1 : dodge) ? wayOut({ m, zones: zs, stand: (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species }), speedAt: () => LB.speedOf(m.spd) }) : null; if (move) move.until = t + Math.max(...zs.map((z) => z.warn - z.t)) + 0.1; }
-    if (move && move.r && t < move.until) AB.input(a, { goTo: { x: move.x, y: move.y } });
+    if (WRONG && !off && !zs.length && !f.worn && rand() < WRONG * DT) off = wrongTap(m, t, rand);
+    if (off && t >= off.until) off = null;
+    if (off) AB.input(a, { goTo: { x: off.x, y: off.y } });
+    else if (move && move.r && t < move.until) AB.input(a, { goTo: { x: move.x, y: move.y } });
     else {
-      move = null; const d = far(f, m), p = uses ? PLAN[id](a, f, m, f.adv || {}) : {};
+      move = null; const d = far(f, m), p = uses && !(STAGGER && f.worn) ? PLAN[id](a, f, m, f.adv || {}) : {};
       const can = m.moves.filter((x) => moveById(x).kind === "attack" && !LB.whyNot(a.inst, "me", x)), list = one ? can.filter((x) => x === m.moves.find((y) => moveById(y).kind === "attack")) : can.sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (p.spot) { if (far(p.spot, m) > 5) AB.input(a, { goTo: { x: p.spot.x, y: p.spot.y } }); } else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
       if (p.hold) wait += DT;
@@ -59,10 +65,11 @@ export function fight(id, seed, { one, uses, dodge = 0.7 }) {
     }
     AB.step(a, DT);
   }
-  return { won: f.hp <= 0 || !!f.leave, t: t - (start || 0), hits, cards, lost: lost / full, wait: wait / Math.max(1, t - (start || 0)), saw, reads };
+  return { st: W.done(), won: f.hp <= 0 || !!f.leave, t: t - (start || 0), hits, cards, lost: lost / full, wait: wait / Math.max(1, t - (start || 0)), saw, reads };
 }
 if (!REAL) console.log(oldRulesNote(REAL));
 const ids = process.argv[2] && process.argv[2] !== "all" ? process.argv[2].split(",") : Object.keys(AREAS), N = +process.argv[3] || 16, mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
+if (STAGGER) { for (const id of ids) { const r = []; for (let s = 1; s <= N; s++) { const x = fight(id, s, { uses: !CLUMSY, dodge: DODGE }); if (x) r.push(x); } console.log(id.padEnd(12), r.length ? line(r) : "no foe"); } process.exit(0); }
 for (const id of ids) for (const [name, o] of [["varied, uses it", { uses: true }], ["varied, guesses", {}], ["one attack, uses it", { one: true, uses: true }], ["one attack, guesses", { one: true }], ["never dodges", { dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) { const x = fight(id, s, o); if (x) r.push({ ...x, seed: s }); }
   if (!r.length) { console.log(id, "no foe"); break; }

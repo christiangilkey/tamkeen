@@ -60,6 +60,14 @@ function fitRow(b) {
   for (const size of ["", "16px", "14px", "12px"]) { word.style.fontSize = size; if (word.scrollHeight <= ROW - 4 && word.scrollWidth <= word.clientWidth + 1) break; }
 }
 
+/** The goal and its count on one line, smaller where they need it; two lines only for the longest at the smallest. */
+function fitGoal(line) {
+  const says = line.firstElementChild;
+  says.style.whiteSpace = "nowrap";
+  for (const size of ["", "15px", "14px", "13px", "12px"]) { line.style.fontSize = size; if (line.scrollWidth <= line.clientWidth) return; }
+  says.style.whiteSpace = "";
+}
+
 /**
  * Lay the card in `panel`. `o`:
  *   icon                         the game's picture (swords in a fight, a rod at the pond)
@@ -73,6 +81,8 @@ function fitRow(b) {
  *   load(n)                      the reviews of the next two days with `n` more new words, when that is a lot (else 0)
  *   add(opened, section, words)  resolves to how many were added (0: it failed); the first is dealt by it
  *   play, content, leave         what those ways do
+ *   due                          only for "Change words" (game/changewords.js): how many cards are still due in what the games deal from; `extra`:
+ *                                something of its own under the ways
  *   finds(into)                  puts what was found since the last list into `into`; true when there was something
  */
 export function finishCard(panel, o) {
@@ -132,6 +142,7 @@ export function finishCard(panel, o) {
       if (was < goal.done) setTimeout(() => { fill.style.width = share(goal.done); if (was < goal.target && goal.done >= goal.target) bar.classList.add("reached"); }, 350); // (seen as it was, then it moves on)
       bar.append(fill);
       box.append(line, bar);
+      requestAnimationFrame(() => fitGoal(line));
     }
     if (long) { const line = el("p", "rvf-long"); line.append(el("span", "", long.text), el("b", "", long.state)); box.append(line); }
     if (!goal && !long) { const line = el("p", "rvf-aim"); line.append(el("span", "", t("No goal yet")), link(t("Set a goal"), o.setGoal)); box.append(line); }
@@ -139,15 +150,18 @@ export function finishCard(panel, o) {
   }
 
   function done() {
-    side("done", o.empty ? t("No words yet") : t("All cards done"));
+    side("done", o.empty ? t("No words yet") : o.due == null ? t("All cards done") : t("Change words"));
     body.append(goalBlock());
     const acts = { play: o.play, find, folder: folders };
-    finishRows({ ...o, folders: o.folders.length > 1 }).forEach(([act, pic, text, sub], i) => body.append(go(pic, text, !i, () => acts[act](), i ? { sub }
+    // ("Change words" with cards still due: going on with them comes first, and there is nothing to practise yet)
+    if (o.due) body.append(go(o.icon, t("Keep these words"), true, o.leave, { sub: t("{0} due", o.due) }));
+    finishRows({ ...o, canPlay: o.canPlay && !o.due, folders: o.folders.length > 1 }).forEach(([act, pic, text, sub], i) => body.append(go(pic, text, !i && !o.due, () => acts[act](), i || o.due ? { sub }
       : { label: o.goal || o.long ? t("Best for your goal") : t("Best for today"), sub: reasonText(o.advice) })));
-    if (!o.canPlay) body.append(link(t("Not now"), o.leave)); // (nothing to play with: never a dead end)
+    if (!o.canPlay && !o.due) body.append(link(t("Not now"), o.leave)); // (nothing to play with: never a dead end)
     const found = Object.assign(el("div", "rvf-finds"), { hidden: true });
     body.append(found);
     found.hidden = !(o.finds && o.finds(found)); // ("What you found", game/foundlist.js; empty it takes no room)
+    if (o.extra) body.append(o.extra);
     body.querySelector(".rvf-go").focus({ preventScroll: true });
   }
 

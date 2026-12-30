@@ -6,6 +6,7 @@
 // (CELL.at). Every strip faces left; facing right the whole picture is mirrored, lamp and smoke too (the owner: his smoke
 // must be seen to come out of the spout). With nothing else to do he swings round over the lamp first (TURN_S). A row for
 // each state of wear. Worn down: his smoke is thinner and darker, the lamp rattles.
+import { STUN, lowPose } from "./advstun.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, BOSS_ART, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
@@ -18,6 +19,8 @@ export const REST_S = 0.7, JOLT_S = 0.45, PULL_S = 1.3, HURLED = 0.84; // (s aft
 const FIST = [[50, 11], [57, 10], [60, 10], [60, 10]], FISTS = [[43, 12], [49, 11], [103, 11], [109, 12]], TIPS = { marid_bolt: [[119, 46]], marid_call: [[8, 11], [120, 13]] };
 /** A point of a picture facing left, as an offset from his place, the way he faces now. */
 export const handAt = ([x, y], face) => [face > 0 ? 36 - x : x - 36, y - 124];
+/** Stunned (limp below): how much lower he hangs, and the rows and columns of his smoke between his sash and the spout's loop. */
+const LIMP = 15, SMOKE = { rows: [64, 88], cols: [46, 116] };
 /** How worn: 0 whole, 1 under half his health, 2 under a quarter. */
 export const wearOf = (f) => (f.hp <= f.max * 0.25 ? 2 : f.hp <= f.max * 0.5 ? 1 : 0);
 /** Which picture he wears: {strip, i}. `u`: how much of the warning is over (null: no attack); `since`: s since an attack of
@@ -73,11 +76,19 @@ export function maridDress({ ctx, want, base, flying, jag }) {
     for (const [dx, dy] of [[24, 22], [34, 52], [14, 58], [26, 88]]) ctx.drawImage(img, k * 64, 0, 64, 64, x + stands(fr.flip) + way * dx - 32, y - dy - 32 - R(t * 14), 64, 64);
     ctx.restore();
   }
+  /** Stunned: he hangs low over his lamp, by whole rows: his body `by` px lower, his smoke squeezed under it (its columns only:
+   * his hands hang beside it), what comes out of the spout as it is. `pad`: 1 for the outline's cells. */
+  function limp(img, sx, sy, w, by, pad) {
+    const [A, B] = SMOKE.rows, [L, G] = SMOKE.cols, n = B - A, [ax, ay] = CELL.at, X = -ax - pad, Y = -ay - pad, put = (x0, w0, y0, h0, to, h1 = h0) => ctx.drawImage(img, sx + x0, sy + y0, w0, h0, X + x0, Y + to, w0, h1);
+    put(0, w, B + pad, CELL.h - B + pad, B + pad);
+    ctx.save(); ctx.globalAlpha *= 0.75; for (let r = 0; r < n - by; r++) put(L, G - L, A + pad + Math.floor((r * n) / (n - by)), 1, A + pad + by + r); ctx.restore();
+    put(0, w, 0, A + pad, by); put(0, L, A + pad, n - by, A + pad + by); put(G, w - G, A + pad, n - by, A + pad + by);
+  }
   function cell(fr, x, y, rim) {
     const cols = R(fr.img.width / CELL.w), src = fr.lit ? litOf(fr.img) : fr.img, [ax, ay] = CELL.at;
     ctx.save(); ctx.translate(x + stands(fr.flip), y); if (fr.flip) ctx.scale(-1, 1);
-    if (rim > 0) { ctx.save(); ctx.globalAlpha *= rim; ctx.drawImage(outlineOf(fr.img, cols), fr.i * (CELL.w + 2), fr.row * CELL.h, CELL.w + 2, CELL.h + 2, -ax - 1, -ay - 1, CELL.w + 2, CELL.h + 2); ctx.restore(); }
-    ctx.drawImage(src, fr.i * CELL.w, fr.row * CELL.h, CELL.w, CELL.h, -ax, -ay, CELL.w, CELL.h);
+    if (rim > 0) { ctx.save(); ctx.globalAlpha *= rim; if (fr.limp) limp(outlineOf(fr.img, cols), fr.i * (CELL.w + 2), fr.row * CELL.h, CELL.w + 2, fr.limp, 1); else ctx.drawImage(outlineOf(fr.img, cols), fr.i * (CELL.w + 2), fr.row * CELL.h, CELL.w + 2, CELL.h + 2, -ax - 1, -ay - 1, CELL.w + 2, CELL.h + 2); ctx.restore(); }
+    if (fr.limp) limp(src, fr.i * CELL.w, fr.row * CELL.h, CELL.w, fr.limp, 0); else ctx.drawImage(src, fr.i * CELL.w, fr.row * CELL.h, CELL.w, CELL.h, -ax, -ay, CELL.w, CELL.h);
     ctx.restore();
   }
   const dark = (x, y, rx, ry, a = 0.4) => { ctx.fillStyle = `rgba(20, 10, 38, ${a})`; ctx.beginPath(); ctx.ellipse(R(x), R(y), rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
@@ -102,10 +113,11 @@ export function maridDress({ ctx, want, base, flying, jag }) {
       if (inside && f.leaving) return own("hurt", 2, wearOf(f), memo(f).face);
       const k = scene(f);
       if (k != null) { const m = memo(f); if (!f.leaving) m.face = f.face; m.turnAt = -1e9; return own("rise", k, 0, m.face) || (base.frame && base.frame(f, now)); }
-      const d = doing(f, now), p = maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
+      const d = doing(f, now), low = lowPose("marid", f.fin, now, wantsCalm()), p = low || maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
       const t = facing(f, now, p.strip === "idle" || p.strip === "move");
       if (t.k != null) { const fr = own("turn", t.k === 1 ? 1 : 0, wearOf(f), t.face, d.lit, t.k === 1 ? 0 : 0.5); if (fr) return fr; }
-      return own(p.strip, p.i, wearOf(f), t.face, d.lit) || (base.frame && base.frame(f, now));
+      const fr = own(p.strip, p.i, wearOf(f), t.face, d.lit); if (fr && low) fr.limp = R(LIMP * (f.fin.worn != null ? clamp((f.fin.down || 0) / STUN.fall) ** 2 : 1 - clamp(f.fin.up / STUN.shake[0]))) - (!wantsCalm() && f.fin.down > STUN.fall && Math.floor(now / 900) % 2 ? 1 : 0);
+      return fr || (base.frame && base.frame(f, now));
     },
     picture(f, now, fr, x, y) {
       if (!fr.own) return base.picture(f, now, fr, x, y);

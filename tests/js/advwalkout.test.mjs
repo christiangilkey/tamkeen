@@ -70,7 +70,9 @@ function fair(out, who) {
 
 for (const b of Object.values(MINIBOSSES)) test(`the ${b.id}: every attack can be walked out of, in the real game`, () => {
   const out = {};
-  for (const area of [b.area, ...(b.also || [])]) for (let s = 1; s <= 3; s++) { const a = areaOf(area, s, { minibosses: true }), f = a.foes.find((x) => x.kind === b.id); if (f) tried(a, f, 110, out, s); }
+  const look = (from, to) => { for (const area of [b.area, ...(b.also || [])]) for (let s = from; s <= to; s++) { const a = areaOf(area, s, { minibosses: true }), f = a.foes.find((x) => x.kind === b.id); if (f) tried(a, f, 110, out, s); } };
+  look(1, 3); // (in some twenty tries of a move three hits can be chance: the karkadann's rake hits 7 in 116, measured in 24 rooms. So whoever is over is looked at in 21 more)
+  if (Object.values(out).some((t) => t.shut > Math.max(1, t.n / 30) || t.hit > Math.max(1, t.n * 0.1))) look(4, 24);
   assert.ok(Object.keys(out).length >= 2, Object.keys(out).join()); fair(out, b.id);
 });
 

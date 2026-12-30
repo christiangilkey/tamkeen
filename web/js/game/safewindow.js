@@ -45,7 +45,7 @@ export function isWindow(el, screen, styleOf = (e) => getComputedStyle(e)) {
 /** The cards beside the fight with nothing holding the world for them (`cardOpen`: a card of the fight waits to be marked;
  *  `sealed`: a chest's or the Waystone's cards, under their own shield). */
 export function looseCards(wrap, { cardOpen = false, sealed = false } = {}) {
-  const dock = wrap.querySelector(":scope > .rp-dock");
+  const dock = wrap.querySelector(":scope > .rp-dock:not(.lb-quiz)"); // (a battle's own four answers lie in the same place: its question, whose seconds run and which takes the taps. Held for, it never ended)
   if (!dock || !shown(dock) || cardOpen) return false;
   if (!sealed) return true;
   const panel = dock.querySelector(".rv-panel");
@@ -68,7 +68,7 @@ export function windowWatch(wrap, { body = () => [document.body, document.fullsc
     let k = `${o.cardOpen ? 1 : 0}${o.sealed ? 1 : 0}`;
     for (const b of body()) for (const el of b.children) if (el !== wrap) k += `|${told(el)}`;
     for (const el of wrap.querySelectorAll(WINDOW)) k += `/${told(el)}`;
-    const dock = wrap.querySelector(":scope > .rp-dock"), panel = dock && dock.querySelector(".rv-panel");
+    const dock = wrap.querySelector(":scope > .rp-dock:not(.lb-quiz)"), panel = dock && dock.querySelector(".rv-panel");
     return k + (dock ? `+${told(dock)}` : "") + (panel ? `+${told(panel)}` : "");
   };
   const up = (o) => {

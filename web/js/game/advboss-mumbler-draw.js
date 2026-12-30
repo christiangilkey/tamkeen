@@ -7,6 +7,7 @@
 //   where he goes  the rings on the floor at the last sound he heard, and round them how far off you are unheard
 //   his ears       go up as he hears something new; at half his health two more open, and he hears steps too
 //   the chains     bright: ready to be rattled; dark: not yet. Later on a ring on the floor shows how near him one hurts
+import { lowPose } from "./advstun.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
@@ -119,7 +120,7 @@ export function mumblerDress({ ctx, want, base }) {
       askAll();
       const k = scene(f), old = () => (base.frame ? base.frame(f, now) : null);
       if (k != null) { const m = memo(f); if (!f.leaving) m.face = f.face; m.x = f.x; m.y = f.y; return own(f.leaving && f.show.hears === "ears" ? "rest" : "rise", k, f, { flip: m.face > 0 }) || old(); }
-      const d = doing(f, now), p = mumblerPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
+      const d = doing(f, now), p = lowPose("mumbler", f.fin, now, wantsCalm()) || mumblerPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
       return own(p.strip, p.i, f, { lit: d.lit, flip: memo(f).face > 0, dx: d.dx, dy: d.dy, mid: d.dx }) || old();
     },
     picture(f, now, fr, x, y) {

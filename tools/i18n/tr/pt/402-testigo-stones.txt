@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	Ele ouviu você. Uma perna virou pedra, faltam 3.
+b81b77e3	Ele ouviu você. Faltam 2, e ele não consegue mais andar.
+d2a0ad81	Ele ouviu você. Um braço virou pedra, falta 1.
+85470a65	Ele abaixa a cabeça. Leia as últimas palavras no peito dele.
+6015b13a	Uma perna virou pedra, faltam 3.
+a9a315bc	Faltam 2, e ele não consegue mais andar.
+f3c9e73c	Um braço virou pedra, falta 1.
+765a21a4	As velhas palavras se acendem. Cada uma que você lê transforma um braço ou uma perna em pedra!
+1047576c	Leia as últimas palavras · 1 cartão
+ea696d3c	Leia: um braço ou perna vira pedra · 1 cartão
+12a7022f	Membros de pedra: {0} de {1}

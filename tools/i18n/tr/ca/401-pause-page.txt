@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Toca o arrossega per caminar.
+292ea629	Camina amb la palanca esquerra o la creueta.
+b223d7fb	Camina amb W A S D o les fletxes, o fes clic on vulguis anar.
+09b55b91	Targetes extra: llegeix un mot en una frase.
+57f3c959	Pistes en lluita
+251d9978	Pista per a aquest lloc
+a60cd3ed	El terreny aquí

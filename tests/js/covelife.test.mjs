@@ -151,7 +151,7 @@ test("H: Hettie walks the lane with her basket, Moss runs round the well and Peb
     for (let x = x0; x <= x1; x += 8) for (const y of [y0, y1]) assert.ok(!["shallows", "deep_water"].includes(ground(x, y)), `${f.id}: dry at ${x},${y}`);
   }
   const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
-  assert.match(HAB, /const step = Math\.min\(d, \(f\.speed \|\| 9\) \* dt\)/);
+  assert.match(HAB, /stroll\(f, dt, \{ left \}\)/); // (at its own `speed`: mufflewalk.js, tests/js/mufflewalk.test.mjs)
 });
 
 test("C: the washing sways (still, a breath, a gust, a breath) only with cove_life and never with reduce motion", () => {

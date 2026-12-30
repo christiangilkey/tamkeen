@@ -405,6 +405,9 @@ export function sfx(kind) {
   else if (kind === "jackpot") [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 0.28, "square", 0.05));
   else if (kind === "surprise") { tone(392, 0, 0.12, "sawtooth", 0.04); tone(784, 0.12, 0.25, "triangle"); }
   else if (kind === "tick") tone(1500, 0, 0.03, "square", 0.02);
+  else if (kind === "charged") { tone(392, 0, 0.06, "triangle", 0.05); tone(784, 0.05, 0.16, "triangle", 0.05); } // (a held attack is full)
+  else if (kind === "roar") { slide(130, 62, 0, 0.55, "sawtooth", 0.05); slide(196, 88, 0.05, 0.5, "square", 0.02); } // (a stunned boss gets up: advstun.js)
+  else if (kind === "jumpnow") { tone(784, 0, 0.06, "square", 0.035); tone(1175, 0.07, 0.1, "square", 0.035); } // (a ring is nearly there: ringcue.js)
   else if (kind === "pet") { tone(700, 0, 0.08); tone(940, 0.07, 0.12); }
   else if (kind === "plant") { tone(196, 0, 0.09, "triangle"); tone(523, 0.1, 0.12, "sine", 0.05); } // (the farm: a seed in, a sprout up)
   else if (kind === "water") [1175, 988, 880, 784, 698].forEach((f, i) => tone(f, i * 0.07, 0.09, "sine", 0.035)); // (the can poured)

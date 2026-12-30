@@ -94,7 +94,7 @@ test("nobody moves because of the menu: the creature isn't walked anywhere, no M
   assert.match(open, /pet\.path = \[\]; pet\.after = null; pet\.wait = Math\.max\(pet\.wait, 2\);/, "it stops where it is");
   assert.ok(!/walkTo|pet\.(x|y) = /.test(open));
   assert.ok(!/stepAside|asideStep|\.aside\b/.test(habitat));
-  assert.match(habitat, /if \(!f\.walk\) continue;\n\s*if \(rug\) \{ f\.mv = null; continue; \}/);
+  assert.match(habitat, /if \(!f\.walk\) continue;\n\s*if \(rug\) \{ f\.v = 0; gaitTick\(f\.gait, 0, 0, dt\); continue; \}/);
 });
 
 test("the camera glides there and back, jumps with reduce motion, and is the creature's again the moment it closes", () => {

@@ -48,10 +48,24 @@ test("the strip opens the bag (prototype adv_bag): not from the hint chip, not w
   assert.match(UI, /if \(feature\("adv_bag"\)\) \{\n    line\.classList\.add\("tappable"\);/);
   assert.match(UI, /line\.addEventListener\("click", \(e\) => \{ if \(!e\.target\.closest\("\.lb-hints"\)\) openIt\(\); \}\);/);
   assert.match(UI, /if \(stopped \|\| dock \|\| a\.over\) return;\n      if \(bag\) \{ bag\.close\(\); return; \}/);
-  assert.match(UI, /openBag\(\{ items: carried\.items, relic: carried\.relic, ground: groundWords\(\), hold: wrap\.lbHold,/);
+  assert.match(UI, /\(inFrame \? openBagPage : openBag\)\(\{ wrap, items: carried\.items, relic: carried\.relic, ground: groundWords\(\), hold: wrap\.lbHold,/);
   assert.match(UI, /carried = \{ items: adv\.items, relic: adv\.relic \|\| null \};/);
   assert.match(UI, /if \(bag\) bag\.close\(\);/, "the bag closes with the area");
   assert.match(UI, /\.adv-hud\.tappable \{ pointer-events: auto; cursor: pointer; border: 1px solid rgba\(241, 207, 123, \.55\); \}/);
   // the hold: as the pause box (pausedBy), never during a question or against a person, and let go only once
   assert.match(LB, /el\.lbHold = \(\) => \{\n    if \(b\.over \|\| closed \|\| b\.quiz \|\| !HOLDS\) return null;\n    pausedBy\+\+;\n    let on = true;\n    return \(\) => \{ if \(on\) \{ on = false; pausedBy--; \} \};/);
+});
+
+test("the same inside the game's frame (prototype run_pages): nothing scrolls, all items have a place, the way out is the X", async () => {
+  const UI = read("js/game/advbag-ui.js"), at = UI.indexOf("export function packOf"), src = UI.slice(at, UI.indexOf("\n}\n", at) + 2);
+  const packOf = new Function(`${src.replace("export ", "")} return packOf;`)();
+  for (const [w, ht] of [[326, 258], [326, 190], [440, 330], [230, 240]]) for (let n = 0; n <= 90; n++) {
+    const p = packOf(n, w, ht), nav = p.pages > 1 ? 44 : 0;
+    assert.ok(p.cols * p.px + (p.cols - 1) * p.gap <= w && p.rows * p.px + (p.rows - 1) * p.gap + nav <= ht, `${n} in ${w}x${ht}`);
+    assert.ok(p.pages * p.each >= n && p.px >= 44, `${n}`);
+  }
+  assert.equal(packOf(5, 326, 258).big, true);
+  assert.equal(packOf(30, 326, 258).pages, 1);
+  assert.match(UI, /release = typeof hold === "function" \? hold\(\) : null;[\s\S]*openBagPage[\s\S]*release = typeof hold/);
+  assert.match(UI, /closest\("\.lb-exit, \.lb-pause"\)/);
 });

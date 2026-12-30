@@ -11,3 +11,8 @@ a5636dcf	Baú grande: responda um cartão
 b6add0b9	Responda um cartão para quebrar os selos.
 582a7adb	A barraca: responda um cartão
 8fdbe743	Responda um cartão para devolver as palavras.
+2404c4bd	Nenhum inimigo à vista
+6574c4f3	Saída
+ddd305b1	O caminho está aberto
+8cd30bba	Um lugar calmo. Ninguém te ataca aqui.
+24a94deb	Os Degraus Perdidos estão calmos de novo.

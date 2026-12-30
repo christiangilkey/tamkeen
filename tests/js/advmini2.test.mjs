@@ -142,9 +142,9 @@ test("the Kui: three leaps to a bar, a ring from each landing; a ring that goes 
     let hopped = null, back = 0, was = null; f.keepAt = 1; const h0 = f.hp;
     until(a, f, () => f.adv.mode === "breath", 16, () => {
       const z = a.zones.find((q) => q.move === "kui_ring"); let ang = 0;
-      if (z) { rings.add(z); if (jump) assert.equal(z.gap, 0); else { const off = Math.abs(Math.atan2(Math.sin(z.gapAt - (z.was ??= Math.atan2(me(a).y - f.y, me(a).x - f.x))), Math.cos(z.gapAt - z.was))); assert.ok(off * 60 < 60, "a few steps"); if (keep) ang = z.gapAt; } }
+      if (z) { rings.add(z); if (jump) assert.equal(z.gap, 0); else { const d = Math.hypot(me(a).x - f.x, me(a).y - f.y), off = Math.abs(Math.atan2(Math.sin(z.gapAt - (z.was ??= Math.atan2(me(a).y - f.y, me(a).x - f.x))), Math.cos(z.gapAt - z.was))); if (!z.told) { z.told = true; assert.ok(off * d - z.gap / 2 < 60, "a few steps"); } ang = keep ? z.gapAt : z.gapAt + Math.PI; } }
       if (!f.adv.up) at(a, f, Math.cos(ang) * 60, Math.sin(ang) * 60);
-      if (jump && keep && z && hopped !== z && z.t > z.warn + 0.8 * (60 - z.r0) / (z.r1 - z.r0) - 0.2) { hopped = z; AB.input(a, { jump: true }); }
+      if (jump && keep && z && hopped !== z && z.t > z.warn + z.roll * (60 - z.r0) / (z.r1 - z.r0) - 0.2) { hopped = z; AB.input(a, { jump: true }); }
       if (f.show.back && f.show.back !== was) { was = f.show.back; back++; }
     });
     assert.equal(rings.size, KUI.beats);

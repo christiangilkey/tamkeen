@@ -33,3 +33,92 @@ d4dacd98	Tabangi si {0} makahinumdom · 1 flashcard
 f7c097be	Altar sa pulong
 2c7267b7	Giselyohan nga pultahan
 78aceee8	Sa puwesto
+f4fd33bb	Tinago nga lugar · 1 flashcard
+e55b31e3	Tinago nga lugar · {0} flashcard
+76fb91dd	Dalan sa gabon
+117a53de	Dili makita kon asa padulong
+324b5db0	Giselyohan nga dalan. 1 flashcard ang moabli.
+d6eaac2e	Giselyohan nga dalan. {0} flashcard ang moabli.
+121cf85a	1 ka baol
+ed488576	{0} flashcard
+430545fc	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang dakong kaban.
+d220a738	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang dakong kaban.
+abbac738	Nakaalsa ang taming: tubaga ang usa ka card aron mabungkag ang selyo sa bodega.
+4e128a43	Nakaalsa ang taming: tubaga ang {0} ka card aron mabungkag ang selyo sa pulong sa bodega.
+a6d22911	Nakaalsa ang taming: tubaga ang usa ka card aron maabri-han ang kariton.
+dea67b73	Nakaalsa ang taming: tubaga ang {0} ka card aron maabri-han ang kariton.
+92c89f75	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang tinagong kaban.
+983ad2c8	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang tinagong kaban.
+a32c0b1e	Nakaalsa ang taming: tubaga ang usa ka card sa altar sa pulong.
+50a74c29	Nakaalsa ang taming: tubaga ang {0} ka card sa altar sa pulong.
+6ed4740e	Nakaalsa ang taming: tubaga ang usa ka card aron pasigaon ang bato sa pulong.
+cd261021	Nakaalsa ang taming: tubaga ang usa ka card aron pasigaon ang parol.
+d16c3999	Nakataas ang taming: tubaga ang usa ka kard aron maabli ang kapsula.
+34db18e5	Nakataas ang taming: tubaga ang usa ka kard sa altar sa gabon.
+d6d7a221	Nakataas ang taming: tubaga ang usa ka kard aron maabli ang liki nga banga.
+b22de386	Nakataas ang taming: tubaga ang 1 ka kard aron gubaon ang mga selyo.
+aff5a644	Nakataas ang taming: tubaga ang {0} ka kard aron gubaon ang mga selyo.
+796903ff	Tubaga ang usa ka card, ug imo na.
+a41c0f9b	Tubaga ang {0} ka card, ug imo na.
+36a02112	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang bag.
+17f82b93	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang bag.
+444aabd0	Dakong kaban: tubaga ang usa ka card
+c1693351	Dakong kaban: tubaga ang {0} ka card
+c1abec78	Bodega: tubaga ang usa ka card
+2a92c803	Bodega: tubaga ang {0} ka card
+a578ac07	Kariton sa Muffle: tubaga ang usa ka card
+423e921e	Kariton sa Muffle: tubaga ang {0} ka card
+c6d2ab02	Tinagong kaban: tubaga ang usa ka card
+91e89e31	Tinagong kaban: tubaga ang {0} ka card
+98e66bc8	Altar sa pulong: tubaga ang usa ka card
+00fc345a	Altar sa pulong: tubaga ang {0} ka card
+2fb90144	Bato sa pulong: tubaga ang usa ka card
+a84cbb18	Parol: tubaga ang usa ka card
+cbe440ff	Kapsula sa letra: tubaga ang usa ka kard
+774f447d	Altar sa gabon: tubaga ang usa ka kard
+f437e624	Liki nga banga: tubaga ang usa ka kard
+1842f925	Tubaga ang usa ka card aron gubaon ang mga silyo.
+ddfa34ab	Tubaga ang {0} ka card aron gubaon ang mga silyo.
+66fd6243	Puwesto: tubaga ang usa ka card
+f3b02f74	Puwesto: tubaga ang {0} ka card
+67197cee	Bag: tubaga ang usa ka card
+cb649e3c	Bag: tubaga ang {0} ka card
+fcae7f60	Nakaalsa ang taming: matag card nga imong tubagon mouli og usa ka pulong kang {0}.
+23d718e6	Tubaga ang usa ka card aron mauli ang mga pulong.
+e17ac5e7	Tubaga ang {0} ka card aron mauli ang mga pulong.
+062762cc	Nakaalsa ang taming: tubaga ang 1 ka card aron pukawon ang Bato sa Dalan.
+43acbde5	Nakaalsa ang taming: tubaga ang {0} ka card aron pukawon ang Bato sa Dalan.
+338adfc7	Dili na ni mapadayon. Naa gihapon sa Libro sa mga Butang ang imong nakit-an, ug maihap gihapon sa imong mga pulong ang mga card nga imong natubag.
+87aed59b	Upat ka bato sa pulong nga ngitngit nagbarog libot sa usa ka lungag. Tubaga ang usa ka card sa matag usa aron pasigaon kini.
+62e316e8	Usa ka puyot nga piot kaayo. Murag maminaw kon motubag ka og card.
+f688b6cd	Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang geode.
+2bf85871	Nakaalsa ang taming: tubaga ang 1 ka card aron mabuak ang geode.
+975ffffb	Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang suga.
+e083eb20	Nakaalsa ang taming: tubaga ang 1 ka card aron pasigaon ang suga.
+2139a385	Nakaalsa ang taming: tubaga ang {0} ka card aron makatawag sa gabon.
+a6684565	Nakaalsa ang taming: tubaga ang 1 ka card aron makatawag sa gabon.
+986e1165	Nakaalsa ang taming: tubaga ang {0} ka card aron pabagtingon ang kampana.
+af470d6f	Nakaalsa ang taming: tubaga ang 1 ka card aron pabagtingon ang kampana.
+3ed2118c	Nakaalsa ang taming: tubaga ang {0} ka card aron mabugnaw ang lava.
+b257c737	Nakaalsa ang taming: tubaga ang 1 ka card aron mabugnaw ang lava.
+48677f26	Nakaalsa ang taming: tubaga ang {0} ka card aron madungog unsay naa sa ubos.
+ed558393	Nakaalsa ang taming: tubaga ang 1 ka card aron madungog unsay naa sa ubos.
+5d0fb855	Nakaalsa ang taming: tubaga ang {0} ka card aron maalsa ang ganghaan.
+97f0551c	Nakaalsa ang taming: tubaga ang 1 ka card aron maalsa ang ganghaan.
+70e77231	Nakaalsa ang taming: tubaga ang {0} ka card aron masunod ang tingog.
+3ebaadea	Nakaalsa ang taming: tubaga ang 1 ka card aron masunod ang tingog.
+2419be1d	Nakaalsa ang taming: tubaga ang {0} ka card aron mapaluag ang preno.
+3dc31031	Nakaalsa ang taming: tubaga ang 1 ka card aron mapaluag ang preno.
+a0c29fdf	Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang mga garapon.
+6c8a9a94	Nakaalsa ang taming: tubaga ang 1 ka card aron pasigaon ang mga garapon.
+85e32040	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang mga matang bato.
+2e964585	Nakaalsa ang taming: tubaga ang 1 ka card aron maablihan ang mga matang bato.
+f1107a9c	Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang yelo.
+357189e7	Nakaalsa ang taming: tubaga ang 1 ka card aron mabuak ang yelo.
+1b27d87d	Nakaalsa ang taming: tubaga ang {0} ka card aron dagkotan ang mga parol.
+0f92e68b	Nakaalsa ang taming: tubaga ang 1 ka card aron dagkotan ang mga parol.
+cba85d8d	Nakaalsa ang taming: tubaga ang {0} ka card aron mapapas ang gabon.
+ee2d1c26	Nakaalsa ang taming: tubaga ang 1 ka card aron mapapas ang gabon.
+0970e44b	{0} ka flashcard ang natubag · {1} ka kaaway ang napildi · {2} ka nagkatag nga letra ang nahibilin
+348a1e18	1 ka flashcard ang natubag
+f2812983	Matag flashcard nga imong matubag niining biyahe: +2% sa tanang stat (hangtod 30 ka card)

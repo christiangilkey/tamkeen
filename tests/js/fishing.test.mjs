@@ -140,15 +140,13 @@ test("an answer is a review (as battles record them) and a roll; a wrong one com
   assert.equal(s.review.w0[0], 4, "up a box");
   assert.equal(right.roll.rolled, true);
   assert.ok(right.review.xp > 0);
-  assert.deepEqual(calls[0], { source: "fish", correct: true, ms: 3000, uid: "w0", due: true, extra: false, luck: 1.25, pay: false });
+  assert.deepEqual(calls[0], { source: "fish", correct: true, ms: Infinity, uid: "w0", due: true, extra: false, luck: 1.25, pay: false });
   const wrong = record(s, { uid: "w0", correct: false, ms: 3000, due: true, luck: 1 }, () => 0.5, T0, roller);
   assert.equal(s.review.w0[0], 2, "down two boxes: it comes back sooner");
   assert.equal(wrong.roll.rolled, false);
   assert.equal(calls[1].correct, false, "wrong answers are rolled too (they end the streak, make boss words)");
-  // too fast to have been read: no roll, a Common at most
-  const fast = record(s, { uid: "w1", correct: true, ms: 300, due: true, luck: 1 }, () => 0.001, T0, roller);
-  assert.equal(fast.roll.rolled, false);
-  assert.equal(tierOfRoll(fast.roll), 0);
+  // however quick: it rolls as any right answer does
+  assert.equal(record(s, { uid: "w1", correct: true, ms: 30, due: true, luck: 1 }, () => 0.001, T0, roller).roll.rolled, true);
 });
 
 test("Legendary and up fight back: one or two more right answers", () => {
@@ -949,7 +947,7 @@ test("beside the cards some fish are harder to land: reels by the fish's size, o
   assert.doesNotMatch(body, /remembered|rating|correct\b|escape\(|away\(/);
   // the deck's last card lands whatever is on the line (pages/review.js tells it)
   assert.match(src, /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity, !!a\.last\)/);
-  assert.match(readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), /onAnswer\(\{ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo\.length, ms: openFor\(\) \}\)/);
+  assert.match(readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), /onAnswer\(\{ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo\.length, ms: Infinity \}\)/);
   // a card turned with a fish on the line casts nothing; a reel is never a tap (the cards cast and reel)
   assert.match(src, /function reviewCast\(\) \{\n\s+if \(hooked && !closed\) return t\("Answer this card to reel it in\."\);/);
   assert.match(src, /canvas\.addEventListener\("pointerdown", \(e\) => \{\n\s+if \(e\.button \|\| rp\) return;/);

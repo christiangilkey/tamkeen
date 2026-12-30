@@ -11,3 +11,8 @@ a5636dcf	Malaking baul: sumagot ng isang card
 b6add0b9	Sagutin ang isang card para sirain ang mga selyo.
 582a7adb	Puwesto: sumagot ng isang card
 8fdbe743	Sumagot ng isang card para ibalik ang mga salita.
+2404c4bd	Walang kalabang nakikita
+6574c4f3	Daan palabas
+ddd305b1	Bukas na ang daan
+8cd30bba	Tahimik na lugar. Walang aatake sa iyo rito.
+24a94deb	Tahimik na ulit ang Nawawalang Baitang.

@@ -25,7 +25,8 @@
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { liveMove, matchup, moveById } from "./data.js";
-import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
+import { inside, HIT_UP, WAVE_S, SHOW_S, waveOf } from "./crowdbattle.js";
+import * as RG from "./advring.js";
 import { bossMove } from "./raid.js";
 import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, IDEA_ROWS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
@@ -58,13 +59,15 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import { drySide, isleOf } from "./advboss-isle.js";
-import { FAIR_GAP, warnOf } from "./advfair.js";
+import { warnOf } from "./advfair.js";
 import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
 import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
+import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
+import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -74,6 +77,8 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const PICK_KEEP = 600;      // px: a foe the player tapped stays the one aimed at while it is this near (adventure_target)
 const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapped foe is drawn again, as it moves
+/** A tap on a foe this large (px) from this near walks to the spot tapped, not to its middle: the bosses, the mini bosses. */
+export const BIG_FOE = 64, BIG_NEAR = 90;
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
@@ -161,7 +166,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, walkIn = false, tideWalk = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, walkIn = false, tideWalk = false, lost = false, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -230,7 +235,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
-  a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
+  a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
     : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
   if (walkStairs && a.floors && SW.WALK_AREAS.has(area)) a.floors.flights = []; // (prototype walk_stairs: stairs that are part of the building, walked step by step; advstairs.js)
@@ -254,6 +259,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.shop = null;
   if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
   a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
+  a.peaceful = !!lost && LOST.PEACEFUL.has(area); // (prototype hidden_foes: nobody fights in the Quiet Market, so no cage there has guards)
   if (a.crewOn) CW.begin(a, seed, crewApi(a));
   if (a.floors && floorPlan) for (const t of a.things) if (t.kind === "grate") t.pic = true; // (its picture waits for the same switch; advsecrets-draw.js)
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
@@ -266,9 +272,12 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || A.FIND_CARDS)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.near = near ? { guards: a.foes.length } : null; // (enemies come in round the player, as many as the run is far on and the player can handle: advnear.js; with the new foes, adv_foes_new)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
   if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))) && !(a.hillStairs && HS.nearStair(a.hillStairs, x, y)), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
+
+  if (lost && a.calm) LOST.place(a, seed, { me: () => me(a), spawn: (kind, at, elite) => spawn(a, kind, true, at, elite), spotAt: (near, o) => spotAt(a, near, o) }); // (prototype hidden_foes: who waits in a hidden place, a fixed number, advlost.js)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
   if (a.high) for (const hl of a.high.hills) if (hl.prize === "letters" && feetOk(a, hl.x, hl.y)) a.drops.push({ id: ++a.seq, kind: "letters", n: HILL_LETTERS, x: hl.x, y: hl.y, t: 1, shape: 0 }); // (loose letters on a hill worth the climb: a very top, a far end)
@@ -521,7 +530,7 @@ function changeFloor(a, to, by, events, from = null, walked = null) {
   LB.input(a.inst, { goTo: null }, "me");
   for (let i = a.zones.length - 1; i >= 0; i--) if (!a.zones[i].landed) a.zones.splice(i, 1);
   a.engaged = null; a.picked = null;
-  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null });
+  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null, outTold: true });
   a.park = parkSpot(a, fl.at, to); // (the stand-in rests in a far corner of this floor, as it does in a one-floor area)
   freeMe(a, m);
   const asleep = fl.at > 0 && a.phase === "explore" && a.things.some((t) => t.kind === "waystone" && !t.awake); // (so nobody searches this floor for the Waystone: said the first time, and after a fall)
@@ -565,6 +574,12 @@ function flightTick(a, h, events, m) {
   }
   fl.dark = want > (fl.dark || 0) ? want : Math.max(want, (fl.dark || 0) - h * 5);
 }
+/** While the guardian is up the fog holds the links shut on the guardian's own floor; from another floor the way back to it is open. */
+export function guardianShuts(a, m) {
+  if (a.phase !== "guardian" || PL.waiting(a)) return false;
+  const g = a.foes.find((f) => f.id === a.guardian && !f.leave);
+  return !g || floorOf(a, g) === floorOf(a, m);
+}
 /** Whether a point is on a floor the area's hazard doesn't reach (FLOOR_AREAS `hazard`: "first"). */
 const hazardFree = (a, p) => !!a.floors && a.floors.plan.hazard === "first" && !!p && FL.floorAt(a.map, p.y) !== 0;
 /** Each moment: the fade runs down, the foes that follow by the stairs arrive, and the creature standing on a stairway
@@ -589,10 +604,23 @@ function floorsTick(a, h, events) {
   fl.at = Math.max(0, FL.floorAt(a.map, m.y));
   if (a.jump || shielded(a)) { fl.dwell = 0; if (fl.dark) fl.dark = Math.max(0, fl.dark - h * 5); return; }
   if (fl.flights && fl.flights.length) flightTick(a, h, events, m);
+  // (told of once as one comes near it, not as one comes in by it)
+  const near = FL.outNear(fl.links, fl.at, m);
+  if (!near || near.d > FL.OUT_SAY + 24) fl.outTold = false;
+  else if (near.d <= FL.OUT_SAY && !fl.outTold) { fl.outTold = true; events.push({ kind: "way-out", x: near.link.down.x, y: near.link.down.y }); }
+  // the opening itself: one's own step down into it goes out at once, whatever one came in by; pushed into it, after a moment
+  const out = FL.outAt(fl.links, fl.at, m);
+  if (out) {
+    if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+    const c = a.inst.ctl && a.inst.ctl.me, own = c && (c.move ? c.move.y > 0.01 : !!c.dest) && !m.dash && !m.thrown && !m.air && !(m.stun > 0);
+    fl.dwell += h;
+    if (own || fl.dwell >= FL.STAIR_S) changeFloor(a, out.to, "stairs", events, out.here);
+    return;
+  }
   const st = FL.onStairs(fl.links, fl.at, m);
   if (!st) { fl.dwell = 0; if (fl.cool && dist(m, fl.cool) > FL.STAIR_OFF) fl.cool = null; return; }
   if (fl.cool && dist(st.here, fl.cool) < 2) return;
-  if (a.phase === "guardian" && !PL.waiting(a)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+  if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
   fl.dwell += h;
   if (fl.dwell >= FL.STAIR_S) changeFloor(a, st.to, "stairs", events, st.here);
 }
@@ -1100,7 +1128,8 @@ function pickFoe(a, first = false) {
 function spawn(a, kind, start = false, place = null, elite = null) {
   const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
-  let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
+  const early = start && !place && a.near ? NR.startSpot(a, a.foes.length - a.near.guards, a.inst.starts.me, nearApi(a)) : null; // (enemies nearer the player, advnear.js)
+  let at = place || early || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
   if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
@@ -1256,6 +1285,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
+  if (f.upAt != null) { if (a.inst.time >= f.upAt) f.upAt = null; else if (!(statsOf(f) || {}).wornTick) return; } // (getting up: advstun.js)
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -1451,7 +1481,13 @@ function attack(a, f, moveId, { again = false } = {}) {
       break;
     }
     case "cone": put({ kind: "cone", x: f.x, y: f.y - HIT_UP, dx: dir.x, dy: dir.y, half: ((z.deg || 50) * Math.PI) / 360, r: z.r }); break;
-    case "ring": put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, gap: fair && z.gap > 0 ? Math.max(z.gap, FAIR_GAP) : z.gap, gapAt: Math.atan2(dir.y, dir.x) + Math.PI * (0.5 + a.rand()) }); break;
+    case "ring": { // (a wave to jump, or one with a wide bite out of it: advring.js)
+      const gap = z.gap > 0 && !(a.jumpOn && RG.WAVES.has(mv.id)) ? RG.biteOf(z) : 0;
+      put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, roll: RG.rollOf(z), gap, first: (f.rung = (f.rung || 0) + 1) === 1, // (the first of a fight)
+           
+            gapAt: RG.biteAt(z, gap, { ang: Math.atan2(dir.y, dir.x), d: dist(f, m) }, a.rand, { ok: (x, y) => feetFit(a, m, f.x + x, f.y + y) }) });
+      break;
+    }
     default: put({ kind: "circle", x: m.x, y: m.y - HIT_UP, r: 20 });
   }
   if (mv.after === "heal") for (const zz of out) zz.heal = true;
@@ -1487,6 +1523,7 @@ function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
     z.t += h;
+    if (!z.near && z.kind === "ring" && a.jumpOn && z.high === false && !z.shows && !z.hit && m && !m.fainted) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.timesOf(z).near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, first: !!z.first, foe: z.foe, wave: !z.gap }); } } // (Jump lights up, while it still warns if one stands close: ringcue.js)
     if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
@@ -1525,7 +1562,15 @@ function zonesTick(a, h, events) {
       if (f && !f.leave) landed(a, f, z, events);
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
-    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
+    const over = z.kind === "ring" && a.jumpOn && z.high === false; // (a ring to jump: early or a little late will do)
+    if (over && !z.shows && !z.hit && m && !m.fainted && !upOut(m) && !m.under) {
+      const j = a.jump && a.jump.who === m && !a.jump.dash ? a.jump : null, on = z.t <= z.warn + waveOf(z) && inside(z, m, a) && !(a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y)));
+      const got = RG.meets(z, a.inst.time, { touch: on, up: !!j, down: a.downAt && a.downAt.who === m ? a.inst.time - a.downAt.at : Infinity });
+      if (got === "over" && !z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
+      if (got === "hit") { z.hit = true; if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); else if (f) events.push(...hitMe(a, f, z)); }
+      continue;
+    }
+    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? waveOf(z) : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
     if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
     if (a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y))) continue; // (prototype adv_high_ground: a ground-bound attack on another level doesn't reach it)
@@ -1539,7 +1584,7 @@ function zonesTick(a, h, events) {
     if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); // (the wick: dazzled, it missed)
     else if (f) events.push(...hitMe(a, f, z));
   }
-  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
+  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? waveOf(z) : 0) + SHOW_S));
 }
 /** What follows a move as it lands: the foe hops onto the spot, rolls along its line, grows its ring, blinks. */
 function landed(a, f, z, events) {
@@ -1668,7 +1713,7 @@ function beaten(a, f, events) {
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
-  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
+  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1) * (a.near && !f.guardian ? NR.LETTERS : 1)));
   const free = a.finish && CB.isThing(info); // (prototype adv_finishers: a thing broken by free attacks pays nothing)
   const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
@@ -2047,12 +2092,13 @@ export function input(a, cmd = {}) {
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
   if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
+  if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
-  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
+  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; const big = (statsOf(tapped).size || 32) >= BIG_FOE && m && dist(m, tapped) <= BIG_NEAR; a.followAt = big ? Infinity : -1; if (!big) cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; } // (a big one fills half the picture: from close by the walk goes to the very spot tapped, from far off to it as ever. Walking to its middle, every tap round it left the creature where it stood: Chris's freeze in El Testigo's fight, 2026-12-30)
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }
-  if (cmd.attack && (!a.engaged || !m || m.fainted)) cmd = { ...cmd, attack: null }; // (nothing near to aim at)
+  if (cmd.attack && (!m || m.fainted || (!a.engaged && moveById(cmd.attack).kind === "attack"))) cmd = { ...cmd, attack: null }; // (nothing near to aim at; a guard, a heal or a boost needs nobody)
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
@@ -2145,7 +2191,7 @@ function landing(a, m, from, dir, slack = 0) {
 function landingBad(a, x, y, later = 0) {
   const at = { x, y }, t = a.inst.time + later, up = { x, y: y - HIT_UP };
   if (a.fires.some((f) => t < f.until && Math.hypot(x - f.x, y - HIT_UP - f.y) < f.r + 8)) return true;
-  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.r1 + 12
+  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + waveOf(z) && dist(z, up) < z.r1 + 12
     : z.kind === "sweep" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.len + 12 : z.kind === "orb" ? later < 1 && dist(z, up) < z.r + 30 : !z.landed && z.t + later < z.warn && inside(z, at, a)))) return true;
   if (a.pits && PT.inPit(a.pits, x, y - HIT_UP)) return true;
   return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t + later < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
@@ -2293,7 +2339,7 @@ function jumpTick(a, h, events) {
   if (now === "landed") {
     m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
     if (m.air && m.air.jump) m.air = null;
-    a.jump = null;
+    a.jump = null; a.downAt = { who: m, at: a.inst.time };
     a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
     wayLanded(a, m, !!j.back);
@@ -2346,12 +2392,12 @@ export const COUNTER = { mode: "warning" };
 export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk: 0.6 }, sure: { hp: 0.5, atk: 0.3, guardHp: 0.4, guardAtk: 0.22 } };
 /** One real card answered in a card fight ({remembered, ms} from the reviewer): the move lands at full strength either
  * way (the grade only goes to the card scheduler), Glyph chalk draws for every card, then the foe answers (COUNTER).
- * Under a second the answer doesn't count and the move waits for the next card. */
+ * Every answer counts, however quick. */
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
-  if (a.bossIdeas && Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) wrote(a, ans.word); // (before the attack goes off: it carries the word)
+  if (a.bossIdeas) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -2367,9 +2413,8 @@ export function cardAnswer(a, ans = {}) {
 }
 /** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
  * the same; the last one asked sets the blow off. */
-function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
+function finishAnswer(a, { remembered = false } = {}) {
   const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
-  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
   a.fired.push(...CB.answered(a, statsOf)); // (told with the next step, which the arena draws, a card still open or not)
@@ -2435,9 +2480,9 @@ export function nearThing(a) {
   a.nearKeep = best ? best.id : null;
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
-  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
+  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null, label: best.label || null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
-    title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
+    title: (best.label && best.label.title) || null, label: best.label || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (PL.isOurs(best) || (best.way && best.awake)) return a.endAt ? null : PL.nearOf(a, best);
   if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
@@ -2449,7 +2494,7 @@ export function nearThing(a) {
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), ...(best.chest ? { last: true } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
@@ -2486,7 +2531,6 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const full = A.sealAnswer(s, ans, now);
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
-  else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
@@ -2521,7 +2565,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
       t.lit = true; t.said = inkOf(ans && ans.word); // (`said`: El Testigo's stones keep the word read there, prototype adv_bosses_new)
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
-      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
+      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), ...(t.chest ? { last: true } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
     let ids = t.holds || CH.roll(t, a.rand, a.run.items);
@@ -2728,6 +2772,7 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  if (a.lost) LOST.tick(a, events);
   if (a.world) WD.tick(a, h, events, shielded(a) || a.phase !== "explore");
   if (a.shop) SHOP.tick(a, events);
   if (a.crewOn) CW.tick(a, h, events, crewApi(a)); // (prototype adv_crew)
@@ -2801,11 +2846,43 @@ function pickUp(a, h, events) {
   a.drops = a.drops.filter((d) => !d.gone);
 }
 
+/** On a hill's ramp or stair, or a tile from one: a narrow way, nobody comes in there. */
+const onRamp = (a, p) => [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]].some(([x, y]) => HG.rampAt(a.high, p.x + x, p.y + y));
+/** What advnear.js asks of the engine. */
+const nearApi = (a) => ({
+  most: MAX_FOES, floor: (p) => (a.floors ? floorOf(a, p) : 0),
+  stand: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")),
+  room: (p) => p.x > 24 && p.y > 24 && p.x < a.width - 24 && p.y < (a.place ? a.place.h0 : a.height) - 24 && !(a.map.canyon && p.y > a.map.floors[0].rows * battlemap.TILE) && !(a.pits && PT.inPit(a.pits, p.x, p.y, 8)) && !onSteps(a, p)
+    && !(a.high && (!levelWith(a, me(a) || a.inst.starts.me, p) || onRamp(a, p))) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, p.x, p.y)),
+  may: (f) => { const i = statsOf(f) || {}, ro = FM.ROLES[i.role]; return !f.guard && !f.perch && !f.hidden && !f.of && !f.elite && !f.show && !i.rooted && !i.mini && !i.part && !i.byWall && !(ro && ro.idle) && f.id !== a.engaged && f.id !== a.picked; },
+});
+/** Who comes in round the player (advnear.js), paid from the director's points where it is a new one. The points come by
+ * how far the run is and what the player can handle, never by the clock (Chris, 2026-12-29). */
+function nearer(a, h) {
+  const m = me(a);
+  if (!m || m.fainted) return;
+  a.points = Math.min(40, a.points + h * NR.POINTS * NR.rateOf(a) * a.pace);
+  const c = NR.comeIn(a, m, h, nearApi(a));
+  a.run.hand = NR.handOf(a); // (it goes on into the next area)
+  if (!c) return;
+  let f = c.move;
+  if (!f) {
+    if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
+    const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
+    if (!c.late && a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come; and nobody is left alone for long over it)
+    f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
+    if (!f) return;
+    a.points = Math.max(-NR.NEAR.debt * 2, a.points - cost); a.nextKind = null; a.nextElite = null;
+  }
+  if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
+  f.cameAt = a.inst.time; c.came();
+}
 /** The foe director (RoR2's): points every second, more as the fog thickens, spent on new foes while there is room. */
 function director(a, h) {
-  if (shielded(a) || a.phase !== "explore" || a.calm) return;
+  if (shielded(a) || a.calm || !(a.phase === "explore" || (a.near && a.phase === "guardian" && a.place && a.place.state === "open"))) return; // (the boss waits in his own place: a few still come where the player walks)
   const mf = a.floors ? floorOf(a, me(a)) : 0;
   if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
+  if (a.near) { nearer(a, h); return; }
   const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js, and the finishing moves')
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
@@ -2874,7 +2951,7 @@ function foeView(a, f) {
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           moving: !f.act && !f.leave && f.state === "chase", act };
+           moving: !f.act && !f.leave && !f.worn && f.upAt == null && f.state === "chase", act };
   if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
@@ -2897,7 +2974,7 @@ export function view(a) {
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null, target: a.target, picked: a.picked,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),
-    brambles: a.brambles.map((b) => ({ ...b })), near,
+    brambles: a.brambles.map((b) => ({ ...b })), near, ...(a.lost ? { lost: LOST.view(a) } : {}),
     trails: a.trails || [], nests: (a.nests || []).map((n) => ({ id: n.id, x: n.x, y: n.y, state: n.state, pages: n.pages })),
     logs: (a.logs || []).map((g) => ({ id: g.id, x: g.x, y: g.y })),
     crossings: (a.crossings || []).map((c) => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, rock: a.inst.time < (c.rockUntil || 0), tip: a.inst.time < (c.tipUntil || 0) ? c.tip : 0 })), seal: a.seal ? { kind: a.seal.kind, got: a.seal.got, need: a.seal.need, x: sealT ? sealT.x : 0, y: sealT ? sealT.y : 0 } : null,
@@ -2913,7 +2990,7 @@ export function view(a) {
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);
-    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)), ...(CB.moreOf(w, statsOf(w)) ? { more: true } : {}) } : null; // (`more`: a guardian's, and not its last. The marks at its bar, while a blow is on its way too)
     v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }

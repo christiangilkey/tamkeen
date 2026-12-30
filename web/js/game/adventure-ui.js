@@ -1,5 +1,5 @@
 // Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). The run (phase 2): an area, its
-// Waystone and guardian, then "Switch your words?" and the doors to the next area, three areas and the Archive; the run
+// Waystone and guardian, then "Change words" and the doors to the next area, three areas and the Archive; the run
 // saved at every Waystone (game save `advRun`, adventure.js cleanRun), so it carries on later on any device.
 //
 // The run plays on the battle screen (livebattle-ui.js runLiveBattle), handed a `net` as a practice raid is
@@ -47,11 +47,13 @@ import * as WUI from "./advworld-ui.js";
 const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
-import { findHead, findWords } from "./cardwords.js";
+import { asksWords, findHead, findWords } from "./cardwords.js";
+import { wayWords } from "./advsigns.js";
+import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
-import { openBag } from "./advbag-ui.js";
+import { openBag, openBagPage } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -293,16 +295,12 @@ async function playArea(vocab, run) {
     again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
 }
 
-/** Stepping through a door in the world, before the next area loads (no end card: `through` below): the words for
- * that area (the owner's decision 18 and his correction, advdoors-ui wordsBetween), kept with one tap or picked anew;
- * the area asks the words loaded there. Stopping leaves the run saved at that area. */
+/** Stepped through a door in the world: the next area begins at once, with the words the games ask now (Chris, 2026-12-30;
+ * until then a screen of its own asked which). Other words: "Change words" on the pause page. */
 export async function wordsNext(vocab, run) { // (exported for the phone checks)
   wentBy = null;
-  const { wordsBetween } = await import("./advdoors-ui.js");
-  wordsBetween(run.area, {
-    go: (v) => playArea(v || vocab, run),
-    rest: () => toast(t(said(L.SAVED_LINE))), // (saved already, at the next area: record)
-  });
+  const { loadWords } = await import("./battle-ui.js");
+  playArea(await loadWords(getGame()).catch(() => vocab), run); // (words added on the way are there, the ones due marked)
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -320,7 +318,7 @@ function endRun(run) {
   saveGame();
 }
 
-/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Switch your words?" and a way to stop
+/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Change words" and a way to stop
  * there. No door left: the run is won. */
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
@@ -393,7 +391,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -475,6 +473,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     /** (prototype boss_hints) What the pause box says more here. */
     pauseMore: (body) => { if (hints) hints.pause(body); },
+    hintsHere: () => (hints ? hints.forPause() : null), // (prototype pause_page)
     stop: () => { if (keep) keep.stop(); if (hud) hud.stop(); }, // (saved before the cards close with the screen)
     /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
      * the next area at once (the owner's correction to decision 18). The area is recorded here. */
@@ -543,8 +542,8 @@ function skinsLine(n) {
 
 /** The end card's three facts, each for one or for more: [real cards answered, foes beaten, loose letters left]. */
 export function endFacts(cards, foes, letters) {
-  const n = [cards, foes, letters], many = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
-  const one = [t("1 real card answered"), t("1 foe beaten"), t("1 loose letter left")];
+  const n = [cards, foes, letters], many = t("{0} flashcards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
+  const one = [t("1 flashcard answered"), t("1 foe beaten"), t("1 loose letter left")];
   return many.length === 3 ? many.map((x, i) => (n[i] === 1 ? one[i] : x)) : many;
 }
 
@@ -613,8 +612,6 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-/** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
-const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   let hearing = null, saidLater = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
   const wrap = document.querySelector(".live-wrap");
@@ -762,7 +759,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       if (bag) { bag.close(); return; }
       line.setAttribute("aria-expanded", "true");
       sack.classList.remove("new");
-      const m = openBag({ items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
+      const inFrame = feature("run_pages") && wrap.classList.contains("st-in"); // (Chris, 2026-12-29: "it should stay in our game screen")
+      const m = (inFrame ? openBagPage : openBag)({ wrap, items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
         onClose: () => { bag = null; line.setAttribute("aria-expanded", "false"); } });
       bag = m;
     };
@@ -788,10 +786,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // (prototype calm_finds: on the rail under the picture instead, over nothing: railtask.js)
   const RAIL = feature("calm_finds") && wrap.classList.contains("stone");
   const prog = !feature("adv_progress") ? null : RAIL ? railTask({ wrap }) : progressPop({ arena, canvas, wrap });
-  // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
-  // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
-  // part-way is still asked after the next thing, in this area or the next)
-  const owed = prog ? OWED : null;
   // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
   // a screen too narrow for both, they stand beside it, at the top.
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
@@ -816,7 +810,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
   function progress(v) {
     if (!prog) return;
-    prog.show(P.taskOf(a));
+    const task = P.taskOf(a);
+    prog.show(task && task.need === 1 && !task.group && feature("card_words") ? null : task); // (one flashcard: its head line says what it is for, and there is nothing to count)
     if (RAIL) { // ("Step away" at the picture's foot, where Cancel stands under a fight's card)
       show(away, canAway());
       if (!away.hidden) { away.style.top = `${canvas.offsetTop + canvas.offsetHeight - away.offsetHeight - 6}px`; padAway(); }
@@ -959,7 +954,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   let blowEnds = 0; // (prototype adv_finishers: what a finished foe drops shows its card once the blow has been seen, not over it)
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
-    if (SLOT && wrap.stSay) { const c = relicById(id) || A.itemById(id); if (c) { wrap.stSay(`${t(c.name)}: ${t(c.text)}`, 3200, itemIcon(id, true), t(c.name)); return; } } // (a line on the stone; the whole card is in the satchel)
+    if (SLOT && wrap.stSay) { const c = relicById(id) || A.itemById(id); if (c) { wrap.stSay(`${t(c.name)}: ${t(c.text)}`, 3200, itemIcon(id), t(c.name)); return; } } // (a line on the stone; the whole card is in the satchel)
     const c = itemCard(id, { fresh: true });
     c.classList.add("adv-card");
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
@@ -989,7 +984,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
     if (opened.cards) near = { ...near, cards: opened.cards }; // (the stall: the ware's own cards)
     const kind = near.kind;
-    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
+    speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a flashcard to wake the Waystone.") : t("The shield is up: answer {0} flashcards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
     if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
     opening = true; // (no attack's card beside it while these load: the second one took the first one's place)
     const { dockReview } = await import("./reviewplay.js");
@@ -998,18 +993,17 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       events(ev);
       const s = a.seal;
       if (!s) return { text: "" };
-      const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
-      if (s.got >= s.need) setTimeout(async () => { // (done: the cards close; with adv_progress, after the spot check that waited for it)
+      const text = s.got >= s.need ? "" : kind === "waystone" ? PUI.word(a, "count", s.got, s.need) || t("Waystone: {0} of {1} flashcards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
+      if (s.got >= s.need) setTimeout(() => { // (done: the cards close)
         const d = dock;
-        if (d && owed) await d.settle();
-        if (d && dock === d) d.close();
-      }, s.need > 1 ? 700 : 320); // (one card: as soon as it has left the table)
+        if (d) d.close();
+      }, 320); // (as soon as the last card has left the table: at 700 ms the boss opener showed a sixth one for a moment)
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       count: () => (a.seal && a.seal.need > 1 ? { got: a.seal.got, need: a.seal.need } : null),
-      hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
+      hold: true, // (no spot checks: a find is one flashcard, reviewplay.js)
       say: (text) => speak(text, 2600),
       turn: () => "",
       act: async (ans) => tell(ans),
@@ -1021,12 +1015,12 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (stopped) { if (dock) dock.close(); return; }
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
     sealDock = true;
-    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"), feature("card_words") ? { name: () => { const s = a.seal, need = s ? s.need : 1, n = s ? Math.min(need, s.got + 1) : 1; return { text: kind === "waystone" ? PUI.word(a, "count", n, need) || t("Waystone: {0} of {1} cards", n, need) : (need === 1 && findHead(kind, near && near.who ? CWUI.nameOf(near.who) : "")) || CHUI.progress(kind, need > 1 ? n : null, need) }; } } : {});
+    if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"), feature("card_words") ? { name: () => { const s = a.seal, need = s ? s.need : 1, n = s ? Math.min(need, s.got + 1) : 1; return { text: kind === "waystone" && s ? `${P.titleOf(P.taskOf(a))} · ${t("{0} of {1}", n, need)}` : (need === 1 && findHead(kind, near && near.who ? CWUI.nameOf(near.who) : "")) || CHUI.progress(kind, need > 1 ? n : null, need) }; } } : {});
     if (feature("adv_progress")) document.addEventListener("keydown", awayKey);
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
     const doing = wrap.querySelector(".rp-doing");
-    if (doing) doing.textContent = kind === "waystone" ? PUI.word(a, "count", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) || t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
+    if (doing) doing.textContent = kind === "waystone" ? PUI.word(a, "count", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) || t("Waystone: {0} of {1} flashcards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
   /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
@@ -1059,6 +1053,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a, { drop: false })); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
+  const cue = JUMPS ? ringCue({ button: jumpBtn, speak }) : null;
   let backAt = a.quietUntil ? a.inst.time : null; // (prototype adv_resume: put back where it was left; "Ready?" once the picture is in and time moves on)
   function events(list) {
     if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
@@ -1074,17 +1069,21 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         }
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
+        case "ring-near": if (cue) cue.near(e); break; // (a rolling ring is nearly there)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
+        case "way-out": speak(t("Way out"), 1800); break; // (the light at the foot of a cave or a temple)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "foe-down": if (BOSS_ART_ON && e.guardian && a.foes.some((f) => f.id === e.foe && f.show && (f.show.storm || f.show.hears || f.show.halves || f.show.junk || f.show.page || f.show.rig === "witness"))) blowEnds = Math.max(blowEnds, performance.now() + 1500); break; // (a drawn boss's going is seen first, then the card)
         case "finish": blowEnds = performance.now() + (e.guardian ? 1100 : 500); break;
         case "item": { found(); const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": found(); showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
+        case "quiet-place": speak(t("A quiet place. Nobody attacks you here."), 3000); break; // (prototype hidden_foes)
+        case "place-quiet": speak(t("The Lost Steps are quiet again."), 2600); sfx("lucky"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
-        case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
+        case "lit": { const l = CHUI.eventLine(e); if (l) speak(l, 2200); sfx("surprise"); break; } // (a puzzle's stone or lantern, advsecrets.js)
         case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
@@ -1101,8 +1100,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
+        case "limb": sfx("break_stone"); break; // (El Testigo: a limb of its turns to stone; the line comes with it)
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
-        case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
           const game = getGame(), has = cleanBook(game.adventure).chains;
           if (!(has && has[e.chain])) speak(t("New chain effect: {0}", t(CHAINS[e.chain].name)) + " · " + t(CHAINS[e.chain].line), 4200);
@@ -1112,7 +1111,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "crew-near": case "crew-ready": case "crew-joined": case "crew-home": speak(...CWUI.eventLine(e)); sfx(e.kind === "crew-joined" ? "lucky" : "surprise"); break; // (prototype adv_crew)
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
-        case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id, true)); sfx("lucky"); break; }
+        case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id)); sfx("lucky"); break; }
         case "item-proc": { // (an item worked: a word for the big ones, a tick for the rest)
           const say2 = { revive: t("Back on its feet!"), slow_time: t("Time slows…"), unseen: t("Unseen!"), reveal: t("The fog clears: the map shows."), flee: t("They scatter!") }[e.do];
           if (say2) speak(say2, 1400);
@@ -1161,7 +1160,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
     const hunt = !!(adv.world && !adv.world.shown);
     const by = adv.near || (adv.guarded ? { thing: adv.guarded.thing, kind: "guarded", letters: 0, cards: 0, can: false } : null); // (a cage still watched says so where its button will be)
-    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const lost = adv.lost && !adv.lost.quiet && adv.lost.left ? adv.lost.left : 0; // (prototype hidden_foes: how many still wait here)
+    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
@@ -1171,6 +1171,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     show(wayEl, way);
     if (a.world) wayEl.classList.toggle("find", hunt);
     if (way) wayEl.textContent = hunt ? PUI.word(a, "find") || t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
+    if (way && adv.lost) { if (lost) wayEl.textContent = t("{0} left", lost); else if (way.awake) wayEl.textContent = t("Way on is open"); }
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
@@ -1181,7 +1182,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     }
     if (line.closest(".stone") && way) { // (too long for the bar: the short words, before any smaller ones)
       line.style.fontSize = "";
-      if (line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
+      if (!lost && !(adv.lost && way.awake) && line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
       if (line.scrollWidth > line.clientWidth + 1) line.querySelector(".adv-fog").textContent = `${t(adv.label)} · ${adv.level}`;
     }
     if (line.closest(".stone")) shrinkLine(line, 8); // (the longest languages on the narrowest phones: whole, never cut at the frame)
@@ -1204,6 +1205,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (near) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
+      if (feature("card_words")) btn.textContent = asksWords(btn.textContent, near);
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");
@@ -1211,6 +1213,11 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         const long = CHUI.isChestLike(near) ? CHUI.buttonText(near, adv.letters).split(" · ")[0] : ""; // (there is room to say what it opens)
         what.textContent = long || (cut > 0 ? said.slice(0, cut) : said);
         price.textContent = !near.can && near.why === "letters" ? t("{0} more letters needed: beat foes to find more", Math.max(1, near.letters - a.run.letters)) : cut > 0 ? said.slice(cut + 3) : "";
+        const way = near.label && wayWords(near.label); // (a way out: its word and meaning, then the place and its chests; no box over the picture)
+        if (way) {
+          const word = Object.assign(document.createElement("bdi"), { textContent: way.word, className: near.label.ar ? "adv-word ar" : "adv-word" });
+          what.replaceChildren(...(way.word ? [word, way.first ? ` · ${way.first}` : ""] : [way.first])); price.textContent = way.second;
+        }
         btn.replaceChildren(what, ...(price.textContent ? [price] : []));
         if (near.letters && price.textContent) price.prepend(lettersIcon());
       } else if (near.letters) btn.prepend(lettersIcon()); // (the same symbol as in the line: what the number there is for)

@@ -5,6 +5,7 @@
 import { h, state as app } from "../app.js";
 import { t } from "../i18n.js";
 import { readingShareLine } from "../components/readingshare.js";
+import { checksPart, pausePageOn } from "./pausepage.js"; // (prototype pause_page)
 import { feature } from "../prototype.js";
 import { openModal } from "../components/modal.js";
 import { GAME_SCREEN, gameBox } from "../gamelook.js";
@@ -75,9 +76,9 @@ export async function leaveBox(dress = null) {
     { word: t("Leave and save"), cls: "primary", value: "save" },
     { word: t("Keep playing"), value: "stay" },
     { word: t("End this run"), cls: "ghost", value: "end" },
-  ], "stay", dress, readingShareLine());
+  ], "stay", dress, dress && pausePageOn() ? checksPart() : readingShareLine());
   if (go !== "end") return go;
-  return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words."), [
+  return choose(t("End this run?"), t("It can't be continued after this. The Item book keeps what you found, and the flashcards you answered still count for your words."), [
     { word: t("Keep playing"), cls: "primary", value: "stay" },
     { word: t("End this run"), cls: "danger", value: "end" },
   ], "stay", dress);
