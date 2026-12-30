@@ -50,37 +50,38 @@ export function coatLine(coat, chain, move) {
 
 export const KEY = "tamkeenCardWords";
 /** How often each is said: the free attacks at the first foes, worn down, and each coat. */
-export const TIMES = { free: 5, worn: 5, each: 3, coat: 2 };
-const LONG = 5500;
+export const TIMES = { free: 5, each: 3, coat: 2 };
+const LONG = 5500, STAYS = 600000; // (ms; the second: till it is taken away)
+/** What a stunned foe still needs: `n` blows of `need`; `more`: a boss that fights on after this one. */
+export const stunLine = (n, need = n, more = false) => (more && need < 2 ? t("Stunned! 1 finishing blow, 1 flashcard.") : n > 1 ? t("Stunned! {0} finishing blows left, 1 flashcard each.", n) : need > 1 ? t("Stunned! 1 finishing blow left, 1 flashcard.") : t("Stunned! 1 flashcard finishes it."));
 
 /**
  * The calm line. tick(v, facts) as often as the hand is painted.
- *   say(text, ms)   the slot's (stonesay.js)
+ *   say(text, ms)   the slot's (stonesay.js); hush(text) takes that one away; holds(text): is it still said?
  *   store           localStorage, or anything like it
  */
-export function newLines({ say, store = null, clock = () => performance.now() }) {
+export function newLines({ say, hush = () => {}, holds = () => true, store = null, clock = () => performance.now() }) {
   let kept = {};
   try { kept = JSON.parse((store && store.getItem(KEY)) || "{}") || {}; } catch { kept = {}; }
   const count = (k) => Number(kept[k]) || 0;
   const more = (k) => { kept[k] = count(k) + 1; try { if (store) store.setItem(KEY, JSON.stringify(kept)); } catch { /* not kept: said again next time */ } };
-  let until = 0, met = null, wornAt = "", coatAt = "", told = false;
+  let until = 0, met = null, wornAt = "", down = "", coatAt = "", told = false;
   const tell = (text) => { say(text, LONG); until = clock() + LONG; };
   return {
     /** `own` this battle asks flashcards; `free` its attacks are free; `hand` [{name, element}] the attacks in it. */
     tick(v, { own, free, hand = [] }) {
       if (!own || v.time < 2) return;
       if (!free) { if (!told) { told = true; if (count("each") < TIMES.each) { more("each"); tell(t("Each move asks 1 flashcard.")); } } return; }
-      const foe = v.adv.foes.find((f) => f.id === v.adv.engaged && !f.leaving && !f.hidden), fin = v.adv.finish;
-      if (!foe) return;
-      if (fin) {
-        const key = `${foe.id}/${fin.got}/${foe.hp}`; // (each time it is worn down, and after each blow)
-        if (key === wornAt) return;
-        wornAt = key;
-        const n = Math.max(1, fin.need - fin.got);
-        if (fin.need === 1) { if (count("worn") >= TIMES.worn) return; more("worn"); } // (a boss's blows are always said)
-        tell(fin.need === 1 ? t("Worn down! 1 flashcard finishes it.") : n === 1 ? t("Last finishing blow: 1 flashcard.") : t("Worn down! {0} finishing blows, 1 flashcard each.", n));
+      const foe = v.adv.foes.find((f) => f.id === v.adv.engaged && !f.leaving && !f.hidden), fin = foe && (v.adv.blows || v.adv.finish);
+      if (fin) { // as long as it is stunned (Chris, 2026-12-29: "not really clear that the boss is stunned and not glitched")
+        const key = `${foe.id}/${fin.got}`; // (and anew after each blow)
+        if (key === wornAt && (holds(down) || !v.adv.finish)) return;
+        const text = stunLine(fin.need - fin.got, fin.need, !!fin.more); if (down && down !== text) hush(down);
+        wornAt = key; down = text; until = 0; say(text, STAYS);
         return;
       }
+      if (down) { hush(down); down = ""; wornAt = ""; }
+      if (!foe) return;
       if (clock() < until) return;
       if (met !== foe.id && count("free") < TIMES.free) { met = foe.id; more("free"); tell(t("Attacks are free. Wear it down to the mark, then 1 flashcard finishes it.")); return; }
       const coat = foe.coat ? `${foe.id}/${foe.coat}` : "";
@@ -95,6 +96,11 @@ export function newLines({ say, store = null, clock = () => performance.now() })
 }
 
 const CHESTS = new Set(["satchel", "big", "cloaked", "cart", "vault", "capsule", "cracked_jar"]);
+/** What a button at a thing says, `said` "Follow the voice · 5 cards", with what it asks said as everywhere: "· 5 flashcards". */
+export function asksWords(said, near) {
+  const cut = said.indexOf(" · ");
+  return cut > 0 && near.cards > 0 && !near.letters ? `${said.slice(0, cut)} · ${near.cards === 1 ? t("1 flashcard") : t("{0} flashcards", near.cards)}` : said;
+}
 /** The button at something found that asks 1 flashcard, or "" (its own words then: advchests-ui.js). `near` advbattle.js nearThing, `who` a caged Muffle's name. */
 export function findWords(near, who = "") {
   if (!near.can || near.cards !== 1) return "";
@@ -110,5 +116,5 @@ export function findHead(kind, who = "") {
 
 /** The sentences on the help page, their numbers from the rules. `free` as above; `wake` what opens a boss fight asks, `blows` a boss worn down needs. */
 export const helpLines = (free, { wake = 0, blows = 0 } = {}) => (free
-  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.", blows)]
+  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.", blows)]
   : [t("Each move asks 1 flashcard."), t("Remembered or not, the move goes off just the same.")]);

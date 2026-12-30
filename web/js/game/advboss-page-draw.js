@@ -15,6 +15,7 @@ import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { onPage, PAGE, rightToLeft } from "./advboss-page.js";
 import { artPlayer, BOSS_ART, hides, HIT_GAP, lightAt, litOf } from "./bossart.js";
+import { lowOf, lowPose } from "./advstun.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.page.dir, TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", BROWN = "#855341", GOLD = "#f9c22b", INK32 = 0xff2f222e;
@@ -189,10 +190,12 @@ export function serpentDress({ ctx, want, base, ink, pen }) {
   function frame(f, now, old) {
     if (!ready()) return old ? old(f, now) : null;
     const m = memo(f), calm = wantsCalm();
+    if (f.leaving && m.low) return own("beaten", calm ? 14 : Math.min(14, 7 + Math.floor((f.leaveT || 0) * 10)), { going: true }); // (struck as it lay crumpled there: what is left of it rolls up)
     if (f.leaving) return own(...Object.values(beatenPose(f.leaveT || 0, m.down, calm)), { going: true });
     m.down = lies(f); if (!m.down && !falls(f)) m.fell = null; else if (m.fell == null) m.fell = falls(f) ? now : -1e9;
     const lay = layPose((now - m.fell) / 1000, calm); if (falls(f) || (m.down && lay < 11 && !f.act)) return own("lie_fall", lay);
     if (m.down) return own("lie_rest", 0, { lying: true, mid: HEAD.x });
+    const low = f.fin && lowOf(f) ? lowPose("blank_page", f.fin, now, calm) : null; m.low = !!(low && f.fin.worn != null); if (low) return own(low.strip, low.i, { low: true });
     const w = waking(f, now); if (w != null) return own("entrance", w);
     const d = doing(f, now), p = serpentPose(d, now, calm); return own(p.strip, p.i, { lit: p.strip !== "hit" && !calm && lightAt((d.hit || 9) * 1000) });
   }

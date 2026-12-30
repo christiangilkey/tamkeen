@@ -136,6 +136,29 @@ export function onStairs(links, floor, p, r = STAIR_R) {
   }
   return null;
 }
+// ----- an opening one walks through (a link with a `look`: a cave's mouth, a temple's door) -----
+// (Chris, 2026-12-30: "There's no way to leave this cave right now." The spot that took one out lay a step before the light, and
+// whoever walked onto the light or was held down against the wall stood below it, outside its 11 px.)
+/** How far below the spot one comes in at (`down`) the way out begins, and how far to its sides; how near one is told of it. */
+export const OUT_AT = 4, OUT_WIDE = 24, OUT_SAY = 64;
+/** The way out of an inside `p` stands in: the whole opening, from just under the spot one comes in at down to the wall. */
+export function outAt(links, floor, p) {
+  if (floor < 1) return null;
+  const l = (links || []).find((q) => q.look && q.kind === "stairs" && !q.walk && Math.abs(p.x - q.down.x) <= OUT_WIDE && p.y - q.down.y >= OUT_AT && p.y - q.down.y <= 40);
+  return l ? { link: l, to: l.up, here: l.down } : null;
+}
+/** Where a tap at `to` on an opening's light, or on the wall under or beside it, walks: into the opening; else null. `at`: where one stands. */
+export function tappedOut(links, floor, at, to) {
+  if (floor < 1) return null;
+  const l = (links || []).find((q) => q.look && q.kind === "stairs" && !q.walk && Math.abs(to.x - q.down.x) <= 40 && to.y - q.down.y >= OUT_AT && Math.hypot(at.x - q.down.x, at.y - q.down.y) <= 400);
+  return l ? { x: l.down.x, y: l.down.y + 14 } : null;
+}
+/** The way out nearest to `p`, as {link, d}; null outdoors and in an area without one. */
+export function outNear(links, floor, p) {
+  let best = null;
+  if (floor > 0) for (const l of links || []) if (l.look && l.kind === "stairs" && !l.walk) { const d = Math.hypot(p.x - l.down.x, p.y - l.down.y); if (!best || d < best.d) best = { link: l, d }; }
+  return best;
+}
 /** The drop whose hole the point `p` on floor `floor` is over, else null. */
 export function dropAt(links, p, T = 16, floor = 0) {
   const half = (HOLE_TILES * T) / 2;

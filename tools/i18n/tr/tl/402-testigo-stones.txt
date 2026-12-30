@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	Narinig ka nito. Naging bato ang isang binti, 3 pa.
+b81b77e3	Narinig ka nito. 2 pa, at hindi na ito makalakad.
+d2a0ad81	Narinig ka nito. Naging bato ang isang braso, 1 pa.
+85470a65	Yumuko ito. Basahin ang mga huling salita sa dibdib nito.
+6015b13a	Naging bato ang isang binti, 3 pa.
+a9a315bc	2 pa, at hindi na ito makalakad.
+f3c9e73c	Naging bato ang isang braso, 1 pa.
+765a21a4	Umiilaw ang mga lumang salita. Bawat mabasa mo ay ginagawang bato ang isang braso o binti!
+1047576c	Basahin ang mga huling salita · 1 card
+ea696d3c	Basahin: magiging bato ang braso o binti · 1 card
+12a7022f	Naging bato: {0} sa {1}

@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Toque ou arraste para andar.
+292ea629	Ande com o analógico esquerdo ou o direcional.
+b223d7fb	Ande com W A S D ou as setas, ou clique aonde quer ir.
+09b55b91	Cartões extras: leia uma palavra numa frase.
+57f3c959	Dicas nas lutas
+251d9978	Dica para este lugar
+a60cd3ed	O terreno aqui

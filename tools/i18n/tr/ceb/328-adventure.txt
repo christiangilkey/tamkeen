@@ -6,7 +6,7 @@
 becbbc02	Kinahanglan og {0} ka nagkatag nga letra: pildiha ang mga kaaway aron makakita og dugang.
 d189abc2	Nakaalsa ang taming: tubaga ang {0} ka card aron pukawon ang Bato sa Dalan.
 8eeb2be3	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang bag.
-af70edea	Bato sa Dalan: {0} sa {1} ka card
+2c38fe13	Bato sa Dalan: {0} sa {1} ka card
 3236feec	Bag: {0} sa {1}
 a644ec5d	Wala ma-load ang imong mga pulong. Sulayi pag-usab sa kadiyot.
 ea6abcce	Bag: tubaga ang usa ka card

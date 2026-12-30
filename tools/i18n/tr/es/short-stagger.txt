@@ -1,0 +1,2 @@
+8f147190 ¡Aturdido! 1 remate: 1 tarjeta.
+d41ef445 Un enemigo agotado hasta la marca de su barra de vida necesita un remate: 1 tarjeta. Un jefe necesita uno en cada marca y {0} en la última, 1 tarjeta por remate.

@@ -76,6 +76,8 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const PICK_KEEP = 600;      // px: a foe the player tapped stays the one aimed at while it is this near (adventure_target)
 const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapped foe is drawn again, as it moves
+/** A tap on a foe this large (px) from this near walks to the spot tapped, not to its middle: the bosses, the mini bosses. */
+export const BIG_FOE = 64, BIG_NEAR = 90;
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
@@ -157,11 +159,13 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   run    what the run carries into this area: {items: {id: copies}, letters, minutes, cleared, beaten: {kind: n}}
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
+/** (prototype tide_walk) The shore's sea lies to the south, where the map can go on into it: his island is then part of the area's own sea. */
+const seaOf = (info, on) => (on && info.theme === "shore" ? { sea: "south" } : {});
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -170,7 +174,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, { keys: !!keys });
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
-    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
+    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big), ...seaOf(info, tideWalk) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, newArt) || arena; // (prototype adv_level_art: the levels' new ground, props and decals)
   }
   let floorPlan = null;
@@ -212,6 +216,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
   a.iceStairs = !!iceStairs; // (prototype ice_stairs: a staircase rises out of the lake under High pass, bossplace-stair.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
@@ -520,7 +525,7 @@ function changeFloor(a, to, by, events, from = null, walked = null) {
   LB.input(a.inst, { goTo: null }, "me");
   for (let i = a.zones.length - 1; i >= 0; i--) if (!a.zones[i].landed) a.zones.splice(i, 1);
   a.engaged = null; a.picked = null;
-  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null });
+  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null, outTold: true });
   a.park = parkSpot(a, fl.at, to); // (the stand-in rests in a far corner of this floor, as it does in a one-floor area)
   freeMe(a, m);
   const asleep = fl.at > 0 && a.phase === "explore" && a.things.some((t) => t.kind === "waystone" && !t.awake); // (so nobody searches this floor for the Waystone: said the first time, and after a fall)
@@ -564,6 +569,12 @@ function flightTick(a, h, events, m) {
   }
   fl.dark = want > (fl.dark || 0) ? want : Math.max(want, (fl.dark || 0) - h * 5);
 }
+/** While the guardian is up the fog holds the links shut on the guardian's own floor; from another floor the way back to it is open. */
+export function guardianShuts(a, m) {
+  if (a.phase !== "guardian" || PL.waiting(a)) return false;
+  const g = a.foes.find((f) => f.id === a.guardian && !f.leave);
+  return !g || floorOf(a, g) === floorOf(a, m);
+}
 /** Whether a point is on a floor the area's hazard doesn't reach (FLOOR_AREAS `hazard`: "first"). */
 const hazardFree = (a, p) => !!a.floors && a.floors.plan.hazard === "first" && !!p && FL.floorAt(a.map, p.y) !== 0;
 /** Each moment: the fade runs down, the foes that follow by the stairs arrive, and the creature standing on a stairway
@@ -588,10 +599,23 @@ function floorsTick(a, h, events) {
   fl.at = Math.max(0, FL.floorAt(a.map, m.y));
   if (a.jump || shielded(a)) { fl.dwell = 0; if (fl.dark) fl.dark = Math.max(0, fl.dark - h * 5); return; }
   if (fl.flights && fl.flights.length) flightTick(a, h, events, m);
+  // (told of once as one comes near it, not as one comes in by it)
+  const near = FL.outNear(fl.links, fl.at, m);
+  if (!near || near.d > FL.OUT_SAY + 24) fl.outTold = false;
+  else if (near.d <= FL.OUT_SAY && !fl.outTold) { fl.outTold = true; events.push({ kind: "way-out", x: near.link.down.x, y: near.link.down.y }); }
+  // the opening itself: one's own step down into it goes out at once, whatever one came in by; pushed into it, after a moment
+  const out = FL.outAt(fl.links, fl.at, m);
+  if (out) {
+    if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+    const c = a.inst.ctl && a.inst.ctl.me, own = c && (c.move ? c.move.y > 0.01 : !!c.dest) && !m.dash && !m.thrown && !m.air && !(m.stun > 0);
+    fl.dwell += h;
+    if (own || fl.dwell >= FL.STAIR_S) changeFloor(a, out.to, "stairs", events, out.here);
+    return;
+  }
   const st = FL.onStairs(fl.links, fl.at, m);
   if (!st) { fl.dwell = 0; if (fl.cool && dist(m, fl.cool) > FL.STAIR_OFF) fl.cool = null; return; }
   if (fl.cool && dist(st.here, fl.cool) < 2) return;
-  if (a.phase === "guardian" && !PL.waiting(a)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+  if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
   fl.dwell += h;
   if (fl.dwell >= FL.STAIR_S) changeFloor(a, st.to, "stairs", events, st.here);
 }
@@ -1256,6 +1280,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
+  if (f.upAt != null) { if (a.inst.time >= f.upAt) f.upAt = null; else if (!(statsOf(f) || {}).wornTick) return; } // (getting up: advstun.js)
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -2062,8 +2087,9 @@ export function input(a, cmd = {}) {
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
   if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
+  if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
-  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
+  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; const big = (statsOf(tapped).size || 32) >= BIG_FOE && m && dist(m, tapped) <= BIG_NEAR; a.followAt = big ? Infinity : -1; if (!big) cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; } // (a big one fills half the picture: from close by the walk goes to the very spot tapped, from far off to it as ever. Walking to its middle, every tap round it left the creature where it stood: Chris's freeze in El Testigo's fight, 2026-12-30)
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }
@@ -2201,9 +2227,9 @@ export function readyRoutes(a, again = null) {
   RT.linksOf(r);
 }
 /** Makes the maps newArea is about to ask for, each in a turn of its own (`turn()`: waits for one), before it is called with the same words. */
-export async function warmArea({ area = "willow", seed = 0, big = false, floors = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
+export async function warmArea({ area = "willow", seed = 0, big = false, floors = false, tideWalk = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
   const info = AREAS[area] || AREAS.willow, plan = floors ? FL.FLOOR_AREAS[area] : null; if (info.layout === "canyon") return;
-  await turn(); battlemap.warmMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); await turn();
+  await turn(); battlemap.warmMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big), ...seaOf(info, tideWalk) }); await turn();
   if (plan && !plan.layout) { battlemap.warmMap((seed ^ 0xf100d5) >>> 0, { theme: info.theme, cols: info.cols, rows: plan.rows }); await turn(); }
 }
 /** Where the jump it is on comes down. */
@@ -2449,9 +2475,9 @@ export function nearThing(a) {
   a.nearKeep = best ? best.id : null;
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
-  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
+  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null, label: best.label || null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
-    title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
+    title: (best.label && best.label.title) || null, label: best.label || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (PL.isOurs(best) || (best.way && best.awake)) return a.endAt ? null : PL.nearOf(a, best);
   if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
@@ -2463,7 +2489,7 @@ export function nearThing(a) {
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), ...(best.chest ? { last: true } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
@@ -2534,7 +2560,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
       t.lit = true; t.said = inkOf(ans && ans.word); // (`said`: El Testigo's stones keep the word read there, prototype adv_bosses_new)
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
-      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
+      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), ...(t.chest ? { last: true } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
     let ids = t.holds || CH.roll(t, a.rand, a.run.items);
@@ -2837,10 +2863,10 @@ function nearer(a, h) {
   if (!f) {
     if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
     const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
-    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    if (!c.late && a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come; and nobody is left alone for long over it)
     f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
     if (!f) return;
-    a.points -= cost; a.nextKind = null; a.nextElite = null;
+    a.points = Math.max(-NR.NEAR.debt * 2, a.points - cost); a.nextKind = null; a.nextElite = null;
   }
   if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
   f.cameAt = a.inst.time; c.came();
@@ -2919,7 +2945,7 @@ function foeView(a, f) {
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           moving: !f.act && !f.leave && f.state === "chase", act };
+           moving: !f.act && !f.leave && !f.worn && f.upAt == null && f.state === "chase", act };
   if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
@@ -2958,7 +2984,7 @@ export function view(a) {
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);
-    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)), ...(CB.moreOf(w, statsOf(w)) ? { more: true } : {}) } : null; // (`more`: a guardian's, and not its last. The marks at its bar, while a blow is on its way too)
     v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }

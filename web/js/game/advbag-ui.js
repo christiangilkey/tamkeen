@@ -14,6 +14,7 @@ import { t } from "../i18n.js";
 import { openModal } from "../components/modal.js";
 import { bagRows, relicById } from "./advitems.js";
 import { itemPic } from "./advbook-ui.js";
+import { pageLook } from "./pausepage.js";
 
 const STYLE = `
 .adv-bag-back .modal-box { width: min(420px, calc(100vw - 24px)); }
@@ -122,7 +123,7 @@ export function openBagPage({ wrap, items = {}, relic = null, ground = "", hold 
     fit();
   }
   function fit() {
-    for (const [el, sizes] of [[says, [18, 16, 14, 13, 12]], [head, [16, 14, 12]], [shut, [18, 16, 14, 12]]]) {
+    for (const [el, sizes] of [[says, [16, 14, 13, 12]], [head, [16, 14, 12]], [shut, [18, 16, 14, 12]]]) {
       for (const s of sizes) { el.style.fontSize = `${s}px`; if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break; }
     }
   }
@@ -178,6 +179,7 @@ export function openBagPage({ wrap, items = {}, relic = null, ground = "", hold 
   document.addEventListener("keydown", esc, true);
   wrap.classList.add("st-page");
   wrap.append(box);
+  pageLook(box); // (the pause page's own sizes for the pixel font)
   seen.observe(field);
   shut.focus({ preventScroll: true });
   return { close };

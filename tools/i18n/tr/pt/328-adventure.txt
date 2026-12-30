@@ -6,7 +6,7 @@
 becbbc02	Você precisa de {0} letras soltas: vença inimigos para achar mais.
 d189abc2	O escudo está ativo: responda {0} cartões para despertar a Pedra do Caminho.
 8eeb2be3	O escudo está ativo: responda um cartão para abrir a bolsinha.
-af70edea	Pedra do Caminho: {0} de {1} cartões
+2c38fe13	Pedra do Caminho: {0} de {1} cartões
 3236feec	Bolsinha: {0} de {1}
 a644ec5d	Não foi possível carregar suas palavras. Tente de novo daqui a pouco.
 ea6abcce	Bolsinha: responda um cartão

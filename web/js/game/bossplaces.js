@@ -45,6 +45,7 @@ import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
 import { WATERY } from "./battlemap.js";
 import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
+import * as SEA from "./bossplace-tide.js"; // (prototype tide_walk)
 import * as CW from "./advcrew.js";
 import { KIND } from "./advcanyon.js";
 
@@ -117,7 +118,7 @@ export const PLACES = {
     way: {
       look: "geode", solid: 4, light: 104, clear: "geode_chamber",
       title: "Cracking the great geode", away: "The great geode is on the floor above.",
-      wake: "Crack the great geode · {0} cards", wake1: "Crack the great geode · 1 card", shield: "The shield is up: answer {0} cards to crack the geode.", shield1: "The shield is up: answer a card to crack the geode.", count: "The geode: {0} of {1} cards",
+      wake: "Crack the great geode · {0} cards", wake1: "Crack the great geode · 1 card", shield: "The shield is up: answer {0} flashcards to crack the geode.", shield1: "The shield is up: answer a flashcard to crack the geode.", count: "The geode: {0} of {1} flashcards",
       line: "The geode {0}/{1}", open: "The geode is cracked.", find: "Find the great geode",
       tell: "The floor is thin here. Once you fall, there is no way back up.", tellChests: "The floor is thin here. Once you fall, there is no way back up: open your chests first.",
       ready: "Jump in when you're ready.", go: "Jump in",
@@ -136,7 +137,7 @@ export const PLACES = {
     way: {
       look: "lamp", solid: 2, light: 0,
       title: "Lighting the great lamp", away: "The great lamp is on the floor above.",
-      wake: "Light the great lamp · {0} cards", wake1: "Light the great lamp · 1 card", shield: "The shield is up: answer {0} cards to light the lamp.", shield1: "The shield is up: answer a card to light the lamp.", count: "The lamp: {0} of {1} cards",
+      wake: "Light the great lamp · {0} cards", wake1: "Light the great lamp · 1 card", shield: "The shield is up: answer {0} flashcards to light the lamp.", shield1: "The shield is up: answer a flashcard to light the lamp.", count: "The lamp: {0} of {1} flashcards",
       line: "The lamp {0}/{1}", open: "The lamp is lit.", find: "Find the great lamp",
       tell: "The lamp pulls in whoever lights it. It won't let you out the way you came.", tellChests: "The lamp pulls in whoever lights it. It won't let you out the way you came: open your chests first.",
       woke: "The smoke has hold of you!",
@@ -152,7 +153,7 @@ export const PLACES = {
     way: {
       look: "half_arch", wide: 34, solid: [[-3, 0], [1, 0], [2, 0], [3, 0]], light: 0,
       title: "Calling into the fog", away: "The half arch is on the floor above.",
-      wake: "Call into the fog · {0} cards", wake1: "Call into the fog · 1 card", shield: "The shield is up: answer {0} cards to call into the fog.", shield1: "The shield is up: answer a card to call into the fog.", count: "The half arch: {0} of {1} cards",
+      wake: "Call into the fog · {0} cards", wake1: "Call into the fog · 1 card", shield: "The shield is up: answer {0} flashcards to call into the fog.", shield1: "The shield is up: answer a flashcard to call into the fog.", count: "The half arch: {0} of {1} flashcards",
       line: "The half arch {0}/{1}", open: "Something has answered.", find: "Find the half arch",
       tell: "The fog is listening here. If it answers, it closes behind you.", tellChests: "The fog is listening here. If it answers, it closes behind you: open your chests first.",
       woke: "The fog is closing in!",
@@ -169,7 +170,7 @@ export const PLACES = {
     way: {
       look: "tide_bell", wide: 42, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0, at: "sea",
       title: "Ringing the tide bell", away: "The tide bell is on the floor above.",
-      wake: "Ring the tide bell · {0} cards", wake1: "Ring the tide bell · 1 card", shield: "The shield is up: answer {0} cards to ring the bell.", shield1: "The shield is up: answer a card to ring the bell.", count: "The tide bell: {0} of {1} cards",
+      wake: "Ring the tide bell · {0} cards", wake1: "Ring the tide bell · 1 card", shield: "The shield is up: answer {0} flashcards to ring the bell.", shield1: "The shield is up: answer a flashcard to ring the bell.", count: "The tide bell: {0} of {1} flashcards",
       line: "The tide bell {0}/{1}", open: "The sea has heard the bell.", find: "Find the tide bell",
       tell: "The bell sends the sea away, but not for long. It comes back behind you.", tellChests: "The bell sends the sea away, but not for long. It comes back behind you: open your chests first.",
       ready: "Run down when you're ready.", go: "Run down",
@@ -190,7 +191,7 @@ Object.assign(PLACES, {
     way: {
       look: "crater", solid: 0, light: 90, at: "lava",
       title: "Cooling the lava", away: "The crater is on the floor above.",
-      wake: "Cool the lava · {0} cards", wake1: "Cool the lava · 1 card", shield: "The shield is up: answer {0} cards to cool the lava.", shield1: "The shield is up: answer a card to cool the lava.", count: "The bridge: {0} of {1} cards",
+      wake: "Cool the lava · {0} cards", wake1: "Cool the lava · 1 card", shield: "The shield is up: answer {0} flashcards to cool the lava.", shield1: "The shield is up: answer a flashcard to cool the lava.", count: "The bridge: {0} of {1} flashcards",
       line: "The bridge {0}/{1}", open: "The bridge will hold.", find: "Find the crater",
       tell: "A bridge of cooled lava bears you once. It melts again behind you.", tellChests: "A bridge of cooled lava bears you once. It melts again behind you: open your chests first.",
       ready: "Walk over the bridge when you're ready.", go: "Walk over",
@@ -208,7 +209,7 @@ Object.assign(PLACES, {
     way: {
       look: "stair", room: [3, 4], solid: [[-3, 0], [3, 0], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1], [-3, -2], [-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2], [3, -2], [-3, -3], [-2, -3], [-1, -3], [0, -3], [1, -3], [2, -3], [3, -3], [-3, -4], [-2, -4], [-1, -4], [0, -4], [1, -4], [2, -4], [3, -4]], light: 70,
       title: "Listening at the stair", away: "The whispering stair is on the floor above.",
-      wake: "Listen at the stair · {0} cards", wake1: "Listen at the stair · 1 card", shield: "The shield is up: answer {0} cards to hear what is down there.", shield1: "The shield is up: answer a card to hear what is down there.", count: "The stair: {0} of {1} cards",
+      wake: "Listen at the stair · {0} cards", wake1: "Listen at the stair · 1 card", shield: "The shield is up: answer {0} flashcards to hear what is down there.", shield1: "The shield is up: answer a flashcard to hear what is down there.", count: "The stair: {0} of {1} flashcards",
       line: "The stair {0}/{1}", open: "The whispers know you now.", find: "Find the whispering stair",
       tell: "The whispers say: come down. They don't say anything about coming back up.", tellChests: "The whispers say: come down. They don't say anything about coming back up: open your chests first.",
       ready: "Go down when you're ready.", go: "Go down",
@@ -225,7 +226,7 @@ Object.assign(PLACES, {
     way: {
       look: "fort_gate", room: [4, 2], solid: [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], light: 60,
       title: "Winding up the gate", away: "The yard gate is on the floor above.",
-      wake: "Wind up the gate · {0} cards", wake1: "Wind up the gate · 1 card", shield: "The shield is up: answer {0} cards to wind up the gate.", shield1: "The shield is up: answer a card to wind up the gate.", count: "The gate: {0} of {1} cards",
+      wake: "Wind up the gate · {0} cards", wake1: "Wind up the gate · 1 card", shield: "The shield is up: answer {0} flashcards to wind up the gate.", shield1: "The shield is up: answer a flashcard to wind up the gate.", count: "The gate: {0} of {1} flashcards",
       line: "The gate {0}/{1}", open: "The gate is up.", find: "Find the yard gate",
       tell: "The rope on this gate is worn through. Once it drops, it stays down.", tellChests: "The rope on this gate is worn through. Once it drops, it stays down: open your chests first.",
       ready: "Go through when you're ready.", go: "Go through",
@@ -245,7 +246,7 @@ Object.assign(PLACES, {
     way: {
       look: "calling_trees", room: [4, 2], solid: [[-3, 0], [-2, 0], [2, 0], [3, 0]], light: 0,
       title: "Following the voice", away: "The voice is on the floor above.",
-      wake: "Follow the voice · {0} cards", wake1: "Follow the voice · 1 card", shield: "The shield is up: answer {0} cards to follow the voice.", shield1: "The shield is up: answer a card to follow the voice.", count: "The voice: {0} of {1} cards",
+      wake: "Follow the voice · {0} cards", wake1: "Follow the voice · 1 card", shield: "The shield is up: answer {0} flashcards to follow the voice.", shield1: "The shield is up: answer a flashcard to follow the voice.", count: "The voice: {0} of {1} flashcards",
       line: "The voice {0}/{1}", open: "The voice is close now.", find: "Find where the voice comes from",
       tell: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows.", tellChests: "Someone calls you from between the willows, and it sounds like you. The wood closes behind whoever follows: open your chests first.",
       ready: "Follow it when you're ready.", go: "Follow the voice",
@@ -263,7 +264,7 @@ Object.assign(PLACES, {
     way: {
       look: "mine_tunnel", room: [3, 4], solid: [[0, 0], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1]], light: 90,
       title: "Loosening the brake", away: "The old mine cart is on the floor above.",
-      wake: "Loosen the brake · {0} cards", wake1: "Loosen the brake · 1 card", shield: "The shield is up: answer {0} cards to loosen the brake.", shield1: "The shield is up: answer a card to loosen the brake.", count: "The brake: {0} of {1} cards",
+      wake: "Loosen the brake · {0} cards", wake1: "Loosen the brake · 1 card", shield: "The shield is up: answer {0} flashcards to loosen the brake.", shield1: "The shield is up: answer a flashcard to loosen the brake.", count: "The brake: {0} of {1} flashcards",
       line: "The brake {0}/{1}", open: "The brake is off.", find: "Find the old mine cart",
       tell: "This cart runs one way only, to a room that is gone from every map.", tellChests: "This cart runs one way only, to a room that is gone from every map: open your chests first.",
       ready: "Climb in when you're ready.", go: "Climb in",
@@ -285,7 +286,7 @@ Object.assign(PLACES, {
     way: {
       look: "jar_shelf", room: [4, 2], solid: [[-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], light: 90, clear: "reading_hall",
       title: "Lighting the jars", away: "The great jar shelf is on the floor above.",
-      wake: "Light the jars · {0} cards", wake1: "Light the jars · 1 card", shield: "The shield is up: answer {0} cards to light the jars.", shield1: "The shield is up: answer a card to light the jars.", count: "The jars: {0} of {1} cards",
+      wake: "Light the jars · {0} cards", wake1: "Light the jars · 1 card", shield: "The shield is up: answer {0} flashcards to light the jars.", shield1: "The shield is up: answer a flashcard to light the jars.", count: "The jars: {0} of {1} flashcards",
       line: "The jars {0}/{1}", open: "Every jar is lit, and the shelf is moving.", find: "Find the great jar shelf",
       tell: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in.", tellChests: "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
       ready: "Walk in when you're ready.", go: "Walk in",
@@ -306,7 +307,7 @@ Object.assign(PLACES, {
     way: {
       look: "stone_eyes", at: "statue", wide: 40, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], light: 0,
       title: "Opening the stone eyes", away: "The stone figure is on the floor above.",
-      wake: "Open the eyes · {0} cards", wake1: "Open the eyes · 1 card", shield: "The shield is up: answer {0} cards to open the stone eyes.", shield1: "The shield is up: answer a card to open the stone eyes.", count: "The eyes: {0} of {1} cards",
+      wake: "Open the eyes · {0} cards", wake1: "Open the eyes · 1 card", shield: "The shield is up: answer {0} flashcards to open the stone eyes.", shield1: "The shield is up: answer a flashcard to open the stone eyes.", count: "The eyes: {0} of {1} flashcards",
       line: "The eyes {0}/{1}", open: "Every eye is open. The figure gets up and walks away.", find: "Find the stone figure",
       tell: "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there.", tellChests: "Its carved eyes are shut. It will go home to its court behind the temple, and there is no way back from there: open your chests first.",
       ready: "Follow it when you're ready!", go: "Follow it",
@@ -326,7 +327,7 @@ Object.assign(PLACES, {
     way: {
       look: "ice_fall", room: [3, 5], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0]], light: 0, clear: "pass_marker",
       title: "Cracking the frozen waterfall", away: "The frozen waterfall is on the floor above.",
-      wake: "Crack the ice · {0} cards", wake1: "Crack the ice · 1 card", shield: "The shield is up: answer {0} cards to crack the ice.", shield1: "The shield is up: answer a card to crack the ice.", count: "The ice: {0} of {1} cards",
+      wake: "Crack the ice · {0} cards", wake1: "Crack the ice · 1 card", shield: "The shield is up: answer {0} flashcards to crack the ice.", shield1: "The shield is up: answer a flashcard to crack the ice.", count: "The ice: {0} of {1} flashcards",
       line: "The ice {0}/{1}", open: "The ice has broken. There's a way in behind it.", find: "Find the frozen waterfall",
       tell: "Something swims behind this ice. Whoever goes in can't come back the same way.", tellChests: "Something swims behind this ice. Whoever goes in can't come back the same way: open your chests first.",
       ready: "Walk in when you're ready.", go: "Walk in",
@@ -361,7 +362,7 @@ export const CALM = {
     area: "market", ends: 2.7, enter: "ride", arena: {}, road: {}, out: { dark: "#c7dcd0" },
     way: {
       look: "hollin_wagon", room: [3, 3], solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "hollin_wagon",
-      title: "Lighting Hollin's lanterns", wake: "Light the lanterns · {0} cards", wake1: "Light the lanterns · 1 card", shield: "The shield is up: answer {0} cards to light the lanterns.", shield1: "The shield is up: answer a card to light the lanterns.", count: "The lanterns: {0} of {1} cards",
+      title: "Lighting Hollin's lanterns", wake: "Light the lanterns · {0} cards", wake1: "Light the lanterns · 1 card", shield: "The shield is up: answer {0} flashcards to light the lanterns.", shield1: "The shield is up: answer a flashcard to light the lanterns.", count: "The lanterns: {0} of {1} flashcards",
       line: "The lanterns {0}/{1}", open: "The lanterns are lit. Hollin is ready to go.", find: "Find Hollin's wagon",
       tell: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.", tellChests: "Hollin's wagon knows the way out of the fog. Light its lanterns and ride along.",
       ready: "Climb on when you're ready.", go: "Climb on",
@@ -372,7 +373,7 @@ export const CALM = {
     area: "steps", ends: 2.6, enter: "upsteps", climbs: 34, walks: 1.5, arena: {}, road: {}, out: { dark: "#ffffff" },
     way: {
       look: "last_steps", room: [3, 4], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "fog_view",
-      title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} cards to lift the fog.", shield1: "The shield is up: answer a card to lift the fog.", count: "The fog: {0} of {1} cards",
+      title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} flashcards to lift the fog.", shield1: "The shield is up: answer a flashcard to lift the fog.", count: "The fog: {0} of {1} flashcards",
       line: "The fog {0}/{1}", open: "The fog has lifted off the last steps.", find: "Find the last steps",
       tell: "The last steps lie deep in fog. Your words lift it.", tellChests: "The last steps lie deep in fog. Your words lift it.",
       ready: "Climb up when you're ready.", go: "Climb the steps",
@@ -799,7 +800,7 @@ export function ebb(a) {
   p.ebbed = true;
   const list = [];
   if (p.joined) floor.adv.forEach((g, i) => { if (g !== floor.fill) list.push([at + i, g]); });
-  for (const i of p.path) list.push([i, "wet_sand"]);
+  for (const i of p.path) list.push([i, p.walks && SEA.onLine(p.line, p.sea, { x: (i % cols) * T + 8, y: Math.floor(i / cols) * T + 8 }).off < 24 ? "sand" : "wet_sand"]); // (one walks it oneself: its middle is bright, dry sand)
   change(a, list);
   if (!p.joined) return true; // (its room lay ready)
   const { propTiles, props } = propsOf(p.arena, cols, p.ya, a.ground);
@@ -853,7 +854,7 @@ function pathDown(a, spot) {
   const side = { x: spot.x + (cx * T > spot.x ? 50 : -50), y: spot.y + spot.dir * 14 }; // (past the bell, not through it)
   if (p.joined) {
     const edge = { x: spot.x, y: (p.ya - 1) * T };
-    p.line = [side, edge, gate, land]; lay2(side, edge); lay2(edge, gate);
+    p.line = [side, edge, gate, land]; lay2(side, edge); lay2(edge, gate); if (p.walks) lay2(gate, land); // (prototype tide_walk: all the way to the island's own sand)
   } else {
     const far = { x: spot.x, y: Math.max(20, Math.min(p.h0 - 20, spot.y + spot.dir * RUN * T)) }, rim = { x: gate.x, y: (fromTop ? p.ya + 1 : p.ya + p.arena.p.rows - 2) * T + 8 };
     p.line = [side, far]; p.line2 = [rim, gate, land]; lay2(side, far); lay2(rim, gate);
@@ -960,6 +961,7 @@ export function begin(a, boss, api) {
   way.way = row.way.look;
   if (row.way.wide) way.wide = row.way.wide;
   a.place = { row, boss: placeIdFor(boss, a.area), state: "way", t: 0, h0, floor0, arena, road, ya, yr, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined };
+  if (a.tideWalk && row.enter === "ebb" && joined && arena.isle) { a.place.walks = true; openView(a, way); }
   if (spot) pathDown(a, spot);
   if (statue) { // (it waits in its own court, its four stones round it; what stands at the temple's door is only its picture till it walks off)
     const C = map.canyon, at = down(arena.boss, ya), side = (C.flip ? C.temple.x0 + C.temple.w + 1 : C.temple.x0 - 1) * T;
@@ -984,6 +986,13 @@ export function begin(a, boss, api) {
     for (const l of arena.p.lights) a.hazard.lights.push({ ...down(l, ya), r: l.r, until: Infinity });
   }
   return a.place;
+}
+/** (prototype tide_walk) Nothing tall stands before the bell, over whoever rings it: such props a few rows below it are gone (never a landmark). */
+function openView(a, way) {
+  const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T), gone = (map.props || []).filter((q) => !q.landmark && q.y >= y && q.y <= y + 8 && q.x + (q.w || 1) > x - 5 && q.x <= x + 5 && /palm|tree|pine|rock|boulder|bush/.test(q.adv || q.id));
+  if (!gone.length) return;
+  map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * map.cols + q.x + k] = null;
+  map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
 }
 /** A place without a boss: only its way on, no rooms under the map. */
 function calmBegin(a, way, row) {
@@ -1059,7 +1068,7 @@ export function arm(a) { a.place.state = "armed"; a.place.t = 0; return [{ kind:
 /** Whether the world stands still for the way in or the climb. */
 export const holding = (a) => !!a.place && ((a.place.stair && a.place.stair.st === "rises") || a.place.state === "enter" || a.place.state === "climb" || (a.place.state === "open" && !a.place.ready));
 /** Whether the way in stands open and waits for the player. */
-export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !(a.place.row.enter === "fall" && !a.place.broke);
+export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !a.place.walks && !(a.place.row.enter === "fall" && !a.place.broke);
 /** Whether the boss is called but not met: the area above is still the player's to walk. */
 export const waiting = (a) => !!a.place && !a.place.crossed && (a.place.state === "armed" || a.place.state === "open");
 /** Whether the fog's clock stands still: on the road. */
@@ -1072,6 +1081,7 @@ export const GRAB = { rises: 0.25, reaches: 1.39, lifts: 1.72, closes: 1.96, hel
 /** Any press during an entrance that was seen before: straight to the fight. */
 export function skip(a) {
   const p = a.place;
+  if (p && p.walks && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, p.sea.ends); return true; } // (prototype tide_walk: also the first time)
   if (!p || !p.seen) return false;
   if (p.state === "open" && !p.ready) { p.o = Math.max(p.o, STEPS[p.row.enter].s); return true; } // (the opening alone: one still steps in oneself)
   if (p.state !== "enter") return false;
@@ -1111,7 +1121,7 @@ function fallIn(a, api, events) {
   if (a.shop) Object.assign(a.shop, down(p.road.shop, p.yr));
   a.foes = [];
   a.engaged = null; a.picked = null;
-  cross(a, down(p.arena.land, p.ya), api);
+  cross(a, p.walks && p.shuts != null ? { x: me(a).x, y: me(a).y } : down(p.arena.land, p.ya), api); // (walked there: it stands where it stands)
   if (p.row.arena.calm && a.hazard) { a.hazard.calmUntil = a.hazard.t + 1e6; a.hazard.cues = []; } // (no weather in there but his)
   if (a.hazard && p.row.arena.see && api.brighten) api.brighten(a.hazard, { see: p.row.arena.see, veil: p.row.arena.veil });
   const boss = down(p.arena.boss, p.ya);
@@ -1153,12 +1163,50 @@ function opens(a, events) {
   a.zones = a.zones.filter((z) => z.landed);
   if (free) { const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); map.propTiles = map.propTiles.slice(); for (const [dx, dy] of free) map.propTiles[(y + dy) * map.cols + x + dx] = null; }
   p.mouth = mouthOf(a);
+  if (p.walks) { p.sea = SEA.plan(p.line, isleAt(p)); p.shuts = null; }
   if (p.guide) { Object.assign(way, { x: p.mouth.x, y: p.mouth.y + 14 }); p.line = [{ x: p.mouth.x, y: p.mouth.y }, { x: p.mouth.x, y: p.mouth.y - 44 }]; } // (the way in is where it went)
   if (p.row.enter === "fall") way.wide = 60; // (its hole lies before it: the button is there all round the hole)
   events.push({ kind: "place-open", boss: p.boss });
 }
+/** The island on the sheet. */
+const isleAt = (p) => ({ ...down(p.arena.isle, p.ya), rx: p.arena.isle.rx, ry: p.arena.isle.ry });
+/** (prototype tide_walk, bossplace-tide.js) The bell tolls and the sea parts; then the path is ground, and the player's to walk;
+ * in its last steps the sea closes behind. True: the world stands still this step. */
+function walksOut(a, h, events, api) {
+  const p = a.place, m = me(a), s = p.sea, was = p.o;
+  if (!p.ready) {
+    p.o += h;
+    if (ebb(a)) events.push(repaint(m));
+    SEA.BELL.tolls.forEach((t, k) => { if (was < t && p.o >= t) events.push({ kind: "place-toll", n: k, x: p.line[0].x, y: p.line[0].y }); });
+    if (p.o < (a.stillPicture ? SEA.BELL.still : s.ends)) return true;
+    p.o = s.ends; p.ready = true;
+    api.halt();
+    events.push({ kind: "place-ready", boss: p.boss, x: p.line[0].x, y: p.line[0].y });
+    return false;
+  }
+  if (!m || m.fainted || a.over) return false;
+  const isle = isleAt(p), at = SEA.onLine(p.line, s, m), out = SEA.outOf(isle, m), near = at.off < 90 || dist(p.mouth, m) < CALM_R;
+  if (near) quietDown(a, m);
+  if (near !== !!p.nearIt) { p.nearIt = near; if (near && p.leftIt) events.push({ kind: "place-ready", boss: p.boss, again: true, x: p.line[0].x, y: p.line[0].y }); if (!near) p.leftIt = true; }
+  if (p.shuts == null) {
+    if (a.seal || a.picking || !(out < 1.2 || (at.off < 48 && at.s > s.shore - SEA.SHUT.near))) return false;
+    p.shuts = Math.max(0, Math.min(at.s, s.shore) - SEA.SHUT.behind);
+    events.push({ kind: "place-shuts", boss: p.boss, x: m.x, y: m.y });
+  }
+  p.shuts = Math.min(s.shore, p.shuts + SEA.SHUT.pace * h);
+  if (!a.jump && out > 1 && at.s < p.shuts + 6) { const q = SEA.pointAt(p.line, s, Math.min(s.len, p.shuts + 6)); m.x += (q.x - m.x) * Math.min(1, h * 14); m.y += (q.y - m.y) * Math.min(1, h * 14); } // (the water carries it along)
+  if (p.shuts < s.shore || a.jump || a.seal || a.picking || a.inst.aiming || (a.inst.quiz && !a.over)) return false;
+  if (SEA.outOf(isle, m) > 0.95) { // (its last step onto the sand)
+    const q = SEA.pointAt(p.line, s, s.len), d = dist(q, m), k = Math.min(1, (130 * h) / (d || 1)); if (Math.abs(q.x - m.x) > 2) m.face = q.x < m.x ? -1 : 1;
+    m.x += (q.x - m.x) * k; m.y += (q.y - m.y) * k; return true;
+  }
+  if (closeBehind(a)) events.push(repaint(m));
+  stepIn(a, events, api);
+  return true;
+}
 /** It opens, then it waits. True: the world stands still this step (while it opens). */
 function standsOpen(a, h, events, api) {
+  if (a.place.walks) return walksOut(a, h, events, api);
   const p = a.place, m = me(a), z = p.mouth, fall = p.row.enter === "fall";
   p.o += h;
   if (p.row.enter === "ebb" && ebb(a)) events.push(repaint(m));
@@ -1193,7 +1241,7 @@ export function stepIn(a, events, api = null) {
   p.broke = true;
   p.hop = p.row.enter === "fall" ? { x: m.x, y: m.y } : null;
   if (api) api.halt();
-  enter(a, p.hop && dist(p.hop, p.mouth) < 8 ? ENTER.fall - 0.05 : STEPS[p.row.enter].go, events);
+  enter(a, p.walks ? ENTER.drop + SLIDE.more : p.hop && dist(p.hop, p.mouth) < 8 ? ENTER.fall - 0.05 : STEPS[p.row.enter].go, events); // (walked there: he rises at once)
   return true;
 }
 const ways = new WeakMap(), holed = new WeakMap(); // (the walk last looked at, and the ground with the hole shut, an area)
@@ -1264,7 +1312,7 @@ export function tick(a, h, events, api) {
     p.t = p.skip ? ENTER.end : p.t + h;
     if (tide) { p.o = (p.o || 0) + h; if (ebb(a)) events.push(repaint(m)); }
     if (p.hop && !p.down) { const k = clamp01((p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go)); m.x = p.hop.x + (p.mouth.x - p.hop.x) * k; m.y = p.hop.y + (p.mouth.y - p.hop.y) * k; if (Math.abs(p.mouth.x - p.hop.x) > 2) m.face = p.mouth.x < p.hop.x ? -1 : 1; } // (over the hole, and only then down)
-    if (p.line && !p.down) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
+    if (p.line && !p.down && !p.walks) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
       if (!p.from) p.from = { x: m.x, y: m.y };
       const whole = [p.from, ...p.line], q = tide && !p.joined ? (p.t < SLIDE.cut ? along(whole, (p.t - SLIDE.from) / (SLIDE.cut - SLIDE.from)) : along(p.line2, (p.t - SLIDE.cut) / (ENTER.drop + late - SLIDE.cut))) : along(whole, (p.t - SLIDE.from) / (ENTER.drop + late - SLIDE.from));
       if (Math.abs(q.x - m.x) > 0.5) m.face = q.x < m.x ? -1 : 1;
@@ -1422,8 +1470,8 @@ function stairTick(a, h, events, api) {
   events.push({ kind: "place-climb", boss: p.boss });
   return true;
 }
-/** A saved run is put back: a staircase that was rising stands. */
-export function settled(a) { const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
+/** A saved run is put back: a staircase that was rising stands; the sea has parted. */
+export function settled(a) { const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; } const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
@@ -1437,7 +1485,6 @@ function comeOut(a, api, events) {
   a.hazard = null; // (open air)
   cross(a, down({ x: p.road.land.x, y: p.road.land.y + 6 }, p.yr), api);
   a.things.push({ id: ++a.seq, kind: "road_hole", look: p.row.road.from, ...down(p.road.hole, p.yr) }, { id: ++a.seq, kind: "rest_fire", ...down(p.road.fire, p.yr) });
-  if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", look: p.row.road.from, ...down(p.road.shop, p.yr) });
   doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
   if (sealed) { const q = at[doors.length]; a.things.push({ id: ++a.seq, kind: "sealed_door", x: q.x, y: q.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label }); }
   a.roadsUp = doors.length > 0; // (only the sealed door: "Walk on" is offered beside it, as ever)
@@ -1469,7 +1516,7 @@ export function view(a) {
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
   return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
-    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
+    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },

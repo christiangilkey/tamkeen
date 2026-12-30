@@ -33,3 +33,92 @@ d4dacd98	Ajude {0} a lembrar · 1 cartão
 f7c097be	Santuário das palavras
 2c7267b7	Porta selada
 78aceee8	Na barraca
+f4fd33bb	Lugar secreto · 1 cartão
+e55b31e3	Lugar secreto · {0} cartões
+76fb91dd	Caminho na névoa
+117a53de	Não dá para ver aonde leva
+324b5db0	Um caminho selado. 1 cartão o abre.
+d6eaac2e	Um caminho selado. {0} cartões o abrem.
+121cf85a	1 baú
+ed488576	{0} cartões
+430545fc	O escudo está ativo: responda um cartão para abrir o baú grande.
+d220a738	O escudo está ativo: responda {0} cartões para abrir o baú grande.
+abbac738	O escudo está ativo: responda um cartão para quebrar o selo de palavra do cofre.
+4e128a43	O escudo está ativo: responda {0} cartões para quebrar o selo de palavra do cofre.
+a6d22911	O escudo está ativo: responda um cartão para descobrir a carroça.
+dea67b73	O escudo está ativo: responda {0} cartões para descobrir a carroça.
+92c89f75	O escudo está ativo: responda um cartão para abrir o baú encoberto.
+983ad2c8	O escudo está ativo: responda {0} cartões para abrir o baú encoberto.
+a32c0b1e	O escudo está ativo: responda um cartão no santuário das palavras.
+50a74c29	O escudo está ativo: responda {0} cartões no santuário das palavras.
+6ed4740e	O escudo está erguido: responda a um cartão para acender a pedra das palavras.
+cd261021	O escudo está erguido: responda a um cartão para acender a lanterna.
+d16c3999	O escudo está erguido: responda a uma carta para abrir a cápsula.
+34db18e5	O escudo está erguido: responda a uma carta no altar da névoa.
+d6d7a221	O escudo está erguido: responda a uma carta para abrir o jarro rachado.
+b22de386	O escudo está erguido: responda 1 cartão para quebrar os selos.
+aff5a644	O escudo está erguido: responda {0} cartões para quebrar os selos.
+796903ff	Responda um cartão e é seu.
+a41c0f9b	Responda {0} cartões e é seu.
+36a02112	O escudo está ativo: responda um cartão para abrir a bolsinha.
+17f82b93	O escudo está ativo: responda {0} cartões para abrir a bolsinha.
+444aabd0	Baú grande: responda um cartão
+c1693351	Baú grande: responda {0} cartões
+c1abec78	Cofre: responda um cartão
+2a92c803	Cofre: responda {0} cartões
+a578ac07	Carroça dos Muffle: responda um cartão
+423e921e	Carroça dos Muffle: responda {0} cartões
+c6d2ab02	Baú encoberto: responda um cartão
+91e89e31	Baú encoberto: responda {0} cartões
+98e66bc8	Santuário das palavras: responda um cartão
+00fc345a	Santuário das palavras: responda {0} cartões
+2fb90144	Pedra das palavras: responda a um cartão
+a84cbb18	Lanterna: responda a um cartão
+cbe440ff	Cápsula de letras: responda a uma carta
+774f447d	Altar da névoa: responda a uma carta
+f437e624	Jarro rachado: responda a uma carta
+1842f925	Responda um cartão para quebrar os selos.
+ddfa34ab	Responda {0} cartões para quebrar os selos.
+66fd6243	A barraca: responda um cartão
+f3b02f74	A barraca: responda {0} cartões
+67197cee	Bolsinha: responda um cartão
+cb649e3c	Bolsinha: responda {0} cartões
+fcae7f60	O escudo está ativo: cada cartão respondido devolve uma palavra a {0}.
+23d718e6	Responda um cartão para devolver as palavras.
+e17ac5e7	Responda {0} cartões para devolver as palavras.
+062762cc	O escudo está ativo: responda 1 cartão para despertar a Pedra do Caminho.
+43acbde5	O escudo está ativo: responda {0} cartões para despertar a Pedra do Caminho.
+338adfc7	Depois não dá para continuar. O Livro de itens guarda o que você achou, e os cartões respondidos continuam contando para suas palavras.
+87aed59b	Quatro pedras das palavras estão apagadas em volta de uma cova. Responda a um cartão em cada uma para acendê-la.
+62e316e8	Um botão bem fechado. Parece escutar quando você responde cartões.
+f688b6cd	O escudo está ativo: responda {0} cartões para quebrar o geodo.
+2bf85871	O escudo está ativo: responda 1 cartão para quebrar o geodo.
+975ffffb	O escudo está ativo: responda {0} cartões para acender a lâmpada.
+e083eb20	O escudo está ativo: responda 1 cartão para acender a lâmpada.
+2139a385	O escudo está ativo: responda {0} cartões para chamar na névoa.
+a6684565	O escudo está ativo: responda 1 cartão para chamar na névoa.
+986e1165	O escudo está ativo: responda {0} cartões para tocar o sino.
+af470d6f	O escudo está ativo: responda 1 cartão para tocar o sino.
+3ed2118c	O escudo está ativo: responda {0} cartões para esfriar a lava.
+b257c737	O escudo está ativo: responda 1 cartão para esfriar a lava.
+48677f26	O escudo está ativo: responda {0} cartões para ouvir o que há lá embaixo.
+ed558393	O escudo está ativo: responda 1 cartão para ouvir o que há lá embaixo.
+5d0fb855	O escudo está ativo: responda {0} cartões para erguer o portão.
+97f0551c	O escudo está ativo: responda 1 cartão para erguer o portão.
+70e77231	O escudo está ativo: responda {0} cartões para seguir a voz.
+3ebaadea	O escudo está ativo: responda 1 cartão para seguir a voz.
+2419be1d	O escudo está ativo: responda {0} cartões para soltar o freio.
+3dc31031	O escudo está ativo: responda 1 cartão para soltar o freio.
+a0c29fdf	O escudo está ativo: responda {0} cartões para acender os potes.
+6c8a9a94	O escudo está ativo: responda 1 cartão para acender os potes.
+85e32040	O escudo está ativo: responda {0} cartões para abrir os olhos de pedra.
+2e964585	O escudo está ativo: responda 1 cartão para abrir os olhos de pedra.
+f1107a9c	O escudo está ativo: responda {0} cartões para quebrar o gelo.
+357189e7	O escudo está ativo: responda 1 cartão para quebrar o gelo.
+1b27d87d	O escudo está ativo: responda {0} cartões para acender as lanternas.
+0f92e68b	O escudo está ativo: responda 1 cartão para acender as lanternas.
+cba85d8d	O escudo está ativo: responda {0} cartões para dissipar a névoa.
+ee2d1c26	O escudo está ativo: responda 1 cartão para dissipar a névoa.
+0970e44b	{0} cartões respondidos · {1} inimigos vencidos · sobraram {2} letras soltas
+348a1e18	1 cartão respondido
+f2812983	Cada cartão que você responde nesta expedição: +2% em todos os atributos (até 30 cartões)

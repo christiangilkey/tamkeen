@@ -6,9 +6,9 @@
 // place has grass round it).
 //
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
+import { drawPost } from "./advsigns.js";
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
-import { doorLabel } from "./advsecrets-draw.js";
 import { grabbed } from "./bossplace-grab.js";
 import { iceFiles, iceStairs } from "./bossplace-stair-draw.js"; // (prototype ice_stairs)
 import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
@@ -22,8 +22,6 @@ const still = calm; // (asked many times a frame: daylight-ui.js keeps the answe
 export const PLACE_ART = {
   steps: { file: "adventure/things/crystal_steps.png", w: 48, h: 64, n: 4, ms: 240 },
   hole: { file: "adventure/things/hill_hole.png", w: 48, h: 32, n: 1, mid: true },
-  sign: { file: "adventure/things/signpost.png", w: 32, h: 48, n: 1 },
-  shop: { file: "adventure/things/shop_place.png", w: 64, h: 48, n: 1 },
   fire: { file: "adventure/things/rest_fire.png", w: 64, h: 32, n: 4, ms: 140 },
 };
 function pic(g, name, x, y, now, want) {
@@ -115,27 +113,13 @@ const THINGS = {
     g.fillStyle = INK; g.beginPath(); g.ellipse(x, y, 19, 9, 0, 0, TURN); g.fill();
     for (const [dx, dy, h, c] of [[-23, 0, 12, BLUE], [-16, -7, 9, SKY], [18, -5, 13, BLUE], [23, 3, 8, ROSE]]) { g.fillStyle = INK; g.fillRect(x + dx - 3, y + dy - h - 1, 6, h + 2); g.fillStyle = c; g.fillRect(x + dx - 2, y + dy - h, 4, h); g.fillStyle = "#ffffff"; g.fillRect(x + dx - 2, y + dy - h, 1, h - 3); }
   },
-  /** STAND-IN: where the small shop will stand: four pegs and a string round a bare piece of ground. */
-  shop_place(g, t, now, want) {
-    const x = R(t.x), y = R(t.y);
-    if (t.look === "hole" && pic(g, "shop", x, y, now, want)) return;
-    g.fillStyle = rgba(WOOD, 0.5); g.fillRect(x - 28, y - 18, 56, 26);
-    g.fillStyle = PALE; g.fillRect(x - 28, y - 22, 56, 1); g.fillRect(x - 28, y + 3, 56, 1); g.fillRect(x - 28, y - 22, 1, 26); g.fillRect(x + 27, y - 22, 1, 26);
-    for (const [dx, dy] of [[-28, -18], [28, -18], [-28, 8], [28, 8]]) { g.fillStyle = INK; g.fillRect(x + dx - 2, y + dy - 9, 4, 10); g.fillStyle = WOODHI; g.fillRect(x + dx - 1, y + dy - 8, 2, 8); }
-  },
+  /** (Pegs round bare ground, for a shop that never stood there: gone since 2026-12-30. A run saved before may still hold one.) */
+  shop_place() {},
 };
-/** STAND-IN: a road's signpost, the arrow the way the road goes, with today's label (word, meaning, element, chests). */
+/** A road's signpost: which zone it leads to by its picture (advsigns.js); its word is on the button under the window. */
 function sign(g, t, now, want, more) {
-  const x = R(t.x), y = R(t.y);
-  if (near(more, t)) ring(g, x, y + 2, now, 20);
-  if (!pic(g, "sign", x, y, now, want)) {
-    g.fillStyle = rgba(INK, 0.35); g.beginPath(); g.ellipse(x, y + 3, 11, 3, 0, 0, TURN); g.fill();
-    g.fillStyle = INK; g.fillRect(x - 3, y - 38, 6, 42); g.fillStyle = WOOD; g.fillRect(x - 2, y - 37, 4, 40); g.fillStyle = WOODHI; g.fillRect(x - 2, y - 37, 1, 40);
-    g.fillStyle = INK; g.beginPath(); g.moveTo(x - 20, y - 35); g.lineTo(x + 15, y - 35); g.lineTo(x + 25, y - 26); g.lineTo(x + 15, y - 17); g.lineTo(x - 20, y - 17); g.closePath(); g.fill();
-    g.fillStyle = WOODHI; g.beginPath(); g.moveTo(x - 18, y - 33); g.lineTo(x + 14, y - 33); g.lineTo(x + 22, y - 26); g.lineTo(x + 14, y - 19); g.lineTo(x - 18, y - 19); g.closePath(); g.fill();
-    g.fillStyle = SAND; g.fillRect(x - 18, y - 33, 32, 2); g.fillStyle = WOODLO; g.fillRect(x - 12, y - 28, 20, 1); g.fillRect(x - 12, y - 24, 14, 1);
-  }
-  if (t.label && !t.open) doorLabel(g, t, want);
+  if (near(more, t)) ring(g, R(t.x), R(t.y) + 2, now, 20);
+  drawPost(g, t.x, t.y, t.door, want);
 }
 const memo = {};
 /** How a thing of a boss's place is drawn ({layer, draw}, as advsecrets-draw.js), or null when it is none of its things. */

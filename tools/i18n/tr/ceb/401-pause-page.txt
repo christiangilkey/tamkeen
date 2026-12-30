@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	I-tap o guyora aron molakaw.
+292ea629	Lakaw gamit ang wala nga stick o ang D-pad.
+b223d7fb	Lakaw gamit ang W A S D o ang mga arrow key, o i-click kung asa ka moadto.
+09b55b91	Dugang kard: basaha ang pulong sa tudling-pulong.
+57f3c959	Mga timaan sa away
+251d9978	Timaan niining lugara
+a60cd3ed	Ang yuta dinhi

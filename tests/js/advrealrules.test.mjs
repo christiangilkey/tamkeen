@@ -78,12 +78,13 @@ test("every Adventure sim starts its areas through real-rules.mjs, and says so w
   const own = new RegExp(`\\b(${Object.keys(AREA_SWITCHES).join("|")})\\s*:`);
   for (const f of sims) {
     const src = read(`${dir}/${f}`);
-    if (f === "ring-dodge.mjs") { assert.match(src, /\.\.\.startRules\(true,/, "the rings are always tried by the real rules (of whichever copy of the app it is given)"); continue; }
+    if (f === "ring-dodge.mjs" || f === "stagger-walk.mjs") { assert.match(src, /\.\.\.startRules\(true,/, `${f}: always tried by the real rules`); continue; }
     assert.match(src, /from "\.\/real-rules\.mjs"/, `${f} reads the rules from real-rules.mjs`);
     for (const c of calls(src, "AB.newArea")) {
       assert.match(c, /\.\.\.(RULES\w*|rules)\b/, `${f}: an area's switches come from real-rules.mjs (${c.slice(0, 60)}...)`);
       assert.doesNotMatch(c, own, `${f}: no switch is set by hand in the call itself (it would hide a released one)`);
     }
+    if (f === "adventure-gap-sim.mjs") { assert.match(src, /startRules\(true,/, `${f} always plays the real rules`); continue; }
     if (f === "tap-hits.mjs") { assert.match(src, /realRules\(/, "the taps table always plays the real rules"); continue; }
     assert.match(src, /startRules\(REAL,/, `${f} has the --real mode`);
     assert.match(src, /"--real"/, `${f} reads --real`);

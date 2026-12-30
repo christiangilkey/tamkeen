@@ -21880,6 +21880,41 @@
   "f": "web/js/game/advboss-marid.js"
  },
  {
+  "id": "e79d27fb",
+  "k": "It heard you. One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "b81b77e3",
+  "k": "It heard you. 2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "d2a0ad81",
+  "k": "It heard you. One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "85470a65",
+  "k": "It bows its head. Read the last words on its chest.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "6015b13a",
+  "k": "One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a9a315bc",
+  "k": "2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "f3c9e73c",
+  "k": "One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
   "id": "67d4ec79",
   "k": "Heavy Stamp",
   "f": "web/js/game/advboss-moves.js"
@@ -21940,8 +21975,8 @@
   "f": "web/js/game/advboss-moves.js"
  },
  {
-  "id": "d8f5dc26",
-  "k": "The old words light up. Go and read them to it!",
+  "id": "765a21a4",
+  "k": "The old words light up. Each one you read turns a limb to stone!",
   "f": "web/js/game/advboss-moves.js"
  },
  {
@@ -22355,8 +22390,13 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e33aab41",
-  "k": "Read the old writing · 1 card",
+  "id": "1047576c",
+  "k": "Read its last words · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ea696d3c",
+  "k": "Read it: a limb turns to stone · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22440,218 +22480,218 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "31c6e4fe",
-  "k": "The shield is up: answer a card to open the big chest.",
+  "id": "430545fc",
+  "k": "The shield is up: answer a flashcard to open the big chest.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "c899fda6",
-  "k": "The shield is up: answer {0} cards to open the big chest.",
+  "id": "d220a738",
+  "k": "The shield is up: answer {0} flashcards to open the big chest.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "04316324",
-  "k": "The shield is up: answer a card to break the vault's word seal.",
+  "id": "abbac738",
+  "k": "The shield is up: answer a flashcard to break the vault's word seal.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "d230fd7f",
-  "k": "The shield is up: answer {0} cards to break the vault's word seal.",
+  "id": "4e128a43",
+  "k": "The shield is up: answer {0} flashcards to break the vault's word seal.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "56d042e7",
-  "k": "The shield is up: answer a card to uncover the cart.",
+  "id": "a6d22911",
+  "k": "The shield is up: answer a flashcard to uncover the cart.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "458b73e2",
-  "k": "The shield is up: answer {0} cards to uncover the cart.",
+  "id": "dea67b73",
+  "k": "The shield is up: answer {0} flashcards to uncover the cart.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "f8a4eb06",
-  "k": "The shield is up: answer a card to open the cloaked chest.",
+  "id": "92c89f75",
+  "k": "The shield is up: answer a flashcard to open the cloaked chest.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "7795a618",
-  "k": "The shield is up: answer {0} cards to open the cloaked chest.",
+  "id": "983ad2c8",
+  "k": "The shield is up: answer {0} flashcards to open the cloaked chest.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "33ac6ff3",
-  "k": "The shield is up: answer a card at the word shrine.",
+  "id": "a32c0b1e",
+  "k": "The shield is up: answer a flashcard at the word shrine.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "1468e576",
-  "k": "The shield is up: answer {0} cards at the word shrine.",
+  "id": "50a74c29",
+  "k": "The shield is up: answer {0} flashcards at the word shrine.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "aa828649",
-  "k": "The shield is up: read it the words.",
+  "id": "bd22413b",
+  "k": "The shield is up while you read.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "8410dc06",
-  "k": "The shield is up: answer a card to light the word stone.",
+  "id": "6ed4740e",
+  "k": "The shield is up: answer a flashcard to light the word stone.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "939e870b",
-  "k": "The shield is up: answer a card to light the lantern.",
+  "id": "cd261021",
+  "k": "The shield is up: answer a flashcard to light the lantern.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "c78efc54",
-  "k": "The shield is up: answer a card to open the capsule.",
+  "id": "d16c3999",
+  "k": "The shield is up: answer a flashcard to open the capsule.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e38f78b9",
-  "k": "The shield is up: answer a card at the Fog altar.",
+  "id": "34db18e5",
+  "k": "The shield is up: answer a flashcard at the Fog altar.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "4856514e",
-  "k": "The shield is up: answer a card to open the cracked jar.",
+  "id": "d6d7a221",
+  "k": "The shield is up: answer a flashcard to open the cracked jar.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "27e59397",
-  "k": "The shield is up: answer a card to break the seals.",
+  "id": "b22de386",
+  "k": "The shield is up: answer a flashcard to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "1faad2eb",
-  "k": "The shield is up: answer {0} cards to break the seals.",
+  "id": "aff5a644",
+  "k": "The shield is up: answer {0} flashcards to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "b6f5b71b",
-  "k": "Answer a card, and it is yours.",
+  "id": "796903ff",
+  "k": "Answer a flashcard, and it is yours.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "f8720593",
-  "k": "Answer {0} cards, and it is yours.",
+  "id": "a41c0f9b",
+  "k": "Answer {0} flashcards, and it is yours.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "8eeb2be3",
-  "k": "The shield is up: answer a card to open the satchel.",
+  "id": "36a02112",
+  "k": "The shield is up: answer a flashcard to open the satchel.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "044d82d0",
-  "k": "The shield is up: answer {0} cards to open the satchel.",
+  "id": "17f82b93",
+  "k": "The shield is up: answer {0} flashcards to open the satchel.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "a5636dcf",
-  "k": "Big chest: answer a card",
+  "id": "444aabd0",
+  "k": "Big chest: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "bf81470c",
-  "k": "Big chest: answer {0} cards",
+  "id": "c1693351",
+  "k": "Big chest: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "4de1a279",
-  "k": "Vault: answer a card",
+  "id": "c1abec78",
+  "k": "Vault: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e78350ef",
-  "k": "Vault: answer {0} cards",
+  "id": "2a92c803",
+  "k": "Vault: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e6f9df69",
-  "k": "Muffle cart: answer a card",
+  "id": "a578ac07",
+  "k": "Muffle cart: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "c9c7ff1c",
-  "k": "Muffle cart: answer {0} cards",
+  "id": "423e921e",
+  "k": "Muffle cart: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "6a0149a8",
-  "k": "Cloaked chest: answer a card",
+  "id": "c6d2ab02",
+  "k": "Cloaked chest: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "9a4630cc",
-  "k": "Cloaked chest: answer {0} cards",
+  "id": "91e89e31",
+  "k": "Cloaked chest: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "1b5b2a9c",
-  "k": "Word shrine: answer a card",
+  "id": "98e66bc8",
+  "k": "Word shrine: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "c74efc9f",
-  "k": "Word shrine: answer {0} cards",
+  "id": "00fc345a",
+  "k": "Word shrine: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "1c92f5c0",
-  "k": "Word stone: answer a card",
+  "id": "2fb90144",
+  "k": "Word stone: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "9b18f8ad",
-  "k": "Lantern: answer a card",
+  "id": "a84cbb18",
+  "k": "Lantern: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "fb2a6e06",
-  "k": "Letter capsule: answer a card",
+  "id": "cbe440ff",
+  "k": "Letter capsule: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "855c952b",
-  "k": "Fog altar: answer a card",
+  "id": "774f447d",
+  "k": "Fog altar: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "2e6651e6",
-  "k": "Cracked jar: answer a card",
+  "id": "f437e624",
+  "k": "Cracked jar: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "b6add0b9",
-  "k": "Answer a card to break the seals.",
+  "id": "1842f925",
+  "k": "Answer a flashcard to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "ddc2ec18",
-  "k": "Answer {0} cards to break the seals.",
+  "id": "ddfa34ab",
+  "k": "Answer {0} flashcards to break the seals.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "582a7adb",
-  "k": "The stall: answer a card",
+  "id": "66fd6243",
+  "k": "The stall: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "d3fba343",
-  "k": "The stall: answer {0} cards",
+  "id": "f3b02f74",
+  "k": "The stall: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "ea6abcce",
-  "k": "Satchel: answer a card",
+  "id": "67197cee",
+  "k": "Satchel: answer a flashcard",
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "5e7978af",
-  "k": "Satchel: answer {0} cards",
+  "id": "cb649e3c",
+  "k": "Satchel: answer {0} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22950,18 +22990,18 @@
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "3a738cc1",
-  "k": "The shield is up: each card you answer gives {0} a word back.",
+  "id": "fcae7f60",
+  "k": "The shield is up: each flashcard you answer gives {0} a word back.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "8fdbe743",
-  "k": "Answer a card to give the words back.",
+  "id": "23d718e6",
+  "k": "Answer a flashcard to give the words back.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "8cc282e0",
-  "k": "Answer {0} cards to give the words back.",
+  "id": "e17ac5e7",
+  "k": "Answer {0} flashcards to give the words back.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
@@ -23060,38 +23100,38 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "f4fd33bb",
+  "k": "Secret place · 1 flashcard",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "e55b31e3",
+  "k": "Secret place · {0} flashcards",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
   "id": "031ecbaf",
   "k": "Through the fog portal you found. The clock stops there.",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "01ba255e",
-  "k": "A road under fog",
+  "id": "76fb91dd",
+  "k": "Road under fog",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "ae12c6a0",
-  "k": "More chests, a harder guardian",
+  "id": "117a53de",
+  "k": "You can't see where it leads",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "43b1a3d2",
-  "k": "A sealed door",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "779308a2",
-  "k": "{0} real cards break its seals",
+  "id": "2c7267b7",
+  "k": "Sealed door",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
   "id": "d7d6b52b",
   "k": "Fog portal",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "6191e4ea",
-  "k": "{0} real cards",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -23115,8 +23155,18 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "8e21dcfa",
-  "k": "A sealed road. {0} real cards will open it.",
+  "id": "324b5db0",
+  "k": "A sealed road. 1 flashcard opens it.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "d6eaac2e",
+  "k": "A sealed road. {0} flashcards open it.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "121cf85a",
+  "k": "1 chest",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -23190,13 +23240,13 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "04268c60",
-  "k": "{0} real cards answered · {1} foes beaten · {2} loose letters left",
+  "id": "0970e44b",
+  "k": "{0} flashcards answered · {1} foes beaten · {2} loose letters left",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "fac54525",
-  "k": "1 real card answered",
+  "id": "348a1e18",
+  "k": "1 flashcard answered",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23305,18 +23355,18 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "e2770674",
-  "k": "The shield is up: answer a card to wake the Waystone.",
+  "id": "062762cc",
+  "k": "The shield is up: answer a flashcard to wake the Waystone.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "d189abc2",
-  "k": "The shield is up: answer {0} cards to wake the Waystone.",
+  "id": "43acbde5",
+  "k": "The shield is up: answer {0} flashcards to wake the Waystone.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "af70edea",
-  "k": "Waystone: {0} of {1} cards",
+  "id": "2c38fe13",
+  "k": "Waystone: {0} of {1} flashcards",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23347,6 +23397,11 @@
  {
   "id": "2d048bc6",
   "k": "Back up.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6574c4f3",
+  "k": "Way out",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -25680,8 +25735,8 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "20dac959",
-  "k": "Every real card you answer this run: +2% to all stats (up to 30 cards)",
+  "id": "f2812983",
+  "k": "Every flashcard you answer this run: +2% to all stats (up to 30 cards)",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -27195,8 +27250,8 @@
   "f": "web/js/game/advresume-ui.js"
  },
  {
-  "id": "e8325aea",
-  "k": "It can't be continued after this. The Item book keeps what you found, and the cards you answered still count for your words.",
+  "id": "338adfc7",
+  "k": "It can't be continued after this. The Item book keeps what you found, and the flashcards you answered still count for your words.",
   "f": "web/js/game/advresume-ui.js"
  },
  {
@@ -27525,8 +27580,8 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
-  "id": "ea030055",
-  "k": "Four word stones stand dark round a hollow. Answer a card at each to light it.",
+  "id": "87aed59b",
+  "k": "Four word stones stand dark round a hollow. Answer a flashcard at each to light it.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -27740,8 +27795,8 @@
   "f": "web/js/game/advsecrets2.js"
  },
  {
-  "id": "fd0deab5",
-  "k": "A bud, shut tight. It seems to listen when you answer cards.",
+  "id": "62e316e8",
+  "k": "A bud, shut tight. It seems to listen when you answer flashcards.",
   "f": "web/js/game/advsecrets2.js"
  },
  {
@@ -30850,6 +30905,16 @@
   "f": "web/js/game/bossplace-ui.js"
  },
  {
+  "id": "9803583d",
+  "k": "The sea is closing behind you!",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "151ba9b1",
+  "k": "The sea has opened a way.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
   "id": "13e56848",
   "k": "Press anything to skip.",
   "f": "web/js/game/bossplace-ui.js"
@@ -30900,18 +30965,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "a5b42f86",
-  "k": "The shield is up: answer {0} cards to crack the geode.",
+  "id": "f688b6cd",
+  "k": "The shield is up: answer {0} flashcards to crack the geode.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "d20d9803",
-  "k": "The shield is up: answer a card to crack the geode.",
+  "id": "2bf85871",
+  "k": "The shield is up: answer a flashcard to crack the geode.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "10093e64",
-  "k": "The geode: {0} of {1} cards",
+  "id": "ddc9e8d9",
+  "k": "The geode: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31005,18 +31070,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "19f620d8",
-  "k": "The shield is up: answer {0} cards to light the lamp.",
+  "id": "975ffffb",
+  "k": "The shield is up: answer {0} flashcards to light the lamp.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "28084057",
-  "k": "The shield is up: answer a card to light the lamp.",
+  "id": "e083eb20",
+  "k": "The shield is up: answer a flashcard to light the lamp.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "1593fd44",
-  "k": "The lamp: {0} of {1} cards",
+  "id": "88ed8417",
+  "k": "The lamp: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31100,18 +31165,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "3b3d2e74",
-  "k": "The shield is up: answer {0} cards to call into the fog.",
+  "id": "2139a385",
+  "k": "The shield is up: answer {0} flashcards to call into the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "5689d9b6",
-  "k": "The shield is up: answer a card to call into the fog.",
+  "id": "a6684565",
+  "k": "The shield is up: answer a flashcard to call into the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "e771cdf1",
-  "k": "The half arch: {0} of {1} cards",
+  "id": "9cb8fbc0",
+  "k": "The half arch: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31195,18 +31260,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "6fbdbba7",
-  "k": "The shield is up: answer {0} cards to ring the bell.",
+  "id": "986e1165",
+  "k": "The shield is up: answer {0} flashcards to ring the bell.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "166cc472",
-  "k": "The shield is up: answer a card to ring the bell.",
+  "id": "af470d6f",
+  "k": "The shield is up: answer a flashcard to ring the bell.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "52922e24",
-  "k": "The tide bell: {0} of {1} cards",
+  "id": "c5b8ca0a",
+  "k": "The tide bell: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31305,18 +31370,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "84df0588",
-  "k": "The shield is up: answer {0} cards to cool the lava.",
+  "id": "3ed2118c",
+  "k": "The shield is up: answer {0} flashcards to cool the lava.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "cd2d2eef",
-  "k": "The shield is up: answer a card to cool the lava.",
+  "id": "b257c737",
+  "k": "The shield is up: answer a flashcard to cool the lava.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "73c97ec9",
-  "k": "The bridge: {0} of {1} cards",
+  "id": "ccfa5542",
+  "k": "The bridge: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31410,18 +31475,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "415d3a5e",
-  "k": "The shield is up: answer {0} cards to hear what is down there.",
+  "id": "48677f26",
+  "k": "The shield is up: answer {0} flashcards to hear what is down there.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "7b32a989",
-  "k": "The shield is up: answer a card to hear what is down there.",
+  "id": "ed558393",
+  "k": "The shield is up: answer a flashcard to hear what is down there.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "9b0176cf",
-  "k": "The stair: {0} of {1} cards",
+  "id": "0b114666",
+  "k": "The stair: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31515,18 +31580,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "714f245c",
-  "k": "The shield is up: answer {0} cards to wind up the gate.",
+  "id": "5d0fb855",
+  "k": "The shield is up: answer {0} flashcards to wind up the gate.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "00e9c6f1",
-  "k": "The shield is up: answer a card to wind up the gate.",
+  "id": "97f0551c",
+  "k": "The shield is up: answer a flashcard to wind up the gate.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "0292c13b",
-  "k": "The gate: {0} of {1} cards",
+  "id": "0a0f8d5c",
+  "k": "The gate: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31620,18 +31685,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "071eae51",
-  "k": "The shield is up: answer {0} cards to follow the voice.",
+  "id": "70e77231",
+  "k": "The shield is up: answer {0} flashcards to follow the voice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "0fded820",
-  "k": "The shield is up: answer a card to follow the voice.",
+  "id": "3ebaadea",
+  "k": "The shield is up: answer a flashcard to follow the voice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "53464b96",
-  "k": "The voice: {0} of {1} cards",
+  "id": "7b7640a3",
+  "k": "The voice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31725,18 +31790,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "d3f36f0a",
-  "k": "The shield is up: answer {0} cards to loosen the brake.",
+  "id": "2419be1d",
+  "k": "The shield is up: answer {0} flashcards to loosen the brake.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "0f45a13f",
-  "k": "The shield is up: answer a card to loosen the brake.",
+  "id": "3dc31031",
+  "k": "The shield is up: answer a flashcard to loosen the brake.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "6d2fd62b",
-  "k": "The brake: {0} of {1} cards",
+  "id": "e5da67ed",
+  "k": "The brake: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31830,18 +31895,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "9b4f0dbb",
-  "k": "The shield is up: answer {0} cards to light the jars.",
+  "id": "a0c29fdf",
+  "k": "The shield is up: answer {0} flashcards to light the jars.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "1fa1ff57",
-  "k": "The shield is up: answer a card to light the jars.",
+  "id": "6c8a9a94",
+  "k": "The shield is up: answer a flashcard to light the jars.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "030bc5eb",
-  "k": "The jars: {0} of {1} cards",
+  "id": "3c70337a",
+  "k": "The jars: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31920,18 +31985,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "d66e5314",
-  "k": "The shield is up: answer {0} cards to open the stone eyes.",
+  "id": "85e32040",
+  "k": "The shield is up: answer {0} flashcards to open the stone eyes.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "2a527d6b",
-  "k": "The shield is up: answer a card to open the stone eyes.",
+  "id": "2e964585",
+  "k": "The shield is up: answer a flashcard to open the stone eyes.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "664c9828",
-  "k": "The eyes: {0} of {1} cards",
+  "id": "fb46b426",
+  "k": "The eyes: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32015,18 +32080,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "97c0472b",
-  "k": "The shield is up: answer {0} cards to crack the ice.",
+  "id": "f1107a9c",
+  "k": "The shield is up: answer {0} flashcards to crack the ice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "3afb130e",
-  "k": "The shield is up: answer a card to crack the ice.",
+  "id": "357189e7",
+  "k": "The shield is up: answer a flashcard to crack the ice.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "ac33f947",
-  "k": "The ice: {0} of {1} cards",
+  "id": "86f96370",
+  "k": "The ice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32100,18 +32165,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "309f468f",
-  "k": "The shield is up: answer {0} cards to light the lanterns.",
+  "id": "1b27d87d",
+  "k": "The shield is up: answer {0} flashcards to light the lanterns.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "24dab746",
-  "k": "The shield is up: answer a card to light the lanterns.",
+  "id": "0f92e68b",
+  "k": "The shield is up: answer a flashcard to light the lanterns.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "4da0475f",
-  "k": "The lanterns: {0} of {1} cards",
+  "id": "a270a3f8",
+  "k": "The lanterns: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32160,18 +32225,18 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "a65738ef",
-  "k": "The shield is up: answer {0} cards to lift the fog.",
+  "id": "cba85d8d",
+  "k": "The shield is up: answer {0} flashcards to lift the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "a39a3205",
-  "k": "The shield is up: answer a card to lift the fog.",
+  "id": "ee2d1c26",
+  "k": "The shield is up: answer a flashcard to lift the fog.",
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "f7c1c2ae",
-  "k": "The fog: {0} of {1} cards",
+  "id": "744bc7b6",
+  "k": "The fog: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32275,6 +32340,11 @@
   "f": "web/js/game/cardmarks.js"
  },
  {
+  "id": "12a7022f",
+  "k": "Limbs turned to stone: {0} of {1}",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
   "id": "efcdc173",
   "k": "1 flashcard",
   "f": "web/js/game/cardwords.js"
@@ -32340,28 +32410,38 @@
   "f": "web/js/game/cardwords.js"
  },
  {
+  "id": "8f147190",
+  "k": "Stunned! 1 finishing blow, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "8bb862b8",
+  "k": "Stunned! {0} finishing blows left, 1 flashcard each.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "b674382e",
+  "k": "Stunned! 1 finishing blow left, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "666f3fe7",
+  "k": "Stunned! 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
   "id": "852be94b",
   "k": "Each move asks 1 flashcard.",
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "5d9d79d9",
-  "k": "Worn down! 1 flashcard finishes it.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "5da78361",
-  "k": "Last finishing blow: 1 flashcard.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "1701b81c",
-  "k": "Worn down! {0} finishing blows, 1 flashcard each.",
-  "f": "web/js/game/cardwords.js"
- },
- {
   "id": "f5da60da",
   "k": "Attacks are free. Wear it down to the mark, then 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "ed488576",
+  "k": "{0} flashcards",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -32395,11 +32475,6 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "2c7267b7",
-  "k": "Sealed door",
-  "f": "web/js/game/cardwords.js"
- },
- {
   "id": "78aceee8",
   "k": "At the stall",
   "f": "web/js/game/cardwords.js"
@@ -32415,8 +32490,8 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "0d10e908",
-  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.",
+  "id": "d41ef445",
+  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -40865,13 +40940,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "24af9a80",
-  "k": "Worn down",
+  "id": "56a73a51",
+  "k": "Stunned!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -41427,16 +41497,6 @@
  {
   "id": "2e1a8050",
   "k": "Luck charm: luck {0} for another {1}.",
-  "f": "web/js/game/luck.js"
- },
- {
-  "id": "5dd70799",
-  "k": "An answer given in under a second doesn't roll, so tapping through cards earns nothing.",
-  "f": "web/js/game/luck.js"
- },
- {
-  "id": "a29e3abb",
-  "k": "An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.",
   "f": "web/js/game/luck.js"
  },
  {
@@ -42013,6 +42073,41 @@
   "id": "a7419509",
   "k": "Filled",
   "f": "web/js/game/ordercard.js"
+ },
+ {
+  "id": "9919720a",
+  "k": "Tap or drag to walk.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "292ea629",
+  "k": "Walk with the left stick or the D-pad.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "b223d7fb",
+  "k": "Walk with W A S D or the arrow keys, or click where to go.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "09b55b91",
+  "k": "Extra cards: read a word in a sentence.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "57f3c959",
+  "k": "Hints in fights",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "251d9978",
+  "k": "Hint for this place",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "a60cd3ed",
+  "k": "The ground here",
+  "f": "web/js/game/pausepage.js"
  },
  {
   "id": "a6f13d62",
