@@ -203,7 +203,7 @@ export const GUARDIAN_HINTS = {
     open: () => false,
     weak: (f) => !!f.adv.trick,
     after(f, e, was) {
-      const A = f.adv || {}, n = A.won || 0, l = A.log ? A.log.length : 0; let q = 0; // (none yet in the moment he comes)
+      const n = f.adv.won || 0, l = f.adv.log ? f.adv.log.length : 0; let q = 0;
       if (n > (was.won || 0)) q = 1; else if (l > (was.log || 0) && f.show.over && f.show.over.how === "no") q = -1;
       was.won = n; was.log = l; return q;
     },

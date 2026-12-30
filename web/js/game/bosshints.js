@@ -115,7 +115,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
         }
         if (e.kind === "foe-hit" && its(e.foe, f) && !e.burn && H.weak(f, me(), a)) s.stuck += rate * STUCK.weak;
       }
-      if (!f) return;
+      if (!f || (a.place && a.place.state === "enter")) return; // (while he still comes in he has nothing to look at yet, and the picture failed)
       let q = 0;
       for (const e of [...(events || []), { kind: "" }]) q += H.after(f, e, s.was, a);
       if (q > 0) { s.stuck = 0; s.good[s.part]++; if (known() && !s.told.has("found")) { s.told.add("found"); keep("found"); } }
