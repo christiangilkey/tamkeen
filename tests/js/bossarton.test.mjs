@@ -3,6 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+const { newRig, stepTo } = await import("../../web/js/game/bossrig.js");
+const { WITNESS_DRAWN } = await import("../../web/js/game/advboss-witness.js");
 const kept = new Map([["tamkeenPrototype", "1"]]);
 globalThis.localStorage = { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem() {}, removeItem() {} };
 globalThis.matchMedia = () => ({ matches: false });
@@ -48,4 +50,10 @@ test("a limb whose words were read fills with gold from the end up, once, and st
   const of = (f) => f.flat().map((p) => p[0]);
   assert.ok(of(run({ still: ["br"], foldAt: 0.1 }, null, () => [], 51)).includes("boss/stone_witness/fold_dust.png"));
   assert.ok(of(run({ pose: "wake" }, null, () => [], 52)).includes("boss/stone_witness/wake_dust.png"));
+});
+test("a limb at the back turns to stone where it stands, beside him: folded away he would hide it; a pillar again, all four are folded", () => {
+  const rig = (pose) => { const r = newRig(WITNESS_DRAWN, { x: 0, y: 0, pose: "stand" }); for (let i = 1; i < 90; i++) stepTo(r, i / 30, { x: 0, y: 0, pose, show: { still: ["br", "fr"] } }); return r.limbs; };
+  const up = rig("stand");
+  assert.equal(up.br.fold, 0); assert.equal(up.fr.fold, 1); assert.ok(up.br.x > 50);
+  assert.equal(rig("rest").br.fold, 1);
 });

@@ -21880,6 +21880,41 @@
   "f": "web/js/game/advboss-marid.js"
  },
  {
+  "id": "e79d27fb",
+  "k": "It heard you. One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "b81b77e3",
+  "k": "It heard you. 2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "d2a0ad81",
+  "k": "It heard you. One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "85470a65",
+  "k": "It bows its head. Read the last words on its chest.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "6015b13a",
+  "k": "One leg turned to stone, 3 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "a9a315bc",
+  "k": "2 to go, and it can't walk any more.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
+  "id": "f3c9e73c",
+  "k": "One arm turned to stone, 1 to go.",
+  "f": "web/js/game/advboss-moves.js"
+ },
+ {
   "id": "67d4ec79",
   "k": "Heavy Stamp",
   "f": "web/js/game/advboss-moves.js"
@@ -21940,8 +21975,8 @@
   "f": "web/js/game/advboss-moves.js"
  },
  {
-  "id": "d8f5dc26",
-  "k": "The old words light up. Go and read them to it!",
+  "id": "765a21a4",
+  "k": "The old words light up. Each one you read turns a limb to stone!",
   "f": "web/js/game/advboss-moves.js"
  },
  {
@@ -22355,8 +22390,13 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "e33aab41",
-  "k": "Read the old writing · 1 card",
+  "id": "1047576c",
+  "k": "Read its last words · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ea696d3c",
+  "k": "Read it: a limb turns to stone · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -32297,6 +32337,11 @@
  {
   "id": "d1931b32",
   "k": "Asks a flashcard",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "12a7022f",
+  "k": "Limbs turned to stone: {0} of {1}",
   "f": "web/js/game/cardmarks.js"
  },
  {
