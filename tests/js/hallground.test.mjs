@@ -23,6 +23,9 @@ test("less movement: the layers stand still and the light changes at once; what 
   assert.ok(!paint(null, { view: { x: 520, y: 300, w: 200, h: 150 } }).some((q) => q.img === f("left")));
   assert.deepEqual(hallFiles(H).sort(), [f("shut"), f("half"), f("open"), "shine", "basins", f("left"), f("right"), f("left_open"), f("right_open")].sort());
 });
+test("a room needs neither uprights over its joins nor an apron", () => {
+  assert.ok(!H.joins && !H.apron); for (let t = 0; t <= RISES.ends; t += 0.1) assert.ok(paint({ st: "rises", t }).length >= 3);
+});
 test("a piece that isn't in yet leaves today's ground, never a hole in the open light", () => {
   assert.deepEqual(paint({ st: "up" }, {}, 0, (q) => (/_open/.test(q) ? null : q)).map((q) => q.img), [f("left"), f("right"), "shine", f("open")]);
 });

@@ -69,7 +69,7 @@ EXITS.yard = {
  * no steps yet, only the hall's flagstones. */
 EXITS.names = {
   on: "mumblerHall", mark: "names_stairs", lays: "dungeon_lower_floor", shape: { wide: 5, half: 40, edges: [0, 52, 62, 77, 89, 103, 115, 127, 139, 150, 163, 173, 180], n: 12, door: 66, flank: 1, narrow: 54, across: 94, flat: 52, there: true },
-  art: { chunk: "crater_chunk_", hall: { w: 592, h: 240, at: [296, 240], stages: ["names_wall_shut", "names_wall_1", "names_wall_2", "names_wall_3", "names_wall_open"], joins: [{ name: "names_column_left", at: [181, 0] }, { name: "names_column_right", at: [377, 0] }],
+  art: { chunk: "crater_chunk_", hall: { w: 592, h: 240, at: [296, 240], stages: ["names_wall_shut", "names_wall_1", "names_wall_2", "names_wall_3", "names_wall_open"], apron: { name: "names_foot", at: [4, 224] }, // (washed-up things at the wall's foot, beside the way to the steps, never on it. No uprights over the joins: Chris, 2026-12-30, "atrocious"; the wall is drawn across them)
     ground: { at: [-296, 0], pieces: [{ name: "names_ground", at: [0, 0], w: 592, h: 320 }], layers: [{ file: "adventure/things/names_basins.png", at: [0, 0], w: 592, h: 320, n: 8, fps: 6, gone: true }, { file: "adventure/things/names_shine.png", at: [0, 0], w: 592, h: 320, n: 8, fps: 6 }] } } },
   look: { spray: ["#8fd3ff", "#c7dcd0", "#7f708a"], drift: ["#c7dcd0", "#8fd3ff"], rises: false, beam: "255, 244, 210", warm: "253, 203, 176", blows: null, glow: [220, 235, 240], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.35, clean: true },
   sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
