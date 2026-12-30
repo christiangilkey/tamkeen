@@ -94,7 +94,7 @@ function moon(g, p, t) {
 function post(g, f, way, i, want) {
   const end = way[way.length - 1].x, left = end < f.part.x - 8, n = f.ways.length, p = at(way, 0.34), r = f.roads && f.roads[i], midst = n > 2 && Math.abs(end - f.part.x) < 60;
   if (r && r.sealed) return; // (its door says it)
-  drawPost(g, midst ? p.x + (left ? -1 : 1) * 24 : p.x + (left ? -1 : 1) * 38, p.y + (midst ? 10 : 22), { element: r && !r.fogged && !r.portal ? (AREAS[r.area] || {}).element : null }, want);
+  drawPost(g, Math.max(f.part.x - 106, Math.min(f.part.x + 106, p.x + (left ? -1 : 1) * (midst ? 24 : 38))), p.y + (midst ? 10 : 22), { element: r && !r.fogged && !r.portal ? (AREAS[r.area] || {}).element : null }, want);
 }
 // The wagon (PixelLab, 2026-12-29): the creature stands in it, so its back board and lower wheels are drawn once more over the
 // creature. While it turns, the board lies aslant: cut here along its upper rim, a line for each picture [x, y, x, y].
