@@ -5,6 +5,7 @@ import { t } from "../i18n.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
 import { grabEye } from "./bossplace-grab.js";
+import { eye as stairEye } from "./bossplace-stair.js";
 import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
@@ -28,8 +29,14 @@ export function lineOf(a, e) {
     case "place-ready": return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
     case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood", upsteps: "tick" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
-    case "place-won": return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
+    case "place-won": if (a.place.stair) return { text: "", sound: "lucky" }; // (prototype ice_stairs: a quiet moment, then the roof)
+      return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
+    case "place-roof": return { text: "", sound: "break_crystal" };
+    case "place-thud": return { text: "", sound: e.last ? "break_stone" : "ice_thud" };
+    case "place-glint": return { text: "", sound: "lucky" };
+    case "place-stairs": return { text: t(r.out.stair), ms: 4600, sound: "" };
+    case "place-left": return { text: e.muffle ? t("{0} is still waiting for help here.", muffle(e.muffle)) : e.what === "chest" ? t("There is still a chest here.") : e.what === "item" ? t("There is still something lying here.") : t("There are still letters lying here."), ms: 3000, sound: "tick" };
     case "place-rest": return { text: t("Rested. Everyone feels better."), ms: 2000, sound: "lucky" };
     default: return null;
   }
@@ -75,6 +82,8 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && (p.state === "enter" || p.state === "climb")) Object.assign(v.adv, { shield: false, pop: 0, shell: 0, focus: 0 }); // (the shield's ring hid the creature it stands round: none while a scene plays)
     if (p && p.grab != null && !p.down) p.eye = grabEye(p, v.me); // (the view holds still on the whole scene, not on the creature in his hand)
     if (p && v.me && p.state === "enter" && p.hop && !p.down && p.t < ENTER.fall && !still() && Math.hypot(p.hop.x - p.mouth.x, p.hop.y - p.mouth.y) >= 8) v.me = { ...v.me, air: { t: Math.max(0, Math.min(1, (p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go))), rise: 0.5, h: 22 } }; // (it hops over the hole, then drops)
+    if (p && p.stair && v.me && p.state === "won") p.eye = stairEye(p.stair, v.me); // (prototype ice_stairs: the picture goes up with the steps)
+    if (p && p.mid && !p.down && v.me && p.state === "climb") v.me = { ...v.me, moving: p.t < 0.75, speed: 70 };
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };
     if (p && v.me && p.state === "enter" && p.run && !p.down && p.t > SLIDE.from) v.me = { ...v.me, moving: true, speed: 90 }; // (it runs down to the seabed)

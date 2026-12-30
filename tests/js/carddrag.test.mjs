@@ -37,6 +37,36 @@ test("dragged back, or let go below the fight, nothing is used", () => {
   f.down(1, 130, 560, 0); f.move(1, 130, 500, 200); f.move(1, 130, 350, 500); f.move(1, 130, 470, 900); f.up(1, 130, 470, 1000);
   assert.deepEqual(take(), ["hold 1", "lift 1", "drop", "home"]);
 });
+test("a press plays its card however the finger rolls: up, down and sideways, quick or slow", () => {
+  const { f, take } = hand();
+  let at = 0;
+  for (const up of [0, 8, 15, 30, 50, 60, -8, -15, -25]) for (const side of [0, 8, 15, -15, -20]) for (const ms of [40, 90, 200, 340, 700, 1200]) {
+    at += 5000;
+    f.down(1, 137, 560, at);
+    for (let k = 1; k <= 4; k++) f.move(1, 137 + (side * k) / 4, 560 - (up * k) / 4, at + (ms * k) / 5);
+    f.up(1, 137 + side, 560 - up, at + ms);
+    const got = take().filter((x) => !/^(hold|lift)/.test(x));
+    assert.equal(got.length, 1, `${up} up, ${side} sideways, ${ms} ms: ${got}`); assert.match(got[0], /^play 1/);
+  }
+});
+test("slid onto the next card and let go low it plays; only brought down it goes back", () => {
+  const { f, take } = hand();
+  f.down(1, 80, 600, 0); f.move(1, 130, 602, 200); f.up(1, 130, 602, 500); assert.equal(take().at(-1), "play 1");
+  f.down(1, 80, 560, 0); f.move(1, 130, 565, 200); f.up(1, 130, 600, 500); assert.equal(take().at(-1), "drop");
+});
+test("a finger whose letting go was never told doesn't lock the hand", () => {
+  const { f, take } = hand();
+  f.down(1, 130, 560, 0); take(); assert.equal(f.down(1, 220, 560, 900), true); f.up(1, 220, 560, 950);
+  assert.deepEqual(take(), ["drop", "hold 2", "play 2"]);
+});
+test("a press a moment too early is remembered, one that can't go says so", () => {
+  const use = LIVE.slice(LIVE.indexOf("  function use(slot, heavy = false"), LIVE.indexOf("  const onKey = (e)"));
+  assert.match(use, /if \(early\(\)\) \{ wish = /, "after an answer, after a window");
+  assert.match(use, /s\.left <= SOON_S && PASSES\.includes\(s\.why\)\) \{ wish = /);
+  assert.match(use, /\{ cannot\(id, s\); return; \}/);
+  assert.match(LIVE, /if \(wish\) wishTick\(now\);/);
+  for (const line of use.split("\n").filter((x) => /return;/.test(x) && !/b\.over|b\.quiz|b\.aiming|!id/.test(x))) assert.match(line, /wish|cannot/, `silent: ${line}`);
+});
 test("a quick flick still plays, wherever it is let go", () => {
   const { f, take } = hand();
   f.down(1, 130, 560, 0); f.move(1, 130, 510, 90); f.up(1, 130, 505, FLICK_MS - 50);
@@ -75,5 +105,5 @@ test("the pixels: at most 120, all there before the time is up, the card's foot 
 test("hidden, never taught in the first fights, and stopped with the fight", () => {
   assert.equal(ON.card_drag, true);
   assert.ok(TEACH_FROM >= 3);
-  assert.match(LIVE, /DRAG\.on\(\) && \(paused\(\) \|\| b\.quiz \|\| b\.over/);
+  assert.match(LIVE, /DRAG\.on\(\) && \(\(paused\(\) && !resting\(\)\) \|\| b\.quiz \|\| b\.over/);
 });

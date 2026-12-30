@@ -9,7 +9,7 @@ import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { topBox } from "../gamepad.js";
-import { CARD_FAST_MS, cancelWait, cardAnswer, cardCancel } from "./livebattle.js";
+import { cancelWait, cardAnswer, cardCancel } from "./livebattle.js";
 import { sfx } from "./game.js";
 import { cardShow, cardsBusy } from "./papyruscard.js";
 
@@ -104,7 +104,6 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   const speak = (text, ms) => { if (wrap.stSay) { wrap.stSay(text, ms); return; } say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
   const waiting = () => !!(b.quiz && b.quiz.card);
   function answer(ans) {
-    if (ans.ms < CARD_FAST_MS) return false; // (never a player's own answer: the buttons aren't live before, review/cardbuttons.js)
     try { tell(engine.cardAnswer(b, ans)); } catch (err) { console.error("Battle: a card's attack went wrong:", err); }
     return !waiting(); // (gone, whatever became of the attack: the cards go too)
   }

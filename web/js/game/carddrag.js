@@ -57,7 +57,8 @@ export function newDrag({ box, arena, cardOf, calm }) {
     start(i, id, x, y, x0 = x, y0 = y) {
       const card = cardOf(i), btn = card && card.closest(".lb-move");
       if (!card) return false;
-      for (const a of card.getAnimations ? card.getAnimations() : []) a.finish(); // (coming home, or up with the hand; switched off instead, it would come up again afterwards)
+      for (const a of card.getAnimations ? card.getAnimations() : []) { try { a.finish(); } catch { a.cancel(); } } // (the light of a held card has no end: finish() throws, and the drag never began)
+      // (coming home, or up with the hand; switched off instead, it would come up again afterwards)
       Object.assign(card.style, { transition: "none", translate: "none", transform: "none", transformOrigin: "50% 50%" });
       const r = card.getBoundingClientRect(), f = arena.getBoundingClientRect();
       card.style.transition = "";

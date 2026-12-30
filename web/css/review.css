@@ -1373,6 +1373,21 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
 /* (the card reaches up over the reviewer's own top row, which has nothing to say meanwhile) */
 .rv-panel .rv-finish { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
+/* "Change words" (game/changewords.js): the same card in a window, on the battles' carved stone; one size whatever it shows */
+.modal-back.cw-back.cw-back.cw-back { display: flex; align-items: center; justify-content: center; padding: var(--s-12); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.modal-back.cw-back.cw-back.cw-back > .cw-wall { position: absolute; inset: 0; image-rendering: pixelated; }
+.modal-back.cw-back.cw-back.cw-back > .modal-box { position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: min(100%, 440px); margin: 0 auto; max-width: none; height: min(620px, 100%); max-height: none; padding: var(--s-8); border: 0; border-image: none; border-radius: 0; box-shadow: none; background: var(--papyrus-ink-2); }
+.modal-back.cw-back.cw-back.cw-back.cw-stone > .modal-box { background: none; }
+.modal-back.cw-back.cw-back.cw-back .modal-head { position: static; padding: 0; border: 0; min-height: 0; }
+.modal-back.cw-back.cw-back.cw-back .modal-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modal-back.cw-back.cw-back.cw-back .modal-head > [data-close] { position: absolute; z-index: 2; inset-block: var(--s-32) auto; inset-inline: auto var(--s-32); margin: 0; box-shadow: none; clip-path: none; border-radius: 0; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; color: var(--papyrus-name); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); }
+.modal-back.cw-back.cw-back.cw-back .modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.modal-back.cw-back.cw-back.cw-back .modal-head > [data-close]::before { content: none; }
+.modal-back.cw-back.cw-back.cw-back .rvf-head h2 { font-family: var(--fun-font); font-variant-ligatures: none; }
+.cw-back .rv-finish { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 20px; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; }
+.cw-back .cw-wait { margin: auto; padding: var(--s-24); color: var(--papyrus); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); text-align: center; }
+.cw-back .ans-say { flex: none; color: var(--papyrus-ink); }
+.cw-back .ans-say :is(.ans-say-title, .muted) { color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; opacity: 1; }
 .rv-docked.rv-done .rv-stage { z-index: 3; }
 .rv-docked.rv-done .rv-top { visibility: hidden; }
 .rv-docked.rv-plain :is(.rv-top, .rv-actions) { visibility: visible !important; opacity: 1 !important; } /* (the safety net: pages/review.js seeToButtons) */
@@ -1391,7 +1406,7 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-name > bdi { overflow-wrap: anywhere; }
 .rv-finish .rvf-name > small { padding: 0 var(--s-4); background: var(--papyrus-ink); color: var(--game-on); font-size: var(--fs-12); font-weight: 600; }
 .rv-finish .rvf-row > b { font-size: var(--fs-14); }
-.rv-docked .rv-panel .rv-finish select.rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; }
+:is(.rv-docked .rv-panel, .cw-back) .rv-finish select.rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; }
 .rv-finish .rvf-word:has(> small) { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto; }
 .rv-finish .rvf-word > small { font-size: var(--fs-12); font-weight: 600; }
 .rv-finish .rvf-word:disabled { opacity: .55; }

@@ -146,7 +146,7 @@ test("the schedule never hears of it: nothing recorded, sent or put with Undo, a
   assert.equal(did.told[0].entry, null);
   assert.equal(did.told[0].check, true);
   assert.doesNotMatch(src, /recordAnswer|send\(|\blog\b|undo\.|cards\.set|speedAnswered|noteAnswer/);
-  assert.match(PLAY, /if \(a\.remembered && !a\.check && wantsCheck\(\)\)/);
+  assert.match(PLAY, /if \(a\.remembered && !a\.check && !hold && wantsCheck\(\)\)/);
   assert.match(REVIEW, /if \(check\) return gradeCheck\(rating, from\);\n\s+if \(practising\) return practiseAnswer/);
   assert.match(REVIEW, /else if \(check\) return;/, "the normal card's keys (its audio, notes, Delete) don't reach the card waiting under it");
 });

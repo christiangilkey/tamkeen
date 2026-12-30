@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	Naghulat pa si {0} og tabang dinhi.
+2ed33f10	Aduna pay kaban dinhi.
+1d642785	Aduna pay butang nga nahabilin dinhi.
+4e9da264	Aduna pay mga letra nga nahabilin dinhi.
+6eed750c	Saka sa hagdan padulong sa kahayag sa adlaw.

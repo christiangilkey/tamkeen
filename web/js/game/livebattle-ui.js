@@ -21,7 +21,7 @@ import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, SPIRAL_MAX, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { gapArrows, gapHalf, waveAlpha } from "./ringshape.js";
-import { HIT_R, WAVE_S } from "./crowdbattle.js";
+import { HIT_R, WAVE_S, waveOf } from "./crowdbattle.js";
 import { raidFxDrawer, recolour } from "./raidfx-draw.js";
 import { elementOfVersion, raidMatchup, standing } from "./raidelements.js";
 import { bodyOf, clockOf } from "./raidbody.js";
@@ -985,7 +985,7 @@ export function runLiveBattle(setup, vocab) {
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (OWN_FX && ADV) crests(now);
-    if (BELOW && v.adv) v.adv.shine = shineNow();
+    if (BELOW && v.adv) v.adv.shine = v.adv.glows ? [...shineNow(), ...v.adv.glows] : shineNow(); // (`glows`: what the ground itself lights, bossplace-stair-draw.js)
     if (FORG) FORG.under(v, zoneView(), dimGround());
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) { v.adv.viewTop = drawn.y; v.adv.cam = cam; } ADVDRAW.marks(v, now); }
     if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) { v.adv.darkBoss = darkHereNow(); v.adv.darkHere = CLEAR && CLEAR.on ? null : v.adv.darkBoss; } // (clearview.js puts its line on the foes itself, never on a boss: those still ask how dark it is)
@@ -1249,7 +1249,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
-    if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, l.rgb || [235, 235, 245]]);
     else if (GW && FORG && share > 0.05) for (const l of [...GW.lights(), ...FORG.lights(v)]) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     if (CLEAR && share > 0.05) { own.splice(0, own.length, ...nightGlow(own)); more.splice(0, more.length, ...nightGlow(more)); }
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
@@ -2185,10 +2185,10 @@ export function runLiveBattle(setup, vocab) {
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
       if (RFX && !warn && z.kind === "chain") continue; // (its bolts: raidfx.js)
-      const a = RFX && !warn && z.kind !== "ring" && z.kind !== "sweep" ? RFX.glow(z) : warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, WAVE_S) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
+      const a = RFX && !warn && z.kind !== "ring" && z.kind !== "sweep" ? RFX.glow(z) : warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, waveOf(z)) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
       if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
-      const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
+      const k = warn ? 0 : Math.max(0, Math.min(1, since / waveOf(z))); // a ring's or sweep's wave, as it runs
       if (part === "edge" && (warn || z.kind !== "ring")) { // (whoever stands in it is seen whole)
         if (warn) { ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view); ctx.lineWidth = 2; ctx.strokeStyle = rgba(look.hi, 0.4); ctx.stroke(); zoneSigns(z, now, 0.5); ctx.restore(); }
         continue;
@@ -2812,16 +2812,25 @@ export function runLiveBattle(setup, vocab) {
       return { x: foot.x, foot: foot.y, w: 33 * k * px, h: 45 * k * px, body: at(v.me.x, v.me.y - BODY_UP * k).y, asks: !!b.quiz || !!box, there: !!box };
     } }) : null;
   if (DRAG) fightBegan();
-  /** Finger `id` let the card at `i` go: tapped, or (`far`) over the fight. Refused, a dragged one shakes its head and goes home. */
+  /** Finger `id` let the card at `i` go: tapped, or (`far`) dragged, over the fight or not. Refused, a dragged one goes home, shaking
+   * its head unless it only has to wait a moment (wish). */
   function playCard(i, id, far) {
     const held = charging.delete(id), mine = pressing && pressing.pointer === id ? pressing : null, m = moveEls[i];
     const heavy = !!(mine && mine.full), goes = !!m && (mine || !held) && canUse(m.place.slot);
-    if (far && !goes) { if (mine) stopHold(); DRAG.home(id, true); return; }
-    const flies = !far && goes && fliesUp(mine ? mine.slot : m.place.slot, heavy); // (asked before the move is used)
+    const out = far && DRAG.over(id);
+    if (far && !goes) {
+      if (mine) stopHold();
+      if (m && (mine || !held) && !b.quiz && !b.aiming && !pausedBy) use(m.place.slot, heavy);
+      if (wish) wish.hand = true;
+      DRAG.home(id, !wish);
+      return;
+    }
+    const flies = !out && goes && fliesUp(mine ? mine.slot : m.place.slot, heavy); // (asked before the move is used)
     const card = m && m.btn.querySelector(".lh-card"), r = !far && goes ? card.getBoundingClientRect() : null, at = far ? DRAG.take(id) : r && { x: r.left + r.width / 2, y: r.top + r.height / 2, w: card.offsetWidth };
-    if (far) dragged();
+    if (out) dragged();
     if (mine) { stopHold(); use(mine.slot, heavy); } else if (!held && m) use(m.place.slot);
-    if (goes && !flies) PIXELS.go(card.pcArt, at, heavy ? "heavy" : far ? "drag" : "tap");
+    if (goes && !flies) PIXELS.go(card.pcArt, at, heavy ? "heavy" : out ? "drag" : "tap");
+    else if (!goes && wish) wish.hand = true;
   }
   /** Whether this press opens a word card: the hand's card then flies up over the creature itself (cardtop.js), and no pixels leave it. */
   function fliesUp(slot, heavy) {
@@ -2834,7 +2843,7 @@ export function runLiveBattle(setup, vocab) {
   const canUse = (slot) => {
     if (b.over || closed || b.quiz || b.aiming || quizShown || paused() || performance.now() < holdUntil) return false;
     const s = v.moves.find((x) => x.id === b.mine[v.index.me].moves[slot]);
-    return !!s && s.ready && !tooFar(s);
+    return !!s && s.ready && !tooFar(s) && !noFoe(s);
   };
   const unheld = (id) => { const m = moveEls.find((x) => x.id === id); if (m && m.btn.classList.contains("holding")) { m.btn.style.setProperty("--hold", "0"); m.btn.classList.remove("holding"); m.last = ""; if (marks) marks.held(m.btn, false); } };
   const fingers = HAND ? handFingers({
@@ -2858,7 +2867,7 @@ export function runLiveBattle(setup, vocab) {
   if (HAND) {
     const box = $(".lb-moves");
     box.addEventListener("pointerdown", (e) => {
-      if (e.button > 0 || b.aiming || paused()) return; // (the aim moment: a card dragged aims, as the buttons do, buildMoves)
+      if (e.button > 0 || b.aiming || (paused() && !resting())) return; // (the aim moment: a card dragged aims, as the buttons do, buildMoves)
       if (!fingers.down(e.pointerId, e.clientX, e.clientY, performance.now())) return;
       e.preventDefault();
       try { box.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
@@ -2866,6 +2875,7 @@ export function runLiveBattle(setup, vocab) {
     box.addEventListener("pointermove", (e) => fingers.move(e.pointerId, e.clientX, e.clientY, performance.now()));
     box.addEventListener("pointerup", (e) => fingers.up(e.pointerId, e.clientX, e.clientY, performance.now()));
     box.addEventListener("pointercancel", (e) => fingers.cancel(e.pointerId));
+    box.addEventListener("lostpointercapture", (e) => fingers.cancel(e.pointerId)); // (after pointerup there is nothing left to cancel)
   }
   function buildMoves() {
     const box = $(".lb-moves");
@@ -3449,6 +3459,8 @@ export function runLiveBattle(setup, vocab) {
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
         case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 74, "strong", true); play("dust", null, x, y); sfx("lucky"); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
+        case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
+        case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
         case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)
           if (calm()) break;
@@ -3504,7 +3516,7 @@ export function runLiveBattle(setup, vocab) {
           banner(device === "touch" ? t("Tap where to fire") : device === "pad" ? t("Aim with the right stick, then press a button")
             : t("Click where to fire"), AIM_S * 1000);
           break;
-        case "refused": nope(ev.move); break;
+        case "refused": refused(ev); break;
         case "heal": play("heal", null, x, y); numbers.push({ text: `+${ev.amount}`, x, y: y - 46, t: 0, color: "#7dffb0" }); break;
         case "guard": if (!DOMES) play("guard", null, x, y - BODY_UP, { range: [0, 1] }); break; // it forms; it holds while the guard lasts
         case "boost": play("power", null, x, y); break;
@@ -3755,6 +3767,42 @@ export function runLiveBattle(setup, vocab) {
    * used up, the card shakes its head and stays ready. With no foe about, a press swings as ever. */
   const tooFar = (s) => !!(marks && s.ready && s.inRange === false && !marks.nobody());
   function nope(id) { const m = moveEls.find((x) => x.id === id); if (!m) return; m.btn.classList.remove("nope"); void m.btn.offsetWidth; m.btn.classList.add("nope"); }
+  /** A press that can't go: its card shakes its head, and says why where it doesn't say so already (too far, its seconds, "Stunned"). */
+  function cannot(id, s) {
+    const m = moveEls.find((x) => x.id === id), card = m && m.btn.querySelector(".lh-card");
+    if (m && !m.btn.classList.contains("cd-held")) nope(id); // (one in the hand shakes on its way home)
+    const none = noFoe(s);
+    if (!card || !s || (!none && !["busy", "fainted"].includes(s.why)) || card.querySelector(".lh-why")) return;
+    const say = h(`<span class="lh-why" role="status"></span>`);
+    say.textContent = none ? t("No foe in sight") : t("Not yet");
+    card.append(say);
+    setTimeout(() => say.remove(), 900);
+  }
+
+  // A press a moment too early (just after an answer, in the "Ready" moment after a window, in the middle of a move, thrown or
+  // stunned by a blow, a card ready within SOON_S) isn't lost: the last one is remembered and goes once, as soon as it may.
+  const SOON_S = 0.3, WISH_MS = 1500, PASSES = ["busy", "stunned", "cooldown"];
+  let wish = null, sent = null; // {slot, heavy, hand: its pixels are still to come, from: not before (the battle's time), again}, and what was last asked of the battle
+  const noFoe = (s) => !!v.adv && v.adv.engaged == null && !!s && s.ready && s.kind === "attack"; // (Adventure: an attack with nothing near to aim at, or only a hidden one: the battle drops the press, advbattle.js input)
+  const resting = () => still && !windowUp && pausedBy === 0;
+  const early = () => resting() || !!quizShown || performance.now() < holdUntil;
+  function wishTick(now) {
+    if (b.quiz || b.aiming || b.over || closed || v.me.fainted || pausedBy > 0 || (paused() && !resting())) { wish = null; return; }
+    if (early()) return;
+    const w = wish, id = b.mine[v.index.me].moves[w.slot], s = v.moves.find((x) => x.id === id);
+    if (!s) { wish = null; return; }
+    if (s.ready && v.time >= w.from) {
+      wish = null;
+      const m = w.hand && !tooFar(s) && PIXELS && !fliesUp(w.slot, w.heavy) && moveEls.find((x) => x.id === id), card = m && m.btn.querySelector(".lh-card");
+      if (card) { const r = card.getBoundingClientRect(); PIXELS.go(card.pcArt, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: card.offsetWidth }, w.heavy ? "heavy" : "tap"); }
+      use(w.slot, w.heavy, w.again);
+    } else if (s.left > SOON_S || (s.why && !PASSES.includes(s.why)) || now > (w.until ||= now + WISH_MS)) { wish = null; cannot(id, s); }
+  }
+  /** The battle itself said no. Only busy: once more, when it may. */
+  function refused(ev) {
+    if ((ev.why === "busy" || ev.why === "stunned") && sent && sent.id === ev.move && !sent.again) wish = { slot: sent.slot, heavy: sent.heavy, from: b.cardWait || 0, until: performance.now() + WISH_MS + 300, again: true };
+    else cannot(ev.move, { why: ev.why });
+  }
 
   // ----- holding a move for its heavy version (the rebalanced moves) -----
   /** An attack's place pressed down (HOLDING): starts the hold, or false when the press is something else (an answer, a
@@ -3763,7 +3811,7 @@ export function runLiveBattle(setup, vocab) {
     if (!HOLDING || pressing || b.over || closed || b.quiz || b.aiming || quizShown || performance.now() < holdUntil) return false;
     const id = b.mine[v.index.me].moves[slot];
     const s = id && v.moves.find((x) => x.id === id);
-    if (!s || !s.heavy || !s.ready || tooFar(s)) return false;
+    if (!s || !s.heavy || !s.ready || tooFar(s) || noFoe(s)) return false;
     pressing = { slot, id, at: performance.now(), ...via };
     E.input(b, { hold: id });
     return true;
@@ -3826,15 +3874,18 @@ export function runLiveBattle(setup, vocab) {
 
   /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. `heavy`: it was
    * held (HOLDING), its heavy version. */
-  function use(slot, heavy = false) {
+  function use(slot, heavy = false, again = false) {
     if (b.over || closed) return;
     if (b.quiz) { const i = PLACES.findIndex((p) => p.slot === slot); if (i >= 0) choose(i); return; }
     if (b.aiming) { aimNow(); shoot(); return; } // the aim moment: any move's button fires
-    if (quizShown || performance.now() < holdUntil) return;
     const id = b.mine[v.index.me].moves[slot];
     if (!id) return;
+    if (early()) { wish = { slot, heavy, from: 0 }; return; }
+    wish = null;
     const s = v.moves.find((x) => x.id === id);
-    if (s && (!s.ready || tooFar(s))) { nope(id); return; }
+    if (s && !s.ready && s.left <= SOON_S && PASSES.includes(s.why)) { wish = { slot, heavy, from: 0 }; return; }
+    if (s && (!s.ready || tooFar(s) || noFoe(s))) { cannot(id, s); return; }
+    sent = { id, slot, heavy, again };
     E.input(b, heavy ? { attack: id, heavy: true } : { attack: id });
   }
   const onKey = (e) => {
@@ -4023,6 +4074,12 @@ export function runLiveBattle(setup, vocab) {
       row.lastElementChild.onclick = () => m.close();
       const share = CARDS || ADV ? readingShareLine() : null; // (where one's own flashcards come up: how many are reading checks)
       m.body.append(p, ...(share ? [share] : []), row);
+      if (brief && (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on")) { // (not with a card on the table: that one is of the words chosen before)
+        const words = h(`<button type="button" class="ghost st-more"></button>`);
+        words.textContent = t("Change words");
+        words.onclick = async () => { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); };
+        row.before(words);
+      }
       if (brief) {
         const all = h(`<button type="button" class="ghost st-more"></button>`);
         all.textContent = t("How to play");
@@ -4305,7 +4362,8 @@ export function runLiveBattle(setup, vocab) {
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
-    if (DRAG && DRAG.on() && (paused() || b.quiz || b.over || b.aiming || (v && v.me.fainted))) fingers.clear(); // (whatever stops the fight sends a dragged card home)
+    if (wish) wishTick(now);
+    if (DRAG && DRAG.on() && ((paused() && !resting()) || b.quiz || b.over || b.aiming || (v && v.me.fainted))) fingers.clear(); // (whatever stops the fight sends a dragged card home)
     else if (DRAG && DRAG.on()) DRAG.warn((v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me") || !!(v.adv && v.adv.hazard && dangerZones(v.adv.hazard.cues).length)); // (a mark on the ground now; a boss merely about is none)
     const held1 = holdS > 0 && !paused(); // (a finishing blow has just landed: everything holds)
     if (held1) holdS -= dt;

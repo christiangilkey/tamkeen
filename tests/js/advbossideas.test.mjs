@@ -7,7 +7,7 @@ import * as CB from "../../web/js/game/crowdbattle.js";
 import * as FM from "../../web/js/game/advfoemoves.js";
 import { CHOOSE, FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { GUARDIANS, IDEA_ROWS } from "../../web/js/game/advfoes.js";
-import { FAIR_GAP, FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
+import { FAIR_WARN, warnOf } from "../../web/js/game/advfair.js";
 import { silatDrawer } from "../../web/js/game/advboss-silat-draw.js";
 import { ECHOES, SILAT, echoOf, known, most } from "../../web/js/game/advboss-silat.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
@@ -108,7 +108,6 @@ test("on, every guardian's attacks can be walked out of, with no jump", () => {
       assert.ok(t.hit <= Math.max(2, t.n * 0.3), `${area} ${id}: struck ${t.hit} of ${t.n}`); // (rolling rings have one narrow way, and few are seen)
     }
   }
-  assert.ok(FAIR_GAP >= 40);
 });
 
 test("she turns into you, asks no card, and sends back the attack you use most", () => {

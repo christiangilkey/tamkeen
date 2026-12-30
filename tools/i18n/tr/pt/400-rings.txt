@@ -1,0 +1,13 @@
+76a0429f	Ele perdeu você, e um anel de palavras se abre para achá-lo. Pule por cima ou fique bem longe.
+e0093dcd	Ele empina, depois um anel de raios se espalha. Pule por cima ou fique bem longe.
+979f0d3a	Ele toma impulso, depois gira a corrente em círculo. Um lado fica aberto: fique ali ou pule.
+abe5eb0a	A areia vira mar e um anel de água se espalha. Pule por cima.
+325899f5	Um anel de palavras murmuradas se espalha. Pule por cima ou fique bem longe.
+b52ee330	O passo dele é trovão. Fique onde cada anel está aberto!
+c57abdd5	Pule o anel! Aí ele volta e o machuca!
+4461a4e6	Um lado de cada anel está aberto. Fique ali quando ele passar. Aí volta e o machuca!
+8db4d7eb	Um anel de palavras embaralhadas sai do Esquecimento. Um lado fica aberto: fique ali ou bem longe.
+dc304f74	A chama roubada da lanterna explode num anel de fogo. Um lado fica aberto: fique ali.
+712321cd	O matagal se fecha em volta dela como um anel. Um lado fica aberto: fique ali.
+10fcabce	A tempestade volta para a garrafa num anel que se fecha. Um lado fica aberto: fique ali.
+e2734b00	Pule o anel!

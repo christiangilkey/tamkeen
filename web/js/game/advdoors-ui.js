@@ -3,7 +3,7 @@
 // you are learning (its meaning under it), the sign of most foes there, its weather, and how many chests the stone
 // remembers. Now and then one road is still under fog: where it goes is hidden, but it holds more and its guardian is
 // harder. Once a run a third arch stands sealed: three real cards open it, onto a hidden place (the Quiet Market or the
-// Lost Steps). The cards count right or wrong, and one answered too fast doesn't count (adventure.js newSeal).
+// Lost Steps). The cards count right or wrong, however quick (adventure.js newSeal).
 //
 //   showDoors(container, { doors, sealed }, { lookup, lang, appLang, onPick, words, rest, sealHere })
 //     (advareas.js doorsFor gives the doors)
@@ -15,7 +15,7 @@
 //     sealHere                -> true (the default): the sealed door's three cards are answered on this screen, and
 //                                onPick comes once they are done; false: onPick({...sealed, sealed: true}) at once, for
 //                                the engine to open the seal itself
-//     words()                 -> "Switch your words?"
+//     words()                 -> "Change words"
 //     rest()                  -> stop here: the run is saved at the Waystone
 // Pictures (game-art/adventure/things/, the art brief game/adventure-areas-art-brief.md; horizontal strips of 48x64):
 //   door_arch.png    8 frames: rise 0-2 (played once), idle 3-5 (a loop), enter 6-7
@@ -30,7 +30,6 @@ import * as AR from "./advareas.js";
 import * as A from "./adventure.js";
 import { doorWord } from "./advwords.js";
 import { DOOR_LINES } from "./advlore.js";
-import { openModal } from "../components/modal.js";
 
 const ART = "game-art/adventure/things/";
 const W = 48, H = 64, PLATE_H = 12; // one arch frame (the brief), the plate under it
@@ -207,7 +206,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     row.append(b);
   }
   const acts = h(`<div class="advd-row"></div>`);
-  if (words) { const sw = h(`<button type="button" dir="auto"></button>`); sw.textContent = t("Switch your words?"); sw.onclick = () => words(); acts.append(sw); }
+  if (words) { const sw = h(`<button type="button" dir="auto"></button>`); sw.textContent = t("Change words"); sw.onclick = () => words(); acts.append(sw); }
   if (rest) { const st = h(`<button type="button" class="link" dir="auto"></button>`); st.textContent = t("Stop for now"); st.onclick = () => { close(); rest(); }; acts.append(st); }
   stage.append(title, say, row, acts);
   root.append(stage, foot);
@@ -222,10 +221,9 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     say.textContent = t("Answer {0} cards to break the seals.", c.cards);
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
-      const was = seal.fast;
       const full = A.sealAnswer(seal, ans);
       if (sealPic) { sealPic.seals = Math.round((seal.got / seal.need) * 3); if (full) sealPic.open(); } // (a seal breaks per card's share)
-      const text = full ? "" : seal.fast > was ? t("Too quick to count: take a moment with each card.") : t("Seals: {0} of {1}", seal.got, seal.need);
+      const text = full ? "" : t("Seals: {0} of {1}", seal.got, seal.need);
       if (full) setTimeout(() => pick(c.door), 700);
       return { text };
     };
@@ -244,42 +242,4 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     if (doing) doing.textContent = t("Seals: {0} of {1}", 0, c.cards);
   }
   return { close };
-}
-
-/** As the player steps through a door in the world (or the sealed door, its cards answered), before the next area
- * loads: the game's own word choice for that area (the owner's decision 18, 2026-12-12, and his correction: "the
- * in-game Game words picker … game-coded like our current game screens"). The gold-rimmed game popup in the pixel font
- * (`.gs-game`), titled "Words for <area>": the four sources of Game words as rows, the one in use ticked (battle-ui
- * wordModePicker; a tap picks another, at once), what the pick means (Questions from · Strength · Words due), then
- * "Keep these words", the big button, that starts the area ("Use these words" once another is picked), and a small
- * "Stop for now" (the run is saved at that area already). `go(vocab)` gets the words loaded here, with the ones due
- * marked, so the area asks the pick; `rest()` stops. Returns the popup. */
-export function wordsBetween(area, { go = () => {}, rest = () => {} } = {}) {
-  let done = false;
-  let vocab = null;
-  const m = openModal({ title: t("Words for {0}", t((AR.AREAS[area] || AR.AREAS.willow).name)), cls: "gs-game adv-words-back", canClose: false });
-  const wait = h(`<p class="gs-state muted" dir="auto"></p>`);
-  wait.textContent = t("Loading your words…");
-  const start = h(`<button type="button" class="primary gs-wide adv-words-go" dir="auto"></button>`);
-  start.textContent = t("Keep these words");
-  const stop = h(`<button type="button" class="adv-words-stop" dir="auto"></button>`);
-  stop.textContent = t("Stop for now");
-  const once = (fn) => () => { if (done) return; done = true; m.close(); fn(); };
-  start.onclick = once(() => go(vocab));
-  stop.onclick = once(rest);
-  m.body.append(wait, start, stop);
-  start.focus({ preventScroll: true });
-  (async () => {
-    const [B, { getGame }, { api }, { sortFolders }] = await Promise.all([import("./battle-ui.js"), import("./game.js"), import("../app.js"), import("../review/vocabedit.js")]);
-    const game = getGame();
-    const words = await B.loadWords(game);
-    let folders = [];
-    try { folders = sortFolders(await api("/vocab/folders")); } catch { /* no folders to show */ }
-    if (done || !wait.isConnected) return;
-    vocab = words;
-    const changed = () => { start.textContent = t("Use these words"); };
-    // (each row's own Play is left out here: the big button starts the area; picker rows: prototype word_play's look)
-    wait.replaceWith(B.wordModePicker(game, changed, { vocab, folders, play: () => {} }));
-  })().catch(() => { if (wait.isConnected) wait.textContent = t("Your words couldn't be loaded. Try again."); });
-  return m;
 }

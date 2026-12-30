@@ -1,5 +1,5 @@
 // Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). The run (phase 2): an area, its
-// Waystone and guardian, then "Switch your words?" and the doors to the next area, three areas and the Archive; the run
+// Waystone and guardian, then "Change words" and the doors to the next area, three areas and the Archive; the run
 // saved at every Waystone (game save `advRun`, adventure.js cleanRun), so it carries on later on any device.
 //
 // The run plays on the battle screen (livebattle-ui.js runLiveBattle), handed a `net` as a practice raid is
@@ -48,6 +48,7 @@ const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import { findHead, findWords } from "./cardwords.js";
+import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
@@ -293,16 +294,12 @@ async function playArea(vocab, run) {
     again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
 }
 
-/** Stepping through a door in the world, before the next area loads (no end card: `through` below): the words for
- * that area (the owner's decision 18 and his correction, advdoors-ui wordsBetween), kept with one tap or picked anew;
- * the area asks the words loaded there. Stopping leaves the run saved at that area. */
+/** Stepped through a door in the world: the next area begins at once, with the words the games ask now (Chris, 2026-12-30;
+ * until then a screen of its own asked which). Other words: "Change words" on the pause page. */
 export async function wordsNext(vocab, run) { // (exported for the phone checks)
   wentBy = null;
-  const { wordsBetween } = await import("./advdoors-ui.js");
-  wordsBetween(run.area, {
-    go: (v) => playArea(v || vocab, run),
-    rest: () => toast(t(said(L.SAVED_LINE))), // (saved already, at the next area: record)
-  });
+  const { loadWords } = await import("./battle-ui.js");
+  playArea(await loadWords(getGame()).catch(() => vocab), run); // (words added on the way are there, the ones due marked)
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -320,7 +317,7 @@ function endRun(run) {
   saveGame();
 }
 
-/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Switch your words?" and a way to stop
+/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Change words" and a way to stop
  * there. No door left: the run is won. */
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
@@ -393,7 +390,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -401,6 +398,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       a.roomArt = feature("adv_collector_room"); // (the ink counts where its drawn pools are: collectorart.js)
       a.miniArt = feature("adv_mini_art"); // (the Alicanto stands beside its gold to eat, its beak on it: advminiboss.js)
+      a.stillPicture = lessMotion(); // (prototype ice_stairs: with less movement they are simply there)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
@@ -612,8 +610,6 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-/** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
-const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
@@ -786,10 +782,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // (prototype calm_finds: on the rail under the picture instead, over nothing: railtask.js)
   const RAIL = feature("calm_finds") && wrap.classList.contains("stone");
   const prog = !feature("adv_progress") ? null : RAIL ? railTask({ wrap }) : progressPop({ arena, canvas, wrap });
-  // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
-  // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
-  // part-way is still asked after the next thing, in this area or the next)
-  const owed = prog ? OWED : null;
   // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
   // a screen too narrow for both, they stand beside it, at the top.
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
@@ -997,17 +989,16 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       const s = a.seal;
       if (!s) return { text: "" };
       const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
-      if (s.got >= s.need) setTimeout(async () => { // (done: the cards close; with adv_progress, after the spot check that waited for it)
+      if (s.got >= s.need) setTimeout(() => { // (done: the cards close)
         const d = dock;
-        if (d && owed) await d.settle();
-        if (d && dock === d) d.close();
+        if (d) d.close();
       }, s.need > 1 ? 700 : 320); // (one card: as soon as it has left the table)
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       count: () => (a.seal && a.seal.need > 1 ? { got: a.seal.got, need: a.seal.need } : null),
-      hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
+      hold: true, // (no spot checks: a find is one flashcard, reviewplay.js)
       say: (text) => speak(text, 2600),
       turn: () => "",
       act: async (ans) => tell(ans),
@@ -1057,6 +1048,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a, { drop: false })); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
+  const cue = JUMPS ? ringCue({ button: jumpBtn, speak }) : null;
   let backAt = a.quietUntil ? a.inst.time : null; // (prototype adv_resume: put back where it was left; "Ready?" once the picture is in and time moves on)
   function events(list) {
     if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
@@ -1071,6 +1063,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         }
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
+        case "ring-near": if (cue) cue.near(e); break; // (a rolling ring is nearly there)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)
@@ -1086,7 +1079,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
-        case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
@@ -1099,7 +1092,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
-        case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
           const game = getGame(), has = cleanBook(game.adventure).chains;
           if (!(has && has[e.chain])) speak(t("New chain effect: {0}", t(CHAINS[e.chain].name)) + " · " + t(CHAINS[e.chain].line), 4200);

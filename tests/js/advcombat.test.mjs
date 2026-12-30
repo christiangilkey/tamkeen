@@ -10,7 +10,7 @@ import * as LB from "../../web/js/game/livebattle.js";
 import { roleRow } from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
-import { moveById } from "../../web/js/game/data.js";
+import { MOVES, moveById } from "../../web/js/game/data.js";
 import { realRules } from "../../tools/game_sim/real-rules.mjs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -118,8 +118,7 @@ test("the finishing move: one card, whatever the cooldowns, the world still, rig
     const t = a.inst.time;
     for (let i = 0; i < 300; i++) AB.step(a, 1 / 30);
     assert.equal(a.inst.time, t, "the world holds still while it is read");
-    assert.ok(AB.cardAnswer(a, { remembered, ms: 300 }).some((e) => e.kind === "card-fast") && a.inst.quiz, "too quick doesn't count");
-    const ans = AB.cardAnswer(a, { remembered, ms: 2500 });
+    const ans = AB.cardAnswer(a, { remembered, ms: remembered ? 2500 : 40 }); // (however quick)
     assert.ok(ans.some((e) => e.kind === "card-answer"));
     assert.equal(a.inst.answers.cards, 1);
     const end = run(a, 1.2);
@@ -269,5 +268,19 @@ test("`hits` ordinary attacks bring a foe to its worn line, as they fell it with
     const on = area({}, 5, { foes: [kind] }).foes[0], off = area({ finish: false }, 5, { foes: [kind] }).foes[0];
     assert.ok(Math.abs(on.max - CB.lineOf(on, on.row) - off.max) <= 2, `${kind}: ${on.max} against ${off.max}`);
     assert.ok(roleRow(kind).hits >= 1);
+  }
+});
+
+test("nobody in sight: a guard, a heal or a power-up still opens its card and goes off; an attack is dropped (its card says so)", () => {
+  for (const id of ["guard", "heal", "boost", "terrain"].map((k) => MOVES.find((m) => m.kind === k)).filter(Boolean).map((m) => m.id)) {
+    const a = area({}), m = meOf(a);
+    a.foes.length = 0; a.engaged = null; a.points = -1e9; a.dirPoints = -1e9;
+    m.moves[0] = id; m.cd[id] = 0;
+    assert.ok(press(a, id).some((e) => e.kind === "card-open"), id);
+    AB.cardAnswer(a, { remembered: true, ms: 3000 }); run(a, 0.2);
+    assert.ok(m.cd[id] > 0, `${id} went off`);
+    const hit = strikes(m)[0];
+    m.recover = 0; m.cd[hit] = 0; a.foes.length = 0; a.engaged = null;
+    press(a, hit); assert.equal(m.cd[hit], 0); assert.equal(AB.view(a).adv.engaged, null);
   }
 });
