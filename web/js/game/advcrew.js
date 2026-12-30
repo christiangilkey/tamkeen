@@ -20,6 +20,7 @@
 import { inside, HIT_UP } from "./crowdbattle.js";
 import { AREA_FOES } from "./advfoes.js";
 import { onlyThere } from "./advboss-moves.js";
+import { gaitTick, newGait } from "./mufflewalk.js";
 
 /** The numbers (tuned by tools/game_sim/adventure-run-sim.mjs --real --crew; the notes file has the results). */
 export const CREW = {
@@ -60,6 +61,7 @@ const LOST = 330;          // px behind on the trail: it catches up at once
 const DUCKS = new Set(["circle", "line", "cone"]); // (the marks a Muffle runs out of, and can be caught in; a wave, a ball or a struck room it just ducks under)
 const CLEAR = 34;          // px: beside a creature that stands, not behind its (much bigger) picture
 const OUT = 120;           // px a second, out of a danger mark
+const START = 8, GAIN = 420, BRAKE = 520; // px behind its place before it sets off; px a second each second, gained and lost
 const HOP_S = 0.3;         // a hop over what it can't walk on
 const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -100,7 +102,7 @@ export function begin(a, seed, api) {
   } finally { a.rand = own; }
 }
 function join(a, id, at) {
-  const c = { kind: id, x: at.x - 6, y: at.y + 2, face: -1, go: null, at: null, state: "follow", t: 0, foe: null, nextAt: a.inst.time + 1.5, winded: 0, hold: 0, hop: null, zone: 0 };
+  const c = { kind: id, x: at.x - 6, y: at.y + 2, face: -1, go: null, at: null, state: "follow", t: 0, foe: null, nextAt: a.inst.time + 1.5, winded: 0, hold: 0, hop: null, zone: 0, v: 0, gait: newGait(-1) };
   a.crew.push(c);
   return c;
 }
@@ -151,9 +153,15 @@ export function tick(a, h, events, api) {
   findTick(a, m, h, events);
   a.crewFx = a.crewFx.filter((x) => now < x.until);
   if (!a.crew.length || m.fainted) return;
-  trailTick(a, m);
+  trailTick(a, m, h);
   const foe = api.shielded() ? null : target(a, api);
-  for (const c of a.crew) member(a, c, m, foe, h, events, api);
+  for (const c of a.crew) {
+    const x = c.x, y = c.y;
+    member(a, c, m, foe, h, events, api);
+    if (c.state === "act" || c.state === "out") c.gait.look = c.face;
+    if (!c.hop) gaitTick(c.gait, c.x - x, c.y - y, h); // (what is seen goes by the way it really went, whatever moved it)
+    if (c.state !== "follow" || c.hop || c.winded) c.v = c.gait.v;
+  }
 }
 /** The buried and the caged: told of when near; a cage with nobody left to watch it can be opened; a buried one dug up by standing still on it. */
 function findTick(a, m, h, events) {
@@ -173,8 +181,11 @@ function findTick(a, m, h, events) {
 }
 /** The creature's own footsteps, one every STEP px. A leap too long to be a walk (a stairway, a drop) starts it afresh,
  * and the Muffles come out where the creature did. */
-function trailTick(a, m) {
+function trailTick(a, m, h) {
   const tr = a.trail, last = tr.list[tr.list.length - 1];
+  const gone = tr.me ? dist(tr.me, m) : 0; // (how fast the creature goes, smoothed: its Muffles keep that pace)
+  if (h > 0) tr.v = (tr.v || 0) + ((gone > 30 ? 0 : gone / h) - (tr.v || 0)) * (1 - Math.exp(-h / 0.15));
+  tr.me = { x: m.x, y: m.y };
   if (last && dist(last, m) > 90) {
     tr.list.length = 0;
     a.crew.forEach((c, i) => { Object.assign(c, { x: m.x - 4 + i * 8, y: m.y - 3 - i * 2, at: null, hop: null, state: "follow", foe: null }); });
@@ -345,10 +356,16 @@ function follow(a, c, m, h, api) {
   }
   if (lag <= K.gap) { // in its place: out from under the creature's feet if it came back over it
     if (!moving) aside(a, c, m, h, api);
-    if (Math.abs(m.x - c.x) > 6) c.face = m.x < c.x ? -1 : 1;
-    return false;
+    if (!c.gait.walking && c.gait.still > 0.6 && Math.abs(m.x - c.x) > 14) c.gait.look = c.face = m.x < c.x ? -1 : 1;
   }
-  let left = clamp(60 + lag * 1.5, 70, 300) * h; // (faster the further behind)
+  // The creature's own pace, and a little more or less for the px it is off its place; gained and lost softly. (It used to go at a
+  // pace of its own, faster than the creature, and stand each time it had caught up: up to 40 starts and stops a second.)
+  const off = lag - K.gap, pace = a.trail.v || 0;
+  if (c.v <= 0 && off < START) return false;
+  const want = clamp(pace + off * 2.5, 0, 300);
+  c.v += clamp(want - c.v, -BRAKE * h, GAIN * h);
+  if (c.v < 4 && pace < 4) { c.v = 0; return false; }
+  let left = c.v * h;
   for (let k = 0; k < 6 && left > 0 && c.at - first < L.length; k++) {
     const p = L[c.at - first], d = dist(c, p);
     if (d < 1) { if (c.at >= last) break; c.at++; continue; }
@@ -374,7 +391,7 @@ export function view(a) {
   return {
     hear: CREW.hear, dig: CREW.dig, seal, time: now, glints: glints(a),
     fx: a.crewFx.map((x) => ({ ...x, k: clamp((now - x.at) / Math.max(0.01, x.until - x.at), 0, 1) })),
-    list: a.crew.map((c) => ({ kind: c.kind, way: KINDS[c.kind].way, art: KINDS[c.kind].art, x: c.x, y: c.y, face: c.face, go: c.go, act: c.state === "act" ? clamp(c.t / (KINDS[c.kind].wait + 0.28), 0, 1) : null, out: c.state === "out",
+    list: a.crew.map((c) => ({ kind: c.kind, way: KINDS[c.kind].way, art: KINDS[c.kind].art, x: c.x, y: c.y, face: c.face, gait: c.gait, act: c.state === "act" ? clamp(c.t / (KINDS[c.kind].wait + 0.28), 0, 1) : null, out: c.state === "out",
       hop: c.hop ? Math.sin(clamp((now - c.hop.at) / HOP_S, 0, 1) * Math.PI) * 12 : 0, winded: c.winded > 0, dim: a.zones.some((z) => z.t >= 0 && z.t < z.warn && z.kind !== "safe" && z.kind !== "orb" && inside(z, c, null)) })),
   };
 }

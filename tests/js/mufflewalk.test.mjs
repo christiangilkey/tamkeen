@@ -1,0 +1,64 @@
+// The Muffles walk steadily (Chris, 2026-12-29: "The muffles walks are like super jittery and weird"): game/mufflewalk.js, and
+// those who walk an Adventure run with you as tools/game_sim/muffle-steady.mjs measures them.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { GAIT, STROLL, WALKS, gaitShown, gaitTick, newGait, steadyAt, stroll } from "../../web/js/game/mufflewalk.js";
+import { measure } from "../../tools/game_sim/muffle-steady.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url)), H = 1 / 60;
+
+test("behind you: no standing and walking by turns, no trembling, the feet by the ground covered", async () => {
+  for (const fps of [60, 30]) for (const v of [60, 95]) for (const w of (await measure(root, { fps, v })).who) {
+    const say = `${w.kind}, ${fps} frames, ${v} px a second: ${JSON.stringify(w)}`, [least, most] = w.stride.split(" to ").map(Number);
+    assert.ok(w.starts <= 1, say); assert.ok(w.turns <= 1, say); assert.ok(w.poses <= 2, say); assert.ok(w.shakes <= 1, say); // (before: 11 to 42 starts, 12 to 36 shakes)
+    assert.ok(least >= 4 && most <= least * 2, say);
+  }
+});
+
+test("it stays with you: never far behind, and stands once you do", async () => {
+  const { frames } = await measure(root, { v: 95 });
+  for (const f of frames.slice(120)) for (const o of f.list) assert.ok(Math.hypot(o.rx - f.me.x, o.ry - f.me.y) < 130);
+});
+
+test("a turn takes some pixels that way; a step to and fro is none", () => {
+  const g = newGait(1);
+  for (let i = 0; i < 60; i++) gaitTick(g, 1, 0, H);
+  for (let i = 0; i < 40; i++) { gaitTick(g, i % 2 ? 1 : -1, 0, H); assert.equal(g.look, 1); }
+  let gone = 0; while (g.look === 1 && gone < 40) { gaitTick(g, -1, 0, H); gone++; }
+  assert.ok(gone >= 6 && gone <= 8, `${gone} px`);
+});
+
+test("stopped: the way it went for a moment, then facing you; one leap is no walk", () => {
+  const g = newGait(1);
+  for (let i = 0; i < 30; i++) gaitTick(g, 0, -1, H);
+  assert.deepEqual([gaitShown(g).walk, [6, 7, 8].includes(gaitShown(g).frame)], [true, true]);
+  let t = 0; while (g.walking) { gaitTick(g, 0, 0, H); t += H; }
+  assert.ok(t < 0.4); assert.equal(gaitShown(g).frame, 6);
+  for (t = 0; t < GAIT.hold; t += H) gaitTick(g, 0, 0, H);
+  assert.deepEqual(gaitShown(g), { frame: 0, row: -1, dir: 1, walk: false });
+  gaitTick(g, 300, 0, H); assert.equal(g.walking, false);
+});
+
+test("a walk of its own: as many pictures as the file is wide, every one shown, the same ground for one whole step", () => {
+  for (const n of [6, 8]) {
+    const g = newGait(1), seen = new Set(); for (let i = 0; i < 200; i++) { gaitTick(g, 0.5, 0, H); const s = gaitShown(g, n); if (s.walk) { seen.add(s.frame); assert.equal(s.row, 0); } }
+    assert.equal(seen.size, n);
+  }
+  for (const id of WALKS) { const b = readFileSync(new URL(`../../web/game-art/muffle/${id}_walk.png`, import.meta.url)); assert.equal(b.readUInt32BE(20), 120); assert.equal(b.readUInt32BE(16) % 40, 0); }
+});
+
+test("in the window it moves by whole pixels and keeps its place; standing it is fixed to the ground", () => {
+  const p = {}, out = []; for (let i = 0; i < 120; i++) { const x = 100.3 + i * 1.58, q = steadyAt(p, x, 50, { x: x - 80.45, y: 0.2 }, true); assert.ok(Number.isInteger(q.x)); out.push(q.x - Math.round(x - 80.45)); }
+  assert.equal(new Set(out).size, 1);
+  assert.deepEqual(steadyAt(p, 10.4, 20.6, { x: 3.3, y: 1 }, false), { x: 10, y: 21 });
+});
+
+test("the village and the cove: a stroll with a soft start and stop, never a tiny one, always inside its box", () => {
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const f = { x: 400, y: 118, walk: [368, 114, 496, 122], rest: 0.5, v: 0 }, g = newGait(); let starts = 0, was = false, fastest = 0;
+  for (let i = 0; i < 60 * 120; i++) { const x = f.x, y = f.y, v = f.v; stroll(f, H, { rand }); gaitTick(g, f.x - x, f.y - y, H); fastest = Math.max(fastest, f.v); if (f.to) assert.ok(f.v - v < 1); if (g.walking !== was) { starts++; was = g.walking; } assert.ok(f.x >= 368 && f.x <= 496); }
+  assert.ok(fastest <= STROLL.speed && fastest > 10); assert.ok(starts > 4 && starts < 60, String(starts));
+  const src = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8"); assert.match(src, /stroll\(f, dt, \{ left \}\);\n\s+gaitTick\(f\.gait/);
+});

@@ -11,6 +11,7 @@
 import { api, h, toast } from "../app.js";
 import { detectLanguage, setLang, studyLanguage } from "../languages.js";
 import { FOLK, knownKeys, lineFor, lineWords, poseOf, readLine } from "./muffles.js";
+import { gaitShown, gaitTick, newGait, stroll, walkFile } from "./mufflewalk.js";
 import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
@@ -1054,18 +1055,19 @@ export function habitat() {
     for (const f of folkHere()) {
       const img = yimg(`muffle/${f.id}.png`);
       if (!img) continue;
-      const pose = poseOf(f, now, f.mv);
-      const frame = img.width >= 80 ? pose.frame : 0;
+      const file = f.act ? null : walkFile(f.id), own = file ? yimg(file) : null; // (a walk of its own, more pictures: mufflewalk.js)
+      const pose = f.act || !f.walk ? poseOf(f, now) : gaitShown(f.gait, own ? Math.max(1, Math.floor(own.width / 40)) : 0), walks = !f.act && f.gait.walking;
+      const frame = img.width >= 80 ? pose.frame : 0, pic = pose.row >= 0 ? own : img, down = pose.row > 0 ? pose.row * 40 : 0;
       const sit = f.act === "eat", hat = villagerHat(f.id, themeNow(), yimg); // (a Santa hat on some, at Christmas)
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
         ctx.translate(Math.round(f.x), Math.round(f.y));
-        ctx.scale(k * pose.dir * (f.act ? 1 : f.mv ? 1 : f.dir), k);
+        ctx.scale(k * pose.dir * (f.act || f.walk ? 1 : f.dir), k);
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
-        const bob = f.act || f.mv ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
-        ctx.drawImage(img, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
-        if (hat) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
+        const bob = f.act || walks ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
+        ctx.drawImage(pic, frame * 40, down, 40, 40, -20, -37 - bob, 40, 40);
+        if (hat && pic === img) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
       const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)
@@ -1212,7 +1214,7 @@ export function habitat() {
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
   // (`life`: Lantern Cove's new folk, only with the prototype "cove_life")
-  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
+  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, v: 0, gait: newGait(), rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
@@ -1350,22 +1352,17 @@ export function habitat() {
   function folkTick(dt) {
     const circle = storiesOn() && evening(hourOf()) && !festOn(); // (the Story Circle's evening: two listeners at the fire)
     for (const f of folkHere()) {
-      if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; f.mv = null; continue; }
+      if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; continue; }
       if (LISTENERS[f.id] && f.home && !festOn()) { f.x = f.home.x; f.y = f.home.y; f.dir = 1; } // (back at the stall)
       const spot = festOn() ? festivalSpot(f.id) : null; // (on a festival day the host keeps the table and the guests come to the square)
-      if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.mv = null; f.dir = 1; continue; }
+      if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.dir = 1; continue; }
       if (!f.walk && f.home && (f.x !== f.home.x || f.y !== f.home.y)) { f.x = f.home.x; f.y = f.home.y; } // (the day after, back home)
       if (!f.walk) continue;
-      if (rug) { f.mv = null; continue; } // (while the creature's menu is out nobody goes anywhere, nor makes way for it: the owner, 2026-12-29)
+      if (rug) { f.v = 0; gaitTick(f.gait, 0, 0, dt); continue; } // (while the creature's menu is out nobody goes anywhere, nor makes way for it: the owner, 2026-12-29)
       const left = f.id === "villager2" && treeUp(themeNow()) ? XMAS_TREE.clear : 0; // (not through the Christmas tree)
-      if (f.to && f.to.x < left) f.to = null;
-      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [bx, y0, x1, y1] = f.walk, x0 = Math.max(bx, left); f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
-      const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
-      if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
-      const step = Math.min(d, (f.speed || 9) * dt); // (a child runs: muffles.js `speed`)
-      f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
-      f.x += (dx / d) * step; f.y += (dy / d) * step;
-      if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
+      const x = f.x, y = f.y;
+      stroll(f, dt, { left });
+      gaitTick(f.gait, f.x - x, f.y - y, dt);
     }
     // (a Muffle talks only when tapped, or with E / Enter beside it: never as the creature walks by; the owner, 2026-11-29)
     const nowMs = performance.now();
