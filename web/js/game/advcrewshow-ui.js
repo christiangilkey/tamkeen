@@ -16,7 +16,7 @@ const fileOf = (who) => stripFile(KINDS[who].art, feature("muffles_new"));
 const CSS = `
 .live-wrap .cw-faces { position: absolute; left: var(--crew-x); top: var(--crew-y); width: var(--crew-w); height: var(--crew-h); display: flex; gap: calc(2 * var(--st)); z-index: 2; }
 .live-wrap .cw-faces[hidden], .live-wrap:not([data-stone="fight"]) .cw-faces { display: none; }
-.live-wrap .cw-face { flex: 1; min-width: 0; min-height: 0; margin: 0; padding: var(--st); border: 0; border-radius: 0; background: conic-gradient(${TEAL} calc(var(--k, 0) * 1turn), #3e3546 0); }
+.live-wrap .cw-face { flex: 1; min-width: 0; min-height: 0; margin: 0; padding: var(--st); border: 0; border-radius: 0; background: conic-gradient(${TEAL} calc(var(--k, 0) * 1turn), #7f708a 0); }
 .live-wrap .cw-face canvas { display: block; width: 100%; height: 100%; background: #2e222f; image-rendering: pixelated; }
 .live-wrap .cw-face.sits { background: #625565; }
 .live-wrap .cw-face.sits canvas { opacity: .5; }

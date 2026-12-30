@@ -1019,15 +1019,10 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
    * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
    * over a guardian, so it isn't lost over a big head). */
-  /** A dazzled foe's mark (the Lamplighter's wick): a small gold glint blinking over its head. A stand-in drawn by code. */
-  function dazzle(x, y, now) { // (twice the size since 2026-12-30: nobody saw it)
-    ctx.save(); ctx.translate(Math.round(x), Math.round(y) - 5); ctx.fillStyle = "#2e222f"; for (const [w, k] of [[4, 18], [10, 10], [18, 4]]) ctx.fillRect(-w / 2 - 1, -k / 2 - 1, w + 2, k + 2); ctx.scale(2, 2);
-    const on = Math.floor(now / 140) % 3, cx = 0, cy = 0;
-    ctx.fillStyle = R64.gold;
-    ctx.fillRect(cx - 1, cy - 1, 2, 2);
-    if (on !== 2) { ctx.fillRect(cx - 4, cy - 1, 2, 2); ctx.fillRect(cx + 2, cy - 1, 2, 2); ctx.fillRect(cx - 1, cy - 4, 2, 2); ctx.fillRect(cx - 1, cy + 2, 2, 2); }
-    if (on === 1) { ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 1, cy - 1, 2, 2); }
-    ctx.restore();
+  /** A dazzled foe's mark (the Lamplighter's wick): a gold star blinking over its head. */
+  function dazzle(x, y, now) { // (the game's own star, blinking: since 2026-12-30, nobody saw the few dots)
+    const img = want("icon/star.png"); if (!img || !img.width) return;
+    ctx.save(); ctx.globalAlpha *= 0.7 + 0.3 * Math.sin(now / 130); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(x) - 8, Math.round(y) - 15, 16, 16); ctx.restore();
   }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
