@@ -12,7 +12,7 @@ import { RISES, beginsAt, outOf, stepAt } from "./bossplace-stair.js";
 import { EXITS } from "./bossplace-exits.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
-export const stairFiles = (look) => { const A = EXITS[look].art; return [A.hole, A.foot, ...["a", "b", "c"].map((k) => A.step + k), ...[1, 2, 3, 4].map((k) => A.chunk + k)].map(fileOf); };
+export const stairFiles = (look) => { const A = EXITS[look].art; return [A.hole, ...(A.flight ? [A.flight] : [A.foot, ...["a", "b", "c"].map((k) => A.step + k)]), ...[1, 2, 3, 4].map((k) => A.chunk + k)].map(fileOf); };
 const W = 112;
 const WHITE = "#ffffff";
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v));
@@ -38,12 +38,13 @@ export function drawStairs(g, s, now, want, adv = null) {
   if (open < 1 && cracks > 0) for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3, len = 34 * cracks; let px = x, py = s.top - 28; for (let d = 0; d < len; d += 3) { px += Math.cos(a + Math.sin(d * 0.5 + i) * 0.7) * 3; py += Math.sin(a + Math.sin(d * 0.5 + i) * 0.7) * 2.4; g.fillStyle = L.crack[d % 2 ? 0 : 1]; g.fillRect(R(px), R(py), 2, 1); } }
   const hole = open > 0 && pic(A.hole);
   if (hole) { // it breaks from the middle outwards
-    const w = R(W * open), H = hole.height, h = R(H * (0.4 + 0.6 * open)), sx = R((W - w) / 2), sy = H - h, hy = s.top - H;
-    g.drawImage(hole, sx, sy, w, h, x - W / 2 + sx, hy + sy, w, h);
+    const full = hole.width, w = R(full * open), H = hole.height, h = R(H * (0.4 + 0.6 * open)), sx = R((full - w) / 2), sy = H - h, hy = R(s.top) - H;
+    g.drawImage(hole, sx, sy, w, h, x - full / 2 + sx, hy + sy, w, h);
   }
   if (day > 0) shaft(g, s, x, day, L);
+  if (A.flight) flight(g, s, x, t, pic(A.flight), A.foot);
   // the steps, from the back of the picture to its front: each comes up from under its own lower edge
-  for (let k = s.n - 1; k >= 0; k--) {
+  for (let k = A.flight ? -1 : s.n - 1; k >= 0; k--) {
     const u = outOf(k, s.n, t);
     if (u <= 0) continue;
     const im = pic(A.step + stepName(k, s.n));
@@ -51,7 +52,7 @@ export function drawStairs(g, s, now, want, adv = null) {
     const off = R(im.height * (1 - u)), h = im.height - Math.max(0, off);
     if (h > 0) g.drawImage(im, 0, 0, W, h, x - W / 2, stepTop(s, k) + off, W, h);
   }
-  const heap = pic(A.foot), hu = clamp((t - RISES.first) / 0.25);
+  const heap = !A.flight && pic(A.foot), hu = clamp((t - RISES.first) / 0.25);
   if (heap && hu > 0) { const h = Math.max(1, R(24 * hu)); g.drawImage(heap, 0, 0, W, h, x - W / 2, s.y, W, h); }
   if (day > 0) {
     g.globalAlpha = fade * 0.4; shaft(g, s, x, day, L); g.globalAlpha = fade; // (and a little of it over the steps)
@@ -64,6 +65,15 @@ export function drawStairs(g, s, now, want, adv = null) {
     for (let i = 0; i < n; i++) { const u = (now / (3600 + (i % 5) * 500) + i * 0.137) % 1, y = L.rises ? s.y + 6 - u * (s.y - s.top + 50) : s.top - 30 + u * (s.y - s.top + 40), wide = 22 + 30 * u; g.fillStyle = L.drift[i % 3 ? 1 : 0]; g.globalAlpha = fade * day * Math.min(1, u * 8, (1 - u) * 8); g.fillRect(R(x - wide + ((roll(i, 2) / 1023) * 2 * wide) + Math.sin(now / 700 + i) * 4), R(y), 1 + (i % 4 === 0 ? 1 : 0), 1); }
   }
   g.restore();
+}
+/** Steps drawn as one piece: the picture in bands, a step each with what stands beside it, the lowest with all under it. */
+function flight(g, s, x, t, im, foot) {
+  if (!im) return;
+  const at = (k) => (k >= s.n ? 0 : k <= 0 ? im.height : R(foot - stepAt(s, k).low)), y0 = R(s.y) - foot;
+  for (let k = s.n - 1; k >= 0; k--) {
+    const u = outOf(k, s.n, t), a = at(k + 1), tall = at(k) - a, off = R(tall * (1 - u)), h = Math.min(tall, tall - off);
+    if (u > 0 && h > 0) g.drawImage(im, 0, a, im.width, h, x - im.width / 2, y0 + a + off, im.width, h);
+  }
 }
 /** The warmth of the daylight (its colour is laid over the pictures, never in them): strongest in the opening, where it
  * flickers with the falling snow, over the upper steps, and the farther down the higher one stands. */

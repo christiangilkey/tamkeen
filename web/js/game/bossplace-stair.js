@@ -17,14 +17,23 @@
 // SAFE. The staircase is placed when the scene begins, on dry floor that can be walked to, never on or just beside the
 // creature; what lies under it is put before its foot; it is kept only if the creature can still walk to its foot. Where no
 // such place is found the old way out stands there with its button.
+import { EXITS } from "./bossplace-exits.js";
+
 const T = 16;
 /** Seconds: the quiet before; then from the scene's start: the first step, the last one, the wall cracks and breaks (`roof`), the glint, its end. */
 export const RISES = { quiet: 1.4, first: 0.4, last: 1.75, each: 0.26, cracks: 1.6, roof: 2.15, glint: 2.6, back: 2.95, ends: 3.5, fade: 0.6 };
 /** Its shape: `step` px a step is deep in the picture (a tile: the steps are real floor); `half` the stair's width; `top` px from
  * the room's first row to the top step's back edge, where the opening `door` px high stands on it; `rows` those its foot may be
  * in: eight steps, or nine (`more` further down, only when no other place will do); `wide` tiles; `side` tiles off the room's
- * middle at most; `pace`: how fast one walks on it, as a share of walking. */
-export const ICE = { step: 16, half: 32, top: 48, door: 64, rows: [10, 11], more: 3, wide: 4, side: 6, pace: 0.78, lift: 4 };
+ * middle at most; `flank`: tiles of rock or ice beside it that nobody walks on; `keep`: how far off its middle one may walk, px;
+ * `n`: that many steps and no other number (its picture is one piece: then `top` follows from its foot); `pace`: how fast one walks
+ * on it, as a share of walking. A place's own numbers: bossplace-exits.js, `shape`. */
+export const ICE = { step: 16, half: 32, top: 48, door: 64, rows: [10, 11], more: 3, wide: 4, side: 6, flank: 1, keep: 99, n: 0, pace: 0.78, lift: 4 };
+/** The measures of a staircase that stands: by its place's row. */
+const shapes = {};
+export const shapeOf = (s) => shapes[s.look || "ice"] || (shapes[s.look || "ice"] = { ...ICE, ...(EXITS[s.look || "ice"] || EXITS.ice).shape });
+/** The last row of tiles one walks on: the first bit of floor in the opening. */
+const lastRow = (s) => Math.floor((s.top - 10) / T);
 /** The way out, seconds: the steps it takes by itself, until the light fills the picture, and the white after it. */
 export const LIGHT = { walks: 0.75, fills: 1.15, out: 0.6 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -39,14 +48,13 @@ export function outOf(k, n, t) {
 /** The staircase for one beaten at `spot`: {x (its middle), y (its foot), top, n}, px on the sheet, or null.
  * `free(tx, ty)`: dry floor with nothing on it; `clear`: spots it must keep off; `reach(cells)`: with those tiles shut, whether
  * the creature can still walk to a tile, as (tx, ty) => boolean. */
-export function plan({ spot, mid, y0, clear = [], free, reach, shape = null }) {
-  const S = { ...ICE, ...shape };
-  const cx = Math.floor(mid.x / T), list = [];
+export function plan({ spot, mid, y0, clear = [], free, reach, look = "ice" }) {
+  const S = shapeOf({ look }), cx = Math.floor(mid.x / T), list = [];
   for (let r = S.rows[0]; r <= S.rows[1] + S.more; r++) for (let x0 = cx - S.side - 2; x0 <= cx + S.side - 2; x0++) {
-    const s = { x: (x0 + 2) * T, y: (y0 + r + 1) * T, top: y0 * T + S.top }; s.n = (s.y - s.top) / ICE.step;
-    if (clear.some((q) => Math.abs(q.x - s.x) < ICE.half + T + 9 && q.y > s.top - 8 && q.y < s.y + 14)) continue;
+    const y = (y0 + r + 1) * T, s = { look, x: (x0 + S.wide / 2) * T, y, top: S.n ? y - S.n * S.step : y0 * T + S.top }; s.n = S.n || (s.y - s.top) / S.step;
+    if (clear.some((q) => Math.abs(q.x - s.x) < S.half + S.flank * T + 9 && q.y > s.top - 8 && q.y < s.y + 14)) continue;
     let good = true;
-    for (let ty = y0 + r; ty <= y0 + r + 2 && good; ty++) for (let tx = x0; tx < x0 + ICE.wide; tx++) if (!free(tx, ty)) { good = false; break; }
+    for (let ty = y0 + r; ty <= y0 + r + 2 && good; ty++) for (let tx = x0; tx < x0 + S.wide; tx++) if (!free(tx, ty)) { good = false; break; }
     if (good) list.push({ s, d: Math.hypot(s.x - spot.x, s.y - spot.y) + (r > S.rows[1] ? 1000 : 0) });
   }
   list.sort((p, q) => p.d - q.d);
@@ -55,35 +63,36 @@ export function plan({ spot, mid, y0, clear = [], free, reach, shape = null }) {
 }
 /** The tiles of the steps and of the first bit of floor in the opening, walkable whatever lies under them (snow, or the lake's edge). */
 export function walked(s) {
-  const out = [], x0 = s.x / T - ICE.wide / 2, foot = s.y / T - 1;
-  for (let k = 0; k <= s.n; k++) for (let c = 0; c < ICE.wide; c++) out.push([x0 + c, foot - k]);
+  const S = shapeOf(s), out = [], x0 = s.x / T - S.wide / 2;
+  for (let ty = s.y / T - 1; ty >= lastRow(s); ty--) for (let c = 0; c < S.wide; c++) out.push([x0 + c, ty]);
   return out;
 }
 /** The tiles nobody walks on once it stands: beside the steps (their shards) and the opening, and behind it. */
 export function shut(s) {
-  const out = [], x0 = s.x / T - ICE.wide / 2, line = s.y / T - s.n;
-  for (let ty = line - 1; ty < s.y / T; ty++) out.push([x0 - 1, ty], [x0 + ICE.wide, ty]);
-  for (let c = 0; c < ICE.wide; c++) out.push([x0 + c, line - 2]);
+  const S = shapeOf(s), out = [], x0 = s.x / T - S.wide / 2;
+  for (let ty = lastRow(s); ty < s.y / T; ty++) for (let q = 0; q < S.flank; q++) out.push([x0 - 1 - q, ty], [x0 + S.wide + q, ty]);
+  for (let c = 0; c < S.wide; c++) out.push([x0 + c, lastRow(s) - 1]);
   return out;
 }
 /** Whether a spot lies under it, or under the ice at its sides. */
-export const under = (s, p, more = 0) => Math.abs(p.x - s.x) < ICE.half + T + more && p.y > s.top - more && p.y < s.y + more;
+export const under = (s, p, more = 0) => Math.abs(p.x - s.x) < shapeOf(s).half + shapeOf(s).flank * T + more && p.y > s.top - more && p.y < s.y + more;
 /** Step `k`'s place: {low: px over the foot where it begins, deep, wide}. */
-export const stepAt = (s, k) => ({ low: k * ICE.step, deep: ICE.step, wide: 2 * ICE.half });
+export const stepAt = (s, k) => ({ low: k * shapeOf(s).step, deep: shapeOf(s).step, wide: 2 * shapeOf(s).half });
 /** Which step the creature stands on (0 the lowest), -1 beside it. */
 export function stepOf(s, m) {
-  if (Math.abs(m.x - s.x) >= ICE.half || m.y >= s.y || m.y <= s.top - T) return -1;
+  if (Math.abs(m.x - s.x) >= shapeOf(s).half || m.y >= s.y || m.y <= s.top - T) return -1;
   for (let k = 0; k < s.n; k++) { const q = stepAt(s, k); if (s.y - m.y < q.low + q.deep) return k; }
   return s.n - 1;
 }
 /** How far up the steps it is, 0 .. 1: the light grows by it. */
-export const climbed = (s, m) => (m && Math.abs(m.x - s.x) < ICE.half + 4 ? clamp01((s.y - m.y) / (s.n * ICE.step)) : 0);
+export const climbed = (s, m) => (m && Math.abs(m.x - s.x) < shapeOf(s).half + 4 ? clamp01((s.y - m.y) / (s.y - s.top)) : 0);
 /** Whether it has gone through the opening, wherever across it: from here the light takes it. */
-export const begins = (s, m) => Math.abs(m.x - s.x) < ICE.half && m.y < s.top - 1 && m.y > s.top - 2 * T;
+export const begins = (s, m) => Math.abs(m.x - s.x) < shapeOf(s).half && m.y < s.top - 1 && m.y > s.top - 2 * T;
 /** Where a tap on the staircase or its opening leads: that step, or out into the light. */
 export function tapped(s, p) {
-  if (Math.abs(p.x - s.x) > ICE.half + 8 || p.y < s.top - ICE.door - 8 || p.y >= s.y) return null;
-  const top = s.top - 8, x = Math.max(s.x - ICE.half + 8, Math.min(s.x + ICE.half - 8, p.x));
+  const S = shapeOf(s), off = Math.min(S.half - 8, S.keep);
+  if (Math.abs(p.x - s.x) > S.half + 8 || p.y < s.top - S.door - 8 || p.y >= s.y) return null;
+  const top = s.top - 8, x = Math.max(s.x - off, Math.min(s.x + off, p.x));
   return p.y < s.top + 6 ? { x, y: top } : { x, y: p.y };
 }
 /** Px one is shown over its flat place: up onto each step, then along it; 0 where a step begins and ends. */
@@ -91,7 +100,12 @@ export function liftAt(s, p) {
   const k = stepOf(s, p);
   if (k < 0) return 0;
   const { low, deep } = stepAt(s, k), u = (s.y - p.y - low) / deep;
-  return ((ICE.lift * deep) / ICE.step) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
+  return ((ICE.lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
+}
+/** On a narrow one: how far to its middle it is led within `h` seconds, so that no foot stands on what is beside the steps. */
+export function led(s, m, h) {
+  const keep = shapeOf(s).keep, over = Math.abs(m.x - s.x) - keep;
+  return over > 0 && stepOf(s, m) >= 0 ? -Math.sign(m.x - s.x) * Math.min(over, 70 * h) : 0;
 }
 /** Seconds of the way out: until all is white, and until the road is there. */
 export const climbS = () => ({ mid: LIGHT.fills, end: LIGHT.fills + LIGHT.out });

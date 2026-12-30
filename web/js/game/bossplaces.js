@@ -1524,7 +1524,7 @@ function raise(a, events) {
   const p = a.place, map = a.map, cols = map.cols, m = me(a), { from, hot = null } = p.stair, exit = exitOn(a, p.row);
   const free = (x, y) => !(map.propTiles && map.propTiles[y * cols + x]) && !WATERY.has(map.tiles[y * cols + x]) && a.ground.canStand(map, x * T + 8, y * T + 8, walker);
   const reach = (cells) => { const off = new Set(cells.map(([x, y]) => y * cols + x)), got = reachable(cols, map.rows, T, (x, y) => !off.has(Math.floor(y / T) * cols + Math.floor(x / T)) && a.ground.canStand(map, x, y, walker), m); return (x, y) => !!got[y * cols + x]; };
-  const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach, shape: exit.shape });
+  const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach, look: p.row.out.exit });
   if (!s) { if (hot) harden(a, hot, exit); p.stair = null; openGate(a); events.push(repaint(m)); oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
   p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99, ...(hot ? { hot, from } : {}) };
   const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, exit.lays]);
@@ -1589,6 +1589,7 @@ function stairTick(a, h, events, api) {
     return false;
   }
   if (!m || m.fainted || a.jump || a.over || a.seal || a.picking || a.inst.quiz) return false;
+  m.x += ICE.led(s, m, h);
   const on = ICE.stepOf(s, m) >= 0;
   if (on && !s.on && a.inst.time - s.said > 6) { const left = leftHere(a); if (left) { s.said = a.inst.time; events.push({ kind: "place-left", ...left }); } }
   s.on = on;
@@ -1602,7 +1603,7 @@ function stairTick(a, h, events, api) {
 export function settled(a) {
   const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; }
   const s = a.place && a.place.stair;
-  if (s && s.n && s.n !== (s.y - s.top) / ICE.ICE.step) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
+  if (s && s.n && Math.abs(s.n * ICE.shapeOf(s).step - (s.y - s.top)) > 0.5) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
     a.things = a.things.filter((t) => !/_stairs$/.test(t.look || "")); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
   }
   if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }

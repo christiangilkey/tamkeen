@@ -4,10 +4,12 @@
 //   on      the switch (advbattle.js newArea); off, the place keeps its old way out with its button
 //   mark    the thing's `look` in the world; ends in "_stairs"
 //   lays    the ground under the steps where there was water, lava or wall
-//   shape   what differs from STAIR (bossplace-stair.js): where the top edge lies, the rows its foot may be in
+//   shape   what differs from ICE (bossplace-stair.js): how wide it is, how far apart its steps, how high the opening, where its top
+//           edge lies or how many steps it has, the rows its foot may be in
 //   cools   {what, to}: that ground turns into the other from him outward once he is beaten (bossplace-cool.js)
 //   art     its pictures in web/game-art/adventure/things/: `hole` and `foot`, `step` + a, b, c, `chunk` + 1 .. 4 (their measures:
-//           bossplace-stair-draw.js)
+//           bossplace-stair-draw.js); or, for steps drawn as one piece, `hole`, `chunk` and `flight` with `foot`: px from its upper
+//           edge (the top step's back) down to where the lowest step begins
 //   look    colours of what is code: `crack` over the wall before it breaks, `spray` at every step, `drift` in the light for
 //           good (`rises`: it goes up), `beam` and `warm` the light, `blows` past the opening, `glow` its light on the dark place,
 //           `fills` the picture as one goes out, `glint` on the last step
@@ -22,8 +24,8 @@ export const EXITS = {
   },
   /** The Ifrit's crater: his fire goes out of the place, and steps of basalt come up out of the lava, up to its rim. */
   lava: {
-    on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: {}, cools: { what: "lava", to: "cooled_crust" },
-    art: { hole: "crater_gap", foot: "crater_foot", step: "crater_step_", chunk: "crater_chunk_" },
+    on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: { wide: 3, half: 24, step: 16.5, n: 8, door: 48, flank: 2, keep: 9, rows: [10, 11], more: 1 }, cools: { what: "lava", to: "cooled_crust" },
+    art: { hole: "crater_gap", flight: "crater_flight", foot: 132, chunk: "crater_chunk_" },
     look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#6e6078", "#45293f"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.55 },
     sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
   },
