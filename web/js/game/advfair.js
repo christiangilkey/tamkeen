@@ -17,7 +17,5 @@ export const FAIR_WARN = {
   page_fold: 1.4, erase: 1.4,                               // Blank Page
   ink_tide: 2.3,                                            // the Word Collector
 };
-/** The way through a guardian's rolling ring, px across at the least: 28 leaves 18 for a creature's body to pass. */
-export const FAIR_GAP = 44;
 /** This attack's warning, in seconds: `fair` for a guardian while the prototype is on, and for the new fights always. */
 export const warnOf = (mv, fair = false) => (fair && FAIR_WARN[mv.id]) || mv.warn || 1;

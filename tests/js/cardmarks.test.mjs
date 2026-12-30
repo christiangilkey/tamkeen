@@ -28,7 +28,7 @@ test("a card too far away is drawn in the palette's dark colours only", () => {
 });
 
 test("pressed too far away, nothing goes off: the press ends before the battle hears of it, held or not", () => {
-  const use = src.slice(src.indexOf("  function use(slot, heavy = false) {"));
+  const use = src.slice(src.indexOf("  function use(slot, heavy = false, again = false) {"));
   assert.ok(use.indexOf("tooFar(s)") > 0 && use.indexOf("tooFar(s)") < use.indexOf("E.input(b,"));
   const press = src.slice(src.indexOf("  function press(slot, via) {"), src.indexOf("  function stopHold() {"));
   assert.ok(press.indexOf("tooFar(s)") > 0 && press.indexOf("tooFar(s)") < press.indexOf("E.input(b,"));

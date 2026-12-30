@@ -46,16 +46,14 @@ test("a move opens a card, not the four-choice question, and the world stands st
   assert.ok(AB.view(a).quiz && AB.view(a).quiz.card, "the view says a card is open");
 });
 
-test("remembered or not, the move lands at full strength; under a second it doesn't count", () => {
+test("remembered or not, the move lands at full strength, however quick the answer", () => {
   const hits = [];
   for (const remembered of [true, false]) {
     const a = area();
     const { f, move } = faceFoe(a);
     press(a, move);
-    const fast = AB.cardAnswer(a, { remembered, ms: 400 });
-    assert.ok(fast.some((e) => e.kind === "card-fast") && a.inst.quiz, "too quick: the card stays, no move");
     const hp = f.hp;
-    const ev = AB.cardAnswer(a, { remembered, ms: 2500 });
+    const ev = AB.cardAnswer(a, { remembered, ms: remembered ? 2500 : 40 });
     assert.ok(ev.some((e) => e.kind === "card-answer" && e.remembered === remembered));
     assert.equal(a.inst.quiz, null);
     assert.equal(a.inst.answers.cards, 1);

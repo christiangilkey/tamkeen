@@ -528,7 +528,7 @@ function pressAttack(b, moveId, events, version = null) {
   const f = current(b, "me");
   f.hold = null;
   const cost = b.cardMode && b.cardFor ? b.cardFor(moveId, versionOf(b, moveId, version) === "heavy") : "card"; // (Adventure's free attacks, prototype adv_finishers: advcombat.js costOf)
-  if (cost === "wait") return false;
+  if (cost === "wait") { events.push({ kind: "refused", side: "me", move: moveId, why: "busy", x: f.x, y: f.y }); return false; }
   if (cost !== "free" && b.time < (b.cardWait || 0)) { events.push({ kind: "refused", side: "me", move: moveId, why: "busy", x: f.x, y: f.y }); return false; } // (a card was cancelled a moment ago: cancelWait)
   if (cost === "finish" && f.moves.includes(moveId)) return b.finishOpen(moveId, versionOf(b, moveId, version), events); // (the finishing move: whatever the cooldown)
   const why = whyNot(b, "me", moveId);
@@ -604,19 +604,15 @@ export function answer(b, choice) {
   return events;
 }
 
-/** The time under which a card's answer doesn't count (it was tapped through, not read): the move waits for the next. */
-export const CARD_FAST_MS = 1000;
 /**
- * The open card answered (option `cardMode`): `ms` is how long it was looked at, `remembered` only for the screen (the
+ * The open card answered (option `cardMode`), however quickly (Chris, 2026-12-29): `remembered` is only for the screen (the
  * move is the same either way: the owner, 2026-12-18, "they shouldn't be penalized for answering the cards honestly").
- * Under CARD_FAST_MS the card stays open for the next one and nothing goes off ({kind: "card-fast"}). Otherwise the move
- * goes at power 1, or the battle's `cardPower` (or the aim moment opens first). Returns the events; the first is {kind: "card-answer", ...}.
+ * The move goes at power 1, or the battle's `cardPower` (or the aim moment opens first). Returns the events; the first is {kind: "card-answer", ...}.
  */
-export function cardAnswer(b, { remembered = false, ms = Infinity } = {}) {
+export function cardAnswer(b, { remembered = false } = {}) {
   const qz = b.quiz;
   if (!qz || !qz.card || b.over) return [];
   const f = current(b, "me");
-  if (!(Number(ms) >= CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: f.x, y: f.y }];
   b.quiz = null;
   b.answers.cards++;
   const m = moveById(qz.move);

@@ -222,6 +222,7 @@ export async function wordChoiceLine(game = getGame()) {
 export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
   if (hatchFirst()) return;
   const game = getGame();
+  if (feature("practice_cards") && !play) return import("./changewords.js").then((c) => c.openChangeWords({ picked: changed, closed: closed || undefined, extra: answerSwitch(game, saveGame) })); // (the games ask flashcards)
   const rows = feature("word_play");
   const scene = feature("game_menus"); // (the creature out in the arena, and one Play: gamemenus.js)
   const m = openModal({ title: t("Game words"), cls: scene ? "gs-game gm-back gm-words" : rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });

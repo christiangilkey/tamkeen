@@ -73,7 +73,7 @@ test("staying quiet hides you only for a moment: it feels for you with a ring, a
   assert.ok(rings >= 3 && all >= 8, `${rings} rings of ${all}`);
 });
 test("a chain rattles over every other sound; later on it hears steps, and a chain by its ears hurts it", () => {
-  const { a, f } = open("dungeon", 2); run(a, 1.5); const s = f.adv; assert.ok(s.chains.length >= 3); for (const c of s.chains) assert.ok(stand(a, c.x, c.y));
+  const { a, f } = open("dungeon", 7); run(a, 1.5); const s = f.adv; assert.ok(s.chains.length >= 3); for (const c of s.chains) assert.ok(stand(a, c.x, c.y));
   const brush = (c) => { put(a, c.x + 24, c.y); AB.step(a, DT); put(a, c.x + 4, c.y); AB.step(a, DT); AB.step(a, DT); };
   const c = s.chains.sort((p, q) => Math.hypot(q.x - f.x, q.y - f.y) - Math.hypot(p.x - f.x, p.y - f.y))[0]; brush(c);
   assert.equal(s.ear.what, "chain"); assert.ok(near(s.ear.x, c.x)); const p = spot(a, f, 50, c, 60); put(a, p.x, p.y); blow(a, f, "tackle"); AB.step(a, DT); assert.ok(near(s.ear.x, c.x), "your blow is lost in the noise"); assert.ok(unheard(s, p));

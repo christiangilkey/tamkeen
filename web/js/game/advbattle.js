@@ -27,7 +27,8 @@ import { DOORS as FOG_ROAD } from "./advareas.js";
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { liveMove, matchup, moveById } from "./data.js";
-import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
+import { inside, HIT_UP, WAVE_S, SHOW_S, waveOf } from "./crowdbattle.js";
+import * as RG from "./advring.js";
 import { bossMove } from "./raid.js";
 import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, IDEA_ROWS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
@@ -60,13 +61,14 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import { drySide, isleOf } from "./advboss-isle.js";
-import { FAIR_GAP, warnOf } from "./advfair.js";
+import { warnOf } from "./advfair.js";
 import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
 import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
+import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -161,7 +163,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, wagon = false, fork = null } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -228,7 +230,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
-  a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
+  a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
     : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
   if (walkStairs && a.floors && SW.WALK_AREAS.has(area)) a.floors.flights = []; // (prototype walk_stairs: stairs that are part of the building, walked step by step; advstairs.js)
@@ -264,6 +266,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || A.FIND_CARDS)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.near = near ? { guards: a.foes.length } : null; // (enemies come in round the player, as many as the run is far on and the player can handle: advnear.js; with the new foes, adv_foes_new)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
   if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))) && !(a.hillStairs && HS.nearStair(a.hillStairs, x, y)), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
@@ -1100,7 +1103,8 @@ function pickFoe(a, first = false) {
 function spawn(a, kind, start = false, place = null, elite = null) {
   const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
-  let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
+  const early = start && !place && a.near ? NR.startSpot(a, a.foes.length - a.near.guards, a.inst.starts.me, nearApi(a)) : null; // (enemies nearer the player, advnear.js)
+  let at = place || early || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
   if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
@@ -1451,7 +1455,13 @@ function attack(a, f, moveId, { again = false } = {}) {
       break;
     }
     case "cone": put({ kind: "cone", x: f.x, y: f.y - HIT_UP, dx: dir.x, dy: dir.y, half: ((z.deg || 50) * Math.PI) / 360, r: z.r }); break;
-    case "ring": put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, gap: fair && z.gap > 0 ? Math.max(z.gap, FAIR_GAP) : z.gap, gapAt: Math.atan2(dir.y, dir.x) + Math.PI * (0.5 + a.rand()) }); break;
+    case "ring": { // (a wave to jump, or one with a wide bite out of it: advring.js)
+      const gap = z.gap > 0 && !(a.jumpOn && RG.WAVES.has(mv.id)) ? RG.biteOf(z) : 0;
+      put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, roll: RG.rollOf(z), gap, first: (f.rung = (f.rung || 0) + 1) === 1, // (the first of a fight)
+           
+            gapAt: RG.biteAt(z, gap, { ang: Math.atan2(dir.y, dir.x), d: dist(f, m) }, a.rand, { ok: (x, y) => feetFit(a, m, f.x + x, f.y + y) }) });
+      break;
+    }
     default: put({ kind: "circle", x: m.x, y: m.y - HIT_UP, r: 20 });
   }
   if (mv.after === "heal") for (const zz of out) zz.heal = true;
@@ -1487,6 +1497,7 @@ function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
     z.t += h;
+    if (!z.near && z.kind === "ring" && a.jumpOn && z.high === false && !z.shows && !z.hit && m && !m.fainted) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.timesOf(z).near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, first: !!z.first, foe: z.foe, wave: !z.gap }); } } // (Jump lights up, while it still warns if one stands close: ringcue.js)
     if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
@@ -1525,7 +1536,15 @@ function zonesTick(a, h, events) {
       if (f && !f.leave) landed(a, f, z, events);
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
-    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
+    const over = z.kind === "ring" && a.jumpOn && z.high === false; // (a ring to jump: early or a little late will do)
+    if (over && !z.shows && !z.hit && m && !m.fainted && !upOut(m) && !m.under) {
+      const j = a.jump && a.jump.who === m && !a.jump.dash ? a.jump : null, on = z.t <= z.warn + waveOf(z) && inside(z, m, a) && !(a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y)));
+      const got = RG.meets(z, a.inst.time, { touch: on, up: !!j, down: a.downAt && a.downAt.who === m ? a.inst.time - a.downAt.at : Infinity });
+      if (got === "over" && !z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
+      if (got === "hit") { z.hit = true; if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); else if (f) events.push(...hitMe(a, f, z)); }
+      continue;
+    }
+    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? waveOf(z) : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
     if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
     if (a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y))) continue; // (prototype adv_high_ground: a ground-bound attack on another level doesn't reach it)
@@ -1539,7 +1558,7 @@ function zonesTick(a, h, events) {
     if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); // (the wick: dazzled, it missed)
     else if (f) events.push(...hitMe(a, f, z));
   }
-  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
+  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? waveOf(z) : 0) + SHOW_S));
 }
 /** What follows a move as it lands: the foe hops onto the spot, rolls along its line, grows its ring, blinks. */
 function landed(a, f, z, events) {
@@ -1668,7 +1687,7 @@ function beaten(a, f, events) {
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
-  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
+  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1) * (a.near && !f.guardian ? NR.LETTERS : 1)));
   const free = a.finish && CB.isThing(info); // (prototype adv_finishers: a thing broken by free attacks pays nothing)
   const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
@@ -2056,7 +2075,7 @@ export function input(a, cmd = {}) {
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }
-  if (cmd.attack && (!a.engaged || !m || m.fainted)) cmd = { ...cmd, attack: null }; // (nothing near to aim at)
+  if (cmd.attack && (!m || m.fainted || (!a.engaged && moveById(cmd.attack).kind === "attack"))) cmd = { ...cmd, attack: null }; // (nothing near to aim at; a guard, a heal or a boost needs nobody)
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
@@ -2149,7 +2168,7 @@ function landing(a, m, from, dir, slack = 0) {
 function landingBad(a, x, y, later = 0) {
   const at = { x, y }, t = a.inst.time + later, up = { x, y: y - HIT_UP };
   if (a.fires.some((f) => t < f.until && Math.hypot(x - f.x, y - HIT_UP - f.y) < f.r + 8)) return true;
-  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.r1 + 12
+  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + waveOf(z) && dist(z, up) < z.r1 + 12
     : z.kind === "sweep" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.len + 12 : z.kind === "orb" ? later < 1 && dist(z, up) < z.r + 30 : !z.landed && z.t + later < z.warn && inside(z, at, a)))) return true;
   if (a.pits && PT.inPit(a.pits, x, y - HIT_UP)) return true;
   return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t + later < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
@@ -2297,7 +2316,7 @@ function jumpTick(a, h, events) {
   if (now === "landed") {
     m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
     if (m.air && m.air.jump) m.air = null;
-    a.jump = null;
+    a.jump = null; a.downAt = { who: m, at: a.inst.time };
     a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
     wayLanded(a, m, !!j.back);
@@ -2350,12 +2369,12 @@ export const COUNTER = { mode: "warning" };
 export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk: 0.6 }, sure: { hp: 0.5, atk: 0.3, guardHp: 0.4, guardAtk: 0.22 } };
 /** One real card answered in a card fight ({remembered, ms} from the reviewer): the move lands at full strength either
  * way (the grade only goes to the card scheduler), Glyph chalk draws for every card, then the foe answers (COUNTER).
- * Under a second the answer doesn't count and the move waits for the next card. */
+ * Every answer counts, however quick. */
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
-  if (a.bossIdeas && Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) wrote(a, ans.word); // (before the attack goes off: it carries the word)
+  if (a.bossIdeas) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -2371,9 +2390,8 @@ export function cardAnswer(a, ans = {}) {
 }
 /** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
  * the same; the last one asked sets the blow off. */
-function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
+function finishAnswer(a, { remembered = false } = {}) {
   const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
-  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
   a.fired.push(...CB.answered(a, statsOf)); // (told with the next step, which the arena draws, a card still open or not)
@@ -2491,7 +2509,6 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const full = A.sealAnswer(s, ans, now);
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
-  else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
@@ -2811,11 +2828,43 @@ function pickUp(a, h, events) {
   a.drops = a.drops.filter((d) => !d.gone);
 }
 
+/** On a hill's ramp or stair, or a tile from one: a narrow way, nobody comes in there. */
+const onRamp = (a, p) => [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]].some(([x, y]) => HG.rampAt(a.high, p.x + x, p.y + y));
+/** What advnear.js asks of the engine. */
+const nearApi = (a) => ({
+  most: MAX_FOES, floor: (p) => (a.floors ? floorOf(a, p) : 0),
+  stand: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")),
+  room: (p) => p.x > 24 && p.y > 24 && p.x < a.width - 24 && p.y < (a.place ? a.place.h0 : a.height) - 24 && !(a.map.canyon && p.y > a.map.floors[0].rows * battlemap.TILE) && !(a.pits && PT.inPit(a.pits, p.x, p.y, 8)) && !onSteps(a, p)
+    && !(a.high && (!levelWith(a, me(a) || a.inst.starts.me, p) || onRamp(a, p))) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, p.x, p.y)),
+  may: (f) => { const i = statsOf(f) || {}, ro = FM.ROLES[i.role]; return !f.guard && !f.perch && !f.hidden && !f.of && !f.elite && !f.show && !i.rooted && !i.mini && !i.part && !i.byWall && !(ro && ro.idle) && f.id !== a.engaged && f.id !== a.picked; },
+});
+/** Who comes in round the player (advnear.js), paid from the director's points where it is a new one. The points come by
+ * how far the run is and what the player can handle, never by the clock (Chris, 2026-12-29). */
+function nearer(a, h) {
+  const m = me(a);
+  if (!m || m.fainted) return;
+  a.points = Math.min(40, a.points + h * NR.POINTS * NR.rateOf(a) * a.pace);
+  const c = NR.comeIn(a, m, h, nearApi(a));
+  a.run.hand = NR.handOf(a); // (it goes on into the next area)
+  if (!c) return;
+  let f = c.move;
+  if (!f) {
+    if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
+    const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
+    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
+    if (!f) return;
+    a.points -= cost; a.nextKind = null; a.nextElite = null;
+  }
+  if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
+  f.cameAt = a.inst.time; c.came();
+}
 /** The foe director (RoR2's): points every second, more as the fog thickens, spent on new foes while there is room. */
 function director(a, h) {
-  if (shielded(a) || a.phase !== "explore" || a.calm) return;
+  if (shielded(a) || a.calm || !(a.phase === "explore" || (a.near && a.phase === "guardian" && a.place && a.place.state === "open"))) return; // (the boss waits in his own place: a few still come where the player walks)
   const mf = a.floors ? floorOf(a, me(a)) : 0;
   if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
+  if (a.near) { nearer(a, h); return; }
   const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js, and the finishing moves')
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }

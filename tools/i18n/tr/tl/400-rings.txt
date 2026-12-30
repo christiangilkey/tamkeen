@@ -1,0 +1,13 @@
+76a0429f	Nawala ka nito, kaya may singsing ng salitang kumakalat para kapain ka. Talunan ito, o lumayo nang husto.
+e0093dcd	Tumitindig ito, saka gumugulong palabas ang singsing ng kidlat. Talunan ito, o lumayo nang husto.
+979f0d3a	Umaamba ito, saka iwinawasiwas ang kadena nang paikot. Bukas ang isang gilid: doon ka tumayo, o talunan ito.
+abe5eb0a	Nagiging dagat ang buhangin at gumugulong palabas ang singsing ng tubig. Talunan ito.
+325899f5	Gumugulong palabas ang singsing ng mga ibinubulong na salita. Talunan ito, o lumayo nang husto.
+b52ee330	Kulog ang hakbang nito. Tumayo kung saan bukas ang bawat singsing!
+c57abdd5	Talunan ang singsing! Babalik ito at sasaktan siya!
+4461a4e6	Bukas ang isang gilid ng singsing. Doon ka tumayo. Babalik ito at sasaktan siya!
+8db4d7eb	Isang singsing ng gusot na salita ang gumugulong palabas mula sa Paglimot. Bukas ang isang gilid: doon ka tumayo, o lumayo nang husto.
+dc304f74	Sumasabog ang ninakaw na apoy ng parol bilang singsing ng apoy. Bukas ang isang gilid: doon ka tumayo.
+712321cd	Sumasara ang kasukalan sa paligid nito na parang singsing. Bukas ang isang gilid: doon ka tumayo.
+10fcabce	Bumabalik ang bagyo sa loob ng bote sa sumisikip na singsing. Bukas ang isang gilid: doon ka tumayo.
+e2734b00	Talunan ang singsing!

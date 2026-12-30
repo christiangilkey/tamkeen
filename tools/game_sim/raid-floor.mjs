@@ -18,9 +18,10 @@ const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c
 /** Every attack a raid boss makes, by boss. */
 export const attacksOf = (id) => { const B = RAID_BOSSES[id]; return [...B.moves, B.rage, ...(B.patterns || []), ...(RAID_EXTRA[id] || []), ...(id === "forgetting" ? ["swarm_chaser"] : [])]; };
 /** One attack, `n` times: how many were struck, how many saw no way out, the furthest walk, the shortest warning. */
-export function floorOf(id, move, { n = 40, fair = false, late = 0 } = {}) {
+export function floorOf(id, move, { n = 40, fair = false, late: late0 = 0, scatter = 0 } = {}) {
   const t = { n: 0, hit: 0, shut: 0, need: 0, warn: 99, follow: false };
   for (let k = 0; k < n; k++) {
+    const more = rng(k * 17 + 3), late = Math.max(0, late0 + scatter * Math.sqrt(-2 * Math.log(1 - more())) * Math.cos(6.283 * more())); // (`scatter`: give or take)
     const rand = rng(k * 13 + 5), players = ["me", "pal"].map((p) => ({ id: p, username: p, team: fighters(null, wildTeam(rand, 3)), cards: 400 }));
     const b = CB.newCrowdBattle({ players, seed: k + 1, boss: id, me: "me", ask, rand, v2: true, variants: true, fair });
     b.mood = null; b.nextBossAt = 1e9; b.nextMeaningAt = 1e9; b.nextMoodAt = Infinity;
@@ -60,7 +61,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const pc = (a, n) => `${String(Math.round((100 * a) / Math.max(1, n))).padStart(3)}%`;
   for (const id of Object.keys(RAID_BOSSES)) for (const move of attacksOf(id)) {
     if (ONLY && ONLY !== id && ONLY !== move) continue;
-    const t = floorOf(id, move, { n: val("--n", 40), fair: args.includes("--fair"), late: val("--late", 0) });
+    const t = floorOf(id, move, { n: val("--n", 40), fair: args.includes("--fair"), late: val("--late", 0), scatter: val("--scatter", 0) });
     console.log([id.padEnd(10), move.padEnd(18), `warn ${t.warn.toFixed(2)}${t.follow ? " (follows)" : ""}`.padEnd(21), `n ${t.n}`, `struck ${pc(t.hit, t.n)}`, `no way ${pc(t.shut, t.n)}`, `walk ${t.need} px`].join(" | "));
   }
 }

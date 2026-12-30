@@ -12,9 +12,9 @@ import { levelAt, rampAt, reaches } from "./advheight.js";
 export const REACH = { tiles: 15, k: 1.6, more: 48 };
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-/** The walk in px from (x, y) to every tile within REACH.tiles: {cx, cy, far(x, y)}. `ok(x, y)`: whether one can stand there. */
-export function walksFrom(map, x, y, ok) {
-  const R = REACH.tiles, N = R * 2 + 1, walk = new Float32Array(N * N).fill(Infinity), open = new Int8Array(N * N), cx = Math.floor(x / TILE), cy = Math.floor(y / TILE);
+/** The walk in px from (x, y) to every tile within `R` tiles: {cx, cy, far(x, y)}. `ok(x, y)`: whether one can stand there. */
+export function walksFrom(map, x, y, ok, R = REACH.tiles) {
+  const N = R * 2 + 1, walk = new Float32Array(N * N).fill(Infinity), open = new Int8Array(N * N), cx = Math.floor(x / TILE), cy = Math.floor(y / TILE);
   const can = (i, j) => { // (i, j: the tile's place in the window)
     if (i < 0 || j < 0 || i >= N || j >= N) return false;
     const q = j * N + i, tx = cx - R + i, ty = cy - R + j;

@@ -35,8 +35,8 @@ test("an attack opens a card and the whole raid waits for it: the clock, the bos
   assert.equal(JSON.stringify([b.time, b.boss.x, b.boss.hp, b.players.map((p) => { const f = LB.current(p.inst, "me"); return [f.x, f.y, f.hp]; })]), was);
 });
 
-test("remembered or not, the attack lands the same; too quick doesn't count; put away, nothing goes off", () => {
-  const dealt = (remembered) => { const b = raid(); b.byId.get("ally0").out = true; run(b, 0.2); press(b); const hp = b.boss.hp; assert.equal(CB.cardAnswer(b, { remembered, ms: 200 })[0].kind, "card-fast"); assert.ok(CB.cardOpen(b)); CB.cardAnswer(b, { remembered, ms: 3000 }); CB.input(b, { fire: true }); run(b, 1.5); return hp - b.boss.hp; };
+test("remembered or not, the attack lands the same, however quick; put away, nothing goes off", () => {
+  const dealt = (remembered) => { const b = raid(); b.byId.get("ally0").out = true; run(b, 0.2); press(b); const hp = b.boss.hp; CB.cardAnswer(b, { remembered, ms: remembered ? 3000 : 40 }); CB.input(b, { fire: true }); run(b, 1.5); return hp - b.boss.hp; };
   assert.ok(dealt(true) > 0);
   assert.equal(dealt(true), dealt(false));
   const b = raid(), hp = b.boss.hp; b.byId.get("ally0").out = true;

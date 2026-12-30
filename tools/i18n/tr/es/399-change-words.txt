@@ -1,0 +1,2 @@
+# Change words, on the pause page and Home, 2026-12-30 (machine-made)
+d292b32c	Cambiar palabras

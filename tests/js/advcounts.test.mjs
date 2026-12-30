@@ -53,7 +53,7 @@ test("every chest asks its count on its button and takes just that many, right o
     assert.equal(near.cards, want, who);
     for (const line of [CHUI.buttonText(near, 999), CHUI.shieldLine(near), CHUI.progress(kind, null, 1)]) assert.ok(/\b(1|a) card\b/.test(line) && !/cards/.test(line), `${who}: ${line}`);
     assert.ok(AB.openSeal(a, t.id).ok, who);
-    assert.equal(P.countOf(P.taskOf(a)), "0 of 1", who);
+    assert.equal(P.countOf(P.taskOf(a)), `0 of ${want}`, who);
     assert.ok(!t.open, `${who}: still shut`);
     card(a, { remembered: finish });
     assert.ok(P.taskOf(a).done, who);
@@ -87,7 +87,7 @@ test("a chest walked away from of several cards keeps them and asks for the rest
 });
 
 test("the stall's shown item asks one card, as its soup and its cup do", () => {
-  assert.deepEqual(SHOP.SHOP_WARES.map((w) => [w.id, SHOP.priceOf(w, 1).letters, SHOP.priceOf(w, 1).cards]), [["soup", 10, 1], ["cup", 10, 1], ["shown", 20, 1]]);
+  assert.deepEqual(SHOP.SHOP_WARES.map((w) => [w.id, SHOP.priceOf(w, 1).letters, SHOP.priceOf(w, 1).cards]), [["soup", 10, 1], ["cup", 15, 1], ["shown", 20, 1]]);
   for (const finish of [true, false]) {
     const a = area(finish), m = me(a);
     thingAt(a, "stall", { up: true, wares: SHOP.SHOP_WARES.map((w) => ({ ...w, sold: false })) });

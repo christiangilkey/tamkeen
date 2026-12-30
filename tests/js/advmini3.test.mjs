@@ -1,5 +1,6 @@
 // The mini bosses in files of their own (prototype adv_minibosses, advminiboss.js MORE): each one's own trick, on foot and
 // with a jump. What all mini bosses share is in advminiboss.test.mjs.
+import { RING } from "../../web/js/game/advring.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -124,7 +125,7 @@ test("every mini boss's every attack can be walked out of, with no jump in the g
     const z = m.zone, need = z.kind === "line" ? z.w / 2 + 9 : z.kind === "cone" ? Math.min(45 * Math.sin((z.deg * Math.PI) / 360), z.r - 45) + 9 : z.at === "self" ? z.r + 9 - 12 : z.r + 9; // (9: a creature's half width. Aimed at your feet; beside it when it is round itself; a cone from 45 px off, round the side or straight back)
     assert.ok(PACE * (m.warn - REACT) >= need, `${m.id}: ${Math.round(need)} px to go, ${Math.round(PACE * (m.warn - REACT))} px of walking`);
   }
-  assert.ok(PACE * (KUI.walkWarn - REACT + 0.8 * (60 - 14) / (140 - 14)) >= KUI.gapOff * 60 - KUI.gapPx / 2 + 9, "the Kui's gap, from 60 px off");
+  assert.ok(PACE * (KUI.walkWarn - REACT + 0.8 * (60 - 14) / (140 - 14)) >= ((RING.edge[1] * Math.PI) / 180) * 60 + 9, "the open side of the Kui's ring, from 60 px off");
   assert.ok(DAHU_TUNE.drift < 57 / 2, "out of the Dahu's ring, on snow");
 });
 

@@ -143,8 +143,8 @@ test("words are written however the card was marked, and fill the page exactly a
   while (f.hp > f.max * 0.55) { write(a, f, `word${i}`, moves[i++ % 2], 40); assert.equal(f.show.words.length, Math.min(PAGE.slots, Math.ceil((1 - f.hp / f.max) * PAGE.slots - 1e-6))); }
   assert.ok(f.show.words.every((w) => /^word\d/.test(w.w)));
 });
-test("a card answered too quickly writes nothing", () => {
-  const { a } = open("mines", 2); a.inst.quiz = { side: "me", card: true, move: me(a).moves[0], uid: "x" }; AB.cardAnswer(a, { remembered: true, ms: 300, word: "sea" }); assert.equal(a.myWord, undefined);
+test("a card answered quickly writes its word all the same", () => {
+  const { a } = open("mines", 2); a.inst.quiz = { side: "me", card: true, move: me(a).moves[0], uid: "x" }; AB.cardAnswer(a, { remembered: true, ms: 30, word: "sea" }); assert.ok(a.myWord);
 });
 test("long words, right-to-left words, a hit with no card, and the same word again and again", () => {
   assert.equal(inkOf("  <b>the</b>\n sea "), "the sea"); assert.equal(inkOf(""), null); assert.equal(inkOf(undefined), null); assert.equal(inkOf("   "), null);
