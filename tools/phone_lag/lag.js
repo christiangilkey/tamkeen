@@ -87,9 +87,36 @@
     send({ kind, secs: Math.round((at - sum.from) / 1000), frames: sum.frames, slow: sum.slow, slowSecs: r1(sum.ms / 1000), worst: Math.round(sum.worst), spells: sum.spells, hitches: hitches.length, longest: hitches.sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t, d]) => `${Math.round(d)} ms at ${r1(t / 1000)}, ${st(t)}${what(t, d)}`), heap: heap(), canvases: canvasSum(), state: stateNow(), power });
     sum = none(at); hitches = [];
   }
+  // ---------- presses that do nothing ----------
+  // (Chris, 2026-12-30, in El Testigo's fight: "I got completely frozen, like unable to move or do any of my attacks for a
+  // while". Two presses on the picture or the cards and DEAD ms without the creature moving or doing anything: one line with
+  // everything that could be holding it, and one more when it goes on. Never what a card says.)
+  const DEAD = 2000, tidy = (s) => String(s || "").replace(/[^\w .:+/()'-]/g, "").slice(0, 120); let ask = null, dead = null;
+  const answers = (f) => { ask = f; dead = null; }, look = () => { try { return ask && ask(); } catch (e) { return { does: "?", time: 0, held: [`look failed ${tidy(e.message)}`] }; } };
+  const nameOf = (e) => (e ? `${e.tagName.toLowerCase()}.${tidy(typeof e.className === "string" ? e.className : "").replace(/ +/g, ".")}` : "").slice(0, 60);
+  /** What lies over the fight and takes taps, by the names of its parts, and what is under the finger. */
+  const over = (x, y) => [`under the finger ${nameOf(document.elementFromPoint(x, y))}`, ...[...document.body.children].filter((e) => { if (e.classList.contains("live-wrap") || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * 0.15; }).map((e) => `over ${nameOf(e)} ${getComputedStyle(e).pointerEvents === "none" ? "lets through" : "takes taps"} ${getComputedStyle(e).opacity}`)].slice(0, 6);
+  addEventListener("pointerdown", (e) => {
+    const s = ask && look(); if (!s) return;
+    if (!(e.target.closest && e.target.closest(".live-wrap")) && !dead) return;
+    if (!dead) dead = { t: now(), does: s.does, time: s.time, n: 0, told: false };
+    dead.n++; dead.x = e.clientX; dead.y = e.clientY;
+  }, true);
+  setInterval(() => {
+    if (!dead || document.hidden) { if (dead && document.hidden) dead = null; return; }
+    const s = look(), t = now(); if (!s) { dead = null; return; }
+    if (s.does !== dead.does) { if (dead.told) send({ kind: "goes on", after: r1((t - dead.t) / 1000), presses: dead.n, gameTime: r1(s.time - dead.time), state: stateNow() }); dead = null; return; }
+    if (!dead.told && dead.n > 1 && t - dead.t > DEAD) { dead.told = true; send({ kind: "no answer", secs: r1((t - dead.t) / 1000), presses: dead.n, gameTime: r1(s.time - dead.time), held: s.held, over: over(dead.x, dead.y), states: states.filter((q) => q[0] > t - 20000).map((q) => q[1]).filter((q, i, l) => q !== l[i - 1]).slice(-10), faults: [...faults].map(([k, c]) => `${k} x${c}`).slice(0, 5), power }); }
+  }, 200);
+  // Errors: each different one once, and how often it has come when it is told.
+  const faults = new Map();
+  function fault(err, where) { const at = String((err && err.stack) || "").match(/([\w-]+\.js)[^:\s]*:(\d+)/), k = `${where} ${tidy(err && err.message ? err.message : err)}${at ? ` ${at[1]}:${at[2]}` : ""}`, c = (faults.get(k) || 0) + 1; if (c === 1 && faults.size > 20) return; faults.set(k, c); if (c === 1 || c === 100) send({ kind: "error", what: k, times: c, state: stateNow() }); }
+  addEventListener("error", (e) => { if (e.error) fault(e.error, "page"); });
+  addEventListener("unhandledrejection", (e) => fault(e.reason, "promise"));
+
   raf(each);
   document.addEventListener("visibilitychange", () => { if (document.hidden) soFar("left"); hidden = now(); last = 0; spell = null; note("page", document.hidden ? "hidden" : "shown"); });
   if (navigator.getBattery) navigator.getBattery().then((b) => { const f = () => { power = `${Math.round(b.level * 100)}%${b.charging ? " charging" : ""}`; }; f(); b.addEventListener("levelchange", f); b.addEventListener("chargingchange", f); }).catch(() => {});
   addEventListener("load", () => setTimeout(() => send({ kind: "start", screen: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 }), 3000));
-  window.__lag = { join, note, wrap, send, get spell() { return !!spell; } };
+  window.__lag = { join, note, wrap, send, answers, fault, look, get spell() { return !!spell; } };
 })();
