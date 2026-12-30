@@ -27,7 +27,7 @@ for (const [id, area] of Object.entries(ROOMS)) test(`${id}: nothing of the old 
   const clean = () => { const p = AB.view(a).adv.place; assert.ok(!(p.climb && p.climb.into), "it moves nobody"); assert.ok(!a.things.some((t) => t.kind === "way_out" && t.look !== EXITS[id].mark), "and stands nowhere"); };
   walkIn(a); for (let k = 0; k < 600 && a.place.state !== "arena"; k++) { AB.step(a, DT); clean(); } assert.equal(a.place.state, "arena");
   const ev = [], fin = a.finish, boss = () => a.foes.find((f) => f.id === a.guardian && !f.leave); a.finish = false; for (let k = 0; k < 5 && boss(); k++) AB.hurtFoe(a, boss(), boss().max * 90, ev, { self: k > 0 }); a.finish = fin; for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
-  step(a, ST.RISES.quiet + ST.RISES.ends + 0.3, clean); const s = a.place.stair; assert.equal(s.st, "up"); Object.assign(m, { x: s.x, y: s.y + 24 }); step(a, 0.2, clean);
+  step(a, ST.RISES.quiet + ST.timesOf(id).ends + 0.3, clean); const s = a.place.stair; assert.equal(s.st, "up"); Object.assign(m, { x: s.x, y: s.y + 24 }); step(a, 0.2, clean);
   AB.input(a, { goTo: { x: s.x, y: s.top - 30 } }); step(a, 14, clean); assert.equal(a.place.state, "road");
 });
 test("the rooms' own floors are really laid, not today's tiles", () => {

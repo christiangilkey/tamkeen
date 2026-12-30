@@ -1169,6 +1169,7 @@ export function skip(a) {
   const p = a.place;
   if (p && p.walks && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, p.sea.ends); return true; } // (prototype tide_walk: also the first time)
   if (p && p.breach && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, opensIn(a)); return true; }
+  if (p && p.stair && p.stair.st === "rises") { if (p.stair.t >= ICE.TAP_S) p.stair.skip = true; return !!p.stair.skip; } // (the way out opens: also the first time)
   if (!p || !p.seen) return false;
   if (p.state === "open" && !p.ready) { p.o = Math.max(p.o, STEPS[p.row.enter].s); return true; } // (the opening alone: one still steps in oneself)
   if (p.state !== "enter") return false;
@@ -1569,7 +1570,7 @@ function raise(a, events) {
   const reach = (cells) => { const off = new Set(cells.map(([x, y]) => y * cols + x)), got = reachable(cols, map.rows, T, (x, y) => !off.has(Math.floor(y / T) * cols + Math.floor(x / T)) && a.ground.canStand(map, x, y, walker), m); return (x, y) => !!got[y * cols + x]; };
   const s = p.arena.hall ? ICE.stands(down(p.arena.hall, p.ya), p.row.out.exit) : ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach, look: p.row.out.exit });
   if (!s) { if (hot) harden(a, hot, exit); p.stair = null; openGate(a); events.push(repaint(m)); oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
-  p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99, saw: { x: from.x, y: from.y }, ...(hot ? { hot, from } : {}) };
+  p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.timesOf(s.look).ends : 0, at: a.inst.time, on: false, said: -99, saw: { x: from.x, y: from.y }, ...(hot ? { hot, from } : {}) };
   const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, exit.lays]);
   p.stair.wet = wet;
   if (p.stair.st === "up") layGround(a, events); // (else once the steps lie over it: its snow would show before them)
@@ -1622,12 +1623,13 @@ function stairTick(a, h, events, api) {
     return true;
   }
   if (s.st === "rises") {
-    const was = s.t; s.t += h;
-    if (ICE.shapeOf(s).there) { const n = EXITS[p.row.out.exit].art.hall.stages.length - 1; for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
+    const R = ICE.timesOf(s.look), was = s.t; s.t = s.skip ? R.ends : s.t + h;
+    if (s.skip) { /* (a tap: straight to its end, without all its thuds at once) */ }
+    else if (ICE.shapeOf(s).there) { const n = EXITS[p.row.out.exit].art.hall.stages.length - 1; for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n, R); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
     else for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
-    if (was < ICE.RISES.roof && s.t >= ICE.RISES.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
-    if (was < ICE.RISES.glint && s.t >= ICE.RISES.glint) events.push({ kind: "place-glint", x: s.x, y: s.top });
-    if (s.t < ICE.RISES.ends) return true;
+    if (was < R.roof && s.t >= R.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
+    if (was < R.glint && s.t >= R.glint && !s.skip) events.push({ kind: "place-glint", x: s.x, y: s.top });
+    if (s.t < R.ends) return true;
     s.st = "up"; s.at = a.inst.time; layGround(a, events);
     events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
     return false;
@@ -1650,7 +1652,7 @@ export function settled(a) {
   if (s && s.n && !(Math.abs(ICE.tall(s) - (s.y - s.top)) < 0.5)) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
     a.things = a.things.filter((t) => !/_stairs$/.test(t.look || "")); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
   }
-  if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }
+  if (s && s.st === "rises") { s.st = "up"; s.t = ICE.timesOf(s.look).ends; s.at = -9; layGround(a, []); }
 }
 /** Seconds the ground has been cooling. */
 const cooledFor = (s) => (s.st === "waits" ? s.t : s.st === "rises" ? ICE.RISES.quiet + s.t : 99);

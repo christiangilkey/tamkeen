@@ -9,7 +9,7 @@
 // What drifts, the spray, the shaft of light and the glint are code. Everything here is ground: whoever stands or climbs is in front.
 import { hallFiles } from "./bossplace-hall-draw.js";
 import { calm as still } from "./daylight-ui.js";
-import { RISES, beginsAt, outOf, stepAt, tall } from "./bossplace-stair.js";
+import { beginsAt, outOf, stepAt, tall, timesOf } from "./bossplace-stair.js";
 import { EXITS } from "./bossplace-exits.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
@@ -32,7 +32,7 @@ export const stepTop = (s, k) => { const q = stepAt(s, k); return s.y - q.low - 
 /** `s`: view().adv.place.stair, `look` its row of EXITS. */
 export function drawStairs(g, s, now, want, adv = null) {
   const { art: A, look: L } = EXITS[s.look || "ice"], pic = (n) => want(fileOf(n));
-  const calm = still(), t = s.st === "up" ? RISES.ends : s.t, x = R(s.x), fade = calm && s.st === "up" ? clamp((s.now - s.at) / RISES.fade) : 1;
+  const RISES = timesOf(s.look), calm = still(), t = s.st === "up" ? RISES.ends : s.t, x = R(s.x), fade = calm && s.st === "up" ? clamp((s.now - s.at) / RISES.fade) : 1;
   g.save(); g.globalAlpha *= fade;
   const open = clamp((t - RISES.roof) / 0.3), day = clamp((t - RISES.roof) / 0.4), cracks = clamp((t - RISES.cracks) / (RISES.roof - RISES.cracks));
   // cracks run over the wall before it breaks
@@ -70,7 +70,7 @@ export function drawStairs(g, s, now, want, adv = null) {
 }
 /** A stair that is one drawing: each step, with what stands beside it, comes up behind its own lower edge, the ones in front over it. */
 function whole(g, s, x, t, pic, A) {
-  const x0 = x - A.at[0], y0 = R(s.y) - A.at[1], heap = pic(A.foot);
+  const RISES = timesOf(s.look), x0 = x - A.at[0], y0 = R(s.y) - A.at[1], heap = pic(A.foot);
   for (let k = s.n - 1; k >= 0; k--) {
     const v = clamp((t - beginsAt(k, s.n)) / RISES.each), im = v > 0 && pic(A.steps[k]); if (!im) continue;
     const [a, z] = A.rows[k], off = R((z - a) * (1 - v) * (1 - v)), h = z - a - off; // (all of its own height, and never past its place: no gap under it)
@@ -99,7 +99,7 @@ function shaft(g, s, x, day, L) {
 }
 /** What flies about while they rise: pieces of roof, spray and snow at every step, the glint on the last. */
 function falls(g, s, t, x, pic, A, L) {
-  const bits = [1, 2, 3, 4].map((k) => pic(A.chunk + k));
+  const RISES = timesOf(s.look), bits = [1, 2, 3, 4].map((k) => pic(A.chunk + k));
   for (let i = 0; i < (L.clean ? 0 : 9); i++) { // the roof comes down
     const at = RISES.roof + (roll(i, 5) % 100) / 400, u = t - at;
     if (u < 0) continue;

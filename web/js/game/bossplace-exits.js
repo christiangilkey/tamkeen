@@ -77,6 +77,8 @@ EXITS.names = {
 /** The Nasnas's shore: the feet of a broken arch in the fog. Beaten, it grows together, the fog turns to dawn and a causeway of planks
  * leads out over the water: a flat way, nothing to step up on (`lift` 0). */
 EXITS.marsh = {
+  // fog off, stone upon stone, the keystone lets the sun in (`roof`), light over the land (`lit` s), the planks, back to the creature
+  times: { first: 0.35, last: 0.9, from: 0.9, roof: 2.7, lit: 0.8, glint: 2.75, back: 3.75, ends: 4.4 },
   on: "nasnasHall", mark: "marsh_stairs", lays: "grass", shape: { wide: 3, half: 24, edges: [0, 15, 30, 45, 60, 75, 90], n: 6, door: 80, flank: 1, narrow: 42, across: 66, lift: 0, there: true },
   art: { chunk: "crater_chunk_", hall: { w: 544, h: 240, at: [264, 240], stages: ["marsh_wall_shut", "marsh_wall_1", "marsh_wall_2", "marsh_wall_3", "marsh_wall_open"], fade: true, joins: [{ name: "marsh_snag", at: [120, 32] }, { name: "marsh_snag", at: [376, 32] }],
     ground: { at: [-416, 0], pieces: [{ name: "marsh_ground", at: [0, 0], w: 832, h: 464 }] } } },

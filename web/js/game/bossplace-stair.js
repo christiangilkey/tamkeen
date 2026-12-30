@@ -23,6 +23,16 @@ import { drawnIn, sizeAt } from "./way-depth.js";
 const T = 16;
 /** Seconds: the quiet before; then from the scene's start: the first step, the last one, the wall cracks and breaks (`roof`), the glint, its end. */
 export const RISES = { quiet: 1.4, first: 0.4, last: 1.75, each: 0.26, cracks: 1.6, roof: 2.15, glint: 2.6, back: 2.95, ends: 3.5, fade: 0.6 };
+/** A wall drawn in many pictures opens as one flowing scene, a little longer. */
+export const FLOW = { last: 1.1, from: 0.9, roof: 3, glint: 3.2, back: 3.55, ends: 4.2 };
+/** The seconds of one place's scene: its row's own `times` (bossplace-exits.js), else FLOW for a wall of eight pictures or more, else RISES. */
+const times = {};
+export function timesOf(look) {
+  const k = look || "ice"; if (times[k]) return times[k]; const E = EXITS[k] || EXITS.ice, H = E.art.hall;
+  return (times[k] = { ...RISES, ...(H && H.stages.length >= 8 ? FLOW : {}), ...(E.times || {}) });
+}
+/** From so many seconds on a tap goes straight to its end (not at once: the last blow's own taps are still coming). */
+export const TAP_S = 1;
 /** Its shape: `step` px a step is deep in the picture (a tile: the steps are real floor); `half` the stair's width; `top` px from
  * the room's first row to the top step's back edge, where the opening `door` px high stands on it; `rows` those its foot may be
  * in: eight steps, or nine (`more` further down, only when no other place will do); `wide` tiles; `side` tiles off the room's
@@ -65,7 +75,7 @@ export function plan({ spot, mid, y0, clear = [], free, reach, look = "ice" }) {
   return null;
 }
 /** When picture `k` (1 ..) of the `n` a wall opens in shows, `there`: its steps stand there from the start. The last: it is open. */
-export const stageAt = (k, n) => RISES.first + 0.5 + ((RISES.roof - RISES.first - 0.5) * (k - 1)) / Math.max(1, n - 1);
+export const stageAt = (k, n, R = RISES) => { const from = R.from || R.first + 0.5; return from + ((R.roof - from) * (k - 1)) / Math.max(1, n - 1); };
 /** One that has its place in the room's back wall (bossplace-hall-draw.js): `at` is the middle of its foot. */
 export function stands(at, look) { const S = shapeOf({ look }); return { look, x: at.x, y: at.y, top: at.y - S.edges[S.n], n: S.n }; }
 /** The tiles of the steps and of the first bit of floor in the opening, walkable whatever lies under them (snow, or the lake's edge). */
@@ -146,7 +156,7 @@ export function fallEye(f, me) {
 /** What the picture keeps to while they rise: from the creature to the foot, up with the steps, the opening, back to the creature. */
 export function eye(s, me) {
   if (s.st !== "rises") return null;
-  const t = s.t, foot = { x: s.x, y: s.y - 60 }, top = { x: s.x, y: s.top + 28 }, mix = (p, q, k) => { const u = clamp01(k), e = u * u * (3 - 2 * u); return { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }; };
+  const RISES = timesOf(s.look), t = s.t, foot = { x: s.x, y: s.y - 60 }, top = { x: s.x, y: s.top + 28 }, mix = (p, q, k) => { const u = clamp01(k), e = u * u * (3 - 2 * u); return { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }; };
   if (t < RISES.first) return mix(s.saw ? { x: s.saw.x, y: s.saw.y - 16 } : me, foot, t / RISES.first); // (from where he fell)
   if (t < RISES.back) return mix(foot, top, (t - RISES.first) / (RISES.last - RISES.first));
   return mix(top, me, (t - RISES.back) / (RISES.ends - RISES.back));

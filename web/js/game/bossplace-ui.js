@@ -71,7 +71,7 @@ export function skipper(a) {
   const pad = () => { try { for (const p of pads()) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
   return {
     tick() {
-      const want = !!a.place && (a.place.state === "enter" || (a.place.state === "open" && !a.place.ready)) && (a.place.seen || ((a.place.walks || a.place.breach) && a.place.state === "open"));
+      const rises = !!a.place && !!a.place.stair && a.place.stair.st === "rises" && a.place.stair.t >= 1, want = rises || !!a.place && (a.place.state === "enter" || (a.place.state === "open" && !a.place.ready)) && (a.place.seen || ((a.place.walks || a.place.breach) && a.place.state === "open"));
       if (!want) { off(); was = true; return; }
       if (!on) { on = true; addEventListener("pointerdown", go, true); addEventListener("keydown", key, true); }
       const down = pad();
