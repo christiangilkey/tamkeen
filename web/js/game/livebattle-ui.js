@@ -997,7 +997,6 @@ export function runLiveBattle(setup, vocab) {
     drawThings(now, ox, oy, seen);
     if (AIR && !(v.adv && v.adv.place && v.adv.place.noAir)) AIR.draw(now, calm()); // (prototype adv_boss_places: none of the area's weather inside a lamp, or on the road after)
     if (ADVDRAW && v.adv) v.adv.cardBox = SHOWS && SHOWS.on() && SHOWS.box() ? { ...SHOWS.box(), view: { x: ox, y: oy, w: viewport.w } } : null; // (what a boss writes over your creature keeps clear of its small card)
-    if (ADVDRAW && v.adv && v.adv.phase === "cleared") v.mapBox = miniBox(now); // (the signs over the ways out keep clear of the little map)
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);

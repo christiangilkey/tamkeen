@@ -8,7 +8,7 @@
 // stand-in until the asset chat draws them (game/adventure-areas-art-brief.md). Nothing is drawn once a secret is open
 // except its lit markers; what it held (a satchel) is the engine's own.
 import { calm } from "./daylight-ui.js";
-import { sealFrame } from "./advsigns.js";
+import { drawPost, sealFrame } from "./advsigns.js";
 import { AREA_PROPS } from "./advareas.js";
 import { CHEST_DRAW } from "./advchests-draw.js";
 import { RUNES, drawRune } from "./newprops.js";
@@ -250,7 +250,7 @@ const sealedDoor = {
 /** A road on, standing in the world where the guardian fell (the owner's decision 15 B, 2026-12-12; advbattle.js
  * roadsRise): the door screen's arch (things/door_arch.png: rises once 0-2, its idle loop 3-5, swallowing the player
  * 6-7), a road under fog (door_fog.png: 0-3 a loop, 4-5), or a fog portal's road (portal.png, 32 x 48, a loop), with a
- * soft glow in the road's light behind it (its sign: advsigns.js). Less motion asked for: one still frame each. */
+ * soft glow in the road's light behind it, and a signpost with the zone's picture beside an arch (advsigns.js). Less motion asked for: one still frame each. */
 const LIGHT = { tide: "#4d9be6", grove: "#1ebc73", ember: "#fb6b1d", spark: "#f9c22b", stone: "#8fd3ff", dusk: "#a884f3" };
 const born = new Map(), entered = new Map(); // (when each road was first seen, and first seen taken: drawing only)
 const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
@@ -284,6 +284,7 @@ const road = {
         g.fillStyle = C.dark; g.fillRect(x - 18, y - 48, 36, 56);
         g.fillStyle = kind === "fog" ? rgba(C.chalk, 0.7) : light; g.fillRect(x - 11, y - 40, 22, 48);
       }
+      if (kind === "arch" && !t.open) drawPost(g, x + 34, y + 6, d, want);
     }
   },
 };

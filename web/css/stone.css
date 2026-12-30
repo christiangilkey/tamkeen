@@ -116,6 +116,7 @@
 .live-wrap.stone.stone.stone > .adv-act > span { display: block; max-width: 100%; line-height: 1.1; }
 .live-wrap.stone.stone.stone > .adv-act .adv-i { height: 10px; background-position: 0 -1px; vertical-align: -1px; }
 .live-wrap.stone.stone.stone > .adv-act > .adv-price { font-size: .86em; margin-top: calc(0px - var(--s-4)); } /* (both lines clear of the face's lit edge and its foot) */
+.live-wrap.stone.stone.stone > .adv-act .adv-word.ar { font-family: var(--ar-font); font-weight: 700; line-height: 1; } /* (a way's word: advsigns.js wayWords) */
 .live-wrap.stone.stone.stone > .adv-act.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone > .adv-act.wrap { white-space: normal; line-height: 1; }
 .live-wrap.stone.stone.stone > .adv-act::after { content: ""; position: absolute; inset: -6px 0; }
