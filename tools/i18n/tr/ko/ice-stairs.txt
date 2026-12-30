@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	{0}: 아직 여기서 도움을 기다려요.
+2ed33f10	아직 여기에 상자가 있어요.
+1d642785	아직 여기에 떨어진 것이 있어요.
+4e9da264	아직 여기에 글자가 떨어져 있어요.
+6eed750c	계단을 올라 햇빛 속으로 나가세요.

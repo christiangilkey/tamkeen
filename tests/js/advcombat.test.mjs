@@ -118,8 +118,7 @@ test("the finishing move: one card, whatever the cooldowns, the world still, rig
     const t = a.inst.time;
     for (let i = 0; i < 300; i++) AB.step(a, 1 / 30);
     assert.equal(a.inst.time, t, "the world holds still while it is read");
-    assert.ok(AB.cardAnswer(a, { remembered, ms: 300 }).some((e) => e.kind === "card-fast") && a.inst.quiz, "too quick doesn't count");
-    const ans = AB.cardAnswer(a, { remembered, ms: 2500 });
+    const ans = AB.cardAnswer(a, { remembered, ms: remembered ? 2500 : 40 }); // (however quick)
     assert.ok(ans.some((e) => e.kind === "card-answer"));
     assert.equal(a.inst.answers.cards, 1);
     const end = run(a, 1.2);

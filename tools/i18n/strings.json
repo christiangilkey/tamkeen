@@ -23135,18 +23135,13 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "e792a853",
-  "k": "Switch your words?",
+  "id": "d292b32c",
+  "k": "Change words",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
   "id": "7cee4ab5",
   "k": "Stop for now",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "2906e650",
-  "k": "Too quick to count: take a moment with each card.",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -23157,16 +23152,6 @@
  {
   "id": "a644ec5d",
   "k": "Your words couldn't be loaded. Try again in a moment.",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "0dca7b14",
-  "k": "Loading your words…",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "0b2abc27",
-  "k": "Keep these words",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -28155,6 +28140,11 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "0dca7b14",
+  "k": "Loading your words…",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "65d2defc",
   "k": "Battles and fishing both ask these words.",
   "f": "web/js/game/battle-ui.js"
@@ -30875,6 +30865,26 @@
   "f": "web/js/game/bossplace-ui.js"
  },
  {
+  "id": "2942fea9",
+  "k": "{0} is still waiting for help here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "2ed33f10",
+  "k": "There is still a chest here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "1d642785",
+  "k": "There is still something lying here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "4e9da264",
+  "k": "There are still letters lying here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
   "id": "0fdfdec0",
   "k": "Rested. Everyone feels better.",
   "f": "web/js/game/bossplace-ui.js"
@@ -32072,6 +32082,11 @@
  {
   "id": "da2e91a5",
   "k": "Climb the snow",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6eed750c",
+  "k": "Climb the stairs into the daylight.",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -38222,11 +38237,6 @@
  {
   "id": "068e173d",
   "k": "A Legendary or better fights back: one or two more right answers in a row to land it. If it breaks free it stays in that pond all day, and the next fish you hook there is it.",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "22fa76d4",
-  "k": "An answer given too fast to have been read lands a Common fish at most.",
   "f": "web/js/game/fishscreen.js"
  },
  {
@@ -50920,11 +50930,6 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "7e6e65f7",
-  "k": "All words",
-  "f": "web/js/pages/review.js"
- },
- {
   "id": "d9e3909a",
   "k": "No words yet",
   "f": "web/js/pages/review.js"
@@ -51827,6 +51832,11 @@
  {
   "id": "639b9d4f",
   "k": "The words in it are kept.",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "7e6e65f7",
+  "k": "All words",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -54037,6 +54047,11 @@
  {
   "id": "d9da27af",
   "k": "All cards done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0b2abc27",
+  "k": "Keep these words",
   "f": "web/js/review/finishcard.js"
  },
  {

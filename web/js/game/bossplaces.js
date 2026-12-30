@@ -43,6 +43,8 @@ import { registerGround, registerProps, AREA_PROPS, GROUND } from "./advareas.js
 import { inKeep } from "./advstairs.js";
 import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
+import { WATERY } from "./battlemap.js";
+import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
 import * as CW from "./advcrew.js";
 import { KIND } from "./advcanyon.js";
 
@@ -332,7 +334,7 @@ Object.assign(PLACES, {
     },
     enter: "icefall", hail: RISE.up,
     arena: { room: "ice_lake", rows: 30, name: "The lake under the ice", light: "dim", ambient: [150, 172, 205], air: false, still: { tide: "gone", t: 0 } },
-    out: { look: "roof_hole", say: "The roof has broken in. Climb the snow, up into the daylight.", button: "Climb the snow", dark: "#c7dcd0" },
+    out: { look: "roof_hole", say: "The roof has broken in. Climb the snow, up into the daylight.", button: "Climb the snow", dark: "#c7dcd0", stair: "Climb the stairs into the daylight." },
     road: { room: "pass_road", rows: 24, from: "snow_hole", name: "Over the pass", hour: 13, say: "Daylight. Two ways on.", sayOne: "Daylight. The road goes on." },
   },
 });
@@ -1055,7 +1057,7 @@ function block(a, way, n) {
 /** The last card answered: the way in gives. It waits for the cards to be off the screen (tick). */
 export function arm(a) { a.place.state = "armed"; a.place.t = 0; return [{ kind: "place-armed", boss: a.place.boss }]; }
 /** Whether the world stands still for the way in or the climb. */
-export const holding = (a) => !!a.place && (a.place.state === "enter" || a.place.state === "climb" || (a.place.state === "open" && !a.place.ready));
+export const holding = (a) => !!a.place && ((a.place.stair && a.place.stair.st === "rises") || a.place.state === "enter" || a.place.state === "climb" || (a.place.state === "open" && !a.place.ready));
 /** Whether the way in stands open and waits for the player. */
 export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !(a.place.row.enter === "fall" && !a.place.broke);
 /** Whether the boss is called but not met: the area above is still the player's to walk. */
@@ -1284,10 +1286,13 @@ export function tick(a, h, events, api) {
   }
   if (p.state === "arena" && p.arena.rubs) rubOut(a, events);
   if (p.state === "arena" && p.row.arena.closes && p.arena.rings) seaIn(a, events);
+  if (p.state === "won" && p.stair) return stairTick(a, h, events, api);
   if (p.state === "climb") {
+    const C = p.stair && p.stair.go ? ICE.climbS(p.stair) : CLIMB;
     p.t += h;
-    if (!p.down && p.t >= CLIMB.mid) { p.down = true; comeOut(a, api, events); }
-    if (p.t < CLIMB.end) return true;
+    if (C !== CLIMB && !p.down) { const q = ICE.climbAt(p.stair, p.stair.go, p.t); m.x = q.x; m.y = q.y; } // (up the steps, into the light)
+    if (!p.down && p.t >= C.mid) { p.down = true; comeOut(a, api, events); }
+    if (p.t < C.end) return true;
     p.state = "road";
     events.push(...p.later.splice(0));
     return true;
@@ -1343,7 +1348,8 @@ export function won(a, doors, sealed, f, events) {
   pave(a.map, p.road, p.yr, n, a.ground);
   a.sealedShown = !!sealed;
   a.roadsUp = true;
-  a.things.push({ id: ++a.seq, kind: "way_out", look: p.row.out.look, ...down(p.arena.out, p.ya), from: { x: f.x, y: f.y }, at: a.inst.time });
+  if (p.row.out.stair && a.iceStairs) p.stair = { st: "waits", t: 0, from: { x: f.x, y: f.y } }; // (prototype ice_stairs: after a quiet moment a staircase rises, stairTick)
+  else oldWayOut(a, f);
   events.push({ kind: "place-won", boss: p.boss, x: f.x, y: f.y }, repaint(f)); // (the second: for the road, now that it is known how many ways it forks)
   openGate(a);
   if (p.arena.rubs) redraw(a, f);
@@ -1354,6 +1360,76 @@ export function won(a, doors, sealed, f, events) {
   if (p.row.arena.calm) a.hazard = null; // (the sky's own dangers don't come in after him)
   return true;
 }
+/** The way out as a picture with a button beside it. */
+function oldWayOut(a, f) { const p = a.place; a.things.push({ id: ++a.seq, kind: "way_out", look: p.row.out.look, ...down(p.arena.out, p.ya), from: { x: f.x, y: f.y }, at: a.inst.time }); }
+
+// ---------- the staircase out of the lake (prototype ice_stairs; bossplace-stair.js has its rules) ----------
+/** Its place is chosen and the ground made ready; the scene begins. */
+function raise(a, events) {
+  const p = a.place, map = a.map, cols = map.cols, m = me(a), from = p.stair.from;
+  const free = (x, y) => !(map.propTiles && map.propTiles[y * cols + x]) && !WATERY.has(map.tiles[y * cols + x]) && a.ground.canStand(map, x * T + 8, y * T + 8, walker);
+  const reach = (cells) => { const off = new Set(cells.map(([x, y]) => y * cols + x)), got = reachable(cols, map.rows, T, (x, y) => !off.has(Math.floor(y / T) * cols + Math.floor(x / T)) && a.ground.canStand(map, x, y, walker), m); return (x, y) => !!got[y * cols + x]; };
+  const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach });
+  if (!s) { p.stair = null; oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
+  p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99 };
+  const line = s.y / T - ICE.straight(s), over = ICE.shut(s).filter(([, y]) => y === line - 1 || y === line - 2); // (the light takes it over these two rows: no water there either)
+  const wet = [...ICE.walked(s), ...over].filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, "snow"]);
+  if (wet.length) { change(a, wet); events.push(repaint(m)); }
+  map.propTiles = map.propTiles.slice();
+  for (const [x, y] of ICE.walked(s)) map.propTiles[y * cols + x] = null;
+  for (const [x, y] of ICE.shut(s)) if (!map.propTiles[y * cols + x]) map.propTiles[y * cols + x] = "pillar"; // (nothing is drawn for it but the stair)
+  let k = 0;
+  for (const d of [...a.drops, ...a.things]) if (!d.gone && ICE.under(s, d, 2)) { d.x = s.x + (((k % 5) - 2) * 15); d.y = s.y + 14 + Math.floor(k / 5) * 10; k += 1; } // (what lay there lies before its foot now)
+  a.things.push({ id: ++a.seq, kind: "way_out", look: "ice_stairs", x: s.x, y: s.y - 4, from, at: a.inst.time });
+  if (p.stair.st === "up") events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
+  else events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
+}
+/** What is worth having and still lies in his room: "letters", "chest", or a Muffle's id. */
+function leftHere(a) {
+  const p = a.place, here = (q) => q.y > p.ya * T && q.y < (p.ya + p.row.arena.rows) * T;
+  const muffle = a.things.find((t) => CW.isCrew(t) && !t.done && !t.hidden && here(t));
+  if (muffle) return { muffle: muffle.who };
+  if (a.things.some((t) => ["satchel", "big", "vault", "cart", "shrine"].includes(t.kind) && !t.open && !t.gone && !t.hidden && here(t))) return { what: "chest" };
+  return a.drops.some((d) => !d.gone && (d.kind === "letters" || d.kind === "item") && here(d)) ? { what: a.drops.some((d) => !d.gone && d.kind === "item" && here(d)) ? "item" : "letters" } : null;
+}
+/** true while the world stands still for it. */
+function stairTick(a, h, events, api) {
+  const p = a.place, s = p.stair, m = me(a);
+  if (s.st === "waits") {
+    s.t += h;
+    if (s.t < ICE.RISES.quiet || a.seal || a.picking || a.jump || a.finishing || (a.inst.quiz && !a.over) || !m || m.fainted) return false;
+    raise(a, events);
+    if (!holding(a)) return false;
+    api.halt();
+    return true;
+  }
+  if (s.st === "rises") {
+    const was = s.t; s.t += h;
+    for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
+    if (was < ICE.RISES.glint && s.t >= ICE.RISES.glint) events.push({ kind: "place-glint", x: s.x, y: s.top });
+    if (s.t < ICE.RISES.ends) return true;
+    s.st = "up"; s.at = a.inst.time;
+    events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
+    return false;
+  }
+  if (!m || m.fainted || a.jump || a.over || a.seal || a.picking || a.inst.quiz) return false;
+  const on = ICE.stepOf(s, m) >= 0;
+  if (on && !s.on && a.inst.time - s.said > 6) { const left = leftHere(a); if (left) { s.said = a.inst.time; events.push({ kind: "place-left", ...left }); } }
+  s.on = on;
+  if (!ICE.begins(s, m)) return false;
+  s.go = { x: m.x, y: m.y }; p.state = "climb"; p.t = 0; p.down = false;
+  api.halt();
+  events.push({ kind: "place-climb", boss: p.boss });
+  return true;
+}
+/** A saved run is put back: a staircase that was rising stands. */
+export function settled(a) { const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
+/** A tap on the staircase walks up it. */
+export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
+/** Whether the creature is on its steps (a little slower there), and how high it is shown. */
+export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!s && s.st === "up" && !a.place.down && ICE.stepOf(s, m) >= 0; };
+export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) : 0);
+
 function comeOut(a, api, events) {
   const p = a.place, doors = p.doors, sealed = p.sealed, n = doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
   gather(a, api, p.later, true); // (all that lies in his room)
@@ -1371,7 +1447,7 @@ function comeOut(a, api, events) {
 // ---------- what stands there ----------
 const KINDS = { way_out: "climb", rest_fire: "rest", road_hole: null, shop_place: null };
 export const isOurs = (t) => !!t && Object.hasOwn(KINDS, t.kind);
-export const usable = (a, t) => (t.kind === "way_out" ? !!a.place && a.place.state === "won" : t.kind === "rest_fire" ? !!a.place && a.place.state === "road" && !a.place.rested : false);
+export const usable = (a, t) => (t.kind === "way_out" ? !!a.place && a.place.state === "won" && !a.place.stair : t.kind === "rest_fire" ? !!a.place && a.place.state === "road" && !a.place.rested : false);
 /** What the button offers there (advbattle.js nearThing). */
 export const nearOf = (a, t) => ({ thing: t.id, kind: t.way ? "enter" : KINDS[t.kind], letters: 0, cards: 0, can: true, why: null });
 /** The button pressed there: up the way out, or a rest at the fire. */
@@ -1393,7 +1469,7 @@ export function view(a) {
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
   return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
-    dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
+    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },

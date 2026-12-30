@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	{0} ainda espera ajuda aqui.
+2ed33f10	Ainda há um baú aqui.
+1d642785	Ainda há algo no chão aqui.
+4e9da264	Ainda há letras no chão aqui.
+6eed750c	Suba a escada até a luz do dia.

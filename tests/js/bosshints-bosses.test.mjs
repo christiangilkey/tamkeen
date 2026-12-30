@@ -139,7 +139,7 @@ const ANSWER = {
 };
 test("the Word Collector: every trick has its steps, the second says whose it is, and doing what the third says sends words home and is never told", () => {
   for (const id of Object.keys(TRICKS)) {
-    const G = open("word_collector", 3, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let at = 0;
+    const G = open("word_collector", 4, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let at = 0;
     play(G, 60, (t, ev) => {
       const f = G.f, s = f.adv; if (!s || !s.tricks.length) return; if (s.tricks[0] !== id) { s.tricks = [id, id, id]; for (const j of s.jars) j.trick = id; } f.hp = f.max;
       if (!s.trick) { go(G, (x, y) => far({ x, y }, f) < 80 && far({ x, y }, f) > 40, f, 45); return; }
@@ -236,5 +236,14 @@ test("El Testigo: never read to, one is told where the words are; read to, right
       play(R, 90, () => { const f = R.f; if (!f.adv || f.leave || f.adv.bowed) return; if (!second && R.H.state.part) return true; if (second && f.adv.wakeAt != null && !reads) f.hp = f.max * 0.4; if (writing(R) && !R.a.seal && f.show.pose !== "listen" && (!second || writing(R).hand)) { const u = HINTS.stone_witness.use(R.a, f, R.me())[0]; if (u && Math.hypot(u.x - writing(R).x, u.y - writing(R).y) < 2) lit++; if (writing(R).hand) hands++; if (readOut(R, reads % 2 === 0)) reads++; } else if (second && f.show.still && f.show.still.length >= 2 && !writing(R)) go(R, (x, y) => { const d = far({ x, y }, f); return d > 45 && d < 80 && y > f.y; }, f, 46); });
       assert.ok(reads >= 2 && lit >= 2 && R.f.adv.reads === reads, `${reads} ${lit} ${R.f.adv.reads}`); if (second) assert.ok(hands >= 1); alone(R);
     }
+  }
+});
+
+test("a guardian's first frame, before its own first step has given it anything to remember: no hint row trips over it", () => {
+  for (const boss of Object.values(GUARDIANS).map((g) => g.boss)) {
+    if (!HINTS[boss]) continue;
+    const G = open(boss, 1), was = G.f.adv; G.f.show ||= {}; G.f.adv = undefined;
+    assert.doesNotThrow(() => G.H.hear([{ kind: "foe-hit", foe: G.f.id }, { kind: "hit", target: "me", foe: G.f.id, move: "x", dmg: 1 }]), boss);
+    G.f.adv = was;
   }
 });

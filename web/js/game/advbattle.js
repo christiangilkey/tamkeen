@@ -42,6 +42,7 @@ import * as HG from "./advheight.js";
 import * as RT from "./advroute.js";
 import * as FL from "./advfloors.js";
 import * as SW from "./advstairs.js";
+import * as HS from "./advhillstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
@@ -64,6 +65,7 @@ import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
+import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -158,7 +160,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -184,7 +186,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
   if (newArt && !laid && !map) ownGrounds(shared, area, ground); // (the plot's fence and the islet's water, in the area's own)
-  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area], HG.CLIFF_SET[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
+  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area], HG.CLIFF_SET[area], !!hillStairs) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
@@ -209,6 +211,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.iceStairs = !!iceStairs; // (prototype ice_stairs: a staircase rises out of the lake under High pass, bossplace-stair.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
   a.echoes = !!echoes; // (prototype adv_echo_bat: the Echo bat hears the attacks of the card fights too)
@@ -229,6 +232,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
   if (walkStairs && a.floors && SW.WALK_AREAS.has(area)) a.floors.flights = []; // (prototype walk_stairs: stairs that are part of the building, walked step by step; advstairs.js)
   a.high = hills || (laid && shared.high) || null; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
+  a.hillStairs = hillStairs && hills && HS.stairsOf(hills).length ? HS.stairsOf(hills) : null; if (a.hillStairs) hills.stairs = a.hillStairs; // (prototype hill_stairs: the ways up a snow hill are stone stairs, advhillstairs.js)
   a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
   a.pits = laid && shared.canyon.pits.length ? PT.newPits(shared.canyon.pits) : null; // (Cíbola's sand pits, advpits.js; before anything is placed: nothing goes in a pit's reach)
@@ -259,8 +263,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || A.FIND_CARDS)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.near = near ? { guards: a.foes.length } : null; // (enemies come in round the player, as many as the run is far on and the player can handle: advnear.js; with the new foes, adv_foes_new)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
-  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
+  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))) && !(a.hillStairs && HS.nearStair(a.hillStairs, x, y)), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -688,7 +693,7 @@ function buildable(map, ground, soft = false) {
 /** The hills (prototype adv_high_ground; advheight.js layHigh) on the area's own copy of its map. What stood on a
  * tile that became cliff or ramp goes (and the ground just outside a ramp is cleared, to walk up to it); what stands
  * on a hill's top stays, so a hill keeps its trees. `set`: the cliff pictures its hills are drawn with. */
-function layHills(map, ground, plan, set = null) {
+function layHills(map, ground, plan, set = null, steps = false) {
   const st = map.starts && map.starts.me;
   if (!st || !map.cols || !map.tiles) return null;
   const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
@@ -709,7 +714,20 @@ function layHills(map, ground, plan, set = null) {
     if (high.ramp[i]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) breakIt(map, (tx + dx + 0.5) * T, (ty + dy + 0.5) * T);
   }
   if (Array.isArray(map.decals)) map.decals = map.decals.filter((d) => { const i = Math.floor(d.y / T) * map.cols + Math.floor(d.x / T); return before[i] === map.tiles[i] && !high.ramp[i]; });
+  if (steps) freeSteps(map, HS.stairsOf(high));
   return high;
+}
+/** (prototype hill_stairs) Nothing stands within two tiles of a stair's foot or head, and nothing tall just before it. */
+function freeSteps(map, stairs) {
+  const wide = (p) => p.w || 1, tallOne = (p) => { const d = battlemap.PROPS[p.adv] || battlemap.PROPS[p.id]; return !d || d.size[1] > 32; };
+  const inWay = (p) => { for (let k = 0; k < wide(p); k++) if (HS.inKeep(stairs, p.x + k, p.y, tallOne(p) ? HS.TALL - HS.CLEAR : 0)) return true; return false; };
+  const go = new Set((map.props || []).filter((p) => SW.loose(p) && inWay(p)));
+  if (go.size) {
+    map.props = map.props.filter((p) => !go.has(p)); map.propTiles = map.propTiles.slice();
+    if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((p) => ![...go].some((q) => q.x === p.x && q.y === p.y));
+    for (const p of go) for (let k = 0; k < wide(p); k++) map.propTiles[p.y * map.cols + p.x + k] = null;
+  }
+  if (Array.isArray(map.decals)) map.decals = map.decals.filter((d) => !HS.nearStair(stairs, d.x, d.y));
 }
 /** The jump's test spots (prototype adv_jump; advjump.js laySpots) on the area's own copy of its map: only plain, dry
  * ground is built on; a bush, a rock or a tree in the way goes (what a shot would break, never a landmark or a
@@ -764,6 +782,7 @@ function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30
     const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * ((a.map.canyon ? a.map.floors[0].rows * battlemap.TILE : a.place ? a.place.h0 : a.height) - 48) }; // (a laid-out area: outdoors, never in the band of rock over its insides)
     const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y, walker(type), { from, kept }) : p;
     if (!s || (!near && a.pits && PT.inPit(a.pits, s.x, s.y, 8))) continue; // (nothing is put in a sand pit's reach)
+    if (!near && a.hillStairs && HS.nearStair(a.hillStairs, s.x, s.y)) continue; // (nor at the foot or the head of a hill's stair)
     const d = dist(s, from);
     if (d >= min && d <= max) return s;
     if (near) return s;
@@ -1079,7 +1098,8 @@ function pickFoe(a, first = false) {
 function spawn(a, kind, start = false, place = null, elite = null) {
   const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
-  let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
+  const early = start && !place && a.near ? NR.startSpot(a, a.foes.length - a.near.guards, a.inst.starts.me, nearApi(a)) : null; // (enemies nearer the player, advnear.js)
+  let at = place || early || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
   if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
@@ -1647,7 +1667,7 @@ function beaten(a, f, events) {
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
-  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
+  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1) * (a.near && !f.guardian ? NR.LETTERS : 1)));
   const free = a.finish && CB.isThing(info); // (prototype adv_finishers: a thing broken by free attacks pays nothing)
   const bits = free ? 0 : Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
@@ -2025,6 +2045,7 @@ export function input(a, cmd = {}) {
   // walking (a tap or drag elsewhere, the keys, the stick) lets it go again
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
   if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
+  if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
   if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
@@ -2324,12 +2345,12 @@ export const COUNTER = { mode: "warning" };
 export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk: 0.6 }, sure: { hp: 0.5, atk: 0.3, guardHp: 0.4, guardAtk: 0.22 } };
 /** One real card answered in a card fight ({remembered, ms} from the reviewer): the move lands at full strength either
  * way (the grade only goes to the card scheduler), Glyph chalk draws for every card, then the foe answers (COUNTER).
- * Under a second the answer doesn't count and the move waits for the next card. */
+ * Every answer counts, however quick. */
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
-  if (a.bossIdeas && Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) wrote(a, ans.word); // (before the attack goes off: it carries the word)
+  if (a.bossIdeas) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -2345,9 +2366,8 @@ export function cardAnswer(a, ans = {}) {
 }
 /** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
  * the same; the last one asked sets the blow off. */
-function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
+function finishAnswer(a, { remembered = false } = {}) {
   const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
-  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
   a.fired.push(...CB.answered(a, statsOf)); // (told with the next step, which the arena draws, a card still open or not)
@@ -2464,7 +2484,6 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const full = A.sealAnswer(s, ans, now);
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
-  else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
@@ -2691,6 +2710,7 @@ export function step(a, dt) {
       if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
     }
     if (flightsOf(a) && !a.jump && SW.flightAt(a.floors.flights, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype walk_stairs: a little slower on steps; livebattle.js speedOf turned round, as above)
+    if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype ice_stairs: the same)
     if (a.hazard && HZ.hazardAt && !hazardFree(a, m)) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
@@ -2778,11 +2798,43 @@ function pickUp(a, h, events) {
   a.drops = a.drops.filter((d) => !d.gone);
 }
 
+/** On a hill's ramp or stair, or a tile from one: a narrow way, nobody comes in there. */
+const onRamp = (a, p) => [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]].some(([x, y]) => HG.rampAt(a.high, p.x + x, p.y + y));
+/** What advnear.js asks of the engine. */
+const nearApi = (a) => ({
+  most: MAX_FOES, floor: (p) => (a.floors ? floorOf(a, p) : 0),
+  stand: (x, y) => a.ground.canStand(a.map, x, y, walker("grove")),
+  room: (p) => p.x > 24 && p.y > 24 && p.x < a.width - 24 && p.y < (a.place ? a.place.h0 : a.height) - 24 && !(a.map.canyon && p.y > a.map.floors[0].rows * battlemap.TILE) && !(a.pits && PT.inPit(a.pits, p.x, p.y, 8)) && !onSteps(a, p)
+    && !(a.high && (!levelWith(a, me(a) || a.inst.starts.me, p) || onRamp(a, p))) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, p.x, p.y)),
+  may: (f) => { const i = statsOf(f) || {}, ro = FM.ROLES[i.role]; return !f.guard && !f.perch && !f.hidden && !f.of && !f.elite && !f.show && !i.rooted && !i.mini && !i.part && !i.byWall && !(ro && ro.idle) && f.id !== a.engaged && f.id !== a.picked; },
+});
+/** Who comes in round the player (advnear.js), paid from the director's points where it is a new one. The points come by
+ * how far the run is and what the player can handle, never by the clock (Chris, 2026-12-29). */
+function nearer(a, h) {
+  const m = me(a);
+  if (!m || m.fainted) return;
+  a.points = Math.min(40, a.points + h * NR.POINTS * NR.rateOf(a) * a.pace);
+  const c = NR.comeIn(a, m, h, nearApi(a));
+  a.run.hand = NR.handOf(a); // (it goes on into the next area)
+  if (!c) return;
+  let f = c.move;
+  if (!f) {
+    if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
+    const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
+    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
+    if (!f) return;
+    a.points -= cost; a.nextKind = null; a.nextElite = null;
+  }
+  if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
+  f.cameAt = a.inst.time; c.came();
+}
 /** The foe director (RoR2's): points every second, more as the fog thickens, spent on new foes while there is room. */
 function director(a, h) {
-  if (shielded(a) || a.phase !== "explore" || a.calm) return;
+  if (shielded(a) || a.calm || !(a.phase === "explore" || (a.near && a.phase === "guardian" && a.place && a.place.state === "open"))) return; // (the boss waits in his own place: a few still come where the player walks)
   const mf = a.floors ? floorOf(a, me(a)) : 0;
   if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
+  if (a.near) { nearer(a, h); return; }
   const awake = a.world ? WD.crowd(a, me(a)) : a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1) * a.pace; // (a quiet map fills up sooner; `pace`: the area's own, advareas.js, and the finishing moves')
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
@@ -2907,6 +2959,8 @@ export function view(a) {
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (flightsOf(a) && !PL.away(a)) stairsView(a, v);
+  if (a.hillStairs && !PL.away(a)) hillStairsView(a, v);
+  if (a.place && a.place.stair && v.me && !a.jump) { const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
     if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };
@@ -2919,6 +2973,14 @@ export function view(a) {
   v.over = a.over;
   v.won = a.won;
   return v;
+}
+/** (prototype hill_stairs) Whoever is on a hill's stair is shown on its step (`sortY`: where it is in the world). A
+ * warning stays on the ground it was laid on: its place is where it hurts, and one is lifted three px at most. */
+function hillStairsView(a, v) {
+  const S = a.hillStairs, lift = (o) => { const up = o && Number.isFinite(o.x) ? HS.heightAt(S, o) : 0; if (up) { if (o.sortY === undefined) o.sortY = o.y; o.y -= up; } };
+  if (!a.jump) lift(v.me);
+  if (v.foe && !v.foe.none) lift(v.foe);
+  for (const list of [v.adv.foes, v.adv.drops, v.adv.crew && v.adv.crew.list]) for (const o of list || []) lift(o);
 }
 /** How high a warning's picture lies, as it was when it was first seen (kept beside the zones, never in the save). */
 const zoneLift = new WeakMap();
@@ -2980,6 +3042,7 @@ export function settle(a, { hp = [], quiet = 3 } = {}) {
     freeMe(a, m);
     if (!feetFit(a, m, m.x, m.y) && a.ground.safeSpotNear) { const s = a.ground.safeSpotNear(a.map, left.x, left.y, walker("grove")); if (s) { m.x = s.x; m.y = s.y; freeMe(a, m); } }
   }
+  PL.settled(a); // (prototype ice_stairs)
   a.popUntil = a.inst.time + quiet;
   a.quietUntil = a.popUntil;
 }

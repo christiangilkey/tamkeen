@@ -192,7 +192,7 @@ test("it runs out, opening it again gives nothing new, and a card answered fills
   assert.ok(strike(b).lost > 0, "a window is no way to sit a raid out");
   b.byId.get("p0").coverLeft = CB.COVER_S; // (what cardAnswer sets for a card that counts)
   assert.equal(strike(b).lost, 0);
-  assert.match(read("web/js/game/crowdbattle.js"), /CARD_FAST_MS\) p\.coverLeft = COVER_S/);
+  assert.match(read("web/js/game/crowdbattle.js"), /\n  p\.coverLeft = COVER_S;/);
 });
 const SCOVER = CB.COVER_S;
 

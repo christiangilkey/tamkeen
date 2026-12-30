@@ -25,6 +25,7 @@ import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { drawSigns } from "./advsigns.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
 import * as HG from "./advheight.js";
+import { stairFile } from "./advhillstairs.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { FOE_ART, stripsOf } from "./advfoeart.js";
@@ -175,6 +176,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   }
   /** A temple wall's variant: the plain one nearly everywhere, each carved one once or twice along a wall. */
   const rareLook = (tx) => ({ 5: 1, 11: 2, 17: 3 }[(tx * 7) % 23] || 0);
+  /** (prototype hill_stairs) What lies under a stair's picture where its ramp was: the plain face, or the hill's own ground (no rim runs under it). */
+  const uncut = (p, tx, ty) => (/^ramp_n/.test(p.name) ? { ...p, name: "top", v: 0, row: 0 } : /^ramp_s/.test(p.name) ? { ...p, name: p.name.replace("ramp_s", "face"), v: p.row === 4 ? (tx * 3 + ty) & 7 : tx & 7, wide: null } : p);
   function hillPic(h, g) {
     STONE = /^temple/.test(h.name || "") ? SANDSTONE : h.name ? REDROCK : GREY;
     const T = g.T, pic = document.createElement("canvas");
@@ -192,7 +195,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const cells = [], under = [];
     for (let ty = h.y0; ty < h.y0 + h.h; ty++) for (let tx = h.x0; tx < h.x0 + h.w; tx++) {
       const i = ty * g.cols + tx;
-      if (g.kind[i] && mine(i)) cells.push([tx, ty, hillParts.piece(tx, ty)]);
+      if (g.kind[i] && mine(i)) { const p = hillParts.piece(tx, ty); cells.push([tx, ty, g.stairs && p && p.name ? uncut(p, tx, ty) : p]); }
       else if (g.level[i] > h.lv) under.push([tx, ty]); // (what stands on it: its own top runs on underneath, so an upper level comes out a step lighter)
     }
     // the shadows on the lower ground first: under a face's foot, and east of a side (never on a ramp or another face)
@@ -226,6 +229,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const sp = img("top_spiral"), at = cells.filter(([tx, ty, p]) => p.name === "top" && tx > h.x0 + h.w * 0.72 && ty >= h.y0 + h.h - (h.face || 1) - 3).pop();
       if (sp && at) c.drawImage(sp, (at[0] - h.x0) * T, (at[1] - h.y0) * T);
     }
+    for (const st of g.stairs || []) if (st.hill === h.id) { const f = stairFile(st.set, st.look), im = want(f); if (im) c.drawImage(im, (st.tx - h.x0) * T - 8, (st.ty - h.y0) * T); else waits.add(f); } // (prototype hill_stairs)
     pic.waits = waits.size ? [...waits] : null;
     return pic;
   }
@@ -344,7 +348,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
-    if (adv.place) placeGround(ctx, adv.place, now, want, v.me); // (prototype adv_boss_places)
+    if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
     if (crew) crew.ground(adv, v.me, now, calmNow());

@@ -18,6 +18,7 @@
 //
 // Nothing here punishes, hurries or asks whether a card was right. Which area has which: PLACES2 (one row an area). They
 // take the place of some of the area's own secrets, so an area holds as many prizes as before.
+import { inKeep } from "./advhillstairs.js";
 import { seeded } from "./advareas.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
 import { walkField, behindCrown } from "./advworld.js";
@@ -29,7 +30,7 @@ export const PLACES2 = {
   shore: { own: ["beacon", "wreck", "stair", "mound", "tide_gates"], keep: 1, add: ["dig_sign", "gazer", "worn_ring", "bud"] },
 };
 /** The numbers, in one place. */
-export const NEED = { digS: 0.9, digR: 13, laps: 3, ringMin: 14, ringMax: 62, cards: 12, findR: 18, gaze: [150, 270], patch: [70, 170] };
+export const NEED = { digS: 0.9, digR: 13, laps: 3, ringMin: 14, ringMax: 62, cards: 7, findR: 18, gaze: [150, 270], patch: [70, 170] };
 /** Rock doors: how many an area places (one, and a second this often), how far from the start and from other things, the
  * seconds the stone takes, and what is in the room: `hoard`, its owner comes out; `writing`, a word on the wall. */
 export const ROCK = { second: 0.4, min: 220, apart: 90, slideS: 0.9, big: 0.35, hoard: 0.2, writing: 0.15, not: new Set(["archive"]) };
@@ -87,7 +88,7 @@ export function rockFaces(map, free) {
   if (Array.isArray(map.rockDoors)) return map.rockDoors.map((p) => ({ x: p.x, y: p.y }));
   const { cols, rows, tiles } = map, T = 16, out = [];
   const wall = (x, y) => y < 0 || WALLS.has(tiles[y * cols + x]); // (past the top edge counts as rock)
-  const hill = (x, y) => !!map.high && map.high.kind[y * cols + x] === 2;
+  const hill = (x, y) => !!map.high && map.high.kind[y * cols + x] === 2 && !(map.high.stairs && inKeep(map.high.stairs, x, y)); // (prototype hill_stairs: none beside a stair)
   for (let y = 1; y < rows - 2; y++) for (let x = 1; x < cols - 2; x++) {
     const cut = (wall(x, y) && wall(x + 1, y) && wall(x, y - 1) && wall(x + 1, y - 1)) || (hill(x, y) && hill(x + 1, y));
     if (cut && free(x, y + 1) && free(x + 1, y + 1) && free(x, y + 2) && free(x + 1, y + 2)) out.push({ x: (x + 1) * T, y: (y + 1) * T });

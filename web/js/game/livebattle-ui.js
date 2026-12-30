@@ -985,7 +985,7 @@ export function runLiveBattle(setup, vocab) {
     if (BELOW) drawZones(now, "under");
     if (GW) { GW.under([...(v.zones || []), ...dangerZones(v.adv && v.adv.hazard && v.adv.hazard.cues)], zoneView(), now, dimGround()); GW.edges(); }
     if (OWN_FX && ADV) crests(now);
-    if (BELOW && v.adv) v.adv.shine = shineNow();
+    if (BELOW && v.adv) v.adv.shine = v.adv.glows ? [...shineNow(), ...v.adv.glows] : shineNow(); // (`glows`: what the ground itself lights, bossplace-stair-draw.js)
     if (FORG) FORG.under(v, zoneView(), dimGround());
     if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
     if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) { v.adv.darkBoss = darkHereNow(); v.adv.darkHere = CLEAR && CLEAR.on ? null : v.adv.darkBoss; } // (clearview.js puts its line on the foes itself, never on a boss: those still ask how dark it is)
@@ -1250,7 +1250,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     // (prototype adv_light: in the dark an area's other foes and its loose letters get a small light too, as the two creatures have: adventure-ui.js)
     const more = NET && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
-    if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
+    if (BELOW && share > 0.05 && v.adv) for (const l of v.adv.shine || []) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, l.rgb || [235, 235, 245]]);
     else if (GW && FORG && share > 0.05) for (const l of [...GW.lights(), ...FORG.lights(v)]) if (l.k > 0) more.push([Math.round(l.x), Math.round(l.y), Math.round(l.r), 0.66 * l.k * share, undefined, [235, 235, 245]]);
     if (CLEAR && share > 0.05) { own.splice(0, own.length, ...nightGlow(own)); more.splice(0, more.length, ...nightGlow(more)); }
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
@@ -3459,6 +3459,8 @@ export function runLiveBattle(setup, vocab) {
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
         case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 74, "strong", true); play("dust", null, x, y); sfx("lucky"); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
+        case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
+        case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
         case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)
           if (calm()) break;
@@ -4054,6 +4056,12 @@ export function runLiveBattle(setup, vocab) {
       row.lastElementChild.onclick = () => m.close();
       const share = CARDS || ADV ? readingShareLine() : null; // (where one's own flashcards come up: how many are reading checks)
       m.body.append(p, ...(share ? [share] : []), row);
+      if (brief && (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on")) { // (not with a card on the table: that one is of the words chosen before)
+        const words = h(`<button type="button" class="ghost st-more"></button>`);
+        words.textContent = t("Change words");
+        words.onclick = async () => { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); };
+        row.before(words);
+      }
       if (brief) {
         const all = h(`<button type="button" class="ghost st-more"></button>`);
         all.textContent = t("How to play");

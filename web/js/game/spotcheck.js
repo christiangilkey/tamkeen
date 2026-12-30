@@ -85,21 +85,6 @@ export function dueCheck(waiting, n) {
   return i < 0 ? null : waiting.splice(i, 1)[0];
 }
 
-// ---------- held until the thing is done (Adventure, prototype "adv_progress") ----------
-// The owner, 2026-12-23: a spot check must not come up in the middle of a chest's cards (it broke the count and did not
-// fill a pip). While real cards are open for a thing in a run, a check that falls due is owed instead: `owed` is a list
-// the run's screen keeps for the whole visit to the area, so a check outlives the cards it came from. At most one is
-// owed at a time (they never pile up), it is never dropped, and it is asked once the thing is done; walk away early
-// and it is still owed at the next thing, so leaving a chest is no way round it.
-/** A check on `word` falls due while checks are held: owed, unless one is owed already. Returns whether it was taken. */
-export function oweCheck(owed, word) {
-  if (!Array.isArray(owed) || owed.length || !word) return false;
-  owed.push({ word });
-  return true;
-}
-/** The thing is done: the check owed, to ask now (taken off the list), or null. */
-export const owedCheck = (owed) => (Array.isArray(owed) && owed.length ? owed.shift() : null);
-
 // ---------- practice ("Keep playing", prototype "practice_round") ----------
 // The owner, 2026-11-28: once the cards are done under a game, "Keep playing" asks words already learned, spot-check
 // style (the word and four meanings). It never touches the schedule, the memory calls, the day's goal or the streak; a
