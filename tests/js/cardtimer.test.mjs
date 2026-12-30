@@ -164,7 +164,7 @@ test("the reviewer sets its clocks at every tick, counts no pause on one event, 
   assert.ok(!grade.includes("await "));
   // the streak's number is painted with the answer; "too fast" goes by the time on the table
   assert.match(js, /saveRecord\(record\);\n      paintSpeed\(\);/);
-  assert.match(js, /rollCard\(\{ correct: remembered, ms: Math\.max\(entry\[3\] \+ carryMs, openFor\(\)\), uid,/);
+  assert.match(js, /rollCard\(\{ correct: remembered, ms: inGame \? Infinity : Math\.max\(entry\[3\], tableWatch\.ms\(\)\) \+ carryMs, uid,/);
   // a new card's or side's clocks start from how things stand
   assert.match(part("function startSide()", "startBar();"), /sideWatch\.start\(\);\n    syncClocks\(\);/);
   assert.match(part("function show(showBack = false)", "startSide();"), /cardWatch\.start\(\);\n    tableWatch\.start\(\);/);
