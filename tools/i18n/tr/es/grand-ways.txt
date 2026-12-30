@@ -1,0 +1,4 @@
+e5bce55c	Busca la puerta hundida
+4307cb8b	La puerta hundida está en el piso de arriba.
+40c27963	Busca el torreón
+c05319bf	El torreón está en el piso de arriba.

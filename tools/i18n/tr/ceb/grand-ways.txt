@@ -1,0 +1,4 @@
+e5bce55c	Pangitaa ang nalunod nga ganghaan
+4307cb8b	Naa sa salog sa taas ang nalunod nga ganghaan.
+40c27963	Pangitaa ang kastilyo
+c05319bf	Naa sa salog sa taas ang kastilyo.

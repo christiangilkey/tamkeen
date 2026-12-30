@@ -8,8 +8,8 @@ const rows = (half, ...dys) => dys.flatMap((dy) => Array.from({ length: half * 2
 export const GRAND = {
   silat: { enter: "willow", tall: 150, way: { look: "big_willow", room: [6, 4], solid: rows(4, 0, -1, -2) } },
   nasnas: { enter: "archway", tall: 136, stones: true, way: { look: "big_arch", wide: 0, room: [6, 3], solid: rows(5, 0, -1), ready: "Walk in when you're ready.", go: "Walk in" } },
-  static: { enter: "keep", tall: 130, way: { look: "big_keep", room: [4, 5], solid: rows(4, 0, -1, -2, -3, -4, -5) } },
-  mumbler: { enter: "sunken", tall: 200, inWall: true, way: { look: "big_gate", room: [5, 4], solid: rows(5, 0, -1, -2, -3, -4), light: 120, ready: "Walk in when you're ready.", go: "Walk in" } },
+  static: { enter: "keep", tall: 130, way: { look: "big_keep", room: [4, 5], solid: rows(4, 0, -1, -2, -3, -4, -5), find: "Find the keep", away: "The keep is on the floor above." } },
+  mumbler: { enter: "sunken", tall: 200, inWall: true, way: { look: "big_gate", room: [5, 4], solid: rows(5, 0, -1, -2, -3, -4), light: 120, find: "Find the sunken gate", away: "The sunken gate is on the floor above.", line: "The gate {0}/{1}", count: "The gate: {0} of {1} flashcards", ready: "Walk in when you're ready.", go: "Walk in" } }, // (a map with no wall for it keeps the old stair, and the stair's words)
   ifrit: { enter: "volcano", tall: 250, big: true, way: {} },
 };
 /** The volcano (Chris, 2026-12-30: "It should be more epic looking, and you should be able to walk up a path to get to it"): its picture's

@@ -13,7 +13,7 @@ import { FORMAT } from "./advresume.js";
 import * as KEEP from "./advkeep.js";
 import { AREAS } from "./advareas.js";
 import { FOES, GUARDIANS } from "./advfoes.js";
-import { rowIn, rowOf } from "./bossplaces.js";
+import { rowOf, rowSaid } from "./bossplaces.js";
 import { getGame, saveGame } from "./game.js";
 export { after, endHere, forgetHere, runToGoOn, teamLeft } from "./advkeep.js";
 
@@ -35,7 +35,7 @@ export function whereOf(run) {
   const mid = run.mid && Number(run.mid.f) <= FORMAT ? run.mid : null;
   const way = mid && Array.isArray(mid.way) ? mid.way.map((n) => Math.max(0, Math.floor(Number(n) || 0))) : null;
   const fight = mid && mid.fight, at = fight && (fight.mini ? Object.hasOwn(FOES, fight.mini) && FOES[fight.mini].name : Object.hasOwn(GUARDIANS, fight.boss) && GUARDIANS[fight.boss].name), door = mid && rowOf(mid.door) ? rowOf(mid.door).way : null;
-  const row = feature("adv_boss_places") ? rowIn(run.area) : null; // (no Waystone there: its way in, in its own words)
+  const row = feature("adv_boss_places") ? rowSaid(run.area, { grand: feature("grand_ways"), plain: !!(mid && mid.plain) }) : null; // (no Waystone there: its way in, in its own words)
   const line = run.stage === "doors" ? t("On to the fork")
     : at ? t("At the boss: {0}", t(at))
     : door ? t(door.open)

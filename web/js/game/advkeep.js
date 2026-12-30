@@ -15,6 +15,7 @@
 // along (`mid.fight.kept`). An area that can't be made the same again (an app update changed its map, another team, a run
 // begun on a made-up map) is made afresh and taken straight to that boss (AB.toBoss), never to the area's start.
 
+import { GRAND } from "./bossplace-grand.js";
 import * as A from "./adventure.js";
 import * as AB from "./advbattle.js";
 import * as RS from "./advresume.js";
@@ -116,7 +117,7 @@ export function keeper({ run, team = [], game, saveGame, version = () => "", gon
   let where = null;
   /** The run as it stands, or, while a fight is on, as that fight began. */
   function runNow() {
-    const on = AB.fightOn(a), whole = () => RS.midRun(a, base, { start, how, sealed, team, app: version() });
+    const on = AB.fightOn(a), whole = () => { const r = RS.midRun(a, base, { start, how, sealed, team, app: version() }); if (r.mid && a.grand && a.place && GRAND[a.place.boss] && a.place.row.enter !== GRAND[a.place.boss].enter) r.mid.plain = true; return r; }; // (`plain`: no room here for the great way in, so its words are the old one's)
     if (!on) { fight = null; const r = whole(); if (r.mid && a.place && a.phase === "guardian" && !a.place.crossed) r.mid.door = a.place.boss; return r; }
     if (!fight || fight.foe !== on.foe) { const r = whole(); if (!r.mid) return r; r.mid.fight = on.mini ? { mini: on.mini } : { boss: on.boss }; fight = { foe: on.foe, mini: !!on.mini, text: JSON.stringify(r) }; }
     const r = JSON.parse(fight.text), n = a.inst.answers || {};

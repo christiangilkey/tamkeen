@@ -31285,6 +31285,36 @@
   "f": "web/js/game/bossplace-grand.js"
  },
  {
+  "id": "40c27963",
+  "k": "Find the keep",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "c05319bf",
+  "k": "The keep is on the floor above.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "e5bce55c",
+  "k": "Find the sunken gate",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "4307cb8b",
+  "k": "The sunken gate is on the floor above.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "f66ac939",
+  "k": "The gate {0}/{1}",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "0a0f8d5c",
+  "k": "The gate: {0} of {1} flashcards",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
   "id": "870749a3",
   "k": "Rest by the fire",
   "f": "web/js/game/bossplace-ui.js"
@@ -32017,16 +32047,6 @@
  {
   "id": "97f0551c",
   "k": "The shield is up: answer a flashcard to wind up the gate.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "0a0f8d5c",
-  "k": "The gate: {0} of {1} flashcards",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "f66ac939",
-  "k": "The gate {0}/{1}",
   "f": "web/js/game/bossplaces.js"
  },
  {

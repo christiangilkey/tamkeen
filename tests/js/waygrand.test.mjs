@@ -58,3 +58,10 @@ test("its pictures are there, as large as said, and wait for the switch; off, ev
   for (const s of STONES) assert.deepEqual(size(s.file), [s.w, s.h]);
   assert.equal(Object.keys(LANES).length, 4); assert.equal(way(make("dungeon", 7, { grand: false })).way, "stair"); assert.equal(way(make("fort", 7, { grand: false })).way, "fort_gate"); assert.equal(way(make("willow", 7, { grand: false })).way, "calling_trees"); assert.equal(way(make("mistmere", 7, { grand: false })).way, "half_arch");
 });
+
+test("what a run's line says to find is what stands there: the sunken gate, the keep; the old stair on a map without room for the gate, and in a saved run's line too", () => {
+  let old = 0, gate = 0; for (let seed = 1; seed <= 60; seed++) { const a = make("dungeon", seed * 131), w = a.place.row.way; if (way(a).way === "big_gate") { gate++; assert.deepEqual([w.find, w.line], ["Find the sunken gate", "The gate {0}/{1}"]); } else { old++; assert.deepEqual([w.find, w.line], ["Find the whispering stair", "The stair {0}/{1}"]); } }
+  assert.ok(gate > old); assert.equal(make("fort", 131).place.row.way.find, "Find the keep"); assert.equal(make("fort", 131, { grand: false }).place.row.way.find, "Find the yard gate");
+  assert.equal(PL.rowSaid("dungeon", { grand: true }).way.find, "Find the sunken gate"); for (const o of [{}, { grand: true, plain: true }]) assert.equal(PL.rowSaid("dungeon", o).way.find, "Find the whispering stair");
+  assert.equal(PL.rowSaid("market", { grand: true }).way.find, "Find Hollin's wagon"); assert.equal(PL.rowSaid("shore", { grand: true }), PL.rowIn("shore")); assert.equal(PL.rowSaid("nowhere", { grand: true }), null);
+});

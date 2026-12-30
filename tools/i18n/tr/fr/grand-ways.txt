@@ -1,0 +1,4 @@
+e5bce55c	Trouve la porte engloutie
+4307cb8b	La porte engloutie est à l'étage du dessus.
+40c27963	Trouve le donjon du fort
+c05319bf	Le donjon du fort est à l'étage du dessus.

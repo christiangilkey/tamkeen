@@ -1,0 +1,4 @@
+e5bce55c	Finde das versunkene Tor
+4307cb8b	Das versunkene Tor ist ein Stockwerk höher.
+40c27963	Finde den Burgturm
+c05319bf	Der Burgturm ist ein Stockwerk höher.

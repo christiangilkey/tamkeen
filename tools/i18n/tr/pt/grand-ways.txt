@@ -1,0 +1,4 @@
+e5bce55c	Ache o portão submerso
+4307cb8b	O portão submerso está no andar de cima.
+40c27963	Ache a torre do forte
+c05319bf	A torre do forte está no andar de cima.

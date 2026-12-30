@@ -395,6 +395,8 @@ export const CALM = {
 };
 /** Whatever stands in an area in the Waystone's place, by the area; and by the name it is saved under. */
 export const rowIn = (area) => Object.values(PLACES).find((r) => r.area === area) || (Object.hasOwn(CALM, area || "") ? CALM[area] : null);
+/** The same for a saved run's line. `grand`: grand_ways is on; `plain`: that map kept its old way in (advkeep.js writes it down). */
+export function rowSaid(area, { grand = false, plain = false } = {}) { const r = rowIn(area); return r && grand && !plain ? GR.grand(r, Object.keys(PLACES).find((k) => PLACES[k] === r)) : r; }
 export const rowOf = (id) => (Object.hasOwn(PLACES, id || "") ? PLACES[id] : Object.hasOwn(CALM, id || "") ? CALM[id] : null);
 /** Its row's own name: the boss's, but for one a second area borrows (`boss` in the row says whose it is). */
 export const placeIdFor = (boss, area) => (boss && Object.keys(PLACES).find((id) => (PLACES[id].boss || id) === boss && PLACES[id].area === area)) || null;
