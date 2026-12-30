@@ -196,10 +196,9 @@ export const cardOpen = (b, id = b.me) => { const p = b.cardMode || b.cardLive ?
 export function cardAnswer(b, ans = {}, id = b.me) {
   const p = b.byId.get(id);
   if (!cardOpen(b, id) || b.over) return [];
-  if (Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) p.coverLeft = COVER_S;
+  p.coverLeft = COVER_S;
   if (!p.stone) return syncQuiz(b, p, tag(LB.cardAnswer(p.inst, ans), p.id));
   const f = LB.current(p.inst, "me"), said = { side: "me", move: "word_stone", player: p.id, x: f.x, y: f.y };
-  if (!(Number(ans.ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", ...said }];
   p.stoneCards++;
   return [{ kind: "card-answer", remembered: !!ans.remembered, ...said }, ...settleStone(b, p, true, null).filter((e) => e.kind !== "answer")];
 }
@@ -220,8 +219,7 @@ export function remoteAnswer(b, id, correct, fast = false, idk = false) {
   if (!p || b.over) return [];
   if (p.dodge) return settleDodge(b, p, !!correct, null);
   if (b.cardLive && cardOpen(b, id)) { // (a card on their device: "right" says marked, whichever way; "wrong", put away. Never told which way)
-    const open = p.stone ? p.stone.open : p.inst.quiz.open;
-    if (correct && open * 1000 >= LB.CARD_FAST_MS / 2) return cardAnswer(b, { ms: LB.CARD_FAST_MS }, id); // (their screen has turned down one marked too quickly; half of it here, for the network's delays)
+    if (correct) return cardAnswer(b, {}, id); // (however quick: Chris, 2026-12-29)
     const ev = cardCancel(b, id);
     LB.cancelWait(p.inst);
     return ev;

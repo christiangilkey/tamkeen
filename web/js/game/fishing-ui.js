@@ -987,7 +987,7 @@ export function openPond(opts = {}) {
       if (!q) { answered(sh.uid, true); await away(sh, ""); return; } // (a word that can't be asked after all: it has had its turn)
       const a = await askCard(q, t("A bite!"));
       if (closed) return;
-      const r = record(game, { uid: q.uid, correct: a.correct, ms: a.ms, due: sh.due, extra: sh.extra, luck: sh.luck });
+      const r = record(game, { uid: q.uid, correct: a.correct, due: sh.due, extra: sh.extra, luck: sh.luck });
       saveGame();
       tell(r.review);
       answered(q.uid, a.correct);
@@ -1014,7 +1014,7 @@ export function openPond(opts = {}) {
           setMode("card");
           const na = await askCard(next.q, need - i === 1 ? t("Hold on! One more") : t("Hold on! {0} more", need - i));
           if (closed) return;
-          const nr = record(game, { uid: next.q.uid, correct: na.correct, ms: na.ms, due: next.due, extra: next.extra, luck: next.luck });
+          const nr = record(game, { uid: next.q.uid, correct: na.correct, due: next.due, extra: next.extra, luck: next.luck });
           saveGame();
           tell(nr.review);
           answered(next.q.uid, na.correct);
@@ -1525,7 +1525,7 @@ export function openPond(opts = {}) {
     if (card && !card.done) {
       const c = card;
       c.done = true;
-      record(game, { uid: c.q.uid, correct: false, ms: performance.now() - c.shownAt, due: true, extra: false, luck: 1 });
+      record(game, { uid: c.q.uid, correct: false, due: true, extra: false, luck: 1 });
       turnTaken(game, c.q.uid, false);
       saveGame();
     }

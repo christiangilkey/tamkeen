@@ -112,7 +112,7 @@ async function answer(rating, { practising = null, state = newState(7), seed = 5
   const watch = () => ({ stop() {}, ms: () => 4000 });
   const rand = rng(seed), now = new Date(2026, 11, 28, 12);
   const deps = {
-    check: { word: word("book") }, uidOf, GOOD, practising, here() {}, cardWatch: watch(), tableWatch: watch(), openFor: () => 4000, sideWatch: watch(), session: { xp: 0, streak: 7, answered: 3 },
+    check: { word: word("book") }, uidOf, GOOD, practising, here() {}, cardWatch: watch(), tableWatch: watch(), inGame: false, sideWatch: watch(), session: { xp: 0, streak: 7, answered: 3 },
     reading: { keep: (c, right) => did.kept.push([c.word.uid, right]) },
     reward: (e) => { did.reward = e; return earn(state, e, { rand, now }); },
     rollCard: (ctx) => { did.roll = ctx; return rollAnswer(state, { source: "cards", ...ctx }, rand, now); },
@@ -146,7 +146,7 @@ test("the schedule never hears of it: nothing recorded, sent or put with Undo, a
   assert.equal(did.told[0].entry, null);
   assert.equal(did.told[0].check, true);
   assert.doesNotMatch(src, /recordAnswer|send\(|\blog\b|undo\.|cards\.set|speedAnswered|noteAnswer/);
-  assert.match(PLAY, /if \(a\.remembered && !a\.check && wantsCheck\(\)\)/);
+  assert.match(PLAY, /if \(a\.remembered && !a\.check && !hold && wantsCheck\(\)\)/);
   assert.match(REVIEW, /if \(check\) return gradeCheck\(rating, from\);\n\s+if \(practising\) return practiseAnswer/);
   assert.match(REVIEW, /else if \(check\) return;/, "the normal card's keys (its audio, notes, Delete) don't reach the card waiting under it");
 });

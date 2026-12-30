@@ -51,7 +51,7 @@ import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
 import { fitSteps, holdFigures } from "../components/steady.js";
-import { cardGoal, deviceTimes, forgetAnswer, looks, model, noteAnswer } from "../review/goal.js";
+import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
 import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, barState, loadRecord, saveRecord, setSpeed, speedSettings, timedOut,
@@ -68,20 +68,16 @@ import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { finishCard } from "../review/finishcard.js";
-import { habits, recommendNext } from "../review/recommend.js";
-import { goalToday, openGoalEditor } from "../review/longgoalview.js";
-import { studyLanguage } from "../languages.js";
-import { folderShows } from "../folderlang.js";
-import { openList, wordLists } from "../wordlists.js";
-import { NONE } from "../review/folderpicks.js";
+import { gameWords } from "../review/gamewords.js";
+import { openGoalEditor } from "../review/longgoalview.js";
 import { langLog } from "../review/longgoal.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
-import { addTicked, startWords, voicesInto } from "../review/startwords.js";
+import { startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { checkFace, fitCheck, readingChecks, readingInGames, wearReverse } from "../review/readcheckview.js";
 import { readingLevel, setReadingLevel } from "../review/readcheck.js";
-import { cardButtonsShown, waitLeft } from "../review/cardbuttons.js";
+import { cardButtonsShown } from "../review/cardbuttons.js";
 import { readingShareControl, readingShareOn } from "../components/readingshare.js";
 import { TRANSLATION_KEY, showTranslationOn, translationButton } from "../review/showtranslation.js";
 import { askAi, definerConfig } from "../define-service.js";
@@ -1273,9 +1269,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardKind = !state ? "new" : state.learning && state.day === dayNumber() ? "again" : "review";
     cardWatch.start();
     tableWatch.start();
-    laidAt = performance.now();
-    turnedAt = showBack ? -1e9 : Infinity;
-    actions.classList.remove("rv-soon");
+    wanted = null;
     flippedAt = showBack ? Date.now() : 0;
     cardOut = false;
     startSide();
@@ -1291,21 +1285,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    * taken off, and buttons that aren't there are built anew. If that isn't enough, `rv-plain` shows them whatever else says.
    */
   /**
-   * In a game no answer that can be given is ever thrown away (Chris, 2026-12-29: quick answers didn't count, unsaid, and
-   * one move asked card after card). So the answers aren't live before they count: a moment after the card has turned, and
-   * once its question has been up long enough for the games' own rule (review/cardbuttons.js). They fill as they come live.
+   * In a game every answer counts, however quick (Chris, 2026-12-29: turning quick ones down "seems to be messing up with the
+   * flow of the game"). The answers are live as they come into view; one pressed while the card still lands is taken as it
+   * lies flat. Only the press that turned the card, or one before its answers are there, presses nothing.
    */
-  let turnedAt = Infinity, laidAt = 0, warming = 0;
-  const openFor = () => performance.now() - laidAt + carryMs; // (by the wall: a phone that wrongly says it is hidden stops the other clocks)
-  const early = () => (inGame ? waitLeft({ open: openFor(), turned: performance.now() - turnedAt }) : 0);
-  function warm() {
-    clearTimeout(warming);
-    const left = early();
-    actions.classList.toggle("rv-soon", left > 0);
-    if (!left) return;
-    actions.style.setProperty("--soon", `${Math.ceil(left)}ms`);
-    warming = setTimeout(() => { if (!closed) warm(); }, left);
-  }
+  const IN_VIEW_MS = 150; // (of the turn's second half: from here the answers fade in)
+  let turnedAt = -1e9, landing = false, wanted = null;
   let seeing = 0;
   function seeToButtons() {
     if (!inGame) return;
@@ -1341,7 +1326,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (onPaper) { await play(actions, [{ opacity: 1 }, { opacity: 0 }], { duration: 60 }); actions.style.opacity = "0"; }
       await play(card, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 140, easing: "ease-in" });
       if (check) drawCheck(true); else back(v);
-      if (inGame) { turnedAt = performance.now(); warm(); }
+      turnedAt = performance.now();
+      landing = inGame;
+      wanted = null;
       flipped = true;
       flippedAt = Date.now();
       if (listening) watchSide();  // (held before the back's countdown starts: it waits for the word and sentence)
@@ -1354,10 +1341,11 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       actions.style.opacity = "";
       await flat;
     } finally {
-      busy = false;
+      busy = landing = false;
       actions.style.opacity = "";
     }
     seeToButtons();
+    if (wanted !== null) { const r = wanted; wanted = null; grade(r); return; }
     if (!check) editHint();
   }
 
@@ -1387,7 +1375,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     .catch((e) => toast(`That answer wasn't saved: ${e.message}`, { error: true }));
 
   async function grade(rating, from = "") {
-    if (!flipped || busy || !todo.length || hold() || early() > 0) return;
+    if (landing && flipped && performance.now() - turnedAt >= IN_VIEW_MS) { wanted = rating; return; }
+    if (!flipped || busy || !todo.length || hold()) return;
     cutListen(true);  // (answered: the sentence still to come is not played)
     otherSound();     // (and voice typing stops, its words kept: notesMicOf)
     if (check) return gradeCheck(rating, from);
@@ -1448,7 +1437,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
     // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
     if (reading) reading.answered();  // (each normal card earns its part of a reading check)
-    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3] + carryMs, openFor()), uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
+    const lucky = rollCard({ correct: remembered, ms: inGame ? Infinity : Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
     step.lucky = lucky;
     if (cardMoves) buzz("tick"); else cheer(remembered, earned, lucky);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
@@ -1458,7 +1447,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // Docked beside a game: the game plays its moment for this answer, everything above done as always.
     const redo = retaken.delete(uid);
     // (`last`: no card is left after this one, so a game finishes what it has under way: the pond lands its fish)
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length, ms: openFor() }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length, ms: Infinity }); } catch { /* the game must never stop the cards */ } }
     if (remembered && !cardMoves) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
     await leaves({ remembered, from, told, lucky });
   }
@@ -1477,13 +1466,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     reading.keep(check, remembered);
     const earned = practising ? null : reward({ type: "review", quiet: true });
     if (earned) session.xp += earned.xp;
-    const lucky = practising ? null : rollCard({ correct: remembered, ms: openFor(), uid: `reading:${uid}`, due: true, extra: false, even: true });
+    const lucky = practising ? null : rollCard({ correct: remembered, ms: inGame ? Infinity : tableWatch.ms(), uid: `reading:${uid}`, due: true, extra: false, even: true });
     if (cardMoves) buzz("tick"); else cheer(remembered, earned, lucky, false);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
     const told = chipsFor(false, earned, lucky);  // (what it paid; never a run of right answers)
     clearChips();
     header();
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky, earned, redo: false, last: false, check: true, ms: openFor(), ...(practising ? { again: true } : {}) }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky, earned, redo: false, last: false, check: true, ms: Infinity, ...(practising ? { again: true } : {}) }); } catch { /* the game must never stop the cards */ } }
     await leaves({ remembered, from, told, lucky });
   }
 
@@ -1597,7 +1586,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     header();
     const redo = retaken.delete(uid);
     if (practising.going) { todo = []; keepGoing.practised(uid); } // (what comes next is worked out afresh: goOn)
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true, ms: openFor() }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true, ms: Infinity }); } catch { /* the game must never stop the cards */ } }
     if (remembered && !cardMoves) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
     try {
       await flyOff(remembered, from);
@@ -2017,11 +2006,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "Other
    *  cards" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
-    const today = dayNumber(), canPlay = Boolean(keepGoing.next(cards, log)), empty = !allWords.length;
-    const aim = goalToday(allWords, log), all = [...new Set([...words, ...allWords])], started = plan([], cards, today, perDay).startedToday;
-    const mine = aim && aim.active && aim.kind === "learned" ? aim : null; // (it says today's number; else the new words a day do)
-    const advice = recommendNext({ perDay, started, canPlay, goal: mine, goalOther: Boolean(aim && aim.active && !mine && aim.left > 0), tomorrow: forecast(all, cards, today, 1)[0], ...habits(looks(log), today) });
-    const part = mine || (perDay > 0 ? { kind: "learned", done: started, target: perDay } : aim && aim.active ? aim : null);
     sessionWatch.stop();
     cardWatch.stop();
     tick();
@@ -2032,41 +2016,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.classList.remove("rv-cta");
     header();
     const deal = (list) => { keepGoing.pick(list.map(uidOf)); begin(); };
-    // the folders with words of this language, and what is due and new in each; "" is every word
-    const lang = studyLanguage(), uids = (list) => new Set(list.map(uidOf)), whole = plan(all, cards, today, 1e9), due = uids(whole.due), fresh = uids(whole.fresh), now = pickFolder ? pickFolder.now() : [];
-    const by = new Map();
-    const tally = (id, v) => { const f = by.get(id) || { due: 0, fresh: 0, count: 0 }, u = uidOf(v); f.count++; if (due.has(u)) f.due++; if (fresh.has(u)) f.fresh++; by.set(id, f); };
-    for (const v of all) if (reviewable(v)) { tally("", v); for (const id of (v.folders || []).length ? v.folders : [NONE]) tally(id, v); }
-    const entry = (id, name, own = false) => ({ id, name, own, ...by.get(id), on: id ? now.includes(id) : !now.length });
-    const list = pickFolder ? [entry("", t("All words")), ...folders().filter((f) => by.has(f.uid) && folderShows(f, lang)).map((f) => entry(f.uid, f.name, true)), ...(by.has(NONE) ? [entry(NONE, t("Not in a folder"))] : [])] : [];
-    const waiting = plan(words, cards, today, 1e9).fresh, [one, two] = forecast(all, cards, today, 2);
     el.classList.add("rv-done"); // (before it is laid out)
     finishCard(panel, {
-      canPlay, advice, empty, lang, folders: list, icon: keepGoing.icon,
-      goal: part && { key: `${lang}/${today}/${part.kind}/${part.target}`, kind: part.kind, done: part.done, target: part.target },
-      long: aim && { text: aim.text, state: aim.state },
-      setGoal: () => {
+      ...gameWords({ words, allWords, log, cards, perDay, keepGoing, pickFolder, folders: folders(), deal, begin: () => begin(), open: () => !closed, setGoal: () => {
         window.removeEventListener("tamkeen:goal", goalSet);
         window.addEventListener("tamkeen:goal", goalSet, { once: true });
         openGoalEditor(null, langLog(log, allWords));
-      },
-      saved: waiting.length,
-      learn: () => deal(waiting.slice(0, Math.max(1, advice.count))),
-      folder: (id) => { if (pickFolder.set(id)) begin(); else deal(plan(words, cards, today, 1e9).fresh.slice(0, Math.max(1, advice.count))); }, // (nothing there but words never asked: the first of them)
-      load: (n) => (one + two + n > advice.limit * 2 ? Math.round((one + two + n) / 10) * 10 : 0), // (a new word is asked again within two days)
-      lists: () => wordLists(lang),
-      open: (l, onPart) => openList(l, lang, onPart),
-      add: async (from, section, chosen) => {
-        const made = await addTicked(from, section.unit, chosen, lang);
-        if (made.length && !closed) {
-          allWords.push(...made);
-          if (pickFolder) pickFolder.added(made);
-          if (!words.includes(made[0])) words.push(...made);
-          deal(made);
-        }
-        return made.length;
-      },
-      play: () => begin(),
+      } }),
       finds: (into) => { const shown = CALM && placeKey(el) !== "battle" ? foundList(placeKey(el), into, { keepIt: true }) : null; listed = shown || listed; return Boolean(shown); }, // (a battle's end card has the list)
       content: () => leaveFor(CONTENT_WORDS),
       leave: () => close(),
@@ -2231,7 +2187,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const decided = e.type === "pointerup" && (Math.abs(d.dx) >= limit || (Math.abs(d.dx) > 45 && speed > 0.7));
     $(".rv-stamp.yes").style.opacity = "";
     $(".rv-stamp.no").style.opacity = "";
-    if (decided && !early()) { grade(d.dx > 0 ? GOOD : AGAIN, card.style.transform); return; }
+    if (decided) { grade(d.dx > 0 ? GOOD : AGAIN, card.style.transform); return; }
     card.classList.remove("dragging");
     card.classList.add("settle");
     card.style.transform = "";
@@ -2462,7 +2418,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
     clearTimeout(seeing);
-    clearTimeout(warming);
     if (listed) clearFinds(placeKey(el), listed);
     if (grammar) grammar.close();
     clearChips();

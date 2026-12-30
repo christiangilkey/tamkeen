@@ -11,6 +11,7 @@
 // A line comes only at a calm moment (`calmFor`), and buys a moment's quiet: the boss doesn't attack while it is read.
 // Pure: no screen code (bosshints-ui.js), no clock of its own (the run's). The texts are English, for t().
 // The rows, one for each boss: bosshints-rows.js and bosshints-minis.js.
+import { nearStair } from "./advhillstairs.js";
 import { MINI_HINTS } from "./bosshints-minis.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
@@ -61,7 +62,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   beaten = beaten || has("won");
   /** How often it has beaten them, up to twice. */
   const tries = beaten ? 0 : has("lost2") ? 2 : has("lost") ? 1 : 0, rate = tries ? 2 : 1; // (then the meter goes twice as fast)
-  const awake = () => a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian) && !f.leave && f.show) || null;
+  const awake = () => a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian && f.adv) && !f.leave && f.show) || null; // (`adv`: its own memory, there from its own first step on; before that there is nothing to hint at)
   const me = () => a.inst.mine[a.inst.me];
   /** Is `id` this boss, or a part of it (the Nasnas's other half, the Si'lat's bush)? */
   const its = (id, f) => id === f.id || a.foes.some((o) => o.id === id && o.of === f.id);
@@ -190,7 +191,7 @@ export function clueSpot(a, w, from, wet = () => false, size = [70, 43]) {
   return null;
 }
 function spotFor(a, w, from, wet, [wide, high], [full, deep], clear) {
-  const to = Math.atan2(from.y - w.y, from.x - w.x), T = 16, W = wide / 2, HH = high / 2, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: "stone" }) && !wet(x, y);
+  const to = Math.atan2(from.y - w.y, from.x - w.x), T = 16, W = wide / 2, HH = high / 2, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: "stone" }) && !wet(x, y) && !(a.hillStairs && nearStair(a.hillStairs, x, y)); // (nor at a hill's stair)
   const near = (list, px) => (list || []).map((p) => ({ x0: p.x * px, x1: p.x * px + (p.w || 1) * T, y0: p.y * px, y1: p.y * px + (p.h || 1) * T })).filter((p) => Math.abs(p.x0 - w.x) < 440 && Math.abs(p.y0 - w.y) < 440);
   const props = near(a.map.props, T), decals = near(a.map.decals, 1);
   let best = null;

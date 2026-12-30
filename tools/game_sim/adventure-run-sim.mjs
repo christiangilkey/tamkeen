@@ -30,6 +30,8 @@
 //                    plays the old rules it was first written for, and says so, so that older results can be made
 //                    again. Tune nothing for players without --real. A flag above still switches its own thing on.)
 //        [--no-roles] (with --real: far and close-up attackers off, whatever the switch says: the game before them)
+//        [--no-places] (with --real: the bosses met at their Waystones, as the player here cannot walk into a boss's own place)
+//        [--far]     (enemies strewn over the area and more with the clock, as before advnear.js)
 //        [--vitals]  (two more lines: what still tells players apart by the real rules, where nearly every run is won:
 //                    the team's health lost a minute, hits taken, how often a creature faints, letters and foes beaten
 //                    a minute, low attacks jumped and not; then the same for each area the runs passed through)
@@ -60,7 +62,7 @@
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
-//        [--fin spawn=2.4,chestCards=10]   (this run only: numbers of advcombat.js FIN)
+//        [--fin spawn=2.4,breakCards=3]   (this run only: numbers of advcombat.js FIN)
 //        [--held] [--take 0.5]   (prototype adv_card_moments: a held attack asks a card; how often this player answers it: 1 always, 0 always skips)
 //        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
 //                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the
@@ -147,8 +149,8 @@ for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (thi
 }
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
-const DEEP = flag("--deep", ""); // (the long run: after tier 3 one deep area, tier 4, then the Archive: --deep mines)
-const TIERS = A.RUN_TIERS + (DEEP ? 1 : 0); // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const DEEP = flag("--deep", "").split(",").filter(Boolean); // (the long run: after tier 3 one deep area, tier 4, or more, then the Archive: --deep mines or --deep mines,fort,dungeon)
+const TIERS = A.RUN_TIERS + DEEP.length; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
 const STARTS = bool("--starts"); // (prototype "adv_starts": the new first areas can start a run too; without it they are left out, as in the game with the switch off)
 const FIRST = flag("--first", ""); // (every run starts in this area: --starts --first wells, to measure one first area)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t && (STARTS || AREA_ROWS[id].flag !== "adv_starts"));
@@ -180,7 +182,8 @@ function answerSeal(a, clock, events) {
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
 const NEW_FOES = bool("--foes2"), NEW_BOSSES = bool("--bosses2"), MINIS = bool("--minis"), KEYS = bool("--keys"); // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses)
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, levelArt: LEVEL_ART, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, cardMoments: HELD, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), bossIdeas: bool("--ideas"), fairWarn: bool("--fair"), moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, levelArt: LEVEL_ART, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, cardMoments: HELD, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, keys: MINIS, crew: CREW_ON, looks: bool("--looks"), bossIdeas: bool("--ideas"), fairWarn: bool("--fair"), moments: STARTS && !bool("--no-moments") }, [...(NO_ROLES ? ["roles"] : []), ...(bool("--no-places") ? ["places", "isle"] : [])]);
+if (bool("--far")) RULES.near = false;
 oldRulesNote(REAL);
 
 /** --keys: where to go for the area's mini boss, then for the place its key opens; null when there is neither (or two
@@ -331,6 +334,7 @@ function note(e, stats) {
   if (e.kind === "guardian-item") stats.guardianItems++;
   if (e.kind === "relic") stats.relics++;
   if (e.kind === "card") stats.cards++;
+  if ((e.kind === "satchel" || e.kind === "offer" || e.kind === "cart") && e.chest) { stats.opened = stats.opened || {}; stats.opened[e.chest] = (stats.opened[e.chest] || 0) + 1; }
   if (e.kind === "foe-down") stats.downs = (stats.downs || 0) + 1;
   if (e.kind === "key") stats.keys = (stats.keys || 0) + 1;
   if ((e.kind === "secret" && LOCK_LINES[e.what] && e.what !== "drum_ring") || (e.kind === "door-open" && e.door === "key")) stats.places = (stats.places || 0) + 1;
@@ -356,11 +360,12 @@ function playRun(k) {
   const clock = { ms: 1e12 };
   const stats = { by: {}, heldCards: 0, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
-    if (n > 0) A.enterArea(run, n < TIERS ? (DEEP && n === TIERS - 1 ? DEEP : pick(n + 1)) : "archive");
+    if (n > 0) A.enterArea(run, n < TIERS ? (n >= A.RUN_TIERS ? DEEP[n - A.RUN_TIERS] : pick(n + 1)) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
     const { won, timedOut, a: last } = playArea(team, run, clock, stats);
+    { const x = IT.applyItems(base[0], run.items, run); (stats.after = stats.after || [])[n] = { items: IT.itemCount(run.items), atk: x.atk / base[0].atk, hp: x.max / base[0].max, cards: stats.cards + (stats.fightCards || 0) }; }
     if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; if (timedOut) stats.stuckIn = `run ${k}: ${run.area} (${last.phase}${last.things.some((x) => x.kind === "waystone" && x.awake) ? ", stone awake" : ""}, ${Math.round(dist(me(last), last.things.find((x) => x.kind === "waystone")))} px off)`; break; }
   }
   const s0 = base[0], s1 = IT.applyItems(s0, run.items, run);
@@ -429,4 +434,10 @@ if (!QUIET) {
   const tally = {};
   for (const r of runs) for (const [id, n] of Object.entries(r.held)) tally[id] = (tally[id] || 0) + n;
   console.log("items held at the end, all runs:", Object.entries(tally).sort((p, q) => q[1] - p[1]).map(([id, n]) => `${id} ${n}`).join(", "));
+}
+if (STUDY) { // (what the team is worth after each area, and the chests opened a run by kind)
+  const kinds = {};
+  for (const r of runs) for (const [k, n] of Object.entries(r.opened || {})) kinds[k] = (kinds[k] || 0) + n / runs.length;
+  console.log("after each area (runs, items, attack x, health x, all cards so far):", Array.from({ length: TIERS + 1 }, (_, n) => { const l = runs.map((r) => (r.after || [])[n]).filter(Boolean), m = (k, d = 1) => (l.reduce((t, x) => t + x[k], 0) / Math.max(1, l.length)).toFixed(d); return `${n + 1}: ${l.length}, ${m("items")}, ${m("atk", 2)}, ${m("hp", 2)}, ${m("cards", 0)}`; }).join(" | "));
+  console.log("chests opened a run:", Object.entries(kinds).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(", "));
 }

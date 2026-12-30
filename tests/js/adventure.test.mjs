@@ -33,11 +33,9 @@ test("adventure.js still gives the items by name (advitems.js has them: tests/js
   assert.ok(A.amount({ pebble_charm: 2 }, "pebble_charm") > A.amount({ pebble_charm: 1 }, "pebble_charm"));
 });
 
-test("a seal counts answered real cards, but not redos nor answers quicker than a second apart", () => {
+test("a seal counts answered real cards, however quick, but not redos", () => {
   const s = A.newSeal(3, 0);
-  assert.equal(A.sealAnswer(s, { remembered: true }, 500), false); // (too quick after opening)
-  assert.equal(s.got, 0);
-  A.sealAnswer(s, { remembered: false }, 2000);
+  A.sealAnswer(s, { remembered: false }, 100); // (a tenth of a second after opening: it counts, Chris, 2026-12-29)
   A.sealAnswer(s, { remembered: true, redo: true }, 4000);
   assert.equal(s.got, 1, "a wrong answer counts (the cards are the price, not a test); a redo doesn't");
   A.sealAnswer(s, { remembered: true }, 6000);

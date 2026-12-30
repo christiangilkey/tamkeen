@@ -4,7 +4,7 @@
 //
 // The reward rules hold here (the owner's, and the plan's section 13): items belong to the run and are gone when it
 // ends (only the Item book remembers them); nothing bought with money; real flashcards count when they are answered,
-// right or wrong, never only "Remembered"; an answer given in under a second doesn't count (as card rolls); and cards
+// right or wrong, never only "Remembered", and however quickly; and cards
 // never pay coins here (they pay what they always pay in the reviewer: glow, XP, rolls).
 
 // ---------- the numbers ----------
@@ -15,7 +15,6 @@ export const SATCHEL_LETTERS = 5;       // a satchel's letters at the start of a
 /** Numbers a simulation may change for a test (A.TUNE.foeLetters = 1: the old letters). foeLetters: a beaten foe's
  * letters, times this (the owner's pick 9 A, 2026-12-12: half; runs ended with too many letters to spare). */
 export const TUNE = { foeLetters: 0.5 };
-export const FAST_MS = 1000;            // an answer quicker than this doesn't count (loot.js FAST_MS_BY.cards)
 export const LEVELS = { breeze: 1, rain: 2, storm: 3 }; // RoR2's Drizzle, Rainstorm, Monsoon
 export const FOG_LABELS = ["Mist", "Haze", "Fog", "Thick fog", "Murk", "Deep fog", "The Forgetting"];
 
@@ -44,21 +43,19 @@ import { cleanCrew } from "./advcrew.js";
 // ---------- real flashcards ----------
 /**
  * A seal of real cards (a Waystone's 5, a satchel's 1): it fills on answers, right or wrong (never only on
- * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie), and an answer
- * given under FAST_MS after the last one (or after the cards opened) doesn't count. A practice answer (nothing due:
+ * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie). Every
+ * answer counts, however quick (Chris, 2026-12-29). A practice answer (nothing due:
  * `again`) counts too: it is still study, and it never moves a schedule.
  */
 export function newSeal(need, now = Date.now()) {
-  return { need: Math.max(1, Math.floor(need)), got: 0, last: now, fast: 0 };
+  return { need: Math.max(1, Math.floor(need)), got: 0, last: now };
 }
 /** One answer told (review.js onAnswer's payload); returns true when the seal is full. A taken-back answer (`redo`) is
  * counted once, as the first time. */
 export function sealAnswer(seal, answer, now = Date.now()) {
   if (!seal || seal.got >= seal.need) return !!seal;
-  const quick = now - seal.last < FAST_MS;
   seal.last = now;
   if (answer && answer.redo) return seal.got >= seal.need;
-  if (quick) { seal.fast++; return false; }
   seal.got++;
   return seal.got >= seal.need;
 }
@@ -70,7 +67,7 @@ export { newBook, cleanBook as cleanAdventure, recordRun, joinBooks } from "./ad
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 
 // ---------- the run across areas (phase 2) ----------
-// A run: camp -> area -> Waystone and its guardian -> "Switch your words?" -> two doors -> the next area ... -> the
+// A run: camp -> area -> Waystone and its guardian -> "Change words" -> two doors -> the next area ... -> the
 // Archive (the plan, 3). The run is saved at every Waystone (game save `advRun`, a few hundred bytes; the plan, 10): an
 // area left in the middle goes back to the last Waystone. The fog clock (`minutes`) and the areas cleared carry on, so
 // the fog keeps thickening across the run, as in Risk of Rain 2.

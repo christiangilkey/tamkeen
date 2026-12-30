@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	{0} encara espera ajuda aquí.
+2ed33f10	Encara hi ha un cofre aquí.
+1d642785	Encara hi ha alguna cosa per terra aquí.
+4e9da264	Encara hi ha lletres per terra aquí.
+6eed750c	Puja l'escala cap a la llum del dia.

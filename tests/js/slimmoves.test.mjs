@@ -54,7 +54,7 @@ test("one jump, in one place: the bar over the moves, or the corner's button, ne
 test("the freed corner: nothing in the arena makes room for a jump button that isn't there", () => {
   assert.match(ADV, /const by = !jumpBtn\.hidden && !BAR;/, "the use button is centred, with its whole width");
   assert.match(ADV, /if \(JUMPS && !BAR\) jumpBtn\.style\.top =/);
-  assert.match(ADV, /\[btn, relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(/, "the progress pop-up keeps clear of what is in the arena only");
+  assert.match(ADV, /\[\.\.\.\(SLOT \? \[\] : \[btn\]\), relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(/, "the progress pop-up keeps clear of what is in the arena only");
 });
 
 test("the charge never leaves the button: the fill wears the face's own shape, both ways round", () => {
