@@ -165,8 +165,7 @@ export function fightScene(out, { ctx, img, now, k, shadow, view }) {
   for (const f of folk) {
     const strip = img(`muffle/${f.id}.png`);
     if (!strip) continue;
-    const step = Math.floor(now / 170) % 2;
-    const frame = f.pose === "walk" ? POSE.sideWalk[step] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
+    const frame = f.pose === "walk" ? [POSE.sideWalk[0], POSE.side, POSE.sideWalk[1], POSE.side][Math.floor(f.gone / 4) % 4] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
     out.push({ y: f.y, draw: () => {
       ctx.save();
       ctx.translate(f.x, f.y);

@@ -104,7 +104,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   if (WORLD) for (const f of WDRAW.filesNow()) want(f);
   const SILAT = silatDrawer({ ctx, twin, want, turning: DRESS.turning }); // (the Si'lat as your own creature, prototype adv_boss_ideas; `twin`: the player's creature's picture now)
   const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
-  const crew = feature("adv_crew") ? crewDrawer({ ctx, want }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
+  const crew = feature("adv_crew") ? crewDrawer({ ctx, want, fresh: feature("muffles_new") }) : null; // (prototype adv_crew: the Muffles walking with you, and the ones to find)
   const calmNow = stillOn; // (asked many times a frame: daylight-ui.js keeps the answer)
   const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || placeDraw(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
