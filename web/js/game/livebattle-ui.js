@@ -38,7 +38,7 @@ import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
 import { waitedOut, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
-import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, flareGlass, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -632,6 +632,8 @@ export function runLiveBattle(setup, vocab) {
   // ----- creatures: each pose composed once, then kept -----
   const frames = new Map();
   const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}${pose.hit ? `|${pose.hit}` : ""}`;
+  /** The player's own creature lights up once as it wins, if it wears the skin for beating the final boss (glass.js). */
+  const winFlare = () => { const f = team("me")[v.index.me]; if (f) flareGlass(f.look); };
   function creatureFrame(side, f, i, pose) {
     const key = poseKey(side, i, pose);
     if (!frames.has(key)) { frames.set(key, null); composeCreature(f.look, pose).then((c) => frames.set(key, c)); }
@@ -3437,6 +3439,7 @@ export function runLiveBattle(setup, vocab) {
   function show(events) {
     for (const ev of events || []) {
       const x = ev.x ?? 0, y = ev.y ?? 0;
+      if (ev.kind === "foe-down" && ev.guardian) winFlare(); // (Adventure: a boss is down)
       if (MD) MD.on(ev);
       DRAWN.on(ev);
       switch (ev.kind) {
@@ -3608,7 +3611,7 @@ export function runLiveBattle(setup, vocab) {
           sfx(`break_${fam}`);
           break;
         }
-        case "faint": play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
+        case "faint": if (ev.side === "foe") winFlare(); play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
         case "swap": {
           const f = team(ev.side)[ev.index];
           warmUp(ev.side, ev.index);
@@ -4260,6 +4263,7 @@ export function runLiveBattle(setup, vocab) {
       social.reportBattle(setup.rival.id, result.won, { rating: game.rating, ...(setup.folder ? { folder: setup.folder } : {}) }).catch((e) => toast(t("Couldn't tell {0}: {1}", setup.rival.name, e.message), { error: true }));
     }
     import("./friends-game.js").then((m) => m.publishNow(true));
+    if (result.won) winFlare();
     sfx(result.won ? "jackpot" : "surprise");
     if (!paid) for (const id of pay.badges) badgeToast(id);
     // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's

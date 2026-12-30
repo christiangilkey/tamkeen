@@ -1615,7 +1615,7 @@ export function habitat() {
     // (prototype first_egg: hatched while something covered the scene, it is still an egg until it is seen to hatch)
     const held = firstEgg && firstEgg.holding();
     const look = describe(held ? { ...game.creature, growth: STAGES[1].from * 0.999, show: null } : game.creature);
-    const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped, look.halo]);
+    const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped, look.halo, look.tint && look.tint.kind]);
     if (key === lookKey) return look;
     lookKey = key;
     frames = {};

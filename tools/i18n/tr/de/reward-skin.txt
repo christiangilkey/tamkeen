@@ -1,0 +1,6 @@
+11b51178	Neues Aussehen: {0}
+54b96fa4	Ablegen
+17ac9409	Dein Wesen in seinem neuen Aussehen
+88174bb8	Nightglass
+596f1df1	Zum Ablegen antippen
+eb1fe5e2	Zum Anlegen antippen

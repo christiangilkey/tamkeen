@@ -8,10 +8,11 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { sfx } from "./game.js";
 import { studyLanguage } from "../languages.js";
-import { FRAME, animAt, composeCreature, drawLiving, loadImage } from "./render.js";
+import { FRAME, animAt, composeCreature, drawLiving, flareGlass, loadImage } from "./render.js";
 import { describe } from "./genome.js";
 import { BEASTS } from "./beasts.js";
 import { haloOf, wearHalo, winners } from "./halo.js";
+import { asSkin, skinName } from "./halo-ui.js";
 
 /** "1 coin", "4 coins". */
 export const coinsSay = (n) => (n === 1 ? t("1 coin") : t("{0} coins", n));
@@ -33,9 +34,9 @@ export function clearScreen(card, { game, team, facts, finds = [], news = [], pa
     <dl class="cl-facts"></dl><div class="cl-finds"></div><p class="cl-won" dir="auto"></p><p class="cl-pay" dir="auto"></p></div>`);
   // the prize, by name and on the creatures
   const named = team.find((c) => c.name), prize = page.querySelector(".cl-prize b"), wear = page.querySelector(".cl-wear"), lang = studyLanguage();
-  prize.textContent = team.length === 1 ? (named ? t("Freed letters for {0}", named.name) : t("Freed letters for your creature")) : t("Freed letters for your team");
+  prize.textContent = asSkin() ? t("New skin: {0}", skinName()) : team.length === 1 ? (named ? t("Freed letters for {0}", named.name) : t("Freed letters for your creature")) : t("Freed letters for your team");
   const on = () => team.every((c) => haloOf(c));
-  const say = () => { const worn = on(); wear.textContent = worn ? t("Take them off") : t("Put them on"); wear.classList.toggle("on", worn); };
+  const say = () => { const worn = on(); wear.textContent = asSkin() ? (worn ? t("Take it off") : t("Put it on")) : worn ? t("Take them off") : t("Put them on"); wear.classList.toggle("on", worn); };
   wear.onclick = () => { const put = !on(); for (const c of team) wearHalo(c, put ? lang : ""); sfx(put ? "lucky" : "tick"); changed(); say(); };
   say();
   // the run
@@ -61,8 +62,9 @@ export function clearScreen(card, { game, team, facts, finds = [], news = [], pa
 function scene(canvas, team, lang) {
   const n = Math.min(3, team.length), W = n > 1 ? 156 : 132, H = 92, g = canvas.getContext("2d"), frames = new Map(), at = performance.now(), calm = still();
   canvas.width = W; canvas.height = H; canvas.style.aspectRatio = `${W} / ${H}`; canvas.style.setProperty("--cl-w", `${W * 2}px`); // (two screen pixels to one of its own, where there is room)
-  canvas.setAttribute("aria-label", t("Your creature, with freed letters circling it"));
+  canvas.setAttribute("aria-label", asSkin() ? t("Your creature in its new skin") : t("Your creature, with freed letters circling it"));
   const places = [[W / 2, H - 6, 1], [36, H - 12, 1], [W - 36, H - 12, -1]].slice(0, n), looks = team.slice(0, 3).map((c) => ({ ...describe({ ...c, cw: 1, halo: haloOf(c) || lang }) }));
+  const plain = asSkin() ? team.slice(0, 3).map((c) => describe({ ...c, halo: "" })) : looks; // (as it was: until the light comes, when the skin takes its place)
   let light = null, rang = false;
   loadImage("adventure/fx/win_light.png").then((i) => { light = i; }).catch(() => {});
   const pic = (i, look, pose) => { const k = `${i}|${pose.anim}|${pose.frame}|${pose.eyes}`; if (!frames.has(k)) { frames.set(k, null); composeCreature(look, { mouth: "smile", ...pose }).then((c) => frames.set(k, c), () => {}); } return frames.get(k) || [...frames].find(([q, v]) => v && q.startsWith(`${i}|`))?.[1] || null; };
@@ -71,16 +73,16 @@ function scene(canvas, team, lang) {
     const now = performance.now(), t0 = now - at;
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
     const out = calm || t0 >= SHOW_AT;
-    if (out && !rang) { rang = true; sfx("lucky"); }
+    if (out && !rang) { rang = true; sfx("lucky"); for (const l of looks) flareGlass(l, now + (calm ? 0 : AFTER)); }
     if (light && out) { g.globalAlpha = calm ? 0.8 : Math.min(1, (t0 - SHOW_AT) / 260) * (Math.floor(now / 480) % 2 ? 0.95 : 0.8); g.drawImage(light, Math.round(W / 2 - light.width / 2), Math.round(H - 44 - light.height / 2)); g.globalAlpha = 1; }
     for (const i of [2, 1, 0]) {
       if (i >= n) continue;
-      const [x, y, way] = places[i], look = looks[i], hop = calm || t0 < SHOW_AT || t0 > SHOW_AT + 900 ? 0 : Math.round(Math.abs(Math.sin(((t0 - SHOW_AT) / 450) * Math.PI)) * 7), frame = pic(i, look, calm ? { anim: "idle", frame: 0, eyes: "open" } : animAt(look, "idle", now, i + 1));
+      const [x, y, way] = places[i], shown = calm || t0 > SHOW_AT + AFTER, look = shown ? looks[i] : plain[i], hop = calm || t0 < SHOW_AT || t0 > SHOW_AT + 900 ? 0 : Math.round(Math.abs(Math.sin(((t0 - SHOW_AT) / 450) * Math.PI)) * 7), frame = pic(shown || plain === looks ? i : `plain${i}`, look, calm ? { anim: "idle", frame: 0, eyes: "open" } : animAt(look, "idle", now, i + 1));
       if (!frame) continue;
       g.save(); g.translate(x, y - hop);
-      const bare = { ...look, halo: null }, letters = calm || t0 > SHOW_AT + AFTER;
+      const bare = { ...look, halo: null };
       if (way < 0) g.scale(-1, 1);
-      drawLiving(g, frame, letters ? look : bare, now); g.restore();
+      drawLiving(g, frame, shown ? look : bare, now); g.restore();
     }
     if (!calm) requestAnimationFrame(paint); else if ([...frames.values()].some((f) => !f) || !light) setTimeout(paint, 120);
   };
