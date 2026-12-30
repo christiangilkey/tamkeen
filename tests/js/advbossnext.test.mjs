@@ -180,7 +180,7 @@ test("each says one short line, the first time a player ever sees its trick, and
 });
 test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
   for (const area of ["storm", "grotto", "mistmere"]) {
-    const { a, f } = open(area, 2, { finish: true }); run(a, 3); let n = 0;
+    const { a, f } = open(area, 2, { finish: true }); run(a, 3); a.paid = { foe: f.id, till: 1e9 }; let n = 0; // (a paid blow: advtrick.js)
     for (let i = 0; i < 120 && !f.leave; i++) { if (f.worn) { n++; run(a, 0.2); assert.ok(!a.foes.some((o) => o.of === f.id)); f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } AB.hurtFoe(a, f, f.max * 0.12, []); run(a, 0.6); }
     assert.ok(n > 0, `${area}: worn ${n} times`);
   }
