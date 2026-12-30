@@ -610,7 +610,7 @@ export const ROOMS = {
       const u = Math.abs(x - cx), v = Math.abs(y - cy), wet = u >= 11 && u <= 16 && v >= 3 && v <= 6 && !(u === 11 && v === 3) && !(u === 16 && v === 6);
       p.set(x, y, wet ? "flooded_floor" : "dungeon_lower_floor"); if (wet) dry.push([x, y, "dungeon_lower_floor"]);
     }
-    for (const [dx, dy] of [[-8, -5], [7, -5], [-8, 6], [7, 6]]) { p.put("pillar", cx + dx, cy + dy, { solid: true }); p.put("pillar", cx + dx + 1, cy + dy, { solid: true }); }
+    for (const [dx, dy] of [[-8, -5], [7, -5], [-8, 6], [7, 6]]) for (const k of [0, 1]) p.put(up ? `mossy_column_${1 + ((dx > 0 ? 2 : 0) + (dy > 0 ? 1 : 0) + k * 2) % 3}` : "pillar", cx + dx + k, cy + dy, { solid: true, flip: up && dx > 0 }); // (broken columns with his wall; the same tiles)
     if (!up) p.put("name_wall", cx - 3, top - 1, { solid: true }); // (else it is drawn whole: nothing stands before it)
     if (!up) for (const dx of [-16, -10, 6, 16]) { p.put("gargoyle_spout", cx + dx, top - 1, { solid: true }); }
     for (const dx of [-13, -6, 5]) { p.put("drowned_candles", cx + dx, top, { solid: true }); p.lights.push({ ...px(cx + dx, top), r: 50 }); }
@@ -744,7 +744,7 @@ export const ROOMS = {
   /** Down the crater's outside in the evening: ash between black rocks. */
   ash_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "ash", path: "cooled_crust", under: ["ash"], stands: ["crag", "charred_shrub", "basin_rim", "jar_stack", "charred_shrub", "crag", "kiln"], most: 18 }),
   /** Where the drain comes out: a green bank with the river on every side. */
-  river_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "grass", path: "cobbles", under: ["grass"], stands: ["bent_pine", "crag", "cairn", "bent_pine", "blue_caps"], most: 14 }),
+  river_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "grass", path: "cobbles", under: ["grass"], bank: { brook: "river_stones" }, stands: ["bent_pine", "crag", "cairn", "bent_pine", "blue_caps"], most: 14 }),
   /** Behind the fort: what is left of its outer yard, the wall on both sides. */
   signal_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "fort_wall", ground: "grass", path: "broken_flags", under: null, stands: ["collector_banner", "straw_target", "signal_horn", "jar_cart", "broken_gate", "straw_target"], most: 14 }),
   /** The road over the hill: a green shelf between rocks, out of a hole in the ground. */
@@ -758,7 +758,7 @@ export const ROOMS = {
 };
 /** A road out: a shelf of `ground` in the middle of `fill`, a way of `path` from where one arrives, past a fire and a flat place
  * kept for a shop, to a fork. `rim`: the ground's outermost tiles; `stands`: what stands about on it, `most` of them. */
-function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1, on = false }) { // (`even`: its edges run straight for so many tiles)
+function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1, on = false, bank = null }) { // (`even`: its edges run straight for so many tiles)
   const p = paper(cols, rows, fill), cx = Math.floor(cols / 2), my = 12, x0 = cx - 20, x1 = cx + (on ? 19 : 22), bx = cx + WR.LANE.col; // (`on`: one wagon waits, and the road goes on past it: wagonride.js)
   const w1 = rand() * 6.28, w2 = rand() * 6.28;
   for (let x1st = x0; x1st <= x1; x1st++) {
@@ -770,7 +770,9 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const ways = on ? [[x0 + 2, my, bx - 0.5, my], [bx - 0.5, my, bx - 0.5, WR.LANE.row]] : [[x0 + 2, my, cx + 5, my], [cx + 5, my, cx + 18, my], [cx + 5, my, cx + 14, 6], [cx + 5, my, cx + 14, 17]];
   const near = (x, y, list) => Math.min(...list.map(([ax, ay, bx, by]) => { const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L)) : 0; return Math.hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay)); }));
   const deck = fill === "deep_water" ? "bridge" : fill === "black_water" ? "boardwalk" : null; // (over water the road is planks)
-  const fire = [cx - 9, my - 4], shop = [cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], [cx - 14, my - 4]];
+  const hx = x0 + 6; // (`bank`: one comes out of a bank of earth, well on land, not at the strip's very end)
+  if (bank) { ways[0][0] = hx + 2; for (let y = my - 5; y <= my - 2; y++) for (let x = hx - 3; x <= hx + 3; x++) if (y > my - 5 || Math.abs(x - hx) < 3) p.set(x, y, WALL, under); for (let x = x0 - 1; x <= hx; x++) p.set(x, my - 1, bank.brook, under); }
+  const fire = bank ? [cx - 7, my - 4] : [cx - 9, my - 4], shop = [cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], bank ? [cx - 2, my + 4] : [cx - 14, my - 4]];
   p.ways = ways;
   p.road = (forks) => { // (laid once it is known how many roads there are)
     const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])];
@@ -782,6 +784,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const signs = [...spots.four, ...spots.two, ...spots.one]; // (nothing stands where a road's word is written, over its signpost)
   const clear = (x, y, w) => { for (let k = -1; k <= w; k++) { if (near(x + k, y, ways) < 3.2 || p.at(x + k, y) !== ground || p.at(x + k, y + 1) !== ground) return false; if (keep.some(([kx, ky]) => Math.abs(kx - x - k) < 4 && Math.abs(ky - y) < 3) || signs.some(([kx, ky]) => Math.abs(kx - x - k) < 5 && y > ky - 8 && y < ky + 3)) return false; } return true; };
   const stood = [];
+  if (bank) for (const [id, x, y, flip] of [["bush", hx - 2, my - 6], ["bush", hx + 2, my - 6, true], ["boulder_mossy", hx + 3, my - 2], ["boulder", hx + 4, my - 2], ["boulder_mossy", hx - 3, my - 2, true], ["reeds", x0, my + 1], ["reeds", x0 + 1, my - 3, true], ["reeds", x0 + 2, my + 3]]) if (p.at(x, y) !== fill && p.put(id, x, y, { solid: true, flip: !!flip })) stood.push([x, y]); // (what grows and lies about it hides where it begins)
   for (let k = 0, tries = 0; k < most && tries < 260; tries++) {
     const id = stands[k % stands.length], x = x0 + 1 + Math.floor(rand() * (x1 - x0 - 2)), y = 3 + Math.floor(rand() * (rows - 6)), w = footOf(id);
     if (!clear(x, y, w) || stood.some(([sx, sy]) => Math.abs(sx - x) < 3 && Math.abs(sy - y) < 3)) continue; // (never two so close that a pocket forms between them)
@@ -790,7 +793,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, x0 + 4, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: px(x0 + 5, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: px(x0 + 2, my),
+  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : px(x0 + 5, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: bank ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(x0 + 2, my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 

@@ -26,7 +26,7 @@ const beat = (a) => { const g = boss(a), ev = [], fin = a.finish; a.finish = fal
 
 test("the floor he is fought on is the very same with the wall and without it", () => {
   for (const seed of [1, 5, 9]) {
-    const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, gate = new Set((a.place.arena.gate || []).map(([x, y]) => y * p.cols + x)), all = p.adv.map((g, i) => [i, g]).filter(([i, g]) => g !== p.fill && !gate.has(i)) /* (the side spout: stopped up through the whole fight) */, y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), posts: p.props.filter((q) => q.id === "pillar").map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
+    const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, gate = new Set((a.place.arena.gate || []).map(([x, y]) => y * p.cols + x)), all = p.adv.map((g, i) => [i, g]).filter(([i, g]) => g !== p.fill && !gate.has(i)) /* (the side spout: stopped up through the whole fight) */, y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), posts: p.props.filter((q) => /^(pillar|mossy_column)/.test(q.id)).map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
     const on = cut({}), off = cut({ mumblerHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land, off.boss]);
   }
 });

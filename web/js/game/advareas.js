@@ -222,6 +222,7 @@ export const AREA_PROPS = {
   red_stalagmite: P("Red stalagmite", 16, 32, 1, "stalagmite", { variants: 3, drawn: true }),
   cave_rubble: P("Fallen roof slabs", 32, 16, 2, "rock_big_flat", { variants: 2, breaks: "stone", drawn: true }),
   cave_roots: P("Dry roots", 16, 32, 1, "stalagmite", { variants: 2, drawn: true }),
+  ...Object.fromEntries([1, 2, 3].map((k) => [`mossy_column_${k}`, P("Broken column", 48, 64, 1, "pillar", { drawn: true })])), // (the Mumbler's hall)
   carved_post: P("Carved post", 16, 32, 1, "pillar", { variants: 3, drawn: true }),
   lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4, drawn: true }),
   fallen_block: P("Fallen block", 16, 16, 1, "boulder", { variants: 2, drawn: true }),

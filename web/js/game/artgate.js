@@ -118,7 +118,7 @@ wait(HINT_ART, ["boss_hints"]);
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */
-wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side signpost word_board_wood tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
+wait({ "adventure/things": "crater crystal_steps drain_bank floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side signpost word_board_wood tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
 /** The staircase out of the lake under High pass, and the stone stairs up the snow hills (PixelLab, 2026-12-29). */
 wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
@@ -132,7 +132,7 @@ wait({ "adventure/things": "court_wall_shut court_wall_1 court_wall_2 court_wall
 /** Static's junkyard (PixelLab, 2026-12-31): the wall behind the scrap heap in five stages, the pipes over its joins, the ground before it, the floor. */
 wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 junk_wall_open junk_pipe junk_apron", "battle/surface": "yard_plate" }, ["static_hall"]);
 /** The Mumbler's hall (PixelLab, 2026-12-31): the wall with the grate in five stages, the whole wet floor, the water in its basins and the light on it. */
-wait({ "adventure/things": "names_wall_shut names_wall_1 names_wall_2 names_wall_3 names_wall_open names_foot names_foot_2 names_falls names_spill_left names_spill_right names_river names_ground names_basins names_shine" }, ["mumbler_hall"]);
+wait({ "adventure/things": "names_wall_shut names_wall_1 names_wall_2 names_wall_3 names_wall_open names_foot names_foot_2 names_falls names_spill_left names_spill_right names_river names_ground names_basins names_shine", "battle/terrain": "prop_mossy_column_1 prop_mossy_column_2 prop_mossy_column_3" }, ["mumbler_hall"]);
 /** The Nasnas's shore (PixelLab, 2026-12-31): the broken arch in five stages, the dead trees over its joins, the whole island. */
 wait({ "adventure/things": "marsh_wall_shut marsh_wall_1 marsh_wall_2 marsh_wall_3 marsh_wall_open marsh_snag marsh_ground" }, ["nasnas_hall"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */

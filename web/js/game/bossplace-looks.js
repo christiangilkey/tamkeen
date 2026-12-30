@@ -47,7 +47,7 @@ export const LOOK_ART = {
   stair: { file: "adventure/things/whisper_stair.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   gate: { file: "adventure/things/yard_gate.png", w: 128, h: 96, n: 1, foot: [64, 95] }, // (its opening 72 by 41, empty: the bars hang in it)
   gatebars: { file: "adventure/things/yard_gate_bars.png", w: 128, h: 96, n: 1, foot: [64, 95] },
-  drain: { file: "adventure/things/drain_mouth.png", w: 96, h: 64, n: 1, foot: [48, 57] },
+  drainbank: { file: "adventure/things/drain_bank.png", w: 96, h: 64, n: 1, foot: [48, 57] }, // (the drain set in a bank of earth: its wall broken off on both sides, two bars gone)
   breach: { file: "adventure/things/wall_breach.png", w: 96, h: 64, n: 1, foot: [48, 57] },
   raft: { file: "adventure/things/tide_raft.png", w: 64, h: 48, n: 1, foot: [32, 42] },
   spout: { file: "adventure/things/lamp_spout.png", w: 48, h: 64, n: 1, foot: [24, 56] },
@@ -457,7 +457,7 @@ export const FROMS = {
   crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; const own = want(LOOK_ART.crater.file); if (own) g.drawImage(cooled(own), x - 64, y - 95); else cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
   /** STAND-IN: the drain's mouth in its stone front, the sluice's bars half up. */
   drain(g, t, now, want) {
-    const x = R(t.x), y = R(t.y) + 6; if (pic(g, "drain", x, y, now, want)) return;
+    const x = R(t.x), y = R(t.y) + 6; if (pic(g, "drainbank", x, y, now, want)) return;
     box(g, x - 41, y - 53, 82, 56, INK); for (let r = 0; r < 6; r++) { box(g, x - 40, y - 52 + r * 9, 80, 8, r % 2 ? SLATE : SLATEHI); box(g, x - 40, y - 52 + r * 9, 80, 1, FOGLO); for (let c = (r % 2) * 9 + 8; c < 78; c += 18) box(g, x - 40 + c, y - 52 + r * 9, 1, 8, SLATELO); }
     g.fillStyle = INK; g.beginPath(); g.ellipse(x, y - 14, 27, 25, 0, 0, TURN); g.fill(); box(g, x - 27, y - 14, 54, 17, "#1b1420");
     for (let c = -20; c <= 20; c += 10) { box(g, x + c - 1, y - 37, 4, 18, INK); box(g, x + c, y - 37, 2, 17, FOGLO); }
