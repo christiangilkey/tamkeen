@@ -996,7 +996,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       if (s.got >= s.need) setTimeout(() => { // (done: the cards close)
         const d = dock;
         if (d) d.close();
-      }, s.need > 1 ? 700 : 320); // (one card: as soon as it has left the table)
+      }, 320); // (as soon as the last card has left the table: at 700 ms the boss opener showed a sixth one for a moment)
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
