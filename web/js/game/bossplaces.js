@@ -1373,7 +1373,8 @@ function raise(a, events) {
   if (!s) { p.stair = null; oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
   p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99 };
   const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, "snow"]);
-  if (wet.length) { change(a, wet); events.push(repaint(m)); }
+  p.stair.wet = wet;
+  if (p.stair.st === "up") layGround(a, events); // (else once the steps lie over it: its snow would show before them)
   map.propTiles = map.propTiles.slice();
   for (const [x, y] of ICE.walked(s)) map.propTiles[y * cols + x] = null;
   for (const [x, y] of ICE.shut(s)) if (!map.propTiles[y * cols + x]) map.propTiles[y * cols + x] = "pillar"; // (nothing is drawn for it but the stair)
@@ -1382,6 +1383,8 @@ function raise(a, events) {
   a.things.push({ id: ++a.seq, kind: "way_out", look: "ice_stairs", x: s.x, y: s.y - 4, from, at: a.inst.time });
   if (p.stair.st === "up") events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
 }
+/** The floor under the staircase where there was water or wall. */
+function layGround(a, events) { const s = a.place.stair, wet = s.wet || []; s.wet = null; if (wet.length) { change(a, wet); events.push(repaint(me(a))); } }
 /** What is worth having and still lies in his room: "letters", "chest", or a Muffle's id. */
 function leftHere(a) {
   const p = a.place, here = (q) => q.y > p.ya * T && q.y < (p.ya + p.row.arena.rows) * T;
@@ -1407,7 +1410,7 @@ function stairTick(a, h, events, api) {
     if (was < ICE.RISES.roof && s.t >= ICE.RISES.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
     if (was < ICE.RISES.glint && s.t >= ICE.RISES.glint) events.push({ kind: "place-glint", x: s.x, y: s.top });
     if (s.t < ICE.RISES.ends) return true;
-    s.st = "up"; s.at = a.inst.time;
+    s.st = "up"; s.at = a.inst.time; layGround(a, events);
     events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
     return false;
   }
@@ -1427,7 +1430,7 @@ export function settled(a) {
   if (s && s.n && s.n !== (s.y - s.top) / ICE.ICE.step) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
     a.things = a.things.filter((t) => t.look !== "ice_stairs"); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
   }
-  if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; }
+  if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }
 }
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };

@@ -276,6 +276,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   const floorLit = new Map();
   function floorGlows(list) {
     for (const g of list) {
+      if (!(g.paint > 0)) continue; // (the ice stairs' own, still there when a picture is drawn a second time)
       const key = `${g.rgb}|${g.r}|${g.paint}`; let gr = floorLit.get(key); // (kept: the same ones every frame)
       if (!gr) { gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); if (floorLit.size > 60) floorLit.clear(); floorLit.set(key, gr);
       gr.addColorStop(0, `rgba(${g.rgb}, ${(g.paint * 0.75).toFixed(3)})`);
