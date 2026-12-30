@@ -64,7 +64,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false, groundAt = () => null }) {
+export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false, lumAt = () => 0 }) {
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
@@ -82,7 +82,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const DRESS = bossDress({ ctx, want, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
-  const SHOTS = feature("shot_looks") ? shotDrawer({ want, snowy: (x, y) => /snow|ice|frost/.test(groundAt(x, y) || "") }) : null; // (prototype shot_looks)
+  const SHOTS = feature("shot_looks") ? shotDrawer({ want, lumAt }) : null; // (prototype shot_looks)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so

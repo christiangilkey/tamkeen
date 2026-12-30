@@ -4,17 +4,22 @@
 // The pictures (PixelLab, in the 68 colours): adventure/fx/shot_<element>.png, 8 cells of 32 x 32: four of the shot as it flies
 // to the right, four of its burst. A shot is turned toward its flight in steps of 45 degrees, always in whole pixels; flying
 // left it is mirrored, so the light stays on top. Added here: a tail that wavers and sheds a few loose pixels, stones and seeds
-// that roll over in quarter turns, a shadow on the ground, and on snow a dark line round the pale ones.
+// that roll over in quarter turns, a shadow on the ground, and, where the ground is about as bright as the shot, a line of one
+// pixel round it, so that nobody is hit by something unseen: light in its element's tone, dark round the pale ones.
 import { calm } from "./daylight-ui.js";
 
 export const SHOT = { cell: 32, flies: 4, bursts: 4, wide: 24, each: 90, burst: 60, roll: 150, bits: 3 }; // (`wide`: how much of a cell the drawing fills, so a shot is as wide as what strikes, about r 12; ms)
 export const SHOT_ELEMENTS = ["ember", "tide", "grove", "spark", "stone", "dusk"];
 export const shotFile = (el) => (SHOT_ELEMENTS.includes(el) ? `adventure/fx/shot_${el}.png` : null);
 export const SHOT_FILES = SHOT_ELEMENTS.map(shotFile);
-/** Its loose pixels' colours; a head that rolls: {x, y, r} in its cell; pale ones wear a line on snow. */
+/** Its loose pixels' colours; a head that rolls: {x, y, r} in its cell; `lum`: how bright its drawing is, 0 to 255 (darkrim.js lumOf); `rim`: its line. */
+const INK = "#2e222f", abgr = (h) => (0xff000000 | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0; // (a colour as a canvas keeps it)
+/** So close in brightness is hard to see; once its line is on, it stays a little longer: it must not blink. */
+export const CLOSE = 45, APART = 60;
+export const hardToSee = (el, lum, on = false) => Math.abs(LOOK[el].lum - lum) < (on ? APART : CLOSE);
 const LOOK = {
-  ember: { bits: ["#f9c22b", "#f79617", "#ea4f36"] }, tide: { bits: ["#ffffff", "#8fd3ff", "#4d9be6"], pale: true }, grove: { bits: ["#91db69", "#1ebc73", "#239063"], head: { x: 21.5, y: 15.5, r: 6.5 } },
-  spark: { bits: ["#ffffff", "#fbff86", "#d5e04b"], pale: true }, stone: { bits: ["#fdcbb0", "#ab947a", "#7f708a"], head: { x: 21.5, y: 15.5, r: 6.5 } }, dusk: { bits: ["#a884f3", "#905ea9", "#6b3e75"] },
+  ember: { lum: 126, rim: "#fbb954", bits: ["#f9c22b", "#f79617", "#ea4f36"] }, tide: { lum: 205, rim: INK, bits: ["#ffffff", "#8fd3ff", "#4d9be6"] }, grove: { lum: 111, rim: "#cddf6c", bits: ["#91db69", "#1ebc73", "#239063"], head: { x: 21.5, y: 15.5, r: 6.5 } },
+  spark: { lum: 212, rim: INK, bits: ["#ffffff", "#fbff86", "#d5e04b"] }, stone: { lum: 144, rim: "#c7dcd0", bits: ["#fdcbb0", "#ab947a", "#7f708a"], head: { x: 21.5, y: 15.5, r: 6.5 } }, dusk: { lum: 109, rim: "#eaaded", bits: ["#a884f3", "#905ea9", "#6b3e75"] },
 };
 /** Which way: {turn: 0 right, 1 down and right, 2 down, -1 up and right, -2 up; left: mirrored}. */
 export function wayOf(dx, dy) {
@@ -36,10 +41,9 @@ export function turned(px, { turn = 0, left = false } = {}, { roll = 0, head = n
   if (line) { const was = out.slice(), solid = (x, y) => x >= 0 && y >= 0 && x < N && y < N && was[y * N + x] >>> 24 > 127; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) out[y * N + x] = line; }
   return out;
 }
-const INK = 0xff2f222e; // (#2e222f, as a canvas keeps it)
 
-/** A battle's shots. `want(file)`: its picture or null; `snowy(x, y)`: is there snow at that spot; `canvas(w, h)`. */
-export function shotDrawer({ want, snowy = () => false, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
+/** A battle's shots. `want(file)`: its picture or null; `lumAt(x, y)`: how bright the ground is there; `canvas(w, h)`. */
+export function shotDrawer({ want, lumAt = () => 0, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }) }) {
   const made = new Map(), cells = new Map(), flying = new Map(); let bursts = [], tick = 0;
   function cell(el, k) {
     const key = `${el}${k}`; if (cells.has(key)) return cells.get(key); const img = want(shotFile(el)); if (!img) return null;
@@ -48,7 +52,7 @@ export function shotDrawer({ want, snowy = () => false, canvas = (w, h) => Objec
   }
   function picture(el, k, way, roll, lined) {
     const key = [el, k, way.turn, way.left, roll, lined].join(); let c = made.get(key); if (c) return c;
-    const px = cell(el, k); if (!px) return null; const N = SHOT.cell, out = turned(px, way, { roll, head: LOOK[el].head, line: lined ? INK : 0 });
+    const px = cell(el, k); if (!px) return null; const N = SHOT.cell, out = turned(px, way, { roll, head: LOOK[el].head, line: lined ? abgr(LOOK[el].rim) : 0 });
     c = canvas(N, N); const g = c.getContext("2d"), im = g.createImageData(N, N); new Uint32Array(im.data.buffer).set(out); g.putImageData(im, 0, 0); made.set(key, c); return c;
   }
   const put = (ctx, c, x, y) => ctx.drawImage(c, Math.round(x) - SHOT.cell / 2, Math.round(y) - SHOT.cell / 2);
@@ -57,9 +61,9 @@ export function shotDrawer({ want, snowy = () => false, canvas = (w, h) => Objec
     has: (el) => { const f = shotFile(el); return !!(f && want(f)); },
     /** One shot in this frame: `x`, `y` its middle, `dx`, `dy` where it is going, `up` how high it flies over the ground. */
     shot(ctx, { id, element: el, x, y, dx = 1, dy = 0, up = 16 }, now) {
-      const still = calm(), f = flying.get(id), born = f ? f.born : now, way = wayOf(dx, dy), k = still ? 0 : Math.floor((now - born) / SHOT.each) % SHOT.flies, look = LOOK[el], snow = snowy(x, y + up);
-      const roll = look.head && !still ? Math.floor((now - born) / SHOT.roll) % 4 : 0, c = picture(el, k, way, roll, !!look.pale && snow); if (!c) return false;
-      flying.set(id, { el, x, y, up, born, tick });
+      const still = calm(), f = flying.get(id), born = f ? f.born : now, way = wayOf(dx, dy), k = still ? 0 : Math.floor((now - born) / SHOT.each) % SHOT.flies, look = LOOK[el], lined = hardToSee(el, lumAt(x, y + up), !!(f && f.lined));
+      const roll = look.head && !still ? Math.floor((now - born) / SHOT.roll) % 4 : 0, c = picture(el, k, way, roll, lined); if (!c) return false;
+      flying.set(id, { el, x, y, up, born, tick, lined });
       ctx.fillStyle = "rgba(46, 34, 47, 0.3)"; const X = Math.round(x), Y = Math.round(y + up); ctx.fillRect(X - 6, Y - 1, 12, 3); ctx.fillRect(X - 8, Y, 16, 1);
       if (!still) { // the tail: loose pixels that fall behind and waver
         const n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
@@ -71,7 +75,7 @@ export function shotDrawer({ want, snowy = () => false, canvas = (w, h) => Objec
     rest(ctx, now) {
       for (const [id, f] of flying) if (f.tick !== tick) { flying.delete(id); bursts.push({ ...f, at: now }); }
       tick++; bursts = bursts.filter((b) => now - b.at < SHOT.burst * SHOT.bursts);
-      for (const b of bursts) { const c = picture(b.el, SHOT.flies + (calm() ? 2 : Math.floor((now - b.at) / SHOT.burst)), { turn: 0, left: false }, 0, !!LOOK[b.el].pale && snowy(b.x, b.y + b.up)); if (c) put(ctx, c, b.x, b.y); }
+      for (const b of bursts) { const c = picture(b.el, SHOT.flies + (calm() ? 2 : Math.floor((now - b.at) / SHOT.burst)), { turn: 0, left: false }, 0, b.lined); if (c) put(ctx, c, b.x, b.y); }
     },
     get bursts() { return bursts.length; },
   };

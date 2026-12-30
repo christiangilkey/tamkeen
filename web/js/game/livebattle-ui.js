@@ -464,7 +464,7 @@ export function runLiveBattle(setup, vocab) {
   want("fx/shadow_m.png");
   want("ui/digits.png");
   const NEWPROPS = feature("adv_new_props") && (ADV || feature("new_ground")) ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures; with new_ground in every fight, not only in Adventure)
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin, groundAt: (x, y) => (map.advTiles || map.tiles)[Math.floor(y / TILE) * map.cols + Math.floor(x / TILE)] }) : null; // (Adventure's own pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin, lumAt: (x, y) => groundLum((tx, ty) => arena.tileAt(map, tx, ty), x, y) }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)

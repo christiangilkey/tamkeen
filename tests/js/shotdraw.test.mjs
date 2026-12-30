@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SHOT, SHOT_ELEMENTS, SHOT_FILES, shotDrawer, shotFile, turned, wayOf } from "../../web/js/game/shotdraw.js";
+import { SHOT, SHOT_ELEMENTS, SHOT_FILES, hardToSee, shotDrawer, shotFile, turned, wayOf } from "../../web/js/game/shotdraw.js";
+import { GROUND_LUM } from "../../web/js/game/darkrim.js";
 import { artSwitches } from "../../web/js/game/artgate.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 
@@ -36,4 +37,10 @@ test("in the air: one picture, a shadow where it strikes, two or three loose pix
   for (let k = 0; k < 6; k++) { const b = board(); assert.ok(D.shot(b, s, 1000 + k * 16)); D.rest(b, 1000 + k * 16); assert.equal(b.log.filter((q) => q[0] === "pic").length, 1); assert.equal(b.log.filter((q) => q[0] === "bit").length, 2 + 3); assert.ok(b.log.flat().every((v) => typeof v === "string" || Number.isInteger(v))); }
   let n = 0; for (let t = 1100; t < 1700; t += 16) { const b = board(); D.rest(b, t); n += b.log.length; } assert.ok(n >= 12 && n <= 16, `${n}`); assert.equal(D.bursts, 0);
   assert.equal(shotDrawer({ want: () => null, canvas: paper }).has("ember"), false, "without its picture the old look stays");
+});
+
+test("where the ground is about as bright as the shot it wears a line; elsewhere none, and it doesn't come and go", () => {
+  const G = GROUND_LUM; for (const [el, id] of [["grove", "grass"], ["grove", "flowers"], ["stone", "cobbles"], ["stone", "sand"], ["tide", "snow"], ["spark", "snow"], ["dusk", "grass"]]) assert.ok(hardToSee(el, G[id]), `${el} on ${id}`);
+  assert.ok(hardToSee("stone", 100), "rock that isn't in the list"); for (const [el, id] of [["ember", "ash"], ["stone", "snow"], ["tide", "grass"], ["spark", "dirt"], ["dusk", "sand"]]) assert.ok(!hardToSee(el, G[id]), `${el} on ${id}`);
+  assert.ok(hardToSee("ember", 75, true) && !hardToSee("ember", 75), "once on, it stays a little");
 });
