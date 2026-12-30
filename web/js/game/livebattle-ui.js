@@ -86,7 +86,7 @@ import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
 import { CHEVRON, bob, chevrons, clearOf, hintArrow, warnSign } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
-import { glance, trickHit } from "./trickhit-ui.js";
+import { brokenOpen, glance, trickHit } from "./trickhit-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -3475,7 +3475,7 @@ export function runLiveBattle(setup, vocab) {
           else if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
-          else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
+          else if (ev.mult < 1 && !(ADV && ev.target === "foe" && brokenOpen(v))) float(t("Weak hit"), x, y - 58, "weak");
           if (WORDS && MAGIC && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); if (!calm()) { holdS = Math.max(holdS, 0.07); for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 18, y + Math.sin((j * Math.PI) / 2) * 9); } } // (a strong one, paid with a flashcard, looks it)
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)

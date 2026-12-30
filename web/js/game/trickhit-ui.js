@@ -13,6 +13,8 @@ export const CSS = `
 .th-lost { position: absolute; z-index: 1; top: 0; bottom: 0; background: #ffffff; pointer-events: none; animation: th-lost .8s steps(1) forwards; }
 @keyframes th-lost { 0%, 24%, 48% { opacity: 1; } 12%, 36% { opacity: .35; } 60% { opacity: .7; } 80% { opacity: .35; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .th-lost { animation: none; } }`;
+/** Is the hide of the one fought broken just now? Then no blow is called weak, whatever its element. */
+export const brokenOpen = (v) => { const a = v && v.adv, f = a && (a.foes || []).find((o) => o.id === a.engaged); return !!(f && f.show && f.show.pose === "broken"); };
 let styled = false, said = -1e9;
 export function trickHit(ev, { el, x, y, numbers, play, sfx, calm, hold }) {
   if (!styled) { styled = true; document.head.append(h(`<style>${CSS}</style>`)); }
