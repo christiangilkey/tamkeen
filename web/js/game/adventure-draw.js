@@ -539,7 +539,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       if (!z.landed) { ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); } // (still arming)
     }
     if (SHOTS) SHOTS.rest(ctx, now); // (one that has hit, or is spent: its burst)
-    if (crew) crew.fx(adv, now, calm);
+    if (crew) crew.fx(adv, now, calm, SHOTS);
     const f = adv.falls;
     if (!f) return;
     const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");

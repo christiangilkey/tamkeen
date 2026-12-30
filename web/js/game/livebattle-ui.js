@@ -48,6 +48,7 @@ import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBatt
 import * as arena from "./battlemap.js";
 import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, litCell, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
+import { shotDrawer } from "./shotdraw.js"; // (prototype shot_looks)
 import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
@@ -1430,6 +1431,7 @@ export function runLiveBattle(setup, vocab) {
 
   /** Effects over the world: trails, hits, waves, the numbers (over the light: never darkened). */
   function drawEffects(now, dt) {
+    if (SHOTS) SHOTS.rest(ctx, now); // (a shot that has hit, or is spent: its burst)
     for (let i = trails.length - 1; i >= 0; i--) {
       const tr = trails[i];
       tr.t += dt;
@@ -2602,10 +2604,16 @@ export function runLiveBattle(setup, vocab) {
   }
 
   /** Something in flight or landing: a shot (drawn a little off the ground, its shadow under it), a beam, an area. */
+  const SHOTS = feature("shot_looks") ? shotDrawer({ want, lumAt: (x, y) => groundLum((tx, ty) => arena.tileAt(map, tx, ty), x, y) }) : null; // (prototype shot_looks: mine, my helpers' and a rival's, drawn as the foes' are)
   const trailAt = new Map(); // shot id -> where it last dropped a trail bit
   function drawFlying(p, now) {
     const lift = 12;
     const dir = p.dir || { x: 1, y: 0 };
+    if (SHOTS && p.kind === "projectile") { // (which element's picture: as fx() picks it)
+      const el = p.element && TYPES[p.element] ? p.element : OWN_FX ? fxElement(p.element) : "spark", orb = p.form === "orb";
+      const high = orb && p.from ? Math.max(0, (SKY * BODY() - lift) * (1 - Math.hypot(p.x - p.from.x, p.y - p.from.y) / 90)) : 0; // (a sky orb comes down from the top of its hop)
+      if (SHOTS.has(el) && SHOTS.shot(ctx, { id: p.id, element: el, x: p.x, y: p.y - lift - high, dx: dir.x, dy: dir.y, up: lift + high, friend: p.side !== "foe", big: orb }, now)) return;
+    }
     if (p.kind === "projectile" && p.form === "orb") { // an energy orb: a big ball, not turned, its shadow under it
       const f = fx("orb", p.element);
       ctx.fillStyle = "rgba(0, 0, 0, .25)";

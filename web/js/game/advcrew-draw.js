@@ -177,7 +177,7 @@ export function crewDrawer({ ctx, want, fresh = false }) {
     }
   }
   /** Over the world: a stone in flight, the lantern's flash, glints over hidden things. */
-  function fx(adv, now, calm = false) {
+  function fx(adv, now, calm = false, shots = null) {
     const c = adv.crew;
     if (!c) return;
     for (const g of c.glints) {
@@ -188,6 +188,7 @@ export function crewDrawer({ ctx, want, fresh = false }) {
       if (x.kind === "stone") {
         if (x.k <= 0) continue; // (still in the sling)
         const px = Math.round(x.x0 + (x.x1 - x.x0) * x.k), py = Math.round(x.y0 + (x.y1 - x.y0) * x.k - Math.sin(x.k * Math.PI) * 6);
+        if (shots && shots.has("stone") && shots.shot(ctx, { id: `crew${x.at}|${x.x0}`, element: "stone", x: px, y: py, dx: x.x1 - x.x0, dy: x.y1 - x.y0, friend: true }, now)) continue; // (prototype shot_looks)
         ctx.fillStyle = INK; ctx.fillRect(px - 2, py - 2, 5, 5); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(px - 1, py - 1, 3, 3);
       } else {
         const a = 1 - x.k, r = calm ? x.r : x.r * (0.4 + 0.6 * x.k);

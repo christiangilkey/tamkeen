@@ -6,6 +6,8 @@
 // left it is mirrored, so the light stays on top. Added here: a tail that wavers and sheds a few loose pixels, stones and seeds
 // that roll over in quarter turns, a shadow on the ground, and, where the ground is about as bright as the shot, a line of one
 // pixel round it, so that nobody is hit by something unseen: light in its element's tone, dark round the pale ones.
+// Whose it is (Chris's hub, 2026-12-30: friend from foe at a glance): only a foe's wears that line; mine and my helpers' draw
+// a thin teal trail behind them, teal being the good colour, and never a line.
 import { calm } from "./daylight-ui.js";
 
 export const SHOT = { cell: 32, flies: 4, bursts: 4, wide: 24, each: 90, burst: 60, roll: 150, bits: 3 }; // (`wide`: how much of a cell the drawing fills, so a shot is as wide as what strikes, about r 12; ms)
@@ -21,6 +23,8 @@ const LOOK = {
   ember: { lum: 126, rim: "#fbb954", bits: ["#f9c22b", "#f79617", "#ea4f36"] }, tide: { lum: 205, rim: INK, bits: ["#ffffff", "#8fd3ff", "#4d9be6"] }, grove: { lum: 111, rim: "#cddf6c", bits: ["#91db69", "#1ebc73", "#239063"], head: { x: 21.5, y: 15.5, r: 6.5 } },
   spark: { lum: 212, rim: INK, bits: ["#ffffff", "#fbff86", "#d5e04b"] }, stone: { lum: 144, rim: "#c7dcd0", bits: ["#fdcbb0", "#ab947a", "#7f708a"], head: { x: 21.5, y: 15.5, r: 6.5 } }, dusk: { lum: 109, rim: "#eaaded", bits: ["#a884f3", "#905ea9", "#6b3e75"] },
 };
+/** The teal trail: how many places it remembers, how long it is (px; an orb's: longer), its colours from the shot outward. */
+export const TRAIL = { long: 34, orb: 50, cols: ["#8ff8e2", "#30e1b9", "#0eaf9b"] };
 /** Which way: {turn: 0 right, 1 down and right, 2 down, -1 up and right, -2 up; left: mirrored}. */
 export function wayOf(dx, dy) {
   const left = dx < -1e-6, a = Math.atan2(dy, Math.abs(dx)); return { turn: Math.max(-2, Math.min(2, Math.round(a / (Math.PI / 4)))) || 0, left };
@@ -55,19 +59,32 @@ export function shotDrawer({ want, lumAt = () => 0, canvas = (w, h) => Object.as
     const px = cell(el, k); if (!px) return null; const N = SHOT.cell, out = turned(px, way, { roll, head: LOOK[el].head, line: lined ? abgr(LOOK[el].rim) : 0 });
     c = canvas(N, N); const g = c.getContext("2d"), im = g.createImageData(N, N); new Uint32Array(im.data.buffer).set(out); g.putImageData(im, 0, 0); made.set(key, c); return c;
   }
+  /** Along the way it came, from behind its drawing outward: two pixels thick, then one, paler and paler. */
+  function trail(ctx, x, y, path, long) {
+    let px = x, py = y, gone = 0; const was = ctx.globalAlpha;
+    for (const p of path) {
+      const d = Math.hypot(p.x - px, p.y - py), n = Math.ceil(d);
+      for (let k = 1; k <= n; k++) { const s = gone + (d * k) / n; if (s < 8 || s > long) continue; const u = (s - 8) / (long - 8), w = u < 0.55 ? 2 : 1; ctx.globalAlpha = was * (1 - u * 0.7); ctx.fillStyle = TRAIL.cols[Math.min(2, Math.floor(u * 3))]; ctx.fillRect(Math.round(px + ((p.x - px) * k) / n), Math.round(py + ((p.y - py) * k) / n), w, w); }
+      gone += d; px = p.x; py = p.y; if (gone > long) break;
+    }
+    ctx.globalAlpha = was;
+  }
   const put = (ctx, c, x, y) => ctx.drawImage(c, Math.round(x) - SHOT.cell / 2, Math.round(y) - SHOT.cell / 2);
   return {
     /** Its picture is there: then this draws it. */
     has: (el) => { const f = shotFile(el); return !!(f && want(f)); },
-    /** One shot in this frame: `x`, `y` its middle, `dx`, `dy` where it is going, `up` how high it flies over the ground. */
-    shot(ctx, { id, element: el, x, y, dx = 1, dy = 0, up = 16 }, now) {
-      const still = calm(), f = flying.get(id), born = f ? f.born : now, way = wayOf(dx, dy), k = still ? 0 : Math.floor((now - born) / SHOT.each) % SHOT.flies, look = LOOK[el], lined = hardToSee(el, lumAt(x, y + up), !!(f && f.lined));
+    /** One shot in this frame: `x`, `y` its middle, `dx`, `dy` where it is going, `up` how high it flies over the ground.
+     * `friend`: mine or a helper's; `big`: an energy orb, with a longer trail and more loose pixels. */
+    shot(ctx, { id, element: el, x, y, dx = 1, dy = 0, up = 16, friend = false, big = false }, now) {
+      const still = calm(), f = flying.get(id), born = f ? f.born : now, way = wayOf(dx, dy), k = still ? 0 : Math.floor((now - born) / SHOT.each) % SHOT.flies, look = LOOK[el], lined = !friend && hardToSee(el, lumAt(x, y + up), !!(f && f.lined));
       const roll = look.head && !still ? Math.floor((now - born) / SHOT.roll) % 4 : 0, c = picture(el, k, way, roll, lined); if (!c) return false;
-      flying.set(id, { el, x, y, up, born, tick, lined });
+      const path = friend ? (f && f.path) || [] : null; if (path && (!path.length || Math.hypot(path[0].x - x, path[0].y - y) >= 2)) { path.unshift({ x, y }); if (path.length > 40) path.pop(); }
+      flying.set(id, { el, x, y, up, born, tick, lined, path });
       ctx.fillStyle = "rgba(46, 34, 47, 0.3)"; const X = Math.round(x), Y = Math.round(y + up); ctx.fillRect(X - 6, Y - 1, 12, 3); ctx.fillRect(X - 8, Y, 16, 1);
+      if (friend) trail(ctx, x, y, path, big ? TRAIL.orb : TRAIL.long);
       if (!still) { // the tail: loose pixels that fall behind and waver
         const n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
-        for (let i = 0; i < SHOT.bits; i++) { const u = ((now - born) / 420 + i / SHOT.bits) % 1, back = 11 + u * 11, side = Math.sin(now / 130 + i * 2.1) * (2 + u * 3), s = u < 0.45 ? 2 : 1; ctx.fillStyle = look.bits[i]; ctx.fillRect(Math.round(x - ux * back - uy * side), Math.round(y - uy * back + ux * side), s, s); }
+        const bits = big ? SHOT.bits + 2 : SHOT.bits; for (let i = 0; i < bits; i++) { const u = ((now - born) / 420 + i / bits) % 1, back = 11 + u * 11, side = Math.sin(now / 130 + i * 2.1) * (2 + u * 3), s = u < 0.45 ? 2 : 1; ctx.fillStyle = look.bits[i % 3]; ctx.fillRect(Math.round(x - ux * back - uy * side), Math.round(y - uy * back + ux * side), s, s); }
       }
       put(ctx, c, x, y); return true;
     },

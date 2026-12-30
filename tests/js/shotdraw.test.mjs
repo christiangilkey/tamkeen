@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SHOT, SHOT_ELEMENTS, SHOT_FILES, hardToSee, shotDrawer, shotFile, turned, wayOf } from "../../web/js/game/shotdraw.js";
+import { SHOT, SHOT_ELEMENTS, SHOT_FILES, TRAIL, hardToSee, shotDrawer, shotFile, turned, wayOf } from "../../web/js/game/shotdraw.js";
 import { GROUND_LUM } from "../../web/js/game/darkrim.js";
 import { artSwitches } from "../../web/js/game/artgate.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
@@ -43,4 +43,16 @@ test("where the ground is about as bright as the shot it wears a line; elsewhere
   const G = GROUND_LUM; for (const [el, id] of [["grove", "grass"], ["grove", "flowers"], ["stone", "cobbles"], ["stone", "sand"], ["tide", "snow"], ["spark", "snow"], ["dusk", "grass"]]) assert.ok(hardToSee(el, G[id]), `${el} on ${id}`);
   assert.ok(hardToSee("stone", 100), "rock that isn't in the list"); for (const [el, id] of [["ember", "ash"], ["stone", "snow"], ["tide", "grass"], ["spark", "dirt"], ["dusk", "sand"]]) assert.ok(!hardToSee(el, G[id]), `${el} on ${id}`);
   assert.ok(hardToSee("ember", 75, true) && !hardToSee("ember", 75), "once on, it stays a little");
+});
+
+test("friend from foe: mine draws a teal trail along the way it came and never wears the line; a foe's has no teal", () => {
+  const TEAL = new Set(TRAIL.cols), run = (o, lum = 111) => { // (111: as bright as the seed)
+    const lines = [], D = shotDrawer({ want: () => ({}), lumAt: () => lum, canvas: () => ({ getContext: () => ({ drawImage() {}, putImageData: (im) => lines.push(new Uint32Array(im.data.buffer).some((v) => v)), getImageData: (x, y, w, h) => { const d = new Uint8ClampedArray(w * h * 4); new Uint32Array(d.buffer)[16 * N + 16] = 0xff0000ff; return { data: d }; }, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }) }) });
+    let teal = []; for (let k = 0; k < 20; k++) { teal = []; const b = { globalAlpha: 1, drawImage() {}, fillRect(...a) { if (TEAL.has(this.fillStyle)) teal.push(a); } }; D.shot(b, { id: 1, element: "grove", x: 100 + k * 5, y: 80, dx: 1, dy: 0, up: 12, ...o }, 1000 + k * 16); D.rest(b, 1000 + k * 16); assert.equal(b.globalAlpha, 1); }
+    return teal;
+  };
+  assert.equal(run({}).length, 0); const mine = run({ friend: true }), orb = run({ friend: true, big: true });
+  assert.ok(mine.length > 20 && orb.length > mine.length, `${mine.length} ${orb.length}`); for (const [x, y, w] of mine) assert.ok(x < 195 - 7 && x >= 195 - TRAIL.long - 1 && y === 80 && w <= 2, "behind it, thin");
+  const px = new Uint32Array(N * N); px[16 * N + 16] = 0xff0000ff; const seen = []; for (const friend of [false, true]) { const D = shotDrawer({ want: () => ({}), lumAt: () => 111, canvas: () => ({ getContext: () => ({ drawImage() {}, putImageData: (im) => seen.push(new Uint32Array(im.data.buffer).filter((v) => v).length), getImageData: () => ({ data: new Uint8ClampedArray(px.buffer.slice(0)) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }) }) }); D.shot(board(), { id: 1, element: "tide", x: 9, y: 9, friend }, 0); D.shot(board(), { id: 2, element: "grove", x: 9, y: 9, friend }, 0); }
+  assert.deepEqual(seen, [1, 5, 1, 1], "the line round the foe's seed on grass alone");
 });
