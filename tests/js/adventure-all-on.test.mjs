@@ -34,7 +34,8 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     const g = a.foes.find((f) => f.guardian); let cards = 0;
     for (let k = 0; k < 60 && a.place.state === "arena"; k++) {
       for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
-      if (!g.worn && !g.leave) { AB.hurtFoe(a, g, 1e9, []); a.foes = a.foes.filter((f) => f === g || f.guardian); }
+      // (a paid blow, begun while it was open: advtrick.js. Its trick has its own tests)
+      if (!g.worn && !g.leave) { a.paid = { foe: g.id, till: 1e9 }; AB.hurtFoe(a, g, 1e9, []); a.foes = a.foes.filter((f) => f === g || f.guardian); }
       const aim = a.foes.find((f) => f.guardian && f.worn && !f.leave);
       if (aim) {
         a.engaged = aim.id; Object.assign(me(a), { x: aim.x - 40, y: aim.y }); AB.input(a, { attack: me(a).moves.find((m) => moveById(m).kind === "attack") }); AB.step(a, DT);
