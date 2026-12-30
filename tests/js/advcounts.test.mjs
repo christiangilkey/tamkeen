@@ -51,7 +51,7 @@ test("every chest asks its count on its button and takes just that many, right o
   for (const finish of [true, false]) for (const [kind, more] of [...LETTERED, ["vault", {}]]) {
     const want = 1, a = area(finish), t = thingAt(a, kind, more), near = AB.nearThing(a), who = `${kind}, ${finish ? "on" : "off"}`;
     assert.equal(near.cards, want, who);
-    for (const line of [CHUI.buttonText(near, 999), CHUI.shieldLine(near), CHUI.progress(kind, null, 1)]) assert.ok(/\b(1|a) card\b/.test(line) && !/cards/.test(line), `${who}: ${line}`);
+    for (const line of [CHUI.buttonText(near, 999), CHUI.shieldLine(near), CHUI.progress(kind, null, 1)]) assert.ok(/\b(1|a) (flash)?card\b/.test(line) && !/cards/.test(line), `${who}: ${line}`);
     assert.ok(AB.openSeal(a, t.id).ok, who);
     assert.equal(P.countOf(P.taskOf(a)), "0 of 1", who);
     assert.ok(!t.open, `${who}: still shut`);
