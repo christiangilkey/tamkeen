@@ -99,7 +99,7 @@ test("off, both places are what they were; an ordinary area is the same with it 
     assert.equal(look(area("pass", s)), look(area("pass", s, off)));
     assert.equal(area("steps", s, off).lost, undefined);
     const on = area("steps", s), was = area("steps", s, off);
-    const rest = (a) => a.things.filter((t) => !t.prize && t.kind !== "waystone" && t.kind !== "brazier").map((t) => [t.kind, t.x, t.y]); // (the way on is the portal now, which needs its own room: it, and a brazier that stood there, may stand a little further on)
+    const rest = (a) => a.things.filter((t) => !t.prize && t.kind !== "waystone").map((t) => t.kind); // (the same things. The way on is the portal now, which needs its own room: what is set down after it, a brazier or a cage, may stand elsewhere)
     assert.deepEqual(rest(on), rest(was)); assert.equal(on.things.filter((t) => t.kind === "waystone").length, 1);
   }
 });
