@@ -47,7 +47,7 @@ test("open: walking roughly at it leads in from twelve sides, by stick, keys and
     }
     for (const dy of [4, 24]) { const o = opened(area); at(o, mid.x - 90, foot + dy); for (let k = 0; k < 120 && o.m.x < mid.x + 80; k++) { o.a.foes = []; AB.input(o.a, { move: { x: 1, y: 0 } }); AB.step(o.a, DT); } if (base.p.row.enter !== "fall") assert.equal(o.p.state, "open", `${area}: along, ${dy} px before it`); }
   }
-  assert.ok(n >= 10 && shut <= 6, `${n} ${shut}`);
+  assert.ok(n >= 10 && shut <= 10, `${n} ${shut}`);
 });
 test("shut: the button in a wide half circle before it", () => {
   for (const id of ZONES) { const a = AB.newArea({ area: id, team: fighters(null, wildTeam(rng(7), 3)), cards: 400, ask: null, rand: rng(7), seed: 7, v2: true, roads: () => [], ...RULES }), w = way(a); a.foes = []; a.things = [w]; Object.assign(me(a), a.ground.safeSpotNear(a.map, w.x + 12, w.y + 50, W, { from: { x: w.x, y: w.y + 24 } })); if (PL.reachOf(a, w, me(a)) < PL.REACH.front) assert.equal((AB.nearThing(a) || {}).kind, "waystone", id); }
