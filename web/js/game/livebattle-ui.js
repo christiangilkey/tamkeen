@@ -83,7 +83,7 @@ import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
 import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
-import { hintArrow } from "./bosshints-draw.js";
+import { CHEVRON, bob, chevrons, clearOf, hintArrow, warnSign } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
@@ -1473,11 +1473,13 @@ export function runLiveBattle(setup, vocab) {
       else { ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, ly + 9); }
       ctx.globalAlpha = 1;
     }
+    const signNow = warnSign(v.zones, v.me, (x, y) => x > drawn.x + 8 && x < drawn.x + viewport.w - 8 && y > drawn.y + 8 && y < drawn.y + viewport.h);
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     const red = drawRivalPointer(now);
+    if (signNow) { const q = clearOf(signNow, v.me); chevrons(ctx, q.x - drawn.x, q.y - drawn.y - bob(now), CHEVRON.warn); } // (something comes down from above there; a jump does not dodge it)
     if (v.adv && v.adv.sign) drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, { now, calm: calm(), box: miniBox(now), other: red }); // (prototype way_arrow)
-    if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, want, now); // (a boss that needs its trick: advtrick.js)
+    if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, now, v.me, !!signNow); // (a boss that needs its trick: advtrick.js)
   }
   function warnOver(now) {
     GW.over(now);
@@ -2391,12 +2393,7 @@ export function runLiveBattle(setup, vocab) {
   function zoneSigns(z, now, a) {
     if (!z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
       ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);
-    } else if (!z.heal && z.high === true && (z.kind === "circle" || z.kind === "cone" || z.kind === "line")) { // (a HIGH one: white arrowheads coming down on it; a jump does not dodge it)
-      const hx = z.kind === "circle" ? z.x : z.x + (z.dx || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55, hy = z.kind === "circle" ? z.y - z.r + 4 : z.y + (z.dy || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55; // (a circle's: on its upper rim, clear of whoever stands in it)
-      const drop = (Math.floor(now / 110) % 4) * 2;
-      ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
-      for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
-    }
+    } // (a HIGH one: one white double chevron over it, bosshints-draw.js warnSign)
     if (z.kind === "ring") { // the way through it: arrowheads going out, so it reads as the way out (ringshape.js)
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
