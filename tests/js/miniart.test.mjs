@@ -16,7 +16,7 @@ test("every file is there, is listed, waits for its switch, is a row of whole ce
   const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth|bait_fish|mud_|dry_pool|hoof_print|^prints$|hat|jelly/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth|bait_fish|mud_|dry_pool|hoof_print|^prints$|hoofprints|track_sign|hat|jelly/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
@@ -156,4 +156,13 @@ test("the Dokkaebi's footprints: toes the way it goes, the bandaged foot the lig
   const row = (pts) => ({ prints: pts.map(([x, y], i) => ({ x, y, limp: i % 2 === 1, at: 1, row: 0, last: false })) });
   hatPrints(ctx, row([[0, 0], [20, 0], [0, 0], [0, 20], [0, 0]]), 1.2, false, () => "p"); assert.deepEqual(seen, [0, ["p", 0], 0, ["p", 28], 2, ["p", 0], 1, ["p", 28], 3, ["p", 0]]);
   seen.length = 0; hatPrints(ctx, row([[0, 0]]), 1.2, false, () => null); assert.ok(seen.length && seen.every((q) => q === "box"));
+});
+test("the Dahu: every strip as long as its row says; it goes over, kicks, and gets up the way it fell; its stones leave its hind hooves; no light on it", () => {
+  const row = STRIP_BODY.dahu, n = (f) => read(`${MINI_ART.dahu.dir}${f}.png`).w / 160;
+  for (const [pose, r] of Object.entries(row)) if (Array.isArray(r) && !["shade", "up"].includes(pose)) assert.equal(n(r[0]), r[1], pose); else if (r.go) assert.equal(n(r.go[0]), r.go[1] + r.go[2], pose);
+  const drawn = [], ctx = new Proxy({ drawImage: (img, ...q) => drawn.push([img.f.split("/").pop(), q[0] / 160, ...q]), }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true }), puffs = [], v = { adv: { foes: [], shine: [] } }, M = miniArt({ ctx, want: (f) => ({ f }), puff: (...q) => puffs.push(q) });
+  const f = { id: 3, x: 200, y: 200, face: 1, show: { rig: "dahu", air: -1 } }, at = (now, pose, t) => { M.foe(f, now, { pose, t }, v); return drawn[drawn.length - 1].slice(0, 2); };
+  const seen = []; for (let t = 0; t < 2000; t += 55) seen.push(at(1000 + t, "down")[1]); assert.deepEqual([...new Set(seen)], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]); assert.ok(seen.slice(-14).every((i) => i >= 6)); assert.ok(puffs.length === 1, "the snow it falls in, once");
+  assert.deepEqual([3010, 3100, 3190, 3300].map((t) => at(t, "stand").join()), ["down.png,2", "down.png,1", "down.png,0", "stand.png,1"].map((q, i) => (i < 3 ? q : at(3300, "stand").join())));
+  assert.deepEqual(at(4000, "kick", 0), ["kick.png", 0]); assert.deepEqual(at(4100, "kick", 0.47), ["kick.png", 2]); assert.deepEqual(at(4200, "kick", 0.49), ["kick.png", 3]); assert.equal(v.adv.shine.length, 0, "no glow");
 });

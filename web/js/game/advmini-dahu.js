@@ -73,8 +73,8 @@ function fx(ctx, z, k, left, calm) {
   ctx.globalAlpha = 1;
 }
 /** The ring it runs, pressed into the snow: a deep print and a light one by turns. Under everything. */
-function under(ctx, S) {
-  for (const p of S.prints || []) { const age = S.now - p.at; if (age > 2.6) continue; ctx.globalAlpha = Math.min(0.9, 2.6 - age); const x = Math.round(p.x), y = Math.round(p.y); ctx.fillStyle = "#4d65b4"; if (p.short) ctx.fillRect(x - 2, y, 4, 2); else { ctx.fillRect(x - 4, y - 1, 3, 4); ctx.fillRect(x + 1, y - 1, 3, 4); } }
+function under(ctx, S, calm, img = null) { // (`img`: its drawn prints, 8 x 16 each, the deep one and the light)
+  for (const p of S.prints || []) { const age = S.now - p.at; if (age > 2.6) continue; ctx.globalAlpha = Math.min(0.9, 2.6 - age); const x = Math.round(p.x), y = Math.round(p.y); ctx.fillStyle = "#4d65b4"; if (img) ctx.drawImage(img, p.short ? 8 : 0, 0, 8, 16, x - 4, y - 8, 8, 16); else if (p.short) ctx.fillRect(x - 2, y, 4, 2); else { ctx.fillRect(x - 4, y - 1, 3, 4); ctx.fillRect(x + 1, y - 1, 3, 4); } }
   ctx.globalAlpha = 1;
 }
 /** Its sign: hoof prints, one side deep, one light, always curving the same way. */
