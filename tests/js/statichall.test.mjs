@@ -24,10 +24,10 @@ function toFight(a) {
 }
 const beat = (a) => { const g = boss(a), ev = [], fin = a.finish; a.finish = false; for (let k = 0; k < 5 && boss(a); k++) AB.hurtFoe(a, g, g.max * 90, ev, { self: k > 0 }); a.finish = fin; assert.equal(a.place.state, "won"); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
 
-test("the floor he is fought on is the very same with the wall and without it", () => {
+test("the floor he is fought on: as large with the wall as without it, the same things on it", () => {
   for (const seed of [1, 5, 9]) {
     const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, gate = new Set((a.place.arena.gate || []).map(([x, y]) => y * p.cols + x)), all = p.adv.map((g, i) => [i, g]).filter(([i, g]) => g !== p.fill && !gate.has(i)) /* (the side spout: stopped up through the whole fight) */, y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), posts: p.props.filter((q) => /jar_cart|barrel|signal_horn|crate/.test(q.id)).map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
-    const on = cut({}), off = cut({ staticHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land, off.boss]);
+    const on = cut({}), off = cut({ staticHall: false }); const at = (g) => new Set(g.split(",").map((q) => parseInt(q, 10))), A1 = at(on.ground), B1 = at(off.ground), gone = [...B1].filter((i) => !A1.has(i)).length; assert.ok(A1.size >= B1.size && gone <= 21, `as large as ever, but for the heap in the lower left corner: ${A1.size} ${B1.size} ${gone}`); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land, off.boss]);
   }
 });
 test("shut all through the fight and nobody passes; beaten, it opens over the steps, one walks up and out, by tap, button or stick", () => {
@@ -49,9 +49,9 @@ test("less movement: open at once; left while it opens: open when one comes back
 });
 test("its pictures are there, all on one canvas; it opens slowly and all the way, and every moment can be drawn", () => {
   const H = EXITS.yard.art.hall, size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of hallFiles(H)) assert.deepEqual(size(f), /pipe/.test(f) ? [48, 240] : /apron/.test(f) ? [208, 48] : [H.w, H.h], f);
+  for (const f of hallFiles(H)) assert.deepEqual(size(f), /dust/.test(f) ? [64, 32] : /lintel/.test(f) ? [196, 66] : /ground/.test(f) ? [582, 326] : /brick/.test(f) ? (({ w, h }) => [w, h])(H.bricks.find((q) => f.includes(q.name))) : [H.w, H.h], f);
   const how = ST.timesOf("yard"); let was = 0; for (let t = 0; t <= how.roof + 1e-9; t += 0.02) { const k = stageOf(H.stages.length, t, how); assert.ok(k === was || k === was + 1, "never a stage left out"); was = k; } assert.equal(stageOf(H.stages.length, -1, how), 0); assert.equal(stageOf(H.stages.length, how.roof, how), H.stages.length - 1);
-  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length >= 1 && /junk_(wall|pipe|apron)/.test(n[0])); if (!s) assert.match(n[0], /shut/); if (s && s.st === "up") assert.ok(n.some((f) => /open/.test(f))); }
+  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length >= 1 && /junk_ground/.test(n[0]) && /junk_wall/.test(n[1])); if (!s) assert.match(n[1], /shut/); if (s && s.st === "up") assert.ok(n.some((f) => /open/.test(f))); }
 });
 test("once the dark has lifted the shut wall is looked at, then the fight begins; skipped, or with less movement, at once", () => {
   const time = (o) => { const a = make(4); Object.assign(a, o); const w = a.things.find((t) => t.kind === "waystone"), m = me(a); a.foes = []; Object.assign(m, { x: w.x, y: w.y + 26 }); a.seal = { thing: w.id, kind: "waystone", letters: 0, ...A.newSeal(1, 0) }; AB.sealAnswer(a, {}, (clock += 9000)); a.seal = null; walkIn(a); let t = 0, in0 = 0; for (let k = 0; k < 400 && a.place.state !== "arena"; k++) { AB.step(a, DT); if (a.place.down) in0 += DT; t += DT; } assert.equal(a.place.state, "arena"); return in0; };

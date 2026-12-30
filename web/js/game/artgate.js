@@ -137,17 +137,18 @@ wait({ "adventure/things": "willow_way_shut willow_way_open willow_way_light arc
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
 wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 crater_step_3 crater_step_4 crater_step_5 crater_step_6 crater_step_7 crater_step_8 crater_chunk_1 crater_chunk_2 crater_chunk_3 crater_chunk_4" }, ["lava_stairs"]);
 /** The Geode warden's hall (PixelLab, 2026-12-30): the wall in five stages, the ground before its steps, the floor. */
-wait({ "adventure/things": "geode_wall_shut geode_wall_1 geode_wall_2 geode_wall_3 geode_wall_open geode_ground geode_join_left geode_join_right", "battle/surface": "geode_floor" }, ["geode_hall"]);
+wait({ "adventure/things": "geode_wall_shut geode_wall_1 geode_wall_2 geode_wall_3 geode_wall_open geode_cleft geode_ground geode_shard_1 geode_shard_2 geode_shard_3 geode_shard_4 geode_shard_5 geode_shard_6", "battle/surface": "geode_floor" }, ["geode_hall"]);
 /** The Marid's lamp from inside (PixelLab, 2026-12-30; Chris's pick A): the wall in five stages, the sky behind its mouth, the floor. */
 wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 lamp_wall_open lamp_sky lamp_ground", "battle/surface": "lamp_plate" }, ["lamp_hall"]);
 /** El Testigo's court (PixelLab, 2026-12-31): the wall with the great door in five stages, its pillars, the whole ground. */
 wait({ "adventure/things": "court_wall_shut court_wall_1 court_wall_2 court_wall_3 court_wall_open court_ground", "battle/surface": "court_calm" }, ["testigo_hall"]);
 /** Static's junkyard (PixelLab, 2026-12-31): the wall behind the scrap heap in five stages, the pipes over its joins, the ground before it, the floor. */
-wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 junk_wall_open junk_pipe junk_apron", "battle/surface": "yard_plate" }, ["static_hall"]);
+wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 junk_wall_open junk_ground junk_dust junk_lintel junk_brick_1 junk_brick_2 junk_brick_3 junk_brick_4 junk_brick_5 junk_brick_6 junk_brick_7", "battle/surface": "yard_plate" }, ["static_hall"]);
 /** The Mumbler's hall (PixelLab, 2026-12-31): the wall with the grate in five stages, the whole wet floor, the water in its basins and the light on it. */
 wait({ "adventure/things": "names_wall_shut names_wall_1 names_wall_2 names_wall_3 names_wall_open names_foot names_foot_2 names_falls names_spill_left names_spill_right names_river names_ground names_basins names_shine", "battle/terrain": "prop_mossy_column_1 prop_mossy_column_2 prop_mossy_column_3" }, ["mumbler_hall"]);
 /** The Nasnas's shore (PixelLab, 2026-12-31): the broken arch in five stages, the dead trees over its joins, the whole island. */
-wait({ "adventure/things": "marsh_wall_shut marsh_wall_1 marsh_wall_2 marsh_wall_3 marsh_wall_open marsh_snag marsh_ground" }, ["nasnas_hall"]);
+wait({ "adventure/things": "wood_wall_shut wood_wall_1 wood_wall_2 wood_wall_3 wood_wall_open wood_ground" }, ["silat_hall"]);
+wait({ "adventure/things": "marsh_gate marsh_wall_shut marsh_wall_open marsh_light_1 marsh_light_2 marsh_light_3 marsh_snag marsh_planks marsh_ground marsh_ground_1 marsh_ground_2 marsh_ground_3 marsh_ground_open marsh_stone_1 marsh_stone_2 marsh_stone_3 marsh_stone_4 marsh_stone_5 marsh_stone_6 marsh_stone_7 marsh_stone_8 marsh_stone_9 marsh_stone_10 marsh_stone_11" }, ["nasnas_hall"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */
 wait({ "adventure/things": "portal_arch portal_mist portal_shut portal_steps portal_wall_left portal_wall_right" }, ["adv_boss_places"]);
 /** The small kiln's fire (PixelLab, 2026-12-30). */

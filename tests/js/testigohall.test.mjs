@@ -71,3 +71,7 @@ test("beaten, he turns to stone where he stands: he doesn't drift away from the 
   const left = a.things.filter((t) => t.kind === "sleeping_boss").pop(); assert.deepEqual([left.x, left.y], [Math.round(at.x), Math.round(at.y)]);
   let n = 0; for (let k = 0; k < 60 && a.foes.includes(f); k++, n++) { AB.step(a, DT); assert.ok(Math.hypot(f.x - at.x, f.y - at.y) < 1, `after ${k}`); } assert.ok(n > 20);
 });
+test("his four writing stones lie clear of the ring carved into the floor", () => {
+  const a = make(4); toFight(a); const h = AB.view(a).adv.place.hall, all = a.things.filter((t) => t.slab); assert.equal(all.length, 4);
+  for (const t of all) { const x = Math.max(0, Math.abs(t.x - h.x - 8) - 20), y = Math.max(0, Math.abs(t.y - h.y - 155) - 14); assert.ok(Math.hypot(x / 101, y / 67) >= 1, `${t.x - h.x} ${t.y - h.y}`); assert.ok(a.ground.canStand(a.map, t.x, t.y + 14, { type: "stone", species: null }), "one can stand by it"); }
+});
