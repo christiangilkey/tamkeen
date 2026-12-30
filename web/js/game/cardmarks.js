@@ -35,7 +35,7 @@ const STYLE = `
 .cards-hand .cm-toofar:not(.resting) .lh-pic { background-image: var(--cm-pic, var(--lh-pic)); } .cards-hand .cm-toofar:not(.resting) .lh-seal { background-image: var(--cm-seal, var(--lh-seal)); }
 .cards-hand.cm-on .lb-move.cm-toofar.cm-toofar:not(.resting) .lh-card :is(strong, .lb-cd, .lh-rest) { color: #c7dcd0; }
 .cards-hand .cm-ask.held { display: none; } .cards-hand .cm-held .cm-ask.held { display: flex; }
-.cards-hand .cm-toofar .cm-far { display: flex; }
+.cards-hand .cm-toofar:not(.cm-nofoe) .cm-far { display: flex; }
 .cards-hand .cm-toofar .cm-ask { display: none; }
 .cards-hand .resting :is(.cm-ask, .cm-far) { display: none; }
 /* pressed too far away: it shakes its head, its words light up for a moment, and it stays ready */
@@ -174,7 +174,7 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
           if (m.chain !== coat) { m.chain = coat; m.btn.classList.toggle("cw-chain", !!coat); m.btn.style.setProperty("--cw-coat", coat ? COATS[coat].hi : ""); }
         }
         if (words && m.fitted !== letters && !m.btn.classList.contains("resting")) { const c = card.querySelector(".cw-cost"); if (c && fitStrip(c)) m.fitted = letters; }
-        const n = cardsFor(s, { fin, own, free }), far = s.ready && s.inRange === false && !nobody, quiet = nobody && s.inRange === false, key = `${n}|${far}|${quiet}|${!!s.finish}`;
+        const n = cardsFor(s, { fin, own, free }), unmet = !!v.adv && v.adv.engaged == null && s.ready && s.kind === "attack", far = unmet || (s.ready && s.inRange === false && !nobody), quiet = nobody && s.inRange === false, key = `${n}|${unmet}|${far}|${quiet}|${!!s.finish}`;
         if (m.marked === key && card.querySelector(".cm-far")) { if (far && m.pale) m.pale = !darken(card); continue; }
         m.marked = key;
         card.querySelector(".cm-ask")?.remove();
@@ -182,10 +182,10 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
         m.fitted = -1;
         if (words) strip(card, own ? n : -1, !!(s.finish && fin), free && s.kind === "attack" && !!v.adv.chosen);
         if (!card.querySelector(".cm-far")) { const f = h(`<span class="cm-far"><i></i><span></span></span>`); f.lastChild.textContent = t("Too far"); card.append(f); }
-        m.btn.classList.toggle("cm-toofar", far);
+        m.btn.classList.toggle("cm-toofar", far); m.btn.classList.toggle("cm-nofoe", unmet); // (nobody to aim at: as dark as one too far, and it says why only when pressed)
         if (far) m.pale = !darken(card); // (a card far from the first moment was marked before its pictures had come: its words went pale on a bright card)
         m.btn.classList.toggle("cm-finish", !!s.finish);
-        m.btn.setAttribute("aria-description", [far ? t("Too far") : "", n ? (n > 1 ? t("Asks {0} flashcards", n) : t("Asks a flashcard")) : ""].filter(Boolean).join(". "));
+        m.btn.setAttribute("aria-description", [unmet ? t("No foe in sight") : far ? t("Too far") : "", n ? (n > 1 ? t("Asks {0} flashcards", n) : t("Asks a flashcard")) : ""].filter(Boolean).join(". "));
       }
       // (a worn-down guardian's or mini boss's finishing blows, those struck filled; each is a press of its own)
       const hits = v.adv && v.adv.blows, many = hits && hits.need > 1 ? `${hits.foe}|${hits.got}|${hits.need}` : "";
