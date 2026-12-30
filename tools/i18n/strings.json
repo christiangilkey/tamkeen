@@ -27005,11 +27005,6 @@
   "f": "web/js/game/advprogress.js"
  },
  {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/advprogress.js"
- },
- {
   "id": "2c055121",
   "k": "Paying at the stall",
   "f": "web/js/game/advprogress.js"
@@ -27027,16 +27022,6 @@
  {
   "id": "886e36a7",
   "k": "{0} of {1} lit",
-  "f": "web/js/game/advprogress.js"
- },
- {
-  "id": "36637463",
-  "k": "1 more card",
-  "f": "web/js/game/advprogress.js"
- },
- {
-  "id": "33447384",
-  "k": "{0} more cards",
   "f": "web/js/game/advprogress.js"
  },
  {
@@ -40657,6 +40642,11 @@
  {
   "id": "2849c0bc",
   "k": "Weak hit",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "57249e2e",
+  "k": "Worn down: finish it!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

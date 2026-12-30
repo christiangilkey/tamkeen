@@ -344,7 +344,7 @@ test("on the run's screen: asked every frame, kept clear of the creature, the th
   assert.match(POP, /const mini = arena\.querySelector\("\.lb-mini:not\(\[hidden\]\)"\);/);
   // the run's own buttons at the picture's foot (the use button, the relic's, the jump's of prototype adv_jump) show
   // in the moment before the cards come up and after they close: it lies over them, never on them
-  assert.match(UI, /const tops = dock \? \[\] : \[btn, relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
+  assert.match(UI, /const tops = dock \? \[\] : \[\.\.\.\(SLOT \? \[\] : \[btn\]\), relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
   assert.match(UI, /const foot = Math\.max\(CARDS \? 0 : line\.offsetHeight \+ 6, tops\.length \? bottom - Math\.min\(\.\.\.tops\) \+ 2 : 0\);/);
   assert.match(UI, /hold: tops\.length > 0 && !!a\.seal \}\);/);
   assert.match(POP, /if \(!hold\) side = P\.sideFor\(/);
