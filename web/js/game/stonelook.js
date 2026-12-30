@@ -191,9 +191,12 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   /** What the screen shows, in one word. */
   const nowOf = () => (!el.classList.contains("rp-on") ? "fight" : el.querySelector(".lb-quiz.rp-dock:not([hidden]) .lbq") ? "choice" : "card");
 
+  const held = new Map();
+  /** A value of the screen's own, set only when it is another one. */
+  const put = (k, v) => { if (held.get(k) === v) return; held.set(k, v); el.style.setProperty(k, v); };
   /** What the stylesheet needs to draw with the pieces, on `node`: the screen itself, or a box over it (the pause). */
   function dress(node) {
-    const set = (k, v) => node.style.setProperty(k, v);
+    const set = node === el ? put : (k, v) => node.style.setProperty(k, v);
     set("--st", `${st}px`);
     set("--art", `${art}px`);
     for (const [n, c] of Object.entries(CUT)) set(`--cut-${n}`, `${c}`);
@@ -204,16 +207,20 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
       if (sheet) set(`--sp-${k}`, urlOf(n));
     }
   }
-  function lay() {
+  /** `known`: the screen has the size it had (a card opens or closes), so nothing is asked of the page: each question then, and
+   *  each value set once more, had the whole fight styled anew, some 50 ms on a phone. */
+  function lay(known) {
     if (stopped) return;
-    const w = el.clientWidth, h = el.clientHeight;
+    const same = known === true && size[0] > 0, w = same ? size[0] : el.clientWidth, h = same ? size[1] : el.clientHeight;
     if (!w || !h) return;
     st = stepOf(window.devicePixelRatio || 1);
     art = stepOf(window.devicePixelRatio || 1, ART);
-    rtl = getComputedStyle(el).direction === "rtl";
-    size = [w, h];
-    const r = getComputedStyle(pads);
-    inset = [Math.ceil((parseFloat(r.paddingTop) || 0) / st), Math.ceil((parseFloat(r.paddingBottom) || 0) / st)];
+    if (!same) {
+      rtl = getComputedStyle(el).direction === "rtl";
+      size = [w, h];
+      const r = getComputedStyle(pads);
+      inset = [Math.ceil((parseFloat(r.paddingTop) || 0) / st), Math.ceil((parseFloat(r.paddingBottom) || 0) / st)];
+    }
     const W = Math.floor(w / st), H = Math.floor((h + 2) / st) - inset[0] - inset[1];
     const turn = el.querySelector(".lbq-turn"), now = nowOf();
     L = layoutOf(W, H, { now, wide: isWide(w, h), jump: has(".adv-jump.bar"), aim: has(".lb-aimtog"), pause: el.dataset.pause !== "no", boss: state.boss, turn: turn && turn.classList.contains("foe") ? "foe" : "me", hints: now === "choice" && [...el.querySelectorAll(".lbq-hint")].some((b) => !b.hidden) });
@@ -225,14 +232,14 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
     for (const k of ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "hand", "status", "card", "dock", "turn", "match", "secs", "hints", "slab", "time", "frieze"]) {
       const b = M[k];
       if (!b) continue;
-      for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) el.style.setProperty(`--${k}-${d}`, `${v * art}px`);
+      for (const [d, v] of [["x", b.x], ["y", b.y + down], ["w", b.w], ["h", b.h]]) put(`--${k}-${d}`, `${v * art}px`);
     }
-    if (L.hand) { const fan = handStep(art, (L.hand.w - 3) * st); el.style.setProperty("--st-fan", `${fan}px`); el.classList.toggle("st-tight", fan < 43 * art); }
-    if (A.progBar) { const b = A.progBar; for (const [k, v] of [["in", b.x - A.dock.x + 1], ["top", b.y - A.dock.y + 1], ["w", b.w - 2], ["h", b.h - 2]]) el.style.setProperty(`--prog-${k}`, `${v * art}px`); }
-    if (A.answers) { const a = A.answers; el.style.setProperty("--ans-w", `${a[0].w * art}px`); el.style.setProperty("--ans-h", `${a[0].h * art}px`); el.style.setProperty("--ans-y", `${(a[0].y - A.dock.y) * art}px`); el.style.setProperty("--ans-gap", `${(a[2].y - a[0].y - a[0].h) * art}px`); }
+    if (L.hand) { const fan = handStep(art, (L.hand.w - 3) * st); put("--st-fan", `${fan}px`); el.classList.toggle("st-tight", fan < 43 * art); }
+    if (A.progBar) { const b = A.progBar; for (const [k, v] of [["in", b.x - A.dock.x + 1], ["top", b.y - A.dock.y + 1], ["w", b.w - 2], ["h", b.h - 2]]) put(`--prog-${k}`, `${v * art}px`); }
+    if (A.answers) { const a = A.answers; put("--ans-w", `${a[0].w * art}px`); put("--ans-h", `${a[0].h * art}px`); put("--ans-y", `${(a[0].y - A.dock.y) * art}px`); put("--ans-gap", `${(a[2].y - a[0].y - a[0].h) * art}px`); }
     el.dataset.boss = L.notches.length ? "yes" : "no";
     el.dataset.roomy = L.wide && L.H >= 187 ? "yes" : "no";
-    L.notches.forEach((x, i) => el.style.setProperty(`--notch-${i + 1}`, `${(Math.round((x * st) / art) - A.foeBar.x - 1) * art}px`));
+    L.notches.forEach((x, i) => put(`--notch-${i + 1}`, `${(Math.round((x * st) / art) - A.foeBar.x - 1) * art}px`));
     over = null;
     paint(true);
   }
@@ -269,13 +276,13 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
   const seen = new ResizeObserver(lay);
   seen.observe(el);
   // (a card opens or closes, a question comes up: laid out before the browser shows it, so the picture never jumps twice)
-  const watch = new MutationObserver(() => { const k = shape(); if (k !== key) { key = k; lay(); } });
+  const watch = new MutationObserver(() => { const k = shape(); if (k !== key) { key = k; lay(true); } });
   watch.observe(el, { attributes: true, attributeFilter: ["class"] });
   /** (the end card is up: the wall behind it stays as it was, whatever the battle takes away) */
   const shape = () => (has(".lb-end") ? key : `${nowOf()}|${has(".adv-jump.bar")}|${has(".lb-aimtog")}|${state.boss}|${el.dataset.pause || ""}|${el.querySelector(".lbq-turn.foe") ? "foe" : ""}|${el.querySelector(".lbq") ? 1 : 0}`);
   let beat = -1;
   return {
-    lay, paint, dress,
+    lay, paint, dress, again: () => lay(true),
     /** For the end card's own piece of wall. */
     step: () => art, loaded: () => !!sheet,
     fill: (side, k) => { const b = A && A[side === "me" ? "meBar" : "foeBar"]; return b ? `${Math.round(Math.max(0, Math.min(1, k)) * (b.w - 2)) * art}px` : `${Math.round(k * 100)}%`; },
@@ -289,7 +296,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
         const was = beat;
         beat = Math.floor(now / 250);
         const k = shape();
-        if (k !== key) { key = k; lay(); return; }
+        if (k !== key) { key = k; lay(true); return; }
         // (the light moves in steps, once a second at most: the frames between cost nothing)
         if (changed || (!calm() && Math.floor(was / 4) !== Math.floor(beat / 4))) paint();
       }

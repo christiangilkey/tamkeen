@@ -13,7 +13,7 @@ const STYLE = `
   padding: 0 4px; border: 4px solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; pointer-events: none;
   display: grid; grid-template: 14px 14px / minmax(0, 1fr); font-family: var(--fun-font); font-weight: 600; color: #fff; line-height: 14px; }
 [dir="rtl"] .live-wrap.stone.stone.stone .rt { left: calc(var(--pic-x) + var(--pic-w) - 184px); }
-.live-wrap.stone.stone.stone .rt[hidden], .live-wrap.stone.stone.stone.cf-up .rt, .live-wrap.stone.stone.stone:has(.lb-end:not([hidden])) .rt { display: none; }
+.live-wrap.stone.stone.stone .rt[hidden], .live-wrap.stone.stone.stone.cf-up .rt, .live-wrap.stone.stone.stone.over.over .rt { display: none; }
 .live-wrap .rt * { transition: none !important; }
 .rt-what, .rt-count { overflow: hidden; white-space: nowrap; font-size: 13px; }
 .rt-row { display: flex; align-items: center; gap: 6px; min-width: 0; }

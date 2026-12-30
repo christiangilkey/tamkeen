@@ -9,6 +9,7 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { sfx } from "./game.js";
+import { askLess } from "./askless.js";
 
 const KEY = "tamkeenMapFolded";
 /** Lower than this (screen px), a card open: no room for the map beside a boss and its warnings. */
@@ -73,13 +74,16 @@ export function mapTap({ arena, mini, card = () => false }) {
     c.style.width = `${c.width * k}px`;
     c.style.height = `${c.height * k}px`;
   }
+  const again = askLess(), low = askLess(); let small = false;
   return {
     frame(shown) {
-      const aside = card() && arena.clientHeight < LOW;
+      if (low(card())) small = arena.clientHeight < LOW;
+      const aside = card() && small;
       const at = !shown || aside ? "none" : folded ? "icon" : "map";
       if (at === "none" && !shown && big) close();
       mini.hidden = at !== "map";
       if (big) draw();
+      if (!again(`${at}|${mini.width}|${mini.height}|${mini.style.cssText}|${card()}`)) return; // (its size laid the page out every frame)
       const key = at + mini.offsetWidth + mini.offsetHeight + arena.clientWidth;
       if (key === last) return;
       last = key;

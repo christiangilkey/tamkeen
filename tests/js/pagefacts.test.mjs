@@ -1,6 +1,7 @@
 // A rule on <body> or <html> that looks inside the page (body:has(...)) makes the browser check the whole page at every change
 // anywhere: some 10 ms each at a phone's speed, in a fight many times a second (measured 2026-12-29). What the page holds is
 // said by classes instead (web/js/pagefacts.js).
+import { askLess } from "../../web/js/game/askless.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -18,6 +19,17 @@ test("nor does one on the whole of a fight, or the box all its attacks lie in", 
   for (const f of css) for (const m of plain(f).matchAll(/[^{};]*\{/g)) for (const one of m[0].split(/,(?![^(]*\))/)) {
     if (/\.(stone|lb-side|lb-dockside)[^\s,>{]*:has\(/.test(one)) assert.fail(`${f}: ${one.trim().slice(0, 140)}`);
   }
+});
+
+test("nor does one on the cards beside a game: each change on a card would have the whole reviewer styled anew", () => {
+  const js = ["game/calmfinds.js", "game/railtask.js", "game/adventure-ui.js", "game/papyruscard.js", "game/reviewplay.js"].map((f) => read(`web/js/${f}`));
+  for (const f of [...css.map(plain), ...js]) for (const m of f.matchAll(/[^{};]*\{/g)) assert.doesNotMatch(m[0], /\.(live-wrap|rv-docked|rp-dock|rv-stage|rv-panel|stone)[^\s,>{]*:has\(/, m[0].trim().slice(0, 140));
+});
+
+test("a size is asked for again when something changed, for the frames it takes to settle, and otherwise now and then", () => {
+  const ask = askLess({ settle: 2, every: 4 }), said = (k, n) => Array.from({ length: n }, () => (ask(k) ? 1 : 0)).join("");
+  assert.equal(said("a", 10), "1100010001");
+  assert.equal(said("b", 3), "110");
 });
 
 test("the classes follow what the page holds, and a box over it", () => {

@@ -338,7 +338,7 @@ test("the pop-up on the page: the game's frame and font, the battle's pips, no t
 test("on the run's screen: asked every frame, kept clear of the creature, the thing and the foe, and spoken lines come under it at the top", () => {
   assert.match(UI, /prog\.show\(P\.taskOf\(a\)\);/);
   const paint = UI.slice(UI.indexOf("  function paint(v) {"), UI.indexOf("  function paint(v) {") + 200);
-  assert.match(paint, /if \(stopped \|\| !v\.adv\) return;\n    progress\(v\);\n    place\(\);/);
+  assert.match(paint, /if \(stopped \|\| !v\.adv\) return;\n    progress\(v\);\n    if \(placeAgain\(placeFacts\(\)\)\) place\(\);/);
   assert.match(UI, /const spots = \[spot\(v\.me && !v\.me\.fainted \? v\.me : null\), spot\(adv\.seal\), spot\(foe, true\)\]\.filter\(Boolean\);/);
   assert.match(UI, /if \(prog && prog\.side\(\) === "top" && !say\.style\.top\) say\.style\.top = `\$\{prog\.box\(\)\.bottom \+ 4\}px`;/);
   assert.match(POP, /const mini = arena\.querySelector\("\.lb-mini:not\(\[hidden\]\)"\);/);
