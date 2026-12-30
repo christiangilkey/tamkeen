@@ -95,3 +95,10 @@ test("a creature that falls is followed by the next one on the island, wherever 
     }
   }
 });
+
+test("it rises behind the island before the fight: until that picture is gone nothing else of it is drawn, and it is never worn down in the air", () => {
+  const a = make(newStart("shore", 77), ON, { roads: ROADS }).a; wake(a); walkIn(a); for (let k = 0; k < 400 && a.place.state !== "arena"; k++) AB.step(a, DT);
+  let seen = 0; for (let t = 0; t < 1.6; t += DT) { AB.step(a, DT); const f = boss(a); if (f && a.inst.time - a.place.fightAt < 1.15) { assert.ok(f.hidden, "hidden"); seen++; } } assert.ok(seen > 10 && !boss(a).hidden && boss(a).adv.isle);
+  let air = 0; const o = boss(a).adv.isle; stay(a, () => ({ x: o.x, y: o.y }), (f) => { if (f.adv.mode === "leaps") { air++; const hp = f.hp; AB.hurtFoe(a, f, f.max, []); assert.equal(f.hp, hp); } return f.adv.mode === "dry"; }, 25);
+  assert.ok(air > 3); AB.step(a, DT); const f = boss(a); assert.ok(!f.under); const hp = f.hp; AB.hurtFoe(a, f, 20, []); assert.ok(f.hp < hp, "and on the sand it can be hit");
+});
