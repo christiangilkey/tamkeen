@@ -45,7 +45,7 @@ import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, litCell, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
@@ -1726,7 +1726,9 @@ export function runLiveBattle(setup, vocab) {
       if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      const lit = litCell(p, now, calm()), fire = lit && want(lit.art); // (the small kiln's fire)
+      if (fire) ctx.drawImage(fire, lit.k * fw, 0, fw, fire.height, -Math.round(fw / 2), -fire.height, fw, fire.height);
+      else ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }
