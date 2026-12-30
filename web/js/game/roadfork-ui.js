@@ -28,7 +28,7 @@ const STYLE = `
 .rf-b:focus-visible, .rf-s:focus-visible { outline: 2px solid #fbff86; outline-offset: -4px; }
 .rf-w { font-size: 26px; overflow-wrap: anywhere; } .rf-w.ar { font-family: var(--ar-font); font-size: 38px; line-height: 1.2; } .rf-n { font-size: 18px; } .rf-m, .rf-z { font-size: 15px; }
 .rf-c { display: flex; align-items: center; gap: 5px; font-size: 14px; } .rf-c img { width: 32px; height: 32px; image-rendering: pixelated; }
-.rf-row.three .rf-w, .rf-row.four .rf-w { font-size: 18px; } .rf-row.three .rf-w.ar, .rf-row.four .rf-w.ar { font-size: 26px; } .rf-row.three .rf-n, .rf-row.four .rf-n { font-size: 14px; } .rf-row.three :is(.rf-m, .rf-z, .rf-c), .rf-row.four :is(.rf-m, .rf-z, .rf-c) { font-size: 12px; } .rf-row.three .rf-c { flex-direction: column; gap: 0; } .rf-row.four .rf-c img { width: 16px; height: 16px; }
+.rf-row.three .rf-w, .rf-row.four .rf-w { font-size: 18px; } .rf-row.three .rf-w.ar, .rf-row.four .rf-w.ar { font-size: 26px; } .rf-row.three .rf-n, .rf-row.four .rf-n { font-size: 14px; } .rf-row.three :is(.rf-m, .rf-z, .rf-c), .rf-row.four :is(.rf-m, .rf-z, .rf-c) { font-size: 12px; } .rf-row.three .rf-c { flex-direction: column; gap: 0; } .rf-row.four .rf-c img { width: 16px; height: 16px; } .live-wrap .rf .rf-row.four button.rf-b.rf-b.rf-b { flex-flow: row wrap; align-content: center; gap: 2px 8px; border-width: 9px; } .rf-row.four .rf-n { flex: 1 0 100%; }
 `;
 const AR = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 let plain = null;
