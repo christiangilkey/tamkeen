@@ -159,7 +159,7 @@ export const WAYS = {
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && (p.state === "enter" || p.open);
     gate(g, x, y, gone ? 0 : p && p.open ? 0.8 + 0.2 * clamp(p.o / 0.6) : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
-    for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want(`battle/terrain/prop_${id}.png`), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - 32); }
+    for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want((pieceOf(id) || { file: `battle/terrain/prop_${id}.png` }).file), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - img.height); }
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };

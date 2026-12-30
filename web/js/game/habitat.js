@@ -998,7 +998,7 @@ export function habitat() {
       if (!PROPS[p.id]) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
       const piece = standIn(p, PROPS[p.id], snowOut()); // (prototype new_ground)
-      if (piece) { noteArt(view, piece.file); const pic = yget(piece.file); if (pic) out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip }) }); continue; }
+      if (piece) { noteArt(view, piece.file); const pic = yget(piece.file); const cap = piece.cap ? yget(piece.cap) : null; if (piece.cap) noteArt(view, piece.cap); if (pic) out.push({ y: bottom - 1, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip, cap }) }); continue; }
       const img = yimg(PROPS[p.id].art);
       if (!img) continue;
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
