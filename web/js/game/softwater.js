@@ -2,6 +2,7 @@
 // water is there: which tile is which water and which of it is too deep (the real rule, battlemap.js TERRAIN), what the
 // ground at its shore is, where the falls, springs and posts are, where a built floor meets it, who stands in it, the tide.
 import { T, PIECE, alike, famOf, lifted, lows, meet, natural, patches, realOf, texel, waterOf, waters } from "./softground.js";
+import { seaCover } from "./seacover.js";
 import { COLOURS, FRAME_MS, LOOP, MARGIN, RAMPS, WATERS, WHITE, bake, banks, brightOf, waterShow, waterWorld } from "./newwater.js";
 
 const SANDY = new Set(["sand", "wet_sand", "shingle", "red_sand"]), BEACH = new Set(["sand", "wet_sand"]), ROCKY = new Set(["shingle", "high", "slate_shelf", "ore_rock", "slickrock", "rubble", "river_bed"]);
@@ -145,7 +146,7 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   const shapeOf = (low) => { let q = tides.get(low); if (q) tides.delete(low); else q = { low, got: new Map(), world: null, it: null }; tides.set(low, q); if (tides.size > TIDES) tides.delete(tides.keys().next().value); return q; };
   /** The world with the tide in, a step at a time: its plan, how deep, its shores. */
   function* making(q, planOf) {
-    const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of q.low) { tiles[i] = "shallows"; if (under) under[i] = null; }
+    const tiles = map.tiles.slice(), under = map.under ? map.under.slice() : null; for (const i of q.low) { tiles[i] = q.as ? q.as.get(i) : "shallows"; if (under) under[i] = null; }
     let plan = null; for (;;) { const p = planOf(tiles, under); plan = p && p.next ? yield* p : p; if (plan) break; yield false; } // (a few rows a step; false: its pictures aren't in yet)
     yield true; yield* waters(plan); yield true;
     q.world = worldOf({ map: { ...map, tiles, under }, BM, plan, tex, rain: rain(), theme });
@@ -220,6 +221,11 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   /** The water that comes in after the foam now on screen, made meanwhile: nothing is seen of it yet. */
   function soon(low, now, view, planOf) { work(shapeOf(low), piecesIn(view, TIDE_AHEAD), now, planOf, TIDE_MS); }
 
+  // ----- a way that lies bare for a while (seacover.js) -----
+  const cover = seaCover({ map, canvas, show, calm, make: making, world: () => world,
+    *bake(w, x0, y0, W, H) { return yield* bake(withBottom(w, x0, y0, W, H), x0, y0, W, H, null, null, calm() ? 1 : LOOP); },
+    dry(x0, y0, W, H, w = world) { const c = w.codes(x0, y0, W, H), out = new Uint8Array(W * H); for (let i = 0; i < out.length; i++) out[i] = w.kinds[c[i]].water ? 0 : 1; return out; } });
+
   // ----- who stands in it -----
   /** How deep something at (x, y) stands: 0 dry, 5 or 8 px of it under water. */
   function depthAt(v, x, y, now) {
@@ -235,12 +241,12 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   /** Adventure's things, back to front (`one` draws one of them): the creatures in the water stand in it; and by night a
    * picture of the bright water is kept with what stands before it cut out (glow lays it over the dark). */
   function things(ctx, v, list, one, now, view) {
-    const lit = night > 0.05 ? shown.filter((p) => { const b = p && brightOf(p); return b && b.x0 < view.x + view.w && b.x1 > view.x && b.y0 < view.y + view.h && b.y1 > view.y; }) : [], dark = lit.length > 0, plain = ctx.drawImage; holes.on = false; // (only where water shines)
+    const lit = night > 0.05 ? [...shown, ...cover.waters()].filter((p) => { const b = p && brightOf(p); return b && b.x0 < view.x + view.w && b.x1 > view.x && b.y0 < view.y + view.h && b.y1 > view.y; }) : [], dark = lit.length > 0, plain = ctx.drawImage; holes.on = false; // (only where water shines)
     if (dark) { // (its canvas is only as large as the shining water in view)
       const bs = lit.map(brightOf), X0 = Math.max(view.x, Math.floor(Math.min(...bs.map((b) => b.x0)))), Y0 = Math.max(view.y, Math.floor(Math.min(...bs.map((b) => b.y0)))), w = Math.ceil(Math.min(view.x + view.w + 2, Math.max(...bs.map((b) => b.x1))) - X0), h = Math.ceil(Math.min(view.y + view.h + 2, Math.max(...bs.map((b) => b.y1))) - Y0), base = ctx.getTransform();
       if (!holes.c || holes.c.width < w || holes.c.height < h) { holes.c = canvas(Math.max(w, holes.c ? holes.c.width : 0), Math.max(h, holes.c ? holes.c.height : 0)); holes.g = holes.c.getContext("2d"); }
       const g = holes.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.setTransform(1, 0, 0, 1, -X0, -Y0);
-      show.glow(g, lit, 1); g.globalCompositeOperation = "destination-out"; Object.assign(holes, { on: true, x: X0, y: Y0, w, h });
+      { const mine = new Set(cover.waters()); show.glow(g, lit.filter((p) => !mine.has(p)), 1); cover.glow(g); } g.globalCompositeOperation = "destination-out"; Object.assign(holes, { on: true, x: X0, y: Y0, w, h });
       ctx.drawImage = function (...a) {
         const m = ctx.getTransform(), k = 1 / base.a, n = a.length, dx = n > 5 ? a[5] : a[1], dy = n > 5 ? a[6] : a[2], dw = n > 5 ? a[7] : n > 3 ? a[3] : a[0].width, dh = n > 5 ? a[8] : n > 3 ? a[4] : a[0].height;
         if (!m.b && !m.c) { // (what stands clear of the shining water has nothing to cut out)
@@ -278,6 +284,6 @@ export function waterLayer({ map, BM, want, tex, canvas, layer, plan, calm = () 
   let bad = false; const safe = (f, none) => (...a) => { if (bad) return none; try { return f(...a); } catch (e) { bad = true; console.warn("new water:", e); return none; } };
   /** A kind of water's colour on the small map: light where one walks, deep where one can't. */
   const mini = (id, deep) => { const q = WATERS[id] || {}, r = RAMPS[q.ramp || RAMP[theme] || "clear"]; return COLOURS[(q.spring ? RAMPS.mineral.beach[2] : deep ? r.deep[1] : r.beach[r.clear ? 3 : 2]) - 1]; };
-  return { of, took, late, /** The dearest part of of(), ahead of it. */ early: (p) => { shorePlan(map, BM, p); }, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), soon: safe(soon), things, glow, stats, show, depthAt, get world() { return world; } };
+  return { of, took, late, /** The dearest part of of(), ahead of it. */ early: (p) => { shorePlan(map, BM, p); }, mini, piece: safe(piece, null), more: safe(more, false), draw: safe(draw), tide: safe(tide, false), soon: safe(soon), things, glow, stats, show, depthAt, cover, get world() { return world; } };
 }
 const FOAM = WHITE, PUFF = [[0, 0], [1, 0], [0, 1], [-1, 0], [1, 1]], THIN = [[0, 0], [0, 1]];
