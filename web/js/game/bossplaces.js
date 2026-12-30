@@ -852,10 +852,11 @@ const drowned = (a, q) => { const t = a.hazard && a.hazard.parts.tide; return !!
 function closeBehind(a) { const p = a.place; if (!p.path || p.shutBehind) return false; p.shutBehind = true; change(a, p.path.map((i, k) => [i, p.was[k]])); return true; }
 /** Its way in stands on dry sand from where the open sea runs straight out to the map's edge, to the south or the north (the
  * shore's sea lies on one side or the other): {x, y, tx, ty, dir}, the nearest such spot to where the Waystone was; null, none. */
-function bySea(a, way) {
+function bySea(a, way, sol = null) {
   const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, dry = /^(sand|wet_sand|shingle)$/, sea = /^(deep_water|shallows|kelp_bed|rock_pool|wet_sand|sand|shingle|mud)$/, end = floorEnd(map);
   const got = reachable(cols, map.rows, T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), prop = (i) => !!(map.propTiles && map.propTiles[i]);
-  let best = null;
+  const tight = (tx, ty) => { let n = 0; for (let y = ty + 1; y <= ty + ROOM; y++) for (let x = tx - 3; x <= tx + 3; x++) if (!got[y * cols + x] && !prop(y * cols + x)) n++; return a.walkIn ? n : 0; }; // (room before it: ROOM)
+  const all = [];
   for (const dir of [1, -1]) for (let ty = 4; ty < end - 5; ty++) for (let tx = 4; tx < cols - 4; tx++) {
     let ok = true;
     for (let y = ty - 1; y <= ty + 1 && ok; y++) for (let x = tx - (y === ty ? 2 : 1); x <= tx + (y === ty ? 2 : 1) && ok; x++) { const i = y * cols + x; ok = !!got[i] && !prop(i) && ((y - ty) * dir > 0 || dry.test(G[i])); }
@@ -867,10 +868,11 @@ function bySea(a, way) {
     }
     const q = { x: tx * T + 8, y: ty * T + 12 };
     if (!ok || deep < 4 || wet > 6 || dist(q, a.inst.starts.me) < 200 || a.things.some((t) => t !== way && dist(t, q) < 40)) continue;
-    const d = dist(q, way) + (dir < 0 ? 400 : 0) + (a.things.some((t) => t !== way && !t.open && dist(t, q) < 130) ? 200 : 0); // (to the south the seabed can be the map itself going on; and with nothing beside it, whose own line would talk over its warning)
-    if (!best || d < best.d) best = { ...q, tx, ty, dir, d };
+    const d = dist(q, way) + (dir < 0 ? 400 : 0) + tight(tx, ty) * 12 + (a.things.some((t) => t !== way && !t.open && dist(t, q) < 130) ? 200 : 0); // (to the south the seabed can be the map itself going on; and with nothing beside it, whose own line would talk over its warning)
+    all.push({ ...q, tx, ty, dir, d });
   }
-  return best;
+  all.sort((m, n) => m.d - n.d); if (!a.walkIn || !Array.isArray(sol)) return all[0] || null;
+  return all.slice(0, 40).filter((q, k) => k % 4 === 0).find((q) => !narrows(a, sol, q.tx, q.ty)) || all[0] || null; // (nor in the widest creature's way)
 }
 const floorEnd = (map) => (map.floors ? map.floors[0].y0 + map.floors[0].rows : map.rows);
 /** The bare way: its tiles, and the line one runs down. Joined to the seabed (`p.joined`) it is one line, `line`. Else it runs
@@ -991,26 +993,38 @@ function volcano(a, way, lair = () => false) {
   }
   return false;
 }
+/** Rock that can be cut away at (u, v): beside it is only rock, or the hall it belongs to (`d`: that hall's walk from the start). */
+const rockOnly = (map, F, u, v, d, far = 420) => { const G = map.advTiles || map.tiles; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const x = u + p, y = v + q; if (x < 1 || y < 1 || x >= map.cols - 1 || !/_wall$/.test(G[y * map.cols + x]) && !(Math.abs(F.far(x, y) - d) < far)) return false; } return true; };
+/** A hall too small before a way in: its walls stand back a little, `ROOM` tiles deep and seven wide. */
+function standBack(a, way) {
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, tx = Math.floor(way.x / T), ty = Math.floor((way.y - 6) / T), F = walks(a, Math.floor(a.height / T), walker), d = F.far(tx, ty + 1), list = []; if (!(d < Infinity)) return;
+  for (let v = ty + 1; v <= ty + ROOM; v++) for (let u = tx - 3; u <= tx + 3; u++) if (/^(shelf|dungeon)_wall$/.test(G[v * cols + u]) && rockOnly(map, F, u, v, d)) list.push([v * cols + u, G[(ty + 1) * cols + tx]]);
+  if (!list.length) return; if (Array.isArray(map.under)) map.under = map.under.slice(); change(a, list);
+}
 /** (prototype grand_ways) The sunken gate in the back wall of a hall: rock behind it (its frame lies over that), its basin on the floor before
  * the wall, or in a niche cut into it. Far from the start where it can be; a niche opens onto nothing but its own hall. Nowhere: false. */
 function inWall(a, way, lair = () => false) {
   const S = GR.SUNKEN, map = a.map, cols = map.cols, end = Math.floor(a.height / T), G = map.advTiles || map.tiles, start = a.inst.starts.me, rock = (x, y) => G[y * cols + x] === "dungeon_wall", F = walks(a, end, walker);
+  let front = S.front, wide = 420; const within = (u, v, d) => rockOnly(map, F, u, v, d, wide), all = [];
   const loose = (q) => (q.kind ? q.kind === "satchel" : !(q.guard || q.guardian || q.show || q.of || q.hidden)), light = [...a.things.filter((t) => t !== way && loose(t)), ...a.foes.filter(loose)], marks = (map.props || []).filter((q) => q.landmark || (q.adv && AREA_PROPS[q.adv] && AREA_PROPS[q.adv].landmark));
   const others = [...a.things.filter((t) => t !== way && !loose(t)), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])]).filter((q) => q && Number.isFinite(q.x)), ...a.foes.filter((f) => !loose(f)), start], lairs = a.foes.filter(lair);
-  const steps = a.floors && a.floors.flights, flood = () => reachable(cols, end, T, (x, y) => a.ground.canStand(map, x, y, walker), start), before = flood(), all = [];
-  for (let y = S.wall + S.deep - 2; y < end - 3; y++) for (let x = S.half + 2; x < cols - S.half - 2; x++) {
+  const steps = a.floors && a.floors.flights, flood = () => reachable(cols, end, T, (x, y) => a.ground.canStand(map, x, y, walker), start), before = flood();
+  const collect = () => { all.length = 0; for (let y = S.wall + S.deep - 2; y < end - 3; y++) for (let x = S.half + 2; x < cols - S.half - 2; x++) {
     const d = F.far(x, y + 1); if (!(d < Infinity)) continue; let ok = true, cut = 0;
     for (let v = y - S.deep - S.wall + 1; v <= y - S.deep && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (v >= 0 && Math.abs(u - x) <= (v < y - S.deep - 4 ? S.narrow : S.half) && !rock(u, v)) { ok = false; break; }
-    for (let v = y - S.deep + 1; v <= y && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (rock(u, v)) { cut++; for (let q = -1; q <= 1 && ok; q++) for (let p = -1; p <= 1; p++) { const n = F.far(u + p, v + q); if (!rock(u + p, v + q) && !(Math.abs(n - d) < 420)) { ok = false; break; } } } else if (steps && inKeep(steps, u, v)) ok = false;
-    for (let v = y + 1; v <= y + S.front && ok; v++) for (let u = x - 2; u <= x + 2; u++) if (rock(u, v)) { if (Math.abs(u - x) < 2) ok = false; else cut += 30; } else if ((steps && inKeep(steps, u, v)) || /water|pool|spikes|grate/.test(G[v * cols + u])) ok = false; // (better before open floor than off a passage)
-    if (ok) all.push({ x, y, d, cut });
-  }
-  const goal = F.goal, worth = (q) => Math.min(1, q.d / goal) * 100 - q.cut * 0.4 - Math.hypot(q.x * T - way.x, q.y * T - way.y) / 200; all.sort((m, n) => worth(n) - worth(m));
-  for (const last of [false, true]) for (const { x, y } of all) {
-    const box = (q, m = 0) => q.x > (x - S.half - m) * T && q.x < (x + S.half + 1 + m) * T && q.y > (y - S.deep - S.wall + 1) * T && q.y < (y + 1 + m) * T, infront = (q) => Math.abs(q.x - x * T - 8) < 56 && q.y > y * T && q.y < (y + 5) * T;
-    if (others.some((q) => box(q, last ? 0.3 : FREE / T) || infront(q) || (!last && box({ x: q.x, y: q.y - 2.6 * T }, 0.1))) || marks.some((q) => box({ x: q.x * T + 8, y: q.y * T + 8 }, last ? 0.1 : 1)) || (!last && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR))) continue;
+    for (let v = y - S.deep + 1; v <= y && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (rock(u, v)) { cut++; if (!within(u, v, d)) { ok = false; break; } } else if (steps && inKeep(steps, u, v)) ok = false;
+    let hall = 0; for (let v = y - S.deep + 1; v <= y; v++) for (let u = x - S.half; u <= x + S.half; u++) if (!rock(u, v)) hall++;
+    for (let v = y + 1; v <= y + front && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (rock(u, v)) { cut++; if (Math.abs(u - x) < 2 && v < y + 2) ok = false; else if (Math.abs(u - x) < 4 && !within(u, v, d)) { ok = false; break; } } else if (Math.abs(u - x) < 3 && ((steps && inKeep(steps, u, v)) || /water|pool|spikes|grate/.test(G[v * cols + u]))) { ok = false; break; } // (room to stand and turn: cut out of the rock where the hall ends sooner)
+    if (ok) all.push({ x, y, d, cut, hall });
+  } };
+  const goal = F.goal, worth = (q) => Math.min(1, q.d / goal) * 60 - q.hall * 0.6 - q.cut * 0.1 - (steps && Array.from({ length: 63 }, (_, k) => inKeep(steps, q.x - 8 + (k % 9) * 2, q.y + 1 + Math.floor(k / 9))).some(Boolean) ? 70 : 0) - Math.hypot(q.x * T - way.x, q.y * T - way.y) / 200; 
+  for (const last of [0, 1, 2, 3, 4]) { if (last === 0 || last > 2) { front = [S.front, 3, 2][Math.max(0, last - 2)]; wide = last > 2 ? 1e9 : 420; collect(); all.sort((m, n) => worth(n) - worth(m)); } for (const { x, y } of all) {
+    if (last < 3 && steps && Array.from({ length: 77 }, (_, k) => inKeep(steps, x - 5 + (k % 11), y + 1 + Math.floor(k / 11))).some(Boolean)) continue; // (no stairwell in the ground before it)
+    const box = (q, m = 0) => q.x > (x - S.half - m) * T && q.x < (x + S.half + 1 + m) * T && q.y > (y - S.deep - S.wall + 1) * T && q.y < (y + 1 + m) * T, infront = (q) => Math.abs(q.x - x * T - 8) < (last > 1 ? 30 : 56) && q.y > y * T && q.y < (y + (last > 1 ? 3 : 5)) * T;
+    if (others.some((q) => box(q, last > 1 ? 0.7 : last ? 0.8 : FREE / T) || infront(q) || (!last && box({ x: q.x, y: q.y - 2.6 * T }, 0.1))) || marks.some((q) => box({ x: q.x * T + 8, y: q.y * T + 8 }, last > 1 ? -0.4 : last ? 0.1 : 1)) || (last < 3 && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < (last ? 90 : LAIR)))) continue;
     const floor = [], cut = []; for (let v = y - S.deep + 1; v <= y; v++) for (let u = x - S.half; u <= x + S.half; u++) (rock(u, v) ? cut : floor).push(v * cols + u);
-    const near = []; for (let v = y + 1; v <= y + S.front; v++) for (let u = x - S.half; u <= x + S.half; u++) if (!rock(u, v)) near.push(v * cols + u);
+    if (narrows(a, floor.map((i) => [(i % cols) - x, Math.floor(i / cols) - y]), x, y)) continue;
+    const near = [], fore = []; for (let v = y + 1; v <= y + front; v++) for (let u = x - S.half; u <= x + S.half; u++) if (!rock(u, v)) near.push(v * cols + u); else if (within(u, v, F.far(x, y + 1))) fore.push(v * cols + u);
     const on = new Set([...floor, ...cut, ...near]), was = map.propTiles || new Array(map.tiles.length).fill(null), gone = (map.props || []).filter((q) => Array.from({ length: q.w || 1 }, (_, k) => q.y * cols + q.x + k).some((i) => on.has(i)));
     map.propTiles = was.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
     for (const i of floor) map.propTiles[i] = "geode_chamber";
@@ -1018,13 +1032,13 @@ function inWall(a, way, lair = () => false) {
     if (lost > 6 || !r[(y + 1) * cols + x]) { map.propTiles = was; continue; }
     for (const i of floor) map.propTiles[i] = null;
     if (Array.isArray(map.under)) map.under = map.under.slice();
-    change(a, [...cut, ...floor].map((i) => [i, "stone_floor"]));
+    change(a, [...cut, ...floor, ...fore].map((i) => [i, "stone_floor"]));
     map.props = (map.props || []).filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
     Object.assign(way, { x: x * T + 8, y: y * T + 12 });
     const spare = []; if (light.some((q) => box(q, 0.6) || infront(q))) for (let i = 0; i < r.length; i++) { const q = { x: (i % cols) * T + 8, y: Math.floor(i / cols) * T + 8 }; if (r[i] && !box(q, 1.2) && !infront(q)) spare.push(q); }
     for (const q of light) if (box(q, 0.6) || infront(q)) { const to = spare.filter((t) => ![...light, ...others].some((o) => o !== q && dist(o, t) < 24)).sort((m, n) => dist(m, q) - dist(n, q))[0]; if (to) Object.assign(q, { x: to.x, y: to.y }, q.home ? { home: { x: to.x, y: to.y } } : {}); }
     return true;
-  }
+  } }
   return false;
 }
 /** (prototype grand_ways) On the volcano's stair. */
@@ -1056,12 +1070,13 @@ function beginAs(a, boss, api, set) {
   const base = a.calm ? (Object.hasOwn(CALM, a.area) ? CALM[a.area] : null) : placeFor(boss, a.area), plain = base && base.isle && a.isle ? { ...base, arena: base.isle } : base, row = set || (a.grand ? GR.grand(plain, boss) : plain), way = a.things.find((t) => t.kind === "waystone");
   if (!row || !way || !Array.isArray(a.map.tiles)) return null;
   registerGround(a.ground, true); registerProps(a.ground, true); // (the grounds and props his place is made of; an area without the new art still shows none of them, advareas.js dressMap)
-  const spot = row.way.at === "sea" ? bySea(a, way) : null;
+  const spot = row.way.at === "sea" ? bySea(a, way, row.way.solid) : null;
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
   if (row.inWall && !inWall(a, way, api && api.lair)) return beginAs(a, boss, api, plain);
-  if (!spot && !statue && !row.inWall) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : [], api && api.lair); // (every way in, far from the start)
+  if (!spot && !statue && !row.inWall) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : [], api && api.lair, row.way.look); // (every way in, far from the start)
+  if (a.walkIn && !row.inWall && /archive|dungeon/.test(a.area)) standBack(a, way);
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T), exit: exitOn(a, row) };
@@ -1133,7 +1148,7 @@ function calmBegin(a, way, row) {
     map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < q.w; k++) map.propTiles[q.y * map.cols + q.x + k] = null;
     map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q));
   }
-  if (row.enter === "ride" && a.wagonOn) { roadOut(a, way); here.x = way.x; here.y = way.y; }
+  if (row.enter === "ride" && a.wagonOn) { roadOut(a, way, row.way.solid); here.x = way.x; here.y = way.y; }
   way.way = row.way.look; if (row.way.sort) way.sortY = way.y - row.way.sort; // (behind it one is covered by it)
   a.place = { row, boss: a.area, state: "way", t: 0, h0: a.height, floor0: map.floors ? map.floors.length : 1, arena: { p: {}, land: here, boss: here }, road: {}, ya: 0, yr: 0, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined: false, slim: true };
   block(a, way, row.way.solid);
@@ -1142,20 +1157,22 @@ function calmBegin(a, way, row) {
 /** Hollin's wagon drives off to the right: a cobbled road from it to the map's edge, three tiles wide (Chris, 2026-12-30: no wagon where
  * no road leads on). Where a house, a well or a chest stands in the way the wagon waits at the nearest spot whose road is
  * clear; a fence gives way only when there is no better one. */
-function roadOut(a, way) {
+function roadOut(a, way, sol = null) {
   const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), end = Math.floor(a.height / T);
   const got = reachable(cols, end, T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), others = [...a.things.filter((t) => t !== way), ...a.foes, a.inst.starts.me], marks = (map.props || []).filter((q) => q.landmark);
   const cost = (tx, ty) => {
     let n = 0;
     for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx + 3; x < cols; x++) { const g = G[y * cols + x]; if (/wall|floor|carpet|fountain|water/.test(g)) return Infinity; if (/fence/.test(g)) n += 3; else if (/farmland|wheat/.test(g)) n += 1; }
     if (others.some((t) => t.x > tx * T + 32 && Math.abs(t.y - ty * T - 8) < 34)) return Infinity;
+    for (let y = ty + 1; y <= ty + ROOM; y++) for (let x = tx - 3; x <= tx + 3; x++) if (!a.ground.canStand(map, x * T + 8, y * T + 8, walker) && !(map.propTiles && map.propTiles[y * cols + x])) n += 6; // (room before it: ROOM)
     if (ty !== y0 || tx !== x0) {
       if (!got[(ty + 2) * cols + tx]) return Infinity;
       for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 3; x <= tx + 3; x++) { const i = y * cols + x; if (!/earth|grass|cobbles|flowers|dirt/.test(G[i]) || others.some((t) => dist(t, { x: x * T + 8, y: y * T + 8 }) < 20) || marks.some((q) => i >= q.y * cols + q.x && i < q.y * cols + q.x + (q.w || 1))) return Infinity; if (map.propTiles[i]) n += 1; }
     }
     return n + (Math.abs(ty - y0) + Math.abs(tx - x0)) * 0.5;
   };
-  let best = null; for (let ty = 4; ty < end - 3; ty++) for (let tx = 4; tx < cols - 4; tx++) { const c = cost(tx, ty); if (c < Infinity && (!best || c < best.c)) best = { tx, ty, c }; }
+  const all = []; let best = null; for (let ty = 4; ty < end - 3; ty++) for (let tx = 4; tx < cols - 4; tx++) { const c = cost(tx, ty); if (c < Infinity) all.push({ tx, ty, c }); }
+  all.sort((m, n) => m.c - n.c); const solid = Array.isArray(sol) ? sol : []; best = all.slice(0, 40).filter((q, k) => k % 4 === 0).find((q) => !narrows(a, solid, q.tx, q.ty)) || all[0] || null; // (nor in the widest creature's way)
   if (!best) return;
   const { tx, ty } = best, on = new Set(), list = []; way.x += (tx - x0) * T; way.y += (ty - y0) * T;
   for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx - 1; x < cols; x++) { on.add(y * cols + x); list.push([y * cols + x, "cobbles"]); }
@@ -1170,25 +1187,27 @@ const LAIR = 260; // px between a way in and a mini boss at rest
 /** A wide way in on the nearest clear ground to the Waystone's own spot that one can walk to from there: `half` tiles each side
  * and `up` rows behind it with nothing on them, and room to stand before it. No such ground near: the same with smaller props
  * cleared away for it (never a landmark). None of that either: it stays where it was. */
-function siteFor(a, way, [half, up], solid, lair = () => false) {
-  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let goal = 0, over = false, reach = REACH, wide = 1, shove = false, front = 4; // (shove: foes and lying satchels are moved out of its way)
+function siteFor(a, way, [half, up], solid, lair = () => false, look = "") {
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let goal = 0, over = false, reach = REACH, wide = 1, shove = false, front = 4, roomy = false, strict = false; // (shove: foes and lying satchels are moved out of its way)
   // (over: small props don't count; wide: how much air round it)
   const steps = a.floors && a.floors.flights; // (prototype walk_stairs: nothing stands before a stairway, advstairs.js)
   const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === (goal ? 0 : high[y0 * cols + x0]));
   const fixed = a.things.filter((t) => t !== way && rooted(t)), lairs = a.foes.filter(lair), guards = a.foes.filter((f) => f.guard && !lair(f)), keeps = (f) => lair(f) || !!(f.show || f.of || f.hidden), light = [...a.foes.filter((f) => !keeps(f)), ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.foes.filter(keeps), ...a.things.filter((t) => t !== way && t.kind !== "satchel"), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])].filter((q) => q && Number.isFinite(q.x))), me(a)]; // (and what belongs to a secret and lies apart from it: its bells, its patches. A guard, a mini boss and its other half stay where they are; a guard steps aside only where there is no other spot)
   const fits = (x, y) => {
-    for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false; // (front: rows before it with nothing on them)
+    const back = roomy && /shelf/.test(look) ? 1 : 0; if (back) for (let u = x - half; u <= x + half; u++) if (!/wall/.test(G[(y - 1) * cols + u])) return false; // (a shelf stands against a wall of shelves)
+    for (let v = back ? y : y - (roomy && a.calm ? Math.min(up, 2) : up); v <= y + front; v++) for (let u = x - half; u <= x + half; u++) if ((v <= y + 4 || Math.abs(u - x) < 4) && !free(u, v)) return false; // (front: rows before it with nothing on them)
     const side = Math.max(1.5 * wide, 1.45), x1 = (x - half - side) * T, x2 = (x + half + 1 + side) * T, y1 = (y - up - 1.5 * wide) * T, y2 = (y + front + wide) * T;
     if (lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR)) return false;
     if (wide === 1 && fixed.some((q) => q.x > (x - half) * T - FREE && q.x < (x + half + 1) * T + FREE && q.y > (y - up) * T - 20 && q.y < (y + 1) * T + FREE)) return false; // (a secret with a button of its own)
-    return ![...heavy, ...(shove ? (goal ? guards : []) : light)].some((q) => q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64 * wide);
+    const here = roomy && goal && goal < 60 ? me(a) : null; // (nothing roomy far off: there, and the start moves away from it, bossplace-far.js)
+    return ![...heavy, ...(shove ? (goal ? guards : []) : light)].some((q) => q !== here && q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64 * wide);
   };
   const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), all = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
-  const parts = (x, y) => { const was = map.propTiles; let before = all; map.propTiles = was.slice(); if (over) { for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) map.propTiles[v * cols + u] = null; before = count(flood()); } for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
+  const parts = (x, y) => { const was = map.propTiles; let before = all; map.propTiles = was.slice(); if (over) { for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) map.propTiles[v * cols + u] = null; before = count(flood()); } for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]) || (strict && narrows(a, solid, x, y)); }; // (it would cut something off, or itself)
   const rest = (seen, line, x, y) => { const out = []; for (let v = y - up - 6; v <= y + 8; v++) for (let u = x - half - 6; u <= x + half + 6; u++) if (u > 0 && v > 0 && u < cols && v < map.rows && !seen.has(v * cols + u) && first[v * cols + u]) out.push([u, v]); return out; };
-  const W = walks(a, Math.floor(a.height / T), walker), tries = [4, 2].flatMap((rows) => FARAWAY.steps.filter((k) => k || rows === 2).flatMap((k) => [...(k ? [[false, 99, 1]] : []), [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]].map(([o, far, air, push = false]) => [k * W.goal, o, far, air, push, rows]))); // (never near the start: bossplace-far.js. Room before it goes first: where the walk stays short, the start moves)
+  const W = walks(a, Math.floor(a.height / T), walker), tries = (a.walkIn ? [6, 4.5, 4, 2, 4, 2] : [4, 2]).flatMap((rows, at) => (rows > 4 ? [...FARAWAY.steps.filter((k) => k), 0.35, ...(a.calm ? [] : [0.2, 0.01])] : FARAWAY.steps.filter((k) => k || rows === 2)).flatMap((k) => [...(k ? [[false, 99, 1]] : []), [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]].map(([o, far, air, push = false]) => [k * W.goal, o, far, air, push, rows, !!a.walkIn && at < 4]))); // (never near the start: bossplace-far.js. Room before it goes first: where the walk stays short, the start moves)
   const sx = Math.floor(a.inst.starts.me.x / T), sy = Math.floor(a.inst.starts.me.y / T);
-  for ([goal, over, reach, wide, shove, front] of tries) { // (in the end anywhere on its floor)
+  for ([goal, over, reach, wide, shove, front, strict] of tries) { roomy = front > 4; front = Math.floor(front); // (in the end anywhere on its floor)
     const seen = new Set([y0 * cols + x0]), line = [[x0, y0]]; // (walking out from where it stood: the first that fits is the nearest)
     if (!near && reach > REACH) { seen.add(sy * cols + sx); line.push([sx, sy]); } // (cut off where it stood: over there too, where one can walk)
     const walkOut = (x, y) => { for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = x + dx, v = y + dy, k = v * cols + u; if (seen.has(k) || (reach < 99 && (Math.abs(u - x0) > reach || Math.abs(v - y0) > reach)) || !(u > 0 && v > 0 && u < cols && v < map.rows) || !a.ground.canStand(map, u * T + 8, v * T + 8, walker)) continue; seen.add(k); line.push([u, v]); } };
@@ -1221,8 +1240,9 @@ function block(a, way, n) {
   if (!n) return;
   const map = a.map, ty = Math.floor((way.y - 6) / T), was = map.propTiles, tx0 = Array.isArray(n) ? Math.floor(way.x / T) : Math.round(way.x / T - n / 2);
   const list = Array.isArray(n) ? n.map(([dx, dy]) => [tx0 + dx, ty + dy]) : Array.from({ length: n }, (_, k) => [tx0 + k, ty]), inBox = (q) => list.some(([x, y]) => Math.abs(q.x - x * T - 8) < 22 && Math.abs(q.y - y * T - 8) < 24);
-  if (list.some(([x, y]) => x < 1 || x >= map.cols - 1 || y < 1) || a.foes.some(inBox) || a.things.some((t) => t !== way && t.kind !== "stone_guide" && inBox(t)) || inBox(me(a))) return;
-  const flood = () => reachable(map.cols, Math.floor(a.place.h0 / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me);
+  if (list.some(([x, y]) => x < 1 || x >= map.cols - 1 || y < 1) || a.foes.some(inBox) || a.things.some((t) => t !== way && t.kind !== "stone_guide" && inBox(t)) || (inBox(me(a)) && !a.walkIn)) return;
+  const from = inBox(me(a)) ? { x: way.x, y: way.y + 1.5 * T } : a.inst.starts.me; // (the start itself moves away from it: bossplace-far.js)
+  const flood = () => reachable(map.cols, Math.floor(a.place.h0 / T), T, (x, y) => a.ground.canStand(map, x, y, walker), from);
   const count = (r) => r.reduce((k, v) => k + v, 0);
   const before = count(flood());
   map.propTiles = was.slice();
@@ -1241,6 +1261,7 @@ function stonesBy(a, way) {
     if (!clear || [...a.things.filter((t) => t !== way), ...a.foes, me(a)].some((q) => Math.abs(q.x - at.x) < 52 && q.y > at.y - 100 && q.y < at.y + 44)) continue;
     const was = map.propTiles, before = count(); map.propTiles = was.slice(); for (const [u, v] of tiles) map.propTiles[v * cols + u] = "geode_chamber";
     if (before - count() > 12) { map.propTiles = was; continue; }
+    map.propTiles = was.slice(); if (narrows(a, tiles.map(([u, v]) => [u - tx, v - ty]), tx, ty)) { map.propTiles = was; continue; } for (const [u, v] of tiles) map.propTiles[v * cols + u] = "geode_chamber"; // (nor in the widest creature's way)
     way.stones.push({ ...at, n: (tx + (side > 0 ? 1 : 0)) % 3 }); break;
   }
 }
@@ -1431,10 +1452,41 @@ function standsAt(a) {
   return { way: w, x0: (tx + Math.min(...xs)) * T, x1: (tx + Math.max(...xs) + 1) * T, y0: (ty + Math.min(...ys)) * T, y1: (ty + Math.max(...ys) + 1) * T };
 }
 /** px: this near its front or its sides the button is there; `keep`: once there, till this many times as far; `tall`: a tap on its picture. */
-export const REACH = { px: 34, keep: 1.6, tall: 84 };
+export const REACH = { px: 34, front: 60, keep: 1.6, tall: 84 };
+/** How far off its button is there, px, for feet at `m`: a wide half circle before it, less at its sides. */
+export const buttonAt = (a, m) => { const b = standsAt(a); return b && m.y > b.y1 ? REACH.front : REACH.px; };
 /** px round a way in where nothing else offers a button: its own reach, and as far as a find's. */
 export const FREE = 70;
 const rooted = (t) => !!(t.secret || t.marks || t.patches || t.crate || t.slab); // (it belongs to the very tiles it lies on)
+/** Tiles of free ground before a way in and at its sides: room for the widest creature to pass and to turn (Chris, 2026-12-30: "I don't want
+ * it to block the path"). Small things that stand there are gone; what the map is made of, landmarks, gates and bridges stay. */
+export const ROOM = 6;
+const BUILT = /bridge|door|gate|grate|stair|ladder|wall|fence|rail|dam|dock|pier/;
+const clutter = (map, n, tx, ty) => {
+  const xs = n.length ? n.map((q) => q[0]) : [-2, 2], x0 = tx + Math.min(...xs) - ROOM, x1 = tx + Math.max(...xs) + ROOM, y0 = ty + (n.length ? Math.min(...n.map((q) => q[1])) : 0) - 1, y1 = ty + ROOM + 1;
+  return (map.props || []).filter((q) => q.y >= y0 && q.y <= y1 && q.x + (q.w || 1) > x0 && q.x <= x1 && !q.landmark && !(q.adv && AREA_PROPS[q.adv] && AREA_PROPS[q.adv].landmark) && !BUILT.test(q.adv || q.id || ""));
+};
+/** Whether something as wide as the widest creature (five tiles) could pass before `solid` stood there at (x, y) and can't any more. */
+function narrows(a, solid, x, y) {
+  const map = a.map, cols = map.cols, end = Math.floor(a.height / T), was = map.propTiles, free = was.slice(); for (const q of clutter(map, solid, x, y)) for (let k = 0; k < (q.w || 1); k++) free[q.y * cols + q.x + k] = null;
+  for (const [dx, dy] of solid) free[(y + dy) * cols + x + dx] = null;
+  const parts = () => { // (each tile's part of the map, for the widest)
+    const g = new Uint8Array(cols * end), c = new Int32Array(cols * end).fill(-1); for (let v = 0; v < end; v++) for (let u = 0; u < cols; u++) if (a.ground.canStand(map, u * T + 8, v * T + 8, walker)) g[v * cols + u] = 1;
+    const on = (i) => { const u = i % cols; return i >= 0 && i < g.length && u > 1 && u < cols - 2 && g[i] && g[i - 1] && g[i - 2] && g[i + 1] && g[i + 2]; }; let n = 0;
+    for (let i = 0; i < g.length; i++) if (c[i] < 0 && on(i)) { const q = [i]; c[i] = n; while (q.length) { const j = q.pop(); for (const d of [1, -1, cols, -cols]) if (c[j + d] === -1 && on(j + d)) { c[j + d] = n; q.push(j + d); } } n++; }
+    return c;
+  };
+  map.propTiles = free; const before = parts(); map.propTiles = free.slice(); for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const after = parts(); map.propTiles = was;
+  const seen = new Map(); for (let i = 0; i < after.length; i++) if (after[i] >= 0) { const m = seen.get(before[i]) || seen.set(before[i], new Map()).get(before[i]); m.set(after[i], (m.get(after[i]) || 0) + 1); }
+  for (const m of seen.values()) if ([...m.values()].sort((p, q) => q - p).slice(1).some((k) => k > 6)) return true;
+  return false;
+}
+export function roomRound(a, way) {
+  const map = a.map, cols = map.cols, n = Array.isArray(a.place.row.way.solid) ? a.place.row.way.solid : [], gone = clutter(map, n, Math.floor(way.x / T), Math.floor((way.y - 6) / T)); if (!gone.length) return;
+  const tx = Math.floor(way.x / T), ty = Math.floor((way.y - 6) / T), own = new Set(a.place.shut ? n.map(([dx, dy]) => (ty + dy) * cols + tx + dx) : []);
+  map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = own.has(q.y * cols + q.x + k) ? "geode_chamber" : null; // (under the way in itself it stays shut)
+  map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
+}
 /** No find beside a way in (Chris, 2026-12-30: a satchel's button took the place of the way's): a satchel, a chest or a Muffle to be found
  * there lies a few tiles further off, not on the side one comes from, or there well before it (the boss's worn picture lies there: bosshints.js clueSpot). What belongs to its own ground stays: siteFor keeps clear of it. */
 export function clearFinds(a, way) {
@@ -1459,7 +1511,7 @@ export function reachOf(a, t, m) {
 /** A tap on the thing itself: where to walk, and once there its flashcards open by themselves (advbattle.js step, "way-press"). */
 export function tapThing(a, cmd) {
   const p = a.place; if (!p || !(cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y)))) return null;
-  p.asks = null; const b = cmd.goTo && !a.seal ? standsAt(a) : null, q = cmd.goTo; if (!b || q.x < b.x0 - 4 || q.x > b.x1 + 4 || q.y > b.y1 + 4 || q.y < b.y1 - (p.row.tall || REACH.tall)) return null;
+  p.asks = null; const b = cmd.goTo && !a.seal ? standsAt(a) : null, q = cmd.goTo; if (!b || q.x < b.x0 - 12 || q.x > b.x1 + 12 || q.y > b.y1 + 4 || q.y < b.y1 - (p.row.tall || REACH.tall)) return null;
   p.asks = a.inst.time; const at = a.ground.safeSpotNear(a.map, b.way.x, b.y1 + 14, walker, { from: me(a) }); return at ? { x: at.x, y: at.y } : null;
 }
 /** Asked for, and the creature is there: true once. */
@@ -1510,6 +1562,8 @@ function standsOpen(a, h, events, api) {
   const c = a.inst.ctl && a.inst.ctl.me, q = inMouth(z, m), past = !!(c && c.dest && inMouth(z, c.dest) >= 1.15);
   if (past && z.r) round(a, z, m, c);
   if (past && q < 1.12) { besideIt(a, z, m, c.dest); return false; } // (on its way somewhere else: round it, never in)
+  const wide = a.walkIn && !fall && !p.breach ? faceNow(a) : null, going = wide && c && (c.move && (c.move.x || c.move.y) ? c.move : c.dest ? { x: c.dest.x - m.x, y: c.dest.y - m.y } : null);
+  if (going && !(past && !WAYS.inFace(wide, c.dest)) && WAYS.goesIn(wide, z, m, going)) { stepIn(a, events, api); return true; } // (Chris, 2026-12-30: "the area that you walk to enter it is like big enough")
   const push = !!(c && c.move && z.to && c.move.x * z.to.x + c.move.y * z.to.y > 0.35);
   if (q >= 1) { // (held against the opening's own foot, a little beside the way in: in as well)
     p.away = true; const f = push && !fall ? faceNow(a) : null;

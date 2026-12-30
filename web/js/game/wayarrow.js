@@ -5,11 +5,16 @@
 //   the arrow   comes after COMES seconds, never during a boss's or a mini boss's fight, and goes for good once one has been at
 //               the way in; it points along the ground one can walk on, not through walls
 //   the way out once the boss is beaten and it is out of the picture: the same arrow at once, with a star, along the walk to it
-//   the map     shows the same sign from then on, or from the moment the way in is found, whichever is first
+//               shows for SHOWS seconds, then rests for RESTS, and so on; not at all while the way in can be seen
+//   the map     shows the zone's own mark (a small picture of its way in: the bell, the willow, the keep) from the first moment to
+//               the last (Chris, the same day: "on the top right map at all times have the boss location on there")
+import { GUARDIANS } from "./advfoes.js";
 import { downhill, walkField } from "./advworld.js";
 
 /** Seconds in a zone before it comes: the one place to change it. */
-export const COMES = 180;
+export const COMES = 120;
+/** s it shows at a time, and rests in between. */
+export const SHOWS = 9, RESTS = 21;
 /** px: this near one is at the way in; it is found once it is in the picture on every phone; `ahead`: how many tiles along the walk
  * it points; `again`: s between two looks at the way there. */
 export const NEAR = { at: 64, seen: { x: 104, y: 84 }, ahead: 11, again: 0.4, fresh: 5 };
@@ -56,9 +61,12 @@ function along(a, R, w, m) {
   if (at >= 0 && R.field[at] > NEAR.ahead * T) { const line = downhill(R.field, R.cols, R.rows, at, NEAR.ahead), i = line.length ? line[line.length - 1] : at; to = { x: (i % R.cols) * T + 8, y: Math.floor(i / R.cols) * T + 8 }; }
   R.look = { at: now, to }; return to;
 }
-/** What the screen needs, or null: `on` the arrow, `map` the sign on both maps, `way` where it is, `to` where to point, `boss`. */
+/** What the screen needs, or null: `on` the arrow, `map` the mark on both maps, `way` where it is, `to` where to point, `mark` whose
+ * picture (the area), `boss`: who waits there (an id), or null. */
 export function view(a) {
-  const o = outOf(a), me = a.inst.mine[a.inst.me]; if (o && me) return { on: true, map: false, out: true, way: { x: o.x, y: o.y }, to: along(a, road(a, o, a.map.rows), o, me), boss: false };
-  const s = a.sign; if (!wanted(a) || !(s.on || s.told || s.seen || s.met)) return null;
-  const w = wayOf(a); return w ? { on: s.on, map: true, way: { x: w.x, y: w.y }, to: s.on ? aim(a) : null, boss: !a.calm } : null;
+  const o = outOf(a), me = a.inst.mine[a.inst.me]; if (o && me) return { on: true, map: false, out: true, mark: null, way: { x: o.x, y: o.y }, to: along(a, road(a, o, a.map.rows), o, me), boss: null };
+  const s = a.sign, p = a.place; if (!s || !p || p.crossed || a.over || !["way", "open", "enter"].includes(p.state)) return null;
+  const w = wayOf(a), at = p.state !== "way" && p.guide && p.mouth ? p.mouth : w; if (!w) return null; // (El Testigo has run off: where one follows)
+  const on = p.state === "way" && s.on && (s.t - COMES) % (SHOWS + RESTS) < SHOWS;
+  return { on, map: true, mark: a.area, way: { x: at.x, y: at.y }, to: on ? aim(a) : null, boss: a.calm ? null : p.boss, name: a.calm ? null : (Object.values(GUARDIANS).find((g) => g.boss === (p.row.boss || p.boss)) || {}).name || null };
 }

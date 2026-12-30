@@ -26,7 +26,7 @@ import { HILL_TOP, softHill } from "./softhill.js";
 import { waterLayer } from "./softwater.js"; // (prototype adv_new_water)
 import { WINTRY, deeper, winterOver } from "./snowground.js"; // (the snow over a path's edge, frozen water)
 import { REEDS, REED_TO, ROOM_GROUND, clusterIn, lampOver, lampRoom, marshOver, marshRoom, reedsOf, roomAt } from "./softrooms.js"; // (the bosses' own rooms)
-import { DECK, deckDrawer, decksOf } from "./bridgedeck.js";
+import { DECK, RIDES, deckDrawer, decksOf, isRide } from "./bridgedeck.js";
 import { layTufts, legHider, meetPlan, meetsBy, meetsOver, recoloured, shortGreens, tuftFile, tuftsIn } from "./groundmeets.js"; // (where two of the new grounds meet, the tall grass's edge)
 import { GEMS, HOT_MS, cooled, deepIn, driftOver, gemLight, gemsOn, lavaPixels, rockDepth, smallThings, veilOver } from "./groundrules.js"; // (the approved grounds' own rules: lava, dusk's shade, small things in the grass, crystals)
 
@@ -591,7 +591,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   const picsOf = (id) => { const l = large(id), sh = sheet(id); return l || !sh ? l || [] : sh.anim && !(water && famOf(id) === "water") ? [sh.fill, sh.fill.replace(".png", "_anim.png")] : [sh.fill]; };
   const W = map.cols * T, H = map.rows * T, across = Math.ceil(W / PIECE), down = Math.ceil(H / PIECE), pieces = Array.from({ length: across * down }, () => null);
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-  const DECKS = deckDrawer({ image: () => want(DECK), canvas });
+  const DECKS = deckDrawer({ image: () => want(DECK), canvas, ride: () => { const l = RIDES.map((f) => want(f)); return l.every(Boolean) ? l : null; } });
   const reader = canvas(1, 1), spent = new Set(), data = (img) => { reader.width = img.width; reader.height = img.height; const g = reader.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return g.getImageData(0, 0, img.width, img.height); };
   const tex = {}; let plan = null, onto = null, broken = false, marks = 0, tides = new Map(), scratch = null, sg = null;
   const stats = { ms: 0, pieces: 0, bytes: 0, worst: 0, dropped: 0, late: 0 };
@@ -629,7 +629,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (p.gems && GEMS.some((f) => !want(f))) return false;
     if (p.laid) for (const kind of meetPlan(p).kinds) { const all = tex[TALL] || (tex[TALL] = {}); if (all[kind]) continue; const im = want(tuftFile(kind)); if (!im) return false; all[kind] = data(im); spent.add(tuftFile(kind)); }
     if (glintsIn(p) && !glints) { const l = GLINTS.map((f) => want(f)); if (l.some((q) => !q)) return false; glints = l.map((im) => glintsOf(data(im))); GLINTS.forEach((f) => spent.add(f)); }
-    if (p.decks && !want(DECK)) return false;
+    if (p.decks && (!want(DECK) || (p.decks.list.some(isRide) && RIDES.some((f) => !want(f))))) return false;
     if (p.ids.includes("marsh_moss") && !reeds) { const l = REEDS.map((f) => want(f)); if (l.some((q) => !q)) return false; reeds = l.map(paler); REEDS.forEach((f) => spent.add(f)); }
     if (!tex[BITS]) { const b = want(BITS); if (!b) return false; tex[BITS] = data(b); spent.add(BITS); }
     reader.width = reader.height = 1; // (as large as the largest of them till now)
@@ -638,7 +638,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   /** Every picture the ground will ask for, so the level can wait for them (livebattle-ui.js): its own, the water's, `extra`. */
   function files() {
     if (!plan && !early) early = { p: planOf(map), tiles: map.tiles.slice() };
-    const out = new Set([BITS, ...extra]), p = plan ? planOf(map) : early.p; if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) out.add(DECK); tuftsFor(p).forEach((f) => out.add(f)); if (glintsIn(p)) GLINTS.forEach((f) => out.add(f)); if (p.ids.includes("marsh_moss")) REEDS.forEach((f) => out.add(f));
+    const out = new Set([BITS, ...extra]), p = plan ? planOf(map) : early.p; if (p.gems) GEMS.forEach((f) => out.add(f)); if (p.decks) { out.add(DECK); if (p.decks.list.some(isRide)) RIDES.forEach((f) => out.add(f)); } tuftsFor(p).forEach((f) => out.add(f)); if (glintsIn(p)) GLINTS.forEach((f) => out.add(f)); if (p.ids.includes("marsh_moss")) REEDS.forEach((f) => out.add(f));
     for (const id of [...needs(p), ...extras(p)]) for (const f of picsOf(id)) out.add(f);
     return [...out];
   }
@@ -819,7 +819,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const f = still() ? 0 : Math.floor(now / (AQUA ? HOT_MS : ANIM_MS)) % FRAMES; // (with the new water only lava and coals are left in the strips)
     for (const p of pieces) if (p && p.moving && seen(p, v)) strip(ctx, p.moving, p.x0, p.y0, f, v);
     const tick = still() ? 0 : Math.floor(now / 180) % 6; if (tick > 0 && tick < 4) for (const p of pieces) if (p && p.shine && seen(p, v)) { let pen = ""; for (const [x, y, c] of p.shine[tick - 1]) { if (c !== pen) ctx.fillStyle = pen = c; ctx.fillRect(x, y, 1, 1); } } // (the crystals' tips)
-    if (AQUA) { AQUA.draw(ctx, wets(v), v, now); if (plan && plan.decks) DECKS.shadows(ctx, plan.decks, v); }
+    if (AQUA) { AQUA.draw(ctx, wets(v), v, now); if (plan && plan.decks) DECKS.shadows(ctx, plan.decks, v, calm ? 0 : now); }
     for (const p of pieces) if (p && p.later.length && seen(p, v)) for (const m of p.later) for (const l of m.layers) layer(ctx, l, m.x, m.y, now);
   }
   function* tidePlan(tiles, under) { const wet = yield* planning({ ...map, tiles, under }, BM, calm); wet.seed = plan.seed; return textures(wet) ? wet : null; }

@@ -5,7 +5,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import * as RS from "../../web/js/game/advresume.js";
 import * as WA from "../../web/js/game/wayarrow.js";
 import { PLACES, rowIn } from "../../web/js/game/bossplaces.js";
-import { edgeAt, turnTo } from "../../web/js/game/wayarrow-draw.js";
+import { MARKS, edgeAt, turnTo } from "../../web/js/game/wayarrow-draw.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { walks } from "../../web/js/game/bossplace-far.js";
@@ -18,11 +18,11 @@ const ZONES = ["fort", "archive", "dungeon", "storm", "pass", "mines", "willow",
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone");
 const go = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) { a.foes = []; a.points = -1e9; for (const c of a.inst.mine) { c.hp = c.max; c.fainted = false; } out.push(...AB.step(a, DT)); } return out; };
 
-test("in every zone it comes three minutes after one arrives, once with its line, and the maps show it", () => {
-  assert.equal(WA.COMES, 180);
+test("in every zone it comes two minutes after one arrives, once with its line; the maps show its mark from the first moment, with the boss's name", () => {
+  assert.equal(WA.COMES, 120);
   for (const id of ZONES) {
-    const a = make(id, 7), ev = go(a, WA.COMES - 2); assert.equal(AB.view(a).adv.sign, null, `${id}: not yet`); go(a, 4, ev); const s = AB.view(a).adv.sign;
-    assert.ok(s && s.on && s.map && s.to, `${id}: there it is`); assert.equal(s.boss, !["market", "steps"].includes(id)); go(a, 3, ev);
+    const a = make(id, 7), v0 = AB.view(a).adv.sign; assert.ok(v0 && v0.map && !v0.on && v0.mark === id && MARKS.order.includes(id) && !!v0.name === !["market", "steps"].includes(id), `${id}: on the map at once`); const ev = go(a, WA.COMES - 2); assert.ok(!AB.view(a).adv.sign.on, `${id}: no arrow yet`); go(a, 4, ev); const s = AB.view(a).adv.sign;
+    assert.ok(s && s.on && s.map && s.to, `${id}: there it is`); assert.equal(!!s.boss, !["market", "steps"].includes(id)); go(a, 3, ev);
     assert.equal(ev.filter((e) => e.kind === "way-arrow").length, 1, `${id}: said once`); assert.ok(a.place.row.way.find, `${id}: its line`);
   }
 });
@@ -40,14 +40,14 @@ test("its clock: on through a flashcard, still while nothing steps, kept with a 
   const c = make("mistmere", 7), again = RS.remember(c); RS.restore(c, again, JSON.parse(JSON.stringify(run.mid))); assert.ok(Math.abs(c.sign.t - 90) < 0.3, `kept: ${c.sign.t}`); const ev = go(c, 92); assert.equal(ev.filter((e) => e.kind === "way-arrow").length, 1);
 });
 test("not in a fight with a boss or a mini boss; gone once one has been at the way in, but the maps keep the sign", () => {
-  const a = make("mistmere", 7); a.sign.t = 500; WA.tick(a, 0.1, [], true); assert.equal(WA.view(a), null); const ev = []; WA.tick(a, 0.1, ev, false); assert.ok(WA.view(a).on && ev.length === 1);
+  const a = make("mistmere", 7); a.sign.t = WA.COMES + (WA.SHOWS + WA.RESTS) * 3; WA.tick(a, 0.1, [], true); assert.ok(!WA.view(a).on && WA.view(a).map); const ev = []; WA.tick(a, 0.1, ev, false); assert.ok(WA.view(a).on && ev.length === 1);
   WA.tick(a, 0.1, ev, true); assert.ok(!WA.view(a).on && WA.view(a).map); const w = way(a); Object.assign(me(a), { x: w.x, y: w.y + 30 }); WA.tick(a, 0.1, ev); Object.assign(me(a), { x: w.x + 400, y: w.y }); WA.tick(a, 0.1, ev); assert.ok(!WA.view(a).on && WA.view(a).map); assert.equal(ev.length, 1);
   const b = make("grotto", 7), q = way(b); Object.assign(me(b), { x: q.x + 60, y: q.y + 50 }); WA.tick(b, 0.1, []); assert.ok(WA.view(b).map && !WA.view(b).on, "found early: on the maps at once, no arrow");
 });
 test("with the switch off there is none of it", () => { const a = make("mistmere", 7, { sign: false }); go(a, 200); assert.equal(a.sign, undefined); assert.equal(AB.view(a).adv.sign, undefined); });
 test("on the picture's edge: whole, off the small map, apart from the enemy's arrow; it turns only when it must", () => {
   const view = { w: 224, h: 178 }, box = { x: 0.7, y: 0.02, w: 0.28, h: 0.22 };
-  for (let k = 0; k < 8; k++) { const p = edgeAt((k * Math.PI) / 4, view, { box, other: { x: 208, y: 89 } }); assert.ok(p.x >= 16 && p.x <= 208 && p.y >= 16 && p.y <= 162, JSON.stringify([k, p])); assert.ok(!(p.x > 157 && p.y < 43), `${k}: not on the map`); assert.ok(Math.hypot(p.x - 208, p.y - 89) > 44, `${k}: apart`); }
+  for (let k = 0; k < 8; k++) { const p = edgeAt((k * Math.PI) / 4, view, { box, others: [{ x: 208, y: 89 }, { x: 112, y: 89 }] }); assert.ok(p.x >= 16 && p.x <= 208 && p.y >= 16 && p.y <= 162, JSON.stringify([k, p])); assert.ok(!(p.x > 157 && p.y < 43), `${k}: not on the map`); assert.ok(Math.hypot(p.x - 208, p.y - 89) > 44, `${k}: apart`); }
   assert.equal(turnTo(0.45, 0), 0); assert.equal(turnTo(0.45, null), 1); assert.equal(turnTo(0.7, 0), 1);
   for (const row of [...Object.values(PLACES), rowIn("market"), rowIn("steps")].filter(Boolean)) assert.ok(row.way.find, "every row has its line");
 });

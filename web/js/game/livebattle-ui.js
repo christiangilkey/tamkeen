@@ -1475,8 +1475,8 @@ export function runLiveBattle(setup, vocab) {
     }
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
-    const red = drawRivalPointer(now);
-    if (v.adv && v.adv.sign) drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, { now, calm: calm(), box: miniBox(now), other: red }); // (prototype way_arrow)
+    const led = !!(v.adv && v.adv.sign && v.adv.sign.on && drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, wayOpts(now))); // (prototype way_arrow; Chris, 2026-12-30: one arrow at a time, so an enemy's waits meanwhile)
+    const red = led ? null : drawRivalPointer(now);
     if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, want, now); // (a boss that needs its trick: advtrick.js)
   }
   function warnOver(now) {
@@ -1532,6 +1532,7 @@ export function runLiveBattle(setup, vocab) {
   mini.height = (floorNow ? floorNow.rows : map.rows) * MINI;
   let boxAt = -1e9, boxNow = null;
   /** Where the little map lies on the picture, in shares of it, or null; asked of the page twice a second. */
+  const wayOpts = (now) => ({ now, calm: calm(), box: miniBox(now), others: [v.me, ...(v.adv.foes || []).filter((f) => !f.hidden)].map((q) => ({ x: q.x - drawn.x, y: q.y - 16 - drawn.y })) });
   const miniBox = (now) => {
     if (now - boxAt < 500) return boxNow;
     boxAt = now;
@@ -1539,18 +1540,19 @@ export function runLiveBattle(setup, vocab) {
     boxNow = c && c.width ? { x: (m.left - c.left) / c.width, y: (m.top - c.top) / c.height, w: m.width / c.width, h: m.height / c.height } : null;
     return boxNow;
   };
+  let signNow = null; // (the mark of the way to the boss, wayarrow-draw.js)
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   /** Something under the small map that the player must see or press: their creature, or a thing to use (bigmap.js). */
   let mapGives = false;
   function underMap() {
     const box = bigMap && bigMap.box(); if (!box || !ADV || !v.adv) return false;
-    const view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, on = (q) => mapUnder(q, box, view, mapGives ? 6 : 0);
-    return on(v.me) || (v.adv.things || []).some((q) => !q.secret && !q.hidden && !q.open && !q.gone && on(q));
+    const view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, on = (q, more = 0) => mapUnder(q, box, view, more + (mapGives ? 6 : 0)), WELL = -26; // (a thing or a foe: its middle well under the map; at its edge it can be tapped beside it)
+    return on(v.me) || (v.adv.foes || []).some((q) => !q.hidden && !q.leaving && !(q.show && q.show.asleep) && on(q, WELL)) || (v.adv.things || []).some((q) => !q.secret && !q.hidden && !q.open && !q.gone && on(q, WELL));
   }
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
     const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && ((v.adv.place && v.adv.place.room && (bigMap || v.adv.place.room.id === "isle")) || (bigMap && v.adv.guardian != null && (v.adv.foes || []).some((f) => f.id === v.adv.guardian && !f.leaving)))); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
-    if (bigMap) { mapGives = underMap(); bigMap.frame(show, { fight: !!v.adv && v.adv.engaged != null, gives: mapGives }); } else mini.hidden = !show;
+    if (bigMap) { mapGives = underMap(); bigMap.frame(show, { gives: mapGives }); } else mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
       miniBase = document.createElement("canvas");
@@ -1586,10 +1588,14 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
     if (!ADV) dot(v.foe, "#ff5a5a");
-    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); for (const p of dots) if (!p.sign) dot(p, p.c); for (const p of dots) if (p.sign) markWay(miniCtx, want, p.sign, k, performance.now(), calm()); }
+    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); signNow = null; for (const p of dots) if (p.sign) signNow = p.sign; else dot(p, p.c); }
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
+    if (!signNow) return; // (last, over all else; the big map has a mark and a name of its own: bigMark)
+    const opts = { w: mini.width, h: mini.height, y0: floorNow ? floorNow.y0 * MINI : 0, now: performance.now(), calm: calm() };
+    if (bigMap && bigMap.isOpen()) bigMap.paint(mini, (g, px) => markWay(g, want, signNow, k, { ...opts, size: Math.max(1, Math.round(1.2 / px)) }), signNow.boss ? t(signNow.name || "") : t("The way on"));
+    markWay(miniCtx, want, signNow, k, { ...opts, size: Math.max(1, Math.round(mini.width / (parseFloat(mini.style.width) || mini.width))) }); // (the small one is shown at half its size)
   }
 
   /** While the fog is up (a raid's "stand on the meaning"), the window holds still on my four patches, with all of them

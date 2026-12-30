@@ -322,7 +322,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
       startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
     }
     else if (w) startClear(a, w, stays);
-    if (w && a.walkIn) PL.clearFinds(a, w);
+    if (w && a.walkIn) { PL.roomRound(a, w); PL.clearFinds(a, w); }
     if (w) WD.relay(a, w, seed || 1);
   }
   if (sign && a.place && !fork) WA.begin(a); // (prototype way_arrow: after a while an arrow leads to the way in)
@@ -2537,8 +2537,8 @@ export function nearThing(a) {
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open)
     && !(PL.isOurs(t) && !PL.usable(a, t)); // (prototype adv_boss_places)
-  const reach = (t) => (t.way ? TOUCH_R + (t.wide || 26) : t.kind === "sealed_door" || t.kind === "road" || PL.isOurs(t) ? TOUCH_R + 14 : TOUCH_R); // (a door is wide; a boss's way in wider still)
-  const far = (t) => { const r = PL.reachOf(a, t, m); return r === null ? dist(t, m) : r + 14; }, close = (t, k = 1) => { const r = PL.reachOf(a, t, m); return r === null ? dist(t, m) < reach(t) * k : r < PL.REACH.px * (k > 1 ? PL.REACH.keep : 1); }; // (a way in: from its solid edge, all along its front and sides; a chest right beside one still wins)
+  const reach = (t) => (t.way ? TOUCH_R + (t.wide || 26) : t.kind === "sealed_door" || t.kind === "road" || PL.isOurs(t) ? TOUCH_R + (a.walkIn && (t.wagon || t.kind === "way_out") ? 34 : 14) : TOUCH_R); // (a door is wide; a boss's way in wider still)
+  const far = (t) => { const r = PL.reachOf(a, t, m); return r === null ? dist(t, m) : r + 14; }, close = (t, k = 1) => { const r = PL.reachOf(a, t, m); return r === null ? dist(t, m) < reach(t) * k : r < PL.buttonAt(a, m) * (k > 1 ? PL.REACH.keep : 1); }; // (a way in: from its solid edge, all along its front and sides; a chest right beside one still wins)
   let best = null;
   for (const t of a.things) if (usable(t) && close(t) && (!best || far(t) < far(best))) best = t;
   // Once offered, a thing stays offered till the creature is clearly away (KEEP_REACH times its reach): in a busy fight

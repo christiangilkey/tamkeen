@@ -20,6 +20,16 @@ export function faceOf(enter, way, z, breach = null) {
   const f = FACE[enter] || { dx: 0, hw: z.hw + 6, up: 60, down: 10 };
   return { x0: way.x + f.dx - f.hw, x1: way.x + f.dx + f.hw, y0: way.y - f.up, y1: way.y + f.down };
 }
+/** px each side of an opening that still count as it, walking. */
+export const WIDER = 16;
+/** Whether someone at `q` who walks along (`x`, `y`) is going in: at the opening or its steps, full width and WIDER more, and towards its
+ * middle, straight on or at a slant; along beside it never. `in`: which way the opening leads. */
+export function goesIn(f, z, q, move) {
+  const n = Math.hypot(move.x, move.y); if (n < 0.2 || !z.to || q.x < f.x0 - WIDER || q.x > f.x1 + WIDER || q.y < f.y0 || q.y > f.y1 + WIDER) return false;
+  const along = (move.x * z.to.x + move.y * z.to.y) / n, mid = { x: (f.x0 + f.x1) / 2, y: z.y1 != null ? Math.min(z.y1, f.y1 - 24) : z.y }, dx = mid.x - q.x, dy = mid.y - q.y, d = Math.hypot(dx, dy) || 1;
+  const at = (move.x * dx + move.y * dy) / (n * d), side = z.to.y < 0 && q.y < f.y1 - 14 && at > 0.8; // (into its side)
+  return side || (along > 0.3 && at > 0.5);
+}
 export const inFace = (f, q) => q.x >= f.x0 && q.x <= f.x1 && q.y >= f.y0 && q.y <= f.y1;
 
 /** The Lost Steps' portal (PixelLab, 2026-12-30; Chris: "I like Portal B more"): every measure of it in one place, so that a new picture
