@@ -68,6 +68,9 @@ test("nothing downloaded, no AI, and only on an ordinary screen", () => {
   const src = readFileSync(new URL("../../web/js/review/sentencehunt.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /lexicon\/download|lexicon\/status|examplesOf|freeExample|askAi|sentencefind|method: "POST"/);
   assert.match(src, /transcript\?quiet=1/);
+  // the examples file by the name it is served under (a wrong one is simply never found: seen in the browser, 2026-12-29)
+  assert.match(src, /api\(`\/lexicon\/data\/ex-\$\{lang\}`\)/);
+  assert.match(readFileSync(new URL("../../app/lexicon.py", import.meta.url), "utf8"), /f"ex-\{lang\}": f"\{lang\}-examples\.json\.gz"/);
   assert.match(src, /while \(!ordinaryScreen\(\)\)/);
   assert.match(src, /await free\(\);\n  const store = loadStore\(\)/, "written on the newest store, with no review open");
 });

@@ -173,7 +173,7 @@ async function hunt(lang) {
   const missing = look.missing();
   if (missing.length) {
     await free();
-    const [data, { courseDialect }] = await Promise.all([api(`/lexicon/data/${lang}-examples`).catch(() => null),
+    const [data, { courseDialect }] = await Promise.all([api(`/lexicon/data/ex-${lang}`).catch(() => null),
       import("../examples.js")]);
     if (data && Array.isArray(data.sentences)) {
       const mine = DIALECT_CODES[courseDialect(lang)] || [];
