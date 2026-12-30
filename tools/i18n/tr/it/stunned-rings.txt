@@ -1,0 +1,17 @@
+76a0429f Ti ha perso, e un anello di parole si allarga per trovarti. Saltalo, o stai lontano.
+e0093dcd Si impenna, poi un anello di fulmini si allarga. Saltalo, o stai lontano.
+979f0d3a Prende la rincorsa, poi fa girare la catena intorno a sé. Un lato resta aperto: mettiti lì, o salta.
+abe5eb0a La sabbia diventa mare e un anello d'acqua si allarga. Saltalo.
+325899f5 Un anello di parole borbottate si allarga. Saltalo, o stai lontano.
+b52ee330 Il suo passo è un tuono. Mettiti dove ogni anello è aperto!
+c57abdd5 Salta l'anello! Poi torna e lo ferisce!
+4461a4e6 Ogni anello ha un lato aperto. Resta lì quando passa. Poi torna e lo ferisce!
+8bb862b8 Stordito! Mancano {0} colpi finali, 1 scheda di studio ciascuno.
+b674382e Stordito! Manca 1 colpo finale: 1 scheda di studio.
+666f3fe7 Stordito! 1 scheda di studio lo finisce.
+56a73a51 Stordito!
+8db4d7eb Un anello di parole confuse si allarga dall'Oblio. Un lato resta aperto: mettiti lì, o stai lontano.
+dc304f74 La fiamma rubata della lanterna esplode in un anello di fuoco. Un lato resta aperto: mettiti lì.
+712321cd La boscaglia si chiude ad anello intorno al boss. Un lato resta aperto: mettiti lì.
+10fcabce La tempesta torna nella bottiglia in un anello che si stringe. Un lato resta aperto: mettiti lì.
+e2734b00 Salta l'anello!

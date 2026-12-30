@@ -1278,6 +1278,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
+  if (f.upAt != null) { if (a.inst.time >= f.upAt) f.upAt = null; else if (!(statsOf(f) || {}).wornTick) return; } // (getting up: advstun.js)
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -2942,7 +2943,7 @@ function foeView(a, f) {
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           moving: !f.act && !f.leave && f.state === "chase", act };
+           moving: !f.act && !f.leave && !f.worn && f.upAt == null && f.state === "chase", act };
   if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
@@ -2981,7 +2982,7 @@ export function view(a) {
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);
-    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)), ...(CB.moreOf(w, statsOf(w)) ? { more: true } : {}) } : null; // (`more`: a guardian's, and not its last. The marks at its bar, while a blow is on its way too)
     v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }

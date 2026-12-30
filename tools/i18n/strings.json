@@ -32365,23 +32365,28 @@
   "f": "web/js/game/cardwords.js"
  },
  {
+  "id": "8f147190",
+  "k": "Stunned! 1 finishing blow, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "8bb862b8",
+  "k": "Stunned! {0} finishing blows left, 1 flashcard each.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "b674382e",
+  "k": "Stunned! 1 finishing blow left, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "666f3fe7",
+  "k": "Stunned! 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
   "id": "852be94b",
   "k": "Each move asks 1 flashcard.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "5d9d79d9",
-  "k": "Worn down! 1 flashcard finishes it.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "5da78361",
-  "k": "Last finishing blow: 1 flashcard.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "1701b81c",
-  "k": "Worn down! {0} finishing blows, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -32440,8 +32445,8 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "0d10e908",
-  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.",
+  "id": "d41ef445",
+  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -40890,13 +40895,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "24af9a80",
-  "k": "Worn down",
+  "id": "56a73a51",
+  "k": "Stunned!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

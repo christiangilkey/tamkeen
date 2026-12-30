@@ -49,6 +49,7 @@
 .live-wrap.stone.stone.stone .adv-act.cant, .live-wrap.stone.stone.stone .adv-relic.wait { color: var(--st-quiet); }
 /* a notice (stonesay.js): on the vine while fighting, at the picture's foot beside Cancel while a card is open */
 .live-wrap.stone.stone.stone .st-say { position: absolute; z-index: 6; box-sizing: border-box; display: grid; place-items: center; padding: 0 var(--s-8); border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.2; text-align: center; pointer-events: none; }
+.live-wrap.stone.stone.stone .st-say span { text-wrap: balance; }
 .live-wrap.stone.stone.stone.over.over .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
 .live-wrap.stone.stone.stone .st-say.small { font-size: var(--fs-12); }
 .live-wrap.stone.stone.stone .st-say.tiny { font-size: var(--fs-12); line-height: 1.05; letter-spacing: -.03em; }
