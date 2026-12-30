@@ -44,7 +44,7 @@ const LETTERED = [["satchel", {}], ["cloaked", { found: true }], ["big", {}], ["
 
 test("the numbers: a few more with the finishing moves, the live game's own without them", () => {
   assert.deepEqual([FIN.breakCards, FIN.miniCards, FIN.closeCards], [[1, 1, 1, 4], 2, 1]);
-  assert.deepEqual([A.FIND_CARDS, A.SATCHEL_CARDS, CH.CHEST_KINDS.vault.cards, CH.CHEST_KINDS.shrine.cards, CREW.cards, DOORS.sealedCards, ...SHOP.SHOP_WARES.map((w) => w.cards), A.WAYSTONE_CARDS], [1, 1, 1, 1, 1, 1, 1, 1, 1, 5]);
+  assert.deepEqual([A.FIND_CARDS, A.SATCHEL_CARDS, CH.CHEST_KINDS.vault.cards, CH.CHEST_KINDS.shrine.cards, CREW.cards, ...SHOP.SHOP_WARES.map((w) => w.cards), A.WAYSTONE_CARDS, DOORS.sealedCards], [1, 1, 1, 1, 1, 1, 1, 1, 5, 5]); // (the sealed door as what wakes a boss: Chris, 2026-12-30)
 });
 
 test("every chest asks its count on its button and takes just that many, right or wrong", () => {
