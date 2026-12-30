@@ -11,6 +11,8 @@ import { sideOf } from "./advboss-static.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
 const ROWS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
+/** Mini bosses that are hurt by their own trick coming back: hats taken, fish swallowed. */
+const MINI_DEEDS = { dokkaebi: (f) => f.adv.hats || 0, berberoka: (f) => f.adv.took || 0 };
 /** float: the words over it as a blow bounces off. bounce: said under the picture the first time. now: said as it is open.
  * soft: a blow without the trick counts for little from the first one on, and it says so at once; the others only at the mark.
  * mark: said in place of the plain line once blows bounce off at the mark.
@@ -19,6 +21,8 @@ const ROWS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
 const PLAIN = "Blows alone won't do it", NOW = "Now strike!";
 export const ASKS = {
   ...Object.fromEntries(Object.keys(ROWS).map((id) => [id, {}])), // (all of them show what to use; the plain line is the third step of their hint row)
+  // (the mini bosses more gently: their trick is each one's open moment or, once since the last mark, its trick done; and after 6 s at the mark a blow goes through all the same; not Kui, whose thunder asks enough)
+  ...Object.fromEntries(Object.keys(MINI_HINTS).filter((id) => id !== "kui").map((id) => [id, { need: true, mercy: 6, float: PLAIN, now: NOW, ...(MINI_DEEDS[id] ? { deeds: MINI_DEEDS[id] } : { with: (f, m) => MINI_HINTS[id].open(f, m) }) }])),
   tide_leviathan: { need: true, soft: true, float: "The water softens the blow", bounce: "In the water it is too strong. Lure it onto dry sand.", now: "Stranded! Now strike!" },
   silat: { need: true, soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", mark: "Not the attack she copied. Use another one!", with: (f, m, a, move) => f.show.silat === "slip" && (!f.adv.fav || (move || (a.myLast && a.myLast.id)) !== f.adv.fav) },
   geode_warden: { need: true, float: PLAIN, now: NOW, mark: "Stand in a light when the dark comes!", deeds: (f) => f.adv.darks },

@@ -3,10 +3,11 @@
 // that bounces off. Run with: node --test tests/js/advtrick.test.mjs
 import { test } from "node:test";
 import { lineOf } from "../../web/js/game/advcombat.js";
-import { ASKS, shutNow, stops } from "../../web/js/game/advtrick.js";
+import { ASKS, newMark, shutNow, stops } from "../../web/js/game/advtrick.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { GUARDIAN_HINTS } from "../../web/js/game/bosshints-rows.js";
 import { PIECES } from "../../web/js/game/advboss-static.js";
+import { MINI_HINTS } from "../../web/js/game/bosshints-minis.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { AB, DT, assert, blow, far, go, open, play } from "./bosshints-kit.mjs";
 
@@ -84,4 +85,14 @@ test("the Geode warden: worn down to the mark, its dark comes again within 8 s a
     if (z && z.spots.length) Object.assign(G.me(), { x: z.spots[0].x, y: z.spots[0].y + 14 }); if ((f.adv.darks || 0) > opened) opened = f.adv.darks;
   });
   assert.ok(worst < 8, `${worst.toFixed(1)} s without the dark`); assert.ok(opened >= 3, `${opened}`);
+});
+
+test("the mini bosses: a blow without the trick bounces at the mark, and after 6 s there goes through all the same; not Kui", () => {
+  for (const id of Object.keys(MINI_HINTS)) {
+    const f = { hp: 1, max: 100, kind: id, adv: { atMark: 5, lamps: [], heads: [] }, show: {} }, a = { finish: true, inst: { time: 8 }, foes: [f], things: [], myLast: null }, m = { x: 0, y: 0 }, shut = () => stops(a, f, { mini: true, id }, m);
+    if (id === "kui") { assert.ok(!shut(), id); continue; }
+    assert.ok(shut(), id); a.inst.time = 11.5; assert.ok(!shut(), `${id}: after 6 s`);
+  }
+  const f = { hp: 1, max: 100, kind: "dokkaebi", adv: { hats: 1 }, show: {} }, a = { finish: true, inst: { time: 8 } }, no = () => stops(a, f, { mini: true, id: "dokkaebi" }, { x: 0, y: 0 });
+  assert.ok(!no(), "a hat taken"); newMark(f, { mini: true, id: "dokkaebi" }); assert.ok(no(), "the next mark asks for another");
 });
