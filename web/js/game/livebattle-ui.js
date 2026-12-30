@@ -1466,7 +1466,7 @@ export function runLiveBattle(setup, vocab) {
   /** The rival out of the window: an arrow at the window's edge pointing to it, with its element. */
   function drawRivalPointer(now) {
     const f = v.foe;
-    if (!f || (f.fainted && !f.act) || f.waiting) return;
+    if (!f || (f.fainted && !f.act) || f.waiting || onIsle()) return; // (on the leviathan's island isleMark says where it is)
     const px = f.x - drawn.x, py = f.y - 20 - drawn.y;
     if (px > -6 && px < viewport.w + 6 && py > -30 && py < viewport.h + 20) return; // it can be seen
     const m = 16;
@@ -1587,10 +1587,12 @@ export function runLiveBattle(setup, vocab) {
 
   /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
+  /** Is this fight on the leviathan's island? */
+  function onIsle() { const p = v.adv && v.adv.place; return !!(p && p.room && p.room.id === "isle"); }
   /** On the leviathan's island (prototype adv_leviathan_island) the view leans to where it is under the water, so that both are seen. */
   function isleEye() {
     const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.tide && q.boss && !q.leaving && (q.show.isle || q.show.leap)); if (!f || !(v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle")) return null;
-    const m = MD ? MD.eye(v.me) : v.me, to = calm() ? v.adv.place.room : f, lean = (d, most) => Math.max(-most, Math.min(most, d * 0.5));
+    const m = MD ? MD.eye(v.me) : v.me, L = f.show.leap, to = L && L.hx != null ? { x: L.hx, y: L.hy } : calm() ? v.adv.place.room : f, lean = (d, most) => Math.max(-most, Math.min(most, d * 0.5));
     return { x: m.x + lean(to.x - m.x, viewport.w / 2 - 44), y: m.y + lean(to.y - m.y, viewport.h / 2 - 80) };
   }
   /** Where it will come up, when that is outside the picture: a small lantern at the edge, pointing there. */
@@ -1612,6 +1614,7 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
+    if (ADV && onIsle() !== isleSeen) { isleSeen = !isleSeen; fit(); }
     const me = (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
@@ -4182,7 +4185,7 @@ export function runLiveBattle(setup, vocab) {
   // owner: the camera stays the same distance from the creature the entire fight). A new size of the screen only
   // changes how much of the arena shows; the zoom is picked again only if it would leave too small a window on the
   // world (a phone turned on its side).
-  let zoom = 0;
+  let zoom = 0, isleZoom = null, isleSeen = false;
   function fit() {
     const stage = $(".lb-stage");
     const sw = stage.clientWidth, sh = stage.clientHeight;
@@ -4214,6 +4217,9 @@ export function runLiveBattle(setup, vocab) {
       // than a pixel of the screen. The rule above goes by the picture's size alone, and on a small phone it came to half of one.)
       if (STONE) zoom = Math.max(zoom, Math.round(1.4 * dpr));
     }
+    // (on the leviathan's island a small phone's view steps back, so that its shores are seen; and closer again afterwards)
+    if (isleZoom != null) { zoom = isleZoom; isleZoom = null; }
+    if (ADV && v && onIsle() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);

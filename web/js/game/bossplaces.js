@@ -511,8 +511,11 @@ export const ROOMS = {
       const th = Math.atan2((y - cy) / ry, (x - cx) / rx), d = Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.06 * Math.sin(2 * th + a1) + 0.05 * Math.sin(3 * th + a2));
       if (d < 1.2) p.set(x, y, d < 0.8 ? "sand" : d < 1.02 ? "wet_sand" : "shallows");
     }
+    const at = (g, d) => [cx + Math.cos(g) * rx * d, cy + Math.sin(g) * ry * d];
+    for (const [id, g, d, flip] of [["wreck_rock", 2.2, 1.12, false], ["wreck_rock", 0.75, 1.14, true], ["driftwood_arch", 3.75, 1.02, false]]) { const [x, y] = at(g, d); p.put(id, Math.round(x) - 1, Math.round(y), { solid: true, flip }); } // (at the water's edge, clear of the way in and of where it comes up)
+    const litter = []; ["shells", "pebbles", "seaweed", "sea_glass", "shells", "seaweed", "pebbles", "shells"].forEach((id, i) => { const [x, y] = at(a1 + i * 0.785 + rand() * 0.4, 0.62 + 0.3 * rand()); if (/sand/.test(p.at(Math.round(x), Math.round(y)) || "") && p.free(Math.round(x), Math.round(y))) litter.push({ id: `flat:${id}`, v: Math.floor(rand() * 4), ...px(Math.round(x), Math.round(y)) }); });
     close(p, cx, cy);
-    return { p, rings: [[], []], mids: [cx, cy], isle: { ...px(cx, cy), rx: rx * T, ry: ry * T }, land: px(cx, cy - dir), rise: px(cx + 2, cy - 7 * dir), boss: px(cx, cy), out: px(cx, cy + 3), mid: px(cx, cy), half: { x: (rx + 9) * T, y: (ry + 6) * T } };
+    return { p, litter, rings: [[], []], mids: [cx, cy], isle: { ...px(cx, cy), rx: rx * T, ry: ry * T }, land: px(cx, cy - dir), rise: px(cx + 2, cy - 7 * dir), boss: px(cx, cy), out: px(cx, cy + 3), mid: px(cx, cy), half: { x: (rx + 9) * T, y: (ry + 6) * T } };
   },
   /** Inside the crater: a floor of ash, a rim of hard crust, lava all round it, and four old kilns to stand behind. `dry`: what
    * the lava turns to once he is beaten: the way out, off to the right. */
@@ -803,6 +806,8 @@ export function ebb(a) {
   return true;
 }
 /** The sea comes back behind the player: the way down is as it was. */
+/** Is the sea over this spot of the island now (its second half)? What lies there isn't seen then. */
+const drowned = (a, q) => { const t = a.hazard && a.hazard.parts.tide; return !!(t && t.state === "flood" && t.low.has(Math.floor(q.y / T) * a.map.cols + Math.floor(q.x / T))); };
 function closeBehind(a) { const p = a.place; if (!p.path || p.shutBehind) return false; p.shutBehind = true; change(a, p.path.map((i, k) => [i, p.was[k]])); return true; }
 /** Its way in stands on dry sand from where the open sea runs straight out to the map's edge, to the south or the north (the
  * shore's sea lies on one side or the other): {x, y, tx, ty, dir}, the nearest such spot to where the Waystone was; null, none. */
@@ -1387,7 +1392,7 @@ export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
-  return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
+  return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     dark: r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,

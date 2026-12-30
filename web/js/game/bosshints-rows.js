@@ -56,7 +56,7 @@ export const GUARDIAN_HINTS = {
     /** The dry ground nearest to somebody standing in the water. */
     use(a, f, m) {
       const s = f.adv, dry = (x, y) => !wetAt(a, s, x, y);
-      if (!s || !s.set || !m || f.show.tide !== "swim" || dry(m.x, m.y)) return [];
+      if (!s || !(s.set || s.isle) || !m || f.show.tide !== "swim" || dry(m.x, m.y)) return [];
       for (let r = 16; r <= 150; r += 10) for (let k = 0; k < 16; k++) {
         const x = m.x + Math.cos(k * 0.3927) * r, y = m.y + Math.sin(k * 0.3927) * r;
         if (![[0, 0], [14, 0], [-14, 0], [0, 12], [0, -12]].every(([p, q]) => dry(x + p, y + q) && a.ground.canStand(a.map, x + p, y + q, { type: m.type, species: m.species }))) continue;

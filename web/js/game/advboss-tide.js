@@ -14,7 +14,7 @@ import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 import { TERRAIN, TILE, WATERY } from "./battlemap.js";
 import { levelAt } from "./advheight.js";
 import { LEAP } from "./bossstrips.js";
-import { goRound, isleOf, leapFrom, leapWay, ontoSand, round, roundAt, strike } from "./advboss-isle.js";
+import { ISLE, goRound, isleOf, leapFrom, leapWay, ontoSand, round, roundAt, strike, rising } from "./advboss-isle.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const TIDE = {
@@ -206,9 +206,10 @@ export const TIDE_TICK = {
   lev(ctx, h = 0) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (s.next && T >= s.nextAt) { s.set = s.next; s.next = null; }
+    if (s.next && (s.isle && a.hazard && a.hazard.parts.tide ? !a.hazard.parts.tide.coming : T >= s.nextAt)) { s.set = s.next; s.next = null; } // (on the island exactly as it is drawn, however long a window was open)
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
     if (!s.mode && (s.isle = isleOf(a))) { // (prototype adv_leviathan_island: the sea is all round already)
+      lendTide(ctx); { const k = f.hp / f.max; f.max = Math.round(f.max * ISLE.hp); f.hp = f.max * k; }
       s.mode = "swim"; s.mid = { cx: s.isle.x, cy: s.isle.y - s.isle.ry - 40 }; s.base = new Set(); v.tide = "swim";
       api.teleport(s.mid.cx, s.mid.cy); goRound(ctx, s);
     }
@@ -228,6 +229,7 @@ export const TIDE_TICK = {
       s.mode = "swim"; v.tide = "swim"; f.nextAt = T + 1; // (shown swimming from its first moment: else one frame of the plain figure)
       return true;
     }
+    if (s.isle) rising(ctx, s, (warn) => pour(ctx, s, warn));
     if (s.mode === "dry") {
       v.tide = "dry"; v.t = Math.min(1, (T - s.at) / TIDE.strandS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
       if (T < s.at + TIDE.strandS) return true;
@@ -236,6 +238,7 @@ export const TIDE_TICK = {
         s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
         pour(ctx, s, 0.6);
       }
+      if (s.isle && s.act2) s.turnSide = true; // (the other side comes up, then this one goes under)
       s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y }; s.lay = f.face;
       s.to = s.isle ? roundAt(s.isle, f.x < s.isle.x ? Math.PI : 0) : waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
     }
@@ -297,9 +300,10 @@ export const TIDE_HURT = {
   lev(ctx) {
     const { f } = ctx, s = mem(f);
     if (!(ctx.dmg > 0)) return;
-    if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : TIDE.wet;
+    const wet = s.isle ? ISLE.wet : TIDE.wet; // (round the island it is seldom up: each blow counts for more)
+    if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : wet;
     else if (s.mode === "dry" || s.mode === "back") { ctx.dmg *= Math.min(TIDE.most, TIDE.dry + TIDE.more * s.hits); s.hits++; show(f).roll = s.hits; }
-    else ctx.dmg *= TIDE.wet;
+    else ctx.dmg *= wet;
     if (f.hp <= ctx.dmg) letGo(ctx);
   },
 };
