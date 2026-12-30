@@ -3021,13 +3021,13 @@ export function runLiveBattle(setup, vocab) {
   const fitted = new WeakMap(); let fonts = 0;
   const once = (s, fit) => { const as = () => `${s.textContent}|${s.clientWidth}|${s.clientHeight}|${fonts}`; if (fitted.get(s) === as()) return; fit(); fitted.set(s, as()); };
   const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; once(who, () => fitName1(who)); };
-  const fitName1 = (who) => { who.style.fontSize = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  const fitName1 = (who) => { who.style.fontSize = who.style.fontFamily = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) return; who.style.fontSize = k; } if (STONE && who.scrollWidth > who.clientWidth) { who.style.fontFamily = "var(--ui-font)"; for (let px = parseFloat(getComputedStyle(who).fontSize); px > 7 && who.scrollWidth > who.clientWidth;) who.style.fontSize = `${px -= 0.5}px`; } };
   /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
   const fitMove = (s) => { if (s.isConnected && s.clientWidth) once(s, () => fitMoveName(s)); };
   const fitMoveName = (s) => {
     // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
     const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
-    s.style.fontSize = ""; s.classList.remove("wrap");
+    s.style.fontSize = s.style.hyphens = s.style.overflowWrap = ""; s.classList.remove("wrap");
     if (HAND) { // (one line down to 12 px, then two lines split at a space, then a narrower letter for one long word)
       s.classList.remove("slim");
       const whole = () => { const r = document.createRange(); r.selectNodeContents(s); const n = r.getClientRects(); return s.scrollWidth <= s.clientWidth && s.scrollHeight <= s.clientHeight + 1 && n.length > 0; };
@@ -3036,7 +3036,8 @@ export function runLiveBattle(setup, vocab) {
       if (whole()) return;
       if (marks) for (const k of ["11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; } // (card_marks: every name in the pixel letters, a long one smaller)
       s.classList.add("slim");
-      for (const k of ["12px", "11px", "10px"]) { s.style.fontSize = k; if (whole()) return; }
+      for (const k of ["12px", "11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; }
+      s.style.fontSize = "10px"; s.style.hyphens = "auto"; s.style.overflowWrap = "anywhere"; // (one word longer than the card, "Сфокусированный": on two lines)
       return;
     }
     for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
@@ -4331,7 +4332,7 @@ export function runLiveBattle(setup, vocab) {
     paintHud();
     if (DRAG && !DRAG.on() && el.dataset.stone === "fight" && !b.quiz && v.time > 15) teachOnce(el);
     if (stone) stone.tick(now, v);
-    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) { fitted.delete(w); fitOne(w); } } // (the pixel font can come in after the last measure: a name is never left cut with …)
+    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (!w.style.fontFamily && w.scrollWidth > w.clientWidth) { fitted.delete(w); fitOne(w); } } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
   }

@@ -1161,6 +1161,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (line.closest(".stone") && way) { // (too long for the bar: the short words, before any smaller ones)
       line.style.fontSize = "";
       if (line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
+      if (line.scrollWidth > line.clientWidth + 1) line.querySelector(".adv-fog").textContent = `${t(adv.label)} · ${adv.level}`;
     }
     if (line.closest(".stone")) shrinkLine(line, 8); // (the longest languages on the narrowest phones: whole, never cut at the frame)
     const rl = adv.relic ? relicById(adv.relic) : null;

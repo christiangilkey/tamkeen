@@ -51,7 +51,8 @@
 .live-wrap.stone.stone.stone .st-say { position: absolute; z-index: 6; box-sizing: border-box; display: grid; place-items: center; padding: 0 var(--s-8); border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-sunk-mid) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.2; text-align: center; pointer-events: none; }
 .live-wrap.stone.stone.stone.over.over .st-say, .live-wrap.stone.stone.stone .st-say[hidden] { display: none; }
 .live-wrap.stone.stone.stone .st-say.small { font-size: var(--fs-12); }
-.live-wrap.stone.stone.stone .st-say.tiny { font-size: 11px; line-height: 1.1; }
+.live-wrap.stone.stone.stone .st-say.tiny { font-size: var(--fs-12); line-height: 1.05; letter-spacing: -.03em; }
+.live-wrap.stone.stone.stone :is(.st-say, .adv-act, .adv-hud) { font-variant-ligatures: none; }
 .live-wrap.stone.stone.stone .st-say.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone .st-say .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: var(--s-4); vertical-align: -2px; background-repeat: no-repeat; }
 .live-wrap.stone.stone.stone .st-say.at-vine { left: var(--frieze-x); bottom: calc(100% - var(--frieze-y) - var(--frieze-h)); width: var(--frieze-w); min-height: var(--frieze-h); }
@@ -105,14 +106,14 @@
 .live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lh-signed .lb-cd { color: var(--st-ink); text-shadow: 2px 0 var(--papyrus-ink), -2px 0 var(--papyrus-ink), 0 2px var(--papyrus-ink), 0 -2px var(--papyrus-ink), 2px 2px var(--papyrus-ink), -2px 2px var(--papyrus-ink), 2px -2px var(--papyrus-ink), -2px -2px var(--papyrus-ink); }
 .live-wrap.stone.stone.stone > .lb > .adv-foot { position: absolute; display: block; left: var(--status-x); top: var(--status-y); width: var(--status-w); height: var(--status-h); box-sizing: border-box; padding: 0 calc(3 * var(--st)); }
 .live-wrap.stone.stone.stone.rp-on > .lb > .adv-foot { display: none; }
-.live-wrap.stone.stone.stone > .lb > .adv-foot.with-sack { padding-inline-start: 54px; }
-.live-wrap.stone.stone.stone .adv-foot > .adv-sack:is(button, button:hover:not(:disabled)) { position: absolute; inset-inline-start: 0; top: 50%; translate: 0 -50%; box-sizing: border-box; border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-raised-near) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; border-radius: 0; clip-path: none; background: none; z-index: 1; }
+.live-wrap.stone.stone.stone .adv-foot > .adv-sack:is(button, button:hover:not(:disabled)) { position: absolute; inset-inline-start: 0; bottom: 0; box-sizing: border-box; border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-raised-near) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; border-radius: 0; clip-path: none; background: none; z-index: 1; }
 .live-wrap.stone.stone.stone .adv-sack img { width: calc(16 * var(--art)); height: calc(16 * var(--art)); }
 .live-wrap.stone.stone.stone .adv-foot > .adv-sack:active { transform: none; border-image-source: var(--sp-tablet-pressed-near); }
 /* the thing beside the creature (a chest, a cage, a door): its button lies in the vine's place, never over the game; what it does, over what it asks */
 .live-wrap.stone.stone.stone > .adv-act:is(button, button:hover:not(:disabled)) { position: absolute; z-index: 5; left: var(--frieze-x); top: var(--frieze-y); right: auto; box-sizing: border-box; width: var(--frieze-w); max-width: none; height: var(--frieze-h); min-height: 0; padding: 0 var(--s-8); transform: none; border: calc(2 * var(--st)) solid transparent; border-image: var(--sp-tablet-raised-near) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; border-radius: 0; clip-path: none; background: none; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-14); font-weight: 600; line-height: 1.15; white-space: nowrap; text-align: center; display: flex; flex-direction: column; justify-content: center; }
 .live-wrap.stone.stone.stone > .adv-act[hidden], .live-wrap.stone.stone.stone:not([data-stone="fight"]) > .adv-act, .live-wrap.stone.stone.stone[data-told] > .adv-act, .live-wrap.stone.stone.stone.over > .adv-act { display: none !important; }
-.live-wrap.stone.stone.stone > .adv-act > span { display: block; max-width: 100%; }
+.live-wrap.stone.stone.stone > .adv-act > span { display: block; max-width: 100%; line-height: 1.1; }
+.live-wrap.stone.stone.stone > .adv-act .adv-i { height: 10px; background-position: 0 -1px; vertical-align: -1px; }
 .live-wrap.stone.stone.stone > .adv-act > .adv-price { font-size: .86em; }
 .live-wrap.stone.stone.stone > .adv-act.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone > .adv-act.wrap { white-space: normal; line-height: 1; }
@@ -124,13 +125,16 @@
 /* the relic: as small as the ground's square, in the other corner; to the thumb 44 px */
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic:is(button, button:hover:not(:disabled)) { top: auto; right: auto; inset-inline-end: calc(3 * var(--st)); bottom: calc(3 * var(--st)); box-sizing: border-box; width: calc(8 * var(--st)); height: calc(8 * var(--st)); min-height: 0; padding: 0; }
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic[hidden] { display: none; }
-.live-wrap.stone.stone.stone .adv-relic::after { content: ""; position: absolute; bottom: 50%; inset-inline-end: 50%; translate: 0 50%; width: 44px; height: 44px; margin-inline-end: -22px; }
+.live-wrap.stone.stone.stone .adv-relic::after { content: ""; position: absolute; inset: calc(50% - 22px); width: 44px; height: 44px; }
 .live-wrap.stone.stone.stone .adv-relic-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.live-wrap.stone.stone.stone .adv-relic-ico { position: absolute; inset: 0; display: grid; place-items: center; }
+.live-wrap.stone.stone.stone .adv-relic-ico { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%; display: grid; place-items: center; }
+.live-wrap.stone.stone.stone .adv-relic-ico .ab-frame { display: none; }
+.live-wrap.stone.stone.stone .adv-hud .adv-way.find { padding-inline: 0; margin-inline: 0; }
 .live-wrap.stone.stone.stone .adv-relic.wait .adv-relic-ico { opacity: .35; }
-.live-wrap.stone.stone.stone .adv-relic-s { display: block; position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 var(--ui-font); color: var(--st-ink); }
+.live-wrap.stone.stone.stone .adv-relic-s { display: block; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--ui-font); font-size: var(--fs-12); font-weight: 700; line-height: 1; color: var(--st-ink); }
 .live-wrap.stone.stone.stone .adv-foot > :is(.adv-hud, .lb-line) { position: relative; left: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100%; min-height: 0; padding: 0; border: 0; background: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--s-8);
   color: var(--st-ink); font-size: var(--fs-12); font-weight: 600; line-height: 1; white-space: nowrap; }
+.live-wrap.stone.stone.stone .adv-foot.with-sack > .adv-hud { width: calc(100% - 52px); margin-inline-start: auto; }
 .live-wrap.stone.stone.stone .adv-hud.tappable::after { content: ""; position: absolute; inset: calc(-2 * var(--st)) 0; }
 .live-wrap.stone.stone.stone .adv-hud > .adv-pair:not(.adv-lettersp) .adv-i, .live-wrap.stone.stone.stone .adv-hud .adv-items { display: none; } /* (the bag opens by a tap on the line) */
 .live-wrap.stone.stone.stone .adv-hud .adv-way { color: var(--st-ink); }
