@@ -124,12 +124,12 @@ test("the Nasnas's marsh is the same ground twice, the one half the other's mirr
     assert.ok(same > all * 0.99);
   }
 });
-test("a Muffle whose cards are half answered comes along to the road and can be finished there; one still guarded is spoken of", () => {
+test("a Muffle whose cards are half answered comes along to the road and can be finished there; one still buried is spoken of", () => {
   for (const [k, area] of Object.values(THREE).entries()) {
     const a = make(area, 11 + k, { ...FULL, crew: true });
     const mk = (who, o) => { const t = { id: 9500 + a.things.length, kind: "crew_cage", who, x: a.inst.starts.me.x + 30, y: a.inst.starts.me.y, secret: false, need: 5, got: 0, ready: false, done: false, dig: 0, ...o }; a.things.push(t); return t; };
     a.things = a.things.filter((t) => !/^crew_/.test(t.kind));
-    const half = mk("till", { ready: true, got: 2, kept: 2 }), alone = mk("biel", { told: true });
+    const half = mk("till", { ready: true, got: 2, kept: 2 }), alone = mk("biel", { kind: "crew_buried", told: true }); // (a cage nobody watches opens by itself, advcrew.js; one still buried stays)
     const w = thing(a, "waystone"); a.foes.length = 0; goTo(a, { x: w.x, y: w.y + 60 }); assert.equal(run(a, 0.2).find((e) => e.kind === "place-tell").who, "biel");
     const ev = toFight(a); assert.ok(ev.some((e) => e.kind === "place-brought" && e.who === "till"));
     fell(a); goTo(a, thing(a, "way_out")); AB.usePlaceThing(a, thing(a, "way_out").id); run(a, 2);

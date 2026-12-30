@@ -1,0 +1,13 @@
+76a0429f	T'ha perdut, i un anell de paraules surt a palpar-te. Salta'l o queda't ben lluny.
+e0093dcd	S'encabrita i després surt rodant un anell de llamps. Salta'l o queda't ben lluny.
+979f0d3a	Agafa impuls i després escombra en cercle amb la cadena. Un costat queda obert: posa-t'hi o salta-la.
+abe5eb0a	La sorra es torna mar i surt rodant un anell d'aigua. Salta'l.
+325899f5	Surt rodant un anell de paraules murmurades. Salta'l o queda't ben lluny.
+b52ee330	El seu pas és un tro. Posa't on cada anell és obert!
+c57abdd5	Salta l'anell! Tornarà i li farà mal!
+4461a4e6	Un costat de cada anell és obert. Posa-t'hi quan passi. Tornarà i li farà mal!
+8db4d7eb	Un anell de paraules embolicades surt de l'Oblit. Un costat queda obert: posa-t'hi o queda't ben lluny.
+dc304f74	La flama robada del fanal esclata en un anell de foc. Un costat queda obert: posa-t'hi.
+712321cd	La bardissa es tanca al seu voltant com un anell. Un costat queda obert: posa-t'hi.
+10fcabce	La tempesta torna a entrar a l'ampolla en un anell que s'estreny. Un costat queda obert: posa-t'hi.
+e2734b00	Salta l'anell!

@@ -528,7 +528,7 @@ function pressAttack(b, moveId, events, version = null) {
   const f = current(b, "me");
   f.hold = null;
   const cost = b.cardMode && b.cardFor ? b.cardFor(moveId, versionOf(b, moveId, version) === "heavy") : "card"; // (Adventure's free attacks, prototype adv_finishers: advcombat.js costOf)
-  if (cost === "wait") return false;
+  if (cost === "wait") { events.push({ kind: "refused", side: "me", move: moveId, why: "busy", x: f.x, y: f.y }); return false; }
   if (cost !== "free" && b.time < (b.cardWait || 0)) { events.push({ kind: "refused", side: "me", move: moveId, why: "busy", x: f.x, y: f.y }); return false; } // (a card was cancelled a moment ago: cancelWait)
   if (cost === "finish" && f.moves.includes(moveId)) return b.finishOpen(moveId, versionOf(b, moveId, version), events); // (the finishing move: whatever the cooldown)
   const why = whyNot(b, "me", moveId);

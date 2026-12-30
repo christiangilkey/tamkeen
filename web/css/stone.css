@@ -3,7 +3,7 @@
    buttons and words are laid on it, in the places game/stonelayout.js gives as --<part>-x, -y, -w and -h. --st is a step of the layout, --art a pixel
    of the pieces (3 and 2 px), --cut-, --sw- and --sh- a piece's corners and size: stonelook.js sets them all.
    Every rule waits for .stone, which only the switch adds. The words are white on the stone's darkest tones, 10 to 1. */
-:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-letters: #eaaded; --st-tenth: #165a4c; }
+:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-letters: #eaaded; --st-tenth: #165a4c; --st-pressink: #03262b; }
 .live-wrap.stone.stone.stone { --st: 3px; --art: 3px; background: var(--st-dark); color: var(--st-ink); display: block; font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap.stone.stone.stone > .st-wall { position: absolute; z-index: -1; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .live-wrap.stone.stone.stone > .st-inset { position: absolute; visibility: hidden; width: 0; height: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
@@ -114,7 +114,7 @@
 .live-wrap.stone.stone.stone > .adv-act[hidden], .live-wrap.stone.stone.stone:not([data-stone="fight"]) > .adv-act, .live-wrap.stone.stone.stone.over > .adv-act { display: none !important; }
 .live-wrap.stone.stone.stone > .adv-act > span { display: block; max-width: 100%; line-height: 1.1; }
 .live-wrap.stone.stone.stone > .adv-act .adv-i { height: 10px; background-position: 0 -1px; vertical-align: -1px; }
-.live-wrap.stone.stone.stone > .adv-act > .adv-price { font-size: .86em; }
+.live-wrap.stone.stone.stone > .adv-act > .adv-price { font-size: .86em; margin-top: calc(0px - var(--s-4)); } /* (both lines clear of the face's lit edge and its foot) */
 .live-wrap.stone.stone.stone > .adv-act.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone > .adv-act.wrap { white-space: normal; line-height: 1; }
 .live-wrap.stone.stone.stone > .adv-act::after { content: ""; position: absolute; inset: -6px 0; }
@@ -122,6 +122,12 @@
 .live-wrap.stone.stone.stone > .adv-act.cant { color: var(--st-quiet); }
 .live-wrap.stone.stone.stone > .adv-act.short { animation: adv-short-slot .36s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .live-wrap.stone.stone.stone > .adv-act.short { animation: none; } }
+/* what can be pressed now is the brand's teal in the same bronze; what only tells something, or can't be pressed yet, stays dark stone
+   (the owner, 2026-12-29). Its words are dark on it, 7 to 1; pushed in, 5 to 1. The colour is the same in both themes: the wall is. */
+.live-wrap.stone.stone.stone :is(.adv-act:not(.cant), .adv-relic:not(.wait), .lb-potion):is(button, button:hover:not(:disabled)):not(:disabled) { border-image-source: var(--act-teal-up); color: var(--st-pressink); }
+.live-wrap.stone.stone.stone :is(.adv-act:not(.cant), .adv-relic:not(.wait), .lb-potion):is(button, button:hover:not(:disabled)):not(:disabled):active { border-image-source: var(--act-teal-down); }
+.live-wrap.stone.stone.stone > .adv-act:not(.cant)::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 42%, color-mix(in srgb, var(--st-ink) 60%, transparent) 46% 54%, transparent 58%) 100% 0 / 300% 100% no-repeat; animation: st-glint .6s steps(14) both; } /* (as it comes up: a glint, once) */
+@media (prefers-reduced-motion: reduce) { .live-wrap.stone.stone.stone > .adv-act:not(.cant)::before { content: none; } }
 /* the relic: as small as the ground's square, in the other corner; it takes what one sees and 4 px round it */
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic:is(button, button:hover:not(:disabled)) { top: auto; right: auto; inset-inline-end: calc(3 * var(--st)); bottom: calc(3 * var(--st)); box-sizing: border-box; width: calc(8 * var(--st)); height: calc(8 * var(--st)); min-height: 0; padding: 0; }
 .live-wrap.stone.stone.stone .lb-arena > .adv-relic[hidden] { display: none; }
