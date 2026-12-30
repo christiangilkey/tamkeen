@@ -22,7 +22,7 @@ export const ASKS = {
   geode_warden: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
   blank_page: { need: true, float: PLAIN, now: NOW, with: (f, m) => ROWS.blank_page.open(f, m) },
   marid: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
-  nasnas: { float: PLAIN, now: NOW },
+  nasnas: { need: true, float: PLAIN, now: NOW },
   static: { float: PLAIN, now: NOW, with: (f, m) => ROWS.static.open(f, m) || (f.adv.mode === "spark" && !f.adv.lying.length) },
   mumbler: { float: PLAIN, now: NOW, with: (f) => !!f.show.free },
   word_collector: { float: PLAIN, now: NOW, deeds: (f) => f.adv.won },
