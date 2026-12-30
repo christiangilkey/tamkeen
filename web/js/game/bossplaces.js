@@ -414,6 +414,12 @@ function paper(cols, rows, fill) {
 const FOOT = { tree_willow: 2, tree_twisted: 2, tree_round: 2, bramble_hedge: 2, log_mossy: 2 };
 const footOf = (id) => (AREA_PROPS[id] ? AREA_PROPS[id].foot : FOOT[id] || 1);
 const px = (x, y) => ({ x: x * T + T / 2, y: y * T + T / 2 });
+/** Where the raft comes in: the sea reaches up to it, a bay of shallow water in the sand round (x, y), open to the south. */
+function inlet(p, x, y) {
+  const out = [];
+  for (let dy = -1; dy <= 6; dy++) for (let dx = -5; dx <= 5; dx++) if (Math.abs(dx) <= [2, 3, 3, 4, 4, 5, 5, 5][dy + 1] && /sand|shingle/.test(p.at(x + dx, y + dy) || "") && p.free(x + dx, y + dy)) out.push([x + dx, y + dy, "shallows"]);
+  return out;
+}
 /** Ground nobody can walk to from (x, y) becomes what lies round the room: never a pocket behind a tree. */
 function close(p, x, y) {
   const open = (i) => p.adv[i] !== p.fill && !p.taken.has(i), seen = new Set([y * p.cols + x]);
@@ -509,7 +515,7 @@ export const ROOMS = {
     for (const [dx, dy] of [[-13, -4], [12, -4], [-13, 5], [12, 5]]) p.put("wreck_rock", cx + dx, cy + dy, { solid: true, flip: dx > 0 });
     close(p, cx, cy);
     const shore = (x) => { let y = dir > 0 ? 0 : rows - 1; while (p.at(x, y) === p.fill) y += dir; return y; }; // (the edge one ran in over: the sea shuts there, and there it shows itself)
-    return { p, rings, mids: [cx, cy], land: px(cx, shore(cx) + 4 * dir), rise: px(cx + 3, shore(cx + 3) - (dir > 0 ? 1 : -2)), boss: px(cx, cy - 3 * dir), out: px(cx, cy + 10), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, rings, dry: inlet(p, cx, cy + 10), mids: [cx, cy], land: px(cx, shore(cx) + 4 * dir), rise: px(cx + 3, shore(cx + 3) - (dir > 0 ? 1 : -2)), boss: px(cx, cy - 3 * dir), out: px(cx, cy + 10), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The last of the sand (prototype adv_leviathan_island): a small island, uneven all round, a tile or two of water to wade in
    * and then the deep on every side. `isle`: its middle and how far the dry sand reaches (px), for its fight (advboss-isle.js). */
@@ -523,7 +529,7 @@ export const ROOMS = {
     for (const [id, g, d, flip] of [["wreck_rock", 2.2, 1.12, false], ["wreck_rock", 0.75, 1.14, true], ["driftwood_arch", 3.75, 1.02, false]]) { const [x, y] = at(g, d); p.put(id, Math.round(x) - 1, Math.round(y), { solid: true, flip }); } // (at the water's edge, clear of the way in and of where it comes up)
     const litter = []; ["shells", "pebbles", "seaweed", "sea_glass", "shells", "seaweed", "pebbles", "shells"].forEach((id, i) => { const [x, y] = at(a1 + i * 0.785 + rand() * 0.4, 0.62 + 0.3 * rand()); if (/sand/.test(p.at(Math.round(x), Math.round(y)) || "") && p.free(Math.round(x), Math.round(y))) litter.push({ id: `flat:${id}`, v: Math.floor(rand() * 4), ...px(Math.round(x), Math.round(y)) }); });
     close(p, cx, cy);
-    return { p, litter, rings: [[], []], mids: [cx, cy], isle: { ...px(cx, cy), rx: rx * T, ry: ry * T }, land: px(cx, cy - dir), rise: px(cx + 2, cy - 7 * dir), boss: px(cx, cy), out: px(cx, cy + 3), mid: px(cx, cy), half: { x: (rx + 9) * T, y: (ry + 6) * T } };
+    return { p, litter, rings: [[], []], dry: inlet(p, cx, cy + 4), mids: [cx, cy], isle: { ...px(cx, cy), rx: rx * T, ry: ry * T }, land: px(cx, cy - dir), rise: px(cx + 2, cy - 7 * dir), boss: px(cx, cy), out: px(cx, cy + 4), mid: px(cx, cy), half: { x: (rx + 9) * T, y: (ry + 6) * T } };
   },
   /** Inside the crater: a floor of ash, a rim of hard crust, lava all round it, and four old kilns to stand behind. `dry`: what
    * the lava turns to once he is beaten: the way out, off to the right. */

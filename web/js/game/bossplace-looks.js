@@ -430,13 +430,12 @@ export const OUTS = {
     wisps(g, x, y + 3, now, 5, 50, 8, 0.2 + 0.3 * (1 - up));
     if (near(more, t)) ring(g, x, y + 4, now, 34);
   },
-  /** One steps onto it, so it lies on the ground under whoever is there, in a pool the tide has left (lookGround). */
-  raft(g, t, now, want, more) { if (near(more, t)) ring(g, R(t.x), R(t.y) + 4, now, 34); },
+  /** One steps onto it, so it lies on the ground under whoever is there, in the shallow water it came in on (lookGround). */
+  raft() {},
 };
 function raftOut(g, t, now, time, want) {
-  const x = R(t.x), up = still() ? 1 : clamp((time - t.at) / 1.2), y = R(t.y + (still() ? 0 : Math.sin(now / 700)));
-  g.fillStyle = rgba(SEA, 0.85 * up); g.beginPath(); g.ellipse(x, y - 4, 46 * up, 25 * up, 0, 0, TURN); g.fill(); g.strokeStyle = rgba(FOAM, 0.8 * up); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 4, 44 * up, 23 * up, 0, 0, TURN); g.stroke();
-  raft(g, x, y + 13, now, want, up);
+  const u = still() ? 1 : clamp((time - t.at) / 2.2), y = R(t.y + 54 * (1 - u) ** 2 + (still() ? 0 : Math.sin(now / 700))); // (it drifts in from the sea and rocks there)
+  raft(g, R(t.x), y + 13, now, want, clamp(u * 4));
 }
 function raft(g, x, y, now, want, a = 1) {
   g.save(); g.globalAlpha *= a;
