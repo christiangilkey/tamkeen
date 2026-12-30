@@ -56,7 +56,7 @@ export default {
     if (!s.last || away(f, s.last) > 13) { s.n = (s.n || 0) + 1; (v.prints || (v.prints = [])).push({ x: f.x, y: f.y, short: s.n % 2 === 0, at: T }); if (v.prints.length > 40) v.prints.shift(); s.last = { x: f.x, y: f.y }; }
     if (outside) { // out of the ring: it tries to turn
       s.mode = "down"; s.at = T; f.act = null;
-      if (!api.fromMe(f.x, f.y)) { const p = nearest(api, f, me); if (p) api.teleport(p.x, p.y); }
+      if (!api.fromMe(f.x, f.y)) { const p = nearest(api, f, me); api.teleport(p.x, p.y); }
       once(s, "fell", () => say(api, "It tried to turn round, and its short legs let it down. Now!"));
       return true;
     }
@@ -66,4 +66,4 @@ export default {
   } },
   hurt: { dahu(ctx) { const s = ctx.f.adv || (ctx.f.adv = {}); s.hit = true; if (!ctx.burn) ctx.dmg *= s.mode === "down" ? DAHU.open : DAHU.strong; } },
 };
-function nearest(api, f, me) { for (let k = 1; k <= 10; k++) { const x = f.x + ((me.x - f.x) * k) / 10, y = f.y + ((me.y - f.y) * k) / 10; if (api.fromMe(x, y)) return { x, y }; } return null; }
+function nearest(api, f, me) { for (let k = 1; k <= 10; k++) { const x = f.x + ((me.x - f.x) * k) / 10, y = f.y + ((me.y - f.y) * k) / 10; if (api.fromMe(x, y)) return { x, y }; } return { x: me.x, y: me.y }; } // (you stand in water, say: then right by you)

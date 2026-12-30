@@ -3,6 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
+import * as LB from "../../web/js/game/livebattle.js";
+import { moveById } from "../../web/js/game/data.js";
 import { DOKKAEBI, KUI } from "../../web/js/game/advmini2.js";
 import { DOKKAEBI_RIG, dokkaebiPicture } from "../../web/js/game/advmini-dokkaebi.js";
 import { KUI_RIG, kuiPicture } from "../../web/js/game/advmini-kui.js";
@@ -15,6 +17,16 @@ import { answerCard, realRules } from "../../tools/game_sim/real-rules.mjs";
 const DT = 1 / 30, HOME = { dokkaebi: "willow", kui: "storm" };
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
+/** Beaten all the way, as a player does it: worn down first, then the finishing move with its cards (adv_finishers). */
+function finish(a, f) {
+  for (let i = 0; i < 600 && !f.leave; i++) {
+    for (const c of a.inst.mine) c.hp = c.max;
+    if (!f.worn) AB.hurtFoe(a, f, 99999, []);
+    else { Object.assign(me(a), { x: f.x + 26, y: f.y }); const id = me(a).moves.find((m) => moveById(m).kind === "attack" && !LB.whyNot(a.inst, "me", m)); if (id && !a.inst.quiz && !a.inst.aiming) AB.input(a, { attack: id }); }
+    answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); AB.step(a, DT);
+  }
+  assert.ok(f.leave, "the finishing move beats it"); for (let i = 0; i < 90; i++) AB.step(a, DT);
+}
 function meet(kind, { jump = false, seed = 5, run = null } = {}) { // an area with it alone, and nothing attacking it by itself
   for (let s = seed; s < seed + 12; s++) {
     const rand = rng(s), a = AB.newArea({ area: HOME[kind], team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: s, auto: false, run, ...realRules({ minibosses: true, jump }) });
@@ -85,7 +97,7 @@ test("the Dokkaebi: it grabs and misses, falls over, and its hat rolls off: take
       assert.ok(!hatOf(a, f));
       if (n < DOKKAEBI.hats) { assert.ok(Math.abs(hp - f.hp - f.max * DOKKAEBI.hat) < 2); hp = f.hp; }
     }
-    assert.ok(f.leave > 0, "nowhere left to hide");
+    assert.ok(f.leave > 0 || f.worn, "nowhere left to hide");
   }
 });
 
@@ -157,7 +169,7 @@ test("each gives its key, once", () => {
   for (const [kind, key] of [["dokkaebi", "odd_hat"], ["kui", "hide_drum"]]) {
     const { a, f } = meet(kind);
     f.adv = null; AB.hurtFoe(a, f, 99999, []);
-    const ev = []; for (let i = 0; i < 90; i++) { answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); if (!f.leave) AB.hurtFoe(a, f, 99999, ev); ev.push(...AB.step(a, DT)); }
+    finish(a, f);
     assert.ok(hasKey(a.run, key), key);
   }
 });

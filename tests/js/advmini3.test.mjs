@@ -3,6 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
+import * as LB from "../../web/js/game/livebattle.js";
+import { moveById } from "../../web/js/game/data.js";
 import { FOE_MOVES } from "../../web/js/game/advfoemoves.js";
 import { MINI_MOVES, hasKey } from "../../web/js/game/advminiboss.js";
 import { KUI } from "../../web/js/game/advmini2.js";
@@ -24,6 +26,16 @@ import AMPHISBAENA_BODY from "../../web/js/game/advmini-amphisbaena.js";
 const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY], [BERBEROKA, BERBEROKA_BODY], [AMPHISBAENA, AMPHISBAENA_BODY]];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
+/** Beaten all the way, as a player does it: worn down first, then the finishing move with its cards (adv_finishers). */
+function finish(a, f) {
+  for (let i = 0; i < 600 && !f.leave; i++) {
+    for (const c of a.inst.mine) c.hp = c.max;
+    if (!f.worn) AB.hurtFoe(a, f, 99999, []);
+    else { Object.assign(me(a), { x: f.x + 26, y: f.y }); const id = me(a).moves.find((m) => moveById(m).kind === "attack" && !LB.whyNot(a.inst, "me", m)); if (id && !a.inst.quiz && !a.inst.aiming) AB.input(a, { attack: id }); }
+    answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); AB.step(a, DT);
+  }
+  assert.ok(f.leave, "the finishing move beats it"); for (let i = 0; i < 90; i++) AB.step(a, DT);
+}
 /** An area with this mini boss alone in it; nothing attacks by itself. */
 function meet(def, { jump = false, seed = 5 } = {}) {
   const boss = def.bosses[def.id];
@@ -49,14 +61,14 @@ const wake = (a, f) => run(a, f, 0.2, () => at(a, f, 70));
 
 test("each: rests by its sign till someone comes near, goes home when they leave, gives its key once", () => {
   for (const [def] of PAIRS) {
-    const { a, f } = meet(def), boss = def.bosses[def.id];
-    assert.ok(a.things.some((t) => t.kind === boss.sign.kind), boss.sign.kind);
+    const boss = def.bosses[def.id], signed = (m) => m.a.things.some((t) => t.kind === boss.sign.kind); let m = meet(def); for (let seed = 6; seed < 14 && !signed(m); seed++) m = meet(def, { seed }); // (a winding level may have no straight way for its trail)
+    const { a, f } = m; assert.ok(signed(m), boss.sign.kind);
     const x = f.x, y = f.y, ev = run(a, f, 3, () => at(a, f, 260));
     assert.ok(!ev.some((e) => e.kind === "foe-move") && f.x === x && f.y === y, def.id);
     wake(a, f); assert.notEqual(f.adv.mode, "rest", def.id);
     run(a, f, 0.2, () => Object.assign(me(a), { x: f.home.x + 900, y: f.home.y }));
     assert.equal(f.adv.mode, "rest", def.id);
-    for (let i = 0; i < 90; i++) { answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); if (!f.leave) AB.hurtFoe(a, f, 99999, []); AB.step(a, DT); }
+    finish(a, f);
     assert.ok(hasKey(a.run, boss.drops), boss.drops);
   }
 });
@@ -216,5 +228,5 @@ test("the Amphisbaena: slower to turn than you are to run round it; when it has 
   const { a, f } = meet(AMPHISBAENA); wake(a, f); f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.rollAt = 0; let spot = null;
   assert.ok(until(a, f, () => f.adv.mode === "roll", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); spot = { x: me(a).x, y: me(a).y }; }), "it rolled");
   assert.ok(until(a, f, () => f.adv.mode === "up", 4, () => Object.assign(me(a), spot))); const s = f.adv; assert.equal(s.on, -1);
-  assert.ok((me(a).x - s.c.x) * Math.cos(s.ang) + (me(a).y - s.c.y) * Math.sin(s.ang) < 0, "the sleeper is nearer you");
+  assert.ok(Math.hypot(f.show.sleeper ? f.show.sleeper.x - me(a).x : f.x - me(a).x, (f.show.sleeper || f).y - me(a).y) < Math.hypot(2 * s.c.x - f.x - me(a).x, 2 * s.c.y - f.y - me(a).y), `the sleeper is nearer you ${JSON.stringify([s.c, s.ang, f.x, f.y, me(a).x, me(a).y, spot])}`);
 });
