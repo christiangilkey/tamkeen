@@ -3,6 +3,7 @@
 // hills (advheight.js HIGH_AREAS): hills ringed by cliff, their south face two or three tiles tall, with ways up, a jump
 // down but never up (without the Ivy mitts), a foe's ground-bound attack that stays on its level, far attackers that
 // hold a ledge, walkers that drop off an edge. The hills' shapes and pictures: advhills.test.mjs.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as HG from "../../web/js/game/advheight.js";
@@ -60,7 +61,7 @@ function withProto(on, fn) { IT.forceProto("adv_high_ground", on); IT.forceProto
 
 test("it is hidden: a row in PROTOTYPES, not released, quoting the owner and the day", () => {
   const row = PROTOTYPES.adv_high_ground;
-  assert.ok(row && row.released === false);
+  assert.ok(row && ON.adv_high_ground);
   assert.match(row.name, /the owner, 2026-12-23/);
   assert.match(row.name, /I want real verticality, cliffs and hills in some/);
 });

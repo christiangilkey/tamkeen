@@ -1,5 +1,6 @@
 // The last three guardians with one idea each (prototype adv_boss_ideas), none of them with a stunned moment to wait for:
 // the Mumbler, who hears and can't see; Static, taken apart piece by piece; the Word Collector, who borrows from the others.
+import "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROUND } from "./roundcanvas.mjs";

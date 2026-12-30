@@ -1,6 +1,7 @@
 // The creatures' frame animations (tools/game_art/anim.py -> web/game-art/creature/beast/<id>/[hatchling/]<anim>.png
 // and beasts.js `anims`): every creature walks and idles in both looks, the winged ones fly, every frame says where
 // worn things sit, and render.animAt picks the frame for a moment in time.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

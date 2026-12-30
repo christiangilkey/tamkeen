@@ -1,5 +1,6 @@
 // An attack's upgrades as wax seals on its card (prototype cards_seals; papyruscard.js): at most three drawn, broken as the
 // card burns, shown on the first blow, explained in the items' own words, and nothing of the fight changed.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -48,7 +49,7 @@ test("read in the items' own words; the row on the flashcard is a finger's size"
 });
 
 test("hidden, and only a picture of what adv_move_ups does", () => {
-  assert.equal(PROTOTYPES.cards_seals.released, false);
+  assert.equal(ON.cards_seals, true);
   assert.match(LIVE, /const SEALS = HAND && ADV && feature\("cards_seals"\);/);
   assert.ok(!/cards_seals/.test(read("web/js/game/advbattle.js") + read("web/js/game/advmoveup.js")));
 });

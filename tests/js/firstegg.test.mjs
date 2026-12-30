@@ -1,6 +1,7 @@
 // Run with: node --test tests/js/
 // The first egg (game/firstegg.js, prototype "first_egg"): when the games wait for it, that it holds after two devices'
 // games are joined, that what the box promises is what rules.js pays, and that everything that opens a game asks first.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -233,5 +234,5 @@ test("everything that opens one of the six places asks first, and nothing on the
     assert.match(s.slice(at, at + 420), /hatchFirst\(\)/, `${f} ${name}`);
   }
   for (const f of ["pages/vocab.js", "pages/library.js", "pages/friends.js", "pages/settings.js", "pages/review.js"]) assert.doesNotMatch(read(f), /hatchFirst|eggLocked/, f);
-  assert.match(read("prototype.js"), /first_egg: \{[^\n]*released: false/);
+  assert.match(read("prototype.js"), /first_egg: \{[^\n]*released: true/);
 });

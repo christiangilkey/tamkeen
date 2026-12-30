@@ -1,5 +1,6 @@
 // The Marid, the Geode warden and the Nasnas, each with one idea (prototype adv_boss_ideas; web/js/game/advboss-marid.js,
 // advboss-geode.js, advboss-nasnas.js): what each promises, in the real engine.
+import "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROUND } from "./roundcanvas.mjs";

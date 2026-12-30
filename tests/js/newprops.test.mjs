@@ -1,5 +1,6 @@
 // Adventure's new trees, rocks, bushes and mushrooms (prototype adv_new_props, newprops.js; approved 2026-12-28): only the
 // picture changes. And the darker shadow of a pale creature on pale ground (paleshadow.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,8 +19,8 @@ const area = (id, seed) => AB.newArea({ area: id, team: fighters(null, wildTeam(
 const size = (n) => { const b = fs.readFileSync(new URL(`../../web/game-art/battle/props/${n}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 test("a hidden switch of its own, and the rules never hear of it", () => {
-  assert.equal(PROTOTYPES.adv_new_props.released, false);
-  assert.match(src("livebattle-ui.js"), /const NEWPROPS = ADV && feature\("adv_new_props"\) \? propsDrawer\(/);
+  assert.equal(ON.adv_new_props, true);
+  assert.match(src("livebattle-ui.js"), /const NEWPROPS = feature\("adv_new_props"\) && \(ADV \|\| feature\("new_ground"\)\) \? propsDrawer\(/);
   for (const line of src("livebattle-ui.js").split("\n").filter((l) => /NEWPROPS\b/.test(l) && !/const NEWPROPS/.test(l))) assert.match(line, /NEWPROPS && NEWPROPS\./, line.trim());
   for (const f of ["advbattle.js", "battlemap.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /newprops|paleshadow/, f);
 });
@@ -92,12 +93,36 @@ test("the lumpy old trees and the old stalls are gone with new_ground (the owner
     for (const id of STALLS) { const s = NP.standIn({ id, x: 1, y: 1 }, battlemap.PROPS[id], true); assert.match(s.file, /_snow\.png$/); assert.deepEqual(size(s.file.slice(13, -4)), size(NP.pieceFiles(id)[0].slice(13, -4))); }
     for (const f of placesArt()) assert.ok(!gone.has(f), `fetched ahead: ${f}`);
     for (const f of W.filesNow()) assert.ok(!gone.has(f) && f !== art("stall_cloth"), f);
-    for (const spot of Object.values(SPOTS)) { for (const q of dressed(spot).props) assert.ok(!gone.has(q.art), q.art); for (const q of dressed(snowSpot(spot), true).props) assert.ok(!gone.has(q.art) && !/tree_(oak|leafy|weeping|tall|poplar)/.test(q.art), `a green tree in the snow: ${q.art}`); }
+    for (const spot of Object.values(SPOTS)) { for (const q of dressed(spot).props) assert.ok(!gone.has(q.art), q.art); for (const q of dressed(snowSpot(spot), true).props) assert.ok(!gone.has(q.art) && !(/tree_(oak|leafy|weeping|tall|poplar)|birch|pine_full/.test(q.art) && !/_snow\.png$/.test(q.art)), `a green tree in the snow: ${q.art}`); }
     // (tree_bent does stand in the snow at one fishing spot, as tree_twisted did before it: snowmap.js SNOWY has no winter tree for it)
     for (const m of [yardMap(false, false, true, true), coveMap(true), trailMap()]) for (const p of snowMap(m).props) assert.ok(!OLD.includes(p.id), `a green tree in the snow: ${p.id}`);
     // the drawers ask for the piece first, and for today's only where there is none
     assert.match(src("habitat.js"), /if \(piece\) \{ noteArt\(view, piece\.file\);[^\n]*continue; \}\n\s+const img = yimg\(PROPS\[p\.id\]\.art\);/);
     assert.match(src("livebattle-ui.js"), /if \(PROPS\[p\.id\] && !pieceFiles\(p\.id\)\.length\) \{ want\(PROPS\[p\.id\]\.art\)/); assert.match(src("livebattle-ui.js"), /if \(piece && !hung && !pic\) return;/);
-    assert.match(src("gamemenus.js"), /pieceFiles\(p\.id\)\.length \? pieceFiles\(p\.id\) : \[propArt\(p\)\]/); assert.match(src("bossplace-looks.js"), /want\(willowArt\(\)\)/);
+    assert.match(src("gamemenus.js"), /quietFiles\(p\.id\)\.length \? quietFiles\(p\.id\) : \[propArt\(p\)\]/); assert.match(src("bossplace-looks.js"), /want\(willowArt\(\)\)/);
+  } finally { PROTOTYPES.new_ground.released = was; }
+});
+
+test("where nobody fights the approved rocks stand too, in summer and in snow (2026-12-29: the yard, the trail and the ponds still drew the old ones)", () => {
+  const was = PROTOTYPES.new_ground.released; const at = { x: 3, y: 4 }, info = battlemap.PROPS;
+  try {
+    PROTOTYPES.new_ground.released = true;
+    for (const id of ["boulder", "boulder_mossy", "rock_big", "rock_big_cracked", "rock_big_flat", "rock_big_cluster"]) for (const snow of [false, true]) {
+      const r = NP.standIn({ id, ...at }, info[id], snow); assert.match(r.file, /^battle\/props\//, id); assert.ok(r.shade[0] > 0); size(r.file.slice(13, -4)); assert.ok(NP.quietFiles(id).includes(r.file));
+    }
+    assert.match(NP.standIn({ id: "boulder", ...at }, info.boulder, true).cap, /boulder_snow/); assert.equal(NP.standIn({ id: "boulder", ...at }, info.boulder, false).cap, null);
+    PROTOTYPES.new_ground.released = false; assert.equal(NP.standIn({ id: "boulder", ...at }, info.boulder), null);
+  } finally { PROTOTYPES.new_ground.released = was; }
+});
+
+test("under snow the yard, the village, the trail and the ponds wear the approved snowy trees; December's only with new_ground off", async () => {
+  const { snowMap, SNOWY } = await import("../../web/js/game/snowmap.js"), was = PROTOTYPES.new_ground.released, { yardMap } = await import("../../web/js/game/yard.js");
+  try {
+    PROTOTYPES.new_ground.released = true; const map = snowMap(yardMap()), trees = map.props.filter((p) => /tree|pine|snow_ghost|spruce/.test(p.id)); assert.ok(trees.length >= 4);
+    for (const p of trees) assert.match(NP.standIn(p, battlemap.PROPS[p.id], true).file, /pine_snowy|_snow\.png$/, `${p.was} keeps its kind`);
+    for (const id of Object.keys(SNOWY)) if (/tree|pine/.test(id)) size(NP.winterOf({ was: id, x: 1, y: 1 }).file.slice(13, -4));
+    const files = fs.readdirSync(new URL("../../web/game-art/battle/props/", import.meta.url)).filter((f) => /^(tree_(oak|leafy|poplar|tall|weeping|bent)|birch|pine_full).*_snow\.png$/.test(f)).map((f) => f.slice(0, -4)).sort();
+    assert.deepEqual([...NP.SNOWY_IN].sort(), files, "each snowy tree that is in is named, and only those");
+    PROTOTYPES.new_ground.released = false; assert.equal(NP.standIn(trees[0], battlemap.PROPS[trees[0].id], true), null);
   } finally { PROTOTYPES.new_ground.released = was; }
 });

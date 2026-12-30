@@ -1,5 +1,6 @@
 // Stairs that are part of the building and really walked, prototype walk_stairs (Chris, 2026-12-29: "I want it to be
 // something you can actually walk up"). Off, every area is as before.
+import { ON as LIVE } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -27,7 +28,7 @@ const all = AREAS.flatMap((id) => Array.from({ length: SEEDS }, (_, i) => ({ a: 
 const areas = all.filter((o) => o.s.startsWith("archive")).map((o) => o.a);
 
 test("the switch exists, is hidden, and every picture is there", () => {
-  assert.equal(PROTOTYPES.walk_stairs.released, false);
+  assert.equal(LIVE.walk_stairs, true);
   for (const id of SW.WALK_AREAS) for (const f of stairFiles(id)) assert.ok(existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
 });
 test("off: the area is the same as without it, tile for tile", () => {

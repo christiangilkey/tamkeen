@@ -1,4 +1,5 @@
 // Adventure: an area's own look decides its light (prototype adv_light, web/js/game/advlight.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -13,7 +14,7 @@ const src = (f) => fs.readFileSync(new URL(`../../web/js/${f}`, import.meta.url)
 const map = (area, seedNum = 7) => ({ theme: AR.AREAS[area].theme, seedNum });
 
 test("the switch is hidden, and with it off the screen asks its old rule and draws every air", () => {
-  assert.equal(PROTOTYPES.adv_light.released, false);
+  assert.equal(ON.adv_light, true);
   const ui = src("game/adventure-ui.js"), lb = src("game/livebattle-ui.js"), air = src("game/advair-draw.js");
   assert.match(ui, /const look = feature\("adv_light"\) \? LT\.lookOf\(/, "no look unless the switch is on");
   assert.match(ui, /sky: \(\) => \(look && a \? LT\.lookSky\(a\.map, look, \{ inside: [^\n]+ \}\) : null\)/);

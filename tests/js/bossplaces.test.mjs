@@ -1,6 +1,7 @@
 // Bosses in places of their own (bossplaces.js, prototype adv_boss_places): the Geode warden is reached through a great geode,
 // met in his own cave, and left by a road with the next roads on it. The whole route, losing, leaving, skipping, nothing
 // earned lost, two hundred different maps walked, and the game as it was with the switch off.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -42,7 +43,7 @@ const flood = (a, from) => { const r = SD.reachable(a.map.cols, a.map.rows, T, s
 const inBand = (a, y0, rows, p) => p.y >= y0 * T && p.y < (y0 + rows) * T;
 
 test("the switch is hidden, and only bosses with a row have a place", () => {
-  assert.equal(PROTOTYPES.adv_boss_places.released, false);
+  assert.equal(ON.adv_boss_places, true);
   for (const [boss2, row] of Object.entries(PL.PLACES)) {
     assert.ok(Object.values(GUARDIANS).some((g) => g.boss === (row.boss || boss2)), boss2);
     assert.ok(AR.AREAS[row.area] && PL.ROOMS[row.arena.room] && PL.ROOMS[row.road.room]);

@@ -1,4 +1,5 @@
 // The guardians' fairness floor and the Si'lat who turns into you (prototype adv_boss_ideas; the owner, 2026-12-24).
+import { ON } from "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -50,7 +51,7 @@ test("no guardian makes the same attack twice running, in any phase", () => {
 test("the one clear spot is always ground you can walk straight to", () => {
   let n = 0;
   for (const area of ["dungeon", "mines"]) for (let s = 1; s <= 6; s++) {
-    const a = areaOf(area, s), f = guardian(a), seen = new Set(), m = () => me(a);
+    const a = areaOf(area, s, { bossIdeas: false }), f = guardian(a), seen = new Set(), m = () => me(a);
     a.foes = [f]; a.hazard = null;
     run(a, 60, () => { f.hp = f.max * 0.4; for (const z of a.zones) if (z.kind === "safe" && !seen.has(z.id)) {
       seen.add(z.id); n++;
@@ -62,8 +63,8 @@ test("the one clear spot is always ground you can walk straight to", () => {
 });
 
 test("off, nothing of it: today's Si'lat, today's warnings; the raids' rows are never touched", () => {
-  assert.equal(PROTOTYPES.adv_boss_ideas.released, false); assert.equal(PROTOTYPES.adv_fair_warnings.released, false);
-  const a = areaOf("willow", 3), f = guardian(a); assert.equal(f.guardian, "willow"); a.foes = [f];
+  assert.equal(ON.adv_boss_ideas, true); assert.equal(ON.adv_fair_warnings, true);
+  const a = areaOf("willow", 3, { bossIdeas: false, fairWarn: false }), f = guardian(a); assert.equal(f.guardian, "willow"); a.foes = [f];
   const warns = {}; run(a, 60, () => { for (const z of a.zones) warns[z.move] = z.warn; });
   assert.equal(warns.borrowed_voice, 1); assert.equal(warns.thorn_lash, 1); assert.equal(f.show, undefined);
   for (const id of Object.keys(FAIR_WARN)) {
@@ -91,9 +92,9 @@ test("the sprouts where she steps are the drawn ones: up, standing, down, never 
 
 test("the longer warnings have a switch of their own; the new fights always have them", () => {
   const warnsOf = (o) => { const a = areaOf("willow", 3, o), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { f.hp = f.max; for (const z of a.zones) w[z.move] = z.warn; }); return [f.guardian, w]; };
-  const [g1, w1] = warnsOf({ fairWarn: true }); assert.equal(g1, "willow"); assert.equal(w1.thorn_lash, FAIR_WARN.thorn_lash);
+  const [g1, w1] = warnsOf({ fairWarn: true, bossIdeas: false }); assert.equal(g1, "willow"); assert.equal(w1.thorn_lash, FAIR_WARN.thorn_lash);
   const [g2, w2] = warnsOf({ bossIdeas: true }); assert.equal(g2, "silat_you"); assert.equal(w2.thorn_lash, FAIR_WARN.thorn_lash);
-  const a = areaOf("fort", 3, { bossIdeas: false }), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { for (const z of a.zones) w[z.move] = z.warn; }); assert.equal(w.alarm_cone, 1, "a fight that is not new keeps its own");
+  const a = areaOf("fort", 3, { bossIdeas: false, fairWarn: false }), f = guardian(a), w = {}; a.foes = [f]; run(a, 60, () => { for (const z of a.zones) w[z.move] = z.warn; }); assert.equal(w.alarm_cone, 1, "a fight that is not new keeps its own");
 });
 
 test("on, every guardian's attacks can be walked out of, with no jump", () => {

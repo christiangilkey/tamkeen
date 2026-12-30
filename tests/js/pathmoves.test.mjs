@@ -3,6 +3,7 @@
 // 2026-12-23: "many of the moves in the battle mode are just like too static and boring. Like the player just stays
 // still and shoots a thing at somebody, or maybe lunges for them directly", then: "one that launches and circles
 // around the enemy then attacks it"): Blink Strike, Boomerang Dash, Zigzag, Ring Around, Slingshot, Triple Hop.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -52,7 +53,7 @@ const protoOn = (on) => { if (on) globalThis.localStorage = { getItem: (k) => (k
 
 test("the switch: one hidden row that quotes the owner; off, the shop and gifts don't have the six", () => {
   const row = PROTOTYPES.battle_moves_new;
-  assert.ok(row && row.released === false && row.since === "2026-12-23");
+  assert.ok(row && ON.battle_moves_new && row.since === "2026-12-23");
   assert.match(row.name, /the owner, 2026-12-23: "many of the moves in the battle mode are just like too static and boring"/);
   assert.equal(feature("battle_moves_new"), false, "off for everyone");
   assert.deepEqual(NEW_MOVE_IDS, IDS);
@@ -267,7 +268,7 @@ test("the screen's helper: afterimages trail the body, the view keeps to the mid
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const NEWMOVES = feature\("battle_moves_new"\);/);
   assert.match(ui, /const MD = MOTION \|\| NEWMOVES \? motionDrawer\(\{ looks: MOTION, /);
-  assert.match(ui, /const me = \(v\.adv && v\.adv\.place && v\.adv\.place\.eye\) \|\| \(MD \? MD\.eye\(v\.me\) : v\.me\);/);
+  assert.match(ui, /const me = \(v\.adv && v\.adv\.place && v\.adv\.place\.eye\) \|\| isleEye\(\) \|\| \(MD \? MD\.eye\(v\.me\) : v\.me\);/);
 });
 
 test("the battle itself asks no switch: a device that has them plays them, and the picture of a battle carries them", () => {

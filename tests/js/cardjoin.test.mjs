@@ -1,5 +1,6 @@
 // Two cards that join for a chain effect (prototype cards_join; web/js/game/cardjoin.js): a half stands over a foe exactly as
 // long as its coat, the halves close only when the engine set the chain off, and the engine knows nothing of it.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,7 +41,7 @@ test("the half over a foe is the engine's coat, for as long as that, with its ma
 });
 
 test("hidden; only the engine's own event closes the halves; warnings stay on top", () => {
-  assert.equal(PROTOTYPES.cards_join.released, false);
+  assert.equal(ON.cards_join, true);
   const LIVE = read("web/js/game/livebattle-ui.js");
   assert.equal((LIVE.match(/JOINS\.met\(/g) || []).length, 1);
   assert.match(LIVE, /case "chain": \{\n\s+if \(JOINS\) JOINS\.met\(ev,/);

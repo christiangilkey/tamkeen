@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Criaturas redesenhadas com base no folclore de onde vêm (há informações sobre cada uma na ficha dela).
+5388aac0	Aba Conteúdo muito mais bonita.
+05a0f7f2	Sistema de combate totalmente refeito.
+0ccc221e	As notas gramaticais dos cartões são preenchidas sozinhas e estão muito melhores (dá para adicioná-las aos cartões antigos em grupos).
+25492b51	A janela da palavra tem uma parte para perguntar à IA quando você quer mais explicações (requer chave de API).
+251cec18	Um jogo principal de verdade, completo, com 12 chefes únicos, todos com mecânicas diferentes, 8 minichefes e um monte de inimigos novos.
+ac1c350f	Todas as 10 zonas totalmente refeitas e 2 zonas novas adicionadas.
+10b4b0d2	Uma montanha de texturas novas.
+b394e063	Tela de continuar jogando refeita, para quando seus cartões acabam.
+b7686456	Várias correções no design dos menus.
+39399271	A aba Conversa passou por uma reforma enorme (vale a pena testar, é insana).
+6ea0ca5a	Um milhão de bugs corrigidos.

@@ -159,7 +159,7 @@ export const WAYS = {
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && (p.state === "enter" || p.open);
     gate(g, x, y, gone ? 0 : p && p.open ? 0.8 + 0.2 * clamp(p.o / 0.6) : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
-    for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want(`battle/terrain/prop_${id}.png`), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - 32); }
+    for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want((pieceOf(id) || { file: `battle/terrain/prop_${id}.png` }).file), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - img.height); }
     if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };
@@ -227,6 +227,7 @@ function wallGap(g, x, y, now, want) { return pic(g, "breach", x, y - 10, now, w
 function lowThing(g, q, want) {
   const x = R(q.x), y = R(q.y);
   if (q.id === "roots") { const img = want("battle/terrain/prop_cave_roots.png"); if (!img) return; g.save(); g.translate(x, y); g.rotate(q.v % 2 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(img, (q.v % 2) * 16, 0, 16, 28, -8, -14, 16, 28); g.restore(); return; }
+  if (q.id.startsWith("flat:")) { const img = want(`battle/terrain/decal_${q.id.slice(5)}.png`); if (img) g.drawImage(img, q.v * 16, 0, 16, 16, x - 8, y - 8, 16, 16); return; } // (shells and such on the leviathan's island)
   if (q.id === "leaf") { const img = want(`adventure/things/leaf_${1 + (q.v % 3)}.png`); if (img) g.drawImage(img, x - 12, y - 7); return; }
   if (q.id === "fern") { // leaves of the same kind, spread low from one foot
     const a = want("adventure/things/leaf_1.png"), b = want("adventure/things/leaf_2.png"); if (!a || !b) return;

@@ -70,3 +70,11 @@ test("a snowy hill's top is the ground's own snow, right up to its edge, also wh
   const got = hillPixels({ width: w, height: w, data }, { cell: (x, y) => (x >= 0 && y >= 0 && x < 3 && y < 3 ? "top" : ""), x0: 0, y0: 0, t, seed: 3, palette: (r, g, b) => (r << 16) | (g << 8) | b });
   const mid = got.off + 24; for (let x = got.off + 10; x < got.off + 40; x++) { const o = (mid * got.width + x) * 4; assert.deepEqual([...got.data.slice(o, o + 4)], [230, 238, 248, 255], `${x}: no pale frame`); }
 });
+
+test("dry straw stands only at the foot of a trunk, post or wall, and only on snow", () => {
+  const p = world(Array(12).fill("s".repeat(20))), DRY = new Set([0xd4ac6a, 0xab947a]), feet = [[2, 3], [9, 3], [15, 3], [4, 9], [12, 9]];
+  p.map = { tiles: Array(240).fill("snow"), props: feet.map(([x, y]) => ({ id: "tree_oak", x, y, w: 1 })) };
+  const out = dress(p), W = 320, got = []; out.forEach((c, i) => { if (DRY.has(c)) got.push([i % W, Math.floor(i / W)]); });
+  assert.ok(got.length > 0); for (const [x, y] of got) assert.ok(feet.some(([a, b]) => Math.abs(x - a * 16 - 8) <= 10 && Math.abs(y - (b + 1) * 16) <= 4), `${x},${y} is at no foot`);
+  p.feet = null; p.map.props = [{ id: "boulder", x: 5, y: 5, w: 1 }]; assert.ok(![...dress(p)].some((c) => DRY.has(c)), "none at a stone");
+});

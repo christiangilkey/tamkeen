@@ -9,6 +9,20 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+// (1.0.0: the New Year update, the owner's number and the owner's words, 2026-12-29)
+notes("1.0.0",
+  "Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).",
+  "Much more aesthetically pleasing Content tab.",
+  "Completely rebuilt combat system.",
+  "Grammar notes on cards fill in automatically and are significantly better (old cards can have these added in groups).",
+  "Popup includes an Ask AI section for when you want further clarification (requires API key).",
+  "A true fully built main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.",
+  "All 10 zones completely remade and 2 new zones added.",
+  "A mountain of new textures.",
+  "Rebuilt the keep playing screen for when you run out of cards.",
+  "Various menu design fixes.",
+  "Conversations tab has had a huge overhaul (worth trying out, it's insane).",
+  "A million bug fixes.");
 notes("0.99.11",
   "Podcast transcripts stay in step with the audio, even when the podcast changes its ads.",
   "The transcribing percentage appears sooner.",
@@ -741,7 +755,7 @@ export function compareVersions(a, b) {
 // (versionbanner.js), and its GitHub release isn't marked "latest", which is what the installed apps ask before they
 // say "Tamkeen … is available" (.github/workflows/release.yml). Its lines still go in the changelog, and in the list
 // the next major release shows.
-const MAJOR = new Set(["0.99.8"]); // (0.99.8: the call overhaul, the owner, 2026-12-26)
+const MAJOR = new Set(["0.99.8", "1.0.0"]); // (0.99.8: the call overhaul, the owner, 2026-12-26)
 const ALL_ANNOUNCED_TO = "0.99.5";
 
 /** Is `version` one the app announces? */
@@ -752,7 +766,7 @@ export const majorSince = (last, current) => isMajor(current)
   || [...WHATS_NEW.keys(), ...MAJOR].some((v) => isMajor(v) && compareVersions(v, last) > 0 && compareVersions(v, current) <= 0);
 
 /** What is new since `last` up to `current`, newest version first, at most `max` lines. */
-export function whatsNew(last, current, max = 8) {
+export function whatsNew(last, current, max = 12) {
   return [...WHATS_NEW.keys()]
     .filter((v) => compareVersions(v, current) <= 0 && (!last || compareVersions(v, last) > 0))
     .sort((a, b) => compareVersions(b, a))

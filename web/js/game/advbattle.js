@@ -56,6 +56,7 @@ import * as CM from "./advcardmoments.js";
 import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
+import { drySide, isleOf } from "./advboss-isle.js";
 import { FAIR_GAP, warnOf } from "./advfair.js";
 import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
@@ -157,7 +158,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -207,6 +208,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
+  a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
   a.echoes = !!echoes; // (prototype adv_echo_bat: the Echo bat hears the attacks of the card fights too)
@@ -1620,7 +1622,7 @@ function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
 // ---------- the foes being hit ----------
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
-  if (f.leave || dmg <= 0 || (f.hidden && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
+  if (f.leave || dmg <= 0 || ((f.hidden || f.under) && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
   const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
   if (hook) {
     const m = me(a);
@@ -1740,7 +1742,7 @@ export function walkOn(a) {
  * player hasn't walked off; else the one already engaged while it stays near, else the nearest within ENGAGE. */
 function engage(a) {
   const m = me(a);
-  const alive = a.foes.filter((f) => !f.leave && !f.hidden && !f.rising); // (`rising`: a boss still getting up, advboss-moves.js: no card is spent on it yet)
+  const alive = a.foes.filter((f) => !f.leave && !f.hidden && !f.rising && !f.under); // (`under`: the leviathan on its way round its island) (`rising`: a boss still getting up, advboss-moves.js: no card is spent on it yet)
   const mine = a.picked != null ? alive.find((f) => f.id === a.picked) : null;
   if (mine && m && dist(mine, m) < PICK_KEEP) { a.engaged = mine.id; return mine; }
   a.picked = null;
@@ -2172,6 +2174,13 @@ function landsAt(a, m) {
   return foot || { x: j.home.x, y: j.home.y };
 }
 /** No jump of the way begins now: a card or a question is open, a move is being held, aimed, wound up or is just over. */
+/** In a boss's own place the next creature steps in where the last one stood, never outside it: with the boss over deep water no
+ * way led from it to anywhere, and the creature came in at the start of the area, shut out of the fight for good. */
+function cameIn(a, m, stood, e) {
+  const o = isleOf(a), off = o ? Math.hypot((m.x - o.x) / o.rx, (m.y - o.y) / o.ry) > 1.3 : dist(m, stood) > 260; if (!off) return;
+  const f = o && a.foes.find((q) => q.id === a.guardian), to = o ? drySide(f && f.adv) || o : stood, s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, to.x, to.y, { type: m.type, species: m.species }, { from: to }) : null, p = s && dist(s, to) < 80 ? s : to;
+  Object.assign(m, { x: p.x, y: p.y, vx: 0, vy: 0 }); Object.assign(e, { x: p.x, y: p.y });
+}
 const handsFull = (a, m) => !!a.inst.quiz || !!a.inst.aiming || !!m.hold || !!m.charging || m.recover > 0 || m.stun > 0 || !!m.dash || !!a.inst.ctl.me.attack || shielded(a);
 /** The way's own jumps: at a take-off it jumps by itself, the way planned, once a jump may begin and lands well. Can it
  * not, it waits a moment, then goes another way. */
@@ -2637,6 +2646,7 @@ export function step(a, dt) {
   }
   if (inst.route) wayTick(a, h, events);
   if (a.jump && m0 && a.jump.who === m0) m0.air = jumpAir(a.jump); // (prototype adv_jump: in the air, over water too; the battle holds it there)
+  const stood = m0 && a.place && a.place.crossed && a.place.state === "arena" ? { x: m0.x, y: m0.y } : null;
   const ev = noted(a, LB.step(inst, h)).filter((e) => !(a.jump && e.kind === "step" && e.side === "me")); // (its landing is said by jumpTick)
   if (a.jump) jumpTick(a, h, events);
   const taken = BIG - s.hp;
@@ -2661,7 +2671,7 @@ export function step(a, dt) {
     }
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
     if (a.combos && e.kind === "prop-break") CO.onBreak(a, e, events);
-    if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
+    if (e.kind === "swap" && e.side === "me") { const m1 = me(a); if (m1 && stood) cameIn(a, m1, stood, e); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
     events.push(e);
   }
@@ -2840,7 +2850,7 @@ function foeView(a, f) {
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act };
-  if (w) out.fin = w; if (coat) out.coat = coat; if (f.dazed) out.dazed = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
+  if (w) out.fin = w; if (coat) out.coat = coat; if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
 export function view(a) {

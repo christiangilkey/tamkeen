@@ -7,7 +7,7 @@
 // (adventure-big-art-brief.md in the notes, "World"). With reduced motion asked for nothing blinks, drifts or runs: each
 // thing has one still look.
 import { calm } from "./daylight-ui.js";
-import { nowFor, pieceOf } from "./newprops.js";
+import { nowFor, pieceOf, rockOf } from "./newprops.js";
 import { drawTell, drawTells, wobbleOf, FAR } from "./advworldtells.js";
 import { NEED } from "./advsecrets2.js";
 import { onlyThere } from "./advboss-moves.js";
@@ -148,6 +148,7 @@ export const DRAW2 = {
     const x = Math.round(t.x), y = Math.round(t.y);
     if (t.by === "tree" && pieceOf("tree_round")) { const i = want(pieceOf("tree_round").file); if (i) g.drawImage(i, x - (i.width >> 1), y - i.height + 2); } // (prototype new_ground; its shadow is in it)
     else if (t.by === "tree") { const i = want("battle/terrain/prop_tree_round.png"); shadow(g, x, y - 2, 14, 4); if (i) g.drawImage(i, 0, 0, 48, 64, x - 24, y - 62, 48, 64); else { g.fillStyle = C.leafLo; g.fillRect(x - 14, y - 44, 28, 26); g.fillStyle = C.woodDark; g.fillRect(x - 3, y - 18, 6, 18); } }
+    else if (t.by === "stone" && rockOf("rock_big")) { const i = want(rockOf("rock_big").file); shadow(g, x, y - 1, 13); if (i) g.drawImage(i, x - (i.width >> 1), y + 1 - i.height); }
     else if (t.by === "stone") { const i = want("battle/terrain/prop_boulder.png"); shadow(g, x, y - 1, 8); if (i) g.drawImage(i, 0, 0, 16, 16, x - 12, y - 22, 24, 24); else { g.fillStyle = C.stone; g.fillRect(x - 9, y - 14, 18, 14); } }
     else { const i = want("battle/terrain/decal_flowers.png"); for (let k = 0; k < 3; k++) { if (i) g.drawImage(i, k * 16, 0, 16, 16, x - 22 + k * 14, y - 12 - (k % 2) * 5, 16, 16); else { g.fillStyle = C.pink; g.fillRect(x - 14 + k * 12, y - 8, 4, 4); } } }
   } },
@@ -190,8 +191,9 @@ export const DRAW2 = {
     else { g.fillStyle = C.stone; g.fillRect(x - 6, y - 26, 12, 26); }
   } },
   worn_ring: { layer: "things", draw(g, t, now, want) {
-    const x = Math.round(t.x), y = Math.round(t.y), img = want("battle/terrain/prop_boulder_mossy.png");
+    const x = Math.round(t.x), y = Math.round(t.y), rock = rockOf("rock_big"), img = want(rock ? rock.file : "battle/terrain/prop_boulder_mossy.png");
     shadow(g, x, y, 11);
+    if (rock) { if (img) g.drawImage(img, x - (img.width >> 1), y + 2 - img.height); return; } // (prototype new_ground: the approved rock, at its own size)
     if (img) g.drawImage(img, 0, 0, 16, 16, x - 14, y - 25, 28, 28); else { g.fillStyle = C.stoneDark; g.fillRect(x - 9, y - 20, 18, 20); }
   } },
   bud: { layer: "things", draw(g, t) { // shut; its petals a step wider at each of four stages; open, they lie flat round the satchel
@@ -333,4 +335,4 @@ export function dots(adv, me) {
 /** The pictures these ask for, so the arena waits for them with the rest (adventure-draw.js). */
 export const FILES = ["muffle/shorefisher.png", "muffle/tailor.png", "cove/gull.png", "battle/terrain/prop_tree_round.png", "battle/terrain/prop_boulder.png", "battle/terrain/prop_boulder_mossy.png", "battle/terrain/decal_flowers.png", "battle/terrain/prop_stall_cloth.png", "adventure/things/echo_statue.png", "adventure/things/door_sealed.png", "adventure/things/chain_lantern.png"];
 /** Those asked for now: with prototype new_ground the new tree and stall in place of today's. */
-export const filesNow = () => FILES.flatMap(nowFor);
+export const filesNow = () => FILES.flatMap(nowFor).concat(rockOf("rock_big") ? rockOf("rock_big").file : []);

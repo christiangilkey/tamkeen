@@ -27,7 +27,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 /** newArea's option -> the switch that decides it in the real game. */
 export const AREA_SWITCHES = {
   v2: "battle_moves_v2", breakProps: "breakable_props", target: "adventure_target", finds: "adv_finds", focus: "pve_focus",
-  cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors", walkStairs: "walk_stairs",
+  cardMode: "adv_cards", jump: "adv_jump", roles: "adv_foe_roles", high: "adv_high_ground", floors: "adv_floors", walkStairs: "walk_stairs", isle: "adv_leviathan_island",
   keep: "adv_progress", moments: "adv_starts",
   big: "adv_big_areas", secrets2: "adv_secrets_new", shops: "adv_shops",
   finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups", cardMoments: "adv_card_moments",
@@ -39,6 +39,7 @@ let pub;
 /** The switches as the published branch has them, {id: released}; null when git or that branch cannot be read (then
  * this checkout's own file is all there is to go by). */
 export function published() {
+  if (globalThis.SWITCHES_AS_SET) return null; // (a test that sets the switches itself: tests/js/fixtures/before-new-year.mjs)
   if (pub !== undefined) return pub;
   pub = null;
   try {

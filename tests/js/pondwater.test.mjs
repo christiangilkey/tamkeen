@@ -1,5 +1,6 @@
 // Fishing in Adventure's new look (prototype fish_new_look, pondwater.js; the owner, 2026-12-28: "The water and tiles and
 // assets should be reflected in the fishing game as well"): Lantern bay first, only the picture.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,7 +19,7 @@ const on = (f) => { const p = PROTOTYPES.fish_new_look, was = p.released; p.rele
 const pen = () => ({ globalAlpha: 1, fillStyle: "", px: [], fillRect(x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px.push([x + i, y + j, this.fillStyle, this.globalAlpha]); } });
 
 test("a hidden switch of its own; off, or at another spot, the pond is drawn as it was", () => {
-  assert.equal(PROTOTYPES.fish_new_look.released, false);
+  assert.equal(ON.fish_new_look, true);
   assert.equal(pondLook("tide", spotMap("tide"), SPOTS.tide), null);
   on(() => { assert.ok(newLookAt("tide")); for (const id of Object.keys(SPOTS)) if (id !== "tide") assert.equal(pondLook(id, spotMap(id), SPOTS[id]), null, id); });
   const scene = src("pondscene-ui.js"), pond = src("fishing-ui.js");

@@ -1,6 +1,7 @@
 // The Creatures page, alive (web/js/game/creatureplaces.js, creatures-lively.js; prototype "creatures_lively"):
 // each creature is seen through a window onto its own element's land. With the prototype off the page is as it was;
 // nothing here is saved, paid or ranked, and a creature is never cut off by its window.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -22,7 +23,7 @@ const PAGES = [[147, 106], [135, 106], [206, 107]];
 const HATCH_AT = STAGES.find((s) => s.id === "hatchling").from;
 
 test("the prototype is hidden, and every element has a land of its own", () => {
-  assert.equal(PROTOTYPES.creatures_lively.released, false);
+  assert.equal(ON.creatures_lively, true);
   assert.equal(feature("creatures_lively"), false);
   assert.deepEqual(Object.keys(PLACE).sort(), [...ELEMENTS].sort());
   assert.equal(new Set(Object.values(PLACE)).size, ELEMENTS.length, "no two elements share a land");

@@ -1,6 +1,7 @@
 // An attack's card as a magic papyrus card (prototype "papyrus_cards"; web/js/game/papyruscard.js): the show's times and
 // shapes, that it is the same whatever the mark, that the fight's own timing is untouched, and that the Vocab screen's
 // reviewer isn't.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -41,7 +42,7 @@ const card = () => ({ classList: { add() {}, remove() {} } });
 const settled = async (p) => { let done = false; p.then(() => { done = true; }); await new Promise((r) => setImmediate(r)); return done; };
 
 test("the switch is off, and without it a battle makes no show and no look", () => {
-  assert.equal(PROTOTYPES.papyrus_cards.released, false);
+  assert.equal(ON.papyrus_cards, true);
   assert.match(LIVE, /const SHOWS = feature\("papyrus_cards"\) && \(CARDS \|\| ADV\) \? newCardShow\(/);
   assert.match(CARD, /look: feature\("papyrus_cards"\) \? "papyrus" : "",/);
   assert.equal(cardShow(), null);

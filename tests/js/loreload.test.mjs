@@ -1,6 +1,7 @@
 // The lore loading screen (prototype lore_loading, web/js/game/loreload.js): the owner's eight lines, kept as he
 // wrote them, short enough for one line of a phone, in every app language; picked at random, never twice running;
 // switched off (the prototype off, or no page) it does nothing at all.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1,6 +1,7 @@
 // The Muffles (prototype "habitat_room", web/js/game/muffles.js; art tools/game_art/muffles.py): the village's folk, and
 // the owner's rule for what they say: "every word they say will only show as random symbols unless the user knows that
 // word, once a user knows that word it will show in the speech bubble of the message".
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";

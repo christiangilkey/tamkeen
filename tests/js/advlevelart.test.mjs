@@ -1,6 +1,7 @@
 // The new art of ten Adventure levels (prototype adv_level_art; the owner, 2026-12-24: "get the art made for all these
 // different levels that we have"): the rows marked `soon` in advareas.js show with the switch on, and only then.
 // (The pictures' own gate: artgate.test.mjs.)
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -23,7 +24,7 @@ const area = (id, seed, o = {}) => AB.newArea({ area: id, team: fighters(null, w
   run: { v: 1, seed, level: 1, area: id, seen: [id], cleared: 0, minutes: 0, letters: 0, items: {}, relic: null, cards: 0, beaten: {}, hp: [], loop: seed % 3 } });
 
 test("a hidden switch, handed to the area it starts", () => {
-  assert.equal(PROTOTYPES.adv_level_art.released, false);
+  assert.equal(ON.adv_level_art, true);
   assert.match(src("adventure-ui.js"), /levelArt: feature\("adv_level_art"\)/);
   assert.match(src("advbattle.js"), /levelArt = false\b[^{}]*?\} = \{\}\)/);
 });

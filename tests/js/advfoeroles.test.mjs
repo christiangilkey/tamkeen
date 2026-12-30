@@ -8,6 +8,7 @@
 // rebalanced moves and the card fights among them), and the attacks are counted as normal taps (tap-hits.mjs). The
 // first tuning was checked by the old rules, where one attack was about three times a tap: "3 attacks" took 8 to 12
 // taps in the app. tests/js/advrealrules.test.mjs fails if these rules and the game's own start drift apart.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as F from "../../web/js/game/advfoes.js";

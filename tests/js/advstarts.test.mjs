@@ -1,6 +1,7 @@
 // Where an Adventure run starts (prototype "adv_starts"; the owner, 2026-12-23: "We should also have some variety in
 // starting stages too, not the same on every time, we should create more"). The rule is advstarts.js, which has no
 // screen code; the screen's use of it (adventure-ui.js) is read as source, as the other Adventure screen tests do.
+import { ON as LIVE } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -22,7 +23,7 @@ const seq = (rand, open, n, fresh = false) => { const out = []; let last = null;
 
 test("the switch is hidden, and names the owner's words", () => {
   const row = PROTOTYPES.adv_starts;
-  assert.ok(row && row.released === false);
+  assert.ok(row && LIVE.adv_starts);
   assert.match(row.name, /not the same on every time/);
 });
 

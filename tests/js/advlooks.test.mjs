@@ -1,5 +1,6 @@
 // Every look an Adventure area has comes up (prototype adv_looks). A run's area seeds are always a multiple of 8, so an
 // area with two looks only ever wore the first one. Off, that stays exactly as it was.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -18,7 +19,7 @@ const runSeeds = (n) => { const out = []; for (let s = 1; s <= n; s++) for (let 
 const TWO = Object.keys(AR.AREAS).filter((id) => day(id).length === 2);
 
 test("off for players: the look is picked as it always was, the first of two every time", () => {
-  assert.equal(PROTOTYPES.adv_looks.released, false);
+  assert.equal(ON.adv_looks, true);
   assert.equal(realRules().looks, false);
   assert.ok(TWO.includes("shore") && TWO.includes("willow"));
   const seeds = runSeeds(50);

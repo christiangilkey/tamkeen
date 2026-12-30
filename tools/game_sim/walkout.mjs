@@ -4,6 +4,7 @@
 // at the moment each lands (a rolling ring too: through its gap, inside it or past its end). Were they struck?
 // Used by tests/js/advwalkout.test.mjs and by boss-floor.mjs (the audit's table). No screen code.
 import * as AB from "../../web/js/game/advbattle.js";
+import * as PL from "../../web/js/game/bossplaces.js";
 import { HIT_UP, WAVE_S, inside } from "../../web/js/game/crowdbattle.js";
 import * as LB from "../../web/js/game/livebattle.js";
 import { inShape } from "../../web/js/game/advhazards.js";
@@ -98,5 +99,10 @@ export function guardian(a) {
   AB.openSeal(a, w.id);
   for (let i = 0; i < 60 && a.phase === "explore"; i++) AB.sealAnswer(a, { remembered: i % 2 === 0, redo: false, correct: true, ms: 2000, uid: "c" + i }, 1e6 + i * 7000);
   AB.closeSeal(a);
+  if (a.place) { // (adv_boss_places: the way in opens and waits, and he is met in his own place)
+    for (let k = 0; k < 300 && (a.place.state === "armed" || (a.place.state === "open" && !a.place.ready)); k++) AB.step(a, 1 / 30);
+    if (a.place.state === "open") PL.stepIn(a, []);
+    for (let k = 0; k < 900 && (PL.holding(a) || !a.foes.some((f) => f.guardian)); k++) AB.step(a, 1 / 30); // (the walk in: the world stands still)
+  }
   return a.foes.find((f) => f.guardian);
 }

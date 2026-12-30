@@ -1,6 +1,7 @@
 // Hints for the bosses (prototype boss_hints; the owner, 2026-12-29: "so that way you're not just totally lost"). The two
 // fights are played in the real engine: by somebody lost, who must be helped, and by somebody who does it right, who must
 // be left alone. What the lines say is checked against what the fight does.
+import { ON } from "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { AB, AREA, DT, assert, blow, blows, helped, near, open, place, play } from "./bosshints-kit.mjs";
@@ -13,7 +14,7 @@ import { WORLD_WORDS } from "../../web/js/game/advworldwords.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 test("off for everybody until the owner says so; every row whole, short, with no long dash, and kept in the save", () => {
-  assert.equal(PROTOTYPES.boss_hints.released, false);
+  assert.equal(ON.boss_hints, true);
   for (const [boss, H] of Object.entries(HINTS)) {
     assert.ok(HINT_IDS.includes(boss)); assert.ok(H.mini || (WORLD_WORDS[H.word] && H.rumour.length <= 80 && !/[\u2013\u2014]/.test(H.rumour)), boss); assert.equal(H.steps.length, 3); assert.equal(!!H.steps2, !!H.turn); if (H.steps2) assert.equal(H.steps2.length, 3);
     for (const k of KEYS) {

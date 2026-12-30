@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Créatures redessinées d'après le folklore dont elles viennent (les infos sur chacune sont dans sa fiche).
+5388aac0	Onglet Contenu bien plus joli.
+05a0f7f2	Système de combat entièrement refait.
+0ccc221e	Les notes de grammaire des cartes se remplissent toutes seules et sont bien meilleures (on peut les ajouter aux anciennes cartes par groupes).
+25492b51	La fenêtre d'un mot a une partie pour demander à l'IA quand tu veux plus d'explications (clé API nécessaire).
+251cec18	Un vrai jeu principal complet, avec 12 boss uniques aux mécaniques toutes différentes, 8 mini-boss et des tonnes de nouveaux ennemis.
+ac1c350f	Les 10 zones entièrement refaites et 2 nouvelles zones.
+10b4b0d2	Une montagne de nouvelles textures.
+b394e063	Écran pour continuer à jouer refait, pour quand tu n'as plus de cartes.
+b7686456	Diverses corrections dans le design des menus.
+39399271	L'onglet Conversation a été énormément remanié (à essayer, c'est dingue).
+6ea0ca5a	Un million de bugs corrigés.

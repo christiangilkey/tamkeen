@@ -1,6 +1,7 @@
 // A player with no jump (prototype adv_jump off, as it is today) must have a fair way out of every attack of the new
 // bosses and mini bosses. Tried in the real engine, on its own ground, with its own creatures' walking: the player stands
 // somewhere about the foe, a warning shows, they stand still 0.3 s, then walk the shortest way out. How many are struck?
+import "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";

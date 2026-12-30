@@ -133,6 +133,8 @@ const spellingOnly = (line) => /alternative|misspelling|obsolete|archaic|dated|s
 
 /** Which entry the card is about: {pick} or {choices: [...]} (different words that fit equally), or {}. */
 export function choose(list, card) {
+  // (大 "big" is listed as short for 大學 too: a longer word is only meant when the card's meaning is that word's)
+  list = list.filter((x) => !/^short for /.test(x.line || "") || fit(card.meaning, x.entry) > 0);
   const real = list.filter((x) => !spellingOnly(x.line));
   let all = real.length ? real : list;
   // Arabic written with its vowels is that very word (كِتَاب, not كُتَّاب); a dialect's twin gives way to the standard word,

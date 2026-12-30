@@ -1,5 +1,6 @@
 // Practice cards in the games (prototype practice_cards; the owner, 2026-12-29): with nothing due, learned words come as
 // the same flashcards, play the game as any card, and change nothing in the schedule (review/keepgoing.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,7 +18,7 @@ const words = (...ids) => ids.map(word);
 const logOf = (o) => Object.fromEntries(Object.entries(o).map(([uid, days], i) => [uid, days.map((d) => [Date.now() - d * DAY - 1000 * (50 - i), 3, today - d, 3000])]));
 const cardsOf = (log) => states(log);
 
-test("hidden from everyone but the owner", () => { assert.equal(PROTOTYPES.practice_cards.released, false); });
+test("hidden from everyone but the owner", () => { assert.equal(ON.practice_cards, true); });
 
 test("every word once before any again, long unseen first, today's cards last", () => {
   const list = words("today", "old", "fresh"), log = logOf({ today: [9, 5, 0], old: [90, 60], fresh: [9, 5, 1] }), cards = cardsOf(log);

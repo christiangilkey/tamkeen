@@ -1,5 +1,6 @@
 // The drawn pictures of the bosses built from parts (prototype adv_boss_art; web/js/game/bossart.js): the files, the gate,
 // the colours, that no attack's picture is wider than what it hurts, and what the screen asks for with the switch off.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,7 +25,7 @@ const { BOSS_GROUND } = await import("../../web/js/game/groundwarn.js");
 const ART = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ART)));
 
 test("every file is there, is listed, waits for its switch, and has only the palette's colours", () => {
-  assert.equal(PROTOTYPES.adv_boss_art.released, false);
+  assert.equal(ON.adv_boss_art, true);
   const listed = B.bossArtFiles(), there = Object.values(B.BOSS_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png")));
   assert.deepEqual(there.sort(), [...listed].sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));

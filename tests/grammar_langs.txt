@@ -50,6 +50,9 @@ ko
 춥다=cold > Adjective: changes to 추워 • Polite form: 추워요 • Before a noun: 추운 • Past: 추웠어요
 아니다=to not be > Adjective • Polite form: 아니에요 • Before a noun: 아닌 • Past: 아니었어요
 zh
+大=big > nothing
+白=white > nothing
+中=middle > nothing
 书=book > Noun • Measure word: 本, 部
 公司=company > Noun • Measure word: 個／个, 家
 见面=to meet > Verb • Splits up: 见 … 面

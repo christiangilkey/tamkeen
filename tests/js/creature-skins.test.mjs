@@ -1,5 +1,6 @@
 // The skins on the creatures drawn afresh (web/js/game/skins.js; what they are painted by: tools/game_art/skinmap.py).
 // Every skin, creature, age and action from the real pictures, composed by render.js on a small canvas (minicanvas.mjs).
+import "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

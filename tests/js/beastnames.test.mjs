@@ -1,6 +1,7 @@
 // Creature names from real folklore (web/js/game/beastnames.js; prototype "creature_names_new"): only what is shown
 // changes. With the prototype off every name is as it was; ids, saves, sync and what friends receive never see a
 // name; a name a player gave their own creature always comes first.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ const latin = (s) => /^[\p{Script=Latin}\p{M} '’-]+$/u.test(s);
 
 test("the prototype is hidden, and with it off every name is exactly as it was", () => {
   proto(false);
-  assert.equal(PROTOTYPES.creature_names_new.released, false);
+  assert.equal(ON.creature_names_new, true);
   assert.equal(feature("creature_names_new"), false);
   assert.equal(namesNew(), false);
   for (const b of BEASTS) {

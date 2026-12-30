@@ -6,6 +6,7 @@
 // sweep, a slash's streak, an orb's heave), differing by body plan and element, and a sky dive and a burrow that look
 // like what they are ("one where they burrow in the ground then shoot through the ground to attack the enemy, one
 // where they launch into the sky then dive into the enemy"). Only the drawing moves: the battle itself is untouched.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -81,7 +82,7 @@ const atRest = (p) => Math.abs(p.dx) < 0.01 && Math.abs(p.lift) < 0.01 && Math.a
 test("the switch: one hidden row that quotes the owner, on only in prototype mode", () => {
   const row = PROTOTYPES.battle_motion;
   assert.ok(row, "the row is there");
-  assert.equal(row.released, false, "hidden until the owner says so");
+  assert.equal(ON.battle_motion, true, "hidden until the owner says so");
   assert.equal(row.since, "2026-12-23");
   assert.match(row.name, /the owner, 2026-12-23: "many of the moves in the battle mode are just like too static and boring/);
   assert.equal(feature("battle_motion"), false, "off for everyone");

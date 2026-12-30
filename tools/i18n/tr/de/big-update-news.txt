@@ -1,0 +1,13 @@
+# What's new in the New Year update, the owner's twelve lines (2026-12-29)
+4b9f0551	Überarbeitete Kreaturen nach der Folklore, aus der sie stammen (Infos zu jeder findest du in ihrer Karte).
+5388aac0	Der Tab „Inhalte“ sieht viel schöner aus.
+05a0f7f2	Komplett neu gebautes Kampfsystem.
+0ccc221e	Grammatiknotizen auf Karten füllen sich von selbst aus und sind deutlich besser (alte Karten können sie gruppenweise bekommen).
+25492b51	Im Popup gibt es einen Bereich „KI fragen“, wenn du es genauer wissen willst (API-Schlüssel nötig).
+251cec18	Ein echtes, fertig gebautes Hauptspiel mit 12 einzigartigen Bossen, alle mit eigener Mechanik, 8 Minibossen und jeder Menge neuer Gegner.
+ac1c350f	Alle 10 Gebiete komplett neu gemacht und 2 neue Gebiete dazu.
+10b4b0d2	Ein Berg neuer Texturen.
+b394e063	Der Bildschirm zum Weiterspielen, wenn dir die Karten ausgehen, ist neu gebaut.
+b7686456	Verschiedene Korrekturen am Design der Menüs.
+39399271	Der Tab „Gespräch“ wurde riesig überarbeitet (unbedingt ausprobieren, der Wahnsinn).
+6ea0ca5a	Eine Million Fehlerbehebungen.

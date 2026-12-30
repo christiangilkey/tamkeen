@@ -6,6 +6,7 @@
 // What it says and when it changes is advprogress.js, which has no screen code: these drive the real engine
 // (advbattle.js) through every thing that takes real cards and read the task after each answer. The parts that need
 // the page (advprogress-ui.js, adventure-ui.js) are read as source, as the other Adventure screen tests do.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -53,7 +54,7 @@ const CHESTS = [
 test("the switch: one hidden row, the owner's words and the date; off for everyone until he says so", () => {
   const row = PROTOTYPES.adv_progress;
   assert.ok(row, "a row in PROTOTYPES");
-  assert.equal(row.released, false);
+  assert.equal(ON.adv_progress, true);
   assert.equal(row.since, "2026-12-23");
   assert.match(row.name, /the owner, 2026-12-23/);
   assert.match(row.name, /If I am doing something, an adventure that requires multiple cards to be answered/);

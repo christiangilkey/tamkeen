@@ -1,6 +1,7 @@
 // Cancelling an attack's card (prototype cancel_card; the owner, 2026-12-25: "there should be a button to allow you to
 // cancel it as well. As in, like, leave the card viewer and go back to moving around and stuff"). The attack doesn't go off
 // and isn't used up, the word isn't marked, and it is no free pause, no shield and no way to look for an easier card.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -34,7 +35,7 @@ const press = (a, id, heavy = false) => { AB.input(a, { attack: id, heavy }); re
 const opened = (ev) => ev.some((e) => e.kind === "card-open");
 
 test("off, and in ranked battles, friends' battles and raids, everything is as before", () => {
-  assert.equal(PROTOTYPES.cancel_card.released, false);
+  assert.equal(ON.cancel_card, true);
   const a = area({}, false), { move } = face(a);
   assert.ok(opened(press(a, move)));
   AB.cardCancel(a);

@@ -1,6 +1,7 @@
 // Slimmer move buttons, and the Jump bar in Adventure (prototype slim_moves; the owner, 2026-12-25: "the buttons on this
 // are too fat, and also the charging bar doesn't fit inside the icons ... a blue bar on the top, which could be a jump
 // button"). With the switch off nothing changes: every new rule waits for the class the switch adds.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,7 +12,7 @@ const css = read("web/css/app.css"), LIVE = read("web/js/game/livebattle-ui.js")
 const from = css.indexOf("slimmer move buttons (prototype slim_moves)"), part = css.slice(from, css.indexOf("the raid boss (friends-game.js;"));
 
 test("it waits for the owner behind its own switch", () => {
-  assert.equal(PROTOTYPES.slim_moves.released, false);
+  assert.equal(ON.slim_moves, true);
   assert.match(LIVE, /const SLIM = SAME \|\| feature\("slim_moves"\);/);
   assert.match(LIVE, /if \(SLIM\) el\.classList\.add\("slim-moves", `charge-\$\{CHARGE_LOOK\}`\);/);
   assert.match(ADV, /const BAR = JUMPS && \(feature\("slim_moves"\) \|\| feature\("battle_same"\)\);/, "the bar only where the jump is");

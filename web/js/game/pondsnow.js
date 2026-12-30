@@ -15,7 +15,7 @@ const PROP = /^battle\/terrain\/prop_(\w+)\.png$/;
 export function snowSpot(spot) {
   const props = spot.props.map((q) => {
     const id = (q.art.match(PROP) || [])[1];
-    return id && SNOWY[id] ? { ...q, art: PROPS[SNOWY[id]].art } : q;
+    return id && SNOWY[id] ? { ...q, art: PROPS[SNOWY[id]].art, was: id } : q;
   });
   return { ...spot, props, flat: (spot.flat || []).filter((q) => !/lily_pads/.test(q.art)) };
 }

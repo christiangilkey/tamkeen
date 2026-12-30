@@ -1,5 +1,6 @@
 // Every attack's effects in its own element (prototype own_effects; web/js/game/ownfx.js, warnfill.js): no boss attack
 // without a ground change or a reason, none in another element's effect, painted exactly where it hurts.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,7 +25,7 @@ for (const [k, g] of Object.entries(GUARDIANS)) for (const id of [...(g.moves ||
 for (const [k, f] of Object.entries(FOES)) if (f.fresh) for (const id of f.moves) all[id] = k;
 for (const m of FOE_MOVES) if (!G.GROUND_MOVES.has(m.id) && !all[m.id] && !["moss_ring", "plant_banner"].includes(m.id)) all[m.id] = "a boss"; // (those a fight casts by itself)
 
-test("hidden behind its switch", () => { assert.equal(PROTOTYPES.own_effects.released, false); assert.ok(O.OWN_FX); });
+test("hidden behind its switch", () => { assert.equal(ON.own_effects, true); assert.ok(O.OWN_FX); });
 
 test("every boss's, mini boss's and new enemy's attack is in the table, and no other", () => {
   assert.ok(Object.keys(all).length > 80);

@@ -1,6 +1,7 @@
 // The Ifrit put out and the leviathan on its back (web/js/game/advboss-dress.js; pictures of 2026-12-25, boss/ifrit/out.png
 // and boss/tide_leviathan/stranded.png): which frame shows when, that beaten they stay down, and that until the picture
 // is there (its switch off, or still loading) the old stand-in shows.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

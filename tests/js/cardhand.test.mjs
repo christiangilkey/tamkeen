@@ -1,5 +1,6 @@
 // The four moves as a hand of cards (prototype cards_hand; web/js/game/cardhand.js, app.css "a hand of cards"): every tap
 // plays the card under the finger and only that one, once; two thumbs; hold, flick and slide; sizes; hidden.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -86,7 +87,7 @@ test("less movement: the cards change in place; right to left the fan leans the 
 });
 
 test("hidden: only with its own switch and papyrus_cards, and each rule needs its class", () => {
-  assert.equal(PROTOTYPES.cards_hand.released, false);
+  assert.equal(ON.cards_hand, true);
   assert.match(LIVE, /const HAND = feature\("cards_hand"\) && feature\("papyrus_cards"\) &&/);
   for (const line of PART.split("\n").filter((l) => /^[.h][^{]*\{/.test(l))) assert.match(line, /cards-hand|\.lh-|\.pc-/, line.slice(0, 80));
 });

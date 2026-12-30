@@ -1,6 +1,7 @@
 // Adventure's free attacks and finishing moves (prototype "adv_finishers", the owner 2026-12-23: "one card per attack
 // feels like too much ... once they get low enough, then you should be able to do like a finishing move on them, and
 // that maybe that will take a card"; web/js/game/advcombat.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -43,7 +44,7 @@ const hold = (a) => () => { for (const f of a.foes) f.nextAt = 1e9; };
 const wear = (a, f, ev = []) => { AB.hurtFoe(a, f, 1e9, ev); return ev; };
 
 test("the switch is off for everyone; off, an attack opens a card and nothing of this shows", () => {
-  assert.equal(PROTOTYPES.adv_finishers.released, false);
+  assert.equal(ON.adv_finishers, true);
   assert.equal(realRules().finish, false);
   const a = area({ finish: false });
   const { m, f } = face(a);

@@ -1,6 +1,7 @@
 // Lantern Cove comes alive (prototype "cove_life": game/glyphcove.js CHIMNEYS, SHORE; game/glyphcove-ui.js). The owner's
 // Decision 5, 2026-12-12: all of the "livelier" ideas (decision-pictures/lantern-cove-livelier-ideas.png), the ones that
 // need no new art first: smoke from the chimneys, the boat bobbing with ripples, the waves on the beach.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

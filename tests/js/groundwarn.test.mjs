@@ -1,5 +1,6 @@
 // Attack warnings where the ground reacts (prototype adv_ground_warn; web/js/game/groundwarn.js): painted exactly where the
 // rule strikes, readable, no blinking, hidden behind its switch.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -212,7 +213,7 @@ test("every burst stands with its foot where the attack hurts", () => {
 });
 
 test("hidden: its own switch, its pictures behind the gate, only the 64 colours; switched off, the fight screen never makes it", () => {
-  assert.equal(PROTOTYPES.adv_ground_warn.released, false);
+  assert.equal(ON.adv_ground_warn, true);
   const files = fs.readdirSync(new URL("adventure/warn/", ART)).map((f) => `adventure/warn/${f}`).sort();
   assert.deepEqual(waitingArt().filter((f) => f.startsWith("adventure/warn/")).sort(), files);
   const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set([...gpl, "212,172,106", "133,83,65", "42,106,60", "58,132,67"]); // (the 64 and the 4 shared ones added to them)
