@@ -1339,7 +1339,7 @@ function redraw(a, f) {
  * they stand on the road outside. From now the area is won, whatever happens. False: more of them than the fork has room for
  * (the door screen shows them instead, as it does when an area has no room). */
 export function won(a, doors, sealed, f, events) {
-  const p = a.place, n = doors.length + (sealed ? 1 : 0);
+  const p = a.place, n = a.wagonOn ? 1 : doors.length + (sealed ? 1 : 0);
   a.roadsStanding = { doors, sealed: sealed ? { area: sealed.area, cards: sealed.cards, word: null } : null };
   if (n > p.road.forks.length) { a.roadsLeft = a.roadsStanding; return false; }
   for (const o of a.foes) if (!o.leave) { o.leave = 1e-6; o.act = null; }
@@ -1431,16 +1431,17 @@ export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!
 export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) : 0);
 
 function comeOut(a, api, events) {
-  const p = a.place, doors = p.doors, sealed = p.sealed, n = doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
+  const p = a.place, doors = p.doors, sealed = p.sealed, n = a.wagonOn ? 1 : doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
   gather(a, api, p.later, true); // (all that lies in his room)
   a.foes = []; a.engaged = null; a.picked = null;
   a.hazard = null; // (open air)
   cross(a, down({ x: p.road.land.x, y: p.road.land.y + 6 }, p.yr), api);
   a.things.push({ id: ++a.seq, kind: "road_hole", look: p.row.road.from, ...down(p.road.hole, p.yr) }, { id: ++a.seq, kind: "rest_fire", ...down(p.road.fire, p.yr) });
   if (!a.shop) a.things.push({ id: ++a.seq, kind: "shop_place", look: p.row.road.from, ...down(p.road.shop, p.yr) });
-  doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
-  if (sealed) { const q = at[doors.length]; a.things.push({ id: ++a.seq, kind: "sealed_door", x: q.x, y: q.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label }); }
-  a.roadsUp = doors.length > 0; // (only the sealed door: "Walk on" is offered beside it, as ever)
+  if (a.wagonOn) a.things.push({ id: ++a.seq, kind: "road", wagon: true, x: at[0].x, y: at[0].y, door: { area: (doors[0] || sealed).area }, label: null, open: false }); // (prototype road_fork: one wagon, and the choice comes on the way)
+  else doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false, sign: true }));
+  if (sealed && !a.wagonOn) { const q = at[doors.length]; a.things.push({ id: ++a.seq, kind: "sealed_door", x: q.x, y: q.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label }); }
+  a.roadsUp = doors.length > 0 || !!a.wagonOn; // (only the sealed door: "Walk on" is offered beside it, as ever)
   events.push({ kind: "place-road", boss: p.boss, count: n, x: at[0].x, y: at[0].y });
 }
 

@@ -93,12 +93,14 @@ export function areaDone(run, r, now = Date.now()) {
   run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
   const tier = (AREAS[run.area] || {}).tier;
   if (run.area === "archive" || tier === 5) { run.stage = "over"; run.won = true; return run; }
+  delete run.fogged;
   run.stage = "doors";
   return run;
 }
 /** Through a door into `area` (a hidden place keeps the tier: it isn't counted as an area). */
-export function enterArea(run, area, { sealed = false } = {}) {
+export function enterArea(run, area, { sealed = false, fogged = false } = {}) {
   if (!AREAS[area]) return run;
+  delete run.fogged; if (fogged) run.fogged = true; // (prototype road_fork: the road under fog keeps its word, a harder guardian and one more big chest)
   run.area = area;
   if (!run.seen.includes(area)) run.seen.push(area);
   if (sealed) run.sealedShown = true;
@@ -127,6 +129,7 @@ export function cleanRun(v) {
     relic: RELIC_IDS.includes(v.relic) ? v.relic : null, cards: count(v.cards), beaten,
     hp: Array.isArray(v.hp) ? v.hp.slice(0, 6).map((x) => Math.max(0, Math.min(1, Number(x) || 0))) : [],
     loop: Math.min(9, count(v.loop)), sealedShown: !!v.sealedShown, stage: ["area", "doors", "over"].includes(v.stage) ? v.stage : "doors",
+    ...(v.fogged === true && v.stage === "area" ? { fogged: true } : {}), // (prototype road_fork)
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
     ...(crew.length ? { crew } : {}), ...(crewHome.length ? { crewHome } : {}), // (prototype adv_crew)
     portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)

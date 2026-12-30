@@ -88,6 +88,7 @@ export function chestsFor(a) {
     if (a.rand() >= CHEST_CHANCE[kind]) continue;
     out.push(kind === "cart" ? { kind, cart: a.rand() < CART_BIG ? "big" : "small" } : kind === "cloaked" ? { kind, found: false } : { kind });
   }
+  if (a.run && a.run.fogged) out.push({ kind: "big" }); // (prototype road_fork: the fogged road's one more)
   return out;
 }
 
