@@ -1394,13 +1394,14 @@ export const REACH = { px: 34, keep: 1.6, tall: 84 };
 export const FREE = 70;
 const rooted = (t) => !!(t.secret || t.marks || t.patches || t.crate || t.slab); // (it belongs to the very tiles it lies on)
 /** No find beside a way in (Chris, 2026-12-30: a satchel's button took the place of the way's): a satchel, a chest or a Muffle to be found
- * there lies a few tiles further off. What belongs to its own ground stays: siteFor keeps clear of it. */
+ * there lies a few tiles further off, not on the side one comes from, or there well before it (the boss's worn picture lies there: bosshints.js clueSpot). What belongs to its own ground stays: siteFor keeps clear of it. */
 export function clearFinds(a, way) {
   const own = (t) => t === way || t.kind === "sleeping_boss" || t.kind === "stone_guide" || rooted(t), close = (q) => { const r = reachOf(a, way, q); return r !== null && r < FREE; };
+  const me = a.inst.starts.me, to = Math.atan2(me.y - way.y, me.x - way.x), inFront = (p, far) => dist(p, way) < far && Math.cos(Math.atan2(p.y - way.y, p.x - way.x) - to) > 0.5;
   for (const t of a.things) {
     if (own(t) || !close(t)) continue; let best = null;
-    for (let r = 2; r <= 16 && !best; r++) for (let i = 0; i < 24; i++) {
-      const p = a.ground.safeSpotNear(a.map, t.x + Math.cos(i * 0.2618) * r * T, t.y + Math.sin(i * 0.2618) * r * T, walker, { from: a.inst.starts.me }); if (!p || p.y > a.place.h0 - 24 || dist(p, way) < FREE) continue;
+    for (const far of [1e9, 240, 0]) for (let r = 2; r <= 16 && !best; r++) for (let i = 0; i < 24; i++) {
+      const p = a.ground.safeSpotNear(a.map, t.x + Math.cos(i * 0.2618) * r * T, t.y + Math.sin(i * 0.2618) * r * T, walker, { from: a.inst.starts.me }); if (!p || p.y > a.place.h0 - 24 || dist(p, way) < FREE || inFront(p, far)) continue;
       const w = reachOf(a, way, p); if ((w !== null && w < FREE + 4) || dist(p, a.inst.starts.me) < 60 || a.things.some((o) => o !== t && dist(o, p) < 44) || (Math.abs(p.x - way.x) < 40 && p.y > way.y && p.y < way.y + 130)) continue;
       if (!best || dist(p, t) < dist(best, t)) best = p;
     }

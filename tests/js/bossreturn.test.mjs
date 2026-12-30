@@ -95,7 +95,7 @@ test("called but not met: back beside the open way in, on the same map and on on
     const e = device(g).goOn(), p = e.a.place;
     assert.deepEqual(e.said, afresh ? ["boss"] : [], area); assert.equal(p.state, "open", area); assert.ok(waits(e.a), area);
     if (p.lake) assert.ok(p.lake.rows.flat().every((i) => (e.a.map.advTiles || e.a.map.tiles)[i] === "cooled_crust"), "the bridge lies over the lava");
-    assert.ok(Math.hypot(me(e.a).x - p.mouth.x, me(e.a).y - p.mouth.y) < (p.lake && p.lake.big ? 300 : 140), `${area}: beside it`);
+    const by = p.lake && p.lake.big ? way(e.a) : p.mouth; assert.ok(Math.hypot(me(e.a).x - by.x, me(e.a).y - by.y) < 140, `${area}: beside it`); // (the volcano: at the foot of its bridge, its opening is high above)
     run(e.a, 4); assert.equal(p.state, "open", `${area}: it waits`);
   }
 });
