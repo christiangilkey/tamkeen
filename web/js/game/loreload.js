@@ -120,7 +120,7 @@ function dropCover(softly = false) {
   const c = cover;
   cover = null;
   clearTimeout(c.timer); clearTimeout(c.gone); clearInterval(c.look);
-  if (softly && c.picture) { c.el.style.transition = "opacity .45s"; c.el.style.opacity = "0"; c.el.style.pointerEvents = "none"; setTimeout(() => c.el.remove(), 480); } else c.el.remove();
+  if (softly && c.picture) { c.el.style.transitionDuration = ".45s"; c.el.style.opacity = "0"; c.el.style.pointerEvents = "none"; setTimeout(() => c.el.remove(), 480); } else c.el.remove();
 }
 
 /** Dark at once (so the page underneath never flashes), the line after LORE_DELAY. */
