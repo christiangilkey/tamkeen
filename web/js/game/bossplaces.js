@@ -1179,7 +1179,7 @@ function beginAs(a, boss, api, set) {
     const br = a.walkIn && BR.planBreach(C.court, C.flip); // (prototype walk_in_ways: he goes through the court's wall, bossplace-breach.js)
     if (br && BR.rockOf(br).every(([x, y]) => x > 1 && x < map.cols - 2 && C.kind[y * map.cols + x])) Object.assign(a.place, { breach: br, guide: { from: { x: statue.x, y: statue.y }, to: { x: br.edge, y: BR.CLEFT.foot } } });
     for (const t of a.things) if (t.kind === "stone" && t.slab && t.of === -1) {
-      if (arena.hall) { t.x = at.x + (t.x < statue.x ? -104 : 104); t.y = at.y + (t.y < statue.y ? -60 : 58); } // (in the drawn court they lie outside the carved ring: both can be read)
+      if (arena.hall) { t.x = at.x + (t.x < statue.x ? -116 : 116); t.y = at.y + (t.y < statue.y ? -60 : 58); } // (in the drawn court they lie outside the carved ring: both can be read)
       else { t.x += at.x - statue.x; t.y += at.y - statue.y; }
     }
     Object.assign(statue, at);
