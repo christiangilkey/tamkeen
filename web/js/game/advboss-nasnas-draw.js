@@ -13,6 +13,7 @@ import { HIT_R, HIT_UP } from "./crowdbattle.js";
 import { HALVES } from "./advboss-nasnas.js";
 import { outlineOf } from "./advfloorlight.js";
 import { RIM, rimWatch } from "./darkrim.js";
+import { lowPose } from "./advstun.js";
 import { artPlayer, BOSS_ART, GREY_LIGHTER, hides, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), DIR = BOSS_ART.nasnas.dir, TURN = Math.PI * 2, smooth = (u) => u * u * (3 - 2 * u);
@@ -158,7 +159,9 @@ export function nasnasDress({ ctx, want, base }) {
     frame(f, now) {
       if (!ready()) return base.frame(f, now);
       const s = f.show, T = s.now || 0, calm = wantsCalm(), out = (kind, o = {}) => ({ own: true, name: "nasnas", kind, img: want(file("whole")), size: 128, row: 0, mid: 0, ...o });
-      if (f.leaving) { const g = going(f, now); return g.h < 1 ? out("home", g) : out("scene", { i: g.k }); }
+      if (f.leaving) { const g = going(f, now); return g.h < 1 && !memo(f).low ? out("home", g) : out("scene", { i: memo(f).low ? Math.min(2, g.k) : g.k }); } // (beaten as it crouched there: it only goes on sinking)
+      const low = lowPose("nasnas", f.fin, now, calm); if (f.fin) memo(f).low = f.fin.worn != null;
+      if (low) return s.halves === "whole" || s.halves === "splits" ? out("scene", { i: low.i }) : out("sunk", { i: low.i });
       const k = isFog(f) ? null : sceneFrame(SCENES.nasnas, { came: s.came, now: T }, calm);
       if (k != null) return out("scene", { i: k });
       if (s.halves === "whole" || s.halves === "splits") {
@@ -175,6 +178,9 @@ export function nasnasDress({ ctx, want, base }) {
       const thin = two.v && !f.leaving && covers(cx, cy, fr.kind === "half" ? 44 : 84, two.v) ? 0.7 : 1, dt = now - (m.seeAt ?? now); m.see = calm ? thin : m.see + Math.max(-dt / 500, Math.min(dt / 500, thin - m.see)); m.seeAt = now;
       let tall = CELLS.whole.tall; if (f.leaving && two.v) lamp(two.v, x, y);
       see(m.see, () => {
+        if (fr.kind === "sunk") { // one half alone, out of the picture of the two
+          const fog = isFog(f), by = fog ? 29 : -28; shadow(x, y, 20); ctx.save(); ctx.beginPath(); const X = x - d * by * -1; ctx.rect(d > 0 ? (fog ? X - 80 : X) : (fog ? X : X - 80), y - 140, 80, 160); ctx.clip(); cell("rise", fr.i, X, y, flip); ctx.restore(); tall = 84; return;
+        }
         if (fr.kind === "scene") { shadow(x, y, 34); cell("rise", fr.i, x, y, flip); return; }
         if (fr.kind === "home") { // (they were apart: its other half comes to it, and they go down side by side)
           const e = smooth(fr.h), F = fr.from; shadow(x, y, 24); cell("reed_idle", 0, x - d * F.own * (1 - e), y, flip, { i1: { now, still: calm } });
