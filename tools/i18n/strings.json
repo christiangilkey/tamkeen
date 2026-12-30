@@ -41430,16 +41430,6 @@
   "f": "web/js/game/luck.js"
  },
  {
-  "id": "5dd70799",
-  "k": "An answer given in under a second doesn't roll, so tapping through cards earns nothing.",
-  "f": "web/js/game/luck.js"
- },
- {
-  "id": "a29e3abb",
-  "k": "An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.",
-  "f": "web/js/game/luck.js"
- },
- {
   "id": "b69f5a3a",
   "k": "Every card you remember rolls once for a reward. The rarer it is, the longer it takes to show.",
   "f": "web/js/game/luck.js"

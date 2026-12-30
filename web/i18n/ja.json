@@ -8284,8 +8284,6 @@
 "One of the rarest things to wear, and 50 gems":"とくにレアな身につけるもの1つと、ジェム50個",
 "You have {0} right in a row today. Your next due card rolls at luck {1}.":"今日の連続正解は{0}です。次の復習待ちのカードは、運 {1} で抽選されます。",
 "Luck charm: luck {0} for another {1}.":"ラッキーチャーム：運 {0}、残り {1}。",
-"An answer given in under a second doesn't roll, so tapping through cards earns nothing.":"1秒未満で答えたときは抽選されません。カードを次々とタップするだけでは何ももらえません。",
-"An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.":"{0}秒未満で答えたときは抽選されません。カードを次々とタップするだけでは何ももらえません。",
 "Every card you remember rolls once for a reward. The rarer it is, the longer it takes to show.":"覚えていたカードは、1枚ごとに1回、ごほうびの抽選があります。レアなものほど、結果が出るまでに時間がかかります。",
 "A card that was due today rolls at luck {0}. An extra card (a new word past your day's number, or a word for the second time today) rolls at a quarter.":"今日、復習待ちだったカードは運 {0} で抽選されます。追加のカード（1日の新しい単語の数を超えて学んだ単語、または今日2回目の単語）は、4分の1の運で抽選されます。",
 "Right answers in a row raise your luck: {0}. A wrong answer starts the count again, and so does a new day.":"連続で正解すると運が上がります：{0}。不正解になるか、日付が変わると、最初から数え直しです。",
