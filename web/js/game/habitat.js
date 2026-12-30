@@ -11,7 +11,7 @@
 import { api, h, toast } from "../app.js";
 import { detectLanguage, setLang, studyLanguage } from "../languages.js";
 import { FOLK, knownKeys, lineFor, lineWords, poseOf, readLine } from "./muffles.js";
-import { gaitShown, gaitTick, newGait, stroll, walkFile } from "./mufflewalk.js";
+import { gaitShown, gaitTick, newGait, steadyAt, stroll, walkFile } from "./mufflewalk.js";
 import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
@@ -1062,7 +1062,8 @@ export function habitat() {
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
-        ctx.translate(Math.round(f.x), Math.round(f.y));
+        const at = steadyAt(f.seen, f.x, f.y, { x: outside() && !inHall() ? camX : 0, y: 0 }, walks); // (still in the window while that glides)
+        ctx.translate(at.x, at.y);
         ctx.scale(k * pose.dir * (f.act || f.walk ? 1 : f.dir), k);
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
         const bob = f.act || walks ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
@@ -1214,7 +1215,7 @@ export function habitat() {
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
   // (`life`: Lantern Cove's new folk, only with the prototype "cove_life")
-  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, v: 0, gait: newGait(), rest: 2 + i }));
+  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, v: 0, gait: newGait(), seen: {}, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)

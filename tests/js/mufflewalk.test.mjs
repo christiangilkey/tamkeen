@@ -62,3 +62,16 @@ test("the village and the cove: a stroll with a soft start and stop, never a tin
   assert.ok(fastest <= STROLL.speed && fastest > 10); assert.ok(starts > 4 && starts < 60, String(starts));
   const src = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8"); assert.match(src, /stroll\(f, dt, \{ left \}\);\n\s+gaitTick\(f\.gait/);
 });
+
+test("beside a creature that stands between walls it does not go to and fro", async () => {
+  const CW = await import("../../web/js/game/advcrew.js");
+  const m = { x: 600, y: 500, type: "ember" }, a = { inst: { time: 0 }, run: { crew: ["till", "siraj"], crewHome: [] }, things: [], zones: [], foes: [], calm: true, engaged: null, rand: Math.random, stillFor: 0 };
+  const api = { me: () => m, stand: (x, y) => Math.abs(x - 598) < 7 && Math.abs(y - 502) < 5, level: () => true, blocked: () => false, shielded: () => false, focused: () => false, hurt() {}, rooted: () => false };
+  CW.begin(a, 1, api);
+  const last = a.crew.map(() => 0), back = a.crew.map(() => 0);
+  for (let i = 0; i < 180; i++) {
+    const was = a.crew.map((c) => c.y); a.inst.time += H; CW.tick(a, H, [], api);
+    a.crew.forEach((c, k) => { const s = Math.sign(c.y - was[k]); if (s && last[k] === -s) back[k]++; if (s) last[k] = s; });
+  }
+  assert.ok(Math.max(...back) <= 1, `turned back ${back} times in 3 s`); // (before: nearly every frame)
+});

@@ -328,9 +328,10 @@ function aside(a, c, m, h, api) {
   if (o && !o.hop && o.state === "follow" && dist(o, c) < 26) uy = c.y >= o.y ? 0.8 : -0.8;
   if (!ux && !uy) return;
   for (const [x, y] of [[ux, uy], [0, uy || 0.8], [0, uy ? -uy : -0.8]]) {
+    if (c.went && x * c.went.x + y * c.went.y < 0) continue; // (never back the way it just came: between two walls it went to and fro each frame)
     const p = { x: c.x + x * 70 * h, y: c.y + y * 70 * h };
     if (!api.stand(p.x, p.y) || !api.level(c, p) || dist(p, m) > 70) continue;
-    c.x = p.x; c.y = p.y; c.aside = true; c.go = { x, y };
+    c.x = p.x; c.y = p.y; c.aside = true; c.go = c.went = { x, y };
     return;
   }
 }
@@ -346,7 +347,7 @@ function follow(a, c, m, h, api) {
   c.at = first + i;
   const moving = m.x !== c.mx || m.y !== c.my;
   c.mx = m.x; c.my = m.y;
-  if (moving) c.aside = false;
+  if (moving) { c.aside = false; c.went = null; }
   else if (c.aside) { aside(a, c, m, h, api); return false; } // (it stepped off the trail to be seen: it stays there until the creature walks on)
   const lag = (last - c.at) * STEP + dist(L[i], c) + dist(L[L.length - 1], m);
   if (lag > LOST || dist(c, m) > LOST) { // (left far behind: it comes up at once, out of sight of nothing that matters)
