@@ -37,14 +37,14 @@ export const EXITS = {
  * `across`: how wide the lowest step is drawn, px. */
 EXITS.geode = {
   on: "geodeHall", mark: "geode_stairs", lays: "cave_floor", shape: { wide: 4, half: 32, edges: [0, 17, 34, 48, 62, 74, 83, 94], n: 7, door: 120, flank: 1, narrow: 45, across: 87, there: true },
-  art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [269, 227], stages: ["geode_wall_shut", "geode_wall_1", "geode_wall_2", "geode_wall_3", "geode_wall_open"], apron: { name: "geode_apron", at: [165, 240] } } },
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [269, 227], stages: ["geode_wall_shut", "geode_wall_1", "geode_wall_2", "geode_wall_3", "geode_wall_open"], joins: [{ name: "geode_join_left", at: [122, 0] }, { name: "geode_join_right", at: [378, 0] }], apron: { name: "geode_apron", at: [165, 240] } } },
   look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#f68181", "#ffffff"], drift: ["#fdcbb0", "#8fd3ff"], rises: false, beam: "143, 211, 255", warm: "255, 244, 210", blows: null, glow: [190, 225, 255], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3 },
   sounds: { thud: "ice_thud", last: "break_crystal", roof: "break_stone" },
 };
 /** The Marid's lamp: its mouth is in the back wall, shut by a lid that slides aside; steps up to it, clouds passing outside. */
 EXITS.lamp = {
   on: "lampHall", mark: "lamp_stairs", lays: "temple_floor", shape: { wide: 3, half: 24, edges: [0, 8, 15, 22, 29, 36, 42, 47], n: 7, door: 46, flank: 1, narrow: 33, across: 51, there: true },
-  art: { chunk: "ice_chunk_", hall: { w: 544, h: 104, at: [273, 98], stages: ["lamp_wall_shut", "lamp_wall_1", "lamp_wall_2", "lamp_wall_3", "lamp_wall_open"], layers: [{ file: "adventure/things/lamp_sky.png", at: [250, 6], w: 46, h: 46, wide: 256, slide: 4, under: true }] } },
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 104, at: [273, 98], stages: ["lamp_wall_shut", "lamp_wall_1", "lamp_wall_2", "lamp_wall_3", "lamp_wall_open"], joins: [{ name: "lamp_rib", at: [137, 0] }, { name: "lamp_rib", at: [393, 0] }], layers: [{ file: "adventure/things/lamp_sky.png", at: [250, 6], w: 46, h: 46, wide: 256, slide: 4, under: true }] } },
   look: { spray: ["#f9c22b", "#e6904e", "#cd683d"], drift: ["#fbff86", "#fbb954"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [255, 225, 170], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3, clean: true },
   sounds: { thud: "lava_thud", last: "lava_thud", roof: "lucky" },
 };

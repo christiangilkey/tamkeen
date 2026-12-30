@@ -58,6 +58,9 @@ import * as BR from "./bossplace-breach.js";
 const T = 16;
 /** The entrance, in seconds: when each part begins. `drop`: the creature is in the boss's room from here on. */
 export const ENTER = { crack: 0, fall: 1.1, drop: 1.6, land: 2.0, end: 3.0 };
+/** When the entrance is over. Before a back wall that is the way out it takes a little longer: once the dark has lifted, the picture
+ * goes up to the wall, shut, and comes back (bossplace-stair.js hallEye). */
+const enterEnd = (a, p) => ENTER.end + (p.arena.hall && !a.stillPicture ? ICE.HALL_LOOK : 0);
 /** Going down the Mumbler's stair: when the names are heard again, each time louder (s). */
 export const MURMURS = [0.3, 0.75, 1.15];
 /** Climbing out: the picture goes dark, the creature is on the road at `mid`, and it comes back. */
@@ -1451,7 +1454,7 @@ export function tick(a, h, events, api) {
   if (p.state === "enter") {
     if (p.grabs && !p.skip && (p.g || 0) < GRAB.ends) { p.g = (p.g || 0) + h; if (p.g >= GRAB.ends) p.t = GRAB.on; return true; }
     const was = p.t, tide = !!p.path, late = tide ? SLIDE.more : 0;
-    p.t = p.skip ? ENTER.end : p.t + h;
+    p.t = p.skip ? enterEnd(a, p) : p.t + h;
     if (tide) { p.o = (p.o || 0) + h; if (ebb(a)) events.push(repaint(m)); }
     if (p.hop && !p.down) { const k = clamp01((p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go)); m.x = p.hop.x + (p.mouth.x - p.hop.x) * k; m.y = p.hop.y + (p.mouth.y - p.hop.y) * k; if (Math.abs(p.mouth.x - p.hop.x) > 2) m.face = p.mouth.x < p.hop.x ? -1 : 1; } // (over the hole, and only then down)
     if (p.line && !p.down && !p.walks) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
@@ -1466,7 +1469,7 @@ export function tick(a, h, events, api) {
     if (p.hail && p.t >= (p.art && p.row.wakes ? ENTER.end : p.row.hail)) { events.push(...p.hail); p.hail = null; }
     if (p.down && p.row.arena.stir) { const f = a.foes.find((q) => q.id === a.guardian); if (f && f.show) p.row.arena.stir(f.show, clamp01((p.t - ENTER.land) / (p.row.hail + 0.2 - ENTER.land)), f, (p.arena.heaps || []).map((q) => down(q, p.ya))); }
     if (p.arena.rubs && p.t >= ENTER.land + 0.35 && rub(a, 1)) events.push(repaint(m));
-    if (p.t < ENTER.end) return true;
+    if (p.t < enterEnd(a, p)) return true;
     if (closeBehind(a)) events.push(repaint(m));
     p.fightAt = a.inst.time;
     p.state = "arena"; a.popUntil = 0;

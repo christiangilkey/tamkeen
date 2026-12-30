@@ -5,12 +5,12 @@
 //
 //   hall: { w, h, at: [x, y], stages, apron, layers }   all pictures but the apron on one canvas of w x h; `at`: the spot on it that
 //           lies on the foot of the steps; `stages`: shut, one or more on the way, open; `apron`: {name, at} the ground before it,
-//           on the same canvas; `layers`: what moves over it or behind it (wall-layers.js), once it is open
+//           on the same canvas; `joins`: [{name, at}], uprights that stand over the seams between a wall's pieces; `layers`: what moves over it or behind it (wall-layers.js), once it is open
 import { RISES, stageAt } from "./bossplace-stair.js";
 import { drawLayers } from "./wall-layers.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
-export const hallFiles = (H) => [...H.stages, ...(H.apron ? [H.apron.name] : [])].map(fileOf).concat((H.layers || []).map((l) => l.file));
+export const hallFiles = (H) => [...H.stages, ...(H.apron ? [H.apron.name] : []), ...(H.joins || []).map((j) => j.name)].map(fileOf).concat((H.layers || []).map((l) => l.file));
 /** Which of `n` pictures the wall shows at `t` seconds of the scene: 0 shut .. n - 1 open. */
 export function stageOf(n, t) { let k = 0; while (k < n - 1 && t >= stageAt(k + 1, n - 1)) k++; return k; }
 /** `hall`: {x, y} on the ground; `s`: the staircase (view().adv.place.stair) or null while the wall is shut. */
@@ -20,6 +20,7 @@ export function drawHall(g, H, hall, s, now, want, { still = false, view = null 
   const all = H.stages.map(img), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
   if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   if (i) g.drawImage(i, x + jolt, y);
+  for (const j of H.joins || []) { const q = img(j.name); if (q) g.drawImage(q, x + j.at[0], y + j.at[1]); }
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
   if (whole) drawLayers(g, H.layers, x, y, now, want, { still, view });
 }

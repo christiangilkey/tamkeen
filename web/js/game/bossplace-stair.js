@@ -131,9 +131,11 @@ export function climbAt(s, from, t) {
   const k = clamp01(t / LIGHT.walks), to = s.top - 26;
   return { x: from.x, y: from.y + (to - from.y) * k };
 }
+/** Seconds the picture takes to show the shut wall, there and back. */
+export const HALL_LOOK = 1.3;
 /** What it keeps to as a boss is named before a wall that is the way out: up to the wall and back to the creature, `u` 0 .. 1. */
 export function hallEye(hall, me, u) {
-  const k = Math.min(1, Math.max(0, Math.min(u, 1 - u)) * 3), e = k * k * (3 - 2 * k), to = { x: hall.x, y: hall.y - 70 };
+  const k = Math.min(1, Math.max(0, Math.min(u, 1 - u)) * 3), e = k * k * (3 - 2 * k), to = { x: hall.x, y: hall.y - Math.min(70, (EXITS[hall.look] ? EXITS[hall.look].art.hall.h : 240) / 2 - 10) };
   return { x: me.x + (to.x - me.x) * e, y: me.y + (to.y - me.y) * e };
 }
 /** What it keeps to in the quiet moment after the last blow: over to where he falls, and there until he is down. `f`: {x, y, t}. */
