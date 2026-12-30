@@ -55,10 +55,10 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
   const lay = () => {
     const actions = el.querySelector(".rv-actions"), wrap = card.offsetParent, stage = wrap && wrap.offsetParent;
     if (!actions || !stage || !card.offsetWidth) return;
-    fit();
-    const s = scaleOf(el.clientWidth, el.clientHeight);
+    const s = scaleOf(el.clientWidth, el.clientHeight), wide = card.offsetWidth; // (both read before either is written: each write has the whole card styled anew)
     el.style.setProperty("--pc-s", `${s}px`);
-    el.style.setProperty("--pc-w", `${card.offsetWidth}px`);
+    el.style.setProperty("--pc-w", `${wide}px`);
+    fit();
     const end = actions.offsetHeight ? actions.offsetTop + actions.offsetHeight - (parseFloat(getComputedStyle(actions).paddingBottom) || 0) + (cardSet.fine ? 13 : 9) * s : 0;
     const foot = Math.max(0, Math.round(end - (stage.offsetTop + wrap.offsetTop + card.offsetTop + card.offsetHeight)));
     const { w, h } = sheetOf(card.offsetWidth, card.offsetHeight, foot, s), rtl = getComputedStyle(el).direction === "rtl";

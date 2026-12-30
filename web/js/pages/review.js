@@ -555,8 +555,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** The top bar's chip: right answers in a row, the luck the card on the table rolls at, and the time
    * left of a Golden hour. A tap opens the Luck sheet. (With the game off: the plain count, as before.) */
+  // (in a fight that asks a card for each attack neither the chip nor the speed line is ever seen, adventure-ui.js
+  // .adv-cards: nothing of them is measured there, which laid the card out again several times as it opened)
+  const unseen = () => !!dock && !!dock.closest(".adv-cards");
   function paintLuck() {
     const chip = $(".rv-streak");
+    if (unseen()) return;
     if (practising) { chip.hidden = true; return; }  // (a practice round rolls nothing)
     if (!gameOn()) {
       chip.hidden = session.streak < 2;
@@ -699,7 +703,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     line.hidden = !streaking() || $(".rv-wrap").hidden;
     line.classList.toggle("resting", !!check); // (a reading check isn't timed: the line's room stays, so the card keeps its size)
     el.classList.toggle("speed", !line.hidden);
-    if (line.hidden) return;
+    if (line.hidden || unseen()) return;
     const today = todayBest(record, dayNumber());
     // Nothing on this line slides sideways after an answer (the owner, 2026-12-01): its numbers keep the width of
     // their widest figures and never get narrower, and the words said about the streak (speedSay) lie in the "Best"

@@ -52,7 +52,7 @@ export async function openFightCard({ wrap, foot, same = null, answer, ended, sa
     wrap, foot, kind: "adventure", same, say,
     evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
     look: feature("papyrus_cards") ? "papyrus" : "",
-    moves: show && { in: show.in, out: (card, from) => show.mark(from).gone, wait: show.waits },
+    moves: show && { in: (card, el, reveal) => show.in(card, el, reveal), ahead: () => show.ahead(), out: (card, from) => show.mark(from).gone, wait: show.waits },
     turn: () => { shownAt = performance.now(); if (show) show.turn(); return ""; },
     act: async (ans) => tell(ans),
     again: async (ans) => tell(ans),

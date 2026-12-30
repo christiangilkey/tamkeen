@@ -142,6 +142,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   };
   fillDeck();
   const p = plan(deck, states(log), dayNumber(), newPerDay());
+  // (the reviewer is built in the next frame: what is due among some thousand words was this one's work)
+  await new Promise((r) => { if (typeof requestAnimationFrame !== "function") { r(); return; } const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
   if (!wrap.isConnected || document.querySelector(".rv")) return null;
   const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
   // The game's chosen folders (prototype "practice_again"): with nothing due, the cards keep to them as a practice round
@@ -170,7 +172,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // a spot check covers the cards, all of them, while it is open; the game beside them stays as it is (the owner,
   // 2026-11-28: "The spot checks should cover the card section, not the game section ... a clean cover")
   const box = h(`<div class="rp-check" role="group" aria-label="Spot check" hidden></div>`);
-  wrap.classList.add("rp-on");
+  // (an attack's card on a phone: built out of sight first, the fight as it was, and in its place in the next frame,
+  // papyruscard.js `in`. Both in one frame were 300 ms and more on a slow phone, at every attack; measured 2026-12-29)
+  const ahead = !!(moves && moves.ahead && moves.ahead()) && window.matchMedia("(max-width: 899px) and (orientation: portrait)").matches;
+  const reveal = () => { if (!closed && dock.classList.contains("rp-prep")) { dock.classList.remove("rp-prep"); wrap.classList.add("rp-on"); } };
+  if (ahead) dock.classList.add("rp-prep"); else wrap.classList.add("rp-on");
   wrap.prepend(dock);
   foot.append(bar);
   dock.append(box);
@@ -604,7 +610,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     },
     onClose: () => end(),
     first: same ? same.uid : "",
-    cardMoves: moves && { in: (card) => moves.in(card, dock), out: moves.out },
+    cardMoves: moves && { in: (card) => moves.in(card, dock, reveal), out: moves.out },
     onTurn: (v) => { turnedAt = performance.now(); settleAt = 0; try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0 || !!(moves && moves.wait && moves.wait()),
@@ -620,6 +626,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     chooseFolder: () => { import("./battle-ui.js").then((m) => { if (!closed) m.openWordChoice({ play: (uids) => { if (!closed) startPractice(uids); } }); }).catch(() => {}); },
   });
   if (!handle) { end(true); return null; }
+  if (ahead && !(moves.wait && moves.wait())) reveal(); // (no card came: "All cards done")
   paintCalls();
   if (kind === "adventure") doing(""); // (a fight has its own lines)
   else if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer reels a fish in. Bigger fish take more."));

@@ -299,9 +299,18 @@ test("the big card comes in over an arc: slowly off, rising, and flat on the tab
   assert.ok(Math.min(...f.slice(0, -1).map((_, i) => at(i)[1])) < -30, "over the table before it comes down");
 });
 
+test("an attack's first card is built out of sight in one frame and laid in the next, never without the morph's hand", () => {
+  const src = read("web/js/game/papyruscard.js"), dock = read("web/js/game/reviewplay.js"), css = read("web/css/review.css");
+  assert.match(src, /classList\.contains\("rp-prep"\)\) \{[^\n]*\n\s+coming = card;/);
+  assert.match(src, /waits: \(\) => !!coming \|\|/, "nothing on it can be pressed meanwhile");
+  assert.match(src, /ahead: \(\) => !!morph && morph\.ready\(\) && !laid/);
+  assert.match(dock, /if \(ahead && !\(moves\.wait && moves\.wait\(\)\)\) reveal\(\);/, "all cards done: the dock is shown all the same");
+  assert.match(css, /\.rp-dock\.rp-prep \{[^}]*opacity: 0;/, "(not hidden: the reviewer takes the keyboard as it opens)");
+});
+
 test("the last card leaves: the battle has its screen back at once, and the dock its place again when it stays after all", () => {
   const src = read("web/js/game/papyruscard.js");
-  assert.match(src, /if \(m\.last\) clear\(el\);\n\s+launch\(el, at\);/, "not for a card of several, which the next one follows");
+  assert.match(src, /launch\(el, at\);\n\s+if \(m\.last\) soon\(\(\) => \{ if \(marked === m\) clear\(el\); \}\);/, "not for a card of several, which the next one follows");
   assert.match(src, /wrap\.classList\.remove\("rp-on"\);/);
   assert.match(src, /if \(d\.isConnected\) wrap\.classList\.add\("rp-on"\);/);
   assert.match(src, /away\(false\); unclear\(\); \} r\(\);/, "once the engine has been told");

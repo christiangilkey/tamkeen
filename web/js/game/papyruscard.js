@@ -182,6 +182,9 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     skipped = true;
     if (wake) wake();
   };
+  /** In the next frame (a heavy step kept out of this one); at once where there are no frames. */
+  const soon = (fn) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(fn) : fn());
+  let coming = null; // the card that is laid in the next frame
   let offPad = null;
   const listen = (on) => {
     if (typeof window === "undefined" || on === !!offPad) return;
@@ -272,8 +275,8 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     } else {
       fly(true);
       if (el) el.classList.add("pc-glow");
-      if (m.last) clear(el);
       launch(el, at);
+      if (m.last) soon(() => { if (marked === m) clear(el); }); // (after what it measured, and a frame later: the whole screen is styled anew by it, 50 ms on a phone, beside the marking's own work)
       await pause(SHOW.shrink);
       if (el) el.classList.remove("pc-glow");
       land();
@@ -340,16 +343,31 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       if (b && !calm()) { lifted = b; b.classList.add("pc-lift"); if (morph) morph.take(b, own); }
     },
     /** The reviewer is docked in `el`. */
-    docked(el) { dock = el; drop(); if (morph) morph.docked(); if (!cards.length) show.small(); },
+    docked(el) { dock = el; if (coming) return; drop(); if (morph) morph.docked(); if (!cards.length) show.small(); },
     /** One more small card on its way to over the creature's head. */
     small() { cards.push({ at: clock(), turned: -1, joined: false, dealt: false }); },
     /** The reviewer lays a card on the table (pages/review.js show): dealt from the attack's button when it is a new one
      *  of this attack; false: laid as always (one taken back with Undo, one marked too quickly). */
-    in(card, el = null) {
+    in(card, el = null, reveal = () => {}) {
       big = card;
       unclear();
       fresh(card);
       if (el) dock = el;
+      if (dock && dock.classList && dock.classList.contains("rp-prep")) { // (an attack's first card: the reviewer was built in this frame, out of sight; its place, its paper and the way there are the next one's work)
+        coming = card;
+        show.small();
+        next().dealt = true;
+        sound("tick");
+        soon(() => { if (coming !== card) return; coming = null; reveal(); if (dock && dock.isConnected && !marked) show.lay(card, true); });
+        return true;
+      }
+      reveal();
+      return show.lay(card);
+    },
+    /** An attack's first card may be built out of sight first, the hand still up (reviewplay.js .rp-prep). */
+    ahead: () => !!morph && morph.ready() && !laid && !coming && !cards.length && !calm() && typeof requestAnimationFrame === "function",
+    /** The card and its reviewer in their place: dressed, and on its way there. `dealt`: it was counted already. */
+    lay(card, dealt = false) {
       dock?.parentElement?.stLay?.(); // (battle_stone: the card's place on the slab first, or it is measured where it doesn't lie yet)
       dressCard(dock, { element: own, seal: element(quiz()), name: name(quiz()) });
       card.querySelector?.(".pc-seals")?.remove();
@@ -360,12 +378,12 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       drop();
       if (morph) morph.docked();
       const waits = next();
-      if (waits && waits.dealt) { waits.turned = -1; return false; }
+      if (!dealt && waits && waits.dealt) { waits.turned = -1; return false; }
       if (!waits) show.small();
       const c = next();
       c.dealt = true;
       c.at = clock();
-      sound("tick");
+      if (!dealt) sound("tick");
       if (calm()) { const a = run(card, [{ opacity: 0 }, { opacity: 1 }], SHOW.fade); if (a) a.finished.then(() => still(a)).catch(() => {}); return true; }
       if (morph && morph.start(dock, card, { seal: element(quiz()), first: !laid++ })) return true;
       const w = origin && way(card, origin, origin.w, origin.h);
@@ -403,7 +421,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     build(b) { built = b; },
     marking: () => !!marked,
     /** The word card isn't there yet (cards_morph): a press only skips to it. */
-    waits: () => !!morph && morph.waits(),
+    waits: () => !!coming || (!!morph && morph.waits()),
     leaving: () => back >= 0,
     /** Cancelled: both cards go back into the button. */
     async back() {
@@ -428,7 +446,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       if (morph) morph.end();
       laid = 0;
       flight = null; gone = null; // (the dock goes with the reviewer)
-      cards = []; back = -1; marked = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
+      cards = []; back = -1; marked = null; coming = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },
     /** The attack's first blow landed at (x, y): the broken seals show there what was in them. */
     hit(x, y) {

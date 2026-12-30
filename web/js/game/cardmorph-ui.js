@@ -120,6 +120,8 @@ export function newMorph({ clock = () => performance.now(), pads = () => () => {
   return {
     on,
     /** Nothing on the word card may be pressed yet. */
+    /** An attack's card is in hand, for the word card to come from. */
+    ready: () => !!hand,
     waits: () => on() || clock() < quiet,
     /** An attack was pressed: `card` is its card in the hand. It stands still from now on, until its word card is there. */
     take(card, glow) {
