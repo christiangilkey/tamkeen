@@ -28,13 +28,15 @@ export const TIDE = {
   flyS: 0.35,                                                  // the end of its warning, spent in the air: out of the water and over to where it comes down
   sprayAt: 34,                                                 // it keeps this far from you in the water
 };
+/** Worn down in the water: how far off the sand's edge may be that it is washed up on (px), and how long that takes (s). */
+const FELL = { far: 150, s: 0.5 };
 export const TIDE_MOVES = [
   row("lev_leap", "Beach Leap", "tide", 50, { kind: "circle", r: 32, at: "target" }, { warn: 1.7, push: 20, after: "lev_leap", text: "It dives, then leaps at the spot where you stood. Stand on dry sand and step out of the circle: it can't get back by itself." }),
 ];
 export const TIDE_ROW = {
   boss: "tide_leviathan", name: "The Tide leviathan", element: "tide", hp: TIDE.hp, atk: TIDE.atk, def: TIDE.def, spd: 16, speed: 0.6, size: 96, reach: 240, every: TIDE.every, letters: 60,
   moves: ["lev_leap", "spray_volley", "undertow"], choose: "guardian", phases: [{ at: 1, moves: ["lev_leap", "spray_volley", "undertow"] }],
-  role: "lev", tick: "lev", hurt: "lev", fair: true, art: "new",
+  role: "lev", tick: "lev", hurt: "lev", wornTick: true, fair: true, art: "new",
 };
 
 /** With its new pictures (prototype adv_boss_art, `a.drawn`) the leap is seen whole, so it takes as long as they do: more
@@ -153,6 +155,38 @@ function swim(ctx, s) {
   }
 }
 
+/** Where it is washed up as it is worn down in the water: the nearest place with its head on the sand's edge and its tail in the
+ * water, never over the player. Null: no such edge near, it floats there on its back. */
+function edgeNear({ a, f, me, api }, s) {
+  let best = null; const dry = (x, y) => !wetAt(a, s, x, y) && api.canStand(x, y);
+  for (let r = 0; r <= FELL.far; r += 8) for (let q = 0; q < (r ? 24 : 1); q++) for (const side of [-1, 1]) {
+    const x = f.x + Math.cos(q * 0.2618) * r, y = f.y + Math.sin(q * 0.2618) * r;
+    if (!api.canStand(x, y) || !dry(x + side * 34, y) || !dry(x + side * 50, y) || !wetAt(a, s, x - side * 24, y) || !wetAt(a, s, x - side * 48, y)) continue;
+    const on = me && Math.abs(me.x - x) < 76 && me.y - y > -46 && me.y - y < 20, d = r + (on ? 200 : 0) + (side === f.face ? 0 : 6);
+    if (!best || d < best.d) best = { x, y, side, d };
+  }
+  return best;
+}
+/** Worn down (adv_finishers): stranded where it lies, or washed up on its back at the sand's edge. */
+function fell(ctx, s, v) {
+  const { a, f, api } = ctx, T = api.time; v.now = T;
+  if (s.mode === "dry") { v.tide = "dry"; f.under = false; return true; }
+  if (s.mode !== "fell") {
+    const p = edgeNear(ctx, s) || { x: f.x, y: f.y, side: f.face || -1 };
+    s.mode = "fell"; s.at = T; s.from = { x: f.x, y: f.y }; s.to = p; s.fly = v.fly = v.leap = v.isle = v.under = v.splash = null; v.dive = 0; f.under = false; f.act = null; api.hide(false); f.face = p.side;
+  }
+  const k = Math.min(1, (T - s.at) / FELL.s), e = 1 - (1 - k) ** 2;
+  api.teleport(s.from.x + (s.to.x - s.from.x) * e, s.from.y + (s.to.y - s.from.y) * e);
+  v.tide = "fell"; v.nudge = 0; v.wet = Array.from({ length: 16 }, (_, i) => wetAt(a, s, f.x + f.face * (64 - (i * 8 + 4)), f.y));
+  return true;
+}
+/** On its back or stranded: it heaves itself off, into the water. */
+function heave(ctx, s) {
+  const { f, api } = ctx;
+  s.mode = "back"; s.at = api.time; s.from = { x: f.x, y: f.y }; s.lay = f.face;
+  s.to = s.isle ? roundAt(s.isle, f.x < s.isle.x ? Math.PI : 0) : waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
+}
+
 export const TIDE_ROLES = {
   lev: { think(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f);
@@ -206,6 +240,8 @@ export const TIDE_TICK = {
   lev(ctx, h = 0) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
+    if (f.worn) return fell(ctx, s, v);
+    if (s.mode === "fell") { heave(ctx, s); s.soft = true; }
     if (s.next && (s.isle && a.hazard && a.hazard.parts.tide ? !a.hazard.parts.tide.coming : T >= s.nextAt)) { s.set = s.next; s.next = null; } // (on the island exactly as it is drawn, however long a window was open)
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
     if (!s.mode && isleOf(a) && a.place.state === "arena" && T - a.place.fightAt < 1.2) { v.tide = "gone"; f.under = true; api.hide(true); f.nextAt = Math.max(f.nextAt, T + 1.2); return true; } // (the picture of it rising behind the island is still to be seen, bossplace-looks.js: never two of it)
@@ -242,8 +278,7 @@ export const TIDE_TICK = {
         pour(ctx, s, 0.6);
       }
       if (s.isle && s.act2) s.turnSide = true; // (the other side comes up, then this one goes under)
-      s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y }; s.lay = f.face;
-      s.to = s.isle ? roundAt(s.isle, f.x < s.isle.x ? Math.PI : 0) : waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
+      heave(ctx, s); s.soft = false;
     }
     if (s.mode === "back") { // it heaves itself off
       const k = Math.min(1, (T - s.at) / (a.drawn ? DRAWN_BACK : TIDE.backS));
@@ -305,7 +340,7 @@ export const TIDE_HURT = {
     if (!(ctx.dmg > 0)) return;
     const wet = s.isle ? ISLE.wet : TIDE.wet; // (round the island it is seldom up: each blow counts for more)
     if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : wet;
-    else if (s.mode === "dry" || s.mode === "back") { ctx.dmg *= Math.min(TIDE.most, TIDE.dry + TIDE.more * s.hits); s.hits++; show(f).roll = s.hits; }
+    else if (s.mode === "dry" || (s.mode === "back" && !s.soft)) { ctx.dmg *= Math.min(TIDE.most, TIDE.dry + TIDE.more * s.hits); s.hits++; show(f).roll = s.hits; }
     else ctx.dmg *= wet;
     if (f.hp <= ctx.dmg) letGo(ctx);
   },

@@ -473,6 +473,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     /** (prototype boss_hints) What the pause box says more here. */
     pauseMore: (body) => { if (hints) hints.pause(body); },
+    hintsHere: () => (hints ? hints.forPause() : null), // (prototype pause_page)
     stop: () => { if (keep) keep.stop(); if (hud) hud.stop(); }, // (saved before the cards close with the screen)
     /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
      * the next area at once (the owner's correction to decision 18). The area is recorded here. */

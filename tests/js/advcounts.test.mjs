@@ -43,7 +43,7 @@ const card = (a, ans = { remembered: true }) => AB.sealAnswer(a, ans, (clock += 
 const LETTERED = [["satchel", {}], ["cloaked", { found: true }], ["big", {}], ["cart", { cart: "small" }], ["cart", { cart: "big" }]];
 
 test("the numbers: a few more with the finishing moves, the live game's own without them", () => {
-  assert.deepEqual([FIN.breakCards, FIN.miniCards, FIN.closeCards], [4, 2, 1]);
+  assert.deepEqual([FIN.breakCards, FIN.miniCards, FIN.closeCards], [[1, 1, 1, 4], 2, 1]);
   assert.deepEqual([A.FIND_CARDS, A.SATCHEL_CARDS, CH.CHEST_KINDS.vault.cards, CH.CHEST_KINDS.shrine.cards, CREW.cards, DOORS.sealedCards, ...SHOP.SHOP_WARES.map((w) => w.cards), A.WAYSTONE_CARDS], [1, 1, 1, 1, 1, 1, 1, 1, 1, 5]);
 });
 
@@ -110,7 +110,7 @@ test("no finishing move has a count in the pop-up: each is one card", () => {
   assert.ok(a.inst.quiz && a.inst.quiz.finish === f.id);
   assert.equal(P.taskOf(a), null, "one card: nothing to count");
   AB.cardCancel(a);
-  // a guardian's opening: four blows, a press and a card each, their number at its bar
+  // a guardian's last opening: four blows, a press and a card each, their number at its bar (the first three: one)
   const way = a.things.find((t) => t.kind === "waystone");
   a.foes = []; a.engaged = null; Object.assign(m, { x: way.x, y: way.y + 10 });
   assert.ok(AB.openSeal(a, way.id).ok);
@@ -118,19 +118,20 @@ test("no finishing move has a count in the pop-up: each is one card", () => {
   AB.closeSeal(a);
   const g = a.foes.find((x) => x.guardian), on = (s) => { for (let i = 0; i < s * 30; i++) { g.nextAt = 1e9; AB.step(a, 1 / 30); } };
   on(1.4);
-  Object.assign(g, { x: m.x + 60, y: m.y }); a.engaged = g.id;
+  Object.assign(g, { x: m.x + 60, y: m.y, brk: FIN.breaks.length - 1 }); a.engaged = g.id;
+  const need = FIN.breakCards.at(-1);
   AB.hurtFoe(a, g, 1e9, []);
-  for (let k = 0; k < FIN.breakCards; k++) {
+  for (let k = 0; k < need; k++) {
     press(a);
     assert.equal(P.taskOf(a), null);
-    assert.deepEqual([a.inst.quiz.got, a.inst.quiz.need], [k, FIN.breakCards]);
+    assert.deepEqual([a.inst.quiz.got, a.inst.quiz.need], [k, need]);
     if (k === 1) { AB.cardCancel(a); on(2); press(a); assert.equal(a.inst.quiz.got, 1, "put away and taken up again: the blow struck counts"); }
     AB.cardAnswer(a, { remembered: k % 2 === 0, ms: 2000 });
     assert.equal(a.inst.quiz, null);
-    if (k < FIN.breakCards - 1) assert.deepEqual([AB.view(a).adv.blows.got, AB.view(a).adv.finish], [k + 1, null], "on its way");
+    if (k < need - 1) assert.deepEqual([AB.view(a).adv.blows.got, AB.view(a).adv.finish], [k + 1, null], "on its way");
     on(0.6);
   }
-  assert.equal(g.brk, 1);
+  assert.ok(g.leave > 0 || !a.foes.includes(g));
 });
 
 test("no count is written into any words of Adventure's", () => {

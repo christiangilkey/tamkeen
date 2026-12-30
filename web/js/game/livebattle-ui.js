@@ -13,6 +13,7 @@ import { openModal } from "../components/modal.js";
 import { actionHeld, claimRightStick, controllerArea, controllerSetting, onPadInput, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
 import { readingShareLine } from "../components/readingshare.js";
+import { pageLook, pausePage, pausePageOn, walkWords } from "./pausepage.js"; // (prototype pause_page)
 import { magicShields, sizesOf } from "./magicshield.js"; // (prototype magic_shield)
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
@@ -70,7 +71,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { windowWatch } from "./safewindow.js";
-import { mapTap } from "./bigmap.js";
+import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.js";
@@ -79,7 +80,8 @@ import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
-import { FIN } from "./advcombat.js";
+import { FIN, breakBlows } from "./advcombat.js";
+import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
 import { dragged, fightBegan, newDrag, teachOnce } from "./carddrag.js";
@@ -1084,6 +1086,7 @@ export function runLiveBattle(setup, vocab) {
     askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
   }
   /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
+  const foeById = (id) => (v && v.adv && v.adv.foes && v.adv.foes.find((f) => f.id === id)) || null;
   const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
   const cardSize = (fine) => (fine ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own where that art is there, overcard.js)
   /** What the small card keeps clear of: its own creature, the foes' heads with their bars and marks, the others' names and
@@ -1507,7 +1510,7 @@ export function runLiveBattle(setup, vocab) {
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
   const mini = $(".lb-mini");
   const miniCtx = mini.getContext("2d");
-  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
+  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, picture: canvas, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
   const MINI = 2; // canvas px per tile
   // Adventure's floors (prototype adv_floors, advfloors.js): an area with floors is one tall sheet, floor under floor
   // with a band of wall between. The window and the minimap keep to the floor the creature is on (`floorNow`: its rows,
@@ -1526,10 +1529,17 @@ export function runLiveBattle(setup, vocab) {
     return boxNow;
   };
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
+  /** Something under the small map that the player must see or press: their creature, or a thing to use (bigmap.js). */
+  let mapGives = false;
+  function underMap() {
+    const box = bigMap && bigMap.box(); if (!box || !ADV || !v.adv) return false;
+    const view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, on = (q) => mapUnder(q, box, view, mapGives ? 6 : 0);
+    return on(v.me) || (v.adv.things || []).some((q) => !q.secret && !q.hidden && !q.open && !q.gone && on(q));
+  }
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
-    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle"); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
-    if (bigMap) bigMap.frame(show); else mini.hidden = !show;
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && ((v.adv.place && v.adv.place.room && (bigMap || v.adv.place.room.id === "isle")) || (bigMap && v.adv.guardian != null && (v.adv.foes || []).some((f) => f.id === v.adv.guardian && !f.leaving)))); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
+    if (bigMap) { mapGives = underMap(); bigMap.frame(show, { fight: !!v.adv && v.adv.engaged != null, gives: mapGives }); } else mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
       miniBase = document.createElement("canvas");
@@ -2987,7 +2997,7 @@ export function runLiveBattle(setup, vocab) {
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   const marks = HAND && STONE && feature("card_marks") ? cardMarks(el, { words: WORDS, magic: WORDS && MAGIC }) : null; // (prototype card_marks: too far, asks a card, how far until then)
-  const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
+  const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), hush: (text) => says.hush(text), holds: (text) => says.holds(text), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
@@ -3466,7 +3476,14 @@ export function runLiveBattle(setup, vocab) {
         case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
         case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
-        case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 74, "strong", true); play("dust", null, x, y); sfx("lucky"); break;
+        case "foe-worn": { // (stunned: a hold, a crash, white, down it goes: advstun.js)
+          const big = ev.guardian || (foeById(ev.foe) || {}).size > 60;
+          float(t("Stunned!"), x, y - 74, "strong", true); sfx("break_stone"); sfx("lucky");
+          for (let j = 0; j < (big ? 6 : 1); j++) play("dust", null, x + (big ? Math.cos(j * 1.05) * 34 : 0), y + (big ? Math.sin(j * 1.05) * 12 : 0));
+          if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); } // (no ring: that would look like an attack)
+          break;
+        }
+        case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
@@ -3679,6 +3696,16 @@ export function runLiveBattle(setup, vocab) {
     }
     return best;
   }
+  /** A thing to use under a tap (a stone to read, a chest): it goes before the foe whose arm lies over it. The spot at its foot, or null. */
+  function thingAt(p) {
+    let best = null, bd = Infinity;
+    for (const q of (v && v.adv && v.adv.things) || []) {
+      if (q.secret || q.hidden || q.open || q.gone || q.heard || Math.abs(p.x - q.x) > 28 || p.y > q.y + 12 || p.y < q.y - 40) continue;
+      const d = Math.hypot(p.x - q.x, p.y - (q.y - 14));
+      if (d < bd) { bd = d; best = { x: q.x, y: q.y + 10 }; }
+    }
+    return best;
+  }
   canvas.addEventListener("pointerdown", (e) => {
     if (AIMING && b.aiming && !paused()) { // the aim moment: point it; letting go fires
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -3706,9 +3733,10 @@ export function runLiveBattle(setup, vocab) {
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
     if (walkTip) walkTip.walked(false);
     target = clampWorld(toWorld(e));
-    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
+    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target), thing = tapped != null ? thingAt(target) : null;
+    if (thing) { target = thing; pointer.focus = true; } // (its foot, not the spot under a resting finger; a real drag walks on)
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
-    else if (tapped != null) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
+    else if (tapped != null && !thing) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
     else E.input(b, { goTo: target });
     e.preventDefault();
   });
@@ -4072,9 +4100,14 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [...(STONE && !help ? [] : [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")]), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join("\n") : text;
+    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [...(STONE && !help ? [] : [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")]), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: breakBlows(FIN.breaks.length - 1) }), t("The ground matters: look under your creature to see what it does.")].join("\n") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
+    const go = STONE && pausePageOn() ? await pausePage({
+      leave: KEPT ? t("Leave and save") : t("Leave the battle"), stay: t("Keep playing"), helpFirst: help, checks: !!(CARDS || ADV), dress: stoneBox,
+      help: [walkWords(padInUse() ? "pad" : device), ...helpOf(says)],
+      words: (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on") ? changeWords : null, // (not with a card on the table: that one is of the words chosen before)
+      ground: !ADV && groundHere(), hints: ADV && NET.hintsHere ? NET.hintsHere() : null,
+    }) : await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;
@@ -4082,10 +4115,15 @@ export function runLiveBattle(setup, vocab) {
     saveGame(); // (the answers so far still count)
     close();
   }
+  /** (pause_page) How to play without its first sentence, how to walk (said for what the player holds): a paragraph each. */
+  const helpOf = (says) => { const walk = [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")].find((w) => says.startsWith(w)); return (walk ? says.slice(walk.length) : says).split("\n").map((x) => x.trim()).filter(Boolean); };
+  const groundHere = () => { const g = $(".lb-ground"); return g && g.dataset.full && !g.classList.contains("none") ? g.dataset.full : ""; };
+  async function changeWords(m) { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); }
   /** (battle_stone) A box of a few words and buttons in the same stone. */
   function stoneBox(back) {
     if (!stone || !stone.loaded()) return;
     back.classList.add("st-box");
+    if (pausePageOn()) pageLook(back);
     stone.dress(back);
     boxStop();
     boxStop = slabUnder(back, back.querySelector(".modal-box"), "");
@@ -4107,7 +4145,7 @@ export function runLiveBattle(setup, vocab) {
       if (brief && (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on")) { // (not with a card on the table: that one is of the words chosen before)
         const words = h(`<button type="button" class="ghost st-more"></button>`);
         words.textContent = t("Change words");
-        words.onclick = async () => { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); };
+        words.onclick = () => changeWords(m);
         row.before(words);
       }
       if (brief) {
@@ -4257,18 +4295,19 @@ export function runLiveBattle(setup, vocab) {
     let was = "", light = () => {};
     const lay = () => {
       const st = stone.step(), n = (v) => Math.round((v * 3) / STONE_PX), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
+      const top = box.classList.contains("pp") && full.h < 640 ? n(4) : n(20); // (a low screen: the pause page has the vine's room)
       const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(n(3), Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
       card.style.width = `${(W - 2 * n(2)) * st}px`;
       card.style.minHeight = "";
-      card.style.maxHeight = `${Math.floor(full.h / st - foot - n(24)) * st}px`;
-      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(n(20), Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
+      card.style.maxHeight = `${Math.floor(full.h / st - foot - top - n(4)) * st}px`;
+      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(top, Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
       Object.assign(card.style, { left: `${x + n(2) * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
-      Object.assign(canvas.style, { left: `${x}px`, top: `${y - n(20) * st}px` });
+      Object.assign(canvas.style, { left: `${x}px`, top: `${y - top * st}px` });
       const key = `${W}/${high}/${y}`;
       if (key === was) return;
       was = key;
       light();
-      light = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
+      light = endWall(canvas, { W, H: top + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: top, w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
     };
     lay();
     const seen = new ResizeObserver(lay);

@@ -4,6 +4,7 @@
 // pictures: the fights are advboss-ifrit.js, -silat.js, -collector.js, -tide.js, and with those off today's in advfoes.js.
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose } from "./bossstrips.js";
+import { STUN, lowPose } from "./advstun.js";
 import { stripPlayer } from "./stripart.js";
 import { LEAP_BURST, OWN_FX } from "./ownfx.js";
 
@@ -34,6 +35,8 @@ export function stripDress({ ctx, want, base }) {
   }
   const fall = (boss, strip, f) => as(boss, { strip, i: Math.min(STRIPS[boss].s[strip][0] - 1, Math.floor(clamp(f.leaveT / 0.75) * STRIPS[boss].s[strip][0])) }, 60);
   const askFor = (boss) => P.ask(boss, (n) => boss !== LEV || !LAND.test(n));
+  /** Stunned, or getting up from it (advstun.js). */
+  const low = (boss, f, now) => { const p = lowPose(boss, f.fin, now, wantsCalm()); return p && as(boss, p, 60); };
   const wrap = (boss, row, frame, more = {}) => ({
     ...row, early: () => askFor(boss),
     ground(f, now, v, slab) { askFor(boss); if (row && row.ground && f.show) row.ground(f, now, v, slab); },
@@ -44,6 +47,7 @@ export function stripDress({ ctx, want, base }) {
 
   const fire = wrap("ifrit", base.fire, (f, now) => {
     if (f.leaving) return fall("ifrit", "faint", f);
+    const L = low("ifrit", f, now); if (L) return L;
     const s = f.show && f.show.fire, d = doing(f, now, s), t = now - d.m.at;
     if (s === "out") return t < lasts("ifrit", "douse") ? as("ifrit", { strip: "douse", i: cellAt("ifrit", "douse", t) }, t < 480 ? 112 : 84) : as("ifrit", { strip: "out", i: cellAt("ifrit", "out", now, wantsCalm()) }, 84);
     if (s === "flares") return as("ifrit", { strip: "flare_up", i: Math.min(7, Math.floor(f.show.t * 8)) }, f.show.t < 0.6 ? 88 : 112);
@@ -53,6 +57,7 @@ export function stripDress({ ctx, want, base }) {
   // (as herself only: in your shape, and as she turns, advboss-silat-draw.js draws her)
   const silat = wrap("silat", null, (f, now) => {
     if (f.leaving) return fall("silat", "faint", f);
+    const L = low("silat", f, now); if (L) return L;
     const s = f.show && f.show.silat, d = doing(f, now, s), t = now - d.m.at;
     if (s === "slip") return t < lasts("silat", "close") && d.m.before ? as("silat", { strip: "close", i: 7 - cellAt("silat", "close", t) }) : as("silat", pose("silat", { hit: d.hit, now }, wantsCalm())); // (the curtain opens: her own face)
     return as("silat", pose("silat", d, wantsCalm()));
@@ -66,6 +71,7 @@ export function stripDress({ ctx, want, base }) {
   const tale = wrap("word_collector", base.tale, (f, now) => {
     const act = Number.isInteger(f.stage) ? f.stage : -1, last = act >= 2, s = f.show && f.show.tale, d = doing(f, now, act), t = now - d.m.at;
     if (f.leaving) return fall("word_collector", "last_faint", f);
+    const L = last && low("word_collector", f, now); if (L) return L;
     if (last && d.m.before != null && t < lasts("word_collector", "change")) return as("word_collector", { strip: "change", i: wantsCalm() ? 7 : cellAt("word_collector", "change", t) });
     if (s === "opens" && !last && t < lasts("word_collector", "collect")) return as("word_collector", { strip: "collect", i: cellAt("word_collector", "collect", t) }); // (he takes the jar he opens)
     return as("word_collector", pose("word_collector", { ...d, pre: last ? "last_" : "" }, wantsCalm()));
@@ -146,6 +152,7 @@ export function stripDress({ ctx, want, base }) {
     if (!s) return f.leaving ? as(LEV, { strip: "faint", i: Math.min(3, Math.floor(f.leaveT * 5)) }, 50) : as(LEV, pose(LEV, d, still), 104); // (today's fight, on land)
     if (s.tide === "gone") return null;
     if (f.leaving) return s.tide === "swim" ? as(LEV, { strip: "dive", i: Math.min(7, Math.floor(clamp(f.leaveT / 0.7) * 8)) }) : as(LEV, { strip: "faint", i: Math.min(3, Math.floor(clamp(f.leaveT / 0.75) * 4)) }, 50);
+    if (s.tide === "fell") { const k = still ? 1 : ((f.fin && f.fin.down) || 0) / STUN.fall; return k < 1 ? as(LEV, { strip: "strand", i: Math.min(7, Math.floor(k * 8)) }, 60) : low(LEV, f, now); } // (washed up on its back: advboss-tide.js)
     if (s.tide === "dry") return t < lasts(LEV, "leap_land") - 110 ? as(LEV, { strip: "leap_land", i: Math.min(7, 1 + Math.floor(t / 110)) }, 60) : as(LEV, { strip: "stranded", i: cellAt(LEV, "stranded", now, still) }, 50);
     if (s.tide === "back") return as(LEV, { strip: "strand", i: Math.max(0, 7 - Math.floor((s.t || 0) * 8)) }, 70);
     if (s.isle && s.isle.part !== "up") { const tell = s.isle.part === "tell"; return as(LEV, { strip: "dive", i: 7, q: { part: tell ? "swell" : "under", round: true, i: tell ? 4 + (still ? 3 : Math.min(3, Math.floor(s.isle.t * 5))) : Math.floor(now / 130) % 4 } }); } // (prototype adv_leviathan_island)
@@ -162,6 +169,15 @@ export function stripDress({ ctx, want, base }) {
       if (!fr.own) return null;
       const s = f.show, still = wantsCalm();
       if (!s) { shade(x, y, 48, 8); onSand(f, fr.strip, fr.i, x + joltOf(f, fr.strip), y, f.leaving ? GROUND.lies : GROUND.stands); return fr.tall; }
+      if (s.tide === "fell") { // its head on the sand, the rest in the water: rings going out round it, and there its lowest rows are under
+        const j = Math.floor((f.fin && f.fin.down * 1000) / 110), o = { face: f.face }, dry = [], wet = []; (s.wet || []).forEach((w, i) => (w ? wet : dry).push([i * 8, i * 8 + 8]));
+        fx("wet", 0, x, y + 2, { face: f.face, spans: dry.map(([a, b]) => [Math.max(0, a - 8), Math.min(112, b - 8)]).filter(([a, b]) => b > a) });
+        if (wet.length) fx("rings", still ? 2 : Math.floor(now / 160) % 6, x - f.face * 34, y - 4, { alpha: 0.9 });
+        if (!still && j < 6) fx("land", j, x, y, { side: "back", face: f.face });
+        P.cell(LEV, fr.strip, fr.i, x, y, { ...o, row: GROUND.lies, spans: dry }); P.cell(LEV, fr.strip, fr.i, x, y, { ...o, row: GROUND.lies, spans: wet, cut: GROUND.lies - 3 });
+        if (!still && j < 6) fx("land", j, x, y, { side: "front", face: f.face });
+        return fr.tall;
+      }
       if (s.tide === "dry" || (f.leaving && fr.strip === "faint")) {
         const sl = s.slide, k = sl && !still ? clamp(1 - (s.now - sl.at) / 0.55) : 0; if (k > 0 && s.tide === "dry") { x += R(sl.dx * k); y += R(sl.dy * k); }
         const j = Math.floor((now - memo(f).at) / 110), spray = !still && s.tide === "dry" && !f.leaving && j < 6;

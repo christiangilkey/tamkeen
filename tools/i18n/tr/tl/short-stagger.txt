@@ -1,0 +1,2 @@
+8f147190 Tulala! 1 panapos na tira: 1 flashcard.
+d41ef445 Ang kalabang humina hanggang sa marka sa health bar nito ay kailangan ng panapos na tira: 1 flashcard. Kailangan ng boss ng isa sa bawat marka, at {0} sa huli, tig-1 flashcard.
