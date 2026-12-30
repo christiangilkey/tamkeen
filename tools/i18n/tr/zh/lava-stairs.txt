@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	他的火已从大地熄灭。沿台阶上去，离开火山口！
+9ecffaae	爬出火山口

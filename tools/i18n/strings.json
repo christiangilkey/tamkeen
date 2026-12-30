@@ -31475,6 +31475,16 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
+  "id": "79752beb",
+  "k": "His fire has gone out of the ground. Up the steps, out of the crater!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9ecffaae",
+  "k": "Climb out of the crater",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
   "id": "142ae102",
   "k": "The ash slope",
   "f": "web/js/game/bossplaces.js"

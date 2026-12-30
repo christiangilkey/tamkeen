@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	उसकी आग ज़मीन से जा चुकी है। सीढ़ियाँ चढ़कर ज्वालामुखी से बाहर निकलें!
+9ecffaae	चढ़कर ज्वालामुखी से निकलें
