@@ -2840,10 +2840,10 @@ function nearer(a, h) {
   if (!f) {
     if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
     const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
-    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    if (!c.late && a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come; and nobody is left alone for long over it)
     f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
     if (!f) return;
-    a.points -= cost; a.nextKind = null; a.nextElite = null;
+    a.points = Math.max(-NR.NEAR.debt * 2, a.points - cost); a.nextKind = null; a.nextElite = null;
   }
   if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
   f.cameAt = a.inst.time; c.came();

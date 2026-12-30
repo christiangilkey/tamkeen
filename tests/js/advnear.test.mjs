@@ -66,6 +66,18 @@ test("how many come goes by how far the run is, never by the clock", () => {
   assert.ok(Math.abs(pts[0] - pts[1]) < 1e-6, pts.join(" "));
 });
 
+test("nobody is left alone for long, not even with the points spent", () => {
+  assert.ok(NR.longOf({ run: { cleared: 0 } }) > NR.longOf({ run: { cleared: 3 } }), "later areas: sooner");
+  assert.equal(NR.longOf({ run: { cleared: 40 } }), NR.NEAR.long[2]);
+  for (const id of AREAS) {
+    const a = area(id, 23), s = a.inst.starts.me; let at = null;
+    a.foes = []; a.hazard = null; Object.assign(me(a), { x: s.x, y: s.y });
+    for (let i = 0; i < 20 / DT && at == null; i++) { a.points = -40; for (const c of a.inst.mine) c.hp = c.max; AB.step(a, DT); if (a.foes.some((f) => f.cameAt)) at = i * DT; }
+    assert.ok(at != null && at > NR.longOf(a) - 1 && at < NR.longOf(a) + 3, `${id}: somebody after ${at} s`);
+    assert.ok(a.points >= -NR.NEAR.debt * 2, `${id}: ${a.points} points owed at most`);
+  }
+});
+
 test("a slow reader meets exactly as many as a quick one", () => {
   const run = (o) => { const a = area("shore", 31), log = []; let n = 0; play(a, 60, { ...o, each: () => { const c = a.foes.filter((f) => f.cameAt).length; if (c !== n) { n = c; log.push([Math.round(a.inst.time * 100), c]); } } }); return { log, hand: a.run.hand, beaten: a.run.beaten, time: a.inst.time }; };
   assert.deepEqual(run({ think: 40, idle: 90 }), run({ think: 1.2, idle: 0 }));
