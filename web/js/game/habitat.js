@@ -182,7 +182,7 @@ export function habitat() {
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle", feature("battle_new_badge") ? newBadgeHtml(BATTLE_NEW) : "")}${tile("creatures", "nav_roster", "Creatures")}
-        ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farm/seedstand", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
+        ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farming", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
         ${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
@@ -1171,7 +1171,7 @@ export function habitat() {
       if (th.kind === "gift" && art.gift) {
         out.push({ y: at.y, draw: () => {
           const jump = Math.floor(now / 1400) % 2 ? 0 : Math.round(Math.abs(Math.sin(now / 120)) * 3);
-          ctx.drawImage(art.gift, th.x - 8, at.y - 15 - jump);
+          ctx.drawImage(art.gift, th.x - 8, at.y - 15 - jump, 16, 16);
           if (art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, th.x, at.y - 10);
         } });
       } else if (th.kind === "egg") {
@@ -1894,7 +1894,7 @@ export function habitat() {
         ctx.fillRect(x - 1, y - 1, 24, 22); ctx.fillRect(x + (pet.dir < 0 ? 15 : 3), y + 21, 5, 4); ctx.fillRect(x + (pet.dir < 0 ? 18 : 1), y + 26, 3, 3);
         ctx.fillStyle = "#fff";
         ctx.fillRect(x, y, 22, 20); ctx.fillRect(x + (pet.dir < 0 ? 16 : 4), y + 21, 3, 2); ctx.fillRect(x + (pet.dir < 0 ? 19 : 2), y + 27, 1, 1);
-        if (foodArt[food]) ctx.drawImage(foodArt[food], x + 3, y + 2);
+        if (foodArt[food]) ctx.drawImage(foodArt[food], x + 3, y + 2, 16, 16);
       } else if (say.hidden && art.heart) {
         // Its hearts float over its head, like a mood: filled as far as it has been fed and cared for.
         const n = hearts(game.creature);
@@ -1971,7 +1971,7 @@ export function habitat() {
       f.t += dt;
       if (f.t > 1.1) { floats.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, 1 - f.t);
-      if (f.img) ctx.drawImage(f.img, Math.round(f.x + Math.sin(f.t * 8 + i) * 3), Math.round(f.y - f.t * 26));
+      if (f.img) { const w = f.img.width > 16 ? 16 : f.img.width, k = w / f.img.width; ctx.drawImage(f.img, Math.round(f.x + Math.sin(f.t * 8 + i) * 3), Math.round(f.y - f.t * 26), w, f.img.height * k); }
       ctx.globalAlpha = 1;
     }
     for (let i = bursts.length - 1; i >= 0; i--) {
@@ -2274,7 +2274,7 @@ export function habitat() {
           ctx.drawImage(img, x, y);
           ctx.restore();
           if (art.ready && twinkling === `b${b.i}`) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, b.x, y + img.height / 2);
-          if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2));
+          if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2), 16, 16);
         }
         if (b.kind === "hive") { // a bee for each word saved today (three a tier at most), buzzing round it
           const n = beesToday(game);

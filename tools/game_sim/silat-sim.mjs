@@ -11,7 +11,7 @@ import { moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
-import { CLUMSY, DODGE, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
+import { CLUMSY, DODGE, DONE, TEAM, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? +args[i + 1] : d; };
 const N = args[0] && !args[0].startsWith("--") ? +args[0] : 20, RIGHT = flag("--right", 0.8), THINK = flag("--think", 2.5), REAL = args.includes("--real");
@@ -19,7 +19,7 @@ const rules = (o) => startRules(REAL, { jump: false, ...o });
 if (!REAL) console.log(oldRulesNote(REAL));
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 function fight(seed, { ideas, one, sees, dodge }) {
-  const on = { bossIdeas: ideas, ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on) });
+  const on = { bossIdeas: ideas, ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(seed), TEAM)), cards: 400, ask, rand, seed, auto: false, run: { cleared: DONE }, ...rules(on) });
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0);
   const W = watch(); let off = null;
   let t = 0, at = 0, hits = 0, cards = 0, know = 0, guess = null, was = null, move = null, seen = new Set(), lost = 0; const hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), modes = {}, n = {};
@@ -54,7 +54,7 @@ function fight(seed, { ideas, one, sees, dodge }) {
   return { st: W.done(), won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, know: know / t, tricks: n.two || 0, opens: n.slip || 0, modes };
 }
 
-if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, sees: !CLUMSY, dodge: DODGE })); console.log("willow".padEnd(10), line(r)); process.exit(0); }
+if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, sees: KNOWS < 1e9, dodge: DODGE })); console.log("willow".padEnd(10), line(r)); process.exit(0); }
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, mixed", { ideas: false, dodge: 0.7 }], ["today, one attack", { ideas: false, one: true, dodge: 0.7 }], ["new, mixed, sees her", { ideas: true, sees: true, dodge: 0.7 }], ["new, mixed, guesses", { ideas: true, dodge: 0.7 }], ["new, one attack, sees her", { ideas: true, one: true, sees: true, dodge: 0.7 }], ["new, one attack, guesses", { ideas: true, one: true, dodge: 0.7 }], ["new, never dodges, guesses", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

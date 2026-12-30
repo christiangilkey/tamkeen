@@ -28,7 +28,7 @@ const ALL = Object.fromEntries(NEW.map((k) => [k, true]));
 const area = (id, seed, opts = {}, run = null) => { const rand = rng(seed); return AB.newArea({ area: id, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: false, run, ...realRules({ ...ALL, ...opts }) }); };
 const me = (a) => a.inst.mine[a.inst.me];
 const D = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const step = (a, s, each = null) => { const ev = []; for (let t = 0; t < s && !a.over; t += 1 / 30) { for (const m of a.inst.mine) m.hp = m.max; if (each) each(); ev.push(...AB.step(a, 1 / 30)); } return ev; };
+const step = (a, s, each = null) => { const ev = []; for (let t = 0; t < s && !a.over; t += 1 / 30) { for (const m of a.inst.mine) m.hp = m.max; if (each) each(); ev.push(...AB.step(a, 1 / 30)); const n = AB.nearThing(a); if (n && n.kind === "secret" && !n.info) ev.push(...AB.pressSecret(a, n.key)); } return ev; }; // (its button pressed where it has one: prototype secret_buttons)
 const strike = (a) => me(a).moves.find((id) => moveById(id).kind === "attack");
 const alone = (a, f = null) => { a.foes = f ? [f] : []; a.points = -1e9; return a; };
 /** A finishing move on a worn-down foe, by its button and its cards: what happened. */
@@ -86,7 +86,7 @@ test("every mini boss: beaten by a finishing move of its own two cards, it leave
     alone(a);
     const ev = step(a, 1, at);
     assert.ok(place.open, `${m.id} in ${id}: the key opens ${place.kind}`);
-    assert.ok(ev.some((e) => e.kind === "secret"));
+    assert.ok([...got.ev, ...ev].some((e) => e.kind === "secret"));
   }
 });
 

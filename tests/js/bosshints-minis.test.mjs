@@ -1,7 +1,7 @@
 // The mini bosses' hints (prototype boss_hints; bosshints-minis.js): each fight played by somebody lost and by somebody
 // who does what step 3 says. What all of them share, and the guardians: bosshints.test.mjs, bosshints-bosses.test.mjs.
 import test from "node:test";
-import { AB, DT, HINTS, alone, assert, blow, blows, far, go, helped, near, open, place, play, stands } from "./bosshints-kit.mjs";
+import { AB, DT, HINTS, alone, assert, blow, blows, far, go, helped, quiet, near, open, place, play, stands } from "./bosshints-kit.mjs";
 
 const PLAIN = /till it can hardly walk|take its hat|Be in the air as|Slip through the gap|Run right out|let it charge into|Hit the blue one|into its mouth|hit the sleeping head/;
 
@@ -25,7 +25,7 @@ test("the Dokkaebi: standing in its arms one is told; treading on its print, out
       const z = R.a.zones.find((q) => q.foe === f.id && !q.landed), hat = R.a.things.find((q) => q.kind === "magic_hat"), p = (f.show.prints || []).find((q) => q.last && !q.row);
       if (z) go(R, (x, y) => Math.hypot(x - z.x, y - 4 - z.y) > z.r + 16); else if (hat && s.mode === "race" && R.a.inst.time > s.at + 0.6) go(R, (x, y) => far({ x, y }, hat) < 10, hat, 0); else if (s.mode === "hat" && p && R.a.inst.time > s.at + 0.6 && far(p, R.me()) < 60) { place(R, p.x, p.y); trod++; } if (s.mode === "grab" && s.trip) tripped++;
     });
-    assert.ok(trod && tripped && sign, `${trod} ${tripped} ${sign}`); if (R.kept.has("found") && !R.steps().length) ok++;
+    assert.ok(trod && tripped && sign, `${trod} ${tripped} ${sign}`); if (quiet(R)) ok++;
   }
   assert.equal(ok, 3);
 });
@@ -39,7 +39,7 @@ test("the Kui: struck by its rings one is told, of the gap or of the jump; in th
   let ok = 0; for (const seed of [5, 9, 20]) {
     const R = open("kui", seed); let last = 0, back = null, took = 0, lit = 0;
     play(R, 60, () => { const f = R.f, z = ring(R); if (f.show && f.show.back && f.show.back.at !== back) { back = f.show.back.at; took++; } if (took > 0) last = Math.max(last, f.max - f.hp); if (z && z.gap) { go(R, (x, y) => out(z, x, y) < 0.12 && far({ x, y }, f) > 60 && far({ x, y }, f) < 100, f, 62); for (const u of HINTS.kui.use(R.a, f, R.me())) { lit++; assert.ok(out(z, u.x, u.y) < 0.1); } } else { const w = R.a.zones.find((q) => q.foe === f.id && !q.landed && q.r); if (w) go(R, (x, y) => Math.hypot(x - w.x, y - 4 - w.y) > w.r + 20 && far({ x, y }, f) < 110); else if (far(R.me(), f) > 100) go(R, (x, y) => far({ x, y }, f) < 90, f, 60); } });
-    assert.ok(lit); if (took >= 2 && last > 0 && R.kept.has("found") && !R.steps().length) ok++;
+    assert.ok(lit); if (took >= 2 && last > 0 && quiet(R)) ok++;
   }
   assert.equal(ok, 3);
 });
@@ -66,7 +66,7 @@ test("the Karkadann: away from the stones one is told; with a stone behind you i
       if (R.a.inst.time < till) return; if (!one) one = blow(R, ev, 10);
       for (const q of stones(R).sort((p, o) => far(p, f) - far(o, f))) { const d = far(q, f) || 1, x = q.x + ((f.x - q.x) / d) * 26, y = q.y + ((f.y - q.y) / d) * 26; if (d > 90 && d < 200 && stands(R, x, y)) { go(R, (u, v) => far({ x: u, y: v }, { x, y }) < 5, { x, y }, 0); break; } }
     });
-    if (R.kept.has("found") && !R.steps().length) ok++;
+    if (quiet(R)) ok++;
   }
   assert.ok(ok >= 3 && fell >= 5, `${ok} of 4, ${fell} stones`);
 });

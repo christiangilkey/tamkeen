@@ -94,7 +94,7 @@ test("finds of one flashcard say so, the others keep their own words and their c
 
 test("the help page has its numbers from the rules", () => {
   const all = helpLines(true, { wake: 5, blows: 4 }).join(" ");
-  assert.match(all, /Waking the boss asks 5\./);
+  assert.match(all, /Waking the boss or opening a sealed door asks 5\./);
   assert.match(all, /A boss needs one at each mark, and 4 at the last/);
   assert.equal(helpLines(false).length, 2);
 });

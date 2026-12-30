@@ -21650,6 +21650,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advbattle.js"
+ },
+ {
   "id": "b9881ac7",
   "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
@@ -21740,6 +21745,26 @@
   "f": "web/js/game/advboss-collector.js"
  },
  {
+  "id": "982eec6a",
+  "k": "The Storm Closes",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "305a88a9",
+  "k": "Paper, ink and glass fly through the whole hall, but not in the middle of the storm. Get close to him.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "19398c16",
+  "k": "Glass Claws",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "64b6c014",
+  "k": "Two claws of glass rise, one on each side of the storm, and strike the two marked places. Stand between them.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
   "id": "7bbd0834",
   "k": "Lights Out",
   "f": "web/js/game/advboss-collector.js"
@@ -21752,11 +21777,6 @@
  {
   "id": "82ccb5d8",
   "k": "The Word Collector",
-  "f": "web/js/game/advboss-collector.js"
- },
- {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
   "f": "web/js/game/advboss-collector.js"
  },
  {
@@ -21835,8 +21855,8 @@
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
-  "id": "8f27db0f",
-  "k": "The steam put his fire out. Now!",
+  "id": "cc7f6548",
+  "k": "His fire is out. Now strike!",
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
@@ -22755,8 +22775,8 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "35b5fdbe",
-  "k": "Seals: {0} of {1}",
+  "id": "c11a027e",
+  "k": "Seals: {0} of {1} flashcards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -23205,8 +23225,23 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "3538c623",
+  "k": "Tap to go on. Hold to skip.",
+  "f": "web/js/game/advending-ui.js"
+ },
+ {
   "id": "695bad88",
   "k": "Hatch a creature first: it walks the run.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "95686558",
+  "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6e34d2da",
+  "k": "The road",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23220,11 +23255,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "6e34d2da",
-  "k": "The road",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "123bdb3a",
   "k": "On to the fork",
   "f": "web/js/game/adventure-ui.js"
@@ -23232,11 +23262,6 @@
  {
   "id": "fd1c4c25",
   "k": "Through the sealed door",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "95686558",
-  "k": "New run",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23382,6 +23407,11 @@
  {
   "id": "23c8832d",
   "k": "Twice as strong, however you answer.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "cb8e4bf7",
+  "k": "Find the Waystone",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23542,11 +23572,6 @@
  {
   "id": "fe324991",
   "k": "Stage {0} of {1}",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "cb8e4bf7",
-  "k": "Find the Waystone",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -26375,8 +26400,8 @@
   "f": "web/js/game/advlocks.js"
  },
  {
-  "id": "698d3ef9",
-  "k": "A low iron door with two keyholes, one at each end.",
+  "id": "9133befb",
+  "k": "The snake with two heads has it.",
   "f": "web/js/game/advlocks.js"
  },
  {
@@ -27320,6 +27345,211 @@
   "f": "web/js/game/advresume-ui.js"
  },
  {
+  "id": "aa5e2252",
+  "k": "Look closer",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "6a329e5e",
+  "k": "Search the wreck",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "8191e66a",
+  "k": "Dig it up",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "c07b8f83",
+  "k": "Open the kiln",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "366f8571",
+  "k": "Open the door",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "aaa838e7",
+  "k": "Look down the shaft",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "63296963",
+  "k": "Look inside",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "68b07d77",
+  "k": "Lift the grate",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "8a711f98",
+  "k": "Open the drawer",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "86de8515",
+  "k": "Wash here",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "3b476aab",
+  "k": "Search the camp",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "aec493a5",
+  "k": "Step into the ring",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "ecc7b50e",
+  "k": "Light the cairn",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "f8e44b09",
+  "k": "Touch the stone",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "577c83e6",
+  "k": "Turn the wheel",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "6a8c13f7",
+  "k": "Ring the bell",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "f491c879",
+  "k": "Touch the crystal",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "b28c2cf7",
+  "k": "Raise the flag",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "8434f15d",
+  "k": "Touch the arrow",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "12655d1c",
+  "k": "Touch the seal stone",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "bc88644c",
+  "k": "Hang the lamp",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "1f851952",
+  "k": "Hang the bell",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "737cd2bf",
+  "k": "Put on the hat",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "980b11d0",
+  "k": "Fit the horn",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "6c5c51c9",
+  "k": "Mend the drum",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "77e17212",
+  "k": "Plug the hole",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "33f079c9",
+  "k": "Locked: needs the double key",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "a99b1d4e",
+  "k": "Fit the feather",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "6029ad98",
+  "k": "Search here",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "5dd0c857",
+  "k": "Go behind the falls",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "a86e8122",
+  "k": "Go down the steps",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "ccaf6942",
+  "k": "Read the sign",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "b8e7b05d",
+  "k": "Dig here",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "f914a9f9",
+  "k": "Push the stone",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "78e131f8",
+  "k": "Buried treasure! Dig by the thing on the sign.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "ac7d9449",
+  "k": "Beat its guards first.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "06b9a9b1",
+  "k": "Stand in the ring to heal.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "dfce71bf",
+  "k": "Come back with an item to swap.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "9c300f48",
+  "k": "Walk to where the statue is looking.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "19c1ab20",
+  "k": "Walk round the stone three times.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
+  "id": "b10a7dd8",
+  "k": "Answer flashcards in this area, and it opens.",
+  "f": "web/js/game/advsecretbtn-ui.js"
+ },
+ {
   "id": "babc90dd",
   "k": "Old beacon cairns stand cold along this shore.",
   "f": "web/js/game/advsecrets.js"
@@ -27355,8 +27585,8 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
-  "id": "2d57195e",
-  "k": "A sand mound: a Lampshell buried something here. Walk over the mounds to dig.",
+  "id": "c5e0e859",
+  "k": "A sand mound: a Lampshell buried something here.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -27395,8 +27625,8 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
-  "id": "f64c5581",
-  "k": "Watch bells, and a slate carved with marks. Ring them in its order.",
+  "id": "14c7152b",
+  "k": "Watch bells. The marks under each show its turn. Ring them in that order.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -27425,8 +27655,8 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
-  "id": "e731afd7",
-  "k": "The crystals hum, each its own note. Touch them in order.",
+  "id": "78a189b7",
+  "k": "The crystals hum. The marks under each show its turn. Touch them in that order.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -27635,8 +27865,8 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
-  "id": "bd20e8b1",
-  "k": "A ring of old stone, with fog turning in its middle. Walk into it.",
+  "id": "1c572a77",
+  "k": "A ring of old stone, with fog turning in its middle.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -27863,6 +28093,91 @@
   "id": "30c0ed67",
   "k": "The Dokkaebi stall",
   "f": "web/js/game/advshop.js"
+ },
+ {
+  "id": "8d88357d",
+  "k": "Blows alone won't do it",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "8842ce64",
+  "k": "Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "d8525b05",
+  "k": "The water softens the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "870cfd30",
+  "k": "In the water it is too strong. Lure it onto dry sand.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "a8cd90a8",
+  "k": "Stranded! Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "3a8806b3",
+  "k": "She knows this attack",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b170981c",
+  "k": "Her own face shows. Strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "2cd60d47",
+  "k": "Not the attack she copied. Use another one!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "190fc9ba",
+  "k": "Stand in a light when the dark comes!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b771b694",
+  "k": "Go round it and strike the side that is lit!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "233e0864",
+  "k": "His fire takes the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "7ecbbb71",
+  "k": "His fire is too hot. Lead him onto a steam vent.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "e5095a9c",
+  "k": "Kick the fish",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "f55e0de3",
+  "k": "Take the hat",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "d7a1f867",
+  "k": "Put out the lamp",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "747c3c55",
+  "k": "Rattle the chain",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "50e1fc90",
+  "k": "Take the pen",
+  "f": "web/js/game/advtrickuse.js"
  },
  {
   "id": "eb87c0fe",
@@ -30700,8 +31015,8 @@
   "f": "web/js/game/bosshints-rows.js"
  },
  {
-  "id": "3e913869",
-  "k": "Vents have opened in the ground. One boils when he comes near.",
+  "id": "9312568e",
+  "k": "He follows you. Walk past a steam vent, and he steps on it.",
   "f": "web/js/game/bosshints-rows.js"
  },
  {
@@ -31477,6 +31792,16 @@
  {
   "id": "437fdd57",
   "k": "Walk out of the crater",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "79752beb",
+  "k": "His fire has gone out of the ground. Up the steps, out of the crater!",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "9ecffaae",
+  "k": "Climb out of the crater",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32525,8 +32850,8 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "3a5e284d",
-  "k": "Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.",
+  "id": "7b260ba1",
+  "k": "Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss or opening a sealed door asks {0}.",
   "f": "web/js/game/cardwords.js"
  },
  {

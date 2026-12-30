@@ -134,7 +134,7 @@ export const AREA_PROPS = {
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone", drawn: true }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat", { drawn: true }),
   charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt", breaks: "plant", drawn: true }),
-  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2, drawn: true }),
+  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2, lit: 4, drawn: true }),
   jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone", drawn: true }),
   lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4, drawn: true }),
   // Stormwatch tarn: "wind and lightning"
@@ -691,7 +691,7 @@ export function registerProps(ground, soon = false) {
   if (!ground || typeof ground.addProp !== "function" || !ground.PROPS) return added;
   for (const p of Object.values(AREA_PROPS)) {
     if (!shows(p, soon) || ground.PROPS[p.id]) continue;
-    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1, looks: p.alt ? 2 : 1 });
+    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1, looks: p.alt ? 2 : 1, lit: p.lit });
     added.push(p.id);
   }
   return added;
@@ -1013,7 +1013,7 @@ export const DOORS = {
   fogChests: 1,        // ...one more big chest
   fogGuardian: 1.25,   // ...and a harder guardian
   sealedChance: 0.35,  // the sealed third door, at most once a run
-  sealedCards: 1,      // one real card opens it (advsecrets.js keeps the seal, adventure.js newSeal)
+  sealedCards: 5,      // five real cards open it, as what wakes a boss (Chris, 2026-12-30: "Sealed door should be 5 flashcards") (advsecrets.js keeps the seal, adventure.js newSeal)
   chests: 4,           // the satchels a stone "remembers" (the glimpse through the arch)
 };
 /** The areas of tier `tier` that can be played. */

@@ -12,6 +12,7 @@
 // Pure: no screen code (bosshints-ui.js), no clock of its own (the run's). The texts are English, for t().
 // The rows, one for each boss: bosshints-rows.js and bosshints-minis.js.
 import { nearStair } from "./advhillstairs.js";
+import { PACE, asksOf } from "./advtrick.js";
 import { MINI_HINTS } from "./bosshints-minis.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
@@ -19,7 +20,6 @@ import { GUARDIAN_HINTS } from "./bosshints-rows.js";
  * doing it wrong, the plain answer not before about 90 s; sooner after a defeat.) */
 export const STUCK = {
   weak: 1 / 45, wrong: 0.25, health: 0.6, slow: 1 / 75,  // a blow that hardly counts; the trick gone wrong; a whole creature's health; a second without getting it right
-  first: 25, gap: 25, plain: 90, again: 12,              // seconds: of the fight (or of its second half) before the first step; between two steps; before the plain answer; between two steps after a defeat, where the other two don't hold
   start: 2.4, quiet: 3, sure: 2,                         // before the start line; the quiet a line buys; how often it must go right
   say: 4600,                                             // ms a line stands
 };
@@ -39,6 +39,7 @@ export const hintFlag = (boss, key) => `hint-${boss}-${key}`;
 /** The text kept under `key`. */
 export function textOf(boss, key) {
   if (key === "offer") return OFFER;
+  if (key === "bounce" || key === "now" || key === "mark") return (asksOf(boss) || {})[key] || "";
   const H = HINTS[boss]; if (!H) return "";
   return (key >= "1" && key <= "3" ? H.steps[key - 1] : key >= "4" && key <= "6" ? H.steps2 && H.steps2[key - 4] : typeof H[key] === "string" ? H[key] : "") || "";
 }
@@ -57,12 +58,15 @@ export function calmFor(a, now = a.inst.time) {
 export function newHints(a, boss, { level = "all", has = () => false, keep = () => {}, beaten = false, say = () => {}, tr = (text, name) => text.replace("{0}", name) } = {}) {
   const H = HINTS[boss];
   if (!H) return null;
-  const s = { stuck: 0, step: [0, 0, 0], good: [0, 0, 0], part: 0, at: null, partAt: null, last: null, busy: 0, was: {}, hurtBy: {}, told: new Set(), use: [], usedAt: -1, time: a.inst.time };
+  const asks = asksOf(boss);
+  const quiet = !!asks && (beaten || has("won") || has("found")); // (they know it already: only once they are stuck)
+  const P = asks && !quiet ? { ...STUCK, ...PACE } : STUCK; // (whoever is new to it is told sooner: advtrick.js)
+  const s = { plain: [0, 0, 0], stuck: 0, step: [0, 0, 0], good: [0, 0, 0], part: 0, at: null, partAt: null, last: null, busy: 0, was: {}, hurtBy: {}, told: new Set(), use: [], usedAt: -1, time: a.inst.time };
   a.bossHints = level !== "off";
   beaten = beaten || has("won");
   /** How often it has beaten them, up to twice. */
   const tries = beaten ? 0 : has("lost2") ? 2 : has("lost") ? 1 : 0, rate = tries ? 2 : 1; // (then the meter goes twice as fast)
-  const awake = () => a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian && f.adv) && !f.leave && f.show) || null; // (`adv`: its own memory, there from its own first step on; before that there is nothing to hint at)
+  const awake = () => a.ending ? null : a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian && f.adv) && !f.leave && f.show) || null; // (`adv`: its own memory, there from its own first step on; before that there is nothing to hint at)
   const me = () => a.inst.mine[a.inst.me];
   /** Is `id` this boss, or a part of it (the Nasnas's other half, the Si'lat's bush)? */
   const its = (id, f) => id === f.id || a.foes.some((o) => o.id === id && o.of === f.id);
@@ -88,11 +92,20 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
     say(words(key, f), key);
     return key;
   }
-  /** Is the next step due? */
-  const stepDue = (T) => level === "all" && !known() && step() < 3 && s.stuck >= 1 && !(s.last != null && T - s.last < (tries ? STUCK.again : STUCK.gap))
-    && (tries > 0 || (T - s.partAt >= STUCK.first && !(step() === 2 && T - s.at < STUCK.plain)));
+  /** The plain line, early in each half (sooner once a blow has bounced off), and again while the trick isn't done. */
+  const bounceDue = (T = a.inst.time) => {
+    const stuck = s.shutAt != null && T - s.shutAt > 5; // (somebody who knows it, and doesn't get on all the same)
+    if (!asks || (known() && !stuck) || T - s.at < 1 || level === "off" || (level !== "all" && !asks.need) || s.at == null) return false;
+    const n = s.plain[s.part], shut = s.shutAt != null;
+    if (shut && asks.mark && !(T - (s.markAt ?? -99) < PACE.gap)) return true;
+    if (n >= PACE.times && !shut) return false;
+    if (n) return T - s.last >= PACE.gap && (s.stuck >= 1 || shut);
+    return quiet ? s.stuck >= 1 && T - s.partAt >= 25 : (!!s.bounced && !s.part) || T - s.partAt >= PACE.first;
+  };
+  /** Said once with the boss's own first words, where it has any; then as its third step. */
+  function bounce(f) { if (s.shutAt != null && asks.mark) { s.markAt = a.inst.time; s.plain[s.part]++; s.stuck = 0; return line("mark", f); } const n = s.plain[s.part]++; s.stuck = 0; return line(!n && !s.part && asks.bounce ? "bounce" : second() ? "6" : "3", f); }
   /** Is there any line to say, as soon as there is a calm moment? */
-  const due = (T, part) => stepDue(T) || (!beaten && ((!s.told.has("start") && T - s.at > 0.3 && !part) || (s.turned && H.turn && !s.told.has("turn"))));
+  const due = (T, part) => bounceDue() || (!beaten && ((!s.told.has("start") && T - s.at > 0.3 && !part) || (s.turned && H.turn && !s.told.has("turn"))));
   /** One step on: its key, or the last one again. */
   function plainer() { s.stuck = 0; s.step[s.part] = Math.min(3, step() + 1); return String(step() + (second() ? 3 : 0)); }
   return {
@@ -113,7 +126,9 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
           const m = me();
           s.hurtBy[e.move] = (s.hurtBy[e.move] || 0) + e.dmg; s.stuck += rate * (e.dmg / Math.max(1, m ? m.max : 100)) * STUCK.health;
         }
-        if (e.kind === "foe-hit" && its(e.foe, f) && !e.burn && H.weak(f, me(), a)) s.stuck += rate * STUCK.weak;
+        if (e.kind === "foe-weak" && e.foe === f.id) { s.bounced = true; if (e.mark) { s.shutAt ??= T; s.wasShut = true; } }
+        if (e.kind === "say") s.ownAt = T;
+        if (e.kind === "foe-hit" && its(e.foe, f) && !e.burn && H.weak(f, me(), a)) s.stuck += rate * P.weak;
       }
       if (!f || (a.place && a.place.state === "enter")) return; // (while he still comes in he has nothing to look at yet, and the picture failed)
       let q = 0;
@@ -128,20 +143,25 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       if (s.at == null) s.at = s.partAt = T;
       const part = H.part ? H.part(f) : 0;
       if (part !== s.part) { s.part = part; s.stuck = 0; s.partAt = T; s.turned = true; }
-      if (!f.worn && !a.seal && !a.inst.quiz && !(a.place && a.place.state === "enter")) s.stuck += known() ? 0 : rate * h * STUCK.slow;
+      if (!f.worn && !a.seal && !a.inst.quiz && !(a.place && a.place.state === "enter")) s.stuck += known() ? 0 : rate * h * P.slow;
       // (lit: only once a hint has been needed, and until it has been found out)
-      if (T - s.usedAt > 0.25) { s.usedAt = T; s.use = level !== "off" && step() > 0 && !known() && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
-      if (level === "off" || T < s.busy || f.worn || (H.hold ? H.hold(f) : H.open(f, me(), a))) return null;
+      if (T - s.usedAt > 0.25) { s.usedAt = T; if (asks && (f.worn || H.open(f, me(), a))) s.shutAt = null; s.use = level !== "off" && (step() > 0 || (asks && (s.bounced || s.plain[s.part] > 0 || (!quiet && T - s.partAt >= PACE.first)))) && (!known() || (asks && s.shutAt != null && T - s.shutAt > 5)) && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
+      if (asks && level !== "off") { // (open to attack: said at once, while it is still new)
+        const is = !f.worn && (asks.deeds ? s.wasShut && asks.deeds(f) > (f.adv.deeds0 || 0) : H.open(f, me(), a)), was = s.isOpen; if (is && asks.deeds) s.shutAt = null; s.isOpen = is;
+        if (is && !was && asks.now && (asks.soft || s.wasShut) && s.good[0] + s.good[1] + s.good[2] < 3 && !(T - (s.ownAt ?? -9) < 1.5)) { s.wasShut = false; s.busy = T + 1.6; say(tr(asks.now), "now"); return "now"; }
+      }
+      if (level === "off" || (T < s.busy && !(asks && asks.need && bounceDue() && s.last != null && T - s.last > 2.2)) || f.worn || (H.hold ? H.hold(f) : H.open(f, me(), a))) return null;
       const calm = calmFor(a, T); if (!calm && !due(T, part)) return null;
       if (!calm) { if (!a.zones.some((z) => !z.landed)) wait(f, 1); return null; } // (one that attacks again at once leaves no moment for a line: it waits for this one)
       if (s.again) { const k = s.again; s.again = null; if (k === "offer" || k === "turn" || (k === "start" && !part) || (k >= "1" && k <= "6" && !known() && (k > "3") === second())) return line(k, f); }
       if (!beaten && !s.told.has("start") && T - s.at > 0.3 && !part) {
+        if (tries && level === "all") { s.told.add("start"); return bounce(f); } // (beaten by it before: what to do, at once)
         if (tries > 1) { s.told.add("start"); s.step = [2, 2, 2]; return line("offer", f); } // (the third try: the next one asked for, or due, is the plain answer)
-        if (tries && level === "all") { s.told.add("start"); return line(plainer(), f); } // (the second begins at step 1)
+        
         return line("start", f);
       }
       if (s.turned && H.turn && !s.told.has("turn")) { if (!beaten) return line("turn", f); s.told.add("turn"); }
-      return stepDue(T) ? line(plainer(), f) : null;
+      return bounceDue() ? bounce(f) : null;
     },
     /** Asked for: one step on. Before the fight, what is told on the way there. */
     ask() {
@@ -164,7 +184,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       s.heard = 0; s.busy = T + 5.2; return true;
     },
     /** For the picture: whether it is open to attack now (the same sign for every boss), and what to light. */
-    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.use }; },
+    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.use, point: asks && s.use.length && !s.use[0].still ? s.use[0] : null }; },
     /** After a defeat by it: {move: what hurt most, text} or null. */
     lost() {
       const f = awake(); if (!f || level === "off") return null;

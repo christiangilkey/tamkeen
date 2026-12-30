@@ -9,7 +9,7 @@ import { feature } from "../prototype.js";
 import { collectorArt } from "./collectorart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
-const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b"; // (Resurrect 64)
+const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b", TEAL = "#30e1b9", MINT = "#8ff8e2"; // (Resurrect 64)
 const NEW = feature("adv_boss_art"), row0 = (img) => (img ? { img, sx: 0, size: 127 } : null); // (the Marid's strip has a row for each state of wear)
 /** The picture each guardian comes out of its jar in (the Geode warden has none yet, and Static's is an old one). */
 const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", ...(feature("adv_boss_art") ? { tide_leviathan: "boss/lantern_eel/idle.png", silat: "boss/silat_willow/idle.png", ifrit: "boss/ifrit_mane/idle.png", marid: "boss/marid_free/idle.png" } : {}), nasnas: "boss/nasnas/idle.png", blank_page: feature("adv_boss_art") ? "boss/papyrus_serpent/stand.png" : "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
@@ -48,11 +48,12 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     ctx.fillStyle = INK; ctx.fillRect(0, -42, 1, 42); ctx.fillRect(-4, -22, 4, 1); ctx.fillRect(1, -30, 4, 1); ctx.restore();
   }
   const ring = (x, y, r, col, w = 2, dash = [6, 5]) => { for (const [c, l] of [[INK, w + 2], [col, w]]) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = l; ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(R(x), R(y), r, 0, TURN); ctx.stroke(); ctx.restore(); } };
+  const FORMS = feature("collector_forms");
   return {
     tale: {
       ground(f, now) {
         const s = f.show, T = s.now || 0, k = s.trick, calm = wantsCalm();
-        for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? GOLD : "#fdcbb0", 0.035); // (its light stays in the hall)
+        for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? TEAL : MINT, 0.035); // (its light stays in the hall: what is freed is teal, what is his is violet)
         if (!k || f.leaving) return;
         const grow = clamp((T - k.began) / 0.4);
         for (const p of k.pools || []) { if (ROOM && ROOM.pool(p, grow, now)) continue; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), p.r * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), (p.r - 4) * grow, 0, TURN); ctx.fill(); ctx.fillStyle = VIOLET; for (let q = 0; q < 3; q++) ctx.fillRect(R(p.x - 12 + q * 9), R(p.y - 8 + q * 7 + (calm ? 0 : Math.sin(now / 300 + q) * 2)), 8, 1); }
@@ -77,6 +78,10 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
         } else if (k && !k.id.startsWith("own_")) ghost(k.id, f.x - face * 34, f.y - 58 + (calm ? 0 : Math.sin(now / 300) * 2), 38); // (at his shoulder while its trick goes on)
         if (k && k.wrote) { const m = moveById(k.wrote), w = 74, x = f.x - w / 2, y = f.y - 34; ctx.fillStyle = INK; ctx.fillRect(R(x) - 2, R(y) - 2, w + 4, 19); ctx.fillStyle = PAPER; ctx.fillRect(R(x), R(y), w, 15); ink(m ? tr(m.name) : "", x + 3, y + 1, w - 6, 13, { mid: true }); ctx.strokeStyle = "#ae2334"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 2, y + 13); ctx.lineTo(x + w - 2, y + 2); ctx.stroke(); } // (the attack he has written down, struck through)
         if (s.got && T - s.got.at < 0.6) { const u = (T - s.got.at) / 0.6; for (let q = 0; q < 12; q++) { const a = q * 0.524; ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = q % 2 ? GOLD : VIOLET; ctx.fillRect(R(f.x + Math.cos(a) * (14 + 34 * u)) - 2, R(f.y - 46 + Math.sin(a) * (14 + 34 * u)) - 2, 4, 5); ctx.restore(); } }
+        if (FORMS && s.tale === "opens" && s.act > 0 && !f.leaving) { // (his shape changes: the hall goes dark but for him, then the light comes back)
+          const u = s.t, dim = Math.min(1, u * 6) * Math.min(1, (1 - u) * 4) * 0.72, q = ctx.createRadialGradient(f.x, f.y - 50, 46, f.x, f.y - 50, 150); if (q) { q.addColorStop(0, "rgba(46, 34, 47, 0)"); q.addColorStop(1, `rgba(46, 34, 47, ${dim})`); } ctx.fillStyle = q || "transparent"; ctx.fillRect(R(f.x) - 420, R(f.y) - 420, 840, 840);
+        }
+        if (FORMS && s.act === 2 && s.tale === "opens" && !f.leaving) { const c = clamp(1 - Math.abs(s.t - 0.5) / 0.1); if (c > 0) for (let q = 5; q > 0; q--) puff(f.x, f.y - 44, 14 + q * 13, q % 2 ? "#fdcbb0" : "#ffffff", 0.3 * c); } // (a flash of pages: the tidy man is gone, a book hangs there)
         flying(s, T, now);
       },
     },
@@ -93,8 +98,8 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
       const t = (T - w.at) / 2.4; if (t < 0 || t > 1) continue;
       const up = 8 + 26 * clamp(t * 3) + 90 * Math.max(0, t - 0.4) ** 1.6, x = w.x + (wantsCalm() ? 0 : Math.sin(t * 5 + w.x) * 5), y = w.y - up, h = w.big ? 18 : 14;
       ctx.save(); ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
-      if (w.w) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.w, x - 45 + dx, y - h + dy, 90, h, { mid: true }); ink(w.w, x - 45, y - h, 90, h, { mid: true, colour: w.big ? GOLD : PALE }); }
-      else for (let q = 0; q < 5; q++) { ctx.fillStyle = INK; ctx.fillRect(R(x + (q - 2) * 8) - 1, R(y - (q % 2) * 5) - 1, 6, 7); ctx.fillStyle = q % 2 ? GOLD : PALE; ctx.fillRect(R(x + (q - 2) * 8), R(y - (q % 2) * 5), 4, 5); }
+      if (w.w) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.w, x - 45 + dx, y - h + dy, 90, h, { mid: true }); ink(w.w, x - 45, y - h, 90, h, { mid: true, colour: w.big ? TEAL : MINT }); }
+      else for (let q = 0; q < 5; q++) { ctx.fillStyle = INK; ctx.fillRect(R(x + (q - 2) * 8) - 1, R(y - (q % 2) * 5) - 1, 6, 7); ctx.fillStyle = q % 2 ? TEAL : MINT; ctx.fillRect(R(x + (q - 2) * 8), R(y - (q % 2) * 5), 4, 5); }
       ctx.restore();
     }
     void now;

@@ -1818,6 +1818,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* Pixel art from game-art/, made by render.icon(). The tag carries its width and height: the art's own size or a
    whole multiple of it, so its pixels stay square. Never smoothed. */
 .px-icon { display: inline-block; flex: none; vertical-align: -3px; image-rendering: pixelated; image-rendering: crisp-edges; }
+/* The 32 px pictures shown at 16 or so: whole on a phone, but a plain screen would drop every other row, so there they are smoothed. */
+@media (max-resolution: 1.9dppx) { .px-icon:is([width="12"], [width="13"], [width="14"], [width="15"], [width="16"], [width="17"], [width="18"], [width="19"], [width="20"]) { image-rendering: auto; } }
 /* fx/evolve.png, eight 64px frames, played once over a creature's picture: the light gathers, then bursts. */
 .shop-pic { position: relative; }
 .fx-evolve { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: calc(-1 * var(--s-32)) 0 0 calc(-1 * var(--s-32)); pointer-events: none;

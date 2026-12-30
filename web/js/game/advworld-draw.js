@@ -82,6 +82,7 @@ function patch(g, p, open, want) {
     return;
   }
   if (open) return;
+  if (zoneThing(g, want, "dig_mound", x + jig, y)) return;
   // (turned earth with a dark rim all round, so it doesn't get lost on sand; Chris, 2026-12-30)
   HEAP.forEach((r, i) => { g.fillStyle = C.ink; g.fillRect(x - r, y - 6 + i, r * 2, 1); });
   HEAP.forEach((r, i) => { if (i && i < HEAP.length - 1) { g.fillStyle = i < 7 ? C.soil : C.soilDark; g.fillRect(x - r + 1 + (i < 7 ? jig : 0), y - 6 + i, r * 2 - 2 - (i < 7 ? jig : 0), 1); } });
@@ -165,6 +166,7 @@ export const DRAW2 = {
     else if (t.by === "tree") { const i = want("battle/terrain/prop_tree_round.png"); shadow(g, x, y - 2, 14, 4); if (i) g.drawImage(i, 0, 0, 48, 64, x - 24, y - 62, 48, 64); else { g.fillStyle = C.leafLo; g.fillRect(x - 14, y - 44, 28, 26); g.fillStyle = C.woodDark; g.fillRect(x - 3, y - 18, 6, 18); } }
     else if (t.by === "stone" && rockOf("rock_big")) { const i = want(rockOf("rock_big").file); shadow(g, x, y - 1, 13); if (i) g.drawImage(i, x - (i.width >> 1), y + 1 - i.height); }
     else if (t.by === "stone") { const i = want("battle/terrain/prop_boulder.png"); shadow(g, x, y - 1, 8); if (i) g.drawImage(i, 0, 0, 16, 16, x - 12, y - 22, 24, 24); else { g.fillStyle = C.stone; g.fillRect(x - 9, y - 14, 18, 14); } }
+    else if (zoneThing(g, want, "flower_clump", x, y)) return;
     else if (feature("new_ground") && POPPIES.every((f) => want(f))) { shadow(g, x, y - 1, 15); g.drawImage(want(POPPIES[1]), x - 7, y - 26); g.drawImage(want(POPPIES[0]), x - 19, y - 25); } // (a clump as big as the stone: the specks that lie about everywhere told nobody anything)
     else { const i = want("battle/terrain/decal_flowers.png"); for (let k = 0; k < 3; k++) { if (i) g.drawImage(i, k * 16, 0, 16, 16, x - 22 + k * 14, y - 12 - (k % 2) * 5, 16, 16); else { g.fillStyle = C.pink; g.fillRect(x - 14 + k * 12, y - 8, 4, 4); } } }
   } },
@@ -304,8 +306,9 @@ export const DRAW2 = {
     if (t.open) { g.fillStyle = C.tan; g.beginPath(); g.arc(x - 25, y - 14, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = C.soil; g.fillRect(x - 28, y - 15, 7, 1); g.fillRect(x - 28, y - 13, 7, 1); }
     else { g.fillStyle = C.tealPale; g.fillRect(x - 25, y - 13, 3, 8); g.fillStyle = C.white; g.fillRect(x - 24, y - 12, 1, 6); }
   } },
-  two_lock_door: { layer: "things", draw(g, t, now) { // a low iron door, a keyhole at each end; open, a road's light or a dark store behind it
+  two_lock_door: { layer: "things", draw(g, t, now, want) { // a low iron door, a keyhole at each end; open, a road's light or a dark store behind it
     const x = Math.round(t.x), y = Math.round(t.y);
+    if (zoneThing(g, want, t.open ? "double_door_open" : "double_door_shut", x, y)) return; // (two iron leaves in a stone frame; open, steps going down)
     shadow(g, x, y, 26, 4);
     g.fillStyle = C.ink; g.fillRect(x - 26, y - 34, 52, 35); g.fillStyle = C.stoneDark; g.fillRect(x - 25, y - 33, 50, 33); g.fillStyle = C.stoneLo; g.fillRect(x - 25, y - 33, 50, 2);
     g.fillStyle = C.ink; g.fillRect(x - 21, y - 28, 42, 28);

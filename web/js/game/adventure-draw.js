@@ -31,6 +31,8 @@ import { FOE_ART, stripsOf } from "./advfoeart.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import { forkGround, forkOver, rideWagon } from "./roadfork-draw.js"; // (prototype road_fork)
+import { drawEnding, studyGlow, homeGround, homeOver } from "./advending-draw.js";
+import { studyThing, studyThings } from "./advending-room.js"; // (prototype last_ending)
 import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
@@ -351,6 +353,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (adv.home) homeGround(ctx, adv.home, now, want);
     if (adv.fork) forkGround(ctx, adv, now, want);
     if (adv.ride) rideWagon(ctx, adv.ride, now, want, false);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
@@ -553,6 +556,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     DRESS.things(v, put, seen);
+    if (adv.study && seen(adv.study.win.x - 120, adv.study.win.y - 100, adv.study.win.x + 120, adv.study.win.y + 8)) studyThings(adv.study, adv.ending, put); // (prototype last_ending)
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -1044,6 +1048,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument" || t.kind === "canyon_door" || t.kind === "canyon_leg") { cn().thing(t, now, calmNow(), v); return; }
     if (crew && crew.draw(t, now, v, calmNow)) return;
     if (DRESS.thing(t, now)) return;
+    if (/^study_/.test(t.kind) && studyThing(ctx, t, want)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, me: v.me, zones: v.zones, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
@@ -1183,6 +1188,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (!adv) return [];
     const out = [];
     for (const t of adv.things) {
+      if (t.kind === "waystone" && adv.sign && adv.sign.map) { out.push({ x: t.x, y: t.y, sign: adv.sign }); continue; } // (prototype way_arrow: its own sign, wayarrow-draw.js)
       if (t.kind === "waystone" && adv.world && !adv.world.shown) continue; // (prototype adv_big_areas: not on the map until it has been seen)
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
@@ -1207,6 +1213,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, bright: (v, now) => RIG.bright(v, now), marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
+  return { ground, bright: (v, now, view) => { RIG.bright(v, now); if (view && v.adv && v.adv.home) homeOver(ctx, v.adv.home, now, { want, ink: DRESS.ink, view }); if (view && v.adv && v.adv.study) studyGlow(ctx, v, now); if (view && v.adv && v.adv.ending) drawEnding(ctx, v, now, { want, ink: DRESS.ink, twin, view }); }, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
     headOf: (f, now) => { const h = heads.get(f.id); return h && now - h.now < 500 ? h : null; } };
 }

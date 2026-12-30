@@ -37,15 +37,15 @@ import { drawPiece, groundDecals, lampPiece, pieceFiles, pieceOf, propsDrawer } 
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
-import { ENTRY_MS, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
-import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
+import { waitedOut, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
+import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, litCell, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
@@ -71,6 +71,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { windowWatch } from "./safewindow.js";
+import { drawWay, markWay } from "./wayarrow-draw.js";
 import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
@@ -82,6 +83,8 @@ import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
 import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
+import { hintArrow } from "./bosshints-draw.js";
+import * as trick from "./bosstrick-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -94,7 +97,7 @@ import { newJoins } from "./cardjoin.js";
 import { backName } from "./cardtop.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
-import { endWall, stoneLook } from "./stonelook.js";
+import { FILE as STONE_FILE, endWall, stoneLook } from "./stonelook.js";
 import { ART as STONE_PX } from "./stonelayout.js";
 import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -472,8 +475,10 @@ export function runLiveBattle(setup, vocab) {
   // (prototype new_ground: every fight's ground as Adventure's new one, softground.js; adv_soft_ground and its two companions: Adventure's alone.
   // A battle against somebody on another device never waits for its ground longer than it did: the two must stay in step)
   const NEWGROUND = feature("new_ground"), SOFTG = typeof arena.drawCorners === "function" && (NEWGROUND || (ADV && feature("adv_soft_ground"))), CALMG = SOFTG && (NEWGROUND || feature("adv_ground_calm")), WATERG = SOFTG && (NEWGROUND || feature("adv_new_water")), WAITS = CALMG && (ADV || !NET);
-  const gate = sceneGate(canvas, WAITS ? ENTRY_MS : HOLD_MS);
   const arenaAsked = performance.now();
+  const longEnough = (now) => (WAITS ? waitedOut(now, arenaAsked, artStats.came) : now - arenaAsked > HOLD_MS);
+  const gate = sceneGate(canvas, WAITS ? longEnough : HOLD_MS);
+  if (STONE && WAITS) { arenaFiles.push(STONE_FILE); el.classList.add("st-wait"); } // (its stone as well: until both are there only the line from the story shows)
   let arenaIn = false, rested = false;
 
   // ----- the ground: drawn once into its own canvas, the moving tiles (water, lava…) every frame -----
@@ -1018,7 +1023,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     if (ADVDRAW) isleMark(now);
-    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now); // (a word read out on its way: gold, never darkened)
+    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now, { x: ox, y: oy, w: viewport.w, h: viewport.h }); // (a word read out on its way: gold, never darkened)
     drawEffects(now, dt);
     if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
@@ -1470,7 +1475,9 @@ export function runLiveBattle(setup, vocab) {
     }
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
-    drawRivalPointer(now);
+    const red = drawRivalPointer(now);
+    if (v.adv && v.adv.sign) drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, { now, calm: calm(), box: miniBox(now), other: red }); // (prototype way_arrow)
+    if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, want, now); // (a boss that needs its trick: advtrick.js)
   }
   function warnOver(now) {
     GW.over(now);
@@ -1507,7 +1514,8 @@ export function runLiveBattle(setup, vocab) {
     ctx.fill();
     ctx.restore();
     const el2 = !f.way && want(`icon/type_${f.type}.png`);
-    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8));
+    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8), 16, 16);
+    return { x: ax, y: ay };
   }
 
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
@@ -1578,7 +1586,7 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
     if (!ADV) dot(v.foe, "#ff5a5a");
-    if (ADVDRAW) for (const p of ADVDRAW.mapDots(v)) dot(p, p.c);
+    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); for (const p of dots) if (!p.sign) dot(p, p.c); for (const p of dots) if (p.sign) markWay(miniCtx, want, p.sign, k, performance.now(), calm()); }
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1648,7 +1656,7 @@ export function runLiveBattle(setup, vocab) {
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
-    const me = (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.ending && v.adv.ending.eye) || (v.adv && v.adv.home && v.adv.home.eye) || (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || (v.adv && v.adv.formEye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
@@ -1685,7 +1693,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.ellipse(x, y, 6, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
     const img = want("icon/hint.png");
-    if (img) ctx.drawImage(img, x - 8, y - 22 + bob);
+    if (img) ctx.drawImage(img, x - 8, y - 22 + bob, 16, 16);
     else { ctx.fillStyle = "#ffd54a"; ctx.fillRect(x - 5, y - 20 + bob, 10, 12); }
     if ((now + p.id * 700) % 1600 < 260) { // the glint
       ctx.fillStyle = "#fff";
@@ -1727,7 +1735,9 @@ export function runLiveBattle(setup, vocab) {
       if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      const lit = litCell(p, now, calm()), fire = lit && want(lit.art); // (the small kiln's fire)
+      if (fire) ctx.drawImage(fire, lit.k * fw, 0, fw, fire.height, -Math.round(fw / 2), -fire.height, fw, fire.height);
+      else ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }
@@ -3489,9 +3499,11 @@ export function runLiveBattle(setup, vocab) {
           if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); } // (no ring: that would look like an attack)
           break;
         }
+        case "foe-weak": trick.bounce(ev, { x, y, float, play, sfx, shake: (k) => { if (!calm()) shake = Math.max(shake, k); } }); break; // (a boss struck without its trick: bosstrick-ui.js)
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
+        case "place-cool": shake = Math.max(shake, 0.6); break; // (prototype lava_stairs)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
         case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)
@@ -4240,18 +4252,19 @@ export function runLiveBattle(setup, vocab) {
     releasePad(); // the end card's buttons are moved between with the D-pad, as anywhere
     releasePad = () => {};
     const result = NET && NET.result ? NET.result() : battleResult(b);
-    const pay = finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
+    const paid = NET && NET.paid; // (the way home after the last boss: the fight before it was paid, its card says that pay, and nothing is paid twice)
+    const pay = paid || finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
     saveGame();
-    announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
+    if (!paid) announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
     if (setup.mode === "friend" && setup.rival && setup.rival.id) {
       social.reportBattle(setup.rival.id, result.won, { rating: game.rating, ...(setup.folder ? { folder: setup.folder } : {}) }).catch((e) => toast(t("Couldn't tell {0}: {1}", setup.rival.name, e.message), { error: true }));
     }
     import("./friends-game.js").then((m) => m.publishNow(true));
     sfx(result.won ? "jackpot" : "surprise");
-    for (const id of pay.badges) badgeToast(id);
+    if (!paid) for (const id of pay.badges) badgeToast(id);
     // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
     // decision 18, adventure-ui.js `through`)
-    if (ADV && NET.through && NET.through()) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
+    if (ADV && NET.through && NET.through(pay)) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${coinsSay(pay.coins)}` : ""}`,
@@ -4350,17 +4363,19 @@ export function runLiveBattle(setup, vocab) {
   // owner: the camera stays the same distance from the creature the entire fight). A new size of the screen only
   // changes how much of the arena shows; the zoom is picked again only if it would leave too small a window on the
   // world (a phone turned on its side).
-  let zoom = 0, isleZoom = null, isleSeen = false;
+  let zoom = 0, cineWas = 0, isleZoom = null, isleSeen = false;
   function fit() {
     const stage = $(".lb-stage");
     const sw = stage.clientWidth, sh = stage.clientHeight;
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
-    const dw = sw * dpr, dh = sh * dpr;
+    const dw = sw * dpr, dh = sh * dpr, cine = Number(el.dataset.cine) || 0;
+    if (cine) zoom = cine; else if (cineWas) zoom = 0; // (prototype last_ending: the picture alone on the screen)
+    cineWas = cine;
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
+    if (!zoom || (!cards && !cine && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
@@ -4384,7 +4399,7 @@ export function runLiveBattle(setup, vocab) {
     }
     // (on the leviathan's island a small phone's view steps back, so that its shores are seen; and closer again afterwards)
     if (isleZoom != null) { zoom = isleZoom; isleZoom = null; }
-    if (ADV && v && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
+    if (ADV && v && !cine && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);
@@ -4437,7 +4452,8 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || longEnough(now);
+    if (arenaIn && !rested) el.classList.remove("st-wait");
     if (wish) wishTick(now);
     if (DRAG && DRAG.on() && ((paused() && !resting()) || b.quiz || b.over || b.aiming || (v && v.me.fainted))) fingers.clear(); // (whatever stops the fight sends a dragged card home)
     else if (DRAG && DRAG.on()) DRAG.warn((v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me") || !!(v.adv && v.adv.hazard && dangerZones(v.adv.hazard.cues).length)); // (a mark on the ground now; a boss merely about is none)

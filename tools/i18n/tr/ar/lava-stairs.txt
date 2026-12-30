@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	خمدت ناره في الأرض. اصعد الدرج واخرج من الفوهة!
+9ecffaae	اصعد خارج الفوهة

@@ -34,7 +34,8 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     const g = a.foes.find((f) => f.guardian); let cards = 0;
     for (let k = 0; k < 60 && a.place.state === "arena"; k++) {
       for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; }
-      if (!g.worn && !g.leave) { AB.hurtFoe(a, g, 1e9, []); a.foes = a.foes.filter((f) => f === g || f.guardian); }
+      // (a paid blow, begun while it was open: advtrick.js. Its trick has its own tests)
+      if (!g.worn && !g.leave) { a.paid = { foe: g.id, till: 1e9 }; AB.hurtFoe(a, g, 1e9, []); a.foes = a.foes.filter((f) => f === g || f.guardian); }
       const aim = a.foes.find((f) => f.guardian && f.worn && !f.leave);
       if (aim) {
         a.engaged = aim.id; Object.assign(me(a), { x: aim.x - 40, y: aim.y }); AB.input(a, { attack: me(a).moves.find((m) => moveById(m).kind === "attack") }); AB.step(a, DT);
@@ -44,7 +45,7 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     }
     assert.equal(a.place.state, "won", `${cards} cards`); assert.equal(cards, bossBlows());
     run(a, 1); if (a.place.stair) { run(a, 6); const s = a.place.stair; assert.equal(s.st, "up"); Object.assign(me(a), { x: s.x, y: s.y + 12 }); AB.input(a, { goTo: { x: s.x, y: s.top } }); for (let k = 0; k < 400 && a.place.state !== "road"; k++) AB.step(a, DT); run(a, 0.5); } // (prototype ice_stairs: walked up)
-    else { const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); }
+    else { const out = thing(a, "way_out"), sg = AB.view(a).adv.sign; assert.ok(sg && sg.on && sg.out && !sg.map && sg.way.x === out.x && Math.hypot(sg.to.x - me(a).x, sg.to.y - me(a).y) > 8, `${id}: the arrow leads to the way out`); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); }
     assert.equal(a.place.state, "road");
     const road = thing(a, "road"); Object.assign(me(a), { x: road.x, y: road.y }); run(a, DT); AB.takeRoad(a, road.id); run(a, (ALL.wagon ? DRIVE.ends : AB.ROAD_ENTER_S) + 0.1);
     const r = AB.result(a); assert.ok(a.over && r.won); if (ALL.wagon) { assert.equal(r.road, null); assert.deepEqual(r.roadsLeft.doors.map((d) => d.area), ["market"]); } else assert.equal(r.road.area, "market"); // (prototype road_fork: one wagon; the road is chosen on the way)

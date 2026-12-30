@@ -21,7 +21,7 @@ export const FIRE = {
   step: 20,                                               // how near its feet a vent boils
   catch: 40, keep: 50,                                    // how near a bursting vent puts it out; how close it walks up to you
   outS: 4.4, out1: 2.2, flareS: 0.9, dry1: 7, dry2: 20,                       // how long it is out (the first time, that only shows the trick, not for long); how long it takes to flare up; how long a used vent is dry, and later in the fight
-  burns: 0.95, out: 1.4, more: 0.7, most: 3,               // what a hit counts for while it burns; the first one while it is out, how much more each after it, at most
+  burns: 0.28, out: 2.2, more: 1, most: 4,               // what a hit counts for while it burns; the first one while it is out, how much more each after it, at most
   half: 0.5, warn: 1.5, land: 30, boil2: 1.5,                // (land: how near a vent his leap must end; boil2: how long it boils then)
 };
 export const FIRE_MOVES = [
@@ -98,6 +98,7 @@ export const FIRE_TICK = {
   fire(ctx) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, all = listOf(a);
     v.now = T;
+    if ((f.rose || 0) !== (s.rose || 0)) { s.rose = f.rose; if (s.mode === "out" || s.mode === "flares") { s.mode = "flares"; s.at = T - FIRE.flareS; s.back = (s.back || 0) + 1; f.dizzy = 0; } } // (up again after a stun he burns anew: each part of the fight asks for a vent)
     if (!s.mode) { s.mode = "burns"; crack(ctx, s); s.boilAt = T + FIRE.first; f.nextAt = T + 3; const one = all.find((q) => q.id === s.vents[0]); if (one) { api.teleport(one.x, one.y - 2); s.hold = T + FIRE.first + FIRE.warn + 0.2; } }
     // its heat on a vent: the vent boils, and bursts as any vent does, its warning first
     for (const o of all) if (s.vents.includes(o.id)) {
@@ -114,7 +115,7 @@ export const FIRE_TICK = {
       s.mode = "out"; s.at = v.outAt = T; s.hits = 0; f.act = null;
       a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); // (what it was about to do goes out with it)
       f.nextAt = Math.max(f.nextAt, T + FIRE.outS + FIRE.flareS + 0.8);
-      once(s, "toldOut", () => { if (!a.met.has("ifrit")) api.event({ kind: "say", text: "The steam put his fire out. Now!", taught: "ifrit" }); });
+      once(s, "toldOut", () => { if (!a.met.has("ifrit")) api.event({ kind: "say", text: "His fire is out. Now strike!", taught: "ifrit" }); });
     }
     if (s.mode === "out") {
       const long = s.back ? FIRE.outS : FIRE.out1;
@@ -139,6 +140,8 @@ export const FIRE_HURT = {
     const { f } = ctx, s = mem(f);
     if (!(ctx.dmg > 0)) return;
     if (s.mode === "out" || s.mode === "flares") { if (ctx.burn) ctx.dmg *= FIRE.out; else { ctx.dmg *= Math.min(FIRE.most, FIRE.out + FIRE.more * s.hits); s.hits++; } } else ctx.dmg *= FIRE.burns;
-    if (f.hp <= ctx.dmg) shut(ctx, s);
+    if (!ctx.a.finish && f.hp <= ctx.dmg) shut(ctx, s);
   },
 };
+/** ...as he is beaten. (Not before: worn down to his mark he still needs them.) */
+export const FIRE_GONE = { fire(ctx) { shut(ctx, mem(ctx.f)); } };

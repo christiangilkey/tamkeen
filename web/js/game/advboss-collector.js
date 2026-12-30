@@ -19,11 +19,15 @@ export const TALE = {
   plain: 0.55, same: 0.85,                       // what a blow counts for; the same attack twice running
   word: 0.09, first: 0.13,                    // what a word that gets home takes from him (a share of his health); the first of each jar
   acts: [1, 0.66, 0.33], openS: 1.5, again: 2.8, tries: 7, // where each act begins; how long opening a jar takes; how long after a trick the next one; how long one lasts at most
+  changeS: 2.7, circle: 66, turn: 0.62, storm: 44, stormEvery: 8.5, // (prototype collector_forms) how long a change of shape takes; how far from the hall's middle the storm goes round, how fast (radians a second), its calm middle, how often it closes in
+  claw: { r: 34, min: 62, max: 104 }, // (the final form's two claws: how wide each strikes, how near and how far from its middle)
   ring: 88, pool: 29, off: 40, well: 17, catch: 13, gap: 30, lit: 42, // where the jars stand; the sizes of what the tricks put on the floor
 };
 export const TALE_MOVES = [
   row("coll_leap", "Borrowed Leap", "tide", 46, { kind: "circle", r: 34, at: "target" }, { warn: 1.45, after: "coll_trick", text: "He comes down in a splash of ink where you stand. Leave the circle, and think who did this before." }),
   row("coll_bolt", "Borrowed Bolt", "spark", 46, { kind: "line", w: 24, len: 210 }, { warn: 1.45, after: "coll_trick", text: "Ink flies down a line at you. Step off it, or remember what stops a bolt." }),
+  row("coll_storm", "The Storm Closes", "dusk", 56, { kind: "safe", r: 44 }, { warn: 2.6, text: "Paper, ink and glass fly through the whole hall, but not in the middle of the storm. Get close to him." }),
+  row("coll_claws", "Glass Claws", "dusk", 58, { kind: "circle", r: 34, at: "self" }, { warn: 1.6, text: "Two claws of glass rise, one on each side of the storm, and strike the two marked places. Stand between them." }),
   row("coll_dark", "Lights Out", "dusk", 52, { kind: "safe", r: TALE.lit }, { warn: 2.6, after: "coll_trick", text: "The ink rises over the whole hall, but not where a jar still glows. Get into its light." }),
 ];
 export const TALE_ROW = {
@@ -130,7 +134,7 @@ export const TRICKS = {
   },
   /** He throws his pen: it sticks in the floor. Take it. */
   own_pen: {
-    tick(ctx, t, s, T) { const { me } = ctx; if (!t.pen) { if (T > t.at + 0.6) cast(ctx, t, "coll_bolt"); return; } if (me && away(me, t.pen) < 17) return "home"; },
+    tick(ctx, t, s, T) { const { me } = ctx; if (!t.pen) { if (T > t.at + 0.6) cast(ctx, t, "coll_bolt"); return; } if (t.taken || (me && away(me, t.pen) < 17)) return "home"; },
     begin() {},
     land({ api }, t, s, z) { const k = Math.max(40, z.len - 40); t.pen = floorBy(api, z.x + z.dx * k, z.y + HIT_UP + z.dy * k) || { x: z.x + z.dx * 40, y: z.y + z.dy * 40 }; t.at = api.time; t.works = true; return null; },
   },
@@ -179,8 +183,16 @@ export const TALE_ROLES = {
     const { a, f, me, d, api } = ctx, s = mem(f), t = s.trick, K = t && TRICKS[t.id];
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     if (s.mode !== "fights") return;
+    if (a.forms && s.act === 2 && !t) { // (prototype collector_forms: the storm goes round the hall, and now and then it closes in on everything but its own middle)
+      if (api.time > (s.stormAt ?? s.at + TALE.changeS + 2.5) && d < 130 && api.canAttack() && !pending(a, f) && api.time < s.nextTrick - 0.4) { api.attack("coll_storm"); const z = fresh(a, f, "coll_storm"); if (z) { z.x = f.x; z.y = f.y - HIT_UP; z.r = TALE.storm; s.stormAt = api.time + TALE.stormEvery; return; } }
+      if (!f.act && !pending(a, f)) { const g = angle(f.home, f) + TALE.turn; api.follow(at(ctx, f.home, g, TALE.circle), 1.35); if (d > TALE_ROW.reach || !api.canAttack() || api.time > s.nextTrick - 0.4) return; }
+    }
+    if (a.forms && s.act === 2 && !t && d < 150 && s.last !== "coll_claws" && api.canAttack() && !pending(a, f) && api.time < s.nextTrick - 0.4) { // (its own attack: one claw where you stand, the other as far on its other side; between them nothing)
+      api.attack("coll_claws"); const z = fresh(a, f, "coll_claws");
+      if (z) { const off = Math.min(TALE.claw.max, Math.max(TALE.claw.min, Math.abs(me.x - f.x))), y = Math.min(f.y + 40, Math.max(f.y - 24, me.y)) - HIT_UP; Object.assign(z, { x: f.x - off, y, r: TALE.claw.r }); a.zones.push({ ...z, id: ++a.seq, x: f.x + off }); s.last = "coll_claws"; return; }
+    }
     const goal = K && K.blind ? t.ear : me, far = Math.hypot(goal.x - f.x, goal.y - f.y);
-    if (K && K.walks) { if (far > 14) api.follow({ x: goal.x, y: goal.y }, K.walks); } else if (far > 78 && !(t && !K.works)) api.follow({ x: goal.x, y: goal.y }, 1);
+    if (K && K.walks) { if (far > 14) api.follow({ x: goal.x, y: goal.y }, K.walks); } else if (far > 78 && !(t && !K.works) && !(a.forms && s.act === 2 && !t)) api.follow({ x: goal.x, y: goal.y }, 1);
     if ((t && !(K.works || t.works)) || d > TALE_ROW.reach || !api.canAttack() || pending(a, f)) return;
     if (!t && api.time > s.nextTrick - 0.4) return; // (a trick is due: nothing else is begun)
     if (K && K.blind) { api.attack("coll_leap"); const z = fresh(a, f, "coll_leap"); if (z) { z.x = t.ear.x; z.y = t.ear.y - HIT_UP; z.plain = true; } return; }
@@ -198,16 +210,17 @@ export const TALE_TICK = {
     if (act > s.act && !f.leave && (s.act < 0 || (!f.act && !pending(a, f)))) { // the jar of the act before bursts, and the next is opened
       if (s.trick) finish(ctx, s, "no");
       const old = s.jars[s.act]; if (old) burst(ctx, s, old);
-      s.act = s.act < 0 ? 0 : s.act + 1; f.stage = s.act; s.mode = "opens"; s.at = T; s.jars[s.act].state = "open"; s.jars[s.act].at = T; f.nextAt = T + TALE.openS + 0.6; s.nextTrick = T + TALE.openS + 0.2;
+      s.act = s.act < 0 ? 0 : s.act + 1; f.stage = s.act; s.mode = "opens"; s.at = T; s.jars[s.act].state = "open"; s.jars[s.act].at = T; s.openS = a.forms && s.act > 0 ? TALE.changeS : TALE.openS; f.nextAt = T + s.openS + 0.6; s.nextTrick = T + s.openS + 0.2;
+      if (a.forms && s.act > 0) { a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); s.stormAt = null; api.event({ kind: "boss-form", form: s.act, x: f.x, y: f.y }); }
       api.event({ kind: "say", text: TALE_ROW.phases[s.act].say });
     }
-    if (s.mode === "opens" && T > s.at + TALE.openS) s.mode = "fights";
+    if (s.mode === "opens" && T > s.at + (s.openS || TALE.openS)) s.mode = "fights";
     if (s.landed && T > s.landed.at + 0.1) { const z = s.landed.z, t = s.trick; s.landed = null; const r = t && TRICKS[t.id].land ? TRICKS[t.id].land(ctx, t, s, z) : null; if (r) finish(ctx, s, r); }
     if (s.mode === "fights" && me && !me.fainted && !api.shielded()) {
       if (!s.trick && T > s.nextTrick && !f.act && !pending(a, f)) { const id = s.tricks[s.act], t = (s.trick = { id, at: T, began: T, cast: null }); TRICKS[id].begin(ctx, t, s); f.nextAt = Math.min(f.nextAt, T + 0.5); }
       else if (s.trick) { const t = s.trick, r = TRICKS[t.id].tick ? TRICKS[t.id].tick(ctx, t, s, T) : null; if (r) finish(ctx, s, r); else if (T > t.at + TALE.tries && !s.landed && !pending(a, f)) finish(ctx, s, "no"); }
     }
-    v.tale = s.mode; v.act = Math.max(0, s.act); v.t = Math.min(1, (T - s.at) / TALE.openS); v.jars = s.jars; v.trick = s.trick;
+    v.tale = s.mode; v.act = Math.max(0, s.act); v.t = Math.min(1, (T - s.at) / (s.openS || TALE.openS)); v.jars = s.jars; v.trick = s.trick;
     if (v.home.length && T - v.home[0].at > 2.6) v.home = v.home.filter((w) => T - w.at <= 2.6);
     if (v.over && T - v.over.at > 0.8) v.over = null;
     return s.mode === "opens";
@@ -228,6 +241,6 @@ export const TALE_HURT = {
     if (mine) { s.move = mine.id; s.moveN = mine.n; s.again = again; }
     ctx.dmg *= TALE.plain * (again ? TALE.same : 1);
     if (t && !ctx.burn && TRICKS[t.id].blow && f.hp > ctx.dmg && TRICKS[t.id].blow(ctx, t, s) === "home") finish(ctx, s, "home");
-    if (ctx.dmg >= f.hp) { const j = s.jars[s.act]; if (j && j.state !== "burst") burst(ctx, s, j); if (!a.finish) once(s, "fled", () => api.event({ kind: "say", text: TALE_ROW.flee, x: f.x, y: f.y, flee: true })); }
+    if (ctx.dmg >= f.hp) { const j = s.jars[s.act]; if (j && j.state !== "burst") burst(ctx, s, j); if (!a.finish && !a.ends) once(s, "fled", () => api.event({ kind: "say", text: TALE_ROW.flee, x: f.x, y: f.y, flee: true })); }
   },
 };

@@ -2,7 +2,7 @@
 // remembers two of its old roads and two arches of light rise. Each carries the road's name as a word in the language
 // you are learning (its meaning under it), the sign of most foes there, its weather, and how many chests the stone
 // remembers. Now and then one road is still under fog: where it goes is hidden, but it holds more and its guardian is
-// harder. Once a run a third arch stands sealed: a flashcard opens it, onto a hidden place (the Quiet Market or the
+// harder. Once a run a third arch stands sealed: five flashcards open it, onto a hidden place (the Quiet Market or the
 // Lost Steps). The cards count right or wrong, however quick (adventure.js newSeal).
 //
 //   showDoors(container, { doors, sealed }, { lookup, lang, appLang, onPick, words, rest, sealHere })
@@ -232,7 +232,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     const tell = (ans) => {
       const full = A.sealAnswer(seal, ans);
       if (sealPic) { if (full) sealPic.open(); else sealPic.seals = Math.floor((seal.got / seal.need) * 3); } // (a seal breaks per card's share)
-      const text = full ? "" : t("Seals: {0} of {1}", seal.got, seal.need);
+      const text = full ? "" : t("Seals: {0} of {1} flashcards", seal.got, seal.need);
       if (full) setTimeout(() => pick(c.door), 3 * SEAL_STEP + 500);
       return { text };
     };
@@ -248,7 +248,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     const calls = root.querySelector(".rp-calls");
     if (calls) calls.hidden = true;
     const doing = root.querySelector(".rp-doing");
-    if (doing) doing.textContent = t("Seals: {0} of {1}", 0, c.cards);
+    if (doing) doing.textContent = t("Seals: {0} of {1} flashcards", 0, c.cards);
   }
   return { close };
 }

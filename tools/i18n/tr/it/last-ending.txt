@@ -1,0 +1,6 @@
+# The run's ending and the Word Collector's final form, 2026-12-30
+982eec6a	La tempesta si chiude
+305a88a9	Carta, inchiostro e vetro volano per tutta la sala, ma non al centro della tempesta. Avvicinati a lui.
+3538c623	Tocca per continuare. Tieni premuto per saltare.
+19398c16	Artigli di vetro
+64b6c014	Due artigli di vetro si alzano, uno per lato della tempesta, e colpiscono i due punti segnati. Mettiti in mezzo.

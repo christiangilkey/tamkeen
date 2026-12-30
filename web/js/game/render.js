@@ -128,7 +128,7 @@ export function artState(file) {
 }
 /** What the timing checks read (the owner's slow scenes, 2026-11-30): the pictures fetched ahead (not asked for by
  * what was on screen), and how many frames a scene held back for want of its pictures (sceneGate). */
-export const artStats = { warm: new Set(), held: 0 };
+export const artStats = { warm: new Set(), held: 0, came: 0 }; // (`came`: when the last picture came in, performance.now())
 
 /** A picture from game-art/ (cached: the same promise for the same file). Resolves to null only when the server
  * says the file is missing (a gap rather than a broken scene; asked for afresh FORGET_MS later) or after
@@ -160,7 +160,7 @@ export function loadImage(file, ahead = false) {
     return null;
   })();
   images.set(file, p);
-  p.then((img) => { if (images.get(file) === p) settled.set(file, img); });
+  p.then((img) => { if (img) artStats.came = performance.now(); if (images.get(file) === p) settled.set(file, img); });
   return p;
 }
 
@@ -214,6 +214,7 @@ export function artCache(loaded = () => {}, missed = () => {}) {
  *   gate.end(now)           after drawing: a frame with a miss is taken back (the last whole frame stays up, or
  *                           nothing before the first), so a half-drawn scene is never seen; once whole, a scene that
  *                           had to wait comes in with a short fade from what was there. True if this frame showed.
+ * `holdMs`: how long, or a function that says when it has been long enough (a level: clearview.js waitedOut).
  * After HOLD_MS of waiting (a network that has gone) the scene shows with what it has, rather than not at all.
  * Costs one copy of the canvas a frame (the last whole frame, kept to put back).
  */
@@ -239,7 +240,7 @@ export function sceneGate(canvas, holdMs = HOLD_MS) {
       g.save();
       const c = raw(canvas);
       try {
-        if (missing && now - since < holdMs) { // take this frame back
+        if (missing && !(typeof holdMs === "function" ? holdMs(now) : now - since >= holdMs)) { // take this frame back
           artStats.held++;
           waited = true;
           c.clearRect(0, 0, canvas.width, canvas.height);

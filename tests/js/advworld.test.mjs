@@ -29,7 +29,9 @@ const area = (id, seed, opts = {}) => { const rand = rng(seed); return AB.newAre
 const me = (a) => a.inst.mine[a.inst.me];
 const calm = (a) => { a.foes.length = 0; a.points = -1e9; return a; }; // (no foes: only the thing being tested)
 const put = (a, p, feet = true) => Object.assign(me(a), { x: p.x, y: p.y + (feet ? HIT_UP : 0) });
-const run = (a, s, dt = 1 / 30) => { const ev = []; for (let t = 0; t < s; t += dt) ev.push(...AB.step(a, dt)); return ev; };
+/** The secret's button, pressed where it offers something (prototype secret_buttons; "Look closer" only talks). */
+const press = (a) => { const n = AB.nearThing(a); return n && n.kind === "secret" && !n.info ? AB.pressSecret(a, n.key) : []; };
+const run = (a, s, dt = 1 / 30) => { const ev = []; for (let t = 0; t < s; t += dt) ev.push(...AB.step(a, dt), ...press(a)); return ev; };
 let clock = Date.now() + 10000;
 const card = (a) => AB.sealAnswer(a, { remembered: false }, (clock = Math.max(clock, Date.now()) + 9000)); // (never remembered: the answer must not matter)
 const D = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);

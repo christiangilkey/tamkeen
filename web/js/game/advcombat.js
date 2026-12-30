@@ -75,10 +75,11 @@ export const target = (a) => (a.finish ? a.foes.find((f) => f.id === a.engaged &
 
 /** A foe hurt for `dmg` with this on: its health after, stopped at the line; the foe is worn down as it reaches it. True
  * when this was the whole story (the caller does nothing more), false for a thing, which breaks as before. */
-export function take(a, f, row, dmg, events, { quiet = false, hurtS = 0.3 } = {}) {
+export function take(a, f, row, dmg, events, { quiet = false, hurtS = 0.3, weak = false } = {}) {
   if (isThing(row)) return false;
   if (f.worn) return true; // (nothing more hurts it)
   const line = lineOf(f, row);
+  if (weak && f.hp - dmg <= line) { f.hp = Math.min(f.hp, line + 1); f.hurt = hurtS; return true; } // (a boss struck without its trick: down to the mark, never over it)
   f.hp = Math.max(line, f.hp - dmg);
   f.hurt = hurtS;
   if (f.hp <= line) wear(a, f, events);
@@ -180,7 +181,7 @@ export function finishTick(a, rowOf, kit, events) {
     gettingUp(a, f, events);
     return;
   }
-  if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
+  if (f.guardian && row && row.flee && !a.ends) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
   f.hp = 0;
   f.fell = { dir }; // (the screen throws it: adventure-draw.js)
   kit.beaten(f, events);
